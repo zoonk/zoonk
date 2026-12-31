@@ -1,4 +1,5 @@
 import { cn } from "@zoonk/ui/lib/utils";
+import { PROFILE_FACTS_CLASS } from "./profile-facts";
 import { VerifiedMark } from "./verified-mark";
 
 /** The mark's size, with its corner, for a mark that has a shape of its own. */
@@ -36,9 +37,15 @@ export function ProfileHeader({
     >
       {mark && <div className="sm:row-span-2">{mark}</div>}
       {/* The rows share what a tall mark leaves over, and the words meet in the middle. */}
-      <h1 className="text-title flex min-w-0 items-center gap-2 sm:self-end">
-        <span className="min-w-0 wrap-anywhere">{name}</span>
-        {isVerified && <VerifiedMark />}
+      <h1 className="text-title min-w-0 wrap-anywhere sm:self-end">
+        {name}
+        {isVerified && (
+          <>
+            {/* Joined to the last word, so the check never starts a line alone. */}
+            {"\u00A0"}
+            <VerifiedMark className="inline-block -translate-y-0.75 align-middle" />
+          </>
+        )}
       </h1>
       {(headline || line || facts) && (
         <div
@@ -51,7 +58,7 @@ export function ProfileHeader({
           {headline && <p className="max-w-2xl text-base text-pretty">{headline}</p>}
           {line && <p className="text-muted-foreground max-w-2xl text-base text-pretty">{line}</p>}
           {facts && (
-            <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-sm">
+            <div className={cn("text-muted-foreground pt-1 text-sm", PROFILE_FACTS_CLASS)}>
               {facts}
             </div>
           )}

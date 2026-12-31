@@ -24,6 +24,8 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -46,12 +48,17 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import com.zoonk.android.R
 import com.zoonk.android.app.openWebPage
-import com.zoonk.android.feature.social.SocialNetwork
+import com.zoonk.android.feature.social.linkIcon
+import com.zoonk.android.feature.social.linkName
 import com.zoonk.android.ui.components.CountTab
 import com.zoonk.android.ui.components.CountTabs
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
@@ -212,9 +219,10 @@ fun ProfileHeader(
         facts?.let { ProfileFacts(it) }
     }
     val title: @Composable () -> Unit = {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            WholeWordsText(name, MaterialTheme.typography.headlineMedium, Modifier.weight(1f, fill = false).pageTitle())
-            if (isVerified) VerifiedMark(20.dp)
+        if (isVerified) {
+            VerifiedName(name)
+        } else {
+            WholeWordsText(name, MaterialTheme.typography.headlineMedium, Modifier.pageTitle())
         }
     }
 
@@ -235,6 +243,28 @@ fun ProfileHeader(
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { words() }
         }
     }
+}
+
+@Composable
+private fun VerifiedName(name: String) {
+    val verified = stringResource(R.string.brands_verified)
+    WholeWordsText(
+        buildAnnotatedString {
+            append(name)
+            // Joined to the last word, so the check never starts a line alone.
+            append("\u00A0")
+            appendInlineContent(CHECK, verified)
+        },
+        MaterialTheme.typography.headlineMedium,
+        inlineContent =
+            mapOf(
+                CHECK to
+                    InlineTextContent(Placeholder(CHECK_EM, CHECK_EM, PlaceholderVerticalAlign.TextCenter)) {
+                        VerifiedIcon(Modifier.fillMaxSize())
+                    },
+            ),
+        modifier = Modifier.pageTitle(),
+    )
 }
 
 @Composable
@@ -286,12 +316,14 @@ fun LinkFact(
     words: String,
 ) = FactLink(url) { LinkLabel(words) }
 
-/** Each network by its own mark, in the order they were given. A page we can't name isn't shown. */
+/** A person's or a company's own addresses, each its network's mark or a globe: one block, so it moves to the next line whole. */
 @Composable
-fun SocialFacts(links: List<String>) {
-    links.forEach { url ->
-        val network = SocialNetwork.of(url) ?: return@forEach
-        FactLink(url, network.label) { MarkIcon(network.icon, size = FACT_ICON) }
+fun SocialLinks(links: List<String>) {
+    if (links.isEmpty()) return
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        links.forEach { url ->
+            FactLink(url, linkName(url)) { MarkIcon(linkIcon(url), size = FACT_ICON) }
+        }
     }
 }
 
@@ -306,13 +338,16 @@ fun MenuItem(
     leadingIcon = { Icon(painterResource(icon), contentDescription = null) },
 )
 
-/** The blue check after a company's name: it proved its website and subscribes, so the page is its own. */
+/** The blue check after the name of a company that proved its website and subscribes, or of a person who subscribes. */
 @Composable
-fun VerifiedMark(size: Dp = 18.dp) {
+fun VerifiedMark() = VerifiedIcon(Modifier.size(companyMarkSize(18.dp)))
+
+@Composable
+private fun VerifiedIcon(modifier: Modifier = Modifier) {
     Icon(
         painterResource(R.drawable.ic_verified_filled),
         contentDescription = stringResource(R.string.brands_verified),
-        modifier = Modifier.size(companyMarkSize(size)),
+        modifier = modifier,
         tint = MaterialTheme.colorScheme.tertiary,
     )
 }
@@ -327,6 +362,11 @@ val CARDS_FROM = 600.dp
 val MARK_GAP = 20.dp
 
 val FACT_ICON = 20.dp
+
+private const val CHECK = "check"
+
+/** 20 at the title's 30. */
+private val CHECK_EM = (20f / 30).em
 val FACT_ROOM = 4.dp
 
 /** A list across a page's grid, no wider than its words read well. */

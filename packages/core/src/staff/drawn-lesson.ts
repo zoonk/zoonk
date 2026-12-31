@@ -4,8 +4,10 @@ import { drawnLessonSchema } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-sch
 import { db, eq, tables } from "@zoonk/db";
 import { type z } from "zod";
 import { drawingPartsSchema } from "../content-fixes/handlers/lesson-screens/schema";
+import { drawingBookSchema } from "../library/drawings/drawing-contract";
 import { drawingOfScreens } from "../library/drawings/drawing-of-screens";
 import { type RemadeProblems, remakeDrawnLesson } from "../library/drawings/remake-drawn-lesson";
+import { readSavedLessonMap } from "../library/lessons/lesson-map";
 import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
 import { drawnLessonCheckSchema, drawnLessonParamsSchema } from "./drawn-lesson-contract";
 import { staffRead } from "./read";
@@ -27,9 +29,15 @@ type DrawnLessonFiles = Seen & {
 
 async function findDrawnLesson(lessonId: string) {
   const lesson = await db.query.lessons.findFirst({
-    columns: { id: true, language: true, title: true },
+    columns: { id: true, language: true, summary: true, title: true },
     where: { id: lessonId },
-    with: { steps: { columns: { content: true, version: true }, where: CURRENT_STEPS } },
+    with: {
+      steps: {
+        columns: { content: true, kind: true, version: true },
+        orderBy: { position: "asc" },
+        where: CURRENT_STEPS,
+      },
+    },
   });
 
   const id = lesson && drawingOfScreens(lesson.steps);
@@ -48,14 +56,13 @@ function notDrawn(lessonId: string) {
 }
 
 async function see(
-  input: Omit<Parameters<typeof remakeDrawnLesson>[0], "ending" | "shows">,
+  input: Omit<Parameters<typeof remakeDrawnLesson>[0], "ending">,
   { words }: { words: unknown },
 ): Promise<Seen> {
   const { pictures, problems } = await remakeDrawnLesson({
     ...input,
     // How a lesson ends is its brief's choice, so a fix never changes it.
     ending: endingOfLesson(drawnLessonSchema.parse(words)),
-    shows: true,
   });
 
   return {
@@ -80,7 +87,14 @@ export function getStaffDrawnLesson(input: unknown) {
       const { program, words } = drawing;
       const { language, title } = lesson;
       const parts = drawingPartsSchema.nullable().parse(drawing.parts);
-      const seen = await see({ language, parts, program, words }, drawing);
+      // What learners have, which the code that packs a drawing may have moved on from.
+      const shows = {
+        book: drawingBookSchema.parse(drawing.book),
+        screens: lesson.steps,
+        summary: readSavedLessonMap(lesson.summary),
+      };
+
+      const seen = await see({ language, parts, program, shows, words }, drawing);
 
       return {
         data: { ...seen, language, lessonId, parts, program, title, version, words },
@@ -105,7 +119,7 @@ export function checkStaffDrawnLesson(input: unknown) {
       }
 
       const { language } = found.lesson;
-      return { data: await see({ ...edited, language }, found.drawing), rows: 1 };
+      return { data: await see({ ...edited, language, shows: "made" }, found.drawing), rows: 1 };
     },
     schema: drawnLessonCheckSchema,
   });

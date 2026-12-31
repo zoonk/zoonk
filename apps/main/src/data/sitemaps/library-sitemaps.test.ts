@@ -1,3 +1,4 @@
+import sitemap from "@/app/sitemap";
 import { db, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -32,6 +33,25 @@ async function homeChapter() {
   return { chapter, course, org };
 }
 
+/** What a company gets when somebody adds it to their work: a page with one line on it. */
+async function addAsWorkplace(organizationId: string) {
+  await Promise.all([
+    db
+      .insert(tables.brandLookups)
+      .values({ key: organizationId, organizationId, runId: organizationId }),
+    db
+      .insert(tables.brandPages)
+      .values({ example: "", language: "pt", line: "Faz barcos.", organizationId }),
+  ]);
+}
+
+/** The addresses of a company's page in the main sitemap, in every language. */
+async function brandPaths(slug: string) {
+  const entries = await sitemap();
+  const paths = entries.map(({ url }) => new URL(url).pathname);
+  return paths.filter((path) => path.endsWith(`/b/${slug}`));
+}
+
 async function listedLessons() {
   return listAllPages({ list: listSitemapLibraryLessons, resource: "library-lessons" });
 }
@@ -55,6 +75,8 @@ describe("a company whose page was taken down", () => {
       ].map(({ org, removedAt }) => ({ organizationId: org.id, previewKey: org.id, removedAt })),
     );
 
+    await Promise.all([removed, open].map(({ org }) => addAsWorkplace(org.id)));
+
     const [courses, chapters, lessons, page, openPage] = await Promise.all([
       listAllPages({ list: listSitemapCourses, resource: "courses" }),
       listedChapters(),
@@ -77,8 +99,20 @@ describe("a company whose page was taken down", () => {
     expect(slugs).not.toContain(removed.course.slug);
     expect(slugs).not.toContain(removed.chapter.slug);
     expect(slugs).not.toContain(lesson?.slug);
+    await expect(brandPaths(open.org.slug)).resolves.toStrictEqual([`/pt/b/${open.org.slug}`]);
+    await expect(brandPaths(removed.org.slug)).resolves.toStrictEqual([]);
+
     expect(page).toMatchObject({ isListed: false, kind: "library" });
     expect(openPage).toMatchObject({ isListed: true, kind: "library" });
+  });
+});
+
+describe(sitemap, () => {
+  it("lists a company with nothing to learn yet, so a search for its name finds it", async () => {
+    const { id, slug } = await organizationFixture({ kind: "brand" });
+    await addAsWorkplace(id);
+
+    await expect(brandPaths(slug)).resolves.toStrictEqual([`/pt/b/${slug}`]);
   });
 });
 

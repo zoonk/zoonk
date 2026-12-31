@@ -3,7 +3,6 @@
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { HorizontalScroll, HorizontalScrollContent } from "@zoonk/ui/components/horizontal-scroll";
 import { TOGGLE_LINK_CLASS } from "@zoonk/ui/components/toggle";
-import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { type CourseTopic } from "./find-courses";
 
@@ -44,10 +43,10 @@ export function CourseTopics({
         description: "Names the row of topics a company's courses can be narrowed to.",
         message: "Topics",
       })}
-      className={cn("-mb-2 min-w-0", className)}
+      className="min-w-0"
     >
       <HorizontalScroll
-        className="[&>button]:bottom-2"
+        className={className}
         labels={{ left: t("Scroll left"), right: t("Scroll right") }}
       >
         <HorizontalScrollContent as="ul" className="lg:gap-1.5">

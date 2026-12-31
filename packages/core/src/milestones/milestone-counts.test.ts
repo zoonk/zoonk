@@ -56,10 +56,10 @@ function calledStages(first: number, statuses: readonly PlanItemStatus[]) {
       ? {
           facts: { firstLessonKey: "lesson:first" },
           kind: "checkpoint" as const,
-          stage: first + index - 1,
+          stageId: first + index - 1,
           status,
         }
-      : { kind: "lesson" as const, stage: first + index, status },
+      : { kind: "lesson" as const, stageId: first + index, status },
   );
 }
 

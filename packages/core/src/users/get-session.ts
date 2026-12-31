@@ -15,7 +15,15 @@ export async function getSession() {
     return null;
   }
 
-  const session = await auth.api.getSession({ headers: requestHeaders });
+  // Only the browser's own read (`/api/auth/get-session`) writes the renewed cookie, and it skips a
+  // session renewed that day, so renewing here would let the cookie run out under an active learner.
+  // The phone apps have no cookie: a token without the origin browsers send is theirs.
+  const isBrowser = !requestHeaders.has("authorization") || requestHeaders.has("origin");
+
+  const session = await auth.api.getSession({
+    headers: requestHeaders,
+    query: { disableRefresh: isBrowser },
+  });
 
   if (session) {
     cacheTag(getUserSessionCacheTag(session.user.id));

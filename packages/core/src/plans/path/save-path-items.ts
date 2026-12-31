@@ -2,20 +2,6 @@ import "server-only";
 import { type TransactionClient, matching, sql, tables } from "@zoonk/db";
 import { type PlanContext } from "../_utils/plan-context";
 import { type PathItem } from "./path-item";
-import { listStageGroups, listStageRows, listStages } from "./stages";
-
-/**
- * The release before `stage_id` marks a fight's lessons and the fight with one `stage`, the id of the
- * stage the fight follows. It can still read this plan while a release rolls out.
- */
-function listOldStages(items: readonly PathItem[]): ReadonlyMap<PathItem, number | null> {
-  return new Map(
-    listStageGroups(listStages(items)).flatMap(({ stages }) => {
-      const id = stages.at(-1)?.id ?? null;
-      return stages.flatMap((stage) => listStageRows(stage).map((item) => [item, id] as const));
-    }),
-  );
-}
 
 export async function savePathItems({
   context,
@@ -27,15 +13,7 @@ export async function savePathItems({
   tx: TransactionClient;
 }) {
   const planId = context.plan.id;
-  const oldStages = listOldStages(items);
-
-  const path = items.map((item, position) => ({
-    ...item,
-    position,
-    stage: oldStages.get(item) ?? null,
-    titleSnapshot: item.title,
-  }));
-
+  const path = items.map((item, position) => ({ ...item, position, titleSnapshot: item.title }));
   const existingIds = new Set(context.items.map((item) => item.id));
 
   const retained = path.filter((item): item is typeof item & { id: string } =>
@@ -79,7 +57,6 @@ export async function savePathItems({
         lessons = value.lessons,
         position = value.position,
         skill_id = value.skill_id,
-        stage = value.stage,
         stage_id = value.stage_id,
         status = value.status::"PlanItemStatus",
         title_snapshot = value.title_snapshot,
@@ -93,11 +70,10 @@ export async function savePathItems({
         ${sql.param(retained.map((item) => item.lessons))}::smallint[],
         ${sql.param(retained.map((item) => item.position))}::int[],
         ${sql.param(retained.map((item) => item.skillId))}::uuid[],
-        ${sql.param(retained.map((item) => item.stage))}::smallint[],
         ${sql.param(retained.map((item) => item.stageId))}::smallint[],
         ${sql.param(retained.map(({ status }) => (status === "testedOut" ? "tested_out" : status)))}::text[],
         ${sql.param(retained.map((item) => item.titleSnapshot))}::text[]
-      ) AS value(id, chapter_id, completed_at, facts, kind, lessons, position, skill_id, stage, stage_id, status, title_snapshot)
+      ) AS value(id, chapter_id, completed_at, facts, kind, lessons, position, skill_id, stage_id, status, title_snapshot)
       WHERE item.plan_id = ${planId}::uuid AND item.id = value.id
     `);
   }
@@ -117,7 +93,6 @@ export async function savePathItems({
           planId,
           position: item.position,
           skillId: item.skillId,
-          stage: item.stage,
           stageId: item.stageId,
           status: item.status,
           titleSnapshot: item.titleSnapshot,

@@ -7,15 +7,18 @@ import { isUploadedPicture } from "./uploaded-picture";
 export function toPersonSummary({
   id,
   image,
+  isSubscriber,
   name,
   profile,
   profileRoles,
   username,
 }: Pick<PageRows, "id" | "image" | "name" | "profileRoles"> & {
+  isSubscriber: boolean;
   profile: Pick<NonNullable<PageRows["profile"]>, "line" | "showsPhoto">;
   username: string;
 }): PersonSummary {
   return {
+    isVerified: isSubscriber,
     line: profile.line,
     name,
     now: findNow(profileRoles),

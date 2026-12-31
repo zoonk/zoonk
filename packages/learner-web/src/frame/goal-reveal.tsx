@@ -1,11 +1,9 @@
 "use client";
 
-import { type ReadyLessonsPage } from "@zoonk/core/catalog/ready-lesson-contract";
 import { useStepOpenFailedToast } from "@zoonk/learn/_components/step-open-failed";
 import { type OpenStop, type RevealedPlan } from "@zoonk/learn/onboarding/onboarding-actions";
 import { OnboardingEmbedded, OnboardingFrame } from "@zoonk/learn/onboarding/onboarding-frame";
 import { PlanReveal } from "@zoonk/learn/onboarding/steps/plan-reveal";
-import { ReadyLessons } from "../components/learn/ready-lessons";
 import { useRouter } from "../i18n/navigation";
 import { getTailorHref } from "../lib/goals/goal-opens-href";
 import { getGoalLessonHref } from "../lib/lessons/lesson-origin";
@@ -24,7 +22,6 @@ export function GoalReveal({
   header,
   initialPlan,
   questionsLeft,
-  readyLessons,
   titled,
   toLearn,
   userId,
@@ -34,7 +31,6 @@ export function GoalReveal({
   header: React.ReactNode;
   initialPlan: RevealedPlan;
   questionsLeft: boolean;
-  readyLessons: ReadyLessonsPage;
   /** The header holds the page's title. */
   titled?: boolean;
   toLearn: () => void;
@@ -58,22 +54,20 @@ export function GoalReveal({
   return (
     <OnboardingEmbedded header={header} leads titled={titled}>
       <OnboardingFrame>
-        <ReadyLessons firstPage={readyLessons} origin={place}>
-          <PlanReveal
-            key={goal.id}
-            actions={WEB_ONBOARDING_ACTIONS}
-            firstLesson={null}
-            goal={goal}
-            guide={guide}
-            initialPlan={initialPlan}
-            lessonHref={(lessonId) => getGoalLessonHref({ lessonId, place })}
-            onTailor={questionsLeft ? () => router.push(getTailorHref(goal.id)) : undefined}
-            openStop={openStop}
-            run={null}
-            subject={goal.displayName}
-            toLearn={toLearn}
-          />
-        </ReadyLessons>
+        <PlanReveal
+          key={goal.id}
+          actions={WEB_ONBOARDING_ACTIONS}
+          firstLesson={null}
+          goal={goal}
+          guide={guide}
+          initialPlan={initialPlan}
+          lessonHref={(lessonId) => getGoalLessonHref({ lessonId, place })}
+          onTailor={questionsLeft ? () => router.push(getTailorHref(goal.id)) : undefined}
+          openStop={openStop}
+          run={null}
+          subject={goal.displayName}
+          toLearn={toLearn}
+        />
       </OnboardingFrame>
     </OnboardingEmbedded>
   );

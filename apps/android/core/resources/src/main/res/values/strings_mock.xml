@@ -71,7 +71,6 @@
         <item quantity="one">You’re not sure of %d answer.</item>
         <item quantity="other">You’re not sure of %d answers.</item>
     </plurals>
-    <string name="mock_every_answered">All questions answered</string>
     <!-- Before handing in a mock exam with objective and written questions: how many written answers are blank. -->
     <string name="mock_written_question_blank">The written question is blank.</string>
     <!-- Before handing in a mock exam with objective and written questions: how many written answers are blank. -->

@@ -1,12 +1,12 @@
 import { startLevelTestBank } from "@/lib/level-test-bank";
 import { type OwedFollowUp } from "@zoonk/core/follow-ups/follow-up-contract";
 import { getCallWritingKey } from "@zoonk/core/language/conversations/call-writing-contract";
-import { safeAsync } from "@zoonk/utils/error";
 import { createHook } from "workflow";
 import { start } from "workflow/api";
 import { retryPlanConflicts } from "../_shared/plan-conflict-retry";
 import { repeatUntil } from "../_shared/repeat-until";
 import { startOnce } from "../_shared/run-token";
+import { settle } from "../_shared/workflow-report";
 import { startSpeechClipChecks } from "../audio/start-speech-clip-checks";
 import { startOwedAcademy } from "../brands/academy/start-academy";
 import { startDocumentReading } from "../brands/documents/start-document-reading";
@@ -271,7 +271,7 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
 }
 
 /** A row asked for again while its run started survives its end and starts on the next pass. */
-async function runFollowUp(followUp: OwedFollowUp): Promise<void> {
+async function runOwedWork(followUp: OwedFollowUp): Promise<void> {
   if (await waitsForCompany(followUp)) {
     return;
   }
@@ -283,19 +283,19 @@ async function runFollowUp(followUp: OwedFollowUp): Promise<void> {
   }
 }
 
+/** One that fails is reported and keeps its row for a later run, and the learner's others go on. */
+async function runFollowUp(followUp: OwedFollowUp): Promise<void> {
+  await settle(followUp.kind, [runOwedWork(followUp)]);
+}
+
 /**
  * A learner's mocks settle one at a time, oldest hand-in first, so each counts its answers after
- * the ones before it. One that fails keeps its row and lets the next settle.
+ * the ones before it.
  */
 async function settleMocksInOrder(followUps: OwedFollowUp[]): Promise<void> {
-  const [failure] = await followUps.reduce<Promise<Error[]>>(async (before, followUp) => {
-    const failures = await before;
-    const { error } = await safeAsync(() => runFollowUp(followUp));
-    return error ? [...failures, error] : failures;
-  }, Promise.resolve([]));
-
-  if (failure) {
-    throw failure;
+  for (const followUp of followUps) {
+    // oxlint-disable-next-line no-await-in-loop -- Each mock settles after the one before it.
+    await runFollowUp(followUp);
   }
 }
 

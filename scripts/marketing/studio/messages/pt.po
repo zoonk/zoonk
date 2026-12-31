@@ -83,6 +83,12 @@ msgctxt "marketing.TfxkHB"
 msgid "Type a goal. <em>Get a study plan.</em>"
 msgstr "Seu objetivo. <em>Seu plano de estudos.</em>"
 
+#. [headline] Store picture of a finished part of a study plan and the lesson that comes next. Two short lines: a few plain words first, then the ones in em, which always come last.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.er2KHt"
+msgid "See how far <em>you’ve come</em>"
+msgstr "Veja o quanto <em>você avançou</em>"
+
 #. [headline] Store picture. Two short lines. Highlight the second with em.
 #: src/app/[lang]/demo/store/page.tsx
 msgctxt "marketing.YZFk7D"

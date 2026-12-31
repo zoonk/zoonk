@@ -1,5 +1,6 @@
 import { type TestCase } from "@/lib/types";
 import { type DescribeProductParams } from "@zoonk/ai/tasks/brands/describe-product";
+import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { REAL_COMPANIES } from "../_fixtures/real-companies";
 import { type DescribeProductExpected } from "./task";
 
@@ -231,6 +232,18 @@ export const TEST_CASES: ProductCase[] = [
         { courses: ["Add sign-ups and logins to your app"], name: "Logins" },
         { courses: ["Let people search without the exact words"], name: "Search" },
       ],
+    }),
+  },
+  {
+    expectations:
+      "A brand nobody set up is written in every language of the app at once. Each says the same in words its readers use, none is cut short, and no plan or price shows up.",
+    expected: { absent: ["$*", "Free", "Enterprise"], minUses: 3, topics: 0 },
+    id: "en-planning-software-every-language",
+    userInput: toInput({
+      company: "linear",
+      languages: [...SUPPORTED_LOCALES],
+      name: "Linear",
+      topics: [],
     }),
   },
 ];

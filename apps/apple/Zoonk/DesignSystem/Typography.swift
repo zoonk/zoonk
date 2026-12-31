@@ -38,6 +38,9 @@ extension TypeStyle {
     size: 30, relativeTo: .title, weight: .semibold, tracking: -0.035, lineHeight: 34.0 / 30)
   /// Main's `text-section`.
   static let section = TypeStyle(size: 20, relativeTo: .title3, weight: .semibold, tracking: -0.02)
+  /// Main's `text-2xl leading-tight`: what's next, on a card of its own.
+  static let coverTitle = TypeStyle(
+    size: 24, relativeTo: .title2, weight: .semibold, tracking: -0.025, lineHeight: 1.25)
   /// Main's `DrawerTitle`: the title a sheet's content starts with.
   static let sheetTitle = TypeStyle(
     size: 18, relativeTo: .body, weight: .semibold, lineHeight: 1.25)

@@ -89,18 +89,38 @@ struct ProfileHeading<Mark: View, Facts: View>: View {
 
   var body: some View {
     ProfileTop(mark: mark) {
-      HStack(spacing: 8) {
-        HeroTitle(name)
-        if verified { VerifiedMark() }
-      }.accessibilityElement(children: .combine)
+      HeroTitle(name, verified: verified)
     } words: {
       if let line {
         Text(verbatim: line).typeStyle(.lead).foregroundStyle(.mutedForeground).fixedSize(
           horizontal: false, vertical: true)
       }
-      facts.typeStyle(.body).foregroundStyle(.mutedForeground).buttonStyle(.plain)
+      ProfileFacts { facts }
     }
-    .listRowSeparator(.hidden).listBlock()
+    .listRowSeparator(.hidden).profileHeader()
+  }
+}
+
+extension View {
+  /// The room before the tabs is in the header's own row, so the last fact's 44pt reaches into it.
+  func profileHeader() -> some View {
+    listBlock().rowInsets(.bottom, 24)
+  }
+}
+
+/// The quiet row under a name, on as many lines as it takes.
+struct ProfileFacts<Content: View>: View {
+  @ScaledMetric(relativeTo: .subheadline) private var rowSpacing = 6.0
+  @ViewBuilder let content: Content
+
+  var body: some View {
+    FlowLayout(spacing: 16, rowSpacing: rowSpacing) {
+      ForEach(subviews: content) { fact in
+        // Plain words take a tap too, or it would open the link on the line above them.
+        fact.contentShape(NearestHitArea()).onTapGesture {}
+      }
+    }
+    .typeStyle(.body).foregroundStyle(.mutedForeground).buttonStyle(.plain)
   }
 }
 
@@ -119,7 +139,7 @@ struct ProfileTabs<Selection: Hashable, Items: View>: View {
       .pickerStyle(.segmented)
     }
     .layoutCellControl("segmented")
-    .listBlock()
+    .listBlock().rowInsets(.top, 0)
     .listRowSeparator(.hidden)
   }
 }
@@ -172,7 +192,7 @@ struct ProfileFact<Words: View>: View {
   @ScaledMetric(relativeTo: .body) private var side = 16.0
 
   var body: some View {
-    HStack(spacing: 6) {
+    AccessibilityStack(spacing: 6) {
       icon.resizable().scaledToFit().frame(width: side, height: side).accessibilityHidden(true)
       words
     }
@@ -181,37 +201,39 @@ struct ProfileFact<Words: View>: View {
 
 struct ProfileWebsite: View {
   let url: URL
+  var label: String?
+
   var body: some View {
     Link(destination: url) {
       ProfileFact(icon: Image(systemName: "globe")) {
-        Text(verbatim: (url.host() ?? url.absoluteString).replacing(#/^www\./#, with: ""))
+        Text(
+          verbatim: label
+            ?? (url.host() ?? url.absoluteString).replacing(#/^www\./#, with: ""))
       }
-      .typeStyle(.body).frame(minHeight: minimumRowHeight)
+      .contentShape(NearestHitArea())
     }
   }
 }
 
+/// A person's or a company's own addresses, each its network's mark or a globe: one block, so it
+/// moves to the next line whole.
 struct SocialLinks: View {
   let links: [URL]
-  var inline = false
   @ScaledMetric(relativeTo: .body) private var side = 16.0
+
   var body: some View {
-    ForEach(links, id: \.self) { url in
-      Link(destination: url) {
-        Group {
-          if let name = Self.network(url) {
-            Image("Brands/\(name.lowercased())").resizable().scaledToFit()
-              .accessibilityLabel(Text(verbatim: name))
-          } else {
-            Image(systemName: "globe").resizable().scaledToFit().accessibilityLabel(
-              Text(verbatim: url.host() ?? url.absoluteString))
+    if !links.isEmpty {
+      FlowLayout(spacing: 20, rowSpacing: 8) {
+        ForEach(links, id: \.self) { url in
+          let network = Self.network(url)
+
+          Link(destination: url) {
+            (network.map { Image("Brands/\($0.lowercased())") } ?? Image(systemName: "globe"))
+              .resizable().scaledToFit().frame(width: side, height: side)
+              .contentShape(NearestHitArea())
           }
+          .accessibilityLabel(Text(verbatim: network ?? url.host() ?? url.absoluteString))
         }
-        .frame(width: side, height: side)
-        .frame(
-          minWidth: inline ? nil : minimumRowHeight, minHeight: inline ? nil : minimumRowHeight
-        )
-        .contentShape(.rect.inset(by: inline ? min(0, (side - minimumRowHeight) / 2) : 0))
       }
     }
   }

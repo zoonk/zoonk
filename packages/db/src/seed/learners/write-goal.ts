@@ -174,7 +174,6 @@ async function writePlanItems(
         planId,
         position,
         skillId: null,
-        stage: null,
         status: item.status,
       };
 

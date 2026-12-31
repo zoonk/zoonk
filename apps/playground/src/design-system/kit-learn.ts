@@ -57,13 +57,14 @@ export const LEARN_KIT_PIECES = [
       { id: "end", label: "The end in reach" },
       { id: "last", label: "The last fight" },
       { id: "finished", label: "Finished" },
+      { id: "finished-seen", label: "Finished, another stage open" },
       { id: "high", label: "High numbers" },
       { id: "buddies", label: "Every buddy" },
       { id: "buddies-finished", label: "Every buddy at the flag" },
       { id: "widths", label: "Every width" },
     ],
     summary:
-      "A plan as a road of numbered stages: blue checks behind, the learner's stage large with their buddy on it, the Trickster or a call after every group, the goal's flag at the end. It shows as many places as its width holds, and each opens its stage.",
+      "A plan as a road of numbered stages: blue checks behind, the learner's stage large with their buddy on it, saying how much of the goal is done, the Trickster or a call after every group, the goal's flag at the end. It shows as many places as its width holds, and each opens its stage.",
     title: "Road",
   },
   {
@@ -85,7 +86,7 @@ export const LEARN_KIT_PIECES = [
       { id: "portuguese", label: "Long Portuguese" },
     ],
     summary:
-      "What's next: its picture on its tint, its name, a line and its one action, over the stage's other lessons, waiting ones as line drawings and learned ones in color with a check. On a phone the picture runs to the screen's edges; with room, the words sit beside it.",
+      "What's next: its picture on its tint, its name, a line and its one action, over the stage's other lessons, waiting ones as line drawings and learned ones in color with a check. On a phone the picture runs to the screen's edges and the lessons are rows; with room each is a card, beside the cover or in a row under it.",
     title: "Cover and a stage's lessons",
   },
   {

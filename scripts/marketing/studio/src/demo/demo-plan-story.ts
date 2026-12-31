@@ -102,6 +102,8 @@ export function toLearn(
     goal: { ...base.goal, displayName: goal, title: goal },
     missions: [],
     next: findNext(),
+    // A language counts its level's lessons.
+    progress: base.progress && { ...base.progress, level: stageEnd === "call" ? "A1" : null },
     road: { ...road, stages: closers },
     stage: { ...stage, stops, title: lessons.title },
     uploadRequest: null,

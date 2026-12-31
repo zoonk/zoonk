@@ -219,6 +219,7 @@ function OperationChange({
     case "putBack":
     case "remove":
     case "rewrite":
+    case "setPicture":
     case "show":
     case "takeFindings":
       return null;

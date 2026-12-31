@@ -1,6 +1,6 @@
 import { type BrandProfile } from "@zoonk/core/brands/directory/contract";
 import { BrandMark } from "@zoonk/learner-web/brands/brand-mark";
-import { ProfileLink, SocialLinks } from "@zoonk/learner-web/profile/profile-facts";
+import { CompanyLinks, ProfileLink } from "@zoonk/learner-web/profile/profile-facts";
 import { PROFILE_MARK_CLASS, ProfileHeader } from "@zoonk/learner-web/profile/profile-header";
 import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
 import { BRANDS_URL } from "@zoonk/utils/url";
@@ -22,7 +22,7 @@ async function UnclaimedFacts({ hasCourses }: { hasCourses: boolean }) {
           })}
         </span>
       )}
-      <a className="soft-link hit-area relative" href={BRANDS_URL}>
+      <a className="soft-link hit-area-nearest relative" href={BRANDS_URL}>
         {t({
           description:
             "On the page of a brand nobody claimed, to someone who works there. It opens how to take the page over.",
@@ -46,7 +46,7 @@ export function BrandHeader({ brand }: { brand: BrandProfile }) {
                 {domain}
               </ProfileLink>
             )}
-            <SocialLinks links={links} />
+            <CompanyLinks links={links} />
             {!isClaimed && <UnclaimedFacts hasCourses={brand.allCourses.length > 0} />}
           </>
         )

@@ -157,6 +157,27 @@ describe("a drawn lesson's fix", () => {
     ).resolves.toMatchObject({ summary: { what: "Which side it falls on." } });
   });
 
+  it("packs a lesson again with nothing edited once its drawing comes out different", async () => {
+    const drawn = await drawnLessonFixture();
+    await signInProposer();
+
+    vi.mocked(withStage).mockImplementationOnce((_load, work) =>
+      work({
+        ...fakeStage,
+        flatten: async (markups) => {
+          const flat = await fakeStage.flatten(markups);
+          return flat.map(({ day, night }) => ({ day: { ...day, height: 90 }, night }));
+        },
+      }),
+    );
+
+    const fix = await proposeFix(redraw(drawn));
+    await applyFix(fix.id);
+    const { drawing } = await currentLesson(drawn.lesson.id);
+
+    expect(drawing).toMatchObject({ book: { height: 90 }, program: drawn.program });
+  });
+
   it("leaves somebody halfway through on the version they started, drawing included", async () => {
     const drawn = await drawnLessonFixture();
     const { drawingId, lesson, steps } = drawn;

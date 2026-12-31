@@ -21,7 +21,7 @@ import {
   ListRowLink,
   ListRowTitle,
 } from "../_components/list-group";
-import { type ReadyLessonsRead, type useReadyLessons } from "./ready-lessons-context";
+import { type ReadyLessonsOffer, type ReadyLessonsRead } from "./ready-lessons-context";
 
 const GOAL_ICON: Readonly<Record<ReadyLesson["kind"], LucideIcon>> = {
   exam: GraduationCapIcon,
@@ -157,11 +157,7 @@ function NextPage({ onShown }: { onShown: () => void }) {
   );
 }
 
-export function ReadyLessonList({
-  firstPage,
-  hrefOf,
-  read,
-}: NonNullable<ReturnType<typeof useReadyLessons>>) {
+export function ReadyLessonList({ firstPage, hrefOf, read }: ReadyLessonsOffer) {
   const t = useExtracted();
   const { more, retry, search, shown } = useShownLessons({ firstPage, read });
   const searching = shown.loading && shown.lessons.length === 0;

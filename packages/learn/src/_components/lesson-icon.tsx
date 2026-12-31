@@ -7,8 +7,16 @@ const LARGE_WIDTH = 256;
 
 type IconProps = { className?: string; icon: LessonIcon; size: number };
 
-/** Decorative: the words beside an icon always say what it shows, so screen readers skip it. */
-export function LessonIconImage({ className, icon, size }: IconProps) {
+/**
+ * Decorative: the words beside an icon always say what it shows, so screen readers skip it. `sizes`
+ * is for one drawn smaller on some screens, which can load the small file there.
+ */
+export function LessonIconImage({
+  className,
+  icon,
+  size,
+  sizes = `${String(size)}px`,
+}: IconProps & { sizes?: string }) {
   return (
     // oxlint-disable-next-line next/no-img-element -- Icons are stored at both sizes already; srcSet picks one without the optimizer.
     <img
@@ -19,7 +27,7 @@ export function LessonIconImage({ className, icon, size }: IconProps) {
       decoding="async"
       draggable={false}
       height={size}
-      sizes={`${String(size)}px`}
+      sizes={sizes}
       src={icon.smallUrl}
       srcSet={`${icon.smallUrl} ${String(SMALL_WIDTH)}w, ${icon.url} ${String(LARGE_WIDTH)}w`}
       width={size}

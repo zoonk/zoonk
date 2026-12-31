@@ -9,6 +9,7 @@ export type BrandActionProblem =
   | "addressesFull"
   | "alreadyMember"
   | "alreadySubscribed"
+  | "domainTaken"
   | "gone"
   | "languageAdded"
   | "lastOwner"

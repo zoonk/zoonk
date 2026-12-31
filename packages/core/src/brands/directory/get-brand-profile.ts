@@ -13,7 +13,7 @@ import { getPublicBrandWhere } from "./list-brands";
 function findBrand({ brandSlug, language }: { brandSlug: string; language: string }) {
   return db.query.organizations
     .findFirst({
-      where: { AND: [getAddressWhere(brandSlug), getPublicBrandWhere(language)] },
+      where: { AND: [getAddressWhere(brandSlug), getPublicBrandWhere()] },
       with: { ...pageFactsIn(language), brandSite: true },
     })
     .then((row) => row ?? null);

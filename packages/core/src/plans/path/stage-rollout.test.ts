@@ -1,4 +1,4 @@
-import { db, eq, foundRow, sql, tables } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import {
   studySessionBlockFixture,
   studySessionFixture,
@@ -25,13 +25,13 @@ import { listStageGroups, listStages } from "./stages";
 
 const OLD_KEY = "stages:0a1b2c3d";
 
-/** Six sets of four, which the release before `stage_id` saved as two stages with a fight each. */
+/** Six stages of four, with a fight after every third. */
 const CHAPTERS = ["Contracts", "Property", "Torts", "Evidence", "Appeals", "Ethics"].map(
   (title) => ({ area: title, lessons: 4, title }),
 );
 
-/** The rows as the release before `stage_id` writes them, over whatever ids a row had. */
-async function savedByOldRelease({ staleIds = false } = {}) {
+/** A path saved before stages got short, with the ids the migration gave them. */
+async function savedWithLongStages() {
   const fixture = await pathGoalFixture({ chapters: CHAPTERS, goal: { kind: "exam" } });
   const { plan } = fixture;
 
@@ -40,20 +40,19 @@ async function savedByOldRelease({ staleIds = false } = {}) {
   const lessons = fixture.items.filter(({ kind }) => kind === "lesson");
   const bosses = fixture.items.filter(({ kind }) => kind === "boss");
 
-  const rows = [1, 2].flatMap((stage) => [
-    ...lessons.slice((stage - 1) * 12, stage * 12).map((row) => ({ ...row, stage })),
-    { ...pick(bosses, stage - 1), stage },
+  const stageIds = [3, 4, 1, 5, 6, 2];
+
+  const staged = lessons.map((row, index) => ({
+    ...row,
+    stageId: pick(stageIds, Math.floor(index / 4)),
+  }));
+
+  const rows = [1, 2].flatMap((stageId) => [
+    ...staged.slice((stageId - 1) * 12, stageId * 12),
+    { ...pick(bosses, stageId - 1), stageId },
   ]);
 
-  await db
-    .insert(tables.planItems)
-    .values(
-      rows.map((row, position) => ({
-        ...row,
-        position,
-        stageId: staleIds && position % 3 === 0 ? 1 : null,
-      })),
-    );
+  await db.insert(tables.planItems).values(rows.map((row, position) => ({ ...row, position })));
 
   await db
     .update(tables.plans)
@@ -63,8 +62,8 @@ async function savedByOldRelease({ staleIds = false } = {}) {
   return { ...fixture, items: await listItems(plan.id) };
 }
 
-/** Five units of two lessons, with the call that release put after each. */
-async function languageSavedByOldRelease() {
+/** Five units of two lessons, with a call after each, as paths had then. */
+async function languageSavedWithLongStages() {
   const fixture = await pathGoalFixture({
     chapters: ["Greetings", "Numbers", "Café", "Market", "Station"].map((title) => ({
       lessons: 2,
@@ -79,7 +78,7 @@ async function languageSavedByOldRelease() {
 
   const rows = fixture.chapters.flatMap(({ chapter }, unit) => {
     const own = lessons.filter(({ chapterId }) => chapterId === chapter.id);
-    const stage = unit < 3 ? 1 : 2;
+    const stageId = pick([3, 4, 1, 5, 2], unit);
 
     const call = {
       chapterId: chapter.id,
@@ -89,7 +88,7 @@ async function languageSavedByOldRelease() {
       titleSnapshot: "",
     };
 
-    return [...own, call].map((row) => ({ ...row, stage, stageId: null }));
+    return [...own, call].map((row) => ({ ...row, stageId }));
   });
 
   await db.insert(tables.planItems).values(rows.map((row, position) => ({ ...row, position })));
@@ -111,39 +110,36 @@ async function readShape(goalId: string) {
   }));
 }
 
-describe("a path the release before `stage_id` saved", () => {
-  it.each([{ staleIds: false }, { staleIds: true }])(
-    "reads what's begun in short stages whose fight keeps its key, whatever ids its rows hold (stale: $staleIds)",
-    async ({ staleIds }) => {
-      freezeClock(PATH_NOW);
-      const { goal, items } = await savedByOldRelease({ staleIds });
-      await settleItems({ ids: [pick(items, 0).id] });
+describe("a path saved before stages got short", () => {
+  it("reads what's begun in short stages whose fight keeps its key", async () => {
+    freezeClock(PATH_NOW);
+    const { goal, items } = await savedWithLongStages();
+    await settleItems({ ids: [pick(items, 0).id] });
 
-      const [first, second] = await readShape(goal.id);
+    const [first, second] = await readShape(goal.id);
 
-      expect(first).toStrictEqual({
-        closer: "boss:1",
-        stages: [
-          [3, 4],
-          [4, 4],
-          [1, 4],
-        ],
-      });
+    expect(first).toStrictEqual({
+      closer: "boss:1",
+      stages: [
+        [3, 4],
+        [4, 4],
+        [1, 4],
+      ],
+    });
 
-      expect(second).toMatchObject({
-        closer: "boss:2",
-        stages: [
-          [5, 4],
-          [6, 4],
-          [2, 4],
-        ],
-      });
-    },
-  );
+    expect(second).toMatchObject({
+      closer: "boss:2",
+      stages: [
+        [5, 4],
+        [6, 4],
+        [2, 4],
+      ],
+    });
+  });
 
   it("keeps a won fight and a begun group where they are, and cuts the rest again once", async () => {
     freezeClock(PATH_NOW);
-    const { goal, items, plan } = await savedByOldRelease();
+    const { goal, items, plan } = await savedWithLongStages();
     const won = pick(items, 12);
 
     await settleItems({ ids: items.slice(0, 13).map(({ id }) => id) });
@@ -173,7 +169,7 @@ describe("a path the release before `stage_id` saved", () => {
 
   it("shows a language learner a call after every third stage, and saves it with their next start", async () => {
     freezeClock(PATH_NOW);
-    const { goal, lessons, plan } = await languageSavedByOldRelease();
+    const { goal, lessons, plan } = await languageSavedWithLongStages();
     const readCalls = async () => (await readShape(goal.id)).map(({ stages }) => stages.length);
 
     const read = await countDatabaseStatements(readCalls);
@@ -195,7 +191,7 @@ describe("a path the release before `stage_id` saved", () => {
 
   it("ends its stage with a lesson the learner had open while the release went out", async () => {
     freezeClock(PATH_NOW);
-    const { chapters, goal, items } = await savedByOldRelease();
+    const { chapters, goal, items } = await savedWithLongStages();
     const [lesson] = chapters.flatMap(({ rows }) => rows);
     await settleItems({ ids: items.slice(1, 4).map(({ id }) => id) });
 
@@ -226,9 +222,9 @@ describe("a path the release before `stage_id` saved", () => {
     });
   });
 
-  it("brings a subject back into the stages it was in from a snapshot it took", async () => {
+  it("brings a subject back into the stages it was in", async () => {
     freezeClock(PATH_NOW);
-    const { goal, items } = await savedByOldRelease();
+    const { goal, items } = await savedWithLongStages();
     await settleItems({ ids: [pick(items, 0).id] });
     const before = await readShape(goal.id);
     const [law] = CHAPTERS.slice(1);
@@ -239,21 +235,6 @@ describe("a path the release before `stage_id` saved", () => {
     });
 
     const change = foundRow(applied.status === "applied" ? applied.change : null);
-    const where = eq(tables.planChangeSnapshots.changeId, change.id);
-    const [saved] = await db.select().from(tables.planChangeSnapshots).where(where);
-
-    const oldItems = items.map(({ stageId: _stageId, ...row }, index) => ({
-      ...row,
-      completedAt: null,
-      status: index === 0 ? "done" : "todo",
-    }));
-
-    await db
-      .update(tables.planChangeSnapshots)
-      .set({
-        plan: sql`${JSON.stringify(saved?.plan)}::jsonb || ${JSON.stringify({ inputsKey: OLD_KEY, items: oldItems })}::jsonb`,
-      })
-      .where(where);
 
     await expect(
       decidePathChange({ changeId: change.id, decision: { status: "undone" }, goalId: goal.id }),

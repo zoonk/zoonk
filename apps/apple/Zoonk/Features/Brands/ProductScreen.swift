@@ -41,20 +41,14 @@ struct ProductScreen: View {
         ProfileHeading(name: summary.name, line: summary.line) {
           CompanyMark(summary, size: $0 ? 80 : 52)
         } facts: {
-          FlowLayout(spacing: 16, rowSpacing: 0) {
-            if let url = product.website { ProfileWebsite(url: url) }
-            if let url = product.helpURL {
-              Link(destination: url) {
-                Text("Help", tableName: "Brands", comment: "[support] A product’s help site.")
-                  .frame(
-                    minHeight: minimumRowHeight)
-              }
+          if let url = product.website { ProfileWebsite(url: url) }
+          if let url = product.helpURL {
+            Link(destination: url) {
+              Text("Help", tableName: "Brands", comment: "[support] A product’s help site.")
+                .contentShape(NearestHitArea())
             }
           }
         }
-      }
-      .sectionSpacing(12)
-      Section {
         ProfileTabs(name: summary.name, tab: $tab) {
           Text("About", tableName: "Brands", comment: "A product and what it does.").tag(
             ProductTab.about)

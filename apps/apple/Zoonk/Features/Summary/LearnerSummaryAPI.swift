@@ -16,7 +16,6 @@ struct LearnerSummary: Equatable, Sendable {
   /// changes a goal's days left), the subscription's next change or the session's end.
   let nextChangeAt: Date
   let places: LearnerPlaces
-  var progress: Components.Schemas.GoalNumber? = nil
   let readAt: Date
   let tier: LearnerTier
   let timeZone: String?
@@ -362,7 +361,6 @@ func makeLearnerSummary(_ summary: Components.Schemas.LearnerSummary) -> Learner
       mindMaps: summary.places.mindMaps,
       mistakes: summary.places.mistakes,
       speaking: summary.places.speaking),
-    progress: summary.progress?.value1,
     readAt: dateFromEpochMilliseconds(summary.readAt),
     tier: LearnerTier(rawValue: summary.tier.rawValue) ?? .free,
     timeZone: summary.timeZone,

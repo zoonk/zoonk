@@ -428,7 +428,9 @@ describe("coming back to a lesson", () => {
 
     await page.getByRole("button", { name: /^Continue/u }).click();
 
-    await expect.element(page.getByText("Not saved yet")).toBeVisible();
+    await expect.element(page.getByRole("alert")).toHaveTextContent("Your lesson isn’t saved yet");
+
+    await expect.element(page.getByText("Not saved yet")).not.toBeInTheDocument();
 
     await expect.element(page.getByRole("button", { name: /^Try again/u })).toBeVisible();
     await expect.element(page.getByRole("link", { name: /^Continue/u })).not.toBeInTheDocument();

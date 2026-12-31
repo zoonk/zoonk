@@ -8,7 +8,6 @@ import {
 } from "../checkpoints/_utils/checkpoint-results";
 import { getPassMark, hasPassedCheckpoint } from "../checkpoints/checkpoint-rules";
 import { markLearnerChanged } from "../learner/_utils/mark-learner-changed";
-import { readStageIds } from "../plans/path/saved-stage-ids";
 import { listNumberedStages, listStageGroups, listStages } from "../plans/path/stages";
 import { LEARNING_DAY_WHERE } from "../progress/progress-metrics";
 import { type BrainPowerReward } from "./milestone-reward";
@@ -72,28 +71,18 @@ async function countLanguageGroups(
   client: TransactionClient,
 ): Promise<StageCounts> {
   const plans = await client.query.plans.findMany({
-    columns: { inputsKey: true, lastStage: true },
+    columns: { id: true },
     where: { goal: { kind: "language", userId } },
     with: {
       items: {
-        columns: {
-          chapterId: true,
-          facts: true,
-          id: true,
-          kind: true,
-          lessons: true,
-          skillId: true,
-          stage: true,
-          stageId: true,
-          status: true,
-        },
+        columns: { kind: true, lessons: true, stageId: true, status: true },
         orderBy: { position: "asc" },
       },
     },
   });
 
   const groups = plans.map((plan) =>
-    listStageGroups(listStages(readStageIds(plan))).flatMap(({ closer, stages }) => {
+    listStageGroups(listStages(plan.items)).flatMap(({ closer, stages }) => {
       const lessons = listNumberedStages(stages).flatMap((stage) => stage.lessons);
 
       return lessons.length === 0

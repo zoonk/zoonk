@@ -36,7 +36,6 @@ private struct BrandPage: View {
   @Environment(BrandsStore.self) private var store
   @Environment(OnboardingStore.self) private var onboarding
   @Environment(\.horizontalSizeClass) private var size
-  @Environment(\.dynamicTypeSize) private var typeSize
   @State private var words = ""
   @State private var composer = MaterialComposer(guestsAttach: true)
   @State private var people = CompanyPeopleVisit()
@@ -65,32 +64,27 @@ private struct BrandPage: View {
         ProfileHeading(name: brand.name, verified: brand.isVerified, line: brand.line) {
           CompanyMark(brand, size: $0 ? 80 : 52)
         } facts: {
-          FlowLayout(
-            spacing: brand.kind == .zoonk || typeSize.isAccessibilitySize ? 12 : 0,
-            rowSpacing: typeSize.isAccessibilitySize ? 8 : 0
-          ) {
-            if let domain = brand.domain, let url = URL(string: "https://\(domain)") {
-              ProfileWebsite(url: url)
-            }
-            SocialLinks(links: profile.links)
-            if brand.kind == .zoonk {
+          if let domain = brand.domain, let url = URL(string: "https://\(domain)") {
+            ProfileWebsite(url: url)
+          }
+          // One we have no mark for would be a second globe that says nothing.
+          SocialLinks(links: profile.links.filter { SocialLinks.network($0) != nil })
+          if brand.kind == .zoonk {
+            ProfileFact(icon: Image(.zoonkMark)) {
               Text(
                 "Courses by Zoonk", tableName: "Brands",
                 comment: "The company has no part in these courses.")
-              if let url = URL(string: "https://brands.zoonk.com") {
-                Link(destination: url) {
-                  Text(
-                    "Is this your company?", tableName: "Brands",
-                    comment: "Opens how to claim the page."
-                  ).frame(minHeight: minimumRowHeight)
-                }
+            }
+            if let url = URL(string: "https://brands.zoonk.com") {
+              Link(destination: url) {
+                Text(
+                  "Is this your company?", tableName: "Brands",
+                  comment: "Opens how to claim the page."
+                ).softLink().contentShape(NearestHitArea())
               }
             }
           }
         }
-      }
-      .sectionSpacing(12)
-      Section {
         ProfileTabs(name: brand.name, tab: $tab) {
           Text("Courses", tableName: "Brands").tag(BrandTab.courses)
           Text("Products", tableName: "Brands", comment: "What a company makes.").tag(
@@ -148,7 +142,7 @@ private struct BrandPage: View {
               } icon: {
                 Image(systemName: "magnifyingglass")
               }
-            }.labelStyle(.iconOnly).buttonStyle(.outline)
+            }.labelStyle(.iconOnly).buttonStyle(.outline).controlSize(.large)
           }
           HorizontalScroll {
             HStack(spacing: 8) {

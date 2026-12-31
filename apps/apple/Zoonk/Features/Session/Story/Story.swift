@@ -68,7 +68,7 @@ struct Story: View {
   @State private var opened: Set<Int> = []
   @State private var certificateShown: CertificateCode?
   @State private var wearing = VisitRequest<MutationResult<Void>>()
-  @State private var reminding = VisitRequest<PushSetup>()
+  @State private var reminding = VisitRequest<Bool>()
   @State private var keepingGoing = VisitRequest<Bool>()
   /// The reminder asked about, as the learner set it. Once answered it stays: the time's binding
   /// unwraps it, and SwiftUI reads that binding again as its screen leaves.
@@ -140,7 +140,7 @@ struct Story: View {
         }
       }
       .onChange(of: scenePhase) { _, phase in
-        if phase == .active, reminding.outcome == .denied { recheckPermission() }
+        if phase == .active, reminding.outcome == false { recheckPermission() }
       }
       .onDisappear {
         wearing.leave()
@@ -360,38 +360,36 @@ struct Story: View {
     case .nextLevel:
       return keepingGoing.outcome == false ? BarNote(.didntSave) : nil
     case .reminder:
-      switch reminding.outcome {
-      case .denied:
-        return BarNote(
-          LocalizedStringResource(
-            "Notifications are off for Zoonk.", table: "Reminders",
-            comment: "The system blocks the app's notifications, so push reminders can't show"),
-          tone: .status,
-          action: BarNote.Action(
-            label: Text(
-              "Open Settings", tableName: "Reminders",
-              comment: "[system-settings] Opens the system's notification settings for the app")
-          ) {
-            if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
-              openURL(url)
-            }
-          })
-      case .failed: return BarNote(.didntSave)
-      case .on, nil: return nil
-      }
+      guard reminding.outcome == false else { return nil }
+
+      return BarNote(
+        LocalizedStringResource(
+          "Notifications are off for Zoonk.", table: "Reminders",
+          comment: "The system blocks the app's notifications, so push reminders can't show"),
+        tone: .status,
+        action: BarNote.Action(
+          label: Text(
+            "Open Settings", tableName: "Reminders",
+            comment: "[system-settings] Opens the system's notification settings for the app")
+        ) {
+          if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
+            openURL(url)
+          }
+        })
     case nil:
       return nil
     }
   }
 
-  /// The system asks for permission only here, after the learner's yes.
+  /// The system asks for permission only here, after the learner's yes. The story waits for that
+  /// answer alone: turning the reminder on needs the system's token, which can take minutes.
   private func remind(then leave: @escaping () -> Void) {
     guard let time = ask?.time else { return }
 
     reminding.run {
       await reminders.turnOnPush(at: time)
-    } then: { result in
-      if result == .on {
+    } then: { allowed in
+      if allowed == true {
         askAnswered = true
         leave()
       }
@@ -401,7 +399,7 @@ struct Story: View {
   /// Back from Settings with notifications allowed, the note that they're off goes.
   private func recheckPermission() {
     Task {
-      if await notifications.isAuthorized(), reminding.outcome == .denied {
+      if await notifications.isAuthorized(), reminding.outcome == false {
         reminding.outcome = nil
       }
     }

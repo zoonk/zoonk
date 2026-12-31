@@ -349,6 +349,36 @@ describe("what's public", () => {
     await expect(getPublicPerson(username)).resolves.toMatchObject({ photoUrl: null });
   });
 
+  it("gives a subscriber the check wherever they're met, and takes it when they stop", async () => {
+    const { organization, person } = await workerFixture();
+    const { id: userId, username } = person;
+
+    const readChecks = async () => {
+      const [page, [listed], [found]] = await Promise.all([
+        getPublicPerson(username),
+        listCompanyPeople({ brandSlug: organization.slug }),
+        searchPeople({ limit: 1, query: username }),
+      ]);
+
+      return [page, listed, found].map((read) => read?.isVerified);
+    };
+
+    await subscriptionFixture({ referenceId: organization.id });
+
+    await expect(readChecks()).resolves.toStrictEqual([false, false, false]);
+
+    const { id } = await subscriptionFixture({ referenceId: userId });
+
+    await expect(readChecks()).resolves.toStrictEqual([true, true, true]);
+
+    await db
+      .update(tables.subscriptions)
+      .set({ status: "canceled" })
+      .where(eq(tables.subscriptions.id, id));
+
+    await expect(readChecks()).resolves.toStrictEqual([false, false, false]);
+  });
+
   it("links a job without proof and keeps it off a claimed company's list until proved", async () => {
     const { organization, person, role } = await workerFixture({ isConfirmed: false });
     const { slug } = organization;

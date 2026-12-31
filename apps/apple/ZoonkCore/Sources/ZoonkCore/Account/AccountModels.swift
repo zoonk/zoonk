@@ -214,6 +214,8 @@ public enum AccountFailure: Hashable, Sendable {
   case passkeyDeleted
   /// None of the account's passkeys confirmed a change, and nothing else can.
   case passkeyUnconfirmed
+  /// The device refused to ask for a passkey, whoever is logging in.
+  case passkeyUnavailable
   case rateLimited
   case signIn
   case signOut
