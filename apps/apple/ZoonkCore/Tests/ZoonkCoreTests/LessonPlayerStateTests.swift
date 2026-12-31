@@ -23,6 +23,106 @@ final class LessonPlayerStateTests: XCTestCase {
     XCTAssertEqual(intro.adding([exercise], order: ["example"]).view, .exercise)
   }
 
+  /// A line of an earlier lesson, built from tiles.
+  private func line(_ id: String) throws -> LessonStep {
+    let json = """
+      {"kind":"reading","position":0,"id":"\(id)","exercise":{"id":"\(id)","kind":"reading",
+        "content":{},"word":null,"wordBankOptions":[],"sentenceWordOptions":[],
+        "readingPromptWords":[],"fillBlankOptions":[],"translationOptions":[],
+        "vocabularyOptions":[],"matchColumnsRightItems":[],
+        "sentence":{"id":"s","sentence":"Is the rent per month?",
+          "translation":"O aluguel é por mês?","explanation":null,"audioUrl":null,
+          "romanization":null,"distractors":[],"translationDistractors":[],"ordersPending":false,
+          "otherSentenceOrders":[],"otherTranslationOrders":[],"readsItself":false}}}
+      """
+    return try JSONDecoder().decode(LessonStep.self, from: Data(json.utf8))
+  }
+
+  private func opened() throws -> LessonPlayerState {
+    LessonPlayerState(
+      lessonId: "lesson", steps: [try line("own"), try line("last")], openers: [try line("due")])
+  }
+
+  private func answered(_ id: String) -> LessonRunAnswer {
+    LessonRunAnswer(
+      stepId: id, answeredAt: .now, answer: .reading(arrangedWords: ["Is"]),
+      result: LessonStepResult(isCorrect: true, answerText: nil, correctAnswer: nil, feedback: nil),
+      isCorrect: true)
+  }
+
+  func testAnOpenerPlaysFirstAndCountsForNothing() throws {
+    var state = try opened()
+    let miss = LessonStepResult(
+      isCorrect: false, answerText: nil, correctAnswer: nil, feedback: nil)
+    XCTAssertEqual(state.segments, [.current, .ahead, .ahead])
+
+    // Its miss gets the same second try as any line built from tiles.
+    state.select(.reading(arrangedWords: ["Is"]), for: "due")
+    state.resolve("due", result: miss)
+    XCTAssertTrue(state.isSelfCorrecting)
+    state.resolve("due", result: miss)
+    XCTAssertNil(state.place())
+    XCTAssertTrue(state.misses.isEmpty)
+    state.continueLesson()
+
+    for id in ["own", "last"] {
+      XCTAssertEqual(state.currentStep?.id, id)
+      XCTAssertNotNil(state.place())
+      state.resolve(id, result: answered(id).result)
+      state.continueLesson()
+    }
+
+    XCTAssertEqual(state.phase, .completed)
+    XCTAssertEqual(state.segments, [.wrong, .right, .right])
+    XCTAssertEqual(state.score.correct, 2)
+    XCTAssertEqual(state.score.answered, 2)
+  }
+
+  func testOpenersNeverBuildTheStreak() throws {
+    var state = LessonPlayerState(
+      lessonId: "lesson", steps: [try line("own")],
+      openers: [try line("one"), try line("two"), try line("three")])
+
+    for id in ["one", "two", "three", "own"] {
+      state.resolve(id, result: answered(id).result)
+      XCTAssertNil(state.hyperdriveStreak(for: id))
+      state.continueLesson()
+    }
+  }
+
+  func testALessonUnderWayGoesOnFromItsOwnScreens() throws {
+    let place = LessonPlace(atMap: false, stepId: "last")
+    for (answers, place, screen) in [([answered("own")], nil, "last"), ([], place, "own")] {
+      var state = try opened()
+      state.startRun(runId: "run", answers: answers, place: place)
+      XCTAssertEqual(state.queue, ["own", "last"])
+      XCTAssertEqual(state.currentStep?.id, screen)
+    }
+
+    // Only an opener was answered, and its answer is still on this device.
+    var state = try opened()
+    state.startRun(runId: "run", answers: [], held: [answered("due")])
+    XCTAssertEqual(state.queue, ["due", "own", "last"])
+    XCTAssertEqual(state.currentStep?.id, "own")
+
+    // The learner was already playing when the run came.
+    state = try opened()
+    state.startRun(runId: "run", answers: [answered("own")], keepsScreen: true)
+    XCTAssertEqual(state.currentStep?.id, "due")
+  }
+
+  func testALineBuiltFromMemoryIsAskedByItsMeaningWithNothingToTap() throws {
+    guard case .language(let exercise, _) = try line("due").content else {
+      return XCTFail("Expected a language screen")
+    }
+    let memory = try JSONDecoder().decode(
+      SpokenAnswerContent.FromMemory.self, from: Data(#"{"tiles":[]}"#.utf8))
+
+    let prompt = exercise.building(memory).readingPromptWords
+    XCTAssertEqual(prompt.map(\.word), ["O aluguel é por mês?"])
+    XCTAssertEqual(prompt.map(\.translation), [nil])
+  }
+
   /// A tune to hear and one question about it.
   private func tuneSteps() throws -> [LessonStep] {
     let json = """
@@ -184,16 +284,13 @@ final class LessonPlayerStateTests: XCTestCase {
     XCTAssertNil(resumed.currentAnswer)
   }
 
-  func testPendingWordOrdersWaitForTheServerOnlyOnALocalMiss() throws {
-    let pending = try step(
-      reading.replacingOccurrences(of: "\"ordersPending\": false", with: "\"ordersPending\": true"))
-    let ready = try step(reading)
-    let wrong = LessonAnswer.reading(arrangedWords: ["suis", "Je", "Marie"])
+  func testAWordOrderWaitsForTheServerOnlyWhenTheLessonDoesNotListIt() throws {
+    let step = try step(reading)
+    let unlisted = LessonAnswer.reading(arrangedWords: ["suis", "Je", "Marie"])
     let right = LessonAnswer.reading(arrangedWords: ["Je", "suis", "Marie"])
 
-    XCTAssertNil(LessonGrading.grade(wrong, step: pending))
-    XCTAssertEqual(LessonGrading.grade(right, step: pending)?.isCorrect, true)
-    XCTAssertEqual(LessonGrading.grade(wrong, step: ready)?.isCorrect, false)
+    XCTAssertNil(LessonGrading.grade(unlisted, step: step))
+    XCTAssertEqual(LessonGrading.grade(right, step: step)?.isCorrect, true)
   }
 
   func testEveryReplyMissWaitsForTheServer() throws {
@@ -235,11 +332,26 @@ final class LessonPlayerStateTests: XCTestCase {
     guard case .language(let exercise, _) = listening.content else { return XCTFail() }
     let placed = ["I", "am", "Paul."]
     let miss = LessonStepResult(
-      try XCTUnwrap(LessonGrading.grade(.listening(arrangedWords: placed), step: listening)))
+      LocalGrade(
+        isCorrect: false, answerText: "I am Paul.", correctAnswer: "I am Marie.", feedback: nil))
 
     XCTAssertEqual(
       LessonGrading.arrangedWordMarks(placed, exercise: exercise, result: miss),
       [true, true, false])
+  }
+
+  func testALineToSayIsHeardOnlyWhileItsShown() throws {
+    let sound = URL(string: "https://example.test/hello.mp3")
+    let shown = try step(spokenStep)
+    let memory = try step(
+      spokenStep.replacingOccurrences(
+        of: #""kind": "spokenAnswer","#,
+        with: #""kind": "spokenAnswer", "fromMemory": {"tiles": []},"#))
+
+    XCTAssertEqual(shown.lineAudio(spokenMode: .speak, isShown: false), sound)
+    XCTAssertNil(memory.lineAudio(spokenMode: .speak, isShown: false))
+    XCTAssertEqual(memory.lineAudio(spokenMode: .speak, isShown: true), sound)
+    XCTAssertNil(shown.lineAudio(spokenMode: .listen, isShown: true))
   }
 
   func testSkippingAReplayShowsTheSampleInTheLanguageBeingAskedFor() throws {
@@ -318,24 +430,18 @@ final class LessonGradingTests: XCTestCase {
     let step = try step(reading)
 
     let right = LessonGrading.grade(.reading(arrangedWords: ["je", "suis", "Marie"]), step: step)
-    let wrong = LessonGrading.grade(.reading(arrangedWords: ["suis", "je", "Marie"]), step: step)
 
     XCTAssertEqual(right?.isCorrect, true)
     XCTAssertNil(right?.correctAnswer, "the lesson's own order needs no other version")
-    XCTAssertEqual(wrong?.isCorrect, false)
-    XCTAssertEqual(wrong?.correctAnswer, "Je suis Marie.")
   }
 
   func testArrangedWordsInAnotherStoredOrderAreRightAndShowTheLessonsOrder() throws {
     let step = try step(reading)
 
     let other = LessonGrading.grade(.reading(arrangedWords: ["Marie", "je", "suis"]), step: step)
-    let unlisted = LessonGrading.grade(
-      .reading(arrangedWords: ["Marie", "suis", "je"]), step: step)
 
     XCTAssertEqual(other?.isCorrect, true)
     XCTAssertEqual(other?.correctAnswer, "Je suis Marie.")
-    XCTAssertEqual(unlisted?.isCorrect, false, "only the orders the lesson lists are right")
   }
 
   func testArrangedTextWithoutSpacesIsTheSameAnswerHoweverItsTilesSplitIt() throws {
@@ -344,12 +450,13 @@ final class LessonGradingTests: XCTestCase {
     let olderSplit = LessonGrading.grade(
       .reading(arrangedWords: ["私", "は", "学", "生", "です。"]), step: step)
     let right = LessonGrading.grade(.reading(arrangedWords: ["私", "は", "学生", "です"]), step: step)
-    let wrong = LessonGrading.grade(.reading(arrangedWords: ["学生", "は", "私", "です"]), step: step)
+    let unlisted = LessonGrading.grade(
+      .reading(arrangedWords: ["学生", "は", "私", "です"]), step: step)
 
     XCTAssertEqual(
       olderSplit?.isCorrect, true, "a bank split before a fix still spells the sentence")
     XCTAssertEqual(right?.isCorrect, true)
-    XCTAssertEqual(wrong?.isCorrect, false)
+    XCTAssertNil(unlisted)
   }
 
   func testJapaneseReplyKeepsTheAnswerTogether() throws {
@@ -372,7 +479,9 @@ final class LessonGradingTests: XCTestCase {
 
     var state = LessonPlayerState(lessonId: "lesson", steps: [first, second])
     state.resume(from: [try answered(first, ["bien", "gracias"])])
-    XCTAssertEqual(state.sentReplies(in: second), ["Está bien, gracias.": "Bien, gracias."])
+    XCTAssertEqual(
+      state.sentReplies(in: second),
+      ["Está bien, gracias.": SentReply(text: "Bien, gracias.", romanization: nil)])
 
     var missed = LessonPlayerState(lessonId: "lesson", steps: [first, second])
     missed.resume(from: [
@@ -414,7 +523,9 @@ final class LessonGradingTests: XCTestCase {
       LessonRunAnswer(stepId: first.id, answeredAt: .now, answer: answer, result: accepted)
     ])
 
-    XCTAssertEqual(state.sentReplies(in: second), ["Solo andata, grazie.": "grazie solo andata"])
+    XCTAssertEqual(
+      state.sentReplies(in: second),
+      ["Solo andata, grazie.": SentReply(text: "grazie solo andata", romanization: nil)])
   }
 
   func testRepeatedMatchLabelsEachTakeOneTile() {

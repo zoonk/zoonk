@@ -1,4 +1,4 @@
-import { type Kinds, type Shape, comparable, shapeOf } from "./messages.ts";
+import { type Shape, comparable, shapeOf } from "./messages.ts";
 
 /** The web's packages that hold translations, in the order a recommended fix prefers. */
 export const WEB_PACKAGES = [
@@ -10,6 +10,7 @@ export const WEB_PACKAGES = [
   "editor",
   "player",
   "sites",
+  "people",
   "teams",
   "api",
 ] as const;
@@ -21,6 +22,9 @@ export type PackageName = (typeof PACKAGES)[number];
 
 /** The apps whose English is read where their developers write it and whose translations a build generates. */
 export type NativePlatform = "android" | "apple";
+
+/** Printf conversions per argument name (`d`, `s`), from Apple's and Android's source strings. */
+export type Kinds = Partial<Record<string, string>>;
 
 type CatalogMessage = {
   id: string;
@@ -66,7 +70,6 @@ function sensesOf(comment: string) {
 /** A message whose English isn't ICU, such as native plain text with a quote before a brace, matches by its text alone. */
 function plainShape(english: string): Shape {
   return {
-    counts: [],
     key: `${RAW}${english.trim()}`,
     names: [],
     numbers: new Set(),
@@ -91,8 +94,7 @@ export function occurrencesOf<CatalogType extends Catalog>(catalogs: CatalogType
         return [];
       }
 
-      const shape =
-        shapeOf({ english: message.english, kinds: message.kinds }) ?? plainShape(message.english);
+      const shape = shapeOf({ english: message.english }) ?? plainShape(message.english);
 
       return [{ catalog, message, senses: sensesOf(message.comment), shape }];
     }),

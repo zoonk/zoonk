@@ -225,7 +225,7 @@ describe(pickExamFormatSkills, () => {
     await itemFixture({
       content: { ...choiceItemContent(), select: "all" },
       examBlueprintId: blueprint.id,
-      mockOnly: true,
+      heldFor: "mock",
       skillId: second?.id ?? "",
     });
 

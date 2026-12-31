@@ -29,7 +29,7 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -73,8 +73,7 @@ internal fun OtherSubjects(
     val others = subjects.filter { it.key !in focusKeys }
     if (others.isEmpty()) return
 
-    Column {
-        SectionHeader(stringResource(if (focusKeys.isEmpty()) R.string.focustest_subjects else R.string.focustest_other_subjects))
+    PageSection(stringResource(if (focusKeys.isEmpty()) R.string.focustest_subjects else R.string.focustest_other_subjects)) {
         Column(Modifier.bleed(LIST_ITEM_INSET)) {
             others.forEachIndexed { index, subject ->
                 if (index > 0) ListDivider()
@@ -136,7 +135,11 @@ private fun AnswerCells(subject: FocusTestSubject) {
             List(subject.dontKnow.toInt()) { unknown }
     val scale = glyphScale()
 
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    FlowRow(
+        Modifier.widthIn(max = 112.dp * scale),
+        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         cells.forEach { Box(Modifier.size(12.dp * scale).clip(RoundedCornerShape(3.dp * scale)).background(it)) }
     }
 }

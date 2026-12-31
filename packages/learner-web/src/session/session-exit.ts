@@ -1,1 +1,1 @@
-export const SESSION_EXIT_HREF = "/today";
+export const SESSION_EXIT_HREF = "/learn";

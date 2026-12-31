@@ -165,7 +165,7 @@ async function finishRun(blockId: string) {
 }
 
 describe("the day's mistakes", () => {
-  it("come first with ten questions, the oldest and one per topic first, in the middle of a stage", async () => {
+  it("are offered with ten questions, the oldest and one per topic first, in the middle of a stage", async () => {
     freezeClock(PATH_NOW);
     const fixture = await studiedGoalFixture();
     const { goal } = fixture;
@@ -179,7 +179,7 @@ describe("the day's mistakes", () => {
 
     const offer = await readNext(goal.id);
 
-    expect(offer.nextKey).toBe(KEY);
+    expect(offer.nextKey).toBe(`lesson:${pick(fixture.lessons, 1).id}`);
     expect(offer.block.stops.map((stop) => stop.kind)).not.toContain("mistakes");
 
     expect(offer.mistakes).toMatchObject({
@@ -281,7 +281,7 @@ describe("the day's mistakes", () => {
     await expectNoStart(goal.id);
   });
 
-  it("wait behind a lesson under way, and stay for the day once it's done", async () => {
+  it("never lead, before a lesson, beside one under way or after it", async () => {
     freezeClock(PATH_NOW);
     const fixture = await studiedGoalFixture();
     const { goal, items } = fixture;
@@ -300,7 +300,7 @@ describe("the day's mistakes", () => {
 
     await expect(readNext(goal.id)).resolves.toMatchObject({
       mistakes: { key: KEY },
-      nextKey: KEY,
+      nextKey: `lesson:${pick(items, 2).lessonId}`,
     });
   });
 
@@ -324,7 +324,7 @@ describe("the day's mistakes", () => {
 
     await expect(readNext(goal.id)).resolves.toMatchObject({
       mistakes: { key: TOMORROW_KEY, questions: 10, status: "todo" },
-      nextKey: TOMORROW_KEY,
+      nextKey: `lesson:${pick(fixture.lessons, 1).id}`,
     });
   });
 
@@ -414,7 +414,7 @@ describe("the day's mistakes", () => {
 
     await expect(readNext(goal.id)).resolves.toMatchObject({
       mistakes: { blockId, key: TOMORROW_KEY, status: "active" },
-      nextKey: TOMORROW_KEY,
+      nextKey: `lesson:${pick(fixture.lessons, 1).id}`,
     });
 
     await expect(startRun(goal.id, TOMORROW_KEY)).resolves.toBe(blockId);

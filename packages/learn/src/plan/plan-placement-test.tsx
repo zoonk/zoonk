@@ -19,7 +19,7 @@ import { usePlanScreen } from "./plan-context";
 type PlacementTestRow = NonNullable<PlanPathView["placementTest"]>;
 
 /** What the row's end says: how far into it, or that a result waits behind it. */
-function useRowEnd() {
+export function usePlacementTestEnd() {
   const t = useExtracted();
   const facts = useTestFacts();
 
@@ -40,13 +40,13 @@ function useRowEnd() {
   };
 }
 
-/** The test the Plan opens; null when there's nothing left to ask. */
+/** The test Full plan opens; null when there's nothing left to ask. */
 export function usePlacementTestRow(): PlacementTestRow | null {
   const { placementTest: test } = usePlanScreen().plan;
   return test && (test.state !== "start" || test.estimatedMinutes > 0) ? test : null;
 }
 
-/** The Plan's way into the test of what the learner already knows, and its last result. */
+/** Full plan's way into the test of what the learner already knows, and its last result. */
 export function PlanPlacementTest({
   levelTestHref,
   placementTestHref,
@@ -55,7 +55,7 @@ export function PlanPlacementTest({
   placementTestHref: string;
 }) {
   const t = useExtracted();
-  const rowEnd = useRowEnd();
+  const rowEnd = usePlacementTestEnd();
   const levelTestName = useLevelTestName();
   const { languageAim } = usePlanScreen().plan;
   const test = usePlacementTestRow();

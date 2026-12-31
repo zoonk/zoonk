@@ -4,6 +4,8 @@ import { toSimplifiedChinese } from "./simplified-chinese";
 const HAN = /^\p{Script=Han}+$/u;
 const BOUNDARIES = /^[\s'’\-，。,.!?！？]+/u;
 const VOWEL_INITIAL = /^[aoe]/u;
+const HAS_DIGIT = /\p{N}/u;
+const words = new Intl.Segmenter("zh", { granularity: "word" });
 
 function matchesLessonReading(syllables: readonly string[], romanization: string): boolean {
   let remaining = romanization.toLowerCase().normalize("NFD").trim();
@@ -53,16 +55,15 @@ export function mandarinReading({
   const target = hanText(expected);
   const transcript = hanText(heard);
 
+  if (!romanization || !HAN.test(target) || HAS_DIGIT.test(transcript)) {
+    return "listen";
+  }
+
   const characters = transcript.match(/\p{Script=Han}/gu) ?? [];
   const targetCharacters = target.match(/\p{Script=Han}/gu) ?? [];
 
-  if (
-    !romanization ||
-    !HAN.test(target) ||
-    !HAN.test(transcript) ||
-    characters.length !== targetCharacters.length
-  ) {
-    return "listen";
+  if (!HAN.test(transcript) || characters.length !== targetCharacters.length) {
+    return "different";
   }
 
   const ambiguous = characters.some(
@@ -78,4 +79,17 @@ export function mandarinReading({
   return matchesLessonReading(pinyin(transcript, { type: "array" }), romanization)
     ? "equivalent"
     : "different";
+}
+
+/** One syllable for each character, so two sentences compare without knowing where words end. */
+export function syllablesOf(text: string): string {
+  return pinyin(hanText(text), { type: "array" }).join(" ");
+}
+
+export function pinyinOf(text: string): string {
+  return Array.from(words.segment(toSimplifiedChinese(text)), ({ isWordLike, segment }) =>
+    isWordLike ? ` ${pinyin(segment, { type: "array" }).join("")}` : segment.trim(),
+  )
+    .join("")
+    .trim();
 }

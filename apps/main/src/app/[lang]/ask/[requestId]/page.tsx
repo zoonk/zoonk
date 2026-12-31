@@ -1,6 +1,7 @@
 import { CompanyScreen } from "@/components/brands/company-screen";
 import { getBrandProfile } from "@zoonk/core/brands/directory/get-brand-profile";
 import { getBrandRequest } from "@zoonk/core/brands/problems/get-brand-request";
+import { getSitePage } from "@zoonk/core/brands/sites/get-site";
 import { RequestArriving, RequestClient } from "@zoonk/learner-web/company/request-client";
 import { LearnerProvider } from "@zoonk/learner-web/components/learn/learner-provider";
 import { TaskNotFound } from "@zoonk/learner-web/components/learn/task-not-found";
@@ -31,13 +32,14 @@ async function CompanyRequest({ params }: Pick<Props, "params">) {
 
   const { company } = result.request;
   const brand = await getBrandProfile({ brandSlug: company.slug, language });
+  const page = brand && (await getSitePage({ language, organizationId: brand.id }));
 
   return (
     <CompanyScreen company={company}>
       <LearnerProvider>
         <RequestClient
           companySlug={company.slug}
-          example={brand?.example ?? ""}
+          example={page?.example ?? ""}
           initialRequest={result.request}
           zoonkUrl=""
         />

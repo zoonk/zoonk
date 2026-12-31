@@ -159,7 +159,7 @@
       "comment" : "VoiceOver name of a place in a tune with no note in it yet"
     },
     "Listen" : {
-      "comment" : "Button that plays the sound, tune or rhythm the lesson's screen is about"
+      "comment" : "[play-sound] Button that plays the sound, tune or rhythm the lesson's screen is about"
     },
     "Play it" : {
       "comment" : "[instrument] Plays the notes the learner put on a piano or guitar."

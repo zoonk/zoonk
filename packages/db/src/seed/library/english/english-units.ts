@@ -2,6 +2,7 @@ import { pt } from "../../_utils/localize";
 import { outlineLesson, withPractice } from "../content";
 import { type SeedChapter } from "../types";
 import { howMuchIsTheRentLesson } from "./lessons/how-much-is-the-rent";
+import { readingTheLeaseLesson } from "./lessons/reading-the-lease";
 import { thereIsThereAreLesson } from "./lessons/there-is-there-are";
 
 function unit(
@@ -110,12 +111,7 @@ export const englishUnits: SeedChapter[] = [
         "Como pedir para ver o apartamento e combinar o horário.",
         ["book-viewing"],
       ),
-      lesson(
-        "reading-the-lease",
-        "Lendo o contrato",
-        "Prazo, reajuste e o que o contrato proíbe.",
-        ["lease-terms"],
-      ),
+      readingTheLeaseLesson,
     ],
   ),
   unit(

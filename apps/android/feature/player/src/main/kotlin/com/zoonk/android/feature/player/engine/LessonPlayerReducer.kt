@@ -361,7 +361,15 @@ private fun LessonPlayerState.resumeFrom(
     now: Long,
     place: LessonPlace?,
 ): LessonPlayerState {
-    val fresh = LessonPlayerState.initial(lessonId, steps.values.toList(), now = now)
+    val (openers, own) = steps.values.partition { it.id in openerIds }
+    val fresh =
+        LessonPlayerState.initial(
+            lessonId,
+            own,
+            now,
+            openers.takeUnless { phase == LessonPhase.Completed }.orEmpty(),
+            targetLanguage,
+        )
     val restore = skillRestore.takeIf { notice == LessonNotice.SkillSkipped }
     val before = restore?.let(::putBack) ?: this
     val skipped = before.skippedWritingStepIds.filterNot { it in before.results }
@@ -395,7 +403,7 @@ private fun LessonPlayerState.startRun(
             .filter { it.answeredAt < action.startedAt }
             .map(RunAnswer::stepId)
             .toSet()
-    val answers = withHeld(action.answers, action.heldAnswers).filter { it.stepId in steps }
+    val answers = withHeld(action.answers, action.heldAnswers, steps).filter { it.stepId in steps }
     val started =
         copy(run = LessonRun.Started(action.runId, action.hyperdrive, carried))
             .skipSteps(action.optionalStepIds, now)
@@ -414,15 +422,19 @@ private fun LessonPlayerState.startRun(
 
 /**
  * The server's answers, then the device's held ones in turn. One the server has too was saved and only its reply was lost, and
- * the server records nothing on a screen after its right answer.
+ * the server records nothing on a screen once a right answer settles it.
  */
 internal fun withHeld(
     answers: List<RunAnswer>,
     held: List<RunAnswer>,
+    steps: Map<String, LessonStep>,
 ): List<RunAnswer> =
     held
         .filterNot { own -> answers.any { it.stepId == own.stepId && it.answer == own.answer } }
-        .fold(answers) { all, answer -> if (all.any { it.stepId == answer.stepId && it.isCorrect }) all else all + answer }
+        .fold(answers) { all, answer ->
+            val isSettled = steps[answer.stepId]?.isSettled(all.filter { it.stepId == answer.stepId }) == true
+            if (isSettled) all else all + answer
+        }
 
 /**
  * Pictures drawn since are restored first; then every screen the server has no answer for is marked with why, and the

@@ -1,9 +1,10 @@
 import "server-only";
 import { type DrawingParts, cropEndings } from "@zoonk/ai/tasks/drawn-lesson/crop-endings";
 import { type DrawnLesson } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-schema";
+import { pictureMarkup } from "./book-picture";
 import { statesOf } from "./check-drawn-lesson";
 import { toLook, toPart } from "./crop-drawing";
-import { type DrawingArea } from "./drawing-contract";
+import { type DrawingArea, type DrawingBook } from "./drawing-contract";
 import { findPictures } from "./drawing-pictures";
 import { type LessonRun } from "./lesson-run";
 import { type MadeDrawing } from "./make-drawing";
@@ -25,6 +26,9 @@ export type Endings = {
   places: number[];
   recorded: RecordedDrawing;
 };
+
+/** The part of the drawing that shows a case when it's small. */
+export type SmallCopy = { id: string; part: DrawingArea; place: number };
 
 async function packEndings({
   lesson,
@@ -58,7 +62,7 @@ export async function firstSheet({ book, recorded }: Endings, lesson: DrawnLesso
 
           return {
             label: String(index + 1),
-            markup: onRuler(picture === null ? "" : (recorded.pictures[picture] ?? ""), book),
+            markup: onRuler(picture === null ? "" : pictureMarkup({ book, picture }), book),
           };
         }),
         { columns: 2 },
@@ -73,38 +77,51 @@ export function rulerSheet({ book, ids, recorded }: Endings, lesson: DrawnLesson
 
       return {
         label: ids[index],
-        markup: onRuler(picture === null ? "" : (recorded.pictures[picture] ?? ""), book),
+        markup: onRuler(picture === null ? "" : pictureMarkup({ book, picture }), book),
       };
     }),
     { columns: 2 },
   );
 }
 
+/** Each case small, with the words that go beside it in the last question. */
 export function cardSheet({
-  endings: { book, ids, places },
+  book,
+  copies,
   lesson,
-  parts,
   stage,
 }: {
-  endings: Endings;
+  book: DrawingBook;
+  copies: readonly SmallCopy[];
   lesson: DrawnLesson;
-  parts: DrawingParts["parts"];
   stage: Stage;
 }) {
-  const whole = { height: book.height, width: book.width, x: 0, y: 0 };
-
   return stage.shoot(
-    lesson.cases.map(({ id, name }, index) => ({
-      label: ids[index],
+    copies.map(({ id, part, place }) => ({
+      label: id,
       markup: smallCard({
         book,
-        part: toPart({ book, places, said: parts[id] }) ?? whole,
-        place: places[index] ?? 0,
-        words: lesson.question?.places.find((place) => place.case === id)?.text ?? name,
+        part,
+        place,
+        words:
+          lesson.question?.places.find((one) => one.case === id)?.text ??
+          lesson.cases.find((one) => one.id === id)?.name ??
+          "",
       }),
     })),
     { columns: 1, width: SMALL_CARD_WIDTH },
   );
+}
+
+/** The copies the parts somebody gave would make. */
+function toCopies({ book, ids, places }: Endings, parts: DrawingParts["parts"]): SmallCopy[] {
+  const whole = { height: book.height, width: book.width, x: 0, y: 0 };
+
+  return ids.map((id, index) => ({
+    id,
+    part: toPart({ book, places, said: parts[id] }) ?? whole,
+    place: places[index] ?? 0,
+  }));
 }
 
 /**
@@ -131,7 +148,14 @@ export async function cropLesson({
     return {
       first: await firstSheet(endings, lesson, stage),
       ruled: await rulerSheet(endings, lesson, stage),
-      seen: before && (await cardSheet({ endings, lesson, parts: before.parts, stage })),
+      seen:
+        before &&
+        (await cardSheet({
+          book: endings.book,
+          copies: toCopies(endings, before.parts),
+          lesson,
+          stage,
+        })),
     };
   });
 

@@ -1547,9 +1547,9 @@ msgctxt "uWF-at"
 msgid "Pay the bill of {dates}"
 msgstr "{dates} dönemine ait faturayı öde"
 
-#. A button on a company's bill whose card was refused. It opens Stripe's page.
+#. [pay-bill] A button on a company's bill whose card was refused. It opens Stripe's page.
 #: src/components/billing/bill-lines.tsx
-msgctxt "lD3-8a"
+msgctxt "payBill"
 msgid "Pay"
 msgstr "Öde"
 
@@ -1901,8 +1901,9 @@ msgctxt "pWjhwg"
 msgid "Looks right"
 msgstr "Onayla"
 
+#. [company-found] Over a company we found from its site, to check it is theirs.
 #: src/components/company/check-company.tsx
-msgctxt "le8UtS"
+msgctxt "companyFound"
 msgid "Is this your company?"
 msgstr "Şirketin bu mu?"
 
@@ -5732,7 +5733,7 @@ msgstr "{title} kursunu tamamladın"
 #: src/components/lesson/lesson-end.tsx
 msgctxt "u22cr5"
 msgid "You passed"
-msgstr "Testi geçtin"
+msgstr "Geçtin"
 
 #. Row at the end of a course somebody took at work: opens the rest of it on their private Zoonk.
 #: src/components/lesson/lesson-end.tsx
@@ -5800,6 +5801,7 @@ msgctxt "vM7I9_"
 msgid "Practice it"
 msgstr "Pratik yap"
 
+#. [course-chapters] The chapters of a course.
 #: src/components/library/course-choice.tsx
 msgctxt "Do1Pfd"
 msgid "Chapters"
@@ -8820,9 +8822,9 @@ msgctxt "Y8E4t2"
 msgid "Only {name} reads it, for 30 days. You can take it back"
 msgstr "Bunu 30 gün boyunca yalnızca {name} okuyabilir. Paylaşımı geri alabilirsin"
 
-#. Title over the lines of a practice a colleague will read.
+#. [shown-practice] Title over the lines of a practice a colleague will read.
 #: src/components/practice/show-screen.tsx
-msgctxt "yno5EH"
+msgctxt "whatTheyRead"
 msgid "What they get"
 msgstr "Karşı tarafa ne gidecek"
 
@@ -9341,9 +9343,9 @@ msgctxt "tePsCx"
 msgid "Nina Park, First aid, 2026-03-20\nLeo Martins, Forklifts, 2025-11-04"
 msgstr "Elif Yılmaz, İlk yardım, 20.03.2026\nMert Demir, Forklift, 04.11.2025"
 
-#. Label of a field: what a certificate is for, such as First aid.
+#. [certificate-subject] Label of a field: what a certificate is for, such as First aid.
 #: src/components/required/certificate-fields.tsx
-msgctxt "gy4m8V"
+msgctxt "certificateSubject"
 msgid "What it is"
 msgstr "Sertifikanın konusu"
 
@@ -11643,8 +11645,9 @@ msgctxt "PIQKMo"
 msgid "Change your line"
 msgstr "Notunu değiştir"
 
+#. [notice-line] Adds a company's own words to a notice.
 #: src/components/settings/notice-settings.tsx
-msgctxt "wG3DMI"
+msgctxt "addNoticeLine"
 msgid "Add a line"
 msgstr "Not ekle"
 

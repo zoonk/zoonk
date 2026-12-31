@@ -14,8 +14,8 @@ import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
 import { Suspense } from "react";
 import { AuthGateScreen } from "../components/auth-gate";
+import { LazyReadyLessons } from "../components/learn/lazy-ready-lessons";
 import { LearnerProvider } from "../components/learn/learner-provider";
-import { ReadyLessons } from "../components/learn/ready-lessons";
 import { StoryHostView } from "../components/session/story-host-view";
 import { redirect } from "../i18n/navigation";
 import { type RouteProps } from "../i18n/route-props";
@@ -37,13 +37,14 @@ import {
   readSessionStopParam,
   readStopWaitParam,
 } from "../lib/session/session-stop-param";
+import { LazySessionNext } from "./lazy-session-parts";
 import {
   getAskedRunId,
   getNextStopLesson,
   getNotWritten,
   readAskedLesson,
 } from "./next-stop-lesson";
-import { SessionBlockClient, SessionNextClient } from "./session-client";
+import { SessionBlockClient } from "./session-client";
 import { SESSION_EXIT_HREF } from "./session-exit";
 import { SessionSkeleton } from "./session-skeleton";
 
@@ -55,7 +56,15 @@ type NamedBlock = { blockId: string; sessionId: string };
 
 export async function getSessionMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { robots: { follow: false, index: false }, title: t("Today") };
+
+  return {
+    robots: { follow: false, index: false },
+    title: t({
+      description: "The name of the app's home, where the learner's next lesson is. A verb.",
+      id: "learnPage",
+      message: "Learn",
+    }),
+  };
 }
 
 function SessionMain({ children }: { children: React.ReactNode }) {
@@ -158,8 +167,8 @@ async function NextView({
 
   return (
     <SessionMain>
-      <ReadyLessons firstPage={readyLessons} origin={{ goalId }}>
-        <SessionNextClient
+      <LazyReadyLessons lessons={readyLessons} key={goalId} origin={{ goalId }}>
+        <LazySessionNext
           {...facts}
           {...(wait && { generationId: typeof generation === "string" ? generation : null })}
           buddy={buddy}
@@ -171,7 +180,7 @@ async function NextView({
           storyId={readSessionStopParam(search[SESSION_STORY_PARAM])}
           wait={wait}
         />
-      </ReadyLessons>
+      </LazyReadyLessons>
     </SessionMain>
   );
 }
@@ -251,7 +260,7 @@ async function SessionContent({ searchParams }: Pick<Props, "searchParams">) {
   if (!next || (next.status !== "study" && !getUpNext(next))) {
     return storyId ? (
       <SessionMain>
-        <SessionNextClient buddy={await getLearnerBuddy()} goalId={goalId} storyId={storyId} />
+        <LazySessionNext buddy={await getLearnerBuddy()} goalId={goalId} storyId={storyId} />
       </SessionMain>
     ) : (
       leaveToToday()

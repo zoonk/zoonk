@@ -388,6 +388,7 @@ final class LiveCallTests: XCTestCase {
     Task { await reconnect.start() }
     await settle { server.isHoldingConnect }
     reconnect.hangUp()
+    XCTAssertEqual(reconnect.turn, .ended, "An ended call never reads as calling again")
     XCTAssertEqual(reconnect.phase, .ended)
 
     let finishing = Task { await reconnect.finish() }

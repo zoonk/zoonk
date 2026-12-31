@@ -108,7 +108,7 @@ class CentralizedFormattingDetector :
                 "/com/zoonk/android/ui/format/Formatters.kt",
                 "/com/zoonk/android/ui/format/Clock.kt",
                 "/com/zoonk/android/ui/format/WeekdayNames.kt",
-                "/com/zoonk/android/feature/plan/PlanDate.kt",
+                "/com/zoonk/android/feature/stages/PlanDate.kt",
             )
         private val FORMATTERS =
             setOf(

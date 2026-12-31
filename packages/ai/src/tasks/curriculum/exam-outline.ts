@@ -1,5 +1,6 @@
 import { namesMatchAcrossSpellings } from "@zoonk/utils/name-words";
 import { normalizeString, toLettersAndDigits } from "@zoonk/utils/string";
+import { isWrittenTestName } from "@zoonk/utils/written-test-name";
 
 type ExamSubject = {
   /** For one of several subjects candidates pick from: no other skill builds on an option's. */
@@ -364,12 +365,14 @@ export function getTopicId({
   return topicIndex === -1 ? null : toTopicId({ subject: subjectIndex, topic: topicIndex });
 }
 
-/** How a Portuguese notice names a test answered in writing: discursive, essay, legal brief. */
-const WRITTEN_TEST = /discursiv|reda[cç][aã]o|pe[cç]a t[eé]cnica/iu;
-
 /**
- * Every candidate sits it and it's scored apart, so a plan short on time keeps its skills whole.
+ * The learner practices it by writing answers, so none of its skills has lessons. Its own name says
+ * so, or its part's, when the notice lists no more than the task under it ("Estudo de caso").
  */
-export function isWrittenTestSubject(subject: Pick<ExamSubject, "group" | "name">): boolean {
-  return WRITTEN_TEST.test(`${subject.name} ${subject.group ?? ""}`);
+export function isWrittenTestSubject({
+  group,
+  name,
+  topics,
+}: Pick<ExamSubject, "group" | "name" | "topics">): boolean {
+  return isWrittenTestName(name) || (topics.length <= 1 && isWrittenTestName(group ?? ""));
 }

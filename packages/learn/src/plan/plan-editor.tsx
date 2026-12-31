@@ -23,11 +23,6 @@ import { PlanBases } from "./plan-bases";
 import { PlanCountry } from "./plan-country";
 import { EditorHeading, PlanEditorChange } from "./plan-editor-change";
 import { PlanEditorChangeProvider } from "./plan-editor-change-context";
-import {
-  type PlanEditorSection,
-  findSectionControl,
-  getEditorSectionId,
-} from "./plan-editor-sections";
 import { PlanExam } from "./plan-exam";
 import { PlanLanguage } from "./plan-language";
 import { PlanLanguageFocus } from "./plan-language-focus";
@@ -56,11 +51,9 @@ function EditorSections({ audience }: { audience: AudienceChoice }) {
       <RequestScope name="country">
         <PlanCountry />
       </RequestScope>
-      <div className="empty:hidden" id={getEditorSectionId("audience")}>
-        <RequestScope name="audience">
-          <PlanAudienceChoice {...audience} />
-        </RequestScope>
-      </div>
+      <RequestScope name="audience">
+        <PlanAudienceChoice {...audience} />
+      </RequestScope>
       <PlanReview />
       <RequestScope name="practice">
         <PlanActivities />
@@ -71,19 +64,17 @@ function EditorSections({ audience }: { audience: AudienceChoice }) {
 
 type EditorFrameProps = {
   audience: AudienceChoice;
-  initialFocus: () => HTMLElement | true;
   onOpenChange: (open: boolean) => void;
   open: boolean;
 };
 
-function EditorPanel({ audience, initialFocus, onOpenChange, open }: EditorFrameProps) {
+function EditorPanel({ audience, onOpenChange, open }: EditorFrameProps) {
   const t = useExtracted();
 
   return (
     <SidePanel onOpenChange={onOpenChange} open={open}>
       <SidePanelContent
         className="gap-0 shadow-none data-[side=right]:w-full data-[side=right]:sm:max-w-104"
-        initialFocus={initialFocus}
         side="right"
       >
         <SidePanelHeader closeLabel={t("Close")}>
@@ -119,12 +110,12 @@ function holdSettingsHeight(settings: HTMLDivElement) {
   return () => observer.disconnect();
 }
 
-function EditorSheet({ audience, initialFocus, onOpenChange, open }: EditorFrameProps) {
+function EditorSheet({ audience, onOpenChange, open }: EditorFrameProps) {
   const t = useExtracted();
 
   return (
     <Drawer onOpenChange={onOpenChange} open={open}>
-      <DrawerPopup initialFocus={initialFocus}>
+      <DrawerPopup>
         <DrawerHeader closeLabel={t("Close")}>
           <EditorHeading>
             <DrawerTitle>{t("Adjust plan")}</DrawerTitle>
@@ -145,16 +136,13 @@ function EditorSheet({ audience, initialFocus, onOpenChange, open }: EditorFrame
 export function PlanEditor({
   onOpenChange,
   open,
-  section = null,
 }: {
   onOpenChange: (open: boolean) => void;
   open: boolean;
-  section?: PlanEditorSection | null;
 }) {
   const isPhone = useIsMobile();
   const audience = usePlanAudienceChoice(open);
-  const initialFocus = () => (section && findSectionControl(section)) || true;
-  const props = { audience, initialFocus, onOpenChange, open };
+  const props = { audience, onOpenChange, open };
 
   // The change a save made lives above the sheet/panel switch, so a resize mid-save shows it in the
   // frame it brings.

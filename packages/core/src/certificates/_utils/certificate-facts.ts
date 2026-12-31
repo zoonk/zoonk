@@ -50,6 +50,10 @@ function getKindDetails(row: CertificateRow) {
 }
 
 export function toCertificateFacts(row: CertificateRow): CertificateFacts {
+  if (!row.completedOn) {
+    throw new Error("Certificate missing lesson completion");
+  }
+
   const isPublicCourse = row.course?.isPublished && row.course.visibility === "public";
 
   return {
@@ -64,6 +68,7 @@ export function toCertificateFacts(row: CertificateRow): CertificateFacts {
     level: toCertifiedLevel(row.level),
     recipientName: getRecipientName(row.user),
     targetLanguage: row.targetLanguage,
+    testedAt: row.testedAt?.toISOString() ?? null,
     title: row.title,
   };
 }

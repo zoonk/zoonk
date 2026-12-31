@@ -1,27 +1,30 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Face the Trickster" : {},
-    "Keep going with your lessons" : {},
+    "Close to the exam" : {
+      "comment" : "Written practice cadence"
+    },
     "Lessons studied" : {},
     "Lessons you already knew" : {},
-    "Next" : {
-      "comment" : "[next-steps-heading] A section heading over the next steps toward the learner's goal, such as \"Take your first mock exam\". Not a button."
-    },
     "Remembered" : {},
-    "Review what you’re starting to forget" : {},
     "Right answers" : {
       "comment" : "[accuracy-rate] The share of answers that were correct."
     },
     "Trickster fights" : {},
+    "Writing practice more often from now on." : {
+      "comment" : "Says the written practice cadence changed"
+    },
+    "Writing practice now and then from now on." : {
+      "comment" : "Says the written practice cadence changed"
+    },
+    "Writing practice only close to the exam from now on." : {
+      "comment" : "Says the written practice cadence changed"
+    },
     "“%@”" : {
       "comment" : "One topic title in a list of topics affected by a plan change"
     },
     "**%@** done" : {
       "comment" : "How much of the plan is done, its share drawn large, like \"3% done\""
-    },
-    "**%@** study progress" : {
-      "comment" : "The exam preparation readout on the Plan, its share drawn large, like \"14% study progress\""
     },
     "**%lld** of **%lld** right" : {
       "comment" : "Beside a subject's preparation: how many of the questions the learner answered were right, like \"11 of 15 right\".",
@@ -217,7 +220,7 @@
       "comment" : "Says one subject starts from its basics"
     },
     "%@, %@" : {
-      "comment" : "The chapters done, then the ones the learner already knew, on the line they fold under",
+      "comment" : "Spoken current stage and its lesson count\nThe chapters done, then the ones the learner already knew, on the line they fold under",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -496,7 +499,7 @@
       }
     },
     "%lld of %lld lessons done" : {
-      "comment" : "Spoken for a chapter's or a unit's lessons meter\nSpoken for the current chapter's cells: lessons done of its lessons\nSpoken on a started chapter, before its title\nSpoken with the plan's share done: lessons done of the plan's lessons",
+      "comment" : "Spoken for a chapter's or a unit's lessons meter\nSpoken for the current chapter's cells: lessons done of its lessons\nSpoken on a started chapter, before its title",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -641,7 +644,7 @@
       }
     },
     "%lld stages" : {
-      "comment" : "How many numbered parts a learning plan holds, each about ten lessons long",
+      "comment" : "How many numbered parts a learning plan holds",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -885,17 +888,11 @@
         }
       }
     },
-    "About the exam" : {
-      "comment" : "Opens the exam's page"
-    },
     "Add %@ back to your plan?" : {
       "comment" : "Asks to bring subjects the learner took out back into the plan"
     },
     "Add back" : {
       "comment" : "Brings a skipped lesson, chapter or subject back to its place on the learner's plan."
-    },
-    "Add exam date" : {
-      "comment" : "Opens the exam date's sheet"
     },
     "Add it back" : {},
     "Add to plan" : {},
@@ -947,7 +944,6 @@
     },
     "Archive goal" : {},
     "Archive this goal?" : {},
-    "Archived goals leave Today and the Plan. What you learned stays in your progress." : {},
     "Ask %@" : {},
     "Asked a lot" : {
       "comment" : "A topic past exams asked often"
@@ -1084,7 +1080,7 @@
       }
     },
     "Chapters" : {
-      "comment" : "Section of a subject's chapters"
+      "comment" : "[course-chapters] Opens the chapters of the plan\n[course-chapters] Section of a subject's chapters"
     },
     "Check your connection and try again." : {
       "comment" : "Explains a failed load of the plan\nExplains a failed save"
@@ -1225,9 +1221,6 @@
     "Every %lld lessons" : {
       "comment" : "Written practice cadence"
     },
-    "Every %lld lessons (recommended)" : {
-      "comment" : "Written practice cadence, the one that improves writing the most"
-    },
     "Every lesson" : {
       "comment" : "Prerequisite option: all its lessons"
     },
@@ -1239,12 +1232,6 @@
     },
     "Exam date: %@." : {
       "comment" : "Says the exam's date changed; the argument is a day like \"May 5\""
-    },
-    "Exam day: %@" : {
-      "comment" : "Read aloud for an exam's confirmed date."
-    },
-    "Exam day: about %@" : {
-      "comment" : "Read aloud for an exam's date that isn't confirmed yet, such as “Exam day: about March 14, 2027”."
     },
     "Exam strategy added to your plan." : {},
     "Exam strategy isn’t in your plan." : {},
@@ -1288,7 +1275,6 @@
     "Goal %@" : {
       "comment" : "The learner's goal, such as B1+"
     },
-    "Graded by level" : {},
     "Grammar tips" : {
       "comment" : "Section of a unit's grammar tips"
     },
@@ -1384,7 +1370,7 @@
       "comment" : "A skill mastered"
     },
     "Mind maps" : {
-      "comment" : "Opens the goal's mind maps\nOpens the subject's mind maps"
+      "comment" : "Opens the subject's mind maps"
     },
     "Minimum to pass: %@" : {},
     "Minimum to pass: %@ of %@" : {
@@ -1416,9 +1402,6 @@
     "Module options" : {},
     "Modules" : {
       "comment" : "Section of a plan's modules"
-    },
-    "More" : {
-      "comment" : "[other-options] Section of other places the Plan leads to"
     },
     "More lessons" : {
       "comment" : "A chapter whose lessons are still being written"
@@ -1513,9 +1496,6 @@
       "comment" : "Prerequisite option: one short lesson"
     },
     "Only %@" : {},
-    "Only the final weeks" : {
-      "comment" : "Written practice cadence"
-    },
     "Optional" : {
       "comment" : "[plan-label] Labels an exam's optional study, such as its strategy, when the exam has no official guide"
     },
@@ -1533,7 +1513,7 @@
       "comment" : "Asks to leave out the day's review"
     },
     "Paused" : {
-      "comment" : "[status] Practice calls are paused.\n[status] Under the plan's top while the learner's goal is paused."
+      "comment" : "[status] Practice calls are paused."
     },
     "phaseDone" : {
       "comment" : "[completion-status] Spoken on a phase the learner finished",
@@ -1568,9 +1548,6 @@
     "Pick up to %lld." : {
       "comment" : "Over the options of an exam's choice whose candidates take several of them, like two of a course's modules"
     },
-    "Plan" : {
-      "comment" : "Title of the Plan tab"
-    },
     "Plan options" : {
       "comment" : "Spoken label of the Plan's … menu"
     },
@@ -1582,18 +1559,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%@ added to your plan."
-          }
-        }
-      }
-    },
-    "planSkippedFold" : {
-      "comment" : "[skipped-fold] Title of the list of skipped lessons at the end of a learner's plan, beside how many lessons it holds.",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Skipped"
           }
         }
       }
@@ -1761,10 +1726,10 @@
       "comment" : "A language skill\nPractice activity"
     },
     "Stage %lld" : {
-      "comment" : "Names one of the numbered parts of a learning plan, each about ten lessons long"
+      "comment" : "Names one of the numbered parts of a learning plan"
     },
     "Stage %lld, %lld of %lld lessons" : {
-      "comment" : "Read aloud for one of the numbered parts of a learning plan, each about ten lessons long: its number and how many of its lessons are done.",
+      "comment" : "Read aloud for one of the numbered parts of a learning plan: its number and how many of its lessons are done.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1981,7 +1946,7 @@
       "comment" : "Folds a unit's lesson summaries"
     },
     "Up next" : {
-      "comment" : "Spoken state of the next lesson"
+      "comment" : "Over the next thing to study\nSpoken state of the next lesson"
     },
     "up since you started" : {
       "comment" : "VoiceOver after a rising estimate"
@@ -2065,15 +2030,6 @@
     "Writing" : {
       "comment" : "A language skill\nPractice activity"
     },
-    "Writing practice as often as recommended from now on." : {
-      "comment" : "Says the written practice cadence changed"
-    },
-    "Writing practice half as often as recommended from now on." : {
-      "comment" : "Says the written practice cadence changed"
-    },
-    "Writing practice only in the final weeks from now on." : {
-      "comment" : "Says the written practice cadence changed"
-    },
     "You are here" : {
       "comment" : "Spoken on the learner's current phase"
     },
@@ -2104,7 +2060,6 @@
     },
     "You’ve reached your limit." : {},
     "Your answers" : {},
-    "Your answers are graded by level. A points estimate isn’t available for this test yet." : {},
     "Your daily review is back." : {
       "comment" : "Says the day's review comes again"
     },
@@ -2119,9 +2074,6 @@
     },
     "Your focus: %@." : {
       "comment" : "Says the plan gives these subjects more time"
-    },
-    "Your lessons" : {
-      "comment" : "Opens the page of the lessons the learner finished or saved"
     },
     "Your lessons no longer have %@." : {
       "comment" : "Says practice activities left the lessons, such as Listening"
@@ -2146,9 +2098,6 @@
     },
     "Your plan already works that way." : {
       "comment" : "Says a change wasn't needed"
-    },
-    "Your plan at a glance" : {
-      "comment" : "Spoken name of the Plan's top"
     },
     "Your plan changed after this, so it can’t be undone. Adjust it again instead." : {
       "comment" : "In place of Undo, after the learner pressed it: their plan changed again after this change (on this device or another), so this change can't be undone on its own."
@@ -2218,12 +2167,115 @@
         }
       }
     },
-    "Review every topic once" : {},
     "Reviews of every topic" : {},
-    "Study the topics that count most" : {},
-    "Take your first mock exam" : {},
     "Topics studied" : {},
-    "Topics you already knew" : {}
+    "Topics you already knew" : {},
+    "All" : {
+      "comment" : "[stages-filter] All exam subjects"
+    },
+    "Full plan" : {
+      "comment" : "The page with the learner's whole study plan, every stage from first to last"
+    },
+    "Archived goals leave Learn. What you learned stays in your progress." : {},
+    "planSkippedLessons" : {
+      "comment" : "[skipped-lessons] Opens the lessons a learner's plan leaves out, each with a button that adds it back.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Skipped lessons"
+          }
+        }
+      }
+    },
+    "Units" : {
+      "comment" : "[course-units] The units of a language plan, listed in a sheet."
+    },
+    "Add exam date" : {
+      "comment" : "Opens the picker for a missing exam date"
+    },
+    "More stages" : {
+      "comment" : "A row on the list of a plan's numbered stages: shows and hides the ones far ahead"
+    },
+    "Change what comes next?" : {
+      "comment" : "Over a list of the chapters a plan change puts first and the ones that wait"
+    },
+    "Comes later" : {
+      "comment" : "Screen reader label of a chapter a plan change puts after others"
+    },
+    "Comes next" : {
+      "comment" : "Screen reader label of a chapter a plan change puts first"
+    },
+    "Leave this for later?" : {
+      "comment" : "Over the chapters a plan change moves to later in the course"
+    },
+    "Leaves your plan" : {
+      "comment" : "Screen reader label of a chapter a plan change takes out"
+    },
+    "Take this out of your plan?" : {
+      "comment" : "Over the chapters a plan change takes out of the learner's plan"
+    },
+    "This comes later now." : {
+      "comment" : "Over the chapters a plan change moved to later in the course"
+    },
+    "This is out of your plan." : {
+      "comment" : "Over the chapters a plan change took out of the learner's plan"
+    },
+    "What comes next has changed." : {
+      "comment" : "Over a list of the chapters a plan change put first and the ones that wait"
+    },
+    "An easier round comes first." : {
+      "comment" : "After a learner asked for easier lessons: a round over what they already met now comes before anything new."
+    },
+    "An easier round first?" : {
+      "comment" : "Asks a learner who found lessons too hard whether to go over what they already met, only recognizing and repeating, before anything new."
+    },
+    "Easier chapters come first now." : {
+      "comment" : "Over the chapters from before where the learner started that a plan change brought back and put first, for a learner who found lessons too hard"
+    },
+    "Easier chapters first?" : {
+      "comment" : "Over the chapters from before where the learner started that a plan change brings back and puts first, for a learner who found lessons too hard"
+    },
+    "What each subject is worth" : {
+      "comment" : "Title over an exam's subjects, each with a bar as long as the share of the exam it counts for."
+    },
+    "Your preparation: %@" : {
+      "comment" : "Read aloud on an exam's subject, after how much of the exam it's worth: how ready the learner is in it, as a percent."
+    },
+    "**%@** prepared" : {
+      "comment" : "How ready the learner is for their exam, in the words of \"Your preparation\", like \"14% prepared\""
+    },
+    "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better." : {},
+    "%lld written questions" : {
+      "comment" : "How many questions of an exam's written test are answered in writing, not by picking an option.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld written question"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld written questions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Topics" : {
+      "comment" : "Labels the topics an exam subject tests"
+    },
+    "Written questions" : {
+      "comment" : "Labels an exam subject's questions that are answered in writing"
+    }
   },
   "version" : "1.0"
 }

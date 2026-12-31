@@ -2,7 +2,6 @@ package com.zoonk.android.feature.brands
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
@@ -17,16 +16,25 @@ import com.zoonk.android.R
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.CompanyMark
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.companyMarkSize
+import com.zoonk.android.ui.components.ROW_PICTURE_SIZE
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.listRowDescription
-import com.zoonk.android.ui.components.rowMarkSize
-import com.zoonk.android.ui.theme.isLargeText
+import com.zoonk.api.models.BrandNews
 import com.zoonk.api.models.FollowedBrand
+import com.zoonk.api.models.FollowedProduct
 
-/** Where a followed brand's row goes: the course that teaches what's new, else the brand, whose page is where following it ends. */
+/** Where what someone follows goes: what's new while it's new, else its own page, where following it ends. */
 val FollowedBrand.route: AppRoute
-    get() = news?.courseId?.takeIf { isNew }?.let { AppRoute.CatalogCourse(it.toString()) } ?: AppRoute.Brand(slug)
+    get() = news?.takeIf { isNew }?.route(slug) ?: AppRoute.Brand(slug)
+
+val FollowedProduct.route: AppRoute
+    get() = news?.takeIf { isNew }?.route(brand.slug) ?: AppRoute.Product(brand.slug, slug)
+
+private fun BrandNews.route(brandSlug: String): AppRoute? =
+    openingSlug?.let { AppRoute.Job(brandSlug, it) } ?: courseId?.let { AppRoute.CatalogCourse(it.toString()) }
+
+@Composable
+fun BrandNews.headline(): String = if (openingSlug == null) title else stringResource(R.string.brands_new_job, title)
 
 /** A followed brand with its newest thing, and a dot while the learner hasn't opened it. */
 @Composable
@@ -39,44 +47,17 @@ fun FollowedBrandRow(
         headline = { Text(brand.name) },
         modifier = modifier,
         onClick = onClick,
-        leading = { CompanyMark(brand.mark) },
-        leadingIsGlyph = false,
-        supporting = brand.news?.let { listRowDescription(it.title) },
+        leading = { CompanyMark(brand.mark, size = ROW_PICTURE_SIZE) },
+        supporting = listRowDescription(brand.news?.headline()),
         // At the row's end at any text size, where a value would move under the words.
         trailing = if (brand.isNew) ({ NewMark() }) else null,
         chevron = true,
     )
 }
 
-/**
- * A brand with the one thing to do about it ([action], a button) at its end. At large text the button goes under the words,
- * so a long name keeps its words whole.
- */
-@Composable
-fun BrandActionRow(
-    brand: BrandMark,
-    line: String? = null,
-    onClick: (() -> Unit)? = null,
-    action: @Composable () -> Unit,
-) {
-    val stacked = isLargeText()
-    // A row's footer starts after a symbol, and a brand's mark is wider.
-    val wordsStart = companyMarkSize() - rowMarkSize()
-    ListRow(
-        headline = { Text(brand.name) },
-        onClick = onClick,
-        leading = { CompanyMark(brand) },
-        leadingIsGlyph = false,
-        supporting = listRowDescription(line),
-        footer = if (stacked) ({ Box(Modifier.padding(start = wordsStart)) { action() } }) else null,
-        trailing = action.takeUnless { stacked },
-        chevron = false,
-    )
-}
-
 /** Something from a brand the learner hasn't opened yet. */
 @Composable
-private fun NewMark() {
+fun NewMark() {
     val spoken = stringResource(R.string.brands_new)
     Box(
         Modifier

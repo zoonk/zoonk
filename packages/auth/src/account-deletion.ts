@@ -1,6 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { db, eq, matching, tables } from "@zoonk/db";
+import { type TransactionClient, db, eq, matching, tables } from "@zoonk/db";
 import { anonymizeLearnerRecords } from "@zoonk/db/anonymous-records";
+import { lockLearner } from "@zoonk/db/learner-writes";
 import { normalizeEmailAddress } from "@zoonk/utils/string";
 import { leaveCompanies } from "./leave-companies";
 import { revokeStoredAppleAuthorization } from "./providers/apple-revocation";
@@ -9,7 +10,10 @@ import { stripeClient } from "./stripe/client";
 
 type DeletedUser = { email: string; emailVerified: boolean; id: string };
 
+type OweClosedPage = (tx: TransactionClient, userId: string) => Promise<void>;
+
 type AccountDeletionCleanup = {
+  oweClosedPage: OweClosedPage;
   reportAppleAuthorizationRevocation: (revoked: boolean | null) => void;
 };
 
@@ -23,17 +27,19 @@ const ANONYMIZE_TIMEOUT_MS = 60_000;
 
 /**
  * Better Auth ignores `beforeDelete`'s return value, so the request-local channel reports Apple's
- * revocation result.
+ * revocation result. `oweClosedPage` records, as the page closes, what the apps showing it must drop.
  */
 export async function captureAccountDeletionCleanup<Result>({
   operation,
+  oweClosedPage,
 }: {
   operation: () => Promise<Result>;
+  oweClosedPage: OweClosedPage;
 }) {
   const appleRevocation = Promise.withResolvers<boolean | null>();
 
   const result = await accountDeletionCleanup.run(
-    { reportAppleAuthorizationRevocation: appleRevocation.resolve },
+    { oweClosedPage, reportAppleAuthorizationRevocation: appleRevocation.resolve },
     operation,
   );
 
@@ -75,6 +81,14 @@ function getEmailOTPIdentifiers(email: string) {
  * email. A verified address's newsletter row goes too, since one typed on the blog has no account
  * link; an unverified address may be someone else's. Idempotent, so a later Better Auth failure can be retried.
  */
+/** Its row outlives the account until the daily sweep has detached it, or nobody could connect it again. */
+async function leaveDomain(transaction: TransactionClient, userId: string) {
+  await transaction
+    .update(tables.siteDomains)
+    .set({ removeOwedAt: new Date(), userId: null, verifiedAt: null })
+    .where(eq(tables.siteDomains.userId, userId));
+}
+
 async function deleteLocalUserDependencies({
   email,
   emailVerified,
@@ -107,6 +121,7 @@ async function deleteLocalUserDependencies({
     db.transaction(
       async (transaction) => {
         await leaveCompanies(transaction, userId);
+        await leaveDomain(transaction, userId);
         await anonymizeLearnerRecords({ emails: [email], transaction, userIds: [userId] });
       },
       { timeoutMs: ANONYMIZE_TIMEOUT_MS },
@@ -141,12 +156,26 @@ async function cancelStripeSubscriptions(userId: string) {
   );
 }
 
+/** Nobody reads their page while its pictures and rows go. */
+async function closePage(userId: string): Promise<void> {
+  await db.transaction(async (tx) => {
+    await lockLearner(tx, { userId });
+    await accountDeletionCleanup.getStore()?.oweClosedPage(tx, userId);
+
+    await tx
+      .update(tables.profiles)
+      .set({ publishedAt: null })
+      .where(eq(tables.profiles.userId, userId));
+  });
+}
+
 export async function deleteUserDependenciesBeforeAuthDelete(user: DeletedUser) {
-  const { deleteUserBlobs } = await import("./user-blobs");
+  const { deletePagePictures, deleteUserBlobs } = await import("./user-blobs");
   const cleanup = accountDeletionCleanup.getStore();
 
   // First, before anything that can't be undone, so a failure stops the deletion and a retry finishes it.
-  await deleteUserBlobs(user.id);
+  await closePage(user.id);
+  await Promise.all([deleteUserBlobs(user.id), deletePagePictures(user.id)]);
 
   const appleAuthorizationRevoked = await revokeAppleAuthorizations(user.id);
   cleanup?.reportAppleAuthorizationRevocation(appleAuthorizationRevoked);

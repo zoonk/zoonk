@@ -8,8 +8,8 @@ import { type SpeechClip } from "../../../audio/speech-clip-contract";
 import { getSpeechClipKey } from "../../../audio/speech-clip-key";
 import { findRowsFixedSince } from "../../../content-fixes/fixed-since";
 import { findOwnedGoal } from "../../../learner/_utils/owned-goal";
-import { readsNonLatinScript } from "../../../library/language/alphabet/alphabet-intro";
 import { readGoalDetails } from "../../_utils/language-goal";
+import { readsNonLatinScript } from "../../reading-lessons/knows-script";
 import { inReaderScript } from "../../reading-script/_utils/in-reader-script";
 import { getReaderScript, loadReadingScripts } from "../../reading-script/_utils/reader-script";
 import {
@@ -214,7 +214,10 @@ type LevelTestViewInput = {
   progress: LevelTestProgress;
 };
 
-/** Written in the script the learner reads the language in, which also decides the alphabet note. */
+/**
+ * Written in the script the learner reads the language in, which also decides the note on reading
+ * it.
+ */
 export async function toLevelTestView(input: LevelTestViewInput): Promise<LanguageLevelTestView> {
   const { goal } = input;
   const scripts = await loadReadingScripts(goal.userId);

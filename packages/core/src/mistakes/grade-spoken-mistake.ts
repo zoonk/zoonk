@@ -1,5 +1,6 @@
 import "server-only";
 import { type Mistake, db } from "@zoonk/db";
+import { toSpokenRecall } from "../language/words/line-recall";
 import { findSavedAttempt, getAnswerAttemptId } from "../learner/_utils/answer-once";
 import { getLearnerScope } from "../learner/_utils/learner-scope";
 import { runAnswerGrade } from "../learner/_utils/run-answer-grade";
@@ -9,6 +10,7 @@ import {
   gradeSpokenRecording,
   readSpokenGrade,
 } from "../library/language/_utils/grade-spoken-recording";
+import { readFromMemory } from "../library/language/_utils/read-from-memory";
 import { type SpokenAudio, isValidSpokenAudio } from "../library/language/_utils/spoken-audio";
 import { TakeClips } from "../library/language/_utils/take-clips";
 import {
@@ -31,7 +33,7 @@ import { heldPracticeFeedback, recordSpokenPracticeAnswer } from "./_utils/recor
 import { type RecordingInput, replaySpokenPractice } from "./_utils/spoken-practice-grade";
 import { startPracticeRound } from "./_utils/start-practice-round";
 import { mistakesOf, visibleMistakeWhere } from "./_utils/visible-mistake";
-import { type MistakeLessonReplay, loadMistakeReplay } from "./mistake-replay";
+import { type LessonReplay, loadMistakeReplay } from "./mistake-replay";
 import { type MistakePracticeFeedback } from "./practice-feedback";
 
 export async function gradeSpokenMistake({
@@ -90,9 +92,8 @@ export async function gradeSpokenMistake({
     timeZone: scope.timeZone,
   };
 
-  const recorded = saved
-    ? await replaySpokenPractice({ attempt: saved, input, mistakeId: mistake.id })
-    : null;
+  const recorded =
+    saved && (await replaySpokenPractice({ attempt: saved, input, mistakeId: mistake.id }));
 
   if (recorded && saved) {
     return readSpokenGrade(recorded, { language: saved.targetLanguage, userId });
@@ -140,7 +141,7 @@ type SpokenPractice = {
   attemptId: string;
   fields: SpokenAnswerFields;
   input: RecordingInput;
-  lesson: MistakeLessonReplay;
+  lesson: LessonReplay;
   mistake: Mistake;
   step: Extract<PlayableLibraryStep, { kind: "spokenAnswer" }>;
   userId: string;
@@ -166,6 +167,7 @@ async function gradeOpenRecording({
         audio,
         cacheExplanation: false,
         clips,
+        fromMemory: readFromMemory({ step, usedHelp: fields.usedHelp }),
         micStartupMs: fields.micStartupMs,
         step: {
           id: step.id,
@@ -278,6 +280,12 @@ async function recordSpokenPractice({
     isCorrect: grade.isCorrect,
     lesson,
     practiceBlockId: input.run?.blockId ?? null,
+    recall: toSpokenRecall({
+      grade,
+      language: step.content.language,
+      line: step.content.targetText,
+      usedHelp: fields.usedHelp,
+    }),
     run: input.run ?? null,
     score: grade.score,
     timeZone,

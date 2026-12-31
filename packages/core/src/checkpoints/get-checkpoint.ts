@@ -5,7 +5,7 @@ import { MOCK_CHECKLIST } from "../exams/mocks/mock-checklist";
 import { countChallengeWins, findChallengeWin } from "../milestones/_utils/challenge-wins";
 import { listAvailableGlasses } from "../milestones/_utils/owned-glasses";
 import { loadPathItems } from "../plans/path/path-items";
-import { listPathStages } from "../plans/path/path-stages";
+import { findClosedStage } from "../plans/path/stages";
 import { findOwnedStudyBlock } from "../sessions/_utils/study-session-access";
 import { type BlockPayload, readBlockPayload } from "../sessions/block-payload";
 import { isTricksterDuel } from "../sessions/brain-power";
@@ -59,12 +59,9 @@ async function findFightStage({
   goalId: string | null;
   planItemId: string | null;
 }): Promise<number | null> {
-  const items = goalId && planItemId ? await loadPathItems({ goalId }) : null;
-
-  return (
-    listPathStages(items ?? []).find(({ end }) => end?.kind === "boss" && end.id === planItemId)
-      ?.number ?? null
-  );
+  const items = (goalId && planItemId && (await loadPathItems({ goalId }))) || [];
+  const fight = items.find((item) => item.kind === "boss" && item.id === planItemId);
+  return fight ? (findClosedStage({ items, key: fight.key })?.number ?? null) : null;
 }
 
 function savedDuel(payload: BlockPayload) {

@@ -37,6 +37,7 @@ extension SpokenHeard.Word {
 struct SoundsLikeLine: View {
   let word: String
   let respelling: String?
+  var romanization: String?
   let language: String
 
   var body: some View {
@@ -45,15 +46,20 @@ struct SoundsLikeLine: View {
         .typeWeight(.semibold)
         .typesettingLanguage(.init(identifier: language))
 
-      if let respelling {
-        Text(
-          "sounds like \(respelling)", tableName: "Player",
-          comment: "How a word to practice sounds, spelled for the learner"
-        )
+      sound
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
-      }
     }
+  }
+
+  private var sound: Text? {
+    if let respelling {
+      return Text(
+        "sounds like \(respelling)", tableName: "Player",
+        comment: "How a word to practice sounds, spelled for the learner")
+    }
+
+    return romanization.map { Text(verbatim: $0) }
   }
 }
 

@@ -10,6 +10,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { proxyApiRequest } from "./lib/api-proxy";
 import { getBillingCurrency } from "./lib/billing-currency";
 import { getCourseCopyPathname } from "./lib/course-copy-path";
+import { getPersonPathname } from "./lib/people/person-path";
 import { MARKDOWN_SITE } from "./lib/public/markdown-site";
 
 const localizedMiddleware = createMiddleware(routing);
@@ -29,6 +30,9 @@ const CATALOG_PATH = new RegExp(
   "u",
 );
 
+/** Somebody's page is in the language they wrote it in, and says so itself. */
+const PERSON_PATH = new RegExp(`^/(?:(?:${SUPPORTED_LOCALES.join("|")})/)?@`, "u");
+
 const PRICING_PATH = new RegExp(`^/(?<locale>${SUPPORTED_LOCALES.join("|")})/pricing/?$`, "u");
 
 /** The variant names `/pricing` as canonical with its own alternates, so next-intl's for its address go. */
@@ -44,6 +48,7 @@ function namesItsOwnLinks({ headers, nextUrl: { pathname } }: NextRequest): bool
   return (
     (asksForMarkdown && hasMarkdown(MARKDOWN_SITE, pathname)) ||
     CATALOG_PATH.test(pathname) ||
+    PERSON_PATH.test(pathname) ||
     PRICING_VARIANT_PATH.test(pathname)
   );
 }
@@ -96,7 +101,7 @@ export default async function proxy(request: NextRequest) {
   const response = explicit ? explicitMiddleware(request) : localizedMiddleware(request);
   dropLocaleCookie(response);
 
-  // The cookie is only a routing hint; Today checks the session itself.
+  // The cookie is only a routing hint; Learn checks the session itself.
   if (HOME_PATH.test(request.nextUrl.pathname) && hasSessionCookie(request.cookies)) {
     const resolvedUrl = new URL(
       response.headers.get("location") ??
@@ -105,7 +110,7 @@ export default async function proxy(request: NextRequest) {
     );
 
     const prefix = resolvedUrl.pathname.replace(/\/$/u, "");
-    resolvedUrl.pathname = `${!explicit && prefix === DEFAULT_PREFIX ? "" : prefix}/today`;
+    resolvedUrl.pathname = `${!explicit && prefix === DEFAULT_PREFIX ? "" : prefix}/learn`;
     return NextResponse.redirect(resolvedUrl);
   }
 
@@ -123,6 +128,7 @@ export default async function proxy(request: NextRequest) {
 
   return (
     rewriteTo({ getPathname: getCourseCopyPathname, request, response }) ??
+    rewriteTo({ getPathname: getPersonPathname, request, response }) ??
     rewriteTo({ getPathname: getPricingPathname, request, response }) ??
     response
   );

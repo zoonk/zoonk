@@ -340,7 +340,7 @@ final class OnboardingStore {
     }
   }
 
-  /// The reveal's action: until it's saved, resume and Today bring the learner back to the plan.
+  /// The reveal's action: until it's saved, resume and Learn bring the learner back to the plan.
   @discardableResult
   func markPlanRevealed(goalID: String) async throws -> OnboardingMissions? {
     let missions = try await cache.onboardingWrite(invalidating: [.goals, .userProgress]) {
@@ -434,9 +434,12 @@ final class OnboardingStore {
   }
 
   /// Start or Continue the test: opens its next sitting.
-  func startPlacementSitting(goalID: String) async throws -> GoalPlacement {
+  func startPlacementSitting(goalID: String, length: FocusTest.Length? = nil) async throws
+    -> GoalPlacement
+  {
     try await cache.onboardingWrite(invalidating: [.goals]) { [api] identity in
-      try await api.startPlacementSitting(goalID: goalID, token: identity.bearerToken)
+      try await api.startPlacementSitting(
+        goalID: goalID, length: length, token: identity.bearerToken)
     }
   }
 
@@ -534,7 +537,7 @@ final class OnboardingStore {
     }
   }
 
-  static func uploadExtension(_ fileName: String) -> String {
+  nonisolated static func uploadExtension(_ fileName: String) -> String {
     let trimmed = fileName.trimmingCharacters(in: .whitespaces)
     let match = trimmed.firstMatch(of: /\.[0-9A-Za-z]{1,10}$/)
     return match.map { String($0.output).lowercased() } ?? ""

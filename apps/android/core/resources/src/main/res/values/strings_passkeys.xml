@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="passkeys_title">Passkeys</string>
+    <string name="passkeys_description">Log in with your face, fingerprint or screen lock.</string>
+    <!-- The name of a passkey the person hasn't named yet, in their list of passkeys. -->
+    <string name="passkeys_unnamed">Passkey</string>
+    <!-- %1$s is a date, such as “Dec 28, 2026”. -->
+    <string name="passkeys_added">Added %1$s</string>
+    <string name="passkeys_add_label">Add a passkey</string>
+    <string name="passkeys_add">Add</string>
+    <string name="passkeys_add_confirm">You’ll confirm with one of your passkeys first</string>
+    <string name="passkeys_rename">Rename</string>
+    <string name="passkeys_rename_title">Rename passkey</string>
+    <string name="passkeys_name">Passkey name</string>
+    <string name="passkeys_name_placeholder">Such as “MacBook” or “Phone”</string>
+    <!-- %1$s is the passkey's name. -->
+    <string name="passkeys_delete_title">Delete “%1$s”?</string>
+    <string name="passkeys_delete_description">You won’t be able to log in with it.</string>
+    <string name="passkeys_delete">Delete passkey</string>
+    <string name="passkeys_verify">Verify</string>
+    <string name="passkeys_unconfirmed">That wasn’t confirmed with one of your passkeys.</string>
+    <string name="passkeys_email_code">Email me a code</string>
+    <string name="passkeys_not_confirmed">That wasn’t confirmed with one of your passkeys. Try again.</string>
+    <string name="passkeys_already_added">This device already has a passkey for your account.</string>
+</resources>

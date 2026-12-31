@@ -2,12 +2,12 @@
 
 import { TaskHeaderMenu, type TaskSegment } from "@zoonk/learn/_components/task-header";
 import { TaskBody } from "@zoonk/learn/_components/task-layout";
-import { BuddyArt } from "@zoonk/learn/buddies/buddy-art";
 import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { TaskFrame, type TaskFrameAside } from "@zoonk/learn/shell/task-frame";
 import { Button } from "@zoonk/ui/components/button";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
-import { ADAPTERS, BUDDY } from "../../design/moments/celebration-specimens";
+import { MessageCircleQuestionMarkIcon } from "lucide-react";
+import { ADAPTERS } from "../../design/moments/celebration-specimens";
 
 const TITLE = "Why doesn't the electron fall in?";
 
@@ -58,19 +58,17 @@ export function TaskScreen({
   );
 }
 
-/** The buddy's ask as the bar draws it: its face alone on a phone. */
+/** The buddy's ask as the bar draws it: its icon alone on a phone. */
 export function AskBuddy() {
   return (
     <Button
       aria-label="Ask Zu"
-      className="with-aside:hidden h-11 shrink-0 max-lg:w-11 max-lg:px-0"
+      className="question-ask with-aside:hidden h-11 shrink-0 max-lg:w-11 max-lg:px-0"
       data-slot="question-ask"
       size="lg"
       variant="outline"
     >
-      <span aria-hidden="true" className="flex size-6 items-center justify-center *:size-6!">
-        <BuddyArt buddy={BUDDY} view="face" />
-      </span>
+      <MessageCircleQuestionMarkIcon aria-hidden="true" />
       <span className="max-lg:hidden">Ask</span>
     </Button>
   );

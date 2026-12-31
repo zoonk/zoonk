@@ -22,22 +22,22 @@ final class GoalMenuVisitTests: XCTestCase {
   /// A learner who browses the courses from Plan and starts one finds its plan there afterwards.
   func testPlanDropsTheCatalogOpenedBeforeAGoalStarted() async throws {
     let menu = try await GoalMenu(in: self)
-    menu.router.select(.plan)
+    menu.router.select(.practice)
     menu.router.open(.catalog)
     try await waitForLayout(in: menu.window)
 
     await menu.api.start(TwoGoals.spanish)
     await menu.learner.summary.refresh()
-    menu.router.showRoot(of: .today)
+    menu.router.showRoot(of: .learn)
 
     try await waitForTestCondition("Plan kept the catalog over the new goal's plan") {
-      menu.router.path(for: .plan).wrappedValue.isEmpty
+      menu.router.path(for: .practice).wrappedValue.isEmpty
     }
 
-    menu.router.select(.plan)
+    menu.router.select(.practice)
     // The tab could still write back the pages it had.
     try await Task.sleep(for: .milliseconds(500))
-    XCTAssertTrue(menu.router.path(for: .plan).wrappedValue.isEmpty, "The catalog came back")
+    XCTAssertTrue(menu.router.path(for: .practice).wrappedValue.isEmpty, "The catalog came back")
   }
 }
 

@@ -31,14 +31,15 @@ import com.zoonk.android.ui.theme.ZoonkRadius
 
 /**
  * Main's `CompanyMark`: a company's own icon in the app's tile shape, or its initials on its color when it has none. Its
- * name sits beside it, so TalkBack hears nothing for the mark. Under [TINY] it shows one larger letter, where two are too
- * small to read.
+ * name sits beside it, so TalkBack hears nothing for the mark. [isTiny] shows one larger letter, where two are too small
+ * to read; pass it for a mark that large text makes larger, so its letter stays.
  */
 @Composable
 fun CompanyMark(
     brand: BrandMark,
     modifier: Modifier = Modifier,
     size: Dp = companyMarkSize(),
+    isTiny: Boolean = size < TINY,
 ) {
     val shape = RoundedCornerShape(size * CORNER_SHARE)
     val tile = modifier.size(size).clip(shape).clearAndSetSemantics {}
@@ -62,13 +63,23 @@ fun CompanyMark(
     val colors = MaterialTheme.colorScheme
     val own = brand.color?.let(::hexColor)
     val (fill, ink) =
-        when {
-            !brand.ownPage -> colors.surfaceContainerHigh to colors.onSurface
-            own != null -> own to inkOn(own)
-            else -> colors.onSurface to colors.surface
+        if (own == null) colors.onSurface to colors.surface else own to inkOn(own)
+    // A company's own color can be as dark as the page.
+    val edge =
+        if (fill == own &&
+            colors.surface.luminance() < 0.5f
+        ) {
+            Modifier.border(1.dp, Color.White.copy(alpha = DARK_EDGE_ALPHA), shape)
+        } else {
+            Modifier
         }
-    val tiny = size < TINY
-    MarkLetters(brand.initials(if (tiny) 1 else 2), size, if (tiny) TINY_LETTER_SHARE else LETTERS_SHARE, ink, tile.background(fill))
+    MarkLetters(
+        brand.initials(if (isTiny) 1 else 2),
+        size,
+        if (isTiny) TINY_LETTER_SHARE else LETTERS_SHARE,
+        ink,
+        tile.background(fill).then(edge),
+    )
 }
 
 /**
@@ -107,28 +118,25 @@ fun BrandCoursePicture(
 fun ProductMark(
     name: String,
     image: String?,
+    size: Dp = companyMarkSize(),
 ) {
-    val size = companyMarkSize()
     val colors = MaterialTheme.colorScheme
-    val tile =
-        Modifier
-            .size(size)
-            .clip(RoundedCornerShape(size * CORNER_SHARE))
-            .background(colors.surfaceContainerHigh)
-            .clearAndSetSemantics {}
+    val shape = RoundedCornerShape(size * CORNER_SHARE)
+    val tile = Modifier.size(size).clip(shape).clearAndSetSemantics {}
     var pictureFailed by remember(image) { mutableStateOf(false) }
 
     if (image != null && !pictureFailed) {
         AsyncImage(
             model = image,
             contentDescription = null,
-            modifier = tile,
+            // So a picture on white still has the tile's shape on a white page.
+            modifier = tile.background(Color.White).border(1.dp, colors.onSurface.copy(alpha = EDGE_ALPHA), shape),
             contentScale = ContentScale.Crop,
             onError = { pictureFailed = true },
         )
         return
     }
-    MarkLetters(markLetter(name), size, LETTERS_SHARE, colors.onSurface, tile)
+    MarkLetters(markLetter(name), size, LETTERS_SHARE, colors.onSurface, tile.background(colors.surfaceContainerHigh))
 }
 
 @Composable
@@ -168,6 +176,7 @@ private val HEX_COLOR = Regex("#[0-9a-fA-F]{6}")
 private const val OPAQUE = 0xFF000000.toInt()
 private const val LIGHT_FROM = 0.71f
 private const val EDGE_ALPHA = 0.1f
+private const val DARK_EDGE_ALPHA = 0.12f
 
 /** Main's `rounded-[22%]`. */
 private const val CORNER_SHARE = 0.22f

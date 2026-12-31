@@ -35,7 +35,11 @@ function useLevelText(instrument: PlayedInstrument) {
       return null;
     }
 
-    return level.kind === "own" ? ownLevels[level.level] : level.text;
+    if (level.kind !== "own") {
+      return level.text;
+    }
+
+    return level.level === "conversational" ? ownLevels.basic : ownLevels[level.level];
   };
 }
 

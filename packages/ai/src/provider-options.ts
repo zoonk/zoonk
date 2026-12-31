@@ -53,7 +53,7 @@ type ProviderOptionsResult = {
 } & ReasoningOptions;
 
 type ImageProviderOptionsResult = {
-  gateway: Pick<GatewayProviderOptions, "models">;
+  gateway: Pick<GatewayProviderOptions, "disallowPromptTraining" | "models">;
   openai?: { background?: "transparent"; output_format: "webp"; quality: ImageGenerationQuality };
 };
 
@@ -132,116 +132,59 @@ function isSupportedModelPrefix(value: string): value is SupportedModelPrefix {
 }
 
 /**
- * MAI-Image-2.7-Flash matched or beat MAI-Image-2.6 on the lesson-image, course-icon and
- * mind-map-image evals for less. The other no-training models fell short: MAI-Image-2.7 draws
- * flawed course icons, MAI-Image-2.6-Flash misdraws lesson scenes, Seedream misspells words and
- * Grok ignores `size`.
+ * Asked in turn when the task's model is down or refuses a subject, for every picture alike. Muse
+ * tied GPT Image 2.5 Flare on mind maps. No maker draws every famous character, so each one here
+ * draws some the others refuse: on six of them, Muse alone drew Pikachu and Grok alone Spider-Man,
+ * while MAI-Image refused what OpenAI does, FLUX refused all, and Seedream drew no more than Grok.
  */
-const IMAGE_FALLBACK_MODELS = [
-  "openai/gpt-image-2.5-sunburst",
-  "microsoft/mai-image-2.7-flash",
-] as const;
+const IMAGE_FALLBACK_MODELS = ["meta/muse-image-2.0", "spacexai/grok-imagine-image-2.0"] as const;
 
-/**
- * These draw subjects OpenAI's models won't, but may train on prompts, so they only draw where
- * `allowsPromptTraining` allows it. Recraft refuses sizes outside its own list, such as 1024x1280.
- * FLUX 3.1 is cheaper and faster than FLUX 3, and the owner preferred it blind (comparison
- * `lesson-image/flux-3-1-paired`).
- */
-const TRAINING_IMAGE_FALLBACKS: readonly { model: string; sizes?: readonly string[] }[] = [
-  { model: "bfl/flux-3.1-image" },
-  { model: "recraft/recraft-v4.1-utility", sizes: ["1024x1024"] },
-];
-
-function getImageFallbackModels({
-  fallbackModels,
-  promptTraining,
-  size,
-  useFallback,
-}: {
-  fallbackModels: readonly string[];
-  promptTraining: boolean;
-  size: string;
-  useFallback: boolean;
-}): string[] {
-  if (!useFallback) {
-    return [];
-  }
-
-  const training = promptTraining
-    ? TRAINING_IMAGE_FALLBACKS.filter(({ sizes }) => !sizes || sizes.includes(size))
-    : [];
-
-  return [...fallbackModels, ...training.map(({ model }) => model)];
-}
-
-function hasFamily({ family, models }: { family: string; models: readonly string[] }): boolean {
-  return models.some((model) => getModelFamily(model) === family);
-}
-
-/** Muse refuses the call ("unknown parameter `quality`"), even beside `meta` options of its own. */
-function refusesOpenAIOptions(models: readonly string[]): boolean {
-  return hasFamily({ family: "meta", models });
-}
-
-/**
- * OpenAI's models need their options: without `quality`, Flare draws far slower and at many times
- * the price. Other makers ignore them.
- */
-function canShareImageCall(models: readonly string[]): boolean {
-  return !(refusesOpenAIOptions(models) && hasFamily({ family: "openai", models }));
+function isOpenAIModel(model: string): boolean {
+  return getModelFamily(model) === "openai";
 }
 
 export type ImageCall = { model: string; providerOptions: ImageProviderOptionsResult };
 
 /**
- * The gateway sends one set of options to every model of a call, so a model that can't take the
- * ones before it starts a call of its own, made when the call before it fails (`runImageChain`).
+ * The gateway sends one set of options to every model of a call. OpenAI's models need theirs, since
+ * without `quality` Flare draws far slower and at many times the price, and Muse refuses a call that
+ * has them. So the other makers get a call of their own, made when OpenAI's fails (`runImageChain`).
  * Evals turn `useFallback` off, so each image comes from the model under test.
  */
 export function buildImageCalls({
   background,
-  fallbackModels = IMAGE_FALLBACK_MODELS,
+  holdsLearnerText = false,
   model,
-  promptTraining,
   quality,
-  size,
   useFallback,
 }: {
   background?: "transparent";
-  fallbackModels?: readonly string[];
+  /** The prompt writes out a learner's own words or files, not only what to draw. */
+  holdsLearnerText?: boolean;
   model: string;
-  promptTraining: boolean;
   quality: ImageGenerationQuality;
-  size: string;
   useFallback: boolean;
 }): ImageCall[] {
-  const calls: [string, ...string[]][] = [[model]];
+  const models = [model, ...(useFallback ? IMAGE_FALLBACK_MODELS : [])];
+  const others = models.filter((id) => !isOpenAIModel(id));
 
-  for (const next of getImageFallbackModels({
-    fallbackModels,
-    promptTraining,
-    size,
-    useFallback,
-  })) {
-    const current = calls.at(-1);
+  const calls = [models.filter((id) => isOpenAIModel(id)), others];
 
-    if (current && canShareImageCall([...current, next])) {
-      current.push(next);
-    } else {
-      calls.push([next]);
-    }
-  }
-
-  return calls.map(([first, ...models]) => ({
-    model: first,
-    providerOptions: {
-      gateway: { models },
-      ...(!refusesOpenAIOptions([first, ...models]) && {
-        openai: { ...(background ? { background } : {}), output_format: "webp", quality },
-      }),
-    },
-  }));
+  return calls.flatMap(([first, ...rest]) =>
+    first
+      ? [
+          {
+            model: first,
+            providerOptions: {
+              gateway: { models: rest, ...(holdsLearnerText && { disallowPromptTraining: true }) },
+              ...(isOpenAIModel(first) && {
+                openai: { ...(background ? { background } : {}), output_format: "webp", quality },
+              }),
+            },
+          },
+        ]
+      : [],
+  );
 }
 
 /**

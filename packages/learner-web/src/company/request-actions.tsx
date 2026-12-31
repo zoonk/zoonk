@@ -2,7 +2,7 @@
 
 import { type BrandRequestView } from "@zoonk/core/brands/problems/brand-request-contract";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
-import { Button } from "@zoonk/ui/components/button";
+import { QuietAction } from "@zoonk/ui/components/quiet-action";
 import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
 import { useExtracted } from "next-intl";
 import { getGoalStartHref } from "../lib/goals/goal-start-hrefs";
@@ -26,11 +26,7 @@ export function RequestActions({
   const t = useExtracted();
   const { need, status, words } = request;
 
-  const change = (label: string) => (
-    <Button className="grow lg:grow-0" onClick={onChange} size="lg" variant="outline">
-      {label}
-    </Button>
-  );
+  const change = (label: string) => <QuietAction onClick={onChange}>{label}</QuietAction>;
 
   switch (status) {
     case "beyond":
@@ -72,7 +68,11 @@ export function RequestActions({
         </>
       );
     case "unsafe":
-      return change(t("Change it"));
+      return (
+        <EnterButton className="grow lg:grow-0" onClick={onChange} size="lg">
+          {t("Change it")}
+        </EnterButton>
+      );
     case "reading":
     case "unclear":
       return null;

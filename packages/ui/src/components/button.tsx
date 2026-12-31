@@ -76,7 +76,7 @@ const BUSY_HIDDEN_WITHOUT_KEYS =
 
 // A `<button>` makes an inline span atomic, out of reach of the link variant's underline.
 const BUSY_CONTENT_CLASS =
-  "[display:inherit] min-w-0 [flex-direction:inherit] [flex-wrap:inherit] [place-content:inherit] [place-items:inherit] gap-[inherit] [text-decoration:inherit]";
+  "busy-content [display:inherit] min-w-0 [flex-direction:inherit] [flex-wrap:inherit] [place-content:inherit] [place-items:inherit] gap-[inherit] [text-decoration:inherit]";
 
 /**
  * The one spinner, over the box it sits in (a positioned parent), while the `group/busy` around it

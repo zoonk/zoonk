@@ -23,6 +23,12 @@ const promptTemplate = `${taskPrompt}\n${regionalFormsPrompt}`;
 const defaultModel = "google/gemini-3.8-flash";
 
 /**
+ * Hears whether words were said at all about as well as Flash, in 1.3 seconds where Flash takes 3.6
+ * and a learner stops waiting at 4.3. It misses most words that came out a little wrong.
+ */
+const ifSaidModel = "google/gemini-3.5-flash-lite";
+
+/**
  * With the transcript as a second listener's guess, low reasoning judges better than the default
  * reasoning without it, sooner and for less.
  */
@@ -49,6 +55,8 @@ export type AssessPronunciationSchema = {
 };
 
 export type AssessPronunciationParams = {
+  /** Only whether each word was said, not how it came out. */
+  asksIfSaid?: boolean;
   audio: Uint8Array;
   mediaType: string;
   expectedText: string;
@@ -115,12 +123,13 @@ ${expectedWords.map((word, index) => `${index + 1}. ${word}`).join("\n")}`;
  */
 export async function assessPronunciation({
   analytics,
+  asksIfSaid = false,
   audio,
   expectedText,
   language,
   learnerLanguage,
   mediaType,
-  model = defaultModel,
+  model = asksIfSaid ? ifSaidModel : defaultModel,
   romanization,
   reasoning = defaultReasoning,
   transcriberHeard,

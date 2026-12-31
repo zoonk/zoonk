@@ -11,6 +11,8 @@ import {
   lessonPlace,
   renderLessonPlayer,
 } from "../_test-utils/render-lesson-player";
+import { stubTutorApi } from "../_test-utils/tutor-api";
+import { buildTutor } from "../_test-utils/tutor-config";
 import { type LessonPlayerAdapters } from "../lesson/lesson-player-types";
 import { drawnLesson } from "../preview/preview-drawn-lessons";
 import { buildLesson } from "../preview/preview-lesson";
@@ -84,8 +86,6 @@ describe("a lesson on its drawing", () => {
 
     failing.resolve({ reason: "failed" });
 
-    await expect.element(button("Try again")).toBeVisible();
-
     left.unmount();
     renderLessonPlayer({ adapters, lesson });
 
@@ -135,12 +135,20 @@ describe("a lesson on its drawing", () => {
   });
 
   it("answers a try by where it was left: a miss it can try again, then what works", async () => {
-    renderLessonPlayer({ lesson: gearsFrom(TRY) });
+    const lesson = gearsFrom(TRY);
+    stubTutorApi({ lesson });
+    renderLessonPlayer({ lesson, tutor: buildTutor() });
+    const offer = page.getByText("Pip can explain this another way.");
 
     await pedal().click();
 
     await expect.element(verdictLine("Passou dos 30 cm")).toBeVisible();
     await expect.element(button("Continue")).not.toBeInTheDocument();
+    await expect.element(offer).not.toBeInTheDocument();
+
+    await pedal().click();
+
+    await expect.element(offer).toBeInTheDocument();
 
     await button("Usar atrás a engrenagem de 24 dentes").click();
 
@@ -149,6 +157,7 @@ describe("a lesson on its drawing", () => {
     await pedal().click();
 
     await expect.element(verdictLine("Longe, e dentro do limite")).toBeVisible();
+    await expect.element(offer).not.toBeInTheDocument();
 
     await next();
 

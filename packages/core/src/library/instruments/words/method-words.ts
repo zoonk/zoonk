@@ -63,6 +63,7 @@ export function methodWords(language: SupportedLocale): MethodWords {
       voice: familyWords(words, "voice"),
       woodwind: familyWords(words, "woodwind"),
     },
+    secondStage: words.secondStage,
     tunes: words.tunes,
   };
 }

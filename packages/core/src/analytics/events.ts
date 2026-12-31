@@ -79,7 +79,9 @@ type DailyEvents = {
     seconds: number;
     session_id: string;
   };
-  "Today Viewed": NoProperties;
+  "Learn Viewed": NoProperties;
+  "Practice Viewed": NoProperties;
+  "Stages Viewed": NoProperties;
 };
 
 type ExerciseProperties = { lesson_id: string; template: "codeRunner" | "sqlPlayground" };
@@ -120,16 +122,7 @@ type LearningEvents = {
   };
   "Writing Prompt Wait Viewed": { generation_id: string; surface: "practice" | "mock" };
   "Pronunciation Tip Shown": { skill_id: string | null; target_language: string };
-  "Say It Answered": {
-    assessment_status: "saved" | "noSpeech" | "missedStart" | "slowDown" | "superseded" | "failed";
-    session_id: string;
-    block_kind: "practice" | "review";
-    charged: boolean;
-    fallback_reason: "cantTalk" | "helpRefused" | "noMicrophone" | null;
-    is_correct: boolean | null;
-    mode: "listening" | "spoken";
-    source: "due" | "missed";
-  };
+
   /** A spoken take was heard as wrong and held, so the learner can still say they said it right. */
   "Spoken Verdict Wrong": { surface: SpokenTakeSurface; target_language: string };
   /** The learner said a held take was right, so it doesn't count. */
@@ -169,6 +162,11 @@ type LearningEvents = {
     skill_id: string;
   };
   "Skill Level Changed": { from_state: MasteryState; skill_id: string; to_state: MasteryState };
+  /**
+   * The learner pressed the buddy's button in a lesson; `offered` when it was offering help. A wide
+   * screen has no button: the buddy sits open beside the lesson.
+   */
+  "Tutor Opened": { lesson_id: string; offered: boolean };
   "Tutor Asked":
     | { chapter_id: string; scope: "chapter" }
     | { goal_id: string; scope: "plan" }
@@ -228,7 +226,7 @@ type SettingsEvents = { "Memory Turned Off": NoProperties; "Plan Edited": { chan
 
 type AccountEvents = {
   "Sign In Completed": NoProperties;
-  "Sign In Method Chosen": { method: "apple" | "google" | "otp" };
+  "Sign In Method Chosen": { method: "apple" | "google" | "otp" | "passkey" };
   "Sign Up Completed": { from_guest: boolean };
   "Subscription Canceled": { plan: string };
   "Subscription Checkout Started": { billingPeriod: "monthly" | "yearly"; plan: string };

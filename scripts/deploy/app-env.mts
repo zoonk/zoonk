@@ -50,36 +50,44 @@ export type AppUrls = {
   adminAppUrl: string;
   apiUrl: string;
   mainAppUrl: string;
+  peopleAppUrl: string;
   sitesAppUrl: string;
   teamsAppUrl: string;
 };
 
 /**
- * Empty lets a preview use the address of its own deployment. Main names the one people open it at:
- * a passkey is bound to that address, and a company's owners approve with one.
+ * Empty lets a preview use the address of its own deployment. Main and the API name the one
+ * people open them at: a passkey is bound to that address, and people log in and approve with one.
  */
 function getOwnDomain({
+  apiUrl,
   mainAppUrl,
   project,
   target,
 }: {
+  apiUrl: string;
   mainAppUrl: string;
   project: Project;
   target: Target;
 }): string {
   if (target === "preview") {
-    return project.app === "main" ? new URL(mainAppUrl).host : "";
+    const opened: Partial<Record<Project["app"], string>> = { api: apiUrl, main: mainAppUrl };
+    const url = opened[project.app];
+    return url ? new URL(url).host : "";
   }
 
   return target === "production" ? project.productionDomain : project.stagingDomain;
 }
 
-/** A project without a database is a static site: it gets where the API is, and nothing it could read. */
+/**
+ * A project without a database is a static site: it gets where the API is, and nothing it could
+ * read. Nobody signs in on People, so it gets no secret that could open an account.
+ */
 export function getAppEnv({
   access,
   project,
   target,
-  urls: { adminAppUrl, apiUrl, mainAppUrl, sitesAppUrl, teamsAppUrl },
+  urls: { adminAppUrl, apiUrl, mainAppUrl, peopleAppUrl, sitesAppUrl, teamsAppUrl },
 }: {
   access: PreviewAccess | null;
   project: Project;
@@ -90,7 +98,7 @@ export function getAppEnv({
 
   const shared = {
     NEXT_PUBLIC_API_URL: target === "preview" && project.app === "api" ? "" : apiUrl,
-    NEXT_PUBLIC_APP_DOMAIN: getOwnDomain({ mainAppUrl, project, target }),
+    NEXT_PUBLIC_APP_DOMAIN: getOwnDomain({ apiUrl, mainAppUrl, project, target }),
     ...(access && makesBrandPages ? { BRAND_PAGES_SECRET: access.brandPagesSecret } : {}),
   };
 
@@ -100,7 +108,7 @@ export function getAppEnv({
 
   return {
     ...shared,
-    ...(access
+    ...(access && project.app !== "people"
       ? { APP_FOLLOW_UP_SECRET: access.followUpSecret, BETTER_AUTH_SECRET: access.authSecret }
       : {}),
     DATABASE_URL: withVerifiedCertificate(requiredEnv("DATABASE_URL")),
@@ -110,6 +118,7 @@ export function getAppEnv({
     ...(target === "preview" && project.app === "api" && process.env.PREVIEW_BLOG === "true"
       ? { NEWSLETTER_SIGNUP_SECRET: requiredEnv("NEWSLETTER_SIGNUP_SECRET") }
       : {}),
+    PEOPLE_APP_URL: peopleAppUrl,
     SITES_APP_URL: sitesAppUrl,
     TEAMS_APP_URL: teamsAppUrl,
     ...cacheEnvironment(access?.cache ?? null, project.app),

@@ -49,6 +49,7 @@ import com.zoonk.android.feature.player.drawing.areLong
 import com.zoonk.android.feature.player.drawing.sizedTo
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.ui.richtext.RichInlineText
+import com.zoonk.android.ui.richtext.keepWordsWhole
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LessonMap
@@ -234,7 +235,12 @@ private fun MindMapIdea(
             }
             Column {
                 Text(count(number), color = MaterialTheme.zoonk.faint, style = MaterialTheme.zoonkType.data)
-                idea.label?.let { Text(it, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold)) }
+                idea.label?.let {
+                    Text(
+                        keepWordsWhole(it),
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    )
+                }
             }
         }
         RichInlineText(

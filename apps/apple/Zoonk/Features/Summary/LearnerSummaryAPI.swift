@@ -24,6 +24,8 @@ struct LearnerSummary: Equatable, Sendable {
 
 /// The active goal's next stop, as what's next for the goal names it.
 struct LearnerNext: Equatable, Sendable {
+  /// The review they asked for when lessons felt too hard.
+  var isEasier = false
   /// Names the stop in the request that starts it.
   let key: String
   let kind: GoalStop.Kind
@@ -32,8 +34,10 @@ struct LearnerNext: Equatable, Sendable {
   let number: Int?
   let title: String?
 
-  /// Today's name for it.
-  var displayTitle: String { GoalStop.name(kind: kind, title: title, number: number) }
+  /// Learn's name for it.
+  var displayTitle: String {
+    GoalStop.name(kind: kind, title: title, number: number, isEasier: isEasier)
+  }
 }
 
 struct LearnerGoal: Equatable, Identifiable, Sendable {
@@ -47,7 +51,7 @@ struct LearnerGoal: Equatable, Identifiable, Sendable {
   /// The level of the goal's next lesson in that course, where its page opens the outline.
   var courseLevel: CourseLevel? = nil
   let id: String
-  /// Questions are left before its plan is set, so continuing it opens its setup instead of Today.
+  /// Questions are left before its plan is set, so continuing it opens its setup instead of Learn.
   var isSettingUp = false
   let kind: Kind
   /// The language the goal is studied in, which its country picker names countries in.
@@ -346,8 +350,8 @@ func makeLearnerSummary(_ summary: Components.Schemas.LearnerSummary) -> Learner
     next: summary.next.flatMap { next in
       GoalStop.Kind(rawValue: next.kind.rawValue).map {
         LearnerNext(
-          key: next.key, kind: $0, minutes: next.minutes, number: next.number,
-          title: next.title)
+          isEasier: next.easier == true, key: next.key, kind: $0, minutes: next.minutes,
+          number: next.number, title: next.title)
       }
     },
     nextChangeAt: dateFromEpochMilliseconds(summary.nextChangeAt),

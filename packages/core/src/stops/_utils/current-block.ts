@@ -1,15 +1,19 @@
 import { type PathItem, isCloser } from "../../plans/path/path-item";
+import { findNextItem } from "../../plans/path/path-stages";
 import {
-  type PathBlock,
-  type PathStageRows,
-  findNextItem,
-  listPathStages,
-} from "../../plans/path/path-stages";
+  type Stage,
+  type StageGroup,
+  listNumberedStages,
+  listStageGroups,
+  listStageRows,
+  listStages,
+} from "../../plans/path/stages";
 import { type LongTask } from "../../sessions/block-identity";
 import { getDueLongTask } from "./due-long-task";
 import { type ActiveBlock, type PathFacts, countStudied } from "./path-facts";
 
-export type BlockPlace = { block: PathBlock<PathItem>; stage: PathStageRows<PathItem> };
+/** A stage with the group its closer covers. */
+export type BlockPlace = { group: StageGroup<PathItem>; stage: Stage<PathItem> };
 
 export type CurrentLongTask = {
   active: ActiveBlock | null;
@@ -24,26 +28,23 @@ export type CurrentBlock =
   | { kind: "finished" }
   | (BlockPlace & { kind: "longTask"; longTask: CurrentLongTask; next: PathItem })
   | (BlockPlace & { kind: "lessons"; next: PathItem })
-  | { kind: "preparing"; next: PathItem; stage: PathStageRows<PathItem> };
+  | (BlockPlace & { kind: "preparing"; next: PathItem });
 
-export function listBlockItems({ closer, lessons }: PathBlock<PathItem>): PathItem[] {
-  return closer ? [...lessons, closer] : [...lessons];
-}
-
+/** A closer after a stage skipped whole is in the last stage before it that has a lesson to show. */
 export function findBlockPlace(items: readonly PathItem[], key: string): BlockPlace | null {
-  return (
-    listPathStages(items)
-      .flatMap((stage) => stage.blocks.map((block) => ({ block, stage })))
-      .find(({ block }) => listBlockItems(block).some((item) => item.key === key)) ?? null
+  const places = listStageGroups(listStages(items)).flatMap((group) =>
+    [...listNumberedStages(group.stages), ...group.stages].map((stage) => ({ group, stage })),
   );
+
+  return places.find(({ stage }) => listStageRows(stage).some((item) => item.key === key)) ?? null;
 }
 
-function isBlockUntouched({ block, facts }: { block: PathBlock<PathItem>; facts: PathFacts }) {
+function isStageUntouched({ facts, stage }: { facts: PathFacts; stage: Stage<PathItem> }) {
   const started = new Set(facts.active.flatMap(({ payload }) => payload.planItemId ?? []));
 
   return (
-    block.lessons.some((item) => item.status === "todo") &&
-    listBlockItems(block).every(
+    stage.lessons.some((item) => item.status === "todo") &&
+    listStageRows(stage).every(
       (item) => item.status !== "done" && !(item.id && started.has(item.id)),
     )
   );
@@ -77,7 +78,7 @@ function findLongTask({
     !facts.longTask ||
     facts.longTask.heldForTurn ||
     isMockWaiting(facts) ||
-    !isBlockUntouched({ block: place.block, facts })
+    !isStageUntouched({ facts, stage: place.stage })
   ) {
     return null;
   }
@@ -111,24 +112,23 @@ export function findCurrentBlock(facts: PathFacts): CurrentBlock {
 
   return next.lessonId || isCloser(next)
     ? { ...place, kind: "lessons", next }
-    : { kind: "preparing", next, stage: place.stage };
+    : { ...place, kind: "preparing", next };
 }
 
-export function findFollowingBlock({
-  block,
+/** The next stage with a lesson to do, unless a fight or a call still to come is first. */
+export function findFollowingStage({
   items,
+  stage,
 }: {
-  block: PathBlock<PathItem>;
   items: readonly PathItem[];
-}): PathBlock<PathItem> | null {
-  const blocks = listPathStages(items).flatMap((stage) => stage.blocks);
-  const first = listBlockItems(block)[0]?.key;
-  const index = blocks.findIndex((other) => listBlockItems(other)[0]?.key === first);
+  stage: Stage<PathItem>;
+}): Stage<PathItem> | null {
+  const stages = listStages(items);
+  const index = stages.findIndex(({ lessons }) => lessons[0]?.key === stage.lessons[0]?.key);
 
-  const following = blocks
+  const following = stages
     .slice(index + 1)
-    .find((other) => listBlockItems(other).some((item) => item.status === "todo"));
+    .find((other) => listStageRows(other).some((item) => item.status === "todo"));
 
-  // Lessons past a fight still to come aren't what's next.
   return following?.lessons.some((item) => item.status === "todo") ? following : null;
 }

@@ -34,7 +34,7 @@ type TodayExam = {
 
 const NO_EXAM: TodayExam = { exam: null, examOver: false };
 
-/** The exam on Today: its eve, its day and what follows it, and whether it is over. */
+/** The exam on Learn: its eve, its day and what follows it, and whether it is over. */
 export async function loadTodayExam({
   goal,
   today,

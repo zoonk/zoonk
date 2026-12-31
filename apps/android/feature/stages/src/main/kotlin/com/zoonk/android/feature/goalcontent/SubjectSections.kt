@@ -1,0 +1,752 @@
+package com.zoonk.android.feature.goalcontent
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.zoonk.android.R
+import com.zoonk.android.feature.stages.ChapterMark
+import com.zoonk.android.feature.stages.MoreChaptersRow
+import com.zoonk.android.feature.stages.WrittenCadenceChoice
+import com.zoonk.android.feature.stages.farTopicLine
+import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.ButtonSize
+import com.zoonk.android.ui.components.InlineFailure
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.ListDivider
+import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.MarkStatus
+import com.zoonk.android.ui.components.NOTICE_PADDING
+import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.OutlinedCard
+import com.zoonk.android.ui.components.QuietDisclosure
+import com.zoonk.android.ui.components.Readout
+import com.zoonk.android.ui.components.SectionLabel
+import com.zoonk.android.ui.components.ShareReadout
+import com.zoonk.android.ui.components.SheetRow
+import com.zoonk.android.ui.components.StatusMark
+import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.listRowWordsStart
+import com.zoonk.android.ui.components.reservesRoom
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.factsLine
+import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.format.formatProgressShare
+import com.zoonk.android.ui.scaffold.DETAIL_GAP
+import com.zoonk.api.models.PathSyllabus
+import com.zoonk.api.models.PathSyllabusChapter
+import com.zoonk.api.models.PathSyllabusSubject
+import com.zoonk.api.models.PathSyllabusTopic
+import com.zoonk.api.models.WrittenPracticeSubjectsInner
+import com.zoonk.api.models.WrittenTaskFact
+
+/**
+ * Main's `SubjectReadouts`: how far into the subject as the headline ("36% prepared", or "40% done" where nothing is
+ * tested), what it rests on at the end ("11 of 15 right"), and the bar under both. An exam subject out of the plan
+ * keeps its preparation, since the exam still tests it; any other subject out of it has nothing to show.
+ */
+@Composable
+internal fun SubjectReadouts(
+    subject: PathSyllabusSubject,
+    modifier: Modifier = Modifier,
+) {
+    val preparation = subject.preparation
+    if (preparation == null && subject.notPlannedReason?.value != null) return
+
+    val locale = currentLocale()
+    val bar = subject.bar
+    val mastery = subject.mastery?.takeIf { it.answered > 0 }
+
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            val share = formatProgressShare(bar.studied, locale)
+            ShareReadout(
+                share,
+                stringResource(if (preparation == null) R.string.plan_readout_done else R.string.plan_readout_study, share),
+                Modifier.alignByBaseline(),
+            )
+            mastery?.let {
+                Readout(
+                    stringResource(
+                        R.string.goalcontent_right_of_answered,
+                        formatNumber(it.correct.toDouble(), locale),
+                        formatNumber(it.answered.toDouble(), locale),
+                    ),
+                    Modifier.alignByBaseline(),
+                    style = MaterialTheme.typography.titleLarge,
+                )
+            }
+        }
+        CoverageBar(studied = bar.studied, known = bar.known, modifier = Modifier.height(8.dp))
+    }
+}
+
+/** Why the subject isn't in the plan, naming it as the Plan's list does: a [module] or a subject. */
+@Composable
+internal fun NotPlannedNotice(
+    subject: PathSyllabusSubject,
+    module: Boolean,
+    writes: SubjectWrites,
+    actions: SubjectActions,
+) {
+    val words =
+        when (subject.notPlannedReason?.value) {
+            "skipped" -> if (module) R.string.goalcontent_module_skipped else R.string.goalcontent_subject_skipped
+            "missing" -> if (module) R.string.goalcontent_module_missing else R.string.goalcontent_subject_missing
+            else -> return
+        }
+
+    OutlinedCard(Modifier.fillMaxWidth().padding(start = PAGE_PADDING, end = PAGE_PADDING, top = 20.dp)) {
+        Row(Modifier.padding(NOTICE_PADDING), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Icon(
+                painter = painterResource(R.drawable.ic_do_not_disturb_on),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(words), style = MaterialTheme.typography.bodyMedium)
+
+                if (subject.notPlannedReason?.value == "skipped") {
+                    OutlinedButton(
+                        onClick = { actions.restore(subject.areas) },
+                        busy = writes.restoring,
+                        size = ButtonSize.Small,
+                        leadingIcon = { ButtonIcon(R.drawable.ic_playlist_add) },
+                    ) {
+                        Text(stringResource(R.string.goalcontent_add_back))
+                    }
+                    if (writes.restoreFailed) SaveFailed()
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SaveFailed(modifier: Modifier = Modifier) {
+    InlineFailure(stringResource(R.string.goalcontent_save_failed), modifier)
+}
+
+internal fun PathSyllabusSubject.hasDetails(written: WrittenPracticeSubjectsInner?): Boolean =
+    (written == null && (questions ?: 0) > 0) || lessonsKnown > 0
+
+/** Main's subject aside, from 72rem: a written part's standing and the subject's details. */
+@Composable
+internal fun ColumnScope.SubjectAside(
+    syllabus: PathSyllabus,
+    subject: PathSyllabusSubject,
+    written: WrittenPracticeSubjectsInner? = null,
+) {
+    if (written?.points?.range != null) WrittenStanding(written)
+
+    if (subject.hasDetails(written)) {
+        AsideSection(stringResource(R.string.goalcontent_details)) { SubjectDetails(syllabus, subject, written == null) }
+    }
+}
+
+@Composable
+private fun SubjectDetails(
+    syllabus: PathSyllabus,
+    subject: PathSyllabusSubject,
+    showQuestions: Boolean,
+) {
+    val locale = currentLocale()
+
+    fun number(value: Number) = formatNumber(value.toDouble(), locale)
+    val questions = subject.questions?.takeIf { showQuestions && it > 0 }
+    val edition = syllabus.questionsSource?.edition
+
+    Column {
+        if (questions != null) {
+            PropertyRow(listOfNotNull(stringResource(R.string.goalcontent_questions), edition).factsLine(), number(questions))
+        }
+        if (subject.lessonsKnown > 0) {
+            val known = subject.lessonsKnown.toInt()
+            PropertyRow(
+                stringResource(R.string.goalcontent_known_before),
+                pluralStringResource(R.plurals.goalcontent_lessons_skipped, known, known),
+            )
+        }
+    }
+}
+
+internal fun LazyListScope.subjectChapters(
+    subject: PathSyllabusSubject,
+    actions: SubjectActions,
+) {
+    val chapters = subject.chapters
+    if (chapters.isEmpty()) return
+
+    val done = chapters.doneChapters
+    val ahead = chapters.filter { it.state != PathSyllabusChapter.State.DONE }
+
+    sectionTitle(key = "chapters-title", title = { stringResource(R.string.goalcontent_chapters) })
+
+    if (done.isNotEmpty()) {
+        item(key = "chapters-done", contentType = "expandable") {
+            var expanded by rememberSaveable { mutableStateOf(false) }
+            Column {
+                ListRow(
+                    headline = { Text(doneLine(done), color = MaterialTheme.colorScheme.onSurfaceVariant) },
+                    onClick = { expanded = !expanded },
+                    expanded = expanded,
+                    leading = { StatusMark(if (done.all { it.known }) MarkStatus.Skipped else MarkStatus.Done) },
+                )
+                if (expanded) {
+                    done.forEach { chapter ->
+                        ListDivider()
+                        SyllabusChapterRow(chapter, actions)
+                    }
+                }
+            }
+        }
+    }
+
+    item(key = "chapters-ahead", contentType = "chapters-ahead") {
+        var showAll by rememberSaveable { mutableStateOf(false) }
+        val shown = if (showAll) ahead else ahead.take(SHOWN_UPCOMING + 1)
+        val hidden = ahead.size - shown.size
+
+        Column {
+            shown.forEachIndexed { index, chapter ->
+                if (index > 0 || done.isNotEmpty()) ListDivider()
+                SyllabusChapterRow(chapter, actions)
+            }
+            if (hidden > 0) {
+                ListDivider()
+                MoreChaptersRow(pluralStringResource(R.plurals.goalcontent_more_chapters, hidden, hidden)) { showAll = true }
+            }
+        }
+    }
+}
+
+@Composable
+private fun doneLine(chapters: List<PathSyllabusChapter>): String {
+    val known = chapters.count { it.known }
+    val done = chapters.size - known
+    return when {
+        known == 0 -> {
+            pluralStringResource(R.plurals.goalcontent_chapters_done, done, done)
+        }
+
+        done == 0 -> {
+            pluralStringResource(R.plurals.plan_skills_you_know, known, known)
+        }
+
+        else -> {
+            stringResource(
+                R.string.goalcontent_done_and_known,
+                pluralStringResource(R.plurals.goalcontent_chapters_done, done, done),
+                pluralStringResource(R.plurals.goalcontent_chapters_known_after_done, known, known),
+            )
+        }
+    }
+}
+
+private fun SubjectActions.opening(chapter: PathSyllabusChapter): (() -> Unit)? {
+    val chapterId = chapter.chapterId
+    val farTopic = openFarTopic
+    return when {
+        chapterId != null -> {
+            { openChapter(chapterId) }
+        }
+
+        chapter.writing && chapter.skillId != null && farTopic != null -> {
+            { farTopic(chapter) }
+        }
+
+        else -> {
+            null
+        }
+    }
+}
+
+@Composable
+internal fun SyllabusChapterRow(
+    chapter: PathSyllabusChapter,
+    actions: SubjectActions,
+) {
+    val isNext = chapter.state == PathSyllabusChapter.State.CURRENT
+    val onClick = actions.opening(chapter)
+    val quiet = chapter.state == PathSyllabusChapter.State.DONE || onClick == null
+
+    ListRow(
+        headline = {
+            Text(
+                text = chapter.title,
+                color = if (quiet) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+            )
+        },
+        onClick = onClick,
+        highlighted = isNext,
+        leading = {
+            ChapterMark(
+                isNext = isNext,
+                done = chapter.state == PathSyllabusChapter.State.DONE,
+                skipped = chapter.known,
+                writing = chapter.writing,
+                lessonsDone = chapter.lessonsDone,
+                lessonsTotal = chapter.lessonsTotal,
+            )
+        },
+    )
+}
+
+/** A topic not written yet: a far one says about how many lessons, any other that they're on the way. */
+@Composable
+internal fun writingLine(
+    far: Boolean,
+    lessons: Long?,
+): String? = if (far) farTopicLine(lessons?.toInt()) else stringResource(R.string.plan_lessons_on_the_way)
+
+/** Main's `SubjectMore`: what else the subject holds, one row each: its mind maps, and what the exam asks of it. */
+@Composable
+internal fun SubjectMore(
+    syllabus: PathSyllabus,
+    subject: PathSyllabusSubject,
+    written: WrittenPracticeSubjectsInner?,
+    actions: SubjectActions,
+    writes: SubjectWrites,
+) {
+    val openMindMaps = actions.openMindMaps
+    val asks = WrittenAsks(written?.points?.let { minimumLine(it) }, written?.tasks.orEmpty().map { writtenTaskFact(it) })
+    val asksAnything = subject.topics.isNotEmpty() || asks.isNotEmpty()
+    // It's the whole plan's choice, so a subject with lessons leaves it there.
+    val practice =
+        syllabus.writtenPractice?.takeIf { writing ->
+            subject.isOnlyWritten(written) &&
+                !subject.isExtra &&
+                subject.notPlannedReason?.value == null &&
+                subject.areas.any { it in writing.parts }
+        }
+    if (openMindMaps == null && !asksAnything && practice == null) return
+
+    Column(Modifier.padding(top = DETAIL_GAP)) {
+        openMindMaps?.let { open ->
+            ListRow(
+                headline = { Text(stringResource(R.string.navigation_mind_maps)) },
+                onClick = open,
+                leading = { MarkIcon(R.drawable.ic_lan) },
+            )
+        }
+        if (asksAnything) {
+            if (openMindMaps != null) ListDivider()
+            TopicsRow(syllabus, subject, asks, actions)
+        }
+        if (practice != null) {
+            if (openMindMaps != null || asksAnything) ListDivider()
+            WrittenCadenceChoice(
+                practice = practice,
+                asked = writes.tappedCadence,
+                pending = writes.tappedCadence != null,
+                onChange = actions.setCadence,
+            )
+            if (writes.cadenceFailed) SaveFailed(Modifier.padding(horizontal = PAGE_PADDING))
+        }
+    }
+}
+
+/**
+ * What a written test asks: its [questions] in the exam's own words (their kind, length and marks), and the [minimum] to
+ * earn in them. It's never over the percentage: how ready someone is isn't points, so it would read as a pass.
+ */
+internal data class WrittenAsks(
+    val minimum: String?,
+    val questions: List<String>,
+) {
+    fun isNotEmpty() = minimum != null || questions.isNotEmpty()
+}
+
+@Composable
+private fun TopicsRow(
+    syllabus: PathSyllabus,
+    subject: PathSyllabusSubject,
+    asks: WrittenAsks,
+    actions: SubjectActions,
+) {
+    val topics = subject.topics
+    val studied = subject.topicsStudied
+
+    SheetRow(
+        icon = R.drawable.ic_checklist,
+        title = stringResource(if (syllabus.fromMaterial) R.string.goalcontent_material_covers else R.string.goalcontent_exam_asks),
+        trailing = {
+            if (topics.isEmpty()) return@SheetRow
+            Text(
+                if (studied == null) {
+                    pluralStringResource(R.plurals.goalcontent_topic_count, topics.size, topics.size)
+                } else {
+                    pluralStringResource(
+                        R.plurals.goalcontent_topics_studied_of,
+                        topics.size,
+                        formatNumber(studied.toDouble(), currentLocale()),
+                        topics.size,
+                    )
+                },
+            )
+        },
+    ) {
+        SubjectTopics(subject, asks, actions)
+    }
+}
+
+/** A question answered in writing, as the exam words it, with how many there are of it. */
+@Composable
+private fun writtenTaskFact(task: WrittenTaskFact): String =
+    if (task.count > 1) "${formatNumber(task.count.toDouble(), currentLocale())} × ${task.description}" else task.description
+
+/**
+ * What the exam asks: what's answered in writing, then the subject's topics, grouped under the guide's headings, and
+ * where its "Asked a lot" marks come from.
+ */
+@Composable
+internal fun SubjectTopics(
+    subject: PathSyllabusSubject,
+    asks: WrittenAsks,
+    actions: SubjectActions,
+) {
+    val topics = subject.topics
+    val showFrequency = setsApart(topics.map { it.frequency == PathSyllabusTopic.Frequency.HIGH })
+    val runs = splitByHeading(topics).map { run -> run.heading to groupTopics(run.topics) { it.name } }
+    val room = topicEndRoom(runs.flatMap { it.second })
+
+    val labelRoom = Modifier.padding(start = LIST_ITEM_INSET, end = LIST_ITEM_INSET, top = 16.dp, bottom = 4.dp)
+    val hasBoth = asks.isNotEmpty() && topics.isNotEmpty()
+
+    Column(Modifier.bleed(LIST_ITEM_INSET)) {
+        if (hasBoth) SectionLabel(stringResource(R.string.goalcontent_written_questions), labelRoom)
+        asks.questions.forEachIndexed { index, question ->
+            if (index > 0) ListDivider()
+            ListRow(headline = { Text(question) })
+        }
+        asks.minimum?.let {
+            Text(
+                it,
+                Modifier.padding(start = LIST_ITEM_INSET, end = LIST_ITEM_INSET, top = 8.dp, bottom = 4.dp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+        runs.forEachIndexed { runIndex, (named, groups) ->
+            val heading = named ?: stringResource(R.string.goalcontent_topics).takeIf { hasBoth && runIndex == 0 }
+            if (heading != null) SectionLabel(heading, labelRoom)
+            groups.forEachIndexed { index, group ->
+                if (index > 0) ListDivider()
+                TopicGroupRow(group, showFrequency, actions, room)
+            }
+        }
+    }
+    TopicFrequencySource(subject)
+}
+
+/** What some row of the subject ends with: a row without it keeps its room, so chips and counts end on one edge. */
+internal data class TopicEndRoom(
+    val chevron: Boolean,
+    val countDigits: Int,
+)
+
+private fun topicEndRoom(groups: List<TopicGroup<PathSyllabusTopic>>) =
+    TopicEndRoom(
+        chevron = groups.any { it.opens },
+        countDigits = groups.maxOfOrNull { group -> group.studiedCount?.let { (_, total) -> total.toString().length } ?: 0 } ?: 0,
+    )
+
+@Composable
+internal fun TopicGroupRow(
+    group: TopicGroup<PathSyllabusTopic>,
+    showFrequency: Boolean,
+    actions: SubjectActions,
+    room: TopicEndRoom,
+) {
+    val mark = group.mark
+    val chapters = group.chapters
+    val status = topicMarkWords(mark)
+    val headline: @Composable () -> Unit = {
+        Text(
+            text = numberedTopic(group.number, group.text),
+            color = if (mark == TopicMark.NotPlanned) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+        )
+    }
+    val supporting: (@Composable () -> Unit)? =
+        if (group.children.isEmpty()) topicNote(group.topic)?.let { note -> { Text(note) } } else null
+    val frequent = showFrequency && group.frequency == PathSyllabusTopic.Frequency.HIGH
+    val count = group.studiedCount
+    val meta: (@Composable () -> Unit)? =
+        if (frequent || count != null) {
+            {
+                if (frequent) FrequencyChip()
+                if (room.countDigits > 0) {
+                    Box(contentAlignment = Alignment.CenterEnd) {
+                        val digits = "8".repeat(room.countDigits)
+                        Text("$digits/$digits", Modifier.reservesRoom())
+                        count?.let { (studied, total) -> GroupCount(studied, total) }
+                    }
+                }
+            }
+        } else {
+            null
+        }
+    val leading: @Composable () -> Unit = { TopicMarkIcon(mark) }
+
+    if (!group.opens) {
+        ListRow(
+            headline = headline,
+            leading = leading,
+            supporting = supporting,
+            meta = meta,
+            stateDescription = status,
+            chevronSpace = room.chevron,
+        )
+        return
+    }
+
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    Column {
+        ListRow(
+            headline = headline,
+            onClick = { expanded = !expanded },
+            expanded = expanded,
+            stateDescription = status,
+            leading = leading,
+            supporting = supporting,
+            meta = meta,
+        )
+        if (expanded) {
+            Column(Modifier.padding(start = listRowWordsStart(), end = LIST_ITEM_INSET, bottom = 8.dp)) {
+                group.children.forEach { child -> ChildTopic(child) }
+                if (chapters.isNotEmpty()) {
+                    if (group.children.isNotEmpty()) HorizontalDivider(Modifier.padding(vertical = 4.dp))
+                    chapters.forEach { TopicChapterLink(it, actions) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GroupCount(
+    studied: Int,
+    total: Int,
+) {
+    val locale = currentLocale()
+    val spoken = pluralStringResource(R.plurals.goalcontent_topics_studied_spoken, total, formatNumber(studied.toDouble(), locale), total)
+    Text(
+        text = "${formatNumber(studied.toDouble(), locale)}/${formatNumber(total.toDouble(), locale)}",
+        modifier = Modifier.clearAndSetSemantics { contentDescription = spoken },
+    )
+}
+
+@Composable
+private fun ChildTopic(child: TopicChild<PathSyllabusTopic>) {
+    val mark = child.topic.mark
+    val status = topicMarkWords(mark)
+    val note = topicNote(child.topic)
+
+    Row(
+        modifier =
+            Modifier
+                .padding(start = CHILD_INDENT * (child.depth - 1).coerceIn(0, 2), top = 6.dp, bottom = 6.dp)
+                .semantics(mergeDescendants = true) { if (status != null) stateDescription = status },
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        TopicMarkIcon(mark, small = true)
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = numberedTopic(child.number, child.text),
+                color =
+                    if (mark ==
+                        TopicMark.NotPlanned
+                    ) {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            if (note != null) {
+                Text(note, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+}
+
+@Composable
+internal fun TopicChapterLink(
+    chapter: PathSyllabusChapter,
+    actions: SubjectActions,
+) {
+    val line = if (chapter.chapterId == null) writingLine(chapter.far, chapter.plannedLessons) else null
+
+    ListRow(
+        headline = { Text(chapter.title, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+        modifier = Modifier.bleed(LIST_ITEM_INSET),
+        headlineStyle = MaterialTheme.typography.bodyMedium,
+        leading = { MarkIcon(R.drawable.ic_menu_book) },
+        supporting = line?.let { { Text(it) } },
+        onClick = actions.opening(chapter),
+        chevronSpace = true,
+    )
+}
+
+@Composable
+private fun numberedTopic(
+    number: String?,
+    text: String,
+): AnnotatedString = if (number == null) AnnotatedString(text) else numberedTitle(number, text)
+
+@Composable
+private fun topicNote(topic: PathSyllabusTopic): String? {
+    // Only an exam's subjects have topics.
+    if (topic.status == PathSyllabusTopic.Status.KNOWN) return planOutsideReason("known", module = false)
+    return topic.notPlannedReason?.let { planOutsideReason(it.value, module = false) }
+}
+
+/** Main's `TopicFrequencySource`: where the "Asked a lot" marks come from, behind a quiet "Sources" for the learner who wants to check. */
+@Composable
+private fun TopicFrequencySource(subject: PathSyllabusSubject) {
+    val source = subject.topicFrequencySource ?: return
+    val publisher = sourceHost(source.url)
+
+    QuietDisclosure(stringResource(R.string.plan_sources)) {
+        // The note pads itself for a page; the sheet already has.
+        Column(Modifier.bleed(PAGE_PADDING).padding(top = 8.dp)) {
+            SectionNote(
+                linked(
+                    stringResource(R.string.goalcontent_frequency_source, source.basis, publisher),
+                    publisher,
+                    source.url,
+                ),
+            )
+        }
+    }
+}
+
+/** What a subject out of the plan would teach, by name, when it has no chapters or topics to show it. */
+internal fun LazyListScope.subjectCovers(covers: List<String>) {
+    if (covers.isEmpty()) return
+
+    sectionTitle(key = "covers-title", title = { stringResource(R.string.goalcontent_covers) })
+
+    item(key = "covers", contentType = "covers") {
+        Column {
+            covers.forEachIndexed { index, name ->
+                if (index > 0) ListDivider()
+                ListRow(headline = { Text(name) })
+            }
+        }
+    }
+}
+
+internal fun LazyListScope.subjectMatrix(matrix: List<String>) {
+    if (matrix.isEmpty()) return
+
+    val groups = groupTopics(matrix) { it }
+    val skills = groups.sumOf { it.children.size.coerceAtLeast(1) }
+
+    sectionTitle(
+        key = "matrix-title",
+        title = { stringResource(R.string.goalcontent_matrix_title) },
+        detail = { pluralStringResource(R.plurals.goalcontent_skill_count, skills, skills) },
+    )
+
+    item(key = "matrix", contentType = "matrix") {
+        var showAll by rememberSaveable { mutableStateOf(false) }
+        val shown = if (showAll) groups else groups.take(SHOWN_MATRIX_GROUPS)
+
+        Column {
+            shown.forEachIndexed { index, group ->
+                if (index > 0) ListDivider()
+                MatrixGroupRow(group)
+            }
+            if (groups.size > shown.size) {
+                ListDivider()
+                ListRow(
+                    headline = {
+                        Text(
+                            stringResource(R.string.goalcontent_see_all, formatNumber(groups.size.toDouble(), currentLocale())),
+                        )
+                    },
+                    onClick = { showAll = true },
+                    chevron = false,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MatrixGroupRow(group: TopicGroup<String>) {
+    val named = splitNamedItem(group.text)
+    val skills =
+        group.children.size
+            .takeIf { it > 0 }
+            ?.let { pluralStringResource(R.plurals.goalcontent_skill_count, it, it) }
+    val line = listOfNotNull(named.label, skills).factsLine().takeIf { it.isNotEmpty() }
+    val headline: @Composable () -> Unit = {
+        Text(numberedTopic(group.number, named.text), maxLines = 3, overflow = TextOverflow.Ellipsis)
+    }
+    val supporting: (@Composable () -> Unit)? = line?.let { { Text(it) } }
+
+    if (group.children.isEmpty()) {
+        ListRow(headline = headline, supporting = supporting)
+        return
+    }
+
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    Column {
+        ListRow(headline = headline, onClick = { expanded = !expanded }, expanded = expanded, supporting = supporting)
+        if (expanded) {
+            Column(
+                Modifier.padding(start = LIST_ITEM_INSET, end = LIST_ITEM_INSET, bottom = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                group.children.forEach { child ->
+                    Text(
+                        text = numberedTopic(child.number, child.text),
+                        modifier = Modifier.padding(start = if (child.depth > 1) CHILD_INDENT else 0.dp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
+        }
+    }
+}
+
+private const val SHOWN_UPCOMING = 4
+private const val SHOWN_MATRIX_GROUPS = 2
+
+private val CHILD_INDENT = 20.dp

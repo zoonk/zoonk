@@ -1,5 +1,6 @@
 "use client";
 
+import { hasToolMaterial } from "@zoonk/learn/tools/on-demand-attachments";
 import { type ToolBoxState } from "@zoonk/learn/tools/use-tool-box";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 
@@ -15,9 +16,7 @@ export function ToolAttachmentsSlot({
   part: "chips" | "notices";
   standalone: boolean;
 }) {
-  const Host = attachments.useModule({
-    enabled: box.attached.length > 0 || box.material.failure !== null || box.capped,
-  })?.ToolAttachmentsHost;
+  const Host = attachments.useModule({ enabled: hasToolMaterial(box) })?.ToolAttachmentsHost;
 
   return Host ? <Host box={box} part={part} standalone={standalone} /> : null;
 }

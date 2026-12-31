@@ -157,24 +157,17 @@ function getMistakeWork({
 }
 
 function getAnsweredCount({
-  answeredAttemptIds,
   answeredItemIds,
   itemIds,
   payload,
 }: {
-  answeredAttemptIds?: ReadonlySet<string>;
   answeredItemIds: ReadonlySet<string>;
   itemIds: readonly string[];
   payload: ReturnType<typeof readBlockPayload>;
 }): number {
-  const covered =
-    payload.sayIt?.attemptId && answeredAttemptIds?.has(payload.sayIt.attemptId)
-      ? new Set([...answeredItemIds, ...payload.sayIt.replacesItemIds])
-      : answeredItemIds;
-
   return countsOwnAnswersOnly(payload)
     ? payload.checkpointAnswers.length
-    : itemIds.filter((id) => covered.has(id)).length;
+    : itemIds.filter((id) => answeredItemIds.has(id)).length;
 }
 
 export function toBlockView({
@@ -216,7 +209,7 @@ export function toBlockView({
   });
 
   return {
-    answered: getAnsweredCount({ answeredAttemptIds, answeredItemIds, itemIds, payload }),
+    answered: getAnsweredCount({ answeredItemIds, itemIds, payload }),
     areaId: payload.areaId,
     areas: payload.areas,
     brainPower: block.brainPower,
@@ -236,6 +229,7 @@ export function toBlockView({
     })),
     chapterId: payload.chapterId,
     checkpoint: toViewCheckpoint({ checkpoint: payload.checkpoint, goalKind }),
+    ...(payload.easyRoundId && { easier: true }),
     estimatedBrainPower: estimateBrainPower(getEstimateOutcome(block)),
     estimatedMinutes,
     fullReview: payload.fullReview,

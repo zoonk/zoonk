@@ -111,6 +111,8 @@ data class PlayableLesson(
     val place: LessonPlace? = null,
     val deferredPractice: com.zoonk.api.models.ExplanationLessonDeferredPractice? = null,
     val drawing: Drawing? = null,
+    /** Screens of lessons the learner finished, played before this one's first to bring back the words due today. */
+    val openers: List<LessonStep> = emptyList(),
 )
 
 fun PlayableLibraryLessonResponse.toLessonLoad(): LessonLoad =
@@ -145,6 +147,7 @@ fun PlayableLibraryLessonResponse.toLessonLoad(): LessonLoad =
                     readingScript = lesson.readingScript,
                     scriptChoices = lesson.scriptChoices,
                     goalConnection = value.goalConnection,
+                    openers = value.openers.orEmpty().toLessonSteps(lesson.title, drawing = null),
                 ),
             )
         }
@@ -384,6 +387,7 @@ private fun PlayableLibraryStep.supportedStep(): LessonStep? =
                     StepContent.SpokenAnswer(
                         content,
                         listening?.takeIf { it.knownBy(LessonExercise.serializer()) },
+                        fromMemory,
                     ),
                     image,
                     imagePending,

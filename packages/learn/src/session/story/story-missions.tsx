@@ -45,9 +45,7 @@ function MissionDisc({
       className={cn(
         "flex shrink-0 items-center justify-center rounded-full",
         DISC_SIZE[size],
-        done
-          ? "bg-brain text-background"
-          : "text-brain-text ring-brain/40 ring-2 ring-inset **:data-[slot=kind-mark]:text-current",
+        done ? "bg-brain text-background" : "ring-brain/40 ring-2 ring-inset",
         done && isNew && NEW_HALO,
         done && isNew && arrives && "animate-settle",
       )}
@@ -93,7 +91,7 @@ function MissionDiscs({
   );
 }
 
-function useMissionsTitle(buddy: LearnBuddy | null) {
+function useDoneNames(buddy: LearnBuddy | null) {
   const format = useFormatter();
   const name = useMissionName(buddy);
 
@@ -106,7 +104,10 @@ function useMissionsTitle(buddy: LearnBuddy | null) {
     );
 }
 
-/** The mission a task completed, landing among the ones the day offers. */
+/**
+ * The mission a task completed, landing among the ones the day offers. A mission's name is an order
+ * ("Do a new lesson"), so the title says it's done.
+ */
 export function MissionsBeat({
   arrives,
   beat,
@@ -117,19 +118,19 @@ export function MissionsBeat({
   buddy: LearnBuddy | null;
 }) {
   const t = useExtracted();
-  const title = useMissionsTitle(buddy);
+  const doneNames = useDoneNames(buddy);
 
   return (
     <>
       <StageObject className="items-center pb-0">
         <MissionDiscs arrives={arrives} beat={beat} buddy={buddy} />
       </StageObject>
-      <StageTitle>{title(beat)}</StageTitle>
-      <StageLabel>
+      <StageTitle>
         {t("{count, plural, one {Mission done} other {# missions done}}", {
           count: beat.completed.length,
         })}
-      </StageLabel>
+      </StageTitle>
+      <StageLabel>{doneNames(beat)}</StageLabel>
     </>
   );
 }

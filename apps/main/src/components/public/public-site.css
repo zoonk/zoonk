@@ -88,8 +88,26 @@
   }
 
   display: grid;
-  grid-template-columns: 2fr 3fr 3fr;
+  grid-template-columns: 2fr 3fr 4fr;
   gap: 24px;
+
+  /* There the last group takes a row of its own, so a long name keeps its line. */
+  @media (width < 80rem) {
+    grid-template-columns: 2fr 3fr;
+    gap: 16px 24px;
+
+    & > section:last-child {
+      grid-column: 1 / -1;
+
+      & .st-tiles {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+      }
+
+      & .st-tile[data-wide] {
+        grid-column: auto;
+      }
+    }
+  }
 }
 
 .st-menu-title {
@@ -114,14 +132,13 @@
   outline: none;
 
   & b {
+    @apply narrow-words;
     display: block;
     font-size: 15px;
     line-height: 18px;
     font-weight: 660;
     letter-spacing: -0.028em;
     text-wrap: balance;
-    overflow-wrap: break-word;
-    hyphens: auto;
   }
 
   & span {

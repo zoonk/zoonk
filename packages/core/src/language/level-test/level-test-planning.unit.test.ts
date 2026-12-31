@@ -87,6 +87,30 @@ describe("a level test cut short", () => {
     expect(place("intermediate", [...reading, ...listening, deferred("C2")]).start).toBe("B1");
   });
 
+  it("starts a learner who said they hold a simple conversation past A1 once A1 answers bear it out, and at A1 when none do", () => {
+    const takeBoth = (taken: readonly Taken[]) => [
+      ...takeSkill("reading", taken),
+      ...takeSkill("listening", taken),
+    ];
+
+    const shaky: Taken[] = [
+      ["A2", true],
+      ["B1", null],
+      ["A2", null],
+      ["A1", true],
+    ];
+
+    const lost: Taken[] = [
+      ["A2", null],
+      ["A1", null],
+      ["A1", null],
+    ];
+
+    expect(place("conversational", takeBoth(shaky)).start).toBe("A2");
+    expect(place("basic", takeBoth(shaky)).start).toBe("A1");
+    expect(place("conversational", takeBoth(lost)).start).toBe("A1");
+  });
+
   it("starts a learner who said 'the basics' at B1 once their reading shows A2", () => {
     const answers = [...takeSkill("reading", STRONG_READING), deferred("B1")];
 

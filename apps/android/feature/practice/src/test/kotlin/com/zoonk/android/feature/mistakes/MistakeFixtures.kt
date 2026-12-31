@@ -108,6 +108,9 @@ internal class FakeMistakesApi(
     var speak: suspend () -> com.zoonk.api.models.SpokenAnswerGrade = { error("No spoken fixture") },
 ) : MistakesApi {
     val rawAnswers = mutableListOf<MistakePracticeAnswerInput>()
+
+    /** Each take's `usedHelp`: null when the line was in view. */
+    val takesHelped = mutableListOf<Boolean?>()
     val answers get() = rawAnswers.map { (it as MistakePracticeAnswerInput.MistakePracticeAnswerInputItemValue).value }
     val ideas = mutableListOf<MistakeIdeasInput>()
     val finishes = mutableListOf<MistakePracticeFinishInput>()
@@ -154,7 +157,11 @@ internal class FakeMistakesApi(
         answerIds: List<UUID>,
         timeZone: String,
         practiceDurationMs: Long,
-    ): com.zoonk.api.models.SpokenAnswerGrade = speak()
+        usedHelp: Boolean?,
+    ): com.zoonk.api.models.SpokenAnswerGrade {
+        takesHelped += usedHelp
+        return speak()
+    }
 
     override suspend fun finish(
         session: AuthenticatedSession,
@@ -184,8 +191,11 @@ internal fun practiceViewModel(
     return MistakePracticeViewModel(key, store, choices, sessions, saved, clock, takes = spokenTakes)
 }
 
-/** A mistake made on a spoken screen, replayed as the learner said it. */
-internal fun spokenLessonEntry(mistakeId: String): JsonObject {
+/** A mistake made on a spoken screen, replayed as the learner said it. [tiles] are the bank to build it from, which makes it one to say from memory. */
+internal fun spokenLessonEntry(
+    mistakeId: String,
+    tiles: List<String>? = null,
+): JsonObject {
     val entry = fixture("mistake-practice-lesson-entry", "mistakeId" to mistakeId, "showing" to showing(mistakeId))
     val lesson = entry.getValue("lesson").jsonObject
     val content =
@@ -196,7 +206,23 @@ internal fun spokenLessonEntry(mistakeId: String): JsonObject {
                 "targetText" to JsonPrimitive("Tengo hambre"),
             ),
         )
-    val step = JsonObject(lesson.getValue("step").jsonObject + mapOf("kind" to JsonPrimitive("spokenAnswer"), "content" to content))
+    val covered =
+        tiles
+            .orEmpty()
+            .map { word ->
+                JsonObject(
+                    mapOf(
+                        "audioUrl" to JsonNull,
+                        "romanization" to JsonNull,
+                        "translation" to JsonNull,
+                        "word" to JsonPrimitive(word),
+                    ),
+                )
+            }.let {
+                if (tiles == null) emptyMap() else mapOf("fromMemory" to JsonObject(mapOf("tiles" to JsonArray(it))))
+            }
+    val step =
+        JsonObject(lesson.getValue("step").jsonObject + mapOf("kind" to JsonPrimitive("spokenAnswer"), "content" to content) + covered)
     return JsonObject(entry + ("lesson" to JsonObject(lesson + ("step" to step))))
 }
 

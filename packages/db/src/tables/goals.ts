@@ -278,7 +278,7 @@ export const plans = pgTable(
      */
     lessonsAskedAt: timestamp("lessons_asked_at", { precision: 3 }),
     model: text(),
-    /** A notice recorded before then is the plan's own, so Today never shows it as news. */
+    /** A notice recorded before then is the plan's own, so Learn never shows it as news. */
     noticeWaitEndedAt: timestamp("notice_wait_ended_at", { precision: 3 }),
     /**
      * A plan built before research read the exam's notice waits for that reading until then; past
@@ -346,8 +346,8 @@ export const planItems = pgTable(
     completedAt: timestamp("completed_at", { precision: 3 }),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     /**
-     * What names the item and isn't a column: a stand-in's offset in its skill, the lesson a closer's
-     * block starts with, a unit call's minutes.
+     * What names the item and isn't a column: a stand-in's offset in its skill, the first lesson
+     * of the stage a closer follows, a unit call's minutes.
      */
     facts: jsonb(),
     id: uuid()
@@ -363,10 +363,11 @@ export const planItems = pgTable(
     position: integer().notNull(),
     skillId: uuid("skill_id"),
     /**
-     * The stage's id in its plan, which never changes and is never given to another stage; its number
-     * on screen is its place among the stages that hold a lesson. Null outside a stage.
+     * The stage a lesson is in or a closer follows: up to four lessons of one visit to a chapter. The id
+     * never changes or goes to another stage; its number on screen is its place among the stages that
+     * hold a lesson. Null outside a stage.
      */
-    stage: smallint(),
+    stageId: smallint("stage_id"),
     status: planItemStatus()
       .default(sql`'todo'`)
       .notNull(),

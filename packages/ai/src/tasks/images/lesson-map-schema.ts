@@ -3,7 +3,9 @@ import { z } from "zod";
 const MAP_COLORS = ["highlight", "yellow", "orange", "green", "teal", "blue", "purple"] as const;
 
 const colorSchema = z.enum(MAP_COLORS).nullable();
-const markSchema = z.enum(["dot", "ring"]);
+export const MAP_MARKS = ["dot", "ring", "star", "stripedDisc"] as const;
+
+const markSchema = z.enum(MAP_MARKS);
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: the model finds the places before it frames them. */
 const viewSchema = z.object({
@@ -23,7 +25,7 @@ const placeSchema = z.union([
   z.object({ kind: z.literal("edge"), side: z.enum(["top", "bottom", "left", "right"]) }),
   z.object({
     kind: z.literal("legend"),
-    sample: z.enum(["area", "border", "dot", "ring", "line", "dashedLine"]),
+    sample: z.enum(["area", "border", ...MAP_MARKS, "line", "dashedLine"]),
     color: colorSchema,
   }),
 ]);
@@ -56,4 +58,5 @@ export const lessonMapSchema = z.object({
 /* oxlint-enable eslint/sort-keys */
 
 export type LessonMap = z.infer<typeof lessonMapSchema>;
+export type MapMark = (typeof MAP_MARKS)[number];
 export type MapColor = (typeof MAP_COLORS)[number];

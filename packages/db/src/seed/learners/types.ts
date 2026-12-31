@@ -2,10 +2,8 @@ import { type UnderstoodGoal } from "@zoonk/ai/tasks/goals/understand-goal";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { type JsonObject, type JsonValue } from "@zoonk/utils/json";
 import { type toLevelLabels } from "../../../../core/src/language/level-test/level-test-rules";
-import {
-  type OnboardingAnswerInput,
-  type OnboardingOwnLevel,
-} from "../../../../core/src/view-models/onboarding/onboarding-contract";
+import { type StatedLevel } from "../../../../core/src/learner/placement/placement-contract";
+import { type OnboardingAnswerInput } from "../../../../core/src/view-models/onboarding/onboarding-contract";
 import {
   type BuddyGlasses,
   type BuddyKind,
@@ -74,7 +72,7 @@ export type SeedGoal = {
     "examName" | "examTarget" | "examYear" | "institution" | "purpose" | "targetScore"
   > & {
     answered?: OnboardingAnswerInput["question"][];
-    level?: OnboardingOwnLevel | CefrLevel | `${CefrLevel}+`;
+    level?: StatedLevel | CefrLevel | `${CefrLevel}+`;
     levelNote?: SeedText;
     reason?: SeedText;
     targetCourse?: SeedText;
@@ -141,6 +139,8 @@ type SeedConversationScenario = { chapter: string; level: string; content: JsonV
 export type SeedLanguageHistory = {
   levels: { skill: LanguageSkill; start: number; score: number }[];
   words: { text: string; day: Day }[];
+  /** Each word is due the day after its lesson, as words learned today are; else it has no schedule. */
+  schedulesWords?: true;
   scenarios: SeedConversationScenario[];
   conversations: {
     chapter: string;
@@ -173,7 +173,7 @@ export type SeedLearner = {
   attempts: SeedAttempt[];
   /**
    * The first `finished` blocks are done and, when `started`, the next one begun. Null before the
-   * learner opens Today, when the app builds it.
+   * learner opens Learn, when the app builds it.
    */
   session: { finished: number; started?: boolean } | null;
   history: SeedHistory;

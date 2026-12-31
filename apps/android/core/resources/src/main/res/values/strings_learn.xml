@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="learn_title">Learn</string>
+    <string name="learn_exam_over">Your exam is over</string>
+    <string name="learn_exam_reported_line">Keep going from where you are.</string>
+    <string name="learn_exam_over_line">Add your result, or keep going from where you are.</string>
+    <string name="learn_add_result">Add result</string>
+    <string name="learn_trickster_line">“Think you know it? Show me.”</string>
+    <!-- %1$s is a tab's own name, such as Learn. -->
+    <string name="learn_back_to_page">Back to %1$s</string>
+    <string name="learn_back_to_stage">Back to Stage %1$d</string>
+    <plurals name="learn_review_line">
+        <item quantity="one">%d question on what you’ve learned.</item>
+        <item quantity="other">%d questions on what you’ve learned.</item>
+    </plurals>
+    <plurals name="learn_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+
+    <!-- [completion-status] Indicates that a learning item, task, or preparation step is finished. -->
+    <string name="learn_step_done">Done</string>
+    <!-- TalkBack's state for the session's next step. -->
+    <string name="learn_step_next">Next step</string>
+    <!-- [item-status] Status of an individual chapter or study step that was skipped. -->
+    <string name="learn_step_skipped">Skipped</string>
+    <string name="learn_step_counts_toward_mission">Counts toward a mission</string>
+    <string name="learn_step_being_written">Getting ready…</string>
+
+    <string name="learn_continue_session">Continue</string>
+    <string name="learn_next_preparing">Getting your next lessons ready…</string>
+    <!-- On Today, over the button that makes them ready: the lessons the learner studies next. -->
+    <string name="learn_next_lessons">Your next lessons</string>
+    <!-- Beside Start on a mock exam, an essay or a long test: goes on without it. -->
+    <string name="learn_skip">Skip</string>
+    <!-- Button beside Start on a lesson whose whole topic the learner has already shown they know: it takes all the topic's lessons off their plan. -->
+    <string name="learn_skip_topic">Skip topic</string>
+    <string name="learn_get_lessons">Get lessons</string>
+    <string name="learn_open_failed">We couldn’t open the next step. Try again.</string>
+    <string name="learn_step_open_failed">We couldn’t open this step. Try again.</string>
+
+    <string name="learn_save_failed">That didn’t save. Try again.</string>
+
+    <!-- %1$s is the goal's short name, like "CGU" or "Italian". -->
+    <string name="learn_finished_goal">You finished your %1$s goal.</string>
+    <string name="learn_building_plan_goal">Building your %1$s plan</string>
+    <string name="learn_building_plan_detail">It takes a minute or two. Your first lessons open here as soon as they’re ready.</string>
+    <string name="learn_quick_explanation">Quick explanation</string>
+    <string name="learn_continue_draft">Continue</string>
+    <string name="learn_start_goal">Start a goal</string>
+    <string name="learn_week_title">This week</string>
+    <!-- Beside "This week" over the week's rings: how many days the learner studied, such as "3 days". -->
+    <plurals name="learn_week_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <!-- Read by TalkBack for each day of the week: "Monday: studied". -->
+    <string name="learn_week_day">%1$s: %2$s</string>
+    <!-- [day-status] Marks a calendar day on which the learner studied. -->
+    <string name="learn_week_studied">studied</string>
+    <string name="learn_week_today">today</string>
+    <string name="learn_mistakes_notebook">Mistakes notebook</string>
+    <string name="learn_continue_mock">Continue your mock exam</string>
+    <string name="learn_undo">Undo</string>
+    <string name="learn_notice_exam_choice">Exam choice</string>
+    <!-- After the learner picked which of the exam's options they take: %1$s names what they picked, such as "Spanish". -->
+    <string name="learn_exam_choice_made">%1$s is in your plan.</string>
+    <string name="learn_plan_use_my_date">Use my date</string>
+    <!-- A short line beside the preparation percent: %1$s is how many points it rose this week, such as "5". -->
+    <!-- A short line beside the preparation percent: %1$s is how many points it fell this week, a negative number such as "-3". -->
+    <string name="learn_plan_finished">You finished your plan.</string>
+    <string name="learn_resume">Resume</string>
+    <string name="learn_unfinished_setup">You didn’t finish setting this up.</string>
+    <string name="study_block_skip_call">Skip this call</string>
+    <string name="study_block_skip_challenge">Skip the Trickster</string>
+    <string name="study_block_skip_lesson">Skip this lesson</string>
+    <string name="study_block_skip_mock">Skip this mock exam</string>
+    <!-- A menu item that skips a set of practice questions. -->
+    <string name="study_block_skip_practice">Skip this practice</string>
+    <!-- A menu item that skips a review of what the learner studied before. -->
+    <string name="study_block_skip_review">Skip this review</string>
+    <string name="study_block_skip_test">Skip this test</string>
+    <!-- A menu item that skips a writing exercise, or an exam's written answer. -->
+    <string name="study_block_skip_writing">Skip this writing</string>
+    <string name="learn_step_more_options">More options for %1$s</string>
+    <!-- A row on Today that opens the day's missions. -->
+    <string name="learn_missions_row">Missions</string>
+    <!-- [status] Today's title while the learner's goal is paused, under their sleeping buddy. -->
+    <string name="learn_paused_title">Paused</string>
+    <!-- Today's title once the learner's plan is made and waiting to be seen, under their cheering buddy. -->
+    <string name="learn_plan_ready_title">Your plan is ready</string>
+    <!-- Under a question about the learner: what the answer is used for, how lessons are written. -->
+    <!-- Under a question about the learner: what the answer is used for, picking the examples in lessons. -->
+    <!-- A short notice after the learner skipped a lesson, beside an Undo button. -->
+    <string name="learn_lesson_skipped">Lesson skipped</string>
+    <!-- A short notice after the learner skipped all the lessons on a topic they already know, beside an Undo button. -->
+    <string name="learn_topic_skipped">Topic skipped</string>
+</resources>

@@ -1,4 +1,5 @@
 import { type PathItem, isCloser } from "../../../plans/path/path-item";
+import { CLOSER_STATES } from "../../../plans/path/path-stages";
 import { type ChapterView } from "../chapter-contract";
 
 type PathRow = Pick<PathItem, "chapterId" | "kind" | "lessonId" | "status">;
@@ -25,13 +26,6 @@ export function orderByPlan<Lesson extends { id: string }>({
   return lessons.toSorted((one, other) => rank(one) - rank(other));
 }
 
-const CLOSER_STATES: Record<PathRow["status"], ChapterCloser["state"]> = {
-  done: "done",
-  skipped: "skipped",
-  testedOut: "done",
-  todo: "todo",
-};
-
 function toCloser({ item, lessonId }: { item: PathRow; lessonId: string }): ChapterCloser {
   return {
     afterLessonId: lessonId,
@@ -42,7 +36,7 @@ function toCloser({ item, lessonId }: { item: PathRow; lessonId: string }): Chap
 
 /**
  * What closes each of the chapter's blocks on the plan's path, after its last lesson not skipped, so
- * the page lists what Today serves. A closer a test made needless isn't listed, nor is a unit's call,
+ * the page lists what Learn serves. A closer a test made needless isn't listed, nor is a unit's call,
  * which its own page holds.
  */
 export function listChapterClosers({

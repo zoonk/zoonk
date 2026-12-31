@@ -7,7 +7,8 @@ import { formatProgressShare } from "./progress-share";
 export function useFormatShare() {
   const format = useFormatter();
 
-  return (share: number) => format.number(share, { maximumFractionDigits: 0, style: "percent" });
+  return (share: number, digits = 0) =>
+    format.number(share, { maximumFractionDigits: digits, style: "percent" });
 }
 
 export function useFormatProgressShare() {

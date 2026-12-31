@@ -5,7 +5,6 @@ import {
   type TransactionClient,
   eq,
   foundRow,
-  matching,
   sql,
   tables,
 } from "@zoonk/db";
@@ -14,8 +13,8 @@ import { getGoalsCacheTag, getLearnerModelCacheTag } from "../cache/tags";
 import { studyGoalAt } from "../learner/_utils/goal-time-zone";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { awardMilestonesIn, trackAwardedMilestones } from "../milestones/award-milestones";
-import { exemptKnownClosers } from "../plans/path/known-closers";
-import { isAllSkipped, isOnlyPathLesson } from "../plans/path/path-stages";
+import { isOnlyPathLesson } from "../plans/path/path-stages";
+import { settleClosers } from "../plans/path/settle-closers";
 import { pausedBlockTiming } from "../sessions/_utils/block-timing";
 import { buildSkipStory } from "../sessions/_utils/story-beats";
 import { readBlockPayload, toBlockPayload } from "../sessions/block-payload";
@@ -29,6 +28,7 @@ import { loadGoalNext } from "./_utils/goal-agenda";
 import { owePreparation } from "./_utils/owe-preparation";
 import { type PathFacts, loadPathFacts } from "./_utils/path-facts";
 import { loadSavedFacts } from "./_utils/save-path";
+import { skipKnownTopic } from "./_utils/skip-known-topic";
 import { type SkipOffer, toSkipOffer } from "./_utils/skip-offer";
 import { type StopTarget, findStopTarget } from "./_utils/stop-target";
 import { changedStop, writeStop } from "./_utils/write-stop";
@@ -161,34 +161,6 @@ async function skipDaily(
   return { status: "skipped" };
 }
 
-/**
- * Closing stops with nothing left to ask once this lesson is skipped, which a rebuilt path wouldn't
- * hold either: the block's own closer, and the stage's fight, which covers the whole stage.
- */
-function listEmptyClosers({
-  facts,
-  target: { block, item, stage },
-}: {
-  facts: PathFacts;
-  target: PathTarget;
-}): string[] {
-  const started = new Set(facts.active.flatMap(({ payload }) => payload.planItemId ?? []));
-  const fight = stage.end?.kind === "boss" ? stage.end : null;
-
-  return [...new Set([block.closer, fight])].flatMap((closer) => {
-    const covered = (closer?.kind === "boss" ? stage.blocks : [block]).flatMap(({ lessons }) =>
-      lessons.map((row) => (row.id === item.id ? { ...row, status: "skipped" as const } : row)),
-    );
-
-    return closer?.id &&
-      closer.status === "todo" &&
-      isAllSkipped(covered) &&
-      !started.has(closer.id)
-      ? [closer.id]
-      : [];
-  });
-}
-
 async function skipPathStop(
   tx: TransactionClient,
   { facts: before, skip, target }: { facts: PathFacts; skip: Skip; target: PathTarget },
@@ -212,20 +184,14 @@ async function skipPathStop(
       .returning({ id: tables.planItems.id }),
   );
 
+  await settleClosers(tx, { goalId: goal.id });
+
   const facts = await settleFinishedStop(tx, {
     itemId: item.id,
     now,
     outcome: "skipped",
     wasTodo: true,
   });
-
-  const empty = item.kind === "lesson" ? listEmptyClosers({ facts: before, target }) : [];
-
-  if (empty.length > 0) {
-    await tx.delete(tables.planItems).where(matching.planItems({ id: { in: [...empty] } }));
-  }
-
-  await exemptKnownClosers(tx, { goalId: goal.id });
 
   const after = await loadPathFacts({ client: tx, goal, now, timeZone: input.timeZone });
 
@@ -276,13 +242,34 @@ function toSkipStory({
   ended: Extract<SkipOutcome, { status: "skipped" }>["ended"];
   next: GoalNext;
 }): CompletionStory | null {
-  return ended?.facts.finishedBlock?.stops.some((stop) => stop.status === "done")
-    ? buildSkipStory({
-        completionId: ended.itemId,
-        facts: ended.facts,
-        offer: next.status === "finished" ? next.offer : null,
-      })
-    : null;
+  if (!ended) {
+    return null;
+  }
+
+  const { finishedBlock, finishedGoalId } = ended.facts;
+  const studied = finishedBlock?.stops.some((stop) => stop.status === "done");
+
+  const story = buildSkipStory({
+    completionId: ended.itemId,
+    facts: { finishedBlock: studied ? finishedBlock : undefined },
+    offer: finishedGoalId && next.status === "finished" ? next.offer : null,
+  });
+
+  return story.beats.length > 0 ? story : null;
+}
+
+async function answerTopicSkip({
+  goal,
+  input,
+  skipped,
+}: Pick<Skip, "goal" | "input"> & { skipped: boolean }): Promise<SkipStopResult> {
+  if (!skipped) {
+    return changedStop(input);
+  }
+
+  revalidateCacheTags([getGoalsCacheTag(goal.userId), getLearnerModelCacheTag(goal.userId)]);
+  const next = await loadGoalNext({ goal, now: new Date(), timeZone: input.timeZone });
+  return next ? { next, status: "skipped", story: null } : { status: "notFound" };
 }
 
 async function skipOwnedStop({
@@ -290,7 +277,7 @@ async function skipOwnedStop({
   input,
 }: Pick<Skip, "goal" | "input">): Promise<SkipStopResult> {
   const now = new Date();
-  const { stopKey, timeZone } = input;
+  const { scope, stopKey, timeZone } = input;
   const goal = await studyGoalAt({ goal: saved, now, timeZone });
   const facts = await loadSavedFacts({ goal, now, timeZone });
 
@@ -299,6 +286,11 @@ async function skipOwnedStop({
   }
 
   const target = findStopTarget({ facts, stopKey });
+
+  if (scope === "topic") {
+    const skipped = await skipKnownTopic({ facts, goal, now, target, timeZone });
+    return answerTopicSkip({ goal, input, skipped });
+  }
 
   const skip: Skip = {
     goal,
@@ -342,6 +334,7 @@ async function skipOwnedStop({
  * Skips a stop of the signed-in learner's goal. Nothing brings it back by itself: a lesson waits
  * among what the plan shows as skipped, a closing stop stays free to play from the plan, and a long
  * task or a lesson that came back is gone, and the day's Review or mistakes are gone for the day.
+ * With `scope: "topic"`, what's left on a topic they've shown they know counts as known instead.
  */
 export async function skipStop(input: SkipStopInput): Promise<SkipStopResult> {
   const owned = await findOwnedGoal(input.goalId);

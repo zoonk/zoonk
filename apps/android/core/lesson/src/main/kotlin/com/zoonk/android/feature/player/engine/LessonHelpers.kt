@@ -20,7 +20,7 @@ fun LessonPlayerState.hyperdriveStreak(stepId: String): Int? {
     var shown: Int? = null
 
     for ((id, isCorrect) in firstVerdicts) {
-        if (id in carried) continue
+        if (id in carried || id in openerIds) continue
         val isNew = id !in known
         streak =
             if (!isCorrect) {
@@ -47,27 +47,18 @@ internal fun isSameSkill(
     b: String?,
 ): Boolean = a == null || b == null || a == b
 
-/** Two misses on one idea offer the buddy, with the explanation they rest on. */
-fun LessonPlayerState.struggleOffer(): LessonStep? {
+/** Two misses in a row on one idea, right where the second one happened: on a checked answer, or on a drawing still being tried. */
+internal fun LessonPlayerState.isStruggling(): Boolean {
     val recent = misses.takeLast(MISSES_TO_STRUGGLE)
+    val step = currentStep
 
-    if (phase != LessonPhase.Feedback || quickCheck != null || recent.size < MISSES_TO_STRUGGLE) return null
+    if (quickCheck != null || step == null || recent.size < MISSES_TO_STRUGGLE) return false
 
     val (first, last) = recent
+    val isSaid = phase == LessonPhase.Feedback || missedTry != null
     val isSameIdea = first.stepId == last.stepId || isSameSkill(first.skillId, last.skillId)
 
-    if (currentStep?.id != last.stepId || !isSameIdea) return null
-
-    val ids = queue.distinct()
-    val questionIndex = ids.indexOf(last.stepId)
-    val explanations =
-        ids.withIndex().filter { (_, id) ->
-            val step = steps[id]
-            step != null && step.isExplainingStep && isSameSkill(step.skillId, last.skillId)
-        }
-    val chosen = explanations.lastOrNull { it.index < questionIndex } ?: explanations.firstOrNull { it.index > questionIndex }
-
-    return chosen?.let { steps[it.value] }
+    return step.id == last.stepId && isSameIdea && (isSaid || waitsForDrawing(step))
 }
 
 /** A pause this long on an explanation (three times its reading time, 45 s at least) offers the buddy. */

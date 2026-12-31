@@ -6,8 +6,9 @@ import { useLessonPlayerConfig } from "./lesson-player-context";
 import { type PlayableLibraryStep } from "./lesson-player-types";
 
 /**
- * A speaking screen is answered aloud, or by its listening fallback when the learner can't talk.
- * With neither, there is no way to answer it: typing the sentence shown would only copy it.
+ * A speaking screen is answered aloud. A learner who can't talk builds a line they were to say from
+ * memory, and answers any other by its listening fallback. With neither, there is no way to answer
+ * it: typing the sentence shown would only copy it.
  */
 export function getSpokenAnswerMode({
   step,
@@ -19,9 +20,13 @@ export function getSpokenAnswerMode({
   cantListen: boolean;
   canSpeak: boolean;
   cantTalk: boolean;
-}): "listen" | "speak" | null {
+}): "build" | "listen" | "speak" | null {
   if (canSpeak && !cantTalk) {
     return "speak";
+  }
+
+  if (step.fromMemory && step.listening) {
+    return "build";
   }
 
   const sentence = step.listening?.sentence;

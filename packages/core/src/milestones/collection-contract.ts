@@ -11,7 +11,7 @@ const collectionOpensSchema = z
   .discriminatedUnion("kind", [
     z
       .object({ goalId: id, kind: z.literal("stop"), stopKey: z.string().min(1) })
-      .meta({ description: "A stop of the goal's path or its review, started as Today starts it" }),
+      .meta({ description: "A stop of the goal's path or its review, started as Learn starts it" }),
     z.object({ chapterId: id, kind: z.literal("call") }),
     z.object({ kind: z.literal("buddy") }),
     z.object({ kind: z.literal("examSpeaking") }),

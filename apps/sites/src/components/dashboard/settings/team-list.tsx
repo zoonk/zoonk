@@ -15,6 +15,7 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
+import { ConfirmDialog } from "@zoonk/learner-web/components/confirm-dialog";
 import { Button } from "@zoonk/ui/components/button";
 import {
   DropdownMenu,
@@ -28,7 +29,6 @@ import { safeAsync } from "@zoonk/utils/error";
 import { EllipsisIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
-import { ConfirmDialog } from "../confirm-dialog";
 import { useBrandAction } from "../use-brand-action";
 import { ROLES, useRoleWords } from "./role-words";
 

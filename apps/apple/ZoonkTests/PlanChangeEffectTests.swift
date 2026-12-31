@@ -21,6 +21,22 @@ final class PlanChangeEffectTests: XCTestCase {
     XCTAssertNil(PlanChangeEffect.consequence(none))
   }
 
+  func testChaptersThatMoveAskAboutWhatComesNext() throws {
+    let moves = try JSONDecoder().decode(
+      PlanChangeOperation.self,
+      from: Data(
+        #"{"kind": "moveChapters", "moves": [{"skillIds": ["s1"], "title": "At a café", "to": "next"}, {"skillIds": ["s2"], "title": "Hobbies", "to": "out"}]}"#
+          .utf8))
+    let words = PlanChangeWords.words(
+      kind: "learnerEdit", source: "tutor", status: "proposed", operations: [moves], reason: nil,
+      effect: try effect(
+        #"{"lessonsAdded": 0, "lessonsRemoved": 5, "chapters": {"next": ["At a café"], "out": ["Hobbies"], "waiting": ["My family"]}}"#
+      ))
+
+    XCTAssertEqual(words.title, "Change what comes next?")
+    XCTAssertEqual(PlanChangeWords.statement(moves), "What comes next has changed.")
+  }
+
   func testAnAudienceSwitchSaysWhomTheLessonsAreFor() throws {
     let switched = try effect(
       #"{"lessonsAdded": 3, "lessonsRemoved": 3, "audience": {"after": "practitioner", "before": "general"}}"#

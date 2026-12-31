@@ -101,7 +101,7 @@ data class StartWith(
  * What a goal box outside the start screen does once [sender] has read its [words]: they're the draft's now, so the
  * box empties and goal setup opens on that draft, already reading them. It holds the box's visit, so it sits where the
  * page stays composed for as long as the read can answer, never in content the send itself can swap out (a visitor's
- * send signs a guest in, which takes Today's welcome away).
+ * send signs a guest in, which takes Learn's welcome away).
  */
 @Composable
 fun SentGoalOpens(

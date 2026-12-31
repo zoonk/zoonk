@@ -64,8 +64,8 @@ class ShellTestActivity : ComponentActivity() {
 
 private fun testEntries(navigator: AppNavigator): (NavKey) -> NavEntry<NavKey> =
     entryProvider(fallback = { key -> NavEntry(key) { RouteText(key as AppRoute, navigator) } }) {
-        entry<AppRoute.Today> { CountedList("today") }
-        entry<AppRoute.Plan> { CountedList("plan") }
+        entry<AppRoute.Learn> { CountedList("learn") }
+        entry<AppRoute.Practice> { CountedList("practice") }
         entry<AppRoute.Buddy> { CountedList("buddy") }
         entry<AppRoute.Chapter> { route ->
             viewModel { CountingViewModel("chapter:${route.chapterId}") }

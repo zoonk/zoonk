@@ -14,6 +14,7 @@ import {
   resolveLibraryIdentity,
 } from "../identity/resolve-library-identity";
 import { placeChapterLessons } from "../lessons/place-chapter-lessons";
+import { listTaughtLessons, saveClosingLessons } from "./chapter-closing-lessons";
 import { createKeyedLessons } from "./create-keyed-lessons";
 import {
   type CurriculumAnalytics,
@@ -124,7 +125,7 @@ function chapterLessons({
   return {
     ...context,
     homeChapterId: chapterId,
-    lessons: chapter.lessons.map((lesson) => ({
+    lessons: listTaughtLessons(chapter).map((lesson) => ({
       canDo: lesson.canDo,
       description: lesson.description,
       estimatedMinutes: lesson.estimatedMinutes,
@@ -144,13 +145,11 @@ async function writeChapterLessons({
 }: {
   chapter: OutlineChapter;
   chapterId: string;
-  lessonIds: (string | null)[];
+  lessonIds: readonly string[];
 }): Promise<void> {
-  const placed = [...new Set(lessonIds.filter((id) => id !== null))];
-
   await placeChapterLessons({
     chapterId,
-    lessonIds: placed,
+    lessonIds: [...new Set(lessonIds)],
     tools: parseChapterTools(chapter.tools),
   });
 }
@@ -264,7 +263,7 @@ export async function attachOutlineChapter({
 }
 
 export async function finishOutlineChapter({
-  plan: { chapter, context },
+  plan: { chapter, context, position },
   chapterId,
   kept,
   lessonIds,
@@ -275,7 +274,17 @@ export async function finishOutlineChapter({
   lessonIds: (string | null)[] | null;
 }): Promise<SavedOutlineChapter> {
   if (lessonIds) {
-    await writeChapterLessons({ chapter, chapterId, lessonIds });
+    const taught = lessonIds.filter((id) => id !== null);
+
+    const closing = await saveClosingLessons({
+      ...context,
+      chapter,
+      chapterId,
+      lessonIds: taught,
+      position,
+    });
+
+    await writeChapterLessons({ chapter, chapterId, lessonIds: [...taught, ...closing] });
 
     await finishLibraryGeneration({
       id: chapterId,

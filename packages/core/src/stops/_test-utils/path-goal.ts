@@ -28,12 +28,16 @@ type ChapterSpec = { area?: string; lessons: number; round?: number; title: stri
 
 async function chapterFixture({
   area,
+  isTopic,
   lessons,
   ownQuestionsOnly,
   round = 0,
   title,
-}: ChapterSpec & { ownQuestionsOnly: boolean }) {
-  const chapter = await libraryChapterFixture({ title });
+}: ChapterSpec & { isTopic: boolean; ownQuestionsOnly: boolean }) {
+  const [chapter, topic] = await Promise.all([
+    libraryChapterFixture({ title }),
+    isTopic ? skillFixture({ name: `${title} skill` }) : null,
+  ]);
 
   const rows = await Promise.all(
     Array.from({ length: lessons }, async (_, position) => {
@@ -47,7 +51,7 @@ async function chapterFixture({
           },
           steps: ["explanation", "check"],
         }),
-        skillFixture({ name: `${title} skill ${position + 1}` }),
+        topic ?? skillFixture({ name: `${title} skill ${position + 1}` }),
       ]);
 
       await Promise.all([
@@ -91,7 +95,8 @@ async function askedItemFixture({
 
 /**
  * A learner's goal whose plan is a path of chapters with written lessons, each lesson teaching a
- * skill of its own that has questions. The path is the one the plan's own builder saves.
+ * skill of its own that has questions. An exam's chapter is one topic, which all its lessons teach.
+ * The path is the one the plan's own builder saves.
  */
 export async function pathGoalFixture({
   chapters = [
@@ -122,14 +127,23 @@ export async function pathGoalFixture({
   });
 
   const built = await Promise.all(
-    chapters.map((chapter) => chapterFixture({ ...chapter, ownQuestionsOnly })),
+    chapters.map((chapter) =>
+      chapterFixture({ ...chapter, isTopic: goal.kind === "exam", ownQuestionsOnly }),
+    ),
   );
 
   const plan = await planFixture({
     goalId: goal.id,
     graph: {
       skills: built.flatMap(({ area, round, rows }) =>
-        plannedSkills(rows.map(({ skill }) => ({ ...skill, area: area ?? null, round }))),
+        plannedSkills(
+          [...Map.groupBy(rows, ({ skill }) => skill).entries()].map(([skill, { length }]) => ({
+            ...skill,
+            area: area ?? null,
+            lessons: length,
+            round,
+          })),
+        ),
       ),
     },
     inputsKey: null,
@@ -147,7 +161,7 @@ export async function pathGoalFixture({
         planId: plan.id,
         position,
         skillId: skill.id,
-        stage: null,
+        stageId: null,
         titleSnapshot: lesson.title,
       }),
     ),
@@ -169,7 +183,7 @@ export async function pathGoalFixture({
     items: await listItems(plan.id),
     lessons: rows.map(({ lesson }) => lesson),
     plan: foundRow(await db.query.plans.findFirst({ where: { id: plan.id } })),
-    skills: rows.map(({ skill }) => skill),
+    skills: [...new Set(rows.map(({ skill }) => skill))],
     user,
   };
 }

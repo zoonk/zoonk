@@ -289,7 +289,7 @@ describe("the day's Review", () => {
     });
   });
 
-  it("waits behind the day's lesson with its questions on Today, and the summary counts the same missions", async () => {
+  it("waits behind the day's lesson with its questions on Learn, and the summary counts the same missions", async () => {
     freezeClock(PATH_NOW);
     const fixture = await reviewFixture();
     const { goal, lessons, user } = fixture;
@@ -325,10 +325,14 @@ describe("the day's Review", () => {
     freezeClock(PATH_NOW);
 
     const { goal, items, lessons, skills, user } = await pathGoalFixture({
+      chapters: [1, 2, 3].map((part) => ({ lessons: 8, title: `Algebra ${part}` })),
       goal: { kind: "exam" },
     });
 
-    const secondBlock = pick(items, 3);
+    const next = pick(
+      items.filter(({ kind }) => kind === "lesson"),
+      15,
+    );
 
     const item = foundRow(
       await db.query.items.findFirst({ where: { skillId: pick(skills, 1).id } }),
@@ -351,25 +355,19 @@ describe("the day's Review", () => {
         sessionId: session.id,
         status: "completed",
       }),
-      settleItems({
-        ids: items.flatMap((row) => (row.position < secondBlock.position ? [row.id] : [])),
-      }),
-      db
-        .update(tables.goals)
-        .set({ targetDate: new Date(PATH_TODAY.getTime() + 20 * MS_PER_DAY) })
-        .where(eq(tables.goals.id, goal.id)),
+      settleItems({ ids: items.flatMap((row) => (row.position < next.position ? [row.id] : [])) }),
     ]);
 
     // The learner has no mock exams, so the all-topic test is the long task that's due.
     const test = await readNext(goal.id);
 
-    expect(test).toMatchObject({ block: { kind: "longTask" }, nextKey: "test:3", review: null });
+    expect(test).toMatchObject({ block: { kind: "longTask" }, nextKey: "test:15", review: null });
 
     await expect(
       startStop({ goalId: goal.id, stopKey: REVIEW_KEY, timeZone: PATH_ZONE }),
     ).resolves.toMatchObject({ status: "changed" });
 
-    await skipStop({ goalId: goal.id, stopKey: "test:3", timeZone: PATH_ZONE });
+    await skipStop({ goalId: goal.id, stopKey: "test:15", timeZone: PATH_ZONE });
 
     await expect(readNext(goal.id)).resolves.toMatchObject({
       block: { kind: "lessons" },

@@ -20,9 +20,10 @@ export const LEARN_ADAPTERS: React.ComponentProps<typeof LearnProvider>["adapter
   loadCountries: async () => [],
   routes: {
     buddy: "/buddy",
-    journey: "/plan",
+    learn: "/learn",
+    practice: "/practice",
     signUp: "/login",
-    today: "/today",
+    stages: "/plan",
     upgrade: "/plus",
   },
 };

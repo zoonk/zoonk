@@ -68,7 +68,9 @@ function WholeCourse({ chapters }: Pick<Seen, "chapters">) {
 
   return (
     <PageSection>
-      <PageSectionTitle>{t("Chapters")}</PageSectionTitle>
+      <PageSectionTitle>
+        {t({ description: "[course-chapters] The chapters of a course.", message: "Chapters" })}
+      </PageSectionTitle>
       <CourseChapters
         chapters={chapters.map(({ id, lessons, title }, index) => ({
           children: <Lessons lessons={lessons} />,

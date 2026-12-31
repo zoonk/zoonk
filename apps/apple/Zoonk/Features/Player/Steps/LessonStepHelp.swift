@@ -106,133 +106,41 @@ struct LessonScreenHelp: View {
   }
 }
 
-/// After two misses in a row on the same idea, or a long pause on a language lesson's explanation.
-struct LessonAskBuddyOffer: View {
-  enum Reason {
-    case misses, pause
-  }
-
-  @Environment(\.lessonTutor) private var tutor
-  @Environment(LearnerSummaryStore.self) private var learnerSummary
-  @State private var isDismissed = false
-
-  let store: LessonPlayerStore
-
-  var body: some View {
-    if tutor.panel != nil, !isDismissed {
-      VStack(alignment: .leading, spacing: 8) {
-        Text(Self.message(.pause, buddyName: buddyName))
-          .typeStyle(.body)
-
-        ButtonRow {
-          Button {
-            store.ask(suggestionId: "simpler")
-          } label: {
-            askLabel
-          }
-          .buttonStyle(.outline)
-
-          Button {
-            isDismissed = true
-          } label: {
-            Text("No thanks", tableName: "Player")
-          }
-          .buttonStyle(.borderless)
-        }
-        .typeStyle(.body)
-      }
-      .padding(.top, 12)
-      .overlay(alignment: .top) { Divider() }
-      .accessibilityElement(children: .contain)
-    }
-  }
-
-  private var buddyName: String? {
-    learnerSummary.summary.value?.buddyDisplayName
-  }
-
-  static func message(_ reason: Reason, buddyName: String?) -> String {
-    switch (reason, buddyName) {
-    case (.misses, let name?):
-      String(
-        localized: "This one is tricky. \(name) can explain it another way.", table: "Player",
-        comment: "Offer to ask the buddy after two misses")
-    case (.misses, nil):
-      String(
-        localized: "This one is tricky. Your buddy can explain it another way.", table: "Player",
-        comment: "Offer to ask the buddy after two misses")
-    case (.pause, let name?):
-      String(
-        localized: "Taking your time? \(name) can explain it another way.", table: "Player")
-    case (.pause, nil):
-      String(
-        localized: "Taking your time? Your buddy can explain it another way.", table: "Player")
-    }
-  }
-
-  @ViewBuilder
-  private var askLabel: some View {
-    if let buddyName {
-      Text("Ask \(buddyName)", tableName: "Player")
-    } else {
-      Text("Ask your buddy", tableName: "Player")
-    }
-  }
-}
-
 extension View {
-  /// Reads the offer out as it shows up, from a view that stays while it comes and goes.
-  func announcesBuddyOffer(_ reason: LessonAskBuddyOffer.Reason, isShown: Bool) -> some View {
-    modifier(BuddyOfferAnnouncement(reason: reason, isShown: isShown))
+  /// Notices a long pause on a teaching screen, and tells VoiceOver once the buddy offers help.
+  func offersBuddyHelp(on step: LessonStep, store: LessonPlayerStore) -> some View {
+    modifier(BuddyHelpOffer(step: step, store: store))
   }
 }
 
-private struct BuddyOfferAnnouncement: ViewModifier {
+private struct BuddyHelpOffer: ViewModifier {
   @Environment(\.lessonTutor) private var tutor
-  @Environment(LearnerSummaryStore.self) private var learnerSummary
-
-  let reason: LessonAskBuddyOffer.Reason
-  let isShown: Bool
-
-  func body(content: Content) -> some View {
-    content.announcesStatus(
-      isShown && tutor.panel != nil
-        ? LessonAskBuddyOffer.message(
-          reason, buddyName: learnerSummary.summary.value?.buddyDisplayName) : nil)
-  }
-}
-
-struct LessonPauseOffer: View {
   @Environment(\.scenePhase) private var scenePhase
-  @State private var isStuck = false
+  @Environment(LearnerSummaryStore.self) private var learnerSummary
 
   let step: LessonStep
   let store: LessonPlayerStore
 
-  private var isShown: Bool { isStuck && store.state?.quickCheck == nil }
+  func body(content: Content) -> some View {
+    let name = learnerSummary.buddyDisplayName
 
-  var body: some View {
-    // A stack rather than a group, so the timer runs while nothing shows yet.
-    VStack(alignment: .leading, spacing: 0) {
-      if isShown {
-        LessonAskBuddyOffer(store: store)
+    content
+      .announcesStatus(
+        store.offersHelp && tutor.panel != nil
+          ? String(
+            localized: "\(name) can explain this another way.", table: "Tutor",
+            comment:
+              "VoiceOver hears this once the buddy offers help to a learner who looks stuck. The argument is the buddy's name."
+          ) : nil
+      )
+      .task(id: Pause(stepId: step.id, isActive: scenePhase == .active, touches: store.touches)) {
+        guard scenePhase == .active, let delay = step.strugglePause else { return }
+        try? await Task.sleep(for: delay)
+        if !Task.isCancelled { store.isPaused = true }
       }
-    }
-    .announcesBuddyOffer(.pause, isShown: isShown)
-    .task(id: PauseKey(stepId: step.id, isActive: scenePhase == .active, touches: store.touches)) {
-      guard !isStuck, scenePhase == .active, let delay = step.strugglePause else {
-        return
-      }
-
-      try? await Task.sleep(for: delay)
-
-      if !Task.isCancelled {
-        isStuck = true
-      }
-    }
   }
 
-  private struct PauseKey: Hashable {
+  private struct Pause: Hashable {
     let stepId: String
     let isActive: Bool
     let touches: Int

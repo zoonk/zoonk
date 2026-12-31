@@ -338,6 +338,19 @@ const FIXTURES: Fixture[] = [
   },
   {
     bad: [
+      "export const A = <h1 className='text-title hyphens-auto' />;",
+      "export const B = cn('sm:hyphens-auto', 'font-medium');",
+      "export const C = `text-title hyphens-auto!`;",
+    ],
+    good: [
+      "export const A = <h1 className='text-title long-words' />;",
+      "export const B = 'hyphens-auto [hyphenate-limit-chars:5_2_2]';",
+      "export const C = 'hyphens-none';",
+    ],
+    rule: "no-bare-hyphens",
+  },
+  {
+    bad: [
       "export const A = <span onClick={handle} />;",
       "export const B = <div onPointerDown={handle} />;",
       "export const C = <input type='text' onMouseDown={handle} />;",
@@ -377,18 +390,18 @@ const FIXTURES: Fixture[] = [
   {
     bad: [
       'export function A() { const router = useRouter(); useEffect(() => { router.push("/start"); }, [router]); }',
-      'export function B({ next }) { const go = useRouter(); useEffect(() => { if (!next) go.replace("/today"); }); }',
+      'export function B({ next }) { const go = useRouter(); useEffect(() => { if (!next) go.replace("/learn"); }); }',
       'export function C() { useEffect(() => { globalThis.location.assign("/login"); }, []); }',
       'export function D() { useLayoutEffect(() => { window.location.href = "/start"; }, []); }',
-      'export function E() { useEffect(() => { redirect("/today"); }, []); }',
+      'export function E() { useEffect(() => { redirect("/learn"); }, []); }',
       'export function F() { const router = useRouter(); const take = useEffectEvent(() => { if (early()) router.push("/start"); }); useEffect(() => { take(); }, []); }',
       "export function G() { const router = useRouter(); function leave() { router.back(); } useEffect(() => { leave(); }, []); }",
-      'export function H() { const router = useRouter(); const leave = () => router.replace("/today"); useEffect(leave, [router]); }',
-      'export function I() { useEffect(() => { location.replace("/today"); }, []); }',
+      'export function H() { const router = useRouter(); const leave = () => router.replace("/learn"); useEffect(leave, [router]); }',
+      'export function I() { useEffect(() => { location.replace("/learn"); }, []); }',
     ],
     good: [
       'export function A() { const router = useRouter(); return <button onClick={() => router.push("/start")}>Start</button>; }',
-      'export function B({ next }) { if (!next) { redirect("/today"); } return null; }',
+      'export function B({ next }) { if (!next) { redirect("/learn"); } return null; }',
       'export function C() { const router = useRouter(); useEffect(() => { router.prefetch("/start"); }, [router]); }',
       'export function D() { const router = useRouter(); useEffect(() => { const go = () => router.push("/start"); globalThis.addEventListener("message", go); }, [router]); }',
       'export function E() { const router = useRouter(); useEffect(() => { globalThis.addEventListener("popstate", () => router.refresh()); }, [router]); }',
@@ -612,6 +625,25 @@ const FIXTURES: Fixture[] = [
       'export const C = <TaskActions><Link className={ONBOARDING_ACTION_LINK_CLASS.other} href="/plan">x</Link></TaskActions>;',
     ],
     rule: "quiet-other-action",
+  },
+  {
+    bad: [
+      'export const A = () => <main><h1>Join?</h1><Button size="lg">Join</Button></main>;',
+      'export const B = () => <div><EnterButton className="w-full" type="button">Create passkey</EnterButton></div>;',
+      'export const C = () => <Frame><PendingLink className={buttonVariants({ size: "lg" })} href="/x">x</PendingLink></Frame>;',
+      'export const D = () => <form className="flex"><EnterButton type="submit">Verify</EnterButton></form>;',
+      'export const E = () => <div>{failed ? <Button size="xl" variant="default">Try again</Button> : null}</div>;',
+      "export const F = () => <section><TaskActions><EnterButton>Save</EnterButton></TaskActions></section>;",
+    ],
+    good: [
+      "export const A = () => <main><h1>Join?</h1><BottomBar><BottomBarActions><EnterButton>Join</EnterButton></BottomBarActions></BottomBar></main>;",
+      "export const B = () => <StepScreen actions={<EnterButton>Yes</EnterButton>} />;",
+      "export const C = () => <TaskActions><EnterButton>A helper its bar places</EnterButton></TaskActions>;",
+      'export const D = () => <div><Button size="lg" variant="outline">Print</Button><Button variant={style} size="lg">x</Button></div>;',
+      'export const E = () => <form className="contents"><EnterButton type="submit">Keep studying</EnterButton></form>;',
+      "export const F = () => <AlertDialog><AlertDialogFooter><EnterButton>Delete</EnterButton></AlertDialogFooter></AlertDialog>;",
+    ],
+    rule: "main-action-in-bar",
   },
   {
     bad: [

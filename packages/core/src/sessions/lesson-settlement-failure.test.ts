@@ -79,7 +79,7 @@ describe("a lesson whose story fails to settle after it finished", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
   });
 
-  it("still shows its block and plan item done on Today without a retry", async () => {
+  it("still shows its block and plan item done on Learn without a retry", async () => {
     const { goal, planItemId } = await failSettlingLessonFromPlan();
 
     await expect(

@@ -10,7 +10,7 @@ import {
   type LucideIcon,
   MapIcon,
   NotebookPenIcon,
-  SunIcon,
+  RouteIcon,
   XIcon,
 } from "lucide-react";
 import { type Metadata } from "next";
@@ -19,8 +19,8 @@ import { DocHeader, DocRules, DocSection, Specimen } from "../_components/doc";
 export const metadata: Metadata = { title: "Icons" };
 
 const NAVIGATION = [
-  { icon: SunIcon, label: "Today" },
-  { icon: MapIcon, label: "Plan" },
+  { icon: RouteIcon, label: "Learn" },
+  { icon: MapIcon, label: "Full plan" },
   { icon: NotebookPenIcon, label: "Mistakes notebook" },
   { icon: BarChart3Icon, label: "Statistics" },
 ] as const;
@@ -72,7 +72,7 @@ export default function IconsPage() {
           {ICON_SIZES.map((size) => (
             <div className="flex flex-col gap-2" key={size.className}>
               <span className="flex h-6 items-center">
-                <SunIcon aria-hidden="true" className={size.className} />
+                <RouteIcon aria-hidden="true" className={size.className} />
               </span>
               <p className="text-sm font-medium">{size.size}</p>
               <code className="text-muted-foreground font-mono text-xs">{size.className}</code>

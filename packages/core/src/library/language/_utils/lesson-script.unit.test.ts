@@ -29,7 +29,6 @@ function serbianLesson(overrides: Partial<LanguageLessonContent> = {}): Language
         translationDistractors: ["são"],
       },
     ],
-    summary: ["Perguntar o aluguel"],
     tip: {
       steps: [
         {

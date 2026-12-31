@@ -1,0 +1,38 @@
+name: Restore the store app
+description: >-
+  Restores the unsigned app main compiled for the stores from exactly these files, with this Xcode. Without one,
+  `make store-app` compiles it.
+
+outputs:
+  restored:
+    description: Whether the app was there.
+    value: ${{ steps.app.outputs.restored }}
+  name:
+    description: The name to save this commit's app under.
+    value: ${{ steps.app.outputs.name }}
+  fingerprint:
+    description: What the app is built from.
+    value: ${{ steps.app.outputs.fingerprint }}
+  save-app:
+    description: Whether to save this commit's app.
+    value: ${{ steps.app.outputs.publish }}
+
+runs:
+  using: composite
+  steps:
+    - name: Identify Xcode and the app's sources
+      id: inputs
+      shell: bash
+      run: |
+        inputs=$(sh apps/apple/scripts/build-inputs.sh)
+        xcode=$(sh apps/apple/scripts/xcode-digest.sh)
+        echo "app=$xcode-$inputs" >> "$GITHUB_OUTPUT"
+
+    - name: Restore the app
+      id: app
+      uses: ./.github/actions/last-build
+      with:
+        workflow: apple.yml
+        path: apps/apple/DerivedData/StoreApp
+        name: ${{ runner.os }}-${{ runner.arch }}-apple-store-app-${{ steps.inputs.outputs.app }}
+        fingerprint: ${{ steps.inputs.outputs.app }}

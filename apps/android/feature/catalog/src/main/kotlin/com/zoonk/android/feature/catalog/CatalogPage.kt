@@ -82,7 +82,7 @@ internal fun <T : Any> CatalogPage(
     val continuing = viewModel { SwitchThenToday(app.scope, app::switchGoal) }
     VisitOf(continuing.visit)
     ActOn(continuing.switched) { saved ->
-        if (saved) navigator.showRoot(AppTab.Today) else app.snackbars.show(R.string.goal_switcher_failed)
+        if (saved) navigator.showRoot(AppTab.Learn) else app.snackbars.show(R.string.goal_switcher_failed)
     }
     val starts = rememberPageStarts()
     CompositionLocalProvider(LocalCatalogContinuation provides continuing, LocalPageStarts provides starts) {

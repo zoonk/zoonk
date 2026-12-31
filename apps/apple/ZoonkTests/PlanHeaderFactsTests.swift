@@ -3,22 +3,6 @@ import XCTest
 @testable import Zoonk
 
 final class PlanHeaderFactsTests: XCTestCase {
-  func testAMonthsYearIsSmallWithItsOwnUnitAndJoiningWord() {
-    let cases = [
-      ("en", "Dec", " 2026"), ("pt", "dez.", " de 2026"), ("ja", "12月", "2026年"),
-      ("ko", "12월", "2026년 "),
-    ]
-
-    for (identifier, month, year) in cases {
-      let (text, range) = PlanDate.monthAndYear(
-        "2026-12-14", locale: formattingLocale(identifier))
-      let small = range.map { String(text[$0]) }
-
-      XCTAssertEqual(small, year, identifier)
-      XCTAssertEqual(text.replacingOccurrences(of: year, with: ""), month, identifier)
-    }
-  }
-
   func testTheExamAxisAndDateLeafNameOnlyYearsOtherThanToday() {
     let today = "2026-12-03"
 

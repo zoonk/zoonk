@@ -18,9 +18,10 @@ const ADAPTERS: LearnAdapters = {
   // The kit names a learner's tabs, which this app doesn't have.
   routes: {
     buddy: MY_COMPANY_PATH,
-    journey: MY_COMPANY_PATH,
+    learn: MY_COMPANY_PATH,
+    practice: MY_COMPANY_PATH,
     signUp: "/login",
-    today: MY_COMPANY_PATH,
+    stages: MY_COMPANY_PATH,
   },
 };
 

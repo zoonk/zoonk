@@ -244,7 +244,7 @@ async function writePersona() {
 
   if (parsed.kind === "finish") {
     await finishSeededLessonWriting(parsed.lessonId);
-    logInfo("Written: the page waiting on it opens the lesson within a few seconds.");
+    logInfo("Written: the page or app waiting on it opens the lesson within a few seconds.");
     return;
   }
 

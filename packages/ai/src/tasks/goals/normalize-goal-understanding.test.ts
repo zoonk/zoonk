@@ -71,6 +71,20 @@ function readWithIntent(
 }
 
 describe(normalizeGoalUnderstanding, () => {
+  it.each([
+    { expected: "conversational", kind: "language", level: "A2", ownLevel: "basic" },
+    { expected: "advanced", kind: "language", level: "C1", ownLevel: null },
+    { expected: "conversational", kind: "language", level: "a bit", ownLevel: "conversational" },
+    { expected: "basic", kind: "learn", level: "a bit", ownLevel: "conversational" },
+  ] as const)(
+    "reads $level for a $kind goal as $expected",
+    ({ expected, kind, level, ownLevel }) => {
+      expect(readGoals([rawGoal({ kind, level, ownLevel, targetLanguage: "es" })])).toMatchObject({
+        goals: [{ ownLevel: expected }],
+      });
+    },
+  );
+
   it("keeps the missing exam identity for the learner to add before exam lookup", () => {
     const reading = raw({ choices: [], goals: [], question: "Which exam?", route: "unclear" });
 

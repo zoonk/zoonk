@@ -4,7 +4,7 @@ import { type E2EPersona, createE2EPersona } from "@zoonk/e2e/fixtures/personas"
 
 type PersonaName = Parameters<typeof createE2EPersona>[1]["persona"];
 
-/** In the persona's own time zone, so Today and the session's actions read the same day at any hour. */
+/** In the persona's own time zone, so Learn and the session's actions read the same day at any hour. */
 async function openPersona(browser: Browser, user: E2EPersona) {
   const context = await browser.newContext({
     storageState: user.storageState,

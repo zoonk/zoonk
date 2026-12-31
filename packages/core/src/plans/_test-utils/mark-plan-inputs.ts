@@ -7,11 +7,11 @@ export async function markPlanInputsUntil({
 }: {
   planId: string;
   signal: AbortSignal;
-}): Promise<number> {
+}): Promise<void> {
   if (signal.aborted) {
-    return 0;
+    return;
   }
 
   await db.transaction((tx) => markPlansChanged(tx, { planIds: [planId] }));
-  return 1 + (await markPlanInputsUntil({ planId, signal }));
+  await markPlanInputsUntil({ planId, signal });
 }

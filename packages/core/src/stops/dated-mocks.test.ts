@@ -54,7 +54,7 @@ async function examGoal({ days, targetDate }: { days: 1 | 2; targetDate: string 
     subscriptionFixture({ referenceId: fixture.user.id }),
   ]);
 
-  await settleItems({ ids: fixture.items.slice(0, 3).map((item) => item.id) });
+  await settleItems({ ids: fixture.items.slice(0, 2).map((item) => item.id) });
 
   return fixture;
 }
@@ -379,7 +379,7 @@ describe("mocks a learner dates through the buddy", () => {
     // The paper the sitting asks is written: its questions are kept for mocks.
     await db
       .update(tables.items)
-      .set({ mockOnly: true })
+      .set({ heldFor: "mock" })
       .where(matching.items({ examBlueprintId: sameAs(goal.examBlueprintId) }));
 
     const dated = await changeGoalPath({

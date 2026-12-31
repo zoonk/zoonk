@@ -33,7 +33,7 @@ import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
@@ -48,12 +48,14 @@ import com.zoonk.api.models.MeUser
 internal fun ContinueToBrandSheet(
     plan: CompanyPlanViewModel,
     company: BrandMark,
+    isHiring: Boolean,
     app: AppContainer,
 ) {
     val session by app.sessions.state.collectAsStateWithLifecycle()
     val user = (session as? SessionState.SignedIn)?.account?.user ?: return
     ContinueToBrandSheet(
         company = company,
+        isHiring = isHiring,
         user = user,
         isStarting = plan.isStarting,
         stop = plan.stop,
@@ -65,6 +67,7 @@ internal fun ContinueToBrandSheet(
 @Composable
 fun ContinueToBrandSheet(
     company: BrandMark,
+    isHiring: Boolean,
     user: MeUser,
     isStarting: Boolean,
     stop: CompanyPlanStop?,
@@ -98,8 +101,7 @@ fun ContinueToBrandSheet(
             }
         },
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            SectionHeader(stringResource(R.string.brands_company_sees, company.name))
+        PageSection(stringResource(R.string.brands_company_sees, company.name)) {
             Column(Modifier.bleed(LIST_ITEM_INSET)) {
                 // The learner's picture is wider than a symbol, so every row's words start after its width.
                 val markWidth = AVATAR_SIZE * glyphScale()
@@ -116,6 +118,10 @@ fun ContinueToBrandSheet(
                 ListDivider()
                 SeenRow(stringResource(R.string.brands_sees_asks, company.name)) { SeenIcon(R.drawable.ic_chat_bubble) }
                 ListDivider()
+                if (isHiring) {
+                    SeenRow(stringResource(R.string.brands_sees_jobs)) { SeenIcon(R.drawable.ic_work) }
+                    ListDivider()
+                }
                 SeenRow(stringResource(R.string.brands_sees_progress)) { SeenIcon(R.drawable.ic_bar_chart) }
             }
         }
@@ -139,7 +145,6 @@ private fun SeenRow(
 ) = ListRow(
     headline = { Text(text) },
     leading = mark,
-    leadingIsGlyph = false,
     meta = detail?.let { { Text(it) } },
 )
 

@@ -3,9 +3,14 @@ import { type LessonScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question
 import { db, jsonAt } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
-import { findOpenedVersion, findPlayableLessonRow } from "../../lesson-player/_utils/lesson-rows";
+import {
+  findOpenedVersion,
+  findPlayableLessonRow,
+  findPlayableStepRow,
+} from "../../lesson-player/_utils/lesson-rows";
 import { findLastLessonFinish } from "../../lesson-player/_utils/lesson-runs";
 import { loadPlayableSteps } from "../../lesson-player/_utils/load-playable-steps";
+import { canOpenLesson } from "../../lesson-player/_utils/opener-run";
 import { needsPrivateCheck } from "../../lesson-player/_utils/private-check";
 import {
   lessonSeed,
@@ -19,7 +24,11 @@ import { getAnsweredShowing, getMistakeShowing } from "../../mistakes/mistake-it
 import { loadMistakeReplay } from "../../mistakes/mistake-replay";
 import { type LessonScopeContextInput } from "../contract";
 import { findPrivateCheck, getAnswerContext } from "./library-answer-context";
-import { type QuestionLessonContext } from "./question-access";
+import {
+  type QuestionLessonContext,
+  getLessonQuestionAccess,
+  loadQuestionLessonContext,
+} from "./question-access";
 
 function getContextStepIds(context: LessonScopeContextInput): string[] {
   return context.kind === "lesson" ? (context.stepIds ?? []) : [context.stepId];
@@ -158,6 +167,37 @@ async function buildMistakeContext({
   };
 }
 
+/**
+ * The lesson a screen that opens another one comes from, which is what a question about it reads.
+ */
+async function findOpenersOwnLesson({
+  learner,
+  openedId,
+  stepId,
+}: {
+  learner: LearnerScope;
+  openedId: string;
+  stepId: string;
+}): Promise<QuestionLessonContext | null> {
+  const row = await findPlayableStepRow({ stepId, userId: learner.userId });
+
+  if (!row || !(await canOpenLesson({ learner, lesson: row.lesson, openedId }))) {
+    return null;
+  }
+
+  const access = await getLessonQuestionAccess({ lessonId: row.lessonId, userId: learner.userId });
+  return access.status === "ready" ? loadQuestionLessonContext(access.lesson) : null;
+}
+
+type QuestionContextSnapshot =
+  | { status: "invalidContext" }
+  | {
+      contextSnapshot: LessonScopeContext;
+      status: "ready";
+      stepId: string | null;
+      stepNumber: number | null;
+    };
+
 export async function buildLibraryQuestionContextSnapshot({
   context,
   learner,
@@ -166,7 +206,7 @@ export async function buildLibraryQuestionContextSnapshot({
   context: LessonScopeContextInput;
   learner: LearnerScope;
   lesson: QuestionLessonContext;
-}) {
+}): Promise<QuestionContextSnapshot> {
   const { userId } = learner;
 
   if (context.kind !== "lesson" && context.mistakeId) {
@@ -194,7 +234,14 @@ export async function buildLibraryQuestionContextSnapshot({
   const steps = getRequestedSteps({ context, steps: lessonRows });
 
   if (!steps) {
-    return { status: "invalidContext" as const };
+    const own =
+      context.kind === "lesson"
+        ? null
+        : await findOpenersOwnLesson({ learner, openedId: lesson.id, stepId: context.stepId });
+
+    return own
+      ? buildLibraryQuestionContextSnapshot({ context, learner, lesson: own })
+      : { status: "invalidContext" as const };
   }
 
   const shown = context.kind === "lesson" ? null : steps[0];

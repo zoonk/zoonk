@@ -81,6 +81,7 @@ import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.CourseChapter
+import com.zoonk.api.models.CourseResource
 import com.zoonk.api.models.InstrumentChoice
 import com.zoonk.api.models.LearnerSummaryGoal
 import kotlinx.coroutines.launch
@@ -164,7 +165,7 @@ internal fun CourseStartScreen(
     val scope = rememberCoroutineScope()
     val openGoal = { goalId: String, inSetup: Boolean, lessonId: String? ->
         navigator.closeSection()
-        if (inSetup) navigator.open(AppRoute.GoalSetup(goalId)) else navigator.showRoot(AppTab.Today)
+        if (inSetup) navigator.open(AppRoute.GoalSetup(goalId)) else navigator.showRoot(AppTab.Learn)
         // A written lesson 1 opens at once, over its goal's wait.
         if (lessonId != null) navigator.open(AppRoute.Lesson(lessonId))
     }
@@ -271,6 +272,7 @@ private fun CourseStartForm(
                     onChange = vm::pick,
                     readOnly = vm.isStarting,
                     instrument = course.instrument,
+                    isLanguage = course.format == CourseResource.Format.LANGUAGE,
                 )
             }
         }

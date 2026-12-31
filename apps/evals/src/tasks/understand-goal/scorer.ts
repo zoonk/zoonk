@@ -41,6 +41,8 @@ type ExpectedGoal = {
   languageFocus?: LanguageFocus;
   month?: string;
   nativeLanguage?: string;
+  /** Their words say nothing about what they can do, so onboarding asks. */
+  noLevel?: true;
   ownLevel?: string;
   purpose?: GoalPurpose | null;
   /** Null when the words give no reason, such as a line the app wrote from the learner's choice. */
@@ -242,6 +244,7 @@ function checkGoal({ expected, goal }: { expected: ExpectedGoal; goal: unknown }
       !expected.nativeLanguage || goal.nativeLanguage === expected.nativeLanguage,
       `speaks ${show(goal.nativeLanguage)}`,
     ],
+    [!expected.noLevel || !goal.ownLevel, `level ${show(goal.ownLevel)}`],
     [!expected.ownLevel || goal.ownLevel === expected.ownLevel, `level ${show(goal.ownLevel)}`],
     [
       matchesText({ pattern: expected.targetScore, value: goal.targetScore }),

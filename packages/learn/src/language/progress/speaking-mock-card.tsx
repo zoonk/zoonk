@@ -9,7 +9,7 @@ import { LearnLink } from "../../learn-link";
 import { CallsPaused } from "../conversation/calls-paused";
 import { useSpeakingMockTitle } from "../conversation/conversation-labels";
 
-function useSpeakingMockDescription() {
+export function useSpeakingMockDescription() {
   const t = useExtracted();
 
   const descriptions: Record<SpeakingMockExam, string> = {

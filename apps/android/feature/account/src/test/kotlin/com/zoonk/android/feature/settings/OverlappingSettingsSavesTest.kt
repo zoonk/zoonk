@@ -7,6 +7,7 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.LearningProfileApi
 import com.zoonk.android.data.LearningProfileStore
@@ -40,13 +41,18 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import java.time.LocalTime
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
 class OverlappingSettingsSavesTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
     @Test
     fun aTimeFailureStillReachesTheScreenAfterEmailIsChanged() =
         runTest {
@@ -97,7 +103,7 @@ class OverlappingSettingsSavesTest {
                 val cache = AppCache(session, backgroundScope)
                 val model =
                     RemindersViewModel(
-                        StudyReminderStore(api, cache, push, session) { "en" },
+                        StudyReminderStore(api, cache, push, session, DraftStore(folder.root, backgroundScope)) { "en" },
                         NewsletterStore(FakeNewsletterApi(), cache) { "en" },
                     )
                 models.put("reminders", model)

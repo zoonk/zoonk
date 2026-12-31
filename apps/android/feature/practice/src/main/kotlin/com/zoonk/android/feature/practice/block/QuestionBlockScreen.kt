@@ -31,6 +31,7 @@ import com.zoonk.android.feature.practice.RunFinished
 import com.zoonk.android.feature.practice.RunFrame
 import com.zoonk.android.feature.practice.RunLoadFailed
 import com.zoonk.android.feature.practice.RunLoading
+import com.zoonk.android.feature.practice.RunMeter
 import com.zoonk.android.feature.practice.RunPhase
 import com.zoonk.android.feature.practice.RunQuestion
 import com.zoonk.android.feature.practice.SaveErrorText
@@ -43,6 +44,7 @@ import com.zoonk.android.feature.practice.questionRunVerdict
 import com.zoonk.android.feature.practice.rememberDraft
 import com.zoonk.android.feature.practice.runAccount
 import com.zoonk.android.feature.practice.runReportTarget
+import com.zoonk.android.feature.practice.segments
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.TrackQuestionTime
@@ -191,7 +193,7 @@ internal fun BlockFinished(
             action = stringResource(R.string.practice_continue),
             saving = true,
             onClose = onClose,
-            headerTitle = stringResource(R.string.navigation_today),
+            headerTitle = stringResource(R.string.navigation_learn),
         ) {}
         return
     }
@@ -225,15 +227,15 @@ internal fun Runner(
     val question = questions.getOrNull(run.index)
     var saved by rememberDraft()
     val draft = saved.answerFor(run.index, question)
-    val sayIt by viewModel.sayIt.collectAsStateWithLifecycle()
+    val screen by viewModel.screen.collectAsStateWithLifecycle()
 
     if (run.phase == RunPhase.Finishing) {
         BlockFinished(null, detail.isReview, onClose)
         return
     }
 
-    sayIt?.takeIf { run.index == read.sayItIndex }?.let { state ->
-        SayItStep(read, run, state, viewModel, app, navigator, onClose)
+    screen?.takeIf { it.itemId == question?.itemId && it.isPlayable(viewModel.cantTalk, viewModel.cantListen) }?.let { state ->
+        key(state.itemId) { BlockScreenStep(read, run, state, viewModel, app, navigator, onClose) }
         return
     }
 
@@ -255,7 +257,7 @@ internal fun Runner(
         onClose = onClose,
         mainAction = mainAction,
         report = runReportTarget("question-block", question, run),
-        progress = { BlockSegments(read, run, sayIt) },
+        progress = { if (questions.isNotEmpty()) RunMeter(run.index, questions.size, segments(questions, run)) },
         actions = {
             BlockActions(read, run, question, draft, viewModel, ask, openLesson = { navigator.open(AppRoute.Lesson(it)) }, saveReport::open)
         },

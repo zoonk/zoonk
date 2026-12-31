@@ -49,7 +49,7 @@ function withAnswers(
           ...sentence,
           ...serializeSentenceOrders({ kind: exercise.kind, orders: current }),
           distractors,
-          ordersPending: false,
+          ordersPending: true,
           sentence: current.sentence,
           translation,
           translationDistractors,

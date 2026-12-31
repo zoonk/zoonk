@@ -3,6 +3,9 @@ import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-le
 type Conversation = NonNullable<LanguageLessonContent["conversation"]>;
 type PatternTable = NonNullable<LanguageLessonContent["patternTable"]>;
 
+/** A lesson that teaches, as every one but a chapter's last does. */
+type TeachingDraft = LanguageLessonContent & { tip: NonNullable<LanguageLessonContent["tip"]> };
+
 export function languageConversation(overrides: Partial<Conversation> = {}): Conversation {
   return {
     partner: "Proprietário",
@@ -59,9 +62,7 @@ export function languagePatternTable(overrides: Partial<PatternTable> = {}): Pat
   };
 }
 
-export function languageLessonDraft(
-  overrides: Partial<LanguageLessonContent> = {},
-): LanguageLessonContent {
+export function languageLessonDraft(overrides: Partial<TeachingDraft> = {}): TeachingDraft {
   return {
     conversation: null,
     description: "Pergunte o valor do aluguel e da caução antes de visitar",
@@ -98,13 +99,12 @@ export function languageLessonDraft(
         distractors: ["is", "includes"],
         explanation: "'Utilities' são as contas da casa, como luz e água.",
         romanization: null,
-        sentence: "Utilities are included",
-        speakingPrompt: "Diga que as contas estão incluídas.",
-        translation: "As contas estão incluídas",
+        sentence: "Does that include the utilities?",
+        speakingPrompt: "Pergunte se isso inclui as contas da casa.",
+        translation: "Isso inclui as contas da casa?",
         translationDistractors: ["aluguel", "não"],
       },
     ],
-    summary: ["'How much is the rent?' pergunta o valor do aluguel.", "'Deposit' é a caução."],
     tip: {
       steps: [
         {
@@ -164,9 +164,7 @@ export function languageLessonDraft(
   };
 }
 
-export function sameLanguageLessonDraft(
-  overrides: Partial<LanguageLessonContent> = {},
-): LanguageLessonContent {
+export function sameLanguageLessonDraft(overrides: Partial<TeachingDraft> = {}): TeachingDraft {
   return languageLessonDraft({
     description: "Say what plants need to grow",
     practice: [
@@ -206,10 +204,6 @@ export function sameLanguageLessonDraft(
         translation: "Plants grow in many places",
         translationDistractors: ["grows", "glow"],
       },
-    ],
-    summary: [
-      "'Plants need water' states what plants require.",
-      "'Do plants grow?' asks a question.",
     ],
     tip: {
       steps: [
@@ -271,7 +265,7 @@ export function sameLanguageLessonDraft(
 }
 
 /** A draft no other lesson shares a word or a sentence with. */
-export function uniqueDraft(key: string = crypto.randomUUID()): LanguageLessonContent {
+export function uniqueDraft(key: string = crypto.randomUUID()): TeachingDraft {
   const draft = languageLessonDraft();
   const suffix = (text: string) => `${text} ${key}`;
 

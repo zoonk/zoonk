@@ -10,9 +10,9 @@ import {
 } from "@zoonk/ui/components/collapsible";
 import { useExtracted } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
+import { FoldRow, focusRevealedRow } from "../_components/fold-row";
 import { StepRow, StepRows } from "../_components/step-card";
 import { useFormatRange } from "../_utils/range";
-import { FoldRow, focusRevealedRow } from "../today/today-fold-row";
 import { BandScale } from "./band-scale";
 import { useMockNumber } from "./mock-labels";
 import { ResultSection } from "./mock-result-section";
@@ -73,7 +73,7 @@ function TopicRows({ counts, topics }: { counts: Counts; topics: readonly Topic[
   };
 
   return (
-    <>
+    <div>
       <ul className="flex flex-col" id={listId} ref={listRef}>
         {(open ? sorted : sorted.slice(0, TOPICS_SHOWN)).map((topic) => (
           <li
@@ -99,7 +99,7 @@ function TopicRows({ counts, topics }: { counts: Counts; topics: readonly Topic[
           open={open}
         />
       )}
-    </>
+    </div>
   );
 }
 
@@ -178,14 +178,14 @@ export function MockResultBreakdown({ counts, result }: { counts: Counts; result
 
   if (result.areas.length <= 1) {
     return (
-      <ResultSection rows title={t("By topic")}>
+      <ResultSection title={t("By topic")}>
         <TopicRows counts={counts} topics={result.topics} />
       </ResultSection>
     );
   }
 
   return (
-    <ResultSection rows title={t("By subject")}>
+    <ResultSection title={t("By subject")}>
       <StepRows>
         {result.areas.toSorted(byWidth).map((area) => (
           <AreaRow

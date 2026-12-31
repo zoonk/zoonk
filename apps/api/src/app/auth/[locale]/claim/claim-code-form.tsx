@@ -3,6 +3,7 @@
 import { CodeEntryForm } from "@/components/code-entry-form";
 import { useCodeEntry } from "@zoonk/core/auth/hooks/use-email-code";
 import { CLAIM_CODE_LENGTH } from "@zoonk/core/brands/pages/claim-contract";
+import { StepScreen } from "@zoonk/ui/patterns/company-page/step-screen";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { type ComponentProps } from "react";
@@ -14,11 +15,14 @@ export function ClaimCodeForm({
   backHref,
   id,
   redirectTo,
+  screen,
 }: {
   /** The company's page, as they had filled it in. */
   backHref: ComponentProps<typeof ChangeEmailLink>["href"];
   id: string;
   redirectTo: string | null;
+  /** The step around it, as the company's own site draws it. */
+  screen: Pick<ComponentProps<typeof StepScreen>, "line" | "mark" | "middle" | "title">;
 }) {
   const t = useExtracted();
 
@@ -39,6 +43,11 @@ export function ClaimCodeForm({
     <CodeEntryForm
       codeLength={CLAIM_CODE_LENGTH}
       entry={entry}
+      renderFrame={({ action, form }) => (
+        <StepScreen {...screen} actions={action}>
+          {form}
+        </StepScreen>
+      )}
       words={{
         checking: {
           tooManyAttempts: t({

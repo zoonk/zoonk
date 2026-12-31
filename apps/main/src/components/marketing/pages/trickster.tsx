@@ -37,6 +37,8 @@ export async function getTricksterPage(): Promise<FeaturePageContent> {
     message: "understand how light works",
   });
 
+  const lead = t("After a few lessons it turns up and asks about what you just learned.");
+
   return {
     closing: example,
     closingTitle: t.rich({
@@ -45,12 +47,10 @@ export async function getTricksterPage(): Promise<FeaturePageContent> {
       message: "Ready <em>to play?</em>",
       values: { em },
     }),
-    description: t(
-      "At the end of each stage of your plan, the Trickster asks about the lessons you just finished. Start free.",
-    ),
+    description: lead,
     hero: (
       <SplitHero
-        lead={t("After a few lessons it turns up and asks about what you just learned.")}
+        lead={lead}
         scene={
           <Scene height={960} phone={440}>
             <Cast eager at={[-30, 130, 740, 3]} name="trickster-smug" phone={[5, 10, 380, 3]} />
@@ -103,8 +103,8 @@ export async function getTricksterPage(): Promise<FeaturePageContent> {
       {
         headline: t.rich({
           description:
-            "On the Trickster page: beating the rival completes that stage of the plan. <em> marks the part on its own line.",
-          message: "Win, and the <em>stage is yours.</em>",
+            "On the Trickster page: whoever beats the rival has learned what the lessons taught, so “you’ve got it” means “you’ve learned it”. <em> marks the second part, what winning means, on its own line.",
+          message: "Win, and <em>you’ve got it.</em>",
           values: { em },
         }),
         id: "win",
@@ -114,9 +114,7 @@ export async function getTricksterPage(): Promise<FeaturePageContent> {
         scene: (
           <Scene height={820} phone={540}>
             <Piece
-              alt={t(
-                "The Trickster beaten: a stage of the plan complete, with its lessons and the Brain Power it earned.",
-              )}
+              alt={t("The Trickster beaten, with the right answers and the Brain Power it earned.")}
               at={[80, 100, 440, 2]}
               name="duelWon"
               phone={[30, 30, 330, 2]}
@@ -130,7 +128,7 @@ export async function getTricksterPage(): Promise<FeaturePageContent> {
     mood: "cheer",
     questions: [
       {
-        answer: t("At the end of each stage of your plan, after the lessons it asks about."),
+        answer: t("Every few stages of your plan, after the lessons it asks about."),
         id: "when",
         question: t("When does the Trickster turn up?"),
       },
@@ -143,8 +141,7 @@ export async function getTricksterPage(): Promise<FeaturePageContent> {
         answer: t({
           description:
             "The answer to “Who is the Trickster?”, a character: refer to them as the language does by that name.",
-          message:
-            "Someone who’d like you to lose. You’ll meet them at the end of your first stage.",
+          message: "Someone who’d like you to lose. You’ll meet them after your first few stages.",
         }),
         id: "rival",
         question: t("Who is the Trickster?"),

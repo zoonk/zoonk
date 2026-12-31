@@ -175,13 +175,15 @@ describe("a map's check", () => {
 });
 
 describe(planImageAssetAgain, () => {
-  it("plans the scene again from the alt it was drawn for and the check's findings, keeping its labels", async () => {
+  it("plans the scene again with what only the failed scene says, since a question's alt hides its answer", async () => {
     const labels = [{ target: "the cut", text: "corte" }];
+
+    const focalObject = `a ${randomUUID()} skin section with nuclei of different sizes`;
 
     const asset = await mediaAssetFixture({
       alt,
       language: "pt",
-      scene: testScene({ focalObject: `a ${randomUUID()} skin section`, labels }),
+      scene: testScene({ focalObject, labels }),
     });
 
     const replanned = testScene({ focalObject: `a ${randomUUID()} hand with a small cut` });
@@ -194,7 +196,13 @@ describe(planImageAssetAgain, () => {
     });
 
     expect(sceneSpy).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ alt, findings, language: "pt", request: alt, textAllowed: true }),
+      expect.objectContaining({
+        alt,
+        findings,
+        language: "pt",
+        request: expect.stringContaining(focalObject),
+        textAllowed: true,
+      }),
     );
   });
 });

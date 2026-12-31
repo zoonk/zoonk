@@ -19,6 +19,7 @@ function toModelEffect(effect: PlanChangeView["effect"]): GoalTutorPlanChangeEff
   const net = effect.lessonsAdded - effect.lessonsRemoved;
 
   return {
+    ...(effect.chapters && { chapters: effect.chapters }),
     ...(net !== 0 && { lessonCount: { count: Math.abs(net), kind: net > 0 ? "more" : "fewer" } }),
     topics: effect.topics,
   };

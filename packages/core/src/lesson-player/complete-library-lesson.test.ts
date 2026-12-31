@@ -1178,7 +1178,7 @@ describe(completeLibraryLesson, () => {
     ).resolves.toMatchObject({ reps: 2 });
   });
 
-  it("counts a lesson the plan set aside as studied once the learner finishes it outside Today", async () => {
+  it("counts a lesson the plan set aside as studied once the learner finishes it outside Learn", async () => {
     const setup = await setupPlayableLesson({ steps: ["explanation"] });
     const goal = await goalFixture({ timezone: TIME_ZONE, userId: setup.user.id });
     const plan = await planFixture({ goalId: goal.id });

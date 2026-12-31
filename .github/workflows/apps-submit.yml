@@ -67,6 +67,11 @@ jobs:
         env:
           NOTES: ${{ inputs.notes }}
         run: node scripts/deploy/store-notes.mts
+      - name: Check the iPhone tests passed
+        if: fromJSON(inputs.notes).ios
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/deploy/require-app-tests.mts
       # Before the check, not after: a contract change merged first is on main when it runs, and one merged later has
       # CI that sees these tags.
       - name: Protect these builds from contract changes

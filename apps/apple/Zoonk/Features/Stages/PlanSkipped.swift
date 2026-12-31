@@ -1,0 +1,172 @@
+import SwiftUI
+
+/// "Add back" on the Plan's skipped rows, owned by the Plan above its panes: one row saves at a
+/// time, and how it ended belongs to the visit that asked.
+@MainActor
+@Observable
+final class PlanAddBack {
+  /// False once a save failed.
+  let request = VisitRequest<Bool>()
+  private(set) var key: String?
+
+  /// A lesson brought back here was handled, so Learn's Undo for the last skip is no longer offered.
+  func run(_ key: String, goalId: String, store: PlanStore, home: LearnStore) {
+    self.key = key
+    request.run {
+      switch await store.addBack(goalId: goalId, key: key) {
+      case .done(true):
+        home.forgetSkip()
+        return nil
+      case .obsolete: return nil
+      case .done(false), .failed: return false
+      }
+    }
+  }
+
+  func isRunning(_ key: String) -> Bool { request.isRunning && self.key == key }
+  func failed(_ key: String) -> Bool { request.outcome == false && self.key == key }
+}
+
+struct PlanSkippedSheet: View {
+  @Environment(PlanStore.self) private var store
+  static let title = LocalizedStringResource(
+    "planSkippedLessons", defaultValue: "Skipped lessons", table: "Plan",
+    comment:
+      "[skipped-lessons] Opens the lessons a learner's plan leaves out, each with a button that adds it back."
+  )
+  let context: PlanContext
+
+  var body: some View {
+    DetailsSheet(title: Text(Self.title)) {
+      ForEach(context.plan.skipped.rows) { row in
+        SkippedRowView(row: row, context: context, isOpen: fold("skipped:\(row.key)"))
+      }
+    }
+  }
+
+  private func fold(_ id: String) -> Binding<Bool> {
+    Binding {
+      store.pathFoldOpen(goalId: context.goal.id, fold: id)
+    } set: {
+      store.setPathFoldOpen(goalId: context.goal.id, fold: id, $0)
+    }
+  }
+}
+
+/// A row the learner can bring back, its Add back outside whatever its title opens. A group opens
+/// to its lessons, each with its own Add back.
+private struct SkippedRowView: View {
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  let row: GoalPlan.Skipped.Row
+  let context: PlanContext
+  @Binding var isOpen: Bool
+
+  /// Main's group of skipped lessons is a list of its own under its row.
+  @State private var nest = UUID()
+
+  var body: some View {
+    let hasItems = !row.items.isEmpty
+
+    SkippedLine(key: row.key, context: context) {
+      if hasItems {
+        Button {
+          withAnimation(reduceMotion ? nil : .default) { isOpen.toggle() }
+        } label: {
+          line(hasItems: true)
+        }
+        .tint(.primary)
+        .accessibilityValue(
+          isOpen
+            ? Text("Expanded", tableName: "DesignSystem", comment: "VoiceOver: a fold that is open")
+            : Text(
+              "Collapsed", tableName: "DesignSystem", comment: "VoiceOver: a fold that is closed"))
+      } else {
+        line(hasItems: false)
+      }
+    }
+
+    if hasItems, isOpen {
+      ForEach(row.items) { item in
+        SkippedLine(key: item.key, context: context) {
+          Text(withSigns: item.title)
+            .layoutPart(.label, text: Text(withSigns: item.title))
+            .typeStyle(.rowTitle)
+            .foregroundStyle(.mutedForeground)
+            .padding(.leading, 20)
+        }
+      }
+      .layoutNest(nest)
+    }
+  }
+
+  private func line(hasItems: Bool) -> some View {
+    HStack(spacing: 12) {
+      VStack(alignment: .leading, spacing: 2) {
+        title
+        if row.lessons > 1 {
+          Text(verbatim: planLessonCount(row.lessons))
+            .layoutPart(.note)
+            .typeStyle(.meta)
+            .foregroundStyle(.mutedForeground)
+        }
+      }
+      .multilineTextAlignment(.leading)
+      .frame(maxWidth: .infinity, alignment: .leading)
+
+      if hasItems {
+        DisclosureChevron(foldIsOpen: isOpen)
+      }
+    }
+    .contentShape(.rect)
+  }
+
+  private var title: some View {
+    Text(withSigns: row.name)
+      .layoutPart(.label, text: Text(withSigns: row.name))
+      .typeStyle(.rowTitle)
+      .foregroundStyle(.mutedForeground)
+  }
+}
+
+private struct SkippedLine<Title: View>: View {
+  @Environment(PlanStore.self) private var store
+  @Environment(LearnStore.self) private var home
+
+  let key: String
+  let context: PlanContext
+  @ViewBuilder let title: Title
+
+  var body: some View {
+    let adding = context.addBack
+
+    HStack(spacing: 12) {
+      title
+        .frame(maxWidth: .infinity, alignment: .leading)
+
+      VStack(alignment: .trailing, spacing: 4) {
+        BusyButton(isBusy: adding.isRunning(key)) {
+          adding.run(key, goalId: context.goal.id, store: store, home: home)
+        } label: {
+          Text(
+            "Add back", tableName: "Plan",
+            comment:
+              "Brings a skipped lesson, chapter or subject back to its place on the learner's plan."
+          )
+        }
+        .buttonStyle(.outline)
+        .controlSize(.small)
+        .disabled(adding.request.isRunning && !adding.isRunning(key))
+
+        if adding.failed(key) {
+          FailureLine(message: .didntSave)
+            .typeStyle(.note)
+        }
+      }
+      // What closes the row, after any chevron its title has.
+      .layoutPart(.end, words: false)
+    }
+    .frame(minHeight: 44)
+    .layoutRow(.listGroup)
+  }
+}

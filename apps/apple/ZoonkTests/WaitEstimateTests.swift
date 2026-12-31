@@ -17,4 +17,12 @@ final class WaitEstimateTests: XCTestCase {
       "the ring alone would still say about 1 min")
     XCTAssertNil(WaitEstimate.minutesLeft(seconds: seconds, share: ring, since: since, at: late))
   }
+
+  func testAWaitInsideItsUsualTimeNeverSaysItIsLateHoweverFullItsRingIs() {
+    let since = Date(timeIntervalSince1970: 1_000)
+
+    XCTAssertEqual(
+      WaitEstimate.minutesLeft(
+        seconds: 60, share: 0.95, since: since, at: since.addingTimeInterval(50)), 1)
+  }
 }

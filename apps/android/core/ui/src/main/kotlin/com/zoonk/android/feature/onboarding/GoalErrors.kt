@@ -206,11 +206,15 @@ fun AllowanceResponse.goalStartLimit(): GoalLimitReason? {
     return Refusal.Limit(limit).goalLimitReason()
 }
 
+/** A goal limit in one line with no button beside it, so it also says when subscribing lifts it. */
 @Composable
-fun goalLimitMessage(reason: GoalLimitReason): String =
+private fun goalLimitMessage(reason: GoalLimitReason): String =
     when (reason) {
         GoalLimitReason.ActiveGoals -> {
-            gateSentence(stringResource(R.string.onboarding_goals_at_once_title), stringResource(R.string.onboarding_goals_at_once_line))
+            gateSentence(
+                stringResource(R.string.onboarding_goals_at_once_title),
+                stringResource(R.string.onboarding_goals_at_once_or_subscribe),
+            )
         }
 
         GoalLimitReason.DailyExplanations -> {
@@ -263,13 +267,13 @@ fun goalLimitGateWords(reason: GoalLimitReason): LimitWords =
         }
     }
 
-/** A cap used up over the last 30 days in one sentence: what ran out, then when more comes; once its day comes, only that it has. */
+/** A cap used up over the last 30 days in one line with no button beside it: what ran out, then when more comes; once its day comes, only that it has. */
 @Composable
-fun usedSentence(
+private fun usedSentence(
     @StringRes title: Int,
     limit: Limit.Reached,
 ): String {
-    val line = comesBackLine(limit)
+    val line = comesBackLine(limit, mentionSubscription = true)
     val said = stringResource(if (limit.paused) R.string.limit_paused else title)
     return if (limitLifted(limit) && line != null) line else gateSentence(said, line)
 }

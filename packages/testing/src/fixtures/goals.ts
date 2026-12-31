@@ -30,7 +30,7 @@ const SETUP_ANSWERED = [
   "schedule",
 ];
 
-/** A goal past its setup with its plan seen, as every goal on Today and the Plan is; pass `answered` in `details` for one mid-setup and `planRevealedAt: null` for one whose reveal is ahead. */
+/** A goal past its setup with its plan seen, as every goal on Learn and Full plan is; pass `answered` in `details` for one mid-setup and `planRevealedAt: null` for one whose reveal is ahead. */
 export async function goalFixture({
   details,
   title = "Learn test subjects",
@@ -90,7 +90,7 @@ export async function planFixture({ items, ...attrs }: PlanAttrs & { items?: Pla
   const plan = foundRow(
     await db
       .insert(tables.plans)
-      .values({ inputsKey: "stages:fixture", ...attrs })
+      .values({ inputsKey: "stages:3:fixture", ...attrs })
       .returning(),
   );
 
@@ -118,7 +118,7 @@ export async function planItemFixture(
 
   return db
     .insert(tables.planItems)
-    .values({ kind: "lesson", stage: 1, titleSnapshot: "Test plan item", ...attrs, position })
+    .values({ kind: "lesson", stageId: 1, titleSnapshot: "Test plan item", ...attrs, position })
     .returning()
     .then(foundRow);
 }
@@ -168,7 +168,7 @@ export async function studiedLessonsFixture({
             lessonId: lesson.id,
             planId: plan.id,
             position,
-            stage: 0,
+            stageId: 0,
             status: "done" as const,
             titleSnapshot: lesson.title,
           })),
@@ -209,10 +209,12 @@ function graphFromItems({
   items,
 }: {
   graph: Record<string, unknown>;
-  items: { skill: { id: string; name: string } | null; stage: number | null }[];
+  items: { skill: { id: string; name: string } | null; stageId: number | null }[];
 }) {
   const taught = Map.groupBy(
-    items.flatMap((item) => (item.skill ? [{ ...item.skill, round: (item.stage ?? 1) - 1 }] : [])),
+    items.flatMap((item) =>
+      item.skill ? [{ ...item.skill, round: (item.stageId ?? 1) - 1 }] : [],
+    ),
     (skill) => skill.id,
   );
 
@@ -236,7 +238,7 @@ function graphFromItems({
 
 type LaidOutItem = Pick<
   PlanItem,
-  "chapterId" | "facts" | "id" | "kind" | "lessonId" | "position" | "skillId" | "stage"
+  "chapterId" | "facts" | "id" | "kind" | "lessonId" | "position" | "skillId" | "stageId"
 >;
 
 const UNIT_CALL_MINUTES = 3;
@@ -257,15 +259,15 @@ function toCloser({ goalKind, lessons }: { goalKind: GoalKind; lessons: readonly
 
 function placeClosers({ goalKind, items }: { goalKind: GoalKind; items: readonly LaidOutItem[] }) {
   const stages = Map.groupBy(
-    items.filter((item) => item.stage !== null),
-    (item) => item.stage,
+    items.filter((item) => item.stageId !== null),
+    (item) => item.stageId,
   );
 
   const closing = new Map(
-    [...stages].flatMap(([stage, rows]) => {
+    [...stages].flatMap(([stageId, rows]) => {
       const last = rows.at(-1);
       const open = goalKind !== "explain" && rows.every((item) => LEARN_KINDS.has(item.kind));
-      return open && last ? [[last.id, { ...toCloser({ goalKind, lessons: rows }), stage }]] : [];
+      return open && last ? [[last.id, { ...toCloser({ goalKind, lessons: rows }), stageId }]] : [];
     }),
   );
 
@@ -331,7 +333,7 @@ export async function layOutPlanFixture(planId: string) {
       .update(tables.plans)
       .set({
         graph: graphFromItems({ graph, items: lessons }),
-        lastStage: Math.max(0, ...plan.items.map((item) => item.stage ?? 0)),
+        lastStage: Math.max(0, ...plan.items.map((item) => item.stageId ?? 0)),
       })
       .where(eq(tables.plans.id, planId))
       .returning()

@@ -1,5 +1,5 @@
 import "server-only";
-import { db, foundRow } from "@zoonk/db";
+import { asc, db, foundRow } from "@zoonk/db";
 import {
   type MaterialPage,
   formatMaterialPages,
@@ -7,6 +7,7 @@ import {
   toMaterialPages,
 } from "../../library/sources/material-pages";
 import { type DocumentUse } from "../documents/contract";
+import { toOwnSections } from "../openings/_utils/line-rows";
 import { type CourseReading, loadCompanySources } from "./_utils/company-sources";
 import { readBrandUnderstanding } from "./_utils/read-understanding";
 import { getAnswerChapterKey } from "./answer-chapter";
@@ -99,7 +100,11 @@ export async function loadOpeningMaterial({
   const opening = foundRow(
     await db.query.brandOpenings.findFirst({
       where: { id: openingId },
-      with: { organization: true, source: { columns: { extractedText: true } } },
+      with: {
+        lines: { orderBy: (row) => [asc(row.section), asc(row.position)], with: { words: true } },
+        organization: true,
+        source: { columns: { extractedText: true } },
+      },
     }),
   );
 
@@ -110,7 +115,13 @@ export async function loadOpeningMaterial({
     where: { archivedAt: { isNull: true }, organizationId },
   });
 
-  const posting = (opening.source?.extractedText ?? title).slice(0, MAX_POSTING_CHARACTERS);
+  const said = Object.values(toOwnSections(opening)).flat().join("\n");
+
+  // What the company changed on the page, or typed there, says more than a posting it differs from.
+  const posting = (
+    (opening.editedAt && said) ||
+    (opening.source?.extractedText ?? (said || title))
+  ).slice(0, MAX_POSTING_CHARACTERS);
 
   return {
     applicantsKnow: opening.applicantsKnow,

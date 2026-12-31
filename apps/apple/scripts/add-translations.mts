@@ -18,12 +18,12 @@ const run = promisify(execFile);
 const repository = path.resolve(import.meta.dirname, "../../..");
 
 const INPUTS = [
-  "{apps/main,apps/api,packages/learn,packages/player,packages/i18n}/messages/*.po",
+  "{apps,packages}/*/messages/*.po",
   "apps/apple/Zoonk/Resources/Localization/*.xcstrings",
   "apps/apple/scripts/add-translations.mts",
   "packages/i18n/{package.json,src/{native,translations}/*.ts}",
   "packages/utils/src/locale.ts",
-  "pnpm-workspace.yaml",
+  "pnpm-{lock,workspace}.yaml",
 ];
 
 function buildSetting(name: string) {

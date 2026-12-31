@@ -6,6 +6,7 @@ import { EmptySkillGraphError } from "./empty-skill-graph-error";
 import {
   distinguishBoundSkillNames,
   dropChoicePrerequisites,
+  keepSubjectsTaught,
   placeGraphSkill,
   validateSubjectBinding,
 } from "./exam-skill-placement";
@@ -282,12 +283,14 @@ export function normalizeSkillGraph(
     skills: required,
   });
 
+  const placedSkills = uniqueSkills.map((skill) =>
+    toGraphSkill({ aliases, courseTitles, outline, roundCount: raw.phases.length, skill }),
+  );
+
   const graphSkills = distinguishBoundSkillNames(
     dropChoicePrerequisites({
       outline,
-      skills: uniqueSkills.map((skill) =>
-        toGraphSkill({ aliases, courseTitles, outline, roundCount: raw.phases.length, skill }),
-      ),
+      skills: keepSubjectsTaught({ outline, skills: placedSkills }),
     }),
   );
 

@@ -11,6 +11,8 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.SignInResult
+import com.zoonk.android.feature.home.FakeLearnApi
+import com.zoonk.android.feature.home.LearnStore
 import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.GOAL_ID
 import com.zoonk.android.feature.onboarding.OnboardingApi
@@ -22,8 +24,6 @@ import com.zoonk.android.feature.session.goalNextJson
 import com.zoonk.android.feature.session.ref
 import com.zoonk.android.feature.session.route
 import com.zoonk.android.feature.session.studyNext
-import com.zoonk.android.feature.today.FakeTodayApi
-import com.zoonk.android.feature.today.TodayStore
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -62,7 +62,7 @@ class RevealStepTest {
 
     private fun check(
         mark: suspend () -> Unit = {},
-        prepareToday: suspend () -> Unit = {},
+        prepareLearn: suspend () -> Unit = {},
         body: suspend TestScope.(RevealViewModel) -> Unit,
     ) = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
@@ -82,8 +82,8 @@ class RevealStepTest {
             val cache = AppCache(session, backgroundScope)
             val store = OnboardingStore(api, cache, session) { SignInResult.SignedIn }
             val stops =
-                GoalStopStore(stopApi, cache, TodayStore(FakeTodayApi(emptyList()), cache, backgroundScope, timeZone = { "UTC" })) { "UTC" }
-            val vm = RevealViewModel(store, RevealDoors(prepareToday, stops))
+                GoalStopStore(stopApi, cache, LearnStore(FakeLearnApi(emptyList()), cache, backgroundScope, timeZone = { "UTC" })) { "UTC" }
+            val vm = RevealViewModel(store, RevealDoors(prepareLearn, stops))
             models.put("reveal", vm)
             body(vm)
         } finally {
@@ -95,7 +95,7 @@ class RevealStepTest {
     private fun navigator() =
         AppNavigator(
             stacks = AppTab.entries.associateWith { NavBackStack<NavKey>(it.root) },
-            selected = mutableStateOf(AppTab.Today),
+            selected = mutableStateOf(AppTab.Learn),
             tasks = NavBackStack(),
             openWebPage = {},
         ).also { it.open(here) }
@@ -115,9 +115,9 @@ class RevealStepTest {
 
             vm.start(GOAL_ID, first)
             runCurrent()
-            navigator.select(AppTab.Plan)
+            navigator.select(AppTab.Practice)
             vm.visit.end()
-            navigator.select(AppTab.Today)
+            navigator.select(AppTab.Learn)
             marked.complete(Unit)
             runCurrent()
             vm.act(navigator)
@@ -130,16 +130,16 @@ class RevealStepTest {
     @Test
     fun startWithoutAFirstBlockLeadsToTodayOnceWhileTheSetupIsRecreated() {
         val prepared = CompletableDeferred<Unit>()
-        check(prepareToday = { prepared.await() }) { vm ->
+        check(prepareLearn = { prepared.await() }) { vm ->
             val navigator = navigator()
 
-            // A recreation: no frame acts while it marks and reads Today; the next one does.
+            // A recreation: no frame acts while it marks and reads Learn; the next one does.
             vm.start(GOAL_ID, null)
             prepared.complete(Unit)
             runCurrent()
             vm.act(navigator)
 
-            assertEquals(AppRoute.Today, navigator.currentRoute)
+            assertEquals(AppRoute.Learn, navigator.currentRoute)
             assertNull(vm.revealed.value)
         }
     }
@@ -211,7 +211,7 @@ class RevealStepTest {
     @Test
     fun aStopWaitsForTodayBeforeLeadingThereAndKeepsALaterBack() {
         val prepared = CompletableDeferred<Unit>()
-        check(prepareToday = { prepared.await() }) { vm ->
+        check(prepareLearn = { prepared.await() }) { vm ->
             val navigator = navigator()
 
             vm.start(GOAL_ID, first)
@@ -226,7 +226,7 @@ class RevealStepTest {
             assertEquals(lesson, navigator.currentRoute)
             assertFalse(vm.starting)
             navigator.back()
-            assertEquals(AppRoute.Today, navigator.currentRoute)
+            assertEquals(AppRoute.Learn, navigator.currentRoute)
         }
     }
 }

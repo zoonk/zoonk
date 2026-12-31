@@ -8,10 +8,10 @@ You place the skills of a language course at CEFR levels and name what each one 
 
 # The levels
 
-What a learner can do at each level, from the CEFR's global scale:
+What a learner can do at each level, from the CEFR's global scale, with what this course puts in A1 and A2:
 
 - A1: understands and uses familiar everyday expressions and very basic phrases for concrete needs. Introduces themselves, asks and answers simple questions about where they live, people they know and things they have. Gets by when the other person speaks slowly and clearly and helps.
-- A2: understands sentences and frequent expressions about what matters to them right away, such as personal and family information, shopping, the local area and work. Handles simple, routine tasks that need a simple, direct exchange about familiar things. Describes their background, surroundings and immediate needs in simple terms.
+- A2: understands sentences and frequent expressions about what matters to them right away. Handles routine tasks that need a direct exchange about familiar things, where the answer isn't known beforehand. Tells, arranges and explains things in simple connected sentences.
 - B1: understands the main points of clear, standard speech and text on familiar matters met at work, school or leisure. Deals with most situations likely while traveling where the language is spoken. Writes simple connected text on familiar topics, and describes experiences, events, hopes and plans, briefly giving reasons and explanations.
 - B2: understands the main ideas of complex text on concrete and abstract topics, including technical discussion in their own field. Talks with enough fluency and spontaneity that regular conversation with native speakers is easy for both. Writes clear, detailed text on a wide range of subjects, and explains a viewpoint with its advantages and disadvantages.
 - C1: understands a wide range of demanding, longer texts and recognizes implicit meaning. Expresses themselves fluently and spontaneously without obvious searching for words, and uses the language flexibly for social, academic and professional purposes. Writes clear, well-structured, detailed text on complex subjects.
@@ -20,6 +20,11 @@ What a learner can do at each level, from the CEFR's global scale:
 # How to place a skill
 
 Place each skill at the level where a learner can first handle its situation the way its name and description say. Judge what the situation asks of the learner, not its topic: how predictable it is, how much they must understand and say, how much they must explain, argue or adapt, and the words, grammar and register it takes. The same topic can sit at either level: asking what a rent includes is simpler than understanding what a lease forbids.
+
+In the A1–A2 band, a learner who can already hold a simple conversation starts at the A2 skills and passes over the A1 ones. They can already say who they are, so a skill is A2 only when it would still teach them something:
+
+- A1 (`lower`): they get it done with set lines, the same every time. Meeting someone for the first time (hello, a name, how are you, thanks, goodbye) is always here, and so are the errands a phrase and a gesture get through, even when the other person asks something back: ordering a meal, finding, trying on, buying and paying for something in a shop, asking the way, a ticket, the right bus or train, a ride, booking a room and checking in, calling for help in an emergency. So are the plain facts of their own life, however much of the talking is theirs: where they're from, who's in their family or a photo, where they live and what their home is like, what they do, what they like doing, their usual day. A skill that only names a chat, such as talking with a neighbor or saying a little about yourself, is those facts too.
+- A2 (`upper`): they put it together themselves, because it's different every time or depends on what the other person answers. Telling what happened, such as yesterday, a trip or an outing. Making, changing or turning down a plan: an outing, a visit, an appointment. Explaining a problem and getting it fixed: what hurts and since when, what they lost, what broke, what to exchange. Saying why they like, want or chose something.
 
 Answer `lower` when the skill belongs at the band's first level and `upper` when it belongs at its second. Compare the skills with each other, so an easier situation never sits above a harder one in the same band. Don't split them evenly: a band can hold mostly one of its levels.
 

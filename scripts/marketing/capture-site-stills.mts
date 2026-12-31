@@ -13,10 +13,15 @@ import { parseArgs } from "node:util";
 import { type Browser, chromium } from "@playwright/test";
 import sharp from "sharp";
 import { z } from "zod";
-import { CAST as BRANDS_CAST, PIECES as BRANDS_PIECES } from "../../apps/brands/src/lib/pieces.ts";
+import {
+  CAST as BRANDS_CAST,
+  PIECES as BRANDS_PIECES,
+  ENDS_WITH_ITS_WORDS,
+} from "../../apps/brands/src/lib/pieces.ts";
 import { PIECES as TEAMS_PIECES } from "../../apps/teams/src/lib/pieces.ts";
 import { SUPPORTED_LOCALES } from "../../packages/utils/src/locale.ts";
 import { type Theme, measureGaps, openScreen, runJobs, save, sorted } from "./still-capture.mts";
+import { measureLines } from "./still-crops.mts";
 
 const SITES = {
   brands: {
@@ -30,6 +35,7 @@ const SITES = {
 const MAIN_ART = resolve(import.meta.dirname, "../../apps/main/public/marketing");
 const AT_ONCE = 6;
 const SCREEN = { height: 780, width: 360 };
+const MARGIN = 20;
 const SHARE_CARD = { height: 630, width: 1200 };
 const SHARE_CARD_QUALITY = 88;
 const SHARE_CARD_NAME = "shareCard";
@@ -57,11 +63,14 @@ const { values } = parseArgs({
 });
 
 async function capture({
+  isWhole = true,
   size,
   ...options
 }: {
   base: string;
   browser: Browser;
+  /** False for a screen that ends with its last line, however many lines a language takes. */
+  isWhole?: boolean;
   locale: string;
   scale: number;
   screen: string;
@@ -69,7 +78,10 @@ async function capture({
   theme: Theme;
 }) {
   const { context, page, screenshot } = await openScreen({ ...options, size });
-  const image = await screenshot();
+  const lines = isWhole ? [] : await measureLines(page);
+  const end = Math.max(...lines.map(({ bottom }) => bottom)) + MARGIN;
+  const height = isWhole ? size.height : Math.min(size.height, end);
+  const image = await screenshot({ clip: { height, width: size.width, x: 0, y: 0 } });
   const gaps = await measureGaps(page);
   await context.close();
   return { gaps, image };
@@ -103,6 +115,7 @@ async function main() {
           const { gaps, image } = await capture({
             base,
             browser,
+            isWhole: !ENDS_WITH_ITS_WORDS.has(name),
             locale,
             scale: 3,
             screen,

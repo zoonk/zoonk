@@ -3,6 +3,10 @@ import { type Goal, type MasteryState, type Milestone, db } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK, MS_PER_DAY, MS_PER_WEEK, parseLocalDate } from "@zoonk/utils/date";
 import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
+import {
+  getGoalContentLanguage,
+  inLearnerScript,
+} from "../language/reading-script/_utils/learner-script";
 import { getStudyTimeZone } from "../learner/_utils/goal-time-zone";
 import { getLocalDateInstants } from "../learner/_utils/local-time";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
@@ -119,7 +123,10 @@ async function loadTurnaround({
   }
 
   const [skill, memory] = await Promise.all([
-    db.query.skills.findFirst({ columns: { name: true }, where: { id: turnaround.skillId } }),
+    db.query.skills.findFirst({
+      columns: { name: true, targetLanguage: true },
+      where: { id: turnaround.skillId },
+    }),
     db.query.learnerSkills.findFirst({
       columns: { state: true },
       where: { skillId: turnaround.skillId, userId },
@@ -127,7 +134,13 @@ async function loadTurnaround({
   ]);
 
   const state = memory?.state ?? "learning";
-  return { ...turnaround, name: skill?.name ?? "", reason: getReason(state), state };
+
+  const name = await inLearnerScript(skill?.name ?? "", {
+    language: skill?.targetLanguage ?? null,
+    userId,
+  });
+
+  return { ...turnaround, name, reason: getReason(state), state };
 }
 
 function toRecapDays({
@@ -176,11 +189,18 @@ async function loadNextFocus(goal: Goal | null): Promise<{ title: string } | nul
   const items = goal && (await readPathItems(goal.userId, goal.id));
   const next = items?.find((item) => item.status === "todo" && LEARN_KINDS.has(item.kind));
 
-  const lesson = next?.lessonId
+  if (!goal || !next) {
+    return null;
+  }
+
+  const lesson = next.lessonId
     ? await db.query.lessons.findFirst({ columns: { title: true }, where: { id: next.lessonId } })
     : null;
 
-  return next ? { title: lesson?.title ?? next.title } : null;
+  return inLearnerScript(
+    { title: lesson?.title ?? next.title },
+    { language: getGoalContentLanguage(goal), userId: goal.userId },
+  );
 }
 
 /** Before Sunday, default to last week; new learners use their first week, marked not ready until Sunday. */

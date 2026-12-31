@@ -10,7 +10,9 @@ struct LessonScenarioTests {
   @Test(arguments: try! LessonScenario.all())
   func playsAsOnTheWeb(_ scenario: LessonScenario) throws {
     var states = [
-      LessonPlayerState(lessonId: "lesson", steps: scenario.steps, hasMap: scenario.hasMap)
+      LessonPlayerState(
+        lessonId: "lesson", steps: scenario.steps, openers: scenario.openers ?? [],
+        hasMap: scenario.hasMap, targetLanguage: scenario.targetLanguage)
     ]
     var expected = [scenario.opens]
     #expect(differences(states[0].shown, scenario.opens) == [], "as the lesson opens")
@@ -24,7 +26,7 @@ struct LessonScenarioTests {
       #expect(
         differences(state.shown, shown) == [], "after move \(index + 1), \(move.action.type)")
       if let restarted = move.restarted {
-        let here = scenario.steps.map(\.id).filter {
+        let here = ((scenario.openers ?? []) + scenario.steps).map(\.id).filter {
           state.rounds[$0, default: 0] != states[move.from].rounds[$0, default: 0]
         }
         #expect(here == restarted, "restarted by move \(index + 1), \(move.action.type)")
@@ -119,6 +121,8 @@ struct LessonScenario: Decodable, Sendable, CustomTestStringConvertible {
 
   let title: String
   let hasMap: Bool
+  let openers: [LessonStep]?
+  let targetLanguage: String?
   let opens: [String: JSONValue]
   let steps: [LessonStep]
   let moves: [Move]
@@ -216,6 +220,7 @@ extension LessonPlayerState {
       "helped": .array(lessonOrder.filter(helped.contains).map(JSONValue.string)),
       "hyperdriveStreak": (phase == .feedback ? step.flatMap { hyperdriveStreak(for: $0.id) } : nil)
         .map { .number(Double($0)) } ?? .null,
+      "isStruggling": .bool(isStruggling),
       "notice": notice.map { .string("\($0)") } ?? .null,
       "phase": .string("\(phase)"),
       "position": step == nil ? .null : .number(Double(position)),
@@ -230,7 +235,6 @@ extension LessonPlayerState {
       "shownAnswer": step == nil ? .null : inView.currentAnswer?.json ?? .null,
       "shownResult": step == nil ? .null : inView.currentResult?.json ?? .null,
       "skippedWritingStepIds": .array(skippedWritingStepIds.map(JSONValue.string)),
-      "struggleOffer": struggleOffer.map { .string($0.id) } ?? .null,
       "tryAgain": .bool(missedTry != nil),
       "unavailableStepIds": .array(
         unavailableStepIds.filter { !queue.contains($0) }.map(JSONValue.string)),

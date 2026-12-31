@@ -2,9 +2,8 @@
 
 import { type EssayDraft } from "@zoonk/core/exams/essays/essay-contract";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
-import { afterPageLoad } from "@zoonk/utils/after-page-load";
 import { useExtracted } from "next-intl";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { TaskHeaderTitle } from "../_components/task-header";
 import { TaskActions } from "../_components/task-layout";
 import { TaskStudyBlockSkipItem } from "../session/study-block-skip-menu";
@@ -109,9 +108,7 @@ export function WritingScreen({
   const latest = results[0];
   const closed = essay.status === "completed" || essay.status === "skipped";
 
-  useEffect(() => {
-    void afterPageLoad().then(() => resultScreen.load());
-  }, []);
+  resultScreen.useLoadAfterPage();
 
   const edit =
     latest && essay.status !== "skipped"

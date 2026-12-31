@@ -1,0 +1,117 @@
+package com.zoonk.android.feature.stages
+
+import android.content.res.Resources
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
+import com.zoonk.android.R
+import com.zoonk.android.feature.onboarding.Choice
+import com.zoonk.android.feature.onboarding.ChoiceList
+import com.zoonk.android.feature.onboarding.SavingChoiceList
+import com.zoonk.android.ui.components.InlineFailure
+import com.zoonk.android.ui.components.TitledSheet
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.varietyNameInSentence
+import com.zoonk.api.models.ReadingScript
+import com.zoonk.api.models.RegionChoice
+import com.zoonk.api.models.ScriptChoice
+import java.util.Locale
+
+/** A language goal's country, null until the learner chooses one, among those its language lists. */
+@Immutable
+data class Variety(
+    val language: String,
+    val region: String?,
+    val choices: List<RegionChoice>,
+) {
+    val taughtRegion: String? get() = choices.firstOrNull { it.taught }?.code
+}
+
+/** Says that only the buddy and practice calls follow a country other than the one lessons teach. */
+fun varietyNote(
+    resources: Resources,
+    locale: Locale,
+    language: String,
+    region: String?,
+    taughtRegion: String?,
+): String? {
+    if (region == null || taughtRegion == null || region == taughtRegion) return null
+    return resources.getString(
+        R.string.onboarding_variety_note,
+        varietyNameInSentence(language, region, locale),
+        varietyNameInSentence(language, taughtRegion, locale),
+    )
+}
+
+/** The countries to choose from, "No preference" first; choosing one saves it. */
+@Composable
+fun VarietySheet(
+    variety: Variety,
+    onDismiss: () -> Unit,
+    onPick: (String?) -> Unit,
+    pending: Boolean = false,
+    failed: Boolean = false,
+) {
+    val title = stringResource(R.string.onboarding_variety_title)
+    val locale = currentLocale()
+    val note = varietyNote(LocalResources.current, locale, variety.language, variety.region, variety.taughtRegion)
+    val choices =
+        listOf(Choice(NO_REGION, stringResource(R.string.onboarding_variety_none))) +
+            variety.choices.map { Choice(it.code, it.name) }
+
+    TitledSheet(
+        title,
+        onDismiss,
+        line =
+            note ?: stringResource(
+                R.string.onboarding_variety_description,
+                varietyNameInSentence(variety.language, variety.taughtRegion, locale),
+            ),
+    ) {
+        // A language's countries run past the screen, so the error shows up here, where the learner is reading.
+        if (failed) {
+            InlineFailure(stringResource(R.string.onboarding_save_failed))
+        }
+        SavingChoiceList(
+            choices = choices,
+            value = variety.region ?: NO_REGION,
+            label = title,
+            pending = pending,
+            onDismiss = onDismiss,
+            onPick = { onPick(it.ifEmpty { null }) },
+        )
+    }
+}
+
+/** The alphabets a language is read in, each a greeting written its way (Здраво, Zdravo); the one being saved stays busy. */
+@Composable
+fun ReadingScriptList(
+    choices: List<ScriptChoice>,
+    selected: ReadingScript?,
+    onPick: (ReadingScript) -> Unit,
+    pending: Boolean,
+) {
+    var picked by rememberSaveable { mutableStateOf<ReadingScript?>(null) }
+
+    ChoiceList(
+        choices = choices.map { Choice(it.code, it.sample, description = it.name) },
+        value = selected,
+        label = stringResource(R.string.language_reading_script),
+        readOnly = pending,
+        busyValue = picked.takeIf { pending },
+        onChange = {
+            if (it != selected) {
+                picked = it
+                onPick(it)
+            }
+        },
+    )
+}
+
+/** "No preference" in the list, sent as null. */
+private const val NO_REGION = ""

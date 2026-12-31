@@ -120,7 +120,7 @@ describe("Sentry in the browser", () => {
   it("sends nothing while the learner is offline, when the failure is their connection", async () => {
     const sentry = await loadModule();
 
-    vi.stubGlobal("location", { pathname: "/today" });
+    vi.stubGlobal("location", { pathname: "/learn" });
     vi.stubGlobal("navigator", { onLine: false });
     sentry.reportShownFailure("a change that didn't save");
     await settle();

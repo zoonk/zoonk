@@ -8,7 +8,7 @@ export async function loadUnshownCertificates(userId: string): Promise<OwnedCert
   const rows = await db.query.certificates.findMany({
     ...CERTIFICATE_FACTS_INCLUDE,
     orderBy: { createdAt: "asc" },
-    where: { shownAt: { isNull: true }, userId },
+    where: { completedOn: { isNotNull: true }, shownAt: { isNull: true }, userId },
   });
 
   return rows.map((row) => toOwnedCertificateFacts(row));

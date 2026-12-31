@@ -28,11 +28,7 @@ function toInput(
   { lesson, writer }: LanguageLessonCheckInput,
   ...problems: { screen: number | null; text: string }[]
 ): LanguageLessonFixInput {
-  const screens = listLanguageReviewScreens({
-    content: lesson,
-    learnerLanguage: writer.learnerLanguage,
-    targetLanguage: writer.targetLanguage,
-  });
+  const screens = listLanguageReviewScreens({ content: lesson, place: writer });
 
   return {
     ...writer,

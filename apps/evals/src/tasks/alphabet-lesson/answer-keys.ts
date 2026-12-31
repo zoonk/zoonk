@@ -1,13 +1,13 @@
 import { answerKeyEvidence } from "@/lib/answer-key-evidence";
 import { type PublishedAlphabetLesson } from "@zoonk/ai/tasks/language/alphabet-lesson";
-import { buildAlphabetLessonSteps } from "@zoonk/core/library/language/alphabet/alphabet-lesson-steps";
+import { buildReadingLessonSteps } from "@zoonk/core/library/language/reading/reading-lesson-steps";
 
 export function alphabetAnswerKeys({
   lesson,
-  steps = buildAlphabetLessonSteps({ audioUrls: new Map(), content: lesson }),
+  steps = buildReadingLessonSteps({ audioUrls: new Map(), content: lesson }),
 }: {
   lesson: PublishedAlphabetLesson;
-  steps?: ReturnType<typeof buildAlphabetLessonSteps>;
+  steps?: ReturnType<typeof buildReadingLessonSteps>;
 }) {
   return answerKeyEvidence((label) => ({
     lesson,

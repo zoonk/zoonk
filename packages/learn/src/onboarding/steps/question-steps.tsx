@@ -18,12 +18,14 @@ type StepProps = { onAnswer: (input: OnboardingAnswer) => void; pending: boolean
 export function LevelStep({
   initialLevel = null,
   instrument = null,
+  isLanguage,
   onAnswer,
   pending,
   testMinutes,
 }: StepProps & {
   initialLevel?: LevelChoice | null;
   instrument?: PlayedInstrument;
+  isLanguage: boolean;
   testMinutes: number;
 }) {
   const t = useExtracted();
@@ -41,6 +43,7 @@ export function LevelStep({
     >
       <LevelChoiceList
         instrument={instrument}
+        isLanguage={isLanguage}
         onChange={setLevel}
         readOnly={pending}
         testMinutes={testMinutes}
@@ -59,19 +62,28 @@ function toTextAnswer(value: string | null): OnboardingAnswer {
 function useExamTargetCopy(question: ExamTarget) {
   const t = useExtracted();
 
-  const copy: Record<ExamTarget, Record<"label" | "title", string> & { placeholder?: string }> = {
+  const aim = t("This tells me what your plan should aim for.");
+
+  const copy: Record<
+    ExamTarget,
+    Record<"reason" | "title", string> & { placeholder?: string; skipLabel?: string }
+  > = {
     admission: {
-      label: t("Your target"),
       placeholder: t("E.g., medicine, 750 points"),
+      reason: aim,
       title: t("Which course and score are you aiming for?"),
     },
-    position: { label: t("Position"), title: t("Which position are you applying for?") },
+    position: {
+      reason: t("Each position has its own exam, so I need yours to build your plan."),
+      skipLabel: t("I don’t know yet"),
+      title: t("Which position are you applying for?"),
+    },
     score: {
-      label: t("Your target"),
       placeholder: t({
         description: "An example score: a band is an IELTS-style score.",
         message: "E.g., band 7, 100 points",
       }),
+      reason: aim,
       title: t("What score do you need?"),
     },
   };
@@ -94,10 +106,13 @@ export function TextStep({
       onContinue={() => onAnswer(toTextAnswer(value.trim()))}
       onSkip={() => onAnswer(toTextAnswer(null))}
       pending={pending}
+      reason={copy.reason}
+      skipLabel={copy.skipLabel}
       title={copy.title}
     >
       <TextField
-        label={copy.label}
+        hideLabel
+        label={copy.title}
         onChange={setValue}
         placeholder={copy.placeholder}
         value={value}

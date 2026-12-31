@@ -36,19 +36,17 @@
 
 @utility forced-fill {
   @media (forced-colors: active) {
-    /* An id's weight, over the state's own hover and contrast styles. */
+    /* An id's weight, over the state's own hover and contrast styles. What's inside takes the two properties in `base.css`. */
     &:not(#_) {
+      --forced-ink: currentColor;
+      --forced-fill: transparent;
+
       outline-offset: 2px;
       border-color: Highlight;
       background-color: Highlight;
       box-shadow: none;
       color: HighlightText;
       forced-color-adjust: none;
-    }
-
-    &:not(#_) * {
-      background-color: transparent;
-      color: inherit;
     }
   }
 }
@@ -156,7 +154,7 @@
   }
 
   @media (width >= 35rem) and (height >= 480px) and (orientation: landscape) and (pointer: coarse) {
-    &:where(:has(.question-pages[data-fills-page]:not([hidden] *, [data-screen-hidden] *)) *) {
+    :where(:has(.question-pages[data-fills-page]:not([hidden] *, [data-screen-hidden] *))) & {
       @slot;
     }
   }
@@ -265,6 +263,7 @@
   --color-kind-mock: var(--kind-mock);
   --color-kind-conversation: var(--kind-conversation);
   --color-kind-mind-map: var(--kind-mind-map);
+  --color-trickster: var(--trickster);
   --color-subject: var(--subject);
   --color-subject-text: var(--subject-text);
   --color-subject-tint: var(--subject-tint);
@@ -375,6 +374,9 @@
   --animate-spark: spark var(--transition-duration-burst) var(--ease-out) forwards;
   --animate-draw: draw var(--transition-duration-base) var(--ease-out) backwards;
   --animate-dip: dip var(--transition-duration-base) var(--ease-out);
+  /* The frames the buddy's hop is off the ground (`BUDDY_ACTS`): the road moves on under it. */
+  --animate-travel: travel calc(10 * var(--transition-duration-frame)) var(--ease-swing)
+    calc(5 * var(--transition-duration-frame)) both;
 }
 
 @utility task-header-row {
@@ -465,13 +467,17 @@
  */
 @utility person-marks {
   --person: --spacing(6);
+  --row-icon: --spacing(4);
 
   &:has([data-slot="list-row-description"]):not(:has([data-slot="list-row-icon"])) {
     --person: --spacing(8);
   }
 
-  & [data-slot="list-row-leading"] [data-slot="avatar"],
-  &:has([data-slot="list-row-leading"] [data-slot="avatar"]) [data-slot="list-row-icon"] {
+  &:has([data-slot="list-row-leading"] [data-slot="avatar"]) {
+    --row-icon: var(--person);
+  }
+
+  & [data-slot="list-row-leading"] [data-slot="avatar"] {
     width: var(--person);
     height: var(--person);
   }
@@ -505,7 +511,7 @@
           &:has(> [data-size^="icon"]) {
             gap: 4px;
 
-            & > .contents > :is([data-size^="icon"], [data-slot="question-ask"]) {
+            & > .contents > :is([data-size^="icon"], .question-ask) {
               width: 44px;
             }
 
@@ -573,16 +579,16 @@
           min-height: 44px;
         }
 
-        & > [data-enter]:has(> [data-slot="key-hint"]) {
+        & > [data-enter] {
           & > [data-slot="key-hint"] {
             display: none;
+
+            & ~ [data-slot="busy-spinner"] {
+              display: flex;
+            }
           }
 
-          & > [data-slot="busy-spinner"] {
-            display: flex;
-          }
-
-          &:is([aria-busy="true"], [data-held], :has([data-busy])) > [data-slot="busy-content"] {
+          &:is([aria-busy="true"], [data-held], :has([data-busy])) > .busy-content {
             opacity: 0;
           }
         }
@@ -649,7 +655,7 @@
       > .contents > [data-size^="icon"]
     ),
     &[data-stack-secondary] {
-      & > [data-slot="bottom-bar-secondary"]:not(:empty) {
+      & > .bar-secondary:not(:empty) {
         display: flex;
         width: 100%;
         flex-direction: column;
@@ -792,16 +798,29 @@
 }
 
 /*
- * A big title's word can be wider than a phone's column in German, Polish or Turkish
- * ("Prüfungsvorbereitung"). Only long words hyphenate, by the page's `lang`, so a title that fits
- * keeps its words whole. A browser without the language's hyphenation (Turkish in some) still fits
- * the word because big titles step down a size on the narrowest phones; a word longer than that
- * breaks at the column rather than running off the screen.
+ * `hyphens: auto` alone splits any word at a line's end ("pla-no"), so only a word long enough to be
+ * wider than its line may hyphenate, by the page's `lang`: from 17 letters in a title
+ * ("Prüfungsvorbereitung"), from 10 in a narrow box. Safari 26 reads only the `-webkit-` limits. Text
+ * enlarged to about 200% leaves a phone under 15rem, where a title's line is as short as a box's.
  */
+@utility narrow-words {
+  hyphens: auto;
+  -webkit-hyphenate-limit-before: 4;
+  -webkit-hyphenate-limit-after: 4;
+  hyphenate-limit-chars: 10 4 4;
+  overflow-wrap: break-word;
+}
+
 @utility long-words {
   hyphens: auto;
-  hyphenate-limit-chars: 14 6 5;
+  -webkit-hyphenate-limit-before: 7;
+  -webkit-hyphenate-limit-after: 7;
+  hyphenate-limit-chars: 17 7 7;
   overflow-wrap: break-word;
+
+  @media (width < 15rem) {
+    @apply narrow-words;
+  }
 }
 
 @utility text-display {

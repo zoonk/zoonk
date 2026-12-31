@@ -51,7 +51,7 @@ import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.goalErrorMessage
-import com.zoonk.android.feature.plan.varietyNote
+import com.zoonk.android.feature.stages.varietyNote
 import com.zoonk.android.feature.subscription.SubscribeGate
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
@@ -277,7 +277,7 @@ private fun CourseImage(imageUrl: String?) {
     }
 }
 
-/** The test screen starts it from its own button, as it does from Today. */
+/** The test screen starts it from its own button, as it does from Learn. */
 @Composable
 private fun ChapterTestOffer(
     offer: TutorToolOfferChapterTest,
@@ -356,7 +356,7 @@ private fun EssayOffer(
         title = offer.subject,
         description =
             if (lessons == null) {
-                stringResource(R.string.tutor_offer_essay_final_weeks)
+                stringResource(R.string.tutor_offer_essay_any_time)
             } else {
                 pluralStringResource(R.plurals.tutor_offer_essay_lessons, lessons, lessons)
             },

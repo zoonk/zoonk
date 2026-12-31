@@ -41,7 +41,7 @@ struct LevelCheckOfferCard: View {
           if let level = offer.level {
             Text(verbatim: PlacementTestCopy.testOut(level))
           } else {
-            Text("Take the test", tableName: "Today")
+            Text("Take the test", tableName: "Home")
           }
         }
         .buttonStyle(.outline)

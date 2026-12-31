@@ -36,6 +36,7 @@ import {
   GoalAudienceChoice,
   GoalKind,
   GoalStatus,
+  InterestVerb,
   ItemFormat,
   ItemSetKind,
   LanguageConversationKind,
@@ -67,6 +68,10 @@ import {
   MistakeStatus,
   NewsletterSource,
   OnboardingDraftStatus,
+  OpeningEmployment,
+  OpeningPayPeriod,
+  OpeningSection,
+  OpeningWorkMode,
   PageRequestKind,
   PageRequestState,
   PlanChangeStatus,
@@ -78,8 +83,11 @@ import {
   PracticeSide,
   ProfileAnswerOutcome,
   ProfileQuestion,
+  ProfileRoleKind,
   PushPlatform,
   ReadingScript,
+  ReportOutcome,
+  ReportReason,
   ResearchUploadReason,
   SavedMindMapKind,
   SayingSource,
@@ -138,6 +146,10 @@ export const brandSiteState = pgEnum("BrandSiteState", [
 export const brandClaimProof = pgEnum("BrandClaimProof", BrandClaimProof);
 export const brandClaimOutcome = pgEnum("BrandClaimOutcome", BrandClaimOutcome);
 export const brandOpeningStatus = pgEnum("BrandOpeningStatus", BrandOpeningStatus);
+export const openingEmployment = pgEnum("OpeningEmployment", OpeningEmployment);
+export const openingPayPeriod = pgEnum("OpeningPayPeriod", OpeningPayPeriod);
+export const openingSection = pgEnum("OpeningSection", OpeningSection);
+export const openingWorkMode = pgEnum("OpeningWorkMode", OpeningWorkMode);
 export const brandDocumentOrigin = pgEnum("BrandDocumentOrigin", BrandDocumentOrigin);
 export const brandDocumentAudience = pgEnum("BrandDocumentAudience", BrandDocumentAudience);
 export const brandDocumentTopic = pgEnum("BrandDocumentTopic", BrandDocumentTopic);
@@ -193,9 +205,12 @@ export const followUpKind = namedEnum("FollowUpKind", FollowUpKind, {
   classifyMistakeCause: "classify_mistake_cause",
   drawTutorFigure: "draw_tutor_figure",
   endWebPlusBesideStore: "end_web_plus_beside_store",
+  expirePersonPage: "expire_person_page",
   findMistakePattern: "find_mistake_pattern",
+  findRoleBrands: "find_role_brands",
   gradeMockEssays: "grade_mock_essays",
   judgeGoalAudience: "judge_goal_audience",
+  keepGooglePhoto: "keep_google_photo",
   makeChapterMindMap: "make_chapter_mind_map",
   makeMindMap: "make_mind_map",
   placeExamSkills: "place_exam_skills",
@@ -400,3 +415,7 @@ export const teamsTopicsKind = namedEnum("TeamsTopicsKind", TeamsTopicsKind, {
   hardPractice: "hard_practice",
 });
 export const teamsHistoryBy = pgEnum("TeamsHistoryBy", TeamsHistoryBy);
+export const profileRoleKind = pgEnum("ProfileRoleKind", ProfileRoleKind);
+export const interestVerb = pgEnum("InterestVerb", InterestVerb);
+export const reportReason = pgEnum("ReportReason", ReportReason);
+export const reportOutcome = pgEnum("ReportOutcome", ReportOutcome);

@@ -5,6 +5,7 @@ import {
   type DrawingShape,
   drawingBookSchema,
 } from "./drawing-contract";
+import { PLACE_LINE, linePlaces } from "./line-places";
 import { markHandles } from "./mark-handles";
 import { type Stage } from "./page/open-stage";
 import { type FlatPicture, type FlatShape } from "./page/scripts/flat-picture";
@@ -116,7 +117,7 @@ function createPainter() {
     );
   };
 
-  return { colors: colors.items, toShape };
+  return { addColor: colors.put, colors: colors.items, toShape };
 }
 
 function toMoves(
@@ -149,7 +150,7 @@ export async function packDrawing({
   const entries = Object.entries(drawing.places);
   const placeOf = new Map(entries.map(([key], index) => [key, index]));
   const flat = await stage.flatten(drawing.pictures);
-  const { colors, toShape } = createPainter();
+  const { addColor, colors, toShape } = createPainter();
   const shapes = shelf<DrawingShape>();
   const touched = new Set(entries.flatMap(([, { moves }]) => moves.map(({ id }) => id)));
 
@@ -162,6 +163,8 @@ export async function packDrawing({
       touched.has(id) ? [{ ...area, id }] : [],
     ),
   }));
+
+  const line = addColor(PLACE_LINE);
 
   const book = drawingBookSchema.parse({
     colors,
@@ -179,7 +182,12 @@ export async function packDrawing({
       moves: toMoves(place, placeOf),
       picture: place.picture,
     })),
-    shapes: markHandles({ colors, shapes: shapes.items, touched }),
+    shapes: linePlaces({
+      colors,
+      line,
+      shapes: markHandles({ colors, shapes: shapes.items, touched }),
+      touched,
+    }),
     width: PANEL.width,
   });
 

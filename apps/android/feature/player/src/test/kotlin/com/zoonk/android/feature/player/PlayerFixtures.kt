@@ -40,7 +40,7 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContentSketchFieldsConstr
 import com.zoonk.api.models.PlayableLibraryStepExplanationContentExampleLineSlot as ExampleLineSlot
 
 /** The learner's buddy, as every lesson has one: its ask holds the bar's end. */
-val testTutor = LessonTutor(TutorIdentity("Sam", BuddyLook())) { _, _, _, _, _ -> }
+val testTutor = LessonTutor(TutorIdentity("Sam", BuddyLook())) { _, _, _ -> }
 
 /** The player with [lesson] open, for a test that reads its state rather than its screens. */
 @OptIn(ExperimentalCoroutinesApi::class)

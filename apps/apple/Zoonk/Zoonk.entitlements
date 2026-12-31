@@ -10,7 +10,9 @@
 	<string>development</string>
 	<key>com.apple.developer.associated-domains</key>
 	<array>
+		<string>applinks:zoonk.com</string>
 		<string>applinks:www.zoonk.com</string>
+		<string>webcredentials:api.zoonk.com</string>
 	</array>
 </dict>
 </plist>

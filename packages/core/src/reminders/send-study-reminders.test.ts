@@ -111,8 +111,12 @@ describe("claiming a study reminder", () => {
     ).resolves.toBeNull();
   });
 
-  it("claims a due learner's day once and marks it processed", async () => {
+  it("claims a due learner's day once and marks it processed, not as the learner's own change", async () => {
     const { user } = await learnerWithReminder();
+
+    const { updatedAt } = foundRow(
+      await db.query.studyReminders.findFirst({ where: { userId: user.id } }),
+    );
 
     await expect(claimStudyReminder({ now: AT_SEVEN_TEN, userId: user.id })).resolves.toStrictEqual(
       { ...CLAIM, status: "claimed" },
@@ -124,7 +128,7 @@ describe("claiming a study reminder", () => {
 
     await expect(
       db.query.studyReminders.findFirst({ where: { userId: user.id } }).then(foundRow),
-    ).resolves.toMatchObject({ processedOn: TODAY });
+    ).resolves.toMatchObject({ processedOn: TODAY, updatedAt });
   });
 
   it("claims a due day while other requests hold every database connection but one", async () => {
@@ -358,7 +362,7 @@ describe("reading a study reminder's delivery", () => {
       userId: user.id,
     });
 
-    const otherPlan = await planFixture({ goalId: other.id, inputsKey: "stages:reminder" });
+    const otherPlan = await planFixture({ goalId: other.id, inputsKey: "stages:3:reminder" });
     await planItemFixture({ lessonId: first.id, planId: otherPlan.id, titleSnapshot: first.title });
 
     const startedAt = new Date(AT_SEVEN_TEN.getTime() - 40 * MS_PER_MINUTE);

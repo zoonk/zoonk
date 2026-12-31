@@ -7,7 +7,7 @@ import com.zoonk.api.models.GoalMissionOpens
 import com.zoonk.api.models.StudyMission
 import java.util.UUID
 
-/** One of the day's missions, as Today lists them and a story celebrates them. */
+/** One of the day's missions, as Learn lists them and a story celebrates them. */
 @Immutable
 data class DayMission(
     val kind: StudyMission.Kind,

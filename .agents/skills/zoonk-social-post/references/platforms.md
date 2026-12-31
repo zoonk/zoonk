@@ -10,10 +10,11 @@ What each platform needs, with where each claim comes from. Studies here are obs
 
 ## X
 
-- **Short wins:** the posts that travel are a sentence or so, with no hashtags.
+- **Short, in one post, never a thread:** a launch travels best in a sentence or so, with no hashtags, and an [engineering post](engineering-posts.md#what-it-says) has its own limit, with the detail in its pictures.
+- **Being passed on counts most.** In the ranking weights X publishes, someone copying a post's link counts far more than anything else, then a quote, a reply or a direct message; a repost or a like counts little, and "not interested" weighs heavily against it ([X's code](https://github.com/xai-org/x-algorithm/blob/main/home-mixer/params/param.rs)). So write what someone would send to a friend, never bait for a reaction.
 - **Launches carry a product video.**
 - **The link goes in the post.** X says it doesn't penalize them ([Axios](https://www.axios.com/newsletters/axios-media-trends-a6e42ba0-ae85-11f0-87d6-3dbac628b68f)), but they can get less engagement ([Buffer](https://buffer.com/resources/links-on-x/)), so measure clicks as well as views.
-- **Formats:** text gets the most engagement, then video, then images ([Buffer](https://buffer.com/resources/links-on-x/)). A thread of replies, one feature each, keeps the lead post short.
+- **Formats:** text gets the most engagement, then video, then images ([Buffer](https://buffer.com/resources/links-on-x/)). A post holds up to 20 photos ([X](https://docs.x.com/x-api/posts/create-post)). Two or more show as a row to swipe, which crops the ones wider than about 1.18:1.
 
 ## LinkedIn
 
@@ -35,4 +36,4 @@ What each platform needs, with where each claim comes from. Studies here are obs
 
 ## Not established
 
-Best posting times and cadence for Zoonk's two audiences, ideal video length, ideal slide count, and whether music helps a carousel. Decide these from Zoonk's own results, recorded in each campaign's posts files.
+Best posting times and cadence for Zoonk's two audiences, ideal video length, ideal slide count, and whether music helps a carousel. Decide these from Zoonk's own results, recorded under each post in the marketing repository.

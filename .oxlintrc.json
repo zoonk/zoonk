@@ -201,6 +201,8 @@
     "zoonk/caller-slot-wins": "error",
     "zoonk/disable-reason": "error",
     "zoonk/focus-visible-outline-style": "error",
+    "zoonk/main-action-in-bar": "error",
+    "zoonk/no-bare-hyphens": "error",
     "zoonk/no-dynamic-translation-key": "error",
     "zoonk/no-effect-navigation": "error",
     "zoonk/no-get-extracted-in-promise": "error",
@@ -273,13 +275,17 @@
         "apps/admin/src/**",
         "apps/brands/src/**",
         "apps/main/src/**",
+        "apps/people/src/**",
         "apps/sites/src/**",
         "apps/teams/src/**",
         "packages/learner-web/src/**"
       ],
       "rules": { "zoonk/app-link": "error" }
     },
-    { "files": ["apps/admin/src/components/link.tsx"], "rules": { "zoonk/app-link": "off" } },
+    {
+      "files": ["apps/admin/src/components/link.tsx", "apps/people/src/components/page-link.tsx"],
+      "rules": { "zoonk/app-link": "off" }
+    },
     { "files": ["apps/admin/src/data/**"], "rules": { "zoonk/admin-read": "error" } },
     { "files": ["apps/admin/src/data/*/_utils/**"], "rules": { "zoonk/admin-read": "off" } },
     { "files": ["packages/ai/**/*.test.ts"], "rules": { "zoonk/no-prompt-wording": "error" } },
@@ -614,6 +620,7 @@
         "packages/learner-web/**/*.tsx",
         "apps/api/**/*.tsx",
         "apps/brands/**/*.tsx",
+        "apps/people/**/*.tsx",
         "apps/teams/**/*.tsx"
       ],
       "rules": { "zoonk/no-hardcoded-aria-label": "error" }
@@ -627,6 +634,7 @@
         "apps/api/src/**",
         "apps/brands/src/**",
         "apps/main/src/**",
+        "apps/people/src/**",
         "apps/teams/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
@@ -643,6 +651,7 @@
         "apps/api/src/**",
         "apps/brands/src/**",
         "apps/main/src/**",
+        "apps/people/src/**",
         "apps/teams/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
@@ -661,6 +670,7 @@
         "apps/api/src/**",
         "apps/brands/src/**",
         "apps/main/src/**",
+        "apps/people/src/**",
         "apps/teams/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
@@ -884,6 +894,7 @@
       "files": [
         "apps/brands/**",
         "apps/main/**",
+        "apps/people/**",
         "apps/teams/**",
         "packages/editor/**",
         "packages/learner-web/**",
@@ -897,6 +908,20 @@
     { "files": ["packages/ui/src/**"], "rules": { "zoonk/no-page-top-spacing": "off" } },
     {
       "files": [
+        "apps/blog/**",
+        "apps/brands/**",
+        "apps/evals/**",
+        "apps/main/src/components/marketing/**",
+        "apps/main/src/components/pricing/**",
+        "apps/main/src/components/public/**",
+        "apps/playground/**",
+        "apps/teams/**",
+        "scripts/marketing/**"
+      ],
+      "rules": { "zoonk/main-action-in-bar": "off" }
+    },
+    {
+      "files": [
         "packages/ui/src/**",
         "packages/oxlint-plugin/**",
         "scripts/verify/lint-rules.test.mts"
@@ -907,6 +932,7 @@
       "files": [
         "apps/brands/src/**",
         "apps/main/src/**",
+        "apps/people/src/**",
         "apps/teams/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",

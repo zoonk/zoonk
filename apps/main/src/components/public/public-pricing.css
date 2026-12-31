@@ -93,7 +93,7 @@
 
   & span {
     font-weight: 450;
-    color: var(--st-accent);
+    color: var(--forced-ink, var(--st-accent));
   }
 }
 

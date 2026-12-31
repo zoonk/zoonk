@@ -117,7 +117,7 @@
     <!-- Link to the policy on Plus's usage limits, which stop bots and automated tools. Not copyright fair use. -->
     <string name="subscription_answer_fair_use">Read our fair use policy</string>
     <string name="subscription_question_cancel">What happens if I cancel?</string>
-    <string name="subscription_answer_cancel">You keep Plus until the end of the period you already paid for. Then you’re back to free, and your goals and progress stay with you.</string>
+    <string name="subscription_answer_cancel">You keep Plus until the end of the period you already paid for. Then you’re back to free, and your goals, your progress and your page at zoonk.com stay with you.</string>
     <string name="subscription_question_refund">Can I get a refund?</string>
     <string name="subscription_answer_refund">Google Play handles refunds for Plus bought there: ask for one in Google Play. If you subscribed on our website, write to us at hello@zoonk.com and we’ll look into it.</string>
     <!-- On the subscription page, labels Plus bought in Google Play, where it's managed. -->
@@ -152,4 +152,8 @@
     <!-- On the subscription page, labels Plus that Zoonk added to the learner's account for free. -->
     <string name="subscription_added_by_zoonk">Added by Zoonk</string>
     <string name="subscription_write_to_us">Write to us</string>
+    <!-- A benefit of Plus: a page about them at an address of their own. “name” stands for the person’s name in the address; “.zoonk.me” never changes. -->
+    <!-- A benefit of Plus: tests of what somebody knows. Passing one puts a check mark beside that skill on their page. -->
+    <string name="subscription_benefit_tests">Skill tests, with a check on your page when you pass</string>
+    <string name="subscription_benefit_page">Your own page at name.zoonk.me</string>
 </resources>

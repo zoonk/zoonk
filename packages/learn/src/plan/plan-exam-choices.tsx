@@ -7,7 +7,7 @@ import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { SignpostIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useTransition } from "react";
-import { PageSectionTitle } from "../_components/page";
+import { PageSection, PageSectionTitle } from "../_components/page";
 import { useChangeSaveFailed } from "../_components/save-error";
 import { SelectRow } from "../_components/select-row";
 import {
@@ -117,7 +117,7 @@ function ManyOptionsChoice({ choice }: { choice: ExamChoiceView }) {
   const { choose, isPending } = useExamChoice();
 
   return (
-    <section aria-labelledby={labelId} className="flex flex-col gap-2">
+    <PageSection aria-labelledby={labelId}>
       <PageSectionTitle id={labelId}>{choice.group}</PageSectionTitle>
 
       <div className="flex flex-col gap-3">
@@ -130,7 +130,7 @@ function ManyOptionsChoice({ choice }: { choice: ExamChoiceView }) {
           editor
         />
       </div>
-    </section>
+    </PageSection>
   );
 }
 

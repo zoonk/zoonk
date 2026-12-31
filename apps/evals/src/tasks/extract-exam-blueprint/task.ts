@@ -110,6 +110,9 @@ type WrittenTask = {
   grading?: WrittenGrading | null;
   handwritten?: boolean | null;
   lines?: number | null;
+  maxWords?: number | null;
+  minLines?: number | null;
+  minWords?: number | null;
   points?: number | null;
   subjects?: string[] | null;
 };
@@ -553,6 +556,9 @@ function hasWrittenTask({ fact, reading }: { fact: WrittenTaskFact; reading: Rea
       (task) =>
         sameValue(fact.count, task.count) &&
         sameValue(fact.lines, task.lines) &&
+        sameValue(fact.minLines, task.minLines) &&
+        sameValue(fact.minWords, task.minWords) &&
+        sameValue(fact.maxWords, task.maxWords) &&
         sameValue(fact.points, task.points) &&
         sameValue(fact.handwritten, task.handwritten) &&
         hasGrading(fact, task) &&

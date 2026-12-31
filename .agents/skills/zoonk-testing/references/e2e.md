@@ -6,7 +6,7 @@ Use the owning app's existing Playwright fixtures and `apps/<app>/e2e/` tests. E
 
 E2E is our most expensive test: a build, a browser, servers, a database and seeded learners for every test, on every push, and it breaks whenever the product changes. A Playwright test earns its place only by guarding a risk:
 
-- **Impact:** if this broke and no test caught it, would it be a big deal for learners? Big deals: a learner can't sign in, get from a goal to a plan, open Today, start or finish a session, lesson or mock, make a call, ask the buddy or subscribe; loses progress, answers or data; is charged wrongly or loses paid access; sees someone else's data or hits a security hole; or AI spend starts without their click.
+- **Impact:** if this broke and no test caught it, would it be a big deal for learners? Big deals: a learner can't sign in, get from a goal to a plan, open Learn, start or finish a session, lesson or mock, make a call, ask the buddy or subscribe; loses progress, answers or data; is charged wrongly or loses paid access; sees someone else's data or hits a security hole; or AI spend starts without their click.
 - **Likelihood:** how often does this kind of thing break? Complex, stateful or concurrent code that changes often (saving answers and progress, sessions, plan changes, entitlements and limits, auth, AI-run waits, live calls) and the server/client seams break; static rendering and simple conditional copy rarely do.
 - **Cheaper coverage:** a rule that core's real-database tests, the player's browser tests or the API suite can check belongs there.
 
@@ -61,6 +61,6 @@ For a demonstrated timing or isolation concern, use `--repeat-each=2` or another
 
 ## `instant()` tests
 
-An `instant()` test guards the chosen prefetched UI under the network lock, not a blanket ban on skeletons. Preserve Today's learner-day and Start-button contract. Hard loads and incomplete or absent prefetches may show skeletons: the static shell must respond immediately while content streams. Check blank screens, slow paints and frozen taps in production page measurements and filmstrips.
+An `instant()` test guards the chosen prefetched UI under the network lock, not a blanket ban on skeletons. Preserve Learn's learner-day and Start-button contract. Hard loads and incomplete or absent prefetches may show skeletons: the static shell must respond immediately while content streams. Check blank screens, slow paints and frozen taps in production page measurements and filmstrips.
 
 Under `instant()` the lock cookie also rides on the page's Server Action requests, which then get the prerendered shell instead of running. When the page calls an action on mount, resend it without that cookie (`route.fetch` with the `cookie` header minus `next-instant-navigation-testing`, then `route.fulfill`). A link's runtime prefetch (`next-router-prefetch: 2`) ends as `requestfailed`, because Next cancels its body after the static segment, so a fence waits for it to finish or fail.

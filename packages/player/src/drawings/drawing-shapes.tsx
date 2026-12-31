@@ -1,15 +1,11 @@
 "use client";
 
 import { type LessonDrawing } from "@zoonk/core/library/drawings/lesson-drawing";
+import { getOwner } from "@zoonk/core/library/drawings/plain-shapes";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useId, useLayoutEffect, useRef } from "react";
 import { inkCss } from "./_utils/drawing-ink";
-import {
-  type PaintedShape,
-  type PaintedShapeOf,
-  getCenter,
-  getOwner,
-} from "./_utils/painted-shapes";
+import { type PaintedShape, type PaintedShapeOf, getCenter } from "./_utils/painted-shapes";
 
 function strokeProps(
   { cap, dash, join, stroke, strokeWidth = 1 }: PaintedShapeOf<"box" | "path">,

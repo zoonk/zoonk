@@ -26,6 +26,7 @@ import { accountPaths } from "./paths/account";
 import { activityHintPaths } from "./paths/activity-hints";
 import { appAttestPaths } from "./paths/app-attest";
 import { baseMapPaths } from "./paths/base-maps";
+import { brandProductPaths } from "./paths/brand-products";
 import { brandRequestPaths } from "./paths/brand-requests";
 import { brandPaths } from "./paths/brands";
 import { buddyTeachingPaths } from "./paths/buddy-teaching";
@@ -55,6 +56,7 @@ import { instrumentWaitlistPaths } from "./paths/instrument-waitlist";
 import { languagePaths } from "./paths/language";
 import { languageConversationPaths } from "./paths/language-conversations";
 import { languageGoalPaths } from "./paths/language-goal";
+import { learnPaths } from "./paths/learn";
 import { learnViewPaths } from "./paths/learn-views";
 import { learnerProfilePaths } from "./paths/learner-profile";
 import { learnerSummaryPaths } from "./paths/learner-summary";
@@ -73,6 +75,10 @@ import { newsletterPaths } from "./paths/newsletter";
 import { onboardingPaths } from "./paths/onboarding";
 import { onboardingMissionPaths } from "./paths/onboarding-missions";
 import { ownMindMapPaths } from "./paths/own-mind-maps";
+import { ownPagePaths } from "./paths/own-page";
+import { ownPagePublicationPaths } from "./paths/own-page-publication";
+import { passkeyPaths } from "./paths/passkeys";
+import { peoplePaths } from "./paths/people";
 import { placementPaths } from "./paths/placement";
 import { planAdvicePaths } from "./paths/plan-advice";
 import { planChangedSincePaths } from "./paths/plan-changed-since";
@@ -85,6 +91,7 @@ import { reviewFlagPaths } from "./paths/review-flags";
 import { savedLessonPaths } from "./paths/saved-lessons";
 import { sessionPaths } from "./paths/sessions";
 import { skillOutlinePaths } from "./paths/skill-outlines";
+import { skillTestPaths } from "./paths/skill-tests";
 import { speechClipPaths } from "./paths/speech-clips";
 import { spokenTakePaths } from "./paths/spoken-takes";
 import { staffPaths } from "./paths/staff";
@@ -205,12 +212,15 @@ const paths = withOperationDefaultsForPaths({
   ...tagPaths("Sessions", sessionPaths),
   ...tagPaths("Lessons", exampleLinePaths),
   ...tagPaths("Subscriptions", subscriptionPaths),
+  ...tagPaths("Passkeys", passkeyPaths),
   ...learnViewPaths,
   ...tagPaths("Learner", placementPaths),
+  ...tagPaths("Learner", skillTestPaths),
   ...tagPaths("Learner", testOutPaths),
   ...tagPaths("Goals", goalPaths),
   ...goalMapPaths,
   ...tagPaths("Goal path", goalNextPaths),
+  ...tagPaths("Goal path", learnPaths),
   ...tagPaths("Plans", planPaths),
   ...tagPaths("Plans", planAdvicePaths),
   ...tagPaths("Plans", planChangedSincePaths),
@@ -221,13 +231,16 @@ const paths = withOperationDefaultsForPaths({
   ...libraryMindMapPaths,
   ...tagPaths("Mind maps", ownMindMapPaths),
   ...sharedMindMapPaths,
+  ...tagPaths("People", ownPagePaths),
+  ...tagPaths("People", ownPagePublicationPaths),
+  ...tagPaths("People", peoplePaths),
   ...tagPaths("Learner", savedLessonPaths),
   ...tagPaths("Learner", skillOutlinePaths),
   ...tagPaths("Mistakes", mistakePaths),
   ...tagPaths("Exams", mockPaths),
   ...tagPaths("Exams", mockSittingPaths),
   ...tagPaths("Onboarding", onboardingPaths),
-  ...tagPaths("Brands", brandPaths),
+  ...tagPaths("Brands", { ...brandPaths, ...brandProductPaths }),
   ...tagPaths("Brands", brandRequestPaths),
   ...tagPaths("Learner", onboardingMissionPaths),
   ...tagPaths("Sources", researchSourcePaths),

@@ -33,7 +33,7 @@ function PlanLink({ className }: { className: string }) {
       {words}
     </DocumentLink>
   ) : (
-    <LearnLink className={className} href={routes.journey}>
+    <LearnLink className={className} href={routes.stages}>
       {words}
     </LearnLink>
   );
@@ -64,7 +64,7 @@ export function GoalLimitNotice({ limit }: { limit: GoalLimit }) {
 }
 
 /**
- * The gate as an onboarding screen's bar: Subscribe as the main action, and the Plan, where a goal
+ * The gate as an onboarding screen's bar: Subscribe as the main action, and Full plan, where a goal
  * can be paused, before it. `words` puts the gate's words over the bar, for a screen whose own title
  * isn't the gate's.
  */

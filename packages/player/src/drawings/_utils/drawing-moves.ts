@@ -3,9 +3,10 @@ import {
   type DrawingBook,
   type DrawingMove,
 } from "@zoonk/core/library/drawings/drawing-contract";
+import { getOwner } from "@zoonk/core/library/drawings/plain-shapes";
 import { type Point, nearestAlong } from "./drag-way";
 import { type Ink, isColorful } from "./drawing-ink";
-import { type PaintedShape, getCenter, getOwner } from "./painted-shapes";
+import { type PaintedShape, getCenter } from "./painted-shapes";
 
 export type DragMove = Extract<DrawingMove, { kind: "drag" }>;
 export type TapMove = Extract<DrawingMove, { kind: "tap" }>;

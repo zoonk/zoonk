@@ -3,86 +3,45 @@ import { type TransactionClient, db } from "@zoonk/db";
 import { getSpeakingLevel } from "../../language/conversations/_utils/conversation-goal";
 import { getUnitCallMinutes } from "../../language/conversations/conversation-rules";
 import { readPlanClaimEvents } from "../../learner/facts/plan-claim-events";
+import { readSkillMistakeSignals } from "../../learner/read-skill-mistake-signals";
 import { type LearnerExamBlueprint, type Wording } from "../../library/exams/words/learner-exam";
 import { loadSkillPrerequisites } from "../../library/skills/skill-prerequisites";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { loadDeepeningPlannerLessons } from "../_utils/deepen-planner-lessons";
+import { readExamTopicFacts } from "../_utils/exam-topic-facts";
 import { loadExtraPlanGraph } from "../_utils/extra-plan-graph";
-import { findLessonFinishes } from "../_utils/lesson-finishes";
 import { type PathContext } from "../_utils/plan-context";
 import { getLanguageDetails } from "../_utils/plan-unchanged";
 import { loadPlannerExamFacts, loadPlannerInputs } from "../_utils/planner-inputs";
 import { loadQuickBaseLessons } from "../_utils/quick-bases";
 import { shapePlannerInputs } from "../_utils/replan-input";
+import { loadTopicEvidence } from "../_utils/untaught-answers";
 import { readCourseWeights } from "../path/course-weights";
 import { weighGraphForExam } from "../path/exam-weights";
 import { findPathBases, hasPossiblePathBases } from "../path/plan-bases";
-import { type PlanState } from "../path/plan-state";
+import { type ChapterMove, type PlanState } from "../path/plan-state";
 import { reopenWrittenTestOuts } from "../path/written-test-outs";
 import { type BuildPathInput } from "./build-path";
+import { holdsPlace } from "./chapter-moves";
 import { withLessonSubjects } from "./lesson-subject";
-import { type SameTitleLinks, listSameTitleLessons } from "./repeated-lessons";
+import { loadLessonFacts } from "./load-lesson-facts";
 
-export async function loadStartedItemIds(
+/** The plan's items the learner has open, with when they opened each. */
+export async function loadStartedItems(
   client: TransactionClient,
   goalId: string,
-): Promise<string[]> {
+): Promise<ReadonlyMap<string, Date>> {
   const blocks = await client.query.studySessionBlocks.findMany({
-    columns: { id: true, payload: true },
+    columns: { id: true, payload: true, startedAt: true },
+    orderBy: { startedAt: "asc" },
     where: { session: { goalId }, startedAt: { isNotNull: true }, status: "active" },
   });
 
-  return [
-    ...new Set(blocks.flatMap((block) => readBlockPayload(block).planItemId ?? [])),
-  ].toSorted();
-}
-
-async function loadHeldLessons({
-  client,
-  lessonIds,
-}: {
-  client: TransactionClient;
-  lessonIds: readonly string[];
-}) {
-  if (lessonIds.length === 0) {
-    return new Set<string>();
-  }
-
-  const rows = await client.query.lessons.findMany({
-    columns: { id: true },
-    where: { id: { in: [...new Set(lessonIds)] }, setAsideAt: { isNotNull: true } },
-  });
-
-  return new Set(rows.map((lesson) => lesson.id));
-}
-
-async function loadSameTitleLinks({
-  client,
-  lessons,
-}: {
-  client: TransactionClient;
-  lessons: Parameters<typeof listSameTitleLessons>[0];
-}): Promise<SameTitleLinks> {
-  const lessonIds = listSameTitleLessons(lessons);
-
-  if (lessonIds.length === 0) {
-    return new Map();
-  }
-
-  const rows = await client.query.lessons.findMany({
-    columns: { id: true },
-    where: { id: { in: lessonIds } },
-    with: {
-      homeChapter: { columns: { homeCourseId: true } },
-      skills: { columns: { skillId: true } },
-    },
-  });
-
   return new Map(
-    rows.map(({ homeChapter, id, skills }) => [
-      id,
-      [homeChapter?.homeCourseId ?? [], skills.map(({ skillId }) => skillId)].flat(),
-    ]),
+    blocks.flatMap((block) => {
+      const { planItemId } = readBlockPayload(block);
+      return planItemId && block.startedAt ? [[planItemId, block.startedAt] as const] : [];
+    }),
   );
 }
 
@@ -136,10 +95,22 @@ export async function loadSavedPathBases({
   return loaded.bases;
 }
 
+/** Settings with the plan's place in its course, or none once it starts from zero again. */
+function withStart({
+  settings: { startChapterId: _before, ...settings },
+  startChapterId,
+}: {
+  settings: PlanState["settings"];
+  startChapterId: string | null | undefined;
+}): PlanState["settings"] {
+  return startChapterId ? { ...settings, startChapterId } : settings;
+}
+
 export async function loadPathInputs({
   client = db,
   context,
   known,
+  moving,
   now,
   quickLessonStandIns = false,
   relearnSkillIds,
@@ -152,6 +123,7 @@ export async function loadPathInputs({
     resolved: PlanState["graph"];
     sources: NonNullable<Parameters<typeof loadPlannerInputs>[0]["sources"]>;
   };
+  moving?: readonly ChapterMove[];
   now: Date;
   relearnSkillIds?: ReadonlySet<string>;
   state: PlanState;
@@ -162,9 +134,9 @@ export async function loadPathInputs({
 }) {
   const { goal } = context;
 
-  const [{ resolved }, startedItemIds, quickLessons] = await Promise.all([
+  const [{ resolved }, startedItems, quickLessons] = await Promise.all([
     known ?? loadExtraPlanGraph({ context, state, wording }),
-    loadStartedItemIds(client, goal.id),
+    loadStartedItems(client, goal.id),
     loadQuickBaseLessons({ goal, standIns: quickLessonStandIns, state }),
   ]);
 
@@ -172,7 +144,9 @@ export async function loadPathInputs({
   const languageFocus = state.goal.languageFocus ?? "balanced";
   const targetLanguage = goal.targetLanguage;
 
-  const [loaded, unitCallMinutes] = await Promise.all([
+  const answered = { skillIds: resolved.skills.map(({ skillId }) => skillId), userId: goal.userId };
+
+  const [loaded, unitCallMinutes, answers] = await Promise.all([
     loadPlannerInputs({
       difficultyBias: state.settings.difficultyBias,
       examPicks: state.settings,
@@ -182,7 +156,8 @@ export async function loadPathInputs({
       mockReplan: state.settings.mockReplan,
       now,
       sources: known?.sources,
-      timeZone: context.timeZone,
+      // An undone change brings back settings from before the plan kept its place.
+      startChapterId: state.settings.startChapterId ?? context.state.settings.startChapterId,
       userId: goal.userId,
     }),
     goal.kind === "language" && targetLanguage
@@ -190,6 +165,12 @@ export async function loadPathInputs({
           getUnitCallMinutes(level),
         )
       : undefined,
+    goal.kind === "exam"
+      ? Promise.all([
+          loadTopicEvidence({ ...answered, items: context.items }),
+          readSkillMistakeSignals({ ...answered, db: client, now }),
+        ])
+      : null,
   ]);
 
   const lessons = await loadDeepeningPlannerLessons({
@@ -203,7 +184,11 @@ export async function loadPathInputs({
     unprovenSkillIds: loaded.unprovenWrittenSkillIds,
   });
 
-  const { fullGraph, graph, inputs } = shapePlannerInputs({
+  const {
+    fullGraph,
+    graph: taught,
+    inputs,
+  } = shapePlannerInputs({
     context: { ...context, items },
     examDomains: loaded.examDomains,
     loaded: {
@@ -217,13 +202,23 @@ export async function loadPathInputs({
   });
 
   const weighted = weighGraphForExam({
-    areaShares: loaded.areaShares,
+    areaShares: loaded.lessonShares,
     courseWeights: readCourseWeights(details),
-    graph,
+    graph: taught,
     topicLevels: loaded.topicLevels,
   });
 
-  const settings = { ...state.settings, writtenSkillIds: loaded.writtenSkillIds };
+  const [evidence, signals] = answers ?? [];
+
+  const exam =
+    evidence &&
+    signals &&
+    readExamTopicFacts({ details, evidence, graph: taught, notice: loaded, signals, weighted });
+
+  const settings = withStart({
+    settings: { ...state.settings, writtenSkillIds: loaded.writtenSkillIds },
+    startChapterId: loaded.courseStart?.startChapterId,
+  });
 
   const bases = findPathBases({
     ...inputs,
@@ -234,49 +229,33 @@ export async function loadPathInputs({
     topicLevels: loaded.topicLevels ?? [],
   });
 
-  const lessonRows = [...inputs.lessons, ...quickLessons.values()];
-
-  const [heldLessonIds, sameTitleLinks] = await Promise.all([
-    loadHeldLessons({
-      client,
-      lessonIds: [
-        ...items.flatMap((item) => item.lessonId ?? []),
-        ...lessonRows.map((lesson) => lesson.lessonId),
-      ],
-    }),
-    loadSameTitleLinks({
-      client,
-      lessons: [
-        ...items.flatMap(({ lessonId, titleSnapshot }) =>
-          lessonId ? [{ lessonId, title: titleSnapshot }] : [],
-        ),
-        ...lessonRows,
-      ],
-    }),
-  ]);
-
-  const planned = new Set(items.map((item) => item.lessonId));
-
-  const finishedLessons = await findLessonFinishes({
-    lessonIds: lessonRows.flatMap(({ lessonId }) => (planned.has(lessonId) ? [] : [lessonId])),
+  const lessonFacts = await loadLessonFacts({
+    client,
+    items,
+    lessons: [...inputs.lessons, ...quickLessons.values()],
     planId: context.plan.id,
-    tx: db,
   });
 
   const input: BuildPathInput = {
     ...inputs,
+    ...lessonFacts,
     bases,
-    finishedLessons,
+    exam,
     goal: { kind: goal.kind },
     graph: weighted,
-    heldLessonIds,
     items,
     lastStage: context.plan.lastStage,
+    moving,
     quickLessons,
-    sameTitleLinks,
     settings,
-    startedItemIds: new Set(startedItemIds),
+    settlesStart: !state.settings.startChapterId && Boolean(settings.startChapterId),
+    startedItemIds: new Set(startedItems.keys()),
     unitCallMinutes,
+    waitingItemIds: new Set(
+      [...startedItems].flatMap(([id, startedAt]) =>
+        holdsPlace({ settings, startedAt }) ? [] : [id],
+      ),
+    ),
   };
 
   return {
@@ -285,6 +264,6 @@ export async function loadPathInputs({
     fullGraph,
     input,
     reopenedItemIds,
-    startedItemIds,
+    startedItems,
   };
 }

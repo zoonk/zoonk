@@ -2,7 +2,7 @@ import { type CefrLevel } from "@zoonk/utils/cefr";
 import { getPromptVersion } from "@zoonk/utils/prompt-version";
 import { type ReadingScript, getStoredScript } from "@zoonk/utils/reading-script";
 import {
-  appendStoredScriptRule,
+  appendTargetLanguageRules,
   getLanguagePromptContext,
   getPromptVarietyName,
 } from "../_utils/prompt-language";
@@ -73,6 +73,8 @@ export type LiveConversationInstructionsParams = LiveConversationRole &
     continuesCall: boolean;
     /** GPT-Live delegates to a backend unless told never to; Gemini Live has none. */
     delegates?: boolean;
+    /** The call of a skill's test, which gets no help. */
+    isSkillTest?: boolean;
     readingScript?: ReadingScript | null;
     /** A mock's examiner has a script instead of a brief. */
     scenario: Omit<GenerateConversationScenarioSchema, "characterBrief"> & {
@@ -96,16 +98,17 @@ function getExamTaskLevelRules({ examTask, level }: { examTask: ExamTaskRole; le
   return `Keep the exam's standard wording at every level: the candidate is preparing for ${examTask.title}.`;
 }
 
-function getRoleRules(params: LiveConversationRole & { learnerNote?: string; level: CefrLevel }): {
-  levelRules: string;
-  template: string;
-  variants: Readonly<Record<string, boolean>>;
-} {
+function getRoleRules(
+  params: LiveConversationRole & { isSkillTest?: boolean; learnerNote?: string; level: CefrLevel },
+): { levelRules: string; template: string; variants: Readonly<Record<string, boolean>> } {
   if (params.kind === "unit") {
     return {
       levelRules: LEVEL_RULES[params.level],
       template: rolePlayTemplate,
-      variants: { learnerNote: Boolean(params.learnerNote) },
+      variants: {
+        learnerNote: Boolean(params.learnerNote),
+        skillTest: params.isSkillTest === true,
+      },
     };
   }
 
@@ -265,7 +268,7 @@ export function buildLiveConversationInstructions(
   const scriptRule =
     getStoredScript(targetLanguage) === "Cyrl" && params.readingScript === "Latn"
       ? `${call.trimEnd()}\n\n${latinCaptions}`
-      : appendStoredScriptRule({ targetLanguage, template: call });
+      : appendTargetLanguageRules({ targetLanguage, template: call });
 
   const instructions = fillTemplate(scriptRule, {
     LEARNER_LANGUAGE: userLanguageName,

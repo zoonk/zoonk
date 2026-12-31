@@ -1,6 +1,7 @@
 import { normalizeDistractorKey } from "@zoonk/utils/distractors";
 import { segmentLearnerWords, segmentWords } from "@zoonk/utils/string";
 import { reportUnplayableStep } from "../../lesson-player/_utils/report-unplayable-step";
+import { readWordSounds } from "../../library/language/_utils/tile-romanizations";
 import {
   type StepContentByKind,
   parseStepContent,
@@ -33,7 +34,6 @@ type SentenceDataInput = {
   romanization: string | null;
   audioUrl: string | null;
   translation: string;
-  ordersPending: boolean;
   otherSentenceOrders: string[];
   otherTranslationOrders: string[];
   translationDistractors: string[];
@@ -64,6 +64,10 @@ type SerializedSentence = {
   sentence: string;
   distractors: string[];
   translation: string;
+  /**
+   * Always true: a list of right orders never says that another one is wrong, so the server judges
+   * it. Apps that ask only when this says so are still in use.
+   */
   ordersPending: boolean;
   otherSentenceOrders: string[][];
   otherTranslationOrders: string[][];
@@ -148,7 +152,7 @@ function serializeSentence(sentence: SentenceDataInput, kind: ExerciseKind): Ser
     distractors: [...sentence.distractors],
     explanation: sentence.explanation,
     id: sentence.id,
-    ordersPending: sentence.ordersPending,
+    ordersPending: true,
     readsItself: readsItself(sentence),
     romanization: sentence.romanization,
     sentence: sentence.sentence,
@@ -251,6 +255,15 @@ export function serializeStep(step: StepDataInput): SerializedStep | null {
   }
 }
 
+/** How a lesson's lines read each of their words. */
+export function readLineSounds(
+  sentences: readonly Pick<SentenceDataInput, "romanization" | "sentence">[],
+): Map<string, string> {
+  return readWordSounds(
+    sentences.map(({ romanization, sentence }) => ({ line: sentence, romanization })),
+  );
+}
+
 export type ExerciseResources = {
   distractorWords: DistractorWord[];
   lessonSentences: SentenceDataInput[];
@@ -269,7 +282,11 @@ export function serializeExerciseSteps({
 }): SerializedStep[] {
   const serializedLessonWords = serializeWords(resources.lessonWords);
 
-  const distractorLookup = buildDistractorWordLookup(resources.distractorWords);
+  // A beginner's wrong choices are the lesson's own words, so they keep their sound and reading too.
+  const distractorLookup = buildDistractorWordLookup([
+    ...resources.distractorWords,
+    ...serializedLessonWords,
+  ]);
 
   const sentenceWordMap = new Map(
     resources.lessonWords.map((word) => [normalizeDistractorKey(word.word), word]),
@@ -279,6 +296,7 @@ export function serializeExerciseSteps({
     distractorWords: resources.distractorWords,
     language: languages.targetLanguage,
     lessonWords: serializedLessonWords,
+    lineSounds: readLineSounds(resources.lessonSentences),
     sentenceWordMap,
   };
 
@@ -300,7 +318,11 @@ export function serializeExerciseSteps({
           vocabulary: serializedLessonWords,
         }),
         sentenceWordOptions: step.sentence
-          ? buildSentenceWordOptions({ ...wordSources, sentence: step.sentence.sentence })
+          ? buildSentenceWordOptions({
+              ...wordSources,
+              romanization: step.sentence.romanization,
+              sentence: step.sentence.sentence,
+            })
           : [],
         translationOptions: buildTranslationOptions({
           distractorLookup,
@@ -308,13 +330,7 @@ export function serializeExerciseSteps({
           word: step.word,
         }),
         vocabularyOptions: serializedLessonWords,
-        wordBankOptions: buildWordBankOptions(
-          step,
-          serializedLessonWords,
-          resources.distractorWords,
-          sentenceWordMap,
-          languages,
-        ),
+        wordBankOptions: buildWordBankOptions({ ...wordSources, languages, step }),
       },
     ];
   });

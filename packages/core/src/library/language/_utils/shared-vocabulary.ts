@@ -23,6 +23,8 @@ export type SharedVocabulary = {
 type BankWordsInput = {
   organizationId: string;
   provenance: LibraryProvenance;
+  /** How each word is read in the lesson's lines, by the word as a tile shows it. */
+  romanizations?: ReadonlyMap<string, string>;
   targetLanguage: string;
   texts: readonly string[];
 };
@@ -31,7 +33,7 @@ function findBankWords({
   organizationId,
   targetLanguage,
   texts,
-}: Omit<BankWordsInput, "provenance">) {
+}: Omit<BankWordsInput, "provenance" | "romanizations">) {
   return db.query.words.findMany({
     orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     where: { organizationId, readingKey: "", targetLanguage, ...spelledInAnyCase(texts) },
@@ -72,6 +74,24 @@ function inStoredScript({
 }
 
 /**
+ * A shared word keeps the reading it has, but for one that sets its ending apart: "watashi-wa" for
+ * "watashiwa".
+ */
+function improvesReading({
+  romanization,
+  stored,
+}: {
+  romanization: string | null | undefined;
+  stored: string | null;
+}): boolean {
+  return (
+    Boolean(romanization) &&
+    romanization !== stored &&
+    (stored === null || romanization?.replaceAll("-", "") === stored)
+  );
+}
+
+/**
  * A tile shows its own text and only borrows its row's audio, so a bank word reuses a row that
  * differs only in case (a voiced one first). Lesson words keep rows of their exact text instead:
  * their screens show the row's text, and German "Sie" isn't "sie".
@@ -79,10 +99,21 @@ function inStoredScript({
 export async function saveBankWords({
   organizationId,
   provenance,
+  romanizations = new Map(),
   targetLanguage,
   texts,
 }: BankWordsInput): Promise<Map<string, string>> {
   const toKey = (word: string) => normalizeWordKey({ language: targetLanguage, word });
+
+  const readings = new Map([...romanizations].map(([word, read]) => [toKey(word), read]));
+
+  const romanizationOf = (word: string) =>
+    toStoredRomanization({
+      language: targetLanguage,
+      romanization: readings.get(toKey(word)) ?? null,
+      text: word,
+    });
+
   const existing = await findBankWords({ organizationId, targetLanguage, texts });
   const existingKeys = new Set(existing.map((row) => toKey(row.word)));
 
@@ -94,11 +125,7 @@ export async function saveBankWords({
     .map((word) => ({
       ...toProvenanceData(provenance),
       organizationId,
-      romanization: toStoredRomanization({
-        language: targetLanguage,
-        romanization: null,
-        text: word,
-      }),
+      romanization: romanizationOf(word),
       targetLanguage,
       word,
     }));
@@ -106,6 +133,21 @@ export async function saveBankWords({
   if (missing.length > 0) {
     await db.insert(tables.words).values(missing).onConflictDoNothing();
   }
+
+  await Promise.all(
+    existing.flatMap((row) => {
+      const romanization = romanizationOf(row.word);
+
+      return improvesReading({ romanization, stored: row.romanization })
+        ? [
+            db
+              .update(tables.words)
+              .set({ romanization })
+              .where(matching.words({ id: row.id, romanization: sameAs(row.romanization) })),
+          ]
+        : [];
+    }),
+  );
 
   const rows = pickRowByKey({
     language: targetLanguage,
@@ -182,7 +224,11 @@ async function saveWords({
       rows.flatMap((row) => {
         const romanization = data.find((item) => item.word === row.word)?.romanization;
 
-        if (!romanization || romanization === row.romanization || (!computed && row.romanization)) {
+        const changes = computed
+          ? romanization && romanization !== row.romanization
+          : improvesReading({ romanization, stored: row.romanization });
+
+        if (!changes) {
           return [];
         }
 

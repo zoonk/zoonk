@@ -6,7 +6,7 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.account
 import com.zoonk.android.data.summary
-import com.zoonk.android.feature.plan.learnerSummary
+import com.zoonk.android.feature.stages.learnerSummary
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.LearnerAccess
 import com.zoonk.android.navigation.requirement

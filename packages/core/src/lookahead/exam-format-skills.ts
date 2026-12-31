@@ -121,7 +121,7 @@ export async function pickExamFormatSkills({
     with: {
       items: {
         columns: { content: true, examBlueprintId: true, format: true },
-        where: { format: { in: ["multipleChoice", "numeric"] }, mockOnly: false },
+        where: { format: { in: ["multipleChoice", "numeric"] }, heldFor: { isNull: true } },
       },
     },
   });

@@ -1,7 +1,7 @@
 import { type LanguageLevelTestView } from "@zoonk/core/language/level-test/level-test-contract";
 import { type LanguagePlanTestActions } from "@zoonk/learn/language/level-test/level-test-flow";
 import { postToApp } from "../lib/http/post-to-app";
-import { decidePlanChangeAction } from "../plan/journey-actions";
+import { decidePlanChangeAction } from "../plan/plan-actions";
 import { startLevelTestBankAction } from "./language-level-test-actions";
 import {
   finishLevelTestAttemptAction,

@@ -28,9 +28,9 @@ import { useShown } from "./use-test-analytics";
 export type TestPressed = "main" | "other" | null;
 
 export type TestOfferCard<Value extends string> = {
-  label: string;
-  line?: string | null;
-  mark: "lesson" | "test";
+  label: React.ReactNode;
+  line?: React.ReactNode;
+  mark?: "lesson" | "test";
   minutes?: number | null;
   value: Value;
 };
@@ -51,7 +51,9 @@ function CardFace<Value extends string>({ card }: { card: TestOfferCard<Value> }
   return (
     <>
       <span className="flex min-w-0 flex-1 items-center gap-4">
-        <KindIcon className="size-5" kind={card.mark === "test" ? "mock" : "lesson"} />
+        {card.mark && (
+          <KindIcon className="size-5" kind={card.mark === "test" ? "mock" : "lesson"} />
+        )}
 
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="text-reading font-medium wrap-break-word">{card.label}</span>
@@ -103,17 +105,18 @@ function OfferActions({
   );
 }
 
-function OfferCards<Value extends string>({
+/** One card stands alone; two or more are a pick. */
+export function TestOfferCards<Value extends string>({
   cards,
   label,
   onChange,
-  readOnly,
+  readOnly = false,
   value,
 }: {
   cards: readonly TestOfferCard<Value>[];
   label: string;
   onChange: (value: Value) => void;
-  readOnly: boolean;
+  readOnly?: boolean;
   value: Value;
 }) {
   useNumberKeys({
@@ -244,7 +247,7 @@ export function TestOffer<Value extends string>({
           {description && <OnboardingDescription>{description}</OnboardingDescription>}
         </OnboardingHeading>
 
-        <OfferCards
+        <TestOfferCards
           cards={cards}
           label={title}
           onChange={setPicked}

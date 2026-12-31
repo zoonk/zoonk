@@ -1,8 +1,10 @@
 package com.zoonk.android.feature.player
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -36,9 +38,10 @@ class LessonHelpTest {
     private val harness = LessonPlayerHarness(rule) { folder.newFolder() }
     private val steps = listOf(explanationStep("idea"), checkStep("quiz"))
     private val api get() = harness.tutorApi
+    private val offersHelp get() = hasStateDescription(appString(R.string.tutor_offer_simpler, "Sam"))
 
     @Test
-    fun aSecondMissOffersASimplerDraftAboutTheCheckedAnswer() {
+    fun aSecondMissOffersHelpAndOneTapAsksAboutTheCheckedAnswer() {
         harness.play(listOf(explanationStep("e", "s"), checkStep("q1", "s"), checkStep("q2", "s")), withTutor = true) {
             grade = { _, _ -> checkResult(isCorrect = false) }
         }
@@ -48,24 +51,24 @@ class LessonHelpTest {
             harness.tap(appString(R.string.player_action_check))
             rule.waitForIdle()
         }
-        rule.onNodeWithContentDescription(appString(R.string.tutor_ask_answer, "Sam")).performClick()
-        rule.onNode(hasSetTextAction()).assertTextContains("Explain it more simply")
-        assertEquals(0, api.asked.size)
+        val ask = rule.onNodeWithContentDescription(appString(R.string.tutor_ask_answer, "Sam"))
+        ask.assert(offersHelp)
+        ask.performClick()
         rule.onNodeWithText(appString(R.string.tutor_suggest_walk_through)).assertExists()
-        rule.onNodeWithContentDescription(appString(R.string.tutor_send)).performClick()
+        assertEquals(0, api.asked.size)
+        harness.tap("Explain it more simply")
         rule.waitForIdle()
         assertEquals("simpler", api.asked.single().suggestion)
         assertEquals("q2", (api.asked.single().scope as TutorScope.Answer).stepId)
     }
 
     @Test
-    fun acceptingAPauseOfferFillsTheDraftWithoutSending() {
-        harness.play(steps, targetLanguage = "es", withTutor = true)
+    fun aLongPauseOnAnyTeachingScreenOffersHelp() {
+        harness.play(steps, withTutor = true)
+        val ask = rule.onNodeWithContentDescription(appString(R.string.tutor_ask_screen, "Sam"))
+        ask.assert(!offersHelp)
         rule.mainClock.advanceTimeBy(60000)
-        harness.tap(appString(R.string.tutor_ask, "Sam"))
-        rule.waitForIdle()
-        rule.onNode(hasSetTextAction()).assertTextContains("Explain it more simply")
-        assertEquals(0, api.asked.size)
+        ask.assert(offersHelp)
     }
 
     @Test

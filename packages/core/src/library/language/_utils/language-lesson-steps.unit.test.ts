@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   languageConversation,
   languageLessonDraft,
-  languagePatternTable,
   sameLanguageLessonDraft,
 } from "../_test-utils/language-lesson-draft";
 import { buildLanguageLessonSteps } from "./language-lesson-steps";
@@ -13,9 +12,8 @@ const SENTENCE_IDS = ["sentence-rent", "sentence-deposit", "sentence-utilities"]
 function build(content = languageLessonDraft(), learnerLanguage = "pt") {
   return buildLanguageLessonSteps({
     content,
-    learnerLanguage,
+    place: { learnerLanguage, level: "B1", targetLanguage: "en" },
     sentenceIds: [...SENTENCE_IDS, "sentence-reply"],
-    targetLanguage: "en",
     wordIds: WORD_IDS,
   });
 }
@@ -29,16 +27,12 @@ describe(buildLanguageLessonSteps, () => {
     ).toStrictEqual(WORD_IDS);
 
     expect(
-      steps.filter((step) => step.kind === "translation").map((step) => step.wordId),
-    ).toStrictEqual(["word-deposit", "word-utilities", "word-rent"]);
-
-    expect(
       steps.filter((step) => step.sentenceId).map((step) => [step.kind, step.sentenceId]),
     ).toStrictEqual([
       ["reading", "sentence-rent"],
-      ["reading", "sentence-deposit"],
-      ["listening", "sentence-utilities"],
-      ["spokenAnswer", "sentence-rent"],
+      ["listening", "sentence-deposit"],
+      ["reading", "sentence-utilities"],
+      ["spokenAnswer", "sentence-deposit"],
       ["spokenAnswer", "sentence-utilities"],
     ]);
   });
@@ -59,22 +53,20 @@ describe(buildLanguageLessonSteps, () => {
 
     expect(steps.map((step) => step.kind)).toStrictEqual([
       "vocabulary",
+      "listening",
       "vocabulary",
       "vocabulary",
-      "translation",
-      "translation",
-      "translation",
+      "listening",
       "explanation",
       "fillBlank",
       "listening",
-      "listening",
-      "listening",
       "spokenAnswer",
       "typedAnswer",
-      "summary",
+      "spokenAnswer",
     ]);
 
-    expect(steps.find((step) => step.kind === "spokenAnswer")?.content).toStrictEqual({
+    expect(steps.findLast((step) => step.kind === "spokenAnswer")?.content).toStrictEqual({
+      inView: false,
       language: "en",
       prompt: "Read the fact about plants aloud.",
       targetText: "Plants need water to grow",
@@ -103,38 +95,8 @@ describe(buildLanguageLessonSteps, () => {
     });
   });
 
-  it("shows the pattern table after the tip and the conversation before the learner speaks", () => {
-    const steps = build(
-      languageLessonDraft({
-        conversation: languageConversation(),
-        patternTable: languagePatternTable(),
-      }),
-    );
-
-    expect(steps.map((step) => step.kind)).toStrictEqual([
-      "vocabulary",
-      "vocabulary",
-      "vocabulary",
-      "translation",
-      "translation",
-      "translation",
-      "explanation",
-      "activity",
-      "fillBlank",
-      "reading",
-      "reading",
-      "listening",
-      "reply",
-      "reply",
-      "spokenAnswer",
-      "spokenAnswer",
-      "typedAnswer",
-      "summary",
-    ]);
-
-    expect(
-      steps.filter((step) => step.kind === "activity").map((step) => step.content),
-    ).toMatchObject([{ check: { kind: "interaction" }, template: "patternTable" }]);
+  it("carries a chat's earlier turns into the next reply, on the rows of the lines it sends", () => {
+    const steps = build(languageLessonDraft({ conversation: languageConversation() }));
 
     expect(steps.filter((step) => step.kind === "reply")).toMatchObject([
       { sentenceId: "sentence-rent" },
@@ -154,15 +116,6 @@ describe(buildLanguageLessonSteps, () => {
   it("does not ask the learner to send a fixed placeholder as their own name", () => {
     const conversation = languageConversation();
     conversation.turns[1]!.reply.sentence = "My name is [name].";
-
-    expect(build(languageLessonDraft({ conversation })).some((step) => step.kind === "reply")).toBe(
-      false,
-    );
-  });
-
-  it("drops the entire conversation when the last bank loses its extra tiles", () => {
-    const conversation = languageConversation();
-    conversation.turns[1]!.reply.distractors = ["take", "them", "them"];
 
     expect(build(languageLessonDraft({ conversation })).some((step) => step.kind === "reply")).toBe(
       false,

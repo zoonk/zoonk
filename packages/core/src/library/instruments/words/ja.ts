@@ -732,6 +732,7 @@ export const ja: LanguageWords = {
       title: "低い音から高い音へ",
     },
   },
+  secondStage: "音から曲へ",
   tunes: {
     "amazing-grace": "アメイジング・グレイス",
     "au-clair-de-la-lune": "月の光に",

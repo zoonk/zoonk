@@ -1,5 +1,6 @@
 "use client";
 
+import { leavePickedStage } from "../home/stage-param";
 import { getLearnerGeneration, mergeLearnerSummary } from "../lib/learner/learner-store";
 import { switchGoalAction } from "./switch-goal-action";
 
@@ -11,5 +12,11 @@ export async function switchGoal(goalId: string): Promise<boolean> {
   const generation = getLearnerGeneration();
   const summary = await switchGoalAction(goalId);
   mergeLearnerSummary({ generation, summary });
-  return summary?.activeGoalId === goalId;
+  const isSwitched = summary?.activeGoalId === goalId;
+
+  if (isSwitched) {
+    leavePickedStage();
+  }
+
+  return isSwitched;
 }

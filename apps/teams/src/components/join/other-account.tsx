@@ -1,6 +1,6 @@
 import { CompanyName } from "@/components/steps/company-name";
 import { StepPage } from "@/components/steps/step-page";
-import { UseAnotherAccount } from "@zoonk/learner-web/company/use-another-account";
+import { UseAnotherAccount } from "@zoonk/learner-web/components/use-another-account";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
 
@@ -24,7 +24,7 @@ export function OtherAccount({
       bar={
         <BottomBar>
           <BottomBarActions>
-            <UseAnotherAccount nextHref={nextHref} variant="default" />
+            <UseAnotherAccount loginHref={nextHref} />
           </BottomBarActions>
         </BottomBar>
       }

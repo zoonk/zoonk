@@ -21,13 +21,14 @@ import com.zoonk.android.feature.onboarding.focusTestOf
 import com.zoonk.android.feature.onboarding.leaveWhile
 import com.zoonk.android.feature.onboarding.placementOf
 import com.zoonk.android.feature.onboarding.recreateWhile
-import com.zoonk.android.feature.plan.FakePlanApi
-import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.questions.Answer
+import com.zoonk.android.feature.stages.FakePlanApi
+import com.zoonk.android.feature.stages.PlanStore
 import com.zoonk.api.models.Placement
 import com.zoonk.api.models.PlacementAnswerInput
 import com.zoonk.api.models.PlacementAnswerResult
 import com.zoonk.api.models.PlacementCompletion
+import com.zoonk.api.models.PlacementLength
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -73,10 +74,11 @@ class FocusTestOutcomesTest {
                     override suspend fun startPlacementSitting(
                         session: AuthenticatedSession,
                         goalId: String,
+                        length: PlacementLength?,
                     ): Placement {
                         gate.await()
                         if (fails) throw ApiException(ApiError.Network)
-                        return fake.startPlacementSitting(session, goalId)
+                        return fake.startPlacementSitting(session, goalId, length)
                     }
 
                     override suspend fun answerPlacement(

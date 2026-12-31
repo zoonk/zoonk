@@ -141,6 +141,7 @@ describe(generateLanguageAudio, () => {
     expect(requestedModels()).toStrictEqual([FLASH, FLASH_LITE]);
 
     expect(checkClipEndingMock).toHaveBeenCalledWith({
+      abortSignal: expect.any(AbortSignal),
       audio: mp3Audio,
       language: "it",
       mediaType: "audio/mpeg",

@@ -31,6 +31,11 @@ function withRound(skill: unknown): unknown {
 /** `weight` is the exam weight, 1 to 5, or null. */
 const graphSkillFields = z.object({
   area: z.string().nullable().default(null),
+  /**
+   * The learner asked for it by name: a language plan teaches it wherever its course does, and an
+   * exam's gives lessons on it though it belongs to the written test (`outcome`).
+   */
+  asked: z.boolean().optional(),
   courseIds: z.array(z.string()).optional(),
   domain: z
     .object({ estimate: z.int().positive(), name: z.string(), share: z.number().min(0).max(1) })
@@ -42,8 +47,8 @@ const graphSkillFields = z.object({
    */
   goalConnection: z.string().optional(),
   /**
-   * The lessons the skill graph gives a language situation, kept when the plan shrinks it to the
-   * learner's hours, so a later higher aim or lower level sizes it from the graph again.
+   * The lessons the skill graph gives a language situation, on a plan saved while plans still
+   * shrank one to the learner's hours.
    */
   graphLessons: z.int().min(1).optional(),
   lessons: z.int().min(1),
@@ -130,22 +135,58 @@ const baseChoiceSchema = z.object({
   skillId: z.string(),
 });
 
+/**
+ * Where the learner wants a chapter of their path: before everything else, at the end of its level,
+ * or not at all. Kept by the topics it teaches, so it holds for a chapter nobody has outlined yet
+ * and for one outlined again.
+ */
+export const CHAPTER_PLACES = ["next", "later", "out"] as const;
+
+const chapterMoveSchema = z.object({
+  /** One added back waits for the chapter the learner is in; one they ask for comes at once. */
+  afterCurrent: z.boolean().optional(),
+  /**
+   * A chapter from before the learner's start (`startChapterId`), whose topics one still ahead can
+   * teach too. Absent for any other.
+   */
+  chapterId: z.string().optional(),
+  skillIds: z.array(z.string()).min(1),
+  to: z.enum(CHAPTER_PLACES),
+});
+
+/** Asked for when lessons felt too hard. */
+const easyRoundSchema = z.object({ id: z.string() });
+
 const planSettingsSchema = z.object({
+  /** The exam topics its past papers ask a lot. Absent unless there are any. */
+  askedOften: z.array(z.string()).optional(),
   baseChoices: z.array(baseChoiceSchema).default([]),
   chapterLessons: z
     .array(
       z.object({ chapterId: z.string(), included: z.boolean(), lessonIds: z.array(z.string()) }),
     )
     .optional(),
+  /** The newest first. Absent unless set, so plans nobody rearranged keep their inputs key. */
+  chapterMoves: z.array(chapterMoveSchema).optional(),
+  /**
+   * When the learner last changed the order of their chapters, or took that back. Only a lesson
+   * opened since holds its place (`holdsPlace`). Absent like the moves.
+   */
+  chaptersMovedAt: z.iso.datetime().optional(),
   deepenings: z.array(planDeepeningSchema).optional(),
   difficultyBias: z.enum(DIFFICULTY_BIASES).default("standard"),
+  easyRound: easyRoundSchema.optional(),
   examChoices: z.array(examChoicePickSchema).default([]),
   examSubjects: z.array(z.string()).default([]),
   extras: z.array(z.string()).optional(),
   focusAreas: z.array(z.string()).default([]),
   focusParts: z.array(focusPartSchema).default([]),
   fullCourse: z.boolean().default(false),
+  /** The exam topics on the path whose learner has shown they know them. Absent unless there are any. */
+  knownTopics: z.array(z.string()).optional(),
   lessonRedos: z.array(lessonRedoSchema).optional(),
+  /** The level a language plan showed when its course's chapters were replaced, which it never shows less than. */
+  levelReached: z.string().optional(),
   mockReplan: z.object({ applied: z.boolean(), mockId: z.string() }).optional(),
   mocks: mocksSchema.prefault({}),
   /** A full mock put off until the stop `afterKey` names is over. */
@@ -154,15 +195,23 @@ const planSettingsSchema = z.object({
   pastBasicsAreas: z.array(z.string()).default([]),
   reducedAreas: z.array(z.string()).default([]),
   review: reviewSchema.prefault({}),
+  /** The exam topics the next Review checks, since the learner may know them already. Absent like those. */
+  reviewChecks: z.array(z.string()).optional(),
   skippedActivities: z.array(z.enum(LANGUAGE_ACTIVITY_TYPES)).default([]),
   skippedAreas: z.array(z.string()).default([]),
+  /**
+   * The chapter of its course a language plan starts on, for a learner who doesn't start from zero:
+   * the ones before it are passed over. Kept from the plan's first layout (`loadPlanStart`).
+   */
+  startChapterId: z.string().optional(),
   /**
    * A language plan studies only the situations up to its aim's band. Plans laid out before that
    * rule keep every band until the learner moves their aim. Absent unless set, so those plans keep
    * the settings, and so the inputs key, they were saved with.
    */
   stopsAtAim: z.boolean().optional(),
-  writtenCadence: z.enum(WRITTEN_CADENCES).default("weekly"),
+  /** When the plan asks for written answers, once the learner chose it (`getWrittenCadence`). */
+  writtenCadenceChoice: z.enum(WRITTEN_CADENCES).optional(),
   writtenSkillIds: z.array(z.string()).optional(),
 });
 
@@ -171,6 +220,7 @@ export type PlanGraphSkill = PlanGraph["skills"][number];
 export type PlanOptionSkill = NonNullable<PlanGraph["optionSkills"]>[number];
 export type PlanSettings = z.infer<typeof planSettingsSchema>;
 export type LessonRedo = z.infer<typeof lessonRedoSchema>;
+export type ChapterMove = z.infer<typeof chapterMoveSchema>;
 export type FocusPart = z.infer<typeof focusPartSchema>;
 export type StoredBaseChoice = z.infer<typeof baseChoiceSchema>;
 export type MockTurn = z.infer<typeof mockTurnSchema>;

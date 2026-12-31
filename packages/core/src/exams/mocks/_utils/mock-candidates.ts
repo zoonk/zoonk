@@ -176,7 +176,7 @@ export async function loadMockCandidates({
           ...getFormatFilter(typed),
           NOT: { OR: [{ set: { kind: "audio" } }, { mockUses: blocked }] },
           examBlueprintId: sameAs(goal.examBlueprintId),
-          mockOnly: true,
+          heldFor: "mock",
           organizationId: { isNull: true },
           retiredAt: { isNull: true },
           skillId: { in: [...skillIds] },

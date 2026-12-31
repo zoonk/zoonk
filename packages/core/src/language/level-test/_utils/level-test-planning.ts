@@ -34,6 +34,7 @@ export function getLevelTestPlanning({
   return {
     ...getLevelTestPlanningStart({
       input,
+      isConversational: level === "conversational",
       skipped,
       stated: getStartHours(level) === null ? null : (firstBand ?? start),
     }),

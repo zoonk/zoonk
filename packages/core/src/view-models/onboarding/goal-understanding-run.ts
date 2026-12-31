@@ -17,7 +17,6 @@ import { isUnsafePrompt } from "../../library/identity/unsafe-prompt";
 import { completeDraft } from "./_utils/complete-draft";
 import { loadDraftMaterial } from "./_utils/draft-material";
 import { type ExamLookup, type FoundExam, listExamLookups } from "./_utils/exam-facts";
-import { parseStoredUnderstanding } from "./_utils/onboarding-draft";
 import {
   findCachedUnderstanding,
   readingKey,
@@ -292,9 +291,7 @@ export async function saveGoalReading({
   return toReading({ draft, result });
 }
 
-export type UnderstoodLanguagePair = { language: string; targetLanguage: string };
-
-/** Saves the draft card with what the run found for each goal's exam; returns language pairs needing level-test preparation. */
+/** Saves the draft card with what the run found for each goal's exam. */
 export async function completeUnderstandingDraft({
   draft,
   exams,
@@ -305,25 +302,13 @@ export async function completeUnderstandingDraft({
   exams: (FoundExam | null)[];
   understanding: GoalUnderstanding;
   platform?: AnalyticsPlatform | null;
-}): Promise<UnderstoodLanguagePair[]> {
-  const completed = await completeDraft({
+}): Promise<void> {
+  await completeDraft({
     draft: await withCurrentLearner(draft),
     exams,
     platform,
     understanding: result,
   });
-
-  const understanding = parseStoredUnderstanding(completed.understanding);
-
-  if (understanding?.status !== "goals") {
-    return [];
-  }
-
-  return understanding.goals.flatMap(({ draft: goal }) =>
-    goal.kind === "language" && goal.targetLanguage
-      ? [{ language: goal.language, targetLanguage: goal.targetLanguage }]
-      : [],
-  );
 }
 
 export async function failUnderstandingDraft(draftId: string): Promise<void> {

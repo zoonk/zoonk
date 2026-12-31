@@ -1,19 +1,18 @@
 import SwiftUI
 
-/// Everything but the catalog comes from cached reads, so typing requests only the debounced
-/// catalog search.
 struct SearchScreen: View {
   static let prompt = Text(
     "Search or ask…", tableName: "Search",
     comment: "Placeholder of the search field that also asks the buddy or starts a goal")
 
   @Environment(AppRouter.self) private var router
+  @Environment(PeopleStore.self) private var people
   @Environment(CourseCatalogStore.self) private var catalog
   @Environment(ExamStore.self) private var exams
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(PlanStore.self) private var plans
   @Environment(SessionStore.self) private var session
-  @Environment(TodayStore.self) private var today
+  @Environment(LearnStore.self) private var home
   @Environment(\.horizontalSizeClass) private var horizontalSizeClass
   @Environment(\.openURL) private var openURL
   @ScaledMetric(relativeTo: .body) private var markColumn = MarkColumnMetrics.width
@@ -155,34 +154,62 @@ struct SearchScreen: View {
 
   @ViewBuilder
   private var catalogSection: some View {
-    if let results = catalogResults {
+    if let text, let found = people.list(.search(text)).value, !found.people.isEmpty {
       Section {
-        ForEach(results.courses) { course in
-          RowLink(
-            value: CourseDestination.course(CourseReference(id: course.id, title: course.title))
-          ) {
-            Label(course.title, systemImage: "book.closed")
-          }
-        }
-
-        ForEach(results.chapters) { chapter in
-          RowLink(value: CourseDestination.chapter(ChapterReference(chapter))) {
-            Label {
-              VStack(alignment: .leading, spacing: 4) {
-                Text(withSigns: chapter.title)
-                Text(chapter.courseTitle)
-                  .typeStyle(.note)
-                  .foregroundStyle(.mutedForeground)
-              }
-            } icon: {
-              Image(systemName: "rectangle.stack")
-            }
-          }
-        }
+        PersonRows(rows: found.people, showsVerified: false)
       } header: {
         SearchGroupLabel(
-          title: Text(
-            "In the catalog", tableName: "Search", comment: "Search results from the catalog"))
+          title: Text("People", tableName: "People", comment: "[profiles] People found by name."))
+      }
+    }
+    if let results = catalogResults {
+      if !results.companies.isEmpty {
+        Section {
+          ForEach(results.companies) { item in
+            let route: AppRoute =
+              item.productSlug.map { .product(slug: $0, brandSlug: item.slug) }
+              ?? .brand(slug: item.slug)
+            PageLink(route: route) {
+              ListRow(item.name) {
+                RowSymbol(item.productSlug == nil ? "storefront" : "shippingbox")
+              } trailing: {
+                if let brand = item.brandName { Text(verbatim: brand) }
+              }
+            }
+          }
+        } header: {
+          SearchGroupLabel(title: Text(AppTab.brands.title))
+        }
+      }
+      if !results.courses.isEmpty || !results.chapters.isEmpty {
+        Section {
+          ForEach(results.courses) { course in
+            RowLink(
+              value: CourseDestination.course(CourseReference(id: course.id, title: course.title))
+            ) {
+              Label(course.title, systemImage: "book.closed")
+            }
+          }
+
+          ForEach(results.chapters) { chapter in
+            RowLink(value: CourseDestination.chapter(ChapterReference(chapter))) {
+              Label {
+                VStack(alignment: .leading, spacing: 4) {
+                  Text(withSigns: chapter.title)
+                  Text(chapter.courseTitle)
+                    .typeStyle(.note)
+                    .foregroundStyle(.mutedForeground)
+                }
+              } icon: {
+                Image(systemName: "rectangle.stack")
+              }
+            }
+          }
+        } header: {
+          SearchGroupLabel(
+            title: Text(
+              "In the catalog", tableName: "Search", comment: "Search results from the catalog"))
+        }
       }
     }
   }
@@ -246,7 +273,10 @@ struct SearchScreen: View {
       return
     }
 
+    let matchingPeople = text.map { people.list(.search($0)) }
+    async let names: Void = { await matchingPeople?.load() }()
     await results.load()
+    await names
     await planLoaded
     await examLoaded
   }
@@ -266,7 +296,7 @@ struct SearchScreen: View {
     case .feedback:
       isFeedbackPresented = true
     case .startStop(let request):
-      continuing.open(request, today: today, router: router)
+      continuing.open(request, home: home, router: router)
     case .switchGoal(let goalID):
       goalSwitch.start(goalID, learner: learner, router: router)
     }

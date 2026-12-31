@@ -183,11 +183,14 @@ private fun numberEnd(
     ) {
         end++
     }
-    return when {
-        text.getOrNull(end) == '%' || text.getOrNull(end) == '+' -> end + 1
-        text.getOrNull(end) in PERCENT_SPACES && text.getOrNull(end + 1) == '%' -> end + 2
-        else -> end
-    }
+    val closed =
+        when {
+            text.getOrNull(end) == '%' || text.getOrNull(end) == '+' -> end + 1
+            text.getOrNull(end) in PERCENT_SPACES && text.getOrNull(end + 1) == '%' -> end + 2
+            else -> end
+        }
+    // A range's dash joins its ends after a percent sign too: "24%–41%".
+    return if (text.getOrNull(closed) == '–' && text.getOrNull(closed + 1)?.isDigit() == true) numberEnd(text, closed + 1) else closed
 }
 
 private val SEPARATORS = setOf(',', '.', ' ', ' ', '\'', '٬', '٫', '–')

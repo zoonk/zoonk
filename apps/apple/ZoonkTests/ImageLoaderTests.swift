@@ -57,6 +57,18 @@ final class ImageLoaderTests: XCTestCase {
       loader.key(publicURL, token: "session-a"), loader.key(publicURL, token: "session-b"))
   }
 
+  func testAPictureFromAnEndedSessionIsAskedForAgain() async {
+    let fetcher = ImageFetchRecorder(status: 200)
+    let loader = ImageLoader(
+      apiBaseURL: URL(string: "https://api.zoonk.test")!, fetch: fetcher.fetch)
+    let hiddenURL = URL(string: "https://cdn.zoonk.test/pages/hidden.png")!
+
+    let image = await loader.image(for: hiddenURL, token: nil)
+    XCTAssertNotNil(image)
+    loader.forgetPictures()
+    XCTAssertNil(loader.cachedImage(for: hiddenURL, token: nil))
+  }
+
   func testOverlappingLoadsOfOnePictureShareOneRequest() async {
     let fetcher = ImageFetchRecorder(status: 200)
     let loader = ImageLoader(

@@ -10,6 +10,7 @@ import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.DraftHandle
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
+import com.zoonk.android.data.Replacement
 import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.data.perform
 import com.zoonk.android.data.recode
@@ -20,19 +21,19 @@ import com.zoonk.android.feature.maps.BaseMaps
 import com.zoonk.android.feature.maps.prepareFor
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.requireAskable
+import com.zoonk.api.models.BlockScreenAnswerInput
+import com.zoonk.api.models.BlockScreenAnswerInputAnswer
 import com.zoonk.api.models.CheckpointQuestionsInnerAnswered
 import com.zoonk.api.models.LessonStepAnswer
 import com.zoonk.api.models.LessonStepCheckResult
 import com.zoonk.api.models.PlayedSet
 import com.zoonk.api.models.QuestionAnswer
-import com.zoonk.api.models.SayItListeningInput
 import com.zoonk.api.models.SpokenAnswerGrade
 import com.zoonk.api.models.StudyAnswerFeedback
 import com.zoonk.api.models.StudyAnswerInput
 import com.zoonk.api.models.StudyBlockCompletion
 import com.zoonk.api.models.StudyBlockCompletionInput
 import com.zoonk.api.models.StudyBlockDetail
-import com.zoonk.api.models.StudyBlockSayItAnswered
 import java.util.UUID
 
 data class BlockKey(
@@ -58,22 +59,22 @@ interface QuestionBlockApi {
         input: StudyBlockCompletionInput,
     ): StudyBlockCompletion
 
-    /** The block's say-it said out loud: graded once for the block, so a repeat gets the saved grade. */
-    suspend fun speakSayIt(
+    /** A question answered on the lesson screen that takes its place. */
+    suspend fun answerScreen(
+        session: AuthenticatedSession,
+        key: BlockKey,
+        input: BlockScreenAnswerInput,
+    ): LessonStepCheckResult
+
+    /** The same, said out loud: graded once, so the same take sent again gets its saved grade. */
+    suspend fun speakScreen(
         session: AuthenticatedSession,
         key: BlockKey,
         stepId: UUID,
         recording: VoiceRecording,
-        attemptId: UUID,
+        usedHelp: Boolean?,
         timeZone: String,
     ): SpokenAnswerGrade
-
-    /** The block's say-it answered on its listening screen, which uses no help. */
-    suspend fun listenSayIt(
-        session: AuthenticatedSession,
-        key: BlockKey,
-        input: SayItListeningInput,
-    ): LessonStepCheckResult
 }
 
 class LiveQuestionBlockApi(
@@ -97,12 +98,18 @@ class LiveQuestionBlockApi(
         input: StudyBlockCompletionInput,
     ) = perform { api.streamingClients(session).studySessions.createStudyBlockCompletion(key.sessionId, key.blockId, input) }
 
-    override suspend fun speakSayIt(
+    override suspend fun answerScreen(
+        session: AuthenticatedSession,
+        key: BlockKey,
+        input: BlockScreenAnswerInput,
+    ) = perform { api.streamingClients(session).studySessions.createStudyScreenAnswer(key.sessionId, key.blockId, input) }
+
+    override suspend fun speakScreen(
         session: AuthenticatedSession,
         key: BlockKey,
         stepId: UUID,
         recording: VoiceRecording,
-        attemptId: UUID,
+        usedHelp: Boolean?,
         timeZone: String,
     ) = perform {
         api.streamingClients(session).language.createSpokenAnswer(
@@ -110,18 +117,13 @@ class LiveQuestionBlockApi(
             durationMs = recording.durationMs,
             audio = recording.part(),
             micStartupMs = recording.micStartupMs,
-            attemptId = attemptId,
+            attemptId = recording.attemptId,
             blockId = key.blockId,
             studySessionId = key.sessionId,
             timeZone = timeZone,
+            usedHelp = usedHelp?.toString(),
         )
     }
-
-    override suspend fun listenSayIt(
-        session: AuthenticatedSession,
-        key: BlockKey,
-        input: SayItListeningInput,
-    ) = perform { api.streamingClients(session).studySessions.createStudySayItAnswer(key.sessionId, key.blockId, input) }
 }
 
 const val ALREADY_ANSWERED = "ALREADY_ANSWERED"
@@ -157,11 +159,7 @@ class QuestionBlockStore(
             invalidating = ANSWERED,
             shows = ShownFailure.AnswersNotSent,
             explained = { it.isStaleBlock },
-            // The block keeps its own read, marked answered, so reopening it resumes past this question.
-            replacing = { feedback ->
-                val block = blocks[key]
-                listOfNotNull((block.state.value as? LoadState.Loaded)?.value?.let { block.replacing(it.answered(itemId, feedback)) })
-            },
+            replacing = { listOfNotNull(answered(key, itemId, it.isCorrect, it.blank)) },
         ) { session ->
             api.answer(
                 session,
@@ -170,58 +168,59 @@ class QuestionBlockStore(
             )
         }
 
-    suspend fun speakSayIt(
+    /** [usedHelp]: the learner looked at a line they were to come up with. */
+    suspend fun answerScreen(
         key: BlockKey,
-        stepId: String,
-        recording: VoiceRecording,
-        attemptId: UUID,
-    ): MutationResult<SpokenAnswerGrade> =
-        cache.mutate(
-            invalidating = ANSWERED,
-            replacing = { listOfNotNull(sayItAnswered(key, it.isCorrect)) },
-            shows = ShownFailure.AnswersNotSent,
-            explained = { it.isStaleBlock || it.isRecordingProblem },
-        ) { session ->
-            api.speakSayIt(session, key, UUID.fromString(stepId), recording, attemptId, timeZone())
-        }
-
-    /** [reason] is why the learner listened instead of speaking: `cantTalk`, `noMicrophone` or `helpRefused`. */
-    suspend fun listenSayIt(
-        key: BlockKey,
-        stepId: String,
+        itemId: String,
         answer: LessonStepAnswer,
-        attemptId: UUID,
         durationMs: Long,
-        reason: SayItListeningInput.Reason,
+        usedHelp: Boolean,
     ): MutationResult<LessonStepCheckResult> =
         cache.mutate(
             invalidating = ANSWERED,
-            replacing = { listOfNotNull(sayItAnswered(key, it.isCorrect)) },
+            replacing = { listOfNotNull(answered(key, itemId, it.isCorrect, blank = !it.checked)) },
             shows = ShownFailure.AnswersNotSent,
             explained = { it.isStaleBlock },
         ) { session ->
-            api.listenSayIt(
+            api.answerScreen(
                 session,
                 key,
-                SayItListeningInput(
-                    answer,
-                    attemptId,
-                    durationMs.coerceAtMost(MAX_DURATION_MS),
-                    reason,
-                    UUID.fromString(stepId),
-                    timeZone(),
+                BlockScreenAnswerInput(
+                    answer = BlockScreenAnswerInputAnswer.LessonStepAnswerValue(answer),
+                    durationMs = durationMs,
+                    itemId = UUID.fromString(itemId),
+                    timeZone = timeZone(),
+                    usedHelp = true.takeIf { usedHelp },
                 ),
             )
         }
 
-    /** The block keeps its own read with the say-it answered, so reopening it resumes past it. */
-    private fun sayItAnswered(
+    /** [usedHelp]: whether a line to say from memory was shown first; null for any other. */
+    suspend fun speakScreen(
         key: BlockKey,
-        isCorrect: Boolean,
-    ) = blocks[key].let { block ->
-        (block.state.value as? LoadState.Loaded)?.value?.let { detail ->
-            detail.sayIt?.let { block.replacing(detail.copy(sayIt = it.copy(answered = StudyBlockSayItAnswered(isCorrect)))) }
+        itemId: String,
+        stepId: String,
+        recording: VoiceRecording,
+        usedHelp: Boolean?,
+    ): MutationResult<SpokenAnswerGrade> =
+        cache.mutate(
+            invalidating = ANSWERED,
+            replacing = { listOfNotNull(answered(key, itemId, it.isCorrect)) },
+            shows = ShownFailure.AnswersNotSent,
+            explained = { it.isStaleBlock || it.isRecordingProblem },
+        ) { session ->
+            api.speakScreen(session, key, UUID.fromString(stepId), recording, usedHelp, timeZone())
         }
+
+    /** The block keeps its own read, marked answered, so reopening it resumes past this question. */
+    private fun answered(
+        key: BlockKey,
+        itemId: String,
+        isCorrect: Boolean,
+        blank: Boolean = false,
+    ): Replacement? {
+        val block = blocks[key]
+        return (block.state.value as? LoadState.Loaded)?.value?.let { block.replacing(it.answered(itemId, isCorrect, blank)) }
     }
 
     /** [place] is what the device kept of a set on an instrument while it was open, and [played] what it heard. */
@@ -239,21 +238,19 @@ class QuestionBlockStore(
 
     private companion object {
         val ANSWERED = setOf(DataDomain.LearnerModel, DataDomain.UserProgress, DataDomain.UserSession)
-        const val MAX_DURATION_MS = 3_600_000L
         val FINISHED = setOf(DataDomain.Goals, DataDomain.LearnerModel, DataDomain.UserProgress, DataDomain.UserSession)
     }
 }
 
 private fun StudyBlockDetail.answered(
     itemId: String,
-    feedback: StudyAnswerFeedback,
+    isCorrect: Boolean,
+    blank: Boolean,
 ) = copy(
     questions =
         questions.map { question ->
-            if (question.itemId.toString() ==
-                itemId
-            ) {
-                question.copy(answered = CheckpointQuestionsInnerAnswered(feedback.blank, feedback.isCorrect))
+            if (question.itemId.toString() == itemId) {
+                question.copy(answered = CheckpointQuestionsInnerAnswered(blank, isCorrect))
             } else {
                 question
             }

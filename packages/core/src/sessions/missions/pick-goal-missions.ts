@@ -1,10 +1,10 @@
 import { type PathItem } from "../../plans/path/path-item";
-import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
+import { listStages } from "../../plans/path/stages";
 import { type GoalAgenda, type GoalStop, type StopKind } from "../../stops/goal-next-contract";
 import { type MissionKind, type MissionPick } from "./catalog";
 
 const MISSIONS_A_DAY = 3;
-const MAX_CHAPTER_LESSONS = 2;
+const MAX_STAGE_LESSONS = 2;
 
 /** The day's mistakes alone make no mission: `practiceMistakesCandidate` offers one when they pile up. */
 const STOP_MISSIONS: Readonly<Record<Exclude<StopKind, "mistakes">, MissionKind>> = {
@@ -51,44 +51,38 @@ export function getStopMission(stop: Pick<GoalStop, "kind">): MissionKind | null
   return stop.kind === "mistakes" ? null : STOP_MISSIONS[stop.kind];
 }
 
-/** A chapter the current block can finish: its last lessons, one or two of them, all in the block. */
-function findChapterMission({
+/** The learner's stage once its last one or two lessons are left, never a whole one. */
+function findStageMission({
   items,
   stops,
 }: {
   items: readonly PathItem[];
   stops: readonly GoalStop[];
 }): MissionPick | null {
-  const lessonIds = new Set(stops.flatMap((stop) => stop.lessonId ?? []));
-  const left = items.filter((item) => item.status === "todo" && LEARN_KINDS.has(item.kind));
-  const next = left.find((item) => item.lessonId && lessonIds.has(item.lessonId));
+  const offered = new Set(stops.flatMap((stop) => stop.lessonId ?? []));
+  const stage = listStages(items).find(({ state }) => state === "current");
+  const lessons = stage?.lessons ?? [];
+  const left = lessons.filter(({ status }) => status === "todo");
 
-  if (!next?.chapterId) {
-    return null;
-  }
-
-  const chapter = left.filter((item) => item.chapterId === next.chapterId);
-
-  const inBlock = chapter.flatMap(({ lessonId }) =>
-    lessonId && lessonIds.has(lessonId) ? lessonId : [],
+  const lessonIds = left.flatMap(({ lessonId }) =>
+    lessonId && offered.has(lessonId) ? lessonId : [],
   );
 
-  return inBlock.length === chapter.length && chapter.length <= MAX_CHAPTER_LESSONS
-    ? {
-        anchor: { chapterId: next.chapterId, lessonIds: inBlock },
-        kind: "finishChapter",
-        total: inBlock.length,
-      }
+  return lessonIds.length > 0 &&
+    lessonIds.length === left.length &&
+    left.length < lessons.length &&
+    left.length <= MAX_STAGE_LESSONS
+    ? { anchor: { lessonIds }, kind: "finishChapter", total: lessonIds.length }
     : null;
 }
 
 function listCandidates({ items, next, outside }: GoalMissionFacts): MissionPick[] {
   const stops = listStopsLeft(next);
   const kinds = new Set(stops.flatMap((stop) => getStopMission(stop) ?? []));
-  const chapter = findChapterMission({ items, stops });
+  const stage = findStageMission({ items, stops });
 
   return [
-    ...(chapter ? [chapter] : []),
+    ...(stage ? [stage] : []),
     ...[...kinds].map((kind) => ({ anchor: {}, kind, total: 1 })),
     ...outside.filter((pick) => !kinds.has(pick.kind)),
   ];

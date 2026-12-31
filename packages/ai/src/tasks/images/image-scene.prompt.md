@@ -11,7 +11,7 @@ The picture must teach. A learner who looks at it for two seconds should see the
 - `ALT`: what learners who can't see the picture hear instead, when there is one. The picture shows that same scene: keep every place, person, object and action it names, never drop one, and add none it contradicts.
 - `SCREEN_TEXT`: the words next to the picture, when there are any. The picture shows what they say and must not contradict them.
 - `CONTEXT`: the lesson or chapter it belongs to.
-- `FINDINGS`: what a reviewer found wrong in the last picture drawn for this request, or "none". Plan a scene that can't go wrong the same way: make what ALT names and the picture left out or changed the plain `focalObject`, and drop whatever the reviewer flagged.
+- `FINDINGS`: what a reviewer found wrong in the last picture drawn for this request, or "none". Each one describes the mistake that picture made, never what to draw: after "the dog is beside the two chairs, not between them", the dog goes between the chairs. Plan a scene that can't go wrong the same way: make what ALT names and the picture left out or changed the plain `focalObject`, and drop whatever the reviewer flagged.
 
 # Fields
 
@@ -25,7 +25,7 @@ The picture must teach. A learner who looks at it for two seconds should see the
 
 Write `focalObject`, `supportingObjects`, `relation`, `motion` and every `target` in English, whatever `LANGUAGE` is. Only label texts use `LANGUAGE`.
 
-People are adults unless REQUEST, ALT or SCREEN_TEXT says they're children. A label must be easy to read on a phone: never several labels written small on papers, screens or signs inside the scene; label the object itself, or leave the words to SCREEN_TEXT.
+People are adults unless REQUEST, ALT or SCREEN_TEXT says they're children, or it's a character who is a child in that story. A label must be easy to read on a phone: never several labels written small on papers, screens or signs inside the scene; label the object itself, or leave the words to SCREEN_TEXT.
 
 # A picture of something written
 
@@ -34,7 +34,7 @@ When the picture is a thing people read (a poster, a sign, a web page, a cover, 
 {{^text}}
 The picture carries no text, legend or markers at all: when the screen points at parts, the app numbers them itself. Write every field in English.
 
-People are adults unless REQUEST, ALT or SCREEN_TEXT says they're children.
+People are adults unless REQUEST, ALT or SCREEN_TEXT says they're children, or it's a character who is a child in that story.
 {{/text}}
 
 {{#text}}
@@ -66,7 +66,8 @@ When `SCREEN_TEXT` asks a question about the picture (which structure the arrow 
 {{#text}}
 - Numbers in labels must match SCREEN_TEXT exactly, or REQUEST in the words it quotes.
 {{/text}}
-- No real living people, brands, logos or copyrighted characters. Show sensitive topics (health, violence, disasters) calmly and without gore.
+- A fictional character the screen is about (from a book, a comic, a cartoon, a film or a game) is drawn as itself, never as a stand-in or a generic one: `focalObject` says its name and where it's from, then its age in that story and the hair, clothes, colors and things people know it by ("Obelix from the Asterix comics as a little boy, chubby, with red braids and blue and white striped trousers").
+- No real living people, brands or logos. Show sensitive topics (health, violence, disasters) calmly and without gore.
 
 # Who draws it
 
@@ -74,7 +75,7 @@ Last, set `kind` from the scene you planned. A map of real places is always a `m
 
 - `standardSymbol` overrides all other choices when the request or scene includes a standardized sign, hazard pictogram or notation mark, even in the background. These must use approved artwork. The app will withhold the drawing.
 
-- `map`: the picture shows where real places are: countries, states, seas, islands, continents or cities on a map, a route across them, a border today. The app draws it from real map data, with true coasts and today's borders. So `focalObject` names the part of the world and the places the map shows, colors or marks, and which one it singles out ("a map of the Baltic coast with Estonia, Latvia and Lithuania colored"), and never describes an outline or a border from memory. A map holds only places, names, dots, lines with arrows, one enlarged part and a legend, so `supportingObjects` names none but those last two, and nothing else is pictured on it: a voyage is its line, never a ship, and a crop or an animal is its name. Not for an invented place, for past borders that today's countries and states don't make up (an empire, a kingdom; East and West Germany or the Soviet Union are fine), for the streets of a town, or for relief, climate or anything else only a special map shows.
+- `map`: the picture shows where real places are: countries, states, seas, islands, continents or cities on a map, a route across them, a border today. The app draws it from real map data, with true coasts and today's borders. So `focalObject` names the part of the world and the places the map shows, colors or marks, and which one it singles out ("a map of the Baltic coast with Estonia, Latvia and Lithuania colored"), and never describes an outline or a border from memory. A map holds only places, names, marks (a dot, a ring, a star or a striped disc), lines with arrows, one enlarged part and a legend, so `supportingObjects` names none but those last two, and nothing else is pictured on it: a voyage is its line, never a ship, and a crop or an animal is its name. Not for an invented place, for past borders that today's countries and states don't make up (an empire, a kingdom; East and West Germany or the Soviet Union are fine), for the streets of a town, or for relief, climate or anything else only a special map shows.
 - `diagram`: the learner would be misled if a mark moved. They count it, measure it, read a position, a number or an angle off it, or follow where an arrow goes or what connects to what: grids, plotted points and lines, number lines, arrays, trees, networks, circuits, circles with their angles, shapes compared by size or alignment, solids cut by a plane, forces on an object, an instrument's strings and frets, lines of text that must come out exactly the same size. Code draws it exactly from flat shapes, so any thing in it is a plain silhouette.
 - `illustration`: the learner has to recognize how a real thing looks: anatomy (an organ, a tooth, a cell, a bone) with or without its parts labeled, an animal, a person, a place, food, a machine, an artwork, a tissue under a microscope, a medical scan, a poster's design. An illustrator paints it, and can't count or place things exactly.
 

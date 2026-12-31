@@ -6,6 +6,7 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { answerExplanationFixture } from "@zoonk/testing/fixtures/library-steps";
+import { followFixture } from "@zoonk/testing/fixtures/products";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { collectJsonStrings, isJsonObject } from "@zoonk/utils/json";
@@ -1035,10 +1036,13 @@ describe("who a company sees", () => {
     const own = await scene();
     const { customer, organizationId } = own;
 
-    await db
-      .update(tables.brandPeople)
-      .set({ consentedAt: null, followAgreedAt: new Date(), followedAt: new Date() })
-      .where(matching.brandPeople({ organizationId, userId: customer.id }));
+    await Promise.all([
+      db
+        .update(tables.brandPeople)
+        .set({ consentedAt: null, followAgreedAt: new Date() })
+        .where(matching.brandPeople({ organizationId, userId: customer.id })),
+      followFixture({ organizationId, userId: customer.id }),
+    ]);
 
     await connectTool({ organizationId, user: own.owner });
 

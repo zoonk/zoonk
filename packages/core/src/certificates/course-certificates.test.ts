@@ -9,6 +9,7 @@ import {
   matching,
   tables,
 } from "@zoonk/db";
+import { certificateFixture } from "@zoonk/testing/fixtures/certificates";
 import { courseCategoryFixture, courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   goalFixture,
@@ -31,6 +32,7 @@ import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons"
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { listOwed } from "../_test-utils/follow-ups";
 import { mockSession } from "../_test-utils/mock-session";
 import { startCourseWithPlan } from "../goals/_test-utils/start-course-with-plan";
 import { testOutKnownPlanItems } from "../learner/_utils/test-out-known-plan-items";
@@ -58,7 +60,7 @@ type ItemSpec = {
   completedAt?: Date;
   kind?: PlanItem["kind"];
   minutes?: number | null;
-  stage?: number;
+  stageId?: number;
   status?: PlanItem["status"];
 };
 
@@ -136,7 +138,7 @@ async function courseGoal({
         kind: item.kind ?? "lesson",
         lessonId: isChallenge ? null : (lessons[index]?.lesson.id ?? null),
         minutes: item.minutes === undefined ? 30 : item.minutes,
-        stage: item.stage ?? 1,
+        stageId: item.stageId ?? 1,
         status: item.status ?? "todo",
       };
     }),
@@ -238,6 +240,38 @@ describe("course certificates", () => {
         },
       ],
     });
+  });
+
+  it("tells a public page that shows its test what the lessons added", async () => {
+    const fixture = await courseGoal();
+    const userId = fixture.user.id;
+
+    const tested = await certificateFixture({
+      completedOn: null,
+      courseId: fixture.course.id,
+      issuedAt: null,
+      key: `${fixture.course.id}:beginner`,
+      testedAt: new Date("2026-11-01T12:00:00Z"),
+      userId,
+    });
+
+    await db
+      .insert(tables.profiles)
+      .values({ language: "en", publishedAt: new Date("2026-11-01T12:00:00Z"), userId });
+
+    await db
+      .insert(tables.profileSkills)
+      .values({ certificateId: tested.id, isShown: true, position: 0, showsTest: true, userId });
+
+    await finishLesson(fixture);
+
+    await expect(listCertificates(userId)).resolves.toMatchObject([
+      { completedOn: expect.any(Date), id: tested.id },
+    ]);
+
+    const owed = await listOwed(userId);
+
+    expect(owed.map(({ kind }) => kind)).toContain("expirePersonPage");
   });
 
   it("keeps that the course was for professionals, even once the course is gone", async () => {
@@ -395,8 +429,8 @@ describe("level and plan certificates", () => {
       items: [
         { chapter: 0 },
         { kind: "boss" },
-        { chapter: 1, stage: 2 },
-        { kind: "boss", stage: 2 },
+        { chapter: 1, stageId: 2 },
+        { kind: "boss", stageId: 2 },
       ],
     });
 
@@ -579,8 +613,8 @@ describe(claimCourseCertificate, () => {
       items: [
         { chapter: 0, completedAt: new Date("2026-10-20T12:00:00Z"), status: "done" },
         { completedAt: new Date("2026-10-20T12:00:00Z"), kind: "boss", status: "done" },
-        { chapter: 1, completedAt: new Date("2026-10-25T12:00:00Z"), stage: 2, status: "done" },
-        { completedAt: new Date("2026-10-25T12:00:00Z"), kind: "boss", stage: 2, status: "done" },
+        { chapter: 1, completedAt: new Date("2026-10-25T12:00:00Z"), stageId: 2, status: "done" },
+        { completedAt: new Date("2026-10-25T12:00:00Z"), kind: "boss", stageId: 2, status: "done" },
       ],
     });
 
@@ -724,6 +758,7 @@ describe("a certificate as anyone sees it", () => {
       "minutes",
       "recipientName",
       "targetLanguage",
+      "testedAt",
       "title",
       "topics",
     ]);
@@ -901,11 +936,11 @@ async function sharedLevelsPlan({ shared = true }: { shared?: boolean } = {}) {
         lessonId: lesson.id,
         minutes: 4,
         skillId: index < 2 ? basics.id : advanced.id,
-        stage: index < 2 ? 1 : 2,
+        stageId: index < 2 ? 1 : 2,
         status: getSharedStatus(index),
       })),
-      { completedAt: new Date(), kind: "boss" as const, stage: 1, status: "done" as const },
-      { kind: "boss" as const, stage: 2, status: "todo" as const },
+      { completedAt: new Date(), kind: "boss" as const, stageId: 1, status: "done" as const },
+      { kind: "boss" as const, stageId: 2, status: "todo" as const },
     ],
   });
 
@@ -970,9 +1005,9 @@ describe("a course level, its skills where its course teaches them", () => {
         ]).map((skill) => ({ ...skill, outlined: true })),
       },
       items: [
-        { completedAt: new Date(), kind: "boss", stage: 1, status: "done" },
-        { chapterId: chapter.id, kind: "chapter", skillId: advanced.id, stage: 2 },
-        { kind: "boss", stage: 2 },
+        { completedAt: new Date(), kind: "boss", stageId: 1, status: "done" },
+        { chapterId: chapter.id, kind: "chapter", skillId: advanced.id, stageId: 2 },
+        { kind: "boss", stageId: 2 },
       ],
     });
 
@@ -1001,7 +1036,7 @@ describe("a course level, its skills where its course teaches them", () => {
           planId: plan.id,
           position: 4 + index,
           skillId: advanced.id,
-          stage: 2,
+          stageId: 2,
           status: index < 2 ? "done" : "todo",
         }),
       ]),
@@ -1017,7 +1052,7 @@ describe("a course level, its skills where its course teaches them", () => {
     const { course, lessons, plan, user } = await sharedLevelsPlan();
 
     const own = plan.items.filter(
-      (item) => item.stage === 1 && (item.status === "testedOut" || item.kind === "boss"),
+      (item) => item.stageId === 1 && (item.status === "testedOut" || item.kind === "boss"),
     );
 
     await db

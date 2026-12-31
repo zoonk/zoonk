@@ -132,6 +132,16 @@ export const followUpSchema = z.discriminatedUnion("kind", [
     input: z.object({ goalId: uuidSchema(), testOutId: uuidSchema() }),
     kind: z.literal("settleTestOutPlans"),
   }),
+  z.object({ input: z.object({}), kind: z.literal("expirePersonPage") }),
+  z.object({ input: z.object({}), kind: z.literal("keepGooglePhoto") }),
+  z.object({
+    input: z.object({
+      city: z.string().nullable(),
+      country: z.string().nullable(),
+      keys: z.array(z.string()).nonempty(),
+    }),
+    kind: z.literal("findRoleBrands"),
+  }),
   z.object({ input: z.object({ goalId: uuidSchema() }), kind: z.literal("refreshPath") }),
   z.object({ input: z.object({ goalId: uuidSchema() }), kind: z.literal("researchGoal") }),
   z.object({
@@ -209,10 +219,6 @@ export const followUpSchema = z.discriminatedUnion("kind", [
     kind: z.literal("settleMock"),
   }),
   z.object({ input: z.object({ mockId: uuidSchema() }), kind: z.literal("writeSpeakingPaper") }),
-  z.object({
-    input: z.object({ lessonId: uuidSchema(), version: z.number().int() }),
-    kind: z.literal("reviewAlphabetLesson"),
-  }),
   z.object({
     input: z.object({ sourceId: uuidSchema() }),
     kind: z.literal("checkUploadVisibility"),

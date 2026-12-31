@@ -111,11 +111,11 @@ private struct EmptyCertificates: View {
     .bottomBar {
       Button {
         router.sheet = nil
-        router.showRoot(of: .today)
+        router.showRoot(of: .learn)
       } label: {
         Text(
           "Continue learning", tableName: "Certificates",
-          comment: "Goes to Today from the empty certificates page")
+          comment: "Goes to Learn from the empty certificates page")
       }
       .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)

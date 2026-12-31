@@ -10,6 +10,7 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { MAX_PART_TEXT, MAX_PART_TITLE, PartDrawer } from "./part-drawer";
 import { useAddPart } from "./use-add-part";
+import { type SheetState } from "./use-sheets";
 
 /** Where it goes: a lesson in a chapter, or a chapter in the course. */
 export type PartPlace = { chapterId: string; kind: "lesson" } | { kind: "chapter" };
@@ -17,12 +18,12 @@ export type PartPlace = { chapterId: string; kind: "lesson" } | { kind: "chapter
 /** A new lesson, or a new chapter with its first one. We write it, or they do. */
 export function AddPart({
   courseId,
-  onClose,
   place,
+  sheet,
 }: {
   courseId: string;
-  onClose: () => void;
   place: PartPlace;
+  sheet: SheetState;
 }) {
   const t = useExtracted();
   const price = useEstimatedPrice(useAppLocale());
@@ -45,7 +46,7 @@ export function AddPart({
     add({
       courseId,
       message: isChapter ? t("Chapter added") : t("Lesson added"),
-      onAdded: onClose,
+      onAdded: sheet.onDone,
       opens,
       part: isChapter
         ? { courseId, kind: "chapter", lesson, title: chapter.trim() }
@@ -56,7 +57,7 @@ export function AddPart({
   return (
     <PartDrawer
       busy={adding}
-      actions={
+      footer={
         <div className="flex w-full flex-col gap-2 sm:flex-row sm:justify-end">
           <Button
             disabled={!isComplete || adding}
@@ -75,8 +76,8 @@ export function AddPart({
           </EnterButton>
         </div>
       }
-      onClose={onClose}
       onSubmit={() => send(true)}
+      sheet={sheet}
       title={isChapter ? t("New chapter") : t("New lesson")}
     >
       {isChapter && (

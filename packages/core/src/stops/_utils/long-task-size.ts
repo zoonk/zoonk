@@ -11,7 +11,7 @@ import { getFullDayOption, isWrittenDay } from "../../exams/mocks/mock-day-optio
 import { getMockDays } from "../../exams/mocks/mock-plan";
 import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
 import { loadExamFacts } from "../../sessions/_utils/exam-structure";
-import { NO_MOCK_DAYS } from "./due-long-task";
+import { REST_DAYS } from "./due-long-task";
 import { type PathFacts } from "./path-facts";
 
 /** A mock moves behind the block at hand while the goal has that block's lessons to do and days to spare. */
@@ -20,7 +20,7 @@ export function canDeferMock(facts: PathFacts): boolean {
 
   return Boolean(
     longTask?.mocksAllowed &&
-    (longTask.daysToExam === null || longTask.daysToExam > NO_MOCK_DAYS + 1) &&
+    (longTask.daysToExam === null || longTask.daysToExam > REST_DAYS + 1) &&
     facts.items.some((item) => item.kind === "lesson" && item.status === "todo" && item.lessonId),
   );
 }

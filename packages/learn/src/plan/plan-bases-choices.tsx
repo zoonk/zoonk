@@ -1,5 +1,6 @@
 "use client";
 
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { SlidersHorizontalIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
@@ -7,7 +8,6 @@ import { ChoiceRows } from "../_components/choice-rows";
 import { Disclosure } from "../_components/disclosure";
 import { ListGroup, ListRowIcon } from "../_components/list-group";
 import { SelectRow } from "../_components/select-row";
-import { FactSegments } from "../_components/task-meta";
 import {
   type BaseChoice,
   type PlanBase,

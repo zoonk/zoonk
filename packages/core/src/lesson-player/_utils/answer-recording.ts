@@ -1,10 +1,10 @@
 import "server-only";
 import {
+  type Attempt,
   type LearningEvent,
   type TransactionClient,
   asc,
   db,
-  desc,
   eq,
   foundRow,
   sql,
@@ -15,13 +15,34 @@ import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../../cache/tags";
 import { findSavedAttempt, getAnswerAttemptId } from "../../learner/_utils/answer-once";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
-import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
-import { MAX_MISSES_PER_SCREEN, pickClosingAnswer } from "./closing-answer";
+import { ANSWERED_IN_PLACE } from "../../mistakes/practice-answer";
+import { awaitsReturn } from "../lesson-run";
 import { loadProgressRuns, lockOpenRun } from "./lesson-runs";
 import { type PracticeAnswer, practiceAnswers } from "./practice-answers";
+import { toScreenTry } from "./screen-try";
 import { readDeferredStepIds } from "./unchecked-answers";
 
-/** Leave out `isCorrect` before grading: only a right answer closes the screen then. */
+const MAX_MISSES_PER_SCREEN = 3;
+
+/**
+ * The answer that settled a screen, from its answers, oldest first: a right one, or its last miss.
+ * Tiles put right in place still leave the screen its return at the end. Leave out `isCorrect`
+ * before grading: only a right answer closes the screen then.
+ */
+export function findSettlingAnswer(
+  answers: readonly Pick<Attempt, "answer" | "id" | "isCorrect">[],
+  isCorrect?: boolean,
+): string | null {
+  const right = answers.find((answer) => answer.isCorrect);
+
+  if (right) {
+    return awaitsReturn(answers.map((answer) => toScreenTry(answer))) ? null : right.id;
+  }
+
+  const missedEnough = isCorrect === false && answers.length >= MAX_MISSES_PER_SCREEN;
+  return missedEnough ? (answers.at(-1)?.id ?? null) : null;
+}
+
 export async function findClosingAnswer({
   attemptId,
   client = db,
@@ -51,11 +72,10 @@ export async function findClosingAnswer({
   const since = runs[0]?.startedAt ?? until;
 
   const answers = await client.query.attempts.findMany({
-    columns: { id: true, isCorrect: true },
-    limit: MAX_MISSES_PER_SCREEN,
-    orderBy: (row) => [desc(row.isCorrect), desc(row.answeredAt), desc(row.id)],
+    columns: { answer: true, id: true, isCorrect: true },
+    orderBy: (row) => [asc(row.answeredAt), asc(row.id)],
     where: {
-      ...NOT_MISTAKE_PRACTICE,
+      ...ANSWERED_IN_PLACE,
       answeredAt: { gte: since },
       stepId,
       userId,
@@ -63,7 +83,7 @@ export async function findClosingAnswer({
     },
   });
 
-  return pickClosingAnswer({ answers, isCorrect });
+  return findSettlingAnswer(answers, isCorrect);
 }
 
 /** A guest's answers keep their ids once they sign up; an answer sent without a key is a new attempt. */
@@ -143,7 +163,7 @@ async function retryTarget(
     columns: { id: true },
     limit: 2,
     orderBy: (row) => [asc(row.answeredAt), asc(row.id)],
-    where: { ...NOT_MISTAKE_PRACTICE, answeredAt: { gte: since }, stepId, userId },
+    where: { ...ANSWERED_IN_PLACE, answeredAt: { gte: since }, stepId, userId },
   });
 
   return findOriginal(answers, attempts, round);

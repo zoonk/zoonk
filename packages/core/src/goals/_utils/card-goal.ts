@@ -60,7 +60,7 @@ function withCardFacts({
 }
 
 /**
- * A learner who said they have material and started without it is asked for it on Today. Research
+ * A learner who said they have material and started without it is asked for it on Learn. Research
  * asks for a class test's.
  */
 function getMaterialAsk({

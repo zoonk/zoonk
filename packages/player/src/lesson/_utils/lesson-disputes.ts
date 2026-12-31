@@ -10,11 +10,21 @@ function dropLastMiss(
   return index === -1 ? misses : misses.toSpliced(index, 1);
 }
 
+/** What wasn't a miss has no reason to come back, unless the learner is already there. */
+function dropReturn({ position, queue }: LessonPlayerState, stepId: string): string[] {
+  const kept = queue.filter(
+    (id, index) => id !== stepId || index <= position || queue.indexOf(id) === index,
+  );
+
+  return kept.length === queue.length ? queue : kept;
+}
+
 /**
  * The server's answer to "I said it right" on the take a screen shows. A disputed take counts
- * neither way, as a take that wasn't checked: its first verdict, its miss and the streak it broke go.
- * An answer that lands after the learner left that verdict arrives dismissed (`dropLeftTake`), even
- * once they came back to it; "I said it right" tapped again on the revisited verdict starts fresh.
+ * neither way, as a take that wasn't checked: its first verdict, its miss, the streak it broke and
+ * its return at the end go. An answer that lands after the learner left that verdict arrives
+ * dismissed (`dropLeftTake`), even once they came back to it; "I said it right" tapped again on the
+ * revisited verdict starts fresh.
  */
 export function changeDispute(
   state: LessonPlayerState,
@@ -39,6 +49,7 @@ export function changeDispute(
     ...state,
     firstVerdicts: omitKeys(state.firstVerdicts, [stepId]),
     misses: dropLastMiss(state.misses, stepId),
+    queue: dropReturn(state, stepId),
     results: { ...state.results, [stepId]: { ...result, dispute, disputed: true } },
   };
 }

@@ -1,5 +1,6 @@
 import "server-only";
 import { type DrawingBook, type DrawingShape } from "./drawing-contract";
+import { getTouchable, isPageWhite, toPlain } from "./plain-shapes";
 
 /** How far a letter's tail goes under its line, in letter heights. */
 const UNDER_LINE = 0.3;
@@ -42,10 +43,46 @@ export function edgesOf(shape: DrawingShape): Edges {
   };
 }
 
+const HEX = 16;
+const FULL = 255;
+
+/** A color of the book by day: its three channels, and how much of it shows from 0 to 1. */
+export function dayColorOf(
+  { colors }: Pick<DrawingBook, "colors">,
+  index: number | undefined,
+): readonly [number, number, number, number] {
+  const channels = colors[index ?? -1]?.day?.match(/[\da-f]{2}/gu) ?? [];
+  const levels = channels.map((channel) => Number.parseInt(channel, HEX));
+  const [red = 0, green = 0, blue = 0, opacity = 0] = levels;
+
+  return [red, green, blue, opacity / FULL];
+}
+
+/** Whether a color of the book is the page's own. */
+export function pageColorOf(book: Pick<DrawingBook, "colors">) {
+  return (index: number | undefined): boolean => isPageWhite(dayColorOf(book, index));
+}
+
+export function shapesOf(book: DrawingBook, picture: number): DrawingShape[] {
+  return (book.pictures[picture]?.shapes ?? []).flatMap((index) => book.shapes[index] ?? []);
+}
+
+/** A picture where it's only looked at, as every app draws it. */
+export function plainShapesOf(book: DrawingBook, picture: number): DrawingShape[] {
+  return toPlain({
+    isPage: pageColorOf(book),
+    shapes: shapesOf(book, picture),
+    touchable: getTouchable(book),
+  });
+}
+
+/** The picture a place comes to rest on: its film's last, or its own when nothing runs there. */
+export function endPicture({ places }: DrawingBook, place: number): number {
+  const at = places[place];
+  return at?.film.at(-1)?.picture ?? at?.picture ?? 0;
+}
+
 /** What a place ends in, once its film has run. */
 export function endingShapes(book: DrawingBook, place: number): DrawingShape[] {
-  const { film, picture } = book.places[place] ?? { film: [], picture: 0 };
-  const last = book.pictures[film.at(-1)?.picture ?? picture];
-
-  return (last?.shapes ?? []).flatMap((index) => book.shapes[index] ?? []);
+  return plainShapesOf(book, endPicture(book, place));
 }

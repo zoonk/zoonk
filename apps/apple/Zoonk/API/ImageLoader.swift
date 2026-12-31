@@ -10,15 +10,33 @@ final class ImageLoader {
 
   private static let memoryLimit = 64 * 1024 * 1024
 
+  let lessonPictures = NSCache<NSString, LessonPicture>()
+  private var preparing: [String: Task<LessonPicture?, Never>] = [:]
+
+  func loadLessonPicture(_ address: String) async {
+    let key = address as NSString
+    guard lessonPictures.object(forKey: key) == nil, let url = URL(string: address),
+      let original = await image(for: url, token: nil)
+    else { return }
+    let task = preparing[address] ?? Task.detached { LessonPicture(original) }
+    preparing[address] = task
+    if let picture = await task.value {
+      lessonPictures.setObject(picture, forKey: key, cost: original.decodedBytes * 2)
+    }
+    preparing[address] = nil
+  }
+
   private let fetch: Fetch
   private let filesURL: URL
   private let cache = NSCache<NSString, UIImage>()
   private var inFlight: [String: Task<UIImage?, Never>] = [:]
+  private var sessions = 0
 
   init(apiBaseURL: URL, fetch: @escaping Fetch) {
     self.fetch = fetch
     filesURL = apiBaseURL.appending(path: "v1/files")
     cache.totalCostLimit = Self.memoryLimit
+    lessonPictures.totalCostLimit = Self.memoryLimit / 4
   }
 
   static func live(configuration: AppConfiguration = .current) -> ImageLoader {
@@ -78,7 +96,13 @@ final class ImageLoader {
       await Self.download(request, maxPixelSize: maxPixelSize, fetch: fetch)
     }
     inFlight[key] = task
+    let session = sessions
     let image = await task.value
+
+    guard session == sessions else {
+      return image
+    }
+
     inFlight[key] = nil
 
     if let image {
@@ -86,6 +110,15 @@ final class ImageLoader {
     }
 
     return image
+  }
+
+  /// Leaves none of a session's pictures on the device. What someone hides on their own page has a
+  /// public address, so it's kept as any public picture until their session ends.
+  func forgetPictures() {
+    sessions += 1
+    inFlight = [:]
+    cache.removeAllObjects()
+    URLCache.shared.removeAllCachedResponses()
   }
 
   /// What the picture is kept under: a private picture's key holds its session, so another session

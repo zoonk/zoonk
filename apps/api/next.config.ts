@@ -33,7 +33,7 @@ writeKitSources({ app: import.meta.dirname, everything: process.env.NODE_ENV ===
 
 const catalogs = getBuildCatalogs({ app: "api", e2e: isE2E });
 
-const AUTH_PAGE = "/auth/:page(connect|login|otp|setup|untrusted-origin)";
+const AUTH_PAGE = "/auth/:page(connect|login|otp|passkey|setup|untrusted-origin)";
 const LOCALE = `(?<locale>${SUPPORTED_LOCALES.join("|")})`;
 const LOCALIZED_AUTH_PAGE = "/auth/:locale/:page";
 const LOCALE_QUERY = { key: "locale", type: "query", value: LOCALE } as const;
@@ -88,14 +88,14 @@ const COMPANY_QUERY = {
   value: String.raw`(?:https?://[a-z0-9-]+\.(?:zoonk\.app|localhost)[:/].*|.*api(?:/|%2[Ff])site-login.*)`,
 };
 
-const COMPANY_AUTH_PAGE = "/auth/:page(login|otp|setup)";
+const COMPANY_AUTH_PAGE = "/auth/:page(login|otp|passkey|setup)";
 
 const companyAuthRewrites = [
   { has: [LOCALE_QUERY, COMPANY_QUERY], source: COMPANY_AUTH_PAGE },
   { has: [LOCALE_COOKIE_MATCH, COMPANY_QUERY], source: COMPANY_AUTH_PAGE },
   {
     has: [COMPANY_QUERY],
-    source: `/auth/:locale(${SUPPORTED_LOCALES.join("|")})/:page(login|otp|setup)`,
+    source: `/auth/:locale(${SUPPORTED_LOCALES.join("|")})/:page(login|otp|passkey|setup)`,
   },
 ].map((rule) => ({ ...rule, destination: "/auth/:locale/:page/company" }));
 
@@ -111,7 +111,7 @@ const authLocaleCookies = [
   { has: [LOCALE_QUERY], headers: REMEMBER_LOCALE, source: AUTH_PAGE },
   {
     headers: REMEMBER_LOCALE,
-    source: `/auth/:locale(${SUPPORTED_LOCALES.join("|")})/:page(claim|connect|login|otp|setup|untrusted-origin)`,
+    source: `/auth/:locale(${SUPPORTED_LOCALES.join("|")})/:page(claim|connect|login|otp|passkey|setup|untrusted-origin)`,
   },
 ];
 

@@ -2,7 +2,7 @@ import XCTest
 
 @testable import Zoonk
 
-/// Core's `today.json` and `goal-next.json`, as the app reads them.
+/// Core's `learn.json` and `goal-next.json`, as the app reads them.
 enum StudyFixtures {
   static func data(_ name: String) throws -> Data {
     try Data(
@@ -10,9 +10,19 @@ enum StudyFixtures {
         .appendingPathComponent("../../../packages/core/fixtures/\(name).json"))
   }
 
-  static func today(_ name: String) throws -> TodayView {
+  static func learnViews() throws -> [String: LearnView] {
+    let decoder = JSONDecoder()
+    decoder.dateDecodingStrategy = .custom { decoder in
+      let value = try decoder.singleValueContainer().decode(String.self)
+      return try Date(value, strategy: Date.ISO8601FormatStyle(includingFractionalSeconds: true))
+    }
+    return try decoder.decode([String: Components.Schemas.Learn].self, from: data("learn"))
+      .mapValues { try PracticeJSON.recode($0) }
+  }
+
+  static func learn(_ name: String) throws -> LearnView {
     try XCTUnwrap(
-      JSONDecoder().decode([String: TodayView].self, from: data("today"))[name], name)
+      learnViews()[name], name)
   }
 
   static func next(_ name: String) throws -> GoalNext {
@@ -39,7 +49,7 @@ func signedInCache() -> AppCache {
 
 /// Answers in the order given; a held call waits for `releaseHeldCall()`.
 actor StudyAPIStub: StudyAPIClient {
-  private var today: TodayContent
+  private var home: LearnContent
   private var starts: [Result<StopStart, APIError>]
   private let skips: StopSkip?
   private let prepared: GoalNext?
@@ -52,26 +62,26 @@ actor StudyAPIStub: StudyAPIClient {
   private(set) var startedAfterWriting: [Bool] = []
   private(set) var skipped: [StopPlace] = []
   private(set) var preparedGoals: [String] = []
-  private(set) var todayReads = 0
-  private var holdsNextTodayRead = false
-  private(set) var todayChecks = 0
-  private var failsTodayReads = false
-  let heldTodayRead = HeldReply()
+  private(set) var learnReads = 0
+  private var holdsNextLearnRead = false
+  private(set) var learnChecks = 0
+  private var failsLearnReads = false
+  let heldLearnRead = HeldReply()
 
   init(
-    today: TodayContent = .goalNotActive, starts: [Result<StopStart, APIError>] = [],
+    home: LearnContent = .goalNotActive, starts: [Result<StopStart, APIError>] = [],
     skips: StopSkip? = nil, prepared: GoalNext? = nil, holdsStarts: Bool = false
   ) {
-    self.today = today
+    self.home = home
     self.starts = starts
     self.skips = skips
     self.prepared = prepared
     self.holdsStarts = holdsStarts
   }
 
-  func serve(_ today: TodayContent) {
-    failsTodayReads = false
-    self.today = today
+  func serve(_ home: LearnContent) {
+    failsLearnReads = false
+    self.home = home
   }
 
   private var heldCallCount: Int { heldCalls.count }
@@ -113,7 +123,7 @@ actor StudyAPIStub: StudyAPIClient {
     return prepared
   }
 
-  func skipStop(token: String, request: StopPlace) async throws -> StopSkip {
+  func skipStop(token: String, request: StopPlace, topic: Bool) async throws -> StopSkip {
     skipped.append(request)
     guard let skips else { throw APIError.unavailable }
     return skips
@@ -127,32 +137,40 @@ actor StudyAPIStub: StudyAPIClient {
 
   func followStopRun(token: String, run: String, progress: @escaping RunProgress) async throws {}
 
-  func failTodayReads() {
-    failsTodayReads = true
+  func failLearnReads() {
+    failsLearnReads = true
   }
 
-  func holdNextTodayRead() {
-    holdsNextTodayRead = true
+  func holdNextLearnRead() {
+    holdsNextLearnRead = true
   }
 
-  func todayChanged(token: String, goalID: String, since: Date) async throws -> Bool {
-    todayChecks += 1
-    if failsTodayReads { throw APIError.network }
-    if case .goal(let view) = today { return !view.next.isWriting }
+  func learnChanged(token: String, goalID: String, since: Date) async throws -> Bool {
+    learnChecks += 1
+    if failsLearnReads { throw APIError.network }
+    if case .goal(let view) = home { return !view.sessionNext.isWriting }
     return true
   }
 
-  func getToday(token: String, timeZone: String) async throws -> TodayContent {
-    todayReads += 1
-    let served = today
+  func getStages(token: String, goalID: String) async throws -> Components.Schemas.GoalStages {
+    throw APIError.unavailable
+  }
 
-    if failsTodayReads {
+  func getStage(token: String, goalID: String, id: Int) async throws -> PickedStage? {
+    throw APIError.unavailable
+  }
+
+  func getLearn(token: String, timeZone: String) async throws -> LearnContent {
+    learnReads += 1
+    let served = home
+
+    if failsLearnReads {
       throw APIError.network
     }
 
-    if holdsNextTodayRead {
-      holdsNextTodayRead = false
-      try await heldTodayRead.wait()
+    if holdsNextLearnRead {
+      holdsNextLearnRead = false
+      try await heldLearnRead.wait()
     }
 
     return served

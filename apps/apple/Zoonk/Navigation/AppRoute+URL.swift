@@ -2,6 +2,7 @@ import Foundation
 
 enum AppLink: Equatable {
   case tab(AppTab)
+  case stage(Int)
   case route(AppRoute)
   case block(blockId: String)
   case sheet(AppSheet)
@@ -37,8 +38,62 @@ enum AppLink: Equatable {
       query.first { $0.name == name }?.value.flatMap { $0.isEmpty ? nil : $0 }
     }
 
+    if path.first == "skill-test" {
+      if path.count == 2 { return .route(.skillTest(.sitting(path[1]))) }
+      guard path.count == 1, let level = value("level") else { return nil }
+      let choice: SkillChoice
+      if let id = value("course"), value("language") == nil, level != "overview" {
+        choice = .course(id)
+      } else if let language = value("language"), value("course") == nil {
+        choice = .language(language)
+      } else {
+        return nil
+      }
+      return .route(
+        .skillTest(
+          .start(choice, level: level, replacing: value("skill"), generation: value("run"))))
+    }
+
+    if let first = path.first, first == "page" || first.hasPrefix("@") {
+      if path == ["page", "domain"] { return .route(.ownDomain) }
+      let name = String(first.dropFirst())
+      guard first == "page" || UsernameStatus.isWellFormed(name.lowercased()) else { return nil }
+      if path.count == 3 {
+        if first == "page" {
+          switch path[1] {
+          case "projects": return .route(.ownProject(path[2]))
+          case "skills": return .route(.ownPage(tab: .skills, skill: path[2]))
+          default: return nil
+          }
+        }
+        let item = PeopleStore.Item(name: name.lowercased(), id: path[2])
+        switch path[1] {
+        case "projects": return .route(.personProject(item))
+        case "skills": return .route(.personSkill(item))
+        default: return nil
+        }
+      }
+      let tab = path.dropFirst().first.flatMap(PersonTab.init(rawValue:))
+      guard path.count == 1 || (path.count == 2 && tab != nil) else { return nil }
+      if first == "page" {
+        return .route(
+          .ownPage(tab: tab ?? .experience, step: value("do").flatMap(PageStep.init(rawValue:))))
+      }
+      return .route(.person(name.lowercased(), tab: tab))
+    }
+
+    if path.count == 3, path[0] == "b", let tab = BrandTab(rawValue: path[2]), tab != .courses {
+      return .route(.brand(slug: path[1], tab: tab))
+    }
+    if path.count == 5, path[0] == "b", path[2] == "products",
+      let tab = ProductTab(rawValue: path[4]), tab != .about
+    {
+      return .route(.product(slug: path[3], brandSlug: path[1], tab: tab))
+    }
     if path.count == 4, path[0] == "b" {
       switch path[2] {
+      case "products": return .route(.product(slug: path[3], brandSlug: path[1]))
+      case "topics": return .route(.brand(slug: path[1], topic: path[3]))
       case "courses": return .route(.brandCourse(slug: path[3], brandSlug: path[1]))
       case "jobs": return .route(.job(slug: path[3], brandSlug: path[1]))
       default: break
@@ -50,9 +105,14 @@ enum AppLink: Equatable {
     let paddedPath = path + Array(repeating: "", count: max(0, 3 - path.count))
 
     switch (path.count, paddedPath[0], paddedPath[1], paddedPath[2]) {
-    case (1, "today", _, _): return .tab(.today)
+    case (1, "learn", _, _), (1, "today", _, _):
+      if let id = value("stage").flatMap(Int.init), id > 0 { return .stage(id) }
+      return .tab(.learn)
+    case (1, "practice", _, _): return .tab(.practice)
     case (1, "plan", _, _):
-      return value("focus") == "choose" ? .sheet(.chooseFocus(goalId: value("goal"))) : .tab(.plan)
+      return value("focus") == "choose"
+        ? .sheet(.chooseFocus(goalId: value("goal")))
+        : .route(.stages(chapters: value("focus") == "chapters"))
     case (1, "buddy", _, _): return value("ask").map { .buddy(.new(ask: $0)) } ?? .tab(.buddy)
     case (1, "stats", _, _): return .route(.statistics())
     case (1, "courses", _, _): return .route(.catalog)
@@ -91,6 +151,8 @@ enum AppLink: Equatable {
       default: return nil
       }
     case (1, "speaking", _, _): return .route(.speaking)
+    case (2, "speaking", "exam", _): return .route(.speakingExam)
+    case (2, "speaking", "calls", _): return .route(.speakingCalls)
     case (2, "buddy", "earlier-questions", _): return .tab(.buddy)
     case (2, "buddy", "new", _): return .buddy(.new(ask: value("ask")))
     case (2, "buddy", let conversationId, _):

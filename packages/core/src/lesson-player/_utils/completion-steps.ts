@@ -45,7 +45,7 @@ export async function recordSkippedWritingSteps({
 
 type LessonToFinish = Pick<
   NonNullable<Awaited<ReturnType<typeof findCompletionLesson>>>,
-  "id" | "language" | "sentenceOrdersAttempts" | "steps" | "targetLanguage"
+  "id" | "language" | "steps" | "targetLanguage"
 >;
 
 /** `since` is when the sitting started, or an earlier day when that isn't known yet. */

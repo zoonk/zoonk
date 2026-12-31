@@ -34,6 +34,11 @@
             android:name="com.google.firebase.messaging.default_notification_icon"
             android:resource="@drawable/ic_stat_zoonk" />
 
+        <!-- Passkeys belong to the login page's address, whose assetlinks.json names this app. -->
+        <meta-data
+            android:name="asset_statements"
+            android:resource="@string/asset_statements" />
+
         <activity
             android:name="com.zoonk.android.MainActivity"
             android:exported="true"
@@ -44,7 +49,8 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- The pages main's assetlinks.json lets the app open: shared plans, mind maps and the sign-in return. -->
+            <!-- The pages main's assetlinks.json lets the app open: shared plans, mind maps and the sign-in return.
+                 People's (/@) and companies' (/b/) pages join both lists once the oldest version we keep opens them. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
 

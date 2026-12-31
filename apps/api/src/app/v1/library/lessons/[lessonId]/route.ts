@@ -33,12 +33,15 @@ async function getLibraryLessonRoute(
     toAppSteps(result.lesson.steps),
   ]);
 
+  const openers = visit.openers && (await toAppSteps(visit.openers));
+
   return NextResponse.json(
     withApiImageUrls({
       ...result,
       goalConnection,
       lesson: { ...result.lesson, steps },
       ...visit,
+      ...(openers && { openers }),
       tutorSuggestions,
     }),
   );

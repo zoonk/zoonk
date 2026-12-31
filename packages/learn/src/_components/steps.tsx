@@ -15,6 +15,7 @@ import { TASK_TITLE_CLASS } from "./task-layout";
 import { type KeptStepsPlace, useStepsPlace } from "./use-steps-place";
 
 export type StepsItem = {
+  /** The step's main action, last in the bar, for one that's `skippable`: its way on is the quiet one beside it. */
   action?: React.ReactNode;
   /** The last step's own actions, in place of `finalAction` while it asks something. */
   finalAction?: React.ReactNode;

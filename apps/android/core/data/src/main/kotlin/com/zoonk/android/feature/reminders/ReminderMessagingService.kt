@@ -21,7 +21,7 @@ class ReminderMessagingService : FirebaseMessagingService() {
     }
 }
 
-/** The goal a tapped reminder opens Today on: FCM puts the push's data (`type`, `goalId`) in the launch intent. */
+/** The goal a tapped reminder opens Learn on: FCM puts the push's data (`type`, `goalId`) in the launch intent. */
 fun Intent.reminderGoalId(): UUID? =
     getStringExtra("goalId")
         ?.takeIf { getStringExtra("type") == "study_reminder" }

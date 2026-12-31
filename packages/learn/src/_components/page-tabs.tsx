@@ -9,6 +9,7 @@ import {
   TAB_SCROLL_ROW_CLASS,
 } from "@zoonk/ui/components/tab-class";
 import { cn } from "@zoonk/ui/lib/utils";
+import { ChevronRightIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { LearnLink } from "../learn-link";
 import { TAB_ROW_GAP_CLASS } from "./page";
@@ -19,20 +20,18 @@ import { TAB_ROW_GAP_CLASS } from "./page";
  */
 export function PageTabs({
   children,
-  className,
   label,
   ...props
 }: Omit<React.ComponentProps<"nav">, "aria-label"> & { label: string }) {
   const t = useExtracted();
 
   return (
-    // The scrolling row keeps 8px under its tabs, which the margin gives back.
-    <nav aria-label={label} className={cn("-mb-2", className)} {...props}>
+    <nav aria-label={label} {...props}>
       <HorizontalScroll
-        className={cn("@container [&>button]:bottom-2", TAB_SCROLL_ROW_CLASS)}
+        className={cn("@container", TAB_SCROLL_ROW_CLASS)}
         labels={{ left: t("Scroll left"), right: t("Scroll right") }}
       >
-        <HorizontalScrollContent as="ul" className={cn("items-center", TAB_LIST_CLASS)} data-tabs>
+        <HorizontalScrollContent as="ul" className={cn("items-stretch", TAB_LIST_CLASS)} data-tabs>
           {children}
         </HorizontalScrollContent>
       </HorizontalScroll>
@@ -73,19 +72,27 @@ export function PageTab({
   current,
   href,
   onSelect,
+  opens,
   row = false,
 }: {
   children: React.ReactNode;
-  /** How many the tab holds, after its name; none when the page's readout already says. */
-  count?: number;
+  /**
+   * How many the tab holds, or how much of it is done, after its name; none when the page's readout
+   * already says.
+   */
+  count?: number | string;
   current: boolean;
   href: string;
   /** Shows the tab on the page itself, which already holds every tab, instead of loading `href`. */
   onSelect?: () => void;
+  /** What the tab leads on to once it's current, which its chevron says. */
+  opens?: { href: string; label: string };
   /** A row of `PageTabsColumn`: its count ends the row. */
   row?: boolean;
 }) {
   const format = useFormatter();
+
+  const leadsOn = current ? opens : undefined;
 
   return (
     <li
@@ -99,27 +106,34 @@ export function PageTab({
             ? TAB_ROW_CLASS
             : cn(
                 TAB_CLASS,
-                "px-bleed h-auto min-h-7.5 max-w-[calc(100cqi-var(--tab-start,var(--tab-edge))-var(--tab-end,var(--tab-edge)))] wrap-anywhere whitespace-normal",
+                "px-bleed h-full min-h-7.5 max-w-[calc(100cqi-var(--tab-start,var(--tab-edge))-var(--tab-end,var(--tab-edge)))] wrap-anywhere whitespace-normal",
               )
         }
-        href={href}
+        href={leadsOn?.href ?? href}
         onNavigate={
-          onSelect &&
-          ((event) => {
-            event.preventDefault();
+          onSelect && !leadsOn
+            ? (event) => {
+                event.preventDefault();
 
-            if (!current) {
-              onSelect();
-            }
-          })
+                if (!current) {
+                  onSelect();
+                }
+              }
+            : undefined
         }
-        prefetch={!onSelect}
+        prefetch={!onSelect || Boolean(leadsOn)}
       >
         {row ? <span className="truncate">{children}</span> : children}
         {count !== undefined && (
           <span className={row ? TAB_ROW_COUNT_CLASS : "shrink-0 font-mono text-xs tabular-nums"}>
-            {format.number(count)}
+            {typeof count === "number" ? format.number(count) : count}
           </span>
+        )}
+        {leadsOn && (
+          <>
+            <span className="sr-only">{leadsOn.label}</span>
+            <ChevronRightIcon aria-hidden="true" className="-me-1" />
+          </>
         )}
       </LearnLink>
     </li>

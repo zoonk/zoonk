@@ -1,0 +1,186 @@
+{
+  "lesson": {
+    "conversation": null,
+    "patternTable": null,
+    "answer": null,
+    "description": "Perceba quando um colega reconhece um mérito, mas sugere que algo precisa melhorar.",
+    "keyLine": "Der Ansatz ist durchaus interessant",
+    "keyLines": [],
+    "moments": [],
+    "names": null,
+    "passage": {
+      "answer": "Que o planejamento e a coordenação precisam melhorar.",
+      "distractors": [
+        "Que o projeto já tem um cronograma confiável.",
+        "Que a reunião de sexta-feira deve ser cancelada.",
+        "Que o projeto não tem nenhum ponto interessante."
+      ],
+      "feedback": "Ao pedir uma “konkretere Planung” e ver “Luft nach oben” na coordenação, o colega indica que ainda há problemas a resolver.",
+      "question": "O que o colega sugere sem dizer diretamente?",
+      "text": "Der Entwurf ist durchaus interessant. Allerdings bleibt die Frage offen, wie der Zeitplan eingehalten werden soll. Bei der Abstimmung sehe ich noch Luft nach oben. Bis zur Besprechung am Freitag wäre eine konkretere Planung hilfreich. So könnten wir die nächsten Schritte verlässlicher einschätzen.",
+      "translation": "O projeto é de fato interessante. Porém, continua em aberto a questão de como o cronograma será cumprido. Vejo que ainda há espaço para melhorar na coordenação. Um planejamento mais concreto seria útil até a reunião de sexta-feira. Assim, poderíamos avaliar as próximas etapas com mais segurança."
+    },
+    "practice": [
+      {
+        "question": "Reconheça que a ideia tem um mérito.",
+        "template": "Der Ansatz ist [BLANK] interessant.",
+        "answer": "durchaus",
+        "distractors": ["keineswegs", "überhaupt nicht", "ganz und gar nicht"],
+        "feedback": "“Durchaus” reconhece que a ideia é de fato interessante.",
+        "romanization": null
+      },
+      {
+        "question": "Introduza a ressalva.",
+        "template": "Gut gedacht, [BLANK] fehlen konkrete Termine.",
+        "answer": "allerdings",
+        "distractors": ["obwohl", "weil", "sobald"],
+        "feedback": "“Allerdings” apresenta a falta de datas como uma ressalva ao elogio.",
+        "romanization": null
+      },
+      {
+        "question": "Aponte com tato que a coordenação pode melhorar.",
+        "template": "Bei der Abstimmung sehe ich noch [BLANK].",
+        "answer": "Luft nach oben",
+        "distractors": ["ins Schwarze", "auf den Punkt", "durch die Blume"],
+        "feedback": "“Luft nach oben” indica que ainda há espaço para melhorar.",
+        "romanization": null
+      },
+      {
+        "question": "Acrescente uma ressalva à avaliação.",
+        "template": "Guter Ansatz, [BLANK] fehlen konkrete Termine.",
+        "answer": "allerdings",
+        "distractors": ["obwohl", "weil", "sobald"],
+        "feedback": "“Allerdings” contrapõe ao elogio a falta de datas concretas.",
+        "romanization": null
+      }
+    ],
+    "rewrites": [
+      {
+        "answers": ["Durchaus gelungen, allerdings noch unvollständig."],
+        "keyPoints": [
+          "Reconhece um ponto positivo e indica que ainda falta algo.",
+          "Usa um tom cuidadoso, adequado a um colega."
+        ],
+        "prompt": "Diga a um colega de maneira mais cuidadosa: “Ganz gut, aber da fehlt noch was.”"
+      },
+      {
+        "answers": ["Da ist noch Luft nach oben."],
+        "keyPoints": [
+          "Indica que aquilo ainda pode melhorar.",
+          "Formula a observação de modo diplomático."
+        ],
+        "prompt": "Diga a um colega com mais tato: “Das kann besser werden.”"
+      }
+    ],
+    "secondConversation": null,
+    "sentences": [
+      {
+        "sentence": "Der Ansatz ist durchaus interessant",
+        "translation": "A ideia é de fato interessante",
+        "explanation": "“Durchaus” reconhece uma qualidade, sem excluir uma possível ressalva.",
+        "distractors": ["dennoch", "obwohl", "sofern"],
+        "translationDistractors": ["porém", "nunca", "apenas"],
+        "romanization": null,
+        "speakingPrompt": null
+      },
+      {
+        "sentence": "Da ist noch Luft nach oben",
+        "translation": "Ainda há espaço para melhorar nisso",
+        "explanation": "Essa expressão aponta uma deficiência sem criticá-la diretamente.",
+        "distractors": ["unten", "unter", "hinauf"],
+        "translationDistractors": ["piorar", "nenhum", "ontem"],
+        "romanization": null,
+        "speakingPrompt": null
+      }
+    ],
+    "tip": {
+      "steps": [
+        {
+          "marks": ["durchaus"],
+          "mistake": null,
+          "romanization": null,
+          "sentence": "Der Ansatz ist durchaus interessant",
+          "text": "“Durchaus” reconhece um mérito.",
+          "translation": "A ideia é de fato interessante"
+        },
+        {
+          "marks": ["allerdings"],
+          "mistake": null,
+          "romanization": null,
+          "sentence": "Gut gedacht, allerdings fehlen konkrete Termine",
+          "text": "“Allerdings” introduz uma ressalva.",
+          "translation": "Bem pensado, porém faltam datas concretas"
+        }
+      ],
+      "title": "Reconhecer um mérito e fazer uma ressalva"
+    },
+    "words": [
+      {
+        "word": "durchaus",
+        "translation": "de fato",
+        "use": "Reconheça um mérito antes de apresentar uma ressalva.",
+        "pronunciation": null,
+        "readingIpa": null,
+        "tip": null,
+        "note": "Em uma avaliação, “durchaus” reconhece um ponto positivo, mas pode anteceder uma ressalva.",
+        "distractors": ["allerdings", "Luft nach oben"],
+        "romanization": null
+      },
+      {
+        "word": "allerdings",
+        "translation": "porém",
+        "use": "Introduza uma ressalva ao que acabou de dizer.",
+        "pronunciation": null,
+        "readingIpa": null,
+        "tip": null,
+        "note": null,
+        "distractors": ["Luft nach oben", "durchaus"],
+        "romanization": null
+      },
+      {
+        "word": "Luft nach oben",
+        "translation": "espaço para melhorar",
+        "use": "Aponte uma possibilidade de melhoria com tato.",
+        "pronunciation": null,
+        "readingIpa": null,
+        "tip": null,
+        "note": "A expressão costuma aparecer com “noch” para indicar que algo ainda pode melhorar.",
+        "distractors": ["durchaus", "allerdings"],
+        "romanization": null
+      }
+    ],
+    "writing": {
+      "answers": [
+        "Der Plan ist durchaus interessant. Allerdings fehlen konkrete Termine. Hier ist noch Luft nach oben."
+      ],
+      "keyPoints": [
+        "Reconhece que o plano é interessante.",
+        "Aponta a falta de datas concretas e a necessidade de melhorar.",
+        "Mantém um tom diplomático."
+      ],
+      "prompt": "Escreva a um colega em tom diplomático. Diga que o plano é interessante, mas faltam datas concretas e isso precisa melhorar.",
+      "romanization": null
+    }
+  },
+  "writer": {
+    "learnerLanguage": "pt",
+    "targetLanguage": "de",
+    "level": "C1",
+    "unitTitle": "Perceber uma crítica velada de um colega",
+    "unitCanDos": [
+      "Perceber a reserva por trás de um comentário",
+      "Pedir que o colega esclareça sem confronto"
+    ],
+    "lessonTitle": "Perceber a reserva na observação",
+    "lessonDescription": "Perceba quando um colega reconhece um mérito, mas sugere que algo precisa melhorar.",
+    "lessonCanDo": "Perceber o que um colega critica sem dizer abertamente",
+    "knownWords": [],
+    "chapterWords": [],
+    "chapterLines": [],
+    "lastWords": [],
+    "theirLines": [],
+    "chapterWording": [],
+    "firstLesson": null,
+    "scene": false
+  }
+}

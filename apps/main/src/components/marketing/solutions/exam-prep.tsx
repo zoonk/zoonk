@@ -5,15 +5,14 @@ import { em } from "@zoonk/ui/components/poster-field";
 import { CenterHero } from "@zoonk/ui/components/poster-hero";
 import { getExtracted } from "next-intl/server";
 import { HeroGoal } from "../hero-goal";
-import { getAiLessonsQuestion, getMockScoreQuestion } from "../pages/shared-questions";
+import { getAiLessonsQuestion } from "../pages/shared-questions";
 import { Cast, Piece, Prop } from "../poster-art";
 import { type SolutionContent } from "../solution-page";
 
 async function getExamPrepQuestions(): Promise<SolutionContent["questions"]> {
-  const [t, aiQuestion, scoreQuestion, { exams: examList }] = await Promise.all([
+  const [t, aiQuestion, { exams: examList }] = await Promise.all([
     getExtracted("marketing"),
     getAiLessonsQuestion(),
-    getMockScoreQuestion(),
     getExampleSet(),
   ]);
 
@@ -28,7 +27,13 @@ async function getExamPrepQuestions(): Promise<SolutionContent["questions"]> {
       id: "which-exams",
       question: t("Which exams can I study for?"),
     },
-    scoreQuestion,
+    {
+      answer: t(
+        "Your plan starts with what’s worth the most points and gives every subject a turn. What you already know comes later, and what you get wrong comes back sooner.",
+      ),
+      id: "little-time",
+      question: t("What if I don’t have much time to study?"),
+    },
     aiQuestion,
   ];
 }
@@ -139,7 +144,7 @@ export async function getExamPrepSolution(): Promise<SolutionContent> {
         feature: "study-plan",
         headline: t.rich({
           description:
-            "On the Exam prep page, over today's lessons in an exam's study plan. <em> marks the part on its own line.",
+            "On the Exam prep page, over the next lesson in an exam's study plan. <em> marks the part on its own line.",
           message: "Everything on your exam, <em>in order.</em>",
           values: { em },
         }),
@@ -149,7 +154,7 @@ export async function getExamPrepSolution(): Promise<SolutionContent> {
         scene: (
           <Scene height={820} phone={560}>
             <Piece
-              alt={t("Today’s lessons in a study plan for {exam}.", { exam: exam.label })}
+              alt={t("The next lesson in a study plan for {exam}.", { exam: exam.label })}
               at={[180, 110, 440, 3]}
               name="planExam"
               phone={[40, 30, 320, 2]}

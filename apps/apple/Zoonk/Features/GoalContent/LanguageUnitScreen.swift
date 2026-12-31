@@ -368,7 +368,7 @@ struct LanguageUnitContent: View {
             comment: "Mispronounced words due to be said again today"),
           description: Text(pronunciation.words.formatted(.list(type: .and)))
         ) {
-          RowSymbol("mic")
+          RowSymbol("waveform")
         }
         .disclosureChevron()
       }

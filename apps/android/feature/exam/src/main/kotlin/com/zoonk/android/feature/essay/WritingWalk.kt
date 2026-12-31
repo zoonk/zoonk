@@ -47,6 +47,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.player.language.countWords
 import com.zoonk.android.feature.result.ResultStep
 import com.zoonk.android.feature.writing.MinimumLegend
 import com.zoonk.android.feature.writing.PointsReadout
@@ -82,6 +83,7 @@ import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.WritingItemOutput
+import com.zoonk.api.models.WritingLengthOutput
 import com.zoonk.api.models.WritingPromptOutput
 import com.zoonk.api.models.WritingRangeOutput
 import com.zoonk.api.models.WritingResultOutputLevelsCriteriaInner.Level
@@ -737,14 +739,17 @@ private fun ClosingRows(
     var showQuestion by rememberSaveable { mutableStateOf(false) }
     var showText by rememberSaveable { mutableStateOf(false) }
     val lines = prompt.lines?.toInt()
+    val length = prompt.askedLength
+    val unit = length?.unit ?: WritingLengthOutput.Unit.LINES
     val used =
-        grade.estimatedLines ?: remember(text, prompt.charactersPerLine) { estimateWritingLines(text, prompt.charactersPerLine.toInt()) }
-    val count =
-        if (lines == null) {
-            pluralStringResource(R.plurals.essay_about_lines, used, used)
-        } else {
-            pluralStringResource(R.plurals.essay_lines_used, lines, used, lines)
+        remember(text, prompt, grade.estimatedLines) {
+            if (unit == WritingLengthOutput.Unit.WORDS) {
+                countWords(text)
+            } else {
+                grade.estimatedLines ?: estimateWritingLines(text, prompt.charactersPerLine.toInt())
+            }
         }
+    val count = writingCountLine(used, unit, length)
     Column {
         if (grade.errors.isNotEmpty()) {
             DisclosureRow(

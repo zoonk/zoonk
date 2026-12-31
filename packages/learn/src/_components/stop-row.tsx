@@ -4,15 +4,16 @@ import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { TricksterFace } from "@zoonk/ui/components/trickster-face";
 import { cn } from "@zoonk/ui/lib/utils";
-import { ListChecksIcon, Loader2Icon } from "lucide-react";
+import { Loader2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useFormatDuration } from "../_utils/time-format";
 import { useStopFocus } from "../_utils/use-stop-focus";
 import { LearnLink } from "../learn-link";
 import { getStopKind } from "../session/set-stops";
+import { useAlreadyKnownWords } from "./already-known-words";
 import { CHIP_CLASS } from "./chip";
 import { KindMark } from "./kind-tile";
-import { DoneMark, SkippedMark, StatusMark } from "./status-mark";
+import { DoneMark, SkippedMark } from "./status-mark";
 import { StepOpenFailed } from "./step-open-failed";
 import { isLongStop, useQuestionCount, useStopLine, useStopTitle } from "./stop-copy";
 import { TITLE_ROW_CLASS } from "./title-row";
@@ -44,7 +45,7 @@ const BUSY_ONLY_CLASS = "hidden group-has-[[data-slot=stop-open][aria-busy=true]
 /** What a press on the row does: a page to open, or a start that resolves to false only for a failure to show. */
 export type StopOpen =
   | { href: string; lessonWritten?: boolean }
-  | { practice?: () => Promise<boolean>; start: () => Promise<boolean> };
+  | { start: () => Promise<boolean> };
 
 export function StopRows({ className, ...props }: React.ComponentProps<"ol">) {
   return <ol className={cn("flex flex-col", className)} data-slot="stop-rows" {...props} />;
@@ -79,17 +80,14 @@ function StopMark({ stop }: { stop: GoalStop }) {
 
 function useStatusText() {
   const t = useExtracted();
+  const alreadyKnown = useAlreadyKnownWords();
 
   return ({ status }: GoalStop): string => {
     switch (status) {
       case "done":
         return t(", done");
       case "known":
-        return t({
-          description:
-            "Read aloud after a lesson's title in today's list: a test showed the learner already knows it.",
-          message: ", already known",
-        });
+        return alreadyKnown;
       case "skipped":
         return t({
           description:
@@ -176,10 +174,7 @@ function StopValue({ stop }: { stop: GoalStop }) {
   );
 }
 
-type StopDisplay = { isTile: boolean; mission: boolean; stop: GoalStop };
-
-function StopName({ isTile, mission, stop }: StopDisplay) {
-  const t = useExtracted();
+function StopName({ isTile, stop }: { isTile: boolean; stop: GoalStop }) {
   const title = useStopTitle();
   const statusText = useStatusText();
 
@@ -193,7 +188,6 @@ function StopName({ isTile, mission, stop }: StopDisplay) {
     >
       {title(stop)}
       <span className="sr-only">{statusText(stop)}</span>
-      {mission && <span className="sr-only">{t(", counts toward a mission")}</span>}
     </span>
   );
 }
@@ -239,24 +233,14 @@ function TileDetail({ stop }: { stop: GoalStop }) {
 }
 
 type StopLineProps = {
-  /** Shown where a long task's minutes go, such as the stage a fight left to win ends. */
-  detail?: string;
-  mission?: boolean;
   /** Left out, the row can't be pressed. */
   open?: StopOpen;
   stop: GoalStop;
 };
 
 /** On the tile, whose title can wrap over its line, everything sits on the title's first line. */
-function StopLine({
-  detail,
-  isTile,
-  mission: countsTowardMission = false,
-  open,
-  stop,
-}: StopLineProps & { isTile: boolean }) {
-  const mission = countsTowardMission && !isOver(stop);
-  const name = <StopName isTile={isTile} mission={mission} stop={stop} />;
+function StopLine({ isTile, open, stop }: StopLineProps & { isTile: boolean }) {
+  const name = <StopName isTile={isTile} stop={stop} />;
 
   return (
     <>
@@ -265,10 +249,7 @@ function StopLine({
       </span>
       <span className={cn(TITLE_ROW_CLASS, "flex-1", isTile && "items-start")}>
         {open ? <Open open={open}>{name}</Open> : name}
-        <span className={mission ? "flex h-5 items-center gap-1.5" : "contents"}>
-          {mission && <ListChecksIcon aria-hidden="true" className="text-brain size-3.5" />}
-          {detail ? <span className={VALUE_CLASS}>{detail}</span> : <StopValue stop={stop} />}
-        </span>
+        <StopValue stop={stop} />
       </span>
     </>
   );
@@ -312,30 +293,6 @@ export function StopRow({ current, ...line }: StopLineProps & { current?: "row" 
       data-status={stop.status}
     >
       <StopLine isTile={false} {...line} />
-    </li>
-  );
-}
-
-/** What the set after this one teaches, as the list's last row. */
-export function FollowingSetRow({ following }: { following: { lessons: number; title: string } }) {
-  const t = useExtracted();
-
-  return (
-    <li className={ROW_CLASS} data-slot="following-set">
-      <StatusMark status="todo" />
-      <span className={cn(TITLE_ROW_CLASS, "flex-1")}>
-        <span className="text-muted-foreground text-sm leading-5 font-medium text-balance">
-          {t({
-            description:
-              "The last row of the learner's list of lessons: what they study after these. {title} names a chapter or a topic.",
-            message: "Then: {title}",
-            values: { title: following.title },
-          })}
-        </span>
-        <span className={VALUE_CLASS}>
-          {t("{count, plural, one {# lesson} other {# lessons}}", { count: following.lessons })}
-        </span>
-      </span>
     </li>
   );
 }

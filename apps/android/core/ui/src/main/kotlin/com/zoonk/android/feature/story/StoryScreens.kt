@@ -6,7 +6,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,19 +28,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.feature.missions.MissionMark
 import com.zoonk.android.feature.missions.missionName
-import com.zoonk.android.feature.plan.PathStageBar
-import com.zoonk.android.feature.plan.PathStageBarSize
-import com.zoonk.android.feature.plan.PathStageView
-import com.zoonk.android.feature.plan.lessonsToStageEnd
-import com.zoonk.android.feature.plan.pathStageWords
-import com.zoonk.android.feature.plan.stageName
+import com.zoonk.android.feature.session.StopStatus
 import com.zoonk.android.feature.session.toDayMission
 import com.zoonk.android.ui.characters.ActReaction
 import com.zoonk.android.ui.characters.BuddyAct
@@ -89,8 +83,14 @@ internal fun ColumnScope.DoneScreen(
     arrives: Boolean,
 ) {
     val stage = beat.stage
-    if (stage != null && beat.movedStage && !testedOut) {
-        PathStageLessonDone(stage, beat.stageBefore, beat.brainPower)
+    val count = stage?.goalLessonsDone
+    if (stage != null && count != null && stage.lessonsDone > stage.before && !testedOut) {
+        LessonDone(
+            stage.number,
+            List(stage.lessonsTotal.toInt()) { if (it < stage.lessonsDone) StopStatus.Done else StopStatus.Todo },
+            count.toInt(),
+            beat.brainPower,
+        )
         return
     }
     StageObject {
@@ -101,7 +101,7 @@ internal fun ColumnScope.DoneScreen(
             reaction = ActReaction(BuddyAct.Cheer, 0).takeIf { arrives },
         )
     }
-    StageTitle(doneTitle(beat.task, testedOut))
+    StageTitle(doneTitle(beat, testedOut))
     val answers = beat.mistakesFixed > 0 || beat.netScore != null || beat.total > 0
     StageReadouts(listOf(beat.brainPower > 0, answers).count { it }) {
         if (beat.brainPower > 0) StageBrainPower(beat.brainPower)
@@ -109,30 +109,8 @@ internal fun ColumnScope.DoneScreen(
     }
 }
 
-/** Main's `PathStageLessonDone`: a lesson's part of its stage filling, and how far that leaves the stage's end. */
 @Composable
-private fun PathStageLessonDone(
-    stage: PathStageView,
-    before: Int,
-    brainPower: Long,
-) {
-    val words = pathStageWords(stage)
-    StageObject {
-        Column(
-            Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(if (stageIsShort()) 12.dp else 24.dp),
-        ) {
-            Text(
-                stageName(stage.number),
-                Modifier.clearAndSetSemantics { contentDescription = words },
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = if (stageIsWide()) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium,
-            )
-            PathStageBar(stage, size = PathStageBarSize.Story, before = before)
-        }
-    }
-    StageTitle(if (stage.lessonsDone < stage.lessonsTotal) lessonsToStageEnd(stage) else stringResource(R.string.player_lesson_complete))
+internal fun LessonBrainPower(brainPower: Long) {
     if (brainPower > 0) {
         StageReadouts(1) {
             StageReadout(stringResource(R.string.missions_brain_power), compact = true) {
@@ -149,13 +127,13 @@ private fun PathStageLessonDone(
 
 @Composable
 private fun doneTitle(
-    task: StoryTask,
+    beat: StoryBeat.Done,
     testedOut: Boolean,
 ): String =
     stringResource(
-        when (task) {
+        when (beat.task) {
             StoryTask.Learn -> if (testedOut) R.string.player_already_knew else R.string.player_lesson_complete
-            StoryTask.Review -> R.string.story_review_complete
+            StoryTask.Review -> if (beat.easier) R.string.story_easier_round_complete else R.string.story_review_complete
             StoryTask.Practice -> R.string.story_practice_complete
             StoryTask.Produce -> R.string.story_writing_complete
             StoryTask.Checkpoint -> R.string.checkpoint_beat
@@ -190,7 +168,7 @@ private fun AnswersReadout(beat: StoryBeat.Done) {
             StageReadout(
                 pluralStringResource(
                     R.plurals.story_answers_right,
-                    beat.total,
+                    beat.correct,
                     formatNumber(beat.correct.toDouble(), locale),
                     formatNumber(beat.total.toDouble(), locale),
                 ),
@@ -266,11 +244,16 @@ internal fun ColumnScope.MissionsScreen(
             1 -> stringResource(R.string.story_mission_done)
             else -> pluralStringResource(R.plurals.story_missions_done, done, done)
         }
-    // Titled by the mission a task completed, as main's; the count is the label under it.
-    StageTitle(if (names.isNotEmpty()) formatList(names, locale) else label)
+    // A mission's name is an order ("Do a new lesson"), so the title says it's done.
+    StageTitle(label)
     if (names.isNotEmpty()) {
         StageLabel {
-            Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleMedium)
+            Text(
+                formatList(names, locale),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }
@@ -327,7 +310,7 @@ private fun MissionDiscs(
                 if (done) {
                     Icon(painterResource(R.drawable.ic_check), null, Modifier.size(size.icon), tint = MaterialTheme.colorScheme.background)
                 } else {
-                    MissionMark(mission.kind, false, buddy.look)
+                    MissionMark(mission.kind, false, buddy.look, size.icon)
                 }
             }
         }

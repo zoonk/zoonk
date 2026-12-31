@@ -1,4 +1,5 @@
 import "server-only";
+import { type Goal } from "@zoonk/db";
 import { toAllowance } from "../../entitlements/_utils/allowance-view";
 import { findOpenSponsor } from "../../entitlements/_utils/find-sponsor";
 import { loadUsageTotals } from "../../entitlements/_utils/usage-counts";
@@ -7,13 +8,14 @@ import { ownExplanationItems } from "../../lesson-player/_utils/lesson-rows";
 import { type HeldStart } from "../../sessions/next-hold-contract";
 import { type GoalNext } from "../goal-next-contract";
 import { type NextContext } from "./goal-agenda";
+import { type PathFacts } from "./path-facts";
 
 /** The lesson-start cap a learner has reached, as a screen says it: its size and when it frees. */
 function toHeldStart({
   allowance,
   cap,
 }: {
-  allowance: Allowance;
+  allowance: Pick<Allowance, "items" | "resets">;
   cap: NonNullable<ReturnType<typeof getReachedCap>>;
 }): HeldStart {
   const item = allowance.items.find(({ kind }) => kind === "lessonStart");
@@ -41,7 +43,8 @@ function toHeldStart({
  * The lesson cap that holds each of `lessonIds`, the goal's lessons not yet started in it: set
  * while the learner's lesson starts are used up, for a lesson they haven't started anywhere. A
  * lesson already admitted, from the Library or the goal, stays free to continue, and so does one the
- * goal's company pays for.
+ * goal's company pays for. A guest's is admitted once it's written for them: it's already one of
+ * their lessons.
  */
 export async function loadLessonHolds({
   client,
@@ -50,7 +53,9 @@ export async function loadLessonHolds({
   lessonIds,
   lessonUsage,
   now,
-}: Pick<NextContext, "client" | "facts" | "goal" | "lessonUsage" | "now"> & {
+}: Pick<NextContext, "client" | "lessonUsage" | "now"> & {
+  facts: Pick<PathFacts, "subscribed">;
+  goal: Pick<Goal, "organizationId" | "userId"> & { id: string | null };
   lessonIds: readonly string[];
 }): Promise<Map<string, HeldStart>> {
   if (lessonIds.length === 0) {
@@ -101,7 +106,7 @@ export async function loadLessonHolds({
     client.query.usageRecords.findMany({
       columns: { targetId: true },
       where: {
-        countedAt: { isNotNull: true },
+        ...(!isGuest && { countedAt: { isNotNull: true } }),
         kind: "lessonStart",
         targetId: { in: [...ownIds] },
         userId,

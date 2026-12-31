@@ -33,7 +33,6 @@ type Target = { blockedBy: StepBlocker } | { opens: StepOpens };
 const STEP_STOPS: Partial<Record<OnboardingStepKey, readonly StopKind[]>> = {
   call: ["call"],
   challenge: ["trickster"],
-  essay: ["essay"],
   lesson: ["lesson"],
   mock: ["mock"],
   review: ["review"],
@@ -137,7 +136,6 @@ const STEP_TARGETS: Record<OnboardingStepKey, (facts: TargetFacts) => Target> = 
   chapterTest: (facts) => onTestedCourse(facts, (goalId) => ({ goalId, kind: "chapterTest" })),
   courseGoal: (facts) => toNewGoalTarget(facts, "learn"),
   editPlan: (facts) => toPlanTarget(facts, true),
-  essay: (facts) => onPath(facts, "essay", "exam"),
   examGoal: (facts) => toNewGoalTarget(facts, "exam"),
   explain: () => ({ opens: { goalKind: "explain", kind: "newGoal" } }),
   focus: (facts) => onGoal(facts, "exam", (goalId) => ({ goalId, kind: "examFocus" })),

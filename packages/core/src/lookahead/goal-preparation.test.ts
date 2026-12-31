@@ -1,10 +1,13 @@
 import { db, eq, matching, tables } from "@zoonk/db";
+import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { studiedLessonsFixture } from "@zoonk/testing/fixtures/goals";
+import { courseChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
+import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
-import { PATH_NOW, pathGoalFixture, pick } from "../stops/_test-utils/path-goal";
+import { PATH_NOW, pathGoalFixture, pick, settleItems } from "../stops/_test-utils/path-goal";
 import { startedStop } from "../stops/_test-utils/play-stop";
 import { listGoalPreparation } from "./goal-preparation";
 
@@ -16,7 +19,34 @@ function unwrite(lessonIds: string[]) {
 }
 
 describe(listGoalPreparation, () => {
-  it("writes the block's lessons, and two past the one being studied as the block runs out", async () => {
+  it("prepares a shared bank only once the learner nears the end of a Library level", async () => {
+    freezeClock(PATH_NOW);
+    const org = await aiOrganizationFixture();
+    const course = await courseFixture({ isPublished: true, organizationId: org.id });
+
+    const { goal, items, chapters } = await pathGoalFixture({
+      chapters: [{ lessons: 4, title: "Reading a map" }],
+      goal: { kind: "learn", language: "en", primaryCourseId: course.id },
+    });
+
+    await courseChapterFixture({ chapterId: pick(chapters, 0).chapter.id, courseId: course.id });
+    const prepare = () => listGoalPreparation({ goalId: goal.id, userId: goal.userId });
+    const lessons = items.filter((item) => item.kind === "lesson");
+    await settleItems({ ids: [pick(lessons, 0).id] });
+
+    expect((await prepare()).testBank).toBeUndefined();
+
+    await settleItems({ ids: [pick(lessons, 1).id] });
+
+    await expect(prepare()).resolves.toMatchObject({
+      testBank: {
+        batches: expect.arrayContaining([expect.objectContaining({ count: 12 })]),
+        scope: `en:${course.id}:beginner`,
+      },
+    });
+  });
+
+  it("writes the stage's lessons, and two past the one being studied as the stage runs out", async () => {
     freezeClock(PATH_NOW);
 
     const { goal, lessons } = await pathGoalFixture({
@@ -33,8 +63,8 @@ describe(listGoalPreparation, () => {
     await unwrite(ids);
 
     await expect(prepared()).resolves.toMatchObject({
-      lessonIds: ids.slice(0, 3),
-      plannedLessonIds: ids.slice(0, 3),
+      lessonIds: ids.slice(0, 2),
+      plannedLessonIds: ids.slice(0, 2),
     });
 
     await db
@@ -53,7 +83,7 @@ describe(listGoalPreparation, () => {
     });
   });
 
-  it("asks for the outline of a topic the next blocks hold before its lessons exist", async () => {
+  it("asks for the outline of a topic the next stages hold before its lessons exist", async () => {
     freezeClock(PATH_NOW);
 
     const { goal, items, skills } = await pathGoalFixture({
@@ -84,7 +114,7 @@ describe(listGoalPreparation, () => {
     });
   });
 
-  it("gets a mock's paper written while the block before it is still open", async () => {
+  it("gets a mock's paper written while the stage before it is still open", async () => {
     freezeClock(PATH_NOW);
     const blueprint = await examBlueprintFixture();
 
@@ -102,7 +132,7 @@ describe(listGoalPreparation, () => {
 
     await db
       .delete(tables.planItems)
-      .where(matching.planItems({ plan: { goalId: goal.id }, stage: 0 }));
+      .where(matching.planItems({ plan: { goalId: goal.id }, stageId: 0 }));
 
     await studiedLessonsFixture({ completedAt: PATH_NOW, count: 12, goalId: goal.id });
 

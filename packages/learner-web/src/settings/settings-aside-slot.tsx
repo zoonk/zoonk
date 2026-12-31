@@ -2,7 +2,7 @@
 
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { usePathname } from "../i18n/navigation";
-import { getMenu } from "../lib/menu";
+import { MENU_URLS } from "../lib/menu-urls";
 
 /**
  * What the section's aside holds, page by page: what one page adds, which is the same for
@@ -18,10 +18,9 @@ export function SettingsAsideSlot({
   helpAside?: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const onHelp = pathname === getMenu("support").url;
+  const onHelp = pathname === MENU_URLS.support;
 
-  const showsAccount =
-    onHelp || pathname === getMenu("settings").url || pathname === getMenu("profile").url;
+  const showsAccount = onHelp || pathname === MENU_URLS.settings || pathname === MENU_URLS.profile;
 
   return (
     <div className="contents">

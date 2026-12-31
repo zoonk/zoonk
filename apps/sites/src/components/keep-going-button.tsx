@@ -22,7 +22,7 @@ export function KeepGoingButton() {
         return;
       }
 
-      router.push("/today");
+      router.push("/learn");
     });
 
   return (

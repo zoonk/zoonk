@@ -43,7 +43,7 @@ function signedInCallback(userId: string): NextRequest {
     response: { session: {}, user: { id: userId } },
   });
 
-  return callbackRequest(`/auth/callback?next=%2Ftoday&state=${STATE}&token=one-time`);
+  return callbackRequest(`/auth/callback?next=%2Flearn&state=${STATE}&token=one-time`);
 }
 
 describe("failed callback recovery", () => {
@@ -71,11 +71,11 @@ describe("a sign-in that breaks on our side", () => {
     authMocks.verifyOneTimeToken.mockRejectedValueOnce(new Error("Transaction expired"));
 
     const response = await verifyOneTimeTokenCallback(
-      callbackRequest(`/auth/callback?next=%2Ftoday&state=${STATE}&token=one-time`),
+      callbackRequest(`/auth/callback?next=%2Flearn&state=${STATE}&token=one-time`),
     );
 
     expect(response.status).toBe(302);
-    expect(response.headers.get("location")).toBe("/login?error=failed&next=%2Ftoday");
+    expect(response.headers.get("location")).toBe("/login?error=failed&next=%2Flearn");
     expect(response.headers.getSetCookie()).toHaveLength(1);
   });
 });
@@ -86,7 +86,7 @@ describe("signed-in callback", () => {
     const response = await verifyOneTimeTokenCallback(signedInCallback(user.id));
     const setCookies = response.headers.getSetCookie();
 
-    expect(response.headers.get("location")).toBe("/today");
+    expect(response.headers.get("location")).toBe("/learn");
 
     expect(setCookies).toContainEqual(
       expect.stringContaining(`${getLoginStateCookieName(STATE)}=;`),
@@ -102,7 +102,7 @@ describe("signed-in callback", () => {
 
     const response = await verifyOneTimeTokenCallback(signedInCallback(user.id));
 
-    expect(response.headers.get("location")).toBe("/today");
+    expect(response.headers.get("location")).toBe("/learn");
     expect(response.headers.getSetCookie()).toContain("session=signed; Path=/");
     expect(trackServerEvent).not.toHaveBeenCalled();
 

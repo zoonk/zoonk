@@ -17,14 +17,15 @@ import com.zoonk.android.feature.onboarding.setup.item
 import com.zoonk.android.feature.onboarding.setup.refreshed
 import com.zoonk.android.feature.placementtest.AskedStart
 import com.zoonk.android.feature.placementtest.TestVisit
-import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.tap
+import com.zoonk.android.feature.stages.PlanStore
 import com.zoonk.api.models.FocusTest
 import com.zoonk.api.models.FocusTestSitting
 import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.PathPlanChangeDecisionInput
 import com.zoonk.api.models.Placement
+import com.zoonk.api.models.PlacementLength
 import com.zoonk.api.models.PlanChange
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -62,7 +63,7 @@ internal typealias LeaveTest = suspend () -> WriteOutcome<*>
  * An exam goal's Focus test, in onboarding or opened from the plan. Starting, answering and closing
  * are POSTs from the learner's taps; opening it only reads. Leaving saves [hostSave], then publishes
  * [left] for the host's screen to act on. [askedFor]: the learner already asked for the test (the level
- * question, Today's "Start the test"), so its offer starts on its own.
+ * question, Learn's "Start the test"), so its offer starts on its own.
  */
 internal class FocusTestViewModel(
     private val goalId: String,
@@ -168,10 +169,11 @@ internal class FocusTestViewModel(
     /** One of the wait's reads: true when it came back. */
     suspend fun check(): Boolean = store.placements[goalId].refreshed()
 
-    fun start() =
+    /** [length]: the one the learner picked; the one offered first without it. */
+    fun start(length: PlacementLength? = null) =
         save(Pressed.Main) { asked ->
             sitting.started()
-            when (val started = store.startPlacementSitting(goalId)) {
+            when (val started = store.startPlacementSitting(goalId, length)) {
                 is WriteOutcome.Done -> {
                     enter()
                     started.value.sittingOver()?.let { close(asked, it) } ?: true
@@ -187,16 +189,16 @@ internal class FocusTestViewModel(
             }
         }
 
-    /** The result's "Answer more questions": the same start, from its other button. */
+    /** The result's full test: the same start, from its other button. */
     fun continueTest() =
         save(Pressed.Other) {
             sitting.started()
-            val started = store.startPlacementSitting(goalId)
+            val started = store.startPlacementSitting(goalId, PlacementLength.WHOLE_COURSE)
             if (started is WriteOutcome.Done) enter()
             started !is WriteOutcome.Failed && started !is WriteOutcome.Refused
         }
 
-    /** A learner who asked for the test on the level question, or pressed Today's "Start the test", goes straight in. */
+    /** A learner who asked for the test on the level question, or pressed Learn's "Start the test", goes straight in. */
     fun startAsked() {
         if (askedStart.take(busy)) start()
     }

@@ -71,6 +71,8 @@ function getFollowUpKey(followUp: FollowUp): string {
       return followUp.input.learnerMapId;
     case "classifyMistakeCause":
       return followUp.input.mistakeId;
+    case "findRoleBrands":
+      return createHash("sha256").update(followUp.input.keys.join(",")).digest("hex");
     case "findMistakePattern":
       return followUp.input.language;
     case "checkFactSensitivity": {
@@ -87,8 +89,6 @@ function getFollowUpKey(followUp: FollowUp): string {
     case "settleMock":
     case "writeSpeakingPaper":
       return followUp.input.mockId;
-    case "reviewAlphabetLesson":
-      return `${followUp.input.lessonId}:${followUp.input.version}`;
     case "answerResearchUpload":
       return followUp.input.answerId;
     case "checkUploadVisibility":
@@ -103,6 +103,9 @@ function getFollowUpKey(followUp: FollowUp): string {
       return getTeamsJobKey(followUp.input);
     case "endWebPlusBesideStore":
       return "webPlus";
+    case "expirePersonPage":
+    case "keepGooglePhoto":
+      return "page";
     case "suggestProfileTools":
       return "profile";
     case "askToCancelSecondStorePlus":

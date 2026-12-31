@@ -8,7 +8,7 @@ import { ChevronRightIcon, Undo2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { createContext, use } from "react";
 import { SuggestionAction, SuggestionContent } from "../_components/suggestion";
-import { type PlanCertificates } from "../journey/course-certificate";
+import { type PlanCertificates } from "../stages/course-certificate";
 import { UndoRefusedNote } from "./undo-refused-note";
 import { useUndoChange } from "./use-undo-change";
 

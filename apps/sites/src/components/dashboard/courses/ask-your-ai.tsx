@@ -3,8 +3,8 @@
 import { CopyWordsBar } from "@zoonk/learn/_components/copy-words-bar";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { Surface } from "@zoonk/learn/_components/surface";
+import { CopyButton } from "@zoonk/learner-web/components/copy-button";
 import { useExtracted } from "next-intl";
-import { CopyButton } from "../copy-button";
 
 /** Words to paste into an AI that's connected, so copying them is all there is to do here. */
 export function AskYourAI({ words }: { words: string }) {

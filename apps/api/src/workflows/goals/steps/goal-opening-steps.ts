@@ -1,13 +1,16 @@
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { type OnboardingProgress } from "@zoonk/core/analytics/onboarding-progress";
-import { type CourseContentWrite } from "@zoonk/core/cache/revalidate-course-content";
+import {
+  type CourseContentWrite,
+  collectCourseContentTags,
+} from "@zoonk/core/cache/revalidate-course-content";
 import {
   type OpeningScope,
   type OpeningStart,
   type SavedGoalOpening,
   findGoalOpening,
   findOpeningStart,
-  hasGoalLanguageBand,
+  opensGoalOnPlan,
   readOpeningLesson,
   readSavedGoalOpening,
   readStartedGoalOpening,
@@ -22,6 +25,7 @@ import {
   writeGoalOpening,
 } from "@zoonk/core/library/curriculum/goal-opening";
 import { type GoalOpeningSkill } from "@zoonk/core/library/curriculum/opening-graph";
+import { saveLanguageOpening } from "@zoonk/core/library/curriculum/save-language-opening";
 import { type OutlineChapter } from "@zoonk/core/library/curriculum/save-outline-chapter";
 import {
   type ContentAnalytics,
@@ -54,10 +58,10 @@ export async function findGoalOpeningStep(goalId: string): Promise<OpeningStart 
   return findGoalOpening(goalId);
 }
 
-export async function hasGoalLanguageBandStep(goalId: string): Promise<boolean> {
+export async function opensGoalOnPlanStep(goalId: string): Promise<boolean> {
   "use step";
 
-  return hasGoalLanguageBand(goalId);
+  return opensGoalOnPlan(goalId);
 }
 
 export async function readStartedGoalOpeningStep(goalId: string): Promise<OpeningStart | null> {
@@ -148,7 +152,7 @@ export async function saveOpeningChapterStep({
 
   const position = await nextOpeningPositionStep(opening);
 
-  const saved = await saveChapter({
+  const input = {
     analytics: toContentAnalytics({ analytics, scope, workflowRunId }),
     chapter,
     courseId: course.id,
@@ -159,9 +163,19 @@ export async function saveOpeningChapterStep({
     scope,
     serviceTier,
     workflowRunId,
-  });
+  };
+
+  const saved = scope.targetLanguage
+    ? await saveLanguageOpeningStep(input)
+    : await saveChapter(input);
 
   return { tags: saved.tags, value: await findOpeningStartStep(lookup) };
+}
+
+async function saveLanguageOpeningStep(input: Parameters<typeof saveLanguageOpening>[0]) {
+  "use step";
+
+  return collectCourseContentTags(() => saveLanguageOpening(input));
 }
 
 async function nextOpeningPositionStep({ course, skill }: GoalOpeningSkill) {

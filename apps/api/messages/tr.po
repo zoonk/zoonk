@@ -53,12 +53,6 @@ msgid "Your public page"
 msgstr "Herkese açık sayfan"
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
-#: src/app/auth/[locale]/connect/page.tsx
-msgctxt "uk2aYJ"
-msgid "Which company?"
-msgstr "Hangi şirket?"
-
-#: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "wdrFbL"
 msgid "{tool} can read your page, your courses and what customers ask, with the names and emails they share with you. It can suggest edits, and nothing changes until your team approves."
 msgstr "{tool}; sayfanı, kurslarını ve müşterilerin sorduğu soruları, seninle paylaştıkları ad ve e-posta adresleriyle birlikte okuyabilir. Düzenleme önerileri sunabilir; ekibin onaylayana kadar hiçbir şey değişmez."
@@ -70,14 +64,20 @@ msgid "For your team, {tool} can read your courses, your documents and how each 
 msgstr "{tool}, ekibin için kurslarını, belgelerini ve her kursun nasıl gittiğini okuyabilir; bir sahip izin vermedikçe kimsenin adını görmez. Kurs önerebilir ama bir kişi onaylamadan kurslar kimseye verilmez."
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
-msgctxt "-vVZ_G"
-msgid "Connect"
-msgstr "Bağlan"
+#: src/app/auth/[locale]/connect/page.tsx
+msgctxt "uk2aYJ"
+msgid "Which company?"
+msgstr "Hangi şirket?"
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
 msgstr "İptal et"
+
+#: src/app/auth/[locale]/connect/connect-form.tsx
+msgctxt "-vVZ_G"
+msgid "Connect"
+msgstr "Bağlan"
 
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "ecG_B5"
@@ -151,10 +151,9 @@ msgid "Temporary emails don’t work. Use another."
 msgstr "Geçici e-posta adresleri kullanılamaz. Başka bir adres kullan."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
-#: src/app/auth/[locale]/login/social-login.tsx
-msgctxt "MRfZ5L"
-msgid "We couldn’t log you in. Try again."
-msgstr "Giriş yapılamadı. Tekrar dene."
+msgctxt "cKqq4z"
+msgid "We couldn’t send a code. Try again."
+msgstr "Kod gönderemedik. Tekrar dene."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
 msgctxt "TBZNYA"
@@ -202,6 +201,12 @@ msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Tekrar dene"
 
+#. A small mark on one of the login buttons: the one this person logged in with last time.
+#: src/app/auth/[locale]/login/last-used.tsx
+msgctxt "iQhFxR"
+msgid "Last used"
+msgstr "Son kullanılan"
+
 #: src/app/auth/[locale]/login/login-screen.tsx
 msgctxt "B04QDm"
 msgid "Logging in took too long. Try again."
@@ -217,6 +222,27 @@ msgctxt "V3Izs2"
 msgid "By continuing, you agree to our <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>."
 msgstr "Devam ederek <terms>Hizmet Koşullarımızı</terms> ve <privacy>Gizlilik Politikamızı</privacy> kabul etmiş olursun."
 
+#: src/app/auth/[locale]/login/passkey-login.tsx
+msgctxt "c4g19v"
+msgid "That passkey was deleted. Log in another way."
+msgstr "Bu geçiş anahtarı silinmiş. Başka bir yöntemle giriş yap."
+
+#: src/app/auth/[locale]/login/passkey-login.tsx
+#: src/app/auth/[locale]/login/social-login.tsx
+msgctxt "MRfZ5L"
+msgid "We couldn’t log you in. Try again."
+msgstr "Giriş yapılamadı. Tekrar dene."
+
+#: src/app/auth/[locale]/login/passkey-login.tsx
+msgctxt "JnEsjV"
+msgid "This device can’t use passkeys right now. Log in another way."
+msgstr "Bu cihaz şu anda geçiş anahtarlarını kullanamıyor. Başka bir yöntemle giriş yap."
+
+#: src/app/auth/[locale]/login/passkey-login.tsx
+msgctxt "HqSoDC"
+msgid "Log in with passkey"
+msgstr "Geçiş anahtarıyla giriş yap"
+
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "FJ6r9E"
 msgid "Continue with Google"
@@ -231,6 +257,33 @@ msgstr "Apple ile devam et"
 msgctxt "xNDAQj"
 msgid "Enter the code we sent to <address>{email}</address>."
 msgstr "<address>{email}</address> adresine gönderdiğimiz kodu gir."
+
+#: src/app/auth/[locale]/passkey/create-passkey.tsx
+msgctxt "TzDg9w"
+msgid "That didn’t work. Try again in a moment."
+msgstr "Olmadı. Birazdan tekrar dene."
+
+#: src/app/auth/[locale]/passkey/create-passkey.tsx
+msgctxt "_4tOwT"
+msgid "Skip"
+msgstr "Atla"
+
+#: src/app/auth/[locale]/passkey/create-passkey.tsx
+msgctxt "M1PHRw"
+msgid "Create passkey"
+msgstr "Geçiş anahtarı oluştur"
+
+#. A title that invites the learner, right after signing up, to set up a passkey.
+#: src/app/auth/[locale]/passkey/passkey-screen.tsx
+msgctxt "gtIoJq"
+msgid "Log in faster next time"
+msgstr "Bir dahaki sefere daha hızlı giriş yap"
+
+#. Under “Log in faster next time”, telling the learner how: with a passkey, right after signing up. A sentence that addresses them.
+#: src/app/auth/[locale]/passkey/passkey-screen.tsx
+msgctxt "2HSbwD"
+msgid "Use your face, fingerprint or screen lock."
+msgstr "Yüzünü, parmak izini veya ekran kilidini kullan."
 
 #: src/app/auth/[locale]/setup/setup-form.tsx
 msgctxt "3r-8pk"
@@ -257,6 +310,36 @@ msgstr "Sana nasıl hitap edelim?"
 msgctxt "CjpGzJ"
 msgid "Create your profile"
 msgstr "Profilini oluştur"
+
+#: src/app/auth/[locale]/setup/setup-username.tsx
+msgctxt "R76cpj"
+msgid "{username} is already taken"
+msgstr "{username} zaten kullanılıyor"
+
+#: src/app/auth/[locale]/setup/setup-username.tsx
+msgctxt "dJOFyo"
+msgid "3–30 characters. Letters a–z, numbers, and underscores only."
+msgstr "3–30 karakter. Yalnızca a–z harfleri, rakamlar ve alt çizgi kullanılabilir."
+
+#: src/app/auth/[locale]/setup/setup-username.tsx
+msgctxt "9N4_rz"
+msgid "{username} is available"
+msgstr "{username} kullanılabilir"
+
+#: src/app/auth/[locale]/setup/setup-username.tsx
+msgctxt "JCIgkj"
+msgid "Username"
+msgstr "Kullanıcı adı"
+
+#: src/app/auth/[locale]/setup/setup-username.tsx
+msgctxt "_uOlza"
+msgid "This username can’t be a web address"
+msgstr "Bu kullanıcı adı web adresi olamaz"
+
+#: src/app/auth/[locale]/setup/setup-username.tsx
+msgctxt "vpxZRA"
+msgid "With a subscription"
+msgstr "Abonelikle"
 
 #: src/app/auth/[locale]/untrusted-origin/page.tsx
 msgctxt "__q7P3"

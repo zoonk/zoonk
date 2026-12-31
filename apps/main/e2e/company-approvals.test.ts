@@ -2,26 +2,10 @@ import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { getOTPForEmail } from "@zoonk/e2e/fixtures/login-codes";
 import { type E2EUser } from "@zoonk/e2e/fixtures/users";
+import { addAuthenticator } from "@zoonk/e2e/passkeys";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
-import { type Page, expect, test } from "./fixtures";
-
-/** A browser whose device makes and signs with passkeys, as a phone's screen lock does. */
-async function addAuthenticator(page: Page) {
-  const client = await page.context().newCDPSession(page);
-  await client.send("WebAuthn.enable");
-
-  await client.send("WebAuthn.addVirtualAuthenticator", {
-    options: {
-      automaticPresenceSimulation: true,
-      hasResidentKey: true,
-      hasUserVerification: true,
-      isUserVerified: true,
-      protocol: "ctap2",
-      transport: "internal",
-    },
-  });
-}
+import { expect, test } from "./fixtures";
 
 async function company(owner: E2EUser) {
   const site = await brandSiteFixture({ name: "Papertrail Ledger" });

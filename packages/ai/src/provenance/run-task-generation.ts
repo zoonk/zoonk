@@ -183,10 +183,10 @@ export async function runTaskGeneration<TGeneration extends FinishedGeneration>(
   generate,
   libraryInput,
   ...input
-}: TaskGenerationInput &
-  PromptTrainingInput & {
-    generate: (rule: { promptTraining: boolean }) => Promise<TGeneration>;
-  }): Promise<{ provenance: TaskProvenance; result: TGeneration }> {
+}: TaskGenerationInput & PromptTrainingInput & { generate: () => Promise<TGeneration> }): Promise<{
+  provenance: TaskProvenance;
+  result: TGeneration;
+}> {
   const run = startTaskRun(input);
 
   const result = await run.attempt(() =>

@@ -13,6 +13,7 @@ import { listPublicBrands } from "../directory/list-brands";
 import { getBrandOpening, listBrandOpenings } from "../openings/get-openings";
 import { findPrivatePage } from "../pages/preview";
 import { findOpenBrandSite } from "../problems/_utils/open-brand-site";
+import { continueToSite, getSiteConsent } from "./consent";
 import { getBrandDashboard } from "./get-dashboard";
 import { getRequestSite, getRequestTeamSite, getSignInSite } from "./get-site";
 import { getVisitedSite } from "./get-visited-site";
@@ -87,6 +88,10 @@ describe("a company that hasn't gone live", () => {
       const brands = await listPublicBrands({ language });
 
       expect(brands.map(({ id }) => id)).not.toContain(organizationId);
+
+      visitAs(stranger, { host: "www.zoonk.com" });
+
+      await expect(getSiteConsent(host)).resolves.toBeNull();
     },
   );
 
@@ -112,7 +117,7 @@ describe("a company that hasn't gone live", () => {
     const host = `learn-${randomUUID()}.example.com`;
 
     await db
-      .insert(tables.brandDomains)
+      .insert(tables.siteDomains)
       .values({ challenge: "test", hostname: host, organizationId, verifiedAt: new Date() });
 
     visitAs(stranger, { authorization: "Bearer anything", host });
@@ -159,9 +164,11 @@ describe("a company that hasn't gone live", () => {
     await expect(getRequestSite()).resolves.toBeNull();
 
     // Its courses start as a customer's do, who says yes to what a company that pays sees.
-    await db
-      .insert(tables.brandPeople)
-      .values({ consentedAt: new Date(), organizationId, userId: owner.id });
+    visitAs(owner, { host: "www.zoonk.com" }, session.id);
+
+    await continueToSite({ confirmation: { organizationId, userId: owner.id }, hostname: host });
+
+    visitAs(owner, { host }, session.id);
 
     const here = await getLearnerSession();
 

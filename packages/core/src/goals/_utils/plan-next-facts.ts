@@ -31,13 +31,13 @@ export async function loadPlanNextFacts(
       p.id AS "planId",
       p.goal_id AS "goalId",
       (
-        SELECT NULLIF(count(DISTINCT i.stage), 0)::int FROM plan_items i
+        SELECT NULLIF(count(DISTINCT i.stage_id), 0)::int FROM plan_items i
         JOIN LATERAL (
-          SELECT first.position, first.stage FROM plan_items first
+          SELECT first.position, first.stage_id FROM plan_items first
           WHERE first.plan_id = p.id AND first.status = 'todo'
           ORDER BY first.position ASC
           LIMIT 1
-        ) next ON i.position <= next.position OR i.stage = next.stage
+        ) next ON i.position <= next.position OR i.stage_id = next.stage_id
         WHERE i.plan_id = p.id AND i.status <> 'skipped' AND i.kind::text = ANY(${sql.param(LEARN)}::text[])
       ) AS stage,
       next.level AS "nextLevel",

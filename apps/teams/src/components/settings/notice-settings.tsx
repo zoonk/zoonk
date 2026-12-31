@@ -66,7 +66,13 @@ export function NoticeSettings({
         <BottomBarActions
           secondary={
             <Button onClick={() => setWriting(true)} variant="outline">
-              {line ? t("Change your line") : t("Add a line")}
+              {line
+                ? t("Change your line")
+                : t({
+                    description: "[notice-line] Adds a company's own words to a notice.",
+                    id: "addNoticeLine",
+                    message: "Add a line",
+                  })}
             </Button>
           }
         >

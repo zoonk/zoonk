@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { lessonOneHoldSchema } from "../../sessions/next-hold-contract";
 
 const GUIDE_STEPS = ["goal", "personalize", "lesson", "plan"] as const;
 const GUIDE_STEP_STATES = ["done", "current", "later", "todo"] as const;
@@ -22,23 +23,24 @@ export const onboardingGuideSchema = z
       .array(z.string())
       .meta({
         description:
-          "What the learner picked for the goal's required questions, such as an exam's country and version: an option's short name, else its name. Empty while unanswered and for a goal with none",
+          "What the learner picked for the goal's required questions, such as an exam's country, job and version: an option's short name, else its name. Empty while unanswered and for a goal with none",
       }),
     lesson: z
       .object({
+        hold: lessonOneHoldSchema,
         preparationMinutes: z
           .int()
           .positive()
           .nullable()
           .meta({
             description:
-              "About how many minutes lesson 1 takes to be written, from the measured median for the goal's kind; null once it's written",
+              "About how many minutes lesson 1 takes to be written, from the measured median for the goal's kind; null once it's written and while `hold` holds it",
           }),
         state: z
           .enum(GUIDE_LESSON_STATES)
           .meta({
             description:
-              "`ready` once it can start, `writing` while it's written, `stopped` when writing it failed, `done` once the learner finished it",
+              "`ready` once it's written, `writing` while it's written, `stopped` when writing it failed or nobody is writing it, `done` once the learner finished it",
           }),
         title: z
           .string()
@@ -70,7 +72,7 @@ export const onboardingGuideSchema = z
       )
       .meta({
         description:
-          "The goal's way to its plan, in order: set the goal (its required questions), personalize (the optional ones), lesson 1, see the plan",
+          "The goal's way to its plan, in order: set the goal (its required questions), personalize (the optional ones and a language's level test), lesson 1, see the plan. `personalize` is left out of a goal with nothing to ask, whose own words already said it",
       }),
     testMinutes: z
       .int()
@@ -88,26 +90,30 @@ export type OnboardingGuide = z.infer<typeof onboardingGuideSchema>;
 type GuideStepState = (typeof GUIDE_STEP_STATES)[number];
 
 type GuideFacts = Omit<OnboardingGuide, "steps"> & {
+  /** The learner answered or skipped an optional question of this goal's. */
+  answered: boolean;
   planRevealed: boolean;
-  /** Optional questions were answered or skipped and none is left. */
-  personalized: boolean;
   requiredLeft: boolean;
 };
 
+/** Null when nothing optional was ever asked, so no step says their answers shaped the plan. */
 function readPersonalize({
-  personalized,
+  aboutYouQuestions,
+  answered,
+  planQuestions,
   questionsLater,
   requiredLeft,
-}: GuideFacts): GuideStepState {
+  testMinutes,
+}: GuideFacts): GuideStepState | null {
+  if (planQuestions + aboutYouQuestions === 0 && testMinutes === null) {
+    return answered ? "done" : null;
+  }
+
   if (requiredLeft) {
     return "todo";
   }
 
-  if (questionsLater) {
-    return "later";
-  }
-
-  return personalized ? "done" : "current";
+  return questionsLater ? "later" : "current";
 }
 
 function readStep({ done, next }: { done: boolean; next: boolean }): GuideStepState {
@@ -119,22 +125,24 @@ function readStep({ done, next }: { done: boolean; next: boolean }): GuideStepSt
 }
 
 /** Each step's state, from what the goal and its learner did. */
-export function toOnboardingGuide({
-  personalized,
-  planRevealed,
-  requiredLeft,
-  ...facts
-}: GuideFacts): OnboardingGuide {
-  const personalize = readPersonalize({ ...facts, personalized, planRevealed, requiredLeft });
+export function toOnboardingGuide(given: GuideFacts): OnboardingGuide {
+  const { answered: _answered, planRevealed, requiredLeft, ...facts } = given;
+  const personalize = readPersonalize(given);
   const lessonDone = facts.lesson.state === "done";
-  const lessonNext = personalize === "done" || personalize === "later";
+  const lessonNext = !requiredLeft && personalize !== "current";
 
-  const states: Record<(typeof GUIDE_STEPS)[number], GuideStepState> = {
+  const states: Record<(typeof GUIDE_STEPS)[number], GuideStepState | null> = {
     goal: requiredLeft ? "current" : "done",
     lesson: readStep({ done: lessonDone, next: lessonNext }),
     personalize,
     plan: readStep({ done: planRevealed, next: lessonDone }),
   };
 
-  return { ...facts, steps: GUIDE_STEPS.map((key) => ({ key, state: states[key] })) };
+  return {
+    ...facts,
+    steps: GUIDE_STEPS.flatMap((key) => {
+      const state = states[key];
+      return state ? [{ key, state }] : [];
+    }),
+  };
 }

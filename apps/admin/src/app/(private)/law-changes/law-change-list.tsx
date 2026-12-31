@@ -3,7 +3,7 @@ import { getLawChanges } from "@/data/law-changes/list-law-changes";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate } from "@/lib/format";
 import { type LawChange } from "@zoonk/core/requirements/pages/law-pages";
-import { FactSegments } from "@zoonk/learn/_components/task-meta";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { cn } from "@zoonk/ui/lib/utils";
 import { SettleLawChange } from "./settle-law-change";
 

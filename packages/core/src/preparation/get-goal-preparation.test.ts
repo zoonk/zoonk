@@ -548,7 +548,7 @@ describe(getPathGoalPreparation, () => {
       totalSkills: 5,
     });
 
-    await planItemFixture({ planId: plan.id, position: 10, skillId: leftOut.id, stage: 2 });
+    await planItemFixture({ planId: plan.id, position: 10, skillId: leftOut.id, stageId: 2 });
 
     const after = await getPathGoalPreparation(goal.id);
 

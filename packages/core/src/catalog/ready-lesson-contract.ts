@@ -73,7 +73,7 @@ export const readyLessonsQuerySchema = z
       .min(1)
       .max(MAX_READY_QUERY_LENGTH)
       .optional()
-      .meta({ description: "Words in the course's title" }),
+      .meta({ description: "Words in the course's or the lesson's title" }),
   })
   .meta({ id: "ReadyLessonsQuery" });
 

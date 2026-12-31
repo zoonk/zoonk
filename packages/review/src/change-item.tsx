@@ -2,6 +2,7 @@ import {
   type ReviewItem,
   type ReviewPart,
 } from "@zoonk/core/brands/changes/get-brand-change-review";
+import { ProductMark } from "@zoonk/ui/components/company-mark";
 import { Disclosure } from "@zoonk/ui/components/disclosure";
 import { cn } from "@zoonk/ui/lib/utils";
 import {
@@ -252,6 +253,30 @@ function Rewrite({
   );
 }
 
+/** A product's picture at the size its page draws it. */
+function MarkChange({
+  item: { after, before },
+  words: { pictures },
+}: {
+  item: Item<"picture">;
+  words: ReviewWords;
+}) {
+  return (
+    <div className="flex gap-6">
+      {before && (
+        <Labeled label={pictures.removed}>
+          <ProductMark className="size-14" image={before} name="" />
+        </Labeled>
+      )}
+      {after && (
+        <Labeled label={pictures.added}>
+          <ProductMark className="size-14" image={after} name="" />
+        </Labeled>
+      )}
+    </div>
+  );
+}
+
 export function ChangeItem({ item, words }: { item: ReviewItem; words: ReviewWords }) {
   switch (item.kind) {
     case "field":
@@ -282,6 +307,8 @@ export function ChangeItem({ item, words }: { item: ReviewItem; words: ReviewWor
           <p className="wrap-anywhere">{item.into ?? item.was}</p>
         </Labeled>
       );
+    case "picture":
+      return <MarkChange item={item} words={words} />;
     case "presence":
       return <Note icon={PRESENCE_ICONS[item.change]}>{words.presence[item.change]}</Note>;
     case "screen":

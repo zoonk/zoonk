@@ -68,6 +68,19 @@ export function getTalkEndsAt(
   return connection.createdAt.getTime() + connection.heldSeconds * MS_PER_SECOND;
 }
 
+export function connectedTalkSeconds(connections: LiveCallConnection[], now: Date) {
+  return connections.reduce((total, connection) => {
+    const { startedAt, endedAt, providerSessionId } = connection;
+
+    if (!startedAt || !providerSessionId) {
+      return total;
+    }
+
+    const until = new Date(Math.min((endedAt ?? now).getTime(), getTalkEndsAt(connection)));
+    return total + Math.min(connection.heldSeconds, secondsBetween(startedAt, until));
+  }, 0);
+}
+
 /**
  * `startedAt` is when the provider's bill starts, and a call without a session cost its learner
  * nothing. The learner pays for the part of the live time inside the talk window, never the wrap-up

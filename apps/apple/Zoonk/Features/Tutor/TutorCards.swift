@@ -97,6 +97,7 @@ struct TutorPlanChangeCard: View {
               change.status == .replaced ? Color.mutedForeground : Color(.foreground)
             )
             .typeStyle(.body.weight(.semibold))
+            .fixedSize(horizontal: false, vertical: true)
             .accessibilityValue(Text(statusLine ?? ""))
             .accessibilityFocused($isResultFocused)
 
@@ -181,6 +182,7 @@ struct TutorPlanChangeCard: View {
               : Text(
                 "Change my plan", tableName: "Tutor")
           }
+          // main-action-in-page -- A card in the conversation.
           .buttonStyle(primaryAction?.changeStyle ?? .mainAction)
           .buttonSizing(.flexible)
         }

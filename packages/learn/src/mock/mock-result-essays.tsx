@@ -1,13 +1,13 @@
 "use client";
 
 import { type MockEssayView } from "@zoonk/core/exams/mocks/mock-view-contract";
-import { Button } from "@zoonk/ui/components/button";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { useTakingLong } from "@zoonk/ui/hooks/use-taking-long";
 import { useExtracted } from "next-intl";
 import { Eyebrow } from "../_components/eyebrow";
 import { StepCard, StepDetail, StepHeader, StepTitle } from "../_components/step-card";
 import { type StepsItem } from "../_components/steps";
+import { TaskMainButton } from "../shell/task-frame";
 import { AllFeedbackItem, WritingFeedbackMenu } from "../writing/writing-feedback-menu";
 import { type WalkScreen, getWalkScreens, toWalkItems } from "../writing/writing-walk";
 import { useMockScreen } from "./mock-context";
@@ -34,16 +34,11 @@ function PendingState() {
   }
 
   return (
-    <>
-      <StepDetail role={status === "idle" ? undefined : "alert"}>
-        {status === "idle"
-          ? t("It hasn’t been graded yet.")
-          : t("That didn’t go through. Try again in a moment.")}
-      </StepDetail>
-      <Button className="w-full" size="xl" onClick={() => void runner.gradeEssays()}>
-        {t("Grade it")}
-      </Button>
-    </>
+    <StepDetail role={status === "idle" ? undefined : "alert"}>
+      {status === "idle"
+        ? t("It hasn’t been graded yet.")
+        : t("That didn’t go through. Try again in a moment.")}
+    </StepDetail>
   );
 }
 
@@ -80,10 +75,15 @@ export function useEssayItems(): StepsItem[] {
     const { grade } = essay;
 
     if (!grade) {
+      const waits = essay.status === "pending" && runner.essayGrading !== "grading";
+
       return {
+        action: waits && (
+          <TaskMainButton onClick={() => void runner.gradeEssays()}>{t("Grade it")}</TaskMainButton>
+        ),
         content: <UngradedEssayStep essay={essay} eyebrow={eyebrow} />,
         id,
-        skippable: essay.status === "pending" && runner.essayGrading !== "grading",
+        skippable: waits,
       };
     }
 

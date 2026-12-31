@@ -6,7 +6,7 @@ struct ShownVerdict: Equatable {
   let result: LessonStepResult?
   let fixing: Bool
   /// What the learner sent on this conversation's turns, by the lesson's sentence for each.
-  var sentReplies: [String: String] = [:]
+  var sentReplies: [String: SentReply] = [:]
 
   init?(_ state: LessonPlayerState) {
     guard let step = state.currentStep else { return nil }
@@ -75,6 +75,31 @@ extension ShownVerdict {
     return nil
   }
 
+  /// How the right answer sounds, for a learner who can't read its script yet.
+  var answerRomanization: String? {
+    guard let correct = result?.correctAnswer, let exercise = builtExercise else { return nil }
+
+    if let option = exercise.content.options?.first(where: { $0.text == correct }) {
+      return option.romanization
+    }
+
+    if let sentence = exercise.sentence, sentence.sentence == correct {
+      return sentence.romanization
+    }
+
+    if let word = exercise.word, word.word == correct { return word.romanization }
+    return exercise.content.romanizations?[correct]
+  }
+
+  /// The exercise whose right answer is in the language, a covered line built from tiles included.
+  private var builtExercise: LanguageExercise? {
+    switch (step.content, answer) {
+    case (.language(let exercise, _), _): exercise.kind == .listening ? nil : exercise
+    case (.spokenAnswer(_, let line), .reading): line
+    default: nil
+    }
+  }
+
   var explainSampleAnswer: String? {
     guard let result, !result.checked || result.isSampleAnswer else { return nil }
     return result.correctAnswer
@@ -105,6 +130,14 @@ extension ShownVerdict {
       return []
     }
     return result.corrections
+  }
+
+  /// A line to say is on the screen itself, with what went wrong marked in it.
+  var isLineOnScreen: Bool {
+    guard case .spokenAnswer = step.content else { return false }
+    if case .reading = answer { return false }
+    if case .listening = answer { return false }
+    return true
   }
 
   @MainActor
@@ -211,21 +244,24 @@ extension ShownVerdict {
     return result.checked && !result.isCorrect && !result.isSampleAnswer && result.answerText != nil
   }
 
-  var alsoCorrect: String? {
-    guard let result, result.isCorrect, result.checked else { return nil }
-
+  private var isBuiltLine: Bool {
     switch answer {
-    case .reading, .reply, .listening: return result.correctAnswer
-    default: return nil
+    case .reading, .reply, .listening: true
+    default: false
     }
+  }
+
+  var alsoCorrect: String? {
+    guard let result, result.isCorrect, result.checked, isBuiltLine else { return nil }
+    return result.correctAnswer
   }
 
   /// Why an answer wasn't checked: a question checked a few times today, or a screen a fix changed
   /// after the learner started, which has no answer to show since they may still see the old one.
-  /// A reply shows its right reply alone: the learner just goes on.
+  /// A line built from tiles shows the right one alone: the learner just goes on.
   var uncheckedReason: LocalizedStringResource? {
     guard let result, !result.checked, !result.isSampleAnswer, !result.isDisputed,
-      step.kind != .reply || result.correctAnswer == nil
+      !isBuiltLine || result.correctAnswer == nil
     else {
       return nil
     }
@@ -249,8 +285,8 @@ extension ShownVerdict {
   func reason(language: String?) -> (reason: String?, more: Bool) {
     if isSolution { return (result?.feedback, false) }
     guard let result, !fixing, result.checked || result.isSampleAnswer else { return (nil, false) }
-    // The lesson's reason explains its own reply; beside another right one it reads in Explain.
-    if step.kind == .reply, result.isCorrect, result.correctAnswer != nil { return (nil, false) }
+    // The note says what the learner just showed they know, or argues with another right line.
+    if result.isCorrect, step.isLanguageStep || step.kind == .spokenAnswer { return (nil, false) }
     if result.checked, !result.isCorrect, case .activity(let content) = step.content,
       case .activity(let answer) = answer,
       let reason = content.renderer?.mistakeReason?(content, answer, result)
@@ -325,11 +361,18 @@ struct LessonBarVerdict: View {
 
       }
 
-      if let answer, !revealed,
+      if let answer, !revealed, !shown.isLineOnScreen,
         shown.result?.checked != true || answer != visibleAnswer.map(BarAnswer.text)
       {
         let line = answer.line
         VerdictBarAnswer(text: line.text, spoken: line.spoken, missing: answer.isMissing)
+
+        if let romanization = shown.answerRomanization {
+          Text(romanization)
+            .typeStyle(.note)
+            .foregroundStyle(.mutedForeground)
+            .accessibilityHidden(true)
+        }
       }
 
       if listenAgain {
@@ -566,13 +609,8 @@ struct LessonExplainView: View {
     }
 
     if let alsoCorrect = shown.alsoCorrect {
-      FeedbackLine(
-        message: LocalizedStringResource(
-          "Also correct: \(placeholder: .object)", table: "Player",
-          comment: "The lesson's version of a sentence the learner got right in another order."),
-        value: LessonRichText.typeset(alsoCorrect)
-      )
-      .typeStyle(.passage)
+      FeedbackLine.alsoCorrect(alsoCorrect)
+        .typeStyle(.passage)
     }
 
     if let correct = shown.explainSampleAnswer {

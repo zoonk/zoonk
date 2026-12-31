@@ -1,5 +1,6 @@
 import "server-only";
 import { type PlanScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
+import { CADENCE_OF_PACE, WRITTEN_PACES } from "@zoonk/ai/tasks/tutor/plan-change-requests";
 import { type Goal, db } from "@zoonk/db";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { getTaughtRegion, getVarietyName } from "@zoonk/utils/language-regions";
@@ -7,12 +8,17 @@ import { loadExamNoticeFacts } from "../../exams/_utils/exam-notice-facts";
 import { findActiveGoalId } from "../../goals/_utils/goal-view";
 import { readLanguageAim } from "../../language/aims/language-aims";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
+import { readSavedPlan } from "../../learner/facts/saved-plan";
 import { getLibraryCourse } from "../../library/courses/get-library-course";
 import { notebookOf, visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { readMistakeSnapshot } from "../../mistakes/mistake-snapshot";
 import { loadNotebookSkillIds } from "../../mistakes/notebook-skills";
+import { type PlanChapter, listPlanChapters } from "../../plans/_utils/plan-chapters";
+import { loadPlanContext } from "../../plans/_utils/plan-context";
 import { getGoalPath } from "../../plans/get-goal-plan";
 import { toIsoDate } from "../../plans/path/plan-date";
+import { parsePlanGraph, parsePlanSettings } from "../../plans/path/plan-state";
+import { listWrittenOnlyAreas } from "../../plans/path/written-practice";
 import { type PlanPathView } from "../../plans/plan-path-view-contract";
 import { loadGoalCutoff } from "./goal-cutoff";
 import { loadCountryFacts, toContentCountryName } from "./plan-country-facts";
@@ -83,7 +89,59 @@ async function loadCourse({
   };
 }
 
-function toSetup(plan: PlanPathView): NonNullable<PlanScopeContext["setup"]> {
+/** Read as a move finds them, so every title the buddy sees is one it can pass on. */
+async function loadMovableChapters(goal: Goal): Promise<PlanScopeContext["chapters"]> {
+  const context = await loadPlanContext({ goal });
+
+  if (!context) {
+    return undefined;
+  }
+
+  const chapters = await listPlanChapters(context);
+
+  const titlesOf = (place: PlanChapter["place"]) =>
+    chapters.filter((chapter) => chapter.place === place).map((chapter) => chapter.title);
+
+  return { ahead: titlesOf("ahead"), easier: titlesOf("easier"), leftOut: titlesOf("leftOut") };
+}
+
+type PlanSetup = NonNullable<PlanScopeContext["setup"]>;
+
+/** The plan's areas list only what lessons teach, so a learner's "take the essay out" needs these. */
+async function loadWrittenTests(goal: Goal): Promise<PlanSetup["writtenTests"]> {
+  const plan = goal.kind === "exam" ? await readSavedPlan(goal.userId, goal.id) : null;
+
+  if (!plan) {
+    return undefined;
+  }
+
+  const settings = parsePlanSettings(plan.settings);
+  const names = listWrittenOnlyAreas({ goal, graph: parsePlanGraph(plan.graph), settings });
+
+  return names.length > 0
+    ? names.map((name) => ({ name, skipped: settings.skippedAreas.includes(name) }))
+    : undefined;
+}
+
+function toWrittenSetup({
+  writtenPractice,
+}: PlanPathView): Pick<PlanSetup, "writtenCadence" | "writtenLessonsBetween"> {
+  if (!writtenPractice) {
+    return { writtenCadence: null };
+  }
+
+  const { cadence, lessonsBetween } = writtenPractice;
+
+  return {
+    writtenCadence: WRITTEN_PACES.find((pace) => CADENCE_OF_PACE[pace] === cadence) ?? null,
+    writtenLessonsBetween: {
+      allAlong: lessonsBetween.weekly,
+      halfAsOften: lessonsBetween.biweekly,
+    },
+  };
+}
+
+function toSetup(plan: PlanPathView, { writtenTests }: Pick<PlanSetup, "writtenTests">): PlanSetup {
   return {
     areas: plan.areas.map((area) => ({
       focusPart: area.focusPart,
@@ -97,8 +155,8 @@ function toSetup(plan: PlanPathView): NonNullable<PlanScopeContext["setup"]> {
     ownLevel: plan.ownLevel,
     ...(plan.steering.mocks && { mocks: plan.steering.mocks }),
     review: plan.steering.review,
-    writtenCadence: plan.writtenPractice?.cadence ?? null,
-    ...(plan.writtenPractice && { writtenLessonsBetween: plan.writtenPractice.lessonsBetween }),
+    ...toWrittenSetup(plan),
+    ...(writtenTests && { writtenTests }),
   };
 }
 
@@ -231,14 +289,23 @@ export async function buildPlanContextSnapshot(
 
   const scope = { activeGoal: activeGoalId === goal.id };
 
-  const [{ country: sourceCountry, course, ownCourse }, day, mistakes, exam, cutoff] =
-    await Promise.all([
-      loadCourse({ goal, plan }),
-      loadPlanDayContext({ goal, plan, scope }),
-      loadRecentMistakes(goal),
-      loadExamNoticeFacts(goal, { blueprint: countries.blueprint }),
-      loadGoalCutoff(goal),
-    ]);
+  const [
+    { country: sourceCountry, course, ownCourse },
+    day,
+    mistakes,
+    exam,
+    cutoff,
+    chapters,
+    writtenTests,
+  ] = await Promise.all([
+    loadCourse({ goal, plan }),
+    loadPlanDayContext({ goal, plan, scope }),
+    loadRecentMistakes(goal),
+    loadExamNoticeFacts(goal, { blueprint: countries.blueprint }),
+    loadGoalCutoff(goal),
+    goal.kind === "language" ? loadMovableChapters(goal) : undefined,
+    loadWrittenTests(goal),
+  ]);
 
   const contentCountry = toContentCountryName({
     blueprintCountry: countries.blueprint?.country,
@@ -247,6 +314,7 @@ export async function buildPlanContextSnapshot(
   });
 
   return {
+    ...(chapters && { chapters }),
     course,
     ...day,
     exam,
@@ -257,7 +325,7 @@ export async function buildPlanContextSnapshot(
     privateContent: ownCourse || exam?.fromMaterial === true,
     scope: { kind: "plan" },
     ...(scope.activeGoal && { selectedGoal: true as const }),
-    setup: toSetup(plan),
+    setup: toSetup(plan, { writtenTests }),
     stage: toStage(plan),
     version: 1,
   };

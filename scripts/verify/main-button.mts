@@ -1,10 +1,13 @@
 import { type Finding } from "./checks.mts";
 
-/** Where the main button's row sat, noted each time that changed since the first paint. */
-export type BarTop = { at: number; top: number };
+/**
+ * Where the main button's row ended, noted each time that changed since the first paint. The button
+ * is the row's last line, so a quiet action arriving on a line over it moves nothing under a thumb.
+ */
+export type BarEnd = { at: number; end: number };
 
 declare global {
-  var zoonkBarTops: BarTop[] | undefined;
+  var zoonkBarEnds: BarEnd[] | undefined;
 }
 
 /** Less is rounding: nobody sees a button move by a pixel. */
@@ -15,19 +18,25 @@ const SEEN_MOVE_PX = 2;
  * the browser leaves a sticky element's move out of its layout shifts.
  */
 export function watchMainButton() {
-  const tops: BarTop[] = [];
-  globalThis.zoonkBarTops = tops;
+  const ends: BarEnd[] = [];
+  globalThis.zoonkBarEnds = ends;
 
   function read(at: number) {
     const row = [...document.querySelectorAll('[data-slot="bottom-bar-row"]:not(:empty)')].find(
       (element) => element.checkVisibility({ visibilityProperty: true }),
     );
 
-    const top = row && Math.round(row.getBoundingClientRect().top);
+    const box = row?.getBoundingClientRect();
     const painted = performance.getEntriesByName("first-contentful-paint").length > 0;
 
-    if (painted && top !== undefined && top < innerHeight && tops.at(-1)?.top !== top) {
-      tops.push({ at, top });
+    if (!painted || !box || box.top >= innerHeight) {
+      return;
+    }
+
+    const end = Math.round(box.bottom);
+
+    if (ends.at(-1)?.end !== end) {
+      ends.push({ at, end });
     }
   }
 
@@ -42,12 +51,12 @@ export function watchMainButton() {
 }
 
 /** The main button is what a thumb is already heading for, so any move a person sees fails. */
-export function mainButtonFindings(tops: BarTop[]): Finding[] {
-  const moves = tops
+export function mainButtonFindings(ends: BarEnd[]): Finding[] {
+  const moves = ends
     .slice(1)
-    .map(({ at, top }, index) => ({
-      after: Math.round(at - (tops[0]?.at ?? at)),
-      down: top - (tops[index]?.top ?? top),
+    .map(({ at, end }, index) => ({
+      after: Math.round(at - (ends[0]?.at ?? at)),
+      down: end - (ends[index]?.end ?? end),
     }));
 
   const seen = moves.filter(({ down }) => Math.abs(down) >= SEEN_MOVE_PX);

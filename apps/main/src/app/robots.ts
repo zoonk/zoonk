@@ -57,6 +57,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
       ...getSitemapUrls("library-chapters"),
       ...getSitemapUrls("library-lessons"),
       ...getSitemapUrls("mind-maps"),
+      ...getSitemapUrls("people"),
     ],
   };
 }

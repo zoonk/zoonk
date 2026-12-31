@@ -12,14 +12,18 @@ export async function logout() {
   });
 }
 
-/** Logs out and stays on the page, which says what's next. False when the account is still logged in. */
-export async function leaveAccount(): Promise<boolean> {
+/**
+ * Logs out and stays on the page, which says what's next. False when the account is still logged in.
+ * `onlyHere` leaves Zoonk's own sign-in alone when another account is on it, since a company's site
+ * can be sharing that login.
+ */
+export async function leaveAccount({ onlyHere = false } = {}): Promise<boolean> {
   const auth = import("@zoonk/auth/client");
   let ended = false;
 
   await endLearnerSession(async () => {
-    const { endSession } = await auth;
-    ended = await endSession();
+    const { endAppSession, endSession } = await auth;
+    ended = await (onlyHere ? endAppSession() : endSession());
   });
 
   return ended;

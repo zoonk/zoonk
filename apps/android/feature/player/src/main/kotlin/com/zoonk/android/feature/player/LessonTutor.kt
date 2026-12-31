@@ -1,13 +1,5 @@
 package com.zoonk.android.feature.player
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.IntState
@@ -17,16 +9,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
-import com.zoonk.android.R
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.LessonScreen
@@ -37,15 +22,10 @@ import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.toApi
 import com.zoonk.android.feature.player.steps.splitQuestionData
-import com.zoonk.android.feature.tutor.TutorAvatar
 import com.zoonk.android.feature.tutor.TutorIdentity
 import com.zoonk.android.feature.tutor.TutorQuote
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.feature.tutor.TutorSuggestion
-import com.zoonk.android.feature.tutor.askText
-import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.TextButton
-import com.zoonk.api.models.LessonTutorSuggestion
 import kotlinx.coroutines.delay
 
 @Immutable
@@ -56,34 +36,9 @@ class LessonTutor(
     val conversation: @Composable (
         context: LessonTutorContext,
         suggestions: List<TutorSuggestion>,
-        offer: TutorSuggestion?,
-        onOfferTaken: () -> Unit,
         onDismiss: (() -> Unit)?,
     ) -> Unit,
 )
-
-internal val SIMPLER_SUGGESTION = LessonTutorSuggestion.Id.SIMPLER.value
-
-@Composable
-internal fun AskBuddyOffer(
-    identity: TutorIdentity,
-    onAsk: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        HorizontalDivider()
-        Text(stringResource(R.string.player_offer_taking_time, identity.name), style = MaterialTheme.typography.bodyMedium)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = onAsk) {
-                if (identity.look != null) {
-                    TutorAvatar(identity, ButtonDefaults.IconSize, Modifier.padding(end = ButtonDefaults.IconSpacing))
-                }
-                Text(identity.askText())
-            }
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.player_offer_no_thanks)) }
-        }
-    }
-}
 
 /**
  * Text that teaches, which the buddy can explain another way: an explanation, a hook's fact, or the lesson's map. On the
@@ -97,16 +52,15 @@ internal val LessonStep.teachesInText: Boolean
             else -> content is StepContent.Map
         }
 
-/** Main's struggle pause: no press, scroll or key on an explanation for its pause while the app shows. */
+/** Main's struggle pause: no press, scroll or key on a teaching screen for its pause while the app shows. */
 @Composable
-internal fun StrugglePause(
-    step: LessonStep,
+internal fun rememberStrugglePause(
+    step: LessonStep?,
     position: Int,
     touches: IntState,
-    offer: @Composable () -> Unit,
-) {
-    val pause = remember(step) { step.strugglePauseMs() } ?: return
-    var stuck by rememberSaveable(step.id, position) { mutableStateOf(false) }
+): Boolean {
+    var stuck by rememberSaveable(step?.id, position) { mutableStateOf(false) }
+    val pause = remember(step) { step?.strugglePauseMs() } ?: return false
     val shown =
         LocalLifecycleOwner.current.lifecycle
             .currentStateAsState()
@@ -114,14 +68,14 @@ internal fun StrugglePause(
             .isAtLeast(Lifecycle.State.STARTED)
     val touched = touches.intValue
 
-    LaunchedEffect(step.id, position, touched, shown) {
+    LaunchedEffect(step?.id, position, touched, shown) {
         if (shown && !stuck) {
             delay(pause)
             stuck = true
         }
     }
 
-    if (stuck) offer()
+    return stuck
 }
 
 /** What the buddy is asked about on [screen]: the learner's checked answer, the screen, or the lesson before its first screen. */

@@ -59,8 +59,8 @@ export const skills = pgTable(
     language: varchar({ length: 10 }).notNull(),
     /**
      * Its lessons, the ones it needs most first, ordered once its courses hold more of them than a
-     * plan asks for: a plan takes its lessons from the top. Empty until then, and a lesson added
-     * since is in none of it.
+     * plan asks for, or an exam's path is about to open it: both take its lessons from the top.
+     * Empty until then, and a lesson added since is in none of it.
      */
     lessonOrder: uuid("lesson_order").array().notNull().default([]),
     /** The set of lessons a run last ordered or gave up on, so no other run pays for it again. */
@@ -201,7 +201,7 @@ export const items = pgTable(
       .primaryKey(),
     language: varchar({ length: 10 }).notNull(),
     mediaAssetId: uuid("media_asset_id"),
-    mockOnly: boolean("mock_only").default(false).notNull(),
+    heldFor: text("held_for", { enum: ["mock", "test"] }),
     model: text().notNull(),
     /** The company whose course it was written for: only its courses ask it. Null for Zoonk's library. */
     organizationId: uuid("organization_id"),
@@ -300,7 +300,7 @@ export const itemSets = pgTable(
     kind: itemSetKind().notNull(),
     language: varchar({ length: 10 }).notNull(),
     mediaAssetId: uuid("media_asset_id"),
-    mockOnly: boolean("mock_only").default(false).notNull(),
+    heldFor: text("held_for", { enum: ["mock", "test"] }),
     model: text().notNull(),
     promptVersion: text("prompt_version").notNull(),
     runId: text("run_id").notNull(),

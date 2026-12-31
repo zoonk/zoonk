@@ -23,7 +23,7 @@ async function readLessons(goalId: string) {
       where: { goalId },
       with: {
         items: {
-          columns: { lessonId: true, skillId: true, stage: true, status: true },
+          columns: { lessonId: true, skillId: true, status: true },
           orderBy: { position: "asc" },
           where: { kind: "lesson" },
         },

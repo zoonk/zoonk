@@ -34,7 +34,7 @@ import java.time.LocalTime
 
 /**
  * Main's `ExamHero`: the exam's name, then the exam's days drawn as date leaves, a fact about the exam and never a
- * deadline; the days left show beside them only in the last 30 days, as on Today. The day before and on the day, the
+ * deadline; the days left show beside them only in the last 30 days, as on Learn. The day before and on the day, the
  * coming day leads instead.
  */
 @Composable
@@ -141,5 +141,5 @@ private fun dayName(
     index: Int,
 ): String? = if (exam.days.size > 1) stringResource(R.string.exam_format_day, index + 1) else null
 
-/** Only the last 30 days count down, as Today's line does. */
+/** Only the last 30 days count down, as Learn's line does. */
 private const val COUNTED_DAYS = 30

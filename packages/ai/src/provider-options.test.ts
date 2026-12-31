@@ -213,74 +213,25 @@ describe(buildProviderOptions, () => {
 });
 
 describe(buildImageCalls, () => {
-  const flare = {
-    model: "openai/gpt-image-2.5-flare",
-    promptTraining: false,
-    quality: "low",
-    size: "1024x1024",
-    useFallback: true,
-  } as const;
+  const flare = { model: "openai/gpt-image-2.5-flare", quality: "low", useFallback: true } as const;
 
   const openai = { output_format: "webp", quality: "low" };
 
-  it("lets shared Library pictures fall back to FLUX and Recraft, after Sunburst and MAI-Image", () => {
-    expect(buildImageCalls({ ...flare, promptTraining: true })).toStrictEqual([
-      {
-        model: flare.model,
-        providerOptions: {
-          gateway: {
-            models: [
-              "openai/gpt-image-2.5-sunburst",
-              "microsoft/mai-image-2.7-flash",
-              "bfl/flux-3.1-image",
-              "recraft/recraft-v4.1-utility",
-            ],
-          },
-          openai,
-        },
-      },
-    ]);
-  });
-
-  it("leaves Recraft out of sizes it can't draw", () => {
-    const [call] = buildImageCalls({ ...flare, promptTraining: true, size: "1024x1280" });
-
-    expect(call?.providerOptions.gateway.models).toStrictEqual([
-      "openai/gpt-image-2.5-sunburst",
-      "microsoft/mai-image-2.7-flash",
-      "bfl/flux-3.1-image",
-    ]);
-  });
-
-  it("keeps pictures that can't train with providers that don't train on prompts", () => {
-    expect(buildImageCalls({ ...flare, quality: "medium" })).toStrictEqual([
-      {
-        model: flare.model,
-        providerOptions: {
-          gateway: { models: ["openai/gpt-image-2.5-sunburst", "microsoft/mai-image-2.7-flash"] },
-          openai: { output_format: "webp", quality: "medium" },
-        },
-      },
-    ]);
-  });
-
-  it("gives Muse a call without OpenAI's options, which it refuses, and OpenAI's models one with them", () => {
-    const fallbackModels = [
-      "meta/muse-image-2.0",
-      "microsoft/mai-image-2.7-flash",
-      "openai/gpt-image-2.5-sunburst",
-    ];
-
-    expect(buildImageCalls({ ...flare, fallbackModels })).toStrictEqual([
+  it("gives OpenAI's options to its own model and the other makers a call without them, which Muse needs", () => {
+    expect(buildImageCalls(flare)).toStrictEqual([
       { model: flare.model, providerOptions: { gateway: { models: [] }, openai } },
       {
         model: "meta/muse-image-2.0",
-        providerOptions: { gateway: { models: ["microsoft/mai-image-2.7-flash"] } },
-      },
-      {
-        model: "openai/gpt-image-2.5-sunburst",
-        providerOptions: { gateway: { models: [] }, openai },
+        providerOptions: { gateway: { models: ["spacexai/grok-imagine-image-2.0"] } },
       },
     ]);
+  });
+
+  it("keeps a picture that writes out a learner's file away from providers that train, in every call", () => {
+    const calls = buildImageCalls({ ...flare, holdsLearnerText: true });
+
+    expect(
+      calls.map(({ providerOptions }) => providerOptions.gateway.disallowPromptTraining),
+    ).toStrictEqual([true, true]);
   });
 });

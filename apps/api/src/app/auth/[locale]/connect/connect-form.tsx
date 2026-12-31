@@ -1,7 +1,10 @@
 "use client";
 
-import { Button } from "@zoonk/ui/components/button";
+import { AuthBar } from "@/components/auth-bar";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
+import { DecisionHeading } from "@zoonk/ui/components/decision-heading";
+import { EnterButton } from "@zoonk/ui/components/enter-button";
+import { QuietAction } from "@zoonk/ui/components/quiet-action";
 import { RadioGroup, RadioGroupItem, RadioGroupOption } from "@zoonk/ui/components/radio-group";
 import { OPENS_PAGE_ATTRIBUTE } from "@zoonk/ui/lib/held-press-controls";
 import { useExtracted } from "next-intl";
@@ -42,14 +45,21 @@ function CompanyOption({ color, id, logo, name, product }: Company) {
   );
 }
 
-/** The browser posts it by itself, so it works before the page wakes up and may lead to an app. */
+/**
+ * The browser posts it by itself, so it works before the page wakes up and may lead to an app.
+ * `mark` says who's asking and `title` for what.
+ */
 export function ConnectForm({
   companies,
+  mark,
   oauthQuery,
+  title,
   tool,
 }: {
   companies: Company[];
+  mark: React.ReactNode;
   oauthQuery: string;
+  title: string;
   tool: string;
 }) {
   const t = useExtracted();
@@ -57,28 +67,8 @@ export function ConnectForm({
   const hasPage = companies.some(({ product }) => product === "brands");
   const hasTeam = companies.some(({ product }) => product === "teams");
 
-  return (
-    <form
-      {...{ [OPENS_PAGE_ATTRIBUTE]: "" }}
-      action={ANSWER_PATH}
-      className="flex flex-col gap-7"
-      method="post"
-    >
-      <input name={QUERY_FIELD} type="hidden" value={oauthQuery} />
-      {second ? (
-        <RadioGroup
-          aria-label={t("Which company?")}
-          className="gap-2"
-          defaultValue={first?.id}
-          name={COMPANY_FIELD}
-        >
-          {companies.map((company) => (
-            <CompanyOption key={company.id} {...company} />
-          ))}
-        </RadioGroup>
-      ) : (
-        <input name={COMPANY_FIELD} type="hidden" value={first?.id} />
-      )}
+  const access = (
+    <>
       {hasPage && (
         <p className="text-sm text-balance">
           {t(
@@ -98,14 +88,45 @@ export function ConnectForm({
           })}
         </p>
       )}
-      <div className="flex flex-col gap-2">
-        <Button name="answer" size="lg" type="submit" value="connect">
-          {t("Connect")}
-        </Button>
-        <Button name="answer" size="lg" type="submit" value="cancel" variant="ghost">
-          {t("Cancel")}
-        </Button>
+    </>
+  );
+
+  return (
+    <form
+      {...{ [OPENS_PAGE_ATTRIBUTE]: "" }}
+      action={ANSWER_PATH}
+      className="contents"
+      method="post"
+    >
+      <div className="my-auto flex w-full max-w-sm flex-col gap-7 pb-10">
+        <DecisionHeading mark={mark} title={title}>
+          {!second && access}
+        </DecisionHeading>
+        <input name={QUERY_FIELD} type="hidden" value={oauthQuery} />
+        {second ? (
+          <RadioGroup
+            aria-label={t("Which company?")}
+            className="gap-2"
+            defaultValue={first?.id}
+            name={COMPANY_FIELD}
+          >
+            {companies.map((company) => (
+              <CompanyOption key={company.id} {...company} />
+            ))}
+          </RadioGroup>
+        ) : (
+          <input name={COMPANY_FIELD} type="hidden" value={first?.id} />
+        )}
+        {second && access}
       </div>
+      <AuthBar>
+        <QuietAction name="answer" type="submit" value="cancel">
+          {t("Cancel")}
+        </QuietAction>
+        <EnterButton enter="off" name="answer" size="xl" type="submit" value="connect">
+          {t("Connect")}
+        </EnterButton>
+      </AuthBar>
     </form>
   );
 }

@@ -35,6 +35,8 @@ export type LearnAnalytics = { track: TrackEvent };
 
 type LearnRoutes = Record<LearnTab, LearnRoute> & {
   signUp: LearnRoute;
+  /** All of the goal's stages. */
+  stages: LearnRoute;
   /** Where a learner pauses any of their goals, when this host shows only some of them. */
   allGoals?: string;
   /** Where a learner past a limit subscribes. A host that sells nothing leaves it out, and no screen mentions subscribing. */
@@ -48,11 +50,6 @@ export type LearnAdapters = {
   loadCountries: (language: string) => Promise<CountryChoice[] | null>;
   linkComponent: LearnLinkComponent;
   routes: LearnRoutes;
-  /**
-   * Starts a written task the learner asked for (the goal's next, or `taskKey`'s) and opens it.
-   * False when it couldn't. Hosts without written practice leave it out.
-   */
-  writeNow?: (input: { goalId: string; taskKey?: string }) => Promise<boolean>;
 };
 
 export const LearnAdaptersContext = createContext<LearnAdapters | null>(null);
@@ -77,10 +74,6 @@ export function useLearnAnalytics(): LearnAnalytics {
 
 export function useLoadCountries(): LearnAdapters["loadCountries"] {
   return useLearnAdapters().loadCountries;
-}
-
-export function useWriteNow(): LearnAdapters["writeNow"] {
-  return useLearnAdapters().writeNow;
 }
 
 /** A goal can also be refused on a public page, outside the provider, where subscribing is always offered. */

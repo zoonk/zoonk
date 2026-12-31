@@ -73,12 +73,18 @@ async function createGoalAtBoss(
             lessonId: lesson.id,
             position: firstStage ? position : position + 1,
             skillId: lessonSkills[position]?.id ?? null,
-            stage: firstStage ? 1 : 2,
+            stageId: firstStage ? 1 : 2,
             status: done ? ("done" as const) : ("todo" as const),
             titleSnapshot: lesson.title,
           };
         }),
-        { kind: "boss" as const, position: SKILL_NAMES.length, stage: 1, titleSnapshot: "" },
+        {
+          facts: { firstLessonKey: `lesson:${lessons[1]?.id}` },
+          kind: "boss" as const,
+          position: SKILL_NAMES.length,
+          stageId: 1,
+          titleSnapshot: "",
+        },
       ],
     }),
   ]);
@@ -125,7 +131,7 @@ test.describe("Checkpoints API", () => {
 
     const boss = foundRow(
       await db.query.planItems.findFirst({
-        where: { kind: "boss", plan: { goalId: goal.id }, stage: 1 },
+        where: { kind: "boss", plan: { goalId: goal.id }, stageId: 1 },
       }),
     );
 
@@ -229,7 +235,7 @@ test.describe("Checkpoints API", () => {
     // Once the path is saved, the lesson after the fight gets a stage and a fight of its own.
     const boss = foundRow(
       await db.query.planItems.findFirst({
-        where: { kind: "boss", plan: { goalId: goal.id }, stage: 1 },
+        where: { kind: "boss", plan: { goalId: goal.id }, stageId: 1 },
       }),
     );
 

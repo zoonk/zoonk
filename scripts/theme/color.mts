@@ -122,7 +122,7 @@ function hexChannel(value: number): string {
 }
 
 export function toArgbHex(color: Rgba): string {
-  return `0xFF${hexChannel(color.red)}${hexChannel(color.green)}${hexChannel(color.blue)}`;
+  return `0x${hexChannel(color.alpha)}${hexChannel(color.red)}${hexChannel(color.green)}${hexChannel(color.blue)}`;
 }
 
 export function parseHex(value: string): Rgba | undefined {

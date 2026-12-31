@@ -79,7 +79,7 @@ struct LessonMapSection: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 20) {
-      Chip(Text(LessonMapView.name), systemImage: LessonMapView.symbol)
+      Chip(Text(LessonMapView.name), systemImage: ActionIcon.mindMap.rawValue)
         .accessibilityAddTraits(.isHeader)
 
       LessonMapView(title: title, summary: summary)
@@ -115,7 +115,6 @@ struct LessonMapView: View {
     comment:
       "A small diagram of this lesson's main ideas, drawn by the app. Not the chapter's mind map."
   )
-  static let symbol = "point.3.connected.trianglepath.dotted"
 
   let title: String
   let summary: LessonSummary
@@ -313,7 +312,7 @@ private struct LessonMindMapIdea: View {
             .foregroundStyle(.faint)
 
           if let label = idea.label {
-            Text(label)
+            Text(label.keepingWordsWhole)
               .typeStyle(.body.weight(.semibold))
               .foregroundStyle(Color(.foreground))
           }

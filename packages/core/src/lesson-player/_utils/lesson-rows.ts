@@ -7,7 +7,7 @@ import {
   stepsPlayableBy,
 } from "../../library/lessons/lesson-versions";
 import { citedSourceSelect } from "../../library/sources/source-citation";
-import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
+import { ANSWERED_IN_PLACE } from "../../mistakes/practice-answer";
 import { type LessonPlace } from "../lesson-place-contract";
 
 export const playableStepInclude = {
@@ -98,13 +98,7 @@ export async function findCompletionLesson({
 
   return db.query.lessons
     .findFirst({
-      columns: {
-        id: true,
-        identityKey: true,
-        language: true,
-        sentenceOrdersAttempts: true,
-        targetLanguage: true,
-      },
+      columns: { id: true, identityKey: true, language: true, targetLanguage: true },
       where: query.where,
       with: {
         planItems: ownExplanationItems(userId),
@@ -166,7 +160,7 @@ export async function findOpenedVersion({
         columns: {},
         orderBy: { answeredAt: "desc" },
         where: {
-          ...NOT_MISTAKE_PRACTICE,
+          ...ANSWERED_IN_PLACE,
           answeredAt: { gte: since },
           step: { lessonId, staged: false },
           userId,
@@ -226,13 +220,7 @@ function stepRelations(userId: string | null) {
   return {
     ...playableStepInclude.with,
     lesson: {
-      columns: {
-        id: true,
-        language: true,
-        level: true,
-        sentenceOrdersAttempts: true,
-        targetLanguage: true,
-      },
+      columns: { id: true, language: true, level: true, targetLanguage: true },
       with: {
         planItems: ownExplanationItems(userId),
         skills: {
@@ -281,11 +269,11 @@ export function findGivenStepRow(stepId: string) {
 
 /** Untagged screens train the lesson's first skill, so misses remain schedulable in the notebook. */
 export function getAnswerSkillId({
-  lessonSkillIds,
-  stepSkillId,
+  lesson,
+  skillId,
 }: {
-  lessonSkillIds: string[];
-  stepSkillId: string | null;
+  lesson: { skills: readonly { skillId: string }[] };
+  skillId: string | null;
 }): string | null {
-  return stepSkillId ?? lessonSkillIds[0] ?? null;
+  return skillId ?? lesson.skills[0]?.skillId ?? null;
 }

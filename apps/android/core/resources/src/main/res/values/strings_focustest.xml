@@ -12,9 +12,11 @@
     <string name="focustest_see_my_result">See my result</string>
     <string name="focustest_many_unknown">Haven’t studied most of this yet? That’s fine. You can stop here and start learning.</string>
     <string name="focustest_answers_saved_title">Your answers are saved</string>
-    <plurals name="focustest_also_skips">
-        <item quantity="one">Your plan also skips %d lesson you already know.</item>
-        <item quantity="other">Your plan also skips %d lessons you already know.</item>
+    <!-- On the Focus test's result, a small label over how many lessons the plan skips, such as "193 lessons". -->
+    <string name="focustest_plan_skips">Your plan skips</string>
+    <plurals name="focustest_lessons">
+        <item quantity="one">%d lesson</item>
+        <item quantity="other">%d lessons</item>
     </plurals>
     <string name="focustest_result_current">Your plan gives these subjects more time.</string>
     <string name="focustest_result_hand_picked">Your plan keeps the focus you chose.</string>
@@ -24,8 +26,6 @@
     <string name="focustest_subjects">Subjects</string>
     <!-- [button] Finishes an interaction, dismisses a screen, or returns from a result. -->
     <string name="focustest_done">Done</string>
-    <!-- Button on the Focus test's result: continues the test with more questions. -->
-    <string name="focustest_answer_more">Answer more questions</string>
     <!-- Headline, above a short list of exam subjects: asks the learner whether their study plan should give those subjects more time. -->
     <string name="focustest_proposal_title">Give these subjects more time?</string>
     <!-- How the Focus test picked the subjects listed below it: from the learner's answers to its questions and how many of the exam's questions each subject has. -->
@@ -89,6 +89,10 @@
     <string name="focustest_chip_hand_picked">Your choice</string>
     <!-- Beside "Your plan's focus": the plan gives no subject more time. -->
     <string name="focustest_chip_declined">None</string>
-    <!-- A row on the Focus test's result that opens the ways to answer more of its questions. -->
-    <string name="focustest_more_questions">More questions</string>
+    <!-- The shorter of the Focus test's two lengths, on the card that offers it. -->
+    <string name="focustest_quick">Quick test</string>
+    <!-- The longer of the Focus test's two lengths, on the card or row that offers it. -->
+    <string name="focustest_full">Full test</string>
+    <!-- What the Focus test's longer length does that the quick one doesn't: a line on its card, under its name. -->
+    <string name="focustest_full_line">Also finds lessons you can skip</string>
 </resources>

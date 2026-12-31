@@ -1,6 +1,6 @@
 import { isWorkFinished } from "../_utils/work-progress";
-import { type ChapterLesson, type ChapterOrder, chapterKey, chapterTurns } from "./chapter-turns";
-import { lessonBlocks } from "./lesson-blocks";
+import { type ChapterLesson, type CourseOrder, chapterKey, chapterTurns } from "./chapter-turns";
+import { cutVisits } from "./cut-visits";
 import { listBuiltOnSkills } from "./skill-order";
 
 type Prerequisites = ReadonlyMap<string, readonly string[]>;
@@ -136,7 +136,7 @@ export function orderGroups<Item extends ChapterLesson>({
 }: OrderInput<Item> & {
   group: (item: Item) => string;
   opening?: readonly string[];
-  order: ChapterOrder;
+  order: CourseOrder;
   /** How much of a chapter one turn takes: all of it by default. */
   visit?: (chapter: Item[]) => Item[];
 }): Item[] {
@@ -158,21 +158,6 @@ export function orderGroups<Item extends ChapterLesson>({
   const ready = (item: Item) => required.get(item)?.every((other) => placed.has(other));
   const isOpen = (chapter: readonly Item[]) => chapter.every((item) => ready(item));
 
-  function findOpener(chapter: readonly Item[], seen = new Set<string>()): Item[] | undefined {
-    for (const key of new Set(chapter.flatMap((item) => needs(item)).map((item) => group(item)))) {
-      const before = seen.has(key) ? undefined : pending.get(key);
-      seen.add(key);
-
-      const opener = before && (isOpen(before) ? before : findOpener(before, seen));
-
-      if (opener) {
-        return opener;
-      }
-    }
-
-    return undefined;
-  }
-
   while (pending.size > 0) {
     const chapters = [...pending.values()].map((chapter) => visit(chapter));
     const whole = chapters.filter((chapter) => isOpen(chapter));
@@ -181,10 +166,8 @@ export function orderGroups<Item extends ChapterLesson>({
     const run =
       whole.length > 0
         ? takeTurn({
-            findOpener,
             preferred: opening.find((key) => open.has(key) && !opened.has(key)),
             ready: whole,
-            waiting: chapters.filter((chapter) => !whole.includes(chapter)),
           })
         : cycleRun({ group, needs, pending });
 
@@ -213,25 +196,25 @@ export function orderGroups<Item extends ChapterLesson>({
   return [...placed];
 }
 
-function firstBlock<Item extends ChapterLesson>(chapter: Item[]): Item[] {
-  return chapter.slice(0, lessonBlocks(chapter)[0]?.length);
+function firstSet<Item extends ChapterLesson>(chapter: Item[]): Item[] {
+  return chapter.slice(0, cutVisits(chapter)[0]?.length);
 }
 
-/** Subjects take turns by block, not by chapter: a chapter can fill a learner's whole first day. */
-function orderMixedBlocks<Item extends ChapterLesson>({
+/** Subjects take turns by set, not by chapter: a chapter can fill a learner's whole first day. */
+function orderMixedSets<Item extends ChapterLesson>({
   items,
   ...input
 }: OrderInput<Item> & {
   opening: readonly string[];
-  order: Extract<ChapterOrder, { kind: "mixed" }>;
+  order: Extract<CourseOrder, { kind: "mixed" }>;
 }): Item[] {
   const chapters = [...Map.groupBy(items, (item) => chapterKey(item)).values()];
 
   return orderGroups({
     ...input,
     group: (item) => chapterKey(item),
-    items: chapters.flatMap((chapter) => lessonBlocks(chapter).flat()),
-    visit: firstBlock,
+    items: chapters.flatMap((chapter) => cutVisits(chapter).flat()),
+    visit: firstSet,
   });
 }
 
@@ -242,11 +225,11 @@ export function orderStageChapters<Item extends ChapterLesson>({
   ...input
 }: OrderInput<Item> & {
   opening?: readonly { key: string; round: number }[];
-  order: ChapterOrder;
+  order: CourseOrder;
 }): Item[] {
   if (order.kind === "mixed") {
     const keys = opening.map(({ key }) => key);
-    const path = orderMixedBlocks({ ...input, items, opening: keys, order });
+    const path = orderMixedSets({ ...input, items, opening: keys, order });
     return prerequisitesFirst({ ...input, items: path });
   }
 

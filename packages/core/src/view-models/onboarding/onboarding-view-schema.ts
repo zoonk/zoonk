@@ -9,6 +9,7 @@ import {
   languageAimViewSchema,
   languageReasonViewSchema,
 } from "../../language/aims/language-aim-schemas";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { onboardingMissionsSchema } from "../../onboarding-missions/onboarding-missions-contract";
 import { PROFILE_QUESTIONS } from "../../profile/questions/profile-question-rules";
 import { profileQuestionsResponseSchema } from "../../profile/questions/profile-question-view-schemas";
@@ -51,12 +52,20 @@ const dateProblemSchema = z
 export const onboardingFirstLessonSchema = z
   .object({
     id: uuidSchema().meta({ description: "Open it at GET /v1/library/lessons/{lessonId}" }),
+    line: z
+      .string()
+      .nullable()
+      .meta({
+        description:
+          "What the lesson is about, in a sentence that makes someone want to open it; null while only its title is known",
+      }),
     minutes: z.int().positive().meta({ description: "How long the lesson takes" }),
+    picture: lessonIconSchema,
     status: z
       .enum(["done", "ready", "stopped", "writing"])
       .meta({
         description:
-          "`stopped` when the lesson failed or was set aside; `writing` while its content is pending or being written until every screen, mark, icon and picture is in; `ready` once the learner can start it; `done` once they finished it. `done` outranks the run's `firstLessonReady`, which a reconnected stream replays after the lesson is done",
+          "`stopped` when the lesson failed, was set aside or nobody is writing it, such as a guest's that nobody was let write (`guide.lesson.hold`); `writing` while its content is pending or being written until every screen, mark, icon and picture is in; `ready` once the learner can start it; `done` once they finished it. `done` outranks the run's `firstLessonReady`, which a reconnected stream replays after the lesson is done",
       }),
     title: z.string(),
   })
@@ -95,7 +104,7 @@ export const onboardingViewSchema = z
       .array(onboardingStepSchema)
       .meta({
         description:
-          "Steps whose answer decides which goal or questions follow (a language goal's `reason`, which a certificate moves to an exam goal; an exam goal's `contentCountry` and `examChoice`), answered or not, since Back reopens them. Keep the learner on these until the answer is saved; every other answer can show the next step at once while it saves",
+          "Steps whose answer decides which goal or questions follow (a language goal's `reason`, which a certificate moves to an exam goal; an exam goal's `contentCountry` and `examChoice`, and its `target` when the exam is for a job), answered or not, since Back reopens them. Keep the learner on these until the answer is saved; every other answer can show the next step at once while it saves",
       }),
     examChoices: z
       .array(examChoiceViewSchema)
@@ -182,13 +191,14 @@ export const onboardingViewSchema = z
       }),
     placement: onboardingPlacementSchema.nullable(),
     planReadiness: planReadinessSchema.meta({
-      description: "Whether the plan is ready and whether the exam notice is being read",
+      description:
+        "Whether the plan is ready, with the lesson it opens on known, and whether the exam notice is being read",
     }),
     planRevealed: z
       .boolean()
       .meta({
         description:
-          "The learner pressed the plan reveal's action (`POST /goals/{goalId}/plan-reveal/views`). While false, `GET /me/onboarding-resume` brings the goal back and Today answers `preparing`, and a reveal the learner's own tap opened plays its moment once; a reveal opened at launch, again or by Back shows its end state",
+          "The learner pressed the plan reveal's action (`POST /goals/{goalId}/plan-reveal/views`). While false, `GET /me/onboarding-resume` brings the goal back and Learn answers `preparing`, and a reveal the learner's own tap opened plays its moment once; a reveal opened at launch, again or by Back shows its end state",
       }),
     profile: profileQuestionsResponseSchema,
     quickTestMinutes: z
@@ -202,7 +212,7 @@ export const onboardingViewSchema = z
       .array(onboardingStepSchema)
       .meta({
         description:
-          "The steps ahead the goal can't be planned without, such as an exam's country or a choice that makes up the whole exam: they have no skip, and lesson 1 and the plan wait for them",
+          "The steps ahead that lesson 1 and the plan wait for: an exam's country, its job (`target`), a choice that makes up the whole exam, a date that has passed. They have no skip, except the job, for a learner who doesn't know it yet",
       }),
     steps: z
       .array(onboardingStepSchema)

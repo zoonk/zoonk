@@ -1,60 +1,61 @@
 import "server-only";
 import { type DrawnLesson } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-schema";
-import { type AssembledLesson } from "./assemble-drawn-lesson";
-import { type Endings, cardSheet, firstSheet, rulerSheet } from "./crop-lesson";
-import { type DrawingArea } from "./drawing-contract";
-import { type DrawnExplanation } from "./drawn-contract";
+import { isJsonObject } from "@zoonk/utils/json";
+import { type SavedLessonMap } from "../lessons/lesson-map";
+import { type Moment, toShown } from "./book-picture";
+import { type Endings, type SmallCopy, cardSheet, firstSheet, rulerSheet } from "./crop-lesson";
+import { type DrawingBook } from "./drawing-contract";
+import { endPicture } from "./drawing-shapes";
+import { type DrawnExplanation, drawnExplanationSchema } from "./drawn-contract";
 import { type Stage } from "./page/open-stage";
-import { type Shown } from "./page/sheet";
-import { type RecordedDrawing, lastPicture, stateKey } from "./program/record-drawing";
+import { type RecordedDrawing, stateKey } from "./program/record-drawing";
 
 export type LessonPicture = { name: string; png: Buffer };
 
-function lookAt(markup: string, { height, width, x, y }: DrawingArea): string {
-  const place = [
-    ["left", x],
-    ["top", y],
-    ["width", width],
-    ["height", height],
-  ].map(([side, size]) => `${String(side)}:${String(size)}px`);
-
-  return `<div style="position:relative">${markup}<div style="position:absolute;box-sizing:border-box;border:2px dashed #b0106f;border-radius:14px;${place.join(";")}"></div></div>`;
-}
+/** A lesson's screens on its drawing, just made or as they're stored. */
+export type LessonOnBook = {
+  book: DrawingBook;
+  screens: readonly { content: unknown; kind: string }[];
+  summary: SavedLessonMap | null;
+};
 
 /** The drawing at each moment of one screen, its wrong answers included, with what's said there. */
-function momentsOf(drawn: DrawnExplanation, recorded: RecordedDrawing): Shown[] {
-  const places = Object.values(recorded.places);
-
-  const at = (place: number | undefined, label: string, touched: readonly string[] = []) => ({
+function momentsOf(drawn: DrawnExplanation, book: DrawingBook): Moment[] {
+  const at = (place: number, label: string): Moment => ({
     label,
-    markup: recorded.pictures[places[place ?? -1]?.picture ?? -1] ?? "",
-    touched,
+    picture: book.places[place]?.picture ?? null,
   });
 
-  const endOf = (place: number | undefined, label: string) => {
-    const found = places[place ?? -1];
-    return { label, markup: recorded.pictures[(found && lastPicture(found)) ?? -1] ?? "" };
-  };
+  const endOf = (place: number | undefined, label: string): Moment => ({
+    label,
+    picture: place === undefined ? null : endPicture(book, place),
+  });
 
   switch (drawn.kind) {
-    case "still": {
-      const shown = at(drawn.place, drawn.text);
-      return [drawn.look ? { ...shown, markup: lookAt(shown.markup, drawn.look) } : shown];
-    }
+    case "still":
+      return [{ ...at(drawn.place, drawn.text), look: drawn.look, marks: drawn.marks }];
 
     case "try": {
-      const { ask, misses, moves, other, press, start, text = "", works } = drawn;
-      const touched = (places[start]?.moves ?? []).map(({ id }) => id);
+      const { ask, misses, moves, other, press, start, surprise, text = "", works } = drawn;
+
+      const touched = (book.places[start]?.moves ?? [])
+        .map(({ id }) => id)
+        .filter((id) => !surprise && (!moves || moves.includes(id)));
+
+      // With only the button to press, the drawing stays on the page.
+      const after = touched.length > 0 ? { touched: [] } : {};
 
       return [
-        at(
-          start,
-          `${text} ${ask} [${press}]`,
-          touched.filter((id) => !moves || moves.includes(id)),
-        ),
-        endOf(works.places[0], `RIGHT: ${works.word}. ${works.line}`),
-        ...misses.map((miss) => endOf(miss.places[0], `WRONG: ${miss.word}. ${miss.line}`)),
-        ...(other ? [{ label: `ANYTHING ELSE: ${other.word}. ${other.line}`, markup: "" }] : []),
+        { ...at(start, `${text} ${ask} [${press}]`), ...(touched.length > 0 && { touched }) },
+        {
+          ...endOf(works.places[0], `${surprise ? "" : "RIGHT: "}${works.word}. ${works.line}`),
+          ...after,
+        },
+        ...misses.map((miss) => ({
+          ...endOf(miss.places[0], `WRONG: ${miss.word}. ${miss.line}`),
+          ...after,
+        })),
+        ...(other ? [{ label: `ANYTHING ELSE: ${other.word}. ${other.line}`, picture: null }] : []),
       ];
     }
 
@@ -63,8 +64,8 @@ function momentsOf(drawn: DrawnExplanation, recorded: RecordedDrawing): Shown[] 
       return [];
     case "watch":
       return [
-        at(drawn.start, `${drawn.text} [${drawn.press}]`),
-        endOf(drawn.place, `${drawn.word}. ${drawn.after}`),
+        { ...at(drawn.start, `${drawn.text} [${drawn.press}]`), marks: drawn.marks },
+        { ...endOf(drawn.place, `${drawn.word}. ${drawn.after}`), marks: drawn.afterMarks },
       ];
 
     default:
@@ -72,10 +73,21 @@ function momentsOf(drawn: DrawnExplanation, recorded: RecordedDrawing): Shown[] 
   }
 }
 
+function drawnOf({ content, kind }: LessonOnBook["screens"][number]): DrawnExplanation | undefined {
+  return kind === "explanation" && isJsonObject(content)
+    ? drawnExplanationSchema.optional().parse(content.drawn)
+    : undefined;
+}
+
 function endingsOf({
-  drawing: { book, words },
+  book,
   recorded,
-}: Pick<AssembledLesson, "drawing"> & { recorded: RecordedDrawing }): Endings {
+  words,
+}: {
+  book: DrawingBook;
+  recorded: RecordedDrawing;
+  words: DrawnLesson;
+}): Endings {
   const keys = Object.keys(recorded.places);
 
   return {
@@ -86,14 +98,23 @@ function endingsOf({
   };
 }
 
-function nightSheet(lesson: DrawnLesson, recorded: RecordedDrawing, stage: Stage) {
-  const ends = lesson.cases.map(({ name, state }) => {
-    const place = recorded.places[stateKey({ ...recorded.start, ...state })];
-    const picture = place ? lastPicture(place) : null;
-    return { label: name, markup: (picture !== null && recorded.pictures[picture]) || "" };
-  });
+/** The small copies as the lesson has them: its map has every case, and the last question shares them. */
+function copiesOf({ summary }: LessonOnBook, { map }: DrawnLesson): SmallCopy[] {
+  const cases = summary?.ideas.flatMap((idea) => idea.cases ?? []) ?? [];
 
-  return stage.shoot(ends, { columns: 2, scheme: "dark" });
+  return map.names.flatMap(({ case: id }, index) => {
+    const one = cases[index];
+    return one ? [{ id, part: one.part, place: one.place }] : [];
+  });
+}
+
+function nightSheet({ book, places }: Endings, lesson: DrawnLesson, stage: Stage) {
+  return stage.shoot(
+    lesson.cases.map(({ name }, index) =>
+      toShown(book, { label: name, picture: endPicture(book, places[index] ?? 0) }),
+    ),
+    { columns: 2, scheme: "dark" },
+  );
 }
 
 /**
@@ -101,20 +122,22 @@ function nightSheet(lesson: DrawnLesson, recorded: RecordedDrawing, stage: Stage
  * decides its small copies: the cases on a ruler, and as they come out in the last question.
  */
 export async function photographLesson({
-  assembled: { drawing, screens },
+  lesson,
   recorded,
   stage,
+  words,
 }: {
-  assembled: AssembledLesson;
+  lesson: LessonOnBook;
   recorded: RecordedDrawing;
   stage: Stage;
+  words: DrawnLesson;
 }): Promise<{ found: string[]; pictures: LessonPicture[] }> {
-  const { parts, words } = drawing;
-  const endings = endingsOf({ drawing, recorded });
+  const { book, screens } = lesson;
+  const endings = endingsOf({ book, recorded, words });
 
-  const played = screens.flatMap(({ content, kind }, index) => {
-    const drawn = kind === "explanation" ? content.drawn : undefined;
-    const moments = drawn ? momentsOf(drawn, recorded) : [];
+  const played = screens.flatMap((screen, index) => {
+    const drawn = drawnOf(screen);
+    const moments = drawn ? momentsOf(drawn, book) : [];
     const number = String(index + 1).padStart(2, "0");
     return drawn && moments.length > 0 ? [{ moments, name: `${number}-${drawn.kind}` }] : [];
   });
@@ -122,16 +145,23 @@ export async function photographLesson({
   const shot = await Promise.all(
     played.map(async ({ moments, name }) => ({
       name,
-      png: await stage.shoot(moments, { columns: Math.min(2, moments.length) }),
+      png: await stage.shoot(
+        moments.map((moment) => toShown(book, moment)),
+        { columns: Math.min(2, moments.length) },
+      ),
     })),
   );
 
   const [found, first, ruler, small, night] = await Promise.all([
-    stage.hints(played.flatMap(({ moments }) => moments.map(({ markup }) => markup))),
+    stage.hints(
+      played.flatMap(({ moments }) =>
+        moments.map(({ picture }) => recorded.pictures[picture ?? -1] ?? ""),
+      ),
+    ),
     firstSheet(endings, words, stage),
     rulerSheet(endings, words, stage),
-    cardSheet({ endings, lesson: words, parts: parts?.parts ?? {}, stage }),
-    nightSheet(words, recorded, stage),
+    cardSheet({ book, copies: copiesOf(lesson, words), lesson: words, stage }),
+    nightSheet(endings, words, stage),
   ]);
 
   return {

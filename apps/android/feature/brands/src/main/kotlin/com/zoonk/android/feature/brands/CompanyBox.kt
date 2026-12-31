@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
@@ -21,35 +22,35 @@ import com.zoonk.android.feature.onboarding.MaterialKind
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.Refusal
 import com.zoonk.android.feature.onboarding.WriteOutcome
+import com.zoonk.android.feature.onboarding.sendAttempt
 import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
 import com.zoonk.android.feature.onboarding.start.MaterialBox
 import com.zoonk.android.feature.onboarding.start.MaterialGoalBox
 import com.zoonk.android.feature.onboarding.startError
 import com.zoonk.android.navigation.AppNavigator
+import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
+import com.zoonk.api.models.BrandProfile
 import com.zoonk.api.models.BrandRequest
 import com.zoonk.api.models.BrandRequestFilesInner
 import java.util.UUID
 
 /**
- * A company's box: what the learner wants to get done, in words, a photo, a file or a link. Sending it saves a request,
- * which opens at its own address while it's read. [replacing] is the learner's earlier request the box puts back, to
- * change it.
+ * What a learner brings to a company's page, in words, a photo, a file or a link. [ask] sends it, and answers with where it
+ * opens while it's read. [sentWords] and [sentFiles] open the box with an earlier request, to change it.
  */
 class CompanyBoxViewModel(
-    private val brandSlug: String,
-    private val requests: BrandRequestsStore,
     material: OnboardingStore,
     handle: SavedStateHandle,
-    private val replacing: UUID? = null,
     sentWords: String = "",
     sentFiles: List<AttachedSource> = emptyList(),
+    private val ask: suspend (words: String, sourceIds: List<String>, language: String) -> WriteOutcome<AppRoute>,
 ) : ViewModel() {
     val visit = Visit()
 
-    /** The request the box was sent as. */
-    val sent = visit.outcome<String>()
+    /** Where what was asked opens. */
+    val sent = visit.outcome<AppRoute>()
 
     private val refused = visit.outcome<GoalError>()
 
@@ -74,10 +75,10 @@ class CompanyBoxViewModel(
     ) {
         refused.clear()
         val started = visit.number
-        when (val outcome = requests.send(brandSlug, words, sourceIds, language, replacing)) {
+        when (val outcome = ask(words, sourceIds, language)) {
             is WriteOutcome.Done -> {
                 box.clear()
-                sent.send(started, outcome.value.id.toString())
+                sent.send(started, outcome.value)
             }
 
             is WriteOutcome.Refused -> {
@@ -100,32 +101,71 @@ class CompanyBoxViewModel(
     override fun onCleared() = box.close()
 }
 
-/** A company's box on its page, or over [sent] to change it, which [onSent] opens as a new request. */
-@Composable
-internal fun CompanyBox(
+private fun <T> WriteOutcome<T>.opens(route: (T) -> AppRoute): WriteOutcome<AppRoute> =
+    when (this) {
+        is WriteOutcome.Done -> WriteOutcome.Done(route(value))
+        is WriteOutcome.Refused -> this
+        WriteOutcome.Failed -> WriteOutcome.Failed
+        WriteOutcome.Obsolete -> WriteOutcome.Obsolete
+    }
+
+private fun BrandRequestsStore.asks(
     brandSlug: String,
-    example: String,
+    replacing: UUID? = null,
+): suspend (String, List<String>, String) -> WriteOutcome<AppRoute> =
+    { words, sourceIds, language ->
+        send(brandSlug, words, sourceIds, language, replacing).opens { AppRoute.Ask(it.id.toString()) }
+    }
+
+/**
+ * The box of a brand's page: its company answers what's asked, and where nobody runs the page yet it becomes a goal like any
+ * other.
+ */
+@Composable
+internal fun rememberBrandBox(
+    brand: BrandProfile,
+    app: AppContainer,
+): CompanyBoxViewModel =
+    viewModel(key = "company-box-${brand.slug}") {
+        CompanyBoxViewModel(
+            app.onboarding,
+            createSavedStateHandle(),
+            ask =
+                if (brand.isClaimed) {
+                    app.brandRequests.asks(brand.slug)
+                } else {
+                    { words, sourceIds, language ->
+                        val attempt = AnalyticsEvent.GoalTyped(hasAttachment = sourceIds.isNotEmpty())
+                        val sources = sourceIds.map(UUID::fromString).ifEmpty { null }
+                        app.onboarding
+                            .sendAttempt(attempt, app.analytics, words, language, sources)
+                            .opens { AppRoute.StartGoal(draftId = it.id.toString()) }
+                    }
+                },
+        )
+    }
+
+/** The box over the learner's earlier request, [sent], to change it, which [onSent] opens as a new one. */
+@Composable
+internal fun ChangeRequestBox(
+    sent: BrandRequest,
     app: AppContainer,
     navigator: AppNavigator,
-    sent: BrandRequest? = null,
-    onSent: (String) -> Unit,
+    onSent: (AppRoute) -> Unit,
 ) {
-    val files = sent?.files?.map { AttachedSource(it.id.toString(), title = it.label(), kind = it.kind.material) }.orEmpty()
+    val files = sent.files.map { AttachedSource(it.id.toString(), title = it.label(), kind = it.kind.material) }
     val model =
-        viewModel(key = "company-box-$brandSlug-${sent?.id}") {
+        viewModel(key = "company-box-${sent.company.slug}-${sent.id}") {
             CompanyBoxViewModel(
-                brandSlug,
-                app.brandRequests,
                 app.onboarding,
                 createSavedStateHandle(),
-                replacing = sent?.id,
-                sentWords = sent?.words.orEmpty(),
+                sentWords = sent.words,
                 sentFiles = files,
+                ask = app.brandRequests.asks(sent.company.slug, replacing = sent.id),
             )
         }
     val session by app.sessions.state.collectAsStateWithLifecycle()
     val allowance by app.subscriptions.allowance.collectShown()
-    val guest = (session as? SessionState.SignedIn)?.isGuest != false
     VisitOf(model.visit)
     ActOn(model.sent, onSent)
 
@@ -133,14 +173,16 @@ internal fun CompanyBox(
         model.box,
         app.onboarding.sources,
         navigator::open,
-        placeholder = example,
-        note = if (guest && sent == null) stringResource(R.string.onboarding_start_free) else null,
-        guest = guest,
+        placeholder = stringResource(R.string.brands_example, sent.company.name),
+        guest = session.isVisiting,
         allowance = allowance.value,
     ) {
         GoalErrorAlert(model.error, navigator::open)
     }
 }
+
+/** Nobody signed in with an account of their own, so what they add keeps to a guest's bounds. */
+internal val SessionState.isVisiting: Boolean get() = (this as? SessionState.SignedIn)?.isGuest != false
 
 /** A sent file by what it is: its name stayed behind, and the learner knows which one they sent. */
 @Composable

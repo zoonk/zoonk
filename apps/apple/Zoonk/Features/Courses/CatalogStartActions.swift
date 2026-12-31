@@ -64,7 +64,7 @@ struct CatalogStartActions: View {
       } label: {
         Text(
           "Continue your plan", tableName: "Courses",
-          comment: "Takes a learner whose goal follows this course back to Today")
+          comment: "Takes a learner whose goal follows this course back to Learn")
       }
       .layoutTarget("goal:\(goal.id)")
       .buttonStyle(planStyle)
@@ -85,13 +85,13 @@ struct CatalogStartActions: View {
     }
   }
 
-  /// Goes where the plan is: its setup while questions are left, or Today, after making the goal the
+  /// Goes where the plan is: its setup while questions are left, or Learn, after making the goal the
   /// one the tabs show.
   private func continuePlan(_ goal: LearnerGoal) {
     if goal.isSettingUp {
       router.open(.goalSetup(goalId: goal.id))
     } else if learner.summary.value?.shownGoal?.id == goal.id {
-      router.showRoot(of: .today)
+      router.showRoot(of: .learn)
     } else {
       goalSwitch.start(goal.id, learner: learner, router: router)
     }
@@ -126,7 +126,7 @@ final class GoalSwitch {
 
   func start(
     _ goalID: LearnerGoal.ID, learner: LearnerSummaryStore, router: AppRouter,
-    then destination: AppLink = .tab(.today)
+    then destination: AppLink = .tab(.learn)
   ) {
     guard switchingTo == nil else {
       return

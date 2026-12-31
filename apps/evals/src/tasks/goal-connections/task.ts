@@ -21,7 +21,7 @@ export const goalConnectionsTask: Task<GoalConnectionsInput, GoalConnectionsEval
     distribution: "private",
     first: "cost",
     reads:
-      "A learner reads one line under each lesson's title on Today and in the plan, on a phone, before starting it; the tutor reads it too",
+      "A learner reads one line under each lesson's title on Learn and in the plan, on a phone, before starting it; the tutor reads it too",
     reason:
       "Written once for one learner's narrow plan, so nothing spreads its cost; the cheapest model that says each lesson's role truly",
     waits: "Nobody: it runs in the background after a narrow goal's plan is saved",

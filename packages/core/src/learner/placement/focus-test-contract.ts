@@ -85,7 +85,17 @@ const offerShape = {
 
 export const focusTestOfferSchema = z.object(offerShape).meta({ id: "FocusTestOffer" });
 
-export type FocusTestOffer = z.infer<typeof focusTestOfferSchema>;
+const focusTestLengthOfferSchema = z
+  .object({
+    ...offerShape,
+    length: placementLengthSchema.meta({
+      description:
+        "What a start sends as `length`. `quick`: a few questions that compare subjects. `wholeCourse`: the full test, which also finds the lessons the learner can skip",
+    }),
+  })
+  .meta({ id: "FocusTestLengthOffer" });
+
+export type FocusTestLengthOffer = z.infer<typeof focusTestLengthOfferSchema>;
 
 const focusRowSchema = z
   .object({
@@ -156,7 +166,13 @@ export const focusTestViewSchema = z
       .nullable()
       .meta({
         description:
-          "The sitting POST .../placement/sittings would open, or the open one before its first answer; null once the open sitting has an answer and when nothing is left to ask",
+          "The sitting POST .../placement/sittings would open without a `length`, or the open one before its first answer; null once the open sitting has an answer and when nothing is left to ask",
+      }),
+    offers: z
+      .array(focusTestLengthOfferSchema)
+      .meta({
+        description:
+          "Every sitting a start can open, `offer` first: the quick test and, when it's really longer, the full one until the learner has an answer; the full one from then on. Empty when `offer` is null",
       }),
     sitting: focusTestSittingSchema
       .nullable()
@@ -208,7 +224,7 @@ export const focusTestControlsInputSchema = z
   .object({
     suggestion: z
       .enum(["dismissed"])
-      .meta({ description: "Today stops suggesting the test for this goal" }),
+      .meta({ description: "Learn stops suggesting the test for this goal" }),
   })
   .strict()
   .meta({ id: "FocusTestControlsInput" });

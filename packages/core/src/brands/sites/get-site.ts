@@ -25,12 +25,12 @@ async function lookup(hostname: string) {
     columns: { domain: true, id: true, logo: true, name: true, slug: true },
     where: address.slug
       ? getAddressWhere(address.slug)
-      : { brandDomain: { hostname, verifiedAt: { isNotNull: true } } },
+      : { siteDomain: { hostname, verifiedAt: { isNotNull: true } } },
     with: {
-      brandDomain: { columns: { hostname: true, id: true, verifiedAt: true } },
       brandSite: {
         columns: { claimedAt: true, color: true, languages: true, removedAt: true, state: true },
       },
+      siteDomain: { columns: { hostname: true, id: true, verifiedAt: true } },
     },
   });
 
@@ -44,7 +44,7 @@ async function activeSite(hostname: string, row: SiteRow | null) {
     return null;
   }
 
-  const domain = row.brandDomain?.hostname === hostname ? row.brandDomain : null;
+  const domain = row.siteDomain?.hostname === hostname ? row.siteDomain : null;
 
   const subscription = await findBrandSubscription({ organizationId: row.id });
 
@@ -63,7 +63,7 @@ async function activeSite(hostname: string, row: SiteRow | null) {
         }
       : null;
 
-  const ownDomain = subscription && row.brandDomain?.verifiedAt ? row.brandDomain.hostname : null;
+  const ownDomain = subscription && row.siteDomain?.verifiedAt ? row.siteDomain.hostname : null;
 
   return {
     /** The address search engines and shared links use: its own domain, once it has one. */
@@ -186,7 +186,7 @@ export async function getSitePage({
   cacheTag(siteTag(organizationId));
 
   const page = await db.query.brandPages.findFirst({
-    columns: { createdAt: true, example: true, line: true, productLines: true },
+    columns: { createdAt: true, example: true, line: true },
     where: {
       language,
       organization: {

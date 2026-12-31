@@ -1,6 +1,6 @@
 "use client";
 
-import { PhoneOffIcon } from "lucide-react";
+import { CirclePauseIcon } from "lucide-react";
 import {
   NoticeCard,
   NoticeCardContent,
@@ -14,7 +14,7 @@ export function CallsPaused() {
 
   return (
     <NoticeCard>
-      <PhoneOffIcon aria-hidden="true" />
+      <CirclePauseIcon aria-hidden="true" />
       <NoticeCardContent>
         <NoticeCardTitle>{callsPaused.title}</NoticeCardTitle>
         <NoticeCardDescription>{callsPaused.text}</NoticeCardDescription>

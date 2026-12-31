@@ -61,7 +61,8 @@ struct MockResultView: View {
   var body: some View {
     ResultStory(earned: view.earned(finishing: run.onboardingMissions)) { page in
       ResultSteps(
-        page: page, steps: steps, ask: .mock(blockId: view.blockId),
+        page: page, steps: steps, title: MockLabels.title(number: view.number),
+        ask: .mock(blockId: view.blockId),
         aside: aside,
         countsEarned: false, waits: view.settling, leave: { dismiss() },
         quietFinal: { AnyView(quietActions($0)) }
@@ -69,7 +70,6 @@ struct MockResultView: View {
         actions
       }
       .announcesStatus(gradesEssays ? MockEssaySections.grading : nil)
-      .navigationTitle(MockLabels.title(number: view.number))
       .toolbar {
         ToolbarItem(placement: .topBarTrailing) {
           Button {
@@ -172,6 +172,13 @@ struct MockResultView: View {
       let pending = essay.status == .pending && run.essayGrading != .grading
       return ResultStep(
         id: id, layout: .page,
+        action: pending
+          ? .init(
+            label: LocalizedStringResource(
+              "Grade it", table: "Mock", comment: "Grades a mock's essays")
+          ) {
+            run.start { await run.gradeEssays() }
+          } : nil,
         skipLabel: pending
           ? LocalizedStringResource("Skip", table: "Essay", comment: "Goes on without rewriting")
           : nil
@@ -288,7 +295,7 @@ struct MockResultView: View {
   @ViewBuilder
   /// Main's `MockPlanStep` on a phone: one step, titled by the preparation it measured, else the
   /// topics the plan moved, else the skip question under "Your plan". Beside the result, main's
-  /// aside: the preparation on its own, then "Your plan" with the moved topics and the question.
+  /// aside: the preparation, the moved topics and the question, each in a section of its own.
   /// While the mock settles, the readout's place holds still with "Your preparation" in it, and the
   /// question is already there, its answers waiting until they can be pressed.
   private func planSections(answersInBar: Bool) -> some View {
@@ -332,7 +339,7 @@ struct MockResultView: View {
           if settling {
             MockReadoutPending(title: MockPlanWords.preparationTitle, isTitled: true)
           } else if let preparation {
-            MockPreparationRow(preparation: preparation)
+            MockPreparationRow(preparation: preparation, isTitled: true)
           }
         } header: {
           SectionTitle(MockPlanWords.preparation)
@@ -340,12 +347,16 @@ struct MockResultView: View {
         }
       }
 
-      if moved != nil || skip != nil {
+      if let moved {
         Section {
-          if let moved {
-            MockMovedTopics(topics: moved, showsTitle: true)
-          }
+          MockMovedTopics(topics: moved, showsTitle: false)
+        } header: {
+          SectionTitle(MockPlanWords.moved)
+        }
+      }
 
+      if skip != nil {
+        Section {
           skip
         } header: {
           SectionTitle(MockPlanWords.plan)
@@ -376,7 +387,10 @@ struct MockResultView: View {
     } label: {
       Text(label)
     }.buttonStyle(.outline)
-    if let mockId = view.mistakesToPractice {
+    // An answer still waiting puts "Grade it" in the bar instead.
+    if let mockId = view.mistakesToPractice,
+      !view.essays.contains(where: { $0.status == .pending })
+    {
       Button {
         router.open(.mistakePractice(.mock(mockId)))
       } label: {
@@ -1020,9 +1034,15 @@ private struct MockInsightsSection: View {
               "Sure: \(calibration.sure.right) of \(calibration.sure.answered) right. Not sure: \(calibration.unsure.right) of \(calibration.unsure.answered) right.",
               tableName: "Mock")
             if calibration.advice == .blankUnsure {
-              Text(
-                "Leaving the ones you weren’t sure of blank would have added \(Int(calibration.blankingGain.rounded())) points.",
-                tableName: "Mock")
+              if let points = Int(exactly: calibration.blankingGain) {
+                Text(
+                  "Leaving the ones you weren’t sure of blank would have added \(points) points.",
+                  tableName: "Mock")
+              } else {
+                Text(
+                  "Leaving the ones you weren’t sure of blank would have added \(MockLabels.number(calibration.blankingGain)) points.",
+                  tableName: "Mock", comment: "The points have decimals, like 2.5")
+              }
             } else if calibration.advice == .keepAnswering {
               Text(
                 "The answers you weren’t sure of still earned points, so keep answering them.",
@@ -1095,17 +1115,19 @@ private struct MockEssaySections: View {
     let place = MockLabels.writtenPlace(essay.writing, area: essay.area)
 
     Section {
-      VStack(alignment: .leading, spacing: 6) {
-        Text(essay.writing.title)
-          .typeStyle(.rowTitle)
-        if essay.unsure {
-          FactSegments(facts: [.unsure])
-            .typeStyle(.note)
+      VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: 6) {
+          PageHeader(essay.writing.title, chip: Chip(Text(verbatim: place)))
+          if essay.unsure {
+            FactSegments(facts: [.unsure])
+              .typeStyle(.note)
+          }
         }
+
         status
+          .typeStyle(.reading)
       }
-    } header: {
-      SectionTitle(Text(verbatim: place))
+      .listBlock()
     }
   }
 
@@ -1136,14 +1158,6 @@ private struct MockEssaySections: View {
           Text("It hasn’t been graded yet.", tableName: "Mock", comment: "An ungraded essay")
             .foregroundStyle(.mutedForeground)
         }
-        Button {
-          run.start { await run.gradeEssays() }
-        } label: {
-          Text("Grade it", tableName: "Mock", comment: "Grades a mock's essays")
-            .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.mainAction)
-        .controlSize(.large)
       }
     }
   }
@@ -1273,31 +1287,60 @@ private enum MockPlanWords {
 
   static var moved: Text {
     Text(
-      "What you missed now comes sooner", tableName: "Mock",
+      "These topics now come sooner", tableName: "Mock",
       comment:
-        "On a mock exam's result: the plan moved the topics the learner missed earlier. The topics follow, one per line."
+        "On a mock exam's result: the plan now studies these topics sooner, since the learner got questions on them wrong. The topics follow, one per line."
     )
   }
 }
 
-/// The topics the plan moved earlier when the mock finished, each on its own line; they ask nothing
-/// of the learner. Their title is the step's own on a phone without a preparation readout.
+/// The topics the plan moved earlier when the mock finished; they ask nothing of the learner. Their
+/// title is the step's own on a phone without a preparation readout, and the section's elsewhere.
 private struct MockMovedTopics: View {
   let topics: [String]
   let showsTitle: Bool
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 4) {
-      if showsTitle {
-        MockPlanWords.moved.typeStyle(.body.weight(.semibold))
-      }
-
-      ForEach(Array(topics.prefix(3).enumerated()), id: \.offset) { _, topic in
-        Text(verbatim: topic).foregroundStyle(.mutedForeground)
-      }
+    if showsTitle {
+      MockPlanTitle(MockPlanWords.moved)
     }
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .accessibilityElement(children: .combine)
+
+    ForEach(Array(topics.prefix(3).enumerated()), id: \.offset) { _, topic in
+      MockTopicRow(topic: topic, symbol: "arrow.up", tint: .success)
+    }
+  }
+}
+
+private struct MockPlanTitle: View {
+  let title: Text
+
+  init(_ title: Text) {
+    self.title = title
+  }
+
+  var body: some View {
+    title
+      .typeStyle(.rowTitle.weight(.semibold))
+      .accessibilityAddTraits(.isHeader)
+      .layoutSectionText(title)
+      .listRowSeparator(.hidden)
+  }
+}
+
+/// Main's `TopicRows`: a topic the plan would skip, marked with a minus, or one that now comes
+/// sooner, with an arrow.
+private struct MockTopicRow: View {
+  let topic: String
+  let symbol: String
+  let tint: Color
+
+  var body: some View {
+    ListRow(Text(verbatim: topic)) {
+      Image(systemName: symbol)
+        .typeStyle(.rowTitle)
+        .accessibilityHidden(true)
+        .foregroundStyle(tint)
+    }
   }
 }
 
@@ -1369,14 +1412,21 @@ private struct PendingHeading: ViewModifier {
 
 private struct MockPreparationRow: View {
   let preparation: MockResult.Preparation
+  /// Its section's title already says what it is, so the number stands alone.
+  var isTitled = false
 
   var body: some View {
 
     VStack(alignment: .leading, spacing: 12) {
+      let after = percent(preparation.after)
       let figure = BigQuantity(
-        String(
-          localized: "\(percent(preparation.after)) study progress", table: "Mock",
-          comment: "Study progress after a mock exam, like “18% study progress”."))
+        isTitled
+          ? after
+          : String(
+            localized: "\(after) prepared", table: "Mock",
+            comment:
+              "How ready the learner is for their exam, in the words of “Your preparation”, like “18% prepared”."
+          ))
 
       ViewThatFits(in: .horizontal) {
         HStack(alignment: .lastTextBaseline, spacing: 12) {
@@ -1523,24 +1573,13 @@ private struct MockSkipRows: View {
   var body: some View {
     Group {
       if answers.isAsking(adapt) {
-        let title = Text(
-          "Skip \(adapt.skip.lessons) lessons you already know?", tableName: "Mock",
-          comment: "Offer to take lessons the mock exam showed the learner knows off the plan"
-        )
-
-        title
-          .typeStyle(.rowTitle.weight(.semibold))
-          .accessibilityAddTraits(.isHeader)
-          .layoutSectionText(title)
-          .listRowSeparator(.hidden)
+        MockPlanTitle(
+          Text(
+            "Skip \(adapt.skip.lessons) lessons you already know?", tableName: "Mock",
+            comment: "Offer to take lessons the mock exam showed the learner knows off the plan"))
 
         ForEach(adapt.skip.topics, id: \.self) { topic in
-          ListRow(Text(topic)) {
-            Image(systemName: "minus")
-              .typeStyle(.rowTitle)
-              .accessibilityHidden(true)
-              .foregroundStyle(Color.warning)
-          }
+          MockTopicRow(topic: topic, symbol: "minus", tint: .warning)
         }
 
         if answers.answer == .failed {

@@ -2,6 +2,7 @@ import "server-only";
 import { type DrawingArea, type DrawingBook, type DrawingShape } from "./drawing-contract";
 import { edgesOf, endingShapes } from "./drawing-shapes";
 import { areLong } from "./long-part";
+import { escaped, shapeMarkup } from "./shape-markup";
 
 /** The room a small drawing gets in the last question: beside its name, or the whole row when it's long. */
 const SMALL_BOX = { height: 104, width: 190 } as const;
@@ -73,68 +74,6 @@ function showsSmall(shape: DrawingShape, part: DrawingArea, scale: number): bool
   }
 
   return true;
-}
-
-function escaped(text: string): string {
-  return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
-}
-
-type FlatShape = Exclude<DrawingShape, { kind: "image" | "path" | "text" }>;
-type LineShape = Extract<DrawingShape, { stroke?: number }>;
-
-function colorOf({ colors }: DrawingBook, index: number | undefined): string {
-  return index === undefined ? "none" : (colors[index]?.day ?? "none");
-}
-
-/** A shape turns on its own middle unless it says where, and words on where they start. */
-function turnMarkup(shape: DrawingShape): string {
-  if (!shape.turn || shape.kind === "path") {
-    return "";
-  }
-
-  const middle =
-    shape.kind === "text"
-      ? { x: shape.x, y: shape.y }
-      : { x: shape.x + shape.width / 2, y: shape.y + shape.height / 2 };
-
-  const { x, y } = shape.pivot ?? middle;
-  return ` transform="rotate(${[shape.turn, x, y].join(" ")})"`;
-}
-
-function lineMarkup(shape: LineShape, book: DrawingBook): string {
-  if (shape.stroke === undefined) {
-    return "";
-  }
-
-  const dash = shape.dash ? ` stroke-dasharray="${shape.dash.join(" ")}"` : "";
-  const cap = shape.cap ? ` stroke-linecap="${shape.cap}"` : "";
-  return ` stroke="${colorOf(book, shape.stroke)}" stroke-width="${String(shape.strokeWidth ?? 1)}"${dash}${cap}`;
-}
-
-function rectMarkup(shape: FlatShape): string {
-  const round = shape.round ?? Math.max(0, ...(shape.corners ?? []));
-  return `x="${String(shape.x)}" y="${String(shape.y)}" width="${String(Math.max(0, shape.width))}" height="${String(Math.max(0, shape.height))}" rx="${String(round)}"`;
-}
-
-function shapeMarkup(shape: DrawingShape, book: DrawingBook): string {
-  const opacity = shape.opacity === undefined ? "" : ` opacity="${String(shape.opacity)}"`;
-  const more = `${opacity}${turnMarkup(shape)}`;
-
-  if (shape.kind === "text") {
-    const anchor = shape.anchor ?? "start";
-    const x = { end: shape.x + shape.width, middle: shape.x + shape.width / 2, start: shape.x };
-    return `<text x="${String(x[anchor])}" y="${String(shape.y)}" font-size="${String(shape.size)}" font-weight="${String(shape.weight)}" text-anchor="${anchor}" fill="${colorOf(book, shape.color)}"${more}>${escaped(shape.text)}</text>`;
-  }
-
-  if (shape.kind === "image") {
-    return `<image data-icon="${escaped(shape.icon)}" x="${String(shape.x)}" y="${String(shape.y)}" width="${String(shape.width)}" height="${String(shape.height)}"${shape.gray ? ' style="filter:grayscale(1)"' : ""}${more}/>`;
-  }
-
-  const look = `fill="${colorOf(book, shape.fill)}"${lineMarkup(shape, book)}${more}`;
-
-  return shape.kind === "path"
-    ? `<path d="${shape.outline}" ${look}/>`
-    : `<rect ${rectMarkup(shape)} ${look}/>`;
 }
 
 /** An ending as an app draws it small, with the words that go beside it. */

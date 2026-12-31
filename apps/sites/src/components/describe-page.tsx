@@ -5,8 +5,8 @@ import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { ComposerBox } from "@zoonk/learn/onboarding/entry/goal-box";
-import { Paperclip } from "@zoonk/learn/onboarding/entry/paperclip";
 import { ToolChips, ToolNotices } from "@zoonk/learn/tools/tool-attachments";
+import { ToolPaperclip } from "@zoonk/learn/tools/tool-paperclip";
 import { useToolBox } from "@zoonk/learn/tools/use-tool-box";
 import { GUEST_ATTACH_ACTIONS } from "@zoonk/learner-web/lib/goals/guest-attach-actions";
 import { useExtracted } from "next-intl";
@@ -56,15 +56,7 @@ export function DescribePage() {
         onUndo={box.pasted.undo}
         readOnly={box.sending}
       >
-        {!box.capped && (
-          <Paperclip
-            canAttach
-            full={box.material.left <= 0}
-            label={t("Add a file or link")}
-            onAsk={box.material.askAccount}
-            onFiles={box.material.addFiles}
-          />
-        )}
+        <ToolPaperclip box={box} label={t("Add a file or link")} />
         <EnterButton
           busy={box.sending}
           className="shrink-0 grow-0 basis-auto"

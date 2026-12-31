@@ -18,6 +18,7 @@ import com.zoonk.android.feature.missions.celebrate
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.score
 import com.zoonk.android.feature.player.model.PlayableLesson
+import com.zoonk.android.feature.session.LessonLimitAction
 import com.zoonk.android.feature.story.Story
 import com.zoonk.android.feature.story.StoryBeat
 import com.zoonk.android.feature.story.StoryDots
@@ -43,6 +44,7 @@ import com.zoonk.android.ui.components.StepDots
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.hasWayOn
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.rememberBarScrollState
@@ -71,7 +73,7 @@ internal fun LessonStory(
 
     if (ending.inSession) {
         val next = remember(result) { result.studyBlock?.storyNext }
-        val goOn = { exits.replace(next?.route ?: AppRoute.Today) }
+        val goOn = { exits.replace(next?.route ?: AppRoute.Learn) }
         Story(
             beats = beats,
             live = true,
@@ -149,6 +151,8 @@ private fun LessonEnd(
     val goal = waiting.takeIf { ending.guest && mainAction == null }
     val guestActions = ending.guest && mainAction == null && goal == null
     val readyLesson = (goal?.takeUnless { it.needsSetup }?.wait as? SetupWait.LessonReady)?.lesson
+    val held = (goal?.wait as? SetupWait.Held)?.limit?.takeIf { it.hasWayOn }
+    val goOn = @Composable { QuietAction(onClick = exits::close) { Text(stringResource(R.string.steps_continue)) } }
     val guard = rememberPressGuard(readyLesson?.id, arrives = true)
     val back = story.back
     TaskScaffold(
@@ -161,6 +165,10 @@ private fun LessonEnd(
                     when {
                         mainAction != null -> {
                             mainAction(main)
+                        }
+
+                        held != null -> {
+                            LessonLimitAction(held, main, navigate = exits::replace, other = goOn.takeIf { goal.playsReady })
                         }
 
                         goal != null -> {

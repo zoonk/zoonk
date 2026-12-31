@@ -12,7 +12,7 @@ import { getGoalPath } from "../plans/get-goal-plan";
 import { startGoalFromPathLink } from "../plans/start-goal-from-plan-link";
 import { addAreaPracticeBlock } from "../sessions/add-area-practice-block";
 import { getStudyBlock } from "../sessions/get-study-block";
-import { readNext, startedStop } from "../stops/_test-utils/play-stop";
+import { readNext, skippedStop, startedStop } from "../stops/_test-utils/play-stop";
 import { answerPathOnboardingQuestion } from "../view-models/onboarding/answer-onboarding-question";
 import {
   findLessonSet,
@@ -100,6 +100,12 @@ async function startNextSet({ goalId, kind }: { goalId: string; kind: "practice"
   return { ...block, blockId: block.id, fields: await findPlaySet(block.id) };
 }
 
+/** Leaves the set that closes the stage for later. */
+async function passSet(goalId: string) {
+  const { nextKey } = await readNext(goalId);
+  await skippedStop({ goalId, stopKey: nextKey ?? "" });
+}
+
 async function readProgress(userId: string) {
   const [attempts, mistakes, progress, skills] = await Promise.all([
     db.$count(tables.attempts, eq(tables.attempts.userId, userId)),
@@ -120,6 +126,7 @@ describe("an instrument from day to day", () => {
   it("brings back what was played yesterday, the least heard first, once today's lesson is done", async () => {
     const { goalId } = await startLearner();
     await playLessons({ goalId, heard: [1, 0.2] });
+    await passSet(goalId);
 
     await expect(readNext(goalId)).resolves.toMatchObject({ review: null });
 
@@ -152,16 +159,16 @@ describe("an instrument from day to day", () => {
     });
   });
 
-  it("closes a block with a set from its lessons and goes on to the next one", async () => {
+  it("closes a stage with a set from its lessons and goes on to the next one", async () => {
     const { goalId, userId } = await startLearner();
-    await playLessons({ goalId, heard: [1, 1, 1, 1] });
+    await playLessons({ goalId, heard: [1, 1] });
 
     const practice = await startNextSet({ goalId, kind: "practice" });
     const items = await listPathLessons(goalId);
     const lessons = items.filter((item) => item.kind === "lesson");
 
     const taught = await db.query.lessons.findMany({
-      where: { id: { in: lessons.slice(0, 4).flatMap((item) => item.lessonId ?? []) } },
+      where: { id: { in: lessons.slice(0, 2).flatMap((item) => item.lessonId ?? []) } },
     });
 
     const taughtKeys = new Set(taught.map((lesson) => lesson.identityKey.split(":").at(-1)));
@@ -173,7 +180,7 @@ describe("an instrument from day to day", () => {
     await finishSet({ ...practice, played: playedAll(practice.fields) });
 
     await expect(readNext(goalId)).resolves.toMatchObject({
-      nextKey: `lesson:${lessons[4]?.lessonId}`,
+      nextKey: `lesson:${lessons[2]?.lessonId}`,
     });
 
     await expect(readProgress(userId)).resolves.toMatchObject({ mistakes: 0 });
@@ -246,7 +253,7 @@ describe("an instrument from day to day", () => {
 
   it("finishes a set played along with no microphone, and brings it back soonest", async () => {
     const { goalId, userId } = await startLearner();
-    await playLessons({ goalId, heard: [1, 1, 1, 1] });
+    await playLessons({ goalId, heard: [1, 1] });
     const practice = await startNextSet({ goalId, kind: "practice" });
 
     const finished = await finishSet({
@@ -266,7 +273,7 @@ describe("an instrument from day to day", () => {
 describe("what no written question or picture can do for an instrument", () => {
   it("offers no test or next level, and draws no map of a finished block", async () => {
     const { goalId, userId } = await startLearner();
-    await playLessons({ goalId, heard: [1, 1, 1, 1] });
+    await playLessons({ goalId, heard: [1, 1] });
     const practice = await startNextSet({ goalId, kind: "practice" });
     await finishSet({ ...practice, played: playedAll(practice.fields) });
 
@@ -299,18 +306,18 @@ describe("a build that can't play a set", () => {
     ).resolves.toBe(0);
   });
 
-  it("goes from a block's last lesson to the next block when none of its sets was played", async () => {
+  it("goes from a stage's last lesson to the next stage when none of its sets was played", async () => {
     const { goalId, userId } = await startLearner();
     const items = await listPathLessons(goalId);
     const lessons = items.filter((item) => item.kind === "lesson");
 
-    for (const lesson of lessons.slice(0, 4)) {
+    for (const lesson of lessons.slice(0, 2)) {
       // oxlint-disable-next-line no-await-in-loop -- A learner plays one lesson at a time.
       await goPastInstrumentLesson(lesson.lessonId ?? "");
     }
 
     await expect(readNext(goalId)).resolves.toMatchObject({
-      nextKey: `lesson:${lessons[4]?.lessonId}`,
+      nextKey: `lesson:${lessons[2]?.lessonId}`,
     });
 
     const { attempts, reps } = await readProgress(userId);
@@ -323,7 +330,7 @@ describe("a build that can't play a set", () => {
 
   it("goes on past a practice it finishes with nothing heard, and leaves it to play later", async () => {
     const { goalId, userId } = await startLearner();
-    await playLessons({ goalId, heard: [1, 1, 1, 1] });
+    await playLessons({ goalId, heard: [1, 1] });
     const { nextKey: practiceKey } = await readNext(goalId);
     const practice = await startNextSet({ goalId, kind: "practice" });
     const before = await readProgress(userId);
@@ -333,7 +340,7 @@ describe("a build that can't play a set", () => {
 
     for (const finished of [...both, again]) {
       expect(finished).toMatchObject({
-        completion: { brainPower: 0, story: { beats: [{ kind: "block", lessonsDone: 4 }] } },
+        completion: { brainPower: 0, story: { beats: [{ kind: "block", lessonsDone: 2 }] } },
         status: "ready",
       });
     }
@@ -342,7 +349,7 @@ describe("a build that can't play a set", () => {
 
     const items = await listPathLessons(goalId);
     const passed = items.find((item) => item.kind !== "lesson");
-    const next = items.filter((item) => item.kind === "lesson")[4];
+    const next = items.filter((item) => item.kind === "lesson")[2];
 
     expect(passed?.status).toBe("skipped");
     await expect(readNext(goalId)).resolves.toMatchObject({ nextKey: `lesson:${next?.lessonId}` });
@@ -370,6 +377,7 @@ describe("a build that can't play a set", () => {
   it("puts a Review off to another day, with every part still due", async () => {
     const { goalId, userId } = await startLearner();
     await playLessons({ goalId, heard: [1, 0.2] });
+    await passSet(goalId);
     tomorrow();
     await playLessons({ goalId, heard: [1] });
     const review = await startNextSet({ goalId, kind: "review" });
@@ -393,9 +401,9 @@ describe("a build that can't play a set", () => {
 });
 
 describe("what a device says it heard", () => {
-  it("credits a block's set once, sent twice at once and again later", async () => {
+  it("credits a stage's set once, sent twice at once and again later", async () => {
     const { goalId, userId } = await startLearner();
-    await playLessons({ goalId, heard: [1, 1, 1, 1] });
+    await playLessons({ goalId, heard: [1, 1] });
     const practice = await startNextSet({ goalId, kind: "practice" });
     const before = await readProgress(userId);
     const send = () => finishSet({ ...practice, played: playedAll(practice.fields) });
@@ -431,7 +439,7 @@ describe("what a device says it heard", () => {
 
   it("refuses a set with made-up, missing or repeated parts", async () => {
     const { goalId, userId } = await startLearner();
-    await playLessons({ goalId, heard: [1, 1, 1, 1] });
+    await playLessons({ goalId, heard: [1, 1] });
     const practice = await startNextSet({ goalId, kind: "practice" });
     const before = await readProgress(userId);
 
@@ -452,7 +460,7 @@ describe("what a device says it heard", () => {
 
   it("finds no set of another learner's", async () => {
     const { goalId } = await startLearner();
-    await playLessons({ goalId, heard: [1, 1, 1, 1] });
+    await playLessons({ goalId, heard: [1, 1] });
     const practice = await startNextSet({ goalId, kind: "practice" });
 
     await signInLearner();

@@ -1,6 +1,6 @@
 import "server-only";
 import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
-import { type Filter, type Goal, type ItemFormat, db } from "@zoonk/db";
+import { type Filter, type Goal, type ItemFormat, type TransactionClient, db } from "@zoonk/db";
 import { toListeningExam } from "../exams/listening/listening-exam";
 import { getListeningSkillIds } from "../exams/listening/listening-skills";
 import {
@@ -9,8 +9,10 @@ import {
   isQuickChoice,
 } from "../learner/_utils/placement-guess-rate";
 import { readCourseProbes } from "../learner/placement/_utils/course-placement-bank";
-import { readPlacementAttempt } from "../learner/placement/_utils/placement-attempt-record";
-import { wantsPlacementQuestions } from "../learner/placement/focus-test-state";
+import {
+  asksUnseenQuestions,
+  wantsPlacementQuestions,
+} from "../learner/placement/focus-test-state";
 import { getKnownSubjects, getOwnLevel } from "../learner/placement/placement-contract";
 import { pickPlacementItemSkillIds } from "../learner/placement/placement-item-picks";
 import { isOwnMaterialTest } from "../learner/placement/placement-material";
@@ -44,7 +46,7 @@ export type PlacementItemSkill = ItemWritingSkill & {
   usedSituations: string[];
 };
 
-type PickingGoal = Pick<Goal, "details"> & {
+type PickingGoal = Pick<Goal, "details" | "kind"> & {
   examBlueprint: LearnerExamBlueprint | null;
   plan: { graph: unknown; settings: unknown } | null;
 };
@@ -60,7 +62,8 @@ async function readPickedSkillIds({
   nonObjectiveSkillIds: ReadonlySet<string>;
   skillIds?: string[];
 }): Promise<string[]> {
-  if (forPlacement && goal && !wantsPlacementQuestions(goal)) {
+  // A language's level test asks from its pair's own bank.
+  if (forPlacement && goal && (goal.kind === "language" || !wantsPlacementQuestions(goal))) {
     return [];
   }
 
@@ -181,8 +184,8 @@ function getNonObjectiveSkillIds(
   ]);
 }
 
-async function loadPickingGoal(goalId: string) {
-  const stored = await db.query.goals.findFirst({
+async function loadPickingGoal(goalId: string, client: TransactionClient = db) {
+  const stored = await client.query.goals.findFirst({
     columns: {
       details: true,
       examBlueprintId: true,
@@ -197,12 +200,12 @@ async function loadPickingGoal(goalId: string) {
     with: { examBlueprint: true, plan: { columns: { graph: true, settings: true } } },
   });
 
-  return stored ? toLearnerExamGoal(stored, db, "store") : null;
+  return stored ? toLearnerExamGoal(stored, client, "store") : null;
 }
 
 /** The goal's listening and written-exam skills, which no question written on demand can ask. */
-export async function loadNonObjectiveSkillIds(goalId: string): Promise<Set<string>> {
-  return getNonObjectiveSkillIds(await loadPickingGoal(goalId));
+export async function loadNonObjectiveSkillIds(goalId: string, client?: TransactionClient) {
+  return getNonObjectiveSkillIds(await loadPickingGoal(goalId, client));
 }
 
 function getUnansweredFilter({
@@ -214,7 +217,7 @@ function getUnansweredFilter({
   forPlacement: boolean;
   goal: Pick<Goal, "details" | "userId"> | null;
 }) {
-  if (goal && (exceptAnswered || (forPlacement && readPlacementAttempt(goal).attempt))) {
+  if (goal && (exceptAnswered || (forPlacement && asksUnseenQuestions(goal)))) {
     return { NOT: { attempts: { userId: goal.userId } } } satisfies Filter<"items">;
   }
 

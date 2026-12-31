@@ -1,5 +1,3 @@
-"use client";
-
 import { type CertificateFacts } from "@zoonk/core/certificates/certificate-contract";
 import { type PlanCourseLevel } from "@zoonk/core/plans/plan-course-contract";
 import { useExtracted } from "next-intl";

@@ -10,9 +10,17 @@ import { type ReactNode, useState } from "react";
 
 const PEOPLE = { max: 200, start: 10, step: 5 };
 
-function Line({ children, price }: { children: ReactNode; price: string }) {
+function Line({
+  children,
+  className,
+  price,
+}: {
+  children: ReactNode;
+  className?: string;
+  price: string;
+}) {
   return (
-    <div>
+    <div className={className}>
       <dt>{children}</dt>
       <dd>{price}</dd>
     </div>
@@ -102,7 +110,7 @@ export function MonthCard({ currency }: { currency: BillCurrency }) {
             values: { count: counts.chats, price: price(chat) },
           })}
         </Line>
-        <Line price={price(total)}>
+        <Line className="st-plan-total" price={price(total)}>
           {t({
             description:
               "On an example bill, beside the month's total, an estimate in large type: “A month, about $58”.",

@@ -67,7 +67,12 @@ async function openOnSite({ chapters, goal, lessons, skills, user }: Fixture) {
       .update(tables.items)
       .set(owned)
       // A mock's questions are its exam's, whoever prepares for it.
-      .where(matching.items({ mockOnly: false, skillId: { in: skills.map((skill) => skill.id) } })),
+      .where(
+        matching.items({
+          heldFor: { isNull: true },
+          skillId: { in: skills.map((skill) => skill.id) },
+        }),
+      ),
   ]);
 
   mockSiteSession({ organizationId, userId: user.id });
@@ -92,7 +97,7 @@ async function reachedStageEnd() {
   return { fight, fixture };
 }
 
-/** An exam goal `studied` lessons in, whose exam has a written test. */
+/** An exam goal `studied` lessons in and three weeks from the exam, which has a written test. */
 async function examGoal(studied: number) {
   const sections = [
     { day: null, kind: "objective", minutes: 30, name: "Math", questions: 18 },
@@ -113,8 +118,12 @@ async function examGoal(studied: number) {
   });
 
   const fixture = await pathGoalFixture({
-    chapters: [1, 2, 3].map((part) => ({ lessons: 9, title: `Algebra ${part}` })),
-    goal: { examBlueprintId: blueprint.id, kind: "exam" },
+    chapters: [1, 2, 3].map((part) => ({ lessons: 8, title: `Algebra ${part}` })),
+    goal: {
+      examBlueprintId: blueprint.id,
+      kind: "exam",
+      targetDate: new Date(PATH_TODAY.getTime() + 21 * MS_PER_DAY),
+    },
   });
 
   const next = pick(
@@ -141,7 +150,7 @@ const REACHED: Record<Exclude<GoalStop["kind"], "practice">, () => Promise<Reach
 
     await Promise.all([
       subscriptionFixture({ referenceId: fixture.user.id }),
-      settleBefore({ fixture, position: 2 }),
+      settleBefore({ fixture, position: 4 }),
       db
         .update(tables.chapters)
         .set({ targetLanguage: "es" })
@@ -150,7 +159,7 @@ const REACHED: Record<Exclude<GoalStop["kind"], "practice">, () => Promise<Reach
         ),
     ]);
 
-    return { fixture, stopKey: `checkpoint:lesson:${pick(fixture.items, 0).lessonId}` };
+    return { fixture, stopKey: `checkpoint:lesson:${pick(fixture.items, 2).lessonId}` };
   },
   essay: async () => {
     const studied = FIRST_LONG_TASK + 3;
@@ -225,7 +234,7 @@ const REACHED: Record<Exclude<GoalStop["kind"], "practice">, () => Promise<Reach
       subscriptionFixture({ referenceId: fixture.user.id }),
       db
         .update(tables.items)
-        .set({ examBlueprintId: blueprint.id, mockOnly: true })
+        .set({ examBlueprintId: blueprint.id, heldFor: "mock" })
         .where(matching.items({ skillId: { in: fixture.skills.map((skill) => skill.id) } })),
     ]);
 
@@ -259,7 +268,7 @@ const REACHED: Record<Exclude<GoalStop["kind"], "practice">, () => Promise<Reach
   trickster: async () => {
     const { fight, fixture } = await reachedStageEnd();
     await settleBefore({ fixture, position: fight.position });
-    return { fixture, stopKey: `boss:${fight.stage}` };
+    return { fixture, stopKey: `boss:${fight.stageId}` };
   },
 };
 

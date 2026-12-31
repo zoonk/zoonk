@@ -135,16 +135,16 @@ class AnalyticsTest {
         runTest {
             val analytics = analytics()
 
-            analytics.track(AnalyticsEvent.TodayViewed)
+            analytics.track(AnalyticsEvent.LearnViewed)
             summary.value = LoadState.Loaded(learner(sharing = null))
-            analytics.track(AnalyticsEvent.TodayViewed)
+            analytics.track(AnalyticsEvent.LearnViewed)
             summary.value = LoadState.Loaded(learner())
             analytics.track(AnalyticsEvent.HomeViewed)
             summary.value = LoadState.Loaded(learner(sharing = false))
-            analytics.track(AnalyticsEvent.TodayViewed)
+            analytics.track(AnalyticsEvent.LearnViewed)
             summary.value = LoadState.Loaded(learner())
             signOut()
-            analytics.track(AnalyticsEvent.TodayViewed)
+            analytics.track(AnalyticsEvent.LearnViewed)
 
             assertEquals(listOf<Any>(shared(), "Home Viewed", "stop", shared(), "stop", "reset"), sdk.calls)
         }
@@ -154,11 +154,11 @@ class AnalyticsTest {
         runTest {
             val analytics = analytics()
 
-            analytics.track(AnalyticsEvent.TodayViewed)
+            analytics.track(AnalyticsEvent.LearnViewed)
             clock = 5_000L
             summary.value = LoadState.Loaded(learner())
 
-            assertEquals(listOf<Any>(shared(), "Today Viewed at 1000"), sdk.calls)
+            assertEquals(listOf<Any>(shared(), "Learn Viewed at 1000"), sdk.calls)
         }
 
     @Test
@@ -166,7 +166,7 @@ class AnalyticsTest {
         runTest {
             val analytics = analytics()
 
-            analytics.track(AnalyticsEvent.TodayViewed)
+            analytics.track(AnalyticsEvent.LearnViewed)
             summary.value = LoadState.Loaded(learner(sharing = null))
             summary.value = LoadState.Loaded(learner())
 
@@ -191,7 +191,7 @@ class AnalyticsTest {
         runTest {
             val analytics = analytics()
 
-            analytics.track(AnalyticsEvent.TodayViewed)
+            analytics.track(AnalyticsEvent.LearnViewed)
             signOut()
             session.value = SessionState.SignedIn(AuthenticatedSession(BIA, "token-b", "local-b"), account(BIA), isGuest = false)
             summary.value = LoadState.Loaded(learner(id = BIA))

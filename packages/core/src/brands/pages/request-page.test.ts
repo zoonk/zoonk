@@ -1,10 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
+import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
+import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY, MS_PER_HOUR } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
+import { pressAsOwner } from "../../_test-utils/brand-member";
 import { signInStaffWithPasskey, withApproval } from "../../_test-utils/staff-approval";
 import { claimGuestSpend } from "../../entitlements/_utils/guest-spend-budget";
 import { countOnceToday } from "../_utils/daily-count";
+import { findLiveSite } from "../sites/get-site";
 import { listBrandPages } from "./manage";
 import { requestBrandPage, requestProspectPages } from "./request-page";
 import { listOwedBrandPages } from "./resume-page";
@@ -85,6 +90,61 @@ describe("Asking for company pages", () => {
     await expect(
       requestBrandPage({ locale: "en", website: "acme.zoonk.app" }),
     ).resolves.toStrictEqual({ status: "invalid" });
+  });
+
+  it("opens Zoonk's own page at an address on zoonk.com, which nobody else can have", async () => {
+    await requestBrandPage({ locale: "en", website: "zoonk.com" });
+
+    const [zoonk, other] = await Promise.all([
+      db.query.organizations.findFirst({ where: { domain: "zoonk.com" } }).then(foundRow),
+      brandSiteFixture(),
+    ]);
+
+    const owner = await userFixture();
+
+    await Promise.all([
+      db
+        .update(tables.brandSites)
+        .set({ claimedAt: new Date(), state: "ready" })
+        .where(matching.brandSites({ organizationId: zoonk.id })),
+      db
+        .insert(tables.members)
+        .values({ organizationId: zoonk.id, role: "owner", userId: owner.id }),
+      subscriptionFixture({ plan: "brand", referenceId: zoonk.id }),
+      subscriptionFixture({ plan: "brand", referenceId: other.organization.id }),
+    ]);
+
+    const connect = (hostname: string) =>
+      pressAsOwner({
+        action: { input: { hostname }, kind: "connectDomain" },
+        organizationId: zoonk.id,
+        owner,
+      });
+
+    const unusable = { problem: "addressRefused", status: "refused" };
+
+    await expect(
+      pressAsOwner({
+        action: { input: { hostname: "learn.zoonk.com" }, kind: "connectDomain" },
+        organizationId: other.organization.id,
+        owner: other.owner,
+      }),
+    ).resolves.toStrictEqual(unusable);
+
+    await expect(connect("api.zoonk.com")).resolves.toStrictEqual(unusable);
+    await expect(connect("learn.zoonk.com")).resolves.toStrictEqual({ status: "done" });
+    await expect(findLiveSite("learn.zoonk.com")).resolves.toBeNull();
+
+    await db
+      .update(tables.siteDomains)
+      .set({ provedAt: new Date(), verifiedAt: new Date() })
+      .where(matching.siteDomains({ organizationId: zoonk.id }));
+
+    await expect(findLiveSite("learn.zoonk.com")).resolves.toMatchObject({
+      canonicalHost: "learn.zoonk.com",
+      custom: true,
+      organizationId: zoonk.id,
+    });
   });
 
   it("stops at its own daily ceiling, which guests learning on zoonk.com never pay for, and keeps a refused site refused", async () => {

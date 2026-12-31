@@ -43,15 +43,12 @@ const chapterSchema = z
       .meta({ description: "Null for topics whose lessons aren't outlined yet" }),
     closers: z
       .array(pathCloserSchema)
-      .meta({
-        description:
-          "What closes its blocks in this stage, in path order, without the stage's own end",
-      }),
+      .meta({ description: "Always empty: apps built from v2.13.0 read it" }),
     far: z
       .boolean()
       .meta({
         description:
-          "Its lessons aren't outlined, and come after the blocks the plan outlines ahead. `skillId` then names the topic",
+          "Its lessons aren't outlined, and come after the stages the plan outlines ahead. `skillId` then names the topic",
       }),
     key: z
       .string()
@@ -91,7 +88,7 @@ const chapterSchema = z
       .nullable()
       .meta({
         description:
-          "The call that ends a language's unit, on the unit's last part, for a learner with Plus; null otherwise",
+          "The call that follows this stage of a language goal, for a learner with Plus; null otherwise",
       }),
     writing: z.boolean().meta({ description: "Its lessons aren't outlined yet" }),
   })
@@ -99,9 +96,7 @@ const chapterSchema = z
 
 const planStageSchema = pathStageSchema
   .extend({
-    chapters: z
-      .array(chapterSchema)
-      .meta({ description: "In path order, each with its part in this stage" }),
+    chapters: z.array(chapterSchema).meta({ description: "The one chapter this stage teaches" }),
     lessonsKnown: countSchema
       .optional()
       .meta({
@@ -110,7 +105,7 @@ const planStageSchema = pathStageSchema
       }),
     state: pathStateSchema.meta({
       description:
-        "`done`: its lessons are studied or known and everything that closes its blocks is over, a lost fight included. `current`: it holds what comes next",
+        "`done`: its lessons are studied or known and what follows it is over, a lost fight included. `current`: it holds what comes next",
     }),
   })
   .meta({ id: "PlanPathStage" });
@@ -128,10 +123,20 @@ const skippedRowSchema = z
       .meta({ description: "What `POST /goals/{goalId}/plan/additions` takes to bring it back" }),
     kind: z
       .enum(["stage", "subject", "chapter", "lesson", "basic"])
-      .meta({ description: "`basic`: foundations the plan starts past" }),
+      .meta({
+        description:
+          "`basic`: foundations the plan starts past. `stage` is never sent: apps built from v2.13.0 read it",
+      }),
     lessons: countSchema,
-    number: z.int().positive().nullable().meta({ description: "A stage's number; null otherwise" }),
-    title: z.string().nullable().meta({ description: "Null for a stage, which its number names" }),
+    number: z
+      .int()
+      .positive()
+      .nullable()
+      .meta({ description: "Always null: apps built from v2.13.0 read it" }),
+    title: z
+      .string()
+      .nullable()
+      .meta({ description: "Null only for a row of a kind apps built from v2.13.0 read" }),
   })
   .meta({ id: "PlanSkippedRow" });
 

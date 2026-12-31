@@ -4,8 +4,8 @@ import android.content.res.Resources
 import android.icu.text.ListFormatter
 import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.pickable
-import com.zoonk.android.feature.plan.languageAimTitle
-import com.zoonk.android.feature.plan.varietyNote
+import com.zoonk.android.feature.stages.languageAimTitle
+import com.zoonk.android.feature.stages.varietyNote
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDate
@@ -248,7 +248,7 @@ class UnderstoodRows(
         callsRequirePlus: Boolean,
     ): UnderstoodRow? {
         val focus = goal.languageFocus?.value ?: return null
-        val conversation = focus == com.zoonk.android.feature.plan.CONVERSATION
+        val conversation = focus == com.zoonk.android.feature.stages.CONVERSATION
         return UnderstoodRow(
             id = "languageFocus",
             label = text(R.string.plan_focus_title),
@@ -256,7 +256,7 @@ class UnderstoodRows(
             note =
                 if (conversation) {
                     text(
-                        com.zoonk.android.feature.plan
+                        com.zoonk.android.feature.stages
                             .languageFocusLineResource(callsRequirePlus),
                     )
                 } else {
@@ -404,7 +404,7 @@ class UnderstoodRows(
                         } else {
                             listOfNotNull(
                                 languageAim.label ?: aim,
-                                com.zoonk.android.feature.plan.languageAimNameResource(aim)?.let { name ->
+                                com.zoonk.android.feature.stages.languageAimNameResource(aim)?.let { name ->
                                     text(name)
                                 },
                             ).factsLine()
@@ -417,7 +417,7 @@ class UnderstoodRows(
                 UnderstoodRow(
                     "reason",
                     text(R.string.onboarding_row_reason),
-                    com.zoonk.android.feature.plan
+                    com.zoonk.android.feature.stages
                         .reasonTitleResource(it)
                         ?.let { title -> text(title) } ?: it,
                     editable = EditableField.Reason.takeUnless { draft.isLanguage },

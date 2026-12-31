@@ -14,7 +14,7 @@ import { getSession } from "@zoonk/core/users/get-session";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { AuthGate } from "@zoonk/learner-web/components/auth-gate";
-import { getMenu } from "@zoonk/learner-web/lib/menu";
+import { MENU_URLS } from "@zoonk/learner-web/lib/menu-urls";
 import { Belt } from "@zoonk/ui/components/belt";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { EnergyBattery } from "@zoonk/ui/components/energy-battery";
@@ -35,7 +35,7 @@ async function LevelRow({ level }: { level: BeltLevelDetails | null }) {
 
   return (
     <StatRow
-      href={getMenu("level").url}
+      href={MENU_URLS.level}
       mark={
         level && belt ? (
           <Belt className="w-6" color={level.color} label={belt} />
@@ -59,7 +59,7 @@ async function EnergyRow({ energy }: { energy: CurrentUserProgress["energy"] }) 
 
   return (
     <StatRow
-      href={getMenu("energy").url}
+      href={MENU_URLS.energy}
       mark={<EnergyBattery className="w-6" share={energy ? energy.currentEnergy / PERCENT : 0} />}
       title={t("Energy")}
       value={value}
@@ -73,7 +73,7 @@ async function DaysStudiedRow({ activity }: { activity: CurrentUserProgress["act
 
   return (
     <StatRow
-      href={getMenu("activity").url}
+      href={MENU_URLS.activity}
       mark={<CalendarCheckIcon aria-hidden="true" className="text-success" />}
       title={t("Days studied")}
       value={learningDays > 0 ? format.number(learningDays) : DASH}
@@ -87,7 +87,7 @@ async function RightAnswersRow({ score }: { score: ScorePerformance | null }) {
 
   return (
     <StatRow
-      href={getMenu("score").url}
+      href={MENU_URLS.score}
       mark={<CircleCheckIcon aria-hidden="true" className="text-success" />}
       title={t({
         description: "[accuracy-rate] The share of answers that were correct.",
@@ -103,7 +103,7 @@ async function BestDayRow({ patterns }: { patterns: ScorePatternsData | null }) 
 
   return (
     <StatRow
-      href={getMenu("patterns").url}
+      href={MENU_URLS.patterns}
       mark={<CrownIcon aria-hidden="true" className="text-muted-foreground" />}
       title={title}
       value={value ?? DASH}
@@ -119,7 +119,7 @@ export async function StatsOverview() {
   ]);
 
   if (!session) {
-    return <AuthGate bar next={getMenu("stats").url} />;
+    return <AuthGate next={MENU_URLS.stats} />;
   }
 
   const studied = Boolean(progress && (progress.activity.learningDays > 0 || progress.level));
@@ -138,7 +138,7 @@ export async function StatsOverview() {
       {!studied && (
         <BottomBar>
           <BottomBarActions>
-            <EnterLink href={getMenu("today").url}>{t("Start a lesson")}</EnterLink>
+            <EnterLink href={MENU_URLS.learn}>{t("Start a lesson")}</EnterLink>
           </BottomBarActions>
         </BottomBar>
       )}

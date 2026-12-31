@@ -1,6 +1,7 @@
 import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { type generateSkillGraph } from "@zoonk/ai/tasks/curriculum/skill-graph";
+import { startsInsideBand } from "@zoonk/core/goals/goal-opening";
 import { toProvenanceData } from "@zoonk/core/library/_utils/library-rows";
 import { beginGoalCurriculum } from "@zoonk/core/library/curriculum/begin-goal-curriculum";
 import {
@@ -101,6 +102,12 @@ export async function readSkillLevelsStep(
   "use step";
 
   return readSkillLevels(skillIds);
+}
+
+export async function startsInsideBandStep(goalId: string): Promise<boolean> {
+  "use step";
+
+  return startsInsideBand(goalId);
 }
 
 async function planGoalSkillsStep({

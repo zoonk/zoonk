@@ -4,7 +4,9 @@ package com.zoonk.android.navigation
 val AppRoute.screen: String
     get() =
         when (this) {
-            AppRoute.Today -> "today"
+            AppRoute.Learn, is AppRoute.Stage -> "learn"
+
+            AppRoute.Practice -> "practice"
 
             is AppRoute.Plan, is AppRoute.Subject -> "plan"
 
@@ -32,11 +34,14 @@ val AppRoute.screen: String
 
             is AppRoute.Certificate -> "c"
 
-            is AppRoute.Speaking -> "speaking"
+            AppRoute.Speaking, AppRoute.SpeakingExam, AppRoute.YourCalls -> "speaking"
 
-            AppRoute.Brands -> "following"
+            AppRoute.Brands -> "brands"
 
             is AppRoute.Ask -> "ask"
+
+            // Never whose it is.
+            is AppRoute.Person, is AppRoute.PersonProject -> "person"
 
             AppRoute.Settings, AppRoute.Preferences, AppRoute.PrivacySettings, AppRoute.Reminders,
             AppRoute.AboutYou, is AppRoute.ProfileQuestionEdit,
@@ -65,7 +70,7 @@ val AppRoute.screen: String
             is AppRoute.Catalog -> "courses"
 
             is AppRoute.CatalogCourse, is AppRoute.CatalogChapter, is AppRoute.CatalogLesson, is AppRoute.Brand,
-            is AppRoute.BrandCourse, is AppRoute.Job,
+            is AppRoute.Product, is AppRoute.BrandCourse, is AppRoute.Job,
             -> "b"
 
             is AppRoute.StartGoal, is AppRoute.GoalSetup, is AppRoute.CourseStart -> "start"
@@ -75,6 +80,8 @@ val AppRoute.screen: String
             is AppRoute.Lesson -> "learn"
 
             is AppRoute.TestOut -> "test-out"
+
+            is AppRoute.SkillTest -> "skill-test"
 
             is AppRoute.FocusTest -> "focus-test"
 

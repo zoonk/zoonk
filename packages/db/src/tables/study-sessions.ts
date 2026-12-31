@@ -13,7 +13,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { users } from "./accounts";
-import { appNow, unused } from "./column-types";
+import { appNow } from "./column-types";
 import { studyBlockKind, studyBlockStatus } from "./enums";
 import { goals } from "./goals";
 import { lessons } from "./library";
@@ -97,10 +97,6 @@ export const studySessionBlocks = pgTable(
       .$defaultFn(appNow)
       .notNull()
       .$onUpdate(appNow),
-    ...unused({
-      mistakesPlanId: uuid("mistakes_plan_id"),
-      mistakesStage: smallint("mistakes_stage"),
-    }),
   },
   (t) => [
     foreignKey({

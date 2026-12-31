@@ -36,9 +36,14 @@ import {
   brandOpeningStatus,
   brandSiteState,
   generationStatus,
+  openingEmployment,
+  openingPayPeriod,
+  openingSection,
+  openingWorkMode,
 } from "./enums";
 import { goals } from "./goals";
 import { products } from "./products";
+import { skills } from "./skills";
 import { sources } from "./sources";
 
 /**
@@ -108,8 +113,7 @@ export const brandSites = pgTable(
 export type BrandSite = typeof brandSites.$inferSelect;
 
 /**
- * `productLines` is `[{ productId, line }]`, in the page's order. `example` finishes the box's label,
- * "I want to", and is empty until the academy is written.
+ * `example` finishes the box's label, "I want to", and is empty until the academy is written.
  */
 export const brandPages = pgTable(
   "brand_pages",
@@ -127,7 +131,6 @@ export const brandPages = pgTable(
     line: text(),
     model: text(),
     organizationId: uuid("organization_id").notNull(),
-    productLines: jsonb("product_lines").default([]).notNull(),
     promptVersion: text("prompt_version"),
     runId: text("run_id"),
     updatedAt: timestamp("updated_at", { precision: 3 })
@@ -200,51 +203,6 @@ export const brandClaimDisputes = pgTable(
 );
 export type BrandClaimDispute = typeof brandClaimDisputes.$inferSelect;
 
-/** Only a verified address is exclusive, so asking for one nobody proved never blocks its owner. */
-export const brandDomains = pgTable(
-  "brand_domains",
-  {
-    /** The value of the TXT record that proves the address is the company's. */
-    challenge: text().notNull(),
-    checkedAt: timestamp("checked_at", { precision: 3 }),
-    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
-    failingSince: timestamp("failing_since", { precision: 3 }),
-    /** Lowercase, without a port. */
-    hostname: text().notNull(),
-    id: uuid()
-      .default(sql`uuidv7()`)
-      .primaryKey(),
-    organizationId: uuid("organization_id").notNull(),
-    /** The company proved this exact name. Reserve it through provider setup and detachment. */
-    provedAt: timestamp("proved_at", { precision: 3 }),
-    removeOwedAt: timestamp("remove_owed_at", { precision: 3 }),
-    updatedAt: timestamp("updated_at", { precision: 3 })
-      .defaultNow()
-      .$defaultFn(appNow)
-      .notNull()
-      .$onUpdate(appNow),
-    /** Live now, only while the address routes to this site. */
-    verifiedAt: timestamp("verified_at", { precision: 3 }),
-  },
-  (t) => [
-    foreignKey({
-      columns: [t.organizationId],
-      foreignColumns: [organizations.id],
-      name: "brand_domains_organization_id_fkey",
-    })
-      .onUpdate("cascade")
-      .onDelete("cascade"),
-    uniqueIndex("brand_domains_organization_id_key").on(t.organizationId),
-    uniqueIndex("brand_domains_proved_hostname_key")
-      .on(t.hostname)
-      .where(sql`(proved_at IS NOT NULL)`),
-    uniqueIndex("brand_domains_verified_hostname_key")
-      .on(t.hostname)
-      .where(sql`(verified_at IS NOT NULL)`),
-  ],
-);
-export type BrandDomain = typeof brandDomains.$inferSelect;
-
 /**
  * A name before `.zoonk.app` that a company's page had before the one in `Organization.slug`. It still
  * opens the page, and no other company can ever have it.
@@ -282,12 +240,9 @@ export const brandPeople = pgTable(
     currentGoalId: uuid("current_goal_id"),
     /**
      * When they accepted, while following, that the company sees their name and email, never their
-     * progress. Unfollowing clears it.
+     * progress. Unfollowing the last of the company's pages clears it.
      */
     followAgreedAt: timestamp("follow_agreed_at", { precision: 3 }),
-    followedAt: timestamp("followed_at", { precision: 3 }),
-    /** When they last opened what's new from the company they follow. */
-    newsSeenAt: timestamp("news_seen_at", { precision: 3 }),
     organizationId: uuid("organization_id").notNull(),
     updatedAt: timestamp("updated_at", { precision: 3 })
       .defaultNow()
@@ -434,19 +389,35 @@ export const brandOpenings = pgTable(
      */
     applicantsKnow: text("applicants_know"),
     applyUrl: text("apply_url").notNull(),
-    /** What the posting asks for, read from the text `sourceHash` names. */
-    asks: jsonb().default([]).notNull(),
+    /** The last day to apply. Past it, the daily sweep closes the job. */
+    closesOn: date("closes_on"),
     courseId: uuid("course_id"),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     /** Set by the company's own edit, which no later read replaces. */
     editedAt: timestamp("edited_at", { precision: 3 }),
+    employment: openingEmployment(),
     generatedAt: timestamp("generated_at", { precision: 3 }),
     id: uuid()
       .default(sql`uuidv7()`)
       .primaryKey(),
+    /** The one the company wrote it in, which its lines' own words are in. */
+    language: varchar({ length: 10 }),
+    /**
+     * The text its lines were read from. Another than `sourceHash`, or null, means a reading is owed,
+     * which never replaces lines the company edited.
+     */
+    linesSourceHash: text("lines_source_hash"),
     model: text(),
     organizationId: uuid("organization_id").notNull(),
+    /** As the company words it. The amounts beside it are the same pay as numbers. */
+    pay: text(),
+    /** ISO 4217. */
+    payCurrency: varchar("pay_currency", { length: 3 }),
+    payMax: numeric("pay_max", { mode: "number", precision: 14, scale: 2 }),
+    payMin: numeric("pay_min", { mode: "number", precision: 14, scale: 2 }),
+    payPeriod: openingPayPeriod("pay_period"),
     place: text(),
+    postedOn: date("posted_on"),
     /**
      * The posting's address on the company's jobs page. Null for an opening added by hand, which no
      * check closes.
@@ -466,6 +437,7 @@ export const brandOpenings = pgTable(
       .$defaultFn(appNow)
       .notNull()
       .$onUpdate(appNow),
+    workMode: openingWorkMode("work_mode"),
   },
   (t) => [
     foreignKey({
@@ -495,6 +467,134 @@ export const brandOpenings = pgTable(
   ],
 );
 export type BrandOpening = typeof brandOpenings.$inferSelect;
+
+/** One line of a job's page: a bullet or a paragraph, in the company's own words. */
+export const openingLines = pgTable(
+  "opening_lines",
+  {
+    id: uuid()
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+    openingId: uuid("opening_id").notNull(),
+    /** From 0 in its section. Null once the company took the line out: only an undo brings it back. */
+    position: smallint(),
+    section: openingSection().notNull(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.openingId],
+      foreignColumns: [brandOpenings.id],
+      name: "opening_lines_opening_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    uniqueIndex("opening_lines_opening_id_section_position_key").on(
+      t.openingId,
+      t.section,
+      t.position,
+    ),
+  ],
+);
+export type OpeningLine = typeof openingLines.$inferSelect;
+
+/** Copied from the posting in the job's own language, and translated in the others its page is in. */
+export const openingLineWords = pgTable(
+  "opening_line_words",
+  {
+    language: varchar({ length: 10 }).notNull(),
+    lineId: uuid("line_id").notNull(),
+    text: text().notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.lineId, t.language], name: "opening_line_words_pkey" }),
+    foreignKey({
+      columns: [t.lineId],
+      foreignColumns: [openingLines.id],
+      name: "opening_line_words_line_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+  ],
+);
+
+/**
+ * What someone has when they have all of a line's skills in one language is what the line asks for.
+ * Only on `asks` and `plus`, once the job's lessons are written.
+ */
+export const openingLineSkills = pgTable(
+  "opening_line_skills",
+  { lineId: uuid("line_id").notNull(), skillId: uuid("skill_id").notNull() },
+  (t) => [
+    primaryKey({ columns: [t.lineId, t.skillId], name: "opening_line_skills_pkey" }),
+    foreignKey({
+      columns: [t.lineId],
+      foreignColumns: [openingLines.id],
+      name: "opening_line_skills_line_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    foreignKey({
+      columns: [t.skillId],
+      foreignColumns: [skills.id],
+      name: "opening_line_skills_skill_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    index("opening_line_skills_skill_id_idx").on(t.skillId),
+  ],
+);
+
+/**
+ * How work on a job's posting went: reading it, translating it into a language or tying it to the
+ * lessons in one. It's about one `revision` of what that work reads, so a changed posting starts over.
+ */
+export const postingWork = pgTable(
+  "posting_work",
+  {
+    /** Null while it only failed. */
+    doneAt: timestamp("done_at", { precision: 3 }),
+    /** Runs that failed after their retries. Enough of them and nobody pays for another. */
+    failures: smallint().default(0).notNull(),
+    /** The work and what it's on, such as `translate:<opening>:pt`. */
+    id: text().primaryKey(),
+    organizationId: uuid("organization_id").notNull(),
+    revision: text().notNull(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.organizationId],
+      foreignColumns: [organizations.id],
+      name: "posting_work_organization_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    index("posting_work_organization_id_idx").on(t.organizationId),
+  ],
+);
+
+/** The company's products a job works on. */
+export const openingProducts = pgTable(
+  "opening_products",
+  { openingId: uuid("opening_id").notNull(), productId: uuid("product_id").notNull() },
+  (t) => [
+    primaryKey({ columns: [t.openingId, t.productId], name: "opening_products_pkey" }),
+    foreignKey({
+      columns: [t.openingId],
+      foreignColumns: [brandOpenings.id],
+      name: "opening_products_opening_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    foreignKey({
+      columns: [t.productId],
+      foreignColumns: [products.id],
+      name: "opening_products_product_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    index("opening_products_product_id_idx").on(t.productId),
+  ],
+);
 
 /**
  * One row of a company's Docs: a file, or an address or folder with many pages. A reading that fails
@@ -923,9 +1023,7 @@ export const brandHandoverAgreements = pgTable(
   {
     consentedAt: timestamp("consented_at", { precision: 3 }),
     followAgreedAt: timestamp("follow_agreed_at", { precision: 3 }),
-    followedAt: timestamp("followed_at", { precision: 3 }),
     handoverId: uuid("handover_id").notNull(),
-    newsSeenAt: timestamp("news_seen_at", { precision: 3 }),
     userId: uuid("user_id").notNull(),
   },
   (t) => [
@@ -949,9 +1047,9 @@ export const brandHandoverAgreements = pgTable(
 );
 export type BrandHandoverAgreement = typeof brandHandoverAgreements.$inferSelect;
 
-/** The courses of one kind of customer, in the company's order. */
-export const academyShelves = pgTable(
-  "academy_shelves",
+/** What a brand's customers want to do, which its page groups courses by. */
+export const brandTopics = pgTable(
+  "brand_topics",
   {
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     id: uuid()
@@ -969,39 +1067,38 @@ export const academyShelves = pgTable(
     foreignKey({
       columns: [t.organizationId],
       foreignColumns: [organizations.id],
-      name: "academy_shelves_organization_id_fkey",
+      name: "brand_topics_organization_id_fkey",
     })
       .onUpdate("cascade")
       .onDelete("cascade"),
-    index("academy_shelves_organization_id_position_idx").on(t.organizationId, t.position),
+    index("brand_topics_organization_id_position_idx").on(t.organizationId, t.position),
   ],
 );
-export type AcademyShelf = typeof academyShelves.$inferSelect;
+export type BrandTopic = typeof brandTopics.$inferSelect;
 
-/** Who a shelf is for, in one language. A page with one shelf doesn't show it. */
-export const academyShelfTitles = pgTable(
-  "academy_shelf_titles",
+export const brandTopicWords = pgTable(
+  "brand_topic_words",
   {
     language: varchar({ length: 10 }).notNull(),
-    shelfId: uuid("shelf_id").notNull(),
-    title: text().notNull(),
+    name: text().notNull(),
+    topicId: uuid("topic_id").notNull(),
   },
   (t) => [
-    primaryKey({ columns: [t.shelfId, t.language], name: "academy_shelf_titles_pkey" }),
+    primaryKey({ columns: [t.topicId, t.language], name: "brand_topic_words_pkey" }),
     foreignKey({
-      columns: [t.shelfId],
-      foreignColumns: [academyShelves.id],
-      name: "academy_shelf_titles_shelf_id_fkey",
+      columns: [t.topicId],
+      foreignColumns: [brandTopics.id],
+      name: "brand_topic_words_topic_id_fkey",
     })
       .onUpdate("cascade")
       .onDelete("cascade"),
   ],
 );
-export type AcademyShelfTitle = typeof academyShelfTitles.$inferSelect;
 
 /**
  * A course on a company's page. Its words are in the course's own language; where it stands comes
- * from `original`, so every language shows one order.
+ * from `original`, so every language shows one order: ideas by `position`, and how-to courses by
+ * their product and then `position`.
  */
 export const academyCourses = pgTable(
   "academy_courses",
@@ -1019,11 +1116,12 @@ export const academyCourses = pgTable(
     line: text().notNull(),
     /** The same course in the page's main language. Null for that one, the only one with a place. */
     originalId: uuid("original_id"),
+    /** Times someone was asked for a picture it lacks, so one that keeps failing stops costing. */
+    pictureAttempts: smallint("picture_attempts").default(0).notNull(),
     /** The lessons it promises, as `academyPlanSchema` in core. Starting the course writes these. */
     plan: jsonb().notNull(),
     position: smallint(),
     productId: uuid("product_id"),
-    shelfId: uuid("shelf_id"),
     updatedAt: timestamp("updated_at", { precision: 3 })
       .defaultNow()
       .$defaultFn(appNow)
@@ -1059,17 +1157,9 @@ export const academyCourses = pgTable(
     })
       .onUpdate("cascade")
       .onDelete("set null"),
-    foreignKey({
-      columns: [t.shelfId],
-      foreignColumns: [academyShelves.id],
-      name: "academy_courses_shelf_id_fkey",
-    })
-      .onUpdate("cascade")
-      .onDelete("set null"),
     index("academy_courses_asked_id_idx").on(t.askedId),
     uniqueIndex("academy_courses_original_id_language_key").on(t.originalId, t.language),
     index("academy_courses_product_id_idx").on(t.productId),
-    index("academy_courses_shelf_id_position_idx").on(t.shelfId, t.position),
   ],
 );
 export type AcademyCourse = typeof academyCourses.$inferSelect;

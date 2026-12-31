@@ -5,11 +5,12 @@ import { fillPromptLanguages } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { runObjectTask } from "../_utils/run-object-task";
 import { buildsBoundedPath } from "./_utils/bounded-path";
-import { chapterSchema } from "./_utils/course-outline-schema";
+import { toChapterSchema } from "./_utils/course-outline-schema";
 import { courseSchema } from "./_utils/graph-courses";
 import { normalizeDraft } from "./_utils/graph-drafts";
 import { normalizeCourseOutline } from "./_utils/normalize-course-outline";
 import promptTemplate from "./goal-opening.prompt.md";
+import { countReadingChapters, withLanguageCourseRules } from "./language-course-rules";
 import {
   type SkillGraphParams,
   formatGoalPrompt,
@@ -18,17 +19,22 @@ import {
   skillSchema,
 } from "./skill-graph-calls";
 
-const schema = z.object({
-  chapter: chapterSchema,
-  course: courseSchema,
-  skill: skillSchema.omit({
-    examWeight: true,
-    outcome: true,
-    phase: true,
-    prerequisites: true,
-    topics: true,
-  }),
-});
+function toSchema(params: GoalOpeningParams) {
+  return z.object({
+    chapter: toChapterSchema({
+      readingChapters: toReadingChapters(params),
+      scene: params.goalKind === "language",
+    }),
+    course: courseSchema,
+    skill: skillSchema.omit({
+      examWeight: true,
+      outcome: true,
+      phase: true,
+      prerequisites: true,
+      topics: true,
+    }),
+  });
+}
 
 type OpeningKind =
   | { goalKind?: "learn" }
@@ -54,8 +60,14 @@ export type GoalOpeningParams = Omit<
 
 type CourseLevel = NonNullable<SkillGraphParams["courseLevel"]>;
 
+function toReadingChapters(params: GoalOpeningParams): number {
+  return params.goalKind === "language"
+    ? countReadingChapters({ ...params, level: params.courseLevel })
+    : 0;
+}
+
 /** A language's opening sits in the band the learner starts in, whatever band the call named. */
-function toOpening(raw: z.infer<typeof schema>, params: GoalOpeningParams) {
+function toOpening(raw: z.infer<ReturnType<typeof toSchema>>, params: GoalOpeningParams) {
   const language = params.goalKind === "language";
   const level = language ? params.courseLevel : raw.skill.level;
 
@@ -73,6 +85,7 @@ function toOpening(raw: z.infer<typeof schema>, params: GoalOpeningParams) {
   const [chapter] = normalizeCourseOutline({
     level: skill?.level ?? raw.skill.level,
     raw: { chapters: [{ ...raw.chapter, skillKeys: skill ? [skill.key] : [] }] },
+    readingChapters: toReadingChapters(params),
     requiredSkillKeys: skill ? [skill.key] : [],
   }).chapters;
 
@@ -80,16 +93,28 @@ function toOpening(raw: z.infer<typeof schema>, params: GoalOpeningParams) {
     throw new Error("The goal's opening has no skill or no chapter with lessons.");
   }
 
-  return { chapter, graph, skill };
+  // The chapter is the whole situation, so the plan never cuts a lesson of it or waits for more.
+  const parts = chapter.lessons.filter((lesson) => !lesson.reading).length;
+  const sized = language ? { ...skill, estimatedLessons: parts } : skill;
+
+  return { chapter, graph: { ...graph, skills: [sized] }, skill: sized };
 }
 
 function buildSystemPrompt(params: GoalOpeningParams): string {
   const language = params.goalKind === "language";
   const bounded = !language && buildsBoundedPath({ ...params, goalKind: "learn" });
 
-  const template = selectPromptVariants({
+  const rules = withLanguageCourseRules({
+    levels: params.goalKind === "language" ? [params.courseLevel] : [],
+    readingChapters: toReadingChapters(params),
     template: promptTemplate,
+    writes: "opening",
+  });
+
+  const template = selectPromptVariants({
+    template: rules.template,
     variants: {
+      ...rules.variants,
       bounded,
       field: !language && !bounded,
       language,
@@ -134,7 +159,7 @@ export async function generateGoalOpening(params: GoalOpeningParams) {
     libraryInput: Boolean(params.libraryInput),
     model,
     reasoning,
-    schema,
+    schema: toSchema(params),
     serviceTier,
     systemPrompt,
     task: "goal-opening",

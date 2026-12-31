@@ -27,7 +27,13 @@ async function readMockedSubjectTopics({ subject }: { subject: number }) {
 }
 
 export const boundaries = {
-  "@vercel/blob": { del: vi.fn(), get: vi.fn(), head: vi.fn(), list: vi.fn(), put: vi.fn() },
+  "@vercel/blob": {
+    del: vi.fn(),
+    get: vi.fn(),
+    head: vi.fn(),
+    list: vi.fn(() => Promise.resolve({ blobs: [], hasMore: false })),
+    put: vi.fn(),
+  },
   // A clip ends where its text does, unless a test says otherwise.
   "@zoonk/ai/tasks/audio/check-clip-ending": {
     checkClipEnding: vi.fn(async () => ({ data: { added: "none" as const, heard: "" } })),
@@ -111,6 +117,7 @@ export const boundaries = {
   "@zoonk/ai/tasks/lesson-spec/picture-need": { judgePicture: vi.fn() },
   "@zoonk/ai/tasks/lesson-writer/lesson-fix": { fixLessonDraft: vi.fn() },
   "@zoonk/ai/tasks/lesson-writer/lesson-writer": { writeLessonDraft: vi.fn() },
+  "@zoonk/ai/tasks/lessons/lesson-covers": { generateLessonCovers: vi.fn() },
   "@zoonk/ai/tasks/lessons/lesson-question": { streamLessonQuestionAnswer: vi.fn() },
   "@zoonk/ai/tasks/listening/write-listening-set": { writeListeningSet: vi.fn() },
   "@zoonk/ai/tasks/material/transcribe-material": { transcribeMaterial: vi.fn() },
@@ -138,6 +145,7 @@ export const boundaries = {
   "@zoonk/ai/tasks/research/exam-identity-decision": { decideExamIdentity: vi.fn() },
   "@zoonk/ai/tasks/research/extract-exam-blueprint": { extractExamBlueprint },
   "@zoonk/ai/tasks/research/extract-question-formats": { extractQuestionFormats: vi.fn() },
+  "@zoonk/ai/tasks/research/find-board-topic-frequency": { findBoardTopicFrequency: vi.fn() },
   "@zoonk/ai/tasks/research/find-choice-options": { findChoiceOptions: vi.fn() },
   "@zoonk/ai/tasks/research/find-course-weights": { findCourseWeights: vi.fn() },
   "@zoonk/ai/tasks/research/find-domain-shares": { findDomainShares: vi.fn() },

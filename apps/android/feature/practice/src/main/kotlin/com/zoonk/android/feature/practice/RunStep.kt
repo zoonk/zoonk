@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.practice
 
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -123,6 +124,7 @@ import com.zoonk.android.ui.scaffold.PageFold
 import com.zoonk.android.ui.scaffold.PageSpan
 import com.zoonk.android.ui.scaffold.SpreadScreen
 import com.zoonk.android.ui.scaffold.TaskAside
+import com.zoonk.android.ui.scaffold.TaskExitConfirmation
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.TrackBarEdge
 import com.zoonk.android.ui.scaffold.leadingPage
@@ -186,6 +188,9 @@ internal fun RunFrame(
     hasPassage: Boolean = question?.hasPassage == true,
     fillsPage: Boolean = question?.fillsPage == true,
     help: (@Composable () -> Unit)? = null,
+    /** In the title's place, which TalkBack still hears: a timed test's clock. */
+    clock: (@Composable () -> Unit)? = null,
+    exitConfirmation: TaskExitConfirmation? = null,
     content: @Composable ColumnScope.(part: StepPart, inlineSet: Boolean, asideShown: Boolean) -> Unit,
 ) {
     val stepMenuItem = remember(place) { mutableStateOf<StepMenuItem?>(null) }
@@ -211,6 +216,7 @@ internal fun RunFrame(
 
     val feedback = report?.let { rememberReportProblem(app, it) }
     val skip = LocalStudyBlockSkip.current
+    val backPresses = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     val pickSound = rememberAnswerSounds(verdict?.isCorrect, place, duel)
 
     SpreadScreen(hasPassage = hasPassage, fillsPage = fillsPage, spreads = spreads) {
@@ -224,11 +230,21 @@ internal fun RunFrame(
                         when (event.key) {
                             Key.Enter, Key.NumPadEnter -> barKeys.press(TaskBarKey.Main) || mainAction?.invoke() != null
                             Key.P -> barKeys.press(TaskBarKey.Sound)
-                            Key.Escape -> true.also { onClose() }
+                            Key.Escape -> true.also { if (exitConfirmation == null) onClose() else backPresses?.onBackPressed() }
                             else -> event.pressesNumberKey { pickKeys.press(it) || onNumberKey?.invoke(it) == true }
                         }
                     },
-                title = { LessonTitle(title, if (spokenTitle) Modifier.drawWithContent {} else Modifier) },
+                title = {
+                    if (clock == null) {
+                        LessonTitle(title, if (spokenTitle) Modifier.drawWithContent {} else Modifier)
+                    } else {
+                        Box(contentAlignment = Alignment.Center) {
+                            LessonTitle(title, Modifier.drawWithContent {})
+                            clock()
+                        }
+                    }
+                },
+                exitConfirmation = exitConfirmation,
                 actions = {
                     val item = stepMenuItem.value
                     TaskBlockMenu(

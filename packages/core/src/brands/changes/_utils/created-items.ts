@@ -1,5 +1,7 @@
+import { OpeningSection } from "@zoonk/db/enums";
 import { z } from "zod";
 import { storedScreensSchema } from "../../../content-fixes/handlers/lesson-screens/schema";
+import { newProductWords } from "../../../content-fixes/handlers/product-words";
 import { type ReviewItem, type ReviewPart } from "./review-item";
 import { type ReviewNames } from "./review-names";
 import { lessonScreenItems } from "./review-screens";
@@ -25,29 +27,57 @@ const chapterSchema = z.strictObject({
 /** Strict, so a field added to what a company can create fails here until the approver sees it. */
 const createdSchema = z.strictObject({
   ...ownIds,
+  about: z.array(z.string()).optional(),
   applicantsKnow: z.string().nullish(),
   applyUrl: z.string().optional(),
+  asks: z.array(z.string()).optional(),
   audience: z.string().optional(),
   canDo: z.string().nullish(),
   chapterId: z.string().optional(),
   chapters: z.array(chapterSchema).optional(),
+  closesOn: z.string().nullish(),
+  company: z.array(z.string()).optional(),
   courseId: z.string().optional(),
   customersKnow: z.string().nullish(),
   description: z.string().optional(),
+  does: z.array(z.string()).optional(),
+  employment: z.string().nullish(),
   language: z.string().optional(),
   lessons: z.array(lessonSchema).optional(),
   name: z.string().optional(),
+  offers: z.array(z.string()).optional(),
   origin: z.string().optional(),
+  pay: z.string().nullish(),
+  payCurrency: z.string().nullish(),
+  payMax: z.number().nullish(),
+  payMin: z.number().nullish(),
+  payPeriod: z.string().nullish(),
   place: z.string().optional(),
+  plus: z.array(z.string()).optional(),
+  postedOn: z.string().nullish(),
   problemId: z.string().optional(),
   productId: z.string().optional(),
+  productIds: z.array(z.string()).optional(),
+  steps: z.array(z.string()).optional(),
   team: z.string().optional(),
   title: z.string().optional(),
   topic: z.string().optional(),
   url: z.string().optional(),
   website: z.string().optional(),
+  words: newProductWords.optional(),
+  workMode: z.string().nullish(),
   written: storedScreensSchema.optional(),
 });
+
+/** What a posting says, section by section, and the products it's about. */
+function toLists(row: z.infer<typeof createdSchema>, names: ReviewNames): ReviewItem[] {
+  const products = (row.productIds ?? []).flatMap((id) => names.titles.get(id) ?? []);
+
+  return [
+    ...Object.values(OpeningSection).map((of) => ({ after: row[of] ?? [], of })),
+    { after: products, of: "products" as const },
+  ].flatMap(({ after, of }) => (after.length > 0 ? [{ after, before: [], kind: "list", of }] : []));
+}
 
 function toOutline(
   { description, lessons, title }: z.infer<typeof chapterSchema>,
@@ -88,6 +118,22 @@ export function createdItems(created: unknown, names: ReviewNames): ReviewItem[]
     ["applyUrl", row.applyUrl],
     ["place", row.place],
     ["team", row.team],
+    ["workMode", row.workMode],
+    ["employment", row.employment],
+    ["pay", row.pay],
+    ["payMin", row.payMin?.toString()],
+    ["payMax", row.payMax?.toString()],
+    ["payCurrency", row.payCurrency],
+    ["payPeriod", row.payPeriod],
+    ["postedOn", row.postedOn],
+    ["closesOn", row.closesOn],
+    ...Object.entries(row.words ?? {}).flatMap(
+      ([language, { about, line }]): [ReviewPart, string | null][] => [
+        ["language", language],
+        ["line", line],
+        ["description", about],
+      ],
+    ),
   ];
 
   return [
@@ -95,6 +141,7 @@ export function createdItems(created: unknown, names: ReviewNames): ReviewItem[]
     ...fields.flatMap(([part, after]): ReviewItem[] =>
       after ? [{ after, before: null, kind: "field", part }] : [],
     ),
+    ...toLists(row, names),
     ...(row.chapters ?? []).map((chapter) => toOutline(chapter, names)),
     ...(row.lessons
       ? [{ ...toOutline({ lessons: row.lessons, title: "" }, names), title: null }]

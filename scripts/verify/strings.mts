@@ -20,10 +20,10 @@ const DEFINING_NOTE =
 
 /**
  * Where marketing pages' strings live (the landing page, the catalog, pricing, shared links, the
- * blog, the companies' site): visitors read them to decide whether to try Zoonk, so the app's length budget skips them.
+ * blog, the companies' site, a person's own page): visitors read them, so the app's length budget skips them.
  */
 const MARKETING_SOURCE =
-  /^apps\/(?:blog|brands|teams)\/|^apps\/main\/src\/(?:app\/\[lang\]\/(?:\(home\)|\(app\)\/\(catalog\)|blog|c|plan-link|pricing)\/|components\/(?:catalog|pricing|public)\/)/u;
+  /^apps\/(?:blog|brands|people|teams)\/|^apps\/main\/src\/(?:app\/\[lang\]\/(?:\(home\)|\(app\)\/\(catalog\)|blog|c|plan-link|pricing)\/|components\/(?:catalog|pricing|public)\/)/u;
 
 /** An ICU argument such as `{count, number}`, which a learner sees as one word. */
 const ARGUMENT = /\{\w+(?:,\s*\w+){0,2}\}/gu;

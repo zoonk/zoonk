@@ -170,6 +170,8 @@ function registerTools(server: McpServer, capabilities: readonly BrandCapability
 
 function createHandler(capabilities: readonly BrandCapability[], instructions: string) {
   return createMcpHandler((server) => registerTools(server, capabilities), {
+    // Unless told otherwise, the library offers news of changes to the tools and holds a stream open for it.
+    capabilities: { tools: { listChanged: false } },
     instructions,
     serverInfo: { name: "zoonk", version: SERVER_VERSION },
   });

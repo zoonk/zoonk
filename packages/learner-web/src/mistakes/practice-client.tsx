@@ -23,21 +23,17 @@ import {
 } from "./practice-actions";
 
 function loadLessonPractice() {
-  return import("@zoonk/player/lesson/lesson-practice-step");
+  return import("@zoonk/player/lesson/notebook-step");
 }
 
-const LessonPracticeStep = dynamic(() =>
-  loadLessonPractice().then((module) => module.LessonPracticeStep),
-);
+const NotebookStep = dynamic(() => loadLessonPractice().then((module) => module.NotebookStep));
 
 function preloadLessons(practice: PracticeBatch["practice"]) {
   const lessons = practice.flatMap(({ lesson }) => (lesson ? [lesson] : []));
 
   if (lessons.length > 0) {
     void loadLessonPractice()
-      .then(({ preloadLessonPractice }) =>
-        lessons.forEach((lesson) => preloadLessonPractice(lesson)),
-      )
+      .then(({ preloadNotebookStep }) => lessons.forEach((lesson) => preloadNotebookStep(lesson)))
       .catch(() => null);
   }
 }
@@ -48,7 +44,7 @@ type PracticeScope = { blockId?: string; mockId?: string; skillId?: string };
 
 /**
  * A link opens practice with the mistakes ready now; Back and forward keep the screen as it was. A
- * day's block (`blockId`) plays the mistakes it holds and ends back on Today. A mock's run names
+ * day's block (`blockId`) plays the mistakes it holds and ends back on Learn. A mock's run names
  * only the mock: its goal is the sitting's, whichever goal is current.
  */
 export function MistakePracticeClient({
@@ -121,6 +117,7 @@ export function MistakePracticeClient({
           roundId: currentRound,
           runAnswerIds,
           practiceDurationMs,
+          usedHelp,
         }) => {
           const outcome = await requestSpokenGrade({
             attemptId,
@@ -136,6 +133,7 @@ export function MistakePracticeClient({
             },
             stepId,
             studySessionId: null,
+            usedHelp,
           });
 
           if (outcome.status !== "graded") {
@@ -163,7 +161,7 @@ export function MistakePracticeClient({
       practice={practice}
       progress={progress}
       roundId={roundId}
-      renderLesson={(props) => <LessonPracticeStep {...props} runCode={requestCodeRun} />}
+      renderLesson={(props) => <NotebookStep {...props} runCode={requestCodeRun} />}
       trueFalseLabels={trueFalseLabels}
       tutor={questionTutor}
     />

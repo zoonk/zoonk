@@ -296,10 +296,86 @@ export function readPageIcons({ html, url }: { html: string; url: string }): Pag
 
 const MAX_READER_TEXT_NODES = 50_000;
 
-/** What a reader sees of a piece of HTML, up to `limit` characters. */
-export function readHtmlText({ html, limit }: { html: string; limit: number }): string {
-  const body = listElements(parse(html)).find((element) => element.tagName === "body");
-  return readText(body, { limit, maxNodes: MAX_READER_TEXT_NODES });
+/** Elements a browser starts a new line for. */
+const LINE_ELEMENTS = new Set([
+  ...HEADINGS,
+  "address",
+  "article",
+  "aside",
+  "blockquote",
+  "br",
+  "button",
+  "dd",
+  "div",
+  "dl",
+  "dt",
+  "fieldset",
+  "figcaption",
+  "figure",
+  "footer",
+  "form",
+  "header",
+  "hr",
+  "li",
+  "main",
+  "nav",
+  "ol",
+  "p",
+  "pre",
+  "section",
+  "table",
+  "td",
+  "th",
+  "tr",
+  "ul",
+]);
+
+const LINE_BREAK = "\n";
+
+const UNREAD_ELEMENTS: ReadonlySet<string> = new Set(["head", "noscript", "script", "style"]);
+
+/** What a reader sees of a piece of HTML, up to `limit` characters, each line of it on its own. */
+export function readHtmlLines({ html, limit }: { html: string; limit: number }): string {
+  const parts: string[] = [];
+  const pending: (Node | typeof LINE_BREAK)[] = [parse(html)].flatMap((page) => page.childNodes);
+  let length = 0;
+  let visited = 0;
+
+  for (
+    let node = pending.pop();
+    node && length < limit && visited < MAX_READER_TEXT_NODES;
+    node = pending.pop()
+  ) {
+    visited += 1;
+
+    if (node === LINE_BREAK) {
+      parts.push(LINE_BREAK);
+    } else if (node.nodeName === "#text" && "value" in node) {
+      const text = node.value.replaceAll(SPACES, " ");
+      parts.push(text);
+      length += text.length;
+    } else if ("childNodes" in node && !UNREAD_ELEMENTS.has(node.nodeName)) {
+      const isLine = LINE_ELEMENTS.has(node.nodeName);
+
+      if (isLine) {
+        parts.push(LINE_BREAK);
+        pending.push(LINE_BREAK);
+      }
+
+      // One at a time: spreading a directory's 100,000 siblings into `push` overflows the stack.
+      for (const child of node.childNodes.toReversed()) {
+        pending.push(child);
+      }
+    }
+  }
+
+  return parts
+    .join("")
+    .split(LINE_BREAK)
+    .map((line) => collapse(line))
+    .filter(Boolean)
+    .join(LINE_BREAK)
+    .slice(0, limit);
 }
 
 /** The blocks of structured data (JSON-LD) a page declares, as written. */

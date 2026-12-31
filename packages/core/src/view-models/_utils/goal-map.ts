@@ -10,8 +10,10 @@ import { getRequestInstant } from "../../learner/facts/request-instant";
 import { type SavedPlan, readSavedPlan } from "../../learner/facts/saved-plan";
 import { getDayEndRecall } from "../../learner/fsrs-scheduler";
 import { type ActiveLearnBlock } from "../../plans/_utils/up-next-item";
+import { holdsPlace } from "../../plans/path/chapter-moves";
 import { readPathItems } from "../../plans/path/path-items";
 import { isPathFinished } from "../../plans/path/path-stages";
+import { parsePlanSettings } from "../../plans/path/plan-state";
 import { type MapArea } from "../map/map-contract";
 import { type MapItem, type MapNode, buildGoalMapAreas } from "./goal-map-areas";
 
@@ -154,7 +156,14 @@ export async function loadGoalMap({
     skillIds: (item.id ? itemSkills.get(item.id) : null) ?? (item.skillId ? [item.skillId] : []),
   }));
 
-  const built = buildGoalMapAreas({ activeBlocks, areaDetails, items, nodes });
+  const settings = parsePlanSettings(saved?.settings);
+
+  const built = buildGoalMapAreas({
+    activeBlocks: activeBlocks.filter(({ startedAt }) => holdsPlace({ settings, startedAt })),
+    areaDetails,
+    items,
+    nodes,
+  });
 
   const courseIds = built.areas.flatMap((area) => {
     const details = areaDetails.get(area.areaId);

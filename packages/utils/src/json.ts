@@ -55,28 +55,6 @@ export function getNumber(body: unknown, key: string): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
-export function stringifyUnknown(value: unknown): string {
-  if (value === null || value === undefined) {
-    return "";
-  }
-
-  if (typeof value === "string") {
-    return value;
-  }
-
-  if (typeof value === "number" || typeof value === "boolean") {
-    return String(value);
-  }
-
-  try {
-    const json = JSON.stringify(value);
-
-    return typeof json === "string" ? json : "";
-  } catch {
-    return "";
-  }
-}
-
 export function collectJsonStrings(value: unknown): string[] {
   if (typeof value === "string") {
     return [value];

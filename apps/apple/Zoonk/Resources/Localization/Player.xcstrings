@@ -2,7 +2,7 @@
   "sourceLanguage" : "en",
   "strings" : {
     "**%lld** of %lld right" : {
-      "comment" : "At a lesson's end: the answers the learner got right out of those answered. Keep the ** around the first number: it shows large.",
+      "comment" : "At a lesson's end: the answers the learner got right out of those answered. The first number shows large.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -233,12 +233,10 @@
     "and" : {
       "comment" : "Screen reader words for logical conjunction in a formula."
     },
-    "Ask %@" : {},
     "Ask %@ about this screen" : {},
     "Ask something else" : {
       "comment" : "Opens the buddy to ask about the screen in the learner's own words"
     },
-    "Ask your buddy" : {},
     "Back" : {},
     "Back to chapter" : {
       "comment" : "Returns to the chapter from a completed lesson"
@@ -432,6 +430,7 @@
       "comment" : "Hint on the first miss while arranging words by ear"
     },
     "listenInstead" : {
+      "comment" : "[play-sound] A button that plays a sound",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
@@ -459,7 +458,6 @@
       "comment" : "Opens the next lesson in the chapter"
     },
     "Next step" : {},
-    "No thanks" : {},
     "Not checked this time" : {
       "comment" : "Verdict when the learner's answer wasn't checked this time."
     },
@@ -516,7 +514,7 @@
     "Remove photo" : {},
     "Result" : {},
     "Review %lld ideas" : {
-      "comment" : "Opens Today, where the ideas due for review are: ready while a lesson is written",
+      "comment" : "Opens Learn, where the ideas due for review are: ready while a lesson is written",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -590,8 +588,6 @@
     },
     "Summary" : {},
     "Take a short break" : {},
-    "Taking your time? %@ can explain it another way." : {},
-    "Taking your time? Your buddy can explain it another way." : {},
     "The conversation so far" : {
       "comment" : "VoiceOver: the conversation before a reply"
     },
@@ -607,12 +603,6 @@
     "This doesn’t look like the drawing in the task." : {},
     "This is part of" : {},
     "This lesson isn’t available" : {},
-    "This one is tricky. %@ can explain it another way." : {
-      "comment" : "Offer to ask the buddy after two misses"
-    },
-    "This one is tricky. Your buddy can explain it another way." : {
-      "comment" : "Offer to ask the buddy after two misses"
-    },
     "This question comes back at the end of the lesson" : {},
     "This question was already checked a few times today, so this answer doesn’t count." : {
       "comment" : "Under “Not checked this time”, over a sample answer the learner can compare theirs with."
@@ -711,6 +701,12 @@
     },
     "Everything’s in place" : {
       "comment" : "Once the learner has put every situation on the drawing it goes with, whatever they missed along the way."
+    },
+    "Show the sentence" : {
+      "comment" : "Accessibility label of the button beside a sentence the learner has to say from memory. It shows the hidden sentence."
+    },
+    "Write in %@" : {
+      "comment" : "Asks a language learner to write a line, in the same tone as “Write your answer”. The placeholder is the language they're learning."
     }
   },
   "version" : "1.0"

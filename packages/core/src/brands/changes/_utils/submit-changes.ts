@@ -159,11 +159,13 @@ const FREE_WEBSITE_CHANGES: ReadonlySet<string> = new Set([
 /** What a company's page says, shows and is made of. A lesson's content isn't among them. */
 const FREE_MODELS: ReadonlySet<StoredChange["model"]> = new Set<StoredChange["model"]>([
   "AcademyCourse",
-  "AcademyShelf",
   "BrandPage",
   "BrandSite",
+  "BrandTopic",
   "Organization",
   "Product",
+  "ProductUse",
+  "ProductWord",
 ]);
 
 /**

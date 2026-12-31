@@ -18,7 +18,7 @@ function request(path: string, host = "cedar.zoonk.app") {
 }
 
 describe("tenant routing", () => {
-  it.each(["/other.example/en", "/other.example/en/today", "/other%2Eexample/en"])(
+  it.each(["/other.example/en", "/other.example/en/learn", "/other%2Eexample/en"])(
     "always routes %s through the requesting site",
     async (path) => {
       expect(unstable_doesMiddlewareMatch({ config, url: path })).toBe(true);
@@ -44,21 +44,21 @@ describe("tenant routing", () => {
 
   it("serves every company's pages from one built shell", async () => {
     const home = await proxy(request("/", "CEDAR.ZOONK.APP."));
-    const today = await proxy(request("/pt/today"));
+    const today = await proxy(request("/pt/learn"));
 
     expect(home.headers.get("x-middleware-rewrite")).toContain("/site/en");
-    expect(today.headers.get("x-middleware-rewrite")).toContain("/site/pt/today");
+    expect(today.headers.get("x-middleware-rewrite")).toContain("/site/pt/learn");
   });
 
   it("keeps a language written in the address, whatever the browser asks for", async () => {
-    const english = new NextRequest("https://cedar.zoonk.app/en/today", {
+    const english = new NextRequest("https://cedar.zoonk.app/en/learn", {
       headers: { "accept-language": "pt-BR", host: "cedar.zoonk.app" },
     });
 
     const response = await proxy(english);
 
     expect(response.headers.get("location")).toBeNull();
-    expect(response.headers.get("x-middleware-rewrite")).toContain("/site/en/today");
+    expect(response.headers.get("x-middleware-rewrite")).toContain("/site/en/learn");
   });
 
   it("answers crawlers with the requesting company's own files", async () => {
@@ -126,7 +126,7 @@ describe("tenant routing", () => {
 });
 
 const learnerGroups = new Set(
-  "brand-requests call-page catalog challenges chapters checkpoints code-languages code-runs countries courses essays feedback generations goals items language-conversations language-units lessons material-questions mocks pronunciation-reviews pronunciation-rounds questions ready-lessons research sources speech-clips spoken-takes steps study-sessions teaching-changes today uploads".split(
+  "brand-requests call-page catalog challenges chapters checkpoints code-languages code-runs countries courses essays feedback generations goals items language-conversations language-units learn lessons material-questions mocks pronunciation-reviews pronunciation-rounds questions ready-lessons research sources speech-clips spoken-takes steps study-sessions teaching-changes today uploads".split(
     " ",
   ),
 );
@@ -147,6 +147,8 @@ function siteRoute(path: string) {
     [
       "brands/[brandSlug]/requests",
       "me/brands/[brandId]/follow",
+      "me/products/[productId]/follow",
+      "me/openings/[openingId]/known-lines",
       "me/completed-lessons",
       "me/summary",
       "me/learning-profile",

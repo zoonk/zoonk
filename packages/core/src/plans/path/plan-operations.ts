@@ -4,6 +4,7 @@ import { type PathOperation } from "../path-plan-contract";
 import { type AddedSkill, type PlanOperation } from "../plan-contract";
 import { applyAreaOperation, isAreaOperation } from "./area-operations";
 import { applyDeepening } from "./deepen-units";
+import { getWrittenTestAreas } from "./graph-areas";
 import { applyLanguageOperation } from "./language-operations";
 import { toIsoDate } from "./plan-date";
 import { type PlanState } from "./plan-state";
@@ -21,14 +22,17 @@ export type PlanOperationError =
   | "plusRequired"
   | "tooCloseToExam"
   | "tooManyMocks"
-  | "unknownArea";
+  | "unknownArea"
+  | "unknownChapter";
 
 type OperationResult = { error: PlanOperationError } | { state: PlanState };
 
 function addSkills({
+  goalKind,
   skills,
   state,
 }: {
+  goalKind: GoalKind;
   skills: readonly AddedSkill[];
   state: PlanState;
 }): PlanState {
@@ -36,8 +40,19 @@ function addSkills({
     [...state.graph.skills, ...(state.graph.extraSkills ?? [])].map((skill) => skill.skillId),
   );
 
+  const asked = goalKind === "language" ? { asked: true } : {};
+  const named = new Set(skills.map((skill) => skill.skillId));
+  const writtenTests = goalKind === "exam" ? getWrittenTestAreas(state.graph) : new Set();
+
+  // One the plan already names can be a topic it has no lessons on, which the learner now asks for.
+  const current = state.graph.skills.map((skill) =>
+    named.has(skill.skillId)
+      ? { ...skill, ...asked, ...(goalKind === "exam" && skill.outcome && { asked: true }) }
+      : skill,
+  );
+
   const graphSkills = skills
-    .filter((added) => !present.has(added.skillId))
+    .filter((skill) => !present.has(skill.skillId))
     .reduce((list, added) => {
       const index = Math.max(
         0,
@@ -45,9 +60,13 @@ function addSkills({
       );
 
       const anchor = list[index];
+      const area = added.area ?? anchor?.area ?? null;
 
       const skill = {
-        area: added.area ?? anchor?.area ?? null,
+        area,
+        ...asked,
+        // Lessons on a written test are asked for, and answers still show what they can do.
+        ...(writtenTests.has(area) && { asked: true, outcome: true }),
         ...(added.courseId && { courseIds: [added.courseId] }),
         lessons: added.lessons,
         name: added.name,
@@ -58,7 +77,7 @@ function addSkills({
       };
 
       return [...list.slice(0, index), skill, ...list.slice(index)];
-    }, state.graph.skills);
+    }, current);
 
   return { ...state, graph: { ...state.graph, skills: graphSkills } };
 }
@@ -162,7 +181,7 @@ function applyOperation({
         },
       };
     case "addSkills":
-      return { state: addSkills({ skills: operation.skills, state }) };
+      return { state: addSkills({ goalKind, skills: operation.skills, state }) };
     case "followNotice":
       return { state };
     case "setNoticeDate":
@@ -174,6 +193,8 @@ function applyOperation({
       });
     case "setExamChoice":
       return { state: setExamChoice({ operation, state }) };
+    case "addEasyRound":
+    case "moveChapters":
     case "setAim":
     case "setLanguageFocus":
       return applyLanguageOperation({ goalKind, operation, state });

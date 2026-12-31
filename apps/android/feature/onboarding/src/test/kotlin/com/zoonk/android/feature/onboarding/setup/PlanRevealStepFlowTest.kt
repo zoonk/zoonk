@@ -30,6 +30,8 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.SignInResult
+import com.zoonk.android.feature.home.FakeLearnApi
+import com.zoonk.android.feature.home.LearnStore
 import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.GOAL_ID
 import com.zoonk.android.feature.onboarding.OnboardingApi
@@ -37,14 +39,12 @@ import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.draftGuide
 import com.zoonk.android.feature.onboarding.examGoal
 import com.zoonk.android.feature.onboarding.planOf
-import com.zoonk.android.feature.plan.FakePlanApi
-import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.session.FakeGoalStopApi
 import com.zoonk.android.feature.session.GoalStopApi
 import com.zoonk.android.feature.session.GoalStopStore
 import com.zoonk.android.feature.session.goalNext
-import com.zoonk.android.feature.today.FakeTodayApi
-import com.zoonk.android.feature.today.TodayStore
+import com.zoonk.android.feature.stages.FakePlanApi
+import com.zoonk.android.feature.stages.PlanStore
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -82,11 +82,11 @@ class PlanRevealStepFlowTest {
     private lateinit var navigator: AppNavigator
 
     /**
-     * The reveal on the setup's last step, or on Today. With [withStops] it reads the goal's first set from [stopApi], whose
+     * The reveal on the setup's last step, or on Learn. With [withStops] it reads the goal's first set from [stopApi], whose
      * first stop Start opens; [readNext] holds that read.
      */
     private fun show(
-        prepareToday: suspend () -> Unit = {},
+        prepareLearn: suspend () -> Unit = {},
         mark: suspend () -> Unit = {},
         withStops: Boolean = false,
         readNext: (suspend () -> GoalNext)? = null,
@@ -122,18 +122,18 @@ class PlanRevealStepFlowTest {
                             timeZone: String,
                         ) = readNext?.invoke() ?: stopApi.next(session, goalId, timeZone)
                     }
-                val today =
-                    TodayStore(
-                        FakeTodayApi(emptyList()),
+                val learn =
+                    LearnStore(
+                        FakeLearnApi(emptyList()),
                         cache,
                         CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
                         timeZone = { "UTC" },
                     )
-                GoalStopStore(api, cache, today) { "UTC" }
+                GoalStopStore(api, cache, learn) { "UTC" }
             } else {
                 null
             }
-        val doors = RevealDoors(prepareToday, stops)
+        val doors = RevealDoors(prepareLearn, stops)
         rule.setContent {
             ZoonkTheme {
                 navigator = rememberAppNavigator()
@@ -197,7 +197,7 @@ class PlanRevealStepFlowTest {
         rule.waitForIdle()
         val opened = navigator.currentRoute
         assertNotEquals(SETUP, opened)
-        assertNotEquals(AppRoute.Today, opened)
+        assertNotEquals(AppRoute.Learn, opened)
 
         navigator.open(SETUP)
         rule.onNodeWithText(appString(R.string.onboarding_reveal_start)).performScrollTo().performClick()
@@ -248,7 +248,7 @@ class PlanRevealStepFlowTest {
         navigator.open(SETUP)
         rule.onNode(revealAction()).performScrollTo().performClick()
 
-        rule.onNodeWithText(appString(R.string.today_step_open_failed)).assertExists()
+        rule.onNodeWithText(appString(R.string.learn_step_open_failed)).assertExists()
         assertEquals(SETUP, navigator.currentRoute)
     }
 
@@ -256,38 +256,38 @@ class PlanRevealStepFlowTest {
     private fun revealAction() = hasText(appString(R.string.onboarding_reveal_start)) or hasText(appString(R.string.onboarding_continue))
 
     @Test
-    fun startWaitsForTodayAndShowsItIsWorkingWhileTodayLoads() {
-        val today = CompletableDeferred<Unit>()
-        show(prepareToday = { today.await() })
-        navigator.select(AppTab.Plan)
+    fun startShowsItIsWorkingWhileLearnLoads() {
+        val learn = CompletableDeferred<Unit>()
+        show(prepareLearn = { learn.await() })
+        navigator.select(AppTab.Practice)
         navigator.open(SETUP)
 
         rule.onNode(revealAction()).performScrollTo().performClick()
         rule.mainClock.advanceTimeBy(500)
 
-        assertNotEquals(AppRoute.Today, navigator.currentRoute)
+        assertNotEquals(AppRoute.Learn, navigator.currentRoute)
         rule.onNode(revealAction()).assertIsNotEnabled()
         rule.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)).assertIsDisplayed()
 
-        today.complete(Unit)
+        learn.complete(Unit)
         rule.waitForIdle()
 
-        assertEquals(AppRoute.Today, navigator.currentRoute)
+        assertEquals(AppRoute.Learn, navigator.currentRoute)
     }
 
     @Test
-    fun goingBackWhileTodayLoadsKeepsTheLearnerWhereBackWent() {
-        val today = CompletableDeferred<Unit>()
-        show(prepareToday = { today.await() }, leaves = true)
-        navigator.select(AppTab.Plan)
+    fun goingBackWhileLearnLoadsKeepsTheLearnerWhereBackWent() {
+        val learn = CompletableDeferred<Unit>()
+        show(prepareLearn = { learn.await() }, leaves = true)
+        navigator.select(AppTab.Practice)
         navigator.open(SETUP)
 
         rule.onNode(revealAction()).performScrollTo().performClick()
         navigator.back()
-        today.complete(Unit)
+        learn.complete(Unit)
         rule.waitForIdle()
 
-        assertEquals(AppRoute.Plan(), navigator.currentRoute)
+        assertEquals(AppRoute.Practice, navigator.currentRoute)
     }
 
     @Test

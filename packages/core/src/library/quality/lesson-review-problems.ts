@@ -3,7 +3,7 @@ import { type CheckLessonQualityParams } from "@zoonk/ai/tasks/quality/lesson-qu
 
 type Screens = Readonly<CheckLessonQualityParams["lesson"]["screens"]>;
 
-export function matchingScreenIndexes({
+function matchingScreenIndexes({
   from,
   screen,
   to,

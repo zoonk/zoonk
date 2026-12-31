@@ -197,4 +197,53 @@ describe("guest study reminder linking", () => {
       }),
     ]);
   });
+
+  it("turns on what a guest asked for just before logging in, at the time they picked", async () => {
+    const [accountId, guestId] = await Promise.all([
+      createLearner({ isAnonymous: false }),
+      createLearner({ isAnonymous: true }),
+    ]);
+
+    const accountToken = randomUUID();
+
+    await Promise.all([
+      db
+        .insert(tables.studyReminders)
+        .values({
+          locale: "en",
+          offeredAt: EARLY,
+          pushLabel: "Phone",
+          pushOn: true,
+          pushPlatform: "ios",
+          pushToken: accountToken,
+          time: "19:00",
+          updatedAt: EARLY,
+          userId: accountId,
+        }),
+      db
+        .insert(tables.studyReminders)
+        .values({
+          emailOn: true,
+          enabledAt: LATE,
+          locale: "pt",
+          offeredAt: LATE,
+          time: "12:15",
+          userId: guestId,
+        }),
+    ]);
+
+    await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
+
+    await expect(
+      db.query.studyReminders.findFirst({ where: { userId: accountId } }).then(foundRow),
+    ).resolves.toMatchObject({
+      emailOn: true,
+      enabledAt: LATE,
+      locale: "pt",
+      offeredAt: EARLY,
+      pushOn: true,
+      pushToken: accountToken,
+      time: "12:15",
+    });
+  });
 });

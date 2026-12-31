@@ -15,7 +15,7 @@ const closerFields = {
     .enum(["trickster", "call", "practice"])
     .meta({
       description:
-        "`trickster`: the Trickster's fight. `call`: a language unit's call, for a learner with Plus. `practice`: an instrument's set to play",
+        "`trickster`: the Trickster's fight. `call`: a language goal's call, for a learner with Plus. `practice`: an instrument's set to play",
     }),
   planItemId: uuidSchema()
     .nullable()
@@ -32,7 +32,10 @@ export const pathStageSchema = z
   .object({
     end: pathStageEndSchema
       .nullable()
-      .meta({ description: "What ends the stage; null when a test found all of it known" }),
+      .meta({
+        description:
+          "The fight or the call that follows it, or an instrument's set to play. Null for most stages, and when a test found all it covers known",
+      }),
     lessonsDone: countSchema.meta({ description: "Lessons studied or known" }),
     lessonsTotal: countSchema.meta({ description: "Without the skipped ones" }),
     number: z
@@ -44,4 +47,3 @@ export const pathStageSchema = z
 
 export type PathCloser = z.infer<typeof pathCloserSchema>;
 export type PathStage = z.infer<typeof pathStageSchema>;
-export type PathStageEnd = z.infer<typeof pathStageEndSchema>;

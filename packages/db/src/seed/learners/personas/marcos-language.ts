@@ -124,7 +124,7 @@ const marcos: SeedLearner = {
         { day: -20, kind: "lesson", lesson: "finding-your-way", round: 0, status: "done" },
         {
           day: -9,
-          kind: "boss",
+          kind: "checkpoint",
           round: 0,
           status: "done",
           title: "Conversa: passando pela imigração",

@@ -2,9 +2,15 @@ import { isDeepStrictEqual } from "node:util";
 import { type PlanContext } from "../_utils/plan-context";
 import { type PlanOperation } from "../plan-contract";
 import { type ComputedPath } from "./compute-path";
+import { LEARN_KINDS } from "./plan-item-rules";
 
 type Computed = Pick<ComputedPath, "inputsKey"> & {
-  built: { items: readonly Pick<ComputedPath["built"]["items"][number], "key" | "lessons">[] };
+  built: {
+    items: readonly Pick<
+      ComputedPath["built"]["items"][number],
+      "key" | "kind" | "lessons" | "status"
+    >[];
+  };
 };
 
 /** Why a change that leaves the path as it was saves nothing; `alreadyIn` names one to explain. */
@@ -16,6 +22,13 @@ function listKeys(computed: Computed) {
 
 function listSizes(computed: Computed) {
   return computed.built.items.map(({ key, lessons }) => [key, lessons ?? 1]);
+}
+
+/** The lessons left to do, in order: all a move of chapters can change. */
+function listOpenLessons(computed: Computed) {
+  return computed.built.items.flatMap(({ key, kind, status }) =>
+    status === "todo" && LEARN_KINDS.has(kind) ? [key] : [],
+  );
 }
 
 /** Takes subjects out of the focus and adds none: the learner's to make even when nothing moves. */
@@ -61,6 +74,13 @@ export function readUnchangedPath({
   }
 
   if (kinds.has("setAreaStart") && isDeepStrictEqual(listKeys(before), listKeys(after))) {
+    return {};
+  }
+
+  if (
+    kinds.has("moveChapters") &&
+    isDeepStrictEqual(listOpenLessons(before), listOpenLessons(after))
+  ) {
     return {};
   }
 

@@ -18,6 +18,7 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { HookConflictError } from "workflow/errors";
 import { payingCompany } from "../../../../../packages/core/src/_test-utils/company-learner";
@@ -555,14 +556,17 @@ describe(followUpsWorkflow, () => {
         userId: user.id,
       });
 
+    const reports = recordFailureReports();
     getStartMock().mockRejectedValue(new HookConflictError("background-task", "admitted"));
 
-    const failure = await followUpsWorkflow({ userId: user.id }).catch((error: unknown) => error);
+    await followUpsWorkflow({ userId: user.id });
 
     await expect(db.$count(tables.followUps, eq(tables.followUps.userId, user.id))).resolves.toBe(
       1,
     );
 
-    expect(failure).toBeInstanceOf(Error);
+    expect(reports).toStrictEqual([
+      expect.objectContaining({ error: expect.any(Error), key: "classifyMistakeCause" }),
+    ]);
   });
 });

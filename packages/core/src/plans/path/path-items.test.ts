@@ -36,7 +36,9 @@ async function earlierPlanFixture() {
       { lessonId: withdrawn.id, skillId: skill.id },
       { kind: "checkpoint" as const },
       { kind: "boss" as const },
-    ].map((item, position) => planItemFixture({ ...item, planId: plan.id, position, stage: null })),
+    ].map((item, position) =>
+      planItemFixture({ ...item, planId: plan.id, position, stageId: null }),
+    ),
   );
 
   return { goal, taught };

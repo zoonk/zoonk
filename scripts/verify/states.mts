@@ -11,6 +11,7 @@ import { OVERLAY, closeOverlay, inspectPanel, overlayOpen } from "./panels.mts";
 import { controlName } from "./press-checks.mts";
 import { type PressCoverage, type PressRecord, pressWalk } from "./press-walk.mts";
 import { stateLeads } from "./states-checks.mts";
+import { LIST_LINKS, linksPastListStart } from "./states-lists.mts";
 import {
   type Action,
   isMenuRow,
@@ -316,8 +317,10 @@ async function walk(
   await presses?.overlaps("at rest", "");
 
   const actions = await page.evaluate(markActions, "body");
+  const alike = new Set(await page.evaluate(linksPastListStart, LIST_LINKS));
+  coverage.actionsSkipped += alike.size;
 
-  for (const action of actions) {
+  for (const action of actions.filter(({ id }) => !alike.has(id))) {
     // oxlint-disable-next-line no-await-in-loop -- The walk acts on its one page, one action at a time, and measures what each moved.
     await act(action);
   }

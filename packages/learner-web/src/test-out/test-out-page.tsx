@@ -5,7 +5,6 @@ import { QuestionSkeleton, TaskSkeleton } from "@zoonk/learn/_components/task-la
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { getLanguageNameInSentence } from "@zoonk/utils/languages";
-import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
 import { Suspense } from "react";
@@ -19,18 +18,6 @@ import { TEST_OUT_FROM_SESSION_PARAM, TEST_OUT_RUN_PARAM } from "../lib/test-out
 import { TestOutClient, TestOutPreparingClient } from "./test-out-client";
 
 type Props = RouteProps<"testOutId">;
-
-export async function getTestOutMetadata(): Promise<Metadata> {
-  const t = await getExtracted("stepKinds");
-
-  return {
-    robots: { follow: false, index: false },
-    title: t({
-      description: "[step-kind] A test-out page's title in the browser.",
-      message: "Test",
-    }),
-  };
-}
 
 type TestOutView = Extract<Awaited<ReturnType<typeof getTestOut>>, { status: "ready" }>["testOut"];
 
@@ -65,7 +52,7 @@ async function readTitle(testOut: TestOutView) {
 
 function readCloseHref({ fromSession, scope }: { fromSession: boolean; scope: TestOutScope }) {
   if (fromSession) {
-    return "/today";
+    return "/learn";
   }
 
   return "chapterId" in scope ? `/content/chapters/${scope.chapterId}` : "/plan";
@@ -79,7 +66,7 @@ async function TestOutBody({ params, searchParams }: Props) {
   ]);
 
   if (!goal) {
-    redirect({ href: "/today", locale });
+    redirect({ href: "/learn", locale });
     return null;
   }
 

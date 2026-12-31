@@ -437,10 +437,155 @@ const PROUD = {
   ],
 } as const;
 
+/**
+ * One place on along a road, which moves under it while it's off the ground (`--animate-travel`,
+ * frames 5 to 15): the shadow stays down and thins, the feet leave last, and the loose parts drag.
+ */
+const HOP = {
+  frames: 32,
+  tracks: [
+    ...both("pupil", [
+      { at: 2, ease: "out", translate: [2.6, 0.4] },
+      { at: 14, translate: [2.6, 0.4] },
+      { at: 18, ease: "out", translate: [0, 0] },
+    ]),
+    ...both("eye", blinkEyes(16)),
+    ...both("lid", blinkLids(16)),
+    {
+      keys: [
+        { at: 4, ease: "swing", scale: [1.09, 0.85] },
+        { at: 5, translate: [0, 0] },
+        { at: 6, ease: "accelerate", scale: [0.94, 1.1] },
+        { at: 10, ease: "out", scale: [1, 1], translate: [0, -34] },
+        { at: 14, ease: "accelerate", scale: [0.95, 1.07] },
+        { at: 15, ease: "accelerate", translate: [0, 0] },
+        { at: 17, ease: "out", scale: [1.1, 0.86] },
+        { at: 21, ease: "swing", scale: [0.98, 1.03] },
+      ],
+      part: "body",
+      settle: "spring",
+    },
+    {
+      keys: [
+        { at: 5.5, translate: [0, 0] },
+        { at: 10, ease: "out", translate: [0, -31] },
+        { at: 15, ease: "accelerate", translate: [0, 0] },
+      ],
+      part: "feet",
+    },
+    {
+      keys: [
+        { at: 4, ease: "swing", scale: [1.08, 1] },
+        { at: 10, ease: "out", scale: [0.62, 0.8] },
+        { at: 15, ease: "accelerate", scale: [1.06, 1] },
+        { at: 17, ease: "out", scale: [1.12, 1] },
+      ],
+      part: "shadow",
+      settle: "spring",
+    },
+    {
+      keys: [
+        { at: 4, ease: "swing", rotate: -10 },
+        { at: 9, ease: "out", rotate: 62 },
+        { at: 15, ease: "swing", rotate: 40 },
+        { at: 19, ease: "out", rotate: -8 },
+      ],
+      part: "arm-left",
+      settle: "swing",
+    },
+    {
+      keys: [
+        { at: 5, ease: "swing", rotate: 9 },
+        { at: 10, ease: "out", rotate: -54 },
+        { at: 16, ease: "swing", rotate: -34 },
+        { at: 20, ease: "out", rotate: 7 },
+      ],
+      part: "arm-right",
+      settle: "swing",
+    },
+    {
+      keys: [
+        { at: 4, ease: "swing", rotate: 4 },
+        { at: 10, ease: "swing", rotate: -4 },
+        { at: 17, ease: "swing", rotate: 3 },
+      ],
+      part: "head",
+      settle: "swing",
+    },
+    {
+      keys: [
+        { at: 4, ease: "swing", rotate: 7 },
+        { at: 8, ease: "out", rotate: -18 },
+        { at: 15, ease: "swing", rotate: 12 },
+        { at: 19, ease: "out", rotate: -10 },
+      ],
+      part: "antenna-left",
+      settle: "follow",
+    },
+    {
+      keys: [
+        { at: 5, ease: "swing", rotate: -4 },
+        { at: 9, ease: "out", rotate: -12 },
+        { at: 16, ease: "swing", rotate: 6 },
+        { at: 20, ease: "out", rotate: 9 },
+      ],
+      part: "antenna-right",
+      settle: "follow",
+    },
+    {
+      keys: [
+        { at: 4, ease: "swing", rotate: 5 },
+        { at: 9, ease: "out", rotate: -15 },
+        { at: 16, ease: "swing", rotate: 8 },
+      ],
+      part: "antenna",
+      settle: "follow",
+    },
+    {
+      keys: [
+        { at: 4, ease: "swing", translate: [0, 2] },
+        { at: 9, ease: "out", translate: [-1.6, 2.6] },
+        { at: 16, ease: "swing", translate: [0, -3] },
+        { at: 20, ease: "out", translate: [0, 1.4] },
+      ],
+      part: "folds",
+      settle: "follow",
+    },
+    {
+      keys: [
+        { at: 4, ease: "swing", rotate: 9 },
+        { at: 9, ease: "out", rotate: -7 },
+        { at: 17, ease: "out", rotate: 11 },
+      ],
+      part: "tentacle-left",
+      settle: "follow",
+    },
+    {
+      keys: [
+        { at: 5, ease: "swing", rotate: -4 },
+        { at: 10, ease: "out", rotate: 7 },
+        { at: 18, ease: "out", rotate: -4 },
+      ],
+      part: "tentacle-middle",
+      settle: "follow",
+    },
+    {
+      keys: [
+        { at: 5, ease: "swing", rotate: -8 },
+        { at: 11, ease: "out", rotate: 9 },
+        { at: 18, ease: "out", rotate: -9 },
+      ],
+      part: "tentacle-right",
+      settle: "follow",
+    },
+  ],
+} as const;
+
 export const BUDDY_ACTS = {
   blink: BLINK,
   cheer: CHEER,
   glance: GLANCE,
+  hop: HOP,
   proud: PROUD,
   smile: SMILE,
   surprise: SURPRISE,

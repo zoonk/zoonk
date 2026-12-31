@@ -40,6 +40,7 @@ final class DrawnPlayer {
   /// A drag is no tap, so the lesson hears here that the learner acted.
   @ObservationIgnored var touched: (@MainActor () -> Void)?
   @ObservationIgnored var finished: (@MainActor () -> Void)?
+  @ObservationIgnored var missed: (@MainActor () -> Void)?
 
   /// Done on an earlier visit.
   let isPast: Bool
@@ -321,6 +322,8 @@ final class DrawnPlayer {
       if trying.answer?.tone == .right, isTry {
         Sounds.shared.play(.right, silent: !soundsEnabled)
       }
+
+      if trying.answer?.tone == .almost, isTry { missed?() }
     }
 
     if isDone { finished?() }
