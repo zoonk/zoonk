@@ -37,9 +37,7 @@
         }
       }
     },
-    "%@ points" : {
-
-    },
+    "%@ points" : {},
     "%@ to −%@" : {
       "comment" : "Points language errors take off an answer, from none to some, like '0.0 to −0.6'",
       "localizations" : {
@@ -111,18 +109,11 @@
     "0 errors" : {
       "comment" : "An answer with no language errors"
     },
-    "0 of %lld lines" : {
-
-    },
-    "A new question like the ones on your exam. It opens here when it’s ready." : {
-
-    },
+    "A new question like the ones on your exam. It opens here when it’s ready." : {},
     "About %@" : {
       "comment" : "[duration] How long the writing task is expected to take."
     },
-    "about %@" : {
-
-    },
+    "about %@" : {},
     "about %lld lines" : {
       "comment" : "An answer's estimated handwritten lines",
       "localizations" : {
@@ -146,41 +137,7 @@
         }
       }
     },
-    "about %lld of %lld lines" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "about %1$lld of %2$lld lines"
-          }
-        }
-      }
-    },
-    "about %lld of %lld lines · may not fit on paper" : {
-      "comment" : "The approximate line count of a written answer past its limit at a typical handwriting size; it's still graded in full, since small handwriting could fit it.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "about %1$lld of %2$lld lines · may not fit on paper"
-          }
-        }
-      }
-    },
-    "about %lld of %lld lines · the end won’t be read" : {
-      "comment" : "The approximate line count of a written answer so far past its limit that no handwriting would fit it; the exam's graders won't read its end.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "about %1$lld of %2$lld lines · the end won’t be read"
-          }
-        }
-      }
-    },
-    "After feedback" : {
-
-    },
+    "After feedback" : {},
     "All feedback" : {
       "comment" : "The screen with every part of a written answer's feedback at once, and the menu item that skips to it."
     },
@@ -193,30 +150,18 @@
     "Answer the question" : {
       "comment" : "A task's name that asks the learner to write their whole answer to the only question of an exam's written test. A verb, as in a to-do list."
     },
-    "Answer the question asked" : {
-
-    },
-    "Back on %@: no more grading today" : {
-
-    },
-    "Back tomorrow: no more grading today" : {
-
-    },
+    "Answer the question asked" : {},
+    "Back on %@: no more grading today" : {},
+    "Back tomorrow: no more grading today" : {},
     "Better than your last version" : {
       "comment" : "Read by screen readers beside a criterion a rewrite of a written answer improved."
     },
-    "Choose %@" : {
-
-    },
+    "Choose %@" : {},
     "Complete" : {
       "comment" : "A criterion of a written answer fully met."
     },
-    "Content" : {
-
-    },
-    "Continue" : {
-
-    },
+    "Content" : {},
+    "Continue" : {},
     "Corrections" : {
       "comment" : "The heading over the language errors of a written answer, each shown with its correction."
     },
@@ -226,105 +171,59 @@
     "Empty answer" : {
       "comment" : "A draft the learner cleared."
     },
-    "Estimated score" : {
-
-    },
-    "First draft" : {
-
-    },
-    "Fit it in %@ lines" : {
-
-    },
-    "Fit it in the line limit" : {
-
-    },
+    "Estimated score" : {},
+    "First draft" : {},
+    "Fit it in %@ lines" : {},
+    "Fit it in the line limit" : {},
     "For example" : {
       "comment" : "Over a sentence the grader suggests for a written answer."
     },
     "For full marks" : {
       "comment" : "Read by screen readers before what a full answer does for one item of a written question."
     },
-    "From the exam notice." : {
-
-    },
-    "From the exam notice. The answer key is ours, for practice." : {
-
-    },
+    "From the exam notice." : {},
+    "From the exam notice. The answer key is ours, for practice." : {},
     "Good" : {
       "comment" : "A criterion of a written answer mostly met."
     },
-    "Grade answer" : {
-
-    },
+    "Grade answer" : {},
     "Grade rewrite" : {
       "comment" : "Sends a rewrite to be graded"
     },
-    "Graders stop at line %@, so the rest isn’t read." : {
-
-    },
-    "Graders stop at the line limit, so the rest isn’t read." : {
-
-    },
-    "Grading criteria" : {
-
-    },
-    "It’s kept on this device and saves when you’re back online." : {
-
-    },
+    "Graders stop at line %@, so the rest isn’t read." : {},
+    "Graders stop at the line limit, so the rest isn’t read." : {},
+    "Grading criteria" : {},
+    "It’s kept on this device and saves when you’re back online." : {},
     "Keep this one" : {
       "comment" : "A choice between two versions of one written answer: keep what's typed on this device and save it over the other."
     },
-    "Keep writing" : {
-
-    },
-    "Language errors" : {
-
-    },
-    "Leave" : {
-
-    },
-    "Leave out anything that identifies you" : {
-
-    },
-    "Left for tomorrow" : {
-
-    },
+    "Keep writing" : {},
+    "Language errors" : {},
+    "Leave" : {},
+    "Leave out anything that identifies you" : {},
+    "Left for tomorrow" : {},
     "Missing" : {
       "comment" : "A criterion of a written answer not met."
     },
-    "No more grading today" : {
-
-    },
-    "Not saved yet. It’s kept on this device." : {
-
-    },
-    "Nothing was lost. Try again in a moment." : {
-
-    },
+    "No more grading today" : {},
+    "Not saved yet. It’s kept on this device." : {},
+    "Nothing was lost. Try again in a moment." : {},
     "Other device" : {
       "comment" : "The draft saved on another device."
     },
     "Partial" : {
       "comment" : "A criterion of a written answer half met."
     },
-    "Past line %@: graders stop reading here" : {
-
-    },
-    "Past the limit: graders stop reading here" : {
-
-    },
+    "Past line %@: graders stop reading here" : {},
+    "Past the limit: graders stop reading here" : {},
     "Question" : {
       "comment" : "[writing-prompt] Opens the prompt the learner is writing an essay about."
     },
-    "Question %@" : {
-
-    },
+    "Question %@" : {},
     "Reach the minimum length" : {
       "comment" : "The next step of a written answer zeroed for being shorter than the exam's minimum number of lines."
     },
-    "Reading your answer against each criterion. It can take up to 30 seconds." : {
-
-    },
+    "Reading your answer against each criterion. It can take up to 30 seconds." : {},
     "Report" : {
       "comment" : "Reports a save that keeps failing"
     },
@@ -343,9 +242,7 @@
     "Still grading. This is taking longer than usual." : {
       "comment" : "Grading is slow"
     },
-    "Support text" : {
-
-    },
+    "Support text" : {},
     "That didn’t go through. Try again in a moment." : {
       "comment" : "Finishing or rewriting a written task failed"
     },
@@ -370,27 +267,17 @@
     "The version you choose will replace the other one." : {
       "comment" : "Choosing either draft replaces the other copy of the answer."
     },
-    "This answer changed on another device" : {
-
-    },
-    "This answer is too short to grade. Add more and send it again." : {
-
-    },
+    "This answer changed on another device" : {},
+    "This answer is too short to grade. Add more and send it again." : {},
     "This device" : {
       "comment" : "The draft being edited here."
     },
     "This feedback is saved here. Write again any time." : {
       "comment" : "Under \"Your answers\", the row at the end of a written answer's result that opens the page with past answers."
     },
-    "This grade is for the version you sent first. Your changes are kept for your rewrite." : {
-
-    },
-    "This question is no longer on your exam" : {
-
-    },
-    "Try again" : {
-
-    },
+    "This grade is for the version you sent first. Your changes are kept for your rewrite." : {},
+    "This question is no longer on your exam" : {},
+    "Try again" : {},
     "Up to %lld lines" : {
       "comment" : "A written question's line limit",
       "localizations" : {
@@ -417,39 +304,21 @@
     "Use the other" : {
       "comment" : "A choice between two versions of one written answer: replace what's typed here with the version saved on another device."
     },
-    "Use your own words" : {
-
-    },
-    "We couldn’t write your question" : {
-
-    },
-    "What to write" : {
-
-    },
+    "Use your own words" : {},
+    "We couldn’t write your question" : {},
+    "What to write" : {},
     "With one, we write your question and grade what you write." : {
       "comment" : "Under “This needs a free account” before a guest's written exam question is written"
     },
-    "Write" : {
-
-    },
-    "Write a longer answer" : {
-
-    },
-    "Write an answer" : {
-
-    },
+    "Write" : {},
+    "Write a longer answer" : {},
+    "Write an answer" : {},
     "Write it in the form asked" : {
       "comment" : "The next step of a written answer zeroed for being in the wrong form, such as a list where an essay was asked."
     },
-    "Writing your question…" : {
-
-    },
-    "Written answer" : {
-
-    },
-    "You can write your answer tomorrow." : {
-
-    },
+    "Writing your question…" : {},
+    "Written answer" : {},
+    "You can write your answer tomorrow." : {},
     "You wrote “%@”. Correct: “%@”" : {
       "comment" : "Read by screen readers for one correction of a written answer: what the learner wrote, then the corrected passage.",
       "localizations" : {
@@ -464,14 +333,67 @@
     "Your answer" : {
       "comment" : "The box for a written answer"
     },
-    "Your answer isn’t saved yet" : {
-
+    "Your answer isn’t saved yet" : {},
+    "Your exam notice changed, so it’s out of your plan. Nothing was graded." : {},
+    "Your text" : {},
+    "%@ lines" : {
+      "comment" : "How many lines a written question asks for, such as 20–30 lines"
     },
-    "Your exam notice changed, so it’s out of your plan. Nothing was graded." : {
-
+    "%@ of %@ words" : {
+      "comment" : "An answer's words, of how many the exam asks for, such as 120 of 250+ words",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ of %2$@ words"
+          }
+        }
+      }
     },
-    "Your text" : {
-
+    "%@ words" : {
+      "comment" : "How many words a written question asks for, such as 100–150 words"
+    },
+    "0 of %@ lines" : {},
+    "about %@ of %@ lines" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "about %1$@ of %2$@ lines"
+          }
+        }
+      }
+    },
+    "about %@ of %@ lines · may not fit on paper" : {
+      "comment" : "The approximate line count of a written answer past its limit at a typical handwriting size; it's still graded in full, since small handwriting could fit it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "about %1$@ of %2$@ lines · may not fit on paper"
+          }
+        }
+      }
+    },
+    "about %@ of %@ lines · the end won’t be read" : {
+      "comment" : "The approximate line count of a written answer so far past its limit that no handwriting would fit it; the exam's graders won't read its end.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "about %1$@ of %2$@ lines · the end won’t be read"
+          }
+        }
+      }
+    },
+    "At least %lld lines" : {
+      "comment" : "The fewest lines a written question asks for"
+    },
+    "At least %lld words" : {
+      "comment" : "The fewest words a written question asks for"
+    },
+    "Up to %lld words" : {
+      "comment" : "A written question's word limit"
     }
   },
   "version" : "1.0"

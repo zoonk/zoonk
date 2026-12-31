@@ -31,6 +31,22 @@
         <item quantity="one">Up to %d line</item>
         <item quantity="other">Up to %d lines</item>
     </plurals>
+    <plurals name="essay_up_to_words">
+        <item quantity="one">Up to %d word</item>
+        <item quantity="other">Up to %d words</item>
+    </plurals>
+    <plurals name="essay_at_least_lines">
+        <item quantity="one">At least %d line</item>
+        <item quantity="other">At least %d lines</item>
+    </plurals>
+    <plurals name="essay_at_least_words">
+        <item quantity="one">At least %d word</item>
+        <item quantity="other">At least %d words</item>
+    </plurals>
+    <!-- How many lines a written question asks for, such as 20–30 lines. -->
+    <string name="essay_length_lines">%1$s lines</string>
+    <!-- How many words a written question asks for, such as 100–150 words. -->
+    <string name="essay_length_words">%1$s words</string>
     <string name="essay_points">%1$s points</string>
     <string name="essay_about_time">about %1$s</string>
     <string name="essay_support_text">Support text</string>
@@ -51,26 +67,16 @@
         <item quantity="one">%d word</item>
         <item quantity="other">%d words</item>
     </plurals>
-    <!-- How many handwritten lines the typed answer would take, of the question's limit, such as "about 23 of 30 lines". -->
-    <plurals name="essay_lines_used">
-        <item quantity="one">about %1$d of %2$d line</item>
-        <item quantity="other">about %1$d of %2$d lines</item>
-    </plurals>
+    <!-- An answer's words, of how many the exam asks for, such as "120 of 250+ words". -->
+    <string name="essay_words_used">%1$s of %2$s words</string>
+    <!-- How many handwritten lines the typed answer would take, of how many the exam asks for, such as "about 23 of 20–30 lines". -->
+    <string name="essay_lines_used">about %1$s of %2$s lines</string>
     <!-- An empty answer field's line count, against the question's limit. -->
-    <plurals name="essay_lines_empty">
-        <item quantity="one">0 of %1$d line</item>
-        <item quantity="other">0 of %1$d lines</item>
-    </plurals>
+    <string name="essay_lines_empty">0 of %1$s lines</string>
     <!-- The approximate line count of a written answer past its limit at a typical handwriting size; it's still graded in full, since small handwriting could fit it. -->
-    <plurals name="essay_lines_may_not_fit">
-        <item quantity="one">about %1$d of %2$d line · may not fit on paper</item>
-        <item quantity="other">about %1$d of %2$d lines · may not fit on paper</item>
-    </plurals>
+    <string name="essay_lines_may_not_fit">about %1$s of %2$s lines · may not fit on paper</string>
     <!-- The approximate line count of a written answer so far past its limit that no handwriting would fit it; the exam's graders won't read its end. -->
-    <plurals name="essay_lines_end_unread">
-        <item quantity="one">about %1$d of %2$d line · the end won’t be read</item>
-        <item quantity="other">about %1$d of %2$d lines · the end won’t be read</item>
-    </plurals>
+    <string name="essay_lines_end_unread">about %1$s of %2$s lines · the end won’t be read</string>
     <string name="essay_conflict_title">This answer changed on another device</string>
     <string name="essay_conflict_body">The version you choose will replace the other one.</string>
     <string name="essay_conflict_here">This device</string>

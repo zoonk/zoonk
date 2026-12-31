@@ -3,21 +3,22 @@
 import { MAX_ESSAY_CHARACTERS } from "@zoonk/core/exams/essays/essay-limits";
 import { type WritingPrompt } from "@zoonk/core/exams/essays/writing-contract";
 import { countWritingLines } from "@zoonk/core/exams/essays/writing-lines";
-import { Meter, MeterFill } from "@zoonk/ui/components/meter";
+import { Meter, MeterFill, MeterTick } from "@zoonk/ui/components/meter";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { cn } from "@zoonk/ui/lib/utils";
 import { countWords } from "@zoonk/utils/string";
 import { useExtracted, useFormatter } from "next-intl";
 import { useId } from "react";
 import { ESSAY_FIELD_CLASS } from "../essay/essay-labels";
+import { useWritingCount, useWritingLimits } from "./use-writing-length";
 
 const COUNT_CLASS = "font-mono text-xs tabular-nums";
 
 /**
- * "about 23 of 30 lines" under a meter that fills as the answer grows, warning once it's past the
- * limit; the words written where the question has no line limit. Kept in view while the answer is
- * written, since it says how much is left. `meter={false}` leaves the meter to a header that
- * already draws the task's own.
+ * "about 23 of 20–30 lines" under a meter that fills as the answer grows, with a tick at the exam's
+ * minimum, warning once it's past the line limit; the words written where the question has no
+ * length. Kept in view while the answer is written, since it says how much is left.
+ * `meter={false}` leaves the meter to a header that already draws the task's own.
  */
 export function WritingLineCount({
   className,
@@ -33,14 +34,10 @@ export function WritingLineCount({
   writing: WritingPrompt;
 }) {
   const t = useExtracted();
-
-  if (writing.lines === null) {
-    return (
-      <p className={cn(COUNT_CLASS, "text-muted-foreground", className)} id={id}>
-        {t("{count, plural, one {# word} other {# words}}", { count: countWords(text) })}
-      </p>
-    );
-  }
+  const formatLimits = useWritingLimits();
+  const formatCount = useWritingCount();
+  const length = writing.answerLength;
+  const unit = length?.unit ?? "words";
 
   const { estimatedLines, ignoredFrom } = countWritingLines({
     charactersPerLine: writing.charactersPerLine,
@@ -49,14 +46,16 @@ export function WritingLineCount({
     text,
   });
 
-  const used = text.trim() ? estimatedLines : 0;
-  const over = used > writing.lines;
-  const values = { lines: String(writing.lines), used: String(used) };
+  const usedLines = text.trim() ? estimatedLines : 0;
+  const used = unit === "lines" ? usedLines : countWords(text);
+  const over = writing.lines !== null && usedLines > writing.lines;
 
   const countLine = () => {
-    if (used === 0) {
-      return t("0 of {lines} lines", { lines: values.lines });
+    if (!over || !length) {
+      return formatCount({ length, unit, used });
     }
+
+    const values = { lines: formatLimits(length), used: String(used) };
 
     if (ignoredFrom !== null) {
       return t({
@@ -67,23 +66,25 @@ export function WritingLineCount({
       });
     }
 
-    return over
-      ? t({
-          description:
-            "The approximate line count of a written answer past its limit at a typical handwriting size; it's still graded in full, since small handwriting could fit it.",
-          message: "about {used} of {lines} lines · may not fit on paper",
-          values,
-        })
-      : t("about {used} of {lines} lines", values);
+    return t({
+      description:
+        "The approximate line count of a written answer past its limit at a typical handwriting size; it's still graded in full, since small handwriting could fit it.",
+      message: "about {used} of {lines} lines · may not fit on paper",
+      values,
+    });
   };
+
+  // A minimum with no maximum would draw a full bar for an answer that has only begun.
+  const max = length?.max ?? null;
+  const isDrawn = meter && max !== null;
 
   const count = (
     <p
-      aria-live="polite"
+      aria-live={unit === "lines" ? "polite" : undefined}
       className={cn(
         COUNT_CLASS,
         over ? "text-warning-text" : "text-muted-foreground",
-        !meter && className,
+        !isDrawn && className,
       )}
       id={id}
     >
@@ -91,15 +92,18 @@ export function WritingLineCount({
     </p>
   );
 
-  if (!meter) {
+  if (!isDrawn) {
     return count;
   }
 
   return (
     <div className={cn("flex flex-col gap-1.5", className)} data-slot="writing-line-count">
-      <Meter className="h-1">
-        <MeterFill className={over ? "bg-warning" : "bg-success"} share={used / writing.lines} />
-      </Meter>
+      <div className="relative">
+        <Meter className="h-1">
+          <MeterFill className={over ? "bg-warning" : "bg-success"} share={used / max} />
+        </Meter>
+        {length?.min && <MeterTick share={length.min / max} />}
+      </div>
       {count}
     </div>
   );

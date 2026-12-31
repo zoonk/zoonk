@@ -302,6 +302,11 @@ msgctxt "4kpEa_"
 msgid "Exam day: about {arg1}"
 msgstr "Día del examen: aproximadamente {arg1}"
 
+#. The fewest lines a written question asks for
+msgctxt "4mpJXY"
+msgid "At least {arg1} lines"
+msgstr "Al menos {arg1} líneas"
+
 msgctxt "4pq4tQ"
 msgid "{arg1} study days in the past {arg2} months"
 msgstr "{arg1} días de estudio en los últimos {arg2} meses"
@@ -1018,6 +1023,11 @@ msgctxt "Jjcds_"
 msgid "Manage in App Store"
 msgstr "Administrar en el App Store"
 
+#. A written question's word limit
+msgctxt "K-n8Mq"
+msgid "Up to {arg1} words"
+msgstr "Hasta {arg1} palabras"
+
 #. Shown for a subject the learner's plan doesn't have
 msgctxt "K4yXmH"
 msgid "This subject isn’t in your plan"
@@ -1065,11 +1075,6 @@ msgstr "No es así: {arg1}"
 msgctxt "Kd5yQk"
 msgid "Then: {arg1}"
 msgstr "Después: {arg1}"
-
-#. How many handwritten lines the typed answer would take, of the question's limit, such as "about 23 of 30 lines".
-msgctxt "KiVjR7"
-msgid "{count, plural, one {about {arg1} of {arg2} line} other {about {arg1} of {arg2} lines}}"
-msgstr "{count, plural, one {aproximadamente {arg1} de {arg2} línea} many {aproximadamente {arg1} de {arg2} líneas} other {aproximadamente {arg1} de {arg2} líneas}}"
 
 #. What screen readers say for a row's Try again, naming its chapter.
 msgctxt "KmaECb"
@@ -1742,11 +1747,6 @@ msgctxt "Xq36y9"
 msgid "Zoonk saves the mind maps you choose to your photos."
 msgstr "Zoonk guarda en tus fotos los mapas mentales que elijas."
 
-#. The approximate line count of a written answer past its limit at a typical handwriting size; it's still graded in full, since small handwriting could fit it.
-msgctxt "Xq4oOc"
-msgid "{count, plural, one {about {arg1} of {arg2} line · may not fit on paper} other {about {arg1} of {arg2} lines · may not fit on paper}}"
-msgstr "{count, plural, one {aproximadamente {arg1} de {arg2} línea · quizá no quepa en el papel} many {aproximadamente {arg1} de {arg2} líneas · quizá no quepa en el papel} other {aproximadamente {arg1} de {arg2} líneas · quizá no quepa en el papel}}"
-
 #. Spoken label of the toolbar button shown when the learner's goals didn't load
 msgctxt "XwHqEc"
 msgid "Your goals didn’t load. Try again"
@@ -2335,10 +2335,10 @@ msgctxt "h81X5N"
 msgid "{arg1} with {count, plural, one {{arg2} place} other {{arg2} places}} to explore: {arg3}."
 msgstr "{arg1} con {count, plural, one {{arg2} lugar} other {{arg2} lugares}} para explorar: {arg3}."
 
-#. The approximate line count of a written answer so far past its limit that no handwriting would fit it; the exam's graders won't read its end.
-msgctxt "hQgTIk"
-msgid "{count, plural, one {about {arg1} of {arg2} line · the end won’t be read} other {about {arg1} of {arg2} lines · the end won’t be read}}"
-msgstr "{count, plural, one {aproximadamente {arg1} de {arg2} línea · el final no se leerá} many {aproximadamente {arg1} de {arg2} líneas · el final no se leerá} other {aproximadamente {arg1} de {arg2} líneas · el final no se leerá}}"
+#. The fewest words a written question asks for
+msgctxt "hVdUMH"
+msgid "At least {arg1} words"
+msgstr "Al menos {arg1} palabras"
 
 #. Learn failed to load
 msgctxt "hZQV4m"
@@ -2787,11 +2787,6 @@ msgstr "Presiona Grabar y permite el acceso al micrófono."
 msgctxt "u9IKd8"
 msgid "Ask {arg1} about this task"
 msgstr "Preguntarle a {arg1} sobre esta tarea"
-
-#. An empty answer field's line count, against the question's limit.
-msgctxt "uFGOyt"
-msgid "{count, plural, one {0 of # line} other {0 of # lines}}"
-msgstr "{count, plural, one {0 de # línea} many {0 de # líneas} other {0 de # líneas}}"
 
 msgctxt "uHpakq"
 msgid "Review done"

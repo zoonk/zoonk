@@ -98,3 +98,10 @@ export const writingFeedbackSchema = z.object({
     .optional()
     .describe("The exam's rule that gives this answer a zero, in the notice's words"),
 });
+
+export const writingProgressSchema = z
+  .object({ fixed: z.array(z.string()), persists: z.array(z.string()) })
+  .nullable()
+  .describe(
+    "What this answer changed since the version just before it on the same block: `fixed`, the criteria whose level rose or whose fewest points pass that version's most; `persists`, the criterion that version's step worked on, where it isn't better. Null when there's no earlier version or nothing to say.",
+  );
