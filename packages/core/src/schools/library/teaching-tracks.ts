@@ -7,6 +7,7 @@ import { type LibraryItem, type ListedItem } from "./library-contract";
 import { type SearchedItem, listOwnItem, listOwnItems } from "./list-own-items";
 import { listOwnLessons } from "./own-lessons";
 import { getSharedItem, listGradeItems } from "./shared-items";
+import { pictureOwnTopics } from "./topic-pictures";
 
 /** A school's own curriculum, in the shape a list of everyone's has. Nobody has written from one. */
 function pickOwnItems({
@@ -15,7 +16,7 @@ function pickOwnItems({
 }: {
   items: readonly SearchedItem[];
   track: TeachingTrack;
-}): ListedItem[] {
+}): (Omit<ListedItem, "picture"> & { picture: string | null })[] {
   return items
     .filter(
       (item) =>
@@ -24,12 +25,13 @@ function pickOwnItems({
         item.grades.includes(gradeKey) &&
         item.subjects.includes(subjectKey),
     )
-    .map(({ code, id, shortTitle, text }) => ({
+    .map(({ code, id, picture, shortTitle, text }) => ({
       code,
       credit: null,
       id,
       isWriting: false,
       isWritten: false,
+      picture,
       skillIds: [],
       title: getTopicTitle({ code, hidesText: false, shortTitle, text }),
     }));
@@ -78,7 +80,10 @@ export async function listTrackItems(track: TeachingTrack): Promise<ListedItem[]
   }
 
   const shared = await listGradeItems({ curriculum, gradeKey, subjectKey });
-  return shared.length > 0 ? shared : pickOwnItems({ items: await readOwnItems(schoolId), track });
+
+  return shared.length > 0
+    ? shared
+    : pictureOwnTopics(pickOwnItems({ items: await readOwnItems(schoolId), track }));
 }
 
 export async function readLibraryItem({
@@ -98,8 +103,13 @@ export async function readLibraryItem({
     return answer;
   }
 
-  const item = shared ?? answer.data.item;
-  return item ? { data: item, status: "ready" } : { status: "notFound" };
+  if (shared) {
+    return { data: shared, status: "ready" };
+  }
+
+  const { item, picture } = answer.data;
+  const [own] = await pictureOwnTopics(item ? [{ ...item, picture }] : []);
+  return own ? { data: own, status: "ready" } : { status: "notFound" };
 }
 
 /** The same for an action, about one class of theirs. */

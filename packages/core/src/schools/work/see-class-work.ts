@@ -128,6 +128,7 @@ export const seeClassWork = defineSchoolRead({
           lessonId: row.lessonId,
           of: present.length,
           opensOn: findOpensOn(row, school.timeZone),
+          picture: null,
           subjectKey: own.find(({ id }) => id === row.classSubjectId)?.subjectKey ?? "",
           title: row.title ?? "",
           toCheck: states.filter((state) => state === "toCheck").length,
@@ -205,7 +206,7 @@ export const seeAssignment = defineSchoolRead({
   area: "work",
   complete: async (seen) => {
     const [named, [lesson]] = await Promise.all([nameCourse(seen), nameLessons([seen])]);
-    return { ...named, title: lesson?.title ?? "" };
+    return { ...named, picture: lesson?.picture ?? null, title: lesson?.title ?? "" };
   },
   input: z.strictObject({ assignmentId: uuidSchema() }),
   name: "seeAssignment",
@@ -286,6 +287,7 @@ export const seeAssignment = defineSchoolRead({
       mayCheck,
       mayHandInFor: mayCheck && task !== null,
       mayShow: mayGoTogether({ may, row, school, year }),
+      picture: null,
       prompt: task?.prompt ?? null,
       stuck: findStuck({ texts, works }),
       students: inClass

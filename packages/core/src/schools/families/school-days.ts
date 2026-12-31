@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { type CalendarDay } from "../places/calendar";
 import { hasClasses } from "../places/cycle";
 import { localizedSchema } from "../places/place-schema";
@@ -11,6 +12,8 @@ export const comingSchema = z.object({
   name: localizedSchema.nullable(),
   /** The day it opens, for a test that stays open until `day`. Null for anything else. */
   opensOn: z.iso.date().nullable(),
+  /** The lesson's. Null for anything else, which goes by its kind's. */
+  picture: lessonIconSchema,
   title: z.string().nullable(),
 });
 
@@ -39,6 +42,7 @@ export function listSchoolDays({
                 lessonId: null,
                 name: holiday,
                 opensOn: null,
+                picture: null,
                 title,
               },
             ]
@@ -49,6 +53,7 @@ export function listSchoolDays({
           lessonId: null,
           name: null,
           opensOn: null,
+          picture: null,
           title: event,
         })),
       ];

@@ -1,13 +1,15 @@
 import "server-only";
 import { toIdKey } from "../../library/_utils/shared-rows";
+import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
 import { type SchoolAnswer } from "../access/school-answer";
 import { buildItemIndex, findItems } from "../curricula/find-items";
 import { listPlaceCurricula } from "../curricula/shared-curricula";
 import { getTopicTitle } from "../curricula/topic-title";
 import { type Credit } from "./library-contract";
 import { getSharedIndexes } from "./search-library";
-import { listWrittenItems } from "./shared-items";
+import { listItemNames, listWrittenItems } from "./shared-items";
 import { readOwnItems, readTracks } from "./teaching-tracks";
+import { pictureOwnTopics } from "./topic-pictures";
 
 const MOST_FOUND = 12;
 
@@ -28,6 +30,7 @@ export type FoundItem = {
   id: string;
   /** An exam's code is never written itself: it opens the topics it asks about. */
   isWritten: boolean;
+  picture: LessonIcon | null;
   title: string;
 };
 
@@ -85,7 +88,19 @@ export async function findInLibrary({
   ).flat();
 
   const found = [...new Map(turns.map((item) => [item.id, item])).values()].slice(0, most);
-  const written = new Set(await listWrittenItems(toIdKey(found.map(({ id }) => id))));
+  const foundIds = toIdKey(found.map(({ id }) => id));
+
+  const ownIds = new Set(own.map(({ id }) => id));
+
+  const [writtenIds, shownShared, shownOwn] = await Promise.all([
+    listWrittenItems(foundIds),
+    listItemNames(foundIds),
+    pictureOwnTopics(found.filter(({ id }) => ownIds.has(id))),
+  ]);
+
+  const topics = [...shownShared, ...shownOwn];
+
+  const written = new Set(writtenIds);
   const isMixed = new Set(found.map(({ grades }) => grades.join(" "))).size > 1;
 
   return {
@@ -120,6 +135,7 @@ export async function findInLibrary({
         gradeKey: isMixed ? (grades[0] ?? null) : null,
         id,
         isWritten: isExam || written.has(id),
+        picture: topics.find((topic) => topic.id === id)?.picture ?? null,
         title: getTopicTitle({ code, hidesText, shortTitle, text }),
       }),
     ),

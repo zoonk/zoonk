@@ -2,7 +2,9 @@ import { sql } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { getSkillNameRows } from "../../library/_utils/shared-rows";
+import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
+import { listSkillPictures } from "../../library/skills/list-skill-pictures";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
@@ -32,8 +34,8 @@ const learningSchema = z.object({
     .nullable(),
   /** By person, the skills they need a hand with. Nobody else is here. */
   needs: z.record(z.string(), z.array(z.string())),
-  /** The skills of the unit the class is in, in the order it met them. */
-  skills: z.array(z.object({ id: z.string(), name: z.string() })),
+  /** The skills of the unit the class is in, in the order it met them, each with the picture of a lesson that teaches it. */
+  skills: z.array(z.object({ id: z.string(), name: z.string(), picture: lessonIconSchema })),
 });
 
 async function listUnitSkills({
@@ -152,9 +154,23 @@ async function readHelped({
 export const seeClassLearning = defineSchoolRead({
   area: "learning",
   complete: async ({ skills, ...learning }) => {
-    const rows = await getSkillNameRows(skills.map(({ id }) => id));
+    const ids = skills.map(({ id }) => id);
+
+    const [rows, pictures] = await Promise.all([
+      getSkillNameRows(ids),
+      listSkillPictures(toIdKey(ids)),
+    ]);
+
     const names = new Map(rows.map(({ id, name }) => [id, name]));
-    return { ...learning, skills: skills.map(({ id }) => ({ id, name: names.get(id) ?? "" })) };
+
+    return {
+      ...learning,
+      skills: ids.map((id) => ({
+        id,
+        name: names.get(id) ?? "",
+        picture: pictures.get(id) ?? null,
+      })),
+    };
   },
   input: z.strictObject({ classSubjectId: uuidSchema() }),
   isOnPhone: true,
@@ -234,7 +250,7 @@ export const seeClassLearning = defineSchoolRead({
           own.map(({ skillId }) => skillId),
         ]),
       ),
-      skills: skillIds.map((id) => ({ id, name: "" })),
+      skills: skillIds.map((id) => ({ id, name: "", picture: null })),
     };
   },
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
