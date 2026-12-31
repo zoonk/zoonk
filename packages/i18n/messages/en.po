@@ -107,6 +107,11 @@ msgctxt "0qO9GT"
 msgid "topic to go"
 msgstr "topic to go"
 
+#. The same line where no Subscribe button is beside it.
+msgctxt "0sXB90"
+msgid "Pause a goal in its full plan, or subscribe to study more at once."
+msgstr "Pause a goal in its full plan, or subscribe to study more at once."
+
 msgctxt "0xaxwl"
 msgid "answered"
 msgstr "answered"
@@ -1397,11 +1402,6 @@ msgctxt "R9pUqj"
 msgid "Choose a mock exam"
 msgstr "Choose a mock exam"
 
-#. The same line where no Subscribe button is beside it.
-msgctxt "RCWm71"
-msgid "Pause one in All stages, or subscribe to study more at once."
-msgstr "Pause one in All stages, or subscribe to study more at once."
-
 #. Recovery guidance when catalog content is temporarily unavailable.
 msgctxt "Ra9Wzu"
 msgid "Please try again in a moment."
@@ -1975,10 +1975,6 @@ msgstr "Adding photo…"
 msgctxt "bV0q3m"
 msgid "Go to the Trickster"
 msgstr "Go to the Trickster"
-
-msgctxt "bYh-QP"
-msgid "Archived goals leave Learn and All stages. What you learned stays in your progress."
-msgstr "Archived goals leave Learn and All stages. What you learned stays in your progress."
 
 #. Under “Your purchase went through”: Zoonk couldn't record the purchase yet, whether the connection or Zoonk failed, and retries when the app is opened again
 msgctxt "ba9-H7"

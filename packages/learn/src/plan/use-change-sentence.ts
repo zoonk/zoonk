@@ -122,7 +122,7 @@ export function useChangeWords() {
   };
 }
 
-/** On All stages, whose changes follow its own exam document. */
+/** On Full plan, whose changes follow its own exam document. */
 export function usePlanChangeSentence() {
   const { plan } = usePlanScreen();
   const words = useChangeWords();

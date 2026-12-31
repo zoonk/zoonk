@@ -1419,9 +1419,9 @@ msgstr "Esta página não existe"
 #: src/plan/stages-page.tsx
 #: src/plan/subject-data.tsx
 #: src/plan/subject-page.tsx
-msgctxt "1dhGuO"
-msgid "All stages"
-msgstr "Todas as fases"
+msgctxt "JKwQVq"
+msgid "Full plan"
+msgstr "Plano completo"
 
 #: src/components/learn/upload-request-client.tsx
 msgctxt "Hv1OVQ"

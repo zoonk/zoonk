@@ -89,7 +89,7 @@ export function UnitBar({ backHref, view }: { backHref: string; view: LanguageUn
   const t = useExtracted();
 
   return (
-    <LearnPageBar back={{ href: backHref, label: t("All stages") }} title={view.unit.title}>
+    <LearnPageBar back={{ href: backHref, label: t("Full plan") }} title={view.unit.title}>
       <ContentFeedbackMenu
         label={t("Unit options")}
         screen="unit"

@@ -15,7 +15,7 @@ import { type RevealedPlan } from "../onboarding-actions";
 
 type RevealedStages = RevealedPlan["plan"]["stages"];
 
-/** A plan just made, drawn as All stages draws it every day. Nothing opens from here: Start does. */
+/** A plan just made, drawn as Full plan draws it every day. Nothing opens from here: Start does. */
 export function RevealPathParts({ stages }: { stages: RevealedStages }) {
   return <StagesPreview stages={toPreviewStages(stages)} />;
 }

@@ -76856,7 +76856,7 @@
                     "planned",
                     "notPlanned"
                   ],
-                  "description": "Whether the lesson counts in All stages' unit row."
+                  "description": "Whether the lesson counts in Full plan's unit row."
                 },
                 "state": {
                   "type": "string",

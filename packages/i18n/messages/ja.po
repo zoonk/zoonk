@@ -107,6 +107,11 @@ msgctxt "0qO9GT"
 msgid "topic to go"
 msgstr "残りのトピック"
 
+#. The same line where no Subscribe button is beside it.
+msgctxt "0sXB90"
+msgid "Pause a goal in its full plan, or subscribe to study more at once."
+msgstr "「学習計画全体」で目標を1つ一時停止するか、サブスクリプションに登録すると、同時にもっと学習できます。"
+
 msgctxt "0xaxwl"
 msgid "answered"
 msgstr "回答済み"
@@ -1397,11 +1402,6 @@ msgctxt "R9pUqj"
 msgid "Choose a mock exam"
 msgstr "模試を選ぶ"
 
-#. The same line where no Subscribe button is beside it.
-msgctxt "RCWm71"
-msgid "Pause one in All stages, or subscribe to study more at once."
-msgstr "「すべてのフェーズ」で1つを一時停止するか、サブスクリプションに登録して同時にもっと学習しましょう。"
-
 #. Recovery guidance when catalog content is temporarily unavailable.
 msgctxt "Ra9Wzu"
 msgid "Please try again in a moment."
@@ -1975,10 +1975,6 @@ msgstr "写真を追加しています…"
 msgctxt "bV0q3m"
 msgid "Go to the Trickster"
 msgstr "トリックスターに挑戦する"
-
-msgctxt "bYh-QP"
-msgid "Archived goals leave Learn and All stages. What you learned stays in your progress."
-msgstr "アーカイブした目標は「学ぶ」と「すべてのフェーズ」に表示されなくなります。学んだ内容は進捗に残ります。"
 
 #. Under “Your purchase went through”: Zoonk couldn't record the purchase yet, whether the connection or Zoonk failed, and retries when the app is opened again
 msgctxt "ba9-H7"

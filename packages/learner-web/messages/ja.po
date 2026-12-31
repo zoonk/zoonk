@@ -1419,9 +1419,9 @@ msgstr "このページはありません"
 #: src/plan/stages-page.tsx
 #: src/plan/subject-data.tsx
 #: src/plan/subject-page.tsx
-msgctxt "1dhGuO"
-msgid "All stages"
-msgstr "すべてのフェーズ"
+msgctxt "JKwQVq"
+msgid "Full plan"
+msgstr "学習計画全体"
 
 #: src/components/learn/upload-request-client.tsx
 msgctxt "Hv1OVQ"

@@ -4,7 +4,7 @@ import { type PlanWatch } from "@zoonk/core/plans/plan-changed-since-contract";
 import { useRouter } from "../../i18n/navigation";
 import { hasPlanChangedAction } from "./plan-changes-action";
 
-/** Asking what changed costs a few small queries, where reading All stages or Learn costs a couple hundred. */
+/** Asking what changed costs a few small queries, where reading Full plan or Learn costs a couple hundred. */
 export function useRefreshOnPlanChange({
   goalId,
   readAt,

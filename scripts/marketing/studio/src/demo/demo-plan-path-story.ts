@@ -12,7 +12,7 @@ const LESSONS = 3;
 /** Three stages and the fight after them are won, and one lesson of the next stage is done. */
 const HERE = 3;
 
-/** The course about light as someone partway through it sees it on All stages. */
+/** The course about light as someone partway through it sees it on Full plan. */
 export async function getPathStages(): Promise<StageRow[]> {
   const { topic } = getLocaleExampleSet(await getAppLocale());
 

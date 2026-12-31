@@ -13,7 +13,7 @@ import { WEB_ONBOARDING_ACTIONS } from "../onboarding/onboarding-client-actions"
 type PlanRevealProps = React.ComponentProps<typeof PlanReveal>;
 
 /**
- * Learn and All stages while the plan waits to be shown: the plan's reveal itself, in the tab's frame, so
+ * Learn and Full plan while the plan waits to be shown: the plan's reveal itself, in the tab's frame, so
  * the first lesson is one press away. Starting ends the reveal.
  */
 export function GoalReveal({

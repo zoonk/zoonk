@@ -4,7 +4,7 @@ Every app page is one of these templates, built from the kit in `packages/learn/
 
 ## Tab root and section hub
 
-Practice and the buddy; Settings and Statistics: `Page` > `PageHeader` with the page's name as its title (`PageTitle`), nothing over it, and at most one line under it (`PageSubtitle`). A tab root has no bar of its own, so its own actions end its title row in the small size (the buddy's "…"), and the main action is in the bottom bar. Learn is the one tab root drawn its own way ([Learn and All stages](learn.md)).
+Practice and the buddy; Settings and Statistics: `Page` > `PageHeader` with the page's name as its title (`PageTitle`), nothing over it, and at most one line under it (`PageSubtitle`). A tab root has no bar of its own, so its own actions end its title row in the small size (the buddy's "…"), and the main action is in the bottom bar. Learn is the one tab root drawn its own way ([Learn and Full plan](learn.md)).
 
 - **Practice** is a plain list of what there is to go back over, each row with how much its page holds (a mock exam with its real length) and only when it applies. It's the one place the Mistakes notebook shows a count. On a computer the sidebar lists the same pages.
 
@@ -13,7 +13,7 @@ Practice and the buddy; Settings and Statistics: `Page` > `PageHeader` with the 
 A subject, a chapter, a unit, the exam, the Mistakes notebook, as Linear's issue view: `DetailLayout` with its bar, whose back link names what the page belongs to, then `DetailHero`: `DetailTitle` with nothing over it, and `DetailFacts`, one line of facts with the progress in it ("4 lessons · 26 min · 50% done"). The page's "…" is the last of its bar's actions (`ContentFeedbackMenu`) and nothing sits beside the name. The one main action ("Continue" or "Start") is in the bottom bar (`DetailContinueLink`); progress never goes inside the button. The sections follow flat on the page, and the page's properties (`DetailAsideSection`, `DetailProperties`: progress, details, practice, "Also") sit in the aside.
 
 - **A subject's page** answers "how far am I, what's next, and is all of it covered?": its name as the exam's official guide writes it, its facts (area or source, weight on the exam, topics, chapters, percent done), its chapters with the next one marked, the exam's topics as the guide's own outline (each ticked and opening to the chapters that teach it, "Asked a lot" only when past exams set some apart, with its source behind the label), and in its aside its measure, facts, mind maps and "Ask {buddy} about this subject". A subject left out of the plan is marked "Not in your plan", and why opens from the mark. An exam subject the goal still counts keeps its preparation, muted, so the goal's number reads as the subjects it lists; one the learner took out shows none.
-- **A chapter's page** lists lessons in plan order, with each fight where it comes, and an instrument's practice, drawn as in All stages.
+- **A chapter's page** lists lessons in plan order, with each fight where it comes, and an instrument's practice, drawn as in Full plan.
 - The exam's main action is "New mock"; the notebook's is "Practice mistakes" ([study pages](study-pages.md)).
 
 ## Section page

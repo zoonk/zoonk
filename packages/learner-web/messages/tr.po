@@ -1419,9 +1419,9 @@ msgstr "Bu sayfa bulunamadı"
 #: src/plan/stages-page.tsx
 #: src/plan/subject-data.tsx
 #: src/plan/subject-page.tsx
-msgctxt "1dhGuO"
-msgid "All stages"
-msgstr "Tüm aşamalar"
+msgctxt "JKwQVq"
+msgid "Full plan"
+msgstr "Tüm plan"
 
 #: src/components/learn/upload-request-client.tsx
 msgctxt "Hv1OVQ"

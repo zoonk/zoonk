@@ -42,7 +42,7 @@ async function loadFocusAreas(goalId: string): Promise<unknown> {
   return isJsonObject(plan.settings) ? (plan.settings.focusAreas ?? []) : null;
 }
 
-test.describe("All stages", () => {
+test.describe("Full plan", () => {
   test("a ready plan nobody started yet starts from here", async ({ browser }) => {
     const { goal, lesson, user } = await createStudySet({
       goal: { details: { answered: [...ANSWERED, "placement"] }, planRevealedAt: null },
