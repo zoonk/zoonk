@@ -7,6 +7,8 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { findOwnedMock } from "../exams/mocks/_utils/owned-mock";
+import { buildMockView } from "../exams/mocks/get-mock";
 import { mockConditionsSchema, mockResultSchema } from "../exams/mocks/mock-contract";
 import { PLAN_SHOWN } from "../learner/_test-utils/exam-test-goal";
 import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
@@ -304,6 +306,22 @@ describe("path mock recovery", () => {
     expect(new Set(mockResultSchema.parse(result).movedTopics)).toStrictEqual(
       new Set([known.name, missed.name]),
     );
+  });
+
+  it("names what moved whenever a view says the plan has followed, even one begun before it did", async () => {
+    const { fixture, known, missed, mock } = await relearnSetup();
+    const found = await findOwnedMock(mock.id);
+
+    if (found.status !== "ready" || !found.owned.mock) {
+      throw new Error("Expected the learner's mock");
+    }
+
+    const { owned } = found;
+    await catchUpMockReplan({ goalId: fixture.goal.id, userId: fixture.goal.userId });
+    const view = await buildMockView({ blockId: mock.id, mock: found.owned.mock, owned });
+
+    expect(view.settling).toBe(false);
+    expect(new Set(view.result?.movedTopics)).toStrictEqual(new Set([known.name, missed.name]));
   });
 
   it("leaves a topic known when the mock's question on it was left blank", async () => {

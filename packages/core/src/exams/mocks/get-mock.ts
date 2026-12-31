@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { getLearnerScope } from "../../learner/_utils/learner-scope";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { type PassMarks, getPassMarks } from "../../library/exams/pass-marks";
@@ -30,7 +30,12 @@ import { type KnownMockReads, loadFinished, loadMockAreas } from "./_utils/mock-
 import { type MockSitting, type OwnedMock, findOwnedMock } from "./_utils/owned-mock";
 import { readMockSizeSource } from "./_utils/read-mock-structure";
 import { MOCK_CHECKLIST } from "./mock-checklist";
-import { type MockConditions, type MockResult, type MockView } from "./mock-contract";
+import {
+  type MockConditions,
+  type MockResult,
+  type MockView,
+  readStoredMockResult,
+} from "./mock-contract";
 import { type MockTypedPart, listSatMockLeftOut } from "./mock-left-out";
 import { getMockDays } from "./mock-plan";
 import { nameMockResult, nameMockShape } from "./mock-result-names";
@@ -51,16 +56,41 @@ async function getMockNumber(owned: OwnedMock): Promise<number> {
   return earlier + 1;
 }
 
-/** The plan follows a mock right after it settles, and its result says what that moved. */
-async function isPlanFollowing({ goal, userId }: OwnedMock): Promise<boolean> {
-  const owed = goal
-    ? await db.query.followUps.findFirst({
-        columns: { id: true },
-        where: { failedAt: { isNull: true }, key: goal.id, kind: "catchUpMockReplan", userId },
-      })
-    : null;
+/**
+ * The plan follows a mock right after it settles, then its result says what that moved. One query
+ * reads both, or a view could say the plan has followed and leave out what it moved.
+ */
+async function loadPlanFollowing({
+  goal,
+  mock,
+  userId,
+}: OwnedMock & { mock: MockSitting }): Promise<{
+  isFollowing: boolean;
+  moved: Pick<MockResult, "movedTopics">;
+}> {
+  if (!goal || mock.status !== "finished") {
+    return { isFollowing: false, moved: {} };
+  }
 
-  return Boolean(owed);
+  const row = await db.query.mockExams.findFirst({
+    columns: { result: true },
+    extras: {
+      owed: () =>
+        db.$count(
+          tables.followUps,
+          matching.followUps({
+            failedAt: { isNull: true },
+            key: goal.id,
+            kind: "catchUpMockReplan",
+            userId,
+          }),
+        ),
+    },
+    where: { id: mock.id },
+  });
+
+  const movedTopics = readStoredMockResult(row?.result)?.movedTopics;
+  return { isFollowing: (row?.owed ?? 0) > 0, moved: movedTopics ? { movedTopics } : {} };
 }
 
 function getStatus(mock: MockSitting): MockView["status"] {
@@ -212,7 +242,7 @@ export async function buildMockView({
     missionMoment,
     moments,
     week,
-    planFollowing,
+    plan,
   ] = await Promise.all([
     loadAreaParts({ breakUntil, known, owned, running }),
     getMockNumber(owned),
@@ -223,7 +253,7 @@ export async function buildMockView({
       ? loadResultMoments(owned.userId, prefersGlasses(mock.result, "goggles"))
       : NO_RESULT_MOMENTS,
     loadMockWeek(mock),
-    mock.status === "finished" ? isPlanFollowing(owned) : false,
+    loadPlanFollowing(owned),
   ]);
 
   const names = sharedWrittenNames({ day: conditions.day, structure: owned.structure });
@@ -253,7 +283,13 @@ export async function buildMockView({
     purpose: conditions.purpose,
     questions: conditions.sections.reduce((sum, section) => sum + section.questions, 0),
     reached: finished.reached,
-    ...presentResult({ colorFor, nameOf, owned, result: finished.result, writtenName }),
+    ...presentResult({
+      colorFor,
+      nameOf,
+      owned,
+      result: finished.result && { ...finished.result, ...plan.moved },
+      writtenName,
+    }),
     reusedQuestions: conditions.reused,
     review: finished.review,
     scoring: conditions.scoring,
@@ -264,7 +300,7 @@ export async function buildMockView({
       finished: isHandedIn(mock),
       writtenName,
     }),
-    settling: mock.status === "handedIn" || planFollowing,
+    settling: mock.status === "handedIn" || plan.isFollowing,
     shape: nameMockShape(conditions.shape, nameOf),
     speaking,
     startTime: conditions.startTime,
