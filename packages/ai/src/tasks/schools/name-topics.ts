@@ -9,8 +9,12 @@ import { runObjectTask } from "../_utils/run-object-task";
 import template from "./name-topics.prompt.md";
 import { TOPIC_PICTURES } from "./topic-pictures";
 
-const defaultModel = "openai/gpt-6-luna";
-const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;
+/**
+ * On the sixty topics of the `name-topics` eval (31 Dec 2026) Haiku kept to the list of pictures and to what tells
+ * neighbors apart. Luna, at a third of the cost, named pictures that aren't on the list for one topic in five.
+ */
+const defaultModel = "anthropic/claude-haiku-5.5";
+const fallbackModels = ["openai/gpt-6-luna"] as const;
 
 /** What one call names: enough neighbors to tell apart, and few enough to answer them all. */
 export const TOPICS_A_CALL = 40;
@@ -61,7 +65,7 @@ export async function nameTopics({
   analytics,
   language,
   model = defaultModel,
-  reasoning = "none",
+  reasoning = "low",
   topics,
   useFallback = true,
 }: NameTopicsParams) {
