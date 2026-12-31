@@ -3,7 +3,7 @@ import { WaitingPage } from "@/components/app/waiting-page";
 import { readClassSetup } from "@/components/classes/read-class-setup";
 import { Timetable } from "@/components/classes/timetable";
 import { toClassView } from "@/components/classes/to-class-view";
-import { getClassPath, getTimetablePath } from "@/lib/school-paths";
+import { getClassSetupPath, getTimetablePath } from "@/lib/class-paths";
 import { getSignedInPerson } from "@/lib/signed-in-person";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -15,7 +15,7 @@ type Params = Pick<PageProps<"/[lang]/classes/[classId]/timetable">, "params">;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("Timetable") };
+  return { title: t({ description: "When a class has its lessons.", message: "Hours" }) };
 }
 
 async function ClassTimetable({ params }: Params) {
@@ -33,9 +33,8 @@ async function ClassTimetable({ params }: Params) {
 
   return (
     <PlaceChildPage
-      back={{ href: getClassPath(classId), label: setup.name }}
-      subtitle={setup.name}
-      title={t("Timetable")}
+      back={{ href: getClassSetupPath(classId), label: setup.name }}
+      title={t({ description: "When a class has its lessons.", message: "Hours" })}
     >
       <Timetable schoolClass={toClassView({ language, setup })} />
     </PlaceChildPage>

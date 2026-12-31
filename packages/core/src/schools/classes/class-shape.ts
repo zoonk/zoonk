@@ -23,6 +23,15 @@ export const subjectGradesSchema = z.array(
     curriculum: z.string().optional().describe("The publisher's id of an official curriculum"),
     gift: uuidSchema().optional().describe("The press that added the course, which Undo names"),
     grade: z.string(),
+    language: z
+      .strictObject({
+        check: z.boolean(),
+        from: z.string(),
+        stage: z.literal("youngTeens").nullable(),
+        suggest: z.int().optional(),
+        to: z.string(),
+      })
+      .optional(),
   }),
 );
 export type SubjectGrades = z.infer<typeof subjectGradesSchema>;

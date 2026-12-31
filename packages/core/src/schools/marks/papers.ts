@@ -1,13 +1,14 @@
-import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import "server-only";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { nameCourses } from "../classes/name-courses";
+import { isForGrownUps } from "../places/grown-ups";
 import { holdYearEnds } from "./hold-class-year";
 import { isTermClosed, saveResult } from "./hold-subject";
 import { type SavedYear, readYearEnds, toClosedYear } from "./judge-year";
 import { paperFactsSchema } from "./paper-facts";
-import { showShown, shownSchema } from "./plan-sharing";
+import { planSharing, sharingSchema, showSharing, showShown, shownSchema } from "./plan-sharing";
 import { readClassPapers } from "./read-class-papers";
 import { isHeldBack } from "./report-card";
 import { readYearLeft, yearLeftSchema } from "./year-left";
@@ -44,7 +45,9 @@ export const seePapers = defineSchoolRead({
     facts: paperFactsSchema,
     /** Every class of the school prints from here. */
     mayPrintAll: z.boolean(),
+    nextSharing: sharingSchema,
     schoolId: z.string(),
+    sharesWithFamilies: z.boolean(),
     timeZone: z.string(),
     year: z.object({
       isClosed: z.boolean(),
@@ -86,7 +89,9 @@ export const seePapers = defineSchoolRead({
       ),
       facts,
       mayPrintAll: may("change", "classes"),
+      nextSharing: showSharing(planSharing({ now, school }).studentSeesAt),
       schoolId: school.id,
+      sharesWithFamilies: !isForGrownUps(school.settings.place),
       timeZone: school.timeZone,
       year: {
         isClosed: ends.length > 0 && ends.every(({ isClosed }) => isClosed),

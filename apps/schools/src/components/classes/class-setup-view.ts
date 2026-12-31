@@ -26,6 +26,7 @@ export type ClassView = Pick<
   | "schoolId"
   | "shift"
   | "students"
+  | "takesLanguages"
   | "takesNames"
 > &
   Pick<SavedSetup, "bells" | "week"> & {

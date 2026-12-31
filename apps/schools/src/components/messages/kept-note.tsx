@@ -5,11 +5,11 @@ export function KeptNote() {
   const t = useExtracted();
 
   return (
-    <p className="text-muted-foreground text-sm">
+    <span className="text-muted-foreground text-sm">
       {t({
         description: "Under where a family and a teacher write to each other.",
         message: "The school keeps these messages.",
       })}
-    </p>
+    </span>
   );
 }

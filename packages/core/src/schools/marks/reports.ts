@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { type SchoolFacts } from "../access/school-facts";
 import { isAiToolOn } from "../ai/ai-tools";
 import { mayTeacherUseAi } from "../ai/may-use-ai";
 import { nameCourse } from "../classes/name-courses";
@@ -11,6 +12,7 @@ import { shownNameSchema } from "../day/see-class";
 import { finishSchoolWork, oweSchoolWork } from "../due/school-due";
 import { startDraftingComments } from "../due/start-due-work";
 import { REPORT_WORK } from "../families/tell-report";
+import { isForGrownUps } from "../places/grown-ups";
 import { localizedSchema, scaleSchema } from "../places/place-schema";
 import { whySchema } from "./change-closed";
 import { findTerm, findTermToFinish, holdSubject, saveResult } from "./hold-subject";
@@ -33,6 +35,10 @@ const reportSchema = z.object({
   state: z.enum(REPORT_STATES),
   text: z.string(),
 });
+
+/** A teacher alone drafts with AI about grown-ups alone, once our team let them in. */
+const mayDraft = ({ admitsStudents, keepsRecords, settings }: SchoolFacts) =>
+  keepsRecords || (admitsStudents && isForGrownUps(settings.place));
 
 const reportsSchema = z.object({
   /** The school lets a teacher ask AI for a first draft. */
@@ -146,7 +152,7 @@ export const seeReports = defineSchoolRead({
 
     return {
       ...listScales(book),
-      canDraft: mayWrite && school.keepsRecords && isAiToolOn(school, "comments"),
+      canDraft: mayWrite && mayDraft(school) && isAiToolOn(school, "comments"),
       classId: book.classId,
       className: book.className,
       classSubjectId,

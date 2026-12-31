@@ -11,7 +11,7 @@ import { Suspense } from "react";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("Messages to families") };
+  return { title: t("Families") };
 }
 
 async function Hours({ schoolId }: { schoolId: string }) {
@@ -23,7 +23,7 @@ export default async function MessageSettingsPage() {
   const t = await getExtracted();
 
   return (
-    <SettingsPage title={t("Messages to families")}>
+    <SettingsPage title={t("Families")}>
       <Suspense fallback={<ListSkeleton />}>
         <SchoolOnly can={canChangeRules} next="/settings/messages">
           {({ school }) => <Hours schoolId={school.id} />}

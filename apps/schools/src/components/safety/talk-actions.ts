@@ -16,9 +16,13 @@ async function getStudentId(): Promise<string | null> {
 }
 
 /** What the page shows after pressing. Null when it didn't get through. */
-export async function askForPersonAction(): Promise<Talk | null> {
+export async function askForPersonAction(helperId: Unchecked<string | null>): Promise<Talk | null> {
   const personId = await getStudentId();
-  const answer = personId && (await changeSchool(askForPerson, { personId }));
+
+  const answer =
+    personId &&
+    (await changeSchool(askForPerson, { helperId: isUuid(helperId) ? helperId : null, personId }));
+
   return answer && answer.status === "ready" ? readTalk(personId) : null;
 }
 

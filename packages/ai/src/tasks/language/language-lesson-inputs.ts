@@ -1,5 +1,6 @@
 import { formatLocalContext } from "../_utils/language-context";
 import { getLanguagePromptContext } from "../_utils/prompt-language";
+import { type ContentStage } from "../_utils/stage";
 import { toBullets } from "../_utils/to-bullets";
 import { readStageRules } from "./language-lesson-stage";
 import { getLearnerName } from "./learner-names";
@@ -19,6 +20,7 @@ export type ShownWording = {
 export type SaidLine = { partner: string; text: string };
 
 export type LanguageLessonInputs = {
+  readerStage?: ContentStage | null;
   learnerLanguage: string;
   targetLanguage: string;
   /** A CEFR level ("A2") or band ("A1–A2"). */

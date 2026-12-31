@@ -8,8 +8,9 @@ import { type ComingLesson } from "@zoonk/core/schools/teaching/get-plan-list";
 import { type PlanNews } from "@zoonk/core/schools/teaching/plan-news";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
-import { use, useState } from "react";
+import { useEffect, useState } from "react";
 import { SavedOnPhone } from "../attendance/saved-on-phone";
 import { DayRoad } from "../look/day-road";
 import { getKindPicture } from "../look/kind-stickers";
@@ -39,7 +40,7 @@ export type OwnDay = {
   news?: readonly PlanNews[];
   /** What waits for them besides their classes. */
   schools?: readonly WaitingSchool[];
-  /** Read apart from the rest, so the class that's on never waits for it. */
+  /** Read apart from the rest, so the class that's on never waits for it, nor fails with it. */
   stuck?: Promise<StuckToday[]> | null;
   today: Today;
 };
@@ -85,6 +86,27 @@ function pickCover({
   return line ? { is: "line", line } : null;
 }
 
+/** Who's stuck joins the end of what waits once it's read, and nothing over it moves. */
+function useStuck(stuck: Promise<StuckToday[]> | null): readonly StuckToday[] {
+  const [groups, setGroups] = useState<readonly StuckToday[]>(NOTHING);
+
+  useEffect(() => {
+    let isShown = true;
+
+    void safeAsync(async () => stuck).then(({ data }) => {
+      if (data && isShown) {
+        setGroups(data);
+      }
+    });
+
+    return () => {
+      isShown = false;
+    };
+  }, [stuck]);
+
+  return groups;
+}
+
 function useDayParts({
   coming = NOTHING,
   counts = null,
@@ -119,7 +141,7 @@ function useDayParts({
         .map((meeting) => ({ ...meeting, slot: meeting.roll?.slot })),
       ...today.untaken,
     ],
-    stuck: stuck ? use(stuck) : NOTHING,
+    stuck: useStuck(stuck),
     today,
     unsaid,
   });

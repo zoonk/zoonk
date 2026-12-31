@@ -5,6 +5,10 @@ export function useRoleName() {
   const t = useExtracted();
 
   const names: Partial<Record<string, string>> = {
+    colleague: t({
+      description: "Another adult at the school, whom a teacher's students can ask for.",
+      message: "Colleague",
+    }),
     coordinator: t({ description: "A job at a school.", message: "Coordinator" }),
     counselor: t({ description: "A job at a school.", message: "Counselor" }),
     finance: t({ description: "A job at a school: who handles its money.", message: "Finance" }),

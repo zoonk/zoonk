@@ -10,19 +10,21 @@ import { useChange } from "@/lib/use-change";
 import { type Week, type WeekClass } from "@zoonk/core/schools/teaching/get-week";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
+import { Button } from "@zoonk/ui/components/button";
+import { MoveIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { PickTime } from "../plan/pick-time";
 import { usePlanReasons } from "../plan/use-plan-reasons";
-import { WeekDays } from "./week-days";
 import { WeekGrid } from "./week-grid";
-import { listToKeep, listToSend, takes, toPlaceKey } from "./week-parts";
+import { canMove, listToKeep, listToSend, takes, toPlaceKey } from "./week-parts";
 
 /** A teacher's week, filled from the curriculum: open a class, move it, or keep it all with one press. */
 export function WeekScreen({ week }: { week: Week }) {
   const t = useExtracted();
   const { change, pending } = useChange(usePlanReasons());
   const [dragged, setDragged] = useState<WeekClass | null>(null);
+  const [isMoving, setIsMoving] = useState(false);
   const [moving, setMoving] = useState<WeekClass | null>(null);
   const { classes, schools, tracks } = week;
   const toKeep = listToKeep(week);
@@ -54,39 +56,63 @@ export function WeekScreen({ week }: { week: Week }) {
     );
   };
 
-  const cards = {
-    classes,
-    dragged,
-    onDrag: setDragged,
-    onDrop: (to: WeekClass) => {
-      if (dragged) {
-        move({ from: dragged, to });
-      }
+  const drop = (to: WeekClass) => {
+    if (dragged) {
+      move({ from: dragged, to });
+    }
 
-      setDragged(null);
-    },
-    onMove: setMoving,
-    tracks,
-    week,
+    setDragged(null);
   };
+
+  const canMoveAny = classes.some((one) => canMove(one));
+  const canKeep = toKeep.length + toSend.length > 0;
 
   const own = moving ? classes.filter((one) => takes({ from: moving, to: one })) : [];
 
   return (
     <>
-      <WeekGrid {...cards} />
-      <WeekDays {...cards} />
-      {toKeep.length + toSend.length > 0 && (
+      <WeekGrid
+        dragged={dragged}
+        onDrag={setDragged}
+        onDrop={drop}
+        onMove={isMoving ? setMoving : null}
+        week={week}
+      />
+      {(canMoveAny || canKeep) && (
         <BottomBar>
-          <BottomBarActions>
-            {toKeep.length > 0 ? (
+          <BottomBarActions
+            secondary={
+              canMoveAny && (
+                <Button
+                  aria-pressed={isMoving}
+                  icon={<MoveIcon aria-hidden="true" />}
+                  onClick={() => setIsMoving(!isMoving)}
+                  size="lg"
+                  variant="outline"
+                >
+                  {isMoving
+                    ? t({
+                        description: "[button] Ends what a person was doing and closes it.",
+                        message: "Done",
+                      })
+                    : t({
+                        description:
+                          "[button] Lets a teacher press a class of the week and give it another time.",
+                        message: "Move a class",
+                      })}
+                </Button>
+              )
+            }
+          >
+            {!isMoving && toKeep.length > 0 && (
               <EnterButton busy={pending} onClick={() => change(() => keepWeekAction(toKeep))}>
                 {t({
                   description: "[button] Plans every class suggested for a week.",
                   message: "Plan this week",
                 })}
               </EnterButton>
-            ) : (
+            )}
+            {!isMoving && toKeep.length === 0 && toSend.length > 0 && (
               <EnterButton busy={pending} onClick={() => change(() => sendPlansAction(toSend))}>
                 {t({
                   description: "[button] Sends a plan to whoever reads them before class.",

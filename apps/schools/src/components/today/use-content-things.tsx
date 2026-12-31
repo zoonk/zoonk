@@ -96,31 +96,6 @@ export function useContentThings({
         title: work?.title || many,
       };
     }),
-    ...stuck.map(({ classId, classSubjectId, schoolId, skill, students }): WaitingThing => ({
-      art: (
-        <FaceStack
-          isNamed
-          most={MOST_FACES}
-          people={students
-            .slice(0, MOST_FACES)
-            .map(({ name, personId }) => ({ id: personId, name: name.full }))}
-          size={FACES_SIZE}
-        />
-      ),
-      crest: crestOf({ schoolId }),
-      key: `${classSubjectId}:stuck`,
-      line: skill,
-      open: { href: getClassPath(classId) },
-      title: t({
-        description:
-          "On a teacher's day: a few students who got the same thing wrong. {names} is a list such as “Isaac, Kira and Ben”.",
-        message: "{count, plural, one {{names} is stuck} other {{names} are stuck}}",
-        values: {
-          count: students.length,
-          names: nameFirst(students.map(({ name }) => name.short)),
-        },
-      }),
-    })),
     ...news.map(({ id, kind, picture, title }): WaitingThing => ({
       key: id,
       line: newsWords[kind],
@@ -156,6 +131,31 @@ export function useContentThings({
         description: "{name} is a new student and {className} the class.",
         message: "{name} joins {className}",
         values: { className, name },
+      }),
+    })),
+    ...stuck.map(({ classId, classSubjectId, schoolId, skill, students }): WaitingThing => ({
+      art: (
+        <FaceStack
+          isNamed
+          most={MOST_FACES}
+          people={students
+            .slice(0, MOST_FACES)
+            .map(({ name, personId }) => ({ id: personId, name: name.full }))}
+          size={FACES_SIZE}
+        />
+      ),
+      crest: crestOf({ schoolId }),
+      key: `${classSubjectId}:stuck`,
+      line: skill,
+      open: { href: getClassPath(classId) },
+      title: t({
+        description:
+          "On a teacher's day: a few students who got the same thing wrong. {names} is a list such as “Isaac, Kira and Ben”.",
+        message: "{count, plural, one {{names} is stuck} other {{names} are stuck}}",
+        values: {
+          count: students.length,
+          names: nameFirst(students.map(({ name }) => name.short)),
+        },
       }),
     })),
   ];

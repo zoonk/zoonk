@@ -1,7 +1,8 @@
 import "server-only";
 import { type Filter, type SchoolReach as SchoolReachKind, sql } from "@zoonk/db";
 import { type SchoolsDb } from "./in-schools";
-import { getSchoolDay, keepYearNow, letsInOn, openOn } from "./school-day";
+import { letsInOn, letsStudentsIn, mayBeInOn } from "./lets-in";
+import { getSchoolDay, keepYearNow } from "./school-day";
 import { type SchoolFacts } from "./school-facts";
 import { type SchoolCaller } from "./who";
 
@@ -249,27 +250,11 @@ function toFamilyGrants(guardians: readonly GuardianRow[], caller: SchoolCaller)
   return [...children, ...recipients];
 }
 
-/** Its plan is over, and so are the days to read its records. A student is told, and nobody says why. */
-export function hasLeft({ plan }: Pick<SchoolFacts, "plan">): boolean {
-  return plan.state === "closed";
-}
-
 /** Whether it's a reason to be at this school. A town's role is one at many. */
 export function isOfSchool(grant: Grant, schoolId: string): boolean {
   return grant.audience === "staff" && grant.reach.kind === "school"
     ? grant.reach.schoolIds.includes(schoolId)
     : grant.schoolId === schoolId;
-}
-
-/**
- * A school that keeps records, has named two people to answer when a student asks for someone, and hasn't
- * left.
- */
-export function letsStudentsIn(
-  school: Pick<SchoolFacts, "keepsRecords" | "plan" | "settings">,
-): boolean {
-  const [first, second] = school.settings.helpers;
-  return school.keepsRecords && Boolean(first && second) && !hasLeft(school);
 }
 
 /**
@@ -283,7 +268,14 @@ async function listStudentGrants({
   now,
   schools,
 }: Input & { caller: SchoolCaller }): Promise<Grant[]> {
-  const ready = schools.filter((school) => letsStudentsIn(school));
+  const ready: SchoolFacts[] = [];
+
+  for (const school of schools) {
+    // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+    if (await letsStudentsIn({ db, now, school })) {
+      ready.push(school);
+    }
+  }
 
   const open = letsInOn({ now, schools: ready });
 
@@ -311,7 +303,7 @@ async function listStudentGrants({
       schoolId: true,
       startsOn: true,
     },
-    where: { AND: [openOn({ now, schools: ready })], OR: letIn },
+    where: { AND: [mayBeInOn({ now, schools: ready })], OR: letIn },
     with: { schoolClass: { columns: { yearId: true } } },
   });
 

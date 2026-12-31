@@ -1,10 +1,11 @@
 import { type WorkAnswer } from "@zoonk/db";
+import { toStableId } from "../../_utils/stable-id";
 import { type LessonStepAnswer } from "../../lesson-player/contract";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
 import { type AnswerToKeep, type LessonTry } from "./answer-lesson";
 import { type AskedQuestion } from "./asked-question";
 import { readSavedAnswer } from "./saved-answer";
-import { listSituationQuestions, toStableId } from "./situation-questions";
+import { listSituationQuestions } from "./situation-questions";
 import { toJson } from "./to-json";
 
 export type SituationAnswer = {

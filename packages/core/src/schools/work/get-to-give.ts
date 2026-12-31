@@ -5,21 +5,21 @@ import { toIdKey } from "../../library/_utils/shared-rows";
 import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
 import { listSkillsToPractice } from "../../library/items/practice-bank";
 import { listWrittenLessons } from "../../library/lessons/list-written-lessons";
+import { listSkillPictures } from "../../library/skills/list-skill-pictures";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer, withData } from "../access/school-answer";
-import { type TextToRead, listTextsFor, readReadingText } from "../reading/reading-texts";
+import { type TextToRead, readReadingText } from "../reading/reading-texts";
 import { listTopicsNow } from "../room/topics-now";
 import { getCourseUnits } from "../student/get-my-day";
 import { type ExamToGive, listExamsToGive } from "../tests/official-exams";
 import { type OwnTest, listOwnTests } from "../tests/own-tests";
-import { seeRubrics } from "../writing/see-rubrics";
 import { findLessonToGive } from "./lesson-to-give";
-import { STAGES, isOldEnough } from "./old-enough";
+import { STAGES, getOldest, isOldEnough } from "./old-enough";
 import { type PracticeToGive, getPracticeToGive } from "./practice-to-give";
 import { seeToGive } from "./see-to-give";
 import { listSkillsNow } from "./skills-now";
 
-const MOST_LESSONS = 3;
+const MOST_LESSONS = 7;
 /** Practice is offered on what the class did lately, newest first. */
 const RECENT_LESSONS = 6;
 const MOST_SKILLS = 6;
@@ -33,7 +33,9 @@ type GiveRoom = Omit<
   Room,
   | "askedItemIds"
   | "courses"
+  | "given"
   | "gradeKeys"
+  | "justTaughtIds"
   | "lastItemIds"
   | "lessonIds"
   | "mayGoAhead"
@@ -62,7 +64,9 @@ export type GiveMenu = GiveRoom & {
 function toRoom({
   askedItemIds: _asked,
   courses: _courses,
+  given: _given,
   gradeKeys: _grades,
+  justTaughtIds: _justTaught,
   lastItemIds: _last,
   lessonIds: _lessons,
   mayGoAhead: _goAhead,
@@ -94,12 +98,6 @@ async function listTestsFor({
 }
 
 type Student = Room["students"][number];
-
-/** A class of several grades is offered what suits its oldest: who's too young for it is left out later. */
-function getOldest({ students }: Room): number | null {
-  const ages = students.flatMap(({ age }) => age ?? []);
-  return ages.length > 0 ? Math.max(...ages) : null;
-}
 
 /** The youngest of the ones it's for, whom all of it must suit. Null for no one in particular. */
 function getYoungestOf({
@@ -219,7 +217,7 @@ export type ToGive = GiveRoom & {
         picture: LessonIcon | null;
         title: string;
       }
-    | (PracticeToGive & { kind: "practice" })
+    | (PracticeToGive & { kind: "practice"; picture: LessonIcon | null })
     | (TextToRead & { kind: "readAloud" })
     | null;
 };
@@ -258,12 +256,20 @@ export async function getToGive({
 
       if (skillId && age !== null) {
         const { askedItemIds } = room;
-        const practice = await getPracticeToGive({ age, askedItemIds, skillId });
+
+        const [practice, pictures] = await Promise.all([
+          getPracticeToGive({ age, askedItemIds, skillId }),
+          listSkillPictures([skillId]),
+        ]);
 
         return {
           data: {
             ...toReceivers({ room, stage: practice?.stage ?? null }),
-            what: practice && { kind: "practice", ...practice },
+            what: practice && {
+              kind: "practice",
+              picture: pictures.get(skillId) ?? null,
+              ...practice,
+            },
           },
           status: "ready",
         };
@@ -326,27 +332,4 @@ export async function listSkillsToGive({
           stages: STAGES.filter((stage) => isOldEnough({ age, stage })),
         })),
       ];
-}
-
-/** What this class could read aloud, the easiest first. Null where the school doesn't listen. */
-export async function getTextsToGive({
-  classSubjectId,
-}: {
-  classSubjectId: string;
-}): Promise<SchoolAnswer<TextToRead[] | null>> {
-  "use cache: private";
-
-  return withData(await askSchool(seeToGive, { classSubjectId }), async (room) => ({
-    data: room.canListen
-      ? await listTextsFor({ age: getOldest(room), languages: [...room.languages].toSorted() })
-      : null,
-    status: "ready",
-  }));
-}
-
-/** What a text could be read for in this class. */
-export async function getRubrics({ classSubjectId }: { classSubjectId: string }) {
-  "use cache: private";
-
-  return askSchool(seeRubrics, { classSubjectId });
 }

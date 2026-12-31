@@ -1,7 +1,7 @@
 "use client";
 
 import { type SheetsReading } from "@/camera/sheets.worker";
-import { type Look, addFrame, settleStill } from "@/lib/tests/pile";
+import { type Look, type RowAnswer, addFrame, settleStill } from "@/lib/tests/pile";
 import {
   EMPTY_BOOK,
   type PileBook,
@@ -100,8 +100,8 @@ export function usePile({ assignmentId, pile }: { assignmentId: string; pile: Te
       enrollmentId: first.enrollmentId ?? findOwner(paper, book, first.read.sheet),
     },
     isAllRead: read.count === read.of,
-    /** Sheets with a page that never came. The one just read says it by itself. */
-    missing: listMissing(paper, book).filter(({ sheet }) => sheet !== shown?.sheet),
+    /** Sheets with a page that never came. */
+    missing: listMissing(paper, book),
     /** They were there and left it blank, which is an answer too. */
     onBlank: () => move(answerAsked(paper, latest.current, (one) => ({ ...one, isBlank: false }))),
     /** Puts the page back on the pile, to be read again. */
@@ -113,7 +113,7 @@ export function usePile({ assignmentId, pile }: { assignmentId: string; pile: Te
     onLeaveOut: () => move(skipAsked(paper, latest.current)),
     onOwner: (enrollmentId: string) =>
       move(answerAsked(paper, latest.current, (one) => ({ ...one, enrollmentId }))),
-    onRow: (row: { choice: number | null; number: number }) =>
+    onRow: (row: { answer: RowAnswer; number: number }) =>
       move(answerAsked(paper, latest.current, (one) => answerRow(row, one))),
     /** One frame of the camera: a sheet, another test's, or nothing. */
     onSeen: (seen: SheetsReading["seen"]) => {

@@ -1,53 +1,34 @@
 import { hasCurriculumToPick } from "@/components/grading/read-grading";
-import { getClassPath, getTimetablePath } from "@/lib/school-paths";
+import { canUseLibrary } from "@/lib/can-open";
+import { getClassKeysPath, getTimetablePath } from "@/lib/class-paths";
+import { getCurrentSchool } from "@/lib/current-school";
+import { getClassPath } from "@/lib/school-paths";
 import { getSetupPath } from "@/lib/setup-paths";
 import { type FirstDay as FirstDayFacts } from "@zoonk/core/schools/schools/first-day";
-import {
-  ListGroup,
-  ListRowContent,
-  ListRowIcon,
-  ListRowLink,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { SURFACE_CLASS } from "@zoonk/learn/_components/surface";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { LearnLink } from "@zoonk/learn/learn-link";
-import { buttonVariants } from "@zoonk/ui/components/button";
-import { cn } from "@zoonk/ui/lib/utils";
-import {
-  BookOpenIcon,
-  CalendarClockIcon,
-  CalendarPlusIcon,
-  ClockIcon,
-  FileTextIcon,
-  HeartHandshakeIcon,
-  type LucideIcon,
-  ShieldCheckIcon,
-  SparklesIcon,
-  UserPlusIcon,
-  UsersIcon,
-} from "lucide-react";
+import { ClockIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
+import { Door, Doors } from "../look/doors";
+import { type PictureKind, getKindPicture } from "../look/kind-stickers";
+import { SchoolCover } from "../look/school-cover";
 
-type Job = { action: string; href: string; icon: LucideIcon; label: string };
+type Job = { action: string; href: string; kind: PictureKind; label: string };
 
-function NextJob({ action, href, icon: Icon, label }: Job) {
+function NextJob({ action, href, kind, label }: Job) {
   return (
-    <div
-      className={cn(
-        SURFACE_CLASS,
-        "flex flex-col gap-6 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7",
-      )}
-    >
-      <div className="flex items-center gap-4">
-        <Icon aria-hidden="true" className="size-6 shrink-0" />
-        <h2 className="text-section">{label}</h2>
-      </div>
-      {/* oxlint-disable-next-line zoonk/main-action-in-bar -- One card of the page. */}
-      <LearnLink className={buttonVariants({ size: "lg" })} href={href}>
-        {action}
-      </LearnLink>
-    </div>
+    <CoverShelf>
+      <SchoolCover
+        picture={getKindPicture(kind)}
+        title={label}
+        actions={
+          <EnterLink size="lg" href={href}>
+            {action}
+          </EnterLink>
+        }
+      />
+    </CoverShelf>
   );
 }
 
@@ -63,6 +44,7 @@ export function hasFirstDay(facts: FirstDayFacts): boolean {
     facts.needsHelpers ||
     facts.needsHours ||
     facts.needsTeam ||
+    facts.studentLogins !== null ||
     facts.isChecking
   );
 }
@@ -96,32 +78,83 @@ async function listTeamJobs({
         message: "Invite",
       }),
       href: "/people?show=staff&invite=1",
-      icon: UserPlusIcon,
+      kind: "helpers" as const,
       label: t("Invite your teachers"),
     },
     needsHours && {
       action: open,
       href: onlyClassId ? getHoursPath(onlyClassId) : "/classes",
-      icon: CalendarClockIcon,
-      label: isSolo
-        ? t("Say when your classes meet")
-        : t("Say when your classes meet, and who teaches them"),
+      kind: "hours" as const,
+      label: isSolo ? t("Set class times") : t("Set teachers and class times"),
     },
     needsHelpers && {
       action: t("Pick them"),
       href: "/settings/talk",
-      icon: HeartHandshakeIcon,
-      label: t("Pick two people students can ask for. Students log in only after that."),
+      kind: "askAdult" as const,
+      label: t("Choose two people students can ask for help"),
     },
     needsCurriculum && {
       action: open,
       href: canPick ? "/settings/grading/curriculum" : "/settings/grading/bring",
-      icon: BookOpenIcon,
-      label: canPick
-        ? t("Pick the curriculum your lessons follow")
-        : t("Bring your own curriculum"),
+      kind: "lesson" as const,
+      label: canPick ? t("Choose a curriculum") : t("Bring your own curriculum"),
     },
   ].filter((job) => job !== false);
+}
+
+/** What a teacher alone does so their students log in: ask for it, and then print their cards. */
+async function getLoginJob({
+  facts: { onlyClassId, studentLogins, students },
+  schoolId,
+}: {
+  facts: FirstDayFacts;
+  schoolId: string;
+}): Promise<Job | false> {
+  const t = await getExtracted();
+  const action = t({ description: "[open-action] Opens what waits for someone.", message: "Open" });
+
+  if (students === 0) {
+    return false;
+  }
+
+  return studentLogins === "cards"
+    ? {
+        action,
+        href: onlyClassId ? getClassKeysPath(onlyClassId) : "/classes",
+        kind: "loginCard",
+        label: t("Print their login cards"),
+      }
+    : {
+        action,
+        href: getSetupPath(schoolId, "students"),
+        kind: "loginCode",
+        label: t("Let your students log in"),
+      };
+}
+
+/** While a colleague or our team still has to say yes. */
+async function LoginsWaiting({
+  facts: { studentLogins },
+  schoolId,
+}: {
+  facts: FirstDayFacts;
+  schoolId: string;
+}) {
+  const t = await getExtracted();
+
+  return (
+    (studentLogins === "colleague" || studentLogins === "checking") && (
+      <LearnLink
+        className="text-muted-foreground flex items-center gap-3 text-sm"
+        href={getSetupPath(schoolId, "students")}
+      >
+        <ClockIcon aria-hidden="true" className="size-4 shrink-0" />
+        {studentLogins === "colleague"
+          ? t("Your students can log in once your colleague answers and we check.")
+          : t("We’re checking. Your students can log in once it’s done.")}
+      </LearnLink>
+    )
+  );
 }
 
 /** One thing to do now and the rest for later, until nothing's left and the page is the ordinary Today. */
@@ -145,7 +178,7 @@ export async function FirstDay({
           message: "Pick a plan",
         })}
         href="/settings/contract"
-        icon={SparklesIcon}
+        kind="bill"
         label={
           {
             plan: t("Your plan ended. Everything is still here."),
@@ -157,20 +190,23 @@ export async function FirstDay({
     );
   }
 
+  const logins = await getLoginJob({ facts, schoolId });
+
   const jobs: Job[] = [
+    facts.studentLogins === "cards" && logins,
     !facts.hasYear && {
       action: t({
         description: "[start-button] Opens the first step of setting a school up.",
         message: "Start",
       }),
       href: getSetupPath(schoolId),
-      icon: FileTextIcon,
-      label: t("Check how your school works"),
+      kind: "school" as const,
+      label: t("Check the school year"),
     },
     facts.isYearOver && {
       action: t({ description: "[open-action] Opens what waits for someone.", message: "Open" }),
       href: "/settings/year",
-      icon: CalendarPlusIcon,
+      kind: "plan" as const,
       label: t("Get the next school year ready"),
     },
     facts.students === 0 &&
@@ -180,7 +216,7 @@ export async function FirstDay({
           message: "Bring a list",
         }),
         href: getSetupPath(schoolId, "people"),
-        icon: UsersIcon,
+        kind: "wall" as const,
         label: t("Bring your students"),
       },
     facts.needsRest && {
@@ -189,15 +225,16 @@ export async function FirstDay({
         message: "Bring a list",
       }),
       href: getSetupPath(schoolId, "people"),
-      icon: UsersIcon,
-      label: t("Your school is confirmed. Bring your whole list."),
+      kind: "wall" as const,
+      label: t("Bring your full list"),
     },
     ...(await listTeamJobs({ facts, schoolId })),
+    facts.studentLogins === "ask" && logins,
     facts.needsAgreement && {
       action: t({ description: "[open-action] Opens what waits for someone.", message: "Open" }),
       href: getSetupPath(schoolId, "agreement"),
-      icon: ShieldCheckIcon,
-      label: t("Confirm your school. Students log in only after that."),
+      kind: "records" as const,
+      label: t("Confirm your school"),
     },
   ].filter((job) => job !== false);
 
@@ -207,26 +244,22 @@ export async function FirstDay({
   const first = canWait ? undefined : jobs[0];
   const later = canWait ? jobs : jobs.slice(1);
 
+  const library = await canExplore(facts, isBusy);
+
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-6">
       {first && <NextJob {...first} />}
-      {later.length > 0 && (
-        <PageSection>
-          <PageSectionTitle>{t("When you’re ready")}</PageSectionTitle>
-          <ListGroup>
-            {later.map((job) => (
-              <ListRowLink href={job.href} key={job.href}>
-                <ListRowIcon>
-                  <job.icon aria-hidden="true" />
-                </ListRowIcon>
-                <ListRowContent>
-                  <ListRowTitle>{job.label}</ListRowTitle>
-                </ListRowContent>
-              </ListRowLink>
-            ))}
-          </ListGroup>
-        </PageSection>
+      {(later.length > 0 || library) && (
+        <Doors>
+          {later.map((job) => (
+            <Door key={job.href} title={job.label} kind={job.kind} open={{ href: job.href }} />
+          ))}
+          {library && (
+            <Door kind="library" title={t("Explore lessons")} open={{ href: "/library" }} />
+          )}
+        </Doors>
       )}
+      <LoginsWaiting facts={facts} schoolId={schoolId} />
       {facts.isChecking && (
         <p className="text-muted-foreground flex items-center gap-3 text-sm">
           <ClockIcon aria-hidden="true" className="size-4 shrink-0" />
@@ -237,4 +270,12 @@ export async function FirstDay({
       )}
     </div>
   );
+}
+
+async function canExplore(facts: FirstDayFacts, isBusy: boolean) {
+  if (facts.students === 0 || isBusy || facts.isYearOver) {
+    return false;
+  }
+  const current = await getCurrentSchool();
+  return current && canUseLibrary(current.areas, current.school);
 }

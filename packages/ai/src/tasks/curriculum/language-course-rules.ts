@@ -50,12 +50,14 @@ export function countReadingChapters({
 export function withLanguageCourseRules({
   levels,
   readingChapters = 0,
+  school = false,
   template,
   writes,
 }: {
   levels: readonly CourseLevel[];
   /** How many of the chapters it writes, the first ones, end with a reading lesson. */
   readingChapters?: number;
+  school?: boolean;
   template: string;
   writes: Writes;
 }): { template: string; variants: Record<string, boolean> } {
@@ -72,6 +74,7 @@ export function withLanguageCourseRules({
       opening: writes === "opening",
       outline: writes === "outline",
       reading: readingChapters > 0,
+      school,
     },
   };
 }

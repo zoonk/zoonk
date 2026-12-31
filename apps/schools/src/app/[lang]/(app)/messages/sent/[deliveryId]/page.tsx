@@ -1,4 +1,7 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { ClassCircle } from "@/components/look/class-circle";
+import { KindPicture } from "@/components/look/picture";
+import { ThingHead } from "@/components/look/thing-head";
 import { AudienceName } from "@/components/messages/audience-name";
 import { SentMessage } from "@/components/messages/sent-message";
 import { getSentMessagePath } from "@/lib/family-paths";
@@ -34,9 +37,19 @@ async function Sent({ params }: Pick<Props, "params">) {
   return (
     <PlaceChildPage
       back={{ href: "/messages", label: t("Messages") }}
-      className="gap-10"
-      measure="column"
-      title={message.audience ? <AudienceName audience={message.audience} /> : t("Message")}
+      className="gap-8"
+      header={
+        <ThingHead
+          art={
+            message.audience?.className ? (
+              <ClassCircle isNamed name={message.audience.className} size="100%" />
+            ) : (
+              <KindPicture className="size-full" kind="message" />
+            )
+          }
+          title={message.audience ? <AudienceName audience={message.audience} /> : t("Message")}
+        />
+      }
     >
       <SentMessage message={message} />
     </PlaceChildPage>

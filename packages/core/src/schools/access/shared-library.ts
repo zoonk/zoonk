@@ -41,7 +41,8 @@ export async function inSharedLibrary<T>(
 ): Promise<T> {
   await tx.execute(sql`
     SELECT set_config('app.school_ids', '{}', true), set_config('app.school_id', ${SHARED_LIBRARY}, true),
-      set_config('app.keeps_records', 'off', true), set_config('role', 'zoonk_schools', true)`);
+      set_config('app.keeps_records', 'off', true), set_config('app.admits_students', 'off', true),
+      set_config('role', 'zoonk_schools', true)`);
 
   const result = await run(tx);
 

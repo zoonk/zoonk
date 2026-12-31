@@ -22,7 +22,7 @@ async function New({ schoolId }: { schoolId: string }) {
 
   return (
     <NewClass
-      grades={grades.map(({ name, ...grade }) => ({ ...grade, name: read(name) }))}
+      grades={grades.map(({ name, ...grade }) => ({ ...grade, name: read(name), names: name }))}
       isAlone={isAlone}
       schoolId={schoolId}
       subjects={subjects.map(({ key, name }) => ({ key, name: read(name) }))}
@@ -40,7 +40,7 @@ export default async function NewClassPage() {
         href: "/classes",
         label: t({ description: "The groups of students a school teaches.", message: "Classes" }),
       }}
-      title={t("New class")}
+      header={<span className="sr-only">{t("New class")}</span>}
     >
       <Suspense fallback={<NewClassSkeleton />}>
         <SchoolOnly can={canKeepClasses} next="/classes/new">

@@ -3,6 +3,7 @@ import { type Place } from "../places/find-place";
 import { listGradeNames } from "../places/read-grades";
 import { type ExistingClass, listGradeDoubts, makeClassBook } from "./class-book";
 import { type Comparable } from "./compare-people";
+import { unclearLanguage } from "./duolingo";
 import { findSamePeople, makeGroups } from "./find-same-people";
 import { type ListTable, findTables } from "./find-tables";
 import { joinContacts, joinPerson, unique } from "./join-lines";
@@ -33,6 +34,7 @@ export type UnderstoodList = {
     classes: ClassDoubt[];
     /** One of the emails nobody said whose they are, in a list with children old enough for their own. */
     emails: string | null;
+    language: boolean;
     grades: GradeDoubt[];
     /** Students with no class in the list. */
     noClass: number;
@@ -179,7 +181,20 @@ export function understandList({
   const grades = listGradeNames(place.stages);
   const language = getListLanguage(place);
   const tables = findTables({ grades, sheets }).map((table) => applyChosen(table, chosen));
-  const settled = tables.map((table) => settleColumns({ grades, table }));
+
+  const ambiguous = tables.some((table) =>
+    table.columns.some((column) => unclearLanguage(column.heading)),
+  );
+
+  const settled = tables.map((table) => {
+    const columns = table.columns.map((column) =>
+      unclearLanguage(column.heading) && answers.language !== "home"
+        ? { ...column, meaning: null }
+        : column,
+    );
+
+    return settleColumns({ grades, table: { ...table, columns } });
+  });
 
   const context = {
     answers,
@@ -310,6 +325,7 @@ export function understandList({
         })),
       emails: findEmailDoubt({ answers, place, students: everyone }),
       grades: listGradeDoubts({ classes, students: allStudents }),
+      language: ambiguous && !answers.language,
       noClass: allStudents.filter(({ classKeys }) => classKeys.length === 0).length,
       pair: book.pairDoubt,
       rows: read.flatMap(({ doubts }) => doubts),

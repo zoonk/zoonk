@@ -22,7 +22,7 @@ export async function getPlanName(plan: SchoolContract["plan"]): Promise<string>
     : t({ description: "A school that has no paid plan.", message: "No plan" });
 }
 
-/** What a teacher alone gets of it: with no families and no student logins there, those aren't said. */
+/** What a teacher alone gets of it: with no families there, and logins only once our team approved them, those aren't said. */
 async function getPlanHasAlone(plan: SchoolPlanName): Promise<string> {
   const t = await getExtracted();
 

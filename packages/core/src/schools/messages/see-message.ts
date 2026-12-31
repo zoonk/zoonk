@@ -74,6 +74,8 @@ const seenMessageSchema = z.object({
   schoolId: z.string(),
   /** Who wrote it. Null for the school itself. */
   sender: z.string().nullable(),
+  /** What keeps the color of their face the same everywhere. */
+  senderId: z.string().nullable(),
   sentAt: z.iso.datetime(),
   /** `asked` until somebody says something, then what became of it. Only for a question about an absence. */
   state: z.enum(["alarm", "asked", "closed", "explained", "toRead"]).nullable(),
@@ -241,6 +243,7 @@ export const seeMessage = defineSchoolRead({
       school: { color: school.color, crestUrl: school.crestUrl, name: school.name },
       schoolId: school.id,
       sender: sender ? getFullName(sender) : null,
+      senderId: sender?.id ?? null,
       sentAt: message.createdAt.toISOString(),
       state,
       timeZone: school.timeZone,

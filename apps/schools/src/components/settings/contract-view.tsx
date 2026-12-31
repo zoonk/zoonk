@@ -301,12 +301,17 @@ export async function ContractView({ bill, contract, schoolId }: PlanProps) {
           <ContractPayments currency={currency} payments={payments} schoolId={schoolId} />
         </PageSection>
       )}
-      {contract.more && <OtherPlan more={contract.more} />}
+      {contract.more && (
+        <details>
+          <summary className="cursor-pointer py-3 font-medium">{t("Compare plans")}</summary>
+          <OtherPlan more={contract.more} />
+        </details>
+      )}
       {bill && bill.invoices.length > 0 && (
-        <PageSection>
-          <PageSectionTitle>{t("Invoices")}</PageSectionTitle>
+        <details>
+          <summary className="cursor-pointer py-3 font-medium">{t("Invoices")}</summary>
           <CardInvoices invoices={bill.invoices} />
-        </PageSection>
+        </details>
       )}
       {bill?.running && !contract.nextOn && (
         <RenewSwitch schoolId={schoolId} stops={bill.running.stops} until={bill.running.lastDay} />

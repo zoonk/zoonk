@@ -14,10 +14,10 @@ const wholeClass = ({ classId }: { classId: string }) => ({ wholeClass: classId 
 export const shareYear = defineSchoolChange({
   alsoChanges: ["learning", "results"],
   area: "marks",
-  input: ofClass,
+  input: ofClass.extend({ expectedTime: z.iso.datetime().optional() }),
   name: "shareYear",
   output: sharingSchema,
-  run: async ({ db, may, now, school }, { classId }) => {
+  run: async ({ db, may, now, school }, { classId, expectedTime }) => {
     const ends = await holdYearEnds({ classId, db, may, now, school });
 
     if (ends.length === 0 || ends.some(({ isClosed }) => !isClosed)) {
@@ -35,6 +35,7 @@ export const shareYear = defineSchoolChange({
 
     const { studentSeesAt } = await shareResults({
       db,
+      expectedTime,
       now,
       school,
       shared: { yearOfClassId: classId },

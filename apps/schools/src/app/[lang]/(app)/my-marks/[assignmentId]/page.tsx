@@ -1,6 +1,7 @@
 import { ListPage } from "@/components/app/list-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { OwnTestReview } from "@/components/marks/own-test-review";
+import { OwnHand } from "@/components/safety/own-hand";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getOwnTestPath } from "@/lib/school-paths";
 import { getOwnTest } from "@zoonk/core/schools/marks/get-marks";
@@ -34,6 +35,7 @@ async function Review({
     <OwnTestReview
       assignmentId={assignmentId}
       back={back}
+      hand={<OwnHand />}
       test={readyOrMissing(answer) ?? notFound()}
     />
   );

@@ -36,13 +36,8 @@ export function SendAgreement({ next, schoolId }: { next: string; schoolId: stri
 
   return (
     <>
-      <Button
-        className="self-start"
-        onClick={() => setIsOpen(true)}
-        type="button"
-        variant="outline"
-      >
-        {t("Send it to the right person")}
+      <Button size="xl" onClick={() => setIsOpen(true)} type="button" variant="outline">
+        {t("Someone else")}
       </Button>
       <FormSheet
         action={t({ description: "Sends an email.", message: "Send" })}

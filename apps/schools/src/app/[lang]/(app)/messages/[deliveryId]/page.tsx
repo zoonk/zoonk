@@ -1,8 +1,10 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { ComeBackButton } from "@/components/attention/come-back";
 import { SchoolLine } from "@/components/family/school-line";
+import { ThingHead } from "@/components/look/thing-head";
 import { OwnMessage, Talk } from "@/components/messages/talk";
 import { TalkList } from "@/components/messages/talk-list";
+import { TalkName } from "@/components/messages/talk-name";
 import { getChildPath, getTalkPath } from "@/lib/family-paths";
 import { mustBeId } from "@/lib/must-be-id";
 import { readyOrMissing } from "@/lib/ready-or-missing";
@@ -10,9 +12,11 @@ import { getStudentPath } from "@/lib/school-paths";
 import { getComeBacks } from "@zoonk/core/schools/attention/get-talks";
 import { getOwnMessage, getTalks, getThread } from "@zoonk/core/schools/messages/get-messages";
 import { type MySchool, getMyAreas, getMySchools } from "@zoonk/core/schools/schools/my-schools";
+import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { buttonVariants } from "@zoonk/ui/components/button";
+import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { ContactRoundIcon } from "lucide-react";
 import { type Metadata } from "next";
@@ -146,13 +150,39 @@ async function OpenTalk({ params }: Pick<Props, "params">) {
       actions={<StaffActions schoolId={schoolId} talk={{ children, isFamily, other }} />}
       back={{ href: "/messages", label: t("Messages") }}
       className="flex-1 gap-8"
-      subtitle={
-        <About
-          school={mine && mine.schools.length > 1 ? school : undefined}
-          talk={{ children, className, isFamily }}
+      header={
+        <ThingHead
+          art={
+            other ? (
+              <PersonFace isNamed person={other} size="100cqw" />
+            ) : (
+              <CompanyMark
+                className="size-full"
+                color={school?.color}
+                logo={school?.crestUrl}
+                name={school?.name ?? ""}
+              />
+            )
+          }
+          line={
+            <About
+              school={mine && mine.schools.length > 1 ? school : undefined}
+              talk={{ children, className, isFamily }}
+            />
+          }
+          title={
+            other ? (
+              <TalkName
+                aboutChildren={children.map(({ name }) => name)}
+                name={other.name}
+                relation={other.relation}
+              />
+            ) : (
+              (school?.name ?? "")
+            )
+          }
         />
       }
-      title={other?.name ?? school?.name ?? ""}
     >
       <div className="flex min-h-0 flex-1 gap-8">
         <Suspense fallback={null}>

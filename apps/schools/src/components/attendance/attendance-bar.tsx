@@ -11,20 +11,15 @@ import { SavedOnPhone } from "./saved-on-phone";
 
 export function AttendanceBar({
   code,
-  isFull,
   isKeptHere,
-  isTaken,
   onDone,
   onPick,
   picked,
   roll: { codes, languages },
 }: {
   code: RollCode | null;
-  isFull: boolean;
   /** It's on this phone and nowhere else yet. */
   isKeptHere: boolean;
-  /** Somebody said "Done" before, so no marks means everyone was here. */
-  isTaken: boolean;
   onDone: () => void;
   onPick: (code: RollCode) => void;
   /** Whoever was tapped last, unless a second tap brought them back. */
@@ -36,7 +31,7 @@ export function AttendanceBar({
   return (
     <BottomBar>
       <BottomBarActions>
-        <span className="flex min-h-10 w-full min-w-0 items-center gap-2 lg:me-auto lg:w-auto lg:flex-1">
+        <span className="flex min-h-10 w-full min-w-0 items-center gap-2 empty:hidden lg:me-auto lg:w-auto lg:flex-1">
           {picked && (
             <PickedStudent
               code={code}
@@ -48,11 +43,6 @@ export function AttendanceBar({
             />
           )}
           {!picked && isKeptHere && <SavedOnPhone />}
-          {!picked && !isKeptHere && (isFull || !isTaken) && (
-            <span className="text-muted-foreground text-sm">
-              {isTaken ? t("Everyone’s here") : t("Not taken yet")}
-            </span>
-          )}
         </span>
         <EnterButton className="w-full lg:w-auto" onClick={onDone} size="lg">
           {t({
@@ -78,7 +68,7 @@ export function CardsBar({ onCancel, onDone }: { onCancel: () => void; onDone: (
         <EnterButton onClick={onDone} size="lg">
           {t({
             description: "[button] Closes the camera and shows which students no card was seen of.",
-            message: "See who’s missing",
+            message: "See who’s away",
           })}
         </EnterButton>
       </BottomBarActions>

@@ -21,6 +21,7 @@ export function toWaitingSheet({
       answers: listNumbers(layout).map((number) => ({
         choice: read.choices.get(number) ?? null,
         id: crypto.randomUUID(),
+        ...(read.both.has(number) && { isBoth: true }),
         questionId: questionOf(number),
       })),
       assignmentId,

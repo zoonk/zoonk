@@ -115,7 +115,13 @@ export async function loadReadingLessonInputs({
   } satisfies Filter<"lessons">;
 
   const lesson = await db.query.lessons.findFirst({
-    columns: { homeChapterId: true, identityKey: true, language: true, targetLanguage: true },
+    columns: {
+      homeChapterId: true,
+      identityKey: true,
+      language: true,
+      stage: true,
+      targetLanguage: true,
+    },
     where: claim,
   });
 
@@ -135,6 +141,7 @@ export async function loadReadingLessonInputs({
       writerInput: {
         completes: picked.completes,
         lesson: readNumber(lesson.identityKey),
+        readerStage: lesson.stage,
         reads: picked.words,
         signs: picked.signs.map(({ symbol }) => symbol),
         words,

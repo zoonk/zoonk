@@ -7,6 +7,7 @@ import { givesArea } from "./covers";
 import {
   type ListCapability,
   type ListedFrom,
+  SchoolRefusalError,
   type SeeCapability,
 } from "./define-school-capability";
 import {
@@ -38,7 +39,16 @@ async function readInSchools(
 ): Promise<Outcome> {
   // A town's own row says what its people may do, so it stays named until the grants are read.
   const ids = reader.schools.map(({ id }) => id);
-  const outcome = await openSchools({ read: ids, writes: isPrivate }, read);
+
+  const outcome = await openSchools({ read: ids, writes: isPrivate }, read).catch(
+    (error: unknown): Outcome => {
+      if (error instanceof SchoolRefusalError) {
+        return { reason: error.reason, status: "refused" };
+      }
+
+      throw error;
+    },
+  );
 
   return outcome.status === "ready"
     ? { data: await prepared.complete(outcome.data), status: "ready" }

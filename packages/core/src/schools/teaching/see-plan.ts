@@ -4,8 +4,8 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
-import { letsStudentsIn } from "../access/grants";
 import { type SchoolsDb } from "../access/in-schools";
+import { takesBoardPhotos } from "../access/lets-in";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { isAiToolOn } from "../ai/ai-tools";
@@ -127,7 +127,7 @@ async function readPlanClass({
     gradeName: grade?.name ?? { en: key },
     hasLessons: hasLessons(school.plan),
     languages: rules.languages,
-    letsStudentsIn: letsStudentsIn(school),
+    letsStudentsIn: takesBoardPhotos(school),
     place: school.place,
     readsPlans: school.settings.readsPlans,
     room: roomSchema.parse(room).has ?? [],
