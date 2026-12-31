@@ -4,6 +4,7 @@ import { getActivityDays } from "./activity-days";
 
 const TITLE_ID = "activity-chart-title";
 
+/** Blue means studied, as everywhere in the app. */
 export async function ActivityCalendar({ days }: { days: LearningActivityDay[] }) {
-  return <StatsCalendar {...await getActivityDays(days)} titleId={TITLE_ID} />;
+  return <StatsCalendar {...await getActivityDays(days)} color="success" titleId={TITLE_ID} />;
 }

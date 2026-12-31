@@ -4,9 +4,14 @@ import { formatMetricPercent } from "@zoonk/utils/number";
 import { getExtracted, getFormatter } from "next-intl/server";
 import { getProgressDayFormatter } from "../_components/progress-insight-date-label";
 import { StatsCalendar, type StatsCalendarDay } from "../_components/stats-calendar";
-import { ENERGY_LEGEND_CLASSES, getEnergyShadeClass } from "./_utils/energy-shade";
 
 const TITLE_ID = "energy-history-title";
+
+const TENTH = MAX_ENERGY / 10;
+
+/** One for every tenth, so a few weeks of study show as a slope, then the solid one for a full day alone. */
+const SHADES = [10, 17.5, 25, 32.5, 40, 47.5, 55, 62.5, 70, 77.5, 100];
+const LEGEND_SHADES = [10, 32.5, 47.5, 70, 100];
 
 export async function EnergyCalendar({ days }: { days: EnergyDay[] }) {
   const [t, format, locale] = await Promise.all([getExtracted(), getFormatter(), getAppLocale()]);
@@ -29,18 +34,18 @@ export async function EnergyCalendar({ days }: { days: EnergyDay[] }) {
             values: { percentage: formatMetricPercent({ format, value: day.energy }) },
           }),
     ],
-    hasValue: day.energy !== null,
-    shadeClass: getEnergyShadeClass(day.energy),
+    shade: day.energy === null ? null : (SHADES[Math.floor(day.energy / TENTH)] ?? null),
   }));
 
   return (
     <StatsCalendar
+      color="energy"
       days={shaded}
       gridLabel={t("Energy by day")}
       legend={{
         high: formatMetricPercent({ format, value: MAX_ENERGY }),
         low: formatMetricPercent({ format, value: MIN_ENERGY }),
-        shadeClasses: ENERGY_LEGEND_CLASSES,
+        shades: LEGEND_SHADES,
         title: t("Energy"),
       }}
       titleId={TITLE_ID}

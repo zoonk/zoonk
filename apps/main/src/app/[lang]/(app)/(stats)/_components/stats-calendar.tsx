@@ -17,6 +17,7 @@ import {
   ContributionCalendarWeek,
 } from "@zoonk/ui/components/contribution-calendar";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { chunk } from "@zoonk/utils/chunk";
 import {
   getContributionCalendarKeyboardStartDate,
@@ -27,12 +28,16 @@ import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { formatIsoDate, formatWeekdayName } from "@zoonk/utils/date-format";
 import { getExtracted } from "next-intl/server";
 
+/** Each square sets `--shade`: a class for every shade would be in the stylesheet every page waits for. */
+const COLOR_CLASSES = { energy: "bg-energy/(--shade)", success: "bg-success/(--shade)" };
+
+type StatsCalendarColor = keyof typeof COLOR_CLASSES;
+
 export type StatsCalendarDay = {
   date: Date;
   detail: ChartPointDetail;
-  /** The keyboard starts on the latest day that has one. */
-  hasValue: boolean;
-  shadeClass: string;
+  /** The color's opacity in percent, or none on a day without a value. */
+  shade: number | null;
 };
 
 export type StatsCalendarLegend = {
@@ -40,16 +45,32 @@ export type StatsCalendarLegend = {
   high: string;
   low: string;
   /** From the lightest to the darkest. */
-  shadeClasses: readonly string[];
+  shades: readonly number[];
   title: string;
 };
 
-function StatsLegend({ legend }: { legend: StatsCalendarLegend }) {
+function shadeProps(color: StatsCalendarColor, shade: number | null) {
+  if (shade === null) {
+    return { className: "bg-surface-3" };
+  }
+
+  const style: CSSPropertiesWithVariables = { "--shade": `${shade}%` };
+
+  return { className: COLOR_CLASSES[color], style };
+}
+
+function StatsLegend({
+  color,
+  legend,
+}: {
+  color: StatsCalendarColor;
+  legend: StatsCalendarLegend;
+}) {
   return (
     <ContributionCalendarLegend aria-label={legend.title} aria-description={legend.description}>
       <ContributionCalendarLegendLabel>{legend.low}</ContributionCalendarLegendLabel>
-      {legend.shadeClasses.map((shade) => (
-        <ContributionCalendarLegendSwatch className={shade} key={shade} />
+      {legend.shades.map((shade) => (
+        <ContributionCalendarLegendSwatch {...shadeProps(color, shade)} key={shade} />
       ))}
       <ContributionCalendarLegendLabel>{legend.high}</ContributionCalendarLegendLabel>
     </ContributionCalendarLegend>
@@ -61,11 +82,13 @@ function StatsLegend({ legend }: { legend: StatsCalendarLegend }) {
  * DailyProgress's date-only UTC convention, so a stored local date never shifts as it's formatted.
  */
 export async function StatsCalendar({
+  color,
   days,
   gridLabel,
   legend,
   titleId,
 }: {
+  color: StatsCalendarColor;
   days: readonly StatsCalendarDay[];
   gridLabel: string;
   legend: StatsCalendarLegend;
@@ -80,7 +103,7 @@ export async function StatsCalendar({
 
   const keyboardStartDate = getContributionCalendarKeyboardStartDate({
     days: [...days],
-    hasActivity: (day) => day.hasValue,
+    hasActivity: (day) => day.shade !== null,
   });
 
   const startIndex = days.findIndex((day) => day.date.getTime() === keyboardStartDate?.getTime());
@@ -110,7 +133,7 @@ export async function StatsCalendar({
       )}
       {week.days.map((day) => (
         <ContributionCalendarDay
-          className={day.shadeClass}
+          {...shadeProps(color, day.shade)}
           index={day.index}
           key={day.date.toISOString()}
         />
@@ -138,7 +161,7 @@ export async function StatsCalendar({
           </span>
         </ContributionCalendarTitle>
 
-        <StatsLegend legend={legend} />
+        <StatsLegend color={color} legend={legend} />
       </ContributionCalendarCaption>
 
       <StatsCalendarBody weekdays={weekdays}>
