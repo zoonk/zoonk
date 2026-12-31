@@ -5642,10 +5642,10 @@ msgctxt "mB2cWx"
 msgid "What you learn for yourself"
 msgstr "O que você aprende por conta própria"
 
-#. Under what somebody learns for themselves, as they leave a company. It's in their Zoonk account, and {email} is their email at that company, which may close.
+#. Under what somebody learns for themselves, as they leave a company. {email} is their email there, which may close. The row opens their Zoonk profile, where a passkey is added.
 #: src/components/leaving/leaving.tsx
-msgctxt "uH1yx8"
-msgid "It stays in your account, which opens with {email}. If you lose that email, you can’t log in."
+msgctxt "Tbu9vj"
+msgid "You log in with {email}. Add a passkey, and you can without it."
 msgstr ""
 
 #. Title of what a company keeps when somebody leaves it.
@@ -6576,9 +6576,9 @@ msgstr "Onde nossos dados ficam guardados?"
 
 #. Answers “What happens when someone leaves?”
 #: src/components/pages/privacy-page.tsx
-msgctxt "C1M8b5"
-msgid "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They can open their certificates for as long as you keep the proof, and keep the ones they save. What they learned for themselves stays in their account, which opens with their work email, so they may lose it when you close that mailbox."
-msgstr "Seus cursos fecham para a pessoa no dia em que você remove ela. O que ela concluiu e os comprovantes ficam com você até você apagar, e a gente avisa quais deles uma lei ainda exige. O que ela respondeu e praticou é apagado 30 dias depois. Ela pode abrir os certificados enquanto você guardar os comprovantes, e fica com os que salvar. O que ela aprendeu por conta própria fica na conta dela, que abre com o e-mail do trabalho, então ela pode perder a conta quando você fechar esse e-mail."
+msgctxt "V-MRLq"
+msgid "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They can open their certificates for as long as you keep the proof, and keep the ones they save. What they learned for themselves stays in their account, which opens with their work email, so they may lose it when you close that mailbox, unless they add a passkey first."
+msgstr "Seus cursos fecham para a pessoa no dia em que você remove ela. O que ela concluiu e os comprovantes ficam com você até você apagar, e a gente avisa quais deles uma lei ainda exige. O que ela respondeu e praticou é apagado 30 dias depois. Ela pode abrir os certificados enquanto você guardar os comprovantes, e fica com os que salvar. O que ela aprendeu por conta própria fica na conta dela, que abre com o e-mail do trabalho, então ela pode perder a conta quando você fechar esse e-mail, a não ser que antes adicione uma chave de acesso."
 
 #. A company asking about a person who stops working there.
 #: src/components/pages/privacy-page.tsx
@@ -7764,8 +7764,8 @@ msgid "They go on until then, and see what goes with them."
 msgstr "A pessoa continua até lá e vê o que vai com ela."
 
 #: src/components/people/person-actions.tsx
-msgctxt "071EWF"
-msgid "Your courses close for them on their next tap. What they finished stays with you until you delete it. They keep their own Zoonk for as long as their email works."
+msgctxt "8rtcBb"
+msgid "Your courses close for them on their next tap. What they finished stays with you until you delete it. Their own Zoonk stays theirs, but they need that email or a passkey to log in to it."
 msgstr ""
 
 #. Somebody was just taken out of a company.

@@ -5642,11 +5642,11 @@ msgctxt "mB2cWx"
 msgid "What you learn for yourself"
 msgstr "What you learn for yourself"
 
-#. Under what somebody learns for themselves, as they leave a company. It's in their Zoonk account, and {email} is their email at that company, which may close.
+#. Under what somebody learns for themselves, as they leave a company. {email} is their email there, which may close. The row opens their Zoonk profile, where a passkey is added.
 #: src/components/leaving/leaving.tsx
-msgctxt "uH1yx8"
-msgid "It stays in your account, which opens with {email}. If you lose that email, you can’t log in."
-msgstr "It stays in your account, which opens with {email}. If you lose that email, you can’t log in."
+msgctxt "Tbu9vj"
+msgid "You log in with {email}. Add a passkey, and you can without it."
+msgstr "You log in with {email}. Add a passkey, and you can without it."
 
 #. Title of what a company keeps when somebody leaves it.
 #: src/components/leaving/leaving.tsx
@@ -6576,9 +6576,9 @@ msgstr "Where is our data kept?"
 
 #. Answers “What happens when someone leaves?”
 #: src/components/pages/privacy-page.tsx
-msgctxt "C1M8b5"
-msgid "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They can open their certificates for as long as you keep the proof, and keep the ones they save. What they learned for themselves stays in their account, which opens with their work email, so they may lose it when you close that mailbox."
-msgstr "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They can open their certificates for as long as you keep the proof, and keep the ones they save. What they learned for themselves stays in their account, which opens with their work email, so they may lose it when you close that mailbox."
+msgctxt "V-MRLq"
+msgid "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They can open their certificates for as long as you keep the proof, and keep the ones they save. What they learned for themselves stays in their account, which opens with their work email, so they may lose it when you close that mailbox, unless they add a passkey first."
+msgstr "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They can open their certificates for as long as you keep the proof, and keep the ones they save. What they learned for themselves stays in their account, which opens with their work email, so they may lose it when you close that mailbox, unless they add a passkey first."
 
 #. A company asking about a person who stops working there.
 #: src/components/pages/privacy-page.tsx
@@ -7764,9 +7764,9 @@ msgid "They go on until then, and see what goes with them."
 msgstr "They go on until then, and see what goes with them."
 
 #: src/components/people/person-actions.tsx
-msgctxt "071EWF"
-msgid "Your courses close for them on their next tap. What they finished stays with you until you delete it. They keep their own Zoonk for as long as their email works."
-msgstr "Your courses close for them on their next tap. What they finished stays with you until you delete it. They keep their own Zoonk for as long as their email works."
+msgctxt "8rtcBb"
+msgid "Your courses close for them on their next tap. What they finished stays with you until you delete it. Their own Zoonk stays theirs, but they need that email or a passkey to log in to it."
+msgstr "Your courses close for them on their next tap. What they finished stays with you until you delete it. Their own Zoonk stays theirs, but they need that email or a passkey to log in to it."
 
 #. Somebody was just taken out of a company.
 #: src/components/people/person-actions.tsx

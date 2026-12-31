@@ -5642,10 +5642,10 @@ msgctxt "mB2cWx"
 msgid "What you learn for yourself"
 msgstr "스스로 원해서 배우는 내용"
 
-#. Under what somebody learns for themselves, as they leave a company. It's in their Zoonk account, and {email} is their email at that company, which may close.
+#. Under what somebody learns for themselves, as they leave a company. {email} is their email there, which may close. The row opens their Zoonk profile, where a passkey is added.
 #: src/components/leaving/leaving.tsx
-msgctxt "uH1yx8"
-msgid "It stays in your account, which opens with {email}. If you lose that email, you can’t log in."
+msgctxt "Tbu9vj"
+msgid "You log in with {email}. Add a passkey, and you can without it."
 msgstr ""
 
 #. Title of what a company keeps when somebody leaves it.
@@ -6576,9 +6576,9 @@ msgstr "우리 데이터는 어디에 보관되나요?"
 
 #. Answers “What happens when someone leaves?”
 #: src/components/pages/privacy-page.tsx
-msgctxt "C1M8b5"
-msgid "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They can open their certificates for as long as you keep the proof, and keep the ones they save. What they learned for themselves stays in their account, which opens with their work email, so they may lose it when you close that mailbox."
-msgstr "구성원을 명단에서 빼면 그날부터 그 구성원은 기업의 코스를 열 수 없어요. 완료한 내용과 그 증빙은 직접 삭제할 때까지 기업에 남고, 법에 따라 아직 보관해야 하는 것이 있으면 알려 드려요. 답변과 연습 기록은 30일 뒤에 삭제돼요. 떠난 구성원은 기업이 증빙을 보관하는 동안 인증서를 열어 볼 수 있고, 따로 저장한 인증서는 계속 간직할 수 있어요. 스스로 배운 내용은 본인 계정에 남지만 업무용 이메일로 로그인하기 때문에, 기업이 그 메일함을 닫으면 계정을 쓰지 못하게 될 수 있어요."
+msgctxt "V-MRLq"
+msgid "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They can open their certificates for as long as you keep the proof, and keep the ones they save. What they learned for themselves stays in their account, which opens with their work email, so they may lose it when you close that mailbox, unless they add a passkey first."
+msgstr "구성원을 명단에서 빼면 그날부터 그 구성원은 기업의 코스를 열 수 없어요. 완료한 내용과 그 증빙은 직접 삭제할 때까지 기업에 남고, 법에 따라 아직 보관해야 하는 것이 있으면 알려 드려요. 답변과 연습 기록은 30일 뒤에 삭제돼요. 떠난 구성원은 기업이 증빙을 보관하는 동안 인증서를 열어 볼 수 있고, 따로 저장한 인증서는 계속 간직할 수 있어요. 스스로 배운 내용은 본인 계정에 남지만 업무용 이메일로 로그인하기 때문에, 기업이 그 메일함을 닫으면 계정을 쓰지 못하게 될 수 있어요. 그 전에 패스키를 추가하면 계속 로그인할 수 있어요."
 
 #. A company asking about a person who stops working there.
 #: src/components/pages/privacy-page.tsx
@@ -7764,8 +7764,8 @@ msgid "They go on until then, and see what goes with them."
 msgstr "그날까지는 그대로 이용하고, 나갈 때 무엇을 가져가는지도 볼 수 있어요."
 
 #: src/components/people/person-actions.tsx
-msgctxt "071EWF"
-msgid "Your courses close for them on their next tap. What they finished stays with you until you delete it. They keep their own Zoonk for as long as their email works."
+msgctxt "8rtcBb"
+msgid "Your courses close for them on their next tap. What they finished stays with you until you delete it. Their own Zoonk stays theirs, but they need that email or a passkey to log in to it."
 msgstr ""
 
 #. Somebody was just taken out of a company.

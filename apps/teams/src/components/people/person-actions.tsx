@@ -68,7 +68,7 @@ function TakeOut({
         isAhead
           ? t("They go on until then, and see what goes with them.")
           : t(
-              "Your courses close for them on their next tap. What they finished stays with you until you delete it. They keep their own Zoonk for as long as their email works.",
+              "Your courses close for them on their next tap. What they finished stays with you until you delete it. Their own Zoonk stays theirs, but they need that email or a passkey to log in to it.",
             )
       }
       onClose={onClose}
