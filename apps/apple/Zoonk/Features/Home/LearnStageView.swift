@@ -219,7 +219,7 @@ struct LearnStageView<Cover: View>: View {
   }
 }
 
-/// What Learn is on, the stage or a new plan's lesson 1, with "All stages" across from it.
+/// What Learn is on, the stage or a new plan's lesson 1, with "Full plan" across from it.
 struct LearnHeading<Name: View>: View {
   var leadsToStages = true
   @ViewBuilder let name: (TypeStyle) -> Name

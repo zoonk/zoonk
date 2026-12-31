@@ -1326,7 +1326,7 @@
     "Only your first lesson takes a while." : {
       "comment" : "The buddy while the learner's first lesson is written"
     },
-    "Pause one in All stages to start another." : {
+    "Pause a goal in its full plan to start another." : {
       "comment" : "Pausing a goal keeps its progress"
     },
     "%@ done" : {

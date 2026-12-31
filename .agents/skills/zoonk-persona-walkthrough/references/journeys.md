@@ -26,7 +26,7 @@ For each surface the change reaches, walk the main path and the unhappy paths th
 ## Plan changes and the buddy
 
 - Focus on a subject, "less X", add a topic, change the exam's date, skip prerequisites.
-- Skips a lesson, uses Undo, then tries Add back from All stages.
+- Skips a lesson, uses Undo, then tries Add back from Full plan.
 - Declines a proposal, undoes a change, asks something ambiguous.
 - The card leads with the one change the learner would notice, the rest behind a tap; the plan shows the same thing afterwards.
 

@@ -266,7 +266,7 @@ struct GoalLimitGate {
               "A free learner studies as many goals at once as their plan allows; it's about goals at the same time, not new goals started per day or month"
           ),
           line: LocalizedStringResource(
-            "Pause one in All stages to start another.", table: "Onboarding",
+            "Pause a goal in its full plan to start another.", table: "Onboarding",
             comment: "Pausing a goal keeps its progress"))
       }
 

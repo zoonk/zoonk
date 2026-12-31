@@ -12,7 +12,7 @@ export type StagesLinks = {
   place: (place: StagePlace) => string | null;
   /** A subject's own page. */
   subject: (key: string) => string;
-  /** All stages with only one subject's, or with all of them. */
+  /** Full plan with only one subject's, or with all of them. */
   view: (subject: string | null) => string;
 };
 

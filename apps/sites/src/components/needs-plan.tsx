@@ -24,7 +24,7 @@ async function PlanOnly({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * Learn, All stages and the buddy are about a plan with this company. Someone without one gets the
+ * Learn, Full plan and the buddy are about a plan with this company. Someone without one gets the
  * company's own question instead, since a plan here always starts from it.
  */
 export function NeedsPlan({

@@ -107,6 +107,11 @@ msgctxt "0qO9GT"
 msgid "topic to go"
 msgstr "konu kaldı"
 
+#. The same line where no Subscribe button is beside it.
+msgctxt "0sXB90"
+msgid "Pause a goal in its full plan, or subscribe to study more at once."
+msgstr "Planında bir hedefi duraklat ya da aynı anda daha fazla çalışmak için abone ol."
+
 msgctxt "0xaxwl"
 msgid "answered"
 msgstr "cevaplandı"
@@ -1397,11 +1402,6 @@ msgctxt "R9pUqj"
 msgid "Choose a mock exam"
 msgstr "Deneme sınavı seç"
 
-#. The same line where no Subscribe button is beside it.
-msgctxt "RCWm71"
-msgid "Pause one in All stages, or subscribe to study more at once."
-msgstr "Tüm aşamalar'da bir planı duraklat veya aynı anda daha fazla çalışmak için abone ol."
-
 #. Recovery guidance when catalog content is temporarily unavailable.
 msgctxt "Ra9Wzu"
 msgid "Please try again in a moment."
@@ -1994,10 +1994,6 @@ msgstr "Fotoğraf ekliyoruz…"
 msgctxt "bV0q3m"
 msgid "Go to the Trickster"
 msgstr "Hilebaz’a git"
-
-msgctxt "bYh-QP"
-msgid "Archived goals leave Learn and All stages. What you learned stays in your progress."
-msgstr "Arşivlenen hedefler Öğren ve Tüm aşamalar’da görünmez. Öğrendiklerin ilerlemende kalır."
 
 #. Under “Your purchase went through”: Zoonk couldn't record the purchase yet, whether the connection or Zoonk failed, and retries when the app is opened again
 msgctxt "ba9-H7"

@@ -37,7 +37,7 @@ export async function SubjectData({ children, subjectKey }: Props) {
           : result.syllabus.subjects.filter((subject) => subject === chosen)
       }
       missing={<LearnNotFound />}
-      fallbackTitle={t("All stages")}
+      fallbackTitle={t("Full plan")}
       syllabus={{
         examDocument: result.syllabus.examDocument,
         fromMaterial: result.syllabus.fromMaterial,

@@ -1450,9 +1450,9 @@ msgstr "Tej strony tu nie ma"
 #: src/plan/stages-page.tsx
 #: src/plan/subject-data.tsx
 #: src/plan/subject-page.tsx
-msgctxt "1dhGuO"
-msgid "All stages"
-msgstr "Wszystkie etapy"
+msgctxt "JKwQVq"
+msgid "Full plan"
+msgstr "Pełny plan"
 
 #: src/components/learn/upload-request-client.tsx
 msgctxt "Hv1OVQ"

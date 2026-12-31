@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="plan_title">All stages</string>
+    <string name="plan_title">Full plan</string>
     <string name="plan_day_is_here">The day is here</string>
     <plurals name="plan_days_left">
         <item quantity="one">%d day left</item>

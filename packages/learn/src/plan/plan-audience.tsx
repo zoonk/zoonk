@@ -61,7 +61,7 @@ function ChangeAudienceDialog({
 
 /**
  * Under the pick, what it promises; while its lessons are written, or after writing them stopped,
- * how that's going instead, with the mark Learn and All stages use for it, since the promise isn't true yet.
+ * how that's going instead, with the mark Learn and Full plan use for it, since the promise isn't true yet.
  */
 function usePickedLine() {
   const words = useRebuildWords();
