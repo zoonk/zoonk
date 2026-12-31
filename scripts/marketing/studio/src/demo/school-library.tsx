@@ -53,6 +53,7 @@ export function LibraryTyped() {
     gradeKey: null,
     id: toId(index),
     isWritten: true,
+    picture: null,
     title,
   }));
 
@@ -129,10 +130,13 @@ function CodeScreen({
             isShared: false,
             isWriting: false,
             link: null,
+            picture: null,
             subjectKeys: ["math"],
             ...item,
           },
-          lessons: [{ id: toId(1), minutes: LESSON_MINUTES, stage: null, title: lesson }],
+          lessons: [
+            { id: toId(1), minutes: LESSON_MINUTES, picture: null, stage: null, title: lesson },
+          ],
           moreLessons: false,
           moreWriting: false,
           others: [],
@@ -230,6 +234,7 @@ export function ClassPlan() {
             isWriting: false,
             language,
             link: null,
+            picture: null,
             subjectKeys: ["math"],
             text: null,
             title: t("Tables of equal ratios"),

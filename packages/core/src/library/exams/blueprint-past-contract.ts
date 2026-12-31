@@ -33,6 +33,8 @@ const pastTopicSchema = z.object({
 });
 
 export const pastTopicFrequencySchema = z.object({
+  /** When what the exam's board asks elsewhere was looked up. Absent on an exam from before that. */
+  boardCheckedAt: z.iso.datetime().nullable().optional(),
   checkedAt: z.iso.datetime().nullable(),
   subjects: z.array(
     z.object({

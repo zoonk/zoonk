@@ -16,7 +16,7 @@ const namedItemSchema = z.object({
 });
 export type NamedItem = z.output<typeof namedItemSchema>;
 
-/** The same with what stands for it: the picture of the first lesson that teaches it. */
+/** The same with what stands for it: the picture of the first lesson that teaches it, or its own until it has one. */
 export type PicturedItem = NamedItem & { picture: LessonIcon | null };
 
 export const libraryItemSchema = namedItemSchema

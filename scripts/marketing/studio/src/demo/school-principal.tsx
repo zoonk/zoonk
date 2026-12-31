@@ -25,7 +25,7 @@ export async function PrincipalToday() {
 
   return (
     <SchoolApp at="/today" who="principal">
-      <SchoolRoot person={{ name: principal }} title={t("Today")}>
+      <SchoolRoot person={{ name: principal }} who="principal" title={t("Today")}>
         <PrincipalWaits />
         <ClassesToday
           day={{
