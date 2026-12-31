@@ -100,6 +100,7 @@ function useDraft(): SeenTraining {
           id: toId(index + 1),
           isRead: false,
           isUnsure: false,
+          picture: null,
           writing: "written",
         })),
         naming: "done",

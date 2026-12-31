@@ -1,14 +1,37 @@
-import { type GenerationStatus, type TransactionClient, db } from "@zoonk/db";
+import { practicePageSchema } from "@zoonk/ai/tasks/practice/practice-page";
+import { type GenerationStatus, type TeamsSituation, type TransactionClient, db } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
-import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
+import { type LessonIcon, lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { readAsOf, readChangedAt } from "../languages/lesson-dates";
-import { type Brief, TEST_WORK, isGoing } from "./brief";
+import { type Brief, TEST_WORK, isGoing, isNamedOnly } from "./brief";
 import { findCourseTest } from "./course-test";
 import { readPolicyDocument } from "./policy-document";
 
 export const namingSchema = z.enum(["done", "failed", "going"]);
+
+/**
+ * Where a course stands. `named`: its lessons have names, and nobody said to write them yet. `notNamed`: we couldn't
+ * name them. `written` is said of anything nobody works on, whatever became of each lesson.
+ */
+export const stageSchema = z.enum(["named", "naming", "notNamed", "writing", "written"]);
+
+export function toStage(
+  brief: Brief,
+  { isGoing: isWorkedOn, naming }: { isGoing: boolean; naming: z.output<typeof namingSchema> },
+): z.output<typeof stageSchema> {
+  if (naming !== "done") {
+    return naming === "going" ? "naming" : "notNamed";
+  }
+
+  if (isNamedOnly(brief)) {
+    return "named";
+  }
+
+  return isWorkedOn ? "writing" : "written";
+}
+
 /**
  * `asTheyGo`: one of Zoonk's, written when somebody gets there. Whether it is by now isn't said, since that would tell
  * a small company how far its people are. `empty`: somebody added it to write themselves, and hasn't yet.
@@ -39,10 +62,28 @@ export const situationSchema = z
     id: uuidSchema(),
     isRead: z.boolean(),
     isTested: z.boolean(),
+    /** Who it's with, as its page says them, to draw their face. */
+    person: practicePageSchema.shape.person
+      .pick({ age: true, gender: true, name: true })
+      .nullable(),
     picture: lessonIconSchema.nullable(),
     title: z.string(),
   })
   .nullable();
+
+export function toSituation(
+  { id, page, state, title }: Pick<TeamsSituation, "id" | "page" | "state" | "title">,
+  { picture, readIds }: { picture: LessonIcon | null; readIds: readonly string[] },
+): z.input<typeof situationSchema> {
+  return {
+    id,
+    isRead: readIds.includes(id),
+    isTested: state === "ready",
+    person: practicePageSchema.safeParse(page).data?.person ?? null,
+    picture,
+    title,
+  };
+}
 
 export const policySchema = z
   .object({

@@ -11,7 +11,7 @@ import { defineTeamsRead } from "../access/define-teams-capability";
 import { type TeamsActor, holdsNeed } from "../access/teams-actor";
 import { hasLivePlan } from "../has-live-plan";
 import { findWordsGaps, wordsGapSchema } from "../languages/words-gap";
-import { countWaitingForPlan } from "../money/_utils/count-waiting";
+import { countWaitingForPlan } from "../money/_utils/teams-bill-settings";
 import { hereOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
 import { shownPersonSchema } from "../people/person-look-contract";
@@ -125,7 +125,9 @@ async function readWaitingForPlan(
   now: Date,
 ): Promise<DecisionOf<"plan">[]> {
   const count = await countWaitingForPlan(database, organizationId);
-  return count > 0 && !(await hasLivePlan(organizationId, { now })) ? [{ count, kind: "plan" }] : [];
+  return count > 0 && !(await hasLivePlan(organizationId, { now }))
+    ? [{ count, kind: "plan" }]
+    : [];
 }
 
 /** To this person alone, whoever else runs the company. */

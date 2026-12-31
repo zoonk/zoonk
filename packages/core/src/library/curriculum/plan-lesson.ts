@@ -47,11 +47,11 @@ export type PlanResult =
   | ({ status: "planned" } & PlannedLessonSpecs);
 
 /**
- * A company changes its lessons line by line, a language is heard and said, a product is used on its
- * own screens and a data table is read as it is, so those are planned screen by screen.
+ * A company's page changes its lessons line by line, a language is heard and said, a product is used on
+ * its own screens and a data table is read as it is, so those are planned screen by screen.
  */
-function startsFromBrief({ forCompany, prompt }: LessonSpecInputs): boolean {
-  return !(forCompany || prompt.targetLanguage || prompt.product || prompt.data);
+function startsFromBrief({ forBrand, prompt }: LessonSpecInputs): boolean {
+  return !(forBrand || prompt.targetLanguage || prompt.product || prompt.data);
 }
 
 function toBriefedSpec(

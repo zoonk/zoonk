@@ -5,9 +5,8 @@ import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { type LessonIcon, lessonIconSchema } from "../../library/icons/lesson-icon-contract";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { readAsked } from "../../practice/asked-to-show";
-import { isBack, listComingBack } from "../../practice/coming-back";
 import { PRACTICE_MINUTES } from "../../practice/practice-minutes";
 import { defineOwnRead } from "../access/define-teams-capability";
 import { type OwnDb } from "../access/own-db";
@@ -31,6 +30,7 @@ import {
 } from "../pictures/read-practice-person";
 import { isExcusedOn } from "../required/read-excuse";
 import { WORK_NEEDS, type WorkNeed } from "../work/work-facts";
+import { readComingBack } from "./_utils/read-coming-back";
 import { byDayThenLength, getTheirDay } from "./_utils/their-day";
 
 const GIVEN_KINDS = ["language", "meeting", "news", "situation", "task", "training"] as const;
@@ -252,40 +252,6 @@ async function readAnswersWaiting(database: OwnDb): Promise<z.output<typeof answ
     ...notes.map((note) => ({ ...toAnswer(note), asked: note.words, kind: "note" as const })),
     ...shown.map((practice) => ({ ...toAnswer(practice), asked: null, kind: "practice" as const })),
   ];
-}
-
-/** Something they still have open is already on the page, so it doesn't come twice. */
-async function readComingBack(
-  database: OwnDb,
-  { open, timeZone, today }: { open: readonly TodayItem[]; timeZone: string; today: Date },
-): Promise<{ picture: LessonIcon | null; situationId: string; title: string }[]> {
-  const [company, runs] = await Promise.all([
-    database.query.teamsCompanies.findFirst(),
-    database.query.practiceRuns.findMany({ where: { situationId: { isNotNull: true } } }),
-  ]);
-
-  const isOpen = new Set(open.map(({ situationId }) => situationId));
-
-  // Nobody new writes where a practice can't start: the company closed, or turned chats off.
-  const back =
-    company?.chatsOn && !company.closedAt
-      ? listComingBack(runs, timeZone).filter((one) => isBack(one, today))
-      : [];
-
-  const ids = back.map(({ situationId }) => situationId).filter((id) => !isOpen.has(id));
-
-  const situations = await database.query.teamsSituations.findMany({
-    orderBy: (row) => [asc(row.title), asc(row.id)],
-    where: { id: { in: [...ids] }, state: "ready" },
-  });
-
-  const pictureOf = await readPictures(situations);
-
-  return situations.map((situation) => ({
-    picture: pictureOf(situation),
-    situationId: situation.id,
-    title: situation.title,
-  }));
 }
 
 const FINISHED = 4;

@@ -44,6 +44,7 @@ function toTraining({ all, card: cardId, done }: Trained, place: Place) {
       isWaiting: false,
       monthsAtFirst,
       often: "says" as const,
+      picture: null,
       recorded: done,
       taught: getWayTaught(card, { place }),
     },

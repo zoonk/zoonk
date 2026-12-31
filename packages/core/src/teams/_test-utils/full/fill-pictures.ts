@@ -7,7 +7,11 @@ import { lawCards } from "../../../requirements/requirements";
 import { type TeamsWorld } from "../teams-world";
 
 /** A picture for whatever can have one. The library's are everybody's, so another test may have drawn them first. */
-export async function fillPictures({ db: client }: TeamsWorld): Promise<void> {
+export async function fillPictures({
+  db: client,
+  draft,
+  organizationId,
+}: TeamsWorld): Promise<void> {
   const names = new Set([
     ...lawCards.map((card) => getLawPicture(card)),
     ...READY_SITUATIONS.map(({ picture }) => picture),
@@ -31,6 +35,13 @@ export async function fillPictures({ db: client }: TeamsWorld): Promise<void> {
     .onConflictDoNothing();
 
   const own = foundRow(await lessonIconFixture());
+
+  await db
+    .update(tables.lessons)
+    .set({ iconId: own.id })
+    .where(
+      matching.lessons({ OR: [{ organizationId }, { id: { in: [...draft.library.lessonIds] } }] }),
+    );
 
   await client
     .update(tables.teamsTrainings)

@@ -93,14 +93,7 @@ describe("the one queue of each person", () => {
         today: TODAY,
       },
       questions: [
-        {
-          answer: null,
-          answerBy: null,
-          from: null,
-          id: "q",
-          title: "Lifting",
-          words: "How?",
-        },
+        { answer: null, answerBy: null, from: null, id: "q", title: "Lifting", words: "How?" },
       ],
     });
 

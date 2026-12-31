@@ -20,7 +20,7 @@ Write in {{LEARNER_LANGUAGE}}, in plain everyday words. Names of people, places,
 - Before you plan, find every rule, limit, amount, time, place, person and exception {{#rules}}in `RULES` and {{/rules}}in `PAGES` about `NEED`. Each one is taught in the lesson on its step.
 - That lesson's `description` states it outright, with its number or name: "Loans over $500 need a second signature on the blue form", not "The rules for big loans". Whoever writes the lesson starts from that line.
 {{#rules}}
-- Go down `RULES` one by one before you finish. Each rule belongs to one lesson, the one on its step, and is said in its `description` with its number, its condition and its exception, however many rules that lesson then holds. A rule you leave out is one that people at this company will break.
+- Go down `RULES` one by one before you finish. Each rule belongs to one lesson, the one on its step, and is said in its `description` with its number, its condition and its exception{{^drawn}}, however many rules that lesson then holds{{/drawn}}. A rule you leave out is one that people at this company will break.
 {{/rules}}
 - A step they can't do without that the company says nothing about: teach how to do that step well, and never word it as the company's rule. Never make up a rule, an amount, a name, a form or a deadline.
 
@@ -29,7 +29,14 @@ Write in {{LEARNER_LANGUAGE}}, in plain everyday words. Names of people, places,
 - After the last lesson, they can do what `NEED` says as the company does it. Every lesson is a step they need for it.
 - They're at work, with the company's customers, colleagues and things. No lesson fits someone doing this for themselves at home, and none is about the company's story, its products in general or why the job matters.
 - Order the lessons the way the work goes. Checking that it worked comes last.
-- As few lessons as the need takes: 2 or 3 when `PAGES` settles it in a few rules, 10 only for a big job. Never two lessons that teach the same move, and never one only to fill the path.
+{{#drawn}}
+- **One idea each.** A lesson is taught on one picture that changes with the one thing that decides, such as the days since a delivery, the weight of a box or who is at the counter. Rules the same thing decides are one lesson, with their limits side by side on it. A rule something else decides belongs in another lesson, even about the same task. So most lessons hold one to four rules, and one with more than five is nearly always two.
+- As many lessons as there are ideas, and no more: 2 or 3 when `PAGES` settles it in a few rules, 10 only for a big job. With more ideas than 10 lessons hold, put together the ones used at the same moment.
+{{/drawn}}
+{{^drawn}}
+- As few lessons as the need takes: 2 or 3 when `PAGES` settles it in a few rules, 10 only for a big job.
+{{/drawn}}
+- Never two lessons that teach the same move, and never one only to fill the path.
 - Each lesson has something to get good at: a case to tell from another, a choice to weigh, a step to do right when a customer is waiting.
 - In health, money, law and safety, teach what `PAGES` says to do and when to ask someone. Never a diagnosis, a treatment or a legal answer of your own.
 

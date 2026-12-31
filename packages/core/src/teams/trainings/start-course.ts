@@ -8,7 +8,7 @@ import { type CompanyDb } from "../access/company-db";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { type TeamsActor } from "../access/teams-actor";
 import { refuse } from "../access/teams-answer";
-import { findPayer, requestCourseWriting } from "../writing/request-writing";
+import { findPayer, requestNaming } from "../writing/request-writing";
 import { changeBrief, toBrief } from "./brief";
 import { setCourseCountry } from "./course-country";
 import { createTraining } from "./create-training";
@@ -124,7 +124,7 @@ async function findStarted(
   return edition ? { courseId, trainingId: edition.trainingId } : null;
 }
 
-/** From the documents picked for it and no others. The press that calls it showed its price. */
+/** From the documents picked for it and no others. It names its lessons, and `writeCourse` has them written. */
 export const startCourse = defineTeamsChange({
   input: z
     .strictObject({
@@ -160,15 +160,15 @@ export const startCourse = defineTeamsChange({
     );
 
     const payer = await findPayer(tx, { now, organizationId, trainingId });
-    const written = await requestCourseWriting(tx, { courseId, now, payer, userId });
+    const named = await requestNaming(tx, { courseId, now, payer, trainingId, userId });
 
-    if (written.status !== "owed") {
-      return refuse(written.status);
+    if (named.status !== "owed") {
+      return refuse(named.status);
     }
 
     return { aboutId: trainingId, after, before: null, output: { trainingId } };
   },
-  tool: false,
+  tool: true,
 });
 
 export const startBlankCourse = defineTeamsChange({

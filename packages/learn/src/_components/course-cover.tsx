@@ -7,13 +7,21 @@ import { pictureColumns } from "./picture-columns";
 
 /** In rem: five of them beside a sidebar on a laptop. */
 const COURSE_LEAST = 13;
+/** Seven of them there. */
+const SMALL_LEAST = 9.25;
 
-export function CourseShelf({ className, style, ...props }: React.ComponentProps<"ul">) {
+/** `small` is for a shelf with more courses than somebody sees at a glance. */
+export function CourseShelf({
+  className,
+  small = false,
+  style,
+  ...props
+}: React.ComponentProps<"ul"> & { small?: boolean }) {
   return (
     <ul
       className={cn("grid gap-y-7", className)}
       data-slot="course-shelf"
-      style={{ ...pictureColumns({ least: COURSE_LEAST }), ...style }}
+      style={{ ...pictureColumns({ least: small ? SMALL_LEAST : COURSE_LEAST }), ...style }}
       {...props}
     />
   );

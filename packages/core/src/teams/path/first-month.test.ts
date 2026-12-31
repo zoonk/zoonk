@@ -340,7 +340,6 @@ describe("somebody's first month", () => {
     await expect(get(world, { as: "leo", capability: seeNewPeopleToMe })).resolves.toMatchObject({
       rows: [],
     });
-
   });
 
   it("asks whether they're ready only after the practice and the talk, and again a week after a no, even one that arrives twice", async () => {

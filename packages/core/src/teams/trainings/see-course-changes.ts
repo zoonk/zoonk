@@ -2,9 +2,11 @@ import { db } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { holdsNeed } from "../access/teams-actor";
 import { notThere } from "../access/teams-answer";
+import { readLessonPictures } from "../pictures/lesson-pictures";
 import { listWaitingLessons } from "../writing/waiting-lessons";
 import { isGoing, isUnchecked, readBrief } from "./brief";
 import { findTeachableCourse } from "./find-teachable-course";
@@ -27,6 +29,7 @@ const waitingSchema = z.object({
   id: uuidSchema(),
   isRead: z.boolean(),
   lessonId: uuidSchema(),
+  picture: lessonIconSchema.nullable(),
   title: z.string(),
   writing: writingSchema,
 });
@@ -39,7 +42,9 @@ export const seeCourseChanges = defineTeamsRead({
     changes: z.array(changeSchema),
     isGoing: z.boolean(),
     isUnchecked: z.boolean(),
-    lessons: z.array(z.object({ id: uuidSchema(), title: z.string() })),
+    lessons: z.array(
+      z.object({ id: uuidSchema(), picture: lessonIconSchema.nullable(), title: z.string() }),
+    ),
     title: z.string(),
     took: z.int().nullable(),
     waiting: z.array(waitingSchema),
@@ -85,6 +90,8 @@ export const seeCourseChanges = defineTeamsRead({
       db,
     );
 
+    const pictureOf = await readLessonPictures([...lessons, ...waiting].map(({ id }) => id));
+
     const brief = readBrief(training.brief);
     const titles = new Map(sources.map(({ id, title }) => [id, title]));
     const read = new Set(edition.readLessonIds);
@@ -105,13 +112,14 @@ export const seeCourseChanges = defineTeamsRead({
       ),
       isGoing: isGoing(brief, edition.courseId),
       isUnchecked: isUnchecked(brief, edition.courseId),
-      lessons: lessons.map(({ id, title }) => ({ id, title })),
+      lessons: lessons.map(({ id, title }) => ({ id, picture: pictureOf(id), title })),
       title: training.title,
       took: mayTell ? await countWhoTookIt(db, { organizationId, trainingId }) : null,
       waiting: waiting.map(({ id, isWritten, lessonId, title }) => ({
         id,
         isRead: read.has(id),
         lessonId,
+        picture: pictureOf(id, lessonId),
         title,
         writing: toWriting({
           isGoing: isGoing(brief, edition.courseId),

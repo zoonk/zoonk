@@ -118,6 +118,7 @@ export const TRAINING_CASES: Partial<Record<string, CapabilityCase>> = {
   seeOwnAi: { can: WRITE, input: () => ({}) },
   seeProposal: { can: WRITE, input: ({ draft: { proposalId } }) => ({ proposalId }) },
   seeTraining: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },
+  seeWhatFits: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },
   seeWorkplace: { can: WRITE, input: () => ({}) },
   seeWritingCost: { can: WRITE, input: () => ({}) },
   setCourseMark: { can: WRITE, input: ({ draft: { trainingId } }) => ({ mark: null, trainingId }) },
@@ -158,6 +159,10 @@ export const TRAINING_CASES: Partial<Record<string, CapabilityCase>> = {
   updateLanguage: {
     can: WRITE,
     input: ({ draft }) => ({ editionId: draft.spanishId, trainingId: draft.trainingId }),
+  },
+  writeCourse: {
+    can: WRITE,
+    input: ({ draft: { lessonId, trainingId } }) => ({ lessonIds: [lessonId], trainingId }),
   },
   writeCourseTest: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },
   writeWhatFailed: { can: WRITE, input: ({ draft: { trainingId } }) => ({ trainingId }) },

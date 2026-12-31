@@ -4,8 +4,9 @@ import { z } from "zod";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { refuse } from "../access/teams-answer";
 import { findStuck } from "../writing/find-stuck";
-import { findPayer, requestCourseWriting, requestWriting } from "../writing/request-writing";
+import { findPayer, requestNaming, requestWriting } from "../writing/request-writing";
 import { listWaitingLessons } from "../writing/waiting-lessons";
+import { changeBrief, isNamedOnly, readBrief } from "./brief";
 import { findCourseTest } from "./course-test";
 import {
   type TeachableCourse,
@@ -37,7 +38,7 @@ export const writeWhatFailed = defineTeamsChange({
   output: z.object({ lessons: z.int() }),
   reach: "company",
   run: async ({ actor: { organizationId, userId }, now, tx }, { trainingId }) => {
-    const { edition } = await lockKeptCourse(tx, { organizationId, trainingId });
+    const { edition, training } = await lockKeptCourse(tx, { organizationId, trainingId });
 
     const { courseId } = edition;
     const course = await findTeachableCourse(tx, { ...edition, organizationId });
@@ -48,7 +49,7 @@ export const writeWhatFailed = defineTeamsChange({
     const asking = { courseId: course?.isOwn ? courseId : null, now, payer, userId };
 
     if (lessonIds.length === 0) {
-      const named = await requestCourseWriting(tx, { courseId, now, payer, userId });
+      const named = await requestNaming(tx, { courseId, now, payer, trainingId, userId });
 
       return named.status === "owed"
         ? { aboutId: trainingId, after: { again: true }, before: null, output: { lessons: 0 } }
@@ -62,6 +63,15 @@ export const writeWhatFailed = defineTeamsChange({
 
     if (asked.status !== "owed") {
       return refuse(asked.status);
+    }
+
+    // Trying again at a course that's only named is a yes to all of it.
+    if (isNamedOnly(readBrief(training.brief))) {
+      await changeBrief(tx, {
+        change: () => ({ askedToWrite: now.toISOString() }),
+        organizationId,
+        trainingId,
+      });
     }
 
     const askedTest = await requestWriting(tx, {
