@@ -30,6 +30,7 @@ async function Mine({ params }: Pick<Props, "params">) {
     return missing();
   }
 
+  // copied-on-purpose: each page reads whose certificates they are its own way, and draws the same.
   const certificates = await Promise.all(seen.data.codes.map((code) => readCertificate(code)));
 
   return (

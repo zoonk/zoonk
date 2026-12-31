@@ -17,7 +17,7 @@ import { useExtracted } from "next-intl";
 import { ComingPeople } from "./coming-people";
 import { ListNotes } from "./list-notes";
 import { ListedPeople } from "./listed-people";
-import { NeedEmails } from "./need-emails";
+import { EMAILS_FORM, NeedEmails, useTypedEmails } from "./need-emails";
 import { NewTeams } from "./new-teams";
 import { NotOnList } from "./not-on-list";
 import { TeamDoubts } from "./team-doubts";
@@ -45,10 +45,11 @@ export function PeopleFound({
   const { change, pending } = useChange();
   const choices = useListChoices(list);
   const { address } = company;
+  const emails = useTypedEmails({ company: address, list });
   const { isFirst, needEmail, same, teamDoubts } = list;
   const { changing, coming, input, isNobody, missing, out, takeOut, toTeams } = choices;
   const isNewAlone = changing.length + missing.length === 0;
-  const isCounted = coming.length > 0 && (isFirst ? out.size > 0 : isNewAlone);
+  const isCounted = coming.length > 0 && (isFirst ? out.size + needEmail.length > 0 : isNewAlone);
 
   const isSame = [list.added, list.changed, list.leads, list.missing, needEmail].every(
     ({ length }) => length === 0,
@@ -90,9 +91,19 @@ export function PeopleFound({
           }
         >
           <BottomBarActions>
-            {isSame ? (
+            {emails.isFresh && (
+              <EnterButton busy={emails.pending} form={EMAILS_FORM} type="submit">
+                {t({
+                  description:
+                    "A button. Saves the emails somebody typed for people of their list, before the list is added.",
+                  message: "Save emails",
+                })}
+              </EnterButton>
+            )}
+            {!emails.isFresh && isSame && (
               <EnterLink href={toPeople}>{t("Back to people")}</EnterLink>
-            ) : (
+            )}
+            {!emails.isFresh && !isSame && (
               <EnterButton busy={pending} disabled={isNobody} onClick={apply}>
                 {addWords}
               </EnterButton>
@@ -105,7 +116,7 @@ export function PeopleFound({
       title={isSame ? t("Nothing changed") : t("We read your list")}
     >
       <TeamDoubts answers={input.answers} doubts={teamDoubts} onAnswer={choices.answer} />
-      <NeedEmails company={address} listId={list.id} people={needEmail} />
+      <NeedEmails emails={emails} people={needEmail} />
       <ComingPeople
         isFirst={isFirst}
         onChange={takeOut}

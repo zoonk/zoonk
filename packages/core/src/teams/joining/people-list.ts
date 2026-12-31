@@ -1,14 +1,14 @@
-import { foundRow, tables } from "@zoonk/db";
+import { foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
-import { matching } from "../access/matching";
 import { refuse } from "../access/teams-answer";
 import { readToday } from "../people/_utils/read-today";
 import {
   droppedListInput,
   getUndoEnd,
   listRecent,
+  saveRows,
   startList,
   startedListOutput,
 } from "./_utils/dropped-list";
@@ -79,14 +79,7 @@ export const writeListEmails = defineTeamsChange({
         : { ...person, email: null, mistyped: typed };
     });
 
-    const { rowCount } = await db
-      .update(tables.teamsImports)
-      .set({ rows: { ...dropped, listed } })
-      .where(matching.teamsImports({ appliedAt: { isNull: true }, id: listId }));
-
-    return rowCount
-      ? { aboutId: listId, after: null, before: null, output: { id: listId } }
-      : refuse("alreadyAdded");
+    return saveRows(db, { listId, rows: { ...dropped, listed } });
   },
   tool: false,
 });

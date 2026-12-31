@@ -60,6 +60,16 @@ async function openPayingCompany({
   return opened;
 }
 
+/** The address of a link its owner just made, for a phone nobody is logged in on yet. */
+async function makeLink(page: Page, { address, browser }: { address: string; browser: Browser }) {
+  await page.goto(`/c/${address}/people/link`);
+  await page.getByRole("button", { name: "Make the link" }).click();
+  const words = await page.getByText(/\/j\//u).innerText();
+  const phone = await browser.newContext({ viewport: { height: 844, width: 390 } });
+  const path = new URL(/https?:\/\/\S+/u.exec(words)?.[0] ?? "").pathname;
+  return { path, phone };
+}
+
 /** Noah Reyes asks to join by a link its owner just made, and waits on their phone. */
 async function askByLink({
   address,
@@ -72,14 +82,10 @@ async function askByLink({
   browser: Browser;
   page: Page;
 }): Promise<{ colleague: Page; email: string }> {
-  await page.goto(`/c/${address}/people/link`);
-  await page.getByRole("button", { name: "Make the link" }).click();
-  const link = await page.getByText(/\/j\//u).innerText();
-
-  const phone = await browser.newContext({ viewport: { height: 844, width: 390 } });
+  const { path, phone } = await makeLink(page, { address, browser });
   const email = await signInNewPerson({ baseURL, context: phone, name: "Noah Reyes" });
   const colleague = await phone.newPage();
-  await colleague.goto(new URL(/https?:\/\/\S+/u.exec(link)?.[0] ?? "").pathname);
+  await colleague.goto(path);
 
   await expect(colleague.getByText(`sees the email you log in with: ${email}`)).toBeVisible();
 
@@ -98,7 +104,8 @@ async function pasteList(page: Page, { address, list }: { address: string; list:
 }
 
 async function addEveryone(page: Page) {
-  await page.getByRole("button", { name: "Add everyone" }).click();
+  // With somebody left out it says how many come.
+  await page.getByRole("button", { name: /^Add (?:everyone|\d+ (?:person|people))$/u }).click();
 
   await expect(page.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
 }
@@ -278,13 +285,8 @@ test("a link asks whoever logged in from somewhere else for an email of the comp
     .set({ emailDomain: `${address}.example` })
     .where(eq(tables.teamsCompanies.address, address));
 
-  await page.goto(`/c/${address}/people/link`);
-  await page.getByRole("button", { name: "Make the link" }).click();
-  const link = await page.getByText(/\/j\//u).innerText();
-
-  const phone = await browser.newContext({ viewport: { height: 844, width: 390 } });
+  const { path, phone } = await makeLink(page, { address, browser });
   const stranger = await phone.newPage();
-  const path = new URL(/https?:\/\/\S+/u.exec(link)?.[0] ?? "").pathname;
   await stranger.goto(path);
 
   await expect(stranger.getByText(`Log in with your ${address}.example email`)).toBeVisible();

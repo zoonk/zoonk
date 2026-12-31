@@ -33,13 +33,16 @@ function lastOf<Key extends keyof ListedPerson>(lines: readonly ListedPerson[], 
 }
 
 function pickName({ known, lines }: Somebody): string {
-  const names = lines.map(({ name }) => name);
-  // A list of addresses alone says no name, and one that's a word can be made whole by it.
-  const hasName = lines.some((line) => !isNamedByAddress(line));
+  const written = lines.filter((line) => !isNamedByAddress(line));
 
-  return !hasName && known && isWholeName(known.name)
-    ? known.name
-    : names.reduce((longest, name) => (name.length > longest.length ? name : longest));
+  // An address alone says no name, and one that's a word can be made whole by it.
+  if (written.length === 0 && known && isWholeName(known.name)) {
+    return known.name;
+  }
+
+  return (written.length > 0 ? written : lines)
+    .map(({ name }) => name)
+    .reduce((longest, name) => (name.length > longest.length ? name : longest));
 }
 
 function toLine(somebody: Somebody, hasNumber: (number: string) => boolean): Line {

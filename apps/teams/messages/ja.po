@@ -7381,6 +7381,17 @@ msgctxt "SWSSNW"
 msgid "{count, number} new"
 msgstr "新規{count, number}人"
 
+#. [more-people] Opens the rest of a list of people.
+#. [more-people] Ends a list of names that goes on.
+#. [more-people] Opens the rest of a list of people who left a company.
+#: src/components/people/first-people.tsx
+#: src/components/people/use-names.ts
+#: src/components/people/who-left.tsx
+#: src/components/required/past-left-out.tsx
+msgctxt "morePeople"
+msgid "{count, number} more"
+msgstr "ほか{count, number}人"
+
 #. Names a menu about one team of a company.
 #. Names a menu about one person of a company.
 #: src/components/people/group-menu.tsx
@@ -7555,18 +7566,6 @@ msgctxt "QUnhCK"
 msgid "{count, plural, one {# person stays as they are} other {# people stay as they are}}"
 msgstr "{count, plural, other {#人は変更なし}}"
 
-#. [more-people] Opens the rest of a list of people.
-#. [more-people] Ends a list of names that goes on.
-#. [more-people] Opens the rest of a list of people who left a company.
-#: src/components/people/listed-people.tsx
-#: src/components/people/need-emails.tsx
-#: src/components/people/use-names.ts
-#: src/components/people/who-left.tsx
-#: src/components/required/past-left-out.tsx
-msgctxt "morePeople"
-msgid "{count, number} more"
-msgstr "ほか{count, number}人"
-
 #. Under somebody's name on a list, whose email there belongs to another person. {name} is that other person.
 #: src/components/people/need-emails.tsx
 msgctxt "z7CVZc"
@@ -7583,12 +7582,6 @@ msgstr ""
 #: src/components/people/need-emails.tsx
 msgctxt "frHzBX"
 msgid "{count, plural, one {# person won’t be added without an email} other {# people won’t be added without an email}}"
-msgstr ""
-
-#. A button. Saves the emails somebody typed for people of their list.
-#: src/components/people/need-emails.tsx
-msgctxt "3TfvKk"
-msgid "Save emails"
 msgstr ""
 
 #: src/components/people/new-team.tsx
@@ -7668,6 +7661,12 @@ msgstr "このリストは少し前に追加されました。"
 msgctxt "_ELOui"
 msgid "{price} more a month"
 msgstr "月々{price}の追加"
+
+#. A button. Saves the emails somebody typed for people of their list, before the list is added.
+#: src/components/people/people-found.tsx
+msgctxt "3TfvKk"
+msgid "Save emails"
+msgstr ""
 
 #: src/components/people/people-found.tsx
 msgctxt "iPNknn"

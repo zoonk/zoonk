@@ -4,17 +4,17 @@ import { useChange } from "@/components/use-change";
 import { writeListEmailsAction } from "@/lib/actions/company-actions";
 import { type getPeopleList } from "@zoonk/core/teams/joining/import-people";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { QuietDisclosure } from "@zoonk/learn/_components/quiet-disclosure";
-import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldDescription, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { FirstPeople } from "./first-people";
 
 type List = Extract<Awaited<ReturnType<typeof getPeopleList>>, { status: "ready" }>["data"];
 type Person = List["needEmail"][number];
 
-const SHOWN = 5;
+/** The page's main button sends it. */
+export const EMAILS_FORM = "list-emails";
 
 /** Somebody else's address is never theirs to start from, and one with a slip is. */
 const toWritten = ({ isOf, written }: Person) => (isOf ? "" : (written ?? ""));
@@ -67,36 +67,49 @@ function EmailField({
   );
 }
 
+/** The emails somebody typed for whoever a list has none for, until they're saved on it. */
+export function useTypedEmails({ company, list }: { company: string; list: List }) {
+  const { change, pending } = useChange();
+  const [typed, setTyped] = useState<Readonly<Record<string, string>>>({});
+  const valueOf = (person: Person) => typed[person.row] ?? toWritten(person);
+
+  const fresh = list.needEmail.filter((person) => {
+    const value = valueOf(person).trim();
+    // One the list has already was looked at, whatever came of it.
+    return value !== "" && value.toLowerCase() !== person.written?.toLowerCase();
+  });
+
+  return {
+    isFresh: fresh.length > 0,
+    pending,
+    save: () =>
+      change(() =>
+        writeListEmailsAction(company, {
+          emails: Object.fromEntries(fresh.map((person) => [person.row, valueOf(person)])),
+          listId: list.id,
+        }),
+      ),
+    type: ({ row }: Person, email: string) => setTyped({ ...typed, [row]: email }),
+    valueOf,
+  };
+}
+
 /** Whoever the list leaves out until they have an email of their own, each with a field for it. */
 export function NeedEmails({
-  company,
-  listId,
+  emails: { isFresh, save, type, valueOf },
   people,
 }: {
-  company: string;
-  listId: string;
+  emails: ReturnType<typeof useTypedEmails>;
   people: readonly Person[];
 }) {
   const t = useExtracted();
-  const { change, pending } = useChange();
-  const [typed, setTyped] = useState<Readonly<Record<string, string>>>({});
-
-  const valueOf = (person: Person) => typed[person.row] ?? toWritten(person);
-
-  const isNew = (person: Person) => {
-    const value = valueOf(person).trim();
-    return value !== "" && value !== toWritten(person);
-  };
-
-  const fresh = people.filter((person) => isNew(person));
-  const shown = people.length > SHOWN + 1 ? SHOWN : people.length;
 
   const drawFields = (some: readonly Person[]) => (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 pt-1">
       {some.map((person) => (
         <EmailField
           key={person.row}
-          onChange={(email) => setTyped({ ...typed, [person.row]: email })}
+          onChange={(email) => type(person, email)}
           person={person}
           value={valueOf(person)}
         />
@@ -121,44 +134,16 @@ export function NeedEmails({
       </PageSectionTitle>
       <form
         className="flex flex-col gap-4"
+        id={EMAILS_FORM}
         onSubmit={(event) => {
           event.preventDefault();
 
-          change(() =>
-            writeListEmailsAction(company, {
-              emails: Object.fromEntries(
-                fresh.map((person) => [String(person.row), valueOf(person)]),
-              ),
-              listId,
-            }),
-          );
+          if (isFresh) {
+            save();
+          }
         }}
       >
-        {drawFields(people.slice(0, shown))}
-        {people.length > shown && (
-          <QuietDisclosure
-            label={t({
-              description: "[more-people] Opens the rest of a list of people.",
-              id: "morePeople",
-              message: "{count, number} more",
-              values: { count: people.length - shown },
-            })}
-          >
-            <div className="pt-4">{drawFields(people.slice(shown))}</div>
-          </QuietDisclosure>
-        )}
-        <Button
-          busy={pending}
-          className="self-start"
-          disabled={fresh.length === 0}
-          type="submit"
-          variant="outline"
-        >
-          {t({
-            description: "A button. Saves the emails somebody typed for people of their list.",
-            message: "Save emails",
-          })}
-        </Button>
+        <FirstPeople draw={drawFields} people={people} />
       </form>
     </PageSection>
   );

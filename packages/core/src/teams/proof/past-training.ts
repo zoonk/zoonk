@@ -10,7 +10,12 @@ import { matching } from "../access/matching";
 import { changeTeams } from "../access/run-teams-capability";
 import { type TeamsAnswer, notThere, refuse } from "../access/teams-answer";
 import { askedSchema, getLawGiving } from "../giving/_utils/law-giving";
-import { droppedListInput, startList, startedListOutput } from "../joining/_utils/dropped-list";
+import {
+  droppedListInput,
+  saveRows,
+  startList,
+  startedListOutput,
+} from "../joining/_utils/dropped-list";
 import { type SentList, readSentRows } from "../joining/list/read-sent-rows";
 import { findStillHere } from "../people/_utils/find-to-change";
 import { readSaidGroups, saidGroupsSchema, tickedSchema } from "../required/_utils/said-groups";
@@ -111,14 +116,7 @@ export const sayWhoIsOnList = defineTeamsChange({
       toWho(line) === strangerId ? { ...line, personId } : line,
     );
 
-    const { rowCount } = await db
-      .update(tables.teamsImports)
-      .set({ rows: { isKept, kind, lines, unread } })
-      .where(matching.teamsImports({ appliedAt: { isNull: true }, id: listId }));
-
-    return rowCount
-      ? { aboutId: listId, after: null, before: null, output: { id: listId } }
-      : refuse("alreadyAdded");
+    return saveRows(db, { listId, rows: { isKept, kind, lines, unread } });
   },
   tool: false,
 });
