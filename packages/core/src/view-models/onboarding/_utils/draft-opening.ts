@@ -19,6 +19,7 @@ import { type DraftOpening } from "../draft-opening-contract";
 import { type GoalUnderstandingView, type UnderstoodGoalView } from "../onboarding-contract";
 import { type OnboardingGuide, toOnboardingGuide } from "../onboarding-guide-contract";
 import { getPathOnboardingSteps, isRequiredStep } from "../onboarding-steps";
+import { readLessonOneHold } from "./lesson-one-hold";
 import { readLevelTestMinutes } from "./level-test-minutes";
 import { countGuideQuestions, getPreparationMinutes } from "./onboarding-guide";
 
@@ -85,10 +86,16 @@ async function readDraftGuide({
   userId: string;
   waitsForPlan: boolean;
 }): Promise<OnboardingGuide> {
-  const [profile, profileState, earlierGoals] = await Promise.all([
+  const ready = found?.ready === true || instrumentLesson !== null;
+
+  const [profile, profileState, earlierGoals, hold] = await Promise.all([
     findLearningProfileView({ knownProfile: readLearningProfile(userId), userId }),
     readProfileQuestionState(userId),
     db.$count(tables.goals, matching.goals({ kind: { ne: "explain" }, userId })),
+    readLessonOneHold({
+      firstLesson: { id: found?.lesson.id ?? null, status: ready ? "ready" : "writing" },
+      goal: { id: null, kind: draft.kind, organizationId: null, planRevealedAt: null, userId },
+    }),
   ]);
 
   const created = { details, kind: draft.kind, planRevealedAt: null, replacesGoalId: null };
@@ -107,7 +114,6 @@ async function readDraftGuide({
 
   const required = steps.filter((step) => isRequiredStep({ goal, step }));
   const counts = countGuideQuestions({ required, steps });
-  const ready = found?.ready === true || instrumentLesson !== null;
 
   return toOnboardingGuide({
     ...counts,
@@ -115,7 +121,8 @@ async function readDraftGuide({
     firstGoal: earlierGoals === 0,
     goalAnswers: [],
     lesson: {
-      preparationMinutes: ready ? null : getPreparationMinutes({ ...draft, waitsForPlan }),
+      hold,
+      preparationMinutes: ready || hold ? null : getPreparationMinutes({ ...draft, waitsForPlan }),
       state: ready ? "ready" : "writing",
       title: found?.lesson.title ?? instrumentLesson,
     },

@@ -9,6 +9,7 @@ import {
   DrawerTrigger,
   createDrawerHandle,
 } from "@zoonk/ui/components/drawer";
+import { QuietAction } from "@zoonk/ui/components/quiet-action";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
@@ -164,9 +165,19 @@ export function TryLessonRow({ className }: { className?: string }) {
   );
 }
 
+function usePlayLessonNowWords(): string {
+  const t = useExtracted();
+
+  return t({
+    description:
+      "Opens a list of lessons that are already written, to play one while the learner's own first lesson is still being written.",
+    message: "Play a lesson now",
+  });
+}
+
 /** A wait's one way out: a lesson that's ready, played while the learner's own is written. */
 export function PlayLessonNowButton() {
-  const t = useExtracted();
+  const label = usePlayLessonNowWords();
 
   return (
     <ReadyLessonsTrigger>
@@ -176,12 +187,19 @@ export function PlayLessonNowButton() {
         size="xl"
         variant="outline"
       >
-        {t({
-          description:
-            "Opens a list of lessons that are already written, to play one while the learner's own first lesson is still being written.",
-          message: "Play a lesson now",
-        })}
+        {label}
       </Button>
+    </ReadyLessonsTrigger>
+  );
+}
+
+/** Beside a main action: what a guest can still play while their own lesson needs an account. */
+export function PlayLessonNowAction() {
+  const label = usePlayLessonNowWords();
+
+  return (
+    <ReadyLessonsTrigger>
+      <QuietAction icon={<PlayIcon aria-hidden="true" />}>{label}</QuietAction>
     </ReadyLessonsTrigger>
   );
 }

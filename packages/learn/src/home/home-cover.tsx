@@ -16,6 +16,7 @@ import {
   CoverTitle,
 } from "../_components/cover";
 import { EnterButton, EnterLink } from "../_components/enter-button";
+import { HeldLessonLine } from "../_components/held-lesson-line";
 import {
   type LessonLimit,
   LimitMainLink,
@@ -34,7 +35,6 @@ import { useSessionAction } from "../session/use-session-action";
 import { useGoalSwitchPending } from "../shell/use-goal-switch";
 import { useHome } from "./home-context";
 import { useCoverWords } from "./use-cover-words";
-import { useHeldLessonLine } from "./use-held-lesson-line";
 
 function getSubject(stop: GoalStop): CoverSubject {
   const kind = getStopKind(stop);
@@ -185,19 +185,21 @@ function StopCover({ stop }: { stop: GoalStop }) {
 }
 
 /** The next lesson keeps its place while a cap holds it: when more come back, and the way on. */
-function HeldCover({ limit, stop }: { limit: LessonLimit; stop: GoalStop }) {
+export function HeldCover({
+  limit,
+  subject,
+  title,
+}: {
+  limit: LessonLimit;
+  subject: CoverSubject;
+  title: string;
+}) {
   const t = useExtracted();
   const routes = useLearnRoutes();
   const hasWayOn = useHasWayOn();
-  const { hidden, text } = useHeldLessonLine(limit);
-  const { title } = useCoverWords()(stop);
 
   return (
-    <CoverFrame
-      line={<span className={hidden ? "invisible" : undefined}>{text}</span>}
-      subject={getSubject(stop)}
-      title={title}
-    >
+    <CoverFrame line={<HeldLessonLine limit={limit} />} subject={subject} title={title}>
       {hasWayOn(limit) && (
         <>
           {needsAccount(limit) && (
@@ -250,8 +252,16 @@ function OutlineCover({ stop }: { stop: GoalStop }) {
 
 /** What comes next in the goal, whatever it is, with its one button. */
 export function NextCover({ stop }: { stop: GoalStop }) {
+  const words = useCoverWords();
+
   if (stop.hold) {
-    return <HeldCover limit={toLessonLimit(stop.hold)} stop={stop} />;
+    return (
+      <HeldCover
+        limit={toLessonLimit(stop.hold)}
+        subject={getSubject(stop)}
+        title={words(stop).title}
+      />
+    );
   }
 
   return stop.kind === "lesson" && !stop.lessonId ? (

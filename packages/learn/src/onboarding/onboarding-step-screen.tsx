@@ -6,6 +6,7 @@ import {
   type OnboardingStep,
   type OnboardingView,
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { type LessonLimit } from "../_components/help-limit-notice";
 import { useScreenAtTop } from "../_utils/use-screen-at-top";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type GenerationFirstLesson, type GenerationRun } from "../generation/generation-run";
@@ -133,6 +134,7 @@ function StepScreen({
   firstLesson,
   given,
   initialTest,
+  lessonLimit,
   lessonStop,
   onAnswer,
   onPlacementDone,
@@ -152,6 +154,7 @@ function StepScreen({
   firstLesson: GenerationFirstLesson | null;
   given: readonly OnboardingAnswer[];
   initialTest: InitialTest | null;
+  lessonLimit: LessonLimit | null;
   lessonStop: WaitStop | null;
   onAnswer: (input: OnboardingAnswer) => Promise<boolean>;
   onPlacementDone: (attemptId?: string) => Promise<boolean>;
@@ -222,6 +225,7 @@ function StepScreen({
           guide={view.guide}
           initialPlan={plan.initialPlan}
           lessonHref={(lessonId) => routes.lesson({ goalId: view.goal.id, lessonId })}
+          lessonLimit={lessonLimit}
           lessonStop={lessonStop}
           onTailor={onTailor}
           openStop={openStop}

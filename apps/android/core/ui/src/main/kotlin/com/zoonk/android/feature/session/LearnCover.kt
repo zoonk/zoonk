@@ -216,8 +216,10 @@ fun LearnCover(
                     .widthIn(max = CARD_WORDS),
             ) {
                 CoverWords(cover, isCard = true)
-                Spacer(Modifier.height(20.dp))
-                if (action != null) CoverActions(action, second, least = 192.dp)
+                if (action != null) {
+                    Spacer(Modifier.height(20.dp))
+                    CoverActions(action, second, least = 192.dp)
+                }
                 note?.invoke()
             }
         }
@@ -241,8 +243,10 @@ fun LearnCover(
         )
         Spacer(Modifier.height(16.dp))
         CoverWords(cover, isCard = false)
-        Spacer(Modifier.height(14.dp))
-        if (action != null) CoverActions(action, second)
+        if (action != null) {
+            Spacer(Modifier.height(14.dp))
+            CoverActions(action, second)
+        }
         note?.invoke()
     }
 }

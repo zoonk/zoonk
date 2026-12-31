@@ -6,11 +6,13 @@ import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { BookOpenIcon, MapIcon, PlayIcon, SlidersHorizontalIcon, TargetIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { EnterLink } from "../../_components/enter-button";
+import { HeldLessonLine } from "../../_components/held-lesson-line";
+import { LimitLogInLink, LimitMainLink } from "../../_components/help-limit-notice";
 import { StatusRegion } from "../../_components/status-region";
 import { useFormatDuration } from "../../_utils/time-format";
 import { usePressGuard } from "../../_utils/use-press-guard";
 import { type GenerationRun } from "../../generation/generation-run";
-import { PlayLessonNowButton } from "../../ready-lessons/ready-lessons-sheet";
+import { PlayLessonNowAction, PlayLessonNowButton } from "../../ready-lessons/ready-lessons-sheet";
 import { StoppedStrip, useRunWait } from "../../wait/wait-strip";
 import { BuddySays } from "../buddy-says";
 import { type GuideStepRow, GuideSteps } from "../guide-steps";
@@ -139,10 +141,12 @@ function useWaitSteps({
   ];
 }
 
-function useBuddyLine(wait: SetupWait): string | null {
+function useBuddyLine(wait: SetupWait): React.ReactNode {
   const t = useExtracted();
 
   switch (wait.kind) {
+    case "held":
+      return <HeldLessonLine limit={wait.limit} />;
     case "lesson":
       return t("Only your first lesson takes a while.");
     case "lessonReady":
@@ -159,10 +163,11 @@ function useBuddyLine(wait: SetupWait): string | null {
 }
 
 function PlanWaitAction({
+  guide,
   lessonHref,
   onSeePlan,
   wait,
-}: Pick<PlanWaitProps, "lessonHref" | "onSeePlan" | "wait">) {
+}: Pick<PlanWaitProps, "guide" | "lessonHref" | "onSeePlan" | "wait">) {
   const t = useExtracted();
 
   if (wait.kind === "lessonReady") {
@@ -175,6 +180,19 @@ function PlanWaitAction({
 
   if (wait.kind === "planReady") {
     return <OnboardingPrimaryButton onClick={onSeePlan}>{t("See plan")}</OnboardingPrimaryButton>;
+  }
+
+  if (wait.kind === "held") {
+    return (
+      <>
+        {guide.lesson.hold?.playsReady ? (
+          <PlayLessonNowAction />
+        ) : (
+          <LimitLogInLink limit={wait.limit} />
+        )}
+        <LimitMainLink limit={wait.limit} />
+      </>
+    );
   }
 
   return <PlayLessonNowButton />;
@@ -193,25 +211,32 @@ function useReadyAnnouncement(wait: SetupWait): string | null {
 /**
  * Lesson 1 being written, then the plan: the goal's steps with the one being written filling, and
  * a lesson that's ready to play meanwhile. Nothing moves on by itself: lesson 1 ready waits for
- * Start, and a plan ready for See plan.
+ * Start, and a plan ready for See plan. No wait ends in a lesson 1 that a limit holds, so the bar has
+ * the way on.
  */
 export function PlanWait({ wait, ...props }: PlanWaitProps) {
   const opened = useFirstValue(wait.kind);
   const pressGuard = usePressGuard(wait.kind, { arrives: true });
   const isReady = wait.kind === "lessonReady" || wait.kind === "planReady";
+  const isWaiting = !isReady && wait.kind !== "held";
   const announcement = useReadyAnnouncement(wait);
   const line = useBuddyLine(wait);
   const steps = useWaitSteps({ ...props, wait });
   const { lessonHref, onSeePlan, subject } = props;
 
-  useOnboardingWait(isReadingNotice(wait) ? "examNotice" : "planWait", !isReady);
+  useOnboardingWait(isReadingNotice(wait) ? "examNotice" : "planWait", isWaiting);
 
   return (
     <OnboardingColumn
       bar={
         <div className="contents" {...pressGuard}>
           <OnboardingActions>
-            <PlanWaitAction lessonHref={lessonHref} onSeePlan={onSeePlan} wait={wait} />
+            <PlanWaitAction
+              guide={props.guide}
+              lessonHref={lessonHref}
+              onSeePlan={onSeePlan}
+              wait={wait}
+            />
           </OnboardingActions>
         </div>
       }

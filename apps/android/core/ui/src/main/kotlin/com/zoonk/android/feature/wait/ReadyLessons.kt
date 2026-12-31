@@ -72,6 +72,7 @@ import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.QuietAction
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.listRowDescription
@@ -186,19 +187,25 @@ fun TryLessonEntry(
     }
 }
 
-/** A wait's one way out: "Play a lesson now", opening the ready lessons. Back from one returns to the wait. Gone once there are none. */
+/**
+ * A wait's one way out: "Play a lesson now", opening the ready lessons. Back from one returns to the wait. Gone once there
+ * are none. [quiet] beside a limit's way on.
+ */
 @Composable
 fun PlayLessonNow(
     lessons: TryLessons,
     modifier: Modifier = Modifier,
+    quiet: Boolean = false,
 ) {
     val first by lessons.store[ReadyLessonsKey(currentLocale().language, goalId = lessons.goalId)].collectShown()
     if (first.value?.lessons?.isEmpty() == true) return
-    OutlinedButton(
-        onClick = lessons.open,
-        modifier = modifier,
-        leadingIcon = { ButtonIcon(R.drawable.ic_play_arrow) },
-    ) { Text(stringResource(R.string.wait_play_lesson_now)) }
+    val icon = @Composable { ButtonIcon(R.drawable.ic_play_arrow) }
+    val label = @Composable { Text(stringResource(R.string.wait_play_lesson_now)) }
+    if (quiet) {
+        QuietAction(onClick = lessons.open, modifier = modifier, leadingIcon = icon) { label() }
+    } else {
+        OutlinedButton(onClick = lessons.open, modifier = modifier, leadingIcon = icon) { label() }
+    }
 }
 
 internal val ReadyLesson.Kind.icon: Int

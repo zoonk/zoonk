@@ -92465,7 +92465,7 @@
               "stopped",
               "writing"
             ],
-            "description": "`stopped` when the lesson failed or was set aside; `writing` while its content is pending or being written until every screen, mark, icon and picture is in; `ready` once the learner can start it; `done` once they finished it. `done` outranks the run's `firstLessonReady`, which a reconnected stream replays after the lesson is done"
+            "description": "`stopped` when the lesson failed, was set aside or nobody is writing it, such as a guest's that nobody was let write (`guide.lesson.hold`); `writing` while its content is pending or being written until every screen, mark, icon and picture is in; `ready` once the learner can start it; `done` once they finished it. `done` outranks the run's `firstLessonReady`, which a reconnected stream replays after the lesson is done"
           },
           "title": {
             "type": "string"
@@ -106333,9 +106333,12 @@
           "lesson": {
             "type": "object",
             "properties": {
+              "hold": {
+                "$ref": "#/components/schemas/LessonOneHold"
+              },
               "preparationMinutes": {
                 "nullable": true,
-                "description": "About how many minutes lesson 1 takes to be written, from the measured median for the goal's kind; null once it's written",
+                "description": "About how many minutes lesson 1 takes to be written, from the measured median for the goal's kind; null once it's written and while `hold` holds it",
                 "type": "integer",
                 "minimum": 0,
                 "exclusiveMinimum": true,
@@ -106349,7 +106352,7 @@
                   "stopped",
                   "writing"
                 ],
-                "description": "`ready` once it can start, `writing` while it's written, `stopped` when writing it failed, `done` once the learner finished it"
+                "description": "`ready` once it's written, `writing` while it's written, `stopped` when writing it failed or nobody is writing it, `done` once the learner finished it"
               },
               "title": {
                 "nullable": true,
@@ -106358,6 +106361,7 @@
               }
             },
             "required": [
+              "hold",
               "preparationMinutes",
               "state",
               "title"
@@ -106426,6 +106430,75 @@
           "questionsLater",
           "steps",
           "testMinutes"
+        ],
+        "additionalProperties": false
+      },
+      "LessonOneHold": {
+        "nullable": true,
+        "description": "The cap holding lesson 1 before the learner starts it, known before the lesson is. For a guest it also covers a lesson nobody has written that they can't have written: their one new lesson is used (`limit` 1), or the day's AI budget for guests is spent (`period` `day`). Null once it's theirs to start and once the plan was shown",
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "object",
+            "properties": {
+              "availableAt": {
+                "nullable": true,
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "period": {
+                "type": "string",
+                "enum": [
+                  "day",
+                  "rolling30Days",
+                  "total"
+                ]
+              },
+              "resource": {
+                "type": "string",
+                "enum": [
+                  "lessonStart"
+                ]
+              },
+              "tier": {
+                "type": "string",
+                "enum": [
+                  "free",
+                  "guest",
+                  "plus"
+                ]
+              }
+            },
+            "required": [
+              "availableAt",
+              "limit",
+              "period",
+              "resource",
+              "tier"
+            ],
+            "additionalProperties": false
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "limitReached"
+            ]
+          },
+          "playsReady": {
+            "type": "boolean",
+            "description": "Whether they can still start a lesson that's already written: a guest can when only their one new lesson, or the day's AI budget for guests, is used up"
+          }
+        },
+        "required": [
+          "limit",
+          "status",
+          "playsReady"
         ],
         "additionalProperties": false
       },

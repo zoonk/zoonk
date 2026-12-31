@@ -535,6 +535,11 @@ msgctxt "ia4UQp"
 msgid "{percent} done"
 msgstr "{percent} ukończone"
 
+#: src/_components/held-lesson-line.tsx
+msgctxt "IP60sy"
+msgid "Keep going with a free account. Everything you learned comes with you."
+msgstr "Ucz się dalej z bezpłatnym kontem. Wszystko, czego się nauczysz, zostanie z tobą."
+
 #: src/_components/help-limit-notice.tsx
 #: src/speech/record-note.tsx
 #: src/writing/writing-rewrite.tsx
@@ -5058,6 +5063,7 @@ msgstr "Wróć do etapu {number, number}"
 #: src/home/home-preparing.tsx
 #: src/onboarding/goal-overview.tsx
 #: src/onboarding/steps/plan-wait.tsx
+#: src/onboarding/steps/setup-strip.tsx
 msgctxt "-Hh-eG"
 msgid "Lesson 1"
 msgstr "Lekcja 1"
@@ -12166,11 +12172,6 @@ msgstr "Najpierw zrób kolejne lekcje"
 msgctxt "c8Gg2P"
 msgid "Writing your test"
 msgstr "Przygotowujemy test"
-
-#: src/session/next-stop-words.tsx
-msgctxt "IP60sy"
-msgid "Keep going with a free account. Everything you learned comes with you."
-msgstr "Ucz się dalej z bezpłatnym kontem. Wszystko, czego się nauczysz, zostanie z tobą."
 
 #: src/session/next-stop-words.tsx
 msgctxt "x0ieQd"

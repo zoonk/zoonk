@@ -318,6 +318,18 @@ extension HelpLimit {
     }
   }
 
+  /// Main's `useHeldLessonLine`: what holds a lesson as one line, beside a button that already says
+  /// the way on.
+  var heldLessonLine: String {
+    needsAccount
+      ? String(
+        localized: "Keep going with a free account. Everything you learned comes with you.",
+        table: "Session",
+        comment:
+          "On a guest's next lesson once their lessons without an account are used, over Create a free account"
+      ) : words(.lessons).said
+  }
+
   /// Main's `useComesBackDay`: the day a used-up cap comes back, in a word or two for a limit's
   /// row ("Back tomorrow", "Back on Dec 27"), with nothing once it's back, for a guest or for a cap
   /// that never comes back.

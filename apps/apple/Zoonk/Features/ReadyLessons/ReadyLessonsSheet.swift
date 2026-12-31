@@ -194,6 +194,8 @@ struct TryLessonCard: View {
 /// out. Hidden once the read finds none.
 struct PlayLessonNowButton: View {
   let goalID: String
+  /// Beside a limit's way on: what a guest can still play while their own lesson needs an account.
+  var isQuiet = false
 
   @Environment(AppRouter.self) private var router
   @Environment(ReadyLessonsStore.self) private var store
@@ -202,24 +204,32 @@ struct PlayLessonNowButton: View {
     let lessons = store.lessons(ReadyLessonsQuery(goalID: goalID))
 
     Group {
-      if lessons.state != .empty {
-        Button {
-          router.present(.readyLessons(.wait(goalId: goalID)))
-        } label: {
-          Label {
-            Text(
-              "Play a lesson now", tableName: "Onboarding",
-              comment:
-                "On a wait for the learner's own lesson: opens lessons that are ready to play at once"
-            )
-          } icon: {
-            Image(systemName: "play")
-          }
-        }
-        .buttonStyle(.outline)
-        .buttonSizing(.flexible)
+      if lessons.state == .empty {
+        EmptyView()
+      } else if isQuiet {
+        button.quietAction()
+      } else {
+        button
+          .buttonStyle(.outline)
+          .buttonSizing(.flexible)
       }
     }
     .loads(lessons, refreshable: false)
+  }
+
+  private var button: some View {
+    Button {
+      router.present(.readyLessons(.wait(goalId: goalID)))
+    } label: {
+      Label {
+        Text(
+          "Play a lesson now", tableName: "Onboarding",
+          comment:
+            "On a wait for the learner's own lesson: opens lessons that are ready to play at once"
+        )
+      } icon: {
+        Image(systemName: "play")
+      }
+    }
   }
 }

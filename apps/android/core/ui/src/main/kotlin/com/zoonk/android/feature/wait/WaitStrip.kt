@@ -200,6 +200,38 @@ fun ReadyStrip(
     }
 }
 
+/** Main's `HeldStrip`: the learner's own lesson while a limit holds it, [line] saying so. The way on is in the bar. */
+@Composable
+fun HeldStrip(
+    title: String,
+    line: String,
+    modifier: Modifier = Modifier,
+) {
+    WaitPanel(modifier) {
+        Row(
+            Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.padding(LINE_PADDING),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                Modifier.size(MARK_SIZE * glyphScale()).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painterResource(R.drawable.ic_menu_book),
+                    contentDescription = null,
+                    modifier = Modifier.size(ICON_SIZE * glyphScale()),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title, style = MaterialTheme.typography.titleSmall)
+                Text(line, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+}
+
 @Composable
 fun lessonOneFacts(minutes: Int?): String =
     factsLine(stringResource(R.string.wait_lesson_one), minutes?.let { formatDuration(it * 60L, currentLocale()) })

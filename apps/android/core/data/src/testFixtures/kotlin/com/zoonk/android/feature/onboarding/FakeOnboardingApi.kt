@@ -82,7 +82,7 @@ fun draftGuide(
             .joinToString(",") { (key, state) -> """{"key":"$key","state":"$state"}""" }
     val lessonState = if (preparationMinutes == null) "ready" else "writing"
     return """{"aboutYouQuestions":0,"firstGoal":true,"goalAnswers":[],""" +
-        """"lesson":{"preparationMinutes":$preparationMinutes,"state":"$lessonState","title":null},""" +
+        """"lesson":{"hold":null,"preparationMinutes":$preparationMinutes,"state":"$lessonState","title":null},""" +
         """"planQuestions":2,"questionsLater":false,"steps":[$shown],"testMinutes":null}"""
 }
 
