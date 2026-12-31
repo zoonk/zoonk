@@ -2,14 +2,14 @@ import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract"
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { type LearnKind } from "./kind-tile";
 import { ListRowTrailing } from "./list-group";
-import { PictureCard, PictureCards } from "./picture-card";
+import { PictureCard, PictureCards, WHOLE_ROW } from "./picture-card";
 import { StopPicture } from "./stop-picture";
 import { type StopOpen } from "./stop-row";
 
 /** A stage's own sizes: 48px rows on a phone, and under the cover cards that share the whole row. */
 const STAGE_CARDS: CSSPropertiesWithVariables = {
   "--row-picture": 2,
-  gridTemplateColumns: "repeat(auto-fit, minmax(7.25rem, 1fr))",
+  gridTemplateColumns: `repeat(auto-fit, minmax(max(7.25rem, ${WHOLE_ROW}), 1fr))`,
 };
 
 /** A stage's lessons: rows on a phone, and where their shelf has room (`CoverShelf`) a card each. */
