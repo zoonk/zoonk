@@ -1,4 +1,4 @@
-/** What a company's page teaches, two in a line where the page has room for whole titles. */
+/** What a company's page teaches, as many in a line as whole titles fit. */
 export function TitleRows<Item extends { id: string }>({
   children,
   items,
@@ -8,7 +8,7 @@ export function TitleRows<Item extends { id: string }>({
 }) {
   return (
     <div className="@container">
-      <ul className="grid gap-x-12 gap-y-6 @3xl:grid-cols-2 @3xl:gap-y-7">
+      <ul className="grid gap-x-12 gap-y-6 @3xl:grid-cols-2 @3xl:gap-y-7 @7xl:grid-cols-3">
         {items.map((item) => (
           <li key={item.id}>{children(item)}</li>
         ))}
