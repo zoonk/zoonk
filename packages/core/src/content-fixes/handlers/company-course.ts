@@ -280,7 +280,7 @@ export const courseCreate = createHandler({
       : prepareTeamCourse(db, fields, company);
   },
   row: courseRow,
-  rules: `A lesson on the company's page: create: { kind, title, language, cover, lessons: [{ screens }], productId?, problemId?, originalId? }. kind is why or howTo, and describe_changes with guide: why or howTo says how to make one: read it first. title is what people get, as they'd say it: "Send an invoice". Its last screen has action: { label, url }, which opens the product. Send one lesson; more than one, each with its own title, only when someone has to take them in order. originalId: the same lesson in another language. A course only the company's team opens: create: { audience: "team", title, description, language, chapters, productId? }, up to 20 chapters with up to 10 lessons each. ${lessonRules} guide: lesson says how.`,
+  rules: `A lesson on the company's page: create: { kind, title, language, cover, lessons: [{ screens }], productId?, problemId?, originalId? }. kind is why or howTo, and describe_changes with guide: why, howTo or code says how to make one: read it first. title is what people get, as they'd say it: "Send an invoice". Its last screen can have action: { label, url }, which opens the product. Send one lesson; more than one, each with its own title, only when someone has to take them in order. originalId: the same lesson in another language. A course only the company's team opens: create: { audience: "team", title, description, language, chapters, productId? }, up to 20 chapters with up to 10 lessons each. ${lessonRules} guide: lesson says how.`,
   table: "courses",
   toFields: toCourseFields,
   undo: courseArchive.undoCreate,

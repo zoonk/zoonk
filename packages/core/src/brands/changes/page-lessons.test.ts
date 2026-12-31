@@ -9,7 +9,11 @@ import {
   signInWithPasskey,
 } from "../../_test-utils/brand-member";
 import { logInCommandLine, sendNoToken } from "../../_test-utils/brand-tool";
-import { HOW_TO_EXAMPLE, WHY_EXAMPLE } from "../../content-fixes/handlers/page-course-example";
+import {
+  CODE_EXAMPLE,
+  HOW_TO_EXAMPLE,
+  WHY_EXAMPLE,
+} from "../../content-fixes/handlers/page-course-example";
 import { attachShots } from "../attachments/_test-utils/attachment-files";
 import { listCompanyCourses } from "../lessons/company-courses";
 import { getIconLine } from "../lessons/cover-icon";
@@ -97,8 +101,8 @@ function findCourse({ organizationId }: Company, title: string) {
 }
 
 describe("a lesson for a company's page", () => {
-  it.each<Example>([HOW_TO_EXAMPLE, WHY_EXAMPLE])(
-    "is on the page as its guide's example says, before any plan: $kind",
+  it.each<Example>([HOW_TO_EXAMPLE, WHY_EXAMPLE, CODE_EXAMPLE])(
+    "is on the page as its guide's example says, before any plan: $title",
     async (example) => {
       const theirs = await company();
       const batchId = await proposed(theirs, await lessonOf(theirs, example));

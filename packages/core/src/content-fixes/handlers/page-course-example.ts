@@ -170,3 +170,67 @@ export const WHY_EXAMPLE = {
   ],
   title: "You did the work. The money comes weeks later",
 };
+
+const SEND_FILE = `\`\`\`ts title="src/send-invoice.ts" {5-8}
+import { Papertrail } from "papertrail";
+
+const papertrail = new Papertrail(process.env.PAPERTRAIL_KEY);
+
+const invoice = await papertrail.invoices.create({
+  to: "rosa@garden.example",
+  lines: [{ what: "Garden, two days", price: 240 }],
+});
+
+console.log(\`Sent \${invoice.number} to Rosa\`);
+\`\`\``;
+
+const SENT = "```text\nSent INV-0042 to Rosa\n```";
+
+export const CODE_EXAMPLE = {
+  cover: "laptop",
+  kind: "howTo",
+  language: "en",
+  lessons: [
+    {
+      screens: [
+        {
+          content: { text: `In five minutes your own code does this.\n\n${SENT}` },
+          kind: "explanation",
+        },
+        {
+          content: {
+            action: { label: "Open your keys", url: "https://papertrail.example/keys" },
+            text: "Install it, and put your key where the code reads it.\n\n```bash\nnpm install papertrail\nexport PAPERTRAIL_KEY=pt_live_…\n```",
+          },
+          kind: "explanation",
+        },
+        {
+          content: {
+            text: `Say who pays and what for. The price is all it needs.\n\n${SEND_FILE}\n\nPapertrail numbers it and adds the day it's due.`,
+          },
+          kind: "explanation",
+        },
+        {
+          content: {
+            options: [
+              { isCorrect: false, text: "A second invoice" },
+              { isCorrect: true, text: "Nothing new, the same invoice" },
+              { isCorrect: false, text: "An error" },
+            ],
+            question: "You run it twice by mistake. What does Rosa get?",
+            reveal: "The same lines on the same day are one invoice.",
+            variant: "guess",
+          },
+          kind: "hook",
+        },
+        {
+          content: {
+            text: `Run it, as often as you like. The number stays the same.\n\n\`\`\`bash\nnpx tsx src/send-invoice.ts\n\`\`\`\n${SENT}\n\n| It says | Do this |\n| --- | --- |\n| \`Wrong key\` | Copy it again, whole. It starts with \`pt_live_\` |`,
+          },
+          kind: "explanation",
+        },
+      ],
+    },
+  ],
+  title: "Send an invoice from your code",
+};
