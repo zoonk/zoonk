@@ -7,8 +7,10 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
+import { republishLesson } from "../_test-utils/publish-lesson-version";
 import { signInLearner } from "../_test-utils/sign-in-learner";
 import { lessonRunFixture } from "../lesson-player/_test-utils/lesson-run-fixture";
+import { setupPlayableLesson } from "../lesson-player/_test-utils/playable-lesson-setup";
 import { getAllowance } from "./get-allowance";
 
 const NOW = new Date("2026-09-15T12:00:00Z");
@@ -120,9 +122,8 @@ describe(getAllowance, () => {
   });
 
   it("names the tried lesson a guest left halfway", async () => {
-    const [guest, left, finished, planned, { answer }] = await Promise.all([
-      userFixture(),
-      playableLessonFixture(),
+    const [left, finished, planned, { answer }] = await Promise.all([
+      setupPlayableLesson({ guest: true }),
       playableLessonFixture(),
       playableLessonFixture(),
       brandSiteFixture({ site: { state: "draft" } }),
@@ -134,9 +135,9 @@ describe(getAllowance, () => {
       .set({ isPublished: false })
       .where(eq(tables.courses.id, answer.course.id));
 
-    const goal = await goalFixture({ userId: guest.id });
+    const run = { userId: left.user.id };
+    const goal = await goalFixture(run);
     const hoursAgo = (hours: number) => new Date(NOW.getTime() - hours * MS_PER_HOUR);
-    const run = { userId: guest.id };
 
     await Promise.all([
       planFixture({ goalId: goal.id, items: [{ lessonId: planned.lesson.id }] }),
@@ -158,7 +159,12 @@ describe(getAllowance, () => {
       lessonRunFixture({ ...run, lessonId: answer.lessons[0]?.lesson.id ?? "", startedAt: NOW }),
     ]);
 
-    mockGuestSession(guest.id);
+    // A fix that replaces it meanwhile leaves them on the screens they opened.
+    await republishLesson({
+      language: left.lesson.language,
+      lessonId: left.lesson.id,
+      steps: left.steps,
+    });
 
     await expect(getAllowance()).resolves.toMatchObject({
       unfinishedLesson: {
