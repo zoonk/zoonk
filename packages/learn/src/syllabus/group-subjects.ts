@@ -1,6 +1,7 @@
 import { type SyllabusSubject } from "./syllabus-types";
 
-type GroupableSubject = Pick<SyllabusSubject, "group"> & Partial<Pick<SyllabusSubject, "extra">>;
+type GroupableSubject = Pick<SyllabusSubject, "group" | "name"> &
+  Partial<Pick<SyllabusSubject, "extra" | "shortName">>;
 
 export type SubjectGroup<Subject extends GroupableSubject = SyllabusSubject> = {
   extra: boolean;
@@ -31,9 +32,14 @@ function getGroupRank(key: string): number {
   return key === EXTRA_KEY ? 2 : 1;
 }
 
+/** A test of its own at the top of the list would say its name twice. */
+function repeatsName<Subject extends GroupableSubject>([subject, ...others]: Subject[]): boolean {
+  return others.length === 0 && (subject?.shortName ?? subject?.name) === subject?.group;
+}
+
 /**
  * Subjects with no heading lead, so none reads as part of the group above it; then the notice's
- * groups in its order, or one run of modules; then what the exam doesn't test.
+ * groups in their order, or one run of modules; then what the exam doesn't test.
  */
 export function groupSubjects<Subject extends GroupableSubject>(
   subjects: readonly Subject[],
@@ -43,9 +49,11 @@ export function groupSubjects<Subject extends GroupableSubject>(
     (first, second) => getGroupRank(first) - getGroupRank(second),
   );
 
-  return keys.map((key) => {
+  return keys.map((key, index) => {
     const inGroup = subjects.filter((subject) => getGroupKey(subject, modules) === key);
-    const named = key !== EXTRA_KEY && key !== UNGROUPED_KEY;
+
+    const named =
+      key !== EXTRA_KEY && key !== UNGROUPED_KEY && !(index === 0 && repeatsName(inGroup));
 
     return {
       extra: key === EXTRA_KEY,

@@ -1,16 +1,12 @@
 import { type ChapterLesson, chapterKey } from "./chapter-turns";
-import { type Slice, runsOf, sliceItems } from "./cut-visits";
+import { type Slice, countLessons, runsOf, sliceItems } from "./cut-visits";
 import { type CutStage, type PathSection, cutLevels } from "./keep-stages";
 
 /** The stage the learner is in when a change takes its other lessons, and how many it took. */
 export type OpenStage = { id: number; room: number };
 
-function countLessons(items: readonly Pick<ChapterLesson, "lessons">[]): number {
-  return items.reduce((total, item) => total + (item.lessons ?? 1), 0);
-}
-
 /** The next visit's first lessons, never leaving one alone, which would be a stage of its own. */
-function takeNext<Item extends ChapterLesson>({
+export function takeNext<Item extends ChapterLesson>({
   items,
   room,
 }: {

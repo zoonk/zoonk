@@ -44,7 +44,7 @@ struct FactSegments: View {
 
   var body: some View {
     FlowLayout(
-      spacing: 5, alignment: .firstTextBaseline, rowAlignment: rowAlignment, rowSpacing: 4
+      spacing: 5, alignment: .firstTextBaseline, rowAlignment: rowAlignment, rowSpacing: 0
     ) {
       ForEach(Array(facts.enumerated()), id: \.offset) { index, fact in
         if index > 0 {

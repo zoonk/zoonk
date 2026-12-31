@@ -292,7 +292,7 @@ export async function readPathOnboarding({
         suggested: view.suggested,
       },
       dateProblem: dateProblem?.kind === "noSitting" ? dateProblem : null,
-      decidesWhatFollows: getStepsThatDecideWhatFollows(goal.kind),
+      decidesWhatFollows: getStepsThatDecideWhatFollows({ details, kind: goal.kind }),
       examChoices: notice.choices,
       examDays: bookedExam ? null : notice.examDays,
       examSubjects: notice.subjects,

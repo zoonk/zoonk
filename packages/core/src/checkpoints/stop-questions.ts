@@ -79,11 +79,16 @@ export async function loadFightSkillIds({
   const all = [...new Set(rows.map((row) => row.skillId))];
   const kept = all.filter((skillId) => !skipped.has(skillId));
 
+  const asked = items.filter((item) => item.lessonId && lessonIds.includes(item.lessonId));
+
   const taught = listTaughtSkills({
     graphSkills: graph.skills,
     items,
     skillIds: kept.length > 0 ? kept : all,
     stageId,
+    ...(goal.kind === "exam" && {
+      visited: new Set(asked.flatMap(({ skillId }) => skillId ?? [])),
+    }),
   });
 
   const { skillIds } = getFightQuestionSkills({
@@ -108,10 +113,7 @@ export async function loadFightSkillIds({
       .where(matching.attempts({ skillId: { in: skillIds }, userId: goal.userId })),
   ]);
 
-  const chapters = Map.groupBy(
-    items.filter((item) => item.lessonId && lessonIds.includes(item.lessonId)),
-    (item) => item.chapterId ?? item.skillId,
-  );
+  const chapters = Map.groupBy(asked, (item) => item.chapterId ?? item.skillId);
 
   return orderFightSkills({
     chapters: [...chapters.values()].map((lessons) => [

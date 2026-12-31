@@ -425,7 +425,7 @@
       "comment" : "Button on a listening question, after the learner played the message: they heard it and didn't understand it."
     },
     "I don’t know yet" : {
-      "comment" : "Answers a placement question without guessing\nAnswers the exam date question: the learner doesn't know the date yet"
+      "comment" : "Answers a placement question without guessing\nAnswers a setup question, such as the exam's date: the learner doesn't know yet"
     },
     "I know a few things" : {
       "comment" : "Level choice detail"
@@ -655,7 +655,7 @@
       "comment" : "Plays a listening question's message again"
     },
     "Position" : {
-      "comment" : "Box for the position an exam is for\nRow with the position an exam is for"
+      "comment" : "Row with the position an exam is for"
     },
     "Prepare for an exam" : {
       "comment" : "Material intent: the learner wants to prepare for an exam on it"
@@ -1265,9 +1265,6 @@
     "Your role" : {
       "comment" : "Row with the learner's role at work"
     },
-    "Your target" : {
-      "comment" : "Box for the course and score the learner aims for on the exam"
-    },
     "Your test is ready" : {
       "comment" : "Title of placement's wait once its questions are ready"
     },
@@ -1325,6 +1322,9 @@
     },
     "Only your first lesson takes a while." : {
       "comment" : "The buddy while the learner's first lesson is written"
+    },
+    "Each position has its own exam, so I need yours to build your plan." : {
+      "comment" : "The buddy, under the question of which position a civil service exam is for"
     },
     "Pause a goal in its full plan to start another." : {
       "comment" : "Pausing a goal keeps its progress"

@@ -73,6 +73,7 @@
     "./_components/person-face": "./src/_components/person-face.tsx",
     "./_components/picture-box": "./src/_components/picture-box.ts",
     "./_components/picture-card": "./src/_components/picture-card.tsx",
+    "./_components/picture-columns": "./src/_components/picture-columns.ts",
     "./_components/picture-row": "./src/_components/picture-row.tsx",
     "./_components/place-href": "./src/_components/place-href.ts",
     "./_components/progress-ring": "./src/_components/progress-ring.tsx",

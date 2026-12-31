@@ -29,9 +29,18 @@ export const deferMockBodySchema = z
 
 export type DeferMockInput = z.infer<typeof deferMockBodySchema> & { goalId: string };
 
+const stopKeySchema = z.string().min(1).meta({ description: "The stop's `key`" });
+
 export const skipStopBodySchema = z
   .object({
-    stopKey: z.string().min(1).meta({ description: "The stop's `key`" }),
+    scope: z
+      .enum(["stop", "topic"])
+      .optional()
+      .meta({
+        description:
+          "`topic`: every lesson left on the topic a lesson is about, which then count as known. Accepted while the stop's `canSkipTopic` is true, and `changed` otherwise. Leave it out to skip the one stop",
+      }),
+    stopKey: stopKeySchema,
     timeZone: answerTimeZoneSchema.meta({
       description:
         "The device's IANA time zone for the day shown. Skipping does not save a zone change.",
@@ -40,8 +49,8 @@ export const skipStopBodySchema = z
   .strict()
   .meta({ id: "GoalStopSkipInput" });
 
-export const startStopBodySchema = skipStopBodySchema
-  .extend({
+export const startStopBodySchema = z
+  .object({
     afterWriting: z
       .boolean()
       .optional()
@@ -49,11 +58,13 @@ export const startStopBodySchema = skipStopBodySchema
         description:
           "True once the run a `202` named has ended, whether or not it wrote everything: the stop then starts with the questions there are, when they're enough",
       }),
+    stopKey: stopKeySchema,
     timeZone: answerTimeZoneSchema.meta({
       description:
         "Starting a stop saves the device's IANA time zone unless study has already started in the goal's day.",
     }),
   })
+  .strict()
   .meta({ id: "GoalStopStartInput" });
 
 export const prepareGoalNextBodySchema = z

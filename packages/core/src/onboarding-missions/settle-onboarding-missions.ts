@@ -3,7 +3,6 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient, db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { writeLearnerChange } from "../learner/_utils/write-learner-change";
-import { loadMissingSteps } from "./_utils/missing-steps";
 import {
   type MissionRecord,
   isResolved,
@@ -88,23 +87,25 @@ export async function saveOnboardingMissions(
   tx: TransactionClient,
   { before, record, userId }: { before: LockedRecord; record: MissionRecord; userId: string },
 ): Promise<OnboardingSettlement> {
-  const missing = await loadMissingSteps(tx, userId);
-  const earlier = toMissionStates({ missing, record: before });
-  const after = toMissionStates({ missing, record });
+  const earlier = toMissionStates(before);
+  const after = toMissionStates(record);
   const resolved = isResolved(after);
   const finished = listFinishedMissions({ after, before: earlier });
-  const done = [...new Set([...record.done, ...finished])];
 
   const changed =
     resolved ||
-    done.length !== before.done.length ||
+    record.done.length !== before.done.length ||
     !isDeepStrictEqual(record.skipped, before.skipped);
 
   if (changed) {
     foundRow(
       await tx
         .update(tables.onboardingMissions)
-        .set({ done, ...(resolved && { resolvedAt: new Date() }), skipped: [...record.skipped] })
+        .set({
+          done: [...record.done],
+          ...(resolved && { resolvedAt: new Date() }),
+          skipped: [...record.skipped],
+        })
         .where(eq(tables.onboardingMissions.userId, userId))
         .returning({ userId: tables.onboardingMissions.userId }),
     );

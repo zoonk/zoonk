@@ -128,9 +128,6 @@
     "Answer only when you’re more than %@ sure." : {
       "comment" : "When answering pays"
     },
-    "By subject" : {
-      "comment" : "Each subject's latest result"
-    },
     "Calls are paused" : {
       "comment" : "Live calls are paused"
     },
@@ -351,6 +348,9 @@
     },
     "Your total score (400 to 1600)" : {
       "comment" : "SAT field"
+    },
+    "Mock exams by subject" : {
+      "comment" : "Each subject's latest result"
     }
   },
   "version" : "1.0"

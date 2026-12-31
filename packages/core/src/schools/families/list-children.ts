@@ -206,6 +206,7 @@ export const listChildren = defineSchoolList({
             lessonId,
             name: null,
             opensOn: findOpensOn({ kind, opensAt, rules: asked }, school.timeZone),
+            picture: null,
             title,
           }));
 

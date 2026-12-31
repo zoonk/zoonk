@@ -18,7 +18,7 @@ export function SubjectGroups<Subject extends SyllabusSectionSubject>({
   const groups = groupSubjects([...syllabus.subjects], { modules: syllabus.kind === "modules" });
 
   return (
-    <div className="divided-rows flex flex-col">
+    <div className="flex flex-col">
       {groups.map((group, index) => {
         const groupId = `${titleId}-group-${index}`;
 

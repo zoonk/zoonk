@@ -124,7 +124,7 @@ describe(listGoalPreparation, () => {
 
     await subscriptionFixture({ referenceId: user.id });
 
-    await studiedLessonsFixture({ completedAt: PATH_NOW, count: 12, goalId: goal.id });
+    await studiedLessonsFixture({ completedAt: PATH_NOW, count: 11, goalId: goal.id });
 
     await expect(
       listGoalPreparation({ goalId: goal.id, userId: goal.userId }),
@@ -134,7 +134,7 @@ describe(listGoalPreparation, () => {
       .delete(tables.planItems)
       .where(matching.planItems({ plan: { goalId: goal.id }, stageId: 0 }));
 
-    await studiedLessonsFixture({ completedAt: PATH_NOW, count: 13, goalId: goal.id });
+    await studiedLessonsFixture({ completedAt: PATH_NOW, count: 12, goalId: goal.id });
 
     await expect(
       listGoalPreparation({ goalId: goal.id, userId: goal.userId }),

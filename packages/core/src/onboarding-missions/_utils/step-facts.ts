@@ -103,8 +103,7 @@ export async function loadEarnedSteps(
       (
         EXISTS (SELECT 1 FROM mock_exams WHERE user_id = ${userId}::uuid AND ${handedInSql})
         OR EXISTS (SELECT 1 FROM events WHERE kind = 'mock')
-      ) AS "mock",
-      EXISTS (SELECT 1 FROM finished_blocks WHERE kind = 'produce') AS "essay"`)
+      ) AS "mock"`)
   ).rows;
 
   if (!row) {

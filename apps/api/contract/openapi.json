@@ -41716,6 +41716,14 @@
       "GoalStopSkipInput": {
         "type": "object",
         "properties": {
+          "scope": {
+            "description": "`topic`: every lesson left on the topic a lesson is about, which then count as known. Accepted while the stop's `canSkipTopic` is true, and `changed` otherwise. Leave it out to skip the one stop",
+            "type": "string",
+            "enum": [
+              "stop",
+              "topic"
+            ]
+          },
           "stopKey": {
             "type": "string",
             "minLength": 1,
@@ -41734,6 +41742,10 @@
       "GoalStopStartInput": {
         "type": "object",
         "properties": {
+          "afterWriting": {
+            "description": "True once the run a `202` named has ended, whether or not it wrote everything: the stop then starts with the questions there are, when they're enough",
+            "type": "boolean"
+          },
           "stopKey": {
             "type": "string",
             "minLength": 1,
@@ -41742,10 +41754,6 @@
           "timeZone": {
             "description": "Starting a stop saves the device's IANA time zone unless study has already started in the goal's day.",
             "type": "string"
-          },
-          "afterWriting": {
-            "description": "True once the run a `202` named has ended, whether or not it wrote everything: the stop then starts with the questions there are, when they're enough",
-            "type": "boolean"
           }
         },
         "required": [
@@ -41761,6 +41769,13 @@
             "minLength": 1,
             "maxLength": 200,
             "description": "A row of the plan's `skipped`, or one lesson of a row's `items`"
+          },
+          "scope": {
+            "description": "Brings back all that left with a lesson: `key` is that lesson's, skipped with this `scope` or found known by a test, and every lesson of its topic or chapter counted as known with it comes back",
+            "type": "string",
+            "enum": [
+              "topic"
+            ]
           }
         },
         "required": [
@@ -42126,7 +42141,7 @@
                   "biweekly",
                   "finalWeeks"
                 ],
-                "description": "When an exam's written tests (an essay, a discursive test) come up between blocks of lessons: weekly (the default), biweekly (half as often) or finalWeeks (once a week in the final weeks before the exam, which needs a date). `WrittenPractice.lessonsBetween` has the counts"
+                "description": "When an exam's written tests (an essay, a discursive test) come up between blocks of lessons: finalWeeks (the default, about once a week close to the exam, so not while it has no date), weekly (all along) or biweekly (half as often). `WrittenPractice.lessonsBetween` has the counts"
               },
               "kind": {
                 "type": "string",
@@ -48684,8 +48699,7 @@
                   "levelTest",
                   "examGoal",
                   "focus",
-                  "mock",
-                  "essay"
+                  "mock"
                 ]
               }
             },
@@ -48738,13 +48752,13 @@
             "items": {
               "$ref": "#/components/schemas/OnboardingStep"
             },
-            "description": "In order. A step that doesn't exist for the learner is left out, such as an essay for an exam with no writing"
+            "description": "In order"
           },
           "total": {
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991,
-            "description": "Steps the mission has for the learner"
+            "description": "Steps the mission has"
           }
         },
         "required": [
@@ -48793,8 +48807,7 @@
               "levelTest",
               "examGoal",
               "focus",
-              "mock",
-              "essay"
+              "mock"
             ]
           },
           "opens": {
@@ -74637,7 +74650,7 @@
                   "biweekly",
                   "finalWeeks"
                 ],
-                "description": "When an exam's written tests (an essay, a discursive test) come up between blocks of lessons: weekly (the default), biweekly (half as often) or finalWeeks (once a week in the final weeks before the exam, which needs a date). `WrittenPractice.lessonsBetween` has the counts"
+                "description": "When an exam's written tests (an essay, a discursive test) come up between blocks of lessons: finalWeeks (the default, about once a week close to the exam, so not while it has no date), weekly (all along) or biweekly (half as often). `WrittenPractice.lessonsBetween` has the counts"
               },
               "kind": {
                 "type": "string",
@@ -80250,6 +80263,10 @@
             "maximum": 9007199254740991,
             "description": "Names the stage in its goal. It never changes or goes to another stage"
           },
+          "known": {
+            "description": "True when it's `done` without a lesson studied: the learner showed they already know all of it, by a test or by skipping its topic. Absent on every other stage",
+            "type": "boolean"
+          },
           "number": {
             "type": "integer",
             "minimum": 0,
@@ -82196,7 +82213,7 @@
           },
           "title": {
             "nullable": true,
-            "description": "A lesson's own title, or a mock's when it has one. Null when its kind names it",
+            "description": "A lesson's own title, a mock's when it has one, or the written test an essay practices. Null when its kind names it",
             "type": "string"
           }
         },
@@ -86476,6 +86493,10 @@
             "type": "boolean",
             "description": "Whether `POST /goals/{goalId}/stop-skips` accepts it. False once it's over, for lessons not outlined yet, and for the plan's only lesson, which it keeps"
           },
+          "canSkipTopic": {
+            "description": "True on a lesson not started yet whose topic the learner has already shown they know, by answers too often right to be luck: `POST /goals/{goalId}/stop-skips` with `scope: \"topic\"` takes the topic's lessons off the plan. Absent on every other stop",
+            "type": "boolean"
+          },
           "characterName": {
             "nullable": true,
             "description": "A call's: who the learner talks to, once its situation is written. Null for every other stop, and until then",
@@ -86604,7 +86625,7 @@
           },
           "title": {
             "nullable": true,
-            "description": "A lesson's own title, or a mock's when it has one. Null when its kind names it",
+            "description": "A lesson's own title, a mock's when it has one, or the written test an essay practices. Null when its kind names it",
             "type": "string"
           },
           "wait": {
@@ -86754,6 +86775,10 @@
             "type": "boolean",
             "description": "Whether `POST /goals/{goalId}/stop-skips` accepts it. False once it's over, for lessons not outlined yet, and for the plan's only lesson, which it keeps"
           },
+          "canSkipTopic": {
+            "description": "True on a lesson not started yet whose topic the learner has already shown they know, by answers too often right to be luck: `POST /goals/{goalId}/stop-skips` with `scope: \"topic\"` takes the topic's lessons off the plan. Absent on every other stop",
+            "type": "boolean"
+          },
           "characterName": {
             "nullable": true,
             "description": "A call's: who the learner talks to, once its situation is written. Null for every other stop, and until then",
@@ -86882,7 +86907,7 @@
           },
           "title": {
             "nullable": true,
-            "description": "A lesson's own title, or a mock's when it has one. Null when its kind names it",
+            "description": "A lesson's own title, a mock's when it has one, or the written test an essay practices. Null when its kind names it",
             "type": "string"
           },
           "wait": {
@@ -88367,7 +88392,7 @@
               },
               "lessonsBetween": {
                 "nullable": true,
-                "description": "About how many lessons apart the plan practices it; null for `finalWeeks`, which follows the exam's date",
+                "description": "About how many lessons apart the plan practices it; null for `finalWeeks`, which waits until close to the exam",
                 "type": "integer",
                 "minimum": 0,
                 "exclusiveMinimum": true,
@@ -94655,6 +94680,10 @@
             "type": "boolean",
             "description": "The plan says which skills teach which topic, so topics have a status"
           },
+          "worthKnown": {
+            "description": "The notice says what each of its subjects counts, so each one's `displayWeight` is what it's worth on the exam, and `subjects` come heaviest first inside each of the notice's groups, the group of the heaviest one first",
+            "type": "boolean"
+          },
           "writtenPractice": {
             "nullable": true,
             "description": "When the exam's written tests are practiced and the details of each written section. Null for goals without written tests",
@@ -94819,7 +94848,7 @@
           },
           "preparation": {
             "nullable": true,
-            "description": "An exam goal's preparation in this subject, on the same scale as the goal's (`GET /v1/goals/{goalId}/progress`): the goal's rule on the subject's skills and answers, with the goal's mock exams, which test every subject. The goal's preparation is its subjects' together, each counting by how much it weighs, so it never sits outside them. `mastery` says how much of it practice backs. A subject out of the plan (`notPlannedReason`) that the goal still counts (its basics passed or its bases skipped, the exam testing it, with a section that weighs in the goal) has it too. Null for other goals, whose subjects' progress is their lessons (`lessonsDone` and `lessonsKnown` of `lessonsTotal`), and for a subject out of the plan the goal doesn't count (`skipped` by the learner, `missing`, or weighing nothing in the goal)",
+            "description": "An exam goal's preparation in this subject, on the same scale as the goal's (`GET /v1/goals/{goalId}/progress`): the goal's rule on the subject's skills and answers, with the goal's mock exams, which test every subject. The goal's preparation is its subjects' together, each counting by how much it weighs, so it never sits outside them. `mastery` says how much of it practice backs. No lesson teaches a written test (`writtenPart`), so its preparation is the share of its points the learner's latest graded answers earn, 0 before the first. A subject out of the plan (`notPlannedReason`) that the goal still counts (its basics passed or its bases skipped, the exam testing it, with a section that weighs in the goal) has it too. Null for other goals, whose subjects' progress is their lessons (`lessonsDone` and `lessonsKnown` of `lessonsTotal`), and for a subject out of the plan the goal doesn't count (`skipped` by the learner, `missing`, or weighing nothing in the goal)",
             "type": "number",
             "minimum": 0,
             "maximum": 1
@@ -95100,11 +95129,11 @@
               "biweekly",
               "finalWeeks"
             ],
-            "description": "How often the written tests come up between blocks of lessons: weekly (the default, about every `lessonsBetween.weekly` lessons), biweekly (half as often) or finalWeeks (once a week in the final weeks before the exam). The names come from an older weekly plan. Change it with a setWrittenCadence plan operation"
+            "description": "When the plan asks the learner to write an answer, which they can also do any time from the written test's page or the mock exams: finalWeeks (the default, about once a week from `finalWeeksFrom`), weekly (all along, about every `lessonsBetween.weekly` lessons) or biweekly (half as often). The names come from an older weekly plan. Change it with a setWrittenCadence plan operation"
           },
           "finalWeeksFrom": {
             "nullable": true,
-            "description": "The first day of the final weeks before the exam; null when the exam has no date, so finalWeeks isn't offered",
+            "description": "The first day finalWeeks asks for a written answer: 30 days before the exam, or halfway to one that was closer when the goal started. Null while the exam has no date, when finalWeeks asks for none",
             "type": "string",
             "format": "date",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
@@ -96048,6 +96077,14 @@
       "GoalStageRow": {
         "type": "object",
         "properties": {
+          "askedOften": {
+            "description": "True when the exam's own past papers ask its topic a lot. Absent on every other stage, and where they ask every topic as much",
+            "type": "boolean"
+          },
+          "known": {
+            "description": "True when it's `done` without a lesson studied: the learner showed they already know all of it, by a test or by skipping its topic. Absent on every other stage",
+            "type": "boolean"
+          },
           "lessonsDone": {
             "type": "integer",
             "minimum": 0,
@@ -96197,6 +96234,14 @@
       "GoalStage": {
         "type": "object",
         "properties": {
+          "askedOften": {
+            "description": "True when the exam's own past papers ask its topic a lot. Absent on every other stage, and where they ask every topic as much",
+            "type": "boolean"
+          },
+          "known": {
+            "description": "True when it's `done` without a lesson studied: the learner showed they already know all of it, by a test or by skipping its topic. Absent on every other stage",
+            "type": "boolean"
+          },
           "lessonsDone": {
             "type": "integer",
             "minimum": 0,
@@ -97184,6 +97229,10 @@
               }
             ]
           },
+          "exam": {
+            "description": "True when the goal is an exam, which has a page of its own",
+            "type": "boolean"
+          },
           "goalId": {
             "nullable": true,
             "description": "Null without a goal, when everything of the learner's is counted",
@@ -97426,7 +97475,8 @@
                 "skipped"
               ],
               "additionalProperties": false
-            }
+            },
+            "description": "The subjects the plan has lessons on, for choosing the ones that come first. A written test isn't one: `writtenPractice` says when the plan asks for an answer to it"
           },
           "buddyProposals": {
             "description": "Pending Buddy suggestions for this plan, including those from conversations the learner deleted",
@@ -97671,7 +97721,7 @@
           },
           "writtenPractice": {
             "nullable": true,
-            "description": "When the exam's written tests (an essay, a discursive test) are practiced, which the learner chooses; the total practice stays the same. Null for plans without written tests and for a test days away",
+            "description": "The exam's written tests (an essay, a discursive test) and when the plan asks for them, which the learner chooses. Null for plans without written tests",
             "allOf": [
               {
                 "$ref": "#/components/schemas/WrittenPractice"
@@ -105905,7 +105955,7 @@
           },
           "settling": {
             "type": "boolean",
-            "description": "True from the hand-in until what the mock earned is recorded, usually a second or two: `reached`, `ceremony`, `certificates`, `missionMoment`, `week`, `mistakes`, `practiceAvailable` and the result's `preparation` are set once it's false, and `adapt` can be applied only then. Read the mock again until then"
+            "description": "True from the hand-in until what the mock earned is recorded and the plan has followed it, usually a few seconds: `reached`, `ceremony`, `certificates`, `missionMoment`, `week`, `mistakes`, `practiceAvailable` and the result's `preparation` and `movedTopics` are set once it's false, and `adapt` can be applied only then. Read the mock again until then"
           },
           "shape": {
             "nullable": true,
@@ -106307,7 +106357,7 @@
             "type": "number"
           },
           "movedTopics": {
-            "description": "Up to three topics this mock missed that the plan hadn't taught yet and moved earlier after it finished, soonest first; absent when nothing moved",
+            "description": "Up to three topics this mock missed whose next lessons the plan moved earlier after it finished, soonest first; absent when nothing moved",
             "minItems": 1,
             "type": "array",
             "items": {
@@ -107341,7 +107391,7 @@
             "items": {
               "type": "string"
             },
-            "description": "What the learner picked for the goal's required questions, such as an exam's country and version: an option's short name, else its name. Empty while unanswered and for a goal with none"
+            "description": "What the learner picked for the goal's required questions, such as an exam's country, job and version: an option's short name, else its name. Empty while unanswered and for a goal with none"
           },
           "lesson": {
             "type": "object",
@@ -108626,7 +108676,7 @@
             "items": {
               "$ref": "#/components/schemas/PathOnboardingStep"
             },
-            "description": "Steps whose answer decides which goal or questions follow (a language goal's `reason`, which a certificate moves to an exam goal; an exam goal's `contentCountry` and `examChoice`), answered or not, since Back reopens them. Keep the learner on these until the answer is saved; every other answer can show the next step at once while it saves"
+            "description": "Steps whose answer decides which goal or questions follow (a language goal's `reason`, which a certificate moves to an exam goal; an exam goal's `contentCountry` and `examChoice`, and its `target` when the exam is for a job), answered or not, since Back reopens them. Keep the learner on these until the answer is saved; every other answer can show the next step at once while it saves"
           },
           "examChoices": {
             "type": "array",
@@ -108859,7 +108909,7 @@
             "items": {
               "$ref": "#/components/schemas/PathOnboardingStep"
             },
-            "description": "The steps ahead the goal can't be planned without, such as an exam's country or a choice that makes up the whole exam: they have no skip, and lesson 1 and the plan wait for them"
+            "description": "The steps ahead that lesson 1 and the plan wait for: an exam's country, its job (`target`), a choice that makes up the whole exam, a date that has passed. They have no skip, except the job, for a learner who doesn't know it yet"
           },
           "steps": {
             "type": "array",
