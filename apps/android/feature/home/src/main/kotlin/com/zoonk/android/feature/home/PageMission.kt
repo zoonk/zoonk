@@ -124,7 +124,6 @@ internal fun PageMissionRow(
         headline = { Text(stringResource(R.string.people_your_page)) },
         modifier = modifier,
         onClick = open,
-        leadingIsGlyph = false,
         leading = {
             MissionRowRing(done, mission.steps.size, besideLessons) { size ->
                 // Initials don't read at this size.

@@ -16,7 +16,7 @@ import {
   ListRowLeading,
   ListRowTitle,
 } from "../_components/list-group";
-import { PageSectionTitle } from "../_components/page";
+import { PageSection, PageSectionTitle } from "../_components/page";
 import { PendingMeter, PendingReadout } from "../_components/pending-readout";
 import { useChangeSaveErrorMessage } from "../_components/save-error";
 import { StepCard, StepHeader, StepTitle } from "../_components/step-card";
@@ -312,10 +312,10 @@ export function MockPlanStep({
       </StepHeader>
 
       {movedTopics && (
-        <div className="flex w-full flex-col items-start gap-3">
+        <PageSection className="w-full items-start">
           {!movedIsTitle && <PageSectionTitle>{movedTitle()}</PageSectionTitle>}
           <MockMovedTopics topics={movedTopics} />
-        </div>
+        </PageSection>
       )}
       {hasPlanChange(change) && (
         <MockPlanChange

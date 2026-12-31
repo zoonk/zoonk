@@ -44,9 +44,9 @@ import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.MeterSkeleton
 import com.zoonk.android.ui.components.MutedText
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.PendingReadout
 import com.zoonk.android.ui.components.Readout
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.Skeleton
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TextButton
@@ -153,10 +153,7 @@ internal fun PlanStep(
         MeterSkeleton()
     }
     if (movedTopics != null) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (!movedIsTitle) SectionHeader(stringResource(R.string.mock_result_plan_moved))
-            MovedTopics(movedTopics)
-        }
+        PageSection(if (movedIsTitle) null else stringResource(R.string.mock_result_plan_moved)) { MovedTopics(movedTopics) }
     }
     if (adapt != null) PlanChange(adapt, offers, showTitle = prepared || movedTopics != null)
 }

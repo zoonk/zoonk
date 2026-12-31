@@ -98,7 +98,8 @@ enum ActionIcon: String {
   /// Next, continue, see the result: it moves on. A chevron, never an arrow (main's rule 6).
   case forward = "chevron.forward"
   case lesson = "book"
-  case mindMap = "flowchart"
+  /// A chapter's, a learner's own and a lesson's map.
+  case mindMap = "point.3.connected.trianglepath.dotted"
   /// The app plays without listening.
   case noMicrophone = "mic.slash"
   case notSure = "questionmark.circle"

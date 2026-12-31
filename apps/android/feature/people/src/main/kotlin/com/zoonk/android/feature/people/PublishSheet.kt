@@ -66,7 +66,7 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedTextField
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.Switch
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TitledSheet
@@ -447,8 +447,7 @@ private fun BesideName(
 private fun SeenGroup(
     title: String,
     rows: @Composable ColumnScope.() -> Unit,
-) = Column {
-    SectionHeader(title)
+) = PageSection(title) {
     Column(Modifier.bleed(LIST_ITEM_INSET), content = rows)
 }
 

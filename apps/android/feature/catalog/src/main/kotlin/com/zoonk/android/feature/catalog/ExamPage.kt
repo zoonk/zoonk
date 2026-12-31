@@ -30,6 +30,7 @@ import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedCard
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.DateStyle
@@ -119,11 +120,8 @@ private fun SyllabusPart(
 ) {
     val questions = part.questions?.let { questionCount(it) }
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        val name = part.name
-        if (name != null) {
-            SectionHeader(name, detail = questions)
-        } else if (questions != null) {
+    PageSection(part.name, detail = questions, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (part.name == null && questions != null) {
             Text(
                 questions,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

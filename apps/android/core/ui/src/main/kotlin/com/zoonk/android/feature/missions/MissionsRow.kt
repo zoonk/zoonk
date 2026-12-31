@@ -47,7 +47,6 @@ fun MissionsRow(
                 supporting = next?.let { { Text(it) } },
                 modifier = modifier,
                 onClick = open,
-                leadingIsGlyph = false,
                 leading = { MissionMark(done, total, buddy) },
                 meta = { DoneOfTotal(done, total) },
             )

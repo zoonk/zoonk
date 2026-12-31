@@ -253,7 +253,6 @@ private fun StageList(
                                 Text(if (exam.date == null) stringResource(R.string.plan_add_exam_date) else examDateValue(exam))
                             }
                         },
-                        leadingIsGlyph = false,
                         leading = {
                             Box(Modifier.size(width).background(MaterialTheme.colorScheme.surface), contentAlignment = Alignment.Center) {
                                 Icon(
@@ -382,7 +381,6 @@ private fun StageLine(
                 }
             }
         },
-        leadingIsGlyph = false,
         meta =
             if (closer == null && (current || (stage.askedOften == true && !done))) {
                 { StageMeta(stage, current) }
@@ -431,7 +429,6 @@ private fun FarStages(
                 repeat(3) { Spacer(Modifier.size(4.dp).background(colors.onSurface.copy(alpha = 0.2f), CircleShape)) }
             }
         },
-        leadingIsGlyph = false,
         expanded = open,
         onClick = toggle,
     )

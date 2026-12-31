@@ -128,7 +128,6 @@ internal fun ActionRow(
     ListRow(
         headline = { Text(name) },
         leading = mark,
-        leadingIsGlyph = false,
         footer = if (stacked) ({ Box(Modifier.padding(start = wordsStart)) { action() } }) else null,
         trailing = action.takeUnless { stacked },
         chevron = false,

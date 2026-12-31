@@ -29,8 +29,9 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.stages.optionalStudyLabel
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.QuietDisclosure
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.SECTION_TITLE_GAP
 import com.zoonk.android.ui.components.SectionLabel
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
@@ -74,21 +75,20 @@ fun PlanSyllabusSection(
         val wide = maxWidth >= QUESTIONS_FROM
         val worthBeside = maxWidth >= WORTH_WIDE_FROM && !stacked
 
-        Column {
-            if (exam) {
-                val title = if (showWorth) R.string.goalcontent_subjects_worth else R.string.goalcontent_subjects
-                // An exam's bar is one fill, which needs no key.
-                SectionHeader(stringResource(title), Modifier.padding(horizontal = PAGE_PADDING))
-                SharedExamsNote(syllabus.sharedExams, Modifier.padding(top = 8.dp))
-            } else {
-                SectionHeader(stringResource(R.string.goalcontent_modules), Modifier.padding(horizontal = PAGE_PADDING)) {
-                    CoverageLegend()
-                }
-            }
+        val examTitle = if (showWorth) R.string.goalcontent_subjects_worth else R.string.goalcontent_subjects
 
-            groups.forEach { group ->
+        PageSection(
+            stringResource(if (exam) examTitle else R.string.goalcontent_modules),
+            titleModifier = Modifier.padding(horizontal = PAGE_PADDING),
+            // An exam's bar is one fill, which needs no key.
+            trailing = if (exam) null else ({ CoverageLegend() }),
+        ) {
+            if (exam) SharedExamsNote(syllabus.sharedExams, Modifier.padding(bottom = SECTION_TITLE_GAP))
+
+            groups.forEachIndexed { groupIndex, group ->
                 val name = if (group.extra) extraLabel else group.name
-                if (name != null) SectionLabel(name, Modifier.padding(start = PAGE_PADDING, end = PAGE_PADDING, top = 16.dp, bottom = 4.dp))
+                val labelTop = if (groupIndex == 0) 4.dp else 16.dp
+                if (name != null) SectionLabel(name, Modifier.padding(horizontal = PAGE_PADDING).padding(top = labelTop, bottom = 4.dp))
                 group.subjects.forEachIndexed { index, subject ->
                     if (index > 0) ListDivider()
                     val alsoIn = alsoInLine(syllabus.sharedExams, subject.sharedWith)

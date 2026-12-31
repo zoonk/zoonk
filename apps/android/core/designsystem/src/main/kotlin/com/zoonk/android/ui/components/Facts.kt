@@ -24,14 +24,17 @@ private class Spot(
  * starts on a dot.
  */
 @Composable
-fun Facts(facts: List<String>) {
+fun Facts(
+    facts: List<String>,
+    modifier: Modifier = Modifier,
+) {
     Layout(
         contents =
             listOf(
                 { facts.forEach { FactText(it) } },
                 { facts.drop(1).forEach { _ -> FactText(FACT_SEPARATOR.replace(' ', NO_BREAK_SPACE)) } },
             ),
-        modifier = Modifier.clearAndSetSemantics { contentDescription = facts.joinToString(", ") },
+        modifier = modifier.clearAndSetSemantics { contentDescription = facts.joinToString(", ") },
     ) { (words, dots), constraints ->
         val room = constraints.copy(minWidth = 0, minHeight = 0)
         val separators = dots.map { it.measure(room) }

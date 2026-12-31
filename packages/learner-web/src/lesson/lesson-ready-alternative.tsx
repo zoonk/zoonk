@@ -20,7 +20,7 @@ export function ReadyLesson({ alternative }: { alternative: ReadyAlternative }) 
   const isLesson = alternative.kind === "lesson";
 
   return (
-    <PageSection className="gap-1">
+    <PageSection>
       <PageSectionTitle>
         {t({
           description:

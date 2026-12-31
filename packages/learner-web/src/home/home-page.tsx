@@ -13,7 +13,7 @@ import {
   ListRowLink,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { HomePageHeader } from "@zoonk/learn/home/home-at-rest";
 import { HomeShell } from "@zoonk/learn/home/home-shell";
 import { type SafeReturn, safeAsync } from "@zoonk/utils/error";
@@ -72,7 +72,7 @@ async function ExplanationContinue({ explanation }: { explanation: Explanation }
   const t = await getExtracted();
 
   return (
-    <section aria-labelledby={EXPLANATION_TITLE_ID} className="flex flex-col gap-1">
+    <PageSection aria-labelledby={EXPLANATION_TITLE_ID}>
       <PageSectionTitle id={EXPLANATION_TITLE_ID}>{t("Quick explanation")}</PageSectionTitle>
       <LessonPlayerPreload />
       <ListGroup>
@@ -88,7 +88,7 @@ async function ExplanationContinue({ explanation }: { explanation: Explanation }
           </ListRowContent>
         </ListRowLink>
       </ListGroup>
-    </section>
+    </PageSection>
   );
 }
 

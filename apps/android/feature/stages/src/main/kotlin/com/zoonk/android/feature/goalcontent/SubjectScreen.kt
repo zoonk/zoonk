@@ -58,6 +58,7 @@ import com.zoonk.android.ui.components.Facts
 import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.NotFoundMessage
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.SECTION_TITLE_GAP
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.besideMain
 import com.zoonk.android.ui.scaffold.DETAIL_GAP
@@ -312,7 +313,7 @@ private fun SubjectHero(
         val lead = if (written != null) listOfNotNull(writtenCount(written)) else subjectLead(syllabus, subject)
         (lead + subjectScore(subject.share, subject.qualifyingParts))
             .takeIf { it.isNotEmpty() }
-            ?.let { Facts(it) }
+            ?.let { Facts(it, Modifier.padding(top = 4.dp)) }
         listOfNotNull(knownLine(subject), alsoInLine(syllabus.sharedExams, subject.sharedWith)).forEach {
             Text(text = it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         }
@@ -522,7 +523,11 @@ internal fun LazyListScope.sectionTitle(
     detail: @Composable () -> String? = { null },
 ) {
     item(key = key, contentType = "section-title") {
-        SectionHeader(title(), Modifier.padding(horizontal = PAGE_PADDING).padding(top = DETAIL_GAP, bottom = 4.dp), detail = detail())
+        SectionHeader(
+            title(),
+            Modifier.padding(horizontal = PAGE_PADDING).padding(top = DETAIL_GAP, bottom = SECTION_TITLE_GAP),
+            detail = detail(),
+        )
     }
 }
 

@@ -6,7 +6,7 @@ The toolchain, the commands, the API client, StoreKit testing, local sign-in, lo
 
 - macOS with Xcode 27 or newer
 - Xcode command-line tools selected with `xcode-select`
-- An installed iOS simulator for the full iPhone unit suite and UI tests (an older iOS: `xcodebuild -downloadPlatform iOS -buildVersion <version>`)
+- The oldest iOS the app supports, as a simulator, for the full iPhone unit suite: `make -C apps/apple oldest-ios`
 
 ## Commands
 
@@ -20,28 +20,29 @@ Build and run the Debug app from the repository root:
 
 Run commands from this directory:
 
-| Command              | Purpose                                                             |
-| -------------------- | ------------------------------------------------------------------- |
-| `make api-client`    | Sync or regenerate the cached `ZoonkAPI` Swift client.              |
-| `make build`         | Build the iPhone and iPad app in Debug configuration.               |
-| `make build-ios`     | Build the iPhone and iPad app in Debug configuration.               |
-| `make simulator-app` | Build the app `pnpm iphone` opens and print where it is.            |
-| `make store-app`     | Compile the app as the stores get it, without a version.            |
-| `make archive`       | Package that app as one release's, unsigned unless given a profile. |
-| `make test`          | Run the hosted unit tests on a free iPhone simulator.               |
-| `make test-core`     | Run the native `ZoonkCore` unit tests via `swift test`.             |
-| `make test-mac`      | Run the Mac-compatible hosted unit tests without a simulator.       |
-| `make ui-test`       | Run the UI tests on a free iPhone simulator.                        |
-| `make format`        | Format Swift source files in place.                                 |
-| `make format-check`  | Check Swift formatting without changing files.                      |
-| `make strings-check` | Check that built strings are in their catalogs.                     |
-| `make check`         | Check formatting, purity, strings, `ZoonkCore`, and Mac unit tests. |
+| Command              | Purpose                                                              |
+| -------------------- | -------------------------------------------------------------------- |
+| `make api-client`    | Sync or regenerate the cached `ZoonkAPI` Swift client.               |
+| `make build`         | Build the iPhone and iPad app in Debug configuration.                |
+| `make build-ios`     | Build the iPhone and iPad app in Debug configuration.                |
+| `make simulator-app` | Build the app `pnpm iphone` opens and print where it is.             |
+| `make oldest-ios`    | Install the iOS `make test` runs on.                                 |
+| `make store-app`     | Compile the app as the stores get it, without a version.             |
+| `make archive`       | Package that app as one release's, unsigned unless given a profile.  |
+| `make test`          | Run the unit tests and a tapped lesson on the oldest iOS we support. |
+| `make test-core`     | Run the native `ZoonkCore` unit tests via `swift test`.              |
+| `make test-mac`      | Run the Mac-compatible hosted unit tests without a simulator.        |
+| `make ui-test`       | Run the UI tests on the newest iOS.                                  |
+| `make format`        | Format Swift source files in place.                                  |
+| `make format-check`  | Check Swift formatting without changing files.                       |
+| `make strings-check` | Check that built strings are in their catalogs.                      |
+| `make check`         | Check formatting, purity, strings, `ZoonkCore`, and Mac unit tests.  |
 
 From the repository root, add `-C apps/apple`, for example `make -C apps/apple check`. The local command `pnpm apple:check` also validates translations.
 
 To check a Release build, run `make store-app`.
 
-`make test` and `make ui-test` compile against `generic/platform=iOS Simulator` before leasing a slimmed `Zoonk Lease Test` simulator, then run `test-without-building`, on CI too. They share `pnpm iphone`'s build, and one waits while the other builds. Local Debug builds share an Xcode compilation cache in `~/.cache/zoonk/xcode-cas` (`ZOONK_XCODE_CAS=0` to disable, `ZOONK_XCODE_CAS_LIMIT_MB` to resize) and cap compiler `-jobs` (`ZOONK_XCODE_JOBS` to override). Cold simulator boots disable non-essential background daemons (`ZOONK_SLIM_SIMULATOR=0` restores stock; `node scripts/slim-simulator.mts status|apply|restore [udid]` manages shut-down simulators directly). To test on a specific simulator, close its agent-device session or release its manual hold first, then pass its UDID:
+`make test` and `make ui-test` compile against `generic/platform=iOS Simulator` before leasing a slimmed `Zoonk Lease Test` simulator, then run `test-without-building`. CI does the two halves on two Macs (`make build-iphone-tests`, `make run-iphone-tests`). They share `pnpm iphone`'s build, and one waits while the other builds. Local Debug builds share an Xcode compilation cache in `~/.cache/zoonk/xcode-cas` (`ZOONK_XCODE_CAS=0` to disable, `ZOONK_XCODE_CAS_LIMIT_MB` to resize) and cap compiler `-jobs` (`ZOONK_XCODE_JOBS` to override). Cold simulator boots disable non-essential background daemons (`ZOONK_SLIM_SIMULATOR=0` restores stock; `node scripts/slim-simulator.mts status|apply|restore [udid]` manages shut-down simulators directly). To test on a specific simulator, close its agent-device session or release its manual hold first, then pass its UDID:
 
 ```sh
 make test TEST_DESTINATION='platform=iOS Simulator,id=<udid>'
@@ -132,7 +133,7 @@ Release builds send crashes, hangs and errors to the `zoonk-ios` project in Sent
 A store build is compiled once, on main, and only packaged at a release:
 
 1. After a merge that changes the app, [apple.yml](../../.github/workflows/apple.yml) runs `make store-app store-sources`. It compiles the app with no version and no signature, and saves it with its debug symbols and the source Sentry shows beside a crash.
-2. [apps-build.yml](../../.github/workflows/apps-build.yml) runs on the release's tag. It takes the app main compiled from exactly the same files (`scripts/build-inputs.sh`) with the same Xcode, or compiles what changed since main's last build when there's none. `make archive ipa` then puts the release's numbers in, signs it and exports it, and the job sends the symbols to Sentry and the app to TestFlight.
+2. [apps-build.yml](../../.github/workflows/apps-build.yml) runs on the release's tag. It takes the app main compiled from exactly the same files (`scripts/build-inputs.sh`) with the same Xcode, or compiles what changed since main's last build when there's none. `make archive ipa` then puts the release's numbers in, signs it and exports it, and the job sends the symbols to Sentry and the app to TestFlight. Beside it, [apple-tests.yml](../../.github/workflows/apple-tests.yml) runs the iPhone suite on the oldest and the newest iOS, which has to pass before the app can be submitted.
 
 [zoonk-app-release](../../.agents/skills/zoonk-app-release/SKILL.md) sends one to everyone.
 

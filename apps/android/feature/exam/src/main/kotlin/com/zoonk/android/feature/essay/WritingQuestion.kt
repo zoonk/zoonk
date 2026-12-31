@@ -29,7 +29,7 @@ import com.zoonk.android.feature.writing.formatPoints
 import com.zoonk.android.ui.components.Facts
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
@@ -77,16 +77,14 @@ internal fun WritingQuestionBody(
     question: String,
 ) {
     context?.let {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            SectionHeader(stringResource(R.string.essay_support_text))
+        PageSection(stringResource(R.string.essay_support_text)) {
             Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 VerticalDivider(Modifier.fillMaxHeight(), thickness = 2.dp)
                 ItemText(it, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 22.75.sp))
             }
         }
     }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader(stringResource(R.string.essay_what_to_write))
+    PageSection(stringResource(R.string.essay_what_to_write)) {
         ItemText(question, style = MaterialTheme.zoonkType.passage)
     }
 }
@@ -94,8 +92,7 @@ internal fun WritingQuestionBody(
 /** The criteria under the question where it's read beside the answer: no sheet over a sheet. */
 @Composable
 internal fun WritingCriteriaSection(writing: WritingPromptOutput) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader(stringResource(R.string.essay_grading_criteria))
+    PageSection(stringResource(R.string.essay_grading_criteria)) {
         WritingCriteriaList(writing)
     }
 }

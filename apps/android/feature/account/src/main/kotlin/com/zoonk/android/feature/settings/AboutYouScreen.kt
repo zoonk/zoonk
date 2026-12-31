@@ -76,16 +76,17 @@ import com.zoonk.android.ui.components.MeterParts
 import com.zoonk.android.ui.components.NotFoundMessage
 import com.zoonk.android.ui.components.PageHeader
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.PlaceMark
 import com.zoonk.android.ui.components.Readout
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextItemRow
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.BottomBar
+import com.zoonk.android.ui.scaffold.PAGE_GAP
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.api.models.LearnerSaying
@@ -188,8 +189,7 @@ private fun Topic(
     group: AboutYouGroup,
     rows: List<@Composable () -> Unit>,
 ) {
-    Column {
-        SectionHeader(stringResource(group.title), Modifier.padding(horizontal = LIST_ITEM_INSET))
+    PageSection(stringResource(group.title), titleModifier = Modifier.padding(horizontal = LIST_ITEM_INSET)) {
         rows.forEachIndexed { index, row ->
             if (index > 0) ListDivider()
             row()
@@ -614,7 +614,7 @@ internal fun ProfilePage(
                 ) {
                     Column(
                         Modifier.settingsColumn(),
-                        verticalArrangement = Arrangement.spacedBy(24.dp),
+                        verticalArrangement = Arrangement.spacedBy(PAGE_GAP),
                     ) {
                         content()
                     }

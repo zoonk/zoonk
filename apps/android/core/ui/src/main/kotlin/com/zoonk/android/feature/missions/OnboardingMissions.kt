@@ -264,7 +264,6 @@ fun OnboardingMissionsRow(
         headline = { Text(title) },
         modifier = modifier,
         onClick = open,
-        leadingIsGlyph = false,
         leading = { MissionMark(current.done.toInt(), current.total.toInt(), buddy, besideLessons) },
         supporting =
             missions.next?.let { next ->
@@ -281,7 +280,6 @@ fun DailyMissionsTomorrow(modifier: Modifier = Modifier) {
         headline = { Text(stringResource(R.string.missions_daily_tomorrow), color = MaterialTheme.colorScheme.onSurfaceVariant) },
         modifier = modifier,
         leading = { RowPicture { PlaceMark(R.drawable.ic_event_available) } },
-        leadingIsGlyph = false,
     )
 }
 

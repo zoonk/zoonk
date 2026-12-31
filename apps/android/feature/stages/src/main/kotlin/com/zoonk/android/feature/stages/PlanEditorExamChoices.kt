@@ -8,7 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.SelectRow
 import com.zoonk.android.ui.components.Suggestion
 import com.zoonk.android.ui.components.SuggestionHeader
@@ -50,8 +50,7 @@ internal fun ExamChoiceSection(
 ) {
     val asked = edits.askedExamChoice(choice.group)
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(choice.group)
+    PageSection(choice.group, modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             ExamPickLimit(choice)
             ExamChoicePicks(

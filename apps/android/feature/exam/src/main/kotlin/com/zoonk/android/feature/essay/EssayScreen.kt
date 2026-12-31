@@ -104,7 +104,7 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MutedText
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.StepsTitle
 import com.zoonk.android.ui.components.TaskActionBar
@@ -895,8 +895,7 @@ internal fun WritingRefused(
             }
         }
         task?.let { (title, minutes) ->
-            Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SectionHeader(stringResource(R.string.essay_left_for_tomorrow))
+            PageSection(stringResource(R.string.essay_left_for_tomorrow), Modifier.padding(top = 16.dp)) {
                 Column(Modifier.bleed(LIST_ITEM_INSET)) {
                     ListRow(
                         headline = { Text(title) },

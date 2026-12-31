@@ -66,8 +66,8 @@ import com.zoonk.android.ui.components.LineStop
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.NextStopState
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.QuietAction
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StopsLine
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TitledSheet
@@ -391,8 +391,10 @@ private fun FirstSetRows(
     val stops = first.next.block.stops
     val untouched = stops.firstOrNull()?.key == first.stop.key
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(stringResource(if (untouched) R.string.onboarding_reveal_start_here else R.string.plan_up_next))
+    PageSection(
+        stringResource(if (untouched) R.string.onboarding_reveal_start_here else R.string.plan_up_next),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         // The line already shows the ones done, such as a first lesson finished before the plan.
         val ahead = stops.filter { it.status != StopStatus.Done && it.status != StopStatus.Known }
         StopRows(ahead, first.stop.key, Modifier.bleed(LIST_ITEM_INSET)) { stop, isNext, divider ->
@@ -477,8 +479,7 @@ private fun RevealFailureLine(failure: RevealFailure) {
 @Composable
 fun RevealPathPane(shown: RevealShown) {
     if (pathCount(shown) == null) return
-    Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(stringResource(R.string.plan_your_path))
+    PageSection(stringResource(R.string.plan_your_path), Modifier.verticalScroll(rememberScrollState()).padding(24.dp)) {
         PathStageList(shown.plan.stages, links = null, Modifier.bleed(LIST_ITEM_INSET))
     }
 }
