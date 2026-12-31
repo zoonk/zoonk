@@ -216,7 +216,9 @@ private struct GoalStageListRow<Notes: View>: View {
     VStack(spacing: 0) {
       if row.closer?.value1.state != .current { notes() }
       button(
-        mark: .init(id: .stage(row.number), title: row.title, done: row.state == .done),
+        mark: .init(
+          id: .stage(row.number), title: row.title, done: row.state == .done,
+          known: row.known == true),
         here: row.state == .current, title: row.title, closer: false)
       if let end = row.closer?.value1 {
         if end.state == .current { notes() }
@@ -240,10 +242,19 @@ private struct GoalStageListRow<Notes: View>: View {
       .value, text: progress)
   }
 
+  private func isAskedAhead(here: Bool, closer: Bool) -> Bool {
+    row.askedOften == true && row.state != .done && !here && !closer
+  }
+
   private var runMark: some View {
-    VStack(spacing: 4) {
+    let known = row.known == true
+    let studied = row.state == .done && !known
+
+    return VStack(spacing: 4) {
       Text(verbatim: String(row.number))
-      if row.state == .done {
+      if known {
+        Image(systemName: "forward.fill").imageScale(.small)
+      } else if studied {
         Image(systemName: "checkmark").imageScale(.small)
       } else {
         Capsule().fill(Color(.foreground).opacity(0.2)).frame(width: 3, height: 12)
@@ -253,10 +264,10 @@ private struct GoalStageListRow<Notes: View>: View {
     .typeStyle(.sectionTitle.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.4)
     .padding(.vertical, 8).padding(.horizontal, 2)
     .frame(width: size).frame(minHeight: 72)
-    .foregroundStyle(row.state == .done ? .boxBackground : Color(.foreground))
-    .background(row.state == .done ? Color.success : .boxBackground, in: .capsule)
+    .foregroundStyle(studied ? .boxBackground : known ? .mutedForeground : Color(.foreground))
+    .background(studied ? Color.success : .boxBackground, in: .capsule)
     .overlay {
-      if row.state != .done {
+      if !studied {
         Capsule().strokeBorder(Color(.foreground).opacity(contrast == .increased ? 1 : 0.3))
       }
     }
@@ -270,6 +281,7 @@ private struct GoalStageListRow<Notes: View>: View {
   private func button(mark: StudyRoad.Mark, here: Bool, title: String, closer: Bool) -> some View {
     let style = here ? TypeStyle.snugReading.weight(.semibold) : .rowTitle
     let reached = row.number < current || (row.number == current && (!closer || here))
+    let askedAhead = isAskedAhead(here: here, closer: closer)
     let label = HStack(spacing: 16) {
       Group {
         if !closer && isRun {
@@ -297,6 +309,7 @@ private struct GoalStageListRow<Notes: View>: View {
             subject, in: .meta
           ).fixedSize(horizontal: false, vertical: true).layoutPart(.note, text: Text(subject))
         }
+        if stacked, askedAhead { FrequencyChip() }
       }.frame(maxWidth: .infinity, alignment: .leading)
       if closer {
         if mark.done {
@@ -305,9 +318,11 @@ private struct GoalStageListRow<Notes: View>: View {
         }
       } else {
         if !stacked, here { count }
+        if !stacked, askedAhead { FrequencyChip() }
         if let picture = row.picture {
-          LessonArt(url: picture.url, inColor: mark.done || here, side: 32).layoutPart(
-            .end, words: false)
+          LessonArt(url: picture.url, inColor: here || (mark.done && !mark.known), side: 32)
+            .layoutPart(
+              .end, words: false)
         }
       }
     }
@@ -354,6 +369,10 @@ private struct GoalStageListRow<Notes: View>: View {
           "\(current), \(progress)", tableName: "Plan",
           comment: "Spoken current stage and its lesson count")
     }
+    if isAskedAhead(here: here, closer: closer) {
+      return Text("Asked a lot", tableName: "Plan", comment: "A topic past exams asked often")
+    }
+    if mark.known { return Text(.passedOver) }
     return mark.done ? Text("Done", tableName: "Plan") : Text(verbatim: "")
   }
 }

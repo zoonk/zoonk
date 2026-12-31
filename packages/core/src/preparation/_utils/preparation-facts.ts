@@ -4,6 +4,7 @@ import { findActiveSubscription } from "../../auth/subscription";
 import { getExamPrepAccess } from "../../entitlements/limits";
 import { loadGoalPlan } from "../../learner/_utils/goal-skill-graph";
 import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
+import { listWrittenTopics } from "../../plans/path/written-practice";
 import { type PreparationTestKind } from "../preparation-math";
 import { type PlanReader, loadMeasuredSkills } from "./load-measured-skills";
 import { loadSkillImportance } from "./skill-importance";
@@ -102,5 +103,13 @@ export async function loadPreparationFacts({
     survivorOf,
   });
 
-  return { goalId, measured, picks, plan, testKind, userId, weights };
+  const writtenIds = new Set(
+    measuredGoal
+      ? listWrittenTopics({ goal: measuredGoal, graph, settings: picks }).map((skill) =>
+          survivorOf(skill.skillId),
+        )
+      : [],
+  );
+
+  return { goalId, measured, picks, plan, testKind, userId, weights, writtenIds };
 }

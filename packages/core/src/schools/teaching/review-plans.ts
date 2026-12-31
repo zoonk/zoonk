@@ -3,11 +3,13 @@ import { asc, eq, foundRow, jsonAt, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { toIdKey } from "../../library/_utils/shared-rows";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { defineSchoolChange, defineSchoolList, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { nameClassmates } from "../day/shown-name";
-import { nameItems } from "../library/name-items";
+import { listItemNames } from "../library/shared-items";
 import { localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
 import { toJson } from "../work/to-json";
@@ -150,6 +152,7 @@ const toReadSchema = z.object({
       id: z.string(),
       itemIds: z.array(z.string()),
       languages: z.array(z.string()),
+      picture: lessonIconSchema,
       subjectKey: z.string(),
       subjectName: localizedSchema,
       teacher: z.string().nullable(),
@@ -162,8 +165,14 @@ const toReadSchema = z.object({
 export const listPlansToRead = defineSchoolList({
   area: "classes",
   complete: async ({ plans }) => {
-    const names = await nameItems(plans.map(({ itemIds }) => itemIds[0] ?? null));
-    return { plans: plans.map((plan) => ({ ...plan, title: names[plan.itemIds[0] ?? ""] ?? "" })) };
+    const topics = await listItemNames(toIdKey(plans.map(({ itemIds }) => itemIds[0])));
+
+    return {
+      plans: plans.map((plan) => {
+        const topic = topics.find(({ id }) => id === plan.itemIds[0]);
+        return { ...plan, picture: topic?.picture ?? null, title: topic?.title ?? "" };
+      }),
+    };
   },
   from: ({ schoolId }) => ({ school: schoolId }),
   input: z.strictObject({ schoolId: uuidSchema() }),
@@ -208,6 +217,7 @@ export const listPlansToRead = defineSchoolList({
             id,
             itemIds,
             languages,
+            picture: null,
             subjectKey,
             subjectName: subjects.find(({ key }) => key === subjectKey)?.name ?? { en: subjectKey },
             teacher: teacher ? nameOf(teacher).full : null,

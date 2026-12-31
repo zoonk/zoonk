@@ -144,7 +144,7 @@ async function signedInExamLearner({
         graphSkill(principles, "Direito Constitucional", lawCourse.id, "Princípios fundamentais"),
       ],
     },
-    inputsKey: "stages:2:fixture",
+    inputsKey: "stages:3:fixture",
   });
 
   await Promise.all([
@@ -208,7 +208,7 @@ async function readWritingSyllabus(structure: ExamStructure) {
   await planFixture({
     goalId: goal.id,
     graph: { skills: plannedSkills([{ ...writing, area: "Writing" }]) },
-    inputsKey: "stages:2:fixture",
+    inputsKey: "stages:3:fixture",
   });
 
   mockSession(user.id);
@@ -254,7 +254,7 @@ describe(getPathSyllabusView, () => {
     const plan = await planFixture({
       goalId: goal.id,
       graph: { skills },
-      inputsKey: "stages:2:fixture",
+      inputsKey: "stages:3:fixture",
     });
 
     mockSession(user.id);
@@ -368,7 +368,7 @@ describe(getPathSyllabusView, () => {
     await planFixture({
       goalId: goal.id,
       graph: { skills: [oneLessonSkill(algebra, "Algebra")] },
-      inputsKey: "stages:2:fixture",
+      inputsKey: "stages:3:fixture",
     });
 
     mockSession(user.id);
@@ -530,7 +530,7 @@ describe(getPathSyllabusView, () => {
           skills.map((skill, index) => ({ ...skill, area: headings[index], lessons: 2 })),
         ),
       },
-      inputsKey: "stages:2:fixture",
+      inputsKey: "stages:3:fixture",
     });
 
     mockSession(user.id);
@@ -578,7 +578,7 @@ describe(getPathSyllabusView, () => {
       graph: {
         skills: plannedSkills([membrane, osmosis].map((skill) => ({ ...skill, area: skill.name }))),
       },
-      inputsKey: "stages:2:fixture",
+      inputsKey: "stages:3:fixture",
     });
 
     await Promise.all([
@@ -939,7 +939,7 @@ describe(getPathSyllabusView, () => {
           oneLessonSkill(third, "Investir"),
         ],
       },
-      inputsKey: "stages:2:fixture",
+      inputsKey: "stages:3:fixture",
     });
 
     const [ahead] = await Promise.all([

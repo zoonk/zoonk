@@ -13,9 +13,11 @@ import {
   type LibraryItem,
   type ListedItem,
   type NamedItem,
+  type PicturedItem,
   type SharedPlan,
 } from "./library-contract";
 import { IS_READY, planChecksSchema, planContentSchema } from "./plan-content";
+import { pictureTopics } from "./topic-pictures";
 
 const TEXT_USE = { ownWords: "own-words", show: "show", thisSchool: "this-school" } as const;
 
@@ -112,6 +114,8 @@ export function toLibraryItem(row: ItemRow): LibraryItem {
     isShared: framework.schoolId === SHARED_LIBRARY,
     isWriting,
     language: framework.language,
+    // Its own reader adds it: a school's own topic has no lesson of everyone's.
+    picture: null,
     subjectKeys,
   };
 }
@@ -154,7 +158,8 @@ export async function getSharedItem(itemId: string): Promise<LibraryItem | null>
   cacheTag(SCHOOL_LIBRARY_CACHE_TAG);
 
   const row = await readSharedLibrary((db) => findLibraryItem(db.query, itemId));
-  return row && toLibraryItem(row);
+  const [item = null] = await pictureTopics(row ? [toLibraryItem(row)] : []);
+  return item;
 }
 
 export type GradeItems = { curriculum: string; gradeKey: string; subjectKey: string };
@@ -187,7 +192,7 @@ function toListedItems({
 }: {
   rows: Awaited<ReturnType<typeof findGradeItems>>;
   writtenIds: ReadonlySet<string>;
-}): ListedItem[] {
+}): Omit<ListedItem, "picture">[] {
   // A standard whose parts are taught one by one is taught through them.
   const split = new Set(rows.map(({ parentId }) => parentId));
 
@@ -222,7 +227,7 @@ export async function listGradeItems(grade: GradeItems): Promise<ListedItem[]> {
   cacheLife("catalog");
   cacheTag(SCHOOL_LIBRARY_CACHE_TAG);
 
-  return readSharedLibrary(async (db) => {
+  const items = await readSharedLibrary(async (db) => {
     const rows = await findGradeItems(db, grade);
 
     const writtenIds = await listWritten(
@@ -232,6 +237,8 @@ export async function listGradeItems(grade: GradeItems): Promise<ListedItem[]> {
 
     return toListedItems({ rows, writtenIds });
   });
+
+  return pictureTopics(items);
 }
 
 /** Which of these somebody can already teach from. Pass them in order, so one list asks once. */
@@ -252,7 +259,7 @@ export function toItemName(row: NamedRow): NamedItem {
 }
 
 /** What stands for each of these in a list. */
-export async function listItemNames(itemIds: string[]): Promise<NamedItem[]> {
+export async function listItemNames(itemIds: string[]): Promise<PicturedItem[]> {
   "use cache";
   cacheLife("catalog");
   cacheTag(SCHOOL_LIBRARY_CACHE_TAG);
@@ -269,7 +276,7 @@ export async function listItemNames(itemIds: string[]): Promise<NamedItem[]> {
     }),
   );
 
-  return rows.map((row) => toItemName(row));
+  return pictureTopics(rows.map((row) => toItemName(row)));
 }
 
 type PlanRow = {

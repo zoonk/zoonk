@@ -1,6 +1,10 @@
 import { LANGUAGE_FOCUSES } from "@zoonk/utils/language-focus";
 import { z } from "zod";
-import { AREA_STARTS, LANGUAGE_ACTIVITIES, WRITTEN_CADENCES } from "../plans/normalize-plan-edit";
+import {
+  AREA_STARTS,
+  LANGUAGE_ACTIVITIES,
+  type WRITTEN_CADENCES,
+} from "../plans/normalize-plan-edit";
 
 /**
  * What the buddy can change in a plan, one kind per thing the learner asked. Core checks each
@@ -40,6 +44,15 @@ const DIFFICULTY_BIASES = ["easier", "standard", "harder"] as const;
 const LANGUAGE_AIMS = ["A2", "B1", "B2", "C1"] as const;
 
 const CHAPTER_PLACES = ["next", "later", "out"] as const;
+
+/** When the plan asks for the exam's written test, by what each choice is. */
+export const WRITTEN_PACES = ["closeToExam", "allAlong", "halfAsOften"] as const;
+
+/** The plan's names say "weekly" for what it counts in lessons, and the buddy repeats what it reads. */
+export const CADENCE_OF_PACE: Record<
+  (typeof WRITTEN_PACES)[number],
+  (typeof WRITTEN_CADENCES)[number]
+> = { allAlong: "weekly", closeToExam: "finalWeeks", halfAsOften: "biweekly" };
 
 const MAX_CHAPTERS = 12;
 const MAX_WORDS_LENGTH = 300;
@@ -111,7 +124,7 @@ export const planChangeRequestSchema = z.object({
     .describe(
       "focusAreas when the learner names only part of an area, addTopics, deepenTopic, reviseDeepening: what they want, self-contained, in their language, with every detail the conversation gave (never 'this' or 'the second one')",
     ),
-  writtenCadence: z.enum(WRITTEN_CADENCES).nullable().describe("setWrittenCadence"),
+  writtenCadence: z.enum(WRITTEN_PACES).nullable().describe("setWrittenCadence"),
 });
 
 export type PlanChangeRequest = z.infer<typeof planChangeRequestSchema>;

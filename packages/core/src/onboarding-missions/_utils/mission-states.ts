@@ -6,7 +6,6 @@ import {
 } from "../catalog";
 import { type OnboardingState } from "../onboarding-missions-contract";
 
-/** `done` holds done steps and, from its first completion, each finished mission. */
 export type MissionRecord = { done: readonly string[]; skipped: readonly string[] };
 
 type StepState = { key: OnboardingStepKey; state: OnboardingState };
@@ -18,9 +17,6 @@ export type MissionState = {
   steps: StepState[];
   total: number;
 };
-
-/** Steps that don't exist for this learner, such as an essay when none of their exams has writing. */
-export type MissingSteps = ReadonlySet<OnboardingStepKey>;
 
 function readStepState({
   mission,
@@ -46,23 +42,13 @@ function readMissionState(steps: readonly StepState[]): OnboardingState {
   return steps.some(({ state }) => state === "open") ? "open" : "skipped";
 }
 
-/**
- * Earned beats skipped: a step done after its mission was skipped still counts as done. A mission
- * finished once stays finished with the steps it was finished with, whatever steps apply later.
- */
-export function toMissionStates({
-  missing,
-  record,
-}: {
-  missing: MissingSteps;
-  record: MissionRecord;
-}): MissionState[] {
+/** Earned beats skipped: a step done after its mission was skipped still counts as done. */
+export function toMissionStates(record: MissionRecord): MissionState[] {
   return ONBOARDING_MISSION_KEYS.map((key) => {
-    const finished = record.done.includes(key);
-
-    const steps = ONBOARDING_MISSIONS[key]
-      .filter((step) => (finished ? record.done.includes(step) : !missing.has(step)))
-      .map((step) => ({ key: step, state: readStepState({ mission: key, record, step }) }));
+    const steps = ONBOARDING_MISSIONS[key].map((step) => ({
+      key: step,
+      state: readStepState({ mission: key, record, step }),
+    }));
 
     return {
       done: steps.filter(({ state }) => state === "done").length,

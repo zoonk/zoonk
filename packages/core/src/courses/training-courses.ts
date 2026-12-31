@@ -3,6 +3,8 @@ import { type Filter, asc, db, getListedCourseWhere, matching, tables } from "@z
 import { type CourseCategory, isValidCategory } from "@zoonk/utils/categories";
 import { cacheLife, cacheTag } from "next/cache";
 import { COURSE_LIST_CACHE_TAG } from "../cache/tags";
+import { type LessonIcon } from "../library/icons/lesson-icon-contract";
+import { loadLessonCovers } from "../library/lessons/lesson-covers";
 import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
 import { MAIN_SUBJECT } from "./_utils/saved-subjects";
 
@@ -12,7 +14,7 @@ const OFFERED = {
   isTraining: true,
 } satisfies Filter<"courses">;
 
-type TrainingLesson = { id: string; minutes: number; title: string };
+type TrainingLesson = { id: string; minutes: number; picture: LessonIcon | null; title: string };
 
 export type TrainingCourse = {
   category: CourseCategory | null;
@@ -70,6 +72,12 @@ async function readCourses(where: Filter<"courses">): Promise<TrainingCourse[]> 
     },
   });
 
+  const covers = await loadLessonCovers({
+    lessonIds: courses.flatMap(({ courseChapters }) =>
+      courseChapters.flatMap(({ chapter }) => chapter.lessons.map(({ lesson }) => lesson.id)),
+    ),
+  });
+
   return courses.map(({ categories, courseChapters, stage, ...course }) => {
     const chapters = courseChapters.map(({ chapter: { lessons, title } }) => ({
       // One written for another age is never played in it (`loadCourseUnits`).
@@ -97,7 +105,7 @@ async function readCourses(where: Filter<"courses">): Promise<TrainingCourse[]> 
         ...new Map(
           written.map(({ estimatedMinutes, id, title }) => [
             id,
-            { id, minutes: estimatedMinutes, title },
+            { id, minutes: estimatedMinutes, picture: covers.get(id)?.picture ?? null, title },
           ]),
         ).values(),
       ],

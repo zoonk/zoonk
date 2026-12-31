@@ -18,7 +18,7 @@ export function usePlanActions(goalId: string): PlanActions {
   const hear = useHearMissions();
 
   return {
-    addBack: (key) => hear(addBackToPlanAction(goalId, key)),
+    addBack: (key) => hear(addBackToPlanAction(goalId, { key })),
     adviseOnBases: () => getGoalBasesAdvice(goalId),
     change: async (operations) => {
       const here = currentVisit();
