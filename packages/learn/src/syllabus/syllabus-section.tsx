@@ -26,6 +26,7 @@ const PERCENT = 100;
 
 /** From this width a row shows its exam's question count in a column of its own. */
 const QUESTIONS_COLUMNS_CLASS = "@2xl/subjects:grid-cols-[minmax(0,1fr)_6.5rem_minmax(8rem,14rem)]";
+const QUESTIONS_STYLE: React.CSSProperties = { width: "6.5rem" };
 
 /** One line a subject: its name, then its bar, so the bars sort the subjects by eye. */
 const ROW_GRID_CLASS = cn(
@@ -39,16 +40,17 @@ const NOTE_GRID_CLASS = cn(
   "@max-2xs/subjects:grid-cols-1 @max-2xs/subjects:gap-y-1 @max-2xs/subjects:*:text-start",
 );
 
-/** The bars need their whole length to compare, so on a phone they take a line of their own. */
-const WORTH_GRID_CLASS = cn(
-  "grid min-h-11 min-w-0 flex-1 items-center gap-x-6 gap-y-1.5 py-2.5",
-  "@lg/subjects:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] @lg/subjects:py-2",
-);
-
-const WORTH_QUESTIONS_CLASS = "@2xl/subjects:grid-cols-[minmax(0,1fr)_6.5rem_minmax(0,20rem)]";
+/**
+ * The bars need their whole length to compare, so where a name leaves less than that, as on a phone,
+ * they take a line of their own. As classes these sizes would be in the stylesheet every page waits
+ * for.
+ */
+const WORTH_NAME_STYLE: React.CSSProperties = { flex: "999 1 12rem" };
+const WORTH_BAR_STYLE: React.CSSProperties = { flex: "1 1 20rem", maxWidth: "20rem" };
 
 /** The room a bar leaves for its number. */
 const WORTH_NUMBER_ROOM = "3rem";
+const WORTH_LEAST_WIDTH = "0.375rem";
 
 /**
  * A bar as long as what the subject counts for beside `most`, the one that counts most, filled as
@@ -69,10 +71,13 @@ function SubjectWorthBar({
   const formatShare = useFormatProgressShare();
 
   return (
-    <span className="flex min-w-0 items-center gap-2">
+    <span className="flex min-w-0 items-center gap-2" style={WORTH_BAR_STYLE}>
       <span
-        className="min-w-1.5 shrink-0"
-        style={{ width: `calc((100% - ${WORTH_NUMBER_ROOM}) * ${worth / most})` }}
+        className="shrink-0"
+        style={{
+          minWidth: WORTH_LEAST_WIDTH,
+          width: `calc((100% - ${WORTH_NUMBER_ROOM}) * ${worth / most})`,
+        }}
       >
         <CoverageBar className="h-2" known={bar?.known} studied={bar?.studied ?? 0} />
       </span>
@@ -124,7 +129,10 @@ function SubjectQuestions({ questions }: Pick<SyllabusSectionSubject, "questions
   const questionCount = useExamQuestionCount();
 
   return (
-    <span className="text-muted-foreground hidden text-right text-xs tabular-nums @2xl/subjects:block">
+    <span
+      className="text-muted-foreground hidden text-right text-xs tabular-nums @2xl/subjects:block"
+      style={QUESTIONS_STYLE}
+    >
       {questions !== null && questions > 0 && questionCount(questions)}
     </span>
   );
@@ -151,8 +159,10 @@ function SubjectWorthRow({
 
   return (
     <ListRowLink href={href}>
-      <span className={cn(WORTH_GRID_CLASS, showQuestions && WORTH_QUESTIONS_CLASS)}>
-        <SubjectName note={bar ? undefined : label} sharedExams={sharedExams} subject={subject} />
+      <span className="flex min-h-11 min-w-0 flex-1 flex-wrap items-center gap-x-6 gap-y-1.5 py-2.5">
+        <span className="min-w-0" style={WORTH_NAME_STYLE}>
+          <SubjectName note={bar ? undefined : label} sharedExams={sharedExams} subject={subject} />
+        </span>
         {showQuestions && <SubjectQuestions questions={subject.questions} />}
         <SubjectWorthBar
           bar={bar}
