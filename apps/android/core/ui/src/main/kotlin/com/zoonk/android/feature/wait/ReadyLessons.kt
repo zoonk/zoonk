@@ -124,15 +124,15 @@ private class LessonsLeft(
 }
 
 @Composable
-private fun TryLessons.left(): LessonsLeft {
-    val read by allowance.collectShown()
+private fun Resource<AllowanceResponse>.lessonsLeft(): LessonsLeft {
+    val read by collectShown()
     val shown = read.value.shownAllowance(AllowanceItem.Kind.LESSON_START, guests = true)
     val limit = liveLimit(shown?.limit)
     return LessonsLeft(shown.takeIf { it?.limit == null }, limit, read.value?.unfinishedLesson.takeIf { limit != null })
 }
 
 @Composable
-fun TryLessons.playsReady(hold: LessonOneHold?): Boolean = hold?.playsReady == true || left().unfinished != null
+fun TryLessons.playsReady(hold: LessonOneHold?): Boolean = hold?.playsReady == true || allowance.lessonsLeft().unfinished != null
 
 val LocalTryLessons = compositionLocalOf<TryLessons?> { null }
 
@@ -156,6 +156,7 @@ private val TriedSaver =
 @Composable
 fun ReadyLessonsHost(
     store: ReadyLessonStore,
+    allowance: Resource<AllowanceResponse>,
     navigator: AppNavigator,
     activeGoalId: String?,
     content: @Composable () -> Unit,
@@ -166,6 +167,9 @@ fun ReadyLessonsHost(
     CompositionLocalProvider(LocalReadyLessonsWindow provides window, content)
     LaunchedEffect(navigator) { snapshotFlow { navigator.currentRoute to goal }.drop(1).collect { tried = null } }
     tried?.let { from ->
+        val hasNoneLeft = allowance.lessonsLeft().limit != null
+        // It can open before the page has read what's left.
+        LaunchedEffect(hasNoneLeft) { if (hasNoneLeft) tried = null }
         ReadyLessonsSheet(
             store,
             from.goalId,
@@ -209,7 +213,7 @@ fun TryLessonEntry(
 ) {
     val first by lessons.store[ReadyLessonsKey(currentLocale().language, goalId = lessons.from.goalId)].collectShown()
     if (first.value?.lessons.isNullOrEmpty()) return
-    val left = lessons.left()
+    val left = lessons.allowance.lessonsLeft()
     val limit = left.limit
     if (limit == null) {
         TryLessonRow(stringResource(R.string.wait_try_lesson), lessons.open, enabled, modifier, left.allowance)
@@ -271,7 +275,7 @@ fun PlayLessonNow(
     quiet: Boolean = false,
 ) {
     val first by lessons.store[ReadyLessonsKey(currentLocale().language, goalId = lessons.from.goalId)].collectShown()
-    val left = lessons.left()
+    val left = lessons.allowance.lessonsLeft()
     if (first.value?.lessons?.isEmpty() == true || !left.playsAny) return
     val play = left.unfinished?.let { { lessons.goOn(it) } } ?: lessons.open
     val icon = @Composable { ButtonIcon(R.drawable.ic_play_arrow) }
@@ -448,5 +452,5 @@ fun rememberFirstLessonTries(
     if (goalId == null || lessonId == null || setup?.firstLesson?.id?.toString() != lessonId) return null
     val first by app.readyLessons[ReadyLessonsKey(currentLocale().language, goalId = goalId)].collectShown()
     val tries = rememberGoalTries(app, goalId)
-    return tries.takeIf { first.value?.lessons?.isEmpty() != true && tries.left().playsAny }
+    return tries.takeIf { first.value?.lessons?.isEmpty() != true && tries.allowance.lessonsLeft().playsAny }
 }

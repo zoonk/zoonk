@@ -62,11 +62,13 @@ function useTryLessonWords(): string {
 function ReadyLessonsSheet({ handle, opener }: ReadyLessonsSheetControl) {
   const t = useExtracted();
   const title = useTryLessonWords();
-  // Back from a lesson picked here returns to the page, not to the list.
+  const lessons = useReadyLessons();
+  // Back from a lesson picked here returns to the page, not to the list. It closes too once a start
+  // made elsewhere, such as in another tab, was the learner's last.
   const { visit } = usePageVisit();
 
   return (
-    <Drawer handle={handle} key={visit}>
+    <Drawer handle={handle} key={lessons?.limit ? "limit" : visit}>
       {({ payload: offer }) => (
         <DrawerPopup
           // Its wait can end under it, so closing goes to what took the opener's place, such as Start.

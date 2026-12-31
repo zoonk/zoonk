@@ -30,6 +30,7 @@ struct ReadyLessonsSheet: View {
 
   @Environment(AppRouter.self) private var router
   @Environment(ReadyLessonsStore.self) private var store
+  @Environment(SettingsStore.self) private var settings
   @State private var typed = ""
   /// What the list shows results for: the words typed once the learner pauses.
   @State private var searched = ""
@@ -64,6 +65,10 @@ struct ReadyLessonsSheet: View {
     }
     .presentationDetents([.large])
     .closesOnNavigation()
+    // It can open before the page has read what's left.
+    .onChange(of: ReadyLessonsLeft(settings.allowance.value).limit != nil) { _, hasNoneLeft in
+      if hasNoneLeft { router.sheet = nil }
+    }
   }
 
   private func play(_ item: ReadyLesson) {

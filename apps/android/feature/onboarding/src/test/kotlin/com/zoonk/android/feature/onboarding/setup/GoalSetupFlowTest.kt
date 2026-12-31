@@ -125,7 +125,7 @@ class GoalSetupFlowTest {
                         screen,
                     ) {
                         navigator = rememberAppNavigator()
-                        ReadyLessonsHost(lessons, navigator, activeGoalId = GOAL_ID) {
+                        ReadyLessonsHost(lessons, allowance, navigator, activeGoalId = GOAL_ID) {
                             GoalSetupScreen(
                                 AppRoute.GoalSetup(GOAL_ID, personalize = true),
                                 store,
