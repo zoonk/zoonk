@@ -9,6 +9,7 @@ import {
   DrawerTrigger,
   createDrawerHandle,
 } from "@zoonk/ui/components/drawer";
+import { QUIET_ACTION_LINK_CLASS, QuietAction } from "@zoonk/ui/components/quiet-action";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
@@ -210,13 +211,20 @@ export function TryLessonRow({ className }: { className?: string }) {
   );
 }
 
+const PLAY_LINK_CLASS = cn(
+  buttonVariants({ size: "xl", variant: "outline" }),
+  "group/busy",
+  TASK_MAIN_ACTION_CLASS,
+);
+
 /**
  * A wait's one way out: a lesson that's ready, played while the learner's own is written. At their
- * limit it opens the one they left, and goes when there's none.
+ * limit it opens the one they left, and goes when there's none. `quiet` beside a main action.
  */
-export function PlayLessonNowButton() {
+export function PlayLessonNowButton({ quiet = false }: { quiet?: boolean }) {
   const t = useExtracted();
   const lessons = useReadyLessons();
+  const icon = <PlayIcon aria-hidden="true" />;
 
   const label = t({
     description:
@@ -228,15 +236,11 @@ export function PlayLessonNowButton() {
     return (
       lessons.unfinished && (
         <LearnLink
-          className={cn(
-            buttonVariants({ size: "xl", variant: "outline" }),
-            "group/busy",
-            TASK_MAIN_ACTION_CLASS,
-          )}
+          className={quiet ? QUIET_ACTION_LINK_CLASS : PLAY_LINK_CLASS}
           href={lessons.hrefOf(lessons.unfinished.id)}
           lessonWritten
         >
-          <BusyContent icon={<PlayIcon aria-hidden="true" />}>{label}</BusyContent>
+          <BusyContent icon={icon}>{label}</BusyContent>
         </LearnLink>
       )
     );
@@ -244,14 +248,13 @@ export function PlayLessonNowButton() {
 
   return (
     <ReadyLessonsTrigger>
-      <Button
-        className={TASK_MAIN_ACTION_CLASS}
-        icon={<PlayIcon aria-hidden="true" />}
-        size="xl"
-        variant="outline"
-      >
-        {label}
-      </Button>
+      {quiet ? (
+        <QuietAction icon={icon}>{label}</QuietAction>
+      ) : (
+        <Button className={TASK_MAIN_ACTION_CLASS} icon={icon} size="xl" variant="outline">
+          {label}
+        </Button>
+      )}
     </ReadyLessonsTrigger>
   );
 }

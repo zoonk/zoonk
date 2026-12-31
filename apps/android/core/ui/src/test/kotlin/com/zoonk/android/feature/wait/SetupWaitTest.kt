@@ -2,6 +2,8 @@ package com.zoonk.android.feature.wait
 
 import com.zoonk.android.data.GenerationFailure
 import com.zoonk.android.data.GenerationFirstLesson
+import com.zoonk.android.ui.components.Limit
+import com.zoonk.android.ui.components.LimitTier
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -20,13 +22,23 @@ class SetupWaitTest {
         readingNotice: Boolean = false,
         stop: WaitStop? = null,
         planRevealed: Boolean = false,
-    ) = setupWait(firstLesson, planReady, readingNotice, stop, planRevealed)
+        limit: Limit.Reached? = null,
+    ) = setupWait(firstLesson, planReady, readingNotice, stop, planRevealed, limit)
 
     @Test
     fun waitsForLessonOneFirstSayingWhatItsBuildIsOn() {
         assertEquals(SetupWait.Lesson(SetupWait.LessonPhase.Preparing), waitFor())
         assertEquals(SetupWait.Lesson(SetupWait.LessonPhase.Notice), waitFor(readingNotice = true))
         assertEquals(SetupWait.Lesson(SetupWait.LessonPhase.Writing), waitFor(writing))
+    }
+
+    @Test
+    fun neverWaitsForALessonOneThatALimitHoldsWhateverItsBuildIsOn() {
+        val limit = Limit.Reached(LimitTier.Guest)
+        assertEquals(SetupWait.Held(limit, null), waitFor(limit = limit))
+        assertEquals(SetupWait.Held(limit, writing), waitFor(writing, stop = stop, limit = limit))
+        assertEquals(SetupWait.Held(limit, stopped), waitFor(stopped, planReady = true, limit = limit))
+        assertEquals(SetupWait.PlanReady, waitFor(planReady = true, planRevealed = true, limit = limit))
     }
 
     @Test

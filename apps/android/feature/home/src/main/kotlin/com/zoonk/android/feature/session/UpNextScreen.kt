@@ -36,13 +36,11 @@ import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.stages.WhileShown
 import com.zoonk.android.feature.story.StoryDots
 import com.zoonk.android.feature.story.StoryEnd
-import com.zoonk.android.feature.subscription.LogInAction
 import com.zoonk.android.feature.wait.PlayLessonNow
 import com.zoonk.android.feature.wait.TryLessons
 import com.zoonk.android.feature.wait.pressGuard
 import com.zoonk.android.feature.wait.rememberPressGuard
 import com.zoonk.android.navigation.AppNavigator
-import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
@@ -64,7 +62,6 @@ import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.WritingSteps
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.focusMoveTarget
-import com.zoonk.android.ui.components.hasWayOn
 import com.zoonk.android.ui.components.limitLifted
 import com.zoonk.android.ui.components.limitWords
 import com.zoonk.android.ui.components.needsAccount
@@ -94,25 +91,6 @@ internal class ShownStop(
     val wait: StopWait? = null,
     val generationId: String? = null,
 )
-
-@Composable
-internal fun LessonLimitAction(
-    limit: Limit.Reached,
-    modifier: Modifier,
-    navigate: (AppRoute) -> Unit,
-    enabled: Boolean,
-) {
-    if (!limit.hasWayOn) return
-    val account = limit.needsAccount
-    if (account) LogInAction(onClick = { navigate(AppRoute.Login) }, enabled = enabled)
-    Button(
-        onClick = { navigate(if (account) AppRoute.Login else AppRoute.Subscription) },
-        modifier = modifier,
-        enabled = enabled,
-    ) {
-        Text(stringResource(if (account) R.string.limit_create_account else R.string.subscription_subscribe))
-    }
-}
 
 private enum class StopLesson { Ready, Writing, Failed }
 
@@ -314,7 +292,7 @@ internal fun UpNextScreen(
                 Stage(Modifier.padding(padding)) {
                     // What waits is the lesson itself, a free account away: its mark, minutes and title stay.
                     if (limit?.needsAccount == true) {
-                        UpNextStop(shown.next, NextStopState.Ready, stop, line = stringResource(R.string.limit_lessons_guest_line))
+                        UpNextStop(shown.next, NextStopState.Ready, stop, line = heldLessonLine(limit))
                         return@Stage
                     }
                     if (limit != null) {

@@ -24,6 +24,10 @@ struct SetupStrip<Extra: View>: View {
 
   @ViewBuilder private var strip: some View {
     switch wait {
+    case .held(let limit, let lesson):
+      HeldStrip(
+        title: lesson.map { Text(withSigns: $0.title) } ?? Text(OnboardingCopy.lessonOne),
+        line: limit.heldLessonLine)
     case .lesson(let phase):
       let seconds = SetupWait.lessonOneSeconds(goalKind)
       let since = run.wait.runStartedAt ?? openedAt

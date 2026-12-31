@@ -61,7 +61,8 @@ struct GoalOverview: View {
 
   @Environment(LearnerSummaryStore.self) private var learner
 
-  private var isLessonReady: Bool { guide.lesson.state == .ready }
+  /// Nothing is written before it can be tried: it's ready, or a limit answers the try.
+  private var isLessonReady: Bool { guide.lesson.state == .ready || guide.lesson.hold != nil }
   /// Required questions left have no way around them: Continue asks them first.
   private var asks: Bool { guide.asksAnything || guide.requiredLeft }
 
@@ -129,8 +130,7 @@ struct GoalOverview: View {
   }
 
   private var steps: [GuideStep] {
-    let lesson = GuideStep.lesson(
-      guide, title: isLessonReady ? guide.lesson.title : nil, state: asks ? .todo : .current)
+    let lesson = GuideStep.lesson(guide, isReady: isLessonReady, state: asks ? .todo : .current)
     let personalize = GuideStep.personalize(guide, state: guide.requiredLeft ? .todo : .current)
 
     guard guide.firstGoal else {

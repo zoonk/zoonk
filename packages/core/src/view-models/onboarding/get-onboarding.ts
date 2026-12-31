@@ -23,6 +23,7 @@ import {
   toProfileQuestionsView,
 } from "../../profile/questions/_utils/profile-question-state";
 import { getDateProblem } from "./_utils/date-problem";
+import { readLessonOneHold } from "./_utils/lesson-one-hold";
 import { readLevelTestMinutes } from "./_utils/level-test-minutes";
 import { findExamNotice } from "./_utils/onboarding-exam-notice";
 import { toOnboardingGoalView } from "./_utils/onboarding-goal-view";
@@ -220,7 +221,7 @@ export async function readPathOnboarding({
     readGoalInstrument(goal),
   ]);
 
-  const [earlierGoals, [view]] = await Promise.all([
+  const [earlierGoals, [view], hold] = await Promise.all([
     db.$count(
       tables.goals,
       matching.goals({
@@ -236,6 +237,7 @@ export async function readPathOnboarding({
       readRecentCountries,
       readScripts: readReadingScripts,
     }),
+    readLessonOneHold({ firstLesson, goal }),
   ]);
 
   if (!view) {
@@ -303,6 +305,7 @@ export async function readPathOnboarding({
         earlierGoals,
         firstLesson,
         goal,
+        hold,
         pickedCountry: readPickedCountry(goal),
         plannedSteps,
         profile: profileQuestions,

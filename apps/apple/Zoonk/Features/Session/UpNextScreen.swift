@@ -136,7 +136,8 @@ struct UpNextScreen: View {
     if let limit, limit.needsAccount {
       // Main's: what waits is the lesson itself, a free account away, so its minutes and title stay.
       Section {
-        UpNextWords(stop: stop, title: shownTitle(stop), line: Self.keepGoing, isReady: false)
+        UpNextWords(
+          stop: stop, title: shownTitle(stop), line: limit.heldLessonLine, isReady: false)
       }
     } else if let limit {
       // Main's `LockedWords`: the cap's words take the title's place, and what stays free is a row
@@ -323,13 +324,6 @@ struct UpNextScreen: View {
   private static let lessonReady = String(
     localized: "Your lesson is ready.", table: "Session",
     comment: "A lesson written while the learner waited, offered with Start")
-
-  private static let keepGoing = String(
-    localized: "Keep going with a free account. Everything you learned comes with you.",
-    table: "Session",
-    comment:
-      "On a guest's next lesson once their lessons without an account are used, over Create a free account"
-  )
 
   private static let unfinished = String(
     localized: "We couldn’t get this lesson ready", table: "Session",

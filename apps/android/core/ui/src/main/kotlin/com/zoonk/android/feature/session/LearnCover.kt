@@ -139,8 +139,10 @@ fun LearnCover(
                 CoverArt(cover, Modifier.bleed(pageMargin()).fillMaxWidth().height(height), progress, minOf(112.dp, height * 0.82f))
                 Spacer(Modifier.height(16.dp))
                 words()
-                Spacer(Modifier.height(14.dp))
-                if (action != null) CoverActions(action, second)
+                if (action != null) {
+                    Spacer(Modifier.height(14.dp))
+                    CoverActions(action, second)
+                }
             }
         }
     }
@@ -195,7 +197,7 @@ internal fun CoverArt(
     Box(modifier.background(tint), contentAlignment = Alignment.Center) {
         when (kind) {
             LearnKind.Lesson -> {
-                LessonPicture(cover.picture, size, cover.held)
+                LessonPicture(cover.picture, size, cover.held, tint = if (cover.held) LearnKind.Lesson.color else colors.tertiary)
             }
 
             LearnKind.Challenge -> {
@@ -232,6 +234,7 @@ fun LessonPicture(
     picture: LessonIcon?,
     size: Dp,
     outline: Boolean,
+    tint: Color = LearnKind.Lesson.color,
 ) {
     val ink = MaterialTheme.colorScheme.onSurface
     if (picture == null) {
@@ -239,7 +242,7 @@ fun LessonPicture(
             painterResource(LearnKind.Lesson.icon),
             null,
             Modifier.size(minOf(size, 56.dp)),
-            tint = LearnKind.Lesson.color,
+            tint = tint,
         )
     } else {
         LessonIconImage(picture, size, ink = ink.takeIf { outline })

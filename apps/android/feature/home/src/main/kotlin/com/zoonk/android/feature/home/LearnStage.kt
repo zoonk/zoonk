@@ -1,14 +1,11 @@
 package com.zoonk.android.feature.home
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -19,9 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.brands.mark
@@ -30,6 +24,7 @@ import com.zoonk.android.feature.exam.examDayText
 import com.zoonk.android.feature.exam.examMomentTitle
 import com.zoonk.android.feature.session.Cover
 import com.zoonk.android.feature.session.CoverAction
+import com.zoonk.android.feature.session.HeldLessonCover
 import com.zoonk.android.feature.session.LearnCover
 import com.zoonk.android.feature.session.NextLevel
 import com.zoonk.android.feature.session.OpeningWaitLine
@@ -55,23 +50,16 @@ import com.zoonk.android.ui.characters.Trickster
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
-import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
-import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ListRowChevron
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.RowPicture
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TitledSheet
-import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.components.comesBackLine
-import com.zoonk.android.ui.components.gateSentence
-import com.zoonk.android.ui.components.limitWords
-import com.zoonk.android.ui.components.needsAccount
 import com.zoonk.android.ui.components.revealWhenShown
 import com.zoonk.api.models.LearnerSummaryCompany
 import com.zoonk.api.models.StageCloser
@@ -120,27 +108,9 @@ internal fun LearnStage(
         }
         Column(Modifier.pageItem()) {
             if (road != null) {
-                FlowRow(
-                    Modifier.fillMaxWidth().padding(bottom = 12.dp),
-                    itemVerticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    FlowRow(
-                        modifier = Modifier.padding(end = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        itemVerticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        if (day.cover != Turn.EXAM_OVER || picked != null) {
-                            val title = stage?.title ?: day.goal.displayName
-                            WholeWordsText(
-                                title,
-                                modifier = Modifier.semantics { heading() },
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                            )
-                            stage?.subject?.let { Eyebrow(it, filled = true) }
-                        }
-                    }
-                    AllStagesLink(all)
+                val title = stage?.title ?: day.goal.displayName
+                Column(Modifier.padding(bottom = 12.dp)) {
+                    LearnHeading(title.takeIf { day.cover != Turn.EXAM_OVER || picked != null }, all, stage?.subject)
                 }
             }
             if (picked == null) {
@@ -207,7 +177,10 @@ private fun StopCover(
     skipping: Boolean,
 ) {
     val cover = stop.cover()
-    val limit = stop.hold
+    stop.hold?.let {
+        HeldLessonCover(cover, it, actions.navigate)
+        return
+    }
     val active = stop.status == StopStatus.Active
     val waiting = stop.kind == StopKind.Lesson && stop.lessonId == null
     val busy = viewModel.pending
@@ -215,17 +188,6 @@ private fun StopCover(
     val failed = viewModel.failed == tap
     val shown =
         when {
-            limit != null -> {
-                val words = limitWords(limit, LimitSubject.Lessons)
-                val line =
-                    if (limit.needsAccount) {
-                        stringResource(R.string.limit_lessons_guest_line)
-                    } else {
-                        gateSentence(words.title.orEmpty(), if (words.opened) null else comesBackLine(limit, mentionSubscription = false))
-                    }
-                cover.copy(line = line)
-            }
-
             waiting -> {
                 cover.copy(
                     title = stringResource(R.string.learn_next_lessons),
@@ -239,12 +201,6 @@ private fun StopCover(
         }
     val action =
         when {
-            limit != null -> {
-                val title = if (limit.needsAccount) R.string.limit_create_account else R.string.subscription_subscribe
-                val route = if (limit.needsAccount) AppRoute.Login else AppRoute.Subscription
-                CoverAction(stringResource(title), { actions.navigate(route) })
-            }
-
             waiting -> {
                 CoverAction(
                     stringResource(R.string.learn_get_lessons),
