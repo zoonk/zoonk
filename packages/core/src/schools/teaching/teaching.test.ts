@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { eq, foundRow, tables } from "@zoonk/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { MONDAY, setEarlyMonday } from "../_test-utils/early-monday";
 import { HOURS, WEDNESDAY, classAt, makeMathTeacher } from "../_test-utils/math-teacher";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { setSettings } from "../_test-utils/set-settings";
@@ -23,9 +24,6 @@ import { getPlanNews } from "./plan-news";
 import { answerPlan, sendPlans } from "./review-plans";
 import { movePlan, removePlan } from "./save-plan";
 
-/** Monday, September 14, before school. */
-const EARLY_MONDAY = new Date("2026-09-14T11:00:00Z");
-const MONDAY = "2026-09-14";
 const FRIDAY = "2026-09-18";
 const LAST_WEDNESDAY = "2026-09-09";
 const THANKSGIVING = "2026-11-26";
@@ -98,13 +96,9 @@ async function makeOtherSchool({ curriculum, email }: { curriculum: string; emai
 }
 
 describe("a teacher's plans", () => {
-  beforeEach(() => {
-    vi.useFakeTimers({ now: EARLY_MONDAY, toFake: ["Date"] });
-  });
+  beforeEach(() => setEarlyMonday());
 
-  afterEach(() => {
-    vi.useRealTimers();
-  });
+  afterEach(() => vi.useRealTimers());
 
   it("keep their order when only the first one has to move", async () => {
     const { classSubjectId, items, plan, planOne, school, signInTeacher } = await makeMathTeacher();
@@ -131,18 +125,12 @@ describe("a teacher's plans", () => {
   });
 
   it("go with the class to its new hours, in their order, and leave what was taught where it was", async () => {
-    const { classSubjectId, items, plan, planOne, school, signInTeacher } = await makeMathTeacher();
+    const { classSubjectId, items, plan, planOne, school, signInTeacher, teach } =
+      await makeMathTeacher();
+
     await planOne(MONDAY);
 
-    await ready(
-      changeSchool(sayHowItWent, {
-        classSubjectId,
-        day: MONDAY,
-        note: "",
-        slot: 1,
-        state: "taught",
-      }),
-    );
+    await ready(teach(MONDAY));
 
     await ready(plan(WEDNESDAY, items.second, null));
     await ready(plan(FRIDAY, items.third, null));

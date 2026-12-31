@@ -4,7 +4,6 @@ import { type SchoolAnswer } from "../access/school-answer";
 import { type ClassBoard } from "../day/board-photos";
 import { type ListedItem } from "../library/library-contract";
 import { listUnitsOf } from "../library/list-units";
-import { nameItems } from "../library/name-items";
 import { listTrackItems } from "../library/teaching-tracks";
 import {
   type ClassTime,
@@ -12,6 +11,7 @@ import {
   type Teaching,
   type TeachingTrack,
 } from "./list-teaching";
+import { readTopics } from "./read-topics";
 import { getTeachingAhead } from "./teaching-ahead";
 import { type NextItem, findFreeTime, listNextItems, listSuggestions } from "./teaching-days";
 
@@ -167,14 +167,7 @@ export async function getPlanList({
 
   const { range, schools, tracks } = answer.data;
 
-  const [items, names] = await Promise.all([
-    Promise.all(tracks.map((track) => listTrackItems(track))),
-    nameItems(
-      tracks.flatMap(({ planned }) =>
-        planned.flatMap(({ itemIds, taughtItemIds }) => [...itemIds, ...taughtItemIds]),
-      ),
-    ),
-  ]);
+  const { items, names } = await readTopics(tracks);
 
   const topicOf = new Map(names.map((topic) => [topic.id, topic]));
   const mostNext = getMostNext({ classId, tracks: tracks.length });

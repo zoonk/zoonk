@@ -15,6 +15,7 @@ import {
   onPlan,
   placeSchema,
   readPlannedClass,
+  saveOwnPlan,
 } from "./plan-place";
 import { seePlan } from "./see-plan";
 
@@ -104,13 +105,7 @@ export const writePlanWords = defineSchoolChange({
 
     const next = { ...own, revision: revision + 1, words };
 
-    foundRow(
-      await db
-        .update(tables.classSessions)
-        .set({ ownPlan: toJson(next) })
-        .where(eq(tables.classSessions.id, sessionId))
-        .returning({ id: tables.classSessions.id }),
-    );
+    await saveOwnPlan({ db, own: next, sessionId });
 
     return { after: { words }, before: { words: own.words }, output: { revision: next.revision } };
   },

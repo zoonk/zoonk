@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { MONDAY, setEarlyMonday } from "../_test-utils/early-monday";
 import { makeMathTeacher } from "../_test-utils/math-teacher";
 import { ready } from "../_test-utils/test-school";
 import { changeSchool } from "../access/run-school-capability";
-import { sayHowItWent } from "../day/say-how-it-went";
 import { getLibraryHome } from "../library/get-library";
 import { getSubjectShelf } from "../library/get-subject-shelf";
 import { getPlan } from "./get-plan";
@@ -10,9 +10,6 @@ import { getPlanList } from "./get-plan-list";
 import { getWeek } from "./get-week";
 import { planOwnTopic, writePlanWords } from "./plan-own-topic";
 
-/** Monday, September 14, before school. */
-const EARLY_MONDAY = new Date("2026-09-14T11:00:00Z");
-const MONDAY = "2026-09-14";
 const TUESDAY = "2026-09-15";
 
 async function makeTrip() {
@@ -30,16 +27,12 @@ async function makeTrip() {
   return { ...made, plan, sessionId: (await ready(plan(MONDAY))).sessionId };
 }
 
-describe("a class planned in its teacher's own words", () => {
-  beforeEach(() => {
-    vi.useFakeTimers({ now: EARLY_MONDAY, toFake: ["Date"] });
-  });
+describe("a class's year", () => {
+  beforeEach(() => setEarlyMonday());
 
-  afterEach(() => {
-    vi.useRealTimers();
-  });
+  afterEach(() => vi.useRealTimers());
 
-  it("has its name wherever a plan does, and leaves the curriculum's order as it was", async () => {
+  it("names a topic in its teacher's own words wherever a plan is, and leaves the curriculum's order as it was", async () => {
     const { items, school } = await makeTrip();
     const classId = school.classId("6A");
     const list = await getPlanList({ classId });
@@ -57,19 +50,10 @@ describe("a class planned in its teacher's own words", () => {
     expect(home.data.next[0]?.time?.day).not.toBe(MONDAY);
   });
 
-  it("stays in the diary as what was taught", async () => {
-    const { classSubjectId, school } = await makeTrip();
+  it("keeps such a topic in the diary once it was taught", async () => {
+    const { school, teach } = await makeTrip();
 
-    await ready(
-      changeSchool(sayHowItWent, {
-        classSubjectId,
-        day: MONDAY,
-        isFinished: true,
-        note: "",
-        slot: 1,
-        state: "taught",
-      }),
-    );
+    await ready(teach(MONDAY));
 
     const list = await getPlanList({ classId: school.classId("6A") });
 
@@ -78,7 +62,7 @@ describe("a class planned in its teacher's own words", () => {
     ]);
   });
 
-  it("is planned once when it's sent twice, and never over another plan or on a day without class", async () => {
+  it("plans it once when it's sent twice, and never over another plan or on a day without class", async () => {
     const { plan, sessionId } = await makeTrip();
 
     await expect(plan(MONDAY)).resolves.toMatchObject({ data: { sessionId } });
@@ -91,7 +75,7 @@ describe("a class planned in its teacher's own words", () => {
     await expect(plan(TUESDAY)).resolves.toStrictEqual({ reason: "notThere", status: "refused" });
   });
 
-  it("keeps what its teacher wrote, and a page left open never writes over it", async () => {
+  it("keeps what the teacher wrote for it, and a page left open never writes over it", async () => {
     const { sessionId } = await makeTrip();
 
     const write = (words: string, revision: number) =>
@@ -108,31 +92,12 @@ describe("a class planned in its teacher's own words", () => {
       words: "Leave at 9:10.",
     });
   });
-});
-
-describe("a subject's year", () => {
-  beforeEach(() => {
-    vi.useFakeTimers({ now: EARLY_MONDAY, toFake: ["Date"] });
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
 
   it("says what's written and what the class had, and opens its plan from the class", async () => {
-    const { classSubjectId, items, planOne, school } = await makeMathTeacher();
+    const { items, planOne, school, teach } = await makeMathTeacher();
     const sessionId = await planOne(MONDAY);
 
-    await ready(
-      changeSchool(sayHowItWent, {
-        classSubjectId,
-        day: MONDAY,
-        isFinished: true,
-        note: "",
-        slot: 1,
-        state: "taught",
-      }),
-    );
+    await ready(teach(MONDAY));
 
     const shelf = await getSubjectShelf({
       place: "US-TX",

@@ -2,9 +2,7 @@ import "server-only";
 import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
-import { nameItems } from "../library/name-items";
 import { listItemPlans, pickPlan } from "../library/shared-items";
-import { listTrackItems } from "../library/teaching-tracks";
 import {
   type ClassTime,
   type PlannedClass,
@@ -12,6 +10,7 @@ import {
   type TeachingTrack,
   listTeaching,
 } from "./list-teaching";
+import { readTopics } from "./read-topics";
 import { getTeachingAhead } from "./teaching-ahead";
 import { type Suggestion, getTeachingLanguage, listSuggestions } from "./teaching-days";
 
@@ -105,14 +104,7 @@ export async function getWeek({
     tracks,
   } = shown.data;
 
-  const [items, names] = await Promise.all([
-    Promise.all(tracks.map((track) => listTrackItems(track))),
-    nameItems(
-      tracks.flatMap(({ planned }) =>
-        planned.flatMap(({ itemIds, taughtItemIds }) => [...itemIds, ...taughtItemIds]),
-      ),
-    ),
-  ]);
+  const { items, names } = await readTopics(tracks);
 
   const isInside = (one: { day: string }) => one.day >= from && one.day <= until;
 

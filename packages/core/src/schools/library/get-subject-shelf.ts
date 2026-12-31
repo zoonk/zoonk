@@ -7,7 +7,7 @@ import { type TeachingTrack } from "../teaching/list-teaching";
 import { type ListedItem } from "./library-contract";
 import { type SearchedItem } from "./list-own-items";
 import { listUnitsOf } from "./list-units";
-import { listTrackItems, readOwnItems, readTracks } from "./teaching-tracks";
+import { listTrackItems, nameSubjects, readOwnItems, readTracks } from "./teaching-tracks";
 
 type Offered = { curriculum: string; grade: string; subject: string };
 
@@ -72,10 +72,7 @@ async function readShelves({ place: code, schoolId }: { place: string; schoolId:
   const own = await readOwnItems(schoolId);
   const place = findPlace({ code });
 
-  const names = new Map<string, Localized>([
-    ...place.subjects.map(({ key, name }) => [key, name] as const),
-    ...tracks.map((track) => [track.subjectKey, track.subjectName] as const),
-  ]);
+  const names = nameSubjects({ place, tracks });
 
   const gradeNames = new Map<string, Localized>([
     ...place.stages.flatMap(({ grades }) => grades.map(({ key, name }) => [key, name] as const)),

@@ -1,6 +1,8 @@
 import "server-only";
 import { askSchool, askSchoolNow } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
+import { type Place } from "../places/find-place";
+import { type Localized } from "../places/place-schema";
 import { type Teaching, type TeachingTrack, listTeaching } from "../teaching/list-teaching";
 import { type LibraryItem, type ListedItem } from "./library-contract";
 import { type SearchedItem, listOwnItem, listOwnItems } from "./list-own-items";
@@ -64,6 +66,20 @@ export async function readTeachingWithLessons(schoolId: string): Promise<SchoolA
   }
 
   return answer;
+}
+
+/** What a place and somebody's classes call each subject, the place's in its own order first. */
+export function nameSubjects({
+  place,
+  tracks,
+}: {
+  place: Pick<Place, "subjects">;
+  tracks: readonly TeachingTrack[];
+}): Map<string, Localized> {
+  return new Map([
+    ...place.subjects.map(({ key, name }) => [key, name] as const),
+    ...tracks.map((track) => [track.subjectKey, track.subjectName] as const),
+  ]);
 }
 
 /** The classes somebody plans for there, each grade of one on its own. */
