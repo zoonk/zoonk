@@ -47,9 +47,12 @@ function PlaceName({ brand, name }: Pick<PersonPlace, "brand" | "name">) {
 }
 
 function Part({ add, places }: { add?: React.ReactNode; places: React.ReactNode[] }) {
+  // Twice what's between two jobs at one place, or a job alone on its line belongs to neither.
+  const gap = add ? "gap-10" : "gap-7";
+
   return (
-    <div className="flex flex-col gap-7">
-      {places.length > 0 && <ol className="flex flex-col gap-7">{places}</ol>}
+    <div className={cn("flex flex-col", gap)}>
+      {places.length > 0 && <ol className={cn("flex flex-col", gap)}>{places}</ol>}
       {add && <div className={cn("flex flex-wrap gap-2", PERSON_WORDS_CLASS)}>{add}</div>}
     </div>
   );
@@ -113,7 +116,7 @@ export function Timeline<Place extends PersonPlace>({
   const [work, schools] = [draw("work"), draw("school")];
 
   return (
-    <div className={cn("flex flex-col gap-10", className)}>
+    <div className={cn("flex flex-col", add ? "gap-16" : "gap-10", className)}>
       {(work.length > 0 || add) && (
         <Part
           add={
