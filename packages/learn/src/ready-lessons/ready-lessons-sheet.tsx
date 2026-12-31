@@ -1,5 +1,6 @@
 "use client";
 
+import { type Allowance } from "@zoonk/core/entitlements/contract";
 import { BusyContent, Button, buttonVariants } from "@zoonk/ui/components/button";
 import {
   Drawer,
@@ -188,49 +189,42 @@ function RowContent({
   );
 }
 
-/**
- * The way to play before any goal, one row where a goal is typed: every ready lesson, or at the
- * learner's limit the one they left and what gets them more.
- */
-export function TryLessonRow({ className }: { className?: string }) {
+function UnfinishedLessonRow({
+  href,
+  lesson,
+}: {
+  href: string;
+  lesson: NonNullable<Allowance["unfinishedLesson"]>;
+}) {
   const t = useExtracted();
-  const title = useTryLessonWords();
   const formatShare = useFormatProgressShare();
+
+  return (
+    <LearnLink className={ROW_CLASS} href={href} lessonWritten>
+      <RowContent share={lesson.share}>
+        {lesson.title}{" "}
+        <span className="sr-only">
+          {t({
+            description:
+              'After the title of a lesson the learner left halfway: how much of it they did. {percent} is like "40%".',
+            message: "{percent} done",
+            values: { percent: formatShare(lesson.share) },
+          })}
+        </span>
+      </RowContent>
+    </LearnLink>
+  );
+}
+
+/** Every ready lesson, with how many they can start once few are left. */
+function ReadyLessonsRow() {
+  const title = useTryLessonWords();
   const leftWords = useLeftWords();
-  const routes = useLearnRoutes();
-  const lessons = useReadyLessons();
-
-  if (lessons?.limit) {
-    const { hrefOf, limit, unfinished } = lessons;
-    const LimitNotice = needsAccount(limit) ? HelpLimitNotice : LessonLimitNotice;
-
-    return (
-      <div className={cn("flex flex-col gap-2", className)}>
-        {unfinished && (
-          <LearnLink className={ROW_CLASS} href={hrefOf(unfinished.id)} lessonWritten>
-            <RowContent share={unfinished.share}>
-              {unfinished.title}{" "}
-              <span className="sr-only">
-                {t({
-                  description:
-                    'After the title of a lesson the learner left halfway: how much of it they did. {percent} is like "40%".',
-                  message: "{percent} done",
-                  values: { percent: formatShare(unfinished.share) },
-                })}
-              </span>
-            </RowContent>
-          </LearnLink>
-        )}
-        <LimitNotice limit={limit} linkComponent={LearnLink} routes={routes} />
-      </div>
-    );
-  }
-
-  const left = lessons?.left;
+  const left = useReadyLessons()?.left;
 
   return (
     <ReadyLessonsTrigger>
-      <button className={cn(ROW_CLASS, className)} data-slot="try-lesson-row" type="button">
+      <button className={ROW_CLASS} data-slot="try-lesson-row" type="button">
         <RowContent
           end={
             left && (
@@ -245,6 +239,33 @@ export function TryLessonRow({ className }: { className?: string }) {
         </RowContent>
       </button>
     </ReadyLessonsTrigger>
+  );
+}
+
+/**
+ * The way to play before any goal, where a goal is typed: the lesson they left, then every ready
+ * one, or at the learner's limit what gets them more.
+ */
+export function TryLessonRow({ className }: { className?: string }) {
+  const routes = useLearnRoutes();
+  const lessons = useReadyLessons();
+
+  if (!lessons) {
+    return null;
+  }
+
+  const { hrefOf, limit, unfinished } = lessons;
+  const LimitNotice = limit && needsAccount(limit) ? HelpLimitNotice : LessonLimitNotice;
+
+  return (
+    <div className={cn("flex flex-col gap-2", className)}>
+      {unfinished && <UnfinishedLessonRow href={hrefOf(unfinished.id)} lesson={unfinished} />}
+      {limit ? (
+        <LimitNotice limit={limit} linkComponent={LearnLink} routes={routes} />
+      ) : (
+        <ReadyLessonsRow />
+      )}
+    </div>
   );
 }
 

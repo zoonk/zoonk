@@ -71,7 +71,7 @@ export const allowanceResponseSchema = z
       .nullable()
       .meta({
         description:
-          "With no `lessonStart` left, the lesson outside the learner's goals that they started last and haven't finished, which goes on without another start; null otherwise",
+          "The last lesson the learner started outside their goals in the past week and hasn't finished. Going on with it takes no `lessonStart`",
       }),
   })
   .meta({

@@ -119,7 +119,7 @@ describe(getAllowance, () => {
     });
   });
 
-  it("names the tried lesson a guest with none left can still finish", async () => {
+  it("names the tried lesson a guest left halfway", async () => {
     const [guest, left, finished, planned, { answer }] = await Promise.all([
       userFixture(),
       playableLessonFixture(),
@@ -140,7 +140,6 @@ describe(getAllowance, () => {
 
     await Promise.all([
       planFixture({ goalId: goal.id, items: [{ lessonId: planned.lesson.id }] }),
-      usageRecordsFixture({ count: 4, createdAt: NOW, userId: guest.id }),
       lessonRunFixture({ ...run, lessonId: left.lesson.id, startedAt: hoursAgo(4) }).then(
         ({ id }) =>
           db
@@ -160,10 +159,6 @@ describe(getAllowance, () => {
     ]);
 
     mockGuestSession(guest.id);
-
-    await expect(getAllowance()).resolves.toMatchObject({ unfinishedLesson: null });
-
-    await usageRecordsFixture({ count: 1, createdAt: NOW, userId: guest.id });
 
     await expect(getAllowance()).resolves.toMatchObject({
       unfinishedLesson: {

@@ -134,7 +134,7 @@ private fun Resource<AllowanceResponse>.lessonsLeft(): LessonsLeft {
     val read by collectShown()
     val shown = read.value.shownAllowance(AllowanceItem.Kind.LESSON_START, guests = true)
     val limit = liveLimit(shown?.limit)
-    return LessonsLeft(shown.takeIf { it?.limit == null }, limit, read.value?.unfinishedLesson.takeIf { limit != null })
+    return LessonsLeft(shown.takeIf { it?.limit == null }, limit, read.value?.unfinishedLesson)
 }
 
 @Composable
@@ -208,8 +208,8 @@ fun rememberTries(
 }
 
 /**
- * The way to play before any goal, where a goal is typed: "Try a lesson" opens the ready lessons. At the learner's limit
- * it's the lesson they left and what gets them more. Hidden while the app's language has no lesson ready.
+ * The way to play before any goal, where a goal is typed: the lesson they left, then "Try a lesson", which opens the ready
+ * lessons, or at the learner's limit what gets them more. Hidden while the app's language has no lesson ready.
  */
 @Composable
 fun TryLessonEntry(
@@ -221,18 +221,18 @@ fun TryLessonEntry(
     if (first.value?.lessons.isNullOrEmpty()) return
     val left = lessons.allowance.lessonsLeft()
     val limit = left.limit
-    if (limit == null) {
-        TryLessonRow(stringResource(R.string.wait_try_lesson), lessons.open, enabled, modifier, left.allowance)
-        return
-    }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         left.unfinished?.let { TryLessonRow(it.title, { lessons.goOn(it) }, enabled, share = it.share) }
-        LimitNotice(
-            limit,
-            if (limit.needsAccount) LimitSubject.Help else LimitSubject.Lessons,
-            onCreateAccount = { lessons.navigate(AppRoute.Login) },
-            onSubscribe = { lessons.navigate(AppRoute.Subscription) },
-        )
+        if (limit == null) {
+            TryLessonRow(stringResource(R.string.wait_try_lesson), lessons.open, enabled, left = left.allowance)
+        } else {
+            LimitNotice(
+                limit,
+                if (limit.needsAccount) LimitSubject.Help else LimitSubject.Lessons,
+                onCreateAccount = { lessons.navigate(AppRoute.Login) },
+                onSubscribe = { lessons.navigate(AppRoute.Subscription) },
+            )
+        }
     }
 }
 
@@ -243,7 +243,6 @@ private fun TryLessonRow(
     title: String,
     onClick: () -> Unit,
     enabled: Boolean,
-    modifier: Modifier = Modifier,
     left: ShownAllowance? = null,
     /** How much of a lesson they left is done, from 0 to 1. */
     share: Double? = null,
@@ -253,7 +252,7 @@ private fun TryLessonRow(
     val play = @Composable { Icon(painterResource(R.drawable.ic_play_arrow), contentDescription = null, Modifier.size(size / 2)) }
     val done = share?.let { stringResource(R.string.plan_readout_done, formatProgressShare(it, currentLocale())) }
     Row(
-        modifier
+        Modifier
             .fillMaxWidth()
             .clip(shape)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
@@ -295,7 +294,7 @@ fun PlayLessonNow(
     val first by lessons.store[ReadyLessonsKey(currentLocale().language, goalId = lessons.from.goalId)].collectShown()
     val left = lessons.allowance.lessonsLeft()
     if (first.value?.lessons?.isEmpty() == true || !left.playsAny) return
-    val play = left.unfinished?.let { { lessons.goOn(it) } } ?: lessons.open
+    val play = left.unfinished?.takeIf { left.limit != null }?.let { { lessons.goOn(it) } } ?: lessons.open
     val icon = @Composable { ButtonIcon(R.drawable.ic_play_arrow) }
     val label = @Composable { Text(stringResource(R.string.wait_play_lesson_now)) }
     if (quiet) {

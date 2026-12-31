@@ -186,7 +186,7 @@ struct PlanAllowance: Equatable, Sendable {
   var newGoalsMonthly = Cap()
   /// Each kind's caps, as Learn reads them.
   var items: LearnerAllowance?
-  /// With no lessons left, the last one started outside their goals and not finished.
+  /// The last lesson they started outside their goals this week and didn't finish.
   var unfinishedLesson: UnfinishedLesson?
 
   /// A free learner's uploads from three left, with the limit once none are; `spent` counts the

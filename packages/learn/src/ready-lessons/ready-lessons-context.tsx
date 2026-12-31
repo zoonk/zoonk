@@ -38,7 +38,7 @@ export const ReadyLessonsContext = createContext<
 
 /**
  * Null where no lesson is ready in the learner's language, so nothing offers one. At their `limit`
- * a learner can only go on with the lesson they left, when there is one.
+ * a learner can only go on with the `unfinished` one, when there is one.
  */
 export function useReadyLessons() {
   const lessons = use(ReadyLessonsContext);
@@ -51,7 +51,7 @@ export function useReadyLessons() {
         ...lessons,
         left: shown && !shown.limit ? shown.allowance : null,
         limit,
-        unfinished: limit && allowance ? allowance.unfinishedLesson : null,
+        unfinished: allowance?.unfinishedLesson ?? null,
       }
     : null;
 }

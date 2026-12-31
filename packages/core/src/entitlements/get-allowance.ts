@@ -6,7 +6,7 @@ import { readUnfinishedLesson } from "../learner/facts/unfinished-lesson";
 import { readUsageTotals } from "../learner/facts/usage-totals";
 import { toAllowance, toShownAllowance } from "./_utils/allowance-view";
 import { readEntitlementViewer } from "./_utils/entitlement-viewer";
-import { type Allowance, getReachedCap } from "./contract";
+import { type Allowance } from "./contract";
 
 /**
  * Returns null without a session. A company's site gets what its screens draw: a limit once few uses
@@ -23,11 +23,12 @@ export async function getAllowance(): Promise<Allowance | null> {
 
   cacheTag(getUserSubscriptionCacheTag(viewer.userId));
 
-  const { sponsorId, tier, userId } = viewer;
+  const { organizationId, sponsorId, tier, userId } = viewer;
 
-  const [now, totals] = await Promise.all([
+  const [now, totals, unfinishedLesson] = await Promise.all([
     getRequestInstant(),
     readUsageTotals(userId, sponsorId ?? null),
+    organizationId ? null : readUnfinishedLesson(userId),
   ]);
 
   const allowance = toAllowance({
@@ -38,10 +39,5 @@ export async function getAllowance(): Promise<Allowance | null> {
     totals,
   });
 
-  if (viewer.organizationId) {
-    return { ...toShownAllowance(allowance), unfinishedLesson: null };
-  }
-
-  const cap = getReachedCap({ allowance, kind: "lessonStart" });
-  return { ...allowance, unfinishedLesson: cap && (await readUnfinishedLesson(userId)) };
+  return { ...(organizationId ? toShownAllowance(allowance) : allowance), unfinishedLesson };
 }

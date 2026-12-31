@@ -162,7 +162,7 @@ struct ReadyLessonsLeft {
     let shown = read?.items?.shown(.lessonStart, guests: true)
     limit = shown?.limit.flatMap { $0.isOpen(at: now) ? nil : $0 }
     allowance = shown?.limit == nil ? shown?.allowance : nil
-    unfinished = limit == nil ? nil : read?.unfinishedLesson
+    unfinished = read?.unfinishedLesson
   }
 
   var playsAny: Bool { limit == nil || unfinished != nil }
@@ -192,8 +192,8 @@ private struct ReadyLessonsOffer<Content: View>: View {
   }
 }
 
-/// The way to play before any goal, where a goal is typed: "Try a lesson" opens the ready lessons.
-/// At the learner's limit it's the lesson they left and what gets them more.
+/// The way to play before any goal, where a goal is typed: the lesson they left, then "Try a
+/// lesson", which opens the ready lessons, or at the learner's limit what gets them more.
 struct TryLessonCard: View {
   var isDisabled = false
 
@@ -202,19 +202,19 @@ struct TryLessonCard: View {
 
   var body: some View {
     ReadyLessonsOffer(query: ReadyLessonsQuery()) { left in
-      if let limit = left.limit {
-        VStack(spacing: 8) {
-          if let unfinished = left.unfinished {
-            card(Text(verbatim: unfinished.title), share: unfinished.share) {
-              router.open(.lesson(lessonId: unfinished.id, tried: .entry))
-            }
+      VStack(spacing: 8) {
+        if let unfinished = left.unfinished {
+          card(Text(verbatim: unfinished.title), share: unfinished.share) {
+            router.open(.lesson(lessonId: unfinished.id, tried: .entry))
           }
-
-          LimitNotice(limit: limit, kind: limit.needsAccount ? nil : .lessons)
         }
-      } else {
-        card(Text(TryLessonWords.title), allowance: left.allowance) {
-          router.present(.readyLessons(.entry))
+
+        if let limit = left.limit {
+          LimitNotice(limit: limit, kind: limit.needsAccount ? nil : .lessons)
+        } else {
+          card(Text(TryLessonWords.title), allowance: left.allowance) {
+            router.present(.readyLessons(.entry))
+          }
         }
       }
     }
@@ -306,24 +306,26 @@ struct PlayLessonNowButton: View {
 
   var body: some View {
     ReadyLessonsOffer(query: ReadyLessonsQuery(goalID: goalID)) { left in
+      let only = left.limit == nil ? nil : left.unfinished
+
       if !left.playsAny {
         EmptyView()
       } else if isQuiet {
-        button(left.unfinished).quietAction()
+        button(only).quietAction()
       } else {
-        button(left.unfinished)
+        button(only)
           .buttonStyle(.outline)
           .buttonSizing(.flexible)
       }
     }
   }
 
-  private func button(_ unfinished: PlanAllowance.UnfinishedLesson?) -> some View {
+  private func button(_ only: PlanAllowance.UnfinishedLesson?) -> some View {
     Button {
       let tried = TriedLesson.wait(goalId: goalID)
 
-      if let unfinished {
-        router.open(.lesson(lessonId: unfinished.id, tried: tried))
+      if let only {
+        router.open(.lesson(lessonId: only.id, tried: tried))
       } else {
         router.present(.readyLessons(tried))
       }

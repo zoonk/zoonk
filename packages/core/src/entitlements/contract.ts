@@ -78,7 +78,7 @@ export type Allowance = {
   items: AllowanceItem[];
   resets: { day: Date };
   tier: EntitlementTier;
-  /** With no lessons left, the last one started outside their goals and not finished: it goes on without another start. */
+  /** The last lesson they started outside their goals this week and didn't finish: it goes on without another start. */
   unfinishedLesson: { id: string; share: number; title: string } | null;
 };
 

@@ -19,44 +19,40 @@ import { getRequestInstant } from "./request-instant";
 /** Each visit to a lesson can leave a run open, so the last few can all be of one lesson. */
 const LATEST_RUNS = 20;
 
-type OpenRun = Pick<LearningEvent, "contentIds" | "place" | "startedAt">;
+type OpenRun = Pick<LearningEvent, "contentIds" | "place">;
 
-/** By the furthest screen they reached this week. A lesson starts once its first screen is done. */
+/** By the furthest screen they reached. A lesson starts once its first screen is done. */
 async function readShareDone(lessonId: string, runs: readonly OpenRun[]): Promise<number> {
-  const [now, steps] = await Promise.all([
-    getRequestInstant(),
-    db.query.steps.findMany({
-      columns: { id: true },
-      orderBy: { position: "asc" },
-      where: { lessonId, ...CURRENT_STEPS },
-    }),
-  ]);
+  const steps = await db.query.steps.findMany({
+    columns: { id: true },
+    orderBy: { position: "asc" },
+    where: { lessonId, ...CURRENT_STEPS },
+  });
 
-  const since = now.getTime() - LESSON_PROGRESS_WINDOW_MS;
-
-  const visits = runs.filter(
-    (run) => getString(run.contentIds, "lessonId") === lessonId && run.startedAt.getTime() >= since,
-  );
-
+  const visits = runs.filter((run) => getString(run.contentIds, "lessonId") === lessonId);
   const { place } = savedPlace({ places: readPlaces(visits.toReversed()), steps });
   const reached = steps.findIndex((step) => step.id === place?.stepId);
 
   return Math.max(reached, 1) / steps.length;
 }
 
+/** Only this week's: after that a lesson forgets their place and starts over. */
 export async function readUnfinishedLesson(userId: string): Promise<Allowance["unfinishedLesson"]> {
   "use cache: private";
 
   cacheTag(getAllowanceCacheTag(userId), getUserProgressCacheTag(userId));
 
+  const now = await getRequestInstant();
+
   const runs = await db.query.learningEvents.findMany({
-    columns: { contentIds: true, place: true, startedAt: true },
+    columns: { contentIds: true, place: true },
     limit: LATEST_RUNS,
     orderBy: { startedAt: "desc" },
     where: {
       ...NOT_A_CAPSULE,
       endedAt: { isNull: true },
       kind: { in: [...LESSON_RUN_KINDS] },
+      startedAt: { gte: new Date(now.getTime() - LESSON_PROGRESS_WINDOW_MS) },
       userId,
     },
   });
