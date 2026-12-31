@@ -1,8 +1,8 @@
 import { withoutBold } from "@zoonk/utils/bold-parts";
 import { type StepContentByKind } from "../../library/steps/contract/step-contract";
 import { toActionUrl } from "./action-address";
+import { readBarValue } from "./bar-value";
 import { type DraftScreen, type LessonDraft, type ScreenOf } from "./draft-contract";
-import { readBarValue } from "./draft-problems";
 
 type Explanation = { content: StepContentByKind["explanation"]; kind: "explanation" };
 type Guess = { content: StepContentByKind["hook"]; kind: "hook" };
@@ -33,7 +33,8 @@ function writePicture(
       ...(pictureId && {
         image: toImage({ alt, line: text, pictureId }),
         ...(frame && { frame }),
-        ...(ring && { ring }),
+        // Under the button into the product, there's one thing to press.
+        ...(ring && !action && { ring }),
       }),
       text: toLine(text),
     },

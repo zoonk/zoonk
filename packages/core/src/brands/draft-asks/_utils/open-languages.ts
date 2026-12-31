@@ -25,7 +25,10 @@ export async function findOpenLanguages(place: {
     }),
     db.query.academyCourses.findMany({
       columns: { language: true },
-      where: { OR: [{ courseId: placeId }, { originalId: placeId }] },
+      where: {
+        OR: [{ courseId: placeId }, { originalId: placeId }],
+        course: { archivedAt: { isNull: true } },
+      },
     }),
   ]);
 

@@ -27,7 +27,7 @@ import { useShowOnPage } from "../show-on-page";
 import { LanguageDrawer } from "./drafted/language-drawer";
 
 /** Throws the draft away, which one press brings back. */
-function useDropDraft({ course, draft, id }: EditedPageLesson) {
+function useDropDraft({ course, id }: EditedPageLesson) {
   const t = useExtracted();
   const router = useRouter();
 
@@ -46,15 +46,18 @@ function useDropDraft({ course, draft, id }: EditedPageLesson) {
     }
 
     router.push("/dashboard/lessons");
+    const { draft } = data;
 
-    showSuccessToast(t("Draft deleted"), {
+    const undo = {
       label: t("Undo"),
       onClick: () => {
         void safeAsync(() => noteAppWrite(startLessonDraftAction({ draft, id }))).then(() =>
           router.push(`/dashboard/lessons/${id}`),
         );
       },
-    });
+    };
+
+    showSuccessToast(t("Draft deleted"), draft ? undo : undefined);
   };
 }
 

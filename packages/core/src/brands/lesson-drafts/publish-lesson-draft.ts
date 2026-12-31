@@ -1,7 +1,6 @@
 import "server-only";
 import { db, eq, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { isUuid } from "@zoonk/utils/uuid";
 import { contentFixChangesSchema } from "../../content-fixes/contract";
 import { type BrandActor, getBrandActor } from "../_utils/brand-actor";
 import { type PublishAnswer, toPublishAnswer } from "../changes/publish-answer";
@@ -12,9 +11,9 @@ import { toLessonEdits, toNewLesson } from "./_utils/draft-changes";
 import { toDraftRequestKey } from "./_utils/draft-request-key";
 import { type SavedDraft, findDraft } from "./_utils/find-draft";
 import { type PageLesson, findPageLesson } from "./_utils/find-page-lesson";
-import { type LessonDraft, listPictureIds } from "./draft-contract";
+import { type LessonDraft, listPictureIds, publishLessonDraftSchema } from "./draft-contract";
 import { findDraftProblems } from "./draft-problems";
-import { mergeDraft } from "./merge-draft";
+import { isSameDraft, mergeDraft } from "./merge-draft";
 
 /** A draft can wait longer than a picture nobody used, so its own are kept through its publishing. */
 async function keepPictures({
@@ -100,48 +99,27 @@ async function publish(
   );
 }
 
-/**
- * Puts a draft on the company's page: a new lesson, or a live one as the draft says it. The draft is
- * gone the moment it's live. `lessonId` names the lesson from then on.
- */
-export async function publishLessonDraft({
-  id,
-  organizationId: asked,
-}: {
-  id: string;
-  organizationId?: string;
-}): Promise<PublishAnswer & { lessonId?: string }> {
-  const actor = await getBrandActor({ organizationId: asked, role: "member" });
+type DraftAnswer = PublishAnswer & { lessonId?: string };
 
-  if (actor.status !== "ready") {
-    return actor;
-  }
-
+async function publishNew(actor: BrandActor, saved: SavedDraft): Promise<DraftAnswer> {
   const { organizationId } = actor;
-  const saved = isUuid(id) ? await findDraft({ id, organizationId }) : null;
+  const draft = await cutPictures(saved.draft, actor);
 
-  if (!saved) {
-    return { status: "notFound" };
-  }
-
-  if (findDraftProblems(saved.draft).length > 0) {
+  if (!draft) {
     return { status: "invalid" };
   }
 
-  if (saved.lessonId === null) {
-    const cut = await cutPictures(saved.draft, actor);
+  const originalId = await findTranslated({ draftId: saved.id, organizationId });
+  const answer = await publish(actor, { changes: [toNewLesson(draft, originalId)], saved });
+  const lessonId = "batchId" in answer ? await findMade(answer.batchId) : null;
+  return { ...answer, ...(lessonId && { lessonId }) };
+}
 
-    if (!cut) {
-      return { status: "invalid" };
-    }
-
-    const originalId = await findTranslated({ draftId: saved.id, organizationId });
-    const answer = await publish(actor, { changes: [toNewLesson(cut, originalId)], saved });
-    const lessonId = "batchId" in answer ? await findMade(answer.batchId) : null;
-    return { ...answer, ...(lessonId && { lessonId }) };
-  }
-
-  const lesson = await findPageLesson({ lessonId: saved.lessonId, organizationId });
+async function publishEdits(
+  actor: BrandActor,
+  { lessonId, saved }: { lessonId: string; saved: SavedDraft },
+): Promise<DraftAnswer> {
+  const lesson = await findPageLesson({ lessonId, organizationId: actor.organizationId });
 
   if (!lesson) {
     return { status: "notFound" };
@@ -162,4 +140,42 @@ export async function publishLessonDraft({
 
   const changes = toLessonEdits({ draft, lesson });
   return { ...(await publish(actor, { changes, saved })), lessonId: lesson.id };
+}
+
+/**
+ * Puts a draft on the company's page: a new lesson, or a live one as the draft says it. The draft is
+ * gone the moment it's live. `lessonId` names the lesson from then on. It comes with the draft as
+ * the person who pressed has it, so what a colleague saved since never goes live unseen.
+ */
+export async function publishLessonDraft({
+  input,
+  organizationId: asked,
+}: {
+  input: unknown;
+  organizationId?: string;
+}): Promise<DraftAnswer> {
+  const actor = await getBrandActor({ organizationId: asked, role: "member" });
+
+  if (actor.status !== "ready") {
+    return actor;
+  }
+
+  const { data: seen } = publishLessonDraftSchema.safeParse(input);
+  const saved = seen && (await findDraft({ id: seen.id, organizationId: actor.organizationId }));
+
+  if (!saved) {
+    return { status: "notFound" };
+  }
+
+  if (!isSameDraft(saved.draft, seen.draft)) {
+    return { status: "changed" };
+  }
+
+  if (findDraftProblems(saved.draft).length > 0) {
+    return { status: "invalid" };
+  }
+
+  return saved.lessonId === null
+    ? publishNew(actor, saved)
+    : publishEdits(actor, { lessonId: saved.lessonId, saved });
 }

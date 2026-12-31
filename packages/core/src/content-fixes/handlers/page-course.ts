@@ -22,6 +22,20 @@ type PageCourse = {
   productId: string;
 };
 
+/** Why nobody would find a lesson in this language. */
+export async function languageProblem(
+  db: TransactionClient,
+  { language, organizationId }: { language: string; organizationId: string },
+): Promise<string | null> {
+  const { languages } = foundRow(
+    await db.query.brandSites.findFirst({ where: { organizationId } }),
+  );
+
+  return languages.includes(language)
+    ? null
+    : `language: the page isn't in ${language}. Ask for it with prepare_page_language, or write the lesson in ${languages.join(" or ")}.`;
+}
+
 /** Why a lesson can't be what answers this problem. */
 export async function answerProblem(
   db: TransactionClient,
@@ -64,7 +78,10 @@ export async function findOriginal(
           },
         },
       },
-      translations: { columns: { language: true } },
+      translations: {
+        columns: { language: true },
+        where: { course: { archivedAt: { isNull: true } } },
+      },
     },
   });
 
@@ -143,6 +160,19 @@ export async function placeOnPage(
   tx: TransactionClient,
   { id: courseId, kind, language, organizationId, originalId, problemId, productId }: PageCourse,
 ): Promise<void> {
+  if (originalId) {
+    // One taken back leaves its place to the next in its language.
+    await tx
+      .delete(tables.academyCourses)
+      .where(
+        matching.academyCourses({
+          course: { archivedAt: { isNotNull: true } },
+          language,
+          originalId,
+        }),
+      );
+  }
+
   const place = originalId
     ? { originalId }
     : { kind, position: (await findLastPlace(tx, { kind, organizationId })) + 1, productId };

@@ -1,9 +1,9 @@
 import { type Step } from "@zoonk/db";
 import { withoutBold } from "@zoonk/utils/bold-parts";
-import { formatLocalizedNumber } from "@zoonk/utils/localized-number";
 import { toOriginId } from "../../content-fixes/_utils/origin-id";
 import { safeParseStepContent } from "../../library/steps/contract/step-contract";
 import { toShownAddress } from "./action-address";
+import { writeBarValue } from "./bar-value";
 import { type DraftScreen, type LessonDraft } from "./draft-contract";
 
 type LiveStep = Pick<Step, "content" | "id" | "kind" | "mediaAssetId" | "originId"> & {
@@ -45,12 +45,6 @@ function readGuess(step: LiveStep, id: string): DraftScreen | null {
   };
 }
 
-/** A bar's number as someone would type it: “35%”, “2.5 h”. */
-function toTyped({ language, unit, value }: { language: string; unit: string; value: number }) {
-  const space = /^\p{L}/u.test(unit) ? " " : "";
-  return `${formatLocalizedNumber({ locale: language, value })}${space}${unit}`;
-}
-
 function readExplanation(step: LiveStep, id: string, language: string): DraftScreen | null {
   const { data } = safeParseStepContent("explanation", step.content);
 
@@ -75,10 +69,10 @@ function readExplanation(step: LiveStep, id: string, language: string): DraftScr
       bars: visual.categories.map((name, index) => ({
         id: String(index),
         name,
-        value: toTyped({
+        value: writeBarValue({
           language,
+          number: visual.series[0]?.values[index] ?? 0,
           unit: visual.unit ?? "",
-          value: visual.series[0]?.values[index] ?? 0,
         }),
       })),
       id,

@@ -2,7 +2,8 @@ import {
   type AttachAnswer,
   type PictureFiles,
 } from "@zoonk/editor/page-lesson/page-lesson-actions";
-import { addAttachmentAction, createAttachmentUploadAction } from "./lesson-actions";
+import { createAttachmentUploadAction } from "./attachment-actions";
+import { addLessonPictureAction } from "./lesson-actions";
 
 type Sent = { pathname: string } | { status: Exclude<AttachAnswer["status"], "added"> };
 
@@ -39,7 +40,7 @@ export async function attachPicture({ clip, id, still }: PictureFiles): Promise<
     return moving;
   }
 
-  const answer = await addAttachmentAction({
+  const answer = await addLessonPictureAction({
     id,
     picture: picture.pathname,
     ...(moving && { clip: moving.pathname }),

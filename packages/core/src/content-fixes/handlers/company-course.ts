@@ -32,6 +32,7 @@ import {
   describeLesson,
   findLessonProduct,
   findOriginal,
+  languageProblem,
   placeOnPage,
   roomProblem,
 } from "./page-course";
@@ -133,6 +134,7 @@ async function preparePageCourse(
   // First, since it also makes two of one language approved at once wait for each other.
   const problem =
     (allocated ? await roomProblem(db, { adds, organizationId }) : null) ??
+    (await languageProblem(db, { language, organizationId })) ??
     (problemId ? await answerProblem(db, { language, problemId }) : null);
 
   if (problem) {

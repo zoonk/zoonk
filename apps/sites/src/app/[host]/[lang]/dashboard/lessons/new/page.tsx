@@ -3,7 +3,7 @@ import { NewLesson } from "@/components/dashboard/lessons/new-lesson";
 import { NoProducts } from "@/components/dashboard/products/no-products";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
 import { readyOrMissing, toSearchText } from "@/lib/dashboard-answer";
-import { listPageLessons } from "@zoonk/core/brands/lesson-drafts/list-page-lessons";
+import { getNewLesson } from "@zoonk/core/brands/lesson-drafts/get-new-lesson";
 import { getBrandProblem } from "@zoonk/core/brands/problems/get-brand-problem";
 import { listTeamProducts } from "@zoonk/core/brands/products/team-products";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
@@ -24,7 +24,7 @@ async function New({ searchParams }: Pick<Props, "searchParams">) {
   const [query, t, { canAdd, page }, { person, subscribed }] = await Promise.all([
     searchParams,
     getExtracted(),
-    listPageLessons().then(readyOrMissing),
+    getNewLesson().then(readyOrMissing),
     getBrandDashboard().then(readyOrMissing),
   ]);
 

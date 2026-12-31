@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { readBarValue } from "./bar-value";
 import { type DraftScreen, type LessonDraft } from "./draft-contract";
-import { findDraftProblems, readBarValue } from "./draft-problems";
+import { findDraftProblems } from "./draft-problems";
 
 const id = () => crypto.randomUUID();
 

@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   brandMemberFixture,
   signBrandChanges,
+  signInAs,
   signInWithPasskey,
 } from "../../_test-utils/brand-member";
 import { logInCommandLine, sendNoToken } from "../../_test-utils/brand-tool";
@@ -14,6 +15,7 @@ import { listCompanyCourses } from "../lessons/company-courses";
 import { getCompanyLesson } from "../lessons/get-company-lesson";
 import { approveBrandChanges } from "./decide-brand-changes";
 import { checkBrandChanges, proposeBrandChanges } from "./propose-brand-changes";
+import { undoBrandChanges } from "./publish-brand-changes";
 
 vi.mock("@vercel/blob");
 
@@ -182,13 +184,25 @@ describe("a lesson for a company's page", () => {
     });
   });
 
-  it("can be in one more language before any plan, and never brings another lesson with it", async () => {
+  it("can be in one more language of the page before any plan, and never brings another lesson with it", async () => {
     const theirs = await company();
+    const { organizationId } = theirs;
     await approve(theirs, await proposed(theirs, await lessonOf(theirs, HOW_TO_EXAMPLE)));
     const original = await findCourse(theirs, HOW_TO_EXAMPLE.title);
 
     const { create, model } = await lessonOf(theirs, { ...HOW_TO_EXAMPLE, title: "Em português" });
     const translated = { ...create, language: "pt", originalId: original.id };
+
+    await expect(propose(theirs, { create: translated, model })).resolves.toMatchObject({
+      message: expect.stringContaining("the page isn't in pt"),
+      status: "invalid",
+    });
+
+    await db
+      .update(tables.brandSites)
+      .set({ languages: ["en", "pt"] })
+      .where(eq(tables.brandSites.organizationId, organizationId));
+
     const { lessons } = translated;
     const more = { ...translated, lessons: [...lessons, ...lessons] };
 
@@ -196,24 +210,31 @@ describe("a lesson for a company's page", () => {
       status: "proposed",
     });
 
-    await expect(
-      approve(theirs, await proposed(theirs, { create: translated, model })),
-    ).resolves.toMatchObject({ fixes: [{ status: "applied" }] });
+    const batchId = await proposed(theirs, { create: translated, model });
 
-    await expect(
-      propose(theirs, { create: { ...translated, title: "De novo" }, model }),
-    ).resolves.not.toMatchObject({ status: "proposed" });
+    await expect(approve(theirs, batchId)).resolves.toMatchObject({
+      fixes: [{ status: "applied" }],
+    });
 
-    const { organizationId } = theirs;
-    const languages = { languages: ["en", "pt"] };
+    const again = await lessonOf(theirs, { ...HOW_TO_EXAMPLE, title: "De novo" });
+    const next = { create: { ...again.create, language: "pt", originalId: original.id }, model };
 
-    await db
-      .update(tables.brandSites)
-      .set(languages)
-      .where(eq(tables.brandSites.organizationId, organizationId));
+    await expect(propose(theirs, next)).resolves.not.toMatchObject({ status: "proposed" });
 
     await expect(listCompanyCourses({ language: "pt", organizationId })).resolves.toMatchObject([
       { title: "Em português" },
+    ]);
+
+    // One taken back leaves room for another in its language.
+    await signInAs(theirs.user);
+    await undoBrandChanges({ input: { batchId }, organizationId });
+
+    await expect(approve(theirs, await proposed(theirs, next))).resolves.toMatchObject({
+      fixes: [{ status: "applied" }],
+    });
+
+    await expect(listCompanyCourses({ language: "pt", organizationId })).resolves.toMatchObject([
+      { title: "De novo" },
     ]);
   });
 
@@ -251,7 +272,17 @@ describe("a lesson for a company's page", () => {
       picture: { alt: "A button", prompt: "A send button" },
     };
 
+    const ringed = rest.map((screen, index) =>
+      index === rest.length - 1
+        ? {
+            ...screen,
+            content: { ...screen.content, ring: { height: 0.1, width: 0.2, x: 0.4, y: 0.4 } },
+          }
+        : screen,
+    );
+
     await expect(refusalOf([shown, ...rest])).resolves.toBe("checked");
+    await expect(refusalOf([shown, ...ringed])).resolves.toContain("press the button under it");
     await expect(refusalOf([shown, check, ...rest])).resolves.toContain("never tests anyone");
     await expect(refusalOf([shown, drawn, ...rest])).resolves.toContain("our AI can't draw");
     await expect(refusalOf()).resolves.toContain("screens");

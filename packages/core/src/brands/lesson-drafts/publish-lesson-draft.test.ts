@@ -1,3 +1,4 @@
+import { put } from "@vercel/blob";
 import { type Product, db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { productFixture } from "@zoonk/testing/fixtures/products";
@@ -55,8 +56,14 @@ async function madeLesson(maker?: MakerOf) {
   return { draft, id, organizationId, pictureIds };
 }
 
-async function published(made: Awaited<ReturnType<typeof madeLesson>>) {
-  const answer = await publishLessonDraft(made);
+type Place = { draft: LessonDraft; id: string; organizationId: string };
+
+/** Someone who has this draft in front of them presses Publish. */
+const press = ({ draft, id, organizationId }: Place) =>
+  publishLessonDraft({ input: { draft, id }, organizationId });
+
+async function published(made: Place) {
+  const answer = await press(made);
 
   if (answer.status !== "published" || !answer.lessonId) {
     throw new Error(`Expected a lesson, got ${JSON.stringify(answer)}`);
@@ -101,7 +108,7 @@ describe(publishLessonDraft, () => {
     const made = await madeLesson();
     const { id, organizationId, pictureIds } = made;
 
-    const [one, other] = await Promise.all([publishLessonDraft(made), publishLessonDraft(made)]);
+    const [one, other] = await Promise.all([press(made), press(made)]);
     const lessonId = [one, other].flatMap((answer) => answer.lessonId ?? [])[0] ?? "";
 
     await expect(listPageLessons({ organizationId })).resolves.toMatchObject({
@@ -178,7 +185,7 @@ describe(publishLessonDraft, () => {
     };
 
     await saveLessonDraft({ input: { draft, id: lessonId, was: live }, organizationId });
-    const { batchId } = await published({ ...made, id: lessonId });
+    const { batchId } = await published({ draft, id: lessonId, organizationId });
 
     await expect(readReached()).resolves.toStrictEqual([3, 0]);
 
@@ -207,16 +214,33 @@ describe(publishLessonDraft, () => {
       }),
     ).resolves.toStrictEqual({ status: "asked" });
 
+    // Someone else presses the same language before the first draft is there.
+    await expect(
+      askForDraft({
+        input: { id: crypto.randomUUID(), input: { kind: "language", language: "pt", lessonId } },
+        organizationId,
+      }),
+    ).resolves.toStrictEqual({ status: "invalid" });
+
     await expect(listOpenLanguages({ lessonId, organizationId })).resolves.toStrictEqual(["es"]);
 
     const live = await readDraft({ id: lessonId, organizationId });
 
     const id = await saveAskedDraft({
       askId,
-      draft: { ...live, language: "pt", productId: draft.productId, title: "Enviar uma fatura" },
+      draft: { ...live, language: "pt", productId: draft.productId, title: "Mandar uma fatura" },
     });
 
-    const translated = await published({ ...made, id: id ?? "" });
+    const place = { id: id ?? "", organizationId };
+    const was = await readDraft(place);
+    const said = { ...was, title: "Enviar uma fatura" };
+
+    // It's no lesson more, so nobody has to pay to change it.
+    await expect(
+      saveLessonDraft({ input: { draft: said, id: place.id, was }, organizationId }),
+    ).resolves.toMatchObject({ status: "saved" });
+
+    const translated = await published({ ...place, draft: said });
 
     const places = await db.query.academyCourses.findMany({
       orderBy: { language: "asc" },
@@ -243,39 +267,59 @@ describe(publishLessonDraft, () => {
     const draft = withWhich(made.draft, await attachShots(organizationId, 2));
 
     await saveLessonDraft({ input: { draft, id, was: made.draft }, organizationId });
-    const { lessonId } = await published(made);
+    const { lessonId } = await published({ ...made, draft });
     const live = await readDraft({ id: lessonId, organizationId });
 
     expect(live.screens[1]).toStrictEqual(draft.screens[1]);
   });
 
-  it("keeps a draft a colleague wrote in after the press, and never publishes half a lesson", async () => {
+  it("never publishes what a colleague wrote before the person who pressed saw it, or half a lesson", async () => {
     const made = await madeLesson();
-    const { draft, id, organizationId } = made;
+    const { draft: was, id, organizationId } = made;
+    const draft = { ...was, title: " " };
 
-    await saveLessonDraft({
-      input: { draft: { ...draft, title: " " }, id, was: draft },
-      organizationId,
+    await saveLessonDraft({ input: { draft, id, was }, organizationId });
+
+    await expect(press(made)).resolves.toStrictEqual({ status: "changed" });
+    await expect(press({ ...made, draft })).resolves.toStrictEqual({ status: "invalid" });
+    await expect(readDraft(made)).resolves.toMatchObject({ title: " " });
+  });
+
+  it("never puts a lesson on the page twice when a colleague writes in it on its way there", async () => {
+    const made = await madeLesson();
+    const { draft: was, id, organizationId } = made;
+    const draft = { ...was, title: "Send your first invoice" };
+    const store = foundRow(vi.mocked(put).getMockImplementation());
+
+    // Its first picture is cropped, which stores another one: that's when they save.
+    vi.mocked(put).mockImplementationOnce(async (...file) => {
+      await saveLessonDraft({ input: { draft, id, was }, organizationId });
+      return store(...file);
     });
 
-    await expect(publishLessonDraft(made)).resolves.toStrictEqual({ status: "invalid" });
-    await expect(readDraft(made)).resolves.toMatchObject({ title: " " });
+    await expect(press(made)).resolves.toMatchObject({ status: "changed" });
+
+    const { lessonId } = await published({ ...made, draft });
+
+    await expect(
+      db.query.lessons.findMany({
+        columns: { id: true },
+        where: { organizationId, title: { in: [was.title, draft.title] } },
+      }),
+    ).resolves.toStrictEqual([{ id: lessonId }]);
   });
 
   it("says so when the live lesson changed under the same words", async () => {
     const made = await madeLesson();
     const { organizationId } = made;
     const { lessonId } = await published(made);
-    const live = await readDraft({ id: lessonId, organizationId });
+    const was = await readDraft({ id: lessonId, organizationId });
+    const draft = { ...was, title: "Mine" };
 
-    await saveLessonDraft({
-      input: { draft: { ...live, title: "Mine" }, id: lessonId, was: live },
-      organizationId,
-    });
-
+    await saveLessonDraft({ input: { draft, id: lessonId, was }, organizationId });
     await db.update(tables.lessons).set({ title: "Theirs" }).where(eq(tables.lessons.id, lessonId));
 
-    await expect(publishLessonDraft({ id: lessonId, organizationId })).resolves.toStrictEqual({
+    await expect(press({ draft, id: lessonId, organizationId })).resolves.toStrictEqual({
       status: "changed",
     });
   });

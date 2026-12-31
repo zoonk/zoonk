@@ -1,7 +1,7 @@
-import { parseLocalizedNumber } from "@zoonk/utils/localized-number";
 import { MAX_COMPANY_SCREENS } from "../lessons/contract";
 import { PAGE_LESSON_LIMITS, countCharacters } from "../lessons/page-lesson-limits";
 import { toActionUrl } from "./action-address";
+import { readBarValue } from "./bar-value";
 import {
   type DraftScreen,
   type LessonDraft,
@@ -78,22 +78,6 @@ function guessProblems({
       : [{ code: "oneRight" as const, field: "options" }]),
     ...wordsProblem("reveal", reveal, PAGE_LESSON_LIMITS.line),
   ];
-}
-
-const NUMBER = /[+\-\u2212]?\d(?:[\d.,\s]*\d)?/u;
-
-/** “35%” is 35 and “%”, on whichever side it's written. Null without a number. */
-export function readBarValue({
-  language,
-  value,
-}: {
-  language: string;
-  value: string;
-}): { number: number; unit: string } | null {
-  const [digits] = NUMBER.exec(value) ?? [];
-  const number = digits ? parseLocalizedNumber({ locale: language, text: digits }) : null;
-
-  return digits && number !== null ? { number, unit: value.replace(digits, "").trim() } : null;
 }
 
 function barsProblems({ bars, source, text }: ScreenOf<"bars">, language: string): Found[] {

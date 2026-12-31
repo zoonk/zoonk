@@ -10,7 +10,7 @@ import { claimAttachmentFile } from "../attachments/_utils/claim-attachment";
 import { isSentFile } from "../attachments/_utils/sent-file";
 import { withTeamLocked } from "../team/lock-team";
 import { type Admission, admitAsk } from "./_utils/admit-ask";
-import { findAsk } from "./_utils/draft-ask-row";
+import { findAsk, listDraftedLanguages } from "./_utils/draft-ask-row";
 import { findOpenLanguages } from "./_utils/open-languages";
 import { type DraftAskInput, RECORDING_LIMITS, draftAskSchema } from "./contract";
 import { toHelpPageUrl } from "./read-help-page";
@@ -125,6 +125,14 @@ export async function askForDraft({
 
     if (earlier) {
       return { status: earlier.organizationId === organizationId ? "asked" : "invalid" } as const;
+    }
+
+    // Two people can press the same language at once, and only one of its drafts could go live.
+    if (
+      input.kind === "language" &&
+      (await listDraftedLanguages({ ...input, organizationId }, tx)).includes(input.language)
+    ) {
+      return { status: "invalid" } as const;
     }
 
     const admission = await admitAsk(tx, { askId: id, kind: input.kind, organizationId });

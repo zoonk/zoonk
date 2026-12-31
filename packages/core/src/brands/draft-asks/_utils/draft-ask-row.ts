@@ -34,14 +34,11 @@ export async function listOpenAsks(organizationId: string): Promise<AskRow[]> {
 }
 
 /** The languages a lesson has a draft in, or soon will. */
-export async function listDraftedLanguages({
-  lessonId,
-  organizationId,
-}: {
-  lessonId: string;
-  organizationId: string;
-}): Promise<string[]> {
-  const rows = await db.query.brandDraftAsks.findMany({
+export async function listDraftedLanguages(
+  { lessonId, organizationId }: { lessonId: string; organizationId: string },
+  client: TransactionClient = db,
+): Promise<string[]> {
+  const rows = await client.query.brandDraftAsks.findMany({
     where: {
       OR: [{ state: { in: ["reading", "cutting"] } }, { draftId: { isNotNull: true } }],
       kind: "language",

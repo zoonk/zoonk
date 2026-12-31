@@ -136,6 +136,12 @@ export const saveLessonDraftSchema = z.strictObject({
   was: lessonDraftSchema,
 });
 
+export const publishLessonDraftSchema = z.strictObject({
+  /** As whoever pressed has it, so nothing goes live that they haven't seen. */
+  draft: lessonDraftSchema,
+  id: uuidSchema(),
+});
+
 export const startLessonDraftSchema = z.strictObject({
   draft: lessonDraftSchema,
   /** Made on their device, so starting it twice starts one. */

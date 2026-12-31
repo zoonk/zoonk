@@ -187,8 +187,11 @@ describe("a real picture a company's AI puts on a screen", () => {
     const { blobs, id, url } = await attach(world);
     const batchId = await suggested(world, id);
     blobs.set(url, { bytes: await shot({ height: 400 }), contentType: "image/webp" });
+    const files = [...blobs.keys()];
 
     await expect(approve(world, batchId)).resolves.toMatchObject({ fixes: [{ status: "stale" }] });
+    // Nor does its clip, which didn't change, stay where anyone could open it.
+    expect([...blobs.keys()]).toStrictEqual(files);
     await expect(db.query.mediaAssets.findFirst({ where: { id } })).resolves.toBeUndefined();
   });
 });

@@ -319,7 +319,10 @@ export async function applyFixesTogether({
           applied.push(written);
         }
 
-        await clearPublishedDraft(tx, fixIds);
+        if ((await clearPublishedDraft(tx, fixIds)) === "newer") {
+          throw new StaleTogetherError("Someone changed the draft while it was being published.");
+        }
+
         return fixes && applied;
       },
       { timeoutMs: TOGETHER_TIMEOUT_MS },

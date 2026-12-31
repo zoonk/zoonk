@@ -26,25 +26,24 @@ export function findMixedPicture(attached: readonly Attached[]): string | null {
   return attached.find(({ id, teamOnly }) => teamOnly && forEveryone.has(id))?.id ?? null;
 }
 
+type Stored = NonNullable<Awaited<ReturnType<typeof readUploadedBlob>>>;
+
 /** The same bytes that were reviewed, or null once they aren't. */
-async function copyFile({
+async function readReviewed({
   digest,
   file,
-  organizationId,
-  teamOnly,
 }: {
   digest: string;
   file: string;
-  organizationId: string;
-  teamOnly: boolean;
-}): Promise<string | null> {
+}): Promise<Stored | null> {
   const stored = await readUploadedBlob(file);
+  return stored && digestFile(stored.bytes) === digest ? stored : null;
+}
 
-  if (!stored || digestFile(stored.bytes) !== digest) {
-    return null;
-  }
-
-  const { bytes, contentType } = stored;
+async function copyFile(
+  { bytes, contentType }: Stored,
+  { organizationId, teamOnly }: { organizationId: string; teamOnly: boolean },
+): Promise<string> {
   const name = `${crypto.randomUUID()}.${contentType.split("/").at(-1) ?? ""}`;
   const data = Buffer.from(bytes);
 
@@ -59,20 +58,46 @@ async function copyFile({
   return url;
 }
 
+/** Copies a picture with its clip, or neither. `made` hears of each file as it's there. */
 async function copyOne(
   { clipDigest, digest, teamOnly }: Attached,
   { clipUrl, durationMs, height, organizationId, url, width }: BrandAttachment,
+  made: string[],
 ): Promise<AttachedCopy | null> {
-  const copy = { organizationId, teamOnly };
-
   const [picture, clip] = await Promise.all([
-    copyFile({ ...copy, digest, file: url }),
-    clipUrl && clipDigest ? copyFile({ ...copy, digest: clipDigest, file: clipUrl }) : null,
+    readReviewed({ digest, file: url }),
+    clipUrl && clipDigest ? readReviewed({ digest: clipDigest, file: clipUrl }) : null,
   ]);
 
-  return picture && (clip !== null) === (clipDigest !== null)
-    ? { clipUrl: clip, durationMs, height, organizationId, url: picture, width }
-    : null;
+  if (!picture || (clip !== null) !== (clipDigest !== null)) {
+    return null;
+  }
+
+  const copy = async (file: Stored) => {
+    const copied = await copyFile(file, { organizationId, teamOnly });
+    made.push(copied);
+    return copied;
+  };
+
+  const [shown, moving] = await settleAll([copy(picture), clip && copy(clip)]);
+  return { clipUrl: moving, durationMs, height, organizationId, url: shown, width };
+}
+
+/** As `Promise.all`, but none is still on its way once it fails. */
+async function settleAll<const Tasks extends readonly unknown[]>(tasks: Tasks) {
+  // oxlint-disable-next-line zoonk/no-silent-catch -- The next line throws what one of them rejected with.
+  await Promise.allSettled(tasks);
+  return Promise.all(tasks);
+}
+
+async function deleteFiles(urls: readonly string[]): Promise<void> {
+  const { error } = await safeAsync(() =>
+    Promise.all(urls.map((url) => deleteStoredFile({ url }))),
+  );
+
+  if (error) {
+    reportFailure("A copy of a company's picture stayed though no lesson shows it", { error });
+  }
 }
 
 /**
@@ -90,12 +115,21 @@ export async function copyAttached(attached: readonly Attached[]): Promise<Attac
     where: { id: { in: [...wanted.keys()] } },
   });
 
-  const copies = await Promise.all(
-    rows.map(async (row) => {
-      const one = wanted.get(row.id);
-      return [row.id, one ? await copyOne(one, row) : null] as const;
-    }),
+  const made: string[] = [];
+
+  const { data: copies, error } = await safeAsync(() =>
+    settleAll(
+      rows.map(async (row) => {
+        const one = wanted.get(row.id);
+        return [row.id, one ? await copyOne(one, row, made) : null] as const;
+      }),
+    ),
   );
+
+  if (error) {
+    await deleteFiles(made);
+    throw error;
+  }
 
   return new Map(copies.flatMap(([id, copy]) => (copy ? [[id, copy] as const] : [])));
 }
@@ -147,15 +181,9 @@ export async function deleteUnusedCopies(copies: AttachedCopies): Promise<void> 
 
   const used = new Set(live.map(({ url }) => url));
 
-  const unused = [...copies.values()]
-    .filter(({ url }) => !used.has(url))
-    .flatMap(({ clipUrl, url }) => (clipUrl ? [url, clipUrl] : [url]));
-
-  const { error } = await safeAsync(() =>
-    Promise.all(unused.map((url) => deleteStoredFile({ url }))),
+  await deleteFiles(
+    [...copies.values()]
+      .filter(({ url }) => !used.has(url))
+      .flatMap(({ clipUrl, url }) => (clipUrl ? [url, clipUrl] : [url])),
   );
-
-  if (error) {
-    reportFailure("A copy of a company's picture stayed though no lesson shows it", { error });
-  }
 }

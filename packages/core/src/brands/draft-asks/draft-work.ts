@@ -20,7 +20,7 @@ import { findPageLesson } from "../lesson-drafts/_utils/find-page-lesson";
 import { type LessonDraft } from "../lesson-drafts/draft-contract";
 import { toAskWork } from "./_utils/ask-cost";
 import { type AskRow, findAsk } from "./_utils/draft-ask-row";
-import { listLines, withLines } from "./_utils/draft-lines";
+import { listLines, toTranslated } from "./_utils/draft-lines";
 import { findProductWords } from "./_utils/find-product-words";
 import { openFrames } from "./_utils/open-frames";
 import { type RecordedSteps } from "./_utils/recorded-steps";
@@ -300,7 +300,7 @@ export async function draftAskedLanguage({
     productWords,
   });
 
-  return { draft: { ...withLines(draft, data.lines), language }, status: "drafted" };
+  return { draft: toTranslated(draft, { language, texts: data.lines }), status: "drafted" };
 }
 
 export async function saveDraftedLanguage(input: {

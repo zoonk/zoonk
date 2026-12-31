@@ -33,7 +33,10 @@ export async function admitAsk(
       matching.brandDraftAsks({ isFree: true, organizationId, state: { ne: "failed" } }),
     );
 
-    if (used > 0 || !(await hasDraftRoom({ organizationId }, tx))) {
+    // The lesson it has, in one more language, is no lesson more.
+    const adds = kind === "language" ? 0 : 1;
+
+    if (used > 0 || !(await hasDraftRoom({ adds, organizationId }, tx))) {
       return { status: "subscriptionNeeded" };
     }
   }

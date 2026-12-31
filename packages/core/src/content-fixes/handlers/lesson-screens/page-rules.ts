@@ -93,7 +93,7 @@ function compareProblems(
 }
 
 function actionProblems(
-  { action, image }: Pick<Explanation, "action" | "image">,
+  { action, image, ring }: Pick<Explanation, "action" | "image" | "ring">,
   { isLast, path }: Place,
 ): string[] {
   if (!isLast) {
@@ -111,6 +111,9 @@ function actionProblems(
           `${path}.action: the last screen opens your product. Add action: { label, url }, with the address where someone does this.`,
         ]),
     ...(image ? [] : [`${path}: end on a picture of your product, with the button under it.`]),
+    ...(ring
+      ? [`${path}.ring: on the last screen people press the button under it. Leave the ring out.`]
+      : []),
   ];
 }
 

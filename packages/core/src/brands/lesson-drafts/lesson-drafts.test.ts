@@ -158,7 +158,12 @@ describe("a lesson someone at a company is making", () => {
 
     await expect(left()).resolves.toStrictEqual([used]);
 
-    await dropLessonDraft({ id, organizationId });
+    // What it said last, for whoever takes that back.
+    await expect(dropLessonDraft({ id, organizationId })).resolves.toStrictEqual({
+      draft,
+      status: "dropped",
+    });
+
     await deleteExpiredAttachments();
 
     await expect(left()).resolves.toStrictEqual([]);

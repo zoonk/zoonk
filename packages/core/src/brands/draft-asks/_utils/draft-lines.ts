@@ -1,4 +1,5 @@
 import { type LessonLine } from "@zoonk/ai/tasks/brands/translate-company-lesson";
+import { readBarValue, writeBarValue } from "../../lesson-drafts/bar-value";
 import {
   type DraftScreen,
   type LessonDraft,
@@ -79,8 +80,34 @@ export function listLines(draft: LessonDraft): LessonLine[] {
   return lines;
 }
 
-/** The same lesson saying `texts`, one for each of its lines: its pictures and address stay. */
-export function withLines(draft: LessonDraft, texts: readonly string[]): LessonDraft {
+/** The same number, with the marks this language writes in it: “1,200” is “1.200” in Portuguese. */
+function writeNumbers(screen: DraftScreen, { from, to }: { from: string; to: string }) {
+  if (screen.type !== "bars") {
+    return screen;
+  }
+
+  const bars = screen.bars.map((bar) => {
+    const read = readBarValue({ language: from, value: bar.value });
+    return read ? { ...bar, value: writeBarValue({ ...read, language: to }) } : bar;
+  });
+
+  return { ...screen, bars };
+}
+
+/**
+ * The same lesson in another language, saying `texts`, one for each of its lines. Its pictures and
+ * address stay.
+ */
+export function toTranslated(
+  draft: LessonDraft,
+  { language, texts }: { language: string; texts: readonly string[] },
+): LessonDraft {
   const left = [...texts];
-  return rewriteDraft(draft, (_kind, text) => left.shift() ?? text);
+  const said = rewriteDraft(draft, (_kind, text) => left.shift() ?? text);
+
+  const screens = said.screens.map((row) =>
+    writeNumbers(row, { from: draft.language, to: language }),
+  );
+
+  return { ...said, language, screens };
 }
