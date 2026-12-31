@@ -85,7 +85,7 @@ export function FirstDay() {
   ]);
 
   return (
-    <TeamPage at="today" person={NOAH} title={t("Welcome, {name}", { name: "Noah" })}>
+    <TeamPage at="home" person={NOAH} title={t("Welcome, {name}", { name: "Noah" })}>
       <MyToday
         answers={[]}
         comingBack={[]}
@@ -151,7 +151,7 @@ export function NewHire() {
         />
       }
       at="team"
-      back={t("My team")}
+      back={t({ description: "The page of the team somebody leads.", message: "Team" })}
       person={LEO}
       title={
         <span className="flex items-center gap-3">

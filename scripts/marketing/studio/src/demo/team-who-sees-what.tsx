@@ -7,7 +7,12 @@ export async function WhoSeesWhat() {
   const t = await getExtracted("teamDemo");
 
   return (
-    <TeamChildPage at="today" back={t("Today")} person={NINA} title={t("Who sees what")}>
+    <TeamChildPage
+      at="home"
+      back={t({ description: "[app-home] The first page of a company's app.", message: "Home" })}
+      person={NINA}
+      title={t("Who sees what")}
+    >
       <WhatTheySee companyName={FINCH_HOME.name} line={null} />
     </TeamChildPage>
   );

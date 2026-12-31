@@ -1,6 +1,7 @@
 "use client";
 
 import { getCompanyPath } from "@/lib/company-paths";
+import { PLACE_PATHS, runsCompany } from "@/lib/places";
 import { SendFeedbackItem } from "@zoonk/learn/feedback/report-problem-item";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import {
@@ -10,8 +11,15 @@ import {
   PlaceSideAccountSkeleton,
 } from "@zoonk/learn/shell/place-account";
 import { logout } from "@zoonk/learner-web/lib/logout";
-import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
-import { EyeIcon, LanguagesIcon } from "lucide-react";
+import { DropdownMenuItem, DropdownMenuSeparator } from "@zoonk/ui/components/dropdown-menu";
+import {
+  AwardIcon,
+  EyeIcon,
+  GlobeIcon,
+  LanguagesIcon,
+  type LucideIcon,
+  SettingsIcon,
+} from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { AfterPage, useCompany } from "./company-context";
@@ -20,20 +28,17 @@ import { LanguageSheet } from "./my-language";
 /** They go by the name they have at this company; the address and the photo are their account's, for them alone. */
 function useMe() {
   const open = useCompany();
-  return open && { ...open.account, name: open.current.personName };
+  return open && { ...open.account, id: open.current.personId, name: open.current.personName };
 }
 
-function WhatTheySeeItem() {
-  const t = useExtracted();
+function PageItem({ icon: Icon, label, path }: { icon: LucideIcon; label: string; path: string }) {
   const open = useCompany();
 
   return (
     open && (
-      <DropdownMenuItem
-        render={<LearnLink href={getCompanyPath(open.current.address, "/what-they-see")} />}
-      >
-        <EyeIcon aria-hidden="true" />
-        {t("Who sees what")}
+      <DropdownMenuItem render={<LearnLink href={getCompanyPath(open.current.address, path)} />}>
+        <Icon aria-hidden="true" />
+        {label}
       </DropdownMenuItem>
     )
   );
@@ -53,7 +58,14 @@ function TalkToUsItem() {
   );
 }
 
-function Account({ menu: Menu }: { menu: typeof PlaceBarAccount }) {
+/** What's only theirs. `hasSettings` where no sidebar holds them. */
+function Account({
+  hasSettings = false,
+  menu: Menu,
+}: {
+  hasSettings?: boolean;
+  menu: typeof PlaceBarAccount;
+}) {
   const t = useExtracted();
   const open = useCompany();
   const me = useMe();
@@ -64,7 +76,30 @@ function Account({ menu: Menu }: { menu: typeof PlaceBarAccount }) {
     open && (
       <>
         <Menu onLogout={() => void logout()} person={me}>
-          <WhatTheySeeItem />
+          {hasSettings && runsCompany(open.current) && (
+            <>
+              <PageItem icon={SettingsIcon} label={t("Settings")} path={PLACE_PATHS.settings} />
+              <DropdownMenuSeparator />
+            </>
+          )}
+          <DropdownMenuItem render={<a href={open.ownZoonkUrl} />}>
+            <GlobeIcon aria-hidden="true" />
+            {t({
+              description:
+                "Row that opens somebody's private learning on zoonk.com, apart from their company's.",
+              message: "Learn anything you want",
+            })}
+          </DropdownMenuItem>
+          <PageItem
+            icon={AwardIcon}
+            label={t({
+              description:
+                "Row that opens the certificates of whoever is reading, from work and elsewhere.",
+              message: "Your certificates",
+            })}
+            path="/courses/certificates"
+          />
+          <PageItem icon={EyeIcon} label={t("Who sees what")} path="/what-they-see" />
           <DropdownMenuItem onClick={() => setIsPicking(true)}>
             <LanguagesIcon aria-hidden="true" />
             {t({
@@ -91,7 +126,7 @@ export function CompanySideAccount() {
 export function CompanyBarAccount() {
   return (
     <AfterPage fallback={<PlaceBarAccountSkeleton />}>
-      <Account menu={PlaceBarAccount} />
+      <Account hasSettings menu={PlaceBarAccount} />
     </AfterPage>
   );
 }

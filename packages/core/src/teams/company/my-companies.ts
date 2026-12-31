@@ -24,6 +24,7 @@ export type MyCompany = {
   leads: boolean;
   logo: string | null;
   name: string;
+  personId: string;
   personName: string;
   role: "learns" | "owns" | "runs" | "writes";
 };
@@ -131,7 +132,17 @@ export async function getMyCompanies(): Promise<MyCompanies | null> {
     companies: sorted
       .filter((person) => isIn(person))
       .map(
-        ({ company, drawnFace, groups, language, look, name: personName, noticeHash, role }) => ({
+        ({
+          company,
+          drawnFace,
+          groups,
+          id: personId,
+          language,
+          look,
+          name: personName,
+          noticeHash,
+          role,
+        }) => ({
           address: company.address,
           color: company.color,
           drawnFace: toDrawnFace(drawnFace),
@@ -142,6 +153,7 @@ export async function getMyCompanies(): Promise<MyCompanies | null> {
           leads: groups.length > 0,
           logo: look.logo,
           name: look.name,
+          personId,
           personName,
           role,
         }),
