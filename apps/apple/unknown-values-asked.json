@@ -312,7 +312,6 @@
   ],
   "Says what can be done now: a wrong one would offer the wrong next step.": [
     "AllowanceResponse.tier",
-    "BrandRequest.status",
     "BuddyStatus.energy.state",
     "BuddyStatus.nextStage.stage",
     "BuddyStatus.stage",
@@ -460,6 +459,7 @@
     "ChallengeGeneration.status",
     "ChapterResource.level",
     "Checkpoint.trueFalseLabels",
+    "CompanyCourse.kind",
     "CompletedLanguageConversation.finishedBlock.kind",
     "CompletedLanguageConversation.stageWon.kind",
     "CourseChapter.level",

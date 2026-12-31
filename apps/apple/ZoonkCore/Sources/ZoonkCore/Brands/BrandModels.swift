@@ -101,10 +101,15 @@ public struct FollowedBrand: Equatable, Identifiable, Sendable {
     public let title: String
     public let courseID: String?
     public let openingSlug: String?
-    public init(title: String, courseID: String?, openingSlug: String? = nil) {
+    /// A lesson the company made about its product.
+    public let lessonSlug: String?
+    public init(
+      title: String, courseID: String?, openingSlug: String? = nil, lessonSlug: String? = nil
+    ) {
       self.title = title
       self.courseID = courseID
       self.openingSlug = openingSlug
+      self.lessonSlug = lessonSlug
     }
   }
 
@@ -155,36 +160,29 @@ public struct FollowedBrands: Equatable, Sendable {
       uniquingKeysWith: { first, _ in first })
   }
 }
+
+/// Zoonk's own course about a brand's product.
 public struct BrandCourse: Equatable, Identifiable, Sendable {
   public let id: String
-  public let slug: String
   public let title: String
   public let line: String
   public let imageURL: URL?
-  public let lessons: [String]
   public let lessonCount: Int?
   public let productID: String
   public let productName: String
   public let topicID: String?
-  public let isHowTo: Bool
-  public let byZoonk: Bool
   public init(
-    id: String, slug: String, title: String, line: String, imageURL: URL?, lessons: [String],
-    lessonCount: Int?, productID: String, productName: String, topicID: String?, isHowTo: Bool,
-    byZoonk: Bool
+    id: String, title: String, line: String, imageURL: URL?, lessonCount: Int?, productID: String,
+    productName: String, topicID: String?
   ) {
     self.id = id
-    self.slug = slug
     self.title = title
     self.line = line
     self.imageURL = imageURL
-    self.lessons = lessons
     self.lessonCount = lessonCount
     self.productID = productID
     self.productName = productName
     self.topicID = topicID
-    self.isHowTo = isHowTo
-    self.byZoonk = byZoonk
   }
 
 }
@@ -212,19 +210,6 @@ public struct ProductSummary: Equatable, Identifiable, Sendable {
   }
 
 }
-public struct ProductUse: Equatable, Identifiable, Sendable {
-  public let id: String
-  public let title: String
-  public let line: String?
-  public let courses: [BrandCourse]
-  public init(id: String, title: String, line: String?, courses: [BrandCourse]) {
-    self.id = id
-    self.title = title
-    self.line = line
-    self.courses = courses
-  }
-
-}
 public struct ProductUpdate: Equatable, Identifiable, Sendable {
   public let id: String
   public let title: String
@@ -245,23 +230,17 @@ public struct BrandProduct: Equatable, Sendable {
   public let brand: Brand
   public let website: URL?
   public let helpURL: URL?
-  public let about: String?
-  public let uses: [ProductUse]
-  public let more: [BrandCourse]
-  public let howTo: [BrandCourse]
+  public let finder: BrandFinder
   public let updates: [ProductUpdate]
   public init(
-    summary: ProductSummary, brand: Brand, website: URL?, helpURL: URL?, about: String?,
-    uses: [ProductUse], more: [BrandCourse], howTo: [BrandCourse], updates: [ProductUpdate]
+    summary: ProductSummary, brand: Brand, website: URL?, helpURL: URL?, finder: BrandFinder,
+    updates: [ProductUpdate]
   ) {
     self.summary = summary
     self.brand = brand
     self.website = website
     self.helpURL = helpURL
-    self.about = about
-    self.uses = uses
-    self.more = more
-    self.howTo = howTo
+    self.finder = finder
     self.updates = updates
   }
 
@@ -271,10 +250,10 @@ public struct BrandProfile: Equatable, Sendable {
   public let site: URL?
   public let links: [URL]
   public let products: [ProductSummary]
-  public let finder: BrandCourseFinder
+  public let finder: BrandFinder
   public let hasJobs: Bool
   public init(
-    brand: Brand, site: URL?, links: [URL], products: [ProductSummary], finder: BrandCourseFinder,
+    brand: Brand, site: URL?, links: [URL], products: [ProductSummary], finder: BrandFinder,
     hasJobs: Bool
   ) {
     self.brand = brand
@@ -285,14 +264,6 @@ public struct BrandProfile: Equatable, Sendable {
     self.hasJobs = hasJobs
   }
 
-}
-
-public enum BrandCourseOpening: Equatable, Sendable {
-  /// The company's page, which also draws its own wait and failure: the course left it.
-  case company
-  case course(BrandCourse, Brand)
-  case failed
-  case loading
 }
 
 public struct BrandJobSummary: Equatable, Identifiable, Sendable {

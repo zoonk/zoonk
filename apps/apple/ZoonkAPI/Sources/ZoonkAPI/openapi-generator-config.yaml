@@ -51,6 +51,7 @@ filter:
     - answerPronunciationReview
     - answerSkillTest
     - answerTestOut
+    - askCompany
     - askMaterialQuestion
     - blockPerson
     - changeChapterLessons
@@ -62,15 +63,12 @@ filter:
     - completePronunciationRound
     - connectConversationCall
     - continueGoalAtNextLevel
+    - countLessonVisit
     - createAppleSession
     - createAppleSubscription
     - createAreaPractice
-    - createBrandCourseGoal
     - createBrandNewsView
     - createBrandOpeningGoal
-    - createBrandRequest
-    - createBrandRequestGeneration
-    - createBrandRequestGoal
     - createBuddyConversationQuestion
     - createChallengeGeneration
     - createChapterMindMapGeneration
@@ -149,11 +147,9 @@ filter:
     - followProduct
     - getBaseMap
     - getBrand
-    - getBrandCourse
     - getBrandFollow
     - getBrandOpening
     - getBrandProduct
-    - getBrandRequest
     - getBuddyConversationQuestionThread
     - getCallPage
     - getCatalogLesson
@@ -163,6 +159,7 @@ filter:
     - getChapterMindMapStatus
     - getChapterQuestionThread
     - getCheckpoint
+    - getCompanyLesson
     - getCourse
     - getCurrentUser
     - getCurrentUserActivity

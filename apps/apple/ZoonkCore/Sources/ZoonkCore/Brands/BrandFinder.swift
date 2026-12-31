@@ -1,78 +1,95 @@
 import Foundation
 
-public struct BrandCourseFinder: Equatable, Sendable {
-  public enum Filter: Equatable, Sendable {
-    case all, start
-    case topic(String)
+/// Something a brand's page teaches: a lesson of the company's, or Zoonk's own course about a product.
+public enum BrandLesson: Equatable, Identifiable, Sendable {
+  case company(CompanyCourse)
+  case zoonk(BrandCourse)
+
+  public var id: String {
+    switch self {
+    case .company(let course): course.id
+    case .zoonk(let course): course.id
+    }
   }
 
-  public struct Match: Equatable, Identifiable, Sendable {
-    public let course: BrandCourse
-    public let group: String?
-    public let step: Int?
-    public var id: String { course.id }
+  public var productID: String {
+    switch self {
+    case .company(let course): course.productID
+    case .zoonk(let course): course.productID
+    }
   }
 
-  public let topics: [BrandTopic]
+  fileprivate var title: String {
+    switch self {
+    case .company(let course): course.title
+    case .zoonk(let course): course.title
+    }
+  }
+
+  fileprivate var topicID: String? {
+    switch self {
+    case .company(let course): course.topicID
+    case .zoonk(let course): course.topicID
+    }
+  }
+
+  /// What else it can be found by.
+  fileprivate var about: [String] {
+    switch self {
+    case .company(let course): [course.productName] + course.lessons.map(\.title)
+    case .zoonk(let course): [course.productName, course.line]
+    }
+  }
+}
+
+public struct BrandFinder: Equatable, Sendable {
+  /// Fewer than this are all on screen at once, so topics and a field would only be more to read.
+  private static let mostWithoutTopics = 7
+
+  public let lessons: [CompanyCourse]
+  /// Zoonk's own about its products.
   public let courses: [BrandCourse]
-  public let hasStart: Bool
-  private let names: [String: String]
+  public let topics: [BrandTopic]
+  public let isLong: Bool
   private struct Entry: Equatable, Sendable {
     let title: [String]
     let words: [String]
   }
 
+  private let all: [BrandLesson]
   private let index: [Entry]
 
-  public init(courses: [BrandCourse], topics: [BrandTopic]) {
+  public init(lessons: [CompanyCourse], courses: [BrandCourse], topics: [BrandTopic]) {
+    self.lessons = lessons
     self.courses = courses
-    let names = Dictionary(topics.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
-    self.names = names
-    let showTopics = courses.count >= 8
+    let all = lessons.map(BrandLesson.company) + courses.map(BrandLesson.zoonk)
+    self.all = all
+    isLong = all.count > Self.mostWithoutTopics
     self.topics =
-      showTopics
-      ? topics.filter { topic in courses.contains { $0.topicID == topic.id } } : []
-    hasStart = showTopics && courses.contains(where: \.isHowTo)
-    index = courses.map { course in
-      let topic = course.topicID.flatMap { names[$0] } ?? ""
+      isLong ? topics.filter { topic in all.contains { $0.topicID == topic.id } } : []
+    let names = Dictionary(topics.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+    index = all.map { lesson in
+      let topic = lesson.topicID.flatMap { names[$0] } ?? ""
       return Entry(
-        title: Self.words(course.title),
-        words: Self.words(
-          ([course.title, course.line, topic, course.productName] + course.lessons).joined(
-            separator: "\n")))
+        title: Self.words(lesson.title),
+        words: Self.words(([lesson.title, topic] + lesson.about).joined(separator: "\n")))
     }
   }
 
-  public func matches(_ filter: Filter, words: String, language: String = "en") -> [Match] {
-    let query = words.trimmingCharacters(in: .whitespacesAndNewlines)
-    let selection = query.isEmpty ? filter : .all
-    switch selection {
-    case .start:
-      let steps = courses.filter(\.isHowTo)
-      let multiple = Set(steps.map(\.productID)).count > 1
-      var counts: [String: Int] = [:]
-      return steps.map { course in
-        counts[course.productID, default: 0] += 1
-        return Match(
-          course: course,
-          group: multiple ? course.productName : course.topicID.flatMap { names[$0] },
-          step: counts[course.productID])
-      }
-    case .topic(let id):
-      return courses.filter { $0.topicID == id }.map { Match(course: $0, group: nil, step: nil) }
-    case .all:
-      let result = query.isEmpty ? courses : find(query, language: language)
-      return result.map { Match(course: $0, group: $0.topicID.flatMap { names[$0] }, step: nil) }
-    }
+  public var isEmpty: Bool { all.isEmpty }
+
+  /// What's about the words someone typed, the closest first.
+  public func matches(words: String, language: String = "en") -> [BrandLesson] {
+    find(words.trimmingCharacters(in: .whitespacesAndNewlines), language: language)
   }
 
-  public func filter(for slug: String?) -> Filter {
-    guard let slug else { return .all }
+  public func lessons(on topicID: BrandTopic.ID) -> [BrandLesson] {
+    all.filter { $0.topicID == topicID }
+  }
+
+  /// The topic at an address, which is its name, numbered where two read alike.
+  public func topicID(for slug: String) -> BrandTopic.ID? {
     var taken = Set<String>()
-    if hasStart {
-      if slug == "start" { return .start }
-      taken.insert("start")
-    }
     for topic in topics {
       let name = Self.topicSlug(topic.name)
       let base = name.isEmpty ? topic.id : name
@@ -82,9 +99,9 @@ public struct BrandCourseFinder: Equatable, Sendable {
         address = "\(base)-\(number)"
         number += 1
       }
-      if address == slug { return .topic(topic.id) }
+      if address == slug { return topic.id }
     }
-    return .all
+    return nil
   }
 
   private static func normalized(_ input: String) -> String {
@@ -139,7 +156,7 @@ public struct BrandCourseFinder: Equatable, Sendable {
       "acaba ama bana ben beni benim bir biraz bu bunu cok da daha de degil diye en gibi hem icin ile ise istiyorum kadar ki mi mu nasil ne neden nerede o olarak olan onu sen senin siz sonra su var ve veya ya yok",
   ].mapValues { Set($0.split(separator: " ").map(String.init)) }
 
-  private func find(_ query: String, language: String) -> [BrandCourse] {
+  private func find(_ query: String, language: String) -> [BrandLesson] {
     let filler = Self.fillers[language] ?? []
     let words = Self.words(query)
     let telling = words.filter { !filler.contains($0) }
@@ -173,7 +190,7 @@ public struct BrandCourseFinder: Equatable, Sendable {
     }
     guard let best = scores.max(), best > 0 else { return [] }
     return index.indices.filter { scores[$0] >= best / 2 }.sorted { scores[$0] > scores[$1] }.map {
-      courses[$0]
+      all[$0]
     }
   }
 }

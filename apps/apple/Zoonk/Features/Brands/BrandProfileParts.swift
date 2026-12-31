@@ -1,11 +1,11 @@
 import SwiftUI
 
 enum BrandTab: String, Hashable {
-  case courses, products, jobs, people
+  case lessons, products, jobs, people
 }
 
 enum ProductTab: String, Hashable {
-  case about, updates, jobs, people
+  case lessons, updates, jobs, people
 }
 
 struct ProfileColumns<Intro: View, Details: View>: View {
@@ -194,14 +194,6 @@ extension ProfileEmpty where Action == EmptyView {
   }
 }
 
-struct NoCourses: View {
-  var body: some View {
-    ProfileEmpty(
-      icon: "book",
-      title: Text("No courses yet", tableName: "Brands", comment: "A brand without courses."))
-  }
-}
-
 struct NoPeople: View {
   @Environment(AppRouter.self) private var router
   let brand: Brand
@@ -304,5 +296,23 @@ struct CompanyJobs: View {
       detail: Text(
         "Follow \(product?.name ?? brand.name) to hear about the next one.", tableName: "Brands",
         comment: "Under the empty list of jobs, with the brand or product name."))
+  }
+}
+
+struct BrandPageFailure: View {
+  let retry: () async -> Void
+
+  var body: some View {
+    PageLoadFailure {
+      Label {
+        Text("This page didn’t load", tableName: "Brands", comment: "One brand's page didn't load")
+      } icon: {
+        Image(systemName: "wifi.exclamationmark")
+      }
+    } description: {
+      Text("Check your connection and try again.", tableName: "Brands")
+    } retry: {
+      await retry()
+    }
   }
 }

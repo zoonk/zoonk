@@ -5,7 +5,7 @@ struct BrandScreen: View {
   @State private var visit = FollowVisit()
 
   let slug: String
-  var tab: BrandTab = .courses
+  var tab: BrandTab = .lessons
   var topic: String?
 
   var body: some View {
@@ -32,29 +32,27 @@ struct BrandScreen: View {
 }
 
 private struct BrandPage: View {
-  @Environment(AppRouter.self) private var router
   @Environment(BrandsStore.self) private var store
-  @Environment(OnboardingStore.self) private var onboarding
-  @Environment(\.horizontalSizeClass) private var size
   @Environment(\.dynamicTypeSize) private var typeSize
   @State private var words = ""
-  @State private var composer = MaterialComposer(guestsAttach: true)
+  @State private var ask = CompanyAsk()
   @State private var people = CompanyPeopleVisit()
   @State private var tab: BrandTab
-  @State private var filter = BrandCourseFinder.Filter.all
-  @State private var expanded = false
+  /// The open topic, or nil for everything.
+  @State private var topicID: BrandTopic.ID?
 
   let profile: BrandProfile
   private var brand: Brand { profile.brand }
-  private var finder: BrandCourseFinder { profile.finder }
-  private var asking: Bool {
-    !words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !composer.items.isEmpty
+  private var finder: BrandFinder { profile.finder }
+  private var typed: String { words.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+  /// Where someone goes when the company teaches nothing yet.
+  private var website: String? {
+    tab == .lessons && finder.isEmpty && !profile.products.isEmpty ? brand.domain : nil
   }
-  private var hasTopics: Bool { finder.hasStart || !finder.topics.isEmpty }
-  private var folded: Bool { size == .compact && hasTopics && !expanded && !asking }
 
   init(profile: BrandProfile, tab: BrandTab, topic: String?) {
-    _filter = State(initialValue: profile.finder.filter(for: topic))
+    _topicID = State(initialValue: topic.flatMap(profile.finder.topicID(for:)))
     self.profile = profile
     _tab = State(initialValue: tab)
   }
@@ -92,7 +90,7 @@ private struct BrandPage: View {
       .sectionSpacing(12)
       Section {
         ProfileTabs(name: brand.name, tab: $tab) {
-          Text("Courses", tableName: "Brands").tag(BrandTab.courses)
+          BrandWords.lessons(of: brand).tag(BrandTab.lessons)
           Text("Products", tableName: "Brands", comment: "What a company makes.").tag(
             BrandTab.products)
           Text("Jobs", tableName: "Brands").tag(BrandTab.jobs)
@@ -100,10 +98,10 @@ private struct BrandPage: View {
         }
       }
       .sectionSpacing(20)
-      if tab == .courses { controls }
+      if tab == .lessons, finder.isLong { controls }
     } details: {
       switch tab {
-      case .courses: courses
+      case .lessons: lessons
       case .products:
         if profile.products.isEmpty {
           ProfileEmpty(
@@ -123,90 +121,135 @@ private struct BrandPage: View {
       case .people: CompanyPeople(visit: people, brand: brand)
       }
     }
-    .onVisitEnd { people.next.leave() }
+    .modifier(WebsiteBar(website: website))
+    .onVisitEnd {
+      people.next.leave()
+      ask.leave()
+    }
     .toolbar { ProfileActions(brand: brand, site: profile.site) }
     .loads(tab == .jobs ? [store.jobs(brandSlug: brand.slug)] : [], refreshable: false)
-    .onDisappear { composer.leave() }
   }
 
   private var controls: some View {
     Section {
-      if !folded {
-        CompanyBox(words: $words, composer: composer, send: send)
-          .onChange(of: expanded, initial: true) {
-            if expanded { composer.focus = .words }
+      BrandFinderField(words: $words)
+
+      if !finder.topics.isEmpty {
+        HorizontalScroll {
+          HStack(spacing: 8) {
+            topic(
+              nil,
+              Text(
+                "All", tableName: "Brands",
+                comment:
+                  "[catalog-filter] The first in a row of topics over a company's courses: shows every course."
+              ))
+            ForEach(finder.topics) { item in topic(item.id, Text(verbatim: item.name)) }
           }
+        }
+        .scrollIndicators(.hidden)
+        .listRowSeparator(.hidden)
+        .rowInsets(.all, 0)
       }
-      if hasTopics {
-        HStack(spacing: 8) {
-          if folded {
-            Button {
-              expanded = true
-            } label: {
-              Label {
-                Text("Search", tableName: "Brands", comment: "Open course search.")
-              } icon: {
-                Image(systemName: "magnifyingglass")
-              }
-            }.labelStyle(.iconOnly).buttonStyle(.outline)
-          }
-          HorizontalScroll {
-            HStack(spacing: 8) {
-              topic(
-                .all,
-                Text(
-                  "All", tableName: "Brands",
-                  comment: "[catalog-filter] All courses, before the topics."))
-              if finder.hasStart {
-                topic(
-                  .start,
-                  Text(
-                    "Start here", tableName: "Brands", comment: "How to use the products, in order."
-                  ))
-              }
-              ForEach(finder.topics) { item in topic(.topic(item.id), Text(verbatim: item.name)) }
-            }
-          }.scrollIndicators(.hidden)
-        }.listRowSeparator(.hidden).rowInsets(.all, 0)
-      }
-    }.sectionSpacing(12)
+    }
+    .sectionSpacing(12)
   }
 
-  @ViewBuilder private var courses: some View {
-    let shown = finder.matches(filter, words: words, language: OnboardingAPI.language)
-    if shown.isEmpty && words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-      NoCourses()
+  @ViewBuilder private var lessons: some View {
+    if !typed.isEmpty {
+      let found = finder.matches(words: typed, language: OnboardingAPI.language)
+      if found.isEmpty { nothingFound } else { FoundLessons(lessons: found, brand: brand) }
     } else {
-      Section {
-        ForEach(shown) { match in
-          BrandCourseRow(course: match.course, company: brand, group: match.group, step: match.step)
-        }
-        if shown.isEmpty {
-          Text(
-            "No course on this yet.", tableName: "Brands",
-            comment: "No courses match the words in the field."
-          ).typeStyle(.body).foregroundStyle(.mutedForeground).listRowSeparator(.hidden)
-        }
+      if let topicID {
+        FoundLessons(lessons: finder.lessons(on: topicID), brand: brand)
+      } else if !finder.isEmpty {
+        BrandLessonList(finder: finder, brand: brand)
+      } else if profile.products.isEmpty {
+        NoLessons()
+      } else {
+        ProductPictures(products: profile.products, brandSlug: brand.slug)
+      }
+      AskSection(ask: ask, brand: brand)
+    }
+  }
+
+  private var nothingFound: some View {
+    Section {
+      Text(
+        "No lesson on this yet.", tableName: "Brands",
+        comment:
+          "Under the search field on a company's page, when none of its lessons is about what someone typed. The button under it sends their words to the company."
+      )
+      .typeStyle(.body)
+      .foregroundStyle(.mutedForeground)
+      .listRowSeparator(.hidden)
+      .accessibilityAddTraits(.updatesFrequently)
+
+      if brand.kind == .company {
+        SendToCompany(ask: ask, brand: brand, words: words)
+      } else {
+        StartOnZoonk(words: words)
       }
     }
   }
 
-  private func topic(_ choice: BrandCourseFinder.Filter, _ label: Text) -> some View {
-    ToggleChip(isOn: (words.isEmpty ? filter : .all) == choice, kind: .one) {
+  private func topic(_ id: BrandTopic.ID?, _ label: Text) -> some View {
+    ToggleChip(isOn: typed.isEmpty && topicID == id, kind: .one) {
       words = ""
-      filter = choice
+      topicID = id
     } label: {
       label
     }
   }
+}
 
-  private func send(_ typed: String, _ files: [BrandRequest.File]) {
-    if brand.kind == .company {
-      router.open(.ask(.send(brandSlug: brand.slug, words: typed, files: files)))
+private struct WebsiteBar: ViewModifier {
+  @Environment(\.openURL) private var openURL
+
+  let website: String?
+
+  func body(content: Content) -> some View {
+    // A bar with nothing in it would still draw its line over the tab bar.
+    if let website, let url = URL(string: "https://\(website)") {
+      content.bottomBar {
+        Button {
+          openURL(url)
+        } label: {
+          Text(
+            "Visit \(website)", tableName: "Brands",
+            comment:
+              "The main button on the page of a company that teaches nothing yet: opens its own website. The value is like “acme.com”."
+          )
+        }
+        .buttonStyle(.mainAction)
+      }
     } else {
-      router.startGoal(SentGoal(words: typed, material: composer.items), onboarding: onboarding)
+      content
     }
-    words = ""
-    composer.clear()
+  }
+}
+
+/// Narrows a long page's lessons to what someone types.
+private struct BrandFinderField: View {
+  @Binding var words: String
+  @FocusState private var isFocused: Bool
+
+  var body: some View {
+    HStack(spacing: 10) {
+      Image(systemName: "magnifyingglass")
+        .foregroundStyle(.mutedForeground)
+        .accessibilityHidden(true)
+
+      LabeledTextField(text: $words, prompt: BrandWords.wanted) { BrandWords.wanted }
+        .submitLabel(.search)
+        .focused($isFocused)
+    }
+    .typeStyle(.body)
+    .fieldBorder(isFocused: isFocused)
+    .contentShape(.rect)
+    .onTapGesture { isFocused = true }
+    // Typing brings the field up, so what it finds shows over the keyboard.
+    .modifier(RevealFocusedField(isFocused: isFocused, anchor: .top))
+    .listRowSeparator(.hidden)
   }
 }

@@ -3,7 +3,7 @@ import SwiftUI
 /// Main's page of one of a company's jobs: apply, or get ready for it.
 struct JobScreen: View {
   @Environment(BrandsStore.self) private var store
-  @State private var start = CompanyPlanStart()
+  @State private var start = JobPlanStart()
 
   let slug: String
   let brandSlug: String
@@ -29,7 +29,7 @@ struct JobScreen: View {
       }
     }
     .loads(isClosed ? [job, profile, store.jobs(brandSlug: brandSlug)] : [job, profile])
-    .companyPlanStart(start, at: company)
+    .jobPlanStart(start, at: company)
     .barTitleAfterHero(job.value?.title ?? company?.name ?? "")
     .offersLogIn()
   }
@@ -40,7 +40,7 @@ private struct JobPage: View {
   let job: BrandJob
   let company: Brand
   let isOpen: Bool
-  let start: CompanyPlanStart
+  let start: JobPlanStart
 
   var body: some View {
     let learned = store.knownLines(openingID: job.id)
@@ -100,11 +100,11 @@ private struct JobPage: View {
 
 private struct JobActions: View {
   @Environment(AppRouter.self) private var router
-  @Environment(BrandRequestsStore.self) private var store
+  @Environment(JobPlansStore.self) private var store
   @Environment(\.openURL) private var openURL
   let job: BrandJob
   let company: Brand
-  let start: CompanyPlanStart
+  let start: JobPlanStart
 
   var body: some View {
     let apply = Text(
@@ -137,7 +137,7 @@ private struct JobActions: View {
         ForEach(job.places) { place in
           if let name = place.place {
             Button {
-              start.start(.job(slug: place.slug), at: company, store: store, router: router)
+              start.start(place.slug, at: company, store: store, router: router)
             } label: {
               Text(verbatim: name)
             }
@@ -148,8 +148,8 @@ private struct JobActions: View {
       }
       .menuStyle(.button).buttonStyle(.mainAction)
     } else {
-      CompanyPlanButton(
-        start: start, plan: .job(slug: job.places.first?.slug ?? job.slug), company: company,
+      JobPlanButton(
+        start: start, job: job.places.first?.slug ?? job.slug, company: company,
         title: ready)
     }
   }
@@ -223,7 +223,7 @@ extension JobSection.Kind {
 /// A goal that names a job a company lists here: that job, with the plan everyone gets for it.
 struct JobUnderstood: View {
   @Environment(BrandsStore.self) private var store
-  @State private var start = CompanyPlanStart()
+  @State private var start = JobPlanStart()
 
   let named: NamedJob
   /// Brings back the goal as we understood it.
@@ -289,12 +289,12 @@ struct JobUnderstood: View {
       if isClosed {
         OpenJobsButton(job: named.job, company: named.company)
       } else {
-        CompanyPlanButton(
-          start: start, plan: .job(slug: named.job.slug), company: named.company,
+        JobPlanButton(
+          start: start, job: named.job.slug, company: named.company,
           title: Text("Build my plan", tableName: "Brands"))
       }
     }
     .loads(isClosed ? [store.jobs(brandSlug: named.company.slug)] : [], refreshable: false)
-    .companyPlanStart(start, at: named.company)
+    .jobPlanStart(start, at: named.company)
   }
 }

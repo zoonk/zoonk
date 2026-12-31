@@ -33,16 +33,14 @@ const OWNERS: Record<string, string> = {
     "A block's set holds its split inside the stage; closing it ends the microphone, the sound and the finish still out.",
   "Features/Activities/Play/PlayPractice.swift: set":
     "A lesson's set holds its split inside the stage; leaving it ends the microphone and the sound.",
-  "Features/Brands/AskScreen.swift: composer, work":
-    "What someone brought to a company, a task with no split; its notice is a sheet over it.",
-  "Features/Brands/BrandScreen.swift: composer":
-    "The brand page holds its composer above the split. Its files keep going under what the box opened.",
-  "Features/Brands/BrandScreen.swift: people.next":
-    "The brand page holds the search and its next page above the split.",
-  "Features/Brands/CompanyPlan.swift: start":
-    "Starting a plan with a company (companyPlanStart), attached to a course's page, a job's page and the goal that names a job, none with a split.",
+  "Features/Brands/BrandScreen.swift: ask, people.next":
+    "The brand page holds both above the split.",
   "Features/Brands/FollowButton.swift: visit":
     "A page's visit for follows (followVisit), attached to Brands and a brand's page above their layouts; the store finishes a follow.",
+  "Features/Brands/JobPlanStart.swift: start":
+    "Starting the plan for a job (jobPlanStart), attached to its page and the goal that names it, none with a split.",
+  "Features/Brands/Lesson/CompanyLessonScreen.swift: play":
+    "A company's lesson, whose player holds its split; leaving sends the company the last screens reached.",
   "Features/Brands/ProductScreen.swift: people.next":
     "The product screen keeps its list request above the split.",
   "Features/Buddy/BuddyScreen.swift: deletion, saving":

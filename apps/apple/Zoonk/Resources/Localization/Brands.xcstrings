@@ -18,9 +18,6 @@
       "comment" : "On a button beside one brand, once the person follows it: the same words as “Following (brand)”, without the name.\nOver the brands and products the person follows."
     },
     "Following %@" : {},
-    "get started with %@" : {
-      "comment" : "The gray example after “I want to” in the box on a brand's page. The value is something it makes, like “Lumen One”."
-    },
     "New" : {
       "comment" : "Read by screen readers for the dot beside a brand with something the person hasn't opened yet."
     },
@@ -35,7 +32,6 @@
     },
     "Build my plan" : {},
     "Cancel" : {},
-    "Change it" : {},
     "Continue" : {},
     "Continue to %@ as %@" : {
       "comment" : "Asked once, before someone first learns with a company. The first value is the company's name, the second the person's first name.",
@@ -48,44 +44,12 @@
         }
       }
     },
-    "Finding what will help" : {
-      "comment" : "Title while we work out which of a company's products help with what a person wants."
-    },
     "Fix something" : {
       "comment" : "The button beside “Build my plan”, for a person to correct what we understood of what they want."
     },
-    "Here’s what we understood" : {
-      "comment" : "Title over what we understood from what a person wrote or sent to a company: their goal, what we saw in their file and the products that help."
-    },
-    "Learn it on Zoonk" : {},
-    "Looking at your photo" : {
-      "comment" : "Title while we look at the photo a person sent a company."
-    },
-    "This one goes beyond %@" : {
-      "comment" : "Title when nothing a company makes helps with what a person wants. The value is its name, like “Halden Bikes”."
-    },
     "Try again" : {},
-    "We can’t help with this one" : {},
-    "We couldn’t read this" : {},
     "We couldn’t start your plan. Try again." : {},
     "What %@ sees" : {},
-    "What do you want to be able to do?" : {
-      "comment" : "Title over the box when what a person wrote or sent doesn't say what they want to do."
-    },
-    "What should we change?" : {
-      "comment" : "Title over the box that puts back what a person wrote to a company, for them to change it."
-    },
-    "What will help" : {
-      "comment" : "The title over a company's products that help with what a person wants to get done."
-    },
-    "Your file" : {},
-    "Your files" : {},
-    "Your goal" : {
-      "comment" : "The name of a line with what a person wants to get done, on a company's page."
-    },
-    "Your photo" : {
-      "comment" : "The name of a line saying what we saw in the photo a person sent."
-    },
     "Your progress here" : {},
     "%@ pays for your lessons and will see that you’re preparing." : {
       "comment" : "Over the button that makes a plan to get ready for a company's job, when the company pays for the lessons. The value is its name. The company sees nothing until they press it: keep the future."
@@ -118,17 +82,8 @@
     "This job is closed." : {
       "comment" : "In a company's job that no longer takes applications."
     },
-    "What you ask %@ for" : {
-      "comment" : "In the list of what a company sees about someone: what they asked for help with on its page."
-    },
     "Continue to %@" : {
       "comment" : "Asked once, before someone who hasn't said their name first learns with a company. The value is the company's name."
-    },
-    "How to use %@" : {
-      "comment" : "Over the numbered courses that teach one product to someone who has it. The value is its name."
-    },
-    "Start" : {
-      "comment" : "[start-button] Starts a course from its page."
     },
     "%@ a month" : {
       "comment" : "Monthly pay, with one amount or a range."
@@ -139,14 +94,11 @@
     "%@ an hour" : {
       "comment" : "Hourly pay, with one amount or a range."
     },
-    "About" : {
-      "comment" : "A product and what it does."
-    },
     "About the job" : {
       "comment" : "Introduction to the job."
     },
     "All" : {
-      "comment" : "[catalog-filter] All courses, before the topics."
+      "comment" : "[catalog-filter] The first in a row of topics over a company's courses: shows every course."
     },
     "All brands" : {
       "comment" : "Over every brand, under the ones the person follows."
@@ -158,7 +110,7 @@
       "comment" : "[employment] A job for a freelancer."
     },
     "Courses by Zoonk" : {
-      "comment" : "The company has no part in these courses."
+      "comment" : "On a company's page, over the courses Zoonk made about its products. “Zoonk” is our name.\nThe company has no part in these courses."
     },
     "Follow %@ to hear about the next one." : {
       "comment" : "Under the empty list of jobs, with the brand or product name."
@@ -196,20 +148,11 @@
     "More" : {
       "comment" : "[other-options] Menu for a brand or product page."
     },
-    "More courses" : {
-      "comment" : "Other courses about the product."
-    },
     "New job: %@" : {
       "comment" : "Under a followed company or product. The value is the job title."
     },
     "Nice to have" : {
       "comment" : "Optional job qualifications."
-    },
-    "No course on this yet." : {
-      "comment" : "No courses match the words in the field."
-    },
-    "No courses yet" : {
-      "comment" : "A brand without courses."
     },
     "No jobs here yet" : {
       "comment" : "Empty list of jobs."
@@ -241,12 +184,6 @@
     "Remote" : {
       "comment" : "[work-mode] Work from home."
     },
-    "Search" : {
-      "comment" : "Open course search."
-    },
-    "Start here" : {
-      "comment" : "How to use the products, in order."
-    },
     "Temporary" : {
       "comment" : "[employment] A job that ends."
     },
@@ -257,7 +194,7 @@
       "comment" : "The check beside a company or a person whose page is verified."
     },
     "What do you want to do?" : {
-      "comment" : "Search courses or ask for a plan."
+      "comment" : "Names a field for someone's own words on a brand's page."
     },
     "What you get" : {
       "comment" : "Job benefits."
@@ -285,6 +222,38 @@
     },
     "The jobs you prepare for" : {
       "comment" : "In the list of what a company sees about someone: which of its jobs they're getting ready for."
+    },
+    "Finished" : {
+      "comment" : "Read by screen readers for the check on a lesson finished on this device."
+    },
+    "How to" : {
+      "comment" : "Over the lessons on a company's page that each teach one task with its product, such as “Send an invoice”. The titles under it finish the words."
+    },
+    "Lessons" : {},
+    "Looking for something else?" : {
+      "comment" : "Over the field at the end of a company's page, for someone who didn't find what they came for."
+    },
+    "More from %@" : {
+      "comment" : "The second button at the end of a company's last lesson, which goes back to its page. The value is its name."
+    },
+    "Next: %@" : {
+      "comment" : "The second button at the end of a company's lesson, which opens the one after it. The value is that lesson's title."
+    },
+    "No lesson on this yet." : {
+      "comment" : "Under the search field on a company's page, when none of its lessons is about what someone typed. The button under it sends their words to the company."
+    },
+    "No lessons yet" : {
+      "comment" : "On the page of a company or a product nobody has made a lesson about yet."
+    },
+    "Send this to %@" : {
+      "comment" : "Sends a company what a visitor of its page wants to know or do, in the words they typed. The value is its name."
+    },
+    "Sent to %@" : {
+      "comment" : "Once a visitor's words went to a company. Nobody answers them here, so it promises nothing. The value is its name."
+    },
+    "That didn’t go through. Try again." : {},
+    "Visit %@" : {
+      "comment" : "The main button on the page of a company that teaches nothing yet: opens its own website. The value is like “acme.com”."
     }
   },
   "version" : "1.0"
