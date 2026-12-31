@@ -1,29 +1,36 @@
 "use client";
 
 import { type CompanyCourse } from "@zoonk/core/brands/lessons/company-course";
+import { type CoverDrawing } from "@zoonk/core/brands/lessons/cover-drawings";
 import { type PictureArea } from "@zoonk/core/library/steps/contract/product-screen-schemas";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { CompanyLessons } from "@zoonk/learner-web/company/company-lessons";
 import { CompanyPageMain, CompanyPageTitle } from "@zoonk/ui/patterns/company-page/company-page";
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";
-import { useBookingScreens } from "./booking-screens";
 import { SiteFrame, useCompanyName } from "./brand-frame";
+import { toDrawing } from "./lesson-drawing";
 import { type ProductPictureFile, photo } from "./product-drawing";
-import { useRobotScreens } from "./robot-screens";
 import { STAND_INS, type StandIn } from "./stand-ins";
 
-type Lesson = { frame?: PictureArea; minutes: number; picture: ProductPictureFile; title: string };
+type Lesson = { minutes: number; title: string } & (
+  | { drawing: CoverDrawing }
+  | { frame?: PictureArea; picture: ProductPictureFile }
+);
 
 const PRODUCT = { id: "product", name: "", slug: "product" };
 
-function toCourse(
-  { frame, minutes, picture, title }: Lesson,
-  kind: CompanyCourse["kind"],
-  language: string,
-): CompanyCourse {
+function toCover(lesson: Lesson): CompanyCourse["cover"] {
+  return "drawing" in lesson
+    ? { drawing: toDrawing(lesson.drawing.replaceAll(" ", "-")), picture: null }
+    : { drawing: null, picture: { ...lesson.picture, frame: lesson.frame ?? null } };
+}
+
+function toCourse(lesson: Lesson, kind: CompanyCourse["kind"], language: string): CompanyCourse {
+  const { minutes, title } = lesson;
+
   return {
-    cover: { ...picture, frame: frame ?? null },
+    cover: toCover(lesson),
     id: title,
     kind,
     language,
@@ -92,13 +99,12 @@ export function RoasteryPage() {
 
 export function RobotsPage() {
   const t = useExtracted("brandDemo");
-  const { save } = useRobotScreens();
 
   return (
     <LessonsPage
       company="robots"
       howTos={[
-        { minutes: 1, picture: save, title: t("Teach the arm a new spot") },
+        { drawing: "robot", minutes: 1, title: t("Teach the arm a new spot") },
         { minutes: 1, picture: photo("robot-grip"), title: t("Pick up a part without marking it") },
       ]}
       line={t("Robot arms for small factories, and how to put them to work.")}
@@ -113,18 +119,17 @@ export function RobotsPage() {
 
 export function BookingPage() {
   const t = useExtracted("brandDemo");
-  const { day, depositOn, hours, remindersOn } = useBookingScreens();
 
   return (
     <LessonsPage
       company="booking"
       howTos={[
-        { minutes: 1, picture: remindersOn, title: t("Remind everyone the day before") },
-        { minutes: 1, picture: hours, title: t("Get booked by clients in other cities") },
-        { minutes: 1, picture: depositOn, title: t("Ask for a deposit") },
+        { drawing: "bell", minutes: 1, title: t("Remind everyone the day before") },
+        { drawing: "map", minutes: 1, title: t("Get booked by clients in other cities") },
+        { drawing: "credit card", minutes: 1, title: t("Ask for a deposit") },
       ]}
       line={t("A booking page for people who work by the hour.")}
-      why={{ minutes: 2, picture: day, title: t("Clients who don’t show up") }}
+      why={{ drawing: "calendar", minutes: 2, title: t("Clients who don’t show up") }}
     />
   );
 }

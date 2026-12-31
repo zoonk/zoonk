@@ -6,6 +6,7 @@ import {
   type LessonDraft,
 } from "@zoonk/core/brands/lesson-drafts/draft-contract";
 import { type DraftNumbers } from "@zoonk/core/brands/lesson-drafts/get-lesson-draft";
+import { type CoverChoice, OWN_PICTURE } from "@zoonk/core/brands/lessons/cover-drawings";
 import { type PageLessonActions } from "@zoonk/editor/page-lesson/page-lesson-actions";
 import { PageLessonEditor } from "@zoonk/editor/page-lesson/page-lesson-editor";
 import { tabStorage } from "@zoonk/learn/_utils/device-storage";
@@ -23,6 +24,7 @@ import {
   useIcedCoffeeLesson,
   useRemindersLesson,
 } from "./company-lessons";
+import { toDrawing } from "./lesson-drawing";
 import { type StandIn } from "./stand-ins";
 
 const DRAFT_ID = "00000000-0000-4000-8000-0000000000c0";
@@ -32,6 +34,7 @@ const refuse = () => Promise.resolve({ status: "invalid" as const });
 const ACTIONS: PageLessonActions = {
   attach: () => Promise.resolve({ status: "failed" }),
   finish: refuse,
+  listDrawings: () => Promise.resolve([]),
   publish: refuse,
   save: refuse,
   undo: refuse,
@@ -57,15 +60,19 @@ function toDraftScreen(screen: LessonScreen, index: number): DraftScreen {
   };
 }
 
-function toPicture(screen: LessonScreen, index: number): DraftPicture[] {
+function toDraftPicture(screen: LessonScreen, index: number): DraftPicture[] {
   return screen.kind === "compare"
     ? []
     : [{ ...screen.picture, clip: null, id: toId("picture", index) }];
 }
 
-function toDraft({ screens, title }: CompanyLessonStory, language: string): LessonDraft {
+function toDraft(
+  { screens, title }: CompanyLessonStory,
+  { cover, language }: { cover: CoverChoice; language: string },
+): LessonDraft {
   return {
     action: { label: "", url: "" },
+    cover,
     kind: "howTo",
     language,
     problemId: null,
@@ -77,7 +84,12 @@ function toDraft({ screens, title }: CompanyLessonStory, language: string): Less
 
 type Reached = { people: number };
 
-type MakerProps = { at: number; reached?: readonly Reached[]; story: CompanyLessonStory };
+type MakerProps = {
+  at: number;
+  cover?: CoverChoice;
+  reached?: readonly Reached[];
+  story: CompanyLessonStory;
+};
 
 function toNumbers(reached: readonly Reached[]): DraftNumbers {
   return {
@@ -89,8 +101,9 @@ function toNumbers(reached: readonly Reached[]): DraftNumbers {
   };
 }
 
-function Maker({ at, reached, story }: MakerProps) {
+function Maker({ at, cover = OWN_PICTURE, reached, story }: MakerProps) {
   const language = useAppLocale();
+  const drawing = toDrawing(cover === OWN_PICTURE ? undefined : cover);
 
   // The editor opens where this tab left it.
   useFirstValue(() => tabStorage.set(`page-lesson-place:${DRAFT_ID}`, toId("screen", at)));
@@ -101,12 +114,14 @@ function Maker({ at, reached, story }: MakerProps) {
       lesson={{
         canEdit: true,
         course: null,
-        draft: toDraft(story, language),
+        draft: toDraft(story, { cover, language }),
+        drawing: drawing && cover !== OWN_PICTURE ? { drawing, name: cover } : null,
         history: [],
         id: DRAFT_ID,
         isEdited: false,
+        isTranslation: false,
         numbers: reached ? toNumbers(reached) : null,
-        pictures: story.screens.flatMap((screen, index) => toPicture(screen, index)),
+        pictures: story.screens.flatMap((screen, index) => toDraftPicture(screen, index)),
         place: 1,
       }}
       onChanged={() => null}
@@ -137,7 +152,7 @@ function MakerPage({ company, ...props }: MakerProps & { company: StandIn }) {
 const RINGED_ROW = 1;
 
 export function MakerScreen() {
-  return <MakerPage at={RINGED_ROW} company="booking" story={useRemindersLesson()} />;
+  return <MakerPage at={RINGED_ROW} company="booking" cover="bell" story={useRemindersLesson()} />;
 }
 
 export function DraftScreenPage() {
@@ -159,6 +174,7 @@ export function NumbersScreen() {
     <MakerPage
       at={WHERE_THEY_STOP}
       company="booking"
+      cover="bell"
       reached={REACHED}
       story={useRemindersLesson()}
     />

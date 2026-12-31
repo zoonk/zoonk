@@ -2,7 +2,7 @@ import "server-only";
 import { getLocaleExampleSet } from "@/lib/public/examples/locale-example-sets";
 import { type StageRow } from "@zoonk/learn/stages/stage-rows";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { toPicture } from "./demo-plan-story";
+import { toDrawing } from "./lesson-drawing";
 
 /** Each of the course's chapters by its drawing, in order. */
 const PICTURES = ["heater", "flashlight", "staircase", "speedometer", "die"] as const;
@@ -26,7 +26,7 @@ export async function getPathStages(): Promise<StageRow[]> {
       lessonsDone: isDone ? LESSONS : Number(index === HERE),
       lessonsTotal: LESSONS,
       number: index + 1,
-      picture: toPicture(PICTURES[index]),
+      picture: toDrawing(PICTURES[index]),
       state: index === HERE ? "current" : (isDone && "done") || "todo",
       subject: null,
       title,
