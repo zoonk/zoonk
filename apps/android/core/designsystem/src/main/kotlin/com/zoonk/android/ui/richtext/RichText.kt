@@ -39,8 +39,12 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
+import com.zoonk.android.feature.activities.code.CodeLanguages
 import com.zoonk.android.ui.code.CodeBlock
 import com.zoonk.android.ui.code.CodeSnippet
+import com.zoonk.android.ui.code.currentCodeLanguages
+import com.zoonk.android.ui.code.isProgramOutputLanguage
+import com.zoonk.android.ui.code.readCommands
 import com.zoonk.android.ui.code.withBreakPoints
 import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.arrowKeyScroll
@@ -60,7 +64,7 @@ import java.util.Locale
  * `literalNumbers` keeps numbers as written, for text whose digits are characters (main's
  * `LessonRichText`). A teaching screen also draws its `underline` phrase with a hand-drawn line and,
  * with [marksTerms], its bold term on a highlighter, so the term stays bold and the marks are only
- * drawing.
+ * drawing. [canCopy] puts a button on its code, for what someone takes to their own editor.
  */
 @Composable
 fun RichText(
@@ -71,8 +75,10 @@ fun RichText(
     literalNumbers: Boolean = false,
     underline: String? = null,
     marksTerms: Boolean = false,
+    canCopy: Boolean = false,
 ) {
     val locale = currentLocale()
+    val languages = currentCodeLanguages()
     val blocks =
         remember(text, mark, underline, locale, literalNumbers) {
             val parsed = parseRichBlocks(text)
@@ -81,8 +87,10 @@ fun RichText(
             if (literalNumbers) underlined else underlined.map { typesetBlock(it, locale) }
         }
 
+    val shown = remember(blocks, languages) { joinOutputs(blocks, languages) }
+
     Column(modifier, verticalArrangement = Arrangement.spacedBy(BLOCK_GAP)) {
-        blocks.forEach { block ->
+        shown.forEach { (block, output) ->
             when (block) {
                 is RichBlock.Paragraph -> {
                     RichLines(block.lines, style, marksTerms)
@@ -103,11 +111,27 @@ fun RichText(
                 }
 
                 is RichBlock.Code -> {
-                    CodeBlock(block.code, block.language)
+                    CodeBlock(block.code, block.language, marked = block.marked, title = block.title, output = output, canCopy = canCopy)
                 }
             }
         }
     }
+}
+
+/** Each block with what the terminal prints after it, which goes with the commands right above. */
+private fun joinOutputs(
+    blocks: List<RichBlock>,
+    languages: CodeLanguages,
+): List<Pair<RichBlock, String?>> {
+    val outputs =
+        blocks.mapIndexed { index, block ->
+            val above = blocks.getOrNull(index - 1) as? RichBlock.Code
+            (block as? RichBlock.Code)?.code?.takeIf {
+                isProgramOutputLanguage(block.language) && above != null &&
+                    readCommands(above.code, above.language, above.title, languages) != null
+            }
+        }
+    return blocks.indices.filter { outputs[it] == null }.map { blocks[it] to outputs.getOrNull(it + 1) }
 }
 
 /**

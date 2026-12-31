@@ -42,6 +42,8 @@ sealed interface RichBlock {
     data class Code(
         val code: String,
         val language: String?,
+        val marked: List<IntRange> = emptyList(),
+        val title: String? = null,
     ) : RichBlock
 }
 
@@ -303,7 +305,7 @@ private fun readBlockAt(
     lines: List<String>,
     index: Int,
 ): Pair<RichBlock, Int>? {
-    readCodeFence(lines, index)?.let { return RichBlock.Code(it.code, it.language) to it.end }
+    readCodeFence(lines, index)?.let { return RichBlock.Code(it.code, it.language, it.marked, it.title) to it.end }
 
     val read = readMarkdownTable(lines, index) ?: return null
     val (align, header, rows) = read.table
@@ -328,6 +330,24 @@ private fun readBlocks(
 }
 
 fun parseRichBlocks(text: String): List<RichBlock> = readBlocks(text.split(LINE_END), 0)
+
+data class WordsAndFigures(
+    val words: String,
+    val figures: String,
+)
+
+/**
+ * A text that ends in code or tables, as its words and what they're about, for a wide screen to set side by side. Null for any
+ * other text.
+ */
+fun splitAtFigures(text: String): WordsAndFigures? {
+    val lines = text.split(LINE_END)
+    val start = lines.indices.firstOrNull { readBlockAt(lines, it) != null } ?: return null
+    val words = lines.take(start).joinToString("\n").trim()
+    val figures = lines.drop(start).joinToString("\n")
+    val isFigures = parseRichBlocks(figures).all { it is RichBlock.Code || it is RichBlock.Table }
+    return if (words.isNotEmpty() && isFigures) WordsAndFigures(words, figures) else null
+}
 
 private val SPACE_SEGMENT = RichSegment(SegmentKind.Text, " ")
 

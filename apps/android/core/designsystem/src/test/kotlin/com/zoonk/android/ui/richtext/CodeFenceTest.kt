@@ -34,6 +34,16 @@ class CodeFenceTest {
     }
 
     @Test
+    fun `reads the file and the lines that matter after the language`() {
+        val marks = { info: String -> readCodeFence(listOf("```$info", "x", "```"), 0)?.let { Triple(it.language, it.title, it.marked) } }
+
+        assertEquals(Triple("ts", "src/app.ts", listOf(4..4, 7..9)), marks("ts title=\"src/app.ts\" {4,7-9}"))
+        assertEquals(Triple("js", null, listOf(2..3)), marks("js{2-3}"))
+        assertEquals(Triple(null, ".env", emptyList<IntRange>()), marks("title='.env' {a}"))
+        assertEquals(Triple("bash", null, emptyList<IntRange>()), marks("bash title=\"\""))
+    }
+
+    @Test
     fun `closes only on a fence at least as long as the opening one`() {
         assertEquals("```\ntexto", readCodeFence(listOf("````md", "```", "texto", "````"), 0)?.code)
     }
