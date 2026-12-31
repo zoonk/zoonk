@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.tutor
 
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.PlainTooltip
@@ -20,6 +21,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.collectShown
@@ -27,6 +29,7 @@ import com.zoonk.android.data.value
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.TooltipBox
+import com.zoonk.android.ui.components.glyphScale
 
 /**
  * Main's "Ask {buddy}" after a bar's main action, on a lesson, a result, a chapter's or a subject's page: a question's
@@ -89,7 +92,10 @@ fun TutorAskButton(
             Icon(
                 painterResource(if (nudged) R.drawable.ic_contact_support_filled else R.drawable.ic_contact_support),
                 contentDescription = null,
+                Modifier.size(ASK_ICON_SIZE * glyphScale()),
             )
         }
     }
 }
+
+private val ASK_ICON_SIZE = 24.dp
