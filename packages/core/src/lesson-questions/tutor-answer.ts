@@ -208,6 +208,7 @@ function startGoalTutorAnswer(
             }
           : undefined,
       question: claim.question,
+      suggestion: claim.suggestion,
     }),
     confirmationLanguage: contextSnapshot.language,
     keepLinks: (markdown) => checkLinks(markdown).markdown,
@@ -241,6 +242,7 @@ export function startTutorAnswer(claim: ClaimedAnswer): TutorAnswerRun {
       practitioner: claim.practitioner,
       priorTurns: claim.priorTurns,
       question: claim.question,
+      suggestion: claim.suggestion,
     }),
     confirmationLanguage: null,
     keepLinks: keepWebLinks,

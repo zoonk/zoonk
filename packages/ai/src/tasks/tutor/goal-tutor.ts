@@ -17,6 +17,7 @@ import { type LessonQuestionPriorTurn } from "../lessons/lesson-question";
 import { type PlanScopeContext, type TutorScreenContext } from "../lessons/lesson-question-context";
 import screenRulesPrompt from "../lessons/lesson-screen-rules.prompt.md";
 import {
+  type ScreenSuggestion,
   getLessonScreenVariants,
   getScreenPromptLanguages,
 } from "../lessons/lesson-screen-variants";
@@ -74,6 +75,7 @@ type GoalTutorInput = {
   proposePlanChange: ProposeGoalPlanChange;
   proposeTeachingChange?: ProposeTeachingChange;
   question: string;
+  suggestion?: ScreenSuggestion | null;
 };
 
 export type GenerateGoalTutorAnswerParams = GoalTutorInput & {
@@ -140,9 +142,10 @@ function getSystemPrompt({
   learnerNeeds,
   links,
   practitioner,
+  suggestion,
 }: Pick<
   GoalTutorInput,
-  "addressForm" | "contextSnapshot" | "learnerNeeds" | "links" | "practitioner"
+  "addressForm" | "contextSnapshot" | "learnerNeeds" | "links" | "practitioner" | "suggestion"
 >): string {
   const template = contextSnapshot.goal.kind === "exam" ? examSystemPrompt : systemPrompt;
 
@@ -164,7 +167,12 @@ function getSystemPrompt({
         ...getScreenPromptLanguages(screen),
         template: selectPromptVariants({
           template: SCREEN_PROMPTS[screen.scope.kind],
-          variants: getLessonScreenVariants({ context: screen, practitioner, search: true }),
+          variants: getLessonScreenVariants({
+            context: screen,
+            practitioner,
+            search: true,
+            suggestion,
+          }),
         }),
       })
     : "";
@@ -187,6 +195,7 @@ function getGoalTutorPromptVersionText({
   return [
     getSystemPrompt({ contextSnapshot, links }),
     getSystemPrompt({ contextSnapshot, links, practitioner: true }),
+    getSystemPrompt({ contextSnapshot, links, suggestion: "simpler" }),
     learnerNeedsPrompt,
     addressFormTemplate,
   ].join("\n");

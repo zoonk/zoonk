@@ -2269,25 +2269,6 @@ msgctxt "2O2sfp"
 msgid "Finish"
 msgstr "Terminer"
 
-#: src/lesson/controls/ask-buddy-offer.tsx
-msgctxt "zd4MuO"
-msgid "Taking your time? {name} can explain it another way."
-msgstr "Tu prends ton temps ? {name} peut te l’expliquer autrement."
-
-#: src/lesson/controls/ask-buddy-offer.tsx
-#: src/questions/ask-tutor-button.tsx
-#: src/questions/lesson-question-panel.tsx
-#: src/questions/lesson-question-thread.tsx
-#: src/questions/tutor-dock.tsx
-msgctxt "bH47Z4"
-msgid "Ask {name}"
-msgstr "Demander à {name}"
-
-#: src/lesson/controls/ask-buddy-offer.tsx
-msgctxt "c-JYNI"
-msgid "No thanks"
-msgstr "Non merci"
-
 #. Button the learner taps to see the lesson's explanation before answering this question.
 #: src/lesson/controls/explain-first-button.tsx
 msgctxt "cd_q95"
@@ -2771,6 +2752,14 @@ msgctxt "K1pQ_6"
 msgid "About this task"
 msgstr "À propos de cette tâche"
 
+#: src/questions/ask-tutor-button.tsx
+#: src/questions/lesson-question-panel.tsx
+#: src/questions/lesson-question-thread.tsx
+#: src/questions/tutor-dock.tsx
+msgctxt "bH47Z4"
+msgid "Ask {name}"
+msgstr "Demander à {name}"
+
 #: src/questions/ask-tutor.tsx
 #: src/questions/lesson-question-turn.tsx
 msgctxt "xY7fiy"
@@ -3156,7 +3145,7 @@ msgctxt "tutorQuestionCount"
 msgid "{count, plural, one {# question} other {# questions}}"
 msgstr "{count, plural, one {# question} other {# questions}}"
 
-#. Accessible name of the button that opens the learner's buddy, after two misses on the same idea. {name} is the buddy's name.
+#. Accessible name of the button that opens the learner's buddy, once they look stuck on a lesson screen. {name} is the buddy's name.
 #: src/questions/tutor-dock.tsx
 msgctxt "5lKgeQ"
 msgid "Ask {name}. {name} can explain this another way."

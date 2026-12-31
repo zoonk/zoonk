@@ -15,7 +15,6 @@ import { LessonStepPicture, useHasStepPicture } from "../_components/lesson-pict
 import { LessonStepHeading, useTermHighlighter } from "../_components/lesson-step-text";
 import { CornerIcon, MarkedText, hasExampleFrame } from "../_components/marked-text";
 import { WaysCompared } from "../_components/ways-compared";
-import { ExplainingScreenHelp } from "../controls/ask-buddy-offer";
 import { ProductBarAction } from "../controls/product-bar-action";
 import { DrawnExplanationView } from "../drawn/drawn-explanation";
 import { useLessonPlayerConfig } from "../lesson-player-context";
@@ -124,7 +123,6 @@ function WrittenExplanation({ step }: { step: StepOf<"explanation"> }) {
         {content.exampleLineSlot && (
           <ExampleLine key={step.id} everyday={content.exampleLineSlot.line} stepId={step.id} />
         )}
-        <ExplainingScreenHelp step={step} />
       </QuestionPages>
     </PlayerReadScene>
   );

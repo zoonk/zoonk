@@ -147,6 +147,8 @@ function registerTools(server: McpServer) {
 }
 
 const handler = createMcpHandler(registerTools, {
+  // Unless told otherwise, the library offers news of changes to the tools and holds a stream open for it.
+  capabilities: { tools: { listChanged: false } },
   instructions: MCP_INSTRUCTIONS,
   serverInfo: { name: "zoonk-brands", version: SERVER_VERSION },
 });

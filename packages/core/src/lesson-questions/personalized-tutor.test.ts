@@ -90,6 +90,19 @@ describe("personal tutor inputs", () => {
     },
   );
 
+  it.each(["goal", "lesson"] as const)(
+    "tells the %s task which suggestion the learner tapped, so it reads that suggestion's rules",
+    async (task) => {
+      const { question } = await questionWithNeeds(task);
+      const claimed = await claimAnswer(question.id);
+
+      startTutorAnswer({ ...claimed, suggestion: "simpler" });
+      const generate = task === "goal" ? streamGoalTutorAnswer : streamLessonQuestionAnswer;
+
+      expect(generate).toHaveBeenCalledWith(expect.objectContaining({ suggestion: "simpler" }));
+    },
+  );
+
   it("follows the sayings of the goal the question was asked in, not the goal open now", async () => {
     const { question, user } = await questionWithNeeds("goal");
 

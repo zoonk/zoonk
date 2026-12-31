@@ -260,6 +260,7 @@ export async function claimAnswerInTransaction({
       questionId: question.id,
       revision: question.generationRevision + 1,
       shareAnswer,
+      suggestion: question.suggestion,
     },
     status: "ready" as const,
   };

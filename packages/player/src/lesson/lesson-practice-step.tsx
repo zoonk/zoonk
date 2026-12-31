@@ -54,6 +54,7 @@ const NOT_HERE = {
   finishDrawnPlay: idle,
   goBack: idle,
   knowThis: idle,
+  missDrawnTry: idle,
   restoreSkipped: idle,
   retryCompletion: idle,
   retryStart: idle,

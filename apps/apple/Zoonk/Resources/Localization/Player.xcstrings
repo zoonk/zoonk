@@ -233,12 +233,10 @@
     "and" : {
       "comment" : "Screen reader words for logical conjunction in a formula."
     },
-    "Ask %@" : {},
     "Ask %@ about this screen" : {},
     "Ask something else" : {
       "comment" : "Opens the buddy to ask about the screen in the learner's own words"
     },
-    "Ask your buddy" : {},
     "Back" : {},
     "Back to chapter" : {
       "comment" : "Returns to the chapter from a completed lesson"
@@ -460,7 +458,6 @@
       "comment" : "Opens the next lesson in the chapter"
     },
     "Next step" : {},
-    "No thanks" : {},
     "Not checked this time" : {
       "comment" : "Verdict when the learner's answer wasn't checked this time."
     },
@@ -593,8 +590,6 @@
     },
     "Summary" : {},
     "Take a short break" : {},
-    "Taking your time? %@ can explain it another way." : {},
-    "Taking your time? Your buddy can explain it another way." : {},
     "The conversation so far" : {
       "comment" : "VoiceOver: the conversation before a reply"
     },
@@ -610,12 +605,6 @@
     "This doesn’t look like the drawing in the task." : {},
     "This is part of" : {},
     "This lesson isn’t available" : {},
-    "This one is tricky. %@ can explain it another way." : {
-      "comment" : "Offer to ask the buddy after two misses"
-    },
-    "This one is tricky. Your buddy can explain it another way." : {
-      "comment" : "Offer to ask the buddy after two misses"
-    },
     "This question comes back at the end of the lesson" : {},
     "This question was already checked a few times today, so this answer doesn’t count." : {
       "comment" : "Under “Not checked this time”, over a sample answer the learner can compare theirs with."

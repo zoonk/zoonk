@@ -210,7 +210,8 @@ export type LessonPlayerAction =
     }
   | { type: "practiceEdited"; stepId: string; key: string; value: string; waits?: boolean }
   | { type: "continue" }
-  | { stepId: string; type: "drawnPlayed" }
+  /** `works`: what came out is what the screen is for, which only a missed try isn't. */
+  | { stepId: string; type: "drawnPlayed"; works: boolean }
   | { type: "engaged" }
   | { type: "explainFirst" }
   | { stepId: string; shown?: number; type: "hintShown" }

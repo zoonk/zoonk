@@ -306,10 +306,6 @@ struct LessonStageView: View {
                   take: state.reviewing ? nil : store.spokenDisputes[step.id]?.localTake)
               }
 
-              if !teachesKnowledge, step.strugglePause != nil, !offersHelp {
-                LessonPauseOffer(step: step, store: store)
-              }
-
               if spread == nil, !isChecked, let recap {
                 recapView(recap, on: step)
               }
@@ -450,7 +446,7 @@ struct LessonStageView: View {
         }
       )
       .id(reply?.partner ?? (visit(step) + (state.practiceView?.rawValue ?? "")))
-      .announcesBuddyOffer(.misses, isShown: store.showsStruggleOffer)
+      .offersBuddyHelp(on: step, store: store)
       // A first miss's verdict leaves when the learner presses Try again or changes the answer,
       // which VoiceOver can't see: it hears this once, and Check is back.
       .announcesStatus(
@@ -496,12 +492,12 @@ struct LessonPage<Content: View>: View {
   let store: LessonPlayerStore
   var fillsHeight = false
   var spacing: CGFloat = 24
-  @ViewBuilder let content: Content
+  @ViewBuilder let content: () -> Content
 
   var body: some View {
     FillingScrollView(fillsHeight: fillsHeight) {
       VStack(alignment: .leading, spacing: spacing) {
-        content
+        SeparateView(content: content)
       }
       .taskColumn(alignment: .leading)
     }
@@ -583,29 +579,26 @@ struct LessonAskButton: View {
   var canOffer = true
 
   var body: some View {
-    let offers = canOffer && store.showsStruggleOffer
+    let offers = canOffer && store.offersHelp
 
     if tutor.panel != nil {
       TutorAskControl(offers: offers) {
+        if store.isAsking, store.isSpread, !isInExplain {
+          store.isAsking = false
+          return
+        }
+
+        if let lessonId = store.lesson?.id {
+          UsageAnalytics.track(.tutorOpened(lessonID: lessonId, offered: offers))
+        }
+
         if isInExplain {
           store.askFromExplain()
-        } else if store.isAsking, store.isSpread {
-          store.isAsking = false
         } else {
-          store.ask(suggestionId: offers ? "simpler" : nil)
+          store.ask()
         }
       }
       .tutorAskIcon()
-      .overlay(alignment: .topTrailing) {
-        if offers {
-          Circle()
-            .fill(Color(.foreground))
-            .frame(width: 8, height: 8)
-            .padding(4)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
-        }
-      }
     }
   }
 }
