@@ -4,6 +4,7 @@ import { type PathOperation } from "../path-plan-contract";
 import { type AddedSkill, type PlanOperation } from "../plan-contract";
 import { applyAreaOperation, isAreaOperation } from "./area-operations";
 import { applyDeepening } from "./deepen-units";
+import { getWrittenTestAreas } from "./graph-areas";
 import { applyLanguageOperation } from "./language-operations";
 import { toIsoDate } from "./plan-date";
 import { type PlanState } from "./plan-state";
@@ -41,6 +42,7 @@ function addSkills({
 
   const asked = goalKind === "language" ? { asked: true } : {};
   const named = new Set(skills.map((skill) => skill.skillId));
+  const writtenTests = goalKind === "exam" ? getWrittenTestAreas(state.graph) : new Set();
 
   // One the plan already names can be a topic it has no lessons on, which the learner now asks for.
   const current = state.graph.skills.map((skill) =>
@@ -58,10 +60,13 @@ function addSkills({
       );
 
       const anchor = list[index];
+      const area = added.area ?? anchor?.area ?? null;
 
       const skill = {
-        area: added.area ?? anchor?.area ?? null,
+        area,
         ...asked,
+        // Lessons on a written test are asked for, and answers still show what they can do.
+        ...(writtenTests.has(area) && { asked: true, outcome: true }),
         ...(added.courseId && { courseIds: [added.courseId] }),
         lessons: added.lessons,
         name: added.name,

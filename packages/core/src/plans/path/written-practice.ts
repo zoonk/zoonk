@@ -19,14 +19,17 @@ function studiesOnlyWriting({ graph, settings }: StudiedPlan): boolean {
 
 /**
  * An exam's outcome topics are its written test's: the learner writes answers and gets them
- * corrected, and no lesson teaches how to unless they ask for it or study nothing else.
+ * corrected, which is also how they show what they can do, unless they study nothing else.
  */
-export function listWrittenPractice({ goal, graph, settings }: GoalStudiedPlan) {
-  return new Set<PlanGraphSkill>(
-    goal.kind === "exam" && !studiesOnlyWriting({ graph, settings })
-      ? graph.skills.filter(({ asked, outcome }) => outcome && !asked)
-      : [],
-  );
+export function listWrittenTopics({ goal, graph, settings }: GoalStudiedPlan): PlanGraphSkill[] {
+  return goal.kind === "exam" && !studiesOnlyWriting({ graph, settings })
+    ? graph.skills.filter(({ outcome }) => outcome)
+    : [];
+}
+
+/** Those no lesson teaches: all but the ones the learner asked for lessons on. */
+export function listWrittenPractice(plan: GoalStudiedPlan) {
+  return new Set(listWrittenTopics(plan).filter(({ asked }) => !asked));
 }
 
 /** The topics lessons teach. */
