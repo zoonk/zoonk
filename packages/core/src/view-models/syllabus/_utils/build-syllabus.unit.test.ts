@@ -143,7 +143,35 @@ function ethicsProgress(status: SyllabusItem["status"]) {
   }).subjects.map((subject) => [subject.lessonsDone, subject.lessonsKnown, subject.lessonsTotal]);
 }
 
+/** The notice with its three subjects counting for `shares` of the score. */
+function weighed(shares: readonly (number | null)[]) {
+  return buildSyllabus({
+    ...oldGraphInput(),
+    notice: notice && {
+      ...notice,
+      subjects: notice.subjects.map((subject, index) => ({
+        ...subject,
+        share: shares[index] ?? null,
+      })),
+    },
+  });
+}
+
+function noticeNames({ subjects }: ReturnType<typeof buildSyllabus>) {
+  return subjects.filter((subject) => subject.source === "notice").map((subject) => subject.name);
+}
+
 describe(buildSyllabus, () => {
+  it("puts what counts most first inside each group once the notice weighs every subject, and only then says what each is worth", () => {
+    const stated = weighed([0.1, 0.3, 0.6]);
+    const partly = weighed([0.1, 0.3, null]);
+
+    expect(stated.worthKnown).toBe(true);
+    expect(noticeNames(stated)).toStrictEqual([CONSTITUTIONAL, PT, PROCESS]);
+    expect(partly.worthKnown).toBe(false);
+    expect(noticeNames(partly)).toStrictEqual([PT, CONSTITUTIONAL, PROCESS]);
+  });
+
   it("shows an old plan by the notice's subjects, its topics without a status, and its extra areas after", () => {
     const syllabus = buildSyllabus(oldGraphInput());
 

@@ -53,7 +53,8 @@ export type HomeActions = {
   reread: () => void;
   /** Starts the goal's stopped rebuild again; resolves to whether it started. */
   retryRebuild: () => Promise<boolean>;
-  skip: (stop: GoalStop) => Promise<boolean>;
+  /** With `topic`, takes every lesson left on the stop's topic off the plan. */
+  skip: (stop: GoalStop, scope?: "topic") => Promise<boolean>;
   /** Another stage's address; null for the learner's own, which is Learn itself. */
   stageHref: (stageId: number | null) => string;
   /** Gets a stage ready before it's opened. */

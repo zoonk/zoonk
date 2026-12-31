@@ -158,33 +158,45 @@ function earnedSomething({ beats }: CompletionStory): boolean {
   );
 }
 
-/** A skipped lesson leaves the path for All stages' "Skipped", so one tap brings a slip back. */
+type StopSkip = { goalId: string; scope?: "topic"; stop: Pick<GoalStop, "key" | "kind"> };
+
+/** What a skip took off the path is in All stages' "Skipped", so one tap brings a slip back. */
 function useOfferUndo() {
   const t = useExtracted();
   const saveFailed = useChangeSaveFailed();
 
-  return ({ goalId, stop }: { goalId: string; stop: Pick<GoalStop, "key" | "kind"> }) => {
+  return ({ goalId, scope, stop }: StopSkip) => {
     if (stop.kind !== "lesson") {
       return;
     }
 
-    showSuccessToast(
-      t({
-        description: "A short notice after the learner skipped a lesson, beside an Undo button.",
-        message: "Lesson skipped",
-      }),
-      {
-        label: t("Undo"),
-        onClick: () => {
-          void addBackToPlanAction(goalId, stop.key).then((added) => added ?? saveFailed());
-        },
+    const message =
+      scope === "topic"
+        ? t({
+            description:
+              "A short notice after the learner skipped all the lessons on a topic they already know, beside an Undo button.",
+            message: "Topic skipped",
+          })
+        : t({
+            description:
+              "A short notice after the learner skipped a lesson, beside an Undo button.",
+            message: "Lesson skipped",
+          });
+
+    showSuccessToast(message, {
+      label: t("Undo"),
+      onClick: () => {
+        void addBackToPlanAction(goalId, { key: stop.key, scope }).then(
+          (added) => added ?? saveFailed(),
+        );
       },
-    );
+    });
   };
 }
 
 /**
- * Skips a stop. One that ended a block the learner studied tells that block's story; otherwise `onNext` draws what's next.
+ * Skips a stop, or with `scope` all that's left on its topic. One that ended a block the learner
+ * studied tells that block's story; otherwise `onNext` draws what's next.
  * Resolves to false only for a failure to show.
  */
 export function useSkipStop({
@@ -197,15 +209,11 @@ export function useSkipStop({
   const tellStory = useTellStory();
   const offerUndo = useOfferUndo();
 
-  return async ({
-    goalId,
-    stop,
-  }: {
-    goalId: string;
-    stop: Pick<GoalStop, "key" | "kind">;
-  }): Promise<boolean> => {
+  return async ({ goalId, scope, stop }: StopSkip): Promise<boolean> => {
     const answered = await answerHere(
-      noteAppWrite(skipStopAction({ goalId, stopKey: stop.key, timeZone: getLocalTimeZone() })),
+      noteAppWrite(
+        skipStopAction({ goalId, scope, stopKey: stop.key, timeZone: getLocalTimeZone() }),
+      ),
       stayingHere(),
     );
 
@@ -225,7 +233,7 @@ export function useSkipStop({
         properties: { block_kind: BLOCK_KINDS[stop.kind], surface },
       });
 
-      offerUndo({ goalId, stop });
+      offerUndo({ goalId, scope, stop });
     }
 
     if (answer.status === "skipped" && answer.story && earnedSomething(answer.story)) {
@@ -277,7 +285,7 @@ export function useStopTaps({
 
       return prepared.answer !== null;
     },
-    skip: (stop: GoalStop) => skipStop({ goalId, stop }),
+    skip: (stop: GoalStop, scope?: "topic") => skipStop({ goalId, scope, stop }),
     start: (input: Omit<TappedStop, "goalId">) => startStop({ ...input, goalId }),
     startStop,
   };

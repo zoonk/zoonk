@@ -87,6 +87,13 @@ export const roadSchema = z
   .meta({ id: "Road" });
 
 const stageFields = {
+  askedOften: z
+    .boolean()
+    .optional()
+    .meta({
+      description:
+        "True when the exam's own past papers ask its topic a lot. Absent on every other stage, and where they ask every topic as much",
+    }),
   lessonsDone: countSchema.meta({ description: "Lessons studied or known" }),
   lessonsTotal: countSchema.meta({ description: "Without the skipped ones" }),
   picture: lessonIconSchema,

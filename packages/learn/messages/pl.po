@@ -4938,6 +4938,12 @@ msgctxt "YYrJ_0"
 msgid "We couldn’t open the next step. Try again."
 msgstr "Nie udało nam się otworzyć kolejnego kroku. Spróbuj ponownie."
 
+#. Button beside Start on a lesson whose whole topic the learner has already shown they know: it takes all the topic's lessons off their plan.
+#: src/home/home-cover.tsx
+msgctxt "gjoo3m"
+msgid "Skip topic"
+msgstr ""
+
 #: src/home/home-cover.tsx
 msgctxt "Gobi9-"
 msgid "Getting your next lessons ready…"
@@ -9792,12 +9798,6 @@ msgid "This tells me what your plan should aim for."
 msgstr ""
 
 #: src/onboarding/steps/question-steps.tsx
-#: src/onboarding/use-step-label.ts
-msgctxt "m-5-7M"
-msgid "Your target"
-msgstr "Twój cel"
-
-#: src/onboarding/steps/question-steps.tsx
 msgctxt "baXBse"
 msgid "E.g., medicine, 750 points"
 msgstr "Np. medycyna, 750 punktów"
@@ -9806,12 +9806,6 @@ msgstr "Np. medycyna, 750 punktów"
 msgctxt "lGos3p"
 msgid "Which course and score are you aiming for?"
 msgstr "Na jaki kierunek chcesz się dostać i jaki wynik chcesz uzyskać?"
-
-#: src/onboarding/steps/question-steps.tsx
-#: src/onboarding/understood/use-understood-rows.ts
-msgctxt "U6qGuO"
-msgid "Position"
-msgstr "Stanowisko"
 
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "8-DHYl"
@@ -10157,6 +10151,11 @@ msgid "The role you want"
 msgstr "Docelowe stanowisko"
 
 #: src/onboarding/understood/use-understood-rows.ts
+msgctxt "U6qGuO"
+msgid "Position"
+msgstr "Stanowisko"
+
+#: src/onboarding/understood/use-understood-rows.ts
 msgctxt "AkCxS_"
 msgid "Reason"
 msgstr "Powód"
@@ -10176,6 +10175,11 @@ msgstr "Twoje stanowisko"
 msgctxt "9HjIgh"
 msgid "Your exam"
 msgstr "Twój egzamin"
+
+#: src/onboarding/use-step-label.ts
+msgctxt "m-5-7M"
+msgid "Your target"
+msgstr "Twój cel"
 
 #: src/placement-test/placement-test-offers.tsx
 msgctxt "mvfEjE"
@@ -13530,6 +13534,18 @@ msgstr "Kierunek: {course}. Uczelnia: {institution}. Te części egzaminu mają 
 msgctxt "qCmEbu"
 msgid "{course} at {institution} counts every part of the exam the same. Weights from <link>{publisher}</link>."
 msgstr "Kierunek: {course}. Uczelnia: {institution}. Wszystkie części egzaminu mają taką samą wagę. Źródło wag: <link>{publisher}</link>."
+
+#. Read aloud on an exam's subject, after how much of the exam it's worth: how ready the learner is in it, as a percent.
+#: src/syllabus/syllabus-section.tsx
+msgctxt "7GQT3i"
+msgid "Your preparation: {share}"
+msgstr ""
+
+#. Title over an exam's subjects: each row says what share of the exam it counts for, and its bar is that long.
+#: src/syllabus/syllabus-section.tsx
+msgctxt "FRqGeg"
+msgid "What each subject is worth"
+msgstr ""
 
 #. Why a module or a step on the path isn't in the learner's plan: they took the module out. Said on a plan that isn't for an exam, whose list is titled "Modules".
 #: src/syllabus/topic-note.tsx

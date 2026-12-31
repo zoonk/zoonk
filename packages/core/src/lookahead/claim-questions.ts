@@ -3,8 +3,8 @@ import { db } from "@zoonk/db";
 import { loadListeningSkillIds } from "../exams/listening/listening-skills";
 import { loadSkillsToConfirm } from "../learner/_utils/load-skill-claims";
 import { findGoalFor } from "../learner/_utils/owned-goal";
+import { listReviewChecks } from "../plans/path/known-topics";
 import { parsePlanSettings } from "../plans/path/plan-state";
-import { listReviewChecks } from "../plans/path/review-checks";
 import { pickPlacementItemSkills } from "./placement-item-skills";
 
 const MAX_TOPICS_PER_RUN = 6;
@@ -36,11 +36,20 @@ export async function requestClaimQuestionsFor({
 
   const [claims, plan, listening] = await Promise.all([
     loadSkillsToConfirm({ goalId, userId }),
-    db.query.plans.findFirst({ columns: { settings: true }, where: { goalId } }),
+    db.query.plans.findFirst({
+      columns: { settings: true },
+      where: { goalId },
+      with: { items: { columns: { kind: true, skillId: true, status: true } } },
+    }),
     loadListeningSkillIds(goalId),
   ]);
 
-  const checks = listReviewChecks({ claims, settings: parsePlanSettings(plan?.settings) });
+  const checks = listReviewChecks({
+    claims,
+    items: plan?.items ?? [],
+    settings: parsePlanSettings(plan?.settings),
+  });
+
   const toAsk = checks.filter((skillId) => !listening.has(skillId));
 
   if (toAsk.length === 0) {

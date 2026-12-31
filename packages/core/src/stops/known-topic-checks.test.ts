@@ -1,13 +1,29 @@
-import { db, foundRow } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
+import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { listFollowUps } from "../follow-ups/follow-up-rows";
+import { lowGuessOrderItems } from "../learner/_test-utils/placement-tap-items";
 import { requestClaimQuestionsFor } from "../lookahead/claim-questions";
+import { addBackToPlan } from "../plans/add-back-to-plan";
+import { parsePlanSettings } from "../plans/path/plan-state";
 import { refreshGoalPath } from "../plans/refresh-goal-path";
-import { dueSkillFixture, skillQuestionsFixture } from "../sessions/_test-utils/session-goal";
+import {
+  daysAgo,
+  dueSkillFixture,
+  skillQuestionsFixture,
+} from "../sessions/_test-utils/session-goal";
 import { readBlockPayload } from "../sessions/block-payload";
-import { PATH_NOW, listItems, pathGoalFixture, pick, settleItems } from "./_test-utils/path-goal";
+import {
+  PATH_NOW,
+  PATH_ZONE,
+  listItems,
+  pathGoalFixture,
+  pick,
+  settleItems,
+} from "./_test-utils/path-goal";
 import { playBlock, playLesson, readNext, startedStop } from "./_test-utils/play-stop";
+import { skipStop } from "./skip-stop";
 
 const REVIEW_KEY = "review:2026-09-30";
 const LAW = "Law";
@@ -106,10 +122,137 @@ describe("the topics an exam's path puts off as known", () => {
     expect(firstOf(after)).toBeLessThan(firstOf(before));
   });
 
+  it("are any of them for a learner who never said, until a subject's first miss", async () => {
+    freezeClock(PATH_NOW);
+
+    const { goal, items, plan, skills } = await pathGoalFixture({
+      chapters: [LAW, LAW, MATH, MATH].map((area, index) => ({
+        area,
+        lessons: 4,
+        title: `${area} ${index}`,
+      })),
+      goal: { kind: "exam" },
+    });
+
+    const [acts, bidding, percentages, interest] = skills.map(({ id }) => id);
+    const opened = pick(items, 0).skillId;
+
+    const listChecks = async () => {
+      await refreshGoalPath({ goalId: goal.id });
+      const saved = foundRow(await db.query.plans.findFirst({ where: { id: plan.id } }));
+      return new Set(parsePlanSettings(saved.settings).reviewChecks);
+    };
+
+    await settleItems({ ids: [pick(items, 0).id] });
+    const ahead = new Set([acts, bidding, percentages, interest]);
+    ahead.delete(opened ?? "");
+
+    await expect(listChecks()).resolves.toStrictEqual(ahead);
+
+    const missed = opened === bidding ? acts : bidding;
+    const [question] = await skillQuestionsFixture(missed ?? "", 1);
+
+    await attemptFixture({
+      answeredAt: daysAgo(1),
+      evidence: "independent",
+      isCorrect: false,
+      itemId: question?.id,
+      skillId: missed,
+      userId: goal.userId,
+    });
+
+    await expect(listChecks()).resolves.toStrictEqual(
+      new Set([percentages, interest].filter((id) => id !== opened)),
+    );
+  });
+
   it("gets a question written for each that has none to check it with", async () => {
     const { goal, law } = await knowsLawFixture();
     const request = await requestClaimQuestionsFor({ goalId: goal.id, userId: goal.userId });
 
     expect(new Set(request.status === "start" ? request.skillIds : [])).toStrictEqual(new Set(law));
+  });
+});
+
+/** Their next lesson is on interest, which `right` answers from before the plan taught it say they know. */
+async function answeredInterest(right: number) {
+  freezeClock(PATH_NOW);
+
+  const fixture = await pathGoalFixture({
+    chapters: ["Interest", "Ratios"].map((title) => ({ area: MATH, lessons: 4, title })),
+    goal: { kind: "exam" },
+  });
+
+  const { goal, plan, skills } = fixture;
+  const interest = pick(skills, 0);
+  const questions = await lowGuessOrderItems(interest.id);
+
+  await Promise.all(
+    questions.map(({ item }, index) =>
+      attemptFixture({
+        answeredAt: daysAgo(1),
+        evidence: "independent",
+        isCorrect: index < right,
+        itemId: item.id,
+        skillId: interest.id,
+        userId: goal.userId,
+      }),
+    ),
+  );
+
+  await db
+    .update(tables.plans)
+    .set({ settings: { knownTopics: [interest.id] } })
+    .where(eq(tables.plans.id, plan.id));
+
+  const own = fixture.items.filter(
+    ({ kind, skillId }) => kind === "lesson" && skillId === interest.id,
+  );
+
+  const stopKey = `lesson:${pick(own, 0).lessonId}`;
+
+  return {
+    ...fixture,
+    interest,
+    skipTopic: () => skipStop({ goalId: goal.id, scope: "topic", stopKey, timeZone: PATH_ZONE }),
+    stopKey,
+  };
+}
+
+describe("a topic an exam's learner has shown they know", () => {
+  it("is offered whole on its next lesson, and skipping it counts its lessons as known until an undo", async () => {
+    const { goal, interest, plan, skipTopic, stopKey } = await answeredInterest(3);
+    const offered = (await readNext(goal.id)).block.stops.map((stop) => stop.canSkipTopic ?? false);
+
+    expect(offered).toContain(true);
+
+    await expect(skipTopic()).resolves.toMatchObject({ status: "skipped", story: null });
+
+    const statuses = async () => {
+      const items = await listItems(plan.id);
+
+      return items.flatMap(({ kind, skillId, status }) =>
+        kind === "lesson" && skillId === interest.id ? [status] : [],
+      );
+    };
+
+    await expect(statuses()).resolves.toStrictEqual([
+      "testedOut",
+      "testedOut",
+      "testedOut",
+      "testedOut",
+    ]);
+
+    await expect(skipTopic()).resolves.toMatchObject({ status: "changed" });
+
+    await addBackToPlan({ goalId: goal.id, key: stopKey, scope: "topic" });
+
+    await expect(statuses()).resolves.toStrictEqual(["todo", "todo", "todo", "todo"]);
+  });
+
+  it("stays when a miss came after the screen that offered it", async () => {
+    const { skipTopic } = await answeredInterest(2);
+
+    await expect(skipTopic()).resolves.toMatchObject({ status: "changed" });
   });
 });

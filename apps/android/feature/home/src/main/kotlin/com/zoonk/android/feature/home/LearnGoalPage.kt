@@ -211,7 +211,9 @@ fun LearnGoalPage(
                 canStart = { idle() && viewModel.pending == null },
                 start = { stop, tap -> if (idle()) viewModel.start(model, stop, tap) },
                 skip = { stop ->
-                    if (idle() && viewModel.pending == null) skips.skip(stop.ref(model.goalId), stop.kind, StopSkipSurface.Learn(learn))
+                    if (idle() && viewModel.pending == null) {
+                        skips.skip(stop.ref(model.goalId), stop.kind, StopSkipSurface.Learn(learn), topic = stop.canSkipTopic)
+                    }
                 },
                 openMission = { opens ->
                     if (opens is MissionOpens.Stop) {

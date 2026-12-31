@@ -113,15 +113,20 @@ async function toLessonStops({
     }),
   ]);
 
+  const known = new Set(facts.settings.knownTopics);
+
   return Promise.all(
     lessons.map(async (item) => {
-      const { key, lessonId, status, title } = item;
+      const { key, lessonId, skillId, status, title } = item;
       const open = status === "todo" || status === "skipped";
       const block = lessonId && open ? findLessonBlock(facts.active, item) : null;
+      const canSkip = canSkipLesson({ item, items: facts.items });
 
       return toLessonStop({
         block,
-        canSkip: canSkipLesson({ item, items: facts.items }),
+        canSkip,
+        canSkipTopic:
+          canSkip && !block && status === "todo" && skillId !== null && known.has(skillId),
         hold: (lessonId && holds.get(lessonId)) || null,
         item,
         key,

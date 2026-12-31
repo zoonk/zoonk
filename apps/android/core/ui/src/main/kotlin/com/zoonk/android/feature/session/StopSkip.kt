@@ -56,18 +56,26 @@ data class SkippedStop(
     val story: AppRoute?,
 )
 
+/** A lesson this visit skipped, alone or with everything left on its [topic]. */
+data class SkippedLesson(
+    val stop: StopRef,
+    val topic: Boolean,
+)
+
 /**
- * Main's `useOfferUndo`: "Lesson skipped" with Undo, which brings the lesson back from the Plan's "Skipped". It runs on the
- * app's scope, so it stays while the learner lands on Learn or the block's story, as main's toast does.
+ * Main's `useOfferUndo`: "Lesson skipped" with Undo, which brings what left the path back from the Plan's "Skipped". It runs
+ * on the app's scope, so it stays while the learner lands on Learn or the block's story, as main's toast does.
  */
 class SkipUndo(
     private val app: AppContainer,
 ) {
-    fun offer(stop: StopRef) {
+    fun offer(skipped: SkippedLesson) {
+        val (stop, topic) = skipped
         app.scope.launch {
-            val answer = app.snackbars.showForResult(R.string.learn_lesson_skipped, R.string.plan_undo)
+            val message = if (topic) R.string.learn_topic_skipped else R.string.learn_lesson_skipped
+            val answer = app.snackbars.showForResult(message, R.string.plan_undo)
             if (answer != SnackbarResult.ActionPerformed) return@launch
-            if (app.plans.addBack(stop.goalId, stop.key) is MutationResult.Failed) app.snackbars.show(R.string.learn_save_failed)
+            if (app.plans.addBack(stop.goalId, stop.key, topic) is MutationResult.Failed) app.snackbars.show(R.string.learn_save_failed)
         }
     }
 }
@@ -84,8 +92,8 @@ class StopSkipViewModel(
     val visit = Visit()
     val skipped = visit.outcome<SkippedStop>()
 
-    /** A lesson this visit skipped, which can come back with one tap. */
-    val undoable = visit.outcome<StopRef>()
+    /** What this visit skipped, which can come back with one tap. */
+    val undoable = visit.outcome<SkippedLesson>()
     val failed = visit.outcome<Unit>()
     var busy by mutableStateOf(false)
         private set
@@ -94,6 +102,7 @@ class StopSkipViewModel(
         stop: StopRef,
         kind: StopKind,
         surface: StopSkipSurface,
+        topic: Boolean = false,
     ) {
         if (busy) return
         val started = visit.number
@@ -103,11 +112,11 @@ class StopSkipViewModel(
         viewModelScope.launch {
             try {
                 if (!prepare() || started != visit.number) return@launch
-                when (val result = stops.skip(stop)) {
+                when (val result = stops.skip(stop, topic)) {
                     is MutationResult.Done -> {
                         val answer = result.value
                         if (answer.skipped) analytics.track(AnalyticsEvent.StudyBlockSkipped(kind.blockKind, surface.value))
-                        if (answer.skipped && kind == StopKind.Lesson) undoable.send(started, stop)
+                        if (answer.skipped && kind == StopKind.Lesson) undoable.send(started, SkippedLesson(stop, topic))
                         val story = answer.story?.takeIf { it.beats.isNotEmpty() && started == visit.number }
                         skipped.send(started, SkippedStop(answer.next, story?.let { stops.tell(stop.goalId, it) }))
                         // Only Learn draws its cover from a separate read. A failed refresh keeps the old cover.
@@ -145,7 +154,7 @@ fun StopSkipVisit(
 ) {
     VisitOf(model.visit)
     ActOn(model.failed) { snackbars.show(R.string.learn_save_failed) }
-    ActOn(model.undoable) { stop -> model.undo?.offer(stop) }
+    ActOn(model.undoable) { skipped -> model.undo?.offer(skipped) }
 }
 
 /** A task's own way to skip its stop, the one [select] finds: back to Learn, or to the story of the block it ended. */

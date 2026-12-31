@@ -2,6 +2,10 @@
 <resources>
     <!-- The Plan's section listing an exam's subjects. -->
     <string name="goalcontent_subjects">Subjects</string>
+    <!-- Title over an exam's subjects: each row says what share of the exam it counts for, and its bar is that long. -->
+    <string name="goalcontent_subjects_worth">What each subject is worth</string>
+    <!-- Read aloud on an exam's subject, after how much of the exam it's worth: how ready the learner is in it, as a percent. -->
+    <string name="goalcontent_subject_preparation">Your preparation: %1$s</string>
     <!-- The Plan's section listing the plan's modules. -->
     <string name="goalcontent_modules">Modules</string>
     <plurals name="goalcontent_topic_count">

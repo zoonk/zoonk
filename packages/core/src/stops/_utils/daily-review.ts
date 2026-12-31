@@ -5,7 +5,7 @@ import { loadSkillsToConfirm } from "../../learner/_utils/load-skill-claims";
 import { MINUTES_PER_REVIEW } from "../../learner/review-load";
 import { getGoalField } from "../../library/items/item-field";
 import { loadQuestionBank } from "../../library/items/load-question-bank";
-import { listReviewChecks, listUntaughtTopics } from "../../plans/path/review-checks";
+import { listReviewChecks, listUntaughtTopics } from "../../plans/path/known-topics";
 import { type BuiltPlaySet } from "../../playing/build-play-set";
 import { loadClaimCapsules } from "../../sessions/_utils/claim-capsules";
 import {
@@ -166,7 +166,7 @@ async function chooseReview(
 
   const found = await loadClaimCapsules({
     ...audience,
-    claimSkillIds: listReviewChecks({ claims: claimSkillIds, settings: facts.settings }),
+    claimSkillIds: listReviewChecks({ claims: claimSkillIds, ...facts }),
     recordingReview: {
       skillIds: kept.filter((id) => audience.listeningSkillIds.has(id)),
       todayStart: horizon.todayStart,

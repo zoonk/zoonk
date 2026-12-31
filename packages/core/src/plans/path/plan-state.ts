@@ -155,6 +155,8 @@ const chapterMoveSchema = z.object({
 const easyRoundSchema = z.object({ id: z.string() });
 
 const planSettingsSchema = z.object({
+  /** The exam topics its past papers ask a lot. Absent unless there are any. */
+  askedOften: z.array(z.string()).optional(),
   baseChoices: z.array(baseChoiceSchema).default([]),
   chapterLessons: z
     .array(
@@ -177,6 +179,8 @@ const planSettingsSchema = z.object({
   focusAreas: z.array(z.string()).default([]),
   focusParts: z.array(focusPartSchema).default([]),
   fullCourse: z.boolean().default(false),
+  /** The exam topics on the path whose learner has shown they know them. Absent unless there are any. */
+  knownTopics: z.array(z.string()).optional(),
   lessonRedos: z.array(lessonRedoSchema).optional(),
   /** The level a language plan showed when its course's chapters were replaced, which it never shows less than. */
   levelReached: z.string().optional(),
@@ -188,7 +192,7 @@ const planSettingsSchema = z.object({
   pastBasicsAreas: z.array(z.string()).default([]),
   reducedAreas: z.array(z.string()).default([]),
   review: reviewSchema.prefault({}),
-  /** The topics an exam's next Review checks, since the path puts them off as known. Absent unless set. */
+  /** The exam topics the next Review checks, since the learner may know them already. Absent like those. */
   reviewChecks: z.array(z.string()).optional(),
   skippedActivities: z.array(z.enum(LANGUAGE_ACTIVITY_TYPES)).default([]),
   skippedAreas: z.array(z.string()).default([]),

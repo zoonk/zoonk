@@ -88,9 +88,12 @@ function useStartLabel({ kind, status }: GoalStop): string {
       });
 }
 
-/** What takes a while, or what the learner may not want now, can be passed over from here. */
+/**
+ * What takes a while, what the learner may not want now, and a topic they've shown they know can be
+ * passed over from here.
+ */
 function offersSkip(stop: GoalStop): boolean {
-  return stop.canSkip && (isLongStop(stop) || stop.kind === "review");
+  return stop.canSkip && (isLongStop(stop) || stop.kind === "review" || Boolean(stop.canSkipTopic));
 }
 
 /**
@@ -116,7 +119,7 @@ function StopCover({ stop }: { stop: GoalStop }) {
 
   const skip = useSessionAction({
     action: async () => {
-      const saved = await actions.skip(stop);
+      const saved = await actions.skip(stop, stop.canSkipTopic ? "topic" : undefined);
       setSkipped(saved);
       return saved;
     },
@@ -153,7 +156,13 @@ function StopCover({ stop }: { stop: GoalStop }) {
           size="lg"
           variant="outline"
         >
-          {t("Skip")}
+          {stop.canSkipTopic
+            ? t({
+                description:
+                  "Button beside Start on a lesson whose whole topic the learner has already shown they know: it takes all the topic's lessons off their plan.",
+                message: "Skip topic",
+              })
+            : t("Skip")}
         </Button>
       )}
 

@@ -28,6 +28,7 @@ import com.zoonk.android.feature.brands.mark
 import com.zoonk.android.feature.exam.ExamChecklist
 import com.zoonk.android.feature.exam.examDayText
 import com.zoonk.android.feature.exam.examMomentTitle
+import com.zoonk.android.feature.goalcontent.FrequencyChip
 import com.zoonk.android.feature.session.Cover
 import com.zoonk.android.feature.session.CoverAction
 import com.zoonk.android.feature.session.LearnCover
@@ -138,6 +139,7 @@ internal fun LearnStage(
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                             )
                             stage?.subject?.let { Eyebrow(it, filled = true) }
+                            if (stage?.askedOften == true) FrequencyChip()
                         }
                     }
                     AllStagesLink(all)
@@ -262,9 +264,11 @@ private fun StopCover(
                 )
             }
         }
+    // What takes a while, what the learner may not want now, and a topic they've shown they know.
     val skip =
-        if (stop.canSkip && (stop.kind.isLong || stop.kind == StopKind.Review || failed)) {
-            CoverAction(stringResource(R.string.learn_skip), { actions.skip(stop) }, skipping, busy == null)
+        if (stop.canSkip && (stop.kind.isLong || stop.kind == StopKind.Review || stop.canSkipTopic || failed)) {
+            val label = if (stop.canSkipTopic) R.string.learn_skip_topic else R.string.learn_skip
+            CoverAction(stringResource(label), { actions.skip(stop) }, skipping, busy == null)
         } else {
             null
         }

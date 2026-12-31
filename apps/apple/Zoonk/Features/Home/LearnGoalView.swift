@@ -734,7 +734,8 @@ struct LearnGoalView: View {
     let request = StopPlace(stop, goalID: view.goal.id)
     busy = .skip
     tapTask.run {
-      let result = await store.skip(request, kind: stop.kind)
+      let result = await store.skip(
+        request, kind: stop.kind, topic: stop.canSkipTopic ?? false)
       if case .done = result, !Task.isCancelled { await store.learn.load() }
       guard !Task.isCancelled else { return nil }
       busy = nil

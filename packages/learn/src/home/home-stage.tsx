@@ -10,6 +10,7 @@ import { StageLesson, StageLessons } from "../_components/stage-lessons";
 import { useStopTitle } from "../_components/stop-copy";
 import { type StopOpen } from "../_components/stop-row";
 import { canStartStop, getStopKind } from "../session/set-stops";
+import { FrequencyChip } from "../syllabus/frequency-chip";
 import { ALL_STAGES_CLASS, AllStagesLink, AllStagesWords } from "./all-stages-link";
 import { useHome } from "./home-context";
 import { HEADING_CLASS } from "./home-layout";
@@ -35,10 +36,13 @@ export function StageHeadingSkeleton() {
 
 /** What the page is about, and the way to every stage. */
 export function StageHeading({
+  askedOften = false,
   hasStages,
   subject,
   title,
 }: {
+  /** The exam's past papers ask the stage's topic a lot. */
+  askedOften?: boolean;
   /** False for a quick explanation, which has no plan behind it. */
   hasStages: boolean;
   subject?: string | null;
@@ -49,6 +53,7 @@ export function StageHeading({
       <h1 className={HEADING_NAME_CLASS}>
         {title}
         {subject && <span className={cn(CHIP_CLASS, "max-w-full")}>{subject}</span>}
+        <FrequencyChip frequency={askedOften ? "high" : null} />
       </h1>
       {hasStages && <AllStagesLink />}
     </div>

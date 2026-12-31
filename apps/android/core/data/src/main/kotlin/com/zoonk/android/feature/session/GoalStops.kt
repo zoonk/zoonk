@@ -210,7 +210,7 @@ class GoalStopStore(
             cache.request(invalidating = STARTING, explained = tooLittle) { session ->
                 refusals -= stop.goalId to stop.key
                 try {
-                    val body = GoalStopStartInput(stop.key, timeZone(), afterWriting.takeIf { it })
+                    val body = GoalStopStartInput(stopKey = stop.key, timeZone = timeZone(), afterWriting = afterWriting.takeIf { it })
                     // An API older than `view` answers `started`.
                     when (val answer = api.start(session, stop.goalId, body)) {
                         is GoalStopStart.GoalStopOpenedValue -> opened(session, answer.value.opening)
@@ -268,11 +268,16 @@ class GoalStopStore(
             result
         }
 
-    suspend fun skip(stop: StopRef): MutationResult<StopSkip> =
+    /** With [topic], everything left on the stop's topic leaves the plan, as known. */
+    suspend fun skip(
+        stop: StopRef,
+        topic: Boolean = false,
+    ): MutationResult<StopSkip> =
         cache.save {
+            val scope = if (topic) GoalStopSkipInput.Scope.TOPIC else null
             val result =
                 cache.mutate(invalidating = SKIPPING) { session ->
-                    when (val answer = api.skip(session, stop.goalId, GoalStopSkipInput(stop.key, timeZone()))) {
+                    when (val answer = api.skip(session, stop.goalId, GoalStopSkipInput(stopKey = stop.key, scope = scope, timeZone = timeZone()))) {
                         is GoalStopSkip.GoalStopSkippedValue -> StopSkip(true, answer.value.next.toView(), answer.value.story)
                         is GoalStopSkip.GoalStopChangedValue -> StopSkip(false, answer.value.next.toView(), null)
                         is GoalStopSkip.GoalStopSkipUnknownValue -> StopSkip(false, null, null)

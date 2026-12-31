@@ -208,6 +208,8 @@ struct LanguageTodayView: Decodable, Equatable, Sendable {
 struct SkippedLesson: Equatable {
   let owner: AuthenticatedSession
   let place: StopPlace
+  /// Every lesson left on its topic went with it.
+  let topic: Bool
 }
 
 struct LearnStage: Decodable, Equatable, Sendable {
@@ -215,6 +217,8 @@ struct LearnStage: Decodable, Equatable, Sendable {
   let number: Int?
   let title: String
   let subject: String?
+  /// The exam's past papers ask its topic a lot.
+  var askedOften: Bool?
   let stops: [GoalStop]
   let closer: Components.Schemas.StageCloser?
 }

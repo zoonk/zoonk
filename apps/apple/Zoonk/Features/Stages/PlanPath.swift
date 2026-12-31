@@ -629,6 +629,9 @@ struct PlanSyllabusSection: View {
     let showQuestions =
       syllabus.subjects.contains { ($0.questions ?? 0) > 0 }
       && syllabus.subjects.allSatisfy { $0.writtenPart != nil || ($0.questions ?? 0) > 0 }
+    let heaviest =
+      syllabus.worthKnown == true
+      ? syllabus.subjects.compactMap(\.displayWeight?.share).max() : nil
 
     PageSection {
       SharedExamsNote(exams: syllabus.sharedExams)
@@ -646,7 +649,7 @@ struct PlanSyllabusSection: View {
         ForEach(group.subjects) { subject in
           PageLink(route: .subject(subjectKey: subject.key)) {
             SyllabusSubjectRow(
-              subject: subject, isExam: isExam, showQuestions: showQuestions,
+              subject: subject, isExam: isExam, heaviest: heaviest, showQuestions: showQuestions,
               sharedExams: syllabus.sharedExams(of: subject),
               width: $rowWidth)
           }
@@ -664,11 +667,7 @@ struct PlanSyllabusSection: View {
         }
       }
     } header: {
-      SectionTitle(
-        isExam
-          ? Text("Subjects", tableName: "Plan", comment: "Section of an exam's subjects")
-          : Text("Modules", tableName: "Plan", comment: "Section of a plan's modules")
-      ) {
+      SectionTitle(title(isExam: isExam)) {
         // An exam's bar is one fill, which needs no key.
         if !isExam {
           CoverageLegend()
@@ -679,6 +678,20 @@ struct PlanSyllabusSection: View {
         SyllabusSources(syllabus: syllabus)
       }
     }
+  }
+
+  private func title(isExam: Bool) -> Text {
+    if !isExam {
+      return Text("Modules", tableName: "Plan", comment: "Section of a plan's modules")
+    }
+
+    return syllabus.worthKnown == true
+      ? Text(
+        "What each subject is worth", tableName: "Plan",
+        comment:
+          "Title over an exam's subjects: each row says what share of the exam it counts for, and its bar is that long."
+      )
+      : Text("Subjects", tableName: "Plan", comment: "Section of an exam's subjects")
   }
 }
 
@@ -761,6 +774,8 @@ struct SyllabusSubjectRow: View {
 
   let subject: SyllabusSubject
   let isExam: Bool
+  /// The largest share of the exam a subject has, once the exam says what each is worth.
+  var heaviest: Double?
   var showQuestions = false
   var sharedExams: [GoalSyllabus.SharedExam] = []
   /// The row's own width, which its section's headings follow.
@@ -786,12 +801,27 @@ struct SyllabusSubjectRow: View {
       dynamicTypeSize: dynamicTypeSize, legibility: legibility)
   }
 
+  /// How much of the exam the subject counts for, once the exam says so.
+  private var worth: Double? {
+    guard heaviest != nil, let weight = subject.displayWeight, weight.percent > 0 else {
+      return nil
+    }
+
+    return Double(weight.percent) / 100
+  }
+
+  /// Its bar is as long as what it's worth.
+  private var showsWorth: Bool { worth != nil && subject.notPlannedReason == nil }
+
   var body: some View {
     let share = isExam ? (subject.preparation ?? 0) : subject.lessonShare
     // The exam doesn't test its optional study, so its row counts lessons where others measure.
     let measured =
-      subject.notPlannedReason == nil && !subject.isExtra && (!isExam || subject.preparation != nil)
-    let shownShare = subject.isExtra ? nil : (measured ? share : subject.preparation)
+      showsWorth
+      || (subject.notPlannedReason == nil && !subject.isExtra
+        && (!isExam || subject.preparation != nil))
+    let shownShare =
+      subject.isExtra || showsWorth ? nil : (measured ? share : subject.preparation)
     let shareWidth = Self.shareWidth(dynamicTypeSize: dynamicTypeSize, legibility: legibilityWeight)
 
     RowLayout {
@@ -864,7 +894,9 @@ struct SyllabusSubjectRow: View {
   /// Main's subject bar: an exam's preparation, else the lessons studied and those already known.
   @ViewBuilder private var bar: some View {
     Group {
-      if isExam {
+      if showsWorth, let heaviest, let weight = subject.displayWeight {
+        worthBar(length: weight.share / heaviest)
+      } else if isExam {
         Meter(value: subject.preparation ?? 0, fill: .success)
           .accessibilityHidden(true)
       } else {
@@ -874,16 +906,43 @@ struct SyllabusSubjectRow: View {
     .layoutPart(.note, words: false)
   }
 
-  /// Its name, the other exams that share it, and why it isn't in the plan.
+  /// As long as what the subject is worth, and blue as far as the learner is ready in it.
+  private func worthBar(length: Double) -> some View {
+    let preparation = subject.preparation ?? 0
+
+    return GeometryReader { column in
+      Meter(value: preparation, fill: .success)
+        .frame(width: max(6, column.size.width * length))
+    }
+    .frame(height: 6)
+    .accessibilityElement()
+    .accessibilityLabel(
+      Text(
+        "Your preparation: \(preparation.formatted(.share()))", tableName: "Plan",
+        comment:
+          "Read aloud on an exam's subject, after how much of the exam it's worth: how ready the learner is in it, as a percent."
+      ))
+  }
+
+  /// Its name, what it's worth, the other exams that share it, and why it isn't in the plan.
   private var name: some View {
     VStack(alignment: .leading, spacing: 2) {
-      Text(subject.shortName)
-        .typeStyle(.rowTitle)
-        .foregroundStyle(
-          subject.notPlannedReason == nil ? Color(.foreground) : .mutedForeground
-        )
-        .layoutPart(.label, text: Text(subject.shortName))
-        .wholeWords(subject.shortName, in: .rowTitle)
+      HStack(alignment: .firstTextBaseline, spacing: 8) {
+        Text(subject.shortName)
+          .typeStyle(.rowTitle)
+          .foregroundStyle(
+            subject.notPlannedReason == nil ? Color(.foreground) : .mutedForeground
+          )
+          .layoutPart(.label, text: Text(subject.shortName))
+          .wholeWords(subject.shortName, in: .rowTitle)
+
+        if let worth {
+          Text(worth, format: .share())
+            .typeStyle(.data)
+            .foregroundStyle(.mutedForeground)
+            .fixedSize()
+        }
+      }
 
       AlsoInExams(exams: sharedExams)
     }

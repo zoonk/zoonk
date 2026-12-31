@@ -41716,6 +41716,14 @@
       "GoalStopSkipInput": {
         "type": "object",
         "properties": {
+          "scope": {
+            "description": "`topic`: every lesson left on the topic a lesson is about, which then count as known. Accepted while the stop's `canSkipTopic` is true, and `changed` otherwise. Leave it out to skip the one stop",
+            "type": "string",
+            "enum": [
+              "stop",
+              "topic"
+            ]
+          },
           "stopKey": {
             "type": "string",
             "minLength": 1,
@@ -41734,6 +41742,10 @@
       "GoalStopStartInput": {
         "type": "object",
         "properties": {
+          "afterWriting": {
+            "description": "True once the run a `202` named has ended, whether or not it wrote everything: the stop then starts with the questions there are, when they're enough",
+            "type": "boolean"
+          },
           "stopKey": {
             "type": "string",
             "minLength": 1,
@@ -41742,10 +41754,6 @@
           "timeZone": {
             "description": "Starting a stop saves the device's IANA time zone unless study has already started in the goal's day.",
             "type": "string"
-          },
-          "afterWriting": {
-            "description": "True once the run a `202` named has ended, whether or not it wrote everything: the stop then starts with the questions there are, when they're enough",
-            "type": "boolean"
           }
         },
         "required": [
@@ -41761,6 +41769,13 @@
             "minLength": 1,
             "maxLength": 200,
             "description": "A row of the plan's `skipped`, or one lesson of a row's `items`"
+          },
+          "scope": {
+            "description": "Undoes a stop skipped with the same `scope`: `key` is that stop's, and every lesson left out of its topic comes back",
+            "type": "string",
+            "enum": [
+              "topic"
+            ]
           }
         },
         "required": [
@@ -85463,6 +85478,10 @@
             "type": "boolean",
             "description": "Whether `POST /goals/{goalId}/stop-skips` accepts it. False once it's over, for lessons not outlined yet, and for the plan's only lesson, which it keeps"
           },
+          "canSkipTopic": {
+            "description": "True on a lesson not started yet whose topic the learner has already shown they know, by answers too often right to be luck: `POST /goals/{goalId}/stop-skips` with `scope: \"topic\"` takes the topic's lessons off the plan. Absent on every other stop",
+            "type": "boolean"
+          },
           "characterName": {
             "nullable": true,
             "description": "A call's: who the learner talks to, once its situation is written. Null for every other stop, and until then",
@@ -85740,6 +85759,10 @@
           "canSkip": {
             "type": "boolean",
             "description": "Whether `POST /goals/{goalId}/stop-skips` accepts it. False once it's over, for lessons not outlined yet, and for the plan's only lesson, which it keeps"
+          },
+          "canSkipTopic": {
+            "description": "True on a lesson not started yet whose topic the learner has already shown they know, by answers too often right to be luck: `POST /goals/{goalId}/stop-skips` with `scope: \"topic\"` takes the topic's lessons off the plan. Absent on every other stop",
+            "type": "boolean"
           },
           "characterName": {
             "nullable": true,
@@ -93642,6 +93665,10 @@
             "type": "boolean",
             "description": "The plan says which skills teach which topic, so topics have a status"
           },
+          "worthKnown": {
+            "description": "The notice says what each of its subjects counts, so each one's `displayWeight` is what it's worth on the exam, and `subjects` come heaviest first inside each of the notice's groups",
+            "type": "boolean"
+          },
           "writtenPractice": {
             "nullable": true,
             "description": "When the exam's written tests are practiced and the details of each written section. Null for goals without written tests",
@@ -95035,6 +95062,10 @@
       "GoalStageRow": {
         "type": "object",
         "properties": {
+          "askedOften": {
+            "description": "True when the exam's own past papers ask its topic a lot. Absent on every other stage, and where they ask every topic as much",
+            "type": "boolean"
+          },
           "lessonsDone": {
             "type": "integer",
             "minimum": 0,
@@ -95184,6 +95215,10 @@
       "GoalStage": {
         "type": "object",
         "properties": {
+          "askedOften": {
+            "description": "True when the exam's own past papers ask its topic a lot. Absent on every other stage, and where they ask every topic as much",
+            "type": "boolean"
+          },
           "lessonsDone": {
             "type": "integer",
             "minimum": 0,

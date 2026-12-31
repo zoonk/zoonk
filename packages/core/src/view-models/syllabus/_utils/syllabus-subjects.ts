@@ -111,7 +111,31 @@ function foldPartsIntoSubjects(drafts: readonly SubjectDraft[]): SubjectDraft[] 
     );
 }
 
-/** Preserves notice order and appends outside areas; selected options stay within their parent subject. */
+/** Whether the notice says what each of its subjects counts, so they can be told apart by it. */
+export function statesEveryWeight(drafts: readonly SubjectDraft[]): boolean {
+  const weights = drafts.flatMap(({ source, weight }) => (source === "notice" ? [weight] : []));
+
+  return (
+    weights.length > 1 &&
+    weights.every((weight) => weight !== null) &&
+    weights.some((weight) => weight > 0)
+  );
+}
+
+/** Heaviest first inside each of the notice's groups, which keep their order. */
+function orderByWeight(drafts: readonly SubjectDraft[]): SubjectDraft[] {
+  const groups = [...new Set(drafts.map((draft) => draft.group))];
+
+  return drafts.toSorted(
+    (a, b) =>
+      groups.indexOf(a.group) - groups.indexOf(b.group) || (b.weight ?? 0) - (a.weight ?? 0),
+  );
+}
+
+/**
+ * Orders the notice's subjects by what they count once it says so, or keeps its order, and appends
+ * outside areas; selected options stay within their parent subject.
+ */
 export function draftSubjects({
   areas: taught,
   notice,
@@ -137,30 +161,29 @@ export function draftSubjects({
 
   const label = subjectLabels({ areas, matches: named, subjects });
 
-  const fromNotice = orderByQuestions(
-    foldPartsIntoSubjects(
-      subjects.map((subject, index) => ({
-        areas: areas.filter((area) => matches.get(area) === index),
-        frequencySource: subject.frequencySource ?? null,
-        group: subject.group,
-        matrix: subject.matrix,
-        name: subject.name,
-        noticeShortName: label(subject.name),
-        partAreas: areas.filter((area) => parts.get(area) === index),
-        partOf: subject.partOf ?? null,
-        qualifyingParts: subject.qualifyingParts,
-        questions: subject.questions,
-        share: subject.share,
-        source: "notice" as const,
-        topicFrequency: subject.topicFrequency,
-        topicHeadings: subject.topicHeadings,
-        topics: subject.topics,
-        weight: subject.weight ?? subject.share,
-        writtenSections: subject.writtenSections,
-      })),
-    ),
+  const folded = foldPartsIntoSubjects(
+    subjects.map((subject, index) => ({
+      areas: areas.filter((area) => matches.get(area) === index),
+      frequencySource: subject.frequencySource ?? null,
+      group: subject.group,
+      matrix: subject.matrix,
+      name: subject.name,
+      noticeShortName: label(subject.name),
+      partAreas: areas.filter((area) => parts.get(area) === index),
+      partOf: subject.partOf ?? null,
+      qualifyingParts: subject.qualifyingParts,
+      questions: subject.questions,
+      share: subject.share,
+      source: "notice" as const,
+      topicFrequency: subject.topicFrequency,
+      topicHeadings: subject.topicHeadings,
+      topics: subject.topics,
+      weight: subject.weight ?? subject.share,
+      writtenSections: subject.writtenSections,
+    })),
   );
 
+  const fromNotice = statesEveryWeight(folded) ? orderByWeight(folded) : orderByQuestions(folded);
   const extras = areas.filter((area) => !matches.has(area)).map((area) => toModule(area));
 
   return { drafts: [...fromNotice, ...extras], kind: "notice" };

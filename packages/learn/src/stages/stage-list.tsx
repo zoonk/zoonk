@@ -18,6 +18,7 @@ import {
 } from "../_components/list-group";
 import { DoneMark } from "../_components/status-mark";
 import { useStopTitle } from "../_components/stop-copy";
+import { FrequencyChip } from "../syllabus/frequency-chip";
 import { CloserMark, Line, StageMark } from "./stage-marks";
 import { usePathStageName, usePathStagesName } from "./stage-name";
 import { type StagePlace, type StageRow } from "./stage-rows";
@@ -87,6 +88,9 @@ function StageContent({
   const stagesName = usePathStagesName();
   const isDone = stage.state === "done";
   const isRun = stage.lastNumber > stage.number;
+  const subject = showSubject ? stage.subject : null;
+  // It says what a stage ahead is worth, which one that's over no longer needs to.
+  const askedOften = stage.askedOften === true && !isDone;
 
   const name = isRun
     ? stagesName({ first: stage.number, last: stage.lastNumber })
@@ -100,7 +104,12 @@ function StageContent({
             <span className="sr-only">{`${name}, `}</span>
             {stage.title}
           </RowTitle>
-          {showSubject && stage.subject && <ListRowDescription>{stage.subject}</ListRowDescription>}
+          {(subject || askedOften) && (
+            <ListRowDescription className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              {subject}
+              <FrequencyChip frequency={askedOften ? "high" : null} />
+            </ListRowDescription>
+          )}
         </ListRowContent>
 
         {isHere && (

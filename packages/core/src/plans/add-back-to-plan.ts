@@ -10,9 +10,11 @@ import { commitPath } from "./path/commit-path";
 import { computePath } from "./path/compute-path";
 import { applyPathEdit } from "./path/edit-path";
 import { loadSkippedEntries } from "./path/load-skipped-entries";
+import { type PathItem } from "./path/path-item";
 import { hasCurrentPath } from "./path/path-key";
 import { type PlanState } from "./path/plan-state";
-import { type AddBack } from "./path/skipped-rows";
+import { type AddBack, isLeftOut } from "./path/skipped-rows";
+import { type PlanAddition } from "./plan-addition-contract";
 import { withPlanRetry } from "./plan-conflict";
 import { type PlanOperation } from "./plan-contract";
 import { refreshGoalPath } from "./refresh-goal-path";
@@ -23,15 +25,35 @@ type AddBackResult =
   | { status: "notFound" }
   | { status: "unauthorized" };
 
+/** Every lesson left out of the topic that the lesson with `key` is about. */
+function findTopicAddBack({
+  items,
+  key,
+}: {
+  items: readonly PathItem[];
+  key: string;
+}): AddBack | null {
+  const skillId = items.find((item) => item.key === key)?.skillId;
+
+  const itemKeys = items.flatMap((item) =>
+    skillId && item.skillId === skillId && isLeftOut(item) ? [item.key] : [],
+  );
+
+  return itemKeys.length > 0 ? { itemKeys, kind: "items" } : null;
+}
+
 async function findAddBack({
   context,
   key,
-}: {
-  context: PlanContext;
-  key: string;
-}): Promise<AddBack | null> {
+  scope,
+}: PlanAddition & { context: PlanContext }): Promise<AddBack | null> {
   const { goal, state } = context;
   const items = context.items.flatMap((item) => readPathItem(item) ?? []);
+
+  if (scope === "topic") {
+    return findTopicAddBack({ items, key });
+  }
+
   const { graph, settings } = state;
   const entries = await loadSkippedEntries({ goal, graph, items, settings });
   const row = entries.find((entry) => entry.row.key === key);
@@ -212,7 +234,7 @@ async function findSavedPlan(goalId: string): Promise<OwnedPlan> {
  * Brings back one row of what the signed-in learner's plan leaves out, or one lesson of it. A key
  * that is no longer left out changes nothing, so the same request twice adds it once.
  */
-export function addBackToPlan(request: { goalId: string; key: string }) {
+export function addBackToPlan(request: PlanAddition & { goalId: string }) {
   return withOnboardingMissions({
     done: ["applied"],
     goalId: request.goalId,
@@ -222,11 +244,8 @@ export function addBackToPlan(request: { goalId: string; key: string }) {
 
 async function addBackToOwnPlan({
   goalId,
-  key,
-}: {
-  goalId: string;
-  key: string;
-}): Promise<AddBackResult> {
+  ...addition
+}: PlanAddition & { goalId: string }): Promise<AddBackResult> {
   return withPlanRetry(async () => {
     const owned = await findSavedPlan(goalId);
 
@@ -235,7 +254,7 @@ async function addBackToOwnPlan({
     }
 
     const { context } = owned;
-    const addBack = await findAddBack({ context, key });
+    const addBack = await findAddBack({ ...addition, context });
     return addBack ? applyAddBack({ addBack, context }) : { status: "applied" };
   });
 }

@@ -14,6 +14,7 @@ import {
   findWrittenPart,
   getShortName,
   listAreas,
+  statesEveryWeight,
   toKeys,
 } from "./syllabus-subjects";
 import {
@@ -258,6 +259,7 @@ export function buildSyllabus(
     subjects,
     topicCount: subjects.reduce((sum, subject) => sum + subject.topics.length, 0),
     topicsMapped: mapped,
+    worthKnown: statesEveryWeight(subjectsInScope),
     writtenPractice: input.writtenPractice ?? null,
   };
 }

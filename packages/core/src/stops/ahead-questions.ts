@@ -12,7 +12,7 @@ import { loadSkillsToConfirm } from "../learner/_utils/load-skill-claims";
 import { findGoalFor } from "../learner/_utils/owned-goal";
 import { loadQuestionBank } from "../library/items/load-question-bank";
 import { getLearnerTier } from "../lookahead/learner-lookahead";
-import { listReviewChecks, listUntaughtTopics } from "../plans/path/review-checks";
+import { listReviewChecks, listUntaughtTopics } from "../plans/path/known-topics";
 import { isReviewOff } from "../plans/path/study-choices";
 import {
   getLatelySince,
@@ -90,7 +90,7 @@ async function askForReview({
 
   // A Review asks one question on a check and no more, and those are written apart.
   const apart = new Set([
-    ...listReviewChecks({ claims, settings: facts.settings }),
+    ...listReviewChecks({ claims, ...facts }),
     ...listUntaughtTopics({ goal, items: facts.items }),
   ]);
 

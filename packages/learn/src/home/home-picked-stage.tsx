@@ -53,7 +53,12 @@ export function PickedStageView({
 
   return (
     <>
-      <StageHeading hasStages subject={view?.stage.subject} title={title} />
+      <StageHeading
+        askedOften={view?.stage.askedOften}
+        hasStages
+        subject={view?.stage.subject}
+        title={title}
+      />
       {view ? <StageRows stage={view.stage} /> : <StageRowsSkeleton />}
       <BackToStage number={road.current?.number} onReturn={onReturn} />
     </>

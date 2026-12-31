@@ -5,7 +5,7 @@ import { chapterKey } from "../path/chapter-turns";
 import { type LessonSubject, subjectsBySkill } from "../path/lesson-subject";
 import { type PathItem, isCloser } from "../path/path-item";
 import { CLOSER_STATES, findNextItem, isPathLesson } from "../path/path-stages";
-import { type PlanGraph } from "../path/plan-state";
+import { type PlanGraph, type PlanSettings } from "../path/plan-state";
 import {
   type NumberedStage,
   type Stage,
@@ -47,6 +47,8 @@ function toStageCloser({
 }
 
 export type StageCards = {
+  /** The topics an exam's past papers ask a lot. */
+  askedOften: ReadonlySet<string>;
   covers: ReadonlyMap<string, LessonCover>;
   oneStage: ReadonlySet<string>;
   subjects: ReadonlyMap<string, LessonSubject>;
@@ -58,11 +60,14 @@ export type StageCards = {
 export async function loadStageCards({
   client,
   graph,
+  settings,
   shown,
   stages,
 }: {
   client?: TransactionClient;
   graph: PlanGraph;
+  /** Only where a stage says how often the exam asks it. */
+  settings?: Pick<PlanSettings, "askedOften">;
   shown: readonly Stage<PathItem>[];
   stages: readonly Stage<PathItem>[];
 }): Promise<StageCards> {
@@ -74,6 +79,7 @@ export async function loadStageCards({
   ]);
 
   return {
+    askedOften: new Set(settings?.askedOften),
     covers,
     oneStage: listOneStageChapters(stages),
     subjects: subjectsBySkill(graph),
@@ -133,6 +139,7 @@ export function toStageView({
   const [first] = stage.lessons;
 
   return {
+    ...(cards.askedOften.has(first?.skillId ?? "") && { askedOften: true }),
     closer: toStageCloser({ closer: stage.closer, next }),
     id: stage.id,
     lessonsDone: stage.lessonsDone,
@@ -227,6 +234,7 @@ function isSameRun(last: ListedStage, stage: ListedStage): boolean {
     stage.isSettled &&
     last.row.state === stage.row.state &&
     last.row.closer === null &&
+    last.row.askedOften === stage.row.askedOften &&
     last.row.subject === stage.row.subject &&
     last.row.title === stage.row.title
   );

@@ -4,6 +4,7 @@ import { nextLevelOfferSchema } from "../goals/next-level-offer-contract";
 import { lessonIconSchema } from "../library/icons/lesson-icon-contract";
 import { pathStageSchema } from "../plans/path-stage-contract";
 import { studyNextHoldSchema } from "../sessions/next-hold-contract";
+import { examLineSchema } from "./exam-line-contract";
 import { stopKindSchema } from "./stop-kind-contract";
 
 export const stopSchema = z
@@ -24,6 +25,13 @@ export const stopSchema = z
       .meta({
         description:
           "Whether `POST /goals/{goalId}/stop-skips` accepts it. False once it's over, for lessons not outlined yet, and for the plan's only lesson, which it keeps",
+      }),
+    canSkipTopic: z
+      .boolean()
+      .optional()
+      .meta({
+        description:
+          'True on a lesson not started yet whose topic the learner has already shown they know, by answers too often right to be luck: `POST /goals/{goalId}/stop-skips` with `scope: "topic"` takes the topic\'s lessons off the plan. Absent on every other stop',
       }),
     characterName: z
       .string()
@@ -172,20 +180,6 @@ const studyBlockViewSchema = z
       .meta({ description: "Its stage's name, as `GET /learn` gives it. Null for a long task" }),
   })
   .meta({ id: "GoalBlock" });
-
-export const examLineSchema = z
-  .object({
-    daysLeft: z
-      .int()
-      .nonnegative()
-      .meta({ description: "Whole days until it, in the learner's zone; 0 on the day" }),
-    estimated: z
-      .boolean()
-      .meta({ description: "The date is the exam's likely day, not a confirmed one" }),
-    name: z.string(),
-  })
-  .nullable()
-  .meta({ description: "The goal's exam in its last 30 days; null outside them" });
 
 const currentStageSchema = pathStageSchema
   .nullable()

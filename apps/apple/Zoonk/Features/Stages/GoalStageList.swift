@@ -240,6 +240,28 @@ private struct GoalStageListRow<Notes: View>: View {
       .value, text: progress)
   }
 
+  /// It says what a stage ahead is worth, which one that's over no longer needs to.
+  private var askedOften: Bool { row.askedOften == true && row.state != .done }
+
+  /// The stage's subject, and whether the exam asks its topic a lot.
+  @ViewBuilder private var facts: some View {
+    let subject = showSubject ? row.subject : nil
+
+    if subject != nil || askedOften {
+      FlowLayout(spacing: 8, rowSpacing: 4) {
+        if let subject {
+          Text(subject).typeStyle(.meta).foregroundStyle(.mutedForeground).wholeWords(
+            subject, in: .meta
+          ).fixedSize(horizontal: false, vertical: true).layoutPart(.note, text: Text(subject))
+        }
+
+        if askedOften {
+          FrequencyChip()
+        }
+      }
+    }
+  }
+
   private var runMark: some View {
     VStack(spacing: 4) {
       Text(verbatim: String(row.number))
@@ -292,11 +314,7 @@ private struct GoalStageListRow<Notes: View>: View {
           .wholeWords(title, in: style)
           .fixedSize(horizontal: false, vertical: true)
         if stacked, here, !closer { count }
-        if !closer, showSubject, let subject = row.subject {
-          Text(subject).typeStyle(.meta).foregroundStyle(.mutedForeground).wholeWords(
-            subject, in: .meta
-          ).fixedSize(horizontal: false, vertical: true).layoutPart(.note, text: Text(subject))
-        }
+        if !closer { facts }
       }.frame(maxWidth: .infinity, alignment: .leading)
       if closer {
         if mark.done {
@@ -346,6 +364,13 @@ private struct GoalStageListRow<Notes: View>: View {
   }
 
   private func value(_ mark: StudyRoad.Mark, here: Bool, closer: Bool) -> Text {
+    let state = stateValue(mark, here: here, closer: closer)
+    let often = Text("Asked a lot", tableName: "Plan", comment: "A topic past exams asked often")
+    let states = here ? Text(verbatim: "\(state), \(often)") : often
+    return askedOften && !closer ? states : state
+  }
+
+  private func stateValue(_ mark: StudyRoad.Mark, here: Bool, closer: Bool) -> Text {
     if here {
       let current = Text("You are here", tableName: "Plan")
       return closer

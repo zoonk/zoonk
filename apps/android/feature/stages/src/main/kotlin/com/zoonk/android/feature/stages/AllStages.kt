@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -52,6 +53,7 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.goalcontent.FrequencyChip
 import com.zoonk.android.feature.session.LessonPicture
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.ButtonSize
@@ -308,6 +310,27 @@ private fun Modifier.stageTrack(
     }
 }
 
+/** Its subject, and whether the exam asks its topic a lot: what a stage ahead is worth, which one that's over no longer needs to say. */
+private fun stageFacts(
+    stage: GoalStageRow,
+    showSubject: Boolean,
+): (@Composable () -> Unit)? {
+    val subject = stage.subject?.takeIf { showSubject }
+    val askedOften = stage.askedOften == true && stage.state != StageState.DONE
+    if (subject == null && !askedOften) return null
+
+    return {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (subject != null) Text(subject)
+            if (askedOften) FrequencyChip()
+        }
+    }
+}
+
 @Composable
 private fun StageLine(
     stage: GoalStageRow,
@@ -347,7 +370,7 @@ private fun StageLine(
         highlightColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.09f),
         headlineStyle = style,
         headline = { Text(title, style = style) },
-        supporting = stage.subject?.takeIf { showSubject }?.let { { Text(it) } },
+        supporting = stageFacts(stage, showSubject),
         stateDescription =
             when {
                 current -> stringResource(R.string.catalog_you_are_here)

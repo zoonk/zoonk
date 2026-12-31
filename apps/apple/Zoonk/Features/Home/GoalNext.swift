@@ -292,6 +292,8 @@ struct GoalStop: OmittableAPIContent, Hashable, Identifiable, Sendable {
   let answeredShare: Double
   let blockId: String?
   let canSkip: Bool
+  /// The learner's answers already show they know the whole topic of a lesson they haven't started.
+  var canSkipTopic: Bool?
   /// A call's: who the learner talks to, once its situation is written.
   var characterName: String?
   /// The review they asked for when lessons felt too hard.

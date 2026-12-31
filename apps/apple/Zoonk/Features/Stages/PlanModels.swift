@@ -709,6 +709,8 @@ struct GoalSyllabus: Decodable, Equatable, Sendable {
   let topicCount: Int
   /// The plan says which skills teach which topic, so topics have a status.
   let topicsMapped: Bool
+  /// The notice says what each subject counts, so its `displayWeight` is what it's worth.
+  var worthKnown: Bool?
   /// An exam's written parts: their points, trend and past answers.
   let writtenPractice: GoalPlan.WrittenPractice?
 

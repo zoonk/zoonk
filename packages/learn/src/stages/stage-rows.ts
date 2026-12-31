@@ -2,6 +2,7 @@ import { type GoalStageRow, type StageCloser } from "@zoonk/core/plans/stage-con
 
 export type StageRow = Pick<
   GoalStageRow,
+  | "askedOften"
   | "lastNumber"
   | "lessonsDone"
   | "lessonsTotal"
