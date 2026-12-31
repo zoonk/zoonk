@@ -7,8 +7,10 @@ import { give } from "@zoonk/core/teams/giving/give";
 import { listGiveable } from "@zoonk/core/teams/giving/list-giveable";
 import { listTargets, previewGiving } from "@zoonk/core/teams/giving/preview-giving";
 import { sendToChat } from "@zoonk/core/teams/giving/send-to-chat";
+import { addPeopleFromList, readPeopleFrom } from "@zoonk/core/teams/joining/import-people";
 import { makeJoinLink } from "@zoonk/core/teams/joining/join-links";
 import { seeOffer } from "@zoonk/core/teams/money/see-offer";
+import { listPeople } from "@zoonk/core/teams/people/list-people";
 import { seeWritingCost } from "@zoonk/core/teams/trainings/see-writing-cost";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { z } from "zod";
@@ -98,4 +100,46 @@ export async function giveByLinkAction(
 
 export async function sendToChatAction(sent: Unchecked<Sent<typeof sendToChat>>) {
   return changeSent(sendToChat, sent);
+}
+
+const newNamesSchema = z.object({
+  company: z.string(),
+  people: z.array(z.object({ email: z.string(), name: z.string() })).min(1),
+});
+
+/** Brings in whoever a company's first course is for, and says who they are there. */
+export async function bringPeopleAction(
+  sent: Unchecked<z.input<typeof newNamesSchema>>,
+): Promise<TeamsAnswer<{ personIds: string[] }>> {
+  const { data } = newNamesSchema.safeParse(sent);
+
+  if (!data) {
+    return INVALID;
+  }
+
+  const { company, people } = data;
+  const text = people.map(({ email, name }) => `${name.replaceAll(/[,\n]/gu, " ")}, ${email}`);
+  const list = await readPeopleFrom({ company, list: { fileName: null, text: text.join("\n") } });
+
+  if (list.status !== "ready") {
+    return list;
+  }
+
+  const added = await addPeopleFromList({ answers: {}, company, left: [], listId: list.data.id });
+
+  if (added.status !== "ready") {
+    return added;
+  }
+
+  const there = await readTeams(listPeople, { company, input: {} });
+  const names = new Set(people.map(({ name }) => name.trim()));
+
+  return there.status === "ready"
+    ? {
+        data: {
+          personIds: there.data.people.flatMap(({ id, name }) => (names.has(name) ? [id] : [])),
+        },
+        status: "ready",
+      }
+    : there;
 }

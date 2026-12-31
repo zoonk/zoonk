@@ -16,6 +16,7 @@ import { getWorkingMoment, pickWorkingHours } from "../messages/working-hours";
 import { BY_NAME } from "../people/_utils/after-person";
 import { byName } from "../people/_utils/by-name";
 import { readToday } from "../people/_utils/read-today";
+import { shownPersonSchema } from "../people/person-look-contract";
 import { readSaidGroups, saidGroupsSchema } from "../required/_utils/said-groups";
 import { findTeachableCourse } from "../trainings/find-teachable-course";
 import { findTaughtInPerson } from "../work/find-taught-in-person";
@@ -50,7 +51,7 @@ export const listTargets = defineTeamsRead({
   output: z.object({
     everyone: z.int().nullable(),
     groups: z.array(
-      namedSchema.extend({ faces: z.array(namedSchema), people: z.int().nonnegative() }),
+      namedSchema.extend({ faces: z.array(shownPersonSchema), people: z.int().nonnegative() }),
     ),
     /** The day an email about something given now leaves, by the company's own hours. */
     toldOn: z.date(),
@@ -88,6 +89,10 @@ export const listTargets = defineTeamsRead({
     const hours = pickWorkingHours([workingHours]);
     const leavesAt = getWorkingMoment({ after: now, hours, timeZone });
 
+    const lookOf = await client.findLooks(
+      groups.flatMap(({ people }) => people.map(({ person }) => person.id)),
+    );
+
     const peopleIn = new Map(counts.map(({ count, groupId }) => [groupId, count]));
 
     return {
@@ -95,7 +100,7 @@ export const listTargets = defineTeamsRead({
       groups: groups
         .toSorted(byName)
         .map(({ id, name, people }) => ({
-          faces: people.map(({ person }) => person),
+          faces: people.map(({ person }) => ({ ...person, look: lookOf(person.id) })),
           id,
           name,
           people: peopleIn.get(id) ?? 0,

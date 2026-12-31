@@ -1,7 +1,9 @@
 import { type AskedParts } from "@/components/required/use-ask-parts";
+import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract";
 import { type DueIn } from "@zoonk/core/requirements/clocks";
 import { type give } from "@zoonk/core/teams/giving/give";
 import { type listGiveable } from "@zoonk/core/teams/giving/list-giveable";
+import { type PersonLook } from "@zoonk/core/teams/people/person-look-contract";
 import { addDays, daysBetween, toIsoDay } from "@zoonk/utils/calendar-day";
 import { type z } from "zod";
 import { type Ticked, toTicked } from "./asked-groups";
@@ -15,6 +17,8 @@ type Giveable = z.output<typeof listGiveable.output>["trainings"][number];
 export type NamedThing = {
   law?: Giveable["lawGiving"];
   minutes?: number;
+  /** Its cover, where the page knows it before the sheet reads it. */
+  picture?: LessonIcon | null;
   thing: Thing;
   title: string;
 };
@@ -37,11 +41,15 @@ export type When =
   | { kind: "none" }
   | { day: string; kind: "week" };
 
+export type PickedPerson = { id: string; look: PersonLook; name: string };
+
 export type Draft = {
   everyMonths: number | null;
   /** Teams somebody picked. `everyone` wins over them. */
   everyone: boolean;
   groupIds: readonly string[];
+  /** Whoever somebody looked up by name, beside the teams. */
+  people: readonly PickedPerson[];
   /** Which of the people a law names they are. */
   lawGroup?: string;
   showOne: boolean;
@@ -54,6 +62,7 @@ export type Draft = {
 
 const FRIDAY = 5;
 const WEEK = 7;
+const PROPOSED_DAYS = 14;
 
 export type What = Pick<NamedThing, "law" | "minutes" | "thing">;
 
@@ -64,9 +73,9 @@ export function getThisFriday({ today, toldOn }: { today: Date; toldOn: Date }):
   return isWeekend || friday < toldOn ? null : toIsoDay(friday);
 }
 
-/** A week from the day they're told. */
+/** Two weeks from the day they're told, which fits beside anybody's work. */
 export function getProposedDay(toldOn: Date): string {
-  return toIsoDay(addDays(toldOn, WEEK));
+  return toIsoDay(addDays(toldOn, PROPOSED_DAYS));
 }
 
 export function toTargets(draft: Draft, { group, people }: GiveFrom): Giving["to"] {
@@ -76,7 +85,11 @@ export function toTargets(draft: Draft, { group, people }: GiveFrom): Giving["to
 
   return draft.everyone
     ? { kind: "everyone" }
-    : { groupIds: group ? [group.id] : [...draft.groupIds], kind: "some", personIds: [] };
+    : {
+        groupIds: group ? [group.id] : [...draft.groupIds],
+        kind: "some",
+        personIds: draft.people.map(({ id }) => id),
+      };
 }
 
 export function toBy(when: When): Giving["by"] {
@@ -85,6 +98,11 @@ export function toBy(when: When): Giving["by"] {
   }
 
   return when.kind === "week" ? { day: when.day, kind: "day" } : when;
+}
+
+/** Somebody picked by name isn't a place other people join. */
+export function mayBeJoined(draft: Draft, { group, people }: GiveFrom): boolean {
+  return !people && (Boolean(group) || draft.everyone || draft.groupIds.length > 0);
 }
 
 export function toGiving(
@@ -99,8 +117,7 @@ export function toGiving(
     ticked: toTicked(draft.ticked),
     to: toTargets(draft, from),
     what: thing,
-    // Somebody picked by name isn't a place other people join.
-    whoeverJoins: !from.people && draft.whoeverJoins,
+    whoeverJoins: mayBeJoined(draft, from) && draft.whoeverJoins,
   };
 }
 
