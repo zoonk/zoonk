@@ -1,4 +1,4 @@
-import { getPiecePath } from "@/lib/library-paths";
+import { getPiecePath } from "@/lib/school-paths";
 import { type LibraryPage } from "@zoonk/core/schools/library/get-library";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header";

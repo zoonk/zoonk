@@ -1,5 +1,5 @@
-import { getClassPlanPath } from "@/lib/library-paths";
 import { readId } from "@/lib/read-query";
+import { getClassPlanPath } from "@/lib/school-paths";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { Suspense } from "react";

@@ -1,6 +1,6 @@
 "use client";
 
-import { getItemPath, getNewPlanPath, getPlanPath } from "@/lib/library-paths";
+import { getItemPath, getNewPlanPath, getPlanPath } from "@/lib/school-paths";
 import { type PlanList } from "@zoonk/core/schools/teaching/get-plan-list";
 import {
   PageSection,

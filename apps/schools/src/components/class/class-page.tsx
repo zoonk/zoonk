@@ -1,7 +1,7 @@
-import { getClassPlanPath } from "@/lib/library-paths";
 import {
   getAskPath,
   getClassPath,
+  getClassPlanPath,
   getClassWorkPath,
   getGivePath,
   getGradesPath,

@@ -1,6 +1,6 @@
 "use client";
 
-import { getTrainingLessonPath } from "@/lib/library-paths";
+import { getTrainingLessonPath } from "@/lib/school-paths";
 import { type CourseToTake, type Training } from "@zoonk/core/schools/training/get-training";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";

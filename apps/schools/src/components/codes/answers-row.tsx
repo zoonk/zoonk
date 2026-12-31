@@ -1,5 +1,5 @@
-import { getItemPath } from "@/lib/library-paths";
 import { NEW_SCHOOL_PATH } from "@/lib/new-school-path";
+import { getItemPath } from "@/lib/school-paths";
 import {
   LIST_ROW_INTERACTIVE_CLASS,
   ListGroup,

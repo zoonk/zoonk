@@ -1,7 +1,6 @@
 "use client";
 
-import { getPlanPath } from "@/lib/library-paths";
-import { getAskPlanPath, getHomeworkPath } from "@/lib/school-paths";
+import { getAskPlanPath, getHomeworkPath, getPlanPath } from "@/lib/school-paths";
 import { type SeenPlan } from "@zoonk/core/schools/teaching/see-plan";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
@@ -87,14 +86,15 @@ export function TeachClass({
       <ClassEnd
         className={className}
         exitHref={exitHref}
-        onSaved={(went) => {
-          if (went === "skipped") {
+        meeting={{ classSubjectId, day: seen.day, sessionSlot: seen.slot }}
+        onSaid={(answer) => {
+          if (answer === "noClass") {
             router.push("/today");
           } else {
             router.push(getHomeworkPath({ classId, subjectId: classSubjectId }));
           }
         }}
-        place={{ classSubjectId, day: seen.day, slot: seen.slot }}
+        takesPhotos={seen.class.letsStudentsIn}
         title={title}
       />
     );

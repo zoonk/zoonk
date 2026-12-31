@@ -1,5 +1,4 @@
-import { getItemPath, getNewPlanPath } from "@/lib/library-paths";
-import { getClassPath, getStudentPath } from "@/lib/school-paths";
+import { getClassPath, getItemPath, getNewPlanPath, getStudentPath } from "@/lib/school-paths";
 import { filterClasses, findNamedClasses } from "@zoonk/core/schools/ask/find-classes";
 import { findDay } from "@zoonk/core/schools/ask/find-day";
 import { type FoundPerson } from "@zoonk/core/schools/ask/find-people";

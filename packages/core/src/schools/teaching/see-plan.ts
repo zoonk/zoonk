@@ -4,6 +4,7 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
+import { letsStudentsIn } from "../access/grants";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
@@ -46,6 +47,8 @@ export const classSchema = z
     /** The school has our plans and lessons. Without them a class has its topic, its day and what was taught. */
     hasLessons: z.boolean(),
     languages: z.array(z.string()),
+    /** Somebody who was away can see the board's photos. */
+    letsStudentsIn: z.boolean(),
     place: z.string(),
     readsPlans: z.boolean(),
     room: z.array(roomThingSchema),
@@ -124,6 +127,7 @@ async function readPlanClass({
     gradeName: grade?.name ?? { en: key },
     hasLessons: hasLessons(school.plan),
     languages: rules.languages,
+    letsStudentsIn: letsStudentsIn(school),
     place: school.place,
     readsPlans: school.settings.readsPlans,
     room: roomSchema.parse(room).has ?? [],

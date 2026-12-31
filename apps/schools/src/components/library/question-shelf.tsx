@@ -1,4 +1,4 @@
-import { getPiecePath, getQuestionShelfPath } from "@/lib/library-paths";
+import { getPiecePath, getQuestionShelfPath } from "@/lib/school-paths";
 import { type QuestionShelf } from "@zoonk/core/schools/library/get-question-shelf";
 import { PictureCard, PictureCards } from "@zoonk/learn/_components/picture-card";
 import { useExtracted } from "next-intl";

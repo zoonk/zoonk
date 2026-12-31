@@ -4,9 +4,10 @@ import { ReadPage } from "@/components/library/page-skeleton";
 import { type ClassToUse } from "@/components/library/use-it";
 import { canUseLibrary } from "@/lib/can-open";
 import { getGradeNames } from "@/lib/grade-names";
-import { getClassPlanPath, getItemPath, getSubjectShelfPath } from "@/lib/library-paths";
+import { getSubjectShelfPath } from "@/lib/library-paths";
 import { readDay, readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
+import { getClassPlanPath, getItemPath } from "@/lib/school-paths";
 import {
   type ClassForItem,
   type LibraryPage,

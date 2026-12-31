@@ -1,6 +1,7 @@
 import "server-only";
 import { askSchool, askSchoolNow } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
+import { getTopicTitle } from "../curricula/topic-title";
 import { type Place } from "../places/find-place";
 import { type Localized } from "../places/place-schema";
 import { type Teaching, type TeachingTrack, listTeaching } from "../teaching/list-teaching";
@@ -8,6 +9,7 @@ import { type LibraryItem, type ListedItem } from "./library-contract";
 import { type SearchedItem, listOwnItem, listOwnItems } from "./list-own-items";
 import { listOwnLessons } from "./own-lessons";
 import { getSharedItem, listGradeItems } from "./shared-items";
+import { pictureOwnTopics } from "./topic-pictures";
 
 /** One subject of a grade, by what it follows at a school. */
 type Followed = Pick<TeachingTrack, "curriculum" | "gradeKey" | "schoolId" | "subjectKey">;
@@ -19,7 +21,7 @@ function pickOwnItems({
 }: {
   items: readonly SearchedItem[];
   track: Followed;
-}): ListedItem[] {
+}): (Omit<ListedItem, "picture"> & { picture: string | null })[] {
   return items
     .filter(
       (item) =>
@@ -28,15 +30,15 @@ function pickOwnItems({
         item.grades.includes(gradeKey) &&
         item.subjects.includes(subjectKey),
     )
-    .map(({ code, id, shortTitle, text }) => ({
+    .map(({ code, id, picture, shortTitle, text }) => ({
       code,
       credit: null,
       id,
       isWriting: false,
       isWritten: false,
-      picture: null,
+      picture,
       skillIds: [],
-      title: shortTitle ?? text,
+      title: getTopicTitle({ code, hidesText: false, shortTitle, text }),
     }));
 }
 
@@ -97,7 +99,10 @@ export async function listTrackItems(track: Followed): Promise<ListedItem[]> {
   }
 
   const shared = await listGradeItems({ curriculum, gradeKey, subjectKey });
-  return shared.length > 0 ? shared : pickOwnItems({ items: await readOwnItems(schoolId), track });
+
+  return shared.length > 0
+    ? shared
+    : pictureOwnTopics(pickOwnItems({ items: await readOwnItems(schoolId), track }));
 }
 
 export async function readLibraryItem({
@@ -117,8 +122,13 @@ export async function readLibraryItem({
     return answer;
   }
 
-  const item = shared ?? answer.data.item;
-  return item ? { data: item, status: "ready" } : { status: "notFound" };
+  if (shared) {
+    return { data: shared, status: "ready" };
+  }
+
+  const { item, picture } = answer.data;
+  const [own] = await pictureOwnTopics(item ? [{ ...item, picture }] : []);
+  return own ? { data: own, status: "ready" } : { status: "notFound" };
 }
 
 /** The same for an action, about one class of theirs. */

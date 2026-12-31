@@ -1,7 +1,7 @@
 import { LessonNotFound, LessonSignIn } from "@/components/lesson/lesson-stops";
 import { TeachClass } from "@/components/plan/teach-class";
-import { getTeachPath } from "@/lib/library-paths";
 import { readId } from "@/lib/read-query";
+import { getTeachPath } from "@/lib/school-paths";
 import { getPlan } from "@zoonk/core/schools/teaching/get-plan";
 import { LessonPlayerSkeleton } from "@zoonk/learner-web/lesson/lesson-player-skeleton";
 import { type Metadata } from "next";

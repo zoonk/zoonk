@@ -1,6 +1,6 @@
 "use client";
 
-import { getTeachPath } from "@/lib/library-paths";
+import { getTeachPath } from "@/lib/school-paths";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";

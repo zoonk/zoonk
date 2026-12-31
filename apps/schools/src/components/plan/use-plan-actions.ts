@@ -1,6 +1,5 @@
 "use client";
 
-import { getPlanPath } from "@/lib/library-paths";
 import {
   answerNewerPlanAction,
   answerPlanAction,
@@ -13,6 +12,7 @@ import {
   sendPlansAction,
   undoPlanAction,
 } from "@/lib/plan-actions";
+import { getPlanPath } from "@/lib/school-paths";
 import { useChange } from "@/lib/use-change";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { showSuccessToast } from "@zoonk/ui/components/toast";

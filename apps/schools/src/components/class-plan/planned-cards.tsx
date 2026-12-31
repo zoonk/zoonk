@@ -1,7 +1,7 @@
 "use client";
 
-import { getPlanPath } from "@/lib/library-paths";
 import { showNearDay } from "@/lib/school-clock";
+import { getPlanPath } from "@/lib/school-paths";
 import { type PlanList } from "@zoonk/core/schools/teaching/get-plan-list";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Door, Doors } from "../look/doors";

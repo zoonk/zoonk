@@ -1,7 +1,6 @@
 "use client";
 
-import { getNewPlanPath, getPlanPath } from "@/lib/library-paths";
-import { getClassPath } from "@/lib/school-paths";
+import { getClassPath, getNewPlanPath, getPlanPath } from "@/lib/school-paths";
 import { getSchoolSubject } from "@/lib/school-subject";
 import { type Week, type WeekClass } from "@zoonk/core/schools/teaching/get-week";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";

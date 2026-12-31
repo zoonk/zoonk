@@ -1,6 +1,7 @@
 "use client";
 
-import { type getAnotherTopicPath, getLibraryPath } from "@/lib/library-paths";
+import { type getAnotherTopicPath } from "@/lib/library-paths";
+import { getLibraryPath } from "@/lib/school-paths";
 import { useTypedQuery } from "@/lib/use-typed-query";
 import { type AppRoute } from "@zoonk/learner-web/i18n/navigation";
 import { Spinner } from "@zoonk/ui/components/spinner";

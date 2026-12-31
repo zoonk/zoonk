@@ -1,4 +1,4 @@
-import { getItemPath } from "@/lib/library-paths";
+import { getItemPath } from "@/lib/school-paths";
 import { type FoundItem } from "@zoonk/core/schools/library/find-in-library";
 import { PictureCard, PictureCards } from "@zoonk/learn/_components/picture-card";
 import { getKindPicture } from "../look/kind-stickers";

@@ -1,8 +1,7 @@
 import { SchoolOnly } from "@/components/app/school-only";
 import { ReadPage } from "@/components/library/page-skeleton";
-import { getNewPlanPath } from "@/lib/library-paths";
 import { readId } from "@/lib/read-query";
-import { getGivePracticePath } from "@/lib/school-paths";
+import { getGivePracticePath, getNewPlanPath } from "@/lib/school-paths";
 import { getPlanForSkill } from "@zoonk/core/schools/teaching/plan-for-skill";
 import { listSkillsToGive } from "@zoonk/core/schools/work/get-to-give";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";

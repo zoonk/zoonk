@@ -1,10 +1,10 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { DaysSoFar } from "@/components/class-plan/days-so-far";
 import { ReadPage } from "@/components/library/page-skeleton";
-import { getClassDaysPath, getClassPlanPath } from "@/lib/library-paths";
+import { getClassDaysPath } from "@/lib/library-paths";
 import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getDiaryPath } from "@/lib/school-paths";
+import { getClassPlanPath, getDiaryPath } from "@/lib/school-paths";
 import { getBoardPhotos } from "@zoonk/core/schools/day/get-board-photos";
 import { getClass } from "@zoonk/core/schools/day/get-day";
 import { getHasDiary } from "@zoonk/core/schools/diary/get-diary";

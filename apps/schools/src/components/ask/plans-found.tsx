@@ -1,8 +1,8 @@
 import { PlannedCards } from "@/components/class-plan/planned-cards";
 import { Door, Doors } from "@/components/look/doors";
 import { getSubjectPicture } from "@/components/look/kind-stickers";
-import { getNewPlanPath } from "@/lib/library-paths";
 import { showNearDay } from "@/lib/school-clock";
+import { getNewPlanPath } from "@/lib/school-paths";
 import { type PlansAnswer } from "@zoonk/core/schools/ask/query-answer";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";

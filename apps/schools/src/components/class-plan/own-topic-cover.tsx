@@ -1,7 +1,7 @@
 "use client";
 
-import { getPlanPath } from "@/lib/library-paths";
 import { planOwnTopicAction } from "@/lib/plan-actions";
+import { getPlanPath } from "@/lib/school-paths";
 import { useChange } from "@/lib/use-change";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";

@@ -1,7 +1,6 @@
 "use client";
 
-import { getPiecePath } from "@/lib/library-paths";
-import { getAskPlanPath } from "@/lib/school-paths";
+import { getAskPlanPath, getPiecePath } from "@/lib/school-paths";
 import { type PlanPage } from "@zoonk/core/schools/teaching/get-plan";
 import { type SeenPlan } from "@zoonk/core/schools/teaching/see-plan";
 import { ListGroup } from "@zoonk/learn/_components/list-group";

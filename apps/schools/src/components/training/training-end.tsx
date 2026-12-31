@@ -1,7 +1,7 @@
 "use client";
 
 import { SchoolLink } from "@/components/app/school-link";
-import { getTrainingLessonPath } from "@/lib/library-paths";
+import { getTrainingLessonPath } from "@/lib/school-paths";
 import { getCertificateUrl } from "@/lib/training/certificate-url";
 import { type TrainingLessonEnd } from "@/lib/training/training-requests";
 import { type TrainingLessonPage } from "@zoonk/core/schools/training/get-training";

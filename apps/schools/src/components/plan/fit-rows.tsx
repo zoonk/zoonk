@@ -1,6 +1,6 @@
 "use client";
 
-import { getPiecePath } from "@/lib/library-paths";
+import { getPiecePath } from "@/lib/school-paths";
 import { type ItemStanding } from "@zoonk/core/schools/library/get-item-standing";
 import {
   ListGroup,

@@ -1,8 +1,7 @@
 "use client";
 
 import { SchoolLink } from "@/components/app/school-link";
-import { getClassPlanPath, getNewPlanPath } from "@/lib/library-paths";
-import { getClassPath } from "@/lib/school-paths";
+import { getClassPath, getClassPlanPath, getNewPlanPath } from "@/lib/school-paths";
 import { type RoomToAsk } from "@zoonk/core/schools/room/get-room";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";

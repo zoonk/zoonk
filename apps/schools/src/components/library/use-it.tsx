@@ -1,7 +1,7 @@
 "use client";
 
-import { getPlanPath } from "@/lib/library-paths";
 import { planItemAction } from "@/lib/plan-actions";
+import { getPlanPath } from "@/lib/school-paths";
 import { useChange } from "@/lib/use-change";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import { useTodayInZone } from "@zoonk/learn/_utils/iso-date";

@@ -13,7 +13,7 @@ import { CLASS_ID, CLASS_NAME, TODAY, toId, useCast, useSchoolPlace } from "./sc
 import { useMixingClass } from "./school-mixing-class";
 
 const CLASS_DAY = "2027-03-18";
-const noop = () => {};
+const noop = () => null;
 
 /** A few codes of the reader's own curriculum, each under a title of ours. */
 function useCodes(): { found: { code: string; title: string }[]; typed: string } {
@@ -166,7 +166,7 @@ function CodeScreen({
           track,
           wait: null,
         }}
-        timeZone={null}
+        timeZone="America/Chicago"
       />
     </SchoolApp>
   );
@@ -268,6 +268,7 @@ export function ClassPlan() {
             gradeName: {},
             hasLessons: true,
             languages: [language],
+            letsStudentsIn: true,
             place: "US",
             readsPlans: false,
             room: [],

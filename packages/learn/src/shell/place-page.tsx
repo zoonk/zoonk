@@ -38,12 +38,15 @@ export function PlaceRootPage({
   account,
   action,
   children,
+  hidesTitleOnPhone = false,
   identity,
   title,
   ...page
 }: PageProps & {
   account: React.ReactNode;
   action?: React.ReactNode;
+  /** Where the tab under the page already says it, and what's first on the page needs the room. */
+  hidesTitleOnPhone?: boolean;
   identity: React.ReactNode;
   title: React.ReactNode;
 }) {
@@ -51,11 +54,13 @@ export function PlaceRootPage({
     <>
       <RootBar account={account} identity={identity} />
       <Page {...page}>
-        <PageHeader>
+        <PageHeader className={hidesTitleOnPhone ? "max-lg:sr-only" : undefined}>
           <PageHeaderContent>
             <PageTitle>{title}</PageTitle>
           </PageHeaderContent>
-          <TitleAction>{action}</TitleAction>
+          <div className={hidesTitleOnPhone ? "max-lg:hidden" : "contents"}>
+            <TitleAction>{action}</TitleAction>
+          </div>
         </PageHeader>
         {children}
       </Page>

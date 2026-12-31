@@ -1,10 +1,5 @@
-import {
-  OTHER_SUBJECTS_PATH,
-  OWN_LIBRARY_PATH,
-  getItemPath,
-  getQuestionShelfPath,
-  getSubjectShelfPath,
-} from "@/lib/library-paths";
+import { OTHER_SUBJECTS_PATH, OWN_LIBRARY_PATH, getSubjectShelfPath } from "@/lib/library-paths";
+import { getItemPath, getQuestionShelfPath } from "@/lib/school-paths";
 import { type NextForClass } from "@zoonk/core/schools/library/get-library";
 import { type LibrarySubject } from "@zoonk/core/schools/library/get-subject-shelf";
 import { readName } from "@zoonk/core/schools/places/read-name";

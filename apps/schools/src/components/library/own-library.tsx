@@ -1,5 +1,4 @@
-import { OWN_TESTS_PATH } from "@/lib/library-paths";
-import { getTestPath } from "@/lib/school-paths";
+import { OWN_TESTS_PATH, getTestPath } from "@/lib/school-paths";
 import { type OwnLibraryLesson } from "@zoonk/core/schools/library/own-library-lessons";
 import { type PlanList } from "@zoonk/core/schools/teaching/get-plan-list";
 import { type ClassTest } from "@zoonk/core/schools/tests/class-tests";

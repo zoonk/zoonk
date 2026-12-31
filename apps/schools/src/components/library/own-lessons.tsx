@@ -1,7 +1,6 @@
 "use client";
 
-import { getItemPath } from "@/lib/library-paths";
-import { getShowLessonPath } from "@/lib/school-paths";
+import { getItemPath, getShowLessonPath } from "@/lib/school-paths";
 import { askOwnLessonAgainAction } from "@/lib/teacher-file-actions";
 import { useChange } from "@/lib/use-change";
 import { useLookAgain } from "@/lib/use-look-again";

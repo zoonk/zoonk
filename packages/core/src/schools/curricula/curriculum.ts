@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { getTopicTitle } from "./topic-title";
 
 /**
  * May we show the publisher's words? `own-words` shows our short title, the code and a link;
@@ -40,6 +41,7 @@ export const curriculumItemSchema = z.strictObject({
   order: z.int().nonnegative(),
   otherCodes: z.array(z.string()),
   parent: z.string().nullable(),
+  picture: z.string().optional().describe("The library's name for the picture it wears"),
   replacedBy: z.string().nullable(),
   shortTitle: z.string().nullable().describe("Ours, so it can always be shown"),
   subjects: z.array(z.string()).describe("Subject keys of the place"),
@@ -50,12 +52,7 @@ export type CurriculumItem = z.infer<typeof curriculumItemSchema>;
 
 export type Curriculum = { framework: CurriculumFramework; items: CurriculumItem[] };
 
-type ShownItem = {
-  code: string | null;
-  link: string | null;
-  text: string | null;
-  title: string | null;
-};
+type ShownItem = { code: string | null; link: string | null; text: string | null; title: string };
 
 /** The only words of an item a screen may show, by what its license allows. */
 export function showCurriculumItem({
@@ -65,10 +62,12 @@ export function showCurriculumItem({
   framework: Pick<CurriculumFramework, "source" | "textUse">;
   item: Pick<CurriculumItem, "code" | "shortTitle" | "text">;
 }): ShownItem {
+  const hidesText = framework.textUse === "own-words";
+
   return {
     code: item.code,
     link: framework.source,
-    text: framework.textUse === "own-words" ? null : item.text,
-    title: item.shortTitle,
+    text: hidesText ? null : item.text,
+    title: getTopicTitle({ ...item, hidesText }),
   };
 }

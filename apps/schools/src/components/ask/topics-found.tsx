@@ -1,5 +1,5 @@
 import { getKindPicture } from "@/components/look/kind-stickers";
-import { getItemPath } from "@/lib/library-paths";
+import { getItemPath } from "@/lib/school-paths";
 import { type TopicsAnswer } from "@zoonk/core/schools/ask/query-answer";
 import { PictureCard, PictureCards } from "@zoonk/learn/_components/picture-card";
 import { useExtracted } from "next-intl";

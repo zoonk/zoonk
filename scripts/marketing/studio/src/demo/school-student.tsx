@@ -41,7 +41,7 @@ function StudentScreen({ day, goal }: Pick<ComponentProps<typeof StudentDay>, "d
 
   return (
     <SchoolApp at="/today" who="student">
-      <SchoolRoot person={{ buddy: BUDDY, name: student }} title={t("Today")}>
+      <SchoolRoot who="student" person={{ buddy: BUDDY, name: student }} title={t("Today")}>
         <StudentDay
           day={day}
           events={[]}
@@ -76,6 +76,7 @@ export function StudentToday() {
       minutes: null,
       opens: { assignmentId: toId(1) },
       opensOn: null,
+      picture: null,
       subject: { id: toId(1), key: subject?.key ?? "", name: subject?.name ?? {} },
       ...item,
     };

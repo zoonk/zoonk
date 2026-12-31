@@ -22,6 +22,7 @@ const NOT_LOOKED_FOR = new Set([
   "/today/families",
   "/today/late",
   "/today/not-taken",
+  "/today/waiting",
 ]);
 
 const SOURCES = [

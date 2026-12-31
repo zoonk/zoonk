@@ -1,4 +1,4 @@
-import { getClassPlanPath } from "@/lib/library-paths";
+import { getClassPlanPath } from "@/lib/school-paths";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { type PlanList } from "@zoonk/core/schools/teaching/get-plan-list";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";

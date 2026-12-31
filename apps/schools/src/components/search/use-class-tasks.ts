@@ -1,11 +1,11 @@
 import { getNewMessagePath } from "@/lib/family-paths";
-import { getClassPlanPath } from "@/lib/library-paths";
 import {
   getAskPath,
   getAttendancePath,
   getAwayPath,
   getClassKeysPath,
   getClassPath,
+  getClassPlanPath,
   getClassWorkPath,
   getDiaryPath,
   getGivePath,
