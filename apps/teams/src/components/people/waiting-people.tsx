@@ -5,6 +5,7 @@ import { usePlanSheet } from "@/components/billing/plan-sheet-context";
 import { useChange } from "@/components/use-change";
 import { approvePeopleAction, declinePeopleAction } from "@/lib/actions/company-actions";
 import { type Offer } from "@/lib/billing";
+import { type listWaitingPeople } from "@zoonk/core/teams/joining/answer-people";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
@@ -22,10 +23,10 @@ import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { UserCheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { type z } from "zod";
 import { PlanWaitsRow } from "./plan-waits-row";
-import { type Picks, type WaitingPerson, readPicks, toSame } from "./same-as";
-import { SamePersonQuestion } from "./same-person-question";
+
+type WaitingPerson = z.output<typeof listWaitingPeople.output>[number];
 
 function Decline({ company, person: { id, name } }: { company: string; person: WaitingPerson }) {
   const t = useExtracted();
@@ -58,8 +59,8 @@ function useLetIn(company: string) {
   const { change, pending } = useChange();
   const openPlan = usePlanSheet();
 
-  const letIn = (personIds: string[], picks: Picks) =>
-    change(() => approvePeopleAction(company, personIds, toSame(personIds, picks)), {
+  const letIn = (personIds: string[]) =>
+    change(() => approvePeopleAction(company, personIds), {
       onReady: (answer) => {
         if (answer.needsPlan === 0) {
           showSuccessToast(
@@ -81,15 +82,7 @@ function useLetIn(company: string) {
   return { letIn, pending };
 }
 
-function LetIn({
-  company,
-  person: { id, name },
-  picks,
-}: {
-  company: string;
-  person: WaitingPerson;
-  picks: Picks;
-}) {
+function LetIn({ company, person: { id, name } }: { company: string; person: WaitingPerson }) {
   const t = useExtracted();
   const { letIn, pending } = useLetIn(company);
 
@@ -101,7 +94,7 @@ function LetIn({
         values: { name },
       })}
       busy={pending}
-      onClick={() => letIn([id], picks)}
+      onClick={() => letIn([id])}
       variant="outline"
     >
       {t({ description: "A button. Says yes to somebody who asked to join.", message: "Let in" })}
@@ -109,9 +102,9 @@ function LetIn({
   );
 }
 
-function WaitingRow(props: { company: string; person: WaitingPerson; picks: Picks }) {
+function WaitingRow(props: { company: string; person: WaitingPerson }) {
   const formatDate = useFormatMomentDate();
-  const { askedAt, group, name } = props.person;
+  const { askedAt, email, group, name } = props.person;
 
   return (
     <ListRow>
@@ -121,8 +114,8 @@ function WaitingRow(props: { company: string; person: WaitingPerson; picks: Pick
       <ListRowBody>
         <ListRowContent>
           <ListRowTitle>{name}</ListRowTitle>
-          <ListRowDescription>
-            {[group, formatDate(askedAt)].filter(Boolean).join(", ")}
+          <ListRowDescription className="wrap-anywhere">
+            {[email, group, formatDate(askedAt)].filter(Boolean).join(", ")}
           </ListRowDescription>
         </ListRowContent>
         <span className="ms-auto flex flex-wrap items-center justify-end gap-1">
@@ -146,12 +139,6 @@ export function WaitingPeople({
 }) {
   const t = useExtracted();
   const { letIn, pending } = useLetIn(company);
-  const [said, setSaid] = useState<Picks>({});
-  const picks = readPicks(people, said);
-
-  /** One on the list is one person, so nobody else who waits is offered them too. */
-  const isFree = (listedId: string, personId: string) =>
-    people.every(({ id }) => id === personId || picks[id] !== listedId);
 
   const waitsForPlan = offer && offer.waiting > 0 && (
     <PlanWaitsRow company={company} offer={offer} />
@@ -165,36 +152,14 @@ export function WaitingPeople({
     <>
       {waitsForPlan}
       <ListGroup>
-        {people.map((person) => {
-          const maybe = person.maybe.filter(({ id }) => isFree(id, person.id));
-
-          return (
-            <div key={person.id}>
-              <WaitingRow company={company} person={person} picks={picks} />
-              {maybe.length > 0 && (
-                <SamePersonQuestion
-                  maybe={maybe}
-                  name={person.name}
-                  onPick={(picked) => setSaid({ ...said, [person.id]: picked })}
-                  picked={picks[person.id] ?? null}
-                />
-              )}
-            </div>
-          );
-        })}
+        {people.map((person) => (
+          <WaitingRow company={company} key={person.id} person={person} />
+        ))}
       </ListGroup>
       {people.length > 1 && (
         <BottomBar>
           <BottomBarActions>
-            <EnterButton
-              busy={pending}
-              onClick={() =>
-                letIn(
-                  people.map(({ id }) => id),
-                  picks,
-                )
-              }
-            >
+            <EnterButton busy={pending} onClick={() => letIn(people.map(({ id }) => id))}>
               {t("{count, plural, =2 {Let both in} other {Let all # in}}", {
                 count: people.length,
               })}

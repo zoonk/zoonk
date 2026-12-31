@@ -3,6 +3,7 @@ import { asc, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { beforeEach, describe, expect, it } from "vitest";
+import { anEmail } from "../_test-utils/an-email";
 import { makeCompany } from "../_test-utils/teams-world";
 import { readPolicyDocument } from "../trainings/policy-document";
 import { listWaitingLessons, openWaitingLessons } from "../writing/waiting-lessons";
@@ -24,7 +25,10 @@ describe("a list read twice", () => {
 
     const made = Array.from({ length: HOW_MANY }, () => randomUUID());
     ids = made.toSorted();
-    await client.insert(tables.teamsPeople).values(made.map((id) => ({ id, name: NAME })));
+
+    await client
+      .insert(tables.teamsPeople)
+      .values(made.map((id) => ({ email: anEmail(), id, name: NAME })));
 
     const group = foundRow(
       await client.insert(tables.teamsGroups).values({ name: "Shop" }).returning(),

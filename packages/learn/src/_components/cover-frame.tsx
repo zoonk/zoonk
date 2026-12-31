@@ -4,10 +4,11 @@ import {
   CoverArt,
   CoverBody,
   CoverLine,
-  CoverProgress,
   type CoverSubject,
+  CoverTag,
   CoverTitle,
 } from "./cover";
+import { CoverProgress } from "./cover-progress";
 
 /** The cover's shape for every state: what it's about, one line and its actions. */
 export function CoverFrame({
@@ -16,6 +17,7 @@ export function CoverFrame({
   note,
   share = 0,
   subject,
+  tag,
   title,
 }: {
   /** The actions, the main one last. */
@@ -25,11 +27,13 @@ export function CoverFrame({
   note?: React.ReactNode;
   share?: number;
   subject: CoverSubject;
+  tag?: React.ReactNode;
   title: string;
 }) {
   return (
     <Cover>
       <CoverArt subject={subject}>{share > 0 && <CoverProgress share={share} />}</CoverArt>
+      {tag && <CoverTag>{tag}</CoverTag>}
       <CoverBody>
         <CoverTitle>{title}</CoverTitle>
         {line && <CoverLine>{line}</CoverLine>}

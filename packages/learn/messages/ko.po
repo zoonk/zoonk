@@ -6,6 +6,12 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
+#. Read aloud after a lesson's title in today's list: a test showed the learner already knows it.
+#: src/_components/already-known-words.ts
+msgctxt "mDyVr-"
+msgid ", already known"
+msgstr ", 이미 아는 내용"
+
 #: src/_components/answer-option.tsx
 msgctxt "akd-cv"
 msgid "Answer options"
@@ -153,6 +159,7 @@ msgid "Edit {field}"
 msgstr "{field} 수정하기"
 
 #: src/_components/closer-row.tsx
+#: src/_components/person-face.tsx
 #: src/_components/stop-row.tsx
 #: src/language/checklist-rows.tsx
 #: src/missions/mission-copy.tsx
@@ -269,7 +276,7 @@ msgid "Copy"
 msgstr "복사"
 
 #. Read aloud for a thin bar: how much of a lesson the learner has already done.
-#: src/_components/cover.tsx
+#: src/_components/cover-progress.tsx
 msgctxt "dYp90P"
 msgid "Lesson progress"
 msgstr "레슨 진도"
@@ -1030,6 +1037,59 @@ msgctxt "-lsh8v"
 msgid "Scroll right"
 msgstr "오른쪽으로 스크롤하기"
 
+#. Read aloud for squares or a bar: how many of the people a course was given to have finished it.
+#: src/_components/people-meter.tsx
+msgctxt "2AloPe"
+msgid "{done, number} of {total, plural, one {# person} other {# people}} done"
+msgstr ""
+
+#. Read aloud right after how many people have finished a course: how many more have started it.
+#: src/_components/people-meter.tsx
+msgctxt "V1zt2d"
+msgid ", {count, number} under way"
+msgstr ""
+
+#. Read aloud right after a person's name: they've started a course and haven't finished it.
+#: src/_components/person-face.tsx
+msgctxt "iqrQX3"
+msgid ", under way"
+msgstr ""
+
+#. Read aloud after a few people's names, as the last item of the list: how many more there are.
+#: src/_components/person-face.tsx
+#: src/plan/plan-suggestion-context.tsx
+msgctxt "GYQ3G4"
+msgid "{count, plural, one {# more} other {# more}}"
+msgstr "{count, plural, other {#개 더}}"
+
+#: src/_components/picture-card.tsx
+#: src/_components/stop-row.tsx
+#: src/onboarding/steps/reveal-body.tsx
+#: src/speech/record-cue.tsx
+msgctxt "2LhxfA"
+msgid "Getting ready…"
+msgstr "준비하고 있어요…"
+
+#. [button] Finishes an interaction, dismisses a screen, or returns from a result.
+#. [button] Closes the practice result.
+#: src/_components/picture-card.tsx
+#: src/_components/picture-row.tsx
+#: src/explain/explain-ending.tsx
+#: src/focus-test/focus-test-result.tsx
+#: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/language/pronunciation/pronunciation-round-end.tsx
+#: src/missions/onboarding-missions-list.tsx
+#: src/mistakes/practice-done.tsx
+#: src/onboarding/understood/understood-screen.tsx
+#: src/placement-test/placement-test-flow.tsx
+#: src/placement-test/placement-test-screens.tsx
+#: src/plan/plan-change-applied.tsx
+#: src/week/week-added.tsx
+#: src/writing/writing-result-actions.tsx
+msgctxt "JXdbo8"
+msgid "Done"
+msgstr "완료"
+
 #: src/_components/practice-outcome-message.tsx
 #: src/writing/writing-closing-rows.tsx
 msgctxt "TzDg9w"
@@ -1093,6 +1153,7 @@ msgstr "이전 화면"
 #: src/_components/question-actions.tsx
 #: src/_components/verdict-bar.tsx
 #: src/onboarding/steps/date-step.tsx
+#: src/onboarding/steps/question-steps.tsx
 msgctxt "SSV3oa"
 msgid "I don’t know yet"
 msgstr "아직 모르겠어요"
@@ -1127,6 +1188,12 @@ msgctxt "X-GQaA"
 msgid "Call, after Stage {number, number}"
 msgstr "대화, {number, number}단계 다음"
 
+#. Read aloud for a stage still ahead on the line of a plan's numbered stages.
+#: src/_components/road-marks.tsx
+msgctxt "PGkxOB"
+msgid "Stage {number, number}, {title}"
+msgstr "{number, number}단계 {title}"
+
 #. Read aloud for a finished stage on the line of a plan's numbered stages.
 #: src/_components/road-marks.tsx
 msgctxt "NbgomZ"
@@ -1138,12 +1205,6 @@ msgstr "{number, number}단계 {title}, 완료"
 msgctxt "QVhEwS"
 msgid "Stage {number, number}, {title}, you are here"
 msgstr "{number, number}단계 {title}, 현재 위치"
-
-#. Read aloud for a stage still ahead on the line of a plan's numbered stages.
-#: src/_components/road-marks.tsx
-msgctxt "PGkxOB"
-msgid "Stage {number, number}, {title}"
-msgstr "{number, number}단계 {title}"
 
 #: src/_components/road.tsx
 #: src/_components/week-days-row.tsx
@@ -1276,25 +1337,6 @@ msgstr "{date} 확인"
 msgctxt "iTdtVS"
 msgid "Open the source"
 msgstr "출처 열기"
-
-#. [button] Finishes an interaction, dismisses a screen, or returns from a result.
-#. [button] Closes the practice result.
-#: src/_components/stage-lessons.tsx
-#: src/explain/explain-ending.tsx
-#: src/focus-test/focus-test-result.tsx
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-#: src/language/pronunciation/pronunciation-round-end.tsx
-#: src/missions/onboarding-missions-list.tsx
-#: src/mistakes/practice-done.tsx
-#: src/onboarding/understood/understood-screen.tsx
-#: src/placement-test/placement-test-flow.tsx
-#: src/placement-test/placement-test-screens.tsx
-#: src/plan/plan-change-applied.tsx
-#: src/week/week-added.tsx
-#: src/writing/writing-result-actions.tsx
-msgctxt "JXdbo8"
-msgid "Done"
-msgstr "완료"
 
 #. Read aloud after tomorrow's weekday, where the learner can ask for a study reminder.
 #: src/_components/stage-objects.tsx
@@ -1430,19 +1472,6 @@ msgstr "{count, plural, other {문제 #개}}"
 msgctxt "x0QO1R"
 msgid "“Think you know it? Show me.”"
 msgstr "“정말 안다고? 보여 줘.”"
-
-#: src/_components/stop-row.tsx
-#: src/onboarding/steps/reveal-body.tsx
-#: src/speech/record-cue.tsx
-msgctxt "2LhxfA"
-msgid "Getting ready…"
-msgstr "준비하고 있어요…"
-
-#. Read aloud after a lesson's title in today's list: a test showed the learner already knows it.
-#: src/_components/stop-row.tsx
-msgctxt "mDyVr-"
-msgid ", already known"
-msgstr ", 이미 아는 내용"
 
 #. A chip on a mock exam: it has the real exam's questions, length and clock.
 #: src/_components/stop-row.tsx
@@ -2984,7 +3013,9 @@ msgctxt "cZn6U5"
 msgid "Chapter summary"
 msgstr "챕터 요약"
 
+#. Labels the topics an exam subject tests.
 #: src/chapter/chapter-screen.tsx
+#: src/syllabus/subject-more.tsx
 msgctxt "kc79d3"
 msgid "Topics"
 msgstr "주제"
@@ -3530,11 +3561,11 @@ msgctxt "D-4lxw"
 msgid "Starting another goal needs a subscription"
 msgstr "다른 목표를 시작하려면 구독이 필요해요"
 
-#. Describes when essay practice comes in the learner's plan.
+#. On a card that opens an exam's written test: the learner can write an answer to it whenever they want.
 #: src/conversation/tutor-feature-offers.tsx
-msgctxt "zVDbmM"
-msgid "Practiced in the final weeks before the exam, each draft graded."
-msgstr "시험 전 마지막 몇 주 동안 연습하고, 쓴 글은 매번 채점받아요."
+msgctxt "av-qNp"
+msgid "Write one any time, each draft graded."
+msgstr "언제든 답안을 하나 작성할 수 있고, 초안마다 채점돼요."
 
 #. Describes how often essay practice comes in the learner's plan.
 #: src/conversation/tutor-feature-offers.tsx
@@ -4234,7 +4265,6 @@ msgid "New mock exam"
 msgstr "새 모의고사"
 
 #: src/exam/exam-screen.tsx
-#: src/stages/stages-menu.tsx
 msgctxt "rCzOGM"
 msgid "About the exam"
 msgstr "시험 정보"
@@ -5010,6 +5040,12 @@ msgctxt "YYrJ_0"
 msgid "We couldn’t open the next step. Try again."
 msgstr "다음 단계를 열지 못했어요. 다시 시도해 보세요."
 
+#. Button beside Start on a lesson whose whole topic the learner has already shown they know: it takes all the topic's lessons off their plan.
+#: src/home/home-cover.tsx
+msgctxt "gjoo3m"
+msgid "Skip topic"
+msgstr "주제 건너뛰기"
+
 #: src/home/home-cover.tsx
 msgctxt "Gobi9-"
 msgid "Getting your next lessons ready…"
@@ -5120,6 +5156,12 @@ msgstr "틀린 문제 다시 풀기"
 msgctxt "bNTu-z"
 msgid "Back to Stage {number, number}"
 msgstr "{number, number}단계로 돌아가기"
+
+#: src/home/home-picked-stage.tsx
+#: src/stages/skipped-sheet.tsx
+msgctxt "j_N7U9"
+msgid "Add back"
+msgstr "다시 추가"
 
 #. Over the first lesson of a plan still being made.
 #: src/home/home-preparing.tsx
@@ -7505,11 +7547,6 @@ msgctxt "S5KIez"
 msgid "Change your plan"
 msgstr "계획 바꾸기"
 
-#: src/missions/onboarding-mission-words.tsx
-msgctxt "svZf3i"
-msgid "Write an essay"
-msgstr "에세이 쓰기"
-
 #. The learner preparing themselves for an exam.
 #: src/missions/onboarding-mission-words.tsx
 #: src/onboarding/entry/material-intent.tsx
@@ -8547,12 +8584,12 @@ msgctxt "U5RRFl"
 msgid "Up from {before}"
 msgstr "{before}에서 상승"
 
-#. The exam preparation readout. {percent} is like "14%".
+#. How ready the learner is for their exam, in the words of "Your preparation". {percent} is like "14%".
 #: src/mock/mock-result-preparation.tsx
 #: src/syllabus/subject-readouts.tsx
-msgctxt "e6gkxX"
-msgid "{percent} study progress"
-msgstr "{percent} 학습 진도"
+msgctxt "QlCPhj"
+msgid "{percent} prepared"
+msgstr "{percent} 준비됨"
 
 #: src/mock/mock-result-score.tsx
 msgctxt "P0PLlQ"
@@ -9815,10 +9852,9 @@ msgid "This tells me where your lessons should start."
 msgstr "이 답변을 바탕으로 레슨을 어디서부터 시작할지 정할게요."
 
 #: src/onboarding/steps/question-steps.tsx
-#: src/onboarding/use-step-label.ts
-msgctxt "m-5-7M"
-msgid "Your target"
-msgstr "내 목표"
+msgctxt "fNCdIV"
+msgid "This tells me what your plan should aim for."
+msgstr "이 답변을 바탕으로 계획의 목표를 정할게요."
 
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "baXBse"
@@ -9831,10 +9867,9 @@ msgid "Which course and score are you aiming for?"
 msgstr "목표 학과와 점수는 어떻게 되나요?"
 
 #: src/onboarding/steps/question-steps.tsx
-#: src/onboarding/understood/use-understood-rows.ts
-msgctxt "U6qGuO"
-msgid "Position"
-msgstr "모집 분야"
+msgctxt "8-DHYl"
+msgid "Each position has its own exam, so I need yours to build your plan."
+msgstr "모집 분야마다 시험이 달라서, 계획을 세우려면 어떤 분야인지 알아야 해요."
 
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "y2y8ZK"
@@ -10175,6 +10210,11 @@ msgid "The role you want"
 msgstr "원하는 직무"
 
 #: src/onboarding/understood/use-understood-rows.ts
+msgctxt "U6qGuO"
+msgid "Position"
+msgstr "모집 분야"
+
+#: src/onboarding/understood/use-understood-rows.ts
 msgctxt "AkCxS_"
 msgid "Reason"
 msgstr "이유"
@@ -10191,9 +10231,16 @@ msgid "Your role"
 msgstr "하는 일"
 
 #: src/onboarding/use-step-label.ts
+#: src/practice/practice-screen.tsx
+#: src/stages/stages-menu.tsx
 msgctxt "9HjIgh"
 msgid "Your exam"
 msgstr "내 시험"
+
+#: src/onboarding/use-step-label.ts
+msgctxt "m-5-7M"
+msgid "Your target"
+msgstr "내 목표"
 
 #: src/placement-test/placement-test-offers.tsx
 msgctxt "mvfEjE"
@@ -10605,11 +10652,6 @@ msgstr "새 계획을 만들려면 무료 계정이 필요해요"
 msgctxt "jvdY5E"
 msgid "Your new plan is ready."
 msgstr "새 계획이 준비됐어요."
-
-#: src/plan/plan-suggestion-context.tsx
-msgctxt "GYQ3G4"
-msgid "{count, plural, one {# more} other {# more}}"
-msgstr "{count, plural, other {#개 더}}"
 
 #: src/plan/plan-suggestion.tsx
 msgctxt "O6zpGA"
@@ -11121,24 +11163,24 @@ msgid "{skipped} {back}"
 msgstr "{skipped} {back}"
 
 #: src/plan/written-cadence.tsx
-msgctxt "fa16Cj"
-msgid "Writing practice half as often as recommended from now on."
-msgstr "앞으로 권장 빈도의 절반만큼 에세이 연습을 해요."
+msgctxt "dsxchF"
+msgid "Writing practice now and then from now on."
+msgstr "앞으로 가끔씩 쓰기 연습을 해요."
 
 #: src/plan/written-cadence.tsx
-msgctxt "NCZM_0"
-msgid "Writing practice only in the final weeks from now on."
-msgstr "앞으로는 마지막 몇 주에만 쓰기 연습을 해요."
+msgctxt "YrKy_6"
+msgid "Writing practice only close to the exam from now on."
+msgstr "앞으로 시험이 가까워졌을 때만 쓰기 연습을 해요."
 
 #: src/plan/written-cadence.tsx
-msgctxt "xdpnTA"
-msgid "Writing practice as often as recommended from now on."
-msgstr "앞으로 권장 빈도만큼 에세이 연습을 해요."
+msgctxt "tlozrQ"
+msgid "Writing practice more often from now on."
+msgstr "앞으로 더 자주 쓰기 연습을 해요."
 
 #: src/plan/written-cadence.tsx
-msgctxt "txpgZ5"
-msgid "Only the final weeks"
-msgstr "마지막 몇 주만"
+msgctxt "3MCdup"
+msgid "Close to the exam"
+msgstr "시험이 가까워졌을 때"
 
 #: src/plan/written-cadence.tsx
 msgctxt "wheoaZ"
@@ -11149,11 +11191,6 @@ msgstr "{count, plural, other {매 #개 레슨}}"
 msgctxt "u6mbz4"
 msgid "When to practice writing"
 msgstr "쓰기 연습 시기"
-
-#: src/plan/written-cadence.tsx
-msgctxt "MFdiEM"
-msgid "{count, plural, one {Every # lesson (recommended)} other {Every # lessons (recommended)}}"
-msgstr "{count, plural, other {매 #개 레슨 (추천)}}"
 
 #: src/preparation/exam-score.tsx
 #: src/syllabus/subject-written-standing.tsx
@@ -13199,11 +13236,6 @@ msgctxt "planSkippedLessons"
 msgid "Skipped lessons"
 msgstr "건너뛴 레슨"
 
-#: src/stages/skipped-sheet.tsx
-msgctxt "j_N7U9"
-msgid "Add back"
-msgstr "다시 추가"
-
 #. [stages-filter] The first choice over a plan's stages, before its subjects: the stages of every subject.
 #: src/stages/stage-filters.tsx
 msgctxt "allSubjectsStages"
@@ -13336,12 +13368,6 @@ msgctxt "skippedLessonsLabel"
 msgid "Skipped"
 msgstr "건너뜀"
 
-#: src/syllabus/subject-aside.tsx
-#: src/syllabus/subject-written-standing.tsx
-msgctxt "z50pCl"
-msgid "Grading"
-msgstr "채점"
-
 #: src/syllabus/subject-chapters.tsx
 msgctxt "JeoRv8"
 msgid "{count, plural, one {# chapter done} other {# chapters done}}"
@@ -13373,6 +13399,12 @@ msgstr "문제에서 묻는 내용"
 msgctxt "p-qIho"
 msgid "See all {count, number}"
 msgstr "{count, number}개 모두 보기"
+
+#. Labels an exam subject's questions that are answered in writing.
+#: src/syllabus/subject-more.tsx
+msgctxt "vyxb2C"
+msgid "Written questions"
+msgstr "서술형 문제"
 
 #: src/syllabus/subject-more.tsx
 msgctxt "GnLmWB"
@@ -13426,6 +13458,12 @@ msgstr "정답 {correct, number}개 / 전체 {answered, number}개"
 msgctxt "BZdkSg"
 msgid "From your material"
 msgstr "내 자료에서 가져옴"
+
+#. How many questions of an exam's written test are answered in writing, not by picking an option.
+#: src/syllabus/subject-screen.tsx
+msgctxt "tS321p"
+msgid "{count, plural, one {# written question} other {# written questions}}"
+msgstr "{count, plural, other {서술형 문제 #개}}"
 
 #: src/syllabus/subject-screen.tsx
 msgctxt "W40WkX"
@@ -13521,11 +13559,6 @@ msgctxt "gpLNCB"
 msgid "After feedback"
 msgstr "피드백 후"
 
-#: src/syllabus/subject-written-standing.tsx
-msgctxt "Dsi9ji"
-msgid "Your answers are graded by level. A points estimate isn’t available for this test yet."
-msgstr "답변은 수준별로 채점해요. 아직 이 시험의 예상 점수는 확인할 수 없어요."
-
 #. [citations] Opens where an exam's numbers come from, for someone who wants to check.
 #: src/syllabus/syllabus-notes.tsx
 #: src/syllabus/syllabus-section.tsx
@@ -13547,6 +13580,18 @@ msgstr "{course}의 경우 {institution}에서 {parts}에 더 큰 비중을 두�
 msgctxt "qCmEbu"
 msgid "{course} at {institution} counts every part of the exam the same. Weights from <link>{publisher}</link>."
 msgstr "{course}의 경우 {institution}에서 시험의 모든 파트를 같은 비중으로 반영해요. 가중치는 <link>{publisher}</link> 자료를 바탕으로 해요."
+
+#. Read aloud on an exam's subject, after how much of the exam it's worth: how ready the learner is in it, as a percent.
+#: src/syllabus/syllabus-section.tsx
+msgctxt "7GQT3i"
+msgid "Your preparation: {share}"
+msgstr "준비도: {share}"
+
+#. Title over an exam's subjects, each with a bar as long as the share of the exam it counts for.
+#: src/syllabus/syllabus-section.tsx
+msgctxt "FRqGeg"
+msgid "What each subject is worth"
+msgstr "과목별 비중"
 
 #. Why a module or a step on the path isn't in the learner's plan: they took the module out. Said on a plan that isn't for an exam, whose list is titled "Modules".
 #: src/syllabus/topic-note.tsx

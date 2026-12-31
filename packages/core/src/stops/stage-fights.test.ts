@@ -144,6 +144,34 @@ describe("a fight", () => {
     await expect(readNext(goal.id)).resolves.toMatchObject({ stage: { number: 4 } });
   });
 
+  it("asks about every topic an exam's learner just opened, however much of each is left", async () => {
+    const { goal, items } = await pathGoalFixture({
+      chapters: ["Public acts", "Bidding", "Interest", "Ratios"].map((title) => ({
+        area: title,
+        lessons: 10,
+        title,
+      })),
+      goal: { kind: "exam" },
+    });
+
+    const fight = pick(
+      items.filter(({ kind }) => kind === "boss"),
+      0,
+    );
+
+    const before = items.filter((item) => item.position < fight.position);
+    await settleItems({ ids: before.map(({ id }) => id) });
+
+    const { payload } = await play({
+      goalId: goal.id,
+      right: true,
+      stopKey: `boss:${fight.stageId}`,
+    });
+
+    expect(new Set(payload.skillIds)).toStrictEqual(new Set(before.map(({ skillId }) => skillId)));
+    expect(new Set(payload.skillIds).size).toBe(4);
+  });
+
   it("goes on after a loss, stays open to win and pays its win once", async () => {
     freezeClock(PATH_NOW);
     const { fight, goal, stopKey } = await reachedFight();
@@ -332,9 +360,15 @@ describe(requestAheadQuestionsFor, () => {
   it("counts for an exam only its own questions a learner reads at a glance", async () => {
     freezeClock(PATH_NOW);
     const { id: examBlueprintId } = await examBlueprintFixture();
-    const { goal, skills } = await pathGoalFixture({ goal: { examBlueprintId, kind: "exam" } });
-    const studied = pick(skills, 0);
 
+    const { goal, items, skills } = await pathGoalFixture({
+      goal: { details: { level: "none", placementDeclined: true }, examBlueprintId, kind: "exam" },
+    });
+
+    const studied = pick(skills, 0);
+    const taught = foundRow(items.find(({ skillId }) => skillId === studied.id));
+
+    await settleItems({ ids: [taught.id] });
     await emptyBank(skills);
     await dueSkillFixture({ skillId: studied.id, userId: goal.userId });
     await skillQuestionsFixture(studied.id);

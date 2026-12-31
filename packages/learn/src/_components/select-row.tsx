@@ -49,7 +49,7 @@ function SelectRowLabel({
       </ListRowBody>
       <ChevronsUpDownIcon
         aria-hidden="true"
-        className="edge ms-(--edge-pull) -me-(--edge-pull) size-4 shrink-0 self-center [--glyph-blank-end:6] [--glyph-blank:6]"
+        className="edge text-muted-foreground ms-(--edge-pull) -me-(--edge-pull) size-4 shrink-0 self-center [--glyph-blank-end:6] [--glyph-blank:6]"
       />
     </>
   );

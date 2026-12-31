@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, db, foundRow, tables } from "@zoonk/db";
+import { type TransactionClient, asc, db, foundRow, tables } from "@zoonk/db";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { dropNullCharacters } from "@zoonk/utils/string";
 import { io } from "next/cache";
@@ -13,12 +13,12 @@ import { openClosed } from "../money/_utils/teams-bill-settings";
 import { findWhoCanAct } from "../people/_utils/owners";
 import { readToday } from "../people/_utils/read-today";
 import { becomeOwner } from "../people/become-owner";
-import { isClosedOnceSettled } from "../people/keep-owned";
+import { ACCOUNT_GONE, isClosedOnceSettled } from "../people/keep-owned";
 import { type OpenedStay } from "../people/stays";
-import { enterInvited } from "./_utils/enter-invited";
-import { findByDomain, listedBy } from "./_utils/find-by-domain";
+import { bringBackPerson } from "../people/take-out";
+import { enterPlace, theirPlace } from "./_utils/enter-place";
+import { findByDomain } from "./_utils/find-by-domain";
 import { openLink } from "./_utils/links";
-import { openMine } from "./_utils/open-mine";
 import { type Account, readAccount } from "./_utils/read-account";
 import { tellWhoAnswers } from "./_utils/tell-who-answers";
 import { digestToken } from "./tokens";
@@ -27,11 +27,13 @@ const MAX_NAME = 80;
 
 /**
  * `in`: they work there now. `waits`: somebody has to say yes, or a day or a plan has to come. `ended`: the link
- * did, or it brought everybody it was for.
+ * did, or it brought everybody it was for. `workEmail`: the company has a domain of its own, and this account's email
+ * isn't at it.
  */
 export type Joined =
   | { address: string; status: "in" }
   | { companyId: string; status: "waits" }
+  | { domain: string; status: "workEmail" }
   | { status: "ended" | "nameNeeded" | "unauthorized" };
 
 type Asking = {
@@ -62,25 +64,9 @@ export async function toJoined(
   return { address, status: "in" };
 }
 
-/** They get in without a yes: the company named them itself, before or after they asked. Null for whoever is new. */
-export async function enterKnown(
-  tx: TransactionClient,
-  {
-    account,
-    locale,
-    now,
-    organizationId,
-  }: Pick<Asking, "account" | "locale" | "now" | "organizationId">,
-): Promise<OpenedStay | null> {
-  const listed = account.isEmailProven
-    ? await systemDb(tx, organizationId).query.teamsPeople.findFirst({
-        where: listedBy(account.email),
-      })
-    : null;
-
-  return listed
-    ? enterInvited(tx, { invited: listed, locale, now, organizationId, userId: account.id })
-    : openMine(tx, { now, organizationId, userId: account.id });
+/** The domain somebody new has to log in with an email of. Null where any will do. */
+function findOtherDomain(emailDomain: string | null, { workDomain }: Account): string | null {
+  return emailDomain === workDomain ? null : emailDomain;
 }
 
 async function join(
@@ -97,10 +83,17 @@ async function join(
   }: Asking,
 ): Promise<Joined> {
   const client = systemDb(tx, organizationId);
-  const opened = await enterKnown(tx, { account, locale, now, organizationId });
+  const opened = await enterPlace(tx, { account, locale, now, organizationId });
 
   if (opened) {
     return toJoined(tx, { opened, organizationId });
+  }
+
+  const { emailDomain } = foundRow(await client.query.teamsCompanies.findFirst());
+  const domain = findOtherDomain(emailDomain, account);
+
+  if (domain) {
+    return { domain, status: "workEmail" };
   }
 
   const brought = linkId
@@ -120,11 +113,10 @@ async function join(
     return { status: "nameNeeded" };
   }
 
-  // The company never sees the address of an account somebody made themselves.
   const person = foundRow(
     await client
       .insert(tables.teamsPeople)
-      .values({ language: locale, linkId, name: given, userId: account.id })
+      .values({ email: account.email, language: locale, linkId, name: given, userId: account.id })
       .returning(),
   );
 
@@ -154,43 +146,45 @@ async function findLink(token: string, now: Date) {
         kind: "join",
         ...openLink(now),
       },
-      with: { company: { columns: { color: true } } },
+      with: { company: { columns: { color: true, emailDomain: true } } },
     })
     .then((row) => row ?? null);
 }
 
-/** Whoever this account is there, or is on the list by its email: a press lets them in, with nobody to ask. */
-async function isKnown(organizationId: string): Promise<boolean> {
+/** What the link asks of whoever opened it, before they press. */
+async function readWhoOpens({
+  company: { emailDomain },
+  organizationId,
+}: NonNullable<Awaited<ReturnType<typeof findLink>>>) {
   const account = await readAccount();
 
   if (!account) {
-    return false;
+    return { isKnown: false, otherDomain: null };
   }
 
   const known = await systemDb(db, organizationId).$count(
     tables.teamsPeople,
-    matching.teamsPeople({
-      OR: [
-        { approvedAt: { isNotNull: true }, userId: account.id },
-        ...(account.isEmailProven ? [listedBy(account.email)] : []),
-      ],
-      leftOn: { isNull: true },
-    }),
+    matching.teamsPeople({ AND: [theirPlace(account), { approvedAt: { isNotNull: true } }] }),
   );
 
-  return known > 0;
+  return {
+    isKnown: known > 0,
+    otherDomain: known > 0 ? null : findOtherDomain(emailDomain, account),
+  };
 }
 
-/**
- * All a stranger with a link learns: whose it is. Null once it ended, like one that never was. `isKnown` is of whoever
- * asks.
- */
-export async function readJoinLink(
-  token: string,
-): Promise<{
+export type JoinLink = {
   company: { color: string | null; logo: string | null; name: string };
+  /** The company's own, which whoever is new logs in with an email of. */
+  emailDomain: string | null;
+  /** A press lets them in, with nobody to ask. */
   isKnown: boolean;
-} | null> {
+  /** `emailDomain`, for whoever logged in with an email from anywhere else. */
+  otherDomain: string | null;
+};
+
+/** All a stranger with a link learns: whose it is, and which email it's for. Null once it ended, like one that never was. */
+export async function readJoinLink(token: string): Promise<JoinLink | null> {
   await io();
   const link = await findLink(token, new Date());
 
@@ -204,7 +198,8 @@ export async function readJoinLink(
   return organization
     ? {
         company: { color: link.company.color, ...organization },
-        isKnown: await isKnown(link.organizationId),
+        emailDomain: link.company.emailDomain,
+        ...(await readWhoOpens(link)),
       }
     : null;
 }
@@ -260,18 +255,25 @@ async function isAbandoned(
 ): Promise<boolean> {
   const door = systemDb(tx, organizationId);
 
-  const [whoRuns, takenOut] = await Promise.all([
+  const [whoRuns, left, gone] = await Promise.all([
     findWhoCanAct(tx, { organizationIds: [organizationId], roles: ["owns", "runs"] }),
-    door.$count(
-      tables.teamsPeople,
-      matching.teamsPeople({
+    door.query.teamsPeople.findMany({
+      columns: { id: true },
+      where: {
         OR: [{ userId: account.id }, { email: account.email }],
         leftOn: { isNotNull: true },
-      }),
-    ),
+      },
+    }),
+    door.query.teamsHistories.findMany({
+      columns: { aboutId: true, what: true },
+      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+      where: { what: { in: [ACCOUNT_GONE, bringBackPerson.name] } },
+    }),
   ]);
 
-  return whoRuns.length + takenOut === 0;
+  // Whoever only deleted their account wasn't taken out, and may come back with a new one.
+  const lastOf = new Map(gone.map(({ aboutId, what }) => [aboutId, what]));
+  return whoRuns.length === 0 && left.every(({ id }) => lastOf.get(id) === ACCOUNT_GONE);
 }
 
 /**
@@ -283,7 +285,7 @@ async function takeOver(tx: TransactionClient, asking: Asking): Promise<Joined> 
   const client = systemDb(tx, organizationId);
   const asked = await join(tx, asking);
 
-  if (asked.status === "nameNeeded") {
+  if (asked.status === "nameNeeded" || asked.status === "workEmail") {
     return asked;
   }
 

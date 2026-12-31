@@ -1,6 +1,7 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { anEmail } from "../_test-utils/an-email";
 import { ask, get } from "../_test-utils/ask-teams";
 import { signedInAs } from "../_test-utils/sign-in";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
@@ -94,7 +95,13 @@ async function hire(
   const person = foundRow(
     await world.db
       .insert(tables.teamsPeople)
-      .values({ approvedAt: new Date(), firstDay: new Date(firstDay), name, userId: user.id })
+      .values({
+        approvedAt: new Date(),
+        email: user.email,
+        firstDay: new Date(firstDay),
+        name,
+        userId: user.id,
+      })
       .returning(),
   );
 
@@ -711,6 +718,7 @@ describe("somebody's first month", () => {
       .values(
         Array.from({ length: size }, (_, index) => ({
           approvedAt: new Date(),
+          email: anEmail(),
           firstDay: new Date("2026-06-03"),
           name: `Person ${index}`,
         })),

@@ -5,6 +5,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { headers } from "next/headers";
 import { vi } from "vitest";
 import { getSession } from "../../users/get-session";
+import { anEmail } from "./an-email";
 
 type Signed = { sessionId: string; userId: string };
 
@@ -42,7 +43,11 @@ export async function signedInAs<T>(userId: string | null, run: () => Promise<T>
   return userId ? (await openDevice(userId))(run) : signedInOn(null, run);
 }
 
-export async function provenUser({ email, name = "" }: { email: string; name?: string }) {
+/** Whoever logs in has proved their email, however they do it. */
+export async function provenUser({
+  email = anEmail(),
+  name = "",
+}: { email?: string; name?: string } = {}) {
   const { id } = await userFixture({ email, name });
 
   return db

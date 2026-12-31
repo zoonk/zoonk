@@ -19,6 +19,10 @@ export const practiceViewSchema = z
     calls: countSchema
       .nullable()
       .meta({ description: "Finished calls. Null for a goal that isn't a language" }),
+    exam: z
+      .boolean()
+      .optional()
+      .meta({ description: "True when the goal is an exam, which has a page of its own" }),
     goalId: uuidSchema()
       .nullable()
       .meta({ description: "Null without a goal, when everything of the learner's is counted" }),

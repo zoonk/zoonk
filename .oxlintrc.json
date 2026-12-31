@@ -476,6 +476,10 @@
     { "files": ["apps/admin/**/*.tsx"], "rules": { "react/jsx-no-literals": "off" } },
     { "files": ["apps/playground/**/*.tsx"], "rules": { "react/jsx-no-literals": "off" } },
     {
+      "files": ["scripts/marketing/studio/src/demo/team-look*.tsx"],
+      "rules": { "react/jsx-no-literals": "off" }
+    },
+    {
       "files": ["**/i18n/request.ts"],
       "rules": {
         "typescript/no-unsafe-assignment": "off",
@@ -711,12 +715,9 @@
         "packages/core/src/teams/giving/give-what-waited.ts",
         "packages/core/src/teams/is-alone.ts",
         "packages/core/src/teams/joining/_utils/add-lot.ts",
-        "packages/core/src/teams/joining/_utils/enter-invited.ts",
+        "packages/core/src/teams/joining/_utils/enter-place.ts",
         "packages/core/src/teams/joining/_utils/find-by-domain.ts",
         "packages/core/src/teams/joining/_utils/find-month-now.ts",
-        "packages/core/src/teams/joining/_utils/join-days.ts",
-        "packages/core/src/teams/joining/_utils/join-entries.ts",
-        "packages/core/src/teams/joining/_utils/open-mine.ts",
         "packages/core/src/teams/joining/_utils/people-who-answer.ts",
         "packages/core/src/teams/joining/_utils/invite-new-email.ts",
         "packages/core/src/teams/joining/_utils/tell-who-answers.ts",

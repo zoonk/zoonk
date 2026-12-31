@@ -21,9 +21,8 @@ import { everyCompanyDb, systemDb } from "../access/system-db";
 import { oweMessage, sendSoon } from "../messages/owe-message";
 import { readToday } from "../people/_utils/read-today";
 import { isClosedOnceSettled } from "../people/keep-owned";
-import { enterInvited } from "./_utils/enter-invited";
+import { type Entering, enterPlace } from "./_utils/enter-place";
 import { findInviter } from "./_utils/find-inviter";
-import { openMine } from "./_utils/open-mine";
 import { readAccount } from "./_utils/read-account";
 import { type Waiting, readWhatWaits } from "./_utils/read-what-waits";
 import { type Joined, toJoined } from "./ask-to-join";
@@ -41,7 +40,8 @@ export type Invitation =
   | {
       company: { color: string | null; logo: string | null; name: string };
       name: string;
-      signedInAs: string | null;
+      /** For whoever logged in with another email than the one it's for, which alone opens it. */
+      otherAccount: { isFor: string; signedInAs: string } | null;
       status: "ready";
       /** Their first day, while it's ahead: nothing opens before it. */
       startsOn: Date | null;
@@ -177,7 +177,10 @@ export async function readInvitation(token: string, language?: string): Promise<
   return {
     company: { color: person.company.color, logo, name },
     name: person.name,
-    signedInAs: account && account.email !== person.email?.toLowerCase() ? account.email : null,
+    otherAccount:
+      account && account.email !== person.email
+        ? { isFor: person.email, signedInAs: account.email }
+        : null,
     startsOn: firstDay && firstDay > today ? firstDay : null,
     status: "ready",
     waits: waits.slice(0, MOST_SHOWN),
@@ -186,19 +189,21 @@ export async function readInvitation(token: string, language?: string): Promise<
 }
 
 /**
- * Whoever is signed in, or a new account for its email. An email that has an account already signs in with
- * its own code, so a forwarded invitation never opens what somebody keeps on zoonk.com.
+ * Whoever is logged in with its email, or a new account for it: whoever holds its key read it there. Null for anybody
+ * else's account. An email that has one already signs in with its own code, so a forwarded invitation never opens what
+ * somebody keeps on zoonk.com.
  */
-async function findUserId(person: Pick<TeamsPerson, "email" | "name">): Promise<string | null> {
+async function findAccount({
+  email,
+  name,
+}: Pick<TeamsPerson, "email" | "name">): Promise<Entering | null> {
   const account = await readAccount();
 
   if (account) {
-    return account.id;
+    return account.email === email ? account : null;
   }
 
-  const { email, name } = person;
-
-  if (!email || (await db.$count(tables.users, eq(tables.users.email, email))) > 0) {
+  if ((await db.$count(tables.users, eq(tables.users.email, email))) > 0) {
     return null;
   }
 
@@ -213,13 +218,10 @@ async function findUserId(person: Pick<TeamsPerson, "email" | "name">): Promise<
     .set({ name })
     .where(matching.users({ id: userId, name: "" }));
 
-  return userId;
+  return { email, id: userId };
 }
 
-/**
- * Once, by a press, and it's a yes, also for somebody who asked to join before. They read what the page was in, unless
- * whoever brought them said.
- */
+/** Once, by a press. They read what the page was in, unless whoever brought them said. */
 export async function acceptInvitation(
   token: string,
   locale: SupportedLocale,
@@ -230,13 +232,13 @@ export async function acceptInvitation(
     return (await findOwn(token)) ?? { status: "ended" };
   }
 
-  const userId = await findUserId(invited);
+  const account = await findAccount(invited);
 
-  if (!userId) {
+  if (!account) {
     return { status: "signIn" };
   }
 
-  const { id: personId, organizationId } = invited;
+  const { id, organizationId } = invited;
 
   const used = await db.transaction(async (tx): Promise<UsedInvitation> => {
     if (await isClosedOnceSettled(tx, organizationId)) {
@@ -244,35 +246,22 @@ export async function acceptInvitation(
     }
 
     const now = new Date();
-    const client = systemDb(tx, organizationId);
-
-    const [taken] = await client
-      .update(tables.teamsPeople)
-      .set({ inviteUsedAt: now })
-      .where(
-        matching.teamsPeople({
-          id: personId,
-          inviteDigest: digestToken(token),
-          inviteEndsAt: { gt: now },
-          inviteUsedAt: { isNull: true },
-          leftOn: { isNull: true },
-          userId: { isNull: true },
-        }),
-      )
-      .returning();
-
-    const opened = taken
-      ? await enterInvited(tx, { invited: taken, locale, now, organizationId, userId })
-      : await openMine(tx, { now, organizationId, userId });
+    // By its email, so somebody taken out or put right while they pressed isn't found.
+    const opened = await enterPlace(tx, { account, locale, now, organizationId });
 
     if (!opened) {
       return { status: "ended" };
     }
 
+    await systemDb(tx, organizationId)
+      .update(tables.teamsPeople)
+      .set({ inviteUsedAt: now })
+      .where(matching.teamsPeople({ id, inviteUsedAt: { isNull: true }, userId: account.id }));
+
     return toJoined(tx, { opened, organizationId });
   });
 
-  revalidateCacheTags([getTeamsTag(organizationId), getUserSessionCacheTag(userId)]);
+  revalidateCacheTags([getTeamsTag(organizationId), getUserSessionCacheTag(account.id)]);
   return used;
 }
 
@@ -281,7 +270,7 @@ export async function sendNewInvitation(token: string): Promise<boolean> {
   return db.transaction(async (tx) => {
     const person = await findOld(tx, token);
 
-    if (!person?.email || person.userId) {
+    if (!person || person.userId) {
       return false;
     }
 

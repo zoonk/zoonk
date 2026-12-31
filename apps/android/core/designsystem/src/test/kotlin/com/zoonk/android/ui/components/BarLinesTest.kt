@@ -26,6 +26,14 @@ class BarLinesTest {
     }
 
     @Test
+    fun aShortSecondActionStaysBesideTheMainOneUntilTheyDontFit() {
+        val slots = listOf(BarSlot(90, beside = true), BarSlot(92, main = true), BarSlot(44, glyph = true))
+
+        assertEquals(listOf(listOf(0 to 90, 1 to 208, 2 to 44)), barLines(slots, width = 358, gap = 8, roomy = false))
+        assertEquals(listOf(listOf(0 to 220), listOf(1 to 168, 2 to 44)), barLines(slots, width = 220, gap = 8, roomy = false))
+    }
+
+    @Test
     fun theWayBackKeepsItsSizeBesideTheMainAction() {
         val lines = barLines(listOf(BarSlot(44, glyph = true, start = true), BarSlot(90, main = true)), width = 328, gap = 8, roomy = false)
 

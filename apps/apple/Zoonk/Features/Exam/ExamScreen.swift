@@ -767,8 +767,9 @@ private struct ExamSubjectsSection: View {
           ExamAreaRow(name: subject.name, share: Double(subject.percents.last ?? 0) / 100)
         }
       } header: {
-        SectionTitle(Text("By subject", tableName: "Exam", comment: "Each subject's latest result"))
-        {
+        SectionTitle(
+          Text("Mock exams by subject", tableName: "Exam", comment: "Each subject's latest result")
+        ) {
           if !exam.mocks.isEmpty, exam.mocks.allSatisfy({ $0.scoring == .net }) {
             mockRightAnswers
           }

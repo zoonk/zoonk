@@ -60,6 +60,16 @@ async function openPayingCompany({
   return opened;
 }
 
+/** The address of a link its owner just made, for a phone nobody is logged in on yet. */
+async function makeLink(page: Page, { address, browser }: { address: string; browser: Browser }) {
+  await page.goto(`/c/${address}/people/link`);
+  await page.getByRole("button", { name: "Make the link" }).click();
+  const words = await page.getByText(/\/j\//u).innerText();
+  const phone = await browser.newContext({ viewport: { height: 844, width: 390 } });
+  const path = new URL(/https?:\/\/\S+/u.exec(words)?.[0] ?? "").pathname;
+  return { path, phone };
+}
+
 /** Noah Reyes asks to join by a link its owner just made, and waits on their phone. */
 async function askByLink({
   address,
@@ -71,31 +81,31 @@ async function askByLink({
   baseURL: string | undefined;
   browser: Browser;
   page: Page;
-}): Promise<Page> {
-  await page.goto(`/c/${address}/people/link`);
-  await page.getByRole("button", { name: "Make the link" }).click();
-  const link = await page.getByText(/\/j\//u).innerText();
-
-  const phone = await browser.newContext({ viewport: { height: 844, width: 390 } });
-  await signInNewPerson({ baseURL, context: phone, name: "Noah Reyes" });
+}): Promise<{ colleague: Page; email: string }> {
+  const { path, phone } = await makeLink(page, { address, browser });
+  const email = await signInNewPerson({ baseURL, context: phone, name: "Noah Reyes" });
   const colleague = await phone.newPage();
-  await colleague.goto(new URL(/https?:\/\/\S+/u.exec(link)?.[0] ?? "").pathname);
+  await colleague.goto(path);
+
+  await expect(colleague.getByText(`sees the email you log in with: ${email}`)).toBeVisible();
+
   await colleague.getByRole("button", { name: "Ask to join" }).click();
 
   await expect(colleague).toHaveURL(/\/waiting/u);
 
-  return colleague;
+  return { colleague, email };
 }
 
-/** Up to what the list isn't sure of, when there's anything. */
+/** Up to what the list brings, and who on it needs an email. */
 async function pasteList(page: Page, { address, list }: { address: string; list: string }) {
   await page.goto(`/c/${address}/people/add`);
-  await page.getByRole("textbox", { name: "Or paste their names" }).fill(list);
+  await page.getByRole("textbox", { name: "Or paste their names and emails" }).fill(list);
   await page.getByRole("button", { name: "Continue" }).click();
 }
 
 async function addEveryone(page: Page) {
-  await page.getByRole("button", { name: "Add everyone" }).click();
+  // With somebody left out it says how many come.
+  await page.getByRole("button", { name: /^Add (?:everyone|\d+ (?:person|people))$/u }).click();
 
   await expect(page.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
 }
@@ -123,10 +133,13 @@ test("somebody opens a company, and a colleague comes in by a link", async ({
 }) => {
   const { address } = await openPayingCompany({ baseURL, context, page });
 
-  const colleague = await askByLink({ address, baseURL, browser, page });
+  const { colleague, email } = await askByLink({ address, baseURL, browser, page });
 
   await page.goto(`/c/${address}/people`);
   await page.getByRole("link", { name: "Noah Reyes wants to join" }).click();
+
+  await expect(page.getByText(email)).toBeVisible();
+
   await page.getByRole("button", { name: /^Let in /u }).click();
 
   await expect(page.getByText("Nobody is waiting")).toBeVisible();
@@ -179,17 +192,27 @@ test("a pasted list brings everybody at once, and one of them comes in by their 
   const { address } = await openPayingCompany({ baseURL, context, page });
 
   const email = `ivy-${uniqueTag()}@finch.example`;
-  await pasteList(page, { address, list: `Ivy Stone, ${email}\nDan Cho\nDaniel Cho` });
+  await pasteList(page, { address, list: `Ivy Stone, ${email}\nDan Cho, dan@finch\nBo Lin` });
 
-  await expect(page.getByRole("heading", { name: "Is this the same person?" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "2 people won’t be added without an email" }),
+  ).toBeVisible();
 
-  await page.getByRole("radiogroup").getByText("Yes", { exact: true }).click();
+  // One is put right and the other stays out.
+  await page.getByRole("textbox", { name: "Dan Cho" }).fill(`dan-${uniqueTag()}@finch.example`);
+  await page.getByRole("button", { name: "Save emails" }).click();
+
+  await expect(
+    page.getByRole("heading", { name: "1 person won’t be added without an email" }),
+  ).toBeVisible();
+
   await addEveryone(page);
 
   await page.goto(`/c/${address}/people`);
 
   await expect(page.getByRole("link", { name: /Ivy Stone/u })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Cho/u })).toHaveCount(1);
+  await expect(page.getByRole("link", { name: /Dan Cho/u })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Bo Lin/u })).toHaveCount(0);
 
   const token = await inviteByEmail(email);
 
@@ -218,7 +241,38 @@ test("a pasted list brings everybody at once, and one of them comes in by their 
   await expect(ivy).toHaveURL(new RegExp(`/es/c/${address}/courses$`, "u"));
 });
 
-test("somebody who waits for a yes comes in by the invitation, and stands in the list once", async ({
+test("an invitation opens for its own email alone, and a list lets in whoever asked with theirs", async ({
+  baseURL,
+  browser,
+  context,
+  page,
+}) => {
+  const { address } = await openPayingCompany({ baseURL, context, page });
+  const { colleague: noah, email } = await askByLink({ address, baseURL, browser, page });
+
+  const invited = `ivy-${uniqueTag()}@finch.example`;
+  await pasteList(page, { address, list: `Noah Reyes, ${email}\nIvy Stone, ${invited}` });
+  await addEveryone(page);
+
+  await noah.goto(`/i/${await inviteByEmail(invited)}`);
+
+  await expect(
+    noah.getByRole("heading", { name: `This invitation is for ${invited}` }),
+  ).toBeVisible();
+
+  await expect(noah.getByRole("button", { name: "Use another account" })).toBeVisible();
+
+  await noah.goto(`/c/${address}`);
+
+  await expect(noah.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
+
+  await page.goto(`/c/${address}/people`);
+
+  await expect(page.getByRole("link", { name: /Noah Reyes/u })).toHaveCount(1);
+  await expect(page.getByRole("link", { name: "Noah Reyes wants to join" })).toHaveCount(0);
+});
+
+test("a link asks whoever logged in from somewhere else for an email of the company's", async ({
   baseURL,
   browser,
   context,
@@ -226,22 +280,22 @@ test("somebody who waits for a yes comes in by the invitation, and stands in the
 }) => {
   const { address } = await openPayingCompany({ baseURL, context, page });
 
-  const noah = await askByLink({ address, baseURL, browser, page });
+  await db
+    .update(tables.teamsCompanies)
+    .set({ emailDomain: `${address}.example` })
+    .where(eq(tables.teamsCompanies.address, address));
 
-  const email = `noah-${uniqueTag()}@finch.example`;
-  await pasteList(page, { address, list: `Noah Reyes, ${email}\nDan Cho` });
-  await addEveryone(page);
+  const { path, phone } = await makeLink(page, { address, browser });
+  const stranger = await phone.newPage();
+  await stranger.goto(path);
 
-  await noah.goto(`/i/${await inviteByEmail(email)}`);
-  await noah.getByRole("button", { name: "Start" }).click();
+  await expect(stranger.getByText(`Log in with your ${address}.example email`)).toBeVisible();
 
-  await expect(noah.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
+  await signInNewPerson({ baseURL, context: phone, name: "Noah Reyes" });
+  await stranger.goto(path);
 
-  await page.goto(`/c/${address}/people`);
-
-  await expect(page.getByRole("link", { name: /Dan Cho/u })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Noah Reyes/u })).toHaveCount(1);
-  await expect(page.getByRole("link", { name: "Noah Reyes wants to join" })).toHaveCount(0);
+  await expect(stranger.getByRole("button", { name: "Use another account" })).toBeVisible();
+  await expect(stranger.getByRole("button", { name: "Ask to join" })).toHaveCount(0);
 });
 
 test("whoever has no plan reads the price before sending a link, and a yes opens the plan", async ({
@@ -259,7 +313,7 @@ test("whoever has no plan reads the price before sending a link, and a yes opens
 
   await expect(page.getByText(/^10 people, counting you: \$50 a month/u)).toBeVisible();
 
-  const noah = await askByLink({ address, baseURL, browser, page });
+  const { colleague: noah } = await askByLink({ address, baseURL, browser, page });
 
   await expect(page.getByText(/^11 people, counting you: \$55 a month/u)).toBeVisible();
 
@@ -334,14 +388,13 @@ test("a link to a company's page opens it for whoever the company listed, once t
 
   const phone = await browser.newContext({ viewport: { height: 844, width: 390 } });
   const email = await signInNewPerson({ baseURL, context: phone, name: "Donna Reeve" });
-  await db.update(tables.users).set({ emailVerified: true }).where(eq(tables.users.email, email));
 
   const donna = await phone.newPage();
   await donna.goto(`/c/${address}/courses`);
 
   await expect(donna.getByRole("heading", { name: "Page not found" })).toBeVisible();
 
-  await pasteList(page, { address, list: `Donna Reeve, ${email}\nDan Cho` });
+  await pasteList(page, { address, list: `Donna Reeve, ${email}` });
   await addEveryone(page);
 
   await donna.goto(`/c/${address}/courses`);

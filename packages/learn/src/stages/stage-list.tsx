@@ -4,7 +4,8 @@ import { SharedTricksterFaces } from "@zoonk/ui/components/shared-trickster-face
 import { cn } from "@zoonk/ui/lib/utils";
 import { FlagIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { LineDrawings } from "../_components/lesson-icon";
+import { useAlreadyKnownWords } from "../_components/already-known-words";
+import { LineDrawings } from "../_components/lesson-icon-drawing";
 import { LessonPicture } from "../_components/lesson-picture";
 import {
   LIST_ROW_CLASS,
@@ -18,6 +19,7 @@ import {
 } from "../_components/list-group";
 import { DoneMark } from "../_components/status-mark";
 import { useStopTitle } from "../_components/stop-copy";
+import { FrequencyChip } from "../syllabus/frequency-chip";
 import { CloserMark, Line, StageMark } from "./stage-marks";
 import { usePathStageName, usePathStagesName } from "./stage-name";
 import { type StagePlace, type StageRow } from "./stage-rows";
@@ -35,28 +37,28 @@ const HERE_CLASS =
 export const MARK_CLASS =
   "relative grid w-9 shrink-0 place-items-center content-center justify-center self-stretch";
 
+type RowState = { isDone: boolean; isHere: boolean; isKnown?: boolean };
+
 function useStateWords() {
   const t = useExtracted();
+  const alreadyKnown = useAlreadyKnownWords();
 
-  return ({ isDone, isHere }: { isDone: boolean; isHere: boolean }): string => {
+  return ({ isDone, isHere, isKnown }: RowState): string => {
     if (isHere) {
       return t(", you are here");
+    }
+
+    if (isKnown) {
+      return alreadyKnown;
     }
 
     return isDone ? t(", done") : "";
   };
 }
 
-function RowTitle({
-  children,
-  isDone,
-  isHere,
-}: {
-  children: React.ReactNode;
-  isDone: boolean;
-  isHere: boolean;
-}) {
-  const stateWords = useStateWords()({ isDone, isHere });
+function RowTitle({ children, ...state }: RowState & { children: React.ReactNode }) {
+  const { isHere } = state;
+  const stateWords = useStateWords()(state);
 
   return (
     <ListRowTitle
@@ -87,6 +89,7 @@ function StageContent({
   const stagesName = usePathStagesName();
   const isDone = stage.state === "done";
   const isRun = stage.lastNumber > stage.number;
+  const isAskedAhead = stage.askedOften === true && !isDone && !isHere;
 
   const name = isRun
     ? stagesName({ first: stage.number, last: stage.lastNumber })
@@ -96,7 +99,7 @@ function StageContent({
     <>
       <ListRowBody>
         <ListRowContent>
-          <RowTitle isDone={isDone} isHere={isHere}>
+          <RowTitle isDone={isDone} isHere={isHere} isKnown={stage.known}>
             <span className="sr-only">{`${name}, `}</span>
             {stage.title}
           </RowTitle>
@@ -111,13 +114,18 @@ function StageContent({
             })}
           </ListRowTrailing>
         )}
+        {isAskedAhead && (
+          <ListRowTrailing>
+            <FrequencyChip frequency="high" />
+          </ListRowTrailing>
+        )}
       </ListRowBody>
 
       {stage.picture && (
         <LessonPicture
           // Text set very large takes the picture's room.
           className="size-8 @max-[14rem]/stages:hidden"
-          drawn={!isDone && !isHere}
+          drawn={!isHere && (!isDone || stage.known === true)}
           picture={stage.picture}
           size={PICTURE_SIZE}
         />

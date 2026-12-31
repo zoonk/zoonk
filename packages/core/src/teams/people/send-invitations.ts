@@ -16,7 +16,6 @@ async function findHeld(db: PeopleDb, now: Date) {
     where: {
       NOT: { messages: { kind: "invite", sentAt: { isNotNull: true } } },
       approvedAt: { isNotNull: true },
-      email: { isNotNull: true },
       leftOn: { isNull: true },
       stays: { toDay: { isNull: true } },
       userId: { isNull: true },

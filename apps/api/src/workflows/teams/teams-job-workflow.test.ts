@@ -448,7 +448,7 @@ describe(teamsJobWorkflow, () => {
     const { id: deciderId } = foundRow(
       await db
         .insert(tables.teamsPeople)
-        .values({ name: "Maya Torres", organizationId })
+        .values({ email: "maya@finch.example", name: "Maya Torres", organizationId })
         .returning(),
     );
 

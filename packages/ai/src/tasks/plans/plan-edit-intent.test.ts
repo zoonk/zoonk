@@ -6,7 +6,7 @@ import { type PlanEditParams, interpretPlanEdit } from "./plan-edit-intent";
 import type * as Ai from "ai";
 
 vi.mock("./plan-edit-intent.prompt.md", () => ({
-  default: "Changes.{{#exam}} Date.{{/exam}}{{#written}} Cadence.{{/written}}",
+  default: "Changes.{{#exam}} Date.{{/exam}}{{#examStrategy}} Strategy.{{/examStrategy}}",
 }));
 
 vi.mock("ai", async (importOriginal) => {
@@ -65,19 +65,19 @@ describe(interpretPlanEdit, () => {
     expect(fields).toStrictEqual(["areas", "bias", "kind", "parts", "start", "topics"]);
     expect(kinds).toStrictEqual(["focusAreas"]);
     expect(systemPrompt).toBe("Changes.");
-    expect(userPrompt).not.toMatch(/LANGUAGE_FOCUS|TARGET_DATE|WRITTEN_PARTS|EXAM_STRATEGY/u);
+    expect(userPrompt).not.toMatch(/LANGUAGE_FOCUS|TARGET_DATE|EXAM_STRATEGY/u);
   });
 
-  it("gives an exam with a written test the rules on its date and the test", async () => {
+  it("gives an exam the rules on its date, and on strategy when its plan can take some", async () => {
     const { systemPrompt, userPrompt } = await readCall({
       ...learnInput,
+      examStrategyOffered: true,
       goalKind: "exam",
       targetDate: "2026-11-08",
-      writtenParts: ["Essay"],
     });
 
-    expect(systemPrompt).toBe("Changes. Date. Cadence.");
-    expect(userPrompt).toContain("WRITTEN_PARTS: Essay");
+    expect(systemPrompt).toBe("Changes. Date. Strategy.");
+    expect(userPrompt).toContain("TARGET_DATE: 2026-11-08");
   });
 
   it("keeps the number of lessons the learner gave when the words don't carry it", async () => {

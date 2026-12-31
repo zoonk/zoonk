@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { cliTokenFixture } from "../../../../../packages/auth/src/_test-utils/cli-tokens";
 import { signInStaff, staffRequest } from "./_test-utils/requests";
 import { sendStaffAuthorization } from "./_test-utils/staff-authorization";
+import { POST as repairExamJob } from "./exam-job-repair/route";
 import { POST as repairExamReading } from "./exam-reading-repair/route";
 import { POST as keepLawCourses } from "./law-courses/route";
 import { POST as seedMindMapExamples } from "./mind-map-examples/route";
@@ -33,6 +34,13 @@ const exampleMap = {
 
 const routes: { call: () => Promise<Response>; path: string; scopes?: string[] }[] = [
   { call: () => getModels(), path: "/staff/models" },
+  {
+    call: () =>
+      repairExamJob(
+        staffRequest({ body: { goalId: randomUUID() }, path: "/staff/exam-job-repair" }),
+      ),
+    path: "/staff/exam-job-repair",
+  },
   {
     call: () =>
       repairExamReading(

@@ -4,7 +4,7 @@ import { readTeams } from "@zoonk/core/teams/access/run-teams-capability";
 import { makeInspectorLink, stopInspectorLink } from "@zoonk/core/teams/proof/inspector";
 import { keepPastList, startStrangers } from "@zoonk/core/teams/proof/keep-past-list";
 import { countLooseRecords } from "@zoonk/core/teams/proof/loose-records";
-import { addPastTraining } from "@zoonk/core/teams/proof/past-training";
+import { addPastTraining, sayWhoIsOnList } from "@zoonk/core/teams/proof/past-training";
 import { undoPastTraining } from "@zoonk/core/teams/proof/undo-past-training";
 import { addLaw, changeLawSchedule } from "@zoonk/core/teams/required/add-law";
 import { changeLawCourse } from "@zoonk/core/teams/required/change-law-course";
@@ -95,6 +95,10 @@ export async function startStrangersAction(sent: Unchecked<Sent<typeof startStra
 
 export async function keepPastListAction(sent: Unchecked<Sent<typeof keepPastList>>) {
   return changeSent(keepPastList, sent);
+}
+
+export async function sayWhoIsOnListAction(sent: Unchecked<Sent<typeof sayWhoIsOnList>>) {
+  return changeSent(sayWhoIsOnList, sent);
 }
 
 export async function addPastTrainingAction(sent: Unchecked<Sent<typeof addPastTraining>>) {

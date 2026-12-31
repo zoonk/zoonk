@@ -139,8 +139,7 @@ fun onboardingStepName(
                     "levelTest" -> R.string.missions_step_level_test
                     "examGoal" -> R.string.missions_step_exam_goal
                     "focus" -> R.string.missions_step_focus
-                    "mock" -> R.string.missions_step_mock
-                    else -> R.string.missions_step_essay
+                    else -> R.string.missions_step_mock
                 },
             )
         }
@@ -171,7 +170,6 @@ private fun stepIcon(key: String): Int =
         "examGoal" -> R.drawable.ic_school
         "focus" -> R.drawable.ic_my_location
         "mock" -> LearnKind.Mock.icon
-        "essay" -> LearnKind.Essay.icon
         else -> R.drawable.ic_edit_square
     }
 

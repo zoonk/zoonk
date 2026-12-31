@@ -150,7 +150,7 @@ async function open(
       .insert(tables.teamsPeople)
       .values({
         approvedAt: now,
-        email: account.workDomain ? account.email : null,
+        email: account.email,
         language: company.languages[0],
         name: personName,
         role: "owns",

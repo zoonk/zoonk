@@ -48,7 +48,6 @@ const UNINVITED = {
   NOT: { messages: { kind: "invite" } },
   approvedAt: { isNotNull: true },
   company: { closedAt: { isNull: true } },
-  email: { isNotNull: true },
   leftOn: { isNull: true },
   userId: { isNull: true },
 } satisfies Filter<"teamsPeople">;

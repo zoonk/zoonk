@@ -61,7 +61,7 @@
         <item quantity="one">%d question</item>
         <item quantity="other">%d questions</item>
     </plurals>
-    <string name="exam_by_subject">By subject</string>
+    <string name="exam_by_subject">Mock exams by subject</string>
     <!-- Title over an exam's subjects and their topics, on the exam page. -->
     <string name="exam_map_title">What’s on the exam</string>
     <!-- How many times past exams asked a topic. -->

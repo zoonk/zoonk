@@ -225,7 +225,7 @@ export function StagesMenu({
         {links.exam && (
           <DropdownMenuItem render={<LearnLink href={links.exam} />}>
             <GraduationCapIcon aria-hidden="true" />
-            {t("About the exam")}
+            {t("Your exam")}
           </DropdownMenuItem>
         )}
 

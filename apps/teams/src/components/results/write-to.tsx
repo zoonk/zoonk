@@ -4,7 +4,6 @@ import { FreshVisit } from "@/components/app/fresh-visit";
 import { useDayWords } from "@/components/given/day";
 import { NowCard } from "@/components/given/now-card";
 import { useLeavesAt } from "@/components/hears/use-leaves-at";
-import { useTellSent } from "@/components/hears/use-tell-sent";
 import { useChange } from "@/components/use-change";
 import { type Hears } from "@zoonk/core/teams/messages/who-hears";
 import { Button } from "@zoonk/ui/components/button";
@@ -137,7 +136,6 @@ function Message({
   const isSent = justSent !== null || isAllSent;
   const sentOn = justSent || !last ? today : last.on;
   const leavesAt = justSent ? justSent.leavesAt : (last?.leavesAt ?? null);
-  const tellSent = useTellSent(company);
   const { change, pending } = useChange();
 
   const send = () =>
@@ -150,14 +148,7 @@ function Message({
       {
         onReady: (hears) => {
           setIsWriting(false);
-
-          if (hears.people > 0) {
-            setJustSent(hears);
-          }
-
-          if (hears.without.length > 0) {
-            tellSent(null, { ...hears, leavesAt: null });
-          }
+          setJustSent(hears);
         },
       },
     );

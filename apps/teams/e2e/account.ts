@@ -1,6 +1,7 @@
 import { type BrowserContext } from "@playwright/test";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { auth } from "../../../packages/auth/src/testing";
+import { db, eq, tables } from "../../../packages/db/src/index";
 
 const PASSWORD = "password123";
 
@@ -15,12 +16,16 @@ export async function signInNewPerson({
   name: string;
 }): Promise<string> {
   const tag = uniqueTag();
-  const email = `teams-${tag}@zoonk.test`;
+  // Anybody can have an address at it, so it's no company's own.
+  const email = `teams-${tag}@example.com`;
 
   const { headers } = await auth.api.signUpEmail({
     body: { email, name, password: PASSWORD, username: `t_${tag}` },
     returnHeaders: true,
   });
+
+  // Every way in proves it, and a password alone, which only a test has, doesn't.
+  await db.update(tables.users).set({ emailVerified: true }).where(eq(tables.users.email, email));
 
   const cookies = headers.getSetCookie().map((entry) => {
     const [pair = ""] = entry.split(";");

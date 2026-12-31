@@ -329,7 +329,8 @@ internal fun PlanPage(
                         PathChapterRow(chapter, leaving, indent = 0.dp)
                     }
                 }
-                structure?.let {
+                // An exam's are on its own page, with what each is worth.
+                structure?.takeUnless { page.isExam }?.let {
                     PlanSyllabusSection(
                         it,
                         onOpenSubject = leaving::subject,

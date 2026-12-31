@@ -68,7 +68,6 @@ function NotUsed({ columns, days, words }: Unused) {
 export function ListNotes({
   inTeams,
   leads,
-  mistyped,
   same,
   unread,
 }: {
@@ -76,7 +75,6 @@ export function ListNotes({
   inTeams: readonly string[];
   /** Whoever leads a team from now on. */
   leads: readonly { name: string; team: string }[];
-  mistyped: readonly { email: string; name: string }[];
   same: number;
   unread: {
     columns: readonly string[];
@@ -88,7 +86,7 @@ export function ListNotes({
   const t = useExtracted();
   const toNames = useNames();
 
-  const said = inTeams.length + leads.length + mistyped.length + countUnused(unread) + same;
+  const said = inTeams.length + leads.length + countUnused(unread) + same;
 
   if (said === 0 && !unread.hasColumns) {
     return null;
@@ -113,20 +111,6 @@ export function ListNotes({
               "On a list of people read from a file that has each person's manager. {people} is each manager with the team they lead from now on, such as “Ana Reis (Support)”.",
             message: "Leading a team: {people}",
             values: { people: toNames(leads.map(({ name, team }) => `${name} (${team})`)) },
-          })}
-        </p>
-      )}
-      {mistyped.length > 0 && (
-        <p>
-          {t({
-            description:
-              "People of a list whose email has a slip in it. {people} is each name with what was written, such as “Paul Novak (paul@finch)”.",
-            message:
-              "{count, plural, one {This email is mistyped: {people}. Put it right in your list, or send them a link.} other {These emails are mistyped: {people}. Put them right in your list, or send them a link.}}",
-            values: {
-              count: mistyped.length,
-              people: toNames(mistyped.map(({ email, name }) => `${name} (${email})`)),
-            },
           })}
         </p>
       )}
