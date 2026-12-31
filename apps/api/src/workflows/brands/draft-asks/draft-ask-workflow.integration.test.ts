@@ -17,7 +17,7 @@ const { files, pages } = vi.hoisted(() => ({
   pages: new Map<string, { body: string | Uint8Array; contentType: string }>(),
 }));
 
-// Not package exports: mocked by file, as core imports them.
+// copied-on-purpose: Vitest hoists a mock only in the file that asks for it.
 vi.mock(
   "../../../../../../packages/core/src/library/sources/upload-blob",
   async (importOriginal) => ({

@@ -263,6 +263,12 @@ msgctxt "6GFiAs"
 msgid "Writing this lesson…"
 msgstr "이 레슨을 만들고 있어요…"
 
+#. Makes the selected words bold.
+#: src/lesson/bold-button.tsx
+msgctxt "Dkkmwm"
+msgid "Bold"
+msgstr "굵게"
+
 #: src/lesson/content-blocks.tsx
 #: src/lesson/row-mark.tsx
 msgctxt "KJ6_eq"
@@ -304,13 +310,6 @@ msgstr "아래로 이동"
 msgctxt "K3r6DQ"
 msgid "Delete"
 msgstr "삭제"
-
-#. Makes the selected words bold.
-#: src/lesson/editable-line.tsx
-#: src/page-lesson/line-field.tsx
-msgctxt "Dkkmwm"
-msgid "Bold"
-msgstr "굵게"
 
 #: src/lesson/editable-line.tsx
 msgctxt "q2mtTy"
@@ -881,256 +880,256 @@ msgstr "화면을 삭제했어요"
 #: src/page-lesson/add-menu.tsx
 msgctxt "Xmln5S"
 msgid "Bars"
-msgstr ""
+msgstr "막대그래프"
 
 #. Adds a screen that compares ways of doing something.
 #: src/page-lesson/add-menu.tsx
 msgctxt "VfE3xN"
 msgid "Ways compared"
-msgstr ""
+msgstr "비교할 방법"
 
 #. Adds a surprising question that opens a lesson.
 #: src/page-lesson/add-menu.tsx
 msgctxt "Q4D_iH"
 msgid "A question to open with"
-msgstr ""
+msgstr "도입 질문"
 
 #. Adds a question whose answers are two pictures, one of them right.
 #: src/page-lesson/add-menu.tsx
 msgctxt "KllSbw"
 msgid "Which is right?"
-msgstr ""
+msgstr "어느 쪽이 맞을까요?"
 
 #. Adds a screen to a lesson.
 #: src/page-lesson/add-menu.tsx
 msgctxt "2_2yg-"
 msgid "Add"
-msgstr ""
+msgstr "추가"
 
 #: src/page-lesson/add-menu.tsx
 msgctxt "K9MiL_"
 msgid "Pictures or clips"
-msgstr ""
+msgstr "이미지 또는 동영상 클립"
 
 #: src/page-lesson/area-box.tsx
 msgctxt "A1v-71"
 msgid "Arrows move it. Shift and arrows change its size. Delete takes it off."
-msgstr ""
+msgstr "방향키로 이동하고 Shift와 방향키로 크기를 조절하세요. Delete 키로 제거하세요."
 
 #: src/page-lesson/area-box.tsx
 msgctxt "B8__ZL"
 msgid "Arrows move it. Shift and arrows change its size."
-msgstr ""
+msgstr "방향키로 이동하고 Shift와 방향키로 크기를 조절하세요."
 
 #: src/page-lesson/bars-screen.tsx
 msgctxt "8WiA-A"
 msgid "Name of bar {place}"
-msgstr ""
+msgstr "막대 {place} 이름"
 
 #. Example of a bar's name in a chart, before a number.
 #: src/page-lesson/bars-screen.tsx
 msgctxt "NQ13zL"
 msgid "With reminders"
-msgstr ""
+msgstr "알림 있음"
 
 #. Example of another bar's name in a chart, before a number.
 #: src/page-lesson/bars-screen.tsx
 msgctxt "xRkUEP"
 msgid "Without"
-msgstr ""
+msgstr "알림 없음"
 
 #: src/page-lesson/bars-screen.tsx
 msgctxt "2CUPru"
 msgid "Number of bar {place}"
-msgstr ""
+msgstr "막대 {place}의 숫자"
 
 #: src/page-lesson/bars-screen.tsx
 msgctxt "UAivpl"
 msgid "Take out bar {place}"
-msgstr ""
+msgstr "막대 {place} 삭제"
 
 #: src/page-lesson/bars-screen.tsx
 msgctxt "EDXw8r"
 msgid "Add a bar"
-msgstr ""
+msgstr "막대 추가"
 
 #. Asks where the numbers in a small bar chart come from.
 #: src/page-lesson/bars-screen.tsx
 msgctxt "Nd2Jcu"
 msgid "Who counted, and when?"
-msgstr ""
+msgstr "누가 언제 집계했나요?"
 
 #. Example of where a company's numbers in a chart come from.
 #: src/page-lesson/bars-screen.tsx
 msgctxt "8yLapl"
 msgid "Our customers, 2026"
-msgstr ""
+msgstr "고객, 2026년"
 
 #. Where a video clip starts.
 #: src/page-lesson/clip-drawer.tsx
 msgctxt "csRQaa"
 msgid "Start of the clip"
-msgstr ""
+msgstr "클립 시작"
 
 #. Where a video clip ends.
 #: src/page-lesson/clip-drawer.tsx
 msgctxt "HFwlqS"
 msgid "End of the clip"
-msgstr ""
+msgstr "클립 끝"
 
 #: src/page-lesson/clip-drawer.tsx
 msgctxt "u4CfXk"
 msgid "This browser can’t cut that video. Try another one, or a screenshot."
-msgstr ""
+msgstr "이 브라우저에서는 이 동영상을 자를 수 없어요. 다른 동영상을 사용하거나 스크린샷을 선택해 보세요."
 
 #: src/page-lesson/clip-drawer.tsx
 msgctxt "4pExlZ"
 msgid "Pick the moment"
-msgstr ""
+msgstr "구간 선택"
 
 #. How long a clip is, in seconds, such as “6.5 s”.
 #: src/page-lesson/clip-drawer.tsx
 msgctxt "pfgPZ5"
 msgid "{seconds, number} s"
-msgstr ""
+msgstr "{seconds, number}초"
 
 #: src/page-lesson/clip-drawer.tsx
 msgctxt "v7dGTf"
 msgid "Use this part"
-msgstr ""
+msgstr "이 구간 사용"
 
 #: src/page-lesson/compare-screen.tsx
 msgctxt "nLUOxl"
 msgid "A way to do it"
-msgstr ""
+msgstr "방법"
 
 #: src/page-lesson/compare-screen.tsx
 msgctxt "fYKkB5"
 msgid "Take this one out"
-msgstr ""
+msgstr "이 항목 삭제"
 
 #: src/page-lesson/compare-screen.tsx
 msgctxt "jO3OWd"
 msgid "What it’s good for"
-msgstr ""
+msgstr "좋은 점"
 
 #: src/page-lesson/compare-screen.tsx
 msgctxt "vXByo6"
 msgid "Where it stops"
-msgstr ""
+msgstr "한계"
 
 #. In a comparison of ways to get invoices paid, the example of what a spreadsheet is good for.
 #: src/page-lesson/compare-screen.tsx
 msgctxt "UMDwFm"
 msgid "Free, and you know it already"
-msgstr ""
+msgstr "무료이고 이미 익숙해요"
 
 #. In a comparison of ways to get invoices paid, the example of another way to do it.
 #: src/page-lesson/compare-screen.tsx
 msgctxt "AU9gyx"
 msgid "A spreadsheet"
-msgstr ""
+msgstr "스프레드시트"
 
 #. In a comparison of ways to get invoices paid, the example of where a spreadsheet stops helping.
 #: src/page-lesson/compare-screen.tsx
 msgctxt "qvtNur"
 msgid "It never reminds anyone"
-msgstr ""
+msgstr "아무에게도 알림을 보내지 않아요"
 
 #. In a comparison of ways to get invoices paid, the example of what the company's product is good for.
 #: src/page-lesson/compare-screen.tsx
 msgctxt "vLJjCu"
 msgid "Reminds them for you"
-msgstr ""
+msgstr "대신 알림을 보내 줘요"
 
 #. In a comparison of ways to get invoices paid, the example of the company's own product.
 #: src/page-lesson/compare-screen.tsx
 msgctxt "hZk6lJ"
 msgid "Your product"
-msgstr ""
+msgstr "자사 제품"
 
 #. In a comparison of ways to get invoices paid, the example of an honest limit of the company's own product.
 #: src/page-lesson/compare-screen.tsx
 msgctxt "cgPeKm"
 msgid "It can’t make them pay"
-msgstr ""
+msgstr "상대방이 결제하게 만들 수는 없어요"
 
 #: src/page-lesson/compare-screen.tsx
 msgctxt "WkVf8_"
 msgid "Add another way"
-msgstr ""
+msgstr "방법 추가"
 
 #. Over the words of the button a lesson ends with.
 #: src/page-lesson/end-picture.tsx
 #: src/page-lesson/end-screen.tsx
 msgctxt "lessonButton"
 msgid "Button"
-msgstr ""
+msgstr "버튼"
 
 #. Over the address a button opens.
 #: src/page-lesson/end-screen.tsx
 msgctxt "mBXwAK"
 msgid "Opens"
-msgstr ""
+msgstr "열리는 곳"
 
 #. Example of the page of a company's product that a lesson leads to.
 #: src/page-lesson/end-screen.tsx
 msgctxt "-BcrRo"
 msgid "yourproduct.com/invoices"
-msgstr ""
+msgstr "yourproduct.com/invoices"
 
 #: src/page-lesson/end-screen.tsx
 msgctxt "WAbq5n"
 msgid "This opens"
-msgstr ""
+msgstr "이 주소로 열려요"
 
 #. Example of the button a lesson on sending an invoice ends with.
 #: src/page-lesson/end-screen.tsx
 msgctxt "OLJUt-"
 msgid "Send my first invoice"
-msgstr ""
+msgstr "첫 인보이스 보내기"
 
 #. Over what people read once they answered a question in a lesson.
 #: src/page-lesson/guess-parts.tsx
 msgctxt "BLxzoj"
 msgid "What they read after"
-msgstr ""
+msgstr "답한 뒤 읽을 내용"
 
 #: src/page-lesson/length-note.tsx
 msgctxt "Tk4UTJ"
 msgid "Most people stop after {count} screens. Is there one they’d know without?"
-msgstr ""
+msgstr "대부분은 화면을 {count}개 본 뒤 그만둬요. 안 봐도 알 수 있는 화면이 있나요?"
 
 #: src/page-lesson/lesson-end.tsx
 msgctxt "fSjW7w"
 msgid "Where does it lead?"
-msgstr ""
+msgstr "어디로 이어지나요?"
 
 #. A screen of a lesson, by its {name}, and how many times people got that far in it.
 #: src/page-lesson/lesson-strip.tsx
 msgctxt "4TJgHL"
 msgid "{name} ({count} got here)"
-msgstr ""
+msgstr "{name} ({count}명이 여기까지 봄)"
 
 #: src/page-lesson/lesson-strip.tsx
 msgctxt "SzGUe4"
 msgid "{name}, not finished"
-msgstr ""
+msgstr "{name}, 미완료"
 
 #: src/page-lesson/lesson-strip.tsx
 msgctxt "jzFcrt"
 msgid "Scroll left"
-msgstr ""
+msgstr "왼쪽으로 스크롤하기"
 
 #: src/page-lesson/lesson-strip.tsx
 msgctxt "-lsh8v"
 msgid "Scroll right"
-msgstr ""
+msgstr "오른쪽으로 스크롤하기"
 
 #: src/page-lesson/lesson-strip.tsx
 msgctxt "sI6Dzc"
 msgid "Where it leads"
-msgstr ""
+msgstr "이어지는 곳"
 
 #. Opens a lesson its writer is making, as a visitor plays it.
 #. Opens a lesson its writer is editing, to take it as a learner does.
@@ -1143,414 +1142,414 @@ msgstr "직접 해보기"
 #: src/page-lesson/maker-bar.tsx
 msgctxt "q4TuIv"
 msgid "Not saved yet. We’ll keep trying, and this device has it meanwhile."
-msgstr ""
+msgstr "아직 저장되지 않았어요. 계속 저장을 시도할게요. 그동안 이 기기에 보관돼 있어요."
 
 #. [navigation-action] Goes to a list's next page.
 #: src/page-lesson/maker-bar.tsx
 msgctxt "9-Ddtu"
 msgid "Next"
-msgstr ""
+msgstr "다음"
 
 #: src/page-lesson/page-lesson-editor.tsx
 msgctxt "J2x_rs"
 msgid "Add photos, screenshots or clips"
-msgstr ""
+msgstr "사진, 스크린샷 또는 클립 추가"
 
 #: src/page-lesson/page-lesson-editor.tsx
 msgctxt "2oq87D"
 msgid "Skip the obvious taps. Show what people wouldn’t guess."
-msgstr ""
+msgstr "뻔한 누르기는 건너뛰세요. 사람들이 예상하지 못할 부분을 보여 주세요."
 
 #: src/page-lesson/page-lesson-editor.tsx
 msgctxt "J1nOLj"
 msgid "In the order you’d tell it"
-msgstr ""
+msgstr "말하는 순서대로"
 
 #: src/page-lesson/pick-picture.tsx
 msgctxt "ppoJwV"
 msgid "That isn’t a picture or a clip. Try a screenshot, a photo or a video."
-msgstr ""
+msgstr "사진이나 클립이 아니에요. 스크린샷, 사진 또는 동영상을 선택해 보세요."
 
 #: src/page-lesson/picture-canvas.tsx
 msgctxt "1fY6uF"
 msgid "Ring what they press"
-msgstr ""
+msgstr "사람들이 누르는 곳 표시"
 
 #: src/page-lesson/picture-canvas.tsx
 msgctxt "aayioD"
 msgid "The part people see"
-msgstr ""
+msgstr "사람들이 보는 부분"
 
 #. The ring someone draws on a screenshot around the button to press.
 #: src/page-lesson/picture-canvas.tsx
 #: src/page-lesson/picture-screen.tsx
 msgctxt "IHE6Tr"
 msgid "Ring"
-msgstr ""
+msgstr "표시"
 
 #: src/page-lesson/picture-canvas.tsx
 msgctxt "iIi4o9"
 msgid "Press what they press"
-msgstr ""
+msgstr "사람들이 누르는 곳을 누르세요"
 
 #: src/page-lesson/picture-problem.tsx
 msgctxt "nLzgjh"
 msgid "This picture didn’t get through."
-msgstr ""
+msgstr "이 사진을 불러오지 못했어요."
 
 #: src/page-lesson/picture-problem.tsx
 msgctxt "VCxSbc"
 msgid "That’s enough pictures for today. Add this one tomorrow."
-msgstr ""
+msgstr "오늘은 사진을 더 추가할 수 없어요. 내일 다시 추가해 보세요."
 
 #: src/page-lesson/picture-problem.tsx
 msgctxt "FazwRl"
 msgid "Try again"
-msgstr ""
+msgstr "다시 시도"
 
-#. Keeps the part of the picture someone picked.
+#. [button] Keeps the part of the picture someone picked.
 #: src/page-lesson/picture-screen.tsx
 msgctxt "JXdbo8"
 msgid "Done"
-msgstr ""
+msgstr "완료"
 
 #. Shows only a part of a picture.
 #: src/page-lesson/picture-screen.tsx
 msgctxt "RNRpjD"
 msgid "Crop"
-msgstr ""
+msgstr "자르기"
 
 #: src/page-lesson/picture-screen.tsx
 msgctxt "78q8bF"
 msgid "Add a photo, screenshot or clip"
-msgstr ""
+msgstr "사진, 스크린샷 또는 클립 추가"
 
 #: src/page-lesson/picture-screen.tsx
 msgctxt "AEi2r8"
 msgid "The rest of a clip can still be found. Film without what nobody should see."
-msgstr ""
+msgstr "클립의 나머지 부분은 계속 볼 수 있어요. 보여 주면 안 되는 내용은 촬영하지 마세요."
 
 #. Example of the line over a chart in a lesson that sells an invoicing product.
 #: src/page-lesson/screen-editor.tsx
 msgctxt "NqjkXK"
 msgid "A reminder more than doubles who pays on time."
-msgstr ""
+msgstr "결제일 알림을 보내면 제때 결제하는 사람이 두 배 넘게 늘어요."
 
 #. Asks for the one line over a small bar chart.
 #: src/page-lesson/screen-editor.tsx
 msgctxt "vJUDf3"
 msgid "What do the bars say?"
-msgstr ""
+msgstr "막대가 무엇을 보여 주나요?"
 
 #. Example of the line over a comparison of ways to get invoices paid.
 #: src/page-lesson/screen-editor.tsx
 msgctxt "z3WcCX"
 msgid "Two ways to get paid"
-msgstr ""
+msgstr "대금을 받는 두 가지 방법"
 
 #. Asks for the one line over a comparison of ways to do something.
 #: src/page-lesson/screen-editor.tsx
 msgctxt "n0NnTt"
 msgid "What are you comparing?"
-msgstr ""
+msgstr "무엇을 비교하나요?"
 
 #. Example of a surprising question that opens a lesson on why an invoicing product is worth it.
 #: src/page-lesson/screen-editor.tsx
 msgctxt "kkmGQV"
 msgid "How many invoices get paid late?"
-msgstr ""
+msgstr "인보이스 대금이 늦게 결제되는 경우는 얼마나 많을까요?"
 
 #. Asks for a question that opens a lesson, with an answer people don't expect.
 #: src/page-lesson/screen-editor.tsx
 msgctxt "FCVT-u"
 msgid "What would surprise them?"
-msgstr ""
+msgstr "사람들이 무엇에 놀랄까요?"
 
 #. Example of a question whose answers are two pictures of an invoice.
 #: src/page-lesson/screen-editor.tsx
 msgctxt "ASIoq0"
 msgid "Which one gets paid sooner?"
-msgstr ""
+msgstr "어느 인보이스가 더 빨리 결제될까요?"
 
 #. Asks for a question whose answers are two pictures, one of them right.
 #: src/page-lesson/screen-editor.tsx
 msgctxt "CLKboW"
 msgid "What do people get wrong?"
-msgstr ""
+msgstr "사람들이 무엇을 잘못 알고 있나요?"
 
 #: src/page-lesson/screen-menu.tsx
 msgctxt "_v3JMp"
 msgid "For people who can’t see it"
-msgstr ""
+msgstr "시각 장애가 있는 사람을 위해"
 
 #: src/page-lesson/screen-menu.tsx
 msgctxt "71YBl-"
 msgid "What the picture shows"
-msgstr ""
+msgstr "이미지에 보이는 내용"
 
 #: src/page-lesson/screen-menu.tsx
 msgctxt "jvo0vs"
 msgid "Save"
-msgstr ""
+msgstr "저장"
 
 #: src/page-lesson/screen-menu.tsx
 msgctxt "nnvuYo"
 msgid "More for this screen"
-msgstr ""
+msgstr "이 화면의 추가 메뉴"
 
 #: src/page-lesson/screen-menu.tsx
 msgctxt "BnlJxu"
 msgid "Move earlier"
-msgstr ""
+msgstr "앞으로 옮기기"
 
 #: src/page-lesson/screen-menu.tsx
 msgctxt "-NNBIC"
 msgid "Move later"
-msgstr ""
+msgstr "뒤로 옮기기"
 
 #. Takes a screen out of a lesson.
 #: src/page-lesson/screen-menu.tsx
 msgctxt "xw6vdR"
 msgid "Take it out"
-msgstr ""
+msgstr "레슨에서 빼기"
 
 #. The name of a lesson.
 #: src/page-lesson/title-field.tsx
 msgctxt "DQkwgQ"
 msgid "Name of the lesson"
-msgstr ""
+msgstr "레슨 이름"
 
 #. Example of a right answer to “How many invoices get paid late?”.
 #: src/page-lesson/try-screen.tsx
 msgctxt "K_KZOT"
 msgid "About half"
-msgstr ""
+msgstr "절반 정도"
 
 #. Example of a wrong answer to “How many invoices get paid late?”.
 #: src/page-lesson/try-screen.tsx
 msgctxt "ye3VVI"
 msgid "1 in 10"
-msgstr ""
+msgstr "10건 중 1건"
 
 #. Example of another wrong answer to “How many invoices get paid late?”.
 #: src/page-lesson/try-screen.tsx
 msgctxt "0ZrDpd"
 msgid "Almost none"
-msgstr ""
+msgstr "거의 없음"
 
 #: src/page-lesson/try-screen.tsx
 #: src/page-lesson/which-screen.tsx
 msgctxt "Dvs93-"
 msgid "The right answer"
-msgstr ""
+msgstr "정답"
 
 #: src/page-lesson/try-screen.tsx
 msgctxt "_Sabix"
 msgid "Answer {place} is right"
-msgstr ""
+msgstr "답변 {place}이(가) 정답"
 
 #: src/page-lesson/try-screen.tsx
 msgctxt "xczFb2"
 msgid "Answer {place}"
-msgstr ""
+msgstr "답변 {place}"
 
 #: src/page-lesson/try-screen.tsx
 msgctxt "dA4nvY"
 msgid "Take out answer {place}"
-msgstr ""
+msgstr "답변 {place} 삭제"
 
 #. Example of what people read once they guessed how many invoices get paid late.
 #: src/page-lesson/try-screen.tsx
 msgctxt "xtWa-T"
 msgid "About half. Most of them only needed a nudge."
-msgstr ""
+msgstr "절반 정도예요. 대부분은 한 번만 살짝 독촉하면 됐어요."
 
 #: src/page-lesson/use-lesson-place.ts
 msgctxt "-EzTFR"
 msgid "Taken out"
-msgstr ""
+msgstr "레슨에서 뺐어요"
 
-#. A screen of a lesson. {place} is its number and {words} the line on it.
+#. [numbered-label] A screen of a lesson. {place} is its number and {words} the line on it.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "ZwuEL8"
 msgid "{place}. {words}"
-msgstr ""
+msgstr "{place}. {words}"
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "myJHMK"
 msgid "Screen {place}"
-msgstr ""
+msgstr "화면 {place}"
 
 #. Example of the first line of a lesson on sending an invoice, under a picture of the finished thing.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "-SoX2M"
 msgid "In two minutes you’ll have this: an invoice your client can pay."
-msgstr ""
+msgstr "2분이면 고객이 결제할 수 있는 청구서를 완성할 수 있어요."
 
 #. Asks what the first picture of a how-to lesson shows: the finished thing people will have.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "6S7tqc"
 msgid "What will they have at the end?"
-msgstr ""
+msgstr "마지막에 무엇이 완성되나요?"
 
 #. Example of the last line of a lesson on sending an invoice, under a picture of it sent.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "u22IR-"
 msgid "Sent. You’ll get an email when it’s paid."
-msgstr ""
+msgstr "보냈어요. 결제가 완료되면 이메일을 보내 드려요."
 
 #. Asks what the last picture of a how-to lesson shows: the task done.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "FCJdQx"
 msgid "What do they have now?"
-msgstr ""
+msgstr "지금은 무엇이 완성됐나요?"
 
 #. Example of a step's line in a lesson on sending an invoice, under a screenshot with a button ringed.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "iBUpCS"
 msgid "Pick who pays, then press Send."
-msgstr ""
+msgstr "결제할 사람을 고른 다음 보내기를 누르세요."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "ZWeCgQ"
 msgid "What do they do here?"
-msgstr ""
+msgstr "여기서 무엇을 하나요?"
 
 #. Example of the first line of a lesson that sells an invoicing product: a problem people know.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "RiQt1G"
 msgid "Friday again, and three clients still haven’t paid."
-msgstr ""
+msgstr "또 금요일이네요. 고객 세 명이 아직도 결제하지 않았어요."
 
 #. Asks for the first line of a lesson on why a product is worth it: the problem people have without it.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "_sB9ON"
 msgid "What goes wrong today?"
-msgstr ""
+msgstr "오늘은 어떤 문제가 생기나요?"
 
 #. Example of the last line of a lesson that sells an invoicing product: life with it.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "J8eQBn"
 msgid "Fridays are yours again."
-msgstr ""
+msgstr "이제 금요일을 온전히 누릴 수 있어요."
 
 #. Asks for the last line of a lesson on why a product is worth it: what life is like with it.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "1WBkjx"
 msgid "What is it like now?"
-msgstr ""
+msgstr "이제 어떤가요?"
 
 #. Example of a middle line of a lesson that sells an invoicing product: what the product does.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "8HbP2r"
 msgid "Reminders go out on their own, so you never have to ask."
-msgstr ""
+msgstr "알림이 자동으로 발송되니 따로 요청할 필요가 없어요."
 
 #. Asks for a middle line of a lesson on why a product is worth it: what the product does here.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "-8OW-c"
 msgid "What does it do for them?"
-msgstr ""
+msgstr "이 기능이 어떤 도움이 되나요?"
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "aFTc24"
 msgid "Add one more picture. A lesson has at least two."
-msgstr ""
+msgstr "사진을 하나 더 추가하세요. 레슨에는 사진이 두 장 이상 있어야 해요."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "NXjczd"
 msgid "End on a picture. Move this one earlier."
-msgstr ""
+msgstr "마지막은 사진으로 끝내세요. 이 사진을 앞쪽으로 옮기세요."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "cTNYYV"
 msgid "Type a web address, an email or a phone number."
-msgstr ""
+msgstr "웹 주소, 이메일 주소 또는 전화번호를 입력하세요."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "LVPDRZ"
 msgid "Type a number, like 35%."
-msgstr ""
+msgstr "35%처럼 숫자를 입력하세요."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "ORxgk1"
 msgid "Mark the right one."
-msgstr ""
+msgstr "정답인 것을 표시하세요."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "H9gXDV"
 msgid "Use the same unit in every bar."
-msgstr ""
+msgstr "모든 막대에서 같은 단위를 사용하세요."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "AYOR_x"
 msgid "A question to open with goes first. Move it to the start."
-msgstr ""
+msgstr "도입 질문은 첫 번째에 와야 해요. 맨 앞으로 옮기세요."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "NwFVZk"
 msgid "Open on a picture. Move this one later."
-msgstr ""
+msgstr "첫 화면은 사진으로 시작하세요. 이 사진을 뒤로 옮기세요."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "GV8yf6"
 msgid "Add a picture."
-msgstr ""
+msgstr "사진을 추가하세요."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "0wNP8X"
 msgid "Too long to read at a glance. Cut it down."
-msgstr ""
+msgstr "한눈에 읽기엔 너무 길어요. 줄여 보세요."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "EJt_Q7"
 msgid "Take some out: a lesson has {count} screens at most."
-msgstr ""
+msgstr "일부를 삭제하세요. 레슨 화면은 최대 {count}개까지예요."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "F0KIBM"
 msgid "Show your product more: at most three screens can go without a picture."
-msgstr ""
+msgstr "제품을 더 많이 보여 주세요. 사진이 없는 화면은 최대 세 개까지예요."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "iH3ueA"
 msgid "This kind of lesson doesn’t have one of these. Take it out."
-msgstr ""
+msgstr "이 유형의 레슨에는 이 항목이 필요 없어요. 삭제하세요."
 
 #. Marks one of two pictures as the right one.
 #: src/page-lesson/which-screen.tsx
 msgctxt "2PcjPH"
 msgid "The right one"
-msgstr ""
+msgstr "정답인 것"
 
 #: src/page-lesson/which-screen.tsx
 msgctxt "aZgPb6"
 msgid "What this one is"
-msgstr ""
+msgstr "이 항목 설명"
 
 #. Example of a name for the right one of two pictures of an invoice.
 #: src/page-lesson/which-screen.tsx
 msgctxt "4ziD1v"
 msgid "Has a due date"
-msgstr ""
+msgstr "결제 기한 있음"
 
 #. Example of a name for the wrong one of two pictures of an invoice.
 #: src/page-lesson/which-screen.tsx
 msgctxt "065UXh"
 msgid "No date"
-msgstr ""
+msgstr "날짜 없음"
 
 #. Example of what people read once they picked between two pictures of an invoice.
 #: src/page-lesson/which-screen.tsx
 msgctxt "gM_2HF"
 msgid "Without a date, it waits at the bottom of the pile."
-msgstr ""
+msgstr "날짜가 없으면 청구서는 서류 더미 맨 아래에서 기다리게 돼요."
 
 #. Ends trying a lesson, and goes back to where its writer is making it.
 #: src/preview/draft-player.tsx
 msgctxt "Y-XZ7R"
 msgid "Back to editing"
-msgstr ""
+msgstr "편집으로 돌아가기"
 
 #: src/preview/preview-player.tsx
 msgctxt "yj7u7v"

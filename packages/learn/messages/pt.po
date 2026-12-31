@@ -1143,31 +1143,15 @@ msgctxt "limits.m_DHa2"
 msgid "Take a short break. You can try again in {minutes, plural, one {# minute} other {# minutes}}."
 msgstr "Faça uma pausa rápida. Você pode tentar de novo em {minutes, plural, one {# minuto} other {# minutos}}."
 
-#: src/_components/sortable-groups-drag.tsx
-#: src/_components/sortable-list-drag.tsx
-msgctxt "TkDZ5b"
-msgid "Stopped moving {item}. It stays where it was."
-msgstr "Você parou de mover {item}. Continua onde estava."
-
-#: src/_components/sortable-groups-drag.tsx
-msgctxt "a3yMk6"
-msgid "{item} dropped at position {position} of {group}."
-msgstr "{item} foi colocado na posição {position} do grupo {group}."
-
-#: src/_components/sortable-groups-drag.tsx
-msgctxt "InmULr"
-msgid "{item} is over position {position} of {group}."
-msgstr "{item} está sobre a posição {position} do grupo {group}."
-
-#: src/_components/sortable-groups-drag.tsx
-msgctxt "m9PwVR"
-msgid "Picked up {item} at position {position} of {group}."
-msgstr "{item} foi pego na posição {position} do grupo {group}."
-
 #: src/_components/sortable-list-drag.tsx
 msgctxt "NNTjVW"
 msgid "To move an item, press Space or Enter, use the arrow keys to move it, then press Space or Enter again to drop it. Press Escape to cancel."
 msgstr "Para mover um item, pressione a barra de espaço ou Enter, mova com as setas e pressione a barra de espaço ou Enter de novo para soltar. Pressione Escape para cancelar."
+
+#: src/_components/sortable-list-drag.tsx
+msgctxt "TkDZ5b"
+msgid "Stopped moving {item}. It stays where it was."
+msgstr "Você parou de mover {item}. Continua onde estava."
 
 #: src/_components/sortable-list-drag.tsx
 msgctxt "wTHLxD"

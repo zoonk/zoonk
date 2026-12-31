@@ -400,7 +400,7 @@ msgstr "aç"
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/(courses)/page.tsx
 msgctxt "VHxwP9"
 msgid "Short lessons on {brand}, free to open."
-msgstr ""
+msgstr "{brand} hakkında kısa derslere ücretsiz eriş."
 
 #. A search result's title for a brand's page. {brand} is its name.
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/(courses)/page.tsx
@@ -504,7 +504,7 @@ msgstr "Sahip olduklarını üretenlerden öğren"
 #: src/app/[lang]/(app)/(directory)/brands/page.tsx
 msgctxt "ZY94y2"
 msgid "Find the brands you use and follow them. Their short lessons show what each product does and how to use it."
-msgstr ""
+msgstr "Kullandığın ve takip ettiğin markaları bul. Markaların kısa dersleri, her ürünün ne işe yaradığını ve nasıl kullanılacağını gösterir."
 
 #: src/app/[lang]/(app)/(learn)/collection/page.tsx
 msgctxt "uK806n"
@@ -1823,7 +1823,7 @@ msgstr "Sınır yalnızca sayfanı karşılıyor, bu yüzden yeni dersler her ö
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "miLZgL"
 msgid "We translate the page’s own words, not its lessons."
-msgstr ""
+msgstr "Sayfanın kendi metinlerini çeviriyoruz, derslerini değil."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "Rj3inU"

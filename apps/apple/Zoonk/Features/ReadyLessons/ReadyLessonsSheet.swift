@@ -22,50 +22,20 @@ enum TryLessonWords {
   }
 }
 
-extension View {
-  /// Main's `ReadyLessonsSheet`: the lessons ready to play now, searchable, a page at a time. A tap
-  /// closes the sheet and plays the lesson.
-  func readyLessons(isPresented: Binding<Bool>, tried: TriedLesson) -> some View {
-    modifier(ReadyLessonsPresenter(isPresented: isPresented, tried: tried))
-  }
-}
-
-private struct ReadyLessonsPresenter: ViewModifier {
-  @Binding var isPresented: Bool
+/// Main's `ReadyLessonsSheet`: the lessons ready to play now, searchable, a page at a time. A tap
+/// closes it and plays the lesson. The window presents it (`AppSheet.readyLessons`), so it stays open
+/// when the wait it was opened from ends.
+struct ReadyLessonsSheet: View {
   let tried: TriedLesson
 
   @Environment(AppRouter.self) private var router
-  /// Opened once the sheet is gone, so the lesson's cover never meets the sheet.
-  @State private var picked: String?
-
-  func body(content: Content) -> some View {
-    content.presentsSheet(isPresented: $isPresented, onDismiss: playPicked) {
-      ReadyLessonsSheet(goalID: tried.goalID) { lesson in
-        picked = lesson.lesson.id
-        isPresented = false
-      }
-    }
-  }
-
-  private func playPicked() {
-    guard let lessonID = picked else { return }
-    picked = nil
-    router.open(.lesson(lessonId: lessonID, tried: tried))
-  }
-}
-
-private struct ReadyLessonsSheet: View {
-  let goalID: String?
-  let play: (ReadyLesson) -> Void
-
   @Environment(ReadyLessonsStore.self) private var store
-  @Environment(\.dismiss) private var dismiss
   @State private var typed = ""
   /// What the list shows results for: the words typed once the learner pauses.
   @State private var searched = ""
 
   var body: some View {
-    let query = ReadyLessonsQuery(goalID: goalID, search: searched)
+    let query = ReadyLessonsQuery(goalID: tried.goalID, search: searched)
     let lessons = store.lessons(query)
 
     NavigationStack {
@@ -85,7 +55,7 @@ private struct ReadyLessonsSheet: View {
           comment: "Under the title of the lessons ready to play: none of them needs preparing")
       )
       .toolbarTitleDisplayMode(.inline)
-      .sheetClose { dismiss() }
+      .sheetClose { router.sheet = nil }
       .loads(lessons, refreshable: false)
     }
     .task(id: typed) {
@@ -93,7 +63,12 @@ private struct ReadyLessonsSheet: View {
       searched = typed.trimmingCharacters(in: .whitespacesAndNewlines)
     }
     .presentationDetents([.large])
-    .zoonkSheet()
+    .closesOnNavigation()
+  }
+
+  private func play(_ item: ReadyLesson) {
+    router.sheet = nil
+    router.open(.lesson(lessonId: item.lesson.id, tried: tried))
   }
 
   @ViewBuilder
@@ -177,8 +152,8 @@ struct ReadyLessonRow: View {
 struct TryLessonCard: View {
   var isDisabled = false
 
+  @Environment(AppRouter.self) private var router
   @Environment(ReadyLessonsStore.self) private var store
-  @State private var isOpen = false
   @ScaledMetric(relativeTo: .body) private var mark = 32.0
 
   var body: some View {
@@ -187,7 +162,7 @@ struct TryLessonCard: View {
     Group {
       if lessons.state != .empty {
         Button {
-          isOpen = true
+          router.present(.readyLessons(.entry))
         } label: {
           HStack(spacing: 12) {
             Image(systemName: "play")
@@ -209,7 +184,6 @@ struct TryLessonCard: View {
         }
         .buttonStyle(.plain)
         .disabled(isDisabled)
-        .readyLessons(isPresented: $isOpen, tried: .entry)
       }
     }
     .loads(lessons, refreshable: false)
@@ -221,8 +195,8 @@ struct TryLessonCard: View {
 struct PlayLessonNowButton: View {
   let goalID: String
 
+  @Environment(AppRouter.self) private var router
   @Environment(ReadyLessonsStore.self) private var store
-  @State private var isOpen = false
 
   var body: some View {
     let lessons = store.lessons(ReadyLessonsQuery(goalID: goalID))
@@ -230,7 +204,7 @@ struct PlayLessonNowButton: View {
     Group {
       if lessons.state != .empty {
         Button {
-          isOpen = true
+          router.present(.readyLessons(.wait(goalId: goalID)))
         } label: {
           Label {
             Text(
@@ -244,7 +218,6 @@ struct PlayLessonNowButton: View {
         }
         .buttonStyle(.outline)
         .buttonSizing(.flexible)
-        .readyLessons(isPresented: $isOpen, tried: .wait(goalId: goalID))
       }
     }
     .loads(lessons, refreshable: false)

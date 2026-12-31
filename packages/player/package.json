@@ -13,6 +13,7 @@
     "./lesson/_components/product-picture": "./src/lesson/_components/product-picture.tsx",
     "./lesson/_components/product-picture.css": "./src/lesson/_components/product-picture.css",
     "./lesson/_components/still-picture": "./src/lesson/_components/still-picture.tsx",
+    "./lesson/_components/ways-compared": "./src/lesson/_components/ways-compared.tsx",
     "./lesson/_utils/picture-place": "./src/lesson/_utils/picture-place.ts",
     "./lesson/block-screen": "./src/lesson/block-screen.tsx",
     "./lesson/lesson-player-context": "./src/lesson/lesson-player-context.tsx",

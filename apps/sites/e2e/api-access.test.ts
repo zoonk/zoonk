@@ -267,7 +267,8 @@ test("a visit through a company's site counts for the lesson's own company, whic
     return response.status();
   };
 
-  const [myLesson, theirLesson] = [mine, theirs].map((course) => course?.lessons[0]?.id);
+  const myLesson = foundRow(mine?.lessons[0]).id;
+  const theirLesson = foundRow(theirs?.lessons[0]).id;
 
   await expect(visit(here, theirLesson)).resolves.toBe(404);
   await expect(visit(here, myLesson)).resolves.toBe(204);

@@ -32,6 +32,7 @@ export function useDashboardPages(): DashboardPage[] {
       label: t({
         description:
           "[asked-questions] What people sent a company from its page, as a page of its dashboard.",
+        id: "askedQuestions",
         message: "Questions",
       }),
       tab: true,

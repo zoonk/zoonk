@@ -251,7 +251,6 @@ msgstr "실행하고 있어요…"
 #: src/activities/play/play-screen.tsx
 #: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
-#: src/lesson/access/lesson-access-screen.tsx
 #: src/lesson/lesson-action-bar.tsx
 #: src/mind-maps/mind-map-slides.tsx
 #: src/questions/lesson-question-errors.tsx
@@ -2114,24 +2113,24 @@ msgstr "이 레슨에서 배울 내용"
 #: src/lesson/_components/product-picture.tsx
 msgctxt "J3ca41"
 msgid "Play"
-msgstr ""
+msgstr "재생"
 
 #: src/lesson/_components/product-picture.tsx
 msgctxt "Jh5_wi"
 msgid "Press here to go on"
-msgstr ""
+msgstr "계속하려면 여기를 선택하세요"
 
 #. Read by screen readers before what one way of doing something does well.
 #: src/lesson/_components/ways-compared.tsx
 msgctxt "6_o_hX"
 msgid "Good for:"
-msgstr ""
+msgstr "장점:"
 
 #. Read by screen readers before where one way of doing something falls short.
 #: src/lesson/_components/ways-compared.tsx
 msgctxt "GB09c-"
 msgid "Stops at:"
-msgstr ""
+msgstr "한계:"
 
 #. Opens practice on the mistakes that are ready to fix.
 #: src/lesson/access/lesson-access-screen.tsx
@@ -2168,16 +2167,6 @@ msgstr "무료 계정 만들기"
 msgctxt "KFO_vV"
 msgid "Everything you learned comes with you."
 msgstr "지금까지의 진도는 모두 그대로 유지돼요."
-
-#: src/lesson/access/lesson-access-screen.tsx
-msgctxt "EY8lh9"
-msgid "Nothing was lost. Try again in a moment."
-msgstr "사라진 내용은 없어요. 잠시 후 다시 시도해 보세요."
-
-#: src/lesson/access/lesson-access-screen.tsx
-msgctxt "PW2aYb"
-msgid "We couldn’t open this lesson"
-msgstr "이 레슨을 열지 못했어요"
 
 #: src/lesson/access/lesson-access-screen.tsx
 #: src/questions/tutor-conversation-parts.tsx

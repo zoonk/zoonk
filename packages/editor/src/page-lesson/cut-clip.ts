@@ -1,4 +1,5 @@
 import { MS_PER_SECOND } from "@zoonk/utils/date";
+import { openVideo } from "../recording/open-video";
 import { type ReadPicture, drawPicture, toJpeg } from "./read-picture";
 
 export const MAX_CLIP_SECONDS = 10;
@@ -31,25 +32,16 @@ export async function cutClip({
   start: number;
   stillAt: number;
 }): Promise<CutClip | null> {
-  const {
-    ALL_FORMATS,
-    BlobSource,
-    BufferTarget,
-    Conversion,
-    Input,
-    Mp4OutputFormat,
-    Output,
-    Quality,
-    VideoSampleSink,
-  } = await import("mediabunny");
+  const { BufferTarget, Conversion, Mp4OutputFormat, Output, Quality, VideoSampleSink } =
+    await import("mediabunny");
 
-  using input = new Input({ formats: ALL_FORMATS, source: new BlobSource(file) });
-  const track = await input.getPrimaryVideoTrack();
+  using video = await openVideo(file);
 
-  if (!track || !(await track.canDecode())) {
+  if (!video) {
     return null;
   }
 
+  const { input, track } = video;
   const target = new BufferTarget();
   const output = new Output({ format: new Mp4OutputFormat({ fastStart: "in-memory" }), target });
 

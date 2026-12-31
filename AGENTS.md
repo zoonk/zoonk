@@ -49,7 +49,7 @@ This file holds the owner's principles, the rules every task needs and [where to
 - **An app's proxy (`proxy.ts`) reads only the request** (URL, headers, cookies): no database, cache or service calls; a page answers its own 404 or redirect. Instrumentation's `register()` loads only what every server needs at once.
 - **A render, a prefetch or a read endpoint makes no unnecessary write**; the learner's POST does ([what a GET may write](packages/core/AGENTS.md#reads-caching-and-invalidation)).
 - **What a client sends is a claim.** Every entry point gets the same request twice, concurrently, forged and after a partial failure. A decision that spends, publishes, grants, cancels or limits reads facts the server wrote, and a limit or a "once" is claimed atomically before the work ([admission](packages/core/AGENTS.md#admission)).
-- **A price is in Stripe, found by its lookup key,** never in an environment variable or by its ID ([prices](.agents/guides/company-billing.md#prices)).
+- **A price is in Stripe, found by its lookup key,** never in an environment variable or by its ID ([prices](.agents/guides/company-prices.md)).
 - **A limit or budget never interrupts or shortens what a learner already started,** such as a call or a lesson: it refuses the next start.
 
 ## Verification

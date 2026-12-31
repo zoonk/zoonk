@@ -43,6 +43,7 @@ export type ProfileHeadline = z.infer<typeof headlineSchema>;
 
 export const personSummarySchema = z
   .object({
+    isVerified: z.boolean().meta({ description: "They subscribe" }),
     line: z.string().nullable().meta({ description: "What they say about themselves" }),
     name: z.string(),
     now: headlineSchema

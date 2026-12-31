@@ -451,7 +451,7 @@
     },
     "/companies/{company}/academy": {
       "get": {
-        "description": "The lessons on the company's page, in its order: why its products are worth it, by topic, then how to use each product, and the ones the company hid. Each is a course here, with one lesson as a rule. Read it before changing their order, topic, name or whether they show.",
+        "description": "The lessons on the company's page, in its order: product by product, why it's worth it and then how to use it, with the page's topics and the lessons the company hid. Read it before you change their order, topic or name, or hide one.",
         "operationId": "get_page_lessons",
         "security": [
           {
@@ -499,19 +499,29 @@
                             "type": "string",
                             "format": "uuid",
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                            "description": "The AcademyCourse id to change its title or line, and what get_course takes"
-                          },
-                          "line": {
-                            "type": "string"
+                            "description": "The AcademyCourse id to change its title, and what get_course takes"
                           },
                           "placeId": {
                             "type": "string",
                             "format": "uuid",
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                            "description": "The id hide, show, setCourses and a change of topicId take: the course in the page's main language, whose place every language follows"
+                            "description": "The id hide, show, setCourses and a change of topicId take: the lesson in the page's main language, whose place every language follows"
                           },
                           "title": {
                             "type": "string"
+                          },
+                          "topicId": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The one of `topics` it's on"
                           },
                           "url": {
                             "type": "string",
@@ -521,117 +531,16 @@
                         },
                         "required": [
                           "id",
-                          "line",
                           "placeId",
                           "title",
+                          "topicId",
                           "url"
-                        ],
-                        "additionalProperties": false
-                      }
-                    },
-                    "howTo": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "courses": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "id": {
-                                  "type": "string",
-                                  "format": "uuid",
-                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                                  "description": "The AcademyCourse id to change its title or line, and what get_course takes"
-                                },
-                                "line": {
-                                  "type": "string"
-                                },
-                                "placeId": {
-                                  "type": "string",
-                                  "format": "uuid",
-                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                                  "description": "The id hide, show, setCourses and a change of topicId take: the course in the page's main language, whose place every language follows"
-                                },
-                                "title": {
-                                  "type": "string"
-                                },
-                                "url": {
-                                  "type": "string",
-                                  "format": "uri",
-                                  "description": "Its address, which never changes"
-                                }
-                              },
-                              "required": [
-                                "id",
-                                "line",
-                                "placeId",
-                                "title",
-                                "url"
-                              ],
-                              "additionalProperties": false
-                            }
-                          },
-                          "product": {
-                            "type": "string"
-                          },
-                          "productId": {
-                            "type": "string",
-                            "format": "uuid",
-                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                          }
-                        },
-                        "required": [
-                          "courses",
-                          "product",
-                          "productId"
                         ],
                         "additionalProperties": false
                       }
                     },
                     "language": {
                       "type": "string"
-                    },
-                    "noTopic": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "string",
-                            "format": "uuid",
-                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                            "description": "The AcademyCourse id to change its title or line, and what get_course takes"
-                          },
-                          "line": {
-                            "type": "string"
-                          },
-                          "placeId": {
-                            "type": "string",
-                            "format": "uuid",
-                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                            "description": "The id hide, show, setCourses and a change of topicId take: the course in the page's main language, whose place every language follows"
-                          },
-                          "title": {
-                            "type": "string"
-                          },
-                          "url": {
-                            "type": "string",
-                            "format": "uri",
-                            "description": "Its address, which never changes"
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "line",
-                          "placeId",
-                          "title",
-                          "url"
-                        ],
-                        "additionalProperties": false
-                      },
-                      "description": "Ideas on no topic yet"
                     },
                     "pageId": {
                       "anyOf": [
@@ -644,14 +553,14 @@
                           "type": "null"
                         }
                       ],
-                      "description": "The BrandPage id setCourses and setTopics take. Ideas are one list, whichever topic each is on"
+                      "description": "The BrandPage id setCourses and setTopics take"
                     },
-                    "topics": {
+                    "products": {
                       "type": "array",
                       "items": {
                         "type": "object",
                         "properties": {
-                          "courses": {
+                          "howTo": {
                             "type": "array",
                             "items": {
                               "type": "object",
@@ -660,19 +569,29 @@
                                   "type": "string",
                                   "format": "uuid",
                                   "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                                  "description": "The AcademyCourse id to change its title or line, and what get_course takes"
-                                },
-                                "line": {
-                                  "type": "string"
+                                  "description": "The AcademyCourse id to change its title, and what get_course takes"
                                 },
                                 "placeId": {
                                   "type": "string",
                                   "format": "uuid",
                                   "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                                  "description": "The id hide, show, setCourses and a change of topicId take: the course in the page's main language, whose place every language follows"
+                                  "description": "The id hide, show, setCourses and a change of topicId take: the lesson in the page's main language, whose place every language follows"
                                 },
                                 "title": {
                                   "type": "string"
+                                },
+                                "topicId": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "description": "The one of `topics` it's on"
                                 },
                                 "url": {
                                   "type": "string",
@@ -682,14 +601,86 @@
                               },
                               "required": [
                                 "id",
-                                "line",
                                 "placeId",
                                 "title",
+                                "topicId",
                                 "url"
                               ],
                               "additionalProperties": false
                             }
                           },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "why": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                  "description": "The AcademyCourse id to change its title, and what get_course takes"
+                                },
+                                "placeId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                  "description": "The id hide, show, setCourses and a change of topicId take: the lesson in the page's main language, whose place every language follows"
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "topicId": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "description": "The one of `topics` it's on"
+                                },
+                                "url": {
+                                  "type": "string",
+                                  "format": "uri",
+                                  "description": "Its address, which never changes"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "placeId",
+                                "title",
+                                "topicId",
+                                "url"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "howTo",
+                          "id",
+                          "name",
+                          "why"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "topics": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
                           "id": {
                             "type": "string",
                             "format": "uuid",
@@ -705,7 +696,6 @@
                           }
                         },
                         "required": [
-                          "courses",
                           "id",
                           "name"
                         ],
@@ -715,10 +705,9 @@
                   },
                   "required": [
                     "hidden",
-                    "howTo",
                     "language",
-                    "noTopic",
                     "pageId",
+                    "products",
                     "topics"
                   ],
                   "additionalProperties": false
@@ -3195,28 +3184,6 @@
                               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                             }
                           },
-                          "requirements": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "id": {
-                                  "type": "string",
-                                  "format": "uuid",
-                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                                },
-                                "text": {
-                                  "type": "string"
-                                }
-                              },
-                              "required": [
-                                "id",
-                                "text"
-                              ],
-                              "additionalProperties": false
-                            },
-                            "description": "The lines of `asks` and `plus`, with the id an OpeningLine's `setCourses` takes to say which of your courses teach one"
-                          },
                           "sections": {
                             "type": "object",
                             "propertyNames": {
@@ -3296,7 +3263,6 @@
                           "postedOn",
                           "preparing",
                           "productIds",
-                          "requirements",
                           "sections",
                           "status",
                           "team",

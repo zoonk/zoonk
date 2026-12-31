@@ -52,7 +52,7 @@ struct RoleEditor: View {
   @State private var title: String
   @State private var place: String
   @State private var line: String
-  @State private var current: Bool
+  @State private var pickedCurrent: Bool?
   @State private var start: RoleDate
   @State private var end: RoleDate
   @State private var picked: Brand?
@@ -71,13 +71,19 @@ struct RoleEditor: View {
     _title = State(initialValue: role?.title ?? "")
     _place = State(initialValue: role?.placeName ?? "")
     _line = State(initialValue: role?.line ?? "")
-    _current = State(initialValue: role?.isCurrent ?? !school)
     _start = State(initialValue: RoleDate(role?.started?.value1))
     _end = State(initialValue: RoleDate(role?.ended?.value1))
     _picked = State(initialValue: company?.brand?.value1.mark)
     _organization = State(initialValue: role?.organizationId)
   }
 
+  private var current: Bool {
+    let saved = page.roles.first { $0.id == id ?? rowID }
+    return pickedCurrent ?? saved?.isCurrent ?? (!school && !hasCurrentJob)
+  }
+  private var hasCurrentJob: Bool {
+    page.experience.contains { $0.kind == .work && $0.roles.contains(where: \.isCurrent) }
+  }
   private var reversed: Bool {
     guard !current, let first = start.number, let last = end.number else { return false }
     return first * 12 + (start.selectedMonth ?? 1) > last * 12 + (end.selectedMonth ?? 12)
@@ -134,7 +140,7 @@ struct RoleEditor: View {
           "This ends before it starts.", tableName: "People", comment: "Invalid dates for a job."
         ).foregroundStyle(.destructiveText)
       }
-      Toggle(isOn: $current) {
+      Toggle(isOn: Binding(get: { current }, set: { pickedCurrent = $0 })) {
         if school {
           Text("I study here now", tableName: "People", comment: "An ongoing education.")
         } else {

@@ -9,6 +9,7 @@ Your AI uses your product the way a customer would, takes a picture at each step
 > - Make a lesson on sending an invoice. Use the demo account.
 > - Show people who are still deciding why invoices get paid late, and how we change that.
 > - Make a lesson on descaling the kettle. I'll take the photos.
+> - Make our lesson on sending an invoice in Spanish too.
 > - The export button moved. Fix the lesson about exporting.
 > - Which of our lessons do people leave halfway?
 

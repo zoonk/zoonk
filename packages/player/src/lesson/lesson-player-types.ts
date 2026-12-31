@@ -66,7 +66,6 @@ export type LessonStepResult = LessonStepCheckResult & {
 type LessonPlayerTier = "free" | "guest" | "plus";
 
 export type LessonRunRefusal =
-  | { reason: "failed" }
   | { reason: "limitReached"; tier: LessonPlayerTier }
   | {
       availableAt: string;
@@ -86,6 +85,7 @@ export type LessonRunAnswers = LibraryLessonRun["answers"];
 export type LessonRunHyperdrive = LibraryLessonRun["hyperdrive"];
 
 export type LessonStartOutcome =
+  | { reason: "failed" }
   | { reason: "opened" }
   | LessonRunRefusal
   | {

@@ -63,6 +63,18 @@ describe(pageScreenProblems, () => {
       { content: guess, kind: "hook", page: "why" },
       "first screen",
     ],
+    [
+      "a ring its frame cuts off",
+      {
+        content: {
+          frame: { height: 0.42, width: 1, x: 0, y: 0.25 },
+          image,
+          ring: { height: 0.05, width: 0.1, x: 0.4, y: 0.73 },
+          text,
+        },
+      },
+      "Widen the frame",
+    ],
     ["a guess in words in a how-to", { content: guess, index: 0, kind: "hook" }, "2 real pictures"],
   ] as const)("refuses %s, saying what to do", (_name, screen, says) => {
     expect(problemsOf(screen).join(" ")).toContain(says);

@@ -110,7 +110,7 @@ msgstr "Suivi"
 #: src/brands/review-words.ts
 msgctxt "9hnvEl"
 msgid "Read aloud to people who can’t see the picture"
-msgstr ""
+msgstr "À lire à voix haute pour les personnes qui ne voient pas l’image"
 
 #: src/brands/review-words.ts
 msgctxt "Jf6UtZ"
@@ -132,12 +132,6 @@ msgstr "Qui peut l’ouvrir"
 msgctxt "UdtpV7"
 msgid "Topic"
 msgstr "Sujet"
-
-#. Over the words of a lesson's last button and the address it opens, in the company's product.
-#: src/brands/review-words.ts
-msgctxt "KP63fg"
-msgid "Button"
-msgstr ""
 
 #. In a change to a course: what someone who finishes it is able to do.
 #: src/brands/review-words.ts
@@ -209,7 +203,7 @@ msgstr "Mis en évidence"
 #: src/brands/review-words.ts
 msgctxt "nsF93G"
 msgid "Who it’s for"
-msgstr ""
+msgstr "À qui s’adresse ce cours"
 
 #. [language-label] The language something is in.
 #: src/brands/review-words.ts
@@ -249,7 +243,7 @@ msgstr "Source"
 #: src/brands/review-words.ts
 msgctxt "qEB0E-"
 msgid "Translates"
-msgstr ""
+msgstr "Traduit"
 
 #. What a job pays.
 #: src/brands/review-words.ts
@@ -679,13 +673,13 @@ msgstr "Temporaire"
 #: src/brands/review-words.ts
 msgctxt "CzuD6g"
 msgid "People who have it"
-msgstr ""
+msgstr "Personnes qui l’ont"
 
 #. A lesson for people deciding if they want the product.
 #: src/brands/review-words.ts
 msgctxt "BDKpdZ"
 msgid "People deciding"
-msgstr ""
+msgstr "Personnes intéressées"
 
 #: src/brands/review-words.ts
 msgctxt "b11WUZ"
@@ -925,24 +919,24 @@ msgstr "Apprendre"
 #: src/company/ask-company.tsx
 msgctxt "SI5uCM"
 msgid "Send this to {company}"
-msgstr ""
+msgstr "Envoyer à {company}"
 
 #. Once a visitor's words went to a company. Nobody answers them here, so it promises nothing. {company} is its name.
 #: src/company/ask-company.tsx
 msgctxt "Ae2Nl1"
 msgid "Sent to {company}"
-msgstr ""
+msgstr "Envoyé à {company}"
 
 #: src/company/ask-company.tsx
 msgctxt "qmok0Y"
 msgid "That didn’t go through. Try again."
-msgstr ""
+msgstr "Ça n’a pas marché. Réessaie."
 
 #. Over the field at the end of a company's page, for someone who didn't find what they came for.
 #: src/company/ask-company.tsx
 msgctxt "C9SkPE"
 msgid "Looking for something else?"
-msgstr ""
+msgstr "Tu cherches autre chose ?"
 
 #: src/company/ask-company.tsx
 #: src/company/finder-field.tsx
@@ -955,37 +949,37 @@ msgstr "Que veux-tu faire ?"
 #: src/company/company-lesson-player.tsx
 msgctxt "54CX_3"
 msgid "Next: {title}"
-msgstr ""
+msgstr "À suivre : {title}"
 
 #. The second button at the end of a company's last lesson, which goes back to its page. {company} is its name.
 #: src/company/company-lesson-player.tsx
 msgctxt "BO17zl"
 msgid "More from {company}"
-msgstr ""
+msgstr "Plus de {company}"
 
-#. Over the lessons on a company's page that each teach one task with its product, such as “Send an invoice”. The titles under it finish the words.
+#. Over the lessons on a company's page that each teach one task with its product. It stands alone as a heading, over whole titles such as “Send an invoice”, so in Portuguese it’s “Como fazer”, never “Como”.
 #: src/company/company-lessons.tsx
 msgctxt "1VBd52"
 msgid "How to"
-msgstr ""
+msgstr "Comment faire"
 
 #. On a company's page, over the courses Zoonk made about its products. “Zoonk” is our name.
 #: src/company/company-lessons.tsx
 msgctxt "DedT4t"
 msgid "Courses by Zoonk"
-msgstr ""
+msgstr "Cours créés par Zoonk"
 
 #. The main button on the page of a company that teaches nothing yet: opens its own website. {website} is like “acme.com”.
 #: src/company/company-lessons.tsx
 msgctxt "_VXN2t"
 msgid "Visit {website}"
-msgstr ""
+msgstr "Visiter {website}"
 
 #. Under the search field on a company's page, when none of its lessons is about what someone typed. The button under it sends their words to the company.
 #: src/company/company-lessons.tsx
 msgctxt "RrfQpL"
 msgid "No lesson on this yet."
-msgstr ""
+msgstr "Aucune leçon sur ce sujet pour le moment."
 
 #: src/company/course-card.tsx
 #: src/company/job-sections.tsx
@@ -1154,12 +1148,12 @@ msgstr "Entreprise"
 #: src/company/lesson-card.tsx
 msgctxt "EQpfkS"
 msgid "Finished"
-msgstr ""
+msgstr "Terminé"
 
 #: src/company/lesson-card.tsx
 msgctxt "CFgeHP"
 msgid "{count} min"
-msgstr ""
+msgstr "{count} min"
 
 #. Title when a company paid for as many lessons as it wanted to this month. {company} is its name and {date} the day it pays for lessons again, like “January 1”.
 #: src/company/lessons-back.tsx
@@ -1171,7 +1165,7 @@ msgstr "Les leçons de {company} reprennent le {date}"
 #: src/company/profile-empties.tsx
 msgctxt "q7sJ6u"
 msgid "No lessons yet"
-msgstr ""
+msgstr "Aucune leçon pour le moment"
 
 #: src/company/profile-empties.tsx
 msgctxt "gnWW4l"
@@ -3075,7 +3069,7 @@ msgctxt "eELVuB"
 msgid "Your mistakes, past lessons and mind maps, to go back to anytime."
 msgstr "Tes erreurs, tes anciennes leçons et tes cartes mentales, à retrouver quand tu veux."
 
-#. Read by screen readers for the blue check after a company's name: Zoonk checked that the page is the company's own.
+#. Read by screen readers for the blue check after the name of a company or a person whose page is verified.
 #: src/profile/verified-mark.tsx
 msgctxt "Z8971h"
 msgid "Verified"

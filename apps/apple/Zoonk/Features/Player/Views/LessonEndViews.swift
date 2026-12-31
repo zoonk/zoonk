@@ -281,6 +281,9 @@ struct LessonCompletionView: View {
       title
         .typeStyle(.heroTitle)
         .accessibilityAddTraits(.isHeader)
+        .announcesAlert(
+          completion.status == .failed
+            ? String(localized: "Your lesson isn’t saved yet", table: "Player") : nil)
     }
 
     switch completion.status {
@@ -290,7 +293,7 @@ struct LessonCompletionView: View {
       ProgressView()
     case .failed:
       SaveFailureNotice(
-        failures: completion.saveFailures,
+        failures: completion.saveFailures, firstMessage: nil,
         onReport: { showsSaveReport = true })
     case .saved:
       EmptyView()
@@ -859,7 +862,7 @@ private struct TriedInWaitAction: View {
 
   @Environment(AppRouter.self) private var router
   @Environment(OnboardingStore.self) private var onboarding
-  @State private var readyAt: Date?
+  @State private var readyAt: ContinuousClock.Instant?
 
   var body: some View {
     let view = onboarding.onboarding(goalID: goalID).value
@@ -870,7 +873,7 @@ private struct TriedInWaitAction: View {
     Group {
       if let ready {
         Button {
-          if let readyAt, Date.now.timeIntervalSince(readyAt) < 0.4 { return }
+          guard !SecondTap.cameUnseen(at: readyAt) else { return }
           router.dismissTask()
           router.open(.lesson(lessonId: ready.id, goalId: goalID))
         } label: {

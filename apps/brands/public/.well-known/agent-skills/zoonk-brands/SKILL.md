@@ -19,7 +19,7 @@ Use the tools of the MCP server at `https://api.zoonk.com/mcp`. When they're the
 
 ## Change something
 
-1. Find it: `get_page_lessons` for what the page shows and in which order, then `get_course` and `get_lesson`. Never guess an id.
+1. Find it: `get_page_lessons` for what the page shows, product by product, `why` before `howTo`, then `get_course` and `get_lesson`. Never guess an id.
 2. `describe_changes` for the models you'll touch. A lesson's screen is a `Step`.
 3. A change sends whole fields, so start from the text that's there now and keep what the person didn't ask to change.
 4. `check_changes` when you're unsure, with the same input.
@@ -40,7 +40,9 @@ A lesson shows the real product, one picture and one line at a time. Never write
 5. Look at your pictures and lines once more, as someone who never saw the product. Take out every step its own buttons already say.
 6. `propose_changes`, and give the person `approveAt`. They see each screen as visitors will.
 
-A company without a plan has one lesson, which you can make and change for free.
+The same lesson in another language is a `Course.create` with `originalId`, its `placeId`. It takes the original's place, and each visitor gets theirs.
+
+A company without a plan has one lesson, which you can make and change for free, in every language of its page.
 
 A course only the company's team opens is another thing: `audience: "team"`, with `guide: "lesson"`.
 

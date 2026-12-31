@@ -127,7 +127,6 @@ msgstr "설정"
 #: src/app/[host]/[lang]/dashboard/lessons/new/page.tsx
 #: src/app/[host]/[lang]/dashboard/lessons/page.tsx
 #: src/components/dashboard/courses/course-frame.tsx
-#: src/components/dashboard/courses/page-courses.tsx
 #: src/components/dashboard/dashboard-pages.ts
 #: src/components/dashboard/lessons/new-lesson.tsx
 #: src/components/dashboard/sources/document-facts.tsx
@@ -146,7 +145,7 @@ msgstr "처음 열면 Zoonk가 이 레슨을 만들어요. 여기에 직접 작�
 #: src/components/dashboard/lessons/page-menu.tsx
 msgctxt "89ndbJ"
 msgid "New course for your team"
-msgstr ""
+msgstr "팀 코스 만들기"
 
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/page.tsx
 msgctxt "aE2rmH"
@@ -176,7 +175,7 @@ msgstr "채용 공고 추가"
 #. Adds a link to a company's page.
 #: src/app/[host]/[lang]/dashboard/jobs/page.tsx
 #: src/app/[host]/[lang]/dashboard/sources/page.tsx
-#: src/components/dashboard/courses/topic-drawer.tsx
+#: src/components/dashboard/order/topic-drawer.tsx
 #: src/components/dashboard/products/add-product.tsx
 #: src/components/dashboard/your-page/links-field.tsx
 msgctxt "2_2yg-"
@@ -200,7 +199,7 @@ msgstr "대시보드"
 #: src/components/dashboard/lessons/page-menu.tsx
 msgctxt "NhP0F6"
 msgid "Order and topics"
-msgstr ""
+msgstr "순서 및 주제"
 
 #: src/app/[host]/[lang]/dashboard/lessons/new/page.tsx
 #: src/app/[host]/[lang]/dashboard/lessons/new/your-ai/page.tsx
@@ -215,13 +214,13 @@ msgstr "새 레슨"
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "k3e9NK"
 msgid "What should people get from it?"
-msgstr ""
+msgstr "사람들이 이 레슨에서 무엇을 얻으면 좋을까요?"
 
 #. What a person pastes into their own AI, such as Claude, to have it make a lesson. {company} is the company and {address} its page, like acme.zoonk.app.
 #: src/app/[host]/[lang]/dashboard/lessons/new/your-ai/page.tsx
 msgctxt "oP3OI1"
 msgid "Make a lesson for {company}’s Zoonk page, {address}. Look at what people ask and the lessons we have, then suggest one. Once I agree, do that task in our product yourself, save a picture at each step, and give me the link to approve it."
-msgstr ""
+msgstr "{company}의 Zoonk 페이지({address})에 올릴 레슨을 만들어 주세요. 사람들이 어떤 질문을 하는지, 우리가 만든 레슨은 무엇인지 살펴보고 레슨 하나를 제안해 주세요. 제가 동의하면 우리 제품에서 직접 그 작업을 진행하고, 각 단계에서 이미지를 저장한 다음, 제가 검토하고 승인할 수 있도록 링크를 보내 주세요."
 
 #. Title of the page with a request to paste into your own AI, such as Claude, so it makes a new lesson. “Ask” is asking it to do something, never asking it a question.
 #: src/app/[host]/[lang]/dashboard/lessons/new/your-ai/page.tsx
@@ -238,7 +237,7 @@ msgstr "코스 페이지"
 #: src/app/[host]/[lang]/dashboard/page.tsx
 msgctxt "iSMliS"
 msgid "Your page is live"
-msgstr ""
+msgstr "페이지가 공개됐어요"
 
 #: src/app/[host]/[lang]/dashboard/page.tsx
 #: src/app/[host]/[lang]/dashboard/pictures/[askId]/page.tsx
@@ -263,16 +262,17 @@ msgstr "{count, plural, other {이름을 공개하지 않은 사람이 #명 더 
 #: src/app/[host]/[lang]/dashboard/pictures/[askId]/page.tsx
 msgctxt "vj6MUR"
 msgid "Pictures for your lesson"
-msgstr ""
+msgstr "레슨 이미지"
 
+#. [asked-questions] What people sent a company from its page, as a page of its dashboard.
 #: src/app/[host]/[lang]/dashboard/problems/[problemId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/problems/page.tsx
 #: src/app/[host]/[lang]/dashboard/problems/tickets/page.tsx
 #: src/components/dashboard/dashboard-pages.ts
 #: src/components/dashboard/lessons/people-asked.tsx
-msgctxt "KV_9Hv"
+msgctxt "askedQuestions"
 msgid "Questions"
-msgstr ""
+msgstr "질문"
 
 #: src/app/[host]/[lang]/dashboard/problems/tickets/page.tsx
 msgctxt "EqVBHq"
@@ -519,7 +519,7 @@ msgstr "{company}은(는) 어떤 일을 하나요?"
 #: src/components/unclaimed-state.tsx
 msgctxt "vClYib"
 msgid "We can’t make a page for {website}"
-msgstr ""
+msgstr "{website} 페이지는 만들 수 없어요"
 
 #: src/app/site-document.tsx
 #: src/components/dashboard/more-tab.tsx
@@ -806,12 +806,12 @@ msgstr "{count, plural, other {#건}}"
 #: src/components/dashboard/asked-count.tsx
 msgctxt "L8WM60"
 msgid "about {count, plural, one {# time} other {# times}}"
-msgstr ""
+msgstr "약 {count, plural, other {#번}}"
 
 #: src/components/dashboard/asked-count.tsx
 msgctxt "lIEwYT"
 msgid "{count, plural, one {# time} other {# times}}"
-msgstr ""
+msgstr "{count, plural, other {#회}}"
 
 #: src/components/dashboard/billing/bill-alert.tsx
 #: src/components/dashboard/billing/payment-failed.tsx
@@ -1179,7 +1179,7 @@ msgstr "마인드맵 삭제하기"
 #: src/components/dashboard/courses/chapter-map.tsx
 #: src/components/dashboard/courses/course-words.tsx
 #: src/components/dashboard/courses/edit-part.tsx
-#: src/components/dashboard/courses/topic-drawer.tsx
+#: src/components/dashboard/order/topic-drawer.tsx
 #: src/components/dashboard/products/product-picture.tsx
 #: src/components/dashboard/products/product-screen.tsx
 msgctxt "xrk6zg"
@@ -1223,7 +1223,7 @@ msgstr "열 {number, number}"
 #. [item-name] A company's name.
 #: src/components/dashboard/courses/chapter-map.tsx
 #: src/components/dashboard/courses/edit-part.tsx
-#: src/components/dashboard/courses/topic-drawer.tsx
+#: src/components/dashboard/order/topic-drawer.tsx
 #: src/components/dashboard/products/add-product.tsx
 #: src/components/dashboard/products/product-screen.tsx
 #: src/components/dashboard/your-page/page-form.tsx
@@ -1246,7 +1246,7 @@ msgstr "표시"
 
 #. Takes a course off a company's page.
 #: src/components/dashboard/courses/course-actions.tsx
-#: src/components/dashboard/courses/page-course-row.tsx
+#: src/components/dashboard/order/lesson-order-row.tsx
 msgctxt "VA_Z1S"
 msgid "Hide"
 msgstr "숨기기"
@@ -1254,9 +1254,9 @@ msgstr "숨기기"
 #: src/components/dashboard/courses/course-actions.tsx
 #: src/components/dashboard/courses/course-screen.tsx
 #: src/components/dashboard/courses/lesson-actions.tsx
-#: src/components/dashboard/courses/page-course-row.tsx
-#: src/components/dashboard/courses/topic-heading.tsx
 #: src/components/dashboard/lessons/lesson-menu.tsx
+#: src/components/dashboard/order/lesson-order-row.tsx
+#: src/components/dashboard/order/topic-rows.tsx
 msgctxt "gipTS-"
 msgid "Change “{title}”"
 msgstr "“{title}” 변경"
@@ -1323,16 +1323,10 @@ msgid "Add a chapter"
 msgstr "챕터 추가"
 
 #: src/components/dashboard/courses/course-screen.tsx
-#: src/components/dashboard/courses/other-courses.tsx
+#: src/components/dashboard/courses/team-courses.tsx
 msgctxt "k6pQyM"
 msgid "Your team only"
 msgstr "우리 팀 전용"
-
-#. The line under a course's title on a company's page.
-#: src/components/dashboard/courses/course-words.tsx
-msgctxt "iSnOEa"
-msgid "The line under its title"
-msgstr "제목 아래 문구"
 
 #: src/components/dashboard/courses/edit-part.tsx
 #: src/components/dashboard/courses/part-menu.tsx
@@ -1352,12 +1346,6 @@ msgctxt "SVwJTM"
 msgid "Export"
 msgstr "내보내기"
 
-#. Title of the folded list of courses a company took off its page.
-#: src/components/dashboard/courses/hidden-courses.tsx
-msgctxt "ThUvIL"
-msgid "Hidden"
-msgstr "숨긴 코스"
-
 #: src/components/dashboard/courses/lesson-actions.tsx
 #: src/components/dashboard/courses/use-course-edits.ts
 msgctxt "PNjWPP"
@@ -1366,24 +1354,13 @@ msgstr "레슨을 삭제했어요"
 
 #. Saves the address of a company's own jobs page.
 #: src/components/dashboard/courses/order-drawer.tsx
-#: src/components/dashboard/courses/topic-drawer.tsx
 #: src/components/dashboard/jobs/jobs-page-form.tsx
+#: src/components/dashboard/order/topic-drawer.tsx
 #: src/components/dashboard/settings/page-address.tsx
 #: src/components/setup/edit-company.tsx
 msgctxt "jvo0vs"
 msgid "Save"
 msgstr "저장"
-
-#: src/components/dashboard/courses/other-courses.tsx
-msgctxt "wvpAzz"
-msgid "{count, plural, one {# person} other {# people}}"
-msgstr "{count, plural, other {#명}}"
-
-#. Title of a company's courses that customers can't see on its page yet.
-#: src/components/dashboard/courses/other-courses.tsx
-msgctxt "APSWKf"
-msgid "Not on your page"
-msgstr "페이지에 표시되지 않음"
 
 #: src/components/dashboard/courses/outline-state.tsx
 msgctxt "xCoWC6"
@@ -1394,52 +1371,6 @@ msgstr "레슨을 계획하고 있어요…"
 msgctxt "a6aZVO"
 msgid "We couldn’t plan these lessons."
 msgstr "레슨을 계획하지 못했어요."
-
-#: src/components/dashboard/courses/page-course-row.tsx
-#: src/components/private-bar.tsx
-#: src/components/setup/first-lesson.tsx
-#: src/components/setup/is-this-you.tsx
-msgctxt "wEQDC6"
-msgid "Edit"
-msgstr "수정"
-
-#. Over the topics a course on a company's page can be on.
-#: src/components/dashboard/courses/page-course-row.tsx
-msgctxt "courseTopic"
-msgid "Topic"
-msgstr "주제"
-
-#: src/components/dashboard/courses/page-course-row.tsx
-#: src/components/dashboard/jobs/job-lines.tsx
-#: src/components/dashboard/products/product-rows.tsx
-#: src/components/dashboard/your-page/links-field.tsx
-msgctxt "rGhJSn"
-msgid "Move “{title}”"
-msgstr "“{title}” 이동"
-
-#. Over the courses that teach how to use one of a company's products. {product} is its name.
-#: src/components/dashboard/courses/page-courses.tsx
-msgctxt "q3MMDe"
-msgid "Start here: {product}"
-msgstr "여기서 시작: {product}"
-
-#. The first topic of a company's courses, which teach how to use its products, in order.
-#: src/components/dashboard/courses/page-courses.tsx
-#: src/components/dashboard/page-preview.tsx
-msgctxt "xmtnm9"
-msgid "Start here"
-msgstr "여기서 시작하기"
-
-#. Over a company's courses that aren't on any of its page's topics.
-#: src/components/dashboard/courses/page-courses.tsx
-msgctxt "Rhenwx"
-msgid "No topic"
-msgstr "주제 없음"
-
-#: src/components/dashboard/courses/page-courses.tsx
-msgctxt "xJmzNe"
-msgid "Add a topic"
-msgstr "주제 추가"
 
 #: src/components/dashboard/courses/part-menu.tsx
 msgctxt "EWFB2Q"
@@ -1482,43 +1413,6 @@ msgctxt "UTFsoN"
 msgid "Study"
 msgstr "학습"
 
-#: src/components/dashboard/courses/topic-drawer.tsx
-msgctxt "X1JV3G"
-msgid "Topic added"
-msgstr "주제를 추가했어요"
-
-#: src/components/dashboard/courses/topic-drawer.tsx
-msgctxt "ngaVsi"
-msgid "Rename topic"
-msgstr "주제 이름 바꾸기"
-
-#: src/components/dashboard/courses/topic-drawer.tsx
-msgctxt "6841ph"
-msgid "New topic"
-msgstr "새 주제"
-
-#: src/components/dashboard/courses/topic-drawer.tsx
-msgctxt "LZhyik"
-msgid "You already have this topic."
-msgstr "이미 같은 주제가 있어요."
-
-#: src/components/dashboard/courses/topic-heading.tsx
-msgctxt "iXNbPf"
-msgid "Rename"
-msgstr "이름 바꾸기"
-
-#. [company-content] Takes something off a company's page.
-#. [company-content] Takes one line out of a job.
-#. [company-content] Takes the picture beside a name off a company's page.
-#. [company-content] Takes a website or a file out of a company's sources.
-#: src/components/dashboard/courses/topic-heading.tsx
-#: src/components/dashboard/jobs/job-lines.tsx
-#: src/components/dashboard/picture-field.tsx
-#: src/components/dashboard/sources/document-actions.tsx
-msgctxt "removeCompanyContent"
-msgid "Remove"
-msgstr "삭제"
-
 #: src/components/dashboard/courses/use-course-edits.ts
 msgctxt "wwN3zd"
 msgid "Chapter deleted"
@@ -1535,7 +1429,7 @@ msgid "A course needs a lesson. Delete the course instead."
 msgstr "코스에는 레슨이 하나 이상 있어야 해요. 코스를 삭제해 주세요."
 
 #: src/components/dashboard/courses/use-course-edits.ts
-#: src/components/dashboard/courses/use-page-courses.ts
+#: src/components/dashboard/order/use-page-order.ts
 #: src/components/dashboard/products/product-rows.tsx
 msgctxt "3hIC51"
 msgid "New order saved"
@@ -1551,24 +1445,6 @@ msgstr "새 순서를 저장했어요"
 msgctxt "qmok0Y"
 msgid "That didn’t go through. Try again."
 msgstr "처리하지 못했어요. 다시 시도해 보세요."
-
-#. Once a course moved to another topic of a company's page. {topic} is its name, like “Exams”.
-#: src/components/dashboard/courses/use-page-courses.ts
-msgctxt "prbqrl"
-msgid "Moved to {topic}"
-msgstr "{topic}(으)로 이동했어요"
-
-#. Once a course left its topic on a company's page.
-#: src/components/dashboard/courses/use-page-courses.ts
-msgctxt "tJD2B0"
-msgid "Moved"
-msgstr "이동됨"
-
-#. Once someone took a topic off a company's page. Its courses are still there, on no topic.
-#: src/components/dashboard/courses/use-page-courses.ts
-msgctxt "9utLdp"
-msgid "Topic removed"
-msgstr "주제를 제거했어요"
 
 #: src/components/dashboard/courses/use-write-course.ts
 msgctxt "W9ZMyB"
@@ -1648,7 +1524,7 @@ msgctxt "5q3qC0"
 msgid "Download"
 msgstr "다운로드"
 
-#. Over the button that shares a company's academy, which nobody has opened yet.
+#. Over the button that shares a company's page, which nobody has opened yet.
 #: src/components/dashboard/fresh-home.tsx
 msgctxt "ykxqoF"
 msgid "Send it to your customers"
@@ -1675,7 +1551,7 @@ msgstr "포스터 인쇄"
 #: src/components/dashboard/home-card-pictures.tsx
 msgctxt "6gLj8S"
 msgid "change my delivery address"
-msgstr ""
+msgstr "배송 주소를 변경하고 싶어요"
 
 #. Drawn as a message someone at a company sends to their own AI assistant, which then changes the company's courses.
 #: src/components/dashboard/home-card-pictures.tsx
@@ -1713,10 +1589,12 @@ msgctxt "yFe6xf"
 msgid "Help people prepare for your jobs"
 msgstr "채용을 준비하는 사람들을 도와주세요"
 
+#. The button that starts a company's first lesson about its product, made of its own pictures.
 #: src/components/dashboard/home-cards.tsx
-msgctxt "5r7zpu"
-msgid "Change any lesson"
-msgstr "레슨 수정하기"
+#: src/components/setup/first-lesson.tsx
+msgctxt "9ZZ_xa"
+msgid "Make your first lesson"
+msgstr "첫 레슨 만들기"
 
 #. What a company can do with its academy: read which problems its customers bring most.
 #: src/components/dashboard/home-cards.tsx
@@ -1917,10 +1795,30 @@ msgid "Add a web address, such as example.com/careers."
 msgstr "웹 주소를 추가해 주세요. 예: example.com/careers."
 
 #: src/components/dashboard/jobs/job-lines.tsx
-#: src/components/dashboard/jobs/taught-in.tsx
 msgctxt "zIrg-X"
 msgid "Remove “{title}”"
 msgstr "“{title}” 삭제"
+
+#. [company-content] Takes one line out of a job.
+#. [company-content] Takes something off a company's page.
+#. [company-content] Takes the picture beside a name off a company's page.
+#. [company-content] Takes a website or a file out of a company's sources.
+#: src/components/dashboard/jobs/job-lines.tsx
+#: src/components/dashboard/order/topic-rows.tsx
+#: src/components/dashboard/picture-field.tsx
+#: src/components/dashboard/sources/document-actions.tsx
+msgctxt "removeCompanyContent"
+msgid "Remove"
+msgstr "삭제"
+
+#: src/components/dashboard/jobs/job-lines.tsx
+#: src/components/dashboard/order/lesson-order-row.tsx
+#: src/components/dashboard/order/topic-rows.tsx
+#: src/components/dashboard/products/product-rows.tsx
+#: src/components/dashboard/your-page/links-field.tsx
+msgctxt "rGhJSn"
+msgid "Move “{title}”"
+msgstr "“{title}” 이동"
 
 #: src/components/dashboard/jobs/job-lines.tsx
 #: src/components/dashboard/people-list.tsx
@@ -2083,18 +1981,6 @@ msgctxt "IFo1oo"
 msgid "Year"
 msgstr "년"
 
-#. Before the names of the courses that teach what a job asks for.
-#: src/components/dashboard/jobs/taught-in.tsx
-msgctxt "3rTMRY"
-msgid "Taught in"
-msgstr "관련 코스"
-
-#. [lesson-course] A company's course of lessons.
-#: src/components/dashboard/jobs/taught-in.tsx
-msgctxt "lessonCourse"
-msgid "Course"
-msgstr "코스"
-
 #: src/components/dashboard/lessons/ask-your-ai.tsx
 #: src/components/dashboard/lessons/copy-link.tsx
 msgctxt "p556q3"
@@ -2121,72 +2007,72 @@ msgstr "요청"
 #: src/components/dashboard/lessons/copy-link.tsx
 msgctxt "lbr3Lq"
 msgid "Copy link"
-msgstr ""
+msgstr "링크 복사"
 
 #. Where a price goes, for the first one.
 #: src/components/dashboard/lessons/drafted/draft-price.tsx
 msgctxt "tf1lIh"
 msgid "Free"
-msgstr ""
+msgstr "무료"
 
 #: src/components/dashboard/lessons/drafted/draft-rows.tsx
 #: src/components/dashboard/lessons/drafted/help-page.tsx
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "aH_7vI"
 msgid "Film it once"
-msgstr ""
+msgstr "한 번 촬영하기"
 
 #. {price} is an estimate, such as “About $0.10”, or “Free”.
 #: src/components/dashboard/lessons/drafted/draft-rows.tsx
 msgctxt "agYsXH"
 msgid "We cut your video into steps · {price}"
-msgstr ""
+msgstr "동영상을 단계별로 나눠요 · {price}"
 
 #: src/components/dashboard/lessons/drafted/draft-rows.tsx
 msgctxt "9Q9FIe"
 msgid "Use a help page"
-msgstr ""
+msgstr "도움말 페이지 사용하기"
 
 #. A help page the company already has. {price} is an estimate, such as “About $0.05”, or “Free”.
 #: src/components/dashboard/lessons/drafted/draft-rows.tsx
 msgctxt "ekNpDz"
 msgid "Its pictures and steps become a draft · {price}"
-msgstr ""
+msgstr "페이지의 이미지와 단계로 초안을 만들어요 · {price}"
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "pU_VB2"
 msgid "That didn’t work, and it cost nothing. Try again."
-msgstr ""
+msgstr "작업이 잘되지 않았지만 비용은 들지 않았어요. 다시 시도해 보세요."
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "LvdvBc"
 msgid "Your monthly limit is full. An owner can raise it in Billing."
-msgstr ""
+msgstr "월간 한도를 다 사용했어요. 소유자는 결제에서 한도를 높일 수 있어요."
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "6s8YL5"
 msgid "That’s all for today. Try again tomorrow."
-msgstr ""
+msgstr "오늘은 여기까지예요. 내일 다시 시도해 보세요."
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "u2lweY"
 msgid "That page has no pictures to show. Film it once instead."
-msgstr ""
+msgstr "이 페이지에는 표시할 이미지가 없어요. 대신 한 번 촬영해 보세요."
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "wb473Q"
 msgid "None of that page’s pictures show how to do it. Film it once instead."
-msgstr ""
+msgstr "이 페이지의 이미지 중 어떻게 하는지 보여 주는 게 없어요. 대신 한 번 촬영해 보세요."
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "2PfUir"
 msgid "We couldn’t see anything being done. Film your product in use, start to finish."
-msgstr ""
+msgstr "작업하는 모습을 확인할 수 없었어요. 제품을 처음부터 끝까지 사용하는 모습을 촬영해 보세요."
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "COwTtB"
 msgid "This is taking a while. Your draft will be in Lessons."
-msgstr ""
+msgstr "시간이 조금 걸리고 있어요. 초안은 레슨에 표시돼요."
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 #: src/components/dashboard/lessons/new-lesson.tsx
@@ -2198,164 +2084,164 @@ msgstr "레슨을 만들고 수정하려면 구독하세요."
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "Zlia9D"
 msgid "That’s over 3 minutes. Film just one thing."
-msgstr ""
+msgstr "3분이 넘어요. 한 가지 작업만 촬영해 보세요."
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "ZjGEvm"
 msgid "We couldn’t open that page. It has to open for anyone, without signing in."
-msgstr ""
+msgstr "이 페이지를 열 수 없었어요. 로그인하지 않아도 누구나 열 수 있어야 해요."
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "zMvXYw"
 msgid "We couldn’t open that video. Try another one."
-msgstr ""
+msgstr "이 동영상을 열 수 없었어요. 다른 동영상을 시도해 보세요."
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "GBDBSJ"
 msgid "This browser can’t open that video. Try another one."
-msgstr ""
+msgstr "이 브라우저에서는 이 동영상을 열 수 없어요. 다른 동영상을 시도해 보세요."
 
 #: src/components/dashboard/lessons/drafted/drafting-wait.tsx
 msgctxt "CcfDwi"
 msgid "Taking the pictures"
-msgstr ""
+msgstr "이미지 가져오는 중"
 
 #. While a device goes through the video someone chose.
 #: src/components/dashboard/lessons/drafted/drafting-wait.tsx
 msgctxt "d7X14c"
 msgid "Going through your video"
-msgstr ""
+msgstr "동영상 확인 중"
 
 #. While our AI looks for the steps in a recording or a help page.
 #: src/components/dashboard/lessons/drafted/drafting-wait.tsx
 msgctxt "hAnfxB"
 msgid "Finding the steps"
-msgstr ""
+msgstr "단계 찾는 중"
 
 #: src/components/dashboard/lessons/drafted/film-it.tsx
 msgctxt "h1cPcf"
 msgid "We get still pictures from it, never the video."
-msgstr ""
+msgstr "동영상은 저장하지 않고 정지 이미지로 가져와요."
 
 #: src/components/dashboard/lessons/drafted/film-it.tsx
 msgctxt "FXmN3g"
 msgid "Another video"
-msgstr ""
+msgstr "다른 동영상"
 
 #. Has our AI make the draft of a lesson. {price} is an estimate, such as “About $0.10”, or “Free”.
 #: src/components/dashboard/lessons/drafted/film-it.tsx
 #: src/components/dashboard/lessons/drafted/help-page.tsx
 msgctxt "IJR_w_"
 msgid "Make a draft · {price}"
-msgstr ""
+msgstr "초안 만들기 · {price}"
 
 #: src/components/dashboard/lessons/drafted/help-page.tsx
 msgctxt "j3L5be"
 msgid "Address of the help page"
-msgstr ""
+msgstr "도움말 페이지 주소"
 
 #. Example of the address of a company's help page.
 #: src/components/dashboard/lessons/drafted/help-page.tsx
 msgctxt "MublgL"
 msgid "help.yoursite.com/send-an-invoice"
-msgstr ""
+msgstr "help.yoursite.com/send-an-invoice"
 
 #: src/components/dashboard/lessons/drafted/language-drawer.tsx
 #: src/components/dashboard/lessons/lesson-menu.tsx
 msgctxt "Tf2yMT"
 msgid "Another language"
-msgstr ""
+msgstr "다른 언어"
 
 #. Before a lesson's words are written in another language. {price} is an estimate, such as “About $0.01”.
 #: src/components/dashboard/lessons/drafted/language-drawer.tsx
 msgctxt "suOmE2"
 msgid "The words change. What’s inside your pictures stays as it is. {price}"
-msgstr ""
+msgstr "문구는 바뀌지만 이미지 속 내용은 그대로예요. {price}"
 
 #. Above a button to choose a video again: our AI found the steps in it, and only that person's device has the pictures. {title} is a lesson's name.
 #: src/components/dashboard/lessons/drafted/open-draft-asks.tsx
 msgctxt "XCYbxj"
 msgid "“{title}” needs its video again"
-msgstr ""
+msgstr "“{title}” 레슨에 동영상이 다시 필요해요"
 
 #. Gives up on a draft that waits for its video.
 #: src/components/dashboard/lessons/drafted/open-draft-asks.tsx
 msgctxt "Ah3B7w"
 msgid "Give up on this draft"
-msgstr ""
+msgstr "이 초안 포기하기"
 
 #: src/components/dashboard/lessons/drafted/open-draft-asks.tsx
 msgctxt "Du5_Sz"
 msgid "Choose the video"
-msgstr ""
+msgstr "동영상 선택하기"
 
 #: src/components/dashboard/lessons/drafted/open-draft-asks.tsx
 msgctxt "0mWGXd"
 msgid "That’s another video. Choose the one you filmed."
-msgstr ""
+msgstr "다른 동영상이에요. 직접 촬영한 동영상을 선택해 주세요."
 
 #. While our AI makes the draft of a lesson. {title} is its name.
 #: src/components/dashboard/lessons/drafted/open-draft-asks.tsx
 msgctxt "Q21Ymp"
 msgid "Drafting “{title}”"
-msgstr ""
+msgstr "“{title}” 레슨 초안을 만들고 있어요"
 
 #. While our AI makes the draft of a lesson nobody named yet.
 #: src/components/dashboard/lessons/drafted/open-draft-asks.tsx
 msgctxt "DJeIqb"
 msgid "Drafting a lesson"
-msgstr ""
+msgstr "레슨 초안을 만들고 있어요"
 
 #: src/components/dashboard/lessons/drafted/pick-recording.tsx
 msgctxt "VGMchQ"
 msgid "Do one thing with it, start to finish. Up to 3 minutes."
-msgstr ""
+msgstr "한 가지를 처음부터 끝까지 보여 주세요. 최대 3분이에요."
 
 #: src/components/dashboard/lessons/drafted/pick-recording.tsx
 msgctxt "sCBCDq"
 msgid "Stop recording"
-msgstr ""
+msgstr "녹화 중지"
 
 #: src/components/dashboard/lessons/drafted/pick-recording.tsx
 msgctxt "UfRQgx"
 msgid "Record your screen"
-msgstr ""
+msgstr "화면 녹화하기"
 
 #: src/components/dashboard/lessons/drafted/pick-recording.tsx
 msgctxt "lzKbaw"
 msgid "Open the camera"
-msgstr ""
+msgstr "카메라 열기"
 
 #: src/components/dashboard/lessons/drafted/pick-recording.tsx
 msgctxt "pyoBYv"
 msgid "Choose a video"
-msgstr ""
+msgstr "동영상 선택하기"
 
 #: src/components/dashboard/lessons/lesson-menu.tsx
 msgctxt "9JNJ00"
 msgid "It says what’s on your page again"
-msgstr ""
+msgstr "페이지에 다시 표시돼요"
 
 #: src/components/dashboard/lessons/lesson-menu.tsx
 msgctxt "lu_Rds"
 msgid "Draft deleted"
-msgstr ""
+msgstr "초안을 삭제했어요"
 
 #: src/components/dashboard/lessons/lesson-menu.tsx
 msgctxt "JkS37H"
 msgid "Undo"
-msgstr ""
+msgstr "실행 취소"
 
 #: src/components/dashboard/lessons/lesson-menu.tsx
 msgctxt "CnDIiX"
 msgid "See it on your page"
-msgstr ""
+msgstr "내 페이지에서 보기"
 
 #. Opens the few lessons that go in order with this one.
 #: src/components/dashboard/lessons/lesson-menu.tsx
 msgctxt "Ompkd7"
 msgid "All of the series"
-msgstr ""
+msgstr "시리즈 전체 보기"
 
 #: src/components/dashboard/lessons/lesson-menu.tsx
 #: src/components/dashboard/show-on-page.tsx
@@ -2366,163 +2252,163 @@ msgstr "페이지에 표시하기"
 #: src/components/dashboard/lessons/lesson-menu.tsx
 msgctxt "zwiAu5"
 msgid "Take it off your page"
-msgstr ""
+msgstr "내 페이지에서 내리기"
 
 #: src/components/dashboard/lessons/lesson-menu.tsx
 msgctxt "h9PV2u"
 msgid "Throw my changes away"
-msgstr ""
+msgstr "변경 사항 버리기"
 
 #: src/components/dashboard/lessons/lesson-menu.tsx
 msgctxt "aYTYmW"
 msgid "Delete this draft"
-msgstr ""
+msgstr "이 초안 삭제하기"
 
 #. A lesson nobody named yet.
 #: src/components/dashboard/lessons/lesson-row.tsx
 msgctxt "TpyDmd"
 msgid "No name yet"
-msgstr ""
+msgstr "아직 이름 없음"
 
 #. Beside a lesson with changes that aren't live.
 #: src/components/dashboard/lessons/lesson-row.tsx
 msgctxt "PLUzwy"
 msgid "Changed"
-msgstr ""
+msgstr "변경됨"
 
 #. Beside a lesson that isn't on the page yet.
 #: src/components/dashboard/lessons/lesson-row.tsx
 msgctxt "W6nwjo"
 msgid "Draft"
-msgstr ""
+msgstr "초안"
 
 #: src/components/dashboard/lessons/lesson-row.tsx
 msgctxt "jsxJIf"
 msgid "{opened} opened, {finished} finished, {wentOn} went to your product"
-msgstr ""
+msgstr "열어 봄 {opened}회, 완료 {finished}회, 제품 이용 {wentOn}회"
 
 #: src/components/dashboard/lessons/lesson-row.tsx
 msgctxt "N7Q20E"
 msgid "Went to your product"
-msgstr ""
+msgstr "제품 이용"
 
 #. On one person's page in a company's dashboard: over the lessons they finished.
 #: src/components/dashboard/lessons/lesson-row.tsx
 #: src/components/dashboard/person-finished.tsx
 msgctxt "EQpfkS"
 msgid "Finished"
-msgstr ""
+msgstr "완료"
 
 #: src/components/dashboard/lessons/lesson-row.tsx
 msgctxt "Rfvi9_"
 msgid "Last 30 days"
-msgstr ""
+msgstr "최근 30일"
 
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "qyeB6-"
 msgid "A problem they have, and your product solving it"
-msgstr ""
+msgstr "고객의 문제와 이를 해결하는 제품"
 
 #. One of two kinds of lesson: why a company's product is worth it.
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "r51u0C"
 msgid "See why it’s worth it"
-msgstr ""
+msgstr "제품이 왜 가치 있는지 보기"
 
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "Nh23vM"
 msgid "One task, step by step"
-msgstr ""
+msgstr "한 가지 과제를 단계별로"
 
 #. One of two kinds of lesson: how to do one thing with a company's product.
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "1rslFv"
 msgid "Do something with it"
-msgstr ""
+msgstr "제품으로 작업하기"
 
 #. Example of the name of a lesson that sells an invoicing product: a problem its customers know.
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "3u2Db7"
 msgid "Get paid without chasing anyone"
-msgstr ""
+msgstr "독촉하지 않고 대금 받기"
 
 #. Example of the name of a lesson on how to do one thing with a product.
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "gmRKTF"
 msgid "Send your first invoice"
-msgstr ""
+msgstr "첫 청구서 보내기"
 
 #. The name of a lesson.
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "DQkwgQ"
 msgid "Name of the lesson"
-msgstr ""
+msgstr "레슨 이름"
 
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "LJK4VC"
 msgid "Which help page?"
-msgstr ""
+msgstr "어떤 도움말 페이지인가요?"
 
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "VACq-V"
 msgid "Show your product doing it"
-msgstr ""
+msgstr "제품으로 해결하는 모습 보여 주기"
 
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "fK1je8"
 msgid "Show it being done"
-msgstr ""
+msgstr "해결되는 모습 보여 주기"
 
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "vEawmE"
 msgid "Which product?"
-msgstr ""
+msgstr "어떤 제품인가요?"
 
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "zTZTWz"
 msgid "What will be better for them?"
-msgstr ""
+msgstr "고객에게 어떤 점이 좋아지나요?"
 
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "hYivb3"
 msgid "What will they be able to do?"
-msgstr ""
+msgstr "고객이 무엇을 할 수 있게 되나요?"
 
 #: src/components/dashboard/lessons/no-lessons.tsx
 msgctxt "Tz8HU1"
 msgid "Show your product doing something. Five screenshots make a lesson."
-msgstr ""
+msgstr "제품이 실제로 작동하는 모습을 보여 주세요. 스크린샷 5장으로 레슨을 만들 수 있어요."
 
 #: src/components/dashboard/lessons/page-menu.tsx
 msgctxt "tljL2L"
 msgid "More for your lessons"
-msgstr ""
+msgstr "레슨 더 보기"
 
 #: src/components/dashboard/lessons/people-asked.tsx
 msgctxt "KvBScA"
 msgid "Make a lesson on “{title}”"
-msgstr ""
+msgstr "“{title}” 레슨 만들기"
 
 #: src/components/dashboard/lessons/people-asked.tsx
 #: src/components/dashboard/make-lesson.tsx
 msgctxt "yHNala"
 msgid "Make a lesson"
-msgstr ""
+msgstr "레슨 만들기"
 
 #: src/components/dashboard/lessons/pictures-step.tsx
 msgctxt "J2x_rs"
 msgid "Add photos, screenshots or clips"
-msgstr ""
+msgstr "사진, 스크린샷 또는 클립 추가"
 
 #: src/components/dashboard/lessons/pictures-step.tsx
 msgctxt "2oq87D"
 msgid "Skip the obvious taps. Show what people wouldn’t guess."
-msgstr ""
+msgstr "뻔한 누르기는 건너뛰세요. 사람들이 예상하지 못할 부분을 보여 주세요."
 
 #: src/components/dashboard/lessons/pictures-step.tsx
 msgctxt "J1nOLj"
 msgid "In the order you’d tell it"
-msgstr ""
+msgstr "말하는 순서대로"
 
 #: src/components/dashboard/lessons/published-drawer.tsx
 #: src/components/dashboard/show-on-page.tsx
@@ -2533,18 +2419,18 @@ msgstr "페이지에 표시했어요"
 #: src/components/dashboard/lessons/published-drawer.tsx
 msgctxt "DoAgAN"
 msgid "Scan to open the lesson"
-msgstr ""
+msgstr "스캔해서 레슨 열기"
 
 #. Opens the lesson as visitors see it.
 #: src/components/dashboard/lessons/published-drawer.tsx
 msgctxt "Tj-WUd"
 msgid "See it"
-msgstr ""
+msgstr "미리 보기"
 
 #: src/components/dashboard/lessons/step-back.tsx
 msgctxt "vy_V2a"
 msgid "Back to the question before"
-msgstr ""
+msgstr "이전 문제로 돌아가기"
 
 #: src/components/dashboard/list-pages.tsx
 msgctxt "shDN4n"
@@ -2583,7 +2469,7 @@ msgstr "어떤 문제와 같은 문제인가요?"
 #: src/components/dashboard/merge/merge-problem.tsx
 msgctxt "t0ssbi"
 msgid "Search questions"
-msgstr ""
+msgstr "질문 검색"
 
 #: src/components/dashboard/merge/merge-problem.tsx
 msgctxt "VcxM-8"
@@ -2656,17 +2542,87 @@ msgctxt "Ky0en1"
 msgid "Add tickets"
 msgstr "티켓 추가"
 
-#. [catalog-filter] The first in a row of topics over a company's courses: shows every course.
-#: src/components/dashboard/page-preview.tsx
-msgctxt "zQvVDJ"
-msgid "All"
-msgstr "전체"
+#. Title of the folded list of courses a company took off its page.
+#: src/components/dashboard/order/hidden-lessons.tsx
+msgctxt "ThUvIL"
+msgid "Hidden"
+msgstr "숨긴 코스"
 
-#. In the empty field over a company's courses. What someone types there finds a course as they type, or is sent to have a plan made.
-#: src/components/dashboard/page-preview.tsx
-msgctxt "uS3qEu"
-msgid "What do you want to do?"
-msgstr "무엇을 하고 싶으세요?"
+#. Over the topics a course on a company's page can be on.
+#: src/components/dashboard/order/lesson-order-row.tsx
+msgctxt "courseTopic"
+msgid "Topic"
+msgstr "주제"
+
+#. Over a company's courses that aren't on any of its page's topics.
+#: src/components/dashboard/order/lesson-order-row.tsx
+msgctxt "Rhenwx"
+msgid "No topic"
+msgstr "주제 없음"
+
+#. Over the lessons on a company's page that each teach one task with its product. It stands alone as a heading, over whole titles such as “Send an invoice”, so in Portuguese it’s “Como fazer”, never “Como”.
+#: src/components/dashboard/order/page-order-editor.tsx
+msgctxt "1VBd52"
+msgid "How to"
+msgstr "사용 방법"
+
+#: src/components/dashboard/order/page-order-editor.tsx
+msgctxt "-w3Inz"
+msgid "Why it’s worth it"
+msgstr "도움이 되는 이유"
+
+#: src/components/dashboard/order/page-order-editor.tsx
+msgctxt "kc79d3"
+msgid "Topics"
+msgstr "주제"
+
+#: src/components/dashboard/order/page-order-editor.tsx
+msgctxt "xJmzNe"
+msgid "Add a topic"
+msgstr "주제 추가"
+
+#: src/components/dashboard/order/topic-drawer.tsx
+msgctxt "X1JV3G"
+msgid "Topic added"
+msgstr "주제를 추가했어요"
+
+#: src/components/dashboard/order/topic-drawer.tsx
+msgctxt "ngaVsi"
+msgid "Rename topic"
+msgstr "주제 이름 바꾸기"
+
+#: src/components/dashboard/order/topic-drawer.tsx
+msgctxt "6841ph"
+msgid "New topic"
+msgstr "새 주제"
+
+#: src/components/dashboard/order/topic-drawer.tsx
+msgctxt "LZhyik"
+msgid "You already have this topic."
+msgstr "이미 같은 주제가 있어요."
+
+#: src/components/dashboard/order/topic-rows.tsx
+msgctxt "iXNbPf"
+msgid "Rename"
+msgstr "이름 바꾸기"
+
+#. Once a course moved to another topic of a company's page. {topic} is its name, like “Exams”.
+#: src/components/dashboard/order/use-page-order.ts
+msgctxt "prbqrl"
+msgid "Moved to {topic}"
+msgstr "{topic}(으)로 이동했어요"
+
+#. Once a course left its topic on a company's page.
+#: src/components/dashboard/order/use-page-order.ts
+msgctxt "tJD2B0"
+msgid "Moved"
+msgstr "이동됨"
+
+#. Once someone took a topic off a company's page. Its courses are still there, on no topic.
+#: src/components/dashboard/order/use-page-order.ts
+msgctxt "9utLdp"
+msgid "Topic removed"
+msgstr "주제를 제거했어요"
 
 #: src/components/dashboard/people-list.tsx
 #: src/components/dashboard/person-learning.tsx
@@ -2759,48 +2715,48 @@ msgstr "이미지가 4MB를 넘어요. 더 작은 이미지를 선택해 주세�
 #: src/components/dashboard/pictures/asked-pictures.tsx
 msgctxt "SKcwv_"
 msgid "Keep the clip to 10 seconds and 8 MB."
-msgstr ""
+msgstr "동영상은 10초, 8MB 이내로 올려 주세요."
 
 #: src/components/dashboard/pictures/asked-pictures.tsx
 msgctxt "s-jBnt"
 msgid "We couldn’t open that clip. Try an MP4."
-msgstr ""
+msgstr "동영상을 열 수 없어요. MP4 파일을 사용해 보세요."
 
 #: src/components/dashboard/pictures/asked-pictures.tsx
 msgctxt "W0YVqt"
 msgid "Your company sent many pictures today. Try again tomorrow."
-msgstr ""
+msgstr "오늘 기업에서 이미지를 많이 보냈어요. 내일 다시 시도해 보세요."
 
 #. Beside a picture their AI already has.
 #: src/components/dashboard/pictures/asked-pictures.tsx
 msgctxt "gcuDcH"
 msgid "Sent"
-msgstr ""
+msgstr "전송됨"
 
 #: src/components/dashboard/pictures/asked-pictures.tsx
 msgctxt "UnzLRK"
 msgid "Change the picture for “{shows}”"
-msgstr ""
+msgstr "“{shows}” 이미지 변경"
 
 #: src/components/dashboard/pictures/asked-pictures.tsx
 msgctxt "mfHjAA"
 msgid "Choose the picture for “{shows}”"
-msgstr ""
+msgstr "“{shows}” 이미지 선택"
 
 #: src/components/dashboard/pictures/asked-pictures.tsx
 msgctxt "BY343C"
 msgid "Change"
-msgstr ""
+msgstr "바꾸기"
 
 #: src/components/dashboard/pictures/asked-pictures.tsx
 msgctxt "P_Mtqo"
 msgid "Your AI has them all. Tell it you’re done."
-msgstr ""
+msgstr "AI에 필요한 이미지가 모두 있어요. 완료했다고 알려 주세요."
 
 #: src/components/dashboard/pictures/asked-pictures.tsx
 msgctxt "6FaWd9"
 msgid "{count, plural, =0 {Send} one {Send # picture} other {Send # pictures}}"
-msgstr ""
+msgstr "{count, plural, =0 {전송} other {이미지 #장 전송}}"
 
 #: src/components/dashboard/products/add-product.tsx
 msgctxt "tPTp_L"
@@ -2948,7 +2904,7 @@ msgstr "작성 중"
 #: src/components/dashboard/settings/language-switches.tsx
 msgctxt "HmlL7u"
 msgid "{times, plural, one {# question in this language} other {# questions in this language}}"
-msgstr ""
+msgstr "{times, plural, other {이 언어 질문 #개}}"
 
 #: src/components/dashboard/settings/outside-tool-row.tsx
 msgctxt "sqZ1KN"
@@ -3409,7 +3365,7 @@ msgstr "오늘은 파일을 더 받을 수 없어요. 내일 다시 시도해 �
 #: src/components/dashboard/sources/use-refusal-words.ts
 msgctxt "0uAy3Z"
 msgid "That’s plenty for a good start. You can add more once your page is live."
-msgstr ""
+msgstr "좋은 시작을 하기에 충분해요. 페이지를 공개한 후에 더 추가할 수 있어요."
 
 #: src/components/dashboard/sources/use-refusal-words.ts
 #: src/components/dashboard/subscribe-invite.tsx
@@ -3558,12 +3514,12 @@ msgstr "{day}부터 시작하는 주"
 #: src/components/dashboard/weekly-finishes.tsx
 msgctxt "KPAwuv"
 msgid "{count, plural, one {lesson finished in the last 7 days} other {lessons finished in the last 7 days}}"
-msgstr ""
+msgstr "{count, plural, other {최근 7일간 완료한 레슨 #개}}"
 
 #: src/components/dashboard/weekly-finishes.tsx
 msgctxt "KaFs22"
 msgid "Lessons finished, by week"
-msgstr ""
+msgstr "주별 완료 레슨 수"
 
 #. A color.
 #: src/components/dashboard/your-page/color-field.tsx
@@ -3685,7 +3641,7 @@ msgstr "계속하기"
 #: src/components/no-company.tsx
 msgctxt "Luivr0"
 msgid "Make a page for your company"
-msgstr ""
+msgstr "기업 페이지 만들기"
 
 #. Said to the person who just took over their company's page, while their dashboard opens. “Yours” is that person's.
 #: src/components/page-is-yours.tsx
@@ -3698,7 +3654,7 @@ msgctxt "iFsDVR"
 msgid "Loading"
 msgstr "불러오는 중"
 
-#. Printed on a company's poster beside a QR code, under the title of a course.
+#. Printed on a company's poster beside a QR code, under the title of a lesson.
 #: src/components/poster/poster.tsx
 msgctxt "i7PdcD"
 msgid "Scan to learn"
@@ -3719,6 +3675,13 @@ msgstr "인쇄"
 msgctxt "ShnU8G"
 msgid "Only you see this"
 msgstr "비공개"
+
+#: src/components/private-bar.tsx
+#: src/components/setup/first-lesson.tsx
+#: src/components/setup/is-this-you.tsx
+msgctxt "wEQDC6"
+msgid "Edit"
+msgstr "수정"
 
 #. The button that shows a company's page to everyone.
 #: src/components/private-bar.tsx
@@ -3745,35 +3708,29 @@ msgctxt "c5ufq6"
 msgid "What you sell"
 msgstr "판매하는 상품과 서비스"
 
-#. Skips making a first lesson now, and opens the company's own page, which only its team sees.
+#. [button] Skips making a first lesson now, and opens the company's own page, which only its team sees.
 #: src/components/setup/first-lesson.tsx
 msgctxt "uQDRsY"
 msgid "Later"
-msgstr ""
-
-#. The button that starts a company's first lesson about its product, made of its own pictures.
-#: src/components/setup/first-lesson.tsx
-msgctxt "9ZZ_xa"
-msgid "Make your first lesson"
-msgstr ""
+msgstr "나중에"
 
 #. Under “Your page is ready”, for a company's team, before anyone else can open it.
 #: src/components/setup/first-lesson.tsx
 msgctxt "TA50jq"
 msgid "Only you see it until you go live."
-msgstr ""
+msgstr "페이지를 공개하기 전까지는 팀원만 볼 수 있어요."
 
 #. Title over a company's name, logo and what it sells, once its page is made.
 #: src/components/setup/first-lesson.tsx
 msgctxt "hQDuoQ"
 msgid "Your page is ready"
-msgstr ""
+msgstr "페이지가 준비됐어요"
 
 #. Under the title of the last step before a company's page opens to everyone: it costs nothing.
 #: src/components/setup/go-live.tsx
 msgctxt "l9VBVT"
 msgid "Going live is free."
-msgstr ""
+msgstr "페이지 공개는 무료예요."
 
 #: src/components/setup/is-this-you.tsx
 msgctxt "G5e8UX"
@@ -3909,10 +3866,10 @@ msgstr "{website}을(를) 읽지 못했어요"
 #: src/components/unclaimed-state.tsx
 msgctxt "wlXDJK"
 msgid "Once you’ve shown it’s yours, one sentence or a file is enough to make your page."
-msgstr ""
+msgstr "소유자임을 확인한 뒤에는 한 문장이나 파일만으로도 페이지를 만들 수 있어요."
 
 #. Title for a website, such as a government's or a person's own, whose page we make only once whoever runs it says so. {website} is like “acme.com”.
 #: src/components/unclaimed-state.tsx
 msgctxt "NMpRRu"
 msgid "Only the owner of {website} can make its page"
-msgstr ""
+msgstr "{website} 페이지는 소유자만 만들 수 있어요"

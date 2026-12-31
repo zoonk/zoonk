@@ -110,7 +110,7 @@ msgstr "팔로우 중"
 #: src/brands/review-words.ts
 msgctxt "9hnvEl"
 msgid "Read aloud to people who can’t see the picture"
-msgstr ""
+msgstr "그림을 볼 수 없는 사람에게 소리 내어 읽어 주기"
 
 #: src/brands/review-words.ts
 msgctxt "Jf6UtZ"
@@ -132,12 +132,6 @@ msgstr "열 수 있는 사람"
 msgctxt "UdtpV7"
 msgid "Topic"
 msgstr "주제"
-
-#. Over the words of a lesson's last button and the address it opens, in the company's product.
-#: src/brands/review-words.ts
-msgctxt "KP63fg"
-msgid "Button"
-msgstr ""
 
 #. In a change to a course: what someone who finishes it is able to do.
 #: src/brands/review-words.ts
@@ -209,7 +203,7 @@ msgstr "강조됨"
 #: src/brands/review-words.ts
 msgctxt "nsF93G"
 msgid "Who it’s for"
-msgstr ""
+msgstr "이런 분을 위한 코스예요"
 
 #. [language-label] The language something is in.
 #: src/brands/review-words.ts
@@ -249,7 +243,7 @@ msgstr "출처"
 #: src/brands/review-words.ts
 msgctxt "qEB0E-"
 msgid "Translates"
-msgstr ""
+msgstr "번역"
 
 #. What a job pays.
 #: src/brands/review-words.ts
@@ -679,13 +673,13 @@ msgstr "임시직"
 #: src/brands/review-words.ts
 msgctxt "CzuD6g"
 msgid "People who have it"
-msgstr ""
+msgstr "제품을 보유한 사람"
 
 #. A lesson for people deciding if they want the product.
 #: src/brands/review-words.ts
 msgctxt "BDKpdZ"
 msgid "People deciding"
-msgstr ""
+msgstr "제품 구매를 고민하는 사람"
 
 #: src/brands/review-words.ts
 msgctxt "b11WUZ"
@@ -925,24 +919,24 @@ msgstr "배우기"
 #: src/company/ask-company.tsx
 msgctxt "SI5uCM"
 msgid "Send this to {company}"
-msgstr ""
+msgstr "이 내용을 {company}에 보내기"
 
 #. Once a visitor's words went to a company. Nobody answers them here, so it promises nothing. {company} is its name.
 #: src/company/ask-company.tsx
 msgctxt "Ae2Nl1"
 msgid "Sent to {company}"
-msgstr ""
+msgstr "{company}에 보냈어요"
 
 #: src/company/ask-company.tsx
 msgctxt "qmok0Y"
 msgid "That didn’t go through. Try again."
-msgstr ""
+msgstr "처리하지 못했어요. 다시 시도해 보세요."
 
 #. Over the field at the end of a company's page, for someone who didn't find what they came for.
 #: src/company/ask-company.tsx
 msgctxt "C9SkPE"
 msgid "Looking for something else?"
-msgstr ""
+msgstr "다른 내용을 찾고 계신가요?"
 
 #: src/company/ask-company.tsx
 #: src/company/finder-field.tsx
@@ -955,37 +949,37 @@ msgstr "무엇을 하고 싶으세요?"
 #: src/company/company-lesson-player.tsx
 msgctxt "54CX_3"
 msgid "Next: {title}"
-msgstr ""
+msgstr "다음: {title}"
 
 #. The second button at the end of a company's last lesson, which goes back to its page. {company} is its name.
 #: src/company/company-lesson-player.tsx
 msgctxt "BO17zl"
 msgid "More from {company}"
-msgstr ""
+msgstr "{company}의 다른 레슨"
 
-#. Over the lessons on a company's page that each teach one task with its product, such as “Send an invoice”. The titles under it finish the words.
+#. Over the lessons on a company's page that each teach one task with its product. It stands alone as a heading, over whole titles such as “Send an invoice”, so in Portuguese it’s “Como fazer”, never “Como”.
 #: src/company/company-lessons.tsx
 msgctxt "1VBd52"
 msgid "How to"
-msgstr ""
+msgstr "사용 방법"
 
 #. On a company's page, over the courses Zoonk made about its products. “Zoonk” is our name.
 #: src/company/company-lessons.tsx
 msgctxt "DedT4t"
 msgid "Courses by Zoonk"
-msgstr ""
+msgstr "Zoonk에서 만든 코스"
 
 #. The main button on the page of a company that teaches nothing yet: opens its own website. {website} is like “acme.com”.
 #: src/company/company-lessons.tsx
 msgctxt "_VXN2t"
 msgid "Visit {website}"
-msgstr ""
+msgstr "{website} 방문하기"
 
 #. Under the search field on a company's page, when none of its lessons is about what someone typed. The button under it sends their words to the company.
 #: src/company/company-lessons.tsx
 msgctxt "RrfQpL"
 msgid "No lesson on this yet."
-msgstr ""
+msgstr "아직 이 주제에 관한 레슨이 없어요."
 
 #: src/company/course-card.tsx
 #: src/company/job-sections.tsx
@@ -1154,12 +1148,12 @@ msgstr "기업"
 #: src/company/lesson-card.tsx
 msgctxt "EQpfkS"
 msgid "Finished"
-msgstr ""
+msgstr "완료"
 
 #: src/company/lesson-card.tsx
 msgctxt "CFgeHP"
 msgid "{count} min"
-msgstr ""
+msgstr "{count}분"
 
 #. Title when a company paid for as many lessons as it wanted to this month. {company} is its name and {date} the day it pays for lessons again, like “January 1”.
 #: src/company/lessons-back.tsx
@@ -1171,7 +1165,7 @@ msgstr "{company}에서 {date}부터 레슨을 다시 이용할 수 있어요"
 #: src/company/profile-empties.tsx
 msgctxt "q7sJ6u"
 msgid "No lessons yet"
-msgstr ""
+msgstr "아직 레슨이 없어요"
 
 #: src/company/profile-empties.tsx
 msgctxt "gnWW4l"
@@ -3075,7 +3069,7 @@ msgctxt "eELVuB"
 msgid "Your mistakes, past lessons and mind maps, to go back to anytime."
 msgstr "오답, 지난 레슨, 마인드맵을 언제든 다시 볼 수 있어요."
 
-#. Read by screen readers for the blue check after a company's name: Zoonk checked that the page is the company's own.
+#. Read by screen readers for the blue check after the name of a company or a person whose page is verified.
 #: src/profile/verified-mark.tsx
 msgctxt "Z8971h"
 msgid "Verified"

@@ -140,37 +140,37 @@ msgstr "Zoonk Plus가 필요해요"
 #: src/demo/booking-hours.tsx
 msgctxt "brandDemo.w6dLvN"
 msgid "Pick a time"
-msgstr ""
+msgstr "시간 선택"
 
 #. The title of a made-up booking app's day: the people coming tomorrow.
 #: src/demo/booking-screens.tsx
 msgctxt "brandDemo.MtrTNy"
 msgid "Tomorrow"
-msgstr ""
+msgstr "내일"
 
 #. In a made-up booking app: a client moved their visit to another day.
 #: src/demo/booking-screens.tsx
 msgctxt "brandDemo.tJD2B0"
 msgid "Moved"
-msgstr ""
+msgstr "일정 변경"
 
 #. In a made-up booking app: a client answered that they are coming tomorrow.
 #: src/demo/booking-screens.tsx
 msgctxt "brandDemo.Tw83HA"
 msgid "Coming"
-msgstr ""
+msgstr "방문 예정"
 
 #. A row in a made-up booking app's settings.
 #: src/demo/booking-screens.tsx
 msgctxt "brandDemo.SPQl8O"
 msgid "Opening hours"
-msgstr ""
+msgstr "영업시간"
 
 #. A row in a made-up booking app's settings: what it does and what each costs.
 #: src/demo/booking-screens.tsx
 msgctxt "brandDemo.xJ3KPr"
 msgid "Services and prices"
-msgstr ""
+msgstr "서비스 및 요금"
 
 #. A booking app's product.
 #: src/demo/booking-screens.tsx
@@ -190,48 +190,48 @@ msgstr "예약금"
 #: src/demo/booking-screens.tsx
 msgctxt "brandDemo.M55cZV"
 msgid "Your team"
-msgstr ""
+msgstr "팀"
 
 #: src/demo/booking-screens.tsx
 msgctxt "brandDemo.D3idYv"
 msgid "Settings"
-msgstr ""
+msgstr "설정"
 
 #. Under a reminder in a made-up booking app: how and when it goes out.
 #: src/demo/booking-screens.tsx
 msgctxt "brandDemo.1SF3qJ"
 msgid "By text, at 10:00"
-msgstr ""
+msgstr "문자로, 10:00에"
 
 #. A reminder a made-up booking app sends its clients, one day before.
 #: src/demo/booking-screens.tsx
 msgctxt "brandDemo.0M19Mc"
 msgid "The day before"
-msgstr ""
+msgstr "전날"
 
 #. Under a reminder in a made-up booking app: how it goes out.
 #: src/demo/booking-screens.tsx
 msgctxt "brandDemo.K9XcEK"
 msgid "By text"
-msgstr ""
+msgstr "문자로"
 
 #. A reminder a made-up booking app sends its clients, two hours before.
 #: src/demo/booking-screens.tsx
 msgctxt "brandDemo.GFZY11"
 msgid "Two hours before"
-msgstr ""
+msgstr "2시간 전"
 
 #. The text message a made-up booking app sends a client the day before. Keep the name.
 #: src/demo/booking-screens.tsx
 msgctxt "brandDemo.CmKBjA"
 msgid "Hi Ana! See you tomorrow at 9:00. Can you still make it?"
-msgstr ""
+msgstr "안녕하세요, Ana! 내일 9:00에 뵐게요. 그때 오실 수 있나요?"
 
 #. Under a switch in a made-up booking app that asks clients for a deposit.
 #: src/demo/booking-screens.tsx
 msgctxt "brandDemo.MftnG2"
 msgid "When someone books"
-msgstr ""
+msgstr "누군가 예약할 때"
 
 #. A switch in a made-up booking app: clients pay part of the price when they book.
 #: src/demo/booking-screens.tsx
@@ -239,45 +239,45 @@ msgstr ""
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.Z7RaU5"
 msgid "Ask for a deposit"
-msgstr ""
+msgstr "보증금 요청"
 
 #. In a drawn chat, what somebody at a made-up booking app types to their own AI, such as Claude.
 #: src/demo/brand-ask-ai.tsx
 msgctxt "brandDemo.7hzgna"
 msgid "Show people how to ask for a deposit. Do it in our app and take a picture at each step."
-msgstr ""
+msgstr "보증금을 요청하는 방법을 알려 주세요. 저희 앱에서 직접 해 보고, 각 단계마다 사진을 찍어 주세요."
 
 #. In the drawn chat, the AI's answer. Under it is each picture it took, with the line it wrote.
 #: src/demo/brand-ask-ai.tsx
 msgctxt "brandDemo.poANx2"
 msgid "Done. Here’s your lesson:"
-msgstr ""
+msgstr "완료했어요. 레슨을 만들었어요:"
 
 #: src/demo/brand-ask-ai.tsx
 msgctxt "brandDemo.lTiMw4"
 msgid "What you’ll have: something paid before the day."
-msgstr ""
+msgstr "결과물: 예약일 전에 결제받기"
 
 #: src/demo/brand-ask-ai.tsx
 msgctxt "brandDemo.4Ly8ZU"
 msgid "Open Settings, then Deposits."
-msgstr ""
+msgstr "설정을 연 다음 보증금으로 이동하세요."
 
 #: src/demo/brand-ask-ai.tsx
 msgctxt "brandDemo.uqr0V3"
 msgid "Turn on Ask for a deposit."
-msgstr ""
+msgstr "보증금 요청을 켜세요."
 
 #: src/demo/brand-ask-ai.tsx
 msgctxt "brandDemo.2L2CKH"
 msgid "Book an hour yourself to see it."
-msgstr ""
+msgstr "직접 1시간 예약해 확인해 보세요."
 
 #. On the drawn chat's button, which publishes what the AI made.
 #: src/demo/brand-ask-ai.tsx
 msgctxt "brandDemo.WCaf5C"
 msgid "Approve"
-msgstr ""
+msgstr "승인"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.cKNjZP"
@@ -289,7 +289,7 @@ msgstr "막판 예약 막기"
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.H2G47F"
 msgid "Remind everyone the day before"
-msgstr ""
+msgstr "전날 모두에게 알림 보내기"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.NdjxQd"
@@ -315,24 +315,24 @@ msgstr "팀에서 회의 공유"
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.KV_9Hv"
 msgid "Questions"
-msgstr ""
+msgstr "질문"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.n1W87b"
 msgid "New lesson"
-msgstr ""
+msgstr "새 레슨"
 
 #. Makes a lesson out of one video of somebody doing the task.
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.aH_7vI"
 msgid "Film it once"
-msgstr ""
+msgstr "한 번 촬영하기"
 
 #. While AI watches a company's video to find the steps in it.
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.hAnfxB"
 msgid "Finding the steps"
-msgstr ""
+msgstr "단계를 찾고 있어요"
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.F8Dbf1"
@@ -377,7 +377,7 @@ msgstr "홈"
 #: src/demo/brand-profile.tsx
 msgctxt "brandDemo.iqLF8D"
 msgid "Lessons"
-msgstr ""
+msgstr "레슨"
 
 #: src/demo/brand-frame.tsx
 #: src/demo/brand-profile.tsx
@@ -398,12 +398,12 @@ msgstr "검색"
 #: src/demo/brand-maker.tsx
 msgctxt "brandDemo.gOpVNW"
 msgid "It’s on your page"
-msgstr ""
+msgstr "내 페이지에 올라갔어요"
 
 #: src/demo/brand-maker.tsx
 msgctxt "brandDemo.DoAgAN"
 msgid "Scan to open the lesson"
-msgstr ""
+msgstr "스캔해서 레슨 열기"
 
 #: src/demo/brand-pages.tsx
 #: src/demo/company-lessons.ts
@@ -432,7 +432,7 @@ msgstr "오늘 커피가 신 이유"
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.HqgNOH"
 msgid "Teach the arm a new spot"
-msgstr ""
+msgstr "로봇 팔에 새 위치 가르치기"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.R_zPQe"
@@ -468,12 +468,12 @@ msgstr "예약하고 오지 않는 고객"
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.zYf_L1"
 msgid "Clean and oil your chain"
-msgstr ""
+msgstr "체인 청소하고 기름칠하기"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.SqeguZ"
 msgid "See if your gears are worn"
-msgstr ""
+msgstr "기어가 닳았는지 확인하기"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.REIuQp"
@@ -619,196 +619,196 @@ msgstr "기업용"
 #: src/demo/brand-share-card.tsx
 msgctxt "brandDemo.8q0l7y"
 msgid "Show your product <em>working.</em>"
-msgstr ""
+msgstr "제품이 작동하는 모습을\n<em>보여 주세요.</em>"
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.1kzXBe"
 msgid "What you’ll have: everyone **answers** the day before."
-msgstr ""
+msgstr "이렇게 돼요: 전날 모두가 **답변해요**."
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.7JfvQb"
 msgid "Open Settings, then **Reminders**."
-msgstr ""
+msgstr "설정을 연 다음 **알림**을 여세요."
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.7W9hC2"
 msgid "Turn on **The day before**."
-msgstr ""
+msgstr "**전날**을 켜세요."
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.QrMYBf"
 msgid "This is the text they get. They answer from their phone."
-msgstr ""
+msgstr "이런 문자를 받아요. 휴대폰으로 답변해요."
 
 #. The button at the end of a made-up booking app's lesson, into the app.
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.wpieY0"
 msgid "Turn on my reminders"
-msgstr ""
+msgstr "알림 켜기"
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.yWAe-m"
 msgid "Can’t make it? They pick another time themselves."
-msgstr ""
+msgstr "시간이 안 되나요? 직접 다른 시간으로 바꿔요."
 
 #. Answers “Your coffee tastes sour. What went wrong?”
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.RlSBtK"
 msgid "The water wasn’t hot enough"
-msgstr ""
+msgstr "물이 충분히 뜨겁지 않았어요"
 
 #. Answers “Your coffee tastes sour. What went wrong?”
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.kcgR18"
 msgid "The beans are too fresh"
-msgstr ""
+msgstr "원두가 너무 신선해요"
 
 #. Answers “Your coffee tastes sour. What went wrong?”
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.c85CGO"
 msgid "It needs sugar"
-msgstr ""
+msgstr "설탕이 필요해요"
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.AKlb0T"
 msgid "Your coffee tastes sour. What went wrong?"
-msgstr ""
+msgstr "커피가 시큼해요. 뭐가 문제였을까요?"
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.AuobxJ"
 msgid "Cooler water takes the sour part out of the beans and leaves the sweet part in."
-msgstr ""
+msgstr "물을 덜 뜨겁게 하면 원두의 신맛은 빠지고 단맛은 남아요."
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.ACYSBf"
 msgid "Hotter water fixes most cups. The rest is in the **beans**."
-msgstr ""
+msgstr "물을 더 뜨겁게 하면 대부분의 커피는 괜찮아져요. 나머지는 **원두**에 달렸어요."
 
 #. What coffee pods do well, in a coffee roaster's comparison.
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.WT5VzE"
 msgid "Ready in a minute"
-msgstr ""
+msgstr "1분이면 준비돼요"
 
 #. Single-serve coffee capsules, in a coffee roaster's comparison.
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.-kb8y4"
 msgid "Pods"
-msgstr ""
+msgstr "커피 캡슐"
 
 #. Where coffee pods stop, in a coffee roaster's comparison.
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.YtbrxM"
 msgid "Ground months ago"
-msgstr ""
+msgstr "몇 달 전에 갈았어요"
 
 #. What a café does well, in a coffee roaster's comparison.
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.INEJml"
 msgid "Somebody makes it for you"
-msgstr ""
+msgstr "누군가 대신 만들어 줘요"
 
 #. Buying coffee out, in a coffee roaster's comparison.
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.mCUwJr"
 msgid "A café"
-msgstr ""
+msgstr "카페"
 
 #. Where a café stops, in a coffee roaster's comparison.
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.SqRSl_"
 msgid "You pay for every cup"
-msgstr ""
+msgstr "한 잔씩 값을 내야 해요"
 
 #. What a coffee roaster's own beans do well, in its comparison.
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.DqfzQJ"
 msgid "Roasted this week"
-msgstr ""
+msgstr "이번 주에 로스팅"
 
 #. Where a coffee roaster's own beans stop, in its comparison.
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.89UTU9"
 msgid "You grind and brew it yourself"
-msgstr ""
+msgstr "직접 갈아서 내려 마셔요"
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.NfJ3aq"
 msgid "Three ways to a good cup"
-msgstr ""
+msgstr "맛있는 커피를 만드는 세 가지 방법"
 
 #. The button at the end of a made-up coffee roaster's lesson, into its shop.
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.UYH7Bk"
 msgid "See this week’s beans"
-msgstr ""
+msgstr "이번 주 원두 보기"
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.J6W9pE"
 msgid "Try it with tomorrow’s first cup."
-msgstr ""
+msgstr "내일 첫 잔으로 만들어 보세요."
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.qrx-3w"
 msgid "What you’ll have: cold coffee that stays **strong**."
-msgstr ""
+msgstr "이렇게 돼요: 진한 맛이 유지되는 아이스커피."
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.OSUhh9"
 msgid "Use cubes of **frozen coffee**. They melt into more coffee."
-msgstr ""
+msgstr "**얼린 커피**를 얼음처럼 넣어 보세요. 녹으면 커피가 더해져요."
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.JbRwaw"
 msgid "Take twice the **beans** you use for a hot cup."
-msgstr ""
+msgstr "뜨거운 커피를 만들 때보다 **원두**를 두 배로 넣으세요."
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.dYEpgH"
 msgid "Add milk last."
-msgstr ""
+msgstr "마지막에 우유를 넣으세요."
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.XIIks-"
 msgid "What you’ll have: a last cup as good as the first."
-msgstr ""
+msgstr "이렇게 돼요: 처음처럼 맛있는 마지막 한 잔."
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.v34yad"
 msgid "Fold the top down twice, then **clip it** shut."
-msgstr ""
+msgstr "윗부분을 두 번 접고 **집게로** 고정하세요."
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.zpvzJt"
 msgid "Keep it in a cupboard, away from the oven."
-msgstr ""
+msgstr "오븐에서 멀리 떨어진 찬장에 보관하세요."
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.f6SO57"
 msgid "Your turn."
-msgstr ""
+msgstr "이제 직접 해 보세요."
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.i--YLe"
 msgid "What you’ll have: the arm goes to the **new box** by itself."
-msgstr ""
+msgstr "이렇게 돼요: 팔이 저절로 **새 상자**로 이동해요."
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.VTm7Z0"
 msgid "Move the arm there by hand. Then press **Save this spot**."
-msgstr ""
+msgstr "팔을 손으로 그곳까지 옮긴 다음 **이 위치 저장**을 누르세요."
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.LAV7ks"
 msgid "Press **Run**. It goes to all three."
-msgstr ""
+msgstr "**실행**을 누르세요. 팔이 세 곳을 모두 찾아가요."
 
 #. The button at the end of a made-up robot maker's lesson, to its shop.
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.NgX0ru"
 msgid "See the arm"
-msgstr ""
+msgstr "팔 보기"
 
 #. The city name London, where an example practice call is set.
 #: src/demo/demo-call-story.ts
@@ -2707,16 +2707,16 @@ msgstr "날짜와 누락 구간"
 #: src/demo/robot-screens.tsx
 msgctxt "brandDemo.albzpn"
 msgid "Spots"
-msgstr ""
+msgstr "위치"
 
 #. A button on a made-up robot arm's tablet: the arm goes through its places.
 #: src/demo/robot-screens.tsx
 msgctxt "brandDemo.KiXNvz"
 msgid "Run"
-msgstr ""
+msgstr "실행"
 
 #. A button on a made-up robot arm's tablet: keeps where the arm is as one of its places.
 #: src/demo/robot-screens.tsx
 msgctxt "brandDemo.gOR5ii"
 msgid "Save this spot"
-msgstr ""
+msgstr "이 위치 저장"

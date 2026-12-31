@@ -1,5 +1,6 @@
 import { FRAME_EDGES, RECORDING_LIMITS } from "@zoonk/core/brands/draft-asks/contract";
 import { type RecordingFrames } from "@zoonk/core/brands/draft-asks/recording-frames";
+import { openVideo } from "./open-video";
 
 /** Clear enough to read a button. */
 const JPEG_QUALITY = 0.7;
@@ -50,14 +51,14 @@ export async function takeFrames({
   /** From 0 to 1. */
   onProgress: (share: number) => void;
 }): Promise<TakenFrames> {
-  const { ALL_FORMATS, BlobSource, Input, VideoSampleSink } = await import("mediabunny");
-  using input = new Input({ formats: ALL_FORMATS, source: new BlobSource(file) });
-  const track = await input.getPrimaryVideoTrack();
+  const { VideoSampleSink } = await import("mediabunny");
+  using video = await openVideo(file);
 
-  if (!track || !(await track.canDecode())) {
+  if (!video) {
     return { status: "unreadable" };
   }
 
+  const { track } = video;
   const duration = await track.computeDuration();
 
   if (duration > RECORDING_LIMITS.seconds) {

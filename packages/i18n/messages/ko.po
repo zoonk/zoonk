@@ -333,11 +333,6 @@ msgctxt "4V67nN"
 msgid "Archive your {arg1} goal?"
 msgstr "{arg1} 목표를 보관할까요?"
 
-#. A task's length
-msgctxt "4VOchn"
-msgid "{arg1} min"
-msgstr "{arg1}분"
-
 #. Accessibility label for the account button
 #. Account sheet navigation title
 msgctxt "4WltuH"
@@ -520,11 +515,6 @@ msgstr "말하기: 이 진단에 포함되지 않음"
 msgctxt "7DgnDE"
 msgid "The objective tests together need {arg1} points, and this mock exam doesn’t have them all."
 msgstr "객관식 시험은 합쳐서 {arg1}점 이상을 받아야 하는데, 이번 모의고사에는 일부 시험이 빠져 있어요."
-
-#. Header of who a course is for
-msgctxt "7FU4i_"
-msgid "Who it’s for"
-msgstr "이런 분을 위한 코스예요"
 
 #. Title when a chapter cannot be loaded.
 msgctxt "7GcEYF"
@@ -1451,10 +1441,6 @@ msgctxt "ORgzBp"
 msgid "more **tomorrow**"
 msgstr "더 이용 가능: **내일**"
 
-msgctxt "OUSaRf"
-msgid "Nothing you did was lost."
-msgstr "지금까지 한 내용은 모두 남아 있어요."
-
 #. Connect your own address on the web.
 msgctxt "OelFEl"
 msgid "Connect a domain"
@@ -1701,12 +1687,6 @@ msgstr "레코드를 기다리고 있어요"
 msgctxt "TEGlZl"
 msgid "**{arg1}** of {arg2} left"
 msgstr "전체 {arg2}개 중 **{arg1}**개 남음"
-
-#. VoiceOver action that moves a placed word one place earlier
-#. Screen reader action that moves a placed word one place earlier in the answer.
-msgctxt "TePZbd"
-msgid "Move earlier"
-msgstr "앞으로 옮기기"
 
 msgctxt "TjmD-4"
 msgid "Not answered"
@@ -2127,14 +2107,6 @@ msgstr "{arg1}에게 이 과목에 대해 질문하기"
 msgctxt "_DgRkY"
 msgid "Not in the official guide"
 msgstr "공식 공고에 없는 내용"
-
-#. [numbered-label] A map place's number, then its name
-#. [numbered-label] VoiceOver: a numbered place on a map
-#. [numbered-label] VoiceOver: a step's place in the learner's order, then the step
-#. [numbered-label] A numbered place on the map, like "1. Broad Street pump".
-msgctxt "_GT5s4"
-msgid "{arg1}. {arg2}"
-msgstr "{arg1}. {arg2}"
 
 #. VoiceOver value of a match card already paired, naming the card it is paired with.
 msgctxt "_NjlIP"
@@ -2660,6 +2632,10 @@ msgctxt "hhQZrN"
 msgid "Yellow"
 msgstr "노란띠"
 
+msgctxt "hju1Ur"
+msgid "We couldn’t open this lesson"
+msgstr "이 레슨을 열지 못했어요"
+
 #. Title shown when StoreKit cannot verify a purchase
 msgctxt "i040n-"
 msgid "Purchase couldn’t be verified"
@@ -3025,12 +3001,6 @@ msgstr "정답"
 msgctxt "rX1b5w"
 msgid "{count, plural, one {**#** lesson} other {**#** lessons}}"
 msgstr "{count, plural, other {**#**개 레슨}}"
-
-#. VoiceOver action that moves a placed word one place later
-#. Screen reader action that moves a placed word one place later in the answer.
-msgctxt "rhcVj4"
-msgid "Move later"
-msgstr "뒤로 옮기기"
 
 #. A belt's color and the level reached on it, beside the belt itself.
 msgctxt "rjAtf7"

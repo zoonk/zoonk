@@ -133,12 +133,6 @@ msgctxt "UdtpV7"
 msgid "Topic"
 msgstr "Topic"
 
-#. Over the words of a lesson's last button and the address it opens, in the company's product.
-#: src/brands/review-words.ts
-msgctxt "KP63fg"
-msgid "Button"
-msgstr "Button"
-
 #. In a change to a course: what someone who finishes it is able to do.
 #: src/brands/review-words.ts
 msgctxt "Qqur-e"
@@ -963,7 +957,7 @@ msgctxt "BO17zl"
 msgid "More from {company}"
 msgstr "More from {company}"
 
-#. Over the lessons on a company's page that each teach one task with its product, such as “Send an invoice”. The titles under it finish the words.
+#. Over the lessons on a company's page that each teach one task with its product. It stands alone as a heading, over whole titles such as “Send an invoice”, so in Portuguese it’s “Como fazer”, never “Como”.
 #: src/company/company-lessons.tsx
 msgctxt "1VBd52"
 msgid "How to"
@@ -3075,7 +3069,7 @@ msgctxt "eELVuB"
 msgid "Your mistakes, past lessons and mind maps, to go back to anytime."
 msgstr "Your mistakes, past lessons and mind maps, to go back to anytime."
 
-#. Read by screen readers for the blue check after a company's name: Zoonk checked that the page is the company's own.
+#. Read by screen readers for the blue check after the name of a company or a person whose page is verified.
 #: src/profile/verified-mark.tsx
 msgctxt "Z8971h"
 msgid "Verified"

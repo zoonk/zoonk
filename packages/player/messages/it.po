@@ -251,7 +251,6 @@ msgstr "In esecuzione…"
 #: src/activities/play/play-screen.tsx
 #: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
-#: src/lesson/access/lesson-access-screen.tsx
 #: src/lesson/lesson-action-bar.tsx
 #: src/mind-maps/mind-map-slides.tsx
 #: src/questions/lesson-question-errors.tsx
@@ -2114,24 +2113,24 @@ msgstr "Cosa imparerai in questa lezione"
 #: src/lesson/_components/product-picture.tsx
 msgctxt "J3ca41"
 msgid "Play"
-msgstr ""
+msgstr "Riproduci"
 
 #: src/lesson/_components/product-picture.tsx
 msgctxt "Jh5_wi"
 msgid "Press here to go on"
-msgstr ""
+msgstr "Premi qui per continuare"
 
 #. Read by screen readers before what one way of doing something does well.
 #: src/lesson/_components/ways-compared.tsx
 msgctxt "6_o_hX"
 msgid "Good for:"
-msgstr ""
+msgstr "Utile per:"
 
 #. Read by screen readers before where one way of doing something falls short.
 #: src/lesson/_components/ways-compared.tsx
 msgctxt "GB09c-"
 msgid "Stops at:"
-msgstr ""
+msgstr "Limiti:"
 
 #. Opens practice on the mistakes that are ready to fix.
 #: src/lesson/access/lesson-access-screen.tsx
@@ -2168,16 +2167,6 @@ msgstr "Crea un account gratuito"
 msgctxt "KFO_vV"
 msgid "Everything you learned comes with you."
 msgstr "Tutto quello che hai imparato resta con te."
-
-#: src/lesson/access/lesson-access-screen.tsx
-msgctxt "EY8lh9"
-msgid "Nothing was lost. Try again in a moment."
-msgstr "Non hai perso nulla. Riprova tra un momento."
-
-#: src/lesson/access/lesson-access-screen.tsx
-msgctxt "PW2aYb"
-msgid "We couldn’t open this lesson"
-msgstr "Non siamo riusciti ad aprire questa lezione"
 
 #: src/lesson/access/lesson-access-screen.tsx
 #: src/questions/tutor-conversation-parts.tsx

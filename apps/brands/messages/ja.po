@@ -22,31 +22,31 @@ msgstr "法人向けZoonk"
 #: src/app/[lang]/page.tsx
 msgctxt "_WHQgt"
 msgid "Turn your own pictures into short lessons that show what your product does and how to use it. People open them with no account. See your page before you pay."
-msgstr ""
+msgstr "手持ちの写真から、商品の特徴や使い方がわかる短いレッスンを作れます。利用者はアカウントなしで閲覧できます。支払う前にページを確認できます。"
 
 #. The companies' site's title in search results and the browser tab.
 #: src/app/[lang]/page.tsx
 msgctxt "oJOH6b"
 msgid "Zoonk for Brands: short lessons that show your product working"
-msgstr ""
+msgstr "法人向けZoonk：商品が動く様子を伝える短いレッスン"
 
 #. Under “Show your product working.” The lessons are on the company's own page and made of its photos and screenshots.
 #: src/app/[lang]/page.tsx
 msgctxt "Xa2nSb"
 msgid "Short lessons made of your own pictures. People see why it’s worth it and how to use it."
-msgstr ""
+msgstr "手持ちの写真で短いレッスンを作成できます。利用者に商品の魅力や使い方を伝えられます。"
 
 #. The companies' site's headline: what a company gets to do, show its product doing its job. <em> marks the part on its own line.
 #: src/app/[lang]/page.tsx
 msgctxt "8q0l7y"
 msgid "Show your product <em>working.</em>"
-msgstr ""
+msgstr "商品が<em>動く様子を見せる。</em>"
 
 #. The companies' prices page in search results.
 #: src/app/[lang]/pricing/page.tsx
 msgctxt "gAJupg"
 msgid "Your page and its lessons cost {month} a month, plus {lesson} the first time someone who shares their progress with you completes one. AI costs only when you press for it."
-msgstr ""
+msgstr "ページとレッスンの月額料金は{month}です。進捗の共有に同意した利用者がレッスンを完了したとき、初回のみ{lesson}がかかります。AIの利用料金は、利用を依頼したときだけ発生します。"
 
 #: src/app/[lang]/pricing/page.tsx
 #: src/components/site-header.tsx
@@ -177,121 +177,121 @@ msgstr "<em>歯飛びするチェーンを</em>直す"
 #: src/components/home-lesson-ideas.tsx
 msgctxt "e5vyKJ"
 msgid "Sell it by <em>showing it.</em>"
-msgstr ""
+msgstr "<em>見せて売る。</em>"
 
 #. Under “Sell it by showing it.”
 #: src/components/home-lesson-ideas.tsx
 msgctxt "a8Rgcg"
 msgid "Start with a problem people know. Then show each way to solve it, yours included: what it’s good for and where it stops."
-msgstr ""
+msgstr "まず、利用者にも身近な課題を取り上げます。次に、解決方法を一つずつ紹介します。自社の商品も含め、それぞれの得意なことと限界を伝えます。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-lesson-ideas.tsx
 msgctxt "WuTstw"
 msgid "A roastery’s lesson opening on a photo of a cup and a question: your coffee tastes sour, what went wrong?"
-msgstr ""
+msgstr "コーヒー焙煎所のレッスンの冒頭。カップの写真と、「コーヒーが酸っぱいのはなぜ？」という質問が表示されています。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-lesson-ideas.tsx
 msgctxt "8Z8Wrr"
 msgid "Three ways to a good cup, pods, a café and the roastery’s own beans, each with what it’s good for and where it stops."
-msgstr ""
+msgstr "おいしいコーヒーを淹れる3つの方法。カプセル、カフェ、焙煎所の豆それぞれについて、得意なことと限界を紹介しています。"
 
 #. On the companies' site: a lesson teaches how to use a product, one thing to press on each screen. <em> marks the part on its own line.
 #: src/components/home-lesson-ideas.tsx
 msgctxt "vMGiyQ"
 msgid "Teach it <em>one tap at a time.</em>"
-msgstr ""
+msgstr "<em>一画面ずつ使い方を伝える。</em>"
 
 #. Under “Teach it one tap at a time.”
 #: src/components/home-lesson-ideas.tsx
 msgctxt "xlaLWi"
 msgid "Your real photos and screens, with a ring on what to press. It opens at once, no account needed."
-msgstr ""
+msgstr "実際の写真や画面を使い、押す場所に印を付けます。すぐに開けて、アカウントも必要ありません。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-lesson-ideas.tsx
 msgctxt "JHfxba"
 msgid "A robot maker’s lesson opening on what you’ll have at the end: a photo of the arm reaching a box."
-msgstr ""
+msgstr "ロボットメーカーのレッスンの冒頭。完成した様子を示す写真で、ロボットアームが箱に手を伸ばしています。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-lesson-ideas.tsx
 msgctxt "-c0puo"
 msgid "The next step: the arm’s own screen, with a ring on the button to press."
-msgstr ""
+msgstr "次の手順。ロボットアームの実際の画面で、押すボタンに印が付いています。"
 
 #. On the companies' site: a company sees the screen where people leave each lesson. <em> marks the part on its own line.
 #: src/components/home-lesson-ideas.tsx
 msgctxt "vobqb7"
 msgid "See where <em>they stop.</em>"
-msgstr ""
+msgstr "<em>どこで離れるかを見る。</em>"
 
 #. Under “See where they stop.”
 #: src/components/home-lesson-ideas.tsx
 msgctxt "EP9HJc"
 msgid "How many people opened each lesson, how far they got and how many went on to your product. And what they looked for and didn’t find."
-msgstr ""
+msgstr "各レッスンを開いた利用者数、どこまで進んだか、商品ページに進んだ利用者数がわかります。探していたのに見つからなかったものも確認できます。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-lesson-ideas.tsx
 msgctxt "cNVgF5"
 msgid "A lesson’s pictures in a row, with how many people got to each."
-msgstr ""
+msgstr "レッスンの画面が順番に並び、それぞれに到達した利用者数が表示されています。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-lesson-ideas.tsx
 msgctxt "NblQqx"
 msgid "What people asked for, with how many asked for each."
-msgstr ""
+msgstr "利用者が求めたものと、それぞれを求めた人数が表示されています。"
 
 #. Under the counts a company sees, which name nobody. Someone who learns can log in and agree to share their progress with it.
 #: src/components/home-lesson-ideas.tsx
 msgctxt "XfQlGS"
 msgid "People who log in and share with you show you who they are too."
-msgstr ""
+msgstr "ログインして進捗の共有に同意した利用者については、誰なのかもわかります。"
 
 #. On the companies' site: how little a company needs to make a lesson. <em> marks the part on its own line.
 #: src/components/home-making-ideas.tsx
 msgctxt "_0tgAS"
 msgid "Five pictures <em>make a lesson.</em>"
-msgstr ""
+msgstr "5枚の写真で<em>レッスンを作成。</em>"
 
 #. Under “Five pictures make a lesson.”
 #: src/components/home-making-ideas.tsx
 msgctxt "fwClHM"
 msgid "Add your photos or screenshots, put a ring on what to press and write one line under each. Then print its code on your box, your counter or your receipts."
-msgstr ""
+msgstr "写真やスクリーンショットを追加し、押す場所に印を付けて、それぞれの下に一文を書きます。レッスンのコードを箱やカウンター、レシートに載せましょう。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-making-ideas.tsx
 msgctxt "syXsVt"
 msgid "Making a lesson: its five pictures in a row, one of them large with a ring being placed on it, and the line under it."
-msgstr ""
+msgstr "レッスンを作成中。5枚の写真が横に並び、そのうち1枚を大きく表示しています。写真に印を付けているところで、その下には説明文があります。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-making-ideas.tsx
 msgctxt "cNOlkX"
 msgid "The lesson on the company’s page: a code to scan and its address."
-msgstr ""
+msgstr "企業ページにあるレッスン。読み取り用のコードとページのアドレスが表示されています。"
 
 #. On the companies' site, after making a lesson by hand: the AI a company already uses can make it. “Ask” is asking it to do that, never asking it a question. <em> marks the part on its own line.
 #: src/components/home-making-ideas.tsx
 msgctxt "qViULW"
 msgid "Or ask <em>your AI.</em>"
-msgstr ""
+msgstr "または<em>自分のAIに依頼。</em>"
 
 #. Under “Or ask your AI.”
 #: src/components/home-making-ideas.tsx
 msgctxt "tIgmDG"
 msgid "Claude, ChatGPT, Grok or Muse does the task in your product, takes a picture at each step and writes the lines. You approve."
-msgstr ""
+msgstr "Claude、ChatGPT、Grok、Museが商品を使った作業を行い、各手順を撮影して説明文を書きます。内容を確認して承認します。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-making-ideas.tsx
 msgctxt "XRUGTF"
 msgid "Somebody at a booking app asks their AI for a lesson. It answers with four pictures it took, a line for each and a button to approve."
-msgstr ""
+msgstr "予約アプリの担当者がAIにレッスンの作成を依頼しています。AIは撮影した4枚の写真と、それぞれの説明文、承認ボタンを返しています。"
 
 #. Leads to the guide on connecting a company's page to Claude, ChatGPT and others.
 #: src/components/home-making-ideas.tsx
@@ -303,37 +303,37 @@ msgstr "AIを接続する方法"
 #: src/components/home-making-ideas.tsx
 msgctxt "eD2qV2"
 msgid "Or film it once. <em>Get the steps.</em>"
-msgstr ""
+msgstr "一度撮影するだけ。<em>手順ができあがる。</em>"
 
 #. Under “Or film it once. Get the steps.”
 #: src/components/home-making-ideas.tsx
 msgctxt "fN4fiG"
 msgid "Do the task on camera, start to finish. You get a picture and a line for each step, ready to check. The video never leaves your device: AI sees only pictures from it."
-msgstr ""
+msgstr "最初から最後まで、作業をカメラで撮影します。各手順の写真と説明文ができるので、確認できます。動画は端末から外に出ず、AIが見るのは動画から切り出した写真だけです。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-making-ideas.tsx
 msgctxt "QnDGJa"
 msgid "A video of an iced coffee being made, while its steps are found."
-msgstr ""
+msgstr "アイスコーヒーを作る動画から、手順を見つけているところです。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-making-ideas.tsx
 msgctxt "1XWzcd"
 msgid "The lesson it became: a picture for each step, and a line under it."
-msgstr ""
+msgstr "できあがったレッスン。各手順の写真と、その下の説明文が並んでいます。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-pieces.tsx
 msgctxt "KyntTV"
 msgid "A roastery’s lesson: a photo of a coffee bag, with a ring on the clip to press."
-msgstr ""
+msgstr "コーヒー焙煎所のレッスン。コーヒー豆の袋の写真で、押すクリップに印が付いています。"
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-pieces.tsx
 msgctxt "raRWwU"
 msgid "A booking app’s lesson: its real screen, with a ring on the switch to turn on and one line that says so."
-msgstr ""
+msgstr "予約アプリのレッスン。実際の画面に、オンにするスイッチの印と、その操作を説明する一文があります。"
 
 #. Leads back to the site's first page.
 #: src/components/not-found-page.tsx
@@ -345,43 +345,43 @@ msgstr "ホーム"
 #: src/components/price-questions.tsx
 msgctxt "M2DWDR"
 msgid "No. Add your photos or screenshots, put a ring on what to press and write one line under each. If you already use Claude, ChatGPT, Grok or Muse, it can make the lesson in your product and you approve it."
-msgstr ""
+msgstr "いいえ。写真やスクリーンショットを追加し、押す場所に印を付けて、それぞれの下に一文を書きます。Claude、ChatGPT、Grok、Museを使っている場合は、商品を使ったレッスンを作成できます。内容を確認して承認してください。"
 
 #. A company asking whether it needs an AI tool of its own to make lessons about its product.
 #: src/components/price-questions.tsx
 msgctxt "7rJVzj"
 msgid "Do I need an AI?"
-msgstr ""
+msgstr "AIは必要ですか？"
 
 #. Answers “What if I have no pictures?” on the companies' prices page. A phone's camera is enough.
 #: src/components/price-questions.tsx
 msgctxt "huXUtw"
 msgid "Film the task once on your phone, up to three minutes. We take the pictures from your video and write a line for each. Every picture is your real product: we never draw one."
-msgstr ""
+msgstr "スマートフォンで作業を一度撮影します。動画は3分以内です。動画から写真を切り出し、それぞれに説明文を書きます。写真には実際の商品だけを使い、AIで画像を描くことはありません。"
 
 #. A company asking how to make lessons when it has no photos or screenshots of its product.
 #: src/components/price-questions.tsx
 msgctxt "NTnw9x"
 msgid "What if I have no pictures?"
-msgstr ""
+msgstr "写真がない場合はどうすればいいですか？"
 
 #. Answers “What does AI cost?” on the companies' prices page. {video}, {page} and {lesson} are estimates that say so, such as “About $0.10”.
 #: src/components/price-questions.tsx
 msgctxt "E-Kbsz"
 msgid "Nothing until you press for it, and the price shows first. A lesson from your video: {video}. From a help page with pictures: {page}. A lesson we write for your team or a job: {lesson}. Lessons you make yourself or with your own AI use none of ours."
-msgstr ""
+msgstr "利用を依頼するまで料金はかからず、依頼前に料金が表示されます。動画から作るレッスン：{video}。写真付きのヘルプページから作る場合：{page}。チームや求人向けに作成するレッスン：{lesson}。自分で作るレッスンや自分のAIで作るレッスンには、当社のAIを使いません。"
 
 #. A company asking what it pays for the AI that helps it make lessons.
 #: src/components/price-questions.tsx
 msgctxt "eskO79"
 msgid "What does AI cost?"
-msgstr ""
+msgstr "AIの利用料金はいくらですか？"
 
 #. Answers “Can the bill surprise me?” on the companies' prices page.
 #: src/components/price-questions.tsx
 msgctxt "Ya7Ltz"
 msgid "Not if you set a monthly limit. When you reach it, your page and its lessons stay open to everyone, and nothing more goes on your bill until the next month starts or you raise the limit."
-msgstr ""
+msgstr "月間上限を設定すれば、予想外の請求はありません。上限に達してもページとレッスンは誰でも引き続き閲覧でき、翌月になるか上限を引き上げるまで請求額は増えません。"
 
 #. A company asking whether it can pay more than it expected.
 #: src/components/price-questions.tsx
@@ -393,13 +393,13 @@ msgstr "請求額が予想外に増えることはありますか？"
 #: src/components/price-questions.tsx
 msgctxt "cgXeCr"
 msgid "People who log in and agree to share their progress with you: {lesson} the first time each one completes a lesson. Everyone else opens your lessons at no cost to you."
-msgstr ""
+msgstr "ログインして進捗の共有に同意した利用者は、レッスンを完了した初回のみ{lesson}かかります。それ以外の利用者がレッスンを開いても、料金はかかりません。"
 
 #. A company asking which of the people who take its lessons it is charged for.
 #: src/components/price-questions.tsx
 msgctxt "eG7N2p"
 msgid "Who do I pay for?"
-msgstr ""
+msgstr "どの利用者の分を支払いますか？"
 
 #. Answers “What if someone repeats a lesson?” on the companies' prices page.
 #: src/components/price-questions.tsx
@@ -429,7 +429,7 @@ msgstr "独自ドメインを使えますか？"
 #: src/components/price-questions.tsx
 msgctxt "Y3GWQ6"
 msgid "Your page and its lessons stay open at its zoonk.app address, and you can export them from your dashboard. You stop seeing who people are, and you subscribe again to change more than one lesson."
-msgstr ""
+msgstr "ページとレッスンはzoonk.appのアドレスで引き続き公開され、ダッシュボードからエクスポートできます。利用者が誰なのかは確認できなくなります。また、複数のレッスンを変更するには、再度登録が必要です。"
 
 #. A company asking what happens to its page after it stops paying.
 #: src/components/price-questions.tsx
@@ -447,37 +447,37 @@ msgstr "よくある質問"
 #: src/components/prices.tsx
 msgctxt "6FUQV0"
 msgid "Each video AI turns into a lesson"
-msgstr ""
+msgstr "AIがレッスンにする動画1本あたり"
 
 #. Under the price of having AI make a lesson from a video. Nothing is made until somebody at the company presses.
 #: src/components/prices.tsx
 msgctxt "67ITnc"
 msgid "Only when you press for it, and you see the price first"
-msgstr ""
+msgstr "利用を依頼したときだけ料金が発生し、事前に料金を確認できます"
 
 #. On the prices card, what a company's plan has: no limit on its lessons or on who opens them.
 #: src/components/prices.tsx
 msgctxt "yF32qd"
 msgid "As many lessons and people as you like"
-msgstr ""
+msgstr "レッスンも利用者数も無制限"
 
 #. On the prices card: whoever learns on a company's page never pays and needs no account.
 #: src/components/prices.tsx
 msgctxt "bUELC7"
 msgid "People pay nothing and need no account"
-msgstr ""
+msgstr "利用者は無料で、アカウントも不要"
 
 #. On the prices card, what a company sees about each of its lessons: how many people opened it, got to each screen and went on to its product.
 #: src/components/prices.tsx
 msgctxt "Kn0xjo"
 msgid "Where people stop, and what they ask for"
-msgstr ""
+msgstr "利用者がどこで離れ、何を求めているか"
 
 #. On the prices card, what a company sees about the people who agreed to share that with it.
 #: src/components/prices.tsx
 msgctxt "yHphJO"
 msgid "Names and emails of people who share them"
-msgstr ""
+msgstr "進捗の共有に同意した利用者の名前とメールアドレス"
 
 #. On the prices card, what a company gets: its own AI, such as Claude or ChatGPT, can make lessons and change its page.
 #: src/components/prices.tsx
@@ -610,10 +610,10 @@ msgstr "ウェブサイトを読み取れませんでした。もう一度お試
 #: src/components/website-box.tsx
 msgctxt "websiteBox.lZpLfT"
 msgid "Your page and first lesson cost nothing."
-msgstr ""
+msgstr "ページと最初のレッスンは無料です。"
 
 #. Describes the picture a shared link to the companies' site shows.
 #: src/lib/page-metadata.ts
 msgctxt "tRF8f9"
 msgid "Two short lessons on phones, each showing a product with a ring on what to press."
-msgstr ""
+msgstr "スマートフォンに表示された2つの短いレッスン。それぞれ商品を見せ、押す場所に印が付いています。"

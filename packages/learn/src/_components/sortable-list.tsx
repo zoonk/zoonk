@@ -224,7 +224,7 @@ function hasCaret(element: Element | null | undefined) {
  * Goes on what holds the rows: the drag code replaces every one, the one in focus included, with the
  * field someone is typing in and where they are in it.
  */
-export function useKeptRow() {
+function useKeptRow() {
   const kept = useRef<{ caret: [number, number] | null; index: number } | null>(null);
 
   return useCallback((rows: HTMLElement | null) => {

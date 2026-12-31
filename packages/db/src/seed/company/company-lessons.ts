@@ -330,6 +330,7 @@ async function writeScreen({
   id,
   language,
   lessonId,
+  organizationId,
   position,
   screen: { alt, content, kind = "explanation", picture },
 }: {
@@ -338,6 +339,7 @@ async function writeScreen({
   id: string;
   language: SeedLanguage;
   lessonId: string;
+  organizationId: string;
   position: number;
   screen: Screen;
 }) {
@@ -345,7 +347,7 @@ async function writeScreen({
   const mediaAssetId = drawn ? companyId(`picture:${id}`) : null;
 
   if (drawn && mediaAssetId) {
-    const asset = { ...drawn, kind: "image" as const, ...SEED_PROVENANCE };
+    const asset = { ...drawn, kind: "image" as const, organizationId, ...SEED_PROVENANCE };
 
     await db
       .insert(tables.mediaAssets)
@@ -461,6 +463,7 @@ export async function writeCompanyLessons({
               id: companyId(`page-screen:${key}:${index}:${place}:${language}`),
               language,
               lessonId,
+              organizationId,
               position: place,
               screen,
             }),

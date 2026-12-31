@@ -38,7 +38,11 @@ async function readTags(url: string): Promise<{ tags: PageTags; url: string } | 
   return { tags: readPageTags({ html, url: page.url }), url: page.url };
 }
 
-/** The page a home page's own link names after the product, the link that says least else first. */
+/**
+ * The page a home page's own link names after the product, the link that says least else first.
+ *
+ * @internal Its test names links no page of ours has.
+ */
 export function findProductPage({
   home,
   links,

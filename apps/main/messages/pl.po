@@ -400,7 +400,7 @@ msgstr "otwórz"
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/(courses)/page.tsx
 msgctxt "VHxwP9"
 msgid "Short lessons on {brand}, free to open."
-msgstr ""
+msgstr "Krótkie lekcje o {brand}, dostępne za darmo."
 
 #. A search result's title for a brand's page. {brand} is its name.
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/(courses)/page.tsx
@@ -504,7 +504,7 @@ msgstr "Naucz się korzystać z tego, co już masz, od jego twórców"
 #: src/app/[lang]/(app)/(directory)/brands/page.tsx
 msgctxt "ZY94y2"
 msgid "Find the brands you use and follow them. Their short lessons show what each product does and how to use it."
-msgstr ""
+msgstr "Znajdź marki, których używasz, i obserwuj je. Krótkie lekcje pokazują, do czego służy każdy produkt i jak z niego korzystać."
 
 #: src/app/[lang]/(app)/(learn)/collection/page.tsx
 msgctxt "uK806n"
@@ -1823,7 +1823,7 @@ msgstr "Limit obejmuje tylko twoją stronę, więc nowe lekcje korzystają z w�
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "miLZgL"
 msgid "We translate the page’s own words, not its lessons."
-msgstr ""
+msgstr "Tłumaczymy własne teksty strony, nie jej lekcje."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "Rj3inU"

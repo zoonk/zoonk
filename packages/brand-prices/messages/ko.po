@@ -22,7 +22,7 @@ msgstr "AI 사용"
 #: src/price-lines.ts
 msgctxt "brandPrices.arkmCz"
 msgid "For each lesson we write for your team or a job. You pay once, everyone reuses it."
-msgstr ""
+msgstr "팀이나 채용 공고에 필요한 레슨을 만들 때마다 비용이 발생해요. 한 번 결제하면 모두가 다시 사용할 수 있어요."
 
 #. On a company's prices: what it pays the first time each person completes one of its lessons.
 #: src/price-lines.ts
@@ -34,7 +34,7 @@ msgstr "완료한 레슨마다"
 #: src/price-lines.ts
 msgctxt "brandPrices.YUjfkA"
 msgid "Once per person, only for people who share their progress with you"
-msgstr ""
+msgstr "1인당 한 번, 진도를 공유한 이용자에게만"
 
 #. [monthly-price] On a company's prices: what its page costs each month.
 #: src/price-lines.ts

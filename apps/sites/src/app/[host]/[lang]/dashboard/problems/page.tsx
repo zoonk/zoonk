@@ -37,6 +37,7 @@ async function Problems({ searchParams }: Pick<Props, "searchParams">) {
         label={t({
           description:
             "[asked-questions] What people sent a company from its page, as a page of its dashboard.",
+          id: "askedQuestions",
           message: "Questions",
         })}
         page={page}
@@ -60,6 +61,7 @@ export default async function ProblemsPage({ searchParams }: Props) {
       title={t({
         description:
           "[asked-questions] What people sent a company from its page, as a page of its dashboard.",
+        id: "askedQuestions",
         message: "Questions",
       })}
     >

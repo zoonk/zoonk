@@ -83,7 +83,7 @@ function toLists(row: z.infer<typeof createdSchema>, names: ReviewNames): Review
 
 function toOutline(
   { description, lessons, title }: z.infer<typeof chapterSchema>,
-  names: ReviewNames,
+  { isPage, names }: { isPage: boolean; names: ReviewNames },
 ) {
   return {
     description: description ?? null,
@@ -91,7 +91,7 @@ function toOutline(
     lessons: lessons.map((lesson) => ({
       canDo: lesson.canDo ?? null,
       description: lesson.description,
-      items: lesson.written ? lessonScreenItems(lesson.written, names) : [],
+      items: lesson.written ? lessonScreenItems(lesson.written, names, isPage) : [],
       screens: lesson.written?.after.screens.length ?? 0,
       title: lesson.title,
     })),
@@ -109,6 +109,7 @@ function readPageLesson({ chapters = [], kind }: z.infer<typeof createdSchema>) 
 export function createdItems(created: unknown, names: ReviewNames): ReviewItem[] {
   const row = createdSchema.parse(created);
   const pageLesson = readPageLesson(row);
+  const isPage = Boolean(row.kind) || names.onPage.has(row.chapterId ?? "");
 
   const fields: [ReviewPart, string | null | undefined][] = [
     ["course", row.courseId && names.titles.get(row.courseId)],
@@ -153,11 +154,11 @@ export function createdItems(created: unknown, names: ReviewNames): ReviewItem[]
     ),
     ...toLists(row, names),
     ...(pageLesson
-      ? lessonScreenItems(pageLesson, names)
-      : (row.chapters ?? []).map((chapter) => toOutline(chapter, names))),
+      ? lessonScreenItems(pageLesson, names, isPage)
+      : (row.chapters ?? []).map((chapter) => toOutline(chapter, { isPage, names }))),
     ...(row.lessons
-      ? [{ ...toOutline({ lessons: row.lessons, title: "" }, names), title: null }]
+      ? [{ ...toOutline({ lessons: row.lessons, title: "" }, { isPage, names }), title: null }]
       : []),
-    ...(row.written ? lessonScreenItems(row.written, names) : []),
+    ...(row.written ? lessonScreenItems(row.written, names, isPage) : []),
   ];
 }

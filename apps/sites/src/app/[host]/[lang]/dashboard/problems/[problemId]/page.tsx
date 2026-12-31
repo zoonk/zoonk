@@ -45,6 +45,7 @@ async function Problem({ params }: Props) {
         label: t({
           description:
             "[asked-questions] What people sent a company from its page, as a page of its dashboard.",
+          id: "askedQuestions",
           message: "Questions",
         }),
       }}
@@ -74,6 +75,7 @@ async function ProblemSkeleton() {
         label: t({
           description:
             "[asked-questions] What people sent a company from its page, as a page of its dashboard.",
+          id: "askedQuestions",
           message: "Questions",
         }),
       }}

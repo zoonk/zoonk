@@ -62,9 +62,13 @@ function pictureItem(
   const isAttached = change.op === "attachPicture";
 
   return {
+    button: { after: null, before: null },
     change: "changed",
     facts: [],
+    figure: { after: null, before: null },
     hasUnseen: false,
+    isPage: false,
+    isProduct: false,
     kind: "screen",
     lines: [],
     optionPictures: [],
@@ -124,9 +128,7 @@ function orderItems(
 
 export function toReviewItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
   if (change.op === "hide" || change.op === "show") {
-    return change.op === "hide"
-      ? [{ change: "hidden", kind: "presence" }]
-      : [{ change: "shown", kind: "presence" }, ...told(names.lines.get(change.id), "line")];
+    return [{ change: change.op === "hide" ? "hidden" : "shown", kind: "presence" }];
   }
 
   if (isOrder(change)) {
@@ -266,6 +268,7 @@ function fieldItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
         screenItem({
           after: field.after,
           before: field.before,
+          isPage: names.onPage.has(change.id),
           names,
           pictures: { after: pictureId, before: pictureId },
           position: (screen?.position ?? 0) + 1,
