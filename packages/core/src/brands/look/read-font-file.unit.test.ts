@@ -12,6 +12,23 @@ const HEADER_BYTES = 48;
 
 /** Small packed files that say they open into little and would fill the server. */
 const BOMBS: Record<string, () => Buffer> = {
+  "WOFF tables that share one": () => {
+    const tags = ["cmap", "head", "hhea", "hmtx", "OS/2", "fvar"];
+    const packed = deflateSync(Buffer.alloc(BOMB_BYTES / tags.length));
+    const header = Buffer.alloc(44 + tags.length * 20);
+    header.write("wOFF", 0, "latin1");
+    header.writeUInt16BE(tags.length, 12);
+
+    for (const [index, tag] of tags.entries()) {
+      const at = 44 + index * 20;
+      header.write(tag, at, "latin1");
+      header.writeUInt32BE(header.byteLength, at + 4);
+      header.writeUInt32BE(packed.byteLength, at + 8);
+      header.writeUInt32BE(packed.byteLength + 1, at + 12);
+    }
+
+    return Buffer.concat([header, packed]);
+  },
   "a WOFF table": () => {
     const packed = deflateSync(Buffer.alloc(BOMB_BYTES));
     const header = Buffer.alloc(64);

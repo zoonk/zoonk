@@ -77,29 +77,28 @@ function openPlain(file: Buffer): Map<string, Buffer> {
 
 const READ_TAGS = new Set(KNOWN_TAGS.values());
 
+/** One limit for the whole file, whose tables can all name the same packed bytes. */
 function openWoff(file: Buffer): Map<string, Buffer> {
   const { countAt, entry, first, lengthAt, offsetAt, openedAt } = LAYOUT.woff;
+  const end = first + countTables(file, countAt) * entry;
+  const tables = new Map<string, Buffer>();
+  let left = MOST_BYTES;
 
-  const places = Array.from(
-    { length: countTables(file, countAt) },
-    (_, table) => first + table * entry,
-  );
+  for (let at = first; at < end; at += entry) {
+    const tag = readTag(file, at);
 
-  return new Map(
-    places
-      .filter((at) => READ_TAGS.has(readTag(file, at)))
-      .map((at) => {
-        const from = file.readUInt32BE(at + offsetAt);
-        const length = file.readUInt32BE(at + lengthAt);
-        const packed = file.subarray(from, from + length);
-        const isPacked = length < file.readUInt32BE(at + openedAt);
+    if (READ_TAGS.has(tag) && !tables.has(tag)) {
+      const from = file.readUInt32BE(at + offsetAt);
+      const length = file.readUInt32BE(at + lengthAt);
+      const packed = file.subarray(from, from + length);
+      const isPacked = length < file.readUInt32BE(at + openedAt);
+      const opened = isPacked ? inflateSync(packed, { maxOutputLength: left }) : packed;
+      tables.set(tag, opened);
+      left -= opened.byteLength;
+    }
+  }
 
-        return [
-          readTag(file, at),
-          isPacked ? inflateSync(packed, { maxOutputLength: MOST_BYTES }) : packed,
-        ];
-      }),
-  );
+  return tables;
 }
 
 /** A number in as many bytes as it needs, seven bits in each. */
