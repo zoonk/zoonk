@@ -5,6 +5,7 @@ import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
@@ -131,9 +132,13 @@ describe(prepareGoal, () => {
 
   it("keeps a goal owed when its start fails, and starts it on the next pass", async () => {
     const goal = await owedGoal();
-    vi.mocked(start).mockRejectedValueOnce(new Error("Connection lost"));
+    const error = new Error("Connection lost");
+    const reports = recordFailureReports();
+    vi.mocked(start).mockRejectedValueOnce(error);
 
-    await expect(followUpsWorkflow({ userId: goal.userId })).rejects.toThrow("Connection lost");
+    await followUpsWorkflow({ userId: goal.userId });
+
+    expect(reports).toStrictEqual([expect.objectContaining({ error, key: "prepareGoal" })]);
 
     await expect(
       db.$count(tables.followUps, eq(tables.followUps.userId, goal.userId)),
