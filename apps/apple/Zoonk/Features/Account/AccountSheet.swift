@@ -465,7 +465,6 @@ struct AccountUnavailable: View {
         comment: "Explains that a temporary account load failure did not remove the session")
     }
     .headsPage()
-    .lonePage()
     .bottomBar {
       BusyButton(isBusy: session.isWorking) {
         Task {
@@ -476,6 +475,7 @@ struct AccountUnavailable: View {
       }
       .buttonStyle(.mainAction)
     }
+    .lonePage()
   }
 }
 

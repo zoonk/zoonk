@@ -110,6 +110,7 @@ struct PageFields<Content: View>: View {
           content
           if let issue = request.issue { PageIssueNote(issue: issue).id("pageIssue") }
         }
+        .formRowEdges()
         .onChange(of: request.issue) { _, issue in
           if issue != nil { scroll.scrollTo("pageIssue", anchor: .bottom) }
         }

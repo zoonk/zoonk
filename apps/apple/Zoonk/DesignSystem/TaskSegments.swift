@@ -98,10 +98,10 @@ private struct TaskProgressBar<Progress: View>: ViewModifier {
         if let progress {
           progress
             .frame(maxWidth: isSplit ? .infinity : 680)
-            .lonePage()
-            .scenePadding(.horizontal)
-            .padding(.bottom, 4)
             .frame(maxWidth: .infinity)
+            .scenePadding(.horizontal)
+            .lonePage()
+            .padding(.bottom, 4)
             .background(Color(.background))
         }
       }
