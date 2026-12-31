@@ -87,28 +87,25 @@ private struct StoryDotsToolbar: ViewModifier {
 private struct TaskProgressBar<Progress: View>: ViewModifier {
   let progress: Progress?
 
-  @Environment(\.keyboardFillsWindow) private var keyboardFillsWindow
-  @Environment(\.isInSheet) private var isInSheet
   @State private var isSplit = false
-
-  /// The room the navigation bar kept over it, while that bar is away for the keyboard and an iPhone
-  /// on its side has no safe area at the top.
-  private var topRoom: CGFloat { keyboardFillsWindow && !isInSheet ? 12 : 0 }
+  @State private var keyboardButtonRoom: CGFloat = 0
 
   // The page's own color behind the segments, so what scrolls under them never shows through, and
   // no line: at rest the bar and the page are one surface, as main's header is.
   func body(content: Content) -> some View {
     content
       .onPreferenceChange(PaneSplitKey.self) { isSplit = $0 }
+      .onPreferenceChange(KeyboardButtonRoomKey.self) { keyboardButtonRoom = $0 }
       .safeAreaBar(edge: .top) {
         if let progress {
           progress
             .frame(maxWidth: isSplit ? .infinity : 680)
-            .lonePage()
-            .scenePadding(.horizontal)
-            .padding(.top, topRoom)
-            .padding(.bottom, 4)
             .frame(maxWidth: .infinity)
+            .scenePadding(.horizontal)
+            .lonePage()
+            .padding(.trailing, keyboardButtonRoom)
+            .standsInForNavigationBar()
+            .padding(.bottom, 4)
             .background(Color(.background))
         }
       }

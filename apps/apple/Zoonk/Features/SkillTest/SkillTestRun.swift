@@ -98,11 +98,7 @@ struct SkillTestRun: View {
         }
       }
       .reportProblemSheet($report)
-      .safeAreaInset(edge: .top, spacing: 0) {
-        if !talking && !stopped && (asking || over) {
-          test.progress.listMarginsPadding().frame(maxWidth: 640).padding(.vertical, 8)
-        }
-      }
+      .taskProgressBar(!talking && !stopped && (asking || over) ? test.progress : nil)
       .alert(Text("Leave the test?", tableName: "SkillTest"), isPresented: $leaving) {
         Button(role: .cancel) {
         } label: {
@@ -163,27 +159,28 @@ struct SkillTestRun: View {
 
   @ViewBuilder private var content: some View {
     if let result = test.result?.value1 {
-      SkillTestEnd(test: test, result: result)
+      SkillTestEnd(test: test, result: result).lonePage()
     } else if checking {
       VStack(alignment: .leading, spacing: 24) {
         Text("Checking your writing and speaking", tableName: "SkillTest").typeStyle(.pageTitle)
         if failure == nil { ProgressView().frame(maxWidth: .infinity) }
-      }.scenePadding().frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+      }.taskColumn().frame(maxHeight: .infinity, alignment: .top)
         .bottomBar { retry }
+        .lonePage()
     } else if over || stopped {
-      pauseOrFinish
+      pauseOrFinish.lonePage()
     } else if let next = test.next?.value1, next.format != .unrecognized,
       let question = try? PracticeJSON.recode(next, as: PracticeQuestion.self)
     {
       questionPage(question)
     } else if let writing = test.writing {
-      writingPage(writing)
+      writingPage(writing).lonePage()
     } else if let conversation = test.conversation?.value1 {
       SkillTestTalk(
         conversation: conversation, talking: $talking, silent: $silent, unheard: $unheard
       ) { live in
         send(live ? .talk : .read)
-      }.disabled(request.isRunning)
+      }.disabled(request.isRunning).lonePage()
     } else {
       BrandPageFailure { send(.read) }
     }
@@ -214,7 +211,7 @@ struct SkillTestRun: View {
             savedLine.foregroundStyle(.mutedForeground)
           }
         }
-      }.frame(maxWidth: 600, alignment: .leading).scenePadding()
+      }.taskColumn(alignment: .leading)
     }
     .bottomBar {
       retry
@@ -282,40 +279,53 @@ struct SkillTestRun: View {
   }
 
   @State private var focused = false
+  @Environment(\.keyboardFillsWindow) private var keyboardFillsWindow
 
   private func writingPage(_ writing: Components.Schemas.SkillTestWriting) -> some View {
     let count = max(0, WordCount.count(text) - overcount)
-    return VStack(alignment: .leading, spacing: 12) {
-      Text(verbatim: writing.prompt).typeStyle(.question).fixedSize(
-        horizontal: false, vertical: true)
-      FittedTextInput(
-        text: Binding(
-          get: { text },
-          set: { value in
-            text = value
-            test.storeText(value)
-          }), limit: 4000, axis: .vertical
-      ) { text, selection in
-        ScrollingTextField(text: text, selection: selection, isFocused: $focused, style: .writing)
-          .disabled(locked).autocorrectionDisabled()
-          .accessibilityLabel(Text("Your answer", tableName: "Essay"))
-      }.fieldBorder(isFocused: focused, holdsFocus: true).frame(maxHeight: .infinity)
-      Group {
-        if count >= writing.words {
-          Text("\(count) words", tableName: "Essay", comment: "An answer's word count")
-        } else {
-          FactSegments(
-            [
-              String(
-                localized: "\(count) of at least \(writing.words) words", table: "SkillTest",
-                comment:
-                  "Under a text somebody writes in a test: how many words it has so far, and the fewest it needs."
-              ),
-              test.target.isLanguage ? test.target.name(nil) : nil,
-            ].compactMap(\.self))
-        }
-      }.typeStyle(.data).foregroundStyle(.mutedForeground)
-    }.listMarginsPadding().readableColumn(640).bottomBar {
+    // Over a keyboard that fills the window, the prompt above the box would leave it no line to
+    // write on.
+    let layout =
+      keyboardFillsWindow
+      ? AnyLayout(HStackLayout(alignment: .top, spacing: 16))
+      : AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+    return layout {
+      FadingScroll {
+        Text(verbatim: writing.prompt)
+          .typeStyle(keyboardFillsWindow ? .reading : .question)
+          .frame(maxWidth: .infinity, alignment: .leading)
+      }
+      .fixedSize(horizontal: false, vertical: !keyboardFillsWindow)
+      VStack(alignment: .leading, spacing: 12) {
+        FittedTextInput(
+          text: Binding(
+            get: { text },
+            set: { value in
+              text = value
+              test.storeText(value)
+            }), limit: 4000, axis: .vertical
+        ) { text, selection in
+          ScrollingTextField(text: text, selection: selection, isFocused: $focused, style: .writing)
+            .disabled(locked).autocorrectionDisabled()
+            .accessibilityLabel(Text("Your answer", tableName: "Essay"))
+        }.fieldBorder(isFocused: focused, holdsFocus: true).frame(maxHeight: .infinity)
+        Group {
+          if count >= writing.words {
+            Text("\(count) words", tableName: "Essay", comment: "An answer's word count")
+          } else {
+            FactSegments(
+              [
+                String(
+                  localized: "\(count) of at least \(writing.words) words", table: "SkillTest",
+                  comment:
+                    "Under a text somebody writes in a test: how many words it has so far, and the fewest it needs."
+                ),
+                test.target.isLanguage ? test.target.name(nil) : nil,
+              ].compactMap(\.self))
+          }
+        }.typeStyle(.data).foregroundStyle(.mutedForeground)
+      }
+    }.taskColumn().bottomBar(inTaskColumn: true) {
       retry
       PracticeMainButton(
         title: LocalizedStringResource(

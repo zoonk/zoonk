@@ -39,6 +39,23 @@ extension View {
   }
 }
 
+extension View {
+  /// The top of a page's own header while the navigation bar over it is away for the keyboard: an
+  /// iPhone on its side has no safe area there, so it would touch the window's edge.
+  func standsInForNavigationBar() -> some View {
+    modifier(NavigationBarStandIn())
+  }
+}
+
+private struct NavigationBarStandIn: ViewModifier {
+  @Environment(\.keyboardFillsWindow) private var keyboardFillsWindow
+  @Environment(\.isInSheet) private var isInSheet
+
+  func body(content: Content) -> some View {
+    content.padding(.top, keyboardFillsWindow && !isInSheet ? 12 : 0)
+  }
+}
+
 private struct BottomSafeAreaBar<Bar: View>: ViewModifier {
   let holdsField: Bool
   let bar: Bar
@@ -85,6 +102,21 @@ private struct HideKeyboardButton: View {
     .buttonBorderShape(.circle)
     .controlSize(.large)
     .padding(8)
+    .background {
+      GeometryReader { room in
+        Color.clear.preference(key: KeyboardButtonRoomKey.self, value: room.size.width)
+      }
+    }
+  }
+}
+
+/// The width the button that closes the keyboard takes beside the page, for what lines up with the
+/// page from outside its bar, such as a task's progress.
+struct KeyboardButtonRoomKey: PreferenceKey {
+  static let defaultValue: CGFloat = 0
+
+  static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+    value = max(value, nextValue())
   }
 }
 

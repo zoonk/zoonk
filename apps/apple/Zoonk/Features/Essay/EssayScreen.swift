@@ -568,12 +568,11 @@ struct WritingEditorPage: View {
       .fieldBorder(isFocused: isFocused, holdsFocus: true)
       .frame(maxHeight: .infinity)
     }
-    .listMarginsPadding()
     .padding(.top, 8)
     .padding(.bottom, 4)
-    .readableColumn(640)
+    .taskWidth()
     .taskProgressBar(WritingLineCount(count: count).accessibilityHidden(true))
-    .bottomBar(note: note) {
+    .bottomBar(note: note, inTaskColumn: true) {
       BusyButton(isBusy: writer.status == .grading) {
         onSend()
       } label: {

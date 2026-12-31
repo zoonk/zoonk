@@ -24,7 +24,6 @@ struct PasskeyOfferView: View {
       .padding(.vertical, 24)
     }
     .barTitleAfterHero(title)
-    .lonePage()
     .bottomBar(note: failure) {
       Button(action: finish) {
         Text("Skip", tableName: "Account")
@@ -37,6 +36,7 @@ struct PasskeyOfferView: View {
       .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)
     }
+    .lonePage()
     // A step of signing up fills its sheet, so its bar is a page's: Skip over the main action.
     .environment(\.isInSheet, false)
     .presents(from: prompt.presenter)
