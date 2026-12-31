@@ -130,6 +130,7 @@ import { mindMapTopicTask } from "./mind-map-topic/task";
 import { mistakeCauseTask } from "./mistake-cause/task";
 import { mistakePatternTask } from "./mistake-pattern/task";
 import { nameDataTask } from "./name-data/task";
+import { nameTopicsTask } from "./name-topics/task";
 import { organizeAcademyTask } from "./organize-academy/task";
 import { ownMaterialTask } from "./own-material/task";
 import { pastQuestionsTask } from "./past-questions/task";
@@ -244,6 +245,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       organizeAcademyTask,
       groupBrandTicketsTask,
       matchListColumnsTask,
+      nameTopicsTask,
       readSchoolQuestionTask,
       changeSchoolClassTask,
       findFileTopicsTask,

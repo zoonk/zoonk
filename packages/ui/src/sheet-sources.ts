@@ -364,3 +364,32 @@ export function writeSheetSources({
   writeList({ text, to });
   return { ...found, ...paths };
 }
+
+/**
+ * The two sheets of an app with a public site of its own. A signed-in page blocks on `utilities.css`, which scans
+ * only the shared files the app imports: whole packages hold screens of our other apps. A public page blocks on
+ * `sheet`, with only the classes those pages can draw. `write` runs before each build, and the lists it writes are
+ * never committed.
+ */
+export function defineAppSheets({
+  folder,
+  packages,
+  sheet,
+}: {
+  /** The app's root folder. */
+  folder: string;
+  /** The folders in `packages` the app draws with. */
+  packages: readonly string[];
+  sheet: string;
+}) {
+  const app = join(folder, "src/app");
+
+  return {
+    lists: [join(app, "kit.sources.css"), getSheetList(sheet)],
+    write: ({ everything }: { everything?: boolean } = {}) => {
+      // First, since the public site's list never holds a file the app's own sheet doesn't scan.
+      writeKitSources({ app: folder, everything, packages });
+      return writeSheetSources({ app, everything, full: join(app, "utilities.css"), sheet });
+    },
+  };
+}

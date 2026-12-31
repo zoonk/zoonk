@@ -194,10 +194,12 @@
               "classId": "f5e62574-9725-7d10-8fa2-933f6fc5af08",
               "className": "6A",
               "count": 7,
+              "work": null,
               "subjects": []
             }
           ],
-          "untaken": []
+          "untaken": [],
+          "classes": []
         }
       }
     },
@@ -335,10 +337,12 @@
               "classId": "f5e62574-9725-7d10-8fa2-933f6fc5af08",
               "className": "6A",
               "count": 7,
+              "work": null,
               "subjects": []
             }
           ],
-          "untaken": []
+          "untaken": [],
+          "classes": []
         }
       }
     },
@@ -849,7 +853,8 @@
               }
             ],
             "toCheck": [],
-            "untaken": []
+            "untaken": [],
+            "classes": []
           }
         }
       }

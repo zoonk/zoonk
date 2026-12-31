@@ -49,6 +49,7 @@ async function readIndex(frameworkId: string): Promise<Index> {
       isExam: row.framework.isExam,
       otherCodes: row.otherCodes,
       parent: row.parentId,
+      picture: row.picture,
       shortTitle: row.shortTitle,
       subjects: row.subjectKeys,
       // Nobody teaches from an exam's list, and teachers look for its codes all the same.

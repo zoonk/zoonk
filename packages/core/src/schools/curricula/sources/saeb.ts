@@ -5,6 +5,8 @@ import lists from "./saeb-2001.json" with { type: "json" };
 const askSchema = z.strictObject({
   code: z.string(),
   covers: z.array(z.string()),
+  name: z.string(),
+  picture: z.string(),
   text: z.string(),
 });
 
@@ -34,12 +36,13 @@ export function readSaeb(): Curriculum {
 
       return [
         { ...shared, code: null, id: topic, kind: "tópico", parent: null, text: name },
-        ...descriptors.map((descriptor) => ({
+        ...descriptors.map(({ name: shortTitle, ...descriptor }) => ({
           ...shared,
           ...descriptor,
           id: `${SAEB}:${subject}:${grade}:${descriptor.code}`,
           kind: "descritor",
           parent: topic,
+          shortTitle,
         })),
       ];
     }),
