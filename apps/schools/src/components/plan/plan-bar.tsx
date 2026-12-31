@@ -1,34 +1,36 @@
 "use client";
 
-import { getNewPlanPath, getTeachPath } from "@/lib/school-paths";
+import { getTeachPath } from "@/lib/library-paths";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
-import { useTimeName } from "./pick-time";
-import { type PlanView, isToCreate, isToSend } from "./plan-parts";
+import { type PlanView, isSentBack, isToRead, isToSend } from "./plan-parts";
 import { type PlanActions } from "./use-plan-actions";
 
-function ReaderActions({ actions, words, onDone }: Pick<Props, "actions" | "onDone" | "words">) {
+type Props = {
+  actions: PlanActions;
+  /** Asks what should change. */
+  onChange: () => void;
+  /** Writes to the other one of the two. */
+  onWrite: () => void;
+  view: PlanView;
+};
+
+function ReaderActions({ actions, onWrite }: Pick<Props, "actions" | "onWrite">) {
   const t = useExtracted();
-  const isBusy = actions.busyWith !== null;
 
   return (
     <>
-      <Button
-        disabled={isBusy || !words.trim()}
-        onClick={() => actions.write({ onDone, state: "asked", words })}
-        size="xl"
-        variant="outline"
-      >
+      <Button disabled={actions.busy} onClick={onWrite} size="xl" variant="outline">
         {t({
           description: "[button] Sends a plan back to its teacher with what to change.",
           message: "Ask for a change",
         })}
       </Button>
       <EnterButton
-        busy={isBusy}
-        onClick={() => actions.write({ onDone, state: "approved", words })}
+        busy={actions.busy}
+        onClick={() => actions.write({ state: "approved", words: "" })}
       >
         {t({ description: "Someone read this plan and it's fine.", message: "Looks good" })}
       </EnterButton>
@@ -36,125 +38,86 @@ function ReaderActions({ actions, words, onDone }: Pick<Props, "actions" | "onDo
   );
 }
 
-type Props = Pick<PlanView, "draft" | "next" | "page" | "schoolClass" | "seen"> & {
-  actions: PlanActions;
-  /** After what was written is sent. */
-  onDone: () => void;
-  /** Asks which day it's for. */
-  onPick: () => void;
-  words: string;
-};
-
-function DraftAction({
-  actions: { busyWith, save, time },
-  onPick,
-  schoolClass: { today },
-}: Pick<Props, "actions" | "onPick" | "schoolClass">) {
+function StartClass({ sessionId }: { sessionId: string }) {
   const t = useExtracted();
-  const nameTime = useTimeName(today);
 
-  if (!time) {
-    return <EnterButton onClick={onPick}>{t("Pick a day")}</EnterButton>;
+  return (
+    <EnterLink href={getTeachPath(sessionId)}>
+      {t({ description: "[button] A teacher starts giving a class.", message: "Start class" })}
+    </EnterLink>
+  );
+}
+
+/** Whoever teaches it: what's asked of them first, and the class itself after that. */
+function TeacherActions({ actions, onChange, onWrite, view: { seen } }: Props) {
+  const t = useExtracted();
+  const change = t({ description: "Changes a class plan as asked.", message: "Change it" });
+
+  if (isSentBack(seen)) {
+    return (
+      <>
+        <Button disabled={actions.busy} onClick={onWrite} size="xl" variant="outline">
+          {t("Write back")}
+        </Button>
+        {seen.may.askAi && (
+          <EnterButton disabled={actions.busy} onClick={onChange}>
+            {change}
+          </EnterButton>
+        )}
+      </>
+    );
   }
 
   return (
-    <EnterButton busy={busyWith === "save"} disabled={busyWith !== null} onClick={() => save()}>
+    <>
+      {seen.may.askAi && (
+        <Button disabled={actions.busy} onClick={onChange} size="xl" variant="outline">
+          {change}
+        </Button>
+      )}
+      {seen.review && isToSend(seen) ? (
+        <EnterButton busy={actions.busy} onClick={actions.send}>
+          {t({
+            description: "[button] Sends a changed plan back to whoever asked for the change.",
+            message: "Send it again",
+          })}
+        </EnterButton>
+      ) : (
+        <StartClass sessionId={seen.id} />
+      )}
+    </>
+  );
+}
+
+/** The page's one next step: read it, change it, start it, or take it to their next class once it's over. */
+export function PlanBar(props: Props) {
+  const t = useExtracted();
+  const { actions, onWrite, view } = props;
+  const { next, page, seen } = view;
+
+  const nextClass = seen.state === "taught" && next && (
+    <EnterButton busy={actions.busy} onClick={actions.planNext}>
       {t({
-        description:
-          "[button] Puts a class on the calendar. {when} is a day and time, such as Thursday at 9:00.",
-        message: "Save to {when}",
-        values: { when: nameTime(time) },
+        description: "[button] Puts a topic on a class's calendar. {name} is the class.",
+        message: "Use it with {name}",
+        values: { name: next.className },
       })}
     </EnterButton>
   );
-}
 
-function MainAction({ actions, draft, onDone, onPick, page, schoolClass, seen, words }: Props) {
-  const t = useExtracted();
-  const { busyWith } = actions;
+  const hasStart = seen.may.change && !seen.may.read && page.content !== null;
 
-  if (seen?.may.read && seen.review?.state !== "approved") {
-    return <ReaderActions actions={actions} onDone={onDone} words={words} />;
-  }
-
-  if (draft) {
-    return <DraftAction actions={actions} onPick={onPick} schoolClass={schoolClass} />;
-  }
-
-  if (isToSend({ schoolClass, seen })) {
-    return (
-      <EnterButton busy={busyWith === "save"} disabled={busyWith !== null} onClick={actions.send}>
-        {t({
-          description: "[button] Sends a plan to whoever reads them before class.",
-          message: "Send to be read",
-        })}
-      </EnterButton>
-    );
+  if (!nextClass && !hasStart && !isToRead(seen)) {
+    return null;
   }
 
   return (
-    seen?.may.change &&
-    page.content &&
-    seen.day === schoolClass.today && (
-      <EnterLink href={getTeachPath(seen.id)}>
-        {t({
-          description: "[button] A teacher starts giving a class.",
-          message: "Start the class",
-        })}
-      </EnterLink>
-    )
-  );
-}
-
-function hasAction({ draft, page, schoolClass, seen }: Props): boolean {
-  const isRead = seen !== null && seen.may.read && seen.review?.state !== "approved";
-
-  const isOn =
-    seen !== null && seen.may.change && page.content !== null && seen.day === schoolClass.today;
-
-  const canSave = draft !== null && schoolClass.times.length > 0 && !isToCreate({ draft, page });
-
-  return isRead || canSave || isToSend({ schoolClass, seen }) || isOn;
-}
-
-/**
- * The page's one next step: save it, send it, say it looks good, or start it on its day. With none of those
- * left, whoever planned it takes it to their next class.
- */
-export function PlanBar(props: Props) {
-  const t = useExtracted();
-  const { next, page } = props;
-
-  if (hasAction(props)) {
-    return (
-      <BottomBar>
-        <BottomBarActions>
-          <MainAction {...props} />
-        </BottomBarActions>
-      </BottomBar>
-    );
-  }
-
-  return (
-    next && (
-      <BottomBar>
-        <BottomBarActions>
-          <EnterLink
-            href={getNewPlanPath({
-              gradeKey: next.gradeKey,
-              itemId: page.item.id,
-              subjectId: next.classSubjectId,
-              versionId: next.versionId,
-            })}
-          >
-            {t({
-              description: "[button] Plans a topic for a class. {name} is the class.",
-              message: "Plan it for {name}",
-              values: { name: next.className },
-            })}
-          </EnterLink>
-        </BottomBarActions>
-      </BottomBar>
-    )
+    <BottomBar>
+      <BottomBarActions>
+        {nextClass}
+        {!nextClass && isToRead(seen) && <ReaderActions actions={actions} onWrite={onWrite} />}
+        {!nextClass && !isToRead(seen) && <TeacherActions {...props} />}
+      </BottomBarActions>
+    </BottomBar>
   );
 }

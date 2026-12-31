@@ -1,6 +1,7 @@
 "use client";
 
-import { getClassPlanPath, getGivePath, getNewPlanPath } from "@/lib/school-paths";
+import { getClassPlanPath, getNewPlanPath } from "@/lib/library-paths";
+import { getGivePath } from "@/lib/school-paths";
 import { type SeenClass } from "@zoonk/core/schools/day/see-class";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { type GiveMenu as Menu } from "@zoonk/core/schools/work/get-to-give";

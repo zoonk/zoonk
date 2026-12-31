@@ -1,7 +1,7 @@
 "use client";
 
 import { SchoolLink } from "@/components/app/school-link";
-import { getItemPath } from "@/lib/school-paths";
+import { getItemPath } from "@/lib/library-paths";
 import { type Credit } from "@zoonk/core/schools/library/library-contract";
 import { type TestPage } from "@zoonk/core/schools/tests/get-test";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";

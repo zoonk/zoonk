@@ -1,5 +1,5 @@
 import { SchoolOnly } from "@/components/app/school-only";
-import { LibraryRowsSkeleton } from "@/components/library/library-home";
+import { CardsSkeleton } from "@/components/library/page-skeleton";
 import { TrainingView } from "@/components/training/training-view";
 import { canUseLibrary } from "@/lib/can-open";
 import { readyOrMissing } from "@/lib/ready-or-missing";
@@ -14,10 +14,7 @@ import { Suspense } from "react";
 async function getTitle() {
   const t = await getExtracted();
 
-  return t({
-    description: "Courses teachers take for themselves.",
-    message: "Courses for teachers",
-  });
+  return t({ description: "Courses teachers take for themselves.", message: "For you" });
 }
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -47,7 +44,7 @@ export default async function TrainingPage() {
       }}
       title={await getTitle()}
     >
-      <Suspense fallback={<LibraryRowsSkeleton />}>
+      <Suspense fallback={<CardsSkeleton />}>
         <SchoolOnly can={canUseLibrary} next="/library/training">
           {({ school }) => <Courses schoolId={school.id} />}
         </SchoolOnly>

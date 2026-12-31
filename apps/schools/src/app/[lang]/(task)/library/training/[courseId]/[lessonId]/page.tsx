@@ -1,7 +1,7 @@
 import { LessonNotFound, LessonSignIn } from "@/components/lesson/lesson-stops";
 import { LazyTrainingLesson } from "@/components/training/lazy-training-lesson";
 import { getCurrentSchool } from "@/lib/current-school";
-import { getTrainingLessonPath } from "@/lib/school-paths";
+import { getTrainingLessonPath } from "@/lib/library-paths";
 import { getTrainingLesson } from "@zoonk/core/schools/training/get-training";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { LessonPlayerSkeleton } from "@zoonk/learner-web/lesson/lesson-player-skeleton";

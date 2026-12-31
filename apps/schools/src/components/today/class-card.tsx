@@ -1,6 +1,7 @@
 "use client";
 
-import { getClassPath, getPlanPath, getRollPath, getTeachPath } from "@/lib/school-paths";
+import { getPlanPath, getTeachPath } from "@/lib/library-paths";
+import { getClassPath, getRollPath } from "@/lib/school-paths";
 import { getSchoolSubject } from "@/lib/school-subject";
 import { type Today, type TodayMeeting } from "@zoonk/core/schools/day/list-today";
 import { readName } from "@zoonk/core/schools/places/read-name";

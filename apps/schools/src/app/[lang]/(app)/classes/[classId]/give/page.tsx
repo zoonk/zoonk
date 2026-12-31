@@ -3,9 +3,10 @@ import { WaitingPage } from "@/components/app/waiting-page";
 import { TextList } from "@/components/reading/text-list";
 import { GiveMenu } from "@/components/work/give-menu";
 import { GiveWork } from "@/components/work/give-work";
+import { getPiecePath } from "@/lib/library-paths";
 import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getClassWorkPath, getGivePath, getPiecePath } from "@/lib/school-paths";
+import { getClassWorkPath, getGivePath } from "@/lib/school-paths";
 import { getClass } from "@zoonk/core/schools/day/get-day";
 import { getSharedTask } from "@zoonk/core/schools/library/shared-tasks";
 import {
@@ -85,7 +86,7 @@ async function GiveOne({
   };
 
   const fromLibrary = task && {
-    href: getPiecePath({ itemId: task.itemId, piece: "writing", subjectId: classSubjectId }),
+    href: getPiecePath({ itemId: task.itemId, piece: "activity", subjectId: classSubjectId }),
     label: task.content.title,
   };
 

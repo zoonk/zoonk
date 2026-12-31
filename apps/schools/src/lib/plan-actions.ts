@@ -8,6 +8,7 @@ import {
   undoPlanChange,
 } from "@zoonk/core/schools/teaching/change-plan";
 import { planOwnVersion, plannedVersionSchema } from "@zoonk/core/schools/teaching/own-versions";
+import { itemToPlanSchema, planItem } from "@zoonk/core/schools/teaching/plan-item";
 import { planOwnTopic, writePlanWords } from "@zoonk/core/schools/teaching/plan-own-topic";
 import { answerPlan, sendPlans } from "@zoonk/core/schools/teaching/review-plans";
 import { movePlan, removePlan, savePlans } from "@zoonk/core/schools/teaching/save-plan";
@@ -17,6 +18,15 @@ import { z } from "zod";
 
 export async function savePlansAction(sent: Unchecked<z.input<typeof savePlans.input>>) {
   return runChange(savePlans, sent);
+}
+
+/** A topic for a class, on the time it came from or its next empty one. */
+export async function planItemAction(sent: Unchecked<z.input<typeof itemToPlanSchema>>) {
+  const parsed = itemToPlanSchema.safeParse(sent);
+
+  return parsed.success
+    ? planItem(parsed.data)
+    : ({ message: parsed.error.message, status: "invalid" } as const);
 }
 
 /** Theirs from another class. What's in it is read again on the server, never sent from here. */

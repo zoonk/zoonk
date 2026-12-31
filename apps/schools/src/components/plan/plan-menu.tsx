@@ -3,48 +3,55 @@
 import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header";
 import { ReportProblemItem } from "@zoonk/learn/feedback/report-problem-item";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
-import { CalendarDaysIcon, Trash2Icon } from "lucide-react";
+import { SendIcon } from "@zoonk/ui/components/send-icon";
+import { CopyIcon, Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ContentReports } from "../library/content-reports";
-import { type PlanView, isToCreate } from "./plan-parts";
+import { type PlanView, isToSend } from "./plan-parts";
+import { type PlanActions } from "./use-plan-actions";
 
 /** What a teacher does less often with a plan. */
 export function PlanMenu({
-  onPick,
-  onRemove,
-  view: { draft, page, schoolClass, seen },
+  actions,
+  view: { page, seen },
 }: {
-  onPick: () => void;
-  onRemove: () => void;
-  view: PlanView;
+  actions: PlanActions;
+  view: Pick<PlanView, "page" | "seen">;
 }) {
   const t = useExtracted();
-  const mayRemove = Boolean(seen?.may.change);
+  const { item, own } = page;
+  const isFirstTime = isToSend(seen) && seen.review === null;
+  const mayReport = item.isShared && page.content !== null;
 
-  const canMove =
-    // A class with no day yet asks for one where it's saved.
-    (Boolean(draft?.time) || mayRemove) &&
-    schoolClass.times.length > 1 &&
-    // Its day is beside the button that creates it.
-    !isToCreate({ draft, page });
-
-  const mayReport = page.item.isShared && page.content !== null;
-
-  if (!canMove && !mayRemove && !mayReport) {
+  if (!seen.may.change && !mayReport) {
     return null;
   }
 
   return (
-    <ContentReports classSubjectId={schoolClass.classSubjectId} itemId={page.item.id}>
+    <ContentReports classSubjectId={seen.class.classSubjectId} itemId={item.id}>
       <TaskHeaderMenu>
-        {canMove && (
-          <DropdownMenuItem onClick={onPick}>
-            <CalendarDaysIcon aria-hidden="true" />
-            {t("Another time")}
+        {isFirstTime && (
+          <DropdownMenuItem onClick={actions.send}>
+            <SendIcon aria-hidden="true" />
+            {t({
+              description: "[button] Sends a plan to whoever reads them before class.",
+              message: "Send it to be read",
+            })}
           </DropdownMenuItem>
         )}
-        {mayRemove && (
-          <DropdownMenuItem onClick={onRemove}>
+        {own && (
+          <DropdownMenuItem onClick={actions.useOwn}>
+            <CopyIcon aria-hidden="true" />
+            {t({
+              description:
+                "[button] A teacher changed this class before for another one. {name} is that class, such as 6A.",
+              message: "Use yours from {name}",
+              values: { name: own.className },
+            })}
+          </DropdownMenuItem>
+        )}
+        {seen.may.change && (
+          <DropdownMenuItem onClick={actions.remove}>
             <Trash2Icon aria-hidden="true" />
             {t("Take it off the calendar")}
           </DropdownMenuItem>

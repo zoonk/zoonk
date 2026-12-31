@@ -1,7 +1,8 @@
 "use client";
 
+import { getClassPlanPath, getNewPlanPath, getPlanPath } from "@/lib/library-paths";
 import { showNearDay } from "@/lib/school-clock";
-import { getClassPath, getClassPlanPath, getNewPlanPath, getPlanPath } from "@/lib/school-paths";
+import { getClassPath } from "@/lib/school-paths";
 import { type ComingLesson } from "@zoonk/core/schools/teaching/get-plan-list";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";

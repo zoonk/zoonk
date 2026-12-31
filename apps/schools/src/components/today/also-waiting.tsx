@@ -1,11 +1,11 @@
 "use client";
 
+import { getPlanPath } from "@/lib/library-paths";
 import { showNearDay, showPastDay } from "@/lib/school-clock";
 import {
   getClassWorkPath,
   getGivenPath,
   getNewcomerPath,
-  getPlanPath,
   getRollPath,
   getTestPath,
 } from "@/lib/school-paths";

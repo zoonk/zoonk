@@ -1,3 +1,5 @@
+import { toQuery } from "./to-query";
+
 export function getClassPath(classId: string) {
   return `/classes/${classId}` as const;
 }
@@ -55,18 +57,9 @@ export function getFamiliesWaitingPath(schoolId: string) {
   return `/today/families?school=${schoolId}` as const;
 }
 
-/** The courses there are for each grade a school teaches. */
-export const COURSES_PATH = "/library/courses";
-
-/** The tests somebody gave, in any of their classes. */
-export const OWN_TESTS_PATH = "/library/tests";
-
-/** The questions there are, by grade and subject. */
-export function getQuestionShelfPath({
-  gradeKey,
-  subjectKey,
-}: { gradeKey?: string; subjectKey?: string } = {}) {
-  return `/library/questions${toQuery({ grade: gradeKey, subject: subjectKey })}` as const;
+/** Our own courses a class can have beside what it's taught. */
+export function getClassCoursesPath(classId: string, gradeKey?: string) {
+  return `/classes/${classId}/courses${toQuery({ grade: gradeKey })}` as const;
 }
 
 /** How a class's students sign in. */
@@ -210,6 +203,11 @@ export function getGivePath({
   return `/classes/${classId}/give${query.size > 0 ? `?${query.toString()}` : ""}` as const;
 }
 
+/** Giving what a class just had, once it's over. */
+export function getHomeworkPath({ classId, subjectId }: { classId: string; subjectId: string }) {
+  return `/classes/${classId}/give?subject=${subjectId}&after=class` as const;
+}
+
 /** One thing a class was given. */
 export function getGivenPath(assignmentId: string) {
   return `/given/${assignmentId}` as const;
@@ -250,84 +248,6 @@ export function getWorkFilePath({ name, workId }: { name: string; workId: string
   return `/api/work-files/${workId}/${name}` as const;
 }
 
-function toQuery(values: Partial<Record<string, number | string | null>>) {
-  const query = new URLSearchParams(
-    Object.entries(values).flatMap(([key, value]) => (value ? [[key, String(value)]] : [])),
-  );
-
-  return query.size > 0 ? (`?${query.toString()}` as const) : ("" as const);
-}
-
-/** One official item, for one of the classes that follow it. */
-export function getItemPath({
-  itemId,
-  subjectId,
-}: {
-  itemId: string;
-  /** The class's subject it was opened for. */
-  subjectId?: string | null;
-}) {
-  return `/library/${itemId}${toQuery({ class: subjectId })}` as const;
-}
-
-export type ItemPiece = "activity" | "check" | "questions" | "sheet" | "writing";
-
-/** One thing that's ready for an item, to look at before it's used. */
-export function getPiecePath({
-  gradeKey,
-  itemId,
-  piece,
-  planId,
-  subjectId,
-}: {
-  /** For whoever looks at another grade than their classes'. */
-  gradeKey?: string | null;
-  itemId: string;
-  piece: ItemPiece;
-  /** A version other than the newest, such as one in another language. */
-  planId?: string;
-  subjectId?: string | null;
-}) {
-  return `/library/${itemId}/${piece}${toQuery({ class: subjectId, grade: gradeKey, plan: planId })}` as const;
-}
-
-/** An item about to be planned for a class, on a day or on its next free one. */
-export function getNewPlanPath({
-  again,
-  day,
-  gradeKey,
-  itemId,
-  slot,
-  subjectId,
-  versionId,
-}: {
-  /** The class did it before, so its page offers another activity. */
-  again?: boolean;
-  day?: string;
-  gradeKey?: string | null;
-  itemId: string;
-  slot?: number;
-  subjectId: string;
-  /** Starts from how they changed it for another class of theirs. */
-  versionId?: string | null;
-}) {
-  return `/library/${itemId}/plan${toQuery({ again: again ? 1 : null, class: subjectId, day, grade: gradeKey, mine: versionId, slot })}` as const;
-}
-
-/** A lesson on what a teacher types or brings, for one of their classes. */
-export const getOwnLessonPath = (asked: { classId?: string; from?: "topic" } = {}) =>
-  `/library/from-file${toQuery({ class: asked.classId, from: asked.from })}` as const;
-
-/** A class somebody planned. */
-export function getPlanPath(planId: string) {
-  return `/plans/${planId}` as const;
-}
-
-/** Giving a planned class, one step at a time. */
-export function getTeachPath(planId: string) {
-  return `/plans/${planId}/teach` as const;
-}
-
 /** Asking the whole class the quick check of its plan. */
 export function getAskPlanPath({
   classId,
@@ -341,28 +261,9 @@ export function getAskPlanPath({
   return `/classes/${classId}/ask${toQuery({ plan: planId, subject: subjectId })}` as const;
 }
 
-export function getClassPlanPath(classId: string) {
-  return `/classes/${classId}/plan` as const;
-}
-
 /** The week a day is in, or this one. */
 export function getWeekPath(day?: string) {
   return `/week${toQuery({ day })}` as const;
-}
-
-/** A lesson of a course for teachers. */
-export function getTrainingLessonPath({
-  courseId,
-  lessonId,
-}: {
-  courseId: string;
-  lessonId: string;
-}) {
-  return `/library/training/${courseId}/${lessonId}` as const;
-}
-
-export function getLibraryPath(find?: string) {
-  return `/library${toQuery({ find })}` as const;
 }
 
 type TermOfSubject = { classId: string; subjectId?: string; termKey?: string };

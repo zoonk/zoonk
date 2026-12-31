@@ -1,65 +1,43 @@
-import { ItemCode } from "@/components/library/item-code";
-import { ListCredits } from "@/components/library/official-text";
-import { useWaitWords } from "@/components/plan/not-written";
-import { getItemPath } from "@/lib/school-paths";
+import { getKindPicture } from "@/components/look/kind-stickers";
+import { getItemPath } from "@/lib/library-paths";
 import { type TopicsAnswer } from "@zoonk/core/schools/ask/query-answer";
-import {
-  ListGroup,
-  ListRowBody,
-  ListRowContent,
-  ListRowLink,
-  ListRowTitle,
-  ListRowTrailing,
-} from "@zoonk/learn/_components/list-group";
-import { ItemLine } from "@zoonk/learn/questions/item-text";
+import { PictureCard, PictureCards } from "@zoonk/learn/_components/picture-card";
 import { useExtracted } from "next-intl";
 
-function TopicRow({
-  item: { code, id, subjectId, title },
-  state,
-}: {
-  item: TopicsAnswer["items"][number];
-  /** How far its plan is. The sentence over the only one says it already. */
-  state: string | false;
-}) {
-  return (
-    <li>
-      <ListRowLink href={getItemPath({ itemId: id, subjectId })}>
-        <ListRowBody>
-          <ListRowContent>
-            {code && <ItemCode>{code}</ItemCode>}
-            <ListRowTitle className="line-clamp-2">
-              <ItemLine text={title} />
-            </ListRowTitle>
-          </ListRowContent>
-          {state && <ListRowTrailing className="font-sans">{state}</ListRowTrailing>}
-        </ListRowBody>
-      </ListRowLink>
-    </li>
-  );
+type Topic = TopicsAnswer["items"][number];
+
+function getState({ wait }: Topic) {
+  if (!wait) {
+    return "ready";
+  }
+
+  return wait.kind === "writing" ? "making" : "waiting";
 }
 
-/** Whether there's a lesson plan for something to teach, over the topics it may be. */
+/** Whether there's a plan for something to teach, over the topics it may be. */
 export function TopicsFound({ items }: Pick<TopicsAnswer, "items">) {
   const t = useExtracted();
-  const sayWait = useWaitWords();
   const [first] = items;
+  const count = items.filter(({ wait }) => !wait).length;
 
-  const ready = t({
-    description: "A lesson plan somebody can teach now.",
-    message: "Ready to teach",
-  });
+  const sayOne = ({ wait }: Topic) => {
+    if (!wait) {
+      return t({ description: "A lesson plan somebody can teach now.", message: "Ready to teach" });
+    }
 
-  const say = () => {
+    return wait.kind === "writing"
+      ? t("We’re making it.")
+      : t({ description: "A topic has no plan yet.", message: "Not made yet" });
+  };
+
+  const sayAll = () => {
     if (!first) {
       return t("Nothing found. Try other words.");
     }
 
     if (items.length === 1) {
-      return first.wait ? sayWait(first.wait).title : ready;
+      return sayOne(first);
     }
-
-    const count = items.filter(({ wait }) => !wait).length;
 
     return count === 0
       ? t({ description: "None of some topics has a lesson plan.", message: "None is ready yet" })
@@ -72,19 +50,18 @@ export function TopicsFound({ items }: Pick<TopicsAnswer, "items">) {
 
   return (
     <div className="flex flex-col gap-8">
-      <h2 className="text-2xl font-semibold tracking-tight text-balance">{say()}</h2>
-      {first && (
-        <ListGroup as="ul">
-          {items.map((item) => (
-            <TopicRow
-              item={item}
-              key={item.id}
-              state={items.length > 1 && (item.wait ? sayWait(item.wait).title : ready)}
-            />
-          ))}
-        </ListGroup>
-      )}
-      <ListCredits items={items} />
+      <h2 className="text-2xl font-semibold tracking-tight text-balance">{sayAll()}</h2>
+      <PictureCards>
+        {items.map((item) => (
+          <PictureCard
+            key={item.id}
+            open={{ href: getItemPath({ itemId: item.id, subjectId: item.subjectId }) }}
+            picture={getKindPicture("lesson")}
+            state={getState(item)}
+            title={item.title}
+          />
+        ))}
+      </PictureCards>
     </div>
   );
 }

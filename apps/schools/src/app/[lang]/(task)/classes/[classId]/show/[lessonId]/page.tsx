@@ -1,13 +1,8 @@
 import { LessonNotFound, LessonSignIn } from "@/components/lesson/lesson-stops";
 import { LazyShowLesson } from "@/components/room/lazy-room";
+import { getClassPlanPath, getItemPath } from "@/lib/library-paths";
 import { readId } from "@/lib/read-query";
-import {
-  getAskPath,
-  getClassPlanPath,
-  getGivenPath,
-  getItemPath,
-  getShowLessonPath,
-} from "@/lib/school-paths";
+import { getAskPath, getGivenPath, getShowLessonPath } from "@/lib/school-paths";
 import { getBoardLesson } from "@zoonk/core/schools/room/board-lesson";
 import { LessonPlayerSkeleton } from "@zoonk/learner-web/lesson/lesson-player-skeleton";
 import { isUuid } from "@zoonk/utils/uuid";

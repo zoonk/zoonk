@@ -1,26 +1,24 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
-import { ClassPage } from "@/components/class/class-page";
-import { ListCredits } from "@/components/library/official-text";
-import { OwnLessonList } from "@/components/library/own-lesson-list";
+import { ClassPlanMenu } from "@/components/class-plan/class-plan-menu";
+import { ClassYear } from "@/components/class-plan/class-year";
+import { NextCover } from "@/components/class-plan/next-cover";
+import { PickCurriculum } from "@/components/class-plan/pick-curriculum";
+import { isSameTrack, pickTrack } from "@/components/class-plan/pick-subject";
+import { PlanSubjects } from "@/components/class-plan/plan-subjects";
+import { PlannedCards } from "@/components/class-plan/planned-cards";
+import { OwnLessons } from "@/components/library/own-lessons";
 import { ReadPage } from "@/components/library/page-skeleton";
-import { ComingPlans, DiaryRows } from "@/components/plan/plan-rows";
-import { StartOwn } from "@/components/plan/start-own";
-import { YearProgress } from "@/components/plan/year-progress";
+import { getClassPlanPath } from "@/lib/library-paths";
 import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getClassPlanPath, getDiaryPath } from "@/lib/school-paths";
-import { getBoardPhotos } from "@zoonk/core/schools/day/get-board-photos";
+import { getClassPath } from "@/lib/school-paths";
 import { getClass } from "@zoonk/core/schools/day/get-day";
-import { type SeenClass } from "@zoonk/core/schools/day/see-class";
-import { getHasDiary } from "@zoonk/core/schools/diary/get-diary";
 import { getLibraryHome } from "@zoonk/core/schools/library/get-library";
-import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
-import { addBoards, getPlanList } from "@zoonk/core/schools/teaching/get-plan-list";
-import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { LearnLink } from "@zoonk/learn/learn-link";
+import { readName } from "@zoonk/core/schools/places/read-name";
+import { getPlanList } from "@zoonk/core/schools/teaching/get-plan-list";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { buttonVariants } from "@zoonk/ui/components/button";
-import { PrinterIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -30,109 +28,147 @@ type Props = PageProps<"/[lang]/classes/[classId]/plan">;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("Lesson plans") };
+
+  return {
+    title: t({ description: "[noun] What a class is going to be taught.", message: "Plan" }),
+  };
 }
 
-/** What its teacher asked for by themselves, for the subjects of this class. */
-async function OwnLessons({ schoolClass: { id, schoolId } }: { schoolClass: SeenClass }) {
+/** Lessons made from what the teacher typed or brought, for one of the class's subjects. */
+async function Own({ schoolId, subjectId }: { schoolId: string; subjectId: string }) {
   const [t, home] = await Promise.all([getExtracted(), getLibraryHome({ schoolId })]);
 
   const own =
-    home.status === "ready" ? home.data.own.filter(({ track }) => track?.classId === id) : [];
+    home.status === "ready"
+      ? home.data.own.filter(({ track }) => track?.classSubjectId === subjectId)
+      : [];
 
   return (
     own.length > 0 && (
       <PageSection>
         <PageSectionTitle>
-          {t({
-            description: "[heading] The lessons a teacher asked for, on a topic or from a file.",
-            message: "Written for you",
-          })}
+          {t({ description: "What a teacher planned or made.", message: "Yours" })}
         </PageSectionTitle>
-        <OwnLessonList lessons={own} />
+        <OwnLessons lessons={own} />
       </PageSection>
     )
   );
 }
 
-async function ClassPlans({ params }: Props) {
-  const [t, { classId: asked }] = await Promise.all([getExtracted(), params]);
-  const classId = readId(asked) ?? notFound();
+/** A subject that follows no curriculum has its teacher's own lessons, and the way to one for whoever may pick it. */
+function WithNoCurriculum({
+  hasLessons,
+  schoolId,
+  subjectId,
+}: {
+  hasLessons: boolean;
+  schoolId: string;
+  subjectId: string;
+}) {
+  return (
+    <>
+      {hasLessons && (
+        <Suspense fallback={null}>
+          <Own schoolId={schoolId} subjectId={subjectId} />
+        </Suspense>
+      )}
+      <Suspense fallback={null}>
+        <PickCurriculum schoolId={schoolId} />
+      </Suspense>
+    </>
+  );
+}
 
-  const [seen, answer, boards] = await Promise.all([
-    getClass({ classId }),
-    getPlanList({ classId }),
-    getBoardPhotos({ classId }),
+async function ClassPlan({ params, searchParams }: Props) {
+  const [t, { classId: asked }, query, language] = await Promise.all([
+    getExtracted(),
+    params,
+    searchParams,
+    getAppLocale(),
   ]);
+
+  const classId = readId(asked) ?? notFound();
+  const [seen, answer] = await Promise.all([getClass({ classId }), getPlanList({ classId })]);
 
   if (seen.status === "signedOut") {
     return <SignInGate next={getClassPlanPath(classId)} />;
   }
 
-  const schoolClass = readyOrMissing(seen);
+  const { hasLessons, languages, may, name, schoolId, taught } = readyOrMissing(seen);
 
-  if (!schoolClass.may.plan) {
+  if (!may.plan) {
     notFound();
   }
 
-  const words = await getSchoolWords({
-    language: await getAppLocale(),
-    schoolId: schoolClass.schoolId,
-  });
-
-  const mayPrint =
-    schoolClass.may.seeMarks && schoolClass.may.seeAttendance && (await getHasDiary({ classId }));
-
   const plans = readyOrMissing(answer);
-  const { coming, progress, suggested, today, uncharted } = plans;
-  const photos = boards.status === "ready" ? boards.data.boards : [];
-  const past = addBoards({ boards: photos, className: schoolClass.name, plans });
+  const gradeKey = typeof query.grade === "string" ? query.grade : null;
+  const track = pickTrack({ gradeKey, plans, subjectId: readId(query.subject) });
 
-  const isEmpty =
-    coming.length + suggested.length + past.length + uncharted.length + progress.length === 0;
+  const ofTrack = <Item extends { track: Parameters<typeof isSameTrack>[0] }>(
+    list: readonly Item[],
+  ) => list.filter((one) => track && isSameTrack(one.track, track));
+
+  const [next = null] = ofTrack(plans.suggested);
+  const [free] = ofTrack(plans.free);
+  const [year] = ofTrack(plans.year);
+  const coming = ofTrack(plans.coming);
+  // Whoever looks after the class and doesn't teach it has nothing to plan.
+  const isTheirs = taught.some(({ id, isMine }) => isMine && id === track?.classSubjectId);
 
   return (
-    <ClassPage seen={schoolClass} tab="plan">
-      <ComingPlans plans={{ coming, suggested, today }} showsClass={false} />
-      {uncharted.length > 0 && (
-        <StartOwn
+    <PlaceChildPage
+      actions={<ClassPlanMenu classId={classId} />}
+      back={{ href: getClassPath(classId), label: name }}
+      title={t({ description: "[noun] What a class is going to be taught.", message: "Plan" })}
+    >
+      {track && (
+        <PlanSubjects
           classId={classId}
-          schoolId={schoolClass.schoolId}
-          // Under what the other subjects do next, it says which one it's for.
-          subjects={suggested.length + coming.length > 0 ? uncharted : []}
+          current={track}
+          gradeNames={Object.fromEntries(
+            plans.gradeNames.map(({ key, name: grade }) => [
+              key,
+              readName({ language, languages, name: grade }),
+            ]),
+          )}
+          languages={languages}
+          plans={plans}
         />
       )}
-      <Suspense fallback={null}>
-        <OwnLessons schoolClass={schoolClass} />
-      </Suspense>
-      <YearProgress progress={progress} />
-      {past.length > 0 && (
+      {track && isTheirs && (next ?? free) && (
+        <NextCover
+          languages={languages}
+          next={next}
+          time={next?.time ?? free?.time ?? null}
+          today={plans.today}
+          track={track}
+        />
+      )}
+      {coming.length > 0 && (
         <PageSection>
-          <PageSectionHeader>
-            <PageSectionTitle>{t("Taught")}</PageSectionTitle>
-            {mayPrint && (
-              <LearnLink
-                className={buttonVariants({ size: "sm", variant: "outline" })}
-                href={getDiaryPath({ classId })}
-              >
-                <PrinterIcon aria-hidden="true" data-icon="inline-start" />
-                {words?.diary}
-              </LearnLink>
-            )}
-          </PageSectionHeader>
-          <DiaryRows boards={photos} past={past} showsClass={false} today={today} />
+          <PageSectionTitle>
+            {t({ description: "Over the classes a teacher has planned.", message: "Planned" })}
+          </PageSectionTitle>
+          <PlannedCards plans={coming} today={plans.today} />
         </PageSection>
       )}
-      {isEmpty && <p className="text-muted-foreground text-sm">{t("Nothing planned yet")}</p>}
-      <ListCredits items={suggested.map(({ item }) => item)} />
-    </ClassPage>
+      {year && <ClassYear hasLessons={hasLessons} languages={languages} year={year} />}
+      {track && !year && (
+        <WithNoCurriculum
+          hasLessons={hasLessons}
+          schoolId={schoolId}
+          subjectId={track.classSubjectId}
+        />
+      )}
+      {!track && <p className="text-muted-foreground text-base">{t("Nothing planned yet")}</p>}
+    </PlaceChildPage>
   );
 }
 
-export default function ClassPlansPage(props: Props) {
+export default function ClassPlanPage(props: Props) {
   return (
     <ReadPage from="classes">
-      <ClassPlans {...props} />
+      <ClassPlan {...props} />
     </ReadPage>
   );
 }

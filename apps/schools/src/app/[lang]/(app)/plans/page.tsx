@@ -1,59 +1,42 @@
-import { SchoolOnly } from "@/components/app/school-only";
-import { LibraryRowsSkeleton } from "@/components/library/library-home";
-import { ListCredits } from "@/components/library/official-text";
-import { ComingPlans, DiaryRows } from "@/components/plan/plan-rows";
-import { PlansToRead } from "@/components/plan/plans-to-read";
-import { StartOwn } from "@/components/plan/start-own";
-import { canKeepClasses, canUseLibrary } from "@/lib/can-open";
+import { PlannedCards } from "@/components/class-plan/planned-cards";
+import { LibraryListPage } from "@/components/library/library-list-page";
+import { nameClasses } from "@/components/library/own-library";
+import { CardsSkeleton } from "@/components/library/page-skeleton";
+import { canUseLibrary } from "@/lib/can-open";
+import { OWN_LIBRARY_PATH } from "@/lib/library-paths";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getPlanList } from "@zoonk/core/schools/teaching/get-plan-list";
-import { getPlansToRead } from "@zoonk/core/schools/teaching/get-plans-to-read";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { Suspense } from "react";
 
 const MOST_PAST = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("Lesson plans") };
+  return { title: t("Plans") };
 }
 
-async function Plans({ readsFor, schoolId }: { readsFor: string | null; schoolId: string }) {
-  const [t, answer, toRead] = await Promise.all([
-    getExtracted(),
-    getPlanList({}),
-    readsFor ? getPlansToRead({ schoolId: readsFor }) : null,
-  ]);
+/** Every plan of theirs, in any class: what's coming, and what was taught. */
+async function Plans() {
+  const [t, answer] = await Promise.all([getExtracted(), getPlanList({})]);
+  const { coming, past, today } = readyOrMissing(answer);
+  const taught = past.filter(({ plan }) => plan.itemIds.length > 0).slice(0, MOST_PAST);
 
-  const { coming, past, schools, suggested, today, uncharted } = readyOrMissing(answer);
-  const several = schools.length > 1 ? schools : [];
-  const waiting = toRead?.status === "ready" ? toRead.data : [];
-
-  const isEmpty = coming.length + past.length + suggested.length + waiting.length === 0;
-
-  if (isEmpty && uncharted.length > 0) {
-    return <StartOwn schoolId={schoolId} />;
-  }
-
-  if (isEmpty) {
-    return <p className="text-muted-foreground text-sm">{t("Nothing planned yet")}</p>;
+  if (coming.length + taught.length === 0) {
+    return <p className="text-muted-foreground text-base">{t("Nothing planned yet")}</p>;
   }
 
   return (
-    <div className="flex flex-col gap-10">
-      {waiting.length > 0 && <PlansToRead plans={waiting} today={today} />}
-      <ComingPlans plans={{ coming, suggested, today }} schools={several} showsClass />
-      {past.length > 0 && (
+    <>
+      <PlannedCards lineOf={nameClasses(coming)} plans={coming} today={today} />
+      {taught.length > 0 && (
         <PageSection>
           <PageSectionTitle>{t("Taught")}</PageSectionTitle>
-          <DiaryRows past={past.slice(0, MOST_PAST)} schools={several} showsClass today={today} />
+          <PlannedCards lineOf={nameClasses(taught)} plans={taught} today={today} />
         </PageSection>
       )}
-      <ListCredits items={suggested.map(({ item }) => item)} />
-    </div>
+    </>
   );
 }
 
@@ -61,20 +44,17 @@ export default async function PlansPage() {
   const t = await getExtracted();
 
   return (
-    <PlaceChildPage
+    <LibraryListPage
       back={{
-        href: "/library",
-        label: t({ description: "A school's official topics.", message: "Library" }),
+        href: OWN_LIBRARY_PATH,
+        label: t({ description: "What a teacher planned or made.", message: "Yours" }),
       }}
-      title={t("Lesson plans")}
+      can={canUseLibrary}
+      fallback={<CardsSkeleton />}
+      next="/plans"
+      title={t("Plans")}
     >
-      <Suspense fallback={<LibraryRowsSkeleton />}>
-        <SchoolOnly can={canUseLibrary} next="/plans">
-          {({ areas, school }) => (
-            <Plans readsFor={canKeepClasses(areas) ? school.id : null} schoolId={school.id} />
-          )}
-        </SchoolOnly>
-      </Suspense>
-    </PlaceChildPage>
+      {() => <Plans />}
+    </LibraryListPage>
   );
 }

@@ -1,32 +1,62 @@
 "use client";
 
-import { getLibraryPath } from "@/lib/school-paths";
+import { type getAnotherTopicPath, getLibraryPath } from "@/lib/library-paths";
 import { useTypedQuery } from "@/lib/use-typed-query";
-import { useRef } from "react";
-import { TopicBox } from "./topic-box";
+import { type AppRoute } from "@zoonk/learner-web/i18n/navigation";
+import { Spinner } from "@zoonk/ui/components/spinner";
+import { cn } from "@zoonk/ui/lib/utils";
+import { useExtracted } from "next-intl";
+import { createContext, use, useRef, useState } from "react";
+import { ClassCircle } from "../look/class-circle";
+import { Door, Doors } from "../look/doors";
+import { PlanSheet } from "../plan/plan-sheet";
+import { FoundInFile } from "./found-in-file";
+import { LibraryField } from "./library-field";
+import { type FileClass, useOwnLessons } from "./use-own-lessons";
 
 const PAUSE_MS = 150;
 
+type SearchPath = ReturnType<typeof getAnotherTopicPath> | ReturnType<typeof getLibraryPath>;
+
+/** Has lessons made from the words in the field. Null for whoever may not. */
+const MakeFromWords = createContext<(() => void) | null>(null);
+
+export function useMakeFromWords() {
+  return use(MakeFromWords);
+}
+
 function listFound(area: HTMLElement): HTMLElement[] {
-  return [...area.querySelectorAll<HTMLElement>("[data-found] a")];
+  return [...area.querySelectorAll<HTMLElement>("[data-found] a, [data-found] button")];
 }
 
 /**
- * The library's one box: a code or a few words, answered as somebody types. Down goes into what was found,
- * Enter opens the first one, and the words stay in the address so going back finds them.
+ * The library's one field and what it found. Down goes into what was found, Enter opens the first one, and the words
+ * stay in the address so going back finds them. A file dropped anywhere on it is read for what it teaches.
  */
-export function LibrarySearch({ children, find }: { children: React.ReactNode; find: string }) {
+export function LibrarySearch({
+  children,
+  classes,
+  find,
+  getPath = getLibraryPath,
+  label,
+}: {
+  children: React.ReactNode;
+  /** Those a lesson can be made for from a file. */
+  classes: readonly FileClass[];
+  find: string;
+  getPath?: (find: string) => AppRoute<SearchPath>;
+  label: string;
+}) {
+  const t = useExtracted();
   const area = useRef<HTMLDivElement>(null);
-
-  const { isPending, type, typed } = useTypedQuery({
-    getPath: getLibraryPath,
-    pauseMs: PAUSE_MS,
-    query: find,
-  });
+  const [isOver, setIsOver] = useState(false);
+  const { isPending, type, typed } = useTypedQuery({ getPath, pauseMs: PAUSE_MS, query: find });
+  const maker = useOwnLessons({ classes, onMade: () => type("") });
+  const canMake = classes.length > 0;
 
   const move = (event: React.KeyboardEvent, by: -1 | 1) => {
     const found = area.current ? listFound(area.current) : [];
-    const next = found.findIndex((link) => link.contains(document.activeElement)) + by;
+    const next = found.findIndex((one) => one.contains(document.activeElement)) + by;
 
     if (found.length === 0) {
       return;
@@ -41,10 +71,30 @@ export function LibrarySearch({ children, find }: { children: React.ReactNode; f
     }
   };
 
+  if (maker.found) {
+    return <FoundInFile found={maker.found} maker={maker} />;
+  }
+
   return (
-    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- The arrows only move between the box and its links, which Tab reaches too.
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- The arrows only move between the field and what it found, which Tab reaches too, and a file has its own button.
     <div
-      className="flex flex-col gap-6"
+      className={cn("flex flex-col gap-8 rounded-2xl", isOver && "bg-muted")}
+      onDragLeave={() => setIsOver(false)}
+      onDragOver={(event) => {
+        if (canMake) {
+          event.preventDefault();
+          setIsOver(true);
+        }
+      }}
+      onDrop={(event) => {
+        event.preventDefault();
+        setIsOver(false);
+        const [file] = event.dataTransfer.files;
+
+        if (file && canMake && !maker.isReading) {
+          maker.bringFile(file);
+        }
+      }}
       onKeyDown={(event) => {
         if (event.key === "ArrowDown") {
           move(event, 1);
@@ -54,22 +104,45 @@ export function LibrarySearch({ children, find }: { children: React.ReactNode; f
       }}
       ref={area}
     >
-      <TopicBox
-        className="bg-card h-14 rounded-2xl shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(0_0_0/0.18)] sm:h-16"
-        inputClassName="text-lg sm:text-xl"
-        isPending={isPending}
+      <LibraryField
+        isPending={isPending || maker.isReading}
+        label={label}
         onEnter={() => {
           // What's listed answers the words that are there, never the ones before them.
           if (!isPending && typed.trim() === find && area.current) {
             listFound(area.current)[0]?.click();
           }
         }}
+        onFile={canMake ? maker.bringFile : undefined}
         onType={type}
         typed={typed}
       />
-      <div aria-busy={isPending} data-found="">
-        {children}
-      </div>
+      {maker.isReading ? (
+        <p className="flex items-center gap-3 text-base" role="status">
+          <Spinner aria-hidden="true" />
+          {t("Reading it…")}
+        </p>
+      ) : (
+        <div aria-busy={isPending} className="flex flex-col gap-10" data-found="">
+          <MakeFromWords value={canMake ? () => maker.bringWords(typed.trim()) : null}>
+            {children}
+          </MakeFromWords>
+        </div>
+      )}
+      {maker.isAsking && (
+        <PlanSheet onClose={maker.startOver} title={t("Which class?")}>
+          <Doors>
+            {classes.map((one) => (
+              <Door
+                art={<ClassCircle isNamed name={one.name.split(",", 1)[0] ?? ""} size="100cqw" />}
+                key={`${one.classSubjectId}:${one.gradeKey}`}
+                open={{ onClick: () => maker.pickClass(one) }}
+                title={one.name}
+              />
+            ))}
+          </Doors>
+        </PlanSheet>
+      )}
     </div>
   );
 }
