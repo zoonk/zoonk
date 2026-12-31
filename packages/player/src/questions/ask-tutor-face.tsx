@@ -42,7 +42,7 @@ export function AskTutorMark({
         className={cn(
           "absolute -inset-e-2 -top-2 size-5!",
           offers
-            ? "fill-selected stroke-selected [&>*:not(:first-child)]:stroke-selected-foreground"
+            ? "fill-foreground stroke-background"
             : "fill-background stroke-muted-foreground lg:hidden",
         )}
         data-offers={offers ? "" : undefined}
