@@ -4,10 +4,10 @@ import {
   CoverArt,
   CoverBody,
   CoverLine,
-  CoverProgress,
   type CoverSubject,
   CoverTitle,
 } from "./cover";
+import { CoverProgress } from "./cover-progress";
 
 /** The cover's shape for every state: what it's about, one line and its actions. */
 export function CoverFrame({
