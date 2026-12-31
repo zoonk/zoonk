@@ -75,7 +75,10 @@ async function readChapter(chapterId: string) {
         visibility: true,
       },
       where: { id: chapterId },
-      with: { homeCourse: { columns: { audience: true, country: true, id: true, title: true } } },
+      with: {
+        homeCourse: { columns: { audience: true, country: true, id: true, title: true } },
+        organization: { columns: { kind: true } },
+      },
     }),
     db.execute<ChapterLessonRow>(sql`
       SELECT lesson.id, lesson.title, lesson.description, lesson.set_title AS "setTitle",
@@ -145,9 +148,9 @@ export async function draftChapterCovers({
   const teamCourseId =
     organizationId && homeCourse ? await findCourseWithoutPicture(homeCourse.id) : null;
 
-  // Naming a course pays for its pictures too.
+  // Naming a course in Teams is on us, its pictures included.
   const holdId =
-    organizationId && !guestId && !analytics?.holdId
+    organizationId && !guestId && chapter.organization?.kind !== "teams"
       ? await holdBoundedCompanyWork({
           costMicros: CHAPTER_COVERS_MICROS,
           id: `covers:${workflowRunId}:${attempt}`,

@@ -8,7 +8,7 @@ import { type SaidLesson, readLanguageGap } from "../languages/language-pair";
 import { readLessonPictures } from "../pictures/lesson-pictures";
 import { findStuck } from "../writing/find-stuck";
 import { listWaitingLessons } from "../writing/waiting-lessons";
-import { type Brief, TEST_WORK, isGoing } from "./brief";
+import { type Brief, TEST_WORK, isGoing, isNamedOnly } from "./brief";
 import {
   type TeachableCourse,
   findTeachableCourse,
@@ -113,8 +113,9 @@ export async function readEdition(
   const read = new Set(readLessonIds);
   const isOwn = course?.isOwn ?? true;
 
+  // What's only named waits for somebody's press, so it didn't fail.
   const isWorkedOn = (...works: string[]) =>
-    isOwn ? works.some((work) => isGoing(brief, work)) : null;
+    isOwn ? isNamedOnly(brief) || works.some((work) => isGoing(brief, work)) : null;
 
   // Another language's test is written on its own, or with the rest of that language.
   const testWorks = isMain ? [TEST_WORK] : [TEST_WORK, courseId];
@@ -154,7 +155,10 @@ export async function readEdition(
       ),
     })),
     lost: gap.lessons.flatMap(({ lost }) => lost),
-    naming: toNaming({ isGoing: isWorkedOn(courseId), status: row?.outlineStatus }),
+    naming: toNaming({
+      isGoing: isOwn ? isGoing(brief, courseId) : null,
+      status: row?.outlineStatus,
+    }),
     toWrite: gap.toWrite,
     waiting: waiting.length,
     waitingToWrite: waiting.filter(({ isWritten }) => !isWritten).length,

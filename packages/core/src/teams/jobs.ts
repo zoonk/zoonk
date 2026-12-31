@@ -14,12 +14,10 @@ const heldLessonSchema = z.object({ holdId: uuidSchema().nullable(), lessonId: u
 
 export type HeldLesson = z.infer<typeof heldLessonSchema>;
 
-const COURSE_WORK = {
-  courseId: uuidSchema(),
-  holdId: uuidSchema().nullable(),
-  payer: payerSchema,
-  requestId: uuidSchema(),
-};
+/** Which is on us, so it has no hold. A free course goes on to be written, and a company's waits for its press. */
+const NAMING = { courseId: uuidSchema(), payer: payerSchema, requestId: uuidSchema() };
+
+const COURSE_WORK = { ...NAMING, holdId: uuidSchema().nullable() };
 
 /**
  * Work a write of Teams owes, one member for each kind. They share the follow-up kind `teams`, so a new one
@@ -45,7 +43,7 @@ export const teamsJobSchema = z.discriminatedUnion("job", [
     organizationId: uuidSchema(),
   }),
   z.object({ ...COURSE_WORK, job: z.literal("checkCourse") }),
-  z.object({ ...COURSE_WORK, job: z.literal("writeCourse") }),
+  z.object({ ...NAMING, job: z.literal("nameCourse") }),
   z.object({ ...COURSE_WORK, job: z.literal("writeLanguage") }),
   /** What a company wrote for its people about a course, in another language. */
   z.object({
@@ -99,7 +97,7 @@ export function getTeamsJobKey(job: TeamsJob): string {
       return `${job.job}:${job.assignmentId}${job.isRedated ? ":day" : ""}${job.isRescheduled ? ":law" : ""}`;
     // One waiting for room on the bill never keeps the next ask from starting.
     case "checkCourse":
-    case "writeCourse":
+    case "nameCourse":
     case "writeLanguage":
     case "writeLessons":
     case "writeWords":

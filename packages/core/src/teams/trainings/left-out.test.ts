@@ -672,7 +672,7 @@ describe("what a course leaves out of its documents", () => {
     expect(first).toStrictEqual(second);
 
     await expect(
-      db.$count(tables.brandHolds, eq(tables.brandHolds.organizationId, world.organizationId)),
+      world.db.$count(tables.teamsTrainings, eq(tables.teamsTrainings.title, sent.title)),
     ).resolves.toBe(1);
 
     await expect(

@@ -209,9 +209,12 @@ export async function briefLesson(params: LessonBriefParams) {
     throw new Error(problem);
   }
 
-  const lessons = params.quick
-    ? briefed.map((lesson) => ({ ...lesson, needs: [...(lesson.needs ?? []), QUICK_NEEDS] }))
-    : briefed;
+  const lessons = briefed.map((lesson) => ({
+    ...lesson,
+    ...(params.quick && { needs: [...(lesson.needs ?? []), QUICK_NEEDS] }),
+    // The company picked it by this name, and its picture was picked for it.
+    ...(params.team && { title: params.lessonTitle }),
+  }));
 
   return {
     data: { lessons, made: result.output.made },

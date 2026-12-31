@@ -4,11 +4,33 @@ import { z } from "zod";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
 import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { readAsOf, readChangedAt } from "../languages/lesson-dates";
-import { type Brief, TEST_WORK, isGoing } from "./brief";
+import { type Brief, TEST_WORK, isGoing, isNamedOnly } from "./brief";
 import { findCourseTest } from "./course-test";
 import { readPolicyDocument } from "./policy-document";
 
 export const namingSchema = z.enum(["done", "failed", "going"]);
+
+/**
+ * Where a course stands. `named`: its lessons have names, and nobody said to write them yet. `notNamed`: we couldn't
+ * name them. `written` is said of anything nobody works on, whatever became of each lesson.
+ */
+export const stageSchema = z.enum(["named", "naming", "notNamed", "writing", "written"]);
+
+export function toStage(
+  brief: Brief,
+  { isGoing: isWorkedOn, naming }: { isGoing: boolean; naming: z.output<typeof namingSchema> },
+): z.output<typeof stageSchema> {
+  if (naming !== "done") {
+    return naming === "going" ? "naming" : "notNamed";
+  }
+
+  if (isNamedOnly(brief)) {
+    return "named";
+  }
+
+  return isWorkedOn ? "writing" : "written";
+}
+
 /**
  * `asTheyGo`: one of Zoonk's, written when somebody gets there. Whether it is by now isn't said, since that would tell
  * a small company how far its people are. `empty`: somebody added it to write themselves, and hasn't yet.

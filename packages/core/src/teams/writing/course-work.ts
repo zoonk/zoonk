@@ -1,6 +1,8 @@
 import "server-only";
 import { type TransactionClient, db } from "@zoonk/db";
+import { lockCourseHome } from "@zoonk/db/course-home";
 import { systemDb } from "../access/system-db";
+import { readDayStart } from "../money/_utils/read-day-start";
 import {
   type Brief,
   TEST_WORK,
@@ -59,6 +61,51 @@ export async function isPutAway(tx: TransactionClient, course: Course): Promise<
 export async function isAtWork(tx: TransactionClient, course: Course): Promise<boolean> {
   const edition = await findEdition(tx, course);
   return edition !== undefined && isGoing(readBrief(edition.training.brief), course.courseId);
+}
+
+/** Naming is on us, so this stands where a price would. */
+export const MAX_NAMINGS_A_DAY = 30;
+
+/**
+ * Whether a company had us name as many courses today as it can without writing any lesson of them. Each ask is one,
+ * another try of the same course included. The caller's write adds its own (`namings`), and asks of one company take
+ * turns until then, so many at once can't pass it together.
+ */
+export async function hasNamedEnough(
+  tx: TransactionClient,
+  { now, organizationId }: { now: Date; organizationId: string },
+): Promise<boolean> {
+  await lockCourseHome({ homeId: organizationId, transaction: tx });
+  const since = await readDayStart(tx, { now, organizationId });
+
+  // Every ask changes its row, so the rest of the list has none from today.
+  const trainings = await systemDb(tx, organizationId).query.teamsTrainings.findMany({
+    columns: { brief: true },
+    where: { updatedAt: { gte: since } },
+    with: { editions: { columns: { courseId: true } } },
+  });
+
+  const written = await tx.query.lessons.findMany({
+    columns: { id: true },
+    where: {
+      contentStatus: { in: ["running", "completed"] },
+      homeChapter: {
+        homeCourseId: {
+          in: trainings.flatMap(({ editions }) => editions.map(({ courseId }) => courseId)),
+        },
+      },
+    },
+    with: { homeChapter: { columns: { homeCourseId: true } } },
+  });
+
+  const begun = new Set(written.map(({ homeChapter }) => homeChapter?.homeCourseId));
+
+  const asked = trainings
+    .filter(({ editions }) => !editions.some(({ courseId }) => begun.has(courseId)))
+    .flatMap(({ brief }) => readBrief(brief).namings)
+    .filter((at) => Date.parse(at) >= since.getTime());
+
+  return asked.length >= MAX_NAMINGS_A_DAY;
 }
 
 /** In the write that asks, so it shows from the press on. */

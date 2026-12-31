@@ -46,19 +46,13 @@ function startChapterCovers(input: ChapterCoversInput): Promise<string> {
 }
 
 /** The covers of a course a company just named, and the course's own picture. */
-export async function writeCourseCovers({
-  analytics = {},
-  courseId,
-}: {
-  analytics?: ContentAnalytics;
-  courseId: string;
-}): Promise<void> {
+export async function writeCourseCovers({ courseId }: { courseId: string }): Promise<void> {
   const chapterIds = await listCourseCoversStep(courseId);
 
   await settle(
     "courseCovers",
     chapterIds.map(async (chapterId) =>
-      waitForRun(await startChapterCovers({ analytics, chapterId, guestId: null })),
+      waitForRun(await startChapterCovers({ analytics: {}, chapterId, guestId: null })),
     ),
   );
 }

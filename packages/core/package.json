@@ -1549,6 +1549,7 @@
     "./teams/trainings/take-library-course": "./src/teams/trainings/take-library-course.ts",
     "./teams/trainings/training-need": "./src/teams/trainings/training-need.ts",
     "./teams/trainings/write-again": "./src/teams/trainings/write-again.ts",
+    "./teams/trainings/write-course": "./src/teams/trainings/write-course.ts",
     "./teams/trainings/write-points": "./src/teams/trainings/write-points.ts",
     "./teams/try/bring-visit": "./src/teams/try/bring-visit.ts",
     "./teams/try/decide-need": "./src/teams/try/decide-need.ts",
