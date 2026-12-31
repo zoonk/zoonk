@@ -796,12 +796,12 @@
             "in": "query",
             "name": "query",
             "schema": {
-              "description": "Words in the course's title",
+              "description": "Words in the course's or the lesson's title",
               "type": "string",
               "minLength": 1,
               "maxLength": 100
             },
-            "description": "Words in the course's title"
+            "description": "Words in the course's or the lesson's title"
           }
         ],
         "responses": {
