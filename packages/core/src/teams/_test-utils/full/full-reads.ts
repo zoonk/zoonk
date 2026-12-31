@@ -73,6 +73,34 @@ async function addPhishing(world: TeamsWorld): Promise<void> {
   await get(world, { capability: addLaw, sent: { cardId: PHISHING } });
 }
 
+/** A draft for something the company has, or Zoonk does. */
+function needWhatIsThere(kind: "law" | "library" | "yours"): FullRead["input"] {
+  return async ({ db: client, draft, refunds }) => {
+    const { trainingId } = draft;
+
+    if (kind === "law") {
+      await writeOurTrainings(PHISHING);
+    }
+
+    const theirs = await client.query.teamsTrainings.findFirst({
+      where: { id: refunds.trainingId },
+    });
+
+    const titles = {
+      law: () => "Phishing",
+      library: async () => (await nameInLibrary()).words,
+      yours: () => `${foundRow(theirs).title}, at the counter`,
+    };
+
+    await client
+      .update(tables.teamsTrainings)
+      .set({ title: await titles[kind]() })
+      .where(matching.teamsTrainings({ id: trainingId }));
+
+    return { trainingId };
+  };
+}
+
 const OTHER_READS: Partial<Record<string, readonly FullRead[]>> = {
   readPastTraining: [{ input: async (world) => ({ listId: await startPast(world) }) }],
   readPracticeForModel: RUNS,
@@ -131,6 +159,11 @@ const OTHER_READS: Partial<Record<string, readonly FullRead[]>> = {
     },
   ],
   seeTraining: [{ input: ({ refunds }) => ({ trainingId: refunds.trainingId }) }],
+  seeWhatFits: [
+    { input: needWhatIsThere("yours"), isOwnWorld: true },
+    { input: needWhatIsThere("law"), isOwnWorld: true },
+    { input: needWhatIsThere("library"), isOwnWorld: true },
+  ],
 };
 
 const ALL = [

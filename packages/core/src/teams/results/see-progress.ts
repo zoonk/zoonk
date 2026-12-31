@@ -181,7 +181,9 @@ export const seeProgress = defineTeamsRead({
 
     const [pictureOf, who, teams, lookOf] = await Promise.all([
       readPictures([training]),
-      stateOf.size <= MOST_FACES ? describePeople(client, { stateOf, trainingId }) : null,
+      actor.seesNames && stateOf.size <= MOST_FACES
+        ? describePeople(client, { stateOf, trainingId })
+        : null,
       stateOf.size > MOST_FACES ? countByTeam(client, stateOf) : null,
       client.findLooks(training.keeper ? [training.keeper.id] : []),
     ]);
@@ -222,7 +224,7 @@ export const seeProgress = defineTeamsRead({
       teams,
       title: training.title,
       toRemind: {
-        names: toRemind.slice(0, NAMED).map(({ name }) => name),
+        names: actor.seesNames ? toRemind.slice(0, NAMED).map(({ name }) => name) : [],
         people: toRemind.length,
       },
       today,

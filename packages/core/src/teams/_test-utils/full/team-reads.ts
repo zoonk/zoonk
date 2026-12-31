@@ -1,4 +1,5 @@
 import { eq, foundRow, matching, tables } from "@zoonk/db";
+import { MOST_FACES } from "../../results/see-progress";
 import { writeToPeople } from "../../results/write-to-people";
 import { get } from "../ask-teams";
 import { type TeamsWorld } from "../teams-world";
@@ -65,6 +66,40 @@ async function writeToNina(world: TeamsWorld) {
   return about;
 }
 
+/** Past what faces can show, so its teams are said. */
+async function fillHall(world: TeamsWorld): Promise<{ trainingId: string }> {
+  const { db: client, refunds } = world;
+  const { assignmentId, trainingId } = refunds;
+
+  const people = await client
+    .insert(tables.teamsPeople)
+    .values(
+      Array.from({ length: MOST_FACES }, (_, place) => ({
+        approvedAt: LONG_AGO,
+        email: `hall-${place}@finch.example`,
+        name: `Hall ${place}`,
+      })),
+    )
+    .returning();
+
+  await client
+    .insert(tables.teamsStays)
+    .values(people.map(({ id: personId }) => ({ fromDay: LONG_AGO, personId })));
+
+  await client
+    .insert(tables.teamsWorks)
+    .values(
+      people.map(({ id: personId }) => ({
+        assignmentId,
+        kind: "training" as const,
+        personId,
+        trainingId,
+      })),
+    );
+
+  return { trainingId };
+}
+
 const nothing = async (world: TeamsWorld) => {
   await finishTogether(world);
   return {};
@@ -89,6 +124,7 @@ export const TEAM_READS: Partial<Record<string, readonly FullRead[]>> = {
   seeProgress: [
     inOwnWorld({ input: finishTogether }),
     inOwnWorld({ as: "leo", input: finishTogether }),
+    inOwnWorld({ input: fillHall }),
   ],
   seeResults: [inOwnWorld({ input: nothing })],
   seeTeamPractice: [inOwnWorld({ as: "leo", input: nothing })],
