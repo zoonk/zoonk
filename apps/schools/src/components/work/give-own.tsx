@@ -137,7 +137,7 @@ export function GiveOwn({
         <BottomBar note={problem && <ChangeSaveError>{problem.words}</ChangeSaveError>}>
           <BottomBarActions>
             <Button onClick={() => setIsChanging(true)} size="xl" variant="outline">
-              {t({ description: "[button] Opens what can be changed.", message: "Change it" })}
+              {t({ description: "Opens what can be changed.", message: "Change it" })}
             </Button>
             <EnterButton
               busy={isGiving}

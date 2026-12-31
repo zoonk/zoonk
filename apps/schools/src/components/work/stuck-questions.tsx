@@ -76,7 +76,6 @@ export function StuckQuestions({ given }: { given: NamedAssignment }) {
       actions={
         <>
           {mayCheck && skillId && (
-            // oxlint-disable-next-line zoonk/main-action-in-bar -- A cover holds its own button.
             <EnterLink
               href={getSkillPlanPath({ classId, classSubjectId, personIds, skillId })}
               size="lg"
@@ -85,7 +84,6 @@ export function StuckQuestions({ given }: { given: NamedAssignment }) {
             </EnterLink>
           )}
           {!skillId && mayShow && lessonId && (
-            // oxlint-disable-next-line zoonk/main-action-in-bar -- A cover holds its own button.
             <EnterLink
               href={getShowLessonPath({
                 classId,
