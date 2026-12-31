@@ -130,6 +130,19 @@ export function WaysIn({
             )
           }
           line={t("Write this on the board")}
+          note={
+            !letsBackIn && (
+              <Button
+                busy={pending}
+                className="@min-[32rem]/cover:-ms-2.5"
+                onClick={() => openCode(true)}
+                size="sm"
+                variant="ghost"
+              >
+                {t("New code")}
+              </Button>
+            )
+          }
           picture={getKindPicture("loginCode")}
           title={
             <span className="font-mono text-5xl tracking-wide whitespace-nowrap sm:text-6xl">
@@ -154,7 +167,7 @@ export function WaysIn({
           })}
         />
       )}
-      <PictureCards beside={1}>
+      <PictureCards beside={1} fill>
         <PictureCard
           open={{ onClick: () => setIsEmailOpen(true) }}
           picture={getKindPicture("message")}

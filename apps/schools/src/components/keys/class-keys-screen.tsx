@@ -107,6 +107,8 @@ export function ClassKeysScreen({ classId, keys }: { classId: string; keys: Seen
               onClick={printAll}
               size="lg"
               type="button"
+              // Until there's a code, making it is the page's one button.
+              variant={code ? "default" : "outline"}
             >
               {t("Print their cards")}
             </Button>
