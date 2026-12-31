@@ -11,7 +11,7 @@ import {
   DetailContinueLink,
   DetailLayout,
 } from "../_components/detail-page";
-import { useMinimumLine, useSubjectScore } from "../exam/use-subject-score";
+import { useSubjectScore } from "../exam/use-subject-score";
 import { ReportProblemMenu } from "../feedback/content-feedback-menu";
 import { LearnPageBar } from "../shell/learn-bar";
 import { namesModules } from "./names-modules";
@@ -88,38 +88,19 @@ function useOriginFact({
   return subject.source === "notice" && syllabus.fromMaterial ? t("From your material") : null;
 }
 
-/**
- * What a written test adds to its subject's facts: how many questions it has, when it's more than
- * one, and the least to earn in it until an estimated score marks it on its own scale.
- */
-function useWrittenFacts({
-  subject,
-  written,
-}: {
-  subject: SyllabusSubject;
-  written: WrittenSubject | null;
-}): { minimum: string | null; questions: string | null } {
+/** How many questions a written test has, when it's more than one. */
+function useWrittenCount() {
   const t = useExtracted();
-  const minimumLine = useMinimumLine();
 
-  if (!written) {
-    return { minimum: null, questions: null };
-  }
-
-  // A test that only has to be passed says its minimum where the others say their share.
-  const saysMinimum = written.points.range !== null || Boolean(subject.qualifyingParts?.length);
-
-  return {
-    minimum: saysMinimum ? null : minimumLine(written.points),
-    questions:
-      written.questions && written.questions > 1
-        ? t({
-            description:
-              "How many questions of an exam's written test are answered in writing, not by picking an option.",
-            message: "{count, plural, one {# written question} other {# written questions}}",
-            values: { count: written.questions },
-          })
-        : null,
+  return function writtenCount({ questions }: WrittenSubject): string | null {
+    return questions && questions > 1
+      ? t({
+          description:
+            "How many questions of an exam's written test are answered in writing, not by picking an option.",
+          message: "{count, plural, one {# written question} other {# written questions}}",
+          values: { count: questions },
+        })
+      : null;
   };
 }
 
@@ -134,12 +115,12 @@ function SubjectFacts({
 }) {
   const origin = useOriginFact({ subject, syllabus });
   const score = useSubjectScore()(subject);
-  const { minimum, questions } = useWrittenFacts({ subject, written });
+  const writtenCount = useWrittenCount();
   const known = useKnownLine()({ subject, topicCount: subject.topics.length });
   const alsoIn = useAlsoIn({ sharedExams: syllabus.sharedExams, sharedWith: subject.sharedWith });
 
-  const lead = written ? questions : !subject.qualifyingParts?.length && origin;
-  const facts = [lead, ...score, minimum].filter((fact) => typeof fact === "string");
+  const lead = written ? writtenCount(written) : !subject.qualifyingParts?.length && origin;
+  const facts = [lead, ...score].filter((fact) => typeof fact === "string");
 
   return (
     <>

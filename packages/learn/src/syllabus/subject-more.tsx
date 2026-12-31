@@ -19,6 +19,7 @@ import {
 } from "../_components/list-group";
 import { PageSectionLabel } from "../_components/page";
 import { SheetHeader } from "../_components/sheet-header";
+import { useMinimumLine } from "../exam/use-subject-score";
 import { writtenTaskFacts } from "../writing/written-task-facts";
 import { SubjectTopics } from "./subject-topics";
 import { type WrittenSubject } from "./subject-written-score";
@@ -37,8 +38,10 @@ function WrittenQuestionRow({ question }: { question: string }) {
   );
 }
 
-/** The questions answered in writing, in the exam's own words: their kind, length and marks. */
-function WrittenQuestions({ isAlone, questions }: { isAlone: boolean; questions: string[] }) {
+/** What a written test asks: its questions in the exam's own words, and the least to earn in them. */
+type WrittenAsks = { minimum: string | null; questions: string[] };
+
+function WrittenQuestions({ isAlone, minimum, questions }: WrittenAsks & { isAlone: boolean }) {
   const t = useExtracted();
   const labelId = useId();
 
@@ -52,26 +55,29 @@ function WrittenQuestions({ isAlone, questions }: { isAlone: boolean; questions:
           })}
         </PageSectionLabel>
       )}
-      <ListGroup aria-labelledby={isAlone ? undefined : labelId} as="ul">
-        {questions.map((question) => (
-          <li key={question}>
-            <WrittenQuestionRow question={question} />
-          </li>
-        ))}
-      </ListGroup>
+      {questions.length > 0 && (
+        <ListGroup aria-labelledby={isAlone ? undefined : labelId} as="ul">
+          {questions.map((question) => (
+            <li key={question}>
+              <WrittenQuestionRow question={question} />
+            </li>
+          ))}
+        </ListGroup>
+      )}
+      {minimum && <p className="text-muted-foreground text-xs">{minimum}</p>}
     </div>
   );
 }
 
 function TopicsRow({
+  asks,
   chapterHref,
   fromMaterial,
-  questions,
   subject,
 }: {
+  asks: WrittenAsks | null;
   chapterHref: (chapterId: string) => string;
   fromMaterial: boolean;
-  questions: string[];
   subject: SyllabusSubject;
 }) {
   const t = useExtracted();
@@ -81,7 +87,7 @@ function TopicsRow({
   const title = fromMaterial ? t("What your material covers") : t("What the exam asks");
   const total = subject.topics.length;
   // Topics under the notice's own headings need no other name.
-  const namesTopics = questions.length > 0 && total > 0 && !subject.topics[0]?.heading;
+  const namesTopics = asks !== null && total > 0 && !subject.topics[0]?.heading;
 
   return (
     <>
@@ -112,9 +118,7 @@ function TopicsRow({
             <DrawerTitle id={titleId}>{title}</DrawerTitle>
           </SheetHeader>
           <DrawerContent className="flex flex-col gap-4 pt-2">
-            {questions.length > 0 && (
-              <WrittenQuestions isAlone={total === 0} questions={questions} />
-            )}
+            {asks && <WrittenQuestions {...asks} isAlone={total === 0} />}
             {namesTopics && (
               <PageSectionLabel id={topicsId}>
                 {t({ description: "Labels the topics an exam subject tests.", message: "Topics" })}
@@ -150,18 +154,21 @@ export function SubjectMore({
   written: WrittenSubject | null;
 }) {
   const t = useExtracted();
+  const minimumLine = useMinimumLine();
   const questions = writtenTaskFacts(written?.tasks);
+  const minimum = written && minimumLine(written.points);
+  const asks = questions.length > 0 || minimum ? { minimum, questions } : null;
 
   return (
     <ListGroup className="empty:hidden" data-slot="subject-more">
       {mindMapsHref && (
         <ListRowIconLink href={mindMapsHref} icon={<NetworkIcon />} title={t("Mind maps")} />
       )}
-      {subject.topics.length + questions.length > 0 && (
+      {(asks || subject.topics.length > 0) && (
         <TopicsRow
+          asks={asks}
           chapterHref={chapterHref}
           fromMaterial={fromMaterial}
-          questions={questions}
           subject={subject}
         />
       )}
