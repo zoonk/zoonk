@@ -1447,21 +1447,11 @@ msgctxt "SEwWIj"
 msgid "The trap: {arg1}"
 msgstr "Pułapka: {arg1}"
 
-#. Written practice cadence, the one that improves writing the most
-msgctxt "SHZZJj"
-msgid "Every {arg1} lessons (recommended)"
-msgstr "Co {arg1} lekcji (polecane)"
-
 #. VoiceOver after the check: the step the learner picked
 #. For TalkBack, on the learner's pick once checked, when it wasn't the wrong step.
 msgctxt "SQcM0_"
 msgid "Your pick"
 msgstr "Twój wybór"
-
-#. The buddy, under the question of the learner's target, such as a score
-msgctxt "STwhNS"
-msgid "This tells me what your plan should aim for."
-msgstr "Dzięki temu wiem, jaki cel ma mieć twój plan."
 
 #. The button that opens the buddy's chat before the buddy's name is known.
 msgctxt "SVc1h6"
@@ -1670,11 +1660,6 @@ msgstr "Zapytaj {arg1} o tę rozmowę"
 msgctxt "VwNhO7"
 msgid "For your security, enter the code we sent to {arg1}."
 msgstr "Dla bezpieczeństwa wpisz kod wysłany na adres {arg1}."
-
-#. On a mock exam's result: the plan moved the topics the learner missed earlier. The topics follow, one per line.
-msgctxt "W7Pp5B"
-msgid "What you missed now comes sooner"
-msgstr "Zagadnienia, które ci umknęły, pojawią się wcześniej"
 
 #. Opens Zoonk's Help page
 msgctxt "WTIBy7"
@@ -1999,11 +1984,6 @@ msgstr "Nie udało się wczytać informacji o pakiecie Free."
 msgctxt "bdQc-Z"
 msgid "That change doesn’t fit your plan."
 msgstr "Ta zmiana nie pasuje do twojego planu."
-
-#. [list-number] A lesson's number in its list: "3."
-msgctxt "bdYIjA"
-msgid "{arg1}."
-msgstr "{arg1}."
 
 msgctxt "beDc4A"
 msgid "{count, plural, one {{arg1} of {arg2} examples pass.} other {{arg1} of {arg2} examples pass.}}"

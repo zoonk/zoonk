@@ -138,6 +138,7 @@ export function StageRows({ except, stage }: { except?: string; stage: StageWith
           done={isLearned(stop)}
           key={stop.key}
           kind={getStopKind(stop)}
+          known={stop.status === "known"}
           open={stopOpen(stop)}
           picture={stop.picture}
           title={title(stop)}

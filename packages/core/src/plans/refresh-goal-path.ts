@@ -6,7 +6,7 @@ import { loadPlanAtToken } from "./_utils/plan-token";
 import { type PlanChangeRecord } from "./_utils/replan";
 import { commitPath } from "./path/commit-path";
 import { type ComputedPath, computePath } from "./path/compute-path";
-import { hasShortStages } from "./path/path-key";
+import { hasCurrentPath } from "./path/path-key";
 import { unlessPlanConflict, withPlanRetry } from "./plan-conflict";
 
 type PathUpdate = {
@@ -15,6 +15,8 @@ type PathUpdate = {
   items?: PlanContext["items"];
   relearnSkillIds?: ReadonlySet<string>;
   state?: PlanContext["state"];
+  /** What the new path changes elsewhere, saved with it. */
+  write?: (tx: TransactionClient, computed: ComputedPath) => Promise<unknown>;
 };
 
 export type PathRefreshResult = {
@@ -44,7 +46,7 @@ export async function refreshGoalPath({
     }
 
     // A paused goal's path changes only once, from one saved by an earlier release.
-    if (context.goal.status !== "active" && hasShortStages(context.plan.inputsKey)) {
+    if (context.goal.status !== "active" && hasCurrentPath(context.plan.inputsKey)) {
       return { status: "paused" };
     }
 
@@ -76,8 +78,11 @@ export async function refreshGoalPath({
       change: typeof update.change === "function" ? update.change(computed.effect) : update.change,
       computed,
       context,
-      extraWrites,
-      keepsOpenUndo: keepsOpenUndo ?? (!selectUpdate || !hasShortStages(context.plan.inputsKey)),
+      extraWrites: async (tx) => {
+        await extraWrites?.(tx);
+        await update.write?.(tx, computed);
+      },
+      keepsOpenUndo: keepsOpenUndo ?? (!selectUpdate || !hasCurrentPath(context.plan.inputsKey)),
     });
 
     return { status: "refreshed" };

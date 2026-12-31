@@ -3,7 +3,7 @@ import { type PathOperation } from "../path-plan-contract";
 
 const CADENCES = {
   biweekly: `about every ${LESSONS_BETWEEN_ESSAYS.biweekly} lessons`,
-  finalWeeks: "only in the final weeks",
+  finalWeeks: "only close to the exam",
   weekly: `about every ${LESSONS_BETWEEN_ESSAYS.weekly} lessons`,
 } as const;
 

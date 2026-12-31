@@ -9,6 +9,7 @@ import {
 } from "../../../library/exams/words/learner-exam";
 import { type listWrittenTasks } from "../../../library/exams/written-tasks";
 import { type PlanGraph, parsePlanSettings } from "../../../plans/path/plan-state";
+import { getWrittenTestName } from "../../_utils/written-tasks";
 import { type ExamPicks, readExamPicks } from "../../choices/exam-choices";
 import { type PlannedProduce } from "../produce-block";
 import { keepWritingTasks } from "./kept-writing-tasks";
@@ -18,6 +19,9 @@ const SHARED_CLOCK_PRACTICE_MINUTES = 45;
 const CLASS_TEST_PRACTICE_MINUTES = 8;
 
 type Task = ReturnType<typeof listWrittenTasks>[number];
+
+/** `test` is the written test the task is from, as the learner's plan names it. */
+type DueTask = PlannedProduce & { test: string };
 
 function getEstimatedMinutes({
   task,
@@ -76,6 +80,7 @@ async function rankWritingTasks({
     last: byTask.get(task.key)?.[0]?.localDate.getTime() ?? 0,
     minutes: getEstimatedMinutes({ privateExam, task, tasks }),
     pacing: task.minutes ? ("estimated" as const) : ("practice" as const),
+    section: task.section,
     taskKey: task.key,
     title: task.description,
   }));
@@ -99,7 +104,7 @@ export async function loadProduce({
   planSettings: unknown;
   taskKey?: string;
   userId: string;
-}): Promise<PlannedProduce | null> {
+}): Promise<DueTask | null> {
   if (goal.kind !== "exam" || !goal.examBlueprintId) {
     return null;
   }
@@ -126,5 +131,11 @@ export async function loadProduce({
   const picked =
     taskKey === undefined ? ordered[0] : ordered.find((task) => task.taskKey === taskKey);
 
-  return picked ?? null;
+  if (!picked) {
+    return null;
+  }
+
+  const { minutes, pacing, section, title } = picked;
+  const test = getWrittenTestName({ section, structure });
+  return { minutes, pacing, taskKey: picked.taskKey, test, title };
 }

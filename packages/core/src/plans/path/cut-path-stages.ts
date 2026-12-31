@@ -1,6 +1,7 @@
 import { type ChapterMoves, moveChapters } from "./chapter-moves";
-import { type ChapterLesson, type ChapterOrder } from "./chapter-turns";
+import { type ChapterLesson, type ChapterOrder, type CourseOrder } from "./chapter-turns";
 import { type Slice } from "./cut-visits";
+import { cutExamSections } from "./exam-stages";
 import { type OpenStage, fillOpenStage } from "./fill-open-stage";
 import { type CutStage, type PathSection, cutLevels, keepStages } from "./keep-stages";
 import { type SavedStop } from "./opening-chapters";
@@ -50,7 +51,10 @@ function buildSections<Item extends ChapterLesson>({
   prerequisites,
   saved,
   studiedSkillIds,
-}: StageInput<Item> & { groups: readonly SavedGroup[] }): PathSection<Item>[] {
+}: Omit<StageInput<Item>, "order"> & {
+  groups: readonly SavedGroup[];
+  order: CourseOrder;
+}): PathSection<Item>[] {
   const begun = groups.filter((group) => group.begun);
   const fixed = new Set(begun.flatMap((group) => group.stages.map((stage) => stage.id)));
   const first = items.find((item) => item.key === openingKey);
@@ -150,8 +154,18 @@ export function cutPathStages<Item extends ChapterLesson>({
   }
 
   const savedGroups = listSavedGroups(saved);
-  const sections = buildSections({ ...input, groups: savedGroups });
-  const groups = listGroups({ kind, oneFight, savedGroups, sections });
+  const isExam = order.kind === "exam";
+
+  const sections = isExam
+    ? cutExamSections({
+        ...input,
+        first: items.find((item) => item.key === input.openingKey),
+        groups: savedGroups,
+        order,
+      })
+    : buildSections({ ...input, groups: savedGroups, order });
+
+  const groups = listGroups({ isExam, kind, oneFight, savedGroups, sections });
   const named = nameStages({ groups, highest, saved });
 
   return {

@@ -62,7 +62,11 @@ export async function loadSkillImportance({
   graph: PlanGraph;
   skills: readonly ImportanceSkill[];
   survivorOf: (skillId: string) => string;
-}): Promise<{ importance: Map<string, number>; sectionWeights: Map<string, number> | null }> {
+}): Promise<{
+  importance: Map<string, number>;
+  sectionWeights: Map<string, number> | null;
+  writtenTests: Awaited<ReturnType<typeof loadExamFacts>>["writtenTests"];
+}> {
   const members = [...new Set(skills.flatMap((skill) => skill.memberSkillIds))];
 
   const [facts, bank] = await Promise.all([
@@ -105,5 +109,9 @@ export async function loadSkillImportance({
     }),
   );
 
-  return { importance, sectionWeights: facts?.areaShares ?? null };
+  return {
+    importance,
+    sectionWeights: facts?.areaShares ?? null,
+    writtenTests: facts?.writtenTests,
+  };
 }

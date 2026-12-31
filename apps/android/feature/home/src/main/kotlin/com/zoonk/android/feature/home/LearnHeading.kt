@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -15,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -64,14 +66,11 @@ internal fun LearnHeading(
     val wide = windowAdaptiveInfo().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
     val type = MaterialTheme.typography
     val room = if (underRoad) PaddingValues(top = if (wide) 32.dp else 16.dp, bottom = 12.dp) else PaddingValues()
-    FlowRow(
-        Modifier.fillMaxWidth().padding(room),
-        itemVerticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
+    HeadingRow(allStages, Modifier.padding(room)) { modifier ->
         FlowRow(
-            modifier = Modifier.padding(end = 8.dp),
+            modifier = modifier,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             title?.let {
@@ -83,7 +82,31 @@ internal fun LearnHeading(
                 subject?.let { name -> Eyebrow(name, filled = true) }
             }
         }
-        AllStagesLink(allStages)
+    }
+}
+
+/** The way to every stage stays on the name's first line, however many lines the name takes. */
+@Composable
+private fun HeadingRow(
+    allStages: () -> Unit,
+    modifier: Modifier = Modifier,
+    name: @Composable (Modifier) -> Unit,
+) {
+    if (LocalDensity.current.fontScale > 1.3f) {
+        FlowRow(
+            modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            name(Modifier.padding(end = 8.dp))
+            AllStagesLink(allStages)
+        }
+    } else {
+        Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            name(Modifier.weight(1f).alignByBaseline())
+            AllStagesLink(allStages, Modifier.alignByBaseline())
+        }
     }
 }
 

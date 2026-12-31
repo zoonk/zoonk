@@ -38,6 +38,8 @@ export type SyllabusSkill = {
   name: string;
   skillId: string;
   topics: readonly string[];
+  /** The learner practices it by writing answers, so the plan has no lessons on it. */
+  written?: boolean;
 };
 
 export type SyllabusItem = { coverageOnly?: true; subject?: LessonSubject } & Pick<

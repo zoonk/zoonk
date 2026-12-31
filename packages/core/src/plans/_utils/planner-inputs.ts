@@ -2,7 +2,6 @@ import "server-only";
 import { type CourseLevel, type Goal, db } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { type LanguageFocus } from "@zoonk/utils/language-focus";
-import { type ExamPicks } from "../../exams/choices/exam-choices";
 import { loadPlanStart } from "../../language/aims/course-start";
 import { AIM_BANDS } from "../../language/aims/language-bands";
 import { loadLanguageStart } from "../../language/levels/current-language-level";
@@ -10,14 +9,13 @@ import { knowsScript } from "../../language/reading-lessons/knows-script";
 import { loadSkillEvidence } from "../../learner/_utils/load-skill-claims";
 import { type LibrarySource, readSurvivorOf } from "../../learner/_utils/plan-library-rows";
 import { type ClaimEvent, listClaimed } from "../../learner/_utils/skill-claims";
-import { getDayEndRecall } from "../../learner/fsrs-scheduler";
 import { getOwnLevel } from "../../learner/placement/placement-contract";
 import { getPlanCourseId } from "../../library/curriculum/goal-plan-graph";
 import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
 import { loadSkillPrerequisites } from "../../library/skills/skill-prerequisites";
 import { getSkillArea } from "../path/graph-areas";
 import { type DifficultyBias, type PlanGraph, type PlanSettings } from "../path/plan-state";
-import { type MockMiss, type SkillReadiness } from "../path/skill-order";
+import { type TopicMiss } from "../path/skill-order";
 import { getLevelFloor } from "./level-bands";
 import { loadPlanMockMisses } from "./mock-misses";
 import { loadExamFacts } from "./planner-exam-facts";
@@ -116,35 +114,6 @@ async function loadSkillBands({
     : { bands, cefrLevels };
 }
 
-async function loadReadiness({
-  now,
-  skillIds,
-  timeZone,
-  userId,
-}: {
-  now: Date;
-  skillIds: string[];
-  timeZone: string;
-  userId: string;
-}): Promise<Map<string, SkillReadiness>> {
-  const rows = await db.query.learnerSkills.findMany({
-    orderBy: { skillId: "asc" },
-    where: { skillId: { in: [...skillIds] }, userId },
-  });
-
-  return new Map(
-    rows.map((row) => [
-      row.skillId,
-      {
-        reps: row.reps,
-        retrievability: getDayEndRecall({ memory: row, now, timeZone }),
-        stability: row.stability,
-        state: row.state,
-      },
-    ]),
-  );
-}
-
 export async function loadPlannerInputs({
   difficultyBias,
   examPicks,
@@ -155,11 +124,10 @@ export async function loadPlannerInputs({
   now,
   sources,
   startChapterId,
-  timeZone,
   userId,
 }: {
   difficultyBias: DifficultyBias;
-  examPicks?: ExamPicks;
+  examPicks?: Parameters<typeof loadExamFacts>[0]["picks"];
   goal: Parameters<typeof findStartLessonId>[0] & Pick<Goal, "examBlueprintId">;
   graph: PlanGraph;
   languageFocus: LanguageFocus;
@@ -172,7 +140,6 @@ export async function loadPlannerInputs({
     prerequisites: Awaited<ReturnType<typeof loadSkillPrerequisites>>;
   };
   startChapterId?: string;
-  timeZone: string;
   userId: string;
 }) {
   const skillIds = graph.skills.map((skill) => skill.skillId);
@@ -185,7 +152,6 @@ export async function loadPlannerInputs({
   const [
     planned,
     prerequisites,
-    readiness,
     exam,
     evidence,
     { bands, cefrLevels, spokenSkillIds },
@@ -201,7 +167,6 @@ export async function loadPlannerInputs({
     goal.kind === "language"
       ? new Map<string, string[]>()
       : (sources?.prerequisites ?? loadSkillPrerequisites(skillIds)),
-    isExam ? loadReadiness({ now, skillIds, timeZone, userId }) : new Map<string, SkillReadiness>(),
     examFactsRead,
     examFactsRead.then(({ writtenSkillIds }) =>
       loadSkillEvidence({
@@ -220,7 +185,9 @@ export async function loadPlannerInputs({
         }),
     findStartLessonId(goal),
     goal.kind === "language" ? loadLanguageStart({ ...goal, userId }) : null,
-    isExam ? loadPlanMockMisses({ goalId: goal.id, mockReplan, now }) : new Map<string, MockMiss>(),
+    isExam
+      ? loadPlanMockMisses({ goalId: goal.id, mockReplan, now })
+      : new Map<string, TopicMiss>(),
     loadSkillLessonOrders(skillIds),
     goal.kind === "language" ? knowsScript({ goal, userId }) : false,
   ]);
@@ -262,7 +229,6 @@ export async function loadPlannerInputs({
     // Absent rather than empty, so a plan no mock reorders keeps the inputs key it was saved with.
     ...(mockMisses.size > 0 && { mockMisses }),
     prerequisites: new Map([...prerequisites].toSorted(([a], [b]) => a.localeCompare(b))),
-    readiness,
     ...(spokenSkillIds && { spokenSkillIds }),
     startLessonId,
     strongAreas: new Set([...strongAreas].toSorted()),

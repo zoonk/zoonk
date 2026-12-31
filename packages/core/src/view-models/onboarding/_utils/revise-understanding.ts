@@ -154,15 +154,36 @@ function reviseGoal({
       return reviseInstrument({ goal, value: edit.value });
     case "languageFocus":
       return goal.languageFocus ? { ...goal, languageFocus: edit.value } : null;
+    case "targetPosition":
+      return setTextDetail({ edit, goal: withoutMatchedExam(goal) });
     case "institution":
     case "reason":
     case "role":
     case "targetCourse":
-    case "targetPosition":
       return setTextDetail({ edit, goal });
     default:
       return null;
   }
+}
+
+/** Another job has another exam, so the one found for the first is let go with its days. */
+function withoutMatchedExam(goal: UnderstoodGoalView): UnderstoodGoalView {
+  if (goal.draft.kind !== "exam") {
+    return goal;
+  }
+
+  const { examBlueprintId: _exam, targetDate, ...draft } = goal.draft;
+  const isOwnDate = !goal.examDates.some(({ date }) => date === targetDate);
+
+  return {
+    ...goal,
+    draft: {
+      ...draft,
+      details: withoutKey(draft.details ?? {}, "offeredNoticeDay"),
+      ...(targetDate && isOwnDate && { targetDate }),
+    },
+    examDates: [],
+  };
 }
 
 function getCardFocus(goal: UnderstoodGoalView): { languageFocus?: LanguageFocus } {

@@ -8,17 +8,19 @@ import {
 import { type CurrentLongTask } from "./current-block";
 import { type StopBlockPlan, type StopInput } from "./stop-block-plan";
 
-/** The written task an essay stop serves: the one the learner is due. It writes nothing. */
+/** The written task an essay stop serves: the one it began with, or the one the learner is due. */
 export async function loadEssayTask({
   facts,
   goal,
   readBlueprint,
-}: Pick<StopInput, "facts" | "goal" | "readBlueprint">) {
+  taskKey,
+}: Pick<StopInput, "facts" | "goal" | "readBlueprint"> & { taskKey?: string }) {
   return loadProduce({
     blueprint: await readBlueprint?.(),
     goal,
     planGraph: facts.graph,
     planSettings: facts.settings,
+    taskKey,
     userId: goal.userId,
   });
 }
