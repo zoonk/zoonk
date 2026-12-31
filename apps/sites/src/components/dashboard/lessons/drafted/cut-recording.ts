@@ -4,9 +4,9 @@ import { cutClip } from "@zoonk/editor/page-lesson/cut-clip";
 import { takeStill } from "@zoonk/editor/recording/take-still";
 import { safeAsync } from "@zoonk/utils/error";
 
-async function cutOne({ clip, still }: PictureCut, file: File) {
+async function cutOne({ clip, part, still }: PictureCut, file: File) {
   if (clip) {
-    const cut = await cutClip({ ...clip, file, stillAt: still });
+    const cut = await cutClip({ ...clip, file, part, stillAt: still });
     return cut && { clip: cut.clip, still: cut.still.file };
   }
 

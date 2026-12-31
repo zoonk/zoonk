@@ -17,6 +17,8 @@ const MAX_SHOWS = 200;
 
 const PROBLEMS: Record<AttachmentProblem | "invalid" | "limited" | "unreachable", string> = {
   clipTooLong: "A clip is 10 seconds and 8 MB at most. Keep the few seconds where it happens.",
+  clipTrimmed:
+    "The part you cut is still inside this clip, and people could see it. Encode it again, such as with ffmpeg -i in.mp4 -an -c:v libx264 out.mp4, and send that one.",
   clipUnreadable: "Send the clip as an MP4 with H.264, or a WebM with VP8 or VP9.",
   invalid: "That file isn't here. Send it again, then add it within a day.",
   limited: "This company sent as many pictures as it can in a day. Try again tomorrow.",

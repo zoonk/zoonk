@@ -978,6 +978,7 @@ msgid "End of the clip"
 msgstr "클립 끝"
 
 #: src/page-lesson/clip-drawer.tsx
+#: src/page-lesson/picture-screen.tsx
 msgctxt "u4CfXk"
 msgid "This browser can’t cut that video. Try another one, or a screenshot."
 msgstr "이 브라우저에서는 이 동영상을 자를 수 없어요. 다른 동영상을 사용하거나 스크린샷을 선택해 보세요."
@@ -1223,11 +1224,6 @@ msgstr "자르기"
 msgctxt "78q8bF"
 msgid "Add a photo, screenshot or clip"
 msgstr "사진, 스크린샷 또는 클립 추가"
-
-#: src/page-lesson/picture-screen.tsx
-msgctxt "AEi2r8"
-msgid "The rest of a clip can still be found. Film without what nobody should see."
-msgstr "클립의 나머지 부분은 계속 볼 수 있어요. 보여 주면 안 되는 내용은 촬영하지 마세요."
 
 #. Example of the line over a chart in a lesson that sells an invoicing product.
 #: src/page-lesson/screen-editor.tsx

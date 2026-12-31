@@ -130,7 +130,7 @@ export function ClipDrawer({
     startCutting(async () => {
       const { data } = await safeAsync(() =>
         // The end shows what the step did, so that's the picture that stands for it.
-        cutClip({ ...range, file, stillAt: Math.max(range.start, range.end - STEP) }),
+        cutClip({ ...range, file, stillAt: range.end }),
       );
 
       if (data) {

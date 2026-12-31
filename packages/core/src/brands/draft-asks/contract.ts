@@ -1,6 +1,7 @@
 import { type DraftAskKind, type DraftAskProblem, type DraftAskState } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { type PictureArea } from "../../library/steps/contract/product-screen-schemas";
 
 const MAX_ADDRESS = 2000;
 const MAX_LANGUAGE = 10;
@@ -48,7 +49,12 @@ export const draftAskSchema = z.strictObject({
 });
 
 /** Seconds from the recording's start. */
-export type PictureCut = { clip: { end: number; start: number } | null; still: number };
+export type PictureCut = {
+  clip: { end: number; start: number } | null;
+  /** All that's kept of a clip's picture. A still is kept whole, and shown in part. */
+  part: PictureArea | null;
+  still: number;
+};
 
 export type DraftAsk = {
   createdAt: Date;

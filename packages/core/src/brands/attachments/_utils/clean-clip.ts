@@ -15,7 +15,8 @@ import {
   WEBM,
   WebMOutputFormat,
 } from "mediabunny";
-import { ATTACHMENT_LIMITS } from "../contract";
+import { ATTACHMENT_LIMITS, type AttachmentProblem } from "../contract";
+import { readPlayedSeconds } from "./played-seconds";
 
 export type CleanClip = {
   bytes: Buffer;
@@ -42,7 +43,12 @@ function isClipCodec(codec: string | null): codec is ClipCodec {
 /** Ten seconds at 240 frames a second. */
 const MAX_FRAMES = 2400;
 
-type Frames = { packets: EncodedPacket[]; status: "read" } | { status: "clipTooLong" };
+/** A cut at the end can keep the frame or two that the last ones are drawn from. */
+const LEFT_SECONDS = 0.1;
+
+type ClipProblem = { status: Extract<AttachmentProblem, `clip${string}`> };
+
+type Frames = ClipProblem | { packets: EncodedPacket[]; status: "read" };
 
 /**
  * Stops at the first frame past what a clip may hold: a crafted file can point thousands of frames
@@ -69,6 +75,29 @@ async function readFrames(track: InputVideoTrack): Promise<Frames> {
   }
 
   return { packets, status: "read" };
+}
+
+function measureFrames(packets: readonly EncodedPacket[]) {
+  return {
+    ends: Math.max(...packets.map(({ duration, timestamp }) => timestamp + duration)),
+    starts: Math.min(...packets.map(({ timestamp }) => timestamp)),
+  };
+}
+
+/** Frames someone cut out are still in the file, and our copy of every frame would show them again. */
+function hidesFrames({
+  packets,
+  playedSeconds,
+}: {
+  packets: readonly EncodedPacket[];
+  playedSeconds: number | null;
+}): boolean {
+  const { ends, starts } = measureFrames(packets);
+
+  return (
+    packets.some(({ duration, timestamp }) => timestamp < 0 && timestamp + duration <= 0) ||
+    (playedSeconds !== null && ends - starts > playedSeconds + LEFT_SECONDS)
+  );
 }
 
 /** The frames as they were sent, in a new file with no sound and nothing the camera wrote. */
@@ -100,8 +129,7 @@ async function copyFrames({
   output.addVideoTrack(frames, { rotation });
   await output.start();
 
-  const starts = Math.min(...packets.map(({ timestamp }) => timestamp));
-  const ends = Math.max(...packets.map(({ duration, timestamp }) => timestamp + duration));
+  const { ends, starts } = measureFrames(packets);
 
   for (const packet of packets) {
     // oxlint-disable-next-line no-await-in-loop -- Frames go in the order they're decoded in.
@@ -118,7 +146,7 @@ async function copyFrames({
     : null;
 }
 
-async function readClip(input: Input): Promise<CleanClip | { status: "clipTooLong" } | null> {
+async function readClip(input: Input, bytes: Uint8Array): Promise<CleanClip | ClipProblem | null> {
   const track = await input.getPrimaryVideoTrack();
   const codec = track ? await track.getCodec() : null;
 
@@ -132,6 +160,10 @@ async function readClip(input: Input): Promise<CleanClip | { status: "clipTooLon
     return frames;
   }
 
+  if (hidesFrames({ packets: frames.packets, playedSeconds: readPlayedSeconds(bytes, track.id) })) {
+    return { status: "clipTrimmed" };
+  }
+
   const [copied, height, width] = await Promise.all([
     copyFrames({ codec, packets: frames.packets, track }),
     track.getDisplayHeight(),
@@ -141,16 +173,14 @@ async function readClip(input: Input): Promise<CleanClip | { status: "clipTooLon
   return copied && { ...FORMATS[codec], ...copied, height, width };
 }
 
-export async function cleanClip(
-  bytes: Uint8Array,
-): Promise<CleanClip | { status: "clipTooLong" | "clipUnreadable" }> {
+export async function cleanClip(bytes: Uint8Array): Promise<CleanClip | ClipProblem> {
   if (bytes.byteLength > ATTACHMENT_LIMITS.clipBytes) {
     return { status: "clipTooLong" };
   }
 
   using input = new Input({ formats: [MP4, WEBM], source: new BufferSource(bytes) });
   // oxlint-disable-next-line zoonk/no-silent-catch -- The person hears that this file can't be used.
-  const { data: clip } = await safeAsync(() => readClip(input));
+  const { data: clip } = await safeAsync(() => readClip(input, bytes));
 
   if (!clip || "status" in clip) {
     return clip ?? { status: "clipUnreadable" };

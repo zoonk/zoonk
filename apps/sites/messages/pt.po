@@ -968,7 +968,6 @@ msgstr "Ainda está aberta. Cada pessoa usa o próprio plano do Zoonk."
 #: src/components/dashboard/lessons/drafted/open-draft-asks.tsx
 #: src/components/dashboard/lessons/lesson-menu.tsx
 #: src/components/dashboard/lessons/new-lesson.tsx
-#: src/components/dashboard/pictures/asked-pictures.tsx
 #: src/components/dashboard/settings/disconnect-tool.tsx
 #: src/components/dashboard/use-brand-action.ts
 msgctxt "IlMuZH"
@@ -2696,13 +2695,11 @@ msgid "{done} of {total} lessons"
 msgstr "{done} de {total} aulas"
 
 #: src/components/dashboard/picture-field.tsx
-#: src/components/dashboard/pictures/asked-pictures.tsx
 msgctxt "iWjB4g"
 msgid "That picture is too small to look sharp. Choose a larger one."
 msgstr "Essa imagem é pequena demais para ficar nítida. Escolha uma maior."
 
 #: src/components/dashboard/picture-field.tsx
-#: src/components/dashboard/pictures/asked-pictures.tsx
 msgctxt "G2pojt"
 msgid "We couldn’t open that picture. Try a PNG or JPEG."
 msgstr "Não foi possível abrir essa imagem. Tente um PNG ou JPEG."
@@ -2711,21 +2708,6 @@ msgstr "Não foi possível abrir essa imagem. Tente um PNG ou JPEG."
 msgctxt "gnPmty"
 msgid "That picture is over 4 MB. Choose a smaller one."
 msgstr "Essa imagem tem mais de 4 MB. Escolha uma menor."
-
-#: src/components/dashboard/pictures/asked-pictures.tsx
-msgctxt "SKcwv_"
-msgid "Keep the clip to 10 seconds and 8 MB."
-msgstr "O vídeo precisa ter até 10 segundos e 8 MB."
-
-#: src/components/dashboard/pictures/asked-pictures.tsx
-msgctxt "s-jBnt"
-msgid "We couldn’t open that clip. Try an MP4."
-msgstr "Não foi possível abrir esse vídeo. Tente um MP4."
-
-#: src/components/dashboard/pictures/asked-pictures.tsx
-msgctxt "W0YVqt"
-msgid "Your company sent many pictures today. Try again tomorrow."
-msgstr "Sua empresa enviou muitas imagens hoje. Tente de novo amanhã."
 
 #. Beside a picture their AI already has.
 #: src/components/dashboard/pictures/asked-pictures.tsx

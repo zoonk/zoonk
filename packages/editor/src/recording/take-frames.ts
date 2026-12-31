@@ -1,5 +1,6 @@
 import { FRAME_EDGES, RECORDING_LIMITS } from "@zoonk/core/brands/draft-asks/contract";
 import { type RecordingFrames } from "@zoonk/core/brands/draft-asks/recording-frames";
+import { drawMoment } from "./draw-moment";
 import { openVideo } from "./open-video";
 
 /** Clear enough to read a button. */
@@ -80,11 +81,7 @@ export async function takeFrames({
     index += 1;
 
     if (sample) {
-      canvas
-        .getContext("2d")
-        ?.drawImage(sample.toCanvasImageSource(), 0, 0, size.width, size.height);
-
-      sample.close();
+      drawMoment(sample, { canvas });
       const jpeg = await canvas.convertToBlob({ quality: JPEG_QUALITY, type: "image/jpeg" });
       frames.push({ jpeg: await toBase64(jpeg), second });
     }

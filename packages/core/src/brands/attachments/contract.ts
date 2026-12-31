@@ -76,5 +76,7 @@ export type AttachmentProblem =
   | "clipUnreadable"
   /** Past 10 seconds, or 8 MB. */
   | "clipTooLong"
+  /** It was cut without being encoded again, so what was cut is still in the file. */
+  | "clipTrimmed"
   /** The picture isn't the clip's shape, so it isn't one of its frames. */
   | "pictureNotFromClip";

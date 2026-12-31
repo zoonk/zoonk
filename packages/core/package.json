@@ -930,6 +930,7 @@
     "./library/steps/contract/chart-unit": "./src/library/steps/contract/chart-unit.ts",
     "./library/steps/contract/choice-limits": "./src/library/steps/contract/choice-limits.ts",
     "./library/steps/contract/language-exercises": "./src/library/steps/contract/language-exercises.ts",
+    "./library/steps/contract/picture-part": "./src/library/steps/contract/picture-part.ts",
     "./library/steps/contract/product-screen-schemas": "./src/library/steps/contract/product-screen-schemas.ts",
     "./library/steps/contract/step-contract": "./src/library/steps/contract/step-contract.ts",
     "./library/steps/question-bases": "./src/library/steps/question-bases.ts",

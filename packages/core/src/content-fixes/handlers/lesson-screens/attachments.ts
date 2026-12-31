@@ -1,7 +1,10 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type BrandAttachment, type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { ATTACHMENT_LIMITS } from "../../../brands/attachments/contract";
+import { toPartPixels } from "../../../library/steps/contract/picture-part";
+import { pictureAreaSchema } from "../../../library/steps/contract/product-screen-schemas";
 import { type FixScope } from "../../_utils/fix-scope";
 import { type Attached, type Screen, type ScreenList } from "./schema";
 
@@ -21,7 +24,14 @@ function toPictureRequest({ alt, id }: { alt: string; id: string }) {
 export function setAttachments({ entry, screen }: { entry: Entry; screen: Screen }): void {
   if (entry.attachment) {
     const { id } = entry.attachment;
-    screen.content = { ...screen.content, image: toPictureRequest(entry.attachment) };
+    const { frame: _frame, ring: _ring, ...words } = screen.content;
+
+    // They're places on a picture, so another one takes only those it comes with.
+    screen.content = {
+      ...(entry.content ? screen.content : words),
+      image: toPictureRequest(entry.attachment),
+    };
+
     screen.mediaAssetId = id;
     screen.pictureAvailableAt = null;
     screen.pictureRedraws = 0;
@@ -71,6 +81,26 @@ export function listPictureIds(screen: Screen): string[] {
     ...(screen.mediaAssetId ? [screen.mediaAssetId] : []),
     ...screen.optionPictures.map(({ mediaAssetId }) => mediaAssetId),
   ];
+}
+
+/** What keeps a screen from showing only a part of its new picture. */
+function partProblem(screens: readonly Screen[], sent: BrandAttachment): string | null {
+  const frames = screens.flatMap(({ content, mediaAssetId }) => {
+    const { data: frame } = pictureAreaSchema.safeParse(content.frame);
+    return frame && mediaAssetId === sent.id ? [frame] : [];
+  });
+
+  if (frames.length > 0 && sent.clipUrl) {
+    return `attachment ${sent.id}: a frame would leave the rest of this clip for anyone to find. Crop the clip itself, attach it again and leave the frame out.`;
+  }
+
+  const isTooSmall = frames
+    .map((frame) => toPartPixels(frame, sent))
+    .some(({ height, width }) => Math.max(height, width) < ATTACHMENT_LIMITS.minEdge);
+
+  return isTooSmall
+    ? `attachment ${sent.id}: the part its frame shows is too small to read on a phone. Widen the frame, or take the picture closer.`
+    : null;
 }
 
 /**
@@ -135,6 +165,12 @@ export async function resolveAttached(
       );
     } else if (!own && (row.expiresAt === null || row.expiresAt <= new Date())) {
       problems.push(`attachment ${id}: this picture expired. Attach it again.`);
+    }
+
+    const problem = partProblem(screens, row);
+
+    if (problem) {
+      problems.push(problem);
     }
 
     return [{ clipDigest: row.clipDigest, digest: row.digest, id, teamOnly }];

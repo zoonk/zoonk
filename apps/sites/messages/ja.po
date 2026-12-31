@@ -968,7 +968,6 @@ msgstr "引き続き公開中です。学習者はそれぞれのZoonkプラン�
 #: src/components/dashboard/lessons/drafted/open-draft-asks.tsx
 #: src/components/dashboard/lessons/lesson-menu.tsx
 #: src/components/dashboard/lessons/new-lesson.tsx
-#: src/components/dashboard/pictures/asked-pictures.tsx
 #: src/components/dashboard/settings/disconnect-tool.tsx
 #: src/components/dashboard/use-brand-action.ts
 msgctxt "IlMuZH"
@@ -2696,13 +2695,11 @@ msgid "{done} of {total} lessons"
 msgstr "全{total}レッスン中{done}レッスン"
 
 #: src/components/dashboard/picture-field.tsx
-#: src/components/dashboard/pictures/asked-pictures.tsx
 msgctxt "iWjB4g"
 msgid "That picture is too small to look sharp. Choose a larger one."
 msgstr "この画像は鮮明に表示するには小さすぎます。サイズの大きい画像を選んでください。"
 
 #: src/components/dashboard/picture-field.tsx
-#: src/components/dashboard/pictures/asked-pictures.tsx
 msgctxt "G2pojt"
 msgid "We couldn’t open that picture. Try a PNG or JPEG."
 msgstr "この画像を開けませんでした。PNGまたはJPEGをお試しください。"
@@ -2711,21 +2708,6 @@ msgstr "この画像を開けませんでした。PNGまたはJPEGをお試し�
 msgctxt "gnPmty"
 msgid "That picture is over 4 MB. Choose a smaller one."
 msgstr "この画像は4MBを超えています。サイズの小さい画像を選んでください。"
-
-#: src/components/dashboard/pictures/asked-pictures.tsx
-msgctxt "SKcwv_"
-msgid "Keep the clip to 10 seconds and 8 MB."
-msgstr "動画は10秒以内、8 MB以内にしてください。"
-
-#: src/components/dashboard/pictures/asked-pictures.tsx
-msgctxt "s-jBnt"
-msgid "We couldn’t open that clip. Try an MP4."
-msgstr "動画を開けませんでした。MP4をお試しください。"
-
-#: src/components/dashboard/pictures/asked-pictures.tsx
-msgctxt "W0YVqt"
-msgid "Your company sent many pictures today. Try again tomorrow."
-msgstr "今日は企業から多くの画像が送られています。明日もう一度お試しください。"
 
 #. Beside a picture their AI already has.
 #: src/components/dashboard/pictures/asked-pictures.tsx

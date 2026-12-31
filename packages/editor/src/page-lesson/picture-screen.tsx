@@ -4,13 +4,15 @@ import { type ScreenOf } from "@zoonk/core/brands/lesson-drafts/draft-contract";
 import { type PictureArea } from "@zoonk/core/library/steps/contract/product-screen-schemas";
 import { Button } from "@zoonk/ui/components/button";
 import { Spinner } from "@zoonk/ui/components/spinner";
+import { showErrorToast } from "@zoonk/ui/components/toast";
 import { CheckIcon, CropIcon, SquareDashedMousePointerIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { WHOLE, areaAround, ringWithin, toFrame } from "./areas";
 import { PicturePlace } from "./pick-picture";
 import { PictureCanvas } from "./picture-canvas";
 import { PictureProblemNote } from "./picture-problem";
+import { type ClipCrop } from "./use-lesson-files";
 import { type LessonPictures } from "./use-pictures";
 
 const MIDDLE_RING = { height: 0.08, width: 0.3 };
@@ -20,17 +22,21 @@ type Change = Partial<Pick<ScreenOf<"picture">, "frame" | "ring">>;
 function Tools({
   framing,
   onChange,
+  onCrop,
   onFraming,
   rings,
   screen: { frame, ring },
 }: {
   framing: PictureArea | null;
   onChange: (change: Change) => void;
+  /** Keeps only this part, which takes a clip a moment. */
+  onCrop: (area: PictureArea) => Promise<void>;
   onFraming: (area: PictureArea | null) => void;
   rings: boolean;
   screen: ScreenOf<"picture">;
 }) {
   const t = useExtracted();
+  const [cropping, startCropping] = useTransition();
   const shown = frame ?? WHOLE;
 
   if (framing) {
@@ -38,6 +44,7 @@ function Tools({
       <>
         <Button
           aria-label={t("Cancel")}
+          disabled={cropping}
           onClick={() => onFraming(null)}
           size="icon"
           variant="outline"
@@ -49,14 +56,8 @@ function Tools({
             description: "[button] Keeps the part of the picture someone picked.",
             message: "Done",
           })}
-          onClick={() => {
-            onChange({
-              frame: toFrame(framing),
-              ring: ring && ringWithin({ frame: framing, ring }),
-            });
-
-            onFraming(null);
-          }}
+          busy={cropping}
+          onClick={() => startCropping(() => onCrop(framing))}
           size="icon"
         >
           <CheckIcon aria-hidden="true" />
@@ -110,6 +111,7 @@ function Tools({
 /** A screen's picture, with the ring on what people press and the part of it they see. */
 export function PictureScreen({
   onChange,
+  onCropClip,
   onFiles,
   pictures,
   problem,
@@ -118,6 +120,8 @@ export function PictureScreen({
   teaches,
 }: {
   onChange: (change: Change) => void;
+  /** Whether it worked. */
+  onCropClip: (crop: ClipCrop) => Promise<boolean>;
   onFiles: (files: File[]) => void;
   pictures: LessonPictures;
   problem?: string;
@@ -153,6 +157,21 @@ export function PictureScreen({
     );
   }
 
+  /** A picture is cut once it's published, so until then it can be framed again. */
+  async function crop(area: PictureArea) {
+    const frame = toFrame(area);
+    const ring = screen.ring && ringWithin({ frame: area, ring: screen.ring });
+    const clip = picture?.clip;
+
+    if (!clip || !frame) {
+      onChange({ frame, ring });
+    } else if (!(await onCropClip({ clip, part: frame, ring }))) {
+      showErrorToast(t("This browser can’t cut that video. Try another one, or a screenshot."));
+    }
+
+    setFraming(null);
+  }
+
   return (
     <div className="flex flex-col items-center gap-3">
       <div className="relative flex w-full justify-center">
@@ -168,6 +187,7 @@ export function PictureScreen({
             <Tools
               framing={framing}
               onChange={onChange}
+              onCrop={crop}
               onFraming={setFraming}
               rings={rings}
               screen={screen}
@@ -177,11 +197,6 @@ export function PictureScreen({
       </div>
       {refused && (
         <PictureProblemNote onAgain={() => pictures.sendAgain(screen.id)} problem={refused} />
-      )}
-      {framing && picture.clip && (
-        <p className="text-muted-foreground text-sm">
-          {t("The rest of a clip can still be found. Film without what nobody should see.")}
-        </p>
       )}
     </div>
   );

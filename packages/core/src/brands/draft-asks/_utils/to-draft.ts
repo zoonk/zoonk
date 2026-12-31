@@ -1,4 +1,5 @@
 import { type DraftedArea, type DraftedScreen } from "@zoonk/ai/tasks/brands/drafted-lesson";
+import { toPartArea } from "../../../library/steps/contract/picture-part";
 import { toShownAddress } from "../../lesson-drafts/action-address";
 import { type LessonDraft } from "../../lesson-drafts/draft-contract";
 import { type DraftAskInput } from "../contract";
@@ -26,6 +27,25 @@ function toFrame(area: DraftedArea | null, ring: DraftedArea | null): DraftedAre
   return area;
 }
 
+type Marked = Pick<DraftedScreen, "press"> & { clip?: object | null };
+
+/**
+ * What a screen shows of its picture, and what's pressed on it. Only a clip has a `part`: it's cut to
+ * that as it's taken, since the rest of a clip couldn't be cut off later.
+ */
+export function placeScreen(
+  { clip, press }: Marked,
+  { area, index }: { area: DraftedArea | null; index: number },
+): { frame: DraftedArea | null; part: DraftedArea | null; ring: DraftedArea | null } {
+  // The first screen shows what they'll have at the end, so there's nothing to press on it.
+  const ring = index === 0 ? null : press;
+  const part = toFrame(area, ring);
+
+  return clip && part
+    ? { frame: null, part, ring: ring && toPartArea(ring, part) }
+    : { frame: part, part: null, ring };
+}
+
 /** A lesson our AI wrote, as if someone had made it by hand. */
 export function toDraft({
   area = null,
@@ -38,7 +58,7 @@ export function toDraft({
   area?: DraftedArea | null;
   button: string;
   place: Pick<Place, "language" | "problemId" | "productId" | "title">;
-  screens: readonly (DraftedScreen & { pictureId: string | null })[];
+  screens: readonly (DraftedScreen & Marked & { pictureId: string | null })[];
   title: string;
   /** Where the product lives, for the last button until someone says better. */
   website: string | null;
@@ -49,17 +69,16 @@ export function toDraft({
     language: place.language,
     problemId: place.problemId,
     productId: place.productId,
-    screens: screens.map(({ line, pictureId, press, shows }, index) => {
-      // The first screen shows what they'll have at the end, so there's nothing to press on it.
-      const ring = index === 0 ? null : press;
+    screens: screens.map((screen, index) => {
+      const { frame, ring } = placeScreen(screen, { area, index });
 
       return {
-        alt: shows,
-        frame: toFrame(area, ring),
+        alt: screen.shows,
+        frame,
         id: crypto.randomUUID(),
-        pictureId,
+        pictureId: screen.pictureId,
         ring,
-        text: line,
+        text: screen.line,
         type: "picture",
       };
     }),

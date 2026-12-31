@@ -1,11 +1,16 @@
+import { toPartPixels } from "@zoonk/core/library/steps/contract/picture-part";
+import { type PictureArea } from "@zoonk/core/library/steps/contract/product-screen-schemas";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
+import { drawMoment } from "../recording/draw-moment";
 import { openVideo } from "../recording/open-video";
-import { type ReadPicture, drawPicture, toJpeg } from "./read-picture";
+import { type ReadPicture, toCanvas, toJpeg } from "./read-picture";
 
 export const MAX_CLIP_SECONDS = 10;
 /** A short side a phone draws sharp; more only makes people wait. */
 const MAX_CLIP_EDGE = 1280;
 const CLIP_BITRATE = 2_000_000;
+/** The last frame starts a little before its video ends. */
+const BEFORE_END = 0.1;
 
 export type CutClip = { clip: { durationMs: number; file: Blob }; still: ReadPicture };
 
@@ -23,12 +28,15 @@ function fit({ height, width }: { height: number; width: number }) {
 export async function cutClip({
   end,
   file,
+  part,
   start,
   stillAt,
 }: {
   /** In seconds from the video's start, as are the other two. */
   end: number;
-  file: File;
+  file: Blob;
+  /** All that's kept of its picture. */
+  part?: PictureArea | null;
   start: number;
   stillAt: number;
 }): Promise<CutClip | null> {
@@ -45,10 +53,9 @@ export async function cutClip({
   const target = new BufferTarget();
   const output = new Output({ format: new Mp4OutputFormat({ fastStart: "in-memory" }), target });
 
-  const size = fit({
-    height: await track.getDisplayHeight(),
-    width: await track.getDisplayWidth(),
-  });
+  const whole = { height: await track.getDisplayHeight(), width: await track.getDisplayWidth() };
+  const crop = part ? toPartPixels(part, whole) : undefined;
+  const size = fit(crop ?? whole);
 
   const conversion = await Conversion.init({
     audio: { discard: true },
@@ -58,23 +65,24 @@ export async function cutClip({
     trim: { end, start },
     video: {
       codec: "avc",
-      fit: "contain",
+      crop,
+      fit: "fill",
       forceTranscode: true,
       quality: new Quality({ bitrate: CLIP_BITRATE }),
       ...size,
     },
   });
 
-  const sample = await new VideoSampleSink(track).getSample(stillAt);
+  const at = Math.max(start, Math.min(stillAt, end - BEFORE_END));
+  const sample = await new VideoSampleSink(track).getSample(at);
 
   if (!conversion.isValid || !sample) {
     sample?.close();
     return null;
   }
 
-  const frame = sample.toCanvasImageSource();
-  const canvas = drawPicture(frame, size);
-  sample.close();
+  const canvas = toCanvas(size);
+  drawMoment(sample, { canvas, crop });
 
   const [still] = await Promise.all([toJpeg(canvas), conversion.execute()]);
 

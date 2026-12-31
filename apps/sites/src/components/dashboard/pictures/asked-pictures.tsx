@@ -1,6 +1,12 @@
 "use client";
 
+import { attachPicture } from "@/lib/dashboard/attach-picture";
 import { type getPictureAsk } from "@zoonk/core/brands/attachments/picture-ask";
+import { ClipDrawer } from "@zoonk/editor/page-lesson/clip-drawer";
+import { type CutClip } from "@zoonk/editor/page-lesson/cut-clip";
+import { fileInputProps, useTakeFiles } from "@zoonk/editor/page-lesson/pick-picture";
+import { PictureProblemNote } from "@zoonk/editor/page-lesson/picture-problem";
+import { isVideo, readPicture } from "@zoonk/editor/page-lesson/read-picture";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { FileButton } from "@zoonk/ui/components/file-button";
@@ -8,28 +14,14 @@ import { safeAsync } from "@zoonk/utils/error";
 import { CheckIcon, ImageIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
-import { isClip, sendPicture } from "./send-picture";
 
 type Asked = Extract<Awaited<ReturnType<typeof getPictureAsk>>, { status: "ready" }>["pictures"];
 
-const TYPES = "image/jpeg,image/png,image/webp,video/mp4,video/webm";
-
-type Picked = { file: File; url: string };
+type Picked = { clip: CutClip["clip"] | null; still: File; url: string };
 type Shown = { isMoving: boolean; url: string };
+type Problem = React.ComponentProps<typeof PictureProblemNote>["problem"];
 
-function usePictureProblem() {
-  const t = useExtracted();
-
-  const problems: Partial<Record<string, string>> = {
-    clipTooLong: t("Keep the clip to 10 seconds and 8 MB."),
-    clipUnreadable: t("We couldn’t open that clip. Try an MP4."),
-    limited: t("Your company sent many pictures today. Try again tomorrow."),
-    tooSmall: t("That picture is too small to look sharp. Choose a larger one."),
-    unreadable: t("We couldn’t open that picture. Try a PNG or JPEG."),
-  };
-
-  return (status: string) => problems[status] ?? t("That didn’t work. Try again.");
-}
+type ById<Value> = Partial<Record<string, Value>>;
 
 function Preview({ shown }: { shown: Shown | null }) {
   if (!shown) {
@@ -53,17 +45,27 @@ function Preview({ shown }: { shown: Shown | null }) {
 function AskedPicture({
   asked: { attachment, shows },
   disabled,
+  isSent,
+  onAgain,
   onPick,
   picked,
   problem,
 }: {
   asked: Asked[number];
   disabled: boolean;
+  isSent: boolean;
+  onAgain: () => void;
   onPick: (file: File) => void;
   picked: Picked | undefined;
-  problem: string | undefined;
+  problem: Problem | undefined;
 }) {
   const t = useExtracted();
+
+  const take = useTakeFiles(([file]) => {
+    if (file) {
+      onPick(file);
+    }
+  });
 
   const kept = attachment && {
     isMoving: attachment.clip !== null,
@@ -73,44 +75,46 @@ function AskedPicture({
   return (
     <li className="flex gap-4 py-5 first:pt-0">
       <Preview
-        shown={kept ?? (picked ? { isMoving: isClip(picked.file), url: picked.url } : null)}
+        shown={picked ? { isMoving: picked.clip !== null, url: picked.url } : (kept ?? null)}
       />
       <div className="flex min-w-0 flex-col items-start gap-3">
         <p className="wrap-anywhere">{shows}</p>
-        {attachment ? (
+        {isSent ? (
           <p className="text-muted-foreground flex items-center gap-1.5 text-sm">
             <CheckIcon aria-hidden="true" className="text-success size-4" />
             {t({ description: "Beside a picture their AI already has.", message: "Sent" })}
           </p>
         ) : (
           <FileButton
-            accept={TYPES}
             aria-label={
               picked
                 ? t("Change the picture for “{shows}”", { shows })
                 : t("Choose the picture for “{shows}”", { shows })
             }
             disabled={disabled}
-            onChange={(event) => {
-              const [file] = event.target.files ?? [];
-              event.target.value = "";
-
-              if (file) {
-                onPick(file);
-              }
-            }}
+            {...fileInputProps(take)}
           >
             {picked ? t("Change") : t("Choose")}
           </FileButton>
         )}
-        {problem && (
-          <p className="text-destructive text-sm" role="alert">
-            {problem}
-          </p>
-        )}
+        {problem && !isSent && <PictureProblemNote onAgain={onAgain} problem={problem} />}
       </div>
     </li>
   );
+}
+
+async function sendOne({ clip, id, still }: Picked & { id: string }): Promise<Problem | null> {
+  const { data: answer, error } = await safeAsync(async () => {
+    const read = await readPicture(still);
+    return read && attachPicture({ clip, id, still: read.file });
+  });
+
+  if (error) {
+    return "failed";
+  }
+
+  const status = answer?.status ?? "unreadable";
+  return status === "added" ? null : status;
 }
 
 /**
@@ -119,40 +123,49 @@ function AskedPicture({
  */
 export function AskedPictures({ pictures }: { pictures: Asked }) {
   const t = useExtracted();
-  const say = usePictureProblem();
-  const [picked, setPicked] = useState<Partial<Record<string, Picked>>>({});
-  const [problems, setProblems] = useState<Partial<Record<string, string>>>({});
+  const [picked, setPicked] = useState<ById<Picked>>({});
+  const [problems, setProblems] = useState<ById<Problem>>({});
+  const [sent, setSent] = useState<ReadonlySet<string>>(new Set());
+  /** A video waiting for someone to pick its moment. */
+  const [video, setVideo] = useState<{ file: File; id: string } | null>(null);
   const [sending, startTransition] = useTransition();
 
-  const missing = pictures.filter(({ attachment }) => attachment === null);
+  const missing = pictures.filter(({ attachment, id }) => attachment === null && !sent.has(id));
 
   const waiting = missing.flatMap(({ id }) => {
-    const file = picked[id]?.file;
-    return file ? [{ file, id }] : [];
+    const one = picked[id];
+    return one ? [{ ...one, id }] : [];
   });
 
-  function pick(id: string, file: File) {
+  function put(id: string, { clip, still }: Omit<Picked, "url">) {
     const old = picked[id];
 
     if (old) {
       URL.revokeObjectURL(old.url);
     }
 
-    setPicked({ ...picked, [id]: { file, url: URL.createObjectURL(file) } });
+    setPicked({ ...picked, [id]: { clip, still, url: URL.createObjectURL(clip?.file ?? still) } });
     setProblems({ ...problems, [id]: undefined });
   }
 
   /** Each on its own, so one that can't be used keeps none of the others back. */
-  async function sendOne({ file, id }: { file: File; id: string }) {
-    const { data: answer } = await safeAsync(() => sendPicture({ file, id }));
-    const status = answer?.status ?? "failed";
-    return status === "added" ? {} : { [id]: say(status) };
-  }
-
-  function send() {
+  function send(ones: readonly (Picked & { id: string })[]) {
     startTransition(async () => {
-      const { data } = await safeAsync(() => Promise.all(waiting.map((one) => sendOne(one))));
-      setProblems(Object.fromEntries((data ?? []).flatMap((one) => Object.entries(one))));
+      const { data } = await safeAsync(() =>
+        Promise.all(ones.map(async (one) => ({ id: one.id, problem: await sendOne(one) }))),
+      );
+
+      const answers = data ?? [];
+
+      setProblems((current) => ({
+        ...current,
+        ...Object.fromEntries(answers.map(({ id, problem }) => [id, problem ?? undefined])),
+      }));
+
+      setSent(
+        (current) =>
+          new Set([...current, ...answers.flatMap(({ id, problem }) => (problem ? [] : [id]))]),
+      );
     });
   }
 
@@ -163,19 +176,40 @@ export function AskedPictures({ pictures }: { pictures: Asked }) {
           <AskedPicture
             asked={asked}
             disabled={sending}
+            isSent={asked.attachment !== null || sent.has(asked.id)}
             key={asked.id}
-            onPick={(file) => pick(asked.id, file)}
+            onAgain={() => send(waiting.filter(({ id }) => id === asked.id))}
+            onPick={(file) =>
+              isVideo(file)
+                ? setVideo({ file, id: asked.id })
+                : put(asked.id, { clip: null, still: file })
+            }
             picked={picked[asked.id]}
             problem={problems[asked.id]}
           />
         ))}
       </ul>
+      {video && (
+        <ClipDrawer
+          file={video.file}
+          onClose={() => setVideo(null)}
+          onCut={({ clip, still }) => {
+            put(video.id, { clip, still: still.file });
+            setVideo(null);
+          }}
+        />
+      )}
       {missing.length === 0 ? (
         <p role="status">{t("Your AI has them all. Tell it you’re done.")}</p>
       ) : (
         <BottomBar>
           <BottomBarActions>
-            <Button busy={sending} disabled={waiting.length === 0} onClick={send} size="xl">
+            <Button
+              busy={sending}
+              disabled={waiting.length === 0}
+              onClick={() => send(waiting)}
+              size="xl"
+            >
               {t("{count, plural, =0 {Send} one {Send # picture} other {Send # pictures}}", {
                 count: waiting.length,
               })}

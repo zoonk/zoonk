@@ -978,6 +978,7 @@ msgid "End of the clip"
 msgstr "クリップの終了位置"
 
 #: src/page-lesson/clip-drawer.tsx
+#: src/page-lesson/picture-screen.tsx
 msgctxt "u4CfXk"
 msgid "This browser can’t cut that video. Try another one, or a screenshot."
 msgstr "このブラウザではその動画を切り取れません。別の動画かスクリーンショットをお試しください。"
@@ -1223,11 +1224,6 @@ msgstr "切り抜き"
 msgctxt "78q8bF"
 msgid "Add a photo, screenshot or clip"
 msgstr "写真、スクリーンショット、動画を追加"
-
-#: src/page-lesson/picture-screen.tsx
-msgctxt "AEi2r8"
-msgid "The rest of a clip can still be found. Film without what nobody should see."
-msgstr "動画の残りの部分はあとから確認できます。見せてはいけないものが映らないように撮影してください。"
 
 #. Example of the line over a chart in a lesson that sells an invoicing product.
 #: src/page-lesson/screen-editor.tsx

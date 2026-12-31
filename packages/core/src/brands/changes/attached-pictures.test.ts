@@ -1,5 +1,6 @@
 import { db, eq, tables } from "@zoonk/db";
 import { revalidateTag } from "next/cache";
+import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
 import { signBrandChanges, signInAs, signInWithPasskey } from "../../_test-utils/brand-member";
 import { logInCommandLine, sendNoToken } from "../../_test-utils/brand-tool";
@@ -15,14 +16,16 @@ import { undoBrandChanges } from "./publish-brand-changes";
 
 vi.mock("@vercel/blob");
 
-/** The company's AI sends a picture that moves, through its own login. */
-async function attach({ organizationId, owner }: CompanyWorld) {
+/** The company's AI sends a picture that moves, unless it's `still`, through its own login. */
+async function attach({ organizationId, owner }: CompanyWorld, { still = false } = {}) {
   await logInCommandLine(owner);
 
-  const { blobs, sent } = sendFiles(organizationId, {
-    clip: await clipOf(2),
+  const files: Record<string, Uint8Array> = {
     picture: await shot(),
-  });
+    ...(!still && { clip: await clipOf(2) }),
+  };
+
+  const { blobs, sent } = sendFiles(organizationId, files);
 
   const added = await addAttachment({ input: sent, organizationId });
   sendNoToken();
@@ -36,7 +39,13 @@ async function attach({ organizationId, owner }: CompanyWorld) {
   return { blobs, id, url: row?.url ?? "" };
 }
 
-async function suggest({ lessonId, organizationId, owner }: CompanyWorld, id: string) {
+const HALF = { height: 0.5, width: 0.5, x: 0.5, y: 0.25 };
+
+async function suggest(
+  { lessonId, organizationId, owner }: CompanyWorld,
+  id: string,
+  frame?: typeof HALF,
+) {
   await logInCommandLine(owner);
 
   const steps = await db.query.steps.findMany({
@@ -58,6 +67,7 @@ async function suggest({ lessonId, organizationId, owner }: CompanyWorld, id: st
                   {
                     attachment: { alt: "The invoice, sent", id },
                     content: {
+                      ...(frame && { frame }),
                       ring: { height: 0.1, width: 0.2, x: 0.5, y: 0.5 },
                       text: "Press **Send**.",
                     },
@@ -78,8 +88,8 @@ async function suggest({ lessonId, organizationId, owner }: CompanyWorld, id: st
   return result;
 }
 
-async function suggested(world: CompanyWorld, id: string): Promise<string> {
-  const result = await suggest(world, id);
+async function suggested(world: CompanyWorld, id: string, frame?: typeof HALF): Promise<string> {
+  const result = await suggest(world, id, frame);
 
   if (result.status !== "proposed") {
     throw new Error(`Expected a proposal, got ${JSON.stringify(result)}`);
@@ -150,6 +160,58 @@ describe("a real picture a company's AI puts on a screen", () => {
         where: { lessonId: world.lessonId, mediaAssetId: id, ...CURRENT_STEPS },
       }),
     ).resolves.toBeUndefined();
+  });
+
+  it("shows whoever approves it, and everyone after, only the part it was cropped to", async () => {
+    const world = await companyWorld();
+    const { blobs, id } = await attach(world, { still: true });
+    const batchId = await suggested(world, id, HALF);
+    await signInAs(world.owner);
+    const review = await getBrandChangeReview({ batchId });
+
+    expect(review).toMatchObject({
+      changes: [
+        {
+          items: [
+            {
+              picture: {
+                after: {
+                  frame: null,
+                  height: 400,
+                  ring: { height: 0.2, width: 0.4, x: 0, y: 0.5 },
+                  width: 500,
+                },
+              },
+            },
+          ],
+        },
+      ],
+    });
+
+    await approve(world, batchId);
+
+    const step = await db.query.steps.findFirst({
+      orderBy: { position: "desc" },
+      where: { lessonId: world.lessonId, ...CURRENT_STEPS },
+      with: { mediaAsset: true },
+    });
+
+    await expect(
+      sharp(blobs.get(step?.mediaAsset?.url ?? "")?.bytes).metadata(),
+    ).resolves.toMatchObject({ height: 400, width: 500 });
+
+    // The whole picture is still the team's own, for another lesson.
+    await expect(db.query.mediaAssets.findFirst({ where: { id } })).resolves.toBeUndefined();
+  });
+
+  it("refuses a clip cropped only in how it's shown, since anyone could find the rest", async () => {
+    const world = await companyWorld();
+    const { id } = await attach(world);
+
+    await expect(suggest(world, id, HALF)).resolves.toMatchObject({
+      message: expect.stringContaining("Crop the clip itself"),
+      status: "invalid",
+    });
   });
 
   it("waits for one suggestion at a time, and never on someone else's", async () => {

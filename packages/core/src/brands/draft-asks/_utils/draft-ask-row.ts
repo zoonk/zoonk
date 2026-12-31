@@ -2,6 +2,7 @@ import "server-only";
 import { type BrandDraftAsk, type TransactionClient, asc, db, desc } from "@zoonk/db";
 import { type DraftAsk, type DraftAskInput, draftAskInputSchema } from "../contract";
 import { type RecordedSteps, recordedStepsSchema } from "./recorded-steps";
+import { placeScreen } from "./to-draft";
 
 export type AskRow = Omit<BrandDraftAsk, "input" | "steps"> & {
   input: DraftAskInput;
@@ -67,7 +68,11 @@ export function toDraftAsk({
     createdAt,
     cuts:
       state === "cutting" && steps
-        ? steps.screens.map(({ clip, still }) => ({ clip, still }))
+        ? steps.screens.map((screen, index) => ({
+            clip: screen.clip,
+            part: placeScreen(screen, { area: steps.area, index }).part,
+            still: screen.still,
+          }))
         : null,
     draftId,
     id,

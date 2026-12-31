@@ -978,6 +978,7 @@ msgid "End of the clip"
 msgstr "Fim do clipe"
 
 #: src/page-lesson/clip-drawer.tsx
+#: src/page-lesson/picture-screen.tsx
 msgctxt "u4CfXk"
 msgid "This browser can’t cut that video. Try another one, or a screenshot."
 msgstr "Este navegador não consegue cortar esse vídeo. Tente outro ou use uma captura de tela."
@@ -1223,11 +1224,6 @@ msgstr "Recortar"
 msgctxt "78q8bF"
 msgid "Add a photo, screenshot or clip"
 msgstr "Adicione uma foto, captura de tela ou vídeo"
-
-#: src/page-lesson/picture-screen.tsx
-msgctxt "AEi2r8"
-msgid "The rest of a clip can still be found. Film without what nobody should see."
-msgstr "Ainda dá para encontrar o resto do vídeo. Grave sem mostrar o que ninguém deve ver."
 
 #. Example of the line over a chart in a lesson that sells an invoicing product.
 #: src/page-lesson/screen-editor.tsx

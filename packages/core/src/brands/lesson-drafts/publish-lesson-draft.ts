@@ -6,7 +6,6 @@ import { type BrandActor, getBrandActor } from "../_utils/brand-actor";
 import { type PublishAnswer, toPublishAnswer } from "../changes/publish-answer";
 import { publishBrandChanges } from "../changes/publish-brand-changes";
 import { findTranslated } from "../draft-asks/_utils/find-translated";
-import { cutPictures } from "./_utils/cut-pictures";
 import { toLessonEdits, toNewLesson } from "./_utils/draft-changes";
 import { toDraftRequestKey } from "./_utils/draft-request-key";
 import { type SavedDraft, findDraft } from "./_utils/find-draft";
@@ -103,14 +102,8 @@ type DraftAnswer = PublishAnswer & { lessonId?: string };
 
 async function publishNew(actor: BrandActor, saved: SavedDraft): Promise<DraftAnswer> {
   const { organizationId } = actor;
-  const draft = await cutPictures(saved.draft, actor);
-
-  if (!draft) {
-    return { status: "invalid" };
-  }
-
   const originalId = await findTranslated({ draftId: saved.id, organizationId });
-  const answer = await publish(actor, { changes: [toNewLesson(draft, originalId)], saved });
+  const answer = await publish(actor, { changes: [toNewLesson(saved.draft, originalId)], saved });
   const lessonId = "batchId" in answer ? await findMade(answer.batchId) : null;
   return { ...answer, ...(lessonId && { lessonId }) };
 }
@@ -125,17 +118,11 @@ async function publishEdits(
     return { status: "notFound" };
   }
 
-  const joined = overLive(saved, lesson);
-
-  if (!joined) {
-    await moveOnto(saved, lesson);
-    return { status: "changed" };
-  }
-
-  const draft = await cutPictures(joined, actor);
+  const draft = overLive(saved, lesson);
 
   if (!draft) {
-    return { status: "invalid" };
+    await moveOnto(saved, lesson);
+    return { status: "changed" };
   }
 
   const changes = toLessonEdits({ draft, lesson });

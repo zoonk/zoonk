@@ -968,7 +968,6 @@ msgstr "Still open. Learners use their own Zoonk plan."
 #: src/components/dashboard/lessons/drafted/open-draft-asks.tsx
 #: src/components/dashboard/lessons/lesson-menu.tsx
 #: src/components/dashboard/lessons/new-lesson.tsx
-#: src/components/dashboard/pictures/asked-pictures.tsx
 #: src/components/dashboard/settings/disconnect-tool.tsx
 #: src/components/dashboard/use-brand-action.ts
 msgctxt "IlMuZH"
@@ -2696,13 +2695,11 @@ msgid "{done} of {total} lessons"
 msgstr "{done} of {total} lessons"
 
 #: src/components/dashboard/picture-field.tsx
-#: src/components/dashboard/pictures/asked-pictures.tsx
 msgctxt "iWjB4g"
 msgid "That picture is too small to look sharp. Choose a larger one."
 msgstr "That picture is too small to look sharp. Choose a larger one."
 
 #: src/components/dashboard/picture-field.tsx
-#: src/components/dashboard/pictures/asked-pictures.tsx
 msgctxt "G2pojt"
 msgid "We couldn’t open that picture. Try a PNG or JPEG."
 msgstr "We couldn’t open that picture. Try a PNG or JPEG."
@@ -2711,21 +2708,6 @@ msgstr "We couldn’t open that picture. Try a PNG or JPEG."
 msgctxt "gnPmty"
 msgid "That picture is over 4 MB. Choose a smaller one."
 msgstr "That picture is over 4 MB. Choose a smaller one."
-
-#: src/components/dashboard/pictures/asked-pictures.tsx
-msgctxt "SKcwv_"
-msgid "Keep the clip to 10 seconds and 8 MB."
-msgstr "Keep the clip to 10 seconds and 8 MB."
-
-#: src/components/dashboard/pictures/asked-pictures.tsx
-msgctxt "s-jBnt"
-msgid "We couldn’t open that clip. Try an MP4."
-msgstr "We couldn’t open that clip. Try an MP4."
-
-#: src/components/dashboard/pictures/asked-pictures.tsx
-msgctxt "W0YVqt"
-msgid "Your company sent many pictures today. Try again tomorrow."
-msgstr "Your company sent many pictures today. Try again tomorrow."
 
 #. Beside a picture their AI already has.
 #: src/components/dashboard/pictures/asked-pictures.tsx

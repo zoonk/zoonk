@@ -5,7 +5,7 @@ import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { describe, expect, it, vi } from "vitest";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { readOwnFile } from "../../files/read-own-file";
-import { clipOf, sendFiles, shot } from "./_test-utils/attachment-files";
+import { clipOf, playingOnly, sendFiles, shot } from "./_test-utils/attachment-files";
 import { addAttachment, createAttachmentUpload } from "./add-attachment";
 import { deleteExpiredAttachments } from "./delete-expired-attachments";
 
@@ -137,6 +137,26 @@ describe(addAttachment, () => {
     await expect(addAttachment({ input: sent, organizationId })).resolves.toStrictEqual({
       status: "invalid",
     });
+  });
+});
+
+describe("a clip someone cut before sending it", () => {
+  it("is refused while what they cut is still inside, and kept once it isn't", async () => {
+    const { organizationId, user } = await company();
+    await signInAs(user);
+    const picture = await shot();
+
+    const add = async (clip: Uint8Array) =>
+      addAttachment({ input: sendFiles(organizationId, { clip, picture }).sent, organizationId });
+
+    const start = await clipOf(5, { cut: 2 });
+    const middle = await clipOf(5, { cut: 0.5 });
+
+    await expect(add(start)).resolves.toStrictEqual({ status: "clipTrimmed" });
+
+    await expect(add(playingOnly(2, middle))).resolves.toStrictEqual({ status: "clipTrimmed" });
+
+    await expect(add(await clipOf(3))).resolves.toMatchObject({ status: "added" });
   });
 });
 

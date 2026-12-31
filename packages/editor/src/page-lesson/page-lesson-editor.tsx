@@ -153,6 +153,7 @@ function CurrentScreen({ maker, onEnter }: { maker: MakerState; onEnter: () => v
   return (
     screen && (
       <ScreenEditor
+        onCropClip={(crop) => files.cropClip(screen.id, crop)}
         onEnter={onEnter}
         onFiles={(more) => files.take(more, { place: screen.id })}
         onOptionFiles={(optionId, more) => files.take(more, { place: optionId })}

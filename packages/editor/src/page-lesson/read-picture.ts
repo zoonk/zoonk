@@ -28,12 +28,14 @@ export async function toJpeg(canvas: OffscreenCanvas): Promise<File> {
   return new File([blob], "picture.jpg", { type: "image/jpeg" });
 }
 
-export function drawPicture(
-  source: CanvasImageSource,
-  { height, width }: { height: number; width: number },
-): OffscreenCanvas {
+/** Somewhere to draw a picture of this shape, no larger than a lesson draws one. */
+export function toCanvas({ height, width }: { height: number; width: number }): OffscreenCanvas {
   const scale = Math.min(1, MAX_EDGE / Math.max(height, width));
-  const canvas = new OffscreenCanvas(Math.round(width * scale), Math.round(height * scale));
+  return new OffscreenCanvas(Math.round(width * scale), Math.round(height * scale));
+}
+
+function drawPicture(source: ImageBitmap): OffscreenCanvas {
+  const canvas = toCanvas(source);
   const context = canvas.getContext("2d");
 
   if (context) {
@@ -67,7 +69,7 @@ export async function readPicture(file: File): Promise<ReadPicture | null> {
     return { file, height, width };
   }
 
-  const canvas = drawPicture(bitmap, bitmap);
+  const canvas = drawPicture(bitmap);
   bitmap.close();
   return { file: await toJpeg(canvas), height: canvas.height, width: canvas.width };
 }

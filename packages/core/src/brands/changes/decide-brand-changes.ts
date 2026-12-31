@@ -14,9 +14,9 @@ import { type ContentFixOutcome, readOutcomes } from "../../content-fixes/_utils
 import { ofScope } from "../../content-fixes/_utils/fix-scope";
 import { withoutTeamOnly } from "../../content-fixes/_utils/team-only-batches";
 import { type BrandActor, type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
+import { companyScope } from "./_utils/change-scope";
 import { logBrandChange } from "./_utils/log-change";
 import { lacksPlanForTool, toFixes } from "./_utils/plan-needed";
-import { companyScope } from "./_utils/submit-changes";
 
 type Decided = { fixes: ContentFixOutcome[]; status: "decided" };
 

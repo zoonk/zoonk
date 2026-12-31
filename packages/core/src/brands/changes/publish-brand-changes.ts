@@ -12,13 +12,13 @@ import {
 } from "../_utils/brand-actor";
 import { isCompanyFull } from "../billing/full-bills";
 import { holdsRole } from "../team/roles";
+import { authorScope } from "./_utils/change-scope";
 import { logBrandChange } from "./_utils/log-change";
 import { lacksPlan, toFixes } from "./_utils/plan-needed";
 import {
   type EditedField,
   type SeenField,
   type SubmitRefusal,
-  authorScope,
   findChangedSince,
   needsAdmin,
   readChanges,

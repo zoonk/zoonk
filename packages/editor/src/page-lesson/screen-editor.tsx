@@ -12,6 +12,7 @@ import { CompareScreen } from "./compare-screen";
 import { LineField } from "./line-field";
 import { PictureScreen } from "./picture-screen";
 import { TryScreen } from "./try-screen";
+import { type ClipCrop } from "./use-lesson-files";
 import { type LessonPictures } from "./use-pictures";
 import { type Tell } from "./use-problems";
 import { type WrittenDraft } from "./use-saved-draft";
@@ -79,6 +80,7 @@ function PictureEditor({
   draft: { kind, language, screens },
   edit,
   line,
+  onCropClip,
   onFiles,
   pictures,
   screen,
@@ -87,6 +89,7 @@ function PictureEditor({
   draft: LessonDraft;
   edit: Edit;
   line: LineProps;
+  onCropClip: (crop: ClipCrop) => Promise<boolean>;
   onFiles: (files: File[]) => void;
   pictures: LessonPictures;
   screen: ScreenOf<"picture">;
@@ -110,6 +113,7 @@ function PictureEditor({
       <PictureScreen
         key={screen.id}
         onChange={change}
+        onCropClip={onCropClip}
         onFiles={onFiles}
         pictures={pictures}
         problem={tell("picture")}
@@ -199,6 +203,7 @@ function WordedEditor({
 
 /** One screen of the lesson, open to change. */
 export function ScreenEditor({
+  onCropClip,
   onEnter,
   onFiles,
   onOptionFiles,
@@ -208,6 +213,7 @@ export function ScreenEditor({
   tools,
   written: { draft, editScreen, theirsAt },
 }: {
+  onCropClip: (crop: ClipCrop) => Promise<boolean>;
   onEnter: () => void;
   onFiles: (files: File[]) => void;
   onOptionFiles: (optionId: string, files: File[]) => void;
@@ -235,6 +241,7 @@ export function ScreenEditor({
           draft={draft}
           edit={edit}
           line={line}
+          onCropClip={onCropClip}
           onFiles={onFiles}
           pictures={pictures}
           screen={screen}

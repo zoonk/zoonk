@@ -1,11 +1,16 @@
 "use client";
 
 import {
+  type DraftPicture,
   type DraftScreen,
   type LessonDraft,
 } from "@zoonk/core/brands/lesson-drafts/draft-contract";
+import { toPartArea } from "@zoonk/core/library/steps/contract/picture-part";
+import { type PictureArea } from "@zoonk/core/library/steps/contract/product-screen-schemas";
+import { MS_PER_SECOND } from "@zoonk/utils/date";
+import { safeAsync } from "@zoonk/utils/error";
 import { useState } from "react";
-import { type CutClip } from "./cut-clip";
+import { type CutClip, cutClip } from "./cut-clip";
 import { newPicture, placeScreens } from "./new-screen";
 import { isVideo } from "./read-picture";
 import { type LessonPictures } from "./use-pictures";
@@ -15,6 +20,13 @@ import { type WrittenDraft } from "./use-saved-draft";
 type Waiting = { file: File; place: string };
 
 export type FileTarget = { after: string | null } | { place: string };
+
+/** What's kept of a clip, and what's ringed on it, both as shares of the clip as it was. */
+export type ClipCrop = {
+  clip: NonNullable<DraftPicture["clip"]>;
+  part: PictureArea;
+  ring: PictureArea | null;
+};
 
 /** Puts a picture in a draft at a screen or at an answer, wherever that is by now. */
 export function putPicture(
@@ -51,6 +63,18 @@ function emptyPlace(draft: LessonDraft, place: string): LessonDraft {
   );
 
   return putPicture({ ...draft, screens }, { pictureId: null, place });
+}
+
+function putRing(
+  draft: LessonDraft,
+  { place, ring }: { place: string; ring: PictureArea },
+): LessonDraft {
+  return {
+    ...draft,
+    screens: draft.screens.map((screen) =>
+      screen.type === "picture" && screen.id === place ? { ...screen, ring } : screen,
+    ),
+  };
 }
 
 /**
@@ -122,7 +146,30 @@ export function useLessonFiles({
 
   const next = () => setWaiting((current) => current.slice(1));
 
+  /** Whether it worked: the clip is cut again on this device, so what's cropped out goes nowhere. */
+  async function cropClip(place: string, { clip, part, ring }: ClipCrop): Promise<boolean> {
+    const end = clip.durationMs / MS_PER_SECOND;
+
+    const { data: cut } = await safeAsync(async () => {
+      const answer = await fetch(clip.url);
+      return cutClip({ end, file: await answer.blob(), part, start: 0, stillAt: end });
+    });
+
+    if (!cut) {
+      return false;
+    }
+
+    send(place, { clip: cut.clip, file: cut.still.file });
+
+    if (ring) {
+      update((now) => putRing(now, { place, ring: toPartArea(ring, part) }));
+    }
+
+    return true;
+  }
+
   return {
+    cropClip,
     take,
     /** The video whose moment is being picked, and what comes of it. */
     video: waiting[0] && {

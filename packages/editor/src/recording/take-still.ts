@@ -1,4 +1,5 @@
-import { drawPicture, toJpeg } from "../page-lesson/read-picture";
+import { toCanvas, toJpeg } from "../page-lesson/read-picture";
+import { drawMoment } from "./draw-moment";
 import { openVideo } from "./open-video";
 
 /** A frame can be asked for a moment past the last one a recording has. */
@@ -21,11 +22,7 @@ export async function takeStill({ at, file }: { at: number; file: Blob }): Promi
     return null;
   }
 
-  const canvas = drawPicture(sample.toCanvasImageSource(), {
-    height: sample.displayHeight,
-    width: sample.displayWidth,
-  });
-
-  sample.close();
+  const canvas = toCanvas({ height: sample.displayHeight, width: sample.displayWidth });
+  drawMoment(sample, { canvas });
   return await toJpeg(canvas);
 }
