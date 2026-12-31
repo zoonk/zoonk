@@ -832,6 +832,12 @@ msgctxt "limits.Cr7jPy"
 msgid "Back on {date}"
 msgstr "{date}にまた使える"
 
+#. On a row of lessons, beside their cells: how many the learner has left, as in “2 left”.
+#: src/_components/limit-row-words.ts
+msgctxt "4JBtJN"
+msgid "{count, plural, one {# left} other {# left}}"
+msgstr "{count, plural, other {残り#}}"
+
 #. [quota-label] On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back.
 #: src/_components/limit-row-words.ts
 msgctxt "limits.6klpOH"
@@ -5041,12 +5047,6 @@ msgstr "結果を追加"
 msgctxt "t9hafN"
 msgid "Keep studying"
 msgstr "学習を続ける"
-
-#. On Learn's row of free lessons, beside their cells: how many are left, as in “2 left”.
-#: src/home/home-list.tsx
-msgctxt "4JBtJN"
-msgid "{count, plural, one {# left} other {# left}}"
-msgstr "{count, plural, other {残り#}}"
 
 #: src/home/home-list.tsx
 msgctxt "AFQMLq"
