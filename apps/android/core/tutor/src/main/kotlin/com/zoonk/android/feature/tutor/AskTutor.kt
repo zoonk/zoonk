@@ -98,4 +98,5 @@ fun TutorAskButton(
     }
 }
 
-private val ASK_ICON_SIZE = 24.dp
+/** The symbol keeps more room around its bubble than the web's icon, so it takes 28dp to look as large as its 24px. */
+private val ASK_ICON_SIZE = 28.dp
