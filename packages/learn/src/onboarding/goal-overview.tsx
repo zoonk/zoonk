@@ -3,7 +3,14 @@
 import { type GoalView } from "@zoonk/core/goals/goal-contract";
 import { type InstrumentChoice } from "@zoonk/core/goals/instrument-choice-contract";
 import { type OnboardingGuide } from "@zoonk/core/view-models/onboarding/onboarding-guide-contract";
-import { ClockIcon, MapIcon, PlayIcon, SlidersHorizontalIcon, TargetIcon } from "lucide-react";
+import {
+  BookOpenIcon,
+  ClockIcon,
+  MapIcon,
+  PlayIcon,
+  SlidersHorizontalIcon,
+  TargetIcon,
+} from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { PageSectionTitle } from "../_components/page";
@@ -36,9 +43,13 @@ function hasNoWait({ lesson }: OnboardingGuide): boolean {
 function useLessonRow(guide: OnboardingGuide): Pick<GuideStepRow, "detail" | "icon"> {
   const t = useExtracted();
   const formatDuration = useFormatDuration();
-  const { preparationMinutes, state, title } = guide.lesson;
+  const { hold, preparationMinutes, state, title } = guide.lesson;
 
-  if (hasNoWait(guide) || state === "done") {
+  if (hold) {
+    return { detail: title, icon: BookOpenIcon };
+  }
+
+  if (state === "ready" || state === "done") {
     return { detail: title, icon: PlayIcon };
   }
 

@@ -10,7 +10,7 @@ import { type SourceReadStatus } from "@zoonk/core/library/sources/source-contra
 import { type LessonVisual } from "@zoonk/core/library/steps/contract/step-contract";
 import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
-import { type HeldStart } from "@zoonk/core/sessions/next-hold-contract";
+import { type LessonOneHeld } from "@zoonk/core/sessions/next-hold-contract";
 import { type GoalNext } from "@zoonk/core/stops/goal-next-contract";
 import {
   type GoalUnderstandingInput,
@@ -220,7 +220,7 @@ export type PlanOutcome = (RevealedPlan & { status: "ready" }) | { status: "fail
 export type OnboardingActions = {
   readFirstLesson: (
     goalId: string,
-  ) => Promise<Pick<OnboardingView, "firstLesson" | "required"> & { hold: HeldStart | null }>;
+  ) => Promise<Pick<OnboardingView, "firstLesson" | "required"> & { hold: LessonOneHeld | null }>;
   /** `tailor` goes on with every question left, also once lesson 1 was started. */
   answer: (input: {
     goalId: string;

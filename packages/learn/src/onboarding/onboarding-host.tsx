@@ -5,7 +5,14 @@ import { type PressGuard } from "../_utils/use-press-guard";
 
 type OnboardingHost =
   | { backHref: string; barEnd: ReactNode; kind: "page" }
-  | { header: ReactNode; keepsTitle: boolean; kind: "section"; leads: boolean; titled: boolean }
+  | {
+      header: ReactNode;
+      isVisitor: boolean;
+      keepsTitle: boolean;
+      kind: "section";
+      leads: boolean;
+      titled: boolean;
+    }
   | { backHref: string; kind: "task" };
 
 const OnboardingHostContext = createContext<OnboardingHost | null>(null);
@@ -30,23 +37,28 @@ export function OnboardingPage({
  * `leads` makes the screen the page's subject, as the plan's reveal is on Learn and All stages: its
  * actions pin to the bottom, as on a page of its own, and its title is the page's unless the header
  * holds one (`titled`). `keepsTitle` names the goal box under a header that has a titled section of
- * its own; anywhere else the box's own words are enough.
+ * its own; anywhere else the box's own words are enough. Under it, `isVisitor` says they can start
+ * without an account: a guest already has, and may have used what one can.
  */
 export function OnboardingEmbedded({
   children,
   header,
+  isVisitor = false,
   keepsTitle = false,
   leads = false,
   titled = false,
 }: {
   children: ReactNode;
   header: ReactNode;
+  isVisitor?: boolean;
   keepsTitle?: boolean;
   leads?: boolean;
   titled?: boolean;
 }) {
   return (
-    <OnboardingHostContext value={{ header, keepsTitle, kind: "section", leads, titled }}>
+    <OnboardingHostContext
+      value={{ header, isVisitor, keepsTitle, kind: "section", leads, titled }}
+    >
       {children}
     </OnboardingHostContext>
   );

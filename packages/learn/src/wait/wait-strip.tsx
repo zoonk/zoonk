@@ -230,7 +230,7 @@ export function HeldStrip({ children, title }: { children: ReactNode; title: str
     <WaitPanel>
       <div className={LINE_CLASS}>
         <span aria-hidden="true" className={cn(MARK_CLASS, "bg-muted text-muted-foreground")}>
-          <PlayIcon />
+          <BookOpenIcon />
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="text-sm font-medium wrap-break-word">{title}</span>

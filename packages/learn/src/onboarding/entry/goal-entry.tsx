@@ -37,7 +37,6 @@ export function GoalEntry({
   error,
   fromSharedPlan = false,
   goal,
-  hasAccount,
   material,
   sending = false,
   signUpHref,
@@ -46,7 +45,6 @@ export function GoalEntry({
   error: GoalError | null;
   fromSharedPlan?: boolean;
   goal: ReturnType<typeof useGoalFieldAction>;
-  hasAccount: boolean;
   material?: GoalEntryMaterial;
   /** Sent, and waiting for material still being added before it goes. */
   sending?: boolean;
@@ -96,7 +94,9 @@ export function GoalEntry({
         {notices}
       </div>
 
-      {section && !hasAccount && !asksAccount && <FreeStartNote className="min-[72rem]:hidden" />}
+      {section && host.isVisitor && !asksAccount && (
+        <FreeStartNote className="min-[72rem]:hidden" />
+      )}
 
       <GoalErrorAlert error={error} signUpHref={signUpHref} />
 

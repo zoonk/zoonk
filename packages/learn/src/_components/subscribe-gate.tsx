@@ -161,7 +161,13 @@ export function SignUpMainLink({
   const routes = useLearnRoutes();
 
   return (
-    <EnterLink href={href ?? routes.signUp} link={DocumentLink} onClick={onClick} size={size}>
+    <EnterLink
+      data-sign-up=""
+      href={href ?? routes.signUp}
+      link={DocumentLink}
+      onClick={onClick}
+      size={size}
+    >
       {t("Create a free account")}
     </EnterLink>
   );

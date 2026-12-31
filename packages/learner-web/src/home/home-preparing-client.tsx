@@ -55,6 +55,7 @@ export function HomePreparingClient({
       lessonHref={(lessonId) => getGoalLessonHref({ lessonId, place: { goalId, home: true } })}
       lessonLimit={lesson.limit}
       onRefresh={refresh}
+      playsReady={read.hold?.playsReady ?? false}
       run={lesson.run ?? generation}
     />
   );

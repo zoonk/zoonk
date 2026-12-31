@@ -1,6 +1,6 @@
 "use client";
 
-import { type HeldStart } from "@zoonk/core/sessions/next-hold-contract";
+import { type LessonOneHeld } from "@zoonk/core/sessions/next-hold-contract";
 import {
   type OnboardingFirstLesson,
   type OnboardingStep,
@@ -17,7 +17,7 @@ export type FirstLessonRead = {
   firstLesson: OnboardingFirstLesson | null;
   generationId: string | null;
   goalId: string;
-  hold: HeldStart | null;
+  hold: LessonOneHeld | null;
 };
 
 /**

@@ -70,6 +70,7 @@ export function StartClient({
   goalLimit,
   header,
   initialDraft,
+  isVisitor = false,
   keepsTitle = false,
   learnerBuddy,
   needsAccount,
@@ -86,6 +87,8 @@ export function StartClient({
   goalLimit: GoalLimit | null;
   header?: React.ReactNode;
   initialDraft: OnboardingDraftView | null;
+  /** Read with the page, so its first render already knows. */
+  isVisitor?: boolean;
   /** `header` has a titled section of its own, so the box's title keeps it apart from it. */
   keepsTitle?: boolean;
   /** Read with the page, so its first render already draws the learner's own buddy. */
@@ -171,7 +174,7 @@ export function StartClient({
   );
 
   return embedded ? (
-    <OnboardingEmbedded header={header} keepsTitle={keepsTitle}>
+    <OnboardingEmbedded header={header} isVisitor={isVisitor} keepsTitle={keepsTitle}>
       {flow}
     </OnboardingEmbedded>
   ) : (

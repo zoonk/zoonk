@@ -42,7 +42,7 @@ function LessonOneCover({ href, lesson }: { href: string | null; lesson: Generat
 
 /**
  * A plan still being made: its first lesson is the cover, with the wait under it until it can start.
- * One a limit holds has nothing to wait for, so its cover says the way on.
+ * One a limit holds has nothing to wait for, so its cover has the way on, over the lessons still open.
  */
 export function HomePreparing({
   banner = null,
@@ -51,6 +51,7 @@ export function HomePreparing({
   lessonHref,
   lessonLimit,
   onRefresh,
+  playsReady,
   run,
 }: {
   banner?: React.ReactNode;
@@ -59,6 +60,8 @@ export function HomePreparing({
   lessonHref: (lessonId: string) => string;
   lessonLimit: LessonLimit | null;
   onRefresh: () => void;
+  /** Whether the lessons that are ready are still theirs to play while a limit holds this one. */
+  playsReady: boolean;
   run: GenerationRun;
 }) {
   const t = useExtracted();
@@ -116,7 +119,7 @@ export function HomePreparing({
         )}
       </div>
 
-      {!isHeld && !isReady && (
+      {(isHeld ? playsReady : !isReady) && (
         <BottomBar>
           <BottomBarActions>
             <PlayLessonNowButton />
