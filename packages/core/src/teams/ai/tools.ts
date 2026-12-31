@@ -19,6 +19,7 @@ import { listPoints } from "../trainings/list-points";
 import { listTrainings } from "../trainings/list-trainings";
 import { seeTraining } from "../trainings/see-training";
 import { billTextSchema, toBillText } from "./_utils/bill-text";
+import { nameCourse } from "./name-course";
 import { askForTeam, getRequest, withdrawRequest } from "./request-tools";
 import { seeWorkplace } from "./see-workplace";
 
@@ -295,6 +296,7 @@ export const TEAMS_TOOLS = [
   getRequired,
   getResults,
   getTeamBill,
+  nameCourse,
   askForTeam,
   getRequest,
   withdrawRequest,
