@@ -79,7 +79,7 @@ internal fun writingCountLine(
     }
 }
 
-/** An answer's count line, whether it's past the line limit, and where it and the minimum sit on the most the exam takes. */
+/** An answer's count line, whether it's past the most the exam takes, and where it and the minimum sit on that. */
 internal data class WritingCount(
     val line: String,
     val over: Boolean = false,
@@ -102,9 +102,9 @@ internal fun writingCount(
             if (inLines) countWritingLines(text, writing.charactersPerLine.toInt(), writing.maxCharactersPerLine.toInt(), max) else null
         }
     val used = if (lines == null) countWords(text) else lines.estimated.takeIf { text.isNotBlank() } ?: 0
-    val over = lines != null && max != null && used > max
+    val over = max != null && used > max
     val line =
-        if (over) {
+        if (over && lines != null) {
             stringResource(
                 if (lines.ignoredFrom != null) R.string.essay_lines_end_unread else R.string.essay_lines_may_not_fit,
                 "$used",
@@ -124,8 +124,8 @@ internal fun writingCount(
 
 /**
  * Main's `WritingLineCount`: "about 23 of 20–30 lines" under a meter that fills as the answer grows, with a tick at the
- * exam's minimum, warning once it's past the line limit; the words alone without a maximum. Kept in view while the
- * answer is written, since it says how much is left.
+ * exam's minimum, warning once it's past the most the exam takes; the words alone without a maximum. Kept in view
+ * while the answer is written, since it says how much is left.
  */
 @Composable
 internal fun WritingLineCount(

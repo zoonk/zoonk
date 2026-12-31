@@ -334,7 +334,8 @@ enum WritingLabels {
     guard let writing, let length, length.unit == .lines else {
       let words = WordCount.count(text)
       return WritingCount(
-        words: count(words, unit: .words, of: length), used: words, length: length)
+        words: count(words, unit: .words, of: length),
+        isOver: length?.max.map { words > $0 } ?? false, used: words, length: length)
     }
 
     let isEmpty = text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -367,8 +368,8 @@ enum WritingLabels {
   }
 }
 
-/// An answer's length as it's written: its words, whether it's past the line limit, and its share
-/// of the most the exam takes (nil without a maximum, where a bar would be full too soon).
+/// An answer's length as it's written: its words, whether it's past the most the exam takes, and
+/// its share of that (nil without a maximum, where a bar would be full too soon).
 struct WritingCount {
   let words: String
   var isOver = false

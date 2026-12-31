@@ -639,7 +639,7 @@ struct WritingEditorPage: View {
 }
 
 /// Main's `WritingLineCount`: the count under a meter that fills as the answer grows, with a tick at
-/// the exam's minimum, warning once it's past the line limit; the words alone without a maximum. `meter: false` leaves the meter to a
+/// the exam's minimum, warning once it's past the most the exam takes; the words alone without a maximum. `meter: false` leaves the meter to a
 /// header that already draws the task's own.
 struct WritingLineCount: View {
   let count: WritingCount

@@ -16,7 +16,7 @@ const COUNT_CLASS = "font-mono text-xs tabular-nums";
 
 /**
  * "about 23 of 20–30 lines" under a meter that fills as the answer grows, with a tick at the exam's
- * minimum, warning once it's past the line limit; the words written where the question has no
+ * minimum, warning once it's past the most the exam takes; the words written where the question has no
  * length. Kept in view while the answer is written, since it says how much is left.
  * `meter={false}` leaves the meter to a header that already draws the task's own.
  */
@@ -48,10 +48,11 @@ export function WritingLineCount({
 
   const usedLines = text.trim() ? estimatedLines : 0;
   const used = unit === "lines" ? usedLines : countWords(text);
-  const over = writing.lines !== null && usedLines > writing.lines;
+  const max = length?.max ?? null;
+  const over = max !== null && used > max;
 
   const countLine = () => {
-    if (!over || !length) {
+    if (!over || !length || unit === "words") {
       return formatCount({ length, unit, used });
     }
 
@@ -75,7 +76,6 @@ export function WritingLineCount({
   };
 
   // A minimum with no maximum would draw a full bar for an answer that has only begun.
-  const max = length?.max ?? null;
   const isDrawn = meter && max !== null;
 
   const count = (
