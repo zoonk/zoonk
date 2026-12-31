@@ -193,7 +193,7 @@ test("somebody taken out of a school hears it with their next tap, and their oth
 
   await expect(menu).toBeVisible();
 
-  await principal.goto("/people?show=staff");
+  await principal.goto("/people/staff");
   await principal.getByRole("link", { name: /Marina Alves/u }).click();
   await principal.getByRole("button", { name: "Remove from the school" }).click();
 

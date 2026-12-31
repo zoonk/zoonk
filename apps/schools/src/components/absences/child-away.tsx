@@ -8,7 +8,16 @@ import { type WaitingAbsence, type seeAbsences } from "@zoonk/core/schools/absen
 import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { CoverFaces } from "@zoonk/learn/_components/cover-faces";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
-import { ListGroup, ListRowIconLink } from "@zoonk/learn/_components/list-group";
+import {
+  LIST_ROW_INTERACTIVE_CLASS,
+  ListGroup,
+  ListRowContent,
+  ListRowIcon,
+  ListRowIconLink,
+  ListRowLeading,
+  ListRowTitle,
+  ListRowTrailing,
+} from "@zoonk/learn/_components/list-group";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
@@ -34,16 +43,17 @@ type Seen = Omit<z.output<typeof seeAbsences.output>, "absences">;
 /** Numbers of the country's, for when nobody finds the child. They stand apart, so nobody presses one by mistake. */
 function Help({ help }: { help: Seen["help"] }) {
   return help.map(({ name, phone }) => (
-    <li key={phone}>
-      <a
-        className="hover:bg-muted/60 focus-visible:ring-ring/50 -mx-2.5 flex min-h-14 items-center gap-3 rounded-lg px-2.5 outline-none focus-visible:ring-[3px]"
-        href={`tel:${phone}`}
-      >
-        <SirenIcon aria-hidden="true" className="text-muted-foreground size-5 shrink-0" />
-        <span className="min-w-0 flex-1 text-base font-medium wrap-anywhere">{name}</span>
-        <span className="text-muted-foreground text-sm tabular-nums">{phone}</span>
-      </a>
-    </li>
+    <a className={LIST_ROW_INTERACTIVE_CLASS} href={`tel:${phone}`} key={phone}>
+      <ListRowLeading>
+        <ListRowIcon>
+          <SirenIcon />
+        </ListRowIcon>
+      </ListRowLeading>
+      <ListRowContent>
+        <ListRowTitle className="whitespace-normal">{name}</ListRowTitle>
+      </ListRowContent>
+      <ListRowTrailing>{phone}</ListRowTrailing>
+    </a>
   ));
 }
 

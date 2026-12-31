@@ -51,13 +51,14 @@ function NumberCard({
       >
         <span className="text-base font-semibold wrap-anywhere">{name}</span>
         <span className={cn("tabular-nums", isNext ? "opacity-75" : "text-muted-foreground")}>
-          {[nameRelation(relation), shown].join(" · ")}
+          {`${nameRelation(relation)} · `}
+          <span className="whitespace-nowrap">{shown}</span>
         </span>
       </span>
       {last && (
         <span
           className={cn(
-            "flex shrink-0 items-center gap-1.5 text-sm tabular-nums",
+            "hidden shrink-0 items-center gap-1.5 text-sm tabular-nums sm:flex",
             isNext ? "opacity-75" : "text-muted-foreground",
           )}
         >

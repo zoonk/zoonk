@@ -17,6 +17,7 @@ import {
   MessageCircleIcon,
   PlusIcon,
   SettingsIcon,
+  UserPlusIcon,
   UserXIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -132,7 +133,7 @@ function useOfficePages({
         href: "/absences",
         icon: UserXIcon,
         id: "absences",
-        label: t({ description: "Students who aren't at school today.", message: "Not here" }),
+        label: t({ description: "Children who are away without a reason.", message: "Away" }),
         words: t({
           description:
             "[search-words] What people in a school's office type to find the students who aren't at school today. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
@@ -167,6 +168,20 @@ function useOfficePages({
           message: "all families, whole school, everyone, announcement, notice, no school tomorrow",
         }),
       },
+    (areas.people === "change" || areas.contacts === "change" || areas.roles === "change") && {
+      href: "/people/add",
+      icon: UserPlusIcon,
+      id: "add-people",
+      label: t({
+        description: "Opens the choice of whom to add to a school: a student, an adult or staff.",
+        message: "Add somebody",
+      }),
+      words: t({
+        description:
+          "[search-words] What people in a school's office type to add one student, a parent or a colleague. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
+        message: "new student, add student, enroll, add parent, add guardian, new employee",
+      }),
+    },
     areas.people === "change" && {
       href: getSetupPath(schoolId, "people"),
       icon: FileSpreadsheetIcon,

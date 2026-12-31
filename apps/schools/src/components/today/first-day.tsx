@@ -95,7 +95,7 @@ async function listTeamJobs({
         description: "Opens the page that lets staff and families in.",
         message: "Invite",
       }),
-      href: "/people?show=staff&invite=1",
+      href: "/people/add?who=staff",
       icon: UserPlusIcon,
       label: t("Invite your teachers"),
     },

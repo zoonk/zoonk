@@ -161,7 +161,7 @@ export function LeaveStaff({ person, schoolId }: { person: Person; schoolId: str
       description={t("They can’t get in anymore, from now on. What they did here stays.")}
       onSure={() =>
         change(() => leaveStaffAction({ personId: person.id, schoolId }), {
-          onDone: () => router.replace("/people?show=staff"),
+          onDone: () => router.replace("/people/staff"),
         })
       }
       title={t("Remove {name} from the school?", { name: person.name })}

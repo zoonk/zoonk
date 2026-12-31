@@ -9,6 +9,10 @@ const NOT_LOOKED_FOR = new Set([
   "/asks",
   "/catch-up",
   "/library/courses",
+  "/people/add/student",
+  "/people/families",
+  "/people/staff",
+  "/people/students",
   "/results/skill",
   "/results/square",
   "/results/town",
@@ -20,6 +24,7 @@ const NOT_LOOKED_FOR = new Set([
   "/today/families",
   "/today/late",
   "/today/not-taken",
+  "/today/waiting",
 ]);
 
 const SOURCES = [
