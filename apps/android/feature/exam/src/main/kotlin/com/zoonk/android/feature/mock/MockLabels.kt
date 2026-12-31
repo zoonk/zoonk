@@ -48,7 +48,7 @@ fun mockMeasure(mock: ExamMockSummary): String? {
     val correct = (mock.correct * HUNDREDTHS).roundToLong() / HUNDREDTHS
     val shown = formatNumber(correct, locale)
     return pluralQuantity(correct, locale)?.let { pluralStringResource(R.plurals.mock_right_answers, it, shown, mock.total) }
-        ?: stringResource(R.string.mock_right_answers_decimal, shown, mock.total)
+        ?: stringResource(R.string.mock_right_answers_decimal, shown, formatNumber(mock.total.toDouble(), locale))
 }
 
 private const val HUNDREDTHS = 100.0
