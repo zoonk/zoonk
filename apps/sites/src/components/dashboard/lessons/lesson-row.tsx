@@ -43,8 +43,10 @@ export function LessonRow({
       <ListRowContent className="gap-2">
         <span className="flex items-start justify-between gap-3">
           <ListRowTitle lang={language}>
-            {series && <span className="text-muted-foreground">{`${series} · `}</span>}
-            {title || t({ description: "A lesson nobody named yet.", message: "No name yet" })}
+            {series && <span className="text-muted-foreground">{`${series}\u00A0· `}</span>}
+            <span className="inline-block">
+              {title || t({ description: "A lesson nobody named yet.", message: "No name yet" })}
+            </span>
           </ListRowTitle>
           <span className="text-muted-foreground flex h-lh shrink-0 items-center text-sm">
             <span className="font-mono text-xs tabular-nums">
