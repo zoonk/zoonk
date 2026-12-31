@@ -280,18 +280,11 @@ private struct OwnPageView: View {
   }
 
   private func places(_ places: [PeopleSchema.OwnPlace]) -> some View {
-    ForEach(places, id: \.roles.first?.id) { place in
-      ForEach(place.roles, id: \.id) { role in
-        PersonRole(
-          role, at: place.name, brand: place.brand?.value1, start: role.started?.value1.year,
-          end: role.ended?.value1.year, shown: role.isShown
-        ) { picture in
-          if let picture {
-            router.open(.ownProject(picture))
-          } else {
-            form = place.kind == .school ? .school(role.id) : .job(role.id)
-          }
-        }
+    PersonPlaces(places: places) { place, role, picture in
+      if let picture {
+        router.open(.ownProject(picture))
+      } else {
+        form = place.kind == .school ? .school(role.id) : .job(role.id)
       }
     }
   }
@@ -304,14 +297,16 @@ private struct OwnPageView: View {
         let addSchool = addButton(
           .school(nil), Text("Add a school", tableName: "People", comment: "Add education."))
         places(page.experience.filter { $0.kind != .school })
-        ButtonRow(spacing: 8, wraps: true) {
-          addButton(.job(nil), Text("Add your work", tableName: "People"))
-          if schools.isEmpty { addSchool }
+        UnderPhoto { wordsStart in
+          ButtonRow(spacing: 8, wraps: true) {
+            addButton(.job(nil), Text("Add your work", tableName: "People"))
+            if schools.isEmpty { addSchool }
+          }.padding(.leading, wordsStart)
         }.listRowSeparator(.hidden)
         if !schools.isEmpty {
           EducationTitle()
           places(schools)
-          addSchool.listRowSeparator(.hidden)
+          UnderPhoto { addSchool.padding(.leading, $0) }.listRowSeparator(.hidden)
         }
       case .projects:
         ForEach(page.projects, id: \.id) { project in

@@ -26,22 +26,74 @@ struct ProfileColumns<Intro: View, Details: View>: View {
   }
 }
 
+/// A wide page's header: a person's photo, and the room between a mark and the words beside it.
+enum ProfileTopMetrics {
+  static let photo: CGFloat = 96
+  static let gap: CGFloat = 20
+}
+
+/// `wide` where a page has a small tablet's room, as main's `sm`, and `phone` where it doesn't or
+/// where large text stacks what's side by side.
+struct WideOrPhone<Wide: View, Phone: View>: View {
+  @Environment(\.stacksContent) private var isStacked
+  @ViewBuilder let wide: Wide
+  @ViewBuilder let phone: Phone
+
+  var body: some View {
+    if isStacked {
+      phone
+    } else {
+      ViewThatFits(in: .horizontal) {
+        wide.frame(minWidth: 600, idealWidth: 600, maxWidth: .infinity, alignment: .leading)
+        phone
+      }
+    }
+  }
+}
+
+/// What a page is about: its mark beside its name and the words about it, level with each other. On
+/// a phone the words go under the mark, so they keep the page's width.
+struct ProfileTop<Mark: View, Title: View, Words: View>: View {
+  var phoneSpacing: CGFloat = 12
+  @ViewBuilder let mark: (_ isWide: Bool) -> Mark
+  @ViewBuilder let title: Title
+  @ViewBuilder let words: Words
+
+  var body: some View {
+    WideOrPhone {
+      HStack(spacing: ProfileTopMetrics.gap) {
+        mark(true)
+        VStack(alignment: .leading, spacing: 4) {
+          title
+          words
+        }
+      }
+    } phone: {
+      VStack(alignment: .leading, spacing: phoneSpacing) {
+        AccessibilityStack(spacing: 16) {
+          mark(false)
+          title
+        }
+        words
+      }
+    }
+  }
+}
+
 struct ProfileHeading<Mark: View, Facts: View>: View {
   let name: String
   var verified = false
   var line: String?
-  @ViewBuilder let mark: Mark
+  @ViewBuilder let mark: (_ isWide: Bool) -> Mark
   @ViewBuilder let facts: Facts
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
-      AccessibilityStack(spacing: 16) {
-        mark
-        HStack(spacing: 8) {
-          HeroTitle(name)
-          if verified { VerifiedMark() }
-        }.accessibilityElement(children: .combine)
-      }
+    ProfileTop(mark: mark) {
+      HStack(spacing: 8) {
+        HeroTitle(name)
+        if verified { VerifiedMark() }
+      }.accessibilityElement(children: .combine)
+    } words: {
       if let line {
         Text(verbatim: line).typeStyle(.lead).foregroundStyle(.mutedForeground).fixedSize(
           horizontal: false, vertical: true)
