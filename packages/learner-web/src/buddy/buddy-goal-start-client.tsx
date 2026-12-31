@@ -1,7 +1,7 @@
 "use client";
 
-import { type ReadyLessonsPage } from "@zoonk/core/catalog/ready-lesson-contract";
 import { BuddyGoalStart, type BuddyStatusView } from "@zoonk/learn/buddies/buddy-screen";
+import { type OfferedLessons } from "@zoonk/learn/ready-lessons/ready-lessons-context";
 import { BUDDY_QUESTION_PARAM } from "@zoonk/utils/typed-words-params";
 import { useSearchParams } from "next/navigation";
 import { ReadyLessons } from "../components/learn/ready-lessons";
@@ -13,7 +13,7 @@ export function BuddyGoalStartClient({
   readyLessons,
   status,
 }: {
-  readyLessons: ReadyLessonsPage;
+  readyLessons: OfferedLessons;
   status: BuddyStatusView;
 }) {
   const sendGoal = useSendGoal();
@@ -21,7 +21,7 @@ export function BuddyGoalStartClient({
   const draft = useSearchParams().get(BUDDY_QUESTION_PARAM) ?? "";
 
   return (
-    <ReadyLessons firstPage={readyLessons} origin="/buddy">
+    <ReadyLessons lessons={readyLessons} origin="/buddy">
       <BuddyGoalStart
         draft={draft}
         key={draft}

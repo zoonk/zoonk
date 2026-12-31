@@ -1,6 +1,5 @@
 "use client";
 
-import { type ReadyLessonsPage } from "@zoonk/core/catalog/ready-lesson-contract";
 import { type Allowance } from "@zoonk/core/entitlements/contract";
 import {
   type OnboardingDraftView,
@@ -13,6 +12,7 @@ import { JobStepProvider } from "@zoonk/learn/onboarding/entry/job-step";
 import { type GoalLimit } from "@zoonk/learn/onboarding/onboarding-actions";
 import { OnboardingEmbedded } from "@zoonk/learn/onboarding/onboarding-frame";
 import { StartFlow } from "@zoonk/learn/onboarding/start-flow";
+import { type OfferedLessons } from "@zoonk/learn/ready-lessons/ready-lessons-context";
 import { HeldGoalsProvider } from "@zoonk/learn/shell/goal-slots";
 import { getString } from "@zoonk/utils/json";
 import { useRef } from "react";
@@ -99,7 +99,7 @@ export function StartClient({
   learnerBuddy: LearnerBuddy | null;
   needsAccount: boolean;
   planId: string | null;
-  readyLessons: ReadyLessonsPage;
+  readyLessons: OfferedLessons;
   unsent?: (StartMaterial & { owner: string }) | null;
 }) {
   const reset = useResetWhenDone();
@@ -139,7 +139,7 @@ export function StartClient({
   const menuStartsGoal = useMenuStartsGoal();
 
   const flow = (
-    <ReadyLessons firstPage={readyLessons} origin={embedded ? "/learn" : "/start"}>
+    <ReadyLessons lessons={readyLessons} origin={embedded ? "/learn" : "/start"}>
       <StartProviders allowance={allowance} learner={learner} refresh={refreshPages}>
         <GenerationFollowerProvider follower={WorkflowRunFollower}>
           <div className="contents" ref={page}>
