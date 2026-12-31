@@ -280,6 +280,7 @@ struct SkillTestRun: View {
 
   @State private var focused = false
   @Environment(\.keyboardFillsWindow) private var keyboardFillsWindow
+  @Environment(\.barKeepsOnlyMain) private var barKeepsOnlyMain
 
   private func writingPage(_ writing: Components.Schemas.SkillTestWriting) -> some View {
     let count = max(0, WordCount.count(text) - overcount)
@@ -321,13 +322,14 @@ struct SkillTestRun: View {
                   comment:
                     "Under a text somebody writes in a test: how many words it has so far, and the fewest it needs."
                 ),
-                test.target.isLanguage ? test.target.name(nil) : nil,
+                // At the largest text sizes its line would push the page under the keyboard.
+                test.target.isLanguage && !barKeepsOnlyMain ? test.target.name(nil) : nil,
               ].compactMap(\.self))
           }
         }.typeStyle(.data).foregroundStyle(.mutedForeground)
       }
-    }.taskColumn().bottomBar(inTaskColumn: true) {
-      retry
+    }.taskColumn().bottomBar(note: textKept, inTaskColumn: true) {
+      if failure != nil { retry }
       PracticeMainButton(
         title: LocalizedStringResource(
           "Next", table: "Practice", comment: "[navigation-action] Moves to a test's next question."
@@ -351,6 +353,14 @@ struct SkillTestRun: View {
         }
       }.frame(maxWidth: .infinity, alignment: .leading)
     }
+  }
+
+  /// A note rather than a line of the bar, which is away while the keyboard fills the window.
+  private var textKept: BarNote? {
+    guard failure == nil, !DeviceConnection.shared.online || textFailed else { return nil }
+    return BarNote(
+      LocalizedStringResource("Your text is kept on this device.", table: "SkillTest"),
+      tone: .status)
   }
 
   private func answerWith(_ answer: PracticeAnswer, item: String) {
