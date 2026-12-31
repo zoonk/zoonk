@@ -29,11 +29,11 @@ const UNPUBLISHED_COURSE = {
   },
 } satisfies Filter<"courses">;
 
-/** A lesson made in one, unless another course that's published has it too. */
+/** A lesson made in one, unless a published course everyone opens has it too. */
 const UNPUBLISHED_LESSON = {
   NOT: {
     chapters: {
-      chapter: { courses: { course: { NOT: UNPUBLISHED_COURSE, archivedAt: { isNull: true } } } },
+      chapter: { courses: { course: { NOT: UNPUBLISHED_COURSE, archivedAt: { isNull: true }, userId: { isNull: true }, visibility: "public" } } },
     },
   },
   homeChapter: { homeCourse: UNPUBLISHED_COURSE },
