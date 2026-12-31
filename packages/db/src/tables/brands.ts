@@ -71,6 +71,8 @@ export const brandSites = pgTable(
     languages: text().array().notNull().default([]),
     /** The company's own help center and shop its website links to, which its team is offered to add. */
     linkedSites: text("linked_sites").array().notNull().default([]),
+    /** Core's `companyLookSchema`: the colors, corners and typefaces its page wears. Null is our own design. */
+    look: jsonb(),
     /** The whole monthly bill, the subscription included. Null when the company set no limit. */
     monthlyLimitMicros: bigint("monthly_limit_micros", { mode: "bigint" }),
     organizationId: uuid("organization_id").notNull(),
@@ -108,6 +110,37 @@ export const brandSites = pgTable(
   ],
 );
 export type BrandSite = typeof brandSites.$inferSelect;
+
+/**
+ * A typeface a company's pages can wear, from its own website or its team. It never changes, so what
+ * a person approves or brings back with Undo looks as it did.
+ */
+export const brandFonts = pgTable(
+  "brand_fonts",
+  {
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    /** Core's `fontFilesSchema`: where each weight is stored, and the letters it has. */
+    files: jsonb().notNull(),
+    id: uuid()
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+    /** Core's `fontMetricsSchema`: what its letters take up, to size the face shown before it. */
+    metrics: jsonb().notNull(),
+    name: text().notNull(),
+    organizationId: uuid("organization_id").notNull(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.organizationId],
+      foreignColumns: [organizations.id],
+      name: "brand_fonts_organization_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    index("brand_fonts_organization_id_created_at_idx").on(t.organizationId, t.createdAt),
+  ],
+);
+export type BrandFont = typeof brandFonts.$inferSelect;
 
 export const brandPages = pgTable(
   "brand_pages",

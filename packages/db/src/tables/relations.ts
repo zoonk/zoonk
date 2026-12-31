@@ -134,6 +134,13 @@ export const relations = defineRelations(tables, (r) => ({
     }),
     user: r.one.users({ from: r.brandFinishes.userId, optional: false, to: r.users.id }),
   },
+  brandFonts: {
+    organization: r.one.organizations({
+      from: r.brandFonts.organizationId,
+      optional: false,
+      to: r.organizations.id,
+    }),
+  },
   brandGuestSpendDays: {
     organization: r.one.organizations({
       from: r.brandGuestSpendDays.organizationId,

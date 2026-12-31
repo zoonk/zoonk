@@ -23,6 +23,10 @@ export const brandLessonDays = pgTable(
   "brand_lesson_days",
   {
     day: date({ mode: "date" }).notNull(),
+    /** Of `finished`, `opened` and `wentOn`, those inside another page, such as the company's help. */
+    embeddedFinished: integer("embedded_finished").default(0).notNull(),
+    embeddedOpened: integer("embedded_opened").default(0).notNull(),
+    embeddedWentOn: integer("embedded_went_on").default(0).notNull(),
     finished: integer().default(0).notNull(),
     lessonId: uuid("lesson_id").notNull(),
     opened: integer().default(0).notNull(),
