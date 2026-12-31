@@ -476,6 +476,10 @@
     { "files": ["apps/admin/**/*.tsx"], "rules": { "react/jsx-no-literals": "off" } },
     { "files": ["apps/playground/**/*.tsx"], "rules": { "react/jsx-no-literals": "off" } },
     {
+      "files": ["scripts/marketing/studio/src/demo/team-look*.tsx"],
+      "rules": { "react/jsx-no-literals": "off" }
+    },
+    {
       "files": ["**/i18n/request.ts"],
       "rules": {
         "typescript/no-unsafe-assignment": "off",
