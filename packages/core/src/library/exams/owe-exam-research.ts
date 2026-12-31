@@ -47,10 +47,47 @@ function isLearnersExam({ exam, goal }: { exam: LearnerExamBlueprint; goal: Goal
   return !job || exam.ownerId !== null || namesJob({ exam, job });
 }
 
+/** The shared exam a goal studies for though it's another country's or names another job; null when it's the learner's. */
+export async function findOtherLearnersExam(
+  tx: TransactionClient,
+  goal: Goal,
+): Promise<LearnerExamBlueprint | null> {
+  const exam = await loadLearnerBlueprint(goal, tx);
+  return exam && !isLearnersExam({ exam, goal }) ? exam : null;
+}
+
+/** Lets go of an exam that isn't the learner's, so nothing keeps teaching it, and looks for theirs. */
+export async function oweOwnExamResearch(
+  tx: TransactionClient,
+  { goal, plan }: { goal: Goal; plan: Pick<Plan, "graph"> | null },
+): Promise<void> {
+  if (goal.examBlueprintId) {
+    foundRow(
+      await tx
+        .update(tables.goals)
+        .set({ examBlueprintId: null })
+        .where(eq(tables.goals.id, goal.id))
+        .returning({ id: tables.goals.id }),
+    );
+
+    await refreshTestSummary({ goalId: goal.id, tx });
+  }
+
+  await oweFollowUps({
+    db: tx,
+    followUps: [{ input: { goalId: goal.id }, kind: "researchGoal" }],
+    userId: goal.userId,
+  });
+
+  if (parsePlanGraph(plan?.graph).skills.length > 0) {
+    await oweGoalCurriculumRebuild({ db: tx, goal });
+  }
+}
+
 /**
  * The answer that says which exam the learner means (its country, its job) owes the research that
- * reads it: the run waiting resumes, or one starts. A shared notice that isn't theirs is let go, so
- * nothing keeps teaching it, and a plan already built from it is built again.
+ * reads it: the run waiting resumes, or one starts. A plan already built from another exam is built
+ * again.
  */
 export async function oweExamIdentityResearch(
   tx: TransactionClient,
@@ -71,31 +108,7 @@ export async function oweExamIdentityResearch(
     return;
   }
 
-  const exam = await loadLearnerBlueprint(after, tx);
-
-  if (exam && isLearnersExam({ exam, goal: after })) {
-    return;
-  }
-
-  if (exam) {
-    foundRow(
-      await tx
-        .update(tables.goals)
-        .set({ examBlueprintId: null })
-        .where(eq(tables.goals.id, after.id))
-        .returning({ id: tables.goals.id }),
-    );
-
-    await refreshTestSummary({ goalId: after.id, tx });
-  }
-
-  await oweFollowUps({
-    db: tx,
-    followUps: [{ input: { goalId: after.id }, kind: "researchGoal" }],
-    userId: after.userId,
-  });
-
-  if (parsePlanGraph(before.plan?.graph).skills.length > 0) {
-    await oweGoalCurriculumRebuild({ db: tx, goal: after });
+  if (!after.examBlueprintId || (await findOtherLearnersExam(tx, after))) {
+    await oweOwnExamResearch(tx, { goal: after, plan: before.plan });
   }
 }
