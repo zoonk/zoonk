@@ -1,6 +1,6 @@
-import { WithOwnBuddy } from "@/components/buddy/with-own-buddy";
 import { LessonNotFound, LessonSignIn } from "@/components/lesson/lesson-stops";
 import { LazyPractice } from "@/components/practice/lazy-practice";
+import { WithOwnStudent } from "@/components/student-app/with-own-student";
 import { getPractice } from "@zoonk/core/schools/work/get-own-work";
 import { LessonPlayerSkeleton } from "@zoonk/learner-web/lesson/lesson-player-skeleton";
 import { type Metadata } from "next";
@@ -30,9 +30,9 @@ async function OwnPractice({ params }: Props) {
   }
 
   return answer.status === "ready" && answer.data ? (
-    <WithOwnBuddy>
+    <WithOwnStudent>
       <LazyPractice assignmentId={assignmentId} key={assignmentId} practice={answer.data} />
-    </WithOwnBuddy>
+    </WithOwnStudent>
   ) : (
     <LessonNotFound />
   );

@@ -16,10 +16,10 @@ import { localizedSchema } from "../places/place-schema";
 import { hasLessons } from "../plans/school-plan";
 import { readTestRules } from "../tests/test-rules";
 import { listClassCourses } from "./class-course";
-import { listAskedItems, listClassLessons } from "./class-place";
+import { listAskedItems, listClassLessons, listGivenToClass } from "./class-place";
 import { listDueDays } from "./due-days";
 import { readClassToGive } from "./given-to";
-import { readLastItems } from "./last-items";
+import { readJustTaught, readLastItems } from "./last-items";
 
 const toGiveSchema = z.object({
   /** The bank's questions this class was already asked in this subject. */
@@ -30,11 +30,15 @@ const toGiveSchema = z.object({
   /** The course each grade of the class follows, with how old its students are. It has no id before it's written. */
   courses: z.array(followedCourseSchema.extend({ age: z.int(), gradeKey: z.string() })),
   dueDays: z.array(z.iso.date()),
+  /** What the whole class was given: lessons, and skills to practice. */
+  given: z.object({ lessonIds: z.array(z.string()), skillIds: z.array(z.string()) }),
   gradeKeys: z.array(z.string()),
   /** The year's first test was given here already. */
   hadFirstTest: z.boolean(),
   /** The school has our lessons, and all that comes with them. */
   hasLessons: z.boolean(),
+  /** The official topics its last class finished, when that was this week. */
+  justTaughtIds: z.array(z.string()),
   languages: z.array(z.string()),
   /** The last day of the year. */
   lastDay: z.iso.date(),
@@ -142,9 +146,11 @@ export const seeToGive = defineSchoolRead({
         calendar: buildCalendar({ grade: schoolClass.gradeKeys[0] ?? "", rules }),
         today,
       }),
+      given: await listGivenToClass({ classSubjectId, db }),
       gradeKeys: schoolClass.gradeKeys,
       hadFirstTest: tests.some((test) => isGiven(test) && isFirst(test)),
       hasLessons: hasLessons(school.plan),
+      justTaughtIds: await readJustTaught({ classSubjectId, day: today, db }),
       languages: rules.languages,
       lastDay: rules.ends,
       lastItemIds: await readLastItems({ classSubjectId, day: parseIsoDay(today), db }),

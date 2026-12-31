@@ -8,6 +8,7 @@ import {
 import { toTaughtParts } from "@zoonk/core/library/official-units/unit-parts";
 import { type KeptAt } from "@zoonk/core/library/official-units/writing-rows";
 import {
+  type LanguageRun,
   type OwnLessonRun,
   type PieceRun,
   type WritingRun,
@@ -40,6 +41,7 @@ import {
   saveUnitStep,
 } from "./steps/school-unit-steps";
 import { storeWritingTaskStep } from "./steps/writing-task-steps";
+import { writeLanguageOutline } from "./write-language-outline";
 import { writeSchoolClass } from "./write-school-class";
 import { writeWritingTask } from "./write-writing-task";
 
@@ -295,6 +297,26 @@ async function writeOwnLesson({
   }
 }
 
+async function writeLanguage({
+  language,
+  lessonId,
+  schoolId,
+  stage,
+  targetLanguage,
+  writingId,
+}: LanguageRun) {
+  const ids = [writingId];
+
+  if (lessonId) {
+    const written = await isLessonWritten({ analytics: { schoolId, writingId }, lessonId });
+    await endWritingStep({ ids, state: written ? "written" : "stopped" });
+    return;
+  }
+
+  await writeLanguageOutline({ language, schoolId, stage, targetLanguage, writingId });
+  await endWritingStep({ ids, state: "written" });
+}
+
 const TOUCH_EVERY = "10m";
 /** Nine days, longer than every batch of a class one after the other. */
 const MAX_TOUCHES = 1296;
@@ -326,6 +348,11 @@ export async function writeContentWorkflow(key: WritingKey): Promise<void> {
   const begun = await beginWritingStep(key);
 
   if (!begun) {
+    return;
+  }
+
+  if (begun.kind === "language") {
+    await touchUntil({ ids: [begun.writingId], work: writeLanguage(begun) });
     return;
   }
 

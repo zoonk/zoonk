@@ -3,6 +3,8 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { isLetInAlone, mayBeInOn } from "../access/lets-in";
+import { type SchoolFacts } from "../access/school-facts";
 import { readEmails } from "../imports/read-contacts";
 import { listWholePerson } from "./person-ids";
 
@@ -86,6 +88,39 @@ export async function isChildsEmail(
   return count > 0;
 }
 
+/** Whether an email of their own may be kept: a teacher alone keeps none of a student who may not log in. */
+export async function mayHaveEmail({
+  db,
+  now,
+  personIds,
+  school,
+}: {
+  db: SchoolsDb;
+  now: Date;
+  personIds: readonly string[];
+  school: SchoolFacts;
+}): Promise<boolean> {
+  if (!isLetInAlone(school)) {
+    return school.keepsRecords;
+  }
+
+  const mayBeIn = await db.query.enrollments.findFirst({
+    columns: { id: true },
+    where: { AND: [mayBeInOn({ now, schools: [school] })], personId: { in: [...personIds] } },
+  });
+
+  return mayBeIn !== undefined;
+}
+
+async function isStaffAddress(db: SchoolsDb, addresses: readonly string[]): Promise<boolean> {
+  const count = await db.$count(
+    tables.contacts,
+    matching.contacts({ address: { in: [...addresses] }, person: { roles: true } }),
+  );
+
+  return count > 0;
+}
+
 /**
  * The emails a student gets in with, as the school typed them: none takes them all out. Whoever is in with one that's
  * gone is out at once.
@@ -95,13 +130,24 @@ export const saveStudentEmails = defineSchoolChange({
   input: z.strictObject({ emails: z.string().trim().max(MAX_TYPED), personId: uuidSchema() }),
   name: "saveStudentEmails",
   output: z.object({}),
-  run: async ({ db, school }, { emails: typed, personId }) => {
-    if (!school.keepsRecords) {
+  run: async ({ db, now, school }, { emails: typed, personId }) => {
+    if (!school.keepsRecords && !school.admitsStudents) {
       return refuse("practiceSpace");
     }
 
     const ids = await listWholePerson(db, personId);
+
+    // One that's there can always be taken out.
+    if (typed && !(await mayHaveEmail({ db, now, personIds: ids, school }))) {
+      return refuse("tooYoung");
+    }
+
     const addresses = readEmails(typed).map(({ address }) => address);
+
+    // Whoever answers beside the teacher is a colleague, and never one of the students under that name.
+    if (isLetInAlone(school) && (await isStaffAddress(db, addresses))) {
+      return refuse("familyEmail");
+    }
 
     // Half of what was typed is never saved as if it were all of it.
     const isRead = typed.split(/[\s,;]+/u).filter(Boolean).length === addresses.length;

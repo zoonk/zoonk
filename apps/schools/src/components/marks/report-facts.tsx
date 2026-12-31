@@ -13,7 +13,6 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { formatIsoDate } from "@zoonk/utils/date-format";
@@ -92,8 +91,11 @@ export function ReportFacts({ reports, student }: { reports: ClassReports; stude
   const hasLinks = rows.some(({ href }) => href);
 
   return (
-    <PageSection>
-      <PageSectionTitle>{t("What they did")}</PageSectionTitle>
+    <details key={student.enrollmentId}>
+      <summary className="text-muted-foreground cursor-pointer py-2 text-sm">
+        {t("What {name} did", { name: student.name.short })}
+      </summary>
+
       <ListGroup>
         {rows.map(({ end, href, icon: Icon, id, title }) => {
           const inside = (
@@ -120,6 +122,6 @@ export function ReportFacts({ reports, student }: { reports: ClassReports; stude
           );
         })}
       </ListGroup>
-    </PageSection>
+    </details>
   );
 }

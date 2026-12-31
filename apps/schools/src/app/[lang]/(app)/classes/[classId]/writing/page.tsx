@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: t({
       description:
         "Opens how each child of a class writes, while they learn to: what stage each one is at.",
-      message: "How they write",
+      message: "Writing",
     }),
   };
 }

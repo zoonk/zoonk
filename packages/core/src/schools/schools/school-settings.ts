@@ -56,10 +56,12 @@ export const schoolSettingsSchema = z.strictObject({
     .describe("The calendar year its first one begins in, when somebody typed its dates"),
   helperMinutes: z
     .int()
-    .min(MIN_HELPER_MINUTES)
+    .min(0)
     .max(MAX_HELPER_MINUTES)
     .default(10)
-    .describe("How long the first has to answer before the next one is told"),
+    .describe(
+      "How long the first has to answer before the next one is told. 0 tells them all at once, as a teacher alone and their colleague are",
+    ),
   helperPlaces: z
     .record(z.string(), z.string())
     .default({})

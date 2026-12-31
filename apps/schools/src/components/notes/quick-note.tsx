@@ -13,11 +13,12 @@ import {
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
 import { Input } from "@zoonk/ui/components/input";
+import { Switch } from "@zoonk/ui/components/switch";
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { Choices } from "../app/choices";
 import { removeNoteAction, saveNoteAction } from "./note-actions";
 import { useNoteKindName } from "./note-kind-name";
@@ -36,6 +37,7 @@ function NoteForm({
   personId: string;
 }) {
   const t = useExtracted();
+  const switchId = useId();
   const nameOf = useNoteKindName();
   const keyOf = useSentKey();
   const [kind, setKind] = useState<string | null>(null);
@@ -107,31 +109,25 @@ function NoteForm({
           value={words}
         />
         {hasFamilies && (
-          <Choices label={t("Who can read it")}>
-            <Toggle
-              onPressedChange={() => setFamilySees(false)}
-              pressed={!familySees}
-              size="lg"
-              variant="outline"
-            >
-              {t({
-                description: "Who can read a note about a student: only the people who teach them.",
-                message: "Their teachers",
-              })}
-            </Toggle>
-            <Toggle
-              onPressedChange={() => setFamilySees(true)}
-              pressed={familySees}
-              size="lg"
-              variant="outline"
-            >
-              {t({
-                description:
-                  "Who can read a note about a student: their teachers and their family.",
-                message: "Their family too",
-              })}
-            </Toggle>
-          </Choices>
+          <label className="flex min-h-11 items-center justify-between gap-4" htmlFor={switchId}>
+            <span className="flex min-w-0 flex-col">
+              <span className="font-medium">
+                {t({
+                  description: "A switch: a note about a student is shown to their family.",
+                  message: "The family sees it",
+                })}
+              </span>
+              <span className="text-muted-foreground text-sm">
+                {/* The same for every child: who the school keeps from one is never told here. */}
+                {t({
+                  description:
+                    "Under the switch that shows a note about a student to their family: only the adults their school allows read it.",
+                  message: "The adults your school lets see them",
+                })}
+              </span>
+            </span>
+            <Switch checked={familySees} id={switchId} onCheckedChange={setFamilySees} />
+          </label>
         )}
       </DrawerContent>
       <DrawerFooter

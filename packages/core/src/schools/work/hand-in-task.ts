@@ -85,7 +85,7 @@ export async function readHandInTask(
   prompt: string;
   /** What a text is read for. Null for something that isn't one. */
   rubric: RubricRow[] | null;
-  /** What to read before writing one. */
+  /** What to read before they start. */
   texts: TextToReadFirst[];
   title: string;
 } | null> {
@@ -106,12 +106,7 @@ export async function readHandInTask(
   }
 
   if (kind === "file") {
-    return {
-      ...readAssignmentContent({ content, kind }),
-      rubric: null,
-      texts: [],
-      title: title ?? "",
-    };
+    return { ...readAssignmentContent({ content, kind }), rubric: null, title: title ?? "" };
   }
 
   return null;

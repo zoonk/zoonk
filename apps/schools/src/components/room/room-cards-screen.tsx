@@ -18,37 +18,8 @@ import { useState } from "react";
 import { RoomCamera } from "./room-camera";
 import { TapStudents } from "./tap-students";
 import { type ShownChoice, useChoices } from "./use-choices";
-
-/** Who hasn't answered yet, each a tap away from the teacher answering for them. */
-function StillToAnswer({
-  onPick,
-  students,
-}: {
-  onPick: (enrollmentId: string) => void;
-  students: readonly RoomStudent[];
-}) {
-  const t = useExtracted();
-
-  return (
-    <ul
-      aria-label={t("Not answered yet")}
-      className="scroll-fade-x -mx-4 flex h-10 scrollbar-none gap-1.5 overflow-x-auto px-4 landscape:h-auto landscape:min-h-10 landscape:flex-1 landscape:flex-wrap landscape:content-start landscape:overflow-y-auto"
-    >
-      {students.map(({ enrollmentId, name }) => (
-        <li className="shrink-0" key={enrollmentId}>
-          <Button
-            aria-label={name.full}
-            className="rounded-full"
-            onClick={() => onPick(enrollmentId)}
-            variant="outline"
-          >
-            {name.short}
-          </Button>
-        </li>
-      ))}
-    </ul>
-  );
-}
+import { useShowAnswer } from "./use-show-answer";
+import { WhoAnswered } from "./who-answered";
 
 function RoomBars({ bars, choices }: { bars: readonly number[]; choices: readonly ShownChoice[] }) {
   const most = Math.max(1, ...bars);
@@ -93,6 +64,7 @@ export function RoomCardsScreen({
   students: readonly RoomStudent[];
 }) {
   const t = useExtracted();
+  const showAnswer = useShowAnswer();
   const choices = useChoices(question);
   const bars = countBars({ asked, question });
   const answered = countAnswered(asked);
@@ -160,11 +132,10 @@ export function RoomCardsScreen({
             </Button>
           </div>
           {!isTest && <RoomBars bars={bars} choices={choices} />}
-          <StillToAnswer
+          <WhoAnswered
+            answeredIds={new Set(Object.keys(asked.answers))}
             onPick={(id) => setTapping({ id })}
-            students={students.filter(
-              ({ enrollmentId, isAway }) => !isAway && !(enrollmentId in asked.answers),
-            )}
+            students={students.filter(({ isAway }) => !isAway)}
           />
         </main>
         <TaskActionBar>
@@ -175,7 +146,7 @@ export function RoomCardsScreen({
               onClick={() => onMove({ kind: "show" })}
               size="lg"
             >
-              {isTest ? t("Save the answers") : t("Show the answer")}
+              {isTest ? t("Save the answers") : showAnswer}
             </EnterButton>
           </TaskActions>
         </TaskActionBar>

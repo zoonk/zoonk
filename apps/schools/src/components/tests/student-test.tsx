@@ -145,6 +145,7 @@ function SheetRows({
   onRead,
   onSwap,
   sheet,
+  shortName,
 }: {
   assignmentId: string;
   enrollmentId: string;
@@ -153,6 +154,7 @@ function SheetRows({
   onRead: () => void;
   onSwap: () => void;
   sheet: StudentSheet;
+  shortName: string;
 }) {
   const t = useExtracted();
   const { change } = useChange(useTestReasons());
@@ -174,7 +176,12 @@ function SheetRows({
         {sheet.isPaper && mayChange && (
           <Button onClick={onSwap} variant="outline">
             <ArrowLeftRightIcon aria-hidden="true" data-icon="inline-start" />
-            {t("Someone else’s sheet")}
+            {t({
+              description:
+                "[button] A paper test was read as one student's and is somebody else's. {name} is the student.",
+              message: "Not {name}’s paper",
+              values: { name: shortName },
+            })}
           </Button>
         )}
       </div>
@@ -278,6 +285,7 @@ export function StudentTest({
               onRead={() => void read()}
               onSwap={() => setIsSwapping(true)}
               sheet={sheet}
+              shortName={name.short}
             />
           ) : (
             <LinesSkeleton className="gap-5 py-2">

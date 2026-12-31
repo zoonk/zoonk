@@ -125,7 +125,15 @@ export const seeThread = defineSchoolRead({
     /** Whoever reads it is the child's adult here, and not somebody who works at the school. */
     isFamily: z.boolean(),
     messages: z.array(said),
-    other: z.object({ id: z.string(), initials: z.string(), name: z.string() }).nullable(),
+    other: z
+      .object({
+        id: z.string(),
+        initials: z.string(),
+        name: z.string(),
+        /** Who they are to the first child it's about. Null for whoever isn't their family. */
+        relation: z.string().nullable(),
+      })
+      .nullable(),
     schoolId: z.string(),
     timeZone: z.string(),
   }),
@@ -156,6 +164,16 @@ export const seeThread = defineSchoolRead({
     const other = isFamily
       ? staff
       : (adult ?? rows.find(({ personId }) => personId === adultId)?.person);
+
+    const [firstChild] = children;
+
+    const guardian =
+      other && firstChild
+        ? await db.query.guardians.findFirst({
+            columns: { relation: true },
+            where: { adultId: other.id, childId: firstChild.id },
+          })
+        : null;
 
     return {
       canWrite:
@@ -207,7 +225,12 @@ export const seeThread = defineSchoolRead({
         };
       }),
       other: other
-        ? { id: other.id, initials: getInitials(other), name: getFullName(other) }
+        ? {
+            id: other.id,
+            initials: getInitials(other),
+            name: getFullName(other),
+            relation: guardian?.relation ?? null,
+          }
         : null,
       schoolId: school.id,
       timeZone: school.timeZone,
@@ -224,6 +247,8 @@ function hasRecording(voice: unknown): boolean {
 const reachedSchema = z.object({
   answer: answerSchema.nullable(),
   children: z.array(z.string()),
+  /** Whose families these are, as the class shows them. */
+  students: z.array(z.object({ id: z.string(), name: z.string() })),
   deliveryId: z.string(),
   /** They wrote back, and the talk with them opens from here. */
   hasWritten: z.boolean(),
@@ -295,6 +320,9 @@ export const seeSentMessage = defineSchoolRead({
       families: message.deliveries.map(({ answer, childIds, id, openedAt, person, state }) => ({
         answer: toAnswer(readAnswer(answer)),
         children: childIds.flatMap((childId) => names.get(childId) ?? []),
+        students: children
+          .filter((child) => childIds.includes(child.id))
+          .map((child) => ({ id: child.id, name: getFullName(child) })),
         deliveryId: id,
         hasWritten: wrote.has(person.id),
         initials: getInitials(person),

@@ -22,6 +22,7 @@ import { isTryOver } from "../tests/test-clock";
 import { readTestRules } from "../tests/test-rules";
 import { assignmentSchema, classWorkSchema } from "./class-work-schema";
 import { findStuck } from "./find-stuck";
+import { listGivenQuestions } from "./given-questions";
 import { WORK_STATE_FIELDS, findWorkState, listQuestionTexts, toSchoolDay } from "./given-rows";
 import { readHandInTask } from "./hand-in-task";
 import { nameLessons } from "./name-lessons";
@@ -161,6 +162,11 @@ function hideAnswers<
   );
 }
 
+function findSkillOf({ content, questionId }: { content: unknown; questionId: string }) {
+  const skillId = listGivenQuestions(content).find(({ id }) => id === questionId)?.skillId;
+  return typeof skillId === "string" ? skillId : null;
+}
+
 /** Whoever is listed under what was given. Null when it's the whole class. */
 function findOwers({
   row: { enrollmentIds, kind, roundTestId },
@@ -289,7 +295,10 @@ export const seeAssignment = defineSchoolRead({
       mayShow: mayGoTogether({ may, row, school, year }),
       picture: null,
       prompt: task?.prompt ?? null,
-      stuck: findStuck({ texts, works }),
+      stuck: findStuck({ texts, works }).map((one) => ({
+        ...one,
+        skillId: findSkillOf({ content: row.content, questionId: one.id }),
+      })),
       students: inClass
         .filter(({ enrollmentId }) => owers?.has(enrollmentId) ?? true)
         .map(({ enrollmentId, name, personId }) => {

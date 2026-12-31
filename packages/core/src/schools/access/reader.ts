@@ -1,7 +1,8 @@
 import "server-only";
 import { cacheTag } from "next/cache";
-import { type Grant, hasLeft, listGrants } from "./grants";
+import { type Grant, listGrants } from "./grants";
 import { openSchools } from "./in-schools";
+import { hasLeft, isClosedToStudent } from "./lets-in";
 import { type SchoolFacts, readSchoolsAndTheirs } from "./school-facts";
 import { getSchoolTag } from "./school-tags";
 import { type SchoolCaller, getSchoolCaller } from "./who";
@@ -45,7 +46,26 @@ export async function isStudentsSchoolGone(): Promise<boolean> {
   "use cache: private";
 
   const reader = await readCaller();
-  return reader !== null && isOfSchoolThatLeft(reader);
+
+  if (reader?.caller.kind !== "student") {
+    return false;
+  }
+
+  const { caller, schools } = reader;
+  const read = schools.map(({ id }) => id);
+
+  return openSchools({ read, writes: false }, async ({ db }) => {
+    for (const { personId, schoolId } of caller.places) {
+      const school = schools.find(({ id }) => id === schoolId);
+
+      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+      if (school && (await isClosedToStudent({ db, now: new Date(), personId, school }))) {
+        return true;
+      }
+    }
+
+    return false;
+  });
 }
 
 /** The same, once for all the reads of a page. */

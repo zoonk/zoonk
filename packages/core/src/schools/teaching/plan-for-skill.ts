@@ -36,7 +36,7 @@ export async function getPlanForSkill({
 
   const found = await Promise.all(
     tracks.map(async ({ gradeKey, isOneOfSeveral, taughtItemIds, ...track }) => {
-      const items = await listTrackItems({ ...track, gradeKey, isOneOfSeveral, taughtItemIds });
+      const items = await listTrackItems({ ...track, gradeKey });
 
       return items
         .filter(({ skillIds }) => skillIds.includes(skillId))

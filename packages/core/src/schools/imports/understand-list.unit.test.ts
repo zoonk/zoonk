@@ -850,3 +850,28 @@ describe("a file made to do harm", () => {
     expect(performance.now() - started).toBeLessThan(5000);
   });
 });
+
+describe("languages", () => {
+  it("asks before using a class language for messages home, even if an automatic match said it was spoken at home", () => {
+    const read = readListText("Full name,Grade,Language\nEmma James,7,Spanish");
+    const chosen = { Language: { nth: 1, of: "person" as const, what: "language" as const } };
+    const list = understand({ chosen, code: "US", read });
+
+    expect(list.doubts.language).toBe(true);
+    expect(list.students[0]?.languages).toStrictEqual([]);
+
+    expect(
+      understand({ answers: { language: "learning" }, code: "US", read }).students[0]?.languages,
+    ).toStrictEqual([]);
+
+    expect(
+      understand({ answers: { language: "home" }, code: "US", read }).students[0]?.languages,
+    ).toStrictEqual(["Spanish"]);
+
+    const home = readListText("Full name,Grade,Home language\nEmma James,7,Spanish");
+
+    expect(understand({ code: "US", read: home }).students[0]?.languages).toStrictEqual([
+      "Spanish",
+    ]);
+  });
+});

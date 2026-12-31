@@ -1,129 +1,174 @@
 "use client";
 
-import { getAskPlanPath, getPlanPath } from "@/lib/school-paths";
-import { type PlanPage } from "@zoonk/core/schools/teaching/get-plan";
+import { getAskPlanPath, getHomeworkPath, getPlanPath } from "@/lib/school-paths";
 import { type SeenPlan } from "@zoonk/core/schools/teaching/see-plan";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { LearnLink } from "@zoonk/learn/learn-link";
-import { BoardText } from "@zoonk/print/board-text";
-import { buttonVariants } from "@zoonk/ui/components/button";
-import { formatClockTime } from "@zoonk/utils/date-format";
-import { HandIcon } from "lucide-react";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { Button, buttonVariants } from "@zoonk/ui/components/button";
+import { MegaphoneIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { SchoolLink } from "../app/school-link";
 import { ClassSteps } from "../room/class-steps";
-import { MaterialActivity } from "./material-activity";
-import { StepOwnLinks } from "./own-links";
-import { listStarts } from "./print-class";
-import { findRoomChange } from "./step-list";
+import { ClassEnd } from "./class-end";
+import { type PlanContent, STEP_PICTURES, findRoomChange } from "./plan-parts";
+import { PlanSheet } from "./plan-sheet";
+import { StepWords } from "./step-words";
+import { TeachStep } from "./teach-step";
 
-type Props = {
-  content: NonNullable<PlanPage["content"]>;
+const SECOND_MS = 1000;
+const toSeconds = () => Math.floor(Date.now() / SECOND_MS);
+
+/** What to say on a step, what to look for and how the activity goes. */
+function WhatToSay({
+  at,
+  content: { plan },
+  language,
+  onClose,
+  seen,
+}: {
+  at: number;
+  content: PlanContent;
   language: string;
-  planVersionId: string;
+  onClose: () => void;
   seen: SeenPlan;
-};
-
-/** What the teacher reads in front of the class: what to do, what to say, and what to look for. */
-function TeachStep({ at, content, language, seen }: Props & { at: number }) {
-  const t = useExtracted();
-  const locale = useAppLocale();
-  const { plan } = content;
+}) {
   const step = plan.steps[at];
-  const ends = listStarts({ starts: seen.starts, steps: plan.steps })[at + 1] ?? seen.ends;
-  const change = findRoomChange({ index: at, plan, room: seen.class.room });
-
-  if (!step) {
-    return null;
-  }
+  const { room, students } = seen.class;
 
   return (
-    <article className="flex flex-col gap-6" key={at}>
-      <header className="flex items-start justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight text-pretty" lang={language}>
-          {step.title}
-        </h1>
-        <span className="text-muted-foreground flex shrink-0 flex-col items-end font-mono text-sm leading-6 tabular-nums">
-          {t("{minutes, number} min", { minutes: step.minutes })}
-          {ends && (
-            <span className="text-xs">
-              {t({
-                description: "[hour] The time a part of a class ends, such as until 9:05.",
-                message: "until {time}",
-                values: { time: formatClockTime({ locale, time: ends }) },
-              })}
-            </span>
-          )}
-        </span>
-      </header>
-      <div className="flex flex-col gap-6" lang={language}>
-        <p className="text-base leading-7">{step.do}</p>
-        {step.say && (
-          <p className="text-xl leading-8 font-medium text-pretty">
-            <q>{step.say}</q>
-          </p>
-        )}
-        {step.board && (
-          <div className="bg-muted/60 rounded-xl p-4 text-base leading-7">
-            <BoardText text={step.board} />
-          </div>
-        )}
-        {change && <p className="text-base leading-7">{change}</p>}
-        <p className="text-muted-foreground text-base leading-7">{step.watch}</p>
-        {step.kind === "activity" && (
-          <MaterialActivity
-            activity={plan.activity}
-            language={language}
-            students={seen.class.students}
-          />
-        )}
-      </div>
-      <StepOwnLinks links={content.links} step={at} />
-      {step.kind === "check" && content.hasCheck && (
-        <LearnLink
-          className={buttonVariants({ size: "lg", variant: "outline" })}
-          href={getAskPlanPath({
-            classId: seen.class.classId,
-            planId: seen.id,
-            subjectId: seen.class.classSubjectId,
-          })}
-        >
-          <HandIcon aria-hidden="true" data-icon="inline-start" />
-          {t({ description: "A teacher asks the whole class at once.", message: "Ask everyone" })}
-        </LearnLink>
-      )}
-    </article>
+    step && (
+      <PlanSheet
+        kind={STEP_PICTURES[step.kind]}
+        onClose={onClose}
+        title={<span lang={language}>{step.title}</span>}
+      >
+        <StepWords
+          activity={plan.activity}
+          change={findRoomChange({ index: at, plan, room })}
+          isTeaching
+          language={language}
+          step={step}
+          students={students}
+        />
+      </PlanSheet>
+    )
   );
 }
 
-/** Giving a planned class one step at a time. */
-export function TeachClass(props: Props) {
-  const { content, language, planVersionId, seen } = props;
+/** Giving a planned class one step at a time, and then whether it got through it and what goes home. */
+export function TeachClass({
+  content,
+  language,
+  planVersionId,
+  seen,
+  title,
+}: {
+  content: PlanContent;
+  language: string;
+  planVersionId: string;
+  seen: SeenPlan;
+  title: string;
+}) {
+  const t = useExtracted();
+  const router = useRouter();
   const [at, setAt] = useState(0);
+  /** When each step first came up, so going back to one doesn't give it its time again. */
+  const [since, setSince] = useState<readonly number[]>(() => [toSeconds()]);
+  const [isOver, setIsOver] = useState(false);
+  const [isSaying, setIsSaying] = useState(false);
   const { steps } = content.plan;
   const step = steps[at];
-  const { classSubjectId, className } = seen.class;
+  const { classId, classSubjectId, className, today } = seen.class;
+  const exitHref = getPlanPath(seen.id);
+
+  if (isOver) {
+    return (
+      <ClassEnd
+        className={className}
+        exitHref={exitHref}
+        meeting={{ classSubjectId, day: seen.day, sessionSlot: seen.slot }}
+        onSaid={(answer) => {
+          if (answer === "noClass") {
+            router.push("/today");
+          } else {
+            router.push(getHomeworkPath({ classId, subjectId: classSubjectId }));
+          }
+        }}
+        takesPhotos={seen.class.letsStudentsIn}
+        title={title}
+      />
+    );
+  }
 
   return (
-    <ClassSteps
-      at={at}
-      board={{
-        beat: 0,
-        screen: null,
-        step: step
-          ? { board: step.board, language, minutes: step.minutes, say: step.say, title: step.title }
-          : null,
-      }}
-      className={className}
-      classSubjectId={classSubjectId}
-      doneHref="/today"
-      exitHref={getPlanPath(seen.id)}
-      label={className}
-      length={steps.length}
-      onAt={setAt}
-      wish={{ at, planId: planVersionId, sessionId: seen.id }}
-    >
-      <TeachStep {...props} at={at} />
-    </ClassSteps>
+    <>
+      <ClassSteps
+        at={at}
+        board={{
+          beat: 0,
+          screen: null,
+          step: step
+            ? {
+                board: step.board,
+                language,
+                minutes: step.minutes,
+                say: step.say,
+                title: step.title,
+              }
+            : null,
+        }}
+        className={className}
+        classSubjectId={classSubjectId}
+        exitHref={exitHref}
+        label={className}
+        length={steps.length}
+        onAt={(next) => {
+          setAt(next);
+          setSince((before) => (before[next] ? before : [...before, toSeconds()]));
+        }}
+        // Gone through before its day, there's nothing to say of how it went.
+        onDone={() => {
+          if (seen.day > today) {
+            router.push(exitHref);
+          } else {
+            setIsOver(true);
+          }
+        }}
+        secondary={
+          <>
+            <Button onClick={() => setIsSaying(true)} size="xl" variant="outline">
+              {t({
+                description: "[button] Opens what a teacher says and looks for on a step.",
+                message: "What to say",
+              })}
+            </Button>
+            {step?.kind === "check" && content.hasCheck && (
+              <SchoolLink
+                className={buttonVariants({ size: "xl", variant: "outline" })}
+                href={getAskPlanPath({ classId, planId: seen.id, subjectId: classSubjectId })}
+              >
+                <MegaphoneIcon aria-hidden="true" data-icon="inline-start" />
+                {t({
+                  description: "A teacher asks the whole class at once.",
+                  message: "Ask the class",
+                })}
+              </SchoolLink>
+            )}
+          </>
+        }
+        wish={{ at, planId: planVersionId, sessionId: seen.id }}
+      >
+        <TeachStep at={at} content={content} language={language} since={since[at] ?? toSeconds()} />
+      </ClassSteps>
+      {isSaying && (
+        <WhatToSay
+          at={at}
+          content={content}
+          language={language}
+          onClose={() => setIsSaying(false)}
+          seen={seen}
+        />
+      )}
+    </>
   );
 }

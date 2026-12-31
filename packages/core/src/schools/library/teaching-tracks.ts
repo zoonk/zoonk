@@ -2,6 +2,8 @@ import "server-only";
 import { askSchool, askSchoolNow } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { getTopicTitle } from "../curricula/topic-title";
+import { type Place } from "../places/find-place";
+import { type Localized } from "../places/place-schema";
 import { type Teaching, type TeachingTrack, listTeaching } from "../teaching/list-teaching";
 import { type LibraryItem, type ListedItem } from "./library-contract";
 import { type SearchedItem, listOwnItem, listOwnItems } from "./list-own-items";
@@ -9,13 +11,16 @@ import { listOwnLessons } from "./own-lessons";
 import { getSharedItem, listGradeItems } from "./shared-items";
 import { pictureOwnTopics } from "./topic-pictures";
 
+/** One subject of a grade, by what it follows at a school. */
+type Followed = Pick<TeachingTrack, "curriculum" | "gradeKey" | "schoolId" | "subjectKey">;
+
 /** A school's own curriculum, in the shape a list of everyone's has. Nobody has written from one. */
 function pickOwnItems({
   items,
   track: { curriculum, gradeKey, subjectKey },
 }: {
   items: readonly SearchedItem[];
-  track: TeachingTrack;
+  track: Followed;
 }): (Omit<ListedItem, "picture"> & { picture: string | null })[] {
   return items
     .filter(
@@ -65,6 +70,20 @@ export async function readTeachingWithLessons(schoolId: string): Promise<SchoolA
   return answer;
 }
 
+/** What a place and somebody's classes call each subject, the place's in its own order first. */
+export function nameSubjects({
+  place,
+  tracks,
+}: {
+  place: Pick<Place, "subjects">;
+  tracks: readonly TeachingTrack[];
+}): Map<string, Localized> {
+  return new Map([
+    ...place.subjects.map(({ key, name }) => [key, name] as const),
+    ...tracks.map((track) => [track.subjectKey, track.subjectName] as const),
+  ]);
+}
+
 /** The classes somebody plans for there, each grade of one on its own. */
 export async function readTracks(schoolId: string): Promise<SchoolAnswer<TeachingTrack[]>> {
   const answer = await readTeachingWithLessons(schoolId);
@@ -72,7 +91,7 @@ export async function readTracks(schoolId: string): Promise<SchoolAnswer<Teachin
 }
 
 /** What a class's curriculum asks of it, in order. */
-export async function listTrackItems(track: TeachingTrack): Promise<ListedItem[]> {
+export async function listTrackItems(track: Followed): Promise<ListedItem[]> {
   const { curriculum, gradeKey, schoolId, subjectKey } = track;
 
   if (!curriculum) {

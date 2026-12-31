@@ -28,12 +28,14 @@ test("a text is read point by point, and the student sees what their teacher sen
   const schoolClass = await signInTeacher({ baseURL, context, students: 1 });
 
   await page.goto(`/classes/${schoolClass.classId}/give?make=writing`);
-  await page.getByRole("textbox", { name: "Title" }).fill("Two plants");
-  await page.getByText("Explanation", { exact: true }).click();
+  await page.getByRole("textbox", { name: "What should they write?" }).fill("Two plants");
+  await page.getByRole("button", { name: "Change it" }).click();
+  await page.getByRole("button", { exact: true, name: "Explanation" }).click();
 
   await expect(page.getByText("The why", { exact: true })).toBeVisible();
 
-  await giveForAnyDay(page, "Two plants");
+  await page.getByRole("button", { exact: true, name: "Done" }).click();
+  await giveForAnyDay(page, { classId: schoolClass.classId, title: "Two plants" });
 
   const { student, tablet } = await openTablet({ baseURL, browser, schoolClass });
   const answer = await startWork(student);
@@ -46,15 +48,6 @@ test("a text is read point by point, and the student sees what their teacher sen
   await page.getByRole("link", { name: "Two plants" }).click();
   await page.getByRole("link", { exact: true, name: "Check 1" }).click();
 
-  // A teacher can compare two points without losing the one they're grading.
-  const why = page.getByRole("button", { name: "The why Not graded yet" });
-  await why.click();
-
-  await expect(page.getByRole("textbox", { name: "Why, for The facts" })).toBeVisible();
-  await expect(page.getByRole("textbox", { name: "Why, for The why" })).toBeVisible();
-
-  await why.click();
-
   // A double tap grades only the first point even as the next one opens.
   await page.getByRole("button", { name: /exact facts or numbers for everything/u }).dblclick();
 
@@ -64,14 +57,15 @@ test("a text is read point by point, and the student sees what their teacher sen
 
   await page.getByRole("textbox", { name: "Why, for The why" }).fill("Says what, not yet why");
 
-  // Sent too soon, it stays, and the points left out say so.
-  await page.getByRole("button", { name: "Send to Student 1" }).click();
-
-  await expect(why).toBeVisible();
-
-  await page.getByRole("button", { name: /doesn’t explain the facts yet/u }).click();
+  // Passed without a grade, it comes back when the text is sent, and says so.
+  await page.getByRole("button", { exact: true, name: "Next" }).click();
   await page.getByRole("button", { name: /but few words link them/u }).click();
   await page.getByRole("button", { name: /help the reader follow/u }).click();
+  await page.getByRole("button", { name: "Send to Student 1" }).click();
+
+  await expect(page.getByText("Not graded yet")).toBeVisible();
+
+  await page.getByRole("button", { name: /doesn’t explain the facts yet/u }).click();
   await page.getByRole("button", { name: "Send to Student 1" }).click();
 
   await expect(page.getByText("All checked")).toBeVisible();
@@ -104,12 +98,18 @@ test("something to write goes from the library to a student, with what to read f
   await page.getByRole("link", { name: /^Give it to/u }).click();
 
   // All of it is filled in, and all of it is the teacher's to change.
-  await expect(page.getByRole("textbox", { name: "Title" })).toHaveValue("One recess or two?");
+  await page
+    .getByRole("textbox", { name: "What should they write?" })
+    .fill("Write to Ms. Adeyemi.");
 
+  await page.getByRole("button", { name: "Change it" }).click();
+
+  await expect(page.getByRole("textbox", { name: "Name" })).toHaveValue("One recess or two?");
   await expect(page.getByRole("button", { name: "Opinion", pressed: true })).toBeVisible();
 
-  await page.getByRole("textbox", { name: "What to do" }).fill("Write to Ms. Adeyemi.");
-  await giveForAnyDay(page, "One recess or two?");
+  await page.getByRole("button", { exact: true, name: "Done" }).click();
+
+  await giveForAnyDay(page, { classId: schoolClass.classId, title: "One recess or two?" });
 
   const { student, tablet } = await openTablet({ baseURL, browser, schoolClass });
   await startWork(student);

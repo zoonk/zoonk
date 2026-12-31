@@ -1,16 +1,19 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { ReadPage } from "@/components/library/page-skeleton";
-import { MadeToFit } from "@/components/plan/made-to-fit";
-import { type PlanTime } from "@/components/plan/plan-parts";
-import { PlanScreen } from "@/components/plan/plan-screen";
+import { UseIt } from "@/components/library/use-it";
+import { getSubjectPicture } from "@/components/look/kind-stickers";
+import { SchoolCover } from "@/components/look/school-cover";
 import { readDay, readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getClassPlanPath, getNewPlanPath } from "@/lib/school-paths";
-import { getPlanDraft } from "@zoonk/core/schools/teaching/get-plan";
+import { getClassPlanPath, getItemPath, getNewPlanPath } from "@/lib/school-paths";
+import { getClassToPlan, pickEmptyTime } from "@zoonk/core/schools/teaching/plan-item";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/library/[itemId]/plan">;
 
@@ -19,59 +22,69 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Lesson plan") };
 }
 
-/** The day somebody came from, or the class's next free one. Null where nobody said when it meets: they pick it. */
-function pickTime({
-  day,
-  slot,
-  times,
-}: {
-  day: string | undefined;
-  slot: string | string[] | undefined;
-  times: readonly PlanTime[];
-}): PlanTime | null {
-  const free = times.filter(({ itemId }) => itemId === null);
-  const asked = free.find((time) => time.day === day && time.slot === Number(slot ?? 1));
-  const isTimed = times.some(({ starts }) => starts !== null);
-  return asked ?? (isTimed ? (free[0] ?? null) : null);
-}
-
-async function Draft({ params, searchParams }: Props) {
+/** A topic about to go on a class's calendar. With our library that's the topic's own page. */
+async function TopicForClass({ params, searchParams }: Props) {
   const [{ itemId: askedItem }, query] = await Promise.all([params, searchParams]);
   const itemId = readId(askedItem) ?? notFound();
-  const classSubjectId = readId(query.class) ?? notFound();
+  const subjectId = readId(query.class) ?? notFound();
   const gradeKey = typeof query.grade === "string" ? query.grade : null;
-  const versionId = readId(query.mine);
-  const answer = await getPlanDraft({ classSubjectId, gradeKey, itemId, versionId });
+  const asked = { day: readDay(query.day), slot: Number(query.slot) || undefined };
+  const answer = await getClassToPlan({ classSubjectId: subjectId, gradeKey, itemId });
 
   if (answer.status === "signedOut") {
-    return <SignInGate next={getNewPlanPath({ gradeKey, itemId, subjectId: classSubjectId })} />;
+    return <SignInGate next={getNewPlanPath({ ...asked, gradeKey, itemId, subjectId })} />;
   }
 
-  const { class: schoolClass, ...page } = readyOrMissing(answer);
-  const time = pickTime({ day: readDay(query.day), slot: query.slot, times: schoolClass.times });
+  const { class: schoolClass, item } = readyOrMissing(answer);
+  const { classId, className, hasLessons, languages, subjectKey, times } = schoolClass;
+
+  if (hasLessons) {
+    return redirect({
+      href: getItemPath({ ...asked, gradeKey, itemId, subjectId }),
+      locale: await getAppLocale(),
+    });
+  }
+
+  const there = times.find((time) => time.itemId === itemId);
 
   return (
-    <PlanScreen
-      back={{ href: getClassPlanPath(schoolClass.classId), label: schoolClass.className }}
-      draft={{ gradeKey, isAgain: query.again === "1", itemId, time }}
-      fit={
-        <Suspense fallback={null}>
-          <MadeToFit page={page} schoolClass={schoolClass} />
-        </Suspense>
+    <PlaceChildPage
+      back={{ href: getClassPlanPath(classId), label: className }}
+      header={
+        <CoverShelf>
+          <SchoolCover
+            actions={
+              <UseIt
+                asked={asked}
+                classes={[
+                  {
+                    className,
+                    classSubjectId: subjectId,
+                    gradeKey,
+                    plannedDay: there?.day ?? null,
+                    plannedId: null,
+                    time: pickEmptyTime({ asked, times }),
+                  },
+                ]}
+                isNew={false}
+                itemId={itemId}
+                timeZone={null}
+              />
+            }
+            line={item.code}
+            picture={getSubjectPicture({ languages, subjectKey })}
+            title={item.title}
+          />
+        </CoverShelf>
       }
-      key={`${itemId}:${versionId}`}
-      next={null}
-      page={page}
-      schoolClass={schoolClass}
-      seen={null}
     />
   );
 }
 
-export default function DraftPage(props: Props) {
+export default function NewPlanPage(props: Props) {
   return (
     <ReadPage from="library">
-      <Draft {...props} />
+      <TopicForClass {...props} />
     </ReadPage>
   );
 }

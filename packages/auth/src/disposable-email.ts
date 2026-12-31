@@ -29,6 +29,12 @@ const privacyEmailDomains = new Set([
   "33mail.com",
 ]);
 
+/** A domain, or one under it, that hands out addresses which hide their owner's. */
+export function isPrivateRelay(domain: string): boolean {
+  const labels = domain.split(".");
+  return labels.some((_, index) => privacyEmailDomains.has(labels.slice(index).join(".")));
+}
+
 const disposableDomains = mailchecker.blacklist();
 
 export function isDisposableEmail(email: string) {
@@ -36,7 +42,7 @@ export function isDisposableEmail(email: string) {
   const labels = domain.split(".");
   const domains = labels.map((_, index) => labels.slice(index).join("."));
 
-  if (domains.some((candidate) => privacyEmailDomains.has(candidate))) {
+  if (isPrivateRelay(domain)) {
     return false;
   }
 

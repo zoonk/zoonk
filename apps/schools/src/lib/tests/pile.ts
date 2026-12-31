@@ -4,6 +4,8 @@ type Row = SheetReading["rows"][number];
 
 /** One page of a sheet, read. `null` on a row is a blank. */
 export type PageRead = {
+  /** Rows where a person says two bubbles are meant. */
+  both: ReadonlySet<number>;
   choices: ReadonlyMap<number, number | null>;
   /** Where its student wrote their name, on a sheet printed with none. */
   nameStrip: string | null;
@@ -14,8 +16,8 @@ export type PageRead = {
   variant: string;
 };
 
-/** A row nobody could be sure of, with the piece of paper it's on. */
-export type Doubt = { bubbles: number; number: number; piece: string };
+/** A row nobody could be sure of, with how dark each of its bubbles was read. */
+export type Doubt = { marks: number[]; number: number };
 
 /** What's being held in front of the camera, over the last few frames. */
 export type Look = { key: string; readings: readonly SheetReading[] };
@@ -41,6 +43,7 @@ function saysTheSame(a: SheetReading, b: SheetReading): boolean {
 
 function toPage({ nameStrip, page, rows, sheet, variant, written }: SheetReading): PageRead {
   return {
+    both: new Set(),
     choices: new Map(rows.map(({ answer, number }) => [number, answer])),
     nameStrip,
     page,
@@ -48,30 +51,6 @@ function toPage({ nameStrip, page, rows, sheet, variant, written }: SheetReading
     sheet,
     variant,
   };
-}
-
-/**
- * Which rows of a frame to cut out for a person to look at: one it isn't sure of, and one that says something else
- * than an earlier frame of the same page did. Whatever two frames end up disputing was cut out of the later one.
- */
-export function findRowsToCut({
-  before,
-  rows,
-}: {
-  /** Earlier frames of the same page. */
-  before: readonly Pick<Row, "answer" | "isDoubtful">[][];
-  rows: readonly Pick<Row, "answer" | "isDoubtful">[];
-}): Set<number> {
-  return new Set(
-    rows.flatMap(({ answer, isDoubtful }, index) => {
-      const saysElse = before.some((frame) => {
-        const other = frame[index];
-        return other && !other.isDoubtful && other.answer !== answer;
-      });
-
-      return isDoubtful || saysElse ? [index] : [];
-    }),
-  );
 }
 
 /** The clearest of several frames, with every row they don't agree on left to a person. */
@@ -92,15 +71,7 @@ function settle(readings: readonly SheetReading[]): { doubts: Doubt[]; read: Pag
   return {
     doubts: best.rows.flatMap((row, index) =>
       isDisputed(row, index)
-        ? [
-            {
-              bubbles: row.bubbles.length,
-              number: row.number,
-              piece:
-                row.piece ||
-                (readings.find(({ rows }) => rows[index]?.piece)?.rows[index]?.piece ?? ""),
-            },
-          ]
+        ? [{ marks: row.bubbles.map(({ darkness }) => darkness), number: row.number }]
         : [],
     ),
     read: toPage(best),
@@ -144,18 +115,28 @@ export function isUntouched({
 }): boolean {
   return (
     doubts.length === 0 &&
+    read.both.size === 0 &&
     [...read.choices.values(), ...read.pictures.values()].every((one) => one === null)
   );
 }
 
+/** What a person says a row is: one of its choices, none, or two of them. */
+export type RowAnswer = number | "both" | null;
+
 export function answerDoubt({
-  choice,
+  answer,
   number,
   read,
 }: {
-  choice: number | null;
+  answer: RowAnswer;
   number: number;
   read: PageRead;
 }): PageRead {
-  return { ...read, choices: new Map(read.choices).set(number, choice) };
+  return answer === "both"
+    ? {
+        ...read,
+        both: new Set(read.both).add(number),
+        choices: new Map(read.choices).set(number, null),
+      }
+    : { ...read, choices: new Map(read.choices).set(number, answer) };
 }

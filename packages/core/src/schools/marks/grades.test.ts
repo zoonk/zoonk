@@ -185,7 +185,18 @@ describe("a subject's marks", { timeout: 60_000 }, () => {
     await signInToSchool(teacher);
     await ready(changeSchool(closeTerm, { classSubjectId, termKey: "1" }));
     const shared = { classSubjectId, termKey: "1" };
-    await ready(changeSchool(shareTerm, shared));
+    const { nextSharing } = await read();
+
+    expect(nextSharing.familySeesAt).toBe("2027-01-21T03:00:00.000Z");
+
+    setNow(nextSharing.studentSeesAt);
+
+    await expect(
+      changeSchool(shareTerm, { ...shared, expectedTime: nextSharing.studentSeesAt }),
+    ).resolves.toStrictEqual({ reason: "changedMeanwhile", status: "refused" });
+
+    setNow("2027-01-20T18:00:00Z");
+    await ready(changeSchool(shareTerm, { ...shared, expectedTime: nextSharing.studentSeesAt }));
     await ready(changeSchool(takeBackTerm, shared));
     const { studentSeesAt } = await ready(changeSchool(shareTerm, shared));
 

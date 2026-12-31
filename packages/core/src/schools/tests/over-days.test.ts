@@ -107,7 +107,7 @@ describe("a test open over several days", () => {
     await takeWrong(assignmentId, BO);
 
     const look = async () => {
-      const { group } = await ready(askSchool(seeClassLearning, { classSubjectId }));
+      const { groups } = await ready(askSchool(seeClassLearning, { classSubjectId }));
       const { students } = await ready(askSchool(seeGrades, { classSubjectId }));
       const enrollmentId = school.enrollmentId(ANA);
       const sheet = await askSchool(seeStudentTest, { assignmentId, enrollmentId });
@@ -127,7 +127,7 @@ describe("a test open over several days", () => {
         scores: takers.flatMap(({ score }) => score?.of ?? []),
         states: Object.fromEntries(takers.map(({ name, state }) => [name.short, state])),
         // The groups of their class's page, and the hardest questions of the work's own.
-        stuck: [group?.personIds.length ?? 0, stuck.length],
+        stuck: [groups[0]?.personIds.length ?? 0, stuck.length],
         wrong: given.reduce((sum, { wrong }) => sum + wrong, 0),
       };
     };

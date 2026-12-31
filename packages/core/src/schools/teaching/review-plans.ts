@@ -3,13 +3,12 @@ import { asc, eq, foundRow, jsonAt, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { toIdKey } from "../../library/_utils/shared-rows";
 import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { defineSchoolChange, defineSchoolList, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { nameClassmates } from "../day/shown-name";
-import { listItemNames } from "../library/shared-items";
+import { nameItems } from "../library/name-items";
 import { localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
 import { toJson } from "../work/to-json";
@@ -165,7 +164,7 @@ const toReadSchema = z.object({
 export const listPlansToRead = defineSchoolList({
   area: "classes",
   complete: async ({ plans }) => {
-    const topics = await listItemNames(toIdKey(plans.map(({ itemIds }) => itemIds[0])));
+    const topics = await nameItems(plans.map(({ itemIds }) => itemIds[0] ?? null));
 
     return {
       plans: plans.map((plan) => {

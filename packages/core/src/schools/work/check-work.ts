@@ -38,6 +38,7 @@ const toCheckSchema = z.object({
         .nullable(),
       files: z.array(shownFileSchema),
       name: shownNameSchema,
+      personId: z.string(),
       /** What the teacher already wrote about this try. */
       reply: z.string(),
       text: z.string(),
@@ -127,6 +128,7 @@ export const seeToCheck = defineSchoolRead({
           answer: null,
           files: toShownFiles(work),
           name: work.name,
+          personId: work.personId,
           reply: work.reply,
           text: readWorkText(work),
           workId: work.id,
@@ -158,6 +160,7 @@ export const seeToCheck = defineSchoolRead({
         files: toAnswerFiles(answer),
         key: keys.indexOf(answer.questionKey),
         name: work.name,
+        personId: work.personId,
         reply: work.reply,
         text: answer.words ? openWords(answer.words).filter(Boolean).join("\n") : "",
         workId: work.id,

@@ -181,10 +181,10 @@ const sharingSchema = z.object({ studentSeesAt: z.iso.datetime() });
 export const shareTerm = defineSchoolChange({
   alsoChanges: ["learning"],
   area: "marks",
-  input: ofTerm,
+  input: ofTerm.extend({ expectedTime: z.iso.datetime().optional() }),
   name: "shareTerm",
   output: sharingSchema,
-  run: async ({ db, now, school, target }, { classSubjectId, termKey }) => {
+  run: async ({ db, now, school, target }, { classSubjectId, termKey, expectedTime }) => {
     const { classId } = target;
     const { book, subjectKey } = await holdSubject({ classId, classSubjectId, db, now, school });
     findTerm(book, termKey);
@@ -195,6 +195,7 @@ export const shareTerm = defineSchoolChange({
 
     const { studentSeesAt } = await shareResults({
       db,
+      expectedTime,
       now,
       school,
       shared: { classSubjectId, termKey },

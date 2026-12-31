@@ -5,6 +5,7 @@ import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { fillPromptLanguages } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { runObjectTask } from "../_utils/run-object-task";
+import { fillStageRules } from "../_utils/stage";
 import { getLessonCheckModels } from "../quality/lesson-check-models";
 import {
   type LessonQualityIssue,
@@ -108,12 +109,13 @@ export async function checkLanguageLesson(params: CheckLanguageLessonParams) {
   const { knowsBasics, maxSpoken, maxTheirWords, stage } = readStageRules(params);
 
   const rules = selectPromptVariants({
-    template: promptTemplate,
+    template: fillStageRules({ stage: params.readerStage, template: promptTemplate }),
     variants: {
       first: stage === "first",
       knowsBasics,
       proficient: stage === "proficient",
       scene: params.scene ?? false,
+      school: Boolean(params.readerStage),
       shortTurns: maxTheirWords !== null,
       unshownForms: Boolean(params.unshownLines?.length),
     },

@@ -9,19 +9,17 @@ import { type PlanView } from "./plan-parts";
 import { ClassPages } from "./print-class";
 
 type Props = {
-  at: { day: string; starts: string | null } | null;
   content: NonNullable<PlanPage["content"]>;
   language: string;
-  view: Pick<PlanView, "page" | "schoolClass">;
+  view: Pick<PlanView, "page" | "seen">;
 };
 
 function PlanPages({
-  at,
   content,
   language,
   view: {
     page: { item },
-    schoolClass,
+    seen: { class: schoolClass, ...at },
   },
 }: Props) {
   const nameTime = useTimeName(schoolClass.today);
@@ -34,8 +32,8 @@ function PlanPages({
       details={[`${read(subjectName)}, ${read(gradeName)}`, item.code ?? item.title]}
       language={language}
       schoolClass={schoolClass}
-      starts={at?.starts ?? null}
-      title={at ? `${className}, ${nameTime(at)}` : className}
+      starts={at.starts}
+      title={`${className}, ${nameTime(at)}`}
     />
   );
 }

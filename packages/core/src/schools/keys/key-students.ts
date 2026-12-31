@@ -24,7 +24,7 @@ export async function listKeyStudents({
   const day = getSchoolDay({ now, timeZone: school.timeZone });
 
   const students = await db.query.enrollments.findMany({
-    columns: { gradeKey: true, id: true, number: true },
+    columns: { gradeKey: true, id: true, number: true, personId: true },
     // Whoever has no number comes last.
     // oxlint-disable-next-line zoonk/ordered-sort -- A related table's column can't be in a list.
     orderBy: { number: "asc", person: { searchName: "asc" } },

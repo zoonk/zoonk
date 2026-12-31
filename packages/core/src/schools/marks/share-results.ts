@@ -84,11 +84,13 @@ async function writeShownAt(
  */
 export async function shareResults({
   db,
+  expectedTime,
   now,
   school,
   shared,
 }: {
   db: SchoolsDb;
+  expectedTime?: string;
   now: Date;
   school: Pick<SchoolFacts, "settings" | "timeZone">;
   shared: Shared;
@@ -100,6 +102,10 @@ export async function shareResults({
     earlier && !("yearOfClassId" in shared)
       ? { familySeesAt: getFamilyTime(earlier), studentSeesAt: earlier }
       : planSharing({ now, school });
+
+  if (expectedTime && expectedTime !== sharing.studentSeesAt.toISOString()) {
+    return refuse("changedMeanwhile");
+  }
 
   await writeShownAt(db, { shared, sharing });
 

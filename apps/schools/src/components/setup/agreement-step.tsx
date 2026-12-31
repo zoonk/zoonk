@@ -8,13 +8,14 @@ import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { buttonVariants } from "@zoonk/ui/components/button";
+import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { FieldGroup } from "@zoonk/ui/components/field";
 import { safeAsync } from "@zoonk/utils/error";
 import { ClockIcon, ShieldCheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { SendAgreement } from "./send-agreement";
+import { StepBack } from "./step-back";
 import { StepPage, type StepSchool } from "./step-page";
 
 type Agreement = {
@@ -44,6 +45,7 @@ export function AgreementStep({
   const router = useRouter();
   const id = useId();
   const onFailed = useChangeSaveFailed();
+  const [signing, setSigning] = useState(false);
   const [name, setName] = useState(ownName);
   // Whoever opens a school runs it, nearly always, and can write something else.
   const [job, setJob] = useState(t({ description: "A job at a school.", message: "Principal" }));
@@ -95,20 +97,38 @@ export function AgreementStep({
     );
   }
 
+  if (!signing) {
+    return (
+      <StepPage
+        school={school}
+        picture="records"
+        title={t("Who signs for your school?")}
+        bar={
+          <BottomBar>
+            <LearnLink className={buttonVariants({ size: "xl", variant: "ghost" })} href={next}>
+              {t({
+                description: "Goes on without agreeing yet. It's asked again later.",
+                message: "Not now",
+              })}
+            </LearnLink>
+          </BottomBar>
+        }
+      >
+        <div className="flex flex-col gap-3">
+          <Button size="xl" variant="outline" onClick={() => setSigning(true)}>
+            {t("I do")}
+          </Button>
+          <SendAgreement next={next} schoolId={schoolId} />
+        </div>
+      </StepPage>
+    );
+  }
+
   return (
     <StepPage
       bar={
         <BottomBar>
-          <BottomBarActions
-            secondary={
-              <LearnLink className={buttonVariants({ size: "xl", variant: "outline" })} href={next}>
-                {t({
-                  description: "Goes on without agreeing yet. It's asked again later.",
-                  message: "Not now",
-                })}
-              </LearnLink>
-            }
-          >
+          <BottomBarActions>
             <EnterButton
               busy={isSaving}
               disabled={!name.trim() || !job.trim()}
@@ -122,6 +142,8 @@ export function AgreementStep({
         </BottomBar>
       }
       school={school}
+      picture="worksheet"
+      start={<StepBack onBack={() => setSigning(false)} />}
       title={t("Who answers for your students’ records?")}
     >
       <p className="text-sm">
@@ -129,7 +151,6 @@ export function AgreementStep({
           "Only the principal, or whoever signs for the school, can say yes. We check with your school, and until then it holds first names only.",
         )}
       </p>
-      <SendAgreement next={next} schoolId={schoolId} />
       {children}
       <form
         id={id}

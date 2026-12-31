@@ -1,5 +1,4 @@
 import { OfficialCredit, OfficialText } from "@/components/library/official-text";
-import { ReadyList } from "@/components/library/ready-list";
 import { WrittenWith } from "@/components/library/written-with";
 import { ActivityWords } from "@/components/plan/activity-words";
 import { CheckQuestions } from "@/components/plan/check-questions";
@@ -13,6 +12,7 @@ import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { SplitHero } from "@zoonk/ui/components/poster-hero";
 import { useExtracted } from "next-intl";
 import { AnswersRow } from "./answers-row";
+import { OnPageList } from "./on-page-list";
 import { PrintButton } from "./print-button";
 
 /** Whose paper it is, before a school has put its own name on it. */
@@ -28,15 +28,7 @@ function CodeHero({ page }: { page: PublicCodePage }) {
         <div className="pt-6 pb-24 lg:py-0 lg:ps-10">
           <div className="st-card bg-background text-foreground flex flex-col gap-8 rounded-3xl p-6 sm:p-9">
             <OfficialText item={item} />
-            <ReadyList
-              board={null}
-              isOnPage
-              item={item}
-              lessons={lessons}
-              moreLessons={false}
-              plan={plan}
-              track={null}
-            />
+            <OnPageList lessons={lessons} plan={plan} />
           </div>
         </div>
       }

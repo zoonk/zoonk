@@ -45,18 +45,30 @@ export function StudentTiles({
   students,
 }: {
   label: string;
-  students: readonly (Student & { alerts: readonly string[]; href: string })[];
+  students: readonly (Student & {
+    alerts: readonly string[];
+    href: string;
+    number?: number | null;
+  })[];
 }) {
   return (
     <ul aria-label={label} className={TILES_CLASS} data-slot="student-tiles">
-      {students.map(({ alerts, href, name, personId }) => (
+      {students.map(({ alerts, href, name, number, personId }) => (
         <li className="contents" key={personId}>
           <LearnLink
-            aria-label={[name.full, ...alerts].join(", ")}
+            aria-label={[number, name.full, ...alerts]
+              .filter((part) => part !== null && part !== undefined)
+              .join(", ")}
             className={getTileClass("plain")}
             href={href}
           >
-            <TileFace alerts={alerts} name={name} personId={personId} tone="plain" />
+            <TileFace
+              alerts={alerts}
+              name={name}
+              number={number}
+              personId={personId}
+              tone="plain"
+            />
           </LearnLink>
         </li>
       ))}

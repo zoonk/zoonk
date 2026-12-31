@@ -193,9 +193,19 @@ export const CHILD_RECORDS: Record<RecordTable | (typeof NOT_RECORDS)[number], P
       db.delete(tables.schoolRoles).where(matching.schoolRoles({ studentId: { in: ids } })),
   },
   school_years: "nobodys",
+  student_courses: {
+    forget: (db, { ids }) =>
+      db.delete(tables.studentCourses).where(matching.studentCourses({ personId: { in: ids } })),
+    whenOld: true,
+  },
   student_emails: {
     forget: (db, { ids }) =>
       db.delete(tables.studentEmails).where(matching.studentEmails({ personId: { in: ids } })),
+    whenOld: true,
+  },
+  student_words: {
+    forget: (db, { ids }) =>
+      db.delete(tables.studentWords).where(matching.studentWords({ personId: { in: ids } })),
     whenOld: true,
   },
   teaching_plans: "nobodys",

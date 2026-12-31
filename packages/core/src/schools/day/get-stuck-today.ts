@@ -41,13 +41,15 @@ export async function getStuckToday(): Promise<StuckToday[]> {
     [...own.values()].map(async ({ classId, classSubjectId, schoolId }): Promise<StuckToday[]> => {
       const learning = await getClassLearning({ classSubjectId });
 
-      if (!learning?.group) {
+      const [largest] = learning?.groups ?? [];
+
+      if (!largest) {
         return [];
       }
 
       const seen = await getClass({ classId });
-      const { personIds, skillId } = learning.group;
-      const skill = learning.skills.find(({ id }) => id === skillId);
+      const { personIds, skillId } = largest;
+      const skill = learning?.skills.find(({ id }) => id === skillId);
 
       return seen.status === "ready" && skill
         ? [

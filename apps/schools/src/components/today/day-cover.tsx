@@ -102,7 +102,7 @@ function useUnder() {
 }
 
 /** While the class packs up. */
-function FinishCover({
+export function FinishCover({
   meeting,
   name,
   onSaid,
@@ -121,14 +121,15 @@ function FinishCover({
 }) {
   const askFinish = useFinishTitle();
   const finish = useFinish({ meeting, onSaid });
+  const isPlanned = meeting.plans.length > 0;
 
   return (
     <SchoolCover
-      actions={<FinishAnswers finish={finish} meeting={meeting} />}
+      actions={<FinishAnswers finish={finish} isPlanned={isPlanned} />}
       line={<Line school={school}>{[name, topic].filter(Boolean).join(", ")}</Line>}
-      note={<FinishRest finish={finish} meeting={meeting} takesPhotos={takesPhotos} />}
+      note={<FinishRest finish={finish} isPlanned={isPlanned} takesPhotos={takesPhotos} />}
       picture={picture}
-      title={askFinish(meeting)}
+      title={askFinish({ className: meeting.className, isPlanned })}
     />
   );
 }

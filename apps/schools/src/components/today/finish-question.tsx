@@ -1,6 +1,5 @@
 "use client";
 
-import { type TodayMeeting } from "@zoonk/core/schools/day/list-today";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { Button } from "@zoonk/ui/components/button";
 import {
@@ -21,14 +20,18 @@ import { type useFinish } from "./use-finish";
 
 const MAX_NOTE = 1000;
 
-type Asked = { finish: ReturnType<typeof useFinish>; meeting: TodayMeeting };
+type Asked = {
+  finish: ReturnType<typeof useFinish>;
+  /** One with nothing planned has nothing to finish. */
+  isPlanned: boolean;
+};
 
-/** What's asked at the end of a class. One with nothing planned has nothing to finish. */
+/** What's asked at the end of a class. */
 export function useFinishTitle() {
   const t = useExtracted();
 
-  return ({ className, plans }: TodayMeeting) =>
-    plans.length > 0
+  return ({ className, isPlanned }: Pick<Asked, "isPlanned"> & { className: string }) =>
+    isPlanned
       ? t({
           description: "Asked to a teacher at the end of a class, about what was planned for it.",
           message: "Did you finish?",
@@ -41,9 +44,8 @@ export function useFinishTitle() {
 }
 
 /** The two answers, which weigh the same. */
-export function FinishAnswers({ finish: { say, saying }, meeting }: Asked) {
+export function FinishAnswers({ finish: { say, saying }, isPlanned }: Asked) {
   const t = useExtracted();
-  const isPlanned = meeting.plans.length > 0;
 
   return (
     <>
@@ -141,7 +143,7 @@ function AddMore({
 /** Small, under the answers. */
 export function FinishRest({
   finish,
-  meeting,
+  isPlanned,
   takesPhotos,
 }: Asked & {
   /** Somebody who was away would see what was on the board. */
@@ -151,7 +153,7 @@ export function FinishRest({
 
   return (
     <span className="text-muted-foreground inline-flex flex-wrap items-center justify-center gap-1 @min-[32rem]/cover:-ms-2.5">
-      {meeting.plans.length > 0 && (
+      {isPlanned && (
         <Button
           busy={finish.saying === "noClass"}
           disabled={finish.saying !== null}

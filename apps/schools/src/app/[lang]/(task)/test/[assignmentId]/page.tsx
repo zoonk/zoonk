@@ -1,5 +1,6 @@
 import { LessonNotFound, LessonSignIn } from "@/components/lesson/lesson-stops";
 import { LazyOwnTest } from "@/components/own-test/lazy-own-test";
+import { WithOwnStudent } from "@/components/student-app/with-own-student";
 import { getTestToTake } from "@zoonk/core/schools/tests/get-test";
 import { LessonPlayerSkeleton } from "@zoonk/learner-web/lesson/lesson-player-skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -23,7 +24,9 @@ async function Test({ params }: Props) {
   }
 
   return answer.status === "ready" && answer.data ? (
-    <LazyOwnTest assignmentId={assignmentId} test={answer.data} />
+    <WithOwnStudent>
+      <LazyOwnTest assignmentId={assignmentId} test={answer.data} />
+    </WithOwnStudent>
   ) : (
     <LessonNotFound />
   );

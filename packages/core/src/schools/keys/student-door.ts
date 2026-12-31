@@ -1,8 +1,7 @@
 import "server-only";
 import { type TypedAddress, askAtDoor, returnToDoor, tryAtDoor } from "../access/address-door";
-import { letsStudentsIn } from "../access/grants";
+import { letsInOn, letsStudentsIn } from "../access/lets-in";
 import { getMyAccount } from "../access/my-account";
-import { letsInOn } from "../access/school-day";
 import { findSchoolsWithStudentEmail } from "../access/school-facts";
 import { workInSchool } from "../access/work-in-school";
 import { sendFamilyCode } from "../families/family-code";
@@ -38,7 +37,7 @@ async function listPlacesAt(address: string): Promise<Place[]> {
   const places = await Promise.all(
     schoolIds.map((schoolId) =>
       workInSchool(schoolId, async ({ db, school }): Promise<Place | null> => {
-        const email = letsStudentsIn(school)
+        const email = (await letsStudentsIn({ db, now, school }))
           ? await db.query.studentEmails.findFirst({ where: { address }, with: { person: true } })
           : null;
 

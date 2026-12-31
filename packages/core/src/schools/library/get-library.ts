@@ -142,6 +142,23 @@ function pickBoard(
   return track ?? oldest;
 }
 
+/** A class that could have an item: when it would, or the plan it has already. */
+export type ClassForItem = {
+  planned: PlannedClass | null;
+  time: ClassTime | null;
+  track: TeachingTrack;
+};
+
+function toClassFor(itemId: string, track: TeachingTrack): ClassForItem {
+  return {
+    planned:
+      track.planned.find(({ itemIds, state }) => state === "planned" && itemIds.includes(itemId)) ??
+      null,
+    time: findFreeTime(track),
+    track,
+  };
+}
+
 export type LibraryPage = {
   /** For a code of an exam's own list, the topics it asks about. Nobody plans from the code itself. */
   asksAbout: FoundItem[];
@@ -153,8 +170,8 @@ export type LibraryPage = {
   moreLessons: boolean;
   /** Something to write is on its way, and the rest can be used meanwhile. */
   moreWriting: boolean;
-  /** Another class of theirs that follows it too. */
-  others: TeachingTrack[];
+  /** Other classes of theirs that follow it too, the soonest to have it first. */
+  others: ClassForItem[];
   plan: SharedPlan | null;
   /** The plan it already has in this class. */
   planned: PlannedClass | null;
@@ -309,12 +326,9 @@ export async function getLibraryPage({
       item,
       lessons: [...own, ...shared],
       ...(await readMoreToCome({ age, hasLessons: shared.length > 0, itemId, language, saysMore })),
-      others,
+      others: others.map((one) => toClassFor(itemId, one)),
       plan,
-      planned:
-        track?.planned.find(
-          ({ itemIds, state }) => state === "planned" && itemIds.includes(itemId),
-        ) ?? null,
+      planned: track && toClassFor(itemId, track).planned,
       questions,
       task,
       time: track && findFreeTime(track),

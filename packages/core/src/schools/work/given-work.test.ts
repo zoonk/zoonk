@@ -98,6 +98,15 @@ describe("work a teacher gives", () => {
 
   beforeEach(forbidAi);
 
+  it("gives something to hand in with a text to read first", async () => {
+    const texts = [{ text: "A plant bends to the light.", title: "Leaning over" }];
+    const { assignmentId } = await ready(give({ ...plants, texts }));
+
+    await expect(asAva(() => ready(askSchool(seeHandIn, { assignmentId })))).resolves.toMatchObject(
+      { accepts: plants.accepts, texts: [{ author: null, ...texts[0] }] },
+    );
+  });
+
   it("reaches only who it's for, and can be taken back until one of them opens it", async () => {
     const { assignmentId } = await ready(give(plants));
 

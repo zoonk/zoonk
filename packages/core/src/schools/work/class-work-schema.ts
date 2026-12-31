@@ -64,7 +64,15 @@ export const assignmentSchema = givenSchema.extend({
   mayShow: z.boolean(),
   prompt: z.string().nullable(),
   /** The questions most missed at first, each with what was said instead and who said it. */
-  stuck: z.array(z.object({ id: z.string(), said: z.array(saidSchema), text: z.string() })),
+  stuck: z.array(
+    z.object({
+      id: z.string(),
+      said: z.array(saidSchema),
+      /** What it asks for, when it's a question of the bank. */
+      skillId: z.string().nullable(),
+      text: z.string(),
+    }),
+  ),
   students: z.array(
     z.object({
       enrollmentId: z.string(),

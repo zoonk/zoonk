@@ -1,4 +1,10 @@
-import { canChangeRules, canKeepClasses, canSeeContract, canTakeRecords } from "@/lib/can-open";
+import {
+  canChangeRules,
+  canKeepClasses,
+  canSeeContract,
+  canSetStudentLogins,
+  canTakeRecords,
+} from "@/lib/can-open";
 import { type SchoolAreas } from "@zoonk/core/schools/schools/my-schools";
 
 export type Setting =
@@ -16,31 +22,47 @@ export type Setting =
   | "tools"
   | "year";
 
-/**
- * Each page of the settings this person may open, the ones that belong together side by side: the school,
- * who gets in and sees what, families and notes, AI, records, and the plan. The first is the one a wide screen
- * opens by itself.
- */
-export function groupSettings(areas: SchoolAreas): Setting[][] {
-  const isTheirs = canChangeRules(areas);
-  // A teacher alone takes class with cards and paper, and no student logs in there.
-  const hasLogins = isTheirs && areas.keys !== undefined;
+type Section = [Exclude<Setting, "notes" | "talk" | "tools">, ...Setting[]];
+/** Each section opens its first page. The rest can also be reached from search. */
+export function groupSettings(areas: SchoolAreas): Section[] {
+  const settings = canChangeRules(areas);
+  const groups: Section[] = [];
 
-  const groups: (Setting | false)[][] = [
-    [
-      isTheirs && "school",
-      canKeepClasses(areas) && "year",
-      isTheirs && "grading",
-      isTheirs && "tools",
-    ],
-    [areas.roles !== undefined && "roles", hasLogins && "students", hasLogins && "talk"],
-    [isTheirs && areas.messages !== undefined && "messages", isTheirs && "notes"],
-    [isTheirs && "ai"],
-    [canTakeRecords(areas) && "data", areas.history !== undefined && "history"],
-    [canSeeContract(areas) && "contract"],
-  ];
+  if (settings) {
+    groups.push(["school", "tools"]);
+  }
 
-  return groups
-    .map((group) => group.filter((setting) => setting !== false))
-    .filter((group) => group.length > 0);
+  if (canKeepClasses(areas)) {
+    groups.push(["year"]);
+  }
+
+  if (settings) {
+    groups.push(["grading"]);
+  }
+
+  if (areas.roles !== undefined) {
+    groups.push(["roles"]);
+  }
+
+  if (settings) {
+    groups.push(canSetStudentLogins(areas) ? ["students", "talk", "notes"] : ["students", "notes"]);
+
+    if (areas.messages !== undefined) {
+      groups.push(["messages"]);
+    }
+
+    groups.push(["ai"]);
+  }
+
+  if (canTakeRecords(areas)) {
+    groups.push(areas.history === undefined ? ["data"] : ["data", "history"]);
+  } else if (areas.history !== undefined) {
+    groups.push(["history"]);
+  }
+
+  if (canSeeContract(areas)) {
+    groups.push(["contract"]);
+  }
+
+  return groups;
 }

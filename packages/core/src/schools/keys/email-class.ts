@@ -6,8 +6,7 @@ import { SCHOOLS_URL } from "@zoonk/utils/url";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
-import { letsStudentsIn } from "../access/grants";
-import { letsInOn } from "../access/school-day";
+import { letsInOn, letsStudentsIn } from "../access/lets-in";
 import { workInSchool } from "../access/work-in-school";
 import { type TakenWork, finishSchoolWork, oweSchoolWorks } from "../due/school-due";
 import { startSendingMessages } from "../due/start-due-work";
@@ -28,7 +27,7 @@ export const emailClass = defineSchoolChange({
   name: "emailClass",
   output: z.object({ students: z.int() }),
   run: async ({ db, now, school }, { classId }) => {
-    mustLetStudentsIn(school);
+    await mustLetStudentsIn({ classId, db, now, school });
 
     const isJustSent = await db.$count(
       tables.schoolHistories,
@@ -73,15 +72,16 @@ export async function sendWayIn({
   schoolId,
 }: Pick<TakenWork, "rowId" | "schoolId">): Promise<void> {
   const known = await workInSchool(schoolId, async ({ db, school }) => {
+    const now = new Date();
     const email = await db.query.studentEmails.findFirst({ where: { id: rowId } });
 
     const enrollment =
       email &&
-      letsStudentsIn(school) &&
+      (await letsStudentsIn({ db, now, school })) &&
       (await db.query.enrollments.findFirst({
         columns: { id: true },
         where: {
-          ...letsInOn({ now: new Date(), schools: [school] }),
+          ...letsInOn({ now, schools: [school] }),
           person: { OR: [{ id: email.personId }, { merged: { id: email.personId } }] },
         },
       }));

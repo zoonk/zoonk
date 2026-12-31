@@ -5,14 +5,13 @@ import { PictureStep } from "@/components/enter/picture-step";
 import { Talk } from "@/components/safety/talk";
 import { StudentDay } from "@/components/student-app/student-day";
 import { type DayItem } from "@zoonk/core/schools/student/day-contract";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { useExtracted } from "next-intl";
 import { type ComponentProps } from "react";
 import { SchoolApp, SchoolRoot } from "./school-app";
 import { CLASS_NAME, TODAY, toId, useCast, useSchoolPlace } from "./school-data";
 
 const BUDDY = { kind: "noodle", name: null } as const;
-const ME = { buddy: BUDDY, personId: toId(1) };
+const ME = { age: 11, buddy: BUDDY, name: "", personId: toId(1) };
 const NUMBER = 7;
 
 /** Pictures a child remembers. The grid is the app's, and nothing shows what they've tapped. */
@@ -160,26 +159,25 @@ export function NeedToTalk() {
   const { place } = useSchoolPlace();
   const { helper } = useCast();
 
+  const adult = {
+    initials: helper.initials,
+    name: helper.full,
+    place: t("Room 12"),
+    shortName: helper.short,
+  };
+
   return (
-    <SchoolApp at="/talk" who="student">
-      <PlaceChildPage
-        back={{ href: "#", label: t("Today") }}
-        measure="column"
-        title={t("Need to talk?")}
-      >
-        <Talk
-          first={{
-            asked: null,
-            helper: {
-              initials: helper.initials,
-              name: helper.full,
-              place: t("Room 12"),
-              shortName: helper.short,
-            },
-            lines: place.help ?? [],
-          }}
-        />
-      </PlaceChildPage>
-    </SchoolApp>
+    <SchoolProviders>
+      <Talk
+        first={{
+          asked: null,
+          helper: adult,
+          helpers: [{ ...adult, personId: toId(2) }],
+          isAnybodyThere: true,
+          lines: place.help ?? [],
+        }}
+        student={ME}
+      />
+    </SchoolProviders>
   );
 }

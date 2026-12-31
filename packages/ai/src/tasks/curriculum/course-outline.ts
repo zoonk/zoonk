@@ -12,6 +12,7 @@ import { type PromptProduct, formatProduct } from "../_utils/product";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { runObjectTask } from "../_utils/run-object-task";
+import { type ContentStage, fillStageRules } from "../_utils/stage";
 import { getVerbForm } from "../_utils/verb-form";
 import { type CourseLevel } from "./_utils/course-levels";
 import { teachesSituations, toOutlineSchema, toReadingChapters } from "./_utils/language-outline";
@@ -42,6 +43,7 @@ const defaultModel = "openai/gpt-6.1-terra";
 const fallbackModels = ["openai/gpt-6-luna", "anthropic/claude-haiku-5.5"] as const;
 
 export type CourseOutlineParams = {
+  readerStage?: ContentStage | null;
   practitioner?: boolean;
   language: string;
   /** The country the course is set in; null is the language's own. */
@@ -106,6 +108,7 @@ function buildSystemPrompt(params: CourseOutlineParams, redraft = false): string
   const rules = withLanguageCourseRules({
     levels: [params.level],
     readingChapters: toReadingChapters(params),
+    school: Boolean(params.readerStage),
     template,
     writes: "outline",
   });
@@ -113,9 +116,12 @@ function buildSystemPrompt(params: CourseOutlineParams, redraft = false): string
   return fillPromptLanguages({
     learnerLanguage: params.language,
     targetLanguage: params.targetLanguage ?? undefined,
-    template: selectPromptVariants({
-      template: rules.template,
-      variants: { ...rules.variants, ...toPromptVariants(params), redraft },
+    template: fillStageRules({
+      stage: params.readerStage,
+      template: selectPromptVariants({
+        template: rules.template,
+        variants: { ...rules.variants, ...toPromptVariants(params), redraft },
+      }),
     }),
   });
 }

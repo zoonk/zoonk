@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { AGREEMENT_VERSION } from "../schools/agreement-version";
+import { ADMISSION_CASES } from "./admission-cases";
 import { DAY_CASES } from "./day-cases";
 import { FAMILY_CASES } from "./family-cases";
 import { GETTING_IN_CASES } from "./getting-in-cases";
@@ -82,6 +83,7 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
     ...onPerson,
     input: ({ personId }) => ({ ...custody, adult: { givenName: "Rosa" }, personId }),
   },
+  ...ADMISSION_CASES,
   ...DAY_CASES,
   ...FAMILY_CASES,
   ...LESSON_CASES,

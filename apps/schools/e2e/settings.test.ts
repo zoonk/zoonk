@@ -17,7 +17,7 @@ test("the principal renames the school and picks its color, and the menu shows b
 
   await page.goto("/today");
   await page.getByRole("link", { name: "Settings" }).click();
-  await page.getByRole("main").getByRole("link", { name: "Riverbend School" }).click();
+  await page.getByRole("main").getByRole("link", { exact: true, name: "School" }).click();
 
   const name = page.getByRole("textbox", { name: "Name" });
 
@@ -52,13 +52,14 @@ test("on a computer each setting opens beside the list, which stays where it was
   await page.goto("/settings");
 
   const main = page.getByRole("main");
-  const last = main.getByRole("link", { name: "Plan and billing" });
+  const last = main.getByRole("link", { exact: true, name: "Plan" });
 
   // The first one is open before any is picked.
   await expect(main.getByRole("textbox", { name: "Name" })).toHaveValue("Riverbend School");
 
   await last.scrollIntoViewIfNeeded();
   const place = await last.boundingBox();
+  await main.getByRole("link", { exact: true, name: "Records" }).click();
   await main.getByRole("link", { name: "Who did what" }).click();
 
   await expect(main.getByRole("heading", { name: "Who did what" })).toBeVisible();

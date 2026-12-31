@@ -1,6 +1,7 @@
 import "server-only";
 import { sql } from "@zoonk/db";
 import { type ReadsOf, type SchoolsDb } from "../access/in-schools";
+import { listGivenQuestions } from "./given-questions";
 import { givenToWholeClass } from "./whole-class";
 
 type ClassSubjectOf = { classSubjectId: string; db: SchoolsDb };
@@ -16,6 +17,35 @@ export async function listAskedItems({ classSubjectId, db }: ClassSubjectOf): Pr
   ).rows;
 
   return rows.map(({ itemId }) => itemId);
+}
+
+/**
+ * What the whole class was given in a subject: its lessons, and the skills it practiced. A practice is on its last
+ * question's skill, since what it warms up with comes first.
+ */
+export async function listGivenToClass({
+  classSubjectId,
+  db,
+}: ClassSubjectOf): Promise<{ lessonIds: string[]; skillIds: string[] }> {
+  const rows = await db.query.assignments.findMany({
+    columns: { content: true, kind: true, lessonId: true },
+    where: {
+      classSubjectId,
+      ...givenToWholeClass,
+      givenById: { isNotNull: true },
+      kind: { in: ["lesson", "practice"] },
+    },
+  });
+
+  return {
+    lessonIds: rows.flatMap(({ kind, lessonId }) =>
+      kind === "lesson" && lessonId ? [lessonId] : [],
+    ),
+    skillIds: rows.flatMap(({ content, kind }) => {
+      const skillId = kind === "practice" && listGivenQuestions(content).at(-1)?.skillId;
+      return typeof skillId === "string" ? [skillId] : [];
+    }),
+  };
 }
 
 /** Lessons proven to teach what these items ask. */

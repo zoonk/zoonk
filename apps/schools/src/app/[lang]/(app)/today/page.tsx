@@ -1,10 +1,11 @@
 import { LeftSchool } from "@/components/app/left-school";
 import { SchoolRootPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
-import { FamilyDay } from "@/components/family/family-day";
+import { FamilyAwayBar, FamilyAwayLink, FamilyDay } from "@/components/family/family-day";
 import { ContractView, ContractViewSkeleton } from "@/components/settings/contract-view";
 import { StudentToday } from "@/components/student-app/student-today";
 import { ClassesToday } from "@/components/today/classes-today";
+import { ColleagueToday } from "@/components/today/colleague-today";
 import { FirstDay, hasFirstDay } from "@/components/today/first-day";
 import { MySteps } from "@/components/today/my-steps";
 import { NewDay } from "@/components/today/new-day";
@@ -81,6 +82,20 @@ async function WeekLink({ at }: { at: "bar" | "title" }) {
   );
 }
 
+/** A parent who doesn't also work at a school. */
+async function isOnlyFamily(): Promise<boolean> {
+  const mine = await getMySchools();
+
+  return mine !== null && mine.kind !== "student" && mine.schools.some(({ isFamily }) => isFamily)
+    ? !mine.schools.some(({ roles }) => roles.length > 0)
+    : false;
+}
+
+/** On a phone it's the bar at the bottom. */
+async function AwayLink() {
+  return (await isOnlyFamily()) && <FamilyAwayLink />;
+}
+
 /** Whoever only pays lands on the bill, which is all there is for them here. */
 async function TodayTitle() {
   const [t, current] = await Promise.all([getExtracted(), getCurrentSchool()]);
@@ -97,11 +112,27 @@ async function Today() {
     return <StudentToday />;
   }
 
-  const worksHere = mine?.schools.some(({ roles }) => roles.length > 0) ?? false;
   const hasFamily = mine?.schools.some(({ isFamily }) => isFamily) ?? false;
 
-  if (hasFamily && !worksHere) {
-    return <FamilyDay isOnly />;
+  if (await isOnlyFamily()) {
+    return (
+      <>
+        <FamilyDay isOnly />
+        <FamilyAwayBar />
+      </>
+    );
+  }
+
+  const current = await getCurrentSchool();
+
+  // Whoever only answers beside a teacher alone has no class there, and nothing else to see.
+  if (current?.school.kind === "solo" && !current.areas.classes) {
+    return (
+      <div className="flex flex-col gap-12">
+        <ColleagueToday answers={current.areas.asks !== undefined} schoolId={current.school.id} />
+        {hasFamily && <FamilyDay isOnly={false} />}
+      </div>
+    );
   }
 
   // A teacher's own children come under their day, from whichever school they go to.
@@ -256,6 +287,7 @@ export default async function TodayPage() {
         <Suspense fallback={null}>
           <AddSchools />
           <WeekLink at="title" />
+          <AwayLink />
         </Suspense>
       }
       barAction={
