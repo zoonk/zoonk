@@ -120,8 +120,7 @@ private fun Ring(
             .absoluteOffset(
                 maxWidth * (place.x + place.width / 2) - touchWidth / 2,
                 maxHeight * (place.y + place.height / 2) - touchHeight / 2,
-            )
-            .size(touchWidth, touchHeight),
+            ).size(touchWidth, touchHeight),
         contentAlignment = Alignment.Center,
     ) {
         Box(Modifier.size(width, height).ring())

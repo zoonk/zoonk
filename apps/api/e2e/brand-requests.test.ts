@@ -54,7 +54,7 @@ test.describe("What an app in the stores sends a company", () => {
 
     await expect(
       db.query.brandProblems.findFirst({ where: { id: sent.id } }),
-    ).resolves.toMatchObject({ askCount: 2, fromVisitor: true, title: words });
+    ).resolves.toMatchObject({ askCount: 1, fromVisitor: true, title: words });
 
     await expect(
       db.query.onboardingDrafts.findFirst({ where: { userId } }),

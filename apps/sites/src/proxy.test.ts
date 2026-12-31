@@ -145,6 +145,8 @@ function siteRoute(path: string) {
       !path.includes("/mistake-pattern")) ||
     path.startsWith("library/lessons/") ||
     [
+      "brands/[brandSlug]/asks",
+      "brands/[brandSlug]/lessons/[lessonId]/visits",
       "me/brands/[brandId]/follow",
       "me/products/[productId]/follow",
       "me/openings/[openingId]/known-lines",

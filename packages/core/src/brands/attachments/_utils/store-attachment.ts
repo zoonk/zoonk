@@ -1,5 +1,4 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { put } from "@vercel/blob";
 import { type BrandAttachment, db, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -10,6 +9,7 @@ import { type Attachment, type AttachmentProblem } from "../contract";
 import { cleanClip } from "./clean-clip";
 import { cleanPicture } from "./clean-picture";
 import { deleteAttachmentFiles } from "./delete-attachment-files";
+import { digestFile } from "./digest-file";
 
 /** Long enough to come back to a lesson someone started. */
 const KEPT_DAYS = 30;
@@ -18,10 +18,6 @@ const KEPT_DAYS = 30;
 const SHAPE_TOLERANCE = 0.02;
 
 type Shape = { height: number; width: number };
-
-export function digestFile(bytes: Uint8Array): string {
-  return createHash("sha256").update(bytes).digest("base64url");
-}
 
 function isSameShape(one: Shape, other: Shape): boolean {
   return Math.abs((one.width * other.height) / (one.height * other.width) - 1) <= SHAPE_TOLERANCE;

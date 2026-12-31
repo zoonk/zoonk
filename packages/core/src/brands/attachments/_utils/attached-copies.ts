@@ -10,7 +10,7 @@ import { type Attached } from "../../../content-fixes/handlers/lesson-screens/sc
 import { deleteStoredFile } from "../../../files/delete-stored-file";
 import { COMPANY_WRITER } from "../../../library/courses/whole-course";
 import { readUploadedBlob } from "../../../library/sources/upload-blob";
-import { digestFile } from "./store-attachment";
+import { digestFile } from "./digest-file";
 
 /** A picture's copy, where whoever opens its lesson can read it. */
 type AttachedCopy = Pick<
