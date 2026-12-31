@@ -51,7 +51,7 @@
   }
 }
 
-/* The title of a company's page, set as its own website sets one (`company-look.ts`). */
+/* On a company's page, a title is set as its own website sets one (`company-look.ts`): here, `text-title` and `text-section`. */
 @utility company-title {
   font-family: var(--title-font, inherit);
   font-weight: var(--title-weight, 600);
@@ -810,10 +810,11 @@
 }
 
 @utility text-section {
+  font-family: var(--title-font, inherit);
   font-size: 1.25rem;
   line-height: 1.625rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-weight: var(--title-weight, 600);
+  letter-spacing: var(--title-tracking, -0.02em);
   text-wrap: balance;
 }
 
@@ -833,10 +834,11 @@
 }
 
 @utility text-title {
+  font-family: var(--title-font, inherit);
   font-size: 1.875rem;
   line-height: 2.125rem;
-  font-weight: 600;
-  letter-spacing: -0.035em;
+  font-weight: var(--title-weight, 600);
+  letter-spacing: var(--title-tracking, -0.035em);
   text-wrap: balance;
 }
 
