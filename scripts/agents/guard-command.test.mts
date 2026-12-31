@@ -58,6 +58,16 @@ test.each([
   "curl -sXPOST 'https://api.github.com/repos/zoonk/zoonk/actions/runs/1/pending_deployments' -d @body.json",
   'gh api -X POST "repos/$(gh repo view --json nameWithOwner | jq -r .nameWithOwner)/actions/runs/1/pending_deployments" --input body.json',
   'curl https://api.github.com/graphql -d \'{"query":"mutation { approveDeployments(input: {}) { clientMutationId } }"}\'',
+  "vercel",
+  "vercel --prod",
+  "cd apps/main && vercel deploy --prebuilt",
+  "vercel --scope zoonk deploy",
+  "npx vercel@latest redeploy https://zoonk.vercel.app",
+  "vercel sandbox create --vcpus 4 --scope zoonk",
+  "vercel --scope zoonk sandbox run -- pnpm build",
+  "pnpm dlx sandbox create",
+  "gh workflow run pr-preview.yml --ref cw/x -f pr=42",
+  "gh api -X POST repos/zoonk/zoonk/actions/workflows/pr-preview.yml/dispatches -f ref=cw/x",
 ])("blocks %s", (command) => {
   expect(blockedReason(command)).not.toBeNull();
 });
@@ -95,6 +105,17 @@ test.each([
   'gh workflow run apps-submit.yml --ref v2.14.0 -f notes="$(cat notes.json)"',
   "gh run rerun 1 --failed",
   "git commit -m 'block gh api approveDeployments and pending_deployments -X POST'",
+  "pnpm preview 42",
+  "vercel billing usage --since 7d --json",
+  "vercel metrics vercel.request.count --scope zoonk --group-by route",
+  "vercel inspect dpl_123 --logs | grep deploy",
+  "vercel sandbox list && vercel sandbox remove sbx_123",
+  "vercel --version",
+  'ZOONK_OWNER_SAID="yes, one sandbox" vercel sandbox create',
+  "git commit -m 'stop vercel deploy from a branch'",
+  "ls .vercel; cat apps/main/vercel.json",
+  "which vercel; ls node_modules/vercel | head",
+  "vercel build --prod",
 ])("allows %s", (command) => {
   expect(blockedReason(command)).toBeNull();
 });
@@ -123,6 +144,19 @@ test.each([
 
   expect(result.status).toBe(status);
   expect(result.stderr.startsWith("Blocked")).toBe(status === 2);
+});
+
+test.each([
+  ["mcp__claude_ai_Vercel__create_deployment", 2],
+  ["mcp__claude_ai_Vercel__create_sandboxes_v4", 2],
+  ["mcp__codex_apps__vercel_create_deployment", 2],
+  ["mcp__claude_ai_Vercel__list_deployments", 0],
+])("answers a connector's %s with exit %i", (tool, status) => {
+  const result = spawnSync(process.execPath, [GUARD], {
+    input: JSON.stringify({ tool_input: {}, tool_name: tool }),
+  });
+
+  expect(result.status).toBe(status);
 });
 
 const onTask = () => true;
