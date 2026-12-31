@@ -108,7 +108,23 @@ test("an owner finds the bill their card didn't pay, and what each part of it ca
 
   await db.insert(tables.brandUnpaidInvoices).values({ periodId, since: endsAt });
 
+  // This month goes on for a few days with a card that failed.
+  await db
+    .insert(tables.brandPeriods)
+    .values({
+      currency: "usd",
+      endsAt: addDays(endsAt, 30),
+      organizationId,
+      pauses: [addDays(new Date(), 5)],
+      personCents: 500,
+      startsAt: endsAt,
+      subscriptionId,
+    });
+
   await page.goto(`/c/${company}/settings/billing`);
+
+  await expect(page.getByRole("button", { name: "Update card" })).toBeVisible();
+
   await page.getByRole("link", { name: /Not paid/u }).click();
 
   await expect(page.getByRole("link", { name: "Back to Plan and bills" })).toBeVisible();

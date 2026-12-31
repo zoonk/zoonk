@@ -26,7 +26,13 @@ const SEAL_SIZE = 96;
 const PAPER = { height: "76%", padding: "7cqw", width: "82%" };
 const MARK = { height: "11cqw", width: "11cqw" };
 const NAME = { fontSize: "7.5cqw", lineHeight: 1.2, maxWidth: "65%" };
-const SEAL = { bottom: "5cqw", height: "27cqw", insetInlineEnd: "5cqw", width: "27cqw" };
+const SEAL = {
+  bottom: "5cqw",
+  height: "27cqw",
+  insetInlineEnd: "5cqw",
+  rotate: "6deg",
+  width: "27cqw",
+};
 
 /** The paper itself, small: whose it is, who earned it, and the course's own picture for a seal. */
 function Paper({
@@ -50,7 +56,7 @@ function Paper({
         <span className="line-clamp-2 font-semibold tracking-tight" style={NAME}>
           {name}
         </span>
-        <span className="absolute rotate-6" style={SEAL}>
+        <span className="absolute" style={SEAL}>
           <LessonPicture className="size-full" picture={picture} size={SEAL_SIZE} />
         </span>
       </span>
