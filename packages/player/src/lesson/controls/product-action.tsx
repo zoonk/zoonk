@@ -38,20 +38,7 @@ export function ProductAction({ step }: { step: StepOf<"explanation"> }) {
   const { slots } = useLessonPlayerConfig();
   const { action, ring } = step.content;
 
-  if (action && !endsInProduct(state, step)) {
-    return (
-      <OutsideLink
-        className={cn(buttonVariants({ size: "lg", variant: "outline" }), "w-fit")}
-        href={action.url}
-        onClick={slots.onProductOpen}
-      >
-        {action.label}
-        <ArrowUpRightIcon aria-hidden="true" data-icon="inline-end" />
-      </OutsideLink>
-    );
-  }
-
-  if (action) {
+  if (action && endsInProduct(state, step)) {
     return (
       <MainActionInBar>
         <EnterLink
@@ -68,17 +55,31 @@ export function ProductAction({ step }: { step: StepOf<"explanation"> }) {
     );
   }
 
-  return ring ? (
-    <MainActionInBar>
-      <QuestionSecondAction
-        aria-keyshortcuts={shortcutKeys("main")}
-        className={MAIN_ACTION_CLASS}
-        id={LESSON_PRIMARY_ID}
-        keyHint={<ShortcutKbd shortcut="main" />}
-        onClick={(event) => pressKeepingFocus(event, actions.continue)}
-      >
-        {t("Continue")}
-      </QuestionSecondAction>
-    </MainActionInBar>
-  ) : null;
+  return (
+    <>
+      {action && (
+        <OutsideLink
+          className={cn(buttonVariants({ size: "lg", variant: "outline" }), "w-fit")}
+          href={action.url}
+          onClick={slots.onProductOpen}
+        >
+          {action.label}
+          <ArrowUpRightIcon aria-hidden="true" data-icon="inline-end" />
+        </OutsideLink>
+      )}
+      {ring && (
+        <MainActionInBar>
+          <QuestionSecondAction
+            aria-keyshortcuts={shortcutKeys("main")}
+            className={MAIN_ACTION_CLASS}
+            id={LESSON_PRIMARY_ID}
+            keyHint={<ShortcutKbd shortcut="main" />}
+            onClick={(event) => pressKeepingFocus(event, actions.continue)}
+          >
+            {t("Continue")}
+          </QuestionSecondAction>
+        </MainActionInBar>
+      )}
+    </>
+  );
 }

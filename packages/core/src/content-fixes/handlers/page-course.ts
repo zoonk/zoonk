@@ -8,6 +8,7 @@ import {
 } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { withoutBold } from "@zoonk/utils/bold-parts";
+import { removeCodeFences } from "@zoonk/utils/code-fence";
 import { findLastPlace } from "../../brands/academy/last-place";
 import { type CoverChoice, OWN_PICTURE } from "../../brands/lessons/cover-icons";
 import { hasLessonRoom } from "../../brands/lessons/lesson-room";
@@ -150,7 +151,7 @@ export async function roomProblem(
 export function describeLesson(screens: readonly { content?: Record<string, unknown> }[]): string {
   const { question, text } = screens[0]?.content ?? {};
   const line = [text, question].find((words) => typeof words === "string");
-  return withoutBold(line ?? "").trim();
+  return withoutBold(removeCodeFences(line ?? "")).trim();
 }
 
 export async function placeOnPage(

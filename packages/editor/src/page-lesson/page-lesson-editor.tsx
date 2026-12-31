@@ -266,7 +266,7 @@ function Maker({ onTry, started, ...props }: MakerProps & { started: KeptDraft }
         <fieldset className="contents" disabled={!canEdit || publishing}>
           {screens.length > 0 && <Strip maker={maker} numbers={props.lesson.numbers} />}
           {tell("screens") && <FieldError>{tell("screens")}</FieldError>}
-          <LengthNote kind={draft.kind} screens={screens.length} />
+          <LengthNote draft={draft} />
           {screens.length === 0 && (
             <FirstPictures
               kind={draft.kind}

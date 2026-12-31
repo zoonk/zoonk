@@ -3,6 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { MAX_STEP_ID_LENGTH } from "../../library/steps/contract/content-schemas";
 import { pictureAreaSchema } from "../../library/steps/contract/product-screen-schemas";
+import { MAX_COMPANY_SCREENS } from "../lessons/contract";
 import { coverChoiceSchema } from "../lessons/cover-icons";
 
 export const MAX_ADDRESS = 2000;
@@ -14,7 +15,7 @@ export const MAX_GUESSES = 4;
 export const MAX_OTHER_WAYS = 3;
 
 /** How many screens people take before they start leaving. */
-export const GOOD_LENGTH: Readonly<Record<AcademyCourseKind, number>> = { howTo: 6, why: 8 };
+const GOOD_LENGTH: Readonly<Record<AcademyCourseKind, number>> = { howTo: 6, why: 8 };
 
 /** Far past any lesson's, so typing is never refused; `findDraftProblems` says what's too long. */
 const MOST_TEXT = 2000;
@@ -184,6 +185,11 @@ export function listPictureIds({ screens }: Pick<LessonDraft, "screens">): strin
   });
 
   return [...new Set(ids.filter((id) => id !== null))];
+}
+
+/** Someone who builds with a product stays for every file and command, as long as a lesson may be. */
+export function getGoodLength({ kind, screens }: Pick<LessonDraft, "kind" | "screens">): number {
+  return screens.some(({ type }) => type === "code") ? MAX_COMPANY_SCREENS : GOOD_LENGTH[kind];
 }
 
 /** How many pictures its steps still wait for. */

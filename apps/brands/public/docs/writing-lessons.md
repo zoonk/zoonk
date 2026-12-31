@@ -21,6 +21,7 @@ They're always of your real product. A person who follows a lesson looks for wha
 
 - **An AI that can open your product takes them itself,** such as Claude Code, Codex or an AI in your browser. Give it a demo account with made-up names: everyone who opens the lesson sees what's on the screen.
 - **You already have them:** put the pictures in the chat, or give their address. If your AI can't pass them on, it gives you a page to add them from your phone or computer.
+- **It's code:** your AI copies the files and commands from your own docs or repository, line for line, with what they print.
 - **It's something people hold:** take the photos yourself. Your AI says what each one has to show. A clip of up to 10 seconds works for a movement, without sound.
 
 Only your team sees a picture before its lesson is approved. One no lesson uses is deleted.

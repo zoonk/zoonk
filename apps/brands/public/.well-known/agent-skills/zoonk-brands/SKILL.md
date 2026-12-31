@@ -31,9 +31,9 @@ Use the tools of the MCP server at `https://api.zoonk.com/mcp`. When they're the
 
 ## Make a lesson
 
-A lesson shows the real product, one picture and one line at a time. Never write one from the website or marketing text: it answers its own questions and helps nobody.
+A lesson shows the real product, one picture, or one piece of its code, and one line at a time. Never write one from the website or marketing text: it answers its own questions and helps nobody.
 
-1. Ask `describe_changes` with `guide: "howTo"` for one task, or `guide: "why"` for people still deciding. Read it before you do anything else. It has the rules and a whole example.
+1. Ask `describe_changes` with `guide: "howTo"` for one task, `guide: "code"` for one someone does by writing code, or `guide: "why"` for people still deciding. Read it before you do anything else. It has the rules and a whole example.
 2. Do the task yourself in the product, in a browser or a simulator, with a demo account and made-up names. Save a picture at each step, all the same size. If you can't open the product, use `ask_for_pictures`: it answers a page where the person adds them, and the ids they'll have.
 3. Send them: `npx zoonk brand upload 1.png 2.png 3.png`, or `attach_picture` for one at an https address or in this chat.
 4. Write one line for each, and send the lesson with `Course.create` to `check_changes`. Fix what it names.

@@ -64,16 +64,13 @@ function ringForms({
 function visualForms(
   { action, compare, image, text, visual }: Explanation,
   path: string,
-): (false | string)[] {
+): unknown[] {
   const isBars = visual?.kind === "chart" && visual.chart === "bar" && visual.series.length === 1;
 
   const shown = [image, visual, compare, readCodeText(text)].filter(Boolean).length;
 
   return [
-    visual !== undefined &&
-      visual !== null &&
-      !isBars &&
-      `${path}.visual: use a bar chart with one series.`,
+    visual && !isBars && `${path}.visual: use a bar chart with one series.`,
     shown > 1 &&
       `${path}: a picture, code, bars and a comparison don't share a screen. Give each its own.`,
     action !== undefined &&

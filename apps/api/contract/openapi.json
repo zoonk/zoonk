@@ -45431,7 +45431,7 @@
           },
           "reached": {
             "description": "The screens they got to since the last call, by id",
-            "maxItems": 10,
+            "maxItems": 12,
             "type": "array",
             "items": {
               "type": "string",
