@@ -110,7 +110,7 @@ export function PersonFrame({
 export function PhoneTabs({ current, person }: { current: TabName | null; person: PublicPerson }) {
   return (
     <TabLinks
-      className="-mx-2.5 scrollbar-none overflow-x-auto pb-6 lg:hidden"
+      className="-mx-4 -mt-2 scrollbar-none overflow-x-auto px-1.5 pt-2 pb-6 lg:hidden"
       current={current}
       name={person.name}
       tabs={listTabs(person)}

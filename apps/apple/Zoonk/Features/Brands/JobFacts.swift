@@ -16,7 +16,7 @@ struct JobFacts: View {
           Text(
             "Posted in \(Locale.appLanguage.languageName(original))", tableName: "Brands",
             comment: "Opens the job as the company posted it. The value is a language name."
-          ).underline().frame(minHeight: minimumRowHeight)
+          ).underline().frame(minHeight: minimumRowHeight).contentShape(.rect)
         }
       }
     }

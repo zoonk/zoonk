@@ -66,11 +66,11 @@ private struct VisitorPage: View {
         if tabs.count > 1 {
           ProfileTabs(name: person.name, tab: Binding(get: { tab }, set: { selected = $0 })) {
             ForEach(tabs, id: \.self) { item in item.title.tag(item) }
-          }.rowInsets(.top, 24)
+          }
         }
         if blocking.outcome == false || following.outcome == false { PageIssueNote(issue: .failed) }
         if tie.lastReadFailed { MoreFailure { await tie.refresh() } }
-      }.sectionSpacing(20)
+      }.sectionSpacing(tabs.count > 1 ? 20 : 0)
     } details: {
       Section { rows }
     }

@@ -1,4 +1,5 @@
 import { cn } from "@zoonk/ui/lib/utils";
+import { PROFILE_FACTS_CLASS } from "./profile-facts";
 import { VerifiedMark } from "./verified-mark";
 
 /** The mark's size, with its corner, for a mark that has a shape of its own. */
@@ -55,7 +56,7 @@ export function ProfileHeader({
           {headline && <p className="max-w-2xl text-base text-pretty">{headline}</p>}
           {line && <p className="text-muted-foreground max-w-2xl text-base text-pretty">{line}</p>}
           {facts && (
-            <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-sm">
+            <div className={cn("text-muted-foreground pt-1 text-sm", PROFILE_FACTS_CLASS)}>
               {facts}
             </div>
           )}
