@@ -167,7 +167,8 @@ test("a search finds a lesson inside a course by what its screens say", async ({
   const company = await visitedCompany({ name: "Alder Lamps" });
 
   const { course, lessons } = await pageCourseFixture({
-    lessons: 8,
+    chapters: 2,
+    lessons: 10,
     organizationId: company.organizationId,
     productId: company.product.id,
     title: "Hang a lamp",

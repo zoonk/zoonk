@@ -6,6 +6,9 @@ import { FILLER_WORDS } from "./filler-words";
 /** Fewer than this are all on screen at once, so topics and a field would only be more to read. */
 export const COURSES_WITH_TOPICS = 8;
 
+/** From here someone looks for one lesson instead of reading what each course has. */
+export const LESSONS_WITH_FINDER = 20;
+
 type Findable = {
   about: readonly string[];
   id: string;

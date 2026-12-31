@@ -19,7 +19,13 @@ import { useParams } from "next/navigation";
 import { useDeferredValue, useMemo, useState } from "react";
 import { AskCompany, SendToCompany } from "./ask-company";
 import { CourseTopics } from "./course-topics";
-import { COURSES_WITH_TOPICS, findCourses, indexCourses, listCourseTopics } from "./find-courses";
+import {
+  COURSES_WITH_TOPICS,
+  LESSONS_WITH_FINDER,
+  findCourses,
+  indexCourses,
+  listCourseTopics,
+} from "./find-courses";
 import { FinderField } from "./finder-field";
 import { LessonList } from "./lesson-list";
 import { CourseRow, LessonRow } from "./lesson-row";
@@ -207,7 +213,8 @@ export function CompanyLessons(page: Page) {
   const listed = entries.filter((entry) => entry.kind === "zoonk" || entry.lesson === null);
   const named = listCourseTopics({ courses: listed, topics });
   const topicId = useOpenTopic(named);
-  const isLong = entries.length >= COURSES_WITH_TOPICS;
+  // Lessons inside a course aren't on the page to be read through, so it takes more of them.
+  const isLong = listed.length >= COURSES_WITH_TOPICS || entries.length >= LESSONS_WITH_FINDER;
 
   const found = words
     ? findCourses({ index, language, words })
