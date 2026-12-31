@@ -1,8 +1,6 @@
+import { isPastLuck } from "../../plans/path/exam-knowledge";
 import { fallsShort } from "../scoring/mock-points";
 import { type MockResult } from "./mock-contract";
-
-/** Guessing three five-option answers correctly has less than a 1% chance. */
-const MIN_ACED_QUESTIONS = 3;
 
 /** Matches the chapter test-out requirement of one answer per two skipped lessons. */
 const LESSONS_PER_ANSWER = 2;
@@ -11,11 +9,27 @@ const MIN_PART_QUESTIONS = 5;
 
 type PlanItemSkills = { skillIds: string[]; status: string };
 
-function getAcedTopics(result: Pick<MockResult, "topics">): Map<string, number> {
+/** `lessonCount`: a topic nobody has outlined yet is one row for all its lessons. */
+type CountedItem = PlanItemSkills & { lessonCount: number };
+
+/** By topic, the chance of guessing each of the questions the mock asked on it. */
+export type TopicChances = ReadonlyMap<string, readonly number[]>;
+
+export function listPerfectTopics({ topics }: Pick<MockResult, "topics">): MockResult["topics"] {
+  return topics.filter((topic) => topic.total > 0 && topic.correct === topic.total);
+}
+
+function getAcedTopics({
+  chances,
+  result,
+}: {
+  chances: TopicChances;
+  result: Pick<MockResult, "topics">;
+}): Map<string, number> {
   return new Map(
-    result.topics
-      .filter((topic) => topic.total >= MIN_ACED_QUESTIONS && topic.correct === topic.total)
-      .map((topic) => [topic.skillId, topic.total]),
+    listPerfectTopics(result).flatMap(({ skillId, total }) =>
+      isPastLuck(chances.get(skillId) ?? []) ? [[skillId, total] as const] : [],
+    ),
   );
 }
 
@@ -23,18 +37,24 @@ function isTodoTeaching(item: PlanItemSkills, skillId: string): boolean {
   return item.status === "todo" && item.skillIds.includes(skillId);
 }
 
+export function sumLessons(items: readonly Pick<CountedItem, "lessonCount">[]): number {
+  return items.reduce((sum, { lessonCount }) => sum + lessonCount, 0);
+}
+
 export function getAcedSkillIds({
+  chances,
   items,
   result,
 }: {
-  items: readonly PlanItemSkills[];
+  chances: TopicChances;
+  items: readonly CountedItem[];
   result: Pick<MockResult, "topics">;
 }): Set<string> {
-  const aced = getAcedTopics(result);
+  const aced = getAcedTopics({ chances, result });
 
   return new Set(
     [...aced].flatMap(([skillId, answers]) => {
-      const lessons = items.filter((item) => isTodoTeaching(item, skillId)).length;
+      const lessons = sumLessons(items.filter((item) => isTodoTeaching(item, skillId)));
       return lessons <= answers * LESSONS_PER_ANSWER ? [skillId] : [];
     }),
   );

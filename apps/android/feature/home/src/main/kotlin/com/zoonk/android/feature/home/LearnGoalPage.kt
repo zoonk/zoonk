@@ -210,7 +210,9 @@ fun LearnGoalPage(
                 canStart = { idle() && viewModel.pending == null },
                 start = { stop, tap -> if (idle()) viewModel.start(model, stop, tap) },
                 skip = { stop ->
-                    if (idle() && viewModel.pending == null) skips.skip(stop.ref(model.goalId), stop.kind, StopSkipSurface.Learn(learn))
+                    if (idle() && viewModel.pending == null) {
+                        skips.skip(stop.ref(model.goalId), stop.kind, StopSkipSurface.Learn(learn), topic = stop.canSkipTopic)
+                    }
                 },
                 openMission = { opens ->
                     if (opens is MissionOpens.Stop) {
@@ -308,7 +310,7 @@ fun LearnGoalPage(
                     }
                 }
                 if (picked != null) {
-                    item(key = "back", contentType = "back") { BackToStage(model, actions) }
+                    item(key = "back", contentType = "back") { StageWaysOn(model, viewModel, actions) }
                 } else {
                     item(key = "list", contentType = "list") {
                         LearnList(model, aside, beside, Modifier.pageItem().padding(top = 12.dp))

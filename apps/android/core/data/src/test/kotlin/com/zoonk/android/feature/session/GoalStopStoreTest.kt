@@ -52,7 +52,7 @@ class GoalStopStoreTest {
         test { stops ->
             val result = stops.start(lesson)
 
-            assertEquals(LEARN_GOAL to GoalStopStartInput(lesson.key, "UTC"), api.starts.single())
+            assertEquals(LEARN_GOAL to GoalStopStartInput(stopKey = lesson.key, timeZone = "UTC"), api.starts.single())
             val route = AppRoute.QuestionBlock(SESSION.toString(), FakeGoalStopApi.BLOCK.toString())
             assertEquals(MutationResult.Done(StopStart.Open(route)), result)
         }
@@ -145,7 +145,7 @@ class GoalStopStoreTest {
                 }
 
             val skipped = (stops.skip(lesson) as MutationResult.Done).value
-            assertEquals(LEARN_GOAL to GoalStopSkipInput(lesson.key, "UTC"), api.skips.single())
+            assertEquals(LEARN_GOAL to GoalStopSkipInput(stopKey = lesson.key, timeZone = "UTC"), api.skips.single())
             assertEquals(studyNext("mock-next"), shownNext())
 
             val told: StudyCompletionStory = skipped.story!!

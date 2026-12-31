@@ -208,10 +208,10 @@ final class PlanStore {
 
   /// "Add back" on a skipped row, or "Undo" after a lesson was skipped: the row goes back to its
   /// place on the path, so the goal is read again.
-  func addBack(goalId: String, key: String) async -> MutationResult<Bool> {
+  func addBack(goalId: String, key: String, topic: Bool = false) async -> MutationResult<Bool> {
     await saves.save {
       await self.write { api, token in
-        try await api.addBack(token: token, goalId: goalId, key: key)
+        try await api.addBack(token: token, goalId: goalId, key: key, topic: topic)
       } changed: { _ in
         true
       }

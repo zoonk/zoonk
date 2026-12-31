@@ -68,9 +68,15 @@ export function isNamedExam(goal: UnderstoodGoal): goal is UnderstoodGoal & { ex
   return goal.kind === "exam" && Boolean(goal.examName);
 }
 
-/** Each country runs its own exam by that name, so none is matched until the learner says whose. */
+/**
+ * Each country runs its own exam by that name, and each job of a selection has its own, so none is
+ * matched until the learner says whose and for which job.
+ */
 function isUnplacedExam(goal: UnderstoodGoal): boolean {
-  return goal.countryDependent && !goal.contentCountry;
+  return (
+    (goal.countryDependent && !goal.contentCountry) ||
+    (goal.examTarget === "position" && !goal.targetPosition)
+  );
 }
 
 function toExamLookup({

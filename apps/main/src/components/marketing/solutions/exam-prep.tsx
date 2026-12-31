@@ -5,15 +5,14 @@ import { em } from "@zoonk/ui/components/poster-field";
 import { CenterHero } from "@zoonk/ui/components/poster-hero";
 import { getExtracted } from "next-intl/server";
 import { HeroGoal } from "../hero-goal";
-import { getAiLessonsQuestion, getMockScoreQuestion } from "../pages/shared-questions";
+import { getAiLessonsQuestion } from "../pages/shared-questions";
 import { Cast, Piece, Prop } from "../poster-art";
 import { type SolutionContent } from "../solution-page";
 
 async function getExamPrepQuestions(): Promise<SolutionContent["questions"]> {
-  const [t, aiQuestion, scoreQuestion, { exams: examList }] = await Promise.all([
+  const [t, aiQuestion, { exams: examList }] = await Promise.all([
     getExtracted("marketing"),
     getAiLessonsQuestion(),
-    getMockScoreQuestion(),
     getExampleSet(),
   ]);
 
@@ -28,7 +27,13 @@ async function getExamPrepQuestions(): Promise<SolutionContent["questions"]> {
       id: "which-exams",
       question: t("Which exams can I study for?"),
     },
-    scoreQuestion,
+    {
+      answer: t(
+        "Your plan starts with what’s worth the most points and gives every subject a turn. What you already know comes later, and what you get wrong comes back sooner.",
+      ),
+      id: "little-time",
+      question: t("What if I don’t have much time to study?"),
+    },
     aiQuestion,
   ];
 }

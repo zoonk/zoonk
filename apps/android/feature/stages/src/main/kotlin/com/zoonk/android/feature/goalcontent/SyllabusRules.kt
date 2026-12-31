@@ -7,63 +7,6 @@ import com.zoonk.api.models.PathSyllabusTopic
 internal val List<PathSyllabusChapter>.doneChapters: List<PathSyllabusChapter>
     get() = filter { it.state == PathSyllabusChapter.State.DONE }
 
-/** Shares from 0 to 1: an exam subject's preparation, or its lessons studied and known. */
-data class SubjectBar(
-    val studied: Double,
-    val known: Double,
-) {
-    val share: Double get() = (studied + known).coerceIn(0.0, 1.0)
-}
-
-val PathSyllabusSubject.bar: SubjectBar
-    get() {
-        val preparation = preparation
-        return when {
-            preparation != null -> SubjectBar(studied = preparation, known = 0.0)
-            lessonsTotal == 0L -> SubjectBar(studied = 0.0, known = 0.0)
-            else -> SubjectBar(studied = lessonsDone.toDouble() / lessonsTotal, known = lessonsKnown.toDouble() / lessonsTotal)
-        }
-    }
-
-internal data class SubjectGroup(
-    val extra: Boolean,
-    val name: String?,
-    val subjects: List<PathSyllabusSubject>,
-)
-
-/**
- * Subjects with no group of their own first, so none reads as part of the group above it; then the notice's groups in
- * its order, or one run of modules; then the optional study the learner added.
- */
-internal fun groupSubjects(
-    subjects: List<PathSyllabusSubject>,
-    modules: Boolean,
-    pending: List<String> = emptyList(),
-): List<SubjectGroup> {
-    fun key(subject: PathSyllabusSubject) =
-        when {
-            subject.isExtra -> null
-            modules -> ""
-            else -> subject.group.orEmpty()
-        }
-
-    return (subjects.map(::key) + pending)
-        .distinct()
-        .sortedBy {
-            when {
-                it == null -> 2
-                it.isEmpty() -> 0
-                else -> 1
-            }
-        }.map { key ->
-            SubjectGroup(extra = key == null, name = key?.ifEmpty { null }, subjects = subjects.filter { key(it) == key })
-        }
-}
-
-/** Optional study beyond what the exam tests, such as exam strategy: it counts lessons, never readiness. */
-internal val PathSyllabusSubject.isExtra: Boolean
-    get() = extra == true
-
 internal data class HeadingRun(
     val heading: String?,
     val topics: List<PathSyllabusTopic>,
@@ -143,6 +86,9 @@ internal val TopicGroup<PathSyllabusTopic>.studiedCount: Pair<Int, Int>?
 
 internal val TopicGroup<PathSyllabusTopic>.chapters: List<PathSyllabusChapter>
     get() = items.flatMap { it.chapters }.distinctBy { it.chapterId?.toString() ?: it.title }
+
+internal val TopicGroup<PathSyllabusTopic>.opens: Boolean
+    get() = children.isNotEmpty() || chapters.isNotEmpty()
 
 internal val TopicGroup<PathSyllabusTopic>.frequency: PathSyllabusTopic.Frequency?
     get() = if (items.any { it.frequency == PathSyllabusTopic.Frequency.HIGH }) PathSyllabusTopic.Frequency.HIGH else null

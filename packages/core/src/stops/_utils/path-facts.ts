@@ -1,13 +1,6 @@
 import "server-only";
-import {
-  type Goal,
-  type StudySessionBlock,
-  type TransactionClient,
-  db,
-  desc,
-  sql,
-} from "@zoonk/db";
-import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
+import { type Goal, type StudySessionBlock, type TransactionClient, db, desc } from "@zoonk/db";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { keepWritingTasks } from "../../exams/essays/_utils/kept-writing-tasks";
 import { listPracticeWritingTasks } from "../../exams/essays/_utils/practice-writing-tasks";
 import { getDaysToExam } from "../../exams/final-stretch/final-stretch-rules";
@@ -21,7 +14,6 @@ import {
 import { type PathItem } from "../../plans/path/path-item";
 import { loadPathItems } from "../../plans/path/path-items";
 import { hasSavedPath } from "../../plans/path/path-key";
-import { getStartOfWeek } from "../../plans/path/plan-date";
 import {
   type MockCadence,
   type PlanGraph,
@@ -31,11 +23,12 @@ import {
   parsePlanSettings,
 } from "../../plans/path/plan-state";
 import { leaveOutCalls } from "../../plans/path/unit-calls";
+import { getWrittenCadence } from "../../plans/path/written-practice";
 import { findPlus } from "../../plus/find-plus";
-import { longTaskSchema } from "../../sessions/block-identity";
 import { type BlockPayload, readBlockPayload } from "../../sessions/block-payload";
 import { type TurnState, isHeldForTurn, loadTurnStates } from "./dated-mocks";
-import { type LongTaskRecord, getDueLongTask } from "./due-long-task";
+import { type LongTaskRecord, getDueLongTask, getWritingStart } from "./due-long-task";
+import { loadLongTaskRecords } from "./long-task-records";
 
 export type StopClient = TransactionClient;
 
@@ -57,6 +50,8 @@ type LongTaskFacts = {
   mocksAllowed: boolean;
   /** The plan's own long tasks and the sittings of the mocks the learner dated. */
   records: LongTaskRecord[];
+  today: Date;
+  writingFrom: Date | null;
 };
 
 export type PathFacts = {
@@ -94,11 +89,8 @@ export function startBlueprint(goal: Goal): ReadBlueprint {
   };
 }
 
-/**
- * An essay is a long task only for an exam whose paper asks a written answer the learner can practise:
- * with `plan`, one they didn't skip.
- */
-export async function hasWritingTasks({
+/** An essay is a long task only for an exam that asks a written answer the learner didn't skip. */
+async function hasWritingTasks({
   client,
   goal,
   knownBlueprint,
@@ -107,7 +99,7 @@ export async function hasWritingTasks({
   client: StopClient;
   goal: Goal;
   knownBlueprint?: ReadBlueprint;
-  plan?: Pick<PathFacts, "graph" | "settings">;
+  plan: Pick<PathFacts, "graph" | "settings">;
 }) {
   if (!goal.examBlueprintId) {
     return false;
@@ -122,15 +114,13 @@ export async function hasWritingTasks({
   const { structure } = readLearnerExamContent(blueprint);
   const tasks = listPracticeWritingTasks({ classTest: Boolean(blueprint.ownerId), structure });
 
-  const kept = plan
-    ? keepWritingTasks({
-        graph: plan.graph,
-        picks: plan.settings,
-        skippedAreas: plan.settings.skippedAreas,
-        structure,
-        tasks,
-      })
-    : tasks;
+  const kept = keepWritingTasks({
+    graph: plan.graph,
+    picks: plan.settings,
+    skippedAreas: plan.settings.skippedAreas,
+    structure,
+    tasks,
+  });
 
   return kept.length > 0;
 }
@@ -138,42 +128,6 @@ export async function hasWritingTasks({
 /** Lessons of the plan the learner studied: the ones a test found known don't count. */
 export function countStudied(items: readonly PathItem[]): number {
   return items.filter((item) => item.kind === "lesson" && item.status === "done").length;
-}
-
-async function loadLongTaskRecords({
-  client,
-  goalId,
-  weekStart,
-}: {
-  client: StopClient;
-  goalId: string;
-  weekStart: Date;
-}): Promise<LongTaskRecord[]> {
-  const { rows } = await client.execute<{ localDate: Date; task: unknown }>(sql`
-    SELECT b.payload -> 'longTask' AS task, s.local_date AS "localDate"
-    FROM study_session_blocks b JOIN study_sessions s ON s.id = b.session_id
-    WHERE s.goal_id = ${goalId}::uuid AND b.payload ? 'longTask'
-  `);
-
-  return rows.flatMap(({ localDate, task }) => {
-    const { data } = longTaskSchema.safeParse(task);
-    return data ? [{ ...data, thisWeek: localDate.getTime() >= weekStart.getTime() }] : [];
-  });
-}
-
-/** A dated mock's sitting counts among the goal's mocks, so the plan's own keep their distance. */
-function toTurnRecords({
-  turns,
-  weekStart,
-}: {
-  turns: readonly TurnState[];
-  weekStart: Date;
-}): LongTaskRecord[] {
-  return turns.flatMap(({ afterLessons, startedAt }) =>
-    afterLessons !== undefined && startedAt
-      ? [{ kind: "mock" as const, lessons: afterLessons, thisWeek: startedAt >= weekStart }]
-      : [],
-  );
 }
 
 async function loadLongTaskFacts({
@@ -203,22 +157,24 @@ async function loadLongTaskFacts({
     return null;
   }
 
-  const weekStart = getStartOfWeek(today);
-  const records = await loadLongTaskRecords({ client, goalId: goal.id, weekStart });
+  const writingFrom = getWritingStart(goal);
 
   const facts = {
     daysToExam: getDaysToExam({ targetDate: goal.targetDate, today }),
-    essayCadence: settings.writtenCadence,
+    essayCadence: getWrittenCadence({ graph, settings }),
     heldForTurn: isHeldForTurn(turns),
     mockCadence: settings.mocks.cadence,
     mocksAllowed: subscribed,
-    records: [
-      ...records,
-      ...toTurnRecords({
-        turns,
-        weekStart: getStartOfLocalDay({ localDate: weekStart, timeZone }),
-      }),
-    ],
+    records: await loadLongTaskRecords({
+      asksForWriting: writingFrom !== null && today >= writingFrom,
+      client,
+      goal,
+      timeZone,
+      today,
+      turns,
+    }),
+    today,
+    writingFrom,
   };
 
   // The exam's text is read only when an essay would come up now.

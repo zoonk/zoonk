@@ -219,7 +219,7 @@ export async function buildPathView({
 
   return {
     access,
-    areas: buildAreas({ graph, isExam: goal.kind === "exam", partAreas, settings }),
+    areas: buildAreas({ goal, graph, partAreas, settings }),
     bases,
     ...planChanges,
     course,
