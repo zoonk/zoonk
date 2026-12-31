@@ -1,7 +1,7 @@
 import "server-only";
 import { type Goal, type TransactionClient, sql } from "@zoonk/db";
+import { addDays } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { addDays } from "../../plans/path/plan-date";
 import { longTaskSchema } from "../../sessions/block-identity";
 import { type TurnState } from "./dated-mocks";
 import { DAYS_BETWEEN_ESSAYS, type LongTaskRecord } from "./due-long-task";
