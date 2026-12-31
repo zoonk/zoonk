@@ -17,7 +17,7 @@ import { localizedSchema } from "../places/place-schema";
 import { hasLessons } from "../plans/school-plan";
 import { classStateSchema, planReviewStateSchema } from "./class-state";
 import { getDayAhead } from "./day-ahead";
-import { type OwnPlan, ownClassSchema, readOwnPlan } from "./own-plan";
+import { type OwnPlan, getOwnWords, ownClassSchema, readOwnPlan } from "./own-plan";
 import { aboutPlan, gradeKeySchema, onPlan, placeSchema, readPlannedClass } from "./plan-place";
 import { type PlanReview, readReview } from "./plan-review";
 
@@ -327,7 +327,7 @@ export const seePlan = defineSchoolRead({
       starts: time?.starts ?? null,
       state: row.state,
       undoes: before !== undefined,
-      words: own.words,
+      words: getOwnWords(own, row.itemIds),
     };
   },
   target: aboutPlan,

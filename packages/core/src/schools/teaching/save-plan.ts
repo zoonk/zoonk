@@ -10,6 +10,7 @@ import { oweNextUnit } from "../content/owe-content";
 import { finishSchoolWork, oweSchoolWork } from "../due/school-due";
 import { startWritingLessons } from "../due/start-due-work";
 import { type SharedPlan } from "../library/library-contract";
+import { OWN_TOPIC } from "../library/own-topics";
 import { getSharedPlan } from "../library/shared-items";
 import { toJson } from "../work/to-json";
 import { clearOwnPlan, moveOn, readOwnPlan } from "./own-plan";
@@ -62,9 +63,10 @@ async function checkItems({
   const found = await db.$count(
     tables.curriculumItems,
     matching.curriculumItems({
+      // A teacher's own topic is in no list, and comes back when they put its plan back.
+      OR: [{ isTeachable: true }, { kind: OWN_TOPIC }],
       gradeKeys: { arrayOverlaps: [...gradeKeys] },
       id: { in: asked },
-      isTeachable: true,
     }),
   );
 

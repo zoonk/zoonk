@@ -1560,6 +1560,7 @@
     "./schools/teaching/own-plan": "./src/schools/teaching/own-plan.ts",
     "./schools/teaching/own-versions": "./src/schools/teaching/own-versions.ts",
     "./schools/teaching/plan-for-skill": "./src/schools/teaching/plan-for-skill.ts",
+    "./schools/teaching/plan-item": "./src/schools/teaching/plan-item.ts",
     "./schools/teaching/plan-news": "./src/schools/teaching/plan-news.ts",
     "./schools/teaching/plan-own-topic": "./src/schools/teaching/plan-own-topic.ts",
     "./schools/teaching/review-plans": "./src/schools/teaching/review-plans.ts",

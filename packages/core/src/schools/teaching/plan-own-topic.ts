@@ -97,17 +97,22 @@ export const writePlanWords = defineSchoolChange({
   name: "writePlanWords",
   output: z.object({ revision: z.int() }),
   run: async ({ db }, { revision, sessionId, words }) => {
-    const own = readOwnPlan((await lockPlan(db, sessionId)).ownPlan);
+    const { itemIds, ownPlan } = await lockPlan(db, sessionId);
+    const own = readOwnPlan(ownPlan);
 
     if (own.revision !== revision) {
       return refuse("changedElsewhere");
     }
 
-    const next = { ...own, revision: revision + 1, words };
-
+    const [itemId = ""] = itemIds;
+    const next = { ...own, revision: revision + 1, words: { itemId, text: words } };
     await saveOwnPlan({ db, own: next, sessionId });
 
-    return { after: { words }, before: { words: own.words }, output: { revision: next.revision } };
+    return {
+      after: { words },
+      before: { words: own.words?.text ?? "" },
+      output: { revision: next.revision },
+    };
   },
   target: aboutPlan,
   whenChanged: {

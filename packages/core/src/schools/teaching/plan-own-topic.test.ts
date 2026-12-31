@@ -9,6 +9,7 @@ import { getPlan } from "./get-plan";
 import { getPlanList } from "./get-plan-list";
 import { getWeek } from "./get-week";
 import { planOwnTopic, writePlanWords } from "./plan-own-topic";
+import { removePlan, savePlans } from "./save-plan";
 
 const TUESDAY = "2026-09-15";
 
@@ -73,6 +74,37 @@ describe("a class's year", () => {
     });
 
     await expect(plan(TUESDAY)).resolves.toStrictEqual({ reason: "notThere", status: "refused" });
+  });
+
+  it("comes back whole when it's taken off its day and put back", async () => {
+    const { classSubjectId, plan, sessionId } = await makeTrip();
+
+    await ready(changeSchool(writePlanWords, { revision: 0, sessionId, words: "Leave at 9:10." }));
+
+    const before = await getPlan({ sessionId });
+    const itemId = before.status === "ready" ? before.data.item.id : "";
+    await ready(changeSchool(removePlan, { itemId, sessionId }));
+
+    // Another topic in its place never shows what was written for this one.
+    await ready(plan(MONDAY, "Museum"));
+    const other = await getPlan({ sessionId });
+    const otherId = other.status === "ready" ? other.data.item.id : "";
+
+    expect(other).toMatchObject({ data: { seen: { words: "" } } });
+
+    await ready(changeSchool(removePlan, { itemId: otherId, sessionId }));
+
+    await ready(
+      changeSchool(savePlans, {
+        classSubjectId,
+        gradeKey: null,
+        plans: [{ day: MONDAY, itemId, planId: null, slot: 1 }],
+      }),
+    );
+
+    await expect(getPlan({ sessionId })).resolves.toMatchObject({
+      data: { item: { title: "Trip to the river" }, seen: { words: "Leave at 9:10." } },
+    });
   });
 
   it("keeps what the teacher wrote for it, and a page left open never writes over it", async () => {

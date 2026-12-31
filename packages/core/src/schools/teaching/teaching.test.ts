@@ -14,12 +14,13 @@ import { sayHowItWent } from "../day/say-how-it-went";
 import { getLibraryPage } from "../library/get-library";
 import { correctPlan } from "../library/store-unit";
 import { answerNewerPlan, changeClassPlan, undoPlanChange } from "./change-plan";
-import { getPlan, getPlanDraft } from "./get-plan";
+import { getPlan } from "./get-plan";
 import { getPlanList } from "./get-plan-list";
 import { getWeek } from "./get-week";
 import { getNextClass } from "./next-class";
 import { planOwnVersion } from "./own-versions";
 import { getPlanForSkill } from "./plan-for-skill";
+import { getClassToPlan, planItem } from "./plan-item";
 import { getPlanNews } from "./plan-news";
 import { answerPlan, sendPlans } from "./review-plans";
 import { movePlan, removePlan } from "./save-plan";
@@ -178,12 +179,13 @@ describe("a teacher's plans", () => {
       getNextClass({ classSubjectId, itemId, schoolId: school.schoolId, sessionId: versionId }),
     ).resolves.toMatchObject({ className: "7B", classSubjectId: other.classSubjectId, versionId });
 
-    const draft = await getPlanDraft(at);
+    // Planned as everybody has it, it says there's one of her own.
+    const planned = await planItem({ ...at, day: WEDNESDAY, slot: 1 });
+    const plannedId = planned.status === "ready" ? planned.data.sessionId : "";
 
-    expect(draft).toMatchObject({ data: { own: { className: "6A", isUsed: false, versionId } } });
-
-    await expect(getPlanDraft({ ...at, versionId })).resolves.toMatchObject({
-      data: { content: { plan: { goal: "Fold it in three" } }, own: { isUsed: true } },
+    await expect(readPlan(plannedId)).resolves.toMatchObject({
+      own: { className: "6A", versionId },
+      seen: { day: WEDNESDAY },
     });
 
     const place = { ...at, day: WEDNESDAY, slot: 1, versionId };
@@ -192,13 +194,14 @@ describe("a teacher's plans", () => {
 
     await expect(readPlan(sessionId)).resolves.toMatchObject({
       content: { plan: { goal: "Fold it in three" } },
+      own: null,
       seen: { said: null, undoes: true },
     });
 
     // The other school's principal plans for that class too, and finds nothing of the first school.
     await other.school.signIn();
 
-    await expect(getPlanDraft(at)).resolves.toMatchObject({ data: { own: null } });
+    await expect(readPlan(plannedId)).resolves.toMatchObject({ own: null });
     await expect(planOwnVersion(place)).resolves.toStrictEqual({ status: "notFound" });
 
     // Nor does the first school's own.
@@ -396,6 +399,24 @@ describe("a teacher's plans", () => {
     });
   });
 
+  it("puts a topic on the next empty time, with the newest version, and once when it's pressed twice", async () => {
+    const { classSubjectId, items, planOne } = await makeMathTeacher();
+    await planOne(MONDAY);
+
+    const use = (itemId: string) => planItem({ classSubjectId, gradeKey: null, itemId });
+    const [first, again] = [await use(items.second), await use(items.second)];
+
+    expect(first).toStrictEqual(again);
+
+    const sessionId = first.status === "ready" ? first.data.sessionId : "";
+
+    // Nobody wrote it yet, and Monday already has another plan.
+    await expect(readPlan(sessionId)).resolves.toMatchObject({
+      seen: { day: WEDNESDAY, planId: null },
+      wait: { kind: "writing" },
+    });
+  });
+
   it("counts who a plan is given to: the class, or one grade of it", async () => {
     const { classSubjectId, items, school } = await makeMathTeacher();
 
@@ -414,8 +435,8 @@ describe("a teacher's plans", () => {
     });
 
     const countFor = async (gradeKey: string | null) => {
-      const draft = await getPlanDraft({ classSubjectId, gradeKey, itemId: items.first });
-      return draft.status === "ready" ? draft.data.class.students : draft.status;
+      const asked = await getClassToPlan({ classSubjectId, gradeKey, itemId: items.first });
+      return asked.status === "ready" ? asked.data.class.students : asked.status;
     };
 
     await expect(countFor(null)).resolves.toBe(1);

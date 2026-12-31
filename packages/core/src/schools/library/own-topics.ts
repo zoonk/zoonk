@@ -6,6 +6,9 @@ import { type SchoolsDb } from "../access/in-schools";
 
 const MOST_WORDS = 120;
 
+/** The kind of item it is, which no curriculum has. */
+export const OWN_TOPIC = "ownTopic";
+
 /** What a class does in its teacher's own words, such as "Trip to the river". */
 export const ownTopicSchema = z.string().trim().min(1).max(MOST_WORDS);
 
@@ -77,7 +80,7 @@ export async function holdOwnTopic({
       frameworkId,
       gradeKeys,
       isTeachable: false,
-      kind: "ownTopic",
+      kind: OWN_TOPIC,
       position: 0,
       publisherId,
       shortTitle: title,

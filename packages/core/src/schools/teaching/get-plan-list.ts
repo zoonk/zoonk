@@ -5,6 +5,7 @@ import { type ClassBoard } from "../day/board-photos";
 import { type ListedItem } from "../library/library-contract";
 import { listUnitsOf } from "../library/list-units";
 import { listTrackItems } from "../library/teaching-tracks";
+import { type Localized } from "../places/place-schema";
 import {
   type ClassTime,
   type PlannedClass,
@@ -67,6 +68,8 @@ export type PlanList = {
   year: { track: PlanTrack; units: YearUnit[] }[];
   /** The next time each has with nothing planned. Only for one class. */
   free: { time: ClassTime; track: PlanTrack }[];
+  /** What the school calls each grade of these classes. */
+  gradeNames: { key: string; name: Localized }[];
   /** The class diary: what was taught, or wasn't, the latest first. */
   past: ListedPlan[];
   schools: Teaching["schools"];
@@ -203,6 +206,7 @@ export async function getPlanList({
           return time ? [{ time, track }] : [];
         })
         .toSorted((a, b) => a.time.day.localeCompare(b.time.day)),
+      gradeNames: tracks.map(({ gradeKey, gradeName }) => ({ key: gradeKey, name: gradeName })),
       past: all.filter((one) => !isComing(one)).toSorted((a, b) => byDay(b, a)),
       progress: withItems.flatMap(({ items: own, track }) => {
         const ids = new Set(own.map(({ id }) => id));
