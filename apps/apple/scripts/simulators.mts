@@ -205,6 +205,7 @@ export const OLDEST_IOS = "26.5";
 
 export function isOldestIosInstalled(): boolean {
   const list = readCommand({ arguments: ["simctl", "list", "runtimes"], command: "xcrun" });
+
   return list
     .split("\n")
     .some((line) => line.startsWith(`iOS ${OLDEST_IOS} `) && !line.includes("unavailable"));

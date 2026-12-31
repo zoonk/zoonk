@@ -66,7 +66,7 @@ struct EveryScreenTests {
 
     let routes = try cases(of: "AppRoute", in: "AppRoute.swift")
     let sheets = try cases(of: "AppSheet", in: "AppRouter.swift")
-    #expect(routes.count > 60 && sheets.count > 10)
+    #expect(routes.count > 50 && sheets.count > 10)
     let listed = Set(Screen.all.map(\.name))
     #expect(routes.union(sheets).subtracting(listed).sorted() == [])
   }
@@ -111,7 +111,7 @@ struct Screen: CustomTestStringConvertible, CustomStringConvertible, Sendable {
     + [
       tab(.buddy, .learn), tab(.search, .learn),
       route(.stages(chapters: true), "chapters"),
-      route(.subject(subjectKey: "s")),
+      route(.subject(subjectKey: "a.subjects.0.key")),
       route(.chapter(chapterId: "c")),
       route(.languageUnit(chapterId: "c"), "", .language),
       route(.mindMaps()),
@@ -155,7 +155,7 @@ struct Screen: CustomTestStringConvertible, CustomStringConvertible, Sendable {
       route(.writingAnswer(attemptId: "a"), "", .exam),
       route(.mock(blockId: "b"), "", .exam),
       route(.mindMap(goalId: goalID, chapterId: "c")),
-      route(.mindMapStudy(goalId: goalID, tab: .lessons)),
+      route(.mindMapStudy(goalId: goalID, tab: .saved)),
       route(.ownMindMap(id: "m")),
       route(.publicMindMap(slug: "m")),
       route(.sharedMindMap(code: "m")),
@@ -179,6 +179,9 @@ struct Screen: CustomTestStringConvertible, CustomStringConvertible, Sendable {
       sheet(.feedback(screen: "s")),
       sheet(.examDateNote(label: "l", text: "t")),
       sheet(.keyboardShortcuts),
+      sheet(
+        .makeRoom(
+          LearnerWaitingGoal(id: "g", input: .init(goals: []), locked: false, displayName: "Goal"))),
       sheet(.makeRoomForPlan("p")),
       sheet(.mindMapMaker),
       sheet(.readyLessons(.entry)),

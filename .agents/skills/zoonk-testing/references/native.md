@@ -10,7 +10,7 @@ A screen test in the Apple or Android app breaks whenever the screen's copy or l
 - **State machines and races the app owns:** transitions driven by a write, a failure, a session change or responses out of order, such as a purchase, the lesson player's state, a live call or a mock run.
 - **Native-only logic:** layout math our code computes (pane splits and fold geometry, checked on the values it returns, not on where a screen's parts land), formatting it does itself (dates, numbers, durations, plurals across locales), parsing and transforms (rich text, sandbox output, chart and music data), and regexes on the device's engine.
 - **What the learner made:** answers, drafts, progress or recordings kept across recreation, rotation, folding, process death or a failed save.
-- **A thin smoke layer:** a few Apple UI tests (the accessibility audit across the tabs and Statistics, recovery from auth loss on a pushed screen, and a free account reaching the subscription store) and Android device tests only for what the JVM can't run.
+- **A thin smoke layer:** every Apple screen opened once on the oldest iOS (`EveryScreenTests`), a few Apple UI tests (the accessibility audit across the tabs and Statistics, recovery from auth loss on a pushed screen, and a free account reaching the subscription store) and Android device tests only for what the JVM can't run.
 - **Checks fed by the source of truth:** tests that fail when fixtures exported from main or core drift, contract tests for hand-written wire models, and the Android lint-check detectors.
 
 ## Not worth one

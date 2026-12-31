@@ -6,7 +6,7 @@ The toolchain, the commands, the API client, StoreKit testing, local sign-in, lo
 
 - macOS with Xcode 27 or newer
 - Xcode command-line tools selected with `xcode-select`
-- An installed iOS simulator for the full iPhone unit suite and UI tests (an older iOS: `xcodebuild -downloadPlatform iOS -buildVersion <version>`)
+- The oldest iOS the app supports, as a simulator, for the full iPhone unit suite and UI tests: `make -C apps/apple oldest-ios`
 
 ## Commands
 
@@ -26,6 +26,7 @@ Run commands from this directory:
 | `make build`         | Build the iPhone and iPad app in Debug configuration.               |
 | `make build-ios`     | Build the iPhone and iPad app in Debug configuration.               |
 | `make simulator-app` | Build the app `pnpm iphone` opens and print where it is.            |
+| `make oldest-ios`    | Install the simulator `make test` and `make ui-test` run on.        |
 | `make store-app`     | Compile the app as the stores get it, without a version.            |
 | `make archive`       | Package that app as one release's, unsigned unless given a profile. |
 | `make test`          | Run the hosted unit tests on a free iPhone simulator.               |
@@ -132,7 +133,7 @@ Release builds send crashes, hangs and errors to the `zoonk-ios` project in Sent
 A store build is compiled once, on main, and only packaged at a release:
 
 1. After a merge that changes the app, [apple.yml](../../.github/workflows/apple.yml) runs `make store-app store-sources`. It compiles the app with no version and no signature, and saves it with its debug symbols and the source Sentry shows beside a crash.
-2. [apps-build.yml](../../.github/workflows/apps-build.yml) runs on the release's tag. It takes the app main compiled from exactly the same files (`scripts/build-inputs.sh`) with the same Xcode, or compiles what changed since main's last build when there's none. `make archive ipa` then puts the release's numbers in, signs it and exports it, and the job sends the symbols to Sentry and the app to TestFlight.
+2. [apps-build.yml](../../.github/workflows/apps-build.yml) runs on the release's tag. The iPhone suite passes on the oldest iOS first ([apple-tests.yml](../../.github/workflows/apple-tests.yml)), so an app that closes there is never uploaded. It takes the app main compiled from exactly the same files (`scripts/build-inputs.sh`) with the same Xcode, or compiles what changed since main's last build when there's none. `make archive ipa` then puts the release's numbers in, signs it and exports it, and the job sends the symbols to Sentry and the app to TestFlight.
 
 [zoonk-app-release](../../.agents/skills/zoonk-app-release/SKILL.md) sends one to everyone.
 
