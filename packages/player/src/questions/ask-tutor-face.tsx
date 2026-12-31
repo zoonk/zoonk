@@ -24,8 +24,8 @@ export function AskTutorFace({
 
 /**
  * The icon of a button that opens the buddy, wherever the button doesn't show its name: the buddy's
- * face there reads as a picture of somebody, not as a way to ask. With `offers` the learner looks
- * stuck, and the bubble fills.
+ * face there reads as a picture of somebody, not as a way to ask. It's quiet until `offers`, when the
+ * learner looks stuck and the bubble fills in amber, a suggestion's color.
  */
 export function AskTutorIcon({
   className,
@@ -39,7 +39,9 @@ export function AskTutorIcon({
       aria-hidden="true"
       className={cn(
         "size-6!",
-        offers && "fill-foreground [&>path:not(:first-child)]:stroke-background",
+        offers
+          ? "text-warning [&>path:not(:first-child)]:stroke-background fill-current"
+          : "text-muted-foreground",
         className,
       )}
     />

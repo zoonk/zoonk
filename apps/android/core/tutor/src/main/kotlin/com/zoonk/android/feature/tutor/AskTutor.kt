@@ -3,6 +3,7 @@ package com.zoonk.android.feature.tutor
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipAnchorPosition
@@ -30,6 +31,7 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.TooltipBox
 import com.zoonk.android.ui.components.glyphScale
+import com.zoonk.android.ui.theme.zoonk
 
 /**
  * Main's "Ask {buddy}" after a bar's main action, on a lesson, a result, a chapter's or a subject's page: a question's
@@ -93,6 +95,7 @@ fun TutorAskButton(
                 painterResource(if (nudged) R.drawable.ic_contact_support_filled else R.drawable.ic_contact_support),
                 contentDescription = null,
                 Modifier.size(ASK_ICON_SIZE * glyphScale()),
+                tint = if (nudged) MaterialTheme.zoonk.warning else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
