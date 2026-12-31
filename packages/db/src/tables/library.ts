@@ -821,7 +821,7 @@ export const lessonIcons = pgTable(
     smallUrl: text("small_url"),
     /**
      * `running` while the one lesson that claimed the name draws it, then `completed`, or `failed`
-     * when the model couldn't draw it, so later lessons skip the name.
+     * when every image model refused it, so later lessons skip the name.
      */
     status: generationStatus().notNull(),
     styleVersion: smallint("style_version").notNull(),

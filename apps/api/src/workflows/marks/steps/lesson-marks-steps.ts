@@ -5,7 +5,7 @@ import {
   type IconClaim,
   claimLessonIcons,
   drawLessonIcon,
-  failLessonIcon,
+  releaseLessonIcon,
 } from "@zoonk/core/library/icons/lesson-icon-library";
 import {
   type PickedIcon,
@@ -58,10 +58,10 @@ export async function drawLessonIconStep(input: {
   return drawLessonIcon(input);
 }
 
-export async function failLessonIconStep(iconId: string): Promise<void> {
+export async function releaseLessonIconStep(iconId: string): Promise<void> {
   "use step";
 
-  await failLessonIcon(iconId);
+  await releaseLessonIcon(iconId);
 }
 
 export async function linkLessonIconsStep(input: {

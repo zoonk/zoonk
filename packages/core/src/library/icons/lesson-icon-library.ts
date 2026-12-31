@@ -61,7 +61,7 @@ function isOffered({ name, searchWords }: IconNeed): boolean {
  * Internal workflow bridge: inserts a running row for each new name, and only the run whose insert
  * won draws it, including after a retry of its claim step; the others link the row as it is, and
  * lessons show its icon once it's completed. A draw that never finishes leaves its row running and
- * the name without an icon, as a failed draw does: no run takes the claim over or waits for it.
+ * the name without an icon, as a refused one does: no run takes the claim over or waits for it.
  *
  * Every lesson shares the library, with each icon's name, words and drawing at a public address. A
  * private lesson adds only names every lesson is offered: any other, read from its screens, could
@@ -174,7 +174,11 @@ export async function drawLessonIcon({
   const drawn = await drawIcon({ analytics, need });
 
   if (!drawn) {
-    await failLessonIcon(iconId);
+    await db
+      .update(tables.lessonIcons)
+      .set({ status: "failed" })
+      .where(matching.lessonIcons({ id: iconId, status: "running" }));
+
     return false;
   }
 
@@ -186,10 +190,9 @@ export async function drawLessonIcon({
   return true;
 }
 
-/** After its draw step's retries, so later lessons skip the name instead of paying for it again. */
-export async function failLessonIcon(iconId: string): Promise<void> {
+/** After its draw step's retries, so an outage leaves the name for the next lesson that asks. */
+export async function releaseLessonIcon(iconId: string): Promise<void> {
   await db
-    .update(tables.lessonIcons)
-    .set({ status: "failed" })
+    .delete(tables.lessonIcons)
     .where(matching.lessonIcons({ id: iconId, status: "running" }));
 }
