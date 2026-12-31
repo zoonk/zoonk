@@ -179,9 +179,11 @@ msgstr "Niemand hier"
 
 #. [navigation-action] Goes to a list's next page.
 #. [navigation-action] Leads to the next people of a long list.
+#. [navigation-action] Beside a sentence somebody finished, such as “Our team needs to handle refunds”: goes on to what it could be, before anything is made or paid.
 #: src/app/[lang]/(app)/c/[company]/(places)/courses/[training]/people/page.tsx
 #: src/app/[lang]/(app)/c/[company]/(places)/people/left/page.tsx
 #: src/app/[lang]/(app)/c/[company]/(places)/people/page.tsx
+#: src/components/look/need-field-parts.tsx
 msgctxt "9-Ddtu"
 msgid "Next"
 msgstr "Weiter"
@@ -3067,6 +3069,7 @@ msgid "Our team needs"
 msgstr "Unser Team braucht"
 
 #: src/components/courses/new-course.tsx
+#: src/components/look/need-field-parts.tsx
 msgctxt "f0Sf6g"
 msgid "Add a file"
 msgstr "Datei hinzufügen"
@@ -3988,6 +3991,7 @@ msgstr "Befreit"
 #. [completion-status] Where somebody is in something they were given: they finished it.
 #: src/components/given/given-lessons.tsx
 #: src/components/given/my-courses.tsx
+#: src/components/look/month-road.tsx
 #: src/components/practice/call-goals.tsx
 #: src/components/practice/practice-parts.tsx
 #: src/components/required/duties.tsx
@@ -5642,10 +5646,10 @@ msgctxt "mB2cWx"
 msgid "What you learn for yourself"
 msgstr "Was du für dich selbst lernst"
 
-#. Under what somebody learns for themselves, as they leave a company. It's in their Zoonk account, and {email} is their email at that company, which may close.
+#. Under what somebody learns for themselves, as they leave a company. {email} is their email there, which may close. The row opens their Zoonk profile, where a passkey is added.
 #: src/components/leaving/leaving.tsx
-msgctxt "uH1yx8"
-msgid "It stays in your account, which opens with {email}. If you lose that email, you can’t log in."
+msgctxt "Tbu9vj"
+msgid "You log in with {email}. Add a passkey, and you can without it."
 msgstr ""
 
 #. Title of what a company keeps when somebody leaves it.
@@ -5876,6 +5880,24 @@ msgstr "Welche Teams"
 msgctxt "3GMGGZ"
 msgid "Some teams"
 msgstr "Einige Teams"
+
+#. Somebody's own words in quotation marks. {words} is a sentence such as “It’s too expensive.”
+#: src/components/look/practice-face.tsx
+msgctxt "xzyLv5"
+msgid "“{words}”"
+msgstr ""
+
+#. Under a course's name: how many of its people have finished it, and the day it's for. The first number is large. {day} is a day such as “Monday” or “January 7”.
+#: src/components/look/thing-head.tsx
+msgctxt "boNMn9"
+msgid "<big>{done, number}</big> of {total, plural, one {# person} other {# people}}, by {day}"
+msgstr ""
+
+#. Under a course's name: how many of its people have finished it. The first number is large.
+#: src/components/look/thing-head.tsx
+msgctxt "9Htyxq"
+msgid "<big>{done, number}</big> of {total, plural, one {# person} other {# people}}"
+msgstr ""
 
 #. Over a slider that sets how many people a team has, at its start.
 #: src/components/month-card.tsx
@@ -6576,9 +6598,9 @@ msgstr "Wo werden unsere Daten gespeichert?"
 
 #. Answers “What happens when someone leaves?”
 #: src/components/pages/privacy-page.tsx
-msgctxt "C1M8b5"
-msgid "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They can open their certificates for as long as you keep the proof, and keep the ones they save. What they learned for themselves stays in their account, which opens with their work email, so they may lose it when you close that mailbox."
-msgstr "Deine Kurse sind für die Person ab dem Tag geschlossen, an dem du sie entfernst. Was sie abgeschlossen hat und die Nachweise dafür bleiben bei dir, bis du sie löschst, und wir sagen dir, welche davon ein Gesetz noch verlangt. Was sie beantwortet und geübt hat, wird 30 Tage später gelöscht. Ihre Zertifikate kann sie öffnen, solange du die Nachweise aufbewahrst. Gespeicherte Zertifikate behält sie. Was sie für sich selbst gelernt hat, bleibt in ihrem Konto. Das öffnet sie mit ihrer geschäftlichen E-Mail-Adresse, also verliert sie es vielleicht, wenn du dieses Postfach schließt."
+msgctxt "V-MRLq"
+msgid "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They can open their certificates for as long as you keep the proof, and keep the ones they save. What they learned for themselves stays in their account, which opens with their work email, so they may lose it when you close that mailbox, unless they add a passkey first."
+msgstr "Deine Kurse sind für die Person ab dem Tag geschlossen, an dem du sie entfernst. Was sie abgeschlossen hat und die Nachweise dafür bleiben bei dir, bis du sie löschst, und wir sagen dir, welche davon ein Gesetz noch verlangt. Was sie beantwortet und geübt hat, wird 30 Tage später gelöscht. Ihre Zertifikate kann sie öffnen, solange du die Nachweise aufbewahrst. Gespeicherte Zertifikate behält sie. Was sie für sich selbst gelernt hat, bleibt in ihrem Konto. Das öffnet sie mit ihrer geschäftlichen E-Mail-Adresse, also verliert sie es vielleicht, wenn du dieses Postfach schließt, außer sie fügt vorher einen Passkey hinzu."
 
 #. A company asking about a person who stops working there.
 #: src/components/pages/privacy-page.tsx
@@ -7764,8 +7786,8 @@ msgid "They go on until then, and see what goes with them."
 msgstr "Bis dahin geht alles weiter wie bisher, und die Person sieht, was sie mitnehmen kann."
 
 #: src/components/people/person-actions.tsx
-msgctxt "071EWF"
-msgid "Your courses close for them on their next tap. What they finished stays with you until you delete it. They keep their own Zoonk for as long as their email works."
+msgctxt "8rtcBb"
+msgid "Your courses close for them on their next tap. What they finished stays with you until you delete it. Their own Zoonk stays theirs, but they need that email or a passkey to log in to it."
 msgstr ""
 
 #. Somebody was just taken out of a company.

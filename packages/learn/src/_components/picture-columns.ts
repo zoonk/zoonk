@@ -9,12 +9,16 @@ const GAP = 1;
 export function pictureColumns({
   fill = false,
   least,
+  whole = "0px",
 }: {
   fill?: boolean;
   /** In rem, the least each takes where there's room for more than two. */
   least: number;
+  /** What each takes at least whatever the rest says, such as a whole row. */
+  whole?: string;
 }): React.CSSProperties {
   const width = [
+    whole,
     `min(9rem, 100%)`,
     `min(${least}rem, (100% - ${GAP}rem) / 2)`,
     `(100% - ${(MOST_COLUMNS - 1) * GAP}rem) / ${MOST_COLUMNS}`,

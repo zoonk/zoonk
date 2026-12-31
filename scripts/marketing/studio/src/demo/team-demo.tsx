@@ -6,6 +6,7 @@ import { CourseDraft, CourseStart } from "./team-course-making";
 import { GivenCourses, OwnCourses, ZoonkCourses } from "./team-courses";
 import { FirstDay, NewHire } from "./team-first-month";
 import { FormulaLesson } from "./team-lesson";
+import { TeamLook } from "./team-look";
 import { ApproveCourse, OwnAi } from "./team-own-ai";
 import { PersonPage } from "./team-person";
 import { RequiredCourse, RequiredLibrary } from "./team-required";
@@ -32,6 +33,7 @@ export const TEAM_SCREENS: Readonly<Record<string, ComponentType>> = {
   "team-courses": GivenCourses,
   "team-first-day": FirstDay,
   "team-library": RequiredLibrary,
+  "team-look": TeamLook,
   "team-new-hire": NewHire,
   "team-own-ai": OwnAi,
   "team-own-courses": OwnCourses,

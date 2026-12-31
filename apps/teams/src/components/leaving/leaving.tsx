@@ -16,6 +16,7 @@ import {
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { formatIsoDate } from "@zoonk/utils/date-format";
+import { MAIN_URL } from "@zoonk/utils/url";
 import { AwardIcon, BookOpenIcon, UserRoundIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
@@ -91,7 +92,7 @@ function LeavingPage({
           {certificates.map((certificate) => (
             <CertificateRow certificate={certificate} key={certificate.code} />
           ))}
-          <ListRow>
+          <ListRowLink href={new URL("/profile", MAIN_URL).toString()}>
             <ListRowIcon>
               <UserRoundIcon aria-hidden="true" />
             </ListRowIcon>
@@ -100,14 +101,13 @@ function LeavingPage({
               <ListRowDescription className="wrap-anywhere">
                 {t({
                   description:
-                    "Under what somebody learns for themselves, as they leave a company. It's in their Zoonk account, and {email} is their email at that company, which may close.",
-                  message:
-                    "It stays in your account, which opens with {email}. If you lose that email, you can’t log in.",
+                    "Under what somebody learns for themselves, as they leave a company. {email} is their email there, which may close. The row opens their Zoonk profile, where a passkey is added.",
+                  message: "You log in with {email}. Add a passkey, and you can without it.",
                   values: { email },
                 })}
               </ListRowDescription>
             </ListRowContent>
-          </ListRow>
+          </ListRowLink>
         </ListGroup>
       </PageSection>
       {day && (
