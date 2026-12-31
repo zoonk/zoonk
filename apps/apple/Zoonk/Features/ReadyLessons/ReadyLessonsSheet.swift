@@ -265,10 +265,11 @@ struct TryLessonCard: View {
       HStack(spacing: 12) {
         AllowanceCells(allowance: allowance)
         left
-          .layoutPart(.value, text: left)
           .typeStyle(.data)
           .foregroundStyle(.mutedForeground)
       }
+      .fixedSize()
+      .layoutPart(.value, text: left)
     }
   }
 }
