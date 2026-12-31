@@ -7,7 +7,7 @@ import { getSchoolDay } from "../access/school-day";
 import { getFullName } from "../day/shown-name";
 import { readStory } from "./absence-story";
 import { WITH_PLACES, findPlaceOn } from "./find-place-on";
-import { NEXT_PERSON_MS } from "./plan-alarm";
+import { findCall } from "./plan-alarm";
 import { listWaiting } from "./waiting-absences";
 
 /**
@@ -60,18 +60,13 @@ export const seeAlarms = defineSchoolRead({
     const only = byChild.length + waiting === 1 ? (byChild[0] ?? other) : undefined;
 
     return {
-      alarms: byChild.map(({ day, id, person, story }) => {
-        const calling = readStory(story).findLast(({ step }) => step === "calling");
-
-        return {
-          absenceId: id,
-          className: findPlaceOn(person, day)?.schoolClass.name ?? null,
-          // Taken, it stops ringing for the time a call takes.
-          isTaken:
-            calling !== undefined && now.getTime() - calling.at.getTime() < 3 * NEXT_PERSON_MS,
-          name: getFullName(person),
-        };
-      }),
+      alarms: byChild.map(({ day, id, person, story }) => ({
+        absenceId: id,
+        className: findPlaceOn(person, day)?.schoolClass.name ?? null,
+        // Taken, it stops ringing for the time a call takes.
+        isTaken: findCall({ now, story: readStory(story) }) !== null,
+        name: getFullName(person),
+      })),
       only: only
         ? {
             className: findPlaceOn(only.person, only.day)?.schoolClass.name ?? null,

@@ -3,6 +3,7 @@ import { type Absence, foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type StoryStep, readCase, readStory } from "../absences/absence-story";
+import { findCall } from "../absences/plan-alarm";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { unseal } from "../access/seal";
@@ -84,10 +85,18 @@ const seenMessageSchema = z.object({
 });
 export type SeenMessage = z.output<typeof seenMessageSchema>;
 
-/** Whoever said they're calling since the alarm last rang. */
-async function nameCaller(db: SchoolsDb, story: readonly StoryStep[]): Promise<string | null> {
+/** Whoever is calling them since the alarm last rang. A phone that rang out isn't a call they should wait for. */
+async function nameCaller({
+  db,
+  now,
+  story,
+}: {
+  db: SchoolsDb;
+  now: Date;
+  story: readonly StoryStep[];
+}): Promise<string | null> {
   const since = story.slice(story.findLastIndex(({ step }) => step === "alarm") + 1);
-  const id = since.findLast(({ step }) => step === "calling")?.personId;
+  const id = findCall({ now, story: since })?.personId;
   const person = id ? await db.query.schoolPeople.findFirst({ where: { id } }) : null;
   return person ? getFullName(person) : null;
 }
@@ -213,7 +222,10 @@ export const seeMessage = defineSchoolRead({
         papers: listPapers(answer),
         words: answer.words ? unseal(answer.words) : null,
       },
-      calledBy: state === "alarm" ? await nameCaller(db, readStory(absence?.story ?? [])) : null,
+      calledBy:
+        state === "alarm"
+          ? await nameCaller({ db, now, story: readStory(absence?.story ?? []) })
+          : null,
       choices: composed.choices,
       id: deliveryId,
       kind: asks?.kind ?? ("tells" as const),

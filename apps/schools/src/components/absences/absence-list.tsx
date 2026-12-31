@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { Phones, WhoAnswered } from "./family-calls";
+import { CallAnswer, Phones } from "./family-calls";
 import { FamilySaid } from "./family-said";
 import { MarkedHere } from "./marked-here";
 
@@ -101,8 +101,7 @@ function WaitingChild({
   const { change, pending } = useChange({ notFound: t("Somebody already closed this one") });
   const [where, setWhere] = useState("");
 
-  const { absenceId, calling, className, day, heard, here, initials, name, personId, state } =
-    absence;
+  const { absenceId, className, day, heard, here, initials, name, personId, state } = absence;
 
   const isPast = day < today;
 
@@ -155,7 +154,7 @@ function WaitingChild({
         <FamilySaid heard={heard} mayOpenFiles={mayOpenFiles} timeZone={timeZone} today={today} />
       )}
       {here && <MarkedHere here={here} name={name} today={today} />}
-      {calling && <WhoAnswered absence={absence} />}
+      <CallAnswer absence={absence} today={today} />
       <Phones absence={absence} isUrgent={isUrgent} />
       {isAlarm && help.length > 0 && (
         <div className="flex flex-col gap-2">

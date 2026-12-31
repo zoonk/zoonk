@@ -8,6 +8,7 @@ import { listPeople } from "./list-people";
 import { seePerson } from "./see-person";
 
 export async function getPeople(input: {
+  classId?: string;
   kind: "families" | "staff" | "students";
   query: string;
   schoolId: string;
