@@ -39,6 +39,7 @@
     "./lib/held-press-script": "./src/lib/held-press-script.ts",
     "./lib/kept-typing-script": "./src/lib/kept-typing-script.ts",
     "./lib/motion": "./src/lib/motion.ts",
+    "./lib/oklab": "./src/lib/oklab.ts",
     "./lib/on-demand": "./src/lib/on-demand.ts",
     "./lib/on-demand-palette": "./src/lib/on-demand-palette.ts",
     "./lib/overlay-actions": "./src/lib/overlay-actions.ts",

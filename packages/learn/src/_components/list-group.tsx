@@ -231,6 +231,20 @@ export function ListRowIcon({ className, ...props }: React.ComponentProps<"span"
   );
 }
 
+/** A sticker or a face at a row's start, sized by this room (`size="100cqw"`). */
+export function ListRowPicture({ className, ...props }: React.ComponentProps<"span">) {
+  return (
+    <span
+      className={cn(
+        "@container-size grid size-10 shrink-0 place-items-center self-center",
+        className,
+      )}
+      data-slot="list-row-picture"
+      {...props}
+    />
+  );
+}
+
 /** A row's `ListRowContent` and its `ListRowTrailing`, which goes in here so it can move under the content. */
 export function ListRowBody({ className, ...props }: React.ComponentProps<"span">) {
   return (
