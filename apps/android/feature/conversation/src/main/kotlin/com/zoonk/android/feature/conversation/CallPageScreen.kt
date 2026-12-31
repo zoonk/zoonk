@@ -388,7 +388,6 @@ private fun TopicRow(
     )
 }
 
-/** Main's `UnwrittenCall`: what a call is about while its situation isn't written yet. */
 private fun LazyListScope.unwrittenCall(
     kind: CallPreparation.Kind,
     page: CallPage?,
@@ -436,7 +435,6 @@ private fun CallWait(
     }
 }
 
-/** The learner still says what the call is about. */
 private val CallPreparation.isChoosing get() = kind == CallPreparation.Kind.PERSONAL && scenarioId == null
 
 private const val MAX_SITUATION = 240

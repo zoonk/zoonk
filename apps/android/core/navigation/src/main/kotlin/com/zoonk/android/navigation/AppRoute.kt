@@ -143,11 +143,9 @@ sealed interface AppRoute : NavKey {
     @Serializable
     data object Speaking : AppRoute
 
-    /** The exam's speaking tasks, opened from [Speaking]. */
     @Serializable
     data object SpeakingExam : AppRoute
 
-    /** Past calls, opened from [Speaking]. */
     @Serializable
     data object YourCalls : AppRoute
 

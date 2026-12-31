@@ -30,7 +30,6 @@ struct CallPreview: View {
     }
   }
 
-  /// The learner's other calls, offered while they choose what to talk about.
   private var calls: Resource<UnitCalls>? {
     guard case .personal(let goalId, nil) = source else { return nil }
     return voice.unitCalls(goalId: goalId)
@@ -77,7 +76,6 @@ struct CallPreview: View {
     return nil
   }
 
-  /// What stops the call, over the way on.
   private var gate: BarNote? {
     guard paused || limited != nil || lock != nil else { return nil }
     return BarNote {

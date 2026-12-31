@@ -31,7 +31,6 @@ internal data class OpenedCall(
 internal class CallPageModel(
     source: CallPreparation,
     private val store: ConversationStore,
-    /** What the learner can pick from while they choose what to talk about. */
     val topics: Resource<UnitCalls>? = null,
 ) : ViewModel() {
     var source by mutableStateOf(source)
