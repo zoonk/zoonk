@@ -1,6 +1,7 @@
 import { type PageLessonRow } from "@zoonk/core/brands/lesson-drafts/list-page-lessons";
 import { ListRowContent, ListRowLink, ListRowTitle } from "@zoonk/learn/_components/list-group";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted, useFormatter } from "next-intl";
 import { LessonCover } from "./lesson-cover";
 
@@ -28,6 +29,10 @@ function LessonMeter({
   );
 }
 
+/** Each part brings the dot before it, which is cut off where the part starts a line. */
+const NAME_PART_CLASS =
+  "relative ps-3 before:absolute before:start-0 before:w-3 before:text-center before:text-muted-foreground before:content-['·'/'']";
+
 export function LessonRow({
   row: { counts, cover, id, isEdited, language, series, title },
 }: {
@@ -42,10 +47,14 @@ export function LessonRow({
       <LessonCover cover={cover} />
       <ListRowContent className="gap-2">
         <span className="flex items-start justify-between gap-3">
-          <ListRowTitle lang={language}>
-            {series && <span className="text-muted-foreground">{`${series}\u00A0· `}</span>}
-            <span className="inline-block">
-              {title || t({ description: "A lesson nobody named yet.", message: "No name yet" })}
+          <ListRowTitle className="overflow-x-clip" lang={language}>
+            <span className="-ms-3 flex flex-wrap">
+              {series && (
+                <span className={cn(NAME_PART_CLASS, "text-muted-foreground")}>{series}</span>
+              )}
+              <span className={NAME_PART_CLASS}>
+                {title || t({ description: "A lesson nobody named yet.", message: "No name yet" })}
+              </span>
             </span>
           </ListRowTitle>
           <span className="text-muted-foreground flex h-lh shrink-0 items-center text-sm">
