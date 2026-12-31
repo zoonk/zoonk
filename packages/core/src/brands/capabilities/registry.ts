@@ -8,6 +8,7 @@ import {
   withdrawChanges,
 } from "./changes";
 import { describeChanges } from "./describe-changes";
+import { attachFont } from "./fonts";
 import { addPicture, askForPicturesTool, attachPicture, createPictureUpload } from "./pictures";
 import {
   prepareMonthlyLimit,
@@ -59,6 +60,7 @@ export const BRAND_CAPABILITIES = [
   withdrawChanges,
   attachPicture,
   askForPicturesTool,
+  attachFont,
   prepareMonthlyLimit,
   preparePayForApplicants,
   preparePageLanguage,

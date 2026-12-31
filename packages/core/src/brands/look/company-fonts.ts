@@ -26,21 +26,3 @@ export async function listCompanyFonts(
 
   return rows.map((row) => toCompanyFont(row));
 }
-
-/** Where one file of the company's typeface is kept. Null for another company's. */
-export async function findFontFile({
-  file,
-  fontId,
-  organizationId,
-}: {
-  file: number;
-  fontId: string;
-  organizationId: string;
-}) {
-  const font = await db.query.brandFonts.findFirst({
-    columns: { files: true },
-    where: { id: fontId, organizationId },
-  });
-
-  return (font && fontFilesSchema.parse(font.files)[file]) ?? null;
-}

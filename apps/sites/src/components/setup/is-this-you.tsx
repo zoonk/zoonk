@@ -10,7 +10,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { type DrawnLook } from "@zoonk/ui/lib/company-look";
 import { CompanyCard } from "@zoonk/ui/patterns/company-page/company-card";
-import { LookSample } from "@zoonk/ui/patterns/company-page/look-sample";
+import { LookScope } from "@zoonk/ui/patterns/company-page/look-scope";
 import { BRANDS_URL } from "@zoonk/utils/url";
 import { PencilIcon, PlusIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -80,7 +80,7 @@ export function IsThisYou({
       })}
     >
       <Arrives className="flex flex-col gap-8">
-        <LookSample look={look}>
+        <LookScope className="bg-transparent" look={look}>
           <CompanyCard
             hasLook={look !== null}
             line={company.line}
@@ -92,7 +92,7 @@ export function IsThisYou({
               {t("Edit")}
             </Button>
           </CompanyCard>
-        </LookSample>
+        </LookScope>
 
         <PageSection>
           <PageSectionTitle>

@@ -5,6 +5,9 @@ import {
   type ProductAction,
 } from "../../../library/steps/contract/product-screen-schemas";
 import { type ChartVisual } from "../../../library/steps/contract/step-contract";
+import { type LessonCover } from "../../lessons/company-course";
+import { type CompanyFont } from "../../look/draw-look";
+import { type CompanyLook } from "../../look/look-contract";
 import { type ReviewPicture } from "./review-names";
 import { type ReviewLine } from "./screen-lines";
 
@@ -62,6 +65,12 @@ export type ScreenFigure = { chart: ChartVisual | null; compare: Compare | null 
 /** `icon` is null for the lesson's own first picture. */
 type ReviewCover = { icon: string | null; name: string };
 
+/** What a sample of the company's page writes: its own line, and its first lesson. */
+export type LookSampleWords = {
+  lesson: { cover: LessonCover; title: string } | null;
+  title: string;
+};
+
 /** What one lesson's screens say, with its map of ideas. */
 export type LessonItem = Extract<ReviewItem, { kind: "lesson" | "screen" }>;
 
@@ -69,6 +78,14 @@ export type ReviewItem =
   | { after: string | null; before: string | null; kind: "field"; part: ReviewPart | null }
   /** What stands beside a lesson's title on the page. */
   | { after: ReviewCover; before: ReviewCover | null; kind: "cover" }
+  /** What the page wears, all of it at once. `fonts` are the ones either side names. */
+  | {
+      after: CompanyLook | null;
+      before: CompanyLook | null;
+      fonts: CompanyFont[];
+      kind: "look";
+      sample: LookSampleWords;
+    }
   | {
       after: string[];
       before: string[];

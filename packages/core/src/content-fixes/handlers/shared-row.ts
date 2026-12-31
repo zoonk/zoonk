@@ -41,6 +41,7 @@ export function sharedRowHandler<Model extends string, Op extends string = "set"
   /** The ids the proposer chose inside `fields`, beside the row's own. */
   named?: (values: Record<string, Json>) => unknown;
   op?: Op;
+  example?: Json;
   table: string;
   fields: Record<string, z.ZodType>;
   rules: string;
@@ -143,6 +144,7 @@ export function sharedRowHandler<Model extends string, Op extends string = "set"
     planRoots: (stored) => stored.roots,
     proposal: {
       ...(spec.company && { company: spec.company }),
+      example: spec.example,
       fields: Object.keys(spec.fields),
       rules: spec.rules,
       schema: z

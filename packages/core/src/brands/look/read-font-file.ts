@@ -5,7 +5,9 @@ import { type FontFormat, type FontMetrics } from "./look-contract";
 
 const HEAD = { unitsAt: 18 };
 const HHEA = { ascentAt: 4, descentAt: 6, lineGapAt: 8 };
-const OS2 = { averageAt: 2, weightAt: 4 };
+const OS2 = { averageAt: 2, styleAt: 62, weightAt: 4 };
+/** What's in a style's number when its letters are drawn italic, and when they only lean. */
+const SLANTS = { italic: 1, oblique: 512 };
 const FVAR = { axesAt: 4, countAt: 8, entryAt: 10, maxAt: 12, minAt: 4, tag: 4 };
 /** A number with its fraction in the lower half of four bytes. */
 const FIXED = 65_536;
@@ -18,6 +20,8 @@ const AVERAGE_TEXT = "aaabcdeeeefghiijklmnnoopqrrssttuvwxyz      ";
 
 export type ReadFont = {
   format: FontFormat;
+  /** Italics, which a page has no use for. */
+  isSlanted: boolean;
   metrics: FontMetrics;
   weights: { from: number; to: number };
 };
@@ -70,6 +74,9 @@ function readFont(font: FontTables): ReadFont | null {
 
   return {
     format: font.format,
+    isSlanted: Object.values(SLANTS).some(
+      (slant) => Math.floor(os2.readUInt16BE(OS2.styleAt) / slant) % 2 === 1,
+    ),
     metrics: {
       ascent: hhea.readInt16BE(HHEA.ascentAt) / units,
       descent: Math.abs(hhea.readInt16BE(HHEA.descentAt)) / units,

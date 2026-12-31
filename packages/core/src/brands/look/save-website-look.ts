@@ -2,6 +2,7 @@ import "server-only";
 import { type Filter, db, matching, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { sitePageTags } from "../sites/get-site";
+import { findCompanyWebsite } from "./company-website";
 import { keepWebsiteLook } from "./keep-website-look";
 import { readWebsiteLook } from "./read-website-look";
 
@@ -15,12 +16,7 @@ const WITHOUT_LOOK = {
  * It shows once someone proves the website is theirs, as its logo does.
  */
 export async function saveWebsiteLook(organizationId: string): Promise<void> {
-  const company = await db.query.organizations.findFirst({
-    columns: { domain: true, website: true },
-    where: { brandSite: WITHOUT_LOOK, id: organizationId },
-  });
-
-  const site = company?.website ?? (company?.domain ? `https://${company.domain}/` : null);
+  const site = await findCompanyWebsite(organizationId, WITHOUT_LOOK);
   const read = site && (await readWebsiteLook(site));
 
   if (!read) {

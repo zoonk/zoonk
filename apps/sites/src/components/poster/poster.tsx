@@ -7,7 +7,7 @@ import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { QrCode } from "@zoonk/ui/components/qr-code";
 import { toPaperLook } from "@zoonk/ui/lib/company-look";
 import { cn } from "@zoonk/ui/lib/utils";
-import { LookSample } from "@zoonk/ui/patterns/company-page/look-sample";
+import { LookScope } from "@zoonk/ui/patterns/company-page/look-scope";
 import { getExtracted } from "next-intl/server";
 
 const PHOTO_WIDTH = 256;
@@ -30,7 +30,7 @@ export async function Poster({ course, site }: { course: CompanyCourse; site: Li
   const [t, look] = await Promise.all([getExtracted(), getSiteLook(site)]);
 
   return (
-    <LookSample
+    <LookScope
       className={cn(
         "@container aspect-210/297 w-full overflow-hidden rounded-sm bg-white shadow-lg [print-color-adjust:exact] print:h-dvh print:w-dvw print:rounded-none print:shadow-none",
         !look && "text-neutral-950",
@@ -67,6 +67,6 @@ export async function Poster({ course, site }: { course: CompanyCourse; site: Li
           />
         </div>
       </div>
-    </LookSample>
+    </LookScope>
   );
 }

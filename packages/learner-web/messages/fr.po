@@ -45,6 +45,7 @@ msgid "All brands"
 msgstr "Toutes les marques"
 
 #. Read by screen readers for the dot beside a brand with something the person hasn't opened yet.
+#. Over how a company's page will look, above how it looks now.
 #: src/brands/brand-newness.tsx
 #: src/brands/review-words.ts
 msgctxt "bW7B87"
@@ -350,6 +351,70 @@ msgstr "Site web"
 msgctxt "CRsjEl"
 msgid "On site or remote"
 msgstr "Sur site ou à distance"
+
+#: src/brands/review-words.ts
+#: src/home/home-page.tsx
+#: src/home/home-setup.tsx
+#: src/lesson/wait-lesson-player.tsx
+#: src/onboarding/course-start-screen.tsx
+#: src/people/own/username-step.tsx
+msgctxt "acrOoz"
+msgid "Continue"
+msgstr "Continuer"
+
+#. Over how a company's page looked.
+#: src/brands/review-words.ts
+msgctxt "VWGEKN"
+msgid "Before"
+msgstr ""
+
+#. Turns to the colors a company's page has on devices in dark mode, to see and change them.
+#: src/brands/review-words.ts
+msgctxt "HVJIRk"
+msgid "Dark mode colors"
+msgstr ""
+
+#. [typeface] Letters that are all as wide, like a typewriter's.
+#: src/brands/review-words.ts
+msgctxt "oRZOiO"
+msgid "Typewriter"
+msgstr ""
+
+#. [typeface] Simple letters, like most screens.
+#: src/brands/review-words.ts
+msgctxt "pl2Ee4"
+msgid "Plain"
+msgstr ""
+
+#. [typeface] Letters like a printed book's.
+#: src/brands/review-words.ts
+msgctxt "gdNE8Q"
+msgid "Bookish"
+msgstr ""
+
+#. Over how a company's page looks today.
+#. In the place of a job's end, while somebody still has it.
+#: src/brands/review-words.ts
+#: src/people/own/role-sheet.tsx
+msgctxt "tgvES0"
+msgid "Now"
+msgstr "Maintenant"
+
+#: src/brands/review-words.ts
+msgctxt "rLG78F"
+msgid "The look every new page starts with"
+msgstr ""
+
+#. Read aloud to someone who can't see a sample of a company's page. The colors are like “#1f6b57” and the typefaces like “Georgia”.
+#: src/brands/review-words.ts
+msgctxt "gRUaP6"
+msgid "Page {page}, text {text}, button {button}. Titles in {titleFace}, the rest in {wordFace}."
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "9_ZxYr"
+msgid "Your colors and typeface"
+msgstr ""
 
 #: src/brands/review-words.ts
 msgctxt "fa5n3n"
@@ -1665,15 +1730,6 @@ msgctxt "Iqgfb9"
 msgid "Quick explanation"
 msgstr "Explication rapide"
 
-#: src/home/home-page.tsx
-#: src/home/home-setup.tsx
-#: src/lesson/wait-lesson-player.tsx
-#: src/onboarding/course-start-screen.tsx
-#: src/people/own/username-step.tsx
-msgctxt "acrOoz"
-msgid "Continue"
-msgstr "Continuer"
-
 #: src/home/home-setup.tsx
 msgctxt "TZTNNl"
 msgid "See your result"
@@ -2607,12 +2663,6 @@ msgstr "Établissement"
 msgctxt "n5QvJy"
 msgid "Start date"
 msgstr "Date de début"
-
-#. In the place of a job's end, while somebody still has it.
-#: src/people/own/role-sheet.tsx
-msgctxt "tgvES0"
-msgid "Now"
-msgstr "Maintenant"
 
 #. When a job or a course ended.
 #: src/people/own/role-sheet.tsx

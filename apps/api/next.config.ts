@@ -170,6 +170,7 @@ const nextConfig: NextConfig = {
   // disk, and lesson diagrams their fonts, which fontconfig finds through fonts.conf.
   outputFileTracingIncludes: {
     "/.well-known/workflow/**": [...DOCUMENT_READER_FILES, ...DRAWING_RUNTIME, ...PROGRAM_RUNTIMES],
+    "/internal/company-look": DRAWING_RUNTIME,
     // A staff person's edited drawing runs and is laid out as they check and propose it.
     "/staff/content-fixes/**": DRAWING_RUNTIME,
     "/staff/drawn-lessons/**": DRAWING_RUNTIME,

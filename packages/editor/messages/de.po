@@ -65,6 +65,11 @@ msgctxt "lNx5yt"
 msgid "Social links"
 msgstr "Social-Media-Links"
 
+#: src/changes/use-change-kind-words.ts
+msgctxt "9_ZxYr"
+msgid "Your colors and typeface"
+msgstr ""
+
 #. Two problems count as one now.
 #: src/changes/use-change-kind-words.ts
 msgctxt "9O0Gdr"

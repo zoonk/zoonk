@@ -9,7 +9,7 @@ import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { CompanyCard } from "@zoonk/ui/patterns/company-page/company-card";
-import { LookSample } from "@zoonk/ui/patterns/company-page/look-sample";
+import { LookScope } from "@zoonk/ui/patterns/company-page/look-scope";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { PencilIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
@@ -89,7 +89,7 @@ export async function FirstLesson({
       })}
     >
       <Arrives className="flex flex-col gap-8">
-        <LookSample look={look}>
+        <LookScope className="bg-transparent" look={look}>
           <CompanyCard
             hasLook={look !== null}
             line={page?.line}
@@ -106,7 +106,7 @@ export async function FirstLesson({
               </Link>
             )}
           </CompanyCard>
-        </LookSample>
+        </LookScope>
 
         <Products language={language} />
       </Arrives>

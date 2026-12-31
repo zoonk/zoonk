@@ -54,7 +54,7 @@ export function PictureField({
       <div className="flex gap-2">
         <FileButton
           accept="image/png,image/jpeg,image/svg+xml,image/webp"
-          disabled={busy}
+          busy={busy}
           onChange={(event) => {
             const [file] = event.target.files ?? [];
             event.target.value = "";

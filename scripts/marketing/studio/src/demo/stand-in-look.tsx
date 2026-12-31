@@ -2,7 +2,7 @@
 
 import { type DrawnLook } from "@zoonk/ui/lib/company-look";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
-import { LookSample } from "@zoonk/ui/patterns/company-page/look-sample";
+import { LookScope } from "@zoonk/ui/patterns/company-page/look-scope";
 /* oxlint-disable eslint/new-cap, eslint/no-restricted-imports -- next/font names its loaders after the font, and the studio is only pictured, so nobody waits for these. */
 import {
   Bricolage_Grotesque,
@@ -77,8 +77,8 @@ export function StandInLook({ children, company }: { children: ReactNode; compan
   };
 
   return (
-    <LookSample className="contents" look={{ ...look, text: SANS }} style={style}>
+    <LookScope className="contents" look={{ ...look, text: SANS }} style={style}>
       {children}
-    </LookSample>
+    </LookScope>
   );
 }

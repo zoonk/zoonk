@@ -3,15 +3,9 @@ import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { fetchDocument } from "../../library/sources/fetch-document";
 import { type FontFace, toTypefaceName } from "./font-faces";
+import { MOST_FONT_BYTES, MOST_FONT_FILES } from "./font-limits";
 import { type SentFont, keepFont } from "./keep-font";
-import {
-  type CompanyLook,
-  MOST_FONT_BYTES,
-  MOST_FONT_FILES,
-  ROUNDEST_CORNER,
-  TITLE_TRACKING,
-  TITLE_WEIGHTS,
-} from "./look-contract";
+import { type CompanyLook, ROUNDEST_CORNER, TITLE_TRACKING, TITLE_WEIGHTS } from "./look-contract";
 import { type WebsiteLook } from "./read-website-look";
 
 const FONT_DEADLINE_MS = 8000;

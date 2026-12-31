@@ -2,7 +2,7 @@
   {
     "arguments": [],
     "command": "show",
-    "description": "The company this connection works for: its page's address, whether everyone can open it, languages, color, plan and the changes waiting for approval. Start here. Approving, going live, subscribing, canceling, inviting people, the domain and exporting people are done by a person at the addresses in `links`; no tool does them.",
+    "description": "The company this connection works for: its page's address, whether everyone can open it, languages, colors, typefaces, plan and the changes waiting for approval. Start here. Approving, going live, subscribing, canceling, inviting people, the domain and exporting people are done by a person at the addresses in `links`; no tool does them.",
     "file": false,
     "method": "GET",
     "options": [],
@@ -428,6 +428,16 @@
     "options": [],
     "path": "/pictures/asks",
     "summary": "A page where someone adds the pictures a lesson needs"
+  },
+  {
+    "arguments": [],
+    "command": "fonts attach",
+    "description": "Keeps a typeface of the company's for its page, by the id it answers. Send every file of one typeface together, such as its regular and its bold one: a file sent later is another typeface. Only send one the company may use on a website. Nobody outside its team sees it until a look that names it is approved: BrandSite's look, in propose_changes. get_company lists the ones it already has.",
+    "file": true,
+    "method": "POST",
+    "options": [],
+    "path": "/fonts",
+    "summary": "Keep a typeface for your page"
   },
   {
     "arguments": [],

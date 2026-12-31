@@ -39,6 +39,7 @@ Nothing here changes your page or your bill. A person [approves it first](/docs/
 | Take back suggestions nobody approved yet | `withdraw_changes` | `brand changes withdraw` | `POST /changes/{batchId}/withdraw` |
 | Keep a picture at an address, for a lesson | `attach_picture` | `brand attach` | `POST /pictures/from-address` |
 | A page where someone adds the pictures a lesson needs | `ask_for_pictures` | `brand pictures ask` | `POST /pictures/asks` |
+| Keep a typeface for your page | `attach_font` | `brand fonts attach` | `POST /fonts` |
 | Prepare a monthly limit for your bill, for an owner to approve | `prepare_monthly_limit` | `brand limit` | `POST /monthly-limit` |
 | Prepare paying for people who prepare for your jobs, for an owner to approve | `prepare_pay_for_applicants` | `brand openings pay` | `POST /openings/pay` |
 | Prepare your page in one more language, for an admin to approve | `prepare_page_language` | `brand page language` | `POST /page/languages` |
