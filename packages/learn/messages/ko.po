@@ -12674,12 +12674,6 @@ msgctxt "goalSwitcher.aMAkj1"
 msgid "Make room for {goal}"
 msgstr "{goal} 목표를 위한 자리 만들기"
 
-#. Above the Subscribe button, when the learner can't start another goal. Never name the subscription plan: only the verb subscribe.
-#: src/shell/make-room-sheet.tsx
-msgctxt "goalSwitcher.1LEHvj"
-msgid "Or subscribe to study more goals at once."
-msgstr "또는 구독하면 목표를 더 많이 동시에 공부할 수 있어요."
-
 #: src/shell/make-room-sheet.tsx
 msgctxt "goalSwitcher.gczcC5"
 msgid "Subscribe"

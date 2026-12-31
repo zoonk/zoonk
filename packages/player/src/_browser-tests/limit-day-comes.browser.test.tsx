@@ -60,7 +60,7 @@ describe("a limit whose day has come", () => {
 
     await expect.element(page.getByText("You’ve used your call time")).toBeVisible();
 
-    const line = page.getByText(/subscribe to keep going\.$/u).element();
+    const line = page.getByText(/^More (?:later today|tomorrow)\.$/u).element();
 
     await expect.element(page.getByRole("button", { name: "Call again" })).toBeVisible();
     await expect.element(page.getByText("You can try again now.")).toBeVisible();
