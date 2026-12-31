@@ -48,31 +48,49 @@ function withoutArticle({ language, text }: { language: string; text: string }):
 }
 
 /** A space or a dictionary says where words start and end in these scripts: "いい" isn't in "いいえ". */
-function holdsUnspaced({
-  language,
-  line,
-  wanted,
-}: {
-  language: string;
-  line: string;
-  wanted: string;
-}): boolean {
-  const pieces = line
+function listUnspacedPieces({ language, line }: { language: string; line: string }): string[] {
+  return line
     .split(/\s+/u)
     .flatMap((part) => segmentWords(part))
-    .map((piece) => toLineKey({ language, text: piece }).replaceAll(" ", ""));
+    .flatMap((piece) => toLineKey({ language, text: piece }).replaceAll(" ", "") || []);
+}
 
-  const edges = new Set([0]);
-  let whole = "";
+type IndexedWord<TWord> = { index: number; key: string; word: TWord };
 
-  for (const piece of pieces) {
-    whole += piece;
-    edges.add(whole.length);
+/** Every run of a line's pieces in a row that's as long as a word can be, looked up in the words. */
+function findRuns<TWord>({
+  pieces,
+  separator,
+  words,
+}: {
+  pieces: readonly string[];
+  separator: string;
+  words: { byKey: ReadonlyMap<string, IndexedWord<TWord>[]>; longest: number };
+}): IndexedWord<TWord>[] {
+  const runs = new Set<string>();
+
+  for (const start of pieces.keys()) {
+    let run = "";
+
+    for (const piece of pieces.slice(start)) {
+      run = run ? `${run}${separator}${piece}` : piece;
+
+      if (run.length > words.longest) {
+        break;
+      }
+
+      runs.add(run);
+    }
   }
 
-  return [...edges].some(
-    (edge) => whole.startsWith(wanted, edge) && edges.has(edge + wanted.length),
-  );
+  return [...runs].flatMap((run) => words.byKey.get(run) ?? []);
+}
+
+function indexWords<TWord>(words: readonly IndexedWord<TWord>[]) {
+  return {
+    byKey: Map.groupBy(words, (word) => word.key),
+    longest: words.reduce((longest, { key }) => Math.max(longest, key.length), 0),
+  };
 }
 
 /**
@@ -88,26 +106,38 @@ export function createWordFinder<TWord extends { text: string }>({
   words: readonly TWord[];
 }): (line: string) => TWord[] {
   const keyed = words
-    .map((word) => ({
-      key: toLineKey({ language, text: withoutArticle({ language, text: word.text }) }),
-      unspaced: NO_SPACE_SCRIPT.test(word.text),
+    .map((word, index) => ({
+      index,
+      key: toLineKey({ language, text: withoutArticle({ language, text: word.text }) }).trim(),
       word,
     }))
-    .filter(({ key }) => key.trim());
+    .filter(({ key }) => key);
+
+  const spaced = indexWords(keyed.filter(({ word }) => !NO_SPACE_SCRIPT.test(word.text)));
+
+  const unspaced = indexWords(
+    keyed
+      .filter(({ word }) => NO_SPACE_SCRIPT.test(word.text))
+      .map((word) => ({ ...word, key: word.key.replaceAll(" ", "") })),
+  );
 
   return (line) => {
-    const key = toLineKey({ language, text: line });
-    const unspacedKey = key.replaceAll(" ", "");
+    const found = [
+      ...findRuns({
+        pieces: toLineKey({ language, text: line }).trim().split(" "),
+        separator: " ",
+        words: spaced,
+      }),
+      ...(unspaced.longest > 0
+        ? findRuns({
+            pieces: listUnspacedPieces({ language, line }),
+            separator: "",
+            words: unspaced,
+          })
+        : []),
+    ];
 
-    return keyed.flatMap(({ key: spaced, unspaced, word }) => {
-      const wanted = spaced.replaceAll(" ", "");
-
-      const found = unspaced
-        ? unspacedKey.includes(wanted) && holdsUnspaced({ language, line, wanted })
-        : key.includes(spaced);
-
-      return found ? [word] : [];
-    });
+    return found.toSorted((a, b) => a.index - b.index).map(({ word }) => word);
   };
 }
 
