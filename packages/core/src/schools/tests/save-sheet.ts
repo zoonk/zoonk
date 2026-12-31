@@ -31,6 +31,8 @@ const saveSheetInput = z.strictObject({
         choice: choiceSchema.nullable(),
         /** Made on the phone, so sending it twice saves it once. */
         id: uuidSchema(),
+        /** Two bubbles are filled and a person says both are meant: an answer, and never the right one. */
+        isBoth: z.boolean().default(false),
         /** They wrote in its box, and the phone cut it out of the page. */
         picture: z.boolean().default(false),
         questionId: uuidSchema(),
@@ -48,6 +50,15 @@ const saveSheetInput = z.strictObject({
 });
 
 export type SaveSheet = z.input<typeof saveSheetInput>;
+
+/** A row as it's graded. Two filled bubbles are no choice at all, but its student didn't leave it blank. */
+function toSheetAnswer({ choice, isBoth }: { choice: number | null; isBoth: boolean }) {
+  if (isBoth) {
+    return { dontKnow: true } as const;
+  }
+
+  return choice === null ? null : { selectedIndex: choice };
+}
 
 /** Where what was written in a sheet's boxes goes, by answer. */
 export function listSheetPictures({
@@ -167,8 +178,8 @@ export const saveSheet = defineSchoolChange({
     const pathOf = new Map(pictures.map(({ id, pathname }) => [id, pathname]));
 
     const recorded = await answerQuestions({
-      answers: answers.map(({ choice, id, questionId }) => ({
-        answer: choice === null ? null : { selectedIndex: choice },
+      answers: answers.map(({ choice, id, isBoth, questionId }) => ({
+        answer: toSheetAnswer({ choice, isBoth }),
         answeredAt: readAt > now ? now : readAt,
         questionId,
         submissionId: id,

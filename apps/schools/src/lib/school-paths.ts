@@ -98,14 +98,15 @@ export function getShowLessonPath({
   subjectId,
 }: {
   classId: string;
-  /** Where it was picked, which its end goes back to: asking the class, what it was given, or its topic. Planning otherwise. */
-  from?: "asking" | { givenId: string } | { itemId: string };
+  /** Where it was picked, which its end goes back to: asking the class, giving it, what it was given, or its topic. Planning otherwise. */
+  from?: "asking" | "giving" | { givenId: string } | { itemId: string };
   lessonId: string;
   subjectId: string;
 }) {
   return `/classes/${classId}/show/${lessonId}${toQuery({
     asking: from === "asking" ? 1 : null,
     given: typeof from === "object" && "givenId" in from ? from.givenId : null,
+    giving: from === "giving" ? 1 : null,
     item: typeof from === "object" && "itemId" in from ? from.itemId : null,
     subject: subjectId,
   })}` as const;
@@ -127,11 +128,6 @@ export function getTestPath(assignmentId: string) {
   return `/tests/${assignmentId}` as const;
 }
 
-/** Reading a pile of tests with the phone's camera. */
-export function getScanPath(assignmentId: string) {
-  return `/tests/${assignmentId}/scan` as const;
-}
-
 /** A student's own, on their screen. */
 export function getTestToTakePath(assignmentId: string) {
   return `/test/${assignmentId}` as const;
@@ -151,8 +147,8 @@ export function getNewcomerPath(enrollmentId: string) {
 }
 
 /** What a class was given, and how it's going. */
-export function getClassWorkPath(classId: string) {
-  return `/classes/${classId}/work` as const;
+export function getClassWorkPath(classId: string, subjectId?: string) {
+  return `/classes/${classId}/work${toQuery({ subject: subjectId })}` as const;
 }
 
 /** How each child of a class writes, while they learn to. */
@@ -160,14 +156,13 @@ export function getClassStagesPath(classId: string) {
   return `/classes/${classId}/writing` as const;
 }
 
-/** Where their teacher goes through the pages, one child after another. */
-export function getStageCheckPath(classId: string) {
-  return `/classes/${classId}/writing/check` as const;
-}
+export const GIVEN_KINDS = ["lesson", "practice", "test", "writing", "readAloud", "file"] as const;
+export type GivenKind = (typeof GIVEN_KINDS)[number];
 
 /** Where giving a class something starts: from nothing, or from one lesson or kind of work. */
 export function getGivePath({
   classId,
+  guess,
   lessonId,
   make,
   personIds = [],
@@ -177,8 +172,11 @@ export function getGivePath({
   textId,
 }: {
   classId: string;
+  /** Which of the groups that are stuck, from 1. */
+  guess?: number;
   lessonId?: string;
-  make?: "file" | "readAloud" | "writing";
+  /** One kind of work: a shelf to pick from, or something of the teacher's own. */
+  make?: GivenKind;
   /** Whom the teacher has in mind. */
   personIds?: readonly string[];
   skillId?: string;
@@ -191,6 +189,7 @@ export function getGivePath({
   const query = new URLSearchParams(
     Object.entries({
       for: personIds.length > 0 ? personIds.join(",") : undefined,
+      guess: guess?.toString(),
       lesson: lessonId,
       make,
       skill: skillId,

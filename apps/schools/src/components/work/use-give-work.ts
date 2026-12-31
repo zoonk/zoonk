@@ -1,6 +1,6 @@
 "use client";
 
-import { getClassWorkPath } from "@/lib/school-paths";
+import { getClassPath } from "@/lib/school-paths";
 import { useSentKey } from "@/lib/use-sent-key";
 import { takeBackWork } from "@/lib/work/take-back-work";
 import { type giveWork } from "@zoonk/core/schools/work/give-work";
@@ -16,7 +16,7 @@ import { giveWorkAction } from "./work-actions";
 type Input = z.input<typeof giveWork.input>;
 
 /** Gives it once however often it's pressed, and offers to undo it. */
-export function useGiveWork(classId: string): {
+export function useGiveWork({ classId, className }: { classId: string; className: string }): {
   give: (input: Input) => void;
   isGiving: boolean;
   /** What to say when it wasn't given. Undefined for the usual words. */
@@ -63,12 +63,16 @@ export function useGiveWork(classId: string): {
 
       const { assignmentId } = data;
 
-      showSuccessToast(t("Given"), {
-        label: t("Undo"),
-        onClick: () => void takeBack(assignmentId),
+      const words = t({
+        description:
+          "Said once after a teacher gave a class or some of it something to do. {name} is the class, such as 6A.",
+        message: "{name} has it",
+        values: { name: className },
       });
 
-      router.push(getClassWorkPath(classId));
+      showSuccessToast(words, { label: t("Undo"), onClick: () => void takeBack(assignmentId) });
+
+      router.push(getClassPath(classId));
     });
   };
 

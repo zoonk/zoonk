@@ -24,6 +24,7 @@ import { showFound } from "./show-found";
 import { fillSkillLists, findSkillLists, skillListSchema } from "./skill-lists";
 import { listBlanks, toTallied } from "./tallied-answer";
 import {
+  type QuestionTally,
   findMostMissed,
   listAsked,
   scoreStudent,
@@ -43,6 +44,8 @@ const choiceTallySchema = z.object({
 });
 
 const questionSchema = z.object({
+  /** Who left it with no answer. */
+  blanks: z.int(),
   /** Empty for one answered in writing. */
   choices: z.array(choiceTallySchema),
   /** A card can answer it. */
@@ -154,6 +157,37 @@ const testSchema = z.object({
 });
 
 export type SeenTest = z.output<typeof testSchema>;
+
+/** One question with what each of its choices got. */
+function showTallied({
+  tally: { blanks = 0, choices = [], of = 0, right = 0 } = {},
+  ...asked
+}: Parameters<typeof showFound>[0] & { tally: Partial<QuestionTally> | undefined }) {
+  const { question, rules } = asked;
+
+  const {
+    context,
+    image,
+    question: text,
+    visual,
+  } = showQuestion({ choices: choices.map((_, place) => place), question });
+
+  return {
+    blanks,
+    choices,
+    fitsCard: fitsCard(question),
+    fixedAt: rules.fixed.find(({ questionId }) => questionId === question.id)?.at ?? null,
+    found: showFound(asked),
+    id: question.id,
+    itemId: question.itemId,
+    language: question.language,
+    of,
+    right,
+    skillId: question.skillId,
+    support: { context, image, visual },
+    text,
+  };
+}
 
 /** A test, from its first draft to what its class answered. */
 export const seeTest = defineSchoolRead({
@@ -268,31 +302,9 @@ export const seeTest = defineSchoolRead({
         findSchoolPlace(school).answerCards !== false &&
         // Its teacher can't take out what doesn't fit a card.
         (rules.round === null || isForCards(questions)),
-      questions: questions.map((question, index) => {
-        const { choices = [], of = 0, right = 0 } = tallies[index] ?? {};
-
-        const {
-          context,
-          image,
-          question: text,
-          visual,
-        } = showQuestion({ choices: choices.map((_, place) => place), question });
-
-        return {
-          choices,
-          fitsCard: fitsCard(question),
-          fixedAt: rules.fixed.find(({ questionId }) => questionId === question.id)?.at ?? null,
-          found: showFound({ all, question, rules, students }),
-          id: question.id,
-          itemId: question.itemId,
-          language: question.language,
-          of,
-          right,
-          skillId: question.skillId,
-          support: { context, image, visual },
-          text,
-        };
-      }),
+      questions: questions.map((question, index) =>
+        showTallied({ all, question, rules, students, tally: tallies[index] }),
+      ),
       round: showRound({ rules, school }),
       schoolId: school.id,
       shown: row.resultsAt && showShown({ now, studentSeesAt: row.resultsAt }),

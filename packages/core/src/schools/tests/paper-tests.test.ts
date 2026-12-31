@@ -164,6 +164,31 @@ describe("a test on paper", () => {
     await expect(knows()).resolves.not.toMatchObject({ stability: before?.stability });
   });
 
+  it("tells two marks on a row from a row left blank, and neither is right", async () => {
+    const assignmentId = await school.give();
+    const { answers, ...sheet } = await school.fill(assignmentId, ANA);
+    const [both, blank, ...others] = answers;
+
+    await ready(
+      changeSchool(saveSheet, {
+        ...sheet,
+        answers: [
+          ...(both ? [{ ...both, choice: null, isBoth: true }] : []),
+          ...(blank ? [{ ...blank, choice: null }] : []),
+          ...others,
+        ],
+      }),
+    );
+
+    await expect(school.scoreOf(assignmentId, ANA)).resolves.toMatchObject({ got: 1, of: 3 });
+
+    const test = await ready(askSchool(seeTest, { assignmentId }));
+    const find = (id?: string) => test?.questions.find((question) => question.id === id);
+
+    expect(find(both?.questionId)).toMatchObject({ blanks: 0, of: 1, right: 0 });
+    expect(find(blank?.questionId)).toMatchObject({ blanks: 1, of: 1, right: 0 });
+  });
+
   it("keeps what was written on a sheet once, however often a phone sends it, and nothing of one refused", async () => {
     const blobs = keepBlobStoreInMemory();
     const assignmentId = await school.give();
