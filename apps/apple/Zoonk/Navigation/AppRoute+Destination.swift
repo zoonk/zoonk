@@ -43,7 +43,7 @@ extension AppRoute {
         comment: "Title shown instead of the page that starts a mock exam until it can open")
     case .lessons:
       AppTab.lessons.title
-    case .speaking:
+    case .speaking, .speakingExam, .speakingCalls:
       AppTab.speaking.title
     case .collection:
       CollectionCopy.title
@@ -106,7 +106,7 @@ extension AppRoute {
       LocalizedStringResource(
         "The lessons you finish and save, ready to do again anytime.", table: "Navigation",
         comment: "What Your lessons shows, under its title until it can open")
-    case .speaking:
+    case .speaking, .speakingExam, .speakingCalls:
       LocalizedStringResource(
         "Calls in the language you’re learning, at your level.", table: "Voice",
         comment: "What speaking practice is, without a goal")
@@ -162,6 +162,10 @@ extension AppRoute {
         .detailLayout()
     case .speaking:
       SpeakingScreen()
+    case .speakingExam:
+      SpeakingExamScreen()
+    case .speakingCalls:
+      SpeakingCallsScreen()
     case .statistics(let section):
       StatisticsScreen(section: section)
     case .skillTest(let route): SkillTestScreen(route: route)

@@ -1,32 +1,30 @@
 import SwiftUI
 
-extension Components.Schemas.SpeakingPaper {
-  func hasOpenTask(_ key: String?) -> Bool {
-    tasks.contains { $0.key == key }
-  }
-}
-
 struct SpeakingPaperSection: View {
   @Environment(AppRouter.self) private var router
 
   let paper: Components.Schemas.SpeakingPaper
   let goalId: String
+  /// The exam's own name where the page is about its speaking; else "Speaking", with the name beside it.
   var title: Text?
-  var pausedAtHub = false
+  /// Kept by the page, since a pane that holds this section is drawn again on a resize.
+  @Binding var openTask: String?
+
+  private var isPaused: Bool { paper.access == .callsPaused }
 
   var body: some View {
     Section {
-      if !pausedAtHub, paper.access == .callsPaused, !paper.hasOpenTask(router.speakingTask) {
+      if isPaused, openTask == nil {
         CallsPaused()
       }
 
       ForEach(paper.tasks, id: \.key) { task in
-        let isOpen = router.speakingTask == task.key
+        let isOpen = openTask == task.key
 
         DisclosureGroup(
           isExpanded: Binding(
             get: { isOpen },
-            set: { router.speakingTask = $0 ? task.key : nil })
+            set: { openTask = $0 ? task.key : nil })
         ) {
           taskDetails(task)
             .listRowSeparator(.hidden, edges: .top)
@@ -43,7 +41,7 @@ struct SpeakingPaperSection: View {
             "Speaking", tableName: "Voice",
             comment: "Title of an exam’s speaking paper, on the exam page, beside the paper’s name")
       ) {
-        Text(paper.title)
+        if title == nil { Text(paper.title) }
       }
     } footer: {
       SectionFooter {
@@ -77,8 +75,7 @@ struct SpeakingPaperSection: View {
   }
 
   private func taskDetails(_ task: Components.Schemas.SpeakingPaperTask) -> some View {
-    let showsStart = !pausedAtHub && paper.access != .callsPaused
-    return VStack(alignment: .leading, spacing: 12) {
+    VStack(alignment: .leading, spacing: 12) {
       if task.prepMinutes > 0 {
         taskFact(preparation(task), symbol: "timer")
       }
@@ -96,15 +93,15 @@ struct SpeakingPaperSection: View {
         .layoutPart(.label)
       }
 
-      if !showsStart { CallsPaused() }
-      if showsStart || task.lastTry != nil {
+      if isPaused { CallsPaused() }
+      if !isPaused || task.lastTry != nil {
         ButtonRow(spacing: 8) {
-          if showsStart {
+          if !isPaused {
             Button {
               router.open(.call(.examSpeaking(goalId: goalId, task: task.key)))
             } label: {
               Text(
-                "Start", tableName: "Voice", comment: "[start-button] Starts an exam speaking task")
+                "Open", tableName: "Voice", comment: "[open-action] Opens an exam speaking task")
             }
             .buttonStyle(.outline)
           }
@@ -179,6 +176,13 @@ struct SpeakingPaperSection: View {
 }
 
 struct CallsPaused: View {
+  static let title = LocalizedStringResource("Calls are paused", table: "Voice")
+  static let line = LocalizedStringResource(
+    "It’s the same for everyone right now. Try again later.", table: "Voice",
+    comment:
+      "Under the title \"Calls are paused\": the pause applies to every learner, not only this one."
+  )
+
   var body: some View {
     HStack(alignment: .firstTextBaseline, spacing: 12) {
       Image(systemName: "phone.down")
@@ -186,15 +190,11 @@ struct CallsPaused: View {
         .accessibilityHidden(true)
 
       VStack(alignment: .leading, spacing: 2) {
-        Text("Calls are paused", tableName: "Voice")
+        Text(Self.title)
           .typeStyle(.rowTitle)
-        Text(
-          "It’s the same for everyone right now. Try again later.", tableName: "Voice",
-          comment:
-            "Under the title \"Calls are paused\": the pause applies to every learner, not only this one."
-        )
-        .typeStyle(.note)
-        .foregroundStyle(.mutedForeground)
+        Text(Self.line)
+          .typeStyle(.note)
+          .foregroundStyle(.mutedForeground)
       }
     }
     .accessibilityElement(children: .combine)

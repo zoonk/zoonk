@@ -18,6 +18,24 @@ struct CallPreview: View {
   let refresh: (CallSource) -> Void
   let start: (String, CallIntent) -> Void
 
+  static let topicQuestion = LocalizedStringResource(
+    "What do you want to talk about?", table: "Voice")
+  static let aboutUnit = LocalizedStringResource(
+    "A short voice call with an AI character, about this unit.", table: "Voice")
+
+  private var isExam: Bool {
+    switch source {
+    case .examSpeaking, .speakingMock: true
+    case .checkpoint, .personal, .practice: false
+    }
+  }
+
+  /// The learner's other calls, offered while they choose what to talk about.
+  private var calls: Resource<UnitCalls>? {
+    guard case .personal(let goalId, nil) = source else { return nil }
+    return voice.unitCalls(goalId: goalId)
+  }
+
   private var limited: HelpLimit? {
     if case .limit(let limit) = visit.refusal { return limit }
     return practice?.helpLimit
@@ -59,6 +77,15 @@ struct CallPreview: View {
     return nil
   }
 
+  /// What stops the call, over the way on.
+  private var gate: BarNote? {
+    guard paused || limited != nil || lock != nil else { return nil }
+    return BarNote {
+      CallGate(
+        paused: paused, limit: limited, lock: lock, limitKind: writingLimited ? nil : .callTime)
+    }
+  }
+
   var body: some View {
     Group {
       if visit.writing && visit.request.isRunning {
@@ -85,8 +112,13 @@ struct CallPreview: View {
           if source.choosesSituation {
             composer
           } else {
-            Section { PageHeader(title) }
-            if !topics.isEmpty {
+            Section {
+              PageHeader(title)
+              if case .practice = source {
+                Text(Self.aboutUnit).foregroundStyle(.mutedForeground)
+              }
+            }
+            if isExam, !topics.isEmpty {
               Section {
                 ForEach(topics, id: \.self) { topic in
                   Label(topic, systemImage: "circle")
@@ -97,15 +129,9 @@ struct CallPreview: View {
               }
             }
           }
-          if paused || limited != nil || lock != nil {
-            Section {
-              CallGate(
-                paused: paused, limit: limited, lock: lock,
-                limitKind: writingLimited ? nil : .callTime)
-            }
-          }
         }
-        .bottomBar(note: problem) { actions }
+        .loads(calls.map { [$0] } ?? [], refreshable: false)
+        .bottomBar(note: problem ?? gate) { actions }
         .lonePage()
       }
     }
@@ -134,33 +160,51 @@ struct CallPreview: View {
   }
 
   @ViewBuilder private var composer: some View {
-    let heading = Text(
-      "Choose a situation", tableName: "Voice", comment: "Choose a private call topic")
     Section {
-      PageHeader(heading)
-      MultilineTextField(text: $situation, limit: 240, lines: 4...8, label: heading)
-        .focused($isFocused)
-        .padding(12)
-        .inputPanel(isFocused: isFocused)
+      PageHeader(Self.topicQuestion)
+      MultilineTextField(
+        text: $situation, limit: 240, lines: 3...8,
+        prompt: Text(
+          "Order breakfast, buy a train ticket…", tableName: "Voice",
+          comment:
+            "Placeholder in the field where a learner types what they want to talk about in a voice call: two everyday examples."
+        ), label: Text(Self.topicQuestion)
+      )
+      .focused($isFocused)
+      .padding(12)
+      .inputPanel(isFocused: isFocused)
+      .listRowSeparator(.hidden)
+
+      if let calls = calls?.value, let written = calls.personal?.value1 {
+        topic(
+          written.title, symbol: "pencil",
+          source: .personal(goalId: calls.goalId, scenarioId: written.scenarioId))
+      }
     }
-    Section {
-      example(
-        String(localized: "Order breakfast", table: "Voice", comment: "Example situation"),
-        symbol: "cup.and.saucer")
-      example(
-        String(localized: "Buy a train ticket", table: "Voice", comment: "Example situation"),
-        symbol: "tram")
-    } header: {
-      SectionTitle(Text("Examples", tableName: "Voice", comment: "Example situations for a call"))
+
+    if let calls = calls?.value, !calls.earlier.isEmpty {
+      Section {
+        ForEach(calls.earlier, id: \.chapterId) { unit in
+          topic(
+            unit.title, symbol: "phone",
+            source: .practice(chapterId: unit.chapterId, goalId: calls.goalId))
+        }
+      } header: {
+        SectionTitle(
+          Text(
+            "From your lessons", tableName: "Voice",
+            comment:
+              "Title over a list of situations the learner already studied, each a voice call they can start."
+          ))
+      }
     }
   }
 
-  private func example(_ text: String, symbol: String) -> some View {
+  private func topic(_ title: String, symbol: String, source: CallSource) -> some View {
     Button {
-      situation = text
-      isFocused = true
+      refresh(source)
     } label: {
-      Label(text, systemImage: symbol)
+      ListRow(title) { RowSymbol(symbol) }.disclosureChevron()
     }
   }
 
@@ -191,8 +235,7 @@ struct CallPreview: View {
           visit.prepare(source, situation: situation, voice: voice, onReady: refresh)
         } label: {
           Text(
-            "Get the call ready", tableName: "Voice",
-            comment: "Write the scenario before the learner calls")
+            "Continue", tableName: "Voice", comment: "Gets the call ready, then shows who answers")
         }
         .buttonStyle(.mainAction)
         .disabled(

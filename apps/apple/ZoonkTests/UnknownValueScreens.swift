@@ -187,7 +187,9 @@ enum UnknownValueScreens {
       isLeftOut: { paper in
         var other = paper
         for index in other.tasks.indices { other.tasks[index][keyPath: field] = known }
-        return drawsAlike(paper, other) { SpeakingPaperSection(paper: $0, goalId: "1") }
+        return drawsAlike(paper, other) {
+          SpeakingPaperSection(paper: $0, goalId: "1", openTask: .constant(nil))
+        }
       })
   }
 

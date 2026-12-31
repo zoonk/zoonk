@@ -80,6 +80,7 @@ struct ExamList: View {
   @State private var reporting: FeedbackContext?
   /// Opened at its Speaking section, the page lands there once, not again on coming back to it.
   @State private var landedAtSpeaking = false
+  @State private var openSpeakingTask: String?
   @State private var sheet: ExamSheet?
   /// What a sheet leads to, opened once it's down.
   @State private var afterSheet: AppLink?
@@ -141,8 +142,7 @@ struct ExamList: View {
               map
             case .speaking:
               ExamSpeakingSection(
-                exam: exam,
-                pinsAction: pinsSpeakingAction)
+                exam: exam, pinsAction: pinsSpeakingAction, openTask: $openSpeakingTask)
             case .subjects: ExamSubjectsSection(exam: exam)
             case .about: about
             }
@@ -1043,10 +1043,11 @@ private struct ExamSpeakingSection: View {
 
   let exam: ExamView
   let pinsAction: Bool
+  @Binding var openTask: String?
 
   var body: some View {
     if let paper = exam.speaking {
-      SpeakingPaperSection(paper: paper, goalId: exam.goalId)
+      SpeakingPaperSection(paper: paper, goalId: exam.goalId, openTask: $openTask)
         .id(Self.place)
     } else if let mock = exam.speakingMock {
       SpeakingMockSection(

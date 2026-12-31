@@ -14,6 +14,8 @@ enum AppRoute: Hashable, Identifiable {
   /// `saved` opens it on its Saved tab.
   case lessons(saved: Bool = false)
   case speaking
+  case speakingExam
+  case speakingCalls
   /// `section` opens that statistics page beside the overview where the window has room.
   case statistics(section: StatsSection? = nil)
   case skillTest(SkillTestRoute)
@@ -121,7 +123,8 @@ enum AppRoute: Hashable, Identifiable {
     switch self {
     case .stages, .subject, .chapter, .languageUnit, .mindMaps, .exam, .mockChooser,
       .mistakes,
-      .lessons, .speaking, .statistics, .catalog, .course, .search, .collection, .brands, .brand,
+      .lessons, .speaking, .speakingExam, .speakingCalls, .statistics, .catalog, .course, .search,
+      .collection, .brands, .brand,
       .brandCourse, .product, .job, .person, .personProject, .personSkill, .ownPage, .ownProject,
       .ownDomain:
       .push
@@ -137,7 +140,7 @@ enum AppRoute: Hashable, Identifiable {
       .resolvedSession
     case .mistakes, .lessons:
       .history
-    case .stages, .subject, .exam, .mockChooser, .speaking:
+    case .stages, .subject, .exam, .mockChooser, .speaking, .speakingExam, .speakingCalls:
       .followedGoal
     case .ownPage, .ownProject, .ownDomain, .skillTest:
       .ownAccount

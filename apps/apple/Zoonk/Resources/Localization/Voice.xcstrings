@@ -187,7 +187,7 @@
     "Clear, developed answers" : {},
     "Coherence" : {},
     "Continue" : {
-      "comment" : "Goes on to the next word\nLeaves a call’s result"
+      "comment" : "Gets the call ready, then shows who answers\nGoes on to the next word\nLeaves a call’s result"
     },
     "Continue studying" : {},
     "Conversation" : {
@@ -418,7 +418,7 @@
     },
     "Speaking practice needs a subscription" : {},
     "Start" : {
-      "comment" : "[start-button] Starts an exam speaking task"
+      "comment" : "[start-button] Button that starts a voice call"
     },
     "Start a new call to keep practicing." : {},
     "Start again" : {},
@@ -537,35 +537,14 @@
         }
       }
     },
-    "Buy a train ticket" : {
-      "comment" : "Example situation"
-    },
     "Call goals" : {
       "comment" : "Goals for the conversation"
-    },
-    "Call now" : {
-      "comment" : "Practice calls available now"
     },
     "Cancel" : {
       "comment" : "Stop ringing"
     },
-    "Choose a situation" : {
-      "comment" : "Choose a private call topic"
-    },
-    "Earlier units" : {
-      "comment" : "Units previously studied"
-    },
-    "Examples" : {
-      "comment" : "Example situations for a call"
-    },
-    "Get the call ready" : {
-      "comment" : "Write the scenario before the learner calls"
-    },
     "Leave call" : {
       "comment" : "Ends a disconnected call and saves what was said"
-    },
-    "Order breakfast" : {
-      "comment" : "Example situation"
     },
     "Show more" : {
       "comment" : "Shows more calls"
@@ -582,7 +561,21 @@
     "Start call" : {},
     "What you’ll practice" : {
       "comment" : "Topics for a call"
-    }
+    },
+    "A short voice call with an AI character, about this unit." : {},
+    "Choose another topic" : {
+      "comment" : "Opens the page where the learner says what to talk about in a voice call"
+    },
+    "From your lessons" : {
+      "comment" : "Title over a list of situations the learner already studied, each a voice call they can start."
+    },
+    "Open" : {
+      "comment" : "[open-action] Opens an exam speaking task"
+    },
+    "Order breakfast, buy a train ticket…" : {
+      "comment" : "Placeholder in the field where a learner types what they want to talk about in a voice call: two everyday examples."
+    },
+    "What do you want to talk about?" : {}
   },
   "version" : "1.0"
 }

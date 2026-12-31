@@ -82,8 +82,8 @@ struct LearnActions: View {
   }
 }
 
-/// Main's `HeldCover` buttons: a held lesson's way on under its picture, with "Log in" beside it for a
-/// guest who may already have an account.
+/// Main's `HeldCover` buttons: the way on from what a limit holds, under its picture, with "Log in"
+/// beside it for a guest who may already have an account.
 struct HeldCoverActions: View {
   let limit: HelpLimit
 
@@ -94,7 +94,7 @@ struct HeldCoverActions: View {
     }
 
     LimitWayOn(limit: limit)
-      // main-action-in-page -- The next lesson's way on sits under its picture.
+      // main-action-in-page -- The way on sits under the picture of what's held.
       .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)
   }

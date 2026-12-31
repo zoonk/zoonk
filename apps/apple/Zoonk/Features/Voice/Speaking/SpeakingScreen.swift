@@ -1,235 +1,143 @@
 import SwiftUI
 
+/// Main's Speaking: the call to make now on the cover Learn draws, then one row for each other
+/// thing to do, every one of them on a page of its own.
 struct SpeakingScreen: View {
   @Environment(VoiceServices.self) private var voice
-  @Environment(LearnerSummaryStore.self) private var summary
 
   var body: some View {
-    Group {
-      if let goalId = summary.summary.value?.activeGoalID {
-        SpeakingHub(
-          goalId: goalId, calls: voice.unitCalls(goalId: goalId),
-          history: voice.callHistory(goalId: goalId)
-        )
-        .id(goalId)
-      } else {
-        NotFoundView()
+    ShownGoalPage { goal in
+      let calls = voice.unitCalls(goalId: goal.id)
+
+      ZoonkList {
+        Section { PageHeader(AppTab.speaking.title) }
+
+        switch calls.state {
+        case .idle, .loading: ProgressView()
+        case .empty, .failed(.notFound): NotFoundView()
+        case .failed: GoalLoadFailure { await calls.refresh() }
+        case .loaded(let value): SpeakingChoices(calls: value)
+        }
       }
+      .loads(calls)
+      .fillsPageRoom()
+      .lonePage()
     }
     .barTitleAfterHero(String(localized: AppTab.speaking.title))
   }
 }
 
-struct SpeakingHub: View {
-  @Environment(VoiceServices.self) private var voice
+private struct SpeakingChoices: View {
   @Environment(AppRouter.self) private var router
-  @State private var more = VisitRequest<Bool>()
-  @State private var expanded = false
 
-  let goalId: String
-  let calls: Resource<UnitCalls>
-  let history: Resource<CallHistory>
+  let calls: UnitCalls
+
+  private var current: Components.Schemas.UnitCall? { calls.current?.value1 }
 
   var body: some View {
-    let paper = calls.value?.hasPaper == true ? voice.speakingPaper(goalId: goalId) : nil
-    let resources: [any CachedResource] = [calls, history] + (paper.map { [$0] } ?? [])
+    OpeningClock(availableAt: calls.call.limit?.availableAt) { now in
+      let limit = calls.call.helpLimit.flatMap { $0.isOpen(at: now) ? nil : $0 }
+      let canCall = !calls.call.paused && limit == nil
 
-    PaneSplit(primaryShare: 0.55) {
-      ZoonkList { choices(paper) }
-    } secondary: {
-      ZoonkList { past }
-    } single: {
-      ZoonkList {
-        choices(paper)
-        past
-      }
-    }
-    .loads(resources)
-    .onDisappear { more.leave() }
-  }
-
-  @ViewBuilder private func choices(_ paper: Resource<Components.Schemas.SpeakingPaper>?)
-    -> some View
-  {
-    Section {
-      PageHeader(AppTab.speaking.title)
-      if let value = calls.value {
-        if value.call.paused {
-          if paper?.value?.hasOpenTask(router.speakingTask) != true {
-            CallsPaused()
-          }
-        } else {
-          if let limit = value.call.helpLimit {
-            LimitNotice(limit: limit, kind: .callTime)
-          }
-        }
-      }
-    }
-    switch calls.state {
-    case .idle, .loading: ProgressView()
-    case .empty, .failed(.notFound): NotFoundView()
-    case .failed: retry(calls)
-    case .loaded(let value):
       Section {
-        if let current = value.current?.value1 {
-          unit(current, lengths: value.call.minutes)
-        }
-
-        place(.personal(goalId: goalId, scenarioId: nil)) {
-          ListRow(
-            Text("Choose a situation", tableName: "Voice", comment: "Choose a private call topic")
-          ) {
-            RowSymbol("pencil")
-          }
-        }
-        if let personal = value.personal?.value1 {
-          place(.personal(goalId: goalId, scenarioId: personal.scenarioId)) {
-            ListRow(personal.title) { RowSymbol("phone") }
-          }
-        }
-      } header: {
-        if !value.call.paused, value.call.limit == nil {
-          SectionTitle(
-            Text("Call now", tableName: "Voice", comment: "Practice calls available now"))
-        }
-      }
-
-      if !value.earlier.isEmpty {
-        Section {
-          ForEach(value.earlier.prefix(expanded ? value.earlier.count : 5), id: \.chapterId) {
-            unit($0, lengths: [])
-          }
-          if !expanded, value.earlier.count > 5 {
-            Button {
-              expanded = true
-            } label: {
-              showMore
+        CoverShelf {
+          NextCover(cover: cover(limit: limit, now: now)) {
+            if let limit, !calls.call.paused {
+              HeldCoverActions(limit: limit)
+            } else if canCall {
+              start
             }
           }
-        } header: {
-          SectionTitle(
-            Text("Earlier units", tableName: "Voice", comment: "Units previously studied"))
         }
       }
+      .listRowSeparator(.hidden)
 
-      if let mock = value.mock?.value1, mock != .unrecognized {
-        Section {
-          place(.speakingMock(goalId: goalId)) {
+      Section {
+        if canCall, current != nil {
+          call(.personal(goalId: calls.goalId, scenarioId: nil)) {
+            ListRow(
+              Text(
+                "Choose another topic", tableName: "Voice",
+                comment: "Opens the page where the learner says what to talk about in a voice call")
+            ) { RowSymbol("pencil") }
+          }
+        }
+
+        if calls.hasPaper {
+          PageLink(route: .speakingExam) {
+            ListRow(Text(SpeakingExamScreen.title)) { RowSymbol(AppTab.exam.systemImage) }
+          }
+        }
+
+        if canCall, let mock = calls.mock?.value1, mock != .unrecognized {
+          call(.speakingMock(goalId: calls.goalId)) {
             ListRow(
               mock == .ielts
                 ? Text("IELTS speaking mock", tableName: "Voice")
                 : Text("TOEFL speaking mock", tableName: "Voice")
-            ) {
-              RowSymbol("mic")
+            ) { RowSymbol(AppTab.mockExam.systemImage) }
+          }
+        }
+
+        if calls.finished > 0 {
+          PageLink(route: .speakingCalls) {
+            ListRow(Text(SpeakingCallsScreen.title)) {
+              RowSymbol(AppTab.lessons.systemImage)
+            } trailing: {
+              Text(calls.finished, format: .number)
             }
           }
         }
       }
-
-      if let paper {
-        switch paper.state {
-        case .loaded(let paper):
-          SpeakingPaperSection(
-            paper: paper, goalId: goalId,
-            title: Text(
-              "Speaking exam", tableName: "Voice", comment: "Speaking tasks for this exam"),
-            pausedAtHub: value.call.paused)
-        case .failed: retry(paper)
-        case .idle, .loading: ProgressView()
-        case .empty: EmptyView()
-        }
-      }
     }
   }
 
-  private var showMore: Text {
-    Text("Show more", tableName: "Voice", comment: "Shows more calls")
+  private var title: String {
+    guard let current else { return String(localized: CallPreview.topicQuestion) }
+    guard let character = current.character else { return current.title }
+    return UnitCallName(characterName: character, scenarioTitle: nil).title
   }
 
-  private func retry(_ resource: any CachedResource) -> some View {
+  private var situation: String {
+    guard let current else { return "" }
+    return current.situation ?? String(localized: CallPreview.aboutUnit)
+  }
+
+  private func cover(limit: HelpLimit?, now: Date) -> StudyCover {
+    let art = StudyCover.Art.activity(.conversation)
+
+    if calls.call.paused {
+      return StudyCover(
+        art: art, title: String(localized: CallsPaused.title),
+        line: String(localized: CallsPaused.line))
+    }
+
+    let line =
+      if let limit, !limit.needsAccount { limit.words(.callTime, now: now).said } else { situation }
+    return StudyCover(art: art, title: title, line: line)
+  }
+
+  private var start: some View {
     Button {
-      Task { await resource.refresh() }
+      router.open(
+        .call(
+          current.map { .practice(chapterId: $0.chapterId, goalId: calls.goalId) }
+            ?? .personal(goalId: calls.goalId, scenarioId: nil)))
     } label: {
-      Text("Try again", tableName: "Voice", comment: "Loads calls again")
+      Text(
+        "Start", tableName: "Voice", comment: "[start-button] Button that starts a voice call")
     }
+    .accessibilityValue(Text(verbatim: title))
+    // main-action-in-page -- The call to make now starts from under its picture.
+    .buttonStyle(.mainAction)
+    .keyboardShortcut(.defaultAction)
   }
 
-  private func place(_ source: CallSource, @ViewBuilder label: () -> some View) -> some View {
+  private func call(_ source: CallSource, @ViewBuilder label: () -> some View) -> some View {
     Button {
       router.open(.call(source))
     } label: {
       label().disclosureChevron()
-    }
-  }
-
-  private func unit(_ unit: Components.Schemas.UnitCall, lengths: [Int]) -> some View {
-    place(.practice(chapterId: unit.chapterId, goalId: goalId)) {
-      ListRow(
-        unit.title,
-        descriptionFacts: [unit.character, unit.role].compactMap(\.self)
-      ) {
-        RowSymbol("phone")
-      } trailing: {
-        if let low = lengths.min(), let high = lengths.max() {
-          Text(speakingTaskMinutes(min: Double(low), max: Double(high)))
-            .typeStyle(.note)
-        }
-      }
-    }
-  }
-
-  @ViewBuilder private var past: some View {
-    if history.value?.items.isEmpty != true {
-      Section {
-        switch history.state {
-        case .idle, .loading: ProgressView()
-        case .empty: EmptyView()
-        case .failed: retry(history)
-        case .loaded(let page):
-          ForEach(page.items, id: \.conversationId) { call in
-            Button {
-              router.open(.conversation(conversationId: call.conversationId))
-            } label: {
-              ListRow(
-                call.title,
-                descriptionFacts: [
-                  call.character, PlanDate.moment(call.endedAt),
-                ]
-              ) {
-                RowSymbol("checkmark.circle")
-              } trailing: {
-                CallStanding(call: call)
-              }
-              .disclosureChevron()
-            }
-          }
-          if page.nextCursor != nil {
-            BusyButton(isBusy: more.isRunning) {
-              more.run { await voice.moreCalls(goalId: goalId) }
-            } label: {
-              if more.outcome == false {
-                Text("Try again", tableName: "Voice", comment: "Loads calls again")
-              } else {
-                showMore
-              }
-            }
-          }
-        }
-      } header: {
-        SectionTitle(Text("Your calls", tableName: "Voice", comment: "Past calls and feedback"))
-      }
-    }
-  }
-}
-
-private struct CallStanding: View {
-  let call: Components.Schemas.PastCall
-
-  var body: some View {
-    if let low = call.bandLow, let high = call.bandHigh {
-      Text(verbatim: SpeakingMockSteps.band(low: low, high: high))
-    } else if let atLevel = call.atLevel, let rated = call.rated, rated > 0 {
-      Text(verbatim: "\(call.level) \(atLevel)/\(rated)")
     }
   }
 }
