@@ -4,7 +4,9 @@ import { cacheLife, cacheTag } from "next/cache";
 import { SCHOOL_LIBRARY_CACHE_TAG } from "../../cache/tags";
 import { readSharedLibrary } from "../access/shared-library";
 import { CURRICULA_TAG } from "../curricula/shared-curricula";
+import { type PicturedItem } from "./library-contract";
 import { NAMED_BY, nameItem } from "./shared-items";
+import { pictureTopics } from "./topic-pictures";
 
 type LibraryDb = Parameters<Parameters<typeof readSharedLibrary>[0]>[0];
 
@@ -84,12 +86,14 @@ export async function listExamAsks(list: ExamList) {
 }
 
 /** The curriculum's items one code of an exam asks about, the latest grade first: what's nearest the exam. */
-export async function listCovered(itemId: string): Promise<(Named & { gradeKeys: string[] })[]> {
+export async function listCovered(
+  itemId: string,
+): Promise<(Named & PicturedItem & { gradeKeys: string[] })[]> {
   "use cache";
   cacheLife("catalog");
   cacheTag(CURRICULA_TAG, SCHOOL_LIBRARY_CACHE_TAG);
 
-  return readSharedLibrary(async (db) => {
+  const topics = await readSharedLibrary(async (db) => {
     const ask = await db.query.curriculumItems.findFirst({
       columns: { covers: true },
       where: { id: itemId, schoolId: SHARED_LIBRARY },
@@ -103,6 +107,8 @@ export async function listCovered(itemId: string): Promise<(Named & { gradeKeys:
       .flatMap((id) => rows.find(({ publisherId }) => publisherId === id) ?? [])
       .map(({ gradeKeys, ...row }) => ({ ...nameItem(row), gradeKeys }));
   });
+
+  return pictureTopics(topics);
 }
 
 /**

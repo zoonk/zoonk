@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { assignmentKindSchema } from "../work/assignment-kind";
 import { mySubjectSchema } from "./list-my-work";
 
@@ -31,6 +32,8 @@ export const dayItemSchema = z
     opens: opensSchema,
     /** The day it opens, for a test that stays open until `dueOn`. Null for anything else. */
     opensOn: z.string().nullable(),
+    /** The lesson's. Null for anything else, which goes by its kind's. */
+    picture: lessonIconSchema,
     subject: ownSubjectSchema,
     title: z.string(),
   })
@@ -42,6 +45,7 @@ const missedClassSchema = z
   .object({
     /** By name, each opened with the session's id. */
     photos: z.array(z.string()),
+    picture: lessonIconSchema,
     sessionId: z.string(),
     subject: ownSubjectSchema,
     title: z.string().nullable(),

@@ -1,7 +1,9 @@
 import "server-only";
+import { toIdKey } from "../../library/_utils/shared-rows";
+import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
 import { type SchoolAnswer } from "../access/school-answer";
 import { type ClassBoard } from "../day/board-photos";
-import { nameItems } from "../library/name-items";
+import { listItemNames } from "../library/shared-items";
 import { listTrackItems } from "../library/teaching-tracks";
 import {
   type ClassTime,
@@ -30,10 +32,16 @@ type PlanTrack = Pick<
   | "subjectName"
 >;
 
-type ListedPlan = { plan: PlannedClass; title: string; track: PlanTrack };
+type ListedPlan = {
+  /** What it's on: its first topic with a picture. */
+  picture: LessonIcon | null;
+  plan: PlannedClass;
+  title: string;
+  track: PlanTrack;
+};
 
 /** One line of the class diary. */
-export type DiaryLine = {
+export type DiaryLine = Pick<ListedPlan, "picture"> & {
   plan: Pick<PlannedClass, "day" | "id" | "itemIds" | "state" | "taughtItemIds">;
   title: string;
   track: Partial<Pick<PlanTrack, "schoolId">> & Pick<PlanTrack, "className" | "subjectKey">;
@@ -80,6 +88,7 @@ export function addBoards({
     .map(
       ({ day, sessionId, subjectKey }): DiaryLine =>
         coming.find(({ plan }) => plan.id === sessionId) ?? {
+          picture: null,
           plan: { day, id: sessionId, itemIds: [], state: "planned", taughtItemIds: [] },
           title: "",
           track: { className, subjectKey },
@@ -120,24 +129,32 @@ export async function getPlanList({
 
   const [items, names] = await Promise.all([
     Promise.all(tracks.map((track) => listTrackItems(track))),
-    nameItems(
-      tracks.flatMap(({ planned }) =>
-        planned.flatMap(({ itemIds, taughtItemIds }) => [...itemIds, ...taughtItemIds]),
+    listItemNames(
+      toIdKey(
+        tracks.flatMap(({ planned }) =>
+          planned.flatMap(({ itemIds, taughtItemIds }) => [...itemIds, ...taughtItemIds]),
+        ),
       ),
     ),
   ]);
 
+  const topicOf = new Map(names.map((topic) => [topic.id, topic]));
   const mostNext = getMostNext({ classId, tracks: tracks.length });
   const withItems = tracks.map((track, index) => ({ items: items[index] ?? [], track }));
 
   const all = tracks.flatMap((track) =>
-    track.planned.map((plan) => ({
-      plan,
-      title: [...new Set([...plan.itemIds, ...plan.taughtItemIds])]
-        .flatMap((id) => names[id] ?? [])
-        .join(", "),
-      track,
-    })),
+    track.planned.map((plan) => {
+      const topics = [...new Set([...plan.itemIds, ...plan.taughtItemIds])].flatMap(
+        (id) => topicOf.get(id) ?? [],
+      );
+
+      return {
+        picture: topics.find(({ picture }) => picture)?.picture ?? null,
+        plan,
+        title: topics.map(({ title }) => title).join(", "),
+        track,
+      };
+    }),
   );
 
   const isComing = ({ plan }: ListedPlan) => plan.state === "planned" && plan.day >= range.from;
@@ -190,7 +207,12 @@ export type ComingLesson = Pick<
 > & {
   languages: string[];
   /** What's planned, or what would come next. Null for a subject with no list to follow. */
-  lesson: { itemId: string; planId: string | null; title: string } | null;
+  lesson: {
+    itemId: string;
+    picture: LessonIcon | null;
+    planId: string | null;
+    title: string;
+  } | null;
   /** Null once its year has no class left. */
   time: ClassTime | null;
 };
@@ -224,12 +246,15 @@ export async function listComingLessons(): Promise<ComingLesson[]> {
 
           return {
             itemId: plan.itemIds[0] ?? "",
+            picture: titles.find(({ picture }) => picture)?.picture ?? null,
             planId: plan.id,
             title: titles.map(({ title }) => title).join(", "),
           };
         }
 
-        return item ? { itemId: item.id, planId: null, title: item.title } : null;
+        return item
+          ? { itemId: item.id, picture: item.picture, planId: null, title: item.title }
+          : null;
       };
 
       const own = {

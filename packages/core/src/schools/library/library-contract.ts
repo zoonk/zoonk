@@ -1,5 +1,6 @@
 import { type ContentStage } from "@zoonk/db/enums";
 import { z } from "zod";
+import { type LessonIcon, lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { type PlanContent, type Swap } from "./plan-content";
 import { type WritingTaskContent } from "./writing-task-content";
 
@@ -14,6 +15,9 @@ const namedItemSchema = z.object({
   title: z.string(),
 });
 export type NamedItem = z.output<typeof namedItemSchema>;
+
+/** The same with what stands for it: the picture of the first lesson that teaches it. */
+export type PicturedItem = NamedItem & { picture: LessonIcon | null };
 
 export const libraryItemSchema = namedItemSchema
   .extend({
@@ -33,6 +37,8 @@ export const libraryItemSchema = namedItemSchema
     isWriting: z.boolean(),
     language: z.string(),
     link: z.string().nullable(),
+    /** Its first lesson's. Null while nobody wrote one. */
+    picture: lessonIconSchema,
     subjectKeys: z.array(z.string()),
     /** The publisher's own words, where their license lets us show them. */
     text: z.string().nullable(),
@@ -40,7 +46,7 @@ export const libraryItemSchema = namedItemSchema
   .meta({ id: "LibraryItem" });
 export type LibraryItem = z.output<typeof libraryItemSchema>;
 
-export type ListedItem = NamedItem & {
+export type ListedItem = PicturedItem & {
   /** Null when the title is ours, or its license asks for nothing. */
   credit: Credit | null;
   isWriting: boolean;
@@ -73,6 +79,7 @@ export type SharedTask = {
 export type WrittenLesson = {
   id: string;
   minutes: number;
+  picture: LessonIcon | null;
   stage: ContentStage | null;
   title: string;
 };
