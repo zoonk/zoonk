@@ -90,7 +90,7 @@ export async function planFixture({ items, ...attrs }: PlanAttrs & { items?: Pla
   const plan = foundRow(
     await db
       .insert(tables.plans)
-      .values({ inputsKey: "stages:2:fixture", ...attrs })
+      .values({ inputsKey: "stages:3:fixture", ...attrs })
       .returning(),
   );
 

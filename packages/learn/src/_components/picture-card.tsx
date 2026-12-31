@@ -6,11 +6,12 @@ import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ChevronRightIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { useAlreadyKnownWords } from "./already-known-words";
 import { type Ground, getGround } from "./ground";
 import { LessonPicture } from "./lesson-picture";
 import { ListRow, ListRowButton, ListRowContent, ListRowLink, ListRowTitle } from "./list-group";
 import { pictureColumns } from "./picture-columns";
-import { DoneMark } from "./status-mark";
+import { DoneMark, StatusMark } from "./status-mark";
 import { StepStartRow } from "./step-open-failed";
 import { type StopOpen } from "./stop-row";
 
@@ -24,6 +25,9 @@ function cardSize({ card, row }: { card: number; row: number | string }): string
 
 /** In rem without the unit, how large a picture is where its card is a row. */
 const ROW_PICTURE = "var(--row-picture)";
+
+/** 100% where the cards are rows, and less than nothing where they aren't. */
+export const WHOLE_ROW = "100% - var(--cover-room, 1rem) * 999";
 
 /** In rem, the least a card takes beside a cover, and with a row to itself. */
 const CARD_BESIDE = 10.5;
@@ -47,9 +51,9 @@ export function PictureCards({
   fill?: boolean;
 }) {
   const shelf: CSSPropertiesWithVariables = {
-    ...pictureColumns({ fill, least: CARD_LEAST }),
-    // 8px over and under a row's picture.
-    "--row-least": `calc((${ROW_PICTURE} + 1) * 1rem)`,
+    ...pictureColumns({ fill, least: CARD_LEAST, whole: WHOLE_ROW }),
+    "--fill-inset": `${cardSize({ card: 0, row: 0.125 })} max(-10px, (var(--cover-room, 1rem) - 1rem) * 999)`,
+    "--fill-radius": "calc(var(--radius) + min(4px, var(--cover-room, 1rem) * 999))",
     "--row-picture": 2.75,
     flex: beside ? `${beside} 1 ${beside * (CARD_BESIDE + CARD_GAP) - CARD_GAP}rem` : "1 1 100%",
     rowGap: cardSize({ card: CARD_GAP, row: 0 }),
@@ -57,7 +61,7 @@ export function PictureCards({
 
   return (
     <ul
-      className={cn("grid min-w-0 @max-[32rem]/cover:flex @max-[32rem]/cover:flex-col", className)}
+      className={cn("grid min-w-0", className)}
       data-slot="picture-cards"
       style={{ ...shelf, ...style }}
       {...props}
@@ -71,7 +75,7 @@ const ITEM_CLASS = "relative isolate flex flex-col";
 
 /** The card is the row's fill at rest, so what a press or the keyboard draws covers it whole. */
 const ROW_CLASS =
-  "min-h-(--row-least) flex-1 flex-col items-center text-center before:inset-0 before:rounded-xl @max-[32rem]/cover:flex-row @max-[32rem]/cover:text-left @max-[32rem]/cover:before:-inset-x-bleed @max-[32rem]/cover:before:inset-y-0.5 @max-[32rem]/cover:before:rounded-lg";
+  "flex-1 flex-col items-center text-center before:inset-(--fill-inset)! before:rounded-(--fill-radius) @max-[32rem]/cover:flex-row @max-[32rem]/cover:text-left";
 
 /** A name starts right under its picture, on one line with the other cards'. */
 const CARD_WORDS = {
@@ -86,7 +90,8 @@ const ERROR_ROOM = {
 
 const PICTURE_ROOM = {
   height: cardSize({ card: 6, row: ROW_PICTURE }),
-  marginTop: cardSize({ card: 2, row: 0 }),
+  marginBottom: cardSize({ card: 0, row: 0.5 }),
+  marginTop: cardSize({ card: 2, row: 0.5 }),
   width: cardSize({ card: 6, row: ROW_PICTURE }),
 };
 
@@ -97,6 +102,13 @@ function PictureRoom({ children }: { children: React.ReactNode }) {
     </span>
   );
 }
+
+/** No wider than nothing on a card; on a row its ink ends where the row does, as `RowChevron`'s. */
+const ROW_CHEVRON = {
+  marginInlineEnd: "max(var(--edge-pull) * -1, (var(--cover-room, 1rem) - 1rem) * 999)",
+  marginInlineStart: cardSize({ card: 0, row: 0.5 }),
+  width: cardSize({ card: 0, row: 1 }),
+};
 
 /** At a row's end, and in a card's corner: what's there gives way to a spinner while a press waits. */
 function RowEnd({ children }: { children?: React.ReactNode }) {
@@ -157,35 +169,48 @@ function CardRow({
   );
 }
 
-/** Behind a card only: a row stands on the page. */
+/**
+ * Behind a card only: a row stands on the page, so there none of it is left. In styles, not classes,
+ * which every page would wait for.
+ */
+const GROUND: React.CSSProperties = {
+  clipPath: `inset(-1px calc(${WHOLE_ROW}) -1px -1px)`,
+  zIndex: -1,
+};
+
 function CardGround({ className, style }: { className?: string; style?: React.CSSProperties }) {
   return (
     <span
       aria-hidden="true"
-      className={cn(
-        "pointer-events-none absolute inset-0 -z-10 rounded-xl @max-[32rem]/cover:hidden",
-        className,
-      )}
+      className={cn("pointer-events-none absolute inset-0 rounded-xl", className)}
       data-slot="picture-card-ground"
-      style={style}
+      style={{ ...GROUND, ...style }}
     />
   );
 }
 
-/** `waiting` isn't ready yet, and `making` is being made right now. */
-export type PictureState = "done" | "making" | "ready" | "waiting";
+/**
+ * `waiting` isn't ready yet, `making` is being made right now, and `known` is done without being
+ * studied.
+ */
+export type PictureState = "done" | "known" | "making" | "ready" | "waiting";
+
+function isOver(state: PictureState): boolean {
+  return state === "done" || state === "known";
+}
 
 function StateMark({ mark, state }: { mark?: React.ReactNode; state: PictureState }) {
   const t = useExtracted();
+  const alreadyKnown = useAlreadyKnownWords();
 
   if (state === "making") {
     return <Spinner aria-label={t("Getting ready…")} className="text-muted-foreground" />;
   }
 
-  return state === "done" ? (
+  return isOver(state) ? (
     <>
-      <DoneMark />
-      <span className="sr-only">{t("Done")}</span>
+      {state === "known" ? <StatusMark status="skipped" /> : <DoneMark />}
+      <span className="sr-only">{state === "known" ? alreadyKnown : t("Done")}</span>
     </>
   ) : (
     mark
@@ -194,7 +219,7 @@ function StateMark({ mark, state }: { mark?: React.ReactNode; state: PictureStat
 
 /**
  * One thing by its picture, with its name under it: what isn't ready is a line drawing, what's done
- * has a check and a quiet name.
+ * has a check and a quiet name. One already known stays a drawing, passed over.
  */
 export function PictureCard({
   art,
@@ -222,16 +247,17 @@ export function PictureCard({
   state?: PictureState;
   title: React.ReactNode;
 }) {
-  const hasMark = state === "done" || state === "making" || Boolean(mark);
+  const hasMark = isOver(state) || state === "making" || Boolean(mark);
   const hasChevron = chevron && open !== undefined;
 
   const end = (hasMark || hasChevron) && (
-    <span className="flex items-center gap-2">
+    <span className="flex items-center">
       {hasMark && <StateMark mark={mark} state={state} />}
       {hasChevron && (
         <ChevronRightIcon
           aria-hidden="true"
-          className="text-faint edge -me-(--edge-pull) hidden size-4 @max-[32rem]/cover:block"
+          className="text-faint edge h-4 shrink-0"
+          style={ROW_CHEVRON}
         />
       )}
     </span>
@@ -245,7 +271,7 @@ export function PictureCard({
           {art ?? (
             <LessonPicture
               className="text-muted-foreground size-full"
-              drawn={state === "making" || state === "waiting"}
+              drawn={state === "known" || state === "making" || state === "waiting"}
               picture={picture}
               size={PICTURE_SIZE}
             />
@@ -255,18 +281,18 @@ export function PictureCard({
           <ListRowTitle
             className={cn(
               "long-words wrap-anywhere",
-              state === "done" && "text-muted-foreground font-normal",
+              isOver(state) && "text-muted-foreground font-normal",
             )}
           >
             {title}
           </ListRowTitle>
           {children && (
             <span
-              className="text-muted-foreground mt-auto flex items-center justify-center gap-1.5 text-xs @max-[32rem]/cover:mt-0 @max-[32rem]/cover:justify-start"
+              className="text-muted-foreground mt-auto text-xs"
               data-slot="picture-card-foot"
               style={{ paddingTop: cardSize({ card: 0.5, row: 0.125 }) }}
             >
-              {children}
+              <span className="inline-flex items-center gap-1.5">{children}</span>
             </span>
           )}
         </ListRowContent>

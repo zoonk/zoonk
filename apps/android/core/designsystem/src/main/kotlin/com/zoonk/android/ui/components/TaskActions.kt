@@ -60,7 +60,8 @@ fun TaskActionBar(content: @Composable ColumnScope.() -> Unit) {
 /**
  * Main's `TaskActions` (`BottomBarActions`, `bar-actions`): [back] at the start and the main action after the others, followed
  * only by the buddy's ask. On a phone or a book's page, icons share the main action's line or sit together above it
- * when they would crowd its label. Other labels take their own lines above. Two labels alone can share a line if they fit.
+ * when they would crowd its label. Other labels take their own lines above, but for a short one that asks to stay beside it
+ * ([besideMain]). Two labels alone can share a line if they fit.
  * On a wide bar each keeps its own width, [back] at the start and the rest at the end, the main action at
  * least [MAIN_ACTION_WIDTH]. The buddy's [ask] holds the end of its line, even alone.
  */
@@ -110,7 +111,7 @@ fun StackedTaskActions(content: @Composable () -> Unit) {
 private val LocalStackedTaskActions = staticCompositionLocalOf { false }
 
 /** How [TaskActions] lays out one of its buttons; a button with none is one of the others. */
-private enum class BarRole { Start, Main, OwnLine, Ask, Icon, Quiet }
+private enum class BarRole { Start, Main, OwnLine, Beside, Ask, Icon, Quiet }
 
 internal fun Modifier.isTaskMain(): Boolean = any { it is BarItemElement && it.role == BarRole.Main }
 
@@ -176,6 +177,7 @@ private data class BarActionsPolicy(
                     main = main,
                     glyph = glyph,
                     ownLine = BarRole.OwnLine in roles || (arrangement == BarLayout.Stacked && !glyph),
+                    beside = BarRole.Beside in roles,
                     start = start,
                     ask = ask,
                 )
@@ -229,13 +231,15 @@ private data class BarActionsPolicy(
 
 /**
  * A button in a [TaskActions] row: its label's width on one line ([oneLine]), whether it's the main action, a glyph alone that
- * keeps its size, one that takes a line of its own on a phone ([taskOption]), or the way back that holds the start.
+ * keeps its size, one that takes a line of its own on a phone ([taskOption]) or shares the main one's while they fit
+ * ([besideMain]), or the way back that holds the start.
  */
 internal data class BarSlot(
     val oneLine: Int,
     val main: Boolean = false,
     val glyph: Boolean = false,
     val ownLine: Boolean = false,
+    val beside: Boolean = false,
     val start: Boolean = false,
     val ask: Boolean = false,
 )
@@ -275,10 +279,14 @@ internal fun barLines(
     }
 
     val main = slots.indexOfLast { it.main && !it.ownLine }
-    val (row, above) = slots.indices.partition { slots[it].glyph || it == main }
+    val taken = slots.filterIndexed { index, slot -> slot.glyph || index == main }.sumOf { it.oneLine + gap }
+
+    fun keepsSize(index: Int) = slots[index].glyph || (main >= 0 && slots[index].beside && taken + slots[index].oneLine <= width)
+
+    val (row, above) = slots.indices.partition { keepsSize(it) || it == main }
     val lines = above.map { listOf(it to width) }
     if (row.isEmpty()) return lines
-    val icons = row.filter { slots[it].glyph }.map { it to slots[it].oneLine }
+    val icons = row.filter { keepsSize(it) }.map { it to slots[it].oneLine }
     val free = width - icons.sumOf { it.second } - gap * (row.size - 1)
     if (main >= 0 && icons.size > 1 && free + gap >= 0 && free < slots[main].oneLine) {
         return lines + listOf(icons, listOf(main to width))
@@ -286,13 +294,16 @@ internal fun barLines(
     if (free <= 0) {
         return lines + row.map { index -> listOf(index to if (slots[index].glyph) slots[index].oneLine else width) }
     }
-    return lines + listOf(row.map { index -> index to if (slots[index].glyph) slots[index].oneLine else free })
+    return lines + listOf(row.map { index -> index to if (keepsSize(index)) slots[index].oneLine else free })
 }
 
 internal val LocalInTaskActions = compositionLocalOf { false }
 
 /** An action that takes a full line in [TaskActions] even next to just one other labeled button. */
 fun Modifier.taskOption(): Modifier = barItem(BarRole.OwnLine)
+
+/** A second action of a word or two, which shares the main one's line in [TaskActions] while they fit. */
+fun Modifier.besideMain(): Modifier = barItem(BarRole.Beside)
 
 /** Main's `TASK_COLUMN_CLASS`: a task's one column, at a readable measure with the page’s margins. Its parent places it. */
 @Composable

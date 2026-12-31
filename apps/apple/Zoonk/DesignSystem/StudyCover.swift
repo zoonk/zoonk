@@ -277,6 +277,8 @@ private struct ShelfLayout: Layout {
 struct NextCover<Actions: View>: View {
   let cover: StudyCover
   var progress: Double?
+  /// "Asked a lot" on the picture's corner, where it takes no line from what's under it.
+  var askedOften = false
   /// Why the last press didn't go through, under the buttons it was made on.
   var failure: LocalizedStringResource?
   @ViewBuilder let actions: () -> Actions
@@ -297,13 +299,25 @@ struct NextCover<Actions: View>: View {
         .frame(maxWidth: .infinity, minHeight: 224, maxHeight: .infinity, alignment: .bottomLeading)
         .background { cover.art.face(side: 160, width: coverArtWidth, progress: progress) }
         .clipShape(.rect(cornerRadius: Radius.xl, style: .continuous))
+        .overlay(alignment: .topTrailing) { tag.padding(12) }
     } else {
       VStack(spacing: 16) {
         cover.art.face(side: min(112, height * 0.82), progress: progress)
           .frame(height: height)
           .padding(.horizontal, -gutter)
+          .overlay(alignment: .topTrailing) { tag.padding(.vertical, 12) }
         words(wide: false)
       }
+    }
+  }
+
+  @ViewBuilder private var tag: some View {
+    if askedOften {
+      FrequencyChip()
+        .background(
+          Color(.background), in: .rect(cornerRadius: Radius.sm, style: .continuous)
+        )
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
   }
 
@@ -356,15 +370,17 @@ struct StageLessons: View {
     let title: String
     let art: StudyCover.Art
     let done: Bool
+    /// Done without being studied, since the learner already knew it.
+    var known = false
     /// At the row's end, such as the stage a fight left to win follows.
     var detail: String?
 
     @MainActor func picture(side: CGFloat) -> some View {
       Group {
         if case .lesson(let picture?, _) = art {
-          picture.image(inColor: done)
+          picture.image(inColor: done && !known)
         } else if case .icon(let url, _) = art {
-          LessonArt(url: url, inColor: done, side: side)
+          LessonArt(url: url, inColor: done && !known, side: side)
         } else {
           art.mark(side: side)
         }
@@ -373,7 +389,9 @@ struct StageLessons: View {
     }
 
     @MainActor @ViewBuilder var end: some View {
-      if done {
+      if known {
+        RowSymbol("forward.fill").foregroundStyle(.mutedForeground).accessibilityHidden(true)
+      } else if done {
         RowSymbol("checkmark").foregroundStyle(.success).accessibilityHidden(true)
       } else if let detail {
         Text(verbatim: detail).typeStyle(.data).foregroundStyle(.mutedForeground)
@@ -438,12 +456,16 @@ private struct LessonButton<Label: View>: View {
     }
     .buttonStyle(.plain)
     .accessibilityLabel(Text(verbatim: lesson.title))
-    .accessibilityValue(
-      lesson.done
-        ? Text(
-          "Done", tableName: "Plan",
-          comment: "[completion-status] Spoken state of a lesson done")
-        : Text(verbatim: lesson.detail ?? ""))
+    .accessibilityValue(value)
+  }
+
+  private var value: Text {
+    if lesson.known { return Text(.passedOver) }
+    return lesson.done
+      ? Text(
+        "Done", tableName: "Plan",
+        comment: "[completion-status] Spoken state of a lesson done")
+      : Text(verbatim: lesson.detail ?? "")
   }
 }
 

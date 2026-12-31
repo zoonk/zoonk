@@ -6,6 +6,7 @@ import {
 } from "../../../exams/_utils/match-areas";
 import { namesMatch } from "../../../exams/_utils/name-match";
 import { subjectLabels } from "../../../exams/_utils/subject-labels";
+import { findLastPaper } from "../../../exams/_utils/written-tasks";
 import { orderByQuestions } from "../../../library/exams/subject-questions";
 import { type TopicFrequencySource } from "../../../library/exams/topic-frequency";
 import { type SyllabusSubject, type SyllabusView } from "../syllabus-contract";
@@ -37,15 +38,41 @@ export function listAreas(skills: readonly SyllabusSkill[]): string[] {
   return [...new Set(skills.map((skill) => skill.area).filter((area) => area.length > 0))];
 }
 
-export function findWrittenPart(
-  draft: Pick<SubjectDraft, "areas" | "writtenSections">,
-  practice: { subjects?: readonly { points: { name: string } }[] } | null | undefined,
-) {
+/**
+ * The written test each subject is sat as or asked in, in the subjects' order. A subject that only
+ * holds a written test's topics takes the one test no other subject has.
+ */
+export function matchWrittenParts({
+  drafts,
+  practice,
+  writtenAreas,
+}: {
+  drafts: readonly Pick<SubjectDraft, "areas" | "writtenSections">[];
+  practice: { subjects?: readonly { points: { name: string } }[] } | null | undefined;
+  /** The areas no lesson teaches. */
+  writtenAreas: ReadonlySet<string>;
+}): (string | null)[] {
   const parts = practice?.subjects?.map(({ points }) => points.name) ?? [];
 
-  const named = parts.find((part) => draft.writtenSections?.includes(part));
+  const named = drafts.map(
+    ({ areas, writtenSections }) =>
+      parts.find((part) => writtenSections?.includes(part)) ??
+      parts.find((part) => areas.includes(part)) ??
+      null,
+  );
 
-  return named ?? parts.find((part) => draft.areas.includes(part));
+  const unnamed = drafts.filter(
+    ({ areas }, index) =>
+      named[index] === null && areas.length > 0 && areas.every((area) => writtenAreas.has(area)),
+  );
+
+  const last = findLastPaper({
+    papers: parts,
+    taken: named.filter((part) => part !== null),
+    unpaired: unnamed.length,
+  });
+
+  return named.map((part, index) => (drafts[index] === unnamed[0] ? last : part));
 }
 
 function toModule(area: string): SubjectDraft {
@@ -111,7 +138,27 @@ function foldPartsIntoSubjects(drafts: readonly SubjectDraft[]): SubjectDraft[] 
     );
 }
 
-/** Preserves notice order and appends outside areas; selected options stay within their parent subject. */
+/** Whether the notice says what each of its subjects counts, so they can be told apart by it. */
+export function statesEveryWeight(drafts: readonly SubjectDraft[]): boolean {
+  const weights = drafts.flatMap(({ source, weight }) => (source === "notice" ? [weight] : []));
+
+  return (
+    weights.length > 1 &&
+    weights.every((weight) => weight !== null) &&
+    weights.some((weight) => weight > 0)
+  );
+}
+
+/** Heaviest first inside each of the notice's groups, and the group of the heaviest one first. */
+function orderByWeight(drafts: readonly SubjectDraft[]): SubjectDraft[] {
+  const byWeight = drafts.toSorted((a, b) => (b.weight ?? 0) - (a.weight ?? 0));
+  return [...Map.groupBy(byWeight, (draft) => draft.group).values()].flat();
+}
+
+/**
+ * Orders the notice's subjects by what they count once it says so, or keeps its order, and appends
+ * outside areas; selected options stay within their parent subject.
+ */
 export function draftSubjects({
   areas: taught,
   notice,
@@ -137,30 +184,29 @@ export function draftSubjects({
 
   const label = subjectLabels({ areas, matches: named, subjects });
 
-  const fromNotice = orderByQuestions(
-    foldPartsIntoSubjects(
-      subjects.map((subject, index) => ({
-        areas: areas.filter((area) => matches.get(area) === index),
-        frequencySource: subject.frequencySource ?? null,
-        group: subject.group,
-        matrix: subject.matrix,
-        name: subject.name,
-        noticeShortName: label(subject.name),
-        partAreas: areas.filter((area) => parts.get(area) === index),
-        partOf: subject.partOf ?? null,
-        qualifyingParts: subject.qualifyingParts,
-        questions: subject.questions,
-        share: subject.share,
-        source: "notice" as const,
-        topicFrequency: subject.topicFrequency,
-        topicHeadings: subject.topicHeadings,
-        topics: subject.topics,
-        weight: subject.weight ?? subject.share,
-        writtenSections: subject.writtenSections,
-      })),
-    ),
+  const folded = foldPartsIntoSubjects(
+    subjects.map((subject, index) => ({
+      areas: areas.filter((area) => matches.get(area) === index),
+      frequencySource: subject.frequencySource ?? null,
+      group: subject.group,
+      matrix: subject.matrix,
+      name: subject.name,
+      noticeShortName: label(subject.name),
+      partAreas: areas.filter((area) => parts.get(area) === index),
+      partOf: subject.partOf ?? null,
+      qualifyingParts: subject.qualifyingParts,
+      questions: subject.questions,
+      share: subject.share,
+      source: "notice" as const,
+      topicFrequency: subject.topicFrequency,
+      topicHeadings: subject.topicHeadings,
+      topics: subject.topics,
+      weight: subject.weight ?? subject.share,
+      writtenSections: subject.writtenSections,
+    })),
   );
 
+  const fromNotice = statesEveryWeight(folded) ? orderByWeight(folded) : orderByQuestions(folded);
   const extras = areas.filter((area) => !matches.has(area)).map((area) => toModule(area));
 
   return { drafts: [...fromNotice, ...extras], kind: "notice" };

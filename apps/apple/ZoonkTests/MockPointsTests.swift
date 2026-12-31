@@ -64,8 +64,6 @@ final class MockPointsTests: XCTestCase {
     let part: WrittenPartPoints = try PracticeJSON.recode(wire)
 
     XCTAssertNil(part.minimum)
-    XCTAssertNil(part.scale)
-    XCTAssertEqual(part.shownScale, .points)
     XCTAssertEqual(part.range, WritingRange(high: 64, low: 58))
   }
 
@@ -74,7 +72,7 @@ final class MockPointsTests: XCTestCase {
     result.written = [
       WrittenPartPoints(
         decimals: 0, max: 100, minimum: nil, name: "Discursive test",
-        range: WritingRange(high: 64, low: 58), scale: .points, standing: .met, tasks: [])
+        range: WritingRange(high: 64, low: 58), standing: .met, tasks: [])
     ]
 
     XCTAssertFalse(result.reachedEveryMinimum)

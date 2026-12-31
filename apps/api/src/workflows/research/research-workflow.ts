@@ -41,23 +41,25 @@ export function getGoalResearchToken(goalId: string): string {
   return `research-goal:${goalId}`;
 }
 
-export function getExamCountryToken(goalId: string): string {
+/** Runs already waiting at a release hold this name, so it outlives the country being all they wait for. */
+export function getExamIdentityToken(goalId: string): string {
   return `research-country:${goalId}`;
 }
 
 /**
- * Another country's exam by the same name is another exam, so none is read before the learner says
- * whose. Their answer owes this research (`researchGoal`), which wakes this wait, or starts a new run
- * once the wait has ended. The goal is read again once the wait exists, and again only after the
- * wait is closed, so an answer that woke it is always read and one saved too late starts a new run.
+ * Another country's exam by the same name is another exam, and so is another job's in the same
+ * selection, so none is read before the learner says which. The answer that settles it owes this
+ * research (`researchGoal`), which wakes this wait, or starts a new run once the wait has ended. The
+ * goal is read again once the wait exists, and again only after the wait is closed, so an answer
+ * that woke it is always read and one saved too late starts a new run.
  */
-async function waitForExamCountry(goal: ResearchGoal): Promise<ResearchGoal | null> {
-  if (!goal.awaitingCountry) {
+async function waitForExamIdentity(goal: ResearchGoal): Promise<ResearchGoal | null> {
+  if (!goal.awaitingIdentity) {
     return goal;
   }
 
   {
-    using answered = createHook({ token: getExamCountryToken(goal.id) });
+    using answered = createHook({ token: getExamIdentityToken(goal.id) });
 
     if (await answered.getConflict()) {
       return null;
@@ -65,7 +67,7 @@ async function waitForExamCountry(goal: ResearchGoal): Promise<ResearchGoal | nu
 
     const current = await loadResearchGoalStep(goal.id);
 
-    if (current && !current.awaitingCountry) {
+    if (current && !current.awaitingIdentity) {
       return current;
     }
 
@@ -74,7 +76,7 @@ async function waitForExamCountry(goal: ResearchGoal): Promise<ResearchGoal | nu
 
   const latest = await loadResearchGoalStep(goal.id);
 
-  return latest?.awaitingCountry ? null : latest;
+  return latest?.awaitingIdentity ? null : latest;
 }
 
 export type ResearchInput = {
@@ -101,8 +103,8 @@ async function finishExam({
   // Linking saves the options the learner named, so the exam has their language's names first.
   await ensureExamWords({ ...words, wait: "learner" });
 
-  // Refused when the notice is another country's than the one the learner gave for their exam.
-  if (!(await linkGoalToBlueprintStep({ examBlueprintId, goalId: goal.id }))) {
+  // Refused when the learner has since said it's another country's exam, or another job's.
+  if (!(await linkGoalToBlueprintStep({ examBlueprintId, goalId: goal.id, job: goal.job }))) {
     return { reason: "noOfficialSource", status: "needsUpload" };
   }
 
@@ -316,7 +318,7 @@ export async function researchWorkflow(input: ResearchInput): Promise<ResearchRe
 
   await recordResearchRunStep({ goalId: input.goalId, runId: workflowRunId });
   const loaded = await loadResearchGoalStep(input.goalId);
-  const goal = loaded && (await waitForExamCountry(loaded));
+  const goal = loaded && (await waitForExamIdentity(loaded));
 
   if (!goal) {
     return { status: "missing" };

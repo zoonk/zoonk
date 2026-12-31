@@ -5,6 +5,7 @@ import {
   listTrainingCourses,
   listTrainingCoursesById,
 } from "../../courses/training-courses";
+import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
 import { readCurrentLessonVersion } from "../../library/lessons/lesson-versions";
 import { toStudiedMinutes } from "../../progress/studied-minutes";
 import { askSchool } from "../access/run-school-capability";
@@ -22,6 +23,8 @@ export type CourseToTake = {
   minutes: number;
   /** The one that's open, else the first that isn't done. */
   nextLessonId: string;
+  /** Its first lesson's, so the course looks the same however far they are. */
+  picture: LessonIcon | null;
   title: string;
 };
 
@@ -52,6 +55,7 @@ function toCourse(course: TrainingCourse, { lessons }: Mine): CourseToTake[] {
           lessons: course.lessons.length,
           minutes: toStudiedMinutes(seconds),
           nextLessonId: next.id,
+          picture: course.lessons.find(({ picture }) => picture)?.picture ?? null,
           title: course.title,
         },
       ]

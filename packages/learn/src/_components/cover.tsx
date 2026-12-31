@@ -272,6 +272,18 @@ export function CoverArt({
   );
 }
 
+/** A few words on the picture's corner, where they take no line from what's under it. */
+export function CoverTag({ className, ...props }: React.ComponentProps<"span">) {
+  return (
+    <span
+      className={cn("bg-background absolute top-3 flex rounded-sm", className)}
+      data-slot="cover-tag"
+      style={{ insetInlineEnd: coverSize({ phone: 0, wide: 0.75 }) }}
+      {...props}
+    />
+  );
+}
+
 export function CoverBody({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div

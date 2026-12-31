@@ -23,6 +23,8 @@ export type ExamChoiceChange = { canUndo: boolean; id: string };
 export type HomeActions = {
   /** Starts the next level of a finished goal and opens it. */
   acceptNextLevel: (offer: NextLevel) => Promise<boolean>;
+  /** Puts back on the plan every lesson that left it as known together with the stop's. */
+  addBack: (stopKey: string) => Promise<boolean>;
   /** Null when it wasn't saved. */
   chooseExamOption: (input: {
     group: string;
@@ -53,7 +55,8 @@ export type HomeActions = {
   reread: () => void;
   /** Starts the goal's stopped rebuild again; resolves to whether it started. */
   retryRebuild: () => Promise<boolean>;
-  skip: (stop: GoalStop) => Promise<boolean>;
+  /** With `topic`, takes every lesson left on the stop's topic off the plan. */
+  skip: (stop: GoalStop, scope?: "topic") => Promise<boolean>;
   /** Another stage's address; null for the learner's own, which is Learn itself. */
   stageHref: (stageId: number | null) => string;
   /** Gets a stage ready before it's opened. */

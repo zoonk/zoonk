@@ -23,6 +23,7 @@ import { seedFamilies } from "./seed-families";
 import { seedGradedTexts } from "./seed-graded-texts";
 import { seedHeardLessons } from "./seed-heard-lessons";
 import { type SeededTalk, seedHistory, seedSteps, seedTalks } from "./seed-office";
+import { seedPictures } from "./seed-pictures";
 import { type SeededRound, seedRound } from "./seed-rounds";
 import { listTownClasses, seedTown, tallySeeded } from "./seed-town";
 import { seedTownList } from "./seed-town-list";
@@ -1285,13 +1286,14 @@ export async function seedSchools(): Promise<void> {
   ]);
 
   await seedClassTest({ ...math, ...practice });
-  await seedUnits({ courseId, lessonId });
+  const units = await seedUnits({ courseId, lessonId });
 
-  await seedHeardLessons([
+  const heard = await seedHeardLessons([
     {
       className: "1A",
       course: "Math, grade 1",
       file: "en",
+      picture: "apple",
       school: RIVERBEND,
       subject: "math",
       teacher: ["June", "Abbott"],
@@ -1301,6 +1303,7 @@ export async function seedSchools(): Promise<void> {
       course: "Língua Portuguesa, 1º ano",
       curriculum: "bncc-2018",
       file: "pt",
+      picture: "alphabet block",
       school: RIO_MANSO,
       subject: "portuguese",
       teacher: ["Lara", "Brito"],
@@ -1309,6 +1312,7 @@ export async function seedSchools(): Promise<void> {
       className: "1.º A",
       course: "Ciencias, 1.º grado",
       file: "es",
+      picture: "seedling",
       school: ACACIAS,
       subject: "science",
       teacher: ["Ramiro", "Solís"],
@@ -1351,6 +1355,8 @@ export async function seedSchools(): Promise<void> {
     { course: "teach-fractions:pt", key: IPE.key, minutes: [12, 8], who: ["Marina", "Alves"] },
     { course: "check-in-class:pt", key: JARDIM.key, minutes: [7], who: ["Marina", "Alves"] },
   ]);
+
+  await seedPictures([...units, ...heard]);
 
   // One classes are taking now, a town's and a school's own.
   for (const round of ROUNDS) {

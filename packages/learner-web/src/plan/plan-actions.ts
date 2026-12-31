@@ -7,7 +7,7 @@ import { changeGoalPath } from "@zoonk/core/plans/change-goal-plan";
 import { pathChangeInputSchema } from "@zoonk/core/plans/path-plan-contract";
 import { decidePathChange } from "@zoonk/core/plans/path/decide-path-change";
 import { previewPathChange } from "@zoonk/core/plans/path/edit-path";
-import { planAdditionSchema } from "@zoonk/core/plans/plan-addition-contract";
+import { type PlanAddition, planAdditionSchema } from "@zoonk/core/plans/plan-addition-contract";
 import { unlessPlanConflict } from "@zoonk/core/plans/plan-conflict";
 import {
   type PlanChangeAnswer,
@@ -64,16 +64,16 @@ export async function changePlanAction(
  */
 export async function addBackToPlanAction(
   goalId: Unchecked<string>,
-  key: unknown,
+  addition: Unchecked<PlanAddition>,
 ): Promise<PlanMissions | null> {
-  const input = planAdditionSchema.safeParse({ key });
+  const input = planAdditionSchema.safeParse(addition);
 
   if (!input.success || !isUuid(goalId)) {
     await logRefusedInput("addBackToPlanAction", input.error);
     return null;
   }
 
-  const result = await addBackToPlan({ goalId, key: input.data.key });
+  const result = await addBackToPlan({ ...input.data, goalId });
   return result.status === "applied" ? { onboardingMissions: result.onboardingMissions } : null;
 }
 

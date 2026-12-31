@@ -62,6 +62,31 @@ export function placeGraphSkill({
   };
 }
 
+/**
+ * A subject asked in questions has lessons, so an outcome mark on all of its skills is a mistake that
+ * would leave a plan nothing on it.
+ */
+export function keepSubjectsTaught({
+  outline,
+  skills,
+}: {
+  outline?: ExamOutline;
+  skills: Skill[];
+}): Skill[] {
+  const taught = new Set(skills.filter((skill) => !skill.outcome).map((skill) => skill.area));
+
+  const untaught = new Set(
+    (outline?.subjects ?? [])
+      .filter((subject) => subject.questions && !isWrittenTestSubject(subject))
+      .map((subject) => subject.name)
+      .filter((name) => !taught.has(name)),
+  );
+
+  return skills.map((skill) =>
+    skill.outcome && untaught.has(skill.area) ? { ...skill, outcome: false } : skill,
+  );
+}
+
 export function dropChoicePrerequisites({
   outline,
   skills,

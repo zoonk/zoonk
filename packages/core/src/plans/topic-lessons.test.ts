@@ -91,3 +91,42 @@ describe("a topic whose course holds more lessons than its plan asks for", () =>
     await expect(listSkillsToOrder({ goalIds: [goal.id] })).resolves.toStrictEqual([]);
   });
 });
+
+describe("an exam's next topics", () => {
+  it("get their lessons ordered, so each opens with the ones it needs most", async () => {
+    const [user, library] = await Promise.all([
+      userFixture(),
+      planLibraryFixture({ skills: Array.from({ length: 10 }, () => ({ lessons: 4 })) }),
+    ]);
+
+    const { goal, plan } = await unplannedGoalFixture({ kind: "exam", userId: user.id });
+    await createGoalPath({ goalId: goal.id, graph: library.graph });
+
+    const listTopics = async () => {
+      const items = await db.query.planItems.findMany({
+        orderBy: { position: "asc" },
+        where: { kind: "lesson", planId: plan.id },
+      });
+
+      return [...Map.groupBy(items, (item) => item.skillId ?? "")];
+    };
+
+    const topics = await listTopics();
+    const next = topics.slice(0, 8).map(([skillId]) => skillId);
+
+    await expect(listSkillsToOrder({ goalIds: [goal.id] })).resolves.toStrictEqual(next.toSorted());
+
+    // The first topic already opens with the learner's lesson 1.
+    const [skillId, own] = pick(topics, 1);
+    const ids = own.flatMap((item) => item.lessonId ?? []);
+    const needed = [pick(ids, 3), pick(ids, 1), pick(ids, 0), pick(ids, 2)];
+
+    vi.mocked(orderSkillLessons).mockResolvedValue({ data: needed } as never);
+    await saveSkillLessonOrder({ skillId, workflowRunId: "order" });
+    await refreshGoalPath({ goalId: goal.id });
+
+    const [, ordered] = pick(await listTopics(), 1);
+
+    expect(ordered.map((item) => item.lessonId)).toStrictEqual(needed);
+  });
+});

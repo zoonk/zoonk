@@ -1,6 +1,6 @@
 import { gradeWritingEvidence } from "@zoonk/ai/tasks/grading/grade-essay";
 import { writeWritingPrompt } from "@zoonk/ai/tasks/items/write-writing-prompt";
-import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { type Filter, type Skill, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import {
   goalFixture,
   planFixture,
@@ -17,6 +17,9 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { recordLearnerAnswer } from "../../learner/_test-utils/record-answer";
 import { readBlueprintContent } from "../../library/exams/save-exam-blueprint";
+import { loadPlanAtToken } from "../../plans/_utils/plan-token";
+import { applyPlanOperations } from "../../plans/path/plan-operations";
+import { type PlanGraph, parsePlanGraph } from "../../plans/path/plan-state";
 import { finishStudyBlock } from "../../sessions/finish-study-block";
 import { getPathSyllabusView } from "../../view-models/syllabus/get-syllabus-view";
 import { CGU } from "../mocks/_test-utils/cgu-written";
@@ -132,33 +135,38 @@ function useModelFixtures(skillId: string) {
   vi.mocked(gradeWritingEvidence, { partial: true }).mockResolvedValue({ data: EVIDENCE });
 }
 
+/** The first answer to the block's question, graded five seconds after it opened. */
+async function answerQuickly(blockId: string) {
+  const request = await startWriting({ blockId });
+
+  if (request.status !== "needsPrompt") {
+    throw new Error(request.status);
+  }
+
+  const { write } = await writingPromptRunFixture(request.input);
+  await write();
+  const started = await startWriting({ blockId });
+
+  if (started.status !== "ready") {
+    throw new Error(started.status);
+  }
+
+  vi.setSystemTime(new Date(NOW.getTime() + 5000));
+
+  await expect(
+    submitEssay({
+      blockId,
+      input: { admissionId: started.admissionId, durationMs: 5000, text: TEXT, timeZone: "UTC" },
+    }),
+  ).resolves.toMatchObject({ status: "writingGraded" });
+}
+
 describe("CGU written exam preparation", () => {
   it("keeps the next 30-line answer at its share of the exam after a five-second draft", async () => {
     const { goal, writing } = await setup();
     useModelFixtures(writing.id);
     const { block } = await openWritingDay(goal.id);
-    const request = await startWriting({ blockId: block.id });
-
-    if (request.status !== "needsPrompt") {
-      throw new Error(request.status);
-    }
-
-    const { write } = await writingPromptRunFixture(request.input);
-    await write();
-    const started = await startWriting({ blockId: block.id });
-
-    if (started.status !== "ready") {
-      throw new Error(started.status);
-    }
-
-    vi.setSystemTime(new Date(NOW.getTime() + 5000));
-
-    await expect(
-      submitEssay({
-        blockId: block.id,
-        input: { admissionId: started.admissionId, durationMs: 5000, text: TEXT, timeZone: "UTC" },
-      }),
-    ).resolves.toMatchObject({ status: "writingGraded" });
+    await answerQuickly(block.id);
 
     await expect(
       finishStudyBlock({
@@ -174,6 +182,71 @@ describe("CGU written exam preparation", () => {
       estimatedMinutes: 70,
       payload: { writingPacing: "estimated" },
     });
+  });
+
+  it("measures the written test by its graded answers, also once the learner asks for lessons on it", async () => {
+    const [{ goal, writing }, control, asked] = await Promise.all([
+      setup(),
+      skillFixture(),
+      skillFixture(),
+    ]);
+
+    useModelFixtures(writing.id);
+
+    const save = (graph: PlanGraph) =>
+      db.update(tables.plans).set({ graph }).where(eq(tables.plans.goalId, goal.id));
+
+    const [taught, written] = plannedSkills([
+      { ...control, area: "Control" },
+      { ...writing, area: "Writing" },
+    ]);
+
+    await save(parsePlanGraph({ skills: [taught, { ...written, outcome: true }] }));
+
+    const askForLessons = async ({ id, name }: Skill) => {
+      const { state, today } = foundRow(await loadPlanAtToken(goal.id));
+
+      const added = applyPlanOperations({
+        goalKind: "exam",
+        operations: [
+          {
+            kind: "addSkills",
+            skills: [{ area: "Writing", beforeSkillId: null, lessons: 3, name, skillId: id }],
+          },
+        ],
+        state,
+        today,
+      });
+
+      if ("error" in added) {
+        throw new Error(added.error);
+      }
+
+      await save(added.state.graph);
+    };
+
+    const readReadiness = async () => {
+      const view = await getPathSyllabusView({ goalId: goal.id });
+
+      return "syllabus" in view
+        ? view.syllabus?.subjects.find(({ name }) => name === "Writing")?.preparation
+        : null;
+    };
+
+    const { block } = await openWritingDay(goal.id);
+    await answerQuickly(block.id);
+    const readiness = await readReadiness();
+
+    expect(readiness).toBeGreaterThan(0);
+
+    // A topic of the test the plan already named, then one it didn't.
+    await askForLessons(writing);
+
+    await expect(readReadiness()).resolves.toBe(readiness);
+
+    await askForLessons(asked);
+
+    await expect(readReadiness()).resolves.toBe(readiness);
   });
 
   it("keeps the issued CGU basis, credits only written evidence, and grades a completed block's rewrite once", async () => {

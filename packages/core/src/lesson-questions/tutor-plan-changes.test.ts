@@ -16,7 +16,7 @@ import { taskResult } from "@zoonk/testing/task-result";
 import { buildSkillIdentityKey } from "@zoonk/utils/identity-key";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
+import { blueprintStructure, subject } from "../library/exams/_test-utils/exam-structure";
 import { EMPTY_BLUEPRINT_CONTENT } from "../library/exams/empty-blueprint-content";
 import {
   mockDecision,
@@ -66,6 +66,74 @@ async function setup() {
   mockSession(user.id);
 
   return { goal, library, plan, user };
+}
+
+/** An exam goal with its plan, for a signed-in learner. */
+async function plannedExam({
+  graph,
+  userId: ownerId,
+  ...goal
+}: Omit<Parameters<typeof unplannedGoalFixture>[0], "userId"> & {
+  graph: Parameters<typeof createGoalPath>[0]["graph"];
+  userId?: string;
+}) {
+  const userId = ownerId ?? (await userFixture()).id;
+
+  const planned = await unplannedGoalFixture({
+    kind: "exam",
+    settings: { startDate: "2020-09-28" },
+    targetDate: new Date("2021-03-01T00:00:00Z"),
+    ...goal,
+    userId,
+  });
+
+  await createGoalPath({ goalId: planned.goal.id, graph });
+  mockSession(userId);
+
+  return planned;
+}
+
+/** An exam whose plan has a few lessons on each of its subjects. */
+async function examOn({
+  areas,
+  blueprint,
+}: {
+  areas: string[];
+  blueprint: Awaited<ReturnType<typeof examBlueprintFixture>>;
+}) {
+  const { graph } = await planLibraryFixture({
+    skills: areas.map((area) => ({ area, lessons: 4 })),
+  });
+
+  const { goal } = await plannedExam({
+    examBlueprintId: blueprint.id,
+    graph,
+    language: blueprint.language,
+  });
+
+  return goal;
+}
+
+/** Its essay is only practiced: the plan has no lesson on how to write one. */
+async function examWithEssay() {
+  const { graph } = await planLibraryFixture({
+    skills: [
+      { area: "Math", lessons: 8 },
+      { area: "Biology", lessons: 6 },
+      { area: "Essay", lessons: 6 },
+    ],
+  });
+
+  const skills = graph.skills.map((skill) => ({ ...skill, outcome: skill.area === "Essay" }));
+  const { goal } = await plannedExam({ graph: { ...graph, skills } });
+
+  return goal;
+}
+
+async function readSetup(questionId: string) {
+  const stored = foundRow(await db.query.lessonQuestions.findFirst({ where: { id: questionId } }));
+  const snapshot = parseLessonQuestionContextSnapshot(stored.contextSnapshot);
+  return "setup" in snapshot ? snapshot.setup : null;
 }
 
 async function readThread(goalId: string) {
@@ -556,18 +624,14 @@ describe("plan changes the buddy proposes", () => {
       }),
     ]);
 
-    const { goal, plan } = await unplannedGoalFixture({
+    const { goal, plan } = await plannedExam({
       details: { targetScore: "60" },
       examBlueprintId: blueprint.id,
-      kind: "exam",
+      graph: library.graph,
       language: blueprint.language,
-      settings: { startDate: "2020-09-28" },
       targetDate: new Date("2021-01-10T00:00:00Z"),
       userId: user.id,
     });
-
-    await createGoalPath({ goalId: goal.id, graph: library.graph });
-    mockSession(user.id);
 
     const asked = await askBuddy({ goalId: goal.id, question: "I'll take the March exam instead" });
 
@@ -650,16 +714,12 @@ describe("plan changes the buddy proposes", () => {
       planLibraryFixture({ skills: [{ area: "Cells", lessons: 4 }] }),
     ]);
 
-    const { goal } = await unplannedGoalFixture({
+    const { goal } = await plannedExam({
       examBlueprintId: material.id,
-      kind: "exam",
-      settings: { startDate: "2020-09-28" },
+      graph: library.graph,
       targetDate: new Date("2020-10-02T00:00:00Z"),
       userId: user.id,
     });
-
-    await createGoalPath({ goalId: goal.id, graph: library.graph });
-    mockSession(user.id);
 
     const asked = await askBuddy({ goalId: goal.id, question: "The test moved to Monday" });
 
@@ -698,17 +758,13 @@ describe("plan changes the buddy proposes", () => {
       }),
     ]);
 
-    const { goal } = await unplannedGoalFixture({
+    const { goal } = await plannedExam({
       examBlueprintId: material.id,
-      kind: "exam",
-      settings: { startDate: "2020-09-28" },
+      graph: library.graph,
       targetDate: new Date("2020-09-30T00:00:00Z"),
       timezone: "UTC",
       userId: user.id,
     });
-
-    await createGoalPath({ goalId: goal.id, graph: library.graph });
-    mockSession(user.id);
 
     const chosen = library.skills.slice(1).map((skill) => skill.id);
 
@@ -865,6 +921,82 @@ describe("plan changes the buddy proposes", () => {
     });
   });
 
+  it("puts first only the subjects it has lessons of, and says the essay isn't one", async () => {
+    const goal = await examWithEssay();
+    const asked = await askBuddy({ goalId: goal.id, question: "Biology and the essay first" });
+
+    await expect(
+      proposeTutorPlanChange({
+        ...asked,
+        requests: [planRequest({ areas: ["Biology", "Essay"], kind: "focusAreas" })],
+      }),
+    ).resolves.toMatchObject({
+      change: { operations: [{ areas: ["Biology"], kind: "focusAreas" }] },
+      entries: [{ kind: "focusAreas", leftOut: ["Essay"], result: "included" }],
+      status: "proposed",
+    });
+  });
+
+  it("asks for writing all along when an exam's written phase is on subjects its lessons teach", async () => {
+    const blueprint = await examBlueprintFixture({
+      structure: blueprintStructure({
+        formats: [
+          {
+            citation: { passage: "", sourceId: "notice" },
+            description: "Discursive answers",
+            kind: "essay",
+            options: null,
+            sections: ["Second phase"],
+          },
+        ],
+        subjects: [
+          subject("Math", { group: "First phase" }),
+          subject("Law", { group: "Second phase" }),
+        ],
+      }),
+    });
+
+    const goal = await examOn({ areas: ["Math", "Law"], blueprint });
+
+    const asked = await askBuddy({ goalId: goal.id, question: "Put the discursive ones first" });
+
+    await expect(
+      proposeTutorPlanChange({
+        ...asked,
+        requests: [planRequest({ kind: "setWrittenCadence", writtenCadence: "allAlong" })],
+      }),
+    ).resolves.toMatchObject({
+      change: { operations: [{ cadence: "weekly", kind: "setWrittenCadence" }] },
+      status: "proposed",
+    });
+  });
+
+  it("knows the essay by name, to take it out of the plan and to bring it back", async () => {
+    const goal = await examWithEssay();
+    const asked = await askBuddy({ goalId: goal.id, question: "What's in my plan?" });
+    await endBuddyAnswer(asked);
+
+    await expect(readSetup(asked.questionId)).resolves.toMatchObject({
+      areas: [{ name: "Math" }, { name: "Biology" }],
+      writtenTests: [{ name: "Essay", skipped: false }],
+    });
+
+    const changeId = await proposeInAnswer({
+      goalId: goal.id,
+      question: "I have a teacher for the essay, take it out",
+      request: { areas: ["Essay"], kind: "skipAreas" },
+    });
+
+    await applyProposal({ changeId, goalId: goal.id });
+
+    const again = await askBuddy({ goalId: goal.id, question: "Bring the essay back" });
+
+    await expect(readSetup(again.questionId)).resolves.toMatchObject({
+      areas: [{ name: "Math" }, { name: "Biology" }],
+      writtenTests: [{ name: "Essay", skipped: true }],
+    });
+  });
+
   it("only lets the generation answering the learner's own question propose", async () => {
     const [{ goal, plan }, other] = await Promise.all([setup(), userFixture()]);
     const asked = await askBuddy({ goalId: goal.id, question: "Add statistics" });
@@ -964,8 +1096,6 @@ describe("plan changes the buddy proposes", () => {
   });
 
   it("says what leaving out an exam subject with questions costs before the learner applies it", async () => {
-    const user = await userFixture();
-
     const blueprint = await examBlueprintFixture({
       structure: blueprintStructure({
         subjects: ["Math", "Biology"].map((name) => ({
@@ -978,24 +1108,7 @@ describe("plan changes the buddy proposes", () => {
       }),
     });
 
-    const library = await planLibraryFixture({
-      skills: [
-        { area: "Math", lessons: 4 },
-        { area: "Biology", lessons: 4 },
-      ],
-    });
-
-    const { goal } = await unplannedGoalFixture({
-      examBlueprintId: blueprint.id,
-      kind: "exam",
-      language: blueprint.language,
-      settings: { startDate: "2020-09-28" },
-      targetDate: new Date("2021-03-01T00:00:00Z"),
-      userId: user.id,
-    });
-
-    await createGoalPath({ goalId: goal.id, graph: library.graph });
-    mockSession(user.id);
+    const goal = await examOn({ areas: ["Math", "Biology"], blueprint });
 
     const asked = await askBuddy({ goalId: goal.id, question: "Take math out of my plan" });
 
