@@ -1,93 +1,47 @@
 "use client";
 
 import { type TestPage } from "@zoonk/core/schools/tests/get-test";
-import {
-  LIST_ROW_INTERACTIVE_CLASS,
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowDescription,
-  ListRowTitle,
-  ListRowTrailing,
-} from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { DoneMark } from "@zoonk/learn/_components/status-mark";
-import { cn } from "@zoonk/ui/lib/utils";
-import { MailIcon } from "lucide-react";
+import { FaceWall, FaceWallPerson } from "@zoonk/learn/_components/face-wall";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { Face } from "../class/face";
 import { StudentTest } from "./student-test";
 
 type Student = TestPage["students"][number];
 
-function StudentMark({
-  isFirst,
-  isPaper,
-  student,
-}: {
-  isFirst: boolean;
-  isPaper: boolean;
-  student: Student;
-}) {
+/** What one of them got, or why nothing of theirs is here. */
+function useDetail({ isFirst, way }: Pick<TestPage, "isFirst" | "way">) {
   const t = useExtracted();
-  const { score, state, wasAway } = student;
 
-  if (wasAway) {
-    return t({
-      description: "A student who wasn't at school the day work was given.",
-      message: "Was away",
-    });
-  }
-
-  if (state === "started") {
-    if (isPaper) {
+  return ({ cameAfter, score, state, wasAway }: Student) => {
+    if (cameAfter) {
       return t({
-        description: "Not every page of a student's paper test was read yet.",
-        message: "A page is missing",
+        description: "Under a student whose test came in after the term's grades closed.",
+        message: "Came late",
       });
     }
 
-    return t({
-      description: "A student who began the work and hasn't ended it.",
-      message: "Started",
-    });
-  }
+    if (wasAway) {
+      return t({
+        description: "A student who wasn't at school the day work was given.",
+        message: "Was away",
+      });
+    }
 
-  const finished = (
-    <>
-      <DoneMark />
-      <span className="sr-only">
-        {t({ description: "A student finished what they were given.", message: "Finished" })}
-      </span>
-    </>
-  );
+    if (state === "started" && way === "paper") {
+      return t({
+        description: "Not every page of a student's paper test was read yet.",
+        message: "A page left",
+      });
+    }
 
-  if (!score) {
-    return state === "done" ? finished : null;
-  }
-
-  return (
-    <>
-      {score.waiting > 0 && (
-        <>
-          <MailIcon aria-hidden="true" className="text-foreground size-4" />
-          <span className="sr-only">{t("To check")}</span>
-        </>
-      )}
-      {isFirst ? (
-        finished
-      ) : (
-        <span className="text-foreground font-mono text-sm tabular-nums">
-          {t({
-            description: "A student's points in a test, of how many there were.",
-            message: "{got, number}/{of, number}",
-            values: { got: score.got, of: score.of },
-          })}
-        </span>
-      )}
-    </>
-  );
+    return score && !isFirst
+      ? t({
+          description: "A student's points in a test, of how many there were.",
+          message: "{got, number}/{of, number}",
+          values: { got: score.got, of: score.of },
+        })
+      : undefined;
+  };
 }
 
 /** Everyone in the class's own order, never by score. A press opens what one of them answered. */
@@ -102,45 +56,47 @@ export function TestStudents({
   assignmentId: string;
 }) {
   const t = useExtracted();
+  const sayMore = useDetail({ isFirst, way });
   const [openId, setOpenId] = useState<string | null>(null);
   const open = students.find(({ enrollmentId }) => enrollmentId === openId);
 
+  /** A number says it's in, so only one with none needs the check. */
+  const toState = ({ score, state }: Student) => {
+    if ((score === null || isFirst) && (state === "done" || score?.waiting === 0)) {
+      return "done";
+    }
+
+    // On paper it's a page that's left, and its words say so.
+    return state === "started" && way !== "paper" ? "underWay" : undefined;
+  };
+
   return (
-    <PageSection>
-      <PageSectionTitle>{t("Students")}</PageSectionTitle>
-      <ListGroup>
+    <>
+      <FaceWall aria-label={t("Students")} className="max-lg:justify-between">
         {students.map((student) => {
-          const { enrollmentId, name, score } = student;
+          const { enrollmentId, name, personId, score } = student;
 
-          const content = (
-            <>
-              <Face className="self-center" initials={name.initials} />
-              <ListRowContent className="min-h-13">
-                <ListRowTitle>{name.full}</ListRowTitle>
-                {student.cameAfter && (
-                  <ListRowDescription>{t("Came in after grades closed")}</ListRowDescription>
-                )}
-              </ListRowContent>
-              <ListRowTrailing className="font-sans">
-                <StudentMark isFirst={isFirst} isPaper={way === "paper"} student={student} />
-              </ListRowTrailing>
-            </>
-          );
-
-          return score ? (
-            <button
-              className={cn(LIST_ROW_INTERACTIVE_CLASS)}
+          return (
+            <FaceWallPerson
+              detail={sayMore(student)}
+              dot={
+                score && score.waiting > 0
+                  ? t({
+                      description:
+                        "Said by a screen reader after a student's name: their work waits to be read.",
+                      message: "to check",
+                    })
+                  : undefined
+              }
               key={enrollmentId}
-              onClick={() => setOpenId(enrollmentId)}
-              type="button"
-            >
-              {content}
-            </button>
-          ) : (
-            <ListRow key={enrollmentId}>{content}</ListRow>
+              label={name.short}
+              open={score ? { onClick: () => setOpenId(enrollmentId) } : undefined}
+              person={{ id: personId, name: name.full }}
+              state={toState(student)}
+            />
           );
         })}
-      </ListGroup>
+      </FaceWall>
       {open && (
         <StudentTest
           assignmentId={assignmentId}
@@ -152,6 +108,6 @@ export function TestStudents({
           students={students}
         />
       )}
-    </PageSection>
+    </>
   );
 }

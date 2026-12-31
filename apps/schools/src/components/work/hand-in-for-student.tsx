@@ -1,15 +1,17 @@
 "use client";
 
+import { PictureCard } from "@zoonk/learn/_components/picture-card";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import { Button } from "@zoonk/ui/components/button";
-import { DrawerContent, DrawerFooter } from "@zoonk/ui/components/drawer";
+import { DrawerContent } from "@zoonk/ui/components/drawer";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
-import { useState, useTransition } from "react";
+import { useRef, useTransition } from "react";
+import { Doors } from "../look/doors";
+import { getKindPicture } from "../look/kind-stickers";
 import { AddWorkFile } from "./add-work-file";
-import { StudentRowSheet } from "./student-row-sheet";
+import { StudentSheet } from "./student-sheet";
 import { useWorkFiles } from "./use-work-files";
 import { handInOnPaperAction } from "./work-actions";
 import { WorkTiles } from "./work-files";
@@ -17,71 +19,93 @@ import { WorkTiles } from "./work-files";
 /** For a student with no device: a photo of their page, or just that it's here. */
 export function HandInForStudent({
   assignmentId,
-  children,
   enrollmentId,
   name,
+  onClose,
 }: {
   assignmentId: string;
-  /** What the student's row shows. Pressing it opens this. */
-  children: React.ReactNode;
   enrollmentId: string;
   name: string;
+  onClose: () => void;
 }) {
   const t = useExtracted();
   const router = useRouter();
   const failed = useChangeSaveFailed();
-  const [open, setOpen] = useState(false);
+  const camera = useRef<HTMLInputElement>(null);
   const [isSaving, startSaving] = useTransition();
 
   const done = () => {
-    setOpen(false);
+    onClose();
     showSuccessToast(t("Handed in"));
     router.refresh();
   };
 
   const uploads = useWorkFiles({ assignmentId, enrollmentId, onAdded: done });
+  const isSending = uploads.pending > 0 || uploads.unsent.length > 0;
 
-  const onPaper = () =>
-    startSaving(async () => {
-      const { data: isIn } = await safeAsync(() =>
-        handInOnPaperAction({ assignmentId, enrollmentId }),
-      );
+  const onPaper = () => {
+    if (!isSaving) {
+      startSaving(async () => {
+        const { data: isIn } = await safeAsync(() =>
+          handInOnPaperAction({ assignmentId, enrollmentId }),
+        );
 
-      if (isIn) {
-        done();
-      } else {
-        failed();
-      }
-    });
+        if (isIn) {
+          done();
+        } else {
+          failed();
+        }
+      });
+    }
+  };
 
   return (
-    <StudentRowSheet
-      onOpenChange={setOpen}
-      open={open}
-      opensOnField={false}
-      row={children}
-      title={t("Hand in for {name}", { name })}
+    <StudentSheet
+      onClose={onClose}
+      title={t({
+        description: "Over the ways to hand in what a student did on paper. {name} is their name.",
+        message: "{name}’s page",
+        values: { name },
+      })}
     >
-      <DrawerContent>
-        <WorkTiles className="grid-cols-1 *:aspect-video sm:grid-cols-1 lg:grid-cols-1">
-          <AddWorkFile accepts={["photo"]} uploads={uploads} />
-        </WorkTiles>
+      <DrawerContent className="pt-2">
+        <input
+          accept="image/*"
+          className="hidden"
+          multiple
+          onChange={({ target }) => {
+            uploads.add([...(target.files ?? [])]);
+            target.value = "";
+          }}
+          ref={camera}
+          type="file"
+        />
+        {isSending ? (
+          <WorkTiles>
+            <AddWorkFile accepts={[]} uploads={uploads} />
+          </WorkTiles>
+        ) : (
+          <Doors>
+            <PictureCard
+              chevron={false}
+              open={{ onClick: () => camera.current?.click() }}
+              picture={getKindPicture("file")}
+              title={t("Take a photo")}
+            />
+            <PictureCard
+              chevron={false}
+              open={{ onClick: onPaper }}
+              picture={getKindPicture("worksheet")}
+              state={isSaving ? "making" : "ready"}
+              title={t({
+                description:
+                  "[button] The student gave the teacher a sheet of paper, with no photo.",
+                message: "I have it on paper",
+              })}
+            />
+          </Doors>
+        )}
       </DrawerContent>
-      <DrawerFooter>
-        <Button
-          busy={isSaving}
-          className="w-full"
-          disabled={uploads.pending > 0 || uploads.unsent.length > 0}
-          onClick={onPaper}
-          size="lg"
-          variant="outline"
-        >
-          {t({
-            description: "[button] The student gave the teacher a sheet of paper, with no photo.",
-            message: "I have it on paper",
-          })}
-        </Button>
-      </DrawerFooter>
-    </StudentRowSheet>
+    </StudentSheet>
   );
 }

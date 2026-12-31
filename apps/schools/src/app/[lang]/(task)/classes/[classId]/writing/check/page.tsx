@@ -1,9 +1,9 @@
-import { SignInGate } from "@/components/app/sign-in-gate";
-import { WaitingPage } from "@/components/app/waiting-page";
+import { LessonSignIn } from "@/components/lesson/lesson-stops";
 import { StageCheck } from "@/components/writing/stage-check";
+import { getStageCheckPath } from "@/lib/check-paths";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getStageCheckPath } from "@/lib/school-paths";
 import { getClassStages } from "@zoonk/core/schools/writing/get-writing";
+import { LessonPlayerSkeleton } from "@zoonk/learner-web/lesson/lesson-player-skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -28,7 +28,7 @@ async function Check({ params }: Props) {
   const answer = await getClassStages({ classId });
 
   if (answer.status === "signedOut") {
-    return <SignInGate next={getStageCheckPath(classId)} />;
+    return <LessonSignIn next={getStageCheckPath(classId)} />;
   }
 
   const seen = readyOrMissing(answer);
@@ -42,7 +42,7 @@ async function Check({ params }: Props) {
 
 export default function StageCheckPage(props: Props) {
   return (
-    <Suspense fallback={<WaitingPage from="classes" />}>
+    <Suspense fallback={<LessonPlayerSkeleton />}>
       <Check {...props} />
     </Suspense>
   );

@@ -2,6 +2,7 @@
 
 import { type TestPage } from "@zoonk/core/schools/tests/get-test";
 import { ItemLine, ItemSupport } from "@zoonk/learn/questions/item-text";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useId, useState } from "react";
 import { TestChoices } from "./test-choices";
 
@@ -13,6 +14,7 @@ type Question = Pick<TestPage["questions"][number], "language" | "support" | "te
 export function QuestionRow({
   detail,
   end,
+  inside,
   number,
   question: { choices, language, support, text },
 }: {
@@ -20,17 +22,19 @@ export function QuestionRow({
   detail?: React.ReactNode;
   /** What can be done with it. */
   end: React.ReactNode;
+  /** What else can be done, under its answers. */
+  inside?: React.ReactNode;
   /** Its place in a test. */
   number?: number;
   question: Question;
 }) {
   const id = useId();
   const [isOpen, setIsOpen] = useState(false);
-  const hasMore = choices.length > 0 || support.context !== null;
+  const hasMore = choices.length > 0 || support.context !== null || Boolean(inside);
 
   const words = (
     <span className="flex min-w-0 flex-1 flex-col gap-x-6 gap-y-0.5 sm:flex-row sm:justify-between">
-      <span className="leading-6 font-medium wrap-anywhere" lang={language}>
+      <span className={cn("leading-6 wrap-anywhere", isOpen && "font-medium")} lang={language}>
         <ItemLine locale={language} text={text} />
       </span>
       {detail && (
@@ -76,6 +80,7 @@ export function QuestionRow({
         >
           <ItemSupport {...support} locale={language} />
           <TestChoices choices={choices} language={language} />
+          {inside}
         </div>
       )}
     </li>

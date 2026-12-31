@@ -1,6 +1,6 @@
 import { type TestPile } from "@zoonk/core/schools/tests/see-pile";
 import { type SheetPage } from "@zoonk/paper-scan/layout-sheet";
-import { type Doubt, type PageRead, answerDoubt, isUntouched } from "./pile";
+import { type Doubt, type PageRead, type RowAnswer, answerDoubt, isUntouched } from "./pile";
 
 /** The test being read, with where everything is on each page of each version. */
 export type PilePaper = { pagesOf: Readonly<Record<string, SheetPage[]>>; pile: TestPile };
@@ -40,6 +40,7 @@ export type ShownRead = {
   /** Read before, so nothing of it was added. */
   isAgain: boolean;
   name: TestPile["students"][number]["name"];
+  personId: string;
   /** Pages of it here so far. */
   pages: { of: number; read: number };
   /** Null while another page of theirs is missing, when it wasn't all read now, and for a test that's no mark. */
@@ -67,8 +68,8 @@ function findPrinted({ pile }: PilePaper, number: number) {
   return pile.sheets.find((sheet) => sheet.number === number);
 }
 
-function findName({ pile }: PilePaper, enrollmentId: string | null) {
-  return pile.students.find((student) => student.enrollmentId === enrollmentId)?.name ?? null;
+function findStudent({ pile }: PilePaper, enrollmentId: string | null) {
+  return pile.students.find((student) => student.enrollmentId === enrollmentId) ?? null;
 }
 
 function listPages(paper: PilePaper, number: number): SheetPage[] {
@@ -100,7 +101,7 @@ export function findOwner(paper: PilePaper, book: PileBook, number: number): str
     ({ enrollmentId }) => enrollmentId === sheet.enrollmentId,
   );
 
-  return hasAnother || !findName(paper, sheet.enrollmentId) ? null : sheet.enrollmentId;
+  return hasAnother || !findStudent(paper, sheet.enrollmentId) ? null : sheet.enrollmentId;
 }
 
 function show({
@@ -114,17 +115,18 @@ function show({
   number: number;
   paper: PilePaper;
 }): ShownRead | null {
-  const name = findName(paper, findOwner(paper, book, number));
+  const student = findStudent(paper, findOwner(paper, book, number));
   const here = book.sheets.get(number);
   const empty = book.empty.get(number)?.length ?? 0;
   const of = listPages(paper, number).length;
   const isAllHere = here?.pages.length === of && here.of > 0;
 
   return (
-    name && {
+    student && {
       isAgain,
-      name,
+      name: student.name,
       pages: { of, read: listPagesIn(paper, book, number).length + empty },
+      personId: student.personId,
       score: isAllHere && !isAgain && !paper.pile.isFirst ? { got: here.got, of: here.of } : null,
       sheet: number,
       waiting: here?.waiting ?? 0,
@@ -232,13 +234,13 @@ export function answerAsked(
 }
 
 export function answerRow(
-  { choice, number }: { choice: number | null; number: number },
+  { answer, number }: { answer: RowAnswer; number: number },
   first: Asked,
 ): Asked {
   return {
     ...first,
     doubts: first.doubts.filter((doubt) => doubt.number !== number),
-    read: answerDoubt({ choice, number, read: first.read }),
+    read: answerDoubt({ answer, number, read: first.read }),
   };
 }
 
@@ -267,7 +269,7 @@ export function takePage(paper: PilePaper, book: PileBook, settled: Settled): St
   const pagesIn = listPagesIn(paper, book, number);
   const enrollmentId = findOwner(paper, book, number);
 
-  if (!findPrinted(paper, number) || (pagesIn.length > 0 && !findName(paper, enrollmentId))) {
+  if (!findPrinted(paper, number) || (pagesIn.length > 0 && !findStudent(paper, enrollmentId))) {
     return { ...still, isStranger: true };
   }
 
@@ -301,10 +303,13 @@ export function listMissing(paper: PilePaper, book: PileBook) {
       ...(book.empty.get(number) ?? []).map(({ page }) => page),
     ]);
 
-    const name = findName(paper, findOwner(paper, book, number));
+    const student = findStudent(paper, findOwner(paper, book, number));
 
     const pages = listPages(paper, number).flatMap(({ page }) => (seen.has(page) ? [] : [page]));
-    return name && seen.size > 0 && pages.length > 0 ? [{ name, pages, sheet: number }] : [];
+
+    return student && seen.size > 0 && pages.length > 0
+      ? [{ ...student, pages, sheet: number }]
+      : [];
   });
 }
 

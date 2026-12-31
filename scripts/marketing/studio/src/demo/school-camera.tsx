@@ -81,6 +81,7 @@ export function CardsScan() {
             isAway: false,
             name: toShownName(full),
             number: index + 1,
+            personId: toEnrollment(index),
           }))}
         />
       </SceneContext>
@@ -150,6 +151,7 @@ export function PaperScan() {
             hasCamera
             isReadingFile={false}
             onFiles={nothing}
+            onLeave={null}
             pile={{
               asked: null,
               isAllRead: false,
@@ -168,6 +170,7 @@ export function PaperScan() {
                 isAgain: false,
                 name: toShownName(students[OWNER] ?? ""),
                 pages: { of: 1, read: 1 },
+                personId: toEnrollment(OWNER),
                 score: { got: GOT, of: RIGHT.length },
                 sheet: 4,
                 waiting: 0,
@@ -175,7 +178,6 @@ export function PaperScan() {
               stranger: null,
               unread: [],
             }}
-            students={[]}
           />
         </div>
       </SceneContext>

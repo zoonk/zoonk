@@ -1,9 +1,9 @@
-import { SignInGate } from "@/components/app/sign-in-gate";
-import { WaitingPage } from "@/components/app/waiting-page";
+import { LessonSignIn } from "@/components/lesson/lesson-stops";
 import { CheckWork } from "@/components/work/check-work";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getCheckPath, getGivenPath } from "@/lib/school-paths";
+import { getCheckPath, getGivenPath, getTestPath } from "@/lib/school-paths";
 import { getAssignment, getToCheck } from "@zoonk/core/schools/work/get-class-work";
+import { LessonPlayerSkeleton } from "@zoonk/learner-web/lesson/lesson-player-skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -28,22 +28,27 @@ async function Check({ params, searchParams }: Props) {
   ]);
 
   if (given.status === "signedOut") {
-    return <SignInGate next={getCheckPath(assignmentId, personId)} />;
+    return <LessonSignIn next={getCheckPath(assignmentId, personId)} />;
   }
 
-  const { mayCheck, title } = readyOrMissing(given);
+  const { kind, mayCheck } = readyOrMissing(given);
   const queue = readyOrMissing(toCheck);
 
   if (!mayCheck) {
     notFound();
   }
 
-  return <CheckWork back={{ href: getGivenPath(assignmentId), label: title }} toCheck={queue} />;
+  return (
+    <CheckWork
+      exitHref={kind === "test" ? getTestPath(assignmentId) : getGivenPath(assignmentId)}
+      toCheck={queue}
+    />
+  );
 }
 
 export default function CheckPage(props: Props) {
   return (
-    <Suspense fallback={<WaitingPage from="today" />}>
+    <Suspense fallback={<LessonPlayerSkeleton />}>
       <Check {...props} />
     </Suspense>
   );

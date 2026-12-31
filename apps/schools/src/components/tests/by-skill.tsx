@@ -4,7 +4,6 @@ import { SchoolLink } from "@/components/app/school-link";
 import { getItemPath } from "@/lib/school-paths";
 import { type Credit } from "@zoonk/core/schools/library/library-contract";
 import { type TestPage } from "@zoonk/core/schools/tests/get-test";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { ItemLine } from "@zoonk/learn/questions/item-text";
 import { Button } from "@zoonk/ui/components/button";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
@@ -124,12 +123,7 @@ export function BySkill({
   }));
 
   if (lists.length === 0) {
-    return (
-      <PageSection className="gap-4">
-        <PageSectionTitle>{t("By skill")}</PageSectionTitle>
-        <SkillRows rows={bySkill} />
-      </PageSection>
-    );
+    return <SkillRows rows={bySkill} />;
   }
 
   const byList = lists.map(({ name, rows }) => ({

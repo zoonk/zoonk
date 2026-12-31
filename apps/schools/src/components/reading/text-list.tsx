@@ -1,19 +1,17 @@
-"use client";
-
 import { getGivePath } from "@/lib/school-paths";
 import { type TextToRead } from "@zoonk/core/schools/reading/reading-texts";
-import {
-  ListGroup,
-  ListRowContent,
-  ListRowDescription,
-  ListRowLink,
-  ListRowTitle,
-  ListRowTrailing,
-} from "@zoonk/learn/_components/list-group";
+import { pictureColumns } from "@zoonk/learn/_components/picture-columns";
+import { LearnLink } from "@zoonk/learn/learn-link";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 
 const STEPS = 5;
+
+/** In rem: two pages on a phone, and four or five where there's room. */
+const LEAST = 10;
+
+/** Enough of a text for a small page. */
+const OPENING = 160;
 
 /** Where a text sits between the easiest and the hardest of the ones here. */
 function toStep({ level, levels }: { level: number; levels: readonly number[] }): number {
@@ -47,13 +45,16 @@ function Difficulty({ step }: { step: number }) {
   );
 }
 
-/** What a class could read aloud, the easiest first. */
+/** What a class could read aloud, the easiest first, each as the page it opens with. */
 export function TextList({
   classId,
+  personIds,
   subjectId,
   texts,
 }: {
   classId: string;
+  /** Whom the teacher came here for. */
+  personIds: readonly string[];
   subjectId: string;
   texts: readonly TextToRead[];
 }) {
@@ -72,19 +73,34 @@ export function TextList({
   }
 
   return (
-    <ListGroup>
-      {texts.map(({ author, id, language, level, title, words }) => (
-        <ListRowLink href={getGivePath({ classId, subjectId, textId: id })} key={id}>
-          <ListRowContent>
-            <ListRowTitle lang={language}>{title}</ListRowTitle>
-            {author && <ListRowDescription>{author}</ListRowDescription>}
-          </ListRowContent>
-          <ListRowTrailing className="gap-4">
-            <span>{t("{words, number} words", { words })}</span>
-            <Difficulty step={toStep({ level, levels })} />
-          </ListRowTrailing>
-        </ListRowLink>
+    <ul className="grid gap-3 sm:gap-4" style={pictureColumns({ least: LEAST })}>
+      {texts.map(({ id, language, level, text, title }) => (
+        <li className="flex" key={id}>
+          <LearnLink
+            className="bg-muted/60 hover:bg-muted focus-visible:ring-ring/50 press flex w-full flex-col items-center gap-3 rounded-xl p-3 pb-4 text-center outline-none focus-visible:ring-[3px] sm:p-4"
+            href={getGivePath({ classId, personIds, subjectId, textId: id })}
+          >
+            <span
+              aria-hidden="true"
+              className="bg-background text-muted-foreground h-32 w-full overflow-hidden rounded-lg mask-b-from-60% px-3.5 py-3 text-start text-sm leading-5"
+              lang={language}
+            >
+              {text.slice(0, OPENING)}
+            </span>
+            <span className="flex flex-1 flex-col items-center gap-2">
+              <span
+                className="text-sm leading-5 font-medium text-balance wrap-anywhere"
+                lang={language}
+              >
+                {title}
+              </span>
+              <span className="mt-auto">
+                <Difficulty step={toStep({ level, levels })} />
+              </span>
+            </span>
+          </LearnLink>
+        </li>
       ))}
-    </ListGroup>
+    </ul>
   );
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { type TestPage } from "@zoonk/core/schools/tests/get-test";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { ItemLine, ItemSupport } from "@zoonk/learn/questions/item-text";
 import { Button } from "@zoonk/ui/components/button";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
@@ -112,15 +111,11 @@ export function TestQuestions({
   questions,
   round,
 }: Pick<TestPage, "mayChange" | "questions" | "round"> & { assignmentId: string }) {
-  const t = useExtracted();
   const [fixing, setFixing] = useState<Question | null>(null);
   const isTold = ({ fixedAt, id }: Question) => !fixedAt && (round?.toldIds.includes(id) ?? false);
 
   return (
-    <PageSection>
-      <PageSectionTitle>
-        {t({ description: "[question-label] The questions of a test.", message: "Questions" })}
-      </PageSectionTitle>
+    <>
       <ol className="divide-border/60 flex flex-col divide-y">
         {questions.map((question, index) => (
           <QuestionRow
@@ -142,6 +137,6 @@ export function TestQuestions({
           question={fixing}
         />
       )}
-    </PageSection>
+    </>
   );
 }
