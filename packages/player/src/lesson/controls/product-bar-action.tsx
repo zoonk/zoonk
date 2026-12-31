@@ -5,6 +5,8 @@ import { MainActionInBar } from "@zoonk/learn/_components/main-action-slot";
 import { QuestionSecondAction } from "@zoonk/learn/_components/question-actions";
 import { TaskActionLabel } from "@zoonk/learn/_components/task-layout";
 import { EnterLink, type EnterLinkHostProps } from "@zoonk/ui/components/enter-button";
+import { ShortcutKbd } from "@zoonk/ui/components/kbd";
+import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";
 import { useExtracted } from "next-intl";
 import { LESSON_PRIMARY_ID, pressKeepingFocus } from "../_utils/lesson-focus";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
@@ -54,8 +56,10 @@ export function ProductBarAction({
   return ring ? (
     <MainActionInBar>
       <QuestionSecondAction
+        aria-keyshortcuts={shortcutKeys("main")}
         className={MAIN_ACTION_CLASS}
         id={LESSON_PRIMARY_ID}
+        keyHint={<ShortcutKbd shortcut="main" />}
         onClick={(event) => pressKeepingFocus(event, actions.continue)}
       >
         {t("Continue")}

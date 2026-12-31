@@ -36,6 +36,9 @@ struct ProductPicture: View {
       }
       .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
       .background(.muted)
+      .overlayPreferenceValue(PictureLostKey.self) { isLost in
+        if isLost { LessonPicturePlaceholder(alt: image.alt, isDrawing: false) }
+      }
       .clipShape(shape)
       .overlay { shape.strokeBorder(.border) }
       .overlayPreferenceValue(ClipControlKey.self, alignment: .bottomTrailing) { control in
@@ -67,10 +70,19 @@ struct ProductPicture: View {
         case .loading:
           Color.clear
         case .failed:
-          LessonPicturePlaceholder(alt: image.alt, isDrawing: false)
+          Color.clear.preference(key: PictureLostKey.self, value: true)
         }
       }
     }
+  }
+}
+
+/// Says so to the part in view, since the whole picture reaches past it.
+private struct PictureLostKey: PreferenceKey {
+  static let defaultValue = false
+
+  static func reduce(value: inout Bool, nextValue: () -> Bool) {
+    value = value || nextValue()
   }
 }
 

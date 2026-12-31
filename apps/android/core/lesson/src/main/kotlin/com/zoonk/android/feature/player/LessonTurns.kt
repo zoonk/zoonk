@@ -20,6 +20,7 @@ import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.components.enterHint
 import kotlin.math.abs
 
 /** A swipe turns a lesson's screens, each way only while it has somewhere to go. */
@@ -70,7 +71,7 @@ fun LessonStepActions(
 fun RingedContinueButton(
     onClick: () -> Unit,
     modifier: Modifier,
-) = OutlinedButton(onClick, modifier) { Text(stringResource(R.string.player_action_continue)) }
+) = OutlinedButton(onClick, modifier, trailingIcon = enterHint()) { Text(stringResource(R.string.player_action_continue)) }
 
 val LessonStep.pictureUrls: List<String> get() = listOfNotNull(image?.url) + optionPictures.values.map { it.url }
 

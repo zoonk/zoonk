@@ -14,6 +14,7 @@ import { useExtracted } from "next-intl";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "../../activities/_utils/use-reduced-motion";
+import { StepImageFallback } from "../../components/step-image";
 import { WHOLE_PICTURE, placePicture, placeRing } from "../_utils/picture-place";
 import { type PlayableStepImage } from "../lesson-player-types";
 import "./product-picture.css";
@@ -113,7 +114,7 @@ function Still({
   frame,
   image,
   ...props
-}: Pick<React.ComponentProps<typeof Image>, "className" | "loading" | "preload"> & {
+}: Pick<React.ComponentProps<typeof Image>, "className" | "loading" | "onError" | "preload"> & {
   alt: string;
   frame: PictureArea;
   image: PlayableStepImage;
@@ -170,6 +171,8 @@ export function ProductPicture({
 }) {
   const t = useExtracted();
   const { height, width } = getSize(image);
+  const [lostUrl, setLostUrl] = useState<string | null>(null);
+  const isLost = lostUrl === image.url && !image.clip;
 
   return (
     <div
@@ -181,16 +184,21 @@ export function ProductPicture({
       data-slot="product-picture"
       style={pictureBoxStyle({ height: height * frame.height, width: width * frame.width })}
     >
-      {image.clip ? (
-        <Clip clip={image.clip} image={image} style={placePicture(frame)} />
-      ) : (
+      {image.clip && <Clip clip={image.clip} image={image} style={placePicture(frame)} />}
+      {!image.clip && !isLost && (
         <Still
           alt={image.alt}
           className="absolute max-w-none"
           frame={frame}
           image={image}
+          onError={() => setLostUrl(image.url)}
           preload={priority}
         />
+      )}
+      {isLost && (
+        <div className="absolute inset-0">
+          <StepImageFallback prompt={image.alt} />
+        </div>
       )}
       {ring && (
         <button

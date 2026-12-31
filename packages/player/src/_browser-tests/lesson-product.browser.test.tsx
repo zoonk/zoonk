@@ -101,6 +101,20 @@ describe("a company's lesson on its own product", () => {
     await expect.element(page.getByText("The flap out")).toBeVisible();
   });
 
+  it("says what a part of a picture shows when the picture can't be", async () => {
+    renderLessonPlayer({
+      isPageLesson: true,
+      lesson: buildLesson([
+        explanationStep(
+          { frame: { height: 0.5, width: 1, x: 0, y: 0.5 }, image, text: "It's still listening." },
+          { image: gone(image.alt) },
+        ),
+      ]),
+    });
+
+    await expect.element(page.getByText(image.alt)).toBeVisible();
+  });
+
   it("plays on a company's page as its screens alone, each with one line, and stops at the product", async () => {
     const onProductOpen = vi.fn<() => void>();
 
