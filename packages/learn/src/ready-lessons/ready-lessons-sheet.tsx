@@ -1,6 +1,7 @@
 "use client";
 
-import { Button } from "@zoonk/ui/components/button";
+import { type Allowance } from "@zoonk/core/entitlements/contract";
+import { BusyContent, Button, buttonVariants } from "@zoonk/ui/components/button";
 import {
   Drawer,
   DrawerDescription,
@@ -9,7 +10,7 @@ import {
   DrawerTrigger,
   createDrawerHandle,
 } from "@zoonk/ui/components/drawer";
-import { QuietAction } from "@zoonk/ui/components/quiet-action";
+import { QUIET_ACTION_LINK_CLASS, QuietAction } from "@zoonk/ui/components/quiet-action";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
@@ -18,12 +19,19 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { PlayIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useRef } from "react";
+import { HelpLimitNotice, LessonLimitNotice, needsAccount } from "../_components/help-limit-notice";
+import { AllowanceCells } from "../_components/limit-row";
+import { useLeftWords } from "../_components/limit-row-words";
 import { createOnDemandContent } from "../_components/on-demand-content";
+import { ProgressRing } from "../_components/progress-ring";
 import { SheetHeader } from "../_components/sheet-header";
 import { SURFACE_CLASS } from "../_components/surface";
 import { TASK_MAIN_ACTION_CLASS } from "../_components/task-action-class";
+import { useFormatProgressShare } from "../_utils/percent";
 import { getTaskMainAction } from "../_utils/task-focus";
 import { usePageVisit } from "../_utils/use-page-visit";
+import { useLearnRoutes } from "../learn-context";
+import { LearnLink } from "../learn-link";
 import {
   ReadyLessonsContext,
   type ReadyLessonsOffer,
@@ -57,11 +65,13 @@ function useTryLessonWords(): string {
 function ReadyLessonsSheet({ handle, opener }: ReadyLessonsSheetControl) {
   const t = useExtracted();
   const title = useTryLessonWords();
-  // Back from a lesson picked here returns to the page, not to the list.
+  const lessons = useReadyLessons();
+  // Back from a lesson picked here returns to the page, not to the list. It closes too once a start
+  // made elsewhere, such as in another tab, was the learner's last.
   const { visit } = usePageVisit();
 
   return (
-    <Drawer handle={handle} key={visit}>
+    <Drawer handle={handle} key={lessons?.limit ? "limit" : visit}>
       {({ payload: offer }) => (
         <DrawerPopup
           // Its wait can end under it, so closing goes to what took the opener's place, such as Start.
@@ -137,69 +147,172 @@ function ReadyLessonsTrigger({ children }: { children: React.ReactElement }) {
   );
 }
 
-/** The start page's way to play before any goal: one row between the goal's box and the examples. */
-export function TryLessonRow({ className }: { className?: string }) {
-  const title = useTryLessonWords();
+/** As thin as the plain play mark's line, once drawn at its size. */
+const RING_STROKE = 6;
 
+const ROW_CLASS = cn(
+  SURFACE_CLASS,
+  "press hover:bg-muted/40 focus-visible:ring-ring/50 flex w-full items-center gap-3 p-3 text-left outline-none [--press-scale:0.99] focus-visible:ring-[3px]",
+);
+
+function RowContent({
+  children,
+  end,
+  share,
+}: {
+  children: React.ReactNode;
+  end?: React.ReactNode;
+  /** How much of a lesson they left is done, from 0 to 1. */
+  share?: number;
+}) {
   return (
-    <ReadyLessonsTrigger>
-      <button
-        className={cn(
-          SURFACE_CLASS,
-          "press hover:bg-muted/40 focus-visible:ring-ring/50 flex w-full items-center gap-3 p-3 text-left outline-none [--press-scale:0.99] focus-visible:ring-[3px]",
-          className,
-        )}
-        data-slot="try-lesson-row"
-        type="button"
-      >
+    <>
+      {share === undefined ? (
         <span
           aria-hidden="true"
           className="border-border flex size-9 shrink-0 items-center justify-center rounded-full border"
         >
           <PlayIcon className="size-4" />
         </span>
-        <span className="flex-1 text-base font-medium">{title}</span>
-        <RowChevron />
+      ) : (
+        // The ring keeps a margin inside its box: a step larger, it's as wide as the plain mark.
+        <ProgressRing className="-m-0.5 size-10" share={share} strokeWidth={RING_STROKE}>
+          <PlayIcon className="size-4" />
+        </ProgressRing>
+      )}
+      <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="min-w-0 grow text-base font-medium">{children}</span>
+        {end}
+      </span>
+      <RowChevron />
+    </>
+  );
+}
+
+function UnfinishedLessonRow({
+  href,
+  lesson,
+}: {
+  href: string;
+  lesson: NonNullable<Allowance["unfinishedLesson"]>;
+}) {
+  const t = useExtracted();
+  const formatShare = useFormatProgressShare();
+
+  return (
+    <LearnLink className={ROW_CLASS} href={href} lessonWritten>
+      <RowContent share={lesson.share}>
+        {lesson.title}{" "}
+        <span className="sr-only">
+          {t({
+            description:
+              'After the title of a lesson the learner left halfway: how much of it they did. {percent} is like "40%".',
+            message: "{percent} done",
+            values: { percent: formatShare(lesson.share) },
+          })}
+        </span>
+      </RowContent>
+    </LearnLink>
+  );
+}
+
+/** Every ready lesson, with how many they can start once few are left. */
+function ReadyLessonsRow() {
+  const title = useTryLessonWords();
+  const leftWords = useLeftWords();
+  const left = useReadyLessons()?.left;
+
+  return (
+    <ReadyLessonsTrigger>
+      <button className={ROW_CLASS} data-slot="try-lesson-row" type="button">
+        <RowContent
+          end={
+            left && (
+              <span className="text-muted-foreground flex items-center gap-3 font-mono text-xs tabular-nums">
+                <AllowanceCells allowance={left} />
+                {leftWords(left.left)}
+              </span>
+            )
+          }
+        >
+          {title}
+        </RowContent>
       </button>
     </ReadyLessonsTrigger>
   );
 }
 
-function usePlayLessonNowWords(): string {
-  const t = useExtracted();
+/**
+ * The way to play before any goal, where a goal is typed: the lesson they left, then every ready
+ * one, or at the learner's limit what gets them more.
+ */
+export function TryLessonRow({ className }: { className?: string }) {
+  const routes = useLearnRoutes();
+  const lessons = useReadyLessons();
 
-  return t({
+  if (!lessons) {
+    return null;
+  }
+
+  const { hrefOf, limit, unfinished } = lessons;
+  const LimitNotice = limit && needsAccount(limit) ? HelpLimitNotice : LessonLimitNotice;
+
+  return (
+    <div className={cn("flex flex-col gap-2", className)}>
+      {unfinished && <UnfinishedLessonRow href={hrefOf(unfinished.id)} lesson={unfinished} />}
+      {limit ? (
+        <LimitNotice limit={limit} linkComponent={LearnLink} routes={routes} />
+      ) : (
+        <ReadyLessonsRow />
+      )}
+    </div>
+  );
+}
+
+const PLAY_LINK_CLASS = cn(
+  buttonVariants({ size: "xl", variant: "outline" }),
+  "group/busy",
+  TASK_MAIN_ACTION_CLASS,
+);
+
+/**
+ * A wait's one way out: a lesson that's ready, played while the learner's own is written. At their
+ * limit it opens the one they left, and goes when there's none. `quiet` beside a main action.
+ */
+export function PlayLessonNowButton({ quiet = false }: { quiet?: boolean }) {
+  const t = useExtracted();
+  const lessons = useReadyLessons();
+  const icon = <PlayIcon aria-hidden="true" />;
+
+  const label = t({
     description:
       "Opens a list of lessons that are already written, to play one while the learner's own first lesson is still being written.",
     message: "Play a lesson now",
   });
-}
 
-/** A wait's one way out: a lesson that's ready, played while the learner's own is written. */
-export function PlayLessonNowButton() {
-  const label = usePlayLessonNowWords();
-
-  return (
-    <ReadyLessonsTrigger>
-      <Button
-        className={TASK_MAIN_ACTION_CLASS}
-        icon={<PlayIcon aria-hidden="true" />}
-        size="xl"
-        variant="outline"
-      >
-        {label}
-      </Button>
-    </ReadyLessonsTrigger>
-  );
-}
-
-/** Beside a main action: what a guest can still play while their own lesson needs an account. */
-export function PlayLessonNowAction() {
-  const label = usePlayLessonNowWords();
+  if (lessons?.limit) {
+    return (
+      lessons.unfinished && (
+        <LearnLink
+          className={quiet ? QUIET_ACTION_LINK_CLASS : PLAY_LINK_CLASS}
+          href={lessons.hrefOf(lessons.unfinished.id)}
+          lessonWritten
+        >
+          <BusyContent icon={icon}>{label}</BusyContent>
+        </LearnLink>
+      )
+    );
+  }
 
   return (
     <ReadyLessonsTrigger>
-      <QuietAction icon={<PlayIcon aria-hidden="true" />}>{label}</QuietAction>
+      {quiet ? (
+        <QuietAction icon={icon}>{label}</QuietAction>
+      ) : (
+        <Button className={TASK_MAIN_ACTION_CLASS} icon={icon} size="xl" variant="outline">
+          {label}
+        </Button>
+      )}
     </ReadyLessonsTrigger>
   );
 }

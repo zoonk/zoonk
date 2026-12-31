@@ -359,6 +359,7 @@ private struct LearnSetupWait: View {
   let firstLesson: GenerationWait.FirstLesson?
 
   @Environment(AppRouter.self) private var router
+  @Environment(SettingsStore.self) private var settings
   @State private var openedReady: Bool?
   @State private var arrivedAt: ContinuousClock.Instant?
 
@@ -410,10 +411,11 @@ private struct LearnSetupWait: View {
       }.listRowSeparator(.hidden)
     }
     .bottomBar {
-      if waits || (limit != nil && view.guide.lesson.hold?.playsReady == true) {
+      if waits || (limit != nil && view.playsReady(settings.allowance.value)) {
         PlayLessonNowButton(goalID: view.goal.id)
       }
     }
+    .loads(settings.allowance, refreshable: false)
     .fillsPageRoom()
     .onAppear {
       if openedReady == nil { openedReady = ready != nil }

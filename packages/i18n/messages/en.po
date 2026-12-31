@@ -126,11 +126,6 @@ msgctxt "0qO9GT"
 msgid "topic to go"
 msgstr "topic to go"
 
-#. On Today's row of free lessons, beside their cells: how many are left, as in "2 left".
-msgctxt "0sGlTF"
-msgid "{count, plural, one {{arg1} left} other {{arg1} left}}"
-msgstr "{count, plural, one {{arg1} left} other {{arg1} left}}"
-
 msgctxt "0xaxwl"
 msgid "answered"
 msgstr "answered"

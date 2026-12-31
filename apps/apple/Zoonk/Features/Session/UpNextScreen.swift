@@ -8,6 +8,7 @@ struct UpNextScreen: View {
   @Environment(LearnStore.self) private var home
   @Environment(OnboardingStore.self) private var onboarding
   @Environment(ReadyLessonsStore.self) private var readyLessons
+  @Environment(SettingsStore.self) private var settings
   @Environment(\.scenePhase) private var scenePhase
 
   let goalID: String
@@ -451,6 +452,7 @@ struct UpNextScreen: View {
     else { return false }
 
     return readyLessons.lessons(ReadyLessonsQuery(goalID: goalID)).state != .empty
+      && ReadyLessonsLeft(settings.allowance.value).playsAny
   }
 
   private func firstLessonSetup(_ stop: GoalStop) -> Resource<GoalOnboarding>? {

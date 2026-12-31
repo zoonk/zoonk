@@ -25,6 +25,7 @@ import com.zoonk.android.feature.wait.WaitNotice
 import com.zoonk.android.feature.wait.WaitStop
 import com.zoonk.android.feature.wait.lessonOneSeconds
 import com.zoonk.android.feature.wait.noticeTitle
+import com.zoonk.android.feature.wait.playsReady
 import com.zoonk.android.feature.wait.pressGuard
 import com.zoonk.android.feature.wait.rememberEstimateShare
 import com.zoonk.android.feature.wait.rememberMinutesLeft
@@ -122,7 +123,7 @@ internal fun ColumnScope.PlanWait(
                     }
 
                     wait is SetupWait.Held -> {
-                        val lessons = context.lessons.takeIf { guide.lesson.hold?.playsReady == true }
+                        val lessons = context.lessons?.takeIf { it.playsReady(guide.lesson.hold) }
                         LessonLimitAction(wait.limit, main, navigate, other = lessons?.let { { PlayLessonNow(it, quiet = true) } })
                     }
 

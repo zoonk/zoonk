@@ -12,7 +12,8 @@ import { StatusRegion } from "../../_components/status-region";
 import { useFormatDuration } from "../../_utils/time-format";
 import { usePressGuard } from "../../_utils/use-press-guard";
 import { type GenerationRun } from "../../generation/generation-run";
-import { PlayLessonNowAction, PlayLessonNowButton } from "../../ready-lessons/ready-lessons-sheet";
+import { usePlaysReadyLessons } from "../../ready-lessons/ready-lessons-context";
+import { PlayLessonNowButton } from "../../ready-lessons/ready-lessons-sheet";
 import { StoppedStrip, useRunWait } from "../../wait/wait-strip";
 import { BuddySays } from "../buddy-says";
 import { type GuideStepRow, GuideSteps } from "../guide-steps";
@@ -163,12 +164,12 @@ function useBuddyLine(wait: SetupWait): React.ReactNode {
 }
 
 function PlanWaitAction({
-  guide,
   lessonHref,
   onSeePlan,
   wait,
-}: Pick<PlanWaitProps, "guide" | "lessonHref" | "onSeePlan" | "wait">) {
+}: Pick<PlanWaitProps, "lessonHref" | "onSeePlan" | "wait">) {
   const t = useExtracted();
+  const playsReady = usePlaysReadyLessons();
 
   if (wait.kind === "lessonReady") {
     return (
@@ -185,11 +186,7 @@ function PlanWaitAction({
   if (wait.kind === "held") {
     return (
       <>
-        {guide.lesson.hold?.playsReady ? (
-          <PlayLessonNowAction />
-        ) : (
-          <LimitLogInLink limit={wait.limit} />
-        )}
+        {playsReady ? <PlayLessonNowButton quiet /> : <LimitLogInLink limit={wait.limit} />}
         <LimitMainLink limit={wait.limit} />
       </>
     );
@@ -231,12 +228,7 @@ export function PlanWait({ wait, ...props }: PlanWaitProps) {
       bar={
         <div className="contents" {...pressGuard}>
           <OnboardingActions>
-            <PlanWaitAction
-              guide={props.guide}
-              lessonHref={lessonHref}
-              onSeePlan={onSeePlan}
-              wait={wait}
-            />
+            <PlanWaitAction lessonHref={lessonHref} onSeePlan={onSeePlan} wait={wait} />
           </OnboardingActions>
         </div>
       }

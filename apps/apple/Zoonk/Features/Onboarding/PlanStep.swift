@@ -124,6 +124,7 @@ private struct PlanWaitView: View {
   let startLesson: (GenerationWait.FirstLesson) -> Void
 
   @Environment(GoalSetupFlow.self) private var flow: GoalSetupFlow?
+  @Environment(SettingsStore.self) private var settings
   @State private var opened: SetupWait?
   @State private var arrivedAt: ContinuousClock.Instant?
   @State private var since = Date.now
@@ -170,7 +171,7 @@ private struct PlanWaitView: View {
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
       case .held(let limit, _):
-        if view.guide.lesson.hold?.playsReady == true {
+        if view.playsReady(settings.allowance.value) {
           PlayLessonNowButton(goalID: view.goal.id, isQuiet: true)
         } else {
           LimitLogIn(limit: limit)
@@ -193,7 +194,9 @@ private struct PlanWaitView: View {
     }
     .measuresWait(
       surface: wait.isReadingNotice ? "examNotice" : "planWait", contentKind: "curriculum",
-      isActive: Self.isWaiting(wait), goalID: view.goal.id, onboardingID: view.onboardingID)
+      isActive: Self.isWaiting(wait), goalID: view.goal.id, onboardingID: view.onboardingID
+    )
+    .loads(settings.allowance, refreshable: false)
   }
 
   private var says: Text? {

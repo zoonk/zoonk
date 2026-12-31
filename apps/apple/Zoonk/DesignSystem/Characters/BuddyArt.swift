@@ -11,6 +11,10 @@ struct BuddyArt: CharacterArt {
   /// Growth scales around the feet so a buddy always stands on the same ground line.
   private static let ground = CGPoint(x: 60, y: 116)
 
+  /// Main's `BODY_BOX` height: a standing buddy's size is set as if its box were this tall, so every
+  /// buddy keeps its scale.
+  static let standingBoxHeight: CGFloat = 140
+
   var viewBox: CGRect {
     switch crop {
     case .whole: return CGRect(x: 0, y: 0, width: 120, height: 120)

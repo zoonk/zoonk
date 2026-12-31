@@ -14,6 +14,7 @@ import { useRefreshUntilShown } from "../generation/use-refresh-until-shown";
 import { SetupStrip } from "../onboarding/steps/setup-strip";
 import { NO_PLAN, getSetupWait } from "../onboarding/steps/setup-wait";
 import { getRunStop } from "../onboarding/steps/wait-run";
+import { usePlaysReadyLessons } from "../ready-lessons/ready-lessons-context";
 import { PlayLessonNowButton } from "../ready-lessons/ready-lessons-sheet";
 import { LessonOneReadyStatus } from "../wait/wait-strip";
 import { AllStagesLink } from "./all-stages-link";
@@ -52,7 +53,6 @@ export function HomePreparing({
   lessonHref,
   lessonLimit,
   onRefresh,
-  playsReady,
   run,
 }: {
   banner?: React.ReactNode;
@@ -61,11 +61,10 @@ export function HomePreparing({
   lessonHref: (lessonId: string) => string;
   lessonLimit: LessonLimit | null;
   onRefresh: () => void;
-  /** Whether the lessons that are ready are still theirs to play while a limit holds this one. */
-  playsReady: boolean;
   run: GenerationRun;
 }) {
   const t = useExtracted();
+  const playsReady = usePlaysReadyLessons();
 
   useRefreshUntilShown({ refresh: onRefresh, status: run.status });
 
@@ -124,7 +123,7 @@ export function HomePreparing({
         )}
       </div>
 
-      {(isHeld ? playsReady : !isReady) && (
+      {!isReady && playsReady && (
         <BottomBar>
           <BottomBarActions>
             <PlayLessonNowButton />

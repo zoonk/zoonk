@@ -24,8 +24,8 @@ struct UpdateScreen: View {
           headline(title, layout)
 
           BuddyFigure(
-            look: buddy, height: layout.buddy.height * 120 / ink.height, expression: .happy,
-            reaction: ActReaction(act: .glance, delay: 0.6)
+            look: buddy, height: layout.buddy.height * BuddyArt.standingBoxHeight / ink.height,
+            expression: .happy, reaction: ActReaction(act: .glance, delay: 0.6)
           )
           .position(x: layout.buddy.midX, y: layout.buddy.midY)
 

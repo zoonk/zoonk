@@ -82,6 +82,7 @@ import com.zoonk.android.feature.wait.PlayLessonNow
 import com.zoonk.android.feature.wait.SetupStrip
 import com.zoonk.android.feature.wait.SetupWait
 import com.zoonk.android.feature.wait.TryLessonEntry
+import com.zoonk.android.feature.wait.playsReady
 import com.zoonk.android.feature.wait.rememberEntryTries
 import com.zoonk.android.feature.wait.rememberFollowedLessonOne
 import com.zoonk.android.feature.wait.rememberGoalTries
@@ -690,8 +691,7 @@ private fun LearnPreparing(
     val title = lesson?.title
     val held = wait is SetupWait.Held
     val waits = ready == null && !held
-    val hold = onboarding.guide.lesson.hold
-    val offersTry = waits || (held && hold?.playsReady == true)
+    val offersTry = waits || (held && lessons.playsReady(onboarding.guide.lesson.hold))
     LearnPage(
         padding,
         columnWidth = Dp.Unspecified,

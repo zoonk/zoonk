@@ -7,7 +7,7 @@ The flow from a goal typed to a first lesson and a plan: where a goal is typed, 
 ## The start page
 
 - Inputs only: "What do you want to learn?", the goal box, "Try a lesson" as one row between the box and the examples, four examples (an exam, a language, a subject, a quick question with its minutes), Continue as the one filled button. No buddy, no missions, no "how it works" rail: the overview says the way. An example's tap sends its words as the goal.
-- "Try a lesson" opens the ready lessons (`GET /v1/ready-lessons`): a sheet on phones, a dialog on laptops, with search and one line saying they're ready to play now, no waiting. Rows: the course, its lesson, a play mark. No minutes: a time reads as something still to prepare. It opens on the list, never the search field, so a phone's keyboard stays down; later pages load as the list's end scrolls in. Hidden when the app language has none. It's the only list of ready lessons in the app: every wait offers it as "Play a lesson now", never rows of its own.
+- "Try a lesson" opens the ready lessons (`GET /v1/ready-lessons`): a sheet on phones, a dialog on laptops, with search and one line saying they're ready now, no waiting. Rows: the course, its lesson, a play mark. No minutes: a time reads as something to prepare. It opens on the list, not the field, so the keyboard stays down. Hidden when the app language has none and at the [limit](limits.md#a-cap). Above it, a lesson left halfway keeps its own row for a week (`unfinishedLesson`). It's the app's only list of ready lessons: a wait has no rows of its own.
 
 ## After the goal is read
 

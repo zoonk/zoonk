@@ -15,7 +15,7 @@ function toHeldStart({
   allowance,
   cap,
 }: {
-  allowance: Allowance;
+  allowance: Pick<Allowance, "items" | "resets">;
   cap: NonNullable<ReturnType<typeof getReachedCap>>;
 }): HeldStart {
   const item = allowance.items.find(({ kind }) => kind === "lessonStart");

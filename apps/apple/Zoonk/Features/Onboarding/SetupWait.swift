@@ -121,6 +121,10 @@ extension GoalOnboarding {
       period: limit.period.rawValue, tier: tier, availableAt: limit.availableAt)
     return held.isOpen(at: now) ? nil : held
   }
+
+  func playsReady(_ allowance: PlanAllowance?) -> Bool {
+    guide.lesson.hold?.playsReady == true || allowance?.unfinishedLesson != nil
+  }
 }
 
 extension GenerationWait.FirstLesson {

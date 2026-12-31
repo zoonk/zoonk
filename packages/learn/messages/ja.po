@@ -529,7 +529,9 @@ msgid "{percent} of {level} done"
 msgstr "{percent}完了（{level}）"
 
 #. How much of the plan is done. {percent} is like "3%".
+#. After the title of a lesson the learner left halfway: how much of it they did. {percent} is like "40%".
 #: src/_components/goal-percent.tsx
+#: src/ready-lessons/ready-lessons-sheet.tsx
 #: src/syllabus/subject-readouts.tsx
 msgctxt "ia4UQp"
 msgid "{percent} done"
@@ -831,6 +833,12 @@ msgstr "今日中にまた使える"
 msgctxt "limits.Cr7jPy"
 msgid "Back on {date}"
 msgstr "{date}にまた使える"
+
+#. On a row of lessons, beside their cells: how many the learner has left, as in “2 left”.
+#: src/_components/limit-row-words.ts
+msgctxt "4JBtJN"
+msgid "{count, plural, one {# left} other {# left}}"
+msgstr "{count, plural, other {残り#}}"
 
 #. [quota-label] On a row that shows the learner's time for voice calls ran out: what it is, in a word or two, beside the day more comes back.
 #: src/_components/limit-row-words.ts
@@ -5041,12 +5049,6 @@ msgstr "結果を追加"
 msgctxt "t9hafN"
 msgid "Keep studying"
 msgstr "学習を続ける"
-
-#. On Learn's row of free lessons, beside their cells: how many are left, as in “2 left”.
-#: src/home/home-list.tsx
-msgctxt "4JBtJN"
-msgid "{count, plural, one {# left} other {# left}}"
-msgstr "{count, plural, other {残り#}}"
 
 #: src/home/home-list.tsx
 msgctxt "AFQMLq"
