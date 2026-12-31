@@ -1,11 +1,11 @@
 import SwiftUI
 
 enum BrandTab: String, Hashable {
-  case lessons, products, jobs, people
+  case courses, products, jobs, people
 }
 
 enum ProductTab: String, Hashable {
-  case lessons, updates, jobs, people
+  case courses, updates, jobs, people
 }
 
 struct ProfileColumns<Intro: View, Details: View>: View {

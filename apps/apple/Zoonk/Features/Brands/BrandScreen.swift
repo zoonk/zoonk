@@ -5,7 +5,7 @@ struct BrandScreen: View {
   @State private var visit = FollowVisit()
 
   let slug: String
-  var tab: BrandTab = .lessons
+  var tab: BrandTab = .courses
   var topic: String?
 
   var body: some View {
@@ -34,6 +34,7 @@ struct BrandScreen: View {
 private struct BrandPage: View {
   @Environment(BrandsStore.self) private var store
   @State private var words = ""
+  @State private var isSearching = false
   @State private var ask = CompanyAsk()
   @State private var people = CompanyPeopleVisit()
   @State private var tab: BrandTab
@@ -46,7 +47,7 @@ private struct BrandPage: View {
   private var typed: String { words.trimmingCharacters(in: .whitespacesAndNewlines) }
 
   private var website: String? {
-    tab == .lessons && finder.isEmpty && !profile.products.isEmpty ? brand.domain : nil
+    tab == .courses && finder.isEmpty && !profile.products.isEmpty ? brand.domain : nil
   }
 
   init(profile: BrandProfile, tab: BrandTab, topic: String?) {
@@ -83,7 +84,7 @@ private struct BrandPage: View {
           }
         }
         ProfileTabs(name: brand.name, tab: $tab) {
-          BrandWords.lessons(of: brand).tag(BrandTab.lessons)
+          BrandWords.courses.tag(BrandTab.courses)
           Text("Products", tableName: "Brands", comment: "What a company makes.").tag(
             BrandTab.products)
           Text("Jobs", tableName: "Brands").tag(BrandTab.jobs)
@@ -91,10 +92,10 @@ private struct BrandPage: View {
         }
       }
       .sectionSpacing(20)
-      if tab == .lessons, finder.isLong { controls }
+      if tab == .courses, finder.isLong { controls }
     } details: {
       switch tab {
-      case .lessons: lessons
+      case .courses: lessons
       case .products:
         if profile.products.isEmpty {
           ProfileEmpty(
@@ -122,12 +123,16 @@ private struct BrandPage: View {
       ask.leave()
     }
     .toolbar { ProfileActions(brand: brand, site: profile.site) }
-    .loads(tab == .jobs ? [store.jobs(brandSlug: brand.slug)] : [], refreshable: false)
+    .loads(
+      (tab == .jobs ? [store.jobs(brandSlug: brand.slug)] : [])
+        + (isSearching && brand.kind == .company
+          ? [store.lessonWords(brandSlug: brand.slug)] : []),
+      refreshable: false)
   }
 
   private var controls: some View {
     Section {
-      BrandFinderField(words: $words)
+      BrandFinderField(words: $words) { isSearching = true }
 
       if !finder.topics.isEmpty {
         HorizontalScroll {
@@ -151,7 +156,12 @@ private struct BrandPage: View {
   }
 
   @ViewBuilder private var lessons: some View {
-    let found = typed.isEmpty ? [] : finder.matches(words: typed, language: OnboardingAPI.language)
+    let found =
+      typed.isEmpty
+      ? []
+      : finder.matches(
+        words: typed, saying: store.lessonWords(brandSlug: brand.slug).value ?? .init(),
+        language: OnboardingAPI.language)
 
     if !typed.isEmpty, found.isEmpty { nothingFound }
 
@@ -231,6 +241,7 @@ private struct WebsiteBar: ViewModifier {
 
 private struct BrandFinderField: View {
   @Binding var words: String
+  let onFocus: () -> Void
   @FocusState private var isFocused: Bool
 
   var body: some View {
@@ -247,6 +258,7 @@ private struct BrandFinderField: View {
     .fieldBorder(isFocused: isFocused)
     .contentShape(.rect)
     .onTapGesture { isFocused = true }
+    .onChange(of: isFocused) { if isFocused { onFocus() } }
     // Typing brings the field up, so what it finds shows over the keyboard.
     .modifier(RevealFocusedField(isFocused: isFocused, anchor: .top))
     .listRowSeparator(.hidden)

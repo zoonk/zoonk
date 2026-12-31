@@ -16,6 +16,9 @@ public protocol BrandsAPIClient: Sendable {
   func profile(slug: String, language: String) async throws -> BrandProfile
   /// Its address works in any language it's written in, and opens it in `language` when it has it.
   func lesson(at place: CompanyLessonPlace, language: String) async throws -> CompanyLesson
+  /// Its address works as a lesson's does. A lesson by itself comes back too, as a course of one.
+  func course(slug: String, brandSlug: String, language: String) async throws -> CompanyCourse
+  func lessonWords(slug: String, language: String) async throws -> CompanyLessonWords
   /// `token` for someone with a session: a company can see the name of someone who agreed to it.
   func count(
     _ moment: CompanyLessonVisit.Moment, lessonID: String, brandSlug: String, token: String?

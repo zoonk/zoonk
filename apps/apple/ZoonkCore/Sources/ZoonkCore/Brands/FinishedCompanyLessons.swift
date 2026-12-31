@@ -20,8 +20,9 @@ public final class FinishedCompanyLessons {
 
   public func contains(_ lessonID: String) -> Bool { ids.contains(lessonID) }
 
-  public func hasAll(of course: CompanyCourse) -> Bool {
-    course.lessons.allSatisfy { contains($0.id) }
+  public func progress(in course: CompanyCourse) -> CompanyCourseProgress {
+    let finished = Set(ids)
+    return CompanyCourseProgress(course) { finished.contains($0) }
   }
 
   func keep(_ lessonID: String) {

@@ -16,6 +16,30 @@ struct ProductActionButton: View {
   }
 }
 
+/// Main's inline `ProductAction`: a screen can open the place it's about. Its bar keeps the way on.
+struct ProductPlaceLink: View {
+  @Environment(AppRouter.self) private var router
+
+  let action: ProductAction
+  var pressed: () -> Void = {}
+
+  var body: some View {
+    Button {
+      pressed()
+      router.open(action)
+    } label: {
+      Label {
+        Text(verbatim: action.label)
+      } icon: {
+        Image(systemName: "arrow.up.right")
+      }
+    }
+    .labelStyle(.trailingIcon)
+    .buttonStyle(.outline)
+    .controlSize(.large)
+  }
+}
+
 extension AppRouter {
   private static let ownHosts: Set<String> = ["zoonk.com", "www.zoonk.com"]
 

@@ -159,6 +159,7 @@ filter:
     - getChapterMindMapStatus
     - getChapterQuestionThread
     - getCheckpoint
+    - getCompanyCourse
     - getCompanyLesson
     - getCourse
     - getCurrentUser
@@ -258,6 +259,7 @@ filter:
     - listChapterLessonMaps
     - listChapterLessons
     - listCodeLanguages
+    - listCompanyLessonWords
     - listCompanyPeople
     - listCountries
     - listCourseCategoryCounts

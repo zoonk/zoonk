@@ -82,18 +82,18 @@ enum AppLink: Equatable {
       return .route(.person(name.lowercased(), tab: tab))
     }
 
-    if path.count == 3, path[0] == "b", let tab = BrandTab(rawValue: path[2]), tab != .lessons {
+    if path.count == 3, path[0] == "b", let tab = BrandTab(rawValue: path[2]), tab != .courses {
       return .route(.brand(slug: path[1], tab: tab))
     }
     if path.count == 5, path[0] == "b", path[2] == "products",
-      let tab = ProductTab(rawValue: path[4]), tab != .lessons
+      let tab = ProductTab(rawValue: path[4]), tab != .courses
     {
       return .route(.product(slug: path[3], brandSlug: path[1], tab: tab))
     }
-    if path.count == 5, path[0] == "b", path[2] == "lessons", let place = Int(path[4]), place > 0 {
+    if path.count == 5, path[0] == "b", path[2] == "lessons" {
       return .route(
         .companyLesson(
-          CompanyLessonPlace(brandSlug: path[1], courseSlug: path[3], place: place)))
+          CompanyLessonPlace(brandSlug: path[1], courseSlug: path[3], lessonSlug: path[4])))
     }
     if path.count == 4, path[0] == "b" {
       switch path[2] {

@@ -23,8 +23,11 @@ public final class CompanyLessonPlay {
     reach()
   }
 
-  /// Its screens, then a last one that says it's done, unless it ends on the way into the product.
-  public var screenCount: Int { lesson.steps.count + (endsInProduct ? 0 : 1) }
+  /// Its screens, then a last one that says it's done. A lesson by itself can end on the way into the
+  /// product instead.
+  public var screenCount: Int {
+    lesson.steps.count + (closingAction == nil || lesson.course.isCourse ? 1 : 0)
+  }
   public var isAtEnd: Bool { index == screenCount - 1 }
   public var canGoBack: Bool { index > 0 }
 
@@ -63,21 +66,25 @@ public final class CompanyLessonPlay {
     reach()
   }
 
+  /// Where the lesson leads, which waits for its end.
+  public var closingAction: ProductAction? { lesson.steps.last.flatMap(Self.action(of:)) }
+
+  /// The place a screen before the last is about.
+  public func action(on step: LessonStep) -> ProductAction? {
+    step.id == lesson.steps.last?.id ? nil : Self.action(of: step)
+  }
+
+  private static func action(of step: LessonStep) -> ProductAction? {
+    if case .explanation(let content) = step.content { content.action } else { nil }
+  }
+
   public func openedProduct() {
     visit.open()
-    finish()
+    finishAtLast()
     visit.goOn()
   }
 
   public func leave() { visit.leave() }
-
-  private var endsInProduct: Bool {
-    if case .explanation(let content) = lesson.steps.last?.content {
-      content.action != nil
-    } else {
-      false
-    }
-  }
 
   private func guess(on step: LessonStep) -> HookContent? {
     guard case .hook(let hook) = step.content, hook.asksGuess, results[step.id] == nil else {
@@ -88,12 +95,12 @@ public final class CompanyLessonPlay {
 
   private func reach() {
     if let step { visit.reach(step.id) }
-    if index >= lesson.steps.count - 1 { finish() }
+    finishAtLast()
   }
 
   /// Opening a lesson of one screen isn't finishing it: something in it was pressed first.
-  private func finish() {
-    guard visit.isOpened else { return }
+  private func finishAtLast() {
+    guard visit.isOpened, index >= lesson.steps.count - 1 else { return }
     finished.keep(lesson.id)
     visit.finish()
   }

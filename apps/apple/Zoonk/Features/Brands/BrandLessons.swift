@@ -24,10 +24,14 @@ struct BrandLessonList: View {
     let parts = parts
 
     ForEach(parts) { part in
-      let hasPhotos = part.lessons.contains(where: \.hasPhoto)
+      let alone = part.lessons.filter { !$0.isCourse }
+      let hasPhotos = alone.contains(where: \.hasPhoto)
 
       Section {
-        ForEach(part.lessons) {
+        ForEach(part.lessons.filter(\.isCourse)) {
+          CompanyCourseRow(course: $0, brandSlug: brand.slug)
+        }
+        ForEach(alone) {
           CompanyLessonRow(course: $0, brandSlug: brand.slug, hasPhotos: hasPhotos)
         }
       } header: {
@@ -69,6 +73,10 @@ struct FoundLessons: View {
         case .company(let course):
           CompanyLessonRow(
             course: course, brandSlug: brand.slug, hasPhotos: hasPhotos,
+            group: hasSeveralProducts ? course.productName : nil)
+        case .lesson(let lesson, let course):
+          CompanyLessonRow(
+            course: course, brandSlug: brand.slug, hasPhotos: hasPhotos, lesson: lesson,
             group: hasSeveralProducts ? course.productName : nil)
         case .zoonk(let course):
           BrandCourseRow(course: course, company: brand)

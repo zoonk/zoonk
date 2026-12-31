@@ -1,26 +1,29 @@
 import Foundation
 
 public enum BrandLesson: Equatable, Identifiable, Sendable {
+  /// A course, or a lesson by itself.
   case company(CompanyCourse)
+  case lesson(CompanyCourse.Lesson, in: CompanyCourse)
   case zoonk(BrandCourse)
 
   public var id: String {
     switch self {
     case .company(let course): course.id
+    case .lesson(let lesson, _): lesson.id
     case .zoonk(let course): course.id
     }
   }
 
   public var productID: String {
     switch self {
-    case .company(let course): course.productID
+    case .company(let course), .lesson(_, let course): course.productID
     case .zoonk(let course): course.productID
     }
   }
 
   public var hasPhoto: Bool {
     switch self {
-    case .company(let course): course.hasPhoto
+    case .company(let course), .lesson(_, let course): course.hasPhoto
     case .zoonk: true
     }
   }
@@ -28,29 +31,37 @@ public enum BrandLesson: Equatable, Identifiable, Sendable {
   fileprivate var title: String {
     switch self {
     case .company(let course): course.title
+    case .lesson(let lesson, _): lesson.title
     case .zoonk(let course): course.title
     }
   }
 
   fileprivate var topicID: String? {
     switch self {
-    case .company(let course): course.topicID
+    case .company(let course), .lesson(_, let course): course.topicID
     case .zoonk(let course): course.topicID
     }
   }
 
   fileprivate var about: [String] {
     switch self {
-    case .company(let course): [course.productName] + course.lessons.map(\.title)
+    case .company(let course): [course.productName, course.line ?? ""]
+    case .lesson(_, let course): [course.productName, course.title]
     case .zoonk(let course): [course.productName, course.line]
     }
   }
 
-  fileprivate var said: String {
+  /// The lesson whose screens say it. A course says nothing its lessons don't.
+  fileprivate var saidByID: String? {
     switch self {
-    case .company(let course): course.words
-    case .zoonk: ""
+    case .company(let course): course.isCourse ? nil : course.lessons.first?.id
+    case .lesson(let lesson, _): lesson.id
+    case .zoonk: nil
     }
+  }
+
+  fileprivate var isInCourse: Bool {
+    if case .lesson = self { true } else { false }
   }
 }
 
@@ -65,39 +76,50 @@ public struct BrandFinder: Equatable, Sendable {
   private struct Entry: Equatable, Sendable {
     let title: [String]
     let words: [String]
-    let said: [String]
   }
 
+  /// Each course, each lesson in one, and each lesson by itself.
   private let all: [BrandLesson]
   private let index: [Entry]
 
   public init(lessons: [CompanyCourse], courses: [BrandCourse], topics: [BrandTopic]) {
     self.lessons = lessons
     self.courses = courses
-    let all = lessons.map(BrandLesson.company) + courses.map(BrandLesson.zoonk)
+    let all =
+      lessons.flatMap { course in
+        [.company(course)]
+          + (course.isCourse ? course.lessons.map { BrandLesson.lesson($0, in: course) } : [])
+      } + courses.map(BrandLesson.zoonk)
     self.all = all
     isLong = all.count > Self.mostWithoutTopics
+    let listed = all.filter { !$0.isInCourse }
     self.topics =
-      isLong ? topics.filter { topic in all.contains { $0.topicID == topic.id } } : []
+      listed.count > Self.mostWithoutTopics
+      ? topics.filter { topic in listed.contains { $0.topicID == topic.id } } : []
     let names = Dictionary(topics.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
     index = all.map { lesson in
       let topic = lesson.topicID.flatMap { names[$0] } ?? ""
       return Entry(
         title: Self.words(lesson.title),
-        words: Self.words(([lesson.title, topic] + lesson.about).joined(separator: "\n")),
-        said: Self.words(lesson.said))
+        words: Self.words(([lesson.title, topic] + lesson.about).joined(separator: "\n")))
     }
   }
 
   public var isEmpty: Bool { all.isEmpty }
 
-  /// What's about the words someone typed, the closest first.
-  public func matches(words: String, language: String = "en") -> [BrandLesson] {
-    find(words.trimmingCharacters(in: .whitespacesAndNewlines), language: language)
+  /// What's about the words someone typed, the closest first. Titles find what they can until what
+  /// the lessons say is here.
+  public func matches(
+    words: String, saying: CompanyLessonWords = .init(), language: String = "en"
+  ) -> [BrandLesson] {
+    find(
+      words.trimmingCharacters(in: .whitespacesAndNewlines),
+      said: all.map { lesson in lesson.saidByID.flatMap { saying.said[$0] } ?? [] },
+      language: language)
   }
 
   public func lessons(on topicID: BrandTopic.ID) -> [BrandLesson] {
-    all.filter { $0.topicID == topicID }
+    all.filter { !$0.isInCourse && $0.topicID == topicID }
   }
 
   public func topicID(for slug: String) -> BrandTopic.ID? {
@@ -133,7 +155,7 @@ public struct BrandFinder: Equatable, Sendable {
       .trimmingCharacters(in: CharacterSet(charactersIn: "-"))
   }
 
-  private static func words(_ input: String) -> [String] {
+  static func words(_ input: String) -> [String] {
     let text = normalized(input).replacing(/([\p{L}\p{N}])([#+]+)(?![\p{L}\p{N}])/) { match in
       match.1 + match.2.replacing("+", with: "plus").replacing("#", with: "sharp")
     }
@@ -172,7 +194,7 @@ public struct BrandFinder: Equatable, Sendable {
   /// "speak", and "preço" never finds "precisa".
   private static let saidShare = 0.6
 
-  private func find(_ query: String, language: String) -> [BrandLesson] {
+  private func find(_ query: String, said: [[String]], language: String) -> [BrandLesson] {
     let filler = Self.fillers[language] ?? []
     let words = Self.words(query)
     let telling = words.filter { !filler.contains($0) }
@@ -196,9 +218,9 @@ public struct BrandFinder: Equatable, Sendable {
           && Double(shared) >= Double(shorter) * (hangul ? 0.5 : 0.65)
           && (!isSaid || Double(shared) >= Double(longer) * Self.saidShare)
       }
-      let hits = index.map { entry in
+      let hits = zip(index, said).map { entry, said in
         entry.words.contains { isSame($0, isSaid: false) }
-          || entry.said.contains { isSame($0, isSaid: true) }
+          || said.contains { isSame($0, isSaid: true) }
       }
       let weight = log(1 + Double(index.count) / Double(max(hits.count(where: { $0 }), 1)))
       for i in index.indices {

@@ -64,8 +64,10 @@ final class AppNavigationTests: XCTestCase {
         .route(.companyLesson(CompanyLessonPlace(brandSlug: "zoonk", courseSlug: "call")))
       ),
       (
-        "https://zoonk.com/b/zoonk/lessons/call/2",
-        .route(.companyLesson(CompanyLessonPlace(brandSlug: "zoonk", courseSlug: "call", place: 2)))
+        "https://zoonk.com/b/zoonk/lessons/call/first-ring",
+        .route(
+          .companyLesson(
+            CompanyLessonPlace(brandSlug: "zoonk", courseSlug: "call", lessonSlug: "first-ring")))
       ),
       (
         "https://zoonk.com/b/zoonk/courses/call",
