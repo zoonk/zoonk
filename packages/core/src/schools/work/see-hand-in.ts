@@ -8,12 +8,16 @@ import { localizedSchema } from "../places/place-schema";
 import { studentPointSchema, toStudentPoints } from "../writing/student-points";
 import { textToReadFirstSchema } from "../writing/text-to-read-first";
 import { FILE_ANSWERS } from "./file-answers";
+import { toSchoolDay } from "./given-rows";
 import { readHandInTask, readWorkText, shownFileSchema, toShownFiles } from "./hand-in-task";
+import { findReplyTeacher, replyTeacherSchema } from "./reply-teacher";
 import { findSelfInClass } from "./student-in-class";
 import { findLatestTry, hasReply, isWorkDone, readWorkDecision } from "./work-decision";
 
 const handInSchema = z.object({
   accepts: z.array(z.enum(FILE_ANSWERS)),
+  /** Null for one with no day, and once its day is over: something late is only next. */
+  dueOn: z.iso.date().nullable(),
   files: z.array(shownFileSchema),
   isYearOpen: z.boolean(),
   languages: z.array(z.string()),
@@ -26,6 +30,7 @@ const handInSchema = z.object({
   reply: z
     .object({
       again: z.boolean(),
+      from: replyTeacherSchema.nullable(),
       /** What they made of a text, about the words it was sent for. */
       points: z.array(studentPointSchema),
       text: z.string(),
@@ -66,7 +71,7 @@ export const seeHandIn = defineSchoolRead({
   needsLessons: true,
   output: handInSchema.nullable(),
   run: async (given, { assignmentId }) => {
-    const { db } = given;
+    const { db, now, school } = given;
     const found = await findSelfInClass(given);
     const task = await readHandInTask(db, assignmentId);
 
@@ -74,9 +79,9 @@ export const seeHandIn = defineSchoolRead({
       return null;
     }
 
-    const { classSubject } = foundRow(
+    const { classSubject, dueAt } = foundRow(
       await db.query.assignments.findFirst({
-        columns: {},
+        columns: { dueAt: true },
         where: { id: assignmentId },
         with: { classSubject: { columns: { subjectKey: true } } },
       }),
@@ -94,12 +99,14 @@ export const seeHandIn = defineSchoolRead({
 
     return {
       ...asked,
+      dueOn: dueAt && dueAt >= now ? toSchoolDay(dueAt, school.timeZone) : null,
       files: latest ? toShownFiles(latest) : [],
       isYearOpen: found.isYearOpen,
       languages: found.rules.languages,
       readFor: rubric,
       reply: replied && {
         again: decision?.again ?? false,
+        from: await findReplyTeacher(db, decision),
         points: toStudentPoints({
           age: found.age,
           points: decision?.points ?? [],

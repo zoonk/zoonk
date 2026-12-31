@@ -7,14 +7,16 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { listQuestionTexts } from "./given-rows";
 import { nameLessons } from "./name-lessons";
 import { openWords } from "./own-words";
+import { findReplyTeacher, replyTeacherSchema } from "./reply-teacher";
 import { findSelfInClass } from "./student-in-class";
-import { findLatestTry, isWorkDone } from "./work-decision";
+import { findLatestTry, isWorkDone, readWorkDecision } from "./work-decision";
 
 const replySchema = z.object({
   /** What they wrote, with what the teacher made of it. */
   answers: z.array(
     z.object({ id: z.string(), isRight: z.boolean(), question: z.string(), text: z.string() }),
   ),
+  from: replyTeacherSchema.nullable(),
   isDone: z.boolean(),
   kind: z.enum(["lesson", "practice"]),
   lessonId: z.string().nullable(),
@@ -78,6 +80,7 @@ export const seeOwnReply = defineSchoolRead({
             ]
           : [],
       ),
+      from: await findReplyTeacher(db, readWorkDecision(replied)),
       isDone: isWorkDone(tries),
       kind,
       lessonId,
