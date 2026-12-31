@@ -74,7 +74,7 @@ const ITEM_CLASS = "relative isolate flex flex-col";
 
 /** The card is the row's fill at rest, so what a press or the keyboard draws covers it whole. */
 const ROW_CLASS =
-  "flex-1 flex-col items-center text-center before:inset-(--fill-inset) before:rounded-(--fill-radius) @max-[32rem]/cover:flex-row @max-[32rem]/cover:text-left";
+  "flex-1 flex-col items-center text-center before:inset-(--fill-inset)! before:rounded-(--fill-radius) @max-[32rem]/cover:flex-row @max-[32rem]/cover:text-left";
 
 /** A name starts right under its picture, on one line with the other cards'. */
 const CARD_WORDS = {
@@ -101,6 +101,13 @@ function PictureRoom({ children }: { children: React.ReactNode }) {
     </span>
   );
 }
+
+/** No wider than nothing on a card; on a row its ink ends where the row does, as `RowChevron`'s. */
+const ROW_CHEVRON = {
+  marginInlineEnd: "max(var(--edge-pull) * -1, (var(--cover-room, 1rem) - 1rem) * 999)",
+  marginInlineStart: cardSize({ card: 0, row: 0.5 }),
+  width: cardSize({ card: 0, row: 1 }),
+};
 
 /** At a row's end, and in a card's corner: what's there gives way to a spinner while a press waits. */
 function RowEnd({ children }: { children?: React.ReactNode }) {
@@ -235,12 +242,13 @@ export function PictureCard({
   const hasChevron = chevron && open !== undefined;
 
   const end = (hasMark || hasChevron) && (
-    <span className="flex items-center gap-2">
+    <span className="flex items-center">
       {hasMark && <StateMark mark={mark} state={state} />}
       {hasChevron && (
         <ChevronRightIcon
           aria-hidden="true"
-          className="text-faint edge -me-(--edge-pull) hidden size-4 @max-[32rem]/cover:flex"
+          className="text-faint edge h-4 shrink-0"
+          style={ROW_CHEVRON}
         />
       )}
     </span>
