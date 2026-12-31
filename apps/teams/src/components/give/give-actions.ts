@@ -117,8 +117,14 @@ export async function bringPeopleAction(
     return INVALID;
   }
 
-  const { company, people } = data;
-  const text = people.map(({ email, name }) => `${name.replaceAll(/[,\n]/gu, " ")}, ${email}`);
+  const { company } = data;
+
+  const people = data.people.map(({ email, name }) => ({
+    email,
+    name: name.replaceAll(/[\s,]+/gu, " ").trim(),
+  }));
+
+  const text = people.map(({ email, name }) => `${name}, ${email}`);
   const list = await readPeopleFrom({ company, list: { fileName: null, text: text.join("\n") } });
 
   if (list.status !== "ready") {
@@ -132,7 +138,7 @@ export async function bringPeopleAction(
   }
 
   const there = await readTeams(listPeople, { company, input: {} });
-  const names = new Set(people.map(({ name }) => name.trim()));
+  const names = new Set(people.map(({ name }) => name));
 
   return there.status === "ready"
     ? {
