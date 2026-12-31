@@ -81,7 +81,7 @@ ui-test: ONLY_TESTING ?= ZoonkUITests
 # file beside the objects it was linked from.
 test ui-test: BUILD_FOLDER := DerivedData/Simulator
 ifndef CI
-test ui-test: ZOONK_WARNINGS_AS_ERRORS :=
+simulator-app test ui-test: ZOONK_WARNINGS_AS_ERRORS :=
 test ui-test: WARNINGS_AS_ERRORS :=
 endif
 test ui-test: api-client

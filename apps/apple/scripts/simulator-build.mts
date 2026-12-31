@@ -23,7 +23,10 @@ const builtApp = path.join(
   `${APP_SCHEME}.app`,
 );
 
-/** xcodebuild fails when another build is using its folder, so the second one waits for the first. */
+/**
+ * xcodebuild fails when another build is using its folder, so the second one waits for the first. It
+ * keeps its turn: the wait is one build at most, and the end of the line is often longer.
+ */
 function lockBuildFolder(derivedDataPath: string): number {
   const lockPath = `${derivedDataPath}.lock`;
   const lock = tryExclusiveLock(lockPath);
@@ -67,7 +70,7 @@ export async function buildForSimulator({
           "ONLY_ACTIVE_ARCH=YES",
         ],
         command,
-        currentDirectory: process.cwd(),
+        currentDirectory: appleDirectory,
         environment: { ...process.env, ZOONK_API_CLIENT_READY: "1", ...turn?.environment },
         // xcodebuild holds the lock too, so the folder stays locked if this script dies mid-build.
         stdio: ["inherit", "inherit", "inherit", lock],
