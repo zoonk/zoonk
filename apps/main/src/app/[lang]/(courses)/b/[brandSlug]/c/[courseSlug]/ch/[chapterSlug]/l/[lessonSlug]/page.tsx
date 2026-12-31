@@ -1,16 +1,9 @@
-import { PublicNotFound } from "@/components/public/public-not-found";
 import { getLessonStaticParams } from "@/data/catalog/catalog-static-params";
 import { resolveLessonRoute } from "@/data/catalog/resolve-catalog-route";
-import { getPublicLibraryLesson } from "@zoonk/core/library/lessons/get-public-library-lesson";
-import {
-  NotFoundPage,
-  getNotFoundMetadata,
-} from "@zoonk/learner-web/components/errors/not-found-page";
-import { permanentRedirect } from "@zoonk/learner-web/i18n/navigation";
-import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
+import { getNotFoundMetadata } from "@zoonk/learner-web/components/errors/not-found-page";
 import { type Metadata } from "next";
 import { getLibraryLessonMetadata } from "./library-lesson-metadata";
-import { LibraryLessonPage } from "./library-lesson-page";
+import { OpenLesson } from "./open-lesson";
 
 type Props = PageProps<"/[lang]/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]">;
 
@@ -38,31 +31,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function LessonPage({ params }: Props) {
-  const { lang, ...routeParams } = await params;
-  const locale = getSupportedLocaleFromLanguage(lang);
-  const route = await resolveLessonRoute(routeParams);
-
-  if (route.kind === "notFound") {
-    return (
-      <NotFoundPage>
-        <PublicNotFound />
-      </NotFoundPage>
-    );
-  }
-
-  if (route.kind === "redirect") {
-    return permanentRedirect({ href: route.href, locale });
-  }
-
-  const lesson = await getPublicLibraryLesson({ lessonId: route.lesson.id });
-
-  if (!lesson) {
-    return (
-      <NotFoundPage>
-        <PublicNotFound />
-      </NotFoundPage>
-    );
-  }
-
-  return <LibraryLessonPage lesson={lesson} locale={locale} params={routeParams} route={route} />;
+  return <OpenLesson at="public" params={await params} />;
 }

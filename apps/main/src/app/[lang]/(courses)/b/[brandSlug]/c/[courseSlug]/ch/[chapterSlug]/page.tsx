@@ -1,20 +1,9 @@
-import { PublicNotFound } from "@/components/public/public-not-found";
 import { getChapterStaticParams } from "@/data/catalog/catalog-static-params";
-import {
-  type LibraryChapterRoute,
-  resolveChapterRoute,
-} from "@/data/catalog/resolve-catalog-route";
-import { getCourseShareCardImage } from "@/lib/metadata/share-card-image";
-import { getChapterUrls } from "@/lib/public/public-canonical";
-import {
-  NotFoundPage,
-  getNotFoundMetadata,
-} from "@zoonk/learner-web/components/errors/not-found-page";
-import { permanentRedirect } from "@zoonk/learner-web/i18n/navigation";
-import { getContentLocale, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
+import { resolveChapterRoute } from "@/data/catalog/resolve-catalog-route";
+import { getNotFoundMetadata } from "@zoonk/learner-web/components/errors/not-found-page";
 import { type Metadata } from "next";
-import { getExtracted } from "next-intl/server";
-import { LibraryChapterPage } from "./library-chapter-page";
+import { getLibraryChapterMetadata } from "./library-chapter-metadata";
+import { OpenChapter } from "./open-chapter";
 
 type Props = PageProps<"/[lang]/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]">;
 
@@ -24,39 +13,6 @@ export const instant = { unstable_disableValidation: true };
 
 export async function generateStaticParams({ params }: { params: { lang: string } }) {
   return getChapterStaticParams(params.lang);
-}
-
-/** Only the course's language is indexed, once the catalog lists it; a reused chapter's canonical URL is its home course. */
-async function getLibraryChapterMetadata({
-  locale,
-  params,
-  route,
-}: {
-  locale: string;
-  params: { brandSlug: string; courseSlug: string };
-  route: LibraryChapterRoute;
-}): Promise<Metadata> {
-  const contentLocale = getContentLocale(route.course.language);
-
-  const t = await getExtracted({ locale: contentLocale ?? locale });
-
-  const urls = await getChapterUrls({
-    ...params,
-    chapterId: route.chapter.id,
-    chapterSlug: route.chapter.slug,
-    language: route.course.language,
-  });
-
-  return {
-    alternates: { canonical: urls.canonical },
-    description: route.chapter.description,
-    openGraph: { images: [getCourseShareCardImage({ course: route.course, params })] },
-    robots: { follow: true, index: route.isListed && contentLocale === locale },
-    title: t("{chapter}: {course} course", {
-      chapter: route.chapter.title,
-      course: route.course.title,
-    }),
-  };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -74,23 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return getLibraryChapterMetadata({ locale: lang, params: routeParams, route });
 }
 
-/** Static and written whole before it's served, so a move is a real permanent redirect. */
+/** Static and written whole before it's served, so a move is a real redirect. */
 export default async function ChapterPage({ params }: Props) {
-  const { lang, ...routeParams } = await params;
-  const locale = getSupportedLocaleFromLanguage(lang);
-  const route = await resolveChapterRoute(routeParams);
-
-  if (route.kind === "notFound") {
-    return (
-      <NotFoundPage>
-        <PublicNotFound />
-      </NotFoundPage>
-    );
-  }
-
-  if (route.kind === "redirect") {
-    return permanentRedirect({ href: route.href, locale });
-  }
-
-  return <LibraryChapterPage params={routeParams} route={route} />;
+  return <OpenChapter at="public" params={await params} />;
 }

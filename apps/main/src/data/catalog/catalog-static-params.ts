@@ -97,7 +97,7 @@ export async function getChapterStaticParams(lang: string) {
 
   return orUnlisted(
     outlines.flatMap(({ brandSlug, chapters, courseSlug }) => {
-      const [chapter] = chapters;
+      const chapter = chapters.find((item) => item.isWritten);
       return chapter ? [{ brandSlug, chapterSlug: chapter.slug, courseSlug }] : [];
     }),
     {
@@ -113,8 +113,8 @@ export async function getLessonStaticParams(lang: string) {
 
   return orUnlisted(
     outlines.flatMap(({ brandSlug, chapters, courseSlug }) => {
-      const chapter = chapters.find((item) => item.lessons.length > 0);
-      const [lesson] = chapter?.lessons ?? [];
+      const chapter = chapters.find((item) => item.isWritten);
+      const lesson = chapter?.lessons.find((item) => item.isWritten);
 
       return chapter && lesson
         ? [{ brandSlug, chapterSlug: chapter.slug, courseSlug, lessonSlug: lesson.slug }]

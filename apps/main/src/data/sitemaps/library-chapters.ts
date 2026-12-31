@@ -5,9 +5,13 @@ import { getSitemapCourseWhere } from "./course-where";
 import { isSitemapPage } from "./sitemap-page-ids";
 import { getSitemapPageRowIds, warnIfSitemapPageIsFull } from "./sitemap-pages";
 
-/** A shared chapter is listed once, at its home placement, which is also its canonical URL. */
+/** A chapter with a written lesson is listed once, at its home placement, which is also its canonical URL. */
 async function getSitemapLibraryChapterWhere() {
-  return { homeCourse: await getSitemapCourseWhere(), visibility: "public" as const };
+  return {
+    homeCourse: await getSitemapCourseWhere(),
+    lessons: { lesson: { contentStatus: "completed" as const, visibility: "public" as const } },
+    visibility: "public" as const,
+  };
 }
 
 type SitemapChapter = {

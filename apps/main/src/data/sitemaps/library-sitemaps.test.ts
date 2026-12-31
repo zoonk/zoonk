@@ -2,7 +2,10 @@ import sitemap from "@/app/sitemap";
 import { db, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
-import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
+import {
+  chapterLessonFixture,
+  libraryLessonFixture,
+} from "@zoonk/testing/fixtures/library-lessons";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -31,6 +34,21 @@ async function homeChapter() {
 
   const chapter = await libraryChapterFixture({ homeCourseId: course.id, language: "pt" });
   return { chapter, course, org };
+}
+
+/** A lesson placed in its home chapter, written or still only a name. */
+async function placedLesson({
+  chapterId,
+  contentStatus,
+  position = 0,
+}: {
+  chapterId: string;
+  contentStatus: "completed" | "pending";
+  position?: number;
+}) {
+  const lesson = await libraryLessonFixture({ contentStatus, homeChapterId: chapterId });
+  await chapterLessonFixture({ chapterId, lessonId: lesson.id, position });
+  return lesson;
 }
 
 /** What a company gets when somebody adds it to their work: a page with one line on it. */
@@ -65,7 +83,9 @@ describe("a company whose page was taken down", () => {
     const [removed, open] = await Promise.all([homeChapter(), homeChapter()]);
 
     const [lesson, kept] = await Promise.all(
-      [removed, open].map(({ chapter }) => libraryLessonFixture({ homeChapterId: chapter.id })),
+      [removed, open].map(({ chapter }) =>
+        placedLesson({ chapterId: chapter.id, contentStatus: "completed" }),
+      ),
     );
 
     await db.insert(tables.brandSites).values(
@@ -113,6 +133,31 @@ describe(sitemap, () => {
     await addAsWorkplace(id);
 
     await expect(brandPaths(slug)).resolves.toStrictEqual([`/pt/b/${slug}`]);
+  });
+});
+
+describe("lessons nobody has asked for yet", () => {
+  it("stay out of the sitemaps, and so does a chapter with only those", async () => {
+    const [{ chapter: names }, { chapter: mixed }] = await Promise.all([
+      homeChapter(),
+      homeChapter(),
+    ]);
+
+    const [name, written, next] = await Promise.all([
+      placedLesson({ chapterId: names.id, contentStatus: "pending" }),
+      placedLesson({ chapterId: mixed.id, contentStatus: "completed" }),
+      placedLesson({ chapterId: mixed.id, contentStatus: "pending", position: 1 }),
+    ]);
+
+    const [chapters, lessons] = await Promise.all([listedChapters(), listedLessons()]);
+    const chapterSlugs = chapters.map(({ chapterSlug }) => chapterSlug);
+    const lessonSlugs = lessons.map(({ lessonSlug }) => lessonSlug);
+
+    expect(chapterSlugs).toContain(mixed.slug);
+    expect(chapterSlugs).not.toContain(names.slug);
+    expect(lessonSlugs).toContain(written.slug);
+    expect(lessonSlugs).not.toContain(name.slug);
+    expect(lessonSlugs).not.toContain(next.slug);
   });
 });
 

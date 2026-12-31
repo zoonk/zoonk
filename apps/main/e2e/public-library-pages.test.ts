@@ -114,6 +114,7 @@ async function createLibraryCourse() {
     course,
     coursePath,
     firstChapter,
+    firstChapterPath: `${coursePath}/ch/${firstChapter.slug}`,
     id,
     lessonPath: `${chapterPath}/l/${written.slug}`,
     unwritten,
@@ -253,14 +254,14 @@ test.describe("public Library lesson page", () => {
   test("starts a lesson that isn't written yet only on a tap, and plays it once written", async ({
     page,
   }) => {
-    const { id, unwritten, unwrittenPath } = await createLibraryCourse();
+    const { chapterPath, unwritten, unwrittenPath } = await createLibraryCourse();
     const { asked, runId } = await writeLessonWhenFollowed({ lessonId: unwritten.id, page });
 
-    await page.goto(unwrittenPath);
+    await page.goto(chapterPath);
+    await page.getByRole("main").getByRole("link", { name: unwritten.title }).first().click();
 
-    await expect(
-      page.getByRole("heading", { level: 1, name: `How do electrons fill the shells ${id}` }),
-    ).toBeVisible();
+    await expect(page).toHaveURL(`/start${unwrittenPath}`);
+    await expect(page.getByRole("heading", { level: 1, name: unwritten.title })).toBeVisible();
 
     const start = page.getByRole("button", { name: "Start the lesson" });
 
@@ -342,6 +343,53 @@ test.describe("public Library lesson page", () => {
 
     await expect(page.getByText(playableStepContent.explanation.title)).toBeVisible();
     expect(asked).toHaveLength(1);
+  });
+});
+
+test.describe("a Library page's two addresses", () => {
+  test("send only from the public one to the start one, for now and never for good", async ({
+    page,
+    request,
+  }) => {
+    const { chapter, chapterPath, firstChapterPath, lessonPath, unwrittenPath, written } =
+      await createLibraryCourse();
+
+    for (const path of [unwrittenPath, firstChapterPath]) {
+      // oxlint-disable-next-line no-await-in-loop -- One request at a time keeps a failure's path clear.
+      const response = await request.get(path, { maxRedirects: 0 });
+
+      expect(response.status()).toBe(307);
+      expect(new URL(response.headers().location ?? "", "http://x").pathname).toBe(`/start${path}`);
+    }
+
+    // The stored public page can be older than the start one, so sending back could go on forever.
+    for (const { name, path } of [
+      { name: written.title, path: lessonPath },
+      { name: chapter.title, path: chapterPath },
+    ]) {
+      // oxlint-disable-next-line no-await-in-loop -- As above.
+      await page.goto(`/start${path}`);
+
+      // oxlint-disable-next-line no-await-in-loop -- As above.
+      await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+      // oxlint-disable-next-line no-await-in-loop -- As above.
+      await expect(page).toHaveURL(`/start${path}`);
+    }
+  });
+
+  test("keep crawlers out of a lesson nobody has asked for yet", async ({ request }) => {
+    const { unwrittenPath } = await createLibraryCourse();
+
+    const [robots, start] = await Promise.all([
+      request.get("/robots.txt"),
+      request.get(`/start${unwrittenPath}`),
+    ]);
+
+    const rules = await robots.text();
+
+    expect(rules).toContain("Disallow: /start/\n");
+    expect(rules).toContain("Disallow: /pt/start/\n");
+    expect(await start.text()).toMatch(/<meta name="robots" content="noindex, nofollow"/u);
   });
 });
 

@@ -14,7 +14,7 @@ import { PublicPage } from "@/components/public/public-page";
 import { PublicViewTracker } from "@/components/public/public-view-tracker";
 import { type LibraryLessonRoute } from "@/data/catalog/resolve-catalog-route";
 import { getLessonUrls } from "@/lib/public/public-canonical";
-import { getChapterHref, getLessonHref } from "@/lib/public/public-hrefs";
+import { getChapterHref, getLessonHref, getOpenHref } from "@/lib/public/public-hrefs";
 import { getLevelLabels, getTotalDurationLabel } from "@/lib/public/public-labels";
 import { type PublicLibraryLesson } from "@zoonk/core/library/lessons/get-public-library-lesson";
 import { getSubject } from "@zoonk/learn/_components/subject-label";
@@ -157,7 +157,7 @@ export async function LibraryLessonPage({
         />
       }
       ownStart
-      pathname={opening.origin}
+      pathname={getOpenHref({ href: opening.origin, isWritten: lesson.isWritten })}
       tone="sky"
     >
       <PublicViewTracker contentId={lesson.id} page="lesson" />
@@ -182,7 +182,13 @@ export async function LibraryLessonPage({
       <CatalogHero
         crumbs={[
           { href: getCourseHref(params), label: course.title },
-          { href: getChapterHref({ ...params, chapterSlug: chapter.slug }), label: chapter.title },
+          {
+            href: getOpenHref({
+              href: getChapterHref({ ...params, chapterSlug: chapter.slug }),
+              isWritten: chapter.isWritten,
+            }),
+            label: chapter.title,
+          },
         ]}
         // A question's own card says the rest, so its page only adds how long the lesson is.
         detail={screen?.kind === "choice" && duration}

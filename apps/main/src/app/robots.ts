@@ -1,6 +1,7 @@
 import { listSitemapCourses } from "@/data/sitemaps/courses";
 import { type SitemapResource, getSitemapPageIds } from "@/data/sitemaps/sitemap-page-ids";
 import { getCourseVariantRules } from "@/lib/metadata/course-variant-robots";
+import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { reportFailure } from "@zoonk/utils/logger";
 import { SITE_URL } from "@zoonk/utils/url";
 import { type MetadataRoute } from "next";
@@ -14,10 +15,15 @@ function getSitemapUrls(resource: SitemapResource): string[] {
   );
 }
 
+/** Each language's address written out, since some crawlers don't read `/*`. */
+function inEveryLanguage(path: string): string[] {
+  return [path, ...SUPPORTED_LOCALES.map((locale) => `/${locale}${path}`)];
+}
+
 /**
  * Search engines only find the sitemap pages robots.txt names. The lesson player stays out of
- * crawls: public lesson pages hold the indexable part. A course's start page is `noindex` and
- * renders on every visit, so crawlers that follow its links anyway are told to skip it.
+ * crawls: public lesson pages hold the indexable part. What starts something (a course, a lesson
+ * nobody has asked for yet) is `noindex` and renders on every visit, so crawlers are told to skip it.
  */
 export default async function robots(): Promise<MetadataRoute.Robots> {
   const courses = await Promise.all(
@@ -28,12 +34,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
 
   const disallow = [
     "/auth/",
-    "/learn/",
-    "/*/learn/",
-    "/login",
-    "/*/login",
-    "/start/course/",
-    "/*/start/course/",
+    ...["/learn/", "/login", "/start/"].flatMap((path) => inEveryLanguage(path)),
     ...variants.disallow,
   ];
 

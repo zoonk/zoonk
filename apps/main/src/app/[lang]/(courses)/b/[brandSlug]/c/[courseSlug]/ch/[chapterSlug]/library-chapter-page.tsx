@@ -18,7 +18,7 @@ import { StartFreeNote } from "@/components/public/start-free-note";
 import { type LibraryChapterRoute } from "@/data/catalog/resolve-catalog-route";
 import { getLocalizedUrl } from "@/lib/metadata/localized-url";
 import { getChapterUrls } from "@/lib/public/public-canonical";
-import { getChapterHref, getLessonHref } from "@/lib/public/public-hrefs";
+import { getChapterHref, getLessonHref, getOpenHref } from "@/lib/public/public-hrefs";
 import { breadcrumbJsonLd, itemListJsonLd } from "@/lib/public/structured-data";
 import { getSubject } from "@zoonk/learn/_components/subject-label";
 import { getCourseHref } from "@zoonk/learner-web/data/courses/course-href";
@@ -105,7 +105,10 @@ export async function LibraryChapterPage({
         />
       }
       ownStart
-      pathname={getChapterHref({ ...params, chapterSlug: chapter.slug })}
+      pathname={getOpenHref({
+        href: getChapterHref({ ...params, chapterSlug: chapter.slug }),
+        isWritten: chapter.isWritten,
+      })}
       tone={tone}
     >
       <PublicViewTracker contentId={chapter.id} page="chapter" />
@@ -113,17 +116,19 @@ export async function LibraryChapterPage({
       <JsonLd
         items={[
           itemListJsonLd({
-            items: chapter.lessons.map((lesson) => ({
-              name: lesson.title,
-              url: getLocalizedUrl({
-                href: getLessonHref({
-                  ...params,
-                  chapterSlug: chapter.slug,
-                  lessonSlug: lesson.slug,
+            items: chapter.lessons
+              .filter((lesson) => lesson.isWritten)
+              .map((lesson) => ({
+                name: lesson.title,
+                url: getLocalizedUrl({
+                  href: getLessonHref({
+                    ...params,
+                    chapterSlug: chapter.slug,
+                    lessonSlug: lesson.slug,
+                  }),
+                  language: course.language,
                 }),
-                language: course.language,
-              }),
-            })),
+              })),
             name: chapter.title,
             url: urls.canonical,
           }),

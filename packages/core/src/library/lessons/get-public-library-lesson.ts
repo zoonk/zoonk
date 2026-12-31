@@ -8,6 +8,7 @@ import { isSecondTakeIdentityKey } from "../second-takes/second-take-identity";
 import { type PublicFirstScreen, toPublicFirstScreen } from "./_utils/public-first-screen";
 import { readLessonMap } from "./lesson-map";
 import { CURRENT_STEPS } from "./lesson-versions";
+import { isLessonWritten } from "./written-lesson";
 
 async function getCachedPublicLessons(lessonIds: string[]) {
   "use cache";
@@ -44,17 +45,19 @@ type CachedLesson = Awaited<ReturnType<typeof getCachedPublicLessons>>[number];
 
 function toPublicLesson(lesson: CachedLesson) {
   const [firstStep] = lesson.steps;
-  const isWritten = lesson.contentStatus === "completed" && firstStep !== undefined;
+  const isWritten = isLessonWritten(lesson);
 
-  const firstScreen: PublicFirstScreen | null = isWritten
-    ? toPublicFirstScreen({ ...firstStep, language: lesson.language })
-    : null;
+  const firstScreen: PublicFirstScreen | null =
+    isWritten && firstStep
+      ? toPublicFirstScreen({ ...firstStep, language: lesson.language })
+      : null;
 
   return {
     description: lesson.description,
     firstScreen,
     id: lesson.id,
     identityKey: lesson.identityKey,
+    isWritten,
     language: lesson.language,
     slug: lesson.slug,
     summary: readLessonMap(lesson.summary),

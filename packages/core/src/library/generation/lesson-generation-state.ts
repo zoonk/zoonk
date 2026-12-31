@@ -3,6 +3,7 @@ import { type Lesson, type TransactionClient, db, matching, tables } from "@zoon
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { endLessonWriting } from "../../entitlements/_utils/release-unplayed-lessons";
+import { getLessonOutlineCacheTags } from "../chapters/chapter-cache-tags";
 import { CURRENT_STEPS } from "../lessons/lesson-versions";
 import { parseHeldBackDrafts } from "./held-back-drafts";
 
@@ -128,6 +129,8 @@ export async function completeLessonContent({
   lessonId: string;
   workflowRunId: string;
 }): Promise<boolean> {
+  const outlineTags = await getLessonOutlineCacheTags(lessonId);
+
   const { rowCount } = await db
     .update(tables.lessons)
     .set({ contentStatus: "completed" })
@@ -136,7 +139,7 @@ export async function completeLessonContent({
     );
 
   if (rowCount) {
-    revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
+    revalidateCourseContent([getLibraryLessonCacheTag(lessonId), ...outlineTags]);
     return true;
   }
 

@@ -3,6 +3,7 @@ import { asc, db } from "@zoonk/db";
 import { LESSON_LINK_COLUMNS } from "../../library/courses/course-chapters";
 import { findExamSkillGraph } from "../../library/curriculum/exam-skill-graph";
 import { getDefaultLessonMinutes } from "../../library/lessons/lesson-minutes";
+import { isLessonWritten } from "../../library/lessons/written-lesson";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 
 const MAX_LESSONS = 6;
@@ -13,6 +14,7 @@ export type ExamPageLesson = {
   chapterTitle: string;
   courseSlug: string;
   id: string;
+  isWritten: boolean;
   minutes: number;
   slug: string;
   title: string;
@@ -75,6 +77,7 @@ export async function listSubjectLessons(courseIds: readonly string[]): Promise<
               chapterTitle: chapter.title,
               courseSlug: course.slug,
               id: lesson.id,
+              isWritten: isLessonWritten(lesson),
               minutes: getDefaultLessonMinutes(lesson),
               slug: lesson.slug,
               title: lesson.title,

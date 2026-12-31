@@ -7,12 +7,13 @@ import { isSitemapPage } from "./sitemap-page-ids";
 import { getSitemapPageRowIds, warnIfSitemapPageIsFull } from "./sitemap-pages";
 
 /**
- * A shared lesson is listed once, at its home placement, which is also its canonical URL. A skill's
- * quick lesson isn't listed: no chapter lists it.
+ * A written lesson is listed once, at its home placement, which is also its canonical URL; one
+ * that's only a name has no page to find. A skill's quick lesson isn't listed: no chapter lists it.
  */
 async function getSitemapLibraryLessonWhere() {
   return {
     NOT: QUICK_LESSON_KEY_WHERE,
+    contentStatus: "completed" as const,
     homeChapter: { homeCourse: await getSitemapCourseWhere(), visibility: "public" as const },
     visibility: "public" as const,
   };

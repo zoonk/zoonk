@@ -1,5 +1,5 @@
 import { type LibraryOutline } from "@/data/catalog/resolve-catalog-route";
-import { getChapterHref, getLessonHref } from "@/lib/public/public-hrefs";
+import { getChapterHref, getLessonHref, getOpenHref } from "@/lib/public/public-hrefs";
 import { getLevelLabels } from "@/lib/public/public-labels";
 import { listCourseLevels } from "@zoonk/core/library/courses/course-levels";
 import { type CourseFormat, type CourseLevel } from "@zoonk/db/enums";
@@ -51,7 +51,12 @@ async function ChapterRow({
         tone={tone}
       />
       <h3 className="st-chapter-name">
-        <Link href={getChapterHref({ ...params, chapterSlug: chapter.slug })}>
+        <Link
+          href={getOpenHref({
+            href: getChapterHref({ ...params, chapterSlug: chapter.slug }),
+            isWritten: chapter.isWritten,
+          })}
+        >
           {chapter.title}
           <OutlineChapterHere chapterId={chapter.id} courseId={courseId} />
         </Link>
@@ -69,10 +74,13 @@ async function ChapterRow({
             {chapter.lessons.map((lesson) => (
               <li key={lesson.id}>
                 <Link
-                  href={getLessonHref({
-                    ...params,
-                    chapterSlug: chapter.slug,
-                    lessonSlug: lesson.slug,
+                  href={getOpenHref({
+                    href: getLessonHref({
+                      ...params,
+                      chapterSlug: chapter.slug,
+                      lessonSlug: lesson.slug,
+                    }),
+                    isWritten: lesson.isWritten,
                   })}
                 >
                   {lesson.title}
