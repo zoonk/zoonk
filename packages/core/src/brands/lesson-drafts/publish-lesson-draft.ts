@@ -1,6 +1,8 @@
 import "server-only";
 import { db, eq, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { brandTeamTag } from "../../cache/tags";
 import { contentFixChangesSchema } from "../../content-fixes/contract";
 import { type BrandActor, getBrandActor } from "../_utils/brand-actor";
 import { type PublishAnswer, toPublishAnswer } from "../changes/publish-answer";
@@ -79,6 +81,18 @@ async function moveOnto({ draft, id, live }: SavedDraft, lesson: PageLesson): Pr
   }
 }
 
+/** For a draft that says what's live, such as with one more space. What a colleague wrote in it since stays. */
+async function clearDraft(
+  { organizationId }: BrandActor,
+  { id, updatedAt }: SavedDraft,
+): Promise<void> {
+  await db
+    .delete(tables.brandLessonDrafts)
+    .where(matching.brandLessonDrafts({ id, updatedAt: { eq: updatedAt } }));
+
+  revalidateCacheTags([brandTeamTag(organizationId)]);
+}
+
 async function publish(
   { organizationId }: BrandActor,
   { changes, saved }: { changes: readonly object[]; saved: SavedDraft },
@@ -124,6 +138,12 @@ async function publishEdits(
   }
 
   const changes = toLessonEdits({ draft, lesson });
+
+  if (changes.length === 0) {
+    await clearDraft(actor, saved);
+    return { lessonId: lesson.id, status: "published" };
+  }
+
   return { ...(await publish(actor, { changes, saved })), lessonId: lesson.id };
 }
 

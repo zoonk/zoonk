@@ -65,7 +65,7 @@ const press = ({ draft, id, organizationId }: Place) =>
 async function published(made: Place) {
   const answer = await press(made);
 
-  if (answer.status !== "published" || !answer.lessonId) {
+  if (answer.status !== "published" || !("batchId" in answer) || !answer.lessonId) {
     throw new Error(`Expected a lesson, got ${JSON.stringify(answer)}`);
   }
 
@@ -209,6 +209,23 @@ describe(publishLessonDraft, () => {
     await expect(readDraft({ id: lessonId, organizationId })).resolves.toStrictEqual(draft);
 
     await undoBrandChanges({ input: { batchId }, organizationId });
+
+    await expect(readDraft({ id: lessonId, organizationId })).resolves.toStrictEqual(live);
+  });
+
+  it("has nothing left to publish once a draft says what's live, however it was typed", async () => {
+    const made = await madeLesson();
+    const { organizationId } = made;
+    const { lessonId } = await published(made);
+    const live = await readDraft({ id: lessonId, organizationId });
+    const draft: LessonDraft = { ...live, title: `${live.title} ` };
+
+    await saveLessonDraft({ input: { draft, id: lessonId, was: live }, organizationId });
+
+    await expect(press({ draft, id: lessonId, organizationId })).resolves.toStrictEqual({
+      lessonId,
+      status: "published",
+    });
 
     await expect(readDraft({ id: lessonId, organizationId })).resolves.toStrictEqual(live);
   });

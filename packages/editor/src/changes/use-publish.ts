@@ -152,7 +152,7 @@ export function usePublish(actions: ChangeActions) {
       if (message) {
         showSuccessToast(
           message,
-          isForGood
+          isForGood || !("batchId" in answer)
             ? undefined
             : { label: t("Undo"), onClick: () => undo({ batchId: answer.batchId }, onUndone) },
         );
