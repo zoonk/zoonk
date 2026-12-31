@@ -36,6 +36,17 @@ export async function findChaptersOwingCovers(lessonIds: readonly string[]): Pro
   return [...new Set(rows.map((row) => row.chapterId))];
 }
 
+/** What's owed of one course, which a company's gets as soon as its lessons are named. */
+export async function findCourseChaptersOwingCovers(courseId: string): Promise<string[]> {
+  const placed = await db.query.chapterLessons.findMany({
+    columns: { lessonId: true },
+    orderBy: { lessonId: "asc" },
+    where: { chapter: { courses: { courseId } } },
+  });
+
+  return findChaptersOwingCovers(placed.map(({ lessonId }) => lessonId));
+}
+
 /** Its description and its drawing show until the cover is written again. */
 export async function dropLessonCover(tx: TransactionClient, lessonId: string): Promise<void> {
   await tx.execute<never>(sql`

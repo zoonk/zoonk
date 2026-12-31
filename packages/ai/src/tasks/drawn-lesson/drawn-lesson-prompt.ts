@@ -1,4 +1,5 @@
 import { type ChapterLesson, formatChapterLessons } from "../_utils/chapter-lessons";
+import { type HouseWords, formatHouseWords, hasHouseWords } from "../_utils/house-words";
 import { type LessonExam, formatLessonExams } from "../_utils/lesson-exams";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
@@ -17,6 +18,8 @@ export type LessonBrief = {
   exams?: readonly LessonExam[];
   facts: readonly string[];
   goal: string;
+  /** How the company the learner works at talks. */
+  houseWords?: HouseWords;
   language: string;
   learner: string;
   level: CourseLevel;
@@ -65,6 +68,7 @@ export function formatBrief({
   exams = [],
   facts,
   goal,
+  houseWords,
   language,
   learner,
   level,
@@ -80,6 +84,7 @@ export function formatBrief({
     `GOAL: ${goal}`,
     `FACTS:\n${toBulletList(facts, MOST_FACTS)}`,
     ...(needs.length > 0 ? [`NEEDS:\n${toBulletList(needs, needs.length)}`] : []),
+    ...(hasHouseWords(houseWords) ? [formatHouseWords(houseWords).trimEnd()] : []),
     `CHAPTER_LESSONS: ${formatChapterLessons([...(chapterLessons ?? [])])}`,
     ...(exams.length > 0 ? [formatLessonExams(exams)] : []),
   ].join("\n");

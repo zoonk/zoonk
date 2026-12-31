@@ -132,7 +132,7 @@ export type SeedCourse = {
   languages: readonly SeedLanguage[];
   targetLanguage?: string;
   chapters: readonly SeedChapter[];
-  covers: SeedCovers | null;
+  covers: SeedCovers;
   explanations?: readonly SeedLesson[];
   skills: readonly SeedSkill[];
   items: readonly SeedItem[];

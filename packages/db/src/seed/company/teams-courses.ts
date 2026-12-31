@@ -4,11 +4,14 @@ import { outlineLesson, skill, withPractice } from "../library/content";
 import { libraryIds } from "../library/library-ids";
 import { type SeedCourse } from "../library/types";
 import { writeLibraryCourse } from "../library/write-course";
+import { writeLessonPictures } from "../library/write-lesson-pictures";
 
 type Taught = Parameters<typeof withPractice>[1] & {
   /** What they can do after it. */
   does: Localized;
   key: string;
+  /** Its name in the pictures every lesson is offered. */
+  picture: string;
   title: Localized;
 };
 
@@ -24,8 +27,9 @@ function ownCourse({
   lessons: readonly Taught[];
   title: Localized;
 }): SeedCourse {
-  const written = lessons.map(({ does, key: lesson, title: name, ...practice }) =>
-    withPractice(outlineLesson(lesson, { description: does, title: name }, [lesson]), practice),
+  const written = lessons.map(
+    ({ does, key: lesson, picture: _picture, title: name, ...practice }) =>
+      withPractice(outlineLesson(lesson, { description: does, title: name }, [lesson]), practice),
   );
 
   return {
@@ -40,8 +44,12 @@ function ownCourse({
         title,
       },
     ],
-    // Teams draws its lessons as a list.
-    covers: null,
+    covers: Object.fromEntries(
+      lessons.map(({ does, key: lesson, picture, title: name }) => [
+        lesson,
+        { line: does, picture, setTitle: name },
+      ]),
+    ),
     description: title,
     format: "core",
     items: [],
@@ -68,6 +76,7 @@ const answering = ownCourse({
         "A customer asks where a lamp is. **“It’s with you on Thursday”** answers. A paragraph about how busy we are doesn’t.",
       ),
       key: "answer-first",
+      picture: "speech bubble",
       question: en("“Where’s my sofa?” What do you write first?"),
       reason: en("It says what you know and gives a day to count on."),
       takeaway: en("The answer goes first, with a day in it."),
@@ -82,6 +91,7 @@ const answering = ownCourse({
         "You don’t know why a delivery stopped. You don’t need to: you need to say **who you’ll ask and when you’ll be back**.",
       ),
       key: "keep-them",
+      picture: "clock",
       question: en("You don’t know why a delivery stopped. What do you say?"),
       reason: en("They know what happens next, and that it’s you who does it."),
       takeaway: en("Say who you’ll ask, and by when you’ll be back."),
@@ -104,6 +114,7 @@ const refunds = ownCourse({
         "Count from the delivery, not from the order. **Up to day 30:** money back. **Up to day 90:** store credit. **After that:** we repair it.",
       ),
       key: "the-day-decides",
+      picture: "delivery truck",
       question: en("Marta’s lamp arrived 41 days ago. It works, she just doesn’t like it."),
       reason: en("Day 41 is past the first month, and well inside the 90 days."),
       takeaway: en("The delivery day tells you what to offer."),
@@ -118,6 +129,7 @@ const refunds = ownCourse({
         "Two true answers: “it’s too late for a refund” and **“I can give you the full price in credit”**. Only one of them keeps a customer.",
       ),
       key: "say-what-you-can",
+      picture: "gift card",
       question: en("How do you start your answer to Marta?"),
       reason: en("It’s the same rule, told from the side that helps her."),
       takeaway: en("Say what you can do before what you can’t."),
@@ -130,6 +142,7 @@ const refunds = ownCourse({
       does: en("Pick the right offer for any day."),
       example: en("One last question, on what we do every week."),
       key: "refunds-check",
+      picture: "wrench",
       question: en("A chair’s leg came loose 200 days after the delivery. What do you offer?"),
       reason: en("After day 90 we repair, for two years."),
       takeaway: en("Money, credit, repair: in that order, by the day."),
@@ -150,6 +163,7 @@ const lifting = ownCourse({
       does: en("Know what nobody lifts alone."),
       example: en("Over **50 pounds**, or longer than you are: two people, always."),
       key: "two-people",
+      picture: "sofa",
       question: en("A 70-pound sofa has to go to the van, ten steps away. What do you do?"),
       reason: en("Weight decides, not distance."),
       takeaway: en("Over 50 pounds, two people."),
@@ -162,6 +176,7 @@ const lifting = ownCourse({
       does: en("Turn with a load without turning your back."),
       example: en("Knees bent, load close, and **your feet turn before you do**."),
       key: "turn-with-your-feet",
+      picture: "running shoe",
       question: en("You’re holding a box and have to turn to the shelf. What moves first?"),
       reason: en("Your back stays straight the whole way."),
       takeaway: en("Turn with your feet."),
@@ -184,6 +199,7 @@ const confirming = ownCourse({
         "Quem desmarca sem outro dia quase nunca volta. **Ofereça dois horários** antes de dizer que tudo bem.",
       ),
       key: "dois-horarios",
+      picture: "calendar",
       question: pt("Dona Célia quer desmarcar a consulta de terça. O que você responde?"),
       reason: pt("Dois horários são fáceis de escolher, e ela sai com um deles."),
       takeaway: pt("Antes de desmarcar, ofereça dois horários."),
@@ -198,6 +214,7 @@ const confirming = ownCourse({
         "Muita gente diz que é o horário, e é **medo ou dinheiro**. Uma pergunta calma mostra qual.",
       ),
       key: "o-motivo",
+      picture: "speech bubble",
       question: pt("Ela diz que “está corrido” pela terceira vez. O que você pergunta?"),
       reason: pt("Ela pode dizer que tem medo, e aí dá para ajudar."),
       takeaway: pt("Pergunte uma vez, com calma, e escute."),
@@ -212,6 +229,7 @@ const confirming = ownCourse({
         "Uma mensagem curta **na véspera** dá tempo de chamar alguém da lista de espera.",
       ),
       key: "na-vespera",
+      picture: "smartphone",
       question: pt("Quando você manda a mensagem de confirmação?"),
       reason: pt("Ela ainda lembra no dia seguinte, e você ainda consegue encaixar alguém."),
       takeaway: pt("Confirme na véspera, pelo nome."),
@@ -234,6 +252,7 @@ const packing = ownCourse({
         "Glass breaks from its **corners**. Foam goes on all four first, then paper tape holds it. Tape never touches the glass.",
       ),
       key: "corners-first",
+      picture: "workbench",
       question: en("A glass table is out of its frame. What do you wrap first?"),
       reason: en("A corner takes the knock, so it gets the foam."),
       takeaway: en("Corners first, all four."),
@@ -248,6 +267,7 @@ const packing = ownCourse({
         "Glass travels **standing**, on its long side, tied to the wall in two places. Nothing leans on it.",
       ),
       key: "glass-travels-standing",
+      picture: "delivery van",
       question: en("Where does the glass top go in the van?"),
       reason: en("On its side, it holds its own weight."),
       takeaway: en("Glass stands, and nothing leans on it."),
@@ -262,6 +282,7 @@ const packing = ownCourse({
         "Before the box closes, take a **photo of each corner** and add them to the order. If it arrives broken, Support knows where.",
       ),
       key: "photo-before-closing",
+      picture: "camera",
       question: en("The table is wrapped. What do you do before closing the box?"),
       reason: en("The corners are what breaks, so they're what the photos show."),
       takeaway: en("Four photos, then close the box."),
@@ -273,10 +294,19 @@ const packing = ownCourse({
 
 const COURSES = { answering, confirming, lifting, packing, refunds };
 
+const COURSE_PICTURES = {
+  answering: "headphones",
+  confirming: "reception bell",
+  lifting: "toolbox",
+  packing: "dinner table",
+  refunds: "receipt",
+} as const satisfies Record<keyof typeof COURSES, string>;
+
 export type SeedTeamsCourse = keyof typeof COURSES;
 
 export type SeededTeamsCourse = {
   courseId: string;
+  iconId: string | null;
   language: SeedLanguage;
   lessons: { id: string; minutes: number }[];
   title: string;
@@ -289,17 +319,21 @@ export async function writeSeedTeamsCourse(
 ): Promise<SeededTeamsCourse> {
   const course = COURSES[key];
   const [language = "en"] = course.languages;
+  const picture = COURSE_PICTURES[key];
+
+  const pictureIds = await writeLessonPictures({ courses: [course], db, named: [picture] });
 
   await writeLibraryCourse({
     company: { isPrivate: true, organizationId },
     course,
     db,
     organizationId,
-    pictureIds: new Map(),
+    pictureIds,
   });
 
   return {
     courseId: libraryIds.course(course.key, language),
+    iconId: pictureIds.get(picture) ?? null,
     language,
     lessons: course.chapters.flatMap(({ lessons }) =>
       lessons.map((lesson) => ({

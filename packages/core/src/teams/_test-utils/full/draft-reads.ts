@@ -61,6 +61,16 @@ async function useOfficialText(world: TeamsWorld): Promise<{ trainingId: string 
   return changeBrief(world, () => ({ documentIds: [], words: "how we take things back" }));
 }
 
+/** Its lessons have names, and nobody said to write them yet. */
+async function onlyName(world: TeamsWorld): Promise<{ trainingId: string }> {
+  await db
+    .update(tables.lessons)
+    .set({ contentStatus: "pending" })
+    .where(eq(tables.lessons.id, world.draft.lessonId));
+
+  return changeBrief(world, () => ({ askedToWrite: null, namings: [new Date().toISOString()] }));
+}
+
 async function askColleague(world: TeamsWorld): Promise<{ trainingId: string }> {
   const { db: client, draft, people } = world;
 
@@ -126,5 +136,10 @@ const inOwnWorld = (input: FullRead["input"]): FullRead => ({ input, isOwnWorld:
 
 export const DRAFT_READS: Partial<Record<string, readonly FullRead[]>> = {
   seeProposal: [inOwnWorld(sendCourse)],
-  seeTraining: [inOwnWorld(askColleague), inOwnWorld(loseRule), inOwnWorld(useOfficialText)],
+  seeTraining: [
+    inOwnWorld(askColleague),
+    inOwnWorld(loseRule),
+    inOwnWorld(onlyName),
+    inOwnWorld(useOfficialText),
+  ],
 };

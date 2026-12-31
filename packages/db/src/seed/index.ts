@@ -22,6 +22,7 @@ import { SEEDED_COURSES_CREATED_AT, writeLibraryCourse } from "./library/write-c
 import { writeCourseFollowers } from "./library/write-course-followers";
 import { writeLessonPictures } from "./library/write-lesson-pictures";
 
+export { writeLessonPictures } from "./library/write-lesson-pictures";
 export { writeSeedCompany } from "./company/write-company";
 export {
   type SeedTeamsCourse,

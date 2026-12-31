@@ -147,12 +147,20 @@ async function writeForTeam({
   options: Pick<AnswerBrandProblemParams, "analytics" | "language" | "model">;
   prompt: Awaited<ReturnType<typeof loadAnswerPrompt>>;
 }) {
-  const rules = await listCourseRules(asked, courseId);
+  const [rules, houseWords, company] = await Promise.all([
+    listCourseRules(asked, courseId),
+    readHouseWords(asked.organizationId),
+    db.query.organizations.findFirst({
+      columns: { kind: true },
+      where: { id: asked.organizationId },
+    }),
+  ]);
 
   const written = await writeTeamPath({
     ...options,
     company: prompt.company,
-    houseWords: await readHouseWords(asked.organizationId),
+    drawn: company?.kind === "teams",
+    houseWords,
     need: prompt.problem,
     pages: prompt.pages,
     rules: rules.map(({ words }) => words),
