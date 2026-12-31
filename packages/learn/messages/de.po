@@ -6,6 +6,12 @@ msgstr ""
 "X-Generator: next-intl\n"
 "X-Message-Key: msgctxt\n"
 
+#. Read aloud after a lesson's title in today's list: a test showed the learner already knows it.
+#: src/_components/already-known-words.ts
+msgctxt "mDyVr-"
+msgid ", already known"
+msgstr ", schon bekannt"
+
 #: src/_components/answer-option.tsx
 msgctxt "akd-cv"
 msgid "Answer options"
@@ -1088,6 +1094,7 @@ msgstr "Vorherige Seite"
 #: src/_components/question-actions.tsx
 #: src/_components/verdict-bar.tsx
 #: src/onboarding/steps/date-step.tsx
+#: src/onboarding/steps/question-steps.tsx
 msgctxt "SSV3oa"
 msgid "I don’t know yet"
 msgstr "Ich weiß es noch nicht"
@@ -1122,6 +1129,12 @@ msgctxt "X-GQaA"
 msgid "Call, after Stage {number, number}"
 msgstr "Gespräch, nach Phase {number, number}"
 
+#. Read aloud for a stage still ahead on the line of a plan's numbered stages.
+#: src/_components/road-marks.tsx
+msgctxt "PGkxOB"
+msgid "Stage {number, number}, {title}"
+msgstr "Phase {number, number}, {title}"
+
 #. Read aloud for a finished stage on the line of a plan's numbered stages.
 #: src/_components/road-marks.tsx
 msgctxt "NbgomZ"
@@ -1133,12 +1146,6 @@ msgstr "Phase {number, number}, {title}, abgeschlossen"
 msgctxt "QVhEwS"
 msgid "Stage {number, number}, {title}, you are here"
 msgstr "Phase {number, number}, {title}, du bist hier"
-
-#. Read aloud for a stage still ahead on the line of a plan's numbered stages.
-#: src/_components/road-marks.tsx
-msgctxt "PGkxOB"
-msgid "Stage {number, number}, {title}"
-msgstr "Phase {number, number}, {title}"
 
 #: src/_components/road.tsx
 #: src/_components/week-days-row.tsx
@@ -1410,12 +1417,6 @@ msgstr "{count, plural, one {# Frage} other {# Fragen}}"
 msgctxt "x0QO1R"
 msgid "“Think you know it? Show me.”"
 msgstr "„Mal sehen, ob du’s weißt. Zeig’s mir.“"
-
-#. Read aloud after a lesson's title in today's list: a test showed the learner already knows it.
-#: src/_components/stop-row.tsx
-msgctxt "mDyVr-"
-msgid ", already known"
-msgstr ", schon bekannt"
 
 #. A chip on a mock exam: it has the real exam's questions, length and clock.
 #: src/_components/stop-row.tsx
@@ -2960,7 +2961,9 @@ msgctxt "cZn6U5"
 msgid "Chapter summary"
 msgstr "Kapitelzusammenfassung"
 
+#. Labels the topics an exam subject tests.
 #: src/chapter/chapter-screen.tsx
+#: src/syllabus/subject-more.tsx
 msgctxt "kc79d3"
 msgid "Topics"
 msgstr "Themen"
@@ -3506,11 +3509,11 @@ msgctxt "D-4lxw"
 msgid "Starting another goal needs a subscription"
 msgstr "Zum Starten eines weiteren Ziels brauchst du ein Abo"
 
-#. Describes when essay practice comes in the learner's plan.
+#. On a card that opens an exam's written test: the learner can write an answer to it whenever they want.
 #: src/conversation/tutor-feature-offers.tsx
-msgctxt "zVDbmM"
-msgid "Practiced in the final weeks before the exam, each draft graded."
-msgstr "Aufsatzübungen in den letzten Wochen vor der Prüfung. Jeder Entwurf wird bewertet."
+msgctxt "av-qNp"
+msgid "Write one any time, each draft graded."
+msgstr "Schreib jederzeit einen Aufsatz; jeder Entwurf wird bewertet."
 
 #. Describes how often essay practice comes in the learner's plan.
 #: src/conversation/tutor-feature-offers.tsx
@@ -4204,7 +4207,6 @@ msgid "New mock exam"
 msgstr "Neue Probeprüfung"
 
 #: src/exam/exam-screen.tsx
-#: src/stages/stages-menu.tsx
 msgctxt "rCzOGM"
 msgid "About the exam"
 msgstr "Über die Prüfung"
@@ -4980,6 +4982,12 @@ msgctxt "YYrJ_0"
 msgid "We couldn’t open the next step. Try again."
 msgstr "Wir konnten den nächsten Schritt nicht öffnen. Versuch es noch einmal."
 
+#. Button beside Start on a lesson whose whole topic the learner has already shown they know: it takes all the topic's lessons off their plan.
+#: src/home/home-cover.tsx
+msgctxt "gjoo3m"
+msgid "Skip topic"
+msgstr "Thema überspringen"
+
 #: src/home/home-cover.tsx
 msgctxt "Gobi9-"
 msgid "Getting your next lessons ready…"
@@ -5090,6 +5098,12 @@ msgstr "Deine Fehler üben"
 msgctxt "bNTu-z"
 msgid "Back to Stage {number, number}"
 msgstr "Zurück zu Phase {number, number}"
+
+#: src/home/home-picked-stage.tsx
+#: src/stages/skipped-sheet.tsx
+msgctxt "j_N7U9"
+msgid "Add back"
+msgstr "Wieder aufnehmen"
 
 #. Over the first lesson of a plan still being made.
 #: src/home/home-preparing.tsx
@@ -7470,11 +7484,6 @@ msgctxt "S5KIez"
 msgid "Change your plan"
 msgstr "Deinen Plan ändern"
 
-#: src/missions/onboarding-mission-words.tsx
-msgctxt "svZf3i"
-msgid "Write an essay"
-msgstr "Einen Aufsatz schreiben"
-
 #. The learner preparing themselves for an exam.
 #: src/missions/onboarding-mission-words.tsx
 #: src/onboarding/entry/material-intent.tsx
@@ -8512,12 +8521,12 @@ msgctxt "U5RRFl"
 msgid "Up from {before}"
 msgstr "Gestiegen von {before}"
 
-#. The exam preparation readout. {percent} is like "14%".
+#. How ready the learner is for their exam, in the words of "Your preparation". {percent} is like "14%".
 #: src/mock/mock-result-preparation.tsx
 #: src/syllabus/subject-readouts.tsx
-msgctxt "e6gkxX"
-msgid "{percent} study progress"
-msgstr "Lernfortschritt: {percent}"
+msgctxt "QlCPhj"
+msgid "{percent} prepared"
+msgstr "Zu {percent} vorbereitet"
 
 #: src/mock/mock-result-score.tsx
 msgctxt "P0PLlQ"
@@ -9769,10 +9778,9 @@ msgid "This tells me where your lessons should start."
 msgstr "Daran erkenne ich, wo deine Lektionen anfangen sollen."
 
 #: src/onboarding/steps/question-steps.tsx
-#: src/onboarding/use-step-label.ts
-msgctxt "m-5-7M"
-msgid "Your target"
-msgstr "Dein Ziel"
+msgctxt "fNCdIV"
+msgid "This tells me what your plan should aim for."
+msgstr "Daran erkenne ich, worauf dein Plan hinarbeiten soll."
 
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "baXBse"
@@ -9785,10 +9793,9 @@ msgid "Which course and score are you aiming for?"
 msgstr "Welchen Studiengang und welchen Score strebst du an?"
 
 #: src/onboarding/steps/question-steps.tsx
-#: src/onboarding/understood/use-understood-rows.ts
-msgctxt "U6qGuO"
-msgid "Position"
-msgstr "Stelle"
+msgctxt "8-DHYl"
+msgid "Each position has its own exam, so I need yours to build your plan."
+msgstr "Für jede Stelle gibt es eine eigene Prüfung. Ich brauche deine, um deinen Plan zu erstellen."
 
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "y2y8ZK"
@@ -10129,6 +10136,11 @@ msgid "The role you want"
 msgstr "Deine Wunschrolle"
 
 #: src/onboarding/understood/use-understood-rows.ts
+msgctxt "U6qGuO"
+msgid "Position"
+msgstr "Stelle"
+
+#: src/onboarding/understood/use-understood-rows.ts
 msgctxt "AkCxS_"
 msgid "Reason"
 msgstr "Grund"
@@ -10145,9 +10157,16 @@ msgid "Your role"
 msgstr "Deine Rolle"
 
 #: src/onboarding/use-step-label.ts
+#: src/practice/practice-screen.tsx
+#: src/stages/stages-menu.tsx
 msgctxt "9HjIgh"
 msgid "Your exam"
 msgstr "Deine Prüfung"
+
+#: src/onboarding/use-step-label.ts
+msgctxt "m-5-7M"
+msgid "Your target"
+msgstr "Dein Ziel"
 
 #: src/placement-test/placement-test-offers.tsx
 msgctxt "mvfEjE"
@@ -11070,24 +11089,24 @@ msgid "{skipped} {back}"
 msgstr "{skipped} {back}"
 
 #: src/plan/written-cadence.tsx
-msgctxt "fa16Cj"
-msgid "Writing practice half as often as recommended from now on."
-msgstr "Schreibübungen ab jetzt halb so oft wie empfohlen."
+msgctxt "dsxchF"
+msgid "Writing practice now and then from now on."
+msgstr "Künftig ab und zu Schreibübungen."
 
 #: src/plan/written-cadence.tsx
-msgctxt "NCZM_0"
-msgid "Writing practice only in the final weeks from now on."
-msgstr "Ab jetzt übst du Schreiben nur noch in den letzten Wochen."
+msgctxt "YrKy_6"
+msgid "Writing practice only close to the exam from now on."
+msgstr "Künftig Schreibübungen nur kurz vor der Prüfung."
 
 #: src/plan/written-cadence.tsx
-msgctxt "xdpnTA"
-msgid "Writing practice as often as recommended from now on."
-msgstr "Schreibübungen ab jetzt so oft wie empfohlen."
+msgctxt "tlozrQ"
+msgid "Writing practice more often from now on."
+msgstr "Künftig häufiger Schreibübungen."
 
 #: src/plan/written-cadence.tsx
-msgctxt "txpgZ5"
-msgid "Only the final weeks"
-msgstr "Nur in den letzten Wochen"
+msgctxt "3MCdup"
+msgid "Close to the exam"
+msgstr "Kurz vor der Prüfung"
 
 #: src/plan/written-cadence.tsx
 msgctxt "wheoaZ"
@@ -11098,11 +11117,6 @@ msgstr "{count, plural, one {Nach jeweils # Lektion} other {Nach jeweils # Lekti
 msgctxt "u6mbz4"
 msgid "When to practice writing"
 msgstr "Wann du Schreiben übst"
-
-#: src/plan/written-cadence.tsx
-msgctxt "MFdiEM"
-msgid "{count, plural, one {Every # lesson (recommended)} other {Every # lessons (recommended)}}"
-msgstr "{count, plural, one {Nach jeweils # Lektion (empfohlen)} other {Nach jeweils # Lektionen (empfohlen)}}"
 
 #: src/preparation/exam-score.tsx
 #: src/syllabus/subject-written-standing.tsx
@@ -13107,11 +13121,6 @@ msgctxt "planSkippedLessons"
 msgid "Skipped lessons"
 msgstr "Übersprungene Lektionen"
 
-#: src/stages/skipped-sheet.tsx
-msgctxt "j_N7U9"
-msgid "Add back"
-msgstr "Wieder aufnehmen"
-
 #. [stages-filter] The first choice over a plan's stages, before its subjects: the stages of every subject.
 #: src/stages/stage-filters.tsx
 msgctxt "allSubjectsStages"
@@ -13244,12 +13253,6 @@ msgctxt "skippedLessonsLabel"
 msgid "Skipped"
 msgstr "Übersprungen"
 
-#: src/syllabus/subject-aside.tsx
-#: src/syllabus/subject-written-standing.tsx
-msgctxt "z50pCl"
-msgid "Grading"
-msgstr "Bewertung"
-
 #: src/syllabus/subject-chapters.tsx
 msgctxt "JeoRv8"
 msgid "{count, plural, one {# chapter done} other {# chapters done}}"
@@ -13281,6 +13284,12 @@ msgstr "Was die Fragen behandeln"
 msgctxt "p-qIho"
 msgid "See all {count, number}"
 msgstr "Alle {count, number} ansehen"
+
+#. Labels an exam subject's questions that are answered in writing.
+#: src/syllabus/subject-more.tsx
+msgctxt "vyxb2C"
+msgid "Written questions"
+msgstr "Schriftliche Aufgaben"
 
 #: src/syllabus/subject-more.tsx
 msgctxt "GnLmWB"
@@ -13334,6 +13343,12 @@ msgstr "{correct, number} von {answered, number} richtig"
 msgctxt "BZdkSg"
 msgid "From your material"
 msgstr "Aus deinem Material"
+
+#. How many questions of an exam's written test are answered in writing, not by picking an option.
+#: src/syllabus/subject-screen.tsx
+msgctxt "tS321p"
+msgid "{count, plural, one {# written question} other {# written questions}}"
+msgstr "{count, plural, one {# schriftliche Aufgabe} other {# schriftliche Aufgaben}}"
 
 #: src/syllabus/subject-screen.tsx
 msgctxt "W40WkX"
@@ -13429,11 +13444,6 @@ msgctxt "gpLNCB"
 msgid "After feedback"
 msgstr "Nach dem Feedback"
 
-#: src/syllabus/subject-written-standing.tsx
-msgctxt "Dsi9ji"
-msgid "Your answers are graded by level. A points estimate isn’t available for this test yet."
-msgstr "Deine Antworten werden nach Level bewertet. Für diesen Test gibt es noch keine geschätzte Punktzahl."
-
 #. [citations] Opens where an exam's numbers come from, for someone who wants to check.
 #: src/syllabus/syllabus-notes.tsx
 #: src/syllabus/syllabus-section.tsx
@@ -13455,6 +13465,18 @@ msgstr "Bei {course} an {institution} werden {parts} stärker gewichtet. Dein Pl
 msgctxt "qCmEbu"
 msgid "{course} at {institution} counts every part of the exam the same. Weights from <link>{publisher}</link>."
 msgstr "Bei {course} an {institution} werden alle Teile der Prüfung gleich gewichtet. Gewichtung laut <link>{publisher}</link>."
+
+#. Read aloud on an exam's subject, after how much of the exam it's worth: how ready the learner is in it, as a percent.
+#: src/syllabus/syllabus-section.tsx
+msgctxt "7GQT3i"
+msgid "Your preparation: {share}"
+msgstr "Deine Vorbereitung: {share}"
+
+#. Title over an exam's subjects, each with a bar as long as the share of the exam it counts for.
+#: src/syllabus/syllabus-section.tsx
+msgctxt "FRqGeg"
+msgid "What each subject is worth"
+msgstr "Wie viel jedes Fach zählt"
 
 #. Why a module or a step on the path isn't in the learner's plan: they took the module out. Said on a plan that isn't for an exam, whose list is titled "Modules".
 #: src/syllabus/topic-note.tsx

@@ -76,9 +76,7 @@ async function listeningLearnerFixture(fightsDone = true) {
     db
       .update(tables.planItems)
       .set({ completedAt: daysAgo(4), status: "done" })
-      .where(
-        matching.planItems({ id: { in: fixture.planItems.slice(0, 2).map((item) => item.id) } }),
-      ),
+      .where(matching.planItems({ id: { in: fixture.planItems.map((item) => item.id) } })),
   ]);
 
   const heardId = heard?.id ?? "";

@@ -11,12 +11,12 @@ async function addToPlan(
   request: NextRequest,
   context: RouteContext<"/v1/goals/[goalId]/plan/additions">,
 ) {
-  const [{ key }, path] = await Promise.all([
+  const [addition, path] = await Promise.all([
     readBody(request, planAdditionSchema),
     readPathParams(context, goalPathParamsSchema),
   ]);
 
-  const result = await addBackToPlan({ goalId: path.goalId, key });
+  const result = await addBackToPlan({ ...addition, goalId: path.goalId });
 
   if (result.status === "conflict") {
     return planChangedWhileSaving();

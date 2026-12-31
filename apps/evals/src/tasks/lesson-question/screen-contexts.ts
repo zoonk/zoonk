@@ -167,20 +167,19 @@ export const ENEM_PLAN = {
   mocksInPlan: true,
   scope: { kind: "plan" },
   setup: {
-    areas: ["Matemática", "Linguagens", "Ciências da Natureza", "Ciências Humanas", "Redação"].map(
-      (name) => ({
-        focusPart: null,
-        focused: false,
-        name,
-        pastBasics: false,
-        reduced: false,
-        skipped: false,
-      }),
-    ),
+    areas: ["Matemática", "Linguagens", "Ciências da Natureza", "Ciências Humanas"].map((name) => ({
+      focusPart: null,
+      focused: false,
+      name,
+      pastBasics: false,
+      reduced: false,
+      skipped: false,
+    })),
     difficultyBias: "standard",
     ownLevel: "basic",
-    writtenCadence: "weekly",
-    writtenLessonsBetween: { biweekly: 30, weekly: 15 },
+    writtenCadence: "closeToExam",
+    writtenLessonsBetween: { allAlong: 15, halfAsOften: 30 },
+    writtenTests: [{ name: "Redação", skipped: false }],
   },
   stage: {
     chapters: [

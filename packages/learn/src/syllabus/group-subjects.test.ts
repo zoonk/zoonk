@@ -57,6 +57,16 @@ describe(groupSubjects, () => {
     ]);
   });
 
+  it("says a test of one subject once when it leads the list", () => {
+    const essay = subject("Essay", { group: "Essay" });
+    const law = subject("Law", { group: "Law" });
+
+    expect(keysOf(groupSubjects([essay, law], { modules: false }))).toStrictEqual([
+      [null, false, ["Essay"]],
+      ["Law", false, ["Law"]],
+    ]);
+  });
+
   it("lists subjects with no heading before the notice's named groups", () => {
     const groups = groupSubjects(
       [

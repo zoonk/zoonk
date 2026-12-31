@@ -27,11 +27,15 @@ const PICTURE_SIZE = 96;
 /** By the screen, which is the closest a picture can tell its shelf's room by. */
 const PICTURE_SIZES = "(width >= 35rem) 6rem, 2rem";
 
-/** One lesson of a stage: waiting as a line drawing, learned in color with a check. */
+/**
+ * One lesson of a stage: waiting as a line drawing, learned in color with a check. One the learner
+ * already knew stays a drawing, passed over.
+ */
 export function StageLesson({
   detail,
   done = false,
   kind = "lesson",
+  known = false,
   open,
   picture,
   title,
@@ -40,16 +44,20 @@ export function StageLesson({
   detail?: string;
   done?: boolean;
   kind?: LearnKind;
+  /** Done without being studied. */
+  known?: boolean;
   /** Left out, the row can't be pressed. */
   open?: StopOpen;
   picture: LessonIcon | null;
   title: string;
 }) {
+  const over = known ? "known" : "done";
+
   return (
     <PictureCard
       art={
         <StopPicture
-          drawn={!done}
+          drawn={!done || known}
           kind={kind}
           picture={picture}
           size={PICTURE_SIZE}
@@ -59,7 +67,7 @@ export function StageLesson({
       chevron={false}
       mark={detail && <ListRowTrailing>{detail}</ListRowTrailing>}
       open={open}
-      state={done ? "done" : "ready"}
+      state={done ? over : "ready"}
       title={title}
     />
   );

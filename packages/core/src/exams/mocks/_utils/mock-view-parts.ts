@@ -65,10 +65,12 @@ export async function loadMockAreas(owned: OwnedMock, known?: PlanAreas) {
 }
 
 async function loadOffers({
+  conditions,
   known,
   owned,
   result,
 }: {
+  conditions: MockConditions;
   known?: KnownMockReads;
   owned: OwnedMock;
   result: MockResult | null;
@@ -77,7 +79,13 @@ async function loadOffers({
 
   return ahead && !ahead.error
     ? ahead.data
-    : loadMockPlanOffers({ blueprint: owned.blueprint, goal: owned.goal, result });
+    : loadMockPlanOffers({
+        blueprint: owned.blueprint,
+        conditions,
+        finishedAt: owned.mock?.finishedAt ?? null,
+        goal: owned.goal,
+        result,
+      });
 }
 
 export async function loadFinished({
@@ -117,7 +125,7 @@ export async function loadFinished({
   const [review, offers, { grades, numericBlankItems, views: essays }, practice] =
     await Promise.all([
       loadMockReview({ areas, items: known?.items, mock: owned.mock, userId: owned.userId }),
-      loadOffers({ known, owned, result }),
+      loadOffers({ conditions, known, owned, result }),
       loadMockEssayViews({ areas, mock: owned.mock }),
       settled
         ? loadPracticeEntries({

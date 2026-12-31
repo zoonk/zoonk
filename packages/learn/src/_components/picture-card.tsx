@@ -6,11 +6,12 @@ import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ChevronRightIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { useAlreadyKnownWords } from "./already-known-words";
 import { type Ground, getGround } from "./ground";
 import { LessonPicture } from "./lesson-picture";
 import { ListRow, ListRowButton, ListRowContent, ListRowLink, ListRowTitle } from "./list-group";
 import { pictureColumns } from "./picture-columns";
-import { DoneMark } from "./status-mark";
+import { DoneMark, StatusMark } from "./status-mark";
 import { StepStartRow } from "./step-open-failed";
 import { type StopOpen } from "./stop-row";
 
@@ -188,20 +189,28 @@ function CardGround({ className, style }: { className?: string; style?: React.CS
   );
 }
 
-/** `waiting` isn't ready yet, and `making` is being made right now. */
-export type PictureState = "done" | "making" | "ready" | "waiting";
+/**
+ * `waiting` isn't ready yet, `making` is being made right now, and `known` is done without being
+ * studied.
+ */
+export type PictureState = "done" | "known" | "making" | "ready" | "waiting";
+
+function isOver(state: PictureState): boolean {
+  return state === "done" || state === "known";
+}
 
 function StateMark({ mark, state }: { mark?: React.ReactNode; state: PictureState }) {
   const t = useExtracted();
+  const alreadyKnown = useAlreadyKnownWords();
 
   if (state === "making") {
     return <Spinner aria-label={t("Getting ready…")} className="text-muted-foreground" />;
   }
 
-  return state === "done" ? (
+  return isOver(state) ? (
     <>
-      <DoneMark />
-      <span className="sr-only">{t("Done")}</span>
+      {state === "known" ? <StatusMark status="skipped" /> : <DoneMark />}
+      <span className="sr-only">{state === "known" ? alreadyKnown : t("Done")}</span>
     </>
   ) : (
     mark
@@ -210,7 +219,7 @@ function StateMark({ mark, state }: { mark?: React.ReactNode; state: PictureStat
 
 /**
  * One thing by its picture, with its name under it: what isn't ready is a line drawing, what's done
- * has a check and a quiet name.
+ * has a check and a quiet name. One already known stays a drawing, passed over.
  */
 export function PictureCard({
   art,
@@ -238,7 +247,7 @@ export function PictureCard({
   state?: PictureState;
   title: React.ReactNode;
 }) {
-  const hasMark = state === "done" || state === "making" || Boolean(mark);
+  const hasMark = isOver(state) || state === "making" || Boolean(mark);
   const hasChevron = chevron && open !== undefined;
 
   const end = (hasMark || hasChevron) && (
@@ -262,7 +271,7 @@ export function PictureCard({
           {art ?? (
             <LessonPicture
               className="text-muted-foreground size-full"
-              drawn={state === "making" || state === "waiting"}
+              drawn={state === "known" || state === "making" || state === "waiting"}
               picture={picture}
               size={PICTURE_SIZE}
             />
@@ -272,7 +281,7 @@ export function PictureCard({
           <ListRowTitle
             className={cn(
               "long-words wrap-anywhere",
-              state === "done" && "text-muted-foreground font-normal",
+              isOver(state) && "text-muted-foreground font-normal",
             )}
           >
             {title}

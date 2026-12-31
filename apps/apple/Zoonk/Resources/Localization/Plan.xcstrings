@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Close to the exam" : {
+      "comment" : "Written practice cadence"
+    },
     "Lessons studied" : {},
     "Lessons you already knew" : {},
     "Remembered" : {},
@@ -8,14 +11,20 @@
       "comment" : "[accuracy-rate] The share of answers that were correct."
     },
     "Trickster fights" : {},
+    "Writing practice more often from now on." : {
+      "comment" : "Says the written practice cadence changed"
+    },
+    "Writing practice now and then from now on." : {
+      "comment" : "Says the written practice cadence changed"
+    },
+    "Writing practice only close to the exam from now on." : {
+      "comment" : "Says the written practice cadence changed"
+    },
     "“%@”" : {
       "comment" : "One topic title in a list of topics affected by a plan change"
     },
     "**%@** done" : {
       "comment" : "How much of the plan is done, its share drawn large, like \"3% done\""
-    },
-    "**%@** study progress" : {
-      "comment" : "The exam preparation readout on the Plan, its share drawn large, like \"14% study progress\""
     },
     "**%lld** of **%lld** right" : {
       "comment" : "Beside a subject's preparation: how many of the questions the learner answered were right, like \"11 of 15 right\".",
@@ -879,9 +888,6 @@
         }
       }
     },
-    "About the exam" : {
-      "comment" : "Opens the exam's page"
-    },
     "Add %@ back to your plan?" : {
       "comment" : "Asks to bring subjects the learner took out back into the plan"
     },
@@ -1215,9 +1221,6 @@
     "Every %lld lessons" : {
       "comment" : "Written practice cadence"
     },
-    "Every %lld lessons (recommended)" : {
-      "comment" : "Written practice cadence, the one that improves writing the most"
-    },
     "Every lesson" : {
       "comment" : "Prerequisite option: all its lessons"
     },
@@ -1493,9 +1496,6 @@
       "comment" : "Prerequisite option: one short lesson"
     },
     "Only %@" : {},
-    "Only the final weeks" : {
-      "comment" : "Written practice cadence"
-    },
     "Optional" : {
       "comment" : "[plan-label] Labels an exam's optional study, such as its strategy, when the exam has no official guide"
     },
@@ -2030,15 +2030,6 @@
     "Writing" : {
       "comment" : "A language skill\nPractice activity"
     },
-    "Writing practice as often as recommended from now on." : {
-      "comment" : "Says the written practice cadence changed"
-    },
-    "Writing practice half as often as recommended from now on." : {
-      "comment" : "Says the written practice cadence changed"
-    },
-    "Writing practice only in the final weeks from now on." : {
-      "comment" : "Says the written practice cadence changed"
-    },
     "You are here" : {
       "comment" : "Spoken on the learner's current phase"
     },
@@ -2069,7 +2060,6 @@
     },
     "You’ve reached your limit." : {},
     "Your answers" : {},
-    "Your answers are graded by level. A points estimate isn’t available for this test yet." : {},
     "Your daily review is back." : {
       "comment" : "Says the day's review comes again"
     },
@@ -2247,7 +2237,45 @@
     "Easier chapters first?" : {
       "comment" : "Over the chapters from before where the learner started that a plan change brings back and puts first, for a learner who found lessons too hard"
     },
-    "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better." : {}
+    "What each subject is worth" : {
+      "comment" : "Title over an exam's subjects, each with a bar as long as the share of the exam it counts for."
+    },
+    "Your preparation: %@" : {
+      "comment" : "Read aloud on an exam's subject, after how much of the exam it's worth: how ready the learner is in it, as a percent."
+    },
+    "**%@** prepared" : {
+      "comment" : "How ready the learner is for their exam, in the words of \"Your preparation\", like \"14% prepared\""
+    },
+    "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better." : {},
+    "%lld written questions" : {
+      "comment" : "How many questions of an exam's written test are answered in writing, not by picking an option.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld written question"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld written questions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Topics" : {
+      "comment" : "Labels the topics an exam subject tests"
+    },
+    "Written questions" : {
+      "comment" : "Labels an exam subject's questions that are answered in writing"
+    }
   },
   "version" : "1.0"
 }
