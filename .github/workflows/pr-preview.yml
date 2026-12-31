@@ -1,5 +1,8 @@
 name: PR Preview
 
+# `pnpm preview` counts these titles to keep agents under their limit (scripts/deploy/preview-limit.mts).
+run-name: "${{ inputs.pr && format('Preview #{0}: {1}', inputs.pr, inputs.apps) || 'Remove the previews of closed PRs' }}"
+
 # Previews run on request (`pnpm preview [pr]`, or "Run workflow" in Actions), not on every push.
 # A schedule removes the previews of closed PRs, because no event covers every close: GitHub skips
 # `pull_request` on a PR with merge conflicts and blocks `pull_request_target` in public repositories.
@@ -9,6 +12,10 @@ on:
       pr:
         description: Pull request number, or empty to remove the previews of closed ones
         type: number
+      apps:
+        description: The apps to build, such as "api, main" or "blog"
+        default: api, main
+        type: string
   schedule:
     - cron: "23 */6 * * *"
 
@@ -43,6 +50,10 @@ jobs:
     timeout-minutes: 95
     env:
       PR_NUMBER: ${{ inputs.pr }}
+      PREVIEW_APPS: ${{ inputs.apps }}
+      # The blog is static and reads no database, so on its own it needs no database branch.
+      HAS_BLOG: ${{ contains(inputs.apps, 'blog') }}
+      HAS_OTHER_APPS: ${{ inputs.apps != 'blog' }}
       DEPLOY_TARGET: preview
       NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
       NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
@@ -54,11 +65,11 @@ jobs:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
     steps:
       # Secrets deploy this code, so only an open PR from this repository can be previewed.
-      - name: Read the pull request and the apps it changes
+      - name: Read the pull request
         run: |
-          IFS=$'\t' read -r state repo base sha ref < <(
+          IFS=$'\t' read -r state repo sha ref < <(
             gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" \
-              --jq '[.state, .head.repo.full_name, .base.sha, .head.sha, .head.ref] | @tsv'
+              --jq '[.state, .head.repo.full_name, .head.sha, .head.ref] | @tsv'
           )
 
           if [ "$state" != "open" ] || [ "$repo" != "$GITHUB_REPOSITORY" ]; then
@@ -68,20 +79,6 @@ jobs:
 
           echo "DEPLOY_SHA=$sha" >> "$GITHUB_ENV"
           echo "DEPLOY_REF=$ref" >> "$GITHUB_ENV"
-
-          # The blog is static and reads no database, so a PR that changes only the blog gets no
-          # database branch or other apps. GitHub lists at most 300 of a comparison's files, so a
-          # diff that reaches the cap previews both.
-          files=$(gh api "repos/$GITHUB_REPOSITORY/compare/$base...$sha" --jq '.files[].filename')
-          capped=$(( $(wc -l <<< "$files") >= 300 ))
-
-          if (( capped )) || grep -q '^apps/blog/' <<< "$files"; then
-            echo "PREVIEW_BLOG=true" >> "$GITHUB_ENV"
-          fi
-
-          if (( capped )) || grep -qv '^apps/blog/' <<< "$files"; then
-            echo "PREVIEW_DATABASE_APPS=true" >> "$GITHUB_ENV"
-          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ env.DEPLOY_SHA }}
@@ -98,22 +95,22 @@ jobs:
       - name: Confirm the PR is still open
         run: pnpm deploy check-preview
       - name: Share a signup secret only between this run's blog and API
-        if: env.PREVIEW_BLOG == 'true' && env.PREVIEW_DATABASE_APPS == 'true'
+        if: env.HAS_BLOG == 'true' && env.HAS_OTHER_APPS == 'true'
         id: signup
         run: |
           secret=$(openssl rand -hex 32)
           echo "::add-mask::$secret"
           echo "secret=$secret" >> "$GITHUB_OUTPUT"
       - name: Deploy the blog
-        if: env.PREVIEW_BLOG == 'true'
+        if: env.HAS_BLOG == 'true'
         env:
           NEWSLETTER_SIGNUP_SECRET: ${{ steps.signup.outputs.secret }}
         run: pnpm deploy blog-preview
       - name: Validate the preview database parent
-        if: env.PREVIEW_DATABASE_APPS == 'true'
+        if: env.HAS_OTHER_APPS == 'true'
         run: pnpm deploy:database
       - name: Create or reuse the PR database branch
-        if: env.PREVIEW_DATABASE_APPS == 'true'
+        if: env.HAS_OTHER_APPS == 'true'
         id: neon
         uses: neondatabase/create-branch-action@fb620d43d4c565abaf088b848a4e28e5c4ea4d9c # v6
         with:
@@ -125,13 +122,13 @@ jobs:
           role: ${{ env.NEON_ROLE }}
           suspend_timeout: 300
       - name: Migrate the PR database once
-        if: env.PREVIEW_DATABASE_APPS == 'true'
+        if: env.HAS_OTHER_APPS == 'true'
         env:
           DATABASE_URL: ${{ steps.neon.outputs.db_url_pooled }}
           DATABASE_URL_UNPOOLED: ${{ steps.neon.outputs.db_url }}
         run: pnpm --filter @zoonk/db db:deploy
-      - name: Deploy every database app at once against the same PR database
-        if: env.PREVIEW_DATABASE_APPS == 'true'
+      - name: Deploy the other apps at once against the same PR database
+        if: env.HAS_OTHER_APPS == 'true'
         env:
           DATABASE_URL: ${{ steps.neon.outputs.db_url_pooled }}
           DATABASE_URL_UNPOOLED: ${{ steps.neon.outputs.db_url }}
