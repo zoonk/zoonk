@@ -43,6 +43,7 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.scaffold.BeforeFold
+import com.zoonk.android.ui.scaffold.DETAIL_GAP
 import com.zoonk.android.ui.scaffold.DETAIL_PAGE_WIDTH
 import com.zoonk.android.ui.scaffold.pagePadding
 import kotlinx.coroutines.launch
@@ -117,7 +118,7 @@ internal fun SavedLessons(
                 item(key = "gone", contentType = "section") {
                     SectionHeader(
                         stringResource(R.string.savedlessons_no_longer_available),
-                        Modifier.padding(top = 24.dp, bottom = SECTION_TITLE_GAP),
+                        Modifier.padding(top = DETAIL_GAP, bottom = SECTION_TITLE_GAP),
                     )
                 }
                 itemsIndexed(gone, key = { _, lesson -> "gone-${lesson.lessonId}" }, contentType = { _, _ -> "gone" }) { index, lesson ->

@@ -63,6 +63,7 @@ import com.zoonk.android.ui.components.SECTION_TITLE_GAP
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.companyMarkSize
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.scaffold.PAGE_GAP
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.api.models.BrandSummary
 import com.zoonk.api.models.FollowedBrand
@@ -381,7 +382,7 @@ private val ROW_GAP = 8.dp
 private fun LazyGridScope.listTitle(
     key: String,
     @StringRes title: Int,
-) = wide(key) { SectionHeader(stringResource(title), Modifier.padding(top = 24.dp, bottom = SECTION_TITLE_GAP - ROW_GAP)) }
+) = wide(key) { SectionHeader(stringResource(title), Modifier.padding(top = PAGE_GAP, bottom = SECTION_TITLE_GAP - ROW_GAP)) }
 
 private fun <T> LazyGridScope.brandItems(
     brands: List<T>,

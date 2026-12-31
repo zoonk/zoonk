@@ -86,6 +86,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.BottomBar
+import com.zoonk.android.ui.scaffold.PAGE_GAP
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.api.models.LearnerSaying
@@ -613,7 +614,7 @@ internal fun ProfilePage(
                 ) {
                     Column(
                         Modifier.settingsColumn(),
-                        verticalArrangement = Arrangement.spacedBy(24.dp),
+                        verticalArrangement = Arrangement.spacedBy(PAGE_GAP),
                     ) {
                         content()
                     }

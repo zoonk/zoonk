@@ -70,6 +70,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.BottomBar
+import com.zoonk.android.ui.scaffold.DETAIL_GAP
 import com.zoonk.android.ui.scaffold.DETAIL_PAGE_WIDTH
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
@@ -547,7 +548,7 @@ internal fun SubjectTitle(
     val count = pluralStringResource(R.plurals.mindmaps_chapter_count, subject.count, subject.count)
     val open = subject.open
     if (open == null) {
-        SectionHeader(subject.name, Modifier.padding(top = 24.dp, bottom = SECTION_TITLE_GAP), detail = count)
+        SectionHeader(subject.name, Modifier.padding(top = DETAIL_GAP, bottom = SECTION_TITLE_GAP), detail = count)
     } else {
         ListRow(
             headline = { Text(subject.name, style = MaterialTheme.zoonkType.sectionTitle) },
