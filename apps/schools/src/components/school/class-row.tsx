@@ -1,4 +1,4 @@
-import { type Classes } from "@/components/classes/to-class-groups";
+import { type getClasses } from "@zoonk/core/schools/classes/get-classes";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
 import { LearnLink } from "@zoonk/learn/learn-link";
@@ -8,6 +8,8 @@ import { ClassCircle } from "../look/class-circle";
 
 /** Past so many, a school's grades narrow its classes first, so nobody reads sixty circles to find one. */
 const MOST_CLASSES = 20;
+
+export type Classes = Extract<Awaited<ReturnType<typeof getClasses>>, { data: unknown }>["data"];
 
 /** The class a list is about: the one asked for, or the school's first. */
 export function pickClass({ data, id }: { data: Classes; id: string | undefined }) {

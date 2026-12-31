@@ -1,18 +1,16 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { WaitingPage } from "@/components/app/waiting-page";
-import { ClassPage } from "@/components/class/class-page";
 import { SubjectTabs } from "@/components/class/subject-tabs";
 import { GradeSheet } from "@/components/marks/grade-sheet";
 import { getMarkedSubjects } from "@/lib/marked-subject";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getGradesPath, getPapersPath } from "@/lib/school-paths";
+import { getClassPath, getGradesPath } from "@/lib/school-paths";
 import { getClass } from "@zoonk/core/schools/day/get-day";
 import { getGrades, getSkillsToGrade } from "@zoonk/core/schools/marks/get-marks";
+import { readName } from "@zoonk/core/schools/places/read-name";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
-import { LearnLink } from "@zoonk/learn/learn-link";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { buttonVariants } from "@zoonk/ui/components/button";
-import { PrinterIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -58,29 +56,15 @@ async function Grades({ params, searchParams }: Props) {
       : [];
 
   return (
-    <ClassPage
-      action={
-        sheet.papers && (
-          <LearnLink
-            className={buttonVariants({ size: "lg", variant: "outline" })}
-            href={getPapersPath(classId)}
-          >
-            {sheet.papers === "print" ? (
-              <>
-                <PrinterIcon aria-hidden="true" data-icon="inline-start" />
-                {words?.reportCard ?? t("Print")}
-              </>
-            ) : (
-              t({
-                description: "Over what a class still misses before its school year can be closed.",
-                message: "Before the year closes",
-              })
-            )}
-          </LearnLink>
-        )
-      }
-      seen={seen}
-      tab="grades"
+    <PlaceChildPage
+      back={{
+        href: getClassPath(classId),
+        label: [
+          seen.name,
+          readName({ language, languages: seen.languages, name: subject.name }),
+        ].join(" · "),
+      }}
+      title={words?.marks ?? t({ description: "The marks students got.", message: "Grades" })}
     >
       {marked.length > 1 && (
         <SubjectTabs
@@ -92,6 +76,7 @@ async function Grades({ params, searchParams }: Props) {
       )}
       {words && sheet.students.length > 0 ? (
         <GradeSheet
+          firstPerson={typeof query.for === "string" ? query.for : undefined}
           firstTerm={typeof query.term === "string" ? query.term : undefined}
           key={subject.id}
           packed={sheet}
@@ -101,7 +86,7 @@ async function Grades({ params, searchParams }: Props) {
       ) : (
         <p className="text-muted-foreground text-sm">{t("No students yet")}</p>
       )}
-    </ClassPage>
+    </PlaceChildPage>
   );
 }
 

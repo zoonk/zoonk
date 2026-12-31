@@ -15,7 +15,7 @@ const DOT_INSIDE = /[.\u3002\uFF0E\uFF61]+(?=\S)/gu;
  * A name somebody typed, of a person or a school, for an email that may reach whoever never heard of either. Mail
  * apps turn an address into a link by themselves, so none is left in it: "St.Mary" reads "St. Mary".
  */
-function showTyped(name: string): string {
+export function showTyped(name: string): string {
   const plain = name.replaceAll(/\s+/gu, " ").replaceAll("://", " ").replaceAll(DOT_INSIDE, "$& ");
   const [end] = [...letters.segment(plain)].slice(LONGEST_NAME);
   return end ? `${plain.slice(0, end.index)}…` : plain;

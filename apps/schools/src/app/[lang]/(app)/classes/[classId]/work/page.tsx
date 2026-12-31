@@ -1,65 +1,115 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { WaitingPage } from "@/components/app/waiting-page";
-import { ClassPage } from "@/components/class/class-page";
-import { ClassWorkList } from "@/components/work/class-work-list";
+import { SubjectPicture } from "@/components/look/picture";
+import { SubjectRow } from "@/components/look/subject-row";
+import { ClassWorkList, NothingGiven } from "@/components/work/class-work-list";
+import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getClassStagesPath, getClassWorkPath } from "@/lib/school-paths";
-import { getClass } from "@zoonk/core/schools/day/get-day";
-import { getClassWork } from "@zoonk/core/schools/work/get-class-work";
-import { getClassStages } from "@zoonk/core/schools/writing/get-writing";
-import { ListGroup, ListRowIconLink } from "@zoonk/learn/_components/list-group";
-import { PenLineIcon } from "lucide-react";
+import { getClassPath, getClassWorkPath, getGivePath } from "@/lib/school-paths";
+import { readName } from "@zoonk/core/schools/places/read-name";
+import { type ClassWork, getClassWork } from "@zoonk/core/schools/work/get-class-work";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { LearnLink } from "@zoonk/learn/learn-link";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { buttonVariants } from "@zoonk/ui/components/button";
+import { PlusIcon } from "lucide-react";
 import { type Metadata } from "next";
+import { useExtracted } from "next-intl";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/classes/[classId]/work">;
 
+/** More than a screen of cards, so a class with several subjects shows one at a time. */
+const MANY = 12;
+
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
 
   return {
-    title: t({
-      description: "[class-work] What a class was given to do.",
-      id: "classWork",
-      message: "Work",
-    }),
+    title: t({ description: "Everything a class was given to do.", message: "Their work" }),
   };
 }
 
-async function Work({ params }: Props) {
-  const { classId } = await params;
+/** The subjects something was given in, and all of them first. */
+function WorkSubjects({
+  classId,
+  current,
+  given: { languages, subjects, work },
+}: {
+  classId: string;
+  current: string | null;
+  given: ClassWork;
+}) {
+  const t = useExtracted();
+  const language = useAppLocale();
 
-  const [t, seen, given, stages] = await Promise.all([
-    getExtracted(),
-    getClass({ classId }),
-    getClassWork({ classId }),
-    getClassStages({ classId }),
-  ]);
+  return (
+    <SubjectRow
+      current={current}
+      label={t("Subjects")}
+      subjects={subjects
+        .filter(({ id }) => work.some(({ classSubjectId }) => classSubjectId === id))
+        .map(({ id, key, name }) => ({
+          href: getClassWorkPath(classId, id === current ? undefined : id),
+          id,
+          name: readName({ language, languages, name }),
+          picture: <SubjectPicture languages={languages} subjectKey={key} />,
+        }))}
+    />
+  );
+}
 
-  if (seen.status === "signedOut") {
+async function Work({ params, searchParams }: Props) {
+  const [t, { classId }, query] = await Promise.all([getExtracted(), params, searchParams]);
+  const answer = await getClassWork({ classId });
+
+  if (answer.status === "signedOut") {
     return <SignInGate next={getClassWorkPath(classId)} />;
   }
 
-  const { languages, subjects, today, work } = readyOrMissing(given);
+  const given = readyOrMissing(answer);
+  const { className, hasLessons, mayGive, subjects, today, work } = given;
+  const isLong = work.length > MANY && subjects.length > 1;
+  const asked = isLong ? readId(query.subject) : undefined;
+  const current = subjects.find(({ id }) => id === asked)?.id ?? null;
 
   return (
-    <ClassPage seen={readyOrMissing(seen)} tab="work">
-      {stages.status === "ready" && stages.data && (
-        <ListGroup>
-          <ListRowIconLink
-            href={getClassStagesPath(classId)}
-            icon={<PenLineIcon aria-hidden="true" />}
-            title={t({
-              description:
-                "Opens how each child of a class writes, while they learn to: what stage each one is at.",
-              message: "How they write",
-            })}
-          />
-        </ListGroup>
+    <PlaceChildPage
+      action={
+        mayGive &&
+        work.length > 0 && (
+          <LearnLink
+            className={buttonVariants({ size: "lg" })}
+            href={getGivePath({ classId, subjectId: current ?? undefined })}
+          >
+            <PlusIcon aria-hidden="true" data-icon="inline-start" />
+            {hasLessons
+              ? t({
+                  description: "[button] A teacher gives a class something to do.",
+                  message: "Give work",
+                })
+              : t("New test")}
+          </LearnLink>
+        )
+      }
+      back={{ href: getClassPath(classId), label: className }}
+      title={
+        hasLessons
+          ? t({ description: "Everything a class was given to do.", message: "Their work" })
+          : t("Tests")
+      }
+    >
+      {isLong && <WorkSubjects classId={classId} current={current} given={given} />}
+      {work.length > 0 ? (
+        <ClassWorkList
+          today={today}
+          work={work.filter(({ classSubjectId }) => !current || classSubjectId === current)}
+        />
+      ) : (
+        <NothingGiven classId={classId} mayGive={mayGive} />
       )}
-      <ClassWorkList languages={languages} subjects={subjects} today={today} work={work} />
-    </ClassPage>
+    </PlaceChildPage>
   );
 }
 

@@ -1,16 +1,18 @@
 import "server-only";
-import { toIdKey } from "../../library/_utils/shared-rows";
 import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
 import { type SchoolAnswer } from "../access/school-answer";
 import { type ClassBoard } from "../day/board-photos";
-import { listItemNames } from "../library/shared-items";
+import { type ListedItem } from "../library/library-contract";
+import { listUnitsOf } from "../library/list-units";
 import { listTrackItems } from "../library/teaching-tracks";
+import { type Localized } from "../places/place-schema";
 import {
   type ClassTime,
   type PlannedClass,
   type Teaching,
   type TeachingTrack,
 } from "./list-teaching";
+import { readTopics } from "./read-topics";
 import { getTeachingAhead } from "./teaching-ahead";
 import { type NextItem, findFreeTime, listNextItems, listSuggestions } from "./teaching-days";
 
@@ -47,13 +49,27 @@ export type DiaryLine = Pick<ListedPlan, "picture"> & {
   track: Partial<Pick<PlanTrack, "schoolId">> & Pick<PlanTrack, "className" | "subjectKey">;
 };
 
+/** A few topics under what they're about, or under nothing where a curriculum names none. */
+export type YearUnit = {
+  items: (ListedItem & {
+    isTaught: boolean;
+    /** Its plan in this class. Null when it has none. */
+    sessionId: string | null;
+  })[];
+  name: string | null;
+};
+
 export type PlanList = {
   /** What's planned from today on, the soonest first. */
   coming: ListedPlan[];
   /** What each subject taught so far of what its curriculum asks for the year, once it taught something. */
   progress: { of: number; taught: number; track: PlanTrack }[];
+  /** Everything each subject's curriculum asks for the year, by unit. Only for one class. */
+  year: { track: PlanTrack; units: YearUnit[] }[];
   /** The next time each has with nothing planned. Only for one class. */
   free: { time: ClassTime; track: PlanTrack }[];
+  /** What the school calls each grade of these classes. */
+  gradeNames: { key: string; name: Localized }[];
   /** The class diary: what was taught, or wasn't, the latest first. */
   past: ListedPlan[];
   schools: Teaching["schools"];
@@ -111,6 +127,33 @@ export function byTime(a: Pick<NextItem, "time">, b: Pick<NextItem, "time">): nu
   return (a.time?.day ?? "9999").localeCompare(b.time?.day ?? "9999");
 }
 
+/** A subject's whole year in one class, each topic with its plan and whether it was taught. */
+function readYear(
+  subjects: readonly { items: readonly ListedItem[]; track: TeachingTrack }[],
+): Promise<PlanList["year"]> {
+  return Promise.all(
+    subjects.flatMap(({ items, track }) =>
+      items.length === 0
+        ? []
+        : [
+            listUnitsOf({ items, schoolId: track.schoolId }).then((units) => ({
+              track,
+              units: units.map(({ items: own, name }) => ({
+                items: own.map((item) => ({
+                  ...item,
+                  isTaught: track.taughtItemIds.includes(item.id),
+                  // One taught twice opens the last time it was.
+                  sessionId:
+                    track.planned.findLast(({ itemIds }) => itemIds.includes(item.id))?.id ?? null,
+                })),
+                name,
+              })),
+            })),
+          ],
+    ),
+  );
+}
+
 /** A class's plans and its diary, or those of every class somebody teaches. */
 export async function getPlanList({
   classId,
@@ -127,16 +170,7 @@ export async function getPlanList({
 
   const { range, schools, tracks } = answer.data;
 
-  const [items, names] = await Promise.all([
-    Promise.all(tracks.map((track) => listTrackItems(track))),
-    listItemNames(
-      toIdKey(
-        tracks.flatMap(({ planned }) =>
-          planned.flatMap(({ itemIds, taughtItemIds }) => [...itemIds, ...taughtItemIds]),
-        ),
-      ),
-    ),
-  ]);
+  const { items, names } = await readTopics(tracks);
 
   const topicOf = new Map(names.map((topic) => [topic.id, topic]));
   const mostNext = getMostNext({ classId, tracks: tracks.length });
@@ -172,6 +206,7 @@ export async function getPlanList({
           return time ? [{ time, track }] : [];
         })
         .toSorted((a, b) => a.time.day.localeCompare(b.time.day)),
+      gradeNames: tracks.map(({ gradeKey, gradeName }) => ({ key: gradeKey, name: gradeName })),
       past: all.filter((one) => !isComing(one)).toSorted((a, b) => byDay(b, a)),
       progress: withItems.flatMap(({ items: own, track }) => {
         const ids = new Set(own.map(({ id }) => id));
@@ -188,6 +223,7 @@ export async function getPlanList({
         .toSorted(byTime),
       today: range.from,
       uncharted,
+      year: classId ? await readYear(withItems) : [],
     },
     status: "ready",
   };

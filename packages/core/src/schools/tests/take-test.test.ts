@@ -379,11 +379,11 @@ describe("a test on a screen", () => {
       await signInToSchool(teacher);
       const { toCheck } = await ready(askSchool(listToday, {}));
 
-      const { group } = await ready(
+      const { groups } = await ready(
         askSchool(seeClassLearning, { classSubjectId: school.subjectId("6A", "math") }),
       );
 
-      return { stuck: group?.personIds.length ?? 0, toRead: toCheck[0]?.count ?? 0 };
+      return { stuck: groups[0]?.personIds.length ?? 0, toRead: toCheck[0]?.count ?? 0 };
     };
 
     await expect(lookAsTeacher()).resolves.toStrictEqual({ stuck: 0, toRead: 0 });

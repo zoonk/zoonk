@@ -4,62 +4,66 @@ import {
   type MySubjectPage,
   type SubjectLesson,
 } from "@zoonk/core/schools/student/get-my-subjects";
-import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowLeading,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
+import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { StatusMark } from "@zoonk/learn/_components/status-mark";
 import { useExtracted } from "next-intl";
-import { ItemRow } from "./item-row";
+import { Doors } from "../look/doors";
+import { getSubjectPicture } from "../look/kind-stickers";
+import { ItemDoor } from "./item-door";
 
-function LessonRow({ lesson: { item, state, title } }: { lesson: SubjectLesson }) {
+type Shown = Pick<MySubjectPage, "languages" | "subject">;
+
+const PICTURE_SIZE = 96;
+
+/** In color and with no card behind it: what looks pressable is, and what the class hasn't reached isn't. */
+function LessonAhead({
+  languages,
+  lesson: { picture, title },
+  subject,
+}: Shown & { lesson: SubjectLesson }) {
   const t = useExtracted();
 
+  return (
+    <li className="flex min-w-0 flex-col items-center justify-center gap-3 px-3 py-4 text-center">
+      <LessonPicture
+        className="size-14 sm:size-16"
+        picture={picture ?? getSubjectPicture({ languages, subjectKey: subject.key })}
+        size={PICTURE_SIZE}
+      />
+      <span className="text-muted-foreground text-sm font-medium text-balance wrap-anywhere">
+        {title}
+      </span>
+      <span className="sr-only">{t("Your class isn’t there yet")}</span>
+    </li>
+  );
+}
+
+function LessonDoor({ lesson, ...shown }: Shown & { lesson: SubjectLesson }) {
+  const t = useExtracted();
+  const { item, state, title } = lesson;
+
   if (!item) {
-    return (
-      <ListRow>
-        <ListRowLeading>
-          <StatusMark label={t("Your class isn’t there yet")} status="todo" />
-        </ListRowLeading>
-        <ListRowContent>
-          <ListRowTitle className="text-muted-foreground font-normal">{title}</ListRowTitle>
-        </ListRowContent>
-      </ListRow>
-    );
+    return <LessonAhead lesson={lesson} {...shown} />;
   }
 
-  const marks = {
-    ahead: <StatusMark status="todo" />,
-    done: (
-      <StatusMark
-        label={t({
-          description: "A lesson or a test the student has finished.",
-          message: "Finished",
-        })}
-        status="done"
-      />
-    ),
-    next: (
-      <StatusMark
-        label={t({
-          description: "[navigation-action] The lesson a student does next.",
-          message: "Next",
-        })}
-        status="next"
-      />
-    ),
-    open: <StatusMark status="todo" />,
-  };
-
-  return <ItemRow item={{ ...item, title }} lead={marks[state]} />;
+  return (
+    <ItemDoor
+      item={{ ...item, title }}
+      languages={shown.languages}
+      state={state === "done" ? "done" : undefined}
+    >
+      {state === "next" &&
+        t({ description: "[navigation-action] The lesson a student does next.", message: "Next" })}
+    </ItemDoor>
+  );
 }
 
 /** The course in its own order, then whatever else the teacher gave in this subject. */
-export function SubjectUnits({ others, units }: Pick<MySubjectPage, "others" | "units">) {
+export function SubjectUnits({
+  others,
+  units,
+  ...shown
+}: Shown & Pick<MySubjectPage, "others" | "units">) {
   const t = useExtracted();
 
   return (
@@ -67,44 +71,32 @@ export function SubjectUnits({ others, units }: Pick<MySubjectPage, "others" | "
       {units.map(({ id, lessons, title }) => (
         <PageSection key={id}>
           <PageSectionTitle>{title}</PageSectionTitle>
-          <ListGroup>
+          <Doors>
             {lessons.map((lesson) => (
-              <LessonRow key={lesson.key} lesson={lesson} />
+              <LessonDoor key={lesson.key} lesson={lesson} {...shown} />
             ))}
-          </ListGroup>
+          </Doors>
         </PageSection>
       ))}
       {others.length > 0 && (
         <PageSection>
           <PageSectionTitle>{t("From your teacher")}</PageSectionTitle>
-          <ListGroup>
+          <Doors>
             {others.map(({ isDone, ...item }) => (
-              <ItemRow
-                end={
-                  item.isAgain &&
+              <ItemDoor
+                item={item}
+                key={item.key}
+                languages={shown.languages}
+                state={isDone && !item.isAgain ? "done" : undefined}
+              >
+                {item.isAgain &&
                   t({
                     description: "Takes a test they already handed in once more.",
                     message: "Try again",
-                  })
-                }
-                item={item}
-                key={item.key}
-                lead={
-                  <StatusMark
-                    label={
-                      isDone
-                        ? t({
-                            description: "A lesson or a test the student has finished.",
-                            message: "Finished",
-                          })
-                        : undefined
-                    }
-                    status={isDone ? "done" : "todo"}
-                  />
-                }
-              />
+                  })}
+              </ItemDoor>
             ))}
-          </ListGroup>
+          </Doors>
         </PageSection>
       )}
     </>

@@ -1,9 +1,9 @@
-import { type Classes } from "@/components/classes/to-class-groups";
 import { type ListedPeople } from "@/components/people/listed-people";
 import { FaceStack } from "@zoonk/learn/_components/person-face";
 import { getExtracted } from "next-intl/server";
 import { ClassCircle } from "../look/class-circle";
 import { Door, Doors } from "../look/doors";
+import { type Classes } from "./class-row";
 
 const FACES = 3;
 const FACE_SIZE = "54cqw";

@@ -31,10 +31,16 @@ import { SchoolCover } from "../look/school-cover";
 import { useNoteKindName } from "../notes/note-kind-name";
 import { goToStudentAction, openAsksAction, sayWeTalkedAction } from "./talk-actions";
 
-type Opened = { asks: SeenAsk[] };
+type Opened = { asks: SeenAsk[]; opensStudents: boolean };
 
 /** What an adult reads before they go: the student's own words, and what teachers wrote. */
-function AskFacts({ ask: { name, notes, personId, why, words } }: { ask: SeenAsk }) {
+function AskFacts({
+  ask: { name, notes, personId, why, words },
+  opens,
+}: {
+  ask: SeenAsk;
+  opens: boolean;
+}) {
   const t = useExtracted();
   const nameOf = useNoteKindName();
 
@@ -69,15 +75,17 @@ function AskFacts({ ask: { name, notes, personId, why, words } }: { ask: SeenAsk
             </ListRowContent>
           </ListRow>
         ))}
-        <PictureRow
-          art={<PersonFace isNamed person={{ id: personId, name }} size="100cqw" />}
-          open={{ href: getStudentPath(personId) }}
-          title={t({
-            description: "Opens a student's own page. {name} is the student.",
-            message: "{name}’s page",
-            values: { name },
-          })}
-        />
+        {opens && (
+          <PictureRow
+            art={<PersonFace isNamed person={{ id: personId, name }} size="100cqw" />}
+            open={{ href: getStudentPath(personId) }}
+            title={t({
+              description: "Opens a student's own page. {name} is the student.",
+              message: "{name}’s page",
+              values: { name },
+            })}
+          />
+        )}
       </ListGroup>
     </>
   );
@@ -87,10 +95,13 @@ function AskFacts({ ask: { name, notes, personId, why, words } }: { ask: SeenAsk
 function Ask({
   ask,
   onChanged,
+  opens,
   pager,
 }: {
   ask: SeenAsk;
   onChanged: () => void;
+  /** Whoever only answers here has no page of the student's to open. */
+  opens: boolean;
   /** Goes to the next one, when several asked. */
   pager: React.ReactNode;
 }) {
@@ -208,7 +219,7 @@ function Ask({
           }
         />
       </CoverShelf>
-      <AskFacts ask={ask} />
+      <AskFacts ask={ask} opens={opens} />
     </div>
   );
 }
@@ -248,6 +259,7 @@ export function Asks({ schoolId }: { schoolId: string }) {
       ask={ask}
       key={ask.id}
       onChanged={open}
+      opens={seen.opensStudents}
       pager={
         <Pager
           current={(at % asks.length) + 1}

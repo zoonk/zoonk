@@ -1,5 +1,5 @@
-import { ChildSection } from "@/components/family/child-section";
-import { QuestionCard } from "@/components/family/question-card";
+import { ChildRow } from "@/components/family/child-row";
+import { FamilyQuestions } from "@/components/family/family-questions";
 import { getFamilyWords } from "@zoonk/core/schools/messages/family-words/family-words";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { toInitials } from "@zoonk/ui/components/company-mark";
@@ -89,102 +89,75 @@ export async function MeetingTimes() {
 
   return (
     <PickTime
+      asker={cast.teacher}
       school={cast.look}
       title={words.meeting.replace("{child}", cast.children[0]).replace("{teacher}", cast.teacher)}
     />
   );
 }
 
-/** Two children, two schools, one page. */
+/** Two children, two schools, one page: the question first, and each of them at school. */
 export async function FamilyToday() {
   const [t, language] = await Promise.all([getExtracted("schoolDemo"), getAppLocale()]);
-  const { children, parent, school, siblingSchool } = getCast(language);
+  const { children, parent, school, siblingSchool, teacher } = getCast(language);
   const [older, younger] = children;
   const words = getFamilyWords(language);
 
-  const shared = {
+  const toChild = (id: string, name: string, schoolId: string) => ({
+    className: null,
+    classDays: [],
+    coming: [],
+    id,
+    initials: toInitials(`${name} ${parent.split(" ").at(-1)}`, 2),
     languages: [language],
+    name,
     nextClassDay: null,
     saidAway: [],
-    today: { at: `${TODAY}T09:06:00.000Z`, day: TODAY },
-  };
+    schoolId,
+    today: { at: `${TODAY}T09:06:00.000Z`, day: TODAY, isOver: false, state: "here" as const },
+  });
 
   return (
     <SchoolApp at="/today" who="family">
-      <SchoolRoot person={{ name: parent }} title={t("Today")}>
-        <div className="flex flex-col gap-10">
-          <QuestionCard
-            question={{
-              answer: words.answer,
-              choices: [
-                { key: "yes", label: words.yes },
-                { key: "no", label: words.no },
-              ],
-              deliveryId: toId(1),
-              kind: "yesNo",
-              language,
-              schoolId: siblingSchool,
-              title: words.about.replace("{child}", younger),
-              words: t({
-                description: "What a school asks a family. Sara is their child.",
-                message: "Can Sara go to the museum on Friday?",
-              }),
-            }}
+      <SchoolRoot person={{ name: parent }} who="family" title={t("Today")}>
+        <div className="flex flex-col gap-5">
+          <FamilyQuestions
+            questions={[
+              {
+                answer: words.answer,
+                children: [{ id: toId(3), initials: "", name: younger }],
+                choices: [
+                  { key: "yes", label: words.yes },
+                  { key: "no", label: words.no },
+                ],
+                deliveryId: toId(1),
+                from: { id: toId(4), initials: "", name: teacher },
+                isTeacher: true,
+                kind: "yesNo",
+                language,
+                school: toSchool(siblingSchool),
+                schoolId: siblingSchool,
+                title: words.about.replace("{child}", younger),
+                words: t({
+                  description: "What a school asks a family. Sara is their child.",
+                  message: "Can Sara go to the museum on Friday?",
+                }),
+              },
+            ]}
+            together={[]}
           />
-          <ChildSection
-            child={{
-              ...shared,
-              className: "6A",
-              coming: [
-                {
-                  day: "2027-03-12",
-                  kind: "test",
-                  lessonId: null,
-                  name: null,
-                  opensOn: null,
-                  title: t("Ratios test"),
-                },
-                {
-                  day: "2027-03-15",
-                  kind: "work",
-                  lessonId: null,
-                  name: null,
-                  opensOn: null,
-                  title: t("Ten questions on ratios"),
-                },
-              ],
-              id: toId(2),
-              initials: toInitials(`${older} ${parent.split(" ").at(-1)}`, 2),
-              name: older,
-              schoolId: school,
-              today: { ...shared.today, state: "here" },
-            }}
-            school={toSchool(school)}
-            timeZone="UTC"
-          />
-          <ChildSection
-            child={{
-              ...shared,
-              className: "2B",
-              coming: [
-                {
-                  day: "2027-03-12",
-                  kind: "work",
-                  lessonId: null,
-                  name: null,
-                  opensOn: null,
-                  title: t("My street, drawn"),
-                },
-              ],
-              id: toId(3),
-              initials: toInitials(`${younger} ${parent.split(" ").at(-1)}`, 2),
-              name: younger,
-              schoolId: siblingSchool,
-              today: { ...shared.today, state: "here" },
-            }}
-            school={toSchool(siblingSchool)}
-            timeZone="UTC"
-          />
+          <div className="grid gap-3 lg:grid-cols-2 lg:gap-4">
+            <ChildRow
+              child={toChild(toId(2), older, school)}
+              school={toSchool(school)}
+              timeZone="UTC"
+            />
+            <ChildRow
+              child={toChild(toId(3), younger, siblingSchool)}
+              school={toSchool(siblingSchool)}
+              timeZone="UTC"
+            />
+          </div>
         </div>
       </SchoolRoot>
     </SchoolApp>

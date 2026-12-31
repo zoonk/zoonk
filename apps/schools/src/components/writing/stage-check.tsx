@@ -1,21 +1,24 @@
 "use client";
 
+import { SchoolLink } from "@/components/app/school-link";
 import { getClassStagesPath } from "@/lib/school-paths";
 import { type WritingStage } from "@zoonk/core/schools/places/writing-stages-schema";
 import { type ClassStages } from "@zoonk/core/schools/writing/see-class-stages";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
-import { DoneMark } from "@zoonk/learn/_components/status-mark";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
-import { BottomBar } from "@zoonk/ui/components/bottom-bar";
+import { FaceWall, FaceWallPerson } from "@zoonk/learn/_components/face-wall";
+import { PersonFace } from "@zoonk/learn/_components/person-face";
+import { TaskActions } from "@zoonk/learn/_components/task-layout";
+import { TaskFrame } from "@zoonk/learn/shell/task-frame";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { LayoutGridIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { FaceGrid, FaceTile } from "../look/face-grid";
 import { WorkFiles, WorkTiles } from "../work/work-files";
-import { AddPage } from "./add-page";
+import { PagePhoto } from "./page-photo";
 import { StageSample, useStageName } from "./stage-sample";
 import { useStageCheck } from "./use-stage-check";
+
+type Student = ClassStages["students"][number];
 
 /** The stages as big rows, the furthest first, as the class's page has them. One tap says it. */
 function StageRows({
@@ -49,8 +52,8 @@ function StageRows({
           <button
             aria-pressed={isSet}
             className={cn(
-              "focus-visible:ring-ring/50 hover:bg-muted/60 press flex min-h-16 w-full items-center justify-between gap-4 rounded-2xl border px-4 py-2 text-start outline-none [--press-scale:0.99] focus-visible:ring-[3px]",
-              isSet && "border-foreground bg-muted/60",
+              "bg-muted/60 hover:bg-muted focus-visible:ring-ring/50 press flex min-h-16 w-full items-center justify-between gap-4 rounded-xl px-5 py-2 text-start outline-none [--press-scale:0.99] focus-visible:ring-[3px]",
+              isSet && "bg-muted ring-foreground ring-2 ring-inset",
             )}
             key={stage.key}
             onClick={({ detail }) => {
@@ -74,6 +77,71 @@ function StageRows({
   );
 }
 
+const WALL_FACE = 72;
+const BAR_FACE = 32;
+
+/** The whole class, a check on whoever is done. A press opens the page in the teacher's hand. */
+function WhosePage({
+  exitHref,
+  isDone,
+  onOpen,
+  students,
+}: {
+  exitHref: string;
+  isDone: (student: Student) => boolean;
+  onOpen: (enrollmentId: string) => void;
+  students: readonly Student[];
+}) {
+  const t = useExtracted();
+
+  const title = t({
+    description: "Over the faces of a class: the teacher taps whose page is in front of them.",
+    message: "Whose page?",
+  });
+
+  const done = students.filter((student) => isDone(student)).length;
+
+  return (
+    <TaskFrame
+      exitHref={exitHref}
+      footer={
+        done === students.length && (
+          <TaskActions>
+            <EnterLink href={exitHref} link={SchoolLink}>
+              {t({
+                description: "[button] Leaves a screen where nothing is left.",
+                message: "Done",
+              })}
+            </EnterLink>
+          </TaskActions>
+        )
+      }
+      headerEnd={
+        <span className="text-muted-foreground text-sm tabular-nums">
+          {t({
+            description: "How many children were gone through, of the whole class.",
+            message: "{count, number} of {of, number}",
+            values: { count: done, of: students.length },
+          })}
+        </span>
+      }
+      headerTitle={<h1 className="text-base font-semibold">{title}</h1>}
+    >
+      <FaceWall aria-label={title} className="justify-between lg:pt-6" size={WALL_FACE}>
+        {students.map((student) => (
+          <FaceWallPerson
+            key={student.enrollmentId}
+            label={student.name.short}
+            open={{ onClick: () => onOpen(student.enrollmentId) }}
+            person={{ id: student.personId, name: student.name.full }}
+            state={isDone(student) ? "done" : undefined}
+          />
+        ))}
+      </FaceWall>
+    </TaskFrame>
+  );
+}
+
 /** Goes through a class's pages: a child, a photo if there's time, the stage, and the next one opens. */
 export function StageCheck({
   classId,
@@ -87,78 +155,49 @@ export function StageCheck({
   const { addPhoto, isDone, isSending, open, photoOf, pick, removePhoto, setOpenId, stageOf } =
     useStageCheck({ classSubjectId, students });
 
-  const title = t({
-    description: "Over the faces of a class: the teacher taps whose page is in front of them.",
-    message: "Whose page?",
-  });
-
-  const back = { href: getClassStagesPath(classId), label: t("How they write") };
+  const exitHref = getClassStagesPath(classId);
 
   if (!open) {
-    return (
-      <PlaceChildPage
-        back={back}
-        bar={
-          students.every((student) => isDone(student)) && (
-            <BottomBar>
-              <EnterLink href={back.href}>
-                {t({
-                  description: "[button] Leaves a screen where nothing is left.",
-                  message: "Done",
-                })}
-              </EnterLink>
-            </BottomBar>
-          )
-        }
-        title={title}
-      >
-        <FaceGrid label={title}>
-          {students.map((student) => (
-            <FaceTile
-              checked={isDone(student)}
-              id={student.enrollmentId}
-              key={student.enrollmentId}
-              mark={isDone(student) && <DoneMark />}
-              name={student.name}
-              onPress={() => setOpenId(student.enrollmentId)}
-              personId={student.personId}
-              tone="plain"
-            />
-          ))}
-        </FaceGrid>
-      </PlaceChildPage>
-    );
+    return <WhosePage exitHref={exitHref} isDone={isDone} onOpen={setOpenId} students={students} />;
   }
 
-  const { enrollmentId, name } = open;
+  const { enrollmentId, name, personId } = open;
   const photo = photoOf(enrollmentId);
 
   return (
-    <PlaceChildPage
-      actions={
+    <TaskFrame
+      exitHref={exitHref}
+      headerEnd={
         <Button
-          aria-label={title}
+          aria-label={t({
+            description: "[button] Goes back to the faces of the whole class.",
+            message: "Everyone",
+          })}
           icon={<LayoutGridIcon aria-hidden="true" />}
           onClick={() => setOpenId(null)}
           size="icon-bar"
-          variant="outline"
+          variant="ghost"
         />
       }
-      back={back}
-      measure="column"
-      title={name.full}
+      headerTitle={
+        <h1 className="flex min-w-0 items-center gap-2.5 text-base font-semibold">
+          <PersonFace isNamed person={{ id: personId, name: name.full }} size={BAR_FACE} />
+          <span className="truncate">{name.short}</span>
+        </h1>
+      }
     >
-      <div className="flex flex-1 flex-col gap-6" key={enrollmentId}>
+      <div className="flex flex-1 flex-col gap-5" key={enrollmentId}>
         {photo ? (
-          <WorkTiles>
+          <WorkTiles className="max-w-none grid-cols-1 *:aspect-auto *:h-64 sm:grid-cols-1 lg:grid-cols-1">
             <WorkFiles
               files={[{ kind: "photo", name: photo.name }]}
+              isWhole
               onRemove={() => void removePhoto(enrollmentId)}
               workId={photo.workId}
             />
           </WorkTiles>
         ) : (
-          <AddPage
+          <PagePhoto
             isBusy={isSending(enrollmentId)}
             label={t({
               description: "[button] A teacher takes a photo of the page a child wrote.",
@@ -174,6 +213,6 @@ export function StageCheck({
           stages={stages}
         />
       </div>
-    </PlaceChildPage>
+    </TaskFrame>
   );
 }

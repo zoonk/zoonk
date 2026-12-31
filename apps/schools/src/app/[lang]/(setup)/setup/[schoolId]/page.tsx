@@ -41,7 +41,7 @@ export default async function ConfirmSchoolPage({ params }: Props) {
   return (
     <Suspense
       fallback={
-        <StepPage title={t("Here’s how your school works")}>
+        <StepPage title={t("Does this look right?")}>
           <ListSkeleton />
         </StepPage>
       }

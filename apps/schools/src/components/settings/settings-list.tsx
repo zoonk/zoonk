@@ -26,9 +26,9 @@ export function SettingsList({
           />
         )
       }
-      schoolName={school.name}
       town={
-        areas.roles === "change" && (
+        areas.roles === "change" &&
+        areas.settings !== "change" && (
           <Suspense fallback={null}>
             <TownRow schoolId={school.id} />
           </Suspense>

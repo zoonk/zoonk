@@ -17,10 +17,10 @@
 }
 
 @utility mark-field {
-  @apply mark-box text-field md:text-compact focus:bg-background aria-invalid:ring-destructive/40 block w-full text-right aria-invalid:ring-2;
+  @apply mark-box text-field focus:bg-background aria-invalid:ring-destructive/40 ms-auto block w-full max-w-36 text-right aria-invalid:ring-2 md:text-base;
 
   &:is(input) {
-    @apply font-mono tabular-nums;
+    @apply portrait:max-md:bg-muted/60 max-w-20 tabular-nums;
   }
 
   &:is(select) {

@@ -4,7 +4,6 @@ import { getTestPath } from "@/lib/school-paths";
 import { type Today } from "@zoonk/core/schools/day/list-today";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { ClipboardListIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useTestDays } from "../tests/use-test-days";
 import { type WaitingLine } from "./use-waiting-lines";
@@ -36,7 +35,6 @@ export function useRoundTestLines({ roundTests, schools }: Pick<Today, "roundTes
         .filter(Boolean)
         .join(" · "),
       href: getTestPath(assignmentId),
-      icon: ClipboardListIcon,
       key: assignmentId,
       kind: "roundTest",
       quantity: null,

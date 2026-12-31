@@ -47,13 +47,15 @@ export async function DataView({
           {keepsRecords && <OneStudentRow schoolId={schoolId} />}
         </ListGroup>
       </PageSection>
-      <PageSection>
-        <PageSectionTitle>{t("How long it stays")}</PageSectionTitle>
+      <details>
+        <summary className="cursor-pointer py-2 font-medium">
+          {t("How long we keep records and why")}
+        </summary>
         <HowLong keeps={keeps} />
-      </PageSection>
+      </details>
       {holds && <Holds holds={holds} schoolId={schoolId} />}
-      <PageSection>
-        <PageSectionTitle>{t("Where it is")}</PageSectionTitle>
+      <details>
+        <summary className="cursor-pointer py-2 font-medium">{t("Where we keep records")}</summary>
         <ListGroup>
           <ListRow>
             <ListRowIcon>
@@ -73,7 +75,7 @@ export async function DataView({
             <RowOutside />
           </a>
         </ListGroup>
-      </PageSection>
+      </details>
     </div>
   );
 }

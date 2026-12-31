@@ -39,3 +39,13 @@ export function isOldEnough({ age, stage }: { age: number; stage: ContentStage |
 export function getYoungest({ courses }: { courses: readonly { age: number }[] }): number | null {
   return courses.length > 0 ? Math.min(...courses.map(({ age }) => age)) : null;
 }
+
+/** A class of several grades is offered what suits its oldest: who's too young for it is left out later. */
+export function getOldest({
+  students,
+}: {
+  students: readonly { age: number | null }[];
+}): number | null {
+  const ages = students.flatMap(({ age }) => age ?? []);
+  return ages.length > 0 ? Math.max(...ages) : null;
+}

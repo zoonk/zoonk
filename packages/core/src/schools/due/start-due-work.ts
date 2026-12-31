@@ -10,6 +10,7 @@ type DuePath =
   | "school-drafts"
   | "school-messages"
   | "school-rounds"
+  | "school-topics"
   | "school-writing";
 
 /**
@@ -38,6 +39,11 @@ export function startTellingHelpers(): void {
 /** One that doesn't start is taken by the night's sweep, or when they ask again. */
 export function startDraftingComments(): void {
   startDueWork("school-drafts");
+}
+
+/** The topics show their own words until this is done. */
+export function startNamingTopics(): void {
+  startDueWork("school-topics");
 }
 
 /** A test many classes take was given, moved or put right, so every class's copy has to match it. */

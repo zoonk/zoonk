@@ -1,11 +1,18 @@
 import "server-only";
 import { toIdKey } from "../../library/_utils/shared-rows";
+import { askSchool } from "../access/run-school-capability";
+import { type PicturedItem } from "./library-contract";
+import { listOwnItemNames } from "./list-own-items";
 import { listItemNames } from "./shared-items";
+import { pictureOwnTopics } from "./topic-pictures";
 
-/** What stands for each of these, by its id. */
-export async function nameItems(
-  itemIds: readonly (string | null)[],
-): Promise<Record<string, string>> {
-  const named = await listItemNames(toIdKey(itemIds));
-  return Object.fromEntries(named.map(({ id, title }) => [id, title]));
+/** What stands for each of these: everyone's, and those of whoever asks' own schools. */
+export async function nameItems(itemIds: readonly (string | null)[]): Promise<PicturedItem[]> {
+  const asked = toIdKey(itemIds);
+  const shared = await listItemNames(asked);
+  const known = new Set(shared.map(({ id }) => id));
+  const others = asked.filter((id) => !known.has(id));
+  const own = others.length > 0 ? await askSchool(listOwnItemNames, { itemIds: others }) : null;
+
+  return [...shared, ...(await pictureOwnTopics(own?.status === "ready" ? own.data.items : []))];
 }

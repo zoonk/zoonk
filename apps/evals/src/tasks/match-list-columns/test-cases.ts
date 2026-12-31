@@ -31,6 +31,16 @@ const PHONE = ["(00) 00000-0000", "00 0000-0000"];
 export const TEST_CASES = [
   listCase({
     columns: [
+      ["Language", ["Aaaaaaa"], null],
+      ["Idioma cursado", ["Aaaaaaa"], null],
+      ["Language spoken at home", ["Aaaaaaa"], "person.language.1"],
+    ],
+    id: "school-which-language",
+    known: ["Full name", "Classroom"],
+    language: "en",
+  }),
+  listCase({
+    columns: [
       ["Nome da Genitora", NAME, "mother.name.1"],
       ["Fone p/ recado", PHONE, "guardian.phone.1"],
       ["Dt. Ingresso", DATE, null],

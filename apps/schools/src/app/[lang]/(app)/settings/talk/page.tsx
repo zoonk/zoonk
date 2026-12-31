@@ -23,7 +23,10 @@ export default async function HelperSettingsPage() {
   const t = await getExtracted();
 
   return (
-    <SettingsPage title={t("Who students can ask for")}>
+    <SettingsPage
+      back={{ href: "/settings/students", label: t("Students") }}
+      title={t("Who students can ask for")}
+    >
       <Suspense fallback={<ListSkeleton />}>
         <SchoolOnly can={canChangeRules} next="/settings/talk">
           {({ school }) => <Helpers schoolId={school.id} />}

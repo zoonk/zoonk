@@ -31,6 +31,13 @@ export const canUseLibrary = (
   { hasLessons }: Pick<MySchool, "hasLessons">,
 ) => hasLessons && teaching === "change";
 
+/**
+ * How students log in and whom they can ask for. For a teacher alone both are settled with our team, when they ask to
+ * let their students in.
+ */
+export const canSetStudentLogins = ({ keys, roles }: SchoolAreas) =>
+  keys !== undefined && roles !== undefined;
+
 /** Whether there's any number of the school they may hear. */
 export function canAsk(areas: SchoolAreas | undefined, { kind }: Pick<MySchool, "kind">) {
   const { attendance, marks, people, results } = areas ?? {};
@@ -39,11 +46,20 @@ export function canAsk(areas: SchoolAreas | undefined, { kind }: Pick<MySchool, 
   return kind !== "network" && ([attendance, people, results].some(Boolean) || marks === "change");
 }
 
-/** A family has two pages, and nothing on them to look for. */
+/** Whoever looks after the school itself has everybody in it where a teacher has their classes. A town has schools. */
+export const runsSchool = (
+  { classes, people, teaching }: SchoolAreas,
+  { kind }: Pick<MySchool, "kind">,
+) =>
+  kind === "school" &&
+  people !== undefined &&
+  (people === "change" || classes === "change" || teaching !== "change");
+
+/** A family has two pages, and nothing on them to look for. Neither has whoever only pays. */
 export const canSearch = ({
   areas = {},
   isStudent = false,
 }: {
   areas?: SchoolAreas;
   isStudent?: boolean;
-}) => isStudent || Object.keys(areas).length > 0;
+}) => isStudent || (Object.keys(areas).length > 0 && !onlySeesMoney(areas));

@@ -1,7 +1,7 @@
 "use client";
 
 import { setClassHoursAction } from "@/lib/class-actions";
-import { getClassPath } from "@/lib/school-paths";
+import { getClassSetupPath } from "@/lib/class-paths";
 import { useAskBeforeLeaving } from "@/lib/use-ask-before-leaving";
 import { useChange } from "@/lib/use-change";
 import {
@@ -20,7 +20,7 @@ import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { Toggle } from "@zoonk/ui/components/toggle";
-import { CircleAlertIcon, PlusIcon } from "lucide-react";
+import { CircleAlertIcon, ClipboardPasteIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type ClassView } from "./class-setup-view";
@@ -69,6 +69,7 @@ export function Timetable({ schoolClass }: { schoolClass: ClassView }) {
   const router = useRouter();
   const { bells, cycle, id: classId, name, subjects, week: weekDays } = schoolClass;
   const [week, setWeek] = useState(1);
+  const [isPasting, setIsPasting] = useState(false);
   const [unread, setUnread] = useState<string[]>([]);
   /** Null until something is changed, so it's always what's saved until then. */
   const [edited, setEdited] = useState(() => unsaved.get(classId) ?? null);
@@ -111,17 +112,18 @@ export function Timetable({ schoolClass }: { schoolClass: ClassView }) {
     change(() => setClassHoursAction({ classId, hours }), {
       onDone: () => {
         unsaved.delete(classId);
-        router.push(getClassPath(classId));
+        router.push(getClassSetupPath(classId));
       },
     });
 
   return (
     <>
       <div className="flex flex-col gap-7">
-        {isEmpty && (
+        {isEmpty && isPasting && (
           <PasteTimetable
             dayNames={days.map((day) => day.name)}
             onRead={(read) => {
+              setIsPasting(false);
               setUnread(read.unread);
               put(joinTimetables(rows, read.rows));
             }}
@@ -141,17 +143,28 @@ export function Timetable({ schoolClass }: { schoolClass: ClassView }) {
         )}
         <div className="flex flex-col items-start gap-3">
           <TimetableTable days={days} label={name} onChange={put} rows={rows} subjects={subjects} />
-          <Button
-            onClick={() => put([...rows, { ...getNextBell(rows), subjects: {} }])}
-            size="sm"
-            variant="ghost"
-          >
-            <PlusIcon aria-hidden="true" data-icon="inline-start" />
-            {t({
-              description: "[button] One more line in a class's timetable.",
-              message: "Add a time",
-            })}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              icon={<PlusIcon aria-hidden="true" />}
+              onClick={() => put([...rows, { ...getNextBell(rows), subjects: {} }])}
+              variant="outline"
+            >
+              {t({
+                description: "[button] One more line in a class's timetable.",
+                message: "Add a time",
+              })}
+            </Button>
+            {isEmpty && !isPasting && (
+              <Button
+                className="max-sm:hidden"
+                icon={<ClipboardPasteIcon aria-hidden="true" />}
+                onClick={() => setIsPasting(true)}
+                variant="outline"
+              >
+                {t("Paste it from your spreadsheet")}
+              </Button>
+            )}
+          </div>
         </div>
       </div>
       <BottomBar>

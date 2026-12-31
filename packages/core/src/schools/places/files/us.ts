@@ -186,6 +186,15 @@ export const UNITED_STATES: PlaceFile = {
       readOn: READ_ON,
       url: "https://www.law.cornell.edu/cfr/text/16/312.2",
     },
+    // The federal rule about children online ends at 13: "Child means an individual under the age of 13."
+    teacherAlone: {
+      from: 13,
+      source: {
+        at: "16 CFR 312.2, Child",
+        readOn: "2026-12-31",
+        url: "https://www.law.cornell.edu/cfr/text/16/312.2",
+      },
+    },
   },
   readingPace: [
     { end: [34, 91], for: ["1"], language: "en", middle: [16, 59], source: FLUENCY },

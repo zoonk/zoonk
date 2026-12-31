@@ -18,7 +18,17 @@ import { Textarea } from "@zoonk/ui/components/textarea";
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { safeAsync } from "@zoonk/utils/error";
-import { LanguagesIcon, PlusIcon, TriangleAlertIcon } from "lucide-react";
+import {
+  CameraIcon,
+  CheckIcon,
+  LanguagesIcon,
+  ListIcon,
+  type LucideIcon,
+  PlusIcon,
+  SignatureIcon,
+  ThumbsUpIcon,
+  TriangleAlertIcon,
+} from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { useState } from "react";
 import { KeptNote } from "./kept-note";
@@ -68,6 +78,19 @@ function OptionFields({
   );
 }
 
+const ASK_ICONS = {
+  choice: ListIcon,
+  file: CameraIcon,
+  nothing: CheckIcon,
+  signature: SignatureIcon,
+  yesNo: ThumbsUpIcon,
+} as const satisfies Record<Asks, LucideIcon>;
+
+function AskMark({ kind }: { kind: Asks }) {
+  const Icon = ASK_ICONS[kind];
+  return <Icon aria-hidden="true" />;
+}
+
 function useAskNames(): Record<Asks, string> {
   const t = useExtracted();
 
@@ -83,21 +106,20 @@ function useAskNames(): Record<Asks, string> {
   };
 }
 
-/** What it says, in how many languages it goes, and whose family wouldn't get it. */
-function DeliveryDetails({ people, picked }: { people: Recipients["students"]; picked: boolean }) {
+/** In how many languages it goes, and whose family wouldn't get it. */
+function DeliveryDetails({ people }: { people: Recipients["students"] }) {
   const t = useExtracted();
   const format = useFormatter();
   const nameLanguage = useLanguageName();
   const languages = [...new Set(people.flatMap((student) => student.languages))];
   const silent = people.filter((student) => student.adults.length === 0);
 
-  if (!picked && languages.length <= 1 && silent.length === 0) {
+  if (languages.length <= 1 && silent.length === 0) {
     return null;
   }
 
   return (
     <div className="flex flex-col gap-3" role="status">
-      {picked && <p className="text-sm">{format.list(people.map(({ name }) => name))}</p>}
       {languages.length > 1 && (
         <p className="text-muted-foreground flex items-center gap-2 text-sm">
           <LanguagesIcon aria-hidden="true" className="size-4 shrink-0" />
@@ -119,8 +141,8 @@ function DeliveryDetails({ people, picked }: { people: Recipients["students"]; p
 }
 
 /**
- * Writes to families. From a student's page it's for that family alone, and from a class it starts with the fewest it could
- * be for, with the whole class one tap away.
+ * Writes to families. From a student's page it's for that family alone, and from a class it's for all of it: who gets it
+ * and how many stand over the box and on the button, so a note about one child's pencils never goes to 26 families.
  */
 export function NewMessage({
   classId,
@@ -147,17 +169,8 @@ export function NewMessage({
     nobodyToTell: t("None of these families gets messages yet."),
   });
 
-  const isReached = new Set(
-    students.flatMap(({ adults, personId }) => (adults.length > 0 ? [personId] : [])),
-  );
-
-  const [who, setWho] = useState(() => {
-    const first = recipients?.groups.find(({ personIds }) =>
-      personIds.some((id) => isReached.has(id)),
-    );
-
-    return forPersonId ? SOME : (first?.id ?? SOME);
-  });
+  // A class's circle was pressed, so it's for that class until somebody says otherwise.
+  const [who, setWho] = useState(forPersonId ? SOME : ALL);
 
   const [picked, setPicked] = useState<ReadonlySet<string>>(
     () => new Set(forPersonId ? [forPersonId] : []),
@@ -175,6 +188,23 @@ export function NewMessage({
     words.trim() !== "" &&
     (classId === null || people.some(({ adults }) => adults.length > 0)) &&
     (asks !== "choice" || given.length >= FEWEST_OPTIONS);
+
+  const reached = people.filter(({ adults }) => adults.length > 0);
+  const isToOne = forPersonId !== undefined || (classId !== null && people.length === 1);
+
+  const toMany = t({
+    description: "[button] Sends a message to so many families.",
+    message: "Send to {count, plural, one {# family} other {# families}}",
+    values: { count: reached.length },
+  });
+
+  const sendWords =
+    classId === null
+      ? t({
+          description: "[button] Sends a message to every family of a school.",
+          message: "Send to the whole school",
+        })
+      : toMany;
 
   const toAsks = () => {
     if (asks === "nothing") {
@@ -221,8 +251,10 @@ export function NewMessage({
     <>
       {recipients && !forPersonId && (
         <WhoFor
-          onPick={setPicked}
-          onWho={setWho}
+          onChange={(next) => {
+            setPicked(next.picked);
+            setWho(next.who);
+          }}
           picked={picked}
           recipients={recipients}
           who={who}
@@ -231,15 +263,35 @@ export function NewMessage({
       <div className="flex flex-col gap-3">
         <Textarea
           aria-label={t("Your message")}
-          className="min-h-36 rounded-2xl p-4 text-base"
+          autoFocus
+          className="min-h-44 rounded-xl p-4 text-lg"
           maxLength={MAX_WORDS}
           onChange={(event) => setWords(event.target.value)}
-          placeholder={t("Your message")}
+          placeholder={t({
+            description: "In the empty box where a teacher writes to families.",
+            message: "What do you want to say?",
+          })}
           value={words}
         />
-        <KeptNote />
+        <p className="text-muted-foreground text-sm text-pretty">
+          {isToOne ? null : (
+            <>
+              {t({
+                description:
+                  "Under a message to many families, for a teacher used to group chats: no family sees another's answer.",
+                message: "Each family answers only you.",
+              })}{" "}
+            </>
+          )}
+          <KeptNote />
+        </p>
       </div>
-      <Choices label={t("What do you need back?")}>
+      <Choices
+        label={t({
+          description: "Over what a message to families asks back, such as yes or no.",
+          message: "What do they answer?",
+        })}
+      >
         {(["nothing", "yesNo", "signature", "file", "choice"] as const).map((kind) => (
           <Toggle
             key={kind}
@@ -248,16 +300,17 @@ export function NewMessage({
             size="lg"
             variant="outline"
           >
+            <AskMark kind={kind} />
             {askNames[kind]}
           </Toggle>
         ))}
       </Choices>
       {asks === "choice" && <OptionFields onChange={setOptions} options={options} />}
-      <DeliveryDetails people={people} picked={!forPersonId && who === SOME && people.length > 0} />
+      <DeliveryDetails people={people} />
       <BottomBar>
         <BottomBarActions>
           <EnterButton busy={pending} disabled={!canSend} enter="off" onClick={send} size="lg">
-            {t("Send")}
+            {sendWords}
           </EnterButton>
         </BottomBarActions>
       </BottomBar>

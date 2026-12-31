@@ -1,10 +1,11 @@
+import { StudentChildPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { HandIn } from "@/components/work/hand-in";
 import { TeacherReply } from "@/components/work/teacher-reply";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getOwnWorkPath } from "@/lib/school-paths";
 import { getOwnWork } from "@zoonk/core/schools/work/get-own-work";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PendingTitle } from "@zoonk/learn/shell/place-page";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -36,13 +37,13 @@ async function OwnWork({ back, params }: Props & { back: Back }) {
   const work = readyOrMissing(answer);
 
   return (
-    <PlaceChildPage back={back} title={work.title}>
+    <StudentChildPage back={back} title={work.title}>
       {work.is === "handIn" ? (
         <HandIn assignmentId={assignmentId} key={assignmentId} task={work} />
       ) : (
         <TeacherReply assignmentId={assignmentId} reply={work} />
       )}
-    </PlaceChildPage>
+    </StudentChildPage>
   );
 }
 
@@ -53,12 +54,12 @@ export default async function OwnWorkPage(props: Props) {
   return (
     <Suspense
       fallback={
-        <PlaceChildPage back={back} title={<PendingTitle />}>
+        <StudentChildPage back={back} title={<PendingTitle />}>
           <div aria-hidden="true" className="flex flex-col gap-3">
             <Skeleton className="h-4 w-80 max-w-full rounded-sm" />
             <Skeleton className="h-4 w-56 rounded-sm" />
           </div>
-        </PlaceChildPage>
+        </StudentChildPage>
       }
     >
       <OwnWork {...props} back={back} />

@@ -1,13 +1,14 @@
 "use client";
 
-import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
+import { ON_COVER_CLASS } from "../look/school-cover";
 
-const TALL = "h-auto min-h-15 w-full justify-center py-3 text-lg whitespace-normal wrap-anywhere";
+/** Two this short share a row, in any language. */
+const SHORT = 14;
 
-/** One tap answers. Each says all of itself, and the one they gave stays marked. */
+/** One tap answers. They weigh the same, each says all of itself, and the one they gave stays marked. */
 export function AnswerButtons({
   busy,
   choices,
@@ -22,30 +23,19 @@ export function AnswerButtons({
   language: string;
   onChoose: (key: string) => void;
 }) {
-  const [only] = choices;
-
-  if (only && choices.length === 1 && chosen !== only.key) {
-    return (
-      <EnterButton
-        busy={busy === only.key}
-        className={TALL}
-        enter="off"
-        lang={language}
-        onClick={() => onChoose(only.key)}
-        size="lg"
-      >
-        {only.label}
-      </EnterButton>
-    );
-  }
+  const isPair = choices.length === 2 && choices.every(({ label }) => label.length <= SHORT);
 
   return (
-    <div className="flex flex-col gap-3" role="group">
+    <div className={cn("grid gap-3", isPair && "grid-cols-2")} role="group">
       {choices.map(({ key, label }) => (
         <Button
           aria-pressed={chosen === key}
           busy={busy === key}
-          className={cn(TALL, chosen === key && "border-foreground ring-foreground ring-1")}
+          className={cn(
+            ON_COVER_CLASS,
+            "h-auto min-h-16 w-full justify-center py-3 text-lg font-semibold wrap-anywhere whitespace-normal",
+            chosen === key && "border-foreground ring-foreground ring-1",
+          )}
           disabled={busy !== null && busy !== key}
           focusableWhenDisabled
           icon={chosen === key ? <CheckIcon aria-hidden="true" /> : undefined}

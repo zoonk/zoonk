@@ -6,29 +6,25 @@ import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { DrawerFooter } from "@zoonk/ui/components/drawer";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
-import { useRef, useState, useTransition } from "react";
-import { StudentRowSheet } from "../work/student-row-sheet";
+import { useRef, useTransition } from "react";
+import { StudentSheet } from "../work/student-sheet";
 import { heardInPersonAction } from "../work/work-actions";
 
 /** For a student who read to their teacher and not to a device. */
 export function HeardInPerson({
   assignmentId,
-  children,
   enrollmentId,
-  isDone,
   name,
+  onClose,
 }: {
   assignmentId: string;
-  /** What the student's row shows. Pressing it opens this. */
-  children: React.ReactNode;
   enrollmentId: string;
-  isDone: boolean;
   name: string;
+  onClose: () => void;
 }) {
   const t = useExtracted();
   const router = useRouter();
   const failed = useChangeSaveFailed();
-  const [open, setOpen] = useState(false);
   const key = useRef<string | null>(null);
   const [isSaving, startSaving] = useTransition();
 
@@ -38,10 +34,6 @@ export function HeardInPerson({
     return key.current;
   };
 
-  if (isDone) {
-    return <div className="flex min-w-0 flex-1 items-center gap-3">{children}</div>;
-  }
-
   const save = () =>
     startSaving(async () => {
       const { data: isSaved } = await safeAsync(() =>
@@ -49,7 +41,7 @@ export function HeardInPerson({
       );
 
       if (isSaved) {
-        setOpen(false);
+        onClose();
         router.refresh();
       } else {
         failed();
@@ -57,7 +49,7 @@ export function HeardInPerson({
     });
 
   return (
-    <StudentRowSheet onOpenChange={setOpen} open={open} row={children} title={name}>
+    <StudentSheet onClose={onClose} title={name}>
       <DrawerFooter>
         <EnterButton busy={isSaving} className="w-full" onClick={save} size="lg">
           {t({
@@ -66,6 +58,6 @@ export function HeardInPerson({
           })}
         </EnterButton>
       </DrawerFooter>
-    </StudentRowSheet>
+    </StudentSheet>
   );
 }

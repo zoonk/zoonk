@@ -155,17 +155,20 @@ function SkillQuestions({ questions, skill }: ReturnType<typeof groupBySkill<Que
 export function OwnTestReview({
   assignmentId,
   back,
+  hand,
   test: { mayTryAgain, outOf, points, questions, reply, title },
 }: {
   assignmentId: string;
   back: { href: string; label: string };
+  /** Asks for a person, from the corner it has on every page. */
+  hand: React.ReactNode;
   test: OwnTest;
 }) {
   const t = useExtracted();
   const format = useFormatNumber();
 
   return (
-    <PlaceChildPage back={back} title={title}>
+    <PlaceChildPage actions={hand} back={back} title={title}>
       <BigQuantity>
         {t("{points} of {all}", { all: format(outOf), points: format(points) })}
       </BigQuantity>

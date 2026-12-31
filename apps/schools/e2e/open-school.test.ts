@@ -29,12 +29,14 @@ test("a principal opens a school no list has, brings its people, and takes them 
 
   await page.getByRole("button", { name: "Looks right" }).click();
 
+  await page.getByRole("button", { name: "Type or paste names" }).click();
   await page.getByRole("textbox", { name: "Names, one on each line" }).fill(LIST);
   await page.getByRole("button", { name: "Use these names" }).click();
 
   const add = page.getByRole("button", { name: "Add everyone" });
 
-  await expect(add).toBeDisabled();
+  await expect(page.getByRole("heading", { name: "Check your list" })).toBeVisible();
+  await expect(add).toHaveCount(0);
 
   await page
     .getByRole("combobox", { name: "The grade of Sunflowers" })
@@ -43,11 +45,12 @@ test("a principal opens a school no list has, brings its people, and takes them 
   await add.click();
 
   await page.getByRole("link", { name: /^Confirm your school/u }).click();
+  await page.getByRole("button", { exact: true, name: "I do" }).click();
   await page.getByRole("button", { name: "I agree" }).click();
 
   await expect(page.getByText("We’re checking with your school")).toBeVisible();
 
-  await page.getByRole("link", { exact: true, name: "People" }).click();
+  await page.getByRole("link", { exact: true, name: "School" }).click();
 
   // Nobody has confirmed the school, so it keeps first names, and no family at all.
   await expect(page.getByRole("link", { name: "Noah" })).toBeVisible();

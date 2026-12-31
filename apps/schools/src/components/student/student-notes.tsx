@@ -21,6 +21,44 @@ import { useNoteKindName } from "../notes/note-kind-name";
 import { QuickNote } from "../notes/quick-note";
 
 /** What happened and what was said, newest first. */
+export function NoteRows({
+  notes,
+  today,
+}: {
+  notes: readonly PersonNoteView[];
+  /** By the school's clock, so a note of another year says so. */
+  today: string;
+}) {
+  const t = useExtracted();
+  const locale = useAppLocale();
+  const nameOf = useNoteKindName();
+
+  return (
+    <ListGroup>
+      {notes.map(({ day, familySees, id, kind, words, writtenBy }) => (
+        <ListRow key={id}>
+          <ListRowContent>
+            <ListRowTitle>{words ?? nameOf(kind)}</ListRowTitle>
+            <ListRowDescription>
+              {[words && nameOf(kind), writtenBy].filter(Boolean).join(" · ")}
+            </ListRowDescription>
+          </ListRowContent>
+          <ListRowTrailing>
+            {familySees && (
+              <>
+                <UsersIcon aria-hidden="true" className="size-3.5" />
+                <span className="sr-only">{t("Their family can read it")}</span>
+              </>
+            )}
+            {formatIsoDate({ isoDate: day, locale, today })}
+          </ListRowTrailing>
+        </ListRow>
+      ))}
+    </ListGroup>
+  );
+}
+
+/** A student's notes on their page, and the way to write one. */
 export function StudentNotes({
   canWrite,
   hasFamilies,
@@ -40,8 +78,6 @@ export function StudentNotes({
   today: string;
 }) {
   const t = useExtracted();
-  const locale = useAppLocale();
-  const nameOf = useNoteKindName();
   const [isWriting, setIsWriting] = useState(false);
 
   return (
@@ -59,29 +95,7 @@ export function StudentNotes({
           </Button>
         )}
       </PageSectionHeader>
-      {notes.length > 0 && (
-        <ListGroup>
-          {notes.map(({ day, familySees, id, kind, words, writtenBy }) => (
-            <ListRow key={id}>
-              <ListRowContent>
-                <ListRowTitle>{words ?? nameOf(kind)}</ListRowTitle>
-                <ListRowDescription>
-                  {[words && nameOf(kind), writtenBy].filter(Boolean).join(" · ")}
-                </ListRowDescription>
-              </ListRowContent>
-              <ListRowTrailing>
-                {familySees && (
-                  <>
-                    <UsersIcon aria-hidden="true" className="size-3.5" />
-                    <span className="sr-only">{t("Their family can read it")}</span>
-                  </>
-                )}
-                {formatIsoDate({ isoDate: day, locale, today })}
-              </ListRowTrailing>
-            </ListRow>
-          ))}
-        </ListGroup>
-      )}
+      {notes.length > 0 && <NoteRows notes={notes} today={today} />}
       <QuickNote
         hasFamilies={hasFamilies}
         kinds={kinds}

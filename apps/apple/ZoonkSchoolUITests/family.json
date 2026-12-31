@@ -324,7 +324,8 @@
                 "lessonId": null,
                 "name": { "en": "Christmas", "es": "Navidad" },
                 "title": null,
-                "opensOn": null
+                "opensOn": null,
+                "picture": null
               },
               {
                 "day": "2026-12-28",
@@ -332,7 +333,8 @@
                 "lessonId": null,
                 "name": null,
                 "opensOn": "2026-12-23",
-                "title": "Ratios check"
+                "title": "Ratios check",
+                "picture": null
               }
             ],
             "id": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d",
@@ -353,7 +355,8 @@
                 "lessonId": null,
                 "name": { "en": "Christmas", "es": "Navidad" },
                 "title": null,
-                "opensOn": null
+                "opensOn": null,
+                "picture": null
               }
             ],
             "id": "f70b5b62-cc33-73c5-8ead-ea4929b364df",
@@ -382,7 +385,8 @@
                 "lessonId": null,
                 "name": { "en": "Christmas", "es": "Navidad" },
                 "title": null,
-                "opensOn": null
+                "opensOn": null,
+                "picture": null
               },
               {
                 "day": "2026-12-28",
@@ -390,7 +394,8 @@
                 "lessonId": null,
                 "name": null,
                 "opensOn": "2026-12-23",
-                "title": "Ratios check"
+                "title": "Ratios check",
+                "picture": null
               }
             ],
             "id": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d",
@@ -418,7 +423,8 @@
                 "lessonId": null,
                 "name": { "en": "Christmas", "es": "Navidad" },
                 "title": null,
-                "opensOn": null
+                "opensOn": null,
+                "picture": null
               }
             ],
             "id": "f70b5b62-cc33-73c5-8ead-ea4929b364df",
@@ -581,7 +587,8 @@
                 "lessonId": null,
                 "name": { "en": "Christmas", "es": "Navidad" },
                 "title": null,
-                "opensOn": null
+                "opensOn": null,
+                "picture": null
               },
               {
                 "day": "2026-12-28",
@@ -589,7 +596,8 @@
                 "lessonId": null,
                 "name": null,
                 "opensOn": "2026-12-23",
-                "title": "Ratios check"
+                "title": "Ratios check",
+                "picture": null
               }
             ],
             "id": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d",
@@ -608,7 +616,8 @@
                 "lessonId": null,
                 "name": { "en": "Christmas", "es": "Navidad" },
                 "title": null,
-                "opensOn": null
+                "opensOn": null,
+                "picture": null
               }
             ],
             "id": "f70b5b62-cc33-73c5-8ead-ea4929b364df",
@@ -1627,7 +1636,8 @@
                 "lessonId": null,
                 "name": { "en": "Christmas", "es": "Navidad" },
                 "title": null,
-                "opensOn": null
+                "opensOn": null,
+                "picture": null
               },
               {
                 "day": "2026-12-28",
@@ -1635,7 +1645,8 @@
                 "lessonId": null,
                 "name": null,
                 "opensOn": "2026-12-23",
-                "title": "Ratios check"
+                "title": "Ratios check",
+                "picture": null
               }
             ],
             "id": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d",
@@ -1656,7 +1667,8 @@
                 "lessonId": null,
                 "name": { "en": "Christmas", "es": "Navidad" },
                 "title": null,
-                "opensOn": null
+                "opensOn": null,
+                "picture": null
               }
             ],
             "id": "f70b5b62-cc33-73c5-8ead-ea4929b364df",

@@ -1,62 +1,94 @@
 "use client";
 
-import { type Doubt } from "@/lib/tests/pile";
+import { type Doubt, type RowAnswer } from "@/lib/tests/pile";
 import { type TestPile } from "@zoonk/core/schools/tests/see-pile";
+import { FaceWall, FaceWallPerson } from "@zoonk/learn/_components/face-wall";
+import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { Button } from "@zoonk/ui/components/button";
-import { Toggle } from "@zoonk/ui/components/toggle";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
+import { ScanQuestion } from "./scan-question";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
+const LARGE_FACE = 104;
 
-/** A piece of paper this phone just cut out, which never leaves it. */
-function Paper({ alt, src }: { alt: string; src: string }) {
+/** From here on a bubble's letter is read in the paper's color. */
+const DARK = 0.5;
+
+/** Even a light mark has to be seen beside a clean circle. */
+const LEAST_SEEN = 0.12;
+
+type Student = TestPile["students"][number];
+
+/** How dark each was next to the darkest of the row, since some children barely press. */
+function toShades(marks: readonly number[]): number[] {
+  const darkest = Math.max(...marks);
+  return marks.map((mark) => (darkest > 0 && mark / darkest >= LEAST_SEEN ? mark / darkest : 0));
+}
+
+/** The row as it stands on the paper, each circle as dark as it was read and each one a press. */
+function PaperRow({ marks, onPick }: Pick<Doubt, "marks"> & { onPick: (choice: number) => void }) {
+  const t = useExtracted();
+
   return (
-    // oxlint-disable-next-line next/no-img-element -- It's in this page's memory and has no address.
-    <img
-      alt={alt}
-      className="ring-border h-20 w-full rounded-xl bg-white object-contain ring-1 ring-inset"
-      src={src}
-    />
+    <div
+      aria-label={t("The row on the paper")}
+      className="flex justify-between gap-2 rounded-2xl border border-[#dcd6c6] bg-[#f7f4ec] p-4 forced-color-adjust-none sm:justify-around sm:p-7"
+      role="group"
+    >
+      {toShades(marks).map((shade, choice) => (
+        <button
+          className={cn(
+            "focus-visible:ring-ring/50 press grid aspect-square w-full max-w-20 min-w-0 place-items-center rounded-full border-2 border-[#33302a] text-xl font-semibold text-[#33302a] outline-none focus-visible:ring-[3px]",
+            shade >= DARK && "text-[#f7f4ec]",
+          )}
+          key={LETTERS[choice]}
+          onClick={() => onPick(choice)}
+          style={{ backgroundColor: `rgb(51 48 42 / ${shade})` }}
+          type="button"
+        >
+          {LETTERS[choice]}
+        </button>
+      ))}
+    </div>
   );
 }
 
-/** One row nobody could be sure of: the piece of paper, and what it says. */
+/** One row nobody could be sure of. The paper is in the teacher's hand, and only they know what it says. */
 export function AskRow({
-  doubt: { bubbles, number, piece },
-  name,
+  doubt: { marks, number },
   onForget,
   onRow,
+  place,
+  student,
 }: {
   doubt: Doubt;
-  name: string | undefined;
   onForget: () => void;
-  onRow: (row: { choice: number | null; number: number }) => void;
+  onRow: (row: { answer: RowAnswer; number: number }) => void;
+  place: { current: number; of: number };
+  student: Student | undefined;
 }) {
   const t = useExtracted();
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-baseline justify-between gap-3">
-        <h1 className="text-lg font-medium">
-          {t("Question {number, number}: which one is it?", { number })}
-        </h1>
-        <span className="text-muted-foreground shrink-0 text-sm">{name}</span>
-      </div>
-      <Paper alt={t("The row on the paper")} src={piece} />
-      <div className="flex flex-wrap gap-2">
-        {LETTERS.slice(0, bubbles).map((letter, choice) => (
-          <Button
-            className="h-12 min-w-12 flex-1 text-base"
-            key={letter}
-            onClick={() => onRow({ choice, number })}
-            variant="outline"
-          >
-            {letter}
-          </Button>
-        ))}
+    <ScanQuestion
+      footer={
+        <Button onClick={onForget} size="xl" variant="outline">
+          {t({
+            description: "[button] Puts a paper test back in front of the camera.",
+            message: "Read it again",
+          })}
+        </Button>
+      }
+      place={place}
+      student={student}
+      title={t("Question {number, number}: which one is it?", { number })}
+    >
+      <PaperRow marks={marks} onPick={(answer) => onRow({ answer, number })} />
+      <div className="grid grid-cols-2 gap-3">
         <Button
-          className="h-12 flex-1 text-base"
-          onClick={() => onRow({ choice: null, number })}
+          className="h-14 text-base"
+          onClick={() => onRow({ answer: null, number })}
           variant="outline"
         >
           {t({
@@ -64,11 +96,18 @@ export function AskRow({
             message: "Blank",
           })}
         </Button>
+        <Button
+          className="h-14 text-base"
+          onClick={() => onRow({ answer: "both", number })}
+          variant="outline"
+        >
+          {t({
+            description: "[button] A student marked two answers to one question and meant both.",
+            message: "Both",
+          })}
+        </Button>
       </div>
-      <Button className="self-start" onClick={onForget} variant="ghost">
-        {t("Read this sheet again")}
-      </Button>
-    </div>
+    </ScanQuestion>
   );
 }
 
@@ -87,62 +126,78 @@ export function AskOwner({
   const t = useExtracted();
 
   return (
-    <div className="flex min-h-0 flex-col gap-4">
-      <h1 className="text-lg font-medium">{t("Whose test is this?")}</h1>
-      {nameStrip && <Paper alt={t("The top of the sheet")} src={nameStrip} />}
-      <div
-        aria-label={t("Students")}
-        className="flex max-h-48 flex-wrap gap-2 overflow-y-auto landscape:max-h-none"
-        role="group"
-      >
-        {students.map(({ enrollmentId, name }) => (
-          <Toggle
+    <ScanQuestion
+      footer={
+        <Button onClick={onForget} size="xl" variant="outline">
+          {t("Skip this one")}
+        </Button>
+      }
+      title={t("Whose is this?")}
+    >
+      {nameStrip && (
+        // oxlint-disable-next-line next/no-img-element -- It's in this page's memory and has no address.
+        <img
+          alt={t("The top of the sheet")}
+          className="ring-border h-24 w-full rounded-2xl bg-white object-contain ring-1 ring-inset"
+          src={nameStrip}
+        />
+      )}
+      <FaceWall aria-label={t("Students")} className="justify-between">
+        {students.map(({ enrollmentId, name, personId }) => (
+          <FaceWallPerson
             key={enrollmentId}
-            onPressedChange={() => onOwner(enrollmentId)}
-            pressed={false}
-            size="lg"
-            variant="outline"
-          >
-            {name.short}
-          </Toggle>
+            label={name.short}
+            open={{ onClick: () => onOwner(enrollmentId) }}
+            person={{ id: personId, name: name.full }}
+          />
         ))}
-      </div>
-      <Button className="self-start" onClick={onForget} variant="ghost">
-        {t("Skip this sheet")}
-      </Button>
-    </div>
+      </FaceWall>
+    </ScanQuestion>
   );
 }
 
 /** Nothing is marked on it. Someone who wasn't there gets no zero for that. */
 export function AskBlank({
-  name,
   onBlank,
   onLeaveOut,
+  student,
 }: {
-  name: string;
   onBlank: () => void;
   onLeaveOut: () => void;
+  student: Student | undefined;
 }) {
   const t = useExtracted();
+  const name = student?.name.short ?? "";
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-0.5">
-        <span className="text-muted-foreground text-sm">{name}</span>
-        <h1 className="text-lg font-medium">{t("Nothing is marked on this one")}</h1>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <Button className="h-12 flex-1 text-base" onClick={onLeaveOut} variant="outline">
+    <ScanQuestion
+      art={
+        student && (
+          <PersonFace
+            isNamed
+            person={{ id: student.personId, name: student.name.full }}
+            size={LARGE_FACE}
+          />
+        )
+      }
+      line={t("Nothing is marked on this one")}
+      title={t({
+        description: "About a paper test with nothing on it. {name} is the student.",
+        message: "Was {name} here?",
+        values: { name },
+      })}
+    >
+      <div className="grid grid-cols-2 gap-3">
+        <Button className="h-16 text-base" onClick={onLeaveOut} variant="outline">
           {t({ description: "A student who missed the test.", message: "Wasn’t here" })}
         </Button>
-        <Button className="h-12 flex-1 text-base" onClick={onBlank} variant="outline">
+        <Button className="h-16 text-base" onClick={onBlank} variant="outline">
           {t({
             description: "A student who was there and answered nothing.",
             message: "Left it blank",
           })}
         </Button>
       </div>
-    </div>
+    </ScanQuestion>
   );
 }

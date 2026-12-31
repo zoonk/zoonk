@@ -34,6 +34,8 @@ const NO_EMAILS: readonly string[] = [];
 
 /** Kept with the family's contacts, which not everybody who changes a name may change. */
 type Reach = {
+  /** They may log in with one of their own. */
+  canChangeEmail: boolean;
   canChangeReach: boolean;
   /** What the student logs in with. */
   emails: readonly string[];
@@ -41,6 +43,7 @@ type Reach = {
 };
 
 function FactsForm({
+  canChangeEmail,
   canChangeReach,
   emails,
   homeAddress,
@@ -123,7 +126,7 @@ function FactsForm({
           value={birthDate}
         />
       )}
-      {canChangeReach && (
+      {canChangeEmail && (
         <TextField
           autoComplete="off"
           label={t("Student’s own email")}
@@ -164,6 +167,7 @@ function FactsForm({
 
 /** Names, birth date, numbers and languages, as the office keeps them. */
 export function PersonFacts({
+  canChangeEmail = false,
   canChangeReach = false,
   emails = NO_EMAILS,
   homeAddress = null,
@@ -228,6 +232,7 @@ export function PersonFacts({
         ))}
       </ListGroup>
       <FactsForm
+        canChangeEmail={canChangeEmail}
         canChangeReach={canChangeReach}
         emails={emails}
         homeAddress={homeAddress}

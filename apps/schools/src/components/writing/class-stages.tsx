@@ -1,6 +1,7 @@
 "use client";
 
-import { getClassWorkPath, getStageCheckPath, getStudentPath } from "@/lib/school-paths";
+import { getStageCheckPath } from "@/lib/check-paths";
+import { getClassPath, getStudentPath } from "@/lib/school-paths";
 import { type ClassStages } from "@zoonk/core/schools/writing/see-class-stages";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { ListGroup, ListRow } from "@zoonk/learn/_components/list-group";
@@ -26,7 +27,13 @@ function StageRow({ children, students }: React.PropsWithChildren<{ students: St
       {students.length > 0 && (
         <WriterFaces>
           {students.map(({ isUp, name, personId }) => (
-            <WriterFace href={getStudentPath(personId)} isUp={isUp} key={personId} name={name} />
+            <WriterFace
+              href={getStudentPath(personId)}
+              isUp={isUp}
+              key={personId}
+              name={name}
+              personId={personId}
+            />
           ))}
         </WriterFaces>
       )}
@@ -75,8 +82,9 @@ function ShowFamilies({
     <Button busy={isSaving} onClick={() => show(workIds, true)} size="xl" variant="outline">
       {t({
         description:
-          "[button] Lets each child's own family see the page they wrote, with what they can do now.",
-        message: "Let families see it",
+          "[button] Lets each child's own family see the page they wrote, with what they can do now. {count} is how many children.",
+        message: "{count, plural, one {Show # family} other {Show # families}}",
+        values: { count: workIds.length },
       })}
     </Button>
   );
@@ -94,7 +102,7 @@ export function ClassStagesScreen({ classId, seen }: { classId: string; seen: Cl
 
   return (
     <PlaceChildPage
-      back={{ href: getClassWorkPath(classId), label: className }}
+      back={{ href: getClassPath(classId), label: className }}
       bar={
         mayCheck && (
           <BottomBar>
@@ -116,7 +124,7 @@ export function ClassStagesScreen({ classId, seen }: { classId: string; seen: Cl
       title={t({
         description:
           "Opens how each child of a class writes, while they learn to: what stage each one is at.",
-        message: "How they write",
+        message: "Writing",
       })}
     >
       <ListGroup>

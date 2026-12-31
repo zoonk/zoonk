@@ -42,6 +42,16 @@ export const DAY_CASES: Partial<Record<string, CapabilityCase>> = {
     input: () => ({}),
     shows: ({ schoolId }) => schoolId,
   },
+  moveLanguageStudent: {
+    can: [...LEADS_TEACHING, ...TEACHES_MATH],
+    canElsewhere: LEADS_TEACHING,
+    input: ({ classSubjectId, personId, given: { courseId } }) => ({
+      chapterId: null,
+      classSubjectId,
+      courseId,
+      personId,
+    }),
+  },
   removeBoardPhoto: {
     can: [...LEADS_TEACHING, ...TEACHES_MATH],
     canElsewhere: LEADS_TEACHING,
@@ -108,6 +118,20 @@ export const DAY_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: [...LEADS_TEACHING, "counselor"],
     input: ({ classSubjectId }) => ({ classSubjectId }),
   },
+  seeLanguageStudent: {
+    can: [...LEADS_TEACHING, ...TEACHES_MATH, "counselor"],
+    canElsewhere: [...LEADS_TEACHING, "counselor"],
+    input: ({ classSubjectId, personId, given: { courseId } }) => ({
+      classSubjectId,
+      courseId,
+      personId,
+    }),
+  },
+  seeLanguageWeeks: {
+    can: [...LEADS_TEACHING, ...TEACHES_MATH, "counselor"],
+    canElsewhere: [...LEADS_TEACHING, "counselor"],
+    input: ({ classSubjectId }) => ({ classSubjectId }),
+  },
   seeLateChanges: { ...onLateChange, input: ({ schoolId }) => ({ schoolId }) },
   seeNewcomer: {
     can: [...LEADS_TEACHING, ...TEACHES],
@@ -138,6 +162,11 @@ export const DAY_CASES: Partial<Record<string, CapabilityCase>> = {
     can: WRITES_NOTES,
     canElsewhere: [...LEADS_TEACHING, "counselor"],
     input: ({ personId }) => ({ personId }),
+  },
+  setWeeklyMinutes: {
+    can: [...LEADS_TEACHING, ...TEACHES_MATH],
+    canElsewhere: LEADS_TEACHING,
+    input: ({ classSubjectId }) => ({ classSubjectId, enrollmentIds: [], minutes: 20 }),
   },
   takeAttendance: {
     can: TAKES_ATTENDANCE,

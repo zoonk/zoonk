@@ -129,14 +129,3 @@ export function keepYearNow<
   const now = pickPlaceNow(main.length > 0 ? main : places, day);
   return places.filter(({ schoolClass }) => schoolClass.yearId === now?.schoolClass.yearId);
 }
-
-/**
- * Enrollments whose keys still open: open on a day, in a year nobody closed. On the day a year is closed its
- * students are still in it, and what let them in isn't any use.
- */
-export function letsInOn(given: Parameters<typeof openOn>[0]) {
-  return {
-    AND: [openOn(given)],
-    schoolClass: { year: { state: { ne: "closed" as const } } },
-  } satisfies Filter<"enrollments">;
-}

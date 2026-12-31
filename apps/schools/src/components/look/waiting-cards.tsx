@@ -67,6 +67,7 @@ export function WaitingCards({
     t({
       description:
         "[button] Opens the list of everything that waits for somebody, past the first ones.",
+      id: "waitingMore",
       message: "{count, number} more",
       values: { count },
     });

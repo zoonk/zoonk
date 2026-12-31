@@ -28,6 +28,7 @@ export function TileFace({
   line,
   mark,
   name,
+  number = null,
   personId,
   tone,
 }: {
@@ -36,6 +37,8 @@ export function TileFace({
   line?: string;
   mark?: React.ReactNode;
   name: { full: string; short: string };
+  /** Theirs in the class, where the school calls it by its numbers. */
+  number?: number | null;
   personId: string;
   tone: TileTone;
 }) {
@@ -76,6 +79,17 @@ export function TileFace({
           {alert}
         </span>
       ))}
+      {number !== null && (
+        <span
+          aria-hidden="true"
+          className={cn(
+            "text-2xs absolute inset-s-2 top-1.5 font-mono tabular-nums",
+            tone !== "solid" && "text-muted-foreground",
+          )}
+        >
+          {number}
+        </span>
+      )}
       {mark && (
         <span className="absolute inset-e-1.5 top-1.5 [&_svg]:size-3.5 lg:[&_svg]:size-4">
           {mark}

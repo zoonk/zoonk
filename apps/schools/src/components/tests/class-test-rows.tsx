@@ -1,109 +1,99 @@
 "use client";
 
 import { getTestPath } from "@/lib/school-paths";
-import { getSchoolSubject } from "@/lib/school-subject";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { type ClassTest } from "@zoonk/core/schools/tests/class-tests";
-import {
-  ListGroup,
-  ListRowBody,
-  ListRowContent,
-  ListRowDescription,
-  ListRowLeading,
-  ListRowLink,
-  ListRowTitle,
-  ListRowTrailing,
-} from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { SubjectGlyph } from "@zoonk/learn/_components/subject-label";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
+import { PictureCard, PictureCards } from "@zoonk/learn/_components/picture-card";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
-import { SchoolCrest } from "../class/school-crest";
+import { ClassCircle } from "../look/class-circle";
 import { useTestDays } from "./use-test-days";
 
+/** As large in its card as a picture is. */
+const CIRCLE = "72cqw";
+
+/** What needs its teacher first, then what's coming, then what's over, each in the order it comes. */
 const NEEDS = ["toFinish", "toGrade", "coming", "over"] as const satisfies ClassTest["needs"][];
 
-function useNeedWords(): Record<ClassTest["needs"], string> {
+/** The one thing more a card says: what it needs, or its day. */
+function useLine() {
   const t = useExtracted();
+  const locale = useAppLocale();
+  const showDays = useTestDays();
 
-  return {
-    coming: t({ description: "Over the tests a class still has to take.", message: "To come" }),
-    over: t({ description: "Over the tests a class took.", message: "Already taken" }),
-    toFinish: t({ description: "Over the tests nobody gave the class yet.", message: "To finish" }),
-    toGrade: t({
-      description: "Over the tests a teacher still has to grade.",
-      message: "To grade",
-    }),
+  return ({ day, needs, opensOn, today }: ClassTest) => {
+    if (needs === "toFinish") {
+      return t({
+        description: "Under a test its teacher is still making.",
+        message: "Not given yet",
+      });
+    }
+
+    if (needs === "toGrade") {
+      return t({
+        description: "Under a test whose papers or answers wait for its teacher.",
+        message: "To check",
+      });
+    }
+
+    if (!day) {
+      return t("Any day");
+    }
+
+    return day < today
+      ? formatIsoDate({ isoDate: day, locale, today })
+      : showDays({ day, opensOn, today });
   };
 }
 
-function TestRow({ namesSubject, test }: { namesSubject: boolean; test: ClassTest }) {
-  const t = useExtracted();
-  const language = useAppLocale();
-  const showDays = useTestDays();
-
-  const { className, day, done, id, needs, of, opensOn, school, subjectKey, subjectName } = test;
-  const { title, today } = test;
-
-  const about = [
-    className,
-    namesSubject && readName({ language, languages: [], name: subjectName }),
-  ].filter(Boolean);
-
-  return (
-    <li>
-      <ListRowLink href={getTestPath(id)}>
-        <ListRowLeading>
-          <SubjectGlyph subject={getSchoolSubject(subjectKey)} />
-        </ListRowLeading>
-        <ListRowBody>
-          <ListRowContent>
-            <ListRowTitle className="line-clamp-2">{title}</ListRowTitle>
-            <ListRowDescription>{about.join(" · ")}</ListRowDescription>
-          </ListRowContent>
-          <ListRowTrailing className="font-sans">
-            {school && <SchoolCrest className="size-5" isNamed school={school} />}
-            {done > 0 && needs !== "toFinish" && (
-              <span>{t("{done, number} of {all, number} did it", { all: of, done })}</span>
-            )}
-            {day && (
-              <span className="inline-block first-letter:uppercase">
-                {day < today
-                  ? formatIsoDate({ isoDate: day, locale: language, today })
-                  : showDays({ day, opensOn, today })}
-              </span>
-            )}
-          </ListRowTrailing>
-        </ListRowBody>
-      </ListRowLink>
-    </li>
-  );
-}
-
-/** Every test of somebody's classes under what it needs from them now. */
+/** Every test of somebody's classes, by whose it is. */
 export function ClassTestRows({ tests }: { tests: readonly ClassTest[] }) {
-  const words = useNeedWords();
+  const language = useAppLocale();
+  const sayLine = useLine();
   const namesSubject = new Set(tests.map(({ subjectKey }) => subjectKey)).size > 1;
+  const inOrder = NEEDS.flatMap((needs) => tests.filter((test) => test.needs === needs));
 
   return (
-    <div className="flex flex-col gap-10">
-      {NEEDS.map((needs) => {
-        const own = tests.filter((test) => test.needs === needs);
+    <CoverShelf>
+      <PictureCards>
+        {inOrder.map((test) => {
+          const { className, id, needs, school, subjectName, title } = test;
 
-        return (
-          own.length > 0 && (
-            <PageSection key={needs}>
-              <PageSectionTitle>{words[needs]}</PageSectionTitle>
-              <ListGroup as="ul">
-                {own.map((test) => (
-                  <TestRow key={test.id} namesSubject={namesSubject} test={test} />
-                ))}
-              </ListGroup>
-            </PageSection>
-          )
-        );
-      })}
-    </div>
+          return (
+            <PictureCard
+              art={
+                <ClassCircle
+                  className="**:data-[slot=class-circle-face]:bg-background @max-[32rem]/cover:**:data-[slot=class-circle-face]:bg-muted"
+                  crest={school}
+                  name={className}
+                  size={CIRCLE}
+                />
+              }
+              key={id}
+              open={{ href: getTestPath(id) }}
+              state={needs === "over" ? "done" : "ready"}
+              title={title}
+            >
+              <span
+                className={
+                  needs === "toGrade" || needs === "toFinish"
+                    ? "text-foreground font-medium"
+                    : "first-letter:uppercase"
+                }
+              >
+                {[
+                  namesSubject && readName({ language, languages: [], name: subjectName }),
+                  sayLine(test),
+                ]
+                  .filter(Boolean)
+                  .join(", ")}
+              </span>
+            </PictureCard>
+          );
+        })}
+      </PictureCards>
+    </CoverShelf>
   );
 }

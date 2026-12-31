@@ -12,7 +12,9 @@ import {
   EarIcon,
   FileSpreadsheetIcon,
   FileTextIcon,
+  FolderIcon,
   GraduationCapIcon,
+  LibraryIcon,
   MailPlusIcon,
   MessageCircleIcon,
   PlusIcon,
@@ -55,7 +57,7 @@ function useTeachingPages({
       href: "/plans",
       icon: FileTextIcon,
       id: "plans",
-      label: t("Lesson plans"),
+      label: t("Plans"),
       words: t({
         description:
           "[search-words] What teachers type to find all their lesson plans, coming and taught. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
@@ -78,7 +80,10 @@ function useTeachingPages({
       href: "/library/questions",
       icon: ClipboardListIcon,
       id: "question-bank",
-      label: t("Question bank"),
+      label: t({
+        description: "[question-label] The questions there are for a test.",
+        message: "Questions",
+      }),
       words: t({
         description:
           "[search-words] What teachers type to find the questions they can put in a test, by grade, subject and official code. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
@@ -86,24 +91,32 @@ function useTeachingPages({
       }),
     },
     hasLessons && {
-      href: "/library/from-file",
-      icon: FileTextIcon,
-      id: "from-file",
-      label: t("A lesson from your own file"),
+      href: "/library/yours",
+      icon: FolderIcon,
+      id: "own-library",
+      label: t({ description: "What a teacher planned or made.", message: "Yours" }),
       words: t({
         description:
-          "[search-words] What teachers type to turn their own file into a lesson. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
-        message: "upload file, my own material, slides, document, handout",
+          "[search-words] What teachers type to find the plans, tests and lessons they made themselves. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
+        message: "mine, my lessons, my materials, made by me, saved",
+      }),
+    },
+    hasLessons && {
+      href: "/library/subjects",
+      icon: LibraryIcon,
+      id: "other-subjects",
+      label: t("Other subjects"),
+      words: t({
+        description:
+          "[search-words] What teachers type to look at the topics of a subject they don't teach. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
+        message: "subjects, other grades, curriculum, all topics",
       }),
     },
     hasTraining && {
       href: "/library/training",
       icon: GraduationCapIcon,
       id: "training",
-      label: t({
-        description: "Courses teachers take for themselves.",
-        message: "Courses for teachers",
-      }),
+      label: t({ description: "Courses teachers take for themselves.", message: "For you" }),
       words: t({
         description:
           "[search-words] What teachers type to find courses they take for themselves, with a certificate that says their hours. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
@@ -182,6 +195,18 @@ function useOfficePages({
         message: "new student, add student, enroll, add parent, add guardian, new employee",
       }),
     },
+    areas.people === "change" &&
+      canKeepClasses(areas) && {
+        href: "/classes/duolingo",
+        icon: FileSpreadsheetIcon,
+        id: "bring-language-classes",
+        label: t("Classes from Duolingo"),
+        words: t({
+          description:
+            "[search-words] What teachers type to move their language classes from Duolingo for Schools. Not shown. Separate terms with commas.",
+          message: "Duolingo, import classes, language classes, class report",
+        }),
+      },
     areas.people === "change" && {
       href: getSetupPath(schoolId, "people"),
       icon: FileSpreadsheetIcon,

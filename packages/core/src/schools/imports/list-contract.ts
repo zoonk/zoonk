@@ -71,6 +71,7 @@ export type ListAnswers = {
   classForRest?: { gradeKeys: string[]; name: string };
   classes: Record<string, string[]>;
   /** Whose the emails are under a heading that doesn't say. */
+  language?: "learning" | "home";
   emails?: "family" | "students";
   /** What "Red" is beside several grades: one class, or one in each. */
   names?: "byGrade" | "together";

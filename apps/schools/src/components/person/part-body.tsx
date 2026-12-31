@@ -78,6 +78,7 @@ async function DetailsPart({ read: { areas, isStudent, person } }: PartProps) {
 
   return (
     <PersonFacts
+      canChangeEmail={isStudent && areas.contacts === "change" && reach?.takesEmail === true}
       canChangeReach={isStudent && areas.contacts === "change" && person.keepsRecords}
       emails={reach?.studentEmails}
       homeAddress={reach?.homeAddress}

@@ -15,6 +15,11 @@ const MONDAY = 1;
 const NOON_UTC = new Date("2026-09-08T12:00:00Z");
 const TUESDAY = 2;
 
+/** Ada, who teaches math to a class. */
+function teachesMath({ email, inClass }: { email: string; inClass: string }): SeededAdult {
+  return { email, name: ["Ada", "Moss"], place: { inClass, subject: "math" }, role: "teacher" };
+}
+
 async function addSchool({
   staff,
   timeZone,
@@ -118,15 +123,8 @@ describe("a teacher's day", () => {
     vi.useFakeTimers({ now: new Date("2026-09-08T15:00:00Z"), toFake: ["Date"] });
     const ada = await userFixture();
 
-    const teaches = (inClass: string): SeededAdult => ({
-      email: ada.email,
-      name: ["Ada", "Moss"],
-      place: { inClass, subject: "math" },
-      role: "teacher",
-    });
-
     const { id, key } = await addSchool({
-      staff: ["5C", "6A", "6B"].map((name) => teaches(name)),
+      staff: ["5C", "6A", "6B"].map((inClass) => teachesMath({ email: ada.email, inClass })),
       timeZone: "America/Chicago",
       times: {
         "5C": { ends: "08:50", starts: "08:00" },
@@ -157,14 +155,7 @@ describe("a teacher's day", () => {
     const ada = await userFixture();
 
     await addSchool({
-      staff: [
-        {
-          email: ada.email,
-          name: ["Ada", "Moss"],
-          place: { inClass: "6A", subject: "math" },
-          role: "teacher",
-        },
-      ],
+      staff: [teachesMath({ email: ada.email, inClass: "6A" })],
       timeZone: "America/Chicago",
       times: { "6A": { ends: "09:50", starts: "09:00" } },
     });
@@ -181,17 +172,10 @@ describe("a teacher's day", () => {
     vi.useFakeTimers({ now: new Date("2026-09-15T12:00:00Z"), toFake: ["Date"] });
     const ada = await userFixture();
 
-    const teaches = (inClass: string): SeededAdult => ({
-      email: ada.email,
-      name: ["Ada", "Moss"],
-      place: { inClass, subject: "math" },
-      role: "teacher",
-    });
-
     const time = { ends: "09:50", starts: "09:00" };
 
     const { id, key } = await addSchool({
-      staff: [teaches("6A"), teaches("6B")],
+      staff: ["6A", "6B"].map((inClass) => teachesMath({ email: ada.email, inClass })),
       timeZone: "America/Chicago",
       times: { "6A": time, "6B": time },
     });

@@ -1,155 +1,199 @@
 "use client";
 
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import {
-  LIST_ROW_INTERACTIVE_CLASS,
-  ListGroup,
-  ListRowContent,
-  ListRowDescription,
-  ListRowIcon,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
 import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
-import { DoneMark } from "@zoonk/learn/_components/status-mark";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { BottomBar } from "@zoonk/ui/components/bottom-bar";
-import { RowChevron } from "@zoonk/ui/components/row-chevron";
+import { TaskClose } from "@zoonk/learn/_components/task-close";
+import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
+import { Button, buttonVariants } from "@zoonk/ui/components/button";
+import { StepFrame } from "@zoonk/ui/components/step-frame";
+import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
-import { PhoneIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useEffect, useEffectEvent, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
+import { KindPicture } from "../look/picture";
+import { type OwnStudent } from "../student-app/own-student";
+import { isAdult } from "../student-app/student-ages";
 import { type Talk as TalkView } from "./read-talk";
-import { askForPersonAction, readTalkAction } from "./talk-actions";
+import { askForPersonAction } from "./talk-actions";
+import { type Helper, OnTheWay, OneHelper, PickHelper } from "./talk-faces";
+import { NobodyThere, NobodyYet } from "./talk-help";
+import { useFreshTalk } from "./use-fresh-talk";
 
-const LOOK_AGAIN_MS = 20_000;
+const LEAVE = <TaskClose href="/today" toApp />;
 
-/** While someone is on their way, the page says who, without the student doing anything. */
-function useFresh(first: TalkView): [TalkView, (talk: TalkView) => void] {
-  const [talk, setTalk] = useState(first);
-  const isWaiting = talk.asked !== null;
-
-  const look = useEffectEvent(async () => {
-    const { data } = await safeAsync(() => readTalkAction());
-
-    if (data) {
-      setTalk(data);
-    }
-  });
-
-  useEffect(() => {
-    if (!isWaiting) {
-      return;
-    }
-
-    const timer = globalThis.setInterval(() => void look(), LOOK_AGAIN_MS);
-    return () => globalThis.clearInterval(timer);
-  }, [isWaiting]);
-
-  return [talk, setTalk];
-}
-
-function Asked({ asked: { coming, known } }: { asked: NonNullable<TalkView["asked"]> }) {
-  const t = useExtracted();
-  const locale = useAppLocale();
-  const names = new Intl.ListFormat(locale, { type: "conjunction" }).format(known);
+/** Who knows, and who's on their way. Once the school's minutes ran out, something to do besides waiting. */
+function Asked({
+  student,
+  talk: { asked, helpers, lines },
+}: {
+  student: OwnStudent;
+  talk: TalkView;
+}) {
+  const known = helpers.filter(({ personId }) => asked?.knownIds.includes(personId));
+  const coming = helpers.find(({ personId }) => personId === asked?.comingId);
+  const one = coming ?? (known.length === 1 ? known[0] : undefined);
 
   return (
-    <p className="flex items-center justify-center gap-2.5 text-lg font-medium" role="status">
-      <DoneMark className="size-5" />
-      {coming
-        ? t({
-            description: "To a student who asked for a person. {name} is an adult at school.",
-            message: "{name} is coming to find you",
-            values: { name: coming },
-          })
-        : t({
-            description:
-              "To a student who asked for a person. {names} are the adults at school who know now, one or more.",
-            message: "{count, plural, one {{names} knows} other {{names} know}}",
-            values: { count: known.length, names },
-          })}
-    </p>
+    <StepFrame top={LEAVE}>
+      {one ? (
+        <OnTheWay helper={one} isComing={coming !== undefined} student={student} />
+      ) : (
+        <NobodyYet helpers={known} lines={lines} />
+      )}
+    </StepFrame>
   );
 }
 
-/** One person, one press, no reason asked. The country's own free line is always under it. */
-export function Talk({ first }: { first: TalkView }) {
+/** The free line first, and whoever hears tomorrow one press away. */
+function CallFirst({
+  line,
+  onAskSchool,
+}: {
+  line: TalkView["lines"][number];
+  /** Left out where the school has nobody to ask. */
+  onAskSchool?: () => void;
+}) {
   const t = useExtracted();
-  const [{ asked, helper, lines }, setTalk] = useFresh(first);
+
+  return (
+    <StepFrame
+      bar={
+        <BottomBar>
+          <BottomBarActions
+            secondary={
+              onAskSchool && (
+                <Button onClick={onAskSchool} size="xl" variant="outline">
+                  {t({
+                    description:
+                      "[button] At night, under a country's help line: asks an adult of the school, who hears of it and comes on the next school day.",
+                    message: "Ask somebody at school",
+                  })}
+                </Button>
+              )
+            }
+          >
+            <a className={buttonVariants({ size: "xl" })} href={`tel:${line.phone}`}>
+              {t({ description: "[button] Calls a phone number.", message: "Call" })}
+            </a>
+          </BottomBarActions>
+        </BottomBar>
+      }
+      top={LEAVE}
+    >
+      <NobodyThere line={line} />
+    </StepFrame>
+  );
+}
+
+/** One face and one large button, which carries the hand for whoever doesn't read it. */
+function AskOne({
+  helper,
+  isForAdult,
+  onAsked,
+  onBack,
+}: {
+  helper: Helper;
+  isForAdult: boolean;
+  onAsked: (talk: TalkView) => void;
+  /** Back to the others. Left out when there's nobody else. */
+  onBack?: () => void;
+}) {
+  const t = useExtracted();
   const [hasFailed, setHasFailed] = useState(false);
   const [isAsking, startAsking] = useTransition();
 
   const ask = () =>
     startAsking(async () => {
-      const { data } = await safeAsync(() => askForPersonAction());
+      const { data } = await safeAsync(() => askForPersonAction(helper.personId));
       setHasFailed(!data);
 
       if (data) {
-        setTalk(data);
+        onAsked(data);
       }
     });
 
   return (
-    <>
-      {helper && (
-        <div className="bg-muted/50 flex flex-col items-center gap-5 rounded-3xl px-6 py-10 text-center">
-          <span
-            aria-hidden="true"
-            className="bg-background flex size-24 items-center justify-center rounded-full text-3xl font-medium"
-          >
-            {helper.initials}
-          </span>
-          <span className="flex flex-col gap-1">
-            <span className="text-2xl font-semibold wrap-anywhere">{helper.name}</span>
-            {helper.place && (
-              <span className="text-muted-foreground text-base">{helper.place}</span>
-            )}
-          </span>
-          {asked && <Asked asked={asked} />}
-        </div>
-      )}
-      {lines.length > 0 && (
-        <ListGroup>
-          {lines.map(({ allDay, name, phone }) => (
-            <a className={LIST_ROW_INTERACTIVE_CLASS} href={`tel:${phone}`} key={phone}>
-              <ListRowIcon>
-                <PhoneIcon />
-              </ListRowIcon>
-              <ListRowContent>
-                <ListRowTitle>{phone}</ListRowTitle>
-                <ListRowDescription>
-                  {allDay
-                    ? t({
-                        description:
-                          "Under a country's free help line. {name} is what it's called.",
-                        message: "{name}, any time, free",
-                        values: { name },
-                      })
-                    : t({
-                        description:
-                          "Under a country's free help line. {name} is what it's called.",
-                        message: "{name}, free",
-                        values: { name },
-                      })}
-                </ListRowDescription>
-              </ListRowContent>
-              <RowChevron />
-            </a>
-          ))}
-        </ListGroup>
-      )}
-      {helper && !asked && (
+    <StepFrame
+      bar={
         <BottomBar note={hasFailed && <ChangeSaveError />}>
-          <EnterButton busy={isAsking} onClick={ask}>
-            {t({
-              description:
-                "[button] A student asks an adult at school to come and talk. {name} is the adult.",
-              message: "Ask {name} to find me",
-              values: { name: helper.shortName },
-            })}
+          <EnterButton
+            busy={isAsking}
+            className={cn(!isForAdult && "h-24 gap-4 rounded-3xl text-lg lg:min-w-96")}
+            enter="off"
+            onClick={ask}
+          >
+            {!isForAdult && (
+              <span className="bg-background grid size-16 shrink-0 place-items-center rounded-full">
+                <KindPicture className="size-11" kind="askAdult" size={44} />
+              </span>
+            )}
+            <span className="text-balance whitespace-normal">
+              {t({
+                description:
+                  "[button] A student asks an adult at school to come and talk. {name} is the adult.",
+                message: "Ask {name} to come",
+                values: { name: helper.shortName },
+              })}
+            </span>
           </EnterButton>
         </BottomBar>
-      )}
-    </>
+      }
+      top={onBack ? <TaskClose onPress={onBack} /> : LEAVE}
+    >
+      <OneHelper helper={helper} />
+    </StepFrame>
+  );
+}
+
+/**
+ * A student asks for a person: whom, then one button. Nothing asks why, nothing makes a sound by itself, and nothing
+ * on it says anything to whoever sits beside them.
+ */
+export function Talk({ first, student }: { first: TalkView; student: OwnStudent }) {
+  const t = useExtracted();
+  const [talk, setTalk] = useFreshTalk(first);
+  const [picked, setPicked] = useState<Helper | null>(null);
+  const [isLooking, setIsLooking] = useState(false);
+  const { asked, helpers, isAnybodyThere, lines } = talk;
+  const [line] = lines;
+  const isAlone = helpers.length === 1;
+  const helper = picked ?? (isAlone ? helpers[0] : undefined);
+  const isNobodyThere = helpers.length === 0 || (!isAnybodyThere && !isLooking);
+
+  if (asked && (asked.comingId || asked.knownIds.length > 0)) {
+    return <Asked student={student} talk={talk} />;
+  }
+
+  if (line && isNobodyThere) {
+    return (
+      <CallFirst
+        line={line}
+        onAskSchool={helpers.length > 0 ? () => setIsLooking(true) : undefined}
+      />
+    );
+  }
+
+  if (helper) {
+    return (
+      <AskOne
+        helper={helper}
+        isForAdult={isAdult(student.age)}
+        onAsked={setTalk}
+        onBack={isAlone ? undefined : () => setPicked(null)}
+      />
+    );
+  }
+
+  return (
+    <StepFrame top={LEAVE} wide>
+      <h1 className="sr-only">
+        {t({
+          description:
+            "Read aloud over the adults a student may ask for: the page has only their faces.",
+          message: "Who do you want to talk to?",
+        })}
+      </h1>
+      <PickHelper helpers={helpers} onPick={setPicked} />
+    </StepFrame>
   );
 }

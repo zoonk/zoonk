@@ -149,7 +149,7 @@ export function ConfirmSchool({
         </BottomBar>
       }
       school={school}
-      title={t("Here’s how your school works")}
+      title={t("Does this look right?")}
     >
       <ListGroup>
         <Fact

@@ -6,7 +6,7 @@ import { type TestRules, picksItself } from "./test-rules";
 /** One answer as its student gave it, in the saved question's own places. */
 export type TalliedAnswer = {
   enrollmentId: string;
-  /** Null for a blank, for words, and for a question that isn't about choices. */
+  /** Null for a blank, for two marks on paper, for words, and for a question that isn't about choices. */
   picked: number | null;
   points: number | null;
   questionId: string;
@@ -27,6 +27,8 @@ function isRight(question: GivenQuestion, place: number): boolean {
 }
 
 export type QuestionTally = {
+  /** Who left it with no answer. */
+  blanks: number;
   /** What each choice got, in the question's own order. Empty for one with no choices. */
   choices: { count: number; isRight: boolean; text: string | null }[];
   of: number;
@@ -54,6 +56,7 @@ export function tallyQuestion(
       : [];
 
   return {
+    blanks: own.filter(({ verdict }) => verdict === "notAnAnswer").length,
     choices: shown.map((text, place) => ({
       count: own.filter(({ picked }) => picked === place).length,
       isRight: isRight(question, place),

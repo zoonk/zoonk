@@ -1,7 +1,7 @@
 "use client";
 
 import { getAbsencesPath } from "@/lib/absence-paths";
-import { getClassKeysPath } from "@/lib/school-paths";
+import { getClassKeysPath } from "@/lib/class-paths";
 import { useExtracted } from "next-intl";
 import { type PrivateCount } from "../use-private-counts";
 import { type WaitingSchool } from "../use-waiting-lines";

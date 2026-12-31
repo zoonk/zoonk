@@ -14,11 +14,15 @@ test("what a student hands in reaches the teacher, whose words come back", async
 }) => {
   const schoolClass = await signInTeacher({ baseURL, context, students: 1 });
 
-  await page.goto(`/classes/${schoolClass.classId}`);
-  await page.getByRole("link", { name: "Give work" }).click();
+  await page.goto(`/classes/${schoolClass.classId}/give`);
   await page.getByRole("link", { name: "Something to hand in" }).click();
-  await page.getByRole("textbox", { name: "Title" }).fill("A plant in the dark");
-  await giveForAnyDay(page, "A plant in the dark");
+
+  // Only what to do is asked, and its name comes from how that starts.
+  await page
+    .getByRole("textbox", { name: "What should they do?" })
+    .fill("Put a plant in the dark. Write what happens to it.");
+
+  await giveForAnyDay(page, { classId: schoolClass.classId, title: "Put a plant in the dark" });
 
   const { student, tablet } = await openTablet({ baseURL, browser, schoolClass });
 
@@ -52,7 +56,7 @@ test("what a student hands in reaches the teacher, whose words come back", async
   await expect(student.getByText("Your teacher has it")).toBeVisible();
 
   await page.reload();
-  await page.getByRole("link", { name: "A plant in the dark" }).click();
+  await page.getByRole("link", { name: "Put a plant in the dark" }).click();
   await page.getByRole("link", { exact: true, name: "Check 1" }).click();
 
   await expect(page.getByText("It went pale and fell over.")).toBeVisible();

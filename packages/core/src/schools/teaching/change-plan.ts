@@ -20,7 +20,7 @@ import {
   toOwnClass,
 } from "./own-plan";
 import { findPinnedPlan } from "./pin-plan";
-import { aboutPlan, lockPlan, onPlan } from "./plan-place";
+import { aboutPlan, lockPlan, onPlan, saveOwnPlan } from "./plan-place";
 import { seePlan } from "./see-plan";
 
 const MOST_SAID = 500;
@@ -95,13 +95,7 @@ export const changePlanLinks = defineSchoolChange({
       said: null,
     });
 
-    foundRow(
-      await db
-        .update(tables.classSessions)
-        .set({ ownPlan: toJson(next) })
-        .where(eq(tables.classSessions.id, sessionId))
-        .returning({ id: tables.classSessions.id }),
-    );
+    await saveOwnPlan({ db, own: next, sessionId });
 
     return {
       after: { links: links.map(({ title }) => title) },

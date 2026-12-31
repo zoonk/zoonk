@@ -1,6 +1,8 @@
 import "server-only";
 import { eq, foundRow, tables } from "@zoonk/db";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { z } from "zod";
+import { startSchedule } from "../../language/words/word-schedule";
 import { findScreensToFinish, tallyCompletion } from "../../lesson-player/_utils/completion-steps";
 import { type LessonRunTally } from "../../lesson-player/lesson-run";
 import {
@@ -103,16 +105,18 @@ export function tallyLessonTry({
 export function stopSitting({
   answers,
   now,
+  schoolLanguage,
   sitting,
 }: {
   answers: readonly LessonAnswerRow[];
   now: Date;
+  schoolLanguage?: boolean;
   sitting: WorkPlace;
 }): { seconds: number; sitting: WorkPlace } {
   const timing = pauseTiming({ lesson: true, now, timing: sitting.timing });
 
   return {
-    seconds: getCappedLessonDurationSeconds({ answers, timing }),
+    seconds: getCappedLessonDurationSeconds({ answers, schoolLanguage, timing }),
     sitting: { ...sitting, timing },
   };
 }
@@ -123,11 +127,13 @@ export async function finishGivenLesson({
   given,
   now,
   screens,
+  timeZone,
   skippedWritingStepIds,
   unplayableStepIds,
   workId,
 }: {
   db: WorkDb;
+  timeZone: string;
   /** The lesson and version `screens` were read from. */
   given: { lessonId: string; version: number };
   now: Date;
@@ -169,7 +175,25 @@ export async function finishGivenLesson({
     return { status: "incomplete" };
   }
 
-  const stopped = stopSitting({ answers, now, sitting });
+  if (screens.words.length > 0) {
+    const schedule = startSchedule(getDateInTimeZone({ date: now, timeZone }));
+
+    await db
+      .insert(tables.studentWords)
+      .values(
+        screens.words.map(({ id, word, targetLanguage }) => ({
+          ...schedule,
+          language: targetLanguage,
+          learnedAt: now,
+          personId: work.personId,
+          text: word,
+          wordId: id,
+        })),
+      )
+      .onConflictDoNothing();
+  }
+
+  const stopped = stopSitting({ answers, now, schoolLanguage: screens.schoolLanguage, sitting });
 
   foundRow(
     await db

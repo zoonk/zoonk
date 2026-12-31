@@ -1,15 +1,17 @@
 import { LeftSchool } from "@/components/app/left-school";
 import { SchoolRootPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
-import { FamilyDay } from "@/components/family/family-day";
+import { FamilyAwayBar, FamilyAwayLink, FamilyDay } from "@/components/family/family-day";
 import { ContractView, ContractViewSkeleton } from "@/components/settings/contract-view";
 import { StudentToday } from "@/components/student-app/student-today";
+import { ColleagueToday } from "@/components/today/colleague-today";
 import { FirstDay, hasFirstDay } from "@/components/today/first-day";
 import { ClassCircles } from "@/components/today/leaders/class-circles";
 import { LeaderToday } from "@/components/today/leaders/leader-today";
+import { leadsSchool } from "@/components/today/leaders/leads-school";
 import { MySteps } from "@/components/today/my-steps";
 import { NewDay } from "@/components/today/new-day";
-import { readWaiting, withOwnDay } from "@/components/today/read-waiting";
+import { readOwnDay } from "@/components/today/read-own-day";
 import { TeacherDay } from "@/components/today/teacher-day";
 import { TestsLeft } from "@/components/today/tests-left";
 import { AddSchoolsLink, TownDay, readTown } from "@/components/town/town-day";
@@ -20,10 +22,7 @@ import { getSchoolBill } from "@zoonk/core/schools/billing/get-bill";
 import { getToday } from "@zoonk/core/schools/day/get-day";
 import { getSchoolContract } from "@zoonk/core/schools/plans/get-contract";
 import { getTestsLeft } from "@zoonk/core/schools/rounds/get-round";
-import { getFirstDay } from "@zoonk/core/schools/schools/get-school-start";
 import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
-import { listComingLessons } from "@zoonk/core/schools/teaching/get-plan-list";
-import { getPlanNews } from "@zoonk/core/schools/teaching/plan-news";
 import { getTownStart } from "@zoonk/core/schools/town/get-town";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
@@ -35,7 +34,7 @@ import {
   EmptyTitle,
 } from "@zoonk/ui/components/empty";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { CalendarDaysIcon, MessageCircleIcon, SchoolIcon } from "lucide-react";
+import { CalendarDaysIcon, SchoolIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -45,51 +44,67 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Today") };
 }
 
-/** What's left to set up, for whoever sets this school up. */
-async function readFirstDay(current: CurrentSchool | null) {
-  if (!current) {
+/** A town's office adds schools. Its first ones are picked on this very page. */
+async function AddSchools() {
+  const current = await getCurrentSchool();
+
+  const start =
+    current && canAddSchools(current.areas) ? await getTownStart(current.school.id) : null;
+
+  return (
+    start?.status === "ready" &&
+    start.data.hasSchools &&
+    start.data.confirmed === "yes" && <AddSchoolsLink />
+  );
+}
+
+/** Only someone with classes has a week to look at. On a phone it's beside the glass. */
+async function WeekLink({ at }: { at: "bar" | "title" }) {
+  const [t, today] = await Promise.all([getExtracted(), getToday()]);
+
+  if (today.status !== "ready" || !today.data.hasClasses) {
     return null;
   }
 
-  const { areas, school } = current;
-  // Once a plan is over nothing can be changed, and whoever could still hears of it.
-  const answer = areas.settings ? await getFirstDay({ schoolId: school.id }) : null;
-  return answer?.status === "ready" ? answer.data : null;
+  const words = t({ description: "A teacher's classes of one week.", message: "Week" });
+
+  return at === "bar" ? (
+    <LearnLink
+      aria-label={words}
+      className={buttonVariants({ size: "icon-bar", variant: "ghost" })}
+      href="/week"
+    >
+      <CalendarDaysIcon aria-hidden="true" className="size-5" />
+    </LearnLink>
+  ) : (
+    <LearnLink className={buttonVariants({ size: "lg", variant: "outline" })} href="/week">
+      <CalendarDaysIcon aria-hidden="true" data-icon="inline-start" />
+      {words}
+    </LearnLink>
+  );
 }
 
-/** A town's office adds schools, whoever pays talks to us, and only someone with classes has a week to look at. */
-async function TitleLink() {
-  const [t, today, current] = await Promise.all([getExtracted(), getToday(), getCurrentSchool()]);
+/** A parent who doesn't also work at a school. */
+async function isOnlyFamily(): Promise<boolean> {
+  const mine = await getMySchools();
 
-  if (current && canAddSchools(current.areas)) {
-    const start = await getTownStart(current.school.id);
-    // Its first ones are picked on this very page.
-    return start.status === "ready" && start.data.hasSchools && start.data.confirmed === "yes" ? (
-      <AddSchoolsLink />
-    ) : null;
-  }
+  return mine !== null && mine.kind !== "student" && mine.schools.some(({ isFamily }) => isFamily)
+    ? !mine.schools.some(({ roles }) => roles.length > 0)
+    : false;
+}
 
-  if (current && onlySeesMoney(current.areas)) {
-    return (
-      <LearnLink className={buttonVariants({ size: "lg", variant: "outline" })} href="/help">
-        <MessageCircleIcon aria-hidden="true" data-icon="inline-start" />
-        {t({
-          description: "Opens a conversation with the company behind the product.",
-          message: "Talk to Zoonk",
-        })}
-      </LearnLink>
-    );
-  }
+/** On a phone it's the bar at the bottom. */
+async function AwayLink() {
+  return (await isOnlyFamily()) && <FamilyAwayLink />;
+}
 
-  return (
-    today.status === "ready" &&
-    today.data.hasClasses && (
-      <LearnLink className={buttonVariants({ size: "lg", variant: "outline" })} href="/week">
-        <CalendarDaysIcon aria-hidden="true" data-icon="inline-start" />
-        {t({ description: "A teacher's classes of one week.", message: "Week" })}
-      </LearnLink>
-    )
-  );
+/** Whoever only pays lands on the bill, which is all there is for them here. */
+async function TodayTitle() {
+  const [t, current] = await Promise.all([getExtracted(), getCurrentSchool()]);
+
+  return current && onlySeesMoney(current.areas)
+    ? t({ description: "[billing] What a school pays for and how much.", message: "Plan" })
+    : t("Today");
 }
 
 async function Today() {
@@ -99,11 +114,27 @@ async function Today() {
     return <StudentToday />;
   }
 
-  const worksHere = mine?.schools.some(({ roles }) => roles.length > 0) ?? false;
   const hasFamily = mine?.schools.some(({ isFamily }) => isFamily) ?? false;
 
-  if (hasFamily && !worksHere) {
-    return <FamilyDay isOnly />;
+  if (await isOnlyFamily()) {
+    return (
+      <>
+        <FamilyDay isOnly />
+        <FamilyAwayBar />
+      </>
+    );
+  }
+
+  const current = await getCurrentSchool();
+
+  // Whoever only answers beside a teacher alone has no class there, and nothing else to see.
+  if (current?.school.kind === "solo" && !current.areas.classes) {
+    return (
+      <div className="flex flex-col gap-12">
+        <ColleagueToday answers={current.areas.asks !== undefined} schoolId={current.school.id} />
+        {hasFamily && <FamilyDay isOnly={false} />}
+      </div>
+    );
   }
 
   // A teacher's own children come under their day, from whichever school they go to.
@@ -137,34 +168,22 @@ async function PlanToday({ schoolId }: { schoolId: string }) {
   ) : null;
 }
 
-/** A teacher's day, and what their classes could do next. */
-async function readTeacher() {
-  const answer = await getToday();
-  const teaches = answer.status === "ready" && answer.data.hasClasses;
-
-  const [coming, news] = teaches
-    ? await Promise.all([listComingLessons(), getPlanNews()])
-    : [[], []];
-
-  return { answer, coming, news };
-}
+type OwnDay = NonNullable<Awaited<ReturnType<typeof readOwnDay>>>;
 
 /** A teacher's day, with what they also do for the school or its town under it. */
 function TeacherToday({
   current,
+  day,
   firstDay,
   own,
+  steps,
   testsLeft,
   town,
-  waiting: { counts, day, steps },
-}: {
+}: Pick<OwnDay, "day" | "own" | "steps"> & {
   current: CurrentSchool;
-  firstDay: Awaited<ReturnType<typeof readFirstDay>>;
-  own: Pick<React.ComponentProps<typeof TeacherDay>, "coming" | "news"> &
-    Required<Pick<React.ComponentProps<typeof TeacherDay>, "schools" | "today">>;
+  firstDay: OwnDay["facts"];
   testsLeft: Awaited<ReturnType<typeof readTestsLeft>>;
   town: Awaited<ReturnType<typeof readTown>>;
-  waiting: Awaited<ReturnType<typeof readWaiting>>;
 }) {
   // Their own class, or whoever waits, has the page's one button.
   const isBusy =
@@ -186,8 +205,8 @@ function TeacherToday({
     <div className="flex flex-col gap-10">
       <LeftSchool />
       {/* What's kept shows at once, and what never is joins it a moment later. */}
-      <Suspense fallback={<TeacherDay hasMore {...own} />}>
-        <TeacherDay counts={counts} hasMore={hasMore} {...own} />
+      <Suspense fallback={<TeacherDay hasMore {...own} counts={null} stuck={null} />}>
+        <TeacherDay hasMore={hasMore} {...own} />
       </Suspense>
       {town && <TownDay {...town} />}
       <MySteps steps={steps} />
@@ -204,19 +223,17 @@ async function StaffToday({ mine }: { mine: Awaited<ReturnType<typeof getMySchoo
   // Which school it is takes no trip of its own, so all that's read here leaves at once.
   const current = await getCurrentSchool();
 
-  const [{ answer, coming, news }, facts, town, waiting, testsLeft] = await Promise.all([
-    readTeacher(),
-    readFirstDay(current),
+  const [read, town, testsLeft] = await Promise.all([
+    readOwnDay({ current, mine }),
     readTown(current),
-    mine && readWaiting(mine),
     readTestsLeft(current),
   ]);
 
-  if (answer.status !== "ready") {
+  if (!mine) {
     return <SignInGate next="/today" />;
   }
 
-  if (!current || !waiting) {
+  if (!current || !read) {
     return <NoSchool />;
   }
 
@@ -228,29 +245,20 @@ async function StaffToday({ mine }: { mine: Awaited<ReturnType<typeof getMySchoo
     );
   }
 
+  const { day, facts, own, steps } = read;
   const firstDay = facts && hasFirstDay(facts) ? facts : null;
-  const { counts, day, steps } = waiting;
 
-  const schools = withOwnDay({
-    goneHelper: facts?.needsHelperFor ?? null,
-    ownClassIds: new Set(
-      answer.data.meetings.flatMap(({ classId, roll }) => (roll ? [classId] : [])),
-    ),
-    schoolId: current.school.id,
-    schools: waiting.schools,
-  });
-
-  if (current.school.kind === "school" && !answer.data.hasClasses) {
+  if (leadsSchool({ current, today: own.today })) {
     return (
       <div className="flex flex-col gap-10">
         <LeftSchool />
         <LeaderToday
-          asOf={answer.data.asOf}
-          counts={counts}
+          asOf={own.today.asOf}
+          counts={own.counts}
           current={current}
           day={day}
           firstDay={firstDay}
-          schools={schools}
+          schools={own.schools}
           steps={steps}
           tests={testsLeft?.tests ?? []}
         />
@@ -261,11 +269,12 @@ async function StaffToday({ mine }: { mine: Awaited<ReturnType<typeof getMySchoo
   return (
     <TeacherToday
       current={current}
+      day={day}
       firstDay={firstDay}
-      own={{ coming, news, schools, today: answer.data }}
+      own={own}
+      steps={steps}
       testsLeft={testsLeft}
       town={town}
-      waiting={waiting}
     />
   );
 }
@@ -303,15 +312,17 @@ async function NoSchool() {
   );
 }
 
+const SKELETON_STOPS = 4;
+
 function TodaySkeleton() {
   return (
-    <div aria-hidden="true" className="flex flex-col gap-10">
-      <Skeleton className="h-56 rounded-2xl sm:h-40" />
-      <div className="flex flex-col gap-4">
-        <Skeleton className="h-4 w-16 rounded-sm" />
-        <Skeleton className="h-4 w-56 rounded-sm" />
-        <Skeleton className="h-4 w-48 rounded-sm" />
+    <div aria-hidden="true" className="flex flex-col gap-6">
+      <div className="flex gap-4 lg:gap-21">
+        {Array.from({ length: SKELETON_STOPS }, (_, index) => (
+          <Skeleton className="size-13 rounded-full lg:size-16" key={index} />
+        ))}
       </div>
+      <Skeleton className="-mx-(--page-gutter) h-38 rounded-none lg:mx-0 lg:h-56 lg:rounded-xl" />
     </div>
   );
 }
@@ -323,12 +334,29 @@ export default async function TodayPage() {
     <SchoolRootPage
       action={
         <Suspense fallback={null}>
-          <TitleLink />
+          <AddSchools />
+          <WeekLink at="title" />
+          <AwayLink />
         </Suspense>
       }
-      title={t("Today")}
+      barAction={
+        <Suspense fallback={null}>
+          <WeekLink at="bar" />
+        </Suspense>
+      }
+      hidesTitleOnPhone
+      title={
+        <Suspense fallback={t("Today")}>
+          <TodayTitle />
+        </Suspense>
+      }
     >
       <NewDay />
+      <div className="flex justify-end empty:hidden lg:hidden">
+        <Suspense fallback={null}>
+          <AddSchools />
+        </Suspense>
+      </div>
       <Suspense fallback={<TodaySkeleton />}>
         <Today />
       </Suspense>

@@ -1,14 +1,42 @@
 "use client";
 
 import { type FoundTopic } from "@zoonk/core/schools/tests/question-bank";
-import { ListGroup, ListRowButton } from "@zoonk/learn/_components/list-group";
+import {
+  ListGroup,
+  ListRowBody,
+  ListRowButton,
+  ListRowContent,
+  ListRowTitle,
+  ListRowTrailing,
+} from "@zoonk/learn/_components/list-group";
 import { ItemLine } from "@zoonk/learn/questions/item-text";
 import { Button } from "@zoonk/ui/components/button";
 import { XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { TopicBody } from "../library/found-items";
 import { ItemCode } from "../library/item-code";
 import { ListCredits } from "../library/official-text";
+
+function TopicBody({ topic }: { topic: FoundTopic }) {
+  const t = useExtracted();
+
+  return (
+    <ListRowBody>
+      <ListRowContent>
+        <ListRowTitle className="line-clamp-2">
+          <ItemLine text={topic.title} />
+        </ListRowTitle>
+      </ListRowContent>
+      <ListRowTrailing className="font-sans">
+        {t({
+          description: "[assessment-count] How many questions a test has.",
+          id: "testQuestions",
+          message: "{count, plural, one {# question} other {# questions}}",
+          values: { count: topic.questions },
+        })}
+      </ListRowTrailing>
+    </ListRowBody>
+  );
+}
 
 /** The official codes a teacher typed, each with how many questions it has. */
 export function FoundTopics({
@@ -33,14 +61,7 @@ export function FoundTopics({
       <ListGroup>
         {topics.map((topic) => (
           <ListRowButton key={topic.id} onClick={() => onPick(topic)}>
-            <TopicBody item={topic}>
-              {t({
-                description: "[assessment-count] How many questions a test has.",
-                id: "testQuestions",
-                message: "{count, plural, one {# question} other {# questions}}",
-                values: { count: topic.questions },
-              })}
-            </TopicBody>
+            <TopicBody topic={topic} />
           </ListRowButton>
         ))}
       </ListGroup>
