@@ -239,6 +239,14 @@ struct PracticeNumericUnit: Hashable, Sendable, Decodable {
   let symbol: String
 }
 
+/// A lesson's own screen, played outside its lesson.
+struct LessonReplay: Hashable, Sendable, Decodable {
+  let lessonId: String
+  let language: String
+  let targetLanguage: String?
+  let step: LessonStep
+}
+
 /// Formats only fill the fields they use.
 struct PracticeQuestion: Identifiable, Hashable, Sendable, Decodable {
   var answered: PracticeAnsweredMark?
@@ -261,6 +269,9 @@ struct PracticeQuestion: Identifiable, Hashable, Sendable, Decodable {
   /// A real past exam question, shown with its source before it's answered.
   var quoted: Bool
   var right: [String]
+  /// A lesson's own screen that takes the question's place, bringing back words the learner was
+  /// taught.
+  var screen: LessonReplay?
   var select: PracticeSelect
   var set: PracticeItemSet?
   var unit: PracticeNumericUnit?
@@ -272,7 +283,7 @@ struct PracticeQuestion: Identifiable, Hashable, Sendable, Decodable {
 
   private enum CodingKeys: String, CodingKey {
     case answered, capsuleKey, citation, context, drill, entry, format, image, itemId, key
-    case left, mistakeId, options, question, quoted, right, select, set, unit, visual
+    case left, mistakeId, options, question, quoted, right, screen, select, set, unit, visual
   }
 
   init(
@@ -307,6 +318,7 @@ struct PracticeQuestion: Identifiable, Hashable, Sendable, Decodable {
     question = try container.decode(String.self, forKey: .question)
     quoted = try container.decodeIfPresent(Bool.self, forKey: .quoted) ?? false
     right = try container.decodeIfPresent([String].self, forKey: .right) ?? []
+    screen = try container.decodeIfPresent(LessonReplay.self, forKey: .screen)
     select = try container.decodeIfPresent(PracticeSelect.self, forKey: .select) ?? .one
     set = try container.decodeIfPresent(PracticeItemSet.self, forKey: .set)
     unit = try container.decodeIfPresent(PracticeNumericUnit.self, forKey: .unit)

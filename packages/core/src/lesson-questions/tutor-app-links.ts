@@ -29,6 +29,7 @@ const TUTOR_PAGE_PATHS = {
   stats: "/stats",
   subscription: "/subscription",
   support: "/support",
+  // Learn's old address, which Main redirects: the apps in the stores know only this one.
   today: "/today",
 } as const satisfies Record<GoalTutorPage, string>;
 

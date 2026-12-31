@@ -13,7 +13,7 @@ async function loadLogoutInBrowser({
   app: "fails" | "succeeds";
   central: "fails" | "succeeds";
 }) {
-  const location = { href: "http://localhost:3000/today" };
+  const location = { href: "http://localhost:3000/learn" };
 
   vi.stubGlobal("location", location);
 
@@ -52,7 +52,7 @@ describe("logout", () => {
 
     await logout();
 
-    expect(location.href).toBe("http://localhost:3000/today");
+    expect(location.href).toBe("http://localhost:3000/learn");
   });
 });
 

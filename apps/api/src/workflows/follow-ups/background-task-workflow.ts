@@ -54,7 +54,7 @@ export type BackgroundTask = Exclude<
       | "settleTestOutPlans"
       | "expirePersonPage"
       | "findRoleBrands"
-      | "reviewAlphabetLesson"
+      | "keepGooglePhoto"
       | "rewriteLessons"
       | "writeAcademy"
       | "writeLesson"

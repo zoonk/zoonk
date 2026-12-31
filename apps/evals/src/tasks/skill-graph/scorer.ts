@@ -1,4 +1,5 @@
 import { isAboveBand } from "@/lib/course-levels";
+import { type SituationCheck, checkSituations } from "@/lib/language-course-checks";
 import { type CodeCheckResult, type TaskCodeChecks } from "@/lib/types";
 import { includesAny, usesAny } from "@/lib/words";
 import {
@@ -583,6 +584,12 @@ function checkLevels({
   });
 }
 
+const SITUATION_CRITERIA: Record<SituationCheck["criterion"], string> = {
+  order: "orderAndPrerequisites",
+  shape: "noFiller",
+  size: "granularity",
+};
+
 function checkLanguageBands({
   graph,
   input,
@@ -595,8 +602,30 @@ function checkLanguageBands({
   }
 
   const missing = findMissingLanguageBands(graph.skills);
+  const linked = graph.skills.filter((skill) => skill.prerequisites.length > 0);
+
+  const situations = checkSituations({
+    opens: input.ownLevel === undefined || input.ownLevel === "none",
+    situations: graph.skills.map((skill) => ({
+      lessons: skill.estimatedLessons,
+      level: skill.level,
+      name: skill.name,
+      text: skill.name,
+    })),
+  });
 
   return [
+    ...situations.map(({ criterion, problem }) => ({
+      criterion: SITUATION_CRITERIA[criterion],
+      problem,
+    })),
+    {
+      criterion: "orderAndPrerequisites",
+      problem:
+        linked.length > 0
+          ? `Situations held back by a prerequisite: ${linked.map((skill) => `"${skill.name}"`).join(", ")}.`
+          : null,
+    },
     {
       criterion: "coverage",
       problem: missing.length > 0 ? `No situation in the ${missing.join(", ")} band.` : null,

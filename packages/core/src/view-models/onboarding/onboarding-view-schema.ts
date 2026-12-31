@@ -9,6 +9,7 @@ import {
   languageAimViewSchema,
   languageReasonViewSchema,
 } from "../../language/aims/language-aim-schemas";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { onboardingMissionsSchema } from "../../onboarding-missions/onboarding-missions-contract";
 import { PROFILE_QUESTIONS } from "../../profile/questions/profile-question-rules";
 import { profileQuestionsResponseSchema } from "../../profile/questions/profile-question-view-schemas";
@@ -51,12 +52,20 @@ const dateProblemSchema = z
 export const onboardingFirstLessonSchema = z
   .object({
     id: uuidSchema().meta({ description: "Open it at GET /v1/library/lessons/{lessonId}" }),
+    line: z
+      .string()
+      .nullable()
+      .meta({
+        description:
+          "What the lesson is about, in a sentence that makes someone want to open it; null while only its title is known",
+      }),
     minutes: z.int().positive().meta({ description: "How long the lesson takes" }),
+    picture: lessonIconSchema,
     status: z
       .enum(["done", "ready", "stopped", "writing"])
       .meta({
         description:
-          "`stopped` when the lesson failed or was set aside; `writing` while its content is pending or being written until every screen, mark, icon and picture is in; `ready` once the learner can start it; `done` once they finished it. `done` outranks the run's `firstLessonReady`, which a reconnected stream replays after the lesson is done",
+          "`stopped` when the lesson failed, was set aside or nobody is writing it, such as a guest's that nobody was let write (`guide.lesson.hold`); `writing` while its content is pending or being written until every screen, mark, icon and picture is in; `ready` once the learner can start it; `done` once they finished it. `done` outranks the run's `firstLessonReady`, which a reconnected stream replays after the lesson is done",
       }),
     title: z.string(),
   })
@@ -182,13 +191,14 @@ export const onboardingViewSchema = z
       }),
     placement: onboardingPlacementSchema.nullable(),
     planReadiness: planReadinessSchema.meta({
-      description: "Whether the plan is ready and whether the exam notice is being read",
+      description:
+        "Whether the plan is ready, with the lesson it opens on known, and whether the exam notice is being read",
     }),
     planRevealed: z
       .boolean()
       .meta({
         description:
-          "The learner pressed the plan reveal's action (`POST /goals/{goalId}/plan-reveal/views`). While false, `GET /me/onboarding-resume` brings the goal back and Today answers `preparing`, and a reveal the learner's own tap opened plays its moment once; a reveal opened at launch, again or by Back shows its end state",
+          "The learner pressed the plan reveal's action (`POST /goals/{goalId}/plan-reveal/views`). While false, `GET /me/onboarding-resume` brings the goal back and Learn answers `preparing`, and a reveal the learner's own tap opened plays its moment once; a reveal opened at launch, again or by Back shows its end state",
       }),
     profile: profileQuestionsResponseSchema,
     quickTestMinutes: z

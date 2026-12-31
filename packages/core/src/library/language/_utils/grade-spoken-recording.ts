@@ -1,22 +1,69 @@
 import "server-only";
+import { isWrittenInLatin } from "@zoonk/utils/languages";
+import { trimPunctuation } from "@zoonk/utils/string";
 import { type UsageDecision } from "../../../entitlements/contract";
 import { runMetered } from "../../../entitlements/run-metered";
 import { inLearnerScript } from "../../../language/reading-script/_utils/learner-script";
 import { type GradedRecording, toGradedRecording } from "../../../spoken-takes/_utils/held-takes";
 import { type GradeSpokenAnswerResult, type SpokenAnswerGrade } from "../spoken-answer-contract";
-import { hasMissedStart, pickWordsToExplain } from "../spoken-answer-match";
+import {
+  type SpokenAnswerMatch,
+  type SpokenWordResult,
+  hasMissedStart,
+} from "../spoken-answer-match";
 import { hearSpokenSentence } from "./hear-spoken-sentence";
+import { soundsNear, soundsSomethingLike } from "./heard-letters";
+import { type LineMeaning, saysTheMeaning } from "./judge-meaning";
 import { loadPracticeWords } from "./practice-words";
-import { getSpokenAnswerExplanation } from "./spoken-answer-explanation";
 import { type SpokenAudio } from "./spoken-audio";
+import { SpokenTips } from "./spoken-tips";
 import { type TakeClips } from "./take-clips";
+import { type RomanizedLine, readWordSounds } from "./tile-romanizations";
 
 export type RecordingRefusal = { refusal: Exclude<UsageDecision, { status: "allowed" }> };
+
+const MAX_WORDS_TO_PRACTICE = 2;
+
+/**
+ * Words that came out wrong, never ones left out or said as another word. Read aloud, a word with
+ * something of it was mispronounced; from memory, only one that's close to it was, since the learner
+ * may have remembered another.
+ */
+function wordsToPracticeOf({
+  fromMemory,
+  language,
+  line,
+  match: { isCorrect, words },
+}: {
+  fromMemory: boolean;
+  language: string;
+  line: RomanizedLine;
+  match: SpokenAnswerMatch;
+}): SpokenWordResult[] {
+  if (isCorrect) {
+    return [];
+  }
+
+  const sounds = readWordSounds([line]);
+
+  const cameOutWrong = words.filter(({ heard, text }) => {
+    if (heard === null) {
+      return false;
+    }
+
+    const sound = isWrittenInLatin(heard) ? sounds.get(trimPunctuation(text)) : undefined;
+    const said = { heard, language, word: sound ?? text };
+    return fromMemory ? soundsNear(said) : soundsSomethingLike(said);
+  });
+
+  return cameOutWrong.slice(0, MAX_WORDS_TO_PRACTICE);
+}
 
 export async function gradeSpokenRecording({
   audio,
   cacheExplanation = true,
   clips,
+  fromMemory,
   micStartupMs,
   step,
   userId,
@@ -24,6 +71,7 @@ export async function gradeSpokenRecording({
   audio: SpokenAudio;
   cacheExplanation?: boolean;
   clips: TakeClips;
+  fromMemory?: LineMeaning;
   micStartupMs?: number;
   step: {
     id: string;
@@ -44,6 +92,8 @@ export async function gradeSpokenRecording({
   | Extract<GradeSpokenAnswerResult, { status: "missedStart" | "noSpeech" }>
   | RecordingRefusal
 > {
+  const tips = new SpokenTips({ cache: cacheExplanation, step, userId });
+
   const heard = await runMetered({
     kind: "assist",
     run: () =>
@@ -51,8 +101,14 @@ export async function gradeSpokenRecording({
         audio,
         clips,
         expected: step.targetText,
+        fromMemory: fromMemory && {
+          otherLines: fromMemory.otherLines,
+          saysTheMeaning: (said) =>
+            saysTheMeaning({ heard: said, meaning: fromMemory, step, userId }),
+        },
         language: step.targetLanguage,
         learnerLanguage: step.learnerLanguage,
+        onDoubt: (words) => tips.start(words),
         romanization: step.romanization,
         userId,
       }),
@@ -63,7 +119,7 @@ export async function gradeSpokenRecording({
     return { refusal: heard };
   }
 
-  const { match, transcript } = heard.value;
+  const { match, transcript, transcriptRomanization } = heard.value;
 
   const missedStart =
     !match.isCorrect &&
@@ -82,23 +138,25 @@ export async function gradeSpokenRecording({
     return { status: "noSpeech" };
   }
 
-  const wordsToPractice = await loadPracticeWords({
-    learnerLanguage: step.learnerLanguage,
-    lessonId: step.lessonId,
-    targetLanguage: step.targetLanguage,
-    words: match.isCorrect ? [] : pickWordsToExplain(match.words),
+  const line = { line: step.targetText, romanization: step.romanization ?? null };
+
+  const picked = wordsToPracticeOf({
+    fromMemory: fromMemory !== undefined,
+    language: step.targetLanguage,
+    line,
+    match,
   });
 
-  const explanation = match.isCorrect
-    ? null
-    : await getSpokenAnswerExplanation({
-        cache: cacheExplanation,
-        heard: transcript,
-        normalizedHeard: match.normalizedHeard,
-        step,
-        userId,
-        words: wordsToPractice,
-      });
+  const [wordsToPractice, explanation] = await Promise.all([
+    loadPracticeWords({
+      learnerLanguage: step.learnerLanguage,
+      lessonId: step.lessonId,
+      line,
+      targetLanguage: step.targetLanguage,
+      words: picked,
+    }),
+    tips.readWritten(picked),
+  ]);
 
   return {
     grade: {
@@ -106,6 +164,7 @@ export async function gradeSpokenRecording({
       isCorrect: match.isCorrect,
       score: match.score,
       transcript,
+      transcriptRomanization: transcriptRomanization ?? null,
       words: match.words,
       wordsToPractice,
     },
@@ -125,10 +184,5 @@ export function readSpokenGrade(
       ? { ...result, grade: { ...grade, wordsToPractice: clips.forWords(grade.wordsToPractice) } }
       : result;
 
-  return inLearnerScript(shown, {
-    fresh: true,
-    language,
-    learnerText: ["heard", "transcript"],
-    userId,
-  });
+  return inLearnerScript(shown, { fresh: true, language, userId });
 }

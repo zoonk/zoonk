@@ -2,6 +2,8 @@ package com.zoonk.android.feature.story
 
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.data.DraftStore
+import com.zoonk.android.data.DraftsChange
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.reminders.PushAddress
 import com.zoonk.android.feature.reminders.StudyReminderApi
@@ -13,10 +15,16 @@ import com.zoonk.api.models.StudyReminderPhone
 import com.zoonk.api.models.StudyReminderPush
 import com.zoonk.api.models.StudyReminderUpdate
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import java.io.File
 
-/** The learner's reminder on the server and this phone's push: it counts claims and keeps the times it was turned on for. */
+/**
+ * The learner's reminder on the server and this phone's push, whose token waits for [registering]: it counts claims and
+ * keeps the times it was turned on for.
+ */
 internal class FakeReminders(
-    private val save: suspend () -> Unit = {},
+    private val registering: suspend () -> Unit = {},
 ) : StudyReminderApi,
     PushAddress {
     var claims = 0
@@ -24,9 +32,14 @@ internal class FakeReminders(
     val turnedOnAt = mutableListOf<String?>()
     private val reminder = StudyReminder(StudyReminderEmail("ana@zoonk.test", false), StudyReminderPush(false, null), false, "19:00", "UTC")
 
-    fun store(scope: CoroutineScope): StudyReminderStore {
+    fun store(
+        scope: CoroutineScope,
+        folder: File,
+    ): StudyReminderStore {
         val session = FakeSession(AuthenticatedSession("ana", "token", "local"))
-        return StudyReminderStore(this, AppCache(session, scope), this, session) { "en" }
+        val drafts = DraftStore(folder, scope, io = Dispatchers.Main)
+        scope.launch { drafts.follow { DraftsChange(next = "ana") } }
+        return StudyReminderStore(this, AppCache(session, scope), this, session, drafts) { "en" }
     }
 
     override suspend fun reminder(session: AuthenticatedSession) = reminder
@@ -35,7 +48,6 @@ internal class FakeReminders(
         session: AuthenticatedSession,
         update: StudyReminderUpdate,
     ): StudyReminder {
-        save()
         turnedOnAt += update.time
         return reminder
     }
@@ -56,7 +68,10 @@ internal class FakeReminders(
     override val token: String? = null
     override val label = "Pixel 9"
 
-    override suspend fun register() = "token"
+    override suspend fun register(): String {
+        registering()
+        return "token"
+    }
 
     override suspend fun save(token: String) = Unit
 }

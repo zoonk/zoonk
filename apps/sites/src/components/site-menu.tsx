@@ -2,6 +2,7 @@
 
 import { useHasPlan } from "@/lib/use-has-plan";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { usePageNames } from "@zoonk/learn/shell/use-page-names";
 import { UserAvatarMenu } from "@zoonk/learner-web/components/account/user-avatar-menu";
 import { useLearnerSite } from "@zoonk/learner-web/components/learn/learner-site";
 import { useCompanyPages } from "@zoonk/learner-web/frame/company-links";
@@ -27,13 +28,14 @@ const COURSE_PATHS = new Set(["", "courses", "start", "topics"]);
 /** Its courses first; someone's own day comes last, since it's known only once they are. */
 function useMenuPages() {
   const t = useExtracted();
+  const { learn } = usePageNames();
   const hasPlan = useHasPlan();
   const [, first = ""] = usePathname().split("/");
 
   const pages = [
     { ...getMenu("courses"), label: t("Courses"), page: "courses", url: "/" },
     ...useCompanyPages(),
-    ...(hasPlan ? [{ ...getMenu("today"), label: t("Today"), page: "today" }] : []),
+    ...(hasPlan ? [{ ...getMenu("learn"), label: learn, page: "learn" }] : []),
   ];
 
   return pages.map((item) => ({
@@ -82,7 +84,7 @@ export function SiteNavigation() {
   const t = useExtracted();
   const { company } = useLearnerSite();
   const signedIn = useLearnerSummary().status === "ready";
-  const login = getLoginPath({ locale: useAppLocale(), next: "/today" });
+  const login = getLoginPath({ locale: useAppLocale(), next: "/learn" });
 
   return (
     <>

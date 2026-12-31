@@ -52,6 +52,7 @@ function BegunCourse({ course, isFirst }: { course: CourseToTake; isFirst: boole
         </div>
       </div>
       {isFirst ? (
+        // oxlint-disable-next-line zoonk/main-action-in-bar -- One card of the page.
         <EnterLink className="shrink-0" href={toNext(course)} size="lg">
           {label}
         </EnterLink>

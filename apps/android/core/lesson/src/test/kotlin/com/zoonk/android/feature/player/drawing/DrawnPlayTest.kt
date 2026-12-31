@@ -198,6 +198,28 @@ class DrawnPlayTest {
         assertEquals(listOf(LessonPlaceExample(shown = 1, stepId = UUID.fromString(step.id))), left.localPlace?.examples)
     }
 
+    @Test
+    fun theBuddyOffersHelpAfterTwoMissedTriesUntilOneWorks() {
+        val step = steps.first { it.drawnPlay == gears }
+        val start = LessonPlayerState.initial("lesson", steps, now = 0).let { it.copy(position = it.queue.indexOf(step.id)) }
+        val missed =
+            gears.content.misses
+                .first()
+                .places
+                .first()
+                .toInt()
+        val miss = { state: LessonPlayerState ->
+            state.keepDrawnWork(step.id, DrawnWork(missed, isTried = false)).keepDrawnWork(step.id, DrawnWork(missed))
+        }
+
+        val once = miss(start)
+        assertFalse(once.screen().isStruggling)
+
+        val twice = miss(once)
+        assertTrue(twice.screen().isStruggling)
+        assertFalse(twice.keepDrawnWork(step.id, opened(gears, isPast = true).work!!).screen().isStruggling)
+    }
+
     private companion object {
     }
 }

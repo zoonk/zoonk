@@ -6,12 +6,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -24,6 +26,7 @@ import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
@@ -63,6 +66,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -73,6 +77,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.window.core.layout.WindowSizeClass
 import com.zoonk.android.R
 import com.zoonk.android.data.Resource
@@ -83,18 +88,25 @@ import com.zoonk.android.feature.audio.SpeakCue
 import com.zoonk.android.feature.audio.VoiceAnswerButton
 import com.zoonk.android.feature.audio.VoiceAnswerLimit
 import com.zoonk.android.feature.audio.VoiceAnswerModel
+import com.zoonk.android.feature.audio.VoiceRecorder
 import com.zoonk.android.feature.audio.checkNote
 import com.zoonk.android.feature.audio.recordNote
 import com.zoonk.android.feature.audio.voiceAnswerModel
+import com.zoonk.android.feature.player.Transcript
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.LessonScreen
 import com.zoonk.android.feature.player.engine.SpokenMode
+import com.zoonk.android.feature.player.engine.coveredWords
 import com.zoonk.android.feature.player.engine.isNumberAnswer
+import com.zoonk.android.feature.player.engine.isReturn
 import com.zoonk.android.feature.player.engine.shownStep
 import com.zoonk.android.feature.player.engine.spokenMode
 import com.zoonk.android.feature.player.language.LanguageStepView
 import com.zoonk.android.feature.player.language.LessonLanguage
+import com.zoonk.android.feature.player.language.LineSound
+import com.zoonk.android.feature.player.language.SoundAfter
+import com.zoonk.android.feature.player.language.lineAudioUrl
 import com.zoonk.android.feature.player.model.CheckOption
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
@@ -104,6 +116,9 @@ import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.model.lessonDrawing
 import com.zoonk.android.feature.questions.ChoiceRows
 import com.zoonk.android.feature.questions.spokenItemLine
+import com.zoonk.android.ui.components.AnswerDiffKind
+import com.zoonk.android.ui.components.AnswerDiffPart
+import com.zoonk.android.ui.components.AnswerDiffText
 import com.zoonk.android.ui.components.AnswerOption
 import com.zoonk.android.ui.components.AnswerOptionGroup
 import com.zoonk.android.ui.components.AnswerResult
@@ -124,16 +139,22 @@ import com.zoonk.android.ui.components.StackedCornerClearance
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.submitOnEnter
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.languageName
+import com.zoonk.android.ui.richtext.FeedbackLine
 import com.zoonk.android.ui.richtext.MathText
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.RichText
+import com.zoonk.android.ui.richtext.keepWordsWhole
 import com.zoonk.android.ui.richtext.plainText
 import com.zoonk.android.ui.richtext.rememberMathWords
+import com.zoonk.android.ui.richtext.richLine
 import com.zoonk.android.ui.richtext.typesetMath
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.api.models.SpokenWordResult
 
 private const val MAX_TYPED_ANSWER_LENGTH = 1000
 
@@ -771,14 +792,36 @@ internal fun SpokenAnswerView(
             actions,
             part,
             spokenFallback = true,
+            talkOption =
+                StepMenuChoice(R.drawable.ic_mic, stringResource(R.string.player_can_talk_now)) { switchTo(false) }
+                    .takeUnless { state.isReturn },
         )
         return
     }
 
+    val recording = isRecordingAnswer(step, actions)
+    val sound: (@Composable () -> Unit)? =
+        language.prompt?.let { prompt ->
+            lineAudioUrl(step, state, actions.cantTalk, actions.cantListen)?.let { url -> { LineSound(url, prompt, recording) } }
+        }
+
     QuestionScene {
         if (part.showsScreen) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                TargetText(spoken)
+                if (content.fromMemory == null) {
+                    TargetText(spoken, state.results[step.id], sound)
+                } else {
+                    LineFromMemory(
+                        spoken,
+                        words = content.coveredWords,
+                        covered = state.results[step.id] == null && step.id !in state.helped,
+                        // Shown, the line plays, so it can't be while the microphone is on.
+                        canShow = !recording && state.phase == LessonPhase.Playing,
+                        result = state.results[step.id],
+                        sound = sound,
+                        onShow = { actions.showLine(step.id) },
+                    )
+                }
                 if (mode == SpokenMode.Speak && (!locked || state.phase == LessonPhase.Checking)) {
                     SpeakCue(voice, checking = state.phase == LessonPhase.Checking)
                 }
@@ -797,12 +840,15 @@ internal fun SpokenAnswerView(
                         StepMenuOption(
                             R.drawable.ic_mic_off,
                             stringResource(R.string.player_cant_talk_now),
-                            leadsTo = stringResource(R.string.player_listen).takeIf { content.listening != null && !actions.cantListen },
+                            leadsTo =
+                                stringResource(R.string.player_listen).takeIf {
+                                    content.fromMemory == null && content.listening != null && !actions.cantListen
+                                },
                         ) { switchTo(true) }
                     }
                 }
 
-                SpokenMode.Listen, null -> {
+                SpokenMode.Listen, SpokenMode.Build, null -> {
                     if (!locked) StepMenuOption(R.drawable.ic_mic, stringResource(R.string.player_can_talk_now)) { switchTo(false) }
                 }
             }
@@ -816,6 +862,16 @@ private fun spokenVoice(
     step: LessonStep,
     actions: StepActions,
 ): VoiceAnswerModel = voiceAnswerModel("spoken:${step.id}") { recording -> actions.gradeSpoken(step.id, recording) }
+
+@Composable
+internal fun isRecordingAnswer(
+    step: LessonStep,
+    actions: StepActions,
+): Boolean {
+    if (step.content !is StepContent.SpokenAnswer) return false
+    val recorder by spokenVoice(step, actions).recorder.state.collectAsStateWithLifecycle()
+    return recorder is VoiceRecorder.Status.Recording || recorder == VoiceRecorder.Status.Acquiring
+}
 
 /** A spoken screen's Record and Stop, the bar's main action while the learner answers out loud; otherwise the bar keeps its Check. */
 @Composable
@@ -866,21 +922,115 @@ fun recordsInBar(
     step?.content is StepContent.SpokenAnswer &&
         state.spokenMode(step, actions.cantTalk, actions.cantListen) == SpokenMode.Speak
 
+/**
+ * The line, with the words that came out as others marked on a miss. A line with none of its words said has nothing to tell
+ * apart.
+ */
 @Composable
-private fun TargetText(spoken: SpokenAnswerStepContent) {
+private fun MarkedLine(
+    spoken: SpokenAnswerStepContent,
+    result: StepResult?,
+    modifier: Modifier,
+    style: TextStyle,
+) {
+    val text = keepWordsWhole(spoken.targetText)
+    val words =
+        result
+            ?.takeIf { it.checked && !it.isCorrect && !it.disputed }
+            ?.heard
+            ?.words
+            .orEmpty()
+    val said = style.copy(localeList = LocaleList(spoken.language))
+
+    if (words.none { it.status == SpokenWordResult.Status.CORRECT }) {
+        Text(text, modifier, style = said)
+        return
+    }
+
+    val missed = words.filter { it.status != SpokenWordResult.Status.CORRECT }.map { it.text }.toSet()
+    val asWritten = spoken.targetText.split(SPACES)
+    val parts =
+        text.split(SPACES).flatMapIndexed { index, word ->
+            val kind = if (asWritten.getOrNull(index) in missed) AnswerDiffKind.Right else AnswerDiffKind.Same
+            listOfNotNull(AnswerDiffPart(AnswerDiffKind.Same, " ").takeIf { index > 0 }, AnswerDiffPart(kind, word))
+        }
+
+    AnswerDiffText(parts, modifier.semantics { contentDescription = spoken.targetText }, said)
+}
+
+private val SPACES = Regex("\\s+")
+
+@Composable
+private fun TargetText(
+    spoken: SpokenAnswerStepContent,
+    result: StepResult?,
+    sound: (@Composable () -> Unit)?,
+) {
     val translation = spoken.translation?.takeIf { it.isNotBlank() && it.trim() != spoken.targetText.trim() }
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-            text = spoken.targetText,
-            modifier = Modifier.semantics { heading() },
-            style = MaterialTheme.typography.headlineSmall.copy(localeList = LocaleList(spoken.language)),
-        )
+        SoundAfter(sound) { modifier ->
+            MarkedLine(spoken, result, modifier.semantics { heading() }, MaterialTheme.typography.headlineSmall)
+        }
         listOfNotNull(spoken.romanization, translation).forEach {
             Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
+
+/**
+ * A line the learner already met, asked for by its meaning, with a bar over each of its words. Shown, it takes the bars' place,
+ * under what they said when that was another right way to say it.
+ */
+@Composable
+private fun LineFromMemory(
+    spoken: SpokenAnswerStepContent,
+    words: List<String>,
+    covered: Boolean,
+    canShow: Boolean,
+    result: StepResult?,
+    sound: (@Composable () -> Unit)?,
+    onShow: () -> Unit,
+) {
+    val saidInstead = result?.takeIf { it.isCorrect }?.heard?.takeUnless { it.saysTheLine }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        QuestionText(spoken.translation ?: spoken.prompt)
+        saidInstead?.let { Transcript(it, spoken.language, needsSound = spoken.romanization != null) }
+
+        if (covered) {
+            val show = stringResource(R.string.player_show_sentence)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                words.forEach { word ->
+                    Box(
+                        Modifier
+                            .size(width = coverWidth(word), height = 24.dp)
+                            .background(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.shapes.small),
+                    )
+                }
+                IconButton(onClick = onShow, modifier = Modifier.semantics { contentDescription = show }, enabled = canShow) {
+                    Icon(painterResource(R.drawable.ic_visibility), contentDescription = null)
+                }
+            }
+        } else {
+            Column(Modifier.heightIn(min = 48.dp), verticalArrangement = Arrangement.Center) {
+                SoundAfter(sound) { modifier ->
+                    if (saidInstead == null) {
+                        MarkedLine(spoken, result, modifier, MaterialTheme.typography.bodyLarge)
+                    } else {
+                        FeedbackLine(R.string.player_also_correct_label, richLine(keepWordsWhole(spoken.targetText)), modifier)
+                    }
+                }
+                spoken.romanization?.let {
+                    Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+    }
+}
+
+/** Wide enough to tell a short word from a long one, never which word it is. */
+private fun coverWidth(word: String) = (16 * (((word.length + 2) / 3).coerceIn(1, 4) + 1)).dp
 
 /**
  * A number's single line already turns Enter into Done, so only a written answer catches Enter
@@ -897,7 +1047,12 @@ private fun AnswerField(
     readOnly: Boolean = state.phase != LessonPhase.Playing,
     writingLanguage: String? = null,
 ) {
-    val placeholder = stringResource(if (isNumber) R.string.player_your_answer else R.string.player_write_your_answer)
+    val placeholder =
+        when {
+            isNumber -> stringResource(R.string.player_your_answer)
+            writingLanguage != null -> stringResource(R.string.player_write_in, languageName(writingLanguage, currentLocale()))
+            else -> stringResource(R.string.player_write_your_answer)
+        }
     val wide = windowAdaptiveInfo().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
     val answerStyle = if (wide) MaterialTheme.zoonkType.wideAnswer else MaterialTheme.typography.bodyLarge
     val field = rememberTextFieldState(text)
@@ -948,7 +1103,8 @@ private fun AnswerField(
             textStyle = answerStyle.let { if (isNumber) it.withTabularFigures() else it },
             minHeight = NUMBER_ANSWER_HEIGHT,
         )
-        if (!readOnly) AnswerHint(state, isNumber)
+        // A line in the language they're learning never takes a second one, and Check shows its key.
+        if (!readOnly && writingLanguage == null) AnswerHint(state, isNumber)
     }
 }
 

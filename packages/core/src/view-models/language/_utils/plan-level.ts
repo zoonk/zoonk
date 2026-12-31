@@ -1,10 +1,10 @@
 import "server-only";
 import { parseCefrScore } from "@zoonk/utils/cefr";
-import { getPlanLevelLabel, groupLevelItems } from "../../../language/levels/plan-levels";
+import { getPlanLevelLabel, pickHigherLevel } from "../../../language/levels/plan-levels";
 import { readSavedPlan } from "../../../learner/facts/saved-plan";
-import { getSkillLevelRows, toIdKey } from "../../../library/_utils/shared-rows";
+import { parsePlanSettings } from "../../../plans/path/plan-state";
 import { type LanguageProgressView } from "../language-view-contract";
-import { readLessonSkills } from "./lesson-skills";
+import { readLevelItems } from "./lesson-skills";
 
 type PlanLevel = LanguageProgressView["level"];
 type LevelTarget = LanguageProgressView["target"];
@@ -39,22 +39,9 @@ export async function readPlanLevel({
     return null;
   }
 
-  const lessons = await readLessonSkills(plan);
+  const label = getPlanLevelLabel(await readLevelItems({ items: plan.items, plan }));
 
-  const skills = await getSkillLevelRows(
-    toIdKey([
-      ...lessons.flatMap((lesson) => lesson.skillIds),
-      ...plan.items.map((item) => (item.kind === "lesson" ? item.skillId : null)),
-    ]),
-  );
+  const shown = label && pickHigherLevel(label, parsePlanSettings(plan.settings).levelReached);
 
-  const label = getPlanLevelLabel(
-    groupLevelItems({
-      items: plan.items,
-      scope: { lessons },
-      skills: new Map(skills.map((skill) => [skill.id, skill])),
-    }),
-  );
-
-  return label ? toPlanLevel({ label, target }) : null;
+  return shown ? toPlanLevel({ label: shown, target }) : null;
 }

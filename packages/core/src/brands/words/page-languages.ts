@@ -1,10 +1,11 @@
 import { db, matching, tables } from "@zoonk/db";
-import { isValidLocale } from "@zoonk/utils/locale";
+import { SUPPORTED_LOCALES, isValidLocale } from "@zoonk/utils/locale";
 import { getZoonkCourseWhere } from "../directory/_utils/zoonk-courses";
 
 /**
  * Every language a brand's page is read in, the company's main one first: the ones it chose, and the
- * ones Zoonk has a course about its products in. None for a page that was taken down.
+ * ones Zoonk has a course about its products in. All of them for a brand no company set up, and none
+ * for a page that was taken down.
  */
 export async function listPageLanguages(organizationId: string): Promise<string[]> {
   const [site, courses] = await Promise.all([
@@ -25,6 +26,7 @@ export async function listPageLanguages(organizationId: string): Promise<string[
         ...new Set([
           ...(site?.languages ?? []),
           ...courses.map(({ language }) => language).filter((language) => isValidLocale(language)),
+          ...(site ? [] : SUPPORTED_LOCALES),
         ]),
       ];
 }

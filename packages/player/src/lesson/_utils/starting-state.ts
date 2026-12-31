@@ -46,12 +46,14 @@ function toFirstAnswer({
 export function createStartingState({
   firstAnswer,
   lesson,
+  openers,
   optionalStepIds,
   place,
   resume,
 }: {
   firstAnswer: LessonPlayerAnswer | string | null;
   lesson: PlayableLibraryLesson;
+  openers: readonly PlayableLibraryStep[];
   optionalStepIds: readonly string[];
   place?: LessonPlace;
   resume: LessonRunAnswers;
@@ -60,7 +62,11 @@ export function createStartingState({
   const answer = first && firstAnswer ? toFirstAnswer({ first, firstAnswer }) : null;
 
   const state = skipSteps(
-    createInitialState({ ...lesson, hasMap: lesson.summary !== null }),
+    createInitialState({
+      ...lesson,
+      hasMap: lesson.summary !== null,
+      openers: answer ? [] : openers,
+    }),
     optionalStepIds,
   );
 

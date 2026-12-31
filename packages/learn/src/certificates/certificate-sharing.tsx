@@ -52,6 +52,7 @@ export function CertificateSharing({
   return (
     <>
       <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" data-slot="certificate-sharing">
+        {/* oxlint-disable-next-line zoonk/main-action-in-bar -- The first of four things to do with the picture they sit under. */}
         <Button
           className="col-span-2"
           onClick={() => void share()}

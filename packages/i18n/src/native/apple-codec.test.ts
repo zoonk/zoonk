@@ -179,3 +179,27 @@ describe("positioned String Catalog plurals", () => {
     });
   });
 });
+
+describe("Markdown bold in a String Catalog", () => {
+  it("reads as a tag and is written back as Markdown", () => {
+    const id = "**%lld** of **%lld** right";
+    const value = "**%1$lld** of **%2$lld** right";
+
+    const catalog = {
+      sourceLanguage: "en",
+      strings: { [id]: { localizations: { en: { stringUnit: { state: "translated", value } } } } },
+      version: "1.0",
+    };
+
+    const codec = createXcstringsCodec();
+    const [message] = codec.decodeAll(JSON.stringify(catalog)).en ?? [];
+
+    expect(message?.message).toBe("<strong>{arg1}</strong> of <strong>{arg2}</strong> right");
+
+    const encoded: unknown = JSON.parse(
+      codec.encodeAll({ en: message ? [message] : [] }, { sourceLocale: "en" }),
+    );
+
+    expect(encoded).toStrictEqual(catalog);
+  });
+});

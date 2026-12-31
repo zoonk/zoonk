@@ -22,12 +22,12 @@ import { hasWordBank, isLanguageStep } from "./_utils/lesson-steps";
 import { BoardMissesContext } from "./feedback/board-misses";
 import { LessonSpokenWords, localTake } from "./feedback/lesson-spoken-words";
 import { isHeardStep } from "./heard/heard-step";
-import { LessonRecapRow } from "./lesson-aside";
 import { LessonNotice } from "./lesson-notice";
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
 import { type LessonPlayerState } from "./lesson-player-state";
-import { type LessonStepResult, type PlayableLibraryStep } from "./lesson-player-types";
+import { type PlayableLibraryStep } from "./lesson-player-types";
 import { usePresentedStep } from "./lesson-prompt";
+import { LessonRecapRow } from "./lesson-recap";
 import { ScreenArrivalContext, useArrivalOf, useScreenArrival } from "./screen-arrival";
 import { LessonStepView } from "./steps/lesson-step-view";
 
@@ -89,28 +89,6 @@ function getUpcomingSteps(state: LessonPlayerState) {
     .flatMap((id) => state.steps[id] ?? []);
 }
 
-/** The words heard in an answer said out loud. */
-function WordsHeard({
-  isFreshCheck,
-  result: { dispute, disputed, heard },
-  step,
-}: {
-  isFreshCheck: boolean;
-  result: LessonStepResult;
-  step: PlayableLibraryStep;
-}) {
-  return heard && step.kind === "spokenAnswer" && !disputed ? (
-    <PlayerContentFrame className="pb-6">
-      <LessonSpokenWords
-        heard={heard}
-        key={dispute?.takeId}
-        language={step.content.language}
-        take={localTake(dispute, isFreshCheck)}
-      />
-    </PlayerContentFrame>
-  ) : null;
-}
-
 /** A tool the learner is still trying isn't checked: it shows its own try. */
 function getShownResult({
   isShown,
@@ -128,7 +106,7 @@ function getShownResult({
 /**
  * A check adds nothing under the question: its verdict is the bottom bar's. What the check judged
  * is marked where the learner answered: on a first miss they fix themselves too, and on the words
- * heard in an answer said out loud, until the learner disputes that take.
+ * heard in a miss said out loud, until the learner disputes that take.
  */
 export function LessonStage({
   isShown,
@@ -195,7 +173,15 @@ export function LessonStage({
         </LessonScreenFrame>
       </ScreenArrivalContext>
 
-      {result && <WordsHeard isFreshCheck={isFreshCheck} result={result} step={step} />}
+      {step.kind === "spokenAnswer" && (
+        <PlayerContentFrame className="pb-6 empty:hidden">
+          <LessonSpokenWords
+            result={result}
+            step={step}
+            take={localTake(result?.dispute, isFreshCheck)}
+          />
+        </PlayerContentFrame>
+      )}
 
       {isShown && (
         <>

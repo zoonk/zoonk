@@ -9,10 +9,13 @@ import { focusWhenLost, isFocusLost } from "../_utils/is-focus-lost";
 export function MomentHeader({
   children,
   detail,
+  isAlert = false,
   title,
 }: {
   children?: React.ReactNode;
   detail?: React.ReactNode;
+  /** The title says what failed, so a screen reader reads it out as it shows. */
+  isAlert?: boolean;
   title: React.ReactNode;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
@@ -25,7 +28,7 @@ export function MomentHeader({
 
   return (
     <div className="flex flex-col items-start gap-6" data-slot="moment-header" role="status">
-      <StepHeader>
+      <StepHeader role={isAlert ? "alert" : undefined}>
         <h2
           className="text-title outline-none"
           data-slot={STEP_TITLE_SLOT}

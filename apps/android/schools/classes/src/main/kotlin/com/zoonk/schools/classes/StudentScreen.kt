@@ -362,7 +362,6 @@ private fun Family(
             ListRow(
                 headline = { Text(one.name.full) },
                 leading = { Face(one.name.initials) },
-                leadingIsGlyph = false,
                 supporting = { Text(listOfNotNull(relationName(one.relation), pickUp.takeIf { one.mayPickUp }).joinToString()) },
             )
         }

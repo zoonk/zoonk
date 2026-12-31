@@ -9,8 +9,9 @@ let detailSectionGap: CGFloat = 32
 
 let rowPadding: CGFloat = 12
 
-/// A section's title sits this far above its first row: main's `PageSection` gap (`gap-3`).
-private let sectionTitleGap: CGFloat = 12
+/// A section's title sits this far above what it names, in a list or a stack: main's `PageSection`
+/// gap (`gap-3`).
+let sectionTitleGap: CGFloat = 12
 
 let minimumRowHeight: CGFloat = 44
 
@@ -252,7 +253,12 @@ extension View {
   /// For a sheet's root: its pages fill the sheet's width, less its margins, instead of keeping the
   /// page's column inside a sheet wider than it.
   func sheetColumn() -> some View {
-    environment(\.pageColumnFillsRoom, true)
+    fillsPageRoom()
+  }
+
+  /// For a page laid out across the whole room, such as Learn under its road.
+  func fillsPageRoom(_ fills: Bool = true) -> some View {
+    environment(\.pageColumnFillsRoom, fills)
   }
 
   /// As wide as the page's column, for what lines up with a page from outside a list, such as the

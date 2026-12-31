@@ -179,9 +179,21 @@ function isDateGone(goal: StepGoal): boolean {
 /** Where and which: a goal's country and its exam's options. Every other question shapes the plan. */
 const SCOPE_QUESTIONS: ReadonlySet<OnboardingStep> = new Set(["contentCountry", "examChoice"]);
 
+const PLAN_QUESTIONS: ReadonlySet<string> = new Set(
+  ONBOARDING_QUESTIONS.filter((question) => !SCOPE_QUESTIONS.has(question)),
+);
+
 /** The questions that shape the plan, which the learner can put off for lesson 1. */
 export function isPlanQuestion(step: OnboardingStep): boolean {
-  return (ONBOARDING_QUESTIONS as readonly string[]).includes(step) && !SCOPE_QUESTIONS.has(step);
+  return PLAN_QUESTIONS.has(step);
+}
+
+/** Whether the learner answered, took or skipped anything optional: a plan question or its test. */
+export function hasPersonalized(details: Record<string, unknown>): boolean {
+  return (
+    details.placementPassed === true ||
+    getAnsweredQuestions(details).some((step) => step === "placement" || PLAN_QUESTIONS.has(step))
+  );
 }
 
 /**

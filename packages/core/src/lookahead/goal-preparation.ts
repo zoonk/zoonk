@@ -2,7 +2,8 @@ import "server-only";
 import { db } from "@zoonk/db";
 import { getLessonGenerationStates } from "../library/generation/lesson-generation-state";
 import { type PathItem } from "../plans/path/path-item";
-import { type PathBlock, isPathLesson, listPathStages } from "../plans/path/path-stages";
+import { isPathLesson } from "../plans/path/path-stages";
+import { type Stage, listStages } from "../plans/path/stages";
 import { prepareBank } from "../skill-tests/prepare-bank";
 import { findBlockPlace, findCurrentBlock } from "../stops/_utils/current-block";
 import { getDueLongTask } from "../stops/_utils/due-long-task";
@@ -16,33 +17,41 @@ import {
 } from "./session-preparation";
 
 /**
- * Ready past the one being studied, into the next block when this one runs out. A lesson is written
+ * Ready past the one being studied, into the next stage when this one runs out. A lesson is written
  * well before a learner reaches the one after next, so two are in time. One further ahead is paid
  * for whether or not the learner gets there.
  */
 const LESSONS_AHEAD = 2;
 
-const OUTLINED_BLOCKS_AHEAD = 2;
+const OUTLINED_STAGES_AHEAD = 2;
 
 /** The one being studied and the one after it. */
 const COMPANY_LESSONS = 2;
 
 export type GoalPreparation = SessionPreparation & {
   mockAhead: boolean;
+  /** Written or not, the lessons a learner sees named and pictured now or soon. */
+  shownLessonIds: string[];
   testBank?: NonNullable<Awaited<ReturnType<typeof prepareBank>>>;
+};
+
+const NOTHING_AHEAD: GoalPreparation = {
+  ...NOTHING_TO_PREPARE,
+  mockAhead: false,
+  shownLessonIds: [],
 };
 
 const isTodo = (item: PathItem) => item.status === "todo";
 
-function listBlocksLeft(facts: PathFacts): PathBlock<PathItem>[] {
+function listStagesLeft(facts: PathFacts): Stage<PathItem>[] {
   const current = findCurrentBlock(facts);
   const first = current.kind === "finished" ? null : findBlockPlace(facts.items, current.next.key);
-  const blocks = listPathStages(facts.items).flatMap((stage) => stage.blocks);
-  const start = blocks.findIndex(({ lessons }) => lessons[0]?.key === first?.block.lessons[0]?.key);
+  const stages = listStages(facts.items);
+  const start = stages.findIndex(({ lessons }) => lessons[0]?.key === first?.stage.lessons[0]?.key);
 
   return start === -1
     ? []
-    : blocks
+    : stages
         .slice(start)
         .filter(({ lessons }, index) => index === 0 || lessons.some((item) => isTodo(item)));
 }
@@ -53,13 +62,13 @@ function listUnoutlinedSkills(lessons: readonly PathItem[]): string[] {
   );
 }
 
-/** This block's lessons, which a learner opens in any order, and the ones ahead. Each start asks again. */
+/** This stage's lessons, which a learner opens in any order, and the ones ahead. Each start asks again. */
 function listNextLessons({
-  block,
   facts,
+  stage,
 }: {
-  block: PathBlock<PathItem> | undefined;
   facts: PathFacts;
+  stage: Stage<PathItem> | undefined;
 }): PathItem[] {
   const started = new Set(facts.active.flatMap(({ payload }) => payload.planItemId ?? []));
   const left = facts.items.filter((item) => isPathLesson(item) && isTodo(item));
@@ -67,15 +76,15 @@ function listNextLessons({
   const last = ahead[LESSONS_AHEAD - 1];
   const reached = last ? left.indexOf(last) + 1 : left.length;
 
-  return left.slice(0, Math.max(reached, block?.lessons.filter(isTodo).length ?? 0));
+  return left.slice(0, Math.max(reached, stage?.lessons.filter(isTodo).length ?? 0));
 }
 
-function isMockAhead({ block, facts }: { block: PathBlock<PathItem>; facts: PathFacts }): boolean {
+function isMockAhead({ facts, stage }: { facts: PathFacts; stage: Stage<PathItem> }): boolean {
   if (!facts.longTask || findCurrentBlock(facts).kind === "longTask") {
     return false;
   }
 
-  const studied = countStudied(facts.items) + block.lessons.filter(isTodo).length;
+  const studied = countStudied(facts.items) + stage.lessons.filter(isTodo).length;
   return getDueLongTask({ ...facts.longTask, studied }) === "mock";
 }
 
@@ -100,16 +109,16 @@ async function prepareCompanyPlan({
   const planned = (guest ? lessons.slice(0, 1) : lessons).flatMap((item) => item.lessonId ?? []);
 
   return {
-    ...NOTHING_TO_PREPARE,
+    ...NOTHING_AHEAD,
     lessonIds: guest ? planned : filterUnwritten({ lessonIds: planned, states }),
-    mockAhead: false,
     plannedLessonIds: planned,
+    shownLessonIds: next.flatMap((item) => item.lessonId ?? []),
   };
 }
 
 /**
  * What a goal needs written so that a learner rarely meets a wait: the next lessons, the topics to
- * outline for this block and the next two, and a mock's paper when one comes next. A guest gets the
+ * outline for this stage and the next two, and a mock's paper when one comes next. A guest gets the
  * one lesson they're about to start. Workflow bridge: ids must come from preparation access.
  */
 export async function listGoalPreparation({
@@ -127,7 +136,7 @@ export async function listGoalPreparation({
   const facts = goal?.status === "active" ? await loadPathFacts({ goal, now: new Date() }) : null;
 
   if (!goal || !facts) {
-    return { ...NOTHING_TO_PREPARE, mockAhead: false };
+    return NOTHING_AHEAD;
   }
 
   const guest = tier === "guest";
@@ -136,9 +145,10 @@ export async function listGoalPreparation({
     return prepareCompanyPlan({ facts, guest });
   }
 
-  const [current, ...following] = listBlocksLeft(facts);
-  const ahead = guest ? [] : following.slice(0, OUTLINED_BLOCKS_AHEAD);
-  const next = listNextLessons({ block: current, facts }).slice(0, guest ? 1 : undefined);
+  const [current, ...following] = listStagesLeft(facts);
+  const ahead = guest ? [] : following.slice(0, OUTLINED_STAGES_AHEAD);
+  const next = listNextLessons({ facts, stage: current }).slice(0, guest ? 1 : undefined);
+  const shown = [current, ...ahead].flatMap((stage) => stage?.lessons ?? []);
   const plannedLessonIds = [...new Set(next.flatMap((item) => item.lessonId ?? []))];
 
   const [states, bank] = await Promise.all([
@@ -151,14 +161,11 @@ export async function listGoalPreparation({
     forExam: goal.kind === "exam",
     // A guest's next lesson goes through its request, which can also retry a failed run.
     lessonIds: guest ? plannedLessonIds : filterUnwritten({ lessonIds: plannedLessonIds, states }),
-    mockAhead: !guest && current !== undefined && isMockAhead({ block: current, facts }),
+    mockAhead: !guest && current !== undefined && isMockAhead({ facts, stage: current }),
     personalized:
       !guest && plannedLessonIds.length > 0 && (await hasPersonalLayer({ goal, userId })),
     plannedLessonIds,
-    standInSkillIds: [
-      ...new Set(
-        listUnoutlinedSkills([current, ...ahead].flatMap((block) => block?.lessons ?? [])),
-      ),
-    ],
+    shownLessonIds: shown.flatMap((item) => item.lessonId ?? []),
+    standInSkillIds: [...new Set(listUnoutlinedSkills(shown))],
   };
 }

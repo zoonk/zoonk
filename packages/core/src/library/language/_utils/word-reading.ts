@@ -20,7 +20,9 @@ export function readingKey({
     return "";
   }
 
-  const latin = !computesRomanization(language) && romanization?.trim().normalize();
+  // An ending is set apart in some rows and not in others: "watashi-wa" reads as "watashiwa" does.
+  const latin =
+    !computesRomanization(language) && romanization?.trim().normalize().replaceAll("-", "");
 
   if (latin) {
     return `latin:${latin}`;

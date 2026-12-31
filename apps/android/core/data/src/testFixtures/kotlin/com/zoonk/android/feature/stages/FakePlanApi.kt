@@ -1,0 +1,313 @@
+package com.zoonk.android.feature.stages
+
+import com.zoonk.android.data.ApiException
+import com.zoonk.android.data.AppCache
+import com.zoonk.android.data.Audience
+import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.feature.onboarding.examGoal
+import com.zoonk.api.models.GoalContentCountry
+import com.zoonk.api.models.GoalNumber
+import com.zoonk.api.models.GoalStages
+import com.zoonk.api.models.LearnerSummaryGoal
+import com.zoonk.api.models.PathBasesAdvice
+import com.zoonk.api.models.PathChangeResult
+import com.zoonk.api.models.PathGoal
+import com.zoonk.api.models.PathPlanChangeDecisionInput
+import com.zoonk.api.models.PathPlanChangePreview
+import com.zoonk.api.models.PathSyllabus
+import com.zoonk.api.models.Plan
+import com.zoonk.api.models.PlanCertificates
+import com.zoonk.api.models.PlanChange
+import com.zoonk.api.models.SkillOutline
+import com.zoonk.api.models.SkillOutlineGeneration
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import java.util.UUID
+import kotlin.time.Instant
+
+/** For a test that never reads the learner summary a goal's saves update. */
+fun PlanStore(
+    api: PlanApi,
+    cache: AppCache,
+) = PlanStore(api, cache, cache.resource(Audience.SignedIn) { null })
+
+class FakePlanApi : PlanApi {
+    var plans = 0
+    var stageReads = 0
+    var changed = false
+    var statusFailure: ApiException? = null
+
+    /** Holds a goal's status change until completed. */
+    var statusGate: CompletableDeferred<Unit>? = null
+    var continueGate: CompletableDeferred<Unit>? = null
+
+    /** Holds a goal's language country or content country change until completed. */
+    var goalGate: CompletableDeferred<Unit>? = null
+    var goalFailure: ApiException? = null
+    val statuses = mutableListOf<LearnerSummaryGoal.Status>()
+    val askedSince = mutableListOf<Instant>()
+    var changeFailure: ApiException? = null
+    var decisionGate: CompletableDeferred<Unit>? = null
+    var decisionFailure: ApiException? = null
+
+    var planFailure: ApiException? = null
+
+    /** Holds a change asking for one of these operations until its gate opens. */
+    val gates = mutableMapOf<PlanOp, CompletableDeferred<Unit>>()
+    var createdAt: (List<PlanOp>) -> String = { "2026-10-28T12:00:00Z" }
+    var changeId: (List<PlanOp>) -> String = { CHANGE_ID }
+
+    /** Holds every plan read until it opens. */
+    var planGate: CompletableDeferred<Unit>? = null
+    val changes = mutableListOf<List<PlanOp>>()
+    val decisions = mutableListOf<PathPlanChangeDecisionInput.Status>()
+
+    /** The next accept's answer when its numbers moved: still proposed, with a new quote. */
+    var repriced: PlanChange? = null
+    var shownPlan: Plan = plan()
+    var shownSyllabus: PathSyllabus = syllabus()
+    var preview = PathPlanChangePreview(effect = null, ready = true, unchanged = true)
+
+    val examChoices = mutableListOf<Pair<String, List<String>>>()
+    var advice = PathBasesAdvice(ready = true, recommended = PathBasesAdvice.Recommended.ESSENTIAL)
+    var advised = 0
+
+    /** Holds the next recommendation, with the answer it had when asked, until it opens. */
+    var adviceGate: CompletableDeferred<Unit>? = null
+
+    /** Recommendations whose caller stopped waiting for them. */
+    var adviceCancelled = 0
+    var certificates: PlanCertificates? = null
+    var endReads = 0
+    var continued = 0
+    var continueFailure: ApiException? = null
+
+    var outline: () -> SkillOutline = { SkillOutline(emptyList(), SkillOutline.Status.AVAILABLE) }
+    var outlineReads = 0
+
+    /** Holds the far topic reads started while it's set, until it opens. */
+    var outlineReadGate: CompletableDeferred<Unit>? = null
+    var writeOutline: () -> SkillOutlineGeneration = { SkillOutlineGeneration(null, SkillOutlineGeneration.Status.WRITING) }
+
+    /** Holds every far topic write until it opens. */
+    var outlineGate: CompletableDeferred<Unit>? = null
+    val outlineWrites = mutableListOf<UUID>()
+
+    override suspend fun plan(
+        session: AuthenticatedSession,
+        goalId: UUID,
+    ): Plan {
+        planGate?.await()
+        planFailure?.let { throw it }
+        plans++
+        return shownPlan
+    }
+
+    override suspend fun stages(
+        session: AuthenticatedSession,
+        goalId: UUID,
+    ): GoalStages {
+        stageReads++
+        return GoalStages(goalId, GoalNumber(1, 1, 1.0, null), emptyList(), emptyList())
+    }
+
+    override suspend fun planChanged(
+        session: AuthenticatedSession,
+        goalId: UUID,
+        since: Instant,
+    ): Boolean {
+        askedSince += since
+        return changed
+    }
+
+    override suspend fun syllabus(
+        session: AuthenticatedSession,
+        goalId: UUID,
+    ): PathSyllabus = shownSyllabus
+
+    override suspend fun progress(
+        session: AuthenticatedSession,
+        goalId: UUID,
+    ) = progress()
+
+    override suspend fun buildingRunId(
+        session: AuthenticatedSession,
+        goalId: UUID,
+    ): String? = null
+
+    override suspend fun rebuild(
+        session: AuthenticatedSession,
+        goalId: UUID,
+    ): String {
+        goalWrite()
+        return "run"
+    }
+
+    override suspend fun setStatus(
+        session: AuthenticatedSession,
+        goalId: UUID,
+        status: LearnerSummaryGoal.Status,
+    ) {
+        statusGate?.await()
+        statusFailure?.let { throw it }
+        statuses += status
+    }
+
+    override suspend fun rename(
+        session: AuthenticatedSession,
+        goalId: UUID,
+        displayName: String,
+    ) = displayName
+
+    override suspend fun setRegion(
+        session: AuthenticatedSession,
+        goalId: UUID,
+        region: String?,
+    ): PathGoal {
+        goalWrite()
+        return examGoal().copy(targetLanguage = "es", targetRegion = region, languageFlag = region?.lowercase() ?: "es")
+    }
+
+    override suspend fun setAudience(
+        session: AuthenticatedSession,
+        goalId: UUID,
+        audience: String,
+    ) {
+        goalWrite()
+    }
+
+    override suspend fun setContentCountry(
+        session: AuthenticatedSession,
+        goalId: UUID,
+        country: String?,
+    ): PathGoal {
+        goalWrite()
+        return examGoal().copy(
+            countryDependent = true,
+            contentCountry =
+                GoalContentCountry(
+                    country ?: "US",
+                    country ?: "United States",
+                    editable = true,
+                    kind = GoalContentCountry.Kind.CONTENT,
+                    source = GoalContentCountry.Source.PICKED,
+                ),
+            rebuild = PathGoal.Rebuild.PREPARING,
+        )
+    }
+
+    private suspend fun goalWrite() {
+        goalGate?.await()
+        goalFailure?.let { throw it }
+    }
+
+    override suspend fun change(
+        session: AuthenticatedSession,
+        goalId: UUID,
+        operations: List<PlanOp>,
+    ): PathChangeResult {
+        operations.firstNotNullOfOrNull { gates[it] }?.await()
+        changeFailure?.let { throw it }
+        changes += operations
+        return PathChangeResult(
+            change = pathPlanChange(createdAt = createdAt(operations), id = changeId(operations)),
+            onboardingMissions = null,
+            status = PathChangeResult.Status.APPLIED,
+        )
+    }
+
+    override suspend fun preview(
+        session: AuthenticatedSession,
+        goalId: UUID,
+        operations: List<PlanOp>,
+    ): PathPlanChangePreview = preview
+
+    override suspend fun decide(
+        session: AuthenticatedSession,
+        goalId: UUID,
+        changeId: UUID,
+        status: PathPlanChangeDecisionInput.Status,
+        quote: String?,
+    ): PlanChange {
+        decisions += status
+        decisionGate?.await()
+        decisionFailure?.let { throw it }
+        return repriced?.takeIf { status == PathPlanChangeDecisionInput.Status.APPLIED }?.also { repriced = null }
+            ?: planChange(status = status.value)
+    }
+
+    override suspend fun chooseExamOption(
+        session: AuthenticatedSession,
+        goalId: UUID,
+        group: String,
+        subjects: List<String>,
+    ): PathChangeResult {
+        examChoices += group to subjects
+        return PathChangeResult(
+            change = pathPlanChange(),
+            onboardingMissions = null,
+            status = PathChangeResult.Status.APPLIED,
+        )
+    }
+
+    override suspend fun basesAdvice(
+        session: AuthenticatedSession,
+        goalId: UUID,
+    ): PathBasesAdvice {
+        advised++
+        val answer = advice
+        adviceGate?.let {
+            adviceGate = null
+            try {
+                it.await()
+            } catch (e: CancellationException) {
+                adviceCancelled++
+                throw e
+            }
+        }
+        return answer
+    }
+
+    override suspend fun outline(
+        session: AuthenticatedSession,
+        goalId: UUID,
+        skillId: UUID,
+    ): SkillOutline {
+        outlineReadGate?.await()
+        outlineReads++
+        return outline()
+    }
+
+    override suspend fun writeOutline(
+        session: AuthenticatedSession,
+        goalId: UUID,
+        skillId: UUID,
+    ): SkillOutlineGeneration {
+        outlineGate?.await()
+        outlineWrites += skillId
+        return writeOutline()
+    }
+
+    override suspend fun addBack(
+        session: AuthenticatedSession,
+        goalId: UUID,
+        key: String,
+    ) {}
+
+    override suspend fun end(
+        session: AuthenticatedSession,
+        goalId: UUID,
+    ): GoalEnd {
+        endReads++
+        return GoalEnd(certificates)
+    }
+
+    override suspend fun continueAtNextLevel(
+        session: AuthenticatedSession,
+        goalId: UUID,
+    ) {
+        continueGate?.await()
+        continueFailure?.let { throw it }
+        continued++
+    }
+}

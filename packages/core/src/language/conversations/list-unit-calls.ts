@@ -14,6 +14,7 @@ import { getSpeakingLevel } from "./_utils/conversation-goal";
 import { getScenarioRegion } from "./_utils/unit-scenario";
 import { type UnitCall, type UnitCalls } from "./call-page-contract";
 import { conversationScenarioSchema } from "./conversation-contract";
+import { countCalls } from "./count-calls";
 
 async function studiedUnits({ goalId, userId }: { goalId: string; userId: string }) {
   const units = await loadLanguageUnits({ id: goalId });
@@ -48,7 +49,7 @@ export async function listUnitCalls({
   const { goal, userId } = loaded.context;
   const { targetLanguage } = goal;
 
-  const [{ current, earlier }, level, { call }, personal] = await Promise.all([
+  const [{ current, earlier }, level, { call }, personal, finished] = await Promise.all([
     studiedUnits({ goalId: goal.id, userId }),
     getSpeakingLevel({ goal, targetLanguage, userId }),
     readCallAvailability(),
@@ -57,6 +58,7 @@ export async function listUnitCalls({
       orderBy: (row) => [desc(row.createdAt), desc(row.id)],
       where: { goalId: goal.id, userId },
     }),
+    countCalls({ goalId: goal.id, userId }),
   ]);
 
   const chapterIds = [...(current ? [current] : []), ...earlier].map((unit) => unit.chapterId);
@@ -104,6 +106,7 @@ export async function listUnitCalls({
   return {
     calls: {
       ...calls,
+      finished,
       personal: personal ? { scenarioId: personal.scenarioId, title: personal.situation } : null,
     },
     status: "ready",

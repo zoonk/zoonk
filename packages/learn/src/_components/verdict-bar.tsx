@@ -174,7 +174,7 @@ export function VerdictBarHeader({ children, className, ...props }: React.Compon
   return (
     <div
       className={cn(
-        "flex min-h-5 min-w-0 items-center gap-2 has-data-[slot=verdict-action]:flex-wrap has-data-[slot=verdict-count]:flex-wrap has-data-[slot=verdict-count]:gap-x-[8px] has-data-[slot=verdict-action]:*:data-[slot=verdict-word]:shrink-0",
+        "group/verdict-header flex min-h-5 min-w-0 items-center gap-2 has-data-[slot=verdict-action]:flex-wrap has-data-[slot=verdict-count]:flex-wrap has-data-[slot=verdict-count]:gap-x-[8px]",
         className,
       )}
       data-slot="verdict-header"
@@ -200,7 +200,7 @@ export function VerdictBarWord({
   return (
     <h2
       className={cn(
-        "min-w-0 text-sm leading-5 font-medium wrap-break-word outline-none",
+        "min-w-0 text-sm leading-5 font-medium wrap-break-word outline-none group-has-data-[slot=verdict-action]/verdict-header:shrink-0",
         WORD_CLASS[tone],
       )}
       data-slot="verdict-word"

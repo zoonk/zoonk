@@ -83,6 +83,12 @@ msgctxt "marketing.TfxkHB"
 msgid "Type a goal. <em>Get a study plan.</em>"
 msgstr "내 목표에 맞는 <em>학습 계획</em>"
 
+#. [headline] Store picture of a finished part of a study plan and the lesson that comes next. Two short lines: a few plain words first, then the ones in em, which always come last.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.er2KHt"
+msgid "See how far <em>you’ve come</em>"
+msgstr "지금까지 <em>이만큼 왔어요</em>"
+
 #. [headline] Store picture. Two short lines. Highlight the second with em.
 #: src/app/[lang]/demo/store/page.tsx
 msgctxt "marketing.YZFk7D"
@@ -321,17 +327,6 @@ msgstr "코스"
 msgctxt "brandDemo.I5NMJ8"
 msgid "More"
 msgstr "더 보기"
-
-#: src/demo/brand-frame.tsx
-msgctxt "brandDemo.zWgbGg"
-msgid "Today"
-msgstr "오늘"
-
-#: src/demo/brand-frame.tsx
-#: src/demo/brand-plan.tsx
-msgctxt "brandDemo.fz0z4c"
-msgid "Plan"
-msgstr "계획"
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.xmcVZ0"
@@ -1726,7 +1721,55 @@ msgstr "수학"
 #: src/demo/demo-mock.ts
 msgctxt "marketing.33AQNC"
 msgid "Mock exam 2"
-msgstr "모의고사 2"
+msgstr "2회 모의고사"
+
+#. The one line under a lesson's title in an example study plan on a public page: a concrete scene or problem from the lesson, that makes someone want to open it.
+#: src/demo/demo-other-plans.ts
+msgctxt "marketing.UBYf2B"
+msgid "Where most people lose points, and how to keep yours."
+msgstr "대부분이 점수를 잃는 부분과 내 점수를 지키는 방법."
+
+#. The one line under a practice call in an example study plan on a public page: who the learner talks to and what they have to get done.
+#: src/demo/demo-other-plans.ts
+msgctxt "marketing.bebi3p"
+msgid "A taxi driver asks where you’re going. Tell them, and agree on a price."
+msgstr "택시 기사가 어디로 가는지 물어요. 목적지를 말하고 요금을 정하세요."
+
+#. The one line under a lesson's title in an example study plan on a public page: a concrete scene or problem from the lesson, that makes someone want to open it.
+#: src/demo/demo-other-plans.ts
+msgctxt "marketing.ssdCCz"
+msgid "The rent is due even when nobody comes in to eat."
+msgstr "손님이 한 명도 오지 않아도 임대료는 내야 해요."
+
+#. A lesson's title in an example study plan built from a biology file, on a public page.
+#: src/demo/demo-other-plans.ts
+msgctxt "marketing.bU8fmA"
+msgid "How cells divide"
+msgstr "세포 분열 방식"
+
+#. A lesson's title in an example study plan built from a biology file, on a public page.
+#: src/demo/demo-other-plans.ts
+msgctxt "marketing.UPxUtg"
+msgid "What a cell is made of"
+msgstr "세포를 이루는 것"
+
+#. A lesson's title in an example study plan built from a biology file, on a public page.
+#: src/demo/demo-other-plans.ts
+msgctxt "marketing.J4xVh3"
+msgid "The cell membrane"
+msgstr "세포막"
+
+#. A lesson's title in an example study plan built from a biology file, on a public page.
+#: src/demo/demo-other-plans.ts
+msgctxt "marketing.FgDa4v"
+msgid "How cells get energy"
+msgstr "세포가 에너지를 얻는 방식"
+
+#. The one line under a lesson's title in an example study plan on a public page: a concrete scene or problem from the lesson, that makes someone want to open it.
+#: src/demo/demo-other-plans.ts
+msgctxt "marketing.LFEDcD"
+msgid "It keeps the cell together, and still lets the right things in."
+msgstr "세포를 하나로 묶어 주면서도 필요한 물질은 통과시켜요."
 
 #. A short lesson's explanation on a public page, next to a bar chart of sales by month. Keep the numbers.
 #: src/demo/demo-percent-story.ts
@@ -1825,6 +1868,36 @@ msgctxt "marketing.exampleReviewTitle"
 msgid "Review"
 msgstr "복습"
 
+#. The one line under a lesson's title in an example study plan on a public page: a concrete scene or problem from the lesson, that makes someone want to open it.
+#: src/demo/demo-plan-covers.ts
+msgctxt "marketing.zbAPGr"
+msgid "A customer never ordered. Should they still be on your list?"
+msgstr "고객이 한 번도 주문하지 않았어요. 그래도 명단에 남겨 둬야 할까요?"
+
+#. The one line under a lesson's title in an example study plan on a public page: a concrete scene or problem from the lesson, that makes someone want to open it.
+#: src/demo/demo-plan-covers.ts
+msgctxt "marketing.amV_fv"
+msgid "They’re already asking someone. Find out where."
+msgstr "이미 누군가에게 물어보고 있어요. 어디인지 알아보세요."
+
+#. The one line under a lesson's title in an example study plan on a public page: a concrete scene or problem from the lesson, that makes someone want to open it.
+#: src/demo/demo-plan-covers.ts
+msgctxt "marketing.tpFy68"
+msgid "The machine only takes coins. Ask at the counter."
+msgstr "기계에는 동전만 들어가요. 카운터에 물어보세요."
+
+#. The one line under a lesson's title in an example study plan on a public page: a concrete scene or problem from the lesson, that makes someone want to open it.
+#: src/demo/demo-plan-covers.ts
+msgctxt "marketing.887yDg"
+msgid "Why does a dim blue light do what a bright red one can’t?"
+msgstr "왜 희미한 파란빛은 밝은 빨간빛이 할 수 없는 일을 할까요?"
+
+#. The one line under a lesson's title in an example study plan on a public page: a concrete scene or problem from the lesson, that makes someone want to open it.
+#: src/demo/demo-plan-covers.ts
+msgctxt "marketing.oBlhoV"
+msgid "Three equations look like a mess. Clear them one row at a time."
+msgstr "방정식 세 개가 엉켜 보여요. 한 줄씩 풀어 보세요."
+
 #. A lesson's title in an example study plan on a public page.
 #: src/demo/demo-plan-story.ts
 msgctxt "marketing.IM75eU"
@@ -1915,30 +1988,6 @@ msgstr "행 축소"
 msgctxt "marketing.9jhpp5"
 msgid "When there’s no solution"
 msgstr "해가 없을 때"
-
-#. A lesson's title in an example study plan built from a biology file, on a public page.
-#: src/demo/demo-plan-story.ts
-msgctxt "marketing.bU8fmA"
-msgid "How cells divide"
-msgstr "세포 분열 방식"
-
-#. A lesson's title in an example study plan built from a biology file, on a public page.
-#: src/demo/demo-plan-story.ts
-msgctxt "marketing.UPxUtg"
-msgid "What a cell is made of"
-msgstr "세포를 이루는 것"
-
-#. A lesson's title in an example study plan built from a biology file, on a public page.
-#: src/demo/demo-plan-story.ts
-msgctxt "marketing.J4xVh3"
-msgid "The cell membrane"
-msgstr "세포막"
-
-#. A lesson's title in an example study plan built from a biology file, on a public page.
-#: src/demo/demo-plan-story.ts
-msgctxt "marketing.FgDa4v"
-msgid "How cells get energy"
-msgstr "세포가 에너지를 얻는 방식"
 
 #. Why an answer is right, in an example practice exam's review on a public page.
 #: src/demo/demo-practice-story.ts

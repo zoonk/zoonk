@@ -7,9 +7,12 @@ import { type LessonAnswerVerdict } from "./grade-lesson-answer";
 import { getMistakeCorrectAnswer } from "./mistake-correct-answer";
 import { getStepQuestion } from "./step-question";
 
-/** A spoken screen's fallbacks train what the learner did: typing is writing, listening is listening. */
+/**
+ * A spoken screen's fallbacks train what the learner did: typing is writing, tiles are building.
+ */
 const SPOKEN_FALLBACK_KINDS: Partial<Record<LessonStepAnswer["kind"], StepKind>> = {
   listening: "listening",
+  reading: "reading",
   spokenAnswer: "typedAnswer",
 };
 

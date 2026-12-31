@@ -1,5 +1,5 @@
 import "server-only";
-import { type Course, asc, db, getOpenCourseWhere } from "@zoonk/db";
+import { type Course, type Filter, asc, db, getOpenCourseWhere } from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
 import { getLanguageFlagCode } from "@zoonk/utils/language-flags";
 import { getContentLocale } from "@zoonk/utils/locale";
@@ -10,6 +10,7 @@ import {
   getCourseCurriculumCacheTag,
   getLibraryLessonCacheTag,
 } from "../cache/tags";
+import { inDefaultScript } from "../language/reading-script/in-default-script";
 import { getOwnedGoal } from "../learner/get-owned-goal";
 import { startableLessonWhere } from "../lesson-player/_utils/lesson-rows";
 import { goalOpeningSkillSchema } from "../library/curriculum/opening-graph";
@@ -35,7 +36,21 @@ function toKind({ format }: Pick<Course, "format">): ReadyLesson["kind"] {
   return "learn";
 }
 
-async function toReadyLessons(courses: readonly PageCourse[]): Promise<ReadyLesson[]> {
+/** Finds too much: any written lesson of the course can match, and its row shows only the first. */
+function mayMatch(query: string): Filter<"courses"> {
+  const normalizedTitle = { like: `%${escapeLike(query)}%` };
+  const lesson = { ...startableLessonWhere(null), normalizedTitle };
+
+  return { OR: [{ normalizedTitle }, { courseChapters: { chapter: { lessons: { lesson } } } }] };
+}
+
+async function toReadyLessons({
+  courses,
+  query,
+}: {
+  courses: readonly PageCourse[];
+  query: string | null;
+}): Promise<ReadyLesson[]> {
   const byKind = await Promise.all(
     READY_LESSON_KINDS.map((kind) =>
       findSampleStarts({
@@ -60,21 +75,29 @@ async function toReadyLessons(courses: readonly PageCourse[]): Promise<ReadyLess
 
   const written = new Set(startable.map(({ id }) => id));
 
+  const isFound = (course: PageCourse, lesson: ReadyLesson["lesson"]) =>
+    !query ||
+    course.normalizedTitle.includes(query) ||
+    normalizeString(lesson.title).includes(query);
+
   return courses.flatMap((course) => {
     const lesson = starts.get(course.id);
 
-    return lesson && written.has(lesson.id)
+    return lesson && written.has(lesson.id) && isFound(course, lesson)
       ? [
-          {
-            course: {
-              id: course.id,
-              languageFlag: course.targetLanguage && getLanguageFlagCode(course.targetLanguage),
-              targetLanguage: course.targetLanguage,
-              title: course.title,
+          inDefaultScript(
+            {
+              course: {
+                id: course.id,
+                languageFlag: course.targetLanguage && getLanguageFlagCode(course.targetLanguage),
+                targetLanguage: course.targetLanguage,
+                title: course.title,
+              },
+              kind: toKind(course),
+              lesson,
             },
-            kind: toKind(course),
-            lesson,
-          },
+            course.targetLanguage,
+          ),
         ]
       : [];
   });
@@ -93,7 +116,13 @@ async function loadReadyPage({
   query: string | null;
 }): Promise<ReadyLessonsPage> {
   "use cache";
-  cacheLife("catalog");
+  // No tag here expires when another course's matching lesson is written.
+  if (query) {
+    cacheLife("hours");
+  } else {
+    cacheLife("catalog");
+  }
+
   cacheTag(COURSE_LIST_CACHE_TAG);
 
   const after = cursor ? readReadyCursor(cursor) : null;
@@ -108,7 +137,7 @@ async function loadReadyPage({
       id: { notIn: [...leftOut] },
       language,
       visibility: "public",
-      ...(query && { normalizedTitle: { like: `%${escapeLike(query)}%` } }),
+      ...(query && { AND: [mayMatch(query)] }),
       ...(after && {
         OR: [
           { normalizedTitle: { gt: after.title } },
@@ -122,7 +151,7 @@ async function loadReadyPage({
   const last = page.at(-1);
 
   return {
-    lessons: await toReadyLessons(page),
+    lessons: await toReadyLessons({ courses: page, query }),
     nextCursor:
       courses.length > PAGE_SIZE && last
         ? writeReadyCursor({ id: last.id, title: last.normalizedTitle })

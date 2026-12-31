@@ -2,6 +2,7 @@ import "server-only";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { type StoredChange } from "../../../content-fixes/contract";
+import { isCoverField } from "../../../content-fixes/handlers/lesson-cover-fields";
 import { createdItems } from "./created-items";
 import { createdPart } from "./created-parts";
 import { toFieldItem } from "./field-item";
@@ -184,6 +185,8 @@ function readChange(change: StoredChange, names: ReviewNames): ReviewItem[] {
       return [{ editedByCompany: change.editId !== null, kind: "rewrite", why: change.why }];
     case "moveToRelease":
       return [releaseItem(change)];
+    case "setPicture":
+      return change.fields.map(({ after, before }) => ({ after, before, kind: "picture" }));
     case "attachPicture":
     case "detachPicture":
       return [pictureItem(change, names)];
@@ -281,6 +284,11 @@ function fieldItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
           position: (screen?.position ?? 0) + 1,
         }),
       ];
+    }
+
+    // Only staff see a cover's fields, and theirs to a company's lesson is in its history too.
+    if (change.model === "Lesson" && isCoverField(field.field)) {
+      return [{ kind: "unseen" }];
     }
 
     if (field.field === "mergedIntoId") {

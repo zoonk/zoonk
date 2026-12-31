@@ -212,7 +212,7 @@ function LessonActions({ sheet = false }: { sheet?: boolean }) {
         <QuestionMainAction
           action={primary.label}
           busy={primary.busy}
-          className="[body:has([data-code-run-field]:focus)_&_[data-slot=shortcut-kbd]]:invisible"
+          className="[body:has([data-code-run-field]:focus)_&_[data-shortcut]]:invisible"
           disabled={primary.disabled}
           enter="host"
           id={sheet ? LESSON_EXPLAIN_PRIMARY_ID : LESSON_PRIMARY_ID}

@@ -42,6 +42,7 @@ import { pageCourseOrder, pageProductOrder, pageTopicOrder, productUseOrder } fr
 import { stepAttachPicture, stepDetachPicture } from "./pictures";
 import { explanationSet, itemRetire, itemUnretire } from "./practice";
 import { productUseCreate, productUseRemoval, productUseSet, productWordSet } from "./product-page";
+import { productPictureSet } from "./product-picture";
 import { pronunciationSet } from "./pronunciation";
 import {
   officialItemSet,
@@ -147,6 +148,7 @@ export const FIX_HANDLERS = [
   productCreate,
   productArchive.archive,
   productArchive.restore,
+  productPictureSet,
   courseRelease,
   lessonRewrite,
   courseCreate,

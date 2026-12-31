@@ -15,7 +15,15 @@ export async function getSession() {
     return null;
   }
 
-  const session = await auth.api.getSession({ headers: requestHeaders });
+  // Only the browser's own read (`/api/auth/get-session`) writes the renewed cookie, and it skips a
+  // session renewed that day, so renewing here would let the cookie run out under an active learner.
+  // The phone apps have no cookie: a token without the origin browsers send is theirs.
+  const isBrowser = !requestHeaders.has("authorization") || requestHeaders.has("origin");
+
+  const session = await auth.api.getSession({
+    headers: requestHeaders,
+    query: { disableRefresh: isBrowser },
+  });
 
   if (session) {
     cacheTag(getUserSessionCacheTag(session.user.id));
@@ -57,10 +65,29 @@ export async function getLearnerSession(): Promise<LearnerSession | null> {
   return account ? { ...account, site: null } : null;
 }
 
-export async function getMemberSession(): Promise<MemberSession | null> {
+/** Who is logged in at the company's address this request is for, whatever they agreed to. */
+async function getSiteAccount() {
   const request = await headers();
   const host = requestSiteHost(request);
-  const learner = host ? await siteIdentity({ host, request }) : null;
+  return host ? siteIdentity({ host, request }) : null;
+}
+
+export async function getSiteUserId(): Promise<string | null> {
+  const account = await getSiteAccount();
+  return account && !account.user.isAnonymous ? account.user.id : null;
+}
+
+/**
+ * Whether they're logged in at a company's address and only their yes to what it sees is missing, as
+ * for someone on its team who has only opened its dashboard.
+ */
+export async function needsSiteConsent(): Promise<boolean> {
+  const learner = await getSiteAccount();
+  return learner !== null && !(await hasSiteConsent(learner));
+}
+
+export async function getMemberSession(): Promise<MemberSession | null> {
+  const learner = await getSiteAccount();
 
   if (!learner?.site || learner.site.custom || learner.user.isAnonymous) {
     return null;

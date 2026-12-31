@@ -20,11 +20,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.feature.plan.PlanEffectDiff
-import com.zoonk.android.feature.plan.PlanOp
-import com.zoonk.android.feature.plan.op
-import com.zoonk.android.feature.plan.planChangeOfficialDateLine
-import com.zoonk.android.feature.plan.planChangeWords
+import com.zoonk.android.feature.stages.PlanEffectDiff
+import com.zoonk.android.feature.stages.PlanOp
+import com.zoonk.android.feature.stages.op
+import com.zoonk.android.feature.stages.planChangeOfficialDateLine
+import com.zoonk.android.feature.stages.planChangeWords
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.KindMark
@@ -187,7 +187,7 @@ private fun Decisions(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (change.canApply) {
                     OfferButton(
-                        label = stringResource(if (overridesOfficialDate) R.string.today_plan_use_my_date else R.string.plan_apply),
+                        label = stringResource(if (overridesOfficialDate) R.string.learn_plan_use_my_date else R.string.plan_apply),
                         onClick = { onDecide(Decision.APPLIED) },
                         modifier = Modifier.weight(1f),
                         enabled = !deciding,

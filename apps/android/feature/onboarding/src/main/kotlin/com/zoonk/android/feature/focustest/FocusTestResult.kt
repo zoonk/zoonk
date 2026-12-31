@@ -15,7 +15,7 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.setup.FinishFailed
 import com.zoonk.android.feature.onboarding.setup.SetupContent
 import com.zoonk.android.feature.onboarding.start.OnboardingActions
-import com.zoonk.android.feature.plan.PlanEffectDiff
+import com.zoonk.android.feature.stages.PlanEffectDiff
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize

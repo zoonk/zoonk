@@ -79,6 +79,7 @@ export function FirstResults({ test }: { test: TestPage }) {
               })}
             </h2>
           </div>
+          {/* oxlint-disable-next-line zoonk/main-action-in-bar -- One card of the page. */}
           <EnterLink
             className="shrink-0"
             href={getTeachAgainPath({ classId, classSubjectId, ...needs })}

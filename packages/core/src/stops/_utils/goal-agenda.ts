@@ -5,18 +5,22 @@ import { getExamCalendar, getGoalDateKind } from "../../exams/_utils/exam-calend
 import { getExamName } from "../../exams/exam-name";
 import { FINAL_STRETCH_DAYS, getDaysToExam } from "../../exams/final-stretch/final-stretch-rules";
 import { getNextLevelOffer } from "../../goals/next-level-offer";
+import {
+  getGoalContentLanguage,
+  inLearnerScript,
+} from "../../language/reading-script/_utils/learner-script";
 import { type GoalPlan } from "../../learner/_utils/goal-skill-graph";
 import { loadLearnerBlueprint } from "../../library/exams/words/learner-exam";
 import { isNextOutlinePending } from "../../lookahead/_utils/next-outline";
 import { readSkillCourses } from "../../lookahead/plan-outline-needs";
-import { countLessonProgress } from "../../plans/_utils/work-progress";
+import { loadStageTitles } from "../../plans/_utils/stage-view";
 import { type PathItem } from "../../plans/path/path-item";
-import { type PathBlock, listPathStages, toPathStage } from "../../plans/path/path-stages";
+import { type Stage, listNumberedStages, listStages, toPathStage } from "../../plans/path/stages";
 import { type GoalAgenda, type GoalNext, type GoalStop } from "../goal-next-contract";
-import { findShownLesson, loadBlockTitle } from "./block-title";
-import { type CurrentBlock, findCurrentBlock, findFollowingBlock } from "./current-block";
+import { type CurrentBlock, findCurrentBlock, findFollowingStage } from "./current-block";
 import { loadDailyMistakes } from "./daily-mistakes";
 import { type DailyReview } from "./daily-review";
+import { isEasyRoundKey } from "./easy-round";
 import { type PathFacts, type ReadBlueprint, type StopClient, loadPathFacts } from "./path-facts";
 import { loadReturningLesson } from "./returning-lesson";
 import { loadDayReview, placeReview } from "./review-stop";
@@ -40,12 +44,12 @@ export type NextContext = {
   readBlueprint?: ReadBlueprint;
 };
 
-function getBlockSubject({
-  block,
+function getStageSubject({
   facts,
   goal,
-}: Pick<NextContext, "facts" | "goal"> & { block: PathBlock<PathItem> }): string | null {
-  const first = findShownLesson(block);
+  stage,
+}: Pick<NextContext, "facts" | "goal"> & { stage: Stage<PathItem> }): string | null {
+  const [first] = stage.lessons;
 
   const area =
     first?.facts?.subject?.area ??
@@ -54,18 +58,51 @@ function getBlockSubject({
   return goal.kind === "exam" ? area || null : null;
 }
 
-async function loadFollowing({
-  block,
-  client,
+/** Whether the lessons of the topic that comes next are being outlined now. */
+export function isBeingOutlined({
   facts,
-}: Pick<NextContext, "client" | "facts"> & { block: PathBlock<PathItem> | null }) {
-  const title = block && (await loadBlockTitle({ block, client, facts }));
-  const lessons = block ? countLessonProgress(block.lessons).total : 0;
-
-  return title && lessons > 0 ? { lessons, title } : null;
+  goal,
+  next,
+}: Pick<NextContext, "facts" | "goal"> & { next: PathItem }): Promise<boolean> {
+  return isNextOutlinePending({
+    courses: readSkillCourses({ graph: facts.graph, primaryCourseId: goal.primaryCourseId }),
+    goal,
+    lessonsAskedAt: facts.lessonsAskedAt,
+    skillId: next.skillId,
+  });
 }
 
-async function loadExamLine({
+/** What the learner's stage and the one after it are named; a long task stands before its stage. */
+async function loadBlockNames({
+  client,
+  facts,
+  longTask,
+  place,
+}: Pick<NextContext, "client" | "facts"> & { longTask: boolean; place: Stage<PathItem> }) {
+  const after = longTask ? place : findFollowingStage({ items: facts.items, stage: place });
+  const shown = longTask ? [] : [place];
+
+  const titles = await loadStageTitles({
+    client,
+    graph: facts.graph,
+    shown: after ? [...shown, after] : shown,
+    stages: listStages(facts.items),
+  });
+
+  const title = longTask ? null : titles[0] || null;
+  const next = after && titles.at(-1);
+
+  return {
+    // Two stages in a row with one name would read as the same lessons again.
+    following:
+      next && next !== title && after.lessonsTotal > 0
+        ? { lessons: after.lessonsTotal, title: next }
+        : null,
+    title,
+  };
+}
+
+export async function loadExamLine({
   facts,
   goal,
   readBlueprint,
@@ -91,11 +128,20 @@ async function loadExamLine({
   };
 }
 
+/** `fresh`, since a write's answer and a worker read what's next too. */
+function inGoalScript<T>(value: T, { targetLanguage, kind, userId }: Goal): Promise<T> {
+  return inLearnerScript(value, {
+    fresh: true,
+    language: getGoalContentLanguage({ kind, targetLanguage }),
+    userId,
+  });
+}
+
 type StudyBlock = Extract<CurrentBlock, { kind: "lessons" | "longTask" }>;
 
 type DatedMock = GoalStop | null;
 
-type PathAgenda =
+export type PathAgenda =
   | (Extract<GoalAgenda, { status: "study" }> & { current: StudyBlock })
   | { datedMock: DatedMock; mistakes: GoalStop | null; status: "finished" }
   | {
@@ -106,27 +152,30 @@ type PathAgenda =
     };
 
 /**
- * What's under way goes on first; otherwise the mock the learner dated, then the day's
- * mistakes, then its Review once it's due, before the rest.
+ * What's under way goes on first, except that a learner who asked for an easier round has just said
+ * the open lesson is too hard, so the round comes before it; otherwise the mock the learner dated,
+ * then the day's Review once it's due, before the rest. The day's mistakes never lead, a run under
+ * way included: they're offered beside what's next.
  */
 function pickNextKey({
   datedMock,
-  mistakes,
   nextIndex,
   review,
   stops,
 }: {
   datedMock: DatedMock;
-  mistakes: GoalStop | null;
   nextIndex: number;
   review: GoalStop | null;
   stops: readonly GoalStop[];
 }): string | null {
-  const shown = [datedMock, mistakes, ...stops, review].filter((stop) => stop !== null);
+  const shown = [datedMock, ...stops, review].filter((stop) => stop !== null);
   const active = shown.find((stop) => stop.status === "active");
-  const due = [datedMock, mistakes, review?.status === "todo" ? review : null];
+  const due = [datedMock, review?.status === "todo" ? review : null];
+  const easier = review && isEasyRoundKey(review.key) ? review : null;
 
-  return (active ?? due.find((stop) => stop !== null))?.key ?? stops[nextIndex]?.key ?? null;
+  return (
+    (easier ?? active ?? due.find((stop) => stop !== null))?.key ?? stops[nextIndex]?.key ?? null
+  );
 }
 
 export async function loadPathAgenda(context: NextContext): Promise<PathAgenda> {
@@ -136,21 +185,27 @@ export async function loadPathAgenda(context: NextContext): Promise<PathAgenda> 
   const mistakes = loadDailyMistakes({ ...context, readPlan: readReviewPlan });
 
   if (current.kind === "finished" || current.kind === "preparing") {
-    const [datedMock, shown] = await Promise.all([dated, mistakes]);
+    const [datedMock, shown] = await inGoalScript(
+      await Promise.all([dated, mistakes]),
+      context.goal,
+    );
 
     return current.kind === "finished"
       ? { datedMock, mistakes: shown, status: "finished" }
       : { current, datedMock, mistakes: shown, status: "preparing" };
   }
 
-  const [stops, datedMock, shown, dayReview] = await Promise.all([
-    current.kind === "longTask"
-      ? toLongTaskStopView({ ...context, longTask: current.longTask }).then((stop) => [stop])
-      : toPathStops({ ...context, ...current }),
-    dated,
-    mistakes,
-    loadDayReview({ ...context, longTask: current.kind === "longTask" }),
-  ]);
+  const [stops, datedMock, shown, dayReview] = await inGoalScript(
+    await Promise.all([
+      current.kind === "longTask"
+        ? toLongTaskStopView({ ...context, longTask: current.longTask }).then((stop) => [stop])
+        : toPathStops({ ...context, ...current }),
+      dated,
+      mistakes,
+      loadDayReview({ ...context, longTask: current.kind === "longTask" }),
+    ]),
+    context.goal,
+  );
 
   const nextIndex = stops.findIndex((stop) => stop.status === "todo" || stop.status === "active");
   const review = dayReview && placeReview({ nextIndex, review: dayReview, stops });
@@ -160,17 +215,17 @@ export async function loadPathAgenda(context: NextContext): Promise<PathAgenda> 
     current,
     datedMock,
     mistakes: shown,
-    nextKey: pickNextKey({ datedMock, mistakes: shown, nextIndex, review, stops }),
+    nextKey: pickNextKey({ datedMock, nextIndex, review, stops }),
     review,
     status: "study",
   };
 }
 
-async function loadFightsLeft(context: NextContext): Promise<GoalStop[]> {
+export async function loadFightsLeft(context: NextContext): Promise<GoalStop[]> {
   const stops = await Promise.all(
-    listPathStages(context.facts.items).flatMap(({ end, ...stage }) =>
-      end?.kind === "boss" && end.status === "skipped"
-        ? [toCloserStopView({ ...context, item: end, stage: { ...stage, end } })]
+    listNumberedStages(listStages(context.facts.items)).flatMap(({ closer }) =>
+      closer?.kind === "boss" && closer.status === "skipped"
+        ? [toCloserStopView({ ...context, item: closer })]
         : [],
     ),
   );
@@ -178,12 +233,12 @@ async function loadFightsLeft(context: NextContext): Promise<GoalStop[]> {
   return stops.filter((stop) => stop !== null);
 }
 
-async function loadReturningStop(context: NextContext): Promise<GoalStop | null> {
+export async function loadReturningStop(context: NextContext): Promise<GoalStop | null> {
   const stop = await loadReturningLesson({ ...context, userId: context.goal.userId });
   return stop && toReturningStop({ ...context, stop });
 }
 
-export async function completeGoalNext(
+async function toGoalNext(
   context: NextContext,
   pendingAgenda: PathAgenda | Promise<PathAgenda>,
 ): Promise<GoalNext> {
@@ -212,16 +267,11 @@ export async function completeGoalNext(
     };
   }
 
-  const { current } = agenda;
-  const stage = toPathStage(current.stage);
+  const place = agenda.current.stage;
+  const stage = toPathStage(place);
 
   if (agenda.status === "preparing") {
-    const writing = await isNextOutlinePending({
-      courses: readSkillCourses({ graph: facts.graph, primaryCourseId: goal.primaryCourseId }),
-      goal,
-      lessonsAskedAt: facts.lessonsAskedAt,
-      skillId: agenda.current.next.skillId,
-    });
+    const writing = await isBeingOutlined({ ...context, next: agenda.current.next });
 
     return {
       datedMock: agenda.datedMock,
@@ -233,30 +283,23 @@ export async function completeGoalNext(
     };
   }
 
-  const { block } = agenda.current;
   const longTask = agenda.current.kind === "longTask";
 
-  const [following, returning, title] = await Promise.all([
-    loadFollowing({
-      block: longTask ? block : findFollowingBlock({ block, items: facts.items }),
-      client,
-      facts,
-    }),
+  const [{ following, title }, returning] = await Promise.all([
+    loadBlockNames({ client, facts, longTask, place }),
     loadReturningStop(context),
-    longTask ? null : loadBlockTitle({ block, client, facts }),
   ]);
 
   return {
     block: {
       kind: agenda.current.kind,
       stops: agenda.block.stops,
-      subject: longTask ? null : getBlockSubject({ block, facts, goal }),
+      subject: longTask ? null : getStageSubject({ facts, goal, stage: place }),
       title,
     },
     datedMock: agenda.datedMock,
     exam,
-    // A chapter's next set has the name of this one, which would read as the same lessons again.
-    following: following?.title === title ? null : following,
+    following,
     mistakes: agenda.mistakes,
     nextKey: agenda.nextKey,
     returning,
@@ -264,6 +307,13 @@ export async function completeGoalNext(
     stage,
     status: "study",
   };
+}
+
+export async function completeGoalNext(
+  context: NextContext,
+  pendingAgenda: PathAgenda | Promise<PathAgenda>,
+): Promise<GoalNext> {
+  return inGoalScript(await toGoalNext(context, pendingAgenda), context.goal);
 }
 
 /** What comes next in a goal, from facts already loaded. It writes nothing. */

@@ -38,6 +38,7 @@ export function CreateLesson({
             <span className="block first-letter:uppercase">{nameTime(time)}</span>
           </Button>
         )}
+        {/* oxlint-disable-next-line zoonk/main-action-in-bar -- Under the topic it creates, one part of a page that goes on. */}
         <EnterButton
           busy={busyWith === "save"}
           disabled={busyWith !== null}

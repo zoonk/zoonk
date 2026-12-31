@@ -18,7 +18,10 @@ fun SoundsLike(
     respelling: String?,
     language: String,
     modifier: Modifier = Modifier,
+    romanization: String? = null,
 ) {
+    val sound = respelling?.let { stringResource(R.string.player_sounds_like, it) } ?: romanization
+
     FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             word,
@@ -26,9 +29,9 @@ fun SoundsLike(
             style = MaterialTheme.typography.bodyLarge.copy(localeList = LocaleList(language)),
             fontWeight = FontWeight.SemiBold,
         )
-        respelling?.let {
+        sound?.let {
             Text(
-                stringResource(R.string.player_sounds_like, it),
+                it,
                 Modifier.alignByBaseline(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,

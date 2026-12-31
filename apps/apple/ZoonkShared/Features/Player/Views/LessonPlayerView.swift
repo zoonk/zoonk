@@ -10,7 +10,7 @@ struct LessonPlayerView: View {
   @Environment(\.imageLoader) private var images
   let store: LessonPlayerStore
   let app: LessonAppViews
-  @State private var answerOption: LessonAnswerOption?
+  @State private var answerOptions: [LessonAnswerOption] = []
   @State private var playing: PlayingSetKey.Playing?
   @State private var isLeaving = false
   @State private var reviewed = false
@@ -47,7 +47,7 @@ struct LessonPlayerView: View {
         )
         .toolbar(removing: isUnwritten || isHeard ? .title : nil)
         .taskClose { closeButton }
-        .onPreferenceChange(LessonAnswerOptionKey.self) { answerOption = $0 }
+        .onPreferenceChange(LessonAnswerOptionKey.self) { answerOptions = $0 }
         .onPreferenceChange(PlayingSetKey.self) { playing = $0 }
         .lessonOptions(
           app, isShown: store.screen == .playing && store.state != nil && !isRefused && !isInStory,
@@ -373,7 +373,7 @@ struct LessonPlayerView: View {
       .disabled(state.phase == .checking)
     }
 
-    answerOption?.button
+    LessonAnswerOptionItems(options: answerOptions)
 
     if let playing {
       PlayMenuItems(set: playing.set)
@@ -412,7 +412,7 @@ struct LessonPlayerView: View {
         Label {
           Text(LessonMapView.name)
         } icon: {
-          Image(systemName: LessonMapView.symbol)
+          Image(systemName: ActionIcon.mindMap.rawValue)
         }
       }
     }

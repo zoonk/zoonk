@@ -192,20 +192,6 @@ class LessonPlayerFlowTest {
         )
     }
 
-    /** A start that fails shows at once, even while the lesson's read is slow to come back. */
-    @Test
-    fun aFailedStartShowsWithoutWaitingForTheLessonsRead() {
-        play(listOf(explanationStep("idea"), summaryStep("end")))
-        harness.cache.invalidate(setOf(DataDomain.Goals))
-        api.lessonGate = CompletableDeferred()
-        api.startFailures = 1
-
-        harness.viewModel = openAgain()
-
-        rule.waitUntil { viewModel.state.value?.run is LessonRun.Refused }
-        api.lessonGate?.complete(Unit)
-    }
-
     /** Android closing the app in the background keeps a typed answer the learner hasn't checked. */
     @Test
     fun aTypedAnswerComesBackAfterAndroidClosesTheAppInTheBackground() {
@@ -219,7 +205,7 @@ class LessonPlayerFlowTest {
         rule.onNode(hasSetTextAction()).assert(hasText("Because the droplets are small"))
     }
 
-    /** A start that fails when the app comes back keeps the saved work for the start that follows. */
+    /** A start that fails when the app comes back still shows the saved work. */
     @Test
     fun aTypedAnswerSurvivesAFailedStartAfterAndroidClosesTheApp() {
         val restoration = StateRestorationTester(rule)
@@ -229,7 +215,6 @@ class LessonPlayerFlowTest {
         api.startFailures = 1
         harness.viewModel = openAgain()
         restoration.emulateSavedInstanceStateRestore()
-        tap(appString(R.string.player_action_try_again))
 
         rule.onNode(hasSetTextAction()).assert(hasText("Because the droplets are small"))
     }
@@ -316,14 +301,19 @@ class LessonPlayerFlowTest {
         rule.onNodeWithText("Rusting iron").assertExists()
     }
 
-    /** "Try again" after a failed start shows the lesson at once, and what the learner types meanwhile stays once the run starts. */
+    /** A failed start leaves the lesson on screen, and what the learner types meanwhile stays once the next one starts the run. */
     @Test
     fun aRetriedStartKeepsWhatTheLearnerTypedMeanwhile() {
-        play(listOf(typedAnswerStep("write"), summaryStep("end"))) { startFailures = 1 }
+        play(listOf(typedAnswerStep("write"), summaryStep("end"))) {
+            startFailures = 1
+            startGate = CompletableDeferred()
+        }
+        api.startGate?.complete(Unit)
+        rule.waitUntil { api.startFailures == 0 }
         harness.cache.invalidate(setOf(DataDomain.Goals))
         api.lessonGate = CompletableDeferred()
 
-        tap(appString(R.string.player_action_try_again))
+        viewModel.resendUnsaved()
         rule.onNode(hasSetTextAction()).performClick()
         rule.onNode(hasSetTextAction()).performTextInput("Mine")
 

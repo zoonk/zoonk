@@ -17,13 +17,7 @@ import {
   type StudyBlockDetail,
   type StudyQuestion,
 } from "../session-types";
-import { FinishReadyActions } from "./block-finish-ready";
-import {
-  BlockDrillNotes,
-  BlockQuestionActions,
-  type useBlockDrill,
-  type useDraftAnswer,
-} from "./block-question";
+import { BlockDrillNotes, BlockQuestionActions } from "./block-question";
 import { type QuestionBlockPhase } from "./question-block-state";
 import { QuestionBlockStatus } from "./question-block-status";
 import {
@@ -33,6 +27,7 @@ import {
   getQuestionTone,
   useQuestionExplains,
 } from "./question-feedback";
+import { type useBlockDrill, type useDraftAnswer } from "./use-block-question-state";
 import { type useQuestionBlock } from "./use-question-block";
 
 function isQuestionPhase(phase: QuestionBlockPhase): boolean {
@@ -151,8 +146,6 @@ export function BlockBar({
           onRetryFinish={run.retryFinish}
           phase={phase}
         />
-
-        <FinishReadyActions onFinish={run.retryFinish} phase={phase} />
 
         {question && isQuestionPhase(phase) && (
           <BlockQuestionActions

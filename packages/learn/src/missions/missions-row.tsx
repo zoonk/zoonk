@@ -7,12 +7,13 @@ import { useCountOf } from "../_utils/count-of";
 import { BuddyArt } from "../buddies/buddy-art";
 import { MissionsRing } from "../buddies/missions-ring";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
+import { useMissionName } from "./mission-copy";
 import { type GoalMission, type MissionLinks } from "./mission-links";
 import { MissionRows } from "./mission-rows";
 
 /**
- * The day's missions as a row: the buddy wearing them as a ring, and how many are done. Its sheet
- * lists them. Nothing on a day without missions.
+ * The day's missions as a row: the buddy wearing them as a ring, the next one and how many are done.
+ * Its sheet lists them. Nothing on a day without missions.
  */
 export function MissionsRow({
   buddy,
@@ -25,7 +26,9 @@ export function MissionsRow({
 }) {
   const t = useExtracted();
   const countOf = useCountOf();
+  const missionName = useMissionName(buddy);
   const done = countDoneMissions(missions);
+  const next = missions.find((mission) => mission.status === "todo");
 
   if (missions.length === 0) {
     return null;
@@ -33,13 +36,14 @@ export function MissionsRow({
 
   return (
     <SheetRow
+      description={next && missionName(next)}
       icon={
         <MissionsRing
-          className="size-4 shrink-0"
+          className="size-6 shrink-0"
           missions={{ done, total: missions.length }}
           moment={false}
         >
-          <BuddyArt buddy={buddy} className="size-3" view="face" />
+          <BuddyArt buddy={buddy} className="size-4.5" view="face" />
         </MissionsRing>
       }
       title={t("Missions")}

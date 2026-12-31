@@ -155,6 +155,7 @@ private fun Booked(
 }
 
 /** The times still free, by day. */
+@Suppress("MainActionInPage") // The answer to this message, inside it, as its other answers are.
 @Composable
 private fun OfferedTimes(
     offered: SeeMeetingTimesOutput,

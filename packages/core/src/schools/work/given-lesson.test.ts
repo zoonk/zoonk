@@ -23,6 +23,7 @@ import {
   startAs,
 } from "./_test-utils/play-given-lesson";
 import { pinLesson } from "./give-lesson";
+import { loadGivenRows } from "./given-lesson";
 import { saveLessonPlace } from "./move-in-lesson";
 import { openWords } from "./own-words";
 import { decideAnswer } from "./record-answers";
@@ -485,7 +486,7 @@ describe("a lesson given to a student", () => {
 
     const given = await giveLesson(schoolClass, { lessonId: lesson.id });
     const { work } = await startAs(schoolClass, given);
-    const { rows: steps } = await loadGiven(given);
+    const steps = await loadGivenRows(given);
     const [first, second] = rows;
 
     const move = (stepId: string) =>

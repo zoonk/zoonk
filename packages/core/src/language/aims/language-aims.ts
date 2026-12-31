@@ -26,6 +26,11 @@ export const LANGUAGE_AIMS = ["A2", "B1", "B2", "C1"] as const satisfies readonl
 
 export type LanguageAim = (typeof LANGUAGE_AIMS)[number];
 
+const HALF_STEP = 0.5;
+
+/** A test's `planningStart` for a learner past A1, whose plan starts at A2. */
+export const A2_START = CEFR_LEVELS.indexOf("A2");
+
 /** A certificate names no level: its exam decides what the plan aims for. */
 const REASON_AIMS: Readonly<Record<LanguageReason, LanguageAim | null>> = {
   certificate: null,
@@ -50,12 +55,14 @@ const GUIDED_HOURS: Readonly<Record<CefrLevel, number>> = {
 };
 
 /**
- * The CEFR level each level a learner can say stands for; `none` is below A1. `basic` reads "I know
- * a few things": a learner partway into the basics, so their plan keeps A1 and A2.
+ * The CEFR label each level a learner can say stands for; `none` is below A1. `basic` reads "A few
+ * words": a learner partway into the basics, so their plan keeps A1 and A2. `conversational` has A1's
+ * set phrases behind them, so theirs starts at A2.
  */
-const OWN_LEVELS: Readonly<Record<string, CefrLevel | null>> = {
+const OWN_LEVELS: Readonly<Record<string, string | null>> = {
   advanced: "C1",
   basic: "A1",
+  conversational: "A1+",
   intermediate: "B1",
   none: null,
 };
@@ -87,16 +94,33 @@ export function getCefrHours(score: number): number {
   return below + (above - below) * (score - level);
 }
 
-export function getLanguageStartBand(hours: number) {
+/** The level a language plan starts at: a band's first, or A2 for a learner past A1. */
+export type LanguageStart = "A1" | "A2" | "B1" | "C1";
+
+export function getLanguageStart(hours: number): LanguageStart {
   if (hours >= GUIDED_HOURS.B2) {
     return "C1";
   }
 
-  return hours >= GUIDED_HOURS.A2 ? "B1" : "A1";
+  if (hours >= GUIDED_HOURS.A2) {
+    return "B1";
+  }
+
+  return hours > GUIDED_HOURS.A1 ? "A2" : "A1";
 }
 
-export function languagePlanningBand(score: number) {
-  return CEFR_LEVELS.indexOf(getLanguageStartBand(getCefrHours(score)));
+/**
+ * Where a test's result starts a plan. It never starts one at A2 by itself: a newcomer's lucky
+ * answers reach that far, and would cost them their greetings.
+ */
+export function getPlanningStart(score: number): number {
+  const start = getLanguageStart(getCefrHours(score));
+  return CEFR_LEVELS.indexOf(start === "A2" ? "A1" : start);
+}
+
+/** The level a learner has behind them when their plan starts at `planningStart`. */
+export function getReachedScore(planningStart: number): number {
+  return planningStart === A2_START ? HALF_STEP : Math.max(0, planningStart - 1);
 }
 
 /** A level the learner said (`basic`) or a CEFR label, as a CEFR score; null below A1 or unknown. */
@@ -118,9 +142,13 @@ export function getStartHours(level: unknown): number | null {
 
 function getPlacedHours(details: Record<string, unknown>): number | null {
   const test = isJsonObject(details.levelTest) ? details.levelTest : {};
+  const { planningStart } = test;
 
-  const placed =
-    typeof test.planningStart === "number" ? test.planningStart : getTestStartingLevel(details);
+  if (planningStart === A2_START) {
+    return getCefrHours(getReachedScore(A2_START));
+  }
+
+  const placed = typeof planningStart === "number" ? planningStart : getTestStartingLevel(details);
 
   return placed === null ? getStartHours(details.level) : getCefrHours(placed);
 }

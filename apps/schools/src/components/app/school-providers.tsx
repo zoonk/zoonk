@@ -11,8 +11,14 @@ const ADAPTERS: LearnAdapters = {
   analytics: { track: () => null },
   linkComponent: SchoolLink,
   loadCountries,
-  // The kit names a learner's tabs; a school has only Today.
-  routes: { buddy: "/today", journey: "/today", signUp: "/login", today: "/today" },
+  // The kit names a learner's pages; a school has only Today.
+  routes: {
+    buddy: "/today",
+    learn: "/today",
+    practice: "/today",
+    signUp: "/login",
+    stages: "/today",
+  },
 };
 
 /** Around every signed-in screen: the frame's pages, and a full-screen one from its own layout. */

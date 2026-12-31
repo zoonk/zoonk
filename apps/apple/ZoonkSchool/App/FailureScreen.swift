@@ -5,4 +5,7 @@ enum FailureScreen: String, Sendable {
   case marks = "my-marks"
   /// One message, opened by its link.
   case message = "m"
+
+  /// The app's first page, until a screen names itself.
+  static let first = Self.today
 }

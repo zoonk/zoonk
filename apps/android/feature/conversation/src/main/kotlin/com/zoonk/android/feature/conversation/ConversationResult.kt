@@ -41,7 +41,7 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedCard
 import com.zoonk.android.ui.components.OutlinedIconButton
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
@@ -203,16 +203,14 @@ private fun ReviewStep(
         }
     } else {
         feedback.strength?.takeIf { it.isNotBlank() }?.let { strength ->
-            Column {
-                SectionHeader(stringResource(R.string.conversation_went_well))
+            PageSection(stringResource(R.string.conversation_went_well)) {
                 Text(inLanguage("“$strength”", language), style = MaterialTheme.typography.titleSmall)
             }
         }
     }
     val pronunciation = feedback.pronunciation
     if (pronunciation.isNotEmpty()) {
-        Column {
-            SectionHeader(stringResource(R.string.conversation_words_to_practice))
+        PageSection(stringResource(R.string.conversation_words_to_practice)) {
             pronunciation.forEachIndexed { index, item ->
                 if (index > 0) HorizontalDivider()
                 Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {

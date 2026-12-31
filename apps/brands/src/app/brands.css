@@ -28,6 +28,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, calc(480 * var(--u))));
   justify-content: center;
+  align-items: start;
   gap: calc(20 * var(--u));
   margin-top: calc(56 * var(--u));
 
@@ -64,7 +65,7 @@
 
   & > div {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(min-content, 1fr) auto;
     column-gap: 16px;
     align-items: baseline;
   }
@@ -85,12 +86,83 @@
   }
 }
 
+.brands-held {
+  display: grid;
+
+  & > * {
+    grid-area: 1 / 1;
+  }
+
+  & > [aria-hidden] {
+    visibility: hidden;
+  }
+}
+
+/* What a bill counts: its name and cost, over a field and a slider for its number. */
+.brands-counts {
+  display: grid;
+  gap: 20px;
+  font-size: 17px;
+  line-height: 24px;
+  letter-spacing: -0.015em;
+}
+
+.brands-count {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.brands-count-line {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 16px;
+  align-items: baseline;
+
+  /* The name wraps beside its cost, which takes a line of its own only when a word wouldn't fit. */
+  & label {
+    flex: 1 1 min-content;
+    color: var(--st-muted);
+  }
+
+  & .brands-held {
+    margin-inline-start: auto;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+}
+
+/* As wide as its longest number, 999,999. */
+.brands-count-field {
+  width: 5.4em;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--st-fill2);
+  font-size: 20px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  outline: none;
+
+  &:focus {
+    box-shadow: 0 0 0 2px var(--st-accent);
+  }
+}
+
 .brands-bill {
   & dt {
     color: var(--st-muted);
   }
 
-  & > :last-child {
+  /* A total too wide to sit beside its label goes under it, never over it. */
+  & > .brands-bill-total {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 16px;
     padding-top: 20px;
     border-top: 1px solid var(--st-line);
 
@@ -100,7 +172,8 @@
     }
 
     & dd {
-      font-size: 34px;
+      margin-inline-start: auto;
+      font-size: min(34px, 8.2vw);
       line-height: 1;
       font-weight: 730;
       letter-spacing: -0.05em;
@@ -213,8 +286,12 @@
       justify-content: space-between;
     }
 
-    &:has(+ :popover-open) svg {
-      rotate: 180deg;
+    &:has(+ :popover-open) {
+      --chevron-turn: 180deg;
+    }
+
+    & svg {
+      rotate: var(--chevron-turn, none);
     }
   }
 }
@@ -302,11 +379,11 @@
     @media (width < 64rem) {
       margin-block: 16px;
     }
+  }
 
-    & > a {
-      @apply hit-area;
-      position: relative;
-    }
+  & ul > li > :is(a:first-child, a:first-child ~ a) {
+    @apply hit-area;
+    position: relative;
   }
 
   & a {

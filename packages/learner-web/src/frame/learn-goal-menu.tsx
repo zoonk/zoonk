@@ -13,7 +13,7 @@ import { PrivateShellPlaceholder } from "./private-shell-placeholder";
 import { toSwitcherGoals, useMenuStartsGoal } from "./switcher-goals";
 
 /** The pages whose own goal box starts a goal, so a phone's bar doesn't offer "New goal" again. */
-const GOAL_BOX_PATHS: ReadonlySet<string> = new Set(["/start", "/today"]);
+const GOAL_BOX_PATHS: ReadonlySet<string> = new Set(["/start", "/learn"]);
 
 function PendingAppGoalMenu(props: GoalMenuProps) {
   return (

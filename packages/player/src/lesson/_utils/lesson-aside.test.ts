@@ -67,11 +67,15 @@ describe(getLessonOutline, () => {
 
 function recapOf(
   written: PlayableLibraryStep[],
-  { checked = false, played }: { checked?: boolean; played: string[] },
+  {
+    checked = false,
+    played,
+    targetLanguage = null,
+  }: { checked?: boolean; played: string[]; targetLanguage?: string | null },
 ) {
   const steps = written.map((step, position) => ({ ...step, position }));
   const state = stateOf(steps, { checked, position: played.length - 1, queue: played });
-  return getLessonRecap(state)?.step.id ?? null;
+  return getLessonRecap({ ...state, targetLanguage })?.step.id ?? null;
 }
 
 describe(getLessonRecap, () => {
@@ -104,6 +108,14 @@ describe(getLessonRecap, () => {
 
     expect(recapOf(written, { played: explainedFirst })).toBeNull();
     expect(recapOf(written, { checked: true, played: explainedFirst })).toBe("first");
+  });
+
+  it("keeps what a language lesson explained away from its question until it's checked", () => {
+    const written = [first, quiz];
+    const asked = { played: ["first", "quiz"], targetLanguage: "sr" };
+
+    expect(recapOf(written, asked)).toBeNull();
+    expect(recapOf(written, { ...asked, checked: true })).toBe("first");
   });
 
   it('recaps the screen a question was written after when "Explain first" brought the next one', () => {

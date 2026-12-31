@@ -107,6 +107,7 @@ export function ArrangeWordsInteraction({
           onRemove={handleRemove}
           placedWords={placedWords}
           result={result}
+          romanized={wordBankOptions.some((option) => option.romanization)}
         />
 
         <WordBank

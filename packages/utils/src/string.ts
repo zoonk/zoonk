@@ -235,6 +235,16 @@ export function segmentLearnerWords(text: string): string[] {
 export const NO_SPACE_SCRIPT =
   /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
 
+const NO_SPACE_GAP = new RegExp(
+  String.raw`(?<=${NO_SPACE_SCRIPT.source})\s+(?=${NO_SPACE_SCRIPT.source})`,
+  "gu",
+);
+
+/** A beginner's Japanese or Chinese line has spaces between its words, which nobody writes. */
+export function joinUnspacedWords(text: string): string {
+  return text.replaceAll(NO_SPACE_GAP, "");
+}
+
 /** Text in a script without spaces (Japanese, Chinese, Thai) counts the words a dictionary finds. */
 export function countWords(text: string): number {
   return text

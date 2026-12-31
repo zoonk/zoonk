@@ -14,7 +14,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
-import com.zoonk.android.feature.plan.PlanStore
+import com.zoonk.android.feature.stages.PlanStore
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.QuietAction

@@ -4,7 +4,7 @@ export const MOMENTS: readonly Moment[] = [
   {
     id: "story",
     summary:
-      "A lesson, a set's stop and a notebook practice end on a story: one screen for each thing the work earned, in the order core sends them. Done comes first (the buddy cheering, whatever the score, beside the answers' marks, the mistakes fixed or a score, where the task has them; a lesson that moves its stage on fills the stage's bar instead; Brain Power counts up in violet), then the week's rings once a day (with the one ask about a daily reminder), a level, Energy, a mission, a new belt, stage or glasses, a certificate, a finished chapter, a finished set and the next level, each as one object with its title and at most one line. A screen plays its beat (motion, sound, haptic) once, when Continue first opens it; Back, a reload and another device show it still and silent. The last screen is Up next: the set as a line of stops, the next one large, its bar holding Back and Start and its skip in the header menu. A wait, a write that failed and the free limit are that same screen, shown before any tap.",
+      "A lesson, a set's stop and a notebook practice end on a story: one screen for each thing the work earned, in the order core sends them. Done comes first (the buddy cheering, whatever the score, beside the answers' marks, the mistakes fixed or a score, where the task has them; a lesson that moves its stage on adds a check to the stage's line and says how many of the goal's lessons are done instead; Brain Power counts up in violet), then the week's rings once a day (with the one ask about a daily reminder), a level, Energy, a mission, a new belt, stage or glasses, a certificate, a finished chapter, the end of a stage and the next level, each as one object with its title and at most one line. A screen plays its beat (motion, sound, haptic) once, when Continue first opens it; Back, a reload and another device show it still and silent. The last screen is Up next: the next stop's picture, name and line, its bar holding Back and Start (Fight for the Trickster) and its skip in the header menu. A wait, a write that failed and the free limit are that same screen, shown before any tap.",
     title: "A task's story",
     where:
       "`Story` (`BeatScreen`, `StoryFrame`, `Stage`), then `UpNext`; `PracticeDone` and the lesson's `LessonCompletionMoment` tell it too, and `ResultStory` tells it after a result's own page. Every screen and state: `/kit/show?piece=story`.",
@@ -28,14 +28,14 @@ export const MOMENTS: readonly Moment[] = [
   {
     id: "missions",
     summary:
-      "On Today, the buddy wears the day's missions as a ring, one arc each. The last one closes the ring in violet, with no screen of its own.",
+      "On Learn, the buddy wears the day's missions as a ring, one arc each. The last one closes the ring in violet, with no screen of its own.",
     title: "The missions' ring",
     where: "`MissionsRing`, in `MissionsRow` beside how many are done.",
   },
   {
     id: "challenge",
     summary:
-      "The Trickster's own screen. A win: his shield breaks and he falls with the buddy cheering beside him (alone where the win finishes a stage), the prize counts up, with a mark for each answer and the badge beside it. A loss: his laugh, how many answers were right beside how many it takes to win, and the rematch. It plays once with its sound, for the answer that ended the fight; opened again it's still. What the fight earned (missions, a level, a belt) comes on the screens after it.",
+      "The Trickster's own screen. A win: his shield breaks and he falls with the buddy cheering beside him, the prize counts up, with a mark for each answer and the badge beside it. A loss: his laugh, how many answers were right beside how many it takes to win, and the rematch. It plays once with its sound, for the answer that ended the fight; opened again it's still. What the fight earned (missions, a level, a belt) comes on the screens after it.",
     title: "A duel's showdown",
     where:
       "`DuelShowdown` as the story's `duelOutcome` screen (`BeatScreen`), from `CheckpointResultView`.",

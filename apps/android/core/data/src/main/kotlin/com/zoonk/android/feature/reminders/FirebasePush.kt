@@ -39,23 +39,27 @@ class FirebasePush(
             Settings.Global.getString(context.contentResolver, Settings.Global.DEVICE_NAME)?.takeIf(String::isNotBlank)
                 ?: Build.MODEL
 
-    override suspend fun register(): String? {
-        if (FirebaseApp.getApps(context).isEmpty()) return null
-        withContext(background) { keepChannel(create = true) }
-        return try {
-            val messaging = FirebaseMessaging.getInstance()
-            messaging.isAutoInitEnabled = true
-            messaging.register().await()
-            FirebaseInstallations
-                .getInstance()
-                .id
-                .await()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            null
+    /** Off the main thread, where Firebase refuses to turn itself on again on a phone it already registered. */
+    override suspend fun register(): String? =
+        withContext(background) {
+            // A phone that can't show reminders never takes them from one that can.
+            val canShow = NotificationManagerCompat.from(context).areNotificationsEnabled()
+            if (FirebaseApp.getApps(context).isEmpty() || !canShow) return@withContext null
+            keepChannel(create = true)
+            try {
+                val messaging = FirebaseMessaging.getInstance()
+                messaging.isAutoInitEnabled = true
+                messaging.register().await()
+                FirebaseInstallations
+                    .getInstance()
+                    .id
+                    .await()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
         }
-    }
 
     override suspend fun save(token: String) {
         withContext(background) { saved.edit(commit = true) { putString(TOKEN, token) } }

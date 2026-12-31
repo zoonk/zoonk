@@ -69,8 +69,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_explain_answer_title">Why that answer misses</string>
     <!-- Heading of the panel that recaps the lesson, not a button. -->
     <string name="player_from_the_lesson">From the lesson</string>
-    <string name="player_offer_taking_time">Taking your time? %1$s can explain it another way.</string>
-    <string name="player_offer_no_thanks">No thanks</string>
     <!-- Under “Not checked this time”, over a sample answer the learner can compare theirs with. -->
     <string name="player_unchecked_already_checked">This question was already checked a few times today, so this answer doesn’t count.</string>
     <plurals name="player_key_points">
@@ -102,6 +100,8 @@ Marks the learner's answer as wrong. -->
     <string name="player_enter_hint">Press Enter to check, Shift+Enter for a new line.</string>
     <string name="player_your_answer">Your answer</string>
     <string name="player_write_your_answer">Write your answer</string>
+    <!-- Asks a language learner to write a line, in the same tone as “Write your answer”. %1$s is the language they're learning. -->
+    <string name="player_write_in">Write in %1$s</string>
 
     <string name="player_wait_stopped">We couldn’t get this lesson ready</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
@@ -129,6 +129,8 @@ Marks the learner's answer as wrong. -->
     <string name="player_try_again">Try again</string>
     <string name="player_back">Back</string>
     <string name="player_not_found_title">This lesson isn’t available</string>
+    <!-- Accessibility label of the button beside a sentence the learner has to say from memory. It shows the hidden sentence. -->
+    <string name="player_show_sentence">Show the sentence</string>
     <string name="player_cant_talk_now">I can’t talk now</string>
     <string name="player_can_talk_now">I can talk now</string>
     <string name="player_cant_listen_now">I can’t listen now</string>
@@ -150,8 +152,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_unsupported_description">It won’t count against you.</string>
     <!-- Button that opens the app's store page to install the latest version. -->
     <string name="player_update_app">Update</string>
-    <string name="player_start_failed_title">We couldn’t open this lesson</string>
-    <string name="player_start_failed_description">Nothing you did was lost.</string>
     <string name="player_slow_down_title">Take a short break</string>
     <plurals name="player_slow_down_description">
         <item quantity="one">You opened a lot of lessons quickly. This one opens on its own in %1$s second.</item>
@@ -167,7 +167,7 @@ Marks the learner's answer as wrong. -->
     <string name="player_back_to_chapter">Back to chapter</string>
     <string name="player_back_to_unit">Back to unit</string>
     <string name="player_part_of">This is part of</string>
-    <!-- [lesson-position] Position of the current lesson within the full sequence. -->
+    <!-- Position of the current lesson within the full sequence. -->
     <plurals name="player_lesson_of">
         <item quantity="one">%1$s of %2$s lesson</item>
         <item quantity="other">%1$s of %2$s lessons</item>

@@ -10,8 +10,7 @@ import {
 } from "@zoonk/db";
 import { findHold } from "../../brands/billing/holds";
 import { type UsageDecision } from "../contract";
-import { getEstimatedCostMicros } from "../limits";
-import { admitSponsor, getCompanyCostMicros, toRunHold, toUsageHold } from "./admit-sponsor";
+import { admitSponsor, estimateCost, toRunHold, toUsageHold } from "./admit-sponsor";
 import { type EntitlementViewer } from "./entitlement-viewer";
 import { evaluateUsage } from "./evaluate-usage";
 import { type ClaimSubject } from "./find-sponsor";
@@ -169,22 +168,6 @@ function readAttempt({
   return { holdTarget: recordTarget, recordTarget, retry };
 }
 
-function estimateCost({
-  company,
-  generated,
-  kind,
-  seconds,
-}: {
-  company: boolean;
-  generated: boolean;
-  kind: UsageKind;
-  seconds?: number;
-}): number {
-  return company
-    ? getCompanyCostMicros({ generated, kind })
-    : getEstimatedCostMicros({ generated, kind, seconds });
-}
-
 /** Takes a guest's cost from the day guests share; an account's has its own allowance. */
 async function takesGuestSpend({
   costMicros,
@@ -238,6 +221,7 @@ export async function claimUsageInTransaction({
   preparing = false,
   kind,
   now,
+  pieces = 1,
   runCostMicros,
   seconds,
   subject,
@@ -256,6 +240,8 @@ export async function claimUsageInTransaction({
   preparing?: boolean;
   kind: UsageKind;
   now: Date;
+  /** How many of them the run this starts writes, such as a language lesson and those before it. */
+  pieces?: number;
   /** What a company that pays sets aside for the whole run this starts, when it's more than a call. */
   runCostMicros?: number;
   seconds?: number;
@@ -297,7 +283,8 @@ export async function claimUsageInTransaction({
 
   const costMicros =
     reservedCost ??
-    estimateCost({ company: sponsor !== null || siteId !== null, generated, kind, seconds });
+    pieces *
+      estimateCost({ company: sponsor !== null || siteId !== null, generated, kind, seconds });
 
   const decision: UsageDecision =
     continuing || sponsor

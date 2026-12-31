@@ -5,6 +5,7 @@ import { useStopTitle } from "@zoonk/learn/_components/stop-copy";
 import { useFormatDuration } from "@zoonk/learn/_utils/time-format";
 import { type LearnBuddy, useBuddyName } from "@zoonk/learn/buddies/use-buddy-name";
 import { useChallengeWinsLabel } from "@zoonk/learn/collection/use-challenge-wins-label";
+import { usePageNames } from "@zoonk/learn/shell/use-page-names";
 import { useStatsPages } from "@zoonk/learner-web/frame/stats-pages";
 import { switchGoal } from "@zoonk/learner-web/frame/switch-goal";
 import { getMenu } from "@zoonk/learner-web/lib/menu";
@@ -58,7 +59,7 @@ function isPaletteItem(item: PaletteItem | false | null): item is PaletteItem {
   return Boolean(item);
 }
 
-/** The active goal's next stop by its own name, as Today's tile names it. */
+/** The active goal's next stop by its own name, as Learn's cover names it. */
 function useContinueItem(learner: LearnerPalette | undefined): PaletteItem | null {
   const stopTitle = useStopTitle();
   const formatDuration = useFormatDuration();
@@ -98,6 +99,7 @@ export function useLearnerPaletteGroups({
   searching: boolean;
 }): PaletteGroup[] | null {
   const t = useExtracted();
+  const names = usePageNames();
   const continueItem = useContinueItem(learner);
   const buddy = useBuddyName(learner?.buddy ?? null);
   const statsPages = useStatsPaletteItems({ searching });
@@ -143,8 +145,13 @@ export function useLearnerPaletteGroups({
   ].filter((item) => isPaletteItem(item));
 
   const goTo = [
-    createNavigationPaletteItem({ id: "today", label: t("Today"), menu: getMenu("today") }),
-    createNavigationPaletteItem({ id: "journey", label: t("Plan"), menu: getMenu("journey") }),
+    createNavigationPaletteItem({ id: "learn", label: names.learn, menu: getMenu("learn") }),
+    createNavigationPaletteItem({
+      id: "practice",
+      label: names.practice,
+      menu: getMenu("practice"),
+    }),
+    createNavigationPaletteItem({ id: "stages", label: names.stages, menu: getMenu("stages") }),
     learner.buddy &&
       createNavigationPaletteItem({
         buddy: learner.buddy,

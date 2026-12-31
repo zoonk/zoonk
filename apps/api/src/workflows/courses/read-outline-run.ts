@@ -4,6 +4,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { getHookByToken } from "workflow/api";
 import { HookNotFoundError } from "workflow/errors";
 import { findActiveRun } from "../_shared/find-active-run";
+import { isRunActive } from "../_shared/run-activity";
 import { WRITTEN_AHEAD, getCourseOutlineToken, getPreparationToken } from "./outline-tokens";
 
 /** A level written ahead of everyone never hides a learner's button to ask for their own lessons. */
@@ -29,7 +30,11 @@ async function isWritingForPlan({ courseId, runId }: { courseId: string; runId: 
 export async function isOutlining(input: OutlineRun): Promise<boolean> {
   const { courseId, lessonsAskedAt, runId } = input;
 
-  if (courseId && (await isWritingForPlan({ courseId, runId }))) {
+  const active = courseId
+    ? await isWritingForPlan({ courseId, runId })
+    : runId !== null && (await isRunActive(runId));
+
+  if (active) {
     return true;
   }
 

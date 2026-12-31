@@ -11,7 +11,7 @@ export function warnIfSitemapPageIsFull({
   rows,
 }: {
   page: number;
-  resource: SitemapResource;
+  resource: SitemapResource | "main";
   rows: number;
 }) {
   if (rows > SITEMAP_URL_LIMIT) {

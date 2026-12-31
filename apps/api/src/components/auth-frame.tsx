@@ -66,7 +66,7 @@ export function AuthFrame({
 }) {
   return (
     <>
-      <div className="absolute inset-x-0 top-0 px-(--page-gutter) [--page-gutter:--spacing(4)]">
+      <div className="absolute inset-x-0 top-0 px-(--page-gutter)">
         <PageTopBar
           back={
             <Suspense fallback={null}>

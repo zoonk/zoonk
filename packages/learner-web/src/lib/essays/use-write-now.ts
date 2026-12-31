@@ -4,7 +4,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { useRouter } from "../../i18n/navigation";
 import { handOverWritingStart } from "./writing-start-handoff";
 
-/** "Write" on a page: starts a written task the learner asked for and opens it. */
+/** "Write" on a written test's page: starts its next question and opens it. */
 export function useWriteNow() {
   const router = useRouter();
 

@@ -4,7 +4,7 @@ extension AccountFailure {
   /// What a learner was shown when the failure is on our side, not what they gave or an offline device.
   var shown: ShownFailure? {
     switch self {
-    case .signIn:
+    case .passkeyUnavailable, .signIn:
       .signIn
     case .emailCodeDelivery, .passkeyChange, .profileSave, .accountDeletion, .signOut:
       .change
@@ -46,13 +46,16 @@ enum FailureScreen: String, Sendable {
     session, settings, speaking, start, stats, subscription, support
   case skillTest = "skill-test"
   case testOut = "test-out"
-  case today
+  case practice
+
+  /// The app's first page, until a screen names itself.
+  static let first = Self.learn
 }
 
 extension AppRoute {
   var failureScreen: FailureScreen {
     switch self {
-    case .subject: .plan
+    case .stages, .subject: .plan
     case .chapter, .languageUnit: .content
     case .mindMaps, .mindMap, .mindMapStudy, .ownMindMap: .mindMaps
     case .publicMindMap: .map
@@ -61,7 +64,7 @@ extension AppRoute {
     case .mockChooser, .mock: .mock
     case .mistakes, .mistakePractice: .mistakes
     case .lessons: .lessons
-    case .speaking: .speaking
+    case .speaking, .speakingExam, .speakingCalls: .speaking
     case .statistics(let section): section?.failureScreen ?? .stats
     case .ask: .ask
     case .person, .personProject, .personSkill, .ownPage, .ownProject, .ownDomain: .page
@@ -92,12 +95,12 @@ extension AppRoute {
 extension AppTab {
   var failureScreen: FailureScreen {
     switch self {
-    case .today: .today
-    case .plan: .plan
+    case .learn: .learn
+    case .practice: .practice
     case .buddy: .buddy
     case .search: .search
     case .stats(let section): section.failureScreen
-    default: studyRoute?.failureScreen ?? .today
+    default: studyRoute?.failureScreen ?? .learn
     }
   }
 }
@@ -110,6 +113,7 @@ extension AppSheet {
     case .feedback, .keyboardShortcuts: .support
     case .chooseFocus, .makeRoom, .makeRoomForPlan: .plan
     case .mindMapMaker: .mindMaps
+    case .readyLessons: .start
     case .search: .search
     case .signIn, .signInAfterLesson: .login
     case .subscription: .subscription

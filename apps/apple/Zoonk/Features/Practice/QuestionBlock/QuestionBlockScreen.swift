@@ -8,7 +8,6 @@ struct QuestionBlockScreen: View {
 
   @Environment(SessionStore.self) private var session
   @Environment(PracticeStore.self) private var practice
-  @Environment(\.spokenAnswerRecording) private var recording
   @Environment(\.dismiss) private var dismiss
   @State private var load: PracticeLoad<QuestionBlockRun> = .loading
   @State private var playing: PlayingSetKey.Playing?
@@ -92,8 +91,7 @@ struct QuestionBlockScreen: View {
         QuestionBlockRun(
           detail: detail,
           client: LiveQuestionBlockClient(
-            practice: practice, sessionId: sessionId, blockId: blockId),
-          canSayIt: SayItStepView.canSayIt(canRecord: recording.input != nil))
+            practice: practice, sessionId: sessionId, blockId: blockId))
       )
     } catch let error as APIError {
       if error == .unauthorized { await session.expire(identity) }
@@ -127,14 +125,16 @@ struct QuestionBlockView: View {
         if onFinished == nil {
           BlockFinishedView(completion: completion) { dismiss() }
         }
-      } else if run.state.isSayingIt, let sayIt = run.sayIt {
-        SayItStepView(
-          sayIt: sayIt, sessionId: sessionId, blockId: run.detail.block.id,
-          segments: run.state.segments, index: run.state.index, onCantAnswer: onRefresh,
-          onRefresh: onRefresh
-        ) { isCorrect in
-          Task { await run.saidIt(isCorrect: isCorrect) }
+      } else if let screen = run.state.screen, let itemId = run.question?.itemId {
+        BlockScreenView(
+          lesson: screen, itemId: itemId, sessionId: sessionId, blockId: run.detail.block.id,
+          segments: run.state.segments, index: run.state.index, onRefresh: onRefresh,
+          onAnswered: { run.screenAnswered($0) },
+          onUnplayable: { run.screenUnplayable() }
+        ) {
+          Task { await run.screenDone() }
         }
+        .id(itemId)
       } else {
         PracticeTaskLayout(
           isSpread: run.drillStage != .idea || run.drill?.lesson == nil,
@@ -197,7 +197,9 @@ struct QuestionBlockView: View {
 
   /// Main's `BlockMenu`: the question in view.
   private func reportTarget(_ phase: QuestionBlockPhase) -> FeedbackContext? {
-    guard let question = run.question, question.isBankQuestion, run.drillStage != .idea else {
+    guard run.state.screen == nil, let question = run.question, question.isBankQuestion,
+      run.drillStage != .idea
+    else {
       return nil
     }
 

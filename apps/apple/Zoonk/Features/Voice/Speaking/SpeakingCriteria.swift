@@ -1,4 +1,4 @@
-import Foundation
+import SwiftUI
 
 /// Mirrors main's `useCriterionGloss` and `useCriterionName`. An unknown key keeps its official name.
 func speakingCriterionName(_ key: String, officialName: String?) -> String {
@@ -50,11 +50,6 @@ func speakingCriterionName(_ key: String, officialName: String?) -> String {
   default:
     officialName ?? key
   }
-}
-
-func speakingRatedOn(_ criteria: [String]) -> String {
-  String(
-    localized: "Rated on \(criteria.formatted(.list(type: .and))).", table: "Voice")
 }
 
 /// Mirrors main's `useTaskActivity`. An unknown activity keeps the task's official name.
@@ -168,5 +163,28 @@ func speakingTaskActivity(_ activity: String, officialName: String) -> String {
       comment: "What a speaking exam task asks")
   default:
     officialName
+  }
+}
+
+/// Nil for an exam this version doesn't know.
+func speakingMockName(_ exam: String) -> Text? {
+  switch exam {
+  case "ielts": Text("IELTS speaking mock", tableName: "Voice", comment: "A speaking mock's name")
+  case "toefl": Text("TOEFL speaking mock", tableName: "Voice", comment: "A speaking mock's name")
+  default: nil
+  }
+}
+
+func speakingMockLine(_ exam: String) -> Text? {
+  switch exam {
+  case "ielts":
+    Text(
+      "A short speaking test with an examiner. After it, an estimated band for each criterion.",
+      tableName: "Voice", comment: "What the IELTS speaking mock is")
+  case "toefl":
+    Text(
+      "Repeat sentences, then a short interview with an examiner. After it, an estimated band from 1 to 6 for each criterion.",
+      tableName: "Voice", comment: "What the TOEFL speaking mock is")
+  default: nil
   }
 }

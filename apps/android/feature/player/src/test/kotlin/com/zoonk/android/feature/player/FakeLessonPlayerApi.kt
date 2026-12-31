@@ -169,6 +169,8 @@ class FakeLessonPlayerApi(
         answer: String,
     ) = "It names the droplets, not why they float."
 
+    /** Each take's screen, with the run it named: only an opener names one. */
+    val openedRuns = mutableListOf<Pair<String, UUID?>>()
     var spokenGrade: suspend () -> SpokenAnswerGrade = { throw ApiException(ApiError.Unavailable) }
 
     override suspend fun speak(
@@ -176,7 +178,12 @@ class FakeLessonPlayerApi(
         stepId: String,
         recording: VoiceRecording,
         studySessionId: String?,
-    ) = spokenGrade()
+        usedHelp: Boolean?,
+        openedRunId: UUID?,
+    ): SpokenAnswerGrade {
+        openedRuns += stepId to openedRunId
+        return spokenGrade()
+    }
 
     override suspend fun complete(
         session: AuthenticatedSession,

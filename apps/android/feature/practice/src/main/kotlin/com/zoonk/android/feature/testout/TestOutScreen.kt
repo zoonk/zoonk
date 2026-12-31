@@ -44,7 +44,6 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.audio.SoundCue
 import com.zoonk.android.feature.catalog.toUuidOrNull
 import com.zoonk.android.feature.placementtest.TestStop
-import com.zoonk.android.feature.plan.restoredLessonsLine
 import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.practice.ChoiceQuestionsRun
 import com.zoonk.android.feature.practice.RunFinished
@@ -58,6 +57,7 @@ import com.zoonk.android.feature.practice.UndoState
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.TrackQuestionTime
 import com.zoonk.android.feature.questions.TrueFalseWords
+import com.zoonk.android.feature.stages.restoredLessonsLine
 import com.zoonk.android.feature.story.Earned
 import com.zoonk.android.feature.story.Story
 import com.zoonk.android.feature.story.doneBeats
@@ -130,7 +130,7 @@ fun TestOutScreen(
     }
     val goalId = learner.activeGoalId
     if (goalId == null) {
-        LaunchedEffect(Unit) { navigator.showRoot(AppTab.Today) }
+        LaunchedEffect(Unit) { navigator.showRoot(AppTab.Learn) }
         RunLoading(close)
         return
     }

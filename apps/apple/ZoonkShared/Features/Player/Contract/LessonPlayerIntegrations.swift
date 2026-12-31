@@ -112,6 +112,22 @@ struct SpokenAnswerVerdict: Hashable, Sendable {
   var dispute: SpokenTakeDispute? = nil
 }
 
+extension LessonStepResult {
+  /// A miss shows the line the screen asked for.
+  init(_ verdict: SpokenAnswerVerdict, on step: LessonStep) {
+    let line: String? =
+      if case .spokenAnswer(let said, _) = step.content { said.targetText } else { nil }
+    self.init(
+      isCorrect: verdict.isCorrect, answerText: verdict.transcript,
+      correctAnswer: !verdict.isCorrect && verdict.checked ? line : nil,
+      feedback: verdict.feedback)
+    score = verdict.score
+    heard = verdict.heard
+    checked = verdict.checked
+    attemptId = verdict.attemptId
+  }
+}
+
 struct SpokenAnswerContext {
   let lessonId: String
   let stepId: String
@@ -119,6 +135,10 @@ struct SpokenAnswerContext {
   let isLocked: Bool
   /// Spoken grading waits for the lesson's run to start and for earlier disputes to settle.
   let waitForRun: @MainActor () async -> Bool
+  /// The run of the lesson this screen opens, once it started; nil for a lesson's own screen.
+  var openedRunId: @MainActor () -> String? = { nil }
+  /// Whether the learner saw the line they were to say from memory first; nil for any other line.
+  var usedHelp: Bool? = nil
   let onGraded: @MainActor (SpokenAnswerVerdict) -> Void
   var onCheckingChanged: (@MainActor (Bool) -> Void)? = nil
 }

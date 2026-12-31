@@ -3,14 +3,13 @@ import { cn } from "@zoonk/ui/lib/utils";
 
 /**
  * These parts render on the server. The frame leaves the screen while a task covers it
- * (`TaskLayer`).
+ * (`TaskLayer`): what's around the page goes in `LearnShellAround`.
  */
 export function LearnShell({ children, className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "bg-background text-foreground flex min-h-dvh flex-col lg:has-[>[data-slot=sidebar]]:flex-row",
-        "has-data-task-layer:[&>:not([data-slot=learn-shell-content])]:hidden",
+        "group/learn-shell bg-background text-foreground flex min-h-dvh flex-col lg:has-[>*>[data-slot=sidebar]]:flex-row",
         className,
       )}
       data-slot="learn-shell"
@@ -19,6 +18,10 @@ export function LearnShell({ children, className, ...props }: React.ComponentPro
       {children}
     </div>
   );
+}
+
+export function LearnShellAround({ children }: { children: React.ReactNode }) {
+  return <div className="contents group-has-data-task-layer/learn-shell:hidden">{children}</div>;
 }
 
 /**
@@ -33,7 +36,7 @@ export function LearnShellContent({ className, ...props }: React.ComponentProps<
       className={cn(
         "flex min-w-0 flex-1 flex-col [--page-bottom:--spacing(12)] lg:[--page-bottom:--spacing(16)]",
         FRAME_GUTTER_CLASS,
-        "has-data-task-layer:contents has-data-task-layer:[&>:not([data-slot=learn-shell-main])]:hidden",
+        "has-data-task-layer:contents",
         "max-lg:not-has-data-onboarding-bar:has-[[data-slot=learn-bottom-navigation]:not(:root:not([data-signed-in])_[data-signed-in-only]_*)]:[--page-dock:var(--tab-bar-height)] max-lg:not-has-data-onboarding-bar:has-[[data-slot=learn-bottom-navigation]:not(:root:not([data-signed-in])_[data-signed-in-only]_*)]:[--page-safe-bottom:0px]",
         className,
       )}
@@ -61,23 +64,23 @@ export function LearnShellContent({ className, ...props }: React.ComponentProps<
 export const NO_WAY_BACK = {
   beside: {
     back: "xl:in-data-signed-in:hidden",
-    bare: "xl:in-data-signed-in:not-has-[[data-slot=page-top-end]>:not([data-with-back])]:static xl:in-data-signed-in:not-has-[[data-slot=page-top-end]>:not([data-with-back])]:pb-0 xl:in-data-signed-in:not-has-[[data-slot=page-top-end]>:not([data-with-back])]:*:hidden",
+    bare: "xl:in-data-signed-in:not-has-[[data-slot=page-top-end]>:not([data-with-back])]:static xl:in-data-signed-in:not-has-[[data-slot=page-top-end]>:not([data-with-back])]:pb-0 xl:in-data-signed-in:not-has-[[data-slot=page-top-end]>:not([data-with-back])]:[&>.page-top-row]:hidden",
   },
   computer: {
     back: "lg:hidden",
-    bare: "lg:not-has-[[data-slot=page-top-end]>:not([data-phone-only],[data-with-back])]:static lg:not-has-[[data-slot=page-top-end]>:not([data-phone-only],[data-with-back])]:pb-0 lg:not-has-[[data-slot=page-top-end]>:not([data-phone-only],[data-with-back])]:*:hidden",
+    bare: "lg:not-has-[[data-slot=page-top-end]>:not([data-phone-only],[data-with-back])]:static lg:not-has-[[data-slot=page-top-end]>:not([data-phone-only],[data-with-back])]:pb-0 lg:not-has-[[data-slot=page-top-end]>:not([data-phone-only],[data-with-back])]:[&>.page-top-row]:hidden",
   },
   learner: {
     back: "lg:[[data-signed-in]_&]:hidden",
-    bare: "lg:[[data-signed-in]_&]:not-has-[[data-slot=page-top-end]>:not([data-phone-only],[data-with-back])]:static lg:[[data-signed-in]_&]:not-has-[[data-slot=page-top-end]>:not([data-phone-only],[data-with-back])]:pb-0 lg:[[data-signed-in]_&]:not-has-[[data-slot=page-top-end]>:not([data-phone-only],[data-with-back])]:*:hidden",
+    bare: "lg:[[data-signed-in]_&]:not-has-[[data-slot=page-top-end]>:not([data-phone-only],[data-with-back])]:static lg:[[data-signed-in]_&]:not-has-[[data-slot=page-top-end]>:not([data-phone-only],[data-with-back])]:pb-0 lg:[[data-signed-in]_&]:not-has-[[data-slot=page-top-end]>:not([data-phone-only],[data-with-back])]:[&>.page-top-row]:hidden",
   },
   sectionTabs: {
     back: "md:hidden",
-    bare: "md:not-has-[[data-slot=page-top-end]>:not([data-with-back])]:static md:not-has-[[data-slot=page-top-end]>:not([data-with-back])]:pb-0 md:not-has-[[data-slot=page-top-end]>:not([data-with-back])]:*:hidden",
+    bare: "md:not-has-[[data-slot=page-top-end]>:not([data-with-back])]:static md:not-has-[[data-slot=page-top-end]>:not([data-with-back])]:pb-0 md:not-has-[[data-slot=page-top-end]>:not([data-with-back])]:[&>.page-top-row]:hidden",
   },
   tabs: {
     back: "[[data-signed-in]_&]:hidden",
-    bare: "[[data-signed-in]_&]:not-has-[[data-slot=page-top-end]>:not([data-with-back])]:static [[data-signed-in]_&]:not-has-[[data-slot=page-top-end]>:not([data-with-back])]:pb-0 [[data-signed-in]_&]:not-has-[[data-slot=page-top-end]>:not([data-with-back])]:*:hidden",
+    bare: "[[data-signed-in]_&]:not-has-[[data-slot=page-top-end]>:not([data-with-back])]:static [[data-signed-in]_&]:not-has-[[data-slot=page-top-end]>:not([data-with-back])]:pb-0 [[data-signed-in]_&]:not-has-[[data-slot=page-top-end]>:not([data-with-back])]:[&>.page-top-row]:hidden",
   },
 } as const;
 

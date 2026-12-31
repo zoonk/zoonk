@@ -1,22 +1,7 @@
 package com.zoonk.android.feature.player
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
-import com.zoonk.android.R
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.LessonScreen
@@ -27,16 +12,11 @@ import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.toApi
 import com.zoonk.android.feature.player.steps.splitQuestionData
 import com.zoonk.android.feature.tutor.TutorAskButton
-import com.zoonk.android.feature.tutor.TutorAvatar
 import com.zoonk.android.feature.tutor.TutorIdentity
 import com.zoonk.android.feature.tutor.TutorQuote
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.feature.tutor.TutorSuggestion
-import com.zoonk.android.feature.tutor.askText
 import com.zoonk.android.feature.tutor.thread
-import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.TextButton
-import com.zoonk.api.models.LessonTutorSuggestion
 
 @Immutable
 class LessonTutor(
@@ -46,15 +26,9 @@ class LessonTutor(
     val conversation: @Composable (
         context: LessonTutorContext,
         suggestions: List<TutorSuggestion>,
-        offer: TutorSuggestion?,
-        onOfferTaken: () -> Unit,
         onDismiss: (() -> Unit)?,
     ) -> Unit,
 ) : LessonHelper {
-    private val simpler get() = suggestions.firstOrNull { it.id == SIMPLER_SUGGESTION }
-
-    override val saysSimpler get() = simpler != null
-
     override val look get() = identity.look
 
     override fun about(
@@ -68,12 +42,6 @@ class LessonTutor(
         number: Int,
     ): LessonQuestion = Question(step.practiceTutorContext(lessonId, number))
 
-    @Composable
-    override fun Offer(
-        onAsk: () -> Unit,
-        onDismiss: () -> Unit,
-    ) = AskBuddyOffer(identity, onAsk, onDismiss)
-
     private inner class Question(
         private val context: LessonTutorContext,
     ) : LessonQuestion {
@@ -86,34 +54,7 @@ class LessonTutor(
         ) = TutorAskButton(context.scope, identity, nudged = nudged, onClick = onClick)
 
         @Composable
-        override fun Conversation(
-            asksSimpler: Boolean,
-            onAsked: () -> Unit,
-            onDismiss: (() -> Unit)?,
-        ) = conversation(context, suggestions, simpler.takeIf { asksSimpler }, onAsked, onDismiss)
-    }
-}
-
-internal val SIMPLER_SUGGESTION = LessonTutorSuggestion.Id.SIMPLER.value
-
-@Composable
-internal fun AskBuddyOffer(
-    identity: TutorIdentity,
-    onAsk: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        HorizontalDivider()
-        Text(stringResource(R.string.player_offer_taking_time, identity.name), style = MaterialTheme.typography.bodyMedium)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = onAsk) {
-                if (identity.look != null) {
-                    TutorAvatar(identity, ButtonDefaults.IconSize, Modifier.padding(end = ButtonDefaults.IconSpacing))
-                }
-                Text(identity.askText())
-            }
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.player_offer_no_thanks)) }
-        }
+        override fun Conversation(onDismiss: (() -> Unit)?) = conversation(context, suggestions, onDismiss)
     }
 }
 

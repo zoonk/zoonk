@@ -26,6 +26,7 @@ type TableCopy = readonly [ContentTable, TableRows];
 type ExistingIds = {
   blueprintIds: ReadonlySet<string>;
   documentIds: ReadonlySet<string>;
+  iconIds: ReadonlySet<string>;
   mediaIds: ReadonlySet<string>;
   sourceIds: ReadonlySet<string>;
 };
@@ -75,7 +76,7 @@ async function getExistingIds({
 }: {
   destination: Client;
   ids: string[];
-  table: "brand_documents" | "exam_blueprints" | "media_assets" | "sources";
+  table: "brand_documents" | "exam_blueprints" | "lesson_icons" | "media_assets" | "sources";
 }): Promise<Set<string>> {
   const result = await destination.query<{ id: string }>(
     `SELECT id FROM ${table}
@@ -108,6 +109,12 @@ async function getExistingReferences({
     table: "brand_documents",
   });
 
+  const iconIds = await getExistingIds({
+    destination,
+    ids: getColumnValues(catalog.library_lessons, "icon_id"),
+    table: "lesson_icons",
+  });
+
   const mediaIds = await getExistingIds({
     destination,
     ids: getColumnValues(catalog.library_steps, "media_asset_id"),
@@ -125,7 +132,7 @@ async function getExistingReferences({
     table: "sources",
   });
 
-  return { blueprintIds, documentIds, mediaIds, sourceIds };
+  return { blueprintIds, documentIds, iconIds, mediaIds, sourceIds };
 }
 
 /**
@@ -176,6 +183,7 @@ function getCurriculumTables({
   const lessons = applyTransforms(catalog.library_lessons, [
     keepKnown({ column: "home_chapter_id", known: chapterIds }),
     remap({ column: "go_further_course_id", ids: courseIds }),
+    keepKnown({ column: "icon_id", known: existing.iconIds }),
   ]);
 
   return [

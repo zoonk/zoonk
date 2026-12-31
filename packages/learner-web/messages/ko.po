@@ -389,6 +389,7 @@ msgctxt "jobAsksCompany"
 msgid "You ask for"
 msgstr "요구 사항"
 
+#. [course-chapters] Names the part of a course a company's change is in.
 #: src/brands/review-words.ts
 msgctxt "Do1Pfd"
 msgid "Chapters"
@@ -899,14 +900,14 @@ msgctxt "2yz8Wb"
 msgid "The Trickster"
 msgstr "트릭스터"
 
+#. The name of the app's home, where the learner's next lesson is. A verb.
 #: src/checkpoint/checkpoint-page.tsx
 #: src/components/learn/not-found-words.tsx
+#: src/home/home-page.tsx
 #: src/session/session-page.tsx
-#: src/today/today-goal-paused.tsx
-#: src/today/today-page.tsx
-msgctxt "zWgbGg"
-msgid "Today"
-msgstr "오늘"
+msgctxt "learnPage"
+msgid "Learn"
+msgstr "배우기"
 
 #: src/company/course-card.tsx
 #: src/company/job-sections.tsx
@@ -1450,6 +1451,16 @@ msgctxt "d12dsY"
 msgid "This page isn’t here"
 msgstr "이 페이지를 찾을 수 없어요"
 
+#: src/components/learn/stages-page-bar.tsx
+#: src/plan/missing-subject.tsx
+#: src/plan/stages-no-goal.tsx
+#: src/plan/stages-page.tsx
+#: src/plan/subject-data.tsx
+#: src/plan/subject-page.tsx
+msgctxt "JKwQVq"
+msgid "Full plan"
+msgstr "전체 계획"
+
 #: src/components/learn/upload-request-client.tsx
 msgctxt "Hv1OVQ"
 msgid "Your plan needs a document"
@@ -1485,6 +1496,16 @@ msgctxt "publicFrame.sjzLbX"
 msgid "Accept"
 msgstr "동의"
 
+#: src/components/use-another-account.tsx
+msgctxt "useAnotherAccount.b1GSJE"
+msgid "Couldn’t log you out. Try again."
+msgstr "로그아웃하지 못했어요. 다시 시도해 보세요."
+
+#: src/components/use-another-account.tsx
+msgctxt "useAnotherAccount.xULGyE"
+msgid "Use another account"
+msgstr "다른 계정 사용하기"
+
 #: src/components/use-load-failed.ts
 msgctxt "hjea_j"
 msgid "That didn’t load. Try again."
@@ -1502,7 +1523,8 @@ msgstr "쓰기 연습"
 
 #: src/exam/exam-page.tsx
 #: src/frame/learner-sections.tsx
-#: src/mock/mock-chooser-page.tsx
+#: src/mock/mock-chooser-bar.tsx
+#: src/plan/subject-screen-client.tsx
 msgctxt "9HjIgh"
 msgid "Your exam"
 msgstr "내 시험"
@@ -1544,7 +1566,7 @@ msgid "Skip to content"
 msgstr "본문으로 바로 가기"
 
 #: src/frame/learn-no-goal.tsx
-#: src/plan/plan-no-goal.tsx
+#: src/plan/stages-no-goal.tsx
 msgctxt "gvxNIt"
 msgid "Tell us what you want to learn, and we’ll plan your lessons until you get there."
 msgstr "배우고 싶은 것을 알려 주시면, 목표를 이룰 때까지 레슨 계획을 세워 드려요."
@@ -1556,8 +1578,8 @@ msgstr "목표부터 정해 보세요"
 
 #. Under the dashed slot of the goal or course the learner tried to start, beside the goals that fill every slot.
 #: src/frame/learn-no-goal.tsx
+#: src/home/home-goal-paused.tsx
 #: src/onboarding/course-start-screen.tsx
-#: src/today/today-goal-paused.tsx
 msgctxt "Q25Oon"
 msgid "New goal"
 msgstr "새 목표"
@@ -1621,6 +1643,8 @@ msgid "Mock exam"
 msgstr "모의고사"
 
 #: src/frame/learner-sections.tsx
+#: src/speaking/calls-page.tsx
+#: src/speaking/speaking-exam-page.tsx
 #: src/speaking/speaking-page.tsx
 msgctxt "ONqlu6"
 msgid "Speaking"
@@ -1631,11 +1655,6 @@ msgstr "말하기"
 msgctxt "cSY-ZN"
 msgid "Your lessons"
 msgstr "내 레슨"
-
-#: src/frame/learner-sections.tsx
-msgctxt "UTFsoN"
-msgid "Study"
-msgstr "학습"
 
 #: src/frame/stats-pages.ts
 #: src/skill-test/own-skill-sheet.tsx
@@ -1663,6 +1682,71 @@ msgstr "정답"
 msgctxt "BCauSf"
 msgid "Patterns"
 msgstr "학습 패턴"
+
+#: src/home/home-goal-paused.tsx
+msgctxt "PcSnMu"
+msgid "You finished your {goal} goal."
+msgstr "{goal} 목표를 완료했어요."
+
+#. [status] Learn's title while the learner's goal is paused.
+#: src/home/home-goal-paused.tsx
+msgctxt "C2iTEH"
+msgid "Paused"
+msgstr "일시 중지됨"
+
+#: src/home/home-page.tsx
+msgctxt "Iqgfb9"
+msgid "Quick explanation"
+msgstr "짧은 설명"
+
+#: src/home/home-page.tsx
+#: src/home/home-setup.tsx
+#: src/lesson/wait-lesson-player.tsx
+#: src/onboarding/course-start-screen.tsx
+#: src/people/own/username-step.tsx
+msgctxt "acrOoz"
+msgid "Continue"
+msgstr "계속하기"
+
+#: src/home/home-setup.tsx
+msgctxt "TZTNNl"
+msgid "See your result"
+msgstr "결과 보기"
+
+#: src/home/home-setup.tsx
+msgctxt "1OPoDO"
+msgid "Your test result is ready"
+msgstr "테스트 결과가 나왔어요"
+
+#: src/home/home-setup.tsx
+msgctxt "G9nQHt"
+msgid "Continue your test"
+msgstr "테스트 계속하기"
+
+#: src/home/reminder-goal-notice.tsx
+msgctxt "GdIZ3t"
+msgid "Your study reminder was for {goal}."
+msgstr "학습 알림은 {goal} 목표에 대한 알림이었어요."
+
+#: src/home/reminder-goal-notice.tsx
+msgctxt "n1Whvj"
+msgid "Switch"
+msgstr "바꾸기"
+
+#: src/home/reminder-goal-notice.tsx
+msgctxt "o1VjoE"
+msgid "We couldn’t switch goals. Try again."
+msgstr "목표를 바꾸지 못했어요. 다시 시도해 보세요."
+
+#: src/home/unfinished-goal-row.tsx
+msgctxt "_pSoTA"
+msgid "A goal you started"
+msgstr "시작한 목표"
+
+#: src/home/unfinished-goal-row.tsx
+msgctxt "NEmX0O"
+msgid "You didn’t finish setting this up."
+msgstr "아직 목표 설정을 마치지 않았어요."
 
 #: src/lesson/guest-lesson-player.tsx
 msgctxt "iRb1ZD"
@@ -1706,16 +1790,6 @@ msgctxt "iCO2M8"
 msgid "Writing lesson 1"
 msgstr "첫 레슨을 만들고 있어요"
 
-#: src/lesson/wait-lesson-player.tsx
-#: src/onboarding/course-start-screen.tsx
-#: src/people/own/username-step.tsx
-#: src/today/today-page.tsx
-#: src/today/today-setup.tsx
-#: src/today/unfinished-goal-link.tsx
-msgctxt "acrOoz"
-msgid "Continue"
-msgstr "계속하기"
-
 #: src/lib/belt-label.ts
 msgctxt "_6Vlf7"
 msgid "{color, select, white {White belt} yellow {Yellow belt} orange {Orange belt} green {Green belt} blue {Blue belt} purple {Purple belt} brown {Brown belt} red {Red belt} gray {Gray belt} black {Black belt} other {Belt}}"
@@ -1749,6 +1823,7 @@ msgctxt "iY3_pj"
 msgid "The questions you got wrong, why, and practice until you get them right."
 msgstr "틀린 문제와 틀린 이유를 살펴보고 맞힐 때까지 연습할 수 있어요."
 
+#: src/mock/mock-chooser-bar.tsx
 #: src/mock/mock-chooser-page.tsx
 msgctxt "zP4GPk"
 msgid "Mock exams"
@@ -1786,12 +1861,12 @@ msgctxt "npIkqE"
 msgid "Start free, no account needed."
 msgstr "계정 없이 무료로 시작해 보세요."
 
-#: src/onboarding/course-start-screen.tsx
+#: src/onboarding/course-start-plan-preview.tsx
 msgctxt "8Dn3GJ"
 msgid "{chapters, plural, one {# chapter} other {# chapters}} · {lessons, plural, one {# lesson} other {# lessons}}"
 msgstr "{chapters, plural, other {챕터 #개}} · {lessons, plural, other {레슨 #개}}"
 
-#: src/onboarding/course-start-screen.tsx
+#: src/onboarding/course-start-plan-preview.tsx
 msgctxt "Cr5XrH"
 msgid "{count, plural, one {and # more chapter} other {and # more chapters}}"
 msgstr "{count, plural, other {외 챕터 #개}}"
@@ -2182,13 +2257,6 @@ msgctxt "EWFB2Q"
 msgid "Change the order"
 msgstr "순서 변경"
 
-#. Over the fields of a job somebody has or had, on their own page.
-#: src/people/own/own-experience.tsx
-#: src/people/own/use-role-words.ts
-msgctxt "ljLu0h"
-msgid "Add your work"
-msgstr "경력 추가"
-
 #. Over the fields of a school or course, on one's own page.
 #: src/people/own/own-experience.tsx
 #: src/people/own/use-role-words.ts
@@ -2196,11 +2264,12 @@ msgctxt "Tr1V9V"
 msgid "Add a school"
 msgstr "학교 추가하기"
 
-#. On one's own page, under the jobs and schools that are there.
+#. Over the fields of a job somebody has or had, on their own page.
 #: src/people/own/own-experience.tsx
-msgctxt "6DKanM"
-msgid "Add a job or school"
-msgstr "직장 또는 학교 추가하기"
+#: src/people/own/use-role-words.ts
+msgctxt "ljLu0h"
+msgid "Add your work"
+msgstr "경력 추가"
 
 #. Beside the address of somebody's page: opens where they get one of their own, such as yourname.com.
 #: src/people/own/own-header.tsx
@@ -2902,6 +2971,12 @@ msgctxt "DWiuWa"
 msgid "Learn {skill}"
 msgstr "{skill} 배우기"
 
+#. On somebody's page, over the schools and courses, under their jobs.
+#: src/people/use-education-name.ts
+msgctxt "jtygmI"
+msgid "Education"
+msgstr "학력"
+
 #. [do-interest] A kind of interest: things somebody does.
 #: src/people/use-interest-names.ts
 msgctxt "interestKinds.0ceNqw"
@@ -2968,7 +3043,7 @@ msgctxt "L-7-th"
 msgid "Learn to do something like “{title}”"
 msgstr "“{title}” 같은 일을 할 수 있도록 배우기"
 
-#. The years of a job someone still has. {year} is when it started.
+#. The years of a job someone still has, in a column 12 characters wide. {year} is when it started.
 #: src/people/use-role-years.ts
 msgctxt "qXR2TA"
 msgid "{year} – now"
@@ -2995,28 +3070,24 @@ msgctxt "9dC4eV"
 msgid "A unit of your language plan, with its lessons and how far you are."
 msgstr "언어 학습 계획에 담긴 단원의 레슨과 진도를 볼 수 있어요."
 
-#: src/plan/missing-subject.tsx
-#: src/plan/plan-no-goal.tsx
-#: src/plan/plan-page.tsx
-#: src/plan/plan-skeleton.tsx
-#: src/plan/subject-data.tsx
-#: src/plan/subject-page.tsx
-msgctxt "fz0z4c"
-msgid "Plan"
-msgstr "계획"
-
-#: src/plan/plan-no-goal.tsx
+#: src/plan/stages-no-goal.tsx
 #: src/plan/subject-page.tsx
 msgctxt "u5_tO9"
 msgid "What you’ll study until your goal, and what it covers."
 msgstr "목표를 이루기까지 공부할 내용과 목표에 포함된 내용을 확인해 보세요."
 
-#: src/plan/plan-skeleton.tsx
-msgctxt "wRaHK-"
-msgid "Your plan at a glance"
-msgstr "내 계획 한눈에 보기"
+#. [noun] The name of the app's page that lists what to practice: mistakes, mock exams, calls and past lessons.
+#: src/practice/practice-page.tsx
+msgctxt "practicePage"
+msgid "Practice"
+msgstr "연습"
 
-#. Read by screen readers for the blue check after a company's name: Zoonk checked that the page is the company's own.
+#: src/practice/practice-page.tsx
+msgctxt "eELVuB"
+msgid "Your mistakes, past lessons and mind maps, to go back to anytime."
+msgstr "오답, 지난 레슨, 마인드맵을 언제든 다시 볼 수 있어요."
+
+#. Read by screen readers for the blue check after the name of a company or a person whose page is verified.
 #: src/profile/verified-mark.tsx
 msgctxt "Z8971h"
 msgid "Verified"
@@ -3128,6 +3199,16 @@ msgctxt "May4OJ"
 msgid "Take the test"
 msgstr "테스트 보기"
 
+#: src/speaking/calls-page.tsx
+msgctxt "PmDjV5"
+msgid "Your calls"
+msgstr "내 대화"
+
+#: src/speaking/speaking-exam-page.tsx
+msgctxt "KnmTNR"
+msgid "Speaking exam"
+msgstr "말하기 시험"
+
 #: src/speaking/speaking-page.tsx
 msgctxt "M-d2lK"
 msgid "Calls in the language you’re learning, at your level."
@@ -3149,67 +3230,6 @@ msgstr "이 챕터"
 msgctxt "ZP9lOu"
 msgid "{language} {level}"
 msgstr "{language} {level}"
-
-#: src/today/reminder-goal-notice.tsx
-msgctxt "GdIZ3t"
-msgid "Your study reminder was for {goal}."
-msgstr "학습 알림은 {goal} 목표에 대한 알림이었어요."
-
-#: src/today/reminder-goal-notice.tsx
-msgctxt "n1Whvj"
-msgid "Switch"
-msgstr "바꾸기"
-
-#: src/today/reminder-goal-notice.tsx
-msgctxt "o1VjoE"
-msgid "We couldn’t switch goals. Try again."
-msgstr "목표를 바꾸지 못했어요. 다시 시도해 보세요."
-
-#: src/today/today-goal-paused.tsx
-msgctxt "PcSnMu"
-msgid "You finished your {goal} goal."
-msgstr "{goal} 목표를 완료했어요."
-
-#. [status] Today's title while the learner's goal is paused.
-#: src/today/today-goal-paused.tsx
-msgctxt "C2iTEH"
-msgid "Paused"
-msgstr "일시 중지됨"
-
-#: src/today/today-page.tsx
-msgctxt "Iqgfb9"
-msgid "Quick explanation"
-msgstr "짧은 설명"
-
-#: src/today/today-page.tsx
-msgctxt "NXFDdl"
-msgid "Your next lessons, reviews and practice for your goal."
-msgstr "목표에 맞는 다음 레슨과 복습, 연습이에요."
-
-#: src/today/today-setup.tsx
-msgctxt "TZTNNl"
-msgid "See your result"
-msgstr "결과 보기"
-
-#: src/today/today-setup.tsx
-msgctxt "1OPoDO"
-msgid "Your test result is ready"
-msgstr "테스트 결과가 나왔어요"
-
-#: src/today/today-setup.tsx
-msgctxt "G9nQHt"
-msgid "Continue your test"
-msgstr "테스트 계속하기"
-
-#: src/today/unfinished-goal-notice.tsx
-msgctxt "_pSoTA"
-msgid "A goal you started"
-msgstr "시작한 목표"
-
-#: src/today/unfinished-goal-notice.tsx
-msgctxt "NEmX0O"
-msgid "You didn’t finish setting this up."
-msgstr "아직 목표 설정을 마치지 않았어요."
 
 #: src/your-lessons/lessons-page.tsx
 msgctxt "6i9xFK"

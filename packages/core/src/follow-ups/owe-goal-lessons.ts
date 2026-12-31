@@ -34,7 +34,11 @@ export async function oweGoalLessons({
   });
 }
 
-/** For a write that moved where the plan starts, such as a placement; pass its transaction when it has one. */
+/**
+ * For a write that can move where the plan starts, such as a placement or a change the learner made:
+ * they open its first lesson next, so that one is written as fast as it can be. Pass the write's
+ * transaction when it has one.
+ */
 export async function owePlanStartLessons({
   db: client,
   goalId,
@@ -60,7 +64,7 @@ export async function owePlanStartLessons({
 /**
  * A block's end asks for the lessons after it. Lesson 1 ends no block when it's played before the
  * plan exists or on its own, so its goal's next lessons are asked for here, or the first block would
- * wait for Today to ask. Without `lessonId`, every active goal of these plans.
+ * wait for Learn to ask. Without `lessonId`, every active goal of these plans.
  */
 export async function oweOpeningLessons(
   client: TransactionClient,
@@ -88,16 +92,18 @@ export async function oweOpeningLessons(
 
 /**
  * A guest is written lesson 1 only, so the account they make to keep going asks for the next
- * lessons of the goals they brought, in the link's transaction. Returns whether it owes work, for
- * the link to start once it commits.
+ * lessons of the goals they brought, in the link's transaction. A lesson 1 nobody was let write for
+ * the guest is asked for on its own, so it doesn't wait for a plan still being made. Returns whether
+ * it owes work, for the link to start once it commits.
  */
 export async function recordPlannedGoalLessons(
   client: TransactionClient,
   { goalIds, userId }: { goalIds: readonly string[]; userId: string },
 ): Promise<boolean> {
   const goals = await client.query.goals.findMany({
-    columns: { id: true },
+    columns: { id: true, planRevealedAt: true },
     where: { id: { in: [...goalIds] }, kind: { ne: "explain" }, status: "active", userId },
+    with: { openingLesson: { columns: { contentStatus: true, id: true } } },
   });
 
   const followUps: FollowUp[] = [];
@@ -108,6 +114,10 @@ export async function recordPlannedGoalLessons(
 
     if (lessonsAskedAt !== null) {
       followUps.push({ input: { goalId: goal.id, lessonsAskedAt }, kind: "prepareGoalLessons" });
+    }
+
+    if (goal.openingLesson?.contentStatus === "pending" && !goal.planRevealedAt) {
+      followUps.push({ input: { lessonId: goal.openingLesson.id }, kind: "writeLesson" });
     }
   }
 

@@ -72,7 +72,7 @@ tool({
   tries: [{ … }, …],                  // where they do it alone: what's set as each try opens, two to four of them. From there a finger gets to the right answer, and to others that aren't. Leave it out only when there's nothing for their hands
   {{#ownPictures}}
   pictures: {                         // the things this lesson is about that the library doesn't have, four at most: a footballer in a teal shirt, a loaf cut open. They come in seconds, in the app's own style
-    "teal footballer": "footballer in teal shirt, standing facing right, no ball",   // a thing: one object on nothing, square. Its name is two to four English words that say which one it is, since every lesson shares the names; then what it looks like, in up to five short English phrases of one to four words
+    "teal footballer": "footballer in teal shirt, standing facing right, no ball",   // a thing: one object on nothing, square. Its name is two to four English words that say which one it is, since every lesson shares the names; then what it looks like, in up to five short English phrases of one to four words. A character from a book, a comic, a cartoon, a film or a game goes by its own name in plain letters, never by a description, with a surname or where it's from when the name alone means something else ("cloud strife", never "cloud"): "asterix": "small gaul warrior, blond mustache, winged helmet, red trousers"
   },
   {{/ownPictures}}
   moves: (s) => Move[],               // what a finger can do from here; leave it out when they only watch

@@ -149,7 +149,7 @@ Nothing is a pill except avatars, dots, rings and a switch, and a screen never m
 
 ### H4. A control's visible box is its box
 
-Two controls of one size look one size: a filled and an outline button side by side have the same visible height, edges and corner.
+Controls of one size look one size: a filled and an outline button side by side have one visible height, edge and corner.
 
 - **Check.** Visible boxes of sibling controls: equal heights and tops in a row, equal lefts and rights in a stack, within 0.5px.
 - **Usual break.** A fill clipped inside a transparent border (`bg-clip-padding`), 1px smaller all round than the outline beside it.
@@ -178,9 +178,9 @@ A page's "…", its way back, a sheet's close and a list's row are one size and 
 
 ### Z3. Targets are 44px and don't overlap
 
-Everything tappable takes 44 by 44px to press, and two press areas never overlap. The user granted one more: with a mouse a control is 36px ([Z1](#z1-heights-from-the-set-one-height-per-row)); touch keeps 44px.
+Everything tappable takes 44px each way to press ([36px with a mouse](#exceptions-the-user-granted)), never overlapping. Where that would split a group (icons, menu rows), a press opens the nearest (`hit-area-nearest`).
 
-- **Check.** Small controls side by side: their `hit-area`s don't intersect.
+- **Check.** A press near a control's edge is its own (`Zoonk press area`).
 - **Usual break.** Two 30px buttons 8px apart.
 
 ### Z4. Two actions in a bar
@@ -217,7 +217,7 @@ Geist for words, Geist Mono for data, a math face only in a formula. Weights are
 
 ### T4. Numbers line up
 
-Compared numbers end on one edge, digit under digit: Geist Mono in app data, the text face in a lesson table, whose number columns also hold words ("R$10 off"); both with tabular figures.
+Compared numbers end on one edge, digit under digit: Geist Mono in app data, the text face where a column also holds words (a lesson table's "R$10 off", a person's "2023 – now"); both with tabular figures.
 
 - **Check.** A column's values end together (ink rights within 1px). A sentence in mono, or a phrase in two faces, is a finding.
 - **Usual break.** A percentage column ragged on the right.
@@ -302,7 +302,7 @@ No rail, aside or panel is drawn with nothing in it.
 
 ### D4. One strongest thing
 
-Each surface has one enabled filled button at most, its main action. A surface is the page, or a dialog, sheet or side panel over it; the page's aside and the cards in it or in the page (a suggestion, a proposed plan change) are part of the page. A suggestion's answer is filled in its sheet and in its panel on a page with no main action of its own; beside a page that has one (Today's "Start") it is outline, so the page's action stays the strongest thing on the screen (`useMainActionVariant`). A notice's buttons are outline wherever the page has a main action. A disabled filled button isn't a choice yet, so it doesn't count; once the screen's main action is enabled, an activity's own action steps down to outline (the rhythm tapper's "Try again" beside Check). A media control (the notation player's Play) and a composer's send, a control of its input, aren't the screen's action and aren't counted, however dark they're drawn, so the tutor's proposed plan change keeps its filled answer beside the field. Around them, buttons step down: outline, then ghost.
+Each surface has one enabled filled button at most, its main action. A surface is the page, or a dialog, sheet or side panel over it; the page's aside and the cards in it or in the page (a suggestion, a proposed plan change) are part of the page. A suggestion's answer is filled in its sheet and in its panel on a page with no main action of its own; beside a page that has one (Learn's "Start") it is outline, so the page's action stays the strongest thing on the screen (`useMainActionVariant`). A notice's buttons are outline wherever the page has a main action. A disabled filled button isn't a choice yet, so it doesn't count; once the screen's main action is enabled, an activity's own action steps down to outline (the rhythm tapper's "Try again" beside Check). A media control (the notation player's Play) and a composer's send, a control of its input, aren't the screen's action and aren't counted, however dark they're drawn, so the tutor's proposed plan change keeps its filled answer beside the field. Around them, buttons step down: outline, then ghost.
 
 - **Check.** Count them on the top surface (`one-filled`).
 
@@ -312,7 +312,7 @@ Each surface has one enabled filled button at most, its main action. A surface i
 
 A control has a rest, hover, pressed, keyboard-focus, disabled and busy look. A control that is acting is busy (a spinner in its icon's place, a second press blocked), never only disabled. Hover and pressed have more contrast than rest. Fills, lines and chrome are light by default and darker only under `prefers-contrast: more`, never to pass a check. Focus is one ring everywhere, the fields' soft one: 3px of the ring color at half strength (`ring-ring/50`, or the same outline on a control whose ring draws its line), 3:1 against what's around it, never clipped. A slider's thumb, a white belt's outline, a keycap's mark and a row's chevron have 3:1 contrast against the page; an off switch's track and a sheet's handle are pale and reach 3:1 with more contrast. Every outlined control (a field, a select, a code box, a checkbox, a radio, an outline button) rests on one soft line (`border-input`) and turns dark only on focus.
 
-- **Check.** In a focus screenshot the focused control is found at a glance; a disabled one reads as off, not broken.
+- **Check.** In a focus screenshot the focused control is found at a glance; a disabled one reads as off (`Zoonk focus ring`).
 - **Usual break.** A hand-built clickable `div` with a hover fill and no focus ring.
 
 ### X2. A state is drawn one way
@@ -394,7 +394,7 @@ Each role is drawn by its shared piece, with nothing added around it by the scre
 
 ### R2. The main action is in the bottom bar
 
-An app screen's one main action sits in `BottomBar`, pinned to the screen's bottom on a phone and a computer, where the thumb and Enter's hint are. On a phone and a tablet the buttons fill the content's measure; on a computer the main action sits at the bar's end, one gutter in from its edge, as does the bar's note; what's above it runs to that end or is one column centered in the bar's width. A task's record or check button is its main action. A screen with no main action has no bar; an overlay keeps its own footer. On a [marketing page](marketing-pages.md) the one action sits in the page, and the bar shows it once the page's own has scrolled away.
+An app screen's one main action sits in `BottomBar`, pinned to the screen's bottom on a phone and a computer, where the thumb and Enter's hint are. On a phone and a tablet the buttons fill the content's measure; on a computer the main action sits at the bar's end, one gutter in from its edge, as does the bar's note; what's above it runs to that end or is one column centered in the bar's width. A task's record or check button is its main action. A screen with no main action has no bar; an overlay keeps its own footer. A page outside the app's frame (an invitation, an approval, a missing page) has the bar too, with Cancel [quiet](other-action.md) in it. A part of the page (a section, a field, a card, a cover) keeps its own button. On a [marketing page](marketing-pages.md) the one action sits in the page, and the bar shows it once the page's own has scrolled away.
 
 - **Check.** The main action's box is inside the bar, and the bar's bottom is the screen's bottom (or the tab bar's top) before and after scrolling, at 390 and 1440 (`R2 main action pinned`, `R2 primary action in page`). At 1440 it ends one gutter from the bar's end (look at).
 - **Usual break.** The action under the content on one screen, beside the title on the next, at the top on a computer. The action on a narrow column's edge with empty bar beyond it, or in the far corner over a narrow start-edge column.
@@ -500,7 +500,8 @@ Each is one named place where a rule above doesn't hold, by the user's decision.
 - A code's boxes (a sign-in or account code) are 56px tall, a little taller than wide, in two groups of three that together are as wide as the button under them, not field-height squares (Z1).
 - Tables in Admin and evals keep their roomier cells; they aren't tightened to a list row's height (D1).
 - With a fine pointer a control is 36px; the bottom bar and touch keep 44px (Z1, Z3).
-- A row on Today that counts toward a mission keeps its small violet target (it isn't a paid mark, R4).
+- What's next on Learn (`CoverFrame`, `NextCover`) keeps its button under its picture (R2).
+- A row on Learn that counts toward a mission keeps its small violet target (it isn't a paid mark, R4).
 - Where plans are compared (pricing, the subscription page), a plan is named ("Plus"); the action still reads "Subscribe" (R4).
 - A tool's own page fills the tool's button first and "Build my plan" last (D4).
 - A test's way to end early (the course test, the level test, the Focus test) lives in the sheet its ✕ opens and reads "Stop and use my answers": leaving early keeps the answers given so far, and the label has to say so, since "Stop" alone reads as losing them ([buttons are verbs](words.md)).

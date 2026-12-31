@@ -54,13 +54,6 @@ enum TestOutStart: Equatable, Sendable {
   case started(TestOutSitting, generationId: String?)
 }
 
-struct MistakeLessonReplay: Equatable, Decodable {
-  let lessonId: String
-  let language: String
-  let targetLanguage: String?
-  let step: LessonStep
-}
-
 typealias MistakeListStatus = Operations.ListCurrentUserMistakes.Input.Query.StatusPayload
 
 /// The original question first.
@@ -75,7 +68,7 @@ struct MistakePracticeEntry: Equatable, Identifiable {
     let answer: ActivityAnswer
     let grade: MistakePracticeGrade
   }
-  var lesson: MistakeLessonReplay? = nil
+  var lesson: LessonReplay? = nil
   var draft: PracticeDraft?
   var submitted: Submission?
   var tutorAvailable = true
@@ -184,18 +177,17 @@ struct PracticeAPI: Sendable {
     }
   }
 
-  /// A block's say-it answered on its listening screen, in place of saying it out loud.
-  func answerSayIt(
-    token: String, sessionId: String, blockId: String, stepId: String, answer: LessonAnswer,
-    attemptId: String, durationMs: Int, reason: SayItListeningReason
-  ) async throws -> SayItListenOutcome {
-    let request = SayItListeningRequest(
-      answer: answer, attemptId: attemptId, durationMs: AnswerTime.sent(durationMs),
-      reason: reason, stepId: stepId, timeZone: timeZone)
-    let body: Components.Schemas.SayItListeningInput = try PracticeJSON.recode(request)
+  /// A question of a block answered on the lesson screen that takes its place.
+  func answerBlockScreen(
+    token: String, sessionId: String, blockId: String, itemId: String, answer: LessonAnswer,
+    durationMs: Int, usedHelp: Bool
+  ) async throws -> BlockScreenOutcome {
+    let body = Components.Schemas.BlockScreenAnswerInput(
+      answer: .init(value1: answer), durationMs: AnswerTime.sent(durationMs), itemId: itemId,
+      timeZone: timeZone, usedHelp: usedHelp ? true : nil)
 
     return try await clients.perform(token: token) { client in
-      switch try await client.createStudySayItAnswer(
+      switch try await client.createStudyScreenAnswer(
         path: .init(sessionId: sessionId, blockId: blockId), body: .json(body))
       {
       case .ok(let response): return .answered(LessonStepResult(try response.body.json))
@@ -225,6 +217,17 @@ struct PracticeAPI: Sendable {
         throw PracticeAPIError.conflict(code: try? response.body.json.error.code)
       case .unprocessableContent(let response):
         throw PracticeAPIError.invalid(code: try? response.body.json.error.code)
+      default: throw APIError.unavailable
+      }
+    }
+  }
+
+  func practice(token: String, goalID: String?) async throws -> Components.Schemas.Practice {
+    try await clients.perform(token: token) { client in
+      switch try await client.getPractice(query: .init(goalId: goalID)) {
+      case .ok(let response): return try response.body.json
+      case .unauthorized: throw APIError.unauthorized
+      case .notFound: throw APIError.notFound
       default: throw APIError.unavailable
       }
     }
@@ -629,26 +632,10 @@ private struct MistakeAnswerRequest<Answer: Encodable>: Encodable {
   var practiceRetry: Bool? = nil
 }
 
-/// Why a say-it was answered by listening instead of out loud.
-enum SayItListeningReason: String, Encodable, Sendable {
-  case cantTalk
-  case noMicrophone
-  case helpRefused
-}
-
-enum SayItListenOutcome: Sendable {
+enum BlockScreenOutcome: Sendable {
   case answered(LessonStepResult)
   case alreadyAnswered
   case blockNotActive
-}
-
-private struct SayItListeningRequest: Encodable {
-  let answer: LessonAnswer
-  let attemptId: String
-  let durationMs: Int
-  let reason: SayItListeningReason
-  let stepId: String
-  let timeZone: String
 }
 
 private struct LessonMistakeAnswer: Encodable {

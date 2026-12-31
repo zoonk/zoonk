@@ -88,6 +88,8 @@ const operations = new Map<string, string>([
   ["goals/:id/skills/:id/outline/generations", "POST"],
   ["goals/:id/skills/:id/outline", "GET"],
   ["goals/:id/speaking-paper", "GET"],
+  ["goals/:id/stages/:stageId", "GET"],
+  ["goals/:id/stages", "GET"],
   ["goals/:id/stop-skips", "POST"],
   ["goals/:id/stops", "POST"],
   ["goals/:id/subjects/:subjectKey/questions", "GET,POST"],
@@ -110,6 +112,7 @@ const operations = new Map<string, string>([
   ["language-conversations/:id", "GET"],
   ["language-conversations", "POST"],
   ["language-units/:id", "GET"],
+  ["learn", "GET"],
   ["lessons/:id/questions", "GET,POST"],
   ["library/lessons/:id/clock", "POST"],
   ["library/lessons/:id/completions", "POST"],
@@ -160,7 +163,7 @@ const operations = new Map<string, string>([
   ["study-sessions/:id/blocks/:id/answers", "POST"],
   ["study-sessions/:id/blocks/:id/completions", "GET,POST"],
   ["study-sessions/:id/blocks/:id", "GET"],
-  ["study-sessions/:id/blocks/:id/say-it-answers", "POST"],
+  ["study-sessions/:id/blocks/:id/screen-answers", "POST"],
   ["teaching-changes/:id/decisions", "POST"],
   ["today", "GET"],
   ["uploads", "POST"],
@@ -176,6 +179,10 @@ function segment(value: string, index: number, parts: string[]) {
 
   if (parent === "brands") {
     return ":brandSlug";
+  }
+
+  if (parent === "stages") {
+    return ":stageId";
   }
 
   if (parent === "subjects") {

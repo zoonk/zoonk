@@ -70,7 +70,7 @@ async function findActivityDay({
   return { goalId: own.goalId, localDate: own.localDate, madeDayStudied: first?.id === own.id };
 }
 
-/** The week of the goal the activity was studied in, so it shows the rings Today does. */
+/** The week of the goal the activity was studied in, so it shows the rings Learn does. */
 export async function loadWeekBeat({
   client,
   completionId,

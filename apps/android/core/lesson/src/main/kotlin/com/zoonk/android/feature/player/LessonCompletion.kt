@@ -62,6 +62,7 @@ fun LessonCompletionView(
                             failures = completion.saveFailures,
                             textStyle = MaterialTheme.typography.bodyLarge,
                             onReport = onReportSaveFailure,
+                            firstFailureMessage = null,
                         )
                     }
 

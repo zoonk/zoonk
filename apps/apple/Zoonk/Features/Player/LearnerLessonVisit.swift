@@ -166,7 +166,8 @@ final class LearnerLessonVisit: LessonServices {
     let runStarted = runID == nil ? dependencies.runStarting(lessonID) : nil
     let api = api
 
-    let started = await write(for: session) { token in
+    let started = await write(for: session, invalidating: runID == nil ? [.allowance] : []) {
+      token in
       try await api.startLesson(
         id: lessonID, studySessionId: studySessionID, runId: runID, goalID: startsForGoalID,
         token: token)
@@ -528,6 +529,8 @@ final class LearnerLessonVisit: LessonServices {
     case .answerExplained(let stepKind, let verdict):
       UsageAnalytics.track(
         .answerExplained(lessonID: lessonID, stepKind: stepKind, verdict: verdict))
+    case .tutorOpened(let offered):
+      UsageAnalytics.track(.tutorOpened(lessonID: lessonID, offered: offered))
     case .hintAsked(let template, let number):
       UsageAnalytics.track(
         .activityHintAsked(lessonID: lessonID, template: template, number: number))

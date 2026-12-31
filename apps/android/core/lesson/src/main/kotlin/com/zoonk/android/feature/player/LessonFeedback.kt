@@ -26,6 +26,7 @@ import com.zoonk.android.feature.player.engine.practice
 import com.zoonk.android.feature.player.engine.shownStep
 import com.zoonk.android.feature.player.language.ExerciseContent
 import com.zoonk.android.feature.player.language.ReplyLine
+import com.zoonk.android.feature.player.language.Romanization
 import com.zoonk.android.feature.player.language.replyLines
 import com.zoonk.android.feature.player.language.toExercise
 import com.zoonk.android.feature.player.model.AnswerCorrection
@@ -169,6 +170,8 @@ sealed interface BarAnswer {
 private val SENTENCE_KINDS =
     setOf(StepKind.FillBlank, StepKind.Listening, StepKind.Reading, StepKind.Reply, StepKind.SpokenAnswer, StepKind.TypedAnswer)
 
+private val BUILT_KINDS = setOf(StepKind.Listening, StepKind.Reading, StepKind.Reply)
+
 private const val BLANK = "[BLANK]"
 
 /** The sentence as the learner left it: a filled blank's words alone say nothing of where they went. */
@@ -212,6 +215,29 @@ fun ShownVerdict.barAnswer(): BarAnswer? =
         result.isCorrect -> result.spelling?.let(BarAnswer::Text)
         else -> missAnswer()
     }
+
+/** Main's `getAnswerRomanization`: how the right answer sounds, for a learner who can't read its script yet. */
+internal fun ShownVerdict.answerRomanization(): String? {
+    val correct = result.correctAnswer ?: return null
+    if (step.kind == StepKind.Listening) return null
+    val exercise = (step.content as? StepContent.Language)?.exercise?.toExercise() ?: return null
+    return when (val content = exercise.content) {
+        is ExerciseContent.MultipleChoice -> {
+            content.content.options
+                .firstOrNull { it.text == correct }
+                ?.romanization
+        }
+
+        is ExerciseContent.FillBlank -> {
+            content.content.romanizations?.get(correct)
+        }
+
+        else -> {
+            exercise.sentence?.takeIf { it.sentence == correct }?.romanization
+                ?: exercise.word?.takeIf { it.word == correct }?.romanization
+        }
+    }
+}
 
 /** The corrections the answer doesn't already show in the learner's own sentence. */
 fun ShownVerdict.unplacedCorrections(): List<AnswerCorrection> =
@@ -324,7 +350,8 @@ private fun ShownVerdict.barReason(language: String): VerdictReasonText {
 private fun ShownVerdict.barFeedback(): String? {
     if (fixing) return null
     if (!result.checked) return result.feedback.takeIf { result.answerText == null }
-    if (step.kind == StepKind.Reply && result.isCorrect && result.correctAnswer != null) return null
+    // The note says what the learner just showed they know, or argues with another right line.
+    if (result.isCorrect && (step.isLanguageStep || step.kind == StepKind.SpokenAnswer)) return null
     return rightReason() ?: result.feedback
 }
 
@@ -385,7 +412,7 @@ fun resultNext(
 ): ResultNext =
     ResultNext(
         save = result.save,
-        willReturn = !result.isCorrect && !result.disputed && state.queue.drop(state.position + 1).contains(stepId),
+        willReturn = !result.disputed && state.queue.drop(state.position + 1).contains(stepId),
     )
 
 /**
@@ -419,12 +446,17 @@ fun LessonVerdict(
         SolutionVerdict(shown, comesBack, language, onExplain, explainFocus)
         return
     }
-    val answer = shown.barAnswer()
+    // The screen itself shows the line, with what went wrong marked in it.
+    val answer = shown.barAnswer().takeUnless { shown.step.content is StepContent.SpokenAnswer }
     val unchecked =
         when {
             result.checked || result.answerText == null || result.waitsForTeacher -> null
-            shown.step.kind == StepKind.Reply && result.correctAnswer != null -> null
+
+            // A line built from tiles shows the right one alone: the learner just goes on.
+            shown.step.kind in BUILT_KINDS && result.correctAnswer != null -> null
+
             result.correctAnswer == null -> stringResource(R.string.player_unchecked_updated)
+
             else -> stringResource(R.string.player_unchecked_already_checked)
         }
     val feedback = shown.barReason(language)
@@ -474,6 +506,7 @@ fun LessonVerdict(
 
             null -> {}
         }
+        if (answer != null && !revealed && result.correctAnswer != visibleAnswer) Romanization(shown.answerRomanization())
 
         if (listenAgain) VerdictReason(stringResource(R.string.player_listen_again))
         unchecked?.let { VerdictReason(it) }

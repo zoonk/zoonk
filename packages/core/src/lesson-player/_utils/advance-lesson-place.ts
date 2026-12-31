@@ -2,9 +2,9 @@ import { type Step } from "@zoonk/db";
 import { safeParseStepContent } from "../../library/steps/contract/step-contract";
 import { mergeLessonPlaces } from "../lesson-place";
 import { type LessonPlace } from "../lesson-place-contract";
-import { isAnswerableStep, isRetryStep } from "../lesson-run";
+import { canComeBack, isAnswerableStep } from "../lesson-run";
 
-type Screen = Pick<Step, "id" | "kind" | "content">;
+type Screen = Pick<Step, "id" | "kind" | "content"> & { targetLanguage: string | null };
 
 function fitsGuess(step: Screen | undefined, optionId: string | null) {
   const hook = step?.kind === "hook" && safeParseStepContent("hook", step.content).data;
@@ -32,7 +32,7 @@ function fitsExample(step: Screen | undefined, shown: number) {
 }
 
 function fitsView(place: Pick<LessonPlace, "draft" | "view" | "round">, step: Screen | undefined) {
-  if (!step || (place.round === 1 && !isRetryStep(step))) {
+  if (!step || (place.round === 1 && !canComeBack(step))) {
     return false;
   }
 

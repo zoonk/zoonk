@@ -469,6 +469,61 @@ describe(saveOutlineChapter, () => {
     ).resolves.toStrictEqual([0, 0]);
   });
 
+  it("closes a language chapter with the script's next reading lesson, then its own scene", async () => {
+    mockSearchTerms([uniqueWord()]);
+    mockDecision(null);
+
+    const course = await courseFixture({ outlineStatus: "running", targetLanguage: "ru" });
+    const closing = { ...outlineLesson("Closing", []), estimatedMinutes: 3 };
+
+    const save = async (position: number) => {
+      const word = uniqueWord();
+
+      const saved = await saveOutlineChapter({
+        chapter: outlineChapter({
+          lessons: [
+            outlineLesson(`Ask for a drink ${word}`, [`Order a drink ${word}`]),
+            { ...closing, reading: true, title: `Read a menu ${word}` },
+            { ...closing, scene: true, title: `Order and pay ${word}` },
+          ],
+          title: `At a café ${word}`,
+        }),
+        courseId: course.id,
+        goalSkills: [],
+        level: "beginner",
+        position,
+        provenance,
+        scope: { ...scope, targetLanguage: "ru" },
+        workflowRunId: randomUUID(),
+      });
+
+      const lessons = await db.query.lessons.findMany({
+        columns: { id: true, identityKey: true },
+        where: { id: { in: saved.lessonIds } },
+        with: { skills: { columns: { skillId: true } } },
+      });
+
+      const inOrder = saved.lessonIds.map((id) => lessons.find((lesson) => lesson.id === id));
+
+      return {
+        keys: inOrder.slice(1).map((lesson) => lesson?.identityKey),
+        practiced: inOrder.at(-1)?.skills,
+        scene: `scene:${saved.chapterId}`,
+        taught: inOrder[0]?.skills,
+      };
+    };
+
+    const second = await save(1);
+
+    expect(second.keys).toStrictEqual(["alphabet:ru-Cyrl:2", second.scene]);
+    expect(second.practiced).toStrictEqual(second.taught);
+
+    // Cyrillic is all taught by the fourth chapter.
+    const fifth = await save(4);
+
+    expect(fifth.keys).toStrictEqual([fifth.scene]);
+  });
+
   it("writes no search terms for a private course's chapter", async () => {
     const user = await userFixture();
 

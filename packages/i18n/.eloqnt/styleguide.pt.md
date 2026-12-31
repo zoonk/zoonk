@@ -65,7 +65,7 @@
 - “job” (a company's opening): “vaga”; who applies: “candidato”; “practice interview”: “entrevista de treino”, never “entrevista prática”, which is a hands-on one
 - A person's “own Zoonk plan”, beside a company's: “o próprio plano do Zoonk de cada pessoa”, never “plano de estudos”
 - “support ticket”: “chamado”; “change” (an edit to a company's page): “mudança”, not “alteração”; “role” (on a company's team): “função”, never “cargo”, which is a job
-- On a company's bill, “finished lesson”: “aula concluída”; “AI usage”: “uso de IA”; “billing month”: “mês de cobrança”
+- On a company's bill, “completed lesson”: “aula concluída”; “AI usage”: “uso de IA”; “billing month”: “mês de cobrança”
 
 ## Feature names and states
 

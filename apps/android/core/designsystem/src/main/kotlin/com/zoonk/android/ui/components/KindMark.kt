@@ -27,8 +27,7 @@ enum class LearnKind(
     /** lucide Swords, SF figure.fencing. */
     Challenge(R.drawable.ic_swords),
 
-    /** lucide MessagesSquare, SF bubble.left.and.bubble.right. */
-    Conversation(R.drawable.ic_forum),
+    Conversation(R.drawable.ic_mic),
 
     /** lucide PenLine, SF pencil.line. */
     Essay(R.drawable.ic_pencil_line),
@@ -36,7 +35,7 @@ enum class LearnKind(
     /** lucide BookOpen, SF book. */
     Lesson(R.drawable.ic_menu_book),
 
-    /** lucide Network, SF flowchart. */
+    /** lucide Network, SF point.3.connected.trianglepath.dotted. */
     MindMap(R.drawable.ic_lan),
 
     Mistakes(R.drawable.ic_note_alt),
@@ -65,6 +64,13 @@ val LearnKind.color: Color
             LearnKind.Conversation, LearnKind.Essay -> MaterialTheme.zoonk.kindConversation
             LearnKind.MindMap -> MaterialTheme.zoonk.kindMindMap
         }
+
+val ROW_PICTURE_SIZE = 32.dp
+
+@Composable
+fun RowPicture(content: @Composable () -> Unit) {
+    Box(Modifier.size(ROW_PICTURE_SIZE), contentAlignment = Alignment.Center) { content() }
+}
 
 /** Only where kinds sit side by side; a list of one kind shows each row's `StatusMark`. */
 @Composable

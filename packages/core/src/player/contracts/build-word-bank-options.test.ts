@@ -8,7 +8,7 @@ import {
   listTargetBankWords,
   listVoicedBankWords,
 } from "./build-word-bank-options";
-import { type SerializedStep } from "./prepare-lesson-data";
+import { type SerializedStep, readLineSounds } from "./prepare-lesson-data";
 import { type DistractorWord } from "./translation-options";
 
 type SerializedSentence = NonNullable<SerializedStep["sentence"]>;
@@ -58,21 +58,26 @@ function makeDistractorWord(overrides: Partial<DistractorWord> = {}): Distractor
   return { audioUrl: null, id: "distractor-1", romanization: null, word: "word", ...overrides };
 }
 
+const NO_WORDS = {
+  distractorWords: [],
+  lessonWords: [],
+  lineSounds: new Map<string, string>(),
+  sentenceWordMap: new Map(),
+};
+
 describe(buildWordBankOptions, () => {
   it("reading uses stored distractors only and removes phrases plus canonical collisions", () => {
-    const options = buildWordBankOptions(
-      makeStep(
+    const options = buildWordBankOptions({
+      ...NO_WORDS,
+      languages: LANGUAGES,
+      step: makeStep(
         "reading",
         makeSentence({
           distractors: ["Abend", "Guten", "Guten Tag", "Fenster"],
           sentence: "Guten Morgen, Anna!",
         }),
       ),
-      [],
-      [],
-      new Map(),
-      LANGUAGES,
-    );
+    });
 
     expect(anyOrder(options.map((option) => option.word))).toStrictEqual(
       anyOrder(["Guten", "Morgen,", "Anna!", "Abend", "Fenster"]),
@@ -80,16 +85,13 @@ describe(buildWordBankOptions, () => {
   });
 
   it("listening uses translation distractors and keeps metadata empty", () => {
-    const options = buildWordBankOptions(
-      makeStep(
-        "listening",
-        makeSentence({
-          sentence: "Guten Tag, Lara.",
-          translation: "Boa tarde, Lara.",
-          translationDistractors: ["Bom", "noite", "cedo demais"],
-        }),
-      ),
-      [
+    const options = buildWordBankOptions({
+      ...NO_WORDS,
+      distractorWords: [
+        makeDistractorWord({ audioUrl: "/audio/noite.mp3", romanization: "noite", word: "noite" }),
+      ],
+      languages: LANGUAGES,
+      lessonWords: [
         makeLessonWord({
           audioUrl: "/audio/bom.mp3",
           romanization: "bom",
@@ -97,10 +99,15 @@ describe(buildWordBankOptions, () => {
           word: "Bom",
         }),
       ],
-      [makeDistractorWord({ audioUrl: "/audio/noite.mp3", romanization: "noite", word: "noite" })],
-      new Map(),
-      LANGUAGES,
-    );
+      step: makeStep(
+        "listening",
+        makeSentence({
+          sentence: "Guten Tag, Lara.",
+          translation: "Boa tarde, Lara.",
+          translationDistractors: ["Bom", "noite", "cedo demais"],
+        }),
+      ),
+    });
 
     expect(anyOrder(options.map((option) => option.word))).toStrictEqual(
       anyOrder(["Boa", "tarde,", "Lara.", "Bom", "noite"]),
@@ -115,8 +122,10 @@ describe(buildWordBankOptions, () => {
   });
 
   it("splits a Japanese translation into phrases a learner can arrange", () => {
-    const options = buildWordBankOptions(
-      makeStep(
+    const options = buildWordBankOptions({
+      ...NO_WORDS,
+      languages: { language: "ja", targetLanguage: "en" },
+      step: makeStep(
         "listening",
         makeSentence({
           sentence: "I drink coffee every morning.",
@@ -124,15 +133,64 @@ describe(buildWordBankOptions, () => {
           translationDistractors: ["紅茶を", "飲みました"],
         }),
       ),
-      [],
-      [],
-      new Map(),
-      { language: "ja", targetLanguage: "en" },
-    );
+    });
 
     expect(anyOrder(options.map((option) => option.word))).toStrictEqual(
       anyOrder(["毎朝", "コーヒーを", "飲みます。", "紅茶を", "飲みました"]),
     );
+  });
+});
+
+describe("a tile's sound", () => {
+  it("is the one its lesson's lines have, not one the shared word got in another lesson", () => {
+    const line = { romanization: "yoroshiku onegaishimasu", sentence: "よろしく おねがいします" };
+    const shared = makeDistractorWord({ romanization: "Onegai shimasu", word: "おねがいします" });
+
+    const options = buildWordBankOptions({
+      ...NO_WORDS,
+      distractorWords: [shared],
+      languages: { language: "en", targetLanguage: "ja" },
+      lineSounds: readLineSounds([line]),
+      step: makeStep("reading", makeSentence(line)),
+    });
+
+    expect(anyOrder(options.map((option) => option.romanization))).toStrictEqual(
+      anyOrder(["yoroshiku", "onegaishimasu"]),
+    );
+  });
+
+  it("is the one its own line has when another line reads the same character another way", () => {
+    const other = { romanization: "Wǒ hái yào", sentence: "我 还 要" };
+    const line = { romanization: "Qǐng huán shū", sentence: "请 还 书" };
+
+    const sources = {
+      ...NO_WORDS,
+      languages: { language: "en", targetLanguage: "zh" },
+      lineSounds: readLineSounds([other, line]),
+    };
+
+    const bank = buildWordBankOptions({
+      ...sources,
+      step: makeStep("reading", makeSentence(line)),
+    });
+
+    const words = buildSentenceWordOptions({ ...sources, language: "zh", ...line });
+
+    expect(bank.find(({ word }) => word === "还")?.romanization).toBe("huán");
+    expect(words.map(({ romanization }) => romanization)).toStrictEqual(["Qǐng", "huán", "shū"]);
+  });
+
+  it("is each of its own when a line says a character two ways", () => {
+    const line = { romanization: "tā hái méi huán", sentence: "他 还 没 还" };
+
+    const words = buildSentenceWordOptions({ ...NO_WORDS, language: "zh", ...line });
+
+    expect(words.map(({ romanization }) => romanization)).toStrictEqual([
+      "tā",
+      "hái",
+      "méi",
+      "huán",
+    ]);
   });
 });
 
@@ -148,9 +206,10 @@ describe("word bank order", () => {
         id,
       };
 
-      const bank = buildWordBankOptions(step, [], [], new Map(), {
-        language: "en",
-        targetLanguage: "ja",
+      const bank = buildWordBankOptions({
+        ...NO_WORDS,
+        languages: { language: "en", targetLanguage: "ja" },
+        step,
       }).map((option) => option.word);
 
       const answer = bank.filter((word) => word !== "こんばんは");
@@ -167,11 +226,13 @@ describe("word bank order", () => {
 describe(buildSentenceWordOptions, () => {
   it("hydrates multi-word lesson entries token by token", () => {
     const options = buildSentenceWordOptions({
+      ...NO_WORDS,
       distractorWords: [],
       language: "ja",
       lessonWords: [
         makeLessonWord({ romanization: "ohayou gozaimasu", word: "おはよう ございます" }),
       ],
+      romanization: null,
       sentence: "おはよう ございます",
       sentenceWordMap: new Map(),
     });
@@ -184,6 +245,7 @@ describe(buildSentenceWordOptions, () => {
 
   it("keeps lesson-word translations when sentence metadata adds audio and romanization", () => {
     const options = buildSentenceWordOptions({
+      ...NO_WORDS,
       distractorWords: [],
       language: "ru",
       lessonWords: [
@@ -194,6 +256,7 @@ describe(buildSentenceWordOptions, () => {
           word: "Привет",
         }),
       ],
+      romanization: null,
       sentence: "Привет",
       sentenceWordMap: new Map([
         [
@@ -295,9 +358,11 @@ describe(listTargetBankWords, () => {
         makeDistractorWord({ audioUrl: `/audio/${index}.mp3`, id: String(index), word }),
       );
 
-      const options = buildWordBankOptions(step, [], saved, new Map(), {
-        language: "pt",
-        targetLanguage: language,
+      const options = buildWordBankOptions({
+        ...NO_WORDS,
+        distractorWords: saved,
+        languages: { language: "pt", targetLanguage: language },
+        step,
       });
 
       expect(anyOrder(options.map((option) => option.audioUrl))).toStrictEqual(
@@ -323,6 +388,7 @@ describe(buildFillBlankOptions, () => {
     };
 
     const options = buildFillBlankOptions({
+      ...NO_WORDS,
       distractorWords: [
         makeDistractorWord({
           audioUrl: "/audio/taberu.mp3",

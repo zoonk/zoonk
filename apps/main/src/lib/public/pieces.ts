@@ -29,7 +29,13 @@ const ABOVE_BUTTON = 640;
 /** A lesson told on a drawing, on a phone short enough to keep what came out near it. */
 const drawn = (screen: string) => ({ height: 704, screen });
 const stage = (screen: string) => ({ screen, through: LESSON_STAGE });
-const plan = (screen: string) => ({ screen });
+/** Learn's road and its next lesson down to its line, the height its scenes are laid out for. */
+const plan = (screen: string) => ({ screen, through: "[data-slot=cover-line] > *" });
+/** Learn under the road: its stage's few lessons, the next one first. */
+const stageLessons = (screen: string) => ({
+  part: "[data-slot=stage-heading], [data-slot=stage-lessons]",
+  screen,
+});
 
 /**
  * Screens from the studio's demo pages (`/demo/<screen>`).
@@ -58,7 +64,7 @@ export const SCREEN_PIECES = {
   lessonSketch: stage("lesson-sketch"),
   lessonSpeech: { screen: "lesson-speech", through: "[data-slot=interactive-step-layout]" },
   lessonSql: stage("lesson-sql"),
-  lessonStory: stage("lesson-story"),
+  lessonStory: { height: 670, screen: "lesson-story" },
   lessonTry: stage("lesson-try"),
   lessonWaves: drawn("lesson-waves"),
   lessonWordOfMouth: drawn("lesson-word-of-mouth"),
@@ -72,7 +78,7 @@ export const SCREEN_PIECES = {
   personCode: { screen: "person-code" },
   personInterests: { screen: "person-interests" },
   personJob: { screen: "person-job" },
-  personPage: { screen: "person-page" },
+  personPage: { screen: "person-page", through: "[data-slot=timeline-role]:nth-child(2)" },
   personProjects: { screen: "person-projects" },
   personSkill: { screen: "person-skill" },
   personSkills: { screen: "person-skills" },
@@ -85,12 +91,18 @@ export const SCREEN_PIECES = {
   planExam: plan("plan-exam-0"),
   planLanguage: plan("plan-language-learning"),
   planMaterial: plan("plan-material"),
-  planMistakes: plan("plan-mistakes"),
+  planMistakes: {
+    part: "[data-slot=stage-lessons], [data-slot=home-list]",
+    screen: "plan-mistakes",
+  },
   planMock: plan("plan-mock"),
-  planPath: plan("plan-path"),
-  planPhysics: plan("plan-learn-anything"),
-  planSchool: plan("plan-school-and-college"),
+  planPath: { screen: "plan-path" },
+  planReview: plan("plan-review"),
   reminders: { screen: "reminders" },
+  stageBusiness: stageLessons("plan-grow-your-business"),
+  stageCosts: stageLessons("plan-costs"),
+  stagePhysics: stageLessons("plan-learn-anything"),
+  stageSchool: stageLessons("plan-school-and-college"),
   testOut: { cut: ABOVE_BUTTON, screen: "test-out" },
   tutorAnother: { screen: "tutor-another" },
   tutorCustomers: { screen: "tutor-customers" },

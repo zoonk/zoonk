@@ -328,7 +328,6 @@ private fun Student(
         headline = { StudentName(student.name.full, number) },
         onClick = onOpen,
         leading = { Face(student.name.initials) },
-        leadingIsGlyph = false,
         supporting =
             if (student.alerts.isEmpty() && needs.isEmpty()) {
                 null

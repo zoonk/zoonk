@@ -28,7 +28,7 @@ import { readSavedPlan } from "./saved-plan";
 import { readActiveSubscription } from "./subscription";
 import { readUsageTotals } from "./usage-totals";
 
-function tagGoalDay(userId: string) {
+export function tagGoalDay(userId: string) {
   cacheTag(
     getAllowanceCacheTag(userId),
     getGoalsCacheTag(userId),
@@ -44,6 +44,16 @@ export async function readStudyZone(userId: string, goalId: string, timeZone?: s
   tagGoalDay(userId);
   const [goal, now] = await Promise.all([readAdmittedGoal(userId, goalId), getRequestInstant()]);
   return getStudyTimeZone({ goal, now, timeZone });
+}
+
+/** An owned goal as it's studied now: in the zone its days follow, at the request's instant. */
+export async function readStudiedGoal(goal: Goal, timeZone?: string) {
+  const [timezone, now] = await Promise.all([
+    readStudyZone(goal.userId, goal.id, timeZone),
+    getRequestInstant(),
+  ]);
+
+  return { goal: { ...goal, timezone }, now };
 }
 
 export async function readGoalPathContext(userId: string, goalId: string, timeZone: string) {
@@ -80,11 +90,9 @@ export async function readGoalPathContext(userId: string, goalId: string, timeZo
   return facts ? { facts, goal, isGuest: Boolean(session?.user.isAnonymous), now } : null;
 }
 
-function toAgendaContext(
-  userId: string,
-  goalId: string,
-  context: NonNullable<Awaited<ReturnType<typeof readGoalPathContext>>>,
-) {
+export type GoalPathContext = NonNullable<Awaited<ReturnType<typeof readGoalPathContext>>>;
+
+export function toAgendaContext(userId: string, goalId: string, context: GoalPathContext) {
   return {
     ...context,
     client: db,

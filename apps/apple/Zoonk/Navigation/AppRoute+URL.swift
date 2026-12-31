@@ -2,6 +2,7 @@ import Foundation
 
 enum AppLink: Equatable {
   case tab(AppTab)
+  case stage(Int)
   case route(AppRoute)
   case block(blockId: String)
   case sheet(AppSheet)
@@ -104,9 +105,14 @@ enum AppLink: Equatable {
     let paddedPath = path + Array(repeating: "", count: max(0, 3 - path.count))
 
     switch (path.count, paddedPath[0], paddedPath[1], paddedPath[2]) {
-    case (1, "today", _, _): return .tab(.today)
+    case (1, "learn", _, _), (1, "today", _, _):
+      if let id = value("stage").flatMap(Int.init), id > 0 { return .stage(id) }
+      return .tab(.learn)
+    case (1, "practice", _, _): return .tab(.practice)
     case (1, "plan", _, _):
-      return value("focus") == "choose" ? .sheet(.chooseFocus(goalId: value("goal"))) : .tab(.plan)
+      return value("focus") == "choose"
+        ? .sheet(.chooseFocus(goalId: value("goal")))
+        : .route(.stages(chapters: value("focus") == "chapters"))
     case (1, "buddy", _, _): return value("ask").map { .buddy(.new(ask: $0)) } ?? .tab(.buddy)
     case (1, "stats", _, _): return .route(.statistics())
     case (1, "courses", _, _): return .route(.catalog)
@@ -145,6 +151,8 @@ enum AppLink: Equatable {
       default: return nil
       }
     case (1, "speaking", _, _): return .route(.speaking)
+    case (2, "speaking", "exam", _): return .route(.speakingExam)
+    case (2, "speaking", "calls", _): return .route(.speakingCalls)
     case (2, "buddy", "earlier-questions", _): return .tab(.buddy)
     case (2, "buddy", "new", _): return .buddy(.new(ask: value("ask")))
     case (2, "buddy", let conversationId, _):

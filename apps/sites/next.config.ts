@@ -24,13 +24,21 @@ const ACCOUNT_PAGES = [
   "support",
 ];
 
-const accountRedirects = ["", `/:locale(${SUPPORTED_LOCALES.join("|")})`].flatMap((prefix) =>
+const localePrefixes = ["", `/:locale(${SUPPORTED_LOCALES.join("|")})`];
+
+const accountRedirects = localePrefixes.flatMap((prefix) =>
   ACCOUNT_PAGES.map((page) => ({
     destination: `${MAIN_URL}${prefix}/${page.replace(/\(.*\)/u, "")}`,
     permanent: false,
     source: `${prefix}/${page}`,
   })),
 );
+
+const movedPageRedirects = localePrefixes.map((prefix) => ({
+  destination: `${prefix}/learn`,
+  permanent: true,
+  source: `${prefix}/today`,
+}));
 
 /** What's new in each product is on its own page. */
 const newsRedirects = ["", `/:locale(${SUPPORTED_LOCALES.join("|")})`].map((prefix) => ({
@@ -59,7 +67,7 @@ const nextConfig: NextConfig = {
     serverActions: { bodySizeLimit: "4.5mb" },
   },
   pageExtensions: ["ts", "tsx"],
-  redirects: async () => [...accountRedirects, ...newsRedirects],
+  redirects: async () => [...accountRedirects, ...movedPageRedirects, ...newsRedirects],
 };
 
 const config = withSentryConfig(learner.withNextIntl(nextConfig), {

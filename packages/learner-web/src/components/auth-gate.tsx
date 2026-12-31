@@ -1,5 +1,5 @@
 import { hasSessionCookie } from "@zoonk/auth/cookies";
-import { getLearnerSession } from "@zoonk/core/users/get-session";
+import { getLearnerSession, needsSiteConsent } from "@zoonk/core/users/get-session";
 import { AccountAskMark } from "@zoonk/learn/_components/account-ask";
 import {
   Page,
@@ -12,22 +12,21 @@ import { LogInLink } from "@zoonk/learn/_components/subscribe-gate";
 import { TaskStopMessage } from "@zoonk/learn/_components/task-layout";
 import { TaskFrame } from "@zoonk/learn/shell/task-frame";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { buttonVariants } from "@zoonk/ui/components/button";
 import {
   Empty,
-  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
 } from "@zoonk/ui/components/empty";
+import { QUIET_ACTION_LINK_CLASS } from "@zoonk/ui/components/quiet-action";
 import { cn } from "@zoonk/ui/lib/utils";
-import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
-import { LockIcon, LogInIcon, UserPlusIcon } from "lucide-react";
+import { LockIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { getAppLocale } from "../i18n/locale";
-import { Link } from "../i18n/navigation";
+import { Link, getPathname } from "../i18n/navigation";
 import { type AppHref, getLoginPath } from "../lib/auth/login-href";
 import { LearnerProvider } from "./learn/learner-provider";
 import { LearnerDocumentLink } from "./learner-document-link";
@@ -38,11 +37,20 @@ type Gate = {
   login: string;
 };
 
-/** A guest is asked for an account; a browser whose session ended is told so, since its plan is still there. */
+/**
+ * A guest is asked for an account; a browser whose session ended is told so, since its plan is still
+ * there. Someone logged in who hasn't said yes to a company goes straight to where it's asked.
+ */
 async function readGate({ ended, next }: { ended?: boolean; next: AppHref }): Promise<Gate> {
   const session = await getLearnerSession();
   const locale = await getAppLocale();
   const login = getLoginPath({ locale, next });
+
+  if (!session && (await needsSiteConsent())) {
+    // Not through the login, which would swap this account for the one zoonk.com last logged in.
+    const query = new URLSearchParams({ next: getPathname({ href: next, locale }) });
+    redirect(`/api/site-login?${query.toString()}`);
+  }
 
   if (session?.user.isAnonymous) {
     return { kind: "account", login };
@@ -87,15 +95,7 @@ async function getGateWords(gate: Gate): Promise<{ description?: string; title: 
 const GATE_UNDER_BAR_CLASS =
   "lg:items-center lg:justify-center lg:text-center lg:*:data-[slot=empty-header]:items-center";
 
-async function GateMessage({
-  children,
-  className,
-  gate,
-}: {
-  children?: React.ReactNode;
-  className?: string;
-  gate: Gate;
-}) {
+async function GateMessage({ className, gate }: { className?: string; gate: Gate }) {
   const words = await getGateWords(gate);
 
   return (
@@ -110,61 +110,29 @@ async function GateMessage({
         </EmptyTitle>
         {words.description && <EmptyDescription>{words.description}</EmptyDescription>}
       </EmptyHeader>
-      {children && <EmptyContent>{children}</EmptyContent>}
     </Empty>
   );
 }
 
-/**
- * The gate inside a page's own content, such as a step of onboarding, with its links under it; as
- * the page's whole content (`bar`), its links are the bottom bar's.
- */
-export async function AuthGate({ bar, next }: { bar?: boolean; next: AppHref }) {
-  const t = await getExtracted();
+/** A gate that is a page's whole content under its title: what it says, and its ways in in the bar. */
+export async function AuthGate({ next }: { next: AppHref }) {
   const gate = await readGate({ next });
 
-  if (bar) {
-    return (
-      <>
-        <GateMessage className={cn("flex-1", GATE_UNDER_BAR_CLASS)} gate={gate} />
-        <GateBar gate={gate} />
-      </>
-    );
-  }
-
   return (
-    <GateMessage gate={gate}>
-      {gate.kind === "account" ? (
-        <div className="flex flex-wrap gap-2">
-          <PendingLink
-            className={buttonVariants()}
-            href={gate.login}
-            icon={<UserPlusIcon aria-hidden="true" />}
-          >
-            {t("Create a free account")}
-          </PendingLink>
-          <PendingLink className={buttonVariants({ variant: "ghost" })} href={gate.login}>
-            {t("Log in")}
-          </PendingLink>
-        </div>
-      ) : (
-        <div className="flex flex-wrap gap-2">
-          <PendingLink
-            className={buttonVariants()}
-            href={gate.login}
-            icon={<LogInIcon aria-hidden="true" />}
-          >
-            {t("Log in")}
-          </PendingLink>
-          {gate.kind === "login" && (
-            <Link className={buttonVariants({ variant: "outline" })} href="/start">
-              {t("Build my plan")}
-            </Link>
-          )}
-        </div>
-      )}
-    </GateMessage>
+    <>
+      <GateMessage className={cn("flex-1", GATE_UNDER_BAR_CLASS)} gate={gate} />
+      <GateBar gate={gate} />
+    </>
   );
+}
+
+/** `AuthGate` in two parts, for a frame that places its own bar, as onboarding's does. */
+export async function AuthGateWords({ next }: { next: AppHref }) {
+  return <GateMessage gate={await readGate({ next })} />;
+}
+
+export async function AuthGateBar({ next }: { next: AppHref }) {
+  return <GateBar gate={await readGate({ next })} />;
 }
 
 /** A task's gate, in the task's own frame: its ✕ leaves for the home page, as its not-found does. */
@@ -195,7 +163,7 @@ export function GatedPage({
   title,
 }: {
   children: React.ReactNode;
-  description: string;
+  description?: string;
   title: string;
 }) {
   return (
@@ -203,7 +171,7 @@ export function GatedPage({
       <PageHeader>
         <PageHeaderContent>
           <PageTitle>{title}</PageTitle>
-          <PageSubtitle>{description}</PageSubtitle>
+          {description && <PageSubtitle>{description}</PageSubtitle>}
         </PageHeaderContent>
       </PageHeader>
 
@@ -228,7 +196,7 @@ async function GateActions({ gate }: { gate: Gate }) {
   return (
     <BottomBarActions>
       {gate.kind === "login" && (
-        <Link className={buttonVariants({ size: "xl", variant: "outline" })} href="/start">
+        <Link className={QUIET_ACTION_LINK_CLASS} href="/start">
           {t("Build my plan")}
         </Link>
       )}
@@ -248,15 +216,17 @@ export async function AuthGatePage({
   next,
   title,
 }: {
-  description: string;
+  description?: string;
   ended?: boolean;
   next: AppHref;
   title: string;
 }) {
   const gate = await readGate({ ended, next });
+  const words = await getGateWords(gate);
 
   return (
-    <GatedPage description={description} title={title}>
+    // One line at most: the gate's own, or else the page's.
+    <GatedPage description={words.description ? undefined : description} title={title}>
       <GateMessage className={GATE_UNDER_BAR_CLASS} gate={gate} />
 
       <GateBar gate={gate} />

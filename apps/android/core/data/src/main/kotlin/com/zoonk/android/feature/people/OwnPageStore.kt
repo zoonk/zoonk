@@ -141,7 +141,7 @@ class OwnPageStore(
             explained = { it.pageOutcome() != PageOutcome.Failed },
         ) { session -> api.change(session, change) }
 
-    /** Their photo is their account's everywhere, and every other change can finish a step of Today's row. */
+    /** Their photo is their account's everywhere, and every other change can finish a step of Learn's row. */
     private fun PageChange.domains(): Set<DataDomain> =
         if (this is PageChange.Picture && projectId == null) {
             setOf(DataDomain.OwnPage, DataDomain.UserSession)
@@ -179,7 +179,7 @@ class OwnPageStore(
     suspend fun askForReview(): Boolean =
         cache.mutate(invalidating = setOf(DataDomain.OwnPage)) { api.askForReview(it) } is MutationResult.Done
 
-    /** Whether it was saved. Today stops offering it for good. */
+    /** Whether it was saved. Learn stops offering it for good. */
     suspend fun skipMission(): Boolean =
         cache.mutate(
             invalidating = setOf(DataDomain.OwnPage),

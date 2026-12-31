@@ -82,7 +82,6 @@ export function toPracticeBlock({
         quoted: false,
         skillId: skillId ?? "",
       })),
-    sayIt: null,
     trueFalseLabels: "trueFalse",
   };
 }

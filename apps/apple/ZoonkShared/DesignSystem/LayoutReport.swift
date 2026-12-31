@@ -4,6 +4,7 @@ import SwiftUI
 /// (`scripts/verify/alignment-table.mts` declares what each must hold).
 enum LayoutPiece: String {
   case listGroup = "list-group"
+  case stageList = "stage-list"
   case choiceList = "choice-list"
   case weekRings = "week-rings"
 }

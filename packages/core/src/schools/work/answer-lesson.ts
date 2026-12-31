@@ -5,7 +5,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { isFixedSince } from "../../content-fixes/fixed-since";
 import { checkSaved, toCheckResult } from "../../lesson-player/_utils/check-results";
-import { pickClosingAnswer } from "../../lesson-player/_utils/closing-answer";
+import { findSettlingAnswer } from "../../lesson-player/_utils/closing-answer";
 import {
   findFixedScreens,
   loadStepToCheck,
@@ -39,6 +39,7 @@ import {
 } from "./lesson-answers";
 import { playsInSchool } from "./plays-in-school";
 import { type AnswerToRecord } from "./record-answers";
+import { readSavedAnswer } from "./saved-answer";
 import { keepSituations, splitSituations } from "./situation-answers";
 import { toJson } from "./to-json";
 import { type WorkPlace } from "./work-place";
@@ -95,7 +96,7 @@ export async function loadScreen(stepId: string) {
   }
 
   const [loaded, fixed] = await Promise.all([
-    loadStepToCheck({ row, saved: null }),
+    loadStepToCheck({ covered: false, row, saved: null, userId: null }),
     findFixedScreens({ screens: [row], startedAt: row.generatedAt }),
   ]);
 
@@ -166,14 +167,16 @@ function isClosed({ earlier, input, receivedAt, verdict }: AnsweredScreen): bool
     return earlier.length === 0 || earlier.some((row) => row.answeredAt > receivedAt);
   }
 
-  const newest = earlier.toReversed();
-
   return (
     earlier.some((row) => !isScored(row) || row.answeredAt > receivedAt) ||
-    pickClosingAnswer({
-      answers: newest.map((row) => ({ id: row.id, isCorrect: row.verdict === "right" })),
-      isCorrect: verdict.checked ? verdict.isCorrect : undefined,
-    }) !== null
+    findSettlingAnswer(
+      earlier.map((row) => ({
+        answer: readSavedAnswer(row.answer).given,
+        id: row.id,
+        isCorrect: row.verdict === "right",
+      })),
+      verdict.checked ? verdict.isCorrect : undefined,
+    ) !== null
   );
 }
 
@@ -216,10 +219,7 @@ function keep(
       question: "",
     },
     round: Math.max(0, ...earlier.map((other) => other.round)) + 1,
-    skillId: getAnswerSkillId({
-      lessonSkillIds: row.lesson.skills.map((skill) => skill.skillId),
-      stepSkillId: row.skillId,
-    }),
+    skillId: getAnswerSkillId(row),
     submissionId: input.attemptId,
     verdict: decided,
     words,
@@ -345,6 +345,7 @@ export async function answerLessonTry({
   const verdict = await gradeLessonAnswer({
     answer,
     lesson: row.lesson,
+    listDecides: true,
     savedIsCorrect: saved && isScored(saved) ? saved.verdict === "right" : undefined,
     step,
     useModel: false,

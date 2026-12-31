@@ -38,7 +38,7 @@ struct ChallengeScreen: View {
         case .loading:
           PageLoading()
         case .failed(.notFound):
-          PracticeRedirect { hooks.navigate(.today) }
+          PracticeRedirect { hooks.navigate(.learn) }
         case .failed(let error):
           PracticeLoadFailureView(error: error) { Task { await read() } }
         case .loaded(let challenge):

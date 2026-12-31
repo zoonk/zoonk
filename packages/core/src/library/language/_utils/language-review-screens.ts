@@ -1,8 +1,8 @@
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
 import { writesNumberInDigits } from "@zoonk/ai/tasks/language/language-lesson-rules";
+import { type LanguageLessonPlace } from "@zoonk/ai/tasks/language/language-lesson-stage";
 import { getArrangeBankWords } from "../../../player/contracts/arrange-bank-words";
 import { parseStepContent } from "../../steps/contract/step-contract";
-import { buildLanguageActivities } from "./language-lesson-activities";
 import {
   type LanguageStepToSave,
   buildLanguageLessonSteps,
@@ -137,24 +137,16 @@ function toContentScreen(step: {
   };
 }
 
-type ReviewScreensParams = {
-  content: LanguageLessonContent;
-  learnerLanguage: string;
-  targetLanguage: string;
-};
+type ReviewScreensParams = { content: LanguageLessonContent; place: LanguageLessonPlace };
 
 /** Steps point at words and sentences by position here instead of stored ids. */
-function listScreenSteps({ content, learnerLanguage, targetLanguage }: ReviewScreensParams) {
-  const sentences = listLessonSentences(
-    content,
-    buildLanguageActivities({ content, targetLanguage }).conversation,
-  );
+function listScreenSteps({ content, place }: ReviewScreensParams) {
+  const sentences = listLessonSentences({ content, targetLanguage: place.targetLanguage });
 
   const steps = buildLanguageLessonSteps({
     content,
-    learnerLanguage,
+    place,
     sentenceIds: sentences.map((_, index) => String(index)),
-    targetLanguage,
     wordIds: content.words.map((_, index) => String(index)),
   });
 
@@ -175,7 +167,7 @@ function isTileSentence(step: LanguageStepToSave): boolean {
  */
 export function listLanguageReviewScreens(params: ReviewScreensParams): LanguageReviewScreen[] {
   return listStoredLanguageReviewScreens(
-    params.targetLanguage,
+    params.place.targetLanguage,
     listScreenSteps(params).map(({ sentence, step, word }) => ({
       content: step.content,
       kind: step.kind,

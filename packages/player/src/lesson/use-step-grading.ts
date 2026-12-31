@@ -7,6 +7,7 @@ import { useAnswerAttempts } from "@zoonk/learn/_utils/use-answer-attempts";
 import { settleWithin } from "@zoonk/utils/timeout";
 import { type Dispatch, useRef } from "react";
 import { fromServerCheck, fromSpokenGrade } from "./_utils/lesson-results";
+import { readMemoryHelp } from "./_utils/memory-help";
 import { type UngradedAnswers } from "./_utils/ungraded-answers";
 import { type LessonPlayerAction, type LessonPlayerState } from "./lesson-player-state";
 import { type LessonPlayerAdapters, type PlayableLibraryStep } from "./lesson-player-types";
@@ -197,7 +198,9 @@ export function useStepGrading(options: Grading) {
                 audio,
                 durationMs: spokenMs,
                 ...(measured && { micStartupMs }),
+                ...(state.openerIds.includes(stepId) && { runId: run.runId }),
                 stepId,
+                ...readMemoryHelp({ helped: state.helped, step }),
               })
             : null,
         ),

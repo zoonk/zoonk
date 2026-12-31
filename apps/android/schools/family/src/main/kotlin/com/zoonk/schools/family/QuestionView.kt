@@ -81,6 +81,7 @@ private val TAKES_WORDS =
     )
 
 /** One message as its person reads it, answers it and hears it, in their own language, which may be one the app doesn't speak. */
+@Suppress("MainActionInPage") // The page it tells of, under its words. A message has no one main action.
 @Composable
 internal fun QuestionView(
     message: SeeMessageOutput,

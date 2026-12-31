@@ -16,14 +16,14 @@ import { TaskActions } from "../../_components/task-layout";
 import { WritingWait } from "../../generation/writing-wait";
 import { TaskStudyBlockSkipMenu } from "../../session/study-block-skip-menu";
 import { TaskFrame, TaskMainButton } from "../../shell/task-frame";
-import { useTaskActivity } from "../exam-speaking/exam-speaking-labels";
-import { ExamTaskIntro } from "../exam-speaking/exam-task-intro";
+import { ExamTaskPreview } from "../exam-speaking/exam-task-preview";
 import { CallIntroFooter } from "./call-intro-footer";
 import { CallLimitActions } from "./call-limit-message";
 import { useRefusalCopy } from "./call-refusal-copy";
-import { CallTopics, Situation } from "./call-situation";
+import { AboutCall, type CallTopicChoices, Situation } from "./call-situation";
 import { CallGateNote } from "./challenge-call-gate";
 import { CallIntro } from "./conversation-intro";
+import { useSpeakingMockTitle } from "./conversation-labels";
 import { MinuteChips } from "./minute-chips";
 import { useCallLeave } from "./use-call-leave";
 import { type CallAudio, type TappedCallAudio, holdCallAudio } from "./use-call-microphone";
@@ -37,10 +37,11 @@ type Outcome =
   | { status: "ready" | "changed" | "cancelled" }
   | { status: "writing"; generationId: string };
 
-export type Preview = Pick<CallPage, "title" | "topics" | "intro"> &
-  Partial<Pick<CallPage, "activity" | "call" | "conversationId" | "previewId" | "plusRequired">>;
+export type Preview = Pick<CallPage, "intro" | "title"> &
+  Partial<Omit<CallPage, "activity" | "intro" | "title" | "topics">>;
 
 type PreviewProps = {
+  choices?: CallTopicChoices | null;
   page: Preview;
   source: CallSource;
   exitHref: string;
@@ -48,6 +49,7 @@ type PreviewProps = {
   prepare: (body: CallPreparation) => Promise<Outcome>;
   reread: (scenarioId?: string) => void;
   rereading: boolean;
+  resultHref: (conversationId: string) => string;
 };
 
 function PreviewActions({
@@ -102,14 +104,21 @@ function PreviewActions({
           disabled={choose && !draft.trim()}
           onClick={() => void preparing()}
         >
-          {t("Get the call ready")}
+          {t("Continue")}
         </TaskMainButton>
       </TaskActions>
     </>
   );
 }
 
-function usePreview({ onStart, page, prepare, reread, rereading, source }: PreviewProps) {
+function usePreview({
+  onStart,
+  page,
+  prepare,
+  reread,
+  rereading,
+  source,
+}: Omit<PreviewProps, "choices" | "exitHref" | "resultHref">) {
   const { call, intro } = page;
   const [minutes, setMinutes] = useState(call?.defaultMinutes ?? intro?.minutes ?? 0);
   const [draft, setDraft] = useState("");
@@ -220,21 +229,19 @@ function usePreview({ onStart, page, prepare, reread, rereading, source }: Previ
   };
 }
 
-function useTopics(page: Preview) {
-  const activity = useTaskActivity();
-
-  return page.activity
-    ? [activity({ activity: page.activity, name: page.topics[0] ?? page.title })]
-    : page.topics;
-}
-
-export function CallPreview(props: PreviewProps) {
-  const { source, exitHref, page } = props;
-  const { call, intro } = page;
-  const topics = useTopics(page);
+export function CallPreview({
+  choices = null,
+  exitHref,
+  page,
+  resultHref,
+  source,
+  ...props
+}: PreviewProps) {
+  const { call, intro, mock, speakingTask } = page;
+  const mockTitle = useSpeakingMockTitle();
   const noteId = useId();
   const t = useExtracted();
-  const preview = usePreview(props);
+  const preview = usePreview({ ...props, page, source });
 
   const {
     busy,
@@ -251,7 +258,8 @@ export function CallPreview(props: PreviewProps) {
     state,
   } = preview;
 
-  const title = choose ? t("Choose a situation") : page.title;
+  const name = mock ? mockTitle(mock) : page.title;
+  const title = choose ? t("What do you want to talk about?") : name;
 
   const menu = source.kind === "checkpoint" ? <TaskStudyBlockSkipMenu disabled={busy} /> : null;
 
@@ -278,37 +286,32 @@ export function CallPreview(props: PreviewProps) {
   const footer = <PreviewActions page={page} preview={preview} />;
   const note = <CallGateNote id={noteId} kind={source.kind} locked={preview.plus} />;
 
+  if (speakingTask) {
+    return (
+      <ExamTaskPreview
+        conversationId={page.conversationId}
+        exitHref={exitHref}
+        footer={footer}
+        intro={intro}
+        note={note}
+        resultHref={resultHref}
+        speakingTask={speakingTask}
+      />
+    );
+  }
+
   if (!intro) {
     return (
       <TaskFrame exitHref={exitHref} footer={footer} headerEnd={menu}>
         <h1 className="text-title text-balance">{title}</h1>
-        {choose && <Situation value={draft} onChange={changeDraft} />}
-        {(source.kind === "speakingMock" || source.kind === "examSpeaking") &&
-          topics.length > 0 && <CallTopics topics={topics} />}
-        {source.kind === "practice" && (
-          <p className="text-muted-foreground">
-            {t("A short voice call with an AI character, about this unit.")}
-          </p>
-        )}
+        {choose && <Situation choices={choices} onChange={changeDraft} value={draft} />}
+        <AboutCall kind={source.kind} mock={mock} />
         {note}
       </TaskFrame>
     );
   }
 
-  if (intro.examTask && page.conversationId) {
-    return (
-      <ExamTaskIntro
-        cardId={page.conversationId}
-        conversation={intro}
-        examTask={intro.examTask}
-        exitHref={exitHref}
-        footer={footer}
-        note={note}
-      />
-    );
-  }
-
-  const choices =
+  const lengths =
     call && isPractice && !paused && !limit
       ? [...call.minutes, ...call.plusMinutes].toSorted((first, second) => first - second)
       : [];
@@ -321,9 +324,9 @@ export function CallPreview(props: PreviewProps) {
       menu={menu}
       note={note}
       lengths={
-        choices.length > 0 ? (
+        lengths.length > 0 ? (
           <MinuteChips
-            choices={choices}
+            choices={lengths}
             controls={noteId}
             selected={minutes}
             onChange={changeMinutes}

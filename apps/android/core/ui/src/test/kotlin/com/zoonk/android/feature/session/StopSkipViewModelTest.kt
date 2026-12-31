@@ -6,8 +6,8 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.EventTracker
 import com.zoonk.android.data.FakeSession
-import com.zoonk.android.feature.today.FakeTodayApi
-import com.zoonk.android.feature.today.TodayStore
+import com.zoonk.android.feature.home.FakeLearnApi
+import com.zoonk.android.feature.home.LearnStore
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.StudyBlockCompletion
@@ -122,10 +122,10 @@ internal class HeldStopSkip(
     var held = CompletableDeferred<Unit>()
     val api = FakeGoalStopApi().apply { gate = held }
     private val cache = AppCache(sessions, scope)
-    val stops = GoalStopStore(api, cache, TodayStore(FakeTodayApi(emptyList()), cache, scope, { "UTC" })) { "UTC" }
+    val stops = GoalStopStore(api, cache, LearnStore(FakeLearnApi(emptyList()), cache, scope, { "UTC" })) { "UTC" }
     val model = StopSkipViewModel(stops, EventTracker {})
 
-    fun submit() = model.skip(STOP, StopKind.Lesson, StopSkipSurface.Today)
+    fun submit() = model.skip(STOP, StopKind.Lesson, StopSkipSurface.NextStop)
 
     fun fail() {
         api.skip = { throw ApiException(ApiError.Network) }
@@ -133,6 +133,6 @@ internal class HeldStopSkip(
     }
 
     companion object {
-        val STOP = StopRef(TODAY_GOAL, "practice")
+        val STOP = StopRef(LEARN_GOAL, "practice")
     }
 }

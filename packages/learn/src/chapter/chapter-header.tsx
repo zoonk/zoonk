@@ -77,7 +77,7 @@ export function ChapterBar() {
 
   return (
     <LearnPageBar
-      back={{ href: hrefs.back, label: hrefs.backLabel ?? t("Plan") }}
+      back={{ href: hrefs.back, label: hrefs.backLabel ?? t("Full plan") }}
       title={chapter.chapter.title}
     >
       <ContentFeedbackMenu

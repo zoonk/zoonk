@@ -12,6 +12,7 @@ import { brandPageKindTask } from "./brand-page-kind/task";
 import { brandSiteKindTask } from "./brand-site-kind/task";
 import { callGoodbyeTask } from "./call-goodbye/task";
 import { changeSchoolClassTask } from "./change-school-class/task";
+import { changesLineTask } from "./changes-line/task";
 import { changingFactsTask } from "./changing-facts/task";
 import { checkAcademyLinesTask } from "./check-academy-lines/task";
 import { checkBrandAddressTask } from "./check-brand-address/task";
@@ -90,6 +91,7 @@ import { languageLessonTipTask } from "./language-lesson-tip/task";
 import { languageLessonTask } from "./language-lesson/task";
 import { languageSentenceOrdersTask } from "./language-sentence-orders/task";
 import { lessonBriefTask } from "./lesson-brief/task";
+import { lessonCoversTask } from "./lesson-covers/task";
 import { lessonDiagramTask } from "./lesson-diagram/task";
 import { lessonFixTask } from "./lesson-fix/task";
 import { lessonIconTask } from "./lesson-icon/task";
@@ -152,6 +154,7 @@ import { reviewHeardLessonTask } from "./review-heard-lesson/task";
 import { reviewSchoolClassTask } from "./review-school-class/task";
 import { reviewWritingTaskTask } from "./review-writing-task/task";
 import { rewriteLessonLineTask } from "./rewrite-lesson-line/task";
+import { romanizeSpeechTask } from "./romanize-speech/task";
 import { sketchFeedbackTask } from "./sketch-feedback/task";
 import { skillGraphTask } from "./skill-graph/task";
 import { skillLessonOrderTask } from "./skill-lesson-order/task";
@@ -320,6 +323,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       writeDrawnLessonTask,
       writeToolLessonTask,
       skillLessonOrderTask,
+      lessonCoversTask,
       lessonSpecTask,
       pictureNeedTask,
       lessonWriterTask,
@@ -374,6 +378,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       sketchFeedbackTask,
       writingFeedbackTask,
       gradeReplyTask,
+      changesLineTask,
       gradeEssayTask,
       explainWrongAnswerTask,
       activityHintTask,
@@ -436,6 +441,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       checkClipEndingTask,
       checkClipReadingTask,
       matchClipReadingTask,
+      romanizeSpeechTask,
       conversationScenarioTask,
       speakingMockScenarioTask,
       examSpeakingCardTask,

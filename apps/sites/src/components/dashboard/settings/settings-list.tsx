@@ -64,7 +64,7 @@ export function SettingsList({
   return (
     <ListGroup>
       {rows.map(({ href, icon: Icon, label, value }) => (
-        <ListRowIconLink href={href} icon={<Icon />} key={href} title={label} value={value} />
+        <ListRowIconLink href={href} icon={<Icon />} key={href} title={label} trailing={value} />
       ))}
     </ListGroup>
   );

@@ -24,6 +24,7 @@ export async function TownFirstStep({ confirmed }: Pick<TownStart, "confirmed">)
       <h2 className="text-2xl font-semibold tracking-tight text-balance">
         {t("Sign for your town, then add your schools")}
       </h2>
+      {/* oxlint-disable-next-line zoonk/main-action-in-bar -- One card of the page. */}
       <LearnLink className={buttonVariants({ size: "xl" })} href={TOWN_AGREEMENT_PATH}>
         {t({
           description: "[button] Opens the agreement somebody signs for a town.",

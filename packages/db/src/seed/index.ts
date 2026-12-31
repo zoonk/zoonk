@@ -23,6 +23,7 @@ import { stockMarketCourse } from "./library/stock-market/stock-market-course";
 import { trainingCourses } from "./library/training-courses";
 import { SEEDED_COURSES_CREATED_AT, writeLibraryCourse } from "./library/write-course";
 import { writeCourseFollowers } from "./library/write-course-followers";
+import { writeLessonPictures } from "./library/write-lesson-pictures";
 
 export { writeSeedCompany } from "./company/write-company";
 export { type PastCheckpoint, type SeededPast } from "./learners/write-past-sessions";
@@ -54,9 +55,12 @@ export async function writeSeedLibrary(db: TransactionClient): Promise<Date> {
     await db.query.organizations.findFirst({ where: { slug: AI_ORG_SLUG } }),
   );
 
+  // Courses share pictures, so they all go before the courses, which are written side by side.
+  const pictureIds = await writeLessonPictures({ courses: LIBRARY_COURSES, db });
+
   await Promise.all(
     LIBRARY_COURSES.map((course) =>
-      writeLibraryCourse({ course, db, organizationId: organization.id }),
+      writeLibraryCourse({ course, db, organizationId: organization.id, pictureIds }),
     ),
   );
 
@@ -77,7 +81,8 @@ export async function writeSeedSchoolLibrary(
   db: TransactionClient,
 ): Promise<{ courseId: string; itemIds: string[]; lessonId: string; skillName: string }> {
   const { id } = foundRow(await db.query.organizations.findFirst({ where: { slug: AI_ORG_SLUG } }));
-  await writeLibraryCourse({ course: ratiosCourse, db, organizationId: id });
+  const pictureIds = await writeLessonPictures({ courses: [ratiosCourse], db });
+  await writeLibraryCourse({ course: ratiosCourse, db, organizationId: id, pictureIds });
 
   return {
     courseId: libraryIds.course(ratiosCourse.key, "en"),
@@ -93,9 +98,11 @@ export async function writeSeedTraining(
 ): Promise<Map<string, { courseId: string; lessonIds: string[] }>> {
   const { id } = foundRow(await db.query.organizations.findFirst({ where: { slug: AI_ORG_SLUG } }));
 
+  const pictureIds = await writeLessonPictures({ courses: trainingCourses, db });
+
   for (const course of trainingCourses) {
     // oxlint-disable-next-line no-await-in-loop -- A database has few connections, and the rest of the seed waits for them.
-    await writeLibraryCourse({ course, db, organizationId: id });
+    await writeLibraryCourse({ course, db, organizationId: id, pictureIds });
   }
 
   const written = trainingCourses.flatMap((course) =>

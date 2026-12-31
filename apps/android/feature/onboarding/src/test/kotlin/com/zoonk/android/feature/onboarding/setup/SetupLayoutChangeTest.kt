@@ -22,8 +22,8 @@ import com.zoonk.android.feature.onboarding.GOAL_ID
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.planOf
 import com.zoonk.android.feature.onboarding.setupView
-import com.zoonk.android.feature.plan.FakePlanApi
-import com.zoonk.android.feature.plan.PlanStore
+import com.zoonk.android.feature.stages.FakePlanApi
+import com.zoonk.android.feature.stages.PlanStore
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.testing.appString

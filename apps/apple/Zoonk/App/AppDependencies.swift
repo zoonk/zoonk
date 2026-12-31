@@ -34,7 +34,7 @@ struct AppDependencies {
   let studyRemindersStore: StudyRemindersStore
   let studySessionStore: StudySessionStore
   let subscriptionStore: AppStoreSubscriptionStore
-  let todayStore: TodayStore
+  let learnStore: LearnStore
   let tutorStore: TutorStore
   let voice: VoiceServices
   let readyLessonsStore: ReadyLessonsStore
@@ -105,11 +105,11 @@ struct AppDependencies {
     self.settingsStore = settingsStore
     playPreferences = PlayPreferences(settingsStore)
     let studyAPI = StudyAPI(clients: clients, moments: moments)
-    let todayStore = TodayStore(api: studyAPI, cache: cache)
-    self.todayStore = todayStore
+    let learnStore = LearnStore(api: studyAPI, cache: cache)
+    self.learnStore = learnStore
     onboardingMissionsStore = OnboardingMissionsStore(
-      api: OnboardingMissionsAPI(clients: clients), cache: cache, today: todayStore)
-    let studySessionStore = StudySessionStore(api: studyAPI, cache: cache, today: todayStore)
+      api: OnboardingMissionsAPI(clients: clients), cache: cache, home: learnStore)
+    let studySessionStore = StudySessionStore(api: studyAPI, cache: cache, home: learnStore)
     self.studySessionStore = studySessionStore
     let savedLessonsStore = SavedLessonsStore(
       api: SavedLessonsAPI(clients: clients, moments: moments), cache: cache)
@@ -122,7 +122,7 @@ struct AppDependencies {
       saveReadingScript: { await learnerSummaryStore.setReadingScript($0, language: $1) },
       blockFinished: { studySessionStore.finished($1) },
       runStarting: { savedLessonsStore.runStarting(lessonId: $0) },
-      startStop: { await todayStore.start($0) })
+      startStop: { await learnStore.start($0) })
     goalContentStore = GoalContentStore(api: GoalContentAPI(clients: clients), cache: cache)
     self.imageLoader = imageLoader
     imageLoader.token = { session.authenticatedSession?.bearerToken }
@@ -188,7 +188,7 @@ extension View {
       .environment(PushNotifications.shared)
       .environment(dependencies.studySessionStore)
       .environment(dependencies.subscriptionStore)
-      .environment(dependencies.todayStore)
+      .environment(dependencies.learnStore)
       .environment(dependencies.tutorStore)
       .environment(dependencies.voice)
       .environment(dependencies.readyLessonsStore)

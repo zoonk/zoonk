@@ -99,7 +99,7 @@ describe("plan links", () => {
     ]);
 
     mockSession(null);
-    const outline = { estimatedMinutes: 12, lessons: 3, stages: [{ lessons: 3 }] };
+    const outline = { estimatedMinutes: 12, lessons: 3, stages: [{ lessons: 2 }, { lessons: 1 }] };
 
     await expect(getPathLink(plan.id)).resolves.toMatchObject({ outline });
 
@@ -335,10 +335,8 @@ describe("plan links", () => {
     expect(link).toMatchObject({ outline: { goalKind: "exam", lessons: 3, subject: null } });
 
     expect(link.status === "ready" && link.outline.stages).toStrictEqual([
-      {
-        lessons: 3,
-        topics: [expect.objectContaining({ lessons: 2 }), expect.objectContaining({ lessons: 1 })],
-      },
+      { lessons: 2, topics: [expect.objectContaining({ lessons: 2 })] },
+      { lessons: 1, topics: [expect.objectContaining({ lessons: 1 })] },
     ]);
 
     expect(JSON.stringify(link)).not.toContain("Acme");

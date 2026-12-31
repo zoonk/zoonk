@@ -1,8 +1,8 @@
 import SwiftUI
 
 extension View {
-  /// The ask-the-buddy button after a task's main action: main's 44pt outline square with the
-  /// buddy's face, as tall as the action beside it, at every size.
+  /// The ask-the-buddy button after a task's main action: main's 44pt outline square, as tall as the
+  /// action beside it, at every size.
   func tutorAskIcon() -> some View {
     labelStyle(.iconOnly)
       .buttonStyle(.outline.icon)
@@ -27,16 +27,18 @@ struct TutorAskControl: View {
         "Ask \(name). \(name) can explain this another way.",
         tableName: "Tutor",
         comment:
-          "Accessible name of the button that opens the learner's buddy, after two misses on the same idea. The argument is the buddy's name."
+          "Accessible name of the button that opens the learner's buddy, once they look stuck on a lesson screen. The argument is the buddy's name."
       ) : ask
 
     Button(action: action) {
       Label {
         title
       } icon: {
-        LessonBuddyFace(cue: offers ? ActCue(id: 1, act: .glance) : nil)
+        // The buddy's face with no name beside it reads as a picture of somebody, not as a way to ask.
+        Image(systemName: "questionmark.bubble")
       }
     }
+    .buttonTone(offers ? .soft : .neutral)
     .accessibilityLabel(spoken ?? title)
     .accessibilityInputLabels([ask, spoken ?? title])
   }

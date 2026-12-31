@@ -19,6 +19,7 @@ private fun LessonPlayerState.startOver(id: String): LessonPlayerState {
         helped = helped - id,
         practiceWork = emptyMap(),
         rounds = rounds + (id to round(id) + 1),
+        selfCorrected = selfCorrected - id,
     )
 }
 
@@ -212,9 +213,11 @@ private fun LessonPlayerState.offerSelfCorrection(
 ): LessonPlayerState =
     copy(
         checkFailed = false,
-        firstVerdicts = firstVerdicts + (stepId to false),
+        firstVerdicts = if (stepId in firstVerdicts) firstVerdicts else firstVerdicts + (stepId to false),
         missedTry = result,
         phase = LessonPhase.Playing,
+        misses = missesAfter(counts = true, isCorrect = false, steps[stepId]),
+        selfCorrected = selfCorrected + stepId,
     )
 
 private fun LessonPlayerState.missesAfter(
@@ -222,8 +225,11 @@ private fun LessonPlayerState.missesAfter(
     isCorrect: Boolean,
     step: LessonStep?,
 ): List<Miss> {
-    if (!counts || step == null) return misses
-    return if (isCorrect) emptyList() else misses + Miss(step.id, step.skillId)
+    if (!counts || step == null || step.id in openerIds) return misses
+    if (isCorrect) return emptyList()
+
+    // A drawn board asks about several situations, each one a question of its own.
+    return misses + List(missedSituations(step.id) ?: 1) { Miss(step.id, step.skillId) }
 }
 
 fun LessonPlayerState.resolveCheck(
@@ -260,12 +266,15 @@ fun LessonPlayerState.resolveCheck(
     val isFirst = counts && stepId !in firstVerdicts
     val isMiss = counts && !result.isCorrect
 
-    if (isMiss && isFirst && quickCheck == null && step?.canSelfCorrect(answers[stepId]) == true) {
+    if (isMiss && stepId !in selfCorrected && quickCheck == null && step?.canSelfCorrect(answers[stepId]) == true) {
         return offerSelfCorrection(stepId, result)
     }
 
+    // Tiles put right in place were still missed. A child who only hears the question is done once it's right.
+    val wasMissed = isMiss || (stepId in selfCorrected && step?.isHeard != true)
     val willRetry =
-        isMiss && quickCheck == null && step != null && step.isRetryStep && stepId !in retried && stepId !in unavailableStepIds
+        wasMissed && quickCheck == null && comesBack(stepId) && stepId !in retried && stepId !in unavailableStepIds &&
+            step?.returnsAsAny(returnsAhead) != true
 
     return copy(
         checkFailed = false,
@@ -283,7 +292,8 @@ fun LessonPlayerState.resolveCheck(
 
 /**
  * "I said it right" took back a wrong spoken take: it counts neither way, as a take the server didn't score, so its first
- * verdict, its miss and the streak that miss ended go. Its result stays, disputed, for the screen to say "Not counted".
+ * verdict, its miss, the streak that miss ended and its return at the end go. Its result stays, disputed, for the screen to say
+ * "Not counted".
  */
 fun LessonPlayerState.uncountTake(stepId: String): LessonPlayerState {
     val result = results[stepId]?.takeUnless { it.disputed || it.isCorrect } ?: return this
@@ -291,6 +301,7 @@ fun LessonPlayerState.uncountTake(stepId: String): LessonPlayerState {
     return copy(
         firstVerdicts = if (firstVerdicts[stepId] == false) firstVerdicts - stepId else firstVerdicts,
         misses = if (missAt == -1) misses else misses.filterIndexed { index, _ -> index != missAt },
+        queue = queue.filterIndexed { index, id -> id != stepId || index <= position || queue.indexOf(id) == index },
         results = results + (stepId to result.copy(disputed = true)),
     )
 }

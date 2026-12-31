@@ -9,7 +9,7 @@ import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { expect, test } from "./fixtures";
 import { ANSWERED, createMappedGoal } from "./onboarding-fixtures";
 import { LESSON_QUESTION, openAs } from "./study-flow";
-import { createStudySet, findTodayStart } from "./study-set";
+import { createStudySet, findLearnStart } from "./study-set";
 
 function isFeedbackSend(request: Request) {
   return request.method() === "POST" && new URL(request.url()).pathname === "/v1/feedback";
@@ -211,14 +211,14 @@ test.describe("Presses made before the page hydrates", () => {
     expect(saves).toHaveLength(1);
   });
 
-  test("Enter on Today's Start opens its lesson", async ({ browser }) => {
+  test("Enter on Learn's Start opens its lesson", async ({ browser }) => {
     const { lesson, user } = await createStudySet();
     const page = await openAs(browser, user);
     const release = await holdScripts(page);
 
-    await page.goto("/today", { waitUntil: "domcontentloaded" });
+    await page.goto("/learn", { waitUntil: "domcontentloaded" });
 
-    await expect(findTodayStart(page)).toBeVisible();
+    await expect(findLearnStart(page)).toBeVisible();
 
     await page.keyboard.press("Enter");
 

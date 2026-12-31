@@ -3,7 +3,7 @@
 import { useHearMissions } from "@zoonk/learn/missions/mission-done-context";
 import { type NextLevel } from "@zoonk/learn/session/story/story-next-level";
 import { useRouter } from "../../i18n/navigation";
-import { changePlanAction, continueNextLevelAction } from "../../plan/journey-actions";
+import { changePlanAction, continueNextLevelAction } from "../../plan/plan-actions";
 import { noteAppWrite } from "../http/app-write-ledger";
 import { answerHere, openingHere } from "./tap-answer";
 
@@ -22,7 +22,7 @@ async function accept(
 
 /**
  * Goes on from a finished goal: its next level is a new goal, and a language's is the same goal with
- * a higher aim. Either opens on Today. Resolves to false only for a failure to show.
+ * a higher aim. Either opens on Learn. Resolves to false only for a failure to show.
  */
 export function useAcceptNextLevel() {
   const router = useRouter();
@@ -36,7 +36,7 @@ export function useAcceptNextLevel() {
     }
 
     if (answered.answer) {
-      router.push("/today");
+      router.push("/learn");
       router.refresh();
     }
 

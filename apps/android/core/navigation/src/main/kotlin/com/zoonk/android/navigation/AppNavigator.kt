@@ -136,7 +136,7 @@ class AppNavigator(
 
     /**
      * Back, as the system's back does: the top task, else the tab's top page, else from another
-     * tab's root to Today, whose root leaves the app. False when there's nothing left to go back to.
+     * tab's root to Learn, whose root leaves the app. False when there's nothing left to go back to.
      */
     fun back(): Boolean {
         val stack = currentStack
@@ -144,7 +144,7 @@ class AppNavigator(
         when {
             tasks.isNotEmpty() -> tasks.removeAt(tasks.lastIndex)
             stack.size > 1 -> stack.removeAt(stack.lastIndex)
-            selectedTab != AppTab.Today -> leaveFor(AppTab.Today)
+            selectedTab != AppTab.Learn -> leaveFor(AppTab.Learn)
             else -> return false
         }
 
@@ -206,11 +206,16 @@ class AppNavigator(
      */
     fun activeGoalChanged() {
         AppTab.entries.filter { it != selectedTab }.forEach { tab -> popTo(stack(tab), size = 1) }
+        if (currentStack.any { it is AppRoute.Stage }) {
+            popTo(currentStack, size = 1)
+            leaveFor(AppTab.Learn)
+            return
+        }
         earlierGoalTab.value = selectedTab
     }
 
     private fun leaveFor(tab: AppTab) {
-        if (tab != selectedTab && selectedTab == earlierGoalTab.value) {
+        if (tab != selectedTab && (selectedTab == earlierGoalTab.value || currentStack.last() is AppRoute.Stage)) {
             popTo(currentStack, size = 1)
             earlierGoalTab.value = null
         }
@@ -224,7 +229,7 @@ class AppNavigator(
         push(currentStack, route)
     }
 
-    /** A page already open is gone back to, and shown at the place [route] asks for, such as Speaking at a task. */
+    /** A page already open is gone back to, and shown at the place [route] asks for, such as a profile at its skills. */
     private fun push(
         stack: NavBackStack<NavKey>,
         route: AppRoute,
@@ -254,16 +259,16 @@ class AppNavigator(
 fun rememberAppNavigator(): AppNavigator {
     val context = LocalContext.current
     val language by rememberUpdatedState(LocalConfiguration.current.locales[0].language)
-    val today = rememberNavBackStack(AppTab.Today.root)
-    val plan = rememberNavBackStack(AppTab.Plan.root)
+    val learn = rememberNavBackStack(AppTab.Learn.root)
+    val practice = rememberNavBackStack(AppTab.Practice.root)
     val buddy = rememberNavBackStack(AppTab.Buddy.root)
     val tasks = rememberNavBackStack()
-    val selected = rememberSaveable { mutableStateOf(AppTab.Today) }
+    val selected = rememberSaveable { mutableStateOf(AppTab.Learn) }
     val earlierGoalTab = rememberSaveable { mutableStateOf<AppTab?>(null) }
 
-    return remember(today, plan, buddy, tasks, selected, earlierGoalTab, context) {
+    return remember(learn, practice, buddy, tasks, selected, earlierGoalTab, context) {
         AppNavigator(
-            stacks = mapOf(AppTab.Today to today, AppTab.Plan to plan, AppTab.Buddy to buddy),
+            stacks = mapOf(AppTab.Learn to learn, AppTab.Practice to practice, AppTab.Buddy to buddy),
             selected = selected,
             tasks = tasks,
             earlierGoalTab = earlierGoalTab,
@@ -272,13 +277,12 @@ fun rememberAppNavigator(): AppNavigator {
     }
 }
 
-/** What the shell's display shows: Today's stack, the selected tab's above it, then the tasks. */
+/** What the shell's display shows: Learn's stack, the selected tab's above it, then the tasks. */
 @Composable
 fun AppNavigator.rememberEntries(entryProvider: (NavKey) -> NavEntry<NavKey>): List<NavEntry<NavKey>> =
     rememberShellEntries(AppTab.entries, selectedTab, ::stack, tasks, entryProvider)
 
 private fun AppRoute.isSamePage(other: AppRoute): Boolean =
     this == other ||
-        (this is AppRoute.Speaking && other is AppRoute.Speaking) ||
         (this is AppRoute.Person && other is AppRoute.Person && username == other.username) ||
         (this is AppRoute.Essay && other is AppRoute.Essay && blockId == other.blockId)

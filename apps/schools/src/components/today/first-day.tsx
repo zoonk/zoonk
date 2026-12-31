@@ -43,6 +43,7 @@ function NextJob({ action, href, icon: Icon, label }: Job) {
         <Icon aria-hidden="true" className="size-6 shrink-0" />
         <h2 className="text-section">{label}</h2>
       </div>
+      {/* oxlint-disable-next-line zoonk/main-action-in-bar -- One card of the page. */}
       <LearnLink className={buttonVariants({ size: "lg" })} href={href}>
         {action}
       </LearnLink>

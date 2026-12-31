@@ -31,7 +31,7 @@ describe(getSentReply, () => {
         result: RIGHT,
         step,
       }),
-    ).toBe("grazie solo andata");
+    ).toStrictEqual({ romanization: null, text: "grazie solo andata" });
   });
 
   it("writes the lesson's own reply as the lesson writes it", () => {
@@ -43,6 +43,6 @@ describe(getSentReply, () => {
         result: RIGHT,
         step,
       }),
-    ).toBe("Solo andata, grazie.");
+    ).toStrictEqual({ romanization: null, text: "Solo andata, grazie." });
   });
 });

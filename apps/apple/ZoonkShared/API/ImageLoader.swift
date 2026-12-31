@@ -10,6 +10,21 @@ final class ImageLoader {
 
   private static let memoryLimit = 64 * 1024 * 1024
 
+  let lessonPictures = NSCache<NSString, LessonPicture>()
+  private var preparing: [String: Task<LessonPicture?, Never>] = [:]
+
+  func loadLessonPicture(_ address: String) async {
+    let key = address as NSString
+    guard lessonPictures.object(forKey: key) == nil, let url = URL(string: address),
+      let original = await image(for: url, token: nil)
+    else { return }
+    let task = preparing[address] ?? Task.detached { LessonPicture(original) }
+    preparing[address] = task
+    if let picture = await task.value {
+      lessonPictures.setObject(picture, forKey: key, cost: original.decodedBytes * 2)
+    }
+    preparing[address] = nil
+  }
   /// The session a private picture is read with, once the app has one.
   var token: () -> String? = { nil }
 
@@ -23,6 +38,7 @@ final class ImageLoader {
     self.fetch = fetch
     filesURL = apiBaseURL.appending(path: "v1/files")
     cache.totalCostLimit = Self.memoryLimit
+    lessonPictures.totalCostLimit = Self.memoryLimit / 4
   }
 
   /// The session is only ever sent to the API's own origin, never to a public image host.

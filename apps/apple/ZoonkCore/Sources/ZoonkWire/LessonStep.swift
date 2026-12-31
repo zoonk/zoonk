@@ -21,8 +21,8 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
   public var kind: LessonStepKind { content.kind }
 
   private enum CodingKeys: String, CodingKey {
-    case baseMap, citation, codeLanguage, content, exercise, id, image, imagePending, kind,
-      listening, marks
+    case baseMap, citation, codeLanguage, content, exercise, fromMemory, id, image, imagePending,
+      kind, listening, marks
     case offersSolution, optionPictures, picture, pictureWaitStartedAt, position,
       roundedAnswer, score
     case skillId, voice, wordHints
@@ -113,8 +113,11 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
       try Self.requireReadable(typed.visual)
       content = .typedAnswer(typed)
     case "spokenAnswer":
+      var spoken = try container.decode(SpokenAnswerContent.self, forKey: .content)
+      spoken.fromMemory = try container.decodeIfPresent(
+        SpokenAnswerContent.FromMemory.self, forKey: .fromMemory)
       content = .spokenAnswer(
-        try container.decode(SpokenAnswerContent.self, forKey: .content),
+        spoken,
         listening: try container.decodeIfKnown(LanguageExercise.self, forKey: .listening))
     case "activity":
       var activity = try container.decode(ActivityStepContent.self, forKey: .content)
@@ -193,6 +196,7 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
     case .typedAnswer(let value): try container.encode(value, forKey: .content)
     case .spokenAnswer(let value, let listening):
       try container.encode(value, forKey: .content)
+      try container.encodeIfPresent(value.fromMemory, forKey: .fromMemory)
       try container.encode(listening, forKey: .listening)
     case .activity(let value):
       try container.encode(value, forKey: .content)
@@ -753,6 +757,17 @@ public struct TypedAnswerContent: Codable, Hashable, Sendable {
 }
 
 public struct SpokenAnswerContent: Codable, Hashable, Sendable {
+  /// The line's tiles, for a learner who can't say it now.
+  public struct FromMemory: Codable, Hashable, Sendable {
+    public let tiles: [LanguageExercise.WordOption]
+  }
+
+  private enum CodingKeys: String, CodingKey {
+    case language, prompt, targetText, romanization, translation
+  }
+
+  /// The learner has met the whole line: it stays covered until they ask to see it.
+  public var fromMemory: FromMemory?
   public let language: String
   public let prompt: String
   public let targetText: String
@@ -792,6 +807,8 @@ public struct LanguageExercise: Codable, Hashable, Sendable {
       public let isCorrect: Bool
       public let text: String
       public let feedback: String
+      /// How the text is read, for a learner who can't read its script yet.
+      public let romanization: String?
     }
 
     public struct Picture: Codable, Hashable, Sendable {
@@ -886,15 +903,28 @@ public struct LanguageExercise: Codable, Hashable, Sendable {
   }
 
   public let id: String
-  public let kind: LessonStepKind
+  public private(set) var kind: LessonStepKind
   public let content: Content
   public let sentence: Sentence?
   public let word: Word?
-  public let wordBankOptions: [WordOption]
+  public private(set) var wordBankOptions: [WordOption]
   public let sentenceWordOptions: [WordOption]
-  public let readingPromptWords: [ReadingPromptWord]
+  public private(set) var readingPromptWords: [ReadingPromptWord]
   public let fillBlankOptions: [WordOption]
   public let translationOptions: [TranslationOption]
   public let vocabularyOptions: [Word]
   public let matchColumnsRightItems: [String]
+
+  /// The same line built from tiles: what a learner who can't talk answers when it's from memory.
+  /// Its meaning is one plain text, since a word that opened its translation would answer for them.
+  public func building(_ memory: SpokenAnswerContent.FromMemory) -> LanguageExercise {
+    var exercise = self
+    exercise.kind = .reading
+    exercise.wordBankOptions = memory.tiles
+    exercise.readingPromptWords =
+      sentence.map {
+        [ReadingPromptWord(word: $0.translation, translation: nil)]
+      } ?? []
+    return exercise
+  }
 }

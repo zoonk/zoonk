@@ -24,8 +24,6 @@ import com.zoonk.android.feature.goalcontent.GoalContentStore
 import com.zoonk.android.feature.language.ReadingScriptStore
 import com.zoonk.android.feature.onboarding.PickedFile
 import com.zoonk.android.feature.onboarding.WriteOutcome
-import com.zoonk.android.feature.player.engine.LessonAction
-import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.PlayableLesson
@@ -149,7 +147,7 @@ class LessonPlayerViewModel(
             if (e.status != 409 || e.code != "SETUP_REQUIRED") throw e
             if (runId == null) {
                 val goalId = startsForGoalId ?: activeGoalId()
-                openElsewhere.send(startVisit, goalId?.let { AppRoute.GoalSetup(it) } ?: AppRoute.Today)
+                openElsewhere.send(startVisit, goalId?.let { AppRoute.GoalSetup(it) } ?: AppRoute.Learn)
             }
             null
         }
@@ -181,7 +179,11 @@ class LessonPlayerViewModel(
         session: AuthenticatedSession,
         stepId: String,
         recording: VoiceRecording,
-    ) = store.api.speak(session, stepId, recording, studySessionId)
+        usedHelp: Boolean?,
+        openedRunId: UUID?,
+    ) = store.api.speak(session, stepId, recording, studySessionId, usedHelp, openedRunId)
+
+    override fun onOpenerAnswered(stepId: String) = store.openerAnswered(lessonId, stepId)
 
     override suspend fun sendSketch(
         session: AuthenticatedSession,
@@ -246,7 +248,7 @@ class LessonPlayerViewModel(
         if (sessions.current != owner || visit.number != started) return false
         when (result) {
             is MutationResult.Done -> {
-                val route = (result.value as? StopStart.Open)?.route ?: AppRoute.Today
+                val route = (result.value as? StopStart.Open)?.route ?: AppRoute.Learn
                 if (route is AppRoute.Lesson && route.lessonId == lessonId && route.sessionId != null) {
                     studySessionId = route.sessionId
                     return true
@@ -255,7 +257,7 @@ class LessonPlayerViewModel(
             }
 
             is MutationResult.Failed -> {
-                dispatch(LessonAction.RunRefused(LessonRefusal.Failed))
+                failStart()
             }
 
             MutationResult.Obsolete -> {

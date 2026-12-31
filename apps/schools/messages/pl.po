@@ -10789,7 +10789,7 @@ msgstr "rocznie, do {day}"
 #: src/components/settings/contract-view.tsx
 msgctxt "xcWsw2"
 msgid "{count, plural, one {# day} other {# days}}"
-msgstr "{count, plural, one {# dzień} few {# dni} many {# dni} other {# dni}}"
+msgstr "{count, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}"
 
 #. Under how many days a school's trial still has, and its last day.
 #: src/components/settings/contract-view.tsx
@@ -10858,6 +10858,16 @@ msgctxt "6dqYnF"
 msgid "Invoices"
 msgstr "Faktury"
 
+#: src/components/settings/crest-field.tsx
+msgctxt "iWjB4g"
+msgid "That picture is too small to look sharp. Choose a larger one."
+msgstr "Ten obraz jest za mały, żeby był wyraźny. Wybierz większy."
+
+#: src/components/settings/crest-field.tsx
+msgctxt "G2pojt"
+msgid "We couldn’t open that picture. Try a PNG or JPEG."
+msgstr "Nie udało się otworzyć tego obrazu. Spróbuj pliku PNG lub JPEG."
+
 #. Replaces a school's crest.
 #: src/components/settings/crest-field.tsx
 msgctxt "NWyXzo"
@@ -10881,16 +10891,6 @@ msgctxt "gnPmty"
 msgid "That picture is over 4 MB. Choose a smaller one."
 msgstr "Ten obraz ma ponad 4 MB. Wybierz mniejszy."
 
-#: src/components/settings/crest-field.tsx
-msgctxt "iWjB4g"
-msgid "That picture is too small to look sharp. Choose a larger one."
-msgstr "Ten obraz jest za mały, żeby był wyraźny. Wybierz większy."
-
-#: src/components/settings/crest-field.tsx
-msgctxt "G2pojt"
-msgid "We couldn’t open that picture. Try a PNG or JPEG."
-msgstr "Nie udało się otworzyć tego obrazu. Spróbuj pliku PNG lub JPEG."
-
 #: src/components/settings/helper-settings.tsx
 msgctxt "h4fm4a"
 msgid "Move {name} up"
@@ -10910,7 +10910,7 @@ msgstr "Gdzie jest ta osoba"
 #: src/components/settings/helper-settings.tsx
 msgctxt "eN3B1l"
 msgid "{count, plural, one {# minute} other {# minutes}}"
-msgstr "{count, plural, one {# min} few {# min} many {# min} other {# min}}"
+msgstr "{count, plural, one {# minuta} few {# minuty} many {# minut} other {# minuty}}"
 
 #: src/components/settings/helper-settings.tsx
 msgctxt "2RHYWa"

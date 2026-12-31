@@ -36,11 +36,11 @@ import com.zoonk.api.models.PlacementLength
 import com.zoonk.api.models.PlanLink
 import com.zoonk.api.models.PlanLinkStartInput
 import com.zoonk.api.models.ReleaseConfirmedSetupInput
+import com.zoonk.api.models.ResearchUploadRequest
 import com.zoonk.api.models.Source
 import com.zoonk.api.models.SourceReadStatus
 import com.zoonk.api.models.StartMaterial
 import com.zoonk.api.models.StartMaterialInput
-import com.zoonk.api.models.TodayUploadRequest
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -82,7 +82,7 @@ fun draftGuide(
             .joinToString(",") { (key, state) -> """{"key":"$key","state":"$state"}""" }
     val lessonState = if (preparationMinutes == null) "ready" else "writing"
     return """{"aboutYouQuestions":0,"firstGoal":true,"goalAnswers":[],""" +
-        """"lesson":{"preparationMinutes":$preparationMinutes,"state":"$lessonState","title":null},""" +
+        """"lesson":{"hold":null,"preparationMinutes":$preparationMinutes,"state":"$lessonState","title":null},""" +
         """"planQuestions":2,"questionsLater":false,"steps":[$shown],"testMinutes":null}"""
 }
 
@@ -122,7 +122,7 @@ internal fun goalCreated(): GoalCreateResponse =
 const val UPLOAD_ID = "8c1d2e3f-4a5b-4c6d-9e7f-8a9b0c1d2e3f"
 
 /** With [unreadable], the ask came back because nothing could be read in the upload of that title. */
-fun uploadAskOf(unreadable: String? = null): TodayUploadRequest =
+fun uploadAskOf(unreadable: String? = null): ResearchUploadRequest =
     ApiJson.decodeFromString(
         """
         {"examDocument":"notice","goalId":"$GOAL_ID","goalKind":"exam","language":"pt","reason":"noOfficialSource",
@@ -136,7 +136,7 @@ const val EXAM_GOAL_ID = "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e"
 fun uploadAllowance(left: Int): AllowanceResponse =
     ApiJson.decodeFromString(
         """
-        {"tier":"free","activeGoals":{"limit":1,"used":0},"examPrep":{"includesMockExams":false},"generatedLessons":null,
+        {"tier":"free","activeGoals":{"limit":1,"used":0},"examPrep":{"includesMockExams":false},"generatedLessons":null,"unfinishedLesson":null,
           "resets":{"day":"2026-10-29T00:00:00Z"},
           "items":[{"kind":"upload","dailyLimit":3,"fairUseDailyLimit":null,"remaining":$left,"totalLimit":null,
             "usedToday":${3 - left},"usedTotal":${3 - left},"availableAt":null,"rollingLimit":null,"usedLast30Days":${3 - left}}]}

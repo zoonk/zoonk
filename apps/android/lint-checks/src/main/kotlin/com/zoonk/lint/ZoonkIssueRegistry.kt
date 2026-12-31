@@ -16,6 +16,7 @@ class ZoonkIssueRegistry : IssueRegistry() {
             ImplicitLocaleFormatDetector.ISSUE,
             InlineContentAlternateTextDetector.ISSUE,
             LoudOtherActionDetector.ISSUE,
+            MainActionInPageDetector.ISSUE,
             MaterialComponentDetector.BUTTON,
             MaterialComponentDetector.TEXT_FIELD,
             MaterialComponentDetector.LIST_ITEM,

@@ -131,7 +131,7 @@ describe("what a web capture says the page is", () => {
     assert.deepEqual(kind("main", "/pt/courses/law"), { marketing: true, specimen: false });
     assert.deepEqual(kind("main", "/pricing"), { marketing: true, specimen: false });
     assert.deepEqual(kind("blog", "/2026/zoonk-2"), { marketing: true, specimen: false });
-    assert.deepEqual(kind("main", "/today"), { marketing: false, specimen: false });
+    assert.deepEqual(kind("main", "/learn"), { marketing: false, specimen: false });
     assert.deepEqual(kind("schools", "/pt/features", true), { marketing: true, specimen: false });
     assert.deepEqual(kind("schools", "/today"), { marketing: false, specimen: false });
     assert.deepEqual(kind("admin", "/"), { marketing: false, specimen: false });

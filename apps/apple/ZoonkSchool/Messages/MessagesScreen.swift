@@ -31,11 +31,8 @@ struct MessagesScreen: View {
           } icon: {
             Image(systemName: "bubble")
           }
-        } description: {
-          EmptyView()
-        } actions: {
-          StartWriting()
         }
+        .bottomBar { StartWriting() }
         .lonePage()
         .barTitleAfterHero(title)
       case .failed: PageNotRead(store.talks).barTitleAfterHero(title)

@@ -6,13 +6,14 @@ import { getStrugglePauseMs } from "../_utils/lesson-struggle";
 
 const ACTIVITY_EVENTS = ["keydown", "pointerdown", "scroll", "touchstart", "wheel"] as const;
 
-export function useStrugglePause(step: ExplainingStep): boolean {
+/** Nothing pressed, scrolled or typed on a teaching screen for long past its reading time. */
+export function useStrugglePause(step: ExplainingStep | null): boolean {
   const [isStuck, setIsStuck] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const delay = getStrugglePauseMs(step);
+  const delay = step && getStrugglePauseMs(step);
 
   useEffect(() => {
-    if (isStuck) {
+    if (isStuck || delay === null) {
       return;
     }
 

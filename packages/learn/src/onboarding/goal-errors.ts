@@ -5,12 +5,11 @@ import {
   type CapWords,
   type LimitText,
   toCapWords,
-  useLimitText,
+  useLimitSentence,
   useLiveWords,
 } from "../_components/comes-back-words";
 import { type LimitWords } from "../_components/help-limit-notice";
 import { received } from "../_components/live-limit";
-import { useOffersSubscription } from "../learn-context";
 import {
   type GoalLimit,
   type StartUnderstandingOutcome,
@@ -40,7 +39,6 @@ function useNewGoalTitles() {
 export function useGoalLimitWords() {
   const t = useExtracted("goalErrors");
   const newGoals = useNewGoalTitles();
-  const offered = useOffersSubscription();
 
   return ({ availableAt = null, reason, receivedAt }: GoalLimit): CapWords => {
     const rolling = { availableAt, period: "rolling30Days", receivedAt, tier: "free" } as const;
@@ -48,9 +46,7 @@ export function useGoalLimitWords() {
     switch (reason) {
       case "activeGoals":
         return {
-          line: offered
-            ? t("Pause one in your Plan, or subscribe to study more at once.")
-            : t("Pause one in your Plan to start another."),
+          line: t("Pause a goal in its full plan to start another."),
           title: t("That’s all the goals you can study at once"),
         };
       case "dailyExplanations":
@@ -138,7 +134,9 @@ export function useGoalLimitGateWords(limit: GoalLimit | null): LimitWords {
   return useLiveWords(limit ? words(limit) : null);
 }
 
-export function useGoalLimitText(limit: GoalLimit | null) {
-  const words = useGoalLimitWords();
-  return useLimitText(limit ? words(limit) : null);
+/** The same words as one line, over the buttons that are its way on. */
+export function useGoalLimitText(limit: GoalLimit | null): { hidden: boolean; text: string } {
+  const sentence = useLimitSentence();
+  const words = useGoalLimitGateWords(limit);
+  return { hidden: words.provisional === true, text: sentence(words) };
 }

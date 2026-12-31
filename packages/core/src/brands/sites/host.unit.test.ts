@@ -14,6 +14,11 @@ describe(siteAddress, () => {
       hostname: "learn.cedar.example",
       slug: null,
     });
+
+    expect(siteAddress("learn.zoonk.com")).toStrictEqual({
+      hostname: "learn.zoonk.com",
+      slug: null,
+    });
   });
 
   it.each([
@@ -24,7 +29,11 @@ describe(siteAddress, () => {
     "new.zoonk.app",
     "a.b.zoonk.app",
     "zoonk.app",
+    "zoonk.com",
+    "www.zoonk.com",
     "api.zoonk.com",
+    "a.b.zoonk.com",
+    "learn.zoonk.dev",
     "127.0.0.1",
     "127.1",
     "[::1]",

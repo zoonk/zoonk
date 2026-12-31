@@ -65,8 +65,8 @@ import com.zoonk.android.ui.components.LoadFailureRetry
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.QUICK_EXPLANATION_MINUTES
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.ShimmerText
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.listRowDescription
@@ -201,13 +201,13 @@ private fun explainExits(navigator: AppNavigator) =
         }
     }
 
-/** Main's: a learner with a plan goes back to Today; one without starts a goal. */
+/** Main's: a learner with a plan goes back to Learn; one without starts a goal. */
 private fun finish(
     explanation: Explanation,
     navigator: AppNavigator,
 ) {
     navigator.closeTask()
-    if (explanation.hasStudyGoal) navigator.showRoot(AppTab.Today) else navigator.open(AppRoute.StartGoal())
+    if (explanation.hasStudyGoal) navigator.showRoot(AppTab.Learn) else navigator.open(AppRoute.StartGoal())
 }
 
 /** Only fills the words in: reading them waits for the learner's tap there. */
@@ -460,14 +460,14 @@ internal fun ExplainEnding(
             }
 
             if (!saving && explanation.recap.isNotEmpty()) {
-                Column(Modifier.padding(top = SECTION_GAP), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    SectionHeader(
-                        pluralStringResource(
-                            R.plurals.explain_recap,
-                            explanation.recap.size,
-                            formatNumber(explanation.recap.size.toDouble(), locale),
-                        ),
-                    )
+                PageSection(
+                    pluralStringResource(
+                        R.plurals.explain_recap,
+                        explanation.recap.size,
+                        formatNumber(explanation.recap.size.toDouble(), locale),
+                    ),
+                    Modifier.padding(top = SECTION_GAP),
+                ) {
                     Column {
                         explanation.recap.forEachIndexed { index, sentence ->
                             if (index > 0) HorizontalDivider()
@@ -486,8 +486,11 @@ internal fun ExplainEnding(
         },
         next = {
             if (!saving) {
-                Column(Modifier.padding(top = SECTION_GAP), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    SectionHeader(stringResource(R.string.explain_go_further))
+                PageSection(
+                    stringResource(R.string.explain_go_further),
+                    Modifier.padding(top = SECTION_GAP),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
                     DeeperRow(explanation, navigator)
                     explanation.goFurther.questions.forEach { question ->
                         GoFurtherRow(R.drawable.ic_help, question, quickExplanationLabel()) { startGoal(question, navigator) }

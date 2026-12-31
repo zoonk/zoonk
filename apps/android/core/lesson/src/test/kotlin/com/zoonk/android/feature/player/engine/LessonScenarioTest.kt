@@ -42,14 +42,24 @@ class LessonScenarioTest(
     private val written: JsonObject,
 ) {
     /** The API's screens are named by UUID, the web's test screens by a word. */
-    private val names = written.list("steps").associate { it.jsonObject.text("id")!!.let { name -> uuid(name) to name } }
+    private val names =
+        (written.openers() + written.list("steps")).associate {
+            it.jsonObject.text("id")!!.let { name ->
+                uuid(name) to name
+            }
+        }
     private val scenario = written.withUuids().jsonObject
 
     @Test
     fun playsAsOnTheWeb() {
-        val screens = scenario.list("steps").map { ApiJson.decodeFromJsonElement(PlayableLibraryStep.serializer(), it).toLessonStep() }
+        val read = { step: JsonElement -> ApiJson.decodeFromJsonElement(PlayableLibraryStep.serializer(), step).toLessonStep() }
+        val screens = scenario.list("steps").map(read)
+        val openers = scenario.openers().map(read)
         val map = listOf(MAP).filter { scenario.flag("hasMap") }
-        val states = mutableListOf<LessonPlayerState?>(LessonPlayerState.initial("lesson", screens + map, now = 0))
+        val states =
+            mutableListOf<LessonPlayerState?>(
+                LessonPlayerState.initial("lesson", screens + map, now = 0, openers, scenario.text("targetLanguage")),
+            )
         val expected = mutableListOf(written.getValue("opens").jsonObject.toMap())
         compare("as the lesson opens", expected.first(), states.first()!!)
 
@@ -70,7 +80,7 @@ class LessonScenarioTest(
             val next = states[from]?.play(move.getValue("action").jsonObject)
             val restarts = written.list("moves")[index].jsonObject["restarted"]
             if (next != null && restarts != null) {
-                val restarted = screens.map(LessonStep::id).filter { next.round(it) != states[from]!!.round(it) }
+                val restarted = (openers + screens).map(LessonStep::id).filter { next.round(it) != states[from]!!.round(it) }
                 val moment = "restarted by move ${index + 1}, ${move.getValue("action").jsonObject.text("type")}"
                 assertEquals(moment, restarts.plain(), restarted.named())
             }
@@ -267,7 +277,7 @@ class LessonScenarioTest(
             "shownAnswer" to step?.let { inView.answers[it.id]?.written() },
             "shownResult" to step?.let { inView.results[it.id]?.shown() },
             "skippedWritingStepIds" to skippedWritingStepIds,
-            "struggleOffer" to screen.struggleOffer?.id,
+            "isStruggling" to screen.isStruggling,
             "tryAgain" to (missedTry != null),
             "unavailableStepIds" to unavailableStepIds.filterNot(queue::contains),
         )
@@ -335,6 +345,8 @@ class LessonScenarioTest(
         private fun JsonObject.flag(key: String) = getValue(key).jsonPrimitive.booleanOrNull!!
 
         private fun JsonObject.list(key: String) = getValue(key).jsonArray
+
+        private fun JsonObject.openers() = (this["openers"] as? JsonArray).orEmpty()
 
         private fun JsonElement.ids() = jsonArray.map { it.jsonPrimitive.content }
 

@@ -54,7 +54,7 @@ async function createLearner() {
 
   await Promise.all([
     planItemFixture({ chapterId: chapter.id, planId: plan.id, position: 0, skillId: now.id }),
-    planItemFixture({ lessons: 12, planId: plan.id, position: 2, skillId: far.id }),
+    planItemFixture({ lessons: 12, planId: plan.id, position: 2, skillId: far.id, stageId: 2 }),
   ]);
 
   return { far, user };
@@ -79,18 +79,25 @@ async function stubOutline(page: Page) {
 }
 
 test.describe("Far topics", () => {
-  test("the prefetched plan opens the chosen subject with its own topics", async ({ browser }) => {
+  test("a module shows only its stages, then opens its page with its own topics", async ({
+    browser,
+  }) => {
     const { far, user } = await createLearner();
     const page = await openAs(browser, user);
-
-    const prefetched = Promise.all([
-      waitForFullPrefetch(page, "/plan/charts"),
-      waitForFullPrefetch(page, "/plan/inference"),
-    ]);
-
     await page.goto("/plan");
+
+    const stages = page.getByRole("list", { name: "Stages" });
     const inference = page.getByRole("link", { name: /^Inference\b/u });
     await expectHydrated(inference);
+
+    await expect(stages).toContainText("Reading charts");
+
+    const prefetched = waitForFullPrefetch(page, "/plan/inference");
+    await inference.click();
+
+    await expect(stages).not.toContainText("Reading charts");
+    await expect(stages).toContainText(far.name);
+
     await prefetched;
 
     await instant(page, async () => {

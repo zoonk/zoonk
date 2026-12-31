@@ -10858,6 +10858,16 @@ msgctxt "6dqYnF"
 msgid "Invoices"
 msgstr "Fatture"
 
+#: src/components/settings/crest-field.tsx
+msgctxt "iWjB4g"
+msgid "That picture is too small to look sharp. Choose a larger one."
+msgstr "Questa immagine è troppo piccola per risultare nitida. Scegline una più grande."
+
+#: src/components/settings/crest-field.tsx
+msgctxt "G2pojt"
+msgid "We couldn’t open that picture. Try a PNG or JPEG."
+msgstr "Non siamo riusciti ad aprire l’immagine. Prova con un PNG o un JPEG."
+
 #. Replaces a school's crest.
 #: src/components/settings/crest-field.tsx
 msgctxt "NWyXzo"
@@ -10880,16 +10890,6 @@ msgstr "Rimuovi"
 msgctxt "gnPmty"
 msgid "That picture is over 4 MB. Choose a smaller one."
 msgstr "Questa immagine supera i 4 MB. Scegline una più piccola."
-
-#: src/components/settings/crest-field.tsx
-msgctxt "iWjB4g"
-msgid "That picture is too small to look sharp. Choose a larger one."
-msgstr "Questa immagine è troppo piccola per risultare nitida. Scegline una più grande."
-
-#: src/components/settings/crest-field.tsx
-msgctxt "G2pojt"
-msgid "We couldn’t open that picture. Try a PNG or JPEG."
-msgstr "Non siamo riusciti ad aprire l’immagine. Prova con un PNG o un JPEG."
 
 #: src/components/settings/helper-settings.tsx
 msgctxt "h4fm4a"

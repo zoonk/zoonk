@@ -244,7 +244,7 @@
   }
 
   /* Five short ones share a line, or the last of each question takes one of its own. */
-  &:has(li:nth-child(5)) li {
+  &[data-many] li {
     min-width: 29mm;
   }
 }
@@ -1027,7 +1027,7 @@
     letter-spacing: 0.4mm;
   }
 
-  li:has(dl) {
+  li[data-steps] {
     flex-wrap: wrap;
     align-content: space-between;
     row-gap: 0;

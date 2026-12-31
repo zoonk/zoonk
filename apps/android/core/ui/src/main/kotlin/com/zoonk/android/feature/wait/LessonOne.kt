@@ -25,13 +25,17 @@ import com.zoonk.android.feature.onboarding.setup.PollStatus
 import com.zoonk.android.feature.onboarding.setup.refreshed
 import com.zoonk.android.feature.onboarding.setup.rememberPoll
 import com.zoonk.android.feature.onboarding.setup.status
+import com.zoonk.android.ui.components.Limit
+import com.zoonk.android.ui.components.limitLifted
+import com.zoonk.android.ui.components.reached
 import com.zoonk.api.models.OnboardingFirstLesson
 import com.zoonk.api.models.PathOnboarding
 
-/** Lesson 1 as a goal's wait offers it, and [stop] once the run or the reads after it stopped. */
+/** Lesson 1 as a goal's wait offers it, [stop] once the run or the reads after it stopped, and the [limit] that holds it. */
 class LessonOne(
     val lesson: GenerationFirstLesson?,
     val stop: WaitStop?,
+    val limit: Limit.Reached?,
 )
 
 /**
@@ -55,17 +59,25 @@ fun rememberLessonOne(
     val lesson = run.firstLesson.takeUnless { pending }.withRead(saved, view?.generationId, run.id)
     val over = run.ended || run.status == GenerationRun.Status.Ready || run.isStopped
     val writing = lesson == null || !(lesson.ready || lesson.done || lesson.stopped)
-    val active = view != null && (pending || (over && writing))
+    val hold =
+        view
+            ?.guide
+            ?.lesson
+            ?.hold
+            ?.limit
+            ?.reached()
+    val limit = hold.takeUnless { limitLifted(it) }
+    val active = view != null && (pending || (over && writing && limit == null))
     val poll =
         rememberPoll(active, key = "${run.id ?: view?.generationId}:$unread", readsAtOnce = true) {
             val asked = unread
             onboarding.refreshed().also { if (it) readFor = asked }
         }
     val lost = WaitStop(GenerationFailure.Connection, poll::restart).takeIf { poll.status(active) == PollStatus.Failed }
-    return LessonOne(lesson, lost ?: run.stop(onRetry))
+    return LessonOne(lesson, lost ?: run.stop(onRetry), limit)
 }
 
-/** Lesson 1 of a goal set up elsewhere, as Today and a tried lesson's ending wait on it: they follow its run themselves. */
+/** Lesson 1 of a goal set up elsewhere, as Learn and a tried lesson's ending wait on it: they follow its run themselves. */
 @Composable
 fun rememberFollowedLessonOne(
     store: OnboardingStore,

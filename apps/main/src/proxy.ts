@@ -66,7 +66,7 @@ export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const { isExplicit, response } = localize(request);
 
-  // The cookie is only a routing hint; Today checks the session itself.
+  // The cookie is only a routing hint; Learn checks the session itself.
   if (HOME_PATH.test(request.nextUrl.pathname) && hasSessionCookie(request.cookies)) {
     const resolvedUrl = new URL(
       response.headers.get("location") ??
@@ -75,7 +75,7 @@ export default async function proxy(request: NextRequest) {
     );
 
     const prefix = resolvedUrl.pathname.replace(/\/$/u, "");
-    resolvedUrl.pathname = `${!isExplicit && prefix === DEFAULT_PREFIX ? "" : prefix}/today`;
+    resolvedUrl.pathname = `${!isExplicit && prefix === DEFAULT_PREFIX ? "" : prefix}/learn`;
     return NextResponse.redirect(resolvedUrl);
   }
 

@@ -27,6 +27,7 @@ import {
   type LessonPlayerRoutes,
   type LessonRunAnswers,
   type LessonViewer,
+  type PlayableLibraryStep,
 } from "./lesson-player-types";
 import { type LessonTutorConfig } from "./tutor/lesson-tutor-context";
 import { useAbandonTracking } from "./use-abandon-tracking";
@@ -47,6 +48,8 @@ export type LessonPlayerProviderProps = {
   leftHanded?: boolean;
   lesson: LessonPlayerLessonInput;
   linkComponent: PlayerLinkComponent;
+  /** Screens of earlier lessons that bring the learner's due words back before this one's first. */
+  openers?: readonly PlayableLibraryStep[];
   /** Screens the learner's progress needs no answer to, such as a turn they moved past unchecked. */
   optionalStepIds?: readonly string[];
   outline?: boolean;
@@ -70,6 +73,7 @@ function noTracking() {
 const NO_SLOTS: LessonPlayerSlots = {};
 const NO_ANSWERS: LessonRunAnswers = [];
 const NO_STEP_IDS: readonly string[] = [];
+const NO_OPENERS: readonly PlayableLibraryStep[] = [];
 const NO_SCRIPT_CHOICES: ScriptChoice[] = [];
 
 export function LessonPlayerProvider({
@@ -80,6 +84,7 @@ export function LessonPlayerProvider({
   leftHanded,
   lesson,
   linkComponent,
+  openers = NO_OPENERS,
   optionalStepIds = NO_STEP_IDS,
   outline = false,
   place,
@@ -96,8 +101,13 @@ export function LessonPlayerProvider({
 }: LessonPlayerProviderProps) {
   const [state, dispatch] = useReducer(
     lessonPlayerReducer,
-    { firstAnswer, lesson, optionalStepIds, place, resume },
+    { firstAnswer, lesson, openers, optionalStepIds, place, resume },
     createStartingState,
+  );
+
+  const played = useMemo(
+    () => ({ ...lesson, steps: [...openers, ...lesson.steps] }),
+    [lesson, openers],
   );
 
   const readingScript = lesson.readingScript ?? null;
@@ -107,7 +117,7 @@ export function LessonPlayerProvider({
   // in place, so the learner stays where they are.
   if (shownScript !== readingScript) {
     setShownScript(readingScript);
-    dispatch({ steps: lesson.steps, type: "stepsRewritten" });
+    dispatch({ steps: played.steps, type: "stepsRewritten" });
   }
 
   const exampleLines = useExampleLines({ adapters, steps: lesson.steps });
@@ -116,7 +126,7 @@ export function LessonPlayerProvider({
   const { actions, reopen, replayPlaces, restoreUngraded, submitRetry } = useLessonPlayerActions({
     adapters,
     dispatch,
-    lesson,
+    lesson: played,
     state,
     track,
     viewer,

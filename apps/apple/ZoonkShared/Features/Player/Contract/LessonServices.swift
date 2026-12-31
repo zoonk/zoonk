@@ -132,6 +132,8 @@ enum LessonEvent {
   /// practice done again.
   case answered(LessonStep, opens: Bool, repeats: Bool)
   case answerExplained(stepKind: String, verdict: String)
+  /// `offered`: the learner looked stuck, so the button offered help.
+  case tutorOpened(offered: Bool)
   case hintAsked(template: String, number: Int)
   case hintShown(template: String, number: Int)
   case matchedAfterHint(template: String)

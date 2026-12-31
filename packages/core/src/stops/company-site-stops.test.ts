@@ -146,7 +146,7 @@ const REACHED: Record<Exclude<GoalStop["kind"], "practice">, () => Promise<Reach
 
     await Promise.all([
       subscriptionFixture({ referenceId: fixture.user.id }),
-      settleBefore({ fixture, position: 2 }),
+      settleBefore({ fixture, position: 4 }),
       db
         .update(tables.chapters)
         .set({ targetLanguage: "es" })
@@ -155,7 +155,7 @@ const REACHED: Record<Exclude<GoalStop["kind"], "practice">, () => Promise<Reach
         ),
     ]);
 
-    return { fixture, stopKey: `checkpoint:lesson:${pick(fixture.items, 0).lessonId}` };
+    return { fixture, stopKey: `checkpoint:lesson:${pick(fixture.items, 2).lessonId}` };
   },
   essay: async () => {
     const studied = FIRST_LONG_TASK + 3;
@@ -264,7 +264,7 @@ const REACHED: Record<Exclude<GoalStop["kind"], "practice">, () => Promise<Reach
   trickster: async () => {
     const { fight, fixture } = await reachedStageEnd();
     await settleBefore({ fixture, position: fight.position });
-    return { fixture, stopKey: `boss:${fight.stage}` };
+    return { fixture, stopKey: `boss:${fight.stageId}` };
   },
 };
 

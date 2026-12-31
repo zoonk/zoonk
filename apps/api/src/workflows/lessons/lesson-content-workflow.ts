@@ -11,12 +11,14 @@ import { type ContentAnalytics } from "../_shared/content-analytics";
 import { deliverCourseContent } from "../_shared/course-content-notification";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
 import { repeatUntil } from "../_shared/repeat-until";
-import { claimRunToken } from "../_shared/run-token";
+import { claimRunToken, startOnce } from "../_shared/run-token";
 import { holdLesson, payLesson } from "../brands/pay-lesson";
 import { lessonCheckWorkflow } from "../quality/lesson-check-workflow";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
+import { waitForLessonBefore, writeLessonAfter } from "./chapter-order";
 import { drawAndWriteLesson } from "./draw-lesson";
 import { type LessonContentResult, getLessonContentHookToken } from "./lesson-content-result";
+import { startGoalCovers } from "./lesson-covers-workflow";
 import { drawMarkedLesson, markAndDraw } from "./mark-and-draw";
 import { readLessonData } from "./read-lesson-data";
 import { readLessonLaws } from "./read-lesson-laws";
@@ -167,10 +169,23 @@ async function writeFromBrief({
   return drawn ?? writeToolLesson(making);
 }
 
+function orderIn(input: LessonContentInput) {
+  return {
+    input,
+    startLesson: (lesson: Pick<LessonContentInput, "lessonId" | "wait">) =>
+      startOnce(
+        lessonContentWorkflow,
+        [{ analytics: input.analytics, ...lesson }],
+        getLessonContentHookToken(lesson.lessonId),
+      ),
+  };
+}
+
 async function planAndWrite({ input, workflowRunId }: LessonRun): Promise<LessonWriteOutcome> {
   const { analytics, lessonId, remedial, wait } = input;
   const sources = { analytics, lessonId, workflowRunId };
 
+  await waitForLessonBefore(orderIn(input));
   await waitForMaterialReading({ kind: "lesson", lessonId });
 
   if (await isHeardLessonStep(lessonId)) {
@@ -266,7 +281,20 @@ async function openLesson({
   return completeLessonContentStep({ lessonId, workflowRunId });
 }
 
+/** Planning it can split it into several lessons or rename it, whether its writing then ends well. */
 async function writeAndPublish(run: LessonRun): Promise<LessonContentResult> {
+  const { analytics, planGoalId } = run.input;
+
+  try {
+    return await publishLesson(run);
+  } finally {
+    if (planGoalId) {
+      await startGoalCovers({ goalId: planGoalId, platform: analytics?.platform });
+    }
+  }
+}
+
+async function publishLesson(run: LessonRun): Promise<LessonContentResult> {
   const { analytics, forExam, lessonId } = run.input;
   const outcome = await orEndFailed(run, () => planAndWrite(run));
 
@@ -284,6 +312,7 @@ async function writeAndPublish(run: LessonRun): Promise<LessonContentResult> {
 
   if (isLanguage) {
     await startLanguageLessonRuns({ analytics, lessonId });
+    await writeLessonAfter(orderIn(run.input));
   }
 
   if (check && (check.review || check.cite)) {

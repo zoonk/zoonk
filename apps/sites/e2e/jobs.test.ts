@@ -63,9 +63,9 @@ test("a company that pays gives anyone the plan for its open job, on its own sit
   ).toBeVisible();
 
   await page.getByRole("button", { name: "Get ready" }).click();
-  await page.waitForURL(`${origin}/today`);
+  await page.waitForURL(`${origin}/learn`);
 
-  await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
+  await expect(page.getByText("Getting lesson 1 ready")).toBeVisible();
   expect(await countPlans(organizationId)).toBe(1);
 
   await page.goto(`${origin}/jobs/buyer`);
@@ -78,7 +78,7 @@ test("a company that pays gives anyone the plan for its open job, on its own sit
   await expect(page.getByRole("link", { name: "Workshop Mechanic" })).toBeVisible();
 });
 
-test("a job's finished plan can be started from the Plan tab, not only from Today", async ({
+test("a job's finished plan can be started from the Plan tab, not only from Learn", async ({
   page,
   visitSite,
 }) => {
@@ -86,7 +86,7 @@ test("a job's finished plan can be started from the Plan tab, not only from Toda
   const origin = await visitSite({ cookie: cookies, host: subdomain });
   await page.goto(`${origin}/jobs/mechanic`);
   await page.getByRole("button", { name: "Get ready" }).click();
-  await page.waitForURL(`${origin}/today`);
+  await page.waitForURL(`${origin}/learn`);
 
   const goal = foundRow(
     await db.query.goals.findFirst({
@@ -135,7 +135,7 @@ test("once the company's month is full, someone with three goals reads what make
     .where(matching.goals({ id: { in: [...outside] } }));
 
   await page.getByRole("button", { name: "Get ready" }).click();
-  await page.waitForURL(`${origin}/today`);
+  await page.waitForURL(`${origin}/learn`);
 
   expect(await countPlans(organizationId)).toBe(1);
 });
@@ -178,7 +178,7 @@ test("a job in two places asks which one before it prepares anyone", async ({
   await row.click();
   await page.getByRole("button", { name: "Get ready" }).click();
   await page.getByRole("menuitem", { name: "Porto" }).click();
-  await page.waitForURL(`${origin}/today`);
+  await page.waitForURL(`${origin}/learn`);
 
   await expect(
     db.query.goals.findMany({

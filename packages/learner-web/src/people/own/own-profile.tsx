@@ -177,14 +177,16 @@ function OwnActions({
   );
 }
 
-/** Nothing they wrote or chose to show, so what they learned here counts once it's switched on. */
+/**
+ * Nothing they wrote or chose to show, so what they learned here counts once it's switched on. Their
+ * photo may have come with their account.
+ */
 function isUnbegun({
   contact,
   experience,
   interests,
   line,
   links,
-  photoState,
   place,
   projects,
   skills,
@@ -193,8 +195,7 @@ function isUnbegun({
   const isBegun =
     [contact, line, place].some((words) => words !== null) ||
     [experience, interests, links, projects].some((rows) => rows.length > 0) ||
-    skills.some(({ isShown, isTyped }) => isShown || isTyped) ||
-    photoState === "shown";
+    skills.some(({ isShown, isTyped }) => isShown || isTyped);
 
   return state === "private" && !isBegun;
 }
@@ -258,7 +259,7 @@ function OwnScreen({ children, share }: { children: React.ReactNode; share: OwnS
 
   return (
     <>
-      <LearnPageBar back={{ href: "/today" }} title={page.name}>
+      <LearnPageBar back={{ href: "/learn" }} title={page.name}>
         <OwnActions
           editButton={editButton}
           hasShare={isPublic && share !== null}

@@ -77,6 +77,10 @@ export function DrawnTry({
   const settle = () => {
     act({ type: "settled" });
 
+    if (stage === "running" && answer?.tone === "almost") {
+      actions.missDrawnTry(step.id);
+    }
+
     if (stage === "running" && answer?.isDone) {
       actions.finishDrawnPlay(step.id);
 

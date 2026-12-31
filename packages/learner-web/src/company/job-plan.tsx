@@ -57,7 +57,7 @@ export function useStartPlan({ companySlug, jobSlug }: { companySlug: string; jo
 
       switch (outcome.status) {
         case "started":
-          router.push("/today");
+          router.push("/learn");
           return;
         case "consentNeeded": {
           const next = `/b/${companySlug}/jobs/${chosen}`;

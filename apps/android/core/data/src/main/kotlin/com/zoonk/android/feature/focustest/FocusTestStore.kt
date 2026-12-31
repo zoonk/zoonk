@@ -28,7 +28,7 @@ class LiveFocusTestApi(
     ) = perform { api.clients(session).learner.updateGoalFocusTest(goalId, input) }
 }
 
-/** Today's suggestion of an exam goal's Focus test, which the learner can dismiss. The test itself is the goal's placement. */
+/** Learn's suggestion of an exam goal's Focus test, which the learner can dismiss. The test itself is the goal's placement. */
 class FocusTestStore(
     private val api: FocusTestApi,
     private val cache: AppCache,

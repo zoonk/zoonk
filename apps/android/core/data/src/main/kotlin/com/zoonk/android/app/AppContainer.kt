@@ -100,6 +100,8 @@ import com.zoonk.android.feature.focustest.FocusTestStore
 import com.zoonk.android.feature.focustest.LiveFocusTestApi
 import com.zoonk.android.feature.goalcontent.GoalContentStore
 import com.zoonk.android.feature.goalcontent.LiveGoalContentApi
+import com.zoonk.android.feature.home.LearnStore
+import com.zoonk.android.feature.home.LiveLearnApi
 import com.zoonk.android.feature.language.AlphabetStore
 import com.zoonk.android.feature.language.LanguageProgressStore
 import com.zoonk.android.feature.language.LanguageUnitStore
@@ -138,8 +140,6 @@ import com.zoonk.android.feature.people.LiveOwnPageApi
 import com.zoonk.android.feature.people.LivePersonApi
 import com.zoonk.android.feature.people.OwnPageStore
 import com.zoonk.android.feature.people.PeopleStore
-import com.zoonk.android.feature.plan.LivePlanApi
-import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.player.LessonPlayerStore
 import com.zoonk.android.feature.player.LiveLessonPlayerApi
 import com.zoonk.android.feature.player.TodayChoices
@@ -164,6 +164,8 @@ import com.zoonk.android.feature.skilltest.LiveSkillTestApi
 import com.zoonk.android.feature.skilltest.SkillTestStore
 import com.zoonk.android.feature.speaking.LiveSpeakingApi
 import com.zoonk.android.feature.speaking.SpeakingStore
+import com.zoonk.android.feature.stages.LivePlanApi
+import com.zoonk.android.feature.stages.PlanStore
 import com.zoonk.android.feature.stats.LiveStatsApi
 import com.zoonk.android.feature.stats.StatsStore
 import com.zoonk.android.feature.subscription.GooglePlayBilling
@@ -172,8 +174,6 @@ import com.zoonk.android.feature.subscription.NoPlayBilling
 import com.zoonk.android.feature.subscription.SubscriptionStore
 import com.zoonk.android.feature.testout.LiveTestOutApi
 import com.zoonk.android.feature.testout.TestOutStore
-import com.zoonk.android.feature.today.LiveTodayApi
-import com.zoonk.android.feature.today.TodayStore
 import com.zoonk.android.feature.tutor.LiveTutorApi
 import com.zoonk.android.feature.tutor.TutorStore
 import com.zoonk.android.feature.update.AppUpdates
@@ -191,11 +191,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -298,7 +300,7 @@ class AppContainer private constructor(
     val learningProfile = LearningProfileStore(LiveLearningProfileApi(api), cache)
     val push = FirebasePush(context, scope)
     val reminders =
-        StudyReminderStore(LiveStudyReminderApi(api), cache, push, sessions) {
+        StudyReminderStore(LiveStudyReminderApi(api), cache, push, sessions, drafts) {
             context.resources.configuration
                 .shownLocale()
                 .language
@@ -380,9 +382,9 @@ class AppContainer private constructor(
     val codeRuns: CodeRuns = LiveCodeRuns(api, cache)
     val activityHints: ActivityHints = LiveActivityHints(api, cache)
 
-    val today = TodayStore(LiveTodayApi(api), cache, scope, timeZone)
-    val onboardingMissions = OnboardingMissionStore(LiveOnboardingMissionApi(api), cache, today)
-    val goalStops = GoalStopStore(LiveGoalStopApi(api), cache, today, timeZone)
+    val home = LearnStore(LiveLearnApi(api), cache, scope, timeZone)
+    val onboardingMissions = OnboardingMissionStore(LiveOnboardingMissionApi(api), cache, home)
+    val goalStops = GoalStopStore(LiveGoalStopApi(api), cache, home, timeZone)
     val recap =
         RecapStore(
             api = { session, goalId, day, timeZone ->
@@ -395,9 +397,9 @@ class AppContainer private constructor(
         )
     val goalSwitch = GoalSwitch(ready = sessions::restore, makeActive = learningProfile::setActiveGoal)
 
-    /** Makes [goalId] the active goal, and the summary and Today follow it. Null while another switch saves. */
+    /** Makes [goalId] the active goal, and the summary and Learn follow it. Null while another switch saves. */
     suspend fun switchGoal(goalId: UUID): Boolean? =
-        cache.save { goalSwitch.select(goalId, listOf(learnerSummary.summary, today.today), today::shows) }
+        cache.save { goalSwitch.select(goalId, listOf(learnerSummary.summary, home.learn), home::shows) }
 
     val milestoneViews = MilestoneViews(api, cache)
     val certificates = CertificateStore(preview?.certificatesApi ?: LiveCertificatesApi(api), cache)
@@ -482,6 +484,7 @@ class AppContainer private constructor(
             reminders.reconcile()
         }
         scope.launch { sessions.keepRestoreKeys() }
+        scope.launch { merge(sessions.state, isForeground, networkAvailable).conflate().collect { reminders.finishPush() } }
         scope.launch { isForeground.collect { if (!it) updates.left() } }
         scope.launch {
             isForeground
@@ -490,7 +493,7 @@ class AppContainer private constructor(
                 .distinctUntilChanged()
                 .drop(1)
                 .collect {
-                    today.today.invalidate()
+                    home.learn.invalidate()
                     learnerSummary.summary.invalidate()
                     buddy.status.invalidate()
                 }

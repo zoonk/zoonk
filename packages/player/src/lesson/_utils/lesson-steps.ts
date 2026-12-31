@@ -62,7 +62,15 @@ export function givenSpokenMode({ answer, step }: Answered) {
     return "type";
   }
 
-  return answer?.kind === "listening" && step.listening ? "listen" : null;
+  if (!step.listening) {
+    return null;
+  }
+
+  if (answer?.kind === "reading" && step.fromMemory) {
+    return "build";
+  }
+
+  return answer?.kind === "listening" ? "listen" : null;
 }
 
 export function hasWordBank(step: PlayableLibraryStep): boolean {
@@ -70,7 +78,8 @@ export function hasWordBank(step: PlayableLibraryStep): boolean {
 }
 
 export function canSelfCorrect({ answer, step }: Answered): boolean {
-  return hasWordBank(step) || isHeardStep(step) || givenSpokenMode({ answer, step }) === "listen";
+  const mode = givenSpokenMode({ answer, step });
+  return hasWordBank(step) || isHeardStep(step) || mode === "listen" || mode === "build";
 }
 
 export function isQuestionStep(step: PlayableLibraryStep): boolean {
@@ -86,11 +95,7 @@ export function isServerGradedAnswer({
   isCorrect: boolean | undefined;
   step: PlayableLibraryStep;
 }): boolean {
-  const ordersPending =
-    (isLanguageStep(step) && step.exercise.sentence?.ordersPending) ||
-    (step.kind === "spokenAnswer" && step.listening?.sentence?.ordersPending);
-
-  // A reply no listed answer matches may still be right where it was sent, which only the server judges.
+  // A line no listed answer matches may still be right, which only the server judges.
   return (
     (step.kind === "activity" &&
       step.content.practice !== undefined &&
@@ -98,10 +103,8 @@ export function isServerGradedAnswer({
       (step.content.check.kind === "explore" || answer.answer.kind === "revealed")) ||
     step.kind === "typedAnswer" ||
     (step.kind === "spokenAnswer" && answer.kind === "spokenAnswer") ||
-    (isCorrect === false && answer.kind === "reply") ||
     (isCorrect === false &&
-      (answer.kind === "reading" || answer.kind === "listening") &&
-      ordersPending === true)
+      (answer.kind === "reply" || answer.kind === "reading" || answer.kind === "listening"))
   );
 }
 

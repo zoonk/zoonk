@@ -173,81 +173,6 @@ enum PlanDate {
       .time(pattern: seconds >= 3600 ? .hourMinuteSecond : .minuteSecond).locale(.appLanguage))
   }
 
-  /// A month and its year, for a screen that sets the year apart (main's `getMonthYearParts`): "Jul
-  /// 2027", with the year as the language writes it alone ("2027", "2027년", "2027年"), its gap,
-  /// and any word that joins the month to it ("dez. de 2027") as `year`.
-  static func monthAndYear(_ isoDate: String, locale: Locale = .appLanguage) -> (
-    text: String, year: Range<String.Index>?
-  ) {
-    withYear(isoDate, role: .rowMonth, locale: locale)
-  }
-
-  /// A day and its year, as main's `useDayYearParts` sets them apart: a year written last drops
-  /// what joins it ("Nov 14" "2027"), one written first keeps its own ("2027年" "11月14日").
-  static func dayAndYear(_ isoDate: String, locale: Locale = .appLanguage) -> (
-    text: String, year: Range<String.Index>?
-  ) {
-    guard let date = date(isoDate) else {
-      return (isoDate, nil)
-    }
-
-    let dayStyle = DateRole.row.style(weekday: false, locale: locale)
-    let full = date.formatted(dayStyle.year())
-    let year = date.formatted(DateRole.year.style(weekday: false, locale: locale))
-
-    guard let found = full.range(of: year) else {
-      return (full, nil)
-    }
-
-    if found.lowerBound == full.startIndex {
-      return withYear(isoDate, role: .row, locale: locale)
-    }
-
-    let text = "\(date.formatted(dayStyle)) \(year)"
-    return (text, text.range(of: year, options: .backwards))
-  }
-
-  private static func withYear(_ isoDate: String, role: DateRole, locale: Locale) -> (
-    text: String, year: Range<String.Index>?
-  ) {
-    guard let date = date(isoDate) else {
-      return (isoDate, nil)
-    }
-
-    let monthStyle = role.style(weekday: false, locale: locale)
-    let text = date.formatted(monthStyle.year())
-    let year = date.formatted(DateRole.year.style(weekday: false, locale: locale))
-
-    guard let found = text.range(of: year) else {
-      return (text, nil)
-    }
-
-    var start = found.lowerBound
-    var end = found.upperBound
-
-    while start > text.startIndex, text[text.index(before: start)].isWhitespace {
-      start = text.index(before: start)
-    }
-
-    while end < text.endIndex, text[end].isWhitespace {
-      end = text.index(after: end)
-    }
-
-    let month = date.formatted(monthStyle)
-    let beforeYear = text[..<start]
-
-    if beforeYear.hasPrefix(month) {
-      let joining = beforeYear.dropFirst(month.count)
-      let word = joining.drop(while: \.isWhitespace)
-
-      if joining.first?.isWhitespace == true, !word.isEmpty, word.allSatisfy(\.isLetter) {
-        start = joining.startIndex
-      }
-    }
-
-    return (text, start..<end)
-  }
-
   /// A clock counting down to `deadline`, which the system keeps current.
   static func countdown(to deadline: Date, from start: Date = .now) -> Text {
     Text(timerInterval: start...max(deadline, start), countsDown: true)
@@ -374,8 +299,6 @@ enum DateRole {
   case sentenceMonth
   /// A weekday's name: "Friday".
   case weekday
-  /// A year alone: "2031".
-  case year
 
   /// A calendar day is read in UTC, so it never moves with the device's zone; an instant in the
   /// learner's.
@@ -396,8 +319,6 @@ enum DateRole {
       return style.month(.wide)
     case .weekday:
       return style.weekday(.wide)
-    case .year:
-      return style.year()
     }
   }
 }

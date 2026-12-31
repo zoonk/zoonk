@@ -1,6 +1,6 @@
 import { type PlacementTestActions } from "@zoonk/learn/placement-test/placement-test-actions";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
-import { decidePlanChangeAction } from "../plan/journey-actions";
+import { decidePlanChangeAction } from "../plan/plan-actions";
 import { getPlacementAnswer } from "./answer-placement";
 import {
   finishPlacementTestAction,

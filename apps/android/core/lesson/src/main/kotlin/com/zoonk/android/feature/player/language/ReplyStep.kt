@@ -223,11 +223,14 @@ private fun EarlierLine(
     val them = line.speaker != Speaker.YOU
     val said = saidAs(line, language)
     val words = @Composable {
-        BubbleText(
-            inLanguage(line.text, language),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = targetStyle(language, MaterialTheme.typography.bodyMedium),
-        )
+        Column {
+            BubbleText(
+                inLanguage(line.text, language),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = targetStyle(language, MaterialTheme.typography.bodyMedium),
+            )
+            Romanization(line.romanization)
+        }
     }
 
     Box(modifier.fillMaxWidth(), contentAlignment = if (them) Alignment.CenterStart else Alignment.CenterEnd) {
@@ -307,7 +310,7 @@ private fun LineSoundButton(
 ) {
     val toggle = { if (audio.isBusy) audio.cancel() else audio.speak(listOf(SpokenText(text))) }
     TakeTaskBarKey(TaskBarKey.Sound, toggle)
-    PronunciationButton(audio.state, toggle)
+    PronunciationButton(audio.state, onClick = toggle)
 }
 
 @Composable

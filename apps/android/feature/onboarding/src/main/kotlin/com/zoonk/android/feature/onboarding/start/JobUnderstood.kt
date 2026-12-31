@@ -34,8 +34,8 @@ import com.zoonk.android.ui.components.CompanyMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.QuietAction
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.companyMarkSize
@@ -108,8 +108,7 @@ private fun JobAsks(opening: BrandOpening) {
             .orEmpty()
             .take(SHOWN_ASKS)
     if (asks.isEmpty()) return
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        SectionHeader(stringResource(R.string.brands_job_asks))
+    PageSection(stringResource(R.string.brands_job_asks)) {
         Column(Modifier.bleed(LIST_ITEM_INSET)) {
             asks.forEachIndexed { index, ask ->
                 if (index > 0) ListDivider()

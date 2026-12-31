@@ -144,7 +144,7 @@ export function QuestionDontKnow({
   return (
     <Button
       busy={busy}
-      className="shrink-0 max-lg:px-3"
+      className="question-answer-action shrink-0 max-lg:px-3"
       data-slot="question-dont-know"
       disabled={disabled}
       focusableWhenDisabled
@@ -167,6 +167,7 @@ export function QuestionDontKnow({
 export function QuestionMainAction({
   action,
   children,
+  className,
   id = QUESTION_MAIN_ACTION_ID,
   onPress,
   ...props
@@ -177,7 +178,13 @@ export function QuestionMainAction({
   const label = useActionLabel(action);
 
   return (
-    <EnterButton data-slot="question-main-action" id={id} onClick={onPress} {...props}>
+    <EnterButton
+      className={cn("question-answer-action", className)}
+      data-slot="question-main-action"
+      id={id}
+      onClick={onPress}
+      {...props}
+    >
       <TaskActionLabel>{children ?? label}</TaskActionLabel>
     </EnterButton>
   );

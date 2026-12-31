@@ -1,36 +1,17 @@
+import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { TricksterFace } from "@zoonk/ui/components/trickster-face";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CircleAlertIcon } from "lucide-react";
-import { KindIcon, type LearnKind, kindTintClass } from "./kind-tile";
+import { CoverPicture } from "./cover";
+import { KindIcon, type LearnKind } from "./kind-tile";
 
-const MARK_CLASS = "size-10 [@media(height<36em)]:size-7";
-const WRITING_MARK_CLASS = "size-8 [@media(height<36em)]:size-6";
-
-function TileMark({
-  failed,
-  kind,
-  writing,
-}: {
-  failed: boolean;
-  kind: LearnKind;
-  writing: boolean;
-}) {
-  if (failed) {
-    return <CircleAlertIcon aria-hidden="true" className={MARK_CLASS} />;
-  }
-
-  if (kind === "challenge") {
-    return (
-      <TricksterFace
-        className={
-          writing ? "size-12 [@media(height<36em)]:size-9" : "size-16 [@media(height<36em)]:size-11"
-        }
-      />
-    );
-  }
-
-  return <KindIcon className={writing ? WRITING_MARK_CLASS : MARK_CLASS} kind={kind} />;
+function WritingMark({ kind }: { kind: LearnKind }) {
+  return kind === "challenge" ? (
+    <TricksterFace className="size-12 [@media(height<36em)]:size-9" />
+  ) : (
+    <KindIcon className="size-8 [@media(height<36em)]:size-6" kind={kind} />
+  );
 }
 
 const RING_RADIUS = 42;
@@ -102,23 +83,17 @@ function WritingTile({
           {time.duration}
         </BigQuantity>
       ) : (
-        <TileMark failed={false} kind={kind} writing />
+        <WritingMark kind={kind} />
       )}
     </span>
   );
 }
 
-/** The Trickster brings his own colors, so he stands on plain ground. */
-function getTone({ failed, kind }: { failed: boolean; kind: LearnKind }): string {
-  if (failed) {
-    return "bg-warning/12 text-warning-text";
-  }
-
-  return kind === "challenge" ? "bg-muted" : kindTintClass(kind);
-}
+const TILE_CLASS =
+  "h-44 w-64 max-w-full rounded-3xl [@media(height<36em)]:h-20 [@media(height<36em)]:w-32";
 
 /**
- * One activity as a screen's object: its kind's mark, large on its hue. While the activity is
+ * One activity as a screen's object: the picture its cover has, on its tint. While the activity is
  * written (`writing`), a ring fills around the time left, and the mark turns to a warning when that
  * failed. `label` names the kind where the screen's title doesn't.
  */
@@ -127,12 +102,15 @@ export function StopTile({
   failed = false,
   kind,
   label,
+  picture = null,
   writing,
 }: {
   className?: string;
   failed?: boolean;
   kind: LearnKind;
   label?: string;
+  /** A lesson's own. */
+  picture?: LessonIcon | null;
   writing?: StopWritingProgress;
 }) {
   if (writing && !failed) {
@@ -143,16 +121,27 @@ export function StopTile({
     <span
       aria-hidden={label ? undefined : true}
       aria-label={label}
-      className={cn(
-        "flex size-24 items-center justify-center rounded-2xl [@media(height<36em)]:size-16",
-        getTone({ failed, kind }),
-        className,
-      )}
+      className={cn("block max-w-full", className)}
       data-slot="stop-tile"
       data-state={failed ? "failed" : "ready"}
       role={label ? "img" : undefined}
     >
-      <TileMark failed={failed} kind={kind} writing={false} />
+      {failed ? (
+        <span
+          className={cn(
+            "bg-warning/12 text-warning-text flex items-center justify-center",
+            TILE_CLASS,
+          )}
+        >
+          <CircleAlertIcon aria-hidden="true" className="size-10 [@media(height<36em)]:size-7" />
+        </span>
+      ) : (
+        <CoverPicture
+          className={TILE_CLASS}
+          isLarge
+          subject={kind === "lesson" ? { kind, picture } : { kind }}
+        />
+      )}
     </span>
   );
 }

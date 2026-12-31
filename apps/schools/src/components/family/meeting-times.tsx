@@ -166,6 +166,7 @@ export function OfferedTimes({
           times={own}
         />
       ))}
+      {/* oxlint-disable-next-line zoonk/main-action-in-bar -- Books the time picked right over it, in one part of a message’s page. */}
       <EnterButton
         busy={busy}
         className="min-h-14 w-full text-lg"

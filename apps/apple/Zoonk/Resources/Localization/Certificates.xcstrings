@@ -83,7 +83,7 @@
       "comment" : "[certificate-fact] A certificate's fact: the day the learner finished the course or level."
     },
     "Continue learning" : {
-      "comment" : "Goes to Today from the empty certificates page"
+      "comment" : "Goes to Learn from the empty certificates page"
     },
     "Copied" : {
       "comment" : "A field was just copied"

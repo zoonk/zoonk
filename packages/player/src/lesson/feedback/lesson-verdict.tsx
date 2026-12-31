@@ -5,7 +5,6 @@ import {
   VERDICT_TONE,
   type Verdict,
   VerdictBar,
-  VerdictBarAnswer,
   VerdictBarCount,
   VerdictBarHeader,
   VerdictBarReason,
@@ -37,13 +36,13 @@ import {
 } from "../lesson-player-types";
 import { usePresentedStep } from "../lesson-prompt";
 import {
-  BarAnswerText,
   getBarAnswer,
   getBarReason,
   revealsGuess,
   useVisibleCorrection,
 } from "./lesson-correction";
 import { useUncheckedReason } from "./use-unchecked-reason";
+import { VerdictRightAnswer } from "./verdict-right-answer";
 
 /**
  * A check's verdict on the screen in view. `fixing` is a first miss the learner fixes themselves:
@@ -174,15 +173,15 @@ function VerdictEnd({ end, shown }: { end?: React.ReactNode; shown: ShownVerdict
   );
 }
 
-/** Said with the verdict, since the header's new segment is only drawn. */
+/**
+ * Said with the verdict, tiles put right in place included, since the header's new segment is only
+ * drawn.
+ */
 function ComesBack({ shown }: { shown: ShownVerdict }) {
   const t = useExtracted();
   const { state } = useLessonPlayer();
 
-  const returns =
-    !shown.fixing &&
-    !shown.result.isCorrect &&
-    state.queue.includes(shown.step.id, state.position + 1);
+  const returns = !shown.fixing && state.queue.includes(shown.step.id, state.position + 1);
 
   return returns ? (
     <p className="sr-only">{t("This question comes back at the end of the lesson")}</p>
@@ -269,12 +268,11 @@ export function LessonVerdict({
 
       {listenAgain && <VerdictBarReason>{t("Listen again")}</VerdictBarReason>}
       {answer && !revealed && (
-        <VerdictBarAnswer
-          className={visible ? "sr-only" : undefined}
-          missing={answer.kind === "missing"}
-        >
-          <BarAnswerText answer={answer} />
-        </VerdictBarAnswer>
+        <VerdictRightAnswer
+          answer={answer}
+          hidden={Boolean(visible) || shown.step.kind === "spokenAnswer"}
+          shown={shown}
+        />
       )}
 
       {(unchecked ?? reason) && (

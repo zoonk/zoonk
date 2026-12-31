@@ -114,7 +114,7 @@ test("leaving cancels a checkpoint Start resolved after returning", async ({ bro
     await held.promise;
     await page.getByRole("link", { name: "Leave" }).click();
 
-    await expect(page).toHaveURL(/\/today$/u);
+    await expect(page).toHaveURL(/\/learn$/u);
 
     await expect
       .poll(() => microphoneRequests(page))

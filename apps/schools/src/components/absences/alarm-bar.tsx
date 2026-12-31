@@ -79,6 +79,7 @@ export function AlarmBar({ first, schoolId }: { first: Alarms; schoolId: string 
             },
           })}
         </span>
+        {/* oxlint-disable-next-line zoonk/main-action-in-bar -- The alarm over every page, with its own way on. */}
         <EnterLink className="shrink-0" href={`/absences?school=${schoolId}`} size="lg">
           {t({
             description: "Opens whom to phone about a missing child.",

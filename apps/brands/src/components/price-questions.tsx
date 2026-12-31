@@ -14,7 +14,7 @@ function usePriceQuestions() {
         description:
           "Answers “Can I use my own AI?” on the companies' prices page. {lesson} is a price, such as $0.10.",
         message:
-          "Yes. Connect Claude, ChatGPT, Grok or Muse. It can write and change your lessons, update your page and tell you what people struggle with, and you approve every change. Lessons it writes cost nothing to write, and a finished one costs {lesson}, like any other. No AI tool? We write the lessons for you.",
+          "Yes. Connect Claude, ChatGPT, Grok or Muse. It can write and change your lessons, update your page and tell you what people struggle with, and you approve every change. Lessons it writes cost nothing to write, and each completed one costs {lesson}, like any other. No AI tool? We write the lessons for you.",
         values: { lesson: formatPrice(BRAND_PRICES.finishedLesson, DEFAULT_CURRENCY, locale) },
       }),
       question: t({

@@ -1,15 +1,10 @@
 import { MAX_LESSON_DRAFTS } from "@zoonk/core/library/generation/held-back-drafts";
 import { type HeardLessonInput } from "@zoonk/core/library/lessons/heard/heard-lesson";
 import { repeatUntil } from "../_shared/repeat-until";
-import { publishLanguageDraft } from "./publish-language-draft";
+import { reviewLanguageDraft } from "./publish-language-draft";
+import { publishReadingLesson } from "./publish-reading-lesson";
 import { claimLessonContentStep } from "./steps/claim-lesson-content-step";
 import {
-  fixLanguageDraftStep,
-  holdBackLanguageDraftStep,
-  reviewLanguageDraftStep,
-} from "./steps/language-draft-steps";
-import {
-  type LanguageDraftStage,
   type LessonWriteOutcome,
   type LessonWriteStage,
   type WriteInput,
@@ -37,40 +32,15 @@ async function checkDraft({
     : checked;
 }
 
-/**
- * A language lesson is reviewed before anyone sees it: its screens point at words and sentences
- * every version shares, so a fix published later would break a lesson a learner has open. The
- * writer's fix is published without another review: a second review mostly disputes the fix, and
- * holding the lesson back over it keeps a good lesson from a learner who's waiting.
- */
-async function reviewLanguageDraft({
-  input,
-  stage,
-}: {
-  input: WriteInput;
-  stage: LanguageDraftStage;
-}): Promise<LessonWriteOutcome> {
-  const { draft } = stage;
-  const problems = await reviewLanguageDraftStep(stage, input.lessonId);
-
-  if (problems.length === 0) {
-    return publishLanguageDraft({ draft, input });
-  }
-
-  const fix = await fixLanguageDraftStep({ problems, stage });
-
-  if (fix.status === "unfixed") {
-    return holdBackLanguageDraftStep({ draft, input, problems });
-  }
-
-  return publishLanguageDraft({ draft: fix.status === "fixed" ? fix.draft : draft, input });
-}
-
 async function writeLesson(input: WriteInput): Promise<LessonWriteOutcome> {
   const stage = await writeLessonContentStep(input);
 
   if (stage.status === "drafted") {
     return checkDraft({ input, stage });
+  }
+
+  if (stage.status === "readingDrafted") {
+    return publishReadingLesson({ input, stage });
   }
 
   return stage.status === "languageDrafted" ? reviewLanguageDraft({ input, stage }) : stage;

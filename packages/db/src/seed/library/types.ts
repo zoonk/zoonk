@@ -70,6 +70,19 @@ export type SeedLesson = {
   sentences?: readonly SeedLessonSentence[];
 };
 
+/** What a lesson shows before it's opened. A real one is written by a model, a seeded one by hand. */
+export type SeedCover = {
+  /** One line, up to two on a phone. */
+  line: Localized;
+  /** A library picture's name, with its files in Main's `public/lesson-icons`. */
+  picture: string;
+  /** Names a stage that starts with this lesson, in a chapter that takes more than one. */
+  setTitle: Localized;
+};
+
+/** By lesson key. */
+export type SeedCovers = Readonly<Record<string, SeedCover>>;
+
 export type SeedChapter = {
   key: string;
   title: Localized;
@@ -122,6 +135,7 @@ export type SeedCourse = {
   stage?: ContentStage;
   targetLanguage?: string;
   chapters: readonly SeedChapter[];
+  covers: SeedCovers;
   explanations?: readonly SeedLesson[];
   skills: readonly SeedSkill[];
   items: readonly SeedItem[];

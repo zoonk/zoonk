@@ -1,5 +1,9 @@
 import "server-only";
 import { type Goal } from "@zoonk/db";
+import {
+  getGoalContentLanguage,
+  inLearnerScript,
+} from "../../language/reading-script/_utils/learner-script";
 import { readSavedPlan } from "../../learner/facts/saved-plan";
 import { listCurrentUserSkills } from "../../learner/list-current-user-skills";
 import { countGoalMistakes } from "../../mistakes/count-goal-mistakes";
@@ -18,36 +22,39 @@ export type PathProgressView = {
   stillNeeded: ReturnType<typeof buildPathStillNeeded>;
 };
 
-type PathStanding = Pick<PathProgressView, "preparation" | "stillNeeded">;
 type ProgressUnavailable = { status: "noGoal" | "notFound" | "unauthorized" };
 
-async function loadStanding(goal: Goal): Promise<PathStanding | null> {
-  const explain = goal.kind === "explain";
+/** Undefined when the goal can't be measured; null for a quick explanation, which has nothing to be ready for. */
+async function loadPreparation(goal: Goal): Promise<PathProgressView["preparation"] | undefined> {
+  if (goal.kind === "explain") {
+    return null;
+  }
 
-  const [preparation, skills, saved] = await Promise.all([
-    explain ? null : getPathGoalPreparation(goal.id),
+  const result = await getPathGoalPreparation(goal.id);
+  return result.status === "ready" ? result.preparation : undefined;
+}
+
+async function loadStillNeeded(goal: Goal): Promise<PathProgressView["stillNeeded"] | null> {
+  const [skills, saved] = await Promise.all([
     listCurrentUserSkills({ goalId: goal.id }),
     readSavedPlan(goal.userId, goal.id),
   ]);
 
-  if ((preparation && preparation.status !== "ready") || skills.status !== "ready") {
+  if (skills.status !== "ready") {
     return null;
   }
 
   const graph = parsePlanGraph(saved?.graph);
 
-  return {
-    preparation: preparation?.status === "ready" ? preparation.preparation : null,
-    stillNeeded: buildPathStillNeeded({
-      goalKind: goal.kind,
-      skills: explain ? [] : skills.skills,
-      weights: new Map(graph.skills.map((skill) => [skill.skillId, skill.weight])),
-    }),
-  };
+  return buildPathStillNeeded({
+    goalKind: goal.kind,
+    skills: goal.kind === "explain" ? [] : skills.skills,
+    weights: new Map(graph.skills.map((skill) => [skill.skillId, skill.weight])),
+  });
 }
 
-export async function getPathStanding(): Promise<
-  ProgressUnavailable | { standing: PathStanding; status: "ready" }
+export async function getPathPreparation(): Promise<
+  ProgressUnavailable | { preparation: PathProgressView["preparation"]; status: "ready" }
 > {
   "use cache: private";
 
@@ -57,9 +64,17 @@ export async function getPathStanding(): Promise<
     return resolved;
   }
 
-  const standing = await loadStanding(resolved.goal);
+  const { goal } = resolved;
+  const preparation = await loadPreparation(goal);
 
-  return standing ? { standing, status: "ready" } : { status: "notFound" };
+  if (preparation === undefined) {
+    return { status: "notFound" };
+  }
+
+  return inLearnerScript(
+    { preparation, status: "ready" as const },
+    { language: getGoalContentLanguage(goal), userId: goal.userId },
+  );
 }
 
 export async function getPathProgressView(
@@ -75,14 +90,20 @@ export async function getPathProgressView(
 
   const { goal } = resolved;
 
-  const [standing, mistakes] = await Promise.all([
-    loadStanding(goal),
+  const [preparation, stillNeeded, mistakes] = await Promise.all([
+    loadPreparation(goal),
+    loadStillNeeded(goal),
     countGoalMistakes({ goalId: goal.id }),
   ]);
 
-  if (!standing) {
+  if (preparation === undefined || !stillNeeded) {
     return { status: "notFound" };
   }
+
+  const standing = await inLearnerScript(
+    { preparation, stillNeeded },
+    { language: getGoalContentLanguage(goal), userId: goal.userId },
+  );
 
   return {
     progress: {

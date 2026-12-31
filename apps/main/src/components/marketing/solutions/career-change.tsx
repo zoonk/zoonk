@@ -42,7 +42,7 @@ async function CareerHero() {
         <Scene height={880} phone={620}>
           <Piece
             eager
-            alt={t("The first lessons of a plan to become a data analyst.")}
+            alt={t("The next lesson in a plan to become a data analyst.")}
             at={[180, 90, 440, 3]}
             layer={3}
             name="planCareer"

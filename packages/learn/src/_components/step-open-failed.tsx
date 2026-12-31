@@ -17,11 +17,21 @@ export function useStepOpenFailedToast() {
   return () => showErrorToast(text);
 }
 
-export function StepOpenFailed({ className }: { className?: string }) {
+export function StepOpenFailed({
+  className,
+  style,
+}: {
+  className?: string;
+  style?: React.CSSProperties;
+}) {
   const text = useStepOpenFailedText();
 
   return (
-    <p className={cn("text-destructive-text text-xs leading-4", className)} role="alert">
+    <p
+      className={cn("text-destructive-text text-xs leading-4", className)}
+      role="alert"
+      style={style}
+    >
       {text}
     </p>
   );
@@ -29,11 +39,17 @@ export function StepOpenFailed({ className }: { className?: string }) {
 
 export function StepStartRow({
   children,
+  chevron,
   className,
+  errorClassName,
+  errorStyle,
   start,
 }: {
   children: React.ReactNode;
+  chevron?: boolean;
   className?: string;
+  errorClassName?: string;
+  errorStyle?: React.CSSProperties;
   start: () => Promise<boolean>;
 }) {
   const { failed, open, pending } = useStopStart(start);
@@ -42,13 +58,16 @@ export function StepStartRow({
     <>
       <ListRowButton
         aria-busy={pending || undefined}
+        chevron={chevron}
         className={className}
         disabled={pending}
         onClick={open}
       >
         {children}
       </ListRowButton>
-      {failed && <StepOpenFailed className="-mt-0.5 pb-2.75 pl-7" />}
+      {failed && (
+        <StepOpenFailed className={cn("-mt-0.5 pb-2.75 pl-7", errorClassName)} style={errorStyle} />
+      )}
     </>
   );
 }

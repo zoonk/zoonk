@@ -168,6 +168,8 @@ function describeEffect({ effect, fix }: { effect: ContentFixEffect; fix: Effect
       return `The question or options learners read change on ${screenLabel(rowLabels, effect.id)}. Someone answering the old screen is still graded by the same answer key.`;
     case "marksKept":
       return "The lesson's pictures (its icons, the picture beside each idea and its maps) aren't drawn again. Check they still fit.";
+    case "coverOwed":
+      return "The line, picture and stage name on the lesson's cover come off, and new ones are written when someone is about to reach it. Until then its description shows.";
     case "screenLeftOut":
       return `${rowLabels.get(effect.stepId) ?? "This screen"} points at numbered parts of the picture, so without it learners no longer see that screen.`;
     case "itemRetired":

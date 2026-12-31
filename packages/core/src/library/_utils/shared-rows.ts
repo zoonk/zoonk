@@ -1,23 +1,26 @@
 import "server-only";
-import { asc, db } from "@zoonk/db";
+import { type TransactionClient, asc, db } from "@zoonk/db";
 
 /** Use for shared-row cache arguments so equivalent id sets share a cache entry. */
 export function toIdKey(ids: Iterable<string | null | undefined>): string[] {
   return [...new Set([...ids].filter((id): id is string => Boolean(id)))].toSorted();
 }
 
-export async function getLessonSkillRows(lessonIds: string[]) {
-  "use cache";
-
+async function loadLessonSkillRows(lessonIds: string[], client: TransactionClient = db) {
   if (lessonIds.length === 0) {
     return [];
   }
 
-  return db.query.lessonSkills.findMany({
+  return client.query.lessonSkills.findMany({
     columns: { lessonId: true, skillId: true },
     orderBy: (row) => [asc(row.createdAt), asc(row.skillId)],
     where: { lessonId: { in: [...lessonIds] } },
   });
+}
+
+export async function getLessonSkillRows(lessonIds: string[]) {
+  "use cache";
+  return loadLessonSkillRows(lessonIds);
 }
 
 export async function getLessonHomeChapterRows(lessonIds: string[]) {
@@ -33,18 +36,21 @@ export async function getLessonHomeChapterRows(lessonIds: string[]) {
   });
 }
 
-export async function getChapterSkillRows(chapterIds: string[]) {
-  "use cache";
-
+async function loadChapterSkillRows(chapterIds: string[], client: TransactionClient = db) {
   if (chapterIds.length === 0) {
     return [];
   }
 
-  return db.query.chapterSkills.findMany({
+  return client.query.chapterSkills.findMany({
     columns: { chapterId: true, skillId: true },
     orderBy: (row) => [asc(row.createdAt), asc(row.skillId)],
     where: { chapterId: { in: [...chapterIds] } },
   });
+}
+
+async function getChapterSkillRows(chapterIds: string[]) {
+  "use cache";
+  return loadChapterSkillRows(chapterIds);
 }
 
 export type LessonSkillRow = Awaited<ReturnType<typeof getLessonSkillRows>>[number];
@@ -110,17 +116,42 @@ export async function getSkillNameRows(skillIds: string[]) {
   });
 }
 
-export async function getSkillLevelRows(skillIds: string[]) {
-  "use cache";
-
+async function loadSkillLevelRows(skillIds: string[], client: TransactionClient = db) {
   if (skillIds.length === 0) {
     return [];
   }
 
-  return db.query.skills.findMany({
+  return client.query.skills.findMany({
     columns: { cefrLevel: true, id: true, level: true },
     where: { id: { in: [...skillIds] } },
   });
+}
+
+export async function getSkillLevelRows(skillIds: string[]) {
+  "use cache";
+  return loadSkillLevelRows(skillIds);
+}
+
+/** The rows that say what lessons and units teach, and at what level. */
+export type TaughtRows = {
+  chapterSkills: typeof getChapterSkillRows;
+  lessonSkills: typeof getLessonSkillRows;
+  skillLevels: typeof getSkillLevelRows;
+};
+
+export const CACHED_TAUGHT_ROWS: TaughtRows = {
+  chapterSkills: getChapterSkillRows,
+  lessonSkills: getLessonSkillRows,
+  skillLevels: getSkillLevelRows,
+};
+
+/** The same rows on a write's own connection. */
+export function createTaughtRows(client: TransactionClient): TaughtRows {
+  return {
+    chapterSkills: (ids) => loadChapterSkillRows(ids, client),
+    lessonSkills: (ids) => loadLessonSkillRows(ids, client),
+    skillLevels: (ids) => loadSkillLevelRows(ids, client),
+  };
 }
 
 export async function getChapterTitleRows(chapterIds: string[]) {

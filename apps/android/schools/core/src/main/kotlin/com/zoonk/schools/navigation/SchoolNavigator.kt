@@ -27,7 +27,7 @@ enum class Place(
     @param:DrawableRes val icon: Int,
     @param:DrawableRes val selectedIcon: Int = icon,
 ) {
-    Today(R.string.school_place_today, ZoonkR.drawable.ic_sunny, ZoonkR.drawable.ic_sunny_filled),
+    Today(R.string.school_place_today, ZoonkR.drawable.ic_sunny, R.drawable.ic_sunny_filled),
     Subjects(R.string.school_place_subjects, ZoonkR.drawable.ic_menu_book),
 
     /** With no lessons a student has no subjects to find their marks in. */

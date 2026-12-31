@@ -93,7 +93,7 @@ class SkillTestShowWindowTest {
         rule.waitForIdle()
         SkillTestShow.visible = true
         rule.waitForIdle()
-        assertEquals(AppRoute.Today, SkillTestShow.navigator.currentRoute)
+        assertEquals(AppRoute.Learn, SkillTestShow.navigator.currentRoute)
     }
 
     private fun fold() {

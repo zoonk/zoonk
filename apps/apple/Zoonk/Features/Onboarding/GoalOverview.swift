@@ -61,7 +61,8 @@ struct GoalOverview: View {
 
   @Environment(LearnerSummaryStore.self) private var learner
 
-  private var isLessonReady: Bool { guide.lesson.state == .ready }
+  /// Nothing is written before it can be tried: it's ready, or a limit answers the try.
+  private var isLessonReady: Bool { guide.lesson.state == .ready || guide.lesson.hold != nil }
   /// Required questions left have no way around them: Continue asks them first.
   private var asks: Bool { guide.asksAnything || guide.requiredLeft }
 
@@ -129,24 +130,25 @@ struct GoalOverview: View {
   }
 
   private var steps: [GuideStep] {
-    let lesson = GuideStep.lesson(
-      guide, title: isLessonReady ? guide.lesson.title : nil, state: .todo)
+    let lesson = GuideStep.lesson(guide, isReady: isLessonReady, state: asks ? .todo : .current)
     let personalize = GuideStep.personalize(guide, state: guide.requiredLeft ? .todo : .current)
 
     guard guide.firstGoal else {
       return asks ? [personalize, lesson] : [lesson]
     }
 
-    return [
-      .goal(guide, state: guide.state(.goal)),
-      asks ? personalize : .questionsLater,
-      lesson,
-      .plan(),
-    ]
+    let goal = GuideStep.goal(guide, state: guide.state(.goal))
+    return asks ? [goal, personalize, lesson, .plan()] : [goal, lesson, .plan()]
   }
 
-  /// "I'm Zu, and I'll use your answers to choose lessons that fit what you know."
+  /// "I'm Zu, and I'll use your answers to choose lessons that fit what you know." With nothing to
+  /// ask, what the wait for lesson 1 says.
   private var says: Text {
+    guard asks else {
+      return isLessonReady
+        ? Text(OnboardingCopy.tryLessonOne) : Text(OnboardingCopy.lessonOneTakesAWhile)
+    }
+
     let buddy = learner.buddyDisplayName
 
     return switch kind {

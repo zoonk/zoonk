@@ -25,6 +25,7 @@ struct WaitHold<Content: View>: View {
   @ViewBuilder let content: (WaitStage) -> Content
 
   @State private var stage: Stage
+  @State private var heldAt: ContinuousClock.Instant?
 
   private enum Stage {
     case waiting
@@ -62,7 +63,11 @@ struct WaitHold<Content: View>: View {
     switch stage {
     // Ready shows only once it is: a wait that comes back shows at once.
     case .done where isReady: .ready
-    case .holding: .waiting(holding: WaitHolding(moveOn: moveOn))
+    case .holding:
+      .waiting(
+        holding: WaitHolding {
+          if !SecondTap.cameUnseen(at: heldAt) { moveOn() }
+        })
     case .waiting, .done: .waiting(holding: nil)
     }
   }
@@ -78,6 +83,7 @@ struct WaitHold<Content: View>: View {
     }
 
     stage = .holding
+    heldAt = .now
 
     if let announcement {
       announcePolitely(String(localized: announcement))

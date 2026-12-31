@@ -142,12 +142,13 @@ public struct LessonRunAnswer: Hashable, Sendable {
 
 extension [LessonRunAnswer] {
   /// These and the ones this device still holds. One it holds after the server saved it, with only
-  /// the reply lost, counts once. The server records nothing on a screen after its right answer, so
-  /// a held answer behind one never counts.
-  public func adding(held: [LessonRunAnswer]) -> [LessonRunAnswer] {
+  /// the reply lost, counts once. The server records nothing on a screen once a right answer settles
+  /// it, so a held answer behind one never counts.
+  public func adding(held: [LessonRunAnswer], on steps: [String: LessonStep]) -> [LessonRunAnswer] {
     held.filter { own in !contains { $0.stepId == own.stepId && $0.answer == own.answer } }
       .reduce(self) { all, answer in
-        all.contains { $0.stepId == answer.stepId && $0.isCorrect } ? all : all + [answer]
+        let tries = all.filter { $0.stepId == answer.stepId }
+        return steps[answer.stepId]?.isSettled(by: tries) == true ? all : all + [answer]
       }
   }
 }

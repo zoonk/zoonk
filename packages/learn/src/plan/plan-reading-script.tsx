@@ -3,7 +3,7 @@
 import { type ReadingScript } from "@zoonk/utils/reading-script";
 import { useExtracted } from "next-intl";
 import { useId, useOptimistic } from "react";
-import { PageSectionTitle } from "../_components/page";
+import { PageSection, PageSectionTitle } from "../_components/page";
 import { useOptimisticSave } from "../_utils/use-optimistic-save";
 import { ScriptChoices } from "../language-variety/script-choices";
 import { usePlanScreen } from "./plan-context";
@@ -32,7 +32,7 @@ export function PlanReadingScript() {
   };
 
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-2">
+    <PageSection aria-labelledby={titleId}>
       <PageSectionTitle id={titleId}>
         {t({
           description:
@@ -48,6 +48,6 @@ export function PlanReadingScript() {
         readOnly={isSaving}
         value={shown}
       />
-    </section>
+    </PageSection>
   );
 }

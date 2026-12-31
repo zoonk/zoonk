@@ -19,16 +19,20 @@ extension SkillSitting {
   }
 }
 
+/// What reached the server too late to count.
+private enum LostPart { case answer, text }
+
 struct SkillTestRun: View {
   @Environment(SkillTestStore.self) private var store
   @Environment(AppRouter.self) private var router
   @Environment(\.scenePhase) private var scene
   @State private var test: SkillSitting
   @State private var deadline: Date?
-  @State private var request = VisitRequest<SkillSitting>()
-  @State private var saving = VisitRequest<SkillSitting>()
+  @State private var request = VisitRequest<SkillSent>()
+  @State private var saving = VisitRequest<SkillSent>()
   @State private var failure: SkillAction?
   @State private var failureCount = 0
+  @State private var lost: LostPart?
   @State private var draft: PracticeAnswer?
   @State private var text: String
   @State private var textFailed = false
@@ -50,6 +54,9 @@ struct SkillTestRun: View {
     _test = State(initialValue: initial)
     _deadline = State(initialValue: initial.deadline)
     _text = State(initialValue: initial.unsentText ?? initial.writing?.text ?? "")
+    if initial.stage == .finish, initial.unsentText?.pageWords.isEmpty == false {
+      _lost = State(initialValue: .text)
+    }
   }
 
   private var stopped: Bool { test.stage == .paused }
@@ -59,7 +66,7 @@ struct SkillTestRun: View {
   private var expired: Bool { (deadline?.timeIntervalSinceNow ?? 1) <= 0 }
   /// Words no save took yet: nothing is graded, or called saved, before they go.
   private var owed: String? {
-    test.unsentText.flatMap { $0.pageWords.isEmpty ? nil : $0 }
+    lost == .text ? nil : test.unsentText.flatMap { $0.pageWords.isEmpty ? nil : $0 }
   }
   private var item: String? { test.next?.value1.itemId }
   private var feedback: FeedbackContext {
@@ -91,11 +98,7 @@ struct SkillTestRun: View {
         }
       }
       .reportProblemSheet($report)
-      .safeAreaInset(edge: .top, spacing: 0) {
-        if !talking && !stopped && (asking || over) {
-          test.progress.listMarginsPadding().frame(maxWidth: 640).padding(.vertical, 8)
-        }
-      }
+      .taskProgressBar(!talking && !stopped && (asking || over) ? test.progress : nil)
       .alert(Text("Leave the test?", tableName: "SkillTest"), isPresented: $leaving) {
         Button(role: .cancel) {
         } label: {
@@ -156,27 +159,28 @@ struct SkillTestRun: View {
 
   @ViewBuilder private var content: some View {
     if let result = test.result?.value1 {
-      SkillTestEnd(test: test, result: result)
+      SkillTestEnd(test: test, result: result).lonePage()
     } else if checking {
       VStack(alignment: .leading, spacing: 24) {
         Text("Checking your writing and speaking", tableName: "SkillTest").typeStyle(.pageTitle)
         if failure == nil { ProgressView().frame(maxWidth: .infinity) }
-      }.scenePadding().frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+      }.taskColumn().frame(maxHeight: .infinity, alignment: .top)
         .bottomBar { retry }
+        .lonePage()
     } else if over || stopped {
-      pauseOrFinish
+      pauseOrFinish.lonePage()
     } else if let next = test.next?.value1, next.format != .unrecognized,
       let question = try? PracticeJSON.recode(next, as: PracticeQuestion.self)
     {
       questionPage(question)
     } else if let writing = test.writing {
-      writingPage(writing)
+      writingPage(writing).lonePage()
     } else if let conversation = test.conversation?.value1 {
       SkillTestTalk(
         conversation: conversation, talking: $talking, silent: $silent, unheard: $unheard
       ) { live in
         send(live ? .talk : .read)
-      }.disabled(request.isRunning)
+      }.disabled(request.isRunning).lonePage()
     } else {
       BrandPageFailure { send(.read) }
     }
@@ -202,12 +206,12 @@ struct SkillTestRun: View {
           } else {
             Text("That’s everything", tableName: "SkillTest").typeStyle(.pageTitle)
           }
-          if owed == nil {
-            Text("Your answers are saved.", tableName: "SkillTest").foregroundStyle(
-              .mutedForeground)
+          // Opened once the time was up, all it knows is what this phone never sent.
+          if lost != nil || (owed == nil && initial.stage != .finish) {
+            savedLine.foregroundStyle(.mutedForeground)
           }
         }
-      }.frame(maxWidth: 600, alignment: .leading).scenePadding()
+      }.taskColumn(alignment: .leading)
     }
     .bottomBar {
       retry
@@ -219,6 +223,22 @@ struct SkillTestRun: View {
       ) {
         send(stopped ? .resume : .finish)
       }
+    }
+  }
+
+  private var savedLine: Text {
+    switch lost {
+    case .answer:
+      Text(
+        "Your last answer wasn’t saved.", tableName: "SkillTest",
+        comment: "Under “Time’s up”: the last answer in a test arrived after its time ended.")
+    case .text:
+      Text(
+        "Your last changes weren’t saved.", tableName: "SkillTest",
+        comment:
+          "Under “Time’s up”: the last words somebody wrote in a test's text arrived after its time ended. What they wrote before that is saved."
+      )
+    case nil: Text("Your answers are saved.", tableName: "SkillTest")
     }
   }
 
@@ -259,41 +279,57 @@ struct SkillTestRun: View {
   }
 
   @State private var focused = false
+  @Environment(\.keyboardFillsWindow) private var keyboardFillsWindow
+  @Environment(\.barKeepsOnlyMain) private var barKeepsOnlyMain
 
   private func writingPage(_ writing: Components.Schemas.SkillTestWriting) -> some View {
     let count = max(0, WordCount.count(text) - overcount)
-    return VStack(alignment: .leading, spacing: 12) {
-      Text(verbatim: writing.prompt).typeStyle(.question).fixedSize(
-        horizontal: false, vertical: true)
-      FittedTextInput(
-        text: Binding(
-          get: { text },
-          set: { value in
-            text = value
-            test.storeText(value)
-          }), limit: 4000, axis: .vertical
-      ) { text, selection in
-        ScrollingTextField(text: text, selection: selection, isFocused: $focused, style: .writing)
-          .disabled(locked).autocorrectionDisabled()
-          .accessibilityLabel(Text("Your answer", tableName: "Essay"))
-      }.fieldBorder(isFocused: focused, holdsFocus: true).frame(maxHeight: .infinity)
-      Group {
-        if count >= writing.words {
-          Text("\(count) words", tableName: "Essay", comment: "An answer's word count")
-        } else {
-          FactSegments(
-            [
-              String(
-                localized: "\(count) of at least \(writing.words) words", table: "SkillTest",
-                comment:
-                  "Under a text somebody writes in a test: how many words it has so far, and the fewest it needs."
-              ),
-              test.target.isLanguage ? test.target.name(nil) : nil,
-            ].compactMap(\.self))
-        }
-      }.typeStyle(.data).foregroundStyle(.mutedForeground)
-    }.listMarginsPadding().readableColumn(640).bottomBar {
-      retry
+    // Over a keyboard that fills the window, the prompt above the box would leave it no line to
+    // write on.
+    let layout =
+      keyboardFillsWindow
+      ? AnyLayout(HStackLayout(alignment: .top, spacing: 16))
+      : AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+    return layout {
+      ScrollsPast {
+        Text(verbatim: writing.prompt)
+          .typeStyle(keyboardFillsWindow ? .reading : .question)
+          .frame(maxWidth: .infinity, alignment: .leading)
+      }
+      .layoutPriority(keyboardFillsWindow ? 0 : 1)
+      VStack(alignment: .leading, spacing: 12) {
+        FittedTextInput(
+          text: Binding(
+            get: { text },
+            set: { value in
+              text = value
+              test.storeText(value)
+            }), limit: 4000, axis: .vertical
+        ) { text, selection in
+          ScrollingTextField(text: text, selection: selection, isFocused: $focused, style: .writing)
+            .disabled(locked).autocorrectionDisabled()
+            .accessibilityLabel(Text("Your answer", tableName: "Essay"))
+        }.fieldBorder(isFocused: focused, holdsFocus: true).frame(
+          minHeight: 64, maxHeight: .infinity)
+        Group {
+          if count >= writing.words {
+            Text("\(count) words", tableName: "Essay", comment: "An answer's word count")
+          } else {
+            FactSegments(
+              [
+                String(
+                  localized: "\(count) of at least \(writing.words) words", table: "SkillTest",
+                  comment:
+                    "Under a text somebody writes in a test: how many words it has so far, and the fewest it needs."
+                ),
+                // At the largest text sizes its line would push the page under the keyboard.
+                test.target.isLanguage && !barKeepsOnlyMain ? test.target.name(nil) : nil,
+              ].compactMap(\.self))
+          }
+        }.typeStyle(.data).foregroundStyle(.mutedForeground)
+      }
+    }.taskColumn().bottomBar(note: textKept, inTaskColumn: true) {
+      if failure != nil { retry }
       PracticeMainButton(
         title: LocalizedStringResource(
           "Next", table: "Practice", comment: "[navigation-action] Moves to a test's next question."
@@ -319,6 +355,14 @@ struct SkillTestRun: View {
     }
   }
 
+  /// A note rather than a line of the bar, which is away while the keyboard fills the window.
+  private var textKept: BarNote? {
+    guard failure == nil, !DeviceConnection.shared.online || textFailed else { return nil }
+    return BarNote(
+      LocalizedStringResource("Your text is kept on this device.", table: "SkillTest"),
+      tone: .status)
+  }
+
   private func answerWith(_ answer: PracticeAnswer, item: String) {
     send(.answer(item, answer, max(0, Int(Date.now.timeIntervalSince(shown) * 1000))))
   }
@@ -332,7 +376,11 @@ struct SkillTestRun: View {
     if case .text(_, done: true) = failure, let failure {
       send(failure)
     } else if !locked {
-      send(expired ? owed.map { .text($0, done: true) } ?? .read : .read)
+      if expired, let owed {
+        send(.text(owed, done: true))
+      } else if !expired || !asking {
+        send(.read)
+      }
     }
   }
 
@@ -340,11 +388,11 @@ struct SkillTestRun: View {
     guard !locked, test.stage == .writing, let unsent = test.unsentText else { return }
     saving.run {
       await store.send(.text(unsent, done: false), id: test.id)
-    } then: { next in
-      textFailed = next == nil
-      if let next {
-        test.forgetText(unsent)
-        apply(next)
+    } then: { sent in
+      textFailed = sent == nil
+      if let sent {
+        if sent.isSaved { test.forgetText(unsent) }
+        apply(sent.sitting)
       }
     }
   }
@@ -360,6 +408,7 @@ struct SkillTestRun: View {
       sendingPass = false
     }
     if let writing = next.writing { text = next.unsentText ?? writing.text }
+    if next.result != nil, let unsent = next.unsentText { next.forgetText(unsent) }
     test = next
   }
 
@@ -379,30 +428,38 @@ struct SkillTestRun: View {
     if case .talk = action { unheard = false }
     request.run {
       await store.send(action, id: id)
-    } then: { next in
-      guard let next else {
+    } then: { sent in
+      guard let sent else {
         if case .read = action { return }
         fail(action)
         return
       }
+      let next = sent.sitting
       // The server's clock hadn't ended yet, so it still counts the words.
       if case .text(_, done: true) = action, expired, next.stage == .writing {
         fail(action)
         return
       }
       failureCount = 0
-      if case .text(let sent, _) = action {
+      if case .text(let words, _) = action {
         textFailed = false
-        if next.stage == .writing, let words = next.writing?.words {
-          overcount = max(0, WordCount.count(sent) - words + 1)
-        } else {
-          test.forgetText(sent)
+        if next.stage == .writing, let needed = next.writing?.words {
+          overcount = max(0, WordCount.count(words) - needed + 1)
+        } else if sent.isSaved {
+          test.forgetText(words)
+        }
+      }
+      if !sent.isSaved {
+        switch action {
+        case .answer where next.stage == .finish: lost = .answer
+        case .text where next.stage == .finish || next.stage == .speaking: lost = .text
+        default: break
         }
       }
       apply(next)
       checking = false
       switch action {
-      case .answer where next.stage == .finish && !expired: send(.finish)
+      case .answer where sent.isSaved && next.stage == .finish && !expired: send(.finish)
       case .talk:
         silent = next.stage == .speaking
         if next.stage == .finish { send(.finish) }

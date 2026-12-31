@@ -28,7 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -64,8 +63,8 @@ import com.zoonk.android.feature.feedback.ReportProblemItem
 import com.zoonk.android.feature.feedback.ReportProblemMenu
 import com.zoonk.android.feature.feedback.rememberReportProblem
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
+import com.zoonk.android.feature.home.LearnRead
 import com.zoonk.android.feature.missions.celebrate
-import com.zoonk.android.feature.plan.planGoal
 import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.practice.RunColumn
@@ -79,10 +78,10 @@ import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.session.TaskBlockMenu
 import com.zoonk.android.feature.session.studyBlockSkip
+import com.zoonk.android.feature.stages.planGoal
 import com.zoonk.android.feature.story.StoryKeys
 import com.zoonk.android.feature.subscription.GateWords
 import com.zoonk.android.feature.subscription.LogInAction
-import com.zoonk.android.feature.today.TodayRead
 import com.zoonk.android.feature.writing.WritingTaskName
 import com.zoonk.android.feature.writing.toName
 import com.zoonk.android.feature.writing.writingTaskTitle
@@ -102,11 +101,10 @@ import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.MutedText
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.StepsTitle
 import com.zoonk.android.ui.components.TaskActionBar
@@ -133,7 +131,6 @@ import com.zoonk.api.models.Essay
 import com.zoonk.api.models.EssayDraft
 import com.zoonk.api.models.FeedbackSubmissionContext
 import com.zoonk.api.models.WritingAttempt
-import com.zoonk.api.models.WritingPromptOutput
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -206,13 +203,13 @@ private fun WritingDayStart(
     app: AppContainer,
     navigator: AppNavigator,
 ) {
-    val resource = app.today.today
+    val resource = app.home.learn
     val day by resource.collectShown()
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val close = navigator::closeTask
     when (val read = day) {
         is LoadState.Loaded -> {
-            val next = (read.value as? TodayRead.Day)?.next
+            val next = (read.value as? LearnRead.Day)?.next
             val stop = next?.rows?.firstOrNull { it.blockId == blockId && it.kind == StopKind.Essay }
             if (stop == null) {
                 WritingRemoved(onClose = close)
@@ -397,7 +394,7 @@ internal fun WritingFailed(
     }
 }
 
-/** A notice read again dropped this task: nothing was admitted or graded, and Today goes on without it. */
+/** A notice read again dropped this task: nothing was admitted or graded, and Learn goes on without it. */
 @Composable
 internal fun WritingRemoved(onClose: () -> Unit) {
     WritingNotice(
@@ -697,73 +694,6 @@ private fun DraftVersion(
     }
 }
 
-/** An answer's count line, whether it's past the limit, and its share of the limit (null without one). */
-internal data class WritingCount(
-    val line: String,
-    val over: Boolean,
-    val share: Float?,
-)
-
-/** "about 23 of 30 lines" ("0 of 30 lines" while empty), or the words written where the question has no line limit. */
-@Composable
-internal fun writingCount(
-    text: String,
-    writing: WritingPromptOutput,
-): WritingCount {
-    val limit = writing.lines?.toInt()
-    if (limit == null) {
-        val words =
-            com.zoonk.android.feature.player.language
-                .countWords(text)
-        return WritingCount(pluralStringResource(R.plurals.essay_words, words, words), over = false, share = null)
-    }
-    val lines =
-        remember(text, writing.charactersPerLine, writing.maxCharactersPerLine, limit) {
-            countWritingLines(text, writing.charactersPerLine.toInt(), writing.maxCharactersPerLine.toInt(), limit)
-        }
-    val used = if (text.isBlank()) 0 else lines.estimated
-    val over = used > limit
-    val line =
-        if (used == 0) {
-            pluralStringResource(R.plurals.essay_lines_empty, limit, limit)
-        } else if (lines.ignoredFrom != null) {
-            pluralStringResource(R.plurals.essay_lines_end_unread, limit, used, limit)
-        } else if (over) {
-            pluralStringResource(R.plurals.essay_lines_may_not_fit, limit, used, limit)
-        } else {
-            pluralStringResource(R.plurals.essay_lines_used, limit, used, limit)
-        }
-    return WritingCount(line, over, used.toFloat() / limit)
-}
-
-/**
- * Main's `WritingLineCount`: "about 23 of 30 lines" under a meter that fills as the answer grows, warning once it's past
- * the limit; the words alone without one. Kept in view while the answer is written, since it says how much is left.
- */
-@Composable
-internal fun WritingLineCount(
-    count: WritingCount,
-    modifier: Modifier = Modifier,
-    meter: Boolean = true,
-) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (meter && count.share != null) {
-            Meter(
-                count.share,
-                color = if (count.over) MaterialTheme.zoonk.warning else MaterialTheme.colorScheme.tertiary,
-                height = 4.dp,
-            )
-        }
-        Text(
-            count.line,
-            // Lines change a few times an answer; words would announce every word.
-            if (count.share != null) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier,
-            color = if (count.over) MaterialTheme.zoonk.warningText else MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.zoonkType.data,
-        )
-    }
-}
-
 @Composable
 private fun StatusLine(
     send: WritingSend,
@@ -810,7 +740,7 @@ internal fun WritingResultScreen(
     onReportSaveFailure: () -> Unit,
 ) {
     val grade = remember(latest.grade) { latest.grade.toGrade() }
-    val exit = { navigator.showRoot(AppTab.Today) }
+    val exit = { navigator.showRoot(AppTab.Learn) }
     val skipped = essay.status == Essay.Status.SKIPPED
     val rewriteNow = !skipped && (grade?.turnedBack == true || ui.unsent != null)
     val first =
@@ -965,8 +895,7 @@ internal fun WritingRefused(
             }
         }
         task?.let { (title, minutes) ->
-            Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SectionHeader(stringResource(R.string.essay_left_for_tomorrow))
+            PageSection(stringResource(R.string.essay_left_for_tomorrow), Modifier.padding(top = 16.dp)) {
                 Column(Modifier.bleed(LIST_ITEM_INSET)) {
                     ListRow(
                         headline = { Text(title) },
@@ -1000,7 +929,7 @@ private fun SkippedEssay(
         bottomBar = {
             TaskActionBar {
                 TaskActions { width ->
-                    Button(onClick = { navigator.showRoot(AppTab.Today) }, modifier = width) {
+                    Button(onClick = { navigator.showRoot(AppTab.Learn) }, modifier = width) {
                         Text(stringResource(R.string.essay_back_to_today))
                     }
                 }

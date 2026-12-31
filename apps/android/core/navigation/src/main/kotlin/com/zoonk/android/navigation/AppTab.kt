@@ -8,8 +8,8 @@ enum class AppTab(
     @param:StringRes val label: Int,
     val icon: PlaceIcon,
 ) {
-    Today(AppRoute.Today, R.string.navigation_today, PlaceIcon.Today),
-    Plan(AppRoute.Plan(), R.string.navigation_plan, PlaceIcon.Plan),
+    Learn(AppRoute.Learn, R.string.navigation_learn, PlaceIcon.Learn),
+    Practice(AppRoute.Practice, R.string.navigation_practice, PlaceIcon.Practice),
     Buddy(AppRoute.Buddy(), R.string.navigation_buddy, PlaceIcon.Buddy),
 }
 
@@ -23,13 +23,13 @@ enum class StudyPlace(
     MindMaps(AppRoute.MindMaps(), R.string.navigation_mind_maps, PlaceIcon.MindMaps),
     MockExam(AppRoute.MockChooser, R.string.navigation_mock_exam, PlaceIcon.MockExam),
     Exam(AppRoute.Exam(), R.string.navigation_exam, PlaceIcon.Exam),
-    Speaking(AppRoute.Speaking(), R.string.navigation_speaking, PlaceIcon.Speaking),
+    Speaking(AppRoute.Speaking, R.string.navigation_speaking, PlaceIcon.Speaking),
     Lessons(AppRoute.Lessons(), R.string.navigation_lessons, PlaceIcon.Lessons),
     ;
 
     fun isShowing(route: AppRoute): Boolean =
         when (this) {
-            Speaking -> route is AppRoute.Speaking
+            Speaking -> route == AppRoute.Speaking || route == AppRoute.SpeakingExam || route == AppRoute.YourCalls
             MindMaps -> route is AppRoute.MindMaps
             Exam -> route is AppRoute.Exam
             Lessons -> route is AppRoute.Lessons

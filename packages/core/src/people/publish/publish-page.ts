@@ -3,7 +3,9 @@ import { type TransactionClient, db, matching, tables } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getPersonCacheTag } from "../../cache/tags";
+import { isGooglePicture, isUploadedPicture } from "../_utils/uploaded-picture";
 import { settlePageMission } from "../mission/settle-page-mission";
+import { oweGooglePhoto } from "../pictures/owe-google-photo";
 import { type PageWriter, changeOwnPage } from "../profile/_utils/change-own-page";
 import { readPageOwner } from "../profile/_utils/page-owner";
 import { type OwnPageWriteResult } from "../profile/write-result";
@@ -113,6 +115,21 @@ async function showTests(tx: TransactionClient, userId: string): Promise<void> {
     );
 }
 
+/** Without a photo now, one they add later waits for its own switch: others read the page by then. */
+async function settlePhoto({ tx, userId }: PageWriter): Promise<void> {
+  const user = await tx.query.users.findFirst({ columns: { image: true }, where: { id: userId } });
+  const image = user?.image ?? null;
+
+  if (isGooglePicture(image)) {
+    await oweGooglePhoto({ tx, userId });
+  } else if (!isUploadedPicture(image, userId)) {
+    await tx
+      .update(tables.profiles)
+      .set({ showsPhoto: false })
+      .where(matching.profiles({ userId }));
+  }
+}
+
 /** Every word they show passes a check first. */
 export async function publishOwnPage(input: PagePublicationInput): Promise<PublishPageResult> {
   const owner = await readPageOwner();
@@ -124,7 +141,7 @@ export async function publishOwnPage(input: PagePublicationInput): Promise<Publi
   const refusal = await findRefusal({ input, userId: owner.userId });
 
   if (refusal) {
-    // What they answered about their age is asked no more, on their page and on Today.
+    // What they answered about their age is asked no more, on their page and on Learn.
     revalidateCacheTags([getPersonCacheTag(owner.userId)]);
     return refusal;
   }
@@ -151,6 +168,7 @@ export async function publishOwnPage(input: PagePublicationInput): Promise<Publi
         .where(matching.profiles({ userId }));
 
       await showTests(tx, userId);
+      await settlePhoto({ tx, userId });
       const shows = (await readPageWords({ client: tx, userId })) ?? [];
       return { changed: true, id: null, shows, status: "saved" };
     },

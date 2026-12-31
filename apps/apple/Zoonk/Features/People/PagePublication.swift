@@ -123,6 +123,7 @@ struct PagePublication: View {
       }
       if let issue = request.issue { PageIssueNote(issue: issue) }
     }
+    .formRowEdges()
     .navigationTitle(
       Text(
         "Choose your address", tableName: "People", comment: "Pick a username before publishing.")
@@ -181,7 +182,6 @@ struct PagePublication: View {
             "Public pages are for people 18 and over. You can publish yours from this day.",
             tableName: "People", comment: "The date is shown beside this message.")
         }
-      } actions: {
         Button {
           feedback = true
         } label: {
@@ -215,14 +215,13 @@ struct PagePublication: View {
           Text("Who can find it", tableName: "People", comment: "Search visibility.")
         }
         personal
+        let schools = Set(
+          page.experience.filter { $0.kind == .school }.flatMap(\.roles).map(\.id))
         ForEach(PersonTab.allCases, id: \.self) { tab in
-          let rows = page.rows(tab)
-          if !rows.isEmpty {
-            Section {
-              ForEach(rows) { row in PageSwitch(row: row, switches: request.switches) }
-            } header: {
-              tab.title
-            }
+          shown(page.rows(tab).filter { !schools.contains($0.id) }, title: tab.title)
+          if tab == .experience {
+            shown(
+              page.rows(tab).filter { schools.contains($0.id) }, title: EducationTitle.name)
           }
         }
         if !page.links.isEmpty {
@@ -236,7 +235,7 @@ struct PagePublication: View {
             Text("Links", tableName: "People")
           }
         }
-      }.onChange(of: unsaved) { if let unsaved { refused = unsaved } }
+      }.formRowEdges().onChange(of: unsaved) { if let unsaved { refused = unsaved } }
         .onChange(of: refused) {
           if let refused { withAnimation { scroll.scrollTo(refused, anchor: .center) } }
         }
@@ -253,6 +252,16 @@ struct PagePublication: View {
       .bottomBar {
         if page.state != ._public { publication }
       }
+  }
+
+  @ViewBuilder private func shown(_ rows: [PageRow], title: Text) -> some View {
+    if !rows.isEmpty {
+      Section {
+        ForEach(rows) { row in PageSwitch(row: row, switches: request.switches) }
+      } header: {
+        title
+      }
+    }
   }
 
   private var switchIDs: [String] {

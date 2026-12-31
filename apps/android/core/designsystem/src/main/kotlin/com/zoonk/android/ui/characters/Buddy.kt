@@ -30,7 +30,7 @@ internal val BuddyActing =
 fun rememberBuddyActorState(): BuddyActorState = rememberActorState(BuddyActing)
 
 /**
- * The buddy, still: where it only illustrates a screen or is small (the navigation, Today, rows,
+ * The buddy, still: where it only illustrates a screen or is small (the navigation, Learn, rows,
  * marks, pickers, empty states). `Face` crops to its face for icon sizes. Omit `label` only when
  * words beside it already name the buddy.
  */

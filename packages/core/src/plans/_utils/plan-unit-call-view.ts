@@ -70,6 +70,7 @@ export async function readPlanUnitCalls({
           minutes,
           planItemId: item.id,
           scenarioTitle: frozen?.scenarioTitle ?? scenario?.title,
+          situation: scenario?.situation,
           state: item.status === "testedOut" ? "done" : item.status,
         },
       ];

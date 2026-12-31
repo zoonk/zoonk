@@ -10,16 +10,16 @@ import { LockIcon, SearchXIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 
 function LessonStop({
-  children,
+  action,
   icon,
   title,
 }: {
-  children: React.ReactNode;
+  action: React.ReactNode;
   icon: React.ReactNode;
   title: string;
 }) {
   return (
-    <TaskFrame exitHref="/today" footer={<TaskActions>{children}</TaskActions>}>
+    <TaskFrame exitHref="/today" footer={<TaskActions>{action}</TaskActions>}>
       <div className="flex flex-1 flex-col gap-6 pt-4 pb-8">
         <TaskStopMessage heading="h1" icon={icon} title={title} />
       </div>
@@ -27,26 +27,28 @@ function LessonStop({
   );
 }
 
-/** One answer for a lesson that isn't there and one that isn't this student's. */
-export async function LessonNotFound() {
+async function NotFoundStop({ title }: { title: string }) {
   const t = await getExtracted();
 
   return (
-    <LessonStop icon={<SearchXIcon aria-hidden="true" />} title={t("This lesson isn’t here")}>
-      <EnterLink href="/today">{t("Today")}</EnterLink>
-    </LessonStop>
+    <LessonStop
+      action={<EnterLink href="/today">{t("Today")}</EnterLink>}
+      icon={<SearchXIcon aria-hidden="true" />}
+      title={title}
+    />
   );
+}
+
+/** One answer for a lesson that isn't there and one that isn't this student's. */
+export async function LessonNotFound() {
+  const t = await getExtracted();
+  return <NotFoundStop title={t("This lesson isn’t here")} />;
 }
 
 /** A page that fills the screen and isn't there, or isn't this person's to open. */
 export async function ScreenNotFound() {
   const t = await getExtracted();
-
-  return (
-    <LessonStop icon={<SearchXIcon aria-hidden="true" />} title={t("Page not found")}>
-      <EnterLink href="/today">{t("Today")}</EnterLink>
-    </LessonStop>
-  );
+  return <NotFoundStop title={t("Page not found")} />;
 }
 
 /** `next` is where an adult comes back to. A student's lesson opens again from their own Today. */
@@ -66,14 +68,18 @@ export async function LessonSignIn({ next }: { next: AppHref | null }) {
   }
 
   return (
-    <LessonStop icon={<LockIcon aria-hidden="true" />} title={t("Log in to continue")}>
-      {next ? (
-        <LearnerDocumentLink href={getLoginPath({ locale, next })}>
-          {t("Log in")}
-        </LearnerDocumentLink>
-      ) : (
-        <EnterLink href="/student">{t("Log in")}</EnterLink>
-      )}
-    </LessonStop>
+    <LessonStop
+      action={
+        next ? (
+          <LearnerDocumentLink href={getLoginPath({ locale, next })}>
+            {t("Log in")}
+          </LearnerDocumentLink>
+        ) : (
+          <EnterLink href="/student">{t("Log in")}</EnterLink>
+        )
+      }
+      icon={<LockIcon aria-hidden="true" />}
+      title={t("Log in to continue")}
+    />
   );
 }

@@ -21,6 +21,7 @@ import com.zoonk.android.ui.characters.CharacterPart.BrowRight
 import com.zoonk.android.ui.characters.CharacterPart.EyeLeft
 import com.zoonk.android.ui.characters.CharacterPart.EyeRight
 import com.zoonk.android.ui.characters.CharacterPart.Face
+import com.zoonk.android.ui.characters.CharacterPart.Feet
 import com.zoonk.android.ui.characters.CharacterPart.Folds
 import com.zoonk.android.ui.characters.CharacterPart.Head
 import com.zoonk.android.ui.characters.CharacterPart.LidLeft
@@ -33,7 +34,7 @@ import com.zoonk.android.ui.characters.CharacterPart.TentacleLeft
 import com.zoonk.android.ui.characters.CharacterPart.TentacleMiddle
 import com.zoonk.android.ui.characters.CharacterPart.TentacleRight
 
-enum class BuddyAct { Blink, Cheer, Glance, Proud, Smile, Surprise }
+enum class BuddyAct { Blink, Cheer, Glance, Hop, Proud, Smile, Surprise }
 
 internal object BuddyActs {
     fun act(name: BuddyAct): CharacterAct<BuddyExpression> =
@@ -41,6 +42,7 @@ internal object BuddyActs {
             BuddyAct.Blink -> blink
             BuddyAct.Cheer -> cheer
             BuddyAct.Glance -> glance
+            BuddyAct.Hop -> hop
             BuddyAct.Proud -> proud
             BuddyAct.Smile -> smile
             BuddyAct.Surprise -> surprise
@@ -371,6 +373,191 @@ internal object BuddyActs {
                             ActKey(5f, rotate = 0f),
                             ActKey(11f, Swing, rotate = 4f),
                             ActKey(17f, Follow, rotate = -1f),
+                        ),
+                        settle = Follow,
+                    ),
+                ),
+        )
+
+    val hop =
+        CharacterAct<BuddyExpression>(
+            frames = 32f,
+            tracks =
+                listOf(
+                    ActTrack(
+                        PupilLeft,
+                        listOf(
+                            ActKey(2f, Out, translate = Offset(2.6f, 0.4f)),
+                            ActKey(14f, translate = Offset(2.6f, 0.4f)),
+                            ActKey(18f, Out, translate = Offset(0f, 0f)),
+                        ),
+                    ),
+                    ActTrack(
+                        PupilRight,
+                        listOf(
+                            ActKey(2f, Out, translate = Offset(2.6f, 0.4f)),
+                            ActKey(14f, translate = Offset(2.6f, 0.4f)),
+                            ActKey(18f, Out, translate = Offset(0f, 0f)),
+                        ),
+                    ),
+                    ActTrack(
+                        EyeLeft,
+                        listOf(
+                            ActKey(16f, scale = ScaleFactor(1f, 1f)),
+                            ActKey(18f, Accelerate, scale = ScaleFactor(1f, 0.1f)),
+                            ActKey(19f, scale = ScaleFactor(1f, 0.1f)),
+                            ActKey(22f, Out, scale = ScaleFactor(1f, 1f)),
+                        ),
+                    ),
+                    ActTrack(
+                        EyeRight,
+                        listOf(
+                            ActKey(16f, scale = ScaleFactor(1f, 1f)),
+                            ActKey(18f, Accelerate, scale = ScaleFactor(1f, 0.1f)),
+                            ActKey(19f, scale = ScaleFactor(1f, 0.1f)),
+                            ActKey(22f, Out, scale = ScaleFactor(1f, 1f)),
+                        ),
+                    ),
+                    ActTrack(
+                        LidLeft,
+                        listOf(
+                            ActKey(17.6f, Hold, opacity = 1f),
+                            ActKey(19.4f, Hold, opacity = 0f),
+                        ),
+                        rest = PartPose.Hidden,
+                    ),
+                    ActTrack(
+                        LidRight,
+                        listOf(
+                            ActKey(17.6f, Hold, opacity = 1f),
+                            ActKey(19.4f, Hold, opacity = 0f),
+                        ),
+                        rest = PartPose.Hidden,
+                    ),
+                    ActTrack(
+                        Body,
+                        listOf(
+                            ActKey(4f, Swing, scale = ScaleFactor(1.09f, 0.85f)),
+                            ActKey(5f, translate = Offset(0f, 0f)),
+                            ActKey(6f, Accelerate, scale = ScaleFactor(0.94f, 1.1f)),
+                            ActKey(10f, Out, scale = ScaleFactor(1f, 1f), translate = Offset(0f, -34f)),
+                            ActKey(14f, Accelerate, scale = ScaleFactor(0.95f, 1.07f)),
+                            ActKey(15f, Accelerate, translate = Offset(0f, 0f)),
+                            ActKey(17f, Out, scale = ScaleFactor(1.1f, 0.86f)),
+                            ActKey(21f, Swing, scale = ScaleFactor(0.98f, 1.03f)),
+                        ),
+                        settle = Spring,
+                    ),
+                    ActTrack(
+                        Feet,
+                        listOf(
+                            ActKey(5.5f, translate = Offset(0f, 0f)),
+                            ActKey(10f, Out, translate = Offset(0f, -31f)),
+                            ActKey(15f, Accelerate, translate = Offset(0f, 0f)),
+                        ),
+                    ),
+                    ActTrack(
+                        Shadow,
+                        listOf(
+                            ActKey(4f, Swing, scale = ScaleFactor(1.08f, 1f)),
+                            ActKey(10f, Out, scale = ScaleFactor(0.62f, 0.8f)),
+                            ActKey(15f, Accelerate, scale = ScaleFactor(1.06f, 1f)),
+                            ActKey(17f, Out, scale = ScaleFactor(1.12f, 1f)),
+                        ),
+                        settle = Spring,
+                    ),
+                    ActTrack(
+                        ArmLeft,
+                        listOf(
+                            ActKey(4f, Swing, rotate = -10f),
+                            ActKey(9f, Out, rotate = 62f),
+                            ActKey(15f, Swing, rotate = 40f),
+                            ActKey(19f, Out, rotate = -8f),
+                        ),
+                        settle = Swing,
+                    ),
+                    ActTrack(
+                        ArmRight,
+                        listOf(
+                            ActKey(5f, Swing, rotate = 9f),
+                            ActKey(10f, Out, rotate = -54f),
+                            ActKey(16f, Swing, rotate = -34f),
+                            ActKey(20f, Out, rotate = 7f),
+                        ),
+                        settle = Swing,
+                    ),
+                    ActTrack(
+                        Head,
+                        listOf(
+                            ActKey(4f, Swing, rotate = 4f),
+                            ActKey(10f, Swing, rotate = -4f),
+                            ActKey(17f, Swing, rotate = 3f),
+                        ),
+                        settle = Swing,
+                    ),
+                    ActTrack(
+                        AntennaLeft,
+                        listOf(
+                            ActKey(4f, Swing, rotate = 7f),
+                            ActKey(8f, Out, rotate = -18f),
+                            ActKey(15f, Swing, rotate = 12f),
+                            ActKey(19f, Out, rotate = -10f),
+                        ),
+                        settle = Follow,
+                    ),
+                    ActTrack(
+                        AntennaRight,
+                        listOf(
+                            ActKey(5f, Swing, rotate = -4f),
+                            ActKey(9f, Out, rotate = -12f),
+                            ActKey(16f, Swing, rotate = 6f),
+                            ActKey(20f, Out, rotate = 9f),
+                        ),
+                        settle = Follow,
+                    ),
+                    ActTrack(
+                        Antenna,
+                        listOf(
+                            ActKey(4f, Swing, rotate = 5f),
+                            ActKey(9f, Out, rotate = -15f),
+                            ActKey(16f, Swing, rotate = 8f),
+                        ),
+                        settle = Follow,
+                    ),
+                    ActTrack(
+                        Folds,
+                        listOf(
+                            ActKey(4f, Swing, translate = Offset(0f, 2f)),
+                            ActKey(9f, Out, translate = Offset(-1.6f, 2.6f)),
+                            ActKey(16f, Swing, translate = Offset(0f, -3f)),
+                            ActKey(20f, Out, translate = Offset(0f, 1.4f)),
+                        ),
+                        settle = Follow,
+                    ),
+                    ActTrack(
+                        TentacleLeft,
+                        listOf(
+                            ActKey(4f, Swing, rotate = 9f),
+                            ActKey(9f, Out, rotate = -7f),
+                            ActKey(17f, Out, rotate = 11f),
+                        ),
+                        settle = Follow,
+                    ),
+                    ActTrack(
+                        TentacleMiddle,
+                        listOf(
+                            ActKey(5f, Swing, rotate = -4f),
+                            ActKey(10f, Out, rotate = 7f),
+                            ActKey(18f, Out, rotate = -4f),
+                        ),
+                        settle = Follow,
+                    ),
+                    ActTrack(
+                        TentacleRight,
+                        listOf(
+                            ActKey(5f, Swing, rotate = -8f),
+                            ActKey(11f, Out, rotate = 9f),
+                            ActKey(18f, Out, rotate = -9f),
                         ),
                         settle = Follow,
                     ),

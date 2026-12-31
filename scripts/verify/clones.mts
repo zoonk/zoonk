@@ -19,7 +19,7 @@ const CODE = /^(?:apps|packages|scripts)\/.*\.(?:[cm]?[jt]sx?|kts?|swift)$/u;
  * seeds, eval cases and generated output.
  */
 const SCAFFOLDING =
-  /(?:^|\/)(?:generated|fixtures|seed|testFixtures)\/|Fixtures?\.(?:kt|swift)$|\/test-(?:cases|inputs)\.ts$|^packages\/db\/src\/tables\/|^(?:packages\/ai|apps\/evals)\/src\/tasks\/|^apps\/api\/src\/app\/.*\/route\.ts$/u;
+  /(?:^|\/)(?:generated|fixtures|seed|testFixtures)\/|(?:Fixtures?|\/[Cc]haracters\/(?:Buddy|Trickster)Acts)\.(?:kt|swift)$|\/test-(?:cases|inputs)\.ts$|^packages\/db\/src\/tables\/|^(?:packages\/ai|apps\/evals)\/src\/tasks\/|^apps\/api\/src\/app\/.*\/route\.ts$/u;
 
 /** Swift and Kotlin end an import with its line, where TypeScript ends one with a semicolon. */
 const NATIVE = /\.(?:kts?|swift)$/u;

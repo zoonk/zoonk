@@ -2,11 +2,12 @@ import "server-only";
 import { type SpokenTake, asc, db } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { stepsOfVersion } from "../../library/lessons/lesson-versions";
+import { wasLineCovered } from "./screen-try";
 
 export type LessonTake = Pick<
   SpokenTake,
   "createdAt" | "disputedAt" | "id" | "questionId" | "targetText" | "transcript"
-> & { score: number | null };
+> & { fromMemory: boolean; score: number | null };
 
 /** Held or disputed takes, oldest first, on the screens that `loadProgressAnswers` reads. */
 export async function loadLessonTakes({
@@ -61,6 +62,7 @@ export async function loadLessonTakes({
     .filter((take) => stepIds.has(take.questionId))
     .map(({ context, ...take }) => ({
       ...take,
+      fromMemory: wasLineCovered(context),
       score: isJsonObject(context) && typeof context.score === "number" ? context.score : null,
     }));
 }

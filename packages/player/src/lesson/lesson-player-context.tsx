@@ -40,6 +40,7 @@ export type LessonPlayerActions = {
   goBack: () => void;
   hintShown: (stepId: string, shown?: number) => void;
   knowThis: () => void;
+  missDrawnTry: (stepId: string) => void;
   /** Undoes the skip the notice names and turns that kind of question back on for today. */
   restoreSkipped: () => void;
   retryCompletion: () => void;

@@ -1,0 +1,509 @@
+{
+  "ahead": {
+    "lessonStatus": {
+      "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6014": "ready",
+      "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6015": "ready",
+      "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6016": "ready",
+      "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6017": "ready"
+    },
+    "road": {
+      "current": { "id": 11, "number": 11 },
+      "stages": [
+        {
+          "closer": {
+            "kind": "trickster",
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7003",
+            "state": "done",
+            "stopKey": "boss:3"
+          },
+          "id": 3,
+          "number": 3,
+          "state": "done",
+          "title": "Shutter speed"
+        },
+        { "closer": null, "id": 4, "number": 4, "state": "done", "title": "Freezing a moment" },
+        { "closer": null, "id": 5, "number": 5, "state": "done", "title": "Showing movement" },
+        {
+          "closer": {
+            "kind": "trickster",
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7006",
+            "state": "done",
+            "stopKey": "boss:6"
+          },
+          "id": 6,
+          "number": 6,
+          "state": "done",
+          "title": "Aperture and depth"
+        },
+        {
+          "closer": null,
+          "id": 7,
+          "number": 7,
+          "state": "done",
+          "title": "Sharp from front to back"
+        },
+        { "closer": null, "id": 8, "number": 8, "state": "done", "title": "Noise in the dark" },
+        {
+          "closer": {
+            "kind": "trickster",
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7009",
+            "state": "done",
+            "stopKey": "boss:9"
+          },
+          "id": 9,
+          "number": 9,
+          "state": "done",
+          "title": "Reading the light"
+        },
+        { "closer": null, "id": 10, "number": 10, "state": "done", "title": "Exposure on purpose" },
+        { "closer": null, "id": 11, "number": 11, "state": "current", "title": "Color at capture" },
+        {
+          "closer": {
+            "kind": "trickster",
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f700c",
+            "state": "todo",
+            "stopKey": "boss:12"
+          },
+          "id": 12,
+          "number": 12,
+          "state": "todo",
+          "title": "Portraits in daylight"
+        },
+        { "closer": null, "id": 13, "number": 13, "state": "todo", "title": "Portraits indoors" },
+        {
+          "closer": null,
+          "id": 14,
+          "number": 14,
+          "state": "todo",
+          "title": "Backgrounds that help"
+        },
+        {
+          "closer": {
+            "kind": "trickster",
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f700f",
+            "state": "todo",
+            "stopKey": "boss:15"
+          },
+          "id": 15,
+          "number": 15,
+          "state": "todo",
+          "title": "Framing a shot"
+        },
+        { "closer": null, "id": 16, "number": 16, "state": "todo", "title": "Leading the eye" },
+        {
+          "closer": null,
+          "id": 17,
+          "number": 17,
+          "state": "todo",
+          "title": "The hour before sunset"
+        },
+        {
+          "closer": {
+            "kind": "trickster",
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7012",
+            "state": "todo",
+            "stopKey": "boss:18"
+          },
+          "id": 18,
+          "number": 18,
+          "state": "todo",
+          "title": "Photos at night"
+        },
+        { "closer": null, "id": 19, "number": 19, "state": "todo", "title": "Using a flash" },
+        { "closer": null, "id": 20, "number": 20, "state": "todo", "title": "Street scenes" },
+        {
+          "closer": {
+            "kind": "trickster",
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7015",
+            "state": "todo",
+            "stopKey": "boss:21"
+          },
+          "id": 21,
+          "number": 21,
+          "state": "todo",
+          "title": "Food on a table"
+        },
+        {
+          "closer": null,
+          "id": 22,
+          "number": 22,
+          "state": "todo",
+          "title": "Landscapes with depth"
+        }
+      ],
+      "total": 27
+    },
+    "stage": {
+      "closer": {
+        "kind": "trickster",
+        "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f700c",
+        "state": "todo",
+        "stopKey": "boss:12"
+      },
+      "id": 12,
+      "lessonsDone": 0,
+      "lessonsTotal": 4,
+      "number": 12,
+      "picture": {
+        "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/eye-96-np6VDgfnLynmv1PnKBVo3rlWgn8aji.webp",
+        "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/eye-256-luL4hgMG9jNbApbocbEjopRVnkPZgS.webp"
+      },
+      "state": "todo",
+      "stops": [
+        {
+          "answeredShare": 0,
+          "blockId": null,
+          "canSkip": true,
+          "characterName": null,
+          "closes": null,
+          "fullPaper": false,
+          "hold": null,
+          "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6014",
+          "kind": "lesson",
+          "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6014",
+          "line": "One small white dot makes a portrait look awake. Find where it comes from.",
+          "minutes": null,
+          "number": null,
+          "picture": {
+            "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/eye-96-np6VDgfnLynmv1PnKBVo3rlWgn8aji.webp",
+            "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/eye-256-luL4hgMG9jNbApbocbEjopRVnkPZgS.webp"
+          },
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6814",
+          "practiceKey": null,
+          "questions": null,
+          "sessionId": null,
+          "stage": null,
+          "status": "todo",
+          "summary": "How catchlights bring a portrait to life.",
+          "title": "Light in the eyes",
+          "wait": null
+        },
+        {
+          "answeredShare": 0,
+          "blockId": null,
+          "canSkip": true,
+          "characterName": null,
+          "closes": null,
+          "fullPaper": false,
+          "hold": null,
+          "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6015",
+          "kind": "lesson",
+          "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6015",
+          "line": "Turn a chair a quarter of the way and half the face goes dark.",
+          "minutes": null,
+          "number": null,
+          "picture": {
+            "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/window-96-Y4dHJJiiDWyZ0yCPi8tdM6zTWs8CW5.webp",
+            "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/window-256-09A25iylZG0yUvBVpEGIoiGGbmQyQe.webp"
+          },
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6815",
+          "practiceKey": null,
+          "questions": null,
+          "sessionId": null,
+          "stage": null,
+          "status": "todo",
+          "summary": "How the angle to a window shapes a face.",
+          "title": "The light by a window",
+          "wait": null
+        },
+        {
+          "answeredShare": 0,
+          "blockId": null,
+          "canSkip": true,
+          "characterName": null,
+          "closes": null,
+          "fullPaper": false,
+          "hold": null,
+          "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6016",
+          "kind": "lesson",
+          "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6016",
+          "line": "Noon sun gives raccoon eyes. Two steps into the shade fixes them.",
+          "minutes": null,
+          "number": null,
+          "picture": {
+            "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/cloud-96-mJP30wX88OrhYphcwWckSwK6EDu7y0.webp",
+            "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/cloud-256-U2X9zoEZkXlrw3DTHXhQlSNcmWikHd.webp"
+          },
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6816",
+          "practiceKey": null,
+          "questions": null,
+          "sessionId": null,
+          "stage": null,
+          "status": "todo",
+          "summary": "Why open shade flatters a face.",
+          "title": "Shade and open sky",
+          "wait": null
+        },
+        {
+          "answeredShare": 0,
+          "blockId": null,
+          "canSkip": true,
+          "characterName": null,
+          "closes": null,
+          "fullPaper": false,
+          "hold": null,
+          "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6017",
+          "kind": "lesson",
+          "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6017",
+          "line": "The sun is behind your friend and their face is black. Keep both.",
+          "minutes": null,
+          "number": null,
+          "picture": {
+            "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/candle-96-1sRmJMkgP3vOh90qhJj6N9mx0t0vAQ.webp",
+            "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/candle-256-r4WCCdygBUOyve6G3feGU7TIgf0yF4.webp"
+          },
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6817",
+          "practiceKey": null,
+          "questions": null,
+          "sessionId": null,
+          "stage": null,
+          "status": "todo",
+          "summary": "How to expose a backlit portrait.",
+          "title": "Light from behind",
+          "wait": null
+        }
+      ],
+      "subject": null,
+      "title": "Portraits in daylight"
+    }
+  },
+  "done": {
+    "lessonStatus": {
+      "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6064": "ready",
+      "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6065": "ready",
+      "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6066": "ready"
+    },
+    "road": {
+      "current": { "id": 11, "number": 11 },
+      "stages": [
+        {
+          "closer": {
+            "kind": "trickster",
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7003",
+            "state": "done",
+            "stopKey": "boss:3"
+          },
+          "id": 3,
+          "number": 3,
+          "state": "done",
+          "title": "Shutter speed"
+        },
+        { "closer": null, "id": 4, "number": 4, "state": "done", "title": "Freezing a moment" },
+        { "closer": null, "id": 5, "number": 5, "state": "done", "title": "Showing movement" },
+        {
+          "closer": {
+            "kind": "trickster",
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7006",
+            "state": "done",
+            "stopKey": "boss:6"
+          },
+          "id": 6,
+          "number": 6,
+          "state": "done",
+          "title": "Aperture and depth"
+        },
+        {
+          "closer": null,
+          "id": 7,
+          "number": 7,
+          "state": "done",
+          "title": "Sharp from front to back"
+        },
+        { "closer": null, "id": 8, "number": 8, "state": "done", "title": "Noise in the dark" },
+        {
+          "closer": {
+            "kind": "trickster",
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7009",
+            "state": "done",
+            "stopKey": "boss:9"
+          },
+          "id": 9,
+          "number": 9,
+          "state": "done",
+          "title": "Reading the light"
+        },
+        { "closer": null, "id": 10, "number": 10, "state": "done", "title": "Exposure on purpose" },
+        { "closer": null, "id": 11, "number": 11, "state": "current", "title": "Color at capture" },
+        {
+          "closer": {
+            "kind": "trickster",
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f700c",
+            "state": "todo",
+            "stopKey": "boss:12"
+          },
+          "id": 12,
+          "number": 12,
+          "state": "todo",
+          "title": "Portraits in daylight"
+        },
+        { "closer": null, "id": 13, "number": 13, "state": "todo", "title": "Portraits indoors" },
+        {
+          "closer": null,
+          "id": 14,
+          "number": 14,
+          "state": "todo",
+          "title": "Backgrounds that help"
+        },
+        {
+          "closer": {
+            "kind": "trickster",
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f700f",
+            "state": "todo",
+            "stopKey": "boss:15"
+          },
+          "id": 15,
+          "number": 15,
+          "state": "todo",
+          "title": "Framing a shot"
+        },
+        { "closer": null, "id": 16, "number": 16, "state": "todo", "title": "Leading the eye" },
+        {
+          "closer": null,
+          "id": 17,
+          "number": 17,
+          "state": "todo",
+          "title": "The hour before sunset"
+        },
+        {
+          "closer": {
+            "kind": "trickster",
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7012",
+            "state": "todo",
+            "stopKey": "boss:18"
+          },
+          "id": 18,
+          "number": 18,
+          "state": "todo",
+          "title": "Photos at night"
+        },
+        { "closer": null, "id": 19, "number": 19, "state": "todo", "title": "Using a flash" },
+        { "closer": null, "id": 20, "number": 20, "state": "todo", "title": "Street scenes" },
+        {
+          "closer": {
+            "kind": "trickster",
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7015",
+            "state": "todo",
+            "stopKey": "boss:21"
+          },
+          "id": 21,
+          "number": 21,
+          "state": "todo",
+          "title": "Food on a table"
+        },
+        {
+          "closer": null,
+          "id": 22,
+          "number": 22,
+          "state": "todo",
+          "title": "Landscapes with depth"
+        }
+      ],
+      "total": 27
+    },
+    "stage": {
+      "closer": {
+        "kind": "trickster",
+        "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7009",
+        "state": "done",
+        "stopKey": "boss:9"
+      },
+      "id": 9,
+      "lessonsDone": 3,
+      "lessonsTotal": 3,
+      "number": 9,
+      "picture": {
+        "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/sun-96-TgBO2LRiBhoLyjeb9iAxCjfe1FLxwV.webp",
+        "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/sun-256-X8OPo40dE6jzNkssFta76hvtKb8t74.webp"
+      },
+      "state": "done",
+      "stops": [
+        {
+          "answeredShare": 1,
+          "blockId": null,
+          "canSkip": false,
+          "characterName": null,
+          "closes": null,
+          "fullPaper": false,
+          "hold": null,
+          "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6064",
+          "kind": "lesson",
+          "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6064",
+          "line": "A bare bulb or a cloudy sky: look at the edge of the shadow.",
+          "minutes": null,
+          "number": null,
+          "picture": {
+            "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/sun-96-TgBO2LRiBhoLyjeb9iAxCjfe1FLxwV.webp",
+            "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/sun-256-X8OPo40dE6jzNkssFta76hvtKb8t74.webp"
+          },
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6864",
+          "practiceKey": null,
+          "questions": null,
+          "sessionId": null,
+          "stage": null,
+          "status": "done",
+          "summary": "How the size of a light changes its shadows.",
+          "title": "Hard light, soft light",
+          "wait": null
+        },
+        {
+          "answeredShare": 1,
+          "blockId": null,
+          "canSkip": false,
+          "characterName": null,
+          "closes": null,
+          "fullPaper": false,
+          "hold": null,
+          "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6065",
+          "kind": "lesson",
+          "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6065",
+          "line": "Follow one shadow back to its lamp.",
+          "minutes": null,
+          "number": null,
+          "picture": {
+            "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/candle-96-1sRmJMkgP3vOh90qhJj6N9mx0t0vAQ.webp",
+            "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/candle-256-r4WCCdygBUOyve6G3feGU7TIgf0yF4.webp"
+          },
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6865",
+          "practiceKey": null,
+          "questions": null,
+          "sessionId": null,
+          "stage": null,
+          "status": "known",
+          "summary": "How to find a light's direction.",
+          "title": "Where the light comes from",
+          "wait": null
+        },
+        {
+          "answeredShare": 1,
+          "blockId": null,
+          "canSkip": false,
+          "characterName": null,
+          "closes": null,
+          "fullPaper": false,
+          "hold": null,
+          "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6066",
+          "kind": "lesson",
+          "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6066",
+          "line": "Point at the coat, then the snow. The camera changes its mind.",
+          "minutes": null,
+          "number": null,
+          "picture": {
+            "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/calculator-96-vgaEpWimjxjhXoNRTVIFpRiITu9NK1.webp",
+            "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/calculator-256-OBlhmD5Ki160wpINvNZ1REuycEZsiL.webp"
+          },
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6866",
+          "practiceKey": null,
+          "questions": null,
+          "sessionId": null,
+          "stage": null,
+          "status": "done",
+          "summary": "How a camera measures light.",
+          "title": "Metering a scene",
+          "wait": null
+        }
+      ],
+      "subject": null,
+      "title": "Reading the light"
+    }
+  }
+}

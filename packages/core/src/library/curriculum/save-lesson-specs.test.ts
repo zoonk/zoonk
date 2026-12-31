@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { db, eq, foundRow, tables } from "@zoonk/db";
+import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import {
@@ -12,6 +13,7 @@ import {
   chapterLessonFixture,
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
+import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { normalizeString } from "@zoonk/utils/string";
@@ -233,6 +235,61 @@ describe(saveLessonSpecs, () => {
         [done.id, first.title],
       ]),
     );
+  });
+
+  it("has a new cover written for a company's lesson only once ours writes it again", async () => {
+    const { organization } = await brandSiteFixture();
+    const { title } = temperatureSpec();
+
+    const coverAfterPlanning = async ({
+      organizationId,
+      wasWritten,
+    }: {
+      organizationId: string | null;
+      wasWritten: boolean;
+    }) => {
+      const lesson = await libraryLessonFixture({
+        coverLine: "The dial says 30, and she packs a coat.",
+        normalizedTitle: normalizeString(title),
+        organizationId,
+        specStatus: "pending",
+        title,
+      });
+
+      if (wasWritten) {
+        await libraryStepFixture({ lessonId: lesson.id, retiredAt: new Date() });
+      }
+
+      const workflowRunId = randomUUID();
+      await claimLibraryGeneration({ id: lesson.id, target: "lessonSpec", workflowRunId });
+
+      await saveLessonSpecs({
+        homeChapterId: null,
+        lessonId: lesson.id,
+        provenance,
+        scope,
+        specs: [temperatureSpec()],
+        workflowRunId,
+      });
+
+      return db.query.lessons
+        .findFirst({ columns: { coverLine: true, specStatus: true }, where: { id: lesson.id } })
+        .then(foundRow);
+    };
+
+    const kept = { coverLine: "The dial says 30, and she packs a coat.", specStatus: "completed" };
+    const theirs = { organizationId: organization.id };
+
+    await expect(coverAfterPlanning({ ...theirs, wasWritten: false })).resolves.toStrictEqual(kept);
+
+    await expect(coverAfterPlanning({ ...theirs, wasWritten: true })).resolves.toStrictEqual({
+      ...kept,
+      coverLine: null,
+    });
+
+    await expect(
+      coverAfterPlanning({ organizationId: null, wasWritten: true }),
+    ).resolves.toStrictEqual(kept);
   });
 
   it("batches the split parts’ skills and skips searching lessons whose skills are all new", async () => {

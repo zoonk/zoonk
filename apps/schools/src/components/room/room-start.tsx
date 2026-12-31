@@ -143,21 +143,29 @@ function NothingToAsk({ isKept, room }: { isKept: boolean; room: RoomToAsk }) {
   const isEmpty = room.lessons.length === 0 && room.topics.length === 0;
 
   return (
-    <TaskFrame exitHref={getClassPath(room.classId)} headerTitle={room.className}>
-      <StartHeader isKept={isKept} room={room} />
-      {isEmpty && (
-        <div className="m-auto flex max-w-72 flex-col items-center gap-5 text-center">
-          <p className="text-muted-foreground text-base text-balance">
-            {t("Plan this class’s first lesson, and its questions show up here.")}
-          </p>
-          {!isKept && (
+    <TaskFrame
+      exitHref={getClassPath(room.classId)}
+      footer={
+        isEmpty &&
+        !isKept && (
+          <TaskActions>
             <SchoolLink
               className={buttonVariants({ size: "lg" })}
               href={getClassPlanPath(room.classId)}
             >
               {t("Lesson plans")}
             </SchoolLink>
-          )}
+          </TaskActions>
+        )
+      }
+      headerTitle={room.className}
+    >
+      <StartHeader isKept={isKept} room={room} />
+      {isEmpty && (
+        <div className="m-auto flex max-w-72 flex-col items-center gap-5 text-center">
+          <p className="text-muted-foreground text-base text-balance">
+            {t("Plan this class’s first lesson, and its questions show up here.")}
+          </p>
         </div>
       )}
       <LessonsToShow room={room} />

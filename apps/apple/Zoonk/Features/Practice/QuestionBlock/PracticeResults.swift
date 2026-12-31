@@ -18,10 +18,13 @@ struct PracticeCloseButton: View {
 struct PracticeResultTitle: View {
   let title: LocalizedStringResource
   var detail: LocalizedStringResource?
+  /// The title says what failed, so VoiceOver reads it out as it shows.
+  var isAlert = false
 
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
       Text(title).typeStyle(.heroTitle)
+        .announcesAlert(isAlert ? String(localized: title) : nil)
       if let detail {
         Text(detail).foregroundStyle(.mutedForeground)
       }

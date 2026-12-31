@@ -42,24 +42,21 @@ func metricPercent(_ value: Double) -> String {
     .share(digits: 1))
 }
 
-/// Mirrors main's `formatProgressShare`: whole percents, but begun never reads "0%" and nearly
-/// done never "100%". `share` is 0–1.
+/// Mirrors main's `formatProgressShare`: a decimal under 10%, so every stage of a long plan moves
+/// it, but begun never reads "0%" and nearly done never "100%". `share` is 0–1.
 func goalProgressPercent(_ share: Double) -> String {
+  let least = 0.001
   let whole = 0.01
-  let format = { (value: Double) in
-    value.formatted(
-      .share())
-  }
 
-  if share > 0, share < whole / 2 {
-    return "<" + format(whole)
+  if share > 0, share < least / 2 {
+    return "<" + least.formatted(.share(digits: 1))
   }
 
   if share < 1, share >= 1 - whole / 2 {
-    return ">" + format(1 - whole)
+    return ">" + (1 - whole).formatted(.share())
   }
 
-  return format(share)
+  return share.formatted(.share(digits: share < 0.1 ? 1 : 0))
 }
 
 func wholePercent(_ value: Double) -> String {

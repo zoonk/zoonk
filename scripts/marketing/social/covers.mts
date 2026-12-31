@@ -39,7 +39,7 @@ function videos({ width, x, y }: Place) {
 export const COVERS = {
   facebook: {
     draw: ({ piece, zu }) =>
-      piece("today", { turn: 3, width: 292, x: 452, y: 38 }) +
+      piece("learn", { turn: 3, width: 292, x: 452, y: 38 }) +
       zu("sleepy", { turn: -4, width: 88, x: 246, y: 2 }),
     ground: "light",
     pixels: { height: 630, width: 1700 },

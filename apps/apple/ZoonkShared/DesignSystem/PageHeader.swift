@@ -25,6 +25,9 @@ struct PageHeader<Mark: View, Trailing: View>: View {
   @Environment(\.legibilityWeight) private var legibility
   @State private var titleWidth: CGFloat?
 
+  /// Main's `pt-1` over the line under a title.
+  private var lineInset: Double { 4 }
+
   private var titleCapHeight: Double {
     TypeStyle.pageTitle.uiFont(dynamicTypeSize, legibility: legibility).capHeight
   }
@@ -82,12 +85,14 @@ struct PageHeader<Mark: View, Trailing: View>: View {
         supporting
           .typeStyle(.body)
           .foregroundStyle(.mutedForeground)
+          .padding(.top, lineInset)
       }
 
       if !facts.isEmpty {
         FactSegments(facts)
           .typeStyle(.data)
           .foregroundStyle(.mutedForeground)
+          .padding(.top, supporting == nil ? lineInset : 0)
       }
     }
     .fixedSize(horizontal: false, vertical: true)

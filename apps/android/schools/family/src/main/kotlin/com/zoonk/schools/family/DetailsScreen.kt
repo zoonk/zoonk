@@ -301,7 +301,6 @@ private fun AdultRow(
     ListRow(
         headline = { Text(adult.name) },
         leading = { Face(adult.initials) },
-        leadingIsGlyph = false,
         supporting = listRowDescription(listOf(who, pickUp.takeIf { !adult.mayPickUp }).factsLine()),
         trailing =
             if (mayAskToRemove) {

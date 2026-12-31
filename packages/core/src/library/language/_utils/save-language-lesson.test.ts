@@ -25,6 +25,7 @@ describe(saveLanguageLesson, () => {
       sentenceIds: [sentence.id],
       skillId: null,
       steps: [],
+      targetLanguage: "en",
       wordIds: [],
       workflowRunId,
     };

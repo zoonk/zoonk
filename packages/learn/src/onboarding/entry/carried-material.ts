@@ -67,7 +67,7 @@ export function takeCarriedMaterial(): { items: StartAttachment[]; words: string
 }
 
 /**
- * A box with no room for material (the Plan's, the buddy's) carries a long paste or a lone link to
+ * A box with no room for material (Full plan's, the buddy's) carries a long paste or a lone link to
  * Start with its words instead of cutting it. True when it was carried, so the host opens Start.
  */
 export function carryPastedMaterial(paste: GoalPaste): boolean {

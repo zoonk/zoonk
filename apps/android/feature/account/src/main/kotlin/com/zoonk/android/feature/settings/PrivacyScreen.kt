@@ -259,7 +259,7 @@ private fun DeletionDialogs(
         DeletionStep.Deleted -> {
             LaunchedEffect(Unit) {
                 navigator.popToRoots()
-                navigator.showRoot(AppTab.Today)
+                navigator.showRoot(AppTab.Learn)
                 app.scope.launch {
                     app.account.forgetDeletedAccount(signedIn.session)
                     app.snackbars.show(R.string.settings_account_deleted)

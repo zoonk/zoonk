@@ -112,7 +112,7 @@ import kotlin.math.roundToInt
 import androidx.compose.runtime.key as keyed
 import com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue as ChoiceCheck
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentTimelineValue as TimelineContent
-import com.zoonk.api.models.TutorActivityTimelineFields as TimelineFields
+import com.zoonk.api.models.PlayableLibraryStepActivityContentTimelineFields as TimelineFields
 
 val timelineRenderer =
     ActivityRenderer(

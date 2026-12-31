@@ -58,6 +58,7 @@ export function WaitingCard({
       {remind ? (
         <RemindButton isMain remind={remind} />
       ) : (
+        // oxlint-disable-next-line zoonk/main-action-in-bar -- One card of the page.
         <EnterLink
           aria-label={`${action}: ${title}`}
           className="shrink-0"

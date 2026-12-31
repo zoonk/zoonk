@@ -44,6 +44,8 @@ struct PracticeBlock: Hashable, Sendable, Decodable {
 
   let capsules: [PracticeCapsule]
   let checkpoint: PracticeBlockCheckpoint?
+  /// The review they asked for when lessons felt too hard.
+  var easier: Bool?
   let fullReview: Bool
   let id: String
   let kind: Kind
@@ -53,7 +55,7 @@ struct PracticeBlock: Hashable, Sendable, Decodable {
 }
 
 extension PracticeBlock {
-  /// Named as the stop that opened it, so Today's row and the questions read one name.
+  /// Named as the stop that opened it, so Learn's row and the questions read one name.
   var displayTitle: String {
     if let checkpoint, checkpoint.kind != .weekly {
       return String(localized: CheckpointCopy.title)
@@ -63,18 +65,22 @@ extension PracticeBlock {
       return LearnKind.test.name
     }
 
+    if easier == true {
+      return GoalStop.easierRoundName
+    }
+
     if kind == .review {
       return LearnKind.review.name
     }
 
     if mistakesOnly {
       return String(
-        localized: "Practice mistakes", table: "Today", comment: "A block fixing mistakes")
+        localized: "Practice mistakes", table: "Home", comment: "A block fixing mistakes")
     }
 
     if let title {
       return String(
-        localized: "practiceSubject", defaultValue: "Practice: \(title)", table: "Today",
+        localized: "practiceSubject", defaultValue: "Practice: \(title)", table: "Home",
         comment:
           "A block practising one subject the learner chose. {subject} names it, like \"Percentages\"."
       )
@@ -91,29 +97,7 @@ struct QuestionBlockDetail: Hashable, Sendable, Decodable {
   /// The set an instrument course's block plays in place of questions.
   var play: PlayScore?
   var questions: [PracticeQuestion]
-  /// A sentence to say out loud in place of some of the questions, in a plan that leans toward
-  /// conversation.
-  var sayIt: StudySayIt?
   var trueFalseLabels: PracticeTrueFalseLabels
-}
-
-/// A practice or review block's sentence to say out loud: the lesson speaking screen the learner
-/// met, the questions it takes the place of, and its one answer once given.
-struct StudySayIt: Hashable, Sendable, Decodable {
-  struct Answered: Hashable, Sendable, Decodable {
-    let isCorrect: Bool
-  }
-
-  let answered: Answered?
-  let lesson: MistakeLessonReplay
-  let replacesItemIds: [String]
-
-  func hash(into hasher: inout Hasher) {
-    hasher.combine(lesson.lessonId)
-    hasher.combine(lesson.step.id)
-    hasher.combine(replacesItemIds)
-    hasher.combine(answered)
-  }
 }
 
 struct PracticeReached: Hashable, Sendable, Decodable {

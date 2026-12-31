@@ -5,8 +5,8 @@ import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
 
 /**
- * Main's `useUnitCallName`: a unit's call, named on the Plan, on Today and on its button by who the learner calls, with
- * the situation beside it once both are written; until then, by its kind, as Today names it.
+ * Main's `useUnitCallName`: a unit's call, named on the Plan, on Learn and on its button by who the learner calls, with
+ * the situation beside it once both are written; until then, by its kind, as Learn names it.
  */
 data class UnitCallName(
     val title: String,

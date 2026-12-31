@@ -1,6 +1,7 @@
 import Foundation
 
 enum AppRoute: Hashable, Identifiable {
+  case stages(chapters: Bool = false)
   case subject(subjectKey: String)
   case chapter(chapterId: String)
   case languageUnit(chapterId: String)
@@ -13,6 +14,8 @@ enum AppRoute: Hashable, Identifiable {
   /// `saved` opens it on its Saved tab.
   case lessons(saved: Bool = false)
   case speaking
+  case speakingExam
+  case speakingCalls
   /// `section` opens that statistics page beside the overview where the window has room.
   case statistics(section: StatsSection? = nil)
   case skillTest(SkillTestRoute)
@@ -40,7 +43,7 @@ enum AppRoute: Hashable, Identifiable {
   /// course or chapter), where main asks its first question. `stop`: a block's stop the lesson opens,
   /// started with its run, so the lesson opens before its block exists. `tried`: a lesson to try,
   /// and where it was opened, so it counts for that goal and its end leads back there. `goalId`: a
-  /// goal's lesson 1, opened from its setup or Today's wait for it, so it counts for that goal even
+  /// goal's lesson 1, opened from its setup or Learn's wait for it, so it counts for that goal even
   /// when another is active.
   case lesson(
     lessonId: String, sessionId: String? = nil, fromCatalog: Bool = false,
@@ -99,13 +102,16 @@ enum AppRoute: Hashable, Identifiable {
   enum Requirement {
     case none
     case resolvedSession
+    /// A session, a guest's included.
     case account
+    /// An account of their own: what it opens is kept for good or shown to others.
+    case ownAccount
     case history
     case followedGoal
 
     func isMet(by summary: LearnerSummary) -> Bool {
       switch self {
-      case .none, .resolvedSession, .account, .history: true
+      case .none, .resolvedSession, .account, .ownAccount, .history: true
       case .followedGoal: !summary.followedGoals.isEmpty
       }
     }
@@ -115,8 +121,10 @@ enum AppRoute: Hashable, Identifiable {
 
   var presentation: Presentation {
     switch self {
-    case .subject, .chapter, .languageUnit, .mindMaps, .exam, .mockChooser, .mistakes,
-      .lessons, .speaking, .statistics, .catalog, .course, .search, .collection, .brands, .brand,
+    case .stages, .subject, .chapter, .languageUnit, .mindMaps, .exam, .mockChooser,
+      .mistakes,
+      .lessons, .speaking, .speakingExam, .speakingCalls, .statistics, .catalog, .course, .search,
+      .collection, .brands, .brand,
       .brandCourse, .product, .job, .person, .personProject, .personSkill, .ownPage, .ownProject,
       .ownDomain:
       .push
@@ -125,23 +133,26 @@ enum AppRoute: Hashable, Identifiable {
     }
   }
 
-  /// The catalog has its own signed-out view, and task screens bring their own gates (main's
-  /// `AuthGateScreen`).
+  /// The catalog has its own signed-out view.
   var requirement: Requirement {
     switch self {
     case .courseStart, .startGoal, .lesson, .planLink:
       .resolvedSession
     case .mistakes, .lessons:
       .history
-    case .subject, .exam, .mockChooser, .speaking:
+    case .stages, .subject, .exam, .mockChooser, .speaking, .speakingExam, .speakingCalls:
       .followedGoal
+    case .ownPage, .ownProject, .ownDomain, .skillTest:
+      .ownAccount
     // Every learner makes maps of their own, whatever their goal.
-    case .skillTest, .chapter, .languageUnit, .mindMaps, .statistics, .collection, .ownMindMap,
-      .ownPage,
-      .ownProject,
-      .ownDomain:
+    case .chapter, .languageUnit, .mindMaps, .statistics, .collection, .ownMindMap,
+      .session, .questionBlock, .mistakePractice,
+      .testOut, .focusTest, .placementTest, .levelTest,
+      .challenge, .checkpoint, .essay, .writingAnswer, .mock, .mindMap, .mindMapStudy,
+      .pronunciation, .call, .conversation, .goalSetup, .explain:
       .account
-    default:
+    case .catalog, .course, .search, .brands, .brand, .brandCourse, .product, .job, .person,
+      .personProject, .personSkill, .publicMindMap, .sharedMindMap, .ask, .missionDone:
       .none
     }
   }

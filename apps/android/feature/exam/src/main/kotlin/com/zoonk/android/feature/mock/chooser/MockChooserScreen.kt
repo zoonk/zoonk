@@ -22,7 +22,7 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.plan.planGoal
+import com.zoonk.android.feature.stages.planGoal
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -114,7 +114,7 @@ internal sealed interface ChooserExit {
     /** The goal has no mocks to take now. */
     data object ToExam : ChooserExit
 
-    /** Not an exam: to Today. */
+    /** Not an exam: to Learn. */
     data object Away : ChooserExit
 }
 
@@ -138,7 +138,7 @@ private fun Leave(
         when (exit) {
             is ChooserExit.ToMock -> navigator.open(AppRoute.Mock(exit.id))
             ChooserExit.ToExam -> navigator.open(AppRoute.Exam())
-            ChooserExit.Away -> navigator.showRoot(AppTab.Today)
+            ChooserExit.Away -> navigator.showRoot(AppTab.Learn)
         }
     }
 }

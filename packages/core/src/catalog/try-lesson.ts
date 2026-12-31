@@ -1,7 +1,8 @@
 import "server-only";
 import { listExamPageLessons } from "../exams/page/get-exam-page";
+import { inSessionReadingScript } from "../language/reading-script/_utils/learner-script";
 import { type PublicFirstScreen } from "../library/lessons/_utils/public-first-screen";
-import { getPublicLibraryLessons } from "../library/lessons/get-public-library-lesson";
+import { getStoredPublicLessons } from "../library/lessons/get-public-library-lesson";
 import { getCatalogChapterPlacement } from "./_utils/catalog-chapter";
 import { getCatalogCourse } from "./_utils/catalog-course";
 
@@ -30,7 +31,7 @@ async function pickTryLesson(chapters: readonly OutlineChapter[]): Promise<TryLe
     )
     .slice(0, CANDIDATES);
 
-  const lessons = await getPublicLibraryLessons(candidates.map(({ lessonId }) => lessonId));
+  const lessons = await getStoredPublicLessons(candidates.map(({ lessonId }) => lessonId));
 
   const questions = candidates.flatMap((candidate) => {
     const screen = lessons.get(candidate.lessonId)?.firstScreen;
@@ -56,10 +57,17 @@ export async function getCourseTryLesson({ courseId }: { courseId: string }) {
         }))
       : catalog.placements.map((placement) => placement.chapter);
 
-  return pickTryLesson(chapters);
+  return inSessionReadingScript(await pickTryLesson(chapters), catalog.course.targetLanguage);
 }
 
 export async function getChapterTryLesson(input: { chapterId: string; courseId?: string }) {
   const found = await getCatalogChapterPlacement(input);
-  return found ? pickTryLesson([found.chapter]) : null;
+
+  return (
+    found &&
+    inSessionReadingScript(
+      await pickTryLesson([found.chapter]),
+      found.chapter.targetLanguage ?? found.course.targetLanguage,
+    )
+  );
 }

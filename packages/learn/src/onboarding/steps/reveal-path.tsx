@@ -10,22 +10,14 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "../../_components/list-group";
-import { PathStageList } from "../../journey/journey-path-list";
-import { PathListProvider } from "../../journey/path-list-context";
+import { StagesPreview, toPreviewStages } from "../../stages/stages-preview";
 import { type RevealedPlan } from "../onboarding-actions";
 
 type RevealedStages = RevealedPlan["plan"]["stages"];
 
-/**
- * A plan just made, drawn as the Plan draws it every day: its first stage open on its chapters, the
- * next two, then the rest behind their count. Nothing opens from here: Start does.
- */
+/** A plan just made, drawn as Full plan draws it every day. Nothing opens from here: Start does. */
 export function RevealPathParts({ stages }: { stages: RevealedStages }) {
-  return (
-    <PathListProvider value={{ links: null }}>
-      <PathStageList stages={stages} />
-    </PathListProvider>
-  );
+  return <StagesPreview stages={toPreviewStages(stages)} />;
 }
 
 /** Opens what the plan holds without leaving the screen. */

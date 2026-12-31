@@ -48,10 +48,10 @@ export async function PlanGroup() {
       >
         <Cast at={[170, 260, 210, -4]} layer={1} name="zu-happy" phone={null} />
         <Piece
-          alt={t("Today’s lessons in an exam prep plan.")}
-          at={[350, 46, 310, 3]}
-          name="planExam"
-          phone={[30, 160, 290, 2]}
+          alt={t("A few lessons of a plan about quantum physics, the next one ready to start.")}
+          at={[356, 42, 300, 3]}
+          name="stagePhysics"
+          phone={[43, 150, 262, 2]}
         />
       </WallPoster>
       <WallPoster name={names["skip-what-you-know"]} slug="skip-what-you-know" span={5} tone="sky">
@@ -190,7 +190,7 @@ export async function PracticeGroup() {
           at={[640, 46, 290, 2]}
           layer={3}
           name="piano"
-          phone={[70, 180, 230, 1]}
+          phone={[84, 180, 208, 1]}
         />
         <Piece
           alt={t("A recorded request with the last question underlined and its effect explained.")}

@@ -389,6 +389,7 @@ msgctxt "jobAsksCompany"
 msgid "You ask for"
 msgstr "Wymagania"
 
+#. [course-chapters] Names the part of a course a company's change is in.
 #: src/brands/review-words.ts
 msgctxt "Do1Pfd"
 msgid "Chapters"
@@ -899,14 +900,14 @@ msgctxt "2yz8Wb"
 msgid "The Trickster"
 msgstr "Spryciarz"
 
+#. The name of the app's home, where the learner's next lesson is. A verb.
 #: src/checkpoint/checkpoint-page.tsx
 #: src/components/learn/not-found-words.tsx
+#: src/home/home-page.tsx
 #: src/session/session-page.tsx
-#: src/today/today-goal-paused.tsx
-#: src/today/today-page.tsx
-msgctxt "zWgbGg"
-msgid "Today"
-msgstr "Dziś"
+msgctxt "learnPage"
+msgid "Learn"
+msgstr "Ucz się"
 
 #: src/company/course-card.tsx
 #: src/company/job-sections.tsx
@@ -1450,6 +1451,16 @@ msgctxt "d12dsY"
 msgid "This page isn’t here"
 msgstr "Tej strony tu nie ma"
 
+#: src/components/learn/stages-page-bar.tsx
+#: src/plan/missing-subject.tsx
+#: src/plan/stages-no-goal.tsx
+#: src/plan/stages-page.tsx
+#: src/plan/subject-data.tsx
+#: src/plan/subject-page.tsx
+msgctxt "JKwQVq"
+msgid "Full plan"
+msgstr "Pełny plan"
+
 #: src/components/learn/upload-request-client.tsx
 msgctxt "Hv1OVQ"
 msgid "Your plan needs a document"
@@ -1485,6 +1496,16 @@ msgctxt "publicFrame.sjzLbX"
 msgid "Accept"
 msgstr "Zaakceptuj"
 
+#: src/components/use-another-account.tsx
+msgctxt "useAnotherAccount.b1GSJE"
+msgid "Couldn’t log you out. Try again."
+msgstr "Nie udało się wylogować. Spróbuj ponownie."
+
+#: src/components/use-another-account.tsx
+msgctxt "useAnotherAccount.xULGyE"
+msgid "Use another account"
+msgstr "Użyj innego konta"
+
 #: src/components/use-load-failed.ts
 msgctxt "hjea_j"
 msgid "That didn’t load. Try again."
@@ -1502,7 +1523,8 @@ msgstr "Ćwiczenia z pisania"
 
 #: src/exam/exam-page.tsx
 #: src/frame/learner-sections.tsx
-#: src/mock/mock-chooser-page.tsx
+#: src/mock/mock-chooser-bar.tsx
+#: src/plan/subject-screen-client.tsx
 msgctxt "9HjIgh"
 msgid "Your exam"
 msgstr "Twój egzamin"
@@ -1544,7 +1566,7 @@ msgid "Skip to content"
 msgstr "Przejdź do treści"
 
 #: src/frame/learn-no-goal.tsx
-#: src/plan/plan-no-goal.tsx
+#: src/plan/stages-no-goal.tsx
 msgctxt "gvxNIt"
 msgid "Tell us what you want to learn, and we’ll plan your lessons until you get there."
 msgstr "Powiedz nam, czego chcesz się nauczyć, a zaplanujemy lekcje, które pomogą ci osiągnąć cel."
@@ -1556,8 +1578,8 @@ msgstr "Zacznij od celu"
 
 #. Under the dashed slot of the goal or course the learner tried to start, beside the goals that fill every slot.
 #: src/frame/learn-no-goal.tsx
+#: src/home/home-goal-paused.tsx
 #: src/onboarding/course-start-screen.tsx
-#: src/today/today-goal-paused.tsx
 msgctxt "Q25Oon"
 msgid "New goal"
 msgstr "Nowy cel"
@@ -1621,6 +1643,8 @@ msgid "Mock exam"
 msgstr "Egzamin próbny"
 
 #: src/frame/learner-sections.tsx
+#: src/speaking/calls-page.tsx
+#: src/speaking/speaking-exam-page.tsx
 #: src/speaking/speaking-page.tsx
 msgctxt "ONqlu6"
 msgid "Speaking"
@@ -1631,11 +1655,6 @@ msgstr "Mówienie"
 msgctxt "cSY-ZN"
 msgid "Your lessons"
 msgstr "Twoje lekcje"
-
-#: src/frame/learner-sections.tsx
-msgctxt "UTFsoN"
-msgid "Study"
-msgstr "Nauka"
 
 #: src/frame/stats-pages.ts
 #: src/skill-test/own-skill-sheet.tsx
@@ -1663,6 +1682,71 @@ msgstr "Poprawne odpowiedzi"
 msgctxt "BCauSf"
 msgid "Patterns"
 msgstr "Prawidłowości"
+
+#: src/home/home-goal-paused.tsx
+msgctxt "PcSnMu"
+msgid "You finished your {goal} goal."
+msgstr "Udało ci się zrealizować cel: {goal}."
+
+#. [status] Learn's title while the learner's goal is paused.
+#: src/home/home-goal-paused.tsx
+msgctxt "C2iTEH"
+msgid "Paused"
+msgstr "Wstrzymano"
+
+#: src/home/home-page.tsx
+msgctxt "Iqgfb9"
+msgid "Quick explanation"
+msgstr "Szybkie wyjaśnienie"
+
+#: src/home/home-page.tsx
+#: src/home/home-setup.tsx
+#: src/lesson/wait-lesson-player.tsx
+#: src/onboarding/course-start-screen.tsx
+#: src/people/own/username-step.tsx
+msgctxt "acrOoz"
+msgid "Continue"
+msgstr "Kontynuuj"
+
+#: src/home/home-setup.tsx
+msgctxt "TZTNNl"
+msgid "See your result"
+msgstr "Zobacz swój wynik"
+
+#: src/home/home-setup.tsx
+msgctxt "1OPoDO"
+msgid "Your test result is ready"
+msgstr "Wynik testu jest gotowy"
+
+#: src/home/home-setup.tsx
+msgctxt "G9nQHt"
+msgid "Continue your test"
+msgstr "Kontynuuj test"
+
+#: src/home/reminder-goal-notice.tsx
+msgctxt "GdIZ3t"
+msgid "Your study reminder was for {goal}."
+msgstr "Twoje przypomnienie o nauce dotyczyło celu: {goal}."
+
+#: src/home/reminder-goal-notice.tsx
+msgctxt "n1Whvj"
+msgid "Switch"
+msgstr "Zmień"
+
+#: src/home/reminder-goal-notice.tsx
+msgctxt "o1VjoE"
+msgid "We couldn’t switch goals. Try again."
+msgstr "Nie udało się zmienić celu. Spróbuj ponownie."
+
+#: src/home/unfinished-goal-row.tsx
+msgctxt "_pSoTA"
+msgid "A goal you started"
+msgstr "Rozpoczęty cel"
+
+#: src/home/unfinished-goal-row.tsx
+msgctxt "NEmX0O"
+msgid "You didn’t finish setting this up."
+msgstr "Ten cel czeka jeszcze na potwierdzenie."
 
 #: src/lesson/guest-lesson-player.tsx
 msgctxt "iRb1ZD"
@@ -1706,16 +1790,6 @@ msgctxt "iCO2M8"
 msgid "Writing lesson 1"
 msgstr "Przygotowujemy lekcję 1"
 
-#: src/lesson/wait-lesson-player.tsx
-#: src/onboarding/course-start-screen.tsx
-#: src/people/own/username-step.tsx
-#: src/today/today-page.tsx
-#: src/today/today-setup.tsx
-#: src/today/unfinished-goal-link.tsx
-msgctxt "acrOoz"
-msgid "Continue"
-msgstr "Kontynuuj"
-
 #: src/lib/belt-label.ts
 msgctxt "_6Vlf7"
 msgid "{color, select, white {White belt} yellow {Yellow belt} orange {Orange belt} green {Green belt} blue {Blue belt} purple {Purple belt} brown {Brown belt} red {Red belt} gray {Gray belt} black {Black belt} other {Belt}}"
@@ -1749,6 +1823,7 @@ msgctxt "iY3_pj"
 msgid "The questions you got wrong, why, and practice until you get them right."
 msgstr "Pytania z błędnymi odpowiedziami, wyjaśnienia błędów i ćwiczenia aż do poprawnej odpowiedzi."
 
+#: src/mock/mock-chooser-bar.tsx
 #: src/mock/mock-chooser-page.tsx
 msgctxt "zP4GPk"
 msgid "Mock exams"
@@ -1786,12 +1861,12 @@ msgctxt "npIkqE"
 msgid "Start free, no account needed."
 msgstr "Możesz zacząć za darmo, bez konta."
 
-#: src/onboarding/course-start-screen.tsx
+#: src/onboarding/course-start-plan-preview.tsx
 msgctxt "8Dn3GJ"
 msgid "{chapters, plural, one {# chapter} other {# chapters}} · {lessons, plural, one {# lesson} other {# lessons}}"
 msgstr "{chapters, plural, one {# rozdział} few {# rozdziały} many {# rozdziałów} other {# rozdziału}} · {lessons, plural, one {# lekcja} few {# lekcje} other {# lekcji}}"
 
-#: src/onboarding/course-start-screen.tsx
+#: src/onboarding/course-start-plan-preview.tsx
 msgctxt "Cr5XrH"
 msgid "{count, plural, one {and # more chapter} other {and # more chapters}}"
 msgstr "{count, plural, one {i jeszcze # rozdział} few {i jeszcze # rozdziały} many {i jeszcze # rozdziałów} other {i jeszcze # rozdziału}}"
@@ -2182,13 +2257,6 @@ msgctxt "EWFB2Q"
 msgid "Change the order"
 msgstr "Zmień kolejność"
 
-#. Over the fields of a job somebody has or had, on their own page.
-#: src/people/own/own-experience.tsx
-#: src/people/own/use-role-words.ts
-msgctxt "ljLu0h"
-msgid "Add your work"
-msgstr "Dodaj swoje doświadczenie zawodowe"
-
 #. Over the fields of a school or course, on one's own page.
 #: src/people/own/own-experience.tsx
 #: src/people/own/use-role-words.ts
@@ -2196,11 +2264,12 @@ msgctxt "Tr1V9V"
 msgid "Add a school"
 msgstr "Dodaj szkołę"
 
-#. On one's own page, under the jobs and schools that are there.
+#. Over the fields of a job somebody has or had, on their own page.
 #: src/people/own/own-experience.tsx
-msgctxt "6DKanM"
-msgid "Add a job or school"
-msgstr "Dodaj miejsce pracy lub szkołę"
+#: src/people/own/use-role-words.ts
+msgctxt "ljLu0h"
+msgid "Add your work"
+msgstr "Dodaj swoje doświadczenie zawodowe"
 
 #. Beside the address of somebody's page: opens where they get one of their own, such as yourname.com.
 #: src/people/own/own-header.tsx
@@ -2902,6 +2971,12 @@ msgctxt "DWiuWa"
 msgid "Learn {skill}"
 msgstr "Zaczynam naukę {skill}"
 
+#. On somebody's page, over the schools and courses, under their jobs.
+#: src/people/use-education-name.ts
+msgctxt "jtygmI"
+msgid "Education"
+msgstr "Wykształcenie"
+
 #. [do-interest] A kind of interest: things somebody does.
 #: src/people/use-interest-names.ts
 msgctxt "interestKinds.0ceNqw"
@@ -2968,7 +3043,7 @@ msgctxt "L-7-th"
 msgid "Learn to do something like “{title}”"
 msgstr "Nauczyć się robić coś podobnego do „{title}”"
 
-#. The years of a job someone still has. {year} is when it started.
+#. The years of a job someone still has, in a column 12 characters wide. {year} is when it started.
 #: src/people/use-role-years.ts
 msgctxt "qXR2TA"
 msgid "{year} – now"
@@ -2995,28 +3070,24 @@ msgctxt "9dC4eV"
 msgid "A unit of your language plan, with its lessons and how far you are."
 msgstr "Dział twojego planu nauki języka: lekcje i twoje postępy."
 
-#: src/plan/missing-subject.tsx
-#: src/plan/plan-no-goal.tsx
-#: src/plan/plan-page.tsx
-#: src/plan/plan-skeleton.tsx
-#: src/plan/subject-data.tsx
-#: src/plan/subject-page.tsx
-msgctxt "fz0z4c"
-msgid "Plan"
-msgstr "Plan"
-
-#: src/plan/plan-no-goal.tsx
+#: src/plan/stages-no-goal.tsx
 #: src/plan/subject-page.tsx
 msgctxt "u5_tO9"
 msgid "What you’ll study until your goal, and what it covers."
 msgstr "Czego się nauczysz, dążąc do celu, i jaki zakres obejmuje materiał."
 
-#: src/plan/plan-skeleton.tsx
-msgctxt "wRaHK-"
-msgid "Your plan at a glance"
-msgstr "Twój plan w skrócie"
+#. [noun] The name of the app's page that lists what to practice: mistakes, mock exams, calls and past lessons.
+#: src/practice/practice-page.tsx
+msgctxt "practicePage"
+msgid "Practice"
+msgstr "Ćwiczenia"
 
-#. Read by screen readers for the blue check after a company's name: Zoonk checked that the page is the company's own.
+#: src/practice/practice-page.tsx
+msgctxt "eELVuB"
+msgid "Your mistakes, past lessons and mind maps, to go back to anytime."
+msgstr "Twoje błędy, wcześniejsze lekcje i mapy myśli, do których możesz wrócić w dowolnej chwili."
+
+#. Read by screen readers for the blue check after the name of a company or a person whose page is verified.
 #: src/profile/verified-mark.tsx
 msgctxt "Z8971h"
 msgid "Verified"
@@ -3128,6 +3199,16 @@ msgctxt "May4OJ"
 msgid "Take the test"
 msgstr "Rozwiąż test"
 
+#: src/speaking/calls-page.tsx
+msgctxt "PmDjV5"
+msgid "Your calls"
+msgstr "Twoje rozmowy"
+
+#: src/speaking/speaking-exam-page.tsx
+msgctxt "KnmTNR"
+msgid "Speaking exam"
+msgstr "Egzamin ustny"
+
 #: src/speaking/speaking-page.tsx
 msgctxt "M-d2lK"
 msgid "Calls in the language you’re learning, at your level."
@@ -3149,67 +3230,6 @@ msgstr "Ten rozdział"
 msgctxt "ZP9lOu"
 msgid "{language} {level}"
 msgstr "{language} {level}"
-
-#: src/today/reminder-goal-notice.tsx
-msgctxt "GdIZ3t"
-msgid "Your study reminder was for {goal}."
-msgstr "Twoje przypomnienie o nauce dotyczyło celu: {goal}."
-
-#: src/today/reminder-goal-notice.tsx
-msgctxt "n1Whvj"
-msgid "Switch"
-msgstr "Zmień"
-
-#: src/today/reminder-goal-notice.tsx
-msgctxt "o1VjoE"
-msgid "We couldn’t switch goals. Try again."
-msgstr "Nie udało się zmienić celu. Spróbuj ponownie."
-
-#: src/today/today-goal-paused.tsx
-msgctxt "PcSnMu"
-msgid "You finished your {goal} goal."
-msgstr "Udało ci się zrealizować cel: {goal}."
-
-#. [status] Today's title while the learner's goal is paused.
-#: src/today/today-goal-paused.tsx
-msgctxt "C2iTEH"
-msgid "Paused"
-msgstr "Wstrzymano"
-
-#: src/today/today-page.tsx
-msgctxt "Iqgfb9"
-msgid "Quick explanation"
-msgstr "Szybkie wyjaśnienie"
-
-#: src/today/today-page.tsx
-msgctxt "NXFDdl"
-msgid "Your next lessons, reviews and practice for your goal."
-msgstr "Twoje kolejne lekcje, powtórki i ćwiczenia związane z celem."
-
-#: src/today/today-setup.tsx
-msgctxt "TZTNNl"
-msgid "See your result"
-msgstr "Zobacz swój wynik"
-
-#: src/today/today-setup.tsx
-msgctxt "1OPoDO"
-msgid "Your test result is ready"
-msgstr "Wynik testu jest gotowy"
-
-#: src/today/today-setup.tsx
-msgctxt "G9nQHt"
-msgid "Continue your test"
-msgstr "Kontynuuj test"
-
-#: src/today/unfinished-goal-notice.tsx
-msgctxt "_pSoTA"
-msgid "A goal you started"
-msgstr "Rozpoczęty cel"
-
-#: src/today/unfinished-goal-notice.tsx
-msgctxt "NEmX0O"
-msgid "You didn’t finish setting this up."
-msgstr "Ten cel czeka jeszcze na potwierdzenie."
 
 #: src/your-lessons/lessons-page.tsx
 msgctxt "6i9xFK"

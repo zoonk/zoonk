@@ -262,7 +262,6 @@ private fun WhoToWrite(
                     headline = { Text(factsLine(talk.name, subject), maxLines = 2, overflow = TextOverflow.Ellipsis) },
                     onClick = { onOpenTalk(talk.id) },
                     leading = { Face(talk.initials.orEmpty()) },
-                    leadingIsGlyph = false,
                     supporting = { LastWords(talk) },
                     trailing = { LastWhen(talk, timeZone) },
                     chevron = true,
@@ -275,7 +274,6 @@ private fun WhoToWrite(
                         headline = { Text(teacher.name) },
                         onClick = { onWrite(teacher) },
                         leading = { Face(teacher.initials) },
-                        leadingIsGlyph = false,
                         supporting = listRowDescription(teacher.subject?.readName(language, child.languages)),
                     )
                 }

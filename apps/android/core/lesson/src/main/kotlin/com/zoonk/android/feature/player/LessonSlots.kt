@@ -52,9 +52,6 @@ class LessonEndSlot(
 interface LessonHelper {
     val canAsk: Boolean
 
-    /** Whether "Explain it more simply" is one of its suggestions. */
-    val saysSimpler: Boolean
-
     val look: BuddyLook?
 
     fun about(
@@ -68,13 +65,6 @@ interface LessonHelper {
         step: LessonStep,
         number: Int,
     ): LessonQuestion
-
-    /** Offered under a screen that's taking a while. */
-    @Composable
-    fun Offer(
-        onAsk: () -> Unit,
-        onDismiss: () -> Unit,
-    )
 }
 
 /** What a [LessonHelper] is asked about: a screen, the learner's answer to it, or the whole lesson. */
@@ -90,11 +80,7 @@ interface LessonQuestion {
         onClick: () -> Unit,
     )
 
-    /** With [asksSimpler], "Explain it more simply" is asked as it opens. Without [onDismiss] it stays beside the screen's text. */
+    /** Without [onDismiss] it stays beside the screen's text. */
     @Composable
-    fun Conversation(
-        asksSimpler: Boolean,
-        onAsked: () -> Unit,
-        onDismiss: (() -> Unit)?,
-    )
+    fun Conversation(onDismiss: (() -> Unit)?)
 }

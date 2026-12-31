@@ -89,7 +89,7 @@ export async function seedCourseMatch({ goal, now }: SeedContext) {
     .returning({ id: tables.goals.id })
     .then(foundRow);
 
-  return "/today";
+  return "/learn";
 }
 
 export async function seedFocusQuestion({ goal, state }: SeedContext) {

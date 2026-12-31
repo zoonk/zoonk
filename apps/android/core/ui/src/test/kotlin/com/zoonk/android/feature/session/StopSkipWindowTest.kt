@@ -35,7 +35,7 @@ class StopSkipWindowTest {
     val compose = createEmptyComposeRule()
     private val scope = MainScope()
     private lateinit var scenario: ActivityScenario<StopSkipTestActivity>
-    private val message get() = RuntimeEnvironment.getApplication().getString(R.string.today_save_failed)
+    private val message get() = RuntimeEnvironment.getApplication().getString(R.string.learn_save_failed)
 
     @Before
     fun open() {

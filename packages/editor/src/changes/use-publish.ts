@@ -76,7 +76,7 @@ export function usePublish(actions: ChangeActions) {
   const [preparing, setPreparing] = useState(false);
   const { forget, keyOf } = useRequestKey();
 
-  function undo(target: UndoTarget) {
+  function undo(target: UndoTarget, onUndone?: () => void) {
     startTransition(async () => {
       const { data } = await safeAsync(() =>
         actions.undo({ ...target, requestKey: keyOf(target) }),
@@ -98,6 +98,7 @@ export function usePublish(actions: ChangeActions) {
         return;
       }
 
+      startTransition(() => onUndone?.());
       showSuccessToast(t({ description: "A change someone took back later.", message: "Undone" }));
     });
   }
@@ -108,6 +109,7 @@ export function usePublish(actions: ChangeActions) {
     onStart,
     onPublished,
     onRefused,
+    onUndone,
     save,
   }: {
     /** Nothing brings it back, so no Undo is offered. */
@@ -118,6 +120,8 @@ export function usePublish(actions: ChangeActions) {
     onPublished?: (kept: readonly string[]) => void;
     /** None of it is live, nor will be. Not called while that's unknown, such as with no answer. */
     onRefused?: () => void;
+    /** Its Undo went through, such as to leave the page of what it added. */
+    onUndone?: () => void;
     /** Shows the edit before the server answers. */
     onStart?: () => void;
     /** `keyOf` names what it adds, for the server to add it once however often it's sent. */
@@ -149,7 +153,7 @@ export function usePublish(actions: ChangeActions) {
         message,
         isForGood
           ? undefined
-          : { label: t("Undo"), onClick: () => undo({ batchId: answer.batchId }) },
+          : { label: t("Undo"), onClick: () => undo({ batchId: answer.batchId }, onUndone) },
       );
     });
   }

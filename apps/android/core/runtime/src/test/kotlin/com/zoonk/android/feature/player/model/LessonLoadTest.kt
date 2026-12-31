@@ -26,6 +26,29 @@ class LessonLoadTest {
         assertOpensWithPlaceholder(speak.replace("explore", "future"))
     }
 
+    /** What lets a build in the store keep playing once a lesson or a screen says more: `openers` and `fromMemory` came this way. */
+    @Test
+    fun aLessonPlaysTheSameWithFieldsAddedAfterThisBuild() {
+        fun opened(
+            onLesson: String,
+            onStep: String,
+        ): PlayableLesson {
+            val say =
+                """
+                {"id":"$UNSUPPORTED_ID","position":1,"imagePending":false,"kind":"spokenAnswer","citation":null,"image":null,"skillId":null,
+                 "marks":null,"listening":null,"content":{"language":"es","prompt":"Say hi","targetText":"Hola"}$onStep}
+                """.trimIndent()
+            return ready(lessonJson(say), onLesson)
+        }
+
+        val today = opened("", "")
+        assertEquals(StepKind.SpokenAnswer, today.steps.single().kind)
+        assertEquals(
+            today,
+            opened(""","addedLater":[{"kind":"spokenAnswer","id":"later"}]""", ""","addedLater":{"tiles":[{"word":"Hola"}]}"""),
+        )
+    }
+
     @Test
     fun aLessonWithAnUnknownStepKindOpensWithAPlaceholder() {
         val placeholder = assertOpensWithPlaceholder("""{"kind":"futureQuestion","id":"$UNSUPPORTED_ID","position":1}""")
@@ -183,20 +206,28 @@ class LessonLoadTest {
     }
 
     /** A lesson and a quick explanation with [unsupported] after a check both open, its screen as the placeholder. */
+    private fun lessonJson(vararg steps: Any) =
+        """
+        {"id":"00000000-0000-4000-8000-000000000001","description":"","language":"en","title":"Test","level":"beginner","skills":[],
+         "readingScript":null,"scriptChoices":[],"tutorSuggestions":[{"id":"simpler","label":"Explain it more simply"}],
+         "steps":[${steps.joinToString(",")}]}
+        """.trimIndent()
+
+    /** [added] is what the read says beside the lesson. */
+    private fun ready(
+        lesson: String,
+        added: String = "",
+    ): PlayableLesson {
+        val read = """{"status":"ready","lesson":$lesson,"tutorSuggestions":[]$added}"""
+        return (ApiJson.decodeFromString<PlayableLibraryLessonResponse>(read).toLessonLoad() as LessonLoad.Ready).lesson
+    }
+
     private fun assertOpensWithPlaceholder(unsupported: String): LessonStep {
         val check = fixture("mistake-practice-lesson-entry").getValue("lesson").jsonObject.getValue("step")
-        val lesson =
-            """
-            {"id":"00000000-0000-4000-8000-000000000001","description":"",
-             "language":"en","title":"Test","level":"beginner","skills":[],"readingScript":null,"scriptChoices":[],"tutorSuggestions":[{"id":"simpler","label":"Explain it more simply"}],"steps":[$check,$unsupported]}
-            """.trimIndent()
-        val library =
-            ApiJson.decodeFromString<PlayableLibraryLessonResponse>(
-                """{"status":"ready","lesson":$lesson,"tutorSuggestions":[]}""",
-            )
+        val lesson = lessonJson(check, unsupported)
         val explanation = ApiJson.decodeFromString<ExplanationLesson>(lesson)
 
-        val opened = (library.toLessonLoad() as LessonLoad.Ready).lesson.steps
+        val opened = ready(lesson).steps
         assertEquals(listOf(StepKind.Check, StepKind.Unsupported), opened.map(LessonStep::kind))
         val quick = explanation.toPlayableLesson()
         assertEquals(opened, quick.steps)

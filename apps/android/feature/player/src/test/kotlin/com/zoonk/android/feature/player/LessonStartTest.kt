@@ -333,7 +333,8 @@ class LessonStartTest {
             assertTrue(api.startRunIds.isEmpty())
             stop.complete(Unit)
             advanceUntilIdle()
-            assertTrue(vm.state.value?.run is LessonRun.Refused)
+            assertEquals("first", vm.shown.currentStep?.id)
+            assertEquals(LessonRun.Idle, vm.shown.run)
             assertTrue(api.startRunIds.isEmpty())
 
             api.startGate = CompletableDeferred()
@@ -840,10 +841,9 @@ class LessonStartTest {
 
             api.startGate!!.complete(Unit)
             advanceUntilIdle()
-            assertTrue("start failed", vm.state.value?.run is LessonRun.Refused)
-            assertEquals(LessonPhase.Playing, vm.state.value?.phase)
+            assertEquals("start failed", 1, api.startRunIds.size)
 
-            vm.retryStart()
+            vm.resendUnsaved()
             advanceUntilIdle()
 
             assertTrue("retry started the run", vm.state.value?.run is LessonRun.Started)
@@ -999,7 +999,7 @@ class LessonStartTest {
             assertTrue(vm.shown.run.toString(), vm.state.value?.run is LessonRun.Started)
         }
 
-    @Test fun aDeviceVerdictHeldThroughAFailedStartIsRecordedAfterTryAgain() =
+    @Test fun aDeviceVerdictHeldThroughAFailedStartIsRecordedOnContinue() =
         runTest(dispatcher) {
             api.startGate = CompletableDeferred()
             api.startFailures = 1
@@ -1018,15 +1018,16 @@ class LessonStartTest {
 
             api.startGate!!.complete(Unit)
             advanceUntilIdle()
-            assertTrue("start failed", vm.state.value?.run is LessonRun.Refused)
-
-            vm.retryStart()
-            advanceUntilIdle()
-            assertTrue("retry started the run", vm.state.value?.run is LessonRun.Started)
-            assertEquals("the learner keeps their place past the answered screen", "next", vm.shown.currentStep?.id)
-            assertEquals("the held answer is recorded once the run exists", listOf("quiz"), api.checks.map { it.first })
+            assertEquals("the lesson stays on screen", "next", vm.shown.currentStep?.id)
+            assertTrue("the answer says it isn't saved", vm.hasUnsent)
 
             vm.dispatch(LessonAction.Continue)
+            advanceUntilIdle()
+            assertTrue("retry started the run", vm.state.value?.run is LessonRun.Started)
+            assertEquals("the learner keeps their place past the answered screen", "last", vm.shown.currentStep?.id)
+            assertFalse(vm.hasUnsent)
+            assertEquals("the held answer is recorded once the run exists", listOf("quiz"), api.checks.map { it.first })
+
             vm.dispatch(LessonAction.Continue)
             advanceUntilIdle()
             assertEquals(LessonPhase.Completed, vm.state.value?.phase)
@@ -1056,7 +1057,7 @@ class LessonStartTest {
             advanceUntilIdle()
             api.startGate!!.complete(Unit)
             advanceUntilIdle()
-            assertTrue("start failed", left.state.value?.run is LessonRun.Refused)
+            assertTrue("start failed", left.hasUnsent)
             val places = LessonPlaceSaves(api::place, AppCache(session, backgroundScope))
             settle { places.unstarted(drafts, session.current!!, LESSON_ID).any { it.stepId.toString() == TWO } }
             left.viewModelScope.cancel()

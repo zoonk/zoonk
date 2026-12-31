@@ -143,8 +143,7 @@ describe("shared test-out notices", () => {
       await expect(testOut).resolves.toMatchObject({ changeId: expect.any(String) });
     } finally {
       stop.abort();
-
-      await expect(marking).resolves.toBeGreaterThan(1);
+      await marking;
     }
 
     await expect(

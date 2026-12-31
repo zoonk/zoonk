@@ -5,7 +5,7 @@ import { asc, db, foundRow, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { formatAcademySources, gatherAcademyMaterial } from "../academy/academy-material";
-import { getZoonkCourseWhere } from "../directory/_utils/zoonk-courses";
+import { OPEN_ZOONK_COURSE } from "../directory/_utils/zoonk-courses";
 import { holdsPassage, isTrueLine } from "../pages/brand-page-claims";
 import { sitePageTags } from "../sites/get-site";
 import { listPageLanguages } from "./page-languages";
@@ -113,7 +113,7 @@ async function listTaughtTopics({
     ...topicsWithCourses({
       OR: [
         { academyCourse: { hiddenAt: { isNull: true }, kind: "idea", productId: id } },
-        { AND: [getZoonkCourseWhere(), { productId: id }] },
+        { AND: [OPEN_ZOONK_COURSE, { productId: id }] },
       ],
       archivedAt: { isNull: true },
     }),

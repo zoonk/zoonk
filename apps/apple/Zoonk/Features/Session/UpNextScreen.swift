@@ -5,7 +5,10 @@ struct UpNextScreen: View {
   @Environment(ExamStore.self) private var exam
   @Environment(PlanStore.self) private var plans
   @Environment(StudySessionStore.self) private var store
-  @Environment(TodayStore.self) private var today
+  @Environment(LearnStore.self) private var home
+  @Environment(OnboardingStore.self) private var onboarding
+  @Environment(ReadyLessonsStore.self) private var readyLessons
+  @Environment(SettingsStore.self) private var settings
   @Environment(\.scenePhase) private var scenePhase
 
   let goalID: String
@@ -34,7 +37,8 @@ struct UpNextScreen: View {
   @State private var connections = 0
   @State private var waitedFor: String?
   @State private var isReviewIntroOpen = false
-  @AccessibilityFocusState private var isStartFocused: Bool
+  /// When Start, or Try again, took the place of another button in the bar.
+  @State private var replacedAt: ContinuousClock.Instant?
 
   private var next: StudyNext {
     if let came, came.from == read { came.next } else { read }
@@ -58,11 +62,11 @@ struct UpNextScreen: View {
         }
       } else {
         PageLoading()
-          .onAppear { router.openStudy(.today) }
+          .onAppear { router.openStudy(.learn) }
       }
     }
     // Its free lessons left say whether the next one is held, as the task before it just changed.
-    .loads(today.today, refreshable: false)
+    .loads(home.learn, refreshable: false)
     .onVisitEnd {
       starting.leave()
       moving.leave()
@@ -72,16 +76,27 @@ struct UpNextScreen: View {
 
   private func content(_ stop: GoalStop, readiness: StopReadiness, limit: HelpLimit?) -> some View {
     let isWriting = readiness == .writing
+    let offersLessons = isWriting && offersLessons(stop)
+    let offersMeanwhile =
+      isWriting && limit == nil && (offersLessons || alternative(to: stop) != nil)
 
-    // The session never opens the lesson on its own: moving on only takes the card away. It says
-    // the lesson is ready itself.
-    return WaitHold(isReady: !isWriting, announcement: nil) { stage in
-      screen(stop, readiness: readiness, stage: stage, limit: limit)
-    } onMoveOn: {
-      if isWrittenWhileWaiting(stop) {
-        isStartFocused = true
-      }
+    // The session never opens the lesson on its own: Start takes the place of what the wait offered.
+    return NextStopWait(
+      dots: story?.dots,
+      goalID: goalID, isWaiting: isWriting, note: note
+    ) {
+      StopTileMark(
+        kind: stop.learnKind, failed: limit == nil && readiness == .failed,
+        writing: limit == nil ? shownWriting(stop, readiness: readiness) : nil)
+    } upNext: {
+      words(stop, readiness: readiness, limit: limit)
+    } actions: {
+      actions(stop, readiness: readiness, limit: limit, offersLessons: offersLessons)
+        .disabled(moving.isRunning)
     }
+    .loads(
+      isWriting ? firstLessonSetup(stop).map { [$0] } ?? [] : [], refreshable: false
+    )
     .taskThroughPush(
       id: FollowedStop(
         key: stop.key, writing: writing(stop), waits: waits, returns: returns,
@@ -98,44 +113,17 @@ struct UpNextScreen: View {
     .onChange(of: isWrittenWhileWaiting(stop)) { _, written in
       if written, stop.kind == .lesson { announceWritten() }
     }
+    .onChange(of: offersMeanwhile) { _, offers in
+      replacedAt = offers ? nil : .now
+    }
     .announcesStatus(refusedLine(stop, readiness: readiness))
     .studySkipOptions(
       stop.canSkip && !starting.isRunning && !moving.isRunning
         ? .next(StopPlace(stop, goalID: goalID), stop, skipped: skipped) : nil,
       showsOptions: false,
-      label: Text("More options for \(stop.displayTitle)", tableName: "Today")
+      label: Text("More options for \(stop.displayTitle)", tableName: "Home")
     ) {
       EmptyView()
-    }
-  }
-
-  private func screen(
-    _ stop: GoalStop, readiness: StopReadiness, stage: WaitStage, limit: HelpLimit?
-  ) -> some View {
-    let held: WaitHolding? =
-      switch stage {
-      case .waiting(let holding?) where isWrittenWhileWaiting(stop):
-        WaitHolding {
-          holding.moveOn()
-          start(stop)
-        }
-      default: nil
-      }
-    return NextStopWait(
-      dots: story?.dots,
-      goalID: goalID, lessonID: stop.kind == .lesson ? stop.lessonId : nil,
-      held: held,
-      isWritten: lessonRead?.status == .ready,
-      isWaiting: readiness == .writing || held != nil, note: note
-    ) {
-      StopTileMark(
-        kind: stop.learnKind, failed: limit == nil && readiness == .failed,
-        writing: limit == nil ? shownWriting(stop, readiness: readiness) : nil)
-    } upNext: {
-      words(stop, readiness: readiness, limit: limit)
-    } actions: {
-      actions(stop, readiness: readiness, isHeld: held != nil, limit: limit)
-        .disabled(moving.isRunning)
     }
   }
 
@@ -149,7 +137,8 @@ struct UpNextScreen: View {
     if let limit, limit.needsAccount {
       // Main's: what waits is the lesson itself, a free account away, so its minutes and title stay.
       Section {
-        UpNextWords(stop: stop, title: shownTitle(stop), line: Self.keepGoing, isReady: false)
+        UpNextWords(
+          stop: stop, title: shownTitle(stop), line: limit.heldLessonLine, isReady: false)
       }
     } else if let limit {
       // Main's `LockedWords`: the cap's words take the title's place, and what stays free is a row
@@ -337,13 +326,6 @@ struct UpNextScreen: View {
     localized: "Your lesson is ready.", table: "Session",
     comment: "A lesson written while the learner waited, offered with Start")
 
-  private static let keepGoing = String(
-    localized: "Keep going with a free account. Everything you learned comes with you.",
-    table: "Session",
-    comment:
-      "On a guest's next lesson once their lessons without an account are used, over Create a free account"
-  )
-
   private static let unfinished = String(
     localized: "We couldn’t get this lesson ready", table: "Session",
     comment: "A lesson whose writing failed, offered again with Try again")
@@ -367,16 +349,16 @@ struct UpNextScreen: View {
     table: "Session", comment: "A lesson its quality checks set aside")
 
   @ViewBuilder
-  private func actions(_ stop: GoalStop, readiness: StopReadiness, isHeld: Bool, limit: HelpLimit?)
-    -> some View
-  {
-    if limit == nil, readiness == .ready || readiness == .failed, !isHeld {
+  private func actions(
+    _ stop: GoalStop, readiness: StopReadiness, limit: HelpLimit?, offersLessons: Bool
+  ) -> some View {
+    if limit == nil, readiness == .ready || readiness == .failed {
       UpNextActions(
-        stop: stop, back: story?.back, isBusy: isStarting(stop), failed: readiness == .failed
+        stop: stop, back: story?.back, isBusy: isStarting(stop), failed: readiness == .failed,
+        arrivedAt: replacedAt
       ) {
         start(stop)
       }
-      .accessibilityFocused($isStartFocused)
     } else {
       if let back = story?.back {
         StepBackButton(
@@ -389,19 +371,21 @@ struct UpNextScreen: View {
 
         LimitWayOn(limit: limit)
           .buttonStyle(.mainAction)
-      } else if let alternative = alternative(to: stop), !isHeld {
+      } else if let alternative = alternative(to: stop) {
         BusyButton(isBusy: starting.isRunning) {
           start(alternative)
         } label: {
           Text("Review now", tableName: "Session", comment: "Starts the day's review instead")
         }
         .buttonStyle(.mainAction)
-      } else if readiness == .writing, !isHeld {
+      } else if readiness == .writing, offersLessons {
+        PlayLessonNowButton(goalID: goalID)
+      } else if readiness == .writing {
         UpNextActions(stop: stop, isWaiting: true) {}
       } else if readiness == .setAside {
         Button {
           onLeave?()
-          router.openStudy(.today)
+          router.openStudy(.learn)
         } label: {
           Text("Continue", tableName: "Session", comment: "Opens the session's next block")
         }
@@ -419,9 +403,9 @@ struct UpNextScreen: View {
     }
 
     // Back on the path, the lesson comes next again.
-    return SkipUndo.note(today: today, plans: plans, undo: undoSkip) {
-      await today.today.refresh()
-      if let next = today.view?.next { draw(next) }
+    return SkipUndo.note(home: home, plans: plans, undo: undoSkip) {
+      await home.learn.refresh()
+      if let next = home.view?.sessionNext { draw(next) }
     }
   }
 
@@ -432,7 +416,7 @@ struct UpNextScreen: View {
   }
 
   private func writing(_ stop: GoalStop) -> StopWriting? {
-    today.writing(StopPlace(goalID: goalID, stopKey: stop.key))
+    home.writing(StopPlace(goalID: goalID, stopKey: stop.key))
       ?? (stop.paper?.requested == true ? .writing(.mock, run: nil) : nil)
   }
 
@@ -461,6 +445,20 @@ struct UpNextScreen: View {
     waitedFor == stop.key && readiness(stop) == .ready
   }
 
+  /// Only the goal's lesson 1 offers the ready lessons while it's written, never a later one.
+  private func offersLessons(_ stop: GoalStop) -> Bool {
+    guard let lessonID = stop.lessonId,
+      firstLessonSetup(stop)?.value?.firstLesson?.value1.id == lessonID
+    else { return false }
+
+    return readyLessons.lessons(ReadyLessonsQuery(goalID: goalID)).state != .empty
+      && ReadyLessonsLeft(settings.allowance.value).playsAny
+  }
+
+  private func firstLessonSetup(_ stop: GoalStop) -> Resource<GoalOnboarding>? {
+    stop.kind == .lesson && stop.lessonId != nil ? onboarding.onboarding(goalID: goalID) : nil
+  }
+
   private func isStarting(_ stop: GoalStop) -> Bool {
     starting.isRunning && startingKey == stop.key
   }
@@ -470,7 +468,7 @@ struct UpNextScreen: View {
     starting.outcome = nil
     let request = StopPlace(stop, goalID: goalID)
     moving.run {
-      switch await today.deferMock(request, day: day) {
+      switch await home.deferMock(request, day: day) {
       case .done(let next):
         guard !Task.isCancelled else { return nil }
         draw(next)
@@ -491,7 +489,7 @@ struct UpNextScreen: View {
     startingKey = stop.key
 
     starting.run {
-      switch await today.start(request, afterWriting: afterWriting) {
+      switch await home.start(request, afterWriting: afterWriting) {
       case .done(let destination):
         guard !Task.isCancelled else { return nil }
         follow(destination, shown: shown)
@@ -533,12 +531,11 @@ struct UpNextScreen: View {
       came = (from: read, next: next)
     } else {
       onLeave?()
-      router.openStudy(.today)
+      router.openStudy(.learn)
     }
   }
 
-  /// VoiceOver says it however busy it is. It lands on Start once the wait moves on, so a learner
-  /// still on the card can't open the lesson with a tap meant for an answer.
+  /// VoiceOver says it however busy it is.
   private func announceWritten() {
     var announcement = AttributedString(Self.lessonReady)
     announcement.accessibilitySpeechAnnouncementPriority = .high
@@ -629,20 +626,15 @@ private struct StopSteps {
 }
 
 /// Main's next stop while its lesson is written: what's next, and, only while the goal's lesson 1 is
-/// written, "Play a lesson now" in the bar.
+/// written, "Play a lesson now" in the bar, where Start comes once it's ready.
 private struct NextStopWait<Tile: View, UpNext: View, Actions: View>: View {
   let dots: StepDots?
   let goalID: String?
-  let lessonID: String?
-  let held: WaitHolding?
-  let isWritten: Bool
   let isWaiting: Bool
   let note: BarNote?
   @ViewBuilder let tile: () -> Tile
   @ViewBuilder let upNext: () -> UpNext
   @ViewBuilder let actions: () -> Actions
-
-  @Environment(OnboardingStore.self) private var onboarding
 
   var body: some View {
     // One column as main's; at a hinge the stop's tile takes the page before it, its words the other.
@@ -654,47 +646,15 @@ private struct NextStopWait<Tile: View, UpNext: View, Actions: View>: View {
         upNext()
       }
       .environment(\.stagePage, .words)
-      .bottomBar(note: note) { bar }
+      .bottomBar(note: note) { actions() }
     } single: {
       StageList {
         upNext()
       }
-      .bottomBar(note: note) { bar }
+      .bottomBar(note: note) { actions() }
     }
     .taskProgressBar(dots)
-    .loads(firstLessonSetup.map { [$0] } ?? [], refreshable: false)
     .measuresWait(surface: "nextStop", contentKind: "lesson", isActive: isWaiting, goalID: goalID)
-  }
-
-  /// Only the goal's lesson 1 offers the ready lessons while it's written, never a later one.
-  private var firstLessonSetup: Resource<GoalOnboarding>? {
-    guard isWaiting, !isWritten, let goalID, lessonID != nil else {
-      return nil
-    }
-
-    return onboarding.onboarding(goalID: goalID)
-  }
-
-  private var offersLessons: Bool {
-    guard let lessonID else { return false }
-    return firstLessonSetup?.value?.firstLesson?.value1.id == lessonID
-  }
-
-  @ViewBuilder private var bar: some View {
-    if let held {
-      Button(action: held.moveOn) {
-        Text(LessonWaitWords.start)
-      }
-      .buttonStyle(.mainAction)
-      .buttonSizing(.flexible)
-      .keyboardShortcut(.defaultAction)
-    } else {
-      actions()
-
-      if let goalID, offersLessons {
-        PlayLessonNowButton(goalID: goalID)
-      }
-    }
   }
 }
 

@@ -3,8 +3,8 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";
-import { CourseCompleteSuggestion } from "../journey/course-certificate";
-import { StudyNextSuggestion } from "../journey/study-next";
+import { CourseCompleteSuggestion } from "../stages/course-certificate";
+import { StudyNextSuggestion } from "../stages/study-next";
 import { RequestScope } from "./layout-shared";
 import { usePlanScreen } from "./plan-context";
 import { ExamChoiceSuggestion } from "./plan-exam-choices";

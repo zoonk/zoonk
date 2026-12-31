@@ -5,7 +5,8 @@ import { writtenGradingSchema } from "../../library/exams/written-grading";
 import { getWritingRowDecimals } from "./_utils/writing-decimals";
 import { withSavedNextStep } from "./_utils/writing-next-step";
 import { MAX_ESSAY_CHARACTERS } from "./essay-limits";
-import { writingFeedbackSchema } from "./writing-feedback-contract";
+import { writingFeedbackSchema, writingProgressSchema } from "./writing-feedback-contract";
+import { readWritingLength, writingLengthSchema, writingLimits } from "./writing-length";
 import { WRITING_CHARACTERS_PER_LINE, WRITING_MAX_CHARACTERS_PER_LINE } from "./writing-lines";
 
 const taskKey = z.string().min(1);
@@ -55,6 +56,7 @@ const promptFields = writingBasisSchema.extend({
 
 export const writingPromptSchema = promptFields
   .extend({
+    answerLength: writingLengthSchema,
     charactersPerLine: z
       .int()
       .positive()
@@ -76,6 +78,7 @@ export const writingPromptSchema = promptFields
 export function readWritingPrompt(value: unknown): z.infer<typeof writingPromptSchema> {
   return {
     ...promptFields.parse(value),
+    answerLength: readWritingLength(value),
     charactersPerLine: WRITING_CHARACTERS_PER_LINE,
     maxCharactersPerLine: WRITING_MAX_CHARACTERS_PER_LINE,
   };
@@ -100,6 +103,7 @@ const aspectSchema = z.object({
 });
 
 export const writtenItemSchema = writingBasisSchema.extend({
+  ...writingLimits,
   aspects: z.array(aspectSchema),
   assessedSkillIds: z.array(uuidSchema()).min(1),
   /** The learner's options it was written for; only learners with the same options get it. */
@@ -276,13 +280,6 @@ export const writingGuideSchema = z
       ),
   })
   .meta({ id: "WritingGuide" });
-
-const writingProgressSchema = z
-  .object({ fixed: z.array(z.string()), persists: z.array(z.string()) })
-  .nullable()
-  .describe(
-    "What this answer changed since the version just before it on the same block: `fixed`, the criteria whose level rose or whose fewest points pass that version's most; `persists`, the criterion that version's step worked on, where it isn't better. Null when there's no earlier version or nothing to say.",
-  );
 
 const guided = {
   guide: writingGuideSchema,

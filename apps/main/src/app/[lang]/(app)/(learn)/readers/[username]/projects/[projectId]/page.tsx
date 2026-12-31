@@ -67,7 +67,7 @@ async function ReaderProject({ params }: Pick<Props, "params">) {
 function ProjectSkeleton() {
   return (
     <div aria-busy="true" className="contents">
-      <LearnPageBar back={{ href: "/today" }} />
+      <LearnPageBar back={{ href: "/learn" }} />
       <Page>
         <Skeleton className="aspect-3/2 w-full max-w-3xl rounded-xl" />
         <Skeleton className="h-8 w-60 rounded-md" />

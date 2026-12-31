@@ -68,7 +68,7 @@ class MockLeaveWindowTest {
         rule.waitForIdle()
 
         assertFalse(MockLeaveTest.navigator.isTaskOpen)
-        assertEquals(AppRoute.Today, MockLeaveTest.navigator.currentRoute)
+        assertEquals(AppRoute.Learn, MockLeaveTest.navigator.currentRoute)
     }
 
     @Test
@@ -103,7 +103,7 @@ class MockLeaveWindowTest {
                 "UTC"
             }
         scenario = ActivityScenario.launch(MockLeaveTestActivity::class.java)
-        rule.onNodeWithText("What is 1 + 1?").assertExists()
+        rule.onNodeWithText("What is one plus one?").assertExists()
         return held
     }
 }

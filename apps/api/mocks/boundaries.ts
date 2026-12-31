@@ -117,6 +117,7 @@ export const boundaries = {
   "@zoonk/ai/tasks/lesson-spec/picture-need": { judgePicture: vi.fn() },
   "@zoonk/ai/tasks/lesson-writer/lesson-fix": { fixLessonDraft: vi.fn() },
   "@zoonk/ai/tasks/lesson-writer/lesson-writer": { writeLessonDraft: vi.fn() },
+  "@zoonk/ai/tasks/lessons/lesson-covers": { generateLessonCovers: vi.fn() },
   "@zoonk/ai/tasks/lessons/lesson-question": { streamLessonQuestionAnswer: vi.fn() },
   "@zoonk/ai/tasks/listening/write-listening-set": { writeListeningSet: vi.fn() },
   "@zoonk/ai/tasks/material/transcribe-material": { transcribeMaterial: vi.fn() },

@@ -19,6 +19,7 @@ import { z } from "zod";
 import { activityDetails } from "./activity-details";
 import { checkContentViewSchema } from "./check-content";
 import { serializedStepSchema } from "./language-exercise";
+import { spokenAnswerShape } from "./spoken-answer-step";
 import { stepVoiceSchema } from "./step-voice";
 
 const stepBaseShape = {
@@ -172,22 +173,13 @@ const explanationStepSchema = teachingStepSchema("explanation").extend({
   exploreExpected: z.discriminatedUnion("kind", activityExpectedSchema.options).optional(),
 });
 
-const spokenAnswerStepSchema = teachingStepSchema("spokenAnswer").extend({
-  listening: serializedStepSchema
-    .nullable()
-    .meta({
-      description:
-        '"I can\'t talk now": the same sentence as a listening exercise to play instead; answer it with a `listening` answer. Null without a sentence behind the screen',
-    }),
-});
-
 export const playableStepSchema = z
   .union([
     activityStepSchema,
     teachingStepSchema("check").extend({ content: checkContentViewSchema }),
     explanationStepSchema,
     teachingStepSchema("hook"),
-    spokenAnswerStepSchema,
+    teachingStepSchema("spokenAnswer").extend(spokenAnswerShape),
     teachingStepSchema("summary"),
     teachingStepSchema("typedAnswer"),
     teachingStepSchema("workedExample"),
@@ -260,6 +252,13 @@ export const playableLibraryLessonResponseSchema = z
           "Unfinished sittings of this lesson transferred to the learner at sign-up, with the guest ID that holds their pending answers on this device.",
         ),
       lesson: playableLessonSchema.extend(readerScriptFields),
+      openers: z
+        .array(playableStepSchema)
+        .optional()
+        .meta({
+          description:
+            "Screens of lessons the learner finished, played before this lesson's first screen, which bring back the learned words due today: at most three, in order. Their answers go to `POST /steps/{stepId}/checks` or `POST /steps/{stepId}/spoken-answers` with this lesson's `runId`, count in neither lesson's result, streak or place, and a missed one comes back at the lesson's end like any missed screen. Absent when nothing is due, and once the lesson has progress of its own",
+        }),
       place: libraryLessonRunSchema.shape.place,
       resume: libraryLessonRunSchema.shape.answers
         .optional()

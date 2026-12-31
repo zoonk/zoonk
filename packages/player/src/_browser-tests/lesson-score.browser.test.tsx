@@ -1,5 +1,5 @@
 import { tallyLessonRun } from "@zoonk/core/lesson-player/lesson-run";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { atViewport } from "../_test-utils/browser-viewport";
 import { RIGHT_OPTION, WRONG_OPTION, answerAndContinue } from "../_test-utils/check-answers";
@@ -63,4 +63,29 @@ describe("lesson score", () => {
       });
     },
   );
+
+  it("brings back a missed opener at the end and keeps it out of the score and the learner's place", async () => {
+    const opener = teachingStep("check", { id: crypto.randomUUID() });
+    const lesson = buildLesson([teachingStep("check")]);
+    const local = localAdapters(buildLesson([opener, ...lesson.steps]));
+    const updateLessonPlace = vi.fn(() => Promise.resolve({ status: "updated" as const }));
+
+    renderLessonPlayer({
+      adapters: buildAdapters(lesson, { checkStep: vi.fn(local.checkStep), updateLessonPlace }),
+      lesson,
+      openers: [opener],
+    });
+
+    await answerAndContinue(WRONG_OPTION);
+    await answerAndContinue(RIGHT_OPTION);
+    await answerAndContinue(RIGHT_OPTION);
+
+    await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
+    await expect.element(page.getByText("1 of 1 right", { exact: true })).toBeVisible();
+
+    const places = JSON.stringify(updateLessonPlace.mock.calls);
+
+    expect(places).toContain(lesson.steps[0]?.id);
+    expect(places).not.toContain(opener.id);
+  });
 });

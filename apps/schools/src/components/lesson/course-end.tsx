@@ -59,17 +59,17 @@ export function DoneLink({ href, isHeard = false }: DonePlace & { isHeard?: bool
 
 /** The last lesson of a course: the certificate itself is what it says. */
 export function CourseEnd({
+  action,
   certificate: { completedOn, name, title },
   cheer,
-  children,
   href,
   isHeard,
 }: DonePlace & {
+  /** Opens the certificate, in the bar. */
+  action: React.ReactNode;
   certificate: { completedOn: string; name: string; title: string };
   /** Who's glad about it, above the words. */
   cheer?: React.ReactNode;
-  /** The button that opens the certificate. */
-  children: React.ReactNode;
   isHeard?: boolean;
 }) {
   const t = useExtracted();
@@ -96,7 +96,7 @@ export function CourseEnd({
       <TaskActionBar>
         <TaskActions>
           <DoneLink href={href} isHeard={isHeard} />
-          {children}
+          {action}
         </TaskActions>
       </TaskActionBar>
     </>

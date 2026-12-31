@@ -75,13 +75,19 @@ function LastLessonEnd({
   const { code, personId } = certificate;
 
   return (
-    <CourseEnd certificate={certificate} cheer={<BuddyCheer />} href="/today" isHeard={isHeard}>
-      <EnterLink href={getStudentCertificatePath({ code, personId })} link={SchoolLink}>
-        <EndLabel icon={AwardIcon} isHeard={isHeard}>
-          {t("Open certificate")}
-        </EndLabel>
-      </EnterLink>
-    </CourseEnd>
+    <CourseEnd
+      action={
+        <EnterLink href={getStudentCertificatePath({ code, personId })} link={SchoolLink}>
+          <EndLabel icon={AwardIcon} isHeard={isHeard}>
+            {t("Open certificate")}
+          </EndLabel>
+        </EnterLink>
+      }
+      certificate={certificate}
+      cheer={<BuddyCheer />}
+      href="/today"
+      isHeard={isHeard}
+    />
   );
 }
 

@@ -10858,6 +10858,16 @@ msgctxt "6dqYnF"
 msgid "Invoices"
 msgstr "Rechnungen"
 
+#: src/components/settings/crest-field.tsx
+msgctxt "iWjB4g"
+msgid "That picture is too small to look sharp. Choose a larger one."
+msgstr "Dieses Bild ist zu klein und wird unscharf. Bitte ein größeres auswählen."
+
+#: src/components/settings/crest-field.tsx
+msgctxt "G2pojt"
+msgid "We couldn’t open that picture. Try a PNG or JPEG."
+msgstr "Dieses Bild ließ sich nicht öffnen. Bitte ein PNG oder JPEG nehmen."
+
 #. Replaces a school's crest.
 #: src/components/settings/crest-field.tsx
 msgctxt "NWyXzo"
@@ -10880,16 +10890,6 @@ msgstr "Entfernen"
 msgctxt "gnPmty"
 msgid "That picture is over 4 MB. Choose a smaller one."
 msgstr "Dieses Bild ist größer als 4 MB. Bitte ein kleineres auswählen."
-
-#: src/components/settings/crest-field.tsx
-msgctxt "iWjB4g"
-msgid "That picture is too small to look sharp. Choose a larger one."
-msgstr "Dieses Bild ist zu klein und wird unscharf. Bitte ein größeres auswählen."
-
-#: src/components/settings/crest-field.tsx
-msgctxt "G2pojt"
-msgid "We couldn’t open that picture. Try a PNG or JPEG."
-msgstr "Dieses Bild ließ sich nicht öffnen. Bitte ein PNG oder JPEG nehmen."
 
 #: src/components/settings/helper-settings.tsx
 msgctxt "h4fm4a"
@@ -12003,7 +12003,7 @@ msgstr "30 Tage ausprobieren"
 #: src/components/site/price-board.tsx
 msgctxt "prices.3GWiE4"
 msgid "{count, plural, one {{amount} student} other {{amount} students}}"
-msgstr "{count, plural, one {{amount} Kind} other {{amount} Lernende}}"
+msgstr "{count, plural, one {{amount} Person} other {{amount} Lernende}}"
 
 #: src/components/site/price-board.tsx
 msgctxt "prices.ebCmYb"

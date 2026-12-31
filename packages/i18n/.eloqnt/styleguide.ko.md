@@ -41,7 +41,6 @@
 - “first lessons” (a topic's first, most important lessons): “초반 레슨”
 - “area” (a weighted part of an exam or a goal): “영역”
 - “Stage” (the plan’s numbered part, “Stage 2”: “2단계”) and a “step” in a process or a flow: “단계”, not “스텝”; a solution's steps: “풀이 과정”
-- “Beat” a stage of the plan, as in a game: “클리어하다” (“5개 단계 클리어”), never “완료하다”: a stage can end without being beaten
 - “section” (a part of a mock exam): “파트”, not “영역”
 - “material” (the learner's own files and notes): “자료”
 - “notice” (an exam's official notice): “공고”
@@ -72,7 +71,7 @@
 - “Zoonk for Brands” (our service for companies): “기업용 Zoonk”; beside the logo, “for brands”: “기업용”
 - “claim” (a company's page, by proving the website is theirs): “페이지 소유자로 등록하다”; “take down” (a page): “내리다”
 - “owner” / “admin” (of a company's page): “소유자” / “관리자”
-- On a company's bill, “finished lesson”: “완료한 레슨”; “AI usage”: “AI 사용”; “billing month”: “청구 기간”
+- On a company's bill, “completed lesson”: “완료한 레슨”; “AI usage”: “AI 사용”; “billing month”: “청구 기간”
 - On a company's page and dashboard, “people”: “이용자”, never “구성원”, which is a “member” of its team; “monthly limit”: “월간 한도”; a “picture” Zoonk draws: “이미지”, never “사진”
 
 ## Feature names and states

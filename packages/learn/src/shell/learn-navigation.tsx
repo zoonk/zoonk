@@ -4,7 +4,7 @@ import { SIDEBAR_ITEM_CLASS } from "@zoonk/ui/components/sidebar";
 import { SidebarTooltip } from "@zoonk/ui/components/sidebar-toggle";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
-import { MapIcon, SunIcon } from "lucide-react";
+import { DumbbellIcon, RouteIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useAppLocale } from "../_utils/locale";
 import { BuddyArt } from "../buddies/buddy-art";
@@ -22,6 +22,7 @@ import {
   TabBarTitle,
 } from "./tab-bar";
 import { TabBarSearch } from "./tab-bar-search";
+import { usePageNames } from "./use-page-names";
 
 /** Undefined until the learner’s own buddy is known. */
 type TabBuddy = LearnBuddy | null | undefined;
@@ -36,14 +37,11 @@ type LearnNavigationProps = {
 
 function TabLabel({ buddy, tab }: Pick<LearnNavigationProps, "buddy"> & { tab: LearnTab }) {
   const t = useExtracted();
+  const names = usePageNames();
   const buddyName = useBuddyName(buddy ?? null);
 
-  if (tab === "today") {
-    return t("Today");
-  }
-
-  if (tab === "journey") {
-    return t("Plan");
+  if (tab !== "buddy") {
+    return names[tab];
   }
 
   return buddy === undefined ? t("Buddy") : buddyName;
@@ -109,12 +107,12 @@ function TabIcon({
   const ringed = tab === "buddy" && Boolean(missions);
   const faceClass = ringed ? sizes.ringedFace : sizes.face;
 
-  if (tab === "today") {
-    return <SunIcon aria-hidden="true" className={sizes.icon} />;
+  if (tab === "learn") {
+    return <RouteIcon aria-hidden="true" className={sizes.icon} />;
   }
 
-  if (tab === "journey") {
-    return <MapIcon aria-hidden="true" className={sizes.icon} />;
+  if (tab === "practice") {
+    return <DumbbellIcon aria-hidden="true" className={sizes.icon} />;
   }
 
   if (buddy === undefined) {
@@ -169,7 +167,13 @@ function SideTab({ activeTab, buddy, missions, tab }: LearnNavigationProps & { t
 }
 
 /** Place it inside `Sidebar`. */
-export function LearnSideNavigation(props: LearnNavigationProps) {
+export function LearnSideNavigation({
+  listsPractice = false,
+  ...props
+}: LearnNavigationProps & {
+  /** The sidebar lists what Practice holds under a title of its own, in the tab's place. */
+  listsPractice?: boolean;
+}) {
   const t = useExtracted();
   const locale = useAppLocale();
 
@@ -181,7 +185,7 @@ export function LearnSideNavigation(props: LearnNavigationProps) {
       lang={locale}
     >
       <ul className="flex flex-col gap-0.5">
-        {LEARN_TABS.map((tab) => (
+        {LEARN_TABS.filter((tab) => tab !== "practice" || !listsPractice).map((tab) => (
           <li key={tab}>
             <SideTab {...props} tab={tab} />
           </li>

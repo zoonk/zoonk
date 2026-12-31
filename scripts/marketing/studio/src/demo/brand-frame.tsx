@@ -2,20 +2,21 @@
 
 import { DemoLearnProvider } from "@/components/demo/demo-learn-provider";
 import { DEFAULT_BUDDY } from "@zoonk/core/profile/default-buddy";
+import { usePageNames } from "@zoonk/learn/shell/use-page-names";
 import { Buddy } from "@zoonk/ui/components/buddy";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import {
   BookOpenIcon,
+  DumbbellIcon,
   EllipsisIcon,
   HomeIcon,
   type LucideIcon,
-  MapIcon,
   MenuIcon,
   MessageCircleQuestionIcon,
   PaperclipIcon,
+  RouteIcon,
   SearchIcon,
-  SunIcon,
   UsersIcon,
   XIcon,
 } from "lucide-react";
@@ -84,7 +85,7 @@ export function SiteFrame({ children, company }: { children: ReactNode; company:
     <BrandScreen>
       <header className="flex h-16 shrink-0 items-center justify-between px-4">
         <CompanyName company={company} />
-        <span className="flex items-center gap-1">
+        <span className="flex shrink-0 items-center gap-1">
           <span className={buttonVariants({ size: "sm", variant: "outline" })}>{t("Log in")}</span>
           <span className={buttonVariants({ edge: "end", size: "icon-bar", variant: "ghost" })}>
             <MenuIcon aria-hidden="true" className="size-5" />
@@ -212,17 +213,18 @@ export function DashboardFrame({
   );
 }
 
-/** The learner's side, open on their plan. */
+/** The learner's side, open on their plan's stages. */
 export function PlanFrame({ children }: { children: ReactNode }) {
   const t = useExtracted("brandDemo");
+  const { learn, practice } = usePageNames();
 
   return (
     <AppFrame
       company="company"
       person="Ana Souza"
       tabs={[
-        { icon: SunIcon, label: t("Today") },
-        { current: true, icon: MapIcon, label: t("Plan") },
+        { current: true, icon: RouteIcon, label: learn },
+        { icon: DumbbellIcon, label: practice },
         { icon: "buddy", label: "Zu" },
         { icon: SearchIcon, label: t("Search") },
       ]}

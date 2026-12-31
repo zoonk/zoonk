@@ -76,6 +76,7 @@ struct EmailLoginView: View {
       BusyButton(isBusy: session.isWorking, action: sendEmailCode) {
         continueLabel
       }
+      // main-action-in-page -- Sign-in's steps keep Continue under their field.
       .buttonStyle(.mainAction)
       .disabled(!session.isWorking && email.normalized.isEmpty)
       .keyboardShortcut(.defaultAction)

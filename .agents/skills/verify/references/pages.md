@@ -6,10 +6,10 @@
 
 | Where                      | Command                                                                        |
 | -------------------------- | ------------------------------------------------------------------------------ |
-| `pnpm start`               | `pnpm verify:pages --email <persona>@zoonk.test /today /plan`                  |
-| Speed work on `pnpm start` | `pnpm verify:pages --email <persona>@zoonk.test --throttle --nav /today /plan` |
+| `pnpm start`               | `pnpm verify:pages --email <persona>@zoonk.test /learn /plan`                  |
+| Speed work on `pnpm start` | `pnpm verify:pages --email <persona>@zoonk.test --throttle --nav /learn /plan` |
 | A page anyone can open     | Leave out `--email`                                                            |
-| Another checkout's server  | `pnpm verify:pages --checkout <its path> --email <persona>@zoonk.test /today`  |
+| Another checkout's server  | `pnpm verify:pages --checkout <its path> --email <persona>@zoonk.test /learn`  |
 | Fixing one failure         | Add `--viewports phone,laptop --schemes light --failures`                      |
 | The whole public site      | `pnpm verify:widths`                                                           |
 
@@ -21,7 +21,7 @@
 
 ### On GitHub
 
-When the report says the machine was busy, measure on a runner of its own: `gh workflow run measure-pages.yml --ref <pushed branch> -f paths="/today /plan" -f email=<persona>@zoonk.test` (`-f app=api`, `-f app=admin` or `-f app=sites` for those apps). It seeds the learners, builds and measures `main` (`-f base=<ref>` picks another, `-f base=none` skips it), then builds and measures the branch with `main`'s run as its `--baseline`. `-f email=none` measures signed out, `-f flags=none` every default viewport and scheme, and custom flags replace `--viewports phone,laptop --schemes light` (`-f flags="--throttle --nav"`). The run's summary has both reports and `gh run download <run id>` saves them with their screenshots. It fails only when it couldn't measure the branch; its CPU is slower than a laptop's, so read its timings against `main`'s, not against the lines.
+When the report says the machine was busy, measure on a runner of its own: `gh workflow run measure-pages.yml --ref <pushed branch> -f paths="/learn /plan" -f email=<persona>@zoonk.test` (`-f app=api`, `-f app=admin` or `-f app=sites` for those apps). It seeds the learners, builds and measures `main` (`-f base=<ref>` picks another, `-f base=none` skips it), then builds and measures the branch with `main`'s run as its `--baseline`. `-f email=none` measures signed out, `-f flags=none` every default viewport and scheme, and custom flags replace `--viewports phone,laptop --schemes light` (`-f flags="--throttle --nav"`). The run's summary has both reports and `gh run download <run id>` saves them with their screenshots. It fails only when it couldn't measure the branch; its CPU is slower than a laptop's, so read its timings against `main`'s, not against the lines.
 
 ## Read a result
 
@@ -57,14 +57,15 @@ When the report says the machine was busy, measure on a runner of its own: `gh w
 - **Craft: lines (D2)**: Rules above and below one field, a rule a few pixels from a box's edge, or two rules on one place: the box's outline or the other rule already draws that edge. Remove the extra line and let space group; a line stays only for the jobs zoonk-design's [space separates](../../zoonk-design/SKILL.md#zoonks-visual-language) lists.
 - **Craft: a state change (X3)**: A hint or error that appears where nothing held its place, a label that changes width ("Saving…"), a heavier border or weight on hover or selection, a larger spinner, a picture with no reserved size. Hold the space from the first frame. A fold, tab or search moving what's under it is what it's for. The walk aborts every write and swallows each press's click, so a step whose write was aborted says so; with `--press` it clicks the buttons too ([presses](presses.md#presses)).
 - `E8 page top`, `E8 page tops across pages`, `E8 named back link`: The page set its own room above the title or drew its top without `PageTop`; across pages, give the run every page that should match. A bare chevron back link names the page it goes to.
-- `R2 main action pinned`, `R2 primary action in page`, `R3 eyebrow piece`, `R4 one subscription gate`: The main action belongs in `BottomBar`, and any other filled button there steps down to outline; a hand-made line over a title is drawn with `Eyebrow` or removed; the subscription gate shows once, in the feature's place.
+- `R2 main action pinned`: A screen whose main action isn't in its bar fails; put it in `BottomBar`, or the bar its frame has.
+- `R2 primary action in page`, `R3 eyebrow piece`, `R4 one subscription gate`: A filled button in the page beside the bar's own steps down to outline, unless a part of the page owns it; a hand-made line over a title is drawn with `Eyebrow` or removed; the subscription gate shows once, in the feature's place.
 - `Behavior: sidebar key`, `Enter`, `Escape`, `radio arrows`, `keycaps`: A sidebar without `SidebarToggle`, a main action without `EnterButton` (or two on one screen), a key bound to a hidden control or a task without `TaskClose`, options without `AnswerOptionGroup`, a keycap drawn by hand. The keys come from the measured checkout's `packages/ui/src/lib/shortcuts.ts`; craft's [behavior](../../zoonk-design/references/craft.md#behavior) rules say what each does.
 - `Behavior: panels`, `panel piece`, `B4 phone sheets`, `B4 overlay dim`, `B4 sheet footer edge`: A panel built by hand instead of the overlay piece (`scripts/verify/overlays.mts` lists the hooks), a backdrop or footer with its own color, padding or border (`DrawerFooter`). On a phone what opens over a page is a bottom sheet; on a computer a centered dialog. The walk closes panels with Esc only: press ✕ and tap outside yourself.
 - `Walk: action incomplete`: The state it would have shown wasn't measured: reach it by hand.
 - **Cut off, horizontal overflow**: The learner may need what's hidden: let it wrap, give it room or show it elsewhere. Overflow names the outermost elements sticking out: a fixed width, a long unbroken word, a row that doesn't wrap.
 - **Neutral text contrast**: Neutral text meets AA in every look; colored marks are soft by design and strict only with more contrast. Never darken a soft color to pass.
 - **Slow query, repeated query, large result, no index**: A scan, sort or join over more rows than the page needs (read its plan with `EXPLAIN ANALYZE`), one read per item or a fact not shared within the request (React `cache`, one capability), an unbounded list, or a filter with no index whose leading columns match it. Plans are read with sequential scans off, so they hold on a small local database.
-- **Accessibility**: The same axe rules the player's browser tests apply (`packages/testing/src/accessibility`), plus a 44 px tap target, on a device asking for more contrast.
+- **Accessibility**: The same axe rules the player's browser tests apply (`packages/testing/src/accessibility`), plus a 44 px tap target, on a device asking for more contrast. A `Zoonk focus ring` is cut by a box that scrolls or clips: give that box the ring's 3 px of room, as `HorizontalScroll` does. A `Zoonk press area` lies over a neighbor's own box: space the two, or give both `hit-area-nearest`.
 
 ## Alignment
 

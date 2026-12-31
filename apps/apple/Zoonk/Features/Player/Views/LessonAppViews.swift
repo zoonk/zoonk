@@ -125,7 +125,7 @@ private struct LearnerLessonSetup: View {
         if let goalID {
           router.open(.goalSetup(goalId: goalID))
         } else {
-          router.showRoot(of: .today)
+          router.showRoot(of: .learn)
         }
       }
   }

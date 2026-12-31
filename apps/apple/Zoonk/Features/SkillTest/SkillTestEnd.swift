@@ -141,13 +141,13 @@ struct SkillTestEnd: View {
             }
           }
         }
-      }.frame(maxWidth: 600, alignment: .leading).scenePadding()
+      }.taskColumn(alignment: .leading)
     }.bottomBar {
       PracticeMainButton(title: LocalizedStringResource("Start learning", table: "SkillTest")) {
         if let lesson = result.topics.compactMap(\.lessonId).first {
           router.open(.lesson(lessonId: lesson))
         } else if let goal = result.goalId, learner.summary.value?.activeGoalID == goal {
-          router.showRoot(of: .today)
+          router.showRoot(of: .learn)
         } else {
           let skill: String
           if case .language(let language) = test.target.choice {
@@ -176,7 +176,7 @@ struct SkillTestEnd: View {
         }
       }.frame(maxWidth: .infinity, alignment: .leading)
       if topic.lessonId != nil {
-        Image(systemName: "chevron.forward").foregroundStyle(.mutedForeground)
+        DisclosureChevron()
       }
     }.contentShape(.rect)
   }

@@ -34,7 +34,6 @@ import com.zoonk.android.feature.player.engine.isDrawnBoard
 import com.zoonk.android.feature.player.engine.round
 import com.zoonk.android.feature.player.engine.showAttemptInView
 import com.zoonk.android.feature.player.model.LessonAnswer
-import com.zoonk.android.feature.player.steps.LessonMessage
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
@@ -42,6 +41,7 @@ import com.zoonk.android.ui.components.LimitNavigator
 import com.zoonk.android.ui.components.LocalAnswerPick
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.StopMessage
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.schools.R
@@ -179,9 +179,9 @@ private fun Refused(refusal: LessonRefusal) {
     val words =
         when (refusal) {
             LessonRefusal.NotFound -> R.string.school_study_lesson_gone
-            else -> ZoonkR.string.player_start_failed_title
+            else -> R.string.school_study_lesson_not_opened
         }
-    LessonColumnBeforeFold { LessonMessage(ZoonkR.drawable.ic_error, stringResource(words), description = null) }
+    LessonColumnBeforeFold { StopMessage(ZoonkR.drawable.ic_error, stringResource(words), description = null) }
 }
 
 private fun refusedBar(

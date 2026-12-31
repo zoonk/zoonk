@@ -87,17 +87,13 @@ export function findSetStop(next: GoalNext, matches: (stop: GoalStop) => boolean
   return getNextStops(next).find((stop) => matches(stop)) ?? null;
 }
 
-/**
- * The stop that comes next: while lessons are prepared, a dated mock, then the day's mistakes. A
- * finished plan's own way on comes before its mistakes, which wait among what's left.
- */
+/** The stop that comes next. The day's mistakes are never it: they're offered beside it. */
 export function getUpNext(next: GoalNext): GoalStop | null {
   switch (next.status) {
     case "study":
       return findSetStop(next, ({ key }) => key === next.nextKey);
-    case "preparing":
-      return listOwnStops(next)[0] ?? null;
     case "finished":
+    case "preparing":
       return next.datedMock;
     default:
       return next satisfies never;

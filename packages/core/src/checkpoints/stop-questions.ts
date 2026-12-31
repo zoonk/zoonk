@@ -57,14 +57,14 @@ export async function loadFightSkillIds({
   items,
   lessonIds,
   settings,
-  stage,
+  stageId,
 }: {
   goal: Goal;
   graph: PlanGraph;
   items: readonly PathItem[];
   lessonIds: readonly string[];
   settings: PlanSettings;
-  stage: number | null;
+  stageId: number | null;
 }): Promise<string[]> {
   const rows =
     lessonIds.length > 0
@@ -83,7 +83,7 @@ export async function loadFightSkillIds({
     graphSkills: graph.skills,
     items,
     skillIds: kept.length > 0 ? kept : all,
-    stage,
+    stageId,
   });
 
   const { skillIds } = getFightQuestionSkills({

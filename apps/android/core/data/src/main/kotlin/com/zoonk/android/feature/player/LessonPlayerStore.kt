@@ -8,6 +8,7 @@ import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.Replacement
+import com.zoonk.android.data.Resource
 import com.zoonk.android.data.perform
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.audio.VoiceRecording
@@ -38,6 +39,7 @@ import com.zoonk.api.models.TeachingChange
 import com.zoonk.api.models.TeachingChangeDecision
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.time.LocalDate
 import java.util.UUID
 
 /** The public API's lesson operations, as the player calls them. */
@@ -87,12 +89,17 @@ interface LessonPlayerApi {
         answer: String,
     ): String
 
-    /** A spoken screen's take, graded by the server. */
+    /**
+     * A spoken screen's take, graded by the server. [usedHelp]: whether a line from memory was shown first; null for any other.
+     * [openedRunId]: the run of the lesson this screen opens, for a screen of an earlier one; null for the lesson's own.
+     */
     suspend fun speak(
         session: AuthenticatedSession,
         stepId: String,
         recording: VoiceRecording,
         studySessionId: String?,
+        usedHelp: Boolean? = null,
+        openedRunId: UUID? = null,
     ): SpokenAnswerGrade
 
     /** [unplayableStepIds]: the screens this app couldn't show, which the learner passed with Continue. */
@@ -214,6 +221,8 @@ class LiveLessonPlayerApi(
         stepId: String,
         recording: VoiceRecording,
         studySessionId: String?,
+        usedHelp: Boolean?,
+        openedRunId: UUID?,
     ) = perform {
         api.streamingClients(session).language.createSpokenAnswer(
             stepId = UUID.fromString(stepId),
@@ -223,6 +232,8 @@ class LiveLessonPlayerApi(
             attemptId = recording.attemptId,
             studySessionId = studySessionId?.let(UUID::fromString),
             timeZone = timeZone(),
+            usedHelp = usedHelp?.toString(),
+            runId = openedRunId,
         )
     }
 
@@ -292,6 +303,7 @@ class LiveLessonPlayerApi(
 class LessonPlayerStore(
     val api: LessonPlayerApi,
     cache: AppCache,
+    private val today: () -> LocalDate = LocalDate::now,
 ) {
     val places = LessonPlaceSaves(api::place, cache, onLate = { lesson(it).invalidate() })
 
@@ -311,7 +323,29 @@ class LessonPlayerStore(
             session?.let { api.exampleLine(it, stepId) }
         }
 
-    fun lesson(id: String) = lessons[id]
+    private var readOn = today()
+
+    /** A new day brings other words back, so what was read on an earlier one is read again; a lesson on screen goes on as it is. */
+    fun lesson(id: String): Resource<LessonLoad> {
+        val day = today()
+        if (day != readOn) {
+            readOn = day
+            lessons.invalidate(rereadsWhileShown = false) { true }
+        }
+        return lessons[id]
+    }
+
+    /** The learner answered [stepId], a screen the lesson opened with: coming back to the lesson doesn't ask it again. */
+    fun openerAnswered(
+        lessonId: String,
+        stepId: String,
+    ) = lesson(lessonId).update { load ->
+        if (load is LessonLoad.Ready) {
+            load.copy(lesson = load.lesson.copy(openers = load.lesson.openers.filterNot { it.id == stepId }))
+        } else {
+            load
+        }
+    }
 
     fun replacingDrawing(
         lessonId: String,

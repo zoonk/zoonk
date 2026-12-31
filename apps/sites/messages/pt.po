@@ -194,11 +194,13 @@ msgstr "Adicionar uma vaga"
 #. Adds a job to a company's jobs.
 #. Adds a website or a file to a company's sources.
 #. Adds a topic to a company's page.
+#. Adds a product to a company's page.
 #. Adds something people do with a product to its page.
 #. Adds a link to a company's page.
 #: src/app/[host]/[lang]/dashboard/jobs/page.tsx
 #: src/app/[host]/[lang]/dashboard/sources/page.tsx
 #: src/components/dashboard/courses/topic-drawer.tsx
+#: src/components/dashboard/products/add-product.tsx
 #: src/components/dashboard/products/product-uses.tsx
 #: src/components/dashboard/your-page/links-field.tsx
 #: src/components/setup/add-questions.tsx
@@ -220,17 +222,16 @@ msgctxt "hzSNj4"
 msgid "Dashboard"
 msgstr "Painel"
 
-#: src/app/[host]/[lang]/dashboard/not-found.tsx
+#: src/app/[host]/[lang]/dashboard/page.tsx
+msgctxt "WJuGNe"
+msgid "Your academy is live"
+msgstr "Sua escola está no ar"
+
 #: src/app/[host]/[lang]/dashboard/page.tsx
 #: src/components/dashboard/dashboard-pages.ts
 msgctxt "ejEGdx"
 msgid "Home"
 msgstr "Início"
-
-#: src/app/[host]/[lang]/dashboard/page.tsx
-msgctxt "WJuGNe"
-msgid "Your academy is live"
-msgstr "Sua escola está no ar"
 
 #: src/app/[host]/[lang]/dashboard/people/[personId]/page.tsx
 #: src/components/dashboard/person-facts.tsx
@@ -484,15 +485,15 @@ msgid "Add a source"
 msgstr "Adicionar uma fonte"
 
 #: src/app/[host]/[lang]/error.tsx
-msgctxt "moTYVb"
-msgid "This page didn’t load"
-msgstr "Esta página não carregou"
-
-#: src/app/[host]/[lang]/error.tsx
 #: src/components/dashboard/courses/outline-state.tsx
 msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Tentar de novo"
+
+#: src/app/[host]/[lang]/error.tsx
+msgctxt "moTYVb"
+msgid "This page didn’t load"
+msgstr "Esta página não carregou"
 
 #: src/app/[host]/[lang]/setup/layout.tsx
 #: src/components/private-bar.tsx
@@ -691,7 +692,6 @@ msgid "The page’s owner"
 msgstr "Proprietário da página"
 
 #: src/components/claim-owner.tsx
-#: src/components/dashboard/use-another-account.tsx
 msgctxt "xULGyE"
 msgid "Use another account"
 msgstr "Usar outra conta"
@@ -1208,6 +1208,7 @@ msgstr "Excluir o mapa mental"
 #: src/components/dashboard/courses/course-words.tsx
 #: src/components/dashboard/courses/edit-part.tsx
 #: src/components/dashboard/courses/topic-drawer.tsx
+#: src/components/dashboard/products/product-picture.tsx
 #: src/components/dashboard/products/product-screen.tsx
 #: src/components/dashboard/products/use-drawer.tsx
 msgctxt "xrk6zg"
@@ -1247,10 +1248,13 @@ msgid "Column {number, number}"
 msgstr "Coluna {number, number}"
 
 #. [item-name] The name of a company or something it has.
+#. [item-name] A product's name.
 #. [item-name] A company's name.
 #: src/components/dashboard/courses/chapter-map.tsx
 #: src/components/dashboard/courses/edit-part.tsx
 #: src/components/dashboard/courses/topic-drawer.tsx
+#: src/components/dashboard/products/add-product.tsx
+#: src/components/dashboard/products/product-screen.tsx
 #: src/components/dashboard/your-page/page-form.tsx
 #: src/components/setup/edit-company.tsx
 msgctxt "itemName"
@@ -1540,13 +1544,13 @@ msgstr "Renomear"
 
 #. [company-content] Takes something off a company's page.
 #. [company-content] Takes one line out of a job.
+#. [company-content] Takes the picture beside a name off a company's page.
 #. [company-content] Takes a website or a file out of a company's sources.
-#. [company-content] Takes a company's logo off its page.
 #: src/components/dashboard/courses/topic-heading.tsx
 #: src/components/dashboard/jobs/job-lines.tsx
+#: src/components/dashboard/picture-field.tsx
 #: src/components/dashboard/products/use-drawer.tsx
 #: src/components/dashboard/sources/document-actions.tsx
-#: src/components/dashboard/your-page/logo-field.tsx
 #: src/components/setup/source-sheet.tsx
 msgctxt "removeCompanyContent"
 msgid "Remove"
@@ -1624,14 +1628,11 @@ msgid "Your companies"
 msgstr "Suas empresas"
 
 #: src/components/dashboard/dashboard-gate.tsx
-msgctxt "nhM4fA"
-msgid "Log in to manage {company}"
-msgstr "Entre para gerenciar {company}"
-
-#: src/components/dashboard/dashboard-gate.tsx
-msgctxt "amt8B8"
-msgid "Only the team of {company} can open this page"
-msgstr "Só a equipe de {company} pode acessar esta página"
+#: src/components/setup/setup-gate.tsx
+#: src/components/site-menu.tsx
+msgctxt "odXlk8"
+msgid "Log in"
+msgstr "Entrar"
 
 #: src/components/dashboard/dashboard-gate.tsx
 #: src/components/setup/setup-gate.tsx
@@ -1640,11 +1641,14 @@ msgid "Ask an owner to invite you, or use the account they invited."
 msgstr "Peça a um proprietário que convide você ou use a conta para a qual recebeu o convite."
 
 #: src/components/dashboard/dashboard-gate.tsx
-#: src/components/setup/setup-gate.tsx
-#: src/components/site-menu.tsx
-msgctxt "odXlk8"
-msgid "Log in"
-msgstr "Entrar"
+msgctxt "nhM4fA"
+msgid "Log in to manage {company}"
+msgstr "Entre para gerenciar {company}"
+
+#: src/components/dashboard/dashboard-gate.tsx
+msgctxt "amt8B8"
+msgid "Only the team of {company} can open this page"
+msgstr "Só a equipe de {company} pode acessar esta página"
 
 #: src/components/dashboard/export-people.tsx
 msgctxt "5q3qC0"
@@ -1952,14 +1956,14 @@ msgstr "Não foi possível ler"
 
 #. Under the switch “Pay for applicants’ lessons” when it's on: what the company pays. {ai} is an estimate that says so, such as “About $0.60”.
 #: src/components/dashboard/jobs/jobs-options.tsx
-msgctxt "8-vGvD"
-msgid "{lesson} for each finished lesson. {ai} for each new one."
+msgctxt "xnbjkv"
+msgid "{lesson} for each completed lesson. {ai} for each new one."
 msgstr "{lesson} por aula concluída. {ai} por aula nova."
 
 #. The same line for someone who can turn the switch off but not on. {ai} is an estimate that says so, such as “About $0.60”.
 #: src/components/dashboard/jobs/jobs-options.tsx
-msgctxt "C7H3yQ"
-msgid "{lesson} for each finished lesson. {ai} for each new one. Only an owner can turn it back on."
+msgctxt "drsO5I"
+msgid "{lesson} for each completed lesson. {ai} for each new one. Only an owner can turn it back on."
 msgstr "{lesson} por aula concluída. {ai} por aula nova. Só um proprietário pode ativar de novo."
 
 #: src/components/dashboard/jobs/jobs-options.tsx
@@ -2285,6 +2289,21 @@ msgctxt "w8njG9"
 msgid "{done} of {total} lessons"
 msgstr "{done} de {total} aulas"
 
+#: src/components/dashboard/picture-field.tsx
+msgctxt "iWjB4g"
+msgid "That picture is too small to look sharp. Choose a larger one."
+msgstr "Essa imagem é pequena demais para ficar nítida. Escolha uma maior."
+
+#: src/components/dashboard/picture-field.tsx
+msgctxt "G2pojt"
+msgid "We couldn’t open that picture. Try a PNG or JPEG."
+msgstr "Não foi possível abrir essa imagem. Tente um PNG ou JPEG."
+
+#: src/components/dashboard/picture-field.tsx
+msgctxt "gnPmty"
+msgid "That picture is over 4 MB. Choose a smaller one."
+msgstr "Essa imagem tem mais de 4 MB. Escolha uma menor."
+
 #: src/components/dashboard/problem-course.tsx
 #: src/components/dashboard/settings/language-switches.tsx
 msgctxt "4essyn"
@@ -2301,25 +2320,60 @@ msgctxt "JzQxyB"
 msgid "In their words"
 msgstr "Nas palavras das pessoas"
 
+#: src/components/dashboard/products/add-product.tsx
+msgctxt "tPTp_L"
+msgid "It left with its website. Add that website again to get it back."
+msgstr "Ele saiu da página junto com o site. Adicione o site novamente para trazer o produto de volta."
+
+#: src/components/dashboard/products/add-product.tsx
+#: src/components/dashboard/products/product-screen.tsx
+msgctxt "pR9a6p"
+msgid "You already have a product with this name."
+msgstr "Você já tem um produto com esse nome."
+
+#: src/components/dashboard/products/add-product.tsx
+msgctxt "DKnSvV"
+msgid "You removed this product. Put it back under “Removed products”."
+msgstr "Você removeu este produto. Restaure-o em “Produtos removidos”."
+
+#: src/components/dashboard/products/add-product.tsx
+#: src/components/dashboard/products/use-drawer.tsx
+msgctxt "rIAJlE"
+msgid "Added"
+msgstr "Adicionado"
+
+#: src/components/dashboard/products/add-product.tsx
+msgctxt "q_w9sM"
+msgid "New product"
+msgstr "Novo produto"
+
+#: src/components/dashboard/products/add-product.tsx
+#: src/components/dashboard/products/product-screen.tsx
+msgctxt "4JthKC"
+msgid "Line under its name"
+msgstr "Linha abaixo do nome"
+
 #: src/components/dashboard/products/no-products.tsx
 msgctxt "txkmSX"
 msgid "No products yet"
 msgstr "Nenhum produto ainda"
 
-#: src/components/dashboard/products/no-products.tsx
-msgctxt "83hYP9"
-msgid "We find them on your website."
-msgstr "A gente encontra os produtos no seu site."
+#. Picks another picture for a product.
+#: src/components/dashboard/products/product-picture.tsx
+msgctxt "wXlR6l"
+msgid "Change picture"
+msgstr "Trocar imagem"
 
-#: src/components/dashboard/products/no-products.tsx
-msgctxt "zUzlZG"
-msgid "Add a website"
-msgstr "Adicionar um site"
+#. Picks a picture for a product.
+#: src/components/dashboard/products/product-picture.tsx
+msgctxt "TeINdz"
+msgid "Add picture"
+msgstr "Adicionar imagem"
 
 #: src/components/dashboard/products/product-screen.tsx
-msgctxt "4JthKC"
-msgid "Line under its name"
-msgstr "Linha abaixo do nome"
+msgctxt "wTe0vk"
+msgid "A product you removed has this name."
+msgstr "Um produto que você removeu tem esse nome."
 
 #. A short text on a product's page that says what the product is.
 #: src/components/dashboard/products/product-screen.tsx
@@ -2341,6 +2395,40 @@ msgctxt "KGzfLt"
 msgid "Removed"
 msgstr "Removido"
 
+#. Once a product left a company's page. {count} is how many courses left with it.
+#: src/components/dashboard/products/remove-product.tsx
+msgctxt "x9Uy0D"
+msgid "{count, plural, =0 {Removed} one {Removed, with its course} other {Removed, with its # courses}}"
+msgstr "{count, plural, =0 {Produto removido} one {Produto removido junto com o curso} other {Produto removido junto com # cursos} many {Produto removido junto com # cursos}}"
+
+#. Takes a product off a company's page. Its picture has a “Remove” of its own.
+#: src/components/dashboard/products/remove-product.tsx
+msgctxt "LKD6fB"
+msgid "Remove product"
+msgstr "Remover produto"
+
+#: src/components/dashboard/products/removed-products.tsx
+msgctxt "7FQT5H"
+msgid "Put “{title}” back"
+msgstr "Colocar “{title}” de volta"
+
+#: src/components/dashboard/products/removed-products.tsx
+msgctxt "2GS0a7"
+msgid "It’s back on your page"
+msgstr "Está de volta à sua página"
+
+#. Brings a product a company removed back to its page.
+#: src/components/dashboard/products/removed-products.tsx
+msgctxt "CHKb7F"
+msgid "Put back"
+msgstr "Recolocar"
+
+#. Title of the folded list of products a company took off its page.
+#: src/components/dashboard/products/removed-products.tsx
+msgctxt "wFHr-a"
+msgid "Removed products"
+msgstr "Produtos removidos"
+
 #. Which topic's courses show beside something people do with a product, on its page.
 #: src/components/dashboard/products/use-drawer.tsx
 msgctxt "biF5su"
@@ -2352,11 +2440,6 @@ msgstr "Cursos exibidos com isso"
 msgctxt "noCourse"
 msgid "None"
 msgstr "Nenhum"
-
-#: src/components/dashboard/products/use-drawer.tsx
-msgctxt "rIAJlE"
-msgid "Added"
-msgstr "Adicionado"
 
 #. Something people do with a product, such as “Get paid on time”.
 #: src/components/dashboard/products/use-drawer.tsx
@@ -3006,11 +3089,6 @@ msgctxt "tkOdfW"
 msgid "View problem"
 msgstr "Ver problema"
 
-#: src/components/dashboard/use-another-account.tsx
-msgctxt "b1GSJE"
-msgid "Couldn’t log you out. Try again."
-msgstr "Não foi possível sair da sua conta. Tente de novo."
-
 #: src/components/dashboard/use-brand-action.ts
 msgctxt "Xo33TH"
 msgid "Only an owner or an admin can do this."
@@ -3026,6 +3104,11 @@ msgstr "Essa pessoa já está na equipe."
 msgctxt "8NTsDL"
 msgid "You’re already subscribed."
 msgstr "Você já tem uma assinatura."
+
+#: src/components/dashboard/use-brand-action.ts
+msgctxt "wQ6R2U"
+msgid "Another page already uses this address."
+msgstr "Outra página já usa este endereço."
 
 #: src/components/dashboard/use-brand-action.ts
 msgctxt "aE6NgL"
@@ -3142,21 +3225,6 @@ msgstr "Alterar logo"
 msgctxt "pkHKHk"
 msgid "Add logo"
 msgstr "Adicionar logo"
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "gnPmty"
-msgid "That picture is over 4 MB. Choose a smaller one."
-msgstr "Essa imagem tem mais de 4 MB. Escolha uma menor."
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "iWjB4g"
-msgid "That picture is too small to look sharp. Choose a larger one."
-msgstr "Essa imagem é pequena demais para ficar nítida. Escolha uma maior."
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "G2pojt"
-msgid "We couldn’t open that picture. Try a PNG or JPEG."
-msgstr "Não foi possível abrir essa imagem. Tente um PNG ou JPEG."
 
 #: src/components/dashboard/your-page/page-form.tsx
 msgctxt "133esS"
@@ -3558,20 +3626,9 @@ msgid "Terms"
 msgstr "Termos"
 
 #: src/components/site-menu.tsx
-#: src/components/site-palette-dialog.tsx
-msgctxt "zWgbGg"
-msgid "Today"
-msgstr "Hoje"
-
-#: src/components/site-menu.tsx
 msgctxt "tKMlOc"
 msgid "Menu"
 msgstr "Menu"
-
-#: src/components/site-palette-dialog.tsx
-msgctxt "fz0z4c"
-msgid "Plan"
-msgstr "Plano"
 
 #: src/components/site-palette-dialog.tsx
 msgctxt "g3GlDw"

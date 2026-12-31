@@ -17,7 +17,7 @@ Run locally by default. With two jobs ahead in the line, whole suites (`pnpm tes
 
 A hosted Mac minute [costs many times a Linux one](https://docs.github.com/en/billing/reference/actions-runner-pricing). Apple PRs check Swift formatting and ZoonkCore purity and run Core tests when their inputs change. Iterate locally with the queued `make -C apps/apple` targets `test-core`, `test-mac`, `test` or `ui-test`, narrowing with `ONLY_TESTING`. Batch checks that need GitHub on the same revision and simulator, using separate capture paths. Cancel only runs a newer one replaces for the same purpose. Keep the [final Apple checks](../../apps/apple/AGENTS.md#verification).
 
-`measure-pages.yml` times pages on a runner of its own (`gh workflow run measure-pages.yml -f paths="/today /plan" -f base=main`), `prove-pr.yml` runs `pnpm pr:prove` on a runner and uploads `tmp/pr-media` (`gh workflow run prove-pr.yml --ref <branch> -f paths="/today /plan"`), and `preview.yml` deploys a pull request's Vercel preview.
+`measure-pages.yml` times pages on a runner of its own (`gh workflow run measure-pages.yml -f paths="/learn /plan" -f base=main`), `prove-pr.yml` runs `pnpm pr:prove` on a runner and uploads `tmp/pr-media` (`gh workflow run prove-pr.yml --ref <branch> -f paths="/learn /plan"`), and `preview.yml` deploys a pull request's Vercel preview.
 
 Measure a CI change on a throwaway `ci/<name>` branch whose workflow copy adds a `push` trigger for it, and run the variants side by side as replicas in one run: runner speed varies too much between runs to show a small difference. Only the measured change goes on the task's branch, and the lab branch [goes once its runs start](#worktrees-branches-and-handing-back).
 
@@ -28,6 +28,7 @@ Worktrees share the primary checkout's Turbo cache, and Vercel Remote Cache adds
 Every worktree fills the disk with its own builds and database copies.
 
 - `pnpm worktree:setup` triggers a background sweep (`pnpm worktree:sweep` runs one now, `--dry-run` only lists, `~/.cache/zoonk/sweep.log` records each run). It deletes build output nothing touched for two hours in other worktrees, `/tmp` and `~/zoonk-review`, unless a process runs in that app's folder: a server or a build there keeps it, an agent's session at the worktree's root doesn't, so start a build from its app's folder. It also shuts down idle simulators and emulators no session has claimed. Week-old pictures, recordings, app builds and test results in `~/zoonk-review` go too, unless their folder holds a `.keep` file or git checkout. Notes, data and source stay.
+- Every checkout shares Gradle's build cache in `~/.gradle`, and `pnpm worktree:setup` has Gradle drop the entries no build used for two days ([gradle-build-cache.mts](../../scripts/worktree/gradle-build-cache.mts)). Your own init script's limit wins.
 - `pnpm pr:prove` keeps each checkout's base side as a worktree in `~/.cache/zoonk/prove-base/`, reused by its next run. The sweep removes its idle builds, and the whole checkout once the checkout it served is gone; `pnpm pr:prove --clean` removes it at once.
 - `/tmp` and the harness's scratchpad are emptied on reboot: keep briefs, reports and evidence a run depends on in `~/zoonk-review` or another folder outside the repository.
 

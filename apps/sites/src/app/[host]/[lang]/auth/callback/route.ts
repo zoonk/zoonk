@@ -56,7 +56,7 @@ export async function GET(request: NextRequest) {
     return authFailure(request, error ? "failed" : "auth");
   }
 
-  const next = getSafeAppRelativePath(getString(login.saved, "next")) ?? "/today";
+  const next = getSafeAppRelativePath(getString(login.saved, "next")) ?? "/learn";
   const response = NextResponse.redirect(new URL(next, `https://${site.hostname}`));
   response.cookies.delete({ httpOnly: true, name: login.cookie, path: "/", secure: true });
   return signIn(response, token);

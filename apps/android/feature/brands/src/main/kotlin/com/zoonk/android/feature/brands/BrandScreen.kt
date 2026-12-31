@@ -27,6 +27,7 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.feature.people.PeopleList
+import com.zoonk.android.feature.social.SocialNetwork
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -62,7 +63,7 @@ fun BrandScreen(
         state,
         onBack = { navigator.back() },
         onRetry = { scope.launch { profile.refresh() } },
-        onGoHome = { navigator.showRoot(AppTab.Today) },
+        onGoHome = { navigator.showRoot(AppTab.Learn) },
     ) { BrandProfileScreen(it, app, navigator, route.tab, route.topic) }
 }
 
@@ -147,7 +148,8 @@ private fun BrandHeader(brand: BrandProfile) {
             } else {
                 {
                     domain?.let { WebsiteFact("https://$it", it) }
-                    SocialFacts(brand.links)
+                    // One we have no mark for would be a second globe that says nothing.
+                    SocialLinks(brand.links.filter { SocialNetwork.of(it) != null })
                     if (!brand.isClaimed) {
                         ZoonkFact()
                         LinkFact(BRANDS_URL, stringResource(R.string.brands_is_yours))

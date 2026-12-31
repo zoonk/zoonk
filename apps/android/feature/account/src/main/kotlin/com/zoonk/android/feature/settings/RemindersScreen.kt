@@ -84,9 +84,6 @@ class RemindersViewModel(
     var push by mutableStateOf<Boolean?>(null)
         private set
 
-    var movingPhone by mutableStateOf(false)
-        private set
-
     /** Android refused notifications when this page asked. */
     var blocked by mutableStateOf(false)
         private set
@@ -114,11 +111,16 @@ class RemindersViewModel(
         askedBy = reminders.learner
     }
 
-    /** Push goes back on for the device the row names; with none chosen yet, this one is set up first. */
-    fun turnOnPush(setUp: Boolean) {
+    fun turnOnPushHere() {
+        blocked = false
+        push = null
+        viewModelScope.launch { reminders.turnOnPush(learner = askedBy) }
+    }
+
+    fun turnOnPushOnTheOtherPhone() {
         blocked = false
         push = true
-        save({ push = null }) { if (setUp) reminders.turnOnPush(learner = askedBy) else reminders.update(pushOn = true, learner = askedBy) }
+        save({ push = null }) { reminders.update(pushOn = true, learner = askedBy) }
     }
 
     fun turnOffPush() {
@@ -128,8 +130,7 @@ class RemindersViewModel(
 
     fun useThisPhone() {
         blocked = false
-        movingPhone = true
-        save({ movingPhone = false }) { reminders.useThisPhone(askedBy) }
+        viewModelScope.launch { reminders.useThisPhone(askedBy) }
     }
 
     fun blocked() {
@@ -177,7 +178,7 @@ fun RemindersScreen(
             scope.launch { app.reminders.reminder.refresh() }
             scope.launch { app.newsletter.subscribed.refresh() }
         },
-        onGoHome = { navigator.showRoot(AppTab.Today) },
+        onGoHome = { navigator.showRoot(AppTab.Learn) },
     ) { value ->
         SettingsPageScaffold(stringResource(R.string.reminders_title), onBack = { navigator.back() }) {
             ReminderSettings(value, app.reminders.isThisPhone(value), viewModel, navigator)
@@ -334,7 +335,7 @@ internal fun PushRows(
     val context = LocalContext.current
     val canShow = rememberCanShowReminders()
     val phone = reminder.push.phone
-    val turnOn = rememberReminderPermission { allowed -> if (allowed) viewModel.turnOnPush(setUp = phone == null) else viewModel.blocked() }
+    val turnOn = rememberReminderPermission { allowed -> if (allowed) viewModel.turnOnPushHere() else viewModel.blocked() }
     val move = rememberReminderPermission { allowed -> if (allowed) viewModel.useThisPhone() else viewModel.blocked() }
     val on = viewModel.push ?: reminder.push.on
 
@@ -346,7 +347,7 @@ internal fun PushRows(
             viewModel.asked()
             when {
                 !it -> viewModel.turnOffPush()
-                phone != null && !thisPhone -> viewModel.turnOnPush(setUp = false)
+                phone != null && !thisPhone -> viewModel.turnOnPushOnTheOtherPhone()
                 else -> turnOn()
             }
         },
@@ -359,7 +360,6 @@ internal fun PushRows(
                 viewModel.asked()
                 move()
             },
-            busy = viewModel.movingPhone,
             chevron = false,
         )
     }

@@ -1,10 +1,23 @@
 import { randomUUID } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import sharp from "sharp";
+import { describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { companyWorld } from "../../_test-utils/company-world";
 import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
 import { publishEdits } from "../changes/publish-edits";
-import { getTeamProduct } from "./team-products";
+import { addProductPicture } from "./add-product-picture";
+import { getTeamProduct, listTeamProducts } from "./team-products";
+
+vi.mock(import("../../images/upload-image"), () => ({
+  uploadImage: ({ fileName }: { fileName: string }) =>
+    Promise.resolve({ data: `https://pictures.example/${fileName}?${randomUUID()}`, error: null }),
+}));
+
+function picture(edge: number) {
+  return sharp({ create: { background: "#0f766e", channels: 3, height: edge, width: edge } })
+    .png()
+    .toBuffer();
+}
 
 const undo = (published: object, organizationId: string) =>
   undoBrandChanges({
@@ -105,5 +118,99 @@ describe("a product's page as its team edits it", () => {
     expect(
       page.status === "ready" && page.uses.filter((use) => use.words?.title === title),
     ).toHaveLength(1);
+  });
+
+  it("adds one by its name and line alone, and brings back one the team removed", async () => {
+    const { organizationId, owner } = await companyWorld();
+    await signInAs(owner);
+    const id = randomUUID();
+
+    const change = (edit: object) =>
+      publishBrandChanges({ input: { fixes: [{ changes: [edit] }] }, organizationId });
+
+    const list = async () => {
+      const answer = await listTeamProducts({ organizationId });
+      return answer.status === "ready" ? answer : { names: [], products: [] };
+    };
+
+    const { products: before } = await list();
+    const words = { en: { line: "Turns a photo into an expense." } };
+
+    await expect(
+      change({ create: { name: "Papertrail Receipts", words }, id, model: "Product" }),
+    ).resolves.toMatchObject({ status: "published" });
+
+    const added = { id, imageUrl: null, line: words.en.line, name: "Papertrail Receipts" };
+
+    await expect(list()).resolves.toMatchObject({ products: [...before, added] });
+
+    await change({ archive: true, id, model: "Product" });
+    const { names, products } = await list();
+
+    expect(products).toStrictEqual(before);
+    expect(names.find((row) => row.id === id)).toMatchObject({ state: "removed" });
+
+    await expect(
+      change({ create: { name: "papertrail receipts", words }, model: "Product" }),
+    ).resolves.toMatchObject({ message: expect.stringContaining(id), status: "invalid" });
+
+    await change({ id, model: "Product", restore: true });
+
+    await expect(list()).resolves.toMatchObject({ products: [...before, added] });
+  });
+
+  it("puts a picture someone picked on it, and an undo puts back the one before", async () => {
+    const [{ organizationId, owner, product }, { product: theirs }] = await Promise.all([
+      companyWorld(),
+      companyWorld(),
+    ]);
+
+    await signInAs(owner);
+    const image = await picture(200);
+
+    const read = async () => {
+      const answer = await getTeamProduct({ organizationId, productId: product.id });
+      return answer.status === "ready" ? answer.product.imageUrl : answer.status;
+    };
+
+    const show = async (was: string | null) => {
+      const kept = await addProductPicture({ image, organizationId, productId: product.id });
+
+      return publishEdits({
+        edits: [
+          {
+            id: product.id,
+            model: "Product",
+            setPicture: "id" in kept ? kept.id : null,
+            was: { setPicture: was },
+          },
+        ],
+        organizationId,
+      });
+    };
+
+    await show(null);
+    const first = await read();
+
+    expect(first).toContain(`products/${product.id}/`);
+
+    // A colleague who still saw none doesn't replace it.
+    await expect(show(null)).resolves.toStrictEqual({ status: "changed" });
+
+    const second = await show(first);
+
+    await expect(read()).resolves.not.toBe(first);
+
+    await undo(second, organizationId);
+
+    await expect(read()).resolves.toBe(first);
+
+    await expect(
+      addProductPicture({ image, organizationId, productId: theirs.id }),
+    ).resolves.toStrictEqual({ status: "notFound" });
+
+    await expect(
+      addProductPicture({ image: await picture(32), organizationId, productId: product.id }),
+    ).resolves.toStrictEqual({ status: "tooSmall" });
   });
 });

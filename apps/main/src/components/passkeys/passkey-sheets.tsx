@@ -1,13 +1,29 @@
 "use client";
 
-import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerFooter,
+  DrawerPopup,
+  DrawerTitle,
+} from "@zoonk/ui/components/drawer";
 import { useExtracted } from "next-intl";
 import { useRef, useState } from "react";
-import { PasskeyEmailCode, PasskeySetup } from "./passkey-setup";
+import { PasskeyEmailCode, PasskeySetup, type PasskeyStepParts } from "./passkey-setup";
 
 function SheetTitle({ children }: { children: React.ReactNode }) {
   return <DrawerTitle className="text-title">{children}</DrawerTitle>;
 }
+
+function SheetContent({ children }: { children: React.ReactNode }) {
+  return <DrawerContent className="flex flex-col gap-6 pt-6">{children}</DrawerContent>;
+}
+
+const SHEET_PARTS: PasskeyStepParts = {
+  Actions: DrawerFooter,
+  Content: SheetContent,
+  Title: SheetTitle,
+};
 
 /**
  * The steps over the settings page, which stays where it was. `onClose` runs once the sheet has
@@ -40,7 +56,7 @@ function PasskeySheet({
             : true
         }
       >
-        <DrawerContent className="py-6">{children(() => setIsOpen(false))}</DrawerContent>
+        {children(() => setIsOpen(false))}
       </DrawerPopup>
     </Drawer>
   );
@@ -63,8 +79,8 @@ export function PasskeySetupSheet({
         <PasskeySetup
           onAdded={onAdded}
           onCancel={close}
+          parts={SHEET_PARTS}
           person={person}
-          title={SheetTitle}
           use={t("Log in with your face, fingerprint or screen lock.")}
         />
       )}
@@ -89,7 +105,7 @@ export function PasskeyCodeSheet({
           email={email}
           onCancel={close}
           onSignedIn={onSignedIn}
-          title={SheetTitle}
+          parts={SHEET_PARTS}
         />
       )}
     </PasskeySheet>

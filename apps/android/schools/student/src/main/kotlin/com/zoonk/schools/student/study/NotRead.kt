@@ -13,11 +13,11 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Resource
 import com.zoonk.android.feature.player.LessonColumnBeforeFold
-import com.zoonk.android.feature.player.steps.LessonMessage
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.NotFoundMessage
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.StopMessage
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.scaffold.TaskScaffold
@@ -73,7 +73,7 @@ internal fun StudyStop(
         bottomBar = { TaskActionBar { TaskActions(content = action) } },
     ) { bars ->
         Box(Modifier.padding(bars)) {
-            LessonColumnBeforeFold { LessonMessage(icon, title, description = null) }
+            LessonColumnBeforeFold { StopMessage(icon, title, description = null) }
         }
     }
 }

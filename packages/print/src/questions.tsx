@@ -24,6 +24,7 @@ export type Question = {
 };
 
 const FIRST_LETTER = 65;
+const MANY_CHOICES = 5;
 
 export function toChoiceLetter(index: number): string {
   return String.fromCodePoint(FIRST_LETTER + index);
@@ -31,7 +32,7 @@ export function toChoiceLetter(index: number): string {
 
 function Choices({ choices, speakMath }: { choices: string[]; speakMath: SpeakMath }) {
   return (
-    <ol data-slot="choices">
+    <ol data-many={choices.length >= MANY_CHOICES ? "" : undefined} data-slot="choices">
       {choices.map((choice, index) => (
         <li key={choice}>
           <b>{toChoiceLetter(index)}</b>

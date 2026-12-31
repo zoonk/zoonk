@@ -3,7 +3,6 @@ package com.zoonk.android.feature.settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
@@ -28,7 +27,7 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.account.ProfileFields
 import com.zoonk.android.feature.account.ProfileFormViewModel
 import com.zoonk.android.feature.account.ProfileSaveFailure
-import com.zoonk.android.feature.subscription.LogInAction
+import com.zoonk.android.feature.onboarding.start.AccountActions
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
@@ -61,18 +60,28 @@ fun ProfileScreen(
         title = { Text(stringResource(R.string.settings_profile)) },
         columnWidth = SETTINGS_COLUMN_WIDTH,
         bottomBar =
-            form?.let {
-                {
-                    TaskActions { main ->
-                        Button(
-                            onClick = it::save,
-                            enabled = it.canSave && it.isChanged,
-                            busy = it.isSaving,
-                            modifier = main,
-                        ) {
-                            Text(stringResource(R.string.settings_save))
+            when {
+                form != null -> {
+                    {
+                        TaskActions { main ->
+                            Button(
+                                onClick = form::save,
+                                enabled = form.canSave && form.isChanged,
+                                busy = form.isSaving,
+                                modifier = main,
+                            ) {
+                                Text(stringResource(R.string.settings_save))
+                            }
                         }
                     }
+                }
+
+                signedIn?.isGuest == true -> {
+                    { AccountActions { navigator.open(AppRoute.Login) } }
+                }
+
+                else -> {
+                    null
                 }
             },
     ) { padding ->
@@ -97,19 +106,12 @@ fun ProfileScreen(
                     signedIn == null -> {}
 
                     signedIn.isGuest -> {
-                        Column(Modifier.padding(horizontal = LIST_ITEM_INSET), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                            Text(
-                                text = stringResource(R.string.settings_profile_needs_account),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.bodyLarge,
-                            )
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Button(
-                                    onClick = { navigator.open(AppRoute.Login) },
-                                ) { Text(stringResource(R.string.account_menu_create_account)) }
-                                LogInAction(onClick = { navigator.open(AppRoute.Login) })
-                            }
-                        }
+                        Text(
+                            text = stringResource(R.string.settings_profile_needs_account),
+                            modifier = Modifier.padding(horizontal = LIST_ITEM_INSET),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
                     }
 
                     form != null -> {

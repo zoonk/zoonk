@@ -271,7 +271,6 @@ function AttachableGoalEntry({
         error={error}
         fromSharedPlan={fromSharedPlan}
         goal={goal}
-        hasAccount={canAttach}
         material={{
           asksAccount: material.asksAccount,
           chips: attached.length > 0 && (

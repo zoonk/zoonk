@@ -37,7 +37,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.CompanyMark
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.BarNoteInPage
@@ -80,7 +80,7 @@ fun JobScreen(
             scope.launch { opening.refresh() }
             scope.launch { profile.refresh() }
         },
-        onGoHome = { navigator.showRoot(AppTab.Today) },
+        onGoHome = { navigator.showRoot(AppTab.Learn) },
     ) { (shown, company) ->
         val context = LocalContext.current
         val plan =
@@ -165,8 +165,7 @@ internal fun JobPage(
         if (!isOpen) ClosedJobNote()
         JobSections(job.sections, known)
         if (people.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SectionHeader(stringResource(R.string.people_who_do_it))
+            PageSection(stringResource(R.string.people_who_do_it), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 people.forEach { person -> PersonRow(person, isAmongOthers = false) { navigate(AppRoute.Person(person.username)) } }
             }
         }

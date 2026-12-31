@@ -35,9 +35,9 @@ struct CourseStartScreen: View {
       if goal.isSettingUp {
         goalID = goal.id
       } else if learner.summary.value?.shownGoal?.id == goal.id {
-        router.showRoot(of: .today)
+        router.showRoot(of: .learn)
       } else if case .done = await learner.switchGoal(to: goal.id) {
-        router.showRoot(of: .today)
+        router.showRoot(of: .learn)
       }
     }
   }
@@ -151,7 +151,8 @@ struct CourseStartScreen: View {
       ChoiceRows(
         choices: LevelChoices.all(
           testMinutes: course?.course.quickTestMinutes, locale: locale,
-          played: PlayedLevel(course?.course.instrument)),
+          played: PlayedLevel(course?.course.instrument),
+          isLanguage: course?.course.targetLanguage != nil),
         picked: level
       ) { level = $0 }
     }

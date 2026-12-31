@@ -108,6 +108,7 @@ function TypeTopic({
         onChange={setTopic}
         value={topic}
       />
+      {/* oxlint-disable-next-line zoonk/main-action-in-bar -- The field’s own button, at its end. */}
       <Button
         busy={busy}
         className="shrink-0 whitespace-nowrap"

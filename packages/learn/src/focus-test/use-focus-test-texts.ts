@@ -49,7 +49,7 @@ export function useSubjectStateText() {
   return stateText;
 }
 
-/** The test's invitation: also its row's line on the Plan while it hasn't started. */
+/** The test's invitation: also its row's line on Full plan while it hasn't started. */
 export function useFocusTestTitle() {
   const t = useExtracted();
 
@@ -73,7 +73,7 @@ export function useFocusTestNames() {
 }
 
 /**
- * What the test is and why. In Today's suggestion, "It never removes a subject" is exact: focusing
+ * What the test is and why. In Learn's suggestion, "It never removes a subject" is exact: focusing
  * gives some subjects more time and takes none out, though too little time can still leave one out.
  */
 export function useFocusTestLine() {

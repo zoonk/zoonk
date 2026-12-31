@@ -14,7 +14,7 @@ import { BrandMark } from "./brand-mark";
 import { NewMark, getNewsHref, useNewsTitle } from "./brand-newness";
 import { sendNewsSeen } from "./follow-request";
 
-/** Today's one row from a followed brand. */
+/** Learn's one row from a followed brand. */
 export function BrandNews({ brand }: { brand: FollowedBrand }) {
   const toTitle = useNewsTitle();
 

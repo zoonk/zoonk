@@ -56,6 +56,8 @@ struct LessonPlayerAPI: Sendable {
           sent, chapter: sent.chapter.map { ($0.id, $0.title) },
           drawing: sent.drawing?.value1.wrappedValue, icons: sent.icons?.additionalProperties,
           summary: sent.summary?.value1)
+        lesson.openers = ready.openers ?? []
+        lesson.readOn = LessonTodayChoices.standard.today()
         lesson.tutorSuggestions = ready.tutorSuggestions
         lesson.guestRuns = Dictionary(
           (ready.guestRuns ?? []).map { ($0.runId, $0.guestId) },

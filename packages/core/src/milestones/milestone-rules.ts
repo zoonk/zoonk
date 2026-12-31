@@ -6,8 +6,9 @@ import { getBuddyStage } from "@zoonk/utils/buddy";
 export type MilestoneCounts = {
   capsulesOpened: number;
   daysStudied: number;
-  /** A goal's last stage ended: won in a fight, or completed in a language, which has none. */
+  /** A goal's last fight won, or a language's last stages studied up to its call. */
   finalStages: number;
+  /** Fights won, and in a language the stages up to a call, counted once. */
   stages: number;
 };
 

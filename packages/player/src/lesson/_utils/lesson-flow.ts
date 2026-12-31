@@ -1,7 +1,8 @@
 import { isAnswerableStep } from "@zoonk/core/lesson-player/lesson-run";
+import { isHeardStep } from "../heard/heard-step";
 import { type LessonPlayerState, getCurrentStep } from "../lesson-player-state";
 import { type LessonStepResult, type PlayableLibraryStep } from "../lesson-player-types";
-import { comesBackAfterMiss, isDrawnDone } from "./drawn-steps";
+import { getFirstTaps, isDrawnDone } from "./drawn-steps";
 import { hasAttemptAt } from "./lesson-attempts";
 import { finishScreens, isAtEnd } from "./lesson-end";
 import { restorePractice } from "./lesson-place";
@@ -11,6 +12,7 @@ import {
   getQuickCheckQueue,
   isQuestionStep,
 } from "./lesson-steps";
+import { comesBack, returnsAs } from "./missed-steps";
 import { omitKeys } from "./records";
 
 function startOver(state: LessonPlayerState, ids: readonly string[]): LessonPlayerState {
@@ -31,7 +33,15 @@ function startOver(state: LessonPlayerState, ids: readonly string[]): LessonPlay
     results: omitKeys(state.results, ids),
     revealed: omitKeys(state.revealed, ids),
     rounds: { ...state.rounds, ...Object.fromEntries(rounds) },
+    selfCorrected: state.selfCorrected.filter((id) => !ids.includes(id)),
   };
+}
+
+/** The missed screens still waiting to be asked again. */
+function getReturnsAhead(state: LessonPlayerState) {
+  return state.retried
+    .filter((id) => state.queue.lastIndexOf(id) > state.position)
+    .map((id) => state.steps[id]);
 }
 
 function isLaterCopy(state: LessonPlayerState, position: number): boolean {
@@ -256,11 +266,18 @@ function getMisses({
   state: LessonPlayerState;
   step: PlayableLibraryStep | undefined;
 }): LessonPlayerState["misses"] {
-  if (!counts || !step) {
+  if (!counts || !step || state.openerIds.includes(step.id)) {
     return state.misses;
   }
 
-  return isCorrect ? [] : [...state.misses, { skillId: step.skillId, stepId: step.id }];
+  if (isCorrect) {
+    return [];
+  }
+
+  const miss = { skillId: step.skillId, stepId: step.id };
+  // A drawn board asks about several situations, each one a question of its own.
+  const missed = getFirstTaps(state, step.id)?.incorrectCount ?? 1;
+  return [...state.misses, ...Array.from({ length: missed }, () => miss)];
 }
 
 export function resolveCheck(
@@ -278,15 +295,20 @@ export function resolveCheck(
     !state.quickCheck &&
     !state.selfCorrected.includes(stepId)
   ) {
-    return offerSelfCorrection({ isFirst, result, state, stepId });
+    const misses = getMisses({ counts, isCorrect: false, state, step });
+    return offerSelfCorrection({ isFirst, result, state: { ...state, misses }, stepId });
   }
 
+  // Tiles put right in place were still missed. A child who only hears the question is done once it's right.
+  const wasMissed = isMiss || (state.selfCorrected.includes(stepId) && !isHeardStep(step));
+
   const willRetry =
-    isMiss &&
+    wasMissed &&
     !state.quickCheck &&
     step &&
-    comesBackAfterMiss(step) &&
-    ![...state.retried, ...state.unavailableStepIds].includes(stepId);
+    comesBack({ answer: state.answers[stepId], step, targetLanguage: state.targetLanguage }) &&
+    ![...state.retried, ...state.unavailableStepIds].includes(stepId) &&
+    !returnsAs(step, getReturnsAhead(state));
 
   return {
     ...state,

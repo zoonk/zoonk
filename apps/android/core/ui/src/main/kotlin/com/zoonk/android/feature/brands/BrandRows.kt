@@ -16,6 +16,7 @@ import com.zoonk.android.R
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.CompanyMark
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.ROW_PICTURE_SIZE
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.api.models.BrandNews
@@ -46,8 +47,7 @@ fun FollowedBrandRow(
         headline = { Text(brand.name) },
         modifier = modifier,
         onClick = onClick,
-        leading = { CompanyMark(brand.mark) },
-        leadingIsGlyph = false,
+        leading = { CompanyMark(brand.mark, size = ROW_PICTURE_SIZE) },
         supporting = listRowDescription(brand.news?.headline()),
         // At the row's end at any text size, where a value would move under the words.
         trailing = if (brand.isNew) ({ NewMark() }) else null,

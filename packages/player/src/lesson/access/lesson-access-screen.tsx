@@ -10,8 +10,7 @@ import {
 import { LessonAllowance } from "@zoonk/learn/_components/lesson-allowance";
 import { LogInLink } from "@zoonk/learn/_components/subscribe-gate";
 import { TaskActionBar, TaskActions } from "@zoonk/learn/_components/task-layout";
-import { useReportShownFailure } from "@zoonk/learn/_utils/use-report-shown-failure";
-import { TitleBuddy } from "@zoonk/learn/today/today-at-rest";
+import { TitleBuddy } from "@zoonk/learn/home/home-at-rest";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { CircleAlertIcon, HourglassIcon, UserRoundPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -189,39 +188,19 @@ function LimitReached({ refusal }: { refusal: LimitRefusal }) {
   );
 }
 
-function StartFailed() {
-  const t = useExtracted();
-  const { actions } = useLessonPlayer();
-
-  useReportShownFailure("a lesson that didn't open");
-
-  return (
-    <AccessLayout
-      actions={<EnterButton onClick={actions.retryStart}>{t("Try again")}</EnterButton>}
-      description={t("Nothing was lost. Try again in a moment.")}
-      icon={<CircleAlertIcon aria-hidden="true" />}
-      title={t("We couldn’t open this lesson")}
-    />
-  );
-}
-
 function Unavailable({
   refusal,
 }: {
-  refusal: Extract<LessonRunRefusal, { reason: "failed" | "notFound" | "unauthorized" }>;
+  refusal: Extract<LessonRunRefusal, { reason: "notFound" | "unauthorized" }>;
 }) {
   const t = useExtracted();
   const { linkComponent, routes } = useLessonPlayerConfig();
-
-  if (refusal.reason === "failed") {
-    return <StartFailed />;
-  }
 
   if (refusal.reason === "notFound") {
     return (
       <AccessLayout
         actions={
-          <EnterLink href="/today" link={linkComponent}>
+          <EnterLink href="/learn" link={linkComponent}>
             {t("Today")}
           </EnterLink>
         }

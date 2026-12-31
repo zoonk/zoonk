@@ -29,6 +29,7 @@ import com.zoonk.api.models.PlayableLibraryStepHookContentGuessOptionsInner
 import com.zoonk.api.models.PlayableLibraryStepHookContentText
 import com.zoonk.api.models.PlayableLibraryStepLanguageExerciseWordHints
 import com.zoonk.api.models.PlayableLibraryStepSpokenAnswerContent
+import com.zoonk.api.models.PlayableLibraryStepSpokenAnswerFromMemory
 import com.zoonk.api.models.PlayableLibraryStepSummaryContent
 import com.zoonk.api.models.PlayableLibraryStepTypedAnswerContent
 import com.zoonk.api.models.PlayableLibraryStepWorkedExampleContent
@@ -50,6 +51,7 @@ typealias GuessHook = PlayableLibraryStepHookContentGuess
 typealias GuessOption = PlayableLibraryStepHookContentGuessOptionsInner
 typealias TextHook = PlayableLibraryStepHookContentText
 typealias SpokenAnswerStepContent = PlayableLibraryStepSpokenAnswerContent
+typealias SpokenAnswerFromMemory = PlayableLibraryStepSpokenAnswerFromMemory
 typealias SummaryStepContent = PlayableLibraryStepSummaryContent
 typealias TypedAnswerStepContent = PlayableLibraryStepTypedAnswerContent
 typealias WorkedExampleStepContent = PlayableLibraryStepWorkedExampleContent
@@ -139,10 +141,14 @@ sealed interface StepContent {
         override val kind get() = StepKind.Hook
     }
 
-    /** [listening] is the same sentence as a listening exercise, for "I can't talk now"; null when there's none. */
+    /**
+     * [listening] is the same sentence as a listening exercise, for "I can't talk now"; null when there's none. [fromMemory] has the
+     * tiles of a line the learner already met: it stays covered until they ask to see it, and one who can't talk builds it instead.
+     */
     data class SpokenAnswer(
         val content: SpokenAnswerStepContent,
         val listening: LanguageExercise?,
+        val fromMemory: SpokenAnswerFromMemory? = null,
     ) : StepContent {
         override val kind get() = StepKind.SpokenAnswer
     }

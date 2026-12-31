@@ -40,16 +40,3 @@ export async function getActiveGoalSettings() {
 
   return { ...toGoalSettings({ ...view, scripts }), lessons: lessons.includes(goal.id) };
 }
-
-export async function getActiveGoalPractice(goalId: string) {
-  "use cache: private";
-
-  const goal = await activeGoal();
-
-  if (!goal || goal.id !== goalId) {
-    return { lessons: false };
-  }
-
-  const lessons = await readLessonGoalIds(goal.userId);
-  return { lessons: lessons.includes(goalId) };
-}

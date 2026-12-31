@@ -121,6 +121,18 @@ function bankRow(checkedAt: Date | null, model = "test") {
   };
 }
 
+/** A lesson whose lines still wait for their other right orders. */
+async function owingLessonFixture({ since = new Date() }: { since?: Date } = {}) {
+  const fixture = await languageLessonFixture();
+
+  await db
+    .update(tables.lessonSentences)
+    .set({ ordersOwedAt: since })
+    .where(eq(tables.lessonSentences.lessonId, fixture.lesson.id));
+
+  return fixture;
+}
+
 describe(dailySweepsWorkflow, () => {
   it("reports a sweep that failed under its name, once the others are done", async () => {
     const error = new Error("Database unavailable");
@@ -525,26 +537,16 @@ describe(dailySweepsWorkflow, () => {
 
   it("starts a separate token-owned run for each lesson still owing word orders", async () => {
     const [owed, alsoOwed, written, failing] = await Promise.all([
+      owingLessonFixture({ since: new Date(Date.now() - 30 * MS_PER_DAY) }),
+      owingLessonFixture(),
       languageLessonFixture(),
-      languageLessonFixture(),
-      languageLessonFixture(),
-      languageLessonFixture(),
+      owingLessonFixture(),
     ]);
 
-    await Promise.all([
-      db
-        .update(tables.lessonSentences)
-        .set({ ordersOwedAt: new Date(Date.now() - 30 * MS_PER_DAY) })
-        .where(eq(tables.lessonSentences.lessonId, owed.lesson.id)),
-      db
-        .update(tables.lessonSentences)
-        .set({ ordersOwedAt: null })
-        .where(eq(tables.lessonSentences.lessonId, written.lesson.id)),
-      db
-        .update(tables.lessons)
-        .set({ sentenceOrdersAttempts: 8 })
-        .where(eq(tables.lessons.id, failing.lesson.id)),
-    ]);
+    await db
+      .update(tables.lessons)
+      .set({ sentenceOrdersAttempts: 8 })
+      .where(eq(tables.lessons.id, failing.lesson.id));
 
     const result = await dailySweepsWorkflow(scheduledRun());
     assert(result.status === "swept");
@@ -628,20 +630,16 @@ describe(dailySweepsWorkflow, () => {
   });
 
   it("prioritizes the lessons learners played most recently over older debt and unplayed lessons", async () => {
+    const now = Date.now();
+
     const [recent, older, unplayed, user] = await Promise.all([
-      languageLessonFixture(),
-      languageLessonFixture(),
-      languageLessonFixture(),
+      owingLessonFixture(),
+      owingLessonFixture(),
+      owingLessonFixture({ since: new Date(now - 60 * MS_PER_DAY) }),
       userFixture(),
     ]);
 
-    const now = Date.now();
-
     await Promise.all([
-      db
-        .update(tables.lessonSentences)
-        .set({ ordersOwedAt: new Date(now - 60 * MS_PER_DAY) })
-        .where(eq(tables.lessonSentences.lessonId, unplayed.lesson.id)),
       learningEventFixture({
         contentIds: { lessonId: recent.lesson.id },
         endedAt: new Date(now - MS_PER_DAY),
@@ -681,7 +679,7 @@ describe(dailySweepsWorkflow, () => {
   });
 
   it("starts one repair for a lesson an old writer finishes after migration", async () => {
-    const [first, second] = await Promise.all([languageLessonFixture(), languageLessonFixture()]);
+    const [first, second] = await Promise.all([owingLessonFixture(), owingLessonFixture()]);
 
     await db
       .update(tables.lessonSentences)

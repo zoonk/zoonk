@@ -2,7 +2,7 @@ import { toGraphemes } from "@zoonk/utils/graphemes";
 import { groupingMark, joinDigitGroups } from "@zoonk/utils/localized-number";
 import { inReadingScript } from "@zoonk/utils/reading-script";
 import { isRoundedAnswer } from "@zoonk/utils/rounded-answer";
-import { removeAccents } from "@zoonk/utils/string";
+import { joinUnspacedWords, removeAccents } from "@zoonk/utils/string";
 
 const APOSTROPHES = /[’‘`´]/gu;
 const MINUS_SIGN = /\u2212/gu;
@@ -177,6 +177,19 @@ function getEditDistance(source: string, target: string): number {
   return getCell(rows, from.length, to.length);
 }
 
+/** Letters with a stroke, which no accent-free keyboard types and Unicode doesn't take apart. */
+const STROKED_LETTERS = new Map([
+  ["đ", "d"],
+  ["ð", "d"],
+  ["ħ", "h"],
+  ["ł", "l"],
+  ["ø", "o"],
+]);
+
+function toPlainLetter(letter: string): string {
+  return STROKED_LETTERS.get(letter) ?? removeAccents(letter);
+}
+
 /** Every letter is the accepted one, or that letter without its accent. */
 function isTypo(answer: string, accepted: string): boolean {
   const typed = toGraphemes(answer);
@@ -184,7 +197,7 @@ function isTypo(answer: string, accepted: string): boolean {
 
   return (
     typed.length === right.length &&
-    right.every((letter, index) => [letter, removeAccents(letter)].includes(typed[index] ?? ""))
+    right.every((letter, index) => [letter, toPlainLetter(letter)].includes(typed[index] ?? ""))
   );
 }
 
@@ -313,7 +326,10 @@ export function matchTypedAnswer({
   const mark = groupingMark(language);
 
   const readKeys = (text: string, locales?: readonly string[]) =>
-    toCaseKeys(joinDigitGroups({ mark, text: separateListedNumbers(text) }), locales);
+    toCaseKeys(
+      joinDigitGroups({ mark, text: separateListedNumbers(joinUnspacedWords(text)) }),
+      locales,
+    );
 
   const candidates = acceptedAnswers
     .map((accepted) => {

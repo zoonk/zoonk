@@ -130,26 +130,44 @@ export function SubscribeMainAction() {
 
 /**
  * Subscribe as a bar's main action, for a row that holds other actions too. A host that sells no
- * subscription leads back to Today, so the bar still has a way on.
+ * subscription leads back to Learn, so the bar still has a way on.
  */
-export function SubscribeMainLink() {
+export function SubscribeMainLink({ size }: { size?: "lg" | "xl" }) {
   const t = useExtracted();
   const routes = useLearnRoutes();
 
   return routes.upgrade ? (
-    <EnterLink href={routes.upgrade}>{t("Subscribe")}</EnterLink>
+    <EnterLink href={routes.upgrade} size={size}>
+      {t("Subscribe")}
+    </EnterLink>
   ) : (
-    <EnterLink href={routes.today}>{t("Back")}</EnterLink>
+    <EnterLink href={routes.learn} size={size}>
+      {t("Back")}
+    </EnterLink>
   );
 }
 
 /** The sign-up gate's one action, as a bar's main action. `href` comes back to where the guest was. */
-export function SignUpMainLink({ href, onClick }: { href?: string; onClick?: () => void }) {
+export function SignUpMainLink({
+  href,
+  onClick,
+  size,
+}: {
+  href?: string;
+  onClick?: () => void;
+  size?: "lg" | "xl";
+}) {
   const t = useExtracted();
   const routes = useLearnRoutes();
 
   return (
-    <EnterLink href={href ?? routes.signUp} link={DocumentLink} onClick={onClick}>
+    <EnterLink
+      data-sign-up=""
+      href={href ?? routes.signUp}
+      link={DocumentLink}
+      onClick={onClick}
+      size={size}
+    >
       {t("Create a free account")}
     </EnterLink>
   );

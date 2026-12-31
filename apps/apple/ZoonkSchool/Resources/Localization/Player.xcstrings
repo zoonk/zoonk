@@ -167,12 +167,10 @@
     "and" : {
       "comment" : "Screen reader words for logical conjunction in a formula."
     },
-    "Ask %@" : {},
     "Ask %@ about this screen" : {},
     "Ask something else" : {
       "comment" : "Opens the buddy to ask about the screen in the learner's own words"
     },
-    "Ask your buddy" : {},
     "because" : {
       "comment" : "Screen reader words for a reason in a formula."
     },
@@ -370,7 +368,6 @@
       "comment" : "VoiceOver action that moves a placed word one place later"
     },
     "Next step" : {},
-    "No thanks" : {},
     "Not checked this time" : {
       "comment" : "Verdict when the learner's answer wasn't checked this time."
     },
@@ -466,8 +463,6 @@
       "comment" : "Screen reader words for an index, said after its base: \"x sub 1\"."
     },
     "Summary" : {},
-    "Taking your time? %@ can explain it another way." : {},
-    "Taking your time? Your buddy can explain it another way." : {},
     "The conversation so far" : {
       "comment" : "VoiceOver: the conversation before a reply"
     },
@@ -481,12 +476,6 @@
     },
     "This device can’t record your voice." : {},
     "This doesn’t look like the drawing in the task." : {},
-    "This one is tricky. %@ can explain it another way." : {
-      "comment" : "Offer to ask the buddy after two misses"
-    },
-    "This one is tricky. Your buddy can explain it another way." : {
-      "comment" : "Offer to ask the buddy after two misses"
-    },
     "This question comes back at the end of the lesson" : {},
     "This question was already checked a few times today, so this answer doesn’t count." : {
       "comment" : "Under “Not checked this time”, over a sample answer the learner can compare theirs with."
@@ -575,6 +564,12 @@
     },
     "See it again" : {
       "comment" : "VoiceOver name of the replay icon beside what came out of a lesson's drawing: it moves once more, slower."
+    },
+    "Show the sentence" : {
+      "comment" : "Accessibility label of the button beside a sentence the learner has to say from memory. It shows the hidden sentence."
+    },
+    "Write in %@" : {
+      "comment" : "Asks a language learner to write a line, in the same tone as “Write your answer”. The placeholder is the language they're learning."
     }
   },
   "version" : "1.0"

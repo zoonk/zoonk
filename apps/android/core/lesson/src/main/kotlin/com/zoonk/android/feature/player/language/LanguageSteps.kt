@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.player.language
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -26,8 +27,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
@@ -55,13 +59,18 @@ import com.zoonk.android.feature.player.steps.QuestionScene
 import com.zoonk.android.feature.player.steps.QuestionText
 import com.zoonk.android.feature.player.steps.ReadScene
 import com.zoonk.android.feature.player.steps.StepActions
-import com.zoonk.android.feature.player.steps.StepMenuOption
+import com.zoonk.android.feature.player.steps.StepMenuChoice
+import com.zoonk.android.feature.player.steps.StepMenuOptions
 import com.zoonk.android.feature.player.steps.StepPart
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.FirstLineIcon
+import com.zoonk.android.ui.components.iconButtonEdge
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.inLanguage
+import com.zoonk.android.ui.richtext.keepWordsWhole
 import com.zoonk.android.ui.theme.ZoonkRadius
+import com.zoonk.android.ui.theme.zoonkType
 
 /**
  * A lesson's language: what the learner reads in ([learner]) and what they're learning ([target]); a lesson that
@@ -114,6 +123,8 @@ fun LanguageStepView(
     actions: StepActions,
     part: StepPart,
     spokenFallback: Boolean = false,
+    /** Set where this screen stands in for a line to say, which its menu offers to say again. */
+    talkOption: StepMenuChoice? = null,
     thread: List<ReplyLine>? = null,
 ) {
     val languages = language.languages
@@ -140,7 +151,19 @@ fun LanguageStepView(
 
         StepKind.MultipleChoice -> {
             (exercise.content as? ExerciseContent.MultipleChoice)?.let {
-                MultipleChoiceView(it.content, (answer as? LessonAnswer.MultipleChoice)?.optionId, result, locked, select, part)
+                MultipleChoiceView(
+                    it.content,
+                    (answer as? LessonAnswer.MultipleChoice)?.optionId,
+                    result,
+                    locked,
+                    select,
+                    part,
+                    textLanguage = languages.target.takeIf { languages.isLanguageLesson },
+                    sound =
+                        exercise.sentence?.audioUrl?.let { url ->
+                            prompt?.let { { PromptAudioInlineButton(url, it) } }
+                        },
+                )
             }
         }
 
@@ -190,11 +213,14 @@ fun LanguageStepView(
                         locked = locked,
                         language = languages.target,
                         speech = speech,
-                        onAnswer = select,
+                        onAnswer = { words ->
+                            select(if (words == null && spokenFallback) LessonAnswer.Reading(emptyList()) else words)
+                        },
                         onRestore = restore,
                         prompt = question,
                     )
                 }
+                if (part.showsTurn && !locked) talkOption?.let { StepMenuOptions(listOf(it)) }
             }
         }
 
@@ -232,8 +258,17 @@ fun LanguageStepView(
                             if (url != null && prompt != null) PromptAudioControls(url, prompt)
                         } else {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Eyebrow(stringResource(R.string.player_language_translate))
-                                QuestionText(stripWrappingQuotes(sentence.sentence))
+                                val prompt = stripWrappingQuotes(sentence.sentence)
+                                val toTranslate = toTranslate(prompt)
+                                Box(
+                                    Modifier.clearAndSetSemantics {
+                                        contentDescription = toTranslate
+                                        heading()
+                                    },
+                                ) {
+                                    QuestionText(prompt)
+                                }
+                                Romanization(sentence.romanization)
                             }
                         }
                         // Without its sound the screen still works: it shows the sentence to translate, unless that's the answer.
@@ -247,7 +282,9 @@ fun LanguageStepView(
                                 text = stripWrappingQuotes(sentence.sentence).takeUnless { sentence.readsItself },
                             )
                         }
-                        if (!locked && sentence.audioUrl != null) ListenMenuOption(actions)
+                        if (!locked) {
+                            StepMenuOptions(listOfNotNull(talkOption, listenChoice(actions).takeIf { sentence.audioUrl != null }))
+                        }
                     }
                 }
                 QuestionWithTurn(part, listen) { question ->
@@ -300,10 +337,14 @@ fun LanguageStepView(
     }
 }
 
+/** What a screen that's only heard offers over itself. */
 @Composable
-internal fun ListenMenuOption(actions: StepActions) {
+internal fun ListenMenuOption(actions: StepActions) = StepMenuOptions(listOf(listenChoice(actions)))
+
+@Composable
+private fun listenChoice(actions: StepActions): StepMenuChoice {
     val cantListen = actions.cantListen
-    StepMenuOption(
+    return StepMenuChoice(
         if (cantListen) R.drawable.ic_hearing else R.drawable.ic_hearing_disabled,
         stringResource(if (cantListen) R.string.player_can_listen_now else R.string.player_cant_listen_now),
     ) { actions.setCantListen(!cantListen) }
@@ -371,7 +412,7 @@ private fun VocabularyView(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SoundAfter(sound) { modifier ->
                     Text(
-                        word.word,
+                        keepWordsWhole(word.word),
                         modifier = modifier.semantics { contentDescription = label },
                         style = targetStyle(language, MaterialTheme.typography.displaySmall),
                     )
@@ -428,7 +469,7 @@ private fun AlphabetView(
                 )
             }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(content.readingAid, style = MaterialTheme.typography.titleLarge)
+                Text(content.readingAid, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Medium))
                 Text(
                     content.pronunciation,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -494,6 +535,29 @@ private fun ChoicePicture(
 /** Four forms to a row once the column is wide enough, as main's grid does from `sm`. */
 private val WIDE_FORMS = 520.dp
 
+/**
+ * Main's `TextToRead`: a short text in the language with a question under it, or, with no question, one
+ * word to make out by its signs. It's read at the learner's own pace and heard when they ask.
+ */
+@Composable
+private fun TextToRead(
+    text: String,
+    language: String,
+    asked: Boolean,
+    sound: (@Composable () -> Unit)?,
+) {
+    val style =
+        if (asked) {
+            MaterialTheme.zoonkType.lessonText
+        } else {
+            MaterialTheme.typography.displayLarge.copy(fontSize = 48.sp, lineHeight = 60.sp)
+        }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(inLanguage(text, language), style = style.copy(textDirection = TextDirection.Content))
+        sound?.let { Row(Modifier.iconButtonEdge(ButtonEdge.Start, glyph = buttonIconSize())) { it() } }
+    }
+}
+
 @Composable
 private fun MultipleChoiceView(
     content: MultipleChoiceContent,
@@ -502,6 +566,8 @@ private fun MultipleChoiceView(
     locked: Boolean,
     select: (LessonAnswer?) -> Unit,
     part: StepPart,
+    textLanguage: String?,
+    sound: (@Composable () -> Unit)?,
 ) {
     QuestionScene {
         if (part.showsScreen) {
@@ -509,7 +575,12 @@ private fun MultipleChoiceView(
             if (image != null || content.context != null) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     image?.let { ChoicePicture(it.url, it.prompt) }
-                    ContextText(content.context?.let(::stripWrappingQuotes))
+                    val text = content.context
+                    if (text != null && textLanguage != null) {
+                        TextToRead(text, textLanguage, asked = content.question != null, sound)
+                    } else {
+                        ContextText(text?.let(::stripWrappingQuotes))
+                    }
                 }
             }
         }
@@ -524,6 +595,17 @@ private fun MultipleChoiceView(
                 pickedCorrect = result?.isCorrect,
                 isGuess = false,
                 locked = locked,
+                optionContent =
+                    if (content.options.any { it.romanization != null }) {
+                        { option ->
+                            Column {
+                                Text(option.text, style = MaterialTheme.typography.bodyLarge)
+                                Romanization(content.options.find { it.id == option.id }?.romanization)
+                            }
+                        }
+                    } else {
+                        null
+                    },
                 onSelect = { id -> select(id?.let(LessonAnswer::MultipleChoice)) },
             )
         }

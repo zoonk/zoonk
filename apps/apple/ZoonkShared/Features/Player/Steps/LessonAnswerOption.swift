@@ -64,11 +64,21 @@ struct LessonAnswerOption: Equatable {
   }
 }
 
+/// The screen's own choices in its menu. A line heard instead of said has two: to say it, and to
+/// stop hearing it.
 struct LessonAnswerOptionKey: PreferenceKey {
-  static let defaultValue: LessonAnswerOption? = nil
+  static let defaultValue: [LessonAnswerOption] = []
 
-  static func reduce(value: inout LessonAnswerOption?, nextValue: () -> LessonAnswerOption?) {
-    value = value ?? nextValue()
+  static func reduce(value: inout [LessonAnswerOption], nextValue: () -> [LessonAnswerOption]) {
+    value += nextValue().filter { next in !value.contains { $0.kind == next.kind } }
+  }
+}
+
+struct LessonAnswerOptionItems: View {
+  let options: [LessonAnswerOption]
+
+  var body: some View {
+    ForEach(options, id: \.owner) { $0.button }
   }
 }
 
@@ -89,11 +99,10 @@ private struct LessonAnswerOptionModifier: ViewModifier {
   let choose: @MainActor () -> Void
 
   func body(content: Content) -> some View {
-    content.preference(
-      key: LessonAnswerOptionKey.self,
-      value: isEnabled
-        ? kind.map {
-          LessonAnswerOption(owner: owner, kind: $0, choose: choose)
-        } : nil)
+    content.transformPreference(LessonAnswerOptionKey.self) { options in
+      if isEnabled, let kind {
+        options.insert(LessonAnswerOption(owner: owner, kind: kind, choose: choose), at: 0)
+      }
+    }
   }
 }

@@ -1,3 +1,4 @@
+import { runUnderHold } from "@zoonk/ai/provenance/hold";
 import { describePictures } from "@zoonk/core/brands/words/describe-pictures";
 import { findBrandLinks, giveUpOnLinks } from "@zoonk/core/brands/words/find-links";
 import { organizeTopics, takeTopicWork } from "@zoonk/core/brands/words/organize-topics";
@@ -13,6 +14,9 @@ import {
   translateProductWords,
 } from "@zoonk/core/brands/words/write-product-words";
 import { collectCourseContentTags } from "@zoonk/core/cache/revalidate-course-content";
+
+/** What a company pays for while its plan is live; null leaves it to Zoonk. */
+type Held<Input> = Input & { holdId: string | null };
 
 export async function listBrandsOwedWordsStep() {
   "use step";
@@ -34,9 +38,12 @@ export async function takeTopicWorkStep(organizationId: string) {
   return takeTopicWork(organizationId);
 }
 
-export async function organizeTopicsStep(input: Parameters<typeof organizeTopics>[0]) {
+export async function organizeTopicsStep({
+  holdId,
+  ...input
+}: Held<Parameters<typeof organizeTopics>[0]>) {
   "use step";
-  return collectCourseContentTags(() => organizeTopics(input));
+  return collectCourseContentTags(() => runUnderHold(holdId, () => organizeTopics(input)));
 }
 
 export async function takeProductsStep(organizationId: string) {
@@ -49,16 +56,20 @@ export async function findProductWorkStep(productId: string) {
   return findProductWork(productId);
 }
 
-export async function describeProductWordsStep(input: Parameters<typeof describeProductWords>[0]) {
+export async function describeProductWordsStep({
+  holdId,
+  ...input
+}: Held<Parameters<typeof describeProductWords>[0]>) {
   "use step";
-  return collectCourseContentTags(() => describeProductWords(input));
+  return collectCourseContentTags(() => runUnderHold(holdId, () => describeProductWords(input)));
 }
 
-export async function translateProductWordsStep(
-  input: Parameters<typeof translateProductWords>[0],
-) {
+export async function translateProductWordsStep({
+  holdId,
+  ...input
+}: Held<Parameters<typeof translateProductWords>[0]>) {
   "use step";
-  return collectCourseContentTags(() => translateProductWords(input));
+  return collectCourseContentTags(() => runUnderHold(holdId, () => translateProductWords(input)));
 }
 
 export async function settleProductStep(input: Parameters<typeof settleProduct>[0]) {
@@ -71,7 +82,10 @@ export async function takePicturesStep(organizationId: string) {
   return takePictures(organizationId);
 }
 
-export async function describePicturesStep(input: Parameters<typeof describePictures>[0]) {
+export async function describePicturesStep({
+  holdId,
+  ...input
+}: Held<Parameters<typeof describePictures>[0]>) {
   "use step";
-  return describePictures(input);
+  return runUnderHold(holdId, () => describePictures(input));
 }

@@ -64,7 +64,7 @@ describe(isScreenShortcut, () => {
     expect(isScreenShortcut(pressOn(button, { key: "Enter" }))).toBe(false);
     expect(isScreenShortcut(pressOn(button, { key: "3" }))).toBe(true);
 
-    const link = mount('<a data-target href="/today">Leave</a>');
+    const link = mount('<a data-target href="/learn">Leave</a>');
 
     expect(isScreenShortcut(pressOn(link, { key: "Enter" }))).toBe(false);
 

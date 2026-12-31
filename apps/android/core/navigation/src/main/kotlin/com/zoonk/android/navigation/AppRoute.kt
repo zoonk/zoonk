@@ -53,9 +53,17 @@ enum class PageStep(
 @Serializable
 sealed interface AppRoute : NavKey {
     @Serializable
-    data object Today : AppRoute
+    data object Learn : AppRoute
 
-    /** `focus` opens the Plan to one of its choices (`time`, `choose`, `everything`), as Today's links do. */
+    @Serializable
+    data object Practice : AppRoute
+
+    @Serializable
+    data class Stage(
+        val stageId: Long,
+    ) : AppRoute
+
+    /** `focus` opens the Plan to one of its choices (`time`, `choose`, `everything`), as Learn's links do. */
     @Serializable
     data class Plan(
         val focus: String? = null,
@@ -96,8 +104,10 @@ sealed interface AppRoute : NavKey {
     /** [speaking] opens it at its Speaking section, as main's `?section=speaking` does. */
     @Serializable
     data class Exam(
-        val speaking: Boolean = false,
-    ) : AppRoute
+        val section: Section? = null,
+    ) : AppRoute {
+        enum class Section { Speaking, Result }
+    }
 
     @Serializable
     data object MockChooser : AppRoute
@@ -130,11 +140,14 @@ sealed interface AppRoute : NavKey {
         val code: String,
     ) : AppRoute
 
-    /** [task] opens that task's row, as main's `?task=` does. */
     @Serializable
-    data class Speaking(
-        val task: String? = null,
-    ) : AppRoute
+    data object Speaking : AppRoute
+
+    @Serializable
+    data object SpeakingExam : AppRoute
+
+    @Serializable
+    data object YourCalls : AppRoute
 
     @Serializable
     data object Settings : AppRoute
@@ -339,7 +352,7 @@ sealed interface AppRoute : NavKey {
      * `firstAnswer` is the option a visitor picked on the lesson's public page, checked as the first step.
      * `fromCatalog`: opened from a public catalog page, so a guest's lesson ends with "Build my plan"; opened
      * anywhere else in the app, it ends as a learner's. [goalId]: a goal's lesson 1, opened from that goal's setup or
-     * Today's wait for it, so its start counts for that goal even when another is active.
+     * Learn's wait for it, so its start counts for that goal even when another is active.
      */
     @Serializable
     data class Lesson(
@@ -407,7 +420,7 @@ sealed interface AppRoute : NavKey {
         val sessionId: String? = null,
     ) : AppRoute
 
-    /** Without `goalId`, the goal in the switcher. [start]: Today's "Start the test" already offered it, so it starts on open; no link sets it. */
+    /** Without `goalId`, the goal in the switcher. [start]: Learn's "Start the test" already offered it, so it starts on open; no link sets it. */
     @Serializable
     data class FocusTest(
         val goalId: String? = null,
@@ -508,7 +521,6 @@ sealed interface AppRoute : NavKey {
         val goalId: String? = null,
     ) : AppRoute
 
-    /** [from] is `exam` for a task opened from the exam page, whose result leads back there; [mock] is the mock a call returns to. */
     @Serializable
     data class Call(
         val kind: String,
@@ -516,13 +528,12 @@ sealed interface AppRoute : NavKey {
         val chapterId: String? = null,
         val scenarioId: String? = null,
         val task: String? = null,
-        val from: String? = null,
     ) : AppRoute
 
+    /** [mock] is the mock a call returns to. */
     @Serializable
     data class Conversation(
         val conversationId: String,
-        val from: String? = null,
         val mock: String? = null,
     ) : AppRoute
 
@@ -614,15 +625,17 @@ enum class Requirement {
 val AppRoute.presentation: Presentation
     get() =
         when (this) {
-            AppRoute.Today -> Presentation.Tab(AppTab.Today)
+            AppRoute.Learn -> Presentation.Tab(AppTab.Learn)
 
-            is AppRoute.Plan -> Presentation.Tab(AppTab.Plan)
+            AppRoute.Practice -> Presentation.Tab(AppTab.Practice)
+
+            is AppRoute.Plan, is AppRoute.Stage -> Presentation.Push
 
             is AppRoute.Buddy -> Presentation.Tab(AppTab.Buddy)
 
             is AppRoute.Subject, is AppRoute.Chapter, is AppRoute.LanguageUnit, is AppRoute.Exam,
             AppRoute.MockChooser, is AppRoute.MindMaps, AppRoute.Mistakes, is AppRoute.Lessons,
-            is AppRoute.Speaking, AppRoute.Collection,
+            AppRoute.Speaking, AppRoute.SpeakingExam, AppRoute.YourCalls, AppRoute.Collection,
             AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates,
             AppRoute.Brands, is AppRoute.Brand, is AppRoute.Product, is AppRoute.BrandCourse, is AppRoute.Job,
             is AppRoute.Person, is AppRoute.PersonProject,
@@ -661,7 +674,7 @@ val AppRoute.requirement: Requirement
         when (this) {
             is AppRoute.Subject, is AppRoute.Chapter, is AppRoute.LanguageUnit,
             is AppRoute.Exam, AppRoute.MockChooser, is AppRoute.MindMap, is AppRoute.MindMapStudy,
-            is AppRoute.Speaking, is AppRoute.TestOut,
+            AppRoute.Speaking, AppRoute.SpeakingExam, AppRoute.YourCalls, is AppRoute.TestOut,
             is AppRoute.FocusTest, is AppRoute.PlacementTest, is AppRoute.LevelTest,
             -> Requirement.FollowedGoal
 
@@ -670,7 +683,7 @@ val AppRoute.requirement: Requirement
             is AppRoute.StartGoal, AppRoute.Login -> Requirement.ResolvedSession
 
             // Main's Plan without a goal offers its own goal box; every learner can make mind maps of their own.
-            is AppRoute.Plan, is AppRoute.MindMaps, is AppRoute.OwnMindMap,
+            AppRoute.Practice, is AppRoute.Stage, is AppRoute.Plan, is AppRoute.MindMaps, is AppRoute.OwnMindMap,
             is AppRoute.Buddy, AppRoute.Collection, AppRoute.PrivacySettings,
             AppRoute.Reminders, AppRoute.Profile,
             AppRoute.AboutYou, is AppRoute.ProfileQuestionEdit, AppRoute.Statistics,
@@ -696,18 +709,17 @@ val AppRoute.section: AppSection?
 
 /**
  * The tab a page belongs to (main's `getActiveTab`), where a link from outside the app opens it: the
- * Plan's pages on the Plan, the buddy's on the buddy, everything else on Today.
+ * Practice tools on Practice, the buddy's pages on the buddy, everything else on Learn.
  */
 val AppRoute.homeTab: AppTab
     get() =
         when (this) {
-            is AppRoute.Subject, is AppRoute.Chapter, is AppRoute.LanguageUnit,
-            is AppRoute.Exam, AppRoute.MockChooser, is AppRoute.MindMaps, is AppRoute.OwnMindMap, is AppRoute.PublicMindMap,
-            is AppRoute.SharedMindMap, AppRoute.Brands, is AppRoute.Brand, is AppRoute.Product, is AppRoute.BrandCourse,
-            is AppRoute.Job,
-            -> AppTab.Plan
+            AppRoute.Practice, AppRoute.MockChooser, AppRoute.Mistakes, is AppRoute.Lessons,
+            AppRoute.Speaking, AppRoute.SpeakingExam, AppRoute.YourCalls,
+            is AppRoute.MindMaps, is AppRoute.OwnMindMap, is AppRoute.PublicMindMap, is AppRoute.SharedMindMap,
+            -> AppTab.Practice
 
             is AppRoute.Buddy, AppRoute.Collection -> AppTab.Buddy
 
-            else -> AppTab.Today
+            else -> AppTab.Learn
         }

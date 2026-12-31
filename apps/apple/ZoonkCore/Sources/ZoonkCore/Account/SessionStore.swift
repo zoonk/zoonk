@@ -52,6 +52,10 @@ public final class SessionStore {
   @ObservationIgnored public var subscriptionChanged: (@MainActor () -> Void)?
   /// The same learner's name or username changed, here or on another device.
   @ObservationIgnored public var profileChanged: (@MainActor () -> Void)?
+  /// A guest logged in or signed up, given both account ids: what this device keeps for the guest is
+  /// the account's now, as what the server keeps is.
+  @ObservationIgnored public var guestSignedIn:
+    (@MainActor (_ guest: String, _ account: String) -> Void)?
 
   private let api: any AccountAPIClient
   private let credentialStore: any SessionCredentialStoring
@@ -364,6 +368,8 @@ public final class SessionStore {
       responseJson = try await prompt.sign(requestJson: attempt.requestJson, onlyIfHere: isOffer)
     } catch PasskeyPromptError.canceled {
       return nil
+    } catch PasskeyPromptError.failed {
+      return isOffer ? nil : .passkeyUnavailable
     } catch {
       return isOffer ? nil : getFailure(error)
     }
@@ -399,12 +405,13 @@ public final class SessionStore {
     markInteractiveOperationStarted()
     let workingRevision = startWorkingOperation()
     let guestToken = token
+    let guestID = account?.user.id
 
     return await Task {
       defer { finishWorkingOperation(workingRevision) }
 
       do {
-        try await completeSignIn(token: requestToken(guestToken))
+        try await completeSignIn(token: requestToken(guestToken), guestID: guestID)
         lastLogin?.remember(method)
         return nil
       } catch GoogleAuthenticationError.canceled {
@@ -668,9 +675,14 @@ public final class SessionStore {
   }
 
   /// Validates before persisting, so the app never restores a token that can't load its account.
-  private func completeSignIn(token: String) async throws {
+  private func completeSignIn(token: String, guestID: String?) async throws {
     let account = try await api.getCurrentAccount(token: token)
     try credentialStore.save(token)
+
+    if let guestID, guestID != account.user.id {
+      guestSignedIn?(guestID, account.user.id)
+    }
+
     self.token = token
     failure = nil
     state = .signedIn(account)

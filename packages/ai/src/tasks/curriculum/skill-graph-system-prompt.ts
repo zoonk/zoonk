@@ -6,8 +6,10 @@ import {
   buildsBoundedPath,
   getGraphCourseLevel,
 } from "./_utils/bounded-path";
+import { COURSE_LEVELS } from "./_utils/course-levels";
 import { listsBlueprintTopics, writesExamExtras } from "./_utils/skill-graph-extras";
 import { hasWrittenOptions } from "./exam-outline";
+import { withLanguageCourseRules } from "./language-course-rules";
 import { type SkillGraphParams } from "./skill-graph-calls";
 import template from "./skill-graph.prompt.md";
 
@@ -68,9 +70,16 @@ export function buildSkillGraphSystemPrompt({
   const variety = getPromptVarietyName({ language, region: country });
   const bounded = buildsBoundedPath(shape);
 
-  const variants = selectPromptVariants({
+  const rules = withLanguageCourseRules({
+    levels: goalKind === "language" ? COURSE_LEVELS : [],
     template,
+    writes: "graph",
+  });
+
+  const variants = selectPromptVariants({
+    template: rules.template,
     variants: {
+      ...rules.variants,
       bounded,
       budget: Boolean(lessonBudget),
       careerChange: goalKind === "learn" && purpose === "careerChange",

@@ -48,7 +48,7 @@ import com.zoonk.android.feature.onboarding.CreatedGoals
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.onboarding.start.toGoalCreateInput
-import com.zoonk.android.feature.plan.goalCountdown
+import com.zoonk.android.feature.stages.goalCountdown
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
@@ -159,8 +159,8 @@ fun GoalSwitcher(
     }
 
     if (showsStartRow(followed = followed.size, waiting = learner.waitingGoals.size, explanations = explanations.size)) {
-        // Today's own goal box starts a goal there, so the bar doesn't offer "New goal" again.
-        if (navigator.currentRoute == AppRoute.Today) return
+        // Learn's own goal box starts a goal there, so the bar doesn't offer "New goal" again.
+        if (navigator.currentRoute == AppRoute.Learn) return
         TextButton(onClick = { navigator.open(AppRoute.StartGoal()) }) {
             Icon(painterResource(R.drawable.ic_add), contentDescription = null, modifier = Modifier.size(18.dp))
             Text(text = stringResource(R.string.goal_switcher_start_goal), modifier = Modifier.padding(start = 8.dp))
@@ -225,7 +225,7 @@ private fun waitingGoalAllowance(app: AppContainer): LoadState<AllowanceResponse
 }
 
 /**
- * With no goal to follow or start, the switcher is the plain "New goal" row. One quick explanation is on Today
+ * With no goal to follow or start, the switcher is the plain "New goal" row. One quick explanation is on Learn
  * already; two or more keep the menu, so the older ones stay in reach.
  */
 internal fun showsStartRow(

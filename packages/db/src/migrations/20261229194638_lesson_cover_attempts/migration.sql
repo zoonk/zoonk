@@ -1,0 +1,1 @@
+ALTER TABLE "library_chapters" ADD COLUMN "cover_attempts" smallint DEFAULT 0 NOT NULL;

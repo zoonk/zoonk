@@ -17,7 +17,6 @@ import {
   parseWhereOptions,
   parseWholeNumber,
 } from "./query-options.ts";
-import { languagePlanSizeRepair } from "./repair-commands.ts";
 import { sampleOpeningsCommand } from "./sample-openings.ts";
 import {
   findSchoolContent,
@@ -33,7 +32,6 @@ export type Command =
   | { name: "login" }
   | { name: "logout" }
   | { name: "disputedTakes" }
-  | { name: "repair"; apply: boolean; body?: Record<string, unknown>; path: string }
   | DrawingsCommand
   | LessonActivitiesCommand
   | LoadSchoolsCommand
@@ -92,10 +90,6 @@ const COMMANDS = new Map<string, CommandSpec>([
         post("/staff/exam-reading-repair", { apply: apply === true, examBlueprintId }),
       options: ["apply"],
     },
-  ],
-  [
-    "staff repair-language-plan-sizes",
-    { arguments: "any", build: languagePlanSizeRepair, options: ["apply", "graph"] },
   ],
   [
     "staff write-sample-openings",
@@ -291,7 +285,6 @@ function parseCommandLine(argv: string[]) {
         by: { type: "string" },
         check: { type: "boolean" },
         fields: { type: "string" },
-        graph: { type: "string" },
         help: { short: "h", type: "boolean" },
         "ids-file": { type: "string" },
         limit: { type: "string" },

@@ -18,16 +18,14 @@ struct WaitPanel<Content: View>: View {
 /// estimate is nearly spent, where another minute would be a promise.
 enum WaitEstimate {
   /// Main's `useMinutesLeft`: what's left of a wait that usually takes `seconds`, read from its
-  /// ring's share. The ring only eases toward its end, so once the usual time since the wait began
-  /// has passed by the clock, no time is shown.
+  /// ring's share and never under a minute. The ring only eases toward its end, so it's the clock
+  /// that says the usual time since the wait began has passed: nil from then on.
   static func minutesLeft(seconds: Double, share: Double, since: Date, at date: Date) -> Int? {
-    let left = seconds * (1 - share)
-
-    guard date < since.addingTimeInterval(seconds), left >= 15 else {
+    guard date < since.addingTimeInterval(seconds) else {
       return nil
     }
 
-    return Int((left / 60).rounded(.up))
+    return max(1, Int((seconds * (1 - share) / 60).rounded(.up)))
   }
 
   /// Main's `useAnimatedProgress`: toward almost done over the wait's usual time.
@@ -179,6 +177,40 @@ struct ReadyStrip: View {
     .padding(12)
     .background(Color.success.opacity(0.1))
     .contentShape(.rect)
+    .accessibilityElement(children: .combine)
+  }
+}
+
+/// Main's `HeldStrip`: the learner's own lesson while a limit holds it, `line` saying so. The way on
+/// is in the bar.
+struct HeldStrip: View {
+  let title: Text
+  let line: String
+
+  @ScaledMetric(relativeTo: .subheadline) private var size = 40.0
+
+  var body: some View {
+    HStack(spacing: 12) {
+      Image(systemName: "book")
+        .typeStyle(.rowTitle)
+        .foregroundStyle(.mutedForeground)
+        .frame(width: size, height: size)
+        .background(Color.muted, in: .circle)
+        .accessibilityHidden(true)
+
+      VStack(alignment: .leading, spacing: 2) {
+        title
+          .typeStyle(.rowTitle)
+          .foregroundStyle(Color(.foreground))
+
+        Text(verbatim: line)
+          .typeStyle(.note)
+          .foregroundStyle(.mutedForeground)
+      }
+      .fixedSize(horizontal: false, vertical: true)
+      .frame(maxWidth: .infinity, alignment: .leading)
+    }
+    .padding(12)
     .accessibilityElement(children: .combine)
   }
 }

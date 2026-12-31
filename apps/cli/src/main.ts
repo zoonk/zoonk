@@ -19,7 +19,6 @@ import { runLoadSchools } from "./load-schools.ts";
 import { logIn, logOut } from "./login.ts";
 import { type Note } from "./notes.ts";
 import { STAFF } from "./program.ts";
-import { runRepairPages } from "./repair-pages.ts";
 import { notLoggedIn, sendAuthorized } from "./session.ts";
 
 function apiError({ origin, result }: { origin: string; result: HttpResult }): CliError {
@@ -170,19 +169,6 @@ async function run(argv: string[]) {
       print: printJson,
       send: (request) => sendJson({ file, origin, request }),
     });
-
-    return;
-  }
-
-  if (command.name === "repair") {
-    printJson(
-      await runRepairPages({
-        apply: command.apply,
-        body: command.body,
-        path: command.path,
-        send: (request) => sendJson({ file, origin, request }),
-      }),
-    );
 
     return;
   }

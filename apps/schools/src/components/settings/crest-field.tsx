@@ -3,9 +3,12 @@
 import { saveCrestAction } from "@/lib/school-look-actions";
 import { useSayItSaved } from "@/lib/use-setting-change";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
-import { MarkField } from "@zoonk/ui/components/mark-field";
+import { PictureField } from "@zoonk/learner-web/components/picture-field";
+import { CompanyMark } from "@zoonk/ui/components/company-mark";
+import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
+import { useTransition } from "react";
 
 /** The school's crest, or its initials on its color until it has one. */
 export function CrestField({
@@ -23,29 +26,34 @@ export function CrestField({
   const onFailed = useChangeSaveFailed();
   const sayItSaved = useSayItSaved();
 
-  async function change(file: File | null) {
-    const { data } = await safeAsync(() => saveCrestAction(schoolId, file));
+  const [saving, startTransition] = useTransition();
 
-    if (data?.status === "tooSmall" || data?.status === "unreadable") {
-      return data.status;
-    }
+  const problems: Partial<Record<string, string>> = {
+    tooSmall: t("That picture is too small to look sharp. Choose a larger one."),
+    unreadable: t("We couldn’t open that picture. Try a PNG or JPEG."),
+  };
 
-    if (data?.status === "ready") {
-      sayItSaved();
-    } else {
-      onFailed();
-    }
+  function change(file: File | null) {
+    startTransition(async () => {
+      const { data } = await safeAsync(() => saveCrestAction(schoolId, file));
+      const problem = data && problems[data.status];
 
-    return null;
+      if (problem) {
+        showErrorToast(problem);
+      } else if (data?.status === "ready") {
+        sayItSaved();
+      } else {
+        onFailed();
+      }
+    });
   }
 
   return (
-    <MarkField
+    <PictureField
       accept="image/png,image/jpeg,image/webp"
-      color={color}
-      logo={crestUrl}
-      name={name}
-      onChange={change}
+      busy={saving}
+      onPick={change}
+      onRemove={crestUrl ? () => change(null) : undefined}
       words={{
         pick: crestUrl
           ? t({ description: "Replaces a school's crest.", message: "Change crest" })
@@ -56,9 +64,9 @@ export function CrestField({
           message: "Remove",
         }),
         tooBig: t("That picture is over 4 MB. Choose a smaller one."),
-        tooSmall: t("That picture is too small to look sharp. Choose a larger one."),
-        unreadable: t("We couldn’t open that picture. Try a PNG or JPEG."),
       }}
-    />
+    >
+      <CompanyMark className="size-14" color={color} logo={crestUrl} name={name} />
+    </PictureField>
   );
 }

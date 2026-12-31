@@ -14,6 +14,7 @@ import {
   localSource,
   writeEnvironment,
 } from "./environment.mts";
+import { limitGradleBuildCache } from "./gradle-build-cache.mts";
 import { findPostgresProblem, run, together, withDatabaseLock, worktreeLock } from "./postgres.mts";
 import { setUpDatabases } from "./set-up-databases.mts";
 import { startSweep } from "./sweep.mts";
@@ -173,6 +174,12 @@ async function main(): Promise<void> {
 
   if (sdkLocation) {
     log(`Wrote the Android SDK location to ${sdkLocation}.`);
+  }
+
+  const buildCacheLimit = limitGradleBuildCache();
+
+  if (buildCacheLimit) {
+    log(`Limited Gradle's build cache to two days in ${buildCacheLimit}.`);
   }
 
   if (

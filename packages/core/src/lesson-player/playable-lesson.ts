@@ -9,7 +9,7 @@ import { type StepMarks } from "../library/marks/step-marks-contract";
 import { type MaterialCitation } from "../library/sources/material-question-contract";
 import { type SourceCitation } from "../library/sources/source-citation";
 import { type StepContentByKind } from "../library/steps/contract/step-contract";
-import { type SerializedStep } from "../player/contracts/prepare-lesson-data";
+import { type SerializedStep, type WordBankOption } from "../player/contracts/prepare-lesson-data";
 
 export type TeachingStepKind =
   | "activity"
@@ -81,6 +81,11 @@ export type PlayableTeachingStepOf<TKind extends TeachingStepKind> = PlayableSte
 
 /** Null listening means this screen has no sentence-backed fallback. */
 export type PlayableSpokenAnswerStep = PlayableTeachingStepOf<"spokenAnswer"> & {
+  /**
+   * Set when the learner has already met the whole line, so the screen shows what it means and
+   * hides the line itself. `tiles` is the bank to build it from for someone who can't talk now.
+   */
+  fromMemory?: { tiles: WordBankOption[] };
   listening: SerializedStep | null;
 };
 

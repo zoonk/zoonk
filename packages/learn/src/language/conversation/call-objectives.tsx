@@ -13,7 +13,7 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "../../_components/list-group";
-import { PageSectionTitle } from "../../_components/page";
+import { PageSection, PageSectionTitle } from "../../_components/page";
 import { SheetHeader } from "../../_components/sheet-header";
 import { TASK_COLUMN_CLASS } from "../../_components/task-layout";
 import { ChecklistRow, ChecklistRows } from "../checklist-rows";
@@ -51,10 +51,9 @@ export function CallObjectives({
   const done = countMetGoals(conversation, met);
 
   return (
-    <section
+    <PageSection
       aria-label={titled ? undefined : t("Call goals")}
       aria-labelledby={titled ? titleId : undefined}
-      className="flex flex-col gap-1"
     >
       {titled && (
         <div className="flex items-center justify-between gap-3">
@@ -77,7 +76,7 @@ export function CallObjectives({
           </ChecklistRow>
         ))}
       </ChecklistRows>
-    </section>
+    </PageSection>
   );
 }
 

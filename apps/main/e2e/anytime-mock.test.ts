@@ -385,7 +385,7 @@ test.describe("Mocks whenever the learner wants", () => {
         (response) => new URL(response.url()).pathname === `/v1/goals/${goal.id}/mock-writing`,
       );
 
-      await page.goto("/today");
+      await page.goto("/learn");
       await page.getByRole("link", { exact: true, name: "Start" }).click();
       const start = page.getByRole("button", { exact: true, name: "Start" });
 
@@ -416,7 +416,7 @@ test.describe("Mocks whenever the learner wants", () => {
       await expect(writing).toBeHidden();
       await expect(page.getByText(/About .* left/u)).toBeHidden();
 
-      await page.goto("/today");
+      await page.goto("/learn");
       await page.getByRole("link", { exact: true, name: "Start" }).click();
 
       await expect(page.getByText("Getting your mock exam ready", { exact: true })).toBeVisible();

@@ -55,7 +55,7 @@ final class SettingsStore {
     profileQuestions = signedIn([.memory, .learningProfile]) {
       try await api.getProfileQuestions(token: $0)
     }
-    allowance = signedIn([.allowance, .goals, .userSubscription]) {
+    allowance = signedIn([.allowance, .goals, .userProgress, .userSubscription]) {
       try await api.getAllowance(token: $0)
     }
     preferenceSaves = QueuedSaves(preferences, cache: cache)

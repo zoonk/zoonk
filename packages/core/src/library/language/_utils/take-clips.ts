@@ -1,6 +1,7 @@
 import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
 import { type TimedWord } from "@zoonk/ai/tasks/language/azure-speech-transcript";
 import { getBaseLanguage } from "@zoonk/utils/languages";
+import { trimPunctuation } from "@zoonk/utils/string";
 import {
   MAX_SPOKEN_ANSWER_DURATION_MS,
   type SpokenAnswerGrade,
@@ -77,14 +78,17 @@ export class TakeClips {
         duration >= MIN_WORD_MS &&
         duration <= MAX_WORD_MS
       ) {
-        this.clips.set(word.text, { endMs: timing.endMs, startMs: timing.startMs });
+        this.clips.set(trimPunctuation(word.text), {
+          endMs: timing.endMs,
+          startMs: timing.startMs,
+        });
       }
     }
   }
 
   forWords(words: PracticeWord[]): PracticeWord[] {
     return words.map((word) => {
-      const takeClip = word.status === "different" && this.clips.get(word.text);
+      const takeClip = word.status === "different" && this.clips.get(trimPunctuation(word.text));
       return takeClip ? { ...word, takeClip } : word;
     });
   }

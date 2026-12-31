@@ -74,8 +74,8 @@ async function findChapterCandidateIds({
       AND NOT starts_with(c.identity_key, ${ACADEMY_CHAPTER_PREFIX})
       AND c.target_language IS NOT DISTINCT FROM ${request.targetLanguage}
       AND ${toSameLanguageUseSql({
+        chapterId: sql`c.id`,
         courseId: request.course.id,
-        homeCourseId: sql`c.home_course_id`,
         targetLanguage: request.targetLanguage,
       })}
       AND NOT EXISTS (

@@ -6,6 +6,7 @@ import {
   type OnboardingStep,
   type OnboardingView,
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { type LessonLimit } from "../_components/help-limit-notice";
 import { useScreenAtTop } from "../_utils/use-screen-at-top";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type GenerationFirstLesson, type GenerationRun } from "../generation/generation-run";
@@ -114,6 +115,7 @@ function QuestionStepScreen({
           {...props}
           initialLevel={startLevel(start)}
           instrument={view.instrument}
+          isLanguage={view.goal.kind === "language"}
           testMinutes={view.quickTestMinutes}
         />
       );
@@ -132,6 +134,7 @@ function StepScreen({
   firstLesson,
   given,
   initialTest,
+  lessonLimit,
   lessonStop,
   onAnswer,
   onPlacementDone,
@@ -144,13 +147,14 @@ function StepScreen({
   run,
   step,
   subject,
-  toToday,
+  toLearn,
   view,
 }: {
   actions: OnboardingActions;
   firstLesson: GenerationFirstLesson | null;
   given: readonly OnboardingAnswer[];
   initialTest: InitialTest | null;
+  lessonLimit: LessonLimit | null;
   lessonStop: WaitStop | null;
   onAnswer: (input: OnboardingAnswer) => Promise<boolean>;
   onPlacementDone: (attemptId?: string) => Promise<boolean>;
@@ -167,7 +171,7 @@ function StepScreen({
   run: GenerationRun | null;
   step: OnboardingStep;
   subject: string;
-  toToday: () => void;
+  toLearn: () => void;
   view: OnboardingView;
 }) {
   const props = { onAnswer, pending };
@@ -221,13 +225,14 @@ function StepScreen({
           guide={view.guide}
           initialPlan={plan.initialPlan}
           lessonHref={(lessonId) => routes.lesson({ goalId: view.goal.id, lessonId })}
+          lessonLimit={lessonLimit}
           lessonStop={lessonStop}
           onTailor={onTailor}
           openStop={openStop}
           planRevealed={view.planRevealed}
           run={run}
           subject={subject}
-          toToday={toToday}
+          toLearn={toLearn}
         />
       );
     }

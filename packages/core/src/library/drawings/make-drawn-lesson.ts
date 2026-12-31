@@ -17,6 +17,7 @@ import { describeDrawing, photographDrawing } from "./drawing-sheet";
 import { type DrawnLessonProblems, isNearerWhole } from "./drawn-lesson-notes";
 import { type LessonRun } from "./lesson-run";
 import { type MadeDrawing, inspectDrawing } from "./make-drawing";
+import { packDrawing } from "./pack-drawing";
 import { withStage } from "./page/open-stage";
 import { type RecordedDrawing, recordDrawing } from "./program/record-drawing";
 
@@ -157,13 +158,16 @@ async function seeLesson({ drawing, words }: ReadLesson) {
 
   const { load } = await findPictures(recorded.icons);
 
-  return withStage(load, (stage) =>
-    photographDrawing({
+  return withStage(load, async (stage) => {
+    const { book } = await packDrawing({ drawing: recorded, stage });
+
+    return photographDrawing({
+      book,
       drawing: recorded,
       hasSurprise: drawing.plan.cases.some(({ surprise }) => surprise),
       stage,
-    }),
-  );
+    });
+  });
 }
 
 /**

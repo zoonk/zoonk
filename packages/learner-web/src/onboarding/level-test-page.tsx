@@ -9,7 +9,7 @@ import { getExtracted } from "next-intl/server";
 import { cacheTag } from "next/cache";
 import { lang } from "next/root-params";
 import { Suspense } from "react";
-import { JourneyPageBar } from "../components/learn/journey-page-bar";
+import { StagesPageBar } from "../components/learn/stages-page-bar";
 import { LearnNoGoal } from "../frame/learn-no-goal";
 import { redirect } from "../i18n/navigation";
 import { type RouteProps } from "../i18n/route-props";
@@ -47,7 +47,7 @@ async function LevelTestContent({ searchParams }: Props) {
 
     return (
       <LearnNoGoal
-        bar={<JourneyPageBar root />}
+        bar={<StagesPageBar root />}
         description={t("Find your level and skip what you know")}
         next="/level-test"
         title={t("Language level test")}

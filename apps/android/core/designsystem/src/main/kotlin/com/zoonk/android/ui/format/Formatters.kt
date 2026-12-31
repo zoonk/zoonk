@@ -14,7 +14,7 @@ import android.icu.util.ULocale
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.platform.LocalConfiguration
-import com.zoonk.android.feature.plan.isInAnotherYear
+import com.zoonk.android.feature.stages.isInAnotherYear
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
@@ -117,24 +117,29 @@ fun formatPercent(
     share: Double,
     locale: Locale,
     maximumFractionDigits: Int = 0,
+    minimumFractionDigits: Int = 0,
 ): String {
     val format =
         NumberFormat.getPercentInstance(ULocale.forLocale(locale)).apply {
             this.maximumFractionDigits = maximumFractionDigits
+            this.minimumFractionDigits = minimumFractionDigits
             roundingMode = BigDecimal.ROUND_HALF_UP
         }
     return withSign(format.format(abs(share)), share, locale)
 }
 
-/** Begun never reads "0%" beside a bar that shows it begun, nor nearly done "100%". */
+/**
+ * A decimal under 10%, so every stage of a long plan moves it. Begun never reads "0%" beside a bar that
+ * shows it begun, nor nearly done "100%".
+ */
 fun formatProgressShare(
     share: Double,
     locale: Locale,
 ): String =
     when {
-        share > 0 && share < WHOLE_PERCENT / 2 -> "<" + formatPercent(WHOLE_PERCENT, locale)
+        share > 0 && share < LEAST_SHARE / 2 -> "<" + formatPercent(LEAST_SHARE, locale, 1)
         share < 1 && share >= 1 - WHOLE_PERCENT / 2 -> ">" + formatPercent(1 - WHOLE_PERCENT, locale)
-        else -> formatPercent(share, locale)
+        else -> formatPercent(share, locale, if (share < WHOLE_FROM) 1 else 0)
     }
 
 /** Each number keeps its unit on its line; a line may break only between hours and minutes. */
@@ -329,4 +334,6 @@ private const val MILLIS_PER_SECOND = 1_000L
 private const val MILLIS_PER_HOUR = 3_600_000L
 private const val MILLIS_PER_DAY = 86_400_000L
 
+private const val LEAST_SHARE = 0.001
 private const val WHOLE_PERCENT = 0.01
+private const val WHOLE_FROM = 0.1

@@ -100,7 +100,6 @@
     "Fewer than 5 students" : {},
     "For next class" : {},
     "From your teacher" : {},
-    "Getting ready…" : {},
     "Hasn’t given “%@”" : {
       "comment" : "[school-need] None of a school's classes began a test its town gave them. The title is the town's own."
     },
@@ -204,9 +203,7 @@
     "To look at" : {
       "comment" : "Only the schools that need something from their town's office."
     },
-    "Try again" : {
-      "comment" : "Opens the day's next step again"
-    },
+    "Try again" : {},
     "Waiting for you" : {},
     "We corrected a question in “%@”, %@" : {
       "localizations" : {

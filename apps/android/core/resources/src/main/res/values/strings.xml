@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name" translatable="false">Zoonk</string>
-    <string name="navigation_today">Today</string>
-    <string name="navigation_plan">Plan</string>
+    <string name="navigation_learn">Learn</string>
+    <!-- [noun] The tab with practice activities. -->
+    <string name="navigation_practice">Practice</string>
+    <string name="navigation_plan">Full plan</string>
     <string name="navigation_buddy">Buddy</string>
     <!-- The item at the end of the bottom bar, after the tabs, that opens search. -->
     <string name="navigation_search">Search</string>
     <!-- For someone not logged in, beside "Pricing" and "Log in": opens the list of every course. -->
     <string name="navigation_courses">Courses</string>
-    <string name="navigation_study">Study</string>
     <string name="navigation_mistakes">Mistakes notebook</string>
     <!-- A place name, like "Mistakes notebook": the page listing the lessons the learner finished or saved, to do them again. -->
     <string name="navigation_lessons">Your lessons</string>
@@ -30,7 +31,49 @@
     <string name="gate_session_ended_title">You’ve been logged out</string>
     <!-- Under "You've been logged out". Their plan is still saved; logging in shows it again. -->
     <string name="gate_session_ended_description">Log in to get back to your plan.</string>
+    <!-- Title on a page that needs an account, for someone studying without one. -->
+    <string name="gate_create_account_title">Create an account to use this page</string>
+    <!-- Under the title: what they had before keeps going once they create an account. -->
+    <string name="gate_create_account_description">Your plan and progress come with you.</string>
     <string name="gate_log_in">Log in</string>
+    <!-- What the plan shows, under its title until it can open. -->
+    <string name="gate_plan_description">What you’ll study until your goal, and what it covers.</string>
+    <!-- Title shown instead of the buddy's page to someone logged out. -->
+    <string name="gate_buddy_title">Your buddy</string>
+    <!-- What the buddy is for, under its title until someone logs in. -->
+    <string name="gate_buddy_description">Your buddy answers your questions and adjusts your plan.</string>
+    <!-- Title shown instead of a chapter of the plan until it can open. -->
+    <string name="gate_chapter_title">Chapter</string>
+    <!-- What a chapter page shows, under its title until it can open. -->
+    <string name="gate_chapter_description">A chapter of your plan, with its lessons and how far you are.</string>
+    <!-- Title shown instead of a unit of a language plan until it can open. -->
+    <string name="gate_unit_title">Unit</string>
+    <!-- What a language unit page shows, under its title until it can open. -->
+    <string name="gate_unit_description">A unit of your language plan, with its lessons and how far you are.</string>
+    <!-- What the exam page shows, under its title until it can open. -->
+    <string name="gate_exam_description">Your exam’s areas, how ready you are for each, and its mock exams.</string>
+    <!-- What mock exams are, under the title of the page that starts one. -->
+    <string name="gate_mock_description">Mock exam, timed like the real one</string>
+    <!-- What the mistakes notebook shows, under its title until it can open. -->
+    <string name="gate_mistakes_description">The questions you got wrong, why, and practice until you get them right.</string>
+    <!-- What Your lessons shows, under its title until it can open. -->
+    <string name="gate_lessons_description">The lessons you finish and save, ready to do again anytime.</string>
+    <!-- What speaking practice is, under its title until it can open. -->
+    <string name="gate_speaking_description">Calls in the language you’re learning, at your level.</string>
+    <!-- What the mind maps page shows, under its title until it can open. -->
+    <string name="gate_mind_maps_description">Mind maps of any topic or your own notes, and of each chapter you study.</string>
+    <!-- What the collection page shows, under its title until someone logs in. -->
+    <string name="gate_collection_description">Glasses for your buddy and a medal each time you beat the Trickster.</string>
+    <!-- What the Focus test is, under its title until it can open. -->
+    <string name="gate_focus_test_description">Quick questions that find where your study time should go</string>
+    <!-- What a placement test is for, under its title until it can open. -->
+    <string name="gate_placement_test_description">Skip lessons you already know</string>
+    <!-- What a language level test is for, under its title until it can open. -->
+    <string name="gate_level_test_description">Find your level and skip what you know</string>
+    <!-- Title of a new goal's setup, shown to someone logged out. -->
+    <string name="gate_setup_title">Your plan</string>
+    <!-- What the setup makes, under its title. -->
+    <string name="gate_setup_description">Your lessons in order, a few at a time.</string>
     <string name="gate_build_plan">Build my plan</string>
     <string name="gate_start_goal_title">Start with a goal</string>
     <string name="gate_start_goal_description">Tell us what you want to learn, and we’ll plan your lessons until you get there.</string>
@@ -99,7 +142,7 @@
     <string name="test_out_skip_unit">Pass the test to skip the rest of this unit.</string>
     <string name="not_found_title">This page isn’t here</string>
     <string name="not_found_description">The link may be old or mistyped.</string>
-    <string name="not_found_go_home">Today</string>
+    <string name="not_found_go_home">Learn</string>
     <!-- TalkBack reads a row's state, then whether it's open: "Studied, Expanded". -->
     <string name="list_row_states">%1$s, %2$s</string>
     <!-- A toast, at most two short lines: a link did nothing because no app on the phone can open web pages. Same meaning as Android's own "No app can perform this action". -->

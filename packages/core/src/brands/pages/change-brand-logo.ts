@@ -1,9 +1,9 @@
 import "server-only";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
-import { type UnusableMark, readMark } from "../../images/read-mark";
 import { uploadImage } from "../../images/upload-image";
 import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
+import { type UnusablePicture, readMark } from "../logo/read-mark";
 import { sitePageTags } from "../sites/get-site";
 
 /** Puts a picture an admin chose in every place the company's mark shows; null goes back to its initials. */
@@ -13,7 +13,7 @@ export async function changeBrandLogo({
 }: {
   image: Uint8Array | null;
   organizationId?: string;
-}): Promise<BrandRefusal | UnusableMark | { status: "saved" }> {
+}): Promise<BrandRefusal | UnusablePicture | { status: "saved" }> {
   const actor = await getBrandActor({ organizationId, role: "admin" });
 
   if (actor.status !== "ready") {

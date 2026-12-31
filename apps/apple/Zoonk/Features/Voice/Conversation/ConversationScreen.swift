@@ -68,6 +68,7 @@ struct ConversationScreen: View {
       }
     }
     .interactiveDismissDisabled(isInCall)
+    .environment(\.lastResult, lastResult)
     .onAppear {
       if case .preview(let source) = source, page == nil, checkpointCall == nil {
         refresh(source)
@@ -77,6 +78,15 @@ struct ConversationScreen: View {
     .onChange(of: covered) { if covered { intent = nil } }
     .onChange(of: voice.cache.session.authenticatedSession) { intent = nil }
     .onDisappear { intent = nil }
+  }
+
+  private var lastResult: LastResult? {
+    page?.value?.speakingTask.flatMap { speakingTask in
+      LastResult(speakingTask.value1) {
+        intent = nil
+        started = $0
+      }
+    }
   }
 
   private func refresh(_ source: CallSource) {
@@ -106,7 +116,8 @@ struct ConversationScreen: View {
         ProgressView().onAppear { started = id }
       } else {
         CallPreview(
-          source: source, title: value.title, topics: value.practiceTopics,
+          source: source, title: value.title, mock: value.mock?.value1,
+          speakingTask: value.speakingTask?.value1,
           intro: value.intro.map { CallIntro($0.value1) }, practice: value.call,
           previewId: value.previewId, plusRequired: value.plusRequired, refresh: refresh,
           start: start
@@ -130,12 +141,11 @@ struct ConversationScreen: View {
       conversation(made.conversationId, checkpointBlockId: blockId)
     case .loaded(.LanguageCheckpointCallIntro(let preview)):
       CallPreview(
-        source: source, title: preview.intro.title, topics: [], intro: CallIntro(preview.intro),
+        source: source, title: preview.intro.title, intro: CallIntro(preview.intro),
         refresh: refresh, start: start)
     case .loaded(.LanguageCheckpointCallPreparing(let preparing)):
       CallPreview(
-        source: source, title: preparing.unitTitle, topics: preparing.topics ?? [],
-        refresh: refresh, start: start)
+        source: source, title: preparing.unitTitle, refresh: refresh, start: start)
     case .loaded(.LanguageCheckpointCallPlusRequired):
       StateMessage {
         CallLock.planned.title
@@ -309,18 +319,14 @@ struct ConversationTitle {
   let conversation: LanguageConversation
 
   var text: Text {
-    if let exam = conversation.mockExam, exam != .unrecognized {
-      return switch exam {
-      case .unrecognized: Text(verbatim: "")
-      case .ielts:
-        Text("IELTS speaking mock", tableName: "Voice")
-      case .toefl:
-        Text("TOEFL speaking mock", tableName: "Voice")
-      }
+    if let name = conversation.mockExam.flatMap({ speakingMockName($0.rawValue) }) {
+      return name
     }
 
     if let examTask = conversation.speakingTask {
-      return Text(examTask.title)
+      return conversation.result == nil
+        ? examTaskTitle(examTask.title, number: examTask.number, of: examTask.taskCount)
+        : Text(examTask.title)
     }
 
     return Text("Practice call", tableName: "Voice", comment: "A practice call's title")

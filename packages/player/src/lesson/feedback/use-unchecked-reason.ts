@@ -1,13 +1,14 @@
 "use client";
 
 import { useExtracted } from "next-intl";
+import { hasWordBank } from "../_utils/lesson-steps";
 import { useLessonPlayerConfig } from "../lesson-player-context";
 import { type LessonStepResult, type PlayableLibraryStep } from "../lesson-player-types";
 
 /**
  * Why an answer wasn't checked: a question checked a few times today, or a screen a fix changed
  * after the learner started, which has no answer to show since they may still see the old screen.
- * A reply shows its right reply alone: the learner just goes on.
+ * A line built from tiles shows the right one alone: the learner just goes on.
  */
 export function useUncheckedReason({
   result,
@@ -23,7 +24,7 @@ export function useUncheckedReason({
     return null;
   }
 
-  if (step.kind === "reply" && result.correctAnswer) {
+  if (hasWordBank(step) && result.correctAnswer) {
     return null;
   }
 

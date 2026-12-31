@@ -66,7 +66,7 @@ export function readFocusTestSummary({ goal }: { goal: TestGoal }): FocusTestSum
 }
 
 /**
- * Today's one suggestion to take the test: until the goal's first set of lessons is finished, the
+ * Learn's one suggestion to take the test: until the goal's first set of lessons is finished, the
  * test is started or the learner dismisses it.
  */
 export function readTodayFocusTest({

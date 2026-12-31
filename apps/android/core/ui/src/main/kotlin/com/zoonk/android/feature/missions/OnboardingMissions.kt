@@ -36,13 +36,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.data.Visit
-import com.zoonk.android.feature.buddy.MissionsRing
 import com.zoonk.android.feature.story.doneBeats
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.VisitOf
-import com.zoonk.android.ui.characters.Buddy
-import com.zoonk.android.ui.characters.BuddyCrop
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.BusyContent
@@ -55,13 +52,12 @@ import com.zoonk.android.ui.components.ListRowChevron
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.PlaceMark
+import com.zoonk.android.ui.components.RowPicture
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.fadingVerticalScroll
 import com.zoonk.android.ui.components.glyphScale
-import com.zoonk.android.ui.components.rowMarkSize
 import com.zoonk.android.ui.scaffold.CloseButton
-import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.OnboardingMission
 import com.zoonk.api.models.OnboardingMissions
@@ -171,7 +167,7 @@ private fun stepIcon(key: String): Int =
         "chapterTest" -> LearnKind.Test.icon
         "languageGoal" -> R.drawable.ic_translate
         "call" -> LearnKind.Conversation.icon
-        "pronunciation" -> R.drawable.ic_mic
+        "pronunciation" -> R.drawable.ic_graphic_eq
         "examGoal" -> R.drawable.ic_school
         "focus" -> R.drawable.ic_my_location
         "mock" -> LearnKind.Mock.icon
@@ -251,9 +247,9 @@ class OnboardingMissionActions(
 )
 
 /**
- * Main's onboarding Missions row on Today: the ring around the buddy's face with the current mission's arcs, "Next:" and
+ * Main's onboarding Missions row on Learn: the ring around the buddy's face with the current mission's arcs, "Next:" and
  * the step, and the mission's count. It opens the missions sheet on the current mission. Once every mission is done or
- * skipped, Today shows [DailyMissionsTomorrow] instead.
+ * skipped, Learn shows [DailyMissionsTomorrow] instead.
  */
 @Composable
 fun OnboardingMissionsRow(
@@ -261,24 +257,19 @@ fun OnboardingMissionsRow(
     buddy: BuddyLook,
     buddyName: String,
     modifier: Modifier = Modifier,
+    besideLessons: Boolean,
     open: () -> Unit,
 ) {
-    val title = stringResource(R.string.today_missions_row)
+    val title = stringResource(R.string.learn_missions_row)
     val current = missions.current ?: return
     ListRow(
         headline = { Text(title) },
         modifier = modifier,
         onClick = open,
-        leadingIsGlyph = false,
-        leading = {
-            val size = rowMarkSize()
-            MissionsRing(current.done.toInt(), current.total.toInt(), Modifier.size(size)) {
-                Buddy(buddy, Modifier.size(size * 0.75f), crop = BuddyCrop.Face)
-            }
-        },
+        leading = { MissionMark(current.done.toInt(), current.total.toInt(), buddy, besideLessons) },
         supporting =
             missions.next?.let { next ->
-                { Text(stringResource(R.string.missions_next, onboardingStepName(next.step.value, buddyName))) }
+                { Text(onboardingStepName(next.step.value, buddyName)) }
             },
         meta = { DoneOfTotal(current.done.toInt(), current.total.toInt()) },
     )
@@ -290,7 +281,7 @@ fun DailyMissionsTomorrow(modifier: Modifier = Modifier) {
     ListRow(
         headline = { Text(stringResource(R.string.missions_daily_tomorrow), color = MaterialTheme.colorScheme.onSurfaceVariant) },
         modifier = modifier,
-        leading = { PlaceMark(R.drawable.ic_event_available) },
+        leading = { RowPicture { PlaceMark(R.drawable.ic_event_available) } },
     )
 }
 
@@ -375,7 +366,7 @@ private fun SkipAllDialog(
 }
 
 @Composable
-private fun title() = stringResource(R.string.today_missions_row)
+private fun title() = stringResource(R.string.learn_missions_row)
 
 @Composable
 private fun MissionsMenu(

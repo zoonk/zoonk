@@ -41,9 +41,9 @@ import com.zoonk.android.ui.theme.zoonkType
 import kotlinx.coroutines.delay
 
 /**
- * Main's finished mission: its ring from Today, closed in violet, with the buddy inside it, the mission's name and "Mission
- * done", then the mission that follows. Arriving, the last arc fills and the buddy cheers; Reduce Motion shows it closed
- * and still. The sound and taps are the lesson end's `mission`.
+ * Main's finished mission: its ring from Learn, closed in violet, with the buddy inside it, "Mission done" and the
+ * mission's name, then the mission that follows. Arriving, the last arc fills and the buddy cheers; Reduce Motion shows it
+ * closed and still. The sound and taps are the lesson end's `mission`.
  */
 @Composable
 internal fun ColumnScope.MissionDoneScreen(
@@ -68,10 +68,10 @@ internal fun ColumnScope.MissionDoneScreen(
             )
         }
     }
-    StageTitle(onboardingMissionName(beat.mission))
+    StageTitle(stringResource(R.string.story_mission_done))
     StageLabel {
         Text(
-            stringResource(R.string.story_mission_done),
+            onboardingMissionName(beat.mission),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.titleMedium,
         )

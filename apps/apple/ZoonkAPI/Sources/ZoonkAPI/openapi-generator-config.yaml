@@ -120,7 +120,7 @@ filter:
     - createStepHint
     - createStudyAnswer
     - createStudyBlockCompletion
-    - createStudySayItAnswer
+    - createStudyScreenAnswer
     - createSubjectQuestion
     - createUpload
     - createUploadToken
@@ -195,6 +195,9 @@ filter:
     - getGoalPlacement
     - getGoalPlan
     - getGoalProgress
+    - getGoalStage
+    - getGoalStages
+    - getPractice
     - getGoalSyllabus
     - getGoalUnderstanding
     - getHowYouLearn
@@ -208,6 +211,7 @@ filter:
     - getLanguageToday
     - getLanguageUnit
     - getLanguageUnits
+    - getLearn
     - getLessonQuestion
     - getLessonQuestionThread
     - getLibraryLesson
@@ -224,6 +228,7 @@ filter:
     - getOwnMindMap
     - getOwnPage
     - getOwnShare
+    - getPageMission
     - getPerson
     - getPersonFollow
     - getPersonProject
@@ -243,7 +248,6 @@ filter:
     - getStudyBlockStory
     - getSubjectQuestionThread
     - getTestOut
-    - getToday
     - getUsernameAvailability
     - getWritingAttempt
     - gradeMockEssays

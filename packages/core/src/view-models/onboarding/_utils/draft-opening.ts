@@ -2,8 +2,13 @@ import "server-only";
 import { type OnboardingDraft, db, matching, tables } from "@zoonk/db";
 import { getContentLocale } from "@zoonk/utils/locale";
 import { getCountryDetails } from "../../../goals/_utils/goal-content-country";
-import { findOpening } from "../../../goals/find-opening";
+import { findOpening, opensOnUnwrittenPlan } from "../../../goals/find-opening";
 import { NO_PLACEMENT } from "../../../goals/instrument-level";
+import { inReaderScript } from "../../../language/reading-script/_utils/in-reader-script";
+import {
+  getReaderScript,
+  loadReadingScripts,
+} from "../../../language/reading-script/_utils/reader-script";
 import { readLearningProfile } from "../../../learner/facts/learning-profile";
 import { readProfileQuestionState } from "../../../learner/facts/profile-questions";
 import { buildInstrumentCourse } from "../../../library/instruments/instrument-course-content";
@@ -14,6 +19,7 @@ import { type DraftOpening } from "../draft-opening-contract";
 import { type GoalUnderstandingView, type UnderstoodGoalView } from "../onboarding-contract";
 import { type OnboardingGuide, toOnboardingGuide } from "../onboarding-guide-contract";
 import { getPathOnboardingSteps, isRequiredStep } from "../onboarding-steps";
+import { readLessonOneHold } from "./lesson-one-hold";
 import { readLevelTestMinutes } from "./level-test-minutes";
 import { countGuideQuestions, getPreparationMinutes } from "./onboarding-guide";
 
@@ -71,17 +77,25 @@ async function readDraftGuide({
   found,
   instrumentLesson,
   userId,
+  waitsForPlan,
 }: {
   details: Record<string, unknown>;
   draft: UnderstoodGoalView["draft"];
   found: Awaited<ReturnType<typeof findOpening>>;
   instrumentLesson: string | null;
   userId: string;
+  waitsForPlan: boolean;
 }): Promise<OnboardingGuide> {
-  const [profile, profileState, earlierGoals] = await Promise.all([
+  const ready = found?.ready === true || instrumentLesson !== null;
+
+  const [profile, profileState, earlierGoals, hold] = await Promise.all([
     findLearningProfileView({ knownProfile: readLearningProfile(userId), userId }),
     readProfileQuestionState(userId),
     db.$count(tables.goals, matching.goals({ kind: { ne: "explain" }, userId })),
+    readLessonOneHold({
+      firstLesson: { id: found?.lesson.id ?? null, status: ready ? "ready" : "writing" },
+      goal: { id: null, kind: draft.kind, organizationId: null, planRevealedAt: null, userId },
+    }),
   ]);
 
   const created = { details, kind: draft.kind, planRevealedAt: null, replacesGoalId: null };
@@ -100,23 +114,34 @@ async function readDraftGuide({
 
   const required = steps.filter((step) => isRequiredStep({ goal, step }));
   const counts = countGuideQuestions({ required, steps });
-  const ready = found?.ready === true || instrumentLesson !== null;
 
   return toOnboardingGuide({
     ...counts,
+    answered: false,
     firstGoal: earlierGoals === 0,
     goalAnswers: [],
     lesson: {
-      preparationMinutes: ready ? null : getPreparationMinutes(draft),
+      hold,
+      preparationMinutes: ready || hold ? null : getPreparationMinutes({ ...draft, waitsForPlan }),
       state: ready ? "ready" : "writing",
       title: found?.lesson.title ?? instrumentLesson,
     },
-    personalized: counts.planQuestions + counts.aboutYouQuestions === 0,
     planRevealed: false,
     questionsLater: false,
     requiredLeft: required.length > 0,
     testMinutes: readLevelTestMinutes({ goal: draft, steps }),
   });
+}
+
+/** The script the card names, which confirming it saves, or else the learner's own. */
+async function readDraftScript(
+  { readingScript, targetLanguage }: UnderstoodGoalView["draft"],
+  userId: string,
+) {
+  return (
+    readingScript ??
+    getReaderScript({ language: targetLanguage ?? null, scripts: await loadReadingScripts(userId) })
+  );
 }
 
 /** Null for a card with several goals, and once the goal exists, whose own setup says it. */
@@ -150,7 +175,7 @@ export async function readDraftOpening({
     ...(start && { courseStart: { chapterId: null }, ...NO_PLACEMENT }),
   };
 
-  const found = await findOpening({
+  const openingGoal = {
     audience: null,
     contentCountry: goal.contentCountry?.code ?? draft.contentCountry ?? null,
     details,
@@ -162,6 +187,13 @@ export async function readDraftOpening({
     targetLanguage: draft.targetLanguage ?? null,
     title: draft.title,
     userId,
+  };
+
+  const stored = await findOpening(openingGoal);
+
+  const found = inReaderScript(stored, {
+    language: draft.targetLanguage ?? null,
+    script: await readDraftScript(draft, userId),
   });
 
   const guide = await readDraftGuide({
@@ -170,6 +202,7 @@ export async function readDraftOpening({
     found,
     instrumentLesson: start?.firstLesson ?? null,
     userId,
+    waitsForPlan: !stored && (await opensOnUnwrittenPlan(openingGoal)),
   });
 
   if (!found?.ready) {

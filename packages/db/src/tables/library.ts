@@ -33,6 +33,8 @@ import { sentences, words } from "./vocabulary";
 export const chapters = pgTable(
   "library_chapters",
   {
+    /** Tries at writing its lessons' covers since the last that worked, claimed before each one pays. */
+    coverAttempts: smallint("cover_attempts").default(0).notNull(),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     description: text().notNull(),
     generatedAt: timestamp("generated_at", { precision: 3 })
@@ -215,6 +217,8 @@ export const lessons = pgTable(
     /** Claim held by the running content generation, so one workflow writes the steps. */
     contentRunId: text("content_run_id"),
     contentStatus: generationStatus("content_status").default("pending").notNull(),
+    /** One line that makes a learner want to open it. Null until it's written: `description` shows. */
+    coverLine: text("cover_line"),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     description: text().notNull(),
     estimatedMinutes: smallint("estimated_minutes").notNull(),
@@ -226,6 +230,8 @@ export const lessons = pgTable(
     /** Oldest first. The next draft is told what held them back; publishing clears them. */
     heldBackDrafts: jsonb("held_back_drafts").default([]).notNull(),
     homeChapterId: uuid("home_chapter_id"),
+    /** The picture on its cover. Null until it's chosen: one its drawing names shows. */
+    iconId: uuid("icon_id"),
     id: uuid()
       .default(sql`uuidv7()`)
       .primaryKey(),
@@ -243,11 +249,18 @@ export const lessons = pgTable(
      */
     ownerId: uuid("owner_id"),
     promptVersion: text("prompt_version").notNull(),
+    /**
+     * The signs a reading lesson teaches, picked before it's written: no other lesson of its script
+     * teaches them.
+     */
+    readingSigns: text("reading_signs").array().notNull().default([]),
     /** They belong to the lesson, not the goal that first asked, so every reuse gets them. */
     relatedQuestions: text("related_questions").array().notNull().default([]),
     runId: text("run_id").notNull(),
     /** Runs that started writing the orders, claimed before each one pays for its model call. */
     sentenceOrdersAttempts: smallint("sentence_orders_attempts").default(0).notNull(),
+    /** The name of a stage that starts with it, where its chapter takes more than one. */
+    setTitle: text("set_title"),
     /** Set when the last allowed draft was held back: nothing writes it again and plans move on. */
     setAsideAt: timestamp("set_aside_at", { precision: 3 }),
     slug: text().notNull(),
@@ -284,6 +297,13 @@ export const lessons = pgTable(
       .onUpdate("cascade")
       .onDelete("set null"),
     foreignKey({
+      columns: [t.iconId],
+      foreignColumns: [lessonIcons.id],
+      name: "library_lessons_icon_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("set null"),
+    foreignKey({
       columns: [t.organizationId],
       foreignColumns: [organizations.id],
       name: "library_lessons_organization_id_fkey",
@@ -299,6 +319,9 @@ export const lessons = pgTable(
       .onDelete("cascade"),
     index("library_lessons_go_further_course_id_idx").on(t.goFurtherCourseId),
     uniqueIndex("library_lessons_home_chapter_id_slug_key").on(t.homeChapterId, t.slug),
+    index("library_lessons_icon_id_idx")
+      .on(t.iconId)
+      .where(sql`(icon_id IS NOT NULL)`),
     uniqueIndex("library_lessons_language_identity_key_key").on(t.language, t.identityKey),
     index("library_lessons_language_level_normalized_title_idx").on(
       t.language,
@@ -806,7 +829,7 @@ export const lessonIcons = pgTable(
     smallUrl: text("small_url"),
     /**
      * `running` while the one lesson that claimed the name draws it, then `completed`, or `failed`
-     * when the model couldn't draw it, so later lessons skip the name.
+     * when every image model refused it, so later lessons skip the name.
      */
     status: generationStatus().notNull(),
     styleVersion: smallint("style_version").notNull(),

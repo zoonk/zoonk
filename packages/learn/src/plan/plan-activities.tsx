@@ -7,7 +7,7 @@ import {
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
-import { PageSectionTitle } from "../_components/page";
+import { PageSection, PageSectionTitle } from "../_components/page";
 import { usePlanScreen } from "./plan-context";
 import { usePlanChange } from "./use-plan-change";
 import { useTappedChoice } from "./use-tapped-choice";
@@ -40,7 +40,7 @@ export function PlanActivities() {
   const skipped = new Set(plan.steering.skippedActivities);
 
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-2">
+    <PageSection aria-labelledby={titleId}>
       <PageSectionTitle id={titleId}>{t("What you practice")}</PageSectionTitle>
 
       <div className="flex flex-wrap gap-2">
@@ -67,6 +67,6 @@ export function PlanActivities() {
           );
         })}
       </div>
-    </section>
+    </PageSection>
   );
 }

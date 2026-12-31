@@ -22,8 +22,6 @@ const excludedModels = [
 const strippedFields: Readonly<Record<string, readonly string[]>> = {
   Account: ["accessToken", "refreshToken", "idToken", "password"],
   AnonymousMockAnswer: ["mockKey", "learnerKey"],
-  // The record somebody published to prove an address was their own.
-  BrandDomain: ["challenge"],
   // Opens a page nobody claimed yet for anyone who holds it.
   BrandSite: ["previewKey"],
   Goal: ["audienceClaimId", "audienceEvidenceHash"],

@@ -10,11 +10,14 @@ export function CountUp({
   className,
   delayMs = 0,
   format = String,
+  from = 0,
   value,
 }: {
   className?: string;
   delayMs?: number;
   format?: (value: number) => string;
+  /** What it was before, which shows until the count starts. */
+  from?: number;
   value: number;
 }) {
   const plays = useCelebration();
@@ -27,7 +30,7 @@ export function CountUp({
     const overlay = digits.current;
     const duration = overlay ? readDuration(overlay, "fill") : 0;
 
-    if (!plays || !wrapper || !overlay || duration === 0 || value === 0) {
+    if (!plays || !wrapper || !overlay || duration === 0 || value === from) {
       return;
     }
 
@@ -42,10 +45,11 @@ export function CountUp({
     let frame = 0;
     let ended = false;
 
-    // Blank until it starts, then never "+0", which reads as a loss: it rounds up from the start.
+    // From nothing it's blank until it starts, then never "+0", which reads as a loss: it rounds up from the start.
     const draw = () => {
       const progress = Math.min(1, clock.effect?.getComputedTiming().progress ?? 1);
-      overlay.dataset.value = progress > 0 ? write(Math.ceil(value * progress)) : "";
+      const count = from + Math.ceil((value - from) * progress);
+      overlay.dataset.value = progress > 0 || from > 0 ? write(count) : "";
 
       if (clock.playState === "running") {
         frame = requestAnimationFrame(draw);
@@ -69,7 +73,7 @@ export function CountUp({
     });
 
     return end;
-  }, [delayMs, plays, value]);
+  }, [delayMs, from, plays, value]);
 
   return (
     <span

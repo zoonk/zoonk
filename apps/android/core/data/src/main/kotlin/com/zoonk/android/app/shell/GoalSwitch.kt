@@ -10,7 +10,7 @@ import java.util.UUID
 
 /**
  * The goal the learner switched to, until the tabs show it: they still show the previous goal
- * meanwhile, and a tap on Today's Start would open that goal's session.
+ * meanwhile, and a tap on Learn's Start would open that goal's session.
  */
 class GoalSwitch(
     private val ready: suspend () -> Unit = {},

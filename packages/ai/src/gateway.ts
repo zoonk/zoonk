@@ -7,7 +7,7 @@ import { passAiExit, withAiLock } from "./_utils/ai-exit";
 import { isTestEnvironment } from "./_utils/is-test-environment";
 import { isAiSpendDisabled } from "./_utils/no-ai-spend";
 import { answerCallMiddleware, holdCallMiddleware } from "./batch-turn";
-import { noPromptTrainingImageMiddleware, noPromptTrainingMiddleware } from "./data-protection";
+import { noPromptTrainingMiddleware } from "./data-protection";
 import { isLocalRun, withLocalGateway } from "./local-spend/local-gateway";
 import { localTierMiddleware } from "./local-spend/local-tier";
 import { promptCacheMiddleware } from "./prompt-cache";
@@ -50,7 +50,6 @@ export const zoonkGateway = createGateway({
  * `NO_PROMPT_TRAINING` themselves.
  */
 export const zoonkDefaultProvider = wrapProvider({
-  imageModelMiddleware: noPromptTrainingImageMiddleware,
   languageModelMiddleware: [
     noPromptTrainingMiddleware,
     promptCacheMiddleware,

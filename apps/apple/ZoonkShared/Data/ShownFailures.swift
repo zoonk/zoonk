@@ -28,7 +28,7 @@ struct ShownFailureReport: Equatable, Sendable {
 /// refused without reporting it. One issue per kind and screen, as main's are, and nothing while the
 /// device is offline. Release builds send it (`ErrorReporting.start()`); elsewhere it goes nowhere.
 struct ShownFailures: Equatable {
-  var screen = FailureScreen.today
+  var screen = FailureScreen.first
   var isOnline: @MainActor @Sendable () -> Bool = { true }
   var failedRequests: @Sendable () -> [FailedRequest] = { [] }
   var send: @MainActor (ShownFailureReport) -> Void = { _ in }

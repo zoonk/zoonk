@@ -4,6 +4,7 @@
     <string name="school_talk_title">Need to talk?</string>
     <!-- The same words for a lesson that doesn't exist and one that isn't this student's. -->
     <string name="school_study_lesson_gone">This lesson isn’t here</string>
+    <string name="school_study_lesson_not_opened">We couldn’t open this lesson</string>
     <!-- Under a mark for each answer, at the end of a lesson or a practice. -->
     <plurals name="school_study_right">
         <item quantity="one">%1$d right answer</item>

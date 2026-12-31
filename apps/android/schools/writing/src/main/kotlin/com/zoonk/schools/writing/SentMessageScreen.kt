@@ -187,7 +187,6 @@ private fun Family(
         headline = { Text(formatList(family.children, currentLocale())) },
         onClick = onOpen,
         leading = { Face(family.initials) },
-        leadingIsGlyph = false,
         supporting = { Text(family.name) },
         footer = if (papers.isEmpty()) null else ({ TheirFiles(app, family.deliveryId, papers, Modifier.padding(start = wordsStart)) }),
         meta =

@@ -85,6 +85,7 @@ function ReadingActions({
     return (
       <div className="flex w-full flex-col gap-3 lg:flex-row lg:items-center lg:gap-6">
         <LevelTrack live={step === "reading"} readLevel={readLevel} />
+        {/* oxlint-disable-next-line zoonk/main-action-in-bar -- `TaskFrame` draws this in its bar. */}
         <EnterButton busy={step === "ending"} className="w-full lg:w-auto" onClick={stop}>
           <SquareIcon aria-hidden="true" className="fill-current" />
           <TaskActionLabel>

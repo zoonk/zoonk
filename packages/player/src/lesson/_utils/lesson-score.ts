@@ -11,7 +11,9 @@ export function countLessonAnswers(state: LessonPlayerState) {
   const segments = getSegments(state);
 
   const answered = segments.flatMap((segment, index) => {
-    if (segment !== "right" && !MISSED.has(segment)) {
+    const isOpener = state.openerIds.includes(state.queue[index] ?? "");
+
+    if (isOpener || (segment !== "right" && !MISSED.has(segment))) {
       return [];
     }
 

@@ -24,8 +24,12 @@ function listPageRoutes(): RegExp[] {
     });
 }
 
+/** Redirects in `next.config.ts` to pages that moved. */
+const MOVED: Readonly<Record<string, string>> = { "/today": "/learn" };
+
 function toRoute(href: string): string {
-  return href.split("?")[0] ?? href;
+  const route = href.split("?")[0] ?? href;
+  return MOVED[route] ?? route;
 }
 
 describe("the pages the buddy links", () => {

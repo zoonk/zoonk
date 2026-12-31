@@ -53,7 +53,7 @@ async function dueLearner() {
   });
 
   const [plan, lesson] = await Promise.all([
-    planFixture({ goalId: goal.id, inputsKey: "stages:test" }),
+    planFixture({ goalId: goal.id, inputsKey: "stages:2:test" }),
     libraryLessonFixture({ contentStatus: "completed", title: "Ordering coffee" }),
     learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
     db
@@ -144,7 +144,7 @@ describe(studyReminderWorkflow, () => {
     vi.restoreAllMocks();
   });
 
-  it("emails and pushes the day's reminder once, opening Today on the goal with work", async () => {
+  it("emails and pushes the day's reminder once, opening Learn on the goal with work", async () => {
     const { fid, goal, user } = await dueLearner();
     const fetch = fakeProviders(() => Response.json({ name: "projects/zoonk-test/messages/1" }));
 
@@ -176,7 +176,7 @@ describe(studyReminderWorkflow, () => {
         ),
         "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
       },
-      htmlBody: expect.stringContaining(`/today?goal=${goal.id}`),
+      htmlBody: expect.stringContaining(`/learn?goal=${goal.id}`),
       sender: "reminders",
       textBody: expect.stringMatching(
         /You get this because you turned on study reminders in Zoonk\.[\s\S]*Change reminder settings: \S+\/settings\/reminders/u,

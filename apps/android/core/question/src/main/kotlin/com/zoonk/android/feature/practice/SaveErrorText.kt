@@ -19,27 +19,30 @@ import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.components.statusLink
 import com.zoonk.android.ui.format.spaceAfterSentence
 
-/** [onRetry] sends the same answer again: the only way to resend an "I don't know" or a time-up answer. */
+/**
+ * [onRetry] sends the same answer again: the only way to resend an "I don't know" or a time-up answer. [firstFailureMessage] is
+ * null when the title over it already says so.
+ */
 @Composable
 fun SaveErrorText(
     failures: Int,
     onRetry: (() -> Unit)? = null,
     /** Null where nobody takes reports. */
     onReport: (() -> Unit)?,
-    firstFailureMessage: String = stringResource(R.string.player_not_saved),
+    firstFailureMessage: String? = stringResource(R.string.player_not_saved),
     onReconnect: (() -> Unit)? = onRetry,
     retryLabel: String = stringResource(R.string.practice_try_again),
     liveRegion: LiveRegionMode = LiveRegionMode.Polite,
     textStyle: TextStyle = MaterialTheme.typography.bodyMedium,
 ) {
     val offline = rememberOffline(onReconnect)
+    val message =
+        when {
+            offline -> stringResource(R.string.generation_connection_lost)
+            failures > 1 -> stringResource(R.string.practice_save_error_repeat)
+            else -> firstFailureMessage
+        } ?: return
     Column {
-        val message =
-            when {
-                offline -> stringResource(R.string.generation_connection_lost)
-                failures > 1 -> stringResource(R.string.practice_save_error_repeat)
-                else -> firstFailureMessage
-            }
         Text(
             text =
                 buildAnnotatedString {

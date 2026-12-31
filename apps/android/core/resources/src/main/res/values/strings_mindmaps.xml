@@ -176,8 +176,6 @@
     <string name="mindmaps_to_keep_it">to keep it.</string>
     <!-- After the link “Create a free account”, when a visitor without one asks for another new mind map. -->
     <string name="mindmaps_to_make_more">to make more maps.</string>
-    <!-- Under “We haven't drawn this one yet”, when the learner has used their mind maps; the Subscribe button follows. -->
-    <string name="mindmaps_used_up">You’ve used your mind maps. Subscribe to make this one now.</string>
     <!-- Under “We haven't drawn this one yet”, when a visitor without an account has made all the mind maps they can. -->
     <string name="mindmaps_used_up_guest">You’ve made all the maps you can without an account.</string>
     <!-- Heading over maps already made on topics close to what the learner asked for, which they can open now while theirs can't be made. -->

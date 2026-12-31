@@ -8,31 +8,32 @@ import { readNext } from "../stops/_test-utils/play-stop";
 import { getChallenge } from "./get-challenge";
 import { startChallenge } from "./start-challenge";
 
-async function reachedUnitCall({ plus = false } = {}) {
+async function reachedCall({ plus = false } = {}) {
   freezeClock(PATH_NOW);
 
   const fixture = await pathGoalFixture({
     chapters: [
-      { lessons: 2, title: "At the café" },
-      { lessons: 2, title: "At the station" },
+      { lessons: 6, title: "At the café" },
+      { lessons: 2, title: "At the market" },
+      { lessons: 6, title: "At the station" },
     ],
     goal: { kind: "language", targetLanguage: "es" },
   });
 
   const { items, user } = fixture;
 
-  await settleItems({ ids: items.slice(0, 2).map(({ id }) => id) });
+  await settleItems({ ids: items.slice(0, 8).map(({ id }) => id) });
 
   if (plus) {
     await subscriptionFixture({ referenceId: user.id });
   }
 
-  return { ...fixture, call: pick(items, 2) };
+  return { ...fixture, call: pick(items, 8) };
 }
 
-describe("a language unit's call, opened by its plan item", () => {
+describe("a language's call, opened by its plan item", () => {
   it("needs Plus, and doesn't hold up a learner without it", async () => {
-    const { call, goal, user } = await reachedUnitCall();
+    const { call, goal, user } = await reachedCall();
 
     await expect(getChallenge({ planItemId: call.id })).resolves.toMatchObject({
       challenge: {
@@ -64,7 +65,7 @@ describe("a language unit's call, opened by its plan item", () => {
   });
 
   it("starts for a learner with Plus", async () => {
-    const { call } = await reachedUnitCall({ plus: true });
+    const { call } = await reachedCall({ plus: true });
 
     await expect(getChallenge({ planItemId: call.id })).resolves.toMatchObject({
       challenge: { call: { targetLanguage: "es" }, locked: false, questions: 0 },

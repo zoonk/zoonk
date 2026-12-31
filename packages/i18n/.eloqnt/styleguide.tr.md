@@ -63,7 +63,7 @@
 - “Zoonk for Brands” (our service for companies): “Şirketler için Zoonk”; beside the logo, “for brands”: “şirketler için”
 - “claim” (a company's page, by proving the website is theirs): “sahiplenmek”; “take down” (a page): “kaldırmak”
 - “owner” / “admin” (of a company's page): “sahip” / “yönetici”
-- On a company's bill, “finished lesson”: “tamamlanan ders”; “AI usage”: “yapay zekâ kullanımı”; “billing month”: “fatura dönemi”
+- On a company's bill, “completed lesson”: “tamamlanan ders”; “AI usage”: “yapay zekâ kullanımı”; “billing month”: “fatura dönemi”
 - On a company's page and dashboard, “monthly limit”: “aylık sınır”; “dashboard”: “panel”; “job”: “iş ilanı”; “applicant”: “aday”; “publish”: “yayımlamak”
 
 ## Feature names and states

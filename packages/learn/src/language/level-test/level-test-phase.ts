@@ -67,7 +67,7 @@ export type LevelTestPhase =
 
 /**
  * Where a read of the test leaves the learner: an open test goes on at its next question. A
- * finished one shows its result. A Plan visit keeps the offer for an explicit retake.
+ * finished one shows its result. A visit from Full plan keeps the offer for an explicit retake.
  */
 export function toOpenedLevelTestPhase({
   surface,

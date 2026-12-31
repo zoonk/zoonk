@@ -30,6 +30,10 @@ const MAX_TOPIC_LENGTH = 80;
 export type GoalTutorPlanChangeEffect = {
   /** How many more or fewer lessons the plan has with the change; absent when it stays the same. */
   lessonCount?: { count: number; kind: "fewer" | "more" };
+  /**
+   * For chapters the change moves: what comes next, what comes later than it did and what leaves.
+   */
+  chapters?: { next: string[]; out: string[]; waiting: string[] };
   /** The topics the change brings in or takes out. */
   topics: string[];
 } | null;

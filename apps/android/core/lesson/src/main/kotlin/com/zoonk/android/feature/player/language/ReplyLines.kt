@@ -76,6 +76,12 @@ internal fun LessonPlayerState.replyLines(
     return lines
 }
 
+/** Tiles placed in an order of the learner's own read as each tile does, or not at all. */
+private fun List<WordBankOption>.readTiles(words: List<String>): String? {
+    val readings = words.map { word -> firstOrNull { it.word == word }?.romanization }
+    return readings.filterNotNull().takeIf { it.isNotEmpty() && it.size == words.size }?.joinToString(" ")
+}
+
 private fun LessonPlayerState.sentLine(
     step: LessonStep,
     model: ReplyLine,
@@ -90,5 +96,5 @@ private fun LessonPlayerState.sentLine(
         accepted ?: words.joinToString(sentence.separator) { word ->
             reply.wordBankOptions.firstOrNull { it.word == word }?.tileWord ?: word
         }
-    return model.copy(text = text, romanization = null, translation = null)
+    return model.copy(text = text, romanization = reply.wordBankOptions.readTiles(words), translation = null)
 }

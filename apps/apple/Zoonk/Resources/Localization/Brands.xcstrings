@@ -254,7 +254,7 @@
       "comment" : "What’s new in the product."
     },
     "Verified" : {
-      "comment" : "The check beside a company that proved it owns its page."
+      "comment" : "The check beside a company or a person whose page is verified."
     },
     "What do you want to do?" : {
       "comment" : "Search courses or ask for a plan."

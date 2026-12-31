@@ -2,6 +2,9 @@ import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { instrumentIdentityKey } from "./contract";
 import { type InstrumentId } from "./play-contract";
 
+/** A path starts from nothing, and every row of it is a beginner's. */
+export const INSTRUMENT_LEVEL = "beginner" as const;
+
 type SavedRow = { id: string; identityKey: string; promptVersion: string };
 
 /** Creates the rows a language doesn't have yet in one statement and rewrites the ones it has. */

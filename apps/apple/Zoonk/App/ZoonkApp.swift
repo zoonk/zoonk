@@ -14,6 +14,9 @@ struct ZoonkApp: App {
   #endif
 
   init() {
+    #if targetEnvironment(simulator) || targetEnvironment(macCatalyst)
+      limitStackToPhone()
+    #endif
     shownFailures = ErrorReporting.start()
 
     // On its light capsule the system draws the current page white and the others gray, so the
@@ -35,7 +38,7 @@ struct ZoonkApp: App {
 
   var body: some Scene {
     WindowGroup {
-      AppWindow(today: dependencies.todayStore)
+      AppWindow(home: dependencies.learnStore)
         #if DEBUG
           .modifier(UITestFixtureFailureCover(failure: uiTestFixtureFailure))
         #endif
@@ -55,6 +58,7 @@ struct ZoonkApp: App {
         .followsKeyboard()
         .environment(\.locale, .appLanguage)
         .measuresWindow()
+        .keepsPageColor()
     }
     .commands {
       ShortcutCommands()
@@ -73,8 +77,8 @@ private struct AppWindow: View {
   @SceneStorage(OpenTest.key) private var openTest: URL?
   @State private var restoresTest = true
 
-  init(today: TodayStore) {
-    _router = State(initialValue: AppRouter(openBlock: AppRouter.openingTodayBlocks(today: today)))
+  init(home: LearnStore) {
+    _router = State(initialValue: AppRouter(openBlock: AppRouter.openingStudyBlocks(home: home)))
   }
 
   var body: some View {

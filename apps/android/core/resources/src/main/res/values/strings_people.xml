@@ -8,6 +8,8 @@
     <string name="people_headline">%1$s at %2$s</string>
     <!-- A tab on somebody's page: where they worked and studied. -->
     <string name="people_tab_experience">Experience</string>
+    <!-- On somebody's page, over the schools and courses, under their jobs. -->
+    <string name="people_education">Education</string>
     <!-- A tab on somebody's page: the work they made. -->
     <string name="people_tab_projects">Projects</string>
     <!-- A tab on somebody's page: what they can do. -->
@@ -143,8 +145,6 @@
     <string name="people_add_job">Add your work</string>
     <!-- Over the fields of a school or course, on one's own page. -->
     <string name="people_add_school">Add a school</string>
-    <!-- On one's own page, under the jobs and schools that are there. -->
-    <string name="people_add_job_or_school">Add a job or school</string>
     <!-- Adds something somebody made to their page. -->
     <string name="people_add_project">Add a project</string>
     <!-- Adds something somebody can do. -->

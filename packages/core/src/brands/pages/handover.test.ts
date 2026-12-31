@@ -43,7 +43,7 @@ import {
 } from "../billing/handle-company-event";
 import { placeHolds } from "../billing/holds";
 import { publishBrandChanges } from "../changes/publish-brand-changes";
-import { listBrands } from "../directory/list-brands";
+import { listPublicBrands } from "../directory/list-brands";
 import { listDueDocuments } from "../documents/document-reading";
 import { listSharedCompanies, stopSharingWithCompany } from "../following/company-sharing";
 import { follow, getFollow, unfollow } from "../following/follow";
@@ -892,7 +892,7 @@ describe("a page given to someone else", () => {
     await signInAs(owner);
 
     const [brands, mine, flagged, billed, due, found, listed, pages] = await Promise.all([
-      listBrands({ language: "en" }),
+      listPublicBrands({ language: "en" }),
       getMyCompanies(),
       prepareFlaggedContent({ flagIds: [flag.id] }),
       listBilledCompanies(),

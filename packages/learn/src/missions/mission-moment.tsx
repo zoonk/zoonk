@@ -13,7 +13,7 @@ const MOMENT_CLASS =
   "border-brain/25 bg-brain/5 dark:bg-brain/10 contrast-more:bg-card flex w-full flex-col rounded-xl border p-4";
 
 /**
- * Says the missions moved, with the day's as a track; the list itself stays on Today and the buddy's
+ * Says the missions moved, with the day's as a track; the list itself stays on Learn and the buddy's
  * page, where each mission opens.
  */
 export function MissionMoment({

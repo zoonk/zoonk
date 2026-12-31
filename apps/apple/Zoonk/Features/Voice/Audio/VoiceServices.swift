@@ -159,15 +159,19 @@ extension VoiceServices {
     stepId: String,
     studySessionId: String?,
     recording: VoiceRecording,
+    openedRunId: String? = nil,
+    usedHelp: Bool? = nil,
     mistake: SpokenMistakeTarget? = nil,
-    sayItBlockId: String? = nil
+    blockId: String? = nil,
+    onNotFound: (@MainActor () -> Void)? = nil
   ) async -> GradeOutcome<Components.Schemas.SpokenAnswerGrade> {
     await grade(
-      invalidating: [.learnerModel, .userProgress, .userSession], onNotFound: mistake?.onStale
+      invalidating: [.learnerModel, .userProgress, .userSession],
+      onNotFound: mistake?.onStale ?? onNotFound
     ) { [api] token in
       try await api.answerSpokenStep(
         stepId: stepId, studySessionId: studySessionId, recording: recording, token: token,
-        mistake: mistake, sayItBlockId: sayItBlockId)
+        openedRunId: openedRunId, usedHelp: usedHelp, mistake: mistake, blockId: blockId)
     }
   }
 }

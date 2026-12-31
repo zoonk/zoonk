@@ -5,7 +5,8 @@ import XCTest
 
 final class LearnerSummaryUITestFixtureTests: XCTestCase {
   func testTheUITestSummaryDecodesWithTheGeneratedAPIContract() throws {
-    _ = try JSONDecoder().decode(
+    let summary = try JSONDecoder().decode(
       Components.Schemas.LearnerSummary.self, from: Data(learnerSummaryUITestJSON.utf8))
+    XCTAssertEqual(makeLearnerSummary(summary).activeGoalID, summary.activeGoalId)
   }
 }

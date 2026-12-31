@@ -48,6 +48,7 @@ export function StuckGroup({
         </p>
       </div>
       {may.giveWork && (
+        // oxlint-disable-next-line zoonk/main-action-in-bar -- One card of the page.
         <EnterLink
           className="shrink-0"
           href={getPath({ classId, classSubjectId, personIds, skillId })}
@@ -59,6 +60,7 @@ export function StuckGroup({
       )}
       {/* Whoever stands in for their teacher gives nothing to take home, and can ask it again in class. */}
       {!may.giveWork && may.askRoom && (
+        // oxlint-disable-next-line zoonk/main-action-in-bar -- One card of the page.
         <EnterLink
           className="shrink-0"
           href={getAskPath({ classId, skillId, subjectId: classSubjectId })}

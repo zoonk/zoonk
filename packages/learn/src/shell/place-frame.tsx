@@ -7,7 +7,13 @@ import {
 } from "@zoonk/ui/components/sidebar";
 import { SidebarToggle } from "@zoonk/ui/components/sidebar-toggle";
 import { useExtracted } from "next-intl";
-import { LearnShell, LearnShellContent, LearnShellMain, LearnSkipLink } from "./learn-shell";
+import {
+  LearnShell,
+  LearnShellAround,
+  LearnShellContent,
+  LearnShellMain,
+  LearnSkipLink,
+} from "./learn-shell";
 
 /**
  * The learner's frame for an app whose people work in places: the same sidebar, bars and tabs, with
@@ -39,29 +45,31 @@ export function PlaceFrame({
 
   return (
     <LearnShell className="overflow-x-clip">
-      <LearnSkipLink>{t("Skip to content")}</LearnSkipLink>
-      <Sidebar aria-label={t("Sidebar")} className="gap-4">
-        <SidebarHeader className="gap-4">
-          <SidebarHeaderRow className="min-h-11">
-            {identity}
-            <SidebarToggle
-              collapseLabel={t("Collapse sidebar")}
-              expandLabel={t("Expand sidebar")}
-            />
-          </SidebarHeaderRow>
-          {search}
-        </SidebarHeader>
-        <SidebarBody className="gap-4">{navigation}</SidebarBody>
-        <SidebarFooter>
-          {foot}
-          {account}
-        </SidebarFooter>
-      </Sidebar>
+      <LearnShellAround>
+        <LearnSkipLink>{t("Skip to content")}</LearnSkipLink>
+        <Sidebar aria-label={t("Sidebar")} className="gap-4">
+          <SidebarHeader className="gap-4">
+            <SidebarHeaderRow className="min-h-11">
+              {identity}
+              <SidebarToggle
+                collapseLabel={t("Collapse sidebar")}
+                expandLabel={t("Expand sidebar")}
+              />
+            </SidebarHeaderRow>
+            {search}
+          </SidebarHeader>
+          <SidebarBody className="gap-4">{navigation}</SidebarBody>
+          <SidebarFooter>
+            {foot}
+            {account}
+          </SidebarFooter>
+        </Sidebar>
+      </LearnShellAround>
 
       <LearnShellContent>
-        {bar}
+        {bar && <LearnShellAround>{bar}</LearnShellAround>}
         <LearnShellMain>{children}</LearnShellMain>
-        {tabs}
+        <LearnShellAround>{tabs}</LearnShellAround>
       </LearnShellContent>
     </LearnShell>
   );

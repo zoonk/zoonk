@@ -28,7 +28,6 @@ import com.zoonk.android.data.TrackShown
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.engine.score
-import com.zoonk.android.feature.player.steps.LessonMessage
 import com.zoonk.android.feature.player.steps.count
 import com.zoonk.android.feature.story.momentBuddy
 import com.zoonk.android.feature.subscription.LessonAllowance
@@ -48,6 +47,7 @@ import com.zoonk.android.ui.components.MomentReadouts
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedCard
 import com.zoonk.android.ui.components.StepTitle
+import com.zoonk.android.ui.components.StopMessage
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.freeLessonReady
@@ -66,7 +66,7 @@ private fun AccessLayout(
     title: String,
     description: String?,
 ) {
-    LessonColumnBeforeFold { LessonMessage(icon, title, description) }
+    LessonColumnBeforeFold { StopMessage(icon, title, description) }
 }
 
 /** A refused run never dead-ends: each refusal says why here, and [lessonAccessBar] holds its way on (main's `LessonAccessScreen`). */
@@ -94,14 +94,6 @@ fun LessonAccessScreen(
                 stringResource(R.string.player_not_found_description),
             )
         }
-
-        LessonRefusal.Failed -> {
-            AccessLayout(
-                R.drawable.ic_error,
-                stringResource(R.string.player_start_failed_title),
-                stringResource(R.string.player_start_failed_description),
-            )
-        }
     }
 }
 
@@ -115,11 +107,7 @@ fun lessonAccessBar(
         when (refusal) {
             // ✕ already leaves, so a lesson that isn't there offers the way on.
             LessonRefusal.NotFound -> {
-                R.string.not_found_go_home to { exits.replace(AppRoute.Today) }
-            }
-
-            LessonRefusal.Failed -> {
-                R.string.player_try_again to onRetry
+                R.string.not_found_go_home to { exits.replace(AppRoute.Learn) }
             }
 
             is LessonRefusal.Limited -> {

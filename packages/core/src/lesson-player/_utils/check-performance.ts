@@ -34,6 +34,21 @@ type Submission = Pick<
   "attemptId" | "organizationId" | "receivedAt" | "row" | "run" | "userId"
 > & { input: LessonStepCheckInput; step: PlayableLibraryStep; isRecorded: boolean };
 
+export function needsPerformanceCheck(
+  input: LessonStepCheckInput,
+  { completed, step }: { completed: unknown; step: PlayableLibraryStep },
+) {
+  return (
+    !completed &&
+    Boolean(
+      input.practiceAction ||
+      input.recording ||
+      (step.kind === "activity" &&
+        (step.content.template === "speak" || step.content.template === "sketch")),
+    )
+  );
+}
+
 function pending(practiceStatus: LessonStepCheckResult["practiceStatus"]): LessonStepCheckOutcome {
   return {
     result: { ...toCheckResult({ savedMistake: false, verdict: NOT_CHECKED }), practiceStatus },

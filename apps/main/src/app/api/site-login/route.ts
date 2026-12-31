@@ -19,7 +19,7 @@ async function finish(
   const hostname = params.get("host") ?? "";
   const state = params.get("state");
   const challenge = params.get("challenge");
-  const consent = await getSiteConsent(hostname);
+  const consent = await getSiteConsent(hostname, params.get("user"));
 
   if (!consent) {
     return new Response(null, { status: 404 });
@@ -29,6 +29,10 @@ async function finish(
     return go(
       `/login?next=${encodeURIComponent(request.nextUrl.pathname + request.nextUrl.search)}`,
     );
+  }
+
+  if (consent.status === "otherAccount") {
+    return go(`/continue${request.nextUrl.search}`);
   }
 
   if (consent.site.subscribed && !consent.consented && !confirmation) {
@@ -42,7 +46,7 @@ async function finish(
     return new Response(null, { status: 403 });
   }
 
-  const next = getSafeAppRelativePath(params.get("next")) ?? "/today";
+  const next = getSafeAppRelativePath(params.get("next")) ?? "/learn";
 
   if (result.code && state) {
     const callback = new URL("/auth/callback", `https://${consent.site.hostname}`);

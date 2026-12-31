@@ -17,7 +17,7 @@ import {
 } from "../media-schema";
 import { drawnLessonProblem } from "./drawn-lesson-problem";
 import { type FixScope, toWriter } from "./fix-scope";
-import { changesLessonOutline, changesLessonPlan, lessonProblem } from "./lesson-problem";
+import { findLessonPart, lessonProblem } from "./lesson-problem";
 import { changesLearnerLesson } from "./lesson-version-effect";
 import { findLessonsShowing, lessonsUpdatedEffect } from "./lessons-showing";
 import {
@@ -252,8 +252,7 @@ async function unitProblem(
       ? null
       : await lessonProblem(db, {
           lessonId: unit.id,
-          outline: changesLessonOutline(changes),
-          plan: changesLessonPlan(changes),
+          part: findLessonPart(changes),
           scope,
           whole: changes.some((change) => change.op === "setScreens"),
         })) ??

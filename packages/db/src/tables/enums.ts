@@ -223,6 +223,7 @@ export const followUpKind = namedEnum("FollowUpKind", FollowUpKind, {
   findRoleBrands: "find_role_brands",
   gradeMockEssays: "grade_mock_essays",
   judgeGoalAudience: "judge_goal_audience",
+  keepGooglePhoto: "keep_google_photo",
   makeChapterMindMap: "make_chapter_mind_map",
   makeMindMap: "make_mind_map",
   placeExamSkills: "place_exam_skills",

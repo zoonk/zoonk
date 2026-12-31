@@ -55,9 +55,9 @@ type LanguagePlanTestProps = {
   host: LevelTestHost;
   /** Where the test stood when the page was rendered, so a tap shows it at once. */
   initial?: LanguageLevelTestView | null;
-  /** Leaves the test: onboarding goes on with setup, the Plan is read again. False when it didn't. */
+  /** Leaves the test: onboarding goes on with setup, Full plan is read again. False when it didn't. */
   onLeave: () => Promise<boolean>;
-  /** Opens a lesson from a result on the Plan. */
+  /** Opens a lesson from a result on Full plan. */
   onStartLesson?: (lessonId: string) => Promise<boolean>;
   /** Opens a level's test-out on its own screen; false when it couldn't start. */
   onStartTestOut?: (level: string) => Promise<boolean>;

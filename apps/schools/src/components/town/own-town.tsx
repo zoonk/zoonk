@@ -133,6 +133,7 @@ function TownAsk({
         <p className="text-sm">{t("You keep paying by card until you stop it in your plan.")}</p>
       )}
       <div className="flex gap-2">
+        {/* oxlint-disable-next-line zoonk/main-action-in-bar -- One of two answers to a question, a section of the page. */}
         <Button busy={pending} onClick={() => answer(true)} size="xl" type="button">
           {t({
             description: "[pass-option] Yes, this school is one of the town's.",

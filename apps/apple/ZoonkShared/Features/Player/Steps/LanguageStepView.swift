@@ -47,6 +47,7 @@ struct LessonAudioButton: View {
     case inline
   }
 
+  @Environment(\.isEnabled) private var isEnabled
   @Environment(\.lessonAudio) private var audio
   @Environment(LessonPromptAudio.self) private var prompt
 
@@ -101,12 +102,12 @@ struct LessonAudioButton: View {
         button
           .buttonStyle(.outline.icon)
           .controlSize(.large)
-          .shortcut(.audio, perform: toggle)
+          .shortcut(.audio, isEnabled: isEnabled, perform: toggle)
           .containerValue(\.isBarReplay, true)
       case .inline where takesKey:
         button
           .buttonStyle(.borderless)
-          .shortcut(.audio, perform: toggle)
+          .shortcut(.audio, isEnabled: isEnabled, perform: toggle)
       case .inline:
         button
           .buttonStyle(.borderless)
@@ -116,6 +117,8 @@ struct LessonAudioButton: View {
 
   /// A button's hit region is its label's shape, so the sizes go on the label.
   private struct Fit: ViewModifier {
+    @Environment(\.isEnabled) private var isEnabled
+
     let style: Style
     let isPlaying: Bool
 
@@ -127,6 +130,7 @@ struct LessonAudioButton: View {
         content
           .imageScale(.large)
           .foregroundStyle(isPlaying ? Color(.foreground) : .mutedForeground)
+          .opacity(isEnabled ? 1 : 0.5)
           .frame(minWidth: 44, minHeight: 44)
           .contentShape(.rect)
       }
@@ -134,8 +138,8 @@ struct LessonAudioButton: View {
   }
 }
 
-/// Play and "Play slowly" right after a word or a letter read aloud.
-private struct LessonInlineAudio: View {
+/// Play and "Play slowly" right after a word, a letter or a line read aloud.
+struct LessonInlineAudio: View {
   let url: URL?
 
   var body: some View {
@@ -200,15 +204,16 @@ final class LessonPromptAudio {
   @ObservationIgnored private var task: Task<Void, Never>?
 
   /// The screen in view, or the prompt it shows, changed: the last prompt stops and this one plays
-  /// once, on its own.
-  func enter(prompt: URL?, audio: LessonAudio) {
+  /// once, on its own. `line`: one to say, heard before it's said; once it's judged (`isSaid`), only
+  /// when the learner asks.
+  func enter(prompt: URL?, line: URL? = nil, isSaid: Bool = false, audio: LessonAudio) {
     stop(audio: audio)
-    self.prompt = prompt
+    self.prompt = prompt ?? line
     counted = CountedTouches()
     failed = nil
     followed = nil
 
-    if let prompt {
+    if let prompt = self.prompt, !isSaid {
       play(prompt, audio: audio, autoplay: true)
     }
   }
@@ -305,8 +310,9 @@ private struct VocabularyView: View {
         // Main names the step only for a screen reader, as its region's name.
         VStack(alignment: .leading, spacing: 4) {
           AccessibilityStack(spacing: 8) {
-            Text(word.word)
+            Text(word.word.keepingWordsWhole)
               .typeStyle(.heroTitle)
+              .accessibilityLabel(Text(verbatim: word.word))
             LessonInlineAudio(url: exercise.promptAudio)
           }
           if let romanization = word.romanization {
@@ -381,21 +387,22 @@ struct LessonWordHints: View {
 }
 
 private struct AlphabetView: View {
+  @Environment(\.horizontalSizeClass) private var widthClass
+
   let exercise: LanguageExercise
 
   private var content: LanguageExercise.Content { exercise.content }
 
   var body: some View {
-    Chip(
-      Text(
-        "Alphabet", tableName: "Player",
-        comment: "[alphabet-step] A lesson step that teaches one letter of an alphabet."))
-
-    HStack(alignment: .center, spacing: 16) {
-      Text(content.symbol ?? "")
-        .typeStyle(.letterReadout)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility5)
-      AccessibilityStack(spacing: 8) {
+    // Main names the step only for a screen reader, as its region's name.
+    VStack(alignment: .leading, spacing: 24) {
+      VStack(alignment: .leading, spacing: 12) {
+        AccessibilityStack(spacing: 8) {
+          Text(content.symbol ?? "")
+            .typeStyle(.letterReadout)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility5)
+          LessonInlineAudio(url: exercise.promptAudio)
+        }
         VStack(alignment: .leading, spacing: 4) {
           if let readingAid = content.readingAid {
             Text(readingAid).typeStyle(.section.weight(.medium))
@@ -404,19 +411,61 @@ private struct AlphabetView: View {
             Text(pronunciation).foregroundStyle(.mutedForeground)
           }
         }
-        LessonInlineAudio(url: exercise.promptAudio)
+      }
+
+      if let forms = content.forms, !forms.isEmpty {
+        letterForms(forms)
       }
     }
+    .accessibilityElement(children: .contain)
+    .accessibilityLabel(
+      Text(
+        "Alphabet", tableName: "Player",
+        comment: "[alphabet-step] A lesson step that teaches one letter of an alphabet."))
+  }
 
-    if let forms = content.forms, !forms.isEmpty {
-      HStack(spacing: 16) {
+  private func letterForms(_ forms: [LanguageExercise.Content.Form]) -> some View {
+    let column = GridItem(.flexible(), spacing: 24, alignment: .topLeading)
+
+    return VStack(spacing: 16) {
+      Divider()
+      LazyVGrid(
+        columns: Array(repeating: column, count: widthClass == .regular ? 4 : 2),
+        alignment: .leading, spacing: 16
+      ) {
         ForEach(forms, id: \.self) { form in
-          VStack {
-            Text(form.symbol).typeStyle(.pageTitle.weight(.regular))
+          VStack(alignment: .leading, spacing: 4) {
             Text(form.label).typeStyle(.meta).foregroundStyle(.mutedForeground)
+            Text(form.symbol).typeStyle(.pageTitle.weight(.medium))
           }
           .accessibilityElement(children: .combine)
         }
+      }
+      Divider()
+    }
+  }
+}
+
+/// Main's `TextToRead`: a short text in the language with a question under it, or, with no question,
+/// one word to make out by its signs. It's read at the learner's own pace and heard when they ask.
+private struct LessonTextToRead: View {
+  let text: String
+  let asked: Bool
+  let url: URL?
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Text(text.keepingWordsWhole)
+        .typeStyle(asked ? .lessonText : .letterReadout)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility5)
+        .accessibilityAddTraits(asked ? [] : .isHeader)
+
+      if let url {
+        HStack(spacing: 0) {
+          LessonAudioButton(url: url, style: .inline, takesKey: true)
+          LessonAudioButton(url: url, style: .inline, slow: true)
+        }
+        .padding(.leading, -8)
       }
     }
   }
@@ -432,7 +481,8 @@ private struct MultipleChoiceView: View {
     switch part {
     case .screen:
       if let text = exercise.content.context {
-        LessonRichText(text).foregroundStyle(.mutedForeground)
+        LessonTextToRead(
+          text: text, asked: exercise.content.question != nil, url: exercise.textAudio)
       }
 
       if let question = exercise.content.question {
@@ -449,7 +499,10 @@ private struct MultipleChoiceView: View {
   private var options: some View {
     LessonOptionList(
       options: (exercise.content.options ?? []).map {
-        LessonOption(id: $0.id, text: $0.text, isCorrect: $0.isCorrect)
+        LessonOption(
+          id: $0.id, text: $0.text,
+          detail: $0.romanization.map { RichInline(text: AttributedString($0)) },
+          isCorrect: $0.isCorrect)
       },
       selectedId: context.answer.flatMap {
         if case .multipleChoice(let id) = $0 { id } else { nil }
@@ -614,7 +667,6 @@ private struct FillBlankView: View {
   private func sentencePart(_ words: String) -> some View {
     Text(words.trimmingCharacters(in: .whitespaces))
       .typeStyle(.section.weight(.regular))
-      .dimsOnceChecked()
   }
 
   /// The closing punctuation right after a blank, which never starts a line without it.
@@ -807,7 +859,7 @@ struct ArrangeWordsView: View {
                   Text([AudioFailedNote.message, intro].joinedSentences())
                     .typeStyle(.note)
                     .foregroundStyle(.mutedForeground)
-                  Text(sentence.sentence)
+                  Text(sentence.sentence.keepingWordsWhole)
                     .typeStyle(.body)
                 }
               }
@@ -822,11 +874,11 @@ struct ArrangeWordsView: View {
           }
         } else {
           VStack(alignment: .leading, spacing: 8) {
-            Chip(
-              Text(
-                "Translate", tableName: "Player"
-              ))
             LessonQuestionText(text: sentence.sentence)
+              .accessibilityLabel(Self.toTranslate(sentence.sentence))
+            if let romanization = sentence.romanization {
+              Text(romanization).foregroundStyle(.mutedForeground)
+            }
           }
         }
       }
@@ -836,13 +888,15 @@ struct ArrangeWordsView: View {
         cantListen.toggle()
       }
     } else {
-      Chip(
-        Text(
-          "Translate", tableName: "Player"
-        ))
       ReadingPromptText(
         sentence: sentence.translation, words: exercise.readingPromptWords)
     }
+  }
+
+  /// The screen shows what to do without a word for it, so only VoiceOver says it.
+  fileprivate static func toTranslate(_ sentence: String) -> String {
+    let prompt = PromptText.stripWrappingQuotes(sentence)
+    return "\(String(localized: "Translate", table: "Player"))\n\(prompt)"
   }
 
   /// A checked row's marks; a verdict the server couldn't give leaves each tile plain, as main's.
@@ -858,13 +912,8 @@ struct ArrangeWordsView: View {
     let arranged = self.arranged
     let marks = self.marks
     let row = FlowLayout(spacing: 8) {
-      if arranged.isEmpty && !context.isLocked {
-        Text(
-          "Pick words to build your answer", tableName: "Player",
-          comment: "Hint in an empty answer made from word tiles"
-        )
-        .typeStyle(.body)
-        .foregroundStyle(.mutedForeground)
+      if arranged.isEmpty {
+        emptyTile
       }
       ForEach(shownTiles(slots), id: \.id) { tile in
         let position = tile.position
@@ -961,6 +1010,25 @@ struct ArrangeWordsView: View {
         .accessibilityFocused($focus, equals: .tile(index))
       }
     }
+  }
+
+  /// A tile nobody sees, so the row is its full height before a word lands in it.
+  private var emptyTile: some View {
+    let romanized = exercise.wordBankOptions.contains { $0.romanization != nil }
+
+    return LessonWordLabel(word: " ", romanization: romanized ? " " : nil)
+      .wordChipFace()
+      .hidden()
+      .overlay {
+        if !context.isLocked {
+          Color.clear
+            .accessibilityElement()
+            .accessibilityLabel(
+              Text(
+                "Pick words to build your answer", tableName: "Player",
+                comment: "Hint in an empty answer made from word tiles"))
+        }
+      }
   }
 
   /// The placed words as they show: a held word's place moves to where it would land.
@@ -1122,9 +1190,8 @@ private struct ReadingPromptText: View {
       }
     }
     .typeStyle(.question)
-    .dimsOnceChecked()
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel(prompt)
+    .accessibilityLabel(ArrangeWordsView.toTranslate(sentence))
     .accessibilityAddTraits(.isHeader)
     .accessibilityActions {
       ForEach(hinted, id: \.self) { index in

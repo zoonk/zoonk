@@ -1,5 +1,6 @@
 import { en } from "../_utils/localize";
 import { option } from "./content";
+import { ratiosCovers } from "./covers/ratios-covers";
 import { ratiosItems } from "./ratios-items";
 import { beforeRatiosItems, recipeItems } from "./ratios-more-items";
 import { type SeedCourse, type SeedLesson } from "./types";
@@ -61,6 +62,7 @@ export const ratiosCourse: SeedCourse = {
       title: en("Mixes and recipes"),
     },
   ],
+  covers: ratiosCovers,
   description: en("Compare amounts, mix paint and scale recipes."),
   format: "core",
   items: [...ratiosItems, ...recipeItems, ...beforeRatiosItems],

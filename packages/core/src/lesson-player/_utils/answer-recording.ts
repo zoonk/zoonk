@@ -4,7 +4,6 @@ import {
   type TransactionClient,
   asc,
   db,
-  desc,
   eq,
   foundRow,
   sql,
@@ -15,8 +14,8 @@ import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../../cache/tags";
 import { findSavedAttempt, getAnswerAttemptId } from "../../learner/_utils/answer-once";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
-import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
-import { MAX_MISSES_PER_SCREEN, pickClosingAnswer } from "./closing-answer";
+import { ANSWERED_IN_PLACE } from "../../mistakes/practice-answer";
+import { findSettlingAnswer } from "./closing-answer";
 import { loadProgressRuns, lockOpenRun } from "./lesson-runs";
 import { type PracticeAnswer, practiceAnswers } from "./practice-answers";
 import { readDeferredStepIds } from "./unchecked-answers";
@@ -51,11 +50,10 @@ export async function findClosingAnswer({
   const since = runs[0]?.startedAt ?? until;
 
   const answers = await client.query.attempts.findMany({
-    columns: { id: true, isCorrect: true },
-    limit: MAX_MISSES_PER_SCREEN,
-    orderBy: (row) => [desc(row.isCorrect), desc(row.answeredAt), desc(row.id)],
+    columns: { answer: true, id: true, isCorrect: true },
+    orderBy: (row) => [asc(row.answeredAt), asc(row.id)],
     where: {
-      ...NOT_MISTAKE_PRACTICE,
+      ...ANSWERED_IN_PLACE,
       answeredAt: { gte: since },
       stepId,
       userId,
@@ -63,7 +61,7 @@ export async function findClosingAnswer({
     },
   });
 
-  return pickClosingAnswer({ answers, isCorrect });
+  return findSettlingAnswer(answers, isCorrect);
 }
 
 /** A guest's answers keep their ids once they sign up; an answer sent without a key is a new attempt. */
@@ -143,7 +141,7 @@ async function retryTarget(
     columns: { id: true },
     limit: 2,
     orderBy: (row) => [asc(row.answeredAt), asc(row.id)],
-    where: { ...NOT_MISTAKE_PRACTICE, answeredAt: { gte: since }, stepId, userId },
+    where: { ...ANSWERED_IN_PLACE, answeredAt: { gte: since }, stepId, userId },
   });
 
   return findOriginal(answers, attempts, round);

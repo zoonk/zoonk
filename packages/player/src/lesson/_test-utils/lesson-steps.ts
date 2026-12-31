@@ -112,6 +112,20 @@ export function heardInsteadStep(id: string): PlayableSpokenAnswerStep {
   };
 }
 
+/** The same sentence, built from tiles. */
+export function builtStep(id: string): PlayableLanguageStep {
+  const { listening, position, skillId } = heardInsteadStep(id);
+
+  return {
+    exercise: { ...fillBlankStep(id).exercise, ...listening, kind: "reading" },
+    id,
+    kind: "reading",
+    position,
+    skillId,
+    wordHints: null,
+  };
+}
+
 export function numberAnswerStep(id: string): PlayableTeachingStep {
   return teachingStep("typedAnswer", id, {
     acceptedAnswers: ["20"],

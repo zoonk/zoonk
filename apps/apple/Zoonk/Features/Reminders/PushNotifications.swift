@@ -20,7 +20,7 @@ protocol PushAccess: AnyObject {
 final class PushNotifications: PushAccess {
   static let shared = PushNotifications()
 
-  /// The goal a tapped study reminder opens Today on, until a window takes it.
+  /// The goal a tapped study reminder opens Learn on, until a window takes it.
   private(set) var openedGoalID: String?
 
   @ObservationIgnored private var waiting: [CheckedContinuation<String?, Never>] = []

@@ -6,7 +6,7 @@ struct GenerationWait: Equatable, Sendable {
   enum Kind: Sendable {
     case understanding
     case curriculum
-    /// Today's wait for a goal's plan: the goal's run until its plan saves the first lessons.
+    /// Learn's wait for a goal's plan: the goal's run until its plan saves the first lessons.
     case firstLesson
     /// The goal's run while placement waits for its questions.
     case placement
@@ -313,7 +313,7 @@ struct GenerationWait: Equatable, Sendable {
         startNextStage(after: stage, at: at)
       }
 
-      // Today builds the first day once the plan is saved, while the outlines go on.
+      // Learn builds the first day once the plan is saved, while the outlines go on.
       if event.status == "completed",
         ([.curriculum, .firstLesson].contains(kind) && event.step == "createPlan")
           || (kind == .explanation && event.step == "writeExplanation")
@@ -514,7 +514,7 @@ struct GenerationWait: Equatable, Sendable {
           id: "day",
           label: LocalizedStringResource(
             "Planning your first lessons", table: "Onboarding",
-            comment: "A step of the wait on Today while a goal's plan is built"),
+            comment: "A step of the wait on Learn while a goal's plan is built"),
           isOptional: false, seconds: 15)
       ]
     case .placement:
@@ -1216,7 +1216,9 @@ struct FirstLessonPoll<Content: View>: View {
       let newlyReady = lesson.isReady && saved?.status != .ready && saved?.status != .done
       return lesson.id != saved?.id || newlyReady ? "\(lesson.id):\(lesson.isReady)" : nil
     }
-    let waits = (run.ended || run.isStopped) && Self.isWriting(firstLesson(read))
+    let waits =
+      (run.ended || run.isStopped) && read.lessonLimit() == nil
+      && Self.isWriting(firstLesson(read))
     let poll =
       scenePhase == .active && stoppedRound != round
         && ((unread != nil && unread != readFor) || waits)
@@ -1230,7 +1232,7 @@ struct FirstLessonPoll<Content: View>: View {
       guard let poll else { return }
 
       let followed = await onboarding.followFirstLesson(goalID: read.goal.id, tailor: tailor) {
-        !poll.waits || !Self.isWriting(firstLesson($0))
+        !poll.waits || $0?.lessonLimit() != nil || !Self.isWriting(firstLesson($0))
       }
 
       guard !Task.isCancelled else { return }

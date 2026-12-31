@@ -41,7 +41,6 @@ fun TalkRow(
         headline = { Text(listOf(name, children).factsLine(), maxLines = 2, overflow = TextOverflow.Ellipsis) },
         onClick = onOpen,
         leading = { Who(talk, school) },
-        leadingIsGlyph = false,
         supporting = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 LastWords(talk)

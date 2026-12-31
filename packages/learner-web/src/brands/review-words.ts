@@ -129,7 +129,10 @@ export async function getReviewWords(): Promise<ReviewWords> {
         id: "jobAsksCompany",
         message: "You ask for",
       }),
-      chapters: t("Chapters"),
+      chapters: t({
+        description: "[course-chapters] Names the part of a course a company's change is in.",
+        message: "Chapters",
+      }),
       company: t({
         description: "Over what a company says of itself, at the end of its job.",
         message: "About the company",

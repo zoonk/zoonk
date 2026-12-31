@@ -8,6 +8,11 @@ struct PlayableLesson: Hashable, Sendable {
   let chapterTitle: String?
   var chapterID: String?
   let steps: [LessonStep]
+  /// Screens of lessons the learner finished, played before this one's first: they bring back the
+  /// words due on the day it was read.
+  var openers: [LessonStep] = []
+  /// The learner's day it was read on.
+  var readOn: String? = nil
   var drawing: LessonDrawing? = nil
   /// By the name its screens give them, where there's no drawing to keep them. Nil while one isn't
   /// drawn.

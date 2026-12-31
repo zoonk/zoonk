@@ -353,7 +353,7 @@ struct GoalEntrySections: View {
       {
         Text(
           "Start free, no account needed.", tableName: "Onboarding",
-          comment: "Under the goal box on a visitor's or a guest's Today"
+          comment: "Under the goal box on a visitor's Learn"
         )
         .typeStyle(.note)
         .foregroundStyle(.mutedForeground)

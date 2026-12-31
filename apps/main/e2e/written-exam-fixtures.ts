@@ -136,7 +136,7 @@ export async function createWrittenExamGoal({ prompts = true } = {}) {
 
   const firstLessonKey = `skill:${skill.id}#0`;
 
-  // One block finished and one left, so the written question comes between the two.
+  // One stage finished and one left, so the written question comes between the two.
   await Promise.all([
     planItemFixture({ planId: plan.id, position: 0, skillId: skill.id, status: "done" }),
     planItemFixture({
@@ -147,16 +147,29 @@ export async function createWrittenExamGoal({ prompts = true } = {}) {
       status: "done",
       titleSnapshot: "",
     }),
-    planItemFixture({ lessonId: lesson.id, planId: plan.id, position: 2, skillId: skill.id }),
-    planItemFixture({ kind: "boss", planId: plan.id, position: 3, titleSnapshot: "" }),
+    planItemFixture({
+      lessonId: lesson.id,
+      planId: plan.id,
+      position: 2,
+      skillId: skill.id,
+      stageId: 2,
+    }),
+    planItemFixture({
+      facts: { firstLessonKey: `lesson:${lesson.id}` },
+      kind: "boss",
+      planId: plan.id,
+      position: 3,
+      stageId: 2,
+      titleSnapshot: "",
+    }),
   ]);
 
   return { items, user };
 }
 
-/** Today's Start opens the written question, which the tap admits. */
+/** Learn's Start opens the written question, which the tap admits. */
 export async function startWrittenQuestion(page: Page) {
-  await page.goto("/today");
+  await page.goto("/learn");
   await page.getByRole("main").getByRole("button", { exact: true, name: "Start" }).click();
   await expect(page).toHaveURL(/\/essay\/[\w-]+/u);
 

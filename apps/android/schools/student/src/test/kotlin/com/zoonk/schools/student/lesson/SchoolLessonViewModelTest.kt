@@ -183,7 +183,7 @@ class SchoolLessonViewModelTest {
             left.check()
             advanceUntilIdle()
             line.complete(Unit)
-            settle { left.shown.run is LessonRun.Refused }
+            settle { left.hasUnsent }
             left.viewModelScope.cancel()
 
             api.line = null

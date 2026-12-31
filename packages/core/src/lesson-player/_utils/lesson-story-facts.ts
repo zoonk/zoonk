@@ -60,7 +60,6 @@ export async function recordLessonStoryFacts(
       mistakesFixed: earned.mistakesFixed,
       stage: block ? (finish?.stage ?? null) : null,
     },
-    ...(finish?.stageWon && { stageWon: finish.stageWon }),
   };
 
   await mergeLearningEventContentIds(tx, runId, {

@@ -18,11 +18,13 @@ import {
 } from "./browser.mts";
 import { type Finding, type LoadMeasurement, judgeLoad, totalBlockingTime } from "./checks.mts";
 import { measureFrames } from "./content-frames.mts";
+import { findControlEdges } from "./control-edges.mts";
 import { readCraft } from "./craft-probe.mts";
 import { craftFindings } from "./craft.mts";
 import { type Shortcuts } from "./keys.mts";
 import { readLines } from "./lines-probe.mts";
 import { lineFindings } from "./lines.mts";
+import { placeFindings } from "./main-action.mts";
 import { mainButtonFindings } from "./main-button.mts";
 import { waitForNetworkIdle, watchNetwork } from "./network-quiet.mts";
 import { type PressRecord } from "./press-walk.mts";
@@ -51,7 +53,6 @@ import { type Scheme, type ViewportName } from "./viewports.mts";
 import {
   type PageWords,
   pageKind,
-  placeFindings,
   readWords,
   summarizeWords,
   titleTopFindings,
@@ -146,7 +147,7 @@ async function readLoadedPage(page: Page, traffic: Traffic) {
     }),
     ...summarizePrefetches(traffic.requests, probe?.timeOrigin ?? null),
     alignment: await page.evaluate(readAlignment, WEB_TABLE),
-    barTops: await page.evaluate(() => globalThis.zoonkBarTops ?? []),
+    barEnds: await page.evaluate(() => globalThis.zoonkBarEnds ?? []),
     blankSeenMs: probe?.blankFrames[0] ?? null,
     blockingMs: probe ? totalBlockingTime(probe.longTasks, fcpMs) : null,
     bytes: await page.evaluate(transferredBytes),
@@ -213,6 +214,7 @@ export async function measureLoad(
       timeOrigin: loaded.timeOrigin,
     });
 
+    const controlEdges = await findControlEdges({ cdp, page });
     const appearances = await checkSchemes(page, { name, schemes });
     const html = (await response?.text().catch(() => "")) ?? "";
 
@@ -242,7 +244,7 @@ export async function measureLoad(
 
     const {
       alignment,
-      barTops,
+      barEnds,
       bytes,
       craft,
       discovery,
@@ -258,7 +260,7 @@ export async function measureLoad(
 
     const measurement: LoadMeasurement = {
       ...measured,
-      accessibility: appearances.accessibility,
+      accessibility: [...appearances.accessibility, ...controlEdges],
       console: seen.console,
       lastPaintMs: paints.at(-1) ?? null,
       pageErrors: seen.pageErrors,
@@ -289,7 +291,7 @@ export async function measureLoad(
       discovery,
       findings: [
         ...judgeLoad(measurement),
-        ...mainButtonFindings(barTops),
+        ...mainButtonFindings(barEnds),
         ...wordFindings(words),
         ...placeFindings(words, { app: target.app, path }),
         ...titleTopFindings(words),

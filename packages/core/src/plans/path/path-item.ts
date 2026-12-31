@@ -8,7 +8,7 @@ export type CloserKind = (typeof CLOSER_KINDS)[number];
 
 export type PathItem = Pick<
   PlanItem,
-  "chapterId" | "completedAt" | "lessonId" | "lessons" | "skillId" | "stage" | "status"
+  "chapterId" | "completedAt" | "lessonId" | "lessons" | "skillId" | "stageId" | "status"
 > & {
   facts: PlanItemFacts | null;
   /** Null for an item worked out from the plan and not saved yet. */
@@ -32,17 +32,17 @@ export function getItemKey({
   kind,
   lessonId,
   skillId,
-  stage,
+  stageId,
 }: Pick<
   PathItem,
-  "chapterId" | "facts" | "id" | "kind" | "lessonId" | "skillId" | "stage"
+  "chapterId" | "facts" | "id" | "kind" | "lessonId" | "skillId" | "stageId"
 >): string {
   if (lessonId) {
     return getLessonKey(lessonId);
   }
 
-  if (kind === "boss" && stage !== null) {
-    return `boss:${stage}`;
+  if (kind === "boss" && stageId !== null) {
+    return `boss:${stageId}`;
   }
 
   if ((kind === "checkpoint" || kind === "practice") && facts?.firstLessonKey) {

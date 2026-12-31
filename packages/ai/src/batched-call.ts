@@ -10,7 +10,9 @@ const REQUEST_ID = "call";
 
 /**
  * How a task makes its one model call: `now`, or in a batch, which costs about half and answers within a
- * day. A batch takes two turns: `start` sends the call, and `batchId` reads what came back.
+ * day. A batch takes two turns: `start` sends the call, and `batchId` reads what came back. A workflow asks
+ * through `askModel`, and its step through `takeCallTurn`. Never batch what somebody may open while it's
+ * being written.
  */
 export type CallTurn = "now" | "start" | { batchId: string };
 

@@ -1,4 +1,5 @@
 import { t } from "../../_utils/localize";
+import { enemCovers } from "../covers/enem-covers";
 import { type SeedCourse } from "../types";
 import { enemAreaItems } from "./enem-area-items";
 import { enemChallengeItems } from "./enem-challenge-items";
@@ -17,6 +18,7 @@ import { enemAreaSkills, enemMathSkills } from "./enem-skills";
 export const enemCourse: SeedCourse = {
   category: "science",
   chapters: [...enemMathChapters, ...enemAreaChapters],
+  covers: enemCovers,
   description: t(
     "Math, sciences, humanities and languages as high school teaches them, topic by topic.",
     "Matemática, ciências, humanas e linguagens como o ensino médio ensina, assunto por assunto.",

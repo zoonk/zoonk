@@ -144,8 +144,8 @@ function toEligibleLessonSql(request: LessonIdentityRequest): SQL {
     AND l.identity_key !~ ${SECOND_TAKE_IDENTITY_PATTERN}
     AND NOT starts_with(l.identity_key, ${INSTRUMENT_IDENTITY_PREFIX})
     AND ${toSameLanguageUseSql({
+      chapterId: sql`l.home_chapter_id`,
       courseId: request.course?.id ?? null,
-      homeCourseId: sql`(SELECT ch.home_course_id FROM library_chapters ch WHERE ch.id = l.home_chapter_id)`,
       targetLanguage: request.targetLanguage,
     })}
     AND ${toOutsidePinnedSql(request.course?.id ?? null)}`;

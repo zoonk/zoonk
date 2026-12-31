@@ -53,7 +53,7 @@ async function planningGoal({
   const goal = await goalFixture({ examBlueprintId, userId: user.id });
   const plan = await planFixture({ goalId: goal.id });
 
-  await planItemFixture({ chapterId, lessonId, planId: plan.id, position: 0, stage: 1 });
+  await planItemFixture({ chapterId, lessonId, planId: plan.id, position: 0, stageId: 1 });
 
   return { goal, user };
 }
@@ -253,7 +253,7 @@ describe(loadLessonDocuments, () => {
     const plan = await planFixture({ goalId: goal.id });
 
     await Promise.all([
-      planItemFixture({ lessonId: lesson.id, planId: plan.id, position: 0, stage: 1 }),
+      planItemFixture({ lessonId: lesson.id, planId: plan.id, position: 0, stageId: 1 }),
       learnerSourceFixture({ goalId: goal.id, sourceId: slides.id, userId: owner.id }),
       learnerSourceFixture({
         goalId: goal.id,

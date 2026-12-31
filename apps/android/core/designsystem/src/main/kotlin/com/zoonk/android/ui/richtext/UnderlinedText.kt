@@ -61,4 +61,4 @@ fun inLanguage(
 fun inLanguage(
     text: String,
     language: String,
-) = buildAnnotatedString { withStyle(SpanStyle(localeList = LocaleList(language))) { append(text) } }
+) = buildAnnotatedString { withStyle(SpanStyle(localeList = LocaleList(language))) { append(keepWordsWhole(text)) } }

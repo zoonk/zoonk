@@ -115,9 +115,7 @@ struct ExamCriteriaStep: View {
         PageHeader(
           Text(speakingTaskActivity(task.task.activity, officialName: task.task.name)),
           chip: Chip(
-            Text(
-              "\(task.title)\u{00A0}· Task \(task.number) of \(task.taskCount)", tableName: "Voice",
-              comment: "An exam task's place in its speaking paper")))
+            examTaskTitle(task.title, number: task.number, of: task.taskCount)))
 
         Text(note)
           .typeStyle(.body)

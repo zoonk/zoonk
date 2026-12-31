@@ -14,7 +14,7 @@ import { type LearnerSummaryState } from "../lib/learner/learner-snapshot";
 import { VisitorSideLinks } from "./learn-sidebar-learner";
 import { useDrawnLearnerParts, useLearnerParts } from "./learner-parts";
 
-const TAB_ROOTS = new Set<string>(["brands", "buddy", "jobs", "plan", "products", "today"]);
+const TAB_ROOTS = new Set<string>(["brands", "buddy", "jobs", "learn", "practice", "products"]);
 
 const UNREAD: LearnerSummaryState = { status: "not-loaded" };
 

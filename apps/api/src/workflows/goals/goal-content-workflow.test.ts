@@ -1,5 +1,4 @@
 import { setTimeout } from "node:timers/promises";
-import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import {
   generateCourseOutline,
   streamCourseOutline,
@@ -24,9 +23,7 @@ import {
 import { solveItems } from "@zoonk/ai/tasks/items/solve-items";
 import { classifyWorkField } from "@zoonk/ai/tasks/items/work-field";
 import { type WrittenItemSet, writeItemSet } from "@zoonk/ai/tasks/items/write-item-set";
-import { generateAlphabetLesson } from "@zoonk/ai/tasks/language/alphabet-lesson";
 import { nameTopicSkills } from "@zoonk/ai/tasks/plans/topic-skill-names";
-import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { translateExamWords } from "@zoonk/ai/tasks/research/translate-exam-words";
 import { trackServerEvent } from "@zoonk/core/analytics/server";
 import { getNoticeWaitState } from "@zoonk/core/plans/notice-wait";
@@ -61,7 +58,6 @@ import { beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from 
 import { getWritable, sleep } from "workflow";
 import { getRun, start } from "workflow/api";
 import { z } from "zod";
-import { mockClipVoice } from "../../../../../packages/core/src/audio/_test-utils/clip-voice";
 import { loadPlacementPlan } from "../../../../../packages/core/src/learner/_utils/goal-skill-graph";
 import { loadPlacementState } from "../../../../../packages/core/src/learner/placement/_utils/load-placement-state";
 import { blueprintStructure } from "../../../../../packages/core/src/library/exams/_test-utils/exam-structure";
@@ -73,7 +69,6 @@ import { getStreamedEvents, streamedSteps } from "../_test-utils/parse-stream-ev
 import { recordedOutput, replayStreamedOutline } from "../_test-utils/recorded-outputs";
 import { solveAsKeyed, solveLikeTheKeys } from "../_test-utils/solved-items";
 import { getStartMock } from "../_test-utils/start-mock";
-import { serveStoredFiles } from "../_test-utils/stored-files";
 import { courseDetailsWorkflow } from "../courses/course-details-workflow";
 import { courseOutlineWorkflow } from "../courses/course-outline-workflow";
 import { levelTestBankWorkflow } from "../language/level-test-bank-workflow";
@@ -1036,7 +1031,7 @@ describe(goalContentWorkflow, () => {
     expect(getStreamedEvents().at(-1)).toMatchObject({ reason: "notFound", status: "error" });
   });
 
-  it("writes the lesson the learner waits for first, then the rest of its block", async () => {
+  it("writes the lesson the learner waits for first, then the rest of its stage", async () => {
     mockCourseOutline(4);
     const { goal, user } = await newGoal();
     runOutlinesInline();
@@ -1044,13 +1039,13 @@ describe(goalContentWorkflow, () => {
     const result = await goalContentWorkflow({ goalId: goal.id });
     const analytics = { distinctId: user.id, goalId: goal.id };
 
-    expect(result.speculativeLessonIds).toHaveLength(4);
+    expect(result.speculativeLessonIds).toHaveLength(2);
 
     const starts = getStartMock().mock.calls.flatMap(([workflow, args]) =>
       workflow === lessonContentWorkflow ? (args as Parameters<typeof lessonContentWorkflow>) : [],
     );
 
-    expect(starts.map(({ wait }) => wait)).toStrictEqual(["learner", "soon", "soon", "soon"]);
+    expect(starts.map(({ wait }) => wait)).toStrictEqual(["learner", "soon"]);
 
     for (const { lessonId, wait } of starts) {
       expect(start).toHaveBeenCalledWith(lessonContentWorkflow, [
@@ -1618,76 +1613,6 @@ describe(goalContentWorkflow, () => {
       ],
       { hook: { token: "level-test-bank:pt:ja" } },
     );
-  });
-
-  it("publishes a language's alphabet lesson with a clip per letter, and owes its review instead of waiting for it", async () => {
-    const { goal, user } = await newGoal({
-      kind: "language",
-      language: "pt",
-      targetLanguage: "ru",
-    });
-
-    serveStoredFiles();
-
-    mockClipVoice();
-
-    vi.mocked(generateAlphabetLesson).mockResolvedValue(
-      taskResult(
-        {
-          canDo: "Leia e pronuncie в e х.",
-          description: "Suas primeiras letras russas.",
-          intro: [{ text: "Leia da esquerda para a direita.", title: "Direção" }],
-          letters: [
-            ["в", "v", "ва"],
-            ["х", "kh", "ха"],
-          ].map(([symbol = "", readingAid = "", audioText = ""]) => ({
-            audioText,
-            forms: [],
-            ipa: `/${readingAid}/`,
-            pronunciation: `Como ${readingAid}; ouça ${audioText}.`,
-            readingAid,
-            symbol,
-          })),
-          script: "Cirílico",
-          summary: ["Leia uma letra por vez."],
-          title: "Primeiras letras russas",
-        },
-        { model: "openai/gpt-6-luna" },
-      ),
-    );
-
-    await expect(goalContentWorkflow({ goalId: goal.id })).resolves.toMatchObject({
-      status: "built",
-    });
-
-    const lesson = foundRow(
-      await db.query.lessons.findFirst({
-        where: { identityKey: "alphabet:ru-Cyrl", language: "pt" },
-        with: { steps: { orderBy: { position: "asc" }, where: { kind: "alphabet" } } },
-      }),
-    );
-
-    expect(lesson.contentStatus).toBe("completed");
-
-    expect(generateAlphabetLesson).toHaveBeenCalledWith(
-      expect.objectContaining({ serviceTier: "priority" }),
-    );
-
-    expect(vi.mocked(voiceClipWithModel).mock.calls.map(([input]) => input.text)).toStrictEqual([
-      "ва",
-      "ха",
-    ]);
-
-    expect(lesson.steps.map((step) => step.content)).toMatchObject([
-      { audioUrl: expect.stringContaining("https://blob.test/"), symbol: "в" },
-      { audioUrl: expect.stringContaining("https://blob.test/"), symbol: "х" },
-    ]);
-
-    expect(checkLessonQuality).not.toHaveBeenCalled();
-
-    await expect(
-      db.query.followUps.findMany({ where: { userId: user.id } }),
-    ).resolves.toMatchObject([{ key: `${lesson.id}:1`, kind: "reviewAlphabetLesson" }]);
   });
 
   it("plans a later learner who typed the same words from the first one's graph, whatever their goal's title, and tags that graph's skills once", async () => {

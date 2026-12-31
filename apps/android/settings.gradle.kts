@@ -37,10 +37,10 @@ include(
     ":feature:exam",
     ":feature:onboarding",
     ":feature:people",
-    ":feature:plan",
+    ":feature:stages",
     ":feature:practice",
     ":feature:player",
-    ":feature:today",
+    ":feature:home",
 )
 
 // Zoonk School, the schools' own app.

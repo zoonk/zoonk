@@ -15,7 +15,7 @@ struct FoldRow<Label: View>: View {
 }
 
 /// Main's `FoldRow` for the rows a list leaves out ("12 more units"): the fold chevron in the mark
-/// column, as on Today, then quiet words where the rows' titles start.
+/// column, as on Learn, then quiet words where the rows' titles start.
 struct MoreRowsFold: View {
   let words: Text
   @Binding var isUnfolded: Bool
@@ -23,7 +23,8 @@ struct MoreRowsFold: View {
   private var chevron: some View {
     Image(systemName: "chevron.down")
       .rotationEffect(.degrees(isUnfolded ? 180 : 0))
-      .typeStyle(.note)
+      .typeStyle(.meta.weight(.semibold))
+      .imageScale(.small)
       .foregroundStyle(.mutedForeground)
       .accessibilityHidden(true)
   }

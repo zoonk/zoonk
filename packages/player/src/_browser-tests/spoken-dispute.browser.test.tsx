@@ -270,6 +270,24 @@ describe("a wrong spoken verdict the learner says they said right", () => {
     });
   });
 
+  it("marks the word that turned the line around, since every word of the line was said", async () => {
+    allowMicrophone();
+
+    const grade: SpokenAnswerGrade = {
+      ...wrongGrade(null),
+      transcript: "The electron is not a cloud",
+      words: TARGET.split(" ").map((text) => ({ heard: null, status: "correct", text })),
+    };
+
+    openSpokenLesson({ gradeSpokenAnswer: async () => ({ grade, status: "graded" }) });
+    await sayIt();
+
+    // The bar says the same for a screen reader alone.
+    await expect
+      .poll(() => document.querySelector('[data-slot="lesson-spoken-words"] del')?.textContent)
+      .toBe("not");
+  });
+
   it("says so when the request fails, giving the action back, and when the take already counted, keeping its verdict", async () => {
     allowMicrophone();
     const takeId = crypto.randomUUID();
@@ -490,7 +508,7 @@ describe("a wrong spoken verdict the learner says they said right", () => {
 
     const done = page.getByRole("link", { name: /^Done/u });
 
-    await expect.element(done).toHaveAttribute("href", "/today");
+    await expect.element(done).toHaveAttribute("href", "/learn");
     expect(finish).not.toHaveBeenCalled();
   });
 
@@ -518,7 +536,7 @@ describe("a wrong spoken verdict the learner says they said right", () => {
 
     await expect
       .element(page.getByRole("link", { name: /^Done/u }))
-      .toHaveAttribute("href", "/today");
+      .toHaveAttribute("href", "/learn");
 
     expect(finish).not.toHaveBeenCalled();
   });

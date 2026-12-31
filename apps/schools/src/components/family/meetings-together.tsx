@@ -61,6 +61,7 @@ export function MeetingsTogether({ picks }: { picks: readonly Pick[] }) {
           </ListRow>
         ))}
       </ListGroup>
+      {/* oxlint-disable-next-line zoonk/main-action-in-bar -- Books the list right over it, one section of the page. */}
       <EnterButton
         busy={pending}
         className="self-start"

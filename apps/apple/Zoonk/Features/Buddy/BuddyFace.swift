@@ -5,7 +5,6 @@ struct BuddyFace: View {
 
   let kind: BuddyKind
   var glasses: BuddyGlasses = .round
-  var cue: ActCue<BuddyAct>?
 
   private var look: BuddyLook {
     var look = learner.summary.value?.buddy ?? BuddyLook()
@@ -15,6 +14,6 @@ struct BuddyFace: View {
   }
 
   var body: some View {
-    CharacterFace(look: look, cue: cue)
+    CharacterFace(look: look)
   }
 }

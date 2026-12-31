@@ -14,9 +14,12 @@ import com.zoonk.android.ui.theme.zoonkType
 
 /** Main's `TaskMeta`: short facts in a row, each kept whole, wrapping only between them. */
 @Composable
-fun Facts(facts: List<String>) {
+fun Facts(
+    facts: List<String>,
+    modifier: Modifier = Modifier,
+) {
     FlowRow(
-        Modifier.clearAndSetSemantics { contentDescription = facts.joinToString(", ") },
+        modifier.clearAndSetSemantics { contentDescription = facts.joinToString(", ") },
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         facts.forEachIndexed { index, fact ->

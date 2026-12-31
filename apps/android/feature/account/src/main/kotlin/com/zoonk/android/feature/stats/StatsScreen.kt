@@ -98,7 +98,7 @@ fun StatsScreen(
                 {
                     TaskActionBar {
                         TaskActions { main ->
-                            Button(onClick = { navigator.showRoot(AppTab.Today) }, modifier = main) { Text(stringResource(label)) }
+                            Button(onClick = { navigator.showRoot(AppTab.Learn) }, modifier = main) { Text(stringResource(label)) }
                         }
                     }
                 }
@@ -236,7 +236,7 @@ private fun StatsNavList(
     }
 }
 
-/** A learner who hasn't studied yet: main's empty state, whose bar leads to Today. */
+/** A learner who hasn't studied yet: main's empty state, whose bar leads to Learn. */
 @Composable
 internal fun StatsEmpty() {
     Column(Modifier.padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -253,8 +253,8 @@ internal fun StatsEmpty() {
 }
 
 /**
- * The bar's way to Today when [page] has nothing to show yet: the overview still draws its empty
- * readouts and asks for a first lesson; a page with no read of its own says so and offers Today.
+ * The bar's way to Learn when [page] has nothing to show yet: the overview still draws its empty
+ * readouts and asks for a first lesson; a page with no read of its own says so and offers Learn.
  */
 @Composable
 private fun statsEmpty(
@@ -275,7 +275,7 @@ private fun statsEmpty(
     return when {
         !empty -> null
         page == StatsPage.Overview -> R.string.stats_start_lesson
-        else -> R.string.stats_go_to_today
+        else -> R.string.navigation_learn
     }
 }
 

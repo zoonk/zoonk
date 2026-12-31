@@ -2,7 +2,9 @@ package com.zoonk.android.navigation
 
 val routeSamples: List<AppRoute> =
     listOf(
-        AppRoute.Today,
+        AppRoute.Learn,
+        AppRoute.Practice,
+        AppRoute.Stage(710),
         AppRoute.Plan(),
         AppRoute.Buddy(),
         AppRoute.Subject("biology"),
@@ -24,8 +26,9 @@ val routeSamples: List<AppRoute> =
         AppRoute.Certificates,
         AppRoute.ClaimedCertificates(listOf("K7QF2M9XHD4P")),
         AppRoute.Certificate("K7QF2M9XHD4P"),
-        AppRoute.Speaking(),
-        AppRoute.Speaking(task = "1"),
+        AppRoute.Speaking,
+        AppRoute.SpeakingExam,
+        AppRoute.YourCalls,
         AppRoute.Collection,
         AppRoute.Settings,
         AppRoute.Preferences,
@@ -76,7 +79,6 @@ val routeSamples: List<AppRoute> =
         AppRoute.Pronunciation(),
         AppRoute.Call("practice", chapterId = "chapter-1"),
         AppRoute.Conversation("conversation-1"),
-        AppRoute.Conversation("conversation-1", from = "exam"),
         AppRoute.Conversation("conversation-1", mock = "mock-1"),
         AppRoute.Explain("goal-1"),
         AppRoute.PlanLink("plan-1"),

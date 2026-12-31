@@ -661,12 +661,24 @@ describe("a language sitting", () => {
     await expect(handIn()).resolves.toMatchObject({ status: "invalidItem" });
     await expect(getSkillTest(id)).resolves.toMatchObject({ sitting: { stage: "writing" } });
 
-    await db
-      .update(tables.skillTests)
-      .set({ dueAt: new Date(Date.now() - 1000) })
-      .where(eq(tables.skillTests.id, id));
+    const endedAgo = (ms: number) =>
+      db
+        .update(tables.skillTests)
+        .set({ dueAt: new Date(Date.now() - ms) })
+        .where(eq(tables.skillTests.id, id));
+
+    await endedAgo(1000);
 
     await expect(handIn()).resolves.toMatchObject({ status: "ready" });
+
+    // Sent again, it was saved. Other words weren't.
+    await endedAgo(60_000);
+
+    await expect(handIn()).resolves.toMatchObject({ status: "ready" });
+
+    await expect(
+      submitSkillTestText(id, { isDone: true, text: "Hi. Bye." }),
+    ).resolves.toMatchObject({ status: "invalidItem" });
 
     gradesAtTheirLevel();
     await finishSkillTest(id);

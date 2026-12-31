@@ -6,6 +6,7 @@ export function getLevelTestStart(level: unknown): { firstBand?: number; start: 
     case "none":
       return { start: CEFR_LEVELS.indexOf("A1") };
     case "basic":
+    case "conversational":
       return { start: CEFR_LEVELS.indexOf("A2") };
     case "intermediate":
       return { start: CEFR_LEVELS.indexOf("B1") };

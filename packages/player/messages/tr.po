@@ -251,7 +251,6 @@ msgstr "Çalışıyor…"
 #: src/activities/play/play-screen.tsx
 #: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
-#: src/lesson/access/lesson-access-screen.tsx
 #: src/lesson/heard/heard-action-bar.tsx
 #: src/lesson/lesson-action-bar.tsx
 #: src/mind-maps/mind-map-slides.tsx
@@ -1929,21 +1928,6 @@ msgctxt "1UJq-y"
 msgid "{year} CE"
 msgstr "MS {year}"
 
-#: src/components/alphabet-step.tsx
-msgctxt "V08Uj0"
-msgid "In Latin letters"
-msgstr "Latin harfleriyle"
-
-#: src/components/alphabet-step.tsx
-msgctxt "hd_Nz8"
-msgid "Hiragana"
-msgstr "Hiragana"
-
-#: src/components/alphabet-step.tsx
-msgctxt "74gN_v"
-msgid "Katakana"
-msgstr "Katakana"
-
 #. [alphabet-step] A lesson step that teaches one letter of an alphabet.
 #: src/components/alphabet-step.tsx
 msgctxt "alphabetStep"
@@ -2164,16 +2148,6 @@ msgid "Everything you learned comes with you."
 msgstr "Öğrendiğin her şey seninle kalır."
 
 #: src/lesson/access/lesson-access-screen.tsx
-msgctxt "EY8lh9"
-msgid "Nothing was lost. Try again in a moment."
-msgstr "Hiçbir şey kaybolmadı. Birazdan tekrar dene."
-
-#: src/lesson/access/lesson-access-screen.tsx
-msgctxt "PW2aYb"
-msgid "We couldn’t open this lesson"
-msgstr "Bu dersi açamadık"
-
-#: src/lesson/access/lesson-access-screen.tsx
 #: src/questions/tutor-conversation-parts.tsx
 msgctxt "zWgbGg"
 msgid "Today"
@@ -2273,25 +2247,6 @@ msgctxt "2O2sfp"
 msgid "Finish"
 msgstr "Bitir"
 
-#: src/lesson/controls/ask-buddy-offer.tsx
-msgctxt "zd4MuO"
-msgid "Taking your time? {name} can explain it another way."
-msgstr "Biraz daha zamana mı ihtiyacın var? {name} farklı bir şekilde anlatabilir."
-
-#: src/lesson/controls/ask-buddy-offer.tsx
-#: src/questions/ask-tutor-button.tsx
-#: src/questions/lesson-question-panel.tsx
-#: src/questions/lesson-question-thread.tsx
-#: src/questions/tutor-dock.tsx
-msgctxt "bH47Z4"
-msgid "Ask {name}"
-msgstr "{name} ile konuş"
-
-#: src/lesson/controls/ask-buddy-offer.tsx
-msgctxt "c-JYNI"
-msgid "No thanks"
-msgstr "Hayır, teşekkürler"
-
 #. Button the learner taps to see the lesson's explanation before answering this question.
 #: src/lesson/controls/explain-first-button.tsx
 msgctxt "cd_q95"
@@ -2333,6 +2288,11 @@ msgctxt "7-wGfI"
 msgid "We couldn’t explain it right now. Try again in a moment."
 msgstr "Şu anda açıklayamadık. Biraz sonra tekrar dene."
 
+#: src/lesson/feedback/heard-transcript.tsx
+msgctxt "Jj2ROA"
+msgid "What we heard"
+msgstr "Duyduklarımız"
+
 #: src/lesson/feedback/lesson-key-points.tsx
 msgctxt "YO_0e_"
 msgid "{met} of {total, plural, =0 {# key points} one {# key point} other {# key points}}"
@@ -2342,11 +2302,6 @@ msgstr "{met} / {total, plural, =0 {# önemli nokta} other {# önemli nokta}}"
 msgctxt "D2EMZM"
 msgid "How to say {word}"
 msgstr "{word} nasıl söylenir"
-
-#: src/lesson/feedback/lesson-spoken-words.tsx
-msgctxt "Jj2ROA"
-msgid "What we heard"
-msgstr "Duyduklarımız"
 
 #. Label beside a fraction like 2 of 3 showing how many pairs were correct on the first attempt, before any corrections.
 #: src/lesson/feedback/lesson-verdict.tsx
@@ -2444,25 +2399,6 @@ msgstr "Tekrar göndermeyi dene"
 msgctxt "6LqE-z"
 msgid "Change your answer, then check it again."
 msgstr "Cevabını değiştir, sonra tekrar kontrol et."
-
-#: src/lesson/lesson-aside.tsx
-#: src/lesson/steps/worked-example-content.tsx
-msgctxt "huCHmk"
-msgid "Steps"
-msgstr "Adımlar"
-
-#: src/lesson/lesson-aside.tsx
-#: src/lesson/steps/worked-example-content.tsx
-msgctxt "ZpQ6us"
-msgid "Result"
-msgstr "Sonuç"
-
-#. Heading of the panel that recaps the lesson, not a button.
-#: src/lesson/lesson-aside.tsx
-#: src/questions/tutor-dock.tsx
-msgctxt "C9sbYe"
-msgid "From the lesson"
-msgstr "Dersten"
 
 #: src/lesson/lesson-aside.tsx
 msgctxt "aEhjYg"
@@ -2566,6 +2502,25 @@ msgctxt "ZHEKO0"
 msgid "Lesson content"
 msgstr "Ders içeriği"
 
+#: src/lesson/lesson-recap.tsx
+#: src/lesson/steps/worked-example-content.tsx
+msgctxt "huCHmk"
+msgid "Steps"
+msgstr "Adımlar"
+
+#: src/lesson/lesson-recap.tsx
+#: src/lesson/steps/worked-example-content.tsx
+msgctxt "ZpQ6us"
+msgid "Result"
+msgstr "Sonuç"
+
+#. Heading of the panel that recaps the lesson, not a button.
+#: src/lesson/lesson-recap.tsx
+#: src/questions/tutor-dock.tsx
+msgctxt "C9sbYe"
+msgid "From the lesson"
+msgstr "Dersten"
+
 #: src/lesson/lesson-screen-menu.tsx
 msgctxt "_fpJc0"
 msgid "Made with AI. It may contain mistakes."
@@ -2613,6 +2568,12 @@ msgctxt "cSoCkw"
 msgid "Just a guess, it doesn’t count"
 msgstr "Sadece bir tahmin, puanlanmaz"
 
+#. Asks a language learner to write a line, in the same tone as “Write your answer”. {language} is the language they're learning.
+#: src/lesson/steps/lesson-answer-field.tsx
+msgctxt "Tnl8zd"
+msgid "Write in {language}"
+msgstr "{language} dilinde yaz"
+
 #: src/lesson/steps/lesson-answer-field.tsx
 msgctxt "YAXwBl"
 msgid "Write your answer"
@@ -2640,6 +2601,12 @@ msgctxt "2Ti7Hb"
 msgid "This device can’t record your voice."
 msgstr "Bu cihaz sesini kaydedemiyor."
 
+#. Button beside a sentence the learner has to say from memory. It shows the hidden sentence.
+#: src/lesson/steps/spoken-line.tsx
+msgctxt "kPYFKc"
+msgid "Show the sentence"
+msgstr "Cümleyi göster"
+
 #: src/lesson/steps/summary-step.tsx
 msgctxt "RrCui3"
 msgid "Summary"
@@ -2648,7 +2615,7 @@ msgstr "Özet"
 #: src/lesson/steps/summary-step.tsx
 msgctxt "-LUe1w"
 msgid "{count, plural, one {# idea to take from this lesson} other {# ideas to take from this lesson}}"
-msgstr "{count, plural, other {Bu dersten aklında kalacak # nokta}}"
+msgstr "{count, plural, other {Bu dersten aklında kalacak # kavram}}"
 
 #: src/lesson/steps/word-hints.tsx
 msgctxt "YgghdL"
@@ -2778,6 +2745,14 @@ msgstr "Bu konuşma deneme sınavı hakkında"
 msgctxt "K1pQ_6"
 msgid "About this task"
 msgstr "Bu bölüm hakkında"
+
+#: src/questions/ask-tutor-button.tsx
+#: src/questions/lesson-question-panel.tsx
+#: src/questions/lesson-question-thread.tsx
+#: src/questions/tutor-dock.tsx
+msgctxt "bH47Z4"
+msgid "Ask {name}"
+msgstr "{name} ile konuş"
 
 #: src/questions/ask-tutor.tsx
 #: src/questions/lesson-question-turn.tsx
@@ -3164,7 +3139,7 @@ msgctxt "tutorQuestionCount"
 msgid "{count, plural, one {# question} other {# questions}}"
 msgstr "{count, plural, other {# soru}}"
 
-#. Accessible name of the button that opens the learner's buddy, after two misses on the same idea. {name} is the buddy's name.
+#. Accessible name of the button that opens the learner's buddy, once they look stuck on a lesson screen. {name} is the buddy's name.
 #: src/questions/tutor-dock.tsx
 msgctxt "5lKgeQ"
 msgid "Ask {name}. {name} can explain this another way."

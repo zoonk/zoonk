@@ -4,6 +4,10 @@ import { cn } from "@zoonk/ui/lib/utils";
 const MARK_CLASS =
   "relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-[22%] font-semibold";
 
+/** So a picture on white still has the tile's shape on a white page. */
+const PICTURE_CLASS =
+  "bg-white after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-foreground/10 after:ring-inset";
+
 const LETTERS_CLASS = "text-[42cqw] leading-none";
 
 export function toInitials(name: string, count: number): string {
@@ -41,11 +45,7 @@ export function CompanyMark({
     return (
       <span
         aria-hidden="true"
-        className={cn(
-          MARK_CLASS,
-          "after:ring-foreground/10 bg-white after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-inset",
-          className,
-        )}
+        className={cn(MARK_CLASS, PICTURE_CLASS, className)}
         data-slot="company-mark"
       >
         {/* oxlint-disable-next-line next/no-img-element -- The packages have no image service; it's a small icon we already store. */}
@@ -88,7 +88,9 @@ export function ProductMark({
       aria-hidden="true"
       className={cn(
         MARK_CLASS,
-        "bg-muted text-foreground in-aria-[current]:bg-background @container-size",
+        image
+          ? PICTURE_CLASS
+          : "bg-muted text-foreground in-aria-[current]:bg-background @container-size",
         className,
       )}
       data-slot="product-mark"

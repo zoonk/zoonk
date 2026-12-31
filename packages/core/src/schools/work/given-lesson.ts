@@ -42,7 +42,10 @@ export function toLessonContent(lesson: PlayableLibraryLesson): AssignmentConten
 /** The version's screens as they're saved, which a place in the lesson is checked against. */
 export async function loadGivenRows({ lessonId, version }: { lessonId: string; version: number }) {
   const given = await findCompletionLesson({ lessonId, userId: null, version });
-  return given?.steps ?? [];
+
+  return given
+    ? given.steps.map((step) => ({ ...step, targetLanguage: given.targetLanguage }))
+    : [];
 }
 
 export async function loadPlayedVersion({

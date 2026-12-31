@@ -55,7 +55,7 @@
 - “jobs” (a company's openings): “offerte di lavoro”; one opening: “offerta”; who applies: “candidato”
 - A person's “own Zoonk plan”, beside a company's: “la formula Zoonk di ciascuna persona”, never “piano”
 - “connect” / “disconnect” (an AI tool or a domain): “collegare” / “scollegare”; a DNS “record”: “record”, never “dati”; “support ticket”: “ticket”
-- On a company's bill, “finished lesson”: “lezione completata”; “AI usage”: “uso dell’IA”; “billing month”: “mese di fatturazione”
+- On a company's bill, “completed lesson”: “lezione completata”; “AI usage”: “uso dell’IA”; “billing month”: “mese di fatturazione”
 
 ## Feature names and states
 
@@ -75,7 +75,6 @@
 - “fight” (against the Trickster): “sfida”, not “scontro”; “Fights won”: “Sfide vinte”
 - “Broken” / “Held” (shield): “Rotto” / “Ha retto”
 - “Stage” (the plan’s numbered part, “Stage 2”): “fase” (“Fase 2”)
-- “Beat” a stage of the plan, as in a game: “superare” (“Supera 5 fasi”), never “completare”: a stage can end without being beaten
 - “Mock exam”, including speaking mocks: “Simulazione”; standalone title: “Simulazione d’esame”
 - “Fading” (needs review): “Da ripassare”
 - “Overview” (a course level): “Panoramica”

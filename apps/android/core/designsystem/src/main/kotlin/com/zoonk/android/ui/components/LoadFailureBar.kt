@@ -22,14 +22,19 @@ import com.zoonk.android.data.LocalPageReads
 private class StatusAction {
     val updates = mutableStateListOf<() -> Unit>()
     val retries = mutableStateListOf<() -> Unit>()
-    val goHome = mutableStateListOf<() -> Unit>()
+    val goHome = mutableStateListOf<WayHome>()
 }
+
+private class WayHome(
+    @param:StringRes val label: Int,
+    val open: () -> Unit,
+)
 
 private val LocalStatusAction = compositionLocalOf<StatusAction?> { null }
 
 /**
  * A page's status (a load that failed, a page that's missing) uses its screen's action slot only when the screen has no
- * main action of its own: "Update", else "Try again", else "Today", as main's error and not-found pages put them in the bar.
+ * main action of its own: "Update", else "Try again", else "Learn", as main's error and not-found pages put them in the bar.
  */
 @Composable
 fun WithStatusAction(
@@ -55,7 +60,7 @@ fun WithStatusAction(
             }
 
             action.goHome.isNotEmpty() -> {
-                barButton(R.string.not_found_go_home) { action.goHome.first()() }
+                action.goHome.first().let { barButton(it.label, onClick = it.open) }
             }
 
             else -> {
@@ -78,17 +83,18 @@ private fun barButton(
 
 /** Puts [onClick] in the page's bar through [list]'s holder; false where the page has no free bar to take it. */
 @Composable
-private fun inStatusAction(
+private fun <T> inStatusAction(
     onClick: () -> Unit,
-    list: StatusAction.() -> MutableList<() -> Unit>,
+    list: StatusAction.() -> MutableList<T>,
+    item: (onClick: () -> Unit) -> T,
     allowed: Boolean = true,
 ): Boolean {
     val action = LocalStatusAction.current.takeIf { allowed } ?: return false
     val latest by rememberUpdatedState(onClick)
     DisposableEffect(action) {
-        val invoke = { latest() }
-        action.list().add(invoke)
-        onDispose { action.list().remove(invoke) }
+        val added = item { latest() }
+        action.list().add(added)
+        onDispose { action.list().remove(added) }
     }
     return true
 }
@@ -100,18 +106,21 @@ fun LoadFailureRetry(
     inBar: Boolean = true,
 ) {
     if (LocalPageReads.current?.needUpdate == true) {
-        if (!inStatusAction({}, { updates }, allowed = inBar)) UpdateButton(Modifier.loadFailed())
+        if (!inStatusAction({}, { updates }, { it }, allowed = inBar)) UpdateButton(Modifier.loadFailed())
         return
     }
-    if (!inStatusAction(onRetry, { retries }, allowed = inBar)) {
+    if (!inStatusAction(onRetry, { retries }, { it }, allowed = inBar)) {
         OutlinedButton(onClick = onRetry, modifier = Modifier.loadFailed()) { Text(stringResource(R.string.load_failed_try_again)) }
     }
 }
 
-/** A missing page's "Today": in the page's bar where it's free, else under the message. */
+/** A missing page's way on, "Learn" unless [label] says where else: in the page's bar where it's free, else under the message. */
 @Composable
-internal fun NotFoundGoHome(onGoHome: () -> Unit) {
-    if (!inStatusAction(onGoHome, { goHome })) {
-        Button(onClick = onGoHome) { Text(stringResource(R.string.not_found_go_home)) }
+fun NotFoundGoHome(
+    onGoHome: () -> Unit,
+    @StringRes label: Int = R.string.not_found_go_home,
+) {
+    if (!inStatusAction(onGoHome, { goHome }, { WayHome(label, it) })) {
+        OutlinedButton(onClick = onGoHome) { Text(stringResource(label)) }
     }
 }

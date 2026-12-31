@@ -247,6 +247,7 @@ export function ClassCard({
       {step === "attendance" && (
         <div className="flex shrink-0 flex-col-reverse gap-2 sm:flex-row">
           {plan && hasLessons && !isKept && <OpenPlan isSecond planId={plan.id} />}
+          {/* oxlint-disable-next-line zoonk/main-action-in-bar -- One card of the page. */}
           <EnterLink href={getRollPath(place)} size="lg">
             {t("Take attendance")}
           </EnterLink>

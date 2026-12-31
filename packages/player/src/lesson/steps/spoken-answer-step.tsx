@@ -12,36 +12,20 @@ import {
   useVoiceRecorder,
 } from "@zoonk/learn/speech/use-voice-recorder";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
-import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
 import { MicIcon, MicOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { InteractiveStepLayout } from "../../components/step-layouts";
 import { LessonHelpLimitNotice } from "../_components/help-limit-notice";
 import { splitQuestionData } from "../_utils/lesson-aside";
+import { isLanguageStep } from "../_utils/lesson-steps";
 import { useLessonPlayer } from "../lesson-player-context";
 import { type LessonPlayerState } from "../lesson-player-state";
 import { useLessonPrompt } from "../lesson-prompt";
 import { ExerciseStepView } from "./exercise-step";
 import { LessonAnswerField } from "./lesson-answer-field";
 import { type LessonStepViewProps, type StepOf } from "./lesson-step-view-props";
-
-function TargetText({ step }: { step: StepOf<"spokenAnswer"> }) {
-  const { romanization, targetText, translation } = step.content;
-  const showsTranslation = translation && translation.trim() !== targetText.trim();
-
-  return (
-    <div className="flex flex-col gap-1">
-      <h2 className="text-spoken" lang={step.content.language}>
-        {keepSpacedMarks(targetText)}
-      </h2>
-      {romanization && <p className="text-muted-foreground text-sm">{romanization}</p>}
-      {showsTranslation && (
-        <p className="text-muted-foreground text-sm">{keepSpacedMarks(translation)}</p>
-      )}
-    </div>
-  );
-}
+import { LineFromMemory, TargetText } from "./spoken-line";
 
 function splitIssue(issue: LessonPlayerState["checkIssue"]) {
   if (issue?.status === "missedStart" || issue?.status === "noSpeech") {
@@ -51,17 +35,14 @@ function splitIssue(issue: LessonPlayerState["checkIssue"]) {
   return { limit: issue, problem: null };
 }
 
-/** Recording is this step's answer, so Record and Stop take the bar's place where Check is. */
-function RecordAnswer({ stepId }: { stepId: string }) {
-  const t = useExtracted();
-  const { actions, state } = useLessonPlayer();
+function useTake(stepId: string) {
+  const { actions } = useLessonPlayer();
   const [micProblem, setMicProblem] = useState<MicrophoneProblem | null>(null);
 
   const onRecorded = (recording: Recording) =>
     actions.submitSpokenAnswer({ ...recording, attemptId: crypto.randomUUID(), stepId });
 
   const recorder = useVoiceRecorder({ onRecorded });
-  const isRecording = recorder.status === "recording";
 
   const startRecording = async () => {
     setMicProblem(null);
@@ -74,6 +55,23 @@ function RecordAnswer({ stepId }: { stepId: string }) {
     }
   };
 
+  return {
+    isRecording: recorder.status === "acquiring" || recorder.status === "recording",
+    micProblem,
+    recorder,
+    startRecording,
+  };
+}
+
+/** Recording is this step's answer, so Record and Stop take the bar's place where Check is. */
+function RecordAnswer({
+  take: { micProblem, recorder, startRecording },
+}: {
+  take: ReturnType<typeof useTake>;
+}) {
+  const t = useExtracted();
+  const { state } = useLessonPlayer();
+  const isRecording = recorder.status === "recording";
   const { limit, problem } = splitIssue(isRecording ? null : state.checkIssue);
 
   const micLine =
@@ -98,7 +96,10 @@ function RecordAnswer({ stepId }: { stepId: string }) {
 
   return (
     <>
-      <RecordCue prompt={micProblem ? null : undefined} recorder={recorder} />
+      <RecordCue
+        prompt={micProblem || problem === "noSpeech" ? null : undefined}
+        recorder={recorder}
+      />
 
       <div aria-live="polite" className="empty:hidden">
         {limit && <LessonHelpLimitNotice limit={limit} />}
@@ -119,9 +120,9 @@ function RecordAnswer({ stepId }: { stepId: string }) {
 
 function useAnswerMode({ isLocked, onAnswer, step }: LessonStepViewProps<StepOf<"spokenAnswer">>) {
   const t = useExtracted();
-  const { actions, state } = useLessonPlayer();
+  const { actions, screen, state } = useLessonPlayer();
   const { mode, canSpeak, hearing, presented, setCantTalk } = useLessonPrompt();
-  const canListen = hearing && Boolean(step.listening?.sentence?.audioUrl);
+  const canListen = !step.fromMemory && hearing && Boolean(step.listening?.sentence?.audioUrl);
   const speaking = mode === "speak";
   const label = speaking ? t("I can’t talk now") : t("I can talk now");
 
@@ -135,39 +136,54 @@ function useAnswerMode({ isLocked, onAnswer, step }: LessonStepViewProps<StepOf<
     }
   }
 
-  useQuestionOption(
-    !isLocked && canSpeak && mode !== "type" && presented.kind !== "listening" && (
-      <DropdownMenuItem
-        aria-label={
-          speaking && canListen
-            ? `${label}. ${t({ description: "[play-sound] A button that plays a sound.", message: "Listen" })}`
-            : label
-        }
-        onClick={switchMode}
-      >
-        {speaking ? <MicOffIcon aria-hidden="true" /> : <MicIcon aria-hidden="true" />}
-        {label}
-      </DropdownMenuItem>
-    ),
+  const talkOption = !isLocked && canSpeak && !screen.secondTry && mode !== "type" && (
+    <DropdownMenuItem
+      aria-label={
+        speaking && canListen
+          ? `${label}. ${t({ description: "[play-sound] A button that plays a sound.", message: "Listen" })}`
+          : label
+      }
+      onClick={switchMode}
+    >
+      {speaking ? <MicOffIcon aria-hidden="true" /> : <MicIcon aria-hidden="true" />}
+      {label}
+    </DropdownMenuItem>
   );
 
-  return { canSpeak, mode, presented };
+  return { canSpeak, mode, presented, talkOption };
 }
 
-export function SpokenAnswerStepView(props: LessonStepViewProps<StepOf<"spokenAnswer">>) {
+function SayLine({
+  answer,
+  answerMode: { canSpeak, mode, talkOption },
+  isLocked,
+  onAnswer,
+  result,
+  step,
+}: LessonStepViewProps<StepOf<"spokenAnswer">> & { answerMode: ReturnType<typeof useAnswerMode> }) {
   const t = useExtracted();
   const spoken = useSpokenText();
-  const { answer, isLocked, onAnswer, step } = props;
-  const answerMode = useAnswerMode(props);
+  const { actions, state } = useLessonPlayer();
+  const take = useTake(step.id);
+  useQuestionOption(talkOption);
 
-  if (answerMode.presented.kind === "listening") {
-    return <ExerciseStepView {...props} step={answerMode.presented} />;
-  }
+  const support = step.fromMemory ? (
+    <LineFromMemory
+      busy={isLocked || take.isRecording}
+      covered={!result && !state.helped.includes(step.id)}
+      onShow={() => actions.hintShown(step.id)}
+      recording={take.isRecording}
+      result={result}
+      step={step}
+    />
+  ) : (
+    <TargetText recording={take.isRecording} result={result} step={step} />
+  );
 
   return (
     <InteractiveStepLayout>
-      <QuestionPages support={<TargetText step={step} />}>
-        {answerMode.mode === "type" && (
+      <QuestionPages support={support}>
+        {mode === "type" && (
           <LessonAnswerField
             isLocked
             label={spoken.blocks(splitQuestionData(step.content.prompt).question)}
@@ -176,15 +192,25 @@ export function SpokenAnswerStepView(props: LessonStepViewProps<StepOf<"spokenAn
           />
         )}
 
-        {answerMode.mode === "speak" && !isLocked && <RecordAnswer stepId={step.id} />}
+        {mode === "speak" && !isLocked && <RecordAnswer take={take} />}
 
         {/* Only where nothing leaves this screen out, such as the mistakes notebook. */}
-        {answerMode.mode === null && !answerMode.canSpeak && (
+        {mode === null && !canSpeak && (
           <p className="text-muted-foreground text-sm">
             {t("This device can’t record your voice.")}
           </p>
         )}
       </QuestionPages>
     </InteractiveStepLayout>
+  );
+}
+
+export function SpokenAnswerStepView(props: LessonStepViewProps<StepOf<"spokenAnswer">>) {
+  const answerMode = useAnswerMode(props);
+
+  return isLanguageStep(answerMode.presented) ? (
+    <ExerciseStepView {...props} step={answerMode.presented} talkOption={answerMode.talkOption} />
+  ) : (
+    <SayLine {...props} answerMode={answerMode} />
   );
 }

@@ -65,35 +65,23 @@ msgctxt "bill.1eqIqz"
 msgid "About {price}"
 msgstr "Yaklaşık {price}"
 
-#. Over a slider on the prices page: how many lessons people finish in a month. {amount} is the same number, written the language's way.
+#. On an example bill, over a number people can change: lessons people completed this month.
 #: src/components/bill-card.tsx
-msgctxt "bill.XgyReP"
-msgid "{count, plural, one {{amount} finished lesson} other {{amount} finished lessons}}"
-msgstr "{count, plural, one {{amount} tamamlanan ders} other {{amount} tamamlanan ders}}"
+msgctxt "bill.odE1Ih"
+msgid "Completed lessons"
+msgstr "Tamamlanan dersler"
 
-#. Names the slider that changes an example month's bill, for screen readers.
+#. On an example bill, over a number people can change: the lessons AI wrote this month. “We” is Zoonk: a lesson the company's own AI writes has no such cost.
 #: src/components/bill-card.tsx
-msgctxt "bill.lYRR9O"
-msgid "Lessons finished in a month"
-msgstr "Bir ayda tamamlanan dersler"
+msgctxt "bill.3mEakt"
+msgid "Lessons we write"
+msgstr "Yazdığımız dersler"
 
 #. On an example bill: the company's page itself.
 #: src/components/bill-card.tsx
 msgctxt "bill.Tgo-3c"
 msgid "Your page"
 msgstr "Sayfan"
-
-#. On an example bill: lessons people finished this month.
-#: src/components/bill-card.tsx
-msgctxt "bill.KaZ7SU"
-msgid "Finished lessons"
-msgstr "Tamamlanan dersler"
-
-#. On an example bill: the AI that wrote the month's new lessons. “We” is Zoonk: a lesson the company's own AI writes has no such cost. {count} is always 20.
-#: src/components/bill-card.tsx
-msgctxt "bill.7_BAea"
-msgid "AI, for {count, plural, one {# lesson} other {# lessons}} we write"
-msgstr "Yazdığımız {count, plural, one {# ders} other {# ders}} için yapay zekâ kullanımı"
 
 #. On an example bill, beside the month's total.
 #: src/components/bill-card.tsx
@@ -391,8 +379,8 @@ msgstr "Ana sayfa"
 
 #. Answers “Can I use my own AI?” on the companies' prices page. {lesson} is a price, such as $0.10.
 #: src/components/price-questions.tsx
-msgctxt "pcXdZT"
-msgid "Yes. Connect Claude, ChatGPT, Grok or Muse. It can write and change your lessons, update your page and tell you what people struggle with, and you approve every change. Lessons it writes cost nothing to write, and a finished one costs {lesson}, like any other. No AI tool? We write the lessons for you."
+msgctxt "wsXjH6"
+msgid "Yes. Connect Claude, ChatGPT, Grok or Muse. It can write and change your lessons, update your page and tell you what people struggle with, and you approve every change. Lessons it writes cost nothing to write, and each completed one costs {lesson}, like any other. No AI tool? We write the lessons for you."
 msgstr "Evet. Claude, ChatGPT, Grok veya Muse ile bağlantı kur. Derslerini yazıp değiştirebilir, sayfanı güncelleyebilir ve insanların hangi konularda zorlandığını sana söyleyebilir. Her değişikliği sen onaylarsın. Yazdığı derslerin hazırlanması ücretsizdir; tamamlanan her dersin ücreti diğerleri gibi {lesson} olur. Yapay zekâ aracın yok mu? Dersleri senin için biz yazarız."
 
 #. A company asking whether the AI it already uses, such as Claude, can write its lessons and run its page.

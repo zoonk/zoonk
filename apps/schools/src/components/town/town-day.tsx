@@ -88,6 +88,7 @@ async function ToInvite({ count }: { count: number }) {
           { count },
         )}
       </h2>
+      {/* oxlint-disable-next-line zoonk/main-action-in-bar -- One card of the page. */}
       <LearnLink className={buttonVariants({ size: "xl" })} href={getInviteLeadersPath()}>
         {t({ description: "Emails an invitation to one person.", message: "Invite" })}
       </LearnLink>

@@ -7,7 +7,7 @@ export type Reader = {
   language: string | null;
   script: ReadingScript | null;
   /**
-   * Values the learner typed or said, kept as they wrote them: their keys, or a test of a key in
+   * Values the learner typed, kept as they wrote them: their keys, or a test of a key in
    * the object holding it.
    */
   learnerText?: LearnerText;
@@ -76,6 +76,14 @@ function keepsRomanization(texts: readonly string[], romanization: string): bool
   return texts.length === 0 || texts.some((text) => isRomanizationOf({ romanization, text }));
 }
 
+/**
+ * Only words, sentences and tiles hold a null romanization: a lesson screen's own content has it or
+ * not.
+ */
+function isVocabularyRow(value: Record<string, unknown>): boolean {
+  return "word" in value || "sentence" in value;
+}
+
 function withoutReadRomanizations(
   romanizations: Record<string, unknown>,
   walk: Walk,
@@ -105,8 +113,7 @@ function withRomanizations({
 
   return {
     ...(drops ? rest : converted),
-    // A grammar tip step's romanization is optional, never null, so one it no longer needs goes.
-    ...(drops && !("parts" in converted) && { romanization: null }),
+    ...(drops && isVocabularyRow(converted) && { romanization: null }),
     ...(isPlainObject(romanizations) && {
       romanizations: withoutReadRomanizations(romanizations, walk),
     }),
@@ -158,7 +165,8 @@ function convertsFor(reader: Pick<Reader, "language" | "script">): boolean {
 /**
  * A read's result as one learner reads it: every stored text of the language is written in their
  * script, and a romanization that now repeats its text is dropped. Ids, links, alphabet screens
- * and what the learner typed or said keep their letters. Only per-learner reads convert, so shared
+ * and what the learner typed keep their letters: words they said are written by a transcriber, so they
+ * convert like any other. Only per-learner reads convert, so shared
  * caches hold the stored script. No language a learner studies in is read in two scripts (a
  * `reading-script` test holds that), so the learner's own language never converts.
  */

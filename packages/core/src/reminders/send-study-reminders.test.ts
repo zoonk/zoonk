@@ -362,7 +362,7 @@ describe("reading a study reminder's delivery", () => {
       userId: user.id,
     });
 
-    const otherPlan = await planFixture({ goalId: other.id, inputsKey: "stages:reminder" });
+    const otherPlan = await planFixture({ goalId: other.id, inputsKey: "stages:2:reminder" });
     await planItemFixture({ lessonId: first.id, planId: otherPlan.id, titleSnapshot: first.title });
 
     const startedAt = new Date(AT_SEVEN_TEN.getTime() - 40 * MS_PER_MINUTE);

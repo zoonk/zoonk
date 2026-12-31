@@ -9,7 +9,7 @@ plugins {
 }
 
 // Firebase's config for study reminder pushes, from the project's console with com.zoonk and com.zoonk.debug
-// registered. Builds without it start no Firebase, and turning push on fails as offline would.
+// registered. Builds without it start no Firebase, and turning push on waits as offline would.
 if (file("google-services.json").exists()) apply(plugin = "com.google.gms.google-services")
 
 android {
@@ -145,10 +145,10 @@ dependencies {
     implementation(project(":feature:conversation"))
     implementation(project(":feature:exam"))
     implementation(project(":feature:onboarding"))
-    implementation(project(":feature:plan"))
+    implementation(project(":feature:stages"))
     implementation(project(":feature:practice"))
     implementation(project(":feature:player"))
-    implementation(project(":feature:today"))
+    implementation(project(":feature:home"))
 
     // Navigation, routes and the adaptive shell.
     implementation(libs.androidx.compose.material3.adaptive.navigation.suite)

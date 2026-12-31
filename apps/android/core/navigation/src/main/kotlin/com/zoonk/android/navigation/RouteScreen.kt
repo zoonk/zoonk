@@ -4,7 +4,9 @@ package com.zoonk.android.navigation
 val AppRoute.screen: String
     get() =
         when (this) {
-            AppRoute.Today -> "today"
+            AppRoute.Learn, is AppRoute.Stage -> "learn"
+
+            AppRoute.Practice -> "practice"
 
             is AppRoute.Plan, is AppRoute.Subject -> "plan"
 
@@ -32,7 +34,7 @@ val AppRoute.screen: String
 
             is AppRoute.Certificate -> "c"
 
-            is AppRoute.Speaking -> "speaking"
+            AppRoute.Speaking, AppRoute.SpeakingExam, AppRoute.YourCalls -> "speaking"
 
             AppRoute.Brands -> "brands"
 

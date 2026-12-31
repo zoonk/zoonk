@@ -322,6 +322,7 @@ private fun DocumentTile(
 }
 
 /** Still on the phone: it can go again, or be let go. */
+@Suppress("MainActionInPage") // The file's own retry, on the file.
 @Composable
 private fun NotSentFile(
     one: UnsentFile,

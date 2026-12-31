@@ -84,17 +84,18 @@ private struct NoSchool: View {
       } icon: {
         Image(systemName: "building.columns")
       }
-    } actions: {
-      WebPageButton(
-        words: Text("I have a code", tableName: "Today"), page: WebAddress.school("join")
-      )
-      .buttonStyle(.mainAction)
+    }
+    .bottomBar {
       WebPageButton(
         words: Text(
           "Add a school", tableName: "Today",
           comment: "Starts setting up the person's own school."), page: WebAddress.school("new")
       )
-      .buttonStyle(.outline)
+      .quietAction()
+      WebPageButton(
+        words: Text("I have a code", tableName: "Today"), page: WebAddress.school("join")
+      )
+      .buttonStyle(.mainAction)
     }
     .barTitleAfterHero(String(localized: SchoolPlace.today.title))
     .lonePage()

@@ -53,15 +53,15 @@ extension GlassesPair {
       Text("Comes with your buddy", tableName: "Buddy", comment: "How the round glasses are earned")
     case .star:
       Text(
-        "Beat your first stage", tableName: "Buddy",
+        "Beat the Trickster or reach a call", tableName: "Buddy",
         comment:
-          "How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages."
+          "How the learner earns a pair of glasses."
       )
     case .aviator:
       Text(
-        "Beat 5 stages", tableName: "Buddy",
+        "Beat the Trickster or reach a call 5 times", tableName: "Buddy",
         comment:
-          "How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages."
+          "How the learner earns a pair of glasses."
       )
     case .catEye:
       Text(
@@ -71,9 +71,9 @@ extension GlassesPair {
       Text("Finish 50 reviews", tableName: "Buddy", comment: "How the retro glasses are earned")
     case .monocle:
       Text(
-        "Beat your plan’s last stage", tableName: "Buddy",
+        "Finish your plan", tableName: "Buddy",
         comment:
-          "How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages."
+          "How the learner earns a pair of glasses."
       )
     case .diamond:
       Text(

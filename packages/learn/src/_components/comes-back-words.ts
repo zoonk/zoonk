@@ -171,7 +171,7 @@ export function useLines() {
   return { ready, subscribe, wait };
 }
 
-function useLineFor(mentionSubscription = true) {
+function useLineFor(mentionSubscription = false) {
   const dayLine = useDayLine();
   const { ready, subscribe, wait } = useLines();
   const subscribingLifts = useSubscribingLifts();
@@ -194,10 +194,10 @@ function useLineFor(mentionSubscription = true) {
 /**
  * When a used-up cap comes back, as the one line under its title. A cap over the last 30 days gives
  * the day its oldest use turns 30 days old, from the server's `availableAt`; a day's cap comes back
- * tomorrow. A free learner can also subscribe; a guest's way on is the button, so theirs has no line.
+ * tomorrow. Subscribing or creating an account is the notice's button, never its line.
  */
-export function useComesBackLine(limit: HelpLimit, mentionSubscription = true): LimitWords {
-  const lineFor = useLineFor(mentionSubscription);
+export function useComesBackLine(limit: HelpLimit): LimitWords {
+  const lineFor = useLineFor();
   const known = useIsMounted();
 
   const opensOn = useOpeningDay(
@@ -214,14 +214,14 @@ export function useComesBackLine(limit: HelpLimit, mentionSubscription = true): 
   };
 }
 
-function useLimitSentence() {
+export function useLimitSentence() {
   const t = useExtracted("limits");
 
   return ({ line, title }: LimitWords): string => {
     if (title && line) {
       return t({
         description:
-          '[text-pair] A notice that something the learner uses ran out, as one line: {title} says what ran out, such as "You\'ve used your uploads", and {line} when more comes back, such as "More on November 22, or subscribe to keep going."',
+          '[text-pair] A notice that something the learner uses ran out, as one line: {title} says what ran out, such as "You\'ve used your uploads", and {line} when more comes back, such as "More on November 22."',
         message: "{title}. {line}",
         values: { line, title },
       });
@@ -240,8 +240,6 @@ function useLimitSentence() {
 export function useMapLessonsWords(limit: MindMapLimit): LimitWords | null {
   const t = useExtracted();
   const dayLine = useDayLine();
-  const { wait } = useLines();
-  const offered = useOffersSubscription();
   const gateTitle = useGateTitle();
   const known = useIsMounted();
 
@@ -270,32 +268,27 @@ export function useMapLessonsWords(limit: MindMapLimit): LimitWords | null {
   }
 
   return {
-    line: dayLine(
-      opensOn,
-      offered
-        ? {
-            onDate: (date) =>
-              t({
-                description:
-                  "Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet. {date} is a day and its month, such as \"November 22\" in English.",
-                message: "You’ll have enough on {date}, or subscribe to create it now.",
-                values: { date },
-              }),
-            today: () =>
-              t({
-                description:
-                  "Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet.",
-                message: "You’ll have enough later today, or subscribe to create it now.",
-              }),
-            tomorrow: () =>
-              t({
-                description:
-                  "Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet.",
-                message: "You’ll have enough tomorrow, or subscribe to create it now.",
-              }),
-          }
-        : wait,
-    ),
+    line: dayLine(opensOn, {
+      onDate: (date) =>
+        t({
+          description:
+            "Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet. {date} is a day and its month, such as \"November 22\" in English.",
+          message: "You’ll have enough on {date}.",
+          values: { date },
+        }),
+      today: () =>
+        t({
+          description:
+            "Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet.",
+          message: "You’ll have enough later today.",
+        }),
+      tomorrow: () =>
+        t({
+          description:
+            "Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet.",
+          message: "You’ll have enough tomorrow.",
+        }),
+    }),
     provisional: !known,
     title: t("Not enough free lessons for this map yet"),
   };
@@ -322,8 +315,8 @@ export function toCapWords(cap: CallLimit, titles: { day: string; rolling: strin
   return { cap, title: cap.period === "rolling30Days" ? titles.rolling : titles.day };
 }
 
-export function useLiveWords(words: CapWords | null): LimitWords {
-  const lineFor = useLineFor();
+export function useLiveWords(words: CapWords | null, mentionSubscription = false): LimitWords {
+  const lineFor = useLineFor(mentionSubscription);
   const known = useIsMounted();
   const limit = words?.cap ? toHelpLimit(words.cap) : null;
 
@@ -347,14 +340,17 @@ export function useLiveWords(words: CapWords | null): LimitWords {
   };
 }
 
-/** `hidden` while its day can't be named yet: the text keeps its place without showing. */
+/**
+ * A refusal as one line with no button beside it, so a cap's line also says that subscribing lifts
+ * it. `hidden` while its day can't be named yet: the text keeps its place without showing.
+ */
 export function useLimitText(text: LimitText | null | undefined): {
   hidden: boolean;
   opened: boolean;
   text: string;
 } {
   const sentence = useLimitSentence();
-  const words = useLiveWords(text && typeof text === "object" ? text : null);
+  const words = useLiveWords(text && typeof text === "object" ? text : null, true);
 
   if (!text) {
     return { hidden: false, opened: false, text: "" };

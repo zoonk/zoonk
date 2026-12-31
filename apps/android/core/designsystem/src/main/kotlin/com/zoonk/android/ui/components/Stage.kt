@@ -173,7 +173,7 @@ fun Stage(
     }
 }
 
-/** The stage's pieces, from their start edge, in a page that scrolls itself: a finished goal's Today. */
+/** The stage's pieces, from their start edge, in a page that scrolls itself: a finished goal's Learn. */
 @Composable
 fun PageStage(
     modifier: Modifier = Modifier,
@@ -302,7 +302,7 @@ fun StageTitle(
                     heading()
                     liveRegion = LiveRegionMode.Polite
                 },
-        // Under a page's own title (a finished goal's Today) it's a block's title, a size under the page's, as main's is.
+        // Under a page's own title (a finished goal's Learn) it's a block's title, a size under the page's, as main's is.
         style =
             when {
                 underTitle -> MaterialTheme.typography.titleLarge

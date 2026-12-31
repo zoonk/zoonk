@@ -26,29 +26,101 @@ struct ProfileColumns<Intro: View, Details: View>: View {
   }
 }
 
+/// A wide page's header: a person's photo, and the room between a mark and the words beside it.
+enum ProfileTopMetrics {
+  static let photo: CGFloat = 96
+  static let gap: CGFloat = 20
+}
+
+/// `wide` where a page has a small tablet's room, as main's `sm`, and `phone` where it doesn't or
+/// where large text stacks what's side by side.
+struct WideOrPhone<Wide: View, Phone: View>: View {
+  @Environment(\.stacksContent) private var isStacked
+  @ViewBuilder let wide: Wide
+  @ViewBuilder let phone: Phone
+
+  var body: some View {
+    if isStacked {
+      phone
+    } else {
+      ViewThatFits(in: .horizontal) {
+        wide.frame(minWidth: 600, idealWidth: 600, maxWidth: .infinity, alignment: .leading)
+        phone
+      }
+    }
+  }
+}
+
+/// What a page is about: its mark beside its name and the words about it, level with each other. On
+/// a phone the words go under the mark, so they keep the page's width.
+struct ProfileTop<Mark: View, Title: View, Words: View>: View {
+  var phoneSpacing: CGFloat = 12
+  @ViewBuilder let mark: (_ isWide: Bool) -> Mark
+  @ViewBuilder let title: Title
+  @ViewBuilder let words: Words
+
+  var body: some View {
+    WideOrPhone {
+      HStack(spacing: ProfileTopMetrics.gap) {
+        mark(true)
+        VStack(alignment: .leading, spacing: 4) {
+          title
+          words
+        }
+      }
+    } phone: {
+      VStack(alignment: .leading, spacing: phoneSpacing) {
+        AccessibilityStack(spacing: 16) {
+          mark(false)
+          title
+        }
+        words
+      }
+    }
+  }
+}
+
 struct ProfileHeading<Mark: View, Facts: View>: View {
   let name: String
   var verified = false
   var line: String?
-  @ViewBuilder let mark: Mark
+  @ViewBuilder let mark: (_ isWide: Bool) -> Mark
   @ViewBuilder let facts: Facts
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
-      AccessibilityStack(spacing: 16) {
-        mark
-        HStack(spacing: 8) {
-          HeroTitle(name)
-          if verified { VerifiedMark() }
-        }.accessibilityElement(children: .combine)
-      }
+    ProfileTop(mark: mark) {
+      HeroTitle(name, verified: verified)
+    } words: {
       if let line {
         Text(verbatim: line).typeStyle(.lead).foregroundStyle(.mutedForeground).fixedSize(
           horizontal: false, vertical: true)
       }
-      facts.typeStyle(.body).foregroundStyle(.mutedForeground).buttonStyle(.plain)
+      ProfileFacts { facts }
     }
-    .listRowSeparator(.hidden).listBlock()
+    .listRowSeparator(.hidden).profileHeader()
+  }
+}
+
+extension View {
+  /// The room before the tabs is in the header's own row, so the last fact's 44pt reaches into it.
+  func profileHeader() -> some View {
+    listBlock().rowInsets(.bottom, 24)
+  }
+}
+
+/// The quiet row under a name, on as many lines as it takes.
+struct ProfileFacts<Content: View>: View {
+  @ScaledMetric(relativeTo: .subheadline) private var rowSpacing = 6.0
+  @ViewBuilder let content: Content
+
+  var body: some View {
+    FlowLayout(spacing: 16, rowSpacing: rowSpacing) {
+      ForEach(subviews: content) { fact in
+        // Plain words take a tap too, or it would open the link on the line above them.
+        fact.contentShape(NearestHitArea()).onTapGesture {}
+      }
+    }
+    .typeStyle(.body).foregroundStyle(.mutedForeground).buttonStyle(.plain)
   }
 }
 
@@ -67,7 +139,7 @@ struct ProfileTabs<Selection: Hashable, Items: View>: View {
       .pickerStyle(.segmented)
     }
     .layoutCellControl("segmented")
-    .listBlock()
+    .listBlock().rowInsets(.top, 0)
     .listRowSeparator(.hidden)
   }
 }
@@ -113,40 +185,55 @@ struct ProfileActions: ToolbarContent {
   }
 }
 
-struct ProfileWebsite: View {
-  let url: URL
+/// A fact under a name, its icon as large as the social networks' beside it.
+struct ProfileFact<Words: View>: View {
+  let icon: Image
+  @ViewBuilder let words: Words
+  @ScaledMetric(relativeTo: .body) private var side = 16.0
+
   var body: some View {
-    Link(destination: url) {
-      HStack(spacing: 6) {
-        Image(systemName: "globe").accessibilityHidden(true)
-        Text(verbatim: (url.host() ?? url.absoluteString).replacing(#/^www\./#, with: ""))
-      }
-      .typeStyle(.meta).frame(minHeight: minimumRowHeight)
+    AccessibilityStack(spacing: 6) {
+      icon.resizable().scaledToFit().frame(width: side, height: side).accessibilityHidden(true)
+      words
     }
   }
 }
 
+struct ProfileWebsite: View {
+  let url: URL
+  var label: String?
+
+  var body: some View {
+    Link(destination: url) {
+      ProfileFact(icon: Image(systemName: "globe")) {
+        Text(
+          verbatim: label
+            ?? (url.host() ?? url.absoluteString).replacing(#/^www\./#, with: ""))
+      }
+      .contentShape(NearestHitArea())
+    }
+  }
+}
+
+/// A person's or a company's own addresses, each its network's mark or a globe: one block, so it
+/// moves to the next line whole.
 struct SocialLinks: View {
   let links: [URL]
-  var inline = false
   @ScaledMetric(relativeTo: .body) private var side = 16.0
+
   var body: some View {
-    ForEach(links, id: \.self) { url in
-      Link(destination: url) {
-        Group {
-          if let name = Self.network(url) {
-            Image("Brands/\(name.lowercased())").resizable().scaledToFit()
-              .accessibilityLabel(Text(verbatim: name))
-          } else {
-            Image(systemName: "globe").accessibilityLabel(
-              Text(verbatim: url.host() ?? url.absoluteString))
+    if !links.isEmpty {
+      FlowLayout(spacing: 20, rowSpacing: 8) {
+        ForEach(links, id: \.self) { url in
+          let network = Self.network(url)
+
+          Link(destination: url) {
+            (network.map { Image("Brands/\($0.lowercased())") } ?? Image(systemName: "globe"))
+              .resizable().scaledToFit().frame(width: side, height: side)
+              .contentShape(NearestHitArea())
           }
+          .accessibilityLabel(Text(verbatim: network ?? url.host() ?? url.absoluteString))
         }
-        .frame(width: side, height: side)
-        .frame(
-          minWidth: inline ? nil : minimumRowHeight, minHeight: inline ? nil : minimumRowHeight
-        )
-        .contentShape(.rect.inset(by: inline ? min(0, (side - minimumRowHeight) / 2) : 0))
       }
     }
   }

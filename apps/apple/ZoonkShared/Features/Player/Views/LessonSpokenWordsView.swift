@@ -9,18 +9,16 @@ struct LessonSpokenWordsView: View {
 
   let heard: SpokenHeard
   let language: String
+  let line: String
+  /// Whether the learner still reads the line by its sound.
+  var needsSound = false
   var transcript: String?
   var take: Data?
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
-      if let transcript, !transcript.isEmpty {
-        Text("What we heard", tableName: "Player")
-          .typeStyle(.body.weight(.medium))
-          .foregroundStyle(.mutedForeground)
-        Text(verbatim: transcript)
-          .typeStyle(.section.weight(.regular))
-      }
+      HeardTranscript(
+        heard: heard, needsSound: needsSound, transcript: transcript, missedLine: line)
 
       if heard.wordsToPractice.count > 1 || heard.wordsToPractice.first.map(canCompare) == true {
         FlowLayout(spacing: 6) {
@@ -28,18 +26,25 @@ struct LessonSpokenWordsView: View {
             Button {
               select(index)
             } label: {
-              Text(verbatim: word.text)
-                .padding(.horizontal, 4)
-                .background(
-                  .destructive.opacity(index == selected ? 0.2 : 0.1),
-                  in: .rect(cornerRadius: Radius.sm)
-                )
-                .overlay {
-                  if index == selected, contrast == .increased {
-                    RoundedRectangle(cornerRadius: Radius.sm).strokeBorder(
-                      .destructive, lineWidth: 2)
-                  }
+              VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: word.text)
+                if let romanization = word.romanization {
+                  Text(verbatim: romanization)
+                    .typeStyle(.body)
+                    .foregroundStyle(.mutedForeground)
                 }
+              }
+              .padding(.horizontal, 4)
+              .background(
+                .destructive.opacity(index == selected ? 0.2 : 0.1),
+                in: .rect(cornerRadius: Radius.sm)
+              )
+              .overlay {
+                if index == selected, contrast == .increased {
+                  RoundedRectangle(cornerRadius: Radius.sm).strokeBorder(
+                    .destructive, lineWidth: 2)
+                }
+              }
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(index == selected ? .isSelected : [])
@@ -93,7 +98,9 @@ struct LessonSpokenWordsView: View {
   }
 
   private func name(_ word: SpokenHeard.PracticeWord) -> some View {
-    SoundsLikeLine(word: word.text, respelling: word.respelling, language: language)
+    SoundsLikeLine(
+      word: word.text, respelling: word.respelling, romanization: word.romanization,
+      language: language)
   }
 
   private func canCompare(_ word: SpokenHeard.PracticeWord) -> Bool {
@@ -147,6 +154,53 @@ struct LessonSpokenWordsView: View {
     _ word: SpokenHeard.PracticeWord, paces: [ListenPace], compare: Bool = false
   ) {
     playback.play(word, audio: audio, language: language, paces: paces, take: compare ? take : nil)
+  }
+}
+
+/// What we heard, with its sound under it where the line has its own. Nothing the learner can't
+/// read. A missed line with all its words has nothing marked in it, so what came beside them is
+/// marked here.
+struct HeardTranscript: View {
+  let heard: SpokenHeard
+  let needsSound: Bool
+  let transcript: String?
+  var missedLine: String?
+
+  var body: some View {
+    if let transcript, !transcript.isEmpty, !isUnread || heard.transcriptRomanization != nil {
+      VStack(alignment: .leading, spacing: 8) {
+        Text("What we heard", tableName: "Player")
+          .typeStyle(.body.weight(.medium))
+          .foregroundStyle(.mutedForeground)
+        VStack(alignment: .leading, spacing: 4) {
+          if let changes {
+            AnswerDiffText(text: VerdictDiff.text(changes))
+              .typeStyle(.section.weight(.regular))
+              .accessibilityLabel(Text(verbatim: transcript))
+          } else {
+            Text(verbatim: transcript.keepingWordsWhole)
+              .typeStyle(.section.weight(.regular))
+          }
+          if isUnread, let sound = heard.transcriptRomanization {
+            Text(verbatim: sound)
+              .typeStyle(.body)
+              .foregroundStyle(.mutedForeground)
+          }
+        }
+      }
+    }
+  }
+
+  private var isUnread: Bool {
+    needsSound && transcript?.isWrittenInLatin == false
+  }
+
+  private var changes: [AnswerDiff.Part]? {
+    guard let missedLine, let transcript, heard.words.allSatisfy({ $0.status == .correct }) else {
+      return nil
+    }
+
+    return AnswerDiff.diff(answer: transcript, correct: missedLine)
   }
 }
 

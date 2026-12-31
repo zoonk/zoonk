@@ -59,7 +59,7 @@ function Card({ card, school }: { card: CutCard; school: CutCardsProps["school"]
   const { address, name, scans } = card;
 
   return (
-    <li>
+    <li data-steps={"steps" in card ? "" : undefined}>
       <QrCode text={scans} />
       <div>
         <p>

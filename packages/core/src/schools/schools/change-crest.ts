@@ -1,5 +1,5 @@
 import "server-only";
-import { type UnusableMark, readMark } from "../../images/read-mark";
+import { type UnusablePicture, readMark } from "../../brands/logo/read-mark";
 import { uploadImage } from "../../images/upload-image";
 import { changeSchool, mayChangeSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
@@ -12,7 +12,7 @@ export async function changeCrest({
 }: {
   image: Uint8Array | null;
   schoolId: string;
-}): Promise<SchoolAnswer<unknown> | UnusableMark> {
+}): Promise<SchoolAnswer<unknown> | UnusablePicture> {
   if (!image) {
     return changeSchool(changeSchoolCrest, { crest: null, schoolId });
   }

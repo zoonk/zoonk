@@ -6,10 +6,13 @@ import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { BookOpenIcon, MapIcon, PlayIcon, SlidersHorizontalIcon, TargetIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { EnterLink } from "../../_components/enter-button";
+import { HeldLessonLine } from "../../_components/held-lesson-line";
+import { LimitLogInLink, LimitMainLink } from "../../_components/help-limit-notice";
 import { StatusRegion } from "../../_components/status-region";
 import { useFormatDuration } from "../../_utils/time-format";
 import { usePressGuard } from "../../_utils/use-press-guard";
 import { type GenerationRun } from "../../generation/generation-run";
+import { usePlaysReadyLessons } from "../../ready-lessons/ready-lessons-context";
 import { PlayLessonNowButton } from "../../ready-lessons/ready-lessons-sheet";
 import { StoppedStrip, useRunWait } from "../../wait/wait-strip";
 import { BuddySays } from "../buddy-says";
@@ -41,12 +44,15 @@ type PlanWaitProps = {
   wait: SetupWait;
 };
 
-function useTimeLeft(): (minutes: number | null) => string | null {
+/** Past the usual time no number would be true, so the wait says that instead of nothing. */
+function useTimeLeft(): (minutes: number | null) => string {
   const t = useExtracted();
   const formatDuration = useFormatDuration();
 
   return function timeLeft(minutes) {
-    return minutes === null ? null : t("About {time} left", { time: formatDuration(minutes) });
+    return minutes === null
+      ? t("This is taking longer than usual.")
+      : t("About {time} left", { time: formatDuration(minutes) });
   };
 }
 
@@ -61,15 +67,17 @@ function useWaitSteps({
   const t = useExtracted();
   const timeLeft = useTimeLeft();
   const noticeTitle = useNoticeTitle(notice?.lastNotice ?? false);
-  const lessonWait = useLessonOneWait({ goalKind, run });
+  const { preparationMinutes } = guide.lesson;
+  const lessonWait = useLessonOneWait({ goalKind, preparationMinutes, run });
   const planWait = useRunWait({ kind: "curriculum", run: run ?? WAITING_RUN });
   const reading = isReadingNotice(wait);
-  const later = guide.questionsLater;
+  const personalize = guide.steps.find((step) => step.key === "personalize")?.state;
 
   const writing: GuideStepRow = {
     detail: timeLeft(lessonWait.minutes),
     icon: BookOpenIcon,
     key: "lesson",
+    moving: lessonWait.minutes === null,
     share: Math.min(lessonWait.value / 100, MOST_SHARE),
     state: "current",
     title: reading ? noticeTitle : t("Writing lesson 1"),
@@ -99,6 +107,7 @@ function useWaitSteps({
           detail: timeLeft(planWait.minutes),
           icon: MapIcon,
           key: "plan",
+          moving: planWait.minutes === null,
           share: Math.min(planWait.value / 100, MOST_SHARE),
           state: "current",
           title: reading ? noticeTitle : t("Building your plan"),
@@ -110,13 +119,12 @@ function useWaitSteps({
           title: t("See your plan"),
         };
 
-  return [
-    { icon: TargetIcon, key: "goal", state: "done", title: t("Set a goal") },
-    {
-      icon: SlidersHorizontalIcon,
-      key: "personalize",
-      state: later ? "later" : "done",
-      title: later
+  const questions: GuideStepRow = {
+    icon: SlidersHorizontalIcon,
+    key: "personalize",
+    state: personalize === "later" ? "later" : "done",
+    title:
+      personalize === "later"
         ? t("Questions for later")
         : t({
             description:
@@ -124,20 +132,24 @@ function useWaitSteps({
             id: "personalizeStep",
             message: "Personalize",
           }),
-    },
+  };
+
+  return [
+    { icon: TargetIcon, key: "goal", state: "done", title: t("Set a goal") },
+    ...(personalize ? [questions] : []),
     lesson,
     plan,
   ];
 }
 
-function useBuddyLine(wait: SetupWait): string | null {
+function useBuddyLine(wait: SetupWait): React.ReactNode {
   const t = useExtracted();
 
   switch (wait.kind) {
+    case "held":
+      return <HeldLessonLine limit={wait.limit} />;
     case "lesson":
-      return t(
-        "Only your first lesson takes a while. I’ll get your next lessons ready while you study.",
-      );
+      return t("Only your first lesson takes a while.");
     case "lessonReady":
       return t("Try your first lesson to see how it works.");
     case "plan":
@@ -157,6 +169,7 @@ function PlanWaitAction({
   wait,
 }: Pick<PlanWaitProps, "lessonHref" | "onSeePlan" | "wait">) {
   const t = useExtracted();
+  const playsReady = usePlaysReadyLessons();
 
   if (wait.kind === "lessonReady") {
     return (
@@ -168,6 +181,15 @@ function PlanWaitAction({
 
   if (wait.kind === "planReady") {
     return <OnboardingPrimaryButton onClick={onSeePlan}>{t("See plan")}</OnboardingPrimaryButton>;
+  }
+
+  if (wait.kind === "held") {
+    return (
+      <>
+        {playsReady ? <PlayLessonNowButton quiet /> : <LimitLogInLink limit={wait.limit} />}
+        <LimitMainLink limit={wait.limit} />
+      </>
+    );
   }
 
   return <PlayLessonNowButton />;
@@ -186,18 +208,20 @@ function useReadyAnnouncement(wait: SetupWait): string | null {
 /**
  * Lesson 1 being written, then the plan: the goal's steps with the one being written filling, and
  * a lesson that's ready to play meanwhile. Nothing moves on by itself: lesson 1 ready waits for
- * Start, and a plan ready for See plan.
+ * Start, and a plan ready for See plan. No wait ends in a lesson 1 that a limit holds, so the bar has
+ * the way on.
  */
 export function PlanWait({ wait, ...props }: PlanWaitProps) {
   const opened = useFirstValue(wait.kind);
   const pressGuard = usePressGuard(wait.kind, { arrives: true });
   const isReady = wait.kind === "lessonReady" || wait.kind === "planReady";
+  const isWaiting = !isReady && wait.kind !== "held";
   const announcement = useReadyAnnouncement(wait);
   const line = useBuddyLine(wait);
   const steps = useWaitSteps({ ...props, wait });
   const { lessonHref, onSeePlan, subject } = props;
 
-  useOnboardingWait(isReadingNotice(wait) ? "examNotice" : "planWait", !isReady);
+  useOnboardingWait(isReadingNotice(wait) ? "examNotice" : "planWait", isWaiting);
 
   return (
     <OnboardingColumn

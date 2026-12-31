@@ -2,12 +2,11 @@
 
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { SkillWords } from "@zoonk/ui/patterns/person-page/skill-row";
-import { HammerIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { PersonLink } from "../person-link";
 import { useSkillFacts, useSkillName } from "../use-skill-words";
-import { AddRow, AddTile, OnYourPage, ROW_BUTTON_CLASS } from "./own-list";
+import { AddButton, AddRow, OnYourPage, ROW_BUTTON_CLASS } from "./own-list";
 import { useOwnPage } from "./own-page-context";
 import { addSkillSheet } from "./own-sheets";
 import { RowSwitch } from "./row-switch";
@@ -53,12 +52,9 @@ export function OwnSkills() {
           </ListGroup>
         </>
       ) : (
-        <AddTile
-          {...addSkillSheet.opener}
-          icon={HammerIcon}
-          onClick={() => setIsAdding(true)}
-          title={addSkill}
-        />
+        <AddButton {...addSkillSheet.opener} onClick={() => setIsAdding(true)}>
+          {addSkill}
+        </AddButton>
       )}
       {isAdding && <addSkillSheet.Sheet onClose={() => setIsAdding(false)} />}
     </div>

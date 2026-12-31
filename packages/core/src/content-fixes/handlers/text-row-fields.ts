@@ -4,6 +4,14 @@ import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
 import { readSavedLessonMap } from "../../library/lessons/lesson-map";
 import { type FieldChange } from "./fix-handler";
+import { isCoverField } from "./lesson-cover-fields";
+
+const nullableText = z.string().nullable();
+
+/** A course may have no description, so reverting one added to it writes null again. */
+export function isClearable({ field, model }: { field: string; model: string }): boolean {
+  return model === "Course" ? field === "description" : field === "canDo" || isCoverField(field);
+}
 
 /** A course may have no description, so a fix can clear one. */
 export function clearedDescription(fields: readonly { after: unknown; field: string }[]) {
@@ -35,7 +43,10 @@ export function extraData(fields: readonly FieldChange[]) {
     ...(Array.isArray(values.relatedQuestions)
       ? { relatedQuestions: z.array(z.string()).parse(values.relatedQuestions) }
       : {}),
-    ...("canDo" in values ? { canDo: z.string().nullable().parse(values.canDo) } : {}),
+    ...("canDo" in values ? { canDo: nullableText.parse(values.canDo) } : {}),
+    ...("coverLine" in values ? { coverLine: nullableText.parse(values.coverLine) } : {}),
+    ...("iconId" in values ? { iconId: nullableText.parse(values.iconId) } : {}),
+    ...("setTitle" in values ? { setTitle: nullableText.parse(values.setTitle) } : {}),
   };
 }
 

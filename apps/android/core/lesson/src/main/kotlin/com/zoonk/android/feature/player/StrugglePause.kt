@@ -28,16 +28,15 @@ internal val LessonStep.teachesInText: Boolean
             else -> content is StepContent.Map
         }
 
-/** Main's struggle pause: no press, scroll or key on an explanation for its pause while the app shows. */
+/** Main's struggle pause: no press, scroll or key on a teaching screen for its pause while the app shows. */
 @Composable
-internal fun StrugglePause(
-    step: LessonStep,
+internal fun rememberStrugglePause(
+    step: LessonStep?,
     position: Int,
     touches: IntState,
-    offer: @Composable () -> Unit,
-) {
-    val pause = remember(step) { step.strugglePauseMs() } ?: return
-    var stuck by rememberSaveable(step.id, position) { mutableStateOf(false) }
+): Boolean {
+    var stuck by rememberSaveable(step?.id, position) { mutableStateOf(false) }
+    val pause = remember(step) { step?.strugglePauseMs() } ?: return false
     val shown =
         LocalLifecycleOwner.current.lifecycle
             .currentStateAsState()
@@ -45,12 +44,12 @@ internal fun StrugglePause(
             .isAtLeast(Lifecycle.State.STARTED)
     val touched = touches.intValue
 
-    LaunchedEffect(step.id, position, touched, shown) {
+    LaunchedEffect(step?.id, position, touched, shown) {
         if (shown && !stuck) {
             delay(pause)
             stuck = true
         }
     }
 
-    if (stuck) offer()
+    return stuck
 }

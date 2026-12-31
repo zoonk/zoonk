@@ -8,7 +8,7 @@ function blockKey(next: RevealedPlan["next"]): string | undefined {
  * The stops the reveal showed first, with each one's latest state: a block that gains stops while
  * the learner looks keeps the ones they saw, so nothing moves under them. Start follows the latest
  * next stop, so a lesson finished elsewhere meanwhile is never the one it opens; with none of the
- * shown stops left to start, the reveal continues to Today.
+ * shown stops left to start, the reveal continues to Learn.
  */
 export function keepShownStops(
   shown: RevealedPlan["next"],

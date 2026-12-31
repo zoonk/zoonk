@@ -44,7 +44,7 @@ fun StudyBlockOpening.route(): AppRoute? =
         }
 
         is StudyBlockOpening.StudyBlockOpeningTodayValue -> {
-            AppRoute.Today
+            AppRoute.Learn
         }
 
         is StudyBlockOpening.StudyBlockOpeningChangedValue -> {

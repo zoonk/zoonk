@@ -1,5 +1,6 @@
 import { t } from "../_utils/localize";
 import { withPractice } from "./content";
+import { trainingCovers } from "./covers/training-covers";
 import { type SeedCourse, type SeedLesson } from "./types";
 
 const foldHalves: SeedLesson = withPractice(
@@ -136,6 +137,7 @@ export const trainingCourses: readonly SeedCourse[] = [
         title: t("Talk about it", "Conversar sobre isso"),
       },
     ],
+    covers: { "ask-why": trainingCovers.askWhy, "fold-halves": trainingCovers.foldHalves },
     description: t(
       "Fractions with paper, talk and mistakes worth keeping.",
       "Frações com papel, conversa e erros que ajudam.",
@@ -160,6 +162,7 @@ export const trainingCourses: readonly SeedCourse[] = [
         title: t("Before the class ends", "Antes de a aula acabar"),
       },
     ],
+    covers: { "check-at-the-door": trainingCovers.checkAtTheDoor },
     description: t(
       "Quick ways to know who needs you.",
       "Jeitos rápidos de saber quem precisa de você.",

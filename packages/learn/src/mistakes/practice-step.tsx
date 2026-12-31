@@ -6,6 +6,7 @@ import { useExtracted } from "next-intl";
 import { MainActionSlot, usePlacedSound } from "../_components/main-action-slot";
 import { checksEachPair } from "../_components/match-board-state";
 import {
+  type QuestionAction,
   QuestionActions,
   QuestionDontKnow,
   QuestionMainAction,
@@ -39,9 +40,14 @@ import { type useMistakePractice } from "./use-mistake-practice";
 
 type Run = ReturnType<typeof useMistakePractice>;
 
-/** A board checked pair by pair sends itself with its last pair, so its action waits as Continue. */
-function sendsItself({ lesson, question }: Step): boolean {
-  return lesson ? checksEachPair(lesson.step) : Boolean(question?.key);
+/** A reply is sent; a board checked pair by pair sends itself with its last pair, so its action waits as Continue. */
+function getCheckLabel({ lesson, question }: Step): QuestionAction {
+  if (lesson?.step.kind === "reply") {
+    return "send";
+  }
+
+  const sendsItself = lesson ? checksEachPair(lesson.step) : Boolean(question?.key);
+  return sendsItself ? "continue" : "check";
 }
 
 function getMainAction(run: Run, step: Step): React.ComponentProps<typeof QuestionMainAction> {
@@ -55,7 +61,7 @@ function getMainAction(run: Run, step: Step): React.ComponentProps<typeof Questi
   const answer = selected ?? (phase.kind === "answerFailed" ? phase.answer : null);
 
   return {
-    action: sendsItself(step) ? "continue" : "check",
+    action: getCheckLabel(step),
     busy: phase.kind === "checking" && phase.sender === "check",
     disabled: !answer,
     onPress: () => {

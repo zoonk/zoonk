@@ -8,7 +8,7 @@ export async function builtPlanFixture({ goalId }: { goalId: string }) {
 
   return db
     .insert(tables.plans)
-    .values({ goalId, graph, inputsKey: "stages:fixture" })
+    .values({ goalId, graph, inputsKey: "stages:2:fixture" })
     .onConflictDoUpdate({ set: { graph }, target: tables.plans.goalId })
     .returning()
     .then(foundRow);

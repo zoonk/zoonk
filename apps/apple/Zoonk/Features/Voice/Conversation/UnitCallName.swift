@@ -1,8 +1,8 @@
 import Foundation
 
-/// Main's `useUnitCallName`: a unit's call, named on the Plan, on Today and on its button by who
+/// Main's `useUnitCallName`: a unit's call, named on the Plan, on Learn and on its button by who
 /// the learner calls, with the situation beside it once both are written; until then, by its kind,
-/// as Today names it.
+/// as Learn names it.
 struct UnitCallName: Equatable {
   let title: String
   let situation: String?

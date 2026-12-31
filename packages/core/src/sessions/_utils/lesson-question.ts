@@ -1,8 +1,7 @@
 import "server-only";
 import { type ChoiceItem } from "../../learner/_utils/choice-items";
 import { type LearnerAnswer } from "../../learner/record-learner-answer";
-import { findPlayableStepRows } from "../../lesson-player/_utils/lesson-rows";
-import { loadLessonReplays } from "../../mistakes/mistake-replay";
+import { loadLessonScreens } from "../../mistakes/load-lesson-screens";
 import { type LessonQuestion } from "../block-payload";
 import { type GradedSessionAnswer } from "./session-items";
 
@@ -55,18 +54,17 @@ export async function loadLessonMiss({
     return null;
   }
 
-  const rows = await findPlayableStepRows({ stepIds: [stepId], userId });
-  const replays = await loadLessonReplays(rows);
-  const lesson = replays.get(stepId)?.[0];
+  const screens = await loadLessonScreens({ stepIds: [stepId], userId });
+  const screen = screens.get(stepId);
 
-  return lesson
+  return screen
     ? {
         questionText: source.question,
         snapshot: {
           ...source,
           answer: graded.snapshot.answer,
           explanation,
-          replay: { kind: "lesson", lesson },
+          replay: { kind: "lesson", lesson: screen.lesson },
         },
       }
     : null;

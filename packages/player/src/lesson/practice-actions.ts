@@ -4,11 +4,17 @@ import { type LessonPlayerAction } from "./lesson-player-state";
 import { type LessonPlayerAdapters } from "./lesson-player-types";
 import { type useLessonRun } from "./use-lesson-run";
 
-export function practiceActions(
-  adapters: LessonPlayerAdapters,
-  dispatch: Dispatch<LessonPlayerAction>,
-  ensureRun: ReturnType<typeof useLessonRun>["ensureRun"],
-): Pick<LessonPlayerActions, "deferPractice" | "editPractice" | "hintShown" | "uploadSketch"> {
+export function practiceActions({
+  adapters,
+  dispatch,
+  ensureRun,
+  startOnce,
+}: {
+  adapters: LessonPlayerAdapters;
+  dispatch: Dispatch<LessonPlayerAction>;
+  ensureRun: ReturnType<typeof useLessonRun>["ensureRun"];
+  startOnce: () => void;
+}): Pick<LessonPlayerActions, "deferPractice" | "editPractice" | "hintShown" | "uploadSketch"> {
   return {
     deferPractice: (stepId) => {
       dispatch({ stepId, type: "checkStarted" });
@@ -37,12 +43,12 @@ export function practiceActions(
         });
     },
     editPractice: (stepId, key, value, waits) => {
-      void ensureRun();
+      startOnce();
       dispatch({ key, stepId, type: "practiceEdited", value, waits });
     },
     hintShown: (stepId, shown) => {
       if (shown) {
-        void ensureRun();
+        startOnce();
       }
 
       dispatch({ shown, stepId, type: "hintShown" });

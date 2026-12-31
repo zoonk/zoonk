@@ -1,4 +1,4 @@
-import { type Goal, db, eq, foundRow, matching, sameAs, sum, tables } from "@zoonk/db";
+import { type Goal, db, eq, foundRow, matching, sum, tables } from "@zoonk/db";
 import { type PastCheckpoint, type SeededPast } from "@zoonk/db/seed";
 import "server-only";
 import { MS_PER_MINUTE, MS_PER_SECOND } from "@zoonk/utils/date";
@@ -28,6 +28,8 @@ import { loadSkillHistory } from "../learner/_utils/skill-answer-history";
 import { loadQuestionBank } from "../library/items/load-question-bank";
 import { inferMistakeCause } from "../mistakes/mistake-cause";
 import { type MistakeSnapshot } from "../mistakes/mistake-snapshot";
+import { loadPathItems } from "../plans/path/path-items";
+import { listCoveredLessons } from "../plans/path/stages";
 import { getStudyAnswerEvidence } from "../sessions/_utils/record-study-answer";
 import { gradeSessionAnswer, parseSessionItem } from "../sessions/_utils/session-items";
 import { readBlockPayload, toBlockPayload } from "../sessions/block-payload";
@@ -145,17 +147,9 @@ async function fillBoss({
     return;
   }
 
-  const taught = await db.query.planItems.findMany({
-    columns: { skillId: true },
-    where: {
-      kind: "lesson",
-      planId: item.planId,
-      skillId: { isNotNull: true },
-      stage: sameAs(item.stage),
-    },
-  });
-
-  const skillIds = [...new Set(taught.flatMap(({ skillId }) => skillId ?? []))];
+  const path = (await loadPathItems({ goalId: goal.id })) ?? [];
+  const fight = listCoveredLessons(path).find(({ closer }) => closer.id === item.id);
+  const skillIds = [...new Set(fight?.lessons.flatMap(({ skillId }) => skillId ?? []))];
 
   const candidates = await loadCheckpointCandidates({
     bank: await loadQuestionBank({ goal }),

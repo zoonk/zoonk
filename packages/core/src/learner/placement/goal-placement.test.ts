@@ -101,7 +101,7 @@ async function graphGoalFixture({
     ),
     Promise.all(
       planSkills.map((_, index) =>
-        planItemFixture({ planId: plan.id, position: index, skillId: skillAt(index), stage: 1 }),
+        planItemFixture({ planId: plan.id, position: index, skillId: skillAt(index), stageId: 1 }),
       ),
     ),
   ]);

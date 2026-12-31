@@ -26,7 +26,7 @@ import com.zoonk.api.models.NextLevelCourse
 
 /**
  * Where a finished goal goes on: the path from its flag to a new first stop, then the offer. It draws on a start-aligned
- * `Stage`, in a story and as a finished goal's Today; "Keep going" belongs to the screen's bar. Related courses, which nothing
+ * `Stage`, in a story and as a finished goal's Learn; "Keep going" belongs to the screen's bar. Related courses, which nothing
  * continues, are rows that open each one.
  */
 @Composable

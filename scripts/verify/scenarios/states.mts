@@ -69,7 +69,7 @@ export const STATE_SCENARIOS: Scenario[] = [
     prerequisites: { persona: { name: "maya" }, state: "reveal" },
     proof: "Your plan is ready",
     reach: [],
-    screen: "/today",
+    screen: "/learn",
     sizes: PHONE_AND_LAPTOP,
   },
   // One filled action after a code run or a rhythm try, and a

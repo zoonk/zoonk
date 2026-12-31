@@ -1,13 +1,18 @@
 import "server-only";
 import { type CourseLevel, type Goal, db } from "@zoonk/db";
+import { type CefrLevel } from "@zoonk/utils/cefr";
 import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { type ExamPicks } from "../../exams/choices/exam-choices";
-import { loadCurrentLanguageLevel } from "../../language/levels/current-language-level";
+import { loadPlanStart } from "../../language/aims/course-start";
+import { AIM_BANDS } from "../../language/aims/language-bands";
+import { loadLanguageStart } from "../../language/levels/current-language-level";
+import { knowsScript } from "../../language/reading-lessons/knows-script";
 import { loadSkillEvidence } from "../../learner/_utils/load-skill-claims";
 import { type LibrarySource, readSurvivorOf } from "../../learner/_utils/plan-library-rows";
 import { type ClaimEvent, listClaimed } from "../../learner/_utils/skill-claims";
 import { getDayEndRecall } from "../../learner/fsrs-scheduler";
 import { getOwnLevel } from "../../learner/placement/placement-contract";
+import { getPlanCourseId } from "../../library/curriculum/goal-plan-graph";
 import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
 import { loadSkillPrerequisites } from "../../library/skills/skill-prerequisites";
 import { getSkillArea } from "../path/graph-areas";
@@ -59,7 +64,12 @@ export async function resolveMergedSkills({
   return { ...graph, skills };
 }
 
-type SkillBands = { bands: Map<string, CourseLevel>; spokenSkillIds?: Set<string> };
+type SkillBands = {
+  bands: Map<string, CourseLevel>;
+  /** The CEFR level of each skill that has one. */
+  cefrLevels?: Map<string, CefrLevel>;
+  spokenSkillIds?: Set<string>;
+};
 
 export function loadPlannerExamFacts({
   blueprint,
@@ -85,7 +95,7 @@ async function loadSkillBands({
   skillIds: string[];
 }): Promise<SkillBands> {
   const skills = await db.query.skills.findMany({
-    columns: { id: true, level: true, mainMode: true },
+    columns: { cefrLevel: true, id: true, level: true, mainMode: true },
     orderBy: { id: "asc" },
     where: { id: { in: [...skillIds] } },
   });
@@ -94,12 +104,16 @@ async function loadSkillBands({
     skills.flatMap((skill) => (skill.level ? [[skill.id, skill.level] as const] : [])),
   );
 
+  const cefrLevels = new Map(
+    skills.flatMap((skill) => (skill.cefrLevel ? [[skill.id, skill.cefrLevel] as const] : [])),
+  );
+
   const spoken = skills.filter((skill) => skill.mainMode === "spokenInteraction");
 
   // Absent rather than empty, so a plan nothing reorders keeps the inputs key it was saved with.
   return languageFocus === "conversation" && spoken.length > 0
-    ? { bands, spokenSkillIds: new Set(spoken.map((skill) => skill.id)) }
-    : { bands };
+    ? { bands, cefrLevels, spokenSkillIds: new Set(spoken.map((skill) => skill.id)) }
+    : { bands, cefrLevels };
 }
 
 async function loadReadiness({
@@ -140,6 +154,7 @@ export async function loadPlannerInputs({
   mockReplan,
   now,
   sources,
+  startChapterId,
   timeZone,
   userId,
 }: {
@@ -156,6 +171,7 @@ export async function loadPlannerInputs({
     readPlanEvents: () => Promise<ClaimEvent[]>;
     prerequisites: Awaited<ReturnType<typeof loadSkillPrerequisites>>;
   };
+  startChapterId?: string;
   timeZone: string;
   userId: string;
 }) {
@@ -167,19 +183,24 @@ export async function loadPlannerInputs({
     : loadPlannerExamFacts({ goal, graph, picks: examPicks });
 
   const [
-    lessons,
+    planned,
     prerequisites,
     readiness,
     exam,
     evidence,
-    { bands, spokenSkillIds },
+    { bands, cefrLevels, spokenSkillIds },
     startLessonId,
-    currentLanguageLevel,
+    languageStart,
     mockMisses,
     lessonOrders,
+    readsScript,
   ] = await Promise.all([
     loadGoalPlannerLessons({ blueprint: sources?.blueprint, goal, graph, userId }),
-    sources?.prerequisites ?? loadSkillPrerequisites(skillIds),
+    // A language's situations each stand on their own, so they follow the graph's order: an edge
+    // would hold one back behind every situation without any.
+    goal.kind === "language"
+      ? new Map<string, string[]>()
+      : (sources?.prerequisites ?? loadSkillPrerequisites(skillIds)),
     isExam ? loadReadiness({ now, skillIds, timeZone, userId }) : new Map<string, SkillReadiness>(),
     examFactsRead,
     examFactsRead.then(({ writtenSkillIds }) =>
@@ -198,10 +219,20 @@ export async function loadPlannerInputs({
           skillIds,
         }),
     findStartLessonId(goal),
-    loadCurrentLanguageLevel({ ...goal, userId }, { forPlanning: true }),
+    goal.kind === "language" ? loadLanguageStart({ ...goal, userId }) : null,
     isExam ? loadPlanMockMisses({ goalId: goal.id, mockReplan, now }) : new Map<string, MockMiss>(),
     loadSkillLessonOrders(skillIds),
+    goal.kind === "language" ? knowsScript({ goal, userId }) : false,
   ]);
+
+  const courseStart = await loadPlanStart({
+    courseId: getPlanCourseId({ goal, graph }),
+    keptChapterId: startChapterId,
+    openingLessonId: startLessonId,
+    start: languageStart,
+  });
+
+  const lessons = readsScript ? planned.filter((lesson) => !lesson.reading) : planned;
 
   const { writtenSkillIds, ...examFacts } = exam;
 
@@ -220,15 +251,13 @@ export async function loadPlannerInputs({
   return {
     answeredWrongSkillIds: new Set([...answeredWrong].toSorted()),
     bands,
-    currentLanguageLevel,
+    cefrLevels,
+    courseStart,
     knownSkillIds: new Set([...knownSkillIds].toSorted()),
+    languageStart,
     lessonOrders,
     lessons,
-    levelFloor: getLevelFloor(
-      getOwnLevel({
-        goal: currentLanguageLevel ? { details: { level: currentLanguageLevel } } : goal,
-      }),
-    ),
+    levelFloor: getLevelFloor(languageStart ? AIM_BANDS[languageStart] : getOwnLevel({ goal })),
     missedSkillIds: new Set([...missedSkillIds].toSorted()),
     // Absent rather than empty, so a plan no mock reorders keeps the inputs key it was saved with.
     ...(mockMisses.size > 0 && { mockMisses }),

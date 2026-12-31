@@ -63,12 +63,10 @@ export default async function BrandsPage() {
       <JsonLd
         items={[
           itemListJsonLd({
-            items: listed
-              .filter(({ isListed }) => isListed)
-              .map(({ name, slug }) => ({
-                name,
-                url: getLocalizedUrl({ href: `/b/${slug}`, language }),
-              })),
+            items: listed.map(({ name, slug }) => ({
+              name,
+              url: getLocalizedUrl({ href: `/b/${slug}`, language }),
+            })),
             name: t("Brands"),
             url: getLocalizedUrl({ href: "/brands", language }),
           }),

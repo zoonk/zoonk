@@ -110,7 +110,7 @@ export function PersonFrame({
 export function PhoneTabs({ current, person }: { current: TabName | null; person: PublicPerson }) {
   return (
     <TabLinks
-      className="-mx-2.5 scrollbar-none overflow-x-auto pb-6 lg:hidden"
+      className="-mx-4 -mt-2 scrollbar-none overflow-x-auto px-1.5 pt-2 pb-6 lg:hidden"
       current={current}
       name={person.name}
       tabs={listTabs(person)}
@@ -130,8 +130,10 @@ export function PersonTop({
 }) {
   return (
     <PersonFrame current={current} hasNameUnder={!person.line} person={person}>
-      <div className="flex flex-col gap-4 pt-5 pb-6 lg:gap-5 lg:pt-14 lg:pb-14">
-        <h1 className="text-headline max-w-5xl">{person.line ?? person.name}</h1>
+      <div className="flex flex-col gap-3 pt-5 pb-6 lg:pt-10 lg:pb-12">
+        <h1 className="long-words max-w-3xl text-2xl font-semibold tracking-tight text-balance">
+          {person.line ?? person.name}
+        </h1>
         {(person.place || person.links.length > 0) && (
           <div className="text-muted-foreground flex flex-wrap items-center gap-x-5 gap-y-2 text-sm lg:text-base">
             {person.place && <span>{person.place}</span>}

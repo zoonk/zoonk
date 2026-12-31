@@ -116,7 +116,7 @@ class CatalogContinueWindowTest {
             gate.complete(saved)
             rule.waitForIdle()
             if (saved) {
-                assertEquals(AppRoute.Today, CatalogContinueWindow.navigator.currentRoute)
+                assertEquals(AppRoute.Learn, CatalogContinueWindow.navigator.currentRoute)
             } else {
                 rule.onNodeWithText(application.getString(com.zoonk.android.R.string.goal_switcher_failed)).assertExists()
             }
@@ -125,7 +125,7 @@ class CatalogContinueWindowTest {
                 scenario.recreate()
                 scenario.onActivity { it.compose() }
                 rule.waitForIdle()
-                if (saved) assertEquals(AppRoute.Today, CatalogContinueWindow.navigator.currentRoute)
+                if (saved) assertEquals(AppRoute.Learn, CatalogContinueWindow.navigator.currentRoute)
             }
         } finally {
             scenario.close()

@@ -15,6 +15,7 @@ function isUnderWay(target: Exclude<Startable, { kind: "mistakes" | "review" }>)
       return target.longTask.active !== null;
     case "turn":
       return Boolean(target.turn.blockId);
+    case "easyRound":
     case "path":
     case "returning":
       return target.active !== null;

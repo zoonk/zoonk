@@ -105,52 +105,6 @@
         }
       }
     },
-    "%lld lessons left" : {
-      "comment" : "After a finished lesson: how many lessons are left in this part of the plan.",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld lesson left"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld lessons left"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld lessons to the Trickster" : {
-      "comment" : "After a finished lesson: how many lessons are left before the quiz duel against the Trickster that ends this part of the plan.",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld lesson to the Trickster"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld lessons to the Trickster"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld missions done" : {
       "localizations" : {
         "en" : {
@@ -390,15 +344,6 @@
     "For asking your first question." : {
       "comment" : "What earned the glasses"
     },
-    "For beating 5 stages." : {
-      "comment" : "What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages."
-    },
-    "For beating your first stage." : {
-      "comment" : "What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages."
-    },
-    "For beating your plan’s last stage." : {
-      "comment" : "What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages."
-    },
     "For finishing 50 reviews." : {
       "comment" : "What earned the glasses"
     },
@@ -466,7 +411,7 @@
       "comment" : "A kind of study step"
     },
     "Mission done" : {
-      "comment" : "Under the name of the mission the task just finished."
+      "comment" : "Over the name of the mission the task just finished."
     },
     "Mistakes" : {
       "comment" : "A kind of study step"
@@ -490,7 +435,7 @@
       "comment" : "New topics learned this week"
     },
     "Next level" : {
-      "comment" : "Over the title of an offer to study the next level of a finished goal."
+      "comment" : "Over the title of an offer to study the next level of a finished goal.\nThe next level of a finished goal on Learn."
     },
     "Next: %@" : {
       "comment" : "The mission after the one just finished, such as Next: Study tools"
@@ -550,7 +495,7 @@
       "comment" : "Glasses earned"
     },
     "Stage %lld complete" : {
-      "comment" : "The learner finished one of the numbered parts of their plan, each about ten lessons long."
+      "comment" : "The learner finished one of the numbered parts of their plan."
     },
     "Star glasses!" : {
       "comment" : "Glasses earned"
@@ -580,9 +525,6 @@
     },
     "The real paper" : {
       "comment" : "On a mock exam, beside its number of questions: it has as many questions, the same parts and the same time as the real exam."
-    },
-    "Then: %@" : {
-      "comment" : "Last row of a short list of lessons: what comes after them. The argument is a chapter's or a topic's title, like \"Then: Picking dividend payers\"."
     },
     "They come with your buddy." : {
       "comment" : "What earned the glasses"
@@ -655,6 +597,49 @@
     },
     "You beat the Trickster!" : {
       "comment" : "A won Trickster duel."
+    },
+    "Fight" : {
+      "comment" : "Starts a fight with the Trickster"
+    },
+    "For beating the Trickster or reaching a call 5 times." : {
+      "comment" : "What earned the learner's new glasses."
+    },
+    "For beating the Trickster or reaching a call." : {
+      "comment" : "What earned the learner's new glasses."
+    },
+    "For finishing your plan." : {
+      "comment" : "What earned the learner's new glasses."
+    },
+    "%@ of %@ done" : {
+      "comment" : "At a stage’s end, the share of a language level completed, such as “26% of A1 done”. The percentage is drawn large.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ of %2$@ done"
+          }
+        }
+      }
+    },
+    "%@ of %@ studied" : {
+      "comment" : "At a stage’s end, the share of the exam plan studied, such as “14.5% of ENEM 2027 studied”. The percentage is drawn large.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ of %2$@ studied"
+          }
+        }
+      }
+    },
+    "%@ of your goal" : {
+      "comment" : "At a stage’s end, the share of the goal completed, such as “43% of your goal”. The percentage is drawn large."
+    },
+    "Easier round" : {
+      "comment" : "The name of a study step: a short review a learner asked for after saying their lessons are too hard."
+    },
+    "Easier round complete" : {
+      "comment" : "The end of the short, easier review a learner asked for after saying their lessons are too hard."
     }
   },
   "version" : "1.0"

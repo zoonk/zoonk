@@ -148,10 +148,10 @@ export const SCENES = {
     ground: "light",
     tall: ({ piece, zu }) =>
       zu("sleepy", { turn: -4, width: 172, x: 116, y: 88 }) +
-      piece("today", { turn: 1, width: 356, x: 22, y: 226 }),
+      piece("learn", { turn: 1, width: 356, x: 22, y: 226 }),
     wide: ({ piece, zu }) =>
       zu("sleepy", { turn: -4, width: 206, x: 60, y: 140 }) +
-      piece("today", { turn: 2, width: 268, x: 350, y: 30 }),
+      piece("learn", { turn: 2, width: 268, x: 350, y: 30 }),
     words: {
       en: ["Take a day off.", "Nothing piles up."],
       pt: ["Tire uma folga.", "Nada se acumula."],

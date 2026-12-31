@@ -8,7 +8,7 @@ import { LANGUAGE_FOCUSES } from "@zoonk/utils/language-focus";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
 import { composeGoalWords, readClarifications } from "../../../goals/goal-clarifications";
-import { ownLevelSchema } from "../../../learner/placement/placement-contract";
+import { statedLevelSchema } from "../../../learner/placement/placement-contract";
 import { isNamedExam } from "./exam-facts";
 
 /** Every field the reading keeps, so a reused reading loses none of them. */
@@ -32,7 +32,7 @@ const understoodGoalFields = {
   languageFocus: z.enum(LANGUAGE_FOCUSES).optional(),
   level: z.string().optional(),
   nativeLanguage: z.string().optional(),
-  ownLevel: ownLevelSchema.optional(),
+  ownLevel: statedLevelSchema.optional(),
   purpose: z.enum(GOAL_PURPOSES).optional(),
   reason: z.string().optional(),
   role: z.string().optional(),

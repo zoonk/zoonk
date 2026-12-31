@@ -88,6 +88,7 @@ export function QuestionCard({
           ))}
         </div>
       ) : (
+        // oxlint-disable-next-line zoonk/main-action-in-bar -- One card of the page.
         <EnterLink className="self-start" href={getTalkPath(deliveryId)} size="lg">
           <span dir={getTextDirection(language)} lang={language}>
             {answerIt}

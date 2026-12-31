@@ -32,14 +32,18 @@ function TrainingEnd({
 
   if (end?.certificate && !next && completion.status === "saved") {
     return (
-      <CourseEnd certificate={end.certificate} href={HOME}>
-        <a
-          className={cn(buttonVariants({ size: "xl" }), TASK_WRAPPING_ACTION_CLASS)}
-          href={getCertificateUrl(end.certificate.code)}
-        >
-          <TaskActionLabel>{t("Open certificate")}</TaskActionLabel>
-        </a>
-      </CourseEnd>
+      <CourseEnd
+        action={
+          <a
+            className={cn(buttonVariants({ size: "xl" }), TASK_WRAPPING_ACTION_CLASS)}
+            href={getCertificateUrl(end.certificate.code)}
+          >
+            <TaskActionLabel>{t("Open certificate")}</TaskActionLabel>
+          </a>
+        }
+        certificate={end.certificate}
+        href={HOME}
+      />
     );
   }
 
@@ -52,6 +56,7 @@ function TrainingEnd({
       title={title}
     >
       {next && <DoneLink href={HOME} />}
+      {/* oxlint-disable-next-line zoonk/main-action-in-bar -- `LessonResult` puts it in the bar. */}
       <EnterLink
         href={next ? getTrainingLessonPath({ courseId, lessonId: next.id }) : HOME}
         link={SchoolLink}

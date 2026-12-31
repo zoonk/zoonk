@@ -6,7 +6,7 @@ import { answerLiveCalls } from "./live-peer";
 const RENTING_UNIT = "Alugando um apartamento";
 
 test.describe("Language unit page", () => {
-  test("opens the unit from the Plan and runs a practice call to its saved result", async ({
+  test("opens a unit of the plan and runs a practice call to its saved result", async ({
     browser,
   }) => {
     await asPersona(browser, { persona: "language" }, async ({ page, user }) => {
@@ -19,8 +19,11 @@ test.describe("Language unit page", () => {
 
       await page.goto("/plan");
 
+      await page.getByRole("button", { name: "Plan options" }).click();
+      await page.getByRole("menuitem", { name: "Units" }).click();
+
       await page
-        .getByRole("list", { name: "Your path" })
+        .getByRole("dialog", { name: "Units" })
         .getByRole("link", { name: new RegExp(RENTING_UNIT, "u") })
         .click();
 

@@ -61,7 +61,8 @@ struct MockResultView: View {
   var body: some View {
     ResultStory(earned: view.earned(finishing: run.onboardingMissions)) { page in
       ResultSteps(
-        page: page, steps: steps, ask: .mock(blockId: view.blockId),
+        page: page, steps: steps, title: MockLabels.title(number: view.number),
+        ask: .mock(blockId: view.blockId),
         aside: aside,
         countsEarned: false, waits: view.settling, leave: { dismiss() },
         quietFinal: { AnyView(quietActions($0)) }
@@ -69,7 +70,6 @@ struct MockResultView: View {
         actions
       }
       .announcesStatus(gradesEssays ? MockEssaySections.grading : nil)
-      .navigationTitle(MockLabels.title(number: view.number))
       .toolbar {
         ToolbarItem(placement: .topBarTrailing) {
           Button {
@@ -172,6 +172,13 @@ struct MockResultView: View {
       let pending = essay.status == .pending && run.essayGrading != .grading
       return ResultStep(
         id: id, layout: .page,
+        action: pending
+          ? .init(
+            label: LocalizedStringResource(
+              "Grade it", table: "Mock", comment: "Grades a mock's essays")
+          ) {
+            run.start { await run.gradeEssays() }
+          } : nil,
         skipLabel: pending
           ? LocalizedStringResource("Skip", table: "Essay", comment: "Goes on without rewriting")
           : nil
@@ -376,7 +383,10 @@ struct MockResultView: View {
     } label: {
       Text(label)
     }.buttonStyle(.outline)
-    if let mockId = view.mistakesToPractice {
+    // An answer still waiting puts "Grade it" in the bar instead.
+    if let mockId = view.mistakesToPractice,
+      !view.essays.contains(where: { $0.status == .pending })
+    {
       Button {
         router.open(.mistakePractice(.mock(mockId)))
       } label: {
@@ -1020,9 +1030,15 @@ private struct MockInsightsSection: View {
               "Sure: \(calibration.sure.right) of \(calibration.sure.answered) right. Not sure: \(calibration.unsure.right) of \(calibration.unsure.answered) right.",
               tableName: "Mock")
             if calibration.advice == .blankUnsure {
-              Text(
-                "Leaving the ones you weren’t sure of blank would have added \(Int(calibration.blankingGain.rounded())) points.",
-                tableName: "Mock")
+              if let points = Int(exactly: calibration.blankingGain) {
+                Text(
+                  "Leaving the ones you weren’t sure of blank would have added \(points) points.",
+                  tableName: "Mock")
+              } else {
+                Text(
+                  "Leaving the ones you weren’t sure of blank would have added \(MockLabels.number(calibration.blankingGain)) points.",
+                  tableName: "Mock", comment: "The points have decimals, like 2.5")
+              }
             } else if calibration.advice == .keepAnswering {
               Text(
                 "The answers you weren’t sure of still earned points, so keep answering them.",
@@ -1095,17 +1111,19 @@ private struct MockEssaySections: View {
     let place = MockLabels.writtenPlace(essay.writing, area: essay.area)
 
     Section {
-      VStack(alignment: .leading, spacing: 6) {
-        Text(essay.writing.title)
-          .typeStyle(.rowTitle)
-        if essay.unsure {
-          FactSegments(facts: [.unsure])
-            .typeStyle(.note)
+      VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: 6) {
+          PageHeader(essay.writing.title, chip: Chip(Text(verbatim: place)))
+          if essay.unsure {
+            FactSegments(facts: [.unsure])
+              .typeStyle(.note)
+          }
         }
+
         status
+          .typeStyle(.reading)
       }
-    } header: {
-      SectionTitle(Text(verbatim: place))
+      .listBlock()
     }
   }
 
@@ -1136,14 +1154,6 @@ private struct MockEssaySections: View {
           Text("It hasn’t been graded yet.", tableName: "Mock", comment: "An ungraded essay")
             .foregroundStyle(.mutedForeground)
         }
-        Button {
-          run.start { await run.gradeEssays() }
-        } label: {
-          Text("Grade it", tableName: "Mock", comment: "Grades a mock's essays")
-            .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.mainAction)
-        .controlSize(.large)
       }
     }
   }
