@@ -136,14 +136,14 @@ struct PaneBeside<Pane: View, Content: View>: View {
 
       HStack(spacing: 0) {
         if let panes, paneEdge == .leading {
-          pane()
+          SeparateView(content: pane)
             .frame(width: panes.primary)
             .frame(maxHeight: .infinity, alignment: .top)
             // The pane comes back with a list kept off screen, as in `PaneSplit`.
             .contentMargins(.top, 0, for: .scrollContent)
         }
 
-        content(panes != nil)
+        SeparateView { content(panes != nil) }
           .safeAreaPadding(.leading, paneEdge == .leading ? panes?.gap ?? 0 : 0)
           .frame(width: isTrailingPane ? panes?.primary : nil)
           .frame(maxWidth: isTrailingPane ? nil : .infinity, maxHeight: .infinity, alignment: .top)
@@ -151,7 +151,7 @@ struct PaneBeside<Pane: View, Content: View>: View {
           .contentMargins(.top, panes == nil ? nil : 0, for: .scrollContent)
 
         if let panes, paneEdge == .trailing {
-          pane()
+          SeparateView(content: pane)
             .safeAreaPadding(.leading, panes.gap)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .contentMargins(.top, 0, for: .scrollContent)

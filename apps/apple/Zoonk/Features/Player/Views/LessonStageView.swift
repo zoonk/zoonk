@@ -496,12 +496,12 @@ struct LessonPage<Content: View>: View {
   let store: LessonPlayerStore
   var fillsHeight = false
   var spacing: CGFloat = 24
-  @ViewBuilder let content: Content
+  @ViewBuilder let content: () -> Content
 
   var body: some View {
     FillingScrollView(fillsHeight: fillsHeight) {
       VStack(alignment: .leading, spacing: spacing) {
-        content
+        SeparateView(content: content)
       }
       .taskColumn(alignment: .leading)
     }
