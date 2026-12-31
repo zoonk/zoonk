@@ -7,6 +7,11 @@ const LEVEL_SCORES: Record<TopicLevel["level"], number> = { high: 3, low: 1, med
 
 const UNRATED_SCORE = LEVEL_SCORES.medium;
 
+/** What its board asks elsewhere says half as much about this exam as its own papers do. */
+function scoreLevel({ level, scope }: Pick<TopicLevel, "level" | "scope">): number {
+  return scope ? (LEVEL_SCORES[level] + UNRATED_SCORE) / 2 : LEVEL_SCORES[level];
+}
+
 function toKey({ subject, topic }: { subject: string; topic: string }): string {
   return `${normalizeString(subject)}|${toTopicKey(topic)}`;
 }
@@ -31,7 +36,7 @@ export function scoreAskedTopics({
   graph: PlanGraph;
   levels: readonly TopicLevel[];
 }): Map<string, number> {
-  const rated = new Map(levels.map((level) => [toKey(level), LEVEL_SCORES[level.level]]));
+  const rated = new Map(levels.map((level) => [toKey(level), scoreLevel(level)]));
 
   return new Map(
     graph.skills.map((skill) => {
@@ -53,7 +58,7 @@ export function scoreSkillTopics({
   graph: PlanGraph;
   levels: readonly TopicLevel[];
 }): Map<string, ScoredTopic[]> {
-  const scores = new Map(levels.map((level) => [toKey(level), LEVEL_SCORES[level.level]]));
+  const scores = new Map(levels.map((level) => [toKey(level), scoreLevel(level)]));
 
   return new Map(
     graph.skills.map((skill) => [
@@ -72,6 +77,26 @@ export function getAskedScore(
     const scores = (topics.get(skillId ?? "") ?? []).map((topic) => topic.score);
     return scores.length > 0 ? Math.max(...scores) : NOT_ASKED_SCORE;
   };
+}
+
+/**
+ * The topics this exam's own past papers ask a lot. None when they all are, since a mark on every one
+ * says nothing.
+ */
+export function listAskedOften({
+  graph,
+  levels,
+}: {
+  graph: PlanGraph;
+  levels: readonly TopicLevel[];
+}): string[] {
+  const scoreOf = getAskedScore(scoreSkillTopics({ graph, levels }));
+
+  const often = graph.skills.flatMap(({ skillId }) =>
+    scoreOf(skillId) === LEVEL_SCORES.high ? [skillId] : [],
+  );
+
+  return often.length < graph.skills.length ? often : [];
 }
 
 function scoreSkill({
@@ -123,7 +148,7 @@ export function weighGraphByTopicFrequency({
     return graph;
   }
 
-  const scores = new Map(levels.map((level) => [toKey(level), LEVEL_SCORES[level.level]]));
+  const scores = new Map(levels.map((level) => [toKey(level), scoreLevel(level)]));
   const scored = graph.skills.map((skill) => ({ score: scoreSkill({ scores, skill }), skill }));
   const byArea = Map.groupBy(scored, ({ skill }) => skill.area ?? "");
 

@@ -11,6 +11,7 @@ import {
   extractExamBlueprint,
 } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
 import { extractQuestionFormats } from "@zoonk/ai/tasks/research/extract-question-formats";
+import { findBoardTopicFrequency } from "@zoonk/ai/tasks/research/find-board-topic-frequency";
 import { findChoiceOptions } from "@zoonk/ai/tasks/research/find-choice-options";
 import { findCourseWeights } from "@zoonk/ai/tasks/research/find-course-weights";
 import { findOfficialSources } from "@zoonk/ai/tasks/research/find-official-sources";
@@ -224,6 +225,16 @@ async function examGoal() {
   return { goal, user };
 }
 
+function askedMostFirst({ name, topics }: { name: string; topics: string[] }) {
+  return {
+    basis: "questões de 2020 a 2025",
+    board: "Cebraspe",
+    name,
+    source: { title: "Assuntos que mais caem", url: "https://example.com/cebraspe" },
+    topics: [{ appearances: 9, level: "high" as const, topic: topics[0] ?? "" }],
+  };
+}
+
 const RECOUNTED = { focusTest: { summary: { inputsKey: expect.any(String), total: 1 } } };
 
 describe(researchWorkflow, () => {
@@ -253,6 +264,7 @@ describe(researchWorkflow, () => {
     );
 
     vi.mocked(findTopicFrequency).mockResolvedValue(taskResult({ subjects: [] }));
+    vi.mocked(findBoardTopicFrequency).mockResolvedValue(taskResult({ subjects: [] }));
 
     vi.mocked(findTargetCutoff).mockResolvedValue(
       taskResult({
@@ -570,23 +582,22 @@ describe(researchWorkflow, () => {
     });
   });
 
-  it("looks up how often the past papers asked the topics of the subjects nothing rates", async () => {
+  it("looks up how often the past papers asked each topic, and what the board asks elsewhere where they say nothing", async () => {
     const { goal } = await examGoal();
     const { extraction } = await replayTcdfResearch();
     const [portuguese] = extraction.subjects;
+    const unrated = extraction.subjects.filter((subject) => subject.topics.length >= 4);
 
     vi.mocked(findTopicFrequency).mockImplementation(async ({ subjects }) =>
       taskResult({
         subjects: subjects
           .filter((subject) => subject.name === portuguese?.name)
-          .map((subject) => ({
-            basis: "questões de 2019 a 2025",
-            board: "Cebraspe",
-            name: subject.name,
-            source: { title: "Assuntos que mais caem", url: "https://example.com/cebraspe" },
-            topics: [{ appearances: 12, level: "high" as const, topic: subject.topics[0] ?? "" }],
-          })),
+          .map((subject) => askedMostFirst(subject)),
       }),
+    );
+
+    vi.mocked(findBoardTopicFrequency).mockImplementation(async ({ subjects }) =>
+      taskResult({ subjects: subjects.map((subject) => askedMostFirst(subject)) }),
     );
 
     const result = await researchWorkflow({ goalId: goal.id });
@@ -596,21 +607,22 @@ describe(researchWorkflow, () => {
       .mocked(findTopicFrequency)
       .mock.calls.map(([input]) => input.subjects.map((subject) => subject.name));
 
-    expect(asked).toStrictEqual(
-      extraction.subjects
-        .filter((subject) => subject.topics.length >= 4)
-        .map((subject) => [subject.name]),
-    );
+    expect(asked).toStrictEqual(unrated.map((subject) => [subject.name]));
 
     const blueprint = foundRow(
       await db.query.examBlueprints.findFirst({ where: { id: examBlueprintId ?? "" } }),
     );
 
-    expect(examStructureSchema.parse(blueprint.structure).pastTopicFrequency).toMatchObject({
-      subjects: [
-        { name: portuguese?.name, topics: [{ level: "high", topic: portuguese?.topics[0] }] },
-      ],
-    });
+    const saved = examStructureSchema.parse(blueprint.structure).pastTopicFrequency?.subjects ?? [];
+    const byName = new Map(saved.map((subject) => [subject.name, subject]));
+
+    expect(unrated.map(({ name }) => byName.get(name))).toMatchObject(
+      unrated.map(({ name, topics }) => ({ name, topics: [{ level: "high", topic: topics[0] }] })),
+    );
+
+    expect(saved.flatMap(({ name, scope }) => (scope === "board" ? [name] : []))).toStrictEqual(
+      unrated.flatMap(({ name }) => (name === portuguese?.name ? [] : [name])),
+    );
   });
 
   it("lets a lookup that fails throw, so the runtime retries it, and links the goal when it keeps failing", async () => {

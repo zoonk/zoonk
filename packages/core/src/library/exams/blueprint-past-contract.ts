@@ -39,6 +39,11 @@ export const pastTopicFrequencySchema = z.object({
       basis: z.string(),
       board: z.string().nullable().optional(),
       name: z.string(),
+      /**
+       * `board`: what the exam's board asks in its other exams, where nobody counted this one's
+       * papers. It orders topics and is never shown as this exam's. Absent for this exam's own.
+       */
+      scope: z.literal("board").optional(),
       source: z.object({ title: z.string().nullable(), url: z.string() }),
       topics: z.array(pastTopicSchema),
     }),
