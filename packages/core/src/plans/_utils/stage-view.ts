@@ -124,6 +124,15 @@ function getItemSubject({
   return (item?.facts?.subject ?? subjects.get(item?.skillId ?? ""))?.area || null;
 }
 
+/** Over without a lesson studied, so a drawing can tell it from one the learner learned. */
+function isKnown({
+  lessonsKnown,
+  lessonsTotal,
+  state,
+}: Pick<Stage<PathItem>, "lessonsKnown" | "lessonsTotal" | "state">): boolean {
+  return state === "done" && lessonsTotal > 0 && lessonsKnown === lessonsTotal;
+}
+
 export function toStageView({
   cards,
   isExam,
@@ -141,6 +150,7 @@ export function toStageView({
     ...(cards.askedOften.has(first?.skillId ?? "") && { askedOften: true }),
     closer: toStageCloser({ closer: stage.closer, next }),
     id: stage.id,
+    ...(isKnown(stage) && { known: true }),
     lessonsDone: stage.lessonsDone,
     lessonsTotal: stage.lessonsTotal,
     number: stage.number,
@@ -200,12 +210,13 @@ export function toRoad({
     ? null
     : {
         current: current ? { id: current.id, number: current.number } : null,
-        stages: shown.map(({ closer, id, lessons, number, state }) => ({
-          closer: toStageCloser({ closer, next }),
-          id,
-          number,
-          state,
-          title: getStageTitle({ cards, lessons }),
+        stages: shown.map((stage) => ({
+          closer: toStageCloser({ closer: stage.closer, next }),
+          id: stage.id,
+          ...(isKnown(stage) && { known: true }),
+          number: stage.number,
+          state: stage.state,
+          title: getStageTitle({ cards, lessons: stage.lessons }),
         })),
         total: stages.length,
       };
@@ -234,6 +245,7 @@ function isSameRun(last: ListedStage, stage: ListedStage): boolean {
     last.row.state === stage.row.state &&
     last.row.closer === null &&
     last.row.askedOften === stage.row.askedOften &&
+    last.row.known === stage.row.known &&
     last.row.subject === stage.row.subject &&
     last.row.title === stage.row.title
   );

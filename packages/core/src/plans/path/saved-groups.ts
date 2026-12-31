@@ -21,6 +21,11 @@ export function isReached({
   return Boolean(started) || status === "done" || status === "skipped";
 }
 
+/** Everything on it was already known, so there was nothing to study. */
+export function isKnownStage({ items }: { items: readonly ChapterLesson[] }): boolean {
+  return items.length > 0 && items.every(({ status }) => status === "testedOut");
+}
+
 function openGroup(groups: SavedGroup[]): SavedGroup {
   const last = groups.at(-1);
 

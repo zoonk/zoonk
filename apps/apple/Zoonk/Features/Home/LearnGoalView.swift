@@ -21,6 +21,7 @@ struct LearnGoalView: View {
   }
 
   enum Tap: Equatable {
+    case addBack
     case keepGoing
     case main
     case mission(StudyMission.Kind)
@@ -166,7 +167,8 @@ struct LearnGoalView: View {
       LearnStageView(
         view: view, pick: isPicking ? pick : nil,
         buddy: learner.summary.value?.buddy ?? BuddyLook(),
-        busy: busy?.stopKey, open: openRow, replay: openStop
+        busy: busy?.stopKey, open: openRow, replay: openStop,
+        addBack: .init(isBusy: busy == .addBack, failed: failed == .addBack, run: addBack)
       ) { next }
       .listRowSeparator(.hidden)
       .rowInsets(.all, 0)
@@ -408,7 +410,7 @@ struct LearnGoalView: View {
         "We couldn’t open the next step. Try again.", table: "Home",
         comment: "Opening the day's next step failed")
     case .keepGoing, .prepare, .skip: .didntSave
-    case .mission, .stop, nil: nil
+    case .addBack, .mission, .stop, nil: nil
     }
   }
 
@@ -657,7 +659,7 @@ struct LearnGoalView: View {
       }
     case .skip:
       skip()
-    case .mission, .stop:
+    case .addBack, .mission, .stop:
       break
     }
   }
@@ -754,6 +756,19 @@ struct LearnGoalView: View {
       let saved = await write()
       busy = nil
       return saved ? nil : tap
+    }
+  }
+
+  /// Its lessons are the next ones again, so it opens as the learner's own stage.
+  private func addBack(_ stop: GoalStop) {
+    save(.addBack) {
+      guard
+        case .done(true) = await plans.addBack(
+          goalId: view.goal.id, key: stop.key, topic: true)
+      else { return false }
+      await store.learn.load()
+      router.showStage(nil)
+      return true
     }
   }
 

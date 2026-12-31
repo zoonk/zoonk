@@ -220,6 +220,8 @@ struct LearnStage: Decodable, Equatable, Sendable {
   let subject: String?
   /// The exam's past papers ask its topic a lot.
   var askedOften: Bool?
+  /// Done without a lesson studied, since the learner already knew it.
+  var known: Bool?
   let stops: [GoalStop]
   let closer: Components.Schemas.StageCloser?
 }

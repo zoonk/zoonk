@@ -41771,7 +41771,7 @@
             "description": "A row of the plan's `skipped`, or one lesson of a row's `items`"
           },
           "scope": {
-            "description": "Undoes a stop skipped with the same `scope`: `key` is that stop's, and every lesson that skip took off its topic comes back",
+            "description": "Brings back all that left with a lesson: `key` is that lesson's, skipped with this `scope` or found known by a test, and every lesson of its topic or chapter counted as known with it comes back",
             "type": "string",
             "enum": [
               "topic"
@@ -79287,6 +79287,10 @@
             "maximum": 9007199254740991,
             "description": "Names the stage in its goal. It never changes or goes to another stage"
           },
+          "known": {
+            "description": "True when it's `done` without a lesson studied: the learner showed they already know all of it, by a test or by skipping its topic. Absent on every other stage",
+            "type": "boolean"
+          },
           "number": {
             "type": "integer",
             "minimum": 0,
@@ -95066,6 +95070,10 @@
             "description": "True when the exam's own past papers ask its topic a lot. Absent on every other stage, and where they ask every topic as much",
             "type": "boolean"
           },
+          "known": {
+            "description": "True when it's `done` without a lesson studied: the learner showed they already know all of it, by a test or by skipping its topic. Absent on every other stage",
+            "type": "boolean"
+          },
           "lessonsDone": {
             "type": "integer",
             "minimum": 0,
@@ -95217,6 +95225,10 @@
         "properties": {
           "askedOften": {
             "description": "True when the exam's own past papers ask its topic a lot. Absent on every other stage, and where they ask every topic as much",
+            "type": "boolean"
+          },
+          "known": {
+            "description": "True when it's `done` without a lesson studied: the learner showed they already know all of it, by a test or by skipping its topic. Absent on every other stage",
             "type": "boolean"
           },
           "lessonsDone": {

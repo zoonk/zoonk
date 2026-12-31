@@ -193,6 +193,7 @@ internal fun LearnStage(
                                     stop.canStart -> ({ actions.start(stop, LearnTap.Stop(stop.key)) })
                                     else -> null
                                 },
+                            known = stop.status == StopStatus.Known,
                         )
                     }
             val closer =
@@ -303,8 +304,38 @@ private fun StopCover(
     }
 }
 
+/** Back to the learner's own stage, and "Add back" on one that left the plan as known. */
 @Composable
-internal fun BackToStage(
+internal fun StageWaysOn(
+    model: LearnModel,
+    viewModel: LearnViewModel,
+    actions: LearnActions,
+) {
+    val known =
+        model.picked
+            ?.stage
+            ?.takeIf { it.known == true }
+            ?.stops
+            ?.firstNotNullOfOrNull { stop -> stop.toPathStop()?.takeIf { it.status == StopStatus.Known } }
+
+    Column(Modifier.pageItem().padding(top = 24.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            BackToStage(model, actions)
+            if (known != null) {
+                val adding = viewModel.pending == LearnTap.AddBack
+                OutlinedButton(onClick = { viewModel.addBack(model.read, known.key) }, busy = adding, enabled = viewModel.pending == null) {
+                    Text(stringResource(R.string.plan_add_back))
+                }
+            }
+        }
+        if (viewModel.failed == LearnTap.AddBack) {
+            InlineFailure(stringResource(R.string.learn_save_failed), Modifier.revealWhenShown().padding(top = 8.dp))
+        }
+    }
+}
+
+@Composable
+private fun BackToStage(
     model: LearnModel,
     actions: LearnActions,
 ) {
@@ -312,16 +343,14 @@ internal fun BackToStage(
         model.read.learn.road
             ?.current
             ?.number
-    Row(Modifier.pageItem().padding(top = 24.dp)) {
-        OutlinedButton(onClick = { actions.navigate(AppRoute.Learn) }, leadingIcon = { ButtonIcon(R.drawable.ic_chevron_left) }) {
-            Text(
-                if (number != null) {
-                    stringResource(R.string.learn_back_to_stage, number)
-                } else {
-                    stringResource(R.string.learn_back_to_page, stringResource(R.string.navigation_learn))
-                },
-            )
-        }
+    OutlinedButton(onClick = { actions.navigate(AppRoute.Learn) }, leadingIcon = { ButtonIcon(R.drawable.ic_chevron_left) }) {
+        Text(
+            if (number != null) {
+                stringResource(R.string.learn_back_to_stage, number)
+            } else {
+                stringResource(R.string.learn_back_to_page, stringResource(R.string.navigation_learn))
+            },
+        )
     }
 }
 

@@ -1,13 +1,12 @@
-import { isWorkFinished } from "../_utils/work-progress";
 import { type ChapterMoves, createMoveMatch } from "./chapter-moves";
 import { type ChapterLesson } from "./chapter-turns";
-import { type Slice, countLessons, cutVisits, sliceItems } from "./cut-visits";
+import { type Slice, countLessons, cutVisits, joinSlices, sliceItems } from "./cut-visits";
 import { type ExamOrder } from "./exam-order";
 import { orderVisits } from "./exam-visits";
 import { type OpenStage, takeNext } from "./fill-open-stage";
 import { type CutStage, type PathSection } from "./keep-stages";
 import { getLessonKey } from "./plan-units";
-import { type SavedGroup, type SavedStage, isReached } from "./saved-groups";
+import { type SavedGroup, type SavedStage, isKnownStage, isReached } from "./saved-groups";
 import { type SkillLessonOrders } from "./topic-lessons";
 
 type Lessons<Item> = Map<string, Slice<Item>[]>;
@@ -46,6 +45,18 @@ function isTouched({ items }: SavedStage): boolean {
   return items.some((item) => item.started || item.status === "done");
 }
 
+const hasTodo = ({ items }: { items: readonly ChapterLesson[] }) =>
+  items.some(({ status }) => status === "todo");
+
+/** What the learner skipped as known before their next lesson: it stays where they passed it. */
+function listPassed(groups: readonly SavedGroup[]): ReadonlySet<SavedStage> {
+  const stages = groups.flatMap((group) => group.stages);
+  const next = stages.findIndex((stage) => hasTodo(stage));
+  const behind = next === -1 ? stages : stages.slice(0, next);
+
+  return new Set(behind.filter((stage) => isKnownStage(stage)));
+}
+
 /**
  * The stage after the ones begun. Learn has shown it and its lessons are written, so new answers
  * change what comes after it, and only the learner's own move takes it from there.
@@ -63,9 +74,7 @@ function findShownStage({
   const takes = createMoveMatch(moves);
 
   const shown = stages.some((stage) => isTouched(stage))
-    ? stages.find(
-        (stage) => !isTouched(stage) && stage.items.some(({ status }) => status === "todo"),
-      )
+    ? stages.find((stage) => !isTouched(stage) && hasTodo(stage))
     : undefined;
 
   const isMoved = shown?.items.some(
@@ -109,6 +118,40 @@ function holdStages<Item extends ChapterLesson>({
   };
 
   return stages.map(({ id, items: rows }) => ({ id, items: rows.flatMap((row) => fill(row)) }));
+}
+
+/**
+ * A topic the learner knows is one stage, however many lessons it has, since nobody studies them:
+ * the one they passed it on, or a new one right behind them.
+ */
+function placeKnown<Item extends ChapterLesson>({
+  begun,
+  known,
+}: {
+  begun: CutStage<Item>[];
+  known: readonly Slice<Item>[];
+}): CutStage<Item>[] {
+  const topics = Map.groupBy(known, topicOf);
+
+  const stages = begun.map((stage) => {
+    const [first] = stage.items;
+    const rest = first && isKnownStage(stage) ? (topics.get(topicOf(first)) ?? []) : [];
+
+    if (!first || rest.length === 0) {
+      return stage;
+    }
+
+    topics.delete(topicOf(first));
+    return { ...stage, items: joinSlices([...stage.items, ...rest]) };
+  });
+
+  const open = stages.findIndex((stage) => hasTodo(stage));
+
+  return stages.toSpliced(
+    open === -1 ? stages.length : open,
+    0,
+    ...[...topics.values()].map((items) => ({ id: null, items: joinSlices(items) })),
+  );
 }
 
 /** The stage the learner is in keeps its size when a chapter they asked for takes its other lessons. */
@@ -177,9 +220,9 @@ function countByTopic<Item extends ChapterLesson>(items: readonly Item[]): Map<s
 }
 
 /**
- * An exam's path, ordered once and already cut. What the learner began stays, with the lessons they
- * know already behind them; everything untouched after it is ordered anew, by what it's worth to
- * them now, and what they skipped waits past the end to be added back.
+ * An exam's path, ordered once and already cut. What the learner began or passed as known stays;
+ * everything untouched after it is ordered anew, by what it's worth to them now, and what they
+ * skipped waits past the end to be added back.
  */
 export function cutExamSections<Item extends ChapterLesson>({
   chapterMoves,
@@ -200,12 +243,13 @@ export function cutExamSections<Item extends ChapterLesson>({
   prerequisites: ReadonlyMap<string, readonly string[]>;
 }): PathSection<Item>[] {
   const shown = findShownStage({ asked: deeper, groups, moves: chapterMoves?.moves });
+  const passed = listPassed(groups);
 
   const kept = groups.map((group) => ({
     group,
     stages: keepsGroup(group)
       ? group.stages
-      : group.stages.filter((stage) => isTouched(stage) || stage === shown),
+      : group.stages.filter((stage) => isTouched(stage) || passed.has(stage) || stage === shown),
   }));
 
   const keptKeys = new Set(
@@ -223,7 +267,8 @@ export function cutExamSections<Item extends ChapterLesson>({
   }));
 
   const loose = items.filter((item) => item.status !== "todo" && !keptKeys.has(item.key));
-  const over = loose.filter((item) => isWorkFinished(item.status));
+  const studied = loose.filter((item) => item.status === "done");
+  const known = loose.filter((item) => item.status === "testedOut");
   const skipped = loose.filter((item) => item.status === "skipped");
   const heldItems = held.flatMap(({ stages }) => stages.flatMap((stage) => stage.items));
 
@@ -253,7 +298,7 @@ export function cutExamSections<Item extends ChapterLesson>({
     opening: opened?.some((item) => item === first) ? opening : null,
     prerequisites,
     proven,
-    studied: countByTopic([...over, ...skipped, ...heldItems]),
+    studied: countByTopic([...loose, ...heldItems]),
     topics,
   });
 
@@ -271,9 +316,9 @@ export function cutExamSections<Item extends ChapterLesson>({
   });
 
   return [
-    { group: null, stages: toStages(over) },
+    { group: null, stages: toStages(studied) },
     ...held.filter(({ group }) => keepsGroup(group)),
-    { group: { begun: true, closer: null, stages: [] }, stages: begun },
+    { group: { begun: true, closer: null, stages: [] }, stages: placeKnown({ begun, known }) },
     { group: null, stages: todo },
     { group: null, stages: toStages(skipped) },
   ].filter(({ stages }) => stages.length > 0);

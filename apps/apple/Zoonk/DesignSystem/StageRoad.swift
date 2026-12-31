@@ -12,6 +12,8 @@ struct StudyRoad {
     let title: String
     var call = false
     var done = false
+    /// Done without a lesson studied, since the learner already knew it.
+    var known = false
     var actionable = true
 
     var name: String {
@@ -186,6 +188,7 @@ struct StageRoad: View {
         localized: "You are here", table: "Plan", comment: "Spoken on the learner's current phase")
     }
     if mark.id == .flag { return road.days ?? "" }
+    if mark.known { return String(localized: .passedOver) }
     return mark.done
       ? String(
         localized: "Done", table: "Plan",
@@ -331,11 +334,15 @@ struct RoadMark: View {
   var body: some View {
     // A stage ahead becomes the ring; one that's done keeps its check inside it.
     let isRing = selected && !done
+    let known = done && mark.known
+    let filled = here || (done && !known)
     let diameter = here || isRing ? side : side - 8
     Group {
       if case .stage(let number) = mark.id {
         Group {
-          if done {
+          if known {
+            Image(systemName: "forward.fill").font(.system(size: diameter * 0.36, weight: .bold))
+          } else if done {
             Image(systemName: "checkmark").font(.system(size: diameter * 0.43, weight: .bold))
           } else {
             Text(verbatim: String(number))
@@ -346,11 +353,13 @@ struct RoadMark: View {
               .padding(.horizontal, diameter * 0.14)
           }
         }
-        .foregroundStyle(here || done ? .boxBackground : Color(.foreground))
+        .foregroundStyle(
+          filled ? .boxBackground : known ? .mutedForeground : Color(.foreground)
+        )
         .frame(width: diameter, height: diameter)
-        .background(here || done ? Color.success : .boxBackground, in: .circle)
+        .background(filled ? Color.success : .boxBackground, in: .circle)
         .overlay {
-          if !(here || done) {
+          if !filled {
             Circle().strokeBorder(
               Color(.foreground).opacity(isRing || contrast == .increased ? 1 : 0.3),
               lineWidth: isRing ? 2 : 1)

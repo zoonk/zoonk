@@ -23,6 +23,8 @@ export type ExamChoiceChange = { canUndo: boolean; id: string };
 export type HomeActions = {
   /** Starts the next level of a finished goal and opens it. */
   acceptNextLevel: (offer: NextLevel) => Promise<boolean>;
+  /** Puts back on the plan every lesson that left it as known together with the stop's. */
+  addBack: (stopKey: string) => Promise<boolean>;
   /** Null when it wasn't saved. */
   chooseExamOption: (input: {
     group: string;

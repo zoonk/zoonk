@@ -14,7 +14,7 @@ export const planAdditionSchema = z
       .optional()
       .meta({
         description:
-          "Undoes a stop skipped with the same `scope`: `key` is that stop's, and every lesson that skip took off its topic comes back",
+          "Brings back all that left with a lesson: `key` is that lesson's, skipped with this `scope` or found known by a test, and every lesson of its topic or chapter counted as known with it comes back",
       }),
   })
   .strict()

@@ -310,7 +310,7 @@ fun LearnGoalPage(
                     }
                 }
                 if (picked != null) {
-                    item(key = "back", contentType = "back") { BackToStage(model, actions) }
+                    item(key = "back", contentType = "back") { StageWaysOn(model, viewModel, actions) }
                 } else {
                     item(key = "list", contentType = "list") {
                         LearnList(model, aside, beside, Modifier.pageItem().padding(top = 12.dp))

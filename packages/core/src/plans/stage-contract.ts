@@ -23,6 +23,14 @@ const stageStateSchema = z
     id: "StageState",
   });
 
+const knownSchema = z
+  .boolean()
+  .optional()
+  .meta({
+    description:
+      "True when it's `done` without a lesson studied: the learner showed they already know all of it, by a test or by skipping its topic. Absent on every other stage",
+  });
+
 /** No stage is `current` while a closer is: the learner stands between the two. */
 const stageCloserSchema = z
   .object({
@@ -60,6 +68,7 @@ const roadStageSchema = z
   .object({
     closer: closerSchema,
     id: stageIdSchema,
+    known: knownSchema,
     number: stageNumberSchema,
     state: stageStateSchema,
     title: titleSchema,
@@ -94,6 +103,7 @@ const stageFields = {
       description:
         "True when the exam's own past papers ask its topic a lot. Absent on every other stage, and where they ask every topic as much",
     }),
+  known: knownSchema,
   lessonsDone: countSchema.meta({ description: "Lessons studied or known" }),
   lessonsTotal: countSchema.meta({ description: "Without the skipped ones" }),
   picture: lessonIconSchema,

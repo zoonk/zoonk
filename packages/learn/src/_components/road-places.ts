@@ -8,6 +8,8 @@ export type RoadStage = {
   /** What closes the stage's group, when it comes right after this stage. */
   closer: RoadCloser | null;
   id: number | string;
+  /** Done without a lesson studied, since the learner already knew it. */
+  known?: boolean;
   number: number;
   state: RoadState;
   title: string;

@@ -3,7 +3,7 @@ import { countLessons, runsOf } from "./cut-visits";
 import { type CutStage, type PathSection } from "./keep-stages";
 import { type Closer } from "./opening-chapters";
 import { isAllSkipped } from "./path-stages";
-import { type SavedGroup, isReached } from "./saved-groups";
+import { type SavedGroup, isKnownStage, isReached } from "./saved-groups";
 import { findCallUnit, repeatsCall } from "./unit-calls";
 
 /** How many stages a fight or a call comes after. */
@@ -138,8 +138,15 @@ function isFull<Item extends ChapterLesson>({
   isExam: boolean;
   stages: readonly CutStage<Item>[];
 }): boolean {
-  const lessons = countLessons(stages.flatMap(({ items }) => items));
-  return stages.length >= STAGES_PER_CLOSER && (!isExam || lessons >= LESSONS_PER_EXAM_FIGHT);
+  if (!isExam) {
+    return stages.length >= STAGES_PER_CLOSER;
+  }
+
+  // Skipping a topic they know never brings a fight on.
+  const own = stages.filter((stage) => !isKnownStage(stage));
+  const lessons = countLessons(own.flatMap(({ items }) => items));
+
+  return own.length >= STAGES_PER_CLOSER && lessons >= LESSONS_PER_EXAM_FIGHT;
 }
 
 /**

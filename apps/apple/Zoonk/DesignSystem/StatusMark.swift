@@ -53,6 +53,15 @@ struct StatusMark: View {
   }
 }
 
+extension LocalizedStringResource {
+  /// Spoken for what the learner already knew: a chapter, a stage or a lesson.
+  static var passedOver: LocalizedStringResource {
+    LocalizedStringResource(
+      "chapterMarkSkipped", defaultValue: "Skipped", table: "Plan",
+      comment: "[item-status] Spoken on a chapter the learner already knew, before its title")
+  }
+}
+
 extension View {
   /// One width for every mark in a column of rows, so their titles start on one edge at every
   /// text size. A mark never grows past it (`KindMark` shrinks a wide symbol): a glyph wider than

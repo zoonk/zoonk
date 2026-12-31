@@ -51,7 +51,10 @@ extension Components.Schemas.Road {
     var marks = [StudyRoad.Mark]()
     var here = current.map { StudyRoad.Place.stage($0.number) } ?? .flag
     for stage in stages {
-      marks.append(.init(id: .stage(stage.number), title: stage.title, done: stage.state == .done))
+      marks.append(
+        .init(
+          id: .stage(stage.number), title: stage.title, done: stage.state == .done,
+          known: stage.known == true))
       if let closer = stage.closer?.value1 {
         if closer.state == .current { here = .closer(stage.number) }
         marks.append(
@@ -84,7 +87,15 @@ struct LearnStageView<Cover: View>: View {
   let busy: String?
   let open: (GoalStop) -> Void
   let replay: (StopPlace) -> Void
+  /// "Add back" on a stage that left the plan as known.
+  let addBack: AddsBack
   @ViewBuilder let cover: () -> Cover
+
+  struct AddsBack {
+    let isBusy: Bool
+    let failed: Bool
+    let run: (GoalStop) -> Void
+  }
 
   private var road: Components.Schemas.Road? { picked?.road ?? view.road }
   /// None once nothing on the path is left, which a skip's answer says before the next read does.
@@ -177,31 +188,51 @@ struct LearnStageView<Cover: View>: View {
         CoverShelf(lessons: lessons, busy: busy, open: start) { cover() }
       }
       if pick != nil {
-        Button {
-          router.showStage(nil)
-        } label: {
-          Label {
-            if let current = view.road?.current {
+        FlowLayout(spacing: 8, rowSpacing: 8) {
+          backToStage
+          if stage?.known == true, let stop = stops.first(where: { $0.status == .known }) {
+            BusyButton(isBusy: addBack.isBusy) {
+              addBack.run(stop)
+            } label: {
               Text(
-                "Back to Stage \(current.number)", tableName: "Home",
-                comment: "Returns to the learner’s current stage")
-            } else {
-              let page = String(localized: AppTab.learn.title)
-              Text(
-                "Back to \(page)", tableName: "Home",
-                comment: "Returns to the named page, such as Learn"
+                "Add back", tableName: "Plan",
+                comment:
+                  "Brings a skipped lesson, chapter or subject back to its place on the learner's plan."
               )
             }
-          } icon: {
-            Image(systemName: "chevron.backward")
+            .buttonStyle(.outline)
+            .controlSize(.large)
           }
         }
-        .buttonStyle(.outline)
-        .controlSize(.large)
         .padding(.top, 24)
+        if addBack.failed { FailureLine(message: .didntSave).padding(.top, 8) }
       }
     }
     .fixedSize(horizontal: false, vertical: true)
+  }
+
+  private var backToStage: some View {
+    Button {
+      router.showStage(nil)
+    } label: {
+      Label {
+        if let current = view.road?.current {
+          Text(
+            "Back to Stage \(current.number)", tableName: "Home",
+            comment: "Returns to the learner’s current stage")
+        } else {
+          let page = String(localized: AppTab.learn.title)
+          Text(
+            "Back to \(page)", tableName: "Home",
+            comment: "Returns to the named page, such as Learn"
+          )
+        }
+      } icon: {
+        Image(systemName: "chevron.backward")
+      }
+    }
+    .buttonStyle(.outline)
+    .controlSize(.large)
   }
 
   private func start(_ lesson: StageLessons.Lesson) {
@@ -264,7 +295,8 @@ extension LearnStage {
     let ordered = rows.filter { !$0.isLearned } + rows.filter(\.isLearned)
     var lessons = ordered.map {
       StageLessons.Lesson(
-        id: $0.key, title: $0.displayTitle, art: $0.coverArt, done: $0.isLearned)
+        id: $0.key, title: $0.displayTitle, art: $0.coverArt, done: $0.isLearned,
+        known: $0.status == .known)
     }
     if let closer, closer.state == .skipped, closer.kind != .unrecognized {
       let kind: GoalStop.Kind = closer.kind == .call ? .call : .trickster

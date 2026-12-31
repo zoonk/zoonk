@@ -57,6 +57,8 @@ import com.zoonk.android.ui.components.BusyContent
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DoneMark
+import com.zoonk.android.ui.components.MarkStatus
+import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
@@ -473,7 +475,27 @@ data class StageLesson(
     val detail: String? = null,
     val busy: Boolean = false,
     val onClick: (() -> Unit)? = null,
-)
+    /** Done without being studied, since the learner already knew it. */
+    val known: Boolean = false,
+) {
+    val outlined get() = !done || known
+}
+
+@Composable
+private fun StageLesson.spokenState(): String? =
+    when {
+        known -> stringResource(R.string.plan_skipped)
+        done -> stringResource(R.string.plan_done)
+        else -> null
+    }
+
+@Composable
+private fun OverMark(
+    known: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    if (known) StatusMark(MarkStatus.Skipped, modifier) else DoneMark(modifier)
+}
 
 @Composable
 private fun StageRows(lessons: List<StageLesson>) {
@@ -485,17 +507,17 @@ private fun StageRows(lessons: List<StageLesson>) {
                 },
                 leading = {
                     when (lesson.kind) {
-                        LearnKind.Lesson -> LessonPicture(lesson.picture, ROW_PICTURE_SIZE, !lesson.done)
+                        LearnKind.Lesson -> LessonPicture(lesson.picture, ROW_PICTURE_SIZE, lesson.outlined)
                         LearnKind.Challenge -> Trickster(Modifier.size(ROW_PICTURE_SIZE), face = true)
                         else -> RowPicture { KindMark(lesson.kind) }
                     }
                 },
                 leadingIsGlyph = false,
-                stateDescription = if (lesson.done) stringResource(R.string.plan_done) else null,
+                stateDescription = lesson.spokenState(),
                 meta = lesson.detail?.let { { Text(it) } },
                 trailing =
                     if (lesson.done) {
-                        { DoneMark(Modifier.offset(x = 3.dp * glyphScale())) }
+                        { OverMark(lesson.known, Modifier.offset(x = 3.dp * glyphScale())) }
                     } else {
                         null
                     },
@@ -513,7 +535,7 @@ private val CARD_PICTURE = 96.dp
 @Composable
 private fun LessonCard(lesson: StageLesson) {
     val colors = MaterialTheme.colorScheme
-    val done = stringResource(R.string.plan_done)
+    val spoken = lesson.spokenState()
     val shape = RoundedCornerShape(ZoonkRadius.xl)
     Box(
         Modifier
@@ -521,7 +543,7 @@ private fun LessonCard(lesson: StageLesson) {
             .clip(shape)
             .background(colors.surfaceContainerHigh.copy(alpha = 0.7f))
             .then(lesson.onClick?.let { Modifier.busyClickable(lesson.busy, onClick = it) } ?: Modifier)
-            .semantics(mergeDescendants = true) { if (lesson.done) stateDescription = done },
+            .semantics(mergeDescendants = true) { spoken?.let { stateDescription = it } },
     ) {
         Column(
             Modifier.fillMaxWidth().padding(start = 12.dp, top = 32.dp, end = 12.dp, bottom = 24.dp),
@@ -529,7 +551,7 @@ private fun LessonCard(lesson: StageLesson) {
         ) {
             Box(Modifier.size(CARD_PICTURE), contentAlignment = Alignment.Center) {
                 when (lesson.kind) {
-                    LearnKind.Lesson -> LessonPicture(lesson.picture, CARD_PICTURE, !lesson.done)
+                    LearnKind.Lesson -> LessonPicture(lesson.picture, CARD_PICTURE, lesson.outlined)
                     LearnKind.Challenge -> Trickster(Modifier.size(CARD_PICTURE), face = true)
                     else -> Icon(painterResource(lesson.kind.icon), null, Modifier.size(CARD_PICTURE * MARK), tint = lesson.kind.color)
                 }
@@ -546,7 +568,7 @@ private fun LessonCard(lesson: StageLesson) {
             BusyContent(lesson.busy) {
                 // A lesson that's waiting still keeps the room its spinner takes.
                 Box(Modifier.defaultMinSize(16.dp, 16.dp), contentAlignment = Alignment.CenterEnd) {
-                    if (lesson.done) DoneMark()
+                    if (lesson.done) OverMark(lesson.known)
                     lesson.detail?.let { Text(it, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall) }
                 }
             }

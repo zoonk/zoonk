@@ -4,6 +4,7 @@ import { SharedTricksterFaces } from "@zoonk/ui/components/shared-trickster-face
 import { cn } from "@zoonk/ui/lib/utils";
 import { FlagIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { useAlreadyKnownWords } from "../_components/already-known-words";
 import { LineDrawings } from "../_components/lesson-icon";
 import { LessonPicture } from "../_components/lesson-picture";
 import {
@@ -36,28 +37,28 @@ const HERE_CLASS =
 export const MARK_CLASS =
   "relative grid w-9 shrink-0 place-items-center content-center justify-center self-stretch";
 
+type RowState = { isDone: boolean; isHere: boolean; isKnown?: boolean };
+
 function useStateWords() {
   const t = useExtracted();
+  const alreadyKnown = useAlreadyKnownWords();
 
-  return ({ isDone, isHere }: { isDone: boolean; isHere: boolean }): string => {
+  return ({ isDone, isHere, isKnown }: RowState): string => {
     if (isHere) {
       return t(", you are here");
+    }
+
+    if (isKnown) {
+      return alreadyKnown;
     }
 
     return isDone ? t(", done") : "";
   };
 }
 
-function RowTitle({
-  children,
-  isDone,
-  isHere,
-}: {
-  children: React.ReactNode;
-  isDone: boolean;
-  isHere: boolean;
-}) {
-  const stateWords = useStateWords()({ isDone, isHere });
+function RowTitle({ children, ...state }: RowState & { children: React.ReactNode }) {
+  const { isHere } = state;
+  const stateWords = useStateWords()(state);
 
   return (
     <ListRowTitle
@@ -98,7 +99,7 @@ function StageContent({
     <>
       <ListRowBody>
         <ListRowContent>
-          <RowTitle isDone={isDone} isHere={isHere}>
+          <RowTitle isDone={isDone} isHere={isHere} isKnown={stage.known}>
             <span className="sr-only">{`${name}, `}</span>
             {stage.title}
           </RowTitle>
@@ -124,7 +125,7 @@ function StageContent({
         <LessonPicture
           // Text set very large takes the picture's room.
           className="size-8 @max-[14rem]/stages:hidden"
-          drawn={!isDone && !isHere}
+          drawn={!isHere && (!isDone || stage.known === true)}
           picture={stage.picture}
           size={PICTURE_SIZE}
         />

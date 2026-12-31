@@ -82,6 +82,8 @@ data class RoadMark(
     val closer: RoadCloser? = null,
     val done: Boolean = false,
     val route: AppRoute? = null,
+    /** Done without a lesson studied, since the learner already knew it. */
+    val known: Boolean = false,
 )
 
 data class Road(
@@ -259,6 +261,7 @@ internal fun RoadStrip(
                     val suffix =
                         when {
                             current -> stringResource(R.string.plan_you_are_here_suffix)
+                            mark.known -> ", " + stringResource(R.string.plan_skipped)
                             done -> stringResource(R.string.plan_done_suffix)
                             else -> ""
                         }
@@ -421,6 +424,7 @@ fun RoadSymbol(
     val colors = MaterialTheme.colorScheme
     val done = mark.done
     val closer = mark.closer
+    val known = done && mark.known
     // A stage ahead becomes the ring; one that's done keeps its check inside it.
     val ring = chosen && !done
     val active = current || ring
@@ -437,7 +441,7 @@ fun RoadSymbol(
             RoadCloser.Call -> LearnKind.Conversation.color
             null -> colors.tertiary
         }
-    val filled = closer == null && (current || done)
+    val filled = closer == null && (current || (done && !known))
     val outline =
         when {
             ring && !current -> Modifier.border(2.dp, colors.onSurface, CircleShape)
@@ -465,6 +469,10 @@ fun RoadSymbol(
 
             closer == RoadCloser.Call -> {
                 Icon(painterResource(LearnKind.Conversation.icon), null, fade.size(20.dp), tint = halo)
+            }
+
+            known -> {
+                Icon(painterResource(R.drawable.ic_fast_forward_filled), null, Modifier.size(18.dp), tint = colors.onSurfaceVariant)
             }
 
             done -> {

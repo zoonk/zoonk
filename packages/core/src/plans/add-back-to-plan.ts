@@ -26,8 +26,8 @@ type AddBackResult =
   | { status: "unauthorized" };
 
 /**
- * The lessons "Skip topic" took off with the one with `key`: they were all counted as known at the
- * same moment, which one the learner skipped by itself never was.
+ * The lessons that left with the one with `key`, by "Skip topic" or a test: those of its topic or
+ * chapter counted as known at the same moment, which one skipped by itself never was.
  */
 function findTopicAddBack({
   items,
@@ -36,19 +36,23 @@ function findTopicAddBack({
   items: readonly PathItem[];
   key: string;
 }): AddBack | null {
-  const skipped = items.find((item) => item.key === key && item.status === "testedOut");
-  const skippedAt = skipped?.completedAt?.getTime();
+  const known = items.filter((item) => item.status === "testedOut");
+  const skipped = known.find((item) => item.key === key);
 
-  const itemKeys = items.flatMap((item) =>
-    skipped?.skillId &&
-    item.skillId === skipped.skillId &&
-    item.status === "testedOut" &&
-    item.completedAt?.getTime() === skippedAt
+  if (!skipped) {
+    return null;
+  }
+
+  const { chapterId, completedAt, skillId } = skipped;
+
+  const itemKeys = known.flatMap((item) =>
+    item.completedAt?.getTime() === completedAt?.getTime() &&
+    ((skillId && item.skillId === skillId) || (chapterId && item.chapterId === chapterId))
       ? [item.key]
       : [],
   );
 
-  return itemKeys.length > 0 ? { itemKeys, kind: "items" } : null;
+  return { itemKeys, kind: "items" };
 }
 
 async function findAddBack({

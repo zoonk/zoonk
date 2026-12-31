@@ -144,6 +144,16 @@ function countByArea(built: BuiltPath, lessons: number) {
   );
 }
 
+const sizeOf = (id: string) => TOPICS.find((topic) => topic.id === id)?.lessons;
+
+/** Each stage's topic and how many of its lessons it holds, with the fights between them. */
+function listStages({ items }: BuiltPath): string[] {
+  return [...Map.groupBy(items, ({ kind, stageId }) => `${kind} ${stageId}`).values()].map(
+    ([first, ...rest]) =>
+      first?.kind === "lesson" ? `${first.skillId} (${rest.length + 1})` : "fight",
+  );
+}
+
 /** The path as saved, after the learner finished its first `done` lessons. */
 function save({ items }: BuiltPath, done = 0): ExistingPlanItem[] {
   const finished = new Set(
@@ -334,6 +344,38 @@ describe("an exam's path", () => {
         .slice(2, 5)
         .every((id) => id.startsWith(COMPUTING)),
     ).toBe(true);
+  });
+
+  it("leaves a topic they skip as known where they passed it, as one stage, and moves nothing they've seen", () => {
+    const first = buildPath(examInput());
+    const [studied = "", known = ""] = listTopics(first);
+
+    const skip = (skillId: string) =>
+      buildPath(
+        examInput({
+          items: save(first, 2).map((item) =>
+            item.skillId === skillId
+              ? { ...item, completedAt: new Date(2026, 0, 2), status: "testedOut" as const }
+              : item,
+          ),
+          lastStage: first.lastStage,
+        }),
+      );
+
+    const [opening, , next, ...rest] = listStages(first);
+    const after = listStages(skip(known));
+
+    expect(opening).toBe(`${studied} (2)`);
+    expect(after.slice(0, 3)).toStrictEqual([opening, `${known} (${sizeOf(known)})`, next]);
+    // The skip fills no fight, so the next one waits for another stage they study.
+    expect(after.indexOf("fight")).toBe(rest.indexOf("fight") + 4);
+
+    const ahead = listTopics(first)[9] ?? "";
+
+    expect(listStages(skip(ahead)).slice(0, 2)).toStrictEqual([
+      opening,
+      `${ahead} (${sizeOf(ahead)})`,
+    ]);
   });
 
   it("holds every lesson once, one topic a stage, and never moves by itself", async () => {
