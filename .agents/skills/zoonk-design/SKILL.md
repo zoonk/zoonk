@@ -118,6 +118,10 @@ When a screen keeps missing the bar, reviews return to the same screen, or each 
 
 Use what you built in the production build, at every size, as the people it serves would, with a mistake walked through recovery. Then one agent that built none of it judges each new or changed screen from its pictures alone, in this order: [the first-glance test](references/checks.md#the-first-glance-test) asks whether it's understood, [the craft read](references/checks.md#the-craft-read) whether it's drawn right, and the role read whether each role is drawn one way. [Check the experience](references/checks.md) has the sizes, what each reader gets and asks, and how findings get fixed.
 
+## Zoonk for Schools
+
+Teachers, principals, families and children use a product of their own: [Zoonk for Schools](references/schools.md) says how it shows a school and which calls are already made.
+
 ## iOS and Android
 
 Native apps draw this design inside the platform's own components: the content (colors, type roles, radii, rows, marks, meters, shared pieces) comes from main, the chrome (bars, sheets, menus, gestures) stays the platform's. Read [iOS and Android](references/native.md) before building or judging a native screen.

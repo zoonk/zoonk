@@ -33,6 +33,7 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 Its public pages are static; the rest is signed in.
 
+- **How a page looks and what goes on it** is in [Zoonk for Schools](../../.agents/skills/zoonk-design/references/schools.md): circles are who, pictures are what, one black button. Read it before you draw or change a page, web or phone.
 - **Public pages are `[lang]/(site)`,** drawn with the public site's kit ([public site](../../.agents/skills/zoonk-design/references/public-site.md)) and `public-site.css`. Only `/codes` and the forms (`SiteForm`) ask our server anything. A new one joins `src/lib/alternates.ts` and `src/lib/markdown-site.ts`.
 - **Pages with the sidebar are `[lang]/(app)`.** Its one layout draws the frame and never remounts. A page the sidebar lists draws `SchoolRootPage` and joins `useSchoolPlaces`; one opened from it draws `PlaceChildPage` from `@zoonk/learn/shell/place-page`.
 - **A full-screen task sits beside `(app)`,** with a layout that imports `utilities.css` and wraps `AppMessages` and `SchoolProviders`.

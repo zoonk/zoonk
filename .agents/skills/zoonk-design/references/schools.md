@@ -1,0 +1,30 @@
+# Zoonk for Schools
+
+How the schools app (`apps/schools`, its iPhone and Android apps) shows a school. Its readers aren't learners: a teacher with 26 children coming in, a principal looking for one of them, a mother at 21:40 on an old phone, a child of six who can't read. Most aren't used to technology. So the app does the thinking, and each of them can say in two seconds what a page is and what to press. Everything here comes on top of [the design system](../SKILL.md) and [show before you say](show-first.md). Who may see what is in [the app's guide](../../../../apps/schools/AGENTS.md).
+
+## Circles are who, pictures are what
+
+- **A circle is somebody.** A class is its short name in a circle (`getClassMark`: "7B", "3ª série A" is 3ªA). A student is their initials on one of eight soft grounds that's always theirs: never a photo or a drawn face, and their buddy shows only on their own screens, since four buddies tell nobody apart in a class of 26. An adult is their photo or their initials. A school is its crest, a rounded square.
+- **A picture is something.** A lesson, a topic and what a class does have their own drawing from our library, the same on every page that shows them. Everything else has one fixed sticker for its kind (`KindPicture`), over its name, and a sticker means one thing. A picture without color isn't written yet, and nothing else is.
+- **Marks count, they don't explain.** A blue check is done, a blue ring is how much, a black dot or number waits for you, amber is somebody who needs you or a blank only you can fill, a small clock on a class is attendance nobody took. One mark a fact, no word that repeats it, and never a mark for late, behind or missing work.
+
+## A page
+
+- **The cover is what's now:** one picture, a name, one line, one black button. The button opens or starts something. It never sends anything to anybody and never answers a question: two answers weigh the same and are both plain, and what goes out says to whom ("Send to 26 families").
+- **Doors are everything else:** cards with a picture over a name, each its own page. A class has seven, always in this order: Students, Give work, Their work, Ask the class, Plan, Grades, Papers.
+- **Three blocks at most, and three things waiting at most;** the fourth is "4 more". A card says its name and one short thing. No sentence sits under a title.
+- **The menu is four entries or fewer,** the same words on a computer and a phone, search never one of them. Whoever runs a school has School (its classes, students, families and staff) where a teacher has Classes.
+- **A task fills the screen** (attendance, teaching, checking, everything a student does), and a table stays a table (grades, the week, a report card).
+
+## Calls already made
+
+- **A teacher's Today** is the road of the day (their classes as circles on a line) and one cover that follows the clock. A child nobody can find comes before any class. "How did it go?" is asked only while that class is on; then it waits as a card.
+- **Attendance is never closed.** "24 of 26" opens it again wherever it shows, since a child who walks in at 7:50 and stays marked away is a family told something untrue. A health alert is read under the child's name without a press.
+- **Giving work takes two presses,** because the page opens on the best guess, already filled in. The button says what goes out.
+- **"They don't know where he is" is an alarm, never an answer.** It stays on every private page of the people responsible until somebody says he's been found, and where.
+- **A child asks for a person from the same place on every page** (the handshake), never from behind the buddy, and asking is a second press. Nothing tells other children.
+- **We never write to a student,** so work not handed in has no "Remind". No teacher or class is named as the one who's behind.
+- **A family sees what a class said** ("Here at 7:41"), never when their child came in, which nobody recorded.
+- **A term ends on one page:** who's ready, what's missing, close, then share, each its own press.
+- **An official standard's wording is never a title.** Every topic has a short name a teacher says aloud and a picture; the code opens the official text.
+- **A language is practiced by the minute,** each student at their own place in a course written for their age. A ring shows the week. Minutes never become a grade.
