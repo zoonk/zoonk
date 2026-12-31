@@ -952,19 +952,15 @@ struct GoalStanding: Decodable, Equatable, Sendable {
     let writtenProjection: WrittenProjection?
     let value: Double
 
-    /// An estimated score, once there is one, comes before the study progress.
-    var leadsWithScore: Bool {
-      estimatedScore != nil || writtenProjection?.objective != nil
-        || writtenProjection?.parts.contains { $0.range != nil } == true
+    /// Whether any part of the exam has a score yet, so there's one to show.
+    var hasScore: Bool {
+      guard let writtenProjection else { return estimatedScore != nil }
+      return writtenProjection.objective != nil
+        || writtenProjection.parts.contains { $0.range != nil }
     }
   }
 
-  struct StillNeeded: Decodable, Equatable, Sendable {
-    let left: Int
-  }
-
   let preparation: Preparation?
-  let stillNeeded: StillNeeded
 }
 
 /// Read and shown in UTC, so the day never moves with the device's zone. Every day shown in words

@@ -81,8 +81,8 @@ struct ExamList: View {
   /// Opened at its Speaking section, the page lands there once, not again on coming back to it.
   @State private var landedAtSpeaking = false
   @State private var sheet: ExamSheet?
-  /// What the mocks' sheet leads to, opened once it's down.
-  @State private var afterSheet: AppRoute?
+  /// What a sheet leads to, opened once it's down.
+  @State private var afterSheet: AppLink?
 
   var body: some View {
     panes
@@ -90,16 +90,13 @@ struct ExamList: View {
       .presentsSheet(item: $sheet, onDismiss: finishSheet) { sheet in
         switch sheet {
         case .preparation:
-          PlanStandingSheet(goalID: exam.goalId, completed: nil)
+          PlanStandingSheet(goalID: exam.goalId, completed: nil, leave: leaveSheet)
         case .format:
           DetailsSheet(title: ExamFormatSection.title(days: exam.format.count)) {
             ExamFormatSection(exam: exam)
           }
         case .mocks:
-          ExamMocksSheet(exam: exam, offersMock: offersMock) { route in
-            afterSheet = route
-            self.sheet = nil
-          }
+          ExamMocksSheet(exam: exam, offersMock: offersMock) { leaveSheet(.route($0)) }
         case .scoring:
           ExamScoringSheet(exam: exam)
         }
@@ -228,10 +225,15 @@ struct ExamList: View {
   }
 
   private func finishSheet() {
-    if let route = afterSheet {
+    if let link = afterSheet {
       afterSheet = nil
-      router.open(route)
+      router.open(link: link)
     }
+  }
+
+  private func leaveSheet(_ link: AppLink) {
+    afterSheet = link
+    sheet = nil
   }
 
   private var offersMock: Bool {
