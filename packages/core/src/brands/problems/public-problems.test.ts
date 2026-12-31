@@ -6,7 +6,7 @@ import { payingCompany } from "../../_test-utils/company-learner";
 import { getBrandChangeReview } from "../changes/get-brand-change-review";
 import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
 import { listCompanyCourses } from "../lessons/company-courses";
-import { searchSite } from "../sites/site-content";
+import { listLessonWords } from "../lessons/list-lesson-words";
 import { getBrandProblem } from "./get-brand-problem";
 
 const TITLE = "Get paid sooner";
@@ -15,7 +15,7 @@ const HIDDEN = { courses: [], lessons: [] };
 async function answered() {
   const { organizationId, owner, problem, product } = await payingCompany();
 
-  const { course } = await pageCourseFixture({
+  const { course, lessons } = await pageCourseFixture({
     hiddenAt: new Date(),
     organizationId,
     productId: product.id,
@@ -31,23 +31,17 @@ async function answered() {
   const look = async () => {
     const page = { language: "en", organizationId };
 
-    const [courses, found] = await Promise.all([
-      listCompanyCourses(page),
-      searchSite({ ...page, query: TITLE }),
-    ]);
+    const [courses, words] = await Promise.all([listCompanyCourses(page), listLessonWords(page)]);
 
-    return {
-      courses: courses.map(({ title }) => title),
-      lessons: found.lessons.map(({ title }) => title),
-    };
+    return { courses: courses.map(({ title }) => title), lessons: words.map(({ id }) => id) };
   };
 
-  return { course, look, organizationId, owner, problem };
+  return { course, lessons, look, organizationId, owner, problem };
 }
 
 describe("a question a visitor asked", () => {
   it("stays the team's once its lesson is on the page, in the lesson's own words", async () => {
-    const { course, look, organizationId, owner, problem } = await answered();
+    const { course, lessons, look, organizationId, owner, problem } = await answered();
     const own = { organizationId, problemId: problem.id };
 
     await expect(look()).resolves.toStrictEqual(HIDDEN);
@@ -73,7 +67,10 @@ describe("a question a visitor asked", () => {
       ],
     });
 
-    await expect(look()).resolves.toStrictEqual({ courses: [TITLE], lessons: [TITLE] });
+    await expect(look()).resolves.toStrictEqual({
+      courses: [TITLE],
+      lessons: lessons.map(({ id }) => id),
+    });
 
     await expect(getBrandProblem(own)).resolves.toMatchObject({
       problem: { lesson: { isOnPage: true } },
