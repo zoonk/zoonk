@@ -161,6 +161,9 @@ function CurrentScreen({ maker, onEnter }: { maker: MakerState; onEnter: () => v
         tell={tell}
         tools={
           <ScreenMenu
+            hasPicture={
+              screen.type === "picture" && pictures.at(screen.id, screen.pictureId).picture !== null
+            }
             onAlt={(alt) =>
               editScreen(screen.id, (now) => (now.type === "picture" ? { ...now, alt } : now))
             }

@@ -1,4 +1,4 @@
-import { type BrowserContext } from "@playwright/test";
+import { type BrowserContext, type Route } from "@playwright/test";
 import { UPLOAD_ORIGIN, readBlob, writeBlob } from "./blob-store";
 
 const UPLOAD_HEADERS = {
@@ -10,6 +10,14 @@ const UPLOAD_HEADERS = {
 const NOT_FOUND = 404;
 /** Vercel Blob lets any page read a public file. */
 const SHARED = { "access-control-allow-origin": "*" };
+
+const drop = (route: Route) => route.abort();
+
+/** Nothing a page sends gets there, until what this answers is called. */
+export async function dropUploads(context: BrowserContext): Promise<() => Promise<void>> {
+  await context.route(`${UPLOAD_ORIGIN}/**`, drop);
+  return () => context.unroute(`${UPLOAD_ORIGIN}/**`, drop);
+}
 
 /** Lets a page send files to the app's stand-in for Vercel Blob and see the pictures it keeps. */
 export async function openBlobs(context: BrowserContext): Promise<void> {

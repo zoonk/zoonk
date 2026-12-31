@@ -55,8 +55,11 @@ export function useSavedDraft({
   const [theirs, setTheirs] = useState<readonly TheirWords[]>([]);
   const [problem, setProblem] = useState<Problem>(null);
   const latest = useRef(started);
-  const running = useRef<Promise<boolean> | null>(null);
+  const running = useRef<Promise<LessonDraft | null> | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /** What this tab keeps, or came back to. Another tab's own stays until that one sends it. */
+  const kept = useRef(isSameDraft(started.draft, started.was) ? null : started.draft);
+  const isGone = useRef(false);
 
   function show(next: LessonDraft) {
     latest.current = { ...latest.current, draft: next };
@@ -66,26 +69,37 @@ export function useSavedDraft({
   function keep() {
     const { draft: now, was } = latest.current;
 
-    if (isSameDraft(now, was)) {
-      deviceStorage.remove(toStorageKey(id));
-    } else {
+    if (!isSameDraft(now, was)) {
+      kept.current = now;
       deviceStorage.set(toStorageKey(id), JSON.stringify({ draft: now, was }));
+      return;
     }
+
+    const found = kept.current && readKept(id);
+
+    if (kept.current && found && isSameDraft(found.draft, kept.current)) {
+      deviceStorage.remove(toStorageKey(id));
+    }
+
+    kept.current = null;
   }
 
-  /** Sends what's new, and again while someone goes on writing. False once it can't be saved. */
-  async function send(isAsking = false): Promise<boolean> {
+  /**
+   * Sends what's new, and again while someone goes on writing. Answers what's saved then, or null
+   * once it can't be.
+   */
+  async function send(isAsking = false): Promise<LessonDraft | null> {
     const { draft: sent, was } = latest.current;
 
     if (isSameDraft(sent, was) && !isAsking) {
-      return true;
+      return was;
     }
 
     const { data } = await safeAsync(() => actions.save({ draft: sent, id, was }));
 
     if (data?.status !== "saved") {
       setProblem(data?.status === "subscriptionNeeded" ? "subscriptionNeeded" : "offline");
-      return false;
+      return null;
     }
 
     setProblem(null);
@@ -115,8 +129,8 @@ export function useSavedDraft({
     return send();
   }
 
-  /** Everything written so far is saved once it answers true. */
-  async function flush(isAsking = false): Promise<boolean> {
+  /** Everything written so far is in what it answers, which is null when it couldn't be saved. */
+  async function flush(isAsking = false): Promise<LessonDraft | null> {
     clearTimeout(timer.current);
 
     if (running.current) {
@@ -125,14 +139,15 @@ export function useSavedDraft({
 
     const sending = send(isAsking);
     running.current = sending;
-    const isSaved = await sending;
+    const saved = await sending;
     running.current = null;
 
-    if (!isSaved) {
+    // Once they leave, this device keeps it for when they're back.
+    if (!saved && !isGone.current) {
       timer.current = setTimeout(() => void flush(), TRY_AGAIN_MS);
     }
 
-    return isSaved;
+    return saved;
   }
 
   function update(write: (draft: LessonDraft) => LessonDraft) {
@@ -151,12 +166,14 @@ export function useSavedDraft({
   const sendNow = useEffectEvent(() => void flush());
 
   useEffect(() => {
+    isGone.current = false;
     sendNow();
     // A colleague may have gone on with it while this tab was away.
     document.addEventListener("visibilitychange", comeBack);
 
     return () => {
       document.removeEventListener("visibilitychange", comeBack);
+      isGone.current = true;
       sendNow();
     };
   }, []);

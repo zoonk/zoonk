@@ -21,11 +21,13 @@ function Tools({
   framing,
   onChange,
   onFraming,
+  rings,
   screen: { frame, ring },
 }: {
   framing: PictureArea | null;
   onChange: (change: Change) => void;
   onFraming: (area: PictureArea | null) => void;
+  rings: boolean;
   screen: ScreenOf<"picture">;
 }) {
   const t = useExtracted();
@@ -65,32 +67,34 @@ function Tools({
 
   return (
     <>
-      <Button
-        aria-pressed={ring !== null}
-        aria-label={t({
-          description: "The ring someone draws on a screenshot around the button to press.",
-          message: "Ring",
-        })}
-        className="aria-pressed:bg-muted"
-        onClick={() =>
-          onChange({
-            ring: ring
-              ? null
-              : areaAround({
-                  point: { x: shown.x + shown.width / 2, y: shown.y + shown.height / 2 },
-                  size: {
-                    height: MIDDLE_RING.height * shown.height,
-                    width: MIDDLE_RING.width * shown.width,
-                  },
-                  within: shown,
-                }),
-          })
-        }
-        size="icon"
-        variant="outline"
-      >
-        <SquareDashedMousePointerIcon aria-hidden="true" />
-      </Button>
+      {rings && (
+        <Button
+          aria-pressed={ring !== null}
+          aria-label={t({
+            description: "The ring someone draws on a screenshot around the button to press.",
+            message: "Ring",
+          })}
+          className="aria-pressed:bg-muted"
+          onClick={() =>
+            onChange({
+              ring: ring
+                ? null
+                : areaAround({
+                    point: { x: shown.x + shown.width / 2, y: shown.y + shown.height / 2 },
+                    size: {
+                      height: MIDDLE_RING.height * shown.height,
+                      width: MIDDLE_RING.width * shown.width,
+                    },
+                    within: shown,
+                  }),
+            })
+          }
+          size="icon"
+          variant="outline"
+        >
+          <SquareDashedMousePointerIcon aria-hidden="true" />
+        </Button>
+      )}
       <Button
         aria-label={t({ description: "Shows only a part of a picture.", message: "Crop" })}
         onClick={() => onFraming(shown)}
@@ -109,6 +113,7 @@ export function PictureScreen({
   onFiles,
   pictures,
   problem,
+  rings,
   screen,
   teaches,
 }: {
@@ -116,6 +121,8 @@ export function PictureScreen({
   onFiles: (files: File[]) => void;
   pictures: LessonPictures;
   problem?: string;
+  /** Something on it can be ringed for people to press. */
+  rings: boolean;
   screen: ScreenOf<"picture">;
   /** Nobody has ringed anything in this lesson yet, so the picture says how. */
   teaches: boolean;
@@ -153,12 +160,18 @@ export function PictureScreen({
           frame={screen.frame}
           framing={framing}
           onFraming={setFraming}
-          onRing={(ring) => onChange({ ring })}
+          onRing={rings ? (ring) => onChange({ ring }) : undefined}
           picture={picture}
           ring={screen.ring}
           teaches={teaches}
           tools={
-            <Tools framing={framing} onChange={onChange} onFraming={setFraming} screen={screen} />
+            <Tools
+              framing={framing}
+              onChange={onChange}
+              onFraming={setFraming}
+              rings={rings}
+              screen={screen}
+            />
           }
         />
       </div>

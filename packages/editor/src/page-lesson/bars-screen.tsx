@@ -1,11 +1,11 @@
 "use client";
 
+import { readBarValue } from "@zoonk/core/brands/lesson-drafts/bar-value";
 import {
   MAX_NAME,
   MAX_SOURCE,
   type ScreenOf,
 } from "@zoonk/core/brands/lesson-drafts/draft-contract";
-import { readBarValue } from "@zoonk/core/brands/lesson-drafts/draft-problems";
 import { PAGE_LESSON_LIMITS } from "@zoonk/core/brands/lessons/page-lesson-limits";
 import { Button } from "@zoonk/ui/components/button";
 import { FieldError } from "@zoonk/ui/components/field";

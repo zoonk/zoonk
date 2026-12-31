@@ -113,7 +113,9 @@ function PictureEditor({
         onFiles={onFiles}
         pictures={pictures}
         problem={tell("picture")}
-        screen={screen}
+        // Under the last picture there's a button to press, so nothing on it is ringed.
+        screen={isLast ? { ...screen, ring: null } : screen}
+        rings={!isLast}
         teaches={teaches}
       />
       <LineField

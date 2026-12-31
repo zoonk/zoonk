@@ -34,7 +34,15 @@ export function drawPicture(
 ): OffscreenCanvas {
   const scale = Math.min(1, MAX_EDGE / Math.max(height, width));
   const canvas = new OffscreenCanvas(Math.round(width * scale), Math.round(height * scale));
-  canvas.getContext("2d")?.drawImage(source, 0, 0, canvas.width, canvas.height);
+  const context = canvas.getContext("2d");
+
+  if (context) {
+    // A JPEG has no transparency, and turns it black.
+    context.fillStyle = "white";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(source, 0, 0, canvas.width, canvas.height);
+  }
+
   return canvas;
 }
 

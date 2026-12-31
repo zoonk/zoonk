@@ -19,7 +19,7 @@ export type FileTarget = { after: string | null } | { place: string };
 /** Puts a picture in a draft at a screen or at an answer, wherever that is by now. */
 export function putPicture(
   draft: LessonDraft,
-  { pictureId, place }: { pictureId: string; place: string },
+  { pictureId, place }: { pictureId: string | null; place: string },
 ): LessonDraft {
   const change = (screen: DraftScreen): DraftScreen => {
     if (screen.type === "picture" && screen.id === place) {
@@ -39,15 +39,19 @@ export function putPicture(
   return { ...draft, screens: draft.screens.map((screen) => change(screen)) };
 }
 
-/** Another picture has nothing where the old one's ring and frame were. */
-const withoutAreas = (draft: LessonDraft, place: string): LessonDraft => ({
-  ...draft,
-  screens: draft.screens.map((screen) =>
+/**
+ * A place waiting for another picture. It has none until that one arrives, so a lesson never goes
+ * live with one nobody sees in its place, and nothing is where the old one's ring and frame were.
+ */
+function emptyPlace(draft: LessonDraft, place: string): LessonDraft {
+  const screens = draft.screens.map((screen) =>
     screen.type === "picture" && screen.id === place
       ? { ...screen, frame: null, ring: null }
       : screen,
-  ),
-});
+  );
+
+  return putPicture({ ...draft, screens }, { pictureId: null, place });
+}
 
 /**
  * Takes what someone picked, dropped or pasted into the lesson: each a screen of its own, in order,
@@ -65,9 +69,9 @@ export function useLessonFiles({
 }) {
   const [waiting, setWaiting] = useState<readonly Waiting[]>([]);
 
-  /** Areas go as it's picked: while it's on its way, someone already rings the new one. */
+  /** It's emptied as another is picked: while that's on its way, someone already rings it. */
   function send(place: string, picked: Parameters<LessonPictures["send"]>[1]) {
-    update((now) => withoutAreas(now, place));
+    update((now) => emptyPlace(now, place));
     pictures.send(place, picked);
   }
 

@@ -76,6 +76,7 @@ function AltDrawer({
 
 /** What can be done with a whole screen, and the keyboard's way to move one. */
 export function ScreenMenu({
+  hasPicture,
   onAlt,
   onEarlier,
   onLater,
@@ -83,6 +84,8 @@ export function ScreenMenu({
   onReplace,
   screen,
 }: {
+  /** It shows one, though that may not have got to us. */
+  hasPicture: boolean;
   onAlt: (alt: string) => void;
   onEarlier?: () => void;
   onLater?: () => void;
@@ -94,7 +97,6 @@ export function ScreenMenu({
   const [isDescribing, setIsDescribing] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const take = useTakeFiles(onReplace);
-  const hasPicture = screen.type === "picture" && screen.pictureId !== null;
 
   return (
     <>

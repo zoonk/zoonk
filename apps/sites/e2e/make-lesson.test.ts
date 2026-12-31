@@ -1,10 +1,10 @@
-import { type Page } from "@playwright/test";
+import { type Page, type PlaywrightTestArgs } from "@playwright/test";
 import { db, tables } from "@zoonk/db";
 import { expectHydrated } from "@zoonk/e2e/hydration";
-import { openBlobs } from "@zoonk/e2e/open-blobs";
+import { dropUploads, openBlobs } from "@zoonk/e2e/open-blobs";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { siteAccount } from "./site-account";
-import { expect, test } from "./test";
+import { type VisitSite, expect, test } from "./test";
 
 const TITLE = "Send an invoice";
 const FIRST = "In two minutes you’ll have this.";
@@ -29,12 +29,10 @@ async function takePictures(page: Page) {
   return pictures;
 }
 
-test("makes a lesson from three pictures, tries it, and a visitor takes it", async ({
-  browser,
-  context,
-  page,
-  visitSite,
-}) => {
+type Fixtures = Pick<PlaywrightTestArgs, "context" | "page"> & { visitSite: VisitSite };
+
+/** A company's new lesson, written up to its last button and not published. Answers where its site is. */
+async function writeLesson({ context, page, visitSite }: Fixtures): Promise<string> {
   const [account, { organization }] = await Promise.all([siteAccount(), brandSiteFixture()]);
   const host = `${organization.slug}.zoonk.app`;
 
@@ -75,6 +73,17 @@ test("makes a lesson from three pictures, tries it, and a visitor takes it", asy
 
   await page.getByRole("textbox", { name: "Button" }).fill("Open Invoices");
   await page.getByRole("textbox", { name: "Opens" }).fill("example.com/invoices");
+
+  return origin;
+}
+
+test("makes a lesson from three pictures, tries it, and a visitor takes it", async ({
+  browser,
+  context,
+  page,
+  visitSite,
+}) => {
+  const origin = await writeLesson({ context, page, visitSite });
   await page.getByRole("button", { name: "Try it" }).click();
 
   await expect(player(page).getByText(FIRST)).toBeVisible();
@@ -112,4 +121,41 @@ test("makes a lesson from three pictures, tries it, and a visitor takes it", asy
   );
 
   await visitor.close();
+});
+
+test("never publishes over a picture that didn't get through", async ({
+  context,
+  page,
+  visitSite,
+}) => {
+  await writeLesson({ context, page, visitSite });
+  const [first] = await takePictures(page);
+  const publish = page.getByRole("button", { name: "Publish" });
+
+  await page.getByRole("button", { name: /^1\. /u }).click();
+  await page.getByRole("button", { name: "More for this screen" }).click();
+  const choosing = page.waitForEvent("filechooser");
+  await page.getByRole("menuitem", { name: "Use another picture" }).click();
+
+  const letThrough = await dropUploads(context);
+  await (await choosing).setFiles(first ? [first] : []);
+  const lost = page.getByText("This picture didn’t get through.");
+
+  await expect(lost).toBeVisible();
+
+  await page.getByRole("button", { name: /Where it leads/u }).click();
+  await publish.click();
+
+  // It's taken back to the picture it still lacks.
+  await expect(lost).toBeVisible();
+
+  await letThrough();
+  await page.getByRole("button", { name: "Try again" }).click();
+
+  await expect(lost).toBeHidden();
+
+  await page.getByRole("button", { name: /Where it leads/u }).click();
+  await publish.click();
+
+  await expect(page.getByRole("link", { name: "See it" })).toBeVisible();
 });

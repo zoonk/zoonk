@@ -2,6 +2,7 @@
 
 import { type PublishAnswer } from "@zoonk/core/brands/changes/publish-answer";
 import { type DraftPicture } from "@zoonk/core/brands/lesson-drafts/draft-contract";
+import { type publishLessonDraft } from "@zoonk/core/brands/lesson-drafts/publish-lesson-draft";
 import { type saveLessonDraft } from "@zoonk/core/brands/lesson-drafts/save-lesson-draft";
 import { createContext, use } from "react";
 import { type ChangeActions } from "../changes/change-actions";
@@ -25,7 +26,9 @@ type PublishDraftAnswer = PublishAnswer & { lessonId?: string };
 export type PageLessonActions = ChangeActions & {
   /** Sends a picture from the browser straight to storage. */
   attach: (files: PictureFiles) => Promise<AttachAnswer>;
-  publish: (id: string) => Promise<PublishDraftAnswer>;
+  publish: (
+    input: Parameters<typeof publishLessonDraft>[0]["input"],
+  ) => Promise<PublishDraftAnswer>;
   save: (
     input: Parameters<typeof saveLessonDraft>[0]["input"],
   ) => ReturnType<typeof saveLessonDraft>;

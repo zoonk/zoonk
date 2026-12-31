@@ -83,7 +83,8 @@ export function PictureCanvas({
   /** The frame being drawn. Null when nobody is framing it. */
   framing: PictureArea | null;
   onFraming: (area: PictureArea) => void;
-  onRing: (area: PictureArea | null) => void;
+  /** Left out where nothing on the picture is pressed. */
+  onRing?: (area: PictureArea | null) => void;
   picture: DraftPicture;
   ring: PictureArea | null;
   /** Says how a ring is put there, for someone who never did. */
@@ -107,7 +108,7 @@ export function PictureCanvas({
     const pixels = mediaRef.current && readPixels(mediaRef.current);
     const fitted = pixels && fitRing({ pixels, point: at });
 
-    onRing(
+    onRing?.(
       (fitted && ringWithin({ frame: shown, ring: fitted })) ??
         areaAround({
           point: at,
@@ -134,7 +135,7 @@ export function PictureCanvas({
             />
           )}
         </div>
-        {!framing && (
+        {!framing && onRing && (
           <button
             aria-label={t("Ring what they press")}
             className="focus-visible:ring-ring/50 absolute inset-0 cursor-crosshair rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-inset"
@@ -151,7 +152,8 @@ export function PictureCanvas({
             onChange={onFraming}
           />
         ) : (
-          ring && (
+          ring &&
+          onRing && (
             <AreaBox
               area={ring}
               frame={shown}
