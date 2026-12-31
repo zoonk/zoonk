@@ -31,7 +31,10 @@ export function NewNames({
   const change = (id: string, next: Partial<NewName>) =>
     onChange(names.map((one) => (one.id === id ? { ...one, ...next } : one)));
 
-  const nameLabel = t({ description: "A field with a person's name.", message: "Name" });
+  const nameLabel = t({
+    description: "[profile-or-buddy-name] A field with a person's name.",
+    message: "Name",
+  });
 
   const emailLabel = t({
     description: "A field with somebody's email at work.",

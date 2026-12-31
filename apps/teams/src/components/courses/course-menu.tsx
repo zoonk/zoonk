@@ -45,9 +45,9 @@ export function CourseMenu({
   const refusals = useCourseRefusals();
   const { change, pending, save } = useChange();
 
-  const [opened, setOpened] = useState<"change" | "keeper" | "leftOut" | "name" | "parts" | "picture" | null>(
-    null,
-  );
+  const [opened, setOpened] = useState<
+    "change" | "keeper" | "leftOut" | "name" | "parts" | "picture" | null
+  >(null);
 
   const close = () => setOpened(null);
 

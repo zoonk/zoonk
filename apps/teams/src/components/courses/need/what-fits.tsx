@@ -164,7 +164,7 @@ function FitCard({ fit: { ground, href, language, picture, title } }: { fit: Sho
         href={href}
       >
         {t({
-          description: "A button. Opens a course a company has already, beside its name.",
+          description: "[open-action] Opens a course a company has already, beside its name.",
           message: "Open",
         })}
         <span className="sr-only">{title}</span>

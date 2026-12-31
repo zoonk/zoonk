@@ -187,7 +187,12 @@ async function getBack(company: string) {
 }
 
 /** For whoever leads people and writes nothing: how it goes, and nothing of how it's made. */
-export async function LedPage({ color, company, isClosed, seen }: OfCourse & { seen: SeenProgress }) {
+export async function LedPage({
+  color,
+  company,
+  isClosed,
+  seen,
+}: OfCourse & { seen: SeenProgress }) {
   const { keeper, trainingId } = seen;
 
   const [back, notes] = await Promise.all([getBack(company), readNotes(company, trainingId)]);
@@ -244,8 +249,7 @@ export async function MadePage({
       }
       back={back}
       bar={
-        seen &&
-        items.length === 0 && <GoingBar company={company} isClosed={isClosed} seen={seen} />
+        seen && items.length === 0 && <GoingBar company={company} isClosed={isClosed} seen={seen} />
       }
       header={
         seen ? (

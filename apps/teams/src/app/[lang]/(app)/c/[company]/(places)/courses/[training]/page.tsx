@@ -84,13 +84,7 @@ async function Course({ params }: Pick<Props, "params">) {
 
   if (making && !making.law) {
     return (
-      <MadePage
-        color={color}
-        company={company}
-        isClosed={isClosed}
-        making={making}
-        seen={seen}
-      />
+      <MadePage color={color} company={company} isClosed={isClosed} making={making} seen={seen} />
     );
   }
 

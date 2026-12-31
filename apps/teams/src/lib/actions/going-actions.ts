@@ -62,7 +62,5 @@ export async function listPointsAction(
 ): Promise<TeamsAnswer<z.output<typeof listPoints.output>>> {
   const { data: input } = listPoints.input.safeParse({ trainingId });
 
-  return typeof company === "string" && input
-    ? readTeams(listPoints, { company, input })
-    : INVALID;
+  return typeof company === "string" && input ? readTeams(listPoints, { company, input }) : INVALID;
 }

@@ -4,9 +4,9 @@ import { writeToPeople } from "../../results/write-to-people";
 import { get } from "../ask-teams";
 import { type TeamsWorld } from "../teams-world";
 import { leaveUnsigned } from "../unsigned-work";
+import { pickFaces } from "./fill-looks";
 import { startTypedList } from "./fill-people";
 import { fillTopics } from "./fill-topics";
-import { pickFaces } from "./fill-looks";
 import { type FullRead } from "./full-read";
 
 const LONG_AGO = new Date("2026-01-08");

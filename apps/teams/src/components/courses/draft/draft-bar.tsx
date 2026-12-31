@@ -72,7 +72,9 @@ function ItsReady({
     company,
     from: {
       take: (onReady) =>
-        approve(() => onReady({ law, minutes, picture, thing: { kind: "training", trainingId }, title })),
+        approve(() =>
+          onReady({ law, minutes, picture, thing: { kind: "training", trainingId }, title }),
+        ),
     },
     today,
   });

@@ -46,6 +46,15 @@ async function readStates(
   ]);
 }
 
+/** Null is whoever is in no team, and left out is everybody. */
+function inTeam(groupId: string | null | undefined): Filter<"teamsPeople"> {
+  if (groupId === undefined) {
+    return {};
+  }
+
+  return groupId === null ? { NOT: { groups: true } } : { groups: { groupId } };
+}
+
 export const listProgress = defineTeamsRead({
   input: z.strictObject({
     about: z.enum(["course", "news"]).default("course"),
@@ -110,9 +119,6 @@ export const listProgress = defineTeamsRead({
       search ? findPeopleByName(client, search) : null,
     ]);
 
-    const inTeam: Filter<"teamsPeople"> =
-      groupId === null ? { NOT: { groups: true } } : { groups: { groupId } };
-
     const found = await client.query.teamsPeople.findMany({
       limit: PAGE_SIZE + 1,
       orderBy: BY_NAME,
@@ -121,7 +127,7 @@ export const listProgress = defineTeamsRead({
           stateOf ? { id: { in: ids } } : newsWhere,
           next,
           named ? { id: { in: named.map(({ id }) => id) } } : {},
-          groupId === undefined ? {} : inTeam,
+          inTeam(groupId),
         ],
         leftOn: { isNull: true },
       },

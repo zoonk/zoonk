@@ -74,16 +74,14 @@ export function LeftOutSheet({
   const failed = useChangeSaveFailed();
   const [points, setPoints] = useState<readonly Point[] | null>(null);
 
-  const settle = useEffectEvent(
-    (answer: Awaited<ReturnType<typeof listPointsAction>> | null) => {
-      if (answer?.status === "ready") {
-        setPoints(answer.data.points.filter(({ state }) => state === "leftOut"));
-      } else {
-        failed();
-        onClose();
-      }
-    },
-  );
+  const settle = useEffectEvent((answer: Awaited<ReturnType<typeof listPointsAction>> | null) => {
+    if (answer?.status === "ready") {
+      setPoints(answer.data.points.filter(({ state }) => state === "leftOut"));
+    } else {
+      failed();
+      onClose();
+    }
+  });
 
   useEffect(() => {
     void safeAsync(() => listPointsAction(company, trainingId)).then(({ data }) => settle(data));
