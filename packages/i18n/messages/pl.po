@@ -185,10 +185,6 @@ msgctxt "2mxPoS"
 msgid "{count, plural, one {# written question is blank.} other {# written questions are blank.}}"
 msgstr "{count, plural, one {Brak odpowiedzi na # pytanie pisemne.} few {Brak odpowiedzi na # pytania pisemne.} many {Brak odpowiedzi na # pytań pisemnych.} other {Liczba pustych odpowiedzi pisemnych: #.}}"
 
-msgctxt "2mygEi"
-msgid "Taking your time? Your buddy can explain it another way."
-msgstr "Potrzebujesz chwili? Twój kumpel może wyjaśnić to inaczej."
-
 #. Picks which maps the page lists
 msgctxt "2tgdTC"
 msgid "Maps"
@@ -320,19 +316,10 @@ msgctxt "58QROS"
 msgid "Take photo"
 msgstr "Zrób zdjęcie"
 
-msgctxt "5JlTql"
-msgid "Ask your buddy"
-msgstr "Zapytaj swojego kumpla"
-
 #. The time between two dates of a timeline
 msgctxt "5LEqTr"
 msgid "{arg1} from {arg2} ({arg3}) to {arg4} ({arg5})"
 msgstr "{arg1} od {arg2} ({arg3}) do {arg4} ({arg5})"
-
-#. Offer to ask the buddy after two misses
-msgctxt "5LvPWK"
-msgid "This one is tricky. Your buddy can explain it another way."
-msgstr "To trudne. Twój kumpel może wyjaśnić to inaczej."
 
 #. VoiceOver label of a lesson's example from daily life
 msgctxt "5N_qAW"
@@ -2162,11 +2149,6 @@ msgctxt "dHPIFa"
 msgid "Update your payment on the website, where you subscribed."
 msgstr "Zaktualizuj płatność na stronie internetowej, gdzie masz subskrypcję."
 
-#. Offer to ask the buddy after two misses
-msgctxt "dLYc95"
-msgid "This one is tricky. {arg1} can explain it another way."
-msgstr "To trudne. {arg1} może wyjaśnić to inaczej."
-
 msgctxt "dUNs7Y"
 msgid "{count, plural, one {# question left} other {# questions left}}"
 msgstr "{count, plural, one {# pytanie pozostało} few {# pytania pozostały} many {# pytań pozostało} other {# pytania pozostało}}"
@@ -2994,7 +2976,7 @@ msgctxt "wqIR3U"
 msgid "Step {arg1}, you had it at {arg2}: {arg3}"
 msgstr "Krok {arg1}, umieszczony na miejscu {arg2}: {arg3}"
 
-#. Accessible name of the button that opens the learner's buddy, after two misses on the same idea. The argument is the buddy's name.
+#. Accessible name of the button that opens the learner's buddy, once they look stuck on a lesson screen. The argument is the buddy's name.
 msgctxt "wtgx15"
 msgid "Ask {arg1}. {arg2} can explain this another way."
 msgstr "Zapytaj {arg1}. {arg2} może wyjaśnić to w inny sposób."

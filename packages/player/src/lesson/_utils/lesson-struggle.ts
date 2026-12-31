@@ -1,7 +1,8 @@
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { countWords } from "@zoonk/utils/string";
 import { type LessonPlayerState, getCurrentStep } from "../lesson-player-state";
-import { type ExplainingStep, isExplaining, isSameSkill } from "./lesson-steps";
+import { awaitsDrawnPlay } from "./drawn-steps";
+import { type ExplainingStep, isSameSkill } from "./lesson-steps";
 
 type Miss = LessonPlayerState["misses"][number];
 
@@ -17,38 +18,20 @@ function isSameIdea(first: Miss, last: Miss): boolean {
   return first.stepId === last.stepId || isSameSkill(first.skillId, last.skillId);
 }
 
-function findExplanationOf({
-  miss,
-  state,
-}: {
-  miss: Miss;
-  state: LessonPlayerState;
-}): ExplainingStep | null {
-  const ids = [...new Set(state.queue)];
-  const questionIndex = ids.indexOf(miss.stepId);
+/**
+ * Two misses in a row on one idea, right where the second one happened: on a checked answer, or on a
+ * drawing still being tried.
+ */
+export function isStruggling(state: LessonPlayerState): boolean {
+  const [first, last] = state.misses.slice(-MISSES_TO_STRUGGLE);
+  const step = getCurrentStep(state);
 
-  const explanations = ids.flatMap((id, index) => {
-    const step = state.steps[id];
-    return isExplaining(step) && isSameSkill(step.skillId, miss.skillId) ? [{ index, step }] : [];
-  });
-
-  const before = explanations.findLast(({ index }) => index < questionIndex);
-  return (before ?? explanations.find(({ index }) => index > questionIndex))?.step ?? null;
-}
-
-export function getStruggleOffer(state: LessonPlayerState): ExplainingStep | null {
-  const recent = state.misses.slice(-MISSES_TO_STRUGGLE);
-  const [first, last] = recent;
-
-  if (state.phase !== "feedback" || state.quickCheck || !first || !last) {
-    return null;
+  if (state.quickCheck || !first || !last || step?.id !== last.stepId) {
+    return false;
   }
 
-  if (getCurrentStep(state)?.id !== last.stepId || !isSameIdea(first, last)) {
-    return null;
-  }
-
-  return findExplanationOf({ miss: last, state });
+  const isSaid = state.phase === "feedback" || state.missedTry !== null;
+  return (isSaid || awaitsDrawnPlay(state, step)) && isSameIdea(first, last);
 }
 
 function getReadingText(step: ExplainingStep): string {

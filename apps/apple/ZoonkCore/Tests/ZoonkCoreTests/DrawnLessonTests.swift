@@ -177,6 +177,41 @@ struct DrawnLessonTests {
     #expect(again.answer?.pairs?[second.id] == alsoWrong)
   }
 
+  @Test func theBuddyOffersHelpAfterTwoMissedTriesUntilOneWorks() throws {
+    let step = try #require(
+      SentLesson.named("marchas-da-bicicleta").steps.first { $0.isDrawnTry })
+    var state = LessonPlayerState(lessonId: "lesson", steps: [step])
+
+    state.missTry(step.id)
+    #expect(!state.isStruggling)
+    state.missTry(step.id)
+    #expect(state.isStruggling)
+    state.play(step.id)
+    #expect(!state.isStruggling)
+  }
+
+  @Test(arguments: [1, 2])
+  func theBuddyOffersHelpOnceTwoSituationsWereMissed(_ misses: Int) throws {
+    var (step, placing) = try board()
+
+    for _ in 0..<misses {
+      let (asked, wrong) = try missable(placing)
+      _ = placing.tap(wrong)
+      _ = placing.tap(asked.groupId)
+    }
+    while let situation = placing.inHand { _ = placing.tap(situation.groupId) }
+
+    let answer = LessonAnswer.activity(try #require(placing.answer))
+    var state = LessonPlayerState(lessonId: "lesson", steps: [step])
+    state.select(answer, for: step.id)
+    state.resolve(
+      step.id,
+      result: LessonStepResult(
+        isCorrect: false, answerText: nil, correctAnswer: nil, feedback: nil))
+
+    #expect(state.isStruggling == (misses == 2))
+  }
+
   @Test func aBoardLeftBeforeItsAnswerWasKeptAsksOnlyItsLastSituationAgain() throws {
     var (step, placing) = try board()
     let (first, wrong) = try missable(placing)

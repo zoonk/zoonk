@@ -1,4 +1,4 @@
-import { finishDrawnPlay } from "./_utils/drawn-steps";
+import { playDrawing } from "./_utils/drawn-steps";
 import { changeDispute, dropLeftTake } from "./_utils/lesson-disputes";
 import { isAtEnd, setCompletionStatus } from "./_utils/lesson-end";
 import { explainFirst, resolveCheck, skipSteps, startQuickCheck } from "./_utils/lesson-flow";
@@ -241,7 +241,7 @@ function reduceLearnerAction(
     case "continue":
       return dropLeftTake(state, continueFrom(state));
     case "drawnPlayed":
-      return finishDrawnPlay(state, action.stepId);
+      return playDrawing(state, action);
     case "skipWriting":
       return skipWriting(state, action);
     case "skipSpeaking":

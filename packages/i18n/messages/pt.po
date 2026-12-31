@@ -185,10 +185,6 @@ msgctxt "2mxPoS"
 msgid "{count, plural, one {# written question is blank.} other {# written questions are blank.}}"
 msgstr "{count, plural, one {Há # questão discursiva em branco.} many {# questões discursivas estão em branco.} other {# questões discursivas estão em branco.}}"
 
-msgctxt "2mygEi"
-msgid "Taking your time? Your buddy can explain it another way."
-msgstr "Pensando com calma? Seu colega pode explicar de outro jeito."
-
 #. Picks which maps the page lists
 msgctxt "2tgdTC"
 msgid "Maps"
@@ -320,19 +316,10 @@ msgctxt "58QROS"
 msgid "Take photo"
 msgstr "Tirar foto"
 
-msgctxt "5JlTql"
-msgid "Ask your buddy"
-msgstr "Pergunte para seu colega"
-
 #. The time between two dates of a timeline
 msgctxt "5LEqTr"
 msgid "{arg1} from {arg2} ({arg3}) to {arg4} ({arg5})"
 msgstr "{arg1} de {arg2} ({arg3}) a {arg4} ({arg5})"
-
-#. Offer to ask the buddy after two misses
-msgctxt "5LvPWK"
-msgid "This one is tricky. Your buddy can explain it another way."
-msgstr "Essa é difícil. Seu colega pode explicar de outra forma."
 
 #. VoiceOver label of a lesson's example from daily life
 msgctxt "5N_qAW"
@@ -2162,11 +2149,6 @@ msgctxt "dHPIFa"
 msgid "Update your payment on the website, where you subscribed."
 msgstr "Atualize seu pagamento no site, onde você assinou."
 
-#. Offer to ask the buddy after two misses
-msgctxt "dLYc95"
-msgid "This one is tricky. {arg1} can explain it another way."
-msgstr "Essa é difícil. {arg1} pode explicar de outra forma."
-
 msgctxt "dUNs7Y"
 msgid "{count, plural, one {# question left} other {# questions left}}"
 msgstr "{count, plural, one {# pergunta restante} many {# perguntas restantes} other {# perguntas restantes}}"
@@ -2994,7 +2976,7 @@ msgctxt "wqIR3U"
 msgid "Step {arg1}, you had it at {arg2}: {arg3}"
 msgstr "Passo {arg1}, você colocou em {arg2}: {arg3}"
 
-#. Accessible name of the button that opens the learner's buddy, after two misses on the same idea. The argument is the buddy's name.
+#. Accessible name of the button that opens the learner's buddy, once they look stuck on a lesson screen. The argument is the buddy's name.
 msgctxt "wtgx15"
 msgid "Ask {arg1}. {arg2} can explain this another way."
 msgstr "Pergunte para {arg1}. {arg2} pode explicar isso de outro jeito."

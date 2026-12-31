@@ -106,6 +106,10 @@ final class LessonPlayerStore {
       if let offer = askingOffer, offer.stepId != state?.currentStep?.id {
         askingOffer = nil
       }
+      if state?.currentStep?.id != oldValue?.currentStep?.id {
+        helpSeen = false
+        isPaused = false
+      }
     }
   }
   private(set) var soundsEnabled = true
@@ -159,8 +163,11 @@ final class LessonPlayerStore {
   /// screen's next round starts it folded.
   var openRecap: String?
   private(set) var explaining: String?
-  private var askAfterExplain: String??
-  private(set) var struggleSeen: String?
+  private var asksAfterExplain = false
+  /// On this visit to the screen: the learner opened the buddy, which has nothing left to offer.
+  private var helpSeen = false
+  /// On this visit to the screen: they've touched nothing for long past its reading time.
+  var isPaused = false
   /// Any touch or scroll on the screen: a learner who touches it isn't stuck.
   var touches = 0
   var isAsking = false
@@ -342,10 +349,7 @@ final class LessonPlayerStore {
   }
 
   func ask(suggestionId: String? = nil) {
-    if state?.struggleOffer != nil {
-      struggleSeen = state?.currentStep?.id
-    }
-
+    helpSeen = true
     askingOffer = lesson?.tutorSuggestions.first { $0.id.rawValue == suggestionId }.map {
       LessonTutorOffer(suggestion: $0, stepId: state?.currentStep?.id)
     }
@@ -906,6 +910,7 @@ final class LessonPlayerStore {
     let player = DrawnPlayer(step, isPast: state?.hasPlayed(step.id) == true, book: drawing.book)
     player?.touched = { [weak self] in self?.act() }
     player?.finished = { [weak self] in self?.played(step) }
+    player?.missed = { [weak self] in self?.state?.missTry(step.id) }
     drawnPlayers[step.id] = player
     return player
   }
@@ -1288,20 +1293,19 @@ final class LessonPlayerStore {
   }
 
   func askFromExplain() {
-    let suggestion = showsStruggleOffer ? "simpler" : nil
     explaining = nil
 
     if isSpread {
-      ask(suggestionId: suggestion)
+      ask()
     } else {
-      askAfterExplain = .some(suggestion)
+      asksAfterExplain = true
     }
   }
 
   func explainSheetClosed() {
-    guard let suggestion = askAfterExplain else { return }
-    askAfterExplain = nil
-    ask(suggestionId: suggestion)
+    guard asksAfterExplain else { return }
+    asksAfterExplain = false
+    ask()
   }
 
   func setSoundsEnabled(_ enabled: Bool, in request: VisitRequest<Bool>) {
@@ -1383,9 +1387,10 @@ final class LessonPlayerStore {
     works.removeAll()
   }
 
-  var showsStruggleOffer: Bool {
-    guard let state, state.struggleOffer != nil else { return false }
-    return struggleSeen != state.currentStep?.id
+  /// The learner looks stuck on the screen in view and hasn't opened the buddy there.
+  var offersHelp: Bool {
+    guard let state, !helpSeen else { return false }
+    return state.isStruggling || (isPaused && state.quickCheck == nil)
   }
 
   private func savePlace() {
