@@ -78,9 +78,9 @@ async function Bill({ params, searchParams }: Props) {
   return (
     <div className="flex flex-col gap-10">
       {closedAt && (
-        <div className="flex flex-col items-start gap-5">
-          <p className="text-title text-balance">{t("This company is closed")}</p>
-          <OpenAgainButton company={company} />
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <p className="font-medium">{t("This company is closed")}</p>
+          <OpenAgainButton company={company} size="lg" />
         </div>
       )}
       <PlanNotice company={company} currency={currency} plan={plan} />
