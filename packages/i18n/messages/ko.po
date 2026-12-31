@@ -1071,11 +1071,6 @@ msgctxt "Kd5yQk"
 msgid "Then: {arg1}"
 msgstr "다음: {arg1}"
 
-#. How many handwritten lines the typed answer would take, of the question's limit, such as "about 23 of 30 lines".
-msgctxt "KiVjR7"
-msgid "{count, plural, one {about {arg1} of {arg2} line} other {about {arg1} of {arg2} lines}}"
-msgstr "{count, plural, other {약 {arg1}/{arg2}줄}}"
-
 #. What screen readers say for a row's Try again, naming its chapter.
 msgctxt "KmaECb"
 msgid "Try the mind map of {arg1} again"
@@ -1742,11 +1737,6 @@ msgctxt "Xq36y9"
 msgid "Zoonk saves the mind maps you choose to your photos."
 msgstr "선택한 마인드맵을 사진에 저장해요."
 
-#. The approximate line count of a written answer past its limit at a typical handwriting size; it's still graded in full, since small handwriting could fit it.
-msgctxt "Xq4oOc"
-msgid "{count, plural, one {about {arg1} of {arg2} line · may not fit on paper} other {about {arg1} of {arg2} lines · may not fit on paper}}"
-msgstr "{count, plural, other {약 {arg1}/{arg2}줄 · 종이에 다 들어가지 않을 수 있어요}}"
-
 #. Spoken label of the toolbar button shown when the learner's goals didn't load
 msgctxt "XwHqEc"
 msgid "Your goals didn’t load. Try again"
@@ -2331,11 +2321,6 @@ msgctxt "h81X5N"
 msgid "{arg1} with {count, plural, one {{arg2} place} other {{arg2} places}} to explore: {arg3}."
 msgstr "{arg1}, 둘러볼 장소 {count, plural, other {{arg2}곳}}: {arg3}."
 
-#. The approximate line count of a written answer so far past its limit that no handwriting would fit it; the exam's graders won't read its end.
-msgctxt "hQgTIk"
-msgid "{count, plural, one {about {arg1} of {arg2} line · the end won’t be read} other {about {arg1} of {arg2} lines · the end won’t be read}}"
-msgstr "{count, plural, other {약 {arg1}/{arg2}줄 · 끝부분은 읽지 않아요}}"
-
 #. Learn failed to load
 msgctxt "hZQV4m"
 msgid "Learn didn’t load"
@@ -2783,11 +2768,6 @@ msgstr "녹음을 누르고 마이크 사용을 허용해 주세요."
 msgctxt "u9IKd8"
 msgid "Ask {arg1} about this task"
 msgstr "{arg1}님에게 이 과제에 대해 질문하기"
-
-#. An empty answer field's line count, against the question's limit.
-msgctxt "uFGOyt"
-msgid "{count, plural, one {0 of # line} other {0 of # lines}}"
-msgstr "{count, plural, other {0/#줄}}"
 
 msgctxt "uHpakq"
 msgid "Review done"

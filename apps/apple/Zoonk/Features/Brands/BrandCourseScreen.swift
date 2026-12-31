@@ -80,7 +80,6 @@ private struct BrandCoursePage: View {
         }
       }
     }
-    .lonePage()
     .bottomBar(note: start.courseNote) {
       if start.error?.needsAccount == true {
         LogInButton()
@@ -92,5 +91,6 @@ private struct BrandCoursePage: View {
         title: Text(
           "Start", tableName: "Brands", comment: "[start-button] Starts a course from its page."))
     }
+    .lonePage()
   }
 }

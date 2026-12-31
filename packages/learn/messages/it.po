@@ -3814,7 +3814,7 @@ msgstr "Non è ancora salvato. Rimane su questo dispositivo."
 
 #: src/essay/essay-word-count.tsx
 #: src/skill-test/skill-test-writing.tsx
-#: src/writing/writing-editor.tsx
+#: src/writing/use-writing-length.ts
 msgctxt "-8LNI4"
 msgid "{count, plural, one {# word} other {# words}}"
 msgstr "{count, plural, one {# parola} other {# parole}}"
@@ -12817,6 +12817,7 @@ msgstr "Scrivi"
 
 #. Beside “Write”, before a test: how long the text has to be.
 #: src/skill-test/skill-test-start.tsx
+#: src/writing/use-writing-length.ts
 msgctxt "s95Pa5"
 msgid "At least {count, plural, one {# word} other {# words}}"
 msgstr "Almeno {count, plural, one {# parola} other {# parole}}"
@@ -13617,6 +13618,51 @@ msgctxt "1OFkqD"
 msgid "<big>{score}</big> of {max}"
 msgstr "<big>{score}</big> su {max}"
 
+#: src/writing/use-writing-length.ts
+msgctxt "9rSpr-"
+msgid "{lines} lines"
+msgstr "{lines} righe"
+
+#: src/writing/use-writing-length.ts
+msgctxt "RoJKwJ"
+msgid "{words} words"
+msgstr "{words} parole"
+
+#: src/writing/use-writing-length.ts
+msgctxt "U413N1"
+msgid "{lines, plural, one {Up to # line} other {Up to # lines}}"
+msgstr "{lines, plural, one {Fino a # riga} other {Fino a # righe}}"
+
+#: src/writing/use-writing-length.ts
+msgctxt "i9I8kJ"
+msgid "{words, plural, one {Up to # word} other {Up to # words}}"
+msgstr "{words, plural, one {Fino a # parola} other {Fino a # parole}}"
+
+#: src/writing/use-writing-length.ts
+msgctxt "iqA2SS"
+msgid "At least {count, plural, one {# line} other {# lines}}"
+msgstr "Almeno {count, plural, one {# riga} other {# righe}}"
+
+#: src/writing/use-writing-length.ts
+msgctxt "gPyDLV"
+msgid "{count, plural, one {about # line} other {about # lines}}"
+msgstr "{count, plural, one {circa # riga} other {circa # righe}}"
+
+#: src/writing/use-writing-length.ts
+msgctxt "DrJEx1"
+msgid "{used} of {words} words"
+msgstr "{used} di {words} parole"
+
+#: src/writing/use-writing-length.ts
+msgctxt "a2NxUG"
+msgid "0 of {lines} lines"
+msgstr "0 righe su {lines}"
+
+#: src/writing/use-writing-length.ts
+msgctxt "sKcJTn"
+msgid "about {used} of {lines} lines"
+msgstr "circa {used} di {lines} righe"
+
 #. Under a written test where one question waits for an exam choice the learner hasn't made. {task} is the question, such as "The 60-line question"; {groups} names the choices.
 #: src/writing/writing-choice.tsx
 msgctxt "roeX78"
@@ -13641,17 +13687,6 @@ msgstr "Scegli {groups}"
 msgctxt "kgOBET"
 msgid "Question"
 msgstr "Domanda"
-
-#: src/writing/writing-closing-rows.tsx
-msgctxt "gPyDLV"
-msgid "{count, plural, one {about # line} other {about # lines}}"
-msgstr "{count, plural, one {circa # riga} other {circa # righe}}"
-
-#: src/writing/writing-closing-rows.tsx
-#: src/writing/writing-editor.tsx
-msgctxt "sKcJTn"
-msgid "about {used} of {lines} lines"
-msgstr "circa {used} di {lines} righe"
 
 #: src/writing/writing-closing-rows.tsx
 msgctxt "HMhKqo"
@@ -13717,11 +13752,6 @@ msgstr "Migliore della versione precedente"
 msgctxt "1w1sUa"
 msgid "For full marks"
 msgstr "Per il punteggio pieno"
-
-#: src/writing/writing-editor.tsx
-msgctxt "a2NxUG"
-msgid "0 of {lines} lines"
-msgstr "0 righe su {lines}"
 
 #. The approximate line count of a written answer so far past its limit that no handwriting would fit it; the exam's graders won't read its end.
 #: src/writing/writing-editor.tsx
@@ -13826,11 +13856,6 @@ msgstr "Torna domani: per oggi non ci sono altre valutazioni"
 msgctxt "cvptXL"
 msgid "Back on {date}: no more grading today"
 msgstr "Torna il {date}: per oggi non ci sono altre valutazioni"
-
-#: src/writing/writing-question.tsx
-msgctxt "U413N1"
-msgid "{lines, plural, one {Up to # line} other {Up to # lines}}"
-msgstr "{lines, plural, one {Fino a # riga} other {Fino a # righe}}"
 
 #: src/writing/writing-question.tsx
 msgctxt "wHT3hs"

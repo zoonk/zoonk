@@ -19,7 +19,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -48,10 +47,9 @@ internal fun writingFacts(
     pacing: WritingPacing?,
 ): List<String> {
     val locale = currentLocale()
-    val lines = writing.lines?.toInt()
     val time = pacing?.let { formatMinutes(it.minutes.toInt(), locale) }
     return listOfNotNull(
-        lines?.let { pluralStringResource(R.plurals.essay_up_to_lines, it, it) },
+        writing.askedLength?.let { writingLengthFact(it) },
         writing.points?.let { stringResource(R.string.essay_points, formatPoints(it, locale)) },
         time?.let { if (pacing.source == WritingPacing.Source.OFFICIAL) it else stringResource(R.string.essay_about_time, it) },
     )

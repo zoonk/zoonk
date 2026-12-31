@@ -213,6 +213,7 @@ test.describe("Essays API", () => {
         status: "active",
         writing: {
           ...prompt,
+          answerLength: { max: TASK.lines, min: null, unit: "lines" },
           charactersPerLine: WRITING_CHARACTERS_PER_LINE,
           maxCharactersPerLine: WRITING_MAX_CHARACTERS_PER_LINE,
         },

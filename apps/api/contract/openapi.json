@@ -46554,6 +46554,9 @@
             "type": "string",
             "minLength": 1
           },
+          "answerLength": {
+            "$ref": "#/components/schemas/WritingLength"
+          },
           "charactersPerLine": {
             "type": "integer",
             "minimum": 0,
@@ -46599,8 +46602,43 @@
           "points",
           "taskKey",
           "title",
+          "answerLength",
           "charactersPerLine",
           "maxCharactersPerLine"
+        ]
+      },
+      "WritingLength": {
+        "nullable": true,
+        "description": "How long the exam asks the answer to be; null when it doesn't say",
+        "type": "object",
+        "properties": {
+          "max": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
+          "min": {
+            "nullable": true,
+            "description": "The fewest the exam asks for, or the fewest it doesn't give a zero",
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "lines",
+              "words"
+            ]
+          }
+        },
+        "required": [
+          "max",
+          "min",
+          "unit"
         ]
       },
       "WritingTask": {
@@ -111436,6 +111474,9 @@
             "type": "string",
             "minLength": 1
           },
+          "answerLength": {
+            "$ref": "#/components/schemas/WritingLengthOutput"
+          },
           "charactersPerLine": {
             "type": "integer",
             "minimum": 0,
@@ -111482,8 +111523,44 @@
           "points",
           "taskKey",
           "title",
+          "answerLength",
           "charactersPerLine",
           "maxCharactersPerLine"
+        ],
+        "additionalProperties": false
+      },
+      "WritingLengthOutput": {
+        "nullable": true,
+        "description": "How long the exam asks the answer to be; null when it doesn't say",
+        "type": "object",
+        "properties": {
+          "max": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
+          "min": {
+            "nullable": true,
+            "description": "The fewest the exam asks for, or the fewest it doesn't give a zero",
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "lines",
+              "words"
+            ]
+          }
+        },
+        "required": [
+          "max",
+          "min",
+          "unit"
         ],
         "additionalProperties": false
       },

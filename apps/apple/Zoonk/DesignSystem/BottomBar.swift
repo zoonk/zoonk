@@ -1,13 +1,16 @@
 import SwiftUI
-import UIKit
 
 extension View {
   /// In a sheet (`zoonkSheet()`) the bar is the sheet's footer: on a phone its buttons stack with
-  /// the main one on top (`BarLines`).
+  /// the main one on top (`BarLines`). `inTaskColumn`: under a page of `taskWidth()`, a wide bar's
+  /// buttons end where the page does, as a question's do, rather than at the window's corner.
   func bottomBar<Actions: View>(
-    note: BarNote? = nil, band: BarBand? = nil, @ViewBuilder _ actions: () -> Actions
+    note: BarNote? = nil, band: BarBand? = nil, inTaskColumn: Bool = false,
+    @ViewBuilder _ actions: () -> Actions
   ) -> some View {
-    modifier(BottomBarPlacement(shownNote: note, band: band, actions: actions()))
+    modifier(
+      BottomBarPlacement(
+        shownNote: note, band: band, inTaskColumn: inTaskColumn, actions: actions()))
   }
 }
 
@@ -183,6 +186,7 @@ private struct BandArrival: ViewModifier {
 private struct BottomBarPlacement<Actions: View>: ViewModifier {
   let shownNote: BarNote?
   let band: BarBand?
+  let inTaskColumn: Bool
   let actions: Actions
 
   @Environment(\.isInSheet) private var isInSheet
@@ -194,6 +198,8 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
   @State private var paneHasMoreBelow = false
 
   private var column: ColumnMargins? { columns.count == 1 ? columns.first : nil }
+
+  private var spansWideBar: Bool { isWide && !inTaskColumn }
 
   private var note: BarNote? { keepsOnlyMain && band == nil ? nil : shownNote }
 
@@ -209,7 +215,8 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
   func body(content: Content) -> some View {
     content
       .barNote(note, inBar: noteIsInBar, hairline: hasHairline) {
-        $0.barNoteLines(isWide: isWide).barColumn(column, isTask: isTask, spansWideBar: isWide)
+        $0.barNoteLines(isWide: isWide).barColumn(
+          column, isTask: isTask, spansWideBar: spansWideBar)
       }
       .onPreferenceChange(ColumnMarginsKey.self) { columns = $0 }
       .bottomSafeAreaBar {
@@ -219,7 +226,7 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
             VStack(spacing: 0) {
               if noteIsInBar, let note {
                 note.barNoteLines(isWide: isWide)
-                  .barColumn(column, isTask: isTask, spansWideBar: isWide)
+                  .barColumn(column, isTask: isTask, spansWideBar: spansWideBar)
                   .cappedBarNote()
                   .barNoteBackdrop(overVerdict: band != nil, hairline: hasHairline)
                   .background {
@@ -264,7 +271,7 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
       .environment(\.mainActionFillsRow, !isWide)
       .environment(\.mainActionMinWidth, isWide ? WideBar.mainActionMinWidth : nil)
       .frame(maxWidth: .infinity)
-      .barColumn(column, isTask: isTask, spansWideBar: isWide)
+      .barColumn(column, isTask: isTask, spansWideBar: spansWideBar)
       .padding(.top, pageMargin)
       .barFootRoom()
     }
@@ -636,21 +643,26 @@ extension View {
     -> some View
   {
     if let column {
-      listMarginsPadding()
+      listRowEdges()
         .padding(.leading, column.leading)
         .padding(.trailing, column.trailing)
     } else if isTask, spansWideBar {
       scenePadding(.horizontal)
     } else if isTask {
-      frame(maxWidth: 680)
-        .frame(maxWidth: .infinity)
-        .scenePadding(.horizontal)
+      taskWidth()
     } else {
       // A page without a list, such as an empty state, keeps the page's column, where its list
       // would end.
-      listMarginsPadding()
+      listRowEdges()
         .pageColumnFrame()
     }
+  }
+
+  /// The sides of `taskColumn()` alone, for a page that fills the height left between its bars.
+  func taskWidth() -> some View {
+    frame(maxWidth: 680)
+      .frame(maxWidth: .infinity)
+      .scenePadding(.horizontal)
   }
 
   /// Main's task column: at most 680pt wide, centered on the screen, inside the scene's margins.
@@ -658,72 +670,5 @@ extension View {
     frame(maxWidth: 680, alignment: alignment)
       .frame(maxWidth: .infinity)
       .modifier(QuestionPageInsets())
-  }
-}
-
-extension View {
-  /// Its sides on the margins a list lays its rows in, where a bar's buttons start and end: words
-  /// outside a list, such as a sheet's, line up with the bar under them.
-  func listMarginsPadding() -> some View {
-    modifier(ListMarginsPadding())
-  }
-}
-
-private struct ListMarginsPadding: ViewModifier {
-  @Environment(\.listRowGutter) private var rowGutter
-  @Environment(\.listRowMargin) private var rowMargin
-  @State private var margins: NSDirectionalEdgeInsets?
-
-  func body(content: Content) -> some View {
-    // The system asks for no margin beside iPhone Duo's side bar, where rows still keep theirs.
-    content
-      .padding(.leading, rowMargin ?? max(margins?.leading ?? 0, rowGutter))
-      .padding(.trailing, rowMargin ?? max(margins?.trailing ?? 0, rowGutter))
-      .background {
-        if rowMargin == nil {
-          ListMarginsReader { margins = $0 }
-        }
-      }
-  }
-}
-
-/// The system's least margins for a screen's content, the ones a list lays its rows in, read from
-/// the controller that holds the bar as they change with the width.
-private struct ListMarginsReader: UIViewRepresentable {
-  let report: (NSDirectionalEdgeInsets) -> Void
-
-  func makeUIView(context: Context) -> MarginsView {
-    let view = MarginsView()
-    view.report = report
-    view.isUserInteractionEnabled = false
-    return view
-  }
-
-  func updateUIView(_ view: MarginsView, context: Context) {
-    view.report = report
-  }
-
-  final class MarginsView: UIView {
-    var report: ((NSDirectionalEdgeInsets) -> Void)?
-    private var reported: NSDirectionalEdgeInsets?
-
-    override func layoutSubviews() {
-      super.layoutSubviews()
-
-      // The controller that holds the bar, such as a sheet's, whose margins can be narrower than the
-      // window's.
-      var responder: UIResponder? = self
-      while let next = responder, !(next is UIViewController) { responder = next.next }
-
-      guard
-        let margins = (responder as? UIViewController ?? window?.rootViewController)?
-          .systemMinimumLayoutMargins,
-        margins != reported
-      else { return }
-
-      reported = margins
-      // Reported after layout, so a margin change lays the bar out once more, not within this pass.
-      DispatchQueue.main.async { [report] in report?(margins) }
-    }
   }
 }

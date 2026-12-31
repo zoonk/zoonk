@@ -166,7 +166,7 @@ type Mock = NonNullable<Extraction["mock"]>;
 type Scale = NonNullable<Mock["scoring"]["scale"]>;
 type Section = Mock["sections"][number];
 type Task = Section["tasks"][number];
-type WrittenFields = "handwritten" | "lines" | "officialIdentifier" | "points";
+type WrittenFields = Exclude<keyof Task, "count" | "description" | "passages" | "plays">;
 
 export type BlueprintExtraction = Omit<Extraction, "mock"> & {
   mock:
