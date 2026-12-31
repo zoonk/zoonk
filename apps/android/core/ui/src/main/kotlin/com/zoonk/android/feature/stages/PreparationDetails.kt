@@ -68,10 +68,13 @@ fun PreparationDetails(
     val forExam = standing is Standing.Preparation
     val lead = if (forExam) leadScore(preparation, subjects) else null
     val locale = currentLocale()
-    when {
-        lead != null -> ExamScore(lead, preparation.writtenProjection, subjects, onOpenSubject)
-        standing is Standing.Progress -> ShareReadout(standing.share, formatProgressShare(standing.share, locale))
-        else -> ShareReadout(preparation.value, formatPercent(preparation.value, locale))
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        when {
+            lead != null -> LeadScore(lead)
+            standing is Standing.Progress -> ShareReadout(standing.share, formatProgressShare(standing.share, locale))
+            else -> ShareReadout(preparation.value, formatPercent(preparation.value, locale))
+        }
+        if (forExam) WrittenRows(lead, preparation.writtenProjection, subjects, onOpenSubject)
     }
     next?.let { NextStopRow(it, onOpenLearn) }
     QuietDisclosure(stringResource(R.string.plan_how_calculated)) {

@@ -7,7 +7,7 @@ import { useExtracted } from "next-intl";
 import { QuietDisclosure } from "../_components/quiet-disclosure";
 import { useFormatProgressShare, useFormatShare } from "../_utils/percent";
 import { type SyllabusSectionView } from "../syllabus/syllabus-section-view";
-import { ExamScore } from "./exam-score";
+import { LeadScore, WrittenRows } from "./exam-score";
 import { useLeadScore } from "./lead-score";
 import { NextStopRow } from "./next-stop-row";
 import { getPlanTopics } from "./study-counts";
@@ -131,16 +131,19 @@ export function ExamPreparationDetails({
 
   return (
     <NumberDetails next={next} notes={[source, note]} parts={parts}>
-      {lead ? (
-        <ExamScore
+      <div className="flex flex-col gap-3">
+        {lead ? (
+          <LeadScore part={lead} />
+        ) : (
+          <ShareReadout share={preparation.value} value={formatShare(preparation.value)} />
+        )}
+        <WrittenRows
           lead={lead}
           projection={preparation.writtenProjection}
           subjectHref={subjectHref}
           subjects={subjects}
         />
-      ) : (
-        <ShareReadout share={preparation.value} value={formatShare(preparation.value)} />
-      )}
+      </div>
     </NumberDetails>
   );
 }

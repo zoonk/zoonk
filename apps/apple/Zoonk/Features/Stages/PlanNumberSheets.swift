@@ -18,14 +18,24 @@ struct PlanStandingSheet: View {
     let lead = completed == nil ? preparation?.leadScore(subjects: subjects) : nil
 
     DetailsSheet(title: title) {
-      if let completed {
-        ShareReadout(share: completed.share, text: goalProgressPercent(completed.share))
-      } else if let lead {
-        ExamScoreSection(
-          lead: lead, projection: preparation?.writtenProjection, subjects: subjects,
-          openSubject: { leave(.route(.subject(subjectKey: $0))) })
-      } else if let preparation {
-        ShareReadout(share: preparation.value, text: preparation.value.formatted(.share()))
+      Section {
+        Group {
+          if let completed {
+            ShareReadout(share: completed.share, text: goalProgressPercent(completed.share))
+          } else if let lead {
+            LeadScore(part: lead)
+          } else if let preparation {
+            ShareReadout(share: preparation.value, text: preparation.value.formatted(.share()))
+          }
+        }
+        // Its bar already closes it: a rule right under would be a second line.
+        .listRowSeparator(.hidden, edges: .bottom)
+
+        if completed == nil {
+          WrittenRows(
+            lead: lead, projection: preparation?.writtenProjection, subjects: subjects,
+            openSubject: { leave(.route(.subject(subjectKey: $0))) })
+        }
       }
 
       if let next {
@@ -119,15 +129,13 @@ private struct ShareReadout: View {
   let text: String
 
   var body: some View {
-    Section {
-      VStack(alignment: .leading, spacing: 8) {
-        BigQuantity(text, style: .momentReadout)
+    VStack(alignment: .leading, spacing: 8) {
+      BigQuantity(text, style: .momentReadout)
 
-        Meter(value: share, fill: .success).accessibilityHidden(true)
-      }
-      .padding(.vertical, 4)
-      .accessibilityElement(children: .combine)
+      Meter(value: share, fill: .success).accessibilityHidden(true)
     }
+    .padding(.vertical, 4)
+    .accessibilityElement(children: .combine)
   }
 }
 

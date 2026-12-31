@@ -123,37 +123,31 @@ extension GoalStanding.Preparation {
   }
 }
 
-/// The likely score, and under it the written tests that aren't the big number itself (main's
-/// `ExamScore`).
-struct ExamScoreSection: View {
-  let lead: ScorePart
+/// The exam's written tests, but for the one the big number already is (main's `WrittenRows`).
+struct WrittenRows: View {
+  let lead: ScorePart?
   let projection: WrittenProjection?
   let subjects: [SyllabusSubject]
   let openSubject: (_ key: String) -> Void
 
   var body: some View {
-    let written = projection?.parts.filter { $0 != lead.written } ?? []
+    let written = projection?.parts.filter { $0 != lead?.written } ?? []
 
-    Section {
-      // Its bar already closes it: a rule right under would be a second line.
-      LeadScore(part: lead).listRowSeparator(.hidden, edges: .bottom)
-
-      ForEach(written, id: \.name) { part in
-        if let subject = subjects.subject(of: part) {
-          Button {
-            openSubject(subject.key)
-          } label: {
-            WrittenRow(name: subject.shortName, part: part).disclosureChevron()
-          }
-        } else {
-          WrittenRow(name: part.name, part: part)
+    ForEach(written, id: \.name) { part in
+      if let subject = subjects.subject(of: part) {
+        Button {
+          openSubject(subject.key)
+        } label: {
+          WrittenRow(name: subject.shortName, part: part).disclosureChevron()
         }
+      } else {
+        WrittenRow(name: part.name, part: part)
       }
     }
   }
 }
 
-private struct LeadScore: View {
+struct LeadScore: View {
   let part: ScorePart
 
   var body: some View {

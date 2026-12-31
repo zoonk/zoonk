@@ -32,7 +32,7 @@ function getScaleEnd({ max, scale }: Pick<ScorePart, "max" | "scale">): number |
   return scale === "percent" && max === null ? PERCENT : max;
 }
 
-function LeadScore({ part }: { part: ScorePart }) {
+export function LeadScore({ part }: { part: ScorePart }) {
   const scoreText = useScoreText();
   const { decimals, max, name, range, written } = part;
   const end = getScaleEnd(part);
@@ -100,29 +100,29 @@ function WrittenRow({
   );
 }
 
-export function ExamScore({
+/** The exam's written tests, but for the one the big number already is. */
+export function WrittenRows({
   lead,
   projection,
   subjectHref,
   subjects,
 }: {
-  lead: ScorePart;
+  lead: ScorePart | null;
   projection: Preparation["writtenProjection"];
   subjectHref: (key: string) => string;
   subjects: Subjects;
 }) {
-  const written = projection?.parts.filter((part) => part !== lead.written) ?? [];
+  const written = projection?.parts.filter((part) => part !== lead?.written) ?? [];
+
+  if (written.length === 0) {
+    return null;
+  }
 
   return (
-    <div className="flex flex-col gap-3" data-slot="exam-score">
-      <LeadScore part={lead} />
-      {written.length > 0 && (
-        <ListGroup>
-          {written.map((part) => (
-            <WrittenRow key={part.name} part={part} subjectHref={subjectHref} subjects={subjects} />
-          ))}
-        </ListGroup>
-      )}
-    </div>
+    <ListGroup>
+      {written.map((part) => (
+        <WrittenRow key={part.name} part={part} subjectHref={subjectHref} subjects={subjects} />
+      ))}
+    </ListGroup>
   );
 }

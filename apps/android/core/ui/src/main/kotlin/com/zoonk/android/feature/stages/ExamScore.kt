@@ -110,31 +110,27 @@ private fun partName(
     subjects: List<PathSyllabusSubject>,
 ) = subjectOf(part, subjects)?.shortName ?: part.name
 
-/** The likely score, and under it the written tests that aren't the big number itself (main's `ExamScore`). */
+/** The exam's written tests, but for the one the big number already is (main's `WrittenRows`). */
 @Composable
-internal fun ExamScore(
-    lead: ScorePart,
+internal fun WrittenRows(
+    lead: ScorePart?,
     projection: WrittenProjection?,
     subjects: List<PathSyllabusSubject>,
     onOpenSubject: (key: String) -> Unit,
 ) {
-    val written = projection?.parts.orEmpty().filter { it !== lead.written }
+    val written = projection?.parts.orEmpty().filter { it !== lead?.written }
+    if (written.isEmpty()) return
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        LeadScore(lead)
-        if (written.isNotEmpty()) {
-            Column(Modifier.bleed(LIST_ITEM_INSET)) {
-                written.forEachIndexed { index, part ->
-                    if (index > 0) ListDivider()
-                    WrittenRow(part, partName(part, subjects), subjectOf(part, subjects)?.let { { onOpenSubject(it.key) } })
-                }
-            }
+    Column(Modifier.bleed(LIST_ITEM_INSET)) {
+        written.forEachIndexed { index, part ->
+            if (index > 0) ListDivider()
+            WrittenRow(part, partName(part, subjects), subjectOf(part, subjects)?.let { { onOpenSubject(it.key) } })
         }
     }
 }
 
 @Composable
-private fun LeadScore(part: ScorePart) {
+internal fun LeadScore(part: ScorePart) {
     val range = part.range
     val max = part.max
     Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(8.dp)) {
