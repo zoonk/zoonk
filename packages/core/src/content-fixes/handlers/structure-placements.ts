@@ -10,6 +10,7 @@ import { placeChapterLessonsInTransaction } from "../../library/lessons/place-ch
 import { stopReplacingLessons } from "../../plans/_utils/stop-replacing-lessons";
 import { collectionHandler, collectionIds, sharedProblem } from "./collection-handler";
 import { idSchema } from "./fix-handler";
+import { chapterLessonsProblem } from "./page-outline";
 
 const rules =
   "Every child exists, is public with no owner, belongs to the same company or to the library as its container, and shares the language and target language; positions come from the order. No identity, address or learner history changes. Plans refresh at the next planning write.";
@@ -189,6 +190,19 @@ export const chapterLessons = collectionHandler({
         },
       }));
 
+    const { organizationId } = row ?? {};
+
+    const pageProblem =
+      row && organizationId
+        ? await chapterLessonsProblem(db, {
+            after,
+            before: row.lessons.map((lesson) => lesson.lessonId),
+            chapterId: id,
+            language: row.language,
+            organizationId,
+          })
+        : null;
+
     return (
       row && {
         before: row.lessons.map((lesson) => lesson.lessonId),
@@ -198,7 +212,11 @@ export const chapterLessons = collectionHandler({
         problem: orphan
           ? `Lesson ${orphan.id} still teaches skills and has no other chapter. Use Lesson.setSkills before removing it.`
           : (sharedProblem(row, lessons, after, scope) ??
-            organizationProblem(row.organizationId, lessons)),
+            organizationProblem(row.organizationId, lessons) ??
+            pageProblem ??
+            (!organizationId && after.length === 0
+              ? "A chapter keeps at least one lesson."
+              : undefined)),
         roots: {
           chapterIds: [id],
           lessonIds: [...new Set([...after, ...row.lessons.map((lesson) => lesson.lessonId)])],
@@ -209,8 +227,8 @@ export const chapterLessons = collectionHandler({
   },
   model: "Chapter",
   op: "setLessons",
-  rules: `setLessons: [lessonId, …], the chapter's final lessons in order. ${rules} A chapter keeps at least one lesson. A move adds the lesson to its new chapter before proposing its removal. A lesson leaving its home chapter keeps its address.`,
-  schema: collectionIds.min(1),
+  rules: `setLessons: [lessonId, …], the chapter's final lessons in order. ${rules} A chapter keeps at least one lesson, except one of a course on a company's page. A move adds the lesson to its new chapter before proposing its removal. A lesson leaving its home chapter keeps its address.`,
+  schema: collectionIds,
   table: "library_chapters",
   write: (tx, id, value) =>
     writeChapterLessons(tx, { chapterId: id, lessonIds: collectionIds.parse(value) }),

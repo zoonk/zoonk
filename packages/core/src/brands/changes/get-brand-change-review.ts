@@ -115,13 +115,19 @@ function listNewLessons(change: StoredChange): { isWritten: boolean }[] {
     return [];
   }
 
+  // Our AI never writes one for the page by itself, so it costs nothing until someone asks.
+  const isPage =
+    change.model === "Course"
+      ? change.row.kind !== undefined
+      : (change.model === "Chapter" || change.model === "Lesson") && change.row.isPage === true;
+
   const rows =
     (change.model === "Course" && change.row.chapters.flatMap(({ lessons }) => lessons)) ||
     (change.model === "Chapter" && change.row.lessons) ||
     (change.model === "Lesson" && [change.row]) ||
     [];
 
-  return rows.map(({ written }) => ({ isWritten: Boolean(written) }));
+  return rows.map(({ written }) => ({ isWritten: isPage || Boolean(written) }));
 }
 
 function priceNewLessons(

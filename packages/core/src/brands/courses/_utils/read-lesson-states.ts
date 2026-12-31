@@ -6,7 +6,14 @@ import { findDraftProblems } from "../../lesson-drafts/draft-problems";
 import { isSameDraft } from "../../lesson-drafts/merge-draft";
 import { type LessonState } from "../lesson-state";
 
-const UNWRITTEN: LessonState = { isEdited: false, problem: null, shots: 0, status: "unwritten" };
+export const UNWRITTEN: LessonState = {
+  isEdited: false,
+  problem: null,
+  savedAt: null,
+  shots: 0,
+  status: "unwritten",
+  title: null,
+};
 
 function toWritten(status: GenerationStatus, isOpen: boolean): LessonState {
   if (status === "completed") {
@@ -77,8 +84,10 @@ export async function readLessonStates(
         {
           isEdited: written.status === "live",
           problem: problem ? { code: problem.code, screenId: problem.screenId } : null,
+          savedAt: row.updatedAt.toISOString(),
           shots: countShots(draft),
           status: written.status === "live" ? "live" : "draft",
+          title: draft.title.trim() || null,
         },
       ];
     }),

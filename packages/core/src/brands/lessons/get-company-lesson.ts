@@ -4,6 +4,7 @@ import { siteTag } from "../../cache/tags";
 import { getLoadedPlayableLesson } from "../../lesson-player/get-playable-library-lesson";
 import {
   type CompanyCourse,
+  type CourseLesson,
   type CoverPicture,
   isCourse,
   listCourseLessons,
@@ -11,6 +12,7 @@ import {
 import { type PlacedCourse, findCompanyCourse, listPlacedCourses } from "./company-courses";
 import { type CompanyLesson, type NextCompanyLesson } from "./contract";
 
+type Found = NonNullable<Awaited<ReturnType<typeof findCompanyCourse>>>;
 type LessonAddress = Pick<NextCompanyLesson, "courseSlug" | "lessonSlug">;
 
 export type PageLesson = Omit<CompanyLesson, "brand"> & {
@@ -63,28 +65,35 @@ function findNext(courses: readonly PlacedCourse[], here: { courseId: string; le
   return after?.product.id === course.product.id ? open(after, null) : NOTHING_NEXT;
 }
 
-/** A translation has its original's lessons in their order, so one stands in the same place in each. */
-function toAddress(course: CompanyCourse, place: number): LessonAddress {
-  return {
-    courseSlug: course.slug,
-    lessonSlug: isCourse(course) ? (listCourseLessons(course)[place]?.slug ?? null) : null,
-  };
+/** Which lesson an address names, by its id in the main language, whatever language it's in. */
+function findOriginal(
+  { originals, versions }: Found,
+  { courseSlug, lessonSlug }: LessonAddress,
+): string | null {
+  const named = versions
+    .toSorted((one, other) => Number(other.slug === courseSlug) - Number(one.slug === courseSlug))
+    .flatMap((course) => listCourseLessons(course))
+    .find(({ slug }) => lessonSlug === null || slug === lessonSlug);
+
+  return (named && originals.get(named.id)) ?? null;
 }
 
-/** Where a lesson stands in its course, by its address in any language. */
-function findPlace(
-  versions: readonly CompanyCourse[],
-  { courseSlug, lessonSlug }: LessonAddress,
-): number {
-  if (lessonSlug === null) {
-    return 0;
-  }
+type Said = { address: LessonAddress; course: CompanyCourse; lesson: CourseLesson };
 
-  const places = versions
-    .toSorted((one, other) => Number(other.slug === courseSlug) - Number(one.slug === courseSlug))
-    .map((course) => listCourseLessons(course).findIndex(({ slug }) => slug === lessonSlug));
+/** The lesson as one language says it. Null where it isn't in that one yet. */
+function findIn(
+  course: CompanyCourse,
+  { originalId, originals }: { originalId: string; originals: Found["originals"] },
+): Said | null {
+  const lesson = listCourseLessons(course).find(({ id }) => originals.get(id) === originalId);
 
-  return places.find((place) => place !== -1) ?? -1;
+  return lesson
+    ? {
+        address: { courseSlug: course.slug, lessonSlug: isCourse(course) ? lesson.slug : null },
+        course,
+        lesson,
+      }
+    : null;
 }
 
 /**
@@ -117,23 +126,35 @@ export async function getCompanyLesson({
     return null;
   }
 
-  const { course, versions } = found;
-  const place = findPlace(versions, { courseSlug, lessonSlug });
-  const listed = listCourseLessons(course)[place];
-  const loaded = listed ? await getLoadedPlayableLesson(listed.id) : null;
+  const { course: asked, originals, versions } = found;
+  const originalId = findOriginal(found, { courseSlug, lessonSlug });
 
-  const address = toAddress(course, place);
+  if (!originalId) {
+    return null;
+  }
 
-  return listed && loaded?.result.status === "ready"
-    ? {
-        ...findNext(courses, { courseId: course.id, lessonId: listed.id }),
-        address,
-        addresses: Object.fromEntries(
-          versions.map((version) => [version.language, toAddress(version, place)]),
-        ),
-        course,
-        isHere: address.courseSlug === courseSlug && address.lessonSlug === lessonSlug,
-        lesson: loaded.result.lesson,
-      }
-    : null;
+  const all = versions.flatMap((version) => findIn(version, { originalId, originals }) ?? []);
+
+  // A lesson added since isn't in every language yet, and its address still opens it.
+  const said =
+    all.find(({ course }) => course.id === asked.id) ??
+    all.find(({ course }) => course.slug === courseSlug) ??
+    all[0];
+
+  const loaded = said && (await getLoadedPlayableLesson(said.lesson.id));
+
+  if (!said || loaded?.result.status !== "ready") {
+    return null;
+  }
+
+  const { address, course, lesson } = said;
+
+  return {
+    ...findNext(courses, { courseId: course.id, lessonId: lesson.id }),
+    address,
+    addresses: Object.fromEntries(all.map((each) => [each.course.language, each.address])),
+    course,
+    isHere: address.courseSlug === courseSlug && address.lessonSlug === lessonSlug,
+    lesson: loaded.result.lesson,
+  };
 }

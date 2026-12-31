@@ -427,7 +427,14 @@ export async function writeCompanyLessons({
 
     const outline = { ...written, description: title, outlineStatus: "completed" as const };
     const course = { ...outline, archivedAt: null, description: line?.in(language) ?? title };
-    const chapter = { ...outline, identityKey: chapterId, level: "beginner" as const };
+    const isMain = language === MAIN;
+
+    const chapter = {
+      ...outline,
+      identityKey: chapterId,
+      level: "beginner" as const,
+      originalId: isMain ? null : companyId(`page-chapter:${key}:${MAIN}`),
+    };
 
     await db
       .insert(tables.courses)
@@ -458,6 +465,7 @@ export async function writeCompanyLessons({
           identityKey: lessonId,
           level: "beginner" as const,
           normalizedTitle: normalizeString(lessonTitle),
+          originalId: isMain ? null : companyId(`page-lesson:${key}:${index}:${MAIN}`),
           slug: `${slug}-${index + 1}`,
           title: lessonTitle,
         };
@@ -489,12 +497,11 @@ export async function writeCompanyLessons({
       }),
     );
 
-    const place =
-      language === MAIN
-        ? { icon, kind, position, productId }
-        : { originalId: companyId(`page-course:${key}:${MAIN}`) };
+    const place = isMain
+      ? { icon, kind, productId }
+      : { originalId: companyId(`page-course:${key}:${MAIN}`) };
 
-    const listed = { ...place, hiddenAt: null, language };
+    const listed = { ...place, hiddenAt: null, language, position };
 
     await db
       .insert(tables.academyCourses)

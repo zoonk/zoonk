@@ -8,7 +8,9 @@ export async function findPageKind(
 ): Promise<AcademyCourseKind | null> {
   const place = await db.query.academyCourses.findFirst({
     columns: { kind: true },
-    where: { course },
+    // A lesson several courses have is what the first one made it.
+    orderBy: { courseId: "asc" },
+    where: { course: { ...course, archivedAt: { isNull: true } } },
     with: { original: { columns: { kind: true } } },
   });
 
