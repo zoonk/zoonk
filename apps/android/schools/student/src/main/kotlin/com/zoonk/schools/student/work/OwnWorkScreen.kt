@@ -220,9 +220,9 @@ internal fun showDue(
     today: LocalDate,
 ): String =
     if (day < today) {
-        stringResource(R.string.school_work_due, showPastDay(day, today, currentLocale()))
+        stringResource(R.string.school_class_due, showPastDay(day, today, currentLocale()))
     } else {
-        stringResource(R.string.school_work_by, showNearDay(day, today))
+        stringResource(R.string.school_class_by, showNearDay(day, today))
     }
 
 private fun String.withoutEnd(): String = trim().trimEnd('.', '!', ':', ';', ',', '…')

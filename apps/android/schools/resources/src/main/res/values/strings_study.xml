@@ -88,8 +88,6 @@
     <string name="school_test_offline">No connection. Your answers are safe here until it’s back.</string>
     <!-- %1$s is the test's title. Its time had ended when the answer arrived. -->
     <string name="school_test_not_saved">An answer in %1$s couldn’t be saved.</string>
-    <string name="school_work_by">By %1$s</string>
-    <string name="school_work_due">Due %1$s</string>
     <!-- Gives finished work to the teacher. -->
     <string name="school_work_hand_in">Hand it in</string>
     <!-- Takes back something already handed in, to change it. -->
