@@ -129,10 +129,10 @@
     <string name="stats_belt_at">%1$s at %2$s BP</string>
     <!-- Under the big number on the Energy page, such as “72%”: what the number measures. A label, never a question: it grows as the learner studies often and shrinks slowly when they stop. -->
     <string name="stats_energy_meaning">How strong your study habit is</string>
-    <!-- A total under the Energy page's calendar, after a small full battery, with its number drawn large: on how many days ever the learner's Energy was at 100%, such as “Full on 3 days”. -->
-    <plurals name="stats_full_on_days">
-        <item quantity="one">Full on %1$s day</item>
-        <item quantity="other">Full on %1$s days</item>
+    <!-- A total under the Energy page's calendar, after a small full battery, with its number drawn large: on how many days ever the learner's Energy was at 100%, such as “3 days at full Energy”. Energy is this page's title, the battery, never Brain Power. Start with the number, and write no percent or other number. -->
+    <plurals name="stats_full_days">
+        <item quantity="one">%1$s day at full Energy</item>
+        <item quantity="other">%1$s days at full Energy</item>
     </plurals>
     <!-- Title over what raises and lowers Energy, on the Energy page. -->
     <string name="stats_how_it_works">How it works</string>

@@ -1189,11 +1189,11 @@ msgctxt "cVpmV7"
 msgid "Energy"
 msgstr "Énergie"
 
-#. A total under the Energy page's calendar, after a small full battery, with its number drawn large: on how many days ever the learner's Energy was at 100%, such as “Full on 3 days”.
+#. A total under the Energy page's calendar, after a small full battery, with its number drawn large: on how many days ever the learner's Energy was at 100%, such as “3 days at full Energy”. Energy is this page's title, the battery, never Brain Power. Start with the number, and write no percent or other number.
 #: src/app/[lang]/(app)/(stats)/energy/energy-full-days.tsx
-msgctxt "Ac01M1"
-msgid "{count, plural, one {Full on # day} other {Full on # days}}"
-msgstr "{count, plural, one {Pleine pendant # jour} many {Pleine pendant # jours} other {Pleine pendant # jours}}"
+msgctxt "39fcXl"
+msgid "{count, plural, one {# day at full Energy} other {# days at full Energy}}"
+msgstr "{count, plural, one {# jour à énergie maximale} other {# jours à énergie maximale}}"
 
 #: src/app/[lang]/(app)/(stats)/energy/energy-how-it-works.tsx
 msgctxt "HK3ph8"

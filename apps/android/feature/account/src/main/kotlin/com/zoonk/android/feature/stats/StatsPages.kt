@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -35,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Resource
@@ -427,12 +429,15 @@ internal fun EnergyPage(context: StatsContext) {
 /** Where Activity has its totals. Nothing until the first full day, so 0 never reads as a failure. */
 @Composable
 private fun EnergyFullDays(days: Long) {
+    val batteryWidth = with(LocalDensity.current) { FULL_BATTERY.toDp() }
+
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
         HorizontalDivider()
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            EnergyBattery(1f, Modifier.width(36.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            EnergyBattery(1f, Modifier.width(batteryWidth).alignBy { it.measuredHeight })
             Readout(
-                pluralStringResource(R.plurals.stats_full_on_days, days.toInt(), whole(days, currentLocale())),
+                pluralStringResource(R.plurals.stats_full_days, days.toInt(), whole(days, currentLocale())),
+                modifier = Modifier.alignByBaseline(),
                 style = MaterialTheme.typography.headlineLarge,
             )
         }
@@ -796,6 +801,9 @@ private const val DASH = "–"
 private const val LEVELS_PER_BELT = 10L
 private const val SCORE_WINDOW_DAYS = 90
 private val ENERGY_HERO = 96.dp
+
+/** As tall as the digits beside it, at every text size. */
+private val FULL_BATTERY = 40.sp
 private val LEVEL_BELT_WIDTH = 320.dp
 private val STAT_MARK = 24.dp
 private val STAT_ICON = 14.dp

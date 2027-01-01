@@ -110,20 +110,20 @@ extension EnergyProgressDay {
 private struct EnergyFullDays: View {
   let days: Int
 
-  @ScaledMetric(relativeTo: .title) private var batteryWidth = 36.0
+  @ScaledMetric(relativeTo: .title) private var batteryWidth = 40.0
 
   var body: some View {
     VStack(alignment: .leading, spacing: 24) {
       Divider()
 
-      HStack(spacing: 12) {
+      HStack(alignment: .firstTextBaseline, spacing: 12) {
         EnergyBattery(share: 1).frame(width: batteryWidth)
 
         BigQuantity(
           String(
-            localized: "Full on \(days) days", table: "Progress", locale: .appLanguage,
+            localized: "\(days) days at full Energy", table: "Progress", locale: .appLanguage,
             comment:
-              "A total under the Energy page's calendar, after a small full battery, with its number drawn large: on how many days ever the learner's Energy was at 100%, such as “Full on 3 days”."
+              "A total under the Energy page's calendar, after a small full battery, with its number drawn large: on how many days ever the learner's Energy was at 100%, such as “3 days at full Energy”. Energy is this page's title, the battery, never Brain Power. Start with the number, and write no percent or other number."
           ),
           style: .pageTitle.monospacedDigit())
       }
