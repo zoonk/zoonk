@@ -65,7 +65,7 @@ function AudienceSheet({
     <Drawer onOpenChange={(open) => !open && onClose()} open>
       <DrawerPopup opensOnField={false}>
         <SheetHeader>
-          <DrawerTitle>{t("Who is it for?")}</DrawerTitle>
+          <DrawerTitle>{nameField([])}</DrawerTitle>
         </SheetHeader>
         <DrawerContent className="flex flex-col gap-5 pt-2">
           <div className="flex flex-wrap gap-2">

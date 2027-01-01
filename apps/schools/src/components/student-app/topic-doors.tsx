@@ -51,8 +51,8 @@ export function TopicDoor({
       progress={{
         label: t({
           description: "Said by a screen reader after a topic's name: how many of its lessons.",
-          message: "{done, number} of {count, number} done",
-          values: { count: lessons.length, done },
+          message: "{done, number} of {total, number} lessons done",
+          values: { done, total: lessons.length },
         }),
         share: done / lessons.length,
       }}

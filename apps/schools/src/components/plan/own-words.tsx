@@ -68,7 +68,10 @@ export function OwnWords({
     }
   }, [pending]);
 
-  const label = t({ description: "Where a teacher writes a class's plan.", message: "Your plan" });
+  const label = t({
+    description: "In the empty box where a teacher writes a class's plan.",
+    message: "Write your plan",
+  });
 
   if (!mayWrite && !draft) {
     return saved && <p className="max-w-column text-base leading-7 whitespace-pre-line">{saved}</p>;

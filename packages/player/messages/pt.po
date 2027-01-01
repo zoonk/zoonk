@@ -819,6 +819,7 @@ msgctxt "b0QQkx"
 msgid "The sound plays: {notes}"
 msgstr "O som tem estas notas: {notes}"
 
+#. [music] No key or fret of an instrument is pressed yet.
 #: src/activities/keyboard-fretboard/use-sound-name.ts
 msgctxt "uHVyhO"
 msgid "No notes yet"

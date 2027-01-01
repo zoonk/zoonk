@@ -77,7 +77,7 @@ export default async function NextYearPage({
     <SettingsPage
       back={{
         href: "/settings/year",
-        label: t({ description: "The months a school teaches in.", message: "Year" }),
+        label: t({ description: "The months a school teaches in.", message: "School year" }),
       }}
       title={t("Next year")}
     >

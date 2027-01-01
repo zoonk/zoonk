@@ -142,7 +142,8 @@ function OfferSheet({
   return (
     <FormSheet
       action={t({
-        description: "[button] A teacher sends the hours they can meet to a class, such as 7B.",
+        description:
+          "[to-class] On a button. A teacher sends the hours they can meet to a class, such as 7B.",
         message: "Send to {className}",
         values: { className },
       })}

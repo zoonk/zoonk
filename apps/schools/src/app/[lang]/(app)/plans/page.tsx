@@ -55,7 +55,11 @@ export default async function PlansPage() {
     <LibraryListPage
       back={{
         href: OWN_LIBRARY_PATH,
-        label: t({ description: "What a teacher planned or made.", message: "Yours" }),
+        label: t({
+          description: "[teacher-made] What a teacher planned or made.",
+          id: "teacherMade",
+          message: "Yours",
+        }),
       }}
       can={canUseLibrary}
       fallback={<CardsSkeleton />}

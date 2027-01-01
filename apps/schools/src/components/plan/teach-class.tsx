@@ -104,7 +104,7 @@ export function TeachClass({
                 ? t({
                     description:
                       "On a button. Opens how a class does the activity of its plan, one thing after another.",
-                    message: "How it works",
+                    message: "See the steps",
                   })
                 : t({
                     description: "[button] Opens what a teacher says and looks for on a step.",

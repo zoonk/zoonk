@@ -699,6 +699,7 @@ msgctxt "limits.BZxm5D"
 msgid "<strong>{left}</strong> of {total} left"
 msgstr "전체 {total}개 중 <strong>{left}</strong>개 남음"
 
+#. [lesson-status] Read aloud for a lesson that comes later.
 #: src/_components/lesson-list.tsx
 msgctxt "2lvsw9"
 msgid "Coming up"
@@ -982,26 +983,26 @@ msgstr "오른쪽으로 스크롤하기"
 #: src/_components/people-meter.tsx
 msgctxt "2AloPe"
 msgid "{done, number} of {total, plural, one {# person} other {# people}} done"
-msgstr ""
+msgstr "{total, plural, other {#명}} 중 {done, number}명 완료"
 
 #. Read aloud right after how many people have finished a course: how many more have started it.
 #: src/_components/people-meter.tsx
 msgctxt "V1zt2d"
 msgid ", {count, number} under way"
-msgstr ""
+msgstr ", 듣는 중 {count, number}명"
 
 #. Read aloud right after a person's name: they've started a course and haven't finished it.
 #: src/_components/person-face.tsx
 msgctxt "iqrQX3"
 msgid ", under way"
-msgstr ""
+msgstr ", 듣는 중"
 
 #. Read aloud after a few people's names, as the last item of the list: how many more there are.
 #: src/_components/person-face.tsx
 #: src/plan/plan-suggestion-context.tsx
 msgctxt "GYQ3G4"
 msgid "{count, plural, one {# more} other {# more}}"
-msgstr "{count, plural, other {#개 더}}"
+msgstr "{count, plural, other {+#}}"
 
 #: src/_components/picture-card.tsx
 #: src/_components/stop-row.tsx
@@ -7066,7 +7067,7 @@ msgctxt "mindMapsSavedTab"
 msgid "Saved"
 msgstr "저장한 항목"
 
-#. A tab's name on the Mind maps page: the maps the learner made themselves from a topic or their own material.
+#. [own-maps] A tab's name on the Mind maps page: the maps the learner made themselves from a topic or their own material.
 #: src/mind-maps/mind-maps-screen.tsx
 msgctxt "PeLLG7"
 msgid "Yours"
@@ -11699,6 +11700,7 @@ msgctxt "zwHQ3W"
 msgid "You passed the test"
 msgstr "테스트를 통과했어요"
 
+#. [raw-count] How many questions of a test the learner got right.
 #: src/questions/test-out-result.tsx
 msgctxt "Gc9Inh"
 msgid "{correct, number} right"

@@ -699,6 +699,7 @@ msgctxt "limits.BZxm5D"
 msgid "<strong>{left}</strong> of {total} left"
 msgstr "<strong>{left}</strong> of {total} left"
 
+#. [lesson-status] Read aloud for a lesson that comes later.
 #: src/_components/lesson-list.tsx
 msgctxt "2lvsw9"
 msgid "Coming up"
@@ -7066,7 +7067,7 @@ msgctxt "mindMapsSavedTab"
 msgid "Saved"
 msgstr "Saved"
 
-#. A tab's name on the Mind maps page: the maps the learner made themselves from a topic or their own material.
+#. [own-maps] A tab's name on the Mind maps page: the maps the learner made themselves from a topic or their own material.
 #: src/mind-maps/mind-maps-screen.tsx
 msgctxt "PeLLG7"
 msgid "Yours"
@@ -11699,6 +11700,7 @@ msgctxt "zwHQ3W"
 msgid "You passed the test"
 msgstr "You passed the test"
 
+#. [raw-count] How many questions of a test the learner got right.
 #: src/questions/test-out-result.tsx
 msgctxt "Gc9Inh"
 msgid "{correct, number} right"

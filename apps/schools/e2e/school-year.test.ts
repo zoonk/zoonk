@@ -19,7 +19,7 @@ test("a coordinator adds two strike days and takes them back", async ({
   });
 
   await page.goto("/settings");
-  await page.getByRole("main").getByRole("link", { exact: true, name: "Year" }).click();
+  await page.getByRole("main").getByRole("link", { exact: true, name: "School year" }).click();
 
   await page.getByRole("link", { name: /Days without class/u }).click();
 
