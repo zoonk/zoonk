@@ -4,7 +4,6 @@ import { type getChapterUrls } from "@/lib/public/public-canonical";
 import { getLessonHref } from "@/lib/public/public-hrefs";
 import { breadcrumbJsonLd, itemListJsonLd } from "@/lib/public/structured-data";
 
-/** The chapter's lessons in order, and where it sits in its course. */
 export function chapterJsonLd({
   params,
   route: { chapter, course },

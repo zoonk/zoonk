@@ -19,7 +19,6 @@ export function paragraphs(text: string) {
   return text.split("\n").flatMap((line) => (line.trim() ? html`<p>${toWords(line)}</p>` : []));
 }
 
-/** How a lesson opens: the words on its first screen, or what that asks. */
 export function screenWords(screen: PublicLibraryLesson["firstScreen"]) {
   if (screen?.kind === "text") {
     return paragraphs(screen.text);
