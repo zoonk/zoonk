@@ -1,3 +1,4 @@
+import { type Filter } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { z } from "zod";
@@ -354,12 +355,9 @@ export const listMyWork = defineSchoolList({
   },
 });
 
-function hiddenAssignments() {
+function hiddenAssignments(): Filter<"assignments"> {
   return {
-    OR: [
-      { kind: { in: ["test" as const, "writing" as const] } },
-      { kind: "lesson" as const, lessonId: { isNull: true } },
-    ],
+    OR: [{ kind: { in: ["test", "writing"] } }, { kind: "lesson", lessonId: { isNull: true } }],
     givenById: { isNull: true },
   };
 }

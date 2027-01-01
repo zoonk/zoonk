@@ -52,10 +52,10 @@ const nameDoubtSchema = z.object({ gradeKeys: z.array(z.string()), name: z.strin
 
 const doubtsSchema = z.object({
   classes: z.array(classSchema),
+  /** One of the emails nobody said whose they are: the students' own or their family's. */
   emails: z.string().nullable(),
   /** Classes of several grades, with the children nobody said the grade of. */
   grades: z.array(gradeDoubtSchema),
-  /** One of the emails nobody said whose they are: the students' own or their family's. */
   language: z.boolean(),
   noClass: count,
   /** What its two numbers are, for every class named that way. */
