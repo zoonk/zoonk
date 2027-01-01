@@ -163,6 +163,7 @@ describe("reading a list of people", () => {
     expect(people[0]).toStrictEqual({
       email: "nina.park@finch.example",
       firstDay: "2026-03-02",
+      isNamed: true,
       language: null,
       lead: "Leo Martins",
       leads: [{ lead: "Leo Martins", team: "Support" }],
@@ -463,6 +464,24 @@ describe("reading a list of people", () => {
       });
 
       expect(plan.added).toStrictEqual([]);
+    },
+  );
+
+  it.each(["Name,Email\nNina Park,", "Nina Park, ", "Name\nNina Park "])(
+    "keeps a long email whole, and asks for one longer than an email can be: %s",
+    async (start) => {
+      const planOf = async (mailbox: number) => {
+        const email = `${"n".repeat(mailbox)}@department.example.com.br`;
+        return { email, plan: planList({ known: [], listed: await readList(start + email) }) };
+      };
+
+      const long = await planOf(57);
+
+      expect(long.plan).toMatchObject({ added: [{ email: long.email }], needEmail: [] });
+
+      const tooLong = await planOf(300);
+
+      expect(tooLong.plan).toMatchObject({ added: [], needEmail: [{ written: tooLong.email }] });
     },
   );
 
@@ -878,6 +897,66 @@ describe("what a list would do", () => {
         { isOf: "Ana Lima", name: "Caio Lima", written: "office@a.example" },
         { isOf: "Shop One", name: "Shop Two", written: "shop@a.example" },
       ],
+    });
+  });
+
+  it.each([
+    [
+      "two names, one of them the mailbox's",
+      ["Ana Lima,ben.diaz@a.example,101,East", "Ben Diaz,ben.diaz@a.example,102,West"],
+      { added: ["Ben Diaz"], asked: ["Ana Lima"] },
+    ],
+    [
+      "two names and no numbers",
+      ["Ana Lima,ben@a.example,,East", "Ben Diaz,ben@a.example,,West"],
+      { added: ["Ben Diaz"], asked: ["Ana Lima"] },
+    ],
+    [
+      "almost one name and two numbers",
+      ["Ann Smith,ann.smith@a.example,102,West", "Anna Smith,ann.smith@a.example,101,East"],
+      { added: ["Ann Smith"], asked: ["Anna Smith"] },
+    ],
+  ])("never makes one person of two who share an email: %s", async (_case, lines, expected) => {
+    const plans = await Promise.all(
+      [lines, lines.toReversed()].map(async (order) =>
+        planList({
+          known: [],
+          listed: await readList(["Name,Email,Employee number,Team", ...order].join("\n")),
+        }),
+      ),
+    );
+
+    expect(
+      plans.map(({ added, needEmail }) => ({
+        added: added.map(({ name }) => name),
+        asked: needEmail.map(({ name }) => name),
+        teams: added.map(({ teams }) => teams.length),
+      })),
+    ).toStrictEqual(plans.map(() => ({ ...expected, teams: [1] })));
+  });
+
+  it("keeps somebody the company has apart from whoever a list writes beside their email", async () => {
+    const ana = known({
+      email: "ben.diaz@a.example",
+      hasCome: false,
+      id: "ana",
+      name: "Ana Lima",
+      number: "101",
+    });
+
+    const planOf = async (line: string) =>
+      planList({ known: [ana], listed: await readList(`Name,Email,Employee number\n${line}`) });
+
+    await expect(planOf("Ben Diaz,ben.diaz@a.example,102")).resolves.toMatchObject({
+      added: [],
+      changed: [],
+      needEmail: [{ isOf: "Ana Lima", name: "Ben Diaz" }],
+    });
+
+    // A company that numbers its people again still has the same people.
+    await expect(planOf("Ana Lima,ben.diaz@a.example,A-1")).resolves.toMatchObject({
+      changed: [{ after: { number: "A-1" }, id: "ana" }],
+      needEmail: [],
     });
   });
 

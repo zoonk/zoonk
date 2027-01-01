@@ -292,3 +292,38 @@ test("somebody invited lands on the first lesson of what their team already has"
   await expect(theirs.getByText(HEAVY.title).first()).toBeVisible();
   await expect(theirs).toHaveURL(/\/learn\//u);
 });
+
+test("an address about people from before leads each person to a page of theirs", async ({
+  baseURL,
+  browser,
+  context,
+  page,
+}) => {
+  const theirs = await browser.newContext();
+  const { company, group, worker } = await openShop({ baseURL, lead: context, worker: theirs });
+  const workerPage = await theirs.newPage();
+  const home = new RegExp(`/c/${company}$`, "u");
+
+  const openBoth = async (path: string) => {
+    await Promise.all([page, workerPage].map((tab) => tab.goto(`/c/${company}${path}`)));
+
+    await expect(page.getByRole("heading", { level: 1, name: group })).toBeVisible();
+    await expect(workerPage).toHaveURL(home);
+  };
+
+  await openBoth("/people/link");
+  await openBoth("/people/teams");
+
+  await db
+    .update(tables.teamsPeople)
+    .set({ role: "runs" })
+    .where(matching.teamsPeople({ company: { address: company }, name: worker }));
+
+  await workerPage.goto(`/c/${company}/people/link`);
+
+  await expect(workerPage).toHaveURL(/\/people\/add$/u);
+
+  await workerPage.goto(`/c/${company}/people/teams`);
+
+  await expect(workerPage.getByRole("link", { name: new RegExp(group, "u") })).toBeVisible();
+});

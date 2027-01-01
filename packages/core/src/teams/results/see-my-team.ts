@@ -2,6 +2,7 @@ import { type TeamsWork, asc } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { searchByWords } from "@zoonk/utils/word-search";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { readToday } from "../people/_utils/read-today";
@@ -15,6 +16,7 @@ import { toState, workStateSchema } from "./_utils/work-state";
 const RECENT_DAYS = 45;
 const MOST_THINGS = 12;
 const MOST_PEOPLE = 1000;
+const MAX_SEARCH = 80;
 
 /** With more people than this, only what has a day soon is worth a column. */
 const LARGE_TEAM = 30;
@@ -40,20 +42,22 @@ function byNearest(a: readonly Given[], b: readonly Given[]): number {
 }
 
 export const seeMyTeam = defineTeamsRead({
-  input: z.strictObject({}),
+  input: z.strictObject({ search: z.string().trim().max(MAX_SEARCH).optional() }),
   name: "seeMyTeam",
   needs: "leads",
   output: z.object({
     groups: z.array(z.object({ id: uuidSchema(), name: z.string() })),
     people: z.array(personSchema),
     things: z.array(thingSchema),
+    /** Of everybody found, whom `people` may not hold all of. */
+    total: z.int().nonnegative(),
   }),
   reach: "people",
-  run: async ({ actor: { leads, personId }, db, now }) => {
+  run: async ({ actor: { leads, personId }, db, now }, { search }) => {
     const { today } = await readToday(db, now);
     const others = { id: { ne: personId }, leftOn: { isNull: true } } as const;
 
-    const [groups, people] = await Promise.all([
+    const [groups, everybody] = await Promise.all([
       db.query.teamsGroups.findMany({
         columns: { id: true, name: true },
         orderBy: (row) => [asc(row.name), asc(row.id)],
@@ -61,7 +65,6 @@ export const seeMyTeam = defineTeamsRead({
       }),
       db.query.teamsPeople.findMany({
         columns: { id: true, name: true },
-        limit: MOST_PEOPLE,
         orderBy: (row) => [asc(row.name), asc(row.id)],
         where: others,
       }),
@@ -85,7 +88,7 @@ export const seeMyTeam = defineTeamsRead({
     });
 
     const until = addDays(today, SOON_DAYS).getTime();
-    const isLarge = people.length > LARGE_TEAM;
+    const isLarge = everybody.length > LARGE_TEAM;
 
     const given = [
       ...Map.groupBy(works, (work) => work.trainingId ?? work.situationId ?? "").entries(),
@@ -95,6 +98,22 @@ export const seeMyTeam = defineTeamsRead({
       .slice(0, MOST_THINGS);
 
     const ids = given.map(([id]) => id);
+
+    const named = search
+      ? searchByWords(everybody, { search, toText: ({ name }) => name })
+      : everybody;
+
+    const shownOf = Map.groupBy(
+      given.flatMap(([, them]) => them),
+      (work) => work.personId,
+    );
+
+    // Whoever has something to do comes first where only some fit, so they're never the ones left out.
+    const people = (
+      isLarge
+        ? named.toSorted((a, b) => byNearest(shownOf.get(a.id) ?? [], shownOf.get(b.id) ?? []))
+        : named
+    ).slice(0, MOST_PEOPLE);
 
     const [trainings, situations, lookOf] = await Promise.all([
       db.query.teamsTrainings.findMany({
@@ -143,6 +162,7 @@ export const seeMyTeam = defineTeamsRead({
         }),
       })),
       things: things.map(({ thing }) => thing),
+      total: named.length,
     };
   },
   tool: false,

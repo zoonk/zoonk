@@ -1,3 +1,4 @@
+import { normalizeHeader } from "./column-words";
 import { isWholeName, normalizeName, toAnyOrder } from "./person-name";
 import { nameFromEmail } from "./read-people";
 
@@ -18,6 +19,11 @@ function isShortOf(short: readonly string[], long: readonly string[]): boolean {
   );
 }
 
+/** The same words in any order, and never only some of them. */
+export function isSameName(a: string, b: string): boolean {
+  return toAnyOrder(a) === toAnyOrder(b);
+}
+
 /**
  * Whether two names on one email are one person's. A shop can have one address for everybody, and then each of them
  * needs their own. It never finds anybody: two people of one name are two until they share an email.
@@ -28,16 +34,29 @@ export function isOneName(a: string, b: string): boolean {
     .toSorted((one, other) => one.length - other.length);
 
   return (
-    toAnyOrder(a) === toAnyOrder(b) ||
+    isSameName(a, b) ||
     (short !== undefined &&
       long !== undefined &&
       (short.every((word) => long.includes(word)) || isShortOf(short, long)))
   );
 }
 
-/** The address spells the name, or is all the list wrote. It's theirs, whatever name we have for them. */
-export function isNamedByAddress({ email, name }: { email: string | null; name: string }): boolean {
-  return email !== null && name === nameFromEmail(email);
+/** Whether an address is named after somebody: ana.lima@, lima@, alima@, anal@ or limaa@ for Ana Lima. */
+export function isMailboxOf(name: string, email: string): boolean {
+  const mailbox = normalizeHeader(nameFromEmail(email)).split(" ");
+  const words = normalizeHeader(name).split(" ");
+  const [given = "", family = ""] = [words[0], words.at(-1)];
+
+  return (
+    mailbox.every((word) => words.includes(word)) ||
+    [
+      `${given}${family}`,
+      `${family}${given}`,
+      `${given.charAt(0)}${family}`,
+      `${given}${family.charAt(0)}`,
+      `${family}${given.charAt(0)}`,
+    ].includes(mailbox.join(""))
+  );
 }
 
 /** A whole name that isn't the one we have. */

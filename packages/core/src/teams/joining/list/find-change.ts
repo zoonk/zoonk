@@ -4,7 +4,7 @@ import { isNewName } from "./same-person";
 
 export type PlannedPerson = Omit<
   ListedPerson,
-  "email" | "lead" | "leads" | "mistyped" | "notDay" | "row" | "sheet" | "unread"
+  "email" | "isNamed" | "lead" | "leads" | "mistyped" | "notDay" | "row" | "sheet" | "unread"
 > & { email: string; rows: number[] };
 
 export type KnownPerson = {
