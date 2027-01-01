@@ -1,3 +1,4 @@
+import { type Page } from "@playwright/test";
 import { foundRow } from "@zoonk/db";
 import { pageCourseFixture } from "@zoonk/testing/fixtures/page-lessons";
 import { openDashboard } from "./open-dashboard";
@@ -8,6 +9,13 @@ const HAD = "Turn on a lamp";
 const ALSO = "Dim it for reading";
 const NEW = "Hang it straight";
 const COURSE = "Light a room";
+
+async function nameCourse(page: Page) {
+  await page.getByRole("button", { name: "Write it yourself" }).click();
+  await page.getByRole("textbox", { name: "Course name" }).fill(COURSE);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.waitForURL(/\/dashboard\/courses\/[0-9a-f-]{36}$/u);
+}
 
 test("makes a course, which waits for its last lesson and then is there for a visitor, whole", async ({
   browser,
@@ -27,10 +35,7 @@ test("makes a course, which waits for its last lesson and then is there for a vi
   await openDashboard({ host, organizationId, page, path: "courses", visitSite });
   await page.getByRole("link", { exact: true, name: "New" }).click();
   await page.getByRole("button", { name: /Get good at it/u }).click();
-  await page.getByRole("button", { name: "Write it yourself" }).click();
-  await page.getByRole("textbox", { name: "Course name" }).fill(COURSE);
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.waitForURL(/\/dashboard\/courses\/[0-9a-f-]{36}$/u);
+  await nameCourse(page);
 
   const courseUrl = page.url();
   const publish = page.getByRole("button", { name: "Publish" });
@@ -97,10 +102,7 @@ test("keeps the last words of a course being made, however slow the save before 
   await subscribeCompany(organizationId);
 
   await openDashboard({ host, organizationId, page, path: "courses/new", visitSite });
-  await page.getByRole("button", { name: "Write it yourself" }).click();
-  await page.getByRole("textbox", { name: "Course name" }).fill(COURSE);
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.waitForURL(/\/dashboard\/courses\/[0-9a-f-]{36}$/u);
+  await nameCourse(page);
 
   const answered = Promise.withResolvers<null>();
   const saves: string[] = [];
