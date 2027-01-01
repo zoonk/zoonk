@@ -11,21 +11,13 @@
   "footprints": [
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "academy_courses",
-        "needs"
-      ],
+      "statementTarget": ["column", "public", "academy_courses", "needs"],
       "writes": [
         "s|col|public.academy_courses.needs",
         "n|col|public.academy_courses.needs",
         "e|col|public.academy_courses.needs"
       ],
-      "reads": [
-        "n|tbl|public.academy_courses",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.academy_courses", "n|sch|public"]
     }
   ],
   "deltas": [
