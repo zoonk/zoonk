@@ -3,12 +3,12 @@ import { addDays } from "@zoonk/utils/calendar-day";
 import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { readToday } from "../people/_utils/read-today";
 import { shownPersonSchema } from "../people/person-look-contract";
+import { readDrawnPerson } from "../pictures/drawn-person";
 import { PICTURED_TRAINING, readPictures } from "../pictures/read-pictures";
-import { practicePersonSchema, readPracticePerson } from "../pictures/read-practice-person";
+import { thingSchema } from "../pictures/thing-contract";
 import { toState, workStateSchema } from "./_utils/work-state";
 
 /** What was finished longer ago isn't news to whoever leads them. */
@@ -19,14 +19,6 @@ const MOST_PEOPLE = 1000;
 /** With more people than this, only what has a day soon is worth a column. */
 const LARGE_TEAM = 30;
 const SOON_DAYS = 14;
-
-const thingSchema = z.object({
-  id: uuidSchema(),
-  kind: z.enum(["situation", "training"]),
-  picture: lessonIconSchema.nullable(),
-  title: z.string(),
-  who: practicePersonSchema.nullable(),
-});
 
 const personSchema = shownPersonSchema.extend({
   /** One for each thing. Null for what they weren't given. */
@@ -132,7 +124,7 @@ export const seeMyTeam = defineTeamsRead({
                 kind: training ? ("training" as const) : ("situation" as const),
                 picture: pictureOf(training, situation),
                 title: about.title,
-                who: situation ? readPracticePerson(situation) : null,
+                who: readDrawnPerson(situation),
               },
             },
           ]

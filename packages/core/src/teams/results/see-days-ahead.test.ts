@@ -1,7 +1,8 @@
-import { eq, foundRow, matching, tables } from "@zoonk/db";
+import { eq, matching, tables } from "@zoonk/db";
 import { addDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { describe, expect, it } from "vitest";
 import { get } from "../_test-utils/ask-teams";
+import { giveEveryone } from "../_test-utils/give-everyone";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { readToday } from "../people/_utils/read-today";
 import { seeDaysAhead } from "./see-days-ahead";
@@ -18,23 +19,19 @@ async function makeEmptyWorld() {
 async function giveBy(world: TeamsWorld, days: Partial<Record<Persona, Date>>): Promise<string> {
   const { trainingId } = world.refunds;
 
-  const { id: assignmentId } = foundRow(
-    await world.db
-      .insert(tables.teamsAssignments)
-      .values({ forEveryone: true, kind: "training", trainingId })
-      .returning(),
-  );
+  const { id: assignmentId } = await giveEveryone(world, trainingId);
 
-  await world.db.insert(tables.teamsWorks).values(
-    Object.entries(days).map(([persona, dueOn]) => ({
-      assignmentId,
-      dueOn,
-      kind: "training" as const,
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The keys of `days`.
-      personId: world.people[persona as Persona].id,
-      trainingId,
-    })),
-  );
+  await world.db
+    .insert(tables.teamsWorks)
+    .values(
+      Object.entries(days).map(([persona, dueOn]) => ({
+        assignmentId,
+        dueOn,
+        kind: "training" as const,
+        personId: world.people[persona as Persona].id,
+        trainingId,
+      })),
+    );
 
   return trainingId;
 }

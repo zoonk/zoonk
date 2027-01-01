@@ -114,7 +114,7 @@ function RecordLink({ company, isMain, required }: Shown & { isMain: boolean }) 
     required.taught === "inPerson" || required.isInPerson
       ? t({
           description:
-            "[navigation-action] Opens the page where somebody records a training a person taught in a room: the day, the place and who was there.",
+            "Opens the page where somebody records a training a person taught in a room: the day, the place and who was there.",
           message: "Record a class",
         })
       : t({

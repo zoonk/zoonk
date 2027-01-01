@@ -34,13 +34,7 @@ async function Loaded({ inside, isForAnybody, params, render, ...page }: Props) 
   if (!runsCompany(company)) {
     return (
       <PlaceChildPage
-        back={{
-          href: getCompanyPath(address),
-          label: t({
-            description: "[app-home] The first page of a company's app.",
-            message: "Home",
-          }),
-        }}
+        back={{ href: getCompanyPath(address), label: t("Home") }}
         measure="column"
         {...page}
       >

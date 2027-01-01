@@ -46,12 +46,14 @@ function Ways({
   canChat,
   colleagueHref,
   costs,
+  name,
   sent,
 }: {
   canCall: boolean;
   canChat: boolean;
   colleagueHref: string;
   costs?: ReturnType<typeof usePracticeCosts>;
+  name: string;
   sent: Parameters<typeof startChatAction>[0];
 }) {
   const t = useExtracted();
@@ -102,12 +104,7 @@ function Ways({
             className="w-full"
             onClick={() => call.run(() => startCallAction(sent))}
           >
-            {t({
-              description:
-                "[practice-by-phone] A button, a verb: calls the invented person somebody practices with.",
-              id: "callThem",
-              message: "Call",
-            })}
+            {t("Call {name}", { name })}
           </TaskMainButton>
         </Way>
       )}
@@ -142,6 +139,7 @@ export function StartScreen({
     canCall,
     canChat,
     colleagueHref,
+    name,
     sent: { company, isHard: false, situationId, workId },
   };
 

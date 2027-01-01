@@ -12,6 +12,7 @@ export function GiveSituation({
   return (
     <Give
       {...button}
+      opensByAddress
       company={company}
       from={{ what: { thing: { kind: "situation", situationId: id }, title } }}
       today={today}

@@ -8,6 +8,7 @@ import { formatIsoDate } from "@zoonk/utils/date-format";
 import { XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { DocumentPage } from "../look/document-page";
+import { ANGRY_CUSTOMER } from "../look/face/our-people";
 import { MonthFlag, MonthRoad, MonthStop } from "../look/month-road";
 import { CoverPiece } from "./cover-piece";
 import { FacesPiece } from "./face-piece";
@@ -16,7 +17,7 @@ import { LawFourCard } from "./law-four-card";
 import { Lying } from "./lying";
 import { TeamFace } from "./scene-face";
 import { AnswerPiece, BubblePiece, TalkFacePiece } from "./talk-pieces";
-import { DIANE, useTornSofa } from "./torn-sofa";
+import { useTornSofa } from "./torn-sofa";
 import { useRefundsTitle } from "./use-refunds-title";
 
 /** A day of the made-up company's, in no year anybody reads. */
@@ -52,7 +53,7 @@ export function HeroScene() {
         {useTornSofa()}
       </BubblePiece>
       <TalkFacePiece
-        {...DIANE}
+        person={ANGRY_CUSTOMER}
         at={[1206, 274, 190, 0]}
         mood="annoyed"
         phone={[224, 124, 130, 0]}
@@ -93,7 +94,7 @@ export function CallScene() {
       <BubblePiece at={[20, 70, 350, -3]} layer={3} phone={[16, 16, 232, -3]}>
         {useTornSofa()}
       </BubblePiece>
-      <TalkFacePiece {...DIANE} at={[40, 250, 190, 0]} mood="annoyed" phone={[24, 140, 120, 0]} />
+      <TalkFacePiece person={ANGRY_CUSTOMER} at={[40, 250, 190, 0]} mood="annoyed" phone={[24, 140, 120, 0]} />
       <AnswerPiece at={[250, 360, 340, 2]} layer={3} phone={[158, 216, 220, 2]}>
         {t({
           description:
@@ -108,7 +109,7 @@ export function CallScene() {
           message: "Friday works. Thank you.",
         })}
       </BubblePiece>
-      <TalkFacePiece {...DIANE} at={[130, 640, 260, 0]} mood="warm" phone={[84, 420, 180, 0]} />
+      <TalkFacePiece person={ANGRY_CUSTOMER} at={[130, 640, 260, 0]} mood="warm" phone={[84, 420, 180, 0]} />
     </Scene>
   );
 }

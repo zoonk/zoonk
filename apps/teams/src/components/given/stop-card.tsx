@@ -1,5 +1,5 @@
-import { PracticeArt } from "@/components/home/practice-art";
-import { type PracticePerson } from "@zoonk/core/teams/pictures/read-practice-person";
+import { PracticeFace } from "@/components/look/practice-face";
+import { type DrawnPerson } from "@zoonk/core/teams/pictures/drawn-person";
 import { PictureCard } from "@zoonk/learn/_components/picture-card";
 
 /** One part of a course on its own page: a lesson by its picture, a conversation by whom it's with. */
@@ -9,11 +9,11 @@ export function StopCard({
   ...card
 }: Pick<React.ComponentProps<typeof PictureCard>, "picture" | "state" | "title"> & {
   href: string;
-  who?: PracticePerson | null;
+  who?: DrawnPerson | null;
 }) {
   return (
     <PictureCard
-      art={who && <PracticeArt size="88cqw" who={who} />}
+      art={who && <PracticeFace person={who} size="88cqw" />}
       ground={who ? "conversation" : undefined}
       open={{ href }}
       {...card}

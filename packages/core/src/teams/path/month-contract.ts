@@ -19,7 +19,7 @@ export const monthItemSchema = z.object({
   isRequired: z.boolean(),
   kind: z.enum(["do", "learn", "meet", "practice", "say"]),
   /** Whom a practice is with. */
-  person: drawnPersonSchema,
+  person: drawnPersonSchema.nullable(),
   picture: lessonIconSchema.nullable(),
   startedOn: z.date().nullable(),
   title: z.string(),

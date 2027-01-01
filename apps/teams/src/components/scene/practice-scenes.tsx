@@ -1,12 +1,13 @@
 import { Scene } from "@zoonk/ui/components/poster";
 import { EyeOffIcon, RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { ANGRY_CUSTOMER } from "../look/face/our-people";
 import { CoverPiece } from "./cover-piece";
 import { FacePiece } from "./face-piece";
 import { FINCH_TEAM } from "./finch-team";
 import { Lying } from "./lying";
 import { AnswerPiece, BubblePiece, TalkFacePiece } from "./talk-pieces";
-import { DIANE, useTornSofa } from "./torn-sofa";
+import { useTornSofa } from "./torn-sofa";
 
 /** The person who wants an answer, as large as the screen allows. */
 export function WaitingScene() {
@@ -15,7 +16,7 @@ export function WaitingScene() {
       <BubblePiece at={[90, 60, 430, 2]} layer={3} phone={[56, 16, 280, 2]}>
         {useTornSofa()}
       </BubblePiece>
-      <TalkFacePiece {...DIANE} at={[120, 250, 380, 0]} mood="annoyed" phone={[84, 150, 224, 0]} />
+      <TalkFacePiece person={ANGRY_CUSTOMER} at={[120, 250, 380, 0]} mood="annoyed" phone={[84, 150, 224, 0]} />
     </Scene>
   );
 }
@@ -33,7 +34,7 @@ export function MomentScene() {
           message: "Forget it. I’ll buy it somewhere else.",
         })}
       </BubblePiece>
-      <TalkFacePiece {...DIANE} at={[40, 236, 210, 0]} mood="gone" phone={[30, 138, 136, 0]} />
+      <TalkFacePiece person={ANGRY_CUSTOMER} at={[40, 236, 210, 0]} mood="gone" phone={[30, 138, 136, 0]} />
       <Lying at={[262, 262, 112, -6]} className="teams-again" layer={4} phone={[172, 168, 76, -6]}>
         <RotateCcwIcon aria-hidden="true" />
       </Lying>
@@ -45,7 +46,7 @@ export function MomentScene() {
         })}
       </BubblePiece>
       <TalkFacePiece
-        {...DIANE}
+        person={ANGRY_CUSTOMER}
         at={[324, 566, 220, 0]}
         mood="listening"
         phone={[208, 420, 144, 0]}
@@ -54,8 +55,8 @@ export function MomentScene() {
   );
 }
 
-const TESSA = { person: { age: 29, gender: "woman", name: "Tessa Quinn" } } as const;
-const SAM = { person: { age: 67, gender: "man", name: "Arthur Webb" } } as const;
+const TESSA = { age: 29, gender: "woman", name: "Tessa Quinn" } as const;
+const ARTHUR = { age: 67, gender: "man", name: "Arthur Webb" } as const;
 
 /** Somebody a company wrote: what they say, and what only the company knows. */
 export function CustomerScene() {
@@ -63,7 +64,7 @@ export function CustomerScene() {
 
   return (
     <Scene height={780} phone={540}>
-      <TalkFacePiece {...SAM} at={[380, 50, 190, 4]} mood="listening" phone={[252, 20, 118, 4]} />
+      <TalkFacePiece person={ARTHUR} at={[380, 50, 190, 4]} mood="listening" phone={[252, 20, 118, 4]} />
       <BubblePiece at={[20, 80, 340, -3]} layer={4} phone={[14, 30, 222, -3]}>
         {t({
           description:
@@ -71,7 +72,7 @@ export function CustomerScene() {
           message: "I’ll only be five minutes. What’s the problem?",
         })}
       </BubblePiece>
-      <TalkFacePiece {...TESSA} at={[50, 270, 280, 0]} mood="annoyed" phone={[36, 164, 180, 0]} />
+      <TalkFacePiece person={TESSA} at={[50, 270, 280, 0]} mood="annoyed" phone={[36, 164, 180, 0]} />
       <Lying at={[240, 500, 350, 4]} className="teams-wrong" layer={3} phone={[146, 320, 232, 4]}>
         <div>
           <EyeOffIcon aria-hidden="true" />
@@ -95,7 +96,7 @@ export function CustomerScene() {
   );
 }
 
-const BOSS = { person: { age: 52, gender: "man", name: "Your boss" } } as const;
+const BOSS = { age: 52, gender: "man", name: "Your boss" } as const;
 
 /** A talk somebody has tomorrow. */
 export function TomorrowScene() {
@@ -121,7 +122,7 @@ export function TomorrowScene() {
         })}
       </BubblePiece>
       <TalkFacePiece
-        {...BOSS}
+        person={BOSS}
         at={[300, 420, 270, 0]}
         layer={3}
         mood="listening"

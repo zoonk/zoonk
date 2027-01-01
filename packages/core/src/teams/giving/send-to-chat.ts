@@ -1,44 +1,14 @@
 import "server-only";
-import { type TransactionClient, tables } from "@zoonk/db";
+import { type TransactionClient } from "@zoonk/db";
 import { z } from "zod";
-import {
-  type TeamsChange,
-  defineTeamsChange,
-  defineTeamsRead,
-} from "../access/define-teams-capability";
-import { matching } from "../access/matching";
+import { type TeamsChange, defineTeamsChange } from "../access/define-teams-capability";
 import { saveTeamsChange } from "../access/run-teams-capability";
 import { type TeamsActor } from "../access/teams-actor";
 import { refuse, stopWith } from "../access/teams-answer";
 import { makeJoinLink } from "../joining/join-links";
-import { WORKS_THERE } from "../people/_utils/find-by-name";
 import { makeGroup } from "../people/groups";
 import { givenThingSchema } from "./_utils/give-contract";
 import { give } from "./give";
-
-/**
- * Only while nobody else works there and there's no second team to choose from. Otherwise Give asks who gets
- * it.
- */
-export const seeChat = defineTeamsRead({
-  input: z.strictObject({}),
-  name: "seeChat",
-  needs: "runs",
-  output: z.object({ isOpen: z.boolean() }),
-  reach: "people",
-  run: async ({ actor, db }) => {
-    const [others, groups] = await Promise.all([
-      db.$count(
-        tables.teamsPeople,
-        matching.teamsPeople({ ...WORKS_THERE, id: { ne: actor.personId } }),
-      ),
-      db.$count(tables.teamsGroups),
-    ]);
-
-    return { isOpen: others === 0 && groups < 2 };
-  },
-  tool: false,
-});
 
 async function save<Input extends z.ZodObject, Output extends z.ZodType>(
   { actor, tx }: { actor: TeamsActor; tx: TransactionClient },
@@ -57,6 +27,7 @@ export const sendToChat = defineTeamsChange({
   // Two presses at once would each make the team and give to it.
   changesPeople: true,
   input: z.strictObject({
+    by: give.input.shape.by.default(null),
     maxPeople: makeJoinLink.input.shape.maxPeople,
     teamName: z.string(),
     what: givenThingSchema.refine(({ kind }) => kind === "situation" || kind === "training"),
@@ -65,7 +36,7 @@ export const sendToChat = defineTeamsChange({
   needs: "runs",
   output: makeJoinLink.output,
   reach: "people",
-  run: async ({ actor, db, tx }, { maxPeople, teamName, what }) => {
+  run: async ({ actor, db, tx }, { by, maxPeople, teamName, what }) => {
     const [first, second] = await db.query.teamsGroups.findMany({
       limit: 2,
       orderBy: { id: "asc" },
@@ -92,7 +63,7 @@ export const sendToChat = defineTeamsChange({
 
     if (!given) {
       await save({ actor, tx }, give, {
-        by: null,
+        by,
         to: { groupIds: [groupId], kind: "some" },
         what,
         whoeverJoins: true,

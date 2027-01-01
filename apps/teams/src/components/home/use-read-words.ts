@@ -4,5 +4,8 @@ import { useExtracted } from "next-intl";
 export function useReadWords(): string {
   const t = useExtracted();
 
-  return t({ description: "A button. Opens an answer or a draft to read.", message: "Read it" });
+  return t({
+    description: "[navigation-action] A button. Opens an answer or a draft to read.",
+    message: "Read it",
+  });
 }

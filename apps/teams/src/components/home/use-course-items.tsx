@@ -29,11 +29,7 @@ export function useCourseItems({ company, ground }: OnHome) {
   const read = useReadWords();
   const suggested = useSuggestedWords();
 
-  const draft = (
-    <CourseChip>
-      {t({ description: "[draft-status] Nobody said yes to it yet.", message: "Draft" })}
-    </CourseChip>
-  );
+  const draft = <CourseChip>{t("Draft")}</CourseChip>;
 
   return {
     draft: ({ id, picture, title }: DecisionOf<"draft">): QueueItem => {

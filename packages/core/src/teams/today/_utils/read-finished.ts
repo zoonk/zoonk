@@ -1,31 +1,18 @@
 import "server-only";
 import { desc } from "@zoonk/db";
-import { uuidSchema } from "@zoonk/utils/uuid-schema";
-import { z } from "zod";
-import { lessonIconSchema } from "../../../library/icons/lesson-icon-contract";
+import { type z } from "zod";
 import { type OwnDb } from "../../access/own-db";
+import { type DrawnPerson, readDrawnPerson } from "../../pictures/drawn-person";
 import { readPictures } from "../../pictures/read-pictures";
-import {
-  type PracticePerson,
-  practicePersonSchema,
-  readPracticePerson,
-} from "../../pictures/read-practice-person";
+import { type thingSchema } from "../../pictures/thing-contract";
 
 const FINISHED = 4;
-
-export const finishedSchema = z.object({
-  id: uuidSchema(),
-  kind: z.enum(["situation", "training"]),
-  picture: lessonIconSchema.nullable(),
-  title: z.string(),
-  who: practicePersonSchema.nullable(),
-});
 
 /** What they finished last, each once however often they took it. */
 export async function readFinished(
   database: OwnDb,
   open: readonly { situationId: string | null; trainingId: string | null }[],
-): Promise<z.output<typeof finishedSchema>[]> {
+): Promise<z.output<typeof thingSchema>[]> {
   const works = await database.query.teamsWorks.findMany({
     orderBy: (row) => [desc(row.doneOn), desc(row.id)],
     where: { doneOn: { isNotNull: true }, kind: { in: ["situation", "training"] } },
@@ -64,7 +51,7 @@ export async function readFinished(
             kind: training ? ("training" as const) : ("situation" as const),
             picture: pictureOf(training, situation),
             title,
-            who: situation ? readPracticePerson(situation) : null,
+            who: readDrawnPerson(situation),
           },
         ]
       : [];
@@ -74,10 +61,10 @@ export async function readFinished(
 export async function findPracticePeople(
   database: OwnDb,
   situationIds: readonly string[],
-): Promise<ReadonlyMap<string, PracticePerson | null>> {
+): Promise<ReadonlyMap<string, DrawnPerson | null>> {
   const situations = await database.query.teamsSituations.findMany({
     where: { id: { in: [...situationIds] } },
   });
 
-  return new Map(situations.map((one) => [one.id, readPracticePerson(one)]));
+  return new Map(situations.map((one) => [one.id, readDrawnPerson(one)]));
 }

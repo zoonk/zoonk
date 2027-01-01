@@ -13,13 +13,7 @@ export async function KeptPage({ company, trainingId }: { company: string; train
   ]);
 
   return (
-    <PlaceChildPage
-      back={{
-        href: getCompanyPath(company),
-        label: t({ description: "[app-home] The first page of a company's app.", message: "Home" }),
-      }}
-      title={title}
-    >
+    <PlaceChildPage back={{ href: getCompanyPath(company), label: t("Home") }} title={title}>
       {isAsked && (
         <SettleStillRight
           company={company}

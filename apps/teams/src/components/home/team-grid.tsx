@@ -16,7 +16,7 @@ import { SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type z } from "zod";
-import { PracticeArt } from "./practice-art";
+import { PracticeFace } from "../look/practice-face";
 
 type Team = z.output<typeof seeMyTeam.output>;
 type Thing = Team["things"][number];
@@ -33,7 +33,7 @@ function ThingHead({ company, thing }: { company: string; thing: Thing }) {
   const { id, kind, picture, title, who } = thing;
 
   const art = who ? (
-    <PracticeArt size={`${PICTURE_SIZE}px`} who={who} />
+    <PracticeFace person={who} size={PICTURE_SIZE} />
   ) : (
     <LessonPicture
       className="text-muted-foreground size-12 shrink-0"

@@ -4,7 +4,8 @@ import { type LanguageConversationView } from "@zoonk/core/language/conversation
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { useTaskAsideShown } from "../../_components/task-header";
-import { type CallEnding, LiveCallScreen } from "../../live-call/live-call-screen";
+import { type CallEnding } from "../../live-call/call-foot";
+import { LiveCallScreen } from "../../live-call/live-call-screen";
 import { type LiveCall } from "../../live-call/use-live-call";
 import { useTaskRoleNoun } from "../exam-speaking/exam-speaking-labels";
 import { CallGoalsSheet, CallObjectives, countMetGoals } from "./call-objectives";

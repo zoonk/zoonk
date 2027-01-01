@@ -1,10 +1,10 @@
-import { practicePageSchema } from "@zoonk/ai/tasks/practice/practice-page";
 import { type GenerationStatus, type TeamsSituation, type TransactionClient, db } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
 import { type LessonIcon, lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { readAsOf, readChangedAt } from "../languages/lesson-dates";
+import { drawnPersonSchema, readDrawnPerson } from "../pictures/drawn-person";
 import { type Brief, TEST_WORK, isGoing, isNamedOnly } from "./brief";
 import { findCourseTest } from "./course-test";
 import { readPolicyDocument } from "./policy-document";
@@ -62,10 +62,7 @@ export const situationSchema = z
     id: uuidSchema(),
     isRead: z.boolean(),
     isTested: z.boolean(),
-    /** Who it's with, as its page says them, to draw their face. */
-    person: practicePageSchema.shape.person
-      .pick({ age: true, gender: true, name: true })
-      .nullable(),
+    person: drawnPersonSchema.nullable(),
     picture: lessonIconSchema.nullable(),
     title: z.string(),
   })
@@ -79,7 +76,7 @@ export function toSituation(
     id,
     isRead: readIds.includes(id),
     isTested: state === "ready",
-    person: practicePageSchema.safeParse(page).data?.person ?? null,
+    person: readDrawnPerson({ page }),
     picture,
     title,
   };

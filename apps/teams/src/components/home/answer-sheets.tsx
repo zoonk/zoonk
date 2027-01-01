@@ -130,7 +130,10 @@ export function ReadAnswer({
   return (
     <>
       <EnterButton onClick={() => setIsOpen(true)} size="lg">
-        {t({ description: "A button. Opens an answer or a draft to read.", message: "Read it" })}
+        {t({
+          description: "[navigation-action] A button. Opens an answer or a draft to read.",
+          message: "Read it",
+        })}
       </EnterButton>
       <Drawer onOpenChange={setIsOpen} open={isOpen}>
         <DrawerPopup>

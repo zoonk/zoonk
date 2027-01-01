@@ -5,20 +5,29 @@ import { getBillingPath } from "@zoonk/core/teams/money/billing-paths";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { useExtracted } from "next-intl";
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 
 const RETRY_MS = 5000;
 
 /** Asks Stripe itself, whose event can come late or never, and again while it doesn't answer. */
 export function ConfirmingPayment({
   company,
-  next = getBillingPath(company),
+  onSaved,
 }: {
   company: string;
-  next?: string;
+  /** In a sheet, which goes on where it is. The bill opens when it's left out. */
+  onSaved?: () => void;
 }) {
   const t = useExtracted();
   const { replace } = useRouter();
+
+  const goOn = useEffectEvent(() => {
+    if (onSaved) {
+      onSaved();
+    } else {
+      replace(getBillingPath(company));
+    }
+  });
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -32,7 +41,7 @@ export function ConfirmingPayment({
       }
 
       if (isSaved) {
-        replace(next);
+        goOn();
       } else {
         timer = setTimeout(() => void confirm(), RETRY_MS);
       }
@@ -44,7 +53,7 @@ export function ConfirmingPayment({
       left = true;
       clearTimeout(timer);
     };
-  }, [company, next, replace]);
+  }, [company]);
 
   return (
     <p className="text-muted-foreground flex items-center gap-2 text-sm">

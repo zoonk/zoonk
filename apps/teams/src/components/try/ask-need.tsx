@@ -1,10 +1,6 @@
-import {
-  ANGRY_CUSTOMER,
-  HARD_FEEDBACK,
-  PracticeArt,
-  TOO_EXPENSIVE,
-} from "@/components/home/practice-art";
+import { ANGRY_CUSTOMER, HARD_FEEDBACK, TOO_EXPENSIVE } from "@/components/look/face/our-people";
 import { NeedField } from "@/components/look/need-field";
+import { PracticeFace } from "@/components/look/practice-face";
 import { StepPage } from "@/components/steps/step-page";
 import { NEED_PARAM } from "@/lib/site-paths";
 import { getSeeAction, getStartHref } from "@/lib/start-path";
@@ -20,7 +16,7 @@ export async function AskNeed({ need }: { need: string }) {
   // Each opens by its own words, so these cards never ask a model.
   const ideas = [
     {
-      art: <PracticeArt size="88cqw" who={ANGRY_CUSTOMER} />,
+      art: <PracticeFace person={ANGRY_CUSTOMER} size="88cqw" />,
       ground: "conversation" as const,
       words: t({
         description:
@@ -29,7 +25,7 @@ export async function AskNeed({ need }: { need: string }) {
       }),
     },
     {
-      art: <PracticeArt size="88cqw" who={HARD_FEEDBACK} />,
+      art: <PracticeFace person={HARD_FEEDBACK} size="88cqw" />,
       ground: "conversation" as const,
       words: t({
         description:
@@ -38,7 +34,7 @@ export async function AskNeed({ need }: { need: string }) {
       }),
     },
     {
-      art: <PracticeArt size="88cqw" who={TOO_EXPENSIVE} />,
+      art: <PracticeFace person={TOO_EXPENSIVE} size="88cqw" />,
       ground: "conversation" as const,
       words: t({
         description:

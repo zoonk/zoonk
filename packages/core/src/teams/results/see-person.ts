@@ -35,7 +35,7 @@ const workSchema = z.object({
   kind: z.enum(KINDS),
   language: z.string().nullable(),
   passed: z.enum(["notYet", "passed"]).nullable(),
-  person: drawnPersonSchema,
+  person: drawnPersonSchema.nullable(),
   picture: lessonIconSchema.nullable(),
   state: workStateSchema,
   title: z.string().nullable(),
@@ -161,7 +161,11 @@ export const seePerson = defineTeamsRead({
     look: personLookSchema,
     name: z.string(),
     shown: z.array(
-      z.object({ id: uuidSchema(), person: drawnPersonSchema, title: z.string().nullable() }),
+      z.object({
+        id: uuidSchema(),
+        person: drawnPersonSchema.nullable(),
+        title: z.string().nullable(),
+      }),
     ),
     today: z.date(),
     /** What they get on their first day. */

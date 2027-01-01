@@ -1,10 +1,9 @@
+import { type DrawnPerson } from "@zoonk/core/teams/pictures/drawn-person";
 import { getGround } from "@zoonk/learn/_components/ground";
 import { type FaceState } from "@zoonk/learn/_components/person-face";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PlusIcon } from "lucide-react";
-import { type FaceLook } from "./face/face-look";
 import { type FaceMood } from "./face/face-mood";
-import { type DrawnPerson } from "./face/pick-look";
 import { type Opens, OpensBox } from "./opens";
 import { BubbleTail, PracticeFace, Said } from "./practice-face";
 
@@ -38,7 +37,6 @@ const PERSON_CLASS =
 /** Somebody to practice with, by their face and the first thing they say. */
 export function PracticeCard({
   children,
-  look,
   mood,
   open,
   person,
@@ -48,7 +46,6 @@ export function PracticeCard({
 }: {
   /** One small thing beside who they are, such as a `PeopleMeter`. */
   children?: React.ReactNode;
-  look?: FaceLook;
   mood?: FaceMood;
   open?: Opens;
   person: DrawnPerson;
@@ -69,7 +66,6 @@ export function PracticeCard({
         </span>
         <PracticeFace
           className="col-start-1 row-span-4 row-start-1 [--practice-face:4.5rem] @xl/practice:row-span-1 @xl/practice:row-start-2 @xl/practice:mt-5 @xl/practice:[--practice-face:6rem]"
-          look={look}
           mood={mood}
           person={person}
           size="var(--practice-face)"

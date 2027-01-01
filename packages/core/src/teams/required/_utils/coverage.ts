@@ -181,9 +181,9 @@ export async function readCoverage(
     ({ personId }) => personId,
   );
 
-  const theirLatest = Map.groupBy(
+  const latestIn = Map.groupBy(
     latestOf.map((row) => isNow(row)),
-    ({ personId, trainingId }) => `${trainingId}:${personId}`,
+    ({ trainingId }) => trainingId,
   );
 
   const listGroupIds = (id: string): string[] => [...(placesOf.get(id) ?? [])];
@@ -193,9 +193,15 @@ export async function readCoverage(
   type Open = (typeof works)[number] | undefined;
 
   const listGivings = (id: string, trainingId: string) => {
+    const all = givingsOf.get(trainingId) ?? [];
+
+    if (all.every(({ forEveryone }) => forEveryone)) {
+      return all;
+    }
+
     const places = placesOf.get(id);
 
-    return (givingsOf.get(trainingId) ?? []).filter(
+    return all.filter(
       ({ forEveryone, targets }) =>
         forEveryone ||
         targets.some(
@@ -246,6 +252,7 @@ export async function readCoverage(
         .map((work) => [work.personId, work]),
     );
 
+    const latest = Map.groupBy(latestIn.get(trainingId) ?? [], ({ personId }) => personId);
     const law = laws.get(trainingId);
 
     const proofs = (recordsOf.get(trainingId) ?? []).map((record) => {
@@ -295,7 +302,7 @@ export async function readCoverage(
     const covered: CoveredPerson[] = reached
       .filter(({ id }) => isCovered(id))
       .map(({ id, name }) => ({
-        doneOn: findLatest(theirLatest.get(`${trainingId}:${id}`) ?? []),
+        doneOn: findLatest(latest.get(id) ?? []),
         groupIds: listGroupIds(id),
         id,
         isCounted: !isAsked || openOf.has(id) || listGivings(id, trainingId).length > 0,

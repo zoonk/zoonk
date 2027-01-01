@@ -2,7 +2,6 @@ import "server-only";
 import { askOwn } from "@zoonk/core/teams/access/run-own-capability";
 import { askTeams } from "@zoonk/core/teams/access/run-teams-capability";
 import { seeDayOne } from "@zoonk/core/teams/company/day-one";
-import { seeChat } from "@zoonk/core/teams/giving/send-to-chat";
 import { seeNewPeopleToMe } from "@zoonk/core/teams/path/for-new-people";
 import { seeQuestionsToMe } from "@zoonk/core/teams/required/questions";
 import { seeDaysAhead } from "@zoonk/core/teams/results/see-days-ahead";
@@ -65,10 +64,4 @@ export async function getMyTeam(company: string) {
 export async function getDayOne(company: string) {
   "use cache: private";
   return readyOrMissing(await askTeams(seeDayOne, { company, input: {} }));
-}
-
-export async function isForChat(company: string): Promise<boolean> {
-  "use cache: private";
-  const seen = await askTeams(seeChat, { company, input: {} });
-  return seen.status === "ready" && seen.data.isOpen;
 }

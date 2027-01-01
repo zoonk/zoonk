@@ -40,7 +40,7 @@ export function GivenSheet({
                 icon={<BookOpenIcon aria-hidden="true" />}
                 title={t({
                   description:
-                    "[navigation-action] A row on a sheet about a course a team was given: opens the course's page.",
+                    "A row on a sheet about a course a team was given: opens the course's page.",
                   message: "Open the course",
                 })}
               />

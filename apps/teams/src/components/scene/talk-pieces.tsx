@@ -23,14 +23,13 @@ export function AnswerPiece({ children, ...placed }: Placed & { children: string
 
 /** Whom they talk to, with the face the talk left them. */
 export function TalkFacePiece({
-  look,
   mood,
   person,
   ...placed
-}: Placed & Pick<ComponentProps<typeof PracticeFace>, "look" | "mood" | "person">) {
+}: Placed & Pick<ComponentProps<typeof PracticeFace>, "mood" | "person">) {
   return (
     <Lying className="teams-face" {...placed}>
-      <PracticeFace look={look} mood={mood} person={person} size="100cqw" />
+      <PracticeFace mood={mood} person={person} size="100cqw" />
     </Lying>
   );
 }

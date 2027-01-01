@@ -6,7 +6,6 @@ import { TestSheet } from "@/components/courses/course-test";
 import { useChange } from "@/components/use-change";
 import { addLessonAction } from "@/lib/actions/training-actions";
 import { getLessonEditPath } from "@/lib/training-paths";
-import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PictureCardAdd } from "@zoonk/learn/_components/picture-card";
 import { PictureRow } from "@zoonk/learn/_components/picture-row";
@@ -15,13 +14,12 @@ import { type StickerName, getSticker } from "@zoonk/learn/stickers/stickers";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { DrawerContent, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { useExtracted } from "next-intl";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { CourseSheet } from "../course-sheet";
+import { NameSheet } from "../name-sheet";
 import { type SeenTraining } from "../seen-training";
 import { useCourseRefusals } from "../use-refusals";
 import { type WritingCost } from "../writing-price";
-
-const MAX_TITLE = 80;
 
 type Part = "lesson" | "practice" | "signing" | "test";
 
@@ -90,20 +88,12 @@ function NewLesson({
   const router = useRouter();
   const refusals = useCourseRefusals();
   const { save } = useChange();
-  // The same press sent again, after a line that dropped, adds no second one.
-  const requestId = useMemo(() => crypto.randomUUID(), []);
 
   return (
-    <EditTextDialog
-      label={t({
-        description: "[item-name] A field: what a course is called.",
-        id: "itemName",
-        message: "Name",
-      })}
-      maxLength={MAX_TITLE}
+    <NameSheet
       onClose={onClose}
-      onSave={(name) =>
-        save(() => addLessonAction(company, { requestId, title: name, trainingId }), {
+      onName={(named) =>
+        save(() => addLessonAction(company, { ...named, trainingId }), {
           onReady: ({ lessonId }) =>
             router.push(getLessonEditPath({ company, lessonId, trainingId })),
           refusals,
@@ -111,7 +101,6 @@ function NewLesson({
       }
       saveLabel={t("Add")}
       title={title}
-      value=""
     />
   );
 }

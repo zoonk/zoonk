@@ -1,4 +1,4 @@
-import { type Filter, asc, tables } from "@zoonk/db";
+import { type Filter, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
@@ -6,10 +6,9 @@ import { matching } from "../access/matching";
 import { refuse } from "../access/teams-answer";
 import { oweMessages, sendSoon } from "../messages/owe-message";
 import { type OpenedStay, openStays } from "../people/stays";
+import { MOST_WAITING, findWaitingPeople } from "./_utils/waiting-people";
 
-const MOST_AT_ONCE = 100;
-
-const personIdsSchema = z.array(uuidSchema()).min(1).max(MOST_AT_ONCE);
+const personIdsSchema = z.array(uuidSchema()).min(1).max(MOST_WAITING);
 
 export const listWaitingPeople = defineTeamsRead({
   input: z.strictObject({}),
@@ -26,28 +25,7 @@ export const listWaitingPeople = defineTeamsRead({
     }),
   ),
   reach: "people",
-  run: async ({ db }) => {
-    const waiting = await db.query.teamsPeople.findMany({
-      limit: MOST_AT_ONCE,
-      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
-      where: { approvedAt: { isNull: true }, leftOn: { isNull: true } },
-      with: {
-        groups: {
-          limit: 1,
-          orderBy: (row) => [asc(row.groupId), asc(row.personId)],
-          with: { group: { columns: { name: true } } },
-        },
-      },
-    });
-
-    return waiting.map(({ createdAt, email, groups, id, name }) => ({
-      askedAt: createdAt,
-      email,
-      group: groups[0]?.group.name ?? null,
-      id,
-      name,
-    }));
-  },
+  run: ({ db }) => findWaitingPeople(db),
   tool: false,
 });
 

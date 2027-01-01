@@ -2,13 +2,13 @@ import { foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { addReadySituation } from "../../practice/situations";
-import { ask, get } from "../_test-utils/ask-teams";
+import { ask } from "../_test-utils/ask-teams";
 import { writeOurTrainings } from "../_test-utils/our-trainings";
 import { signedInAs } from "../_test-utils/sign-in";
 import { makeCompany, makeTeamsWorld } from "../_test-utils/teams-world";
-import { changeTeams, readTeams } from "../access/run-teams-capability";
+import { changeTeams } from "../access/run-teams-capability";
 import { give } from "./give";
-import { seeChat, sendToChat } from "./send-to-chat";
+import { sendToChat } from "./send-to-chat";
 
 const YORK = "us-harassment-new-york";
 
@@ -58,12 +58,7 @@ async function openAlone() {
 
 describe("sending something to a group chat", () => {
   it("makes one team and gives once, however many presses arrive together", async () => {
-    const { asOwner, company, db, listGiven, send } = await openAlone();
-
-    await expect(asOwner(() => readTeams(seeChat, { company, input: {} }))).resolves.toStrictEqual({
-      data: { isOpen: true },
-      status: "ready",
-    });
+    const { db, listGiven, send } = await openAlone();
 
     const answers = await Promise.all([send(), send(), send()]);
     const groups = await db.query.teamsGroups.findMany();
@@ -130,8 +125,6 @@ describe("sending something to a group chat", () => {
     const world = await makeTeamsWorld();
     const { refunds } = world;
     const before = await world.db.$count(tables.teamsAssignments);
-
-    await expect(get(world, { capability: seeChat })).resolves.toStrictEqual({ isOpen: false });
 
     await expect(
       ask(world, {

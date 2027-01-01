@@ -49,7 +49,12 @@ export function PeopleRows({
   rows: ReturnType<typeof usePeopleRows>;
 }) {
   const t = useExtracted();
-  const nameWords = t({ description: "A field for a person's name.", message: "Name" });
+
+  const nameWords = t({
+    description: "[profile-or-buddy-name] A field for a person's name.",
+    message: "Name",
+  });
+
   const emailWords = t({ description: "A field for a coworker's email.", message: "Work email" });
 
   const takeList = (event: React.ClipboardEvent) => {

@@ -3,8 +3,9 @@ import { DOCUMENTS_PATH } from "@/lib/training-paths";
 import { PictureCard, PictureCards } from "@zoonk/learn/_components/picture-card";
 import { getSticker } from "@zoonk/learn/stickers/stickers";
 import { useExtracted } from "next-intl";
+import { ANGRY_CUSTOMER } from "../look/face/our-people";
+import { PracticeFace } from "../look/practice-face";
 import { HomeNeed } from "./home-need";
-import { ANGRY_CUSTOMER, PracticeArt } from "./practice-art";
 
 /** Before a company gave anybody anything: the question, and four things to press instead of typing. */
 export function FirstVisit({
@@ -22,7 +23,7 @@ export function FirstVisit({
     <HomeNeed company={company} need={need ?? undefined} size="large">
       <PictureCards fill>
         <PictureCard
-          art={<PracticeArt size="88cqw" who={ANGRY_CUSTOMER} />}
+          art={<PracticeFace person={ANGRY_CUSTOMER} size="88cqw" />}
           ground="conversation"
           open={{ href: getCompanyPath(company, "/practice") }}
           title={t({
