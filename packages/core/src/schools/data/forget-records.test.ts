@@ -18,6 +18,7 @@ import { seal, unseal } from "../access/seal";
 import { workInSchool } from "../access/work-in-school";
 import { isSealed } from "../history/shown-changes";
 import { sealContent } from "../imports/import-content";
+import { toNumberFields } from "../people/person-fields";
 import { readSkillLevels } from "../skills/read-skill-levels";
 import { sealWords } from "../work/own-words";
 import { deleteAsOwner } from "./as-owner";
@@ -886,6 +887,30 @@ describe("records whose time is over", () => {
         .insert(tables.schoolMessages)
         .values({ aboutId: personId, language: "en", senderId: teacherId, words: "TEACHERWORD" });
 
+      // Another child the held one's adult heard about, whose name alone that talk needs.
+      const guardian = await database.query.guardians
+        .findFirst({ where: { childId: personId } })
+        .then(foundRow);
+
+      const cousin = await database
+        .insert(tables.schoolPeople)
+        .values({
+          givenName: "Cousinname",
+          homeAddress: seal("COUSINHOME"),
+          searchName: "cousinname",
+          ...toNumberFields([{ label: "ID", value: "COUSINNUMBER" }]),
+        })
+        .returning()
+        .then(foundRow);
+
+      await send(database, {
+        aboutId: cousin.id,
+        copies: [{ childIds: [cousin.id], personId: guardian.adultId }],
+        language: "en",
+        senderId: teacherId,
+        words: "COUSINWORD",
+      });
+
       // Somebody who went with the held child once.
       const earlier = await database
         .insert(tables.schoolPeople)
@@ -930,6 +955,9 @@ describe("records whose time is over", () => {
     expect(left).toContain("TEACHERWORD");
     expect(left).toContain("CLASSWORD");
     expect(left).toContain("EARLIERADULT");
+    expect(left).toContain("Cousinname");
+    expect(left).not.toContain("COUSINHOME");
+    expect(left).not.toContain("COUSINNUMBER");
     expect(left).not.toContain("OTHERFAMILY");
     expect(left).not.toContain("OTHERNAME");
     expect(left).not.toContain("FREEWORD");

@@ -1,10 +1,12 @@
 import "server-only";
 import { matching, tables } from "@zoonk/db";
 import { workInSchool } from "../access/work-in-school";
+import { toNumberFields } from "../people/person-fields";
 import { forgetFirstTests } from "./child-records";
 import { forgetBoards } from "./forget-boards";
 import { forgetOldHistory } from "./forget-history";
 import { forgetMessages, listMessageFiles } from "./forget-messages";
+import { forgetTables } from "./forget-people";
 import { forgetWork } from "./forget-work";
 import { type Held } from "./hold-records";
 import { deleteSchoolFiles } from "./school-files";
@@ -60,10 +62,20 @@ export async function deleteEveryoneBut({ ids: heldIds }: Held, schoolId: string
       ...meetings.map(({ teacherId }) => teacherId),
     ].filter((id): id is string => id !== null && !heldAndTheirs.includes(id));
 
-    const theirs = { personId: { in: inTheirTalks } };
-    await client.delete(tables.contacts).where(matching.contacts(theirs));
-    await client.delete(tables.personNotes).where(matching.personNotes(theirs));
-    await client.delete(tables.enrollments).where(matching.enrollments(theirs));
+    await forgetTables(client, {
+      isOld: false,
+      who: { adultIds: [], goneIds: [], ids: inTheirTalks, tiedIds: [] },
+    });
+
+    // What a school has to prove of whoever was there ends with the school.
+    await client
+      .delete(tables.enrollments)
+      .where(matching.enrollments({ personId: { in: inTheirTalks } }));
+
+    await client
+      .update(tables.schoolPeople)
+      .set({ birthDate: null, languages: [], ...toNumberFields([]) })
+      .where(matching.schoolPeople({ id: { in: inTheirTalks } }));
 
     const others = { notIn: [...heldAndTheirs, ...inTheirTalks] };
 

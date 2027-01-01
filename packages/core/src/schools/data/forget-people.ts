@@ -58,7 +58,8 @@ async function findWhoGoes(db: SchoolsDb, { heldIds, ids }: Whose): Promise<Forg
   return { adultIds, goneIds, ids: [...ids], tiedIds: [...heldIds, ...wordsStay] };
 }
 
-async function forgetTables(
+/** What each table does when these people are forgotten, one after another. */
+export async function forgetTables(
   db: SchoolsDb,
   { isOld, who }: { isOld: boolean; who: Forgotten },
 ): Promise<number> {
