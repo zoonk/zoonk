@@ -26,8 +26,12 @@ export async function deleteEveryoneBut({ ids: heldIds }: Held, schoolId: string
   await forgetMessages({ before: now, ...rest });
 
   await workInSchool(schoolId, async ({ db: client }) => {
-    // A message to a whole class is another family's too, and their copy goes with what they sent back.
-    const notTheirs = { personId: { notIn: heldAndTheirs } };
+    // A message to a whole class is another family's too, and their copy goes with what they sent back. One about
+    // whoever is held stays, also when it went to an adult who isn't theirs anymore.
+    const notTheirs = {
+      NOT: { childIds: { arrayOverlaps: heldIds } },
+      personId: { notIn: heldAndTheirs },
+    };
 
     const deliveries = await client.query.messageDeliveries.findMany({
       columns: { answer: true, id: true },
@@ -46,10 +50,12 @@ export async function deleteEveryoneBut({ ids: heldIds }: Held, schoolId: string
       columns: { aboutId: true, senderId: true },
     });
 
+    const copies = await client.query.messageDeliveries.findMany({ columns: { personId: true } });
     const meetings = await client.query.meetingSlots.findMany({ where: ofHeld });
 
     const inTheirTalks = [
       ...talks.flatMap(({ aboutId, senderId }) => [aboutId, senderId]),
+      ...copies.map((copy) => copy.personId),
       ...meetings.map(({ teacherId }) => teacherId),
     ].filter((id): id is string => id !== null && !heldAndTheirs.includes(id));
 

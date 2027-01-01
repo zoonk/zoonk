@@ -815,7 +815,9 @@ describe("records whose time is over", () => {
 
     const boardOf = (className: string) => `schools/${schoolId}/board/${className}.webp`;
     const theirs = [...(await writeLife(world.home, "HELDWORD")), boardOf("6A")];
-    const otherPaper = `schools/${schoolId}/messages/${randomUUID()}/paper.pdf`;
+    const paper = () => `schools/${schoolId}/messages/${randomUUID()}/paper.pdf`;
+    const [otherPaper, earlierPaper] = [paper(), paper()];
+    theirs.push(earlierPaper);
     keepFiles([...theirs, otherPaper, boardOf("7B")]);
     keepFiles(await writeLife(world.homeElsewhere, "FREEWORD"));
     const teacherId = world.staffId("homeroom");
@@ -838,10 +840,22 @@ describe("records whose time is over", () => {
         .insert(tables.schoolMessages)
         .values({ aboutId: personId, language: "en", senderId: teacherId, words: "TEACHERWORD" });
 
-      // To the whole class: the held child's family and another's.
+      // Somebody who went with the held child once.
+      const earlier = await database
+        .insert(tables.schoolPeople)
+        .values({ givenName: "Earlier", searchName: "earlier" })
+        .returning()
+        .then(foundRow);
+
+      // To the whole class: the held child's family, them, and another's.
       await send(database, {
         copies: [
           { childIds: [personId], personId },
+          {
+            answer: { choice: "EARLIERADULT", papers: [earlierPaper], words: null },
+            childIds: [personId],
+            personId: earlier.id,
+          },
           {
             answer: { choice: "OTHERFAMILY", papers: [otherPaper], words: null },
             personId: world.homeElsewhere.personId,
@@ -869,6 +883,7 @@ describe("records whose time is over", () => {
     expect(left).toContain("HELDWORD");
     expect(left).toContain("TEACHERWORD");
     expect(left).toContain("CLASSWORD");
+    expect(left).toContain("EARLIERADULT");
     expect(left).not.toContain("OTHERFAMILY");
     expect(left).not.toContain("FREEWORD");
     expect(left).not.toContain("Noah Reyes");
