@@ -88,3 +88,51 @@ test("makes a course, which waits for its last lesson and then is there for a vi
     2,
   );
 });
+
+test("keeps the last words of a course being made, however slow the save before them is", async ({
+  page,
+  visitSite,
+}) => {
+  const { host, organizationId } = await visitedCompany({ name: "Elder Lamps" });
+  await subscribeCompany(organizationId);
+
+  await openDashboard({ host, organizationId, page, path: "courses/new", visitSite });
+  await page.getByRole("button", { name: "Write it yourself" }).click();
+  await page.getByRole("textbox", { name: "Course name" }).fill(COURSE);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.waitForURL(/\/dashboard\/courses\/[0-9a-f-]{36}$/u);
+
+  const answered = Promise.withResolvers<null>();
+  const saves: string[] = [];
+
+  await page.route(page.url(), async (route) => {
+    if (route.request().method() === "POST") {
+      await answered.promise;
+    }
+
+    await route.continue();
+  });
+
+  page.on("response", (response) => {
+    if (response.request().method() === "POST") {
+      saves.push(response.url());
+    }
+  });
+
+  const title = page.getByRole("textbox", { exact: true, name: "Title" });
+
+  for (const words of [NEW, COURSE]) {
+    // oxlint-disable-next-line no-await-in-loop -- One after the other, as someone types them.
+    await title.fill(words);
+    // oxlint-disable-next-line no-await-in-loop -- One after the other, as someone types them.
+    await title.blur();
+  }
+
+  answered.resolve(null);
+
+  await expect.poll(() => saves.length).toBe(2);
+
+  await page.reload();
+
+  await expect(title).toHaveValue(COURSE);
+});

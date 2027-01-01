@@ -1,6 +1,7 @@
 "use client";
 
 import { publishEditAction } from "@/lib/dashboard/change-actions";
+import { type SeenEdit } from "@zoonk/core/brands/changes/publish-edits";
 import { type BrandCourseDetail } from "@zoonk/core/brands/courses/get-brand-course";
 import { OWN_PICTURE } from "@zoonk/core/brands/lessons/cover-icons";
 import { PAGE_LESSON_LIMITS } from "@zoonk/core/brands/lessons/page-lesson-limits";
@@ -13,7 +14,7 @@ import { Textarea } from "@zoonk/ui/components/textarea";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PencilIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDraft } from "../use-draft";
 import { usePublish } from "../use-publish";
 
@@ -25,8 +26,16 @@ const MAX_LINE = 600;
 
 type Words = { line: string | null; needs: string | null; title: string };
 
+const FIELDS = ["line", "needs", "title"] as const;
+
 function clean({ line, needs, title }: Words): Words {
   return { line: line?.trim() || null, needs: needs?.trim() || null, title: title.trim() };
+}
+
+function toChange(next: Words, before: Words) {
+  const fields = FIELDS.filter((field) => next[field] !== before[field]);
+  const pick = (words: Words) => Object.fromEntries(fields.map((field) => [field, words[field]]));
+  return fields.length > 0 ? { set: pick(next), was: pick(before) } : null;
 }
 
 /** Words written where they're read: a field only once someone goes to change them. */
@@ -66,7 +75,10 @@ function InPlaceField({
   );
 }
 
-/** A course being made saves its words as someone leaves them. A live one waits for a press. */
+/**
+ * A course being made saves its words as someone leaves them, each save over what the one before it
+ * stores, answered yet or not. A live one waits for a press.
+ */
 export function useCourseWords({
   course: {
     id,
@@ -84,22 +96,42 @@ export function useCourseWords({
   const { edit, isTheirs, keep, set, takeTheirs, was, words } = useDraft<Words>({ clean, saved });
   const isChanged = Object.keys(set).length > 0;
   const isComplete = words.title.trim() !== "";
+  const stored = useRef(saved);
 
-  function send() {
-    if (isChanged && isComplete && !(isLive && publishing)) {
-      publish({
-        message: t("Updated"),
-        onPublished: keep,
-        save: () => publishEditAction({ id, model: "AcademyCourse", set, was }),
-      });
+  useEffect(() => {
+    if (!publishing) {
+      stored.current = { line, needs, title };
     }
+  }, [line, needs, publishing, title]);
+
+  function save(change: Pick<SeenEdit, "set" | "was">) {
+    publish({
+      message: t("Updated"),
+      onPublished: keep,
+      save: () => publishEditAction({ id, model: "AcademyCourse", ...change }),
+    });
   }
 
   function leave() {
     if (!isComplete) {
       takeTheirs("title");
-    } else if (!isLive) {
-      send();
+      return;
+    }
+
+    const next = clean(words);
+    const change = isLive ? null : toChange(next, stored.current);
+
+    if (change) {
+      stored.current = next;
+      save(change);
+    }
+  }
+
+  function send() {
+    if (!isLive) {
+      leave();
+    } else if (isChanged && isComplete && !publishing) {
+      save({ set, was });
     }
   }
 
