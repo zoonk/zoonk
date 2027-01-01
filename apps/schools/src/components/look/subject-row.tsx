@@ -3,8 +3,9 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { PlusIcon } from "lucide-react";
 import { ClassCircle } from "./class-circle";
 
+/** As wide as two lines of a long subject, and each name starts under its circle so the first is on the page's edge. */
 const ITEM_CLASS =
-  "focus-visible:ring-ring/50 press flex w-19 flex-col items-center gap-1.5 rounded-xl py-1 text-center text-xs leading-4 outline-none select-none focus-visible:ring-[3px]";
+  "focus-visible:ring-ring/50 press flex w-22 flex-col items-start gap-1.5 rounded-xl py-1 text-start text-xs leading-4 outline-none select-none focus-visible:ring-[3px]";
 
 /** The subjects of a class as circles, one of which the page is about. */
 export function SubjectRow({
@@ -22,7 +23,7 @@ export function SubjectRow({
 }) {
   return (
     <nav aria-label={label} data-slot="subject-row">
-      <ul className="-mx-3 flex flex-wrap gap-y-2">
+      <ul className="flex flex-wrap gap-x-1.5 gap-y-2">
         {subjects.map(({ href, id, name, picture }) => (
           <li key={id}>
             <LearnLink
@@ -35,7 +36,7 @@ export function SubjectRow({
               </ClassCircle>
               <span
                 className={cn(
-                  "long-words line-clamp-2 max-w-full wrap-anywhere",
+                  "long-words line-clamp-3 max-w-full wrap-anywhere",
                   id === current ? "font-semibold" : "text-muted-foreground",
                 )}
               >

@@ -16,16 +16,23 @@ import { type PictureKind, getKindPicture } from "./kind-stickers";
 
 /** In rem, so a class's seven are one row beside the menu. */
 const LEAST = 9;
-/** One, two or three take 18rem each at most, so a card alone on a computer is still a card. */
-const FEW_CLASS =
-  "has-[>:last-child:nth-child(1)]:max-w-72 has-[>:last-child:nth-child(2)]:max-w-144 has-[>:last-child:nth-child(3)]:max-w-216";
 
 const COLUMNS: CSSPropertiesWithVariables = {
-  ...pictureColumns({ fill: true, least: LEAST }),
+  ...pictureColumns({ least: LEAST }),
+  "--few": pictureColumns({ least: LEAST }).gridTemplateColumns,
   "--fill-inset": "0px",
+  "--many": pictureColumns({ fill: true, least: LEAST }).gridTemplateColumns,
   // The cards of a cover's shelf share its row. On a page that's a column, that would stretch them down it.
   flex: "none",
+  gridTemplateColumns: "var(--columns)",
 };
+
+/**
+ * A card alone keeps the size it has among others: half a phone, and at most 18rem on a computer, where four fill the
+ * row. The answers of a question share its column.
+ */
+const SIZES =
+  "[--columns:var(--few)] sm:[--columns:var(--many)] sm:has-[>:last-child:nth-child(1)]:max-w-72 sm:has-[>:last-child:nth-child(2)]:max-w-144 sm:has-[>:last-child:nth-child(3)]:max-w-216 in-data-[slot=question-page]:mx-auto in-data-[slot=question-page]:w-full in-data-[slot=question-page]:[--columns:var(--many)]";
 
 /**
  * Two in a row on a phone, where they're shorter so more of them are in sight, and up to seven in one where there's
@@ -34,7 +41,7 @@ const COLUMNS: CSSPropertiesWithVariables = {
 export function Doors({ className, style, ...props }: React.ComponentProps<typeof PictureCards>) {
   return (
     <PictureCards
-      className={cn("max-sm:[--cover-room:0.5rem]", FEW_CLASS, className)}
+      className={cn("max-sm:[--cover-room:0.5rem]", SIZES, className)}
       style={{ ...COLUMNS, ...style }}
       {...props}
     />
