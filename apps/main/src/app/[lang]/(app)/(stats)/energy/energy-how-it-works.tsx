@@ -45,7 +45,7 @@ export async function EnergyHowItWorks() {
     });
 
   return (
-    <PageSection aria-labelledby={TITLE_ID} className="max-w-column">
+    <PageSection aria-labelledby={TITLE_ID}>
       <PageSectionTitle id={TITLE_ID}>{t("How it works")}</PageSectionTitle>
       <ListGroup>
         <Change
