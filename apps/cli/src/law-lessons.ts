@@ -129,7 +129,7 @@ function groupByPlace(courses: readonly Course[]): Course[][] {
   return [...groups.values()];
 }
 
-/** One on a drawing is sent as its program and words, which the API lays out before anybody reads it. */
+/** A lesson is sent as its drawing's program and words, which the API lays out, and the last questions as screens. */
 function toChange({ drawn, ...screens }: Record<string, unknown>, version: unknown) {
   return isJsonObject(drawn)
     ? { setDrawing: { ...drawn, version } }

@@ -2,10 +2,10 @@ import "server-only";
 import { endingOfLesson } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-prompt";
 import { drawnLessonSchema } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-schema";
 import { readWords } from "../../../library/drawings/make-drawn-lesson";
-import { type DrawnFileLesson, type LessonFile } from "./lesson-file";
+import { type FileLesson, type LessonFile } from "./lesson-file";
 
 /** What code finds before anything is laid out: whether its program runs, and each word has a place on it. */
-async function problemsOf({ drawn }: DrawnFileLesson, language: string): Promise<string[]> {
+async function problemsOf({ drawn }: FileLesson, language: string): Promise<string[]> {
   const parsed = drawnLessonSchema.safeParse(drawn.words);
 
   if (!parsed.success) {
@@ -26,11 +26,9 @@ async function problemsOf({ drawn }: DrawnFileLesson, language: string): Promise
 export async function checkDrawnLessons({ language, lessons }: LessonFile): Promise<string[]> {
   const found = await Promise.all(
     lessons.map(async (lesson) =>
-      "drawn" in lesson
-        ? (await problemsOf(lesson, language)).map(
-            (problem) => `lesson ${String(lesson.lesson)}: ${problem}`,
-          )
-        : [],
+      (await problemsOf(lesson, language)).map(
+        (problem) => `lesson ${String(lesson.lesson)}: ${problem}`,
+      ),
     ),
   );
 
