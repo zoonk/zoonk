@@ -45,12 +45,6 @@ const foundStopSchema = z
   .meta({ id: "FoundStop" });
 export type FoundStop = z.output<typeof foundStopSchema>;
 
-export function toStopToGive(stop: FoundStop): StopToGive {
-  return stop.kind === "lesson"
-    ? { kind: "lesson", lessonId: stop.lessonId ?? "" }
-    : { itemIds: stop.itemIds, kind: "practice", skillId: stop.skillId };
-}
-
 /** An activity a student was given on their path. */
 export const givenStopSchema = z.object({
   assignmentId: z.string(),
@@ -64,7 +58,7 @@ export const givenStopSchema = z.object({
 
 const goalSchema = z
   .object({ id: z.string(), name: z.string(), picture: lessonIconSchema })
-  .meta({ id: "PathGoal" });
+  .meta({ id: "LearningPathGoal" });
 export type PathGoal = z.output<typeof goalSchema>;
 
 const rowSchema = z

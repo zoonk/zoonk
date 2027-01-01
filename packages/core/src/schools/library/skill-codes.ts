@@ -7,6 +7,7 @@ import { listItemsOfSkills } from "./exam-lists";
 /** A curriculum some students follow, and their grades, theirs first and then the ones before it, the latest first. */
 export const followedSchema = z
   .object({ framework: z.string(), grades: z.array(z.string()) })
+  .meta({ id: "FollowedCurriculum" })
   .nullable();
 export type Followed = z.output<typeof followedSchema>;
 

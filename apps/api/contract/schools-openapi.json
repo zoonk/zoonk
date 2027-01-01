@@ -15766,6 +15766,25 @@
         ],
         "additionalProperties": false
       },
+      "FollowedCurriculum": {
+        "type": "object",
+        "properties": {
+          "framework": {
+            "type": "string"
+          },
+          "grades": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "framework",
+          "grades"
+        ],
+        "additionalProperties": false
+      },
       "FoundStop": {
         "type": "object",
         "properties": {
@@ -17032,6 +17051,26 @@
         },
         "required": [
           "questionId"
+        ],
+        "additionalProperties": false
+      },
+      "LearningPathGoal": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "picture": {
+            "$ref": "#/components/schemas/LessonIcon"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "picture"
         ],
         "additionalProperties": false
       },
@@ -25529,26 +25568,6 @@
         ],
         "additionalProperties": false
       },
-      "PathGoal": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "picture": {
-            "$ref": "#/components/schemas/LessonIcon"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "picture"
-        ],
-        "additionalProperties": false
-      },
       "PathRow": {
         "type": "object",
         "properties": {
@@ -25556,12 +25575,12 @@
             "type": "string"
           },
           "goal": {
-            "$ref": "#/components/schemas/PathGoal"
+            "$ref": "#/components/schemas/LearningPathGoal"
           },
           "goals": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/PathGoal"
+              "$ref": "#/components/schemas/LearningPathGoal"
             }
           },
           "gradeKey": {
@@ -44817,23 +44836,11 @@
                 },
                 "followed": {
                   "nullable": true,
-                  "type": "object",
-                  "properties": {
-                    "framework": {
-                      "type": "string"
-                    },
-                    "grades": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/FollowedCurriculum"
                     }
-                  },
-                  "required": [
-                    "framework",
-                    "grades"
-                  ],
-                  "additionalProperties": false
+                  ]
                 },
                 "key": {
                   "type": "string"
@@ -44914,23 +44921,11 @@
           },
           "followed": {
             "nullable": true,
-            "type": "object",
-            "properties": {
-              "framework": {
-                "type": "string"
-              },
-              "grades": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FollowedCurriculum"
               }
-            },
-            "required": [
-              "framework",
-              "grades"
-            ],
-            "additionalProperties": false
+            ]
           },
           "give": {
             "nullable": true,

@@ -25,11 +25,12 @@ import { seeClassWork } from "../work/see-class-work";
 import { askForMissing } from "./ask-for-missing";
 import { getPathsToGive } from "./get-paths-to-give";
 import { addToPath, givePaths } from "./give-paths";
-import { type PathsToGive, toStopToGive } from "./path-contract";
+import { type PathsToGive } from "./path-contract";
 import { readPathPlace } from "./path-shape";
 import { seeClassPaths } from "./see-class-paths";
 import { seeStudentSkill } from "./see-student-skill";
 import { seeStudentWork } from "./see-student-work";
+import { toStopToGive } from "./stop-to-give";
 
 const AVA = ["Ava", "Moss"] as const;
 const BEN = ["Ben", "Ito"] as const;

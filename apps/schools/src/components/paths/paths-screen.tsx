@@ -4,11 +4,8 @@ import { type PathsFor } from "@/lib/learning-paths";
 import { useChange } from "@/lib/use-change";
 import { useLookAgain } from "@/lib/use-look-again";
 import { useSentKey } from "@/lib/use-sent-key";
-import {
-  type PathRow,
-  type PathsToGive,
-  toStopToGive,
-} from "@zoonk/core/schools/paths/path-contract";
+import { type PathRow, type PathsToGive } from "@zoonk/core/schools/paths/path-contract";
+import { toStopToGive } from "@zoonk/core/schools/paths/stop-to-give";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { FaceStack } from "@zoonk/learn/_components/person-face";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
