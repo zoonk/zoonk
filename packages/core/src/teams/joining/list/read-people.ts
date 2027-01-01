@@ -7,6 +7,8 @@ import { findDateOrder } from "./read-date";
 export type ListedPerson = {
   email: string | null;
   firstDay: string | null;
+  /** Whether the list says their name. One made from their address isn't what they're called. */
+  isNamed: boolean;
   language: SupportedLocale | null;
   lead: string | null;
   /** Each beside the team it was written with: whoever leads one of somebody's teams doesn't lead the other. */
@@ -198,6 +200,7 @@ export function readPeople(
       {
         email,
         firstDay,
+        isNamed: whole !== null,
         language: readLanguage(cell(row, "language")),
         lead,
         leads: lead && team ? [{ lead, team }] : [],
