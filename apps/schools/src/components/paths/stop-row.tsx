@@ -13,14 +13,11 @@ import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { PracticeQuestions } from "../work/practice-questions";
 import { readStopQuestionsAction } from "./path-actions";
-import { StopPicture, useStopKinds } from "./stop-picture";
-
-/** With large letters on a phone the words get the whole width, under the picture, and the button stays over its end. */
-const SHOWN_CLASS =
-  "flex min-w-0 flex-1 items-center gap-4 py-2.5 @max-[15rem]:flex-wrap @max-[15rem]:gap-y-3";
+import { STOP_SHOWN_CLASS, StopLine, StopWords } from "./stop-line";
+import { useStopKinds } from "./stop-picture";
 
 const OPEN_CLASS = cn(
-  SHOWN_CLASS,
+  STOP_SHOWN_CLASS,
   "hover:bg-muted/70 focus-visible:ring-ring/50 -mx-2 rounded-xl px-2 text-start outline-none focus-visible:ring-[3px]",
 );
 
@@ -116,21 +113,12 @@ export function StopRow({
     stop,
   });
 
-  const shown = (
-    <>
-      <StopPicture className="size-13" stop={stop} />
-      <span className="flex min-w-0 flex-1 flex-col @max-[15rem]:order-last @max-[15rem]:basis-full">
-        <span className="leading-5 font-medium wrap-anywhere">{stop.title}</span>
-        <span className="text-muted-foreground text-sm">{sayLine(stop)}</span>
-      </span>
-    </>
-  );
-
+  const shown = <StopWords line={sayLine(stop)} stop={stop} />;
   const canOpen = stop.state === "ready";
 
   return (
     <li className="@container flex flex-col">
-      <div className="relative flex items-center gap-3">
+      <StopLine action={action}>
         {canOpen && stop.lessonId && (
           <LearnLink
             className={OPEN_CLASS}
@@ -153,13 +141,8 @@ export function StopRow({
             />
           </button>
         )}
-        {!canOpen && <div className={SHOWN_CLASS}>{shown}</div>}
-        {action && (
-          <span className="shrink-0 @max-[15rem]:absolute @max-[15rem]:inset-e-0 @max-[15rem]:top-4">
-            {action}
-          </span>
-        )}
-      </div>
+        {!canOpen && <div className={STOP_SHOWN_CLASS}>{shown}</div>}
+      </StopLine>
       {isOpen && isReading && <Skeleton className="mb-3 h-24 rounded-lg" />}
       {isOpen && !isReading && questions && <PracticeQuestions questions={questions} />}
       {isOpen && !isReading && hasFailed && <ListLoadError onRetry={read} />}

@@ -17,7 +17,8 @@ import { useEffect, useState, useTransition } from "react";
 import { MoreStops, StopButton } from "./edit-path";
 import { addToPathAction, findPathsAction } from "./path-actions";
 import { PathSheet } from "./path-sheet";
-import { StopPicture, useStopKinds } from "./stop-picture";
+import { STOP_SHOWN_CLASS, StopLine, StopWords } from "./stop-line";
+import { useStopKinds } from "./stop-picture";
 import { StopRow } from "./stop-row";
 
 type Stop = SeenPath["stops"][number];
@@ -30,7 +31,7 @@ function GivenStop({ onTaken, stop }: { onTaken: () => void; stop: Stop }) {
   const kinds = useStopKinds();
   const failed = useChangeSaveFailed();
   const [isTaking, startTaking] = useTransition();
-  const { assignmentId, isDone, isOpened, title } = stop;
+  const { assignmentId, isDone, isOpened } = stop;
 
   const takeOut = () =>
     startTaking(async () => {
@@ -46,24 +47,30 @@ function GivenStop({ onTaken, stop }: { onTaken: () => void; stop: Stop }) {
     });
 
   return (
-    <li className="flex items-center gap-3">
-      <div className="flex min-w-0 flex-1 items-center gap-4 py-2.5">
-        <StopPicture className="size-13" stop={stop} />
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="leading-5 font-medium wrap-anywhere">{title}</span>
-          <span className="text-muted-foreground text-sm">
-            {isDone
-              ? t({
-                  description:
-                    "[completion-status] Indicates that a learning item, task, or preparation step is finished.",
-                  id: "studyItemDone",
-                  message: "Done",
-                })
-              : kinds[stop.kind]}
-          </span>
-        </span>
-      </div>
-      {!isOpened && <StopButton busy={isTaking} does="takeOut" onClick={takeOut} title={title} />}
+    <li className="@container">
+      <StopLine
+        action={
+          !isOpened && (
+            <StopButton busy={isTaking} does="takeOut" onClick={takeOut} title={stop.title} />
+          )
+        }
+      >
+        <div className={STOP_SHOWN_CLASS}>
+          <StopWords
+            line={
+              isDone
+                ? t({
+                    description:
+                      "[completion-status] Indicates that a learning item, task, or preparation step is finished.",
+                    id: "studyItemDone",
+                    message: "Done",
+                  })
+                : kinds[stop.kind]
+            }
+            stop={stop}
+          />
+        </div>
+      </StopLine>
     </li>
   );
 }
