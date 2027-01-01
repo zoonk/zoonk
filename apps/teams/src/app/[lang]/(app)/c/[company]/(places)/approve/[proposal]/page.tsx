@@ -1,5 +1,6 @@
 import { type Decision, DecisionBar } from "@/components/approve/decision-bar";
 import { Proposal, type SeenProposal } from "@/components/approve/proposal";
+import { ReadingParts } from "@/components/approve/reading-parts";
 import { HeadLine, ThingHead } from "@/components/look/thing-head";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getTargets } from "@/lib/lead-reads";
@@ -39,6 +40,15 @@ function findName({
   }
 
   return review?.status === "ready" ? (review.changes[0]?.title ?? null) : null;
+}
+
+function listUnread({ parts, problem }: SeenProposal): Decision["unread"] {
+  const unread = problem === "unread" ? parts.filter(({ isOpened }) => !isOpened) : [];
+
+  return {
+    areLessons: unread.every(({ place }) => place !== null),
+    ids: unread.map(({ id }) => id),
+  };
 }
 
 async function findMedia({
@@ -132,48 +142,50 @@ async function Approve({ params }: Pick<Props, "params">) {
   };
 
   return (
-    <PlaceChildPage
-      back={{ href: getCompanyPath(company, "/courses"), label: t("Courses") }}
-      bar={
-        isOpen && (
-          <DecisionBar
-            batchId={batchId}
-            company={company}
-            isUnread={problem === "unread"}
-            mayApprove={runs || (!give && !message)}
-            media={media}
-            organizationId={mine.id}
-            price={price}
-            proposalId={proposal.id}
-            reviewed={proposal.reviewed}
-            state={state}
-          />
-        )
-      }
-      header={
-        <ThingHead
-          ground={{ company: mine.color }}
-          picture={give?.picture ?? null}
-          title={name ?? titles[state]}
-        >
-          {name && (
-            <HeadLine>
-              <SparklesIcon aria-hidden="true" />
-              {titles[state]}
-            </HeadLine>
-          )}
-          {reason && <p className="max-w-prose text-base wrap-anywhere">{reason}</p>}
-        </ThingHead>
-      }
-    >
-      <Proposal
-        company={company}
-        faces={await findFaces({ company, give, mine })}
-        proposal={proposal}
-        review={review?.status === "ready" ? review : null}
-      />
-      {media === "making" && <RefreshUntilReady again={t("Check again")} />}
-    </PlaceChildPage>
+    <ReadingParts>
+      <PlaceChildPage
+        back={{ href: getCompanyPath(company, "/courses"), label: t("Courses") }}
+        bar={
+          isOpen && (
+            <DecisionBar
+              batchId={batchId}
+              company={company}
+              mayApprove={runs || (!give && !message)}
+              media={media}
+              organizationId={mine.id}
+              price={price}
+              proposalId={proposal.id}
+              reviewed={proposal.reviewed}
+              state={state}
+              unread={listUnread(proposal)}
+            />
+          )
+        }
+        header={
+          <ThingHead
+            ground={{ company: mine.color }}
+            picture={give?.picture ?? null}
+            title={name ?? titles[state]}
+          >
+            {name && (
+              <HeadLine>
+                <SparklesIcon aria-hidden="true" />
+                {titles[state]}
+              </HeadLine>
+            )}
+            {reason && <p className="max-w-prose text-base wrap-anywhere">{reason}</p>}
+          </ThingHead>
+        }
+      >
+        <Proposal
+          company={company}
+          faces={await findFaces({ company, give, mine })}
+          proposal={proposal}
+          review={review?.status === "ready" ? review : null}
+        />
+        {media === "making" && <RefreshUntilReady again={t("Check again")} />}
+      </PlaceChildPage>
+    </ReadingParts>
   );
 }
 

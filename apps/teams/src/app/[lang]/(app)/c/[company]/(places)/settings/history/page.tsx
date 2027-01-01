@@ -54,6 +54,10 @@ async function Entries({ after, company }: { after?: string; company: string }) 
           .map((entry) => ({
             at: entry.at,
             id: entry.id,
+            person:
+              entry.personId && entry.look
+                ? { id: entry.personId, look: entry.look, name: entry.personName ?? "" }
+                : null,
             what: words.toWhat(entry),
             who: words.toWho(entry),
           }))}

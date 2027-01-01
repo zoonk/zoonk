@@ -59,7 +59,7 @@ export function HeadCount({
   open,
   total,
 }: {
-  /** The day it's for. */
+  /** The day it's for, where that's everybody's. */
   by?: DueValues;
   done: number;
   open?: Opens;

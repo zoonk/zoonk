@@ -196,16 +196,14 @@ function OrderMenu({ onChange, order }: { onChange: (order: Order) => void; orde
   );
 }
 
-/** What a company has to learn, as covers. `tabs` stand over them, with an order to pick once they're many. */
+/** What a company has to learn, as covers, with an order to pick once they're many. */
 export function Shelf({
   company,
   items,
-  tabs,
   today,
 }: {
   company: string;
   items: readonly OnShelf[];
-  tabs?: React.ReactNode;
   /** Null for whoever leads nobody, who sees no days. */
   today: Date | null;
 }) {
@@ -214,10 +212,9 @@ export function Shelf({
 
   return (
     <>
-      {(tabs || isMany) && (
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0 flex-1">{tabs}</div>
-          {isMany && <OrderMenu onChange={setOrder} order={order} />}
+      {isMany && (
+        <div className="flex justify-end">
+          <OrderMenu onChange={setOrder} order={order} />
         </div>
       )}
       <CourseShelf size={isMany ? "small" : "large"}>

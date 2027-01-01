@@ -1,3 +1,5 @@
+import { latest } from "@zoonk/utils/calendar-day";
+
 type WithDay = { dueOn: Date | null };
 
 /**
@@ -22,6 +24,13 @@ export function findWhoseDay<Person extends WithDay>(
     dueOn: next === null ? null : new Date(next),
     people: people.filter(({ dueOn }) => (dueOn?.getTime() ?? null) === next),
   };
+}
+
+/** The day of everybody who still has it, for a sentence about all of them: one that passed is for today. Null where they differ. */
+export function findEverybodysDay(people: readonly WithDay[], today: Date): Date | null {
+  const days = new Set(people.map(({ dueOn }) => dueOn && latest(dueOn, today).getTime()));
+  const [day] = days;
+  return days.size === 1 && day ? new Date(day) : null;
 }
 
 /**

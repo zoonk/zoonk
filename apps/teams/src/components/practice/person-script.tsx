@@ -2,6 +2,7 @@
 
 import { getGround } from "@zoonk/learn/_components/ground";
 import { cn } from "@zoonk/ui/lib/utils";
+import { getFirstName } from "@zoonk/utils/first-name";
 import { PencilIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -54,9 +55,52 @@ function PartWords({ part, situation }: { part: ScriptPart; situation: Situation
   );
 }
 
+function isWrong({ problem }: ScriptPart, { test }: Situation): boolean {
+  return problem !== undefined && Boolean(test?.problems.includes(problem));
+}
+
 /** A part with a problem is amber. */
-function getPartGround({ problem }: ScriptPart, { test }: Situation) {
-  return getGround(problem && test?.problems.includes(problem) ? "attention" : "neutral");
+function getPartGround(part: ScriptPart, situation: Situation) {
+  return getGround(isWrong(part, situation) ? "attention" : "neutral");
+}
+
+/** What the test found wrong on this part, and what to write here instead. */
+function WhatToFix({ part, situation }: { part: ScriptPart; situation: Situation }) {
+  const t = useExtracted();
+  const name = getFirstName(situation.page.person.name);
+
+  if (!part.problem || !isWrong(part, situation)) {
+    return null;
+  }
+
+  const words = {
+    neverLeaves: t({
+      description:
+        "What to fix in a conversation to practice, after a test of it: the other person never leaves, however badly they're treated. It stands on the card with what makes them angrier. {name} is them, such as Diane.",
+      message: "{name} stays even when nobody tries to help. Add what would make {name} leave.",
+      values: { name },
+    }),
+    saysLimit: t({
+      description:
+        "What to fix in a conversation to practice, after a test of it: the other person said the least they accept. It stands on the card with what they want. {name} is them, such as Diane.",
+      message: "{name} says right away the least that would do. Take that out of here.",
+      values: { name },
+    }),
+    tooEasy: t({
+      description:
+        "What to fix in a conversation to practice, after a test of it: it's too easy. It stands on the cards with what they keep to themselves and the least they accept. {name} is them, such as Diane.",
+      message: "Being rude to {name} still works. Make {name} ask for more here.",
+      values: { name },
+    }),
+    tooHard: t({
+      description:
+        "What to fix in a conversation to practice, after a test of it: it's too hard. It stands on the card with what people can offer. {name} is the other person, such as Diane.",
+      message: "Even a good answer doesn’t work on {name}. Add something {name} would accept.",
+      values: { name },
+    }),
+  }[part.problem];
+
+  return <span className="text-sm font-medium text-pretty">{words}</span>;
 }
 
 type OfScript = { onOpen: (part: ScriptPart) => void; situation: Situation };
@@ -75,10 +119,16 @@ function ScriptCard({ onOpen, part, situation }: OfScript & { part: ScriptPart }
         <ScriptHead sticker={part.sticker} title={part.title}>
           <PencilIcon
             aria-hidden="true"
-            className="text-faint ms-auto hidden size-4 shrink-0 group-hover/part:block pointer-coarse:block"
+            className={cn(
+              "ms-auto size-4 shrink-0",
+              isWrong(part, situation)
+                ? "text-foreground"
+                : "text-faint hidden group-hover/part:block pointer-coarse:block",
+            )}
           />
         </ScriptHead>
       )}
+      <WhatToFix part={part} situation={situation} />
       <PartWords part={part} situation={situation} />
     </button>
   );
@@ -102,6 +152,7 @@ function SecretCards({
       <h2>
         <ScriptHead sticker="puzzle piece" title={title} />
       </h2>
+      {first && <WhatToFix part={first} situation={situation} />}
       <div className="grid gap-2" style={SECRETS}>
         {secrets.map((part) => (
           <button
@@ -118,13 +169,21 @@ function SecretCards({
   );
 }
 
-/** What somebody has to check before people get it: what's true of their company, what was found wrong, and a change. */
-function isToCheck({ fields, key, problem }: ScriptPart, { inUse, page, test }: Situation) {
+/**
+ * What somebody has to check before people get it: what's true of their company, and a change. While a test found
+ * something wrong, only that.
+ */
+function isToCheck(part: ScriptPart, situation: Situation): boolean {
+  const { inUse, page, test } = situation;
+
+  if (test && test.problems.length > 0) {
+    return isWrong(part, situation);
+  }
+
   return (
-    key === "offer" ||
-    key === "goals" ||
-    (problem !== undefined && test?.problems.includes(problem)) ||
-    (inUse !== null && fields.some((field) => field.read(inUse) !== field.read(page)))
+    part.key === "offer" ||
+    part.key === "goals" ||
+    (inUse !== null && part.fields.some((field) => field.read(inUse) !== field.read(page)))
   );
 }
 

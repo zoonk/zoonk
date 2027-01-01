@@ -1011,6 +1011,18 @@ msgctxt "IlMuZH"
 msgid "That didn’t work. Try again."
 msgstr "うまくいきませんでした。もう一度お試しください。"
 
+#. A button, in the place of “Approve”: opens the first lesson somebody has to read before they can approve it.
+#: src/components/approve/decision-bar.tsx
+msgctxt "WgG4G1"
+msgid "Read {count, plural, one {# lesson} other {# lessons}} first"
+msgstr "先に{count, plural, other {#件のレッスン}}を読む"
+
+#. A button, in the place of “Approve”: opens the first change somebody has to read before they can approve it.
+#: src/components/approve/decision-bar.tsx
+msgctxt "l4Qamp"
+msgid "Read {count, plural, one {# change} other {# changes}} first"
+msgstr "先に{count, plural, other {#件の変更}}を読む"
+
 #. Somebody has no passkey yet, which approving something for a company needs.
 #: src/components/approve/decision-bar.tsx
 msgctxt "AqAgoT"
@@ -1203,17 +1215,11 @@ msgctxt "Cz6q2W"
 msgid "A change"
 msgstr "変更"
 
-#. Beside how much of our AI a company used, of what it may use before it pays its first bill.
+#. Beside an amount of money, such as $8: how much of our AI a company may still use before it pays its first bill. What it used is on the same page.
 #: src/components/billing/ai-ceiling.tsx
-msgctxt "d5jNeC"
-msgid "AI until your first bill is paid"
-msgstr "最初の支払いまでのAI利用"
-
-#. How much of an amount of money is used, such as “$12 of $20”.
-#: src/components/billing/ai-ceiling.tsx
-msgctxt "jDgmNG"
-msgid "{used} of {ceiling}"
-msgstr "{used}/{ceiling}"
+msgctxt "S9NSyl"
+msgid "AI left until your first bill is paid"
+msgstr "最初の支払いまでに使えるAIの残り"
 
 #. A company used all the AI we let it use before it pays its first bill. {day} is a day, such as January 8, 2027.
 #: src/components/billing/ai-ceiling.tsx
@@ -2385,12 +2391,6 @@ msgctxt "fbp7DO"
 msgid "It doesn’t say this anymore."
 msgstr "この記載はなくなりました。"
 
-#. After where a document says something, which was different before.
-#: src/components/courses/draft/settle-point.tsx
-msgctxt "fNf_-S"
-msgid "It changed."
-msgstr "内容が変わりました。"
-
 #. After where a document says something that a course's lessons leave out.
 #: src/components/courses/draft/settle-point.tsx
 msgctxt "6I-RnD"
@@ -2751,11 +2751,11 @@ msgctxt "24_L0E"
 msgid "Our team needs"
 msgstr "チームに必要なのは"
 
-#. The empty box's example on a company's Courses page, after “Our team needs”.
+#. The empty box's example on a company's Courses page, after “Our team needs”. It has about 24 letters of room on a phone.
 #: src/components/courses/need/course-field.tsx
-msgctxt "XTurF2"
-msgid "to handle refunds after 30 days…"
-msgstr "30日を過ぎた返金への対応…"
+msgctxt "UpNFLe"
+msgid "to handle refunds…"
+msgstr "返金への対応…"
 
 #. A button. Puts back a lesson somebody just took out of a new course.
 #: src/components/courses/need/new-lessons.tsx
@@ -2938,12 +2938,6 @@ msgstr "自社のAI"
 msgctxt "f0Sf6g"
 msgid "Add a file"
 msgstr "ファイルを追加"
-
-#. On an empty card among a company's documents, where a file can be dropped.
-#: src/components/courses/shelf/document-shelf.tsx
-msgctxt "jPykfR"
-msgid "Drop a file"
-msgstr "ファイルをドロップ"
 
 #: src/components/courses/shelf/document-shelf.tsx
 msgctxt "wuO47o"
@@ -3128,6 +3122,12 @@ msgctxt "kNTspR"
 msgid "About {price} a lesson"
 msgstr "1レッスンあたり約{price}"
 
+#. A row and a button. Closes a whole company's account with us. {name} is the company, such as Finch Home.
+#: src/components/data/closing.tsx
+msgctxt "S_mc0e"
+msgid "Close {name}’s account"
+msgstr "{name}のアカウントを閉鎖する"
+
 #: src/components/data/closing.tsx
 msgctxt "pXthIo"
 msgid "Close the account"
@@ -3148,10 +3148,11 @@ msgctxt "PmF3nT"
 msgid "You have a contract with us. Write to us, and we’ll end it with you."
 msgstr "現在、Zoonkとの契約があります。ご連絡いただければ、一緒に解約の手続きを進めます。"
 
+#. Asks before a whole company's account with us closes. {name} is the company, such as Finch Home.
 #: src/components/data/closing.tsx
-msgctxt "VdEYk3"
-msgid "Close the account?"
-msgstr "アカウントを閉鎖しますか？"
+msgctxt "-Q2Dfu"
+msgid "Close {name}’s account?"
+msgstr "{name}のアカウントを閉鎖しますか？"
 
 #: src/components/data/closing.tsx
 msgctxt "AbtPB2"
@@ -3307,7 +3308,6 @@ msgid "{price} for each person, each month"
 msgstr "1人あたり月額{price}"
 
 #: src/components/give/give-link.tsx
-#: src/components/own-ai/connect-own-ai.tsx
 msgctxt "4l6vz1"
 msgid "Copy"
 msgstr "コピー"
@@ -5891,6 +5891,13 @@ msgctxt "3GMGGZ"
 msgid "Some teams"
 msgstr "一部のチーム"
 
+#. Under what a company still has to do for a training: opens the things that are done.
+#: src/components/look/done-stops.tsx
+#: src/components/people/their-covers.tsx
+msgctxt "UoHkIh"
+msgid "{count, number} done"
+msgstr "完了：{count, number}"
+
 #. Read aloud: a button after the first faces of a row of people. Shows the others.
 #: src/components/look/face-line.tsx
 msgctxt "wBMXD7"
@@ -6071,12 +6078,6 @@ msgctxt "Jzg3Gt"
 msgid "ChatGPT, Grok, Muse and others"
 msgstr "ChatGPT、Grok、Museなど"
 
-#. A button. Copies the address somebody adds to an AI, such as ChatGPT, to connect it to their company.
-#: src/components/own-ai/connect-own-ai.tsx
-msgctxt "qvd8RY"
-msgid "Copy the address"
-msgstr "アドレスをコピー"
-
 #: src/components/own-ai/connect-own-ai.tsx
 #: src/components/people/person-menu.tsx
 #: src/components/people/use-share.ts
@@ -6084,6 +6085,12 @@ msgstr "アドレスをコピー"
 msgctxt "p556q3"
 msgid "Copied"
 msgstr "コピーしました"
+
+#. A button. Copies the address somebody adds to an AI, such as ChatGPT, to connect it to their company.
+#: src/components/own-ai/connect-own-ai.tsx
+msgctxt "qvd8RY"
+msgid "Copy the address"
+msgstr "アドレスをコピー"
 
 #. A switch: a company's own AI, such as Claude, may suggest courses and who gets them.
 #: src/components/own-ai/own-ai-settings.tsx
@@ -8140,12 +8147,6 @@ msgctxt "oJ36Ce"
 msgid "What {name} picked for you"
 msgstr "{name}さんが選んだ練習"
 
-#. Under what a company still has to do for a training: opens the things that are done.
-#: src/components/people/their-covers.tsx
-msgctxt "UoHkIh"
-msgid "{count, number} done"
-msgstr "完了：{count, number}"
-
 #. A new person's first weeks at work.
 #: src/components/people/their-road.tsx
 msgctxt "_oWz5F"
@@ -8685,51 +8686,21 @@ msgctxt "cz4Vhv"
 msgid "Only you see it"
 msgstr "自分だけに表示されます"
 
-#. What to fix in a conversation to practice, after a test of it: the other person never leaves, however badly they're treated.
+#. A button. Undoes what somebody changed on a page, back to the one people have.
 #: src/components/practice/person-check.tsx
-msgctxt "Kgqzwn"
-msgid "They stay even when nobody tries. Say what makes it worse."
-msgstr "いいかげんに応対しても、相手が立ち去りません。何をされると態度が悪化するのかを書いてください。"
-
-#. What to fix in a conversation to practice, after a test of it: the other person said the least they accept.
-#: src/components/practice/person-check.tsx
-msgctxt "nzUuKr"
-msgid "They gave their limit away. Take the number out of what they want."
-msgstr "相手が自分の限度を明かしてしまいました。「相手の望み」から数字を外してください。"
-
-#. What to fix in a conversation to practice, after a test of it: it's too easy.
-#: src/components/practice/person-check.tsx
-msgctxt "EtDy23"
-msgid "Somebody rude or careless still wins. Make the limit stricter."
-msgstr "失礼な人や雑な人でも、うまくいってしまいます。限度をもっと厳しくしてください。"
-
-#. What to fix in a conversation to practice, after a test of it: it's too hard.
-#: src/components/practice/person-check.tsx
-msgctxt "cRkPco"
-msgid "Somebody good can’t win. Check that what your people can offer fits the limit."
-msgstr "上手な人でも、うまくいきません。チームが提示できる内容で限度を満たせるか確認してください。"
+msgctxt "cHM4Ym"
+msgid "Undo the changes"
+msgstr "変更を元に戻す"
 
 #: src/components/practice/person-check.tsx
 msgctxt "1dRO7x"
 msgid "They practice the page from before until this one is ready."
 msgstr "準備ができるまで、メンバーは変更前のページで練習します。"
 
-#. Over what's wrong with a conversation people would practice, found by playing it before anybody gets it.
-#: src/components/practice/person-check.tsx
-msgctxt "RX0058"
-msgid "It isn’t fair yet"
-msgstr "まだ公平な内容ではありません"
-
 #: src/components/practice/person-check.tsx
 msgctxt "P_b3LW"
 msgid "People don’t have your changes yet"
 msgstr "変更はまだメンバーに反映されていません"
-
-#. A button. Undoes what somebody changed on a page, back to the one people have.
-#: src/components/practice/person-check.tsx
-msgctxt "cHM4Ym"
-msgid "Undo the changes"
-msgstr "変更を元に戻す"
 
 #. A button. Starts a call or a chat with an invented person, such as Diane.
 #: src/components/practice/person-check.tsx
@@ -8773,6 +8744,30 @@ msgstr "チャットのみ"
 msgctxt "yolkVo"
 msgid "People still have: {words}"
 msgstr "現在表示されている内容：{words}"
+
+#. What to fix in a conversation to practice, after a test of it: the other person never leaves, however badly they're treated. It stands on the card with what makes them angrier. {name} is them, such as Diane.
+#: src/components/practice/person-script.tsx
+msgctxt "gW_qJC"
+msgid "{name} stays even when nobody tries to help. Add what would make {name} leave."
+msgstr "誰も助けようとしなくても、{name}さんは立ち去りません。何をされたら立ち去るのかを書き足してください。"
+
+#. What to fix in a conversation to practice, after a test of it: the other person said the least they accept. It stands on the card with what they want. {name} is them, such as Diane.
+#: src/components/practice/person-script.tsx
+msgctxt "hb6kDC"
+msgid "{name} says right away the least that would do. Take that out of here."
+msgstr "{name}さんが、受け入れる最低ラインをすぐに言ってしまいます。ここから外してください。"
+
+#. What to fix in a conversation to practice, after a test of it: it's too easy. It stands on the cards with what they keep to themselves and the least they accept. {name} is them, such as Diane.
+#: src/components/practice/person-script.tsx
+msgctxt "gB1yAP"
+msgid "Being rude to {name} still works. Make {name} ask for more here."
+msgstr "{name}さんには、失礼な応対でもうまくいってしまいます。ここで、もっと多くを求めるようにしてください。"
+
+#. What to fix in a conversation to practice, after a test of it: it's too hard. It stands on the card with what people can offer. {name} is the other person, such as Diane.
+#: src/components/practice/person-script.tsx
+msgctxt "U8SSSD"
+msgid "Even a good answer doesn’t work on {name}. Add something {name} would accept."
+msgstr "上手に応対しても、{name}さんには通じません。{name}さんが受け入れられるものを書き足してください。"
 
 #. How a practice ended: the other person agreed. {name} is the invented person somebody practices with, such as Diane.
 #: src/components/practice/pick-screen.tsx
@@ -9035,17 +9030,17 @@ msgctxt "6B1G8C"
 msgid "Only {name} reads it, for 30 days. You can take it back."
 msgstr "読めるのは{name}さんだけで、期間は30日間です。共有はいつでも取り消せます。"
 
-#. A practice a colleague showed the reader. {name} is the colleague.
+#. At the end of a row with the name of a practice: a colleague showed it to the reader. {name} is the colleague.
 #: src/components/practice/shown-rows.tsx
-msgctxt "9JkLzP"
-msgid "{name} showed you one"
-msgstr "{name}さんが練習を見せてくれました"
+msgctxt "uPBXlo"
+msgid "{name} showed you"
+msgstr "{name}さんが見せてくれた練習"
 
-#. Title over the reader's own practices that a colleague can read now. {name} is that colleague.
+#. At the end of a row with the name of a practice: the reader showed it to a colleague, who can read it now. {name} is that colleague.
 #: src/components/practice/shown-rows.tsx
-msgctxt "jHtPtM"
-msgid "{name} can read"
-msgstr "{name}さんが読める練習"
+msgctxt "Xx0Loj"
+msgid "{name} can read it"
+msgstr "{name}さんが読めます"
 
 #: src/components/practice/shown-until.tsx
 msgctxt "a6TFbS"

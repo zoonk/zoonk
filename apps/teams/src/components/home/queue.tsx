@@ -105,7 +105,8 @@ function MoreCard({ items, onOpen }: { items: readonly QueueItem[]; onOpen: () =
   return (
     <PictureCard
       art={
-        <span className="flex" style={REST_ROOM}>
+        // Wider than a picture, so it runs over both of its sides and stays over its words.
+        <span className="flex w-full min-w-0 justify-center" style={REST_ROOM}>
           {items.slice(0, MOST_REST).map((item, index) => (
             <RestPicture isFirst={index === 0} item={item} key={item.key} />
           ))}
@@ -206,7 +207,7 @@ export function Queue({
         {cards.length > 0 && (
           <PictureCards
             beside={cards.length + rest.length < MOST_CARDS ? cards.length : undefined}
-            fill={isCut || cards.length === MOST_CARDS}
+            fill={isCut || cards.length === 1 || cards.length === MOST_CARDS}
           >
             {cards.map((item) => (
               <Card item={item} key={item.key} onPick={() => pick(item.key)} />

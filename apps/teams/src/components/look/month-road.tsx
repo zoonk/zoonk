@@ -37,11 +37,13 @@ export function MonthRoad({
   );
 }
 
-export type MonthStopState = "ahead" | "done" | "next";
+/** `folded` stands for several that are done. */
+export type MonthStopState = "ahead" | "done" | "folded" | "next";
 
 const DISC_CLASS = {
   ahead: "bg-muted",
   done: "bg-success/15",
+  folded: "bg-success text-background forced-color-adjust-none",
   next: "ring-success ring-[3px]",
 } as const satisfies Readonly<Record<MonthStopState, string>>;
 
@@ -52,7 +54,8 @@ function StopDisc({ children, state }: { children: React.ReactNode; state: Month
     <span className="bg-background relative z-1 size-12 shrink-0 rounded-full @3xl/road:size-16">
       <span
         className={cn(
-          "text-muted-foreground grid size-full place-items-center rounded-full",
+          "grid size-full place-items-center rounded-full",
+          state !== "folded" && "text-muted-foreground",
           DISC_CLASS[state],
         )}
       >
@@ -89,7 +92,7 @@ export function MonthStop({
   open?: Opens;
   picture?: LessonIcon | null;
   state?: MonthStopState;
-  title: string;
+  title: React.ReactNode;
 }) {
   const t = useExtracted();
   const isDone = state === "done";
@@ -106,7 +109,7 @@ export function MonthStop({
           aria-hidden="true"
           className={cn(
             "absolute inset-s-[23px] top-6 -bottom-6 w-0.5 forced-color-adjust-none @3xl/road:inset-s-1/2 @3xl/road:top-[30.5px] @3xl/road:bottom-auto @3xl/road:h-0.75 @3xl/road:w-full",
-            isDone ? "bg-success" : "bg-surface-3",
+            isDone || state === "folded" ? "bg-success" : "bg-surface-3",
           )}
         />
       )}

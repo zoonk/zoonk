@@ -18,6 +18,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { MAIN_URL } from "@zoonk/utils/url";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
+import { useReadingParts } from "./reading-parts";
 
 const MAX_WHY = 1000;
 
@@ -32,7 +33,8 @@ export type Decision = {
   media: "full" | "making" | "needed" | null;
   organizationId: string;
   price: string | null;
-  isUnread: boolean;
+  /** What nobody opened yet, in order, which it can't be approved without. */
+  unread: { areLessons: boolean; ids: readonly string[] };
   proposalId: string;
   reviewed: string;
   state: "applied" | "approved" | "declined" | "waiting" | "withdrawn";
@@ -63,10 +65,33 @@ function useNotices(): (reason: string) => string {
   return (reason) => words[reason] ?? t("That didn’t work. Try again.");
 }
 
+/** In the place of “Approve” until everything was opened: how much is left, and the way to the next of it. */
+function ReadFirst({ onPress, unread }: { onPress: () => void; unread: Decision["unread"] }) {
+  const t = useExtracted();
+  const count = unread.ids.length;
+
+  return (
+    <EnterButton onClick={onPress}>
+      {unread.areLessons
+        ? t({
+            description:
+              "A button, in the place of “Approve”: opens the first lesson somebody has to read before they can approve it.",
+            message: "Read {count, plural, one {# lesson} other {# lessons}} first",
+            values: { count },
+          })
+        : t({
+            description:
+              "A button, in the place of “Approve”: opens the first change somebody has to read before they can approve it.",
+            message: "Read {count, plural, one {# change} other {# changes}} first",
+            values: { count },
+          })}
+    </EnterButton>
+  );
+}
+
 export function DecisionBar({
   batchId,
   company,
-  isUnread,
   mayApprove,
   media,
   organizationId,
@@ -74,10 +99,12 @@ export function DecisionBar({
   proposalId,
   reviewed,
   state,
+  unread,
 }: Decision) {
   const t = useExtracted();
   const router = useRouter();
   const toNotice = useNotices();
+  const { setOpenId } = useReadingParts();
   const { save } = useChange();
   const [isBusy, startTransition] = useTransition();
   const [notice, setNotice] = useState<string | null>(null);
@@ -161,6 +188,8 @@ export function DecisionBar({
     );
   }
 
+  const [nextId] = mayApprove ? unread.ids : [];
+
   return (
     <BottomBar note={notice ? <span role="alert">{notice}</span> : standing}>
       <BottomBarActions
@@ -170,14 +199,16 @@ export function DecisionBar({
           </Button>
         }
       >
-        {media === "needed" ? (
+        {nextId && <ReadFirst onPress={() => setOpenId(nextId)} unread={unread} />}
+        {!nextId && media === "needed" && (
           <EnterButton busy={isBusy} disabled={!mayApprove} onClick={makeMedia}>
             {t("Make its pictures")}
           </EnterButton>
-        ) : (
+        )}
+        {!nextId && media !== "needed" && (
           <EnterButton
             busy={isBusy}
-            disabled={!mayApprove || isUnread || media !== null}
+            disabled={!mayApprove || unread.ids.length > 0 || media !== null}
             onClick={approve}
           >
             {state === "approved"
