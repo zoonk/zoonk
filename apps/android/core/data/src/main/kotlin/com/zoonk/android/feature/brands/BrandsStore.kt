@@ -1,26 +1,30 @@
 package com.zoonk.android.feature.brands
 
-import com.zoonk.android.data.ApiError
+import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.KeyedResources
-import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Resource
+import com.zoonk.android.data.ShownFailure
+import com.zoonk.android.data.ShownFailures
 import com.zoonk.android.data.appendNext
 import com.zoonk.android.data.value
-import com.zoonk.api.models.BrandCourse
 import com.zoonk.api.models.BrandFollowState
 import com.zoonk.api.models.BrandOpening
 import com.zoonk.api.models.BrandOpeningSummary
 import com.zoonk.api.models.BrandProduct
 import com.zoonk.api.models.BrandProfile
 import com.zoonk.api.models.BrandSummary
+import com.zoonk.api.models.CompanyAskInput
+import com.zoonk.api.models.CompanyLesson
 import com.zoonk.api.models.FollowedBrand
 import com.zoonk.api.models.FollowedProduct
+import com.zoonk.api.models.LessonVisitInput
 import com.zoonk.api.models.SharedCompany
+import kotlinx.coroutines.launch
 import java.util.UUID
 import kotlin.time.Duration.Companion.hours
 
@@ -37,8 +41,22 @@ interface BrandsApi {
         language: String,
     ): BrandProfile
 
-    /** The course at an address on a company's page, in [CourseInLanguage.language] when it's written in it. */
-    suspend fun course(course: CourseInLanguage): BrandCourse
+    /** The lesson at an address on a company's page, in [PageLessonAddress.language] when it's written in it. */
+    suspend fun lesson(address: PageLessonAddress): CompanyLesson
+
+    /** Adds what happened in a lesson on a company's page to its counts. The company sees who finished only if they agreed to it. */
+    suspend fun countVisit(
+        session: AuthenticatedSession?,
+        brandSlug: String,
+        lessonId: UUID,
+        visit: LessonVisitInput,
+    )
+
+    /** Sends a company what someone looked for on its page and didn't find. Nothing says who. */
+    suspend fun ask(
+        brandSlug: String,
+        input: CompanyAskInput,
+    )
 
     suspend fun product(product: ProductInLanguage): BrandProduct
 
@@ -99,48 +117,6 @@ interface BrandsApi {
 data class BrandJob(
     val brandSlug: String,
     val slug: String,
-)
-
-/** The company's own courses; the others on its page are Zoonk's. */
-val BrandProfile.ownCourses: List<BrandCourse> get() = allCourses.filterNot { it.byZoonk }
-
-/** What a course's address opens. */
-sealed interface BrandCourseOpening {
-    /** The company's page: the course left it. */
-    data object Company : BrandCourseOpening
-
-    data class Course(
-        val course: BrandCourse,
-    ) : BrandCourseOpening
-
-    /** It's being looked up, or that failed. */
-    data class Reading(
-        val state: LoadState<BrandCourse>,
-    ) : BrandCourseOpening
-}
-
-fun BrandProfile.holds(courseSlug: String): Boolean = ownCourses.any { it.slug == courseSlug }
-
-/**
- * A course the profile holds opens at once. An address in another language isn't among those, so [read] looks it up: null
- * while the profile holds it, since nothing is read then.
- */
-fun BrandProfile.openingOf(
-    courseSlug: String,
-    read: LoadState<BrandCourse>?,
-): BrandCourseOpening =
-    ownCourses.find { it.slug == courseSlug }?.let { BrandCourseOpening.Course(it) }
-        ?: when (read) {
-            is LoadState.Loaded -> BrandCourseOpening.Course(read.value)
-            LoadState.Failed(ApiError.NotFound) -> BrandCourseOpening.Company
-            else -> BrandCourseOpening.Reading(read ?: LoadState.Loading)
-        }
-
-/** A course by its address on a company's page. */
-data class CourseInLanguage(
-    val brandSlug: String,
-    val slug: String,
-    val language: String,
 )
 
 data class BrandInLanguage(
@@ -220,17 +196,40 @@ class BrandsStore(
     val profile: KeyedResources<BrandInLanguage, BrandProfile> =
         cache.keyed(Audience.Everyone, maxAge = PUBLIC_MAX_AGE) { _, brand -> api.profile(brand.slug, brand.language) }
 
-    val course: KeyedResources<CourseInLanguage, BrandCourse> =
-        cache.keyed(Audience.Everyone, maxAge = PUBLIC_MAX_AGE) { _, course -> api.course(course) }
+    val lesson: KeyedResources<PageLessonAddress, PageLesson> =
+        cache.keyed(Audience.Everyone, maxAge = PUBLIC_MAX_AGE) { _, address -> api.lesson(address).toPageLesson() }
 
     val product: KeyedResources<ProductInLanguage, BrandProduct> =
         cache.keyed(Audience.Everyone, maxAge = PUBLIC_MAX_AGE) { _, product -> api.product(product) }
 
-    /** Reads again what may hold a course, once the company took it away. */
-    suspend fun refreshCourse(course: CourseInLanguage) {
-        profile[BrandInLanguage(course.brandSlug, course.language)].refresh()
-        this.course[course].refresh()
+    /** Counts what happened in a lesson on a company's page, whoever plays it. Nobody waits for it, and one that fails is let go. */
+    fun countVisit(
+        brandSlug: String,
+        lessonId: UUID,
+        visit: LessonVisitInput,
+    ) {
+        cache.scope.launch {
+            try {
+                api.countVisit(cache.session.current, brandSlug, lessonId, visit)
+            } catch (_: ApiException) {
+            }
+        }
     }
+
+    suspend fun ask(
+        brandSlug: String,
+        words: String,
+        language: String,
+    ): Boolean =
+        cache.save {
+            try {
+                api.ask(brandSlug, CompanyAskInput(language = language, words = words))
+                true
+            } catch (e: ApiException) {
+                ShownFailures.report(ShownFailure.ChangeNotSaved, e)
+                false
+            }
+        }
 
     val jobs: KeyedResources<String, List<BrandOpeningSummary>> =
         cache.keyed(Audience.Everyone, isEmpty = { it.isEmpty() }) { _, brandSlug -> api.jobs(brandSlug) }

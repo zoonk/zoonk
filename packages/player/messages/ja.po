@@ -830,6 +830,7 @@ msgstr "まだ音を選んでいません"
 #: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
 #: src/lesson/completion/lesson-completion-moment.tsx
+#: src/lesson/controls/product-bar-action.tsx
 #: src/lesson/lesson-player-shell.tsx
 msgctxt "acrOoz"
 msgid "Continue"
@@ -1448,6 +1449,7 @@ msgstr "スキップ"
 
 #: src/activities/play/play-bar.tsx
 #: src/components/prompt-audio-button.tsx
+#: src/lesson/_components/product-picture.tsx
 msgctxt "tFFMkF"
 msgid "Pause"
 msgstr "一時停止"
@@ -2114,6 +2116,17 @@ msgctxt "NU9JUx"
 msgid "What you’ll learn in this lesson"
 msgstr "このレッスンで学ぶこと"
 
+#. [play-clip] Starts a short silent video
+#: src/lesson/_components/product-picture.tsx
+msgctxt "J3ca41"
+msgid "Play"
+msgstr "再生"
+
+#: src/lesson/_components/product-picture.tsx
+msgctxt "Jh5_wi"
+msgid "Press here to go on"
+msgstr "ここを押して続ける"
+
 #: src/lesson/_components/screen-said.tsx
 #: src/lesson/steps/summary-step.tsx
 msgctxt "RrCui3"
@@ -2129,6 +2142,18 @@ msgstr "まとめ"
 msgctxt "Oku1XG"
 msgid "Lesson map"
 msgstr "レッスンマップ"
+
+#. Read by screen readers before what one way of doing something does well.
+#: src/lesson/_components/ways-compared.tsx
+msgctxt "6_o_hX"
+msgid "Good for:"
+msgstr "向いている点："
+
+#. Read by screen readers before where one way of doing something falls short.
+#: src/lesson/_components/ways-compared.tsx
+msgctxt "GB09c-"
+msgid "Stops at:"
+msgstr "苦手な点："
 
 #. Opens practice on the mistakes that are ready to fix.
 #: src/lesson/access/lesson-access-screen.tsx

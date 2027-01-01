@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { type StoredChange } from "../../../content-fixes/contract";
 import { type ReviewItem, type ReviewPart } from "./review-item";
 import { toReviewItems } from "./review-items";
@@ -95,7 +96,7 @@ export function readChangeKind(
     return merge.into === null ? "separated" : "merged";
   }
 
-  if (items.some((item) => item.kind === "picture")) {
+  if (items.some((item) => item.kind === "cover" || item.kind === "picture")) {
     return "picture";
   }
 
@@ -124,6 +125,13 @@ export function readChangeKind(
   return readScreenKind(items.filter((item) => item.kind === "screen"));
 }
 
+const FACT_KINDS = {
+  alt: "picture",
+  drawing: "picture",
+  highlight: "highlight",
+  source: "source",
+} as const;
+
 /** Whether screens only joined or left, or what changed on one beside its words. */
 function readScreenKind(
   screens: readonly Extract<ReviewItem, { kind: "screen" }>[],
@@ -134,14 +142,26 @@ function readScreenKind(
     return change === "added" ? "created" : "removed";
   }
 
-  if (screens.some(({ picture }) => picture.after?.url !== picture.before?.url)) {
+  if (
+    screens.some(({ optionPictures, picture }) =>
+      [picture, ...optionPictures].some(({ after, before }) => after?.url !== before?.url),
+    )
+  ) {
     return "picture";
+  }
+
+  if (
+    screens.some(({ button, figure }) =>
+      [button, figure].some(({ after, before }) => !isDeepStrictEqual(after, before)),
+    )
+  ) {
+    return "screen";
   }
 
   const [fact] = screens.flatMap(({ facts }) => facts);
 
   if (fact) {
-    return fact.part === "drawing" ? "picture" : fact.part;
+    return FACT_KINDS[fact.part];
   }
 
   return screens.some(({ hasUnseen }) => hasUnseen) ? "screen" : null;

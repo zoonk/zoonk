@@ -18,6 +18,20 @@ npx zoonk brand problems --days 7
 
 `npx zoonk@latest` always runs the latest version. If you installed `zoonk`, run `zoonk update` or `zoonk upgrade` to get it.
 
+## Send pictures
+
+```sh
+npx zoonk brand upload list.png sent.png
+```
+
+You get an id for each, which a lesson's screen takes. A clip goes with one of its own frames:
+
+```sh
+npx zoonk brand upload fold.mp4 --still fold.png
+```
+
+Pictures are JPEG, PNG or WebP, up to 20 MB. Clips are MP4 or WebM, up to 10 seconds and 8 MB, and play without sound. Only your team sees them until a lesson with them is approved. `npx zoonk brand changes options --guide howTo` says how to make one.
+
 ## Suggest a change
 
 Put it in a file:

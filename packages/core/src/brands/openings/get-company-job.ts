@@ -8,7 +8,6 @@ import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
 import { countPages, toListPage } from "../_utils/list-page";
 import { type ListedPerson, countNamedPeople, listPeople } from "../people/_utils/people-page";
-import { coursesTeaching, listTeachingCourses } from "./_utils/line-courses";
 import { countLineLessons } from "./_utils/line-lessons";
 import { toOwnSections } from "./_utils/line-rows";
 
@@ -31,8 +30,8 @@ export type CompanyJobDetail = Pick<
   | "workMode"
 > & {
   isOpen: boolean;
-  /** What teaches each line of `asks` and `plus`, by the line's words. */
-  lessons: Record<string, { count: number; courseIds: string[]; lineId: string }>;
+  /** How many lessons teach each line of `asks` and `plus`, by the line's words. */
+  lessons: Record<string, number>;
   sections: Record<OpeningSection, string[]>;
 };
 
@@ -48,8 +47,6 @@ export async function getCompanyJob({
 }): Promise<
   | BrandRefusal
   | {
-      /** The ones on the company's page that have lessons, which a line can be tied to. */
-      courses: { id: string; title: string }[];
       job: CompanyJobDetail;
       page: number;
       pages: number;
@@ -95,20 +92,17 @@ export async function getCompanyJob({
 
   const { lines, organization } = opening;
 
-  const [preparing, people, courses, lessons] = await Promise.all([
+  const [preparing, people, lessons] = await Promise.all([
     countNamedPeople(search),
     reader.subscribed ? listPeople({ ...search, page }) : [],
-    listTeachingCourses(reader.organizationId),
     countLineLessons({
       language: organization.brandSite?.languages[0] ?? "en",
       lines,
       openingId: opening.id,
-      organizationId: reader.organizationId,
     }),
   ]);
 
   return {
-    courses: courses.map(({ id, title }) => ({ id, title })),
     job: {
       applyUrl: opening.applyUrl,
       closesOn: opening.closesOn,
@@ -119,11 +113,9 @@ export async function getCompanyJob({
       lessons: Object.fromEntries(
         lines
           .filter(({ section }) => section === "asks" || section === "plus")
-          .flatMap(({ id, skills, words }) => {
+          .flatMap(({ id, words }) => {
             const own = words.find((word) => word.language === opening.language);
-            const skillIds = skills.map(({ skillId }) => skillId);
-            const courseIds = coursesTeaching({ courses, skillIds }).map((course) => course.id);
-            return own ? [[own.text, { count: lessons.get(id) ?? 0, courseIds, lineId: id }]] : [];
+            return own ? [[own.text, lessons.get(id) ?? 0]] : [];
           }),
       ),
       pay: opening.pay,

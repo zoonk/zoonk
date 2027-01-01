@@ -8,7 +8,6 @@ import { getExtracted } from "next-intl/server";
 
 type Props = LayoutProps<"/[lang]/b/[brandSlug]/products/[productSlug]">;
 
-/** One of a company's products: what it's for, then what people learn to do with it, all always there. */
 export default async function ProductLayout({ children, params }: Props) {
   const [t, { language, product }] = await Promise.all([getExtracted(), readProduct(params)]);
 
@@ -37,14 +36,7 @@ export default async function ProductLayout({ children, params }: Props) {
         ]),
       ]}
       tabs={[
-        {
-          href: path,
-          label: t({
-            description: "A tab on a product's page: what it is and what people do with it.",
-            message: "About",
-          }),
-          segment: null,
-        },
+        { href: path, label: brand.isClaimed ? t("Lessons") : t("Courses"), segment: null },
         {
           href: `${path}/updates`,
           label: t({

@@ -364,8 +364,9 @@ let contractReaders: [String: ContractReader] = [
   "getBrandProduct": {
     try await BrandsAPI(clients: $0).product(slug: "1", brandSlug: "1", language: "en")
   },
-  "getBrandCourse": {
-    try await BrandsAPI(clients: $0).course(slug: "1", brandSlug: "1", language: "en")
+  "getCompanyLesson": {
+    try await BrandsAPI(clients: $0).lesson(
+      at: CompanyLessonPlace(brandSlug: "1", courseSlug: "1"), language: "en")
   },
   "listBrandOpenings": { try await BrandsAPI(clients: $0).jobs(slug: "1") },
   "getBrandOpening": {
@@ -389,14 +390,6 @@ let contractReaders: [String: ContractReader] = [
   "getPersonSkill": { try await PeopleAPI(clients: $0).skill("name", id: "1", token: "t") },
   "getBrandFollow": { try await BrandsAPI(clients: $0).follow(token: "t", target: .brand("1")) },
   "listSharedCompanies": { try await BrandsAPI(clients: $0).sharing(token: "t") },
-  "getBrandRequest": { try await BrandRequestsAPI(clients: $0).read(id: "1", token: "t") },
-  "createBrandRequest": {
-    try await BrandRequestsAPI(clients: $0).send(
-      "Words", files: [], to: "1", replacing: nil, token: "t")
-  },
-  "createBrandRequestGeneration": {
-    try await BrandRequestsAPI(clients: $0).readAgain(id: "1", token: "t")
-  },
   "listCourses": {
     try await CourseCatalogAPI(clients: $0).listCourses(
       query: CourseCatalogQuery(language: "en"))

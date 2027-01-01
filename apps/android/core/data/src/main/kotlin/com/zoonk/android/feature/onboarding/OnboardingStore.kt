@@ -446,7 +446,7 @@ class OnboardingStore(
     }
 
     /** A visitor's write starts a guest first; what it returns instead when none started. */
-    internal suspend fun startAsGuest(): WriteOutcome<Nothing>? {
+    private suspend fun startAsGuest(): WriteOutcome<Nothing>? {
         if (sessions.current != null) return null
         return when (startGuest()) {
             SignInResult.SignedIn -> {

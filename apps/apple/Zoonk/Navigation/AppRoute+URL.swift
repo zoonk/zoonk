@@ -82,19 +82,27 @@ enum AppLink: Equatable {
       return .route(.person(name.lowercased(), tab: tab))
     }
 
-    if path.count == 3, path[0] == "b", let tab = BrandTab(rawValue: path[2]), tab != .courses {
+    if path.count == 3, path[0] == "b", let tab = BrandTab(rawValue: path[2]), tab != .lessons {
       return .route(.brand(slug: path[1], tab: tab))
     }
     if path.count == 5, path[0] == "b", path[2] == "products",
-      let tab = ProductTab(rawValue: path[4]), tab != .about
+      let tab = ProductTab(rawValue: path[4]), tab != .lessons
     {
       return .route(.product(slug: path[3], brandSlug: path[1], tab: tab))
+    }
+    if path.count == 5, path[0] == "b", path[2] == "lessons", let place = Int(path[4]), place > 0 {
+      return .route(
+        .companyLesson(
+          CompanyLessonPlace(brandSlug: path[1], courseSlug: path[3], place: place)))
     }
     if path.count == 4, path[0] == "b" {
       switch path[2] {
       case "products": return .route(.product(slug: path[3], brandSlug: path[1]))
       case "topics": return .route(.brand(slug: path[1], topic: path[3]))
-      case "courses": return .route(.brandCourse(slug: path[3], brandSlug: path[1]))
+      case "courses": return .route(.companyCourse(slug: path[3], brandSlug: path[1]))
+      case "lessons":
+        return .route(
+          .companyLesson(CompanyLessonPlace(brandSlug: path[1], courseSlug: path[3])))
       case "jobs": return .route(.job(slug: path[3], brandSlug: path[1]))
       default: break
       }
@@ -118,7 +126,6 @@ enum AppLink: Equatable {
     case (1, "courses", _, _): return .route(.catalog)
     case (1, "mind-maps", _, _): return .route(.mindMaps())
     case (1, "brands", _, _), (1, "following", _, _): return .route(.brands)
-    case (2, "ask", let requestId, _): return .route(.ask(.request(id: requestId)))
     case (2, "b", let slug, _): return .route(.brand(slug: slug))
     case (1, "exam", _, _): return .route(.exam(speaking: value("section") == "speaking"))
     case (1, "mistakes", _, _): return .route(.mistakes)

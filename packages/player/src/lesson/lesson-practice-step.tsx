@@ -284,6 +284,7 @@ export function LessonPracticeStep(props: Props) {
         adapters: { ...NO_ADAPTERS, runCode, spokenTakes },
         canRecordSpokenAnswer: Boolean(onRecord),
         exampleLines: NO_EXAMPLE_LINES,
+        isPageLesson: false,
         lesson: {
           id: lesson.lessonId,
           language: lesson.language,

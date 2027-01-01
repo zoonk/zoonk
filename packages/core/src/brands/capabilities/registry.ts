@@ -8,19 +8,20 @@ import {
   withdrawChanges,
 } from "./changes";
 import { describeChanges } from "./describe-changes";
+import { addPicture, askForPicturesTool, attachPicture, createPictureUpload } from "./pictures";
 import {
   prepareMonthlyLimit,
   preparePageAddress,
   preparePageLanguage,
   preparePayForApplicants,
 } from "./prepared-actions";
-import { getAcademyPage } from "./reads/academy";
 import { getChapterMap } from "./reads/chapter-map";
 import { getCompany, getPage } from "./reads/company";
 import { listOpenings, listProducts, listSources } from "./reads/content";
 import { getCourse, getLesson, listCourses } from "./reads/courses";
 import { listLessonQuestions } from "./reads/lesson-parts";
 import { getBill, getNumbers } from "./reads/numbers";
+import { getPageLessons } from "./reads/page-lessons";
 import { getPerson, listPeople } from "./reads/people";
 import { getProblem, listProblems } from "./reads/problems";
 
@@ -34,7 +35,7 @@ import { getProblem, listProblems } from "./reads/problems";
 export const BRAND_CAPABILITIES = [
   getCompany,
   getPage,
-  getAcademyPage,
+  getPageLessons,
   listProducts,
   listProblems,
   getProblem,
@@ -56,8 +57,16 @@ export const BRAND_CAPABILITIES = [
   getChanges,
   undoChanges,
   withdrawChanges,
+  attachPicture,
+  askForPicturesTool,
   prepareMonthlyLimit,
   preparePayForApplicants,
   preparePageLanguage,
   preparePageAddress,
 ] as const;
+
+/**
+ * Two steps of the API that `zoonk brand upload` takes. No AI's app gets them as tools: the first
+ * answers with a way into our storage.
+ */
+export const UPLOAD_CAPABILITIES = [createPictureUpload, addPicture] as const;

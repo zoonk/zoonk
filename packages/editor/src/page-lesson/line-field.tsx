@@ -1,0 +1,104 @@
+"use client";
+
+import { PAGE_LESSON_LIMITS, countCharacters } from "@zoonk/core/brands/lessons/page-lesson-limits";
+import { cn } from "@zoonk/ui/lib/utils";
+import { withoutBold } from "@zoonk/utils/bold-parts";
+import { useId } from "react";
+import { BoldButton } from "../lesson/bold-button";
+import { useBoldField } from "../lesson/use-bold-field";
+import { TheirWords, type Theirs } from "./their-words";
+
+const NEAR_LIMIT = 25;
+
+export function LineField({
+  example,
+  label,
+  language,
+  onChange,
+  onEnter,
+  problem,
+  theirs,
+  tools,
+  value,
+}: {
+  example: string;
+  label: string;
+  language: string;
+  onChange: (text: string) => void;
+  onEnter: () => void;
+  problem?: string;
+  theirs: Theirs;
+  tools?: React.ReactNode;
+  value: string;
+}) {
+  const id = useId();
+  const left = PAGE_LESSON_LIMITS.line - countCharacters(value);
+
+  const { isBold, ref, toggle, typing } = useBoldField({
+    focuses: false,
+    language,
+    onChange,
+    value,
+  });
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex min-h-8 items-center justify-between gap-3">
+        <span className="text-sm font-medium" id={id}>
+          {label}
+        </span>
+        <div className="flex shrink-0 items-center gap-1">
+          <BoldButton isBold={isBold} onClick={toggle} size="icon" variant="ghost" />
+          {tools}
+        </div>
+      </div>
+      <div className="relative">
+        <div
+          aria-describedby={problem ? `${id}-problem` : undefined}
+          aria-invalid={problem ? true : undefined}
+          aria-labelledby={id}
+          aria-multiline="false"
+          className={cn(
+            "border-input text-reading aria-invalid:border-destructive focus-visible:border-ring focus-visible:ring-ring/50 min-h-16 w-full rounded-lg border px-3 py-2.5 whitespace-pre-wrap outline-none focus-visible:ring-[3px] pointer-coarse:text-base",
+            value === "" &&
+              "before:text-muted-foreground before:pointer-events-none before:float-left before:h-0 before:content-[attr(data-hint)]",
+          )}
+          {...typing}
+          contentEditable="plaintext-only"
+          data-hint={withoutBold(example)}
+          data-line-field=""
+          lang={language}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+              event.preventDefault();
+              onEnter();
+            } else if ((event.metaKey || event.ctrlKey) && event.key === "b") {
+              event.preventDefault();
+              toggle();
+            }
+          }}
+          ref={ref}
+          role="textbox"
+          tabIndex={0}
+        />
+        {left <= NEAR_LIMIT && (
+          <span
+            aria-live="polite"
+            className={cn(
+              "text-muted-foreground pointer-events-none absolute right-3 bottom-2 font-mono text-xs tabular-nums",
+              left < 0 && "text-destructive-text",
+            )}
+          >
+            {left}
+          </span>
+        )}
+      </div>
+      {problem && (
+        <p className="text-destructive-text text-sm" id={`${id}-problem`} role="alert">
+          {problem}
+        </p>
+      )}
+      <TheirWords onTake={onChange} theirs={theirs} />
+    </div>
+  );
+}

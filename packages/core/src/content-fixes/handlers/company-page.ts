@@ -7,10 +7,6 @@ import { changesField, sharedRowHandler } from "./shared-row";
 const line = z.string().trim().min(1).max(PAGE_LIMITS.line);
 
 const pageFields = {
-  example: line.meta({
-    description:
-      'The gray words after the box\'s "I want to": the rest of that sentence, never the label',
-  }),
   line: line
     .nullable()
     .meta({
@@ -25,13 +21,11 @@ export const brandPageSet = sharedRowHandler({
   load: async (db, id) => {
     const page = await db.query.brandPages.findFirst({ where: { id } });
 
-    return (
-      page && { row: { example: page.example, line: page.line }, unit: { id, kind: "brandPage" } }
-    );
+    return page && { row: { line: page.line }, unit: { id, kind: "brandPage" } };
   },
   model: "BrandPage",
   rules:
-    "One language's words on the company's page: the line under its name, and the words that finish the box's “I want to”. What it says of each product is ProductWord.",
+    "One language's line on the company's page, under its name. What it says of each product is ProductWord.",
   table: "brand_pages",
   write: (tx, id, values, { now }) =>
     tx

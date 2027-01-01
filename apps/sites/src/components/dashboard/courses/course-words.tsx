@@ -2,7 +2,6 @@
 
 import { publishEditAction } from "@/lib/dashboard/change-actions";
 import { type BrandCourseDetail } from "@zoonk/core/brands/courses/get-brand-course";
-import { PAGE_LIMITS } from "@zoonk/core/brands/pages/page-limits";
 import { TheirChange } from "@zoonk/editor/changes/their-change";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { CoursePicture } from "@zoonk/learner-web/company/course-card";
@@ -17,10 +16,10 @@ import { MAX_PART_TITLE } from "./part-drawer";
 
 const FORM_ID = "course-words";
 
-type Words = { line: string; title: string };
+type Words = { title: string };
 
-function clean({ line, title }: Words): Words {
-  return { line: line.trim(), title: title.trim() };
+function clean({ title }: Words): Words {
+  return { title: title.trim() };
 }
 
 /** Words written where they're read: a field only once someone goes to change them. */
@@ -60,20 +59,17 @@ function InPlaceField({
   );
 }
 
-/** What customers read about a course on the company's page, and its picture there. */
 export function useCourseWords({
-  course: { id, onPage, title },
+  course: { id, title },
 }: {
-  course: Pick<BrandCourseDetail, "id" | "title"> & {
-    onPage: NonNullable<BrandCourseDetail["onPage"]>;
-  };
+  course: Pick<BrandCourseDetail, "id" | "title">;
 }) {
   const t = useExtracted();
   const { publish, publishing } = usePublish();
-  const saved: Words = { line: onPage.line, title };
+  const saved: Words = { title };
   const { edit, isTheirs, keep, set, takeTheirs, was, words } = useDraft<Words>({ clean, saved });
   const isChanged = Object.keys(set).length > 0;
-  const isComplete = words.line.trim() !== "" && words.title.trim() !== "";
+  const isComplete = words.title.trim() !== "";
 
   function send() {
     if (isChanged && isComplete && !publishing) {
@@ -135,19 +131,6 @@ export function CourseWordsForm({
         {isTheirs("title") && (
           <TheirChange onTake={() => takeTheirs("title")} words={saved.title} />
         )}
-        <InPlaceField
-          aria-label={t({
-            description: "The line under a course's title on a company's page.",
-            message: "The line under its title",
-          })}
-          className="text-muted-foreground focus:text-foreground text-base"
-          language={language}
-          maxLength={PAGE_LIMITS.line}
-          onChange={(line) => edit({ line })}
-          readOnly={publishing}
-          value={words.line}
-        />
-        {isTheirs("line") && <TheirChange onTake={() => takeTheirs("line")} words={saved.line} />}
       </div>
     </form>
   );

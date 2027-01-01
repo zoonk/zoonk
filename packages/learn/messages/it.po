@@ -300,15 +300,15 @@ msgid "From your file"
 msgstr "Dal tuo file"
 
 #: src/_components/data-note.tsx
-msgctxt "9we_u3"
-msgid "Example numbers, not real data"
-msgstr "Numeri di esempio, non dati reali"
-
-#: src/_components/data-note.tsx
 #: src/onboarding/understood/understood-source-link.tsx
 msgctxt "_gUYR-"
 msgid "Source: {source}"
 msgstr "Fonte: {source}"
+
+#: src/_components/data-note.tsx
+msgctxt "9we_u3"
+msgid "Example numbers, not real data"
+msgstr "Numeri di esempio, non dati reali"
 
 #: src/_components/days-left.tsx
 msgctxt "daysLeft.8PP61v"
@@ -1166,31 +1166,15 @@ msgctxt "limits.m_DHa2"
 msgid "Take a short break. You can try again in {minutes, plural, one {# minute} other {# minutes}}."
 msgstr "Fai una breve pausa. Puoi riprovare tra {minutes, plural, one {# minuto} other {# minuti}}."
 
-#: src/_components/sortable-groups-drag.tsx
-#: src/_components/sortable-list-drag.tsx
-msgctxt "TkDZ5b"
-msgid "Stopped moving {item}. It stays where it was."
-msgstr "Spostamento di {item} annullato. Resta dov’era."
-
-#: src/_components/sortable-groups-drag.tsx
-msgctxt "a3yMk6"
-msgid "{item} dropped at position {position} of {group}."
-msgstr "{item} è stato spostato alla posizione {position} del gruppo {group}."
-
-#: src/_components/sortable-groups-drag.tsx
-msgctxt "InmULr"
-msgid "{item} is over position {position} of {group}."
-msgstr "{item} si trova sopra la posizione {position} del gruppo {group}."
-
-#: src/_components/sortable-groups-drag.tsx
-msgctxt "m9PwVR"
-msgid "Picked up {item} at position {position} of {group}."
-msgstr "Hai preso {item} dalla posizione {position} del gruppo {group}."
-
 #: src/_components/sortable-list-drag.tsx
 msgctxt "NNTjVW"
 msgid "To move an item, press Space or Enter, use the arrow keys to move it, then press Space or Enter again to drop it. Press Escape to cancel."
 msgstr "Per spostare un elemento, premi Spazio o Invio, usa i tasti freccia per spostarlo, poi premi di nuovo Spazio o Invio per rilasciarlo. Premi Esc per annullare."
+
+#: src/_components/sortable-list-drag.tsx
+msgctxt "TkDZ5b"
+msgid "Stopped moving {item}. It stays where it was."
+msgstr "Spostamento di {item} annullato. Resta dov’era."
 
 #: src/_components/sortable-list-drag.tsx
 msgctxt "wTHLxD"
@@ -1989,7 +1973,6 @@ msgid "Hi! I’m {name}, your AI study buddy. Tell me what you want to learn, an
 msgstr "Ciao! Sono {name}, il tuo socio di studio con l’IA. Dimmi cosa vuoi imparare e creerò il tuo piano."
 
 #: src/buddies/buddy-goal-start.tsx
-#: src/company/problem-box.tsx
 #: src/conversation/tutor-feature-offers.tsx
 #: src/onboarding/entry/goal-entry-submit.tsx
 msgctxt "UTU-oM"
@@ -3237,39 +3220,6 @@ msgstr "Mostra le vittorie meno recenti"
 msgctxt "l0SEJ2"
 msgid "Fights won"
 msgstr "Sfide vinte"
-
-#: src/company/problem-box.tsx
-msgctxt "mibtMa"
-msgid "Add a file or link"
-msgstr "Aggiungi file o link"
-
-#. The name of a line saying what we saw in the photo a person sent.
-#: src/company/request-facts.tsx
-msgctxt "ojy0Aw"
-msgid "Your photo"
-msgstr "La tua foto"
-
-#: src/company/request-facts.tsx
-msgctxt "aLfvFu"
-msgid "Your files"
-msgstr "I tuoi file"
-
-#: src/company/request-facts.tsx
-msgctxt "_n9ikB"
-msgid "Your file"
-msgstr "Il tuo file"
-
-#. The name of a line with what a person wants to get done, on a company's page.
-#: src/company/request-facts.tsx
-msgctxt "BUxbAO"
-msgid "Your goal"
-msgstr "Il tuo obiettivo"
-
-#. The title over a company's products that help with what a person wants to get done.
-#: src/company/request-facts.tsx
-msgctxt "aUDDkG"
-msgid "What will help"
-msgstr "Cosa ti sarà utile"
 
 #: src/company/want-label.tsx
 #: src/onboarding/entry/goal-box.tsx

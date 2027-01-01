@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type Page, type Route } from "@playwright/test";
 import { type Filter, db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { pageCourseFixture } from "@zoonk/testing/fixtures/page-lessons";
 import { brandTopicFixture } from "@zoonk/testing/fixtures/products";
 import { siteAccount } from "./site-account";
 import { expect, test } from "./test";
@@ -118,31 +119,33 @@ test("keeps what someone typed in a sheet that closes under them, until it's pub
   page,
   visitSite,
 }) => {
-  const { cookie, host, product } = await ownCompany();
+  const { cookie, host, organization } = await ownCompany();
+  await brandTopicFixture({ organizationId: organization.id, words: { en: "Getting paid" } });
   const origin = await visitSite({ cookie, host });
-  await page.goto(`${origin}/dashboard/products/${product.id}`);
+  await page.goto(`${origin}/dashboard/lessons/arrange`);
 
-  const add = page.getByRole("button", { exact: true, name: "Add" });
-  const title = page.getByRole("textbox", { name: "What they do" });
+  const add = page.getByRole("button", { exact: true, name: "Add a topic" });
+  const sheet = page.getByRole("dialog", { name: "New topic" });
+  const name = sheet.getByRole("textbox", { exact: true, name: "Name" });
+
   await add.click();
-  await title.fill("Track overdue payments");
-  await page.getByRole("textbox", { name: "How it helps" }).fill("See who needs a reminder.");
+  await name.fill("Late payments");
   await page.keyboard.press("Escape");
 
-  await expect(title).toBeHidden();
+  await expect(name).toBeHidden();
   await expect(add).toBeFocused();
 
   await add.click();
 
-  await expect(title).toHaveValue("Track overdue payments");
+  await expect(name).toHaveValue("Late payments");
 
-  await page.getByRole("button", { name: "Publish" }).click();
+  await sheet.getByRole("button", { exact: true, name: "Add" }).click();
 
-  await expect(page.getByRole("button", { name: "Track overdue payments" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Change “Late payments”" })).toBeVisible();
 
   await add.click();
 
-  await expect(title).toHaveValue("");
+  await expect(name).toHaveValue("");
 });
 
 test("adds a product by hand, and puts it back once it's removed", async ({ page, visitSite }) => {
@@ -226,7 +229,7 @@ test("adds a job from another posting's list, a line each, with the place typed 
   ).toBeVisible();
 });
 
-test("drags a course to the top of another topic and hides another, with the keyboard alone, before any plan", async ({
+test("moves a lesson to the top of the page and hides another, with the keyboard alone, before any plan", async ({
   page,
   visitSite,
 }) => {
@@ -234,48 +237,20 @@ test("drags a course to the top of another topic and hides another, with the key
   const organizationId = organization.id;
   await db.delete(tables.subscriptions).where(eq(tables.subscriptions.referenceId, organizationId));
 
-  const topic = await brandTopicFixture({ organizationId, words: { en: "Getting paid" } });
   const titles = ["Ask for a deposit", "Say no kindly", "Close the month"];
-  const alone = titles.length - 1;
 
   await Promise.all(
-    titles.map(async (title, position) => {
-      const course = foundRow(
-        await db
-          .insert(tables.courses)
-          .values({
-            brandTopicId: position === alone ? null : topic.id,
-            language: "en",
-            normalizedTitle: title,
-            organizationId,
-            outlineStatus: "pending",
-            slug: `course-${position}`,
-            title,
-          })
-          .returning(),
-      );
-
-      await db
-        .insert(tables.academyCourses)
-        .values({
-          courseId: course.id,
-          kind: "idea",
-          language: "en",
-          line: `${title}, in one line.`,
-          plan: [{ does: null, title: "Start" }],
-          position,
-          productId: product.id,
-        });
-    }),
+    titles.map((title, position) =>
+      pageCourseFixture({ kind: "why", organizationId, position, productId: product.id, title }),
+    ),
   );
 
   const origin = await visitSite({ cookie, host });
-  await page.goto(`${origin}/dashboard/courses`);
+  await page.goto(`${origin}/dashboard/lessons/arrange`);
 
-  const rows = page.getByRole("list", { name: "Getting paid" }).getByRole("listitem");
-  const said = page.locator("[data-slot=toast-title]");
+  const rows = page.getByRole("list", { name: "Why it’s worth it" }).getByRole("listitem");
 
-  await expect(rows).toHaveCount(alone);
+  await expect(rows).toHaveCount(titles.length);
 
   const grip = page.getByRole("button", { name: "Move “Close the month”" });
 
@@ -284,21 +259,20 @@ test("drags a course to the top of another topic and hides another, with the key
   await grip.focus();
   await page.keyboard.press("Space");
 
-  await expect(page.getByText("Close the month is over position 1 of No topic")).toBeAttached();
+  await expect(page.getByText("Close the month is over position 3")).toBeAttached();
 
   // A key sent within milliseconds of the pickup is dropped. One more at the top changes nothing.
   await expect(async () => {
     await page.keyboard.press("ArrowUp");
 
-    await expect(page.getByText("Close the month is over position 1 of Getting paid")).toBeAttached(
-      { timeout: 500 },
-    );
+    await expect(page.getByText("Close the month is over position 1")).toBeAttached({
+      timeout: 500,
+    });
   }).toPass();
 
   await page.keyboard.press("Space");
 
-  await expect(said.first()).toHaveText("Moved to Getting paid");
-  await expect(rows).toHaveCount(titles.length);
+  await expect(page.locator("[data-slot=toast-title]").first()).toHaveText("New order saved");
   await expect(rows.first()).toContainText("Close the month");
 
   await page.getByRole("button", { name: "Change “Say no kindly”" }).focus();
@@ -314,11 +288,11 @@ test("drags a course to the top of another topic and hides another, with the key
         columns: { hiddenAt: true },
         orderBy: { position: "asc" },
         where: { course: { organizationId }, position: { isNotNull: true } },
-        with: { course: { columns: { brandTopicId: true, title: true } } },
+        with: { course: { columns: { title: true } } },
       }),
     )
     .toMatchObject([
-      { course: { brandTopicId: topic.id, title: "Close the month" }, hiddenAt: null },
+      { course: { title: "Close the month" }, hiddenAt: null },
       { course: { title: "Ask for a deposit" }, hiddenAt: null },
       { course: { title: "Say no kindly" }, hiddenAt: expect.any(Date) },
     ]);

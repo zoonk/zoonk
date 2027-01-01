@@ -12,7 +12,7 @@
   {
     "arguments": [],
     "command": "page",
-    "description": "The words on the company's page, one entry per language: the line under its name and an example answer. Its courses and topics are in get_academy, and what it says of each product in list_products.",
+    "description": "The words on the company's page, one entry per language: the line under its name. Its lessons and topics are in get_page_lessons, and what it says of each product in list_products.",
     "file": false,
     "method": "GET",
     "options": [],
@@ -21,8 +21,8 @@
   },
   {
     "arguments": [],
-    "command": "academy",
-    "description": "The courses on the company's page: the ones for what customers want to do, by topic, then how to use each product, and the ones the company hid. Read it before changing their order, topic, words or whether they show.",
+    "command": "page lessons",
+    "description": "The lessons on the company's page, in its order: product by product, why it's worth it and then how to use it, with the page's topics and the lessons the company hid. Read it before you change their order, topic or name, or hide one.",
     "file": false,
     "method": "GET",
     "options": [
@@ -33,12 +33,12 @@
       }
     ],
     "path": "/academy",
-    "summary": "The courses on your page, in order"
+    "summary": "The lessons on your page, in order"
   },
   {
     "arguments": [],
     "command": "products",
-    "description": "The company's products in its page's order, with the ids other tools take, what the page says of each and what people do with it.",
+    "description": "The company's products in its page's order, with the ids other tools take and what the page says of each.",
     "file": false,
     "method": "GET",
     "options": [
@@ -60,7 +60,7 @@
   {
     "arguments": [],
     "command": "problems",
-    "description": "What customers struggle with, the most common first: each problem in general words, with how many people brought it and whether a course answers it. Use days: 7 for this week and answered: false for the ones that still need a course.",
+    "description": "What people ask the company, the most asked first: what visitors sent from its page, its support tickets and the questions it typed, with the course that answers each. Use answered: false for the ones that still need a lesson.",
     "file": false,
     "method": "GET",
     "options": [
@@ -70,48 +70,30 @@
         "type": "boolean"
       },
       {
-        "about": "How many days back to count; 7 for this week",
-        "fallback": 30,
-        "name": "days",
-        "type": "integer"
-      },
-      {
         "fallback": 1,
         "name": "page",
         "type": "integer"
       }
     ],
     "path": "/problems",
-    "summary": "What customers struggle with, most common first"
+    "summary": "What people ask, most asked first"
   },
   {
     "arguments": [
       "problemId"
     ],
     "command": "problem",
-    "description": "One problem: the products that help with it, the course that answers it, and what people wrote, from those who agreed the company sees it.",
+    "description": "One thing people ask the company: how often, the products that help with it and the course that answers it.",
     "file": false,
     "method": "GET",
-    "options": [
-      {
-        "about": "How many days back to count; 7 for this week",
-        "fallback": 30,
-        "name": "days",
-        "type": "integer"
-      },
-      {
-        "fallback": 1,
-        "name": "page",
-        "type": "integer"
-      }
-    ],
+    "options": [],
     "path": "/problems/{problemId}",
-    "summary": "One problem, and what people wrote about it"
+    "summary": "One thing people ask, and what answers it"
   },
   {
     "arguments": [],
     "command": "courses",
-    "description": "The company's courses, newest first, with how many people started each. Read one with get_course before changing it.",
+    "description": "The company's lessons on its page, each one a course here, and the courses its team opens, newest first. get_course gives the ids of what's in one.",
     "file": false,
     "method": "GET",
     "options": [
@@ -128,7 +110,7 @@
       }
     ],
     "path": "/courses",
-    "summary": "Your courses, and how many people started each"
+    "summary": "Your lessons and courses"
   },
   {
     "arguments": [
@@ -269,7 +251,7 @@
       "personId"
     ],
     "command": "person",
-    "description": "One person who agreed the company sees them: what they asked for, and how far they are in each thing they're learning. For someone who only follows it, their name and email.",
+    "description": "One person who agreed the company sees them: the lessons they finished on its page, and how far they are in each thing they're learning. For someone who only follows it, their name and email.",
     "file": false,
     "method": "GET",
     "options": [],
@@ -279,12 +261,19 @@
   {
     "arguments": [],
     "command": "numbers",
-    "description": "How the company's page is doing: how many people finished a lesson in each of the last eight weeks, the newest last, and how many people learn with it or follow it.",
+    "description": "How the company's page is doing: how far visitors get in each lesson over the last days, how many lessons people finished in each of the last eight weeks, the newest last, and how many people follow it or learn with it. The company's own team isn't in a lesson's numbers.",
     "file": false,
     "method": "GET",
-    "options": [],
+    "options": [
+      {
+        "about": "How many days back `lessons` counts; 7 for this week",
+        "fallback": 30,
+        "name": "days",
+        "type": "integer"
+      }
+    ],
     "path": "/numbers",
-    "summary": "How many people learn, week by week"
+    "summary": "How far people get in each lesson, and how many learn"
   },
   {
     "arguments": [],
@@ -299,14 +288,16 @@
   {
     "arguments": [],
     "command": "changes options",
-    "description": "Everything that can be changed, by model: each operation's rules, fields and an example. A lesson's screen is a Step, and its practice question an Item. Before writing a lesson's screens, ask for guide: lesson, which says how with a whole example. Read the models you need before check_changes or propose_changes. In your company's lessons, new pictures, recordings and icons are made only once an admin asks for them, and a changed screen keeps the example box that still fits: `remark` isn't available.",
+    "description": "How to make a lesson, and everything that can be changed. Before making a lesson for the company's page, ask for guide: howTo (one task, for people who have the product) or why (why it's worth it, for people deciding): it says how to take the pictures and what each screen says, with a whole example. guide: lesson is for a course only the team opens. For anything else, name the models you need: each operation's rules, fields and an example. A lesson's screen is a Step, and its practice question an Item.",
     "file": false,
     "method": "GET",
     "options": [
       {
-        "about": "lesson: how to write a lesson's screens so people learn from them, with a whole example. Alone, it leaves the models out",
+        "about": "How to make one: howTo and why are for the company's page, lesson for a course only its team opens. Alone, it leaves the models out",
         "choices": [
-          "lesson"
+          "howTo",
+          "lesson",
+          "why"
         ],
         "name": "guide",
         "type": "string"
@@ -333,7 +324,7 @@
   {
     "arguments": [],
     "command": "changes propose",
-    "description": "Suggests changes to the company's page, products, courses, chapters, lessons, screens, sources (websites, folders) or job openings. Nothing changes until an admin approves them with a passkey at approveAt: always give the person that link. A new picture or recording is made only once an admin asks for it there, since it's on the company's bill. Put everything one request needs in one call, and send a requestKey so a retry never suggests it twice.",
+    "description": "Suggests changes to the company's page, products, courses, chapters, lessons, screens, sources (websites, folders) or job openings. Nothing changes until an admin approves them with a passkey at approveAt: always give the person that link. Put everything one request needs in one call, and send a requestKey so a retry never suggests it twice.",
     "file": true,
     "method": "POST",
     "options": [],
@@ -414,6 +405,32 @@
   },
   {
     "arguments": [],
+    "command": "attach",
+    "description": "Keeps a real picture of the company's product, for a lesson's screen to take by the id it answers. Send the https address of a picture that opens without a login, or a picture from this chat. Only the company's team sees it until a lesson with it is approved. With files on a computer, `npx zoonk brand upload shot.png` does the same, clips included. When you can't reach the picture, use ask_for_pictures.",
+    "file": false,
+    "method": "POST",
+    "options": [
+      {
+        "about": "The picture's own https address",
+        "name": "url",
+        "type": "string"
+      }
+    ],
+    "path": "/pictures/from-address",
+    "summary": "Keep a picture at an address, for a lesson"
+  },
+  {
+    "arguments": [],
+    "command": "pictures ask",
+    "description": "For pictures you can't take or send yourself: answers a page where the person adds them from their phone or computer, clips included, and the id each one will have. Say what each has to show, as you'd tell someone taking it. Give them the link, write the lesson with those ids meanwhile, and once they say they're done, check_changes tells you if one is missing.",
+    "file": true,
+    "method": "POST",
+    "options": [],
+    "path": "/pictures/asks",
+    "summary": "A page where someone adds the pictures a lesson needs"
+  },
+  {
+    "arguments": [],
     "command": "limit",
     "description": "Prepares a new limit for the company's whole monthly bill, the subscription included. Nothing changes until the owner this connection belongs to approves it with a passkey at approveAt: always give them that link.",
     "file": false,
@@ -441,7 +458,7 @@
   {
     "arguments": [],
     "command": "page language",
-    "description": "Prepares the company's page in one more language, which Zoonk writes from its website. Nothing changes until the person this connection belongs to approves it with a passkey at approveAt: always give them that link.",
+    "description": "Prepares the company's page in one more language, for about a cent: Zoonk translates the line under its name, its products' lines and its topics, never a lesson. Nothing changes until the person this connection belongs to approves it with a passkey at approveAt: always give them that link.",
     "file": false,
     "method": "POST",
     "options": [

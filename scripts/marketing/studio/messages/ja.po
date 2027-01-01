@@ -136,32 +136,148 @@ msgctxt "marketing.JoN8Mn"
 msgid "Requires Zoonk Plus"
 msgstr "Zoonk Plusが必要です"
 
-#: src/demo/brand-dashboard.tsx
-msgctxt "brandDemo.kdAhOr"
-msgid "Guests abroad see no free times"
-msgstr "海外のゲストには空き時間が表示されない"
+#. A made-up booking app's title over the free hours.
+#: src/demo/booking-hours.tsx
+msgctxt "brandDemo.w6dLvN"
+msgid "Pick a time"
+msgstr "時間を選ぶ"
 
-#: src/demo/brand-dashboard.tsx
-#: src/demo/brand-frame.tsx
-msgctxt "brandDemo.3Ret8M"
-msgid "Problems"
-msgstr "課題"
+#. The title of a made-up booking app's day: the people coming tomorrow.
+#: src/demo/booking-screens.tsx
+msgctxt "brandDemo.MtrTNy"
+msgid "Tomorrow"
+msgstr "明日"
 
-#: src/demo/brand-dashboard.tsx
-msgctxt "brandDemo.ZugmWa"
-msgid "Book a room with the meeting"
-msgstr "会議室も一緒に予約する"
+#. In a made-up booking app: a client moved their visit to another day.
+#: src/demo/booking-screens.tsx
+msgctxt "brandDemo.tJD2B0"
+msgid "Moved"
+msgstr "日程変更済み"
 
-#. Over problems a company's customers have that no lesson answers yet.
-#: src/demo/brand-dashboard.tsx
-msgctxt "brandDemo.vzZDNU"
-msgid "Needs a lesson"
-msgstr "レッスンが必要"
+#. In a made-up booking app: a client answered that they are coming tomorrow.
+#: src/demo/booking-screens.tsx
+msgctxt "brandDemo.Tw83HA"
+msgid "Coming"
+msgstr "来店予定"
 
+#. A row in a made-up booking app's settings.
+#: src/demo/booking-screens.tsx
+msgctxt "brandDemo.SPQl8O"
+msgid "Opening hours"
+msgstr "営業時間"
+
+#. A row in a made-up booking app's settings: what it does and what each costs.
+#: src/demo/booking-screens.tsx
+msgctxt "brandDemo.xJ3KPr"
+msgid "Services and prices"
+msgstr "サービスと料金"
+
+#. A booking app's product.
+#: src/demo/booking-screens.tsx
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.-vBFap"
+msgid "Reminders"
+msgstr "リマインダー"
+
+#. A booking app's product: part of the price paid in advance.
+#: src/demo/booking-screens.tsx
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.5M13hW"
+msgid "Deposits"
+msgstr "前払い金"
+
+#. A row in a made-up booking app's settings.
+#: src/demo/booking-screens.tsx
+msgctxt "brandDemo.M55cZV"
+msgid "Your team"
+msgstr "チーム"
+
+#: src/demo/booking-screens.tsx
+msgctxt "brandDemo.D3idYv"
+msgid "Settings"
+msgstr "設定"
+
+#. Under a reminder in a made-up booking app: how and when it goes out.
+#: src/demo/booking-screens.tsx
+msgctxt "brandDemo.1SF3qJ"
+msgid "By text, at 10:00"
+msgstr "SMSで10:00に"
+
+#. A reminder a made-up booking app sends its clients, one day before.
+#: src/demo/booking-screens.tsx
+msgctxt "brandDemo.0M19Mc"
+msgid "The day before"
+msgstr "前日"
+
+#. Under a reminder in a made-up booking app: how it goes out.
+#: src/demo/booking-screens.tsx
+msgctxt "brandDemo.K9XcEK"
+msgid "By text"
+msgstr "SMSで"
+
+#. A reminder a made-up booking app sends its clients, two hours before.
+#: src/demo/booking-screens.tsx
+msgctxt "brandDemo.GFZY11"
+msgid "Two hours before"
+msgstr "2時間前"
+
+#. The text message a made-up booking app sends a client the day before. Keep the name.
+#: src/demo/booking-screens.tsx
+msgctxt "brandDemo.CmKBjA"
+msgid "Hi Ana! See you tomorrow at 9:00. Can you still make it?"
+msgstr "アナさん、こんにちは！明日9:00にお待ちしています。予定どおり来られそうですか？"
+
+#. Under a switch in a made-up booking app that asks clients for a deposit.
+#: src/demo/booking-screens.tsx
+msgctxt "brandDemo.MftnG2"
+msgid "When someone books"
+msgstr "予約が入ったとき"
+
+#. A switch in a made-up booking app: clients pay part of the price when they book.
+#: src/demo/booking-screens.tsx
 #: src/demo/brand-dashboard.tsx
-msgctxt "brandDemo.OJ6_Uk"
-msgid "Share meetings across a team"
-msgstr "チーム内で会議を共有する"
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.Z7RaU5"
+msgid "Ask for a deposit"
+msgstr "予約金を請求する"
+
+#. In a drawn chat, what somebody at a made-up booking app types to their own AI, such as Claude.
+#: src/demo/brand-ask-ai.tsx
+msgctxt "brandDemo.7hzgna"
+msgid "Show people how to ask for a deposit. Do it in our app and take a picture at each step."
+msgstr "予約金の頼み方をみんなに教えて。アプリで操作して、手順ごとに写真を撮って。"
+
+#. In the drawn chat, the AI's answer. Under it is each picture it took, with the line it wrote.
+#: src/demo/brand-ask-ai.tsx
+msgctxt "brandDemo.poANx2"
+msgid "Done. Here’s your lesson:"
+msgstr "できました。レッスンはこちらです："
+
+#: src/demo/brand-ask-ai.tsx
+msgctxt "brandDemo.lTiMw4"
+msgid "What you’ll have: something paid before the day."
+msgstr "できあがるもの：予約日前に支払われる料金。"
+
+#: src/demo/brand-ask-ai.tsx
+msgctxt "brandDemo.4Ly8ZU"
+msgid "Open Settings, then Deposits."
+msgstr "「設定」を開いて、「予約金」を選ぶ。"
+
+#: src/demo/brand-ask-ai.tsx
+msgctxt "brandDemo.uqr0V3"
+msgid "Turn on Ask for a deposit."
+msgstr "「予約金を請求する」をオンにする。"
+
+#: src/demo/brand-ask-ai.tsx
+msgctxt "brandDemo.2L2CKH"
+msgid "Book an hour yourself to see it."
+msgstr "動作を確認するため、自分で1時間予約する。"
+
+#. On the drawn chat's button, which publishes what the AI made.
+#: src/demo/brand-ask-ai.tsx
+msgctxt "brandDemo.WCaf5C"
+msgid "Approve"
+msgstr "承認する"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.cKNjZP"
@@ -169,116 +285,54 @@ msgid "Stop people booking at the last minute"
 msgstr "直前の予約を防ぐ"
 
 #: src/demo/brand-dashboard.tsx
-msgctxt "brandDemo.8MvcwB"
-msgid "Take payment before a call"
-msgstr "通話前に支払いを受け取る"
+#: src/demo/brand-pages.tsx
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.H2G47F"
+msgid "Remind everyone the day before"
+msgstr "前日にみんなにリマインドする"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.NdjxQd"
 msgid "Send a reminder by text"
 msgstr "SMSでリマインダーを送る"
 
-#. Over problems a company's customers have that a lesson already answers.
 #: src/demo/brand-dashboard.tsx
-msgctxt "brandDemo.jBT2Gq"
-msgid "Has a lesson"
-msgstr "レッスンあり"
-
-#: src/demo/brand-dashboard.tsx
-#: src/demo/brand-frame.tsx
-#: src/demo/brand-profile.tsx
-msgctxt "brandDemo.Tpy00S"
-msgid "People"
-msgstr "利用者"
-
-#. Downloads the list of people.
-#: src/demo/brand-dashboard.tsx
-msgctxt "brandDemo.SVwJTM"
-msgid "Export"
-msgstr "エクスポート"
-
-#: src/demo/brand-dashboard.tsx
-msgctxt "brandDemo.2XDuH4"
-msgid "Everyone"
-msgstr "全員"
-
-#. People who follow a company to hear what's new.
-#: src/demo/brand-dashboard.tsx
-msgctxt "brandDemo.cPIKU2"
-msgid "Following"
-msgstr "フォロー中"
-
-#: src/demo/brand-dashboard.tsx
-msgctxt "brandDemo.n7xPkB"
-msgid "{count, plural, one {# lesson} other {# lessons}}"
-msgstr "{count, plural, other {#レッスン}}"
-
-#: src/demo/brand-dashboard.tsx
-msgctxt "brandDemo.RyCW0g"
-msgid "{count, plural, one {# page} other {# pages}}"
-msgstr "{count, plural, other {#ページ}}"
-
-#: src/demo/brand-dashboard.tsx
-msgctxt "brandDemo.2_2yg-"
-msgid "Add"
-msgstr "追加"
-
-#. A company's documents.
-#: src/demo/brand-dashboard.tsx
-msgctxt "brandDemo._6_sPX"
-msgid "Docs"
-msgstr "資料"
-
-#. A document's file name.
-#: src/demo/brand-dashboard.tsx
-msgctxt "brandDemo.oN8x5T"
-msgid "Support playbook.pdf"
-msgstr "サポート対応手順.pdf"
-
-#. Only the company's team sees this document.
-#: src/demo/brand-dashboard.tsx
-msgctxt "brandDemo.viXE32"
-msgid "Private"
-msgstr "非公開"
-
-#: src/demo/brand-dashboard.tsx
-msgctxt "brandDemo.m826WB"
-msgid "New course"
-msgstr "新しいコース"
-
-#. Finishes “People will be able to”, as an example of a course to ask for.
-#: src/demo/brand-dashboard.tsx
-msgctxt "brandDemo.4zn3zb"
-msgid "schedule meetings across time zones…"
-msgstr "タイムゾーンをまたいで会議を設定する…"
-
-#. Starts the sentence a company finishes to ask for a course: “People will be able to schedule meetings across time zones”.
-#: src/demo/brand-dashboard.tsx
-msgctxt "brandDemo.rWYmbM"
-msgid "People will be able to"
-msgstr "できるようになること"
-
-#. Starts writing a new course.
-#: src/demo/brand-dashboard.tsx
-msgctxt "brandDemo.p1ih7d"
-msgid "Write it"
-msgstr "作成する"
-
-#. Over things a company's customers ask for, each finishing the sentence.
-#: src/demo/brand-dashboard.tsx
-msgctxt "brandDemo.NHLtYW"
-msgid "People keep asking to"
-msgstr "よくリクエストされること"
-
-#: src/demo/brand-dashboard.tsx
-msgctxt "brandDemo.l1Znog"
-msgid "Let guests abroad book me"
-msgstr "海外のゲストからも予約を受け付ける"
+msgctxt "brandDemo.8MvcwB"
+msgid "Take payment before a call"
+msgstr "通話前に支払いを受け取る"
 
 #: src/demo/brand-dashboard.tsx
 msgctxt "brandDemo.Cv7xkS"
 msgid "Connect two calendars"
 msgstr "2つのカレンダーを連携する"
+
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.OJ6_Uk"
+msgid "Share meetings across a team"
+msgstr "チーム内で会議を共有する"
+
+#: src/demo/brand-dashboard.tsx
+#: src/demo/brand-frame.tsx
+msgctxt "brandDemo.KV_9Hv"
+msgid "Questions"
+msgstr "質問"
+
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.n1W87b"
+msgid "New lesson"
+msgstr "新しいレッスン"
+
+#. Makes a lesson out of one video of somebody doing the task.
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.aH_7vI"
+msgid "Film it once"
+msgstr "一度撮影する"
+
+#. While AI watches a company's video to find the steps in it.
+#: src/demo/brand-dashboard.tsx
+msgctxt "brandDemo.hAnfxB"
+msgid "Finding the steps"
+msgstr "手順を見つけています"
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.F8Dbf1"
@@ -297,6 +351,7 @@ msgid "Your company"
 msgstr "企業"
 
 #: src/demo/brand-frame.tsx
+#: src/demo/company-lessons.ts
 msgctxt "brandDemo.crqK-_"
 msgid "Your roastery"
 msgstr "コーヒー焙煎所"
@@ -318,10 +373,17 @@ msgid "Home"
 msgstr "ホーム"
 
 #: src/demo/brand-frame.tsx
+#: src/demo/brand-maker.tsx
 #: src/demo/brand-profile.tsx
-msgctxt "brandDemo.R85gsW"
-msgid "Courses"
-msgstr "コース"
+msgctxt "brandDemo.iqLF8D"
+msgid "Lessons"
+msgstr "レッスン"
+
+#: src/demo/brand-frame.tsx
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.Tpy00S"
+msgid "People"
+msgstr "利用者"
 
 #: src/demo/brand-frame.tsx
 msgctxt "brandDemo.I5NMJ8"
@@ -333,27 +395,24 @@ msgctxt "brandDemo.xmcVZ0"
 msgid "Search"
 msgstr "検索"
 
-#: src/demo/brand-frame.tsx
-msgctxt "brandDemo.uS3qEu"
-msgid "What do you want to do?"
-msgstr "何をしたいですか？"
+#: src/demo/brand-maker.tsx
+msgctxt "brandDemo.gOpVNW"
+msgid "It’s on your page"
+msgstr "ページに掲載されました"
 
-#: src/demo/brand-frame.tsx
-msgctxt "brandDemo.UTU-oM"
-msgid "Build my plan"
-msgstr "学習計画を作る"
+#: src/demo/brand-maker.tsx
+msgctxt "brandDemo.DoAgAN"
+msgid "Scan to open the lesson"
+msgstr "スキャンしてレッスンを開く"
 
 #: src/demo/brand-pages.tsx
+#: src/demo/company-lessons.ts
 msgctxt "brandDemo.IwG5N0"
 msgid "Iced coffee that isn’t watery"
 msgstr "薄まらないアイスコーヒー"
 
 #: src/demo/brand-pages.tsx
-msgctxt "brandDemo.F9tk2m"
-msgid "Why today’s cup tastes sour"
-msgstr "今日のコーヒーが酸っぱい理由"
-
-#: src/demo/brand-pages.tsx
+#: src/demo/company-lessons.ts
 msgctxt "brandDemo.pYpuL8"
 msgid "Make a bag taste good to the end"
 msgstr "最後の一杯までおいしく"
@@ -364,14 +423,16 @@ msgid "Fresh coffee, and how to brew it at home."
 msgstr "焼きたてのコーヒーと、家でのおいしい淹れ方。"
 
 #: src/demo/brand-pages.tsx
-msgctxt "brandDemo.xIZJzJ"
-msgid "Keep a machine running all night"
-msgstr "機械を一晩中動かし続ける"
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.F9tk2m"
+msgid "Why today’s cup tastes sour"
+msgstr "今日のコーヒーが酸っぱい理由"
 
 #: src/demo/brand-pages.tsx
-msgctxt "brandDemo.sJShii"
-msgid "The arm can’t reach the second box"
-msgstr "アームが2つ目の箱に届かない"
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.HqgNOH"
+msgid "Teach the arm a new spot"
+msgstr "アームに新しい位置を教える"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.R_zPQe"
@@ -384,19 +445,14 @@ msgid "Robot arms for small factories, and how to put them to work."
 msgstr "小さな工場のためのロボットアームと、その使い方。"
 
 #: src/demo/brand-pages.tsx
-msgctxt "brandDemo.Ww0nna"
-msgid "Clients who don’t show up"
-msgstr "予約しても来ないお客さん"
+msgctxt "brandDemo.xIZJzJ"
+msgid "Keep a machine running all night"
+msgstr "機械を一晩中動かし続ける"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.e1UrqY"
 msgid "Get booked by clients in other cities"
 msgstr "ほかの街のお客さんから予約をもらう"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.AWnM4b"
-msgid "Stop working through lunch"
-msgstr "昼休みに働くのをやめる"
 
 #: src/demo/brand-pages.tsx
 #: src/demo/brand-profile.tsx
@@ -405,86 +461,29 @@ msgid "A booking page for people who work by the hour."
 msgstr "時間単位で働く人のための予約ページ。"
 
 #: src/demo/brand-pages.tsx
-msgctxt "brandDemo.DyfdsT"
-msgid "Shift before the hill, not on it"
-msgstr "変速は坂の途中ではなく、坂の前で"
+msgctxt "brandDemo.Ww0nna"
+msgid "Clients who don’t show up"
+msgstr "予約しても来ないお客さん"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.zYf_L1"
+msgid "Clean and oil your chain"
+msgstr "チェーンを掃除して注油する"
+
+#: src/demo/brand-pages.tsx
+msgctxt "brandDemo.SqeguZ"
+msgid "See if your gears are worn"
+msgstr "ギアが摩耗しているか確認する"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.REIuQp"
 msgid "Bikes for getting around town, and how to keep them rolling."
 msgstr "街を移動するための自転車と、長く乗り続けるためのお手入れ方法。"
 
-#. A photo's file name.
 #: src/demo/brand-pages.tsx
-msgctxt "brandDemo.8EAUfV"
-msgid "my-chain.jpg"
-msgstr "my-chain.jpg"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.141KTD"
-msgid "stop my chain slipping on hills"
-msgstr "坂道でチェーンが歯飛びしないようにする"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.z0Gr_R"
-msgid "Here’s what we understood"
-msgstr "わかったこと"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.BUxbAO"
-msgid "Your goal"
-msgstr "目標"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.PHD0uD"
-msgid "Stop the chain slipping on hills"
-msgstr "坂道でチェーンが歯飛びしないようにする"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.ojy0Aw"
-msgid "Your photo"
-msgstr "写真"
-
-#. What was read from a photo of a bike's chain and gears.
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.yiXkqg"
-msgid "The middle ring looks worn"
-msgstr "真ん中のギアがすり減っているようです"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.aUDDkG"
-msgid "What will help"
-msgstr "役立つもの"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.3C8MCN"
-msgid "Chain checker"
-msgstr "チェーンチェッカー"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.pS0WH9"
-msgid "See how worn it is"
-msgstr "摩耗具合を調べる"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.j5zNcZ"
-msgid "A new chain"
-msgstr "新しいチェーン"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.cXnq4H"
-msgid "Pick one that fits your gears"
-msgstr "ギアに合うものを選ぶ"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.BeYU44"
-msgid "Chain tool"
-msgstr "チェーン工具"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.ew4ad3"
-msgid "Swap it at home"
-msgstr "自宅で交換する"
+msgctxt "brandDemo.DyfdsT"
+msgid "Shift before the hill, not on it"
+msgstr "変速は坂の途中ではなく、坂の前で"
 
 #: src/demo/brand-plan.tsx
 msgctxt "brandDemo.QU002v"
@@ -580,23 +579,11 @@ msgctxt "brandDemo.bvhqf1"
 msgid "Fewer people forget they booked"
 msgstr "予約を忘れる人が減る"
 
-#. A booking app's product.
-#: src/demo/brand-profile.tsx
-msgctxt "brandDemo.-vBFap"
-msgid "Reminders"
-msgstr "リマインダー"
-
 #. What a booking app's deposits are for, on the company's page.
 #: src/demo/brand-profile.tsx
 msgctxt "brandDemo.G4-5td"
 msgid "Get paid something before the day"
 msgstr "予約日より前に一部を受け取れる"
-
-#. A booking app's product: part of the price paid in advance.
-#: src/demo/brand-profile.tsx
-msgctxt "brandDemo.5M13hW"
-msgid "Deposits"
-msgstr "前払い金"
 
 #. Somebody's job at a booking app.
 #: src/demo/brand-profile.tsx
@@ -628,11 +615,200 @@ msgctxt "brandDemo.sNPsH1"
 msgid "for brands"
 msgstr "法人向け"
 
-#. The companies' site's headline: what a company does, then what it gets, a place where its customers learn. <em> marks the part on its own line.
+#. The companies' site's headline: what a company gets to do, show its product doing its job. <em> marks the part on its own line.
 #: src/demo/brand-share-card.tsx
-msgctxt "brandDemo.lQDr1k"
-msgid "Type your website. <em>Get your academy.</em>"
-msgstr "ウェブサイトを入力。<em>学びの場を作成。</em>"
+msgctxt "brandDemo.8q0l7y"
+msgid "Show your product <em>working.</em>"
+msgstr "製品の動きを<em>見せる。</em>"
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.1kzXBe"
+msgid "What you’ll have: everyone **answers** the day before."
+msgstr "こうなります：前日にみんなが**返信**します。"
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.7JfvQb"
+msgid "Open Settings, then **Reminders**."
+msgstr "設定を開いて、**リマインダー**を選びます。"
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.7W9hC2"
+msgid "Turn on **The day before**."
+msgstr "**前日**をオンにします。"
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.QrMYBf"
+msgid "This is the text they get. They answer from their phone."
+msgstr "相手に届くメッセージです。スマホから返信します。"
+
+#. The button at the end of a made-up booking app's lesson, into the app.
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.wpieY0"
+msgid "Turn on my reminders"
+msgstr "リマインダーをオンにする"
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.yWAe-m"
+msgid "Can’t make it? They pick another time themselves."
+msgstr "都合が悪いですか？別の時間を自分で選べます。"
+
+#. Answers “Your coffee tastes sour. What went wrong?”
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.RlSBtK"
+msgid "The water wasn’t hot enough"
+msgstr "お湯の温度が低すぎた"
+
+#. Answers “Your coffee tastes sour. What went wrong?”
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.kcgR18"
+msgid "The beans are too fresh"
+msgstr "豆が新しすぎる"
+
+#. Answers “Your coffee tastes sour. What went wrong?”
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.c85CGO"
+msgid "It needs sugar"
+msgstr "砂糖が必要"
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.AKlb0T"
+msgid "Your coffee tastes sour. What went wrong?"
+msgstr "コーヒーが酸っぱいです。何が原因でしょう？"
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.AuobxJ"
+msgid "Cooler water takes the sour part out of the beans and leaves the sweet part in."
+msgstr "低い温度のお湯で淹れると、豆の酸味が抜けて甘みが残ります。"
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.ACYSBf"
+msgid "Hotter water fixes most cups. The rest is in the **beans**."
+msgstr "お湯の温度を上げれば、ほとんどのコーヒーはおいしくなります。あとは**豆**次第です。"
+
+#. What coffee pods do well, in a coffee roaster's comparison.
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.WT5VzE"
+msgid "Ready in a minute"
+msgstr "1分でできる"
+
+#. Single-serve coffee capsules, in a coffee roaster's comparison.
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.-kb8y4"
+msgid "Pods"
+msgstr "コーヒーカプセル"
+
+#. Where coffee pods stop, in a coffee roaster's comparison.
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.YtbrxM"
+msgid "Ground months ago"
+msgstr "数か月前に挽いた豆"
+
+#. What a café does well, in a coffee roaster's comparison.
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.INEJml"
+msgid "Somebody makes it for you"
+msgstr "誰かが淹れてくれる"
+
+#. Buying coffee out, in a coffee roaster's comparison.
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.mCUwJr"
+msgid "A café"
+msgstr "カフェ"
+
+#. Where a café stops, in a coffee roaster's comparison.
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.SqRSl_"
+msgid "You pay for every cup"
+msgstr "1杯ごとに料金がかかる"
+
+#. What a coffee roaster's own beans do well, in its comparison.
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.DqfzQJ"
+msgid "Roasted this week"
+msgstr "今週焙煎"
+
+#. Where a coffee roaster's own beans stop, in its comparison.
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.89UTU9"
+msgid "You grind and brew it yourself"
+msgstr "自分で挽いて淹れる"
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.NfJ3aq"
+msgid "Three ways to a good cup"
+msgstr "おいしいコーヒーを淹れる3つの方法"
+
+#. The button at the end of a made-up coffee roaster's lesson, into its shop.
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.UYH7Bk"
+msgid "See this week’s beans"
+msgstr "今週の豆を見る"
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.J6W9pE"
+msgid "Try it with tomorrow’s first cup."
+msgstr "明日の最初の1杯で試してみましょう。"
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.qrx-3w"
+msgid "What you’ll have: cold coffee that stays **strong**."
+msgstr "こうなります：冷めても**濃い**コーヒー。"
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.OSUhh9"
+msgid "Use cubes of **frozen coffee**. They melt into more coffee."
+msgstr "**凍らせたコーヒー**で氷を作ります。溶けてもコーヒーが薄まりません。"
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.JbRwaw"
+msgid "Take twice the **beans** you use for a hot cup."
+msgstr "ホットコーヒーに使う**豆**の2倍の量を使います。"
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.dYEpgH"
+msgid "Add milk last."
+msgstr "最後にミルクを加えます。"
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.XIIks-"
+msgid "What you’ll have: a last cup as good as the first."
+msgstr "こうなります：最後の1杯も最初の1杯と同じおいしさ。"
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.v34yad"
+msgid "Fold the top down twice, then **clip it** shut."
+msgstr "袋の口を2回折り返し、**クリップで留めます**。"
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.zpvzJt"
+msgid "Keep it in a cupboard, away from the oven."
+msgstr "オーブンから離れた戸棚に保管します。"
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.f6SO57"
+msgid "Your turn."
+msgstr "やってみましょう。"
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.i--YLe"
+msgid "What you’ll have: the arm goes to the **new box** by itself."
+msgstr "こうなります：アームが自動で**新しい箱**に移動します。"
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.VTm7Z0"
+msgid "Move the arm there by hand. Then press **Save this spot**."
+msgstr "アームを手でそこまで動かし、**この地点を保存**を押します。"
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.LAV7ks"
+msgid "Press **Run**. It goes to all three."
+msgstr "**実行**を押します。アームが3か所すべてに移動します。"
+
+#. The button at the end of a made-up robot maker's lesson, to its shop.
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.NgX0ru"
+msgid "See the arm"
+msgstr "アームを見る"
 
 #. The city name London, where an example practice call is set.
 #: src/demo/demo-call-story.ts
@@ -2526,3 +2702,21 @@ msgstr "クエリの中のクエリ"
 msgctxt "personDemo.b8TEqr"
 msgid "Dates and gaps"
 msgstr "日付とデータの欠損"
+
+#. On a made-up robot arm's tablet: the places the arm goes, numbered on a map.
+#: src/demo/robot-screens.tsx
+msgctxt "brandDemo.albzpn"
+msgid "Spots"
+msgstr "地点"
+
+#. A button on a made-up robot arm's tablet: the arm goes through its places.
+#: src/demo/robot-screens.tsx
+msgctxt "brandDemo.KiXNvz"
+msgid "Run"
+msgstr "実行"
+
+#. A button on a made-up robot arm's tablet: keeps where the arm is as one of its places.
+#: src/demo/robot-screens.tsx
+msgctxt "brandDemo.gOR5ii"
+msgid "Save this spot"
+msgstr "この地点を保存"

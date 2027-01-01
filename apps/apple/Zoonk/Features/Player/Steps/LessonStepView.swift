@@ -38,6 +38,7 @@ extension LessonStep {
       hook.visual != nil || (hook.asksGuess && SpreadReading.isLong(hook.question))
     case .explanation(let content):
       content.visual != nil || content.explore != nil || content.drawn != nil
+        || content.compare != nil
     case .workedExample(let content):
       content.visual != nil || SpreadReading.isLong(content.problem)
     case .check(let check):
@@ -97,7 +98,7 @@ struct LessonStepView: View {
           .environment(store.work(for: applied.changeId, round: 0))
           .id(applied.changeId)
       } else {
-        ExplanationStepView(step: step, content: content, part: part)
+        ExplanationStepView(step: step, content: content, part: part) { store.continueLesson() }
       }
     case .workedExample(let content):
       WorkedExampleStepView(
@@ -334,12 +335,13 @@ private struct HookStepView: View {
         LessonAskedQuestion(step: step, text: question, part: part)
       }
       LessonOptionList(
-        options: options.map { LessonOption(id: $0.id, text: $0.text, isCorrect: $0.isCorrect) },
+        options: step.listed(options),
         selectedId: context.answer.flatMap { if case .hookGuess(let id) = $0 { id } else { nil } },
         isChecked: context.result?.checked == true,
         pickedCorrect: context.result?.isCorrect,
         isLocked: context.isLocked || context.waitsForPicture,
-        isGuess: true
+        isGuess: true,
+        picturesPending: step.imagePending
       ) { context.select(.hookGuess(optionId: $0)) }
     } else if isPaneSplit {
       StepMedia(step: step, visual: content.visual, hero: true)
@@ -356,6 +358,8 @@ struct ExplanationStepView: View {
   let content: ExplanationContent
   let part: LessonStepPart
   var applied: Components.Schemas.AppliedFigure?
+  var goOn: () -> Void = {}
+  @Environment(\.lessonPageHeight) private var pageHeight
 
   var body: some View {
     switch part {
@@ -364,7 +368,7 @@ struct ExplanationStepView: View {
         if let applied {
           LessonFigureView(content: applied.content)
         } else {
-          StepMedia(step: step, visual: nil, hero: true)
+          picture
         }
       }
 
@@ -381,19 +385,39 @@ struct ExplanationStepView: View {
           .typeStyle(.lessonText)
       }
 
-      if !isPaneSplit, applied == nil, let visual = content.visual {
-        LessonVisualView(visual: visual)
+      if !isPaneSplit, applied == nil {
+        if let visual = content.visual { LessonVisualView(visual: visual) }
+        product
       }
     case .turn:
       if let applied {
         if isPaneSplit { LessonFigureView(content: applied.content) }
       } else {
-        if isPaneSplit { StepMedia(step: step, visual: content.visual, hero: true) }
+        if isPaneSplit {
+          picture
+          if let visual = content.visual { LessonVisualView(visual: visual) }
+          product
+        }
         if let explore = content.explore {
           LessonFigureView(content: explore)
         }
       }
     }
+  }
+
+  @ViewBuilder private var picture: some View {
+    if let product = step.productPicture(pressRing: goOn) {
+      product
+        .pictureFrame(aspectRatio: product.aspectRatio, maxHeight: pageHeight * 0.68)
+    } else {
+      StepMedia(step: step, visual: nil, hero: true)
+    }
+  }
+
+  /// A company's team course shows its product here too, and its lesson still ends with Continue.
+  @ViewBuilder private var product: some View {
+    if let compare = content.compare { WaysCompared(compare: compare) }
+    if let action = content.action { ProductActionButton(action: action).buttonStyle(.outline) }
   }
 }
 
@@ -492,11 +516,7 @@ private struct CheckStepView: View {
     case .turn:
       LessonAskedQuestion(step: step, text: content.question, part: part)
       LessonOptionList(
-        options: content.options.map {
-          LessonOption(
-            id: $0.id, text: $0.text, isCorrect: $0.isCorrect, pictureAlt: $0.picture?.alt,
-            picture: step.optionPictures[$0.id])
-        },
+        options: step.listed(content.options),
         selectedId: context.answer.flatMap { if case .check(let id) = $0 { id } else { nil } },
         isChecked: context.result?.checked == true,
         pickedCorrect: context.result?.isCorrect,

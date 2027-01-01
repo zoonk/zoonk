@@ -830,6 +830,7 @@ msgstr "아직 누른 음이 없어요"
 #: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
 #: src/lesson/completion/lesson-completion-moment.tsx
+#: src/lesson/controls/product-bar-action.tsx
 #: src/lesson/lesson-player-shell.tsx
 msgctxt "acrOoz"
 msgid "Continue"
@@ -1448,6 +1449,7 @@ msgstr "건너뛰기"
 
 #: src/activities/play/play-bar.tsx
 #: src/components/prompt-audio-button.tsx
+#: src/lesson/_components/product-picture.tsx
 msgctxt "tFFMkF"
 msgid "Pause"
 msgstr "일시 정지"
@@ -2114,6 +2116,17 @@ msgctxt "NU9JUx"
 msgid "What you’ll learn in this lesson"
 msgstr "이 레슨에서 배울 내용"
 
+#. [play-clip] Starts a short silent video
+#: src/lesson/_components/product-picture.tsx
+msgctxt "J3ca41"
+msgid "Play"
+msgstr "재생"
+
+#: src/lesson/_components/product-picture.tsx
+msgctxt "Jh5_wi"
+msgid "Press here to go on"
+msgstr "계속하려면 여기를 선택하세요"
+
 #: src/lesson/_components/screen-said.tsx
 #: src/lesson/steps/summary-step.tsx
 msgctxt "RrCui3"
@@ -2129,6 +2142,18 @@ msgstr "요약"
 msgctxt "Oku1XG"
 msgid "Lesson map"
 msgstr "레슨 개념도"
+
+#. Read by screen readers before what one way of doing something does well.
+#: src/lesson/_components/ways-compared.tsx
+msgctxt "6_o_hX"
+msgid "Good for:"
+msgstr "장점:"
+
+#. Read by screen readers before where one way of doing something falls short.
+#: src/lesson/_components/ways-compared.tsx
+msgctxt "GB09c-"
+msgid "Stops at:"
+msgstr "한계:"
 
 #. Opens practice on the mistakes that are ready to fix.
 #: src/lesson/access/lesson-access-screen.tsx

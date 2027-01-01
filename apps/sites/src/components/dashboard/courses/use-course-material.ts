@@ -1,7 +1,6 @@
 "use client";
 
 import { removeDocumentAction } from "@/lib/dashboard/document-actions";
-import { type DocumentUse } from "@zoonk/core/brands/documents/contract";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
@@ -9,11 +8,8 @@ import { useState } from "react";
 import { type Material } from "../sources/send-document";
 import { useAddDocument } from "../sources/use-add-document";
 
-type Sent = {
-  /** Null for an address that was in the company's docs before. */
-  documentId: string | null;
-  use: DocumentUse;
-};
+/** `documentId` is null for an address that was in the company's docs before. */
+type Sent = { documentId: string | null };
 
 type CourseMaterial = {
   id: string;
@@ -34,32 +30,25 @@ async function takeBack(sent: Sent | null): Promise<boolean> {
   return data?.status === "removed";
 }
 
-/** The files and links a course is written from. They join the company's docs as it's written. */
 export function useCourseMaterial() {
   const t = useExtracted();
   const [items, setItems] = useState<CourseMaterial[]>([]);
   const addDocument = useAddDocument();
 
-  /** A document meant for the team that went out for customers is taken back before anything else. */
-  async function sendItem(item: CourseMaterial, use: DocumentUse): Promise<CourseMaterial> {
-    if (item.sent?.use === use) {
+  async function sendItem(item: CourseMaterial): Promise<CourseMaterial> {
+    if (item.sent) {
       return item;
     }
 
-    if (!(await takeBack(item.sent))) {
-      showErrorToast(t("That didn’t go through. Try again."));
-      return item;
-    }
-
-    const added = await addDocument(item.material, use);
+    const added = await addDocument(item.material, "team");
     const documentId = added?.status === "added" ? added.documentId : null;
-    return { ...item, sent: added && { documentId, use } };
+    return { ...item, sent: added && { documentId } };
   }
 
-  async function send(use: DocumentUse): Promise<boolean> {
-    const sent = await Promise.all(items.map((item) => sendItem(item, use)));
+  async function send(): Promise<boolean> {
+    const sent = await Promise.all(items.map((item) => sendItem(item)));
     setItems(sent);
-    return sent.every((item) => item.sent?.use === use);
+    return sent.every((item) => item.sent !== null);
   }
 
   async function remove(id: string): Promise<void> {

@@ -126,7 +126,7 @@ describe("tenant routing", () => {
 });
 
 const learnerGroups = new Set(
-  "brand-requests call-page catalog challenges chapters checkpoints code-languages code-runs countries courses essays feedback generations goals items language-conversations language-units learn lessons material-questions mocks pronunciation-reviews pronunciation-rounds questions ready-lessons research sources speech-clips spoken-takes steps study-sessions teaching-changes today uploads".split(
+  "call-page catalog challenges chapters checkpoints code-languages code-runs countries courses essays feedback generations goals items language-conversations language-units learn lessons material-questions mocks pronunciation-reviews pronunciation-rounds questions ready-lessons research sources speech-clips spoken-takes steps study-sessions teaching-changes today uploads".split(
     " ",
   ),
 );
@@ -145,7 +145,8 @@ function siteRoute(path: string) {
       !path.includes("/mistake-pattern")) ||
     path.startsWith("library/lessons/") ||
     [
-      "brands/[brandSlug]/requests",
+      "brands/[brandSlug]/asks",
+      "brands/[brandSlug]/lessons/[lessonId]/visits",
       "me/brands/[brandId]/follow",
       "me/products/[productId]/follow",
       "me/openings/[openingId]/known-lines",

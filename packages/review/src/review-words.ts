@@ -28,7 +28,9 @@ export type ReviewWords = {
   mistakes: PickWords;
   moved: string;
   newChapter: string;
-  parts: Record<ReviewPart, string>;
+  /** In place of a drawing, for a lesson whose card shows its own first picture. */
+  ownPicture: string;
+  parts: Record<ReviewPart | "cover", string>;
   pictures: { added: string; removed: string };
   presence: Record<PresenceChange, string>;
   release: string;

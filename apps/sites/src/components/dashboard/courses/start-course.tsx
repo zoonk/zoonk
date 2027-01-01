@@ -9,8 +9,7 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { Toggle } from "@zoonk/ui/components/toggle";
-import { LockIcon, PencilIcon } from "lucide-react";
+import { PencilIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { MAX_PART_TEXT, MAX_PART_TITLE, PartDrawer } from "./part-drawer";
@@ -24,7 +23,6 @@ function StartCourseForm({ sheet }: { sheet: SheetState }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [lesson, setLesson] = useState("");
-  const [teamOnly, setTeamOnly] = useState(false);
 
   const words = { description: description.trim(), lesson: lesson.trim(), title: title.trim() };
 
@@ -34,18 +32,9 @@ function StartCourseForm({ sheet }: { sheet: SheetState }) {
     <PartDrawer
       busy={adding}
       footer={
-        <div className="flex w-full items-center justify-between gap-2">
-          <Toggle disabled={adding} onPressedChange={setTeamOnly} pressed={teamOnly}>
-            <LockIcon aria-hidden="true" />
-            {t({
-              description: "A switch: only the company's own people can open the new course.",
-              message: "Team only",
-            })}
-          </Toggle>
-          <EnterButton busy={adding} disabled={!isComplete} size="lg" type="submit">
-            {t("Start writing")}
-          </EnterButton>
-        </div>
+        <EnterButton busy={adding} disabled={!isComplete} size="lg" type="submit">
+          {t("Start writing")}
+        </EnterButton>
       }
       onSubmit={() => {
         if (isComplete && !adding) {
@@ -53,7 +42,7 @@ function StartCourseForm({ sheet }: { sheet: SheetState }) {
             message: t("Course added"),
             onAdded: () => null,
             opens: true,
-            part: { ...words, audience: teamOnly ? "team" : "public", kind: "course", language },
+            part: { ...words, audience: "team", kind: "course", language },
           });
         }
       }}

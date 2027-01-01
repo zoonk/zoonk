@@ -10,6 +10,7 @@ import { continueStopsAt } from "./_utils/lesson-flow";
 import { getHyperdriveStreak } from "./_utils/lesson-hyperdrive";
 import { practicePlace } from "./_utils/lesson-place";
 import {
+  endsInProduct,
   getExplanationsAfter,
   getQuickCheckQueue,
   isQuestionStep,
@@ -163,7 +164,7 @@ function getPrimaryAction(
 }
 
 function canTurnForward(state: LessonPlayerState, step: PlayableLibraryStep | null): boolean {
-  if (!step || state.run.status === "refused") {
+  if (!step || state.run.status === "refused" || endsInProduct(step)) {
     return false;
   }
 

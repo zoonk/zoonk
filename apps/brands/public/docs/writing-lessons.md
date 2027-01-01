@@ -1,44 +1,42 @@
-# Let your AI write the lessons
+# Make a lesson with your AI
 
-Your AI can turn what you already have, such as your help center or a manual, into a course. It writes every screen, you read it once, and the first customer who opens a lesson starts at once.
+Your AI uses your product the way a customer would, takes a picture at each step and writes one line for each. You see the whole lesson as your customers will, and it's on your page once you approve it.
 
 [Connect your AI](/docs) first.
 
 ## What to say
 
-These are examples:
+> - Make a lesson on sending an invoice. Use the demo account.
+> - Show people who are still deciding why invoices get paid late, and how we change that.
+> - Make a lesson on descaling the kettle. I'll take the photos.
+> - Make our lesson on sending an invoice in Spanish too.
+> - The export button moved. Fix the lesson about exporting.
+> - Which of our lessons do people leave halfway?
 
-> - Turn our help center into a course for new customers.
-> - Write a lesson on setting up the new kettle, from this manual.
-> - Write the lessons in our returns course that nobody wrote yet.
-> - Make the third lesson shorter, and add a question about the filter.
-> - Write three more practice questions for this lesson.
-> - Change what the buddy says when someone asks for a simpler explanation of this screen.
+There are two kinds. **Why** is for people deciding: a problem they know, and what it's like with your product. **How to** is for people who have it: one thing, done step by step.
 
-It can read, change and remove everything in your lessons: each screen, the reasons behind each answer, the questions asked later, pictures and what they say for people who can't see them, sources, and the buddy's ready answers.
+## The pictures
 
-Give it the material, or a link to it. It should use only facts from there, so tell it when something isn't written down.
+They're always of your real product. A person who follows a lesson looks for what they saw in it, so Zoonk never draws one.
 
-## What you read before approving
+- **An AI that can open your product takes them itself,** such as Claude Code, Codex or an AI in your browser. Give it a demo account with made-up names: everyone who opens the lesson sees what's on the screen.
+- **You already have them:** put the pictures in the chat, or give their address. If your AI can't pass them on, it gives you a page to add them from your phone or computer.
+- **It's something people hold:** take the photos yourself. Your AI says what each one has to show. A clip of up to 10 seconds works for a movement, without sound.
 
-Your AI gives you a link. Each lesson is listed with how many screens it has: open one to read every word people will see, with the right answers marked. Nothing is on your page until you approve it, all at once, with your passkey.
+Only your team sees a picture before its lesson is approved. One no lesson uses is deleted.
 
-Something wrong? Turn it down, tell your AI what to change, and it suggests it again. After it's published, you can change anything in your dashboard, or undo it all.
+On your page, each lesson is its title with a small picture beside it, called its cover: its first photo. When a lesson starts with a screenshot, whose words nobody can read that small, your AI picks a thin icon instead, such as a receipt for sending an invoice.
+
+## What you see before approving
+
+Every screen, as your customers get it: the picture, what they press on it, the line under it, and where the button at the end leads. Open that address too.
+
+Something off? Turn it down, tell your AI what to change, and it suggests it again with the same pictures. After it's published, you can change it in your dashboard or undo it.
 
 ## What it costs
 
-Writing them costs nothing, since your AI did it. You pay for each lesson someone finishes, as for any lesson: see [prices](https://brands.zoonk.com/pricing).
+Making lessons with your own AI is free. Without a plan, your page has one, and you can change it as often as you like. More of them come with [a plan](https://brands.zoonk.com/pricing).
 
-Zoonk's AI works only when someone asks:
+## Courses only your team opens
 
-- You, for a picture.
-- A person learning, when they ask for help or for a picture of a whole chapter.
-- Your AI, when it sends a lesson with only a title. Zoonk writes that one when the first person opens it, and it's on your bill.
-
-## Pictures
-
-Ask for one where seeing helps, such as a part and where it goes. The link says how many there are and about what they cost. Press to have them made, look at them, then approve.
-
-## What it can't write
-
-Lessons that teach a language, with words and sentences to say. Questions people answer by typing or speaking, either: your AI asks them as a choice, or as something to sort, match or put in order.
+Your AI can also write a course for your own people, such as how you handle a return. It teaches and asks questions, from the material you give it. Say it's for your team.

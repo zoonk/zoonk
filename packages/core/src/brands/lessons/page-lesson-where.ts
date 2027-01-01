@@ -1,0 +1,23 @@
+import { type Filter, getAddressWhere } from "@zoonk/db";
+import { LISTED_COURSE } from "../academy/listed-course";
+
+export const LIVE_PAGE = {
+  brandSite: { claimedAt: { isNotNull: true }, removedAt: { isNull: true }, state: "ready" },
+  kind: "brand",
+} satisfies Filter<"organizations">;
+
+export const liveCompanyWhere = (brandSlug: string) =>
+  ({ ...getAddressWhere(brandSlug), ...LIVE_PAGE }) satisfies Filter<"organizations">;
+
+export const pageLessonWhere = ({ brandSlug, lessonId }: { brandSlug: string; lessonId: string }) =>
+  ({
+    chapters: {
+      chapter: {
+        courses: {
+          course: { academyCourse: LISTED_COURSE, organization: liveCompanyWhere(brandSlug) },
+        },
+      },
+    },
+    contentStatus: "completed",
+    id: lessonId,
+  }) satisfies Filter<"lessons">;

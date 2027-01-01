@@ -8,6 +8,7 @@ import { useExtracted } from "next-intl";
 import { PlayerChoiceScene, PlayerChoiceScenePrompt } from "../../components/player-choice-scene";
 import { PlayerReadScene } from "../../components/player-read-scene";
 import { LessonChoiceOptions } from "../_components/lesson-choice-options";
+import { LessonPictureOptions } from "../_components/lesson-picture-options";
 import {
   LessonStepPicture,
   useHasStepPicture,
@@ -34,6 +35,7 @@ function HookGuess({
   const isRequiredPictureDrawing = useIsRequiredPictureDrawing(step);
   const hasPicture = useHasStepPicture(step);
   const showsPicture = useShowsAskedPicture(step);
+  const { isPageLesson } = useLessonPlayerConfig();
 
   if (step.content.variant !== "guess") {
     return null;
@@ -43,7 +45,16 @@ function HookGuess({
   const { data, question } = splitQuestionData(step.content.question);
   const hasSupport = [showsPicture, step.content.visual, data].some(Boolean);
 
-  const chip = (
+  const choice = {
+    isGuess: true,
+    isLocked: isLocked || isRequiredPictureDrawing,
+    onSelect: (optionId: string | null) => onAnswer(optionId ? { kind: "hook", optionId } : null),
+    options: step.content.options,
+    result,
+    selectedId,
+  };
+
+  const chip = !isPageLesson && (
     <Eyebrow icon={<DicesIcon aria-hidden="true" />}>
       {t({
         description:
@@ -74,21 +85,18 @@ function HookGuess({
               {chip}
               <ScreenSupport>
                 <LessonStepPicture asks priority step={step} />
-                <LessonVisual compact visual={step.content.visual} />
+                <LessonVisual compact isPlain={isPageLesson} visual={step.content.visual} />
                 <LessonContext>{data ?? undefined}</LessonContext>
               </ScreenSupport>
             </PlayerChoiceScenePrompt>
           )
         }
       >
-        <LessonChoiceOptions
-          result={result}
-          isGuess
-          isLocked={isLocked || isRequiredPictureDrawing}
-          onSelect={(optionId) => onAnswer(optionId ? { kind: "hook", optionId } : null)}
-          options={step.content.options}
-          selectedId={selectedId}
-        />
+        {step.content.options.some((option) => option.picture) ? (
+          <LessonPictureOptions {...choice} step={step} />
+        ) : (
+          <LessonChoiceOptions {...choice} />
+        )}
       </QuestionPages>
     </PlayerChoiceScene>
   );

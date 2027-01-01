@@ -8,7 +8,7 @@ import {
   pictureBoxStyle,
 } from "@zoonk/learn/_components/picture-box";
 import { MediaPending } from "@zoonk/ui/components/media-pending";
-import { useMountTime } from "@zoonk/ui/hooks/use-mount-time";
+import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ImageIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -30,12 +30,15 @@ import {
   getWaitingKeys,
   pictureKey,
 } from "../_utils/lesson-pictures";
+import { getRingName } from "../_utils/ring-name";
+import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import {
   type LessonPlayerAdapters,
   type PlayableLibraryStep,
   type PlayableStepImage,
 } from "../lesson-player-types";
 import { type LessonPictureFrame, LessonStepImage, PICTURE_FRAME_CLASS } from "./lesson-step-image";
+import { ProductPicture, UpcomingProductPicture } from "./product-picture";
 
 const POLL_MS = 4000;
 
@@ -63,12 +66,16 @@ export function LessonPicturesProvider({
   steps: readonly PlayableLibraryStep[];
 }) {
   const pendingKey = getPendingKeys(steps).join(",");
-  const startedAt = useMountTime().getTime();
+  // A lesson with every picture ready never reads the clock, so its page can be drawn ahead.
+  const openedAt = useFirstValue(() => (pendingKey ? Date.now() : null));
   const drawnRef = useRef<Record<string, PlayableStepImage>>({});
 
   const [state, setState] = useState<PicturesState>(() => ({
     drawn: {},
-    pending: getWaitingKeys({ drawn: {}, now: startedAt, startedAt, steps }),
+    pending:
+      openedAt === null
+        ? []
+        : getWaitingKeys({ drawn: {}, now: openedAt, startedAt: openedAt, steps }),
   }));
 
   useEffect(() => {
@@ -78,6 +85,7 @@ export function LessonPicturesProvider({
       return;
     }
 
+    const startedAt = openedAt ?? Date.now();
     let timer: ReturnType<typeof setTimeout> | null = null;
     let cancelled = false;
 
@@ -109,7 +117,7 @@ export function LessonPicturesProvider({
         clearTimeout(timer);
       }
     };
-  }, [getLessonPictures, pendingKey, startedAt, steps]);
+  }, [getLessonPictures, openedAt, pendingKey, steps]);
 
   const lostKey = getLostNumberedScreens({
     drawn: state.drawn,
@@ -193,6 +201,53 @@ function PictureFrame({ children, className }: { children: React.ReactNode; clas
   );
 }
 
+function getProductParts(step: PlayableLibraryStep) {
+  if (step.kind !== "explanation") {
+    return {};
+  }
+
+  const { action, frame, ring, text } = step.content;
+  return { frame, isLast: Boolean(action), ring, ringName: getRingName(text) };
+}
+
+/** Every picture on a company's page is one of its product. A learner's own lesson has one here and there. */
+function useIsProductPicture() {
+  const { isPageLesson } = useLessonPlayerConfig();
+
+  return (
+    image: PlayableStepImage,
+    { frame, ring }: Pick<ReturnType<typeof getProductParts>, "frame" | "ring">,
+  ): boolean => isPageLesson || Boolean(image.clip ?? frame ?? ring);
+}
+
+function StepImage({
+  frame,
+  image,
+  priority,
+  step,
+}: {
+  frame: LessonPictureFrame;
+  image: PlayableStepImage;
+  priority: boolean;
+  step: PlayableLibraryStep;
+}) {
+  const { actions } = useLessonPlayer();
+  const isProduct = useIsProductPicture();
+  const { ringName = null, ...parts } = getProductParts(step);
+
+  return isProduct(image, parts) ? (
+    <ProductPicture
+      {...parts}
+      image={image}
+      onPress={actions.continue}
+      priority={priority}
+      ringName={ringName}
+    />
+  ) : (
+    <LessonStepImage frame={frame} image={image} priority={priority} />
+  );
+}
+
 export function LessonStepPicture({
   asks = false,
   className,
@@ -213,7 +268,7 @@ export function LessonStepPicture({
   if (image) {
     return (
       <PictureFrame className={className}>
-        <LessonStepImage frame={frame} image={image} priority={priority} />
+        <StepImage frame={frame} image={image} priority={priority} step={step} />
       </PictureFrame>
     );
   }
@@ -259,23 +314,34 @@ function getFrame({ asks, hero }: { asks: boolean; hero: boolean }): LessonPictu
 
 export function UpcomingPictures({ steps }: { steps: readonly PlayableLibraryStep[] }) {
   const { drawn } = use(LessonPicturesContext);
+  const isProduct = useIsProductPicture();
 
-  const images = steps.flatMap((step) => {
+  const pictures = steps.flatMap((step) => {
     const image = ("image" in step ? step.image : null) ?? drawn[step.id];
     const options = "optionPictures" in step ? Object.values(step.optionPictures ?? {}) : [];
+    const parts = getProductParts(step);
 
-    return [...(image ? [image] : []), ...options];
+    return [
+      ...(image ? [{ frame: parts.frame, image, isProduct: isProduct(image, parts) }] : []),
+      ...options.map((option) => ({ frame: undefined, image: option, isProduct: false })),
+    ];
   });
 
-  if (images.length === 0) {
+  if (pictures.length === 0) {
     return null;
   }
 
   return (
     <Activity mode="hidden">
-      {images.map((image) => (
-        <LessonStepImage image={{ ...image, alt: "" }} key={image.id} loading="eager" />
-      ))}
+      {pictures.map(({ frame, image, isProduct: isCompany }, index) =>
+        isCompany ? (
+          // Two screens of a lesson can show parts of one picture.
+          // oxlint-disable-next-line react/no-array-index-key -- They have no state and never move.
+          <UpcomingProductPicture frame={frame} image={image} key={`${image.id}:${index}`} />
+        ) : (
+          <LessonStepImage image={{ ...image, alt: "" }} key={image.id} loading="eager" />
+        ),
+      )}
     </Activity>
   );
 }

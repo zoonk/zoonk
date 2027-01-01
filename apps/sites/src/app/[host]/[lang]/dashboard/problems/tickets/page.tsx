@@ -7,7 +7,15 @@ export default async function TicketsPage() {
 
   return (
     <DashboardChildPage
-      back={{ href: "/dashboard/problems", label: t("Problems") }}
+      back={{
+        href: "/dashboard/problems",
+        label: t({
+          description:
+            "[asked-questions] What people sent a company from its page, as a page of its dashboard.",
+          id: "askedQuestions",
+          message: "Questions",
+        }),
+      }}
       measure="column"
       title={t("What do customers ask you?")}
     >

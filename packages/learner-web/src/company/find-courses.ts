@@ -1,72 +1,42 @@
-import { type BrandCourse, type BrandTopic } from "@zoonk/core/brands/directory/contract";
+import { type BrandTopic } from "@zoonk/core/brands/directory/contract";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { normalizeString, pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { FILLER_WORDS } from "./filler-words";
 
-/** The topic every company has without naming it: how to use what it sells, in order. */
-export const START_TOPIC = "start";
-
-/** Fewer courses than this are all on screen at once, so topics would only be one more thing to read. */
+/** Fewer than this are all on screen at once, so topics and a field would only be more to read. */
 export const COURSES_WITH_TOPICS = 8;
+
+type Findable = {
+  about: readonly string[];
+  id: string;
+  said?: string;
+  title: string;
+  topicId: string | null;
+};
 
 export type CourseTopic = { id: string; name: string; slug: string };
 
 /** Each topic with the last part of its address, which is its name, numbered where two read alike. */
 export function listCourseTopics({
   courses,
-  startName,
   topics,
 }: {
-  courses: readonly BrandCourse[];
-  startName: string;
+  courses: readonly Findable[];
   topics: readonly BrandTopic[];
 }): CourseTopic[] {
   if (courses.length < COURSES_WITH_TOPICS) {
     return [];
   }
 
-  const hasStart = courses.some(({ isHowTo }) => isHowTo);
-  const taken: string[] = hasStart ? [START_TOPIC] : [];
+  const taken: string[] = [];
 
-  const named = topics
+  return topics
     .filter(({ id }) => courses.some(({ topicId }) => topicId === id))
     .map(({ id, name }) => {
       const slug = pickAvailableSlug({ base: toSlug(name) || id, taken });
       taken.push(slug);
       return { id, name, slug };
     });
-
-  return hasStart ? [{ id: START_TOPIC, name: startName, slug: START_TOPIC }, ...named] : named;
-}
-
-export function listTopicCourses({
-  courses,
-  topicId,
-}: {
-  courses: readonly BrandCourse[];
-  topicId: string | null;
-}): readonly BrandCourse[] {
-  if (topicId === null) {
-    return courses;
-  }
-
-  return courses.filter((course) =>
-    topicId === START_TOPIC ? course.isHowTo : course.topicId === topicId,
-  );
-}
-
-/** The place of each how-to course among its product's. */
-export function numberSteps(courses: readonly BrandCourse[]): ReadonlyMap<string, number> {
-  const byProduct = Map.groupBy(
-    courses.filter(({ isHowTo }) => isHowTo),
-    ({ product }) => product.id,
-  );
-
-  return new Map(
-    [...byProduct.values()].flatMap((steps) =>
-      steps.map(({ id }, index) => [id, index + 1] as const),
-    ),
-  );
 }
 
 /**
@@ -76,6 +46,12 @@ export function numberSteps(courses: readonly BrandCourse[]): ReadonlyMap<string
 const LETTERS_STEM = { share: 0.65, shortest: 4 };
 const HANGUL_STEM = { share: 0.5, shortest: 2 };
 const HANGUL = /^\p{Script=Hangul}/u;
+
+/**
+ * Screens say many words, so one of theirs has to be most of the longer word too: "speaking" finds
+ * "speak", and "preço" never finds "precisa".
+ */
+const SAID_SHARE = 0.6;
 
 const wordSegmenter = new Intl.Segmenter(undefined, { granularity: "word" });
 
@@ -118,11 +94,13 @@ function countShared(one: string, other: string): number {
 function isSameWord({
   fillers,
   isFinished,
+  isSaid,
   typed,
   written,
 }: {
   fillers: ReadonlySet<string>;
   isFinished: boolean;
+  isSaid: boolean;
   typed: string;
   written: string;
 }): boolean {
@@ -136,24 +114,34 @@ function isSameWord({
 
   const { share, shortest } = HANGUL.test(typed) ? HANGUL_STEM : LETTERS_STEM;
   const shared = countShared(typed, written);
-  return shared >= shortest && shared >= Math.min(typed.length, written.length) * share;
+
+  return (
+    shared >= shortest &&
+    shared >= Math.min(typed.length, written.length) * share &&
+    (!isSaid || shared >= Math.max(typed.length, written.length) * SAID_SHARE)
+  );
 }
 
-type IndexedCourse = { course: BrandCourse; title: string[]; words: string[] };
+type Indexed<Course> = { course: Course; said: string[]; title: string[]; words: string[] };
 
 /** Every word a course can be found by: what it's called, says, is about and teaches. */
-export function indexCourses({
+export function indexCourses<Course extends Findable>({
   courses,
   topics,
 }: {
-  courses: readonly BrandCourse[];
+  courses: readonly Course[];
   topics: readonly Pick<BrandTopic, "id" | "name">[];
-}): IndexedCourse[] {
+}): Indexed<Course>[] {
   return courses.map((course) => {
     const topic = topics.find(({ id }) => id === course.topicId)?.name ?? "";
-    const about = [course.title, course.line, topic, course.product.name, ...course.lessons];
+    const about = [course.title, topic, ...course.about];
 
-    return { course, title: toWords(course.title), words: [...new Set(toWords(about.join("\n")))] };
+    return {
+      course,
+      said: [...new Set(toWords(course.said ?? ""))],
+      title: toWords(course.title),
+      words: [...new Set(toWords(about.join("\n")))],
+    };
   });
 }
 
@@ -164,40 +152,52 @@ const TITLE_WEIGHT = 2;
  * The courses about what someone typed, the closest first. Each word counts by how few courses have
  * it, so what every course of a page is about still finds them, under one that answers the rest too.
  */
-export function findCourses({
+export function findCourses<Course>({
   index,
   language,
   words,
 }: {
-  index: readonly IndexedCourse[];
+  index: readonly Indexed<Course>[];
   /** The one the page is read in. */
   language: SupportedLocale;
   words: string;
-}): BrandCourse[] {
+}): Course[] {
   const fillers = FILLER_WORDS[language];
   const typed = [...new Set(toTellingWords(words, fillers))];
 
-  const has = (written: readonly string[], word: string, place: number) =>
+  const has = (
+    written: readonly string[],
+    { isSaid = false, place, word }: { isSaid?: boolean; place: number; word: string },
+  ) =>
     written.some((entry) =>
-      isSameWord({ fillers, isFinished: place < typed.length - 1, typed: word, written: entry }),
+      isSameWord({
+        fillers,
+        isFinished: place < typed.length - 1,
+        isSaid,
+        typed: word,
+        written: entry,
+      }),
     );
 
+  const hasAnywhere = (entry: Indexed<Course>, asked: { place: number; word: string }) =>
+    has(entry.words, asked) || has(entry.said, { ...asked, isSaid: true });
+
   const weights = typed.map((word, place) => {
-    const count = index.filter((entry) => has(entry.words, word, place)).length;
+    const count = index.filter((entry) => hasAnywhere(entry, { place, word })).length;
     return Math.log(1 + index.length / Math.max(count, 1));
   });
 
   const scored = index
-    .map(({ course, title, words: written }) => ({
-      course,
+    .map((entry) => ({
+      course: entry.course,
       score: typed.reduce((total, word, place) => {
         const weight = weights[place] ?? 0;
 
-        if (has(title, word, place)) {
+        if (has(entry.title, { place, word })) {
           return total + weight * TITLE_WEIGHT;
         }
 
-        return has(written, word, place) ? total + weight : total;
+        return hasAnywhere(entry, { place, word }) ? total + weight : total;
       }, 0),
     }))
     .filter(({ score }) => score > 0);

@@ -43,31 +43,24 @@ export type CourseGoalOrigin = {
 /** The exam whose page the goal starts from, and the job, phase or paper whose button was tapped. */
 export type ExamPageOrigin = { entry: ExamEntry | null; examId: string };
 
-/** What the goal started from: a card, what someone asked a company, or the goal it replaces. */
 function toOriginColumns({
   card,
-  companyRequest,
+  openingId,
   replacesGoal,
 }: {
   card?: CardPlace;
-  companyRequest?: CompanyRequest;
+  openingId?: string;
   replacesGoal?: Pick<Goal, "onboardingDraftId">;
 }) {
   return {
-    brandOpeningId: companyRequest?.openingId ?? null,
-    brandProblemId: companyRequest?.problemId ?? null,
-    onboardingDraftId:
-      card?.draftId ?? companyRequest?.draftId ?? replacesGoal?.onboardingDraftId ?? null,
+    brandOpeningId: openingId ?? null,
+    onboardingDraftId: card?.draftId ?? replacesGoal?.onboardingDraftId ?? null,
     onboardingPlace: card?.place ?? null,
   };
 }
 
-/** A goal started from what a person asked on a company's page, or from one of its jobs. */
-type CompanyRequest = { draftId?: string; openingId?: string; problemId?: string | null };
-
 type GoalRecord = {
   card?: CardPlace;
-  companyRequest?: CompanyRequest;
   courseStart?: CourseGoalOrigin;
   draft: GoalDraft;
   examName?: string;
@@ -75,6 +68,7 @@ type GoalRecord = {
   id: string;
   input: Pick<GoalCreateInput, "timeZone">;
   keptReading?: GoalReading;
+  openingId?: string;
   /** The company the goal starts with, from the site the request reached; null for the learner's own. */
   organizationId?: string | null;
   /** The shared plan the goal copies. */
@@ -117,7 +111,6 @@ export async function insertGoalRecords(
   tx: TransactionClient,
   {
     card,
-    companyRequest,
     courseStart,
     draft,
     examName,
@@ -126,6 +119,7 @@ export async function insertGoalRecords(
     id,
     input,
     keptReading,
+    openingId,
     organizationId,
     planShown = false,
     replacesGoal,
@@ -193,7 +187,7 @@ export async function insertGoalRecords(
       examId,
       id,
       organizationId,
-      ...toOriginColumns({ card, companyRequest, replacesGoal }),
+      ...toOriginColumns({ card, openingId, replacesGoal }),
       planRevealedAt: planShown ? new Date() : null,
       prompt: draft.prompt,
       replacesGoalId,

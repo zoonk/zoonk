@@ -23,13 +23,15 @@ public final class BrandsStore {
   /// The companies that see the person, or will again once they pay; empty without one.
   @ObservationIgnored public let sharing: Resource<[Brand]>
 
+  @ObservationIgnored public let finishedLessons: FinishedCompanyLessons
+
   @ObservationIgnored private let api: any BrandsAPIClient
   @ObservationIgnored private let cache: AppCache
   @ObservationIgnored private let language: String
   @ObservationIgnored private let saves: LearnerSaves
   @ObservationIgnored private var products: [PageKey: Resource<BrandProduct>] = [:]
   @ObservationIgnored private var learned: [String: Resource<Set<String>>] = [:]
-  @ObservationIgnored private var courses: [PageKey: Resource<BrandCourse>] = [:]
+  @ObservationIgnored private var lessons: [CompanyLessonPlace: Resource<CompanyLesson>] = [:]
   @ObservationIgnored private var follows: [FollowTarget: Resource<BrandFollow>] = [:]
   @ObservationIgnored private var jobLists: [String: Resource<[BrandJobSummary]>] = [:]
   @ObservationIgnored private var jobs: [PageKey: Resource<BrandJob>] = [:]
@@ -42,7 +44,11 @@ public final class BrandsStore {
     let slug: String
   }
 
-  public init(api: any BrandsAPIClient, language: String, cache: AppCache) {
+  public init(
+    api: any BrandsAPIClient, language: String, cache: AppCache,
+    finishedLessons: FinishedCompanyLessons
+  ) {
+    self.finishedLessons = finishedLessons
     self.api = api
     self.cache = cache
     self.language = language
@@ -128,42 +134,65 @@ public final class BrandsStore {
     }
   }
 
-  /// What a course's address opens. A course the profile holds opens at once; an address in another
-  /// language isn't among those, so it's looked up.
-  public func opening(ofCourse slug: String, brandSlug: String) -> BrandCourseOpening {
-    guard let profile = profile(slug: brandSlug).value else { return .company }
-
-    let read = course(slug: slug, brandSlug: brandSlug)
-
-    if let course = profile.finder.courses.first(where: { !$0.byZoonk && $0.slug == slug })
-      ?? read.value
-    {
-      return .course(course, profile.brand)
+  public func lesson(at place: CompanyLessonPlace) -> Resource<CompanyLesson> {
+    lessons.kept(place) {
+      cache.resource(audience: .everyone, maxAge: Self.publicMaxAge) { [api, language] _ in
+        try await api.lesson(at: place, language: language)
+      }
     }
-
-    if read.state == .failed(.notFound) { return .company }
-    return read.lastReadFailed ? .failed : .loading
   }
 
-  /// What a course's screen reads: its own read only once the profile is there without it.
+  /// What a course's address opens. A course the profile holds opens at once; an address in another
+  /// language isn't among those, so its first lesson says which course it is.
+  public func opening(ofCourse slug: String, brandSlug: String) -> CompanyCourseOpening {
+    let profile = profile(slug: brandSlug)
+
+    guard let page = profile.value else {
+      if profile.state == .failed(.notFound) { return .gone }
+      return profile.lastReadFailed ? .failed : .loading
+    }
+
+    let first = lesson(at: CompanyLessonPlace(brandSlug: brandSlug, courseSlug: slug))
+
+    if let course = page.finder.lessons.first(where: { $0.slug == slug }) ?? first.value?.course {
+      return course.isSeries ? .series(course) : .lesson
+    }
+
+    if first.state == .failed(.notFound) { return .gone }
+    return first.lastReadFailed ? .failed : .loading
+  }
+
   public func reads(ofCourse slug: String, brandSlug: String) -> [any CachedResource] {
     let profile = profile(slug: brandSlug)
 
-    guard let loaded = profile.value,
-      !loaded.finder.courses.contains(where: { !$0.byZoonk && $0.slug == slug })
+    guard let page = profile.value, !page.finder.lessons.contains(where: { $0.slug == slug })
     else { return [profile] }
 
-    return [profile, course(slug: slug, brandSlug: brandSlug)]
+    return [profile, lesson(at: CompanyLessonPlace(brandSlug: brandSlug, courseSlug: slug))]
   }
 
-  private func course(slug: String, brandSlug: String) -> Resource<BrandCourse> {
-    let key = PageKey(brandSlug: brandSlug, slug: slug)
-
-    return courses.kept(key) {
-      cache.resource(audience: .everyone, maxAge: Self.publicMaxAge) { [api, language] _ in
-        try await api.course(slug: slug, brandSlug: brandSlug, language: language)
+  /// A new visit to a lesson. What it counts for the company is never waited for or sent again.
+  public func play(_ lesson: CompanyLesson) -> CompanyLessonPlay {
+    let visit = CompanyLessonVisit { [api, cache] moment in
+      let token = cache.session.authenticatedSession?.bearerToken
+      Task {
+        try? await api.count(
+          moment, lessonID: lesson.id, brandSlug: lesson.brand.slug, token: token)
       }
     }
+    return CompanyLessonPlay(lesson: lesson, finished: finishedLessons, visit: visit)
+  }
+
+  /// False when it didn't go through. Once sent it goes on, whatever happens to the page.
+  public func ask(_ words: String, brandSlug: String) async -> Bool {
+    await Task { [api, language] in
+      do {
+        try await api.ask(words, brandSlug: brandSlug, language: language)
+        return true
+      } catch {
+        return false
+      }
+    }.value
   }
 
   public func jobs(brandSlug: String) -> Resource<[BrandJobSummary]> {

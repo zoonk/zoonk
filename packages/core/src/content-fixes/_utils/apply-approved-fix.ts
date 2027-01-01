@@ -1,6 +1,8 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { type Filter, type TransactionClient, db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { type AttachedCopies } from "../../brands/attachments/_utils/attached-copies";
+import { clearPublishedDraft } from "../../brands/lesson-drafts/_utils/draft-request-key";
 import { type StoredChange, contentFixChangesSchema } from "../contract";
 import { findStoredHandler } from "../handlers/registry";
 import {
@@ -15,6 +17,7 @@ import { readFixedQuestions, refreshMistakesAfterFix } from "./fixed-questions";
 import { resolveContentFix, storedChange } from "./prepare-content-fix";
 import { readyFixMedia } from "./ready-fix-media";
 import { type FixUnit } from "./resolved-change";
+import { listAttached } from "./written-screens";
 
 const STALE_CONTENT =
   "The content changed after this fix was proposed. Propose it again from what's there now.";
@@ -40,6 +43,10 @@ function droppedClips(stored: StoredChange, fresh: StoredChange | undefined): st
   return fresh ? findStoredHandler(stored).linkedSince(stored, fresh) : null;
 }
 
+function hasCopies(changes: readonly StoredChange[], copies: AttachedCopies): boolean {
+  return listAttached(changes).every(({ id }) => copies.has(id));
+}
+
 type Prepared =
   | {
       changes: StoredChange[];
@@ -56,6 +63,7 @@ async function prepareAgain(
   tx: TransactionClient,
   {
     askedAt,
+    copies,
     fixId,
     media,
     reverts,
@@ -64,6 +72,7 @@ async function prepareAgain(
     unitId,
   }: {
     askedAt: Date;
+    copies: AttachedCopies;
     fixId: string;
     media: ContentFixMedia;
     reverts: { decidedAt: Date | null } | null;
@@ -87,6 +96,10 @@ async function prepareAgain(
 
   if (!fresh.ok) {
     return { staleReason: fresh.problem };
+  }
+
+  if (!hasCopies(stored, copies)) {
+    return { staleReason: "A picture isn't the one that was reviewed. Attach it again." };
   }
 
   const dropped = stored.map((change, index) => droppedClips(change, fresh.fix.changes[index]));
@@ -172,14 +185,17 @@ async function claimFixes(
   return fixes;
 }
 
+type Decision = { copies: AttachedCopies; deciderId: string; scope: FixScope };
+
 /** Writes one claimed fix, or says why what it changes is no longer as it was reviewed. */
 async function writeFix(
   tx: TransactionClient,
   {
+    copies,
     deciderId,
     fix: { askedAt, changes, id: fixId, media, reverts, unit },
     scope,
-  }: { deciderId: string; fix: Approved; scope: FixScope },
+  }: Decision & { fix: Approved },
 ): Promise<Applied | { staleReason: string }> {
   const now = new Date();
 
@@ -194,6 +210,7 @@ async function writeFix(
 
   const prepared = await prepareAgain(tx, {
     askedAt,
+    copies,
     fixId,
     media,
     reverts,
@@ -220,7 +237,7 @@ async function writeFix(
 
   await applyFixChanges(tx, {
     changes: prepared.changes,
-    context: { deciderId, fixId, media: prepared.produced, now, writer: toWriter(scope) },
+    context: { copies, deciderId, fixId, media: prepared.produced, now, writer: toWriter(scope) },
     unit,
   });
 
@@ -228,8 +245,6 @@ async function writeFix(
 
   return { changes: prepared.changes, status: "applied", unit };
 }
-
-type Decision = { deciderId: string; scope: FixScope };
 
 /**
  * Claims one approved fix and applies it in its own transaction: it applies only while every row
@@ -296,6 +311,10 @@ export async function applyFixesTogether({
           }
 
           applied.push(written);
+        }
+
+        if ((await clearPublishedDraft(tx, fixIds)) === "newer") {
+          throw new StaleTogetherError("Someone changed the draft while it was being published.");
         }
 
         return fixes && applied;

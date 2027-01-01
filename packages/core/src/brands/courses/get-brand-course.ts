@@ -7,7 +7,6 @@ import { type CourseLevel, type GenerationStatus, asc, db, matching, sql, tables
 import { isUuid } from "@zoonk/utils/uuid";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
-import { academyPlanSchema } from "../academy/academy-plan";
 
 type OutlineLesson = {
   /** What people read about it before they start. */
@@ -40,36 +39,20 @@ export type BrandCourseDetail = {
   onPage: {
     imageUrl: string | null;
     isHidden: boolean;
-    /** The lessons it promises there. */
-    lessons: string[];
-    line: string;
     /** What hiding and showing it name: the course in the page's main language. */
     placeId: string;
     /** The same course in each language of the page, the main one first. */
     versions: { id: string; language: string }[];
   } | null;
-  /**
-   * Whether its lessons are named; `failed` can be asked for again when a problem asked for it.
-   * `promised`: its page names them, and they're written once someone starts it.
-   */
-  outline: "failed" | "promised" | "ready" | "writing";
-  /** The problem it answers. */
-  problemId: string | null;
+  /** Whether its lessons are named; `failed` can be asked for again when it's the team's. */
+  outline: "failed" | "ready" | "writing";
   teamOnly: boolean;
   title: string;
 };
 
-function toOutline(
-  status: GenerationStatus | null,
-  { isBeingWritten, isPromised }: { isBeingWritten: boolean; isPromised: boolean },
-): BrandCourseDetail["outline"] {
+function toOutline(status: GenerationStatus | null): BrandCourseDetail["outline"] {
   if (status === null || status === "completed") {
     return "ready";
-  }
-
-  // One that failed is promised still: the next person to start it has it written.
-  if (isPromised) {
-    return isBeingWritten ? "writing" : "promised";
   }
 
   return status === "failed" ? "failed" : "writing";
@@ -99,8 +82,6 @@ async function readOnPage(courseId: string): Promise<BrandCourseDetail["onPage"]
   return {
     imageUrl: original?.course.imageUrl ?? null,
     isHidden: Boolean(original?.hiddenAt),
-    lessons: academyPlanSchema.parse(row.plan).map(({ title }) => title),
-    line: row.line,
     placeId,
     versions: versions.map(({ courseId: id, language }) => ({ id, language })),
   };
@@ -140,7 +121,6 @@ export async function getBrandCourse({
           userId: { isNull: true },
         },
         with: {
-          brandProblems: { columns: { id: true }, limit: 1, orderBy: { id: "asc" } },
           courseChapters: {
             orderBy: (row) => [asc(row.level), asc(row.position)],
             with: {
@@ -207,14 +187,7 @@ export async function getBrandCourse({
       description: course.description ?? "",
       id: course.id,
       onPage,
-      outline: toOutline(course.outlineStatus, {
-        isBeingWritten: course.courseChapters.some(
-          ({ chapter }) =>
-            chapter.outlineStatus === "pending" || chapter.outlineStatus === "running",
-        ),
-        isPromised: onPage !== null,
-      }),
-      problemId: course.brandProblems[0]?.id ?? null,
+      outline: toOutline(course.outlineStatus),
       teamOnly: course.visibility === "private",
       title: course.title,
     },

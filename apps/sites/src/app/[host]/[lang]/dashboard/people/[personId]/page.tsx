@@ -1,5 +1,6 @@
 import { DashboardChildPage, PendingTitle } from "@/components/dashboard/dashboard-page";
 import { PersonFacts } from "@/components/dashboard/person-facts";
+import { PersonFinishedList } from "@/components/dashboard/person-finished";
 import { PersonLearningList } from "@/components/dashboard/person-learning";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { getBrandPerson } from "@zoonk/core/brands/people/get-brand-person";
@@ -42,6 +43,7 @@ async function Person({ params }: Pick<Props, "params">) {
     >
       <PersonFacts person={person} />
       <PersonLearningList learning={person.learning} />
+      <PersonFinishedList finished={person.finished} />
     </DashboardChildPage>
   );
 }

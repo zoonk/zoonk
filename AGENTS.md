@@ -49,7 +49,7 @@ This file holds the owner's principles, the rules every task needs and [where to
 - **An app's proxy (`proxy.ts`) reads only the request** (URL, headers, cookies): no database, cache or service calls; a page answers its own 404 or redirect. Instrumentation's `register()` loads only what every server needs at once.
 - **A render, a prefetch or a read endpoint makes no unnecessary write**; the learner's POST does ([what a GET may write](packages/core/AGENTS.md#reads-caching-and-invalidation)).
 - **What a client sends is a claim.** Every entry point gets the same request twice, concurrently, forged and after a partial failure. A decision that spends, publishes, grants, cancels or limits reads facts the server wrote, and a limit or a "once" is claimed atomically before the work ([admission](packages/core/AGENTS.md#admission)).
-- **A price is in Stripe, found by its lookup key,** never in an environment variable or by its ID ([prices](.agents/guides/company-billing.md#prices)).
+- **A price is in Stripe, found by its lookup key,** never in an environment variable or by its ID ([prices](.agents/guides/company-prices.md)).
 - **A limit or budget never interrupts or shortens what a learner already started,** such as a call or a lesson: it refuses the next start.
 
 ## Verification
@@ -83,9 +83,10 @@ When you're:
 - **Querying the database:** [Drizzle queries](.agents/guides/drizzle.md)
 - **Changing the schema or a migration:** [Database package](packages/db/AGENTS.md)
 - **Changing a core capability, a read, caching, admission or follow-ups:** [Core package](packages/core/AGENTS.md), [stored content](.agents/guides/stored-content.md)
-- **Finding, reusing, placing, saving or asking content, whose lesson or question it is:** [Whose content it is](.agents/guides/content-ownership.md)
-- **Reading or changing something of a company's, for a person, their AI or a learner on its site:** [Acting for a company](.agents/guides/company-changes.md)
-- **Starting AI work a company's learner can reach, or changing a company's bill:** [Who pays](.agents/guides/company-billing.md)
+- **Finding, reusing, placing or saving content, whoever's it is:** [Whose content it is](.agents/guides/content-ownership.md)
+- **Reading or changing something of a company's, whoever asks:** [Acting for a company](.agents/guides/company-changes.md)
+- **Changing a company's lessons:** [A company's lessons](.agents/guides/company-lessons.md)
+- **AI work a company may pay for, or its bill:** [Who pays](.agents/guides/company-billing.md)
 - **Reading, showing or storing an exam's text:** [Exams in the learner's language](.agents/guides/exam-language.md)
 - **Changing a route, the OpenAPI contract or a workflow:** [API app](apps/api/AGENTS.md)
 - **Changing a page or a Server Action in Main:** [Main app](apps/main/AGENTS.md)

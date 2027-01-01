@@ -114,8 +114,8 @@ export function usePublish(actions: ChangeActions) {
   }: {
     /** Nothing brings it back, so no Undo is offered. */
     isForGood?: boolean;
-    /** What the person hears once it's live. */
-    message: string;
+    /** What the person hears once it's live. Left out when the page itself says it. */
+    message?: string;
     /** `kept` names the fields someone else changed first, which didn't go live. */
     onPublished?: (kept: readonly string[]) => void;
     /** None of it is live, nor will be. Not called while that's unknown, such as with no answer. */
@@ -149,12 +149,14 @@ export function usePublish(actions: ChangeActions) {
 
       startTransition(() => onPublished?.((data && "kept" in data && data.kept) || []));
 
-      showSuccessToast(
-        message,
-        isForGood
-          ? undefined
-          : { label: t("Undo"), onClick: () => undo({ batchId: answer.batchId }, onUndone) },
-      );
+      if (message) {
+        showSuccessToast(
+          message,
+          isForGood || !("batchId" in answer)
+            ? undefined
+            : { label: t("Undo"), onClick: () => undo({ batchId: answer.batchId }, onUndone) },
+        );
+      }
     });
   }
 

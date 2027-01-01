@@ -1,7 +1,8 @@
 import "server-only";
-import { asc, db, foundRow } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { cacheLife, cacheTag } from "next/cache";
 import { siteTag } from "../../cache/tags";
+import { PRODUCT_ORDER } from "../products/product-order";
 
 /**
  * What we understood of a company from its website, for its own people to check. The caller knows
@@ -19,7 +20,7 @@ export async function getFoundCompany(organizationId: string) {
       with: {
         products: {
           columns: { id: true, name: true },
-          orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+          orderBy: PRODUCT_ORDER,
           where: { archivedAt: { isNull: true } },
         },
       },

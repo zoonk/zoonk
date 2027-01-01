@@ -1,8 +1,15 @@
 import { type OpeningSection } from "@zoonk/db/enums";
+import {
+  type Compare,
+  type PictureArea,
+  type ProductAction,
+} from "../../../library/steps/contract/product-screen-schemas";
+import { type ChartVisual } from "../../../library/steps/contract/step-contract";
 import { type ReviewPicture } from "./review-names";
 import { type ReviewLine } from "./screen-lines";
 
 export const FIELD_PARTS = [
+  "alt",
   "applicantsKnow",
   "applyUrl",
   "audience",
@@ -18,11 +25,13 @@ export const FIELD_PARTS = [
   "example",
   "explorer",
   "highlight",
+  "kind",
   "language",
   "lesson",
   "line",
   "name",
   "origin",
+  "original",
   "pay",
   "payCurrency",
   "payMax",
@@ -46,11 +55,20 @@ export const FIELD_PARTS = [
 /** What a changed text is, for a screen to name in the reader's language. */
 export type ReviewPart = (typeof FIELD_PARTS)[number] | "drawing";
 
+export type ScreenPicture = ReviewPicture & { frame: PictureArea | null; ring: PictureArea | null };
+
+export type ScreenFigure = { chart: ChartVisual | null; compare: Compare | null };
+
+/** `icon` is null for the lesson's own first picture. */
+type ReviewCover = { icon: string | null; name: string };
+
 /** What one lesson's screens say, with its map of ideas. */
 export type LessonItem = Extract<ReviewItem, { kind: "lesson" | "screen" }>;
 
 export type ReviewItem =
   | { after: string | null; before: string | null; kind: "field"; part: ReviewPart | null }
+  /** What stands beside a lesson's title on the page. */
+  | { after: ReviewCover; before: ReviewCover | null; kind: "cover" }
   | {
       after: string[];
       before: string[];
@@ -63,22 +81,30 @@ export type ReviewItem =
         | "lessons"
         | "links"
         | "products"
-        | "topics"
-        | "uses";
+        | "topics";
     }
   | {
+      button: { after: ProductAction | null; before: ProductAction | null };
       change: "added" | "changed" | "removed";
       /** What it has beside its own words, when that changes. */
       facts: {
         after: string | null;
         before: string | null;
-        part: "drawing" | "highlight" | "source";
+        part: "alt" | "drawing" | "highlight" | "source";
       }[];
+      figure: { after: ScreenFigure | null; before: ScreenFigure | null };
       /** Something changes that no line or picture shows, such as how an activity works. */
       hasUnseen: boolean;
+      isPage: boolean;
+      isProduct: boolean;
       kind: "screen";
       lines: ReviewLine[];
-      picture: { after: ReviewPicture | null; before: ReviewPicture | null };
+      optionPictures: {
+        after: ReviewPicture | null;
+        before: ReviewPicture | null;
+        index: number;
+      }[];
+      picture: { after: ScreenPicture | null; before: ScreenPicture | null };
       /** From 1, in the lesson as it will be, or as it was for a removed one. */
       position: number;
       /** Where it was, when it moves among the screens that stay. */

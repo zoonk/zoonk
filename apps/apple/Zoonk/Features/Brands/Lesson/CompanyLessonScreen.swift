@@ -1,0 +1,288 @@
+import SwiftUI
+
+struct CompanyLessonScreen: View {
+  @Environment(AppRouter.self) private var router
+  @Environment(BrandsStore.self) private var store
+  @Environment(\.isToolbarVertical) private var isToolbarVertical
+  /// The next lesson takes this one's place, so ✕ leads back to the page from any of them.
+  @State private var place: CompanyLessonPlace
+
+  init(place: CompanyLessonPlace) {
+    _place = State(initialValue: place)
+  }
+
+  var body: some View {
+    let lesson = store.lesson(at: place)
+
+    NavigationStack {
+      Group {
+        switch lesson.state {
+        case .loaded(let lesson):
+          CompanyLessonPlayer(play: store.play(lesson)) { place = $0 }
+            .id(lesson.id)
+        case .failed(.notFound), .empty:
+          // It left the page, which shows what the company has instead.
+          PageLoading().onAppear { router.open(.brand(slug: place.brandSlug)) }
+        case .failed:
+          BrandPageFailure { await lesson.refresh() }
+        case .idle, .loading:
+          PageLoading()
+        }
+      }
+      .background(Color(.background).ignoresSafeArea())
+      .navigationTitle(Text(verbatim: lesson.value?.title ?? ""))
+      .toolbarTitleDisplayMode(.inline)
+      .toolbar(removing: isToolbarVertical ? .title : nil)
+      .closesTask()
+    }
+    .loads(lesson, refreshable: false)
+  }
+}
+
+private struct CompanyLessonPlayer: View {
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.imageLoader) private var images
+  @Environment(\.scenePhase) private var scenePhase
+  @Environment(\.stacksContent) private var isStacked
+  @Environment(\.windowHeight) private var windowHeight
+  @Environment(\.windowWidth) private var windowWidth
+  @Environment(AppRouter.self) private var router
+  @Environment(BrandsStore.self) private var store
+  @State private var play: CompanyLessonPlay
+  @State private var visibleAnswer: String?
+  @State private var presses = 0
+  @State private var barHeight: CGFloat = 0
+
+  let openNext: (CompanyLessonPlace) -> Void
+
+  init(play: CompanyLessonPlay, openNext: @escaping (CompanyLessonPlace) -> Void) {
+    _play = State(initialValue: play)
+    self.openNext = openNext
+  }
+
+  private var lesson: CompanyLesson { play.lesson }
+
+  var body: some View {
+    GeometryReader { proxy in
+      let space = PaneSpace(proxy)
+      // Side by side only at a fold or in a short window: a tall one keeps the picture's line right
+      // under it, as main's does.
+      let panes = space.panes(
+        primaryShare: 0.5, stacked: isStacked,
+        window: CGSize(width: windowWidth, height: windowHeight))
+
+      if let panes {
+        // The bar stands under the words, so the picture has the window's height.
+        screens(in: proxy, height: proxy.size.height, panes: panes)
+          .overlay(alignment: .trailing) {
+            Color.clear
+              .bottomBar(band: band) { actions }
+              .paneSplit(true)
+              .safeAreaPadding(.leading, panes.gap)
+              .frame(width: proxy.size.width - panes.primary)
+          }
+      } else {
+        GeometryReader { room in
+          screens(
+            in: proxy, height: room.size.height, panes: nil, lonePageInset: space.lonePageInset)
+        }
+        .bottomBar(band: band) { actions }
+      }
+    }
+    .onPreferenceChange(BarHeightKey.self) { barHeight = $0 }
+    .onPreferenceChange(VisibleRightAnswer.self) { visibleAnswer = $0 }
+    .taskProgressInBar(
+      TaskSegments(
+        segments: .parts(lesson.steps.count, current: play.index),
+        label: Text("Lesson progress", tableName: "Player"),
+        value: Text(Double(play.index) / Double(lesson.steps.count), format: .share()))
+    )
+    .sensoryFeedback(.impact(weight: .light), trigger: presses)
+    .sensoryFeedback(.selection, trigger: play.step.flatMap(play.pick(on:))) { _, pick in
+      pick != nil
+    }
+    .onChange(of: play.index) { AccessibilityNotification.ScreenChanged().post() }
+    .onChange(of: shown) { _, shown in
+      if let shown { announce(shown) }
+    }
+    .onChange(of: scenePhase) { _, phase in
+      if phase != .active { play.leave() }
+    }
+    .onDisappear { play.leave() }
+    .task(id: play.index) { await prepareWhatFollows() }
+  }
+
+  /// Its screens in a row, as wide as the window, so one never shows beside another.
+  private func screens(
+    in window: GeometryProxy, height: CGFloat, panes: PaneSpace.Panes?, lonePageInset: CGFloat = 0
+  ) -> some View {
+    let sides = window.safeAreaInsets
+
+    return ScrollView(.horizontal) {
+      LazyHStack(alignment: .top, spacing: 0) {
+        ForEach(0..<play.screenCount, id: \.self) { index in
+          CompanyLessonPage(
+            play: play, step: play.step(at: index), isInView: index == play.index, panes: panes,
+            height: height, barHeight: panes == nil ? 0 : barHeight
+          ) {
+            presses += 1
+            play.goOn()
+          }
+          .padding(.trailing, lonePageInset)
+          .frame(width: window.size.width, height: height)
+          .padding(.leading, sides.leading)
+          .padding(.trailing, sides.trailing)
+          .accessibilityHidden(index != play.index)
+        }
+      }
+      .scrollTargetLayout()
+    }
+    .scrollTargetBehavior(.paging)
+    .scrollIndicators(.hidden)
+    // Nothing goes under the bars, and the one at the bottom draws its own line when there's more.
+    .scrollEdgeEffectHidden()
+    .scrollPosition(
+      id: Binding {
+        play.index
+      } set: {
+        if let index = $0 { play.show(index) }
+      }, anchor: .center
+    )
+    .ignoresSafeArea(.container, edges: .horizontal)
+    .environment(\.lessonScreenHeight, windowHeight)
+    .environment(\.lessonPageHeight, height)
+    .environment(\.contentLocale, formattingLocale(lesson.course.language))
+    .preference(key: PaneSplitKey.self, value: panes != nil)
+  }
+
+  private var shown: ShownVerdict? {
+    guard let step = play.step, let result = play.result(of: step) else { return nil }
+    return ShownVerdict(
+      step: step, answer: play.pick(on: step).map { .hookGuess(optionId: $0) }, result: result)
+  }
+
+  private var band: BarBand? {
+    shown.map { shown in
+      BarBand(tone: shown.tone, arrives: true) {
+        LessonBarVerdict(
+          shown: shown, language: lesson.course.language,
+          visibleAnswer: visibleAnswer ?? pictureAnswer(shown))
+      }
+    }
+  }
+
+  /// The right picture has its name on it.
+  private func pictureAnswer(_ shown: ShownVerdict) -> String? {
+    guard case .hook(let hook) = shown.step.content else { return nil }
+    return hook.options?.first { $0.isCorrect && $0.picture != nil }?.text
+  }
+
+  @ViewBuilder private var actions: some View {
+    if case .explanation(let content) = play.step?.content, let action = content.action {
+      back
+      next.buttonStyle(.outline)
+      ProductActionButton(action: action, pressed: play.openedProduct)
+        .buttonStyle(.mainAction)
+        .keyboardShortcut(.defaultAction)
+        .barMainAction()
+    } else if play.isAtEnd {
+      back
+      next
+        .buttonStyle(.mainAction)
+        .keyboardShortcut(.defaultAction)
+        .barMainAction()
+    } else {
+      back
+      goOn
+    }
+  }
+
+  private var back: some View {
+    StepBackButton(label: Text("Previous screen", tableName: "Player")) { play.goBack() }
+      .disabled(!play.canGoBack)
+  }
+
+  @ViewBuilder private var goOn: some View {
+    if play.asksGuess {
+      Button {
+        play.seeAnswer()
+      } label: {
+        TaskActionLabel(title: LocalizedStringResource("See answer", table: "Player"))
+      }
+      .buttonStyle(.mainAction)
+      .keyboardShortcut(.defaultAction)
+      .barMainAction()
+    } else {
+      let isRinged = self.isRinged
+      // On a ringed screen the picture is what's pressed, so the bar's own way on is quiet.
+      Button {
+        play.goOn()
+      } label: {
+        TaskActionLabel(title: LocalizedStringResource("Continue", table: "Player"))
+      }
+      .buttonStyle(isRinged ? .outline : .mainAction)
+      .keyboardShortcut(.defaultAction)
+      .shortcut(.next) { play.goOn() }
+      .barMainAction()
+    }
+  }
+
+  private var isRinged: Bool {
+    if case .explanation(let content) = play.step?.content { content.ring != nil } else { false }
+  }
+
+  @ViewBuilder private var next: some View {
+    if let next = lesson.next {
+      Button {
+        play.leave()
+        openNext(next.at)
+      } label: {
+        Text(
+          "Next: \(next.title)", tableName: "Brands",
+          comment:
+            "The second button at the end of a company's lesson, which opens the one after it. The value is that lesson's title."
+        )
+      }
+    } else {
+      Button {
+        router.open(.brand(slug: lesson.brand.slug))
+      } label: {
+        Text(
+          "More from \(lesson.brand.name)", tableName: "Brands",
+          comment:
+            "The second button at the end of a company's last lesson, which goes back to its page. The value is its name."
+        )
+      }
+    }
+  }
+
+  private func announce(_ shown: ShownVerdict) {
+    var words = AttributedString(
+      LessonBarVerdict.announcement(
+        shown, language: lesson.course.language, answersOnCanvas: false, comesBack: false))
+    words.accessibilitySpeechAnnouncementPriority = .high
+    AccessibilityNotification.Announcement(words).post()
+  }
+
+  /// The next two screens' pictures, and near the end the next lesson with its own first ones, so
+  /// nothing waits. All of them at once would push each other out of the cache.
+  private func prepareWhatFollows() async {
+    await load(picturesOf: lesson.steps.dropFirst(play.index).prefix(3).map(\.self))
+    guard play.index >= lesson.steps.count - 2, let next = lesson.next, !Task.isCancelled else {
+      return
+    }
+    let following = store.lesson(at: next.at)
+    await following.prepare()
+    await load(picturesOf: following.value?.steps.prefix(2).map(\.self) ?? [])
+  }
+
+  private func load(picturesOf steps: [LessonStep]) async {
+    guard let images else { return }
+    for step in steps {
+      for picture in [step.image].compactMap(\.self) + step.optionPictures.values {
+        guard !Task.isCancelled else { return }
+        if let url = URL(string: picture.url) { _ = await images.image(for: url, token: nil) }
+      }
+    }
+  }
+}

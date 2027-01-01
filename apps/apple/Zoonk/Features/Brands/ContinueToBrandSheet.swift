@@ -53,16 +53,6 @@ struct ContinueToBrandSheet: View {
             }
           }
 
-          ListRow(
-            Text(
-              "What you ask \(company.name) for", tableName: "Brands",
-              comment:
-                "In the list of what a company sees about someone: what they asked for help with on its page."
-            )
-          ) {
-            symbol("bubble.left")
-          }
-
           // Whoever opens the sheet has loaded the profile, so the row doesn't arrive late.
           if brands.profile(slug: company.slug).value?.hasJobs == true {
             ListRow(

@@ -9,6 +9,7 @@ import { NO_WAY_BACK } from "@zoonk/learn/shell/learn-shell";
 import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import { PageTopBar } from "@zoonk/ui/components/page-top";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { isValidElement } from "react";
 import { DashboardBarAccount } from "./dashboard-account";
 import { DashboardBack } from "./dashboard-back";
 import { DashboardCompany } from "./dashboard-company";
@@ -69,7 +70,7 @@ export function DashboardChildPage({
   ...page
 }: PageProps & {
   actions?: React.ReactNode;
-  back: { href: string; label: string };
+  back: React.ReactElement | { href: string; label: string };
   /** The page's main action, in a `BottomBar`. */
   bar?: React.ReactNode;
   /** Draws the page's title itself, such as beside a picture. */
@@ -79,7 +80,10 @@ export function DashboardChildPage({
 }) {
   return (
     <>
-      <PageTopBar actions={actions} back={<DashboardBack {...back} />} />
+      <PageTopBar
+        actions={actions}
+        back={isValidElement(back) ? back : <DashboardBack {...back} />}
+      />
       <Page {...page}>
         {header ?? (
           <PageHeader>

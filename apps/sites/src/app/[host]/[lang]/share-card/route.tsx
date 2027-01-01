@@ -1,7 +1,6 @@
-import { getAcademyName } from "@/lib/academy-name";
 import { toCompany } from "@/lib/site";
-import { getAcademyCourse } from "@zoonk/core/brands/academy/get-academy";
-import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
+import { findCompanyCourse } from "@zoonk/core/brands/lessons/company-courses";
+import { getRequestSite, getSitePage } from "@zoonk/core/brands/sites/get-site";
 import { fetchImage, getPngDataUrl } from "@zoonk/core/images/drawable-image";
 import { satoriFonts } from "@zoonk/core/images/satori-fonts";
 import { getOpenGraphTextSize } from "@zoonk/learner-web/lib/open-graph/text-size";
@@ -62,7 +61,6 @@ function Mark({ color, logo, name }: { color: string | null; logo: string | null
   );
 }
 
-/** What a shared link shows: the company's mark, its academy or one of its courses, and its address. */
 export async function GET(
   request: NextRequest,
   { params }: RouteContext<"/[host]/[lang]/share-card">,
@@ -77,21 +75,24 @@ export async function GET(
   const language = getSupportedLocaleFromLanguage(lang);
 
   const { organizationId } = site;
-  const slug = request.nextUrl.searchParams.get("course");
+  const { searchParams } = request.nextUrl;
+  const slug = searchParams.get("lesson") ?? searchParams.get("course");
 
-  const [academy, course, picture] = await Promise.all([
-    getAcademyName({ company: name, locale: language }),
-    slug ? getAcademyCourse({ language, organizationId, slug }) : null,
+  const [page, found, mark] = await Promise.all([
+    getSitePage({ language, organizationId }),
+    slug ? findCompanyCourse({ language, organizationId, slug }) : null,
     readLogo(logo),
   ]);
 
-  const title = course?.title ?? academy;
+  const lesson = found?.course.lessons[Number(searchParams.get("place") ?? "1") - 1];
+  const isPart = searchParams.has("lesson") && found && found.course.lessons.length > 1;
+  const title = (isPart ? lesson?.title : found?.course.title) ?? page?.line ?? name;
 
   return new ImageResponse(
     <ShareCard
       address={site.canonicalHost}
-      mark={<Mark color={color} logo={picture} name={name} />}
-      name={course ? academy : name}
+      mark={<Mark color={color} logo={mark} name={name} />}
+      name={name}
       titleStyle={{
         fontSize: getOpenGraphTextSize({ ...TITLE, language, texts: [title] }),
         lineHeight: TITLE.lineHeight,

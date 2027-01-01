@@ -1,6 +1,5 @@
 import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/frame-gutter-class";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { Spinner } from "@zoonk/ui/components/spinner";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type ComponentProps, type ReactNode } from "react";
 
@@ -69,11 +68,10 @@ export function CompanyPageFoot({ className, ...props }: ComponentProps<"footer"
   );
 }
 
-/** A page's title, and what ends its row on a computer and follows it on a phone. */
 export function CompanyPageTitle({ children, end }: { children: ReactNode; end?: ReactNode }) {
   return (
-    <div className="flex flex-col gap-3 pb-6 lg:flex-row lg:items-center lg:justify-between lg:gap-10 lg:pb-7">
-      <h1 className="max-w-3xl min-w-0 text-xl leading-7 font-semibold tracking-tight text-balance wrap-anywhere lg:text-2xl lg:leading-8">
+    <div className="flex flex-col gap-3 pb-6 lg:flex-row lg:items-center lg:justify-between lg:gap-10 lg:pb-10">
+      <h1 className="max-w-3xl min-w-0 text-2xl leading-8 font-semibold tracking-tight text-balance wrap-anywhere lg:text-3xl lg:leading-9">
         {children}
       </h1>
       {end}
@@ -81,64 +79,18 @@ export function CompanyPageTitle({ children, end }: { children: ReactNode; end?:
   );
 }
 
-/** Courses listed together, all one size: four to a line on a computer, a list on a phone. */
-export const COURSE_GRID_CLASS =
-  "grid gap-5 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-9 lg:grid-cols-3 xl:grid-cols-4";
+const FIRST_LESSONS = ["one", "two", "three", "four", "five", "six"];
 
-export const COURSE_CARD_CLASS = "items-center gap-4 sm:flex-col sm:items-stretch sm:gap-3";
-
-export const COURSE_PICTURE_CLASS =
-  "h-18 w-26 rounded-lg sm:aspect-3/2 sm:h-auto sm:w-full sm:rounded-xl";
-
-const FIRST_COURSES = ["one", "two", "three", "four", "five", "six", "seven", "eight"];
-
-/** The room of the first courses, under what's being made while they're awaited. */
-export function CompanyPageCoursesRoom({ children }: { children?: ReactNode }) {
+function CompanyPageLessonsRoom() {
   return (
-    <div className="flex flex-col gap-6">
-      {children ? (
-        <ol aria-live="polite" className="flex max-w-full flex-col gap-4 text-base">
-          {children}
-        </ol>
-      ) : (
-        <Skeleton className="h-control w-full rounded-lg lg:w-92" />
-      )}
-      <div aria-hidden="true" className={COURSE_GRID_CLASS}>
-        {FIRST_COURSES.map((course) => (
-          <div className={cn("flex", COURSE_CARD_CLASS)} key={course}>
-            <Skeleton className={cn("shrink-0", COURSE_PICTURE_CLASS)} />
-            <div className="flex w-full flex-col gap-2">
-              <Skeleton className="h-4 w-4/5 rounded-sm" />
-              <Skeleton className="h-3.5 w-2/5 rounded-sm" />
-            </div>
-          </div>
-        ))}
-      </div>
+    <div className="grid gap-x-12 gap-y-5 lg:grid-cols-2 lg:gap-y-6.5">
+      {FIRST_LESSONS.map((lesson) => (
+        <div className="flex items-center gap-3.5" key={lesson}>
+          <Skeleton className="size-6 shrink-0 rounded-md" />
+          <Skeleton className="h-5 w-3/5 rounded-sm" />
+        </div>
+      ))}
     </div>
-  );
-}
-
-/** One thing the page gets, with where it stands: `mark` once it's there, a spinner while it's made. */
-export function CompanyPageStep({
-  children,
-  current = false,
-  mark,
-}: {
-  children: ReactNode;
-  current?: boolean;
-  mark?: ReactNode;
-}) {
-  const waiting = current ? (
-    <Spinner aria-hidden="true" className="size-5" />
-  ) : (
-    <span aria-hidden="true" className="bg-foreground/20 size-2 rounded-full" />
-  );
-
-  return (
-    <li aria-current={current ? "step" : undefined} className="flex min-w-0 items-center gap-3">
-      <span className="flex size-5 shrink-0 items-center justify-center">{mark ?? waiting}</span>
-      <span className={cn("truncate", !current && "text-muted-foreground")}>{children}</span>
-    </li>
   );
 }
 
@@ -151,8 +103,8 @@ export function CompanyPageRoom({ bar }: { bar?: ReactNode }) {
         <Skeleton className="size-7 rounded-[22%]" />
       </CompanyPageHeader>
       <CompanyPageMain aria-hidden="true">
-        <Skeleton className="mb-6 h-7 w-96 max-w-full rounded-md lg:mb-7 lg:h-8" />
-        <CompanyPageCoursesRoom />
+        <Skeleton className="mb-6 h-8 w-96 max-w-full rounded-md lg:mb-10 lg:h-9" />
+        <CompanyPageLessonsRoom />
       </CompanyPageMain>
     </CompanyPage>
   );

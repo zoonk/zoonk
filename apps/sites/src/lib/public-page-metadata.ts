@@ -11,21 +11,20 @@ import { getSiteLanguages } from "./site";
  * names the company.
  */
 export async function getPublicPageMetadata({
-  course,
   description,
   fullTitle = false,
   path,
   paths,
+  shared = {},
   site,
   title,
 }: {
-  /** The slug of the course its share picture names, instead of the company's page. */
-  course?: string;
   description?: string;
   fullTitle?: boolean;
   path: string;
   /** Where the page is in each language that has it, for one whose address changes with the language. */
   paths?: Record<string, string>;
+  shared?: Record<string, string>;
   site: LiveSite;
   title: string;
 }): Promise<Metadata> {
@@ -42,9 +41,12 @@ export async function getPublicPageMetadata({
   const at = (language: string) =>
     `https://${site.canonicalHost}${getPathname({ href: paths?.[language] ?? path, locale: language })}`;
 
+  const canonical = at(!paths || paths[locale] ? locale : main);
+
   return {
     alternates: {
-      canonical: at(locale),
+      // A page shown in a language it isn't written in is found at the one it is.
+      canonical,
       languages: {
         ...Object.fromEntries(languages.map((language) => [language, at(language)])),
         "x-default": at(main),
@@ -59,7 +61,7 @@ export async function getPublicPageMetadata({
           height: 630,
           url: getPathname({
             forcePrefix: true,
-            href: { pathname: "/share-card", query: course ? { course } : {} },
+            href: { pathname: "/share-card", query: shared },
             locale,
           }),
           width: 1200,
@@ -68,7 +70,7 @@ export async function getPublicPageMetadata({
       siteName: site.name,
       title,
       type: "website",
-      url: at(locale),
+      url: canonical,
     },
     title: shown,
     twitter: { card: "summary_large_image" },

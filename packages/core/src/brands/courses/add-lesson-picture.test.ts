@@ -108,7 +108,9 @@ describe(addLessonPicture, () => {
     const added = await send(world, await photo(900));
 
     await expect(
-      db.query.mediaAssets.findFirst({ where: { organizationId: world.organizationId } }),
+      db.query.mediaAssets.findFirst({
+        where: { id: { ne: world.realPicture.id }, organizationId: world.organizationId },
+      }),
     ).resolves.toMatchObject({
       url: expect.stringContaining(`images/${world.organizationId}/`),
       visibility: "private",
@@ -154,7 +156,7 @@ describe(addLessonPicture, () => {
     ]);
 
     await expect(
-      db.$count(tables.mediaAssets, eq(tables.mediaAssets.organizationId, organizationId)),
-    ).resolves.toBe(0);
+      db.query.mediaAssets.findMany({ where: { organizationId } }),
+    ).resolves.toStrictEqual([world.realPicture]);
   });
 });

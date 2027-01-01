@@ -1,0 +1,247 @@
+"use client";
+
+import { type CoverPicture } from "@zoonk/core/brands/lessons/company-course";
+import { type NextCompanyLesson } from "@zoonk/core/brands/lessons/contract";
+import { type PlayableLibraryLesson } from "@zoonk/core/lesson-player/playable-lesson";
+import { DoneMark } from "@zoonk/learn/_components/status-mark";
+import {
+  TASK_WRAPPING_ACTION_CLASS,
+  TaskActionBar,
+  TaskActionLabel,
+  TaskActions,
+  TaskBody,
+} from "@zoonk/learn/_components/task-layout";
+import { UntrackedLearnProvider } from "@zoonk/learn/learn-provider";
+import { ReturnLink } from "@zoonk/learn/shell/return-link";
+import { UpcomingProductPicture } from "@zoonk/player/lesson/_components/product-picture";
+import {
+  type LessonPlayerSlots,
+  useLessonPlayer,
+} from "@zoonk/player/lesson/lesson-player-context";
+import { LessonPlayerProvider } from "@zoonk/player/lesson/lesson-player-provider";
+import { LessonPlayerShell } from "@zoonk/player/lesson/lesson-player-shell";
+import { PREVIEW_LEARNER_ID, localAdapters } from "@zoonk/player/preview/preview-lesson";
+import { VisitChoicesProvider } from "@zoonk/player/preview/visit-choices";
+import { buttonVariants } from "@zoonk/ui/components/button";
+import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
+import { cn } from "@zoonk/ui/lib/utils";
+import { useExtracted } from "next-intl";
+import { useRouter } from "next/navigation";
+import { Activity, useEffect, useEffectEvent, useMemo } from "react";
+import { LearnerProvider } from "../components/learn/learner-provider";
+import { Link } from "../i18n/navigation";
+import { useLearnerSummary } from "../lib/learner/use-learner-summary";
+import { keepFinishedLesson } from "./finished-lessons";
+import { getLessonHref } from "./lesson-href";
+import { createLessonVisit } from "./lesson-visit";
+
+type CompanyLessonPlayerProps = {
+  company: { name: string; slug: string };
+  /** The page is live, so what happens in the lesson counts for the company. */
+  counts: boolean;
+  home: string;
+  lesson: PlayableLibraryLesson;
+  next: NextCompanyLesson | null;
+  nextPicture: CoverPicture | null;
+};
+
+type Visit = ReturnType<typeof createLessonVisit>;
+
+/** The next lesson takes this one's place in the history, so ✕ and Back lead to the page from any of them. */
+function NextLink({
+  company,
+  home,
+  next,
+}: Pick<CompanyLessonPlayerProps, "company" | "home" | "next">) {
+  const t = useExtracted();
+
+  const look = {
+    className: cn(
+      buttonVariants({ size: "xl", variant: "outline" }),
+      TASK_WRAPPING_ACTION_CLASS,
+      "h-auto whitespace-normal max-lg:px-4",
+    ),
+    "data-slot": "question-second-action",
+  };
+
+  return next ? (
+    <Link {...look} href={getLessonHref({ ...next, home })} prefetch replace>
+      <TaskActionLabel>
+        {t({
+          description:
+            "The second button at the end of a company's lesson, which opens the one after it. {title} is that lesson's title.",
+          message: "Next: {title}",
+          values: { title: next.title },
+        })}
+      </TaskActionLabel>
+    </Link>
+  ) : (
+    <ReturnLink {...look} href={home || "/"}>
+      <TaskActionLabel>
+        {t({
+          description:
+            "The second button at the end of a company's last lesson, which goes back to its page. {company} is its name.",
+          message: "More from {company}",
+          values: { company: company.name },
+        })}
+      </TaskActionLabel>
+    </ReturnLink>
+  );
+}
+
+function FollowVisit({
+  lesson: { id, steps },
+  nextPicture,
+  visit,
+}: Pick<CompanyLessonPlayerProps, "lesson" | "nextPicture"> & { visit: Visit | null }) {
+  const { screen, state } = useLessonPlayer();
+  const { engaged } = state;
+  const stepId = screen.step?.id;
+  const isLast = state.phase === "completed" || stepId === steps.at(-1)?.id;
+  const { status } = useLearnerSummary();
+  // A finish counts only for whoever was seen to open the lesson, so both wait to know who it is.
+  const isCounted = engaged && status !== "not-loaded";
+
+  useEffect(() => {
+    if (engaged && status === "ready") {
+      visit?.knowPerson();
+    }
+  }, [engaged, status, visit]);
+
+  useEffect(() => {
+    if (stepId) {
+      visit?.reach(stepId);
+    }
+
+    if (isCounted) {
+      visit?.open();
+    }
+
+    if (isCounted && isLast) {
+      visit?.finish();
+    }
+  }, [isCounted, isLast, stepId, visit]);
+
+  useEffect(() => {
+    if (engaged && isLast) {
+      keepFinishedLesson(id);
+    }
+  }, [engaged, id, isLast]);
+
+  const leave = useEffectEvent(() => visit?.leave());
+
+  useEffect(() => {
+    const onHide = () => {
+      if (document.visibilityState === "hidden") {
+        leave();
+      }
+    };
+
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", leave);
+
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", leave);
+      leave();
+    };
+  }, []);
+
+  return (
+    isLast &&
+    nextPicture && (
+      <Activity mode="hidden">
+        <UpcomingProductPicture
+          frame={nextPicture.frame ?? undefined}
+          image={{ ...nextPicture, alt: "", id: nextPicture.url }}
+        />
+      </Activity>
+    )
+  );
+}
+
+function LessonEnd({ children, title }: { children: React.ReactNode; title: string }) {
+  return (
+    <>
+      <TaskBody>
+        <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
+          <DoneMark className="size-12" />
+          <p className="text-title text-balance">{title}</p>
+        </div>
+      </TaskBody>
+      <TaskActionBar>
+        <TaskActions>{children}</TaskActions>
+      </TaskActionBar>
+    </>
+  );
+}
+
+function usePageSlots({
+  company,
+  home,
+  lesson: { title },
+  next,
+  visit,
+}: Pick<CompanyLessonPlayerProps, "company" | "home" | "lesson" | "next"> & {
+  visit: Visit | null;
+}): LessonPlayerSlots {
+  const productNext = <NextLink company={company} home={home} next={next} />;
+
+  return {
+    completion: () => <LessonEnd title={title}>{productNext}</LessonEnd>,
+    completionKeepsHeader: true,
+    onProductOpen: visit?.goOn,
+    productNext,
+  };
+}
+
+function LessonVisit(props: CompanyLessonPlayerProps) {
+  const { company, counts, home, lesson, nextPicture } = props;
+  const pageHref = home || "/";
+
+  const visit = useFirstValue(() =>
+    counts ? createLessonVisit({ brandSlug: company.slug, lessonId: lesson.id }) : null,
+  );
+
+  const adapters = useMemo(() => localAdapters(lesson), [lesson]);
+
+  return (
+    <LessonPlayerProvider
+      adapters={adapters}
+      isPageLesson
+      lesson={lesson}
+      linkComponent={ReturnLink}
+      routes={{
+        exit: pageHref,
+        exitTo: null,
+        mistakes: pageHref,
+        nextLesson: null,
+        seePlan: () => pageHref,
+        signUp: pageHref,
+      }}
+      slots={usePageSlots({ ...props, visit })}
+      viewer={{ learnerId: PREVIEW_LEARNER_ID }}
+    >
+      <LessonPlayerShell />
+      <FollowVisit lesson={lesson} nextPicture={nextPicture} visit={visit} />
+    </LessonPlayerProvider>
+  );
+}
+
+/**
+ * A lesson on a company's page, for anyone: it plays on their device alone, so there's no account,
+ * plan, model or saved answer. Opened again, it starts over; Back and forward keep the screen.
+ */
+export function CompanyLessonPlayer(props: CompanyLessonPlayerProps) {
+  const { bfcacheId } = useRouter();
+
+  return (
+    <LearnerProvider>
+      <UntrackedLearnProvider>
+        <VisitChoicesProvider>
+          <LessonVisit key={bfcacheId} {...props} />
+        </VisitChoicesProvider>
+      </UntrackedLearnProvider>
+    </LearnerProvider>
+  );
+}

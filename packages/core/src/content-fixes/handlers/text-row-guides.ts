@@ -18,7 +18,7 @@ export const TEXT_GUIDES = {
   Course: {
     fields: FIELDS.Course,
     rules:
-      "Public courses only. Its address keeps its slug. One on a company's page changes its title and line with AcademyCourse instead.",
+      "Public courses only. Its address keeps its slug. One on a company's page changes its title with AcademyCourse instead.",
   },
   Lesson: {
     company: { fields: FIELDS.Lesson, rules: LESSON_RULES },

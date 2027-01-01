@@ -94,6 +94,8 @@ export type LessonPlayerSlots = {
   completionActions?: (props: LessonCompletionSlotProps & { back: ReactNode }) => ReactNode;
   /** More under a saved lesson's end, above its bar. */
   completionDetails?: (props: LessonCompletionSlotProps) => ReactNode;
+  onProductOpen?: () => void;
+  productNext?: ReactNode;
   reportMenuItem?: (target: LessonReportTarget) => ReactNode;
   /** Lesson 1's See plan, the host's own: it counts the plan seen and plays a mission it finished. */
   seePlan?: (reveal: NonNullable<LibraryLessonCompletion["planReveal"]>) => ReactNode;
@@ -108,6 +110,8 @@ type LessonPlayerConfig = {
   adapters: LessonPlayerAdapters;
   buddy?: LearnBuddy | null;
   exampleLines: ExampleLines;
+  /** On a company's page, for someone who may have no account: only its screens, with no menu, side panel or note on what counts. */
+  isPageLesson: boolean;
   deferred?: { step: PlayableLibraryStep; stepIndex: number; runId: string; dismiss: () => void };
   lesson: Pick<
     PlayableLibraryLesson,

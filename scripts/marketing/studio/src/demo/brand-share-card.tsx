@@ -1,20 +1,20 @@
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { SiteLogo } from "@zoonk/ui/components/site-logo";
 import { useExtracted } from "next-intl";
-import { type ReactNode } from "react";
-import { BikesPage, RobotsPage } from "./brand-pages";
 
-function Phone({ children, className }: { children: ReactNode; className: string }) {
+/** A lesson as a phone draws it, which a page this wide wouldn't. */
+function Phone({ className, screen }: { className: string; screen: string }) {
   return (
-    <div
-      className={`absolute h-[780px] w-[360px] overflow-hidden rounded-[32px] shadow-2xl ${className}`}
-    >
-      {children}
-    </div>
+    // oxlint-disable-next-line react/iframe-missing-sandbox -- One of the studio's own pages.
+    <iframe
+      className={`absolute h-[780px] w-[360px] rounded-[32px] shadow-2xl ${className}`}
+      src={`/${useAppLocale()}/demo/${screen}`}
+      title={screen}
+    />
   );
 }
 
-/** What a shared link to the companies' site shows: its headline beside two of its pages. */
 export function BrandShareCard() {
   const t = useExtracted("brandDemo");
 
@@ -32,17 +32,13 @@ export function BrandShareCard() {
         <Headline as="p" className="absolute bottom-14 left-16 w-[500px] text-[84px]!">
           {t.rich({
             description:
-              "The companies' site's headline: what a company does, then what it gets, a place where its customers learn. <em> marks the part on its own line.",
-            message: "Type your website. <em>Get your academy.</em>",
+              "The companies' site's headline: what a company gets to do, show its product doing its job. <em> marks the part on its own line.",
+            message: "Show your product <em>working.</em>",
             values: { em },
           })}
         </Headline>
-        <Phone className="top-20 right-68 -rotate-6">
-          <RobotsPage />
-        </Phone>
-        <Phone className="top-40 -right-24 rotate-6">
-          <BikesPage />
-        </Phone>
+        <Phone className="top-20 right-76 -rotate-6" screen="brand-fresh-bag" />
+        <Phone className="top-10 -right-3 rotate-4" screen="brand-reminders" />
       </Field>
     </div>
   );

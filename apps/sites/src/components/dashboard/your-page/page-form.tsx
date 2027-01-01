@@ -9,7 +9,7 @@ import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
-import { PagePreview } from "../page-preview";
+import { PagePreview, type PreviewedPage } from "../page-preview";
 import { useDraft } from "../use-draft";
 import { usePublish } from "../use-publish";
 import { ColorField } from "./color-field";
@@ -30,18 +30,15 @@ function clean({ color, line, links, name }: Words) {
 export function PageForm({
   canManage,
   company,
-  courses,
   languages,
   links: savedLinks,
   page,
-  title,
-  topics,
-}: Pick<EditableBrandPage, "company" | "courses" | "languages" | "links" | "topics"> & {
+  preview,
+}: Pick<EditableBrandPage, "company" | "languages" | "links"> & {
   /** Its name, logo, color and links are an admin's. */
   canManage: boolean;
   page: NonNullable<EditableBrandPage["page"]>;
-  /** What the page is called, which its company's name makes. */
-  title: string;
+  preview: PreviewedPage;
 }) {
   const t = useExtracted();
   const formId = useId();
@@ -142,13 +139,11 @@ export function PageForm({
         <div className="bg-muted hidden rounded-2xl p-8 lg:block">
           <PagePreview
             color={words.color}
-            courses={courses}
             line={words.line}
             links={words.links ?? []}
             logo={company.logo}
             name={words.name}
-            title={title.replace(company.name, words.name)}
-            topics={topics}
+            page={preview}
           />
         </div>
       </div>

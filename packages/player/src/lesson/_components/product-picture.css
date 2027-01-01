@@ -1,0 +1,73 @@
+/* The picture is the lesson, so it takes all the room its line and the bar leave. */
+.product-picture {
+  --picture-room: 17rem;
+  --picture-max-h: clamp(8.75rem, 100dvh - var(--picture-room), 68dvh);
+}
+
+/* The last screen's second button has a row of its own until the bar is wide enough for both. */
+@media (width < 64rem) {
+  .product-picture[data-last] {
+    --picture-room: 20.25rem;
+  }
+}
+
+@media (width < 40rem) {
+  .product-picture {
+    /* Larger text leaves less room, and the words in a picture don't grow with it, so it keeps this
+       width and the screen scrolls. */
+    --picture-max-h: max(
+      clamp(8.75rem, 100dvh - var(--picture-room), 68dvh),
+      calc(13rem / var(--picture-ratio))
+    );
+  }
+}
+
+/* Where the line sits beside the picture (`question-pages-apart`), only the header and the bar take from its height. */
+@media (35rem <= width < 64rem) and (height < 480px),
+  (width >= 35rem) and (height < 480px) and (orientation: landscape) and (pointer: coarse) {
+  .product-picture {
+    --picture-room: 9.5rem;
+    --picture-max-h: calc(100dvh - var(--picture-room));
+  }
+
+  .product-picture[data-last] {
+    --picture-room: 12.75rem;
+  }
+}
+
+/* A light edge on both sides, since it lies on any picture: a dark app, a photo of a workbench. */
+.product-ring {
+  border: 3px solid var(--viz-accent);
+  box-shadow:
+    0 0 0 2px var(--background),
+    inset 0 0 0 1px var(--background);
+}
+
+.product-ring::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  outline: 2px solid var(--viz-accent);
+  opacity: 0;
+  animation: product-ring 1.8s 0.6s ease-out 3;
+}
+
+/* A thin line goes out and fades, so what's around the ring stays readable. */
+@keyframes product-ring {
+  from {
+    opacity: 0.8;
+    outline-offset: 0;
+  }
+
+  to {
+    opacity: 0;
+    outline-offset: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-ring::after {
+    animation: none;
+  }
+}

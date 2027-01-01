@@ -5,8 +5,10 @@ import z from "zod";
 import {
   type SeatAnswer,
   SeatLimitError,
+  type SeatPart,
   type SeatQuestion,
   inEmptyFolder,
+  isPicture,
   parseEvents,
   runClient,
 } from "./seat-client";
@@ -215,14 +217,35 @@ function readAnswer({ stderr, stdout }: { stderr: string; stdout: string }): Sea
   };
 }
 
+/**
+ * The client puts every picture before the words, each under "[Image #1]" and its file's name, so
+ * that's what marks its place among them.
+ */
+function placePictures(prompt: readonly SeatPart[]) {
+  const pictures = prompt.filter((part) => isPicture(part));
+
+  const text = prompt
+    .map((part) => (isPicture(part) ? `[Image #${pictures.indexOf(part) + 1}]\n` : part))
+    .join("");
+
+  return { pictures, text };
+}
+
 async function ask({ jsonSchema, prompt, signal, ...question }: SeatQuestion): Promise<SeatAnswer> {
   await checkOnce(question.model);
 
   return inEmptyFolder(async (folder) => {
     const schema = path.join(folder, "schema.json");
+    const { pictures, text } = placePictures(prompt);
+
+    const files = pictures.map(({ base64, mediaType }, index) => ({
+      bytes: Buffer.from(base64, "base64"),
+      path: path.join(folder, `${index + 1}.${mediaType.replace("image/", "")}`),
+    }));
 
     const [session] = await Promise.all([
       openHome({ ...question, folder }),
+      ...files.map((file) => fs.writeFile(file.path, file.bytes)),
       jsonSchema && fs.writeFile(schema, JSON.stringify(jsonSchema)),
     ]);
 
@@ -234,9 +257,10 @@ async function ask({ jsonSchema, prompt, signal, ...question }: SeatQuestion): P
         "--json",
         "--skip-git-repo-check",
         ...(jsonSchema ? ["--output-schema", schema] : []),
+        ...files.map((file) => `--image=${file.path}`),
         "-",
       ],
-      input: prompt,
+      input: text,
       signal,
     });
 

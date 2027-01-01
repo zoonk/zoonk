@@ -64,22 +64,32 @@ extension View {
   /// Main's `StoryFrame`: a story's dots in the bar's middle, on the ✕'s row. A vertical bar has no
   /// middle, so there they keep their row under it.
   func taskProgressBar(_ dots: StepDots?) -> some View {
-    modifier(StoryDotsToolbar(dots: dots))
+    modifier(ProgressInBar(progress: dots))
+  }
+
+  /// A company's lesson shows no title, so its segments take the bar's middle too and leave the page
+  /// to its picture. The screen still names itself with `navigationTitle`, whose place they take:
+  /// `barName(_:)` would take them out with the title.
+  func taskProgressInBar(_ segments: TaskSegments?) -> some View {
+    modifier(ProgressInBar(progress: segments, barWidth: 280))
   }
 }
 
-private struct StoryDotsToolbar: ViewModifier {
-  let dots: StepDots?
+private struct ProgressInBar<Progress: View>: ViewModifier {
+  let progress: Progress?
+  var barWidth: CGFloat?
 
   @Environment(\.isToolbarVertical) private var isToolbarVertical
 
   func body(content: Content) -> some View {
-    if let dots, !isToolbarVertical {
+    if let progress, !isToolbarVertical {
       content.toolbar {
-        ToolbarItem(placement: .principal) { dots }
+        ToolbarItem(placement: .principal) {
+          progress.frame(idealWidth: barWidth, maxWidth: barWidth)
+        }
       }
     } else {
-      content.modifier(TaskProgressBar(progress: dots))
+      content.modifier(TaskProgressBar(progress: progress))
     }
   }
 }
