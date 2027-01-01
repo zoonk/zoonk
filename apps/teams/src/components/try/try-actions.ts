@@ -4,8 +4,8 @@ import { type PracticeAnswer } from "@/components/practice/use-practice-action";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getGivePath } from "@/lib/give-paths";
 import { getLanguagePath, getTriedChaptersPath } from "@/lib/library-paths";
+import { PLACE_PATHS } from "@/lib/places";
 import { getPickedLawPath } from "@/lib/required-paths";
-import { NEW_COURSE_PATH } from "@/lib/training-paths";
 import { getTryRunPath } from "@/lib/try-paths";
 import { findVisit } from "@/lib/visit";
 import { type PreviewAnswer } from "@zoonk/core/brands/courses/lesson-preview";
@@ -100,7 +100,7 @@ function toPath(brought: Brought): string {
     case "lawPage":
       return getPickedLawPath(brought.cardId);
     case "need":
-      return NEW_COURSE_PATH;
+      return PLACE_PATHS.courses;
     case "practice":
       return getGivePath({ kind: "situation", situationId: brought.situationId });
     default:

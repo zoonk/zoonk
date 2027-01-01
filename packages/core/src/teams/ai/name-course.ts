@@ -61,7 +61,7 @@ export const nameCourse = defineCapability({
 
     if (answer.status === "ready") {
       const { trainingId } = startCourse.output.parse(answer.data);
-      const writeAt = getTeamsUrl(`/c/${slug}/courses/${trainingId}/draft`);
+      const writeAt = getTeamsUrl(`/c/${slug}/courses/${trainingId}`);
       return { data: { trainingId, writeAt }, status: "ok" };
     }
 

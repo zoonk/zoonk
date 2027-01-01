@@ -411,13 +411,7 @@ test("a company with two teams chooses who gets what was tried, and a writer fin
     db.$count(tables.teamsAssignments, eq(tables.teamsAssignments.organizationId, organizationId)),
   ).resolves.toBe(0);
 
-  // An address from before leads there too, with who gets it open.
   const situationId = new URL(page.url()).pathname.split("/").at(-1);
-  await page.goto(`/c/${address}/send?situation=${situationId}`);
-
-  await expect(page).toHaveURL(new RegExp(`/practice/situation/${situationId}`, "u"));
-  await expect(page.getByRole("dialog", { name: "The sofa arrived torn" })).toBeVisible();
-
   const writer = await writing.newPage();
   await writer.goto(tried);
   await writer.getByRole("button", { name: "Take it" }).click();
@@ -451,8 +445,8 @@ test("a subject nobody wrote is named first, and says what writing it costs", as
 
   await expect(page.getByText("Planning the lessons…")).toBeAttached();
 
-  // It waits on the shelf as a draft, and an address from before leads there.
-  await page.goto(`/c/${address}/courses/new`);
+  // It waits on the shelf as a draft.
+  await page.goto(`/c/${address}/courses`);
 
   await expect(page.getByRole("link", { name: "Excel for everyday work" })).toBeVisible();
   await expect(page.getByText("Draft", { exact: true })).toBeVisible();

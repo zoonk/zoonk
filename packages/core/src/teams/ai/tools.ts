@@ -168,9 +168,7 @@ const getTraining = defineCapability({
     return {
       data: {
         peopleAt:
-          progress.status === "ok"
-            ? getTeamsUrl(`/c/${actor.slug}/courses/${trainingId}/people`)
-            : null,
+          progress.status === "ok" ? getTeamsUrl(`/c/${actor.slug}/courses/${trainingId}`) : null,
         // Whoever only writes sees nobody's progress, and neither does their AI.
         progress: progress.status === "ok" ? toProgressText(progress.data) : null,
         training: { ...training.data, today: toIsoDay(training.data.today) },

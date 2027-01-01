@@ -48,7 +48,7 @@ export async function readStillRight({
     where: { askKeeperOn: { lte: today }, id: trainingId, keeperId: person.id, state: "ready" },
   });
 
-  return training ? { path: `/courses/${training.id}/still-right`, title: training.title } : null;
+  return training ? { path: `/courses/${training.id}`, title: training.title } : null;
 }
 
 type Read = Pick<MessageGiven<SystemDb>, "db" | "now" | "tx">;

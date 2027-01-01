@@ -85,13 +85,13 @@ describe(openTeamsCheckout, () => {
       }),
     );
 
-    await ask(mine.organizationId, "/send?training=1");
+    await ask(mine.organizationId, "/courses/1?give=1");
     await ask(forged.organizationId, "/../../c/finch-home/settings");
 
     const back = fake.rows.checkouts.map(({ success_url: url }) => new URL(String(url)));
 
     expect(back.map(({ pathname, search }) => pathname + search)).toStrictEqual([
-      `/c/${myAddress}/send?training=1&paid=1`,
+      `/c/${myAddress}/courses/1?give=1&paid=1`,
       `/c/${forgedAddress}?paid=1`,
     ]);
   });
