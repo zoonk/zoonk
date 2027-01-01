@@ -42,7 +42,7 @@ export default async function BringCurriculumPage() {
         href: "/settings/grading",
         label: t({
           description: "A school's settings: the official curriculum it follows and how it marks.",
-          message: "Curriculum and grading",
+          message: "Grades",
         }),
       }}
       title={t("Bring your own curriculum")}
