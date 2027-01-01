@@ -3,7 +3,7 @@
 import { MAX_ADDRESS, type ScreenOf } from "@zoonk/core/brands/lesson-drafts/draft-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { FieldError } from "@zoonk/ui/components/field";
-import { readVideoAddress, toPlayerAddress } from "@zoonk/utils/video-address";
+import { canEnd, readVideoAddress, toPlayerAddress } from "@zoonk/utils/video-address";
 import { PlayIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -33,6 +33,7 @@ export function VideoDrawer({
   const [to, setTo] = useState(formatMoment(saved?.end ?? null));
   const [isAsked, setIsAsked] = useState(false);
   const found = readVideoAddress(address.trim());
+  const hasEnd = !found || canEnd(found);
 
   function close(next: ScreenVideo) {
     onSave(next);
@@ -96,19 +97,21 @@ export function VideoDrawer({
           placeholder="0:00"
           value={from}
         />
-        <TextField
-          label={t({
-            description: "The moment of a video where the part a lesson plays ends.",
-            message: "Ends at",
-          })}
-          maxLength={MAX_MOMENT}
-          onChange={setTo}
-          placeholder={t({
-            description: "In the field for where a video stops: all the way to its end.",
-            message: "The end",
-          })}
-          value={to}
-        />
+        {hasEnd && (
+          <TextField
+            label={t({
+              description: "The moment of a video where the part a lesson plays ends.",
+              message: "Ends at",
+            })}
+            maxLength={MAX_MOMENT}
+            onChange={setTo}
+            placeholder={t({
+              description: "In the field for where a video stops: all the way to its end.",
+              message: "The end",
+            })}
+            value={to}
+          />
+        )}
       </div>
     </ScreenDrawer>
   );

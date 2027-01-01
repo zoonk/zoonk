@@ -1,6 +1,8 @@
+import { findCodeFenceLines } from "@zoonk/utils/code-fence";
 import { type Video, readVideoAddress, toPlayerAddress } from "@zoonk/utils/video-address";
-import { type DefaultTreeAdapterMap, parse } from "parse5";
+import { type DefaultTreeAdapterMap } from "parse5";
 import { listElements, readAttribute } from "../../../library/products/page-tags";
+import { parsePage } from "../../../library/products/parse-page";
 import { findContent } from "./article-html";
 
 type Element = DefaultTreeAdapterMap["element"];
@@ -49,12 +51,27 @@ function findDrawn(elements: readonly Element[]): Video | null {
 const WRITTEN =
   /<(?<name>iframe|source|video|[A-Z][\w.]{0,40})\s(?:[^<>]{0,400}?\s)?(?:id|playbackId|src|url|videoId)=["'](?<value>[^"'<>\s]{6,500})["']/gu;
 
-const findWritten = (source: string): Video | null =>
-  readFirst(
-    [...source.matchAll(WRITTEN)].map(({ groups }) =>
-      toAddress(groups?.name ?? "", groups?.value ?? ""),
-    ),
+/** An example in a page's code says how to place a video, and plays none. */
+function splitCode(source: string): { code: string; words: string } {
+  const lines = source.split(/\r?\n/u);
+  const fenced = findCodeFenceLines(lines);
+
+  const pick = (isCode: boolean) =>
+    lines.filter((_, index) => fenced.has(index) === isCode).join("\n");
+
+  return { code: pick(true), words: pick(false).replaceAll(/`[^`\n]*`/gu, "") };
+}
+
+function findWritten(source: string, shown = ""): Video | null {
+  const { words } = splitCode(source);
+
+  return readFirst(
+    [...words.matchAll(WRITTEN)].flatMap(({ groups }) => {
+      const value = groups?.value ?? "";
+      return shown.includes(value) ? [] : toAddress(groups?.name ?? "", value);
+    }),
   );
+}
 
 /** A page whose scripts draw it has its own file in them. */
 const readScripts = (elements: readonly Element[]) =>
@@ -64,14 +81,20 @@ const readScripts = (elements: readonly Element[]) =>
     .join("\n")
     .replaceAll(String.raw`\u003c`, "<")
     .replaceAll(String.raw`\u003e`, ">")
-    .replaceAll(String.raw`\"`, '"');
+    .replaceAll(String.raw`\"`, '"')
+    .replaceAll(String.raw`\n`, "\n");
 
 /**
  * The player of the first video among a page's own words, which its Markdown often leaves out. A
  * link to one is often to another company's, so only what plays on the page counts.
  */
 export function findPageVideo({ html, text }: { html: string; text: string }): string | null {
-  const elements = listElements(parse(html));
-  const video = findDrawn(elements) ?? findWritten(text) ?? findWritten(readScripts(elements));
+  const elements = listElements(parsePage(html));
+
+  const video =
+    findDrawn(elements) ??
+    findWritten(text) ??
+    findWritten(readScripts(elements), splitCode(text).code);
+
   return video && toPlayerAddress({ ...video, end: null, start: null });
 }

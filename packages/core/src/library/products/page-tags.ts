@@ -1,4 +1,5 @@
-import { type DefaultTreeAdapterMap, parse } from "parse5";
+import { type DefaultTreeAdapterMap } from "parse5";
+import { parsePage } from "./parse-page";
 import { isSamePage } from "./site-addresses";
 
 const SIZE = /^(?<width>\d+)x\d+$/iu;
@@ -197,7 +198,7 @@ function rankIcon(element: Element): number {
 }
 
 function openPage({ html, url }: { html: string; url: string }) {
-  const elements = listElements(parse(html));
+  const elements = listElements(parsePage(html));
   const byName = (name: string) => elements.filter((element) => element.tagName === name);
 
   const baseHref = byName("base")
@@ -345,7 +346,11 @@ const UNREAD_ELEMENTS: ReadonlySet<string> = new Set(["head", "noscript", "scrip
 /** What a reader sees of a piece of HTML, up to `limit` characters, each line of it on its own. */
 export function readHtmlLines({ html, limit }: { html: string; limit: number }): string {
   const parts: string[] = [];
-  const pending: (Node | typeof LINE_BREAK)[] = [parse(html)].flatMap((page) => page.childNodes);
+
+  const pending: (Node | typeof LINE_BREAK)[] = [parsePage(html)].flatMap(
+    (page) => page.childNodes,
+  );
+
   let length = 0;
   let visited = 0;
 
@@ -388,7 +393,7 @@ export function readHtmlLines({ html, limit }: { html: string; limit: number }):
 
 /** The blocks of structured data (JSON-LD) a page declares, as written. */
 export function readStructuredData(html: string): string[] {
-  return listElements(parse(html)).flatMap((element) => {
+  return listElements(parsePage(html)).flatMap((element) => {
     if (element.tagName !== "script" || readAttribute(element, "type") !== "application/ld+json") {
       return [];
     }

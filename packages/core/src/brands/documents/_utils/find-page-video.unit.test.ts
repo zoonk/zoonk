@@ -25,6 +25,14 @@ describe(findPageVideo, () => {
     );
   });
 
+  it("plays none of the examples in a page about videos", () => {
+    const example = `<VideoPlayer id="${MUX}" />`;
+    const script = `<script>self.push("${example.replaceAll('"', String.raw`\"`)}")</script>`;
+
+    expect(find(script, `Place one:\n\n\`\`\`tsx\n${example}\n\`\`\``)).toBeNull();
+    expect(find("", `Write \`${example}\` where it goes.`)).toBeNull();
+  });
+
   it("takes nothing from a menu, a link, or a picture that isn't a video's", () => {
     expect(
       find(

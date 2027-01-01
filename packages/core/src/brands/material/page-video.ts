@@ -1,7 +1,7 @@
-import { readVideoAddress } from "@zoonk/utils/video-address";
+import { readVideoAddress, toPlayerAddress } from "@zoonk/utils/video-address";
 
-/** On a line of its own over the page's words, where only its HTML had it. */
-const LINE = /^\[Video\]\((?<address>https:\/\/[^\s)]{1,2000})\)$/mu;
+/** The first line of a page's words, where only we write one: its player's own address. */
+const LINE = /^\[Video\]\((?<address>https:\/\/[^\s)]{1,2000})\)(?:\n|$)/u;
 
 /** How a page starts whose video gives pictures of itself, which cost more to read than its words. */
 export const PICTURED_VIDEO = "[Video](https://player.mux.com/";
@@ -23,8 +23,9 @@ export const toVideoPage = (stills: readonly { words: string }[], first: number)
 /** The video on a page, and its words without it. */
 export function takeVideo(text: string): { address: string | null; text: string } {
   const address = LINE.exec(text)?.groups?.address ?? null;
+  const video = address && readVideoAddress(address);
 
-  return address && readVideoAddress(address)
+  return video && toPlayerAddress(video) === address
     ? { address, text: text.replace(LINE, "").trim() }
     : { address: null, text };
 }

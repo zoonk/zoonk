@@ -44,6 +44,14 @@ describe(toPlayerAddress, () => {
     expect(video && toPlayerAddress(video).startsWith(player)).toBe(true);
   });
 
+  it("opens a Vimeo video with its key alone, never what someone put in its place", () => {
+    const video = readVideoAddress(`https://vimeo.com/76979871?h=${"é".repeat(1900)}`);
+
+    expect(video && toPlayerAddress(video)).toBe(
+      "https://player.vimeo.com/video/76979871?autoplay=1&dnt=1",
+    );
+  });
+
   it("keeps the moment and what opens it, whatever host it's on", () => {
     for (const address of [
       "https://youtu.be/ZAZWk07AHKc",

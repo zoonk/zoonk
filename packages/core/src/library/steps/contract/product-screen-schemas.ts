@@ -39,9 +39,10 @@ export const productActionSchema = z
     url: z
       .url({ protocol: ACTION_PROTOCOL })
       .max(MAX_ACTION_URL)
-      .refine((url) => !url.startsWith("http:") || isLocalAddress(url), {
-        error: "Only an address on the reader's own computer can be `http:`",
-      })
+      .refine(
+        (url) => (URL.canParse(url) && new URL(url).protocol !== "http:") || isLocalAddress(url),
+        { error: "Only an address on the reader's own computer can be `http:`" },
+      )
       .meta({
         description:
           "What it opens: an `https:`, `tel:` or `mailto:` address, or what runs on the reader's own computer, such as `http://localhost:3000`",

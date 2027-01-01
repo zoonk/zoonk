@@ -1,5 +1,6 @@
-import { type DefaultTreeAdapterMap, parse, serializeOuter } from "parse5";
+import { type DefaultTreeAdapterMap, serializeOuter } from "parse5";
 import { listElements, readAttribute } from "../../../library/products/page-tags";
+import { parsePage } from "../../../library/products/parse-page";
 
 type Element = DefaultTreeAdapterMap["element"];
 
@@ -62,7 +63,7 @@ export function findContent(elements: readonly Element[]): Element | undefined {
 
 /** The page's own words, without the menus around them. */
 export function toArticleHtml(html: string): string {
-  const content = findContent(listElements(parse(html)));
+  const content = findContent(listElements(parsePage(html)));
 
   if (!content) {
     return html;

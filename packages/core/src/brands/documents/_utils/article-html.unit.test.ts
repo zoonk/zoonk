@@ -22,4 +22,11 @@ describe(toArticleHtml, () => {
       "<!doctype html><html><body><body><div>Count the links.</div></body></body></html>",
     );
   });
+
+  it("refuses a small page that asks for millions of elements", () => {
+    const open = Array.from({ length: 2000 }, (_, index) => `<b i=${index}>`).join("");
+    const html = `<main><p>${open}${"<p>x".repeat(4000)}`;
+
+    expect(() => toArticleHtml(html)).toThrow("more elements than it says");
+  });
 });

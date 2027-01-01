@@ -57,11 +57,12 @@ function readVimeo({ hash, hostname, pathname, searchParams }: URL): Found | nul
       : /^\/(?<id>\d+)(?:\/(?<key>[a-f\d]+))?$/u;
 
   const { id, key } = path.exec(pathname)?.groups ?? {};
+  const asked = searchParams.get("h") ?? "";
 
   return /^(?:(?:player|www)\.)?vimeo\.com$/u.test(hostname) && id
     ? {
         id,
-        key: key ?? searchParams.get("h"),
+        key: key ?? (/^[a-f\d]+$/u.test(asked) ? asked : null),
         start: readSeconds(new URLSearchParams(hash.slice(1)).get("t")),
       }
     : null;
@@ -136,6 +137,10 @@ function toAddress(base: string, params: Readonly<Record<string, number | string
 
   return url.href;
 }
+
+/** Whether its player stops where a part of it ends. The others play on. */
+export const canEnd = ({ host }: Pick<Video, "host">): boolean =>
+  host === "mux" || host === "youtube";
 
 /** Its player's page, which plays as it opens. */
 export function toPlayerAddress({ end, host, id, key, start }: Video): string {

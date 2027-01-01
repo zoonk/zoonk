@@ -126,6 +126,12 @@ function readHeading(text: string): string | null {
   return line?.replace(/^#+/u, "").trim() || null;
 }
 
+/**
+ * What draws nothing, or draws the characters around it in another order, so that what someone copies
+ * isn't what they read: a terminal's own signals, marks that turn a line around and hidden tags.
+ */
+const UNSEEN_IN_CODE = /(?![\t\n])\p{Cc}|[\u202A-\u202E\u2066-\u2069\u{E0000}-\u{E007F}]/gu;
+
 /** The words of a page or file, as whoever wrote it means them to be read. */
 export function toTextPage({
   mimeType,
@@ -138,7 +144,7 @@ export function toTextPage({
   text: string;
   url: string;
 }): DocumentPage | null {
-  const clean = text.replaceAll("\u0000", "");
+  const clean = text.replaceAll(/\r\n?/gu, "\n").replaceAll(UNSEEN_IN_CODE, "");
   const { fields, words } = splitFields(clean);
   const title = (readTitleField(fields) ?? readHeading(words) ?? name).slice(0, MAX_TITLE_LENGTH);
 
