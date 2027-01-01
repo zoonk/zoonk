@@ -236,6 +236,7 @@ struct OutlineDisclosure<Label: View, Content: View>: View {
     } label: {
       HStack(spacing: 12) {
         label
+          .multilineTextAlignment(.leading)
           .frame(maxWidth: .infinity, alignment: .leading)
 
         DisclosureChevron(foldIsOpen: isExpanded)
