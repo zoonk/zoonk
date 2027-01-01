@@ -1,11 +1,13 @@
 "use client";
 
+import { showPastDay } from "@/lib/school-clock";
 import { getClassWorkPath, getGivePath } from "@/lib/school-paths";
 import { changeTestAction, dropTestAction, giveTestAction } from "@/lib/tests/test-actions";
 import { makeClassTest } from "@/lib/tests/test-making";
 import { useChange } from "@/lib/use-change";
 import { type TestPage } from "@zoonk/core/schools/tests/get-test";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
@@ -95,11 +97,20 @@ function useAbout() {
   const format = useFormatter();
   const showLength = useTestLength();
   const showDays = useTestDays();
+  const locale = useAppLocale();
 
   return ({ className, exam, isForAll, minutes, questions, round, students, today }: TestPage) =>
     [
       round && className,
-      round && showDays({ day: round.lastDay, opensOn: round.firstDay, today }),
+      round &&
+        (round.lastDay < today
+          ? t({
+              description:
+                "Under a test the school gave its classes to take on certain days, once they're over.",
+              message: "Its last day was {day}",
+              values: { day: showPastDay({ day: round.lastDay, locale, today }) },
+            })
+          : showDays({ day: round.lastDay, opensOn: round.firstDay, today })),
       !isForAll && format.list(students.map(({ name }) => name.full)),
       questions.length > 0 && showLength({ of: exam?.questions, questions: questions.length }),
       minutes && t("{minutes, number} min", { minutes }),
@@ -136,6 +147,8 @@ export function TestDraft({
   const last = round?.lastDay;
   // What an office made is its own to change: the class's teacher says how, when and who needs it another way.
   const making = round ? null : makeClassTest(assignmentId);
+  // Past the days the school picked, it's only to read.
+  const isOver = last !== undefined && last < test.today;
   const hasPaper = way === "paper" && questions.length > 0;
 
   const isReady =
@@ -185,25 +198,27 @@ export function TestDraft({
             }
       }
       bar={
-        <BottomBar>
-          <BottomBarActions>
-            {hasSettings(test) && (
-              <Button onClick={() => setIsChanging(true)} size="xl" variant="outline">
-                {t({ description: "Opens what can be changed.", message: "Change it" })}
-              </Button>
-            )}
-            <EnterButton busy={pending || isPrinting} disabled={!isReady} onClick={give}>
-              {way === "paper"
-                ? t({
-                    description:
-                      "[button] Gives a test to a class and prints one for each student.",
-                    message: "{count, plural, one {Print # test} other {Print # tests}}",
-                    values: { count: students.length },
-                  })
-                : giveWords}
-            </EnterButton>
-          </BottomBarActions>
-        </BottomBar>
+        !isOver && (
+          <BottomBar>
+            <BottomBarActions>
+              {hasSettings(test) && (
+                <Button onClick={() => setIsChanging(true)} size="xl" variant="outline">
+                  {t({ description: "Opens what can be changed.", message: "Change it" })}
+                </Button>
+              )}
+              <EnterButton busy={pending || isPrinting} disabled={!isReady} onClick={give}>
+                {way === "paper"
+                  ? t({
+                      description:
+                        "[button] Gives a test to a class and prints one for each student.",
+                      message: "{count, plural, one {Print # test} other {Print # tests}}",
+                      values: { count: students.length },
+                    })
+                  : giveWords}
+              </EnterButton>
+            </BottomBarActions>
+          </BottomBar>
+        )
       }
       header={
         <ThingHead
@@ -214,16 +229,18 @@ export function TestDraft({
       }
     >
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-14">
-        <div className="flex flex-col gap-3 lg:order-last">
-          <WayTiles assignmentId={assignmentId} hasScreens={hasLessons} way={way} />
-          <DayField
-            hasHours={isOnScreens}
-            last={last}
-            onChange={setPicked}
-            today={test.firstDay}
-            when={when}
-          />
-        </div>
+        {!isOver && (
+          <div className="flex flex-col gap-3 lg:order-last">
+            <WayTiles assignmentId={assignmentId} hasScreens={hasLessons} way={way} />
+            <DayField
+              hasHours={isOnScreens}
+              last={last}
+              onChange={setPicked}
+              today={test.firstDay}
+              when={when}
+            />
+          </div>
+        )}
         <DraftBody
           assignmentId={assignmentId}
           isOnPaper={isOnPaper && hasPaper}

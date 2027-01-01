@@ -12,9 +12,14 @@ const names = new Map(
 const DEFAULT_MINUTES = 20;
 const SHORT = 15;
 const LONG = 25;
+const WEEKS_A_MONTH = 4;
+const WEEKS_A_YEAR = 52;
+const goal = z.union([z.literal(10), z.literal(DEFAULT_MINUTES), z.literal(30)]);
+
 export const importedLanguage = z.object({
-  minutes: z.union([z.literal(10), z.literal(DEFAULT_MINUTES), z.literal(30)]),
+  minutes: goal,
   name: z.string(),
+  suggestions: z.object({ month: goal, week: goal, year: goal }).optional(),
   targetLanguage: z.enum(TTS_SUPPORTED_LANGUAGE_CODES).nullable(),
 });
 export type ImportedLanguage = z.infer<typeof importedLanguage>;
@@ -27,17 +32,32 @@ function readTime(text: string) {
   return parts ? Number(parts.hours ?? 0) * 60 + Number(parts.minutes) : null;
 }
 
-function suggest(times: number[], weeks: number) {
+function suggestions(times: number[], weeks: number) {
   const sorted = times.toSorted((a, b) => a - b);
   const low = sorted[Math.floor((sorted.length - 1) / 2)];
   const high = sorted[Math.floor(sorted.length / 2)];
 
-  if (low === undefined || high === undefined || weeks <= 0) {
-    return DEFAULT_MINUTES;
+  if (low === undefined || high === undefined) {
+    return { minutes: DEFAULT_MINUTES } as const;
   }
 
-  const middle = (low + high) / (2 * weeks);
+  const median = (low + high) / 2;
 
+  if (weeks > 0) {
+    return { minutes: suggest(median / weeks) };
+  }
+
+  return {
+    minutes: DEFAULT_MINUTES,
+    suggestions: {
+      month: suggest(median / WEEKS_A_MONTH),
+      week: suggest(median),
+      year: suggest(median / WEEKS_A_YEAR),
+    },
+  } as const;
+}
+
+function suggest(middle: number): ImportedLanguage["minutes"] {
   if (middle < SHORT) {
     return 10;
   }
@@ -106,7 +126,7 @@ export function readDuolingo(sheets: readonly ListSheet[], weeks: number) {
     const [only] = languages;
 
     return {
-      minutes: suggest(times, weeks),
+      ...suggestions(times, weeks),
       name,
       targetLanguage: only && languages.size === 1 ? (names.get(only) ?? null) : null,
     };

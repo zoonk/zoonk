@@ -2,8 +2,8 @@ import { getSaidAway } from "@zoonk/core/schools/absences/get-absences";
 import { SaidAway } from "../family/said-away";
 import { TellAbsence } from "../family/tell-absence";
 
-/** What a family says by phone about the days ahead, for whoever writes in the attendance of the whole school. */
-export async function StudentAway({
+/** Writes down what a family said by phone about the days ahead, for whoever keeps the whole school's attendance. */
+export async function TellAway({
   name,
   personId,
   startsOpen,
@@ -14,22 +14,22 @@ export async function StudentAway({
 }) {
   const answer = await getSaidAway({ personId });
 
-  if (answer.status !== "ready") {
-    return null;
-  }
+  return answer.status === "ready" ? (
+    <TellAbsence
+      here={answer.data.here}
+      name={name}
+      personId={personId}
+      startsOpen={startsOpen}
+      today={answer.data.today}
+    />
+  ) : null;
+}
 
-  const { days, here, today } = answer.data;
+/** The days ahead somebody already said they won't come, or come later. */
+export async function SaidAwayDays({ personId }: { personId: string }) {
+  const answer = await getSaidAway({ personId });
 
-  return (
-    <div className="flex flex-col items-start gap-4">
-      <TellAbsence
-        here={here}
-        name={name}
-        personId={personId}
-        startsOpen={startsOpen}
-        today={today}
-      />
-      {days.length > 0 && <SaidAway days={days} isStaff personId={personId} today={today} />}
-    </div>
-  );
+  return answer.status === "ready" && answer.data.days.length > 0 ? (
+    <SaidAway days={answer.data.days} isStaff personId={personId} today={answer.data.today} />
+  ) : null;
 }

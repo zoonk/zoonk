@@ -195,7 +195,7 @@ export function PeopleFound({
   );
 }
 
-function firstQuestion({
+export function firstQuestion({
   shared,
   doubts,
 }: {

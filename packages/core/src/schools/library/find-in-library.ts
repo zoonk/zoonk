@@ -42,12 +42,15 @@ export async function findInLibrary({
   most = MOST_FOUND,
   place,
   schoolId,
+  subjectKey,
   typed,
 }: {
   /** More of them for whoever keeps only some, such as those with questions. */
   most?: number;
   place: string;
   schoolId: string;
+  /** Left out, every subject. */
+  subjectKey?: string;
   typed: string;
 }): Promise<SchoolAnswer<FoundItem[]>> {
   "use cache: private";
@@ -83,9 +86,9 @@ export async function findInLibrary({
     );
   });
 
-  const turns = Array.from({ length: most }, (_, turn) =>
-    lists.flatMap((list) => list[turn] ?? []),
-  ).flat();
+  const turns = Array.from({ length: most }, (_, turn) => lists.flatMap((list) => list[turn] ?? []))
+    .flat()
+    .filter(({ subjects }) => subjectKey === undefined || subjects.includes(subjectKey));
 
   const found = [...new Map(turns.map((item) => [item.id, item])).values()].slice(0, most);
   const foundIds = toIdKey(found.map(({ id }) => id));

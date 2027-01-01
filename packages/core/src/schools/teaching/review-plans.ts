@@ -15,7 +15,7 @@ import { toJson } from "../work/to-json";
 import { readOwnPlan } from "./own-plan";
 import { aboutPlan, lockSession, onPlan } from "./plan-place";
 import { type PlanReview, readReview } from "./plan-review";
-import { seePlan } from "./see-plan";
+import { showChangedPlan } from "./see-plan";
 
 const MOST_WORDS = 1000;
 const MOST_AT_ONCE = 40;
@@ -136,11 +136,7 @@ export const answerPlan = defineSchoolChange({
     return { after: { state: state ?? review.state, words }, before: null, output: {} };
   },
   target: aboutPlan,
-  whenChanged: {
-    ask: ({ sessionId }) => ({ sessionId }),
-    reason: "changedElsewhere",
-    see: seePlan,
-  },
+  whenChanged: showChangedPlan,
 });
 
 const toReadSchema = z.object({

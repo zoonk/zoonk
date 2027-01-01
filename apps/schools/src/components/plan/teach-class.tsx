@@ -16,7 +16,9 @@ import { StepWords } from "./step-words";
 import { TeachStep } from "./teach-step";
 
 const SECOND_MS = 1000;
-const toSeconds = () => Math.floor(Date.now() / SECOND_MS);
+/** The server draws a step with all of its time, since only the browser knows when it came up. */
+const toSeconds = () =>
+  typeof globalThis.window === "undefined" ? 0 : Math.floor(Date.now() / SECOND_MS);
 
 /** Giving a planned class one step at a time, and then whether it got through it and what goes home. */
 export function TeachClass({
@@ -100,10 +102,16 @@ export function TeachClass({
         secondary={
           <>
             <Button onClick={() => setIsSaying(true)} size="xl" variant="outline">
-              {t({
-                description: "[button] Opens what a teacher says and looks for on a step.",
-                message: "What to say",
-              })}
+              {step?.kind === "activity"
+                ? t({
+                    description:
+                      "[button] Opens how a class does the activity of its plan, one thing after another.",
+                    message: "How it works",
+                  })
+                : t({
+                    description: "[button] Opens what a teacher says and looks for on a step.",
+                    message: "What to say",
+                  })}
             </Button>
             {step?.kind === "check" && content.hasCheck && (
               <SchoolLink

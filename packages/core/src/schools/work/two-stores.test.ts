@@ -134,10 +134,12 @@ const ACTIVITY_GROUPS = Array.from({ length: Math.ceil(TEMPLATES.length / GROUP)
 );
 
 /** A miss and then the right answer, as each store takes them. */
-async function expectSameVerdicts(
+async function answerEachWay(
   { answerBoth }: Awaited<ReturnType<typeof setUp>>,
   step: PlayableLibraryStep,
 ) {
+  const answered: NonNullable<Awaited<ReturnType<typeof answerBoth>>>[] = [];
+
   const sides: (keyof AnswerPair)[] =
     step.kind === "reading" || step.kind === "listening" ? ["right"] : ["wrong", "right"];
 
@@ -145,8 +147,18 @@ async function expectSameVerdicts(
     // oxlint-disable-next-line no-await-in-loop -- One answer comes after the other.
     const said = await answerBoth(step, side);
 
-    expect(said?.school).toStrictEqual(said?.zoonk);
+    if (said) {
+      answered.push(said);
+    }
   }
+
+  return answered;
+}
+
+async function expectSameVerdicts(...asked: Parameters<typeof answerEachWay>) {
+  const answered = await answerEachWay(...asked);
+
+  expect(answered.map(({ school }) => school)).toStrictEqual(answered.map(({ zoonk }) => zoonk));
 }
 
 describe("a lesson kept by Zoonk and by a school", () => {
@@ -253,16 +265,12 @@ describe("a lesson kept by Zoonk and by a school", () => {
     const answered: { school: object; template: string; zoonk: object }[] = [];
 
     for (const step of both.loaded.steps) {
-      const sides: (keyof AnswerPair)[] =
-        step.kind === "reading" || step.kind === "listening" ? ["right"] : ["wrong", "right"];
+      // oxlint-disable-next-line no-await-in-loop -- One screen comes after the other.
+      const said = await answerEachWay(both, step);
 
-      for (const side of sides) {
-        // oxlint-disable-next-line no-await-in-loop -- One screen comes after the other.
-        const said = await both.answerBoth(step, side);
-
-        if (said && step.kind === "activity") {
-          answered.push({ ...said, template: step.content.template });
-        }
+      if (step.kind === "activity") {
+        const { template } = step.content;
+        answered.push(...said.map((one) => ({ ...one, template })));
       }
     }
 

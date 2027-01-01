@@ -4,7 +4,10 @@ import { FormSheet } from "@/components/app/form-sheet";
 import { TextField } from "@/components/app/text-field";
 import { addGuardianAction } from "@/lib/people-actions";
 import { useChange } from "@/lib/use-change";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { Button } from "@zoonk/ui/components/button";
+import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { LanguageField } from "./language-field";
@@ -66,7 +69,12 @@ export function AddAdult({
       />
       <TextField
         autoComplete="off"
-        label={t("Who they are to the child")}
+        label={t({
+          description:
+            "Over an empty box: who an adult is to a student, such as their grandmother. {name} is the student.",
+          message: "Who they are to {name}",
+          values: { name },
+        })}
         onChange={setRelation}
         placeholder={t({
           description: "An example of who an adult is to a child, in an empty box.",
@@ -87,5 +95,41 @@ export function AddAdult({
         </>
       )}
     </FormSheet>
+  );
+}
+
+/** Adds one more adult to a student's family, by the title of its page. */
+export function AddAdultButton({
+  isMain = false,
+  startsOpen = false,
+  ...adult
+}: Omit<React.ComponentProps<typeof AddAdult>, "onClose"> & {
+  /** The page has nobody yet, and this is the thing to do. */
+  isMain?: boolean;
+  /** They came to add somebody. */
+  startsOpen?: boolean;
+}) {
+  const t = useExtracted();
+  const [isOpen, setIsOpen] = useState(startsOpen);
+
+  return (
+    <>
+      {isMain ? (
+        <EnterButton aria-haspopup="dialog" onClick={() => setIsOpen(true)} size="lg">
+          {t("Add an adult")}
+        </EnterButton>
+      ) : (
+        <Button
+          aria-haspopup="dialog"
+          icon={<PlusIcon aria-hidden="true" />}
+          onClick={() => setIsOpen(true)}
+          size="lg"
+          variant="outline"
+        >
+          {t("Add an adult")}
+        </Button>
+      )}
+      {isOpen && <AddAdult {...adult} onClose={() => setIsOpen(false)} />}
+    </>
   );
 }

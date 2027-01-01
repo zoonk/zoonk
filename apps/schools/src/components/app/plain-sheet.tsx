@@ -3,8 +3,8 @@
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { Drawer, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
 
-/** What a teacher can do for one student with nothing of theirs in yet. */
-export function StudentSheet({
+/** A sheet with a title and nothing to fill in, so it opens with no keyboard over it. */
+export function PlainSheet({
   children,
   onClose,
   title,

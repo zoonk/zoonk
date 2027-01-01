@@ -3,6 +3,7 @@ import { type z } from "zod";
 import { getLessonSkillRows, getSkillsBefore, toIdKey } from "../../library/_utils/shared-rows";
 import { askSchoolNow, changeSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
+import { listItemSkills } from "../library/item-lessons";
 import { listTopicsNow } from "../room/topics-now";
 import { getCourseUnits } from "../student/get-my-day";
 import { getYoungest } from "../work/old-enough";
@@ -46,13 +47,18 @@ async function listSkillsOf(lessonIds: readonly string[]): Promise<string[]> {
   return [...new Set(inOrder)];
 }
 
-/** What was taught since the last test, or lately, or what comes first when nothing was yet. */
+/** What was taught since the last test, or lately, in lessons or in class, or what comes first when nothing was yet. */
 async function listTaughtSkills(room: Room): Promise<string[]> {
   const { lessonIds, newLessonIds } = room;
   const taught = newLessonIds.length > 0 ? newLessonIds : lessonIds;
 
   if (taught.length > 0) {
     return listSkillsOf(taught.slice(-RECENT_LESSONS));
+  }
+
+  if (room.lastItemIds.length > 0) {
+    const topics = await Promise.all(room.lastItemIds.map((id) => listItemSkills(id)));
+    return [...new Set(topics.flat())];
   }
 
   const course = await listCourseLessons(room);

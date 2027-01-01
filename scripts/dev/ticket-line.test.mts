@@ -11,6 +11,7 @@ const getTickets = (says: (keyof typeof SAYS)[]): Ticket[] =>
   says.map((word, index) => ({
     createdAt: NOW - MINUTE,
     name: `${word}-${index}`,
+    pid: index,
     startedAt: SAYS[word],
   }));
 
@@ -39,12 +40,12 @@ describe(getNeighbors, () => {
   });
 });
 
-const BUILD = 120;
-const FOCUSED_TEST = 10;
+const BUILD = 6;
+const FOCUSED_TEST = 2;
 
 const getBuilds = (age: number): Job[] => [
-  { startedAt: NOW - age, usualSeconds: BUILD },
-  { startedAt: NOW - age, usualSeconds: BUILD },
+  { gigabytes: BUILD, startedAt: NOW - age },
+  { gigabytes: BUILD, startedAt: NOW - age },
 ];
 
 describe(fitsOneMore, () => {
@@ -53,25 +54,40 @@ describe(fitsOneMore, () => {
 
   const fits = ({
     compressions = 0,
+    gigabytes = BUILD,
+    growthGb = 0,
     running = [],
     usedGb,
-    usualSeconds = BUILD,
   }: {
     compressions?: number;
+    gigabytes?: number;
+    growthGb?: number;
     running?: Job[];
     usedGb?: number;
-    usualSeconds?: number;
   }) => {
     const now: Reading = { at: NOW, compressions, pageBytes: PAGE_BYTES, usedGb };
     const before: Reading = { ...now, at: NOW - 2000, compressions: 0 };
-    return fitsOneMore({ before, now, running, totalGb: TOTAL_GB, usualSeconds });
+
+    return fitsOneMore({
+      before,
+      gigabytes,
+      growthGb: () => growthGb,
+      now,
+      running,
+      totalGb: TOTAL_GB,
+    });
   };
 
   it("holds memory back for jobs still growing, more for a build than for a focused test", () => {
     expect(fits({ running: getBuilds(5 * MINUTE), usedGb: 50 })).toBe(true);
     expect(fits({ running: getBuilds(0), usedGb: 42 })).toBe(false);
     expect(fits({ running: getBuilds(MINUTE / 2), usedGb: 42 })).toBe(true);
-    expect(fits({ running: getBuilds(0), usedGb: 42, usualSeconds: FOCUSED_TEST })).toBe(true);
+    expect(fits({ gigabytes: FOCUSED_TEST, running: getBuilds(0), usedGb: 42 })).toBe(true);
+  });
+
+  it("holds memory back for servers that haven't grown yet", () => {
+    expect(fits({ growthGb: 10, usedGb: 42 })).toBe(true);
+    expect(fits({ growthGb: 11, usedGb: 42 })).toBe(false);
   });
 
   it("adds nothing while the machine compresses hard, or when it can't tell", () => {

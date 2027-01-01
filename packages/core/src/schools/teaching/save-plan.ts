@@ -45,14 +45,17 @@ async function loadPlans(plans: readonly Planned[]): Promise<Map<string, SharedP
   return new Map(found.flatMap((plan) => (plan ? [[plan.id, plan]] : [])));
 }
 
+/** What a class can have: anything of its grades, and its own subject's topics of any other grade. */
 async function checkItems({
   db,
   gradeKeys,
   itemIds,
+  subjectKey,
 }: {
   db: SchoolsDb;
   gradeKeys: readonly string[];
   itemIds: readonly string[];
+  subjectKey: string;
 }): Promise<void> {
   if (gradeKeys.length === 0) {
     refuse("notThere");
@@ -63,9 +66,16 @@ async function checkItems({
   const found = await db.$count(
     tables.curriculumItems,
     matching.curriculumItems({
-      // A teacher's own topic is in no list, and comes back when they put its plan back.
-      OR: [{ isTeachable: true }, { kind: OWN_TOPIC }],
-      gradeKeys: { arrayOverlaps: [...gradeKeys] },
+      AND: [
+        // A teacher's own topic is in no list, and comes back when they put its plan back.
+        { OR: [{ isTeachable: true }, { kind: OWN_TOPIC }] },
+        {
+          OR: [
+            { gradeKeys: { arrayOverlaps: [...gradeKeys] } },
+            { subjectKeys: { arrayOverlaps: [subjectKey] } },
+          ],
+        },
+      ],
       id: { in: asked },
     }),
   );
@@ -112,7 +122,12 @@ export const savePlans = defineSchoolChange({
       return refuse("notThere");
     }
 
-    await checkItems({ db, gradeKeys: grades, itemIds: plans.map(({ itemId }) => itemId) });
+    await checkItems({
+      db,
+      gradeKeys: grades,
+      itemIds: plans.map(({ itemId }) => itemId),
+      subjectKey: subject.subjectKey,
+    });
     const saved: { revision: number; sessionId: string }[] = [];
 
     // One transaction has one connection, and each time is held in the order it was sent.

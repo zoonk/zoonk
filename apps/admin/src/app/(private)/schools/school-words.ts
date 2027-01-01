@@ -1,9 +1,8 @@
 import { type PlaceWords } from "@/components/contracts/contract-places";
 import { type PeopleWords } from "@/components/contracts/contract-words";
 import { countryName } from "@/lib/country-name";
-import { formatCount } from "@/lib/format";
+import { formatCount, formatDate } from "@/lib/format";
 import { type CustomerNeed, type SchoolCustomer } from "@zoonk/core/schools/staff/customer-row";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 
 export const STUDENTS: PeopleWords = { many: "Students", one: "student" };
 export const SCHOOLS: PlaceWords = { many: "schools", one: "school", title: "Schools" };
@@ -15,16 +14,6 @@ export function countryOf(place: string): string {
   return countryName(place.slice(0, COUNTRY_CODE));
 }
 
-function daysAgo(since: Date): string {
-  const days = Math.floor((Date.now() - since.getTime()) / MS_PER_DAY);
-
-  if (days < 1) {
-    return "today";
-  }
-
-  return days === 1 ? "yesterday" : `${days} days ago`;
-}
-
 function inDays(days: number): string {
   if (days === 0) {
     return "today";
@@ -33,10 +22,10 @@ function inDays(days: number): string {
   return days === 1 ? "tomorrow" : `in ${days} days`;
 }
 
-export function describeNeed(need: CustomerNeed): string {
+export function describeNeed(need: CustomerNeed, { timeZone }: { timeZone: string }): string {
   switch (need.kind) {
     case "asked":
-      return `Asked to talk ${daysAgo(need.since)}`;
+      return `Asked to talk ${formatDate(need.since, { timeZone })}`;
 
     case "confirm":
       return "To be confirmed";
@@ -51,7 +40,7 @@ export function describeNeed(need: CustomerNeed): string {
       return `Payment ${formatCount(need.days, "day")} late`;
 
     case "letIn":
-      return `Asked to let students in ${daysAgo(need.since)}`;
+      return `Asked to let students in ${formatDate(need.since, { timeZone })}`;
 
     case "over":
       return `${formatCount(need.people, "student")} over`;
@@ -60,7 +49,7 @@ export function describeNeed(need: CustomerNeed): string {
       return `Trial ends ${inDays(need.days)}`;
 
     case "wantsIn":
-      return `Asked to get in ${daysAgo(need.since)}`;
+      return `Asked to get in ${formatDate(need.since, { timeZone })}`;
 
     // No default
   }

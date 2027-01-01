@@ -49,6 +49,12 @@ const DAY = 24 * 60 * MINUTE;
 
 type Reason = "later" | "other" | "sick";
 
+/** A day somebody excused because the child is sick. */
+const EXCUSED = {
+  absences: [{ reason: "sick", state: "announced" }],
+  marks: [{ code: "excused" }],
+};
+
 const linkOf = ({ url }: Sent) => url.slice(url.indexOf("#") + 1);
 
 const wait = (ms: number) => vi.setSystemTime(Date.now() + ms);
@@ -1594,10 +1600,7 @@ describe("an absence nobody explained", () => {
 
       await expect(desk()).resolves.toStrictEqual([]);
 
-      await expect(readAll()).resolves.toMatchObject({
-        absences: [{ reason: "sick", state: "announced" }],
-        marks: [{ code: "excused" }],
-      });
+      await expect(readAll()).resolves.toMatchObject(EXCUSED);
     });
 
     it("goes on waiting for a child who's on the way", async () => {
@@ -1657,10 +1660,7 @@ describe("an absence nobody explained", () => {
 
       expect(mail.sent).toStrictEqual([]);
 
-      await expect(readAll()).resolves.toMatchObject({
-        absences: [{ reason: "sick", state: "announced" }],
-        marks: [{ code: "excused" }],
-      });
+      await expect(readAll()).resolves.toMatchObject(EXCUSED);
     });
 
     it("keeps what a mother answered this morning when she calls to say until when", async () => {

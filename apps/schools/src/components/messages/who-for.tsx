@@ -167,6 +167,7 @@ export function WhoFor({
   const { className, groups, students } = recipients;
   const chosen = listChosen({ picked, recipients, who });
   const people = students.filter(({ personId }) => chosen.has(personId));
+  const reached = people.filter(({ adults }) => adults.length > 0);
   const isGone = who !== ALL && who !== SOME && groups.every(({ id }) => id !== who);
 
   return (
@@ -185,7 +186,7 @@ export function WhoFor({
             {t({
               description: "How many families a message goes to.",
               message: "{count, plural, one {# family} other {# families}}",
-              values: { count: people.length },
+              values: { count: reached.length },
             })}
           </span>
           <span className="text-muted-foreground line-clamp-2 text-sm">

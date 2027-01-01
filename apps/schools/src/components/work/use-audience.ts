@@ -58,26 +58,41 @@ export function useAudienceWords({ className, isForAll, students }: GivenTo) {
         });
   };
 
-  const nameButton = (audience: Audience): string => {
-    if (audience === null && isForAll) {
-      return t({
-        description: "[button] Gives work to a class. {name} is the class, such as 6A.",
-        message: "Give it to {name}",
-        values: { name: className },
-      });
-    }
-
+  /** Who has it, on the button that gives it and in what's said after. */
+  const nameGiving = (audience: Audience): { button: string; said: string } => {
     const [only, ...others] = audience ?? students.map(({ enrollmentId }) => enrollmentId);
     const lone = others.length === 0 && students.find(({ enrollmentId }) => enrollmentId === only);
+    const isClass = audience === null && isForAll;
 
-    return lone
-      ? t({
-          description: "[button] Gives work to one student. {name} is their first name.",
+    if (isClass || lone) {
+      const values = { name: isClass || !lone ? className : lone.name.short };
+
+      return {
+        button: t({
+          description: "[button] Gives work. {name} is a class, such as 6A, or one student.",
           message: "Give it to {name}",
-          values: { name: lone.name.short },
-        })
-      : t("Give it to {count, number} students", { count: others.length + 1 });
+          values,
+        }),
+        said: t({
+          description:
+            "Said once after a teacher gave work. {name} is a class, such as 6A, or one student.",
+          message: "Given to {name}",
+          values,
+        }),
+      };
+    }
+
+    const count = others.length + 1;
+
+    return {
+      button: t("Give it to {count, number} students", { count }),
+      said: t({
+        description: "Said once after a teacher gave work to some of a class, never to one.",
+        message: "Given to {count, number} students",
+        values: { count },
+      }),
+    };
   };
 
-  return { everybody, nameButton, nameField };
+  return { everybody, nameField, nameGiving };
 }

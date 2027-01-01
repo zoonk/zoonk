@@ -3,9 +3,9 @@
 import { getKindPicture } from "@/components/look/kind-stickers";
 import { SchoolCover } from "@/components/look/school-cover";
 import { WaitingCards, type WaitingThing } from "@/components/look/waiting-cards";
-import { useTookIt } from "@/components/rounds/round-covers";
+import { useTestThing } from "@/components/rounds/round-covers";
 import { useNow } from "@/components/today/use-now";
-import { getRoundPath, getRoundTestPath } from "@/lib/rounds/round-paths";
+import { getRoundTestPath } from "@/lib/rounds/round-paths";
 import { SCHOOLS_PATH, getInviteLeadersPath, getTownSchoolPath } from "@/lib/town-paths";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { type TownTests } from "@zoonk/core/schools/rounds/town-tests";
@@ -85,7 +85,7 @@ export function TownCovers({
   const language = useAppLocale();
   const now = useNow(asOf);
   const findNeed = useSchoolNeed();
-  const sayTook = useTookIt();
+  const toTestThing = useTestThing();
 
   const needy = schools.flatMap((school) => {
     const need = uninvitedIds.includes(school.id) ? null : findNeed({ now, school, uninvitedIds });
@@ -127,13 +127,7 @@ export function TownCovers({
         }),
       }),
     ),
-    ...(tests?.tests ?? []).map((test) => ({
-      key: test.roundId,
-      line: sayTook(test),
-      open: { href: getRoundPath(test.roundId) },
-      picture: getKindPicture("test"),
-      title: test.title,
-    })),
+    ...(tests?.tests ?? []).map((test) => toTestThing(test)),
     ...others.map(({ need, school }) => ({
       art: <CrestArt school={school} />,
       key: school.id,

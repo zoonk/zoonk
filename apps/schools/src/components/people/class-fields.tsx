@@ -18,12 +18,17 @@ const NO_OTHERS: readonly string[] = [];
 export function useClassPick({
   classes,
   grade,
+  startsIn,
 }: {
   classes: readonly ClassChoice[];
   /** The one they're in now. */
   grade?: string;
+  /** The class somebody came from, picked until they pick another. */
+  startsIn?: string;
 }) {
-  const [classId, setClassId] = useState(classes[0]?.id ?? "");
+  const [first] = classes;
+  const start = classes.find(({ id }) => id === startsIn) ?? first;
+  const [classId, setClassId] = useState(start?.id ?? "");
   const [picked, setPicked] = useState("");
   const into = classes.find(({ id }) => id === classId);
   const grades = into?.grades ?? [];

@@ -33,12 +33,6 @@ export async function sendToSchoolAction(sent: Unchecked<z.input<typeof sendToSc
   return runChange(sendToSchool, sent);
 }
 
-export async function takeBackMessageAction(
-  sent: Unchecked<z.input<typeof takeBackMessage.input>>,
-) {
-  return runChange(takeBackMessage, sent);
-}
-
 export async function remindReaderAction(sent: Unchecked<z.input<typeof remindReader.input>>) {
   return runChange(remindReader, sent);
 }

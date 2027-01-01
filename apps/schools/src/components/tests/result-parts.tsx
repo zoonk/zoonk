@@ -6,6 +6,7 @@ import { getTeachAgainPath } from "@/lib/tests/teach-again";
 import { type TestPage } from "@zoonk/core/schools/tests/get-test";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { FaceStack } from "@zoonk/learn/_components/person-face";
+import { pictureColumns } from "@zoonk/learn/_components/picture-columns";
 import { ItemLine, ItemSupport } from "@zoonk/learn/questions/item-text";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
@@ -68,19 +69,26 @@ export function MostMissed({ assignmentId, test }: { assignmentId: string; test:
   );
 }
 
+/** One card keeps the size it has in a full row. */
+const ALONE = pictureColumns({ least: 9 });
+
+/** As many as fit side by side in a picture's square. */
+const FACES = 3;
+
 /** Everything else a test says of a class, each on a page of its own. */
 export function ResultDoors({ assignmentId, test }: { assignmentId: string; test: TestPage }) {
   const t = useExtracted();
   const { isFirst, skills, students } = test;
+  const faces = students.slice(0, FACES);
 
   return (
-    <Doors>
+    <Doors style={isFirst ? ALONE : undefined}>
       <Door
         art={
           <FaceStack
             isNamed
-            most={3}
-            people={students.map(({ name, personId }) => ({ id: personId, name: name.full }))}
+            most={FACES}
+            people={faces.map(({ name, personId }) => ({ id: personId, name: name.full }))}
             size="40cqw"
           />
         }

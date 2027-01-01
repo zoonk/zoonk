@@ -13,7 +13,7 @@ const QUESTIONS = [
 /** A new test with two questions of the teacher's own, the first answer of each the right one. */
 async function writeTest(page: Page, { classId }: { classId: string }): Promise<string> {
   await page.goto(`/classes/${classId}/give?make=test`);
-  await page.getByRole("button", { name: "Your own questions" }).click();
+  await page.getByRole("button", { name: "Write them" }).click();
 
   for (const [index, { answers, text }] of QUESTIONS.entries()) {
     /* oxlint-disable no-await-in-loop -- A teacher writes one question after another. */
