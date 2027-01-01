@@ -62,6 +62,25 @@ describe(writeWorkbook, () => {
     ]);
   });
 
+  it("needs no newer zip than a spreadsheet may have, or Excel refuses it", async () => {
+    const book = writeWorkbook({
+      facts: [],
+      readMe: "Read me",
+      tabs: [tab("Students")],
+      title: "7B",
+    });
+
+    const bytes = Buffer.from(await new Response(book).arrayBuffer());
+    const entry = Buffer.from("PK\u0001\u0002");
+    const needs: number[] = [];
+
+    for (let at = bytes.indexOf(entry); at >= 0; at = bytes.indexOf(entry, at + 1)) {
+      needs.push(bytes.readUInt16LE(at + "PK\u0001\u0002".length + 2));
+    }
+
+    expect(needs).toStrictEqual(Array.from({ length: 7 }, () => 20));
+  });
+
   it("explains every tab and every column in the first one", async () => {
     const book = await readBack({
       facts: ["Made on March 4"],
