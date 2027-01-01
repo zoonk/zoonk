@@ -10,6 +10,8 @@ import com.zoonk.schools.api.models.FindPeopleInput
 import com.zoonk.schools.api.models.FindPeopleOutputPeopleInner
 import com.zoonk.schools.api.models.ListClassesInput
 import com.zoonk.schools.api.models.ListClassesOutput
+import com.zoonk.schools.api.models.ListPeopleInput
+import com.zoonk.schools.api.models.ListPeopleOutput
 import com.zoonk.schools.api.models.MoveLanguageStudentInput
 import com.zoonk.schools.api.models.MoveLanguageStudentOutput
 import com.zoonk.schools.api.models.RemoveNoteInput
@@ -90,6 +92,10 @@ class ClassesStore(
             read(session) { teaching.moveLanguageStudent(input, key) }.data
         }
 
+    private val everybody =
+        cache.keyed<ListPeopleInput, ListPeopleOutput>(Audience.SignedIn, setOf(SchoolDomain.Students)) { session, asked ->
+            read(session) { people.listPeople(asked) }.data
+        }
     private val people =
         cache.keyed<String, SeePersonOutput>(Audience.SignedIn, setOf(SchoolDomain.Students)) { session, personId ->
             read(session) { people.seePerson(SeePersonInput(personId.id())) }.data
@@ -130,6 +136,12 @@ class ClassesStore(
         }
 
     fun list(schoolId: String): Resource<ListClassesOutput> = lists[schoolId]
+
+    /** The first of a school's students, families or staff, and how many there are of each. */
+    fun everybody(
+        schoolId: String,
+        kind: ListPeopleInput.Kind,
+    ): Resource<ListPeopleOutput> = everybody[ListPeopleInput(kind = kind, schoolId = schoolId.id())]
 
     fun seen(classId: String): Resource<SeeClassOutput> = classes[classId]
 

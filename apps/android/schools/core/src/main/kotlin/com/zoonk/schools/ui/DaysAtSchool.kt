@@ -2,8 +2,6 @@ package com.zoonk.schools.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -11,8 +9,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.ButtonEdge
@@ -60,10 +56,7 @@ fun DaysAtSchool(
     }
     if (!isTaken) return
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-            SectionHeader(stringResource(R.string.school_student_away), Modifier.weight(1f))
-            term?.let { DayDetail(it) }
-        }
+        SectionHeader(stringResource(R.string.school_student_away))
         DaysMissed(missed)
     }
 }
@@ -71,13 +64,19 @@ fun DaysAtSchool(
 /** The newest first. Somebody who missed many has the rest one press away. */
 @Composable
 private fun DaysMissed(days: List<SeeStudentDaysOutputDaysInner>) {
-    if (days.isEmpty()) return AllDone(stringResource(R.string.school_student_here_every_day))
+    if (days.isEmpty()) {
+        DayRows(listOf(stringResource(R.string.school_student_here_every_day))) { words ->
+            ListRow(headline = { Text(words) }, leading = { KindPicture(PictureKind.Nothing, 44.dp) })
+        }
+        return
+    }
     var showsAll by rememberSaveable { mutableStateOf(false) }
     val newest = days.sortedByDescending { it.date }
     val today = LocalDate.now()
     DayRows(if (showsAll) newest else newest.take(SHOWN)) { day ->
         ListRow(
             headline = { Text(formatDate(day.date.toJavaLocalDate(), currentLocale(), DateStyle.WeekdayDayShort, today)) },
+            leading = { KindPicture(if (day.state == State.AWAY) PictureKind.Home else PictureKind.Late, 44.dp) },
             meta = {
                 Text(
                     stringResource(if (day.state == State.AWAY) R.string.school_student_was_away else R.string.school_child_late),

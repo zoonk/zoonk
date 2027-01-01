@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,9 +27,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.app.openWebPage
@@ -37,8 +39,6 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.OutlinedCard
-import com.zoonk.android.ui.components.SelectionChip
 import com.zoonk.android.ui.components.Skeleton
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.DateStyle
@@ -48,6 +48,7 @@ import com.zoonk.schools.api.models.SeeMeetingTimesOutput
 import com.zoonk.schools.api.models.SeeMeetingTimesOutputTaken
 import com.zoonk.schools.data.FamilyMessages
 import com.zoonk.schools.ui.DidNotLoad
+import com.zoonk.schools.ui.SchoolGrid
 import com.zoonk.schools.ui.showSchoolDay
 import com.zoonk.schools.ui.showSchoolTime
 import kotlinx.coroutines.launch
@@ -151,28 +152,45 @@ private fun Booked(
     onChange: () -> Unit,
 ) {
     val at = taken.startsAt.toJavaInstant()
-    OutlinedCard(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
-        Column(Modifier.padding(20.dp), Arrangement.spacedBy(20.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                DoneMark(Modifier.padding(top = 6.dp).size(28.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(showSchoolTime(at, timeZone), style = MaterialTheme.typography.headlineMedium)
-                    Text(showSchoolDay(at, timeZone, DateStyle.WeekdayDay), style = MaterialTheme.typography.bodyLarge)
-                    MeetingPlace(taken.how, taken.place)
+    Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(20.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            DoneMark(Modifier.padding(top = 6.dp).size(28.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(showSchoolTime(at, timeZone), style = MaterialTheme.typography.headlineMedium)
+                Text(showSchoolDay(at, timeZone, DateStyle.WeekdayDay), style = MaterialTheme.typography.bodyLarge)
+                MeetingPlace(taken.how, taken.place)
+            }
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (hasOthers) {
+                OutlinedButton(onClick = onChange, enabled = model.busy == null, colors = answerColors()) {
+                    Text(stringResource(R.string.school_family_meet_another))
                 }
             }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (hasOthers) {
-                    OutlinedButton(onClick = onChange, enabled = model.busy == null) {
-                        Text(stringResource(R.string.school_family_meet_another))
-                    }
-                }
-                TextButton(onClick = { model.book(null) }, busy = model.busy == AnswerViewModel.GIVE_BACK) {
-                    Text(stringResource(R.string.school_family_meet_cancel))
-                }
+            TextButton(onClick = { model.book(null) }, busy = model.busy == AnswerViewModel.GIVE_BACK) {
+                Text(stringResource(R.string.school_family_meet_cancel))
             }
         }
     }
+}
+
+@Composable
+private fun TimeButton(
+    time: String,
+    isPicked: Boolean,
+    onPick: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    OutlinedButton(
+        onPick,
+        Modifier.heightIn(min = 56.dp).semantics { selected = isPicked },
+        colors =
+            if (isPicked) {
+                ButtonDefaults.outlinedButtonColors(containerColor = colors.onSurface, contentColor = colors.surface)
+            } else {
+                answerColors()
+            },
+    ) { Text(time, maxLines = 1, softWrap = false, style = MaterialTheme.typography.titleMedium) }
 }
 
 /** The times still free, by day. */
@@ -200,18 +218,15 @@ private fun OfferedTimes(
                 }.forEach { (_, times) ->
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(
-                            showSchoolDay(times.first().startsAt.toJavaInstant(), offered.timeZone, DateStyle.WeekdayDay),
+                            showSchoolDay(times.first().startsAt.toJavaInstant(), offered.timeZone, DateStyle.WeekdayDayShort),
                             Modifier.semantics { heading() },
                             style = MaterialTheme.typography.titleSmall,
                         )
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SchoolGrid(least = 96.dp, gap = 10.dp) {
                             times.forEach { time ->
-                                SelectionChip(
-                                    showSchoolTime(time.startsAt.toJavaInstant(), offered.timeZone),
-                                    selected = time.id == current,
-                                    onClick = { picked = time.id },
-                                    role = Role.RadioButton,
-                                )
+                                TimeButton(showSchoolTime(time.startsAt.toJavaInstant(), offered.timeZone), time.id == current) {
+                                    picked = time.id
+                                }
                             }
                         }
                     }

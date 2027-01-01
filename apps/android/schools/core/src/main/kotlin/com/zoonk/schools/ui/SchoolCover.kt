@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.BoxWithConstraintsScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
@@ -55,6 +56,10 @@ private fun CoverGround.tint(): Color {
     }
 }
 
+/** A card where it has room, and across a phone from edge to edge. */
+@Composable
+fun BoxWithConstraintsScope.isWideCover(): Boolean = maxWidth >= 512.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
+
 @Composable
 fun SchoolCover(
     title: String,
@@ -71,7 +76,7 @@ fun SchoolCover(
     actions: (@Composable () -> Unit)? = null,
 ) {
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val wide = maxWidth >= 512.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
+        val wide = isWideCover()
         StudyCover(
             wide = wide,
             art = { place, size, width ->

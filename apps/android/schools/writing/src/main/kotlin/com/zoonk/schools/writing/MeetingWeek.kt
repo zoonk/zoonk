@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -44,6 +46,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatTimeOfDay
 import com.zoonk.android.ui.format.weekdayNames
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.ListMyMeetingsOutputInner
 import com.zoonk.schools.api.models.OfferMeetingsInputEveningsInner
@@ -140,8 +143,8 @@ internal fun MeetingWeek(
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom) {
                 Column(Modifier.widthIn(min = label), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     for (time in hours) {
-                        Box(Modifier.height(48.dp), contentAlignment = Alignment.CenterStart) {
-                            Text(time, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                        Box(Modifier.height(48.dp).padding(top = 4.dp)) {
+                            Text(time, style = MaterialTheme.zoonkType.data, color = colors.onSurfaceVariant)
                         }
                     }
                 }
@@ -150,7 +153,7 @@ internal fun MeetingWeek(
                         days.forEachIndexed { index, day ->
                             val weekday = weekdayNames(locale).short.getValue(day.dayOfWeek)
                             Text(
-                                "$weekday\n${formatDate(day, locale, DateStyle.Axis)}",
+                                "$weekday\n${formatDate(day, locale, DateStyle.DayNoYear)}",
                                 Modifier.width(cell).clearAndSetSemantics { contentDescription = names[index] },
                                 textAlign = TextAlign.Center,
                                 style = MaterialTheme.typography.labelMedium,
@@ -175,10 +178,10 @@ internal fun MeetingWeek(
                                 val words = listOfNotNull(names[index], time, status).joinToString()
                                 val fill =
                                     when {
-                                        !enabled -> colors.onSurface.copy(alpha = 0.03f)
-                                        checked -> colors.primary
-                                        here.isNotEmpty() -> colors.surfaceContainerHighest
-                                        else -> colors.onSurface.copy(alpha = 0.08f)
+                                        checked -> colors.onSurface
+                                        here.isNotEmpty() -> colors.tertiary.copy(alpha = 0.15f)
+                                        enabled -> colors.surfaceContainerHigh.copy(alpha = 0.6f)
+                                        else -> colors.surfaceContainerHigh.copy(alpha = 0.25f)
                                     }
                                 Box(
                                     Modifier
@@ -214,7 +217,8 @@ internal fun MeetingWeek(
                                         Icon(
                                             painterResource(if (checked) ZoonkR.drawable.ic_check else ZoonkR.drawable.ic_mail),
                                             null,
-                                            tint = if (checked) colors.onPrimary else colors.onSurface,
+                                            Modifier.size(18.dp),
+                                            tint = if (checked) colors.surface else colors.onTertiaryContainer,
                                         )
                                     }
                                 }

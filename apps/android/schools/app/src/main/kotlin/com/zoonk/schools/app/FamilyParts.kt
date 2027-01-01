@@ -33,7 +33,7 @@ internal fun familyOnToday(
     questions = { FamilyQuestions(app, it, navigator::openTalk) },
     onAway = { navigator.open(ChildPage(it, away = true)) },
     onOpenChild = { navigator.open(ChildPage(it)) },
-    child = { child, asked -> AboutChild(app, child, asked, navigator, navigator::openTalk) },
+    child = { child, asked -> AboutChild(app, child, asked, navigator, navigator::openTalk, isOnToday = true) },
 )
 
 /** A question of the school's, answered in full inside its talk. */

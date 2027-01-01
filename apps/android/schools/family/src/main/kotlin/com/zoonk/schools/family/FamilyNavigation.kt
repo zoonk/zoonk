@@ -57,7 +57,11 @@ fun EntryProviderScope<NavKey>.familyEntries(
     val back: () -> Unit = { navigator.back() }
     entry<ChildPage> { page ->
         WithChild(app, page.childId, back) { child ->
-            ChildScreen(child, schoolOf(child), back) { AboutChild(app, child, asked = emptySet(), navigator, onOpenTalk, page.away) }
+            ChildScreen(
+                child,
+                schoolOf(child),
+                back,
+            ) { AboutChild(app, child, asked = emptySet(), navigator, onOpenTalk, away = page.away) }
         }
     }
     entry<ReportPage> { page ->
@@ -66,7 +70,6 @@ fun EntryProviderScope<NavKey>.familyEntries(
                 app,
                 UUID.fromString(child.id),
                 child,
-                schoolOf(child),
                 app.sound,
                 onOpenPaper = { navigator.open(ReportCardPage(child.id, it)) },
                 onBack = back,
@@ -101,6 +104,7 @@ fun AboutChild(
     asked: Set<String>,
     navigator: SchoolNavigator,
     onOpenTalk: (deliveryId: String) -> Unit,
+    isOnToday: Boolean = false,
     away: Boolean = false,
 ) {
     val id = UUID.fromString(child.id)
@@ -110,6 +114,7 @@ fun AboutChild(
         timeZone = schoolOf(child)?.timeZone ?: "UTC",
         away,
         asked,
+        isOnToday,
         viewModel(key = child.id) { ChildViewModel(app.family, id, createSavedStateHandle()) },
         FromChild(
             onOpenReport = { navigator.open(ReportPage(child.id)) },

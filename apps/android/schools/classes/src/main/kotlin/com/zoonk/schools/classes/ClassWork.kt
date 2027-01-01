@@ -1,5 +1,6 @@
 package com.zoonk.schools.classes
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -9,11 +10,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.ProgressMark
+import com.zoonk.android.ui.components.DoneMark
+import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.AssignmentKind
@@ -24,9 +28,8 @@ import com.zoonk.schools.navigation.PilePage
 import com.zoonk.schools.navigation.RoomPage
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.ui.CoverButton
-import com.zoonk.schools.ui.Door
-import com.zoonk.schools.ui.Doors
-import com.zoonk.schools.ui.FirstCards
+import com.zoonk.schools.ui.FirstRows
+import com.zoonk.schools.ui.KindPicture
 import com.zoonk.schools.ui.PageColumn
 import com.zoonk.schools.ui.PictureKind
 import com.zoonk.schools.ui.ResourcePage
@@ -41,7 +44,11 @@ import com.zoonk.schools.ui.showNearDay
 import com.zoonk.schools.ui.showPastDay
 import com.zoonk.schools.ui.showTestDays
 import kotlinx.datetime.toJavaLocalDate
+import java.time.LocalDate
 import com.zoonk.android.R as ZoonkR
+
+/** Of what doesn't wait for its teacher. */
+private const val MOST_OTHERS = 5
 
 @Composable
 internal fun ClassWork(
@@ -101,58 +108,85 @@ internal fun ClassWork(
                 )
                 return@PageColumn
             }
-            val ordered =
-                shown.sortedBy {
-                    when {
-                        it.toCheck > 0 -> 0
-                        it.allIn -> 2
-                        else -> 1
-                    }
-                }
+            val waiting = shown.filter { it.toCheck > 0 }
+            val today = read.today.toJavaLocalDate()
             key(current) {
-                Doors {
-                    FirstCards(ordered) { work ->
-                        val canRead = work.classSubjectId in gives && work.done < work.of
-                        val paper = canRead && work.way == SeeClassWorkOutputWorkInner.Way.PAPER
-                        val cards = canRead && work.way == SeeClassWorkOutputWorkInner.Way.CARDS
-                        val today = read.today.toJavaLocalDate()
-                        val due = work.dueOn?.toJavaLocalDate()
-                        val test = work.kind == AssignmentKind.TEST
-                        val given = work.givenOn.toJavaLocalDate()
-                        val past = if (test) R.string.school_class_was_on else R.string.school_class_due
-                        val line =
-                            when {
-                                paper -> stringResource(R.string.school_tests_read)
-                                cards -> stringResource(R.string.school_tests_ask_cards)
-                                work.toCheck > 0 -> stringResource(R.string.school_today_check_count, work.toCheck)
-                                due == null -> stringResource(R.string.school_class_given, showPastDay(given, today, currentLocale()))
-                                due < today -> stringResource(past, showPastDay(due, today, currentLocale()))
-                                test -> showTestDays(due, work.opensOn?.toJavaLocalDate(), today)
-                                else -> stringResource(R.string.school_class_by, showNearDay(due, today))
-                            }
-                        Door(
-                            work.title,
-                            work.kind.pictureKind(),
-                            line = line,
-                            picture = work.picture,
-                            done = work.allIn,
-                            mark = {
-                                ProgressMark(
-                                    work.done.toFloat() / work.of.coerceAtLeast(1),
-                                    contentDescription = stringResource(R.string.school_tests_did_it, work.done, work.of),
-                                )
-                            },
-                        ) {
-                            when {
-                                paper -> navigator.open(PilePage(work.id, work.title))
-                                cards -> navigator.open(RoomPage(page.classId, page.name, work.classSubjectId, work.id))
-                                work.kind == AssignmentKind.TEST -> web("tests/${work.id}")
-                                else -> web("given/${work.id}")
-                            }
+                // All that waits for its teacher, then the newest of the rest.
+                FirstRows(waiting + shown.filter { it.toCheck == 0L }, most = waiting.size + MOST_OTHERS) { work ->
+                    val canRead = work.classSubjectId in gives && work.done < work.of
+                    val paper = canRead && work.way == SeeClassWorkOutputWorkInner.Way.PAPER
+                    val cards = canRead && work.way == SeeClassWorkOutputWorkInner.Way.CARDS
+                    val line =
+                        when {
+                            paper -> stringResource(R.string.school_tests_read)
+                            cards -> stringResource(R.string.school_tests_ask_cards)
+                            work.toCheck > 0 -> stringResource(R.string.school_today_check_count, work.toCheck)
+                            else -> work.day(today)
+                        }
+                    GivenRow(work, line, isForTeacher = paper || cards || work.toCheck > 0) {
+                        when {
+                            paper -> navigator.open(PilePage(work.id, work.title))
+                            cards -> navigator.open(RoomPage(page.classId, page.name, work.classSubjectId, work.id))
+                            work.kind == AssignmentKind.TEST -> web("tests/${work.id}")
+                            else -> web("given/${work.id}")
                         }
                     }
                 }
             }
+        }
+    }
+}
+
+/** What a class was given: how many did it, or a check once it's over. */
+@Composable
+private fun GivenRow(
+    work: SeeClassWorkOutputWorkInner,
+    line: String,
+    /** It waits for its teacher, so it says so in ink. */
+    isForTeacher: Boolean,
+    onOpen: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    ListRow(
+        headline = { Text(work.title, color = if (work.allIn) colors.onSurfaceVariant else colors.onSurface) },
+        onClick = onOpen,
+        leading = { KindPicture(work.kind.pictureKind(), 44.dp, picture = work.picture) },
+        supporting = {
+            if (isForTeacher) {
+                Text(line, color = colors.onSurface, fontWeight = FontWeight.Medium)
+            } else {
+                Text(line)
+            }
+        },
+        meta = {
+            if (work.allIn) DoneMark() else Text(stringResource(R.string.school_today_attendance_taken, work.done, work.of))
+        },
+    )
+}
+
+/** What the day is: the one it's due by, was due or, where nobody set one, was given. */
+@Composable
+private fun SeeClassWorkOutputWorkInner.day(today: LocalDate): String {
+    val due = dueOn?.toJavaLocalDate()
+    val test = kind == AssignmentKind.TEST
+    return when {
+        due == null -> {
+            stringResource(R.string.school_class_given, showPastDay(givenOn.toJavaLocalDate(), today, currentLocale()))
+        }
+
+        due < today -> {
+            stringResource(
+                if (test) R.string.school_class_was_on else R.string.school_class_due,
+                showPastDay(due, today, currentLocale()),
+            )
+        }
+
+        test -> {
+            showTestDays(due, opensOn?.toJavaLocalDate(), today)
+        }
+
+        else -> {
+            stringResource(R.string.school_class_by, showNearDay(due, today))
         }
     }
 }

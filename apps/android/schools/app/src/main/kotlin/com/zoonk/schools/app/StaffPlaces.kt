@@ -1,26 +1,36 @@
 package com.zoonk.schools.app
 
 import android.net.Uri
+import androidx.annotation.StringRes
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.data.LoadState
@@ -28,12 +38,16 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.TitledSheet
+import com.zoonk.android.ui.components.keyboardRing
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.TabRootScaffold
+import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.schools.R
+import com.zoonk.schools.api.models.ListPeopleInput
 import com.zoonk.schools.api.models.SchoolAreaAction
 import com.zoonk.schools.api.models.WhoAmIOutputSchoolsInner
 import com.zoonk.schools.classes.AllClassesPage
@@ -45,6 +59,7 @@ import com.zoonk.schools.ui.ClassCircle
 import com.zoonk.schools.ui.CoverButton
 import com.zoonk.schools.ui.Door
 import com.zoonk.schools.ui.Doors
+import com.zoonk.schools.ui.FaceStack
 import com.zoonk.schools.ui.FoundStudent
 import com.zoonk.schools.ui.LocalPeopleHere
 import com.zoonk.schools.ui.MOST_SEARCH_LETTERS
@@ -52,6 +67,7 @@ import com.zoonk.schools.ui.PageColumn
 import com.zoonk.schools.ui.PersonFace
 import com.zoonk.schools.ui.PictureKind
 import com.zoonk.schools.ui.SchoolCover
+import com.zoonk.schools.ui.SchoolPerson
 import com.zoonk.schools.ui.SubjectPicture
 import com.zoonk.schools.ui.ThingHead
 import com.zoonk.schools.ui.findStudents
@@ -226,9 +242,7 @@ internal fun SchoolIndex(
                 }, leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_add) }) { Text(stringResource(R.string.school_place_add)) }
             }
         })
-        OutlinedButton({ finding = true }, Modifier.fillMaxWidth(), leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_search) }) {
-            Text(stringResource(R.string.school_place_find))
-        }
+        FindField(stringResource(R.string.school_place_find)) { finding = true }
         Doors {
             if ("classes" in school.areas) {
                 Door(
@@ -247,10 +261,60 @@ internal fun SchoolIndex(
                         },
                 ) { navigator.open(AllClassesPage) }
             }
-            Door(stringResource(R.string.school_place_students), PictureKind.LoginCard) { web("people/students") }
-            if (school.keepsRecords) Door(stringResource(R.string.school_place_families), PictureKind.Home) { web("people/families") }
-            Door(stringResource(R.string.school_place_staff), PictureKind.Helpers) { web("people/staff") }
+            PeopleDoor(app, school.id, ListPeopleInput.Kind.STUDENTS, R.string.school_place_students) { web("people/students") }
+            if (school.keepsRecords) {
+                PeopleDoor(app, school.id, ListPeopleInput.Kind.FAMILIES, R.string.school_place_families) { web("people/families") }
+            }
+            PeopleDoor(app, school.id, ListPeopleInput.Kind.STAFF, R.string.school_place_staff) { web("people/staff") }
         }
+    }
+}
+
+/** The first three of a school's students, families or staff, and how many they are. */
+@Composable
+private fun PeopleDoor(
+    app: SchoolsContainer,
+    schoolId: String,
+    kind: ListPeopleInput.Kind,
+    @StringRes title: Int,
+    onOpen: () -> Unit,
+) {
+    val read by remember(schoolId, kind) { app.classes.everybody(schoolId, kind) }.collectShown()
+    val everybody = read.value
+    val count =
+        everybody?.counts?.let {
+            when (kind) {
+                ListPeopleInput.Kind.STUDENTS -> it.students
+                ListPeopleInput.Kind.FAMILIES -> it.families
+                else -> it.staff
+            }
+        }
+    val faces = everybody?.people.orEmpty().map { SchoolPerson(it.id, it.name) }
+    Door(stringResource(title), line = count?.toString().orEmpty(), art = { FaceStack(faces, it) }, onClick = onOpen)
+}
+
+/** Looks like the field it opens. */
+@Composable
+private fun FindField(
+    words: String,
+    onOpen: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(ZoonkRadius.xl)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .keyboardRing(shape)
+            .clip(shape)
+            .border(1.dp, colors.outlineVariant, shape)
+            .clickable(role = Role.Button, onClick = onOpen)
+            .padding(horizontal = 14.dp),
+        Arrangement.spacedBy(12.dp),
+        Alignment.CenterVertically,
+    ) {
+        MarkIcon(ZoonkR.drawable.ic_search, size = 20.dp, tint = colors.onSurfaceVariant)
+        Text(words, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
     }
 }
 

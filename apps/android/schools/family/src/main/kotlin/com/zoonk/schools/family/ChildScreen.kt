@@ -125,6 +125,8 @@ internal fun ChildParts(
     away: Boolean,
     /** The questions the page asks already, over all this. */
     asked: Set<String>,
+    /** A family's Today has its own button to say they're away. */
+    isOnToday: Boolean,
     model: ChildViewModel,
     from: FromChild,
 ) {
@@ -148,7 +150,7 @@ internal fun ChildParts(
         }
     SaidAway(child, model)
     Doors {
-        if (nextClassDay != null) {
+        if (nextClassDay != null && !isOnToday) {
             Door(stringResource(R.string.school_family_name_away, child.name), PictureKind.Sick) {
                 model.forgetProblem()
                 isSayingAway = true
