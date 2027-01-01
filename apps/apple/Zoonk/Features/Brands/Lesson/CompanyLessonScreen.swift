@@ -118,9 +118,9 @@ private struct CompanyLessonPlayer: View {
       } label: {
         Label {
           Text(
-            "Whole lesson", tableName: "Brands",
+            "See the whole lesson", tableName: "Brands",
             comment:
-              "The button at the top of a company's lesson, which shows every screen of it on one page."
+              "A small button at the top of a company's lesson, which opens all its screens on one page."
           )
         } icon: {
           Image(systemName: "scroll")

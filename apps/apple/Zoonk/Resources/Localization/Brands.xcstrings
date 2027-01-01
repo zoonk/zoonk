@@ -202,9 +202,6 @@
     "What you’ll do" : {
       "comment" : "Job responsibilities."
     },
-    "Whole lesson" : {
-      "comment" : "The button at the top of a company's lesson, which shows every screen of it on one page."
-    },
     "About the company" : {
       "comment" : "What the company says about itself at the end of a job listing."
     },
@@ -259,6 +256,9 @@
     },
     "Start again" : {
       "comment" : "The button of a course someone finished, which plays it from its first lesson."
+    },
+    "See the whole lesson" : {
+      "comment" : "A small button at the top of a company's lesson, which opens all its screens on one page."
     }
   },
   "version" : "1.0"
