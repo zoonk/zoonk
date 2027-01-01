@@ -499,7 +499,7 @@ export async function writeCompany(
   const startsOn = writer.day(Math.max(...people.map(({ firstDay }) => firstDay)));
 
   await (pays === "contract"
-    ? writeContract({ now, organizationId, startsOn })
+    ? writeContract({ now, organizationId, startsOn, timeZone: company.timeZone })
     : db
         .insert(tables.subscriptions)
         .values({
