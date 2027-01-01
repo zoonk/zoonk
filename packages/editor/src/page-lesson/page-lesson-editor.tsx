@@ -188,25 +188,23 @@ function Bar({
 /** What finds the lesson on the page: its name, and its cover beside it. */
 function Heading({
   disabled,
-  hasCover,
   maker: {
-    cover: { isPicking, offered, picture, setIsPicking },
+    cover: { hasCover, isPicking, offered, picture, setIsPicking },
     publish: { isAsked, problems },
     written: { draft, edit, theirsAt },
   },
 }: {
   disabled: boolean;
-  hasCover: boolean;
   maker: MakerState;
 }) {
   const tell = useTell({ asked: isAsked, problems, screenId: null });
   const problemId = useId();
-  const { cover } = draft;
+  const { cover, screens } = draft;
   const problem = tell("cover");
 
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pt-1 sm:gap-x-4">
-      {hasCover && (
+      {hasCover && screens.length > 0 && (
         <CoverField
           cover={cover}
           disabled={disabled}
@@ -257,9 +255,7 @@ function Maker({ onTry, started, ...props }: MakerProps & { started: KeptDraft }
   const { files, place, publish, screen, takeHere, written } = maker;
   const { draft } = written;
   const { screens } = draft;
-  const { canEdit, course, isTranslation } = props.lesson;
-  // A course has one cover, which its own screen picks.
-  const hasCover = screens.length > 0 && !isTranslation && !course?.isSeries;
+  const { canEdit } = props.lesson;
   const { isAsked, problems, publishing } = publish;
   const tell = useTell({ asked: isAsked, problems, screenId: null });
   const goOn = () => place.go(screens[place.index + 1]?.id ?? END);
@@ -267,7 +263,7 @@ function Maker({ onTry, started, ...props }: MakerProps & { started: KeptDraft }
   return (
     <>
       <div className="flex flex-col gap-4 sm:gap-5" ref={box}>
-        <Heading disabled={!canEdit} hasCover={hasCover} maker={maker} />
+        <Heading disabled={!canEdit} maker={maker} />
         <fieldset className="contents" disabled={!canEdit || publishing}>
           {screens.length > 0 && <Strip maker={maker} numbers={props.lesson.numbers} />}
           {tell("screens") && <FieldError>{tell("screens")}</FieldError>}

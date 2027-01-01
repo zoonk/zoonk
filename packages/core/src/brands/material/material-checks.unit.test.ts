@@ -78,6 +78,29 @@ function screenOf(blocks: CodeBlock[], text = "Run it."): DraftScreen {
   };
 }
 
+const table = (cells: string[]): CodeBlock => ({
+  header: ["Plan", "Invoices a day"],
+  id: "2",
+  rows: [{ cells, id: "0" }],
+  type: "table",
+});
+
+const guess = (reveal: string): DraftScreen => ({
+  id: crypto.randomUUID(),
+  options: [
+    { id: "0", isCorrect: false, text: "`undefined`" },
+    { id: "1", isCorrect: true, text: "`401`" },
+  ],
+  question: "Your key is `mw_old`, and it expired. What prints?",
+  reveal,
+  type: "try",
+});
+
+const listUnsaid = (...blocks: CodeBlock[]) =>
+  listLeftOut({ material, screens: blocks.map((block) => screenOf([block])) })
+    .filter(({ reason }) => reason === "unsaid")
+    .map(({ block }) => material.blocks.find(({ number }) => number === block)?.code);
+
 const madeUpIn = (screen: DraftScreen) =>
   findMadeUp({ material, screens: [screen] }).map(({ text }) => text);
 
@@ -108,13 +131,6 @@ describe("a lesson of code held against its page", () => {
   });
 
   it("passes a table of the page's, whole or some of its rows, and finds a changed cell", () => {
-    const table = (cells: string[]): CodeBlock => ({
-      header: ["Plan", "Invoices a day"],
-      id: "2",
-      rows: [{ cells, id: "0" }],
-      type: "table",
-    });
-
     expect(madeUpIn(screenOf([table(["Team", "500"])]))).toStrictEqual([]);
     expect(madeUpIn(screenOf([table(["Team", "5000"])]))).toHaveLength(1);
   });
@@ -133,31 +149,16 @@ describe("a lesson of code held against its page", () => {
   });
 
   it("lets a guess suppose something, and explains it only with what the page says", () => {
-    const guess = (reveal: string): DraftScreen => ({
-      id: crypto.randomUUID(),
-      options: [
-        { id: "0", isCorrect: false, text: "`undefined`" },
-        { id: "1", isCorrect: true, text: "`401`" },
-      ],
-      question: "Your key is `mw_old`, and it expired. What prints?",
-      reveal,
-      type: "try",
-    });
-
     expect(madeUpIn(guess("An expired key prints `401`."))).toStrictEqual([]);
     expect(madeUpIn(guess("An expired key prints `403`."))).toStrictEqual(["403"]);
   });
 
   it("names the file as the page leaves it and the command that runs it, until both are there", () => {
-    const listUnsaid = (...blocks: CodeBlock[]) =>
-      listLeftOut({ material, screens: blocks.map((block) => screenOf([block])) })
-        .filter(({ reason }) => reason === "unsaid")
-        .map(({ block }) => material.blocks.find(({ number }) => number === block)?.code);
-
     expect(listUnsaid(file(FIRST))).toStrictEqual([WHOLE, "npx tsx src/send.ts"]);
 
     // The rest of the file on a screen of its own is as good as all of it on one.
     const rest = WHOLE.split("\n").slice(3).join("\n");
+
     expect(listUnsaid(file(FIRST), file(rest), run("sent"))).toStrictEqual([]);
   });
 });

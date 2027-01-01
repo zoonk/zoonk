@@ -11,6 +11,8 @@ type OutlineLesson = {
 
 export type Outline = {
   chapters: { lessons: OutlineLesson[]; title: string }[];
+  /** A thin icon's name. */
+  icon: string;
   leftOut: { title: string; why: string }[];
   line: string;
   title: string;
@@ -119,6 +121,7 @@ export function toOutline({
 
   return {
     chapters: toChapters(suggested, lessons),
+    icon: suggested.icon,
     leftOut: [...leftOut].flatMap(([page, why]) =>
       kept.has(page) || !pages[page] ? [] : [{ title: pages[page].title, why }],
     ),

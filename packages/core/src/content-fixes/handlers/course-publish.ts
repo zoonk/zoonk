@@ -74,7 +74,8 @@ function publishHandler<Operation extends Op>(op: Operation, rules?: string) {
           .update(tables.academyCourses)
           .set({
             // It's news from the day people can open it, not from the day its team began it.
-            ...(op === "publish" && position === undefined && { createdAt: new Date() }),
+            ...(op === "publish" &&
+              position === undefined && { createdAt: new Date(), hiddenAt: null }),
             position: op === "publish" ? next : null,
           })
           .where(eq(tables.academyCourses.courseId, id))

@@ -20,6 +20,7 @@ import { newRowIds } from "../../content-fixes/handlers/new-row-ids";
 import { getAvailableCourseSlug } from "../../library/_utils/available-course-slug";
 import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import { loadDocumentPages } from "../documents/load-document-pages";
+import { COVER_ICONS } from "../lessons/cover-icons";
 import { mapPages } from "../material/map-pages";
 import { type Outline, toOutline } from "../material/to-outline";
 import { type Failure, fail, getAsk, readNames, toAnalytics } from "./_utils/ask-place";
@@ -73,6 +74,7 @@ export async function suggestAskedCourse({
       analytics: toAnalytics(ask, holdId),
       assertUsable: assertHasLessons,
       company,
+      icons: COVER_ICONS,
       index: picked
         .flatMap(({ index }) => index?.text ?? [])
         .join("\n\n")
@@ -104,7 +106,7 @@ const isSaying = (line: string, title: string) => normalizeString(line) !== norm
  */
 export async function saveAskedCourse({
   askId,
-  outline: { chapters, leftOut, line, title: suggested },
+  outline: { chapters, icon, leftOut, line, title: suggested },
 }: {
   askId: string;
   outline: Outline;
@@ -179,7 +181,7 @@ export async function saveAskedCourse({
 
     await tx
       .insert(tables.academyCourses)
-      .values({ courseId: askId, kind: "howTo", language, position: null, productId });
+      .values({ courseId: askId, icon, kind: "howTo", language, position: null, productId });
 
     const placed = rows.flatMap((chapter) => chapter.lessons);
 

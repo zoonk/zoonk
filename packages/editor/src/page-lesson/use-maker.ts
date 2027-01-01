@@ -38,7 +38,9 @@ export function useMaker({
 }: Pick<MakerProps, "lesson" | "onPublished" | "opensAtMissing" | "takeFiles"> & {
   started: KeptDraft;
 }) {
-  const { canEdit, id } = lesson;
+  const { canEdit, course, id, isTranslation } = lesson;
+  // A course has one cover, which its own screen picks, and a translation stands under its original's.
+  const hasCover = !isTranslation && !course?.isSeries;
 
   const pictures = usePictures({
     onAdded: (at, pictureId) => written.update((now) => putPicture(now, { pictureId, place: at })),
@@ -54,6 +56,7 @@ export function useMaker({
   const [isPicking, setIsPicking] = useState(false);
 
   const publish = useDraftPublish({
+    hasCover,
     id,
     onMissing: ({ field, screenId }) => {
       if (field === "cover") {
@@ -99,7 +102,7 @@ export function useMaker({
       go(added.id);
     },
     after,
-    cover: { ...usePhotoCover({ canEdit, pictures, written }), isPicking, setIsPicking },
+    cover: { ...usePhotoCover({ canEdit, pictures, written }), hasCover, isPicking, setIsPicking },
     files,
     moves: useScreenMoves({ place, written }),
     pictures,

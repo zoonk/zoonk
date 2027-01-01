@@ -6,6 +6,7 @@ import {
   type SuggestedCourse,
   suggestCompanyLessons,
 } from "@zoonk/ai/tasks/brands/suggest-company-lessons";
+import { COVER_ICONS } from "@zoonk/core/brands/lessons/cover-icons";
 import { mapPages } from "@zoonk/core/brands/material/map-pages";
 import { type CourseCaseInput, type CourseExpected, TEST_CASES } from "./test-cases";
 
@@ -16,7 +17,7 @@ const generate = ({
   pages,
   ...input
 }: CourseCaseInput & { model: string; reasoning?: Reasoning; useFallback?: boolean }) =>
-  suggestCompanyLessons({ ...input, pages: mapPages(pages) });
+  suggestCompanyLessons({ ...input, icons: COVER_ICONS, pages: mapPages(pages) });
 
 const checkCourse: TaskCodeChecks<CourseExpected> = ({ output, testCase }) => {
   const course = JSON.parse(output) as SuggestedCourse;

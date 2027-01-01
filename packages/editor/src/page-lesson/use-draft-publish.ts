@@ -13,11 +13,14 @@ import { type WrittenDraft } from "./use-saved-draft";
 export type Published = { isNew: boolean; lessonId: string };
 
 export function useDraftPublish({
+  hasCover,
   id,
   onMissing,
   onPublished,
   written: { draft, flush },
 }: {
+  /** It stands on the page by itself, under a cover of its own. */
+  hasCover: boolean;
   id: string;
   onMissing: (problem: DraftProblem) => void;
   onPublished: (published: Published) => void;
@@ -27,7 +30,7 @@ export function useDraftPublish({
   const actions = usePageLessonActions();
   const { publish, publishing } = usePublish(actions);
   const [isAsked, setIsAsked] = useState(false);
-  const problems = findDraftProblems(draft);
+  const problems = findDraftProblems(draft, { hasCover });
 
   /** Goes to the first thing it lacks and says what. False when it lacks nothing. */
   function askMissing(): boolean {
