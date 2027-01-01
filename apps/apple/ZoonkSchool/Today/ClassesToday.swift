@@ -15,6 +15,15 @@ extension Resource<SchoolToday> {
   }
 }
 
+extension SchoolToday {
+  fileprivate var isToday: Bool { day == today }
+
+  /// Away today, and nobody knows why.
+  fileprivate var unexplainedToday: Int {
+    isToday ? classes.reduce(0) { $0 + $1.unexplained } : 0
+  }
+}
+
 extension ClassDay {
   /// What its circle says, for whoever runs the school: late to be taken, or taken with nobody
   /// unexplained.
@@ -29,6 +38,7 @@ extension ClassDay {
 struct LeaderDay: View {
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolRouter.self) private var router
+  @Environment(Alarms.self) private var alarms
 
   let read: Resource<SchoolToday>
   let school: SchoolHere
@@ -43,13 +53,16 @@ struct LeaderDay: View {
     case .loaded(let day):
       let things = OwnDay(own, isOffline: read.lastReadFailed, dependencies)
       Section {
-        SchoolShelf(
-          things: things.things(.init(things, router, questions, openURL)),
-          openAll: { router.open(WaitingPage()) }
-        ) {
-          LeaderCover(day: day, school: school)
+        let waiting = things.things(.init(things, router, questions, openURL))
+        let openAll = { router.open(WaitingPage()) }
+        if !alarms.hasAny(at: school.id) || day.unexplainedToday > 0 {
+          SchoolShelf(things: waiting, openAll: openAll) { LeaderCover(day: day, school: school) }
+            .listBlock()
+        } else if !waiting.isEmpty {
+          // With a child missing since another day nobody is told that all is well: the bar over the
+          // page is what there is to say.
+          SchoolShelf(things: waiting, openAll: openAll) { EmptyView() }.listBlock()
         }
-        .listBlock()
       }
       ClassCircles(day: day, mayTake: school.areas["attendance"] == .change)
     case .failed(.notFound), .empty: EmptyView()
@@ -62,18 +75,16 @@ struct LeaderDay: View {
 
 /// The children nobody explained first. With none, a good day says so and asks for nothing.
 private struct LeaderCover: View {
-  @Environment(Alarms.self) private var alarms
-
   let day: SchoolToday
   let school: SchoolHere
 
-  private var isToday: Bool { day.day == day.today }
+  private var isToday: Bool { day.isToday }
 
   var body: some View {
-    let away = isToday ? day.classes.filter { $0.unexplained > 0 } : []
-    let count = away.reduce(0) { $0 + $1.unexplained }
+    let count = day.unexplainedToday
 
     if count > 0 {
+      let away = day.classes.filter { $0.unexplained > 0 }
       SchoolCover(
         art(away, count: count),
         title: String(
@@ -88,8 +99,7 @@ private struct LeaderCover: View {
         )
         .buttonStyle(.mainAction)
       }
-    } else if !alarms.hasAny(at: school.id) {
-      // With a child missing since another day, the bar over the page is what there is to say.
+    } else {
       SchoolCover(.kind(.nothing), title: calm, line: hereAndAway, ground: .next)
     }
   }

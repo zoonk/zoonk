@@ -20,6 +20,7 @@ struct ZoonkSchoolApp: App {
         .environment(dependencies)
         .environment(dependencies.sessions)
         .environment(dependencies.waiting)
+        .environment(dependencies.alarms)
         .zoonkStyles()
     }
     .backgroundTask(.urlSession(SignalWake.identifier)) {

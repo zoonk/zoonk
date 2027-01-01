@@ -293,6 +293,65 @@ struct ZoonkSchoolUITests {
     look("find-a-family")
   }
 
+  @Test func aMissingChildIsOverEveryPageAndEveryTask() throws {
+    let omar: [String: Any] = [
+      "absenceId": "missing", "className": "7B", "isTaken": false, "name": "Omar Saleh",
+      "personId": "omar",
+    ]
+    try start(
+      as: "teacher",
+      with: [
+        [
+          "operation": "seeAlarms",
+          "body": [
+            "data": ["alarms": [omar], "only": NSNull(), "revision": "1", "waiting": 0]
+              as [String: Any]
+          ],
+        ]
+      ])
+    defer { app.terminate() }
+    let asks = app.staticTexts["Where is Omar Saleh (7B)?"].firstMatch
+    try #require(asks.waitForExistence(timeout: 30))
+
+    app.tabBars.buttons["Messages"].tap()
+    #expect(asks.isHittable)
+    app.tabBars.buttons["Today"].tap()
+    try press("Take attendance")
+    try #require(app.buttons["Done"].firstMatch.waitForExistence(timeout: 10))
+    try waitUntil("the missing child over attendance") { asks.isHittable }
+    look("alarm-over-attendance")
+  }
+
+  @Test func hoursOfferedToFamiliesAreSentOnce() throws {
+    try start(
+      as: "teacher",
+      with: [
+        ["operation": "listMyMeetings", "body": ["data": [Any]()]],
+        [
+          "operation": "offerMeetings", "seconds": 6,
+          "body": ["data": ["asked": 1, "times": 1]],
+        ],
+      ])
+    defer { app.terminate() }
+    try #require(app.tabBars.buttons["Messages"].waitForExistence(timeout: 30))
+    app.tabBars.buttons["Messages"].tap()
+    try press("Meetings")
+    let hour = app.buttons.matching(
+      NSPredicate(format: "label ENDSWITH %@ AND enabled == true", "7:00 PM")
+    ).firstMatch
+    try #require(hour.waitForExistence(timeout: 10))
+    hour.tap()
+    try pick("Offer 1 ")
+    try press("Send to 6A")
+    try waitUntil("a sheet that stays while it sends") { !app.buttons["Close"].isEnabled }
+    look("offer-sending")
+
+    try waitUntil("the sheet to go") { !app.buttons["Close"].exists }
+    #expect(app.staticTexts["Families can pick a time now"].waitForExistence(timeout: 10))
+    let offer = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Offer 1 "))
+    #expect(!offer.firstMatch.exists)
+  }
+
   @Test func aStudentPlaysTheirClassLessonToItsEnd() throws {
     try start(as: "lesson")
     defer { app.terminate() }

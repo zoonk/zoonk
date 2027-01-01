@@ -1976,6 +1976,7 @@
           ],
           "yearIsClosed": false,
           "hasLessons": true,
+          "learnsToWrite": false,
           "hasFamilies": true,
           "attendance": { "day": "2026-12-24", "slot": 1, "taken": { "here": 25, "of": 26 } },
           "taught": [

@@ -5,19 +5,27 @@ import ZoonkSchoolsAPI
 typealias SchoolAlarms = ZoonkSchoolsAPI.Components.Schemas.SeeAlarmsOutput
 typealias MissingChild = SchoolAlarms.AlarmsPayloadPayload
 
-/// The children nobody can find, at every school somebody answers for. Nothing is kept from one
-/// opening to the next: who's missing is only ever the school's own answer.
+/// The children nobody can find, at every school somebody answers for. The last answer stays while the
+/// line is gone, since that finds no child, and goes with the school or the session it was for.
 @MainActor
 @Observable
 final class Alarms {
-  /// The last answer stays when one doesn't come: a lost line finds no child.
-  private var bySchool: [String: SchoolAlarms] = [:]
+  private let reads: SchoolReads<String, SchoolAlarms>
+  private let cache: SchoolCache
   private var schools: [String] = []
+
+  init(client: SchoolsClient, cache: SchoolCache) {
+    self.cache = cache
+    reads = SchoolReads(client, cache, domains: []) {
+      try await $0.seeAlarms(body: .json(.init(schoolId: $1))).ok.body.json.data
+    }
+  }
 
   /// By school, in the order of their menu.
   var all: [SchoolAlarm] {
     schools.compactMap { id in
-      bySchool[id].flatMap { $0.alarms.isEmpty ? nil : SchoolAlarm(id: id, missing: $0.alarms) }
+      let missing = reads[id].value?.alarms ?? []
+      return missing.isEmpty ? nil : SchoolAlarm(id: id, missing: missing)
     }
   }
 
@@ -26,45 +34,40 @@ final class Alarms {
   var isRinging: Bool { all.contains { $0.missing.contains { !$0.isTaken } } }
 
   /// Asks again and again while the app is open, as often as the web does.
-  func watch(_ schools: [String], client: SchoolsClient, cache: SchoolCache) async {
+  func watch(_ schools: [String]) async {
     self.schools = schools
 
     repeat {
       await withTaskGroup { group in
-        for id in schools { group.addTask { await self.look(at: id, client, cache) } }
+        for id in schools { group.addTask { await self.look(at: id) } }
       }
     } while (try? await Task.sleep(for: .seconds(15))) != nil
   }
 
-  private func look(at id: String, _ client: SchoolsClient, _ cache: SchoolCache) async {
-    guard let session = cache.session.authenticatedSession,
-      let now = try? await client.ask(
-        session, { try await $0.seeAlarms(body: .json(.init(schoolId: id))).ok.body.json.data }),
-      !Task.isCancelled
-    else { return }
-
-    let before = bySchool[id]
-    if now != before { bySchool[id] = now }
+  private func look(at id: String) async {
+    let read = reads[id]
+    let before = read.value?.revision
+    await read.refresh()
     // A family answered or somebody called one: what's open about them is read again.
-    if let before, before.revision != now.revision { cache.invalidate([.today, .attendance]) }
+    if let before, let now = read.value?.revision, now != before {
+      cache.invalidate([.today, .attendance])
+    }
   }
 }
 
 /// Keeps who's missing known for whoever the page is for, and rings until somebody takes it.
 struct WatchesAlarms: ViewModifier {
-  @Environment(SchoolDependencies.self) private var dependencies
+  @Environment(Alarms.self) private var alarms
   @Environment(\.scenePhase) private var scenePhase
   @State private var ring = AlarmRing()
 
-  let alarms: Alarms
   let who: SchoolPerson
 
   func body(content: Content) -> some View {
     content
       .task(id: Watched(schools: who.answeredSchools.map(\.id), isOpen: scenePhase == .active)) {
         guard scenePhase == .active else { return }
-        await alarms.watch(
-          who.answeredSchools.map(\.id), client: dependencies.client, cache: dependencies.cache)
+        await alarms.watch(who.answeredSchools.map(\.id))
       }
       .task(id: alarms.isRinging && scenePhase == .active) {
         guard alarms.isRinging, scenePhase == .active else { return }
