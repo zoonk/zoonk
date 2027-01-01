@@ -1,4 +1,4 @@
-import { useDayWords } from "@/components/given/day";
+import { usePlainDate } from "@/components/given/day";
 import { useLanguageInSentence } from "@/components/given/given-title";
 import { type seeCourse } from "@zoonk/core/teams/lessons/see-course";
 import {
@@ -24,7 +24,7 @@ export function CourseFacts({
   today,
 }: Pick<SeenCourse, "doneOn" | "excuse" | "language" | "today">) {
   const t = useExtracted();
-  const words = useDayWords(today);
+  const toDate = usePlainDate(today);
   const locale = useAppLocale();
   const nameOf = useLanguageInSentence();
 
@@ -32,7 +32,7 @@ export function CourseFacts({
     return t({
       description: "Under a course's title. {day} is when somebody finished it, such as Jan 5.",
       message: "Finished {day}",
-      values: { day: words(doneOn) },
+      values: { day: toDate(doneOn, "row") },
     });
   }
 
@@ -40,7 +40,7 @@ export function CourseFacts({
     return t({
       description: "Beside somebody who doesn't need a training for now. {day} is a date.",
       message: "Excused until {day}",
-      values: { day: words(new Date(excuse.until), "sentence") },
+      values: { day: toDate(new Date(excuse.until)) },
     });
   }
 

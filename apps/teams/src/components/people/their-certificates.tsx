@@ -1,4 +1,4 @@
-import { useDayWords } from "@/components/given/day";
+import { usePlainDate } from "@/components/given/day";
 import { CertificateRow } from "@/components/results/certificate-row";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
@@ -7,7 +7,7 @@ import { type SeenPerson } from "./their-work";
 
 function useCertificateWords(today: Date) {
   const t = useExtracted();
-  const words = useDayWords(today);
+  const toDate = usePlainDate(today);
 
   return ({ isFromBefore, validUntil }: SeenPerson["certificates"][number]) => ({
     day:
@@ -15,7 +15,7 @@ function useCertificateWords(today: Date) {
       t({
         description: "At the end of a certificate's row. {day} is a date.",
         message: "until {day}",
-        values: { day: words(validUntil) },
+        values: { day: toDate(validUntil, "row") },
       }),
     note: isFromBefore
       ? t({

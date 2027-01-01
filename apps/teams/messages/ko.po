@@ -1095,11 +1095,11 @@ msgctxt "zSyU9Z"
 msgid "{count, plural, one {# month after they start} other {# months after they start}}"
 msgstr "{count, plural, other {시작 #개월 후}}"
 
-#. When a course is for. {day} is a date, such as Jan 8, or a weekday.
+#. When a course is for. {day} is a weekday such as “Friday” or a date such as “January 15”.
 #: src/components/approve/for-whom.tsx
-msgctxt "jQX32w"
-msgid "by {day}"
-msgstr "{day}까지"
+msgctxt "RhGSRJ"
+msgid "{isToday, select, yes {for today} other {by {day}}}"
+msgstr "{isToday, select, yes {오늘까지} other {{day}까지}}"
 
 #. When a course is for, counted from each person's first day at work.
 #: src/components/approve/for-whom.tsx
@@ -1548,9 +1548,9 @@ msgstr "카드 추가"
 
 #. A message from whoever runs training to the company's owner, already written and theirs to change. {name} is the owner. {price} is for everybody for a month.
 #: src/components/billing/start-paying.tsx
-msgctxt "Xh3Y_-"
-msgid "Hi {name}. I’d like to bring the team in. With me that’s {count, plural, one {# person} other {# people}}: {price} a month, plus new lessons and practice."
-msgstr "안녕하세요, {name}님. 우리 팀도 함께 이용하면 좋겠어요. 저까지 {count, plural, other {#명}}이고, 요금은 월 {price}에 새 레슨과 연습 비용이 추가돼요."
+msgctxt "Kx5Kd-"
+msgid "Hi {name}. I’d like to bring the team in. With me that’s {count, plural, one {# person} other {# people}}: {price} a month. New lessons and practice cost extra."
+msgstr "안녕하세요, {name}님. 우리 팀도 함께 쓰면 좋겠어요. 저까지 {count, plural, other {#명}}이고, 한 달에 {price}예요. 새 레슨과 연습을 만드는 비용은 별도예요."
 
 #: src/components/billing/start-paying.tsx
 msgctxt "Bts1JN"
@@ -1590,9 +1590,9 @@ msgstr "{from} ~ {to}"
 
 #. Before a small company sends a link to its group chat. {count} counts whoever reads it too, and {price} is for all of them for a month.
 #: src/components/billing/use-price.ts
-msgctxt "XMarxk"
-msgid "{count, plural, one {# person} other {# people}}, counting you: {price} a month, plus new lessons and practice."
-msgstr "{count, plural, other {본인 포함 #명}}: 월 {price}, 새 레슨과 연습은 별도예요."
+msgctxt "gbJ97U"
+msgid "{count, plural, one {# person} other {# people}}, counting you: {price} a month. New lessons and practice cost extra."
+msgstr "나를 포함해 {count, plural, other {#명}}, 한 달에 {price}예요. 새 레슨과 연습을 만드는 비용은 별도예요."
 
 #. On a company's Plan and bills page, for somebody who works there and isn't its owner. The names of whoever to ask are under it.
 #: src/components/billing/who-sees-bills.tsx
@@ -2414,6 +2414,12 @@ msgctxt "jRo-mJ"
 msgid "Keep the lesson"
 msgstr "레슨 유지"
 
+#. A button. A document says something else now, and the course goes on with what it said before.
+#: src/components/courses/draft/settle-point.tsx
+msgctxt "xveQAM"
+msgid "Keep the old rule"
+msgstr "이전 규정 유지하기"
+
 #. A button. Something a document says stays out of a course, on purpose.
 #. A choice for a training on a list: it isn't added.
 #: src/components/courses/draft/settle-point.tsx
@@ -2431,6 +2437,18 @@ msgstr "제외하기"
 msgctxt "8owE4V"
 msgid "Add it"
 msgstr "추가하기"
+
+#. A button. Has a lesson written again with what its document says now.
+#: src/components/courses/draft/settle-point.tsx
+msgctxt "-JBw-b"
+msgid "Change it"
+msgstr "바꾸기"
+
+#. A button. Has a lesson written again with what its document says now. {title} is the lesson.
+#: src/components/courses/draft/settle-point.tsx
+msgctxt "gipTS-"
+msgid "Change “{title}”"
+msgstr "“{title}” 변경"
 
 #. A button. Has a lesson written again with something the document says. {title} is the lesson.
 #: src/components/courses/draft/settle-point.tsx
@@ -2678,7 +2696,7 @@ msgctxt "khicIo"
 msgid "Remind {count, plural, one {# person} other {# people}}"
 msgstr "{count, plural, other {#명에게 알림 보내기}}"
 
-#. A message was written outside people's work hours. {when} is a weekday with a time, such as “Monday at 9:00 AM”, with no preposition.
+#. A message was written outside people's work hours. {when} is “Monday at 9:00 AM” or “today at 9:00 AM”, with any word your language needs before a day.
 #: src/components/courses/going/remind.tsx
 msgctxt "tNZ9qN"
 msgid "It leaves {when}"
@@ -3825,13 +3843,12 @@ msgctxt "dVwB3J"
 msgid "{done, number} of {total, number}"
 msgstr "{done, number}/{total, number}"
 
-#. The day something is for, over its title. {day} is a weekday, such as Friday, or a date, such as January 15.
+#. The day something is for, over its title. {day} is a weekday such as “Friday” or a date such as “January 15”.
 #: src/components/given/given-line.tsx
-#: src/components/practice/given-cover.tsx
 #: src/components/required/training-person.tsx
-msgctxt "A7P3Er"
-msgid "By {day}"
-msgstr "{day}까지"
+msgctxt "iQUxYC"
+msgid "{isToday, select, yes {For today} other {By {day}}}"
+msgstr "{isToday, select, yes {오늘까지} other {{day}까지}}"
 
 #. Under a course somebody has to finish today. {name} is the coworker who gave it to them.
 #: src/components/given/given-line.tsx
@@ -3909,7 +3926,13 @@ msgctxt "DAUzcC"
 msgid "Take it back"
 msgstr "배정 취소"
 
-#. [date-and-time] When an email leaves, inside a sentence such as “It leaves Monday at 9:00 AM”. {day} is a weekday or a date and {time} a time.
+#. When an email leaves, inside a sentence such as “It leaves today at 9:00 AM”. {time} is a time.
+#: src/components/hears/use-leaves-at.ts
+msgctxt "z_h36D"
+msgid "today at {time}"
+msgstr "오늘 {time}"
+
+#. [leaves-at] When an email leaves, inside a sentence such as “It leaves Monday at 9:00 AM”. {day} is a weekday or a date and {time} a time. Any word your language needs before a day goes here: “am Montag um 9:00”, “el lunes a las 9:00”.
 #: src/components/hears/use-leaves-at.ts
 msgctxt "glROtB"
 msgid "{day} at {time}"
@@ -3921,7 +3944,7 @@ msgctxt "HjE08m"
 msgid "Work hours"
 msgstr "근무 시간"
 
-#. After something was given or written to people of a company, outside their work hours. {when} is a weekday with a time, such as “Monday at 9:00 AM”, with no preposition.
+#. After something was given or written to people of a company, outside their work hours. {when} is “Monday at 9:00 AM” or “today at 9:00 AM”, with any word your language needs before a day.
 #: src/components/hears/use-tell-sent.tsx
 msgctxt "15bRzN"
 msgid "{count, plural, one {The email leaves {when}} other {The emails leave {when}}}"
@@ -4181,6 +4204,7 @@ msgstr "내 파일로 만드는 코스"
 #. [more-things] Ends a short list of courses, tasks and questions: how many others there are, such as “2 more”.
 #: src/components/home/home-days.tsx
 #: src/components/home/queue.tsx
+#: src/components/settings/what-they-see.tsx
 msgctxt "moreThings"
 msgid "{count, number} more"
 msgstr "{count, number}개 더 보기"
@@ -4288,6 +4312,18 @@ msgctxt "Tv-_2u"
 msgid "Excused"
 msgstr "면제됨"
 
+#. On a card of somebody who runs training or leads a team: this course is theirs to take. {day} is a weekday such as “Friday” or a date such as “January 15”.
+#: src/components/home/use-given-items.tsx
+msgctxt "g-Q2Ld"
+msgid "{isToday, select, yes {Yours, for today} other {Yours, by {day}}}"
+msgstr "내 코스, {isToday, select, yes {오늘까지} other {{day}까지}}"
+
+#. [their-own] On a card of somebody who runs training or leads a team: this course is theirs to take, on no given day.
+#: src/components/home/use-given-items.tsx
+msgctxt "theirOwnCourse"
+msgid "Yours"
+msgstr "내 코스"
+
 #. Under a conversation somebody practiced days ago. Another made-up person has the same problem.
 #: src/components/home/use-other-items.tsx
 msgctxt "-KfEhG"
@@ -4357,11 +4393,11 @@ msgctxt "K9wo0L"
 msgid "{name} wants to show you a practice"
 msgstr "{name}님이 연습한 것을 보여 주고 싶어 해요"
 
-#. Under something to do for a new person before they come. {name} is that person, and {day} the day to have it done by, such as Friday.
+#. Under something to do for a new person before they come. {name} is that person, and {day} the day to have it done by, a weekday such as “Friday” or a date such as “January 15”.
 #: src/components/home/use-people-items.tsx
-msgctxt "lkWJNd"
-msgid "For {name}, who starts soon. By {day}"
-msgstr "곧 입사하는 {name}님을 위한 준비. {day}까지"
+msgctxt "WVMGtk"
+msgid "For {name}, who starts soon. {isToday, select, yes {For today} other {By {day}}}"
+msgstr "곧 입사하는 {name}님을 위한 준비. {isToday, select, yes {오늘까지} other {{day}까지}}"
 
 #. Under something somebody does with a new person at work, such as “Coffee together”, or for them, such as “Order a headset”. {name} is the new person.
 #: src/components/home/use-people-items.tsx
@@ -4375,11 +4411,11 @@ msgctxt "cSK8Kw"
 msgid "{count, plural, one {# person gets in once your plan starts} other {# people get in once your plan starts}}"
 msgstr "{count, plural, other {요금제가 시작되면 #명이 들어올 수 있어요}}"
 
-#. Under a training only a person can teach. {day} is the day people need it by, such as Friday or January 7.
+#. Under a training only a person can teach. {day} is the day people need it by, a weekday such as “Friday” or a date such as “January 15”. “By today” is when it's due, never “so far”.
 #: src/components/home/use-required-items.tsx
-msgctxt "LEkqqx"
-msgid "Somebody teaches it, by {day}"
-msgstr "사람이 직접 가르치는 교육, {day}까지"
+msgctxt "1r5mTP"
+msgid "Somebody teaches it, {isToday, select, yes {by today} other {by {day}}}"
+msgstr "사람이 직접 가르치는 교육, {isToday, select, yes {오늘까지} other {{day}까지}}"
 
 #. On the first page of whoever runs training: people who took it and whose signature isn't there yet, on a screen or on paper.
 #: src/components/home/use-required-items.tsx
@@ -5933,11 +5969,11 @@ msgctxt "S7_5f1"
 msgid "{done, number} of {people, number}"
 msgstr "{done, number}/{people, number}"
 
-#. Under a course's name: how many of its people have finished it, and the day it's for. The first number is large. {day} is a day such as “Monday” or “January 7”.
+#. Under a course's name: how many of its people have finished it, and the day it's for. The first number is large. {day} is a weekday such as “Friday” or a date such as “January 15”. “By today” is when it's due, never “so far”.
 #: src/components/look/thing-head.tsx
-msgctxt "boNMn9"
-msgid "<big>{done, number}</big> of {total, plural, one {# person} other {# people}}, by {day}"
-msgstr "{total, plural, other {#명}} 중 <big>{done, number}</big>명 완료, {day}까지"
+msgctxt "aYycmG"
+msgid "<big>{done, number}</big> of {total, plural, one {# person} other {# people}}, {isToday, select, yes {by today} other {by {day}}}"
+msgstr "{total, plural, other {#명}} 중 <big>{done, number}</big>명 완료, {isToday, select, yes {오늘까지} other {{day}까지}}"
 
 #. Under a course's name: how many of its people have finished it. The first number is large.
 #: src/components/look/thing-head.tsx
@@ -7342,15 +7378,9 @@ msgctxt "SWSSNW"
 msgid "{count, number} new"
 msgstr "신규 {count, number}명"
 
-#. A label beside somebody new at a company. {day} is a weekday or a date, such as Thursday or Jan 15.
+#. [one-invited] A label beside one person of a company, man or woman, who was invited and never logged in. Their email may still have to leave.
 #: src/components/people/everyone.tsx
-msgctxt "Wq0GYZ"
-msgid "Starts {day}"
-msgstr "{day} 시작"
-
-#. A label beside somebody of a company who never logged in.
-#: src/components/people/everyone.tsx
-msgctxt "qJje_s"
+msgctxt "oneInvited"
 msgid "Invited"
 msgstr "초대됨"
 
@@ -7411,7 +7441,7 @@ msgctxt "-hA7v6"
 msgid "People in {team}"
 msgstr "{team} 팀 구성원"
 
-#. Over a company's people, after some were added outside work hours. {when} is a weekday with a time, such as “Monday at 9:00 AM”, with no preposition.
+#. Over a company's people, after some were added outside work hours. {when} is “Monday at 9:00 AM” or “today at 9:00 AM”, with any word your language needs before a day.
 #: src/components/people/held-invitations.tsx
 msgctxt "IYkxag"
 msgid "{count, plural, one {# invitation leaves {when}} other {# invitations leave {when}}}"
@@ -7435,7 +7465,7 @@ msgctxt "hW3LKV"
 msgid "Invited on {day}"
 msgstr "{day}에 초대함"
 
-#. On the page of somebody new. {when} is a weekday with a time, such as “Monday at 9:00 AM”, with no preposition.
+#. On the page of somebody new. {when} is “Monday at 9:00 AM” or “today at 9:00 AM”, with any word your language needs before a day.
 #: src/components/people/invited-line.tsx
 msgctxt "fvPWfe"
 msgid "Their invitation leaves {when}"
@@ -8250,6 +8280,12 @@ msgctxt "RjOLpc"
 msgid "starts {day}"
 msgstr "{day} 시작"
 
+#. A label beside somebody new at a company. {day} is a weekday or a date, such as Thursday or Jan 15.
+#: src/components/people/use-starts-words.ts
+msgctxt "Wq0GYZ"
+msgid "Starts {day}"
+msgstr "{day} 시작"
+
 #. Names a list of everybody a message goes to.
 #: src/components/people/who-gets-it.tsx
 msgctxt "IoIa8-"
@@ -8569,18 +8605,6 @@ msgstr "연습 마치기"
 msgctxt "NLk8Jm"
 msgid "Working out who you’ll talk to…"
 msgstr "대화할 상대를 정하고 있어요…"
-
-#. Under what somebody to practice with says: who gave it, and the day it's for. {name} is a colleague and {day} a day such as “Friday” or “January 7”.
-#: src/components/practice/given-cover.tsx
-msgctxt "jkm7N-"
-msgid "From {name}, by {day}"
-msgstr "{name}님이 배정함, {day}까지"
-
-#. [sent-by] Under what somebody to practice with says: the colleague who gave it, such as Leo.
-#: src/components/practice/given-cover.tsx
-msgctxt "6ERahF"
-msgid "From {name}"
-msgstr "{name}님이 배정"
 
 #. Already typed after “Our team needs” in the box that makes a course. {title} is a conversation people practiced, such as The sofa arrived torn, and {goal} what most of them don't do, such as Find out what she needs.
 #: src/components/practice/hard-for-team.tsx
@@ -9269,9 +9293,9 @@ msgstr "{price} 미만"
 
 #. Beside a price in large type, such as $5.
 #: src/components/prices.tsx
-msgctxt "TdS9Ed"
-msgid "a month for each person, plus new lessons and practice"
-msgstr "1인당 월 요금, 새 레슨과 연습은 별도"
+msgctxt "G2_Ms7"
+msgid "a month for each person. New lessons and practice cost extra"
+msgstr "1인당 월 요금. 새 레슨과 연습을 만드는 비용은 별도"
 
 #. On the prices, what a company gets.
 #: src/components/prices.tsx
@@ -11719,9 +11743,9 @@ msgstr "예시"
 
 #. Under the box. {price} is a price, such as $5.
 #: src/components/team-box.tsx
-msgctxt "QvT_R_"
-msgid "Start free with Zoonk, no account needed. With your team, {price} a month for each person, plus new lessons and practice."
-msgstr "계정 없이 Zoonk를 무료로 시작해 보세요. 팀과 함께하면 1인당 월 {price}이고, 새 레슨과 연습 비용은 별도예요."
+msgctxt "v0Vg03"
+msgid "Start free with Zoonk, no account needed. With your team, {price} a month for each person. New lessons and practice cost extra."
+msgstr "계정 없이 Zoonk를 무료로 시작해 보세요. 팀과 함께 쓰면 1인당 월 {price}예요. 새 레슨과 연습을 만드는 비용은 별도예요."
 
 #. Something a team needs, ending “Our team needs …” and going on from it. Keep the words “hard feedback” together.
 #: src/components/try/ask-need.tsx

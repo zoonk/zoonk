@@ -22,6 +22,7 @@ import { type z } from "zod";
 import { PracticeFace } from "../look/practice-face";
 import { SearchFailed } from "../people/search-failed";
 import { useFoundPeople } from "../people/use-found-people";
+import { useStartsWords } from "../people/use-starts-words";
 
 type Team = z.output<typeof seeMyTeam.output>;
 type Thing = Team["things"][number];
@@ -98,6 +99,7 @@ function PersonStates({
   person: Team["people"][number];
   things: readonly Thing[];
 }) {
+  const toStarts = useStartsWords();
   const first = getFirstName(person.name);
 
   return (
@@ -109,11 +111,18 @@ function PersonStates({
           prefetch="auto"
         >
           <PersonFace isNamed person={toFacePerson(person)} size={FACE_SIZE} />
-          <span className="truncate">
-            {first}
-            <span className={isShared ? undefined : "sr-only"}>
-              {person.name.slice(first.length)}
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate">
+              {first}
+              <span className={isShared ? undefined : "sr-only"}>
+                {person.name.slice(first.length)}
+              </span>
             </span>
+            {person.startsOn && (
+              <span className="text-muted-foreground truncate text-xs font-normal">
+                {toStarts(person.startsOn)}
+              </span>
+            )}
           </span>
         </LearnLink>
       </th>

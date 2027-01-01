@@ -25,23 +25,18 @@ const ICONS: Record<PlaceId, LucideIcon> = {
   team: UsersRoundIcon,
 };
 
-/** Asked on Home, about a course. */
-const STILL_RIGHT = "/courses/*/still-right";
-
 /** Theirs, from the menu under their face. */
 const CERTIFICATES = "/courses/certificates";
 
 /** A page opened from a place and not under it goes here. */
 const COVERS: Partial<Record<PlaceId, readonly string[]>> = {
   courses: ["/approve"],
-  home: ["/first-month", "/learn", "/what-they-see", "/questions", CERTIFICATES, STILL_RIGHT],
+  home: ["/learn", "/what-they-see", CERTIFICATES],
   settings: ["/history"],
   team: ["/people"],
 };
 
-const LEAVES: Partial<Record<PlaceId, readonly string[]>> = {
-  courses: [CERTIFICATES, STILL_RIGHT],
-};
+const LEAVES: Partial<Record<PlaceId, readonly string[]>> = { courses: [CERTIFICATES] };
 
 export function usePlaceNames(): Record<PlaceId, string> {
   const t = useExtracted();

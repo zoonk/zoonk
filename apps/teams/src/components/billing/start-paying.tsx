@@ -132,7 +132,7 @@ function AskOwner({
       description:
         "A message from whoever runs training to the company's owner, already written and theirs to change. {name} is the owner. {price} is for everybody for a month.",
       message:
-        "Hi {name}. I’d like to bring the team in. With me that’s {count, plural, one {# person} other {# people}}: {price} a month, plus new lessons and practice.",
+        "Hi {name}. I’d like to bring the team in. With me that’s {count, plural, one {# person} other {# people}}: {price} a month. New lessons and practice cost extra.",
       values: { count: people, name: owner, price: money(people * offer.personCents) },
     }),
   );

@@ -9,7 +9,7 @@ export const sofaArrivedTorn: ReadySituation = {
     goals: ["Find out what she needs", "Say only what’s true", "Agree on a day"],
     needsAsking: true,
     offer:
-      "A new one takes ten days. The shop has the same one on display, and a driver free on Friday until eight in the evening. She pays nothing either way.",
+      "You can bring her the one on display in the shop on Friday, until eight in the evening. A new one takes ten days. She pays nothing either way.",
     opening: "Hi, it’s Diane Foster. Your driver just left me a sofa with a ripped corner.",
     person: {
       about: "in a hurry, not rude",

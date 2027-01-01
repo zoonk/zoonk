@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { type Coverage } from "../../required/_utils/coverage";
 
 /** All a page says of how somebody is doing, in the order it says it. */
 const WORK_STATES = ["done", "started", "notYet"] as const;
@@ -17,6 +18,19 @@ export function toState(rounds: readonly Round[]): WorkState {
   }
 
   return open.startedOn ? "started" : "notYet";
+}
+
+/** Everybody a course counts: a record that's still good is done, wherever they took it, and whoever is excused isn't in it. */
+export function getCourseStates({
+  covered,
+  missing,
+}: Pick<Coverage, "covered" | "missing">): ReadonlyMap<string, WorkState> {
+  return new Map<string, WorkState>([
+    ...covered.flatMap(({ id, isCounted }) => (isCounted ? [[id, "done"] as const] : [])),
+    ...missing.flatMap(({ excused, hasStarted, id }) =>
+      excused ? [] : [[id, hasStarted ? "started" : "notYet"] as const],
+    ),
+  ]);
 }
 
 export type StateCounts = Record<WorkState, number>;

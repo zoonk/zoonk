@@ -63,6 +63,7 @@ async function Runs({ company }: { company: MyCompany }) {
         }
         entries={entries}
         ground={ground}
+        onlyLearns={false}
         today={mine.today}
       />
       {!isFirstVisit && <HomeDays company={address} {...ahead} />}
@@ -94,6 +95,7 @@ async function Works({ company }: { company: MyCompany }) {
           entries={entries}
           finished={onlyLearns ? finished : undefined}
           ground={ground}
+          onlyLearns={onlyLearns}
           today={today}
         />
       </div>

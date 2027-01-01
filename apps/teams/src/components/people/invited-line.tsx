@@ -30,7 +30,7 @@ export function InvitedLine({
         })
       : t({
           description:
-            "On the page of somebody new. {when} is a weekday with a time, such as “Monday at 9:00 AM”, with no preposition.",
+            "On the page of somebody new. {when} is “Monday at 9:00 AM” or “today at 9:00 AM”, with any word your language needs before a day.",
           message: "Their invitation leaves {when}",
           values: { when: toLeavesAt(on) },
         });

@@ -9,6 +9,7 @@ import { PersonMenu } from "@/components/people/person-menu";
 import { TheirCertificates } from "@/components/people/their-certificates";
 import { TheirCovers } from "@/components/people/their-covers";
 import { TheirRoad } from "@/components/people/their-road";
+import { findMyStop } from "@/components/people/their-stops";
 import { OpenedPerson } from "@/components/results/opened-person";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getLeftPerson, getPerson, getPlace } from "@/lib/lead-reads";
@@ -133,7 +134,12 @@ async function SeenPerson({ params }: Pick<Props, "params">) {
     <PlaceChildPage
       actions={
         <>
-          <GiveCourse company={address} from={{ people: [{ firstDay, id, name }] }} today={today} />
+          <GiveCourse
+            company={address}
+            from={{ people: [{ firstDay, id, name }] }}
+            isMain={!month || !findMyStop(month)}
+            today={today}
+          />
           <PersonMenu
             company={address}
             month={month}

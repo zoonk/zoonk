@@ -1,7 +1,7 @@
 "use client";
 
 import { useGive } from "@/components/give/give";
-import { useDayWords } from "@/components/given/day";
+import { useDueWords } from "@/components/given/day";
 import {
   type ShelfLanguage,
   useLanguagesTitle,
@@ -30,7 +30,7 @@ import { type Going, type Trainings } from "./list-shelf";
 export type Has = { going: Going["courses"][number] | undefined; training: Trainings[number] };
 
 function Meter({ going, today }: { going: Going["courses"][number]; today: Date }) {
-  const toDay = useDayWords(today);
+  const toDay = useDueWords(today);
   const { done, dueOn, people, started } = going;
 
   return (

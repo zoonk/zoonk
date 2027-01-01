@@ -14,7 +14,7 @@ import { type WordsGap, findWordsGaps, wordsGapSchema } from "../languages/words
 import { shownPersonSchema } from "../people/person-look-contract";
 import { readPictures } from "../pictures/read-pictures";
 import { listLooseFor, looseSchema } from "../proof/loose-records";
-import { findWhoseDay } from "../results/_utils/whose-day";
+import { findToRemind } from "../results/_utils/whose-day";
 import { findTaughtInPerson } from "../work/find-taught-in-person";
 import { readCoverage } from "./_utils/coverage";
 import { dutySchema, listDuties, listTickers } from "./_utils/duties";
@@ -53,7 +53,13 @@ const missingSchema = inGroupsSchema.extend({
   workId: uuidSchema().nullable(),
 });
 
-type Open = { dueOn: Date | null; excused: unknown; id: string; left: WhatsLeft | null };
+type Open = {
+  dueOn: Date | null;
+  excused: unknown;
+  id: string;
+  left: WhatsLeft | null;
+  workId: string | null;
+};
 
 /** Whoever's day it is and can do something about it: nobody hears of what they can't read, or what waits for the company. */
 function listToRemind<Person extends Open>(
@@ -62,12 +68,8 @@ function listToRemind<Person extends Open>(
 ) {
   const cannotRead = new Set(gap?.readers.flatMap(({ ids }) => ids));
 
-  return findWhoseDay(
-    isInPerson
-      ? []
-      : missing.filter(
-          ({ excused, id, left }) => !excused && left !== "sheet" && !cannotRead.has(id),
-        ),
+  return findToRemind(
+    isInPerson ? [] : missing.filter(({ id, left }) => left !== "sheet" && !cannotRead.has(id)),
     today,
   );
 }

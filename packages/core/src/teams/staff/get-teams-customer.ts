@@ -1,4 +1,5 @@
 import "server-only";
+import { BILL_CURRENCIES, getBillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { and, db, eq, gte, inArray, sql, sum, tables } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
@@ -114,7 +115,7 @@ export async function getTeamsCustomer(id: string) {
     return { status: "notFound" as const };
   }
 
-  const { address, color, country, timeZone } = company;
+  const { address, color, country, currency, timeZone } = company;
 
   const [{ months, plans }, ceiling] = await Promise.all([
     readUse({ now, organizationId: id, timeZone }),
@@ -141,7 +142,15 @@ export async function getTeamsCustomer(id: string) {
     /** The plan it pays for by itself, unless it's over. */
     card: findCard(cards),
     ceiling,
-    company: { address, color, country, id, logo: organization.logo, name: organization.name },
+    company: {
+      address,
+      color,
+      country,
+      currency: BILL_CURRENCIES.find((code) => code === currency) ?? getBillCurrency(country),
+      id,
+      logo: organization.logo,
+      name: organization.name,
+    },
     contracts: contracts.map((contract) => ({
       ...contract,
       lastDays: getLastDays(contract, today),

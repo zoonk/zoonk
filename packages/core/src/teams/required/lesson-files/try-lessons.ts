@@ -30,7 +30,14 @@ async function writeCourse({ card, language, lessons }: PackedCourse, deciderId:
       language,
       organization: { slug: ZOONK_TEAMS_SLUG },
     },
-    with: { steps: { limit: 1, orderBy: (row) => [desc(row.version), desc(row.id)] } },
+    with: {
+      steps: {
+        limit: 1,
+        orderBy: (row) => [desc(row.version), desc(row.id)],
+        // A lesson whose screens were all taken out is at 0 again.
+        where: { retiredAt: { isNull: true } },
+      },
+    },
   });
 
   const proposals: ProposedFix[] = [];

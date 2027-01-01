@@ -1,6 +1,6 @@
 "use client";
 
-import { useDayWords } from "@/components/given/day";
+import { useDayWords, useDueWords } from "@/components/given/day";
 import { toFacePerson } from "@/components/look/to-face-person";
 import { Signed } from "@/components/results/signed";
 import { listProgressAction } from "@/lib/actions/going-actions";
@@ -35,8 +35,9 @@ function PersonRow({
   today: Date;
 }) {
   const toDay = useDayWords(today);
+  const toDue = useDueWords(today);
   const { doneOn, dueOn, id, name, signed, state } = person;
-  const day = state === "done" ? doneOn : dueOn;
+  const day = state === "done" ? doneOn && toDay(doneOn) : dueOn && toDue(dueOn);
 
   return (
     <PictureRow
@@ -56,7 +57,7 @@ function PersonRow({
         </>
       }
     >
-      {day && <span className="font-mono text-xs tabular-nums">{toDay(day)}</span>}
+      {day && <span className="font-mono text-xs tabular-nums">{day}</span>}
     </PictureRow>
   );
 }

@@ -5,5 +5,7 @@ export type OnHome = {
   company: string;
   /** The company's own color. */
   ground: Ground;
+  /** Nothing of anybody else waits for them here. */
+  onlyLearns: boolean;
   today: Date;
 };

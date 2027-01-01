@@ -4,9 +4,9 @@ import { useCourseRefusals } from "@/components/courses/use-refusals";
 import { type WritingCost, useWritingPrice } from "@/components/courses/writing-price";
 import { useLanguageInSentence } from "@/components/given/given-title";
 import { SettleCard } from "@/components/look/settle-card";
+import { toFacePerson } from "@/components/look/to-face-person";
 import { useChange } from "@/components/use-change";
 import { addWordsLanguageAction } from "@/lib/actions/training-actions";
-import { type WordsGap } from "@zoonk/core/teams/languages/words-gap";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { FaceStack } from "@zoonk/learn/_components/person-face";
 import { getFirstName } from "@zoonk/utils/first-name";
@@ -23,7 +23,6 @@ import { useWhyAsked } from "./use-why-asked";
 import { WORDS_IN_TRANSLATIONS } from "./words-price";
 
 type InTraining = { company: string; required: Pick<Requirement, "id" | "part"> };
-type Reader = WordsGap["readers"][number];
 
 const FACE_ALONE = 56;
 const FACE_BESIDE = 40;
@@ -127,14 +126,15 @@ function WriteIt({
 function OtherLanguage({
   company,
   cost,
+  faces,
   gap,
   reader,
   required,
-}: InTraining & { cost: WritingCost | null; gap: WordsGap; reader: Reader }) {
+}: InTraining & { cost: WritingCost | null } & Extract<Obstacle, { kind: "language" }>) {
   const t = useExtracted();
   const { what, who } = useOtherLanguageWords();
   const nameOf = useLanguageInSentence();
-  const { ids, language, names, people, state } = reader;
+  const { language, names, people, state } = reader;
 
   const about = {
     picture: (
@@ -142,7 +142,7 @@ function OtherLanguage({
         count={people}
         isNamed
         most={FACES}
-        people={ids.slice(0, FACES).map((id, index) => ({ id, name: names[index] ?? "" }))}
+        people={faces.map((person) => toFacePerson(person))}
         size={people === 1 ? FACE_ALONE : FACE_BESIDE}
       />
     ),

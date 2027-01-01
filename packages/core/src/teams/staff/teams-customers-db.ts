@@ -17,6 +17,7 @@ export function readCompanies(client: TransactionClient) {
       color: true,
       country: true,
       createdAt: true,
+      currency: true,
       organizationId: true,
       timeZone: true,
     },

@@ -1,4 +1,4 @@
-import { useDayWords } from "@/components/given/day";
+import { useDueValues, useDueWords } from "@/components/given/day";
 import { GivenLine } from "@/components/given/given-line";
 import { useGivenTitle } from "@/components/given/given-title";
 import { toFacePerson } from "@/components/look/to-face-person";
@@ -60,10 +60,11 @@ function drawGiven({
 }
 
 export function useGivenItem(onHome: OnHome) {
-  const { company, ground, today } = onHome;
+  const { company, ground, onlyLearns, today } = onHome;
   const t = useExtracted();
   const titleOf = useGivenTitle();
-  const toDay = useDayWords(today);
+  const toDay = useDueWords(today);
+  const toDue = useDueValues(today);
   const toStart = useStartWords();
   const toDone = useDoneWords();
 
@@ -88,8 +89,36 @@ export function useGivenItem(onHome: OnHome) {
     );
   };
 
+  const toMark = ({ dueOn, isExcused, kind }: TodayItem) => {
+    if (isExcused) {
+      return t({
+        description: "At the end of a course's row: the person doesn't need to take it for now.",
+        message: "Excused",
+      });
+    }
+
+    // Among what a company waits for, somebody's own course would read as everybody's.
+    if (onlyLearns || kind === "news") {
+      return dueOn && <DayMark>{toDay(dueOn)}</DayMark>;
+    }
+
+    return dueOn
+      ? t({
+          description:
+            "On a card of somebody who runs training or leads a team: this course is theirs to take. {day} is a weekday such as “Friday” or a date such as “January 15”.",
+          message: "{isToday, select, yes {Yours, for today} other {Yours, by {day}}}",
+          values: toDue(dueOn),
+        })
+      : t({
+          description:
+            "[their-own] On a card of somebody who runs training or leads a team: this course is theirs to take, on no given day.",
+          id: "theirOwnCourse",
+          message: "Yours",
+        });
+  };
+
   return (item: TodayItem): QueueItem => {
-    const { dueOn, id, isExcused, isRequired, kind, lessons } = item;
+    const { id, isRequired, kind, lessons } = item;
     const drawn = drawGiven(item);
     const { subject } = drawn;
     const hasCompanyColor = subject.kind === "sticker" && !isRequired;
@@ -101,13 +130,7 @@ export function useGivenItem(onHome: OnHome) {
       href: kind === "training" ? getGivenPath(company, id) : (getHref(company, item) ?? undefined),
       key: id,
       line: <GivenItemLine item={item} today={today} />,
-      mark: isExcused
-        ? t({
-            description:
-              "At the end of a course's row: the person doesn't need to take it for now.",
-            message: "Excused",
-          })
-        : dueOn && <DayMark>{toDay(dueOn)}</DayMark>,
+      mark: toMark(item),
       share: lessons && lessons.total > 0 ? lessons.done / lessons.total : undefined,
       subject: hasCompanyColor ? { ...subject, ground } : subject,
       title: titleOf(item),
@@ -133,7 +156,7 @@ function drawStop({
 
 export function useMonthStopItem(onHome: OnHome) {
   const { company, ground, today } = onHome;
-  const toDay = useDayWords(today);
+  const toDay = useDueWords(today);
   const toStart = useStartWords();
   const toDone = useDoneWords();
   const locale = useAppLocale();

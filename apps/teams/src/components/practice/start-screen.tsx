@@ -179,7 +179,7 @@ export function StartScreen({
           <PracticeFace mood={starts} person={person} size={FACE} />
           <div className="flex max-w-md flex-col items-center gap-2">
             <h1 className="text-2xl font-semibold tracking-tight">{name}</h1>
-            <p className="text-muted-foreground text-pretty">
+            <p className="text-pretty">
               {story} {offer}
             </p>
             <p className="text-muted-foreground mt-1 flex items-center gap-2 text-sm">

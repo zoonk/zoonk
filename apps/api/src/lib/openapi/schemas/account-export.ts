@@ -37,12 +37,13 @@ export const accountDataExportSchema = z
           answers: rowsSchema,
           company: z.string().meta({ description: "The company's name" }),
           practices: rowsSchema,
+          saved: rowsSchema,
           sent: rowsSchema,
         }),
       )
       .meta({
         description:
-          "What's the learner's own at each company that trains them: their answers, their practices while the words are kept, and the notes and practices they sent somebody there",
+          "What's the learner's own at each company that trains them: their answers, the lessons they saved, their practices while the words are kept, and the notes and practices they sent somebody there",
       }),
     conditions: z
       .array(

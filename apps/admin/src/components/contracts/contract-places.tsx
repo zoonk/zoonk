@@ -54,8 +54,10 @@ export function ContractPlaces({
           {places.map(({ id, name }) => (
             <li key={id}>
               <label className="flex min-h-9 cursor-pointer items-center gap-2.5 text-sm">
+                {/* None of them would be read as all of them. */}
                 <Checkbox
                   checked={coveredIds.includes(id)}
+                  disabled={coveredIds.length === 1 && coveredIds.includes(id)}
                   onCheckedChange={(checked) =>
                     onChange(checked ? [...coveredIds, id] : coveredIds.filter((one) => one !== id))
                   }

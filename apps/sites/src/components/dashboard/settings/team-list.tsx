@@ -152,7 +152,13 @@ function InvitationRows({ invitations }: Pick<Team, "invitations">) {
 
   return (
     <PageSection>
-      <PageSectionTitle>{t("Invited")}</PageSectionTitle>
+      <PageSectionTitle>
+        {t({
+          description:
+            "[invited-people] Title over the people a company invited, who aren't in yet.",
+          message: "Invited",
+        })}
+      </PageSectionTitle>
       <ListGroup>
         {invitations.map(({ email, id, role }) => (
           <ListRow className="items-center" key={email}>

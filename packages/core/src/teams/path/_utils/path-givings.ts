@@ -9,6 +9,8 @@ import {
   tables,
 } from "@zoonk/db";
 import { latest } from "@zoonk/utils/calendar-day";
+import { chunk } from "@zoonk/utils/chunk";
+import { inTurn } from "../../../_utils/in-turn";
 import { matching } from "../../access/matching";
 import { type SystemDb, systemDb } from "../../access/system-db";
 import { refuse } from "../../access/teams-answer";
@@ -288,12 +290,7 @@ export async function bringUpToDate(
   tx: TransactionClient,
   { now, organizationId, personIds }: { now: Date; organizationId: string; personIds: string[] },
 ): Promise<void> {
-  const lots = Array.from({ length: Math.ceil(personIds.length / GIVE_LOT) }, (_, index) =>
-    personIds.slice(index * GIVE_LOT, (index + 1) * GIVE_LOT),
+  await inTurn(chunk(personIds, GIVE_LOT), (lot) =>
+    giveMissing(tx, { now, organizationId, personIds: lot }),
   );
-
-  await lots.reduce<Promise<void>>(async (earlier, lot) => {
-    await earlier;
-    await giveMissing(tx, { now, organizationId, personIds: lot });
-  }, Promise.resolve());
 }

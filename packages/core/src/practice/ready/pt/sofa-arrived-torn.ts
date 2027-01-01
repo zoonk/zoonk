@@ -4,7 +4,7 @@ export const sofaArrivedTornPt: PracticePage = {
   goals: ["Descobrir do que ela precisa", "Dizer só o que é verdade", "Combinar um dia"],
   needsAsking: true,
   offer:
-    "Um novo leva dez dias. A loja tem um igual no mostruário e um motorista livre na sexta até as oito da noite. Ela não paga nada em nenhum dos casos.",
+    "Você pode levar o do mostruário da loja na sexta, até as oito da noite. Um novo leva dez dias. Ela não paga nada em nenhum dos casos.",
   opening: "Oi, aqui é a Diana Farias. O seu motorista acabou de me deixar um sofá rasgado.",
   person: {
     about: "com pressa, sem grosseria",

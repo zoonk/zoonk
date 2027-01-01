@@ -3,8 +3,7 @@ import { useSettingsPlaces } from "@/components/settings/settings-places";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getPersonPath, getTrainingPath } from "@/lib/lead-paths";
 import { getGivenPath, getPracticePath } from "@/lib/learn-paths";
-import { PATHS_PATH } from "@/lib/month-paths";
-import { leadsPeople, runsCompany } from "@/lib/places";
+import { PLACE_PATHS, leadsPeople, runsCompany } from "@/lib/places";
 import { getCertificatePath, getReadyLawPath, getRequirementPath } from "@/lib/required-paths";
 import { DOCUMENTS_PATH, getCoursePath, getDocumentPath } from "@/lib/training-paths";
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
@@ -72,15 +71,19 @@ function usePages(company: MyCompany, words: string): PaletteItem[] {
       ? []
       : [
           toPage({ icon: FileTextIcon, label: t("Documents"), path: DOCUMENTS_PATH }),
-          toPage({
-            icon: CalendarDaysIcon,
-            label: t({
-              description:
-                "The page of what each new person at a company gets in their first month.",
-              message: "New hires",
+          // Their first months are on Courses, among the covers.
+          {
+            ...toPage({
+              icon: CalendarDaysIcon,
+              label: t({
+                description:
+                  "The page of what each new person at a company gets in their first month.",
+                message: "New hires",
+              }),
+              path: PLACE_PATHS.courses,
             }),
-            path: PATHS_PATH,
-          }),
+            id: "new-hires",
+          },
         ]),
     toPage({
       icon: AwardIcon,

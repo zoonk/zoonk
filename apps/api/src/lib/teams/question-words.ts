@@ -16,7 +16,7 @@ export async function writeQuestion({
         id: "answerAColleague",
         message: "Answer",
       }),
-      path: `/c/${company.address}/questions`,
+      path: `/c/${company.address}`,
     },
     lines: present([
       question,

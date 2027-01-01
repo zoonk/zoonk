@@ -177,6 +177,7 @@ export function RolePeople({
 }) {
   const t = useExtracted();
   const format = useFormatter();
+  const { can } = useRoleWords()[role];
   const canChange = role === "owns" ? isOwner : role !== "leads" || groups.length > 0;
 
   // Leading two teams is two rows, since each is given and taken by itself.
@@ -187,6 +188,7 @@ export function RolePeople({
 
   return (
     <>
+      <p className="text-muted-foreground text-sm">{can}</p>
       {rows.length === 0 ? (
         <EmptyPlace
           icon={KeyRoundIcon}

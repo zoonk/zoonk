@@ -281,7 +281,7 @@
     "summary": "Have a course's lessons named, for a person to have written",
     "description": "Has Zoonk read what a course should teach and name its lessons, which is free. Use it when the person wants Zoonk to write the course; use `zoonk team changes propose` when you write the lessons yourself. The names come within a minute: `zoonk team training` has them, with stage and about how much writing them costs. No lesson is written until a person presses Write at writeAt: always give them that link.",
     "options": [],
-    "request": "{\n  // The documents it's written from, by the ids get_work_documents answers\n  documentIds?: [uuid, …],\n  language?: \"en\" | \"es\" | \"pt\" | \"fr\" | \"de\" | \"it\" | \"ja\" | \"ko\" | \"tr\" | \"pl\",\n  // Make one up for this course. The same one again finds the same course\n  requestId: uuid,\n  title: string,\n  // What people need to be able to do, and every rule the person told you, in their words. May be empty with documentIds\n  words: string\n}"
+    "request": "{\n  // The documents it's written from, by the ids `zoonk team documents` answers\n  documentIds?: [uuid, …],\n  language?: \"en\" | \"es\" | \"pt\" | \"fr\" | \"de\" | \"it\" | \"ja\" | \"ko\" | \"tr\" | \"pl\",\n  // Make one up for this course. The same one again finds the same course\n  requestId: uuid,\n  title: string,\n  // What people need to be able to do, and every rule the person told you, in their words. May be empty with documentIds\n  words: string\n}"
   },
   {
     "arguments": [],

@@ -130,6 +130,56 @@ describe("records kept by their own name", () => {
     ).resolves.toMatchObject({ all: 2, loose: [] });
   });
 
+  it("count for whoever left and joined again, so nobody takes a law's course twice", async () => {
+    const world = await makeTeamsWorld();
+    const { former } = world.people;
+    await world.db.update(tables.teamsCompanies).set({ region: "DE" });
+    const trainingId = await addHarassment(world);
+
+    await world.db
+      .insert(tables.teamsProofs)
+      .values({
+        code: "before-they-left",
+        doneOn: new Date(`${YEAR - 1}-10-04`),
+        personId: former.id,
+        personName: "Paula Reyes",
+        source: "beforeZoonk",
+        title: TITLE,
+      });
+
+    const again = foundRow(
+      await world.db
+        .insert(tables.teamsPeople)
+        .values({
+          approvedAt: new Date(),
+          email: "paula.again@finch.example",
+          name: "Paula Reyes",
+          userId: former.userId,
+        })
+        .returning(),
+    );
+
+    const assignment = foundRow(
+      await world.db
+        .insert(tables.teamsAssignments)
+        .values({ forEveryone: true, kind: "training", trainingId })
+        .returning(),
+    );
+
+    await world.db
+      .insert(tables.teamsWorks)
+      .values({ assignmentId: assignment.id, kind: "training", personId: again.id, trainingId });
+
+    await get(world, {
+      capability: countLooseRecords,
+      sent: { title: TITLE, trainingId, why: "Counts for harassment" },
+    });
+
+    await expect(
+      world.db.query.teamsWorks.findMany({ where: { personId: again.id, trainingId } }),
+    ).resolves.toStrictEqual([]);
+  });
+
   it("count for the law's course added later once somebody says so, and go with their list", async () => {
     const world = await makeTeamsWorld();
     const listId = await keepByName(world);

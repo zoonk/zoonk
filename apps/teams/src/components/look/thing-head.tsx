@@ -1,3 +1,4 @@
+import { type DueValues } from "@/components/given/day";
 import { CourseArt } from "@zoonk/learn/_components/course-cover";
 import { PageTitle } from "@zoonk/learn/_components/page";
 import { ChevronRightIcon } from "lucide-react";
@@ -58,8 +59,8 @@ export function HeadCount({
   open,
   total,
 }: {
-  /** The day it's for, as a sentence says it: "January 7", "Monday". */
-  by?: string;
+  /** The day it's for. */
+  by?: DueValues;
   done: number;
   open?: Opens;
   total: number;
@@ -69,10 +70,10 @@ export function HeadCount({
   const words = by
     ? t.rich({
         description:
-          "Under a course's name: how many of its people have finished it, and the day it's for. The first number is large. {day} is a day such as “Monday” or “January 7”.",
+          "Under a course's name: how many of its people have finished it, and the day it's for. The first number is large. {day} is a weekday such as “Friday” or a date such as “January 15”. “By today” is when it's due, never “so far”.",
         message:
-          "<big>{done, number}</big> of {total, plural, one {# person} other {# people}}, by {day}",
-        values: { big, day: by, done, total },
+          "<big>{done, number}</big> of {total, plural, one {# person} other {# people}}, {isToday, select, yes {by today} other {by {day}}}",
+        values: { ...by, big, done, total },
       })
     : t.rich({
         description:

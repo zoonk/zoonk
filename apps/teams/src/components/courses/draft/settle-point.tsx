@@ -64,38 +64,11 @@ function PointLine({ company, point }: { company: string; point: Point }) {
   );
 }
 
-/** One thing a document says and no lesson does: in a lesson, or left out on purpose. */
-export function SettlePoint({
-  company,
-  cost,
-  point,
-  trainingId,
-}: {
-  company: string;
-  cost: WritingCost;
-  point: Point;
-  trainingId: string;
-}) {
+/** What each button does to this one: it's new, it changed, it's gone, or it's a law's. */
+function useSettleLabels({ earlierWords, isLaw, lesson, words }: Point) {
   const t = useExtracted();
-  const toPlace = usePlace();
-  const refusals = useCourseRefusals();
-  const toPrice = useWritingPrice(cost);
-  const adding = useChange();
-  const leaving = useChange();
-  const { documentId, earlierWords, id, isLaw, lesson, page, words } = point;
   const isGone = words === "";
-  const busy = adding.pending || leaving.pending;
-
-  const leave = () =>
-    leaving.change(
-      () =>
-        settlePointsAction(company, {
-          as: isLaw ? "taught" : "leftOut",
-          pointIds: [id],
-          trainingId,
-        }),
-      { refusals },
-    );
+  const isChanged = earlierWords !== null && !isGone;
 
   const leaveLabel =
     (isLaw &&
@@ -109,6 +82,12 @@ export function SettlePoint({
         description: "The document stopped saying something, and the lesson about it is fine.",
         message: "Keep the lesson",
       })) ||
+    (isChanged &&
+      t({
+        description:
+          "A button. A document says something else now, and the course goes on with what it said before.",
+        message: "Keep the old rule",
+      })) ||
     t({
       description: "A button. Something a document says stays out of a course, on purpose.",
       message: "Leave it out",
@@ -119,16 +98,28 @@ export function SettlePoint({
     message: "Add it",
   });
 
+  const changeIt = t({
+    description: "A button. Has a lesson written again with what its document says now.",
+    message: "Change it",
+  });
+
   const addTo = lesson ? (
     <>
-      <span className="sm:hidden">{addIt}</span>
+      <span className="sm:hidden">{isChanged ? changeIt : addIt}</span>
       <span className="max-sm:hidden">
-        {t({
-          description:
-            "A button. Has a lesson written again with something the document says. {title} is the lesson.",
-          message: "Add it to “{title}”",
-          values: { title: lesson.title },
-        })}
+        {isChanged
+          ? t({
+              description:
+                "A button. Has a lesson written again with what its document says now. {title} is the lesson.",
+              message: "Change “{title}”",
+              values: { title: lesson.title },
+            })
+          : t({
+              description:
+                "A button. Has a lesson written again with something the document says. {title} is the lesson.",
+              message: "Add it to “{title}”",
+              values: { title: lesson.title },
+            })}
       </span>
     </>
   ) : (
@@ -141,6 +132,42 @@ export function SettlePoint({
         message: "Take it out",
       })
     : addTo;
+
+  return { addLabel, leaveLabel };
+}
+
+/** One thing a document says and no lesson does: in a lesson, or left out on purpose. */
+export function SettlePoint({
+  company,
+  cost,
+  point,
+  trainingId,
+}: {
+  company: string;
+  cost: WritingCost;
+  point: Point;
+  trainingId: string;
+}) {
+  const toPlace = usePlace();
+  const refusals = useCourseRefusals();
+  const toPrice = useWritingPrice(cost);
+  const adding = useChange();
+  const leaving = useChange();
+  const { addLabel, leaveLabel } = useSettleLabels(point);
+  const { documentId, earlierWords, id, isLaw, page, words } = point;
+  const isGone = words === "";
+  const busy = adding.pending || leaving.pending;
+
+  const leave = () =>
+    leaving.change(
+      () =>
+        settlePointsAction(company, {
+          as: isLaw ? "taught" : "leftOut",
+          pointIds: [id],
+          trainingId,
+        }),
+      { refusals },
+    );
 
   return (
     <SettleCard

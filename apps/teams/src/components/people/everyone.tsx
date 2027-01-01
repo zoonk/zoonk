@@ -7,24 +7,20 @@ import { getPersonPath } from "@/lib/lead-paths";
 import { type listPeople } from "@zoonk/core/teams/people/list-people";
 import { CHIP_CLASS } from "@zoonk/learn/_components/chip";
 import { PersonFace } from "@zoonk/learn/_components/person-face";
-import { useFormatIsoDate, useIsoToday } from "@zoonk/learn/_utils/iso-date";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { Button } from "@zoonk/ui/components/button";
 import { showErrorToast } from "@zoonk/ui/components/toast";
-import { daysBetween, toIsoDay } from "@zoonk/utils/calendar-day";
-import { formatWeekdayName } from "@zoonk/utils/date-format";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useRef, useState, useTransition } from "react";
 import { type z } from "zod";
 import { usePicking } from "./picking";
+import { useStartsWords } from "./use-starts-words";
 
 type Page = z.output<typeof listPeople.output>;
 type Person = Page["people"][number];
 
 const FACE_SIZE = 44;
-const DAYS_BY_NAME = 7;
 
 /** So the next ones are there before the last row is, and never with the page itself. */
 const AHEAD = "300px";
@@ -35,30 +31,19 @@ const ITEM_CLASS =
 /** Only that they aren't there yet. Nothing here says how anybody is doing. */
 function useNote(): (person: Person) => string | null {
   const t = useExtracted();
-  const locale = useAppLocale();
-  const formatDate = useFormatIsoDate();
-  const today = new Date(useIsoToday());
+  const toStarts = useStartsWords();
 
   const noteOf = ({ firstDay, hasCome }: Person): string | null => {
     if (firstDay) {
-      const isNear = daysBetween(today, firstDay) < DAYS_BY_NAME;
-
-      return t({
-        description:
-          "A label beside somebody new at a company. {day} is a weekday or a date, such as Thursday or Jan 15.",
-        message: "Starts {day}",
-        values: {
-          day: isNear
-            ? formatWeekdayName({ locale, weekday: firstDay.getUTCDay() })
-            : formatDate(toIsoDay(firstDay)),
-        },
-      });
+      return toStarts(firstDay);
     }
 
     return hasCome
       ? null
       : t({
-          description: "A label beside somebody of a company who never logged in.",
+          description:
+            "[one-invited] A label beside one person of a company, man or woman, who was invited and never logged in. Their email may still have to leave.",
+          id: "oneInvited",
           message: "Invited",
         });
   };

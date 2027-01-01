@@ -64,7 +64,7 @@ export function TeamBox({
         {t({
           description: "Under the box. {price} is a price, such as $5.",
           message:
-            "Start free with Zoonk, no account needed. With your team, {price} a month for each person, plus new lessons and practice.",
+            "Start free with Zoonk, no account needed. With your team, {price} a month for each person. New lessons and practice cost extra.",
           values: { price: formatPrice(TEAM_PRICES[currency].person, currency, locale) },
         })}
       </p>

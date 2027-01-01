@@ -1,4 +1,4 @@
-import { useDayWords } from "@/components/given/day";
+import { usePlainDate } from "@/components/given/day";
 import { toFacePerson } from "@/components/look/to-face-person";
 import { getGroupPath } from "@/lib/lead-paths";
 import { type seePerson } from "@zoonk/core/teams/results/see-person";
@@ -53,7 +53,7 @@ export function PersonPlaces({
   lastDay: string | null;
 }) {
   const t = useExtracted();
-  const words = useDayWords(today);
+  const toDate = usePlainDate(today);
 
   return (
     <div className="text-muted-foreground flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-base sm:justify-start">
@@ -84,7 +84,7 @@ export function PersonPlaces({
             ? t({
                 description: "Beside a person's name. {day} is a weekday or a date.",
                 message: "Away until {day}",
-                values: { day: words(awayUntil) },
+                values: { day: toDate(awayUntil, "row") },
               })
             : t({ description: "Beside a person's name: they're on leave.", message: "Away" })}
         </span>
@@ -94,7 +94,7 @@ export function PersonPlaces({
           {t({
             description: "Beside the name of somebody who is leaving the company. {day} is a date.",
             message: "Last day {day}",
-            values: { day: words(new Date(lastDay)) },
+            values: { day: toDate(new Date(lastDay), "row") },
           })}
         </span>
       )}

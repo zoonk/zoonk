@@ -27,8 +27,20 @@ export function partOfDay(day: number): PathPart {
   return day <= LAST_OF_WEEK_ONE ? "weekOne" : "monthOne";
 }
 
-export function compareHours(a: string | null, b: string | null): number {
+function compareHours(a: string | null, b: string | null): number {
   return (a ?? "24:00").localeCompare(b ?? "24:00");
+}
+
+type Planned = { at: string | null; day: number; dueOn: Date | null; index: number };
+
+/** In the order somebody planned them, whoever reads them. */
+export function byPlan(a: Planned, b: Planned): number {
+  return (
+    Number(a.dueOn) - Number(b.dueOn) ||
+    a.day - b.day ||
+    compareHours(a.at, b.at) ||
+    a.index - b.index
+  );
 }
 
 export function sortRows<Row extends { thing: { at: string | null; day: number } }>(

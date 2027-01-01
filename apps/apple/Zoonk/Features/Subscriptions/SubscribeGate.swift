@@ -310,7 +310,7 @@ extension HelpLimit {
       LimitWords(line: Self.tryAgainNow)
     case .usedUp(_, let availableAt):
       LimitWords(
-        title: isPaused ? Self.pausedTitle(kind) : Self.usedUpTitle(kind),
+        title: isPaused && kind != .callTime ? Self.pausedTitle(kind) : Self.usedUpTitle(kind),
         line: availableAt.flatMap {
           Self.moreOn(
             Self.openingDay($0, now: now, calendar: calendar),

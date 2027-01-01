@@ -1,8 +1,9 @@
 import "server-only";
 import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
 import { LIBRARY_PICTURES } from "@zoonk/ai/tasks/drawn-lesson/library-pictures";
+import { LIBRARY_PEOPLE } from "@zoonk/ai/tasks/drawn-lesson/people";
 import { type IconCandidate } from "@zoonk/ai/tasks/icons/icon-match";
-import { type IconNeed } from "@zoonk/ai/tasks/icons/icon-need";
+import { type IconNeed, normalizeIconName } from "@zoonk/ai/tasks/icons/icon-need";
 import {
   // oxlint-disable-next-line zoonk/no-current-prompt-version -- Labels a new icon with the style that drew it; no lookup reads it.
   LESSON_ICON_STYLE_VERSION,
@@ -13,7 +14,8 @@ import { uploadImage } from "../../images/upload-image";
 import { LESSON_ICON_DOCUMENT } from "../identity/_utils/search-documents";
 import { findRankedIds, orderByIds, toTextSearch } from "../identity/_utils/text-search-sql";
 import { type PrivateTo, getPrivateReaderId } from "../private-to";
-import { toIconFiles } from "./_utils/icon-files";
+import { type IconFiles, toIconFiles } from "./_utils/icon-files";
+import { readPersonFiles } from "./_utils/person-files";
 
 export type LibraryIcon = IconCandidate & { status: GenerationStatus };
 
@@ -50,6 +52,54 @@ export async function searchIconCandidates(need: IconNeed): Promise<IconCandidat
   return orderByIds(ids, icons);
 }
 
+async function uploadIcon(name: string, files: IconFiles) {
+  const slug = name.replaceAll(" ", "-");
+
+  const [large, small] = await Promise.all([
+    uploadImage({ fileName: `library/icons/${slug}-256.webp`, image: files.large }),
+    uploadImage({ fileName: `library/icons/${slug}-96.webp`, image: files.small }),
+  ]);
+
+  if (large.error) {
+    throw large.error;
+  }
+
+  if (small.error) {
+    throw small.error;
+  }
+
+  return { smallUrl: small.data, url: large.data };
+}
+
+/**
+ * The first lesson to name one of our people puts them in the library. A private lesson may too: the
+ * pictures are our own, so nothing in them comes from the lesson.
+ */
+export async function addLibraryPeople(names: readonly string[]): Promise<void> {
+  const named = new Set(names.map((name) => normalizeIconName(name)));
+  const people = LIBRARY_PEOPLE.filter((name) => named.has(name));
+  const known = new Set((await findIconsByName(people)).map(({ name }) => name));
+
+  await Promise.all(
+    people
+      .filter((name) => !known.has(name))
+      .map(async (name) => {
+        const files = await uploadIcon(name, await readPersonFiles(name));
+
+        await db
+          .insert(tables.lessonIcons)
+          .values({
+            ...files,
+            name,
+            runId: "people",
+            status: "completed",
+            styleVersion: LESSON_ICON_STYLE_VERSION,
+          })
+          .onConflictDoNothing();
+      }),
+  );
+}
+
 export type IconClaim = { claimed: boolean; iconId: string; need: IconNeed };
 
 /** A name every lesson's writer is offered, with no words of the lesson's own. */
@@ -77,6 +127,8 @@ export async function claimLessonIcons({
   readers: PrivateTo;
   runId: string;
 }): Promise<IconClaim[]> {
+  await addLibraryPeople(needs.map(({ name }) => name));
+
   const added = getPrivateReaderId(readers) ? needs.filter((need) => isOffered(need)) : needs;
 
   if (added.length > 0) {
@@ -122,29 +174,13 @@ export async function drawIcon({
   }
 
   const { data, provenance } = generated;
-  const files = await toIconFiles(data.image.uint8Array);
-  const slug = need.name.replaceAll(" ", "-");
-
-  const [large, small] = await Promise.all([
-    uploadImage({ fileName: `library/icons/${slug}-256.webp`, image: files.large }),
-    uploadImage({ fileName: `library/icons/${slug}-96.webp`, image: files.small }),
-  ]);
-
-  if (large.error) {
-    throw large.error;
-  }
-
-  if (small.error) {
-    throw small.error;
-  }
 
   return {
+    ...(await uploadIcon(need.name, await toIconFiles(data.image.uint8Array))),
     generatedAt: new Date(provenance.generatedAt),
     model: provenance.model,
     promptVersion: provenance.promptVersion,
-    smallUrl: small.data,
     styleVersion: LESSON_ICON_STYLE_VERSION,
-    url: large.data,
   };
 }
 

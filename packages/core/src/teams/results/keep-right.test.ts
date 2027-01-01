@@ -147,7 +147,7 @@ describe("a course that's half a year old", () => {
     const take = () => takeMessage({ id: messages[0]?.id ?? "", now: AT_TEN });
 
     await expect(take()).resolves.toMatchObject({
-      facts: { path: `/courses/${trainingId}/still-right`, title: "Refunds after 30 days" },
+      facts: { path: `/courses/${trainingId}`, title: "Refunds after 30 days" },
     });
 
     await db

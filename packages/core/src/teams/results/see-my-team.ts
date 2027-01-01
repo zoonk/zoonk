@@ -10,7 +10,8 @@ import { shownPersonSchema } from "../people/person-look-contract";
 import { readDrawnPerson } from "../pictures/drawn-person";
 import { PICTURED_TRAINING, readPictures } from "../pictures/read-pictures";
 import { thingSchema } from "../pictures/thing-contract";
-import { toState, workStateSchema } from "./_utils/work-state";
+import { readCoverage } from "../required/_utils/coverage";
+import { getCourseStates, toState, workStateSchema } from "./_utils/work-state";
 
 /** What was finished longer ago isn't news to whoever leads them. */
 const RECENT_DAYS = 45;
@@ -23,9 +24,20 @@ const LARGE_TEAM = 30;
 const SOON_DAYS = 14;
 
 const personSchema = shownPersonSchema.extend({
+  /** Their first day, while it's ahead: nothing is theirs before it. */
+  startsOn: z.date().nullable(),
   /** One for each thing. Null for what they weren't given. */
   states: z.array(workStateSchema.nullable()),
 });
+
+const WORK = {
+  doneOn: true,
+  dueOn: true,
+  personId: true,
+  situationId: true,
+  startedOn: true,
+  trainingId: true,
+} as const;
 
 type Given = Pick<TeamsWork, "doneOn" | "dueOn">;
 
@@ -68,7 +80,7 @@ export const seeMyTeam = defineTeamsRead({
         where: { id: { in: [...leads] } },
       }),
       db.query.teamsPeople.findMany({
-        columns: { id: true, name: true },
+        columns: { firstDay: true, id: true, name: true },
         orderBy: (row) => [asc(row.name), asc(row.id)],
         where: here,
       }),
@@ -78,18 +90,13 @@ export const seeMyTeam = defineTeamsRead({
     // Leading nobody yet, their own work is what Home shows them already.
     const everybody = team.some(({ id }) => !isLead(id)) ? team : [];
 
+    const recent = addDays(today, -RECENT_DAYS);
+
     const works = await db.query.teamsWorks.findMany({
-      columns: {
-        doneOn: true,
-        dueOn: true,
-        personId: true,
-        situationId: true,
-        startedOn: true,
-        trainingId: true,
-      },
+      columns: WORK,
       orderBy: (row) => [asc(row.createdAt), asc(row.id)],
       where: {
-        OR: [{ doneOn: { isNull: true } }, { doneOn: { gte: addDays(today, -RECENT_DAYS) } }],
+        OR: [{ doneOn: { isNull: true } }, { doneOn: { gte: recent } }],
         kind: { in: ["situation", "training"] },
         person: here,
       },
@@ -108,6 +115,7 @@ export const seeMyTeam = defineTeamsRead({
       .slice(0, MOST_THINGS);
 
     const ids = given.map(([id]) => id);
+    const trainingIds = given.flatMap(([id, [first]]) => (first?.trainingId ? [id] : []));
 
     const named = search
       ? searchByWords(everybody, { search, toText: ({ name }) => name })
@@ -127,7 +135,18 @@ export const seeMyTeam = defineTeamsRead({
       )
       .slice(0, MOST_PEOPLE);
 
-    const [trainings, situations, lookOf] = await Promise.all([
+    const [coverage, earlier, trainings, situations, lookOf] = await Promise.all([
+      readCoverage(db, { today, trainingIds }),
+      // Without who did it longer ago, a practice's column says they never had it.
+      db.query.teamsWorks.findMany({
+        columns: WORK,
+        where: {
+          doneOn: { lt: recent },
+          kind: "situation",
+          person: here,
+          situationId: { in: ids },
+        },
+      }),
       db.query.teamsTrainings.findMany({
         columns: { ...PICTURED_TRAINING, id: true, title: true },
         where: { id: { in: ids } },
@@ -141,6 +160,15 @@ export const seeMyTeam = defineTeamsRead({
 
     const pictureOf = await readPictures([...trainings, ...situations]);
 
+    const earlierOf = Map.groupBy(earlier, ({ situationId }) => situationId);
+
+    const readPracticeStates = (id: string, recently: readonly (typeof works)[number][]) =>
+      new Map(
+        [...Map.groupBy([...recently, ...(earlierOf.get(id) ?? [])], (work) => work.personId)].map(
+          ([whose, rounds]) => [whose, toState(rounds)],
+        ),
+      );
+
     const things = given.flatMap(([id, them]) => {
       const training = trainings.find((one) => one.id === id);
       const situation = situations.find((one) => one.id === id);
@@ -149,7 +177,7 @@ export const seeMyTeam = defineTeamsRead({
       return about
         ? [
             {
-              byPerson: Map.groupBy(them, (work) => work.personId),
+              stateOf: training ? getCourseStates(coverage(id)) : readPracticeStates(id, them),
               thing: {
                 id,
                 kind: training ? ("training" as const) : ("situation" as const),
@@ -164,14 +192,12 @@ export const seeMyTeam = defineTeamsRead({
 
     return {
       groups,
-      people: people.map(({ id, name }) => ({
+      people: people.map(({ firstDay, id, name }) => ({
         id,
         look: lookOf(id),
         name,
-        states: things.map(({ byPerson }) => {
-          const theirs = byPerson.get(id);
-          return theirs ? toState(theirs) : null;
-        }),
+        startsOn: firstDay && firstDay > today ? firstDay : null,
+        states: things.map(({ stateOf }) => stateOf.get(id) ?? null),
       })),
       things: things.map(({ thing }) => thing),
       total: named.length,

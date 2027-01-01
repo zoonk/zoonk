@@ -47619,6 +47619,13 @@
                     "additionalProperties": {}
                   }
                 },
+                "saved": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                },
                 "sent": {
                   "type": "array",
                   "items": {
@@ -47631,11 +47638,12 @@
                 "answers",
                 "company",
                 "practices",
+                "saved",
                 "sent"
               ],
               "additionalProperties": false
             },
-            "description": "What's the learner's own at each company that trains them: their answers, their practices while the words are kept, and the notes and practices they sent somebody there"
+            "description": "What's the learner's own at each company that trains them: their answers, the lessons they saved, their practices while the words are kept, and the notes and practices they sent somebody there"
           },
           "conditions": {
             "type": "array",

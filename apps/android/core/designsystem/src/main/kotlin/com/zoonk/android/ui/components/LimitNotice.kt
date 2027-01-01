@@ -236,7 +236,10 @@ private val Limit.Reached.rolling: Boolean
 private val Limit.Reached.usedUp: Boolean
     get() = rolling || period == LimitPeriod.Total
 
-/** The company that pays for the learner has no room, so they used nothing up: it's only paused until its day. */
+/**
+ * The company that pays for the learner has no room, so they used nothing up: it's only paused until its day. Call time
+ * isn't read this way, since the learner's own Plus counts it over a month too.
+ */
 val Limit.Reached.paused: Boolean
     get() = tier == LimitTier.Plus && rolling
 
@@ -539,7 +542,7 @@ private fun reachedTitle(
     limit: Limit.Reached,
     subject: LimitSubject,
 ): Int? {
-    if (limit.paused) return R.string.limit_paused
+    if (limit.paused && subject != LimitSubject.Calls) return R.string.limit_paused
 
     return when (subject) {
         LimitSubject.Help -> {

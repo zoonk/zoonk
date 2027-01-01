@@ -1095,11 +1095,11 @@ msgctxt "zSyU9Z"
 msgid "{count, plural, one {# month after they start} other {# months after they start}}"
 msgstr "{count, plural, other {başladıktan # ay sonra}}"
 
-#. When a course is for. {day} is a date, such as Jan 8, or a weekday.
+#. When a course is for. {day} is a weekday such as “Friday” or a date such as “January 15”.
 #: src/components/approve/for-whom.tsx
-msgctxt "jQX32w"
-msgid "by {day}"
-msgstr "son gün: {day}"
+msgctxt "RhGSRJ"
+msgid "{isToday, select, yes {for today} other {by {day}}}"
+msgstr "{isToday, select, yes {son gün: bugün} other {son gün: {day}}}"
 
 #. When a course is for, counted from each person's first day at work.
 #: src/components/approve/for-whom.tsx
@@ -1548,9 +1548,9 @@ msgstr "Kart ekle"
 
 #. A message from whoever runs training to the company's owner, already written and theirs to change. {name} is the owner. {price} is for everybody for a month.
 #: src/components/billing/start-paying.tsx
-msgctxt "Xh3Y_-"
-msgid "Hi {name}. I’d like to bring the team in. With me that’s {count, plural, one {# person} other {# people}}: {price} a month, plus new lessons and practice."
-msgstr "Merhaba {name}. Ekibi de dahil etmek istiyorum. Benimle birlikte {count, plural, one {# kişi} other {# kişi}}: aylık {price}, artı yeni dersler ve pratikler."
+msgctxt "Kx5Kd-"
+msgid "Hi {name}. I’d like to bring the team in. With me that’s {count, plural, one {# person} other {# people}}: {price} a month. New lessons and practice cost extra."
+msgstr "Merhaba {name}. Ekibi de Zoonk’a dahil etmek istiyorum. Benimle birlikte {count, plural, one {# kişi} other {# kişi}} ediyor: ayda {price}. Yeni dersler ve alıştırmalar ayrıca ücretlendiriliyor."
 
 #: src/components/billing/start-paying.tsx
 msgctxt "Bts1JN"
@@ -1590,9 +1590,9 @@ msgstr "{from} – {to}"
 
 #. Before a small company sends a link to its group chat. {count} counts whoever reads it too, and {price} is for all of them for a month.
 #: src/components/billing/use-price.ts
-msgctxt "XMarxk"
-msgid "{count, plural, one {# person} other {# people}}, counting you: {price} a month, plus new lessons and practice."
-msgstr "{count, plural, one {Sen dahil # kişi} other {Sen dahil # kişi}}: ayda {price}, artı yeni dersler ve pratikler."
+msgctxt "gbJ97U"
+msgid "{count, plural, one {# person} other {# people}}, counting you: {price} a month. New lessons and practice cost extra."
+msgstr "Seninle birlikte {count, plural, one {# kişi} other {# kişi}}: ayda {price}. Yeni dersler ve alıştırmalar ayrıca ücretlendirilir."
 
 #. On a company's Plan and bills page, for somebody who works there and isn't its owner. The names of whoever to ask are under it.
 #: src/components/billing/who-sees-bills.tsx
@@ -2414,6 +2414,12 @@ msgctxt "jRo-mJ"
 msgid "Keep the lesson"
 msgstr "Dersi koru"
 
+#. A button. A document says something else now, and the course goes on with what it said before.
+#: src/components/courses/draft/settle-point.tsx
+msgctxt "xveQAM"
+msgid "Keep the old rule"
+msgstr "Eski kuralı koru"
+
 #. A button. Something a document says stays out of a course, on purpose.
 #. A choice for a training on a list: it isn't added.
 #: src/components/courses/draft/settle-point.tsx
@@ -2431,6 +2437,18 @@ msgstr "Dahil etme"
 msgctxt "8owE4V"
 msgid "Add it"
 msgstr "Ekle"
+
+#. A button. Has a lesson written again with what its document says now.
+#: src/components/courses/draft/settle-point.tsx
+msgctxt "-JBw-b"
+msgid "Change it"
+msgstr "Değiştir"
+
+#. A button. Has a lesson written again with what its document says now. {title} is the lesson.
+#: src/components/courses/draft/settle-point.tsx
+msgctxt "gipTS-"
+msgid "Change “{title}”"
+msgstr "“{title}” öğesini değiştir"
 
 #. A button. Has a lesson written again with something the document says. {title} is the lesson.
 #: src/components/courses/draft/settle-point.tsx
@@ -2678,7 +2696,7 @@ msgctxt "khicIo"
 msgid "Remind {count, plural, one {# person} other {# people}}"
 msgstr "{count, plural, one {# kişiye hatırlat} other {# kişiye hatırlat}}"
 
-#. A message was written outside people's work hours. {when} is a weekday with a time, such as “Monday at 9:00 AM”, with no preposition.
+#. A message was written outside people's work hours. {when} is “Monday at 9:00 AM” or “today at 9:00 AM”, with any word your language needs before a day.
 #: src/components/courses/going/remind.tsx
 msgctxt "tNZ9qN"
 msgid "It leaves {when}"
@@ -3825,13 +3843,12 @@ msgctxt "dVwB3J"
 msgid "{done, number} of {total, number}"
 msgstr "{done, number} / {total, number}"
 
-#. The day something is for, over its title. {day} is a weekday, such as Friday, or a date, such as January 15.
+#. The day something is for, over its title. {day} is a weekday such as “Friday” or a date such as “January 15”.
 #: src/components/given/given-line.tsx
-#: src/components/practice/given-cover.tsx
 #: src/components/required/training-person.tsx
-msgctxt "A7P3Er"
-msgid "By {day}"
-msgstr "Son gün: {day}"
+msgctxt "iQUxYC"
+msgid "{isToday, select, yes {For today} other {By {day}}}"
+msgstr "{isToday, select, yes {Son gün: bugün} other {Son gün: {day}}}"
 
 #. Under a course somebody has to finish today. {name} is the coworker who gave it to them.
 #: src/components/given/given-line.tsx
@@ -3909,7 +3926,13 @@ msgctxt "DAUzcC"
 msgid "Take it back"
 msgstr "Geri al"
 
-#. [date-and-time] When an email leaves, inside a sentence such as “It leaves Monday at 9:00 AM”. {day} is a weekday or a date and {time} a time.
+#. When an email leaves, inside a sentence such as “It leaves today at 9:00 AM”. {time} is a time.
+#: src/components/hears/use-leaves-at.ts
+msgctxt "z_h36D"
+msgid "today at {time}"
+msgstr "bugün saat {time}"
+
+#. [leaves-at] When an email leaves, inside a sentence such as “It leaves Monday at 9:00 AM”. {day} is a weekday or a date and {time} a time. Any word your language needs before a day goes here: “am Montag um 9:00”, “el lunes a las 9:00”.
 #: src/components/hears/use-leaves-at.ts
 msgctxt "glROtB"
 msgid "{day} at {time}"
@@ -3921,7 +3944,7 @@ msgctxt "HjE08m"
 msgid "Work hours"
 msgstr "Mesai saatleri"
 
-#. After something was given or written to people of a company, outside their work hours. {when} is a weekday with a time, such as “Monday at 9:00 AM”, with no preposition.
+#. After something was given or written to people of a company, outside their work hours. {when} is “Monday at 9:00 AM” or “today at 9:00 AM”, with any word your language needs before a day.
 #: src/components/hears/use-tell-sent.tsx
 msgctxt "15bRzN"
 msgid "{count, plural, one {The email leaves {when}} other {The emails leave {when}}}"
@@ -4181,6 +4204,7 @@ msgstr "Kendi dosyandan bir kurs"
 #. [more-things] Ends a short list of courses, tasks and questions: how many others there are, such as “2 more”.
 #: src/components/home/home-days.tsx
 #: src/components/home/queue.tsx
+#: src/components/settings/what-they-see.tsx
 msgctxt "moreThings"
 msgid "{count, number} more"
 msgstr "{count, number} tane daha"
@@ -4288,6 +4312,18 @@ msgctxt "Tv-_2u"
 msgid "Excused"
 msgstr "Muaf"
 
+#. On a card of somebody who runs training or leads a team: this course is theirs to take. {day} is a weekday such as “Friday” or a date such as “January 15”.
+#: src/components/home/use-given-items.tsx
+msgctxt "g-Q2Ld"
+msgid "{isToday, select, yes {Yours, for today} other {Yours, by {day}}}"
+msgstr "Senin kursun, {isToday, select, yes {bugün için} other {son gün: {day}}}"
+
+#. [their-own] On a card of somebody who runs training or leads a team: this course is theirs to take, on no given day.
+#: src/components/home/use-given-items.tsx
+msgctxt "theirOwnCourse"
+msgid "Yours"
+msgstr "Senin kursun"
+
 #. Under a conversation somebody practiced days ago. Another made-up person has the same problem.
 #: src/components/home/use-other-items.tsx
 msgctxt "-KfEhG"
@@ -4357,11 +4393,11 @@ msgctxt "K9wo0L"
 msgid "{name} wants to show you a practice"
 msgstr "{name} sana bir alıştırma göstermek istiyor"
 
-#. Under something to do for a new person before they come. {name} is that person, and {day} the day to have it done by, such as Friday.
+#. Under something to do for a new person before they come. {name} is that person, and {day} the day to have it done by, a weekday such as “Friday” or a date such as “January 15”.
 #: src/components/home/use-people-items.tsx
-msgctxt "lkWJNd"
-msgid "For {name}, who starts soon. By {day}"
-msgstr "Yakında başlayacak olan {name} için. Son gün: {day}"
+msgctxt "WVMGtk"
+msgid "For {name}, who starts soon. {isToday, select, yes {For today} other {By {day}}}"
+msgstr "Yakında başlayacak olan {name} için. {isToday, select, yes {Son gün: bugün} other {Son gün: {day}}}"
 
 #. Under something somebody does with a new person at work, such as “Coffee together”, or for them, such as “Order a headset”. {name} is the new person.
 #: src/components/home/use-people-items.tsx
@@ -4375,11 +4411,11 @@ msgctxt "cSK8Kw"
 msgid "{count, plural, one {# person gets in once your plan starts} other {# people get in once your plan starts}}"
 msgstr "{count, plural, one {Paketin başlayınca # kişi giriş yapabilecek} other {Paketin başlayınca # kişi giriş yapabilecek}}"
 
-#. Under a training only a person can teach. {day} is the day people need it by, such as Friday or January 7.
+#. Under a training only a person can teach. {day} is the day people need it by, a weekday such as “Friday” or a date such as “January 15”. “By today” is when it's due, never “so far”.
 #: src/components/home/use-required-items.tsx
-msgctxt "LEkqqx"
-msgid "Somebody teaches it, by {day}"
-msgstr "Eğitimi biri veriyor, son gün: {day}"
+msgctxt "1r5mTP"
+msgid "Somebody teaches it, {isToday, select, yes {by today} other {by {day}}}"
+msgstr "Eğitimi biri veriyor, {isToday, select, yes {son gün: bugün} other {son gün: {day}}}"
 
 #. On the first page of whoever runs training: people who took it and whose signature isn't there yet, on a screen or on paper.
 #: src/components/home/use-required-items.tsx
@@ -5933,11 +5969,11 @@ msgctxt "S7_5f1"
 msgid "{done, number} of {people, number}"
 msgstr "{done, number} / {people, number}"
 
-#. Under a course's name: how many of its people have finished it, and the day it's for. The first number is large. {day} is a day such as “Monday” or “January 7”.
+#. Under a course's name: how many of its people have finished it, and the day it's for. The first number is large. {day} is a weekday such as “Friday” or a date such as “January 15”. “By today” is when it's due, never “so far”.
 #: src/components/look/thing-head.tsx
-msgctxt "boNMn9"
-msgid "<big>{done, number}</big> of {total, plural, one {# person} other {# people}}, by {day}"
-msgstr "<big>{done, number}</big> / {total, plural, one {# kişi} other {# kişi}}, son gün: {day}"
+msgctxt "aYycmG"
+msgid "<big>{done, number}</big> of {total, plural, one {# person} other {# people}}, {isToday, select, yes {by today} other {by {day}}}"
+msgstr "<big>{done, number}</big> / {total, plural, one {# kişi} other {# kişi}}, {isToday, select, yes {son gün: bugün} other {son gün: {day}}}"
 
 #. Under a course's name: how many of its people have finished it. The first number is large.
 #: src/components/look/thing-head.tsx
@@ -7342,17 +7378,11 @@ msgctxt "SWSSNW"
 msgid "{count, number} new"
 msgstr "{count, number} yeni kişi"
 
-#. A label beside somebody new at a company. {day} is a weekday or a date, such as Thursday or Jan 15.
+#. [one-invited] A label beside one person of a company, man or woman, who was invited and never logged in. Their email may still have to leave.
 #: src/components/people/everyone.tsx
-msgctxt "Wq0GYZ"
-msgid "Starts {day}"
-msgstr "Başlangıç: {day}"
-
-#. A label beside somebody of a company who never logged in.
-#: src/components/people/everyone.tsx
-msgctxt "qJje_s"
+msgctxt "oneInvited"
 msgid "Invited"
-msgstr "Davet edilenler"
+msgstr "Davet bekliyor"
 
 #. A row on a sheet about a course a team was given: opens the course's page.
 #: src/components/people/given-sheet.tsx
@@ -7411,7 +7441,7 @@ msgctxt "-hA7v6"
 msgid "People in {team}"
 msgstr "{team} ekibindeki kişiler"
 
-#. Over a company's people, after some were added outside work hours. {when} is a weekday with a time, such as “Monday at 9:00 AM”, with no preposition.
+#. Over a company's people, after some were added outside work hours. {when} is “Monday at 9:00 AM” or “today at 9:00 AM”, with any word your language needs before a day.
 #: src/components/people/held-invitations.tsx
 msgctxt "IYkxag"
 msgid "{count, plural, one {# invitation leaves {when}} other {# invitations leave {when}}}"
@@ -7435,7 +7465,7 @@ msgctxt "hW3LKV"
 msgid "Invited on {day}"
 msgstr "{day} tarihinde davet edildi"
 
-#. On the page of somebody new. {when} is a weekday with a time, such as “Monday at 9:00 AM”, with no preposition.
+#. On the page of somebody new. {when} is “Monday at 9:00 AM” or “today at 9:00 AM”, with any word your language needs before a day.
 #: src/components/people/invited-line.tsx
 msgctxt "fvPWfe"
 msgid "Their invitation leaves {when}"
@@ -8250,6 +8280,12 @@ msgctxt "RjOLpc"
 msgid "starts {day}"
 msgstr "başlangıç: {day}"
 
+#. A label beside somebody new at a company. {day} is a weekday or a date, such as Thursday or Jan 15.
+#: src/components/people/use-starts-words.ts
+msgctxt "Wq0GYZ"
+msgid "Starts {day}"
+msgstr "Başlangıç: {day}"
+
 #. Names a list of everybody a message goes to.
 #: src/components/people/who-gets-it.tsx
 msgctxt "IoIa8-"
@@ -8569,18 +8605,6 @@ msgstr "Bitirdik"
 msgctxt "NLk8Jm"
 msgid "Working out who you’ll talk to…"
 msgstr "Kiminle konuşacağını belirliyoruz…"
-
-#. Under what somebody to practice with says: who gave it, and the day it's for. {name} is a colleague and {day} a day such as “Friday” or “January 7”.
-#: src/components/practice/given-cover.tsx
-msgctxt "jkm7N-"
-msgid "From {name}, by {day}"
-msgstr "Atayan: {name}, son gün: {day}"
-
-#. [sent-by] Under what somebody to practice with says: the colleague who gave it, such as Leo.
-#: src/components/practice/given-cover.tsx
-msgctxt "6ERahF"
-msgid "From {name}"
-msgstr "Gönderen: {name}"
 
 #. Already typed after “Our team needs” in the box that makes a course. {title} is a conversation people practiced, such as The sofa arrived torn, and {goal} what most of them don't do, such as Find out what she needs.
 #: src/components/practice/hard-for-team.tsx
@@ -9269,9 +9293,9 @@ msgstr "{price} altında"
 
 #. Beside a price in large type, such as $5.
 #: src/components/prices.tsx
-msgctxt "TdS9Ed"
-msgid "a month for each person, plus new lessons and practice"
-msgstr "kişi başı aylık, yeni dersler ve pratikler hariç"
+msgctxt "G2_Ms7"
+msgid "a month for each person. New lessons and practice cost extra"
+msgstr "kişi başı aylık ücret. Yeni dersler ve alıştırmalar ayrıca ücretlendirilir"
 
 #. On the prices, what a company gets.
 #: src/components/prices.tsx
@@ -11719,9 +11743,9 @@ msgstr "Örnekler"
 
 #. Under the box. {price} is a price, such as $5.
 #: src/components/team-box.tsx
-msgctxt "QvT_R_"
-msgid "Start free with Zoonk, no account needed. With your team, {price} a month for each person, plus new lessons and practice."
-msgstr "Zoonk ile ücretsiz başla, hesap gerekmez. Ekibinle kullanırken kişi başı aylık {price}, yeni dersler ve alıştırmalar ayrıca ücretlendirilir."
+msgctxt "v0Vg03"
+msgid "Start free with Zoonk, no account needed. With your team, {price} a month for each person. New lessons and practice cost extra."
+msgstr "Zoonk ile ücretsiz başla, hesap gerekmez. Ekibinle kişi başı ayda {price}. Yeni dersler ve alıştırmalar ayrıca ücretlendirilir."
 
 #. Something a team needs, ending “Our team needs …” and going on from it. Keep the words “hard feedback” together.
 #: src/components/try/ask-need.tsx

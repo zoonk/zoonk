@@ -23,3 +23,17 @@ export function findWhoseDay<Person extends WithDay>(
     people: people.filter(({ dueOn }) => (dueOn?.getTime() ?? null) === next),
   };
 }
+
+/**
+ * Whom a reminder can be for: it's on their list, and nobody excused them. Whoever isn't in yet, or only has a record
+ * that ended, has nothing to open.
+ */
+export function findToRemind<Person extends WithDay & { excused: unknown; workId: string | null }>(
+  missing: readonly Person[],
+  today: Date,
+): ReturnType<typeof findWhoseDay<Person>> {
+  return findWhoseDay(
+    missing.filter(({ excused, workId }) => !excused && workId !== null),
+    today,
+  );
+}

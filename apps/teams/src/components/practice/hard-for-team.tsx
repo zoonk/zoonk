@@ -3,7 +3,7 @@ import { ExplainBetter } from "@/components/courses/ask-for-change";
 import { canChange } from "@/components/courses/can-change";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getTraining, getWritingCost } from "@/lib/my-trainings";
-import { NEW_COURSE_PATH } from "@/lib/training-paths";
+import { PLACE_PATHS } from "@/lib/places";
 import { type seeTeamPractice } from "@zoonk/core/practice/see-team";
 import { getExtracted } from "next-intl/server";
 import { type z } from "zod";
@@ -37,7 +37,7 @@ async function TeachIt({
 
   return (
     <NeedLink
-      href={getCompanyPath(company, NEW_COURSE_PATH)}
+      href={getCompanyPath(company, PLACE_PATHS.courses)}
       need={t({
         description:
           "Already typed after “Our team needs” in the box that makes a course. {title} is a conversation people practiced, such as The sofa arrived torn, and {goal} what most of them don't do, such as Find out what she needs.",

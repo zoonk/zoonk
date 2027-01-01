@@ -34,7 +34,7 @@ export function useTeamPrice(offer: Offer | null, people: number): string | null
     description:
       "Before a small company sends a link to its group chat. {count} counts whoever reads it too, and {price} is for all of them for a month.",
     message:
-      "{count, plural, one {# person} other {# people}}, counting you: {price} a month, plus new lessons and practice.",
+      "{count, plural, one {# person} other {# people}}, counting you: {price} a month. New lessons and practice cost extra.",
     values: { count: people, price: money(people * (offer.cardCents ?? offer.personCents)) },
   });
 }

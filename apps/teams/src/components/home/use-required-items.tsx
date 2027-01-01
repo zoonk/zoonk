@@ -1,4 +1,4 @@
-import { useDayWords } from "@/components/given/day";
+import { useDueValues, useDueWords } from "@/components/given/day";
 import { getClassPath, getRequiredPath, getRequirementPath } from "@/lib/required-paths";
 import { type DecisionOf } from "@zoonk/core/teams/results/decision-contract";
 import { getSticker } from "@zoonk/learn/stickers/stickers";
@@ -11,7 +11,8 @@ import { type QueueItem } from "./queue-item";
 export function useRequiredItems({ company, today }: OnHome) {
   const t = useExtracted();
   const format = useFormatter();
-  const toDay = useDayWords(today);
+  const toDay = useDueWords(today);
+  const toDue = useDueValues(today);
 
   return {
     class: ({ dueOn, id, picture, title }: DecisionOf<"class">): QueueItem => {
@@ -31,9 +32,9 @@ export function useRequiredItems({ company, today }: OnHome) {
         key: id,
         line: t({
           description:
-            "Under a training only a person can teach. {day} is the day people need it by, such as Friday or January 7.",
-          message: "Somebody teaches it, by {day}",
-          values: { day: toDay(dueOn, "sentence") },
+            "Under a training only a person can teach. {day} is the day people need it by, a weekday such as “Friday” or a date such as “January 15”. “By today” is when it's due, never “so far”.",
+          message: "Somebody teaches it, {isToday, select, yes {by today} other {by {day}}}",
+          values: toDue(dueOn),
         }),
         mark: <DayMark>{toDay(dueOn)}</DayMark>,
         title,

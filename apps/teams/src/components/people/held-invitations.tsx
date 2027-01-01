@@ -26,7 +26,7 @@ export function HeldInvitations({
       onSend={() => change(() => sendInvitationsAction(company))}
       title={t({
         description:
-          "Over a company's people, after some were added outside work hours. {when} is a weekday with a time, such as “Monday at 9:00 AM”, with no preposition.",
+          "Over a company's people, after some were added outside work hours. {when} is “Monday at 9:00 AM” or “today at 9:00 AM”, with any word your language needs before a day.",
         message:
           "{count, plural, one {# invitation leaves {when}} other {# invitations leave {when}}}",
         values: { count, when: toLeavesAt(leavesAt) },

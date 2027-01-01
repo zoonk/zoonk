@@ -89,7 +89,7 @@ function PriceCard({ currency }: { currency: BillCurrency }) {
         isLong={amount.length > SHORT_PRICE}
         per={t({
           description: "Beside a price in large type, such as $5.",
-          message: "a month for each person, plus new lessons and practice",
+          message: "a month for each person. New lessons and practice cost extra",
         })}
       >
         <b>{amount}</b>

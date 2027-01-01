@@ -40,7 +40,7 @@ test("two colleagues practice on two phones: one shows a code, and the other lan
   await page.goto(`/c/${company}/practice`);
   await page.getByRole("link", { name: "Diane, a customer" }).click();
   await readNotice(page);
-  await page.getByRole("button", { name: "More" }).click();
+  await page.getByRole("button", { exact: true, name: "More" }).click();
   await page.getByRole("menuitem", { name: "With a colleague" }).click();
   await page.getByRole("button", { name: "Yourself" }).click();
 

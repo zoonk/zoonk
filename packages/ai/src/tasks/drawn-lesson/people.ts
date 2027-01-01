@@ -1,6 +1,6 @@
 /**
  * The people a drawing can show, by the names of their pictures. Each is somebody else, and they're Teams' own drawn faces
- * (`toFaceSvg` in apps/teams) cut round, as files of Main's in `public/lesson-icons`, with a row each in `lesson_icons`.
+ * (`toFaceSvg` in apps/teams) cut round, with a file each in core (`library/icons/people`).
  */
 export const LIBRARY_PEOPLE = [
   "bald man with glasses",

@@ -1,7 +1,7 @@
 "use client";
 
 import { useSheetHost } from "@/components/app/sheet-host";
-import { useDayWords } from "@/components/given/day";
+import { usePlainDate } from "@/components/given/day";
 import { useLeavesAt } from "@/components/hears/use-leaves-at";
 import { toFacePerson } from "@/components/look/to-face-person";
 import { writeToPeopleAction } from "@/components/results/lead-actions";
@@ -63,7 +63,7 @@ function Message({
   trainingId,
 }: OfCourse & { onDone: () => void; opened: Opened }) {
   const t = useExtracted();
-  const toDay = useDayWords(today);
+  const toDate = usePlainDate(today);
   const toLeavesAt = useLeavesAt();
   const remindLabel = useRemindLabel();
   const { change, pending } = useChange();
@@ -81,7 +81,7 @@ function Message({
       leavesAt
         ? t({
             description:
-              "A message was written outside people's work hours. {when} is a weekday with a time, such as “Monday at 9:00 AM”, with no preposition.",
+              "A message was written outside people's work hours. {when} is “Monday at 9:00 AM” or “today at 9:00 AM”, with any word your language needs before a day.",
             message: "It leaves {when}",
             values: { when: toLeavesAt(leavesAt) },
           })
@@ -127,7 +127,7 @@ function Message({
                   description:
                     "Over a message to somebody who still has a course: when the reader last wrote about it. {day} is a date, such as January 5.",
                   message: "You wrote on {day}",
-                  values: { day: toDay(last.on, "sentence") },
+                  values: { day: toDate(last.on) },
                 })
               : t({
                   description: "Everybody a message would go to got one today already.",

@@ -60,7 +60,12 @@ export function createCliManifest(product: CompanyProduct) {
   const sayCommands = (text: string) =>
     text.replaceAll(/[a-z]+(?:_[a-z]+)+/gu, (name) => {
       const command = commandOf.get(name);
-      return command ? `\`zoonk ${GROUPS[product]} ${command}\`` : name;
+
+      if (!command) {
+        throw new Error(`No tool of ${product} is called ${name}, which a description names.`);
+      }
+
+      return `\`zoonk ${GROUPS[product]} ${command}\``;
     });
 
   return capabilities.map((capability) => {
