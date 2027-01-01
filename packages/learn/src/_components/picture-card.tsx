@@ -213,7 +213,16 @@ function StateMark({ mark, state }: { mark?: React.ReactNode; state: PictureStat
   return isOver(state) ? (
     <>
       {state === "known" ? <StatusMark status="skipped" /> : <DoneMark />}
-      <span className="sr-only">{state === "known" ? alreadyKnown : t("Done")}</span>
+      <span className="sr-only">
+        {state === "known"
+          ? alreadyKnown
+          : t({
+              description:
+                "[completion-status] Indicates that a learning item, task, or preparation step is finished.",
+              id: "studyItemDone",
+              message: "Done",
+            })}
+      </span>
     </>
   ) : (
     mark
