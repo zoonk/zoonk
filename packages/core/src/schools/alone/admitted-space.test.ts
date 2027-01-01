@@ -4,7 +4,9 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { signInStaffWithPasskey } from "../../_test-utils/staff-approval";
+import { makeOneSchool } from "../_test-utils/one-school";
 import { resetMail } from "../_test-utils/reset-mail";
+import { setSettings } from "../_test-utils/set-settings";
 import { signInToSchool, signOutOfSchool } from "../_test-utils/sign-in";
 import {
   EIGHTH,
@@ -16,6 +18,7 @@ import {
 import { ready } from "../_test-utils/test-school";
 import { isStudentsSchoolGone } from "../access/reader";
 import { askSchool, changeSchool, openSchoolRecord } from "../access/run-school-capability";
+import { readSchoolFacts } from "../access/school-facts";
 import { changeClass } from "../classes/change-class";
 import { listClasses } from "../classes/list-classes";
 import { makeClassCards, openClassCode, seeClassKeys } from "../keys/class-keys";
@@ -340,6 +343,22 @@ describe("a space our team approved", { timeout: 60_000 }, () => {
     await expect(askSchool(seeAdmission, { schoolId })).resolves.toMatchObject({
       data: { lastEnded: "stopped", state: "filling" },
     });
+  });
+
+  it("is no way out for whoever a school named to answer, where two always stay", async () => {
+    const school = await makeOneSchool({
+      staff: [{ name: ["Nadia", "Reyes"], role: "counselor" }],
+    });
+    const helpers = [school.personId(["Paula", "Nadar"]), school.personId(["Nadia", "Reyes"])];
+    await setSettings(school.schoolId, { helpers });
+
+    await expect(changeSchool(stopAnswering, { schoolId: school.schoolId })).resolves.toMatchObject(
+      { reason: "notYours" },
+    );
+
+    const facts = await readSchoolFacts(school.schoolId);
+
+    expect(facts?.settings.helpers).toStrictEqual(helpers);
   });
 
   it("shows the colleague who asked for an adult, at the same moment as the teacher, and nothing else", async () => {
