@@ -1,22 +1,15 @@
 "use client";
 
-import { getSchoolSubject } from "@/lib/school-subject";
 import { type PaperFacts, type PaperStudent } from "@zoonk/core/schools/marks/paper-facts";
 import { nameOutcome } from "@zoonk/core/schools/marks/report-card";
 import { type SharedMarks } from "@zoonk/core/schools/marks/shared-marks";
 import { type Words } from "@zoonk/core/schools/places/place-words-schema";
 import { isMarked } from "@zoonk/core/schools/places/scale-values";
-import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowLeading,
-  ListRowTitle,
-  ListRowTrailing,
-} from "@zoonk/learn/_components/list-group";
+import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { SubjectGlyph } from "@zoonk/learn/_components/subject-label";
+import { PictureRow } from "@zoonk/learn/_components/picture-row";
 import { useExtracted } from "next-intl";
+import { getSubjectPicture } from "../look/kind-stickers";
 import { ResultText } from "./mark-text";
 
 type Subject = PaperFacts["subjects"][number];
@@ -41,12 +34,14 @@ export function YearForTeacher({ words }: { words: Words }) {
 
 /** How their year ended, once the school shared it: the word for it, and what each subject added up to. */
 export function MyYear({
+  languages,
   nameOf,
   scale,
   student,
   subjects,
   words,
 }: {
+  languages: readonly string[];
   nameOf: (name: Subject["name"]) => string;
   scale: SharedMarks["scale"];
   student: PaperStudent | undefined;
@@ -74,17 +69,15 @@ export function MyYear({
       {marked.length > 0 && (
         <ListGroup>
           {marked.map(({ id, key, name, year }) => (
-            <ListRow key={id}>
-              <ListRowLeading>
-                <SubjectGlyph subject={getSchoolSubject(key)} />
-              </ListRowLeading>
-              <ListRowContent>
-                <ListRowTitle>{nameOf(name)}</ListRowTitle>
-              </ListRowContent>
-              <ListRowTrailing className="text-foreground text-base">
+            <PictureRow
+              key={id}
+              picture={getSubjectPicture({ languages, subjectKey: key })}
+              title={nameOf(name)}
+            >
+              <span className="text-foreground text-base">
                 <ResultText scale={scale} value={year} />
-              </ListRowTrailing>
-            </ListRow>
+              </span>
+            </PictureRow>
           ))}
         </ListGroup>
       )}
