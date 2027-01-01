@@ -71,22 +71,25 @@ describe("a student who asks for a person", () => {
   let counselor: string;
   let principal: string;
 
+  const nameHelpers = (...ids: string[]) =>
+    world.as("principal", () =>
+      changeSchool(changeHelpers, {
+        helpers: ids.map((personId) => ({
+          personId,
+          place: personId === counselor ? "Room 12" : "",
+        })),
+        minutes: 10,
+        schoolId: world.home.schoolId,
+      }),
+    );
+
   beforeAll(async () => {
     world = await makeSchoolWorld();
     counselor = world.staffId("counselor");
     principal = world.staffId("principal");
 
     // The counselor first: 7:50, and they aren't in yet.
-    await world.as("principal", () =>
-      changeSchool(changeHelpers, {
-        helpers: [
-          { personId: counselor, place: "Room 12" },
-          { personId: principal, place: "" },
-        ],
-        minutes: 10,
-        schoolId: world.home.schoolId,
-      }),
-    );
+    await nameHelpers(counselor, principal);
   });
 
   beforeEach(async () => {
@@ -186,6 +189,23 @@ describe("a student who asks for a person", () => {
     );
 
     await expect(talk()).resolves.toMatchObject({ asked: { coming: "Paula" } });
+  });
+
+  it("moves on at once when whoever was coming is replaced", async () => {
+    const office = world.staffId("office");
+    await ask();
+    await tell();
+
+    await world.as("counselor", () => changeSchool(goToStudent, { personId: world.home.personId }));
+
+    await expect(talk()).resolves.toMatchObject({ asked: { coming: "Carl" } });
+
+    await nameHelpers(office, principal);
+
+    await expect(talk()).resolves.toMatchObject({ asked: { coming: null, knownIds: [office] } });
+    await expect(tell()).resolves.toStrictEqual([office]);
+
+    await nameHelpers(counselor, principal);
   });
 
   it("is never ended by an id sent for another student", async () => {

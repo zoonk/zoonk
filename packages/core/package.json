@@ -1313,6 +1313,7 @@
     "./schools/day/list-today": "./src/schools/day/list-today.ts",
     "./schools/day/newcomer": "./src/schools/day/newcomer.ts",
     "./schools/day/say-how-it-went": "./src/schools/day/say-how-it-went.ts",
+    "./schools/day/school-time": "./src/schools/day/school-time.ts",
     "./schools/day/see-class": "./src/schools/day/see-class.ts",
     "./schools/day/store-board-photo": "./src/schools/day/store-board-photo.ts",
     "./schools/diary/classes-a-file": "./src/schools/diary/classes-a-file.ts",

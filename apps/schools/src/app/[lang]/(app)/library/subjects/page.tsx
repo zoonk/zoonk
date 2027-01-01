@@ -16,8 +16,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Other subjects") };
 }
 
-async function Subjects({ school: { id: schoolId, place } }: Pick<CurrentSchool, "school">) {
-  const subjects = readyOrMissing(await listLibrarySubjects({ place, schoolId }));
+async function Subjects({
+  school: { id: schoolId, isForGrownUps, place },
+}: Pick<CurrentSchool, "school">) {
+  const subjects = readyOrMissing(await listLibrarySubjects({ isForGrownUps, place, schoolId }));
 
   return (
     <PictureCards>

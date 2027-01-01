@@ -1,4 +1,4 @@
-import { type ForClass } from "./school-paths";
+import { type ForClass, type PlanSubject } from "./school-paths";
 import { toQuery } from "./to-query";
 
 /** Every subject but theirs. */
@@ -29,8 +29,8 @@ export function getAnotherTopicPath({
 }
 
 /** Everything a class had, day by day, with the photos of its board. */
-export function getClassDaysPath(classId: string) {
-  return `/classes/${classId}/plan/days` as const;
+export function getClassDaysPath(classId: string, { gradeKey, subjectId }: PlanSubject = {}) {
+  return `/classes/${classId}/plan/days${toQuery({ grade: gradeKey, subject: subjectId })}` as const;
 }
 
 /** The plans waiting for whoever reads them before class. */

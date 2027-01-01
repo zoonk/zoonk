@@ -2,8 +2,10 @@ import "server-only";
 import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
 import { type SchoolAnswer } from "../access/school-answer";
 import { type ClassBoard } from "../day/board-photos";
+import { toInstant } from "../day/school-time";
 import { type ListedItem } from "../library/library-contract";
 import { listUnitsOf } from "../library/list-units";
+import { listPlanAudiences, pickPlan } from "../library/shared-items";
 import { type Localized } from "../places/place-schema";
 import {
   type ClassTime,
@@ -13,7 +15,13 @@ import {
 } from "./list-teaching";
 import { readTopics } from "./read-topics";
 import { getTeachingAhead } from "./teaching-ahead";
-import { type NextItem, findFreeTime, listNextItems, listSuggestions } from "./teaching-days";
+import {
+  type NextItem,
+  findFreeTime,
+  getTeachingLanguage,
+  listNextItems,
+  listSuggestions,
+} from "./teaching-days";
 
 /** Of its one subject, about two weeks. */
 const MOST_NEXT = 6;
@@ -255,10 +263,12 @@ export type ComingLesson = Pick<
 };
 
 /** Each class's next day, first to last: what's planned on it, or what would come next. */
-export async function listComingLessons(): Promise<ComingLesson[]> {
+export async function listComingLessons({ classId }: { classId?: string } = {}): Promise<
+  ComingLesson[]
+> {
   "use cache: private";
 
-  const answer = await getTeachingAhead();
+  const answer = await getTeachingAhead({ classId });
 
   if (answer.status !== "ready") {
     return [];
@@ -266,10 +276,25 @@ export async function listComingLessons(): Promise<ComingLesson[]> {
 
   const { schools, tracks } = answer.data;
 
-  const { items: itemsOf, names } = await readTopics(tracks);
+  const upcoming = tracks.map(({ times, planned }) =>
+    times.filter(
+      ({ day, isOver, slot }) =>
+        !isOver &&
+        !planned.some((plan) => plan.day === day && plan.slot === slot && plan.state !== "planned"),
+    ),
+  );
+  const unpinned = tracks.flatMap(({ planned }, index) =>
+    planned.flatMap(({ day, itemIds, planId }) =>
+      day === upcoming[index]?.[0]?.day && !planId ? itemIds : [],
+    ),
+  );
+  const [{ items: itemsOf, names }, available] = await Promise.all([
+    readTopics(tracks),
+    listPlanAudiences([...new Set(unpinned)].toSorted()),
+  ]);
 
   const lessons = tracks.flatMap((track, index): ComingLesson[] => {
-    const ahead = track.times.filter(({ isOver }) => !isOver);
+    const ahead = upcoming[index] ?? [];
     const next = ahead.filter(({ day }) => day === ahead[0]?.day);
     const school = schools.find(({ id }) => id === track.schoolId);
     const suggested = listSuggestions({ items: itemsOf[index] ?? [], track });
@@ -282,9 +307,18 @@ export async function listComingLessons(): Promise<ComingLesson[]> {
       if (plan) {
         const titles = names.filter(({ id }) => plan.itemIds.includes(id));
 
+        const itemId = plan.itemIds[0] ?? "";
+        const written =
+          plan.planId ??
+          pickPlan({
+            age: track.age,
+            language: getTeachingLanguage(school?.languages ?? []),
+            plans: available.filter(({ itemIds }) => itemIds.includes(itemId)),
+          });
+
         return {
-          isWritten: true,
-          itemId: plan.itemIds[0] ?? "",
+          isWritten: written !== null,
+          itemId,
           picture: titles.find(({ picture }) => picture)?.picture ?? null,
           planId: plan.id,
           title: titles.map(({ title }) => title).join(", "),
@@ -319,12 +353,24 @@ export async function listComingLessons(): Promise<ComingLesson[]> {
       : [{ ...own, lesson: null, time: null }];
   });
 
-  const whenOf = ({ time }: ComingLesson) => (time ? `${time.day} ${time.starts ?? "99"}` : "9999");
+  const zones = new Map(schools.map(({ id, timeZone }) => [id, timeZone]));
+  const whenOf = ({ schoolId, time }: ComingLesson) => {
+    if (!time) {
+      return "9999";
+    }
+
+    const { day, starts } = time;
+    const timeZone = zones.get(schoolId);
+    return starts && timeZone
+      ? toInstant({ day, time: starts, timeZone }).toISOString()
+      : `${day}T99`;
+  };
 
   // Of two at no hour, the one with something to get ready comes first.
   const hasNothing = ({ lesson }: ComingLesson) => Number(lesson === null);
 
-  return lessons.toSorted(
-    (a, b) => whenOf(a).localeCompare(whenOf(b)) || hasNothing(a) - hasNothing(b),
-  );
+  return lessons
+    .map((one) => ({ one, when: whenOf(one) }))
+    .toSorted((a, b) => a.when.localeCompare(b.when) || hasNothing(a.one) - hasNothing(b.one))
+    .map(({ one }) => one);
 }

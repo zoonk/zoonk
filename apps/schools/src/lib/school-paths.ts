@@ -1,8 +1,8 @@
 import { toQuery } from "./to-query";
 
 /** A class, or one of its subjects. */
-export function getClassPath(classId: string, subjectId?: string) {
-  return `/classes/${classId}${toQuery({ subject: subjectId })}` as const;
+export function getClassPath(classId: string, subjectId?: string, gradeKey?: string | null) {
+  return `/classes/${classId}${toQuery({ grade: gradeKey, subject: subjectId })}` as const;
 }
 
 type SkillNeed = { classSubjectId: string; personIds: readonly string[]; skillId: string };
@@ -83,24 +83,43 @@ export function getAskPath({
   return `/classes/${classId}/ask${toQuery({ skill: skillId, subject: subjectId })}` as const;
 }
 
+export type GiveTo = { dueOn?: string | null; personIds?: readonly string[] };
+
+function toGiveQuery({ dueOn, personIds }: GiveTo) {
+  return {
+    day: dueOn === null ? "any" : dueOn,
+    for: personIds?.length ? personIds.join(",") : undefined,
+  };
+}
+
 /** Going through a lesson with the class, on its board. */
 export function getShowLessonPath({
   classId,
   from,
   lessonId,
+  to,
   subjectId,
 }: {
   classId: string;
   /** Where it was picked, which its end goes back to: asking the class, giving it, what it was given, or its topic. Planning otherwise. */
-  from?: "asking" | "giving" | { givenId: string } | { itemId: string };
+  to?: GiveTo;
+  from?: "asking" | "giving" | { givenId: string } | ForClass;
   lessonId: string;
   subjectId: string;
 }) {
+  const topic = typeof from === "object" && "itemId" in from ? from : null;
   return `/classes/${classId}/show/${lessonId}${toQuery({
+    ...toGiveQuery(to ?? {}),
+    ...(topic && {
+      class: topic.subjectId,
+      day: topic.day,
+      grade: topic.gradeKey,
+      slot: topic.slot,
+    }),
     asking: from === "asking" ? 1 : null,
     given: typeof from === "object" && "givenId" in from ? from.givenId : null,
     giving: from === "giving" ? 1 : null,
-    item: typeof from === "object" && "itemId" in from ? from.itemId : null,
+    item: topic?.itemId,
     subject: subjectId,
   })}` as const;
 }
@@ -145,8 +164,8 @@ export function getNewcomerPath(enrollmentId: string) {
 }
 
 /** What a class was given, and how it's going. */
-export function getClassWorkPath(classId: string, subjectId?: string) {
-  return `/classes/${classId}/work${toQuery({ subject: subjectId })}` as const;
+export function getClassWorkPath(classId: string, subjectId?: string, gradeKey?: string | null) {
+  return `/classes/${classId}/work${toQuery({ grade: gradeKey, subject: subjectId })}` as const;
 }
 
 /** How each child of a class writes, while they learn to. */
@@ -163,20 +182,19 @@ export function getGivePath({
   guess,
   lessonId,
   make,
-  personIds = [],
+  dueOn,
+  personIds,
   skillId,
   subjectId,
   taskId,
   textId,
-}: {
+}: GiveTo & {
   classId: string;
   /** Which of the groups that are stuck, from 1. */
   guess?: number;
   lessonId?: string;
   /** One kind of work: a shelf to pick from, or something of the teacher's own. */
   make?: GivenKind;
-  /** Whom the teacher has in mind. */
-  personIds?: readonly string[];
   skillId?: string;
   subjectId?: string;
   /** Something of the library's to write. */
@@ -186,7 +204,7 @@ export function getGivePath({
 }) {
   const query = new URLSearchParams(
     Object.entries({
-      for: personIds.length > 0 ? personIds.join(",") : undefined,
+      ...toGiveQuery({ dueOn, personIds }),
       guess: guess?.toString(),
       lesson: lessonId,
       make,
@@ -338,21 +356,19 @@ export type ItemPiece = "activity" | "lesson" | "questions" | "sheet";
 
 /** One thing that's ready for an item, to look at before it's used. */
 export function getPiecePath({
+  day,
   gradeKey,
   itemId,
   piece,
   planId,
+  slot,
   subjectId,
-}: {
-  /** For whoever looks at another grade than their classes'. */
-  gradeKey?: string | null;
-  itemId: string;
+}: ForClass & {
   piece: ItemPiece;
   /** A version other than the newest, such as one in another language. */
   planId?: string;
-  subjectId?: string | null;
 }) {
-  return `/library/${itemId}/${piece}${toQuery({ class: subjectId, grade: gradeKey, plan: planId })}` as const;
+  return `/library/${itemId}/${piece}${toQuery({ class: subjectId, day, grade: gradeKey, plan: planId, slot })}` as const;
 }
 
 /** A topic about to go on a class's calendar. It opens the topic, or only what it's called where a school has no library. */
@@ -370,7 +386,7 @@ export function getTeachPath(planId: string) {
   return `/plans/${planId}/teach` as const;
 }
 
-type PlanSubject = { gradeKey?: string | null; subjectId?: string };
+export type PlanSubject = { gradeKey?: string | null; subjectId?: string };
 
 /** What a class is going to be taught, in one of its subjects. */
 export function getClassPlanPath(classId: string, { gradeKey, subjectId }: PlanSubject = {}) {

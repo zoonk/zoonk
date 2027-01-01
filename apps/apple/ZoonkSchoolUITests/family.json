@@ -585,7 +585,8 @@
               "roles": [],
               "timeZone": "America/Los_Angeles"
             }
-          ]
+          ],
+          "age": null
         }
       }
     },
@@ -1188,6 +1189,7 @@
               "date": "Date",
               "decision": "Decision",
               "diary": "Class record",
+              "enterMarks": "Enter grades",
               "finalMark": "Final grade",
               "grade": "Grade level",
               "guardian": "Parent or guardian",

@@ -17,6 +17,7 @@ import { saveHomeAddress } from "../people/home-address";
 import { seePerson } from "../people/see-person";
 import { openSchool } from "../schools/open-school";
 import { bring } from "./_test-utils/bring";
+import { listStudentEmails } from "./_test-utils/list-student-emails";
 import { BRAZIL, ENGLAND, MEXICO, TURKEY, UNITED_STATES } from "./_test-utils/ugly-files";
 import { bringList } from "./bring-list";
 import { forgetDueLists } from "./forget-list";
@@ -302,16 +303,7 @@ describe("bringing a school's people", () => {
   });
 
   it("brings what each student logs in with, never one that's taken, and takes it back", async () => {
-    const readEmails = () =>
-      inSchools({ read: [schoolId] }, async (client) => {
-        const rows = await client.query.studentEmails.findMany({
-          columns: { address: true },
-          orderBy: { address: "asc" },
-          with: { person: { columns: { givenName: true } } },
-        });
-
-        return rows.map(({ address, person }) => `${person.givenName} ${address}`);
-      });
+    const readEmails = () => inSchools({ read: [schoolId] }, listStudentEmails);
 
     const first = await bring(
       schoolId,

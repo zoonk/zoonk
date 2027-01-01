@@ -49,7 +49,7 @@ function TermAction({
 
   const enterGrades =
     gradesHref && !term.closedOn ? (
-      <EnterLink href={gradesHref}>{t("Enter grades")}</EnterLink>
+      <EnterLink href={gradesHref}>{words.enterMarks}</EnterLink>
     ) : null;
 
   if (!term.closedOn) {

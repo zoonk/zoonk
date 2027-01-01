@@ -24,6 +24,21 @@ function latest(steps: readonly ToldStep[]): number {
   return Math.max(...steps.map(({ at }) => at.getTime()));
 }
 
+/** Who's on their way, among those who answer today: whoever left or was replaced isn't coming. */
+export function findGoing({
+  helperIds,
+  told,
+}: {
+  helperIds: readonly string[];
+  told: readonly ToldStep[];
+}): string | null {
+  const last = told.findLast(
+    ({ personId, step }) => step === "goes" && helperIds.includes(personId),
+  );
+
+  return last?.personId ?? null;
+}
+
 /** Whoever the student picked answers first, then the others in the school's order. */
 function inTurn(helperIds: readonly string[], told: readonly ToldStep[]): string[] {
   const asked = told.find(({ step }) => step === "asked")?.personId;
@@ -49,16 +64,16 @@ export function planTelling({
   now: Date;
   told: readonly ToldStep[];
 }): { nextAt: Date; tell: string[] } {
-  const goes = told.filter(({ step }) => step === "goes");
-  const sent = told.filter(({ step }) => step === "told");
+  const byHelpers = told.filter(({ personId }) => helperIds.includes(personId));
+  const sent = byHelpers.filter(({ step }) => step === "told");
   const after = (ms: number) => new Date(now.getTime() + ms);
 
-  if (goes.length > 0) {
-    const again = latest([...goes, ...sent]) + NOT_CLOSED_MS;
+  if (findGoing({ helperIds, told })) {
+    const again = latest(byHelpers.filter(({ step }) => step !== "asked")) + NOT_CLOSED_MS;
+    // Whoever goes may stop working here meanwhile, and then it's the next one's turn.
+    const nextAt = after(minutes * MS_PER_MINUTE);
 
-    return again <= now.getTime()
-      ? { nextAt: after(NOT_CLOSED_MS), tell: [...helperIds] }
-      : { nextAt: new Date(again), tell: [] };
+    return { nextAt, tell: again <= now.getTime() ? [...helperIds] : [] };
   }
 
   const known = new Set(sent.map(({ personId }) => personId));

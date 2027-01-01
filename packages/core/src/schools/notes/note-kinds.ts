@@ -1,3 +1,4 @@
+import { isForGrownUps } from "../places/grown-ups";
 import { type SchoolSettings } from "../schools/school-settings";
 
 /** What a school starts with: what a student did, good things first, then what to know about them. The screens name these in each language. */
@@ -19,11 +20,16 @@ export type NoteKind = {
   name: string | null;
 };
 
-/** A school's own list replaces ours whole. */
-export function listNoteKinds({ noteKinds }: Pick<SchoolSettings, "noteKinds">): NoteKind[] {
+/** A school's own list replaces ours whole. Nobody at a university talks with a student's family. */
+export function listNoteKinds({
+  noteKinds,
+  place,
+}: Pick<SchoolSettings, "noteKinds" | "place">): NoteKind[] {
   return noteKinds.length > 0
     ? noteKinds.map(({ isSerious, key, name = null }) => ({ isSerious, key, name }))
-    : READY_NOTE_KINDS.map((kind) => ({ ...kind, name: null }));
+    : READY_NOTE_KINDS.filter(({ key }) => key !== "talkedWithFamily" || !isForGrownUps(place)).map(
+        (kind) => ({ ...kind, name: null }),
+      );
 }
 
 export function isReadyNoteKind(key: string): boolean {

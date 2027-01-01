@@ -1,6 +1,6 @@
 "use client";
 
-import { getShowLessonPath } from "@/lib/school-paths";
+import { type GiveTo, getShowLessonPath } from "@/lib/school-paths";
 import { type ToGive } from "@zoonk/core/schools/work/get-to-give";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { LearnLink } from "@zoonk/learn/learn-link";
@@ -39,10 +39,12 @@ function WhatItAsks({ what }: { what: Exclude<What, { kind: "lesson" }> }) {
 export function LookFirst({
   classId,
   classSubjectId,
+  to,
   what,
 }: {
   classId: string;
   classSubjectId: string;
+  to: GiveTo;
   what: What;
 }) {
   const t = useExtracted();
@@ -61,6 +63,7 @@ export function LookFirst({
         href={getShowLessonPath({
           classId,
           from: "giving",
+          to,
           lessonId: what.lessonId,
           subjectId: classSubjectId,
         })}

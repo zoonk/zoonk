@@ -11,6 +11,7 @@ import { toClassTarget } from "../access/targets";
 import { workInSchool } from "../access/work-in-school";
 import { COLLEAGUE_ROLE } from "../alone/close-admission";
 import { readTeacherAlone } from "../alone/open-admission";
+import { isForGrownUps } from "../places/grown-ups";
 import { hasLessons } from "../plans/school-plan";
 import { getSchoolRole } from "../roles/role-list";
 import { hasFamilies } from "./has-families";
@@ -26,6 +27,8 @@ export type MySchool = Pick<
   hasLessons: boolean;
   /** False at a university and for a teacher alone. */
   hasFamilies: boolean;
+  /** A university or a college, and a teacher alone at one. */
+  isForGrownUps: boolean;
 };
 
 /** What someone is at a school, for the menu that goes from one to another. */
@@ -58,6 +61,7 @@ function toMySchool({
     hasFamilies: hasFamilies({ kind, settings }),
     hasLessons: hasLessons(plan),
     id,
+    isForGrownUps: isForGrownUps(settings.place),
     keepsRecords,
     kind,
     name,

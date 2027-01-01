@@ -17,7 +17,7 @@ import { ChevronsUpDownIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { ON_COVER_CLASS } from "../look/school-cover";
-import { type Audience, type GivenTo, toAudience, useAudienceWords } from "./use-audience";
+import { type Audience, type GivenTo, useAudienceWords } from "./use-audience";
 
 type Student = GivenTo["students"][number];
 
@@ -56,7 +56,8 @@ function AudienceSheet({
   const t = useExtracted();
   const { everybody, nameField } = useAudienceWords(given);
   const all = given.students.map(({ enrollmentId }) => enrollmentId);
-  const [ids, setIds] = useState<readonly string[]>(audience ?? all);
+  const [picked, setPicked] = useState<Audience>(audience);
+  const ids = picked ?? all;
   const isAll = ids.length === all.length;
   const isThese = these?.length === ids.length && these.every((id) => ids.includes(id));
 
@@ -69,7 +70,7 @@ function AudienceSheet({
         <DrawerContent className="flex flex-col gap-5 pt-2">
           <div className="flex flex-wrap gap-2">
             <Toggle
-              onPressedChange={() => setIds(isAll ? [] : all)}
+              onPressedChange={() => setPicked(isAll ? [] : null)}
               pressed={isAll}
               size="lg"
               variant="outline"
@@ -78,7 +79,7 @@ function AudienceSheet({
             </Toggle>
             {these && (
               <Toggle
-                onPressedChange={() => setIds(these)}
+                onPressedChange={() => setPicked(these)}
                 pressed={isThese}
                 size="lg"
                 variant="outline"
@@ -98,7 +99,7 @@ function AudienceSheet({
                   label={name.short}
                   open={{
                     onClick: () =>
-                      setIds(
+                      setPicked(
                         isPicked ? ids.filter((id) => id !== enrollmentId) : [...ids, enrollmentId],
                       ),
                   }}
@@ -122,7 +123,7 @@ function AudienceSheet({
           <EnterButton
             disabled={ids.length === 0}
             onClick={() => {
-              onPick(toAudience({ ids: [...ids], students: given.students }));
+              onPick(picked);
               onClose();
             }}
           >

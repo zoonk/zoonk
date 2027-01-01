@@ -256,7 +256,7 @@ private final class FakeWays: WaysIn {
 
   func findClass(_ code: String) async throws -> ClassNumbers {
     ClassNumbers(
-      code: "6A", name: "6A",
+      code: "6A", name: "6A", hasEmails: false,
       students: [.init(number: 4, way: .pictures), .init(number: 9, way: .card)],
       school: .init(name: "Riverbend School"))
   }

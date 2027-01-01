@@ -1,6 +1,7 @@
 import { PaperPage } from "@/components/app/paper-page";
 import { readClassView } from "@/components/classes/read-class-view";
 import { getTimetablePath } from "@/lib/class-paths";
+import { isByNumber } from "@/lib/is-by-number";
 import { getPapersPath } from "@/lib/school-paths";
 import { listTimetableDays, toTimetable } from "@zoonk/core/schools/classes/class-timetable";
 import { type SeenClass } from "@zoonk/core/schools/day/see-class";
@@ -50,9 +51,10 @@ const tableClass =
 export async function AttendanceSheet({
   room,
 }: {
-  room: Pick<SeenClass, "name" | "students" | "id">;
+  room: Pick<SeenClass, "id" | "name" | "schoolId" | "students">;
 }) {
-  const t = await getExtracted();
+  // Where a class is listed by name, its numbers are only for logging in and would be out of order here.
+  const [t, isNumbered] = await Promise.all([getExtracted(), isByNumber(room.schoolId)]);
 
   return (
     <Sheet room={room.name} classId={room.id} title={t("Attendance sheet")}>
@@ -71,7 +73,7 @@ export async function AttendanceSheet({
           {room.students.map(({ name, number, enrollmentId }) => (
             <tr key={enrollmentId}>
               <th scope="row">
-                {number !== null && <span className="me-2">{number}</span>}
+                {isNumbered && number !== null && <span className="me-2">{number}</span>}
                 {name.full}
               </th>
               {DAYS.map((day) => (

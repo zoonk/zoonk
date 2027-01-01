@@ -4,11 +4,13 @@ import { Pager } from "@/components/look/pager";
 import { TextList } from "@/components/reading/text-list";
 import { GiveTest } from "@/components/tests/give-test";
 import { GiveCover } from "@/components/work/give-cover";
-import { GiveKinds, useGivenKindNames } from "@/components/work/give-kinds";
+import { GiveDraft } from "@/components/work/give-draft";
+import { GiveKinds } from "@/components/work/give-kinds";
 import { GivePicked } from "@/components/work/give-picked";
 import { LessonShelf, PracticeShelf } from "@/components/work/give-shelves";
 import { GiveSubjects } from "@/components/work/give-subjects";
-import { readId } from "@/lib/read-query";
+import { useGivenKindNames } from "@/components/work/use-given-kind-names";
+import { readGiveTo, readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { GIVEN_KINDS, type GivenKind, getClassPath, getGivePath } from "@/lib/school-paths";
 import { getClass } from "@zoonk/core/schools/day/get-day";
@@ -22,7 +24,6 @@ import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { buttonVariants } from "@zoonk/ui/components/button";
-import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { useExtracted } from "next-intl";
 import { getExtracted } from "next-intl/server";
@@ -44,21 +45,21 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** Which class and subject something is for, and whom the teacher came here for, by person. */
-type For = { classId: string; classSubjectId: string; forIds: string[] };
+type For = { classId: string; classSubjectId: string; dueOn?: string | null; forIds: string[] };
 
-function useGiveBack({ classId, classSubjectId, forIds }: For) {
+function useGiveBack({ classId, classSubjectId, dueOn, forIds }: For) {
   const t = useExtracted();
 
   return {
-    href: getGivePath({ classId, personIds: forIds, subjectId: classSubjectId }),
+    href: getGivePath({ classId, dueOn, personIds: forIds, subjectId: classSubjectId }),
     label: t("Give work"),
   };
 }
 
 /** What isn't there anymore opens what else there is for them. */
-async function openChoices({ classId, classSubjectId, forIds }: For) {
+async function openChoices({ classId, classSubjectId, dueOn, forIds }: For) {
   return redirect({
-    href: getGivePath({ classId, personIds: forIds, subjectId: classSubjectId }),
+    href: getGivePath({ classId, dueOn, personIds: forIds, subjectId: classSubjectId }),
     locale: await getAppLocale(),
   });
 }
@@ -78,13 +79,20 @@ async function KindShelf({ kind, ...to }: For & { kind: "lesson" | "practice" | 
   const { classId, classSubjectId, forIds } = to;
   const menu = readyOrMissing(await getGiveMenu({ classSubjectId })) ?? notFound();
 
-  if (kind === "practice" && menu.skills.length === 0) {
+  if (
+    (kind === "practice" && menu.skills.length === 0) ||
+    (kind === "lesson" && forIds.length > 0 && menu.lessons.length === 0)
+  ) {
     return openChoices(to);
   }
 
   const shelf = {
-    lesson: <LessonShelf {...{ classId, classSubjectId, menu }} personIds={forIds} />,
-    practice: <PracticeShelf {...{ classId, classSubjectId, menu }} personIds={forIds} />,
+    lesson: (
+      <LessonShelf {...{ classId, classSubjectId, menu }} dueOn={to.dueOn} personIds={forIds} />
+    ),
+    practice: (
+      <PracticeShelf {...{ classId, classSubjectId, menu }} dueOn={to.dueOn} personIds={forIds} />
+    ),
     test: <GiveTest classSubjectId={classSubjectId} menu={menu} />,
   }[kind];
 
@@ -105,7 +113,7 @@ async function OnlyTests({
 
   return (
     <PlaceChildPage
-      back={{ href: getClassPath(classId), label: name }}
+      back={{ href: getClassPath(classId, classSubjectId), label: name }}
       title={t({ description: "Something a teacher may give a class.", message: "A test" })}
     >
       <GiveSubjects
@@ -125,7 +133,13 @@ async function TextShelf(to: For) {
 
   return (
     <Shelf {...to} kind="readAloud">
-      <TextList classId={classId} personIds={forIds} subjectId={classSubjectId} texts={texts} />
+      <TextList
+        dueOn={to.dueOn}
+        classId={classId}
+        personIds={forIds}
+        subjectId={classSubjectId}
+        texts={texts}
+      />
     </Shelf>
   );
 }
@@ -150,7 +164,11 @@ async function PickedOne({
     return openChoices(to);
   }
 
-  return <GivePicked {...to} given={given} what={what} />;
+  return (
+    <GiveDraft {...to}>
+      <GivePicked {...to} given={given} what={what} />
+    </GiveDraft>
+  );
 }
 
 /** The best guess, already filled in, and everything else a press away. */
@@ -173,13 +191,12 @@ async function BestGuess({
   const [t, menuAnswer, guesses] = await Promise.all([
     getExtracted(),
     getGiveMenu({ classSubjectId }),
-    getGuesses({ classSubjectId }),
+    getGuesses({ classSubjectId, personIds: forIds }),
   ]);
 
   const menu = readyOrMissing(menuAnswer) ?? notFound();
   const at = Math.min(Math.max(asked, 1), Math.max(guesses.length, 1));
-  // Whoever they came for has no guess of their own: the pictures ask what it should be.
-  const guess = forIds.length === 0 ? guesses[at - 1] : undefined;
+  const guess = guesses[at - 1];
 
   const given =
     guess &&
@@ -193,91 +210,90 @@ async function BestGuess({
 
   const what = given?.what;
 
+  const { canListen, lessons, skills, topics } = menu;
+  const targets = guess && what ? guess.personIds : forIds;
   const kinds = (
-    <GiveKinds classId={classId} classSubjectId={classSubjectId} menu={menu} personIds={forIds} />
+    <GiveKinds
+      classId={classId}
+      classSubjectId={classSubjectId}
+      menu={{ canListen, lessons, skills, topics }}
+      personIds={forIds}
+    />
   );
 
   return (
-    <PlaceChildPage
-      action={
-        isAfterClass && (
-          <LearnLink className={buttonVariants({ size: "lg", variant: "outline" })} href="/today">
-            {t({
-              description: "[button] Ends a class without giving it homework.",
-              message: "Not today",
-            })}
-          </LearnLink>
-        )
-      }
-      back={{ href: getClassPath(classId), label: name }}
-      title={t({
-        description: "Over what a teacher may give a class. {name} is the class, such as 6A.",
-        message: "What should {name} do?",
-        values: { name },
-      })}
+    <GiveDraft
+      dueOn={to.dueOn}
+      forIds={targets}
+      key={JSON.stringify([classSubjectId, at, targets, to.dueOn])}
     >
-      <GiveSubjects
-        classId={classId}
-        current={classSubjectId}
-        languages={languages}
-        subjects={subjects}
-      />
-      {guess && given && what ? (
-        <>
-          <GiveCover
-            chip={
-              <Pager
-                current={at}
-                of={guesses.length}
-                open={{
-                  href: getGivePath({
-                    classId,
-                    guess: (at % guesses.length) + 1,
-                    subjectId: classSubjectId,
-                  }),
-                }}
-              />
-            }
-            classId={classId}
-            classSubjectId={classSubjectId}
-            forIds={guess.personIds}
-            given={given}
-            key={`${classSubjectId}:${at}`}
-            what={what}
-          />
-          <PageSection>
-            <PageSectionTitle>{t("Something else")}</PageSectionTitle>
-            {kinds}
-          </PageSection>
-        </>
-      ) : (
-        kinds
-      )}
-    </PlaceChildPage>
+      <PlaceChildPage
+        actions={
+          isAfterClass && (
+            <LearnLink
+              className={buttonVariants({ size: "bar", variant: "outline" })}
+              href="/today"
+            >
+              {t({
+                description: "[button] Ends a class without giving it homework.",
+                message: "Not today",
+              })}
+            </LearnLink>
+          )
+        }
+        back={{ href: getClassPath(classId, classSubjectId), label: name }}
+        title={t({
+          description: "Over what a teacher may give a class. {name} is the class, such as 6A.",
+          message: "What should {name} do?",
+          values: { name },
+        })}
+      >
+        <GiveSubjects
+          classId={classId}
+          current={classSubjectId}
+          languages={languages}
+          subjects={subjects}
+        />
+        {guess && given && what ? (
+          <>
+            <GiveCover
+              chip={
+                <Pager
+                  current={at}
+                  of={guesses.length}
+                  open={{
+                    href: getGivePath({
+                      classId,
+                      dueOn: to.dueOn,
+                      guess: (at % guesses.length) + 1,
+                      subjectId: classSubjectId,
+                    }),
+                  }}
+                />
+              }
+              classId={classId}
+              classSubjectId={classSubjectId}
+              forIds={guess.personIds}
+              given={given}
+              key={`${classSubjectId}:${at}`}
+              what={what}
+            />
+            <PageSection>
+              <PageSectionTitle>{t("Something else")}</PageSectionTitle>
+              {kinds}
+            </PageSection>
+          </>
+        ) : (
+          kinds
+        )}
+      </PlaceChildPage>
+    </GiveDraft>
   );
 }
 
 async function Give({ params, searchParams }: Props) {
   const [{ classId }, query] = await Promise.all([params, searchParams]);
-  const answer = await getClass({ classId });
-
-  if (answer.status === "signedOut") {
-    return <SignInGate next={getGivePath({ classId })} />;
-  }
-
-  const seen = readyOrMissing(answer);
-  const subjects = seen.subjects.filter(({ mayGiveWork }) => mayGiveWork);
-  const asked = readId(query.subject);
-
-  const { id: classSubjectId } =
-    subjects.find(({ id }) => id === asked) ?? subjects[0] ?? notFound();
-
-  const to: For = {
-    classId,
-    classSubjectId,
-    forIds: typeof query.for === "string" ? query.for.split(",").filter((id) => isUuid(id)) : [],
-  };
-
+  const { dueOn, personIds } = readGiveTo(query);
   const [lessonId, skillId, textId, taskId] = [
     readId(query.lesson),
     readId(query.skill),
@@ -287,25 +303,54 @@ async function Give({ params, searchParams }: Props) {
 
   const make = GIVEN_KINDS.find((kind) => kind === query.make);
 
+  const asked = readId(query.subject);
+  const next = getGivePath({
+    classId,
+    dueOn,
+    personIds,
+    subjectId: asked,
+    lessonId,
+    skillId,
+    textId,
+    taskId,
+    make,
+  });
+  const answer = await getClass({ classId });
+
+  if (answer.status === "signedOut") {
+    return <SignInGate next={next} />;
+  }
+
+  const seen = readyOrMissing(answer);
+  const subjects = seen.subjects.filter(({ mayGiveWork }) => mayGiveWork);
+  const { id: classSubjectId } =
+    subjects.find(({ id }) => id === asked) ?? subjects[0] ?? notFound();
+
+  const to: For = { classId, classSubjectId, dueOn, forIds: personIds };
+
   if (lessonId || skillId || textId) {
-    return (
-      <PickedOne
-        {...to}
-        key={`${lessonId}:${skillId}:${textId}`}
-        lessonId={lessonId}
-        skillId={skillId}
-        textId={textId}
-      />
-    );
+    return <PickedOne {...to} key={next} lessonId={lessonId} skillId={skillId} textId={textId} />;
   }
 
   if (taskId || make === "writing" || make === "file") {
-    return <OwnWork {...to} make={make === "file" ? "file" : "writing"} taskId={taskId} />;
+    return (
+      <GiveDraft {...to} key={next}>
+        <OwnWork {...to} make={make === "file" ? "file" : "writing"} taskId={taskId} />
+      </GiveDraft>
+    );
   }
 
   // A school without our lessons gives tests with its own questions, so they're the whole page.
+  if (!seen.hasLessons && personIds.length > 0) {
+    notFound();
+  }
+
   if (!seen.hasLessons) {
     return <OnlyTests {...to} seen={seen} subjects={subjects} />;
+  }
+
+  if (make === "test" && personIds.length > 0) {
+    return openChoices(to);
   }
 
   if (make === "lesson" || make === "practice" || make === "test") {

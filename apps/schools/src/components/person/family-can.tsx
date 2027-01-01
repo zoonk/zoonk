@@ -5,19 +5,16 @@ import { useChange } from "@/lib/use-change";
 import { type seeCustody } from "@zoonk/core/schools/people/family";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PersonFace } from "@zoonk/learn/_components/person-face";
-import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header-menu";
-import { Button } from "@zoonk/ui/components/button";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
-import { safeAsync } from "@zoonk/utils/error";
-import { LockIcon, UserMinusIcon } from "lucide-react";
+import { UserMinusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useEffect, useEffectEvent, useOptimistic, useState, useTransition } from "react";
+import { useOptimistic, useState } from "react";
 import { type z } from "zod";
 import { useRelationName } from "../people/role-name";
 import { usePersonReasons } from "../people/use-person-reasons";
-import { useSecondStep } from "../second-step/second-step-provider";
+import { UnlockButton, usePrivateRead } from "../second-step/private-read";
 
 type Custody = z.output<typeof seeCustody.output>[number];
 
@@ -114,46 +111,15 @@ function CustodyCard({
  * after a second step, and each reading is written down.
  */
 export function FamilyCan({ personId }: { personId: string }) {
-  const t = useExtracted();
-  const onFailed = useChangeSaveFailed();
-  const withSecondStep = useSecondStep();
   const [custody, setCustody] = useState<readonly Custody[] | null>(null);
-  const [isOpening, startOpening] = useTransition();
 
-  function open() {
-    startOpening(async () => {
-      const { data } = await safeAsync(() => withSecondStep(() => openCustodyAction(personId)));
-
-      if (data?.status === "ready") {
-        setCustody(data.data);
-      } else if (data?.status !== "secondStepNeeded") {
-        onFailed();
-      }
-    });
-  }
-
-  const openFirst = useEffectEvent(open);
-
-  // The row was the press: whoever came here asked for it, and the second step still stands before it.
-  useEffect(() => {
-    openFirst();
-  }, []);
+  const { isOpening, open } = usePrivateRead({
+    onRead: (seen) => setCustody(seen),
+    read: () => openCustodyAction(personId),
+  });
 
   if (!custody) {
-    return (
-      <Button
-        busy={isOpening}
-        className="self-start"
-        icon={<LockIcon aria-hidden="true" />}
-        onClick={open}
-        variant="outline"
-      >
-        {t({
-          description: "[button] Asks for a code, and then shows what is private.",
-          message: "Unlock",
-        })}
-      </Button>
-    );
+    return <UnlockButton isOpening={isOpening} open={open} />;
   }
 
   const change = (adultId: string, next: Custody | null) =>

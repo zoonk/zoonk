@@ -49,7 +49,7 @@ async function TopicForClass({ params, searchParams }: Props) {
 
   return (
     <PlaceChildPage
-      back={{ href: getClassPlanPath(classId), label: className }}
+      back={{ href: getClassPlanPath(classId, { gradeKey, subjectId }), label: className }}
       header={
         <CoverShelf>
           <SchoolCover

@@ -10,8 +10,10 @@ import { type ReadPerson, readPerson } from "@/lib/read-person";
 import { getClassPath, getStudentPath } from "@/lib/school-paths";
 import { getStudentDays } from "@zoonk/core/schools/attendance/get-attendance";
 import { getClass } from "@zoonk/core/schools/day/get-day";
+import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
 import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -45,13 +47,15 @@ async function countDaysAway(personId: string): Promise<number> {
 
 async function Student({ read }: { read: ReadPerson }) {
   const { areas, person } = read;
-  const { id: personId, student } = person;
+  const { id: personId, schoolId, student } = person;
   const [schoolClass] = student.classes;
   const parts = listParts(read);
+  const language = await getAppLocale();
 
-  const [inClass, daysAway] = await Promise.all([
+  const [inClass, daysAway, words] = await Promise.all([
     schoolClass && areas.marks ? getClass({ classId: schoolClass.id }) : null,
     student.may.seeAttendance ? countDaysAway(personId) : 0,
+    areas.marks ? getSchoolWords({ language, schoolId }) : null,
   ]);
 
   return (
@@ -65,8 +69,8 @@ async function Student({ read }: { read: ReadPerson }) {
         className={schoolClass?.name}
         daysAway={daysAway}
         doors={DOORS.filter((part) => parts.has(part))}
+        marks={words?.marks ?? null}
         personId={personId}
-        seesGrades={areas.marks !== undefined}
         seesPapers={inClass?.status === "ready" && inClass.data.may.seePapers}
       />
     </>

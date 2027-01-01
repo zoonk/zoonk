@@ -14,17 +14,15 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PictureCard } from "@zoonk/learn/_components/picture-card";
-import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { Button } from "@zoonk/ui/components/button";
-import { safeAsync } from "@zoonk/utils/error";
 import { LockIcon, MessageCircleIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useEffect, useEffectEvent, useState, useTransition } from "react";
+import { useState } from "react";
 import { Doors } from "../look/doors";
 import { getKindPicture } from "../look/kind-stickers";
 import { SchoolCover } from "../look/school-cover";
-import { useSecondStep } from "../second-step/second-step-provider";
+import { UnlockButton, usePrivateRead } from "../second-step/private-read";
 import { type HealthDraft, HealthNoteSheet, useKindNames } from "./health-note-sheet";
 
 const NEW_NOTE: HealthDraft = { isAlert: true, kind: "allergy", words: "" };
@@ -115,32 +113,17 @@ export function PersonHealth({
   personId: string;
 }) {
   const t = useExtracted();
-  const onFailed = useChangeSaveFailed();
-  const withSecondStep = useSecondStep();
   const [asked, setAsked] = useState<AskedAlert[]>([]);
   const [notes, setNotes] = useState<HealthNote[] | null>(null);
   const [draft, setDraft] = useState<HealthDraft | null>(null);
-  const [isOpening, startOpening] = useTransition();
 
-  function open() {
-    startOpening(async () => {
-      const { data } = await safeAsync(() => withSecondStep(() => openHealthAction(personId)));
-
-      if (data?.status === "ready") {
-        setAsked(data.data.asked);
-        setNotes(data.data.notes);
-      } else if (data?.status !== "secondStepNeeded") {
-        onFailed();
-      }
-    });
-  }
-
-  const openFirst = useEffectEvent(open);
-
-  // The door was the press: whoever came here asked for it, and the second step still stands before it.
-  useEffect(() => {
-    openFirst();
-  }, []);
+  const { isOpening, open } = usePrivateRead({
+    onRead: (seen) => {
+      setAsked(seen.asked);
+      setNotes(seen.notes);
+    },
+    read: () => openHealthAction(personId),
+  });
 
   const isEmpty = notes !== null && asked.length + notes.length === 0;
   const add = { "aria-haspopup": "dialog", onClick: () => setDraft(NEW_NOTE), size: "lg" } as const;
@@ -193,20 +176,7 @@ export function PersonHealth({
           />
         </CoverShelf>
       )}
-      {!notes && (
-        <Button
-          busy={isOpening}
-          className="self-start"
-          icon={<LockIcon aria-hidden="true" />}
-          onClick={open}
-          variant="outline"
-        >
-          {t({
-            description: "[button] Asks for a code, and then shows what is private.",
-            message: "Unlock",
-          })}
-        </Button>
-      )}
+      {!notes && <UnlockButton isOpening={isOpening} open={open} />}
       {draft && (
         <HealthNoteSheet
           draft={draft}

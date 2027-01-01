@@ -28,8 +28,9 @@ export function StartClass({
   const t = useExtracted();
   const [plan] = plans;
 
-  if (plan && hasLessons) {
-    return isReady || state !== "planned" ? (
+  if (plan) {
+    const playable = hasLessons && coming?.lesson?.planId === plan.id && coming.lesson.isWritten;
+    return !playable || isReady || state !== "planned" ? (
       <SeePlan planId={plan.id} />
     ) : (
       <EnterLink href={getTeachPath(plan.id)} size="lg">
@@ -38,7 +39,7 @@ export function StartClass({
     );
   }
 
-  return coming?.lesson && !plan ? (
+  return coming?.lesson ? (
     <PlanItButton {...toPlan(coming, coming.lesson)} />
   ) : (
     <OpenClass classId={classId} />

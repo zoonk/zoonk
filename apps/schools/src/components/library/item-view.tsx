@@ -1,4 +1,4 @@
-import { getPiecePath } from "@/lib/school-paths";
+import { type ForClass, getPiecePath } from "@/lib/school-paths";
 import { type LibraryPage } from "@zoonk/core/schools/library/get-library";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header";
@@ -48,12 +48,14 @@ function useTopicLine({
 
 /** What's in a topic, each a page of its own. One with nothing in it isn't there. */
 function TopicDoors({
-  page: { item, lessons, moreLessons, moreWriting, plan, questions, task, track },
+  asked,
+  page: { item, lessons, moreLessons, moreWriting, plan, questions, task },
 }: {
+  asked: Omit<ForClass, "itemId">;
   page: LibraryPage;
 }) {
   const t = useExtracted();
-  const at = { itemId: item.id, subjectId: track?.classSubjectId };
+  const at = { ...asked, itemId: item.id };
   const activity = plan?.content.plan.steps.find(({ kind }) => kind === "activity");
   const minutes = lessons.reduce((sum, lesson) => sum + lesson.minutes, 0);
 
@@ -132,7 +134,7 @@ export function ItemView({
   timeZone,
 }: {
   /** The time of a class they came from. */
-  asked: { day?: string; slot?: number };
+  asked: Omit<ForClass, "itemId">;
   back: { href: string; label: string };
   classes: readonly ClassToUse[];
   /** By grade key, for the topics an exam's code asks about. */
@@ -176,7 +178,7 @@ export function ItemView({
             actions={
               first && (
                 <UseIt
-                  asked={asked}
+                  asked={{ day: asked.day, slot: asked.slot }}
                   classes={[first, ...others]}
                   isNew={!isWritten && wait?.kind === "notWritten"}
                   itemId={item.id}
@@ -197,7 +199,7 @@ export function ItemView({
         </CoverShelf>
       }
     >
-      {isWritten && <TopicDoors page={page} />}
+      {isWritten && <TopicDoors asked={asked} page={page} />}
     </PlaceChildPage>
   );
 }

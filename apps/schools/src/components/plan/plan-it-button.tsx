@@ -2,11 +2,10 @@
 
 import { planItemAction } from "@/lib/plan-actions";
 import { getPlanPath } from "@/lib/school-paths";
-import { useChange } from "@/lib/use-change";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { useExtracted } from "next-intl";
-import { usePlanReasons } from "./use-plan-reasons";
+import { usePlanChange } from "./use-plan-reasons";
 
 /** Puts a topic on a class's calendar and opens its plan. */
 export function PlanItButton({
@@ -26,7 +25,7 @@ export function PlanItButton({
 }) {
   const t = useExtracted();
   const router = useRouter();
-  const { change, pending } = useChange(usePlanReasons());
+  const { change, pending } = usePlanChange();
   const at = time ? { day: time.day, slot: time.slot } : {};
 
   return (

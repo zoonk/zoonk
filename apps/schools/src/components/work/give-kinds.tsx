@@ -1,33 +1,10 @@
+"use client";
+
 import { type GivenKind, getGivePath } from "@/lib/school-paths";
 import { type GiveMenu } from "@zoonk/core/schools/work/get-to-give";
-import { useExtracted } from "next-intl";
 import { Door, Doors } from "../look/doors";
-
-export function useGivenKindNames(): Record<GivenKind, string> {
-  const t = useExtracted();
-
-  return {
-    file: t("Something to hand in"),
-    lesson: t({
-      description: "Something a teacher may give a class: a lesson students do by themselves.",
-      message: "A lesson",
-    }),
-    practice: t({
-      description: "[class-exercises] A few questions a teacher gives a class.",
-      id: "schoolPractice",
-      message: "Practice",
-    }),
-    readAloud: t({
-      description: "[noun] A text a child reads out loud.",
-      message: "Reading aloud",
-    }),
-    test: t({ description: "Something a teacher may give a class.", message: "A test" }),
-    writing: t({
-      description: "Something a teacher may give a class: a text for them to write.",
-      message: "Writing",
-    }),
-  };
-}
+import { useGiveTo } from "./give-draft";
+import { useGivenKindNames } from "./use-given-kind-names";
 
 /** What a teacher may give, by its picture. A kind with nothing to give yet isn't here. */
 export function GiveKinds({
@@ -38,16 +15,18 @@ export function GiveKinds({
 }: {
   classId: string;
   classSubjectId: string;
-  menu: GiveMenu;
+  menu: Pick<GiveMenu, "canListen" | "lessons" | "skills" | "topics">;
   /** Whom the teacher came here for. */
   personIds: readonly string[];
 }) {
+  const to = useGiveTo(personIds);
   const names = useGivenKindNames();
 
+  const isClass = to.personIds.length === 0;
   const kinds: GivenKind[] = [
-    ...(lessons.length + topics.length > 0 ? (["lesson"] as const) : []),
+    ...(lessons.length > 0 || (isClass && topics.length > 0) ? (["lesson"] as const) : []),
     ...(skills.length > 0 ? (["practice"] as const) : []),
-    "test",
+    ...(isClass ? (["test"] as const) : []),
     "writing",
     ...(canListen ? (["readAloud"] as const) : []),
     "file",
@@ -59,9 +38,7 @@ export function GiveKinds({
         <Door
           key={kind}
           kind={kind}
-          open={{
-            href: getGivePath({ classId, make: kind, personIds, subjectId: classSubjectId }),
-          }}
+          open={{ href: getGivePath({ classId, make: kind, ...to, subjectId: classSubjectId }) }}
           title={names[kind]}
         />
       ))}
