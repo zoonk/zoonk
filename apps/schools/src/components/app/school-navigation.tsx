@@ -77,8 +77,7 @@ function useClassesPlace({
       href: "/people",
       icon: UsersIcon,
       label: t({
-        description: "[menu] Everybody in the school: its classes, students, families and staff.",
-        id: "wholeSchool",
+        description: "Everybody in the school: its classes, students, families and staff.",
         message: "School",
       }),
       tab: true,

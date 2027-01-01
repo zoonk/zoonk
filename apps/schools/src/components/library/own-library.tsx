@@ -33,7 +33,8 @@ function Shelf({
         {allHref && count > MOST && (
           <LearnLink className={buttonVariants({ size: "sm", variant: "ghost" })} href={allHref}>
             {t({
-              description: "[button] Shows every topic of a unit. {count} is how many there are.",
+              description:
+                "On a button. Shows every topic of a unit. {count} is how many there are.",
               message: "All {count, number}",
               values: { count },
             })}

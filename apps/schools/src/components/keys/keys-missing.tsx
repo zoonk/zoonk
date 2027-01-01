@@ -35,7 +35,10 @@ export function KeysMissing({
       wait: t("Your school’s leaders still have to pick two people students can ask for."),
     },
     records: {
-      action: t({ description: "[open-action] Opens what waits for someone.", message: "Open" }),
+      action: t({
+        description: "[start-button] Opens the first step of setting a school up.",
+        message: "Start",
+      }),
       href: getSetupPath(schoolId, "agreement"),
       kind: "school",
       line: t({

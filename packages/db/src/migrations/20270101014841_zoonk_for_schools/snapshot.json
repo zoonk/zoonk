@@ -8265,6 +8265,7 @@
           "classPlan",
           "lessons",
           "languageLesson",
+          "levelTest",
           "ownLesson",
           "topicLesson",
           "writingTask"

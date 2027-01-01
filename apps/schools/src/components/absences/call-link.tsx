@@ -45,7 +45,8 @@ export function CallLink({
       size="lg"
     >
       {t({
-        description: "[button] Calls one of the adults of a child nobody has heard from.",
+        description: "[phone-call] Calls one of the adults of a child nobody has heard from.",
+        id: "callAdult",
         message: "Call {name}",
         values: { name: phone.name },
       })}

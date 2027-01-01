@@ -3,6 +3,7 @@ import { getKindPicture } from "@/components/look/kind-stickers";
 import { SchoolCover } from "@/components/look/school-cover";
 import { PrintWeek } from "@/components/week/print-week";
 import { WeekScreen } from "@/components/week/week-screen";
+import { WeekSteps } from "@/components/week/week-steps";
 import { getFirstWeekday } from "@/lib/first-weekday";
 import { readDay } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
@@ -11,15 +12,12 @@ import { getAccount } from "@/lib/signed-in-person";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { getWeek } from "@zoonk/core/schools/teaching/get-week";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
-import { LearnLink } from "@zoonk/learn/learn-link";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { buttonVariants } from "@zoonk/ui/components/button";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { formatIsoDateRange } from "@zoonk/utils/date-format";
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -35,31 +33,6 @@ async function getTitle() {
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: await getTitle() };
-}
-
-/** The week before and the one after. */
-async function OtherWeeks({ from }: { from: string }) {
-  const t = await getExtracted();
-  const look = buttonVariants({ size: "icon-lg", variant: "outline" });
-
-  return (
-    <nav aria-label={t("Weeks")} className="flex shrink-0 gap-2">
-      <LearnLink
-        aria-label={t("The week before")}
-        className={look}
-        href={getWeekPath(addIsoDays({ day: from, days: -DAYS_PER_WEEK }))}
-      >
-        <ChevronLeftIcon aria-hidden="true" className="rtl:rotate-180" />
-      </LearnLink>
-      <LearnLink
-        aria-label={t("The week after")}
-        className={look}
-        href={getWeekPath(addIsoDays({ day: from, days: DAYS_PER_WEEK }))}
-      >
-        <ChevronRightIcon aria-hidden="true" className="rtl:rotate-180" />
-      </LearnLink>
-    </nav>
-  );
 }
 
 function WeekSkeleton() {
@@ -104,7 +77,12 @@ async function ShownWeek({ searchParams }: Props) {
   return (
     <PlaceChildPage
       back={{ href: "/today", label: t("Today") }}
-      action={<OtherWeeks from={week.from} />}
+      action={
+        <WeekSteps
+          after={getWeekPath(addIsoDays({ day: week.from, days: DAYS_PER_WEEK }))}
+          before={getWeekPath(addIsoDays({ day: week.from, days: -DAYS_PER_WEEK }))}
+        />
+      }
       actions={week.classes.length > 0 && <PrintWeek teacher={account?.name ?? ""} week={week} />}
       title={formatIsoDateRange({
         end: week.days.at(-1)?.date ?? addIsoDays({ day: week.from, days: DAYS_PER_WEEK - 1 }),

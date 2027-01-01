@@ -14,8 +14,8 @@ export function useDrawPlans() {
       : [
           {
             action: t({
-              description: "[open-action] Opens what waits for someone.",
-              message: "Open",
+              description: "On a button. Opens the teachers' plans somebody has to read.",
+              message: "Read them",
             }),
             end: String(count),
             href: PLANS_TO_READ_PATH,
@@ -55,7 +55,10 @@ export function useDrawTownAsks() {
 
   return ({ id, townAsks }: WaitingSchool): DrawnLine[] =>
     townAsks.map(({ townName }) => ({
-      action: t({ description: "[open-action] Opens what waits for someone.", message: "Open" }),
+      action: t({
+        description: "[button] Opens a question to answer yes or no.",
+        message: "Answer",
+      }),
       end: null,
       href: getOwnTownPath(id),
       quantity: null,
@@ -68,7 +71,7 @@ export function useDrawLate() {
 
   return ({ id, late }: WaitingSchool): DrawnLine[] =>
     [...Map.groupBy(late, ({ by }) => by)].map(([name, own]) => ({
-      action: t({ description: "[open-action] Opens what waits for someone.", message: "Open" }),
+      action: t({ description: "On a button. Opens one thing that waits.", message: "See it" }),
       end: nameSome([...new Set(own.map(({ className }) => className))]),
       href: `/today/late?school=${id}`,
       quantity: null,
@@ -85,19 +88,19 @@ export function useDrawLate() {
 export function useDrawFamilies() {
   const t = useExtracted();
   const format = useFormatter();
-  const open = t({ description: "[open-action] Opens what waits for someone.", message: "Open" });
 
   return ({ families: { count, only }, id }: WaitingSchool): DrawnLine[] => {
     if (count === 0) {
       return [];
     }
 
-    const waits = { action: open, quantity: null };
-
     return only
       ? [
           {
-            ...waits,
+            action: t({
+              description: "[button] Opens what a family wrote.",
+              message: "Read the message",
+            }),
             // Nobody but whoever they wrote to opens it, and the list has a way to remind them.
             end: only.isMine
               ? null
@@ -108,6 +111,7 @@ export function useDrawFamilies() {
                   values: { name: only.to },
                 }),
             href: only.isMine ? `/messages/${only.id}` : getFamiliesWaitingPath(id),
+            quantity: null,
             title: t({
               description:
                 "A child's family wrote to the school. {names} is the child, or several of one family.",
@@ -118,7 +122,10 @@ export function useDrawFamilies() {
         ]
       : [
           {
-            ...waits,
+            action: t({
+              description: "On a button. Opens several that wait, such as families or students.",
+              message: "See them",
+            }),
             end: String(count),
             href: getFamiliesWaitingPath(id),
             quantity: t("{count, plural, one {# family} other {# families}}", { count }),

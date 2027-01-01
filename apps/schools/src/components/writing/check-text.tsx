@@ -149,7 +149,10 @@ export function CheckText({
           </Button>
           {point ? (
             <EnterButton onClick={() => setAt(at + 1)}>
-              {t({ description: "[button] Goes on to the next point.", message: "Next" })}
+              {t({
+                description: "[navigation-action] Goes on to the next point.",
+                message: "Next",
+              })}
             </EnterButton>
           ) : (
             <EnterButton onClick={() => say(false)}>

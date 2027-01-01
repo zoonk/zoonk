@@ -27,7 +27,10 @@ async function Plans() {
   if (coming.length + taught.length === 0) {
     return (
       <NothingPlanned href="/classes">
-        {t({ description: "[button] Opens the classes, to plan one.", message: "Pick a class" })}
+        {t({
+          description: "On a button. Opens the classes, to plan one.",
+          message: "Pick a class",
+        })}
       </NothingPlanned>
     );
   }

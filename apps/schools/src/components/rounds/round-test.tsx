@@ -12,7 +12,8 @@ import { useChange } from "@/lib/use-change";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { type RoundPage } from "@zoonk/core/schools/rounds/get-round";
 import { type SeenRoundTest } from "@zoonk/core/schools/rounds/see-round";
-import { EnterLink } from "@zoonk/learn/_components/enter-button";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
+import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useFormatShare } from "@zoonk/learn/_utils/percent";
@@ -29,6 +30,8 @@ import { useState } from "react";
 import { Choices } from "../app/choices";
 import { FormSheet } from "../app/form-sheet";
 import { SchoolLink } from "../app/school-link";
+import { getKindPicture } from "../look/kind-stickers";
+import { SchoolCover } from "../look/school-cover";
 import { AddQuestion } from "../tests/add-question";
 import { AddQuestionButton } from "../tests/add-question-button";
 import { DraftQuestions } from "../tests/draft-questions";
@@ -188,6 +191,7 @@ export function RoundTestScreen({
   const [fixing, setFixing] = useState<Question | null>(null);
   const { gradeName, id, isGiven, languages, mayChange, minutes, questions, roundId, title } = test;
   const making = mayChange && !isGiven ? makeRoundTest(id) : null;
+  const isBlank = questions.length === 0;
   const back = getRoundPath(roundId);
 
   const countWrong = (questionId: string) =>
@@ -195,11 +199,12 @@ export function RoundTestScreen({
 
   return (
     <PlaceChildPage
-      action={making && <AddQuestionButton onClick={() => setIsAdding(true)} />}
+      action={making && !isBlank && <AddQuestionButton onClick={() => setIsAdding(true)} />}
       actions={making && <RoundTestMenu test={test} />}
       back={{ href: back, label: title }}
       bar={
-        making && (
+        making &&
+        !isBlank && (
           <BottomBar>
             <EnterLink href={back} link={SchoolLink}>
               {t("Done")}
@@ -215,6 +220,25 @@ export function RoundTestScreen({
         .join(" · ")}
       title={readName({ language, languages, name: test.subjectName })}
     >
+      {isBlank && (
+        <CoverShelf>
+          <SchoolCover
+            actions={
+              making && (
+                <EnterButton onClick={() => setIsAdding(true)} size="lg">
+                  {t({
+                    description: "[test-question] Puts one more question in a test.",
+                    id: "addTestQuestion",
+                    message: "Add a question",
+                  })}
+                </EnterButton>
+              )
+            }
+            picture={getKindPicture("test")}
+            title={t("No questions yet")}
+          />
+        </CoverShelf>
+      )}
       {Object.keys(shares).length > 0 && (
         <p className="text-muted-foreground -mb-4 text-end text-sm">
           {t({

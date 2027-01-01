@@ -122,15 +122,17 @@ const toNamed = ([givenName, familyName]: SeededName) => ({
   givenName,
 });
 
-/** A class's numbers follow its names in the place's own order, as an import gives them. */
-function sortByRoll(
+/** A class's numbers follow its names where the place keeps its lists by number, as an import gives them. */
+function sortByNumber(
   students: readonly SeededName[],
   { place, rules }: Pick<SeededSchool, "place" | "rules">,
 ): SeededName[] {
   const { languages, rollOrder } = findPlace({ changes: rules, code: place });
   const compare = getRollComparison({ language: languages[0], rollOrder });
 
-  return students.toSorted((a, b) => compare(toNamed(a), toNamed(b)));
+  return rollOrder === "number"
+    ? students.toSorted((a, b) => compare(toNamed(a), toNamed(b)))
+    : [...students];
 }
 
 const EVERYTHING: SeededContract = {
@@ -302,7 +304,7 @@ export async function writeSchool(seeded: SeededSchool): Promise<string> {
       }
 
       const enrolled = classes.flatMap(({ grade, name, students: inClass }) =>
-        sortByRoll(inClass, seeded).map((student, index) => ({
+        sortByNumber(inClass, seeded).map((student, index) => ({
           classId: seededClassId(key, name),
           gradeKey: grade,
           id: seededEnrollmentId(key, student),
@@ -361,7 +363,15 @@ export async function writeSchool(seeded: SeededSchool): Promise<string> {
 
     for (const life of seeded.life ?? []) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      await writeClassLife({ classes, db: client, key, life, rules, today });
+      await writeClassLife({
+        classes,
+        db: client,
+        key,
+        life,
+        rules,
+        timeZone: school.timeZone,
+        today,
+      });
     }
   });
 

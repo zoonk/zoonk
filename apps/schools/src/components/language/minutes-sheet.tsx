@@ -145,7 +145,7 @@ export function MinutesSheet({
             variant="ghost"
           >
             {t({
-              description: "[button] A class stops having minutes to practice each week.",
+              description: "On a button. A class stops having minutes to practice each week.",
               message: "Stop",
             })}
           </Button>
