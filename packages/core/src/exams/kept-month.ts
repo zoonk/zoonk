@@ -1,8 +1,8 @@
 import { isJsonObject } from "@zoonk/utils/json";
-import { getNamedMonthStart } from "./_utils/exam-edition-days";
 import { type SittingDay, findLearnerSitting } from "./_utils/exam-sittings";
+import { getNamedMonthStart } from "./_utils/named-exam-time";
 
-export { getNamedMonthStart } from "./_utils/exam-edition-days";
+export { getNamedMonthStart } from "./_utils/named-exam-time";
 export {
   SITTING_CHOICES,
   findLearnerSitting,

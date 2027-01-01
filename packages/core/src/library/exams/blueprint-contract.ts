@@ -298,6 +298,8 @@ export const examEditionSchema = z.object({
       earlier: z.array(examDateSchema).optional(),
       /** What the last finished lookup found: the edition's own days, an estimate's basis, or nothing. */
       found: z.enum(["estimate", "nothing", "official"]).optional(),
+      /** As the edition's own, for `dates`: a later calendar can hold sittings the notice doesn't. */
+      oneDatePerCandidate: z.boolean().optional(),
     })
     .nullable()
     .optional(),

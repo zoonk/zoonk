@@ -63,6 +63,26 @@ function ranked(name: string, topic: string) {
 }
 
 describe(mergeBlueprintContent, () => {
+  it("keeps the passed sitting's day a later notice replaces, which plans estimated theirs from", () => {
+    const current = content();
+
+    const next = content({
+      edition: {
+        ...current.edition,
+        dates: current.edition.dates.map((day) => ({ ...day, date: "2027-03-14" })),
+        year: 2027,
+      },
+    });
+
+    const { content: merged } = mergeBlueprintContent({ current, next });
+
+    expect(merged.edition.dates.map((day) => day.date)).toStrictEqual(["2027-03-14"]);
+
+    expect(merged.edition.expectedFrom?.earlier?.map((day) => day.date)).toStrictEqual([
+      "2026-11-08",
+    ]);
+  });
+
   it("keeps whether candidates sit one date with the exam dates the merge keeps", () => {
     const testDates = (oneDatePerCandidate: boolean) => {
       const base = content();

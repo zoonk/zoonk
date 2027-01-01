@@ -11,6 +11,7 @@ import {
   type StatedExamDays,
   getWantedYear,
   hasNoExamDayAhead,
+  hasSameDays,
   isNewerBasis,
   isSittingOver,
   toStatedExamDays,
@@ -132,17 +133,6 @@ function withExamDays({ days, edition }: { days: ExamDate[]; edition: ExamEditio
   );
 }
 
-function listDays(dates: readonly ExamDate[]): string {
-  return dates
-    .map((date) => date.date)
-    .toSorted()
-    .join(",");
-}
-
-function hasSameDays(first: readonly ExamDate[], second: readonly ExamDate[]): boolean {
-  return first.length > 0 && listDays(first) === listDays(second);
-}
-
 type ExamDaysFound = NonNullable<NonNullable<ExamEdition["expectedFrom"]>["found"]>;
 
 function toFound({
@@ -196,7 +186,11 @@ function applyFinding({
   }
 
   if (isBasis) {
-    const isNewer = isNewerBasis({ next: stated.days, stored: basis });
+    const isNewer = isNewerBasis({
+      corrects: stated.status === "official",
+      next: stated.days,
+      stored: basis,
+    });
 
     const expectedFrom = {
       ...checked.expectedFrom,
@@ -205,14 +199,11 @@ function applyFinding({
         ...(checked.expectedFrom.earlier ?? []),
         ...basis.filter((day) => day.kind === "exam"),
       ],
+      oneDatePerCandidate: stated.oneDatePerCandidate,
     };
 
-    // The basis stands in for the notice's days only while the notice has none of its own.
-    const grouping =
-      examDays.length === 0 ? { oneDatePerCandidate: stated.oneDatePerCandidate } : {};
-
     if (isNewer) {
-      return { change: "basis", edition: { ...edition, ...grouping, expectedFrom } };
+      return { change: "basis", edition: { ...edition, expectedFrom } };
     }
 
     return { change: hasSameDays(stated.days, basis) ? "basis" : null, edition: checked };

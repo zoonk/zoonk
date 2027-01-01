@@ -17,7 +17,13 @@ function notice({ days, year }: { days: string[]; year: number }) {
   return {
     edition: {
       ...EMPTY_BLUEPRINT_CONTENT.edition,
-      dates: days.map((date) => ({ citation, date, kind: "exam", label: "Exam", startTime: null })),
+      dates: days.map((date) => ({
+        citation,
+        date,
+        kind: "exam" as const,
+        label: "Exam",
+        startTime: null,
+      })),
       year,
     },
     ownerId: null,
@@ -175,6 +181,44 @@ describe(loadNoticeDay, () => {
     await expect(loadDay({ blueprint: dele, goalDate: null })).resolves.toStrictEqual({
       date: "2026-10-16",
       estimated: false,
+    });
+  });
+
+  describe("with a calendar of the year's sittings", () => {
+    const CALENDAR = ["2027-03-14", "2027-07-04", "2027-10-03"];
+
+    function withCalendar(read: ReturnType<typeof notice>, earlier: string[] = []) {
+      const toDays = (days: string[]) => notice({ days, year: 2027 }).edition.dates;
+      const expectedFrom = { dates: toDays(CALENDAR), earlier: toDays(earlier) };
+      return { ...read, edition: { ...read.edition, expectedFrom } };
+    }
+
+    const passed = withCalendar(notice({ days: ["2026-12-13"], year: 2026 }));
+    const march = withCalendar(notice({ days: ["2027-03-14"], year: 2027 }), ["2026-12-13"]);
+
+    it("offers the next sitting over a day estimated from the last one, never the nearest", async () => {
+      const estimate = { goalDate: "2027-12-12", noticeDate: "2027-12-12", today: "2027-01-02" };
+
+      await expect(loadDay({ blueprint: passed, ...estimate })).resolves.toStrictEqual({
+        date: "2027-03-14",
+        estimated: true,
+      });
+
+      await expect(loadDay({ blueprint: march, ...estimate })).resolves.toStrictEqual({
+        date: "2027-03-14",
+        estimated: false,
+      });
+    });
+
+    it("never offers the notice's sitting to a learner preparing for a later one", async () => {
+      await expect(
+        loadDay({
+          blueprint: march,
+          goalDate: "2027-07-04",
+          noticeDate: "2027-07-04",
+          today: "2027-02-01",
+        }),
+      ).resolves.toBeNull();
     });
   });
 

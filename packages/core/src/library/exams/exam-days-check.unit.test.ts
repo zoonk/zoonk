@@ -520,6 +520,14 @@ describe(isNewerBasis, () => {
 
     expect(isNewerBasis({ next: [], stored: [basis("2026-06-04")] })).toBe(false);
   });
+
+  it("takes final days that correct the same year's, never a repeat or an older year's", () => {
+    const final = { corrects: true, stored: [basis("2027-07-04")] };
+
+    expect(isNewerBasis({ ...final, next: [basis("2027-07-11")] })).toBe(true);
+    expect(isNewerBasis({ ...final, next: [basis("2027-07-04")] })).toBe(false);
+    expect(isNewerBasis({ ...final, next: [basis("2026-07-05")] })).toBe(false);
+  });
 });
 
 describe(isOfficialHost, () => {

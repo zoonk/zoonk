@@ -1,5 +1,4 @@
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
-import { isJsonObject } from "@zoonk/utils/json";
 import { type ExamDate, type ExamEdition } from "../../library/exams/blueprint-contract";
 import { addDays, daysBetween, fromIsoDate, toIsoDate } from "../../plans/path/plan-date";
 import { assignSittings, groupSittings, markRegistration } from "./exam-sittings";
@@ -206,6 +205,11 @@ function getExpectedDays({
     : estimateNextEdition({ days, editionYear: basisYear, from });
 }
 
+/** Whether the days a later calendar or an earlier one lists are each a sitting of their own. */
+export function readBasisGrouping(edition: ExamEdition | null): boolean {
+  return edition?.expectedFrom?.oneDatePerCandidate ?? edition?.oneDatePerCandidate ?? false;
+}
+
 /** The days a basis projects for the year and month a learner named, as their plan took them. */
 export function projectBasis({
   basis,
@@ -221,7 +225,7 @@ export function projectBasis({
   from: string;
   oneDatePerCandidate: boolean;
   sittingDays: number;
-}): ExamDate[] {
+}): EditionExamDay[] {
   const { days } = getExpectedDays({ basis, examYear, from, oneDatePerCandidate, sittingDays });
   return examMonth === null ? days : moveIntoMonth({ days, month: examMonth });
 }
@@ -231,6 +235,7 @@ export function getExamEditionDays({
   examMonth = null,
   examYear,
   from,
+  goalDate = null,
   registrationFrom = from,
   sittingDays,
 }: {
@@ -238,6 +243,8 @@ export function getExamEditionDays({
   examMonth?: number | null;
   examYear: number | null;
   from: string;
+  /** The day the learner prepares for, which can be a later sitting than the notice's. */
+  goalDate?: string | null;
   /** Registration stays open through its deadline, even when exam eligibility starts tomorrow. */
   registrationFrom?: string;
   /** What `countSittingDays` reads from the blueprint's structure. */
@@ -247,7 +254,7 @@ export function getExamEditionDays({
     edition,
     examYear,
     from,
-    oneDatePerCandidate: edition?.oneDatePerCandidate ?? false,
+    goalDate,
     registrationFrom,
     sittingDays,
   });
@@ -261,45 +268,55 @@ function getEditionDays({
   edition,
   examYear,
   from,
-  oneDatePerCandidate,
+  goalDate,
   registrationFrom,
   sittingDays,
 }: {
   edition: ExamEdition | null;
   examYear: number | null;
   from: string;
-  oneDatePerCandidate: boolean;
+  goalDate: string | null;
   registrationFrom: string;
   sittingDays: number;
 }): EditionExamDays {
   const days = getNoticeExamDays({
     edition,
     from: registrationFrom,
-    oneDatePerCandidate,
+    oneDatePerCandidate: edition?.oneDatePerCandidate ?? false,
     sittingDays,
   });
 
   const basis = edition?.expectedFrom?.dates ?? [];
+  const grouping = { oneDatePerCandidate: readBasisGrouping(edition), sittingDays };
   const [first] = days;
 
   if (!first) {
-    return getExpectedDays({ basis, examYear, from, oneDatePerCandidate, sittingDays });
+    return getExpectedDays({ ...grouping, basis, examYear, from });
+  }
+
+  const later = basis.filter(
+    ({ date, kind }) => kind === "exam" && days.every((day) => day.date < date),
+  );
+
+  if (goalDate && isNearer({ date: goalDate, than: days, to: later })) {
+    return getExpectedDays({ ...grouping, basis, examYear: yearOf(goalDate), from });
   }
 
   const editionYear = edition?.year ?? yearOf(first.date);
 
-  const isMeant =
-    examYear === null
-      ? days.some((day) => day.date >= from)
-      : examYear === editionYear || days.some((day) => yearOf(day.date) === examYear);
+  const isAhead = days.some((day) => day.date >= from);
 
-  if (isMeant) {
+  const isNamed = examYear === editionYear || days.some((day) => yearOf(day.date) === examYear);
+
+  const hasLaterInYear = later.some((day) => yearOf(day.date) === examYear);
+
+  if (examYear === null ? isAhead : isNamed && (isAhead || !hasLaterInYear)) {
     return { days, estimated: false };
   }
 
   // The organizer's calendar for later sittings says more than this notice's days a year on.
-  if (hasLaterDays({ basis, days })) {
-    return getExpectedDays({ basis, examYear, from, oneDatePerCandidate, sittingDays });
+  if (later.length > 0) {
+    return getExpectedDays({ ...grouping, basis, examYear, from });
   }
 
   return examYear === null
@@ -310,48 +327,17 @@ function getEditionDays({
       };
 }
 
-function hasLaterDays({
-  basis,
-  days,
+function isNearer({
+  date,
+  than,
+  to,
 }: {
-  basis: readonly ExamDate[];
-  days: readonly ExamDate[];
+  date: string;
+  than: readonly ExamDate[];
+  to: readonly ExamDate[];
 }): boolean {
-  return basis.some(({ date, kind }) => kind === "exam" && days.every((day) => day.date < date));
-}
+  const distance = (days: readonly ExamDate[]) =>
+    Math.min(...days.map((day) => Math.abs(daysBetween(fromIsoDate(date), fromIsoDate(day.date)))));
 
-export function readExamYear(details: unknown): number | null {
-  const year = isJsonObject(details) ? details.examYear : null;
-  return typeof year === "number" && Number.isInteger(year) ? year : null;
-}
-
-const MONTHS_PER_YEAR = 12;
-
-export function readExamMonth(details: unknown): number | null {
-  const month = isJsonObject(details) ? details.examMonth : null;
-
-  return typeof month === "number" &&
-    Number.isInteger(month) &&
-    month >= 1 &&
-    month <= MONTHS_PER_YEAR
-    ? month
-    : null;
-}
-
-export function getNamedMonthStart({
-  details,
-  from,
-}: {
-  details: unknown;
-  from: string;
-}): string | null {
-  const month = readExamMonth(details);
-  const year = readExamYear(details);
-
-  if (month === null || year === null) {
-    return null;
-  }
-
-  const start = toIsoDate(new Date(Date.UTC(year, month - 1, 1)));
-  return start > from ? start : null;
+  return distance(to) < distance(than);
 }

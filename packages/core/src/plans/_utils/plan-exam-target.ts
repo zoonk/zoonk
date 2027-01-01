@@ -1,7 +1,7 @@
 import "server-only";
 import { type Goal, db } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
-import { getNamedMonthStart } from "../../exams/_utils/exam-edition-days";
+import { getNamedMonthStart } from "../../exams/_utils/named-exam-time";
 import { getExamCalendarDay, getPlanExamDays } from "../../exams/_utils/plan-exam-days";
 import { getKeptMonthStart } from "../../exams/kept-month";
 import { isBookedExam, isCourseDateSkipped } from "../../view-models/onboarding/onboarding-steps";

@@ -253,23 +253,45 @@ export function toStatedExamDays({
   };
 }
 
+function listDays(dates: readonly ExamDate[]): string {
+  return dates
+    .map((date) => date.date)
+    .toSorted()
+    .join(",");
+}
+
+export function hasSameDays(first: readonly ExamDate[], second: readonly ExamDate[]): boolean {
+  return first.length > 0 && listDays(first) === listDays(second);
+}
+
 function basisYear(dates: readonly ExamDate[]): number | null {
   const first = dates.map((date) => date.date).toSorted()[0];
   return first ? Number(first.slice(0, YEAR_LENGTH)) : null;
 }
 
-/** A basis moves only to a later year, so a run that misses this year's draft can't undo it. */
+/**
+ * A basis moves only to a later year, so a run that misses this year's draft can't undo it. Final
+ * days also correct the year's own, such as a sitting moved after the calendar came out.
+ */
 export function isNewerBasis({
+  corrects = false,
   next,
   stored,
 }: {
+  corrects?: boolean;
   next: readonly ExamDate[];
   stored: readonly ExamDate[];
 }): boolean {
   const storedYear = basisYear(stored);
   const nextYear = basisYear(next);
 
-  return nextYear !== null && (storedYear === null || nextYear > storedYear);
+  if (nextYear === null || storedYear === null) {
+    return nextYear !== null;
+  }
+
+  return (
+    nextYear > storedYear || (corrects && nextYear === storedYear && !hasSameDays(next, stored))
+  );
 }
 
 /** A notice can supply the same timetable as a later lookup. Keep its non-exam deadlines intact. */

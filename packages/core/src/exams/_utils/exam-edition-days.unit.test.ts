@@ -474,6 +474,41 @@ describe(getExamEditionDays, () => {
     });
   });
 
+  it("gives the year's next announced sitting once the one the notice is for passed", () => {
+    const notice = edition({ days: [{ date: "2027-03-14" }], year: 2027 });
+    const calendar = { dates: [exam("2027-03-14"), exam("2027-07-04")] };
+
+    const { days, estimated } = getExamEditionDays({
+      edition: { ...notice, expectedFrom: calendar },
+      examYear: 2027,
+      from: "2027-04-01",
+      sittingDays: 1,
+    });
+
+    expect(days.map((day) => day.date)).toContain("2027-07-04");
+    expect(estimated).toBe(true);
+  });
+
+  it("keeps test dates days apart as sittings of their own, as their calendar says", () => {
+    const notice = edition({ days: [{ date: "2026-12-13" }], year: 2026 });
+
+    const { days } = getExamEditionDays({
+      edition: {
+        ...notice,
+        expectedFrom: {
+          dates: [exam("2027-03-14"), exam("2027-03-21")],
+          oneDatePerCandidate: true,
+        },
+        oneDatePerCandidate: false,
+      },
+      examYear: null,
+      from: "2027-01-02",
+      sittingDays: 1,
+    });
+
+    expect(days.map((day) => day.sitting)).toStrictEqual([0, 1]);
+  });
+
   it("estimates from the notice's own days when the other timetable found is older", () => {
     const notice = edition({ days: [{ date: "2026-12-13" }], year: 2026 });
     const found = { ...notice, expectedFrom: { dates: [exam("2025-06-08")] } };

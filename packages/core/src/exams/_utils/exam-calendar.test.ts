@@ -312,6 +312,28 @@ describe(getExamCalendar, () => {
     });
   });
 
+  it("never takes the notice's sitting for the exam's when the learner prepares for a later one", () => {
+    const blueprint = withBasis(examBlueprint({ days: ["2027-03-14"], year: 2027 }), [
+      "2027-03-14",
+      "2027-07-04",
+    ]);
+
+    const july = goalOn("2027-07-04", { examMonth: 7, examYear: 2027 });
+    const march = goalOn("2027-03-14", { examYear: 2027 });
+
+    expect(getExamCalendar({ blueprint, goal: july })).toMatchObject({
+      days: [{ date: "2027-07-04" }],
+      estimated: true,
+      stageDays: [],
+    });
+
+    expect(getExamCalendar({ blueprint, goal: march })).toMatchObject({
+      days: [{ date: "2027-03-14" }],
+      estimated: false,
+      stageDays: [{ date: "2027-03-14" }],
+    });
+  });
+
   it("keeps a day moved into the month the learner named estimated once the official days are out", () => {
     const official = withBasis(examBlueprint({ days: ["2027-07-15"], year: 2027 }), ["2026-06-11"]);
     const goal = goalOn("2027-07-08", { examDay: "official", examMonth: 7, examYear: 2027 });
