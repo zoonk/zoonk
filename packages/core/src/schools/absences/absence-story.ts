@@ -4,7 +4,7 @@ import { z } from "zod";
 /**
  * `away`: a class says they aren't here. `here`: a class saw them. `explained`: the school wrote down why.
  * `announced` and `answered`: the family. `alarm`: nobody knows where they are. `told`: someone at school heard of
- * the alarm, or that the family wrote. `calling`: they're on it. `noAnswer`: that phone rang out, so nobody is on it
+ * the alarm, or that the family wrote. `calling`: they're on it. `noAnswer`: that phone rang out, so they aren't on it
  * anymore. `reached`: an adult heard it by phone. `found`:
  * somebody at school wrote where they are. `outdated`: what the family said doesn't hold anymore, so nobody knows
  * where they are ([when-outdated.ts](when-outdated.ts)).
@@ -26,7 +26,7 @@ const storySchema = z.array(
     isByPhone: z.boolean().optional(),
     /** The class had said they were here, and that was wrong. */
     isCorrection: z.boolean().optional(),
-    /** It settles nothing until a person at school reads it. */
+    /** It settles nothing until a person at school reads it. On `found`, words came that whoever wrote it hadn't seen. */
     isUnread: z.boolean().optional(),
     /** They wrote on a day of an open case, and nobody can tell if it's about it. */
     isUnsure: z.boolean().optional(),
@@ -59,6 +59,11 @@ export type StoryStep = z.output<typeof storySchema>[number];
 
 export function readStory(stored: unknown): StoryStep[] {
   return storySchema.parse(stored);
+}
+
+/** What the family said, or somebody at school heard from it: what a person reads before they settle a case. */
+export function isSaid({ step }: Pick<StoryStep, "step">): boolean {
+  return step === "announced" || step === "answered";
 }
 
 /** Whether a class has said they aren't here. */
@@ -150,7 +155,7 @@ function addStep(so: Standing, step: StoryStep): Standing {
     case "here":
       return {
         ...so,
-        hasUnread: false,
+        hasUnread: step.isUnread === true,
         isAlarm: false,
         isClosed: true,
         isSeen: so.isSeen || step.step === "here",

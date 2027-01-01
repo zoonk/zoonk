@@ -8,9 +8,11 @@ import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { NAME_PARTS, getFullName } from "../day/shown-name";
+import { startTellingHelpers } from "../due/start-due-work";
 import { stopKeys } from "../keys/live-keys";
 import { toSchoolSearch } from "../official-schools/official-school";
 import { inClassFrom } from "../people/enroll";
+import { moveAsks } from "../safety/open-asks";
 import { type JobPlace, findPlaces, jobPlacesSchema } from "./job-places";
 import { type RoleReach, TOWN_ROLE, getSchoolRole, listSchoolRoles } from "./role-list";
 import {
@@ -216,6 +218,7 @@ export const endRole = defineSchoolChange({
     );
 
     await mustKeepSomeone({ db, now, school: held });
+    await moveAsks({ db, now });
 
     const name = getSchoolRole({ role: role.role, school: held }).name ?? role.role;
 
@@ -225,6 +228,7 @@ export const endRole = defineSchoolChange({
       output: {},
     };
   },
+  starts: () => startTellingHelpers(),
   target: ({ schoolId }) => ({ school: schoolId }),
 });
 
@@ -255,6 +259,7 @@ export const leaveStaff = defineSchoolChange({
       .where(matching.schoolRoles({ id: { in: roles.map(({ id }) => id) } }));
 
     await mustKeepSomeone({ db, now, school: held });
+    await moveAsks({ db, now });
     await stopKeys({ db, kind: "invitation", now, owner: { personId } });
 
     const person = getFullName(first.person);
@@ -266,5 +271,6 @@ export const leaveStaff = defineSchoolChange({
       output: {},
     };
   },
+  starts: () => startTellingHelpers(),
   target: ({ schoolId }) => ({ school: schoolId }),
 });

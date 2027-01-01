@@ -13,7 +13,7 @@ import { useEffect, useEffectEvent, useState } from "react";
 import { type z } from "zod";
 import { useRing } from "./use-ring";
 
-type Alarms = z.output<typeof seeAlarms.output>["alarms"];
+type Alarms = Pick<z.output<typeof seeAlarms.output>, "alarms" | "revision">;
 
 const LOOK_AGAIN_MS = 15_000;
 const FACE = 32;
@@ -21,7 +21,8 @@ const MOST_FACES = 3;
 
 /**
  * A child whose family didn't know they're missing, on every page of whoever answers for the school. It rings
- * until somebody takes it, since the office may be on another call with this open behind it.
+ * until somebody takes it, since the office may be on another call with this open behind it. Under it, the page is read
+ * again whenever a family answers or somebody calls one.
  */
 export function AlarmBar({ first, schoolId }: { first: Alarms; schoolId: string }) {
   const t = useExtracted();
@@ -29,12 +30,13 @@ export function AlarmBar({ first, schoolId }: { first: Alarms; schoolId: string 
   const router = useRouter();
   const path = usePathname();
   const [read, setRead] = useState(first);
-  const [alarms, setAlarms] = useState(first);
+  const [now, setNow] = useState(first);
+  const { alarms } = now;
 
   // Whoever finds the child reads the page again, and the bar has to go with it.
   if (read !== first) {
     setRead(first);
-    setAlarms(first);
+    setNow(first);
   }
 
   const isRinging = alarms.some(({ isTaken }) => !isTaken);
@@ -45,13 +47,9 @@ export function AlarmBar({ first, schoolId }: { first: Alarms; schoolId: string 
     const { data } = await safeAsync(() => lookForAlarmsAction(schoolId));
 
     if (data) {
-      const isChanged =
-        data.alarms.length !== alarms.length ||
-        data.alarms.some((found) => alarms.every(({ absenceId }) => absenceId !== found.absenceId));
+      setNow(data);
 
-      setAlarms(data.alarms);
-
-      if (isChanged) {
+      if (data.revision !== now.revision) {
         router.refresh();
       }
     }
