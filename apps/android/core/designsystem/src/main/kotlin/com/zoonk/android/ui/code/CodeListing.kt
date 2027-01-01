@@ -119,6 +119,9 @@ private const val ARROW_SIZE = 0.75f
 /** Zero width: where a wrapped line may split, invisible while it fits. */
 private const val BREAK_POINT = '\u200B'
 
+/** Android splits a line between the `$` and the `{` of `${name}`, where a browser doesn't. */
+private const val JOINER = '\u2060'
+
 /**
  * Geist Mono has no glyph for [BREAK_POINT], so Android draws it in a fallback font, and keeps a `.`
  * or `,` right after it in that font, narrower than a column. Set in the system font, it ends the
@@ -169,6 +172,10 @@ private fun AnnotatedString.Builder.appendBreakPoint() {
     withStyle(BREAK_POINT_STYLE) { append(BREAK_POINT) }
 }
 
+private fun AnnotatedString.Builder.appendJoiner() {
+    withStyle(BREAK_POINT_STYLE) { append(JOINER) }
+}
+
 /**
  * A word of inline code this short fits on a line of the narrowest column, larger text included, so
  * it moves to the next line whole; only a longer one splits at its break points (main's
@@ -214,6 +221,7 @@ fun styledCodeLine(
                 token.text.forEachIndexed { index, char ->
                     val splittable = index == 0 || token.kind == CodeTokenKind.Plain
                     if (!field && splittable && previous?.let { breaksBetween(it, char) } == true) appendBreakPoint()
+                    if (!field && previous == '$' && char == '{') appendJoiner()
 
                     leading = leading && (char == ' ' || char == '\t')
                     // Main's `gluedIndent`: a read line never wraps between its indentation and its code.
