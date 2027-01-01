@@ -131,7 +131,7 @@ export function MeetTogether({
             })}
           </LearnLink>
         </div>
-        <span className="ms-auto empty:hidden">{pager}</span>
+        <span className="ms-auto empty:hidden sm:-ms-1 sm:me-auto">{pager}</span>
       </div>
     </QuestionPanel>
   );
