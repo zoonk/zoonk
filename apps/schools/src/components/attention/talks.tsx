@@ -8,14 +8,13 @@ import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
-import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useState } from "react";
 import { getKindPicture } from "../look/kind-stickers";
 import { Pager } from "../look/pager";
 import { SchoolCover } from "../look/school-cover";
 import { ListSkeleton } from "../student-app/list-skeleton";
-import { AddSheet } from "./add-sheet";
+import { AddTalk } from "./add-sheet";
 import { AgreedTalks } from "./agreed-talks";
 import { PlanSheet } from "./plan-sheet";
 import { type Talks, bringTalkBackAction, endTalkAction, openTalksAction } from "./talk-actions";
@@ -50,7 +49,6 @@ export function TalkList({ schoolId }: { schoolId: string }) {
   const { open, seen, setSeen } = useTalks(schoolId);
   const [plannedKey, setPlannedKey] = useState<string | null>(null);
   const [at, setAt] = useState(0);
-  const [isAdding, setIsAdding] = useState(false);
   const { notice, openNotice } = useNotice();
 
   const readAgain = () => {
@@ -128,14 +126,8 @@ export function TalkList({ schoolId }: { schoolId: string }) {
   return (
     <PlaceChildPage
       {...page}
-      action={
-        canChange && (
-          <Button
-            aria-haspopup="dialog"
-            onClick={() => setIsAdding(true)}
-            size="lg"
-            variant="outline"
-          >
+      action={canChange && <AddTalk onAdded={open} schoolId={schoolId} />}
+    >
             <PlusIcon aria-hidden="true" data-icon="inline-start" />
             {t({ description: "Puts a student on the week's list.", message: "Student" })}
           </Button>
@@ -197,16 +189,6 @@ export function TalkList({ schoolId }: { schoolId: string }) {
           onStale={readAgain}
           people={people}
           talk={planned}
-        />
-      )}
-      {isAdding && (
-        <AddSheet
-          onAdded={() => {
-            setIsAdding(false);
-            open();
-          }}
-          onClose={() => setIsAdding(false)}
-          schoolId={schoolId}
         />
       )}
       {notice}
