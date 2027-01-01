@@ -50,7 +50,7 @@ export function OtherPlace({
             })
       }
     >
-      <EnterLink href={getHref()} size="lg">
+      <EnterLink data-slot="button" href={getHref()} size="lg">
         {right
           ? t({
               description:

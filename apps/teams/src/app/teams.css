@@ -653,6 +653,10 @@
 .teams-sees {
   zoom: 1.25;
 
+  & summary {
+    min-height: 40px;
+  }
+
   @media (width < 64rem) {
     zoom: 1.1;
   }
@@ -733,14 +737,14 @@
 
   & > summary {
     width: fit-content;
-    padding-block: 10px;
+    padding-block: 11px;
     font-weight: 620;
     cursor: pointer;
   }
 
   & > a {
     display: block;
-    padding-block: 8px;
+    padding-block: 11px;
     text-decoration: underline;
     text-underline-offset: 4px;
     text-wrap: pretty;

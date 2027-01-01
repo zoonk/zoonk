@@ -52,7 +52,7 @@ export function WaitingList({ company, lists: { waiting } }: OfCompany) {
           values: { count: next.people, list: next.fileName ?? pasted },
         })}
       >
-        <EnterLink href={getRequiredPath(company, `/past/${next.id}`)} size="lg">
+        <EnterLink data-slot="button" href={getRequiredPath(company, `/past/${next.id}`)} size="lg">
           {t({
             description:
               "A button. Opens a list of old training records, to say who the people on it are or add them.",
