@@ -16,7 +16,7 @@ import {
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { TutorAskButton } from "../questions/tutor-dock";
 import { LESSON_EXPLAIN_PRIMARY_ID, pressKeepingFocus } from "./_utils/lesson-focus";
-import { endsInProduct, isExplaining } from "./_utils/lesson-steps";
+import { isExplaining } from "./_utils/lesson-steps";
 import { ReplayAction } from "./controls/replay-action";
 import { useStrugglePause } from "./controls/use-struggle-pause";
 import { PracticeVerdict, usePracticeAssessment } from "./feedback/lesson-verdict";
@@ -35,7 +35,7 @@ export function LessonStepActions({
   secondary: React.ReactNode;
   sheet?: boolean;
 }) {
-  const { screen, state } = useLessonPlayer();
+  const { screen } = useLessonPlayer();
   const { deferred, lesson, slots, track } = useLessonPlayerConfig();
   const { isStruggling, quickCheck, step } = screen;
   const isPaused = useStrugglePause(!deferred && !quickCheck && isExplaining(step) ? step : null);
@@ -57,9 +57,7 @@ export function LessonStepActions({
             data-lesson-back={sheet ? undefined : true}
             onClick={(event) => pressKeepingFocus(event, onBack)}
           />
-          {slots.onReplay && endsInProduct(state, step) && (
-            <ReplayAction onReplay={slots.onReplay} />
-          )}
+          {slots.onReplay && screen.isLast && <ReplayAction onReplay={slots.onReplay} />}
         </>
       }
       secondary={secondary}

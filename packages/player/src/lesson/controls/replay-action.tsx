@@ -1,5 +1,6 @@
 "use client";
 
+import { TASK_BACK_ACTION_CLASS } from "@zoonk/learn/_components/task-layout";
 import { Button } from "@zoonk/ui/components/button";
 import { RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -14,7 +15,7 @@ export function ReplayAction({ onReplay }: { onReplay: () => void }) {
         description: "A round arrow on a lesson's last screen, which starts the lesson again.",
         message: "Start again",
       })}
-      className="size-11 shrink-0"
+      className={TASK_BACK_ACTION_CLASS}
       onClick={(event) => pressKeepingFocus(event, onReplay)}
       size="icon"
       variant="outline"

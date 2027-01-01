@@ -29,7 +29,7 @@ import {
   focusLessonAfterTurn,
   pressKeepingFocus,
 } from "./_utils/lesson-focus";
-import { endsInProduct, isReadStep } from "./_utils/lesson-steps";
+import { isReadStep } from "./_utils/lesson-steps";
 import { isNumberAnswer } from "./_utils/number-answer";
 import { LessonExplain, useExplains } from "./feedback/lesson-explain";
 import {
@@ -119,7 +119,7 @@ function LessonSecondAction({ sheet }: { sheet: boolean }) {
   const { step } = screen;
   const take = state.failedTake;
 
-  if (endsInProduct(state, step)) {
+  if (screen.isLast) {
     return slots.productNext;
   }
 
@@ -211,15 +211,17 @@ function LessonActions({ sheet = false }: { sheet?: boolean }) {
       <PromptAudio />
 
       <MainActionSlot>
-        <QuestionMainAction
-          action={primary.label}
-          busy={primary.busy}
-          className="[body:has([data-code-run-field]:focus)_&_[data-shortcut]]:invisible"
-          disabled={primary.disabled}
-          enter="host"
-          id={sheet ? LESSON_EXPLAIN_PRIMARY_ID : LESSON_PRIMARY_ID}
-          onClick={(event) => pressKeepingFocus(event, press)}
-        />
+        {!screen.isLast && (
+          <QuestionMainAction
+            action={primary.label}
+            busy={primary.busy}
+            className="[body:has([data-code-run-field]:focus)_&_[data-shortcut]]:invisible"
+            disabled={primary.disabled}
+            enter="host"
+            id={sheet ? LESSON_EXPLAIN_PRIMARY_ID : LESSON_PRIMARY_ID}
+            onClick={(event) => pressKeepingFocus(event, press)}
+          />
+        )}
       </MainActionSlot>
     </LessonStepActions>
   );

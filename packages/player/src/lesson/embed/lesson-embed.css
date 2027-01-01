@@ -133,6 +133,12 @@
   }
 }
 
+@media (width < 640px) {
+  .lesson-embed:is([data-layout="beside"], [data-layout="over"]) .product-picture {
+    margin-top: auto;
+  }
+}
+
 @media (width >= 640px) {
   .lesson-embed {
     .bottom-bar {
@@ -171,6 +177,11 @@
       .bottom-bar {
         margin-top: 0;
       }
+    }
+
+    /* In the middle, so Continue stays where it was from one picture to the next. */
+    &:is([data-layout="beside"], [data-layout="over"]) > main > div {
+      margin-block: auto;
     }
 
     /* The words and the buttons stand beside the picture's middle. */

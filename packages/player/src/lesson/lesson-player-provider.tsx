@@ -140,7 +140,8 @@ export function LessonPlayerProvider({
   usePreloadActivityCanvases(lesson.steps);
   usePreloadBaseMaps(lesson.steps);
   const shown = useMemo(() => showAttemptInView(state), [state]);
-  const screen = useMemo(() => getLessonScreen(shown), [shown]);
+  const startsAgain = slots.onReplay !== undefined;
+  const screen = useMemo(() => getLessonScreen(shown, { startsAgain }), [shown, startsAgain]);
 
   const pictureSteps = useMemo(() => Object.values(state.steps), [state.steps]);
 

@@ -3,15 +3,12 @@
 import { type PlayableLibraryLesson } from "@zoonk/core/lesson-player/playable-lesson";
 import { type LearnAdapters, LearnProvider } from "@zoonk/learn/learn-provider";
 import { COMPANY_SCREENS } from "@zoonk/player/lesson/company-screens";
-import { ReplayAction } from "@zoonk/player/lesson/controls/replay-action";
 import { LessonEmbedShell } from "@zoonk/player/lesson/embed/lesson-embed-shell";
-import { type LessonPlayerSlots } from "@zoonk/player/lesson/lesson-player-context";
 import { LessonPlayerProvider } from "@zoonk/player/lesson/lesson-player-provider";
 import { PREVIEW_LEARNER_ID, localAdapters } from "@zoonk/player/preview/preview-lesson";
 import { VisitChoicesProvider } from "@zoonk/player/preview/visit-choices";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useMemo, useState } from "react";
-import { LessonDone } from "./lesson-done";
 import { type LessonVisit, createLessonVisit } from "./lesson-visit";
 import { useLessonVisit } from "./use-lesson-visit";
 
@@ -61,26 +58,6 @@ function FollowVisit({
   return null;
 }
 
-function toSlots({
-  lesson,
-  onReplay,
-  visit,
-}: {
-  lesson: PlayableLibraryLesson;
-  onReplay: () => void;
-  visit: LessonVisit;
-}): LessonPlayerSlots {
-  return {
-    completion: () => (
-      <LessonDone title={lesson.title}>
-        <ReplayAction onReplay={onReplay} />
-      </LessonDone>
-    ),
-    onProductOpen: visit.goOn,
-    onReplay,
-  };
-}
-
 /**
  * A company's lesson inside someone else's page. It knows nobody and keeps nothing, and playing it
  * again is the same visit.
@@ -109,7 +86,11 @@ export function EmbeddedLessonPlayer({
           lesson={lesson}
           linkComponent={OutsideLink}
           routes={ROUTES}
-          slots={toSlots({ lesson, onReplay: () => setRound((last) => last + 1), visit })}
+          slots={{
+            completion: () => null,
+            onProductOpen: visit.goOn,
+            onReplay: () => setRound((last) => last + 1),
+          }}
           viewer={{ learnerId: PREVIEW_LEARNER_ID }}
         >
           <LessonEmbedShell />
