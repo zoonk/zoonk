@@ -12,6 +12,9 @@ struct ProductPicture: View {
   var ring: PictureArea?
   var ringName: String?
   var isInView = true
+  var video: ProductVideo?
+  /// Its video is all of one, and not one step's part of it.
+  var isOpening = false
   /// Nil where the picture is only looked at.
   let pressRing: (() -> Void)?
 
@@ -53,7 +56,17 @@ struct ProductPicture: View {
           .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
           .clipShape(shape)
       }
+
+      if let video {
+        WatchVideoButton(video: video, isLarge: isOpening)
+          .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: videoPlace)
+      }
     }
+  }
+
+  private var videoPlace: Alignment {
+    if isOpening { return .center }
+    return ring.map(frame.isUnderCorner) == true ? .bottomLeading : .bottomTrailing
   }
 
   @ViewBuilder private var still: some View {
@@ -68,6 +81,7 @@ struct ProductPicture: View {
           picture
             .resizable()
             .accessibilityLabel(Text(verbatim: image.alt ?? ""))
+            .accessibilityHidden(image.alt?.isEmpty != false)
         case .loading:
           Color.clear
         case .failed:
@@ -100,21 +114,23 @@ extension LessonStep {
   /// A screen's real picture of a product; nil for a picture drawn for the lesson.
   @MainActor
   func productPicture(
-    always: Bool = false, isInView: Bool = true, pressRing: (() -> Void)?
+    always: Bool = false, isInView: Bool = true, isOpening: Bool = false,
+    pressRing: (() -> Void)?
   ) -> ProductPicture? {
     guard let image else { return nil }
     guard case .explanation(let content) = content else {
       return always ? ProductPicture(image: image, isInView: isInView, pressRing: pressRing) : nil
     }
-    guard always || image.clip != nil || content.frame != nil || content.ring != nil else {
-      return nil
-    }
+    guard
+      always || image.clip != nil || content.frame != nil || content.ring != nil
+        || content.video != nil
+    else { return nil }
 
     return ProductPicture(
       image: image, frame: content.frame ?? .whole, ring: content.ring,
       ringName: content.ring == nil
         ? nil : content.text.firstMatch(of: /\*\*([^*]+)\*\*/).map { String($0.1) },
-      isInView: isInView, pressRing: pressRing)
+      isInView: isInView, video: content.video, isOpening: isOpening, pressRing: pressRing)
   }
 }
 

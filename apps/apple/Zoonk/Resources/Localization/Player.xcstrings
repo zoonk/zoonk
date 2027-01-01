@@ -721,6 +721,9 @@
     },
     "Stops at:" : {
       "comment" : "Read by screen readers before where one way of doing something falls short."
+    },
+    "Watch: %@" : {
+      "comment" : "The play button on a picture, which opens a video of it. The value is what the lesson or the course is called."
     }
   },
   "version" : "1.0"

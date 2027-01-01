@@ -188,7 +188,7 @@ struct CodeLine<Content: View>: View {
     }
     .overlay(alignment: .topTrailing) {
       if let copied {
-        CopyCode(code: copied, isPart: true, surface: .clear)
+        CopyCode(code: copied, what: .part, surface: .clear)
           // Under the file's own button, which stands closer to the panel's edge.
           .offset(x: 2)
           .frame(height: TypeStyle.code.rowHeight(dynamicTypeSize))
@@ -387,6 +387,8 @@ struct CodeListing: View {
   /// Off for a part of a file, whose lines have other numbers there.
   var isNumbered = true
   private var folds = false
+  /// What its marked lines' own buttons copy, by the line each stands on.
+  private var copied: [Int: String] = [:]
 
   @Environment(\.codeButtonRoom) private var buttonRoom
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -400,9 +402,10 @@ struct CodeListing: View {
     self.current = current
   }
 
-  fileprivate init(block: FencedCode, folds: Bool) {
+  fileprivate init(block: FencedCode, folds: Bool, copied: [Int: String]) {
     code = block
     self.folds = folds
+    self.copied = copied
     variant = .panel
     isNumbered = !block.isPart
   }
@@ -412,7 +415,6 @@ struct CodeListing: View {
     let deepest = lines.map { CodeLineText($0).indent }.max() ?? 0
     let opened = keptFolds ?? ownFolds
     let folded = folds ? opened.folds(in: code, count: lines.count) : []
-    let copies = folds ? code.markedCode : [:]
 
     CodeFrame(variant: variant, alwaysWraps: folds) {
       ForEach(Array(lines.enumerated()), id: \.offset) { index, tokens in
@@ -429,14 +431,14 @@ struct CodeListing: View {
           CodeLine(
             number: isNumbered ? number : nil, digits: String(lines.count).count,
             tone: current == number ? .current : .plain, marked: code.isMarked(line: number),
-            copied: copies[number],
+            copied: copied[number],
             spoken: SpokenCode.line(tokens.map(\.text).joined(), number: number)
           ) {
             CodeText(tokens: tokens, snippet: !isNumbered, deepest: deepest)
               .padding(
                 .trailing,
                 (index == 0 ? buttonRoom : 0)
-                  + (copies[number] == nil ? 0 : CopyCode.side(dynamicTypeSize)))
+                  + (copied[number] == nil ? 0 : CopyCode.side(dynamicTypeSize)))
           }
           .accessibilityAddTraits(current == number ? .isSelected : [])
           .accessibilityFocused($readLine, equals: number)
@@ -531,9 +533,10 @@ private struct Terminal: View {
 
 /// Main's `CodeBlock`, in the ink color whatever the text around it, so a dimmed question's program
 /// stays readable: a file under its name, with the lines that matter marked; what someone types in
-/// a terminal, with what it prints; what a program prints; or words to paste, such as a prompt. Its lines draw their indentation as
-/// room and their break points as zero-width spaces, so selecting one would copy neither as
-/// written: its button and a long press copy the code instead.
+/// a terminal, with what it prints; what a program prints; or words to paste, such as a prompt or
+/// what goes in the field named over them. Its lines draw their indentation as room and their break
+/// points as zero-width spaces, so selecting one would copy neither as written: its button and a long
+/// press copy the code instead.
 struct CodeBlock: View {
   let block: FencedCode
   /// What the terminal prints after these commands.
@@ -559,42 +562,63 @@ struct CodeBlock: View {
   private var words: some View {
     let isCopyable = canCopy && block.isToPaste
 
-    return ProgramOutputText(text: block.code)
-      .padding(12)
-      .padding(.trailing, isCopyable ? CopyCode.side(dynamicTypeSize) : 0)
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .background(.muted, in: .rect(cornerRadius: Radius.xl))
-      .overlay(alignment: .topTrailing) {
-        if isCopyable { CopyCode(code: block.code).padding(4) }
+    return VStack(alignment: .leading, spacing: 4) {
+      if let field = block.field {
+        Text(verbatim: field)
+          .typeStyle(.body)
+          .foregroundStyle(.mutedForeground)
+          .fixedSize(horizontal: false, vertical: true)
       }
+      ProgramOutputText(text: block.code)
+    }
+    .padding(12)
+    .padding(.trailing, isCopyable ? CopyCode.side(dynamicTypeSize) : 0)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .background(.muted, in: .rect(cornerRadius: Radius.xl))
+    .overlay(alignment: .topTrailing) {
+      if isCopyable { CopyCode(code: block.code).padding(4) }
+    }
   }
 
   private var panel: some View {
     let commands = block.commands
     let isCopyable = canCopy && (commands != nil || !block.hasGap)
-    let buttonRoom = isCopyable ? CopyCode.side(dynamicTypeSize) : 0
+    let copied =
+      canCopy && commands == nil
+      ? block.copiedParts(in: CodeHighlight.lines(of: block.code, language: block.language)) : [:]
+    // In words, so nobody guesses whether it copies the marked lines or all of it.
+    let isCopySaid = isCopyable && commands == nil && !block.marked.isEmpty
+    let hasHeader = block.title != nil || isCopySaid
+    let buttonRoom = isCopyable && !isCopySaid ? CopyCode.side(dynamicTypeSize) : 0
 
     return VStack(alignment: .leading, spacing: -6) {
-      if let title = block.title {
-        Text(verbatim: title)
-          .typeStyle(.code)
-          .foregroundStyle(.mutedForeground)
-          .fixedSize(horizontal: false, vertical: true)
-          .padding(.vertical, 8)
-          .frame(minHeight: 40)
-          .padding(.leading, 12)
-          .padding(.trailing, 12 + buttonRoom)
-          .environment(\.layoutDirection, .leftToRight)
+      if hasHeader {
+        HStack(spacing: 12) {
+          // A path breaks after a slash before it breaks inside a name.
+          Text(verbatim: (block.title ?? "").replacing("/", with: "/\(CodeBreaks.mark)"))
+            .typeStyle(.code)
+            .foregroundStyle(.mutedForeground)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 8)
+          if isCopySaid {
+            CopyCode(code: block.code, what: block.title == nil ? .all : .file).fixedSize()
+          }
+        }
+        .frame(minHeight: 40)
+        .padding(.leading, 12)
+        .padding(.trailing, isCopySaid ? 4 : 12 + buttonRoom)
+        .environment(\.layoutDirection, .leftToRight)
       }
 
       Group {
         if let commands {
           Terminal(commands: commands, output: output)
         } else {
-          CodeListing(block: block, folds: canCopy)
+          CodeListing(block: block, folds: canCopy, copied: copied)
         }
       }
-      .environment(\.codeButtonRoom, block.title == nil ? buttonRoom : 0)
+      .environment(\.codeButtonRoom, hasHeader ? 0 : buttonRoom)
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .background(.muted, in: .rect(cornerRadius: Radius.xl, style: .continuous))
@@ -608,7 +632,7 @@ struct CodeBlock: View {
       }
     }
     .overlay(alignment: .topTrailing) {
-      if isCopyable {
+      if isCopyable, !isCopySaid {
         CopyCode(code: block.code).padding(4)
       }
     }
@@ -624,9 +648,20 @@ struct CodeBlock: View {
 
 /// Main's `CopyCode`: over the end of a block's first line, on the block's own ground.
 struct CopyCode: View {
+  enum What {
+    case block
+    /// The marked lines of a file.
+    case part
+    /// Code with marked lines that is in no file.
+    case all
+    /// A file with marked lines.
+    case file
+
+    var isSaid: Bool { self == .all || self == .file }
+  }
+
   let code: String
-  /// Only the marked lines of a file that has a button of its own.
-  var isPart = false
+  var what = What.block
   var surface = Color.muted
 
   @State private var copies = 0
@@ -636,19 +671,34 @@ struct CopyCode: View {
     ZoonkButtonStyle.minHeight(.small, at: dynamicTypeSize)
   }
 
-  static func label(isCopied: Bool, isPart: Bool = false) -> some View {
+  static func label(isCopied: Bool, what: What = .block) -> some View {
     Label {
       if isCopied {
         Text(
           "Copied", tableName: "DesignSystem",
           comment: "The button on a block of program code, right after it copied the code.")
-      } else if isPart {
-        Text(
-          "Copy these lines", tableName: "DesignSystem",
-          comment:
-            "The button on the marked lines of a file of program code, which copies only those.")
       } else {
-        Text("Copy", tableName: "DesignSystem", comment: "Copies a block of program code")
+        switch what {
+        case .block:
+          Text("Copy", tableName: "DesignSystem", comment: "Copies a block of program code")
+        case .part:
+          Text(
+            "Copy these lines", tableName: "DesignSystem",
+            comment:
+              "The button on the marked lines of a file of program code, which copies only those.")
+        case .all:
+          Text(
+            "Copy all", tableName: "DesignSystem",
+            comment:
+              "The button over program code that is in no file. Some of its lines are marked, and it copies all of them."
+          )
+        case .file:
+          Text(
+            "Copy file", tableName: "DesignSystem",
+            comment:
+              "The button over a file of program code, which copies all of it, its folded lines included."
+          )
+        }
       }
     } icon: {
       Image(systemName: isCopied ? "checkmark" : "doc.on.doc")
@@ -664,14 +714,19 @@ struct CopyCode: View {
   }
 
   var body: some View {
-    Button {
-      Self.copy(code)
-      copies += 1
-      isCopied = true
-    } label: {
-      Self.label(isCopied: isCopied, isPart: isPart).labelStyle(.iconOnly)
+    Group {
+      if what.isSaid {
+        Button(action: copy) {
+          Self.label(isCopied: isCopied, what: what).labelStyle(.titleOnly)
+        }
+        .buttonStyle(.ghost)
+      } else {
+        Button(action: copy) {
+          Self.label(isCopied: isCopied, what: what).labelStyle(.iconOnly)
+        }
+        .buttonStyle(.ghost.icon)
+      }
     }
-    .buttonStyle(.ghost.icon)
     .buttonTone(.quiet)
     .controlSize(.small)
     .background(surface, in: .rect(cornerRadius: Radius.lg))
@@ -679,6 +734,12 @@ struct CopyCode: View {
       guard isCopied, (try? await Task.sleep(for: .seconds(2))) != nil else { return }
       isCopied = false
     }
+  }
+
+  private func copy() {
+    Self.copy(code)
+    copies += 1
+    isCopied = true
   }
 }
 

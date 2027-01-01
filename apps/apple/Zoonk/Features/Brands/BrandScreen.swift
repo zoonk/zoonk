@@ -169,7 +169,7 @@ private struct BrandPage: View {
     if !found.isEmpty {
       FoundLessons(lessons: found, brand: brand)
     } else if typed.isEmpty, let topicID {
-      FoundLessons(lessons: finder.lessons(on: topicID), brand: brand)
+      FoundLessons(lessons: finder.lessons(on: topicID).map { .init(lesson: $0) }, brand: brand)
     } else if !finder.isEmpty {
       BrandLessonList(finder: finder, brand: brand)
     } else if profile.products.isEmpty {

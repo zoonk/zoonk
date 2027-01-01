@@ -22,6 +22,17 @@ public struct CompanyCourse: Equatable, Identifiable, Sendable {
     }
   }
 
+  /// What its first lesson opens with: what people make in it, or who teaches it.
+  public struct Opening: Equatable, Sendable {
+    public let picture: Picture
+    public let video: ProductVideo?
+
+    public init(picture: Picture, video: ProductVideo?) {
+      self.picture = picture
+      self.video = video
+    }
+  }
+
   public struct Lesson: Equatable, Identifiable, Sendable {
     public let id: String
     /// Its address within its course.
@@ -54,6 +65,10 @@ public struct CompanyCourse: Equatable, Identifiable, Sendable {
   public let line: String?
   /// What someone needs before a course.
   public let needs: String?
+  /// About how long all of it takes, doing each step.
+  public let minutes: Int
+  /// Nil when its first lesson opens on words or code.
+  public let opening: Opening?
   public let cover: Cover?
   /// What it's written in, which can be another language than the page's.
   public let language: String
@@ -65,7 +80,7 @@ public struct CompanyCourse: Equatable, Identifiable, Sendable {
 
   public init(
     id: String, slug: String, title: String, line: String?, needs: String? = nil,
-    cover: Cover?, language: String,
+    minutes: Int = 1, opening: Opening? = nil, cover: Cover?, language: String,
     chapters: [Chapter], productID: String, productName: String, topicID: String?
   ) {
     self.id = id
@@ -73,6 +88,8 @@ public struct CompanyCourse: Equatable, Identifiable, Sendable {
     self.title = title
     self.line = line
     self.needs = needs
+    self.minutes = minutes
+    self.opening = opening
     self.cover = cover
     self.language = language
     self.chapters = chapters
@@ -88,6 +105,21 @@ public struct CompanyCourse: Equatable, Identifiable, Sendable {
 
   public var hasPhoto: Bool {
     if case .picture = cover { true } else { false }
+  }
+
+  /// A longer one is for the course's own page.
+  private static let shortNeed = 32
+
+  /// Someone tells by it whether the course is for them, such as "No code needed".
+  public var shortNeed: String? {
+    needs.flatMap { $0.count <= Self.shortNeed ? $0 : nil }
+  }
+
+  /// The lesson before one, itself and two after it: enough to say where in the course it is.
+  public func lessons(around lessonID: String) -> ArraySlice<Lesson> {
+    let lessons = lessons
+    guard let place = lessons.firstIndex(where: { $0.id == lessonID }) else { return [] }
+    return lessons[max(0, place - 1)..<min(lessons.count, place + 3)]
   }
 }
 
@@ -164,9 +196,35 @@ public struct CompanyCourseProgress: Equatable, Sendable {
 /// What each lesson of a company's page says, by its id: far more than its titles, so it's read once
 /// someone starts to search.
 public struct CompanyLessonWords: Equatable, Sendable {
-  let said: [String: [String]]
+  /// What one says, as a search compares it.
+  public struct Said: Equatable, Sendable {
+    struct Line: Equatable, Sendable {
+      let text: String
+      let words: [String]
 
-  public init(_ words: [String: String] = [:]) {
-    said = words.mapValues(BrandFinder.words)
+      init(_ text: String) {
+        // A table's row has a run of spaces between its cells.
+        self.text = text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        words = BrandFinder.words(text)
+      }
+    }
+
+    static let nothing = Said()
+
+    let lines: [Line]
+    let words: [String]
+    /// What only its code has, which finds it after every lesson that says the same in words.
+    let code: [String]
+
+    /// `words` and `code` come as a search compares them, a space apart.
+    public init(lines: [String] = [], words: String = "", code: String = "") {
+      self.lines = lines.map(Line.init)
+      self.words = words.split(separator: " ").map(String.init)
+      self.code = code.split(separator: " ").map(String.init)
+    }
   }
+
+  let said: [String: Said]
+
+  public init(_ said: [String: Said] = [:]) { self.said = said }
 }

@@ -35,4 +35,11 @@ struct PicturePlaceTests {
     #expect(abs(wide.x + wide.width / 2 - 0.5) < 0.01)
     #expect(abs(wide.aspectRatio(of: screen) - 1.5) < 0.01)
   }
+
+  @Test func aPlayButtonLeavesTheCornerWithWhatsPressed() {
+    let frame = PictureArea(x: 0.5, y: 0.5, width: 0.5, height: 0.5)
+    #expect(frame.isUnderCorner(PictureArea(x: 0.9, y: 0.9, width: 0.08, height: 0.05)))
+    #expect(!frame.isUnderCorner(PictureArea(x: 0.9, y: 0.6, width: 0.08, height: 0.05)))
+    #expect(!frame.isUnderCorner(PictureArea(x: 0.55, y: 0.9, width: 0.2, height: 0.05)))
+  }
 }

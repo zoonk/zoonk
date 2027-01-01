@@ -81,7 +81,8 @@ struct AppDependencies {
     peopleStore = PeopleStore(api: PeopleAPI(clients: clients), cache: cache)
     brandsStore = BrandsStore(
       api: BrandsAPI(clients: clients), language: currentCourseCatalogLanguage(), cache: cache,
-      finishedLessons: FinishedCompanyLessons(defaults: .standard))
+      finishedLessons: FinishedCompanyLessons(defaults: .standard),
+      leftLessons: LeftCompanyLessons(defaults: .standard))
     buddyStore = BuddyStore(api: buddyAPI ?? BuddyAPI(clients: clients), cache: cache)
     certificatesStore = CertificatesStore(api: CertificatesAPI(clients: clients), cache: cache)
     codeRuns = .live(api: CodeRunAPI(clients: clients), cache: cache)

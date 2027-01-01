@@ -1,9 +1,9 @@
 import SwiftUI
 
 struct CompanyLessonPage: View {
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.horizontalSizeClass) private var sizeClass
   @Environment(\.stacksContent) private var isStacked
-  @Environment(BrandsStore.self) private var store
 
   let play: CompanyLessonPlay
   let step: LessonStep?
@@ -14,6 +14,9 @@ struct CompanyLessonPage: View {
   let height: CGFloat
   let barHeight: CGFloat
   let press: () -> Void
+  /// Another lesson of its course.
+  let openLesson: (CompanyCourse.Lesson) -> Void
+  let readWhole: () -> Void
 
   private static let gap: CGFloat = 20
   private static let margin: CGFloat = 16
@@ -53,7 +56,8 @@ struct CompanyLessonPage: View {
     } else if let picture {
       scroll {
         PictureOverLine(
-          ratio: picture.aspectRatio, room: pictureRoom, gap: Self.gap,
+          ratio: picture.aspectRatio,
+          room: pictureRoom - (namesWhole ? Self.gap + wholeHeight : 0), gap: Self.gap,
           keepsWidth: isStacked
         ) {
           picture
@@ -114,7 +118,8 @@ struct CompanyLessonPage: View {
     guard let step else { return nil }
     if case .hook(let hook) = step.content, hook.asksGuess { return nil }
     if play.sorts(on: step) { return nil }
-    return step.productPicture(always: true, isInView: isInView, pressRing: press)
+    return step.productPicture(
+      always: true, isInView: isInView, isOpening: isFirst, pressRing: press)
   }
 
   private var split: RichTextBlock.Split? {
@@ -125,7 +130,7 @@ struct CompanyLessonPage: View {
   /// More than stands under its words, so it stands beside them where there's room.
   private var hasLongFigures: Bool { split?.isBrief == false }
 
-  /// With nothing to show but a small drawing or a little code, a line is said in large type.
+  /// With nothing to show but a little code, a line is said in large type.
   private var isSaid: Bool {
     guard case .explanation(let content) = step?.content, picture == nil, !content.headsFigure
     else { return false }
@@ -135,18 +140,15 @@ struct CompanyLessonPage: View {
   /// A picture or code takes the pane with the window's height, and its words stand over the bar.
   private var leads: Bool { picture != nil || hasLongFigures }
 
+  private var isFirst: Bool { step != nil && step?.id == play.lesson.steps.first?.id }
+
   /// Under the lesson's title, on its first screen.
   @ViewBuilder private var words: some View {
-    if step != nil, step?.id == play.lesson.steps.first?.id {
+    if isFirst {
       let isCentered = sizeClass == .regular && picture != nil && sides == nil
 
       VStack(alignment: isCentered ? .center : .leading, spacing: isSaid ? (isWide ? 16 : 12) : 6) {
-        Text(verbatim: play.lesson.title)
-          .typeStyle(.reading)
-          .foregroundStyle(.mutedForeground)
-          .fixedSize(horizontal: false, vertical: true)
-          // The bar says it.
-          .accessibilityHidden(true)
+        CompanyLessonOpening(lesson: play.lesson)
         said
       }
     } else {
@@ -221,7 +223,22 @@ struct CompanyLessonPage: View {
     if let step, let action = play.action(on: step) {
       ProductPlaceLink(action: action, pressed: play.openedProduct)
     }
+    if namesWhole {
+      Button(action: readWhole) { WholeLessonLabel().multilineTextAlignment(.leading) }
+        .buttonStyle(.ghost.onEdge(.leading))
+        .buttonTone(.quiet)
+        .frame(
+          maxWidth: .infinity,
+          alignment: sizeClass == .regular && picture != nil && sides == nil ? .center : .leading)
+    }
   }
+
+  /// Later screens have its icon alone, in the bar, which nobody finds by itself.
+  private var namesWhole: Bool {
+    if isFirst, case .explanation = step?.content { true } else { false }
+  }
+
+  private var wholeHeight: CGFloat { ZoonkButtonStyle.minHeight(.regular, at: dynamicTypeSize) }
 
   private func title(_ text: String) -> some View {
     QuestionTitle(text: text)
@@ -234,28 +251,38 @@ struct CompanyLessonPage: View {
         .typeStyle(.heroTitle.symbol())
         .foregroundStyle(.success)
         .accessibilityHidden(true)
-      Text(verbatim: isCourseDone ? play.lesson.course.title : play.lesson.title)
-        .typeStyle(.pageTitle)
-        .foregroundStyle(Color(.foreground))
-        .multilineTextAlignment(.center)
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityAddTraits(.isHeader)
-      if play.lesson.course.isCourse {
-        CourseMeter(progress: store.finishedLessons.progress(in: play.lesson.course))
-          .frame(width: 176)
+      if !goesOn {
+        Text(verbatim: course.isCourse ? course.title : play.lesson.title)
+          .typeStyle(.pageTitle)
+          .foregroundStyle(Color(.foreground))
+          .multilineTextAlignment(.center)
+          .fixedSize(horizontal: false, vertical: true)
+          .accessibilityAddTraits(.isHeader)
+      }
+      if goesOn {
+        let around = Array(course.lessons(around: play.lesson.id))
+
+        VStack(alignment: .leading, spacing: 0) {
+          CompanyLessonLines(
+            course: course, lessons: around,
+            nextID: around.drop { $0.id != play.lesson.id }.dropFirst().first?.id,
+            open: openLesson)
+        }
+        .frame(maxWidth: 384)
+        .padding(.top, 8)
       }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
   }
 
-  private var isCourseDone: Bool { play.lesson.course.isCourse && play.lesson.next == nil }
+  /// A list says what's done, and what's next in it.
+  private var goesOn: Bool { course.isCourse && play.lesson.next != nil }
+
+  private var course: CompanyCourse { play.lesson.course }
 
   @ViewBuilder private func shown(room: CGFloat) -> some View {
     if let picture {
       picture.pictureFrame(aspectRatio: picture.aspectRatio, maxHeight: room)
-    }
-    if case .explanation(let content) = step?.content, let place = content.place {
-      ProductPlaceDrawing(place: place)
     }
     extras
     if let step, case .hook(let hook) = step.content, hook.asksGuess {
@@ -284,6 +311,57 @@ struct CompanyLessonPage: View {
       selectedId: play.pick(on: step), isChecked: result != nil, pickedCorrect: result?.isCorrect,
       isLocked: result != nil, takesNumberKeys: isInView, isGuess: true
     ) { play.answer(.hookGuess(optionId: $0), on: step) }
+  }
+}
+
+/// Main's `LessonOpening`: what a lesson is called, and the way to its course, which says what it
+/// takes, for whoever came to the lesson first.
+private struct CompanyLessonOpening: View {
+  @Environment(AppRouter.self) private var router
+
+  let lesson: CompanyLesson
+
+  var body: some View {
+    Group {
+      if lesson.course.isCourse {
+        Text("\(Text(link))\(chevron)\(Text(verbatim: lesson.title))")
+          .tint(Color(.mutedForeground))
+          .environment(
+            \.openURL,
+            OpenURLAction { _ in
+              openCourse()
+              return .handled
+            }
+          )
+      } else {
+        // The bar says it.
+        Text(verbatim: lesson.title).accessibilityHidden(true)
+      }
+    }
+    .typeStyle(.reading)
+    .foregroundStyle(.mutedForeground)
+    .fixedSize(horizontal: false, vertical: true)
+  }
+
+  private var link: AttributedString {
+    var link = AttributedString(lesson.course.title)
+    link.link = URL(string: "zoonk-lesson:course")
+    link.foregroundColor = Color(.mutedForeground)
+    link.underlineStyle = .softLink
+    return link
+  }
+
+  private var chevron: Text {
+    let mark = Text(Image(systemName: "chevron.forward"))
+      .font(.caption2.weight(.semibold))
+      .foregroundStyle(.faint)
+      .accessibilityLabel(Text(verbatim: ","))
+    return Text("\(Text(verbatim: " "))\(mark)\(Text(verbatim: " "))")
+  }
+
+  private func openCourse() {
+    router.open(
+      .companyCourse(slug: lesson.course.slug, brandSlug: lesson.brand.slug))
   }
 }
 

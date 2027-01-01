@@ -246,6 +246,7 @@ private struct LessonPlayerContent: View {
           .zoonkSheet()
       }
     }
+    .playsVideos(about: store.lesson?.title ?? "", from: .zoonkSite)
     .reportProblemSheet($reportedStep)
     .alert(
       Text(

@@ -65,20 +65,20 @@ final class CodeFenceTests: XCTestCase {
     XCTAssertFalse(FencedCode(code: "x", language: "text").isToPaste)
   }
 
+  func testTextUnderANameThatIsNoFileGoesInTheFieldOfThatName() {
+    XCTAssertEqual(
+      FencedCode(code: "Late, kindly", language: "text", title: "Reply to").field, "Reply to")
+    XCTAssertTrue(FencedCode(code: "Rosa", language: "text", title: "Name").isToPaste)
+    XCTAssertNil(FencedCode(code: "x", language: "text", title: "robots.txt").field)
+    XCTAssertNil(FencedCode(code: "x", language: "text", title: "notes/today").field)
+    XCTAssertNil(FencedCode(code: "x", language: "ts", title: "Name").field)
+  }
+
   func testAPartOfAFileIsNeverTakenForAllOfIt() {
     XCTAssertTrue(FencedCode(code: "a\n  ...\nb", language: "ts").hasGap)
     XCTAssertFalse(FencedCode(code: "f(...args)", language: "ts").hasGap)
     XCTAssertTrue(FencedCode(code: "  a", language: "ts", title: "a.ts").isPart)
     XCTAssertFalse(FencedCode(code: "a", language: "ts", title: "a.ts").isPart)
-  }
-
-  func testEachRunOfMarkedLinesIsCopiedAsWritten() {
-    let code = "a {\n  b\n  c\n}"
-    let marked = { FencedCode(code: code, language: "ts", marked: $0).markedCode }
-
-    XCTAssertEqual(marked([2...3, 4...9]), [2: "  b\n  c", 4: "}"])
-    XCTAssertEqual(marked([1...4]), [:])
-    XCTAssertEqual(marked([]), [:])
   }
 
   func testALineOfCodeNeverBreaksInsideOneMark() {
