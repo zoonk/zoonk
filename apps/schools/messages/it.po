@@ -5251,7 +5251,7 @@ msgstr "Cosa è stato segnato quel giorno, con i codici della scuola."
 #: src/components/diary/export-attendance.tsx
 msgctxt "abTyNH"
 msgid "How many times the student was away."
-msgstr "Quante assenze ci sono state."
+msgstr "Quante assenze ha fatto lo studente."
 
 #: src/components/enter/address-door.tsx
 #: src/components/family/add-to-family.tsx
