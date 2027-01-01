@@ -204,6 +204,10 @@ test("a company finds the laws of its place by what its people do, and says late
   await page.getByRole("button", { name: "Shops" }).click();
   await page.getByRole("button", { name: `Add ${shops}` }).click();
   await page.getByRole("dialog").getByRole("button", { name: "I don’t know yet" }).click();
+
+  // Until it's on their list, its card opens the law and not their training.
+  await expect(page.getByRole("button", { name: `Add ${shops}` })).toHaveCount(0);
+
   await page.getByRole("link", { name: shops }).click();
 
   // Until somebody says which one is theirs, the page asks it and gives no date.

@@ -3,7 +3,7 @@ import { db } from "@zoonk/db";
 import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { findCompanyId } from "../access/find-company";
-import { askTeams, changeTeams } from "../access/run-teams-capability";
+import { askTeams, changeTeams, readTeams } from "../access/run-teams-capability";
 import { type TeamsAnswer } from "../access/teams-answer";
 import { applyPeopleList } from "./apply-people-list";
 import { type SentList, readSentRows } from "./list/read-sent-rows";
@@ -100,7 +100,7 @@ export async function bringPeople({
   }
 
   const { id: listId } = started.data;
-  const list = await askTeams(readPeopleList, { company, input: { listId } });
+  const list = await readTeams(readPeopleList, { company, input: { listId } });
 
   if (list.status !== "ready") {
     return list;
