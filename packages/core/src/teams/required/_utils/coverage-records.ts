@@ -30,16 +30,15 @@ export async function readRecords(db: PeopleDb, ids: readonly string[]) {
     }),
   ]);
 
+  const lawIds = laws.map(({ id }) => id);
+
   const where = {
     correctedBy: false,
     trainingId: { in: [...ids] },
   } satisfies Filter<"teamsProofs">;
 
   const byDay = {
-    OR: [
-      { validUntil: { isNull: true } },
-      { isEndGiven: false, trainingId: { in: laws.map(({ id }) => id) } },
-    ],
+    OR: [{ validUntil: { isNull: true } }, { isEndGiven: false, trainingId: { in: lawIds } }],
   } satisfies Filter<"teamsProofs">;
 
   const [dated, done, first] = await Promise.all([
@@ -53,11 +52,11 @@ export async function readRecords(db: PeopleDb, ids: readonly string[]) {
       { by: ["trainingId", "personId", "lawGroup"], max: "doneOn" },
       matching.teamsProofs({ ...where, ...byDay }),
     ),
-    // The earliest of each says as much as all of them of whether one came before.
+    // The earliest of each says as much as all of them of whether one came before, which only a law asks.
     db.$groups(
       tables.teamsProofs,
       { by: ["trainingId", "personId", "lawGroup"], min: ["doneOn"] },
-      matching.teamsProofs(where),
+      matching.teamsProofs({ ...where, trainingId: { in: lawIds } }),
     ),
   ]);
 
