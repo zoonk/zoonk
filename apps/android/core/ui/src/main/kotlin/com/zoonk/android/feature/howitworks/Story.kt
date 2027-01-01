@@ -27,10 +27,13 @@ class StoryFacts(
     val worth: List<ExamSubjectWorth>,
 )
 
-/** Null for a later goal: whoever has a plan already knows how one works. */
-fun PathOnboarding.storyFacts(): StoryFacts? =
+/**
+ * Null for a later goal: whoever has a plan already knows how one works. [firstLesson]: lesson 1 by the name its run
+ * gave it after this was read.
+ */
+fun PathOnboarding.storyFacts(firstLesson: String? = null): StoryFacts? =
     if (guide.firstGoal) {
-        StoryFacts(guide.lesson.title, examSubjects.map { it.shortName ?: it.name }, examWorth)
+        StoryFacts(firstLesson ?: guide.lesson.title, examSubjects.map { it.shortName ?: it.name }, examWorth)
     } else {
         null
     }

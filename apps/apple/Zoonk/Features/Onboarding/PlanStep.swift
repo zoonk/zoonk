@@ -34,11 +34,12 @@ struct PlanStep: View {
     let plan = plans.plan(goalId: view.goal.id)
     let read = plan.value?.plan
     let setup = read.map(wait)
+    let facts = view.storyFacts(firstLesson: firstLesson)
 
     Group {
       if let read, shows == .plan {
         ShownPlan(
-          view: view, plan: read, story: story, offersTailor: offersTailor,
+          view: view, plan: read, story: story, facts: facts, offersTailor: offersTailor,
           showsStagesLink: showsStagesLink)
       } else if read == nil, case .failed = plan.state {
         GoalLoadFailure { await plan.refresh() }
@@ -46,7 +47,7 @@ struct PlanStep: View {
         StepLoading()
       } else if let read, let setup {
         PlanWaitView(
-          view: view, run: shownRun, wait: setup, notice: read, story: story,
+          view: view, run: shownRun, wait: setup, notice: read, story: story, storyFacts: facts,
           showsStagesLink: showsStagesLink,
           onSeePlan: seePlan, startLesson: startLesson)
       }
@@ -124,12 +125,13 @@ struct PlanStep: View {
 }
 
 extension GoalOnboarding {
-  /// Nil for a later goal: whoever has a plan already knows how one works.
-  var storyFacts: PlanStoryFacts? {
+  /// Nil for a later goal: whoever has a plan already knows how one works. `firstLesson` is lesson 1 as
+  /// its run named it after this was read.
+  fileprivate func storyFacts(firstLesson: GenerationWait.FirstLesson?) -> PlanStoryFacts? {
     guard guide.firstGoal else { return nil }
 
     return PlanStoryFacts(
-      firstLesson: guide.lesson.title,
+      firstLesson: firstLesson?.title ?? guide.lesson.title,
       subjects: examSubjects.map { $0.shortName ?? $0.name },
       worth: examWorth.map(ExamPage.SubjectWorth.init))
   }
@@ -146,6 +148,7 @@ private struct PlanWaitView: View {
   let wait: SetupWait
   let notice: GoalPlan
   let story: PlanStory
+  let storyFacts: PlanStoryFacts?
   let showsStagesLink: Bool
   let onSeePlan: () -> Void
   let startLesson: (GenerationWait.FirstLesson) -> Void
@@ -192,7 +195,7 @@ private struct PlanWaitView: View {
   private var facts: PlanStoryFacts? {
     switch wait {
     case .held, .stopped: nil
-    case .lesson, .lessonReady, .plan, .planReady: view.storyFacts
+    case .lesson, .lessonReady, .plan, .planReady: storyFacts
     }
   }
 
@@ -418,14 +421,13 @@ private struct ShownPlan: View {
   let view: GoalOnboarding
   let plan: GoalPlan
   let story: PlanStory
+  let facts: PlanStoryFacts?
   let offersTailor: Bool
   let showsStagesLink: Bool
 
   @State private var asksHow = false
 
   var body: some View {
-    let facts = view.storyFacts
-
     if let facts, asksHow, story.phase == .open {
       HowItWorks(story: story, facts: facts)
         .onboardingColumn()

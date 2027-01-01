@@ -130,24 +130,33 @@ function ShownPlan({
   );
 }
 
-type ExamFacts = Omit<StoryFacts, "firstLesson">;
+type PlanRevealGoal = Pick<GoalView, "displayName" | "id" | "kind">;
+type PlanRevealExam = Pick<OnboardingView, "examSubjects" | "examWorth">;
 
 /** Null for a later goal: whoever has a plan already knows how one works. */
 function getStoryFacts({
-  exam = { subjects: [], worth: [] },
+  exam: { examSubjects, examWorth },
+  firstLesson,
   guide,
 }: {
-  exam?: ExamFacts;
+  exam: PlanRevealExam;
+  firstLesson: GenerationFirstLesson | null;
   guide: OnboardingGuide;
 }): StoryFacts | null {
-  return guide.firstGoal ? { ...exam, firstLesson: guide.lesson.title } : null;
+  return guide.firstGoal
+    ? {
+        // The run names the lesson after this guide was read.
+        firstLesson: firstLesson?.title ?? guide.lesson.title,
+        subjects: examSubjects.map(({ name, shortName }) => shortName ?? name),
+        worth: examWorth,
+      }
+    : null;
 }
-
-type PlanRevealGoal = Pick<GoalView, "displayName" | "id" | "kind">;
 
 export function PlanReveal({
   actions,
   builtAudience,
+  exam,
   firstLesson,
   goal,
   guide,
@@ -160,7 +169,6 @@ export function PlanReveal({
   openStop,
   planRevealed,
   run,
-  examFacts,
   subject,
   tailor,
   toLearn,
@@ -168,6 +176,8 @@ export function PlanReveal({
   actions: Pick<OnboardingActions, "getPlan" | "markPlanRevealed">;
   /** Whom the plan's lessons are written for; the plan is read again when it changes. */
   builtAudience?: string;
+  /** What the exam covers, for the story of how the plan works; empty lists for any other goal. */
+  exam: PlanRevealExam;
   firstLesson: GenerationFirstLesson | null;
   goal: PlanRevealGoal;
   guide: OnboardingGuide;
@@ -183,8 +193,6 @@ export function PlanReveal({
   openStop: OpenStop;
   planRevealed?: boolean;
   run: GenerationRun | null;
-  /** What the story of how the plan works says of an exam: its subjects and what they count. */
-  examFacts?: ExamFacts;
   subject: string;
   tailor: boolean;
   toLearn: () => void;
@@ -203,7 +211,7 @@ export function PlanReveal({
   const playMissionDone = usePlayMissionDone();
   const story = useStory({ goalId: goal.id, kind: goal.kind });
 
-  const facts = getStoryFacts({ exam: examFacts, guide });
+  const facts = getStoryFacts({ exam, firstLesson, guide });
 
   const followed = getWaitRun({ poll, run: run ?? WAITING_RUN });
 

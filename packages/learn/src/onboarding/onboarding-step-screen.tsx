@@ -225,6 +225,7 @@ function StepScreen({
         <PlanReveal
           actions={actions}
           builtAudience={audience?.built}
+          exam={view}
           firstLesson={firstLesson}
           goal={view.goal}
           guide={view.guide}
@@ -237,10 +238,6 @@ function StepScreen({
           openStop={openStop}
           planRevealed={view.planRevealed}
           run={run}
-          examFacts={{
-            subjects: view.examSubjects.map(({ name, shortName }) => shortName ?? name),
-            worth: view.examWorth,
-          }}
           subject={subject}
           tailor={plan.tailor}
           toLearn={toLearn}

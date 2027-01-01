@@ -420,7 +420,7 @@ private fun ColumnScope.SetupStep(
                 lessonOne.stop,
                 lessonOne.limit,
                 view.guide,
-                view.storyFacts(),
+                view.storyFacts(firstLesson?.title),
             ),
         LocalOnboardingAnnounce provides announce,
         // The exam's job is required, yet a learner may not know it, so its question keeps its second answer.
