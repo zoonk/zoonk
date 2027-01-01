@@ -1161,8 +1161,12 @@ export function readAlignment({
     type Kind = NonNullable<CaptureElement["kind"]>;
 
     const kindOf = (element: Element, box: Rect): Kind => {
-      // A cover is a picture whose drawing sits on its own tint.
-      if (element.matches("img, video, canvas, picture, [data-slot=cover-picture]")) {
+      // A cover is a picture whose drawing, or whose question, sits on its own tint.
+      if (
+        element.matches(
+          "img, video, canvas, picture, [data-slot=cover-picture], [data-slot=question-panel], [data-slot=missed-most]",
+        )
+      ) {
         return "picture";
       }
 
