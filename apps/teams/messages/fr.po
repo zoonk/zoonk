@@ -10881,7 +10881,7 @@ msgstr "Corriger l’enregistrement"
 #: src/components/required/unfinished-sheets.tsx
 msgctxt "IiaaQY"
 msgid "Add {name}’s profession and registration"
-msgstr "Ajoute la profession et l’inscription professionnelle de {name}"
+msgstr "Ajoute la profession et l’inscription professionnelle : {name}"
 
 #. Over a button that opens where it's said: certificates can't be printed yet, since the law wants something on them that nobody said. {missing} is such as “Hours of study”.
 #: src/components/required/unfinished-sheets.tsx
@@ -10893,7 +10893,7 @@ msgstr "Ajoute d’abord ceci : {missing}"
 #: src/components/required/unfinished-sheets.tsx
 msgctxt "VU7Cwz"
 msgid "On the certificates of {names}"
-msgstr "Sur les certificats de {names}"
+msgstr "Certificats concernés : {names}"
 
 #. A button. Shows every record of a training, not only the first ones.
 #: src/components/required/use-few-first.tsx
