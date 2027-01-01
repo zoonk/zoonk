@@ -1,8 +1,11 @@
 "use client";
 
-import { usePlanSheet } from "@/components/billing/plan-sheet-context";
-import { useChange } from "@/components/use-change";
-import { approvePeopleAction, declinePeopleAction } from "@/lib/actions/company-actions";
+import {
+  DeclineButton,
+  type LetIn,
+  useDecline,
+  useLetIn,
+} from "@/components/people/answer-joining";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
@@ -28,53 +31,28 @@ type Props = { company: string; people: readonly Joining[] };
 
 const MOST_NAMED = 2;
 
-/** Whoever the company has no plan for yet gets in when it has one, so its sheet opens. */
-function useLetIn(company: string) {
+/** What was said stays on the cover: one or two people by their names. */
+function useInWords() {
   const t = useExtracted();
   const format = useFormatter();
-  const openPlan = usePlanSheet();
-  const { change, pending } = useChange();
 
-  const letIn = (people: readonly Joining[], onDone: (words: string) => void) =>
-    change(
-      () =>
-        approvePeopleAction(
-          company,
-          people.map(({ id }) => id),
-        ),
-      {
-        onReady: ({ in: count, needsPlan }) => {
-          if (needsPlan > 0) {
-            void openPlan();
-            onDone(t("They get in once your plan starts"));
-            return;
-          }
+  const toWords = (people: readonly Joining[], { count, plan, words }: LetIn): string =>
+    plan === null && people.length <= MOST_NAMED
+      ? t({
+          description:
+            "After somebody let one or two people into their company. {names} are their first names.",
+          message: "{count, plural, one {{names} is in} other {{names} are in}}",
+          values: { count, names: format.list(people.map(({ name }) => getFirstName(name))) },
+        })
+      : words;
 
-          onDone(
-            people.length <= MOST_NAMED
-              ? t({
-                  description:
-                    "After somebody let one or two people into their company. {names} are their first names.",
-                  message: "{count, plural, one {{names} is in} other {{names} are in}}",
-                  values: {
-                    count,
-                    names: format.list(people.map(({ name }) => getFirstName(name))),
-                  },
-                })
-              : t("{count, plural, one {# person is in} other {# people are in}}", { count }),
-          );
-        },
-        refusals: { answered: t("Somebody else already answered.") },
-      },
-    );
-
-  return { letIn, pending };
+  return toWords;
 }
 
 function Decline({
   company,
   onDone,
-  person: { id, name },
+  person,
   size,
 }: {
   company: string;
@@ -83,37 +61,21 @@ function Decline({
   size?: "lg";
 }) {
   const t = useExtracted();
-  const { change, pending } = useChange();
+  const { decline, pending } = useDecline(company);
 
-  return (
-    <Button
-      aria-label={t({
-        description:
-          "Names the button “Not ours”, which turns down somebody who asked to join. {name} is that person.",
-        message: "Not ours: {name}",
-        values: { name },
-      })}
-      busy={pending}
-      onClick={() =>
-        change(() => declinePeopleAction(company, [id]), {
-          onReady: () =>
-            onDone?.(
-              t({
-                description:
-                  "After somebody turned down a person who asked to join their company. {name} is that person.",
-                message: "{name} won’t get in",
-                values: { name: getFirstName(name) },
-              }),
-            ),
-          refusals: { answered: t("Somebody else already answered.") },
-        })
-      }
-      size={size}
-      variant="outline"
-    >
-      {t({ description: "Turns down somebody who asked to join.", message: "Not ours" })}
-    </Button>
-  );
+  const press = () =>
+    decline(person, () =>
+      onDone?.(
+        t({
+          description:
+            "After somebody turned down a person who asked to join their company. {name} is that person.",
+          message: "{name} won’t get in",
+          values: { name: getFirstName(person.name) },
+        }),
+      ),
+    );
+
+  return <DeclineButton busy={pending} onClick={press} person={person} size={size} />;
 }
 
 function PersonRow({ company, person }: { company: string; person: Joining }) {
@@ -139,7 +101,7 @@ function PersonRow({ company, person }: { company: string; person: Joining }) {
               values: { name: person.name },
             })}
             busy={pending}
-            onClick={() => letIn([person], () => null)}
+            onClick={() => letIn([person])}
           >
             {t({
               description: "A button. Says yes to somebody who asked to join.",
@@ -190,6 +152,7 @@ function OneByOne({ company, people }: Props) {
 export function JoinButtons({ company, people }: Props) {
   const t = useExtracted();
   const settle = useSettle();
+  const toWords = useInWords();
   const { letIn, pending } = useLetIn(company);
   const [first, ...others] = people;
 
@@ -199,7 +162,11 @@ export function JoinButtons({ company, people }: Props) {
         <Decline company={company} onDone={settle} person={first} size="lg" />
       )}
       {others.length > 0 && <OneByOne company={company} people={people} />}
-      <EnterButton busy={pending} onClick={() => letIn(people, settle)} size="lg">
+      <EnterButton
+        busy={pending}
+        onClick={() => letIn(people, (answer) => settle(toWords(people, answer)))}
+        size="lg"
+      >
         {t("{count, plural, one {Let in} =2 {Let both in} other {Let all # in}}", {
           count: people.length,
         })}
