@@ -143,7 +143,7 @@ struct LanguageWeekSection: View {
         LanguageStarts(report: report, week: week)
       }
     }
-    .pickingLine(report.canTeach ? openMinutes : nil)
+    .pickingLine(report.canTeach ? { openMinutes() } : nil)
     .announcesStatus(
       wasSaved && report.starts > week.from ? LanguageStarts.words(report, week) : nil)
   }
