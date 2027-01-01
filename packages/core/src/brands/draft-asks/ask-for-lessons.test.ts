@@ -84,12 +84,12 @@ describe(askForLessons, () => {
     ).resolves.toBe(3);
 
     const [first] = await openAsks(input.lessonIds);
-    await failDraftAsk({ askId: first?.id ?? "", problem: "missing", said: "send.ts" });
+    await failDraftAsk({ askId: first?.id ?? "", problem: "madeUp", said: "send.ts" });
 
     const states = await readLessonStates({ lessonIds: input.lessonIds, organizationId });
 
     expect(states.get(first?.lessonId ?? "")).toMatchObject({
-      problem: { code: "missing", said: "send.ts" },
+      problem: { code: "madeUp", said: "send.ts" },
       status: "unwritten",
     });
 

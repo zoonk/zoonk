@@ -98,13 +98,13 @@ function withEveryScreen(draft: LessonDraft, pictureIds: readonly string[]): Les
         link: null,
         pictureId: null,
         place: {
-          kind: "choose",
-          label: "Remind them",
+          kind: "type",
+          label: "Remind them every",
           path: "Settings > Invoices",
-          value: "Every week",
+          value: "7 days",
         },
         ring: null,
-        text: "Pick **Every week**.",
+        text: "Type **7 days**.",
         type: "picture",
       },
       {

@@ -108,8 +108,14 @@ function checkAgainstMaterial(lesson: CompanyLesson, input: LessonCaseInput): Ch
   };
 
   try {
-    checkWrittenDraft({ draft, earlier, lesson, material });
-    return [{ passed: true, problem: "" }, shown];
+    const unsaid = checkWrittenDraft({ draft, earlier, lesson, material })
+      .filter(({ reason }) => reason === "unsaid")
+      .map(({ name, text }) => name || text);
+
+    return [
+      { passed: unsaid.length === 0, problem: `Leaves out, without a reason: ${unsaid.join()}` },
+      shown,
+    ];
   } catch (error) {
     if (error instanceof UnfitLessonError) {
       return [{ passed: false, problem: `${error.problem}: ${error.said}` }, shown];

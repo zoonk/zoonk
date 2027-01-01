@@ -15,8 +15,6 @@ import { type Tell } from "./use-problems";
 
 type Kind = DraftPlace["kind"];
 
-const HAS_VALUE: ReadonlySet<Kind> = new Set(["choose", "type"]);
-
 const FIELD_CLASS =
   "placeholder:text-muted-foreground/70 field-sizing-content max-w-full min-w-24 rounded-sm bg-transparent text-[length:inherit] outline-none focus-visible:ring-2 focus-visible:ring-ring/50 pointer-coarse:text-base";
 
@@ -105,25 +103,17 @@ export function PlaceField({
           />
         }
         value={
-          HAS_VALUE.has(kind) && (
+          kind === "type" && (
             <input
               {...AS_TYPED}
               aria-invalid={tell("place.value") ? true : undefined}
-              aria-label={
-                kind === "type"
-                  ? t({ description: "In a field of the product.", message: "What they type" })
-                  : t({ description: "In a setting of the product.", message: "What they choose" })
-              }
+              aria-label={t({
+                description: "In a field of the product.",
+                message: "What they type",
+              })}
               className={FIELD_CLASS}
               onChange={(event) => onChange({ ...place, value: event.target.value })}
-              placeholder={
-                kind === "type"
-                  ? "ana@example.com"
-                  : t({
-                      description: "Example of an option of a setting in an invoicing product.",
-                      message: "Every month",
-                    })
-              }
+              placeholder="ana@example.com"
               value={value}
             />
           )
@@ -139,7 +129,7 @@ export function PlaceField({
             const next = Object.keys(names).find((key): key is Kind => key === event.target.value);
 
             if (next) {
-              onChange({ ...place, kind: next, value: HAS_VALUE.has(next) ? value : "" });
+              onChange({ ...place, kind: next, value: next === "type" ? value : "" });
             }
           }}
           value={kind}

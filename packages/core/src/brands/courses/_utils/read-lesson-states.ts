@@ -11,6 +11,7 @@ import { type LessonState } from "../lesson-state";
 export const UNWRITTEN: LessonState = {
   gone: [],
   isEdited: false,
+  missing: [],
   problem: null,
   savedAt: null,
   status: "unwritten",
@@ -38,6 +39,15 @@ function toWaiting(ask: LessonAsk | undefined): LessonState {
         ? { code: ask.problem ?? "broke", said: ask.report?.said ?? "", screenId: null }
         : null,
   };
+}
+
+/** What our AI couldn't say why it left out. Whoever changed the draft since has seen it. */
+function listUnsaid(ask: LessonAsk | undefined, savedAt: Date): string[] {
+  return ask && savedAt <= ask.updatedAt
+    ? (ask.report?.leftOut ?? [])
+        .filter(({ reason }) => reason === "unsaid")
+        .map(({ name, text }) => name || text)
+    : [];
 }
 
 /** What each lesson still quotes of the lines its page lost. Someone may have changed it since. */
@@ -135,6 +145,7 @@ export async function readLessonStates(
         {
           gone: written.gone,
           isEdited: written.status === "live",
+          missing: listUnsaid(asks.get(id), row.updatedAt),
           problem: problem ? { code: problem.code, screenId: problem.screenId } : null,
           savedAt: row.updatedAt.toISOString(),
           status: written.status === "live" ? "live" : "draft",

@@ -17,19 +17,9 @@ type DrawingProps = {
   kind: Place["kind"];
   label: React.ReactNode;
   opens: Opened;
-  /** What someone types or chooses there. */
+  /** What someone types there. */
   value: React.ReactNode;
 };
-
-/** A name over the box with what goes in it. */
-function Named({ children, name }: { children: React.ReactNode; name: React.ReactNode }) {
-  return (
-    <div className="flex w-full flex-col gap-1.5">
-      <div className="text-muted-foreground text-sm">{name}</div>
-      {children}
-    </div>
-  );
-}
 
 function Control({ copy, kind, label, opens, value }: DrawingProps) {
   switch (kind) {
@@ -63,16 +53,13 @@ function Control({ copy, kind, label, opens, value }: DrawingProps) {
         </div>
       );
     }
-    case "choose": {
-      const box = (
+    case "choose":
+      return (
         <div className={BOX_CLASS}>
-          <div className="min-w-0 grow">{value || label}</div>
+          <div className="min-w-0 grow">{label}</div>
           <CheckIcon aria-hidden="true" className="text-progress size-5 shrink-0 stroke-3" />
         </div>
       );
-
-      return value ? <Named name={label}>{box}</Named> : box;
-    }
     case "turnOn":
       return (
         <div className={BOX_CLASS}>
@@ -87,13 +74,19 @@ function Control({ copy, kind, label, opens, value }: DrawingProps) {
       );
     case "type":
       return (
-        <Named name={label}>
-          <div className={cn(BOX_CLASS, "relative gap-0.5 font-normal", copy && "pe-12")}>
-            {value && <div className="min-w-0">{value}</div>}
-            <div aria-hidden="true" className="bg-progress h-5 w-0.5 shrink-0 rounded-full" />
+        <div className="flex w-full flex-col gap-1.5">
+          <div className="text-muted-foreground text-sm">{label}</div>
+          <div className={cn(BOX_CLASS, "relative font-normal", copy && "pe-12")}>
+            <div className="min-w-0">
+              {value}
+              <span
+                aria-hidden="true"
+                className="bg-progress ms-0.5 inline-block h-[1.2em] w-0.5 rounded-full align-text-bottom"
+              />
+            </div>
             {copy && <div className="absolute end-2 top-2">{copy}</div>}
           </div>
-        </Named>
+        </div>
       );
     case "see":
       return <div className="text-center text-xl font-semibold text-balance">{label}</div>;
@@ -111,7 +104,7 @@ export function PlaceDrawing({
   return (
     <div
       className={cn(
-        "bg-muted/40 flex min-h-52 w-full flex-col items-center justify-center rounded-xl border px-5 py-9 sm:min-h-64",
+        "bg-muted/40 flex min-h-[max(13rem,34dvh)] w-full flex-col items-center justify-center rounded-xl border px-5 py-9 sm:min-h-[max(16rem,42dvh)]",
         className,
       )}
       data-slot="product-place"

@@ -7,6 +7,7 @@ export type LessonAsk = {
   problem: DraftAskProblem | null;
   report: DraftReport | null;
   state: DraftAskState;
+  updatedAt: Date;
 };
 
 const toReport = (report: unknown) => (report === null ? null : draftReportSchema.parse(report));
@@ -17,15 +18,15 @@ export async function readLessonAsks(
   { lessonIds, organizationId }: { lessonIds: readonly string[]; organizationId: string },
 ): Promise<Map<string, LessonAsk>> {
   const asks = await client.query.brandDraftAsks.findMany({
-    columns: { lessonId: true, problem: true, report: true, state: true },
+    columns: { lessonId: true, problem: true, report: true, state: true, updatedAt: true },
     orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     where: { lessonId: { in: [...lessonIds] }, organizationId },
   });
 
   // The latest is last, so it's the one that stays.
   return new Map(
-    asks.flatMap(({ lessonId, problem, report, state }) =>
-      lessonId ? [[lessonId, { problem, report: toReport(report), state }]] : [],
+    asks.flatMap(({ lessonId, report, ...ask }) =>
+      lessonId ? [[lessonId, { ...ask, report: toReport(report) }]] : [],
     ),
   );
 }

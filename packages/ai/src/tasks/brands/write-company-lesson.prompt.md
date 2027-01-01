@@ -38,9 +38,9 @@ No story, no recap, no "in this lesson", no goodbye. Two screens never say the s
 A step on a screen the material has no picture of. The one thing people look for there is drawn from its own names, so each of them is in `MATERIAL`, letter for letter. Steps without a single picture are enough to write a lesson from.
 
 - `kind`, what they do there: `press` a button, `turnOn` a setting, `choose` an option of one, `type` something in a field, `open` a page, a menu, a file or an address, press `keys`, `run` a command the material only says in a sentence, or `see` words that come up.
-- `label`: the name of the button, the setting, the field, the page or the file, the address, the keys (`Ctrl+Enter`), the command or the words that come up.
-- `value`: what they type in that field, or choose for that setting: "Who can see it" is the label, "Everyone" the value. Otherwise empty.
-- `path`: where it is, from the outside in, up to 3 names: "Settings", "Billing". Empty when the material doesn't say.
+- `label`: the name of the button, the setting, the option, the field, the page or the file, the address, the keys (`Ctrl+Enter`), the command or the words that come up.
+- `value`: what they type in that field. Otherwise empty.
+- `path`: where it is, from the outside in, up to 3 names: "Settings", "Billing". An option ends with its setting: "Settings", "Who can see it" for "Everyone". Empty when the material doesn't say.
 - `line`: what to do or notice there, with the label in bold.
 
 ### `guess`

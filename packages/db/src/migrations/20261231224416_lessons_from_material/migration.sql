@@ -3,7 +3,6 @@ ALTER TYPE "DraftAskKind" ADD VALUE 'course' BEFORE 'language';
 ALTER TYPE "DraftAskKind" ADD VALUE 'lesson' BEFORE 'language';
 ALTER TYPE "DraftAskProblem" RENAME VALUE 'no_pictures' TO 'no_lesson';
 ALTER TYPE "DraftAskProblem" ADD VALUE 'made_up' BEFORE 'unreadable';
-ALTER TYPE "DraftAskProblem" ADD VALUE 'missing' BEFORE 'unreadable';
 ALTER TYPE "DraftAskProblem" ADD VALUE 'too_much' BEFORE 'unreadable';
 ALTER TABLE "brand_draft_asks" ADD COLUMN "lesson_id" uuid;
 ALTER TABLE "brand_draft_asks" ADD COLUMN "report" jsonb;

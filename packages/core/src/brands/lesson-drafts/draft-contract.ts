@@ -47,7 +47,7 @@ const placeSchema = z.strictObject({
   label: text,
   /** Where it is, as someone types it: “Settings > Billing”. */
   path: text,
-  /** What someone types or chooses there. */
+  /** What someone types there. */
   value: text,
 });
 

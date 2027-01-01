@@ -222,6 +222,10 @@ function toPictureScreen(screen: Screen<"picture">, known: Known, isFirst: boole
 /** Drawn from the material's own names: one it never says waits for a picture instead. */
 function toPlaceScreen(screen: Screen<"place">, { said, ...known }: Known): DraftScreen {
   const { kind, label, line, path, value } = screen;
+  // An option goes by its own name, under its setting's.
+  const isOption = kind === "choose" && value !== "" && saysName(said, value);
+  const name = isOption ? value : label;
+  const places = isOption ? [...path, label] : path;
 
   const shared = {
     id: crypto.randomUUID(),
@@ -241,12 +245,12 @@ function toPlaceScreen(screen: Screen<"place">, { said, ...known }: Known): Draf
     frame: null,
     pictureId: null,
     place:
-      label && kind !== "run" && saysName(said, label)
+      name && kind !== "run" && saysName(said, name)
         ? {
             kind,
-            label,
-            path: writePlacePath(path.filter((name) => saysName(said, name))),
-            value: saysName(said, value) ? value : "",
+            label: name,
+            path: writePlacePath(places.filter((place) => saysName(said, place))),
+            value: kind === "type" && saysName(said, value) ? value : "",
           }
         : null,
     ring: null,

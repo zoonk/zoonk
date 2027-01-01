@@ -108,7 +108,7 @@ export function useDepositLesson(): CompanyLessonStory {
       },
       {
         kind: "place",
-        place: { ...place, kind: "choose", value: "20%" },
+        place: { kind: "choose", label: "20%", path: [...place.path, deposit] },
         text: t("Start with **20%**. You can change it for one person."),
       },
       {

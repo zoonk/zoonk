@@ -221,9 +221,7 @@
     {
       "op": "alter",
       "key": "enums\u0000[\"public\",\"DraftAskProblem\"]",
-      "set": {
-        "values": ["no_steps", "no_lesson", "made_up", "missing", "too_much", "unreadable", "broke"]
-      }
+      "set": { "values": ["no_steps", "no_lesson", "made_up", "too_much", "unreadable", "broke"] }
     }
   ]
 }

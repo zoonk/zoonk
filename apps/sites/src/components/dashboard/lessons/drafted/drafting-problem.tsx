@@ -28,13 +28,6 @@ export function useDraftingProblem() {
           "The draft said something your material doesn’t: {named}. We didn’t keep it, and it cost nothing.",
         values: { named },
       }),
-      missing: t({
-        description:
-          "Our AI left out something people need, so its draft wasn't kept or charged. {named} is what it was, such as a file's name or a command.",
-        message:
-          "The draft left out something people need: {named}. We didn’t keep it, and it cost nothing.",
-        values: { named },
-      }),
       noLesson: named
         ? t({
             description:

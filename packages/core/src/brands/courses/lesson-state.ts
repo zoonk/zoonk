@@ -13,6 +13,8 @@ export type LessonProblem = {
 export type LessonState = {
   /** What a live one still shows that the company's own page no longer says, such as a command. */
   gone: readonly string[];
+  /** What our AI left out of it without saying why, until someone changes it: a command or a file. */
+  missing: readonly string[];
   /** A live one has changes nobody published yet. */
   isEdited: boolean;
   /** The first thing it lacks to go live. Null for one that's ready, and for one nobody wrote. */

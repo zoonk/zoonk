@@ -368,9 +368,12 @@ export const COMPANY_COURSES: PageCourse[] = [
                 content: {
                   place: {
                     kind: "choose",
-                    label: t("Due after", "Vence em"),
-                    path: [t("Settings", "Ajustes"), t("Invoices", "Faturas")],
-                    value: t("14 days", "14 dias"),
+                    label: t("14 days", "14 dias"),
+                    path: [
+                      t("Settings", "Ajustes"),
+                      t("Invoices", "Faturas"),
+                      t("Due after", "Vence em"),
+                    ],
                   },
                   text: t(
                     "Do it once in Settings, and every new invoice starts with **14 days**.",

@@ -60,10 +60,13 @@ export const productPlaceSchema = z
     path: z
       .array(labelSchema)
       .max(MAX_PATH)
-      .meta({ description: "Where it is, from the outside in: “Settings”, then “Billing”" }),
+      .meta({
+        description:
+          "Where it is, from the outside in: “Settings”, then “Billing”. An option ends with its setting's name",
+      }),
     value: optionTextSchema
       .optional()
-      .meta({ description: "What someone chooses for that setting, or types in that field" }),
+      .meta({ description: "What someone types in that field. Only for `type`" }),
   })
   .strict()
   .meta({

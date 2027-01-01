@@ -15,6 +15,7 @@ import { showErrorToast } from "@zoonk/ui/components/toast";
 import { PaperclipIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { startTransition, useState } from "react";
+import { isApplyAddress, toWebAddress } from "../jobs/web-address";
 import { useDraftPrice } from "../lessons/drafted/draft-price";
 import { DraftingProblemLine } from "../lessons/drafted/drafting-problem";
 import { DraftingWait } from "../lessons/drafted/drafting-wait";
@@ -60,9 +61,13 @@ function MaterialDrawer({
   );
 }
 
+const readLink = (words: string): MaterialPick | null =>
+  isApplyAddress(words) ? { kind: "address", url: toWebAddress(words) } : null;
+
 /**
- * One box for a course: what people will be able to do, and what the company has about it. For
- * everyone, its lessons are suggested first. The team's own is written at once, as it always was.
+ * One box for a course. For everyone it starts from what the company has, since our AI writes only
+ * that, and then asks what people will be able to do, which can stay empty: its lessons are
+ * suggested first. The team's own is written at once, from its words alone.
  */
 export function CourseBox({
   audience,
@@ -89,13 +94,25 @@ export function CourseBox({
   const suggesting = useSuggestCourse({ language, productId });
   const { sections, state } = suggesting;
   const isBusy = starting || suggesting.isSending;
+  const asksForMaterial = !isForTeam && material.chips.length === 0;
+
+  const moreWords = asksForMaterial
+    ? t("Add a file")
+    : t({
+        description:
+          "Beside the links and files a company's course will be written from: adds another.",
+        message: "Add more",
+      });
 
   const goal = useGoalFieldAction({
     canSendEmpty: !isForTeam && material.chips.length > 0,
     onSend: (words) => {
-      startTransition(() => setHeldWords(words));
+      const link = isForTeam ? null : readLink(words);
+      startTransition(() => setHeldWords(link ? "" : words));
 
-      if (words.length > MAX_COURSE_WORDS) {
+      if (link) {
+        suggesting.suggest({ send: () => material.send([link]), words: "" });
+      } else if (words.length > MAX_COURSE_WORDS) {
         showErrorToast(t("Say it in one short line."));
       } else if (isForTeam) {
         write({ language: ownLanguage, words }, async () => (await material.send()) !== null);
@@ -121,19 +138,40 @@ export function CourseBox({
         autoFocusOnPointer
         classNames={COMPANY_BOX_CLASSES}
         defaultValue={heldWords}
-        example={t({
-          description:
-            "The empty box's example on a company's New course page, after “People will be able to”. It fits any product.",
-          message: "set it up in five minutes…",
-        })}
+        example={
+          asksForMaterial
+            ? t({
+                description:
+                  "The empty box's example on a company's New course page, after “Start from”. Its lessons are written from what that address says.",
+                message: "a link to your docs or help pages…",
+              })
+            : t({
+                description:
+                  "The empty box's example on a company's New course page, after “People will be able to”. It fits any product.",
+                message: "set it up in five minutes…",
+              })
+        }
         goal={goal}
-        label={t("People will be able to")}
+        label={
+          asksForMaterial
+            ? t({
+                description:
+                  "Starts the sentence a company finishes with a link to its docs, on its New course page.",
+                message: "Start from",
+              })
+            : t("People will be able to")
+        }
         material={
           material.chips.length > 0 && (
             <AttachedChips items={material.chips} onRemove={isBusy ? undefined : material.remove} />
           )
         }
         onDropFiles={(files) => material.add(readFiles(files))}
+        onPaste={({ text }) => {
+          const link = isForTeam ? null : readLink(text);
+          material.add(link ? [link] : []);
+          return link !== null;
+        }}
         readOnly={isBusy}
       >
         <div className="flex min-w-0 flex-wrap items-center gap-1">
@@ -146,7 +184,11 @@ export function CourseBox({
             type="button"
             variant="ghost"
           >
-            <span className="max-sm:sr-only">{t("Add a file or link")}</span>
+            {isForTeam ? (
+              <span className="max-sm:sr-only">{t("Add a file or link")}</span>
+            ) : (
+              moreWords
+            )}
           </Button>
           <CourseBoxMenus
             disabled={isBusy}
