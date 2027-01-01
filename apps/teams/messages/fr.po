@@ -6379,9 +6379,9 @@ msgstr "Qui compte comme une personne ?"
 
 #. Answers “What else do we pay for?” Everything AI does that costs something. Each value in braces is a price, such as $0.60.
 #: src/components/pages/pricing-page.tsx
-msgctxt "Ts-Ftm"
-msgid "What our AI does for you, and nothing else. A new lesson is about {lesson}, and so is writing one again or in another language. Reading your documents for a course is usually under {reading}, and a new picture or recording is about {picture}. A 4-minute practice call is about {call}. A practice chat is about {chat}, and so is writing a new conversation. A question inside a lesson, or reading a certificate’s photo, is less than {help}."
-msgstr "Ce que notre IA fait pour toi, et rien d’autre. Une nouvelle leçon coûte environ {lesson}, tout comme la réécrire ou la préparer dans une autre langue. Lire tes documents pour un cours coûte en général moins de {reading}, et une nouvelle image ou un nouvel enregistrement, environ {picture}. Un appel d’entraînement de 4 minutes coûte environ {call}. Un entraînement par chat coûte environ {chat}, tout comme la préparation d’une nouvelle conversation. Une question dans une leçon, ou la lecture de la photo d’un certificat, coûte moins de {help}."
+msgctxt "_XANO2"
+msgid "What our AI does for you, and nothing else. A new lesson is about {lesson}, and so is writing one again. In another language it’s about {translation}. Reading your documents for a course is usually under {reading}, and a new picture or recording is about {picture}. A 4-minute practice call is about {call}. A practice chat is about {chat}, and so is writing a new conversation. A question inside a lesson, or reading a certificate’s photo, is less than {help}."
+msgstr "Ce que notre IA fait pour toi, et rien d’autre. Une nouvelle leçon coûte environ {lesson}, et la préparer à nouveau revient au même prix. Dans une autre langue, compte environ {translation}. La lecture de tes documents pour un cours coûte généralement moins de {reading}, et une nouvelle image ou un nouvel enregistrement, environ {picture}. Un appel d’entraînement de 4 minutes coûte environ {call}. Une discussion d’entraînement coûte environ {chat}, tout comme la préparation d’une nouvelle conversation. Une question pendant une leçon, ou la lecture de la photo d’un certificat, coûte moins de {help}."
 
 #. A company asking what's on its bill besides the price of each person: all of it is work AI does.
 #: src/components/pages/pricing-page.tsx
