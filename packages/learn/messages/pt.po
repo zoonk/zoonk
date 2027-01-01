@@ -4977,6 +4977,12 @@ msgctxt "vjjzth"
 msgid "Get lessons"
 msgstr "Preparar aulas"
 
+#: src/home/home-energy.tsx
+#: src/session/story/story-screens.tsx
+msgctxt "cVpmV7"
+msgid "Energy"
+msgstr "Energia"
+
 #. After the learner picked which of the exam's options they take, such as Spanish. {subjects} names what they picked.
 #: src/home/home-exam-choice.tsx
 msgctxt "9xkM8-"
@@ -12346,11 +12352,6 @@ msgstr "{count, plural, one {# passo} other {# passos}}"
 msgctxt "bzSrZ6"
 msgid "Level {level}"
 msgstr "Nível {level}"
-
-#: src/session/story/story-screens.tsx
-msgctxt "cVpmV7"
-msgid "Energy"
-msgstr "Energia"
 
 #. Under the name of glasses the learner just earned, once they chose to put them on their buddy: the buddy wears them now. Beside a check mark.
 #: src/session/story/story-screens.tsx
