@@ -9,6 +9,14 @@ typealias MeetingsToOffer = ZoonkSchoolsAPI.Components.Schemas.OfferMeetingsInpu
 typealias WireAsks = ZoonkSchoolsAPI.Components.Schemas.MessageAsks
 
 /// Where a message goes.
+typealias FoundPeople = ZoonkSchoolsAPI.Components.Schemas.FindPeopleOutput
+
+/// A name somebody typed, at one school.
+struct PeopleSearch: Hashable, Sendable {
+  let schoolID: String
+  let typed: String
+}
+
 enum MessageTo: Hashable {
   case school(String)
   case schoolClass(String)
@@ -20,6 +28,8 @@ enum MessageTo: Hashable {
 final class WritingStore {
   /// By class.
   let recipients: SchoolReads<String, MessageRecipients>
+  /// A school's people by what's typed: a student's own name, or an adult's of theirs.
+  let people: SchoolReads<PeopleSearch, FoundPeople>
   /// By any of its deliveries.
   let sent: SchoolReads<String, SentMessage>
   /// Every time this person offered, at each school they work at.
@@ -33,6 +43,10 @@ final class WritingStore {
     self.cache = cache
     // Families read a message and take a time while the page is open.
     let fresh = Duration.seconds(60)
+    people = SchoolReads(client, cache, domains: [.students]) {
+      try await $0.findPeople(body: .json(.init(schoolId: $1.schoolID, typed: $1.typed)))
+        .ok.body.json.data
+    }
     recipients = SchoolReads(client, cache, domains: [.classes, .messages]) {
       try await $0.seeRecipients(body: .json(.init(classId: $1))).ok.body.json.data
     }
