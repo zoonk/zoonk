@@ -25,8 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.ListRowChevron
@@ -81,8 +80,9 @@ private val OUT = 6.dp
 internal fun StopPicture(
     stop: ShownStop,
     size: Dp = SIDE,
-    /** On the picture itself: its marks stand out of it. */
-    press: Modifier = Modifier,
+    /** What TalkBack says of it. Null where its name is beside it. */
+    said: String? = null,
+    onOpen: (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     Box(Modifier.size(size)) {
@@ -91,7 +91,21 @@ internal fun StopPicture(
                 .size(size)
                 .clip(RoundedCornerShape(ZoonkRadius.xl))
                 .background(colors.surfaceContainerHigh.copy(alpha = 0.7f))
-                .then(press),
+                .then(
+                    when {
+                        said == null -> {
+                            Modifier
+                        }
+
+                        onOpen == null -> {
+                            Modifier.clearAndSetSemantics { contentDescription = said }
+                        }
+
+                        else -> {
+                            Modifier.clickable(role = Role.Button, onClick = onOpen).semantics { contentDescription = said }
+                        }
+                    },
+                ),
             Alignment.Center,
         ) {
             KindPicture(
@@ -147,23 +161,9 @@ internal fun StopChain(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         stops.forEachIndexed { index, stop ->
-            val said = stop.said()
-            val press =
-                if (onOpen == null) {
-                    Modifier.clearAndSetSemantics { contentDescription = said }
-                } else {
-                    Modifier.clickable { onOpen(stop) }.clearAndSetSemantics {
-                        contentDescription = said
-                        role = Role.Button
-                        onClick {
-                            onOpen(stop)
-                            true
-                        }
-                    }
-                }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (index > 0) ListRowChevron()
-                StopPicture(stop, press = press)
+                StopPicture(stop, said = stop.said(), onOpen = onOpen?.let { { it(stop) } })
             }
         }
     }
