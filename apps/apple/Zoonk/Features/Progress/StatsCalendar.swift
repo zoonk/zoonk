@@ -164,7 +164,8 @@ struct StatsCalendar: View {
         }
     }
     .frame(width: gridStart + Double(window.weeks) * step - gap, alignment: .leading)
-    .frame(maxWidth: .infinity, alignment: .leading)
+    // Without `minWidth: 0` the calendar holds this frame open, so it never fits a pane that narrows.
+    .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
     .onGeometryChange(for: Double.self) {
       $0.size.width
     } action: {
