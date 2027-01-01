@@ -93,6 +93,7 @@ async function Lesson({ params }: Pick<Props, "params">) {
           company={company}
           cost={cost}
           hasScreens={hasScreens}
+          languageId={edition === training.editions[0] ? undefined : edition.id}
           lessons={countToWrite(edition)}
           trainingId={trainingId}
         />
