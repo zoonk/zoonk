@@ -4,6 +4,7 @@ import { Say, Scene, back } from "@zoonk/ui/components/poster";
 import { em } from "@zoonk/ui/components/poster-field";
 import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
+import { WeekScene } from "./language-idea";
 import { Cast, Piece } from "./pieces";
 
 export async function MondayIdea() {
@@ -59,21 +60,7 @@ export async function MinutesIdea() {
         message:
           "Set it once for the class, or for a few students. It starts again every week, with nothing to grade, and you can download it all for your records.",
       })}
-      scene={
-        <Scene height={700} phone={480}>
-          <Piece
-            alt={t({
-              description: "Describes a picture for people who can't see it.",
-              message:
-                "A Spanish class’s week: each student’s minutes, with a check on who did them.",
-            })}
-            at={[110, 60, 380, 4]}
-            cut={570}
-            name="language"
-            phone={[50, 20, 290, 4]}
-          />
-        </Scene>
-      }
+      scene={<WeekScene />}
       tone="sky"
     />
   );

@@ -1,7 +1,8 @@
 import { type Page } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { writeDuolingoReport } from "../../../packages/core/src/schools/imports/_test-utils/duolingo-report";
 import { signInNewPerson } from "./account";
-import { makeSchool } from "./school";
+import { makeSchool, makeSpaceAlone } from "./school";
 import { signInTeacher } from "./teacher";
 
 /** Names a teacher gives a class, each of which says something else to whoever guesses. */
@@ -19,18 +20,10 @@ async function chooseReports(page: Page) {
   const chooser = await choosing;
 
   await chooser.setFiles(
-    REPORTS.map(({ language, names, room }) => ({
-      buffer: Buffer.from(
-        [
-          "Full name,Classroom,Username,Language,Time Spent Learning,Total XP,Email",
-          ...names.map(
-            (name) =>
-              `${name},${room},discardme ${name},${language},1h 00m,5352,discardme@example.test`,
-          ),
-        ].join("\n"),
-      ),
+    REPORTS.map((report) => ({
+      buffer: Buffer.from(writeDuolingoReport(report)),
       mimeType: "text/csv",
-      name: `${room}.csv`,
+      name: `${report.room}.csv`,
     })),
   );
 }
@@ -42,13 +35,7 @@ test("a teacher alone moves four classes from Duolingo and finds every student",
 }) => {
   const { email } = await signInNewPerson({ baseURL, context, name: "Teresa Orr" });
 
-  await makeSchool({
-    classes: [],
-    confirmed: false,
-    kind: "solo",
-    name: "Teresa’s classes",
-    staff: [{ email, name: ["Teresa", "Orr"], role: "teacherAlone" }],
-  });
+  await makeSpaceAlone({ email });
 
   await page.goto("/classes/duolingo");
   await chooseReports(page);

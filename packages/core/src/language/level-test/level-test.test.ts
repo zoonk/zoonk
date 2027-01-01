@@ -2,6 +2,7 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import {
   fixtureLanguageCode,
+  levelTestConfirmations,
   levelTestQuestions,
   storeLevelTestBankFixture,
 } from "@zoonk/testing/fixtures/level-tests";
@@ -43,19 +44,7 @@ const BANK: LevelTestBank = {
   speaking: TEST_LEVELS.map((level) => ({ level, sentence: `Say ${level}`, translation: "Diga" })),
 };
 
-const CONFIRMATIONS = CEFR_LEVELS.flatMap((level) =>
-  (["reading", "listening"] as const).flatMap((skill) =>
-    [0, 1].map((index) => ({
-      answerIndices: [0, 2],
-      id: `confirm-${skill}-${level}-${index}`,
-      level,
-      options: ["a", "b", "c", "d", "e"],
-      passage: `${skill} ${level} ${index}`,
-      question: "What does it say?",
-      skill,
-    })),
-  ),
-);
+const CONFIRMATIONS = levelTestConfirmations(CEFR_LEVELS);
 
 async function setUpBank({
   bank = BANK,
