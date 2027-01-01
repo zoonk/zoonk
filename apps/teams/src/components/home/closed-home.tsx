@@ -18,7 +18,7 @@ export function ClosedHome({ company }: { company: MyCompany }) {
 
   return (
     <>
-      <div className="flex flex-col items-start gap-5">
+      <div className="flex flex-col items-start gap-5 pt-4">
         <p className="text-title text-balance">
           {t({
             description:

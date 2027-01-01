@@ -137,6 +137,20 @@ export const MONTH_READS: Partial<Record<string, readonly FullRead[]>> = {
     inOwnWorld(async (world) => {
       await startMonth(world);
       await pickFaces(world, ["marcus"]);
+      const leo = world.people.leo.id;
+      await world.db.update(tables.teamsAssignments).set({ givenById: leo });
+
+      await world.db
+        .insert(tables.teamsNotes)
+        .values({
+          answer: "Ask me.",
+          answeredAt: new Date(),
+          fromId: world.people.nina.id,
+          kind: "question",
+          toId: leo,
+          words: "Who says yes above $1,000?",
+        });
+
       return takeChapters(world);
     }, "nina"),
   ],

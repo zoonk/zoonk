@@ -30,9 +30,9 @@ describe("what waits for whoever runs a company", () => {
       return new Set(decisions.map(({ kind }) => kind));
     };
 
-    // Nina keeps a course right and does nothing else there. Marcus keeps none.
-    await expect(listKinds("nina")).resolves.toStrictEqual(new Set(["stillRight"]));
-    await expect(listKinds("marcus")).resolves.toStrictEqual(new Set());
+    // Nina keeps a course right and does nothing else there. Marcus keeps none. Carla asked both something.
+    await expect(listKinds("nina")).resolves.toStrictEqual(new Set(["note", "stillRight"]));
+    await expect(listKinds("marcus")).resolves.toStrictEqual(new Set(["note"]));
 
     const [writers, runners] = await Promise.all([listKinds("writer"), listKinds("maya")]);
 

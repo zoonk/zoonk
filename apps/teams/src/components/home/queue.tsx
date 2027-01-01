@@ -25,15 +25,7 @@ function SettledCover({
   const t = useExtracted();
 
   return (
-    <CoverFrame
-      line={
-        <span className="inline-flex">
-          <DoneMark />
-        </span>
-      }
-      subject={item.subject}
-      title={words}
-    >
+    <CoverFrame subject={item.subject} tag={<DoneMark />} title={words}>
       <EnterButton autoFocus onClick={onNext} size="lg">
         {t("Next")}
       </EnterButton>

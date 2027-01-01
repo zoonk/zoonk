@@ -36,7 +36,7 @@ const NEW_EVERY_TIME = new Set(["openDocumentUpload", "openNotePhoto"]);
 
 /** What somebody was asked, kept or checked is handed on once, by whatever settles the company first. */
 const HANDED_ON: Partial<Record<Persona, readonly string[]>> = {
-  noah: ["listNotes", "seeFirstMonth"],
+  noah: ["listNotes", "seeFirstMonth", "seeHome", "seeToday"],
 };
 
 /** It shows which laws Zoonk teaches, and other files write those courses meanwhile. */

@@ -73,6 +73,25 @@ async function addPhishing(world: TeamsWorld): Promise<void> {
   await get(world, { capability: addLaw, sent: { cardId: PHISHING } });
 }
 
+/** It opened to learn about phishing, and hasn't given anybody anything. */
+async function giveNothing({ db: client }: TeamsWorld): Promise<Record<string, never>> {
+  await client.delete(tables.teamsWorks);
+  await client.delete(tables.teamsAssignments);
+
+  await client
+    .insert(tables.teamsHistories)
+    .values({ after: { need: "spot phishing" }, by: "person", what: "openCompany" });
+
+  return {};
+}
+
+async function retireCourses({ db: client }: TeamsWorld): Promise<void> {
+  await client
+    .update(tables.teamsTrainings)
+    .set({ state: "retired" })
+    .where(matching.teamsTrainings({ cardId: { isNull: true } }));
+}
+
 const OTHER_READS: Partial<Record<string, readonly FullRead[]>> = {
   readPastTraining: [{ input: async (world) => ({ listId: await startPast(world) }) }],
   readPracticeForModel: RUNS,
@@ -88,17 +107,21 @@ const OTHER_READS: Partial<Record<string, readonly FullRead[]>> = {
   ],
   seeCourseChanges: [{ input: waitForYes, isOwnWorld: true }],
   seeDayOne: [
+    { input: giveNothing, isOwnWorld: true },
     {
       input: async (world) => {
-        const { db: client } = world;
+        await giveNothing(world);
+        await retireCourses(world);
+        return {};
+      },
+      isOwnWorld: true,
+    },
+    {
+      input: async (world) => {
         await addPhishing(world);
-        await client.delete(tables.teamsWorks);
-        await client.delete(tables.teamsAssignments);
-
-        await client
-          .insert(tables.teamsHistories)
-          .values({ after: { need: "spot phishing" }, by: "person", what: "openCompany" });
-
+        await giveNothing(world);
+        await retireCourses(world);
+        await world.db.update(tables.teamsSituations).set({ state: "retired" });
         return {};
       },
       isOwnWorld: true,

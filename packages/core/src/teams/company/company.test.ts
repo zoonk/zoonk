@@ -290,9 +290,7 @@ describe("opening a company", () => {
       { email: anEmail(), name: "Somebody who asked" },
     ]);
 
-    await expect(see()).resolves.toMatchObject({
-      data: { course: null, need, others: { names: ["Noah Reyes"], total: 1 } },
-    });
+    await expect(see()).resolves.toMatchObject({ data: { need, ready: null } });
 
     await client
       .insert(tables.teamsAssignments)

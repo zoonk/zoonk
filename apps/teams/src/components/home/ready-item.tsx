@@ -3,53 +3,42 @@ import { type getDayOne, isForChat } from "@/lib/home-reads";
 import { getSendPath, getThingPath } from "@/lib/send-paths";
 import { type Ground } from "@zoonk/learn/_components/ground";
 import { getExtracted } from "next-intl/server";
-import { MainLink, drawPicture } from "./item-parts";
+import { MainLink, drawPicture, drawPractice } from "./item-parts";
 import { type QueueItem } from "./queue-item";
 
-type Day = NonNullable<Awaited<ReturnType<typeof getDayOne>>>;
+type Ready = NonNullable<NonNullable<Awaited<ReturnType<typeof getDayOne>>>["ready"]>;
 
-async function findReady(company: string, { course, law, situation }: Day) {
-  const getGivePath = (await isForChat(company)) ? getSendPath : getThingPath;
-
-  if (course?.isReady) {
-    return { path: getGivePath({ kind: "training", trainingId: course.id }), title: course.title };
+async function getGivePath(company: string, ready: Ready): Promise<string> {
+  if (ready.kind === "law") {
+    return ready.trainingId ? `/required/${ready.trainingId}` : `/required/law/${ready.cardId}`;
   }
 
-  if (situation) {
-    return {
-      path: getGivePath({ kind: "situation", situationId: situation.id }),
-      title: situation.title,
-    };
-  }
+  const toPath = (await isForChat(company)) ? getSendPath : getThingPath;
 
-  return !course && law
-    ? {
-        path: law.trainingId ? `/required/${law.trainingId}` : `/required/law/${law.cardId}`,
-        title: law.title,
-      }
-    : null;
+  return toPath(
+    ready.kind === "training"
+      ? { kind: "training", trainingId: ready.id }
+      : { kind: "situation", situationId: ready.id },
+  );
 }
 
 /** The first thing a company made, for as long as nobody has it. */
 export async function readReadyItem({
   company,
-  day,
   ground,
+  ready,
 }: {
   company: string;
-  day: Day;
   ground: Ground;
-}): Promise<QueueItem | null> {
-  const [t, ready] = await Promise.all([getExtracted(), findReady(company, day)]);
-
-  if (!ready) {
-    return null;
-  }
-
-  const href = getCompanyPath(company, ready.path);
+  ready: Ready;
+}): Promise<QueueItem> {
+  const [t, path] = await Promise.all([getExtracted(), getGivePath(company, ready)]);
+  const href = getCompanyPath(company, path);
 
   return {
-    ...drawPicture(null, { ground }),
+    ...(ready.kind === "situation" && ready.who
+      ? drawPractice(ready.who)
+      : drawPicture(ready.picture, { ground })),
     actions: (
       <MainLink href={href}>
         {t({ description: "A button. Opens who gets something.", message: "Give it to…" })}

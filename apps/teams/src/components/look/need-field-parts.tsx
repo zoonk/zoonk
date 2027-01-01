@@ -99,7 +99,7 @@ export function NeedFieldSubmit({ isLarge, isPosted }: { isLarge: boolean; isPos
   return (
     <Button
       busy={isPosted ? isSent : pending}
-      className={cn("shrink-0", !isLarge && "px-3 @xl/need:px-4")}
+      className={cn("ms-auto shrink-0", !isLarge && "px-3 @xl/need:px-4")}
       ref={button}
       size="lg"
       type="submit"

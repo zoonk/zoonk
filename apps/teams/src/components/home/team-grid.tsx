@@ -36,7 +36,7 @@ function ThingHead({ company, thing }: { company: string; thing: Thing }) {
     <PracticeArt size={`${PICTURE_SIZE}px`} who={who} />
   ) : (
     <LessonPicture
-      className="text-muted-foreground size-12"
+      className="text-muted-foreground size-12 shrink-0"
       picture={picture}
       size={PICTURE_SIZE}
     />
@@ -49,7 +49,11 @@ function ThingHead({ company, thing }: { company: string; thing: Thing }) {
   );
 
   return (
-    <th className="px-2 pb-3 align-top font-normal lg:w-32" scope="col">
+    <th
+      className="px-1 pb-3 align-top font-normal lg:w-32"
+      scope="col"
+      style={{ minWidth: "3.5rem" }}
+    >
       {kind === "training" ? (
         <LearnLink
           className="focus-visible:ring-ring/50 flex flex-col items-center gap-2 rounded-lg outline-none focus-visible:ring-[3px]"
@@ -68,25 +72,40 @@ function ThingHead({ company, thing }: { company: string; thing: Thing }) {
   );
 }
 
+/** By their first names, and whoever shares one by their whole name. */
+function findShared(people: Team["people"]): ReadonlySet<string> {
+  const byFirst = Map.groupBy(people, ({ name }) => getFirstName(name));
+  return new Set([...byFirst].flatMap(([first, them]) => (them.length > 1 ? [first] : [])));
+}
+
 function PersonStates({
   company,
+  isShared,
   person,
   things,
 }: {
   company: string;
+  /** Somebody else there has the same first name. */
+  isShared: boolean;
   person: Team["people"][number];
   things: readonly Thing[];
 }) {
+  const first = getFirstName(person.name);
+
   return (
     <tr className="border-border border-t">
       <th className={NAME_CLASS} scope="row">
         <LearnLink
-          aria-label={person.name}
           className="flex h-14 min-w-0 items-center gap-3 pe-3 text-sm hover:underline"
           href={getPersonPath(company, person.id)}
         >
           <PersonFace isNamed person={toFacePerson(person)} size={FACE_SIZE} />
-          <span className="truncate">{getFirstName(person.name)}</span>
+          <span className="truncate">
+            {first}
+            <span className={isShared ? undefined : "sr-only"}>
+              {person.name.slice(first.length)}
+            </span>
+          </span>
         </LearnLink>
       </th>
       {person.states.map((state, index) => (
@@ -98,11 +117,16 @@ function PersonStates({
   );
 }
 
-function Grid({ company, people, things }: Pick<Team, "people" | "things"> & { company: string }) {
+function Grid({
+  company,
+  people,
+  shared,
+  things,
+}: Pick<Team, "people" | "things"> & { company: string; shared: ReadonlySet<string> }) {
   const t = useExtracted();
 
   return (
-    <div className="-mx-(--page-gutter,0px) scrollbar-none overflow-x-auto overscroll-x-contain px-(--page-gutter,0px)">
+    <div className="-mx-(--page-gutter,0px) -my-1 scrollbar-none overflow-x-auto overscroll-x-contain px-(--page-gutter,0px) py-1">
       <table className="border-collapse" style={{ minWidth: "min(100%, 44rem)" }}>
         <thead>
           <tr>
@@ -116,7 +140,13 @@ function Grid({ company, people, things }: Pick<Team, "people" | "things"> & { c
         </thead>
         <tbody>
           {people.map((person) => (
-            <PersonStates company={company} key={person.id} person={person} things={things} />
+            <PersonStates
+              company={company}
+              isShared={shared.has(getFirstName(person.name))}
+              key={person.id}
+              person={person}
+              things={things}
+            />
           ))}
         </tbody>
       </table>
@@ -165,7 +195,7 @@ export function TeamGrid({ company, groups, people, things }: Team & { company: 
           />
         </InputGroup>
       )}
-      <Grid company={company} people={shown} things={things} />
+      <Grid company={company} people={shown} shared={findShared(people)} things={things} />
       {more > 0 && (
         <Button className="self-start" onClick={() => setIsWhole(true)} variant="outline">
           {t({
