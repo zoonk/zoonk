@@ -1,6 +1,7 @@
 "use client";
 
 import { FormSheet } from "@/components/app/form-sheet";
+import { GradeTabs } from "@/components/app/grade-tabs";
 import { TextField } from "@/components/app/text-field";
 import { useChange } from "@/lib/use-change";
 import { setDatesAction, setDayLengthAction, setHolidayAction } from "@/lib/year-actions";
@@ -8,9 +9,9 @@ import { Input } from "@zoonk/ui/components/input";
 import { MINUTES_PER_HOUR } from "@zoonk/utils/date";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { type YearCalendar, type YearView } from "./year-view";
+import { type YearView } from "./year-view";
 
-type SheetProps = { onClose: () => void; year: YearView };
+type SheetProps = { onClose: () => void; year: Pick<YearView, "id" | "starts" | "ends" | "terms"> };
 
 export function useYearProblems(): Partial<Record<string, string>> {
   const t = useExtracted();
@@ -103,17 +104,24 @@ export function DatesSheet({ onClose, year }: SheetProps) {
 
 const LONGEST_DAY = 16;
 
-/** For whoever keeps the calendar on the screen, and nobody else. */
-export function DayLengthSheet({
-  calendar: { for: reach },
-  minutes,
-  onClose,
-  year,
-}: SheetProps & { calendar: YearCalendar; minutes: number }) {
+export type DayLength = { for: string[]; minutes: number; name: string };
+
+export function DayLengthSheet({ lengths, onClose, year }: SheetProps & { lengths: DayLength[] }) {
+  const [shown, setShown] = useState(0);
+  const length = lengths[shown] ?? lengths[0];
+  const [edited, setEdited] = useState<{ hours: string; rest: string } | null>(null);
   const t = useExtracted();
   const { change, pending } = useChange();
-  const [hours, setHours] = useState(String(Math.floor(minutes / MINUTES_PER_HOUR)));
-  const [rest, setRest] = useState(String(minutes % MINUTES_PER_HOUR));
+
+  if (!length) {
+    return null;
+  }
+
+  const { for: reach, minutes } = length;
+  const { hours, rest } = edited ?? {
+    hours: String(Math.floor(minutes / MINUTES_PER_HOUR)),
+    rest: String(minutes % MINUTES_PER_HOUR),
+  };
   const total = Number(hours) * MINUTES_PER_HOUR + Number(rest);
 
   return (
@@ -134,6 +142,14 @@ export function DayLengthSheet({
       }
       title={t("How long is a school day?")}
     >
+      <GradeTabs
+        groups={lengths.map(({ name }, index) => ({ key: String(index), name }))}
+        onShow={(key) => {
+          setEdited(null);
+          setShown(Number(key));
+        }}
+        shown={String(shown)}
+      />
       <div className="grid grid-cols-2 gap-3">
         <TextField
           inputMode="numeric"
@@ -144,7 +160,7 @@ export function DayLengthSheet({
           })}
           max={LONGEST_DAY}
           min={0}
-          onChange={setHours}
+          onChange={(value) => setEdited({ hours: value, rest })}
           required
           type="number"
           value={hours}
@@ -154,7 +170,7 @@ export function DayLengthSheet({
           label={t("Minutes")}
           max={MINUTES_PER_HOUR - 1}
           min={0}
-          onChange={setRest}
+          onChange={(value) => setEdited({ hours, rest: value })}
           required
           type="number"
           value={rest}
