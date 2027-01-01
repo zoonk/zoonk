@@ -80,7 +80,9 @@ private class FakeOwnWork : OwnWorkApi {
         ApiJson.decodeFromString(
             """{"accepts":["text"],"files":[],"isYearOpen":true,"prompt":"","readFor":null,"reply":null,
                 "state":"${if (isHandedIn) "handedIn" else "open"}","languages":["en"],"subjectKey":"science",
-                "subjectName":{"en":"Science"},"text":${JsonPrimitive(text)},"texts":[],"title":"Water","workId":"$WORK"}""",
+                "subjectName":{"en":"Science"},"text":${JsonPrimitive(
+                text,
+            )},"texts":[],"title":"Water","today":"2026-12-24","workId":"$WORK"}""",
         )
 
     override suspend fun work(
