@@ -33,5 +33,10 @@ export function getClassDaysPath(classId: string, { gradeKey, subjectId }: PlanS
   return `/classes/${classId}/plan/days${toQuery({ grade: gradeKey, subject: subjectId })}` as const;
 }
 
+/** Every topic of a class's year, in one of its subjects. */
+export function getClassYearPath(classId: string, { gradeKey, subjectId }: PlanSubject = {}) {
+  return `/classes/${classId}/plan/year${toQuery({ grade: gradeKey, subject: subjectId })}` as const;
+}
+
 /** The plans waiting for whoever reads them before class. */
 export const PLANS_TO_READ_PATH = "/plans/to-read";

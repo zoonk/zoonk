@@ -248,6 +248,9 @@ function ReviewQuestion({
   );
 }
 
+/** In the ring's own 100 units: heavy enough to read beside a line of words. */
+const RING_STROKE = 15;
+
 function PracticeRing({ minutes, target }: { minutes: number; target: number }) {
   const t = useExtracted();
 
@@ -255,13 +258,24 @@ function PracticeRing({ minutes, target }: { minutes: number; target: number }) 
     minutes >= target ? (
       <CheckIcon aria-label={t("Done")} className="text-success size-6" />
     ) : (
-      <span>{t("{minutes} min", { minutes: String(minutes) })}</span>
+      <span>
+        {t({
+          description:
+            "Beside a ring: how many minutes a student practiced this week, of how many their teacher asked for.",
+          message: "{minutes} of {target} min",
+          values: { minutes: String(minutes), target: String(target) },
+        })}
+      </span>
     );
 
   return (
     <span className="inline-flex items-center gap-2">
       {amount}
-      <ProgressRing className="size-6" share={Math.min(1, minutes / target)} strokeWidth={3} />
+      <ProgressRing
+        className="size-6"
+        share={Math.min(1, minutes / target)}
+        strokeWidth={RING_STROKE}
+      />
     </span>
   );
 }

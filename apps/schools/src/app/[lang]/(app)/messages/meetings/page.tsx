@@ -85,7 +85,7 @@ export default async function MeetingsPage({ searchParams }: Props) {
           art={<KindPicture className="size-full" kind="plan" />}
           title={t({
             description: "Asks a teacher which hours they can talk with families in.",
-            message: "When can you meet?",
+            message: "When can you meet families?",
           })}
         />
       }

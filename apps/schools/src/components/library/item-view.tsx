@@ -40,7 +40,7 @@ function useTopicLine({
   }
 
   if (wait?.kind === "notWritten" && track && !isWritten) {
-    return { words: t("Takes about 10 minutes") };
+    return { words: t("Ready in about 10 minutes") };
   }
 
   return { words: whyNot };

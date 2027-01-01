@@ -68,6 +68,8 @@ const personSchema = z.object({
 const studentSchema = z.object({
   alerts: z.array(z.string()),
   classes: z.array(z.object({ id: z.string(), name: z.string() })),
+  /** Whether the school has any adult of theirs on file, even one it can't write to. Null where `hears` is. */
+  hasAdults: z.boolean().nullable(),
   /** The adults a message about them gets to, for whoever may write one. Null for anybody else. */
   hears: z.array(z.string()).nullable(),
   may: z.object({
@@ -111,7 +113,7 @@ export const seePerson = defineSchoolRead({
     const mayWrite = isWithFamilies && school.keepsRecords && may("change", "messages");
 
     // None needs another, so they share a trip.
-    const [person, enrollments, alerts, why, reached] = await Promise.all([
+    const [person, enrollments, alerts, why, reached, onFile] = await Promise.all([
       db.query.schoolPeople
         .findFirst({
           where: { id: personId },
@@ -137,6 +139,12 @@ export const seePerson = defineSchoolRead({
       readAlerts({ db, personIds: [personId] }),
       whyNotForget(db, { now, personId, school }),
       mayWrite ? listReached(db, [personId]) : null,
+      mayWrite
+        ? db.query.guardians.findFirst({
+            columns: { adultId: true },
+            where: { childId: { in: [...ids] } },
+          })
+        : null,
     ]);
 
     const gradesOf = await readGradeNames(
@@ -188,6 +196,7 @@ export const seePerson = defineSchoolRead({
           person.enrollments,
           getSchoolDay({ now, timeZone: school.timeZone }),
         ).map(({ schoolClass }) => schoolClass),
+        hasAdults: mayWrite ? Boolean(onFile) : null,
         hears: reached && (reached.get(personId) ?? []).map((adult) => getFullName(adult)),
         may: {
           seeAttendance: may("see", "attendance"),

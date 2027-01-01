@@ -19,7 +19,6 @@ export function ClassGoalLine({
   goal: { share },
   hasBuddies = true,
   isOnWall = false,
-  isQuiet = false,
 }: {
   className?: string;
   goal: ClassGoal;
@@ -27,8 +26,6 @@ export function ClassGoalLine({
   hasBuddies?: boolean;
   /** Sized by the wall it's on, for a back row. */
   isOnWall?: boolean;
-  /** Its title is only read aloud, on a page that shows what it is. */
-  isQuiet?: boolean;
 }) {
   const t = useExtracted();
   const isThere = share === 1;
@@ -38,12 +35,7 @@ export function ClassGoalLine({
       className={cn(isOnWall && "justify-center gap-[3cqw]", className)}
       data-slot="class-goal"
     >
-      <PageSectionTitle
-        className={cn(
-          isOnWall && "text-[4.6cqw] leading-none tracking-tight",
-          isQuiet && "sr-only",
-        )}
-      >
+      <PageSectionTitle className={cn(isOnWall && "text-[4.6cqw] leading-none tracking-tight")}>
         {isThere
           ? t({
               description: "A whole class got to what it was doing together this week.",

@@ -1,10 +1,15 @@
 "use client";
 
 import { SchoolProviders } from "@/components/app/school-providers";
+import { BuddyCheer } from "@/components/buddy/school-buddy";
 import { PictureStep } from "@/components/enter/picture-step";
 import { Talk } from "@/components/safety/talk";
+import { OwnStudentProvider } from "@/components/student-app/own-student";
 import { StudentDay } from "@/components/student-app/student-day";
+import { WorkEnd } from "@/components/work/work-end";
 import { type DayItem } from "@zoonk/core/schools/student/day-contract";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { TaskActionBar, TaskActions } from "@zoonk/learn/_components/task-layout";
 import { useExtracted } from "next-intl";
 import { type ComponentProps } from "react";
 import { toPicture } from "./lesson-picture";
@@ -36,9 +41,8 @@ const LESSON_MINUTES = 12;
 
 export function StudentScreen({
   day,
-  goal,
   language: speaking = null,
-}: Pick<ComponentProps<typeof StudentDay>, "day" | "goal"> & {
+}: Pick<ComponentProps<typeof StudentDay>, "day"> & {
   /** What's now, when it's a language. */
   language?: React.ReactNode;
 }) {
@@ -57,7 +61,6 @@ export function StudentScreen({
         <StudentDay
           day={day}
           events={[]}
-          goal={goal}
           hasLessons
           language={speaking}
           languages={[language]}
@@ -144,29 +147,36 @@ export function StudentToday() {
           title: t("Paint that matches"),
         }),
       }}
-      goal={null}
     />
   );
 }
 
 const SO_FAR = 0.7;
+const RIGHT = 5;
 
-/** Everything done, and how far the class is with what it does together this week. */
+/** A lesson's end, and how far it took the class with what it does together this week. */
 export function ClassGoal() {
+  const t = useExtracted("schoolDemo");
+  const { student } = useCast();
+
   return (
-    <StudentScreen
-      day={{
-        catchUp: null,
-        due: [],
-        isInClass: false,
-        next: [],
-        replies: [],
-        speaking: [],
-        tests: [],
-        top: null,
-      }}
-      goal={{ share: SO_FAR }}
-    />
+    <SchoolProviders>
+      <OwnStudentProvider student={{ ...ME, name: student }}>
+        <div className="flex flex-col">
+          <WorkEnd
+            cheer={<BuddyCheer />}
+            finished={{ right: RIGHT, waiting: 0, wrong: 1 }}
+            goal={{ share: SO_FAR }}
+            title={t("Paint that matches")}
+          />
+          <TaskActionBar>
+            <TaskActions>
+              <EnterButton onClick={() => null}>{t("Done")}</EnterButton>
+            </TaskActions>
+          </TaskActionBar>
+        </div>
+      </OwnStudentProvider>
+    </SchoolProviders>
   );
 }
 

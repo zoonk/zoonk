@@ -25,16 +25,22 @@ export type Asking = {
 export function ListQuestion({
   asking: { back, busy, school },
   children,
+  line,
   picture = "writing",
   send,
   title,
+  wide,
 }: {
   asking: Pick<Asking, "back" | "busy" | "school">;
   children: React.ReactNode;
+  /** Where the list says it, for a question about one line. */
+  line?: string;
   picture?: PictureKind | null;
   /** For an answer that isn't one press: the form its button sends. */
   send?: { form: string; isReady: boolean };
   title: string;
+  /** Room for a row of pictures on a computer. */
+  wide?: boolean;
 }) {
   const t = useExtracted();
 
@@ -52,9 +58,11 @@ export function ListQuestion({
           </BottomBar>
         )
       }
+      line={line}
       picture={picture}
       school={school}
       title={title}
+      wide={wide}
     >
       <fieldset aria-busy={busy} className="min-w-0" disabled={busy}>
         {children}
@@ -72,7 +80,7 @@ export function ListChoices({
   choices: readonly { answers: Partial<ListAnswers>; label: string }[];
 }) {
   return (
-    <div className="mx-auto flex max-w-sm flex-col gap-3">
+    <div className="mx-auto flex w-full max-w-sm flex-col gap-3">
       {choices.map(({ answers, label }) => (
         <Button key={label} onClick={() => onAnswer(answers)} size="lg" variant="outline">
           {label}

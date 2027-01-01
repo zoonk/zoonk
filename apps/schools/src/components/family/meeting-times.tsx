@@ -33,6 +33,29 @@ export function useMeetingWays(): Record<Way, string> {
   };
 }
 
+/** "At school, Room 12": whether to drive there, before anybody picks an hour. */
+export function MeetingPlace({
+  className,
+  how,
+  place,
+}: Pick<Times["times"][number], "how" | "place"> & { className?: string }) {
+  const ways = useMeetingWays();
+  const Icon = WAY_ICONS[how];
+
+  return (
+    <span className={cn("flex items-center gap-2 text-base wrap-anywhere", className)}>
+      <Icon aria-hidden="true" className="size-4 shrink-0" />
+      {how === "video" && place ? (
+        <a className="soft-link" href={place} rel="noreferrer" target="_blank">
+          {ways[how]}
+        </a>
+      ) : (
+        [ways[how], place].filter(Boolean).join(", ")
+      )}
+    </span>
+  );
+}
+
 /** The one they have, with where it is, and what gives it back. */
 function Booked({
   busy,
@@ -49,8 +72,6 @@ function Booked({
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
-  const ways = useMeetingWays();
-  const Icon = WAY_ICONS[how];
 
   const { day, time } = showSchoolMoment({
     at: startsAt,
@@ -67,16 +88,7 @@ function Booked({
         <div className="flex min-w-0 flex-col gap-1.5">
           <span className="text-3xl font-semibold tracking-tight">{time}</span>
           <span className="text-lg">{day}</span>
-          <span className="text-muted-foreground flex items-center gap-2 text-base wrap-anywhere">
-            <Icon aria-hidden="true" className="size-4 shrink-0" />
-            {how === "video" && place ? (
-              <a className="soft-link" href={place} rel="noreferrer" target="_blank">
-                {ways[how]}
-              </a>
-            ) : (
-              (place ?? ways[how])
-            )}
-          </span>
+          <MeetingPlace className="text-muted-foreground" how={how} place={place} />
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -98,13 +110,13 @@ function Booked({
 }
 
 function DayTimes({
-  day,
+  id: groupId,
   onPick,
   picked,
   timeZone,
   times,
 }: {
-  day: string;
+  id: string;
   onPick: (id: string) => void;
   picked: string | null;
   timeZone: string;
@@ -115,8 +127,8 @@ function DayTimes({
   const [first] = times;
 
   return (
-    <div aria-labelledby={`day-${day}`} className="flex flex-col gap-3" role="group">
-      <span className="text-base font-medium" id={`day-${day}`}>
+    <div aria-labelledby={groupId} className="flex flex-col gap-3" role="group">
+      <span className="text-base font-medium" id={groupId}>
         {first && show(first.startsAt).day}
       </span>
       <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
@@ -137,7 +149,27 @@ function DayTimes({
   );
 }
 
-/** The times still free, by day. One tap picks and one books. */
+/** Everything a teacher offered in one place, or one way: that first, then its hours by day. */
+function PlaceTimes({ id, timeZone, times, ...picking }: React.ComponentProps<typeof DayTimes>) {
+  const [first] = times;
+
+  const days = Map.groupBy(times, ({ startsAt }) =>
+    getIsoDay({ now: new Date(startsAt), timeZone }),
+  );
+
+  return (
+    <div aria-labelledby={id} className="flex flex-col gap-5" role="group">
+      <div id={id}>
+        {first && <MeetingPlace className="text-lg" how={first.how} place={first.place} />}
+      </div>
+      {[...days].map(([day, own]) => (
+        <DayTimes id={`${id}-${day}`} key={day} timeZone={timeZone} times={own} {...picking} />
+      ))}
+    </div>
+  );
+}
+
+/** The times still free, by how and where they happen. One tap picks and one books. */
 export function OfferedTimes({
   busy,
   onBook,
@@ -155,20 +187,18 @@ export function OfferedTimes({
 }) {
   const t = useExtracted();
 
-  const days = Map.groupBy(times, ({ startsAt }) =>
-    getIsoDay({ now: new Date(startsAt), timeZone }),
-  );
+  const places = Map.groupBy(times, ({ how, place }) => JSON.stringify([how, place]));
 
   return (
     <div className="flex flex-col gap-8">
-      {[...days].map(([day, own]) => (
-        <DayTimes
-          day={day}
-          key={day}
+      {[...places].map(([where, there], index) => (
+        <PlaceTimes
+          id={`place-${index}`}
+          key={where}
           onPick={onPick}
           picked={picked}
           timeZone={timeZone}
-          times={own}
+          times={there}
         />
       ))}
       {/* oxlint-disable-next-line zoonk/main-action-in-bar -- A cover holds its own button: it books the time picked right over it. */}

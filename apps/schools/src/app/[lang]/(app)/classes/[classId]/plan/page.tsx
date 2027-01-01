@@ -1,6 +1,6 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { ClassPlanMenu } from "@/components/class-plan/class-plan-menu";
-import { ClassYear } from "@/components/class-plan/class-year";
+import { YearCard } from "@/components/class-plan/class-year";
 import { NextCover } from "@/components/class-plan/next-cover";
 import { NothingPlanned } from "@/components/class-plan/nothing-planned";
 import { PickCurriculum } from "@/components/class-plan/pick-curriculum";
@@ -164,7 +164,7 @@ async function ClassPlan(props: Props) {
           <PlannedCards plans={coming} today={plans.today} />
         </PageSection>
       )}
-      {year && <ClassYear hasLessons={hasLessons} languages={languages} year={year} />}
+      {year && <YearCard at={at} classId={classId} year={year} />}
       {track && !year && (
         <WithNoCurriculum
           hasLessons={hasLessons}

@@ -1,10 +1,8 @@
-import { StudentTiles } from "@/components/look/student-tiles";
+import { StudentWall } from "@/components/look/student-wall";
 import { getStudentPath } from "@/lib/school-paths";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useExtracted } from "next-intl";
-
-const NO_ALERTS: readonly string[] = [];
 
 export type Stuck = { className: string; name: string; personId: string };
 
@@ -36,10 +34,9 @@ export function StuckStudents({
   return [...Map.groupBy(students, ({ className }) => className)].map(([className, own]) => (
     <PageSection key={className}>
       <PageSectionTitle>{className}</PageSectionTitle>
-      <StudentTiles
+      <StudentWall
         label={className}
         students={own.map(({ name, personId }) => ({
-          alerts: NO_ALERTS,
           href: getStudentPath(personId),
           name: { full: name, short: name },
           personId,

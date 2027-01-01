@@ -8,6 +8,7 @@ import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
+import { getKindPicture } from "../look/kind-stickers";
 import { ON_COVER_CLASS, SchoolCover } from "../look/school-cover";
 import { CallLink } from "./call-link";
 import { findNextPhone } from "./next-phone";
@@ -20,6 +21,7 @@ import { useAwayWords } from "./use-away-words";
 export function AwayCover({
   absence,
   isFirst,
+  isOwnPage = false,
   schoolId,
   timeZone,
   today,
@@ -27,6 +29,8 @@ export function AwayCover({
   absence: WaitingAbsence;
   /** It has the page's one black button. */
   isFirst: boolean;
+  /** The page is headed by their face, so the cover has the call in its place. */
+  isOwnPage?: boolean;
   schoolId: string;
   timeZone: string;
   today: string;
@@ -63,7 +67,9 @@ export function AwayCover({
           open
         )
       }
-      art={<CoverFaces people={[{ id: personId, name }]} />}
+      {...(isOwnPage
+        ? { picture: getKindPicture("call") }
+        : { art: <CoverFaces people={[{ id: personId, name }]} /> })}
       ground={state === "alarm" ? "alarm" : "needed"}
       line={
         caller

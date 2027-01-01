@@ -1,22 +1,23 @@
 "use client";
 
-import { showNearDay, showPastDay } from "@/lib/school-clock";
+import { showPastDay } from "@/lib/school-clock";
 import { getGivePath, getGivenPath, getTestPath } from "@/lib/school-paths";
 import { type ClassWork } from "@zoonk/core/schools/work/get-class-work";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { PictureCard, PictureCards } from "@zoonk/learn/_components/picture-card";
-import { ProgressRing } from "@zoonk/learn/_components/progress-ring";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
 import { FirstCards } from "../look/first-ones";
 import { getKindPicture } from "../look/kind-stickers";
 import { SchoolCover } from "../look/school-cover";
 import { useTestDays } from "../tests/use-test-days";
+import { useSayDue } from "./due-field";
 
 type Given = ClassWork["work"][number];
 
-const RING_STROKE = 14;
+/** Of what doesn't wait for its teacher. */
+const MOST_OTHERS = 5;
 
 /** Questions asked out loud, with nobody's hands counted. */
 function isUncounted({ done, kind }: Given): boolean {
@@ -27,24 +28,49 @@ function isAllIn(given: Given): boolean {
   return isUncounted(given) || (given.of > 0 && given.done >= given.of && given.toCheck === 0);
 }
 
-/** What waits for the teacher, then what's still coming in, then what's over. Each the newest first, as it comes. */
-function sortByNeed(work: readonly Given[]): Given[] {
-  const toPlace = (given: Given) => (given.toCheck > 0 ? 0 : 1 + Number(isAllIn(given)));
-  return work.toSorted((a, b) => toPlace(a) - toPlace(b));
-}
-
-/** How much of the class handed it in. */
-function InRing({ given: { done, of } }: { given: Given }) {
+/** How many of the class did it, in the words its own page has. */
+function HowMany({ given: { done, of } }: { given: Given }) {
   const t = useExtracted();
 
   return (
-    <>
-      <ProgressRing className="size-6" share={of > 0 ? done / of : 0} strokeWidth={RING_STROKE} />
-      <span className="sr-only">
-        {t("{done, number} of {all, number} did it", { all: of, done })}
-      </span>
-    </>
+    <span className="text-muted-foreground text-xs whitespace-nowrap tabular-nums @max-[32rem]/cover:text-sm">
+      {t({
+        description: "How many students did something, of everybody it's for.",
+        message: "{count, number} of {of, number}",
+        values: { count: done, of },
+      })}
+    </span>
   );
+}
+
+/** When it's for, or when it was. A day alone never says which. */
+function useDayWords(today: string) {
+  const t = useExtracted();
+  const locale = useAppLocale();
+  const sayDue = useSayDue();
+  const showDays = useTestDays();
+
+  return ({ dueOn, givenOn, kind, opensOn }: Given) => {
+    if (!dueOn) {
+      return t({
+        description: "When work with no last day was given. {day} is a weekday or a date.",
+        message: "Given {day}",
+        values: { day: showPastDay({ day: givenOn, locale, today }) },
+      });
+    }
+
+    if (kind !== "test") {
+      return sayDue({ dueOn, today });
+    }
+
+    return dueOn < today
+      ? t({
+          description: "When a test was. {day} is a weekday or a date.",
+          message: "Was on {day}",
+          values: { day: showPastDay({ day: dueOn, locale, today }) },
+        })
+      : showDays({ day: dueOn, opensOn, today });
+  };
 }
 
 /** Nobody gave this class anything yet, so giving is the page. Without our lessons all there is to give is a test. */
@@ -82,38 +108,24 @@ export function NothingGiven({
   );
 }
 
-/** What a class was given, each by its picture with how much of it came in. */
+/** What a class was given: all that waits for its teacher, then the newest of the rest. */
 export function ClassWorkList({ today, work }: Pick<ClassWork, "today" | "work">) {
   const t = useExtracted();
-  const locale = useAppLocale();
-  const showDays = useTestDays();
-
-  /** Work is due by a day, and a test is on it. What's over says its day alone, which tells two alike apart. */
-  const sayDay = ({ dueOn, givenOn, kind, opensOn }: Given) => {
-    if (!dueOn || dueOn < today) {
-      return showPastDay({ day: dueOn ?? givenOn, locale, today });
-    }
-
-    return kind === "test"
-      ? showDays({ day: dueOn, opensOn, today })
-      : t({
-          description: "When work is due. {day} is a weekday or a date.",
-          message: "By {day}",
-          values: { day: showNearDay({ day: dueOn, locale, today }) },
-        });
-  };
+  const sayDay = useDayWords(today);
+  const waiting = work.filter(({ toCheck }) => toCheck > 0);
+  const others = work.filter(({ toCheck }) => toCheck === 0);
 
   return (
     <CoverShelf>
       <PictureCards>
         <FirstCards
-          cards={sortByNeed(work).map((given) => {
+          cards={[...waiting, ...others].map((given) => {
             const { id, kind, picture, title, toCheck } = given;
 
             return (
               <PictureCard
                 key={id}
-                mark={<InRing given={given} />}
+                mark={<HowMany given={given} />}
                 open={{ href: kind === "test" ? getTestPath(id) : getGivenPath(id) }}
                 picture={picture ?? getKindPicture(kind)}
                 state={isAllIn(given) ? "done" : "ready"}
@@ -129,6 +141,7 @@ export function ClassWorkList({ today, work }: Pick<ClassWork, "today" | "work">
               </PictureCard>
             );
           })}
+          most={waiting.length + MOST_OTHERS}
         />
       </PictureCards>
     </CoverShelf>

@@ -30,10 +30,15 @@ export function useDueDay() {
 function useLines(today: string) {
   const t = useExtracted();
   const dueDay = useDueDay();
-  const wrote = t("Your teacher wrote");
+
+  const checked = t({
+    description: "On a student's Today, under work of theirs that came back from their teacher.",
+    message: "Your teacher checked it",
+  });
 
   return {
-    due: (item: DayItem) => (item.hasWords ? wrote : dueDay({ item, today })),
+    checked,
+    due: (item: DayItem) => (item.hasWords ? checked : dueDay({ item, today })),
     test: (item: DayItem) => {
       if (item.isAgain) {
         return t({
@@ -49,7 +54,6 @@ function useLines(today: string) {
           })
         : dueDay({ item, today });
     },
-    wrote,
   };
 }
 
@@ -93,17 +97,12 @@ export function DayCards({
         ]
       : []),
     ...replies.map((item) => (
-      <ItemDoor item={item} key={item.key} languages={languages} picture="message">
-        {lines.wrote}
+      <ItemDoor item={item} key={item.key} languages={languages}>
+        {lines.checked}
       </ItemDoor>
     )),
     ...due.map((item) => (
-      <ItemDoor
-        item={item}
-        key={item.key}
-        languages={languages}
-        picture={item.hasWords ? "message" : undefined}
-      >
+      <ItemDoor item={item} key={item.key} languages={languages}>
         {lines.due(item)}
       </ItemDoor>
     )),

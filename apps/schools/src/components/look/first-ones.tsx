@@ -41,9 +41,15 @@ export function FirstCards({
 }
 
 /** The same for rows. */
-export function FirstRows({ rows }: { rows: readonly React.ReactNode[] }) {
+export function FirstRows({
+  most = MOST_ROWS,
+  rows,
+}: {
+  most?: number;
+  rows: readonly React.ReactNode[];
+}) {
   const sayMore = useMoreWords();
-  const { left, showAll, shown } = useFirst(rows, MOST_ROWS);
+  const { left, showAll, shown } = useFirst(rows, most);
 
   return (
     <>

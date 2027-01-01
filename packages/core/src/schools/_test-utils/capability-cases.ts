@@ -200,7 +200,7 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
       isAlert: true,
       kind: "allergy",
       personId,
-      words: "Peanuts. The pen is in the office",
+      words: "Peanuts. EpiPen in the office",
     }),
   },
   saveHomeAddress: { ...onPerson, input: ({ personId }) => ({ address: "12 Elm St", personId }) },

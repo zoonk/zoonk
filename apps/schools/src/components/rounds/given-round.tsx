@@ -10,9 +10,9 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { useTestDays } from "../tests/use-test-days";
 import { RoundClasses } from "./round-classes";
-import { useTookIt } from "./round-covers";
 import { GivenRoundMenu } from "./round-menu";
 import { RoundTestsSheet } from "./round-tests-sheet";
+import { useTookIt } from "./use-took-it";
 import { WrongKeys } from "./wrong-keys";
 
 type Progress = NonNullable<RoundPage["progress"]>;

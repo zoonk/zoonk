@@ -7,7 +7,7 @@ import { SCHOOL_LIBRARY_CACHE_TAG } from "../../cache/tags";
 import { type ReadsOf } from "../access/in-schools";
 import { readSharedLibrary } from "../access/shared-library";
 import { showCurriculumItem } from "../curricula/curriculum";
-import { STAGES, isOldEnough } from "../work/old-enough";
+import { STAGES, listStagesFor } from "../work/old-enough";
 import {
   type Credit,
   type LibraryItem,
@@ -356,7 +356,7 @@ export function pickPlan<Plan extends Pick<SharedPlan, "language" | "stage">>({
   const fits = plans.filter((plan) => plan.language === language);
 
   // Someone with no class, such as a principal looking around, sees whatever there is.
-  const stages = age === null ? STAGES : STAGES.filter((stage) => isOldEnough({ age, stage }));
+  const stages = age === null ? STAGES : listStagesFor(age);
 
   return stages.flatMap((stage) => fits.find((plan) => plan.stage === stage) ?? [])[0] ?? null;
 }

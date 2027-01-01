@@ -3,7 +3,7 @@
 import { type HandIn } from "@zoonk/core/schools/work/see-hand-in";
 import { useState } from "react";
 import { LevelBars } from "./level-bars";
-import { MarkedText } from "./marked-text";
+import { MarkedText, getTone } from "./marked-text";
 
 type Point = NonNullable<HandIn["reply"]>["points"][number];
 
@@ -21,17 +21,23 @@ function PointWords({ point: { criterion, level, reason } }: { point: Point }) {
   );
 }
 
-/** What a teacher made of a text, for the student who wrote it: what works first, beside their own words. */
-export function TextReply({ reply: { points, text } }: { reply: NonNullable<HandIn["reply"]> }) {
+/** What a teacher made of a text, for the student who wrote it: what works first, and then their own words. */
+export function TextReply({
+  prompt,
+  reply: { points, text },
+}: {
+  /** What was asked, over what they wrote. Left out where the page asks it again itself. */
+  prompt?: string;
+  reply: NonNullable<HandIn["reply"]>;
+}) {
   const [openId, setOpenId] = useState<string | null>(null);
 
   const marks = points.flatMap(({ criterion, id, level, span }) =>
-    span ? [{ id, label: criterion, level, span }] : [],
+    span ? [{ id, label: criterion, span, tone: getTone(level) }] : [],
   );
 
   return (
-    <div className="flex flex-col gap-6">
-      <MarkedText marks={marks} onOpen={setOpenId} openId={openId} text={text} />
+    <div className="flex flex-col gap-8">
       <ul className="max-w-column divide-y">
         {points.map((point) => (
           <li key={point.id}>
@@ -52,6 +58,16 @@ export function TextReply({ reply: { points, text } }: { reply: NonNullable<Hand
           </li>
         ))}
       </ul>
+      {(prompt || text) && (
+        <div className="flex flex-col gap-3">
+          {prompt && (
+            <p className="max-w-column text-base font-semibold text-pretty wrap-anywhere whitespace-pre-line">
+              {prompt}
+            </p>
+          )}
+          <MarkedText marks={marks} onOpen={setOpenId} openId={openId} text={text} />
+        </div>
+      )}
     </div>
   );
 }

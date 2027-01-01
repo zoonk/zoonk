@@ -108,7 +108,7 @@ function useTeachingPages({
       href: "/library/training",
       icon: GraduationCapIcon,
       id: "training",
-      label: t({ description: "Courses teachers take for themselves.", message: "For you" }),
+      label: t({ description: "Courses teachers take for themselves.", message: "Training" }),
       words: t({
         description:
           "[search-words] What teachers type to find courses they take for themselves, with a certificate that says their hours. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",

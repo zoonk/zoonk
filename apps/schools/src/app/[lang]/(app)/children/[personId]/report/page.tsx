@@ -36,6 +36,10 @@ async function Report({ child: { id, name, schoolId } }: Pick<OwnChild, "child">
   const counted = days.status === "ready" ? days.data.days : [];
   const isTaken = counted.some(({ state }) => state !== "ahead" && state !== "notTaken");
 
+  const missed = counted.flatMap(({ date, state }) =>
+    state === "away" || state === "late" ? [{ date, state }] : [],
+  );
+
   return (
     <PlaceChildPage
       action={report && <HearReport report={report} />}
@@ -49,15 +53,7 @@ async function Report({ child: { id, name, schoolId } }: Pick<OwnChild, "child">
       })}
     >
       <ChildReport
-        days={
-          isTaken && (
-            <DaysMissed
-              days={counted.flatMap(({ date, state }) =>
-                state === "away" || state === "late" ? [{ date, state }] : [],
-              )}
-            />
-          )
-        }
+        days={isTaken && <DaysMissed days={missed} />}
         name={name}
         notes={
           notes.status === "ready" &&
