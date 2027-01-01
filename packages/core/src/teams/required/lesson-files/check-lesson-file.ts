@@ -8,13 +8,10 @@ import { toNewScreenLesson } from "../../../content-fixes/handlers/lesson-screen
 import { LEGAL_PROMISES } from "../../../requirements/legal-promises";
 import { type Requirement } from "../../../requirements/requirement-contract";
 import { listCourseLanguages } from "../_utils/law-lessons";
-import { type FileLesson, type LessonFile, toScreenList } from "./lesson-file";
+import { type FileLesson, type LastQuestions, type LessonFile, toScreenList } from "./lesson-file";
 
-type FileScreen = FileLesson["screens"][number];
+type FileScreen = LastQuestions["screens"][number];
 
-const MIN_SCREENS = 6;
-const MAX_SCREENS = 12;
-const MIN_CHECKS = 2;
 const LAST_QUESTIONS = 10;
 
 /** With more right answers than this that are the longest, whoever only looks at length does well. */
@@ -22,9 +19,6 @@ const MOST_LONGEST = 4;
 
 const MAX_TEXT = 320;
 const MAX_OPTION = 90;
-
-/** Shorter ones, such as "Tell Dana", may say the same in two lessons. */
-const SAME_TEXT_FROM = 40;
 
 const PROMISES = [...LEGAL_PROMISES, /guarant/iu, /\bgarant/iu];
 
@@ -49,8 +43,8 @@ function isLongest(options: readonly Option[]): boolean {
   return options.every(({ isCorrect, text }) => isCorrect || text.length < right);
 }
 
-function serverProblems(lesson: FileLesson, language: string): string[] {
-  const parsed = setScreensSchema.safeParse({ ...toScreenList(lesson), version: 0 });
+function serverProblems(questions: LastQuestions, language: string): string[] {
+  const parsed = setScreensSchema.safeParse({ ...toScreenList(questions), version: 0 });
 
   if (!parsed.success) {
     return parsed.error.issues.map(({ message, path }) => `${path.join(".")}: ${message}`);
@@ -84,7 +78,7 @@ function serverProblems(lesson: FileLesson, language: string): string[] {
   return [...problems, ...companyScreenProblems({ lesson: empty, list, screens })];
 }
 
-function sizeProblems({ screens }: FileLesson): string[] {
+function sizeProblems({ screens }: LastQuestions): string[] {
   return screens.flatMap((screen, index) => {
     const place = `screens[${String(index)}]`;
 
@@ -116,16 +110,12 @@ function promiseProblems(words: unknown): string[] {
   });
 }
 
-function wordProblems({ ideas, screens }: FileLesson): string[] {
+function wordProblems({ ideas, screens }: LastQuestions): string[] {
   return promiseProblems({ ideas, screens: screens.map(({ content }) => content) });
 }
 
 function rightAnswerProblems(checks: readonly FileScreen[]): string[] {
   const options = checks.map((check) => optionsOf(check)).filter(({ length }) => length > 0);
-
-  if (options.length < MIN_CHECKS) {
-    return [];
-  }
 
   return [
     ...(options.every(([first]) => first?.isCorrect)
@@ -137,27 +127,21 @@ function rightAnswerProblems(checks: readonly FileScreen[]): string[] {
   ];
 }
 
-function lessonProblems(lesson: FileLesson, language: string): string[] {
-  const checks = lesson.screens.filter(({ kind }) => kind === "check");
-  const count = lesson.screens.length;
+function repeatProblems(screens: readonly FileScreen[]): string[] {
+  const asked = screens.flatMap(({ content }) => {
+    const { context = "", question } = content ?? {};
 
-  return [
-    ...(count < MIN_SCREENS || count > MAX_SCREENS
-      ? [`${String(count)} screens. A lesson has ${String(MIN_SCREENS)} to ${String(MAX_SCREENS)}.`]
-      : []),
-    ...(checks.length < MIN_CHECKS
-      ? [
-          `${String(checks.length)} checks. A lesson asks at least ${String(MIN_CHECKS)}: practice asks them again later.`,
-        ]
-      : []),
-    ...rightAnswerProblems(checks),
-    ...serverProblems(lesson, language),
-    ...sizeProblems(lesson),
-    ...wordProblems(lesson),
-  ];
+    return typeof context === "string" && typeof question === "string"
+      ? [`${context} ${question}`.trim()]
+      : [];
+  });
+
+  return [...Map.groupBy(asked, (text) => normalizeString(text)).values()].flatMap((same) =>
+    same.length > 1 ? [`the same question twice: ${String(same[0])}`] : [],
+  );
 }
 
-function lastQuestionProblems(questions: FileLesson, language: string): string[] {
+function lastQuestionProblems(questions: LastQuestions, language: string): string[] {
   const { screens } = questions;
   const longest = screens.filter((screen) => isLongest(optionsOf(screen))).length;
 
@@ -171,35 +155,26 @@ function lastQuestionProblems(questions: FileLesson, language: string): string[]
         ]
       : []),
     ...rightAnswerProblems(screens),
+    ...repeatProblems(screens),
     ...serverProblems(questions, language),
     ...sizeProblems(questions),
     ...wordProblems(questions),
   ];
 }
 
-type AnyLesson = LessonFile["lessons"][number];
-
 /** What people are taught on a drawing. Its tries and its questions ask, which isn't yet teaching. */
 const TEACHES = /^(?:cases|first|opening|uses)(?:\.|$)/u;
 
 /** The lines of the card a lesson teaches, and with `isAsking` the ones it only asks about too. */
-function coveredIn(lesson: AnyLesson, { isAsking }: { isAsking: boolean }): Set<string> {
-  if ("drawn" in lesson) {
-    const parts = Object.entries(lesson.covers).filter(([at]) => isAsking || TEACHES.test(at));
-    return new Set(parts.flatMap(([, ids]) => ids));
-  }
-
-  return covered(isAsking ? lesson.screens : lesson.screens.filter(({ kind }) => kind !== "check"));
-}
-
-function covered(screens: readonly FileScreen[]) {
-  return new Set(screens.flatMap(({ covers }) => covers ?? []));
+function coveredIn({ covers }: FileLesson, { isAsking }: { isAsking: boolean }): Set<string> {
+  const parts = Object.entries(covers).filter(([at]) => isAsking || TEACHES.test(at));
+  return new Set(parts.flatMap(([, ids]) => ids));
 }
 
 /** Whoever checks the law finds each line of it on a screen of the lesson the card says, and in a last question. */
 function coverProblems(file: LessonFile, card: Requirement): string[] {
   const taught = card.asks.filter(({ by }) => by === "lesson").map(({ id }) => id);
-  const asked = covered(file.questions.screens);
+  const asked = new Set(file.questions.screens.flatMap(({ covers }) => covers ?? []));
 
   const named = [
     ...file.lessons.flatMap((lesson) => [...coveredIn(lesson, { isAsking: true })]),
@@ -245,46 +220,6 @@ function placeProblems(file: LessonFile, card: Requirement): string[] {
   ];
 }
 
-type Said = { path: string; text: string };
-
-function repeated(said: readonly Said[], describe: (text: string) => string): string[] {
-  return [...Map.groupBy(said, ({ text }) => normalizeString(text)).values()].flatMap((same) => {
-    const paths = [...new Set(same.map(({ path }) => path))];
-    const [first] = same;
-    return first && same.length > 1 ? [`${paths.join(" and ")}: ${describe(first.text)}`] : [];
-  });
-}
-
-function repeatProblems(file: LessonFile): string[] {
-  const parts = [
-    ...file.lessons.flatMap((lesson) =>
-      "drawn" in lesson ? [] : [{ lesson, path: `lesson ${String(lesson.lesson)}` }],
-    ),
-    { lesson: file.questions, path: "questions" },
-  ];
-
-  const questions = parts.flatMap(({ lesson, path }) =>
-    lesson.screens.flatMap(({ content }) => {
-      const { context = "", question } = content ?? {};
-
-      return typeof context === "string" && typeof question === "string"
-        ? [{ path, text: `${context} ${question}`.trim() }]
-        : [];
-    }),
-  );
-
-  const texts = parts.flatMap(({ lesson, path }) =>
-    [...new Set(collectJsonStrings(lesson.screens.map(({ content }) => content)))]
-      .filter((text) => text.length >= SAME_TEXT_FROM)
-      .map((text) => ({ path, text })),
-  );
-
-  return [
-    ...repeated(questions, (text) => `the same question twice: ${text}`),
-    ...repeated(texts, (text) => `the same words in both: ${text}`),
-  ];
-}
-
 export function checkLessonFile(file: LessonFile, card: Requirement): string[] {
   const { language } = file;
 
@@ -296,12 +231,10 @@ export function checkLessonFile(file: LessonFile, card: Requirement): string[] {
     ...placeProblems(file, card),
     ...coverProblems(file, card),
     ...file.lessons.flatMap((lesson) =>
-      ("drawn" in lesson
-        ? promiseProblems(lesson.drawn.words)
-        : lessonProblems(lesson, language)
-      ).map((problem) => `lesson ${String(lesson.lesson)}: ${problem}`),
+      promiseProblems(lesson.drawn.words).map(
+        (problem) => `lesson ${String(lesson.lesson)}: ${problem}`,
+      ),
     ),
     ...lastQuestionProblems(file.questions, language).map((problem) => `questions: ${problem}`),
-    ...repeatProblems(file),
   ];
 }

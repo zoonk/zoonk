@@ -12,13 +12,13 @@ import { makeDrawingChange } from "../../../content-fixes/handlers/lesson-screen
 import { requirements } from "../../../requirements/requirements";
 import { ZOONK_TEAMS_SLUG } from "../../zoonk-company";
 import { keepOurTrainings } from "../keep-our-trainings";
-import { type DrawnFileLesson, type toScreenList } from "./lesson-file";
+import { type FileLesson, type toScreenList } from "./lesson-file";
 
 type PackedCourse = {
   card: string;
   language: string;
   lessons: readonly ({ identityKey: string } & (
-    | Pick<DrawnFileLesson, "drawn">
+    | Pick<FileLesson, "drawn">
     | ReturnType<typeof toScreenList>
   ))[];
 };
