@@ -1,7 +1,7 @@
 import SwiftUI
 import ZoonkSchoolsAPI
 
-extension FamilyQuestion: AskedOfFamily {}
+extension FamilyQuestion: @retroactive AskedOfFamily {}
 
 /// What a family is asked and answered on this visit, kept over the list its rows come and go in.
 @MainActor
