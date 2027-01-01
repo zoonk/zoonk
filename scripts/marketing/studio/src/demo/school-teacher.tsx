@@ -117,6 +117,7 @@ export function TeacherToday() {
                 isUnsent={false}
                 meeting={meeting}
                 nameClass={({ className }) => className}
+                onAdding={nothing}
                 onSaid={nothing}
                 school={null}
                 step="start"
