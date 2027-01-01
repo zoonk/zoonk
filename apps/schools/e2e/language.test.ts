@@ -47,22 +47,34 @@ test("a teacher alone moves four classes from Duolingo and finds every student",
 
   await page.getByRole("button", { name: "Continue" }).click();
 
-  await expect(page.getByText("Nobody gets a message.")).toBeVisible();
-  await expect(page.locator("main")).not.toContainText(/discardme|5352/u);
-  await expect(page.getByLabel("Language for 3rd Period Spanish")).toHaveValue("es");
-  await expect(page.getByLabel("The grade of 3rd Period Spanish")).toHaveValue("7");
-
-  // A made-up name and English in a school that teaches in English are the two things only a teacher knows.
+  // English in a school that teaches in English, and a made-up name, are what only a teacher knows: a page each.
   const add = page.getByRole("button", { name: "Add everyone" });
 
-  await expect(add).toBeDisabled();
+  await expect(page.getByRole("heading", { name: "What’s Sofia07’s name?" })).toBeVisible();
+  await expect(page.locator("main")).not.toContainText(/discardme|5352/u);
+  await expect(add).toHaveCount(0);
 
-  await page.getByLabel("What ESL 3 reads at home").selectOption({ label: "Portuguese" });
+  await page.getByRole("textbox", { name: "What’s Sofia07’s name?" }).fill("Sofia");
+  await page.getByRole("button", { name: "Continue" }).click();
 
-  await expect(page.getByText("ESL 3, line 3")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What does ESL 3 read at home?" })).toBeVisible();
 
-  await page.getByLabel("The full name on line 3").fill("Sofia");
+  await page.getByRole("button", { name: "Portuguese" }).click();
+
+  // What's left is a list to read, and a class opens where it's wrong.
+  await expect(page.getByRole("button", { name: /^ESL 3/u })).toContainText(
+    "Grade 7, English from Portuguese",
+  );
+
+  await expect(page.getByRole("main").getByRole("combobox")).toHaveCount(0);
+
+  await page.getByRole("button", { name: /^Group A/u }).click();
+  await page.getByLabel("The grade of Group A").selectOption("8");
+  await page.getByLabel("Language").selectOption({ label: "French" });
   await page.getByRole("button", { name: "Save" }).click();
+
+  await expect(page.getByRole("button", { name: /^Group A/u })).toContainText("Grade 8, French");
+
   await add.click();
 
   await expect(page.getByRole("heading", { name: "Your classes are here" })).toBeVisible();

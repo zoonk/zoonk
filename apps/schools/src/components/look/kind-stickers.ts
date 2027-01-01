@@ -44,6 +44,7 @@ export const KIND_STICKERS = {
   school: "school building",
   sick: "thermometer",
   somethingElse: "pencil",
+  spreadsheet: "computer",
   talk: "speech bubble",
   test: "exam paper",
   theirWork: "notebook",

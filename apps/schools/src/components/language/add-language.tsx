@@ -7,45 +7,13 @@ import { type seeLanguageChoice } from "@zoonk/core/schools/language/language-ch
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import { LanguageFlag, hasLanguageFlag } from "@zoonk/ui/components/language-flag";
 import { getLanguageNameInSentence } from "@zoonk/utils/languages";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { giveLanguageAction } from "./actions";
+import { LanguageDoors, isFirstLanguage, listFirstLanguages } from "./language-doors";
 import { type LanguageOptions } from "./language-options";
 import { type ReaderOptions, listReaders } from "./list-readers";
-
-const FIRST = ["es", "en", "fr", "de", "it", "pt"];
-
-function LanguageDoors({
-  children,
-  languages,
-  toHref,
-}: {
-  children?: React.ReactNode;
-  languages: readonly { code: string; name: string }[];
-  toHref: (code: string) => string;
-}) {
-  return (
-    <Doors>
-      {languages.map(({ code, name }) => {
-        const open = { href: toHref(code) };
-
-        return hasLanguageFlag(code) ? (
-          <Door
-            key={code}
-            art={<LanguageFlag className="w-[86cqw]" language={code} />}
-            open={open}
-            title={name}
-          />
-        ) : (
-          <Door key={code} kind="talk" open={open} title={name} />
-        );
-      })}
-      {children}
-    </Doors>
-  );
-}
 
 export function AddLanguage({
   choice: { mayLearn, readers, teaches },
@@ -86,7 +54,7 @@ export function AddLanguage({
       >
         <LanguageDoors
           languages={options}
-          toHref={(code) => `${path}?language=${chosen.code}&reads=${code}`}
+          toOpen={(code) => ({ href: `${path}?language=${chosen.code}&reads=${code}` })}
         />
       </PlaceChildPage>
     ) : (
@@ -100,9 +68,7 @@ export function AddLanguage({
 
   const all = language === "all";
 
-  const shown = all
-    ? languages
-    : FIRST.flatMap((code) => languages.filter((one) => one.code === code));
+  const shown = all ? languages : listFirstLanguages(languages);
 
   const title = t("What are they learning?");
 
@@ -110,7 +76,7 @@ export function AddLanguage({
 
   return (
     <PlaceChildPage back={back} title={all ? t("Another language") : title}>
-      <LanguageDoors languages={shown} toHref={(code) => `${path}?language=${code}`}>
+      <LanguageDoors languages={shown} toOpen={(code) => ({ href: `${path}?language=${code}` })}>
         {!all && (
           <Door
             kind="unknown"
@@ -155,7 +121,7 @@ function StartingPoint({
   return (
     <PlaceChildPage
       back={{
-        href: FIRST.includes(targetLanguage) ? path : `${path}?language=all`,
+        href: isFirstLanguage(targetLanguage) ? path : `${path}?language=all`,
         label: t("What are they learning?"),
       }}
       title={t("Have they learned {language} before?", { language })}

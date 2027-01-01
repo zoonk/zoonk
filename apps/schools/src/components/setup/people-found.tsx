@@ -20,8 +20,6 @@ import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted, useFormatter } from "next-intl";
 import { useTransition } from "react";
 import { getFirstQuestion } from "./first-question";
-import { RowDoubts } from "./row-doubts";
-import { SamePersonDoubts } from "./same-person-doubts";
 import { StepPage, type StepSchool } from "./step-page";
 import { useImportChange } from "./use-import-change";
 
@@ -129,7 +127,6 @@ export function PeopleFound({
   const onFailed = useChangeSaveFailed();
   const [answering, startAnswering] = useTransition();
   const { change, pending: isSaving } = useImportChange();
-  const { doubts } = seen;
 
   function answer(answers: Partial<ListAnswers>) {
     startAnswering(async () => {
@@ -152,7 +149,7 @@ export function PeopleFound({
 
   const question = getFirstQuestion({
     asking: { busy: answering, grades: seen.grades, languages, onAnswer: answer, school },
-    doubts,
+    doubts: seen.doubts,
   });
 
   if (question) {
@@ -164,7 +161,7 @@ export function PeopleFound({
       bar={
         <BottomBar>
           <BottomBarActions>
-            <EnterButton busy={isSaving || answering} disabled={answering} onClick={save}>
+            <EnterButton busy={isSaving || answering} onClick={save}>
               {t("Add everyone")}
             </EnterButton>
           </BottomBarActions>
@@ -176,14 +173,6 @@ export function PeopleFound({
     >
       <Counts counts={seen.counts} />
       <Classes classes={seen.classes} />
-      <fieldset
-        className="flex min-w-0 flex-col gap-5 empty:hidden"
-        disabled={answering}
-        aria-busy={answering}
-      >
-        <SamePersonDoubts doubts={doubts.samePerson} onAnswer={answer} />
-        <RowDoubts doubts={doubts.rows} onAnswer={answer} />
-      </fieldset>
       <LeftBehind alone={alone} {...seen} />
     </StepPage>
   );
