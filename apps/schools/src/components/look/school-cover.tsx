@@ -6,7 +6,6 @@ import {
   CoverBody,
   CoverLine,
   type CoverSubject,
-  CoverTag,
   CoverTitle,
 } from "@zoonk/learn/_components/cover";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -61,7 +60,6 @@ export function SchoolCover({
   isPageTitle = false,
   line,
   note,
-  tag,
   title,
   ...art
 }: Art & {
@@ -77,7 +75,6 @@ export function SchoolCover({
   line?: React.ReactNode;
   /** Small, under the buttons. */
   note?: React.ReactNode;
-  tag?: React.ReactNode;
   title: React.ReactNode;
 }) {
   const isAlarm = ground === "alarm";
@@ -88,7 +85,6 @@ export function SchoolCover({
         className={cn(isAlarm && "bg-warning")}
         subject={toSubject("art" in art ? { art: art.art } : { picture: art.picture }, ground)}
       />
-      {tag && <CoverTag className="z-10">{tag}</CoverTag>}
       <CoverBody>
         <CoverTitle
           aria-level={isPageTitle ? 1 : undefined}

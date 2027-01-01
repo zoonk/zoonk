@@ -99,7 +99,11 @@ export function GiveCover({
     },
   });
 
-  const how = sayHow(what);
+  const how = (
+    <LookFirst classId={classId} classSubjectId={classSubjectId} to={to} what={what}>
+      {sayHow(what)}
+    </LookFirst>
+  );
 
   return (
     <CoverShelf>
@@ -134,7 +138,6 @@ export function GiveCover({
           (what.kind === "readAloud" ? null : what.picture) ??
           getKindPicture(what.kind === "practice" ? "practice" : what.kind)
         }
-        tag={<LookFirst to={to} classId={classId} classSubjectId={classSubjectId} what={what} />}
         title={isNamed ? how : what.title}
       />
     </CoverShelf>
