@@ -21,6 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return getPublicPageMetadata({
     description: course.line ?? undefined,
+    hasText: true,
     path: `/courses/${course.slug}`,
     paths: Object.fromEntries(versions.map(({ language, slug }) => [language, `/courses/${slug}`])),
     shared: { course: course.slug },

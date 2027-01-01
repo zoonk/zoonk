@@ -1,0 +1,108 @@
+import "server-only";
+import { z } from "zod";
+import { formatUntrustedInput } from "../../evaluate/untrusted-input";
+import { type AiGenerationContext } from "../../provenance/ai-generation-event";
+import { type Reasoning, taskServiceTier } from "../../provider-options";
+import { runObjectTask } from "../_utils/run-object-task";
+import { fillDraftPrompt, tidyHeading, tidyLine } from "./drafted-lesson";
+import promptTemplate from "./suggest-company-lessons.prompt.md";
+
+/** The team's writer runs on the same one: it sorts a company's pages and never brings in its own. */
+const defaultModel = "openai/gpt-6.1-terra";
+const defaultReasoning: Reasoning = "low";
+const fallbackModels = [{ model: "anthropic/claude-sonnet-5.6", reasoning: "low" }] as const;
+
+const lessonSchema = z.object({
+  from: z.string(),
+  page: z.int(),
+  title: z.string(),
+  to: z.string(),
+});
+
+const schema = z.object({
+  chapters: z.array(z.object({ lessons: z.array(lessonSchema), title: z.string() })),
+  leftOut: z.array(z.object({ page: z.int(), why: z.string() })),
+  line: z.string(),
+  title: z.string(),
+});
+
+export type SuggestedCourse = z.infer<typeof schema>;
+
+export type SuggestCompanyLessonsParams = {
+  company: string;
+  /** What the company's own page says of the course its pages are from. */
+  index: string;
+  language: string;
+  /** Each page by its number, with what it holds and its headings. */
+  pages: string;
+  product: string;
+  task: string;
+  analytics?: AiGenerationContext;
+  /** Throws for a course with nothing in it, so nobody is billed for it. */
+  assertUsable?: (course: SuggestedCourse) => void;
+  model?: string;
+  reasoning?: Reasoning;
+  useFallback?: boolean;
+};
+
+function tidyCourse({ chapters, leftOut, line, title }: SuggestedCourse): SuggestedCourse {
+  return {
+    chapters: chapters.map((chapter) => ({
+      lessons: chapter.lessons.map((lesson) => ({ ...lesson, title: tidyHeading(lesson.title) })),
+      title: tidyHeading(chapter.title),
+    })),
+    leftOut: leftOut.map(({ page, why }) => ({ page, why: tidyLine(why) })),
+    line: tidyLine(line),
+    title: tidyHeading(title),
+  };
+}
+
+export async function suggestCompanyLessons({
+  analytics,
+  assertUsable,
+  company,
+  index,
+  language,
+  model = defaultModel,
+  pages,
+  product,
+  reasoning = defaultReasoning,
+  task,
+  useFallback = true,
+}: SuggestCompanyLessonsParams) {
+  const systemPrompt = fillDraftPrompt({
+    language,
+    template: promptTemplate,
+    variants: { index: index !== "", task: task !== "" },
+  });
+
+  const userPrompt = formatUntrustedInput({
+    COMPANY: company,
+    PRODUCT: product,
+    ...(task && { GOAL: task }),
+    ...(index && { INDEX: index }),
+    PAGES: pages,
+  });
+
+  const { provenance, result } = await runObjectTask({
+    analytics,
+    assertUsable: (answer) => assertUsable?.(tidyCourse(answer)),
+    fallbackModels,
+    model,
+    reasoning,
+    schema,
+    serviceTier: taskServiceTier("suggest-company-lessons"),
+    systemPrompt,
+    task: "suggest-company-lessons",
+    useFallback,
+    userPrompt,
+  });
+
+  return {
+    data: tidyCourse(result.output),
+    provenance,
+    systemPrompt,
+    usage: result.usage,
+    userPrompt,
+  };
+}

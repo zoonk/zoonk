@@ -3,7 +3,11 @@ import { type PageRead, readDocumentPage } from "./_utils/document-page";
 import { listSitePages } from "./list-site-pages";
 import { readSite } from "./read-site";
 
-vi.mock("./_utils/document-page", () => ({ readDocumentPage: vi.fn() }));
+vi.mock("./_utils/document-page", () => ({
+  hasOwnMarkdown: vi.fn(async () => false),
+  readDocumentPage: vi.fn(),
+}));
+
 vi.mock("./list-site-pages", () => ({ listSitePages: vi.fn() }));
 
 const BASE = "https://halden.example/help";

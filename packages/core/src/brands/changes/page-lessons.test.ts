@@ -9,7 +9,11 @@ import {
   signInWithPasskey,
 } from "../../_test-utils/brand-member";
 import { logInCommandLine, sendNoToken } from "../../_test-utils/brand-tool";
-import { HOW_TO_EXAMPLE, WHY_EXAMPLE } from "../../content-fixes/handlers/page-course-example";
+import {
+  CODE_EXAMPLE,
+  HOW_TO_EXAMPLE,
+  WHY_EXAMPLE,
+} from "../../content-fixes/handlers/page-course-example";
 import { attachShots } from "../attachments/_test-utils/attachment-files";
 import { listCompanyCourses } from "../lessons/company-courses";
 import { getIconLine } from "../lessons/cover-icon";
@@ -97,8 +101,8 @@ function findCourse({ organizationId }: Company, title: string) {
 }
 
 describe("a lesson for a company's page", () => {
-  it.each<Example>([HOW_TO_EXAMPLE, WHY_EXAMPLE])(
-    "is on the page as its guide's example says, before any plan: $kind",
+  it.each<Example>([HOW_TO_EXAMPLE, WHY_EXAMPLE, CODE_EXAMPLE])(
+    "is on the page as its guide's example says, before any plan: $title",
     async (example) => {
       const theirs = await company();
       const batchId = await proposed(theirs, await lessonOf(theirs, example));
@@ -358,5 +362,133 @@ describe("a lesson for a company's page", () => {
     await expect(refusalOf([shown, check, ...rest])).resolves.toContain("never tests anyone");
     await expect(refusalOf([shown, drawn, ...rest])).resolves.toContain("our AI can't draw");
     await expect(refusalOf()).resolves.toContain("screens");
+  });
+});
+
+async function screensOf(theirs: Company): Promise<object[]> {
+  const { create } = await lessonOf(theirs, HOW_TO_EXAMPLE);
+  return create.lessons[0]?.screens ?? [];
+}
+
+describe("a course for a company's page", () => {
+  it("takes in a lesson the page has, and is there whole once someone approves it", async () => {
+    const theirs = await company();
+    const { organizationId, productId } = theirs;
+    await approve(theirs, await proposed(theirs, await lessonOf(theirs, HOW_TO_EXAMPLE)));
+    const alone = await findCourse(theirs, HOW_TO_EXAMPLE.title);
+    const had = alone.homeChapters[0]?.homeLessons[0]?.id;
+    await subscriptionFixture({ plan: "brand", referenceId: organizationId });
+
+    const course = {
+      create: {
+        chapters: [
+          {
+            lessons: [{ id: had }, { screens: await screensOf(theirs), title: "Copy one" }],
+            title: "Send",
+          },
+          {
+            lessons: [{ screens: await screensOf(theirs), title: "Remind them" }],
+            title: "Wait less",
+          },
+        ],
+        kind: "howTo",
+        language: "en",
+        line: "Every invoice paid on time",
+        productId,
+        title: "Get paid on time",
+      },
+      model: "Course",
+    };
+
+    const batchId = await proposed(theirs, course);
+
+    await expect(approve(theirs, batchId)).resolves.toMatchObject({
+      fixes: [{ status: "applied" }],
+    });
+
+    await expect(listCompanyCourses({ language: "en", organizationId })).resolves.toMatchObject([
+      { title: HOW_TO_EXAMPLE.title },
+      {
+        chapters: [
+          { lessons: [{ id: had }, { title: "Copy one" }], title: "Send" },
+          { lessons: [{ title: "Remind them" }], title: "Wait less" },
+        ],
+        line: "Every invoice paid on time",
+        title: "Get paid on time",
+      },
+    ]);
+
+    const again = {
+      ...course,
+      create: { ...course.create, originalId: undefined, title: "Twice" },
+    };
+
+    const [first] = again.create.chapters;
+
+    await expect(
+      propose(theirs, {
+        ...again,
+        create: { ...again.create, chapters: [{ ...first, lessons: [{ id: had }, { id: had }] }] },
+      }),
+    ).resolves.toMatchObject({ status: "invalid" });
+  });
+
+  it("waits off the page while a lesson has no screens, and goes there only once each has", async () => {
+    const theirs = await company();
+    const { organizationId, productId } = theirs;
+    await subscriptionFixture({ plan: "brand", referenceId: organizationId });
+
+    await approve(
+      theirs,
+      await proposed(theirs, {
+        create: {
+          chapters: [
+            {
+              lessons: [
+                { screens: await screensOf(theirs), title: "Send it" },
+                { title: "Remind them" },
+              ],
+              title: "Get paid",
+            },
+          ],
+          kind: "howTo",
+          language: "en",
+          productId,
+          title: "Get paid on time",
+        },
+        model: "Course",
+      }),
+    );
+
+    const show = () => listCompanyCourses({ language: "en", organizationId });
+
+    await expect(show()).resolves.toStrictEqual([]);
+
+    const { homeChapters, id } = await findCourse(theirs, "Get paid on time");
+    const publish = { id, model: "AcademyCourse", publish: true };
+
+    await expect(propose(theirs, publish)).resolves.toMatchObject({
+      message: expect.stringContaining("Remind them"),
+      status: "invalid",
+    });
+
+    const waiting = homeChapters
+      .flatMap(({ homeLessons }) => homeLessons)
+      .find(({ title }) => title === "Remind them");
+
+    await approve(
+      theirs,
+      await proposed(theirs, {
+        id: waiting?.id,
+        model: "Lesson",
+        setScreens: { screens: await screensOf(theirs), version: 0 },
+      }),
+    );
+
+    await expect(show()).resolves.toStrictEqual([]);
+
+    await approve(theirs, await proposed(theirs, publish));
+
+    await expect(show()).resolves.toMatchObject([{ title: "Get paid on time" }]);
   });
 });

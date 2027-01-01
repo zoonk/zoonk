@@ -3,12 +3,14 @@
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { safeAsync } from "@zoonk/utils/error";
 import { useEffect, useState } from "react";
+import { type LessonWords } from "./read-lesson-words";
 
-const NONE: ReadonlyMap<string, string> = new Map();
+const NONE: LessonWords = new Map();
 
 /**
  * What a page's lessons say, for someone searching. A long page's words are many times its titles,
- * so they're asked for once somebody wants them, and titles find what they can until they're here.
+ * so they're asked for once somebody wants them, and titles find what they can until they're here:
+ * `isRead` says nothing more is coming.
  */
 export function useLessonWords({
   brandSlug,
@@ -16,9 +18,9 @@ export function useLessonWords({
 }: {
   brandSlug: string | null;
   isWanted: boolean;
-}): ReadonlyMap<string, string> {
+}): { isRead: boolean; words: LessonWords } {
   const language = useAppLocale();
-  const [words, setWords] = useState(NONE);
+  const [words, setWords] = useState<LessonWords | null>(null);
 
   useEffect(() => {
     const leaving = new AbortController();
@@ -29,8 +31,8 @@ export function useLessonWords({
         return readLessonWords({ brandSlug: slug, language });
       });
 
-      if (data && !leaving.signal.aborted) {
-        setWords(data);
+      if (!leaving.signal.aborted) {
+        setWords(data ?? NONE);
       }
     };
 
@@ -41,5 +43,5 @@ export function useLessonWords({
     return () => leaving.abort();
   }, [brandSlug, isWanted, language]);
 
-  return words;
+  return { isRead: words !== null || brandSlug === null, words: words ?? NONE };
 }

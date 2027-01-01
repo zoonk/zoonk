@@ -14,10 +14,12 @@ export function useShowOnPage() {
 
   function setShown({
     id,
+    message,
     onStart,
     shown,
   }: {
     id: string;
+    message?: string;
     /** Draws the change before the server answers. */
     onStart?: () => void;
     shown: boolean;
@@ -29,7 +31,7 @@ export function useShowOnPage() {
     };
 
     publish({
-      message: shown ? t("It’s on your page") : t("It’s off your page"),
+      message: message ?? (shown ? t("It’s on your page") : t("It’s off your page")),
       onStart,
       save: (keyOf) => publishChangeAction(change, keyOf(change)),
     });

@@ -15,6 +15,8 @@ import { PlayerReadScene } from "../../components/player-read-scene";
 import { LessonStepPicture, useHasStepPicture } from "../_components/lesson-pictures";
 import { LessonStepHeading, useTermHighlighter } from "../_components/lesson-step-text";
 import { CornerIcon, MarkedText, hasExampleFrame } from "../_components/marked-text";
+import { getShownSize } from "../_components/product-picture";
+import { ProductPlace } from "../_components/product-place";
 import { WaysCompared } from "../_components/ways-compared";
 import { ProductAction } from "../controls/product-action";
 import { DrawnExplanationView } from "../drawn/drawn-explanation";
@@ -35,11 +37,13 @@ export function ExplanationStepView({ step }: LessonStepViewProps<StepOf<"explan
 }
 
 function ExplanationWords({
+  isBeside,
   step: { content, marks },
   words,
 }: {
+  isBeside: boolean;
   step: StepOf<"explanation">;
-  /** Its text without the code and tables it ends in, where those stand beside it. */
+  /** Its text up to its code and tables, where those stand beside it. */
   words: string | undefined;
 }) {
   const { isPageLesson } = useLessonPlayerConfig();
@@ -68,6 +72,7 @@ function ExplanationWords({
           LESSON_BODY_CLASS,
           // A phone's screenshot is narrower than a computer's column, so its line stands under it.
           isPageLesson && !words && "sm:text-center",
+          isBeside && "lg:pointer-fine:text-start",
           !isPageLesson && highlighter,
         )}
         marks={marks}
@@ -77,9 +82,33 @@ function ExplanationWords({
   );
 }
 
-/** At a desk someone reads what to do on one side and copies it from the other. */
-const WORDS_BESIDE_CODE =
-  "lg:pointer-fine:grid lg:pointer-fine:max-w-[calc(--spacing(90)+--spacing(12)+56rem)] lg:pointer-fine:grid-cols-[minmax(0,2fr)_minmax(0,5fr)] lg:pointer-fine:gap-12";
+/**
+ * At a desk someone reads what to do on one side and copies it, or finds it on the product's own
+ * screen, on the other. Why it's so and a link stay
+ * under the words.
+ */
+const WORDS_BESIDE =
+  "lg:pointer-fine:grid lg:pointer-fine:max-w-[calc(--spacing(90)+--spacing(12)+56rem)] lg:pointer-fine:grid-cols-[minmax(0,2fr)_minmax(0,5fr)] lg:pointer-fine:grid-rows-[auto_auto_1fr] lg:pointer-fine:gap-x-12";
+
+const BESIDE_WORDS = "lg:pointer-fine:order-none lg:pointer-fine:row-span-3";
+
+/** A phone's screen leaves a computer's column room to spare; a computer's own needs all of it. */
+function isWidePicture({ content, image }: StepOf<"explanation">): boolean {
+  if (!image) {
+    return false;
+  }
+
+  const { height, width } = getShownSize({ frame: content.frame, image });
+  return width > height;
+}
+
+/** Its code or tables, where its words stand beside them, and whether they do. */
+function useBeside(step: StepOf<"explanation">) {
+  const { isPageLesson } = useLessonPlayerConfig();
+  const split = isPageLesson ? splitAtFigures(step.content.text) : null;
+  const isWide = Boolean(step.content.place) || isWidePicture(step);
+  return { isBeside: split !== null || (isPageLesson && isWide), split };
+}
 
 function WrittenExplanation({ step }: { step: StepOf<"explanation"> }) {
   const { content, marks } = step;
@@ -91,26 +120,32 @@ function WrittenExplanation({ step }: { step: StepOf<"explanation"> }) {
   const idea = content.title ? `${content.title}\n\n${content.text}` : content.text;
   const applied = use(AppliedFigures).find((item) => item.stepId === step.id);
   const explored = !applied && content.explore ? content.explore : null;
-  const split = isPageLesson ? splitAtFigures(content.text) : null;
+  const { isBeside, split } = useBeside(step);
 
   return (
-    <PlayerReadScene className={cn("gap-5 sm:gap-6", split && WORDS_BESIDE_CODE)}>
+    <PlayerReadScene
+      className={cn("gap-5 sm:gap-6", isBeside && WORDS_BESIDE)}
+      data-beside={isBeside || undefined}
+    >
       <QuestionPages
-        fillsPage={hasPicture || [applied, content.visual, explored, split].some(Boolean)}
+        fillsPage={
+          hasPicture || [applied, content.place, content.visual, explored, split].some(Boolean)
+        }
         support={
           <div className="flow-root w-full" data-slot="lesson-text">
             {cornerIcon && <CornerIcon className="-me-2 -mt-1 mb-2" icon={cornerIcon} />}
-            <ExplanationWords step={step} words={split?.words} />
+            <ExplanationWords isBeside={isBeside} step={step} words={split?.words} />
           </div>
         }
       >
         {split && (
           <RichTextBlocks
             canCopy
-            className={cn(LESSON_BODY_CLASS, "w-full")}
+            className={cn(LESSON_BODY_CLASS, "w-full", BESIDE_WORDS)}
             text={split.figures}
           />
         )}
+        {split?.after && <RichTextBlocks className={LESSON_BODY_CLASS} text={split.after} />}
         {applied ? (
           <div className="order-first">
             <span hidden id={ideaId}>
@@ -123,7 +158,7 @@ function WrittenExplanation({ step }: { step: StepOf<"explanation"> }) {
         ) : (
           <>
             <LessonStepPicture
-              className={explored ? undefined : "order-first"}
+              className={cn(!explored && "order-first", isBeside && BESIDE_WORDS)}
               hero
               priority
               step={step}
@@ -138,6 +173,11 @@ function WrittenExplanation({ step }: { step: StepOf<"explanation"> }) {
             </span>
             <ActivityExplore content={explored} labelId={ideaId} score={step.score} />
           </>
+        )}
+        {content.place && (
+          <div className={cn("order-first w-full", BESIDE_WORDS)}>
+            <ProductPlace canCopy place={content.place} />
+          </div>
         )}
         {content.compare && <WaysCompared compare={content.compare} />}
         <ProductAction step={step} />

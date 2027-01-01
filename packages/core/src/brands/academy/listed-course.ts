@@ -1,6 +1,6 @@
 import { type Filter } from "@zoonk/db";
 
-/** A translation stands where its original does, and leaves with it. */
+/** A translation stands where its original does and leaves with it, once it's published too. */
 function standing(hiddenAt: { isNotNull: true } | { isNull: true }) {
   const kept = { archivedAt: { isNull: true } } as const;
 
@@ -15,6 +15,7 @@ function standing(hiddenAt: { isNotNull: true } | { isNull: true }) {
   return {
     OR: [{ originalId: { isNull: true }, ...place }, { original: place }],
     course: kept,
+    position: { isNotNull: true },
   } satisfies Filter<"academyCourses">;
 }
 

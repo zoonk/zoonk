@@ -32,19 +32,22 @@ const seededSteps = courses.flatMap((course) =>
     ),
 );
 
-const companySteps = COMPANY_COURSES.flatMap(({ key, lessons }) =>
-  lessons.flatMap(({ screens }) =>
-    screens.flatMap(({ alt, content, kind = "explanation" as const }, position) =>
-      SEED_LANGUAGES.map((language) => ({
-        content: {
-          ...localizeObject(content, language),
-          ...(alt && { image: { alt: alt.in(language), prompt: alt.in(language) } }),
-        },
-        kind,
-        name: `${key} screen ${String(position)} (${language})`,
-      })),
+const companySteps = COMPANY_COURSES.flatMap(({ chapters, key }) =>
+  chapters
+    .flatMap(({ lessons }) => lessons)
+    .flatMap((lesson) => ("screens" in lesson ? [lesson] : []))
+    .flatMap(({ screens }) =>
+      screens.flatMap(({ alt, content, kind = "explanation" as const }, position) =>
+        SEED_LANGUAGES.map((language) => ({
+          content: {
+            ...localizeObject(content, language),
+            ...(alt && { image: { alt: alt.in(language), prompt: alt.in(language) } }),
+          },
+          kind,
+          name: `${key} screen ${String(position)} (${language})`,
+        })),
+      ),
     ),
-  ),
 );
 
 describe("seeded lesson steps", () => {

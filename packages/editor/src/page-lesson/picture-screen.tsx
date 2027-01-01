@@ -5,19 +5,30 @@ import { type PictureArea } from "@zoonk/core/library/steps/contract/product-scr
 import { Button } from "@zoonk/ui/components/button";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { showErrorToast } from "@zoonk/ui/components/toast";
-import { CheckIcon, CropIcon, SquareDashedMousePointerIcon, XIcon } from "lucide-react";
+import {
+  CheckIcon,
+  CropIcon,
+  PointerIcon,
+  SquareDashedMousePointerIcon,
+  XIcon,
+} from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { WHOLE, areaAround, isTooSmall, ringWithin, toFrame } from "./areas";
 import { PicturePlace } from "./pick-picture";
 import { PictureCanvas } from "./picture-canvas";
 import { PictureProblemNote } from "./picture-problem";
+import { PlaceField } from "./place-field";
+import { type Theirs } from "./their-words";
 import { type ClipCrop } from "./use-lesson-files";
 import { type LessonPictures } from "./use-pictures";
+import { type Tell } from "./use-problems";
 
 const MIDDLE_RING = { height: 0.08, width: 0.3 };
 
-type Change = Partial<Pick<ScreenOf<"picture">, "frame" | "ring">>;
+type Change = Partial<Pick<ScreenOf<"picture">, "frame" | "place" | "ring">>;
+
+const NEW_PLACE = { kind: "press", label: "", path: "", value: "" } as const;
 
 function Tools({
   framing,
@@ -112,33 +123,60 @@ export function PictureScreen({
   onCropClip,
   onFiles,
   pictures,
-  problem,
   rings,
   screen,
   teaches,
+  tell,
+  theirsAt,
 }: {
   onChange: (change: Change) => void;
   onCropClip: (crop: ClipCrop) => Promise<boolean>;
   onFiles: (files: File[]) => void;
   pictures: LessonPictures;
-  problem?: string;
   rings: boolean;
   screen: ScreenOf<"picture">;
   teaches: boolean;
+  tell: Tell;
+  theirsAt: (field: string) => Theirs;
 }) {
   const t = useExtracted();
   const [framing, setFraming] = useState<PictureArea | null>(null);
   const { isSending, picture, problem: refused } = pictures.at(screen.id, screen.pictureId);
+  const problem = tell("picture");
 
   if (!picture) {
     return (
       <div className="flex flex-col gap-3">
-        {isSending ? (
+        {isSending && (
           <div className="bg-muted/40 flex min-h-52 items-center justify-center rounded-xl border">
             <Spinner aria-hidden="true" />
           </div>
-        ) : (
-          <PicturePlace onFiles={onFiles} title={t("Add a photo, screenshot or clip")} />
+        )}
+        {!isSending && screen.place && (
+          <PlaceField
+            onChange={(place) => onChange({ place })}
+            onFiles={onFiles}
+            place={screen.place}
+            tell={tell}
+            theirsAt={theirsAt}
+          />
+        )}
+        {!isSending && !screen.place && (
+          <>
+            <PicturePlace onFiles={onFiles} title={t("Add a photo, screenshot or clip")} />
+            <Button
+              className="self-center"
+              onClick={() => onChange({ place: NEW_PLACE })}
+              variant="ghost"
+            >
+              <PointerIcon aria-hidden="true" data-icon="inline-start" />
+              {t({
+                description:
+                  "Under the place for a screenshot in a lesson. Draws the button or the field people look for, from its name.",
+                message: "No picture? Draw it from its name",
+              })}
+            </Button>
+          </>
         )}
         {refused && (
           <PictureProblemNote onAgain={() => pictures.sendAgain(screen.id)} problem={refused} />

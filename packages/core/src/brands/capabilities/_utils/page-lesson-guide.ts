@@ -1,10 +1,30 @@
 import { type AcademyCourseKind } from "@zoonk/db/enums";
-import { HOW_TO_EXAMPLE, WHY_EXAMPLE } from "../../../content-fixes/handlers/page-course-example";
+import {
+  CODE_EXAMPLE,
+  HOW_TO_EXAMPLE,
+  WHY_EXAMPLE,
+} from "../../../content-fixes/handlers/page-course-example";
 import { MAX_COMPANY_SCREENS } from "../../lessons/contract";
 import { COVER_ICONS } from "../../lessons/cover-icons";
 import { PAGE_LESSON_LIMITS } from "../../lessons/page-lesson-limits";
 
-const { buttonWords, line, minScreens, optionWords, title } = PAGE_LESSON_LIMITS;
+const {
+  buttonWords,
+  cases,
+  codeLines,
+  fixes,
+  groups,
+  guesses,
+  line,
+  minCases,
+  minGroups,
+  minScreens,
+  optionWords,
+  tableColumns,
+  tableRows,
+  title,
+  why,
+} = PAGE_LESSON_LIMITS;
 
 const CAPTURE = `## Take the pictures yourself, in the real product
 
@@ -13,12 +33,24 @@ const CAPTURE = `## Take the pictures yourself, in the real product
 - **One story:** the same person, the same example, from the first picture to the last.
 - **The same size every time.** For a website or an app: a phone-sized window, 390 wide and about 700 tall, at 3x (in Playwright: viewport 390 x 700, deviceScaleFactor 3). If a screen has an empty middle, make the window shorter, so its words stay large.
 - **A thing you can touch:** a photo from where your eyes are, in good light, close enough to see the part and the hand on it. For a movement, a silent clip of up to 10 seconds.
-- **Never draw, mock up or retouch a picture.** If you can't open the product, ask the person for the pictures and say what each has to show.
+- **Never draw, mock up or retouch a picture.** If you can't open the product, ask the person for the pictures and say what each has to show. For a step nobody can take one of, send place instead, below.
 
 Attach each one and keep the id that answers:
 - With a terminal: \`npx zoonk brand upload shot.png\`. A clip needs one of its frames: \`npx zoonk brand upload fold.mp4 --still fold.png\`.
 - A picture that's in this chat, or at an https address: attach_picture.
 - Otherwise ask_for_pictures gives a link for the person to add them, and the ids to use.`;
+
+const BUTTON = `content.action: { label, url } is a button of up to ${String(buttonWords)} characters, such as "Send an invoice". On the last screen it opens where someone does exactly this, with what they need already filled in when the product allows it. On another screen it opens the exact place that screen is about. Leave it out where there's nowhere real to go.`;
+
+const DECIDE = `## Let them decide, only where most people get it wrong
+
+${String(guesses)} guesses in a lesson at most, each right before the screen that shows its answer. Nobody is scored. A guess with an answer that's easy to see coming goes.
+
+- In words: { "kind": "hook", content: { "variant": "guess", question, options: [{ text, isCorrect }, ...], reveal } }, with two to four options of up to ${String(optionWords)} characters, one right.
+- "Which is right?": the same, with two pictures you took, one right and one with the mistake people really make: each option has picture: { attachment: id, alt }.
+- Or, instead of any guess, one sort, where the result is a judgment and your own material says where each case goes: { "kind": "activity", content: { "template": "categorize", prompt, fields: { groups: [{ id, label, rule }], items: [{ id, groupId, text, why }] }, check: { "kind": "interaction", explanation } } }. ${String(minGroups)} or ${String(groups)} groups, whose rule repeats the label, and ${String(minCases)} to ${String(cases)} cases, each with why it goes there. explanation is the one line they read after.
+
+There are no other questions: no quiz, no test, no summary.`;
 
 const SCREENS = `## Write the screens
 
@@ -28,8 +60,11 @@ Each is { "kind": "explanation", attachment: { id, alt }, content: { text, frame
 - alt: what the picture shows, for someone who can't see it.
 - frame: the part of the picture to show: { x, y, width, height }, as shares of the whole picture from its top left corner. Keep only what the line is about, and cut out empty space, the product's own top bar and its main button at the bottom, unless the step is about them: on a phone that button sits right over the lesson's own, and people press the wrong one. What you leave out is cut off for good, so nobody can find it. Each picture gets its own: a list with two rows needs less than one with six. A clip has no frame: crop the file before you send it.
 - ring: the same four numbers, around **the one thing to press**. Take the element's own box with 8 pixels of room on every side, so the ring goes around it and never over it, divided by the window's width and height, **after the screen has stopped moving, right before you save the picture**. Then draw the ring on your picture and look: one that sits beside the button sends people to the wrong place, and check_changes can't see it. The next picture has to be what that press opened. Never ring something nobody presses: bold is enough.
+- place, for a step nobody can take a picture of, in place of attachment: { kind, label, path, value }. We draw the one thing people look for there from its own names, as the product writes them. kind is press (a button), turnOn (a setting), choose (an option of one), type (something in a field), open (a page, a menu, a file or an address), keys or see (words that come up). label is its name. value is what they choose or type, only for those two. path is where it is, from the outside in: ["Settings", "Billing"]. A real picture is always better.
 - The first screen shows the finished result.
-- The last screen shows the product too, with content.action: { label, url }: a button of up to ${String(buttonWords)} characters, in words such as "Send an invoice", to the address where someone does exactly this, with what they need already filled in when the product allows it.`;
+- The last screen shows the product too.
+
+${BUTTON}`;
 
 const COVER = `## Pick its cover
 
@@ -61,13 +96,13 @@ const HOW_TO_GUIDE = `# Make a how-to lesson
 
 For someone who has the product and wants one thing done. They play it on a phone, one picture at a time, in about a minute. Its title is what they'll have done, as they'd say it, up to ${String(title)} characters: "Send an invoice".
 
-**Leave out what the product's own buttons already say, and keep the steps nobody would guess:** where something is, what to choose, what to do when stuck, what comes out. People close a lesson that spends a screen on "press Continue". Four to six screens; ${String(minScreens)} to ${String(MAX_COMPANY_SCREENS)} are allowed. Every one has a real picture.
+**Leave out what the product's own buttons already say, and keep the steps nobody would guess:** where something is, what to choose, what to do when stuck, what comes out. People close a lesson that spends a screen on "press Continue". Four to six screens; ${String(minScreens)} to ${String(MAX_COMPANY_SCREENS)} are allowed. Every one shows the product. When the product is code, read guide: code instead.
 
 ${CAPTURE}
 
 ${SCREENS}
 
-One screen may ask "Which is right?" where people really get it wrong: { "kind": "hook", content: { "variant": "guess", question, options: [{ text, isCorrect, picture: { attachment: id, alt } }, ...], reveal } }, with two pictures you took, one right and one with the mistake. There are no other questions: no quiz, no test, no summary.
+${DECIDE}
 
 ${COVER}
 
@@ -79,9 +114,9 @@ const WHY_GUIDE = `# Make a why lesson
 
 For someone who doesn't have the product yet. It sells by being useful even to people who never buy: a problem they know, why it's hard, what's different with this product, and what life is like with it. They play it on a phone in about two minutes. Its title is the problem in their own words, up to ${String(title)} characters: "You read it. A week later, it's gone".
 
-About eight screens; ${String(minScreens)} to ${String(MAX_COMPANY_SCREENS)} are allowed. At most three show no real picture, and those are these three:
+About eight screens; ${String(minScreens)} to ${String(MAX_COMPANY_SCREENS)} are allowed. Besides real pictures, it can have:
 
-1. **A guess, only as the first screen:** { "kind": "hook", content: { "variant": "guess", question, options: [{ text, isCorrect }], reveal } }. Ask about the problem, never about the product, with an answer that surprises people who live with it. Options up to ${String(optionWords)} characters. If the answer is easy to see coming, leave the guess out and open with a picture.
+1. **A guess to open with.** Ask about the problem, never about the product, with an answer that surprises people who live with it.
 2. **Bars:** an explanation with text and visual, exactly as in the example: one fact, two to six bars, and source, which says who counted and when. Only a number the company or a source you opened really published.
 3. **A comparison:** an explanation with text and compare: { others: [{ name, goodFor, stopsAt }], ours }. One to three other ways people do it today, never a rival's name. Say what each is truly good for and where it stops, yours included: an honest limit is why people believe the rest.
 
@@ -91,7 +126,7 @@ ${CAPTURE}
 
 ${SCREENS}
 
-There are no other questions: no quiz, no test, no summary.
+${DECIDE}
 
 ${COVER}
 
@@ -99,7 +134,38 @@ ${CHECK}
 
 ${example(WHY_EXAMPLE)}`;
 
-export const PAGE_LESSON_GUIDES = { howTo: HOW_TO_GUIDE, why: WHY_GUIDE } as const satisfies Record<
-  AcademyCourseKind,
-  string
->;
+const CODE_GUIDE = `# Make a lesson of code
+
+For someone who uses the product by writing code. It's a how-to: its title is what they'll have done, up to ${String(title)} characters. With only this lesson open they can do all of it, so every command and every file they need is on a screen. ${String(minScreens)} to ${String(MAX_COMPANY_SCREENS)} screens.
+
+**Copy the code from your own docs or repository, line for line.** Never write, shorten or improve it. Run it first: what it prints is what you show.
+
+## Write the screens
+
+Each is { "kind": "explanation", content: { text } }. text is Markdown, with these in this order and nothing else:
+
+1. One line on what to notice, up to ${String(line)} characters. **Bold** the word that matters.
+2. The code, one block after another. A file: a fence with its language, title="src/send.ts" and the lines that matter, {5-8}, up to ${String(codeLines)} lines. For a part of it, put … on a line of its own where you left something out. A command: a bash fence, as someone types it, without the $, and what it prints in a text fence right under it. Words to paste, such as a prompt: a fence with no language. Something to look up or compare: a table of up to ${String(tableColumns)} columns and ${String(tableRows)} rows.
+3. Where it can go wrong, a table: | It says | Do this |, up to ${String(fixes)} rows.
+4. One line on why it's so, up to ${String(why)} characters, only when nobody would guess.
+
+- The first screen is what they'll have: what it prints, with no command, since nobody can run it yet.
+- A file comes before the command that runs it, and the last screen shows it working.
+- If running it costs money, the screen that runs it says so.
+- What's done in a browser is a real picture: attachment: { id, alt }, and one line. guide: howTo says how to take one.
+
+${BUTTON}
+
+${DECIDE}
+
+${COVER}
+
+${CHECK}
+
+${example(CODE_EXAMPLE)}`;
+
+export const PAGE_LESSON_GUIDES = {
+  code: CODE_GUIDE,
+  howTo: HOW_TO_GUIDE,
+  why: WHY_GUIDE,
+} as const satisfies Record<AcademyCourseKind | "code", string>;

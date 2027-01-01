@@ -41,12 +41,12 @@ function usePriceQuestions() {
     {
       answer: t({
         description:
-          "Answers “What does AI cost?” on the companies' prices page. {video}, {page} and {lesson} are estimates that say so, such as “About $0.10”.",
+          "Answers “What does AI cost?” on the companies' prices page. {video}, {material} and {lesson} are estimates that say so, such as “About $0.10”.",
         message:
-          "Nothing until you press for it, and the price shows first. A lesson from your video: {video}. From a help page with pictures: {page}. A lesson we write for your team or a job: {lesson}. Lessons you make yourself or with your own AI use none of ours.",
+          "Nothing until you press for it, and the price shows first. A lesson from your video: {video}. From your links, files and pictures: {material}. In a course, each lesson costs the same. A lesson we write for your team or a job: {lesson}. Lessons you make yourself or with your own AI use none of ours.",
         values: {
           lesson: estimate(BRAND_PRICES.newLessonAi),
-          page: estimate(BRAND_PRICES.draftFromPageAi),
+          material: estimate(BRAND_PRICES.draftFromMaterialAi),
           video: estimate(BRAND_PRICES.draftFromRecordingAi),
         },
       }),

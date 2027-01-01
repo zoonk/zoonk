@@ -83,10 +83,10 @@ const EDITABLE_CODE_CLASS =
 const CODE_FOCUS_CLASS =
   "bg-viz-highlight-soft forced-bar shadow-[inset_3px_0_0_var(--color-viz-highlight)] forced-colors:ps-0.5";
 
-const MARKED_EDGE = "forced-bar rounded-none shadow-[inset_2px_0_0_var(--foreground)]";
+export const MARKED_EDGE = "forced-bar rounded-none shadow-[inset_2px_0_0_var(--foreground)]";
 
 /** One band across the lines that matter, their numbers included, so lines in a row read as one. */
-const MARKED_BAND =
+export const MARKED_BAND =
   "bg-(--code-surface) [--code-surface:color-mix(in_oklab,var(--muted),var(--foreground)_9%)]";
 
 export type CodeLineTone = "current" | "editable" | "error" | "plain";

@@ -36,7 +36,7 @@ export default async function ProductLayout({ children, params }: Props) {
         ]),
       ]}
       tabs={[
-        { href: path, label: brand.isClaimed ? t("Lessons") : t("Courses"), segment: null },
+        { href: path, label: t("Courses"), segment: null },
         {
           href: `${path}/updates`,
           label: t({

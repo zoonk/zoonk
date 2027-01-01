@@ -212,7 +212,7 @@ export function DashboardFrame({
 }: {
   children: ReactNode;
   company?: StandIn;
-  current: "lessons" | "questions";
+  current: "courses" | "questions";
   isTask?: boolean;
 }) {
   const t = useExtracted("brandDemo");
@@ -229,7 +229,7 @@ export function DashboardFrame({
           icon: MessageCircleQuestionIcon,
           label: t("Questions"),
         },
-        { current: current === "lessons", icon: BookOpenIcon, label: t("Lessons") },
+        { current: current === "courses", icon: BookOpenIcon, label: t("Courses") },
         { icon: UsersIcon, label: t("People") },
         { icon: EllipsisIcon, label: t("More") },
       ]}

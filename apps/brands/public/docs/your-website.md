@@ -51,6 +51,14 @@ frame.style.colorScheme = "dark"; // or "light"
 
 Change `height:clamp(400px,65svh,500px)` to any height from 400 to 560 pixels, such as `height:520px`. What doesn't fit scrolls inside the lesson, and its button always shows.
 
+## For AI agents
+
+People also ask their own AI how your product works. It can read your lessons as text, with their code as it's written: your page's address with `/llms.txt` lists all of them, and a lesson's own address with `.md` at the end is that lesson. There's nothing to turn on.
+
+```text
+https://marlowick.zoonk.app/llms.txt
+```
+
 ## What you learn from it
 
 These plays count in your lesson's numbers, and a small window beside the total says how many there were. Nobody logs in, the lesson leaves no cookie and we don't know who played it, so your own team's plays count too. They're free.

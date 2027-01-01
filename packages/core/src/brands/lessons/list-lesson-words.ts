@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@zoonk/db";
+import { toSearchWords } from "@zoonk/utils/search-words";
 import { cacheLife, cacheTag } from "next/cache";
 import { siteTag } from "../../cache/tags";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
@@ -36,7 +37,7 @@ export async function listLessonWords(page: {
     words: [
       ...new Set(
         (said.get(id) ?? []).flatMap(({ content }) =>
-          readScreenTexts(content).flatMap((text) => text.split(/\s+/u)),
+          readScreenTexts(content).flatMap((text) => toSearchWords(text)),
         ),
       ),
     ].join(" "),

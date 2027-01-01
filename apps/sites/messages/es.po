@@ -130,7 +130,6 @@ msgstr "Configuración"
 #: src/components/dashboard/dashboard-pages.ts
 #: src/components/dashboard/lessons/new-lesson.tsx
 #: src/components/dashboard/sources/document-facts.tsx
-#: src/components/site-menu.tsx
 #: src/components/site-palette-dialog.tsx
 msgctxt "iqLF8D"
 msgid "Lessons"
@@ -3932,6 +3931,12 @@ msgstr "Privacidad"
 msgctxt "xkr-zo"
 msgid "Terms"
 msgstr "Términos"
+
+#: src/components/site-menu.tsx
+#: src/components/site-palette-dialog.tsx
+msgctxt "R85gsW"
+msgid "Courses"
+msgstr "Cursos"
 
 #: src/components/site-menu.tsx
 msgctxt "tKMlOc"

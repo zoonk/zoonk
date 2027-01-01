@@ -7,7 +7,7 @@ import { type CompanyCourse, companyCourseSchema } from "./company-course";
 
 const MAX_LANGUAGE_LENGTH = 10;
 
-export const MAX_COMPANY_SCREENS = 10;
+export const MAX_COMPANY_SCREENS = 12;
 
 export const nextCompanyLessonSchema = z
   .object({

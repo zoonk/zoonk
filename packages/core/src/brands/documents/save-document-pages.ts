@@ -1,14 +1,14 @@
 import "server-only";
 import { type BrandDocument, type Source, db, eq, foundRow, sql, tables } from "@zoonk/db";
 import { buildSourceIdentityKey, scopeCompanyKey } from "@zoonk/utils/identity-key";
-import { SOURCE_READ_VERSION, type SourceStructure } from "../../library/sources/source-contract";
+import { type SourceStructure } from "../../library/sources/source-contract";
 import { appendTextChange, summarizeTextChange } from "../../library/sources/text-change";
-import { type DocumentPage } from "./_utils/document-page";
+import { type DocumentPage, PAGE_READ_VERSION } from "./_utils/document-page";
 import { getMainLanguage } from "./_utils/main-language";
 
 type PageDocument = Pick<BrandDocument, "audience" | "id" | "organizationId">;
 
-type StoredPage = Pick<Source, "contentHash" | "id" | "identityKey">;
+type StoredPage = Pick<Source, "contentHash" | "id" | "identityKey" | "readVersion">;
 
 /** Its own row for each company and audience, so no lesson of anyone else's ever reads it. */
 function getPageKey({ document, page }: { document: PageDocument; page: { url: string } }): string {
@@ -19,13 +19,17 @@ function getPageKey({ document, page }: { document: PageDocument; page: { url: s
   });
 }
 
+function toStructure({ links }: DocumentPage): SourceStructure {
+  return { images: 0, ...(links?.length && { links }), pages: null, topic: "product" };
+}
+
 function toContent({ contentHash, mimeType, text, title, url }: DocumentPage) {
   return {
     contentHash,
     extractedText: text,
     fetchedAt: new Date(),
     mimeType,
-    readVersion: SOURCE_READ_VERSION,
+    readVersion: PAGE_READ_VERSION,
     title,
     url,
   };
@@ -95,11 +99,15 @@ async function savePage({
 }): Promise<string> {
   const content = toContent(page);
 
-  if (stored && stored.contentHash === page.contentHash) {
+  const structure = toStructure(page);
+  // Read another way, the same page has another text, which isn't news for its lessons.
+  const isReread = stored !== undefined && stored.readVersion < PAGE_READ_VERSION;
+
+  if (stored && (isReread || stored.contentHash === page.contentHash)) {
     foundRow(
       await db
         .update(tables.sources)
-        .set({ fetchedAt: content.fetchedAt, title: page.title })
+        .set({ ...content, structure })
         .where(eq(tables.sources.id, stored.id))
         .returning({ id: tables.sources.id }),
     );
@@ -108,7 +116,7 @@ async function savePage({
   }
 
   if (stored) {
-    await saveChangedPage({ content, sourceId: stored.id });
+    await saveChangedPage({ content: { ...content, structure }, sourceId: stored.id });
     return stored.id;
   }
 
@@ -123,7 +131,7 @@ async function savePage({
       kind: "official",
       language,
       organizationId,
-      structure: { images: 0, pages: null, topic: "product" },
+      structure,
       visibility: document.audience === "team" ? "private" : "public",
     })
     .onConflictDoNothing({ target: [tables.sources.language, tables.sources.identityKey] })
@@ -162,7 +170,7 @@ export async function saveDocumentPages({
   const keyed = new Map(pages.map((page) => [getPageKey({ document, page }), page]));
 
   const stored = await db.query.sources.findMany({
-    columns: { contentHash: true, id: true, identityKey: true },
+    columns: { contentHash: true, id: true, identityKey: true, readVersion: true },
     where: { identityKey: { in: [...keyed.keys()] }, organizationId },
   });
 

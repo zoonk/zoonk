@@ -37,7 +37,7 @@ export function useDashboardPages(): DashboardPage[] {
       }),
       tab: true,
     },
-    { href: "/dashboard/lessons", icon: BookOpenIcon, label: t("Lessons"), tab: true },
+    { href: "/dashboard/courses", icon: BookOpenIcon, label: t("Courses"), tab: true },
     { href: "/dashboard/products", icon: PackageIcon, label: t("Products"), tab: false },
     {
       href: "/dashboard/sources",
@@ -71,7 +71,7 @@ function isUnder(pathname: string, href: string): boolean {
 
 /**
  * Home is every other page's parent, so it's current only on its own address. Changes is one of the
- * settings, and a course is among the lessons, though their addresses aren't.
+ * settings, and a lesson is among the courses, though their addresses aren't.
  */
 export function isCurrentPage(pathname: string, href: string): boolean {
   if (href === "/dashboard") {
@@ -80,7 +80,7 @@ export function isCurrentPage(pathname: string, href: string): boolean {
 
   return (
     isUnder(pathname, href) ||
-    (href === "/dashboard/lessons" && isUnder(pathname, "/dashboard/courses")) ||
+    (href === "/dashboard/courses" && isUnder(pathname, "/dashboard/lessons")) ||
     (href === "/dashboard/settings" && isUnder(pathname, "/dashboard/changes"))
   );
 }

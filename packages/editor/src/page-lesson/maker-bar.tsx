@@ -14,6 +14,7 @@ export function MakerBar({
   canTry,
   isLeaving,
   isOffline,
+  onDone,
   onNext,
   onPublish,
   onTry,
@@ -23,6 +24,8 @@ export function MakerBar({
   canTry: boolean;
   isLeaving: boolean;
   isOffline: boolean;
+  /** For a lesson that goes live with its course: it stands where Publish would. */
+  onDone?: () => void;
   onNext?: () => void;
   onPublish: () => void;
   onTry: () => void;
@@ -40,7 +43,7 @@ export function MakerBar({
       note={isOffline && t("Not saved yet. We’ll keep trying, and this device has it meanwhile.")}
     >
       <BottomBarActions>
-        {canPublish && (
+        {(canPublish || onDone) && (
           <>
             <Button
               busy={isLeaving}
@@ -52,17 +55,23 @@ export function MakerBar({
             >
               {tryWords}
             </Button>
-            <EnterButton busy={publishing} disabled={!canTry} onClick={onPublish}>
-              {t({ description: "Puts an edit live on a company's page.", message: "Publish" })}
+            <EnterButton
+              busy={publishing}
+              disabled={!canTry || isLeaving}
+              onClick={onDone ?? onPublish}
+            >
+              {onDone
+                ? t("Done")
+                : t({ description: "Puts an edit live on a company's page.", message: "Publish" })}
             </EnterButton>
           </>
         )}
-        {!canPublish && onNext && (
+        {!canPublish && !onDone && onNext && (
           <EnterButton onClick={onNext}>
             {t({ description: "[navigation-action] Goes to a list's next page.", message: "Next" })}
           </EnterButton>
         )}
-        {!canPublish && !onNext && (
+        {!canPublish && !onDone && !onNext && (
           <EnterButton busy={isLeaving} disabled={!canTry} onClick={onTry}>
             {tryWords}
           </EnterButton>

@@ -1,10 +1,10 @@
 import { cn } from "@zoonk/ui/lib/utils";
-import { type CodeFence } from "@zoonk/utils/code-fence";
+import { type CodeFence, isProgramOutput } from "@zoonk/utils/code-fence";
 import { useExtracted } from "next-intl";
 import { CODE_TEXT, CodeListing, SnippetLine } from "./code-listing";
 import { CopyCode } from "./copy-code";
 import { highlightCode } from "./highlight-code";
-import { ProgramOutput, isProgramOutputFence } from "./program-output";
+import { ProgramOutput } from "./program-output";
 import { type CommandLine, readCommands } from "./read-commands";
 
 /** Lines left out of a file. */
@@ -69,7 +69,7 @@ type CodeBlockProps = Pick<CodeFence, "code" | "language" | "marked" | "title"> 
 
 /**
  * A fenced block: a file under its name, with the lines that matter marked; what someone types in a
- * terminal, with what it prints; or what a program prints.
+ * terminal, with what it prints; what a program prints; or words to paste, such as a prompt.
  */
 export function CodeBlock({
   canCopy = false,
@@ -81,8 +81,20 @@ export function CodeBlock({
 }: CodeBlockProps) {
   const t = useExtracted();
 
-  if (isProgramOutputFence(language)) {
-    return <ProgramOutput className="bg-muted w-full rounded-xl px-3 py-2.5" text={code} />;
+  const isToPaste = !language && !title;
+
+  if (isToPaste || isProgramOutput({ language, title })) {
+    return (
+      <div className="bg-muted relative w-full min-w-0 rounded-xl py-2.5" data-slot="code-words">
+        <ProgramOutput
+          className={cn("ps-3", isToPaste && canCopy ? "pe-11" : "pe-3")}
+          text={code}
+        />
+        {isToPaste && canCopy && (
+          <CopyCode className="bg-muted absolute inset-e-1 top-1" code={code} />
+        )}
+      </div>
+    );
   }
 
   const label = t({

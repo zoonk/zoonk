@@ -1,5 +1,5 @@
 import "server-only";
-import { db, tables } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { brandTeamTag } from "../../cache/tags";
@@ -12,9 +12,9 @@ import { isDraftIdTaken } from "../lesson-drafts/_utils/draft-id";
 import { withTeamLocked } from "../team/lock-team";
 import { type Admission, admitAsk } from "./_utils/admit-ask";
 import { findAsk, listDraftedLanguages } from "./_utils/draft-ask-row";
+import { toLinkAddress } from "./_utils/link-address";
 import { findOpenLanguages } from "./_utils/open-languages";
 import { type DraftAskInput, RECORDING_LIMITS, draftAskSchema } from "./contract";
-import { toHelpPageUrl } from "./read-help-page";
 import { FRAMES_CONTENT_TYPE } from "./recording-frames";
 
 type Request = { input: unknown; organizationId?: string };
@@ -57,15 +57,50 @@ async function isOwnProduct({
   );
 }
 
+/** Whether every document and picture named is the company's, and none is its team's alone. */
+async function isOwnMaterial({
+  documentIds,
+  organizationId,
+  pictureIds,
+}: {
+  documentIds: readonly string[];
+  organizationId: string;
+  pictureIds: readonly string[];
+}): Promise<boolean> {
+  const [documents, pictures] = await Promise.all([
+    db.$count(
+      tables.brandDocuments,
+      matching.brandDocuments({
+        archivedAt: { isNull: true },
+        audience: "public",
+        id: { in: [...documentIds] },
+        organizationId,
+      }),
+    ),
+    db.$count(
+      tables.brandAttachments,
+      matching.brandAttachments({ id: { in: [...pictureIds] }, organizationId }),
+    ),
+  ]);
+
+  return documents === new Set(documentIds).size && pictures === new Set(pictureIds).size;
+}
+
 /** What can be read as it was sent, or null. Everything in it is checked against what's the company's. */
 async function readInput(
   input: DraftAskInput,
   organizationId: string,
 ): Promise<DraftAskInput | null> {
+  // A course's lessons are asked for together, by `askForLessons`.
+  if (input.kind === "lesson") {
+    return null;
+  }
+
   if (input.kind === "language") {
     const { language, lessonId } = input;
     const open = await findOpenLanguages({ lessonId, organizationId });
-    return open.includes(language) ? input : null;
+    // Only a course's own press says whose words go along, so one that was sent is dropped.
+    return open.includes(language) ? { kind: "language", language, lessonId } : null;
   }
 
   const site = await db.query.brandSites.findFirst({
@@ -86,8 +121,17 @@ async function readInput(
     return isSent ? input : null;
   }
 
-  const url = toHelpPageUrl(input.url);
-  return url ? { ...input, url } : null;
+  if (!(await isOwnMaterial({ ...input, organizationId }))) {
+    return null;
+  }
+
+  if (input.kind === "course") {
+    return input.productId ? input : null;
+  }
+
+  const links = input.links.map((link) => toLinkAddress(link));
+  const count = links.length + input.documentIds.length + input.pictureIds.length;
+  return count > 0 && links.every((link) => link !== null) ? { ...input, links } : null;
 }
 
 export type AskForDraftAnswer =
@@ -96,8 +140,8 @@ export type AskForDraftAnswer =
   | Exclude<Admission, { status: "admitted" }>;
 
 /**
- * Has our AI draft a lesson for the page, from a recording, a help page or the same lesson in another
- * language. Only a person's press starts it, with its price beside it, and all it makes is a draft.
+ * Has our AI draft a lesson for the page, from a recording, from links, files and pictures, or from the
+ * same lesson in another language, or suggest the lessons of a course. Only a person's press starts it, with its price beside it, and all it makes is a draft.
  */
 export async function askForDraft({
   input: sent,
@@ -138,7 +182,12 @@ export async function askForDraft({
       return { status: "invalid" } as const;
     }
 
-    const admission = await admitAsk(tx, { askId: id, kind: input.kind, organizationId });
+    const admission = await admitAsk(tx, {
+      askId: id,
+      kind: input.kind,
+      needsPlan: input.kind === "course",
+      organizationId,
+    });
 
     if (admission.status !== "admitted") {
       return admission;

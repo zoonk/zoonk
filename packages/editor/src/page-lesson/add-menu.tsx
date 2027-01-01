@@ -1,6 +1,6 @@
 "use client";
 
-import { type DraftScreen, type LessonKind } from "@zoonk/core/brands/lesson-drafts/draft-contract";
+import { type DraftScreen } from "@zoonk/core/brands/lesson-drafts/draft-contract";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,11 +10,15 @@ import {
 import {
   ChartColumnBigIcon,
   CircleHelpIcon,
+  CodeXmlIcon,
   ColumnsIcon,
   ImageIcon,
   ImagesIcon,
+  ListTreeIcon,
   type LucideIcon,
   PlusIcon,
+  SquareTerminalIcon,
+  Table2Icon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useRef } from "react";
@@ -22,12 +26,10 @@ import { type AddedKind, listAddable } from "./new-screen";
 import { fileInputProps, useTakeFiles } from "./pick-picture";
 
 export function AddMenu({
-  kind,
   onAdd,
   onFiles,
   screens,
 }: {
-  kind: LessonKind;
   onAdd: (kind: AddedKind) => void;
   onFiles: (files: File[]) => void;
   screens: readonly DraftScreen[];
@@ -41,6 +43,10 @@ export function AddMenu({
       icon: ChartColumnBigIcon,
       name: t({ description: "Adds a small bar chart to a lesson.", message: "Bars" }),
     },
+    code: {
+      icon: CodeXmlIcon,
+      name: t({ description: "Adds a screen of program code to a lesson.", message: "Code" }),
+    },
     compare: {
       icon: ColumnsIcon,
       name: t({
@@ -48,11 +54,34 @@ export function AddMenu({
         message: "Ways compared",
       }),
     },
+    sort: {
+      icon: ListTreeIcon,
+      name: t({
+        description: "Adds a screen to a lesson where people put cases into groups.",
+        message: "Cases to sort",
+      }),
+    },
+    table: {
+      icon: Table2Icon,
+      name: t({
+        description: "Adds a table to a lesson, for something people look up or compare.",
+        message: "Table",
+      }),
+    },
+    terminal: {
+      icon: SquareTerminalIcon,
+      name: t({
+        description:
+          "Adds a screen to a lesson with what someone types in a command line and what it prints.",
+        message: "Terminal",
+      }),
+    },
     try: {
       icon: CircleHelpIcon,
       name: t({
-        description: "Adds a surprising question that opens a lesson.",
-        message: "A question to open with",
+        description:
+          "Adds a question to a lesson, which people guess before the next screen shows the answer.",
+        message: "A guess",
       }),
     },
     which: {
@@ -78,7 +107,7 @@ export function AddMenu({
             <ImageIcon aria-hidden="true" />
             {t("Pictures or clips")}
           </DropdownMenuItem>
-          {listAddable({ kind, screens }).map((type) => {
+          {listAddable(screens).map((type) => {
             const { icon: Icon, name } = kinds[type];
 
             return (

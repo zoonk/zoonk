@@ -1027,13 +1027,6 @@ msgctxt "RrfQpL"
 msgid "No lesson on this yet."
 msgstr "Bununla ilgili henüz ders yok."
 
-#. The button of a course someone finished, which plays it from its first lesson.
-#: src/company/course-screen.tsx
-msgctxt "JgLxsC"
-msgid "Start again"
-msgstr ""
-
-#. The button that plays a course's first lesson.
 #. [start-button] Button that starts a learning activity.
 #: src/company/course-screen.tsx
 #: src/lesson/lesson-stage.tsx
@@ -1041,6 +1034,12 @@ msgstr ""
 msgctxt "mOFG3K"
 msgid "Start"
 msgstr "Başla"
+
+#. The button of a course someone finished, which plays it from its first lesson.
+#: src/company/course-screen.tsx
+msgctxt "JgLxsC"
+msgid "Start again"
+msgstr ""
 
 #. [catalog-filter] The first in a row of topics over a company's courses: shows every course.
 #. [catalog-filter] A filter's first choice: interests of every kind.

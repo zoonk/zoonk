@@ -33,6 +33,18 @@ function toStep(
     };
   }
 
+  if (screen.kind === "activity") {
+    return {
+      ...shared,
+      content: screen.content,
+      image: null,
+      kind: "activity",
+      minTolerance: null,
+      offersSolution: false,
+      roundedAnswer: null,
+    };
+  }
+
   const { content } = screen;
 
   const options =

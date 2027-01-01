@@ -64,7 +64,7 @@ export function FilmPage() {
   const t = useExtracted("brandDemo");
 
   return (
-    <DashboardFrame company="roastery" current="lessons" isTask>
+    <DashboardFrame company="roastery" current="courses" isTask>
       <div className="flex flex-col items-start gap-5">
         <BackLink aria-label={t("New lesson")} href="#">
           {t("New lesson")}

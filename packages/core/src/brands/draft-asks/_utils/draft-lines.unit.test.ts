@@ -56,4 +56,38 @@ describe(toTranslated, () => {
       },
     ]);
   });
+
+  it("says every group, case and reason of a sort in the new language, in its place", () => {
+    const [draft, sort] = [
+      chart(),
+      {
+        cases: [{ groupId: "call", id: "a", text: "Late three times", why: "A note didn't work." }],
+        groups: [{ id: "call", name: "Call" }],
+        id: crypto.randomUUID(),
+        question: "What does it need?",
+        reveal: "The third is a habit.",
+        type: "sort" as const,
+      },
+    ];
+
+    const lesson = { ...draft, screens: [sort] };
+    const texts = listLines(lesson).map(({ text }) => `pt: ${text}`);
+
+    expect(toTranslated(lesson, { language: "pt", texts }).screens).toStrictEqual([
+      {
+        ...sort,
+        cases: [
+          {
+            groupId: "call",
+            id: "a",
+            text: "pt: Late three times",
+            why: "pt: A note didn't work.",
+          },
+        ],
+        groups: [{ id: "call", name: "pt: Call" }],
+        question: "pt: What does it need?",
+        reveal: "pt: The third is a habit.",
+      },
+    ]);
+  });
 });

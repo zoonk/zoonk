@@ -4,7 +4,7 @@ import { expectAccessibleScreen } from "../_test-utils/accessibility";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { buildLesson } from "../preview/preview-lesson";
 import { PreviewLink } from "../preview/preview-link";
-import { contentStep, explanationStep, inlineImage } from "../preview/preview-steps";
+import { activityStep, contentStep, explanationStep, inlineImage } from "../preview/preview-steps";
 
 const image = { alt: "The call, with Help under it", prompt: "The call" };
 const shown = { image: inlineImage({ alt: image.alt }) };
@@ -22,6 +22,8 @@ const guessStep = contentStep("hook", {
     variant: "guess",
   },
 });
+
+const placeOf = (words: string) => page.getByText(words).element().getBoundingClientRect();
 
 describe("a company's lesson on its own product", () => {
   it("goes on when the real button is pressed on the picture, and ends in the product", async () => {
@@ -179,5 +181,101 @@ describe("a company's lesson on its own product", () => {
     await userEvent.keyboard("{ArrowRight}");
 
     await expect.element(open).toBeVisible();
+  });
+
+  it("sets the code and what may go wrong beside what to do and why, at a desk alone", async () => {
+    const text = [
+      "Say who pays. The price is all it needs.",
+      '```ts title="src/remind.ts" {2}\nconst invoice = await marlowick.invoices.get("INV-0042", { include: ["customer", "all"] });\nawait marlowick.reminders.send(invoice.id);\n```',
+      "| It says | Do this |\n| --- | --- |\n| `Wrong key` | Copy it again, whole |",
+      "Nobody who paid gets one.",
+    ].join("\n\n");
+
+    const lesson = buildLesson([
+      explanationStep({ action: { label: "Open your keys", url: "https://example.com" }, text }),
+      explanationStep({ text: "Run it.\n\n```text\nSent\n```" }),
+    ]);
+
+    renderLessonPlayer({ isPageLesson: true, lesson });
+
+    const [why, says] = ["Nobody who paid gets one.", "It says"];
+
+    await expect.element(page.getByText(why)).toBeVisible();
+
+    expect(placeOf(why).right).toBeLessThan(placeOf(says).left);
+    expect(placeOf(why).top).toBeLessThan(placeOf(says).top);
+
+    await page.viewport(390, 844);
+
+    await expect.poll(() => placeOf(why).top > placeOf(says).bottom).toBe(true);
+  });
+
+  it("sorts cases on the device alone, with nothing of a practice around them, and ends with no product to open", async () => {
+    const sort = activityStep({
+      content: {
+        check: { explanation: "The third late one is a habit.", kind: "interaction" },
+        fields: {
+          groups: [
+            { id: "wait", label: "Wait", rule: "Wait" },
+            { id: "call", label: "Call", rule: "Call" },
+          ],
+          items: [
+            { groupId: "wait", id: "a", text: "One day late", why: "Banks rest on Sundays." },
+            { groupId: "wait", id: "b", text: "Two days late", why: "They only forgot." },
+            { groupId: "call", id: "c", text: "Late three times", why: "A note didn't work." },
+            { groupId: "call", id: "d", text: "The bill is wrong", why: "No note settles it." },
+          ],
+        },
+        prompt: "What does each late invoice need?",
+        template: "categorize",
+      },
+    });
+
+    const last = explanationStep({ text: "Run it.\n\n```text\nSent to Rosa\n```" });
+
+    renderLessonPlayer({ isPageLesson: true, lesson: buildLesson([sort, last]) });
+
+    await expect
+      .element(page.getByRole("heading", { name: "What does each late invoice need?" }))
+      .toBeVisible();
+
+    await expect.element(page.getByText("In practice")).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: /^Start/u })).not.toBeInTheDocument();
+
+    await expectAccessibleScreen("a company's cases to sort");
+
+    const wait = page.getByRole("button", { name: /Wait/u }).first();
+
+    await wait.click();
+    await wait.click();
+    await wait.click();
+    await wait.click();
+
+    await page.getByRole("button", { name: /^Check/u }).click();
+
+    await expect.element(page.getByText("The third late one is a habit.")).toBeVisible();
+    await expect.element(page.getByText("Saved")).not.toBeInTheDocument();
+
+    await page.getByRole("button", { name: /^Explain/u }).click();
+
+    await expect.element(page.getByText("A note didn't work.")).toBeVisible();
+
+    await userEvent.keyboard("{Escape}");
+
+    // Until it's gone, the sheet has a Continue of its own.
+    await expect.element(page.getByText("A note didn't work.")).not.toBeInTheDocument();
+
+    await page.getByRole("button", { name: /^Continue/u }).click();
+
+    await expect.element(page.getByText("Sent to Rosa")).toBeVisible();
+
+    await page.getByRole("button", { name: /^(?:Continue|Finish)/u }).click();
+
+    await expect.element(page.getByText("Sent to Rosa")).not.toBeInTheDocument();
+
+    // A case someone missed never comes back.
+    await expect
+      .element(page.getByRole("heading", { name: "What does each late invoice need?" }))
+      .not.toBeInTheDocument();
   });
 });

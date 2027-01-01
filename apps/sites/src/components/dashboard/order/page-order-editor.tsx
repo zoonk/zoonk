@@ -1,5 +1,6 @@
 "use client";
 
+import { isCourse } from "@zoonk/core/brands/lessons/company-course";
 import {
   type PageOrder,
   type PlacedCourse,
@@ -73,10 +74,20 @@ function ProductOrder({
   part: ProductLessons;
   topics: readonly NamedTopic[];
 }) {
+  // The page shows a product's courses over its lessons, so neither moves among the others.
+  const lists = [
+    lessons.filter((lesson) => isCourse(lesson)),
+    lessons.filter((lesson) => !isCourse(lesson)),
+  ].filter((list) => list.length > 0);
+
   return (
     <PageSection aria-label={isAlone ? undefined : product.name}>
       {!isAlone && <PageSectionTitle>{product.name}</PageSectionTitle>}
-      <LessonRows {...rows} label={product.name} lessons={lessons} />
+      <div className="flex flex-col gap-6">
+        {lists.map((list) => (
+          <LessonRows {...rows} key={list[0]?.id} label={product.name} lessons={list} />
+        ))}
+      </div>
     </PageSection>
   );
 }

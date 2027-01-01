@@ -164,7 +164,12 @@ export type AcademyCourseKind = (typeof AcademyCourseKind)[keyof typeof AcademyC
 
 export const DraftAskKind = {
   recording: "recording",
-  page: "page",
+  /** One lesson, from links, files and pictures. */
+  material: "material",
+  /** The lessons of a course, suggested from what the company has. */
+  course: "course",
+  /** One lesson of a course, from its own pages. */
+  lesson: "lesson",
   /** The same lesson, in another language. */
   language: "language",
 } as const;
@@ -182,7 +187,14 @@ export type DraftAskState = (typeof DraftAskState)[keyof typeof DraftAskState];
 
 export const DraftAskProblem = {
   noSteps: "noSteps",
-  noPictures: "noPictures",
+  /** The material shows no way to do anything, and `report` says what would. */
+  noLesson: "noLesson",
+  /** It said something the material doesn't. */
+  madeUp: "madeUp",
+  /** It left out something people need. */
+  missing: "missing",
+  /** Past what one course is suggested from. */
+  tooMuch: "tooMuch",
   unreadable: "unreadable",
   /** Ours: pressing again can work. */
   broke: "broke",

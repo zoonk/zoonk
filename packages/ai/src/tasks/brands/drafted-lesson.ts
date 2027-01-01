@@ -5,7 +5,6 @@ import { z } from "zod";
 import { getRegister } from "../_utils/country-packs";
 import { fillPromptLanguages } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
-import linesPrompt from "./company-lesson-lines.prompt.md";
 
 /** A result and nine steps, the most screens a company's lesson has. */
 const MOST_STEPS = 9;
@@ -52,7 +51,7 @@ export function fillDraftPrompt({
   return fillPromptLanguages({
     learnerLanguage: language,
     targetLanguage: undefined,
-    template: `${selectPromptVariants({ template, variants }).trimEnd()}\n\n${linesPrompt}`,
+    template: selectPromptVariants({ template, variants }),
   }).replaceAll("{{REGISTER}}", () =>
     getRegister({ locale: getContentLocale(language) ?? DEFAULT_LOCALE, variety: null }),
   );

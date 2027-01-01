@@ -30,12 +30,16 @@ export type EditedPageLesson = {
   course: {
     id: string;
     isHidden: boolean;
+    /** Its team published it. Until then a course's lessons go live with it, never by themselves. */
+    isLive: boolean;
     isSeries: boolean;
     /** What hiding and showing it name. */
     placeId: string;
     slug: string;
     title: string;
   } | null;
+  /** Every course that has it, which a change here reaches. A lesson by itself has none. */
+  courses: { id: string; title: string }[];
   /** Null for a lesson on the page that holds something this editor has no place for. */
   draft: LessonDraft | null;
   /** Null while nobody else can open the lesson. */
@@ -48,8 +52,8 @@ export type EditedPageLesson = {
   isTranslation: boolean;
   numbers: DraftNumbers | null;
   pictures: DraftPicture[];
-  /** From 1, in its course. */
-  place: number;
+  /** Its address within its course. Null for a lesson by itself, or one that isn't there yet. */
+  slug: string | null;
 };
 
 async function findEdited(place: { id: string; organizationId: string }) {
@@ -150,6 +154,7 @@ export async function getLessonDraft({
     lesson: {
       canEdit,
       course: live?.course ?? null,
+      courses: live?.courses ?? [],
       draft,
       embed,
       history,
@@ -158,7 +163,7 @@ export async function getLessonDraft({
       isTranslation,
       numbers,
       pictures,
-      place: live?.place ?? 1,
+      slug: live?.slug ?? null,
     },
     status: "ready",
   };

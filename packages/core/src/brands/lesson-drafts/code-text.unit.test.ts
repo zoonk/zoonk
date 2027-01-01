@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readCodeText, writeCodeText } from "./code-text";
+import { hasOnlyCodeParts, readCodeText, writeCodeText } from "./code-text";
 import { type ScreenOf } from "./draft-contract";
 
 type Parts = Omit<ScreenOf<"code">, "id" | "link" | "type">;
@@ -34,6 +34,24 @@ const PARTS: Parts = {
     },
     { commands: REQUEST, id: "2", output: '{ "ok": true }', type: "terminal" },
     { commands: "", id: "4", output: "Listening on :3000", type: "terminal" },
+    {
+      code: "User-agent: *\nAllow: /",
+      id: "5",
+      language: "text",
+      marked: [],
+      name: "robots.txt",
+      type: "file",
+    },
+    {
+      header: ["Plan", "Calls | day"],
+      id: "6",
+      rows: [
+        { cells: ["Free", "`100`"], id: "0" },
+        { cells: ["Team", ""], id: "1" },
+      ],
+      type: "table",
+    },
+    { code: "Be brief.", id: "7", language: "", marked: [], name: "", type: "file" },
   ],
   fixes: [
     { fix: "Run `vercel link` | again", id: "0", says: "`401`" },
@@ -45,10 +63,24 @@ const PARTS: Parts = {
 
 describe("a screen of code as the text it plays", () => {
   it("comes back as it was written, commands over several lines and code with a fence included", () => {
-    expect(readCodeText(writeCodeText(PARTS, "en"))).toStrictEqual(PARTS);
+    const text = writeCodeText(PARTS, "en");
+
+    expect(readCodeText(text)).toStrictEqual(PARTS);
+    expect(hasOnlyCodeParts(text)).toBe(true);
   });
 
   it("is nothing for words alone", () => {
     expect(readCodeText("Press **Send**, then wait.")).toBeNull();
+  });
+
+  it.each([
+    ["words between two blocks", "Send it.\n\n```ts\na\n```\n\nThen:\n\n```ts\nb\n```"],
+    ["a list under the code", "Send it.\n\n```ts\na\n```\n\n- One\n- Two"],
+    [
+      "a fifth column",
+      "Send it.\n\n| a | b | c | d | e |\n| - | - | - | - | - |\n| 1 | 2 | 3 | 4 | 5 |",
+    ],
+  ])("has no place for %s", (_name, text) => {
+    expect(hasOnlyCodeParts(text)).toBe(false);
   });
 });

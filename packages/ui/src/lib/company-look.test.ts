@@ -5,8 +5,10 @@ import { getContrast } from "./hex-color";
 const READABLE = 4.5;
 const VISIBLE = 3;
 
-function toVariables(colors: LookColors): Record<string, string> {
-  const sheet = getLookSheet(
+const PAPER = "@media print";
+
+function toSheet(colors: LookColors): string {
+  return getLookSheet(
     {
       colors,
       corner: 10,
@@ -16,14 +18,18 @@ function toVariables(colors: LookColors): Record<string, string> {
     },
     ":root",
   );
+}
 
+function readVariables(rules = ""): Record<string, string> {
   return Object.fromEntries(
-    [...sheet.matchAll(/(?<name>--[\w-]+):(?<value>[^;}]+)/gu)].map(({ groups }) => [
+    [...rules.matchAll(/(?<name>--[\w-]+):(?<value>[^;}]+)/gu)].map(({ groups }) => [
       groups?.name ?? "",
       groups?.value ?? "",
     ]),
   );
 }
+
+const toVariables = (colors: LookColors) => readVariables(toSheet(colors).split(PAPER)[0]);
 
 function toButton(button: string) {
   const look = toVariables({ button, page: "#ffffff", text: "#111111" });
@@ -64,6 +70,15 @@ describe(getLookSheet, () => {
     expect(Math.min(...words)).toBeGreaterThanOrEqual(READABLE);
     expect(getContrast(read("progress"), page)).toBeGreaterThanOrEqual(VISIBLE);
     expect(getContrast(read("ring"), page)).toBeGreaterThanOrEqual(VISIBLE);
+  });
+
+  it("puts a dark page on white paper, in words that can be read there", () => {
+    const [, paper] = toSheet({ button: "#e5e5e6", page: "#08090a", text: "#f7f8f8" }).split(PAPER);
+    const { "--background": page = "", "--foreground": words = "" } = readVariables(paper);
+
+    expect(page).toBe("#ffffff");
+    expect(getContrast(words, page)).toBeGreaterThanOrEqual(READABLE);
+    expect(toSheet({ button: "#000000", page: "#ffffff", text: "#111111" })).not.toContain(PAPER);
   });
 
   it("keeps a button in its company's color, under the words its own site puts there", () => {

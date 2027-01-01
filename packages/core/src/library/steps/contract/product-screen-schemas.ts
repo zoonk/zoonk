@@ -44,6 +44,35 @@ export const productActionSchema = z
 
 export type ProductAction = z.infer<typeof productActionSchema>;
 
+export const PLACE_KINDS = ["choose", "keys", "open", "press", "see", "turnOn", "type"] as const;
+
+const MAX_PATH = 4;
+
+export const productPlaceSchema = z
+  .object({
+    kind: z
+      .enum(PLACE_KINDS)
+      .meta({
+        description:
+          "What someone does there: `choose` an option of a setting; press `keys`, such as `Ctrl+Enter`; `open` a page, a menu, a file or an address; `press` a button; `see` words that come up; `turnOn` a setting; `type` something in a field",
+      }),
+    label: labelSchema.meta({ description: "Its own name, as the product writes it" }),
+    path: z
+      .array(labelSchema)
+      .max(MAX_PATH)
+      .meta({ description: "Where it is, from the outside in: “Settings”, then “Billing”" }),
+    value: optionTextSchema
+      .optional()
+      .meta({ description: "What someone chooses for that setting, or types in that field" }),
+  })
+  .strict()
+  .meta({
+    description:
+      "What someone looks for on a screen of the product that nobody has a picture of, for the screen to draw from its names",
+  });
+
+export type ProductPlace = z.infer<typeof productPlaceSchema>;
+
 const waySchema = z
   .object({
     goodFor: optionTextSchema.meta({ description: "What this way does well" }),

@@ -32,7 +32,7 @@ export default async function BrandLayout({ children, params }: Props) {
         brandJsonLd({ brand, url }),
       ]}
       tabs={[
-        { href: path, label: brand.isClaimed ? t("Lessons") : t("Courses"), segment: null },
+        { href: path, label: t("Courses"), segment: null },
         { href: `${path}/products`, label: t("Products"), segment: "products" },
       ]}
     >

@@ -35,6 +35,14 @@
   }
 }
 
+/* Its line is beside it, as at a desk for a computer's screen (`WORDS_BESIDE`). */
+@media (width >= 64rem) and (pointer: fine) {
+  [data-beside] .product-picture {
+    --picture-room: 11rem;
+    --picture-max-h: calc(100dvh - var(--picture-room));
+  }
+}
+
 /* A light edge on both sides, since it lies on any picture: a dark app, a photo of a workbench. */
 .product-ring {
   border: 3px solid var(--viz-accent);

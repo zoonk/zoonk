@@ -1,6 +1,7 @@
 "use client";
 
 import { publishEditAction } from "@/lib/dashboard/change-actions";
+import { PAGE_LESSON_LIMITS } from "@zoonk/core/brands/lessons/page-lesson-limits";
 import { TextField } from "@zoonk/editor/changes/text-field";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useExtracted } from "next-intl";
@@ -23,13 +24,22 @@ function clean({ description, title }: Words): Words {
   return { description: description.trim(), title: title.trim() };
 }
 
-export function EditPart({ part, sheet }: { part: CoursePart; sheet: SheetState }) {
+export function EditPart({
+  isPage = false,
+  part,
+  sheet,
+}: {
+  /** On the page a part has a name alone. */
+  isPage?: boolean;
+  part: CoursePart;
+  sheet: SheetState;
+}) {
   const t = useExtracted();
   const { publish, publishing } = usePublish();
   const saved: Words = { description: part.description, title: part.title };
   const { edit, isTheirs, keep, set, takeTheirs, was, words } = useDraft<Words>({ clean, saved });
   const isChanged = Object.keys(set).length > 0;
-  const isComplete = words.title.trim() !== "" && words.description.trim() !== "";
+  const isComplete = words.title.trim() !== "" && (isPage || words.description.trim() !== "");
 
   const toTheirs = (field: keyof Words) =>
     isTheirs(field) && { onTake: () => takeTheirs(field), words: saved[field] };
@@ -58,7 +68,7 @@ export function EditPart({ part, sheet }: { part: CoursePart; sheet: SheetState 
         }
       }}
       sheet={sheet}
-      title={t("Name and description")}
+      title={isPage ? t("Rename") : t("Name and description")}
     >
       <TextField
         label={t({
@@ -66,19 +76,21 @@ export function EditPart({ part, sheet }: { part: CoursePart; sheet: SheetState 
           id: "itemName",
           message: "Name",
         })}
-        maxLength={MAX_PART_TITLE}
+        maxLength={isPage ? PAGE_LESSON_LIMITS.title : MAX_PART_TITLE}
         onChange={(title) => edit({ title })}
         theirs={toTheirs("title")}
         value={words.title}
       />
-      <TextField
-        isLong
-        label={t("What it covers")}
-        maxLength={MAX_PART_TEXT}
-        onChange={(description) => edit({ description })}
-        theirs={toTheirs("description")}
-        value={words.description}
-      />
+      {!isPage && (
+        <TextField
+          isLong
+          label={t("What it covers")}
+          maxLength={MAX_PART_TEXT}
+          onChange={(description) => edit({ description })}
+          theirs={toTheirs("description")}
+          value={words.description}
+        />
+      )}
     </PartDrawer>
   );
 }

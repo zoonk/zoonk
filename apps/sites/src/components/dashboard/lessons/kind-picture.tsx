@@ -55,13 +55,68 @@ function HowToPicture() {
   );
 }
 
-export function KindPicture({ kind }: { kind: LessonKind }) {
+const COURSE_LINES = [
+  { isDone: true, width: "w-24" },
+  { isDone: true, width: "w-16" },
+  { isDone: false, width: "w-20" },
+  { isDone: false, width: "w-14" },
+] as const;
+
+function CoursePicture() {
+  return (
+    <span className="flex flex-col gap-3.5">
+      {COURSE_LINES.map(({ isDone, width }) => (
+        <span className="flex items-center gap-3" key={width}>
+          {isDone ? (
+            <CheckIcon className="text-success size-4 shrink-0" strokeWidth={3} />
+          ) : (
+            <span className="border-muted-foreground/50 mx-0.5 size-3 shrink-0 rounded-full border-[1.5px]" />
+          )}
+          <span
+            className={cn(
+              "block h-2 rounded-xs",
+              width,
+              isDone ? "bg-foreground/60" : "bg-surface-3",
+            )}
+          />
+        </span>
+      ))}
+    </span>
+  );
+}
+
+const PICTURES: Record<LessonKind | "course", React.ComponentType> = {
+  course: CoursePicture,
+  howTo: HowToPicture,
+  why: WhyPicture,
+};
+
+/** `isSmall` is beside words on a phone, and as large as the others from there. */
+export function KindPicture({
+  isSmall = false,
+  kind,
+}: {
+  isSmall?: boolean;
+  kind: LessonKind | "course";
+}) {
+  const Picture = PICTURES[kind];
+
   return (
     <span
       aria-hidden="true"
-      className="bg-muted/60 flex h-44 w-full items-center justify-center gap-5 rounded-lg"
+      className={cn(
+        "bg-muted/60 flex items-center justify-center overflow-clip rounded-lg",
+        isSmall ? "h-24 w-32 shrink-0 sm:h-44 sm:w-full" : "h-44 w-full",
+      )}
     >
-      {kind === "why" ? <WhyPicture /> : <HowToPicture />}
+      <span
+        className={cn(
+          "flex shrink-0 items-center justify-center gap-5",
+          isSmall && "scale-55 sm:scale-100",
+        )}
+      >
+        <Picture />
+      </span>
     </span>
   );
 }
