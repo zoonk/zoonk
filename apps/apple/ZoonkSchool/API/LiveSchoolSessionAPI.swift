@@ -41,7 +41,7 @@ extension SchoolHere {
     self.init(
       id: school.id, name: school.name, personID: school.personId, color: school.color,
       crestURL: school.crestUrl.flatMap(URL.init), isFamily: school.isFamily,
-      isTown: school.kind == .network, hasLessons: school.hasLessons,
+      isTown: school.kind == .network, isSolo: school.kind == .solo, hasLessons: school.hasLessons,
       keepsRecords: school.keepsRecords, place: school.place,
       roles: school.roles.map { Role(name: $0.name, role: $0.role) }, timeZone: school.timeZone,
       areas: school.areas.additionalProperties.compactMapValues { Access(rawValue: $0.rawValue) })

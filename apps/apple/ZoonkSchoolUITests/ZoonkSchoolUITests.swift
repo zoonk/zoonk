@@ -9,8 +9,10 @@ struct ZoonkSchoolUITests {
   private let app = XCUIApplication()
 
   @Test(arguments: [
-    ("teacher", ["Today", "Classes", "Messages"]), ("student", ["Today", "Subjects"]),
-    ("family", ["Today", "Messages"]), ("town", ["Today"]),
+    ("teacher", ["Today", "Classes", "Library", "Messages"]),
+    ("principal", ["Today", "School", "Messages", "Results"]),
+    ("student", ["Today", "Subjects"]), ("family", ["Today", "Messages"]),
+    ("town", ["Today", "Results"]),
   ])
   func eachPersonHasTheirOwnPlaces(person: String, places: [String]) throws {
     try start(as: person)
@@ -24,6 +26,31 @@ struct ZoonkSchoolUITests {
       app.tabBars.buttons[place].tap()
       #expect(app.navigationBars[place].waitForExistence(timeout: 5))
     }
+  }
+
+  @Test func aPrincipalFindsAClassAndAPlaceFromTheirSchool() throws {
+    try start(as: "principal")
+    defer { app.terminate() }
+    try #require(app.tabBars.buttons["School"].waitForExistence(timeout: 30))
+    app.tabBars.buttons["School"].tap()
+    #expect(named("Students, 59").waitForExistence(timeout: 10))
+    #expect(app.buttons["Classes, 4"].exists)
+    look("school")
+
+    try press("A name or a class")
+    let name = app.textFields["A name or a class"].firstMatch
+    try #require(name.waitForExistence(timeout: 10))
+    name.tap()
+    name.type("7")
+    try press("7B")
+    #expect(app.navigationBars["7B"].waitForExistence(timeout: 10))
+
+    app.tabBars.buttons["Today"].tap()
+    try press("Search")
+    let results = app.collectionViews.buttons["Results"].firstMatch
+    try #require(results.waitForExistence(timeout: 10))
+    results.tap()
+    #expect(named("Right answers").waitForExistence(timeout: 10))
   }
 
   @Test func aTownsOfficeOpensOnItsSchoolsAndOneOfThem() throws {
@@ -601,6 +628,11 @@ struct ZoonkSchoolUITests {
         "code": code, "message": "", "details": reason.map { ["reason": $0] } ?? [:],
       ] as [String: Any]
     ]
+  }
+
+  /// A button, or a link where it opens the web.
+  private func named(_ label: String) -> XCUIElement {
+    app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
   }
 
   private func press(_ label: String) throws {

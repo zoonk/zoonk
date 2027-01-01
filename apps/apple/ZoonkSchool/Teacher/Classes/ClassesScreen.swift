@@ -1,6 +1,12 @@
 import SwiftUI
 import ZoonkSchoolsAPI
 
+/// Every class of a school, for whoever runs it.
+struct AllClassesPage: SchoolPage {
+  var failureScreen: FailureScreen { .classes }
+  var screen: some View { ClassesScreen() }
+}
+
 /// The classes a teacher teaches, in every school of theirs, then the rest of the school's by grade.
 struct ClassesScreen: View {
   @Environment(SchoolDependencies.self) private var dependencies
