@@ -32,7 +32,7 @@ export function CodeTag({
           values: { code: name },
         })}
         className={cn(
-          "text-muted-foreground h-9 px-2 font-normal @max-[32rem]/cover:-me-2",
+          "text-muted-foreground h-9 max-w-44 px-2 font-normal @max-[32rem]/cover:-me-2",
           startsRow && "-ms-2",
         )}
         onClick={() => setIsOpen(true)}

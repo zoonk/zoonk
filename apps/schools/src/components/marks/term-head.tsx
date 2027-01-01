@@ -60,7 +60,10 @@ function AddColumn({ onOpen }: { onOpen: () => void }) {
   return (
     <Button
       aria-haspopup="dialog"
-      aria-label={t({ description: "Adds a column to a class's marks.", message: "Add a column" })}
+      aria-label={t({
+        description: "On a button. Adds something a class is graded on, such as a quiz.",
+        message: "Add something to grade",
+      })}
       icon={<PlusIcon aria-hidden="true" />}
       onClick={onOpen}
       size="icon-sm"

@@ -363,7 +363,15 @@ export async function writeSchool(seeded: SeededSchool): Promise<string> {
 
     for (const life of seeded.life ?? []) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-      await writeClassLife({ classes, db: client, key, life, rules, today });
+      await writeClassLife({
+        classes,
+        db: client,
+        key,
+        life,
+        rules,
+        timeZone: school.timeZone,
+        today,
+      });
     }
   });
 
