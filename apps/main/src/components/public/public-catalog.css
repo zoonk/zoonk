@@ -129,10 +129,21 @@
 }
 
 .st-crumb {
-  @apply hit-area-nearest hover:soft-link after:inset-0;
+  @apply hit-area-nearest hover:soft-link;
   position: relative;
   border-radius: 6px;
   outline: none;
+
+  /* On a phone the steps stack closer than two taps: the first takes its room above, the rest below. */
+  &::before {
+    top: -3px;
+    translate: none;
+  }
+
+  :first-child > &::before {
+    top: auto;
+    bottom: -3px;
+  }
 
   &:focus-visible {
     box-shadow: 0 0 0 2px var(--st-accent);
