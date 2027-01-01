@@ -981,6 +981,89 @@
                       },
                       "description": "What it teaches, as review and progress name it (Skill)"
                     },
+                    "drawn": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "map": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "at": {
+                                    "type": "string",
+                                    "description": "Where it is, as a change of its words names it"
+                                  },
+                                  "text": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "at",
+                                  "text"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "description": "What it says at the end, all it taught"
+                            },
+                            "onPicture": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "description": "The words written on its drawing"
+                            },
+                            "screens": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "drop": {
+                                    "description": "Names this screen when it's to go. Missing: it has to stay",
+                                    "type": "string"
+                                  },
+                                  "lines": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "at": {
+                                          "type": "string",
+                                          "description": "Where it is, as a change of its words names it"
+                                        },
+                                        "text": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "at",
+                                        "text"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "lines"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "map",
+                            "onPicture",
+                            "screens"
+                          ],
+                          "additionalProperties": false,
+                          "description": "For a lesson taught on one drawing: every line it says, screen by screen. null for a lesson made of separate screens"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "title": {
                       "type": "string"
                     },
@@ -1005,6 +1088,7 @@
                     "otherWays",
                     "questions",
                     "topics",
+                    "drawn",
                     "title",
                     "version",
                     "written"
@@ -6279,6 +6363,207 @@
                   "required": [
                     "trainingId",
                     "writeAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the request is wrong; the message says what",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or one that ended",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The company has no active plan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The person's role, or the token's scopes, don't cover it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such company or record among the ones this token reaches",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "50 suggestions already wait to be read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/companies/{company}/lesson-words": {
+      "post": {
+        "description": "Suggests other words for a lesson taught on one drawing (`drawn` of get_lesson isn't null): what its screens say, what's written on the picture, and which screens go. The lesson is laid out again with them, so it says at once what doesn't fit. Its drawing stays: for another idea, a person has the lesson written again. Nothing changes until a person approves it at approveAt: always give them that link.",
+        "operationId": "suggest_lesson_words",
+        "security": [
+          {
+            "oauth": [
+              "brand:propose"
+            ]
+          }
+        ],
+        "summary": "Change a lesson's words",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "company",
+            "schema": {
+              "type": "string",
+              "description": "The company's id, which list_companies answers"
+            },
+            "required": true,
+            "description": "The company's id, which list_companies answers"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "dropped": {
+                    "default": [],
+                    "description": "The `drop` of each screen that goes",
+                    "maxItems": 200,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 60
+                    }
+                  },
+                  "lessonId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "onPicture": {
+                    "default": {},
+                    "description": "What the drawing says instead, by what it says now, word for word",
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 600
+                    },
+                    "additionalProperties": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    }
+                  },
+                  "reason": {
+                    "default": "",
+                    "description": "Why, in a sentence, for whoever approves it",
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "requestKey": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "Make one up for this change. The same one again suggests it once"
+                  },
+                  "said": {
+                    "default": {},
+                    "description": "What each line says instead, by its `at`",
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 60
+                    },
+                    "additionalProperties": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 600
+                    }
+                  },
+                  "version": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "The version get_lesson answered"
+                  }
+                },
+                "required": [
+                  "lessonId",
+                  "requestKey",
+                  "version"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Change a lesson's words",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "approveAt": {
+                      "type": "string",
+                      "format": "uri",
+                      "description": "Give this to the person: it's where they read and approve it"
+                    },
+                    "batchId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "published": {
+                      "type": "boolean",
+                      "const": false,
+                      "description": "Nothing changed yet"
+                    }
+                  },
+                  "required": [
+                    "approveAt",
+                    "batchId",
+                    "published"
                   ],
                   "additionalProperties": false
                 }

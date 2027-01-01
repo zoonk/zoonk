@@ -2364,6 +2364,89 @@
                       },
                       "description": "What it teaches, as review and progress name it (Skill)"
                     },
+                    "drawn": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "map": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "at": {
+                                    "type": "string",
+                                    "description": "Where it is, as a change of its words names it"
+                                  },
+                                  "text": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "at",
+                                  "text"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "description": "What it says at the end, all it taught"
+                            },
+                            "onPicture": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "description": "The words written on its drawing"
+                            },
+                            "screens": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "drop": {
+                                    "description": "Names this screen when it's to go. Missing: it has to stay",
+                                    "type": "string"
+                                  },
+                                  "lines": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "at": {
+                                          "type": "string",
+                                          "description": "Where it is, as a change of its words names it"
+                                        },
+                                        "text": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "at",
+                                        "text"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "lines"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "map",
+                            "onPicture",
+                            "screens"
+                          ],
+                          "additionalProperties": false,
+                          "description": "For a lesson taught on one drawing: every line it says, screen by screen. null for a lesson made of separate screens"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "title": {
                       "type": "string"
                     },
@@ -2388,6 +2471,7 @@
                     "otherWays",
                     "questions",
                     "topics",
+                    "drawn",
                     "title",
                     "version",
                     "written"

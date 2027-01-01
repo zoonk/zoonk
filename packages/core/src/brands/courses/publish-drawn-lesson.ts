@@ -3,7 +3,6 @@ import { endingOfLesson } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-prompt
 import { drawnLessonSchema } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-schema";
 import { db } from "@zoonk/db";
 import { type z } from "zod";
-import { DASHBOARD_CLIENT } from "../../companies/company-caller";
 import { type CompanyEditor, getCompanyEditor } from "../../companies/get-company-editor";
 import { type ChangeResolver } from "../../content-fixes/_utils/prepare-content-fix";
 import { resolveVersion } from "../../content-fixes/handlers/lesson-screens/handler";
@@ -20,7 +19,12 @@ import { listBookWords } from "../../library/drawings/drawing-words";
 import { editDrawnWords, listDrawnLines } from "../../library/drawings/drawn-lines";
 import { findNumbersLeft } from "../../library/drawings/numbers-on-picture";
 import { remakeDrawnLesson } from "../../library/drawings/remake-drawn-lesson";
-import { type Submission, authorScope, submitChanges } from "../changes/_utils/submit-changes";
+import {
+  type Submission,
+  type SubmitRefusal,
+  authorScope,
+  submitChanges,
+} from "../changes/_utils/submit-changes";
 import { toPublishAnswer } from "../changes/publish-answer";
 import { publishSubmission } from "../changes/publish-brand-changes";
 import { type DrawnAnswer, drawnEditsSchema } from "./drawn-edits-contract";
@@ -118,6 +122,7 @@ async function remake(
 async function toSubmission(
   editor: CompanyEditor,
   edits: Edits,
+  reason = "",
 ): Promise<DrawnAnswer | Submission> {
   const { lessonId, requestKey, version } = edits;
   const { organizationId } = editor;
@@ -148,33 +153,22 @@ async function toSubmission(
   const change: ChangeResolver = (tx) =>
     resolveVersion(tx, { proposed, scope: authorScope(editor) });
 
-  return { proposals: [{ changes: [change], reason: "" }], requestKey };
+  return { proposals: [{ changes: [change], reason }], requestKey };
 }
 
 async function publishEdits(editor: CompanyEditor, edits: Edits): Promise<DrawnAnswer> {
   const { organizationId } = editor;
   const submission = await toSubmission(editor, edits);
 
-  if ("status" in submission) {
-    return submission;
-  }
-
-  if (editor.clientId === DASHBOARD_CLIENT) {
-    return toPublishAnswer(await publishSubmission({ organizationId, submission }));
-  }
-
-  const stored = await submitChanges(editor, submission);
-
-  return stored.status === "stored"
-    ? { batchId: stored.batchId, status: "waiting" }
-    : { status: "invalid" };
+  return "status" in submission
+    ? submission
+    : toPublishAnswer(await publishSubmission({ organizationId, submission }));
 }
 
 /**
  * Makes a lesson again from the words somebody changed on it, under its picture and on the picture itself. No model is
  * called: the same drawing is laid out with the new words, past every check a new lesson passes, so whoever runs this
- * needs the browser (`DRAWING_FILES`). It's one change, which anybody who writes there can undo. An AI's waits for a
- * person.
+ * needs the browser (`DRAWING_FILES`). It's one change, which anybody who writes there can undo.
  */
 export async function publishDrawnLesson({
   input,
@@ -191,4 +185,15 @@ export async function publishDrawnLesson({
 
   const parsed = drawnEditsSchema.safeParse(input);
   return parsed.success ? publishEdits(editor, parsed.data) : { status: "invalid" };
+}
+
+/** The same lesson made again for a company's own AI, which `runBrandCapability` checked: it waits for a person. */
+export async function proposeDrawnLesson(
+  editor: CompanyEditor,
+  { reason, ...edits }: Edits & { reason: string },
+): Promise<
+  Exclude<DrawnAnswer, { batchId: string }> | SubmitRefusal | { batchId: string; status: "stored" }
+> {
+  const submission = await toSubmission(editor, edits, reason);
+  return "status" in submission ? submission : submitChanges(editor, submission);
 }

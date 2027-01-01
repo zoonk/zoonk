@@ -285,6 +285,16 @@
   },
   {
     "arguments": [],
+    "command": "lesson words",
+    "method": "POST",
+    "path": "/lesson-words",
+    "summary": "Suggest other words for a lesson and its picture",
+    "description": "Suggests other words for a lesson taught on one drawing (`drawn` of `zoonk team lesson` isn't null): what its screens say, what's written on the picture, and which screens go. The lesson is laid out again with them, so it says at once what doesn't fit. Its drawing stays: for another idea, a person has the lesson written again. Nothing changes until a person approves it at approveAt: always give them that link.",
+    "options": [],
+    "request": "{\n  // The `drop` of each screen that goes\n  dropped?: [string, …],\n  lessonId: uuid,\n  // What the drawing says instead, by what it says now, word for word\n  onPicture?: {\n    …\n  },\n  // Why, in a sentence, for whoever approves it\n  reason?: string,\n  // Make one up for this change. The same one again suggests it once\n  requestKey: uuid,\n  // What each line says instead, by its `at`\n  said?: {\n    …\n  },\n  // The version `zoonk team lesson` answered\n  version: number\n}"
+  },
+  {
+    "arguments": [],
     "command": "ask",
     "method": "POST",
     "path": "/requests",
