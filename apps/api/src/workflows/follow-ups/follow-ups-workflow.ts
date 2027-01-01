@@ -64,7 +64,6 @@ const ENDS_ITS_ROW = new Set<OwedFollowUp["kind"]>([
   "gradeMockEssays",
   "prepareMockSupply",
   "rebuildGoalCurriculum",
-  "rewriteLessons",
   "suggestProfileTools",
 ]);
 
@@ -187,7 +186,7 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
     case "writeLesson":
       return startLessonContent(await requestLessonWritingStep(followUp.input, userId));
     case "rewriteLessons":
-      return startApprovedRewrites(followUp);
+      return startApprovedRewrites(followUp.input.batchId);
     case "writeSentenceOrders":
       return startSentenceOrders(followUp.input.lessonId);
     case "makeChapterMindMap": {

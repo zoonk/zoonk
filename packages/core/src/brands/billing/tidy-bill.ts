@@ -9,10 +9,10 @@ import { resumeCompanyWork } from "./resume-company-work";
 
 /**
  * Gives back what dead work still holds, records what the owners must hear, and starts what waited
- * once there's room again, a new month's included. Without a plan it goes on waiting.
+ * once there's room again, a new month's included.
  */
 export async function tidyBill(organizationId: string): Promise<void> {
-  const isPaying = await db.transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     await lockBill(tx, organizationId);
     const now = new Date();
     const period = await openPeriod(tx, { now, organizationId });
@@ -21,11 +21,9 @@ export async function tidyBill(organizationId: string): Promise<void> {
       const limit = await readLimit(tx, organizationId);
       await noteBill(tx, { limit, period: await releaseStaleHolds(tx, { now, period }) });
     }
-
-    return period !== null;
   });
 
-  if (isPaying && !(await isCompanyFull(organizationId))) {
+  if (!(await isCompanyFull(organizationId))) {
     await resumeCompanyWork(organizationId);
   }
 }

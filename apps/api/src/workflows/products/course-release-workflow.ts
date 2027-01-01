@@ -4,6 +4,7 @@ import { chunk } from "@zoonk/utils/chunk";
 import { getWorkflowMetadata, sleep } from "workflow";
 import { start } from "workflow/api";
 import { repeatUntil } from "../_shared/repeat-until";
+import { startApprovedRewrites } from "../lessons/start-approved-rewrites";
 import { flaggedContentWorkflow } from "../review-flags/flagged-content-workflow";
 import { type ReleaseRun, moveCourse } from "./move-course";
 import {
@@ -137,6 +138,10 @@ export async function courseReleaseWorkflow({
     run: async (previous) => {
       const applied = previous?.releasesApplied ?? 0;
       const state = await waitForRewrites(courseId);
+
+      if (state.status === "approved") {
+        await startApprovedRewrites(state.batchId);
+      }
 
       if (state.status !== "behind") {
         return { releasesApplied: applied, status: state.status };

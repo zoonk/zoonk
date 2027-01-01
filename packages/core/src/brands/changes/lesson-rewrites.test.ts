@@ -64,7 +64,7 @@ async function approvedRewrite() {
   const batchId = batchOf(await documentChanged(world));
   await approve(world, batchId);
   const approved = await loadApprovedRewrites(batchId);
-  const fixId = approved.lessons[0]?.fixId ?? "";
+  const fixId = approved?.lessons[0]?.fixId ?? "";
   return { rewrite: { fixId, lessonId: world.lessonId }, world };
 }
 
@@ -190,10 +190,7 @@ describe(proposeLessonRewrites, () => {
     const world = await companyWorld();
     const batchId = batchOf(await documentChanged(world));
 
-    await expect(loadApprovedRewrites(batchId)).resolves.toStrictEqual({
-      lessons: [],
-      release: null,
-    });
+    await expect(loadApprovedRewrites(batchId)).resolves.toBeNull();
 
     await expect(approve(world, batchId)).resolves.toMatchObject({
       fixes: [{ status: "applied" }],
@@ -288,7 +285,10 @@ describe(proposeCourseRelease, () => {
 
     await approve(world, batchId);
 
-    await expect(loadCourseRelease({ courseId })).resolves.toStrictEqual({ status: "approved" });
+    await expect(loadCourseRelease({ courseId })).resolves.toStrictEqual({
+      batchId,
+      status: "approved",
+    });
 
     const approved = await loadApprovedRewrites(batchId);
 
@@ -297,18 +297,8 @@ describe(proposeCourseRelease, () => {
       release: { courseId, toReleaseId: second?.id },
     });
 
-    expect(approved.release?.comparison.keptLessonIds).toContain(world.lessonId);
+    expect(approved?.release?.comparison.keptLessonIds).toContain(world.lessonId);
     await expect(rewritesOwed(batchId)).resolves.toBe(1);
-
-    await db
-      .update(tables.courses)
-      .set({ productReleaseId: second?.id })
-      .where(eq(tables.courses.id, courseId));
-
-    await expect(loadApprovedRewrites(batchId)).resolves.toMatchObject({
-      lessons: [{ lessonId: world.lessonId }],
-      release: null,
-    });
   });
 
   it("never asks again about a release the company turned down", async () => {

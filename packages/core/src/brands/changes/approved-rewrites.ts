@@ -37,14 +37,14 @@ async function keepWrittenLessons({
   return { ...comparison, keptLessonIds: written.map((lesson) => lesson.id) };
 }
 
-/** Null once the course moved, by this batch's run or another way. */
+/** Null once the course moved, as when the batch's lessons waited for room after it. */
 async function toPendingRelease(move: ReleaseMove): Promise<ApprovedRewrites["release"]> {
-  const waiting = await db.query.courses.findFirst({
+  const behind = await db.query.courses.findFirst({
     columns: { id: true },
     where: { id: move.id, isPinned: false, productReleaseId: sameAs(move.fromReleaseId) },
   });
 
-  return waiting
+  return behind
     ? {
         comparison: await keepWrittenLessons(move),
         courseId: move.id,
@@ -55,14 +55,18 @@ async function toPendingRelease(move: ReleaseMove): Promise<ApprovedRewrites["re
 }
 
 /**
- * Internal workflow bridge: what an approved batch still asks to write, as the approver read it. A
- * lesson stays in it until a run had room for it and finished with it.
+ * Internal workflow bridge: what an approved batch asks to write, as the approver read it, without
+ * what an earlier run finished.
  */
-export async function loadApprovedRewrites(batchId: string): Promise<ApprovedRewrites> {
+export async function loadApprovedRewrites(batchId: string): Promise<ApprovedRewrites | null> {
   const fixes = await db.query.contentFixes.findMany({
     orderBy: { id: "asc" },
     where: { batchId, organizationId: { isNotNull: true }, status: "applied" },
   });
+
+  if (fixes.length === 0) {
+    return null;
+  }
 
   const changes = fixes.flatMap((fix) =>
     contentFixChangesSchema.parse(fix.changes).map((change) => ({ change, fixId: fix.id })),

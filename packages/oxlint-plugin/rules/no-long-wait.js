@@ -18,14 +18,23 @@ const UNIT_MS = new Map([
 
 const DURATION = /^(?<amount>\d+(?:\.\d+)?)\s*(?<unit>ms|[a-z])[a-z]*$/u;
 
+/** `"10d" as const` and `"10d" satisfies Wait` read as `"10d"`. */
+function unwrap(node) {
+  return node?.type === "TSAsExpression" || node?.type === "TSSatisfiesExpression"
+    ? unwrap(node.expression)
+    : node;
+}
+
 /** A name its own scope binds to a value reads as that value. */
-function resolve({ node, sourceCode }) {
+function resolve({ node: written, sourceCode }) {
+  const node = unwrap(written);
+
   if (node?.type !== "Identifier") {
     return node;
   }
 
   const definition = findDefinition({ node, sourceCode });
-  return definition?.type === "Variable" ? definition.node.init : null;
+  return definition?.type === "Variable" ? unwrap(definition.node.init) : null;
 }
 
 function readLiteral({ node, sourceCode }) {
@@ -59,18 +68,33 @@ function findProperty(node, name) {
   return node?.properties?.find((property) => property.key?.name === name)?.value;
 }
 
-/** What `repeatUntil({ times, wait: () => sleep(…) })` waits altogether. */
+/** The `sleep(…)` a callback makes itself, as its whole body or as a statement of it. */
+function findSleep(callback) {
+  const body = callback?.body;
+
+  const calls =
+    body?.type === "BlockStatement" ? body.body.map((statement) => statement.expression) : [body];
+
+  return calls
+    .map((call) => (call?.type === "AwaitExpression" ? call.argument : call))
+    .find((call) => isCallTo(call, "sleep"));
+}
+
+/** What `repeatUntil` waits altogether: `run` runs `times` times, and `wait` between them. */
 function readRepeatedWait({ node, sourceCode }) {
   const [options] = node.arguments;
-  const nap = findProperty(options, "wait")?.body;
-
-  if (!isCallTo(nap, "sleep")) {
-    return null;
-  }
-
-  const duration = readDuration({ node: nap.arguments[0], sourceCode });
   const times = readLiteral({ node: findProperty(options, "times"), sourceCode });
-  return duration === null || typeof times !== "number" ? null : duration * times;
+
+  const naps = [
+    { count: times - 1, nap: findSleep(findProperty(options, "wait")) },
+    { count: times, nap: findSleep(findProperty(options, "run")) },
+  ];
+
+  return naps.reduce(
+    (total, { count, nap }) =>
+      total + count * (nap ? readDuration({ node: nap.arguments[0], sourceCode }) : 0),
+    0,
+  );
 }
 
 export default defineRule({
@@ -98,7 +122,7 @@ export default defineRule({
   meta: {
     docs: { description: "A run ends before Vercel deletes the release it started on." },
     messages: {
-      long: "Don't wait over a day in a run: it stays on the release that started it, and once Vercel deletes that release the run stops without finishing or failing. Keep what's owed on a row and let a run end: the daily sweep starts what's due (apps/api/src/workflows/sweeps), or the follow-up keeps its row until the work can start (ENDS_ITS_ROW in follow-ups-workflow.ts).",
+      long: "Don't wait over a day in a run: it stays on the release that started it, and once Vercel deletes that release the run stops without finishing or failing. Let the run end and keep what's owed in the database, for the daily sweep (apps/api/src/workflows/sweeps) or another scheduled run to start once it's due.",
       moment:
         "A run that sleeps until a date can outlive its release: once Vercel deletes that release the run stops without finishing or failing. When the date can be over a day away, let the daily sweep start what's due instead (apps/api/src/workflows/sweeps). When it's always sooner, disable this line and say why.",
     },

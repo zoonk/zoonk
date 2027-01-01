@@ -5,8 +5,8 @@ import { releaseMoveSchema } from "../../content-fixes/handlers/course-release";
 import { findBrandSubscription } from "../sites/subscription";
 
 type ReleaseDecisions = {
-  /** Its run, which the approval owes, hasn't moved the course yet. */
-  approved: ReadonlySet<string>;
+  /** The approved batch by its release, for a course its run hasn't moved yet. */
+  approved: ReadonlyMap<string, string>;
   declined: ReadonlySet<string>;
   waiting: ReadonlySet<string>;
 };
@@ -27,7 +27,7 @@ export async function findReleaseDecisions({
   }
 
   const fixes = await db.query.contentFixes.findMany({
-    columns: { changes: true, status: true },
+    columns: { batchId: true, changes: true, status: true },
     where: {
       RAW: (row) => jsonAt(row.changes).contains([{ op: "moveToRelease" }]),
       organizationId,
@@ -36,18 +36,22 @@ export async function findReleaseDecisions({
     },
   });
 
-  const moves = fixes.flatMap(({ changes, status }) =>
+  const moves = fixes.flatMap(({ batchId, changes, status }) =>
     z
       .array(releaseMoveSchema)
       .parse(changes)
-      .map(({ toReleaseId }) => ({ status, toReleaseId })),
+      .map(({ toReleaseId }) => ({ batchId, status, toReleaseId })),
   );
 
   const idsOf = (statuses: readonly string[]) =>
     new Set(moves.filter((move) => statuses.includes(move.status)).map((move) => move.toReleaseId));
 
   return {
-    approved: idsOf(["applied"]),
+    approved: new Map(
+      moves
+        .filter((move) => move.status === "applied")
+        .map((move) => [move.toReleaseId, move.batchId]),
+    ),
     declined: idsOf(["rejected"]),
     waiting: idsOf(["approved", "proposed"]),
   };

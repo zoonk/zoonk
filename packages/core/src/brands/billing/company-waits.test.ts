@@ -15,10 +15,11 @@ import { listCoursesBehind } from "../../library/products/course-release";
 import { prepareFlaggedContent } from "../../library/review-flags/flagged-content";
 import { MICROS_PER_DOLLAR } from "./_utils/bill-amounts";
 import { getCompanyBill } from "./get-company-bill";
-import { holdApprovedRewrite } from "./hold-approved-rewrite";
+import { holdApprovedRewrite, listRewritesToStart } from "./hold-approved-rewrite";
 import { holdBoundedCompanyWork } from "./hold-company-work";
 import { holdFixMedia } from "./hold-fix-media";
 import { holdLessonUpkeep } from "./hold-lesson-upkeep";
+import { settleHold } from "./holds";
 import { setMonthlyLimit } from "./set-monthly-limit";
 import { tidyBill } from "./tidy-bill";
 
@@ -137,16 +138,8 @@ describe("a company's own work at a full limit", () => {
     const fix = await approvedRewrite(company, lesson.id);
     const rewrite = { fixId: fix.id, lessonId: lesson.id };
 
-    await db
-      .insert(tables.followUps)
-      .values({
-        input: { batchId: fix.batchId },
-        key: fix.batchId,
-        kind: "rewriteLessons",
-        userId: owner.id,
-      });
-
     await expect(holdApprovedRewrite(rewrite)).resolves.toStrictEqual({ status: "waiting" });
+    await expect(listRewritesToStart()).resolves.not.toContain(fix.batchId);
 
     await signInAs(owner);
 
@@ -156,7 +149,7 @@ describe("a company's own work at a full limit", () => {
 
     await changeLimit(company, 6000);
 
-    expect(startFollowUps).toHaveBeenCalledExactlyOnceWith(owner.id);
+    await expect(listRewritesToStart()).resolves.toContain(fix.batchId);
 
     const started = await holdApprovedRewrite(rewrite);
 
@@ -168,6 +161,13 @@ describe("a company's own work at a full limit", () => {
     await expect(getCompanyBill({ organizationId })).resolves.toMatchObject({
       month: { limitReached: true, waiting: { changes: 0, lessons: 0 } },
     });
+
+    // A run that died after it took the hold is started again, even with the bill full since.
+    await expect(listRewritesToStart()).resolves.toContain(fix.batchId);
+
+    await settleHold(started.status === "ready" ? started.holdId : "");
+
+    await expect(listRewritesToStart()).resolves.not.toContain(fix.batchId);
   });
 
   it("waits and says so when what's left might not cover a lesson that needs fixing", async () => {
@@ -201,18 +201,7 @@ describe("a company's own work at a full limit", () => {
       holdApprovedRewrite({ fixId: fix.id, lessonId: lesson.id }),
     ).resolves.toStrictEqual({ status: "waiting" });
 
-    await db
-      .insert(tables.followUps)
-      .values({
-        input: { batchId: fix.batchId },
-        key: fix.batchId,
-        kind: "rewriteLessons",
-        userId: company.owner.id,
-      });
-
-    await tidyBill(company.organizationId);
-
-    expect(startFollowUps).not.toHaveBeenCalled();
+    await expect(listRewritesToStart()).resolves.not.toContain(fix.batchId);
   });
 
   it("starts a release's update once there's room", async () => {

@@ -27,7 +27,6 @@ import { mockHookConflict } from "../../../mocks/workflow";
 import { getStartMock } from "../_test-utils/start-mock";
 import { mockSupplyWorkflow } from "../goals/mock-questions-workflow";
 import { placementItemsWorkflow } from "../goals/placement-items-workflow";
-import { approvedRewritesWorkflow } from "../lessons/approved-rewrites-workflow";
 import { getLessonContentHookToken } from "../lessons/lesson-content-result";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { chapterMindMapWorkflow } from "../mind-maps/chapter-mind-map-workflow";
@@ -227,28 +226,6 @@ describe(followUpsWorkflow, () => {
     );
 
     await expect(db.$count(tables.followUps, matching.followUps(owed))).resolves.toBe(0);
-  });
-
-  it("leaves approved rewrites owed for their own run to end, so one without room starts again", async () => {
-    const user = await userFixture();
-    const batchId = randomUUID();
-
-    const owed = foundRow(
-      await db
-        .insert(tables.followUps)
-        .values({ input: { batchId }, key: batchId, kind: "rewriteLessons", userId: user.id })
-        .returning(),
-    );
-
-    await followUpsWorkflow({ userId: user.id });
-
-    expect(getStartMock()).toHaveBeenCalledWith(
-      approvedRewritesWorkflow,
-      [{ batchId, followUp: { id: owed.id, revision: owed.revision } }],
-      { hook: { token: `approved-rewrites:${batchId}` } },
-    );
-
-    await expect(db.$count(tables.followUps, eq(tables.followUps.id, owed.id))).resolves.toBe(1);
   });
 
   it("starts each owed audience judgment on a run of its own, so a newer answer isn't folded into a running one", async () => {

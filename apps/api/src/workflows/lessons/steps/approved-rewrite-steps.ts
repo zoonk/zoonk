@@ -1,3 +1,4 @@
+import { listRewritesToStart } from "@zoonk/core/brands/billing/hold-approved-rewrite";
 import {
   type ApprovedRewrites,
   type EarlierLesson,
@@ -10,7 +11,12 @@ import {
   collectCourseContentTags,
 } from "@zoonk/core/cache/revalidate-course-content";
 
-export async function loadApprovedRewritesStep(batchId: string): Promise<ApprovedRewrites> {
+export async function listRewritesToStartStep(): Promise<string[]> {
+  "use step";
+  return listRewritesToStart();
+}
+
+export async function loadApprovedRewritesStep(batchId: string): Promise<ApprovedRewrites | null> {
   "use step";
   return loadApprovedRewrites(batchId);
 }
