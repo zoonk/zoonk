@@ -3,63 +3,37 @@
   "version": "10",
   "dialect": "postgres",
   "id": "75146f33-9ba5-4def-946f-293e3d6ca1d6",
-  "prevIds": [
-    "5bca3f8c-823b-4085-a2b4-26cf8a7c5081"
-  ],
+  "prevIds": ["5bca3f8c-823b-4085-a2b4-26cf8a7c5081"],
   "footprints": [
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "teams_messages",
-        "claimed_at"
-      ],
+      "statementTarget": ["column", "public", "teams_messages", "claimed_at"],
       "writes": [
         "s|col|public.teams_messages.claimed_at",
         "n|col|public.teams_messages.claimed_at",
         "e|col|public.teams_messages.claimed_at"
       ],
-      "reads": [
-        "n|tbl|public.teams_messages",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.teams_messages", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "teams_messages",
-        "refused_at"
-      ],
+      "statementTarget": ["column", "public", "teams_messages", "refused_at"],
       "writes": [
         "s|col|public.teams_messages.refused_at",
         "n|col|public.teams_messages.refused_at",
         "e|col|public.teams_messages.refused_at"
       ],
-      "reads": [
-        "n|tbl|public.teams_messages",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.teams_messages", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "teams_messages",
-        "unsure_tries"
-      ],
+      "statementTarget": ["column", "public", "teams_messages", "unsure_tries"],
       "writes": [
         "s|col|public.teams_messages.unsure_tries",
         "n|col|public.teams_messages.unsure_tries",
         "e|col|public.teams_messages.unsure_tries"
       ],
-      "reads": [
-        "n|tbl|public.teams_messages",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.teams_messages", "n|sch|public"]
     }
   ],
   "deltas": [
