@@ -10,7 +10,7 @@ import { useState } from "react";
 /** Two rows on a computer. A unit with more says how many, and opens them all. */
 const MOST = 8;
 
-export type ShelfTopic = {
+type ShelfTopic = {
   href: string;
   id: string;
   isTaught: boolean;

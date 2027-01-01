@@ -10,50 +10,13 @@ import { useState } from "react";
 import { SchoolLink } from "../app/school-link";
 import { ClassSteps } from "../room/class-steps";
 import { ClassEnd } from "./class-end";
-import { type PlanContent, STEP_PICTURES, findRoomChange } from "./plan-parts";
+import { type PlanContent, STEP_PICTURES } from "./plan-parts";
 import { PlanSheet } from "./plan-sheet";
 import { StepWords } from "./step-words";
 import { TeachStep } from "./teach-step";
 
 const SECOND_MS = 1000;
 const toSeconds = () => Math.floor(Date.now() / SECOND_MS);
-
-/** What to say on a step, what to look for and how the activity goes. */
-function WhatToSay({
-  at,
-  content: { plan },
-  language,
-  onClose,
-  seen,
-}: {
-  at: number;
-  content: PlanContent;
-  language: string;
-  onClose: () => void;
-  seen: SeenPlan;
-}) {
-  const step = plan.steps[at];
-  const { room, students } = seen.class;
-
-  return (
-    step && (
-      <PlanSheet
-        kind={STEP_PICTURES[step.kind]}
-        onClose={onClose}
-        title={<span lang={language}>{step.title}</span>}
-      >
-        <StepWords
-          activity={plan.activity}
-          change={findRoomChange({ index: at, plan, room })}
-          isTeaching
-          language={language}
-          step={step}
-          students={students}
-        />
-      </PlanSheet>
-    )
-  );
-}
 
 /** Giving a planned class one step at a time, and then whether it got through it and what goes home. */
 export function TeachClass({
@@ -160,14 +123,14 @@ export function TeachClass({
       >
         <TeachStep at={at} content={content} language={language} since={since[at] ?? toSeconds()} />
       </ClassSteps>
-      {isSaying && (
-        <WhatToSay
-          at={at}
-          content={content}
-          language={language}
+      {isSaying && step && (
+        <PlanSheet
+          kind={STEP_PICTURES[step.kind]}
           onClose={() => setIsSaying(false)}
-          seen={seen}
-        />
+          title={<span lang={language}>{step.title}</span>}
+        >
+          <StepWords at={at} content={content} isTeaching language={language} seen={seen} />
+        </PlanSheet>
       )}
     </>
   );

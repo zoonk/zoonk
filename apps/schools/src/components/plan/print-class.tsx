@@ -37,7 +37,7 @@ function usePlanWords(): ClassPlanWords {
 }
 
 /** When each step starts, from when the class does. */
-export function listStarts({
+function listStarts({
   starts,
   steps,
 }: {
