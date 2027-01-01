@@ -89,14 +89,42 @@ test("a teacher puts their own words on a class's calendar, and finds their plan
   await expect(page.getByRole("heading", { level: 1, name: "Trip to the river" })).toBeVisible();
 
   const plan = page.getByRole("textbox", { name: "Your plan" });
+  const other = await context.newPage();
+  await other.goto(page.url());
+  const stale = other.getByRole("textbox", { name: "Your plan" });
+  await stale.fill("Meet at school.");
+
+  const held = Promise.withResolvers<null>();
+  await page.route("**/plans/*", async (route) => {
+    if (route.request().method() === "POST") {
+      await held.promise;
+    }
+    await route.fallback();
+  });
+  const sent = page.waitForRequest((request) => request.method() === "POST");
   await plan.fill("Leave at 9:10.");
-  const saved = page.waitForResponse((response) => response.request().method() === "POST");
   await plan.blur();
-  await saved;
+  await sent;
+  await plan.fill("Leave at 9:10. Bring lunch.");
+  await plan.blur();
+  const second = page.waitForRequest((request) => request.method() === "POST");
+  held.resolve(null);
+  await second;
+  await expect(plan).toHaveAttribute("aria-busy", "false");
+  await expect(plan).toHaveValue("Leave at 9:10. Bring lunch.");
+
+  await stale.blur();
+  await expect(other.getByText("Leave at 9:10. Bring lunch.")).toBeVisible();
+  await expect(stale).toHaveValue("Meet at school.");
+  await other.getByRole("button", { name: "Use it", exact: true }).click();
+  await expect(stale).toHaveValue("Leave at 9:10. Bring lunch.");
+  await other.close();
   await page.goto(`/classes/${classId}/plan`);
   await page.getByRole("link", { name: /Trip to the river/u }).click();
 
-  await expect(page.getByRole("textbox", { name: "Your plan" })).toHaveValue("Leave at 9:10.");
+  await expect(page.getByRole("textbox", { name: "Your plan" })).toHaveValue(
+    "Leave at 9:10. Bring lunch.",
+  );
 });
 
 test("a sentence in the box opens the topic for its class, ready to use", async ({
