@@ -259,6 +259,9 @@
     },
     "See the whole lesson" : {
       "comment" : "A small button at the top of a company's lesson, which opens all its screens on one page."
+    },
+    "Quick lessons" : {
+      "comment" : "On a company's page, over its lessons that are in no course, under its courses. Each takes a minute or two."
     }
   },
   "version" : "1.0"

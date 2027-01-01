@@ -15,6 +15,8 @@ struct CompanyLessonRow: View {
   /// One inside the course, which its row names.
   var lesson: CompanyCourse.Lesson?
   var group: String?
+  /// What it says that a search was for, when its title doesn't.
+  var line: String?
 
   private var opensCourse: Bool { lesson == nil && course.isCourse }
 
@@ -54,6 +56,12 @@ struct CompanyLessonRow: View {
       Text(withSigns: lesson?.title ?? course.title)
         .typeStyle(.reading.weight(.medium))
         .foregroundStyle(Color(.foreground))
+      if let line {
+        Text(verbatim: line)
+          .typeStyle(.reading)
+          .foregroundStyle(.mutedForeground)
+          .lineLimit(2)
+      }
       if !facts.isEmpty {
         FactSegments(facts)
           .typeStyle(.data)
@@ -118,14 +126,17 @@ struct CompanyCourseRow: View {
               .typeStyle(.reading)
               .foregroundStyle(.mutedForeground)
           }
-          HStack(spacing: 12) {
-            Text(verbatim: planLessonCount(course.lessons.count))
-              .typeStyle(.data)
-              .foregroundStyle(.mutedForeground)
+          FlowLayout(spacing: 12, rowSpacing: 4) {
+            if let need = course.shortNeed {
+              Text(verbatim: need)
+                .typeStyle(.body)
+                .foregroundStyle(Color(.foreground))
+            }
+            CourseFacts(course: course)
             if progress.next == nil {
               FinishedLessonMark()
             } else if progress.isStarted {
-              CourseMeter(progress: progress).frame(maxWidth: meterWidth)
+              CourseMeter(progress: progress).frame(width: meterWidth)
             }
           }
         }
@@ -139,6 +150,19 @@ struct CompanyCourseRow: View {
     .buttonStyle(.plain)
     .rowInsets(.all, 16)
     .listRowSeparator(.hidden)
+  }
+}
+
+/// Main's `useCourseFacts`: how much there is to a course.
+struct CourseFacts: View {
+  let course: CompanyCourse
+
+  var body: some View {
+    FactSegments([
+      planLessonCount(course.lessons.count), studyDuration(minutes: course.minutes),
+    ])
+    .typeStyle(.data)
+    .foregroundStyle(.mutedForeground)
   }
 }
 

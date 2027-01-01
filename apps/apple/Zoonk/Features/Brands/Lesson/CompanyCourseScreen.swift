@@ -45,6 +45,7 @@ struct CompanyCourseScreen: View {
 /// Main's `CourseScreen`: what a course leads to, everything in it at once, and one button that starts
 /// it or goes on.
 private struct CompanyCoursePage: View {
+  @Environment(\.horizontalSizeClass) private var sizeClass
   @Environment(AppRouter.self) private var router
   @Environment(BrandsStore.self) private var store
 
@@ -53,8 +54,6 @@ private struct CompanyCoursePage: View {
 
   var body: some View {
     let progress = store.finishedLessons.progress(in: course)
-    let numbers = Dictionary(
-      course.lessons.enumerated().map { ($1.id, $0 + 1) }, uniquingKeysWith: { first, _ in first })
     let opens = (progress.isStarted ? progress.next : nil) ?? course.lessons.first
 
     ProfileColumns {
@@ -67,13 +66,17 @@ private struct CompanyCoursePage: View {
               .foregroundStyle(Color(.foreground))
               .fixedSize(horizontal: false, vertical: true)
           }
-          if let needs = course.needs {
-            Text(verbatim: needs)
-              .typeStyle(.reading)
-              .foregroundStyle(.mutedForeground)
-              .fixedSize(horizontal: false, vertical: true)
+          VStack(alignment: .leading, spacing: 6) {
+            if let needs = course.needs {
+              Text(verbatim: needs)
+                .typeStyle(.reading)
+                .foregroundStyle(Color(.foreground))
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            CourseFacts(course: course)
           }
-          CourseMeter(progress: progress)
+          if progress.isStarted { CourseMeter(progress: progress) }
+          if let opening = course.opening { picture(opening) }
         }
         .listRowSeparator(.hidden)
         .listBlock()
@@ -81,13 +84,10 @@ private struct CompanyCoursePage: View {
     } details: {
       ForEach(course.chapters) { chapter in
         Section {
-          ForEach(chapter.lessons) { lesson in
-            CompanyLessonLine(
-              title: lesson.title, number: numbers[lesson.id] ?? 0,
-              isFinished: store.finishedLessons.contains(lesson.id),
-              isNext: progress.isStarted && lesson.id == progress.next?.id
-            ) { router.open(.companyLesson(place(of: lesson))) }
-          }
+          CompanyLessonLines(
+            course: course, lessons: chapter.lessons,
+            nextID: progress.isStarted ? progress.next?.id : nil
+          ) { router.open(.companyLesson(place(of: $0))) }
         } header: {
           if course.chapters.count > 1 {
             SectionTitle(Text(verbatim: chapter.title), role: .section)
@@ -107,7 +107,25 @@ private struct CompanyCoursePage: View {
         .barMainAction()
       }
     }
+    .playsVideos(
+      about: course.title,
+      from: store.known(slug: brandSlug)?.videoSite ?? .zoonkSite
+    )
     .task(id: opens?.id) { if let opens { await store.lesson(at: place(of: opens)).prepare() } }
+  }
+
+  /// What people make in it, or who teaches it.
+  private func picture(_ opening: CompanyCourse.Opening) -> some View {
+    let picture = ProductPicture(
+      image: LessonStepImage(
+        id: opening.picture.url.absoluteString, url: opening.picture.url.absoluteString,
+        width: opening.picture.size.map { Int($0.width) },
+        height: opening.picture.size.map { Int($0.height) }),
+      frame: opening.picture.frame, video: opening.video, isOpening: true, pressRing: nil)
+
+    return picture.pictureFrame(
+      aspectRatio: picture.aspectRatio, maxHeight: sizeClass == .regular ? 304 : 256,
+      alignment: .leading)
   }
 
   private func place(of lesson: CompanyCourse.Lesson) -> CompanyLessonPlace {
@@ -125,6 +143,29 @@ private struct CompanyCoursePage: View {
         comment: "The button of a course someone finished, which plays it from its first lesson.")
     } else {
       Text("Continue", tableName: "Brands")
+    }
+  }
+}
+
+/// Main's `CourseLessons`: lessons of a course by their place in it, a check on each finished one and
+/// the one to go on with in bold.
+struct CompanyLessonLines: View {
+  @Environment(BrandsStore.self) private var store
+
+  let course: CompanyCourse
+  let lessons: [CompanyCourse.Lesson]
+  let nextID: String?
+  let open: (CompanyCourse.Lesson) -> Void
+
+  var body: some View {
+    let numbers = Dictionary(
+      course.lessons.enumerated().map { ($1.id, $0 + 1) }, uniquingKeysWith: { first, _ in first })
+
+    ForEach(lessons) { lesson in
+      CompanyLessonLine(
+        title: lesson.title, number: numbers[lesson.id] ?? 0,
+        isFinished: store.finishedLessons.contains(lesson.id), isNext: lesson.id == nextID
+      ) { open(lesson) }
     }
   }
 }
