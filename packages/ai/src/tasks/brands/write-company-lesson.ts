@@ -8,8 +8,8 @@ import { areaSchema, fillDraftPrompt, tidyHeading, tidyLine, tidyPress } from ".
 import promptTemplate from "./write-company-lesson.prompt.md";
 
 /**
- * Terra passes nearly as many checks for a tenth of the price, but on real pages it skipped the traps
- * people fall in and opened without the result, and one lesson in four couldn't be kept.
+ * Terra passes as many checks for a tenth of the price, but on real pages it skipped the traps people
+ * fall in and opened without the result, and one lesson in four couldn't be kept.
  */
 const defaultModel = "anthropic/claude-opus-5.6";
 const defaultReasoning: Reasoning = "low";

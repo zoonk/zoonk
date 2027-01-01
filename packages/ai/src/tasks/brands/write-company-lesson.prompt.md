@@ -42,7 +42,7 @@ A step on a screen the material has no picture of. The one thing people look for
 - `label`: the name of the button, the setting, the option, the field, the page or the file, the address, the keys (`Ctrl+Enter`) or the command.
 - `value`: what they type in that field. Otherwise empty.
 - `path`: where it is, from the outside in, up to 3 names: "Settings", "Billing". An option ends with its setting: "Settings", "Who can see it" for "Everyone". Empty when the material doesn't say.
-- `line`: what to do or notice there, with the label in bold.
+- `line`: what to do or notice there, with the label in bold. An address stands right under it, so the line says what opens instead: "Open the store in your browser".
 
 ### `words`
 
