@@ -220,7 +220,7 @@ msgctxt "Qa6Aho"
 msgid "Highlighted"
 msgstr "Hervorgehoben"
 
-#. [audience] Over who a lesson is for: “People deciding” or “People who have it”.
+#. [audience] Whom a lesson is for: “People deciding” or “People who have it”.
 #: src/brands/review-words.ts
 msgctxt "nsF93G"
 msgid "Who it’s for"
