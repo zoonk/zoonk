@@ -40,6 +40,8 @@ export const exportResults = defineSchoolChange({
   area: "results",
   input: askedSchoolReportSchema,
   name: "exportResults",
+  // It may have every student of the school in it.
+  needsSecondStep: () => true,
   output: z.object({
     hasStudents: z.boolean(),
     schoolName: z.string(),

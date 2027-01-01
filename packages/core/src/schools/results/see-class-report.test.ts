@@ -182,8 +182,11 @@ describe("one term of a class", () => {
   });
 
   it("names a school's students only for whoever may take its records", async () => {
-    await school.signInAgain();
     const asked = { language: "en", schoolId: school.schoolId, termKey: null };
+
+    await expect(takeSchoolReport(asked)).resolves.toStrictEqual({ status: "secondStepNeeded" });
+
+    await school.signInAgain();
     const whole = await ready(takeSchoolReport(asked));
     const named = await Array.fromAsync(whole.studentSkills ?? []);
 
