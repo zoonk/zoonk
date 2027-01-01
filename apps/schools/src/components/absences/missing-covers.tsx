@@ -45,7 +45,11 @@ export function AwayCover({
       )}
       href={getAbsencePath({ absenceId, schoolId })}
     >
-      {t({ description: "[open-action] Opens what waits for someone.", message: "Open" })}
+      {t({
+        description:
+          "[button] Under “Where is Omar?”: opens what's known of a child nobody has heard from.",
+        message: "Find out",
+      })}
     </LearnLink>
   );
 

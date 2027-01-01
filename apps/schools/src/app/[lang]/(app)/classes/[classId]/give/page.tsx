@@ -93,6 +93,30 @@ async function KindShelf({ kind, ...to }: For & { kind: "lesson" | "practice" | 
   );
 }
 
+async function OnlyTests({
+  classId,
+  classSubjectId,
+  seen: { languages, name },
+  subjects,
+}: For & { seen: SeenClass; subjects: SeenClass["subjects"] }) {
+  const [t, menu] = await Promise.all([getExtracted(), getGiveMenu({ classSubjectId })]);
+
+  return (
+    <PlaceChildPage
+      back={{ href: getClassPath(classId), label: name }}
+      title={t({ description: "Something a teacher may give a class.", message: "A test" })}
+    >
+      <GiveSubjects
+        classId={classId}
+        current={classSubjectId}
+        languages={languages}
+        subjects={subjects}
+      />
+      <GiveTest classSubjectId={classSubjectId} menu={readyOrMissing(menu) ?? notFound()} />
+    </PlaceChildPage>
+  );
+}
+
 async function TextShelf(to: For) {
   const { classId, classSubjectId, forIds } = to;
   const texts = readyOrMissing(await getTextsToGive({ classSubjectId })) ?? notFound();
@@ -264,12 +288,12 @@ async function Give({ params, searchParams }: Props) {
     return <OwnWork {...to} make={make === "file" ? "file" : "writing"} taskId={taskId} />;
   }
 
-  // A school without our lessons gives tests with its own questions.
-  if (make === "test" || !seen.hasLessons) {
-    return <KindShelf {...to} kind="test" />;
+  // A school without our lessons gives tests with its own questions, so they're the whole page.
+  if (!seen.hasLessons) {
+    return <OnlyTests {...to} seen={seen} subjects={subjects} />;
   }
 
-  if (make === "lesson" || make === "practice") {
+  if (make === "lesson" || make === "practice" || make === "test") {
     return <KindShelf {...to} kind={make} />;
   }
 

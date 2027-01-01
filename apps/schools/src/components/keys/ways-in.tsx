@@ -132,7 +132,7 @@ export function WaysIn({
           line={t("Write this on the board")}
           picture={getKindPicture("loginCode")}
           title={
-            <span className="@container flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <span className="@container flex flex-wrap items-center justify-between gap-x-3 gap-y-1 @min-[32rem]/cover:justify-start @min-[32rem]/cover:gap-x-6">
               <span className="font-mono text-[clamp(2rem,13cqw,3.75rem)] leading-none tracking-wide whitespace-nowrap">
                 {showCode(code)}
               </span>

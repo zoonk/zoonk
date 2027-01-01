@@ -49,7 +49,10 @@ function SchoolToCall({
           </a>
         ) : (
           <EnterLink href={getTownSchoolPath(school.id)} size="lg">
-            {t({ description: "[open-action] Opens what waits for someone.", message: "Open" })}
+            {t({
+              description: "[button] Opens the school that needs its town.",
+              message: "See the school",
+            })}
           </EnterLink>
         )
       }

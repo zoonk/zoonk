@@ -1,15 +1,21 @@
-import { Cast, Piece } from "@/components/site/pieces";
+import {
+  LeftBehind,
+  MinutesIdea,
+  MondayIdea,
+  PriceIdea,
+  SamePlaceIdea,
+  WayInIdea,
+} from "@/components/site/duolingo-ideas";
+import { Piece } from "@/components/site/pieces";
 import { Questions } from "@/components/site/questions";
 import { SchoolBox } from "@/components/site/school-box";
 import { SitePage } from "@/components/site/site-page";
 import { getPageMetadata } from "@/lib/page-metadata";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { Link, getPathname } from "@zoonk/learner-web/i18n/navigation";
-import { IdeaField } from "@zoonk/ui/components/idea-field";
-import { Say, Scene, back } from "@zoonk/ui/components/poster";
+import { getPathname } from "@zoonk/learner-web/i18n/navigation";
+import { Scene } from "@zoonk/ui/components/poster";
 import { em } from "@zoonk/ui/components/poster-field";
 import { SplitHero } from "@zoonk/ui/components/poster-hero";
-import { ChevronRightIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
@@ -27,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
       description:
         "In search results, for a language teacher looking for what to use once Duolingo for Schools closes. Use the words teachers search for.",
       message:
-        "Duolingo for Schools closes on July 31, 2027. Bring your classes to Zoonk with the reports you already have: weekly minutes, each student’s own level, and who did it.",
+        "Duolingo for Schools closes on July 31, 2027. Bring your classes to Zoonk with its own reports. Each student goes on at their own level, and you see who did their minutes each week.",
     }),
     href: "/duolingo-for-schools",
     title: t({
@@ -43,197 +49,6 @@ const notice = (chunks: ReactNode) => (
     {chunks}
   </a>
 );
-
-async function MondayIdea() {
-  const t = await getExtracted();
-
-  return (
-    <IdeaField
-      flip
-      headline={t.rich({
-        description:
-          "What students do the first Monday after their class moved: they go on with the language. <em> marks the part on its own line.",
-        message: "On Monday, <em>they keep going.</em>",
-        values: { em },
-      })}
-      lead={t({
-        description: "Under “On Monday, they keep going.”",
-        message:
-          "Each student opens the next lesson, at their own place. You can move anyone ahead or back.",
-      })}
-      scene={
-        <Scene height={700} phone={490}>
-          <Piece
-            alt={t({
-              description: "Describes a picture for people who can't see it.",
-              message:
-                "A student’s Spanish: the next lesson, a button to start it and the week’s minutes.",
-            })}
-            at={[110, 60, 380, -4]}
-            cut={500}
-            name="languageStudent"
-            phone={[50, 20, 290, -4]}
-          />
-        </Scene>
-      }
-      tone="paper"
-    />
-  );
-}
-
-async function MinutesIdea() {
-  const t = await getExtracted();
-
-  return (
-    <IdeaField
-      headline={t.rich({
-        description:
-          "A teacher asks a class for some minutes of practice each week and sees who did them. <em> marks the part on its own line.",
-        message: "20 minutes a week. <em>See who did it.</em>",
-        values: { em },
-      })}
-      lead={t({
-        description: "Under “20 minutes a week. See who did it.”",
-        message:
-          "Set it once for the class, or for a few students. It starts again every week, with nothing to grade, and you can download it all for your records.",
-      })}
-      scene={
-        <Scene height={800} phone={560}>
-          <Piece
-            alt={t({
-              description: "Describes a picture for people who can't see it.",
-              message:
-                "A Spanish class’s week: each student’s minutes, with a check on who did them.",
-            })}
-            at={[110, 60, 380, 4]}
-            cut={600}
-            name="language"
-            phone={[50, 20, 290, 4]}
-          />
-        </Scene>
-      }
-      tone="sky"
-    />
-  );
-}
-
-async function WayInIdea() {
-  const t = await getExtracted();
-
-  return (
-    <IdeaField
-      flip
-      headline={t.rich({
-        description:
-          "Students log in with their class's code and a printed card, so nobody makes accounts for them. <em> marks the part on its own line.",
-        message: "A code and a card. <em>They’re in.</em>",
-        values: { em },
-      })}
-      lead={t({
-        description: "Under “A code and a card. They’re in.”",
-        message:
-          "No accounts to make and no passwords. Students can use an email of their own, but nobody needs one. And nobody sees an ad.",
-      })}
-      scene={
-        <Scene height={760} phone={530}>
-          <Piece
-            alt={t({
-              description: "Describes a picture for people who can't see it.",
-              message: "The code a class logs in with, and a button to print the students’ cards.",
-            })}
-            at={[110, 60, 380, -4]}
-            cut={560}
-            name="keys"
-            phone={[50, 20, 290, -4]}
-          />
-        </Scene>
-      }
-      tone="violet"
-    />
-  );
-}
-
-async function SamePlaceIdea() {
-  const t = await getExtracted();
-
-  return (
-    <IdeaField
-      headline={t.rich({
-        description:
-          "Beside the language, a teacher has the rest of their class here too. <em> marks the part on its own line.",
-        message: "More than <em>the language.</em>",
-        values: { em },
-      })}
-      lead={t({
-        description: "Under “More than the language.”",
-        message: "Attendance, grades and messages to families are in the same place.",
-      })}
-      scene={
-        <Scene height={780} phone={540}>
-          <Piece
-            alt={t({
-              description: "Describes a picture for people who can't see it.",
-              message: "Taking attendance by tapping who’s away.",
-            })}
-            at={[110, 60, 380, 4]}
-            cut={600}
-            name="attendance"
-            phone={[50, 20, 290, 4]}
-          />
-        </Scene>
-      }
-      tone="peach"
-    />
-  );
-}
-
-async function LeftBehind() {
-  const t = await getExtracted();
-
-  return (
-    <Say>
-      {t.rich({
-        description:
-          "What a class leaves in Duolingo, said plainly, and what finds a student's level instead. <back> marks the sentence that steps back, and the next one answers it.",
-        message:
-          "<back>Points, streaks and levels don’t come along.</back> A short check finds where each student is.",
-        values: { back },
-      })}
-    </Say>
-  );
-}
-
-async function PriceIdea() {
-  const t = await getExtracted();
-
-  return (
-    <IdeaField
-      flip
-      headline={t.rich({
-        description:
-          "Said plainly to a teacher who paid nothing for Duolingo for Schools. <em> marks the part on its own line.",
-        message: "Theirs was free. <em>Ours has a price.</em>",
-        values: { em },
-      })}
-      lead={t({
-        description: "Under “Theirs was free. Ours has a price.”",
-        message:
-          "You pay for each student, by the month, and stop any month. Teachers and families cost nothing.",
-      })}
-      scene={
-        <Scene height={420} phone={300}>
-          <Cast at={[170, 60, 260, -4]} name="zu-think" phone={[115, 30, 160, -4]} />
-        </Scene>
-      }
-      tone="mint"
-    >
-      <Link className="st-more st-idea-link" href="/pricing">
-        {t({ description: "Leads to the prices page.", message: "See the prices" })}
-        <ChevronRightIcon aria-hidden="true" />
-      </Link>
-    </IdeaField>
-  );
-}
 
 async function TeacherQuestions() {
   const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
