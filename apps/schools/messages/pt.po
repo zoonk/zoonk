@@ -1896,7 +1896,7 @@ msgstr "Recursos"
 #: src/app/[lang]/(site)/features/page.tsx
 msgctxt "wY7CqV"
 msgid "Same school. <em>Your own screen.</em>"
-msgstr "A mesma escola. <em>Sua própria tela.</em>"
+msgstr "A mesma escola. <em>Sua própria tela.</em>"
 
 #. The page for principals in search results.
 #: src/app/[lang]/(site)/features/principals/page.tsx
@@ -2188,7 +2188,7 @@ msgstr "Segurança dos alunos e dados"
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "5_dI1Q"
 msgid "No ads. Nothing sold."
-msgstr "Sem anúncios. Nada é vendido."
+msgstr "Sem anúncios. Nada é vendido."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "U2lqbN"
@@ -2208,7 +2208,7 @@ msgstr "O que um aluno escreve, fala ou erra nunca ensina um modelo."
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "XE3EXZ"
 msgid "For students, AI is off to start."
-msgstr "Para os alunos, a IA começa desligada."
+msgstr "Para os alunos, a IA começa desligada."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "NBk8Cj"

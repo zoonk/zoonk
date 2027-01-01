@@ -2208,7 +2208,7 @@ msgstr "Lo que un estudiante escribe, dice o contesta mal nunca le enseña a un 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "XE3EXZ"
 msgid "For students, AI is off to start."
-msgstr "Para los estudiantes, la IA empieza apagada."
+msgstr "Para los estudiantes, la IA empieza apagada."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "NBk8Cj"
@@ -14429,7 +14429,7 @@ msgstr "Primero, el estudiante de quien nadie sabe nada. Luego lo que te espera,
 #: src/components/site/home-school-ideas.tsx
 msgctxt "1u3IXK"
 msgid "Bring any list. <em>We’ll read it.</em>"
-msgstr "Trae cualquier lista. <em>Nosotros la leemos.</em>"
+msgstr "Trae cualquier lista. <em>Nosotros la leemos.</em>"
 
 #. Under “Bring any list. We’ll read it.”
 #: src/components/site/home-school-ideas.tsx

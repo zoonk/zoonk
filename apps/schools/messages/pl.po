@@ -2208,7 +2208,7 @@ msgstr "To, co uczeń napisze, powie albo zrobi źle, nigdy nie uczy modelu."
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "XE3EXZ"
 msgid "For students, AI is off to start."
-msgstr "Dla uczniów AI jest na początku wyłączona."
+msgstr "Dla uczniów AI jest na początku wyłączona."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "NBk8Cj"
