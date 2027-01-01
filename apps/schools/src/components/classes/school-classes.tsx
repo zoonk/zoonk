@@ -90,10 +90,10 @@ export function SchoolClasses({
               return (
                 <ClassCard
                   about={one.teachers}
-                  circle={{ state: getState({ day: own, now }) }}
                   key={one.id}
                   name={one.name}
                   open={{ href: getClassPath(one.id) }}
+                  state={getState({ day: own, now })}
                 >
                   {own?.came
                     ? t({

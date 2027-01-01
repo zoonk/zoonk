@@ -8,6 +8,7 @@ import { type SaidMessage } from "@zoonk/core/schools/messages/see-thread";
 import { Button } from "@zoonk/ui/components/button";
 import { SendIcon } from "@zoonk/ui/components/send-icon";
 import { Textarea } from "@zoonk/ui/components/textarea";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";
 import { MessageView } from "../family/message-view";
@@ -108,7 +109,7 @@ export function Talk({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-1 flex-col gap-5">
+      <div className={cn("flex flex-1 flex-col gap-5", !canWrite && "pb-5")}>
         {first > 0 && (
           <Button
             className="text-muted-foreground self-start"

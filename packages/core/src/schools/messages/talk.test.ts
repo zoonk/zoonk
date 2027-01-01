@@ -207,6 +207,44 @@ describe("a talk that a message to a whole class opened", { timeout: 60_000 }, (
     ]);
   });
 
+  it("keeps what a teacher and a family said about a child closed once the child isn't theirs, whatever is opened", async () => {
+    await ask();
+    await reply("olaf", "no", "We can't pay for it.");
+
+    await as("ida", () =>
+      changeSchool(sendMessage, {
+        asks: null,
+        classId: school.classId("6A"),
+        personIds: [school.personId(EVE)],
+        words: "Is everything all right at home?",
+      }),
+    );
+
+    vi.setSystemTime(Date.now() + TAKE_BACK_MS);
+
+    const [letter, , direct] = await listCopies(OLAF);
+    const open = (id = "") => as("ida", () => askSchool(seeThread, { deliveryId: id }));
+
+    for (const one of [letter, direct]) {
+      // oxlint-disable-next-line no-await-in-loop -- One after the other reads better when it fails.
+      await expect(open(one?.id)).resolves.toMatchObject({ data: { messages: { length: 3 } } });
+    }
+
+    await school.within((db) =>
+      db
+        .update(tables.enrollments)
+        .set({ endsOn: new Date("2026-08-01"), startsOn: new Date("2026-07-01") })
+        .where(eq(tables.enrollments.personId, school.personId(EVE))),
+    );
+
+    await expect(open(direct?.id)).resolves.toMatchObject({ status: "notFound" });
+
+    // What Ida sent to the whole class is still hers, with what they picked and not what they wrote.
+    await expect(open(letter?.id)).resolves.toMatchObject({
+      data: { messages: [{ answer: { choice: "no" }, words: "Can your child come on the trip?" }] },
+    });
+  });
+
   it("has every page a family sends of a paper, one photo after the other, and when the first came", async () => {
     await ask("file");
     const [copy] = await listCopies(ROSA);
