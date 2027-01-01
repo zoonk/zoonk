@@ -104,4 +104,22 @@ export const TEST_CASES: FindExamDaysCase[] = [
       year: 2027,
     },
   },
+  {
+    // The notice read is the December 2026 sitting's, already held. The council's own news gives the
+    // 2027 calendar as "previsto", and no 2027 notice was out.
+    expected: {
+      firstMonths: ["2027-03"],
+      officialDomains: ["cfc.org.br", "conhecimento.fgv.br"],
+      statuses: ["draft", "official"],
+    },
+    id: "pt-cfc-next-sitting",
+    userInput: {
+      board: "FGV",
+      country: "BR",
+      exam: "Exame de Suficiência do CFC",
+      language: "pt",
+      today: "2027-01-01",
+      year: null,
+    },
+  },
 ];

@@ -1991,11 +1991,13 @@ msgstr "空欄{position}：{item}。削除"
 
 #. The numbered gap in a fill-in-the-blank sentence, read by screen readers.
 #: src/components/fill-blank-step.tsx
+#: src/lesson/_components/screen-said.tsx
 msgctxt "FmmJ_j"
 msgid "Blank {position}"
 msgstr "空欄{position}"
 
 #: src/components/listening-step.tsx
+#: src/lesson/_components/screen-said.tsx
 msgctxt "aAmWaS"
 msgid "What do you hear?"
 msgstr "何と聞こえますか？"
@@ -2009,11 +2011,13 @@ msgstr "もう一度再生"
 #: src/components/listening-step.tsx
 #: src/components/reading-step.tsx
 #: src/components/translation-step.tsx
+#: src/lesson/_components/screen-said.tsx
 msgctxt "wCy_Tc"
 msgid "Translate"
 msgstr "訳してください"
 
 #: src/components/match-columns-step.tsx
+#: src/lesson/_components/screen-said.tsx
 msgctxt "fV1MzK"
 msgid "Match the pairs."
 msgstr "ペアになるものを組み合わせてください。"
@@ -2040,6 +2044,7 @@ msgstr "ゆっくり再生"
 
 #. [spoken-lead-in] Read by a screen reader before the other person's line in a lesson's conversation.
 #: src/components/reply-step.tsx
+#: src/lesson/_components/screen-said.tsx
 #: src/lesson/feedback/reply-conversation.tsx
 msgctxt "9-BMAt"
 msgid "They say:"
@@ -2052,6 +2057,7 @@ msgid "The conversation so far"
 msgstr "これまでの会話"
 
 #: src/components/translation-step.tsx
+#: src/lesson/_components/screen-said.tsx
 msgctxt "anLbqe"
 msgid "Which one means this?"
 msgstr "同じ意味のものはどれですか？"
@@ -2120,6 +2126,22 @@ msgstr "再生"
 msgctxt "Jh5_wi"
 msgid "Press here to go on"
 msgstr "ここを押して続ける"
+
+#: src/lesson/_components/screen-said.tsx
+#: src/lesson/steps/summary-step.tsx
+msgctxt "RrCui3"
+msgid "Summary"
+msgstr "まとめ"
+
+#. A small diagram of this lesson's main ideas, drawn by the app. Not the chapter's mind map.
+#: src/lesson/_components/screen-said.tsx
+#: src/lesson/controls/lesson-map-sheet.tsx
+#: src/lesson/lesson-aside.tsx
+#: src/lesson/lesson-map-screen.tsx
+#: src/lesson/lesson-screen-menu.tsx
+msgctxt "Oku1XG"
+msgid "Lesson map"
+msgstr "レッスンマップ"
 
 #. Read by screen readers before what one way of doing something does well.
 #: src/lesson/_components/ways-compared.tsx
@@ -2274,15 +2296,6 @@ msgstr "終了"
 msgctxt "cd_q95"
 msgid "Explain first"
 msgstr "先に解説を見る"
-
-#. A small diagram of this lesson's main ideas, drawn by the app. Not the chapter's mind map.
-#: src/lesson/controls/lesson-map-sheet.tsx
-#: src/lesson/lesson-aside.tsx
-#: src/lesson/lesson-map-screen.tsx
-#: src/lesson/lesson-screen-menu.tsx
-msgctxt "Oku1XG"
-msgid "Lesson map"
-msgstr "レッスンマップ"
 
 #: src/lesson/controls/lesson-map-sheet.tsx
 msgctxt "NYTGIb"
@@ -2612,11 +2625,6 @@ msgstr "このデバイスでは音声を録音できません。"
 msgctxt "kPYFKc"
 msgid "Show the sentence"
 msgstr "文を表示"
-
-#: src/lesson/steps/summary-step.tsx
-msgctxt "RrCui3"
-msgid "Summary"
-msgstr "まとめ"
 
 #: src/lesson/steps/summary-step.tsx
 msgctxt "-LUe1w"

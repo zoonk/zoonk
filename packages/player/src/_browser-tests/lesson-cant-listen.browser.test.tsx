@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { chooseScreenOption } from "../_test-utils/screen-options";
+import { shownText } from "../_test-utils/shown-text";
 import { countPlays } from "../_test-utils/speech-clips";
 import { startTodayAtNoon } from "../_test-utils/today-at-noon";
 import { type PlayableLibraryStep } from "../lesson/lesson-player-types";
@@ -136,7 +137,7 @@ describe("a learner who can't listen now", () => {
     const playedBefore = plays.mock.calls.length;
     await page.getByRole("button", { name: "Previous screen" }).click();
 
-    await expect.element(page.getByText("How much is the rent?")).toBeVisible();
+    await expect.element(shownText("How much is the rent?")).toBeVisible();
     expect(plays).toHaveBeenCalledTimes(playedBefore);
   });
 });

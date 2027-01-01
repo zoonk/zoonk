@@ -3,6 +3,7 @@
 import { type LearnerSummaryPlaces } from "@zoonk/core/learner/summary/learner-summary-contract";
 import { usePageNames } from "@zoonk/learn/shell/use-page-names";
 import { Belt } from "@zoonk/ui/components/belt";
+import { EnergyBattery } from "@zoonk/ui/components/energy-battery";
 import { SidebarSection } from "@zoonk/ui/components/sidebar";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { useExtracted } from "next-intl";
@@ -15,6 +16,8 @@ import { MENU_URLS } from "../lib/menu-urls";
 import { useListedPlaces } from "../lib/saved-lessons/saved-lessons-place";
 import { SidebarLink } from "./sidebar-link";
 import { useStatsPages } from "./stats-pages";
+
+const PERCENT = 100;
 
 type StudyMenu = "exam" | "lessons" | "mistakes" | "mock" | "speaking";
 
@@ -79,8 +82,11 @@ function StudyLinksView({ places }: { places?: LearnerSummaryPlaces }) {
   );
 }
 
+/** What the learner's own numbers draw, in place of a page's icon. */
+type StatsMarks = { energy: ReactNode; level: ReactNode };
+
 /** Every number on these pages covers all of the learner's goals, so the group never changes with the goal. */
-function StatsLinks({ levelIcon }: { levelIcon: ReactNode }) {
+function StatsLinks({ marks }: { marks: Partial<Record<SitePlace, ReactNode>> }) {
   const t = useExtracted();
   const { places } = useLearnerSite();
   const pages = useStatsPages().filter((page) => places[page.menu]);
@@ -92,23 +98,17 @@ function StatsLinks({ levelIcon }: { levelIcon: ReactNode }) {
   return (
     <SidebarSection className="mt-auto" aria-label={t("Statistics")} label={t("Statistics")}>
       {pages.map((page) => (
-        <PlaceLink
-          icon={page.menu === "level" ? levelIcon : undefined}
-          key={page.menu}
-          label={page.label}
-          menu={page.menu}
-        />
+        <PlaceLink icon={marks[page.menu]} key={page.menu} label={page.label} menu={page.menu} />
       ))}
     </SidebarSection>
   );
 }
 
 function LearnerSectionsView({
-  levelIcon,
+  marks,
   places,
 }: {
-  /** In place of the page's own icon, which a learner without a level keeps. */
-  levelIcon: ReactNode;
+  marks: StatsMarks;
   places?: LearnerSummaryPlaces;
 }) {
   const { practice } = usePageNames();
@@ -118,7 +118,7 @@ function LearnerSectionsView({
       <SidebarSection aria-label={practice} label={practice}>
         <StudyLinksView places={places} />
       </SidebarSection>
-      <StatsLinks levelIcon={levelIcon} />
+      <StatsLinks marks={marks} />
     </>
   );
 }
@@ -126,19 +126,16 @@ function LearnerSectionsView({
 /** Every link here opens a learner's own page, so someone without a session gets none of them. */
 export function LearnerSections({ learner }: { learner: LearnerSummaryState }) {
   if (learner.status !== "ready") {
-    return (
-      <LearnerSectionsView
-        levelIcon={<Skeleton aria-hidden="true" as="span" className="size-4 shrink-0 rounded-sm" />}
-      />
-    );
+    const mark = <Skeleton aria-hidden="true" as="span" className="size-4 shrink-0 rounded-sm" />;
+    return <LearnerSectionsView marks={{ energy: mark, level: mark }} />;
   }
 
-  const { level, places } = learner.summary;
+  const { buddy, level, places } = learner.summary;
 
-  return (
-    <LearnerSectionsView
-      levelIcon={level && <Belt className="size-4" color={level.color} />}
-      places={places}
-    />
-  );
+  const marks = {
+    energy: <EnergyBattery className="w-4" share={(buddy.energy ?? 0) / PERCENT} />,
+    level: level && <Belt className="size-4" color={level.color} />,
+  };
+
+  return <LearnerSectionsView marks={marks} places={places} />;
 }

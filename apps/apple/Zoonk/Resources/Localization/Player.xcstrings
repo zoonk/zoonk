@@ -721,7 +721,11 @@
     },
     "Stops at:" : {
       "comment" : "Read by screen readers before where one way of doing something falls short."
-    }
+    },
+    "They say:" : {
+      "comment" : "[spoken-lead-in] Read by a screen reader before the other person's line in a lesson's conversation."
+    },
+    "Which one means this?" : {}
   },
   "version" : "1.0"
 }

@@ -127,4 +127,31 @@ export const TEST_CASES: FindSubjectQuestionsCase[] = [
       total: 180,
     },
   },
+  {
+    // The council publishes each edition's questions by subject with the share candidates got right
+    // (17 of Contabilidade Geral in the last two). A prep site's own tally of the next edition says 19.
+    expected: { counts: { 4: 2, 5: 4, 7: 17 }, status: "found" },
+    id: "pt-cfc-official-results-by-subject",
+    userInput: {
+      board: "FGV",
+      exam: "Exame de Suficiência do CFC",
+      subjects: [
+        "Língua Portuguesa Aplicada",
+        "Matemática Financeira e Estatística",
+        "Noções de Direito e Legislação Aplicada",
+        "Legislação e Ética Profissional",
+        "Teoria da Contabilidade",
+        "Princípios de Contabilidade e Normas Brasileiras de Contabilidade",
+        "Contabilidade Geral",
+        "Contabilidade de Custos",
+        "Contabilidade Gerencial",
+        "Contabilidade Aplicada ao Setor Público",
+        "Controladoria",
+        "Auditoria Contábil",
+        "Perícia Contábil",
+      ],
+      today: "2027-01-01",
+      total: 50,
+    },
+  },
 ];

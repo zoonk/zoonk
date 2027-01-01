@@ -1083,6 +1083,17 @@ msgctxt "EpdL-z"
 msgid "They show up after your first lesson."
 msgstr "Pojawią się po pierwszej lekcji."
 
+#: src/app/[lang]/(app)/(stats)/_components/stats-calendar.tsx
+msgctxt "o0vS8L"
+msgid "Past 12 months"
+msgstr "Ostatnie 12 miesięcy"
+
+#. Title over a calendar of days on a phone, which shows only its last 26 weeks.
+#: src/app/[lang]/(app)/(stats)/_components/stats-calendar.tsx
+msgctxt "eWUXBX"
+msgid "Past 6 months"
+msgstr "Ostatnie 6 miesięcy"
+
 #: src/app/[lang]/(app)/(stats)/_components/stats-nav.tsx
 #: src/lib/public/public-labels.ts
 msgctxt "9uOFF3"
@@ -1093,17 +1104,6 @@ msgstr "Przegląd"
 msgctxt "QbGIBZ"
 msgid "Your stats"
 msgstr "Twoje statystyki"
-
-#: src/app/[lang]/(app)/(stats)/activity/activity-calendar.tsx
-msgctxt "o0vS8L"
-msgid "Past 12 months"
-msgstr "Ostatnie 12 miesięcy"
-
-#. Title over a calendar of days on a phone, which shows only its last 26 weeks.
-#: src/app/[lang]/(app)/(stats)/activity/activity-calendar.tsx
-msgctxt "eWUXBX"
-msgid "Past 6 months"
-msgstr "Ostatnie 6 miesięcy"
 
 #: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
 msgctxt "eos-eP"
@@ -1124,17 +1124,17 @@ msgctxt "MnYAxL"
 msgid "Activity by day"
 msgstr "Aktywność według dni"
 
-#. [activity-legend] The dark end of a heatmap's legend: more activity.
-#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
-msgctxt "activityLegend.I5NMJ8"
-msgid "More"
-msgstr "Więcej"
-
 #. Legend of a heatmap, from the lightest to the darkest squares.
 #: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
 msgctxt "activityLegend.Xsvev8"
 msgid "Activity from less to more"
 msgstr "Aktywność od mniejszej do większej"
+
+#. [activity-legend] The dark end of a heatmap's legend: more activity.
+#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
+msgctxt "activityLegend.I5NMJ8"
+msgid "More"
+msgstr "Więcej"
 
 #. [activity-legend] The light end of a heatmap's legend: less activity.
 #: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
@@ -1163,55 +1163,66 @@ msgctxt "ZmlNQ3"
 msgid "Activity"
 msgstr "Aktywność"
 
-#. A chart day's value, shown in a small tooltip under the day's date, for a day without an Energy value.
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
+#. A calendar day's value, shown in a small tooltip under the day's date, for a day without an Energy value.
+#: src/app/[lang]/(app)/(stats)/energy/energy-calendar.tsx
 msgctxt "VmQeBl"
 msgid "No Energy recorded"
 msgstr "Brak danych o Energii"
 
-#. A chart day's value, shown in a small tooltip under the day's date: the buddy's Energy that day, such as “72% Energy”.
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
+#. A calendar day's value, shown in a small tooltip under the day's date: the buddy's Energy that day, such as “72% Energy”.
+#: src/app/[lang]/(app)/(stats)/energy/energy-calendar.tsx
 msgctxt "J89SkG"
 msgid "{percentage} Energy"
 msgstr "{percentage} Energii"
 
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
-msgctxt "OIM20v"
-msgid "Past 30 days"
-msgstr "Ostatnie 30 dni"
-
-#. Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”.
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
-msgctxt "Ac01M1"
-msgid "{count, plural, one {Full on # day} other {Full on # days}}"
-msgstr "{count, plural, few {Pełna przez # dni} many {Pełna przez # dni} one {Pełna przez # dzień} other {Pełna przez # dnia}}"
-
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
+#: src/app/[lang]/(app)/(stats)/energy/energy-calendar.tsx
 msgctxt "0i1UHO"
 msgid "Energy by day"
 msgstr "Energia każdego dnia"
 
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
-msgctxt "zWgbGg"
-msgid "Today"
-msgstr "Dziś"
-
-#. [energy-level] The buddy's Energy now, as a big number, such as “72% today”.
-#: src/app/[lang]/(app)/(stats)/energy/energy-today.tsx
-msgctxt "FTi3b8"
-msgid "{percentage} today"
-msgstr "{percentage} dzisiaj"
-
-#: src/app/[lang]/(app)/(stats)/energy/page.tsx
-msgctxt "hxaZeg"
-msgid "Your Energy now and over the past 30 days."
-msgstr "Twoja Energia teraz i w ciągu ostatnich 30 dni."
-
+#: src/app/[lang]/(app)/(stats)/energy/energy-calendar.tsx
 #: src/app/[lang]/(app)/(stats)/energy/page.tsx
 #: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
 msgctxt "cVpmV7"
 msgid "Energy"
 msgstr "Energia"
+
+#. A total under the Energy page's calendar, after a small full battery, with its number drawn large: on how many days ever the learner's Energy was at 100%, such as “3 days at full Energy”. Energy is this page's title, the battery, never Brain Power. Start with the number, and write no percent or other number.
+#: src/app/[lang]/(app)/(stats)/energy/energy-full-days.tsx
+msgctxt "39fcXl"
+msgid "{count, plural, one {# day at full Energy} other {# days at full Energy}}"
+msgstr "{count, plural, one {# dzień z pełną Energią} few {# dni z pełną Energią} many {# dni z pełną Energią} other {# dnia z pełną Energią}}"
+
+#: src/app/[lang]/(app)/(stats)/energy/energy-how-it-works.tsx
+msgctxt "HK3ph8"
+msgid "How it works"
+msgstr "Jak to działa"
+
+#: src/app/[lang]/(app)/(stats)/energy/energy-how-it-works.tsx
+msgctxt "_g2zOj"
+msgid "Right answer"
+msgstr "Prawidłowa odpowiedź"
+
+#: src/app/[lang]/(app)/(stats)/energy/energy-how-it-works.tsx
+msgctxt "vwnuQf"
+msgid "Wrong answer"
+msgstr "Błędna odpowiedź"
+
+#: src/app/[lang]/(app)/(stats)/energy/energy-how-it-works.tsx
+msgctxt "LTvLZy"
+msgid "Day without study"
+msgstr "Dzień bez nauki"
+
+#. Under the big number on the Energy page, such as “72%”: what the number measures. A label, never a question: it grows as the learner studies often and shrinks slowly when they stop.
+#: src/app/[lang]/(app)/(stats)/energy/energy-today.tsx
+msgctxt "yk1CKo"
+msgid "How strong your study habit is"
+msgstr "Siła twojego nawyku nauki"
+
+#: src/app/[lang]/(app)/(stats)/energy/page.tsx
+msgctxt "cn9_ch"
+msgid "Your Energy now and over the past 12 months, and how it works."
+msgstr "Twoja Energia teraz i w ciągu ostatnich 12 miesięcy oraz jak działa."
 
 #: src/app/[lang]/(app)/(stats)/level/belt-rack.tsx
 msgctxt "CIQa5T"
@@ -1251,11 +1262,11 @@ msgctxt "3q3PUS"
 msgid "{level} {belt}"
 msgstr "{level} {belt}"
 
-#. The learner's Brain Power atop the Level page, with the unit's short form, such as “4,340 BP”.
+#. The learner's Brain Power atop the Level page. The unit's short form follows its full name in parentheses, since the rest of the page uses the short form alone, such as “4,340 Brain Power (BP)”. A language whose short form is the full name leaves the parentheses out.
 #: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
-msgctxt "fcfkWl"
-msgid "{points} BP"
-msgstr "{points} MU"
+msgctxt "CJMl_8"
+msgid "{points} Brain Power (BP)"
+msgstr "{points} pkt Mocy Umysłu (MU)"
 
 #: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
 msgctxt "GfOLmq"

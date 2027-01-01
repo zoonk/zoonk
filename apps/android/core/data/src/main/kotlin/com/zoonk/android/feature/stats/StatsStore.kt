@@ -16,7 +16,7 @@ import com.zoonk.api.models.CurrentUserScoreResponseScore
 interface StatsApi {
     suspend fun progress(session: AuthenticatedSession): CurrentUserProgressResponse
 
-    suspend fun energy(session: AuthenticatedSession): CurrentUserEnergyResponseEnergy?
+    suspend fun energy(session: AuthenticatedSession): CurrentUserEnergyResponseEnergy
 
     suspend fun activity(session: AuthenticatedSession): CurrentUserActivityResponseActivity
 

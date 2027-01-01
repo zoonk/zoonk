@@ -1,5 +1,6 @@
 import "server-only";
 import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { isJsonObject } from "@zoonk/utils/json";
 import { inWaves } from "@zoonk/utils/waves";
 import { saveNamedChoices } from "../../exams/choices/save-linked-choices";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
@@ -8,6 +9,7 @@ import {
   refreshTestSummary,
 } from "../../learner/placement/_utils/test-sitting";
 import { lockSourceBlueprint } from "../../plans/_utils/plan-source-publication";
+import { isBookedExam } from "../../view-models/onboarding/onboarding-steps";
 import { courseFollowersFilter } from "../products/course-release";
 import { readsProductPage } from "../products/product-pages";
 import { linkGoalSources } from "../sources/link-goal-sources";
@@ -30,6 +32,30 @@ export async function hasExamPage(examBlueprintId: string): Promise<boolean> {
   );
 
   return pages > 0;
+}
+
+const GOALS_CHECKED = 50;
+
+/**
+ * Learners booking their own day get nothing from the organizer's timetable. With no learner yet,
+ * the exam's page still tells strangers when it is.
+ */
+export async function needsOrganizerDays(examBlueprintId: string): Promise<boolean> {
+  const goals = await db.query.goals.findMany({
+    columns: { details: true },
+    limit: GOALS_CHECKED,
+    orderBy: { id: "asc" },
+    where: { examBlueprintId, kind: "exam", status: "active" },
+  });
+
+  if (goals.length === 0) {
+    return hasExamPage(examBlueprintId);
+  }
+
+  return goals.some(
+    (goal) =>
+      !isBookedExam({ details: isJsonObject(goal.details) ? goal.details : {}, kind: "exam" }),
+  );
 }
 
 export function countNextEditionGoals({

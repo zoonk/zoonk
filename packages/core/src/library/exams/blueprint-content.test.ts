@@ -814,6 +814,38 @@ describe(toBlueprintContent, () => {
       expect(isUsableBlueprint({ content, shared: true })).toBe(false);
     },
   );
+
+  it("doesn't share a news article's reading, whose subjects are the test and the jobs announced", () => {
+    const content = readNewsPage({
+      subjects: [
+        { name: "Prova Objetiva", passage: NEWS_TOTAL, questions: 70 },
+        { name: "Oficial", passage: NEWS_TOTAL, questions: null },
+        { name: "Escrevente", passage: NEWS_TOTAL, questions: null },
+      ],
+    });
+
+    const withoutTopics = content.structure.subjects.map((subject) => ({
+      ...subject,
+      topics: [] as string[],
+    }));
+
+    const read = (subjects: typeof withoutTopics) =>
+      isUsableBlueprint({
+        content: { ...content, structure: { ...content.structure, subjects } },
+        shared: true,
+      });
+
+    expect(withoutTopics.map((subject) => subject.name)).toContain("Escrevente");
+    expect(read(withoutTopics)).toBe(false);
+
+    expect(
+      read(
+        withoutTopics.map((subject) =>
+          subject.name === "Escrevente" ? { ...subject, topics: ["Crase"] } : subject,
+        ),
+      ),
+    ).toBe(true);
+  });
 });
 
 describe("a learner's own material", () => {

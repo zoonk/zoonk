@@ -14,6 +14,7 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.BuildConfig
 import com.zoonk.android.data.ClientVersion
 import com.zoonk.android.data.ContentWritingWait
+import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.DevicePasskeys
 import com.zoonk.android.data.DeviceRestoreKeys
 import com.zoonk.android.data.DraftStore
@@ -190,6 +191,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -487,6 +489,11 @@ class AppContainer private constructor(
         scope.launch { sessions.keepRestoreKeys() }
         scope.launch { merge(sessions.state, isForeground, networkAvailable).conflate().collect { reminders.finishPush() } }
         scope.launch { isForeground.collect { if (!it) updates.left() } }
+        scope.launch {
+            isForeground.distinctUntilChanged().filter { it }.collectLatest {
+                if (sessions.readAccountAgain()) cache.invalidate(setOf(DataDomain.OwnPage, DataDomain.UserSession))
+            }
+        }
         scope.launch {
             isForeground
                 .filter { it }

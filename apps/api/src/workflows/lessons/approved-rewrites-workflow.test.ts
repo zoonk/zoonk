@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { sleep } from "workflow";
 import {
   getBillPeriod,
   payingCompany,
@@ -51,6 +50,15 @@ function listWritings() {
     .map(([, args]) => (args as [{ lessonId: string; upkeepHoldId: string }])[0]);
 }
 
+/** Nothing was written, and people still open the lesson they had. */
+const LEFT_OPEN = { contentStatus: "completed", writings: 0 };
+
+async function readOutcome(lessonId: string) {
+  const { contentStatus } = foundRow(await db.query.lessons.findFirst({ where: { id: lessonId } }));
+
+  return { contentStatus, writings: listWritings().length };
+}
+
 function setLimit(organizationId: string, dollars: number) {
   return db
     .update(tables.brandSites)
@@ -87,26 +95,28 @@ describe(approvedRewritesWorkflow, () => {
     ).resolves.toMatchObject({ contentStatus: "completed" });
   });
 
-  it("waits for room under a full limit, with the lesson open meanwhile", async () => {
+  it("ends with the lesson open under a full limit, and a later run with room writes it once", async () => {
     const { batchId, lessonId, organizationId } = await approved({ limit: 49 });
-    const whileWaiting: unknown[] = [];
-
-    vi.mocked(sleep as (duration: string) => Promise<void>).mockImplementation(async () => {
-      whileWaiting.push(
-        await db.query.lessons.findFirst({
-          columns: { contentStatus: true },
-          where: { id: lessonId },
-        }),
-        listWritings().length,
-      );
-
-      await setLimit(organizationId, 100);
-    });
 
     await approvedRewritesWorkflow({ batchId });
 
-    expect(whileWaiting).toStrictEqual([{ contentStatus: "completed" }, 0]);
+    await expect(readOutcome(lessonId)).resolves.toStrictEqual(LEFT_OPEN);
+
+    await setLimit(organizationId, 100);
+    await approvedRewritesWorkflow({ batchId });
+    await approvedRewritesWorkflow({ batchId });
+
     expect(listWritings()).toHaveLength(1);
+  });
+
+  it("puts the lesson back when the apps can't be told it closed", async () => {
+    vi.stubEnv("ZOONK_APP", "api");
+    const { batchId, lessonId } = await approved();
+    getStartMock().mockRejectedValueOnce(new Error("Workflow start failed"));
+
+    await approvedRewritesWorkflow({ batchId });
+
+    await expect(readOutcome(lessonId)).resolves.toStrictEqual(LEFT_OPEN);
   });
 
   it("never writes once the company canceled, and leaves the lesson as it was", async () => {
@@ -119,11 +129,7 @@ describe(approvedRewritesWorkflow, () => {
 
     await approvedRewritesWorkflow({ batchId });
 
-    expect(listWritings()).toStrictEqual([]);
-
-    await expect(
-      db.query.lessons.findFirst({ where: { id: lessonId } }).then(foundRow),
-    ).resolves.toMatchObject({ contentStatus: "completed" });
+    await expect(readOutcome(lessonId)).resolves.toStrictEqual(LEFT_OPEN);
   });
 
   it("writes nothing for a batch nobody approved", async () => {
