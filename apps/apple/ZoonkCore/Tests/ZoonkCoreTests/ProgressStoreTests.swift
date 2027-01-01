@@ -36,7 +36,7 @@ private actor ProgressAPIStub: ProgressAPIClient {
     return try activityResults.removeFirst().get()
   }
 
-  func getEnergy(token: String) async throws -> EnergyProgress? {
+  func getEnergy(token: String) async throws -> EnergyProgress {
     throw APIError.unavailable
   }
 

@@ -172,8 +172,10 @@ import com.zoonk.android.feature.player.steps.lessonBarNote
 import com.zoonk.android.feature.player.steps.offersDontKnow
 import com.zoonk.android.feature.player.steps.recordsInBar
 import com.zoonk.android.feature.player.steps.rememberBoardMisses
+import com.zoonk.android.feature.player.steps.rememberScreenSaid
 import com.zoonk.android.feature.player.steps.rememberScreenWork
 import com.zoonk.android.feature.practice.rememberOffline
+import com.zoonk.android.feature.questions.LocalScreenIsSaid
 import com.zoonk.android.feature.questions.NotSureButton
 import com.zoonk.android.feature.session.SkipStudyBlockItem
 import com.zoonk.android.feature.session.StudyBlockSkipAction
@@ -211,7 +213,7 @@ import com.zoonk.android.ui.components.TooltipBox
 import com.zoonk.android.ui.components.VerdictExplainSheet
 import com.zoonk.android.ui.components.enterHint
 import com.zoonk.android.ui.components.focusMoveTarget
-import com.zoonk.android.ui.components.focusOnShow
+import com.zoonk.android.ui.components.focusReadingAction
 import com.zoonk.android.ui.components.pickIndex
 import com.zoonk.android.ui.components.revealPage
 import com.zoonk.android.ui.components.screenKeys
@@ -483,6 +485,8 @@ fun LessonPlayer(
         return
     }
 
+    val screenSaid = rememberScreenSaid(shownStep.takeIf { deferred == null }, state, actions, language)
+
     // A screen with nothing for the learner's page, and no buddy's help beside its text, stays one centered column.
     val turnShows = screen?.step?.let { it.drawsTurn || beside } != false
     val fillsPage =
@@ -536,39 +540,43 @@ fun LessonPlayer(
         }
         if (state != null && state.run !is LessonRun.Refused && spoken != null) {
             key(exercise.id, deferred?.runId, state.original != null) {
-                SpeakPractice(
-                    lesson,
-                    state,
-                    exercise,
-                    spoken.value,
-                    viewModel.practiceTakes[exercise.id],
-                    viewModel::dispatch,
-                    speakPracticeModel(exercise.id, deferred?.runId, retried = state.original != null) { action, take, helped ->
-                        viewModel.submitPractice(exercise.id, action, deferred?.runId, take, helped)
-                    },
-                    exits::close,
-                    deferred?.runId,
-                    backEnabled = screen?.canGoBack == true,
-                    ask = askButton,
-                    progress = if (deferred == null && screen != null) ({ Segments(screen.segments, state) }) else null,
-                    menu = { item ->
-                        if (viewModel.hasUnsent) UnsavedAnswers()
-                        if (deferred == null) {
-                            bookmark?.invoke()
-                            ScreenMenu(state, screen, viewModel, blockSkip, stepReport, soundsEnabled, latinLetters, item)
-                        }
-                    },
-                    review = viewModel::reviewLesson,
-                )
+                CompositionLocalProvider(LocalScreenIsSaid provides screenSaid.isSaid) {
+                    SpeakPractice(
+                        lesson,
+                        state,
+                        exercise,
+                        spoken.value,
+                        viewModel.practiceTakes[exercise.id],
+                        viewModel::dispatch,
+                        speakPracticeModel(exercise.id, deferred?.runId, retried = state.original != null) { action, take, helped ->
+                            viewModel.submitPractice(exercise.id, action, deferred?.runId, take, helped)
+                        },
+                        exits::close,
+                        deferred?.runId,
+                        backEnabled = screen?.canGoBack == true,
+                        ask = askButton,
+                        progress = if (deferred == null && screen != null) ({ Segments(screen.segments, state) }) else null,
+                        menu = { item ->
+                            if (viewModel.hasUnsent) UnsavedAnswers()
+                            if (deferred == null) {
+                                bookmark?.invoke()
+                                ScreenMenu(state, screen, viewModel, blockSkip, stepReport, soundsEnabled, latinLetters, item)
+                            }
+                        },
+                        review = viewModel::reviewLesson,
+                    )
+                }
             }
             return@SpreadScreen
         }
         if (state != null && screen != null && exercise != null && playing != null && state.run !is LessonRun.Refused) {
             key(exercise.id) {
-                PlayPractice(lesson, state, screen, exercise, playing, viewModel, exits::close, askButton) { items ->
-                    if (viewModel.hasUnsent) UnsavedAnswers()
-                    bookmark?.invoke()
-                    ScreenMenu(state, screen, viewModel, blockSkip, stepReport, soundsEnabled, latinLetters, items, isGenerated = false)
+                CompositionLocalProvider(LocalScreenIsSaid provides screenSaid.isSaid) {
+                    PlayPractice(lesson, state, screen, exercise, playing, viewModel, exits::close, askButton) { items ->
+                        if (viewModel.hasUnsent) UnsavedAnswers()
+                        bookmark?.invoke()
+                        ScreenMenu(state, screen, viewModel, blockSkip, stepReport, soundsEnabled, latinLetters, items, isGenerated = false)
+                    }
                 }
             }
             return@SpreadScreen
@@ -707,6 +715,7 @@ fun LessonPlayer(
                     CompositionLocalProvider(
                         LocalAppliedFigures provides lesson.appliedFigures.filterNot { it.changeId == deferred },
                         LocalAnswerArrives provides !state.reviewing,
+                        LocalScreenIsSaid provides screenSaid.isSaid,
                         LocalPrimaryFocus provides primaryFocus,
                         LocalBuddyLook provides tutor.identity.look,
                         LocalDrawnPlay provides drawnPlay.value,
@@ -783,6 +792,7 @@ fun LessonPlayer(
             }
         }
     }
+    screenSaid.Region()
 }
 
 /** Main's `AnswerExplained` names: a step's kind and a verdict as the web spells them. */
@@ -1019,7 +1029,7 @@ private fun Content(
                                 } else {
                                     Modifier.verticalScroll(turnPageScroll)
                                 },
-                            ).focusOnShow(screenKey)
+                            ).focusReadingAction(screenKey)
                             .padding(vertical = STEP_PADDING),
                         spacing =
                             if (step.practice != null && !state.bridge &&

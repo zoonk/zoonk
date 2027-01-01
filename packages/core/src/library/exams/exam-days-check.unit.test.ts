@@ -1,7 +1,6 @@
 import { type ExamDaysFinding } from "@zoonk/ai/tasks/research/find-exam-days";
 import { describe, expect, it } from "vitest";
-import { type ExamDate, type ExamEdition } from "./blueprint-contract";
-import { EMPTY_BLUEPRINT_CONTENT } from "./empty-blueprint-content";
+import { type ExamDate } from "./blueprint-contract";
 import { isNewerBasis, quotesExamDay, toStatedExamDays } from "./exam-days-check";
 import { isOfficialHost } from "./exam-days-host";
 
@@ -18,8 +17,6 @@ const ORDER_2027 = [
   "Основной период",
   "3 июня 2027 года (четверг) – физика, литература",
 ].join("\n");
-
-const EDITION: ExamEdition = { ...EMPTY_BLUEPRINT_CONTENT.edition, year: 2027 };
 
 function found(
   status: "draft" | "lastSitting" | "official",
@@ -38,14 +35,7 @@ function stated(
   text: string | null,
   language = "ru",
 ) {
-  return toStatedExamDays({
-    edition: EDITION,
-    finding,
-    language,
-    now: NOW,
-    sourceId: "order",
-    text,
-  });
+  return toStatedExamDays({ finding, language, now: NOW, sourceId: "order", text, year: 2027 });
 }
 
 describe(toStatedExamDays, () => {
@@ -180,16 +170,15 @@ describe(toStatedExamDays, () => {
 
   it("refuses an official day already past and a last sitting still ahead", () => {
     const past = { date: "2026-06-04", passage: "4 июня 2026 года (четверг) – физика, литература" };
-    const pastEdition = { ...EDITION, year: 2026 };
 
     expect(
       toStatedExamDays({
-        edition: pastEdition,
         finding: found("official", past),
         language: "ru",
         now: NOW,
         sourceId: "order",
         text: ORDER_2026,
+        year: 2026,
       }),
     ).toBeNull();
 
@@ -495,12 +484,12 @@ describe("what a looked-up day must prove", () => {
     };
 
     const result = toStatedExamDays({
-      edition: { ...EDITION, year: null },
       finding,
       language: "en",
       now: NOW,
       sourceId: "dates",
       text: sat,
+      year: null,
     });
 
     expect(result?.days.map((day) => day.date)).toStrictEqual(["2027-03-06", "2027-05-01"]);
@@ -530,6 +519,14 @@ describe(isNewerBasis, () => {
     );
 
     expect(isNewerBasis({ next: [], stored: [basis("2026-06-04")] })).toBe(false);
+  });
+
+  it("takes final days that correct the same year's, never a repeat or an older year's", () => {
+    const final = { corrects: true, stored: [basis("2027-07-04")] };
+
+    expect(isNewerBasis({ ...final, next: [basis("2027-07-11")] })).toBe(true);
+    expect(isNewerBasis({ ...final, next: [basis("2027-07-04")] })).toBe(false);
+    expect(isNewerBasis({ ...final, next: [basis("2026-07-05")] })).toBe(false);
   });
 });
 

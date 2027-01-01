@@ -59,6 +59,7 @@ export async function markAndDraw({
   ]);
 
   const runs = { lessonId, marksRunId: marks.runId, picturesRunId: pictures.runId };
+  // oxlint-disable-next-line zoonk/no-long-wait -- The picture wait is five minutes.
   const deadline = sleep(new Date(opensAt));
   const read = (previous?: MarksAndPictures) => readSettled({ lessonId, previous, runs });
 
@@ -97,6 +98,7 @@ export async function drawMarkedLesson({
   imageScope,
   lessonId,
 }: Omit<Parameters<typeof markAndDraw>[0], "savedAt">): Promise<void> {
+  // oxlint-disable-next-line zoonk/no-long-wait -- The picture wait is five minutes.
   const deadline = sleep(new Date(Date.now() + PICTURE_WAIT_MS));
 
   const pictures = await start(lessonImagesWorkflow, [

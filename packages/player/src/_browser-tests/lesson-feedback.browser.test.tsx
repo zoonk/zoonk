@@ -8,6 +8,7 @@ import {
   verdictLine,
 } from "../_test-utils/check-answers";
 import { buildAdapters, renderLessonPlayer, startedRun } from "../_test-utils/render-lesson-player";
+import { shownText } from "../_test-utils/shown-text";
 import { buildLesson } from "../preview/preview-lesson";
 import { teachingStep } from "../preview/preview-steps";
 
@@ -75,7 +76,7 @@ describe("lesson feedback", () => {
 
     await next();
 
-    await expect.element(page.getByText(QUESTION)).toBeVisible();
+    await expect.element(shownText(QUESTION)).toBeVisible();
     await expect.element(page.getByText("Quick check", { exact: false })).not.toBeInTheDocument();
 
     await expect
@@ -105,7 +106,7 @@ describe("lesson feedback", () => {
     const previous = page.getByRole("button", { name: "Previous screen" });
     await previous.click();
 
-    await expect.element(page.getByText("A cloud, not a little ball")).toBeVisible();
+    await expect.element(shownText("A cloud, not a little ball")).toBeVisible();
 
     await previous.click();
 

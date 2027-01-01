@@ -143,6 +143,7 @@ import com.zoonk.android.ui.characters.look
 import com.zoonk.android.ui.code.LocalCodeLanguages
 import com.zoonk.android.ui.components.Belt
 import com.zoonk.android.ui.components.BeltMark
+import com.zoonk.android.ui.components.EnergyBattery
 import com.zoonk.android.ui.components.LayoutPart
 import com.zoonk.android.ui.components.LocalNotFoundSearch
 import com.zoonk.android.ui.components.LocalPrivatePictures
@@ -762,13 +763,15 @@ private fun DrawerLearnerPlaces(
     StatsPage.entries.drop(1).forEach { page ->
         val isSelected = page.route == navigator.currentRoute
 
+        val isLearnersOwn = page == StatsPage.Level || page == StatsPage.Energy
         val belt = summary?.level?.takeIf { page == StatsPage.Level }?.let { Belt.fromKey(it.color.value) }
         DrawerItem(
             stringResource(page.label),
             {
                 when {
+                    isLearnersOwn && summary == null -> Skeleton(Modifier.size(24.dp), RoundedCornerShape(4.dp))
+                    page == StatsPage.Energy -> EnergyBattery(((summary?.buddy?.energy ?: 0.0) / 100).toFloat(), Modifier.width(24.dp))
                     belt != null -> BeltMark(belt, Modifier.width(24.dp))
-                    page == StatsPage.Level && summary == null -> Skeleton(Modifier.size(24.dp), RoundedCornerShape(4.dp))
                     else -> NavigationIcon(page.icon.drawable(isSelected))
                 }
             },

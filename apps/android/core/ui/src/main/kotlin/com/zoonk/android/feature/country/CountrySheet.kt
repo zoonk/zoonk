@@ -59,6 +59,7 @@ import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.SectionLabel
 import com.zoonk.android.ui.components.controlInk
+import com.zoonk.android.ui.components.rememberResultsListState
 import com.zoonk.android.ui.theme.zoonk
 import kotlinx.coroutines.launch
 import java.text.Normalizer
@@ -128,7 +129,11 @@ fun CountrySheet(
                 )
                 matches?.takeIf { all.hasContent }?.let { ResultCount(it.size) }
             }
-            LazyColumn(Modifier.weight(1f).selectableGroup(), contentPadding = PaddingValues(bottom = 32.dp)) {
+            LazyColumn(
+                Modifier.weight(1f).selectableGroup(),
+                state = rememberResultsListState(query),
+                contentPadding = PaddingValues(bottom = 32.dp),
+            ) {
                 if (matches != null) {
                     if (matches.isEmpty() && all.hasContent) {
                         item(key = "no-match") { Quiet(stringResource(R.string.country_no_match)) }

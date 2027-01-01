@@ -7,11 +7,20 @@ class FakeSession(
     var session: AuthenticatedSession?,
 ) : SessionSource {
     val expired = mutableListOf<AuthenticatedSession>()
+    var photo: String? = null
+        private set
     override val current get() = session
 
     override suspend fun expire(session: AuthenticatedSession) {
         expired += session
         if (this.session == session) this.session = null
+    }
+
+    override fun showPhoto(
+        session: AuthenticatedSession,
+        photo: String?,
+    ) {
+        if (this.session == session) this.photo = photo
     }
 }
 
@@ -19,6 +28,7 @@ class FakeSessionApi : SessionApi {
     val accounts = mutableMapOf<String, String>()
     val revoked = mutableListOf<String>()
     var failure: ApiError? = null
+    var photo: String? = null
     var gate: CompletableDeferred<Unit>? = null
 
     /** Every restore-key request, by operation. */
@@ -33,7 +43,9 @@ class FakeSessionApi : SessionApi {
 
     override suspend fun currentUser(token: String) =
         failure?.let { throw ApiException(it) }
-            ?: account(accounts[token] ?: throw ApiException(ApiError.Unauthorized)).also { gate?.await() }
+            ?: account(accounts[token] ?: throw ApiException(ApiError.Unauthorized))
+                .let { it.copy(user = it.user.copy(image = photo)) }
+                .also { gate?.await() }
 
     override suspend fun apple(
         request: com.zoonk.api.models.AppleSessionRequest,

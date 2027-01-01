@@ -298,6 +298,83 @@ describe(getExamCalendar, () => {
     });
   });
 
+  it("keeps a day estimated from a passed notice an estimate once the next sittings are announced", () => {
+    const blueprint = withBasis(examBlueprint({ days: ["2026-09-13"], year: 2026 }), [
+      "2027-03-14",
+    ]);
+
+    const goal = goalOn("2027-09-12", { examDay: "official" });
+
+    expect(getExamCalendar({ blueprint, goal })).toMatchObject({
+      days: [{ date: "2027-09-12" }],
+      estimated: true,
+      stageDays: [],
+    });
+  });
+
+  it("keeps the day a learner sat the exam once a later sitting's notice replaces its own", () => {
+    const march = examBlueprint({ days: ["2027-03-14"], year: 2027 });
+
+    const blueprint = {
+      ...march,
+      edition: {
+        ...(march.edition as object),
+        expectedFrom: { dates: [], notices: toBasisDays(["2026-12-13"]) },
+      },
+    };
+
+    expect(getExamCalendar({ blueprint, goal: goalOn("2026-12-13") })).toMatchObject({
+      days: [{ date: "2026-12-13" }],
+      estimated: false,
+      stageDays: [{ date: "2026-12-13" }],
+    });
+  });
+
+  it("never ends an exam expected in December because March's sitting passed", () => {
+    const march = withBasis(examBlueprint({ days: ["2027-03-14"], year: 2027 }), [
+      "2027-03-14",
+      "2027-07-04",
+    ]);
+
+    const edition = march.edition as { expectedFrom: object };
+
+    const blueprint = {
+      ...march,
+      edition: {
+        ...edition,
+        expectedFrom: { ...edition.expectedFrom, notices: toBasisDays(["2026-12-13"]) },
+      },
+    };
+
+    expect(getExamCalendar({ blueprint, goal: goalOn("2027-12-12") })).toMatchObject({
+      days: [{ date: "2027-12-12" }],
+      estimated: true,
+      stageDays: [],
+    });
+  });
+
+  it("never takes the notice's sitting for the exam's when the learner prepares for a later one", () => {
+    const blueprint = withBasis(examBlueprint({ days: ["2027-03-14"], year: 2027 }), [
+      "2027-03-14",
+      "2027-07-04",
+    ]);
+
+    const july = goalOn("2027-07-04", { examMonth: 7, examYear: 2027 });
+    const march = goalOn("2027-03-14", { examYear: 2027 });
+
+    expect(getExamCalendar({ blueprint, goal: july })).toMatchObject({
+      days: [{ date: "2027-07-04" }],
+      estimated: true,
+      stageDays: [],
+    });
+
+    expect(getExamCalendar({ blueprint, goal: march })).toMatchObject({
+      days: [{ date: "2027-03-14" }],
+      estimated: false,
+      stageDays: [{ date: "2027-03-14" }],
+    });
+  });
+
   it("keeps a day moved into the month the learner named estimated once the official days are out", () => {
     const official = withBasis(examBlueprint({ days: ["2027-07-15"], year: 2027 }), ["2026-06-11"]);
     const goal = goalOn("2027-07-08", { examDay: "official", examMonth: 7, examYear: 2027 });

@@ -38,7 +38,7 @@
 - “picture” / “image”: “imagem”, not “figura”
 - “learning path”: “trilha”
 - “prerequisite”: “base”, not “pré-requisito”
-- “Brain Power”: “Poder Mental”
+- “Brain Power”: “Poder Mental”, and after an amount “de Poder Mental” (“1.200 de Poder Mental”)
 - “BP” (Brain Power's short form after an amount, “+50 BP”): “PM”
 - “count” (an answer toward the learner’s score): “contar” (“Não contou”, “Essa resposta já contou”), never “contabilizar”
 - “score”, including an exam's “band”: “pontuação”, not “nota” or “faixa”; the admission cut-off stays “nota de corte”

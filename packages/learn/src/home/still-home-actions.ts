@@ -10,6 +10,7 @@ export const STILL_HOME_ACTIONS: HomeActions = {
   collectionHref: "#",
   courseHref: () => "#",
   dismissFocusTest: nothing,
+  energyHref: "#",
   examHref: "#",
   fightHref: () => "#",
   keepStudying: nothing,

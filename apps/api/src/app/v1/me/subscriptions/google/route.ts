@@ -1,7 +1,6 @@
 import { getMeResponseData } from "@/app/v1/me/_utils/get-me-response";
 import { errors, respondOrThrow } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
-import { scheduleGooglePlayRenewalCheck } from "@/lib/google-play-renewal";
 import { readBody } from "@/lib/request-input";
 import { googlePlaySubscriptionRequestSchema } from "@zoonk/core/subscriptions/google-play-contract";
 import { syncCurrentUserGooglePlaySubscription } from "@zoonk/core/subscriptions/sync-google-play-subscription";
@@ -13,10 +12,7 @@ async function createGooglePlaySubscription(request: NextRequest) {
   const parsed = await readBody(request, googlePlaySubscriptionRequestSchema);
 
   const { data: result, error } = await safeAsync(() =>
-    syncCurrentUserGooglePlaySubscription({
-      ...parsed,
-      scheduleRenewalCheck: scheduleGooglePlayRenewalCheck,
-    }),
+    syncCurrentUserGooglePlaySubscription(parsed),
   );
 
   if (error) {

@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { signInLearner } from "../_test-utils/sign-in-learner";
 import { hasActiveSubscription } from "../auth/subscription";
-import { checkGooglePlayRenewal, findGooglePlayRenewalCheckAt } from "./check-google-play-renewal";
+import { checkGooglePlayRenewal, listDueGooglePlayRenewals } from "./check-google-play-renewal";
 import { processGooglePlayNotification } from "./process-google-play-notification";
 import * as storeSubscriptions from "./reconcile-store-subscription";
 import { syncCurrentUserGooglePlaySubscription } from "./sync-google-play-subscription";
@@ -102,7 +102,6 @@ const google = {
   purchases: new Map<string, Record<string, unknown>>(),
   reads: [] as string[],
   /** Renewal checks scheduled and acknowledgements accepted, in order. */
-  timeline: [] as string[],
   /** Purchases acknowledged before Zoonk saved them, which Google would then let be replaced. */
   unsavedAcknowledgements: [] as string[],
 };
@@ -169,7 +168,6 @@ async function googleFetch(input: RequestInfo | URL, init?: RequestInit) {
     }
 
     google.acknowledgements.push({ body: JSON.parse(init.body), productId, purchaseToken });
-    google.timeline.push(`acknowledge ${purchaseToken}`);
 
     google.purchases.set(purchaseToken, {
       ...google.purchases.get(purchaseToken),
@@ -217,7 +215,6 @@ async function push(
       data: Buffer.from(JSON.stringify(developerNotification)).toString("base64"),
       messageId,
     },
-    scheduleRenewalCheck,
   });
 }
 
@@ -244,12 +241,8 @@ async function waitForReads(purchaseToken: string, count: number) {
   });
 }
 
-async function scheduleRenewalCheck(subscriptionId: string) {
-  google.timeline.push(`schedule ${subscriptionId}`);
-}
-
 function sync(purchaseToken: string) {
-  return syncCurrentUserGooglePlaySubscription({ purchaseToken, scheduleRenewalCheck });
+  return syncCurrentUserGooglePlaySubscription({ purchaseToken });
 }
 
 async function findSubscriptionId(purchaseToken: string) {
@@ -262,24 +255,18 @@ async function findSubscriptionId(purchaseToken: string) {
   return subscription.id;
 }
 
-/** The renewal workflow's check, then the checkpoint it sleeps to next. */
-async function checkRenewal(purchaseToken: string) {
+/** What the daily sweep does for one purchase, and whether it's still due afterward. */
+async function sweepRenewal(purchaseToken: string): Promise<{ checked: boolean; due: boolean }> {
   const subscriptionId = await findSubscriptionId(purchaseToken);
-  await checkGooglePlayRenewal(subscriptionId);
-  return findGooglePlayRenewalCheckAt(subscriptionId);
-}
+  const before = await listDueGooglePlayRenewals();
+  const checked = before.includes(subscriptionId);
 
-/** One wake of the renewal workflow, which ignores a check that fails. */
-async function wakeAtCheckpoint(subscriptionId: string) {
-  const checkAt = await findGooglePlayRenewalCheckAt(subscriptionId);
-
-  if (!checkAt) {
-    throw new Error("The subscription needs no more checks");
+  if (checked) {
+    await checkGooglePlayRenewal(subscriptionId);
   }
 
-  vi.setSystemTime(checkAt);
-  await checkGooglePlayRenewal(subscriptionId).catch(() => null);
-  return checkAt;
+  const after = await listDueGooglePlayRenewals();
+  return { checked, due: after.includes(subscriptionId) };
 }
 
 /** A purchase another request saved: the row its own save writes. */
@@ -313,7 +300,6 @@ describe("Google Play subscriptions", () => {
     google.acknowledgedConcurrently = false;
     google.failingAcknowledgements = 0;
     google.gone.clear();
-    google.timeline = [];
     google.unsavedAcknowledgements = [];
     google.holds.clear();
     google.purchases.clear();
@@ -361,11 +347,6 @@ describe("Google Play subscriptions", () => {
       ]);
 
       expect(google.unsavedAcknowledgements).toStrictEqual([]);
-
-      expect(google.timeline).toStrictEqual([
-        `schedule ${await findSubscriptionId(purchaseToken)}`,
-        `acknowledge ${purchaseToken}`,
-      ]);
 
       await expect(hasPlus(user.id)).resolves.toBe(true);
     });
@@ -1071,9 +1052,10 @@ describe("Google Play subscriptions", () => {
 
       await expect(hasPlus(user.id)).resolves.toBe(true);
 
-      await expect(checkRenewal(purchaseToken)).resolves.toStrictEqual(
-        new Date(paidUntil.getTime() + MS_PER_DAY),
-      );
+      await expect(sweepRenewal(purchaseToken)).resolves.toStrictEqual({
+        checked: true,
+        due: true,
+      });
 
       await expect(hasPlus(user.id)).resolves.toBe(true);
 
@@ -1087,7 +1069,10 @@ describe("Google Play subscriptions", () => {
 
       vi.setSystemTime(paidUntil.getTime() + MS_PER_DAY + MS_PER_MINUTE);
 
-      await expect(checkRenewal(purchaseToken)).resolves.toStrictEqual(renewedUntil);
+      await expect(sweepRenewal(purchaseToken)).resolves.toStrictEqual({
+        checked: true,
+        due: false,
+      });
 
       await expect(findGoogleSubscription(purchaseToken)).resolves.toMatchObject({
         endedAt: null,
@@ -1115,7 +1100,11 @@ describe("Google Play subscriptions", () => {
       vi.setSystemTime(graceUntil.getTime() + MS_PER_MINUTE);
       setPurchase(purchaseToken, { ...inGrace, expiryTime: extendedUntil });
 
-      await expect(checkRenewal(purchaseToken)).resolves.toStrictEqual(extendedUntil);
+      await expect(sweepRenewal(purchaseToken)).resolves.toStrictEqual({
+        checked: true,
+        due: false,
+      });
+
       await expect(hasPlus(user.id)).resolves.toBe(true);
 
       vi.setSystemTime(extendedUntil.getTime() + MS_PER_MINUTE);
@@ -1126,11 +1115,15 @@ describe("Google Play subscriptions", () => {
         state: "SUBSCRIPTION_STATE_ON_HOLD",
       });
 
-      await expect(checkRenewal(purchaseToken)).resolves.toBeNull();
+      await expect(sweepRenewal(purchaseToken)).resolves.toStrictEqual({
+        checked: true,
+        due: false,
+      });
+
       await expect(hasPlus(user.id)).resolves.toBe(false);
     });
 
-    it("acknowledges a saved purchase from its checks when the learner's request fails and nothing else comes", async () => {
+    it("acknowledges a saved purchase from the daily sweep when the learner's request fails and nothing else comes", async () => {
       const user = await userFixture();
       const purchaseToken = makePurchaseToken();
       const expiryTime = new Date(Date.now() + 30 * MS_PER_DAY);
@@ -1140,27 +1133,18 @@ describe("Google Play subscriptions", () => {
         pushSubscriptionChange(purchaseToken, NOTIFICATION.purchased),
       ).resolves.toBeNull();
 
-      google.failingAcknowledgements = 2;
+      google.failingAcknowledgements = 1;
       mockSession(user.id);
 
       await expect(sync(purchaseToken)).rejects.toMatchObject({ reason: "unavailable" });
 
-      const subscriptionId = await findSubscriptionId(purchaseToken);
-
-      expect(google.timeline).toStrictEqual([`schedule ${subscriptionId}`]);
-
-      vi.useFakeTimers({ toFake: ["Date"] });
-      const savedAt = Date.now();
-      await wakeAtCheckpoint(subscriptionId);
-      await wakeAtCheckpoint(subscriptionId);
-      const lastCheckAt = await wakeAtCheckpoint(subscriptionId);
+      await expect(sweepRenewal(purchaseToken)).resolves.toMatchObject({ checked: true });
 
       expect(google.acknowledgements.map((item) => item.purchaseToken)).toStrictEqual([
         purchaseToken,
       ]);
 
-      expect(lastCheckAt.getTime() - savedAt).toBeLessThan(MS_PER_DAY);
-      await expect(findGooglePlayRenewalCheckAt(subscriptionId)).resolves.toStrictEqual(expiryTime);
+      await expect(sweepRenewal(purchaseToken)).resolves.toMatchObject({ due: false });
       await expect(hasPlus(user.id)).resolves.toBe(true);
     });
 
@@ -1176,7 +1160,10 @@ describe("Google Play subscriptions", () => {
       vi.setSystemTime(paidUntil.getTime() + MS_PER_MINUTE);
       google.gone.add(purchaseToken);
 
-      await expect(checkRenewal(purchaseToken)).resolves.toBeNull();
+      await expect(sweepRenewal(purchaseToken)).resolves.toStrictEqual({
+        checked: true,
+        due: false,
+      });
 
       await expect(findGoogleSubscription(purchaseToken)).resolves.toMatchObject({
         status: "canceled",
@@ -1185,7 +1172,7 @@ describe("Google Play subscriptions", () => {
       await expect(hasPlus(user.id)).resolves.toBe(false);
     });
 
-    it("asks Google nothing before the checkpoint or once Google has ended the purchase", async () => {
+    it("asks Google nothing before the period ends or once Google has ended the purchase", async () => {
       const user = await userFixture();
       const [renewedToken, endedToken] = [makePurchaseToken(), makePurchaseToken()];
       const renewedUntil = new Date(Date.now() + 30 * MS_PER_DAY);
@@ -1206,8 +1193,10 @@ describe("Google Play subscriptions", () => {
       await Promise.all([sync(renewedToken), sync(endedToken)]);
       google.reads = [];
 
-      await expect(checkRenewal(renewedToken)).resolves.toStrictEqual(renewedUntil);
-      await expect(checkRenewal(endedToken)).resolves.toBeNull();
+      const idle = { checked: false, due: false };
+
+      await expect(sweepRenewal(renewedToken)).resolves.toStrictEqual(idle);
+      await expect(sweepRenewal(endedToken)).resolves.toStrictEqual(idle);
       expect(google.reads).toStrictEqual([]);
     });
   });

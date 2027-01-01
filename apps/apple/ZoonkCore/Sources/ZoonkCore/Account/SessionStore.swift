@@ -40,6 +40,8 @@ public final class SessionStore {
   @ObservationIgnored public var subscriptionChanged: (@MainActor () -> Void)?
   /// The same learner's name or username changed, here or on another device.
   @ObservationIgnored public var profileChanged: (@MainActor () -> Void)?
+  /// A read of the account brought another photo than the one shown here.
+  @ObservationIgnored public var photoChangedElsewhere: (@MainActor () -> Void)?
   /// A guest logged in or signed up, given both account ids: what this device keeps for the guest is
   /// the account's now, as what the server keeps is.
   @ObservationIgnored public var guestSignedIn:
@@ -248,6 +250,13 @@ public final class SessionStore {
 
     guard case .active(let account) = validation else { return nil }
     return account
+  }
+
+  public func showPhoto(_ image: String?) {
+    guard var account, account.user.image != image else { return }
+
+    account.user.image = image
+    state = .signedIn(account)
   }
 
   public func sendEmailCode(email: String) async -> AccountFailure? {
@@ -756,6 +765,7 @@ public final class SessionStore {
       }
 
       let validationRevision = accountRefreshRevision
+      let shown = account?.user
       let validation = await validateStoredCredential(storedToken)
 
       if case .cancelled = validation {
@@ -766,11 +776,19 @@ public final class SessionStore {
         return await loadLatestCredential()
       }
 
-      if validationRevision != accountRefreshRevision, self.token == storedToken {
+      // A photo changed here while it was read is newer than the one it brings.
+      if self.token == storedToken,
+        validationRevision != accountRefreshRevision || shown?.image != account?.user.image
+      {
         return true
       }
 
       applyStoredCredentialValidation(validation, token: storedToken)
+
+      if let shown, let user = account?.user, user.id == shown.id, user.image != shown.image {
+        photoChangedElsewhere?()
+      }
+
       return true
     } catch {
       failure = .network

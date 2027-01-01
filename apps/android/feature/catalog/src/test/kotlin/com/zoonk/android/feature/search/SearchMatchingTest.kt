@@ -9,6 +9,7 @@ class SearchMatchingTest {
     fun matchingIgnoresAccentsAndCase() {
         assertTrue(matchesSearch("ESTATISTICA", "Estatística"))
         assertFalse(matchesSearch("ば", "は"))
+        assertFalse(matchesSearch("한구", "한국어"))
         assertTrue(matchesSearch("  ", "anything"))
         assertFalse(matchesSearch("plan", "Today"))
     }

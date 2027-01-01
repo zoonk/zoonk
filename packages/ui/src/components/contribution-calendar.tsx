@@ -83,10 +83,7 @@ export function ContributionCalendarCaption({
 }: ComponentProps<"figcaption">) {
   return (
     <figcaption
-      className={cn(
-        "flex flex-wrap items-center justify-between gap-x-4 gap-y-1 max-sm:flex-col max-sm:items-start",
-        className,
-      )}
+      className={cn("flex flex-wrap items-center justify-between gap-x-4 gap-y-1", className)}
       data-slot="contribution-calendar-caption"
       {...props}
     >
@@ -219,7 +216,7 @@ export function ContributionCalendarGrid({
   return (
     <ChartInspectorPoints
       className={cn(
-        "grid auto-cols-fr grid-flow-col gap-(--calendar-gap) overflow-clip focus-visible:ring-0",
+        "grid auto-cols-fr grid-flow-col gap-(--calendar-gap) overflow-clip rounded-none focus-visible:ring-0",
         "w-[calc(var(--calendar-shown)*(var(--calendar-cell)+var(--calendar-gap))-var(--calendar-gap))]",
         "max-sm:in-data-recent-on-phone:[&>:nth-last-child(n+27)]:hidden",
         DAY_RING_CLASS,
