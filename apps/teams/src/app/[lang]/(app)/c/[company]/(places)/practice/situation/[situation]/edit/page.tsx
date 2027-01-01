@@ -1,4 +1,5 @@
-import { SituationEditor } from "@/components/practice/situation-editor";
+import { PersonBar, PersonToSettle } from "@/components/practice/person-check";
+import { PersonScript } from "@/components/practice/person-script";
 import { getSituationPage } from "@/lib/my-practice";
 import { getSituationPagePath } from "@/lib/practice-paths";
 import { missing } from "@/lib/ready-or-missing";
@@ -15,30 +16,35 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("The other person") };
 }
 
-async function Edit({ params }: Pick<Props, "params">) {
+/** The script of somebody people already practice with. A change has to be tested again, so its yes is here too. */
+async function Script({ params }: Pick<Props, "params">) {
   const { company, situation: situationId } = await params;
   const found = await getSituationPage({ company, situationId });
 
-  return found.status === "ready" ? (
+  if (found.status !== "ready") {
+    return missing();
+  }
+
+  const situation = found.data;
+
+  return (
     <PlaceChildPage
       back={{
         href: getSituationPagePath({ company, situationId }),
-        label: getFirstName(found.data.page.person.name),
+        label: getFirstName(situation.page.person.name),
       }}
-      measure="column"
-      title={found.data.page.title}
+      bar={!situation.isTested && <PersonBar company={company} situation={situation} />}
+      header={<PersonToSettle company={company} situation={situation} />}
     >
-      <SituationEditor company={company} situation={found.data} />
+      <PersonScript company={company} situation={situation} />
     </PlaceChildPage>
-  ) : (
-    missing()
   );
 }
 
-export default function EditPage({ params }: Props) {
+export default function ScriptPage({ params }: Props) {
   return (
     <Suspense fallback={<PlaceChildPageSkeleton />}>
-      <Edit params={params} />
+      <Script params={params} />
     </Suspense>
   );
 }

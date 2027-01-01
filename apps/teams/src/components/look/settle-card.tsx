@@ -18,8 +18,8 @@ export function SettleCard({
   amount?: string;
   /** A question whose answers weigh the same, so they stand under it. */
   asks?: boolean;
-  /** Its two or three answers, each a button. */
-  children: React.ReactNode;
+  /** Its two or three answers, each a button. Left out where the answer is on the page under it. */
+  children?: React.ReactNode;
   className?: string;
   line?: React.ReactNode;
   /** A face or a `DocumentPage`. */
@@ -49,7 +49,7 @@ export function SettleCard({
             )}
           </div>
         </div>
-        <div
+        {children && (<div
           className={cn(
             "[&>.bg-transparent]:bg-background flex flex-wrap items-center gap-2",
             !asks &&
@@ -69,7 +69,7 @@ export function SettleCard({
               {amount}
             </span>
           )}
-        </div>
+        </div>)}
       </section>
     </div>
   );

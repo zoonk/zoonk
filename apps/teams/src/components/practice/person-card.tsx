@@ -11,6 +11,7 @@ const FACE = 168;
 export function PersonCard({
   children,
   isPart = false,
+  onSays,
   person,
   says,
   starts,
@@ -19,6 +20,8 @@ export function PersonCard({
   children?: React.ReactNode;
   /** On a page with a title of its own. */
   isPart?: boolean;
+  /** Opens what they say first, for whoever may change it. */
+  onSays?: () => void;
   person: PracticePerson;
   says: string;
   starts: "annoyed" | "listening";
@@ -34,7 +37,9 @@ export function PersonCard({
       )}
       style={{ flex: "1 1 19rem", maxWidth: "min(100%, 26rem)" }}
     >
-      <PracticeBubble className="text-base">{says}</PracticeBubble>
+      <PracticeBubble className="text-base" onClick={onSays}>
+        {says}
+      </PracticeBubble>
       <PracticeFace mood={starts} person={person} size={FACE} />
       <div className="flex flex-col gap-1">
         {isPart ? (
