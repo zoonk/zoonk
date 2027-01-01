@@ -1,18 +1,26 @@
 import { SchoolOnly } from "@/components/app/school-only";
 import { ActivityPiece } from "@/components/library/activity-piece";
+import { CodeTag } from "@/components/library/code-tag";
 import { ItemQuestionsView } from "@/components/library/item-questions";
 import { LessonPiece } from "@/components/library/lesson-piece";
 import { listDetails } from "@/components/library/list-details";
 import { ReadPage } from "@/components/library/page-skeleton";
 import { WrittenWith } from "@/components/library/written-with";
+import { getSubjectPicture } from "@/components/look/kind-stickers";
 import { PrintPage, SheetView } from "@/components/plan/sheet-view";
 import { canUseLibrary } from "@/lib/can-open";
 import { type CurrentSchool } from "@/lib/current-school";
 import { readId, readPlanPlace } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { type ItemPiece, getItemPath, getPiecePath } from "@/lib/school-paths";
+import {
+  type ItemPiece,
+  getItemPath,
+  getPiecePath,
+  getQuestionShelfPath,
+} from "@/lib/school-paths";
 import { type LibraryPage, getLibraryPage } from "@zoonk/core/schools/library/get-library";
 import { getSharedPlan } from "@zoonk/core/schools/library/shared-items";
+import { findPlace } from "@zoonk/core/schools/places/find-place";
 import { getGradeAge } from "@zoonk/core/schools/places/grade-age";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { getItemQuestions } from "@zoonk/core/schools/tests/question-bank";
@@ -40,44 +48,65 @@ type School = CurrentSchool["school"];
 async function Questions({
   back,
   gradeKey,
+  isFromBank,
   language,
-  page: { item, track },
+  page: { board, item, track },
   school,
 }: {
   back: { href: string; label: string };
   gradeKey: string | undefined;
+  isFromBank: boolean;
   language: string;
   page: LibraryPage;
   school: School;
 }) {
   const t = await getExtracted();
   const age = track?.age ?? getGradeAge({ gradeKey, place: school.place });
+  const askedFor = track?.classSubjectId ?? board?.classSubjectId ?? null;
+  const [subjectKey] = item.subjectKeys;
 
   const questions = readyOrMissing(
     await getItemQuestions({
       age,
+      askedFor,
       classSubjectId: track?.classSubjectId ?? null,
       itemId: item.id,
       schoolId: school.id,
     }),
   );
 
-  if (questions.bank.questions.length === 0) {
+  if (questions.bank.questions.length === 0 && !questions.bank.making) {
     notFound();
   }
 
   return (
     <PlaceChildPage
-      back={back}
-      title={t({
-        description: "[question-label] The questions there are for a test.",
-        message: "Questions",
-      })}
+      back={
+        isFromBank
+          ? {
+              href: getQuestionShelfPath({ gradeKey, subjectKey }),
+              label: t({
+                description: "[question-label] The questions there are for a test.",
+                message: "Questions",
+              }),
+            }
+          : back
+      }
+      title={item.title}
     >
       <ItemQuestionsView
         age={age}
+        askedFor={askedFor}
+        code={item.code && <CodeTag item={item} />}
         itemId={item.id}
         key={track?.classSubjectId}
+        picture={
+          item.picture ??
+          getSubjectPicture({
+            languages: findPlace({ code: school.place }).languages,
+            subjectKey: subjectKey ?? null,
+          })
+        }
         questions={questions}
         schoolId={school.id}
         subject={
@@ -90,12 +119,14 @@ async function Questions({
 
 async function Piece({
   at,
+  isFromBank,
   itemId,
   piece,
   planId,
   school,
 }: {
   at: ReturnType<typeof readPlanPlace> & { subjectId: string | undefined };
+  isFromBank: boolean;
   itemId: string;
   piece: ItemPiece;
   planId: string | undefined;
@@ -112,7 +143,14 @@ async function Piece({
 
   if (piece === "questions") {
     return (
-      <Questions back={back} gradeKey={gradeKey} language={language} page={page} school={school} />
+      <Questions
+        back={back}
+        gradeKey={gradeKey}
+        isFromBank={isFromBank}
+        language={language}
+        page={page}
+        school={school}
+      />
     );
   }
 
@@ -164,11 +202,22 @@ async function PieceOf({ params, searchParams }: Props) {
 
   const at = { ...readPlanPlace(query), subjectId: readId(query.class) };
   const planId = readId(query.plan);
+  const isFromBank = query.from === "bank";
 
   return (
-    <SchoolOnly can={canUseLibrary} next={getPiecePath({ ...at, itemId, piece, planId })}>
+    <SchoolOnly
+      can={canUseLibrary}
+      next={getPiecePath({ ...at, isFromBank, itemId, piece, planId })}
+    >
       {({ school }) => (
-        <Piece at={at} itemId={itemId} piece={piece} planId={planId} school={school} />
+        <Piece
+          at={at}
+          isFromBank={isFromBank}
+          itemId={itemId}
+          piece={piece}
+          planId={planId}
+          school={school}
+        />
       )}
     </SchoolOnly>
   );

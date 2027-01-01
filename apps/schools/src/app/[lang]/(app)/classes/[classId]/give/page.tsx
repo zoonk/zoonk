@@ -6,7 +6,7 @@ import { GiveTest } from "@/components/tests/give-test";
 import { GiveCover } from "@/components/work/give-cover";
 import { GiveDraft } from "@/components/work/give-draft";
 import { GiveKinds } from "@/components/work/give-kinds";
-import { GivePicked } from "@/components/work/give-picked";
+import { GivePicked, GiveUnwritten } from "@/components/work/give-picked";
 import { LessonShelf, PracticeShelf } from "@/components/work/give-shelves";
 import { GiveSubjects } from "@/components/work/give-subjects";
 import { useGivenKindNames } from "@/components/work/use-given-kind-names";
@@ -135,7 +135,11 @@ async function PickedOne({
       await getToGive({ classSubjectId, lessonId, personIds: forIds, skillId, textId }),
     ) ?? notFound();
 
-  const { what } = given;
+  const { making, what } = given;
+
+  if (!what && making) {
+    return <GiveUnwritten {...to} making={making} />;
+  }
 
   if (!what) {
     return openChoices(to);

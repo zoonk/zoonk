@@ -5,6 +5,7 @@ import { ItemStem, ItemSupport } from "@zoonk/learn/questions/item-text";
 import { NumericAnswerField } from "@zoonk/learn/questions/numeric-answer-field";
 import { useTrueFalseLabels } from "@zoonk/learn/questions/use-true-false-labels";
 import { ChoiceRows } from "@zoonk/learn/session/question-block/choice-question";
+import { HeardQuestion } from "@zoonk/player/lesson/heard/heard-question";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
@@ -80,7 +81,17 @@ export function TestQuestion({
   onSay: SayAnswer;
   question: ShownTestQuestion;
 }) {
-  const { context, image, question: stem, visual } = question;
+  const { context, heard, image, options, question: stem, questionId, visual } = question;
+
+  if (heard && options) {
+    return (
+      <HeardQuestion
+        onPick={(selectedIndex) => onSay({ answer: { selectedIndex }, isTyped: false })}
+        picked={answer && "selectedIndex" in answer ? answer.selectedIndex : null}
+        question={{ heard, image, options, question: stem, questionId }}
+      />
+    );
+  }
 
   return (
     <div className={cn("flex flex-col gap-6", isLarge && "zoom-[1.3]")} dir="auto">

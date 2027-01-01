@@ -6,14 +6,19 @@ import { type TestToTake } from "@zoonk/core/schools/tests/own-test";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { type TaskSegment } from "@zoonk/learn/_components/task-header";
-import { TaskActionLabel, TaskActions } from "@zoonk/learn/_components/task-layout";
+import { TaskActions } from "@zoonk/learn/_components/task-layout";
 import { TaskFrame } from "@zoonk/learn/shell/task-frame";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { HeardQuestions } from "@zoonk/player/lesson/heard/heard-question";
 import { Button } from "@zoonk/ui/components/button";
+import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
-import { ChevronLeftIcon } from "lucide-react";
+import { ArrowRightIcon, CheckIcon, ChevronLeftIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
+import { HeardMenu } from "../heard/heard-menu";
+import { EndLabel } from "../lesson/course-end";
+import { listHeard } from "../practice/heard-practice";
 import { TaskHeaderEnd } from "../safety/raised-hand";
 import { SignQuestion } from "../signing/sign-question";
 import { SigningChoice } from "../signing/signing-choice";
@@ -25,17 +30,22 @@ import { type OpenTest, useTestRun } from "./use-test-run";
 /** Before the last press: each question by its number, the empty ones easy to see and to go back to. */
 function LastLook({
   answered,
+  isHeard,
   onOpen,
 }: {
   answered: readonly boolean[];
+  /** The numbers say it all to a child who doesn't read yet. */
+  isHeard: boolean;
   onOpen: (index: number) => void;
 }) {
   const t = useExtracted();
   const blanks = answered.filter((isAnswered) => !isAnswered).length;
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold tracking-tight text-balance">
+    <div className={cn("flex flex-col gap-6", isHeard && "flex-1 items-center justify-center")}>
+      <h1
+        className={cn("text-2xl font-semibold tracking-tight text-balance", isHeard && "sr-only")}
+      >
         {blanks > 0
           ? t(
               "{count, plural, one {# question has no answer yet} other {# questions have no answer yet}}",
@@ -43,7 +53,7 @@ function LastLook({
             )
           : t("Every question has an answer")}
       </h1>
-      <ol className="flex flex-wrap gap-2.5">
+      <ol className={cn("flex flex-wrap gap-2.5", isHeard && "justify-center gap-4")}>
         {answered.map((isAnswered, index) => (
           // oxlint-disable-next-line react/no-array-index-key -- A question is its number here.
           <li key={index}>
@@ -53,7 +63,10 @@ function LastLook({
                   ? t("Question {number, number}, answered", { number: index + 1 })
                   : t("Question {number, number}, no answer", { number: index + 1 })
               }
-              className="size-12 rounded-full text-base tabular-nums"
+              className={cn(
+                "size-12 rounded-full text-base tabular-nums",
+                isHeard && "size-16 text-2xl",
+              )}
               onClick={() => onOpen(index)}
               variant={isAnswered ? "secondary" : "outline"}
             >
@@ -79,7 +92,7 @@ function toSegments({ answered, current }: { answered: readonly boolean[]; curre
 function RunningTest({ open, test }: { open: OpenTest; test: TestToTake }) {
   const t = useExtracted();
   const failed = useChangeSaveFailed();
-  const { isFirst, isLarge, now } = test;
+  const { isFirst, isHeard, isLarge, now } = test;
   const run = useTestRun({ isFirst, now, open });
   const { answers, questions } = run;
 
@@ -99,7 +112,7 @@ function RunningTest({ open, test }: { open: OpenTest; test: TestToTake }) {
   }
 
   if (run.isOver) {
-    return <TestStop hasLost={run.hasLost} resultsHref={null} state="done" />;
+    return <TestStop hasLost={run.hasLost} isHeard={isHeard} resultsHref={null} state="done" />;
   }
 
   const move = (to: number) => {
@@ -156,9 +169,9 @@ function RunningTest({ open, test }: { open: OpenTest; test: TestToTake }) {
           )}
           {isLastLook ? (
             <EnterButton busy={isMoving} onClick={handIn}>
-              <TaskActionLabel>
+              <EndLabel icon={CheckIcon} isHeard={isHeard}>
                 {t({ description: "Gives finished work to the teacher.", message: "Hand in" })}
-              </TaskActionLabel>
+              </EndLabel>
             </EnterButton>
           ) : (
             <EnterButton
@@ -166,12 +179,12 @@ function RunningTest({ open, test }: { open: OpenTest; test: TestToTake }) {
               disabled={isFirst && !answers.has(question.questionId)}
               onClick={goOn}
             >
-              <TaskActionLabel>
+              <EndLabel icon={ArrowRightIcon} isHeard={isHeard}>
                 {t({
                   description: "[navigation-action] Goes to the next question.",
                   message: "Next",
                 })}
-              </TaskActionLabel>
+              </EndLabel>
             </EnterButton>
           )}
         </TaskActions>
@@ -181,6 +194,7 @@ function RunningTest({ open, test }: { open: OpenTest; test: TestToTake }) {
       }
       headerEnd={
         <>
+          {isHeard && <HeardMenu />}
           <SignQuestion
             questionId={question?.questionId ?? null}
             questions={questions}
@@ -210,7 +224,7 @@ function RunningTest({ open, test }: { open: OpenTest; test: TestToTake }) {
           question={question}
         />
       ) : (
-        <LastLook answered={isFirst ? [] : answered} onOpen={move} />
+        <LastLook answered={isFirst ? [] : answered} isHeard={isHeard} onOpen={move} />
       )}
     </TaskFrame>
   );
@@ -221,7 +235,7 @@ function StartTest({ assignmentId, test }: { assignmentId: string; test: TestToT
   const router = useRouter();
   const failed = useChangeSaveFailed();
   const [isStarting, startStarting] = useTransition();
-  const { isAgain, minutes, questions, title } = test;
+  const { isAgain, isHeard, minutes, questions, title } = test;
 
   const start = () =>
     startStarting(async () => {
@@ -241,7 +255,7 @@ function StartTest({ assignmentId, test }: { assignmentId: string; test: TestToT
       footer={
         <TaskActions>
           <EnterButton busy={isStarting} onClick={start}>
-            <TaskActionLabel>
+            <EndLabel icon={ArrowRightIcon} isHeard={isHeard}>
               {isAgain
                 ? t({
                     description: "Takes a test they already handed in once more.",
@@ -251,7 +265,7 @@ function StartTest({ assignmentId, test }: { assignmentId: string; test: TestToT
                     description: "[start-button] Begins a lesson, a practice or a task.",
                     message: "Start",
                   })}
-            </TaskActionLabel>
+            </EndLabel>
           </EnterButton>
         </TaskActions>
       }
@@ -279,11 +293,12 @@ function StartTest({ assignmentId, test }: { assignmentId: string; test: TestToT
 
 /** A student's test on their own screen. */
 export function OwnTest({ assignmentId, test }: { assignmentId: string; test: TestToTake }) {
-  const { open, seesResults, state } = test;
+  const { isHeard, open, seesResults, state } = test;
 
   if (state !== "open") {
     return (
       <TestStop
+        isHeard={isHeard}
         resultsHref={state === "done" && seesResults ? getOwnTestPath(assignmentId) : null}
         state={state}
       />
@@ -292,7 +307,13 @@ export function OwnTest({ assignmentId, test }: { assignmentId: string; test: Te
 
   return open ? (
     <SigningChoice key={open.workId} signing={test.signed?.signing ?? null}>
-      <RunningTest open={open} test={test} />
+      {isHeard ? (
+        <HeardQuestions questions={listHeard(open.questions) ?? []}>
+          <RunningTest open={open} test={test} />
+        </HeardQuestions>
+      ) : (
+        <RunningTest open={open} test={test} />
+      )}
     </SigningChoice>
   ) : (
     <StartTest assignmentId={assignmentId} test={test} />

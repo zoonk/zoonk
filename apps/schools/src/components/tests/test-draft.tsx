@@ -265,7 +265,9 @@ export function TestDraft({
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-14">
         {!isOver && (
           <div className="flex flex-col gap-3 lg:order-last">
-            <WayTiles assignmentId={assignmentId} hasScreens={hasLessons} way={way} />
+            {!test.isHeard && (
+              <WayTiles assignmentId={assignmentId} hasScreens={hasLessons} way={way} />
+            )}
             <DayField
               hasHours={isOnScreens}
               last={last}

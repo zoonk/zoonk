@@ -17,7 +17,6 @@ import {
   readTestBank,
   swapTestQuestion,
 } from "@zoonk/core/schools/tests/make-test";
-import { type OwnQuestion } from "@zoonk/core/schools/tests/own-question";
 import {
   type FoundTopic,
   type QuestionBank,
@@ -32,7 +31,6 @@ import { shareTest, takeBackTest } from "@zoonk/core/schools/tests/share-test";
 import { swapSheets } from "@zoonk/core/schools/tests/swap-sheets";
 import { tellOffice } from "@zoonk/core/schools/tests/tell-office";
 import { type TestChange } from "@zoonk/core/schools/tests/test-change";
-import { writeQuestionForTest } from "@zoonk/core/schools/tests/write-question";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -63,6 +61,7 @@ const bankSchema = askedSchema.extend({
 
 const itemBankSchema = askedSchema.extend({
   age: z.int().nullable(),
+  askedFor: uuidSchema().nullable(),
   itemId: uuidSchema(),
   schoolId: uuidSchema(),
 });
@@ -77,8 +76,6 @@ const addedSchema = z.strictObject({
   itemId: uuidSchema(),
   title: z.string(),
 });
-
-const skillSchema = z.strictObject({ assignmentId: uuidSchema(), skillId: uuidSchema() });
 
 const INVALID = { message: "It isn't what the form sends.", status: "invalid" } as const;
 
@@ -143,13 +140,6 @@ export async function addToClassTestAction(
 ): Promise<SchoolAnswer<unknown>> {
   const { data } = addedSchema.safeParse(input);
   return data ? addToClassTest(data) : INVALID;
-}
-
-export async function writeQuestionAction(
-  input: Unchecked<z.input<typeof skillSchema>>,
-): Promise<SchoolAnswer<Extract<OwnQuestion, { kind: "choice" }>>> {
-  const { data } = skillSchema.safeParse(input);
-  return data ? writeQuestionForTest(data) : INVALID;
 }
 
 export async function dropTestAction(

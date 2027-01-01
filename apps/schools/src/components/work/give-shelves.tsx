@@ -83,7 +83,7 @@ export function PracticeShelf({
 }: ShelfProps) {
   return (
     <PictureCards>
-      {skills.map(({ id, name, picture }) => (
+      {skills.map(({ hasQuestions, id, name, picture }) => (
         <PictureCard
           key={id}
           open={{
@@ -96,6 +96,7 @@ export function PracticeShelf({
             }),
           }}
           picture={picture ?? getSubjectPicture({ languages, subjectKey })}
+          state={hasQuestions ? "ready" : "waiting"}
           title={name}
         />
       ))}

@@ -23,6 +23,7 @@
     "./lesson/company-screens": "./src/lesson/company-screens.ts",
     "./lesson/controls/product-action": "./src/lesson/controls/product-action.tsx",
     "./lesson/embed/lesson-embed-shell": "./src/lesson/embed/lesson-embed-shell.tsx",
+    "./lesson/heard/heard-question": "./src/lesson/heard/heard-question.tsx",
     "./lesson/heard/heard-step": "./src/lesson/heard/heard-step.ts",
     "./lesson/lesson-player-context": "./src/lesson/lesson-player-context.tsx",
     "./lesson/lesson-player-provider": "./src/lesson/lesson-player-provider.tsx",

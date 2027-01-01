@@ -9,18 +9,22 @@ import {
   TaskStopMessage,
 } from "@zoonk/learn/_components/task-layout";
 import { TaskFrame } from "@zoonk/learn/shell/task-frame";
-import { CalendarDaysIcon, CheckIcon, LockIcon } from "lucide-react";
+import { CalendarDaysIcon, CheckIcon, HomeIcon, LockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { EndLabel } from "../lesson/course-end";
 import { TaskHeaderEnd } from "../safety/raised-hand";
 
 /** What stands where the questions would be: before its time, after it, or once it's handed in. */
 export function TestStop({
   hasLost = false,
+  isHeard = false,
   resultsHref,
   state,
 }: {
   /** It ended before everything they said got there. */
   hasLost?: boolean;
+  /** Whoever took it doesn't read yet. */
+  isHeard?: boolean;
   /** Once their teacher shared what everyone got. */
   resultsHref: string | null;
   state: Exclude<TestToTake["state"], "open">;
@@ -42,7 +46,7 @@ export function TestStop({
       footer={
         <TaskActions>
           <EnterLink href={resultsHref ?? "/today"} link={SchoolLink}>
-            <TaskActionLabel>
+            <EndLabel icon={HomeIcon} isHeard={isHeard}>
               {resultsHref
                 ? t({
                     description:
@@ -50,7 +54,7 @@ export function TestStop({
                     message: "See how it went",
                   })
                 : t("Today")}
-            </TaskActionLabel>
+            </EndLabel>
           </EnterLink>
         </TaskActions>
       }

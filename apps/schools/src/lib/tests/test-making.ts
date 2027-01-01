@@ -9,7 +9,6 @@ import {
   findTopicsAction,
   readBankAction,
   swapQuestionAction,
-  writeQuestionAction,
 } from "@/lib/tests/test-actions";
 import { type OwnQuestion } from "@zoonk/core/schools/tests/own-question";
 
@@ -26,8 +25,6 @@ export type TestMaking = {
   findTopics: (typed: string) => ReturnType<typeof findTopicsAction>;
   readBank: (asked: AskedBank) => ReturnType<typeof readBankAction>;
   swap: (questionId: string) => ReturnType<typeof swapQuestionAction>;
-  /** Null where no model writes one. */
-  write: ((skillId: string) => ReturnType<typeof writeQuestionAction>) | null;
 };
 
 export function makeClassTest(assignmentId: string): TestMaking {
@@ -36,7 +33,6 @@ export function makeClassTest(assignmentId: string): TestMaking {
     findTopics: (typed) => findTopicsAction({ assignmentId, typed }),
     readBank: (asked) => readBankAction({ assignmentId, ...asked }),
     swap: (questionId) => swapQuestionAction({ assignmentId, questionId }),
-    write: (skillId) => writeQuestionAction({ assignmentId, skillId }),
   };
 }
 
@@ -46,6 +42,5 @@ export function makeRoundTest(roundTestId: string): TestMaking {
     findTopics: (typed) => findRoundTopicsAction({ roundTestId, typed }),
     readBank: (asked) => readRoundBankAction({ roundTestId, ...asked }),
     swap: (questionId) => swapRoundQuestionAction({ questionId, roundTestId }),
-    write: null,
   };
 }

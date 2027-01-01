@@ -27,12 +27,14 @@ function TopicBody({ topic }: { topic: FoundTopic }) {
         </ListRowTitle>
       </ListRowContent>
       <ListRowTrailing className="font-sans">
-        {t({
-          description: "[assessment-count] How many questions a test has.",
-          id: "testQuestions",
-          message: "{count, plural, one {# question} other {# questions}}",
-          values: { count: topic.questions },
-        })}
+        {topic.questions > 0
+          ? t({
+              description: "[assessment-count] How many questions a test has.",
+              id: "testQuestions",
+              message: "{count, plural, one {# question} other {# questions}}",
+              values: { count: topic.questions },
+            })
+          : t("No questions yet")}
       </ListRowTrailing>
     </ListRowBody>
   );

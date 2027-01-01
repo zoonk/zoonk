@@ -265,6 +265,7 @@ export function RoundTestScreen({
       {isAdding && making && (
         <AddQuestion
           hasLessons={test.hasLessons}
+          isHeard={test.isHeard}
           making={making}
           onClose={() => setIsAdding(false)}
         />
