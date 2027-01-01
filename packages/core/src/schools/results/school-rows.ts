@@ -49,6 +49,13 @@ export const toNamer =
     return found ? readName({ language, languages, name: found.name }) : key;
   };
 
+/** Where a grade's subject stands in a file: in the school's own order of both. */
+export const toPlaceOf =
+  ({ grades, subjects }: Record<"grades" | "subjects", readonly { key: string }[]>) =>
+  ({ gradeKey, subjectKey }: { gradeKey: string; subjectKey: string }) =>
+    grades.findIndex(({ key }) => key === gradeKey) * subjects.length +
+    subjects.findIndex(({ key }) => key === subjectKey);
+
 /** Every class that shows a number, by both of them. */
 export function toClassRows(seen: readonly Results[], language: string): ClassRow[] {
   const rows = seen.flatMap((results) => {
@@ -63,28 +70,30 @@ export function toClassRows(seen: readonly Results[], language: string): ClassRo
     }));
   });
 
-  return [
-    ...Map.groupBy(rows, ({ gradeKey, id, subjectKey }) => `${id}:${gradeKey}:${subjectKey}`),
-  ].flatMap(([, own]) => {
-    const [first] = own;
-    const marks = own.find(({ measure }) => measure === "marks");
-    const answers = own.find(({ measure }) => measure === "answers");
+  return [...Map.groupBy(rows, (row) => `${row.id}:${row.gradeKey}:${row.subjectKey}`).values()]
+    .flatMap((own) => {
+      const [first] = own;
+      const marks = own.find(({ measure }) => measure === "marks");
+      const answers = own.find(({ measure }) => measure === "answers");
 
-    return first
-      ? [
-          {
-            average: marks?.average ?? null,
-            averageBefore: marks?.averageBefore ?? null,
-            className: first.className,
-            grade: first.grade,
-            right: answers?.share ?? null,
-            rightBefore: answers?.before ?? null,
-            students: answers?.students ?? marks?.students ?? null,
-            subject: first.subject,
-          },
-        ]
-      : [];
-  });
+      return first
+        ? [
+            {
+              average: marks?.average ?? null,
+              averageBefore: marks?.averageBefore ?? null,
+              className: first.className,
+              grade: first.grade,
+              right: answers?.share ?? null,
+              rightBefore: answers?.before ?? null,
+              students: answers?.students ?? marks?.students ?? null,
+              subject: first.subject,
+            },
+          ]
+        : [];
+    })
+    .toSorted(
+      (a, b) => byClassName(a.className, b.className) || a.subject.localeCompare(b.subject),
+    );
 }
 
 export async function readUseRows(
@@ -106,8 +115,9 @@ export async function readUseRows(
   ]);
 
   const grades = rules.stages.flatMap((stage) => stage.grades);
+  const placeOf = toPlaceOf({ grades, subjects });
 
-  return keepUsedMonths(rows).map((row) => ({
+  return keepUsedMonths(rows.toSorted((a, b) => placeOf(a) - placeOf(b))).map((row) => ({
     ...toUseRow(row),
     grade: nameOf(grades, row.gradeKey),
     school: "",
@@ -241,9 +251,7 @@ export async function* readGradeSkills(
     ...skills.map(({ subjectKey }) => ({ key: subjectKey, name: { en: subjectKey } })),
   ]);
 
-  const placeOf = ({ gradeKey, subjectKey }: GradeSkill) =>
-    grades.findIndex(({ key }) => key === gradeKey) * named.length +
-    named.findIndex(({ key }) => key === subjectKey);
+  const placeOf = toPlaceOf({ grades, subjects: named });
 
   yield skills
     .toSorted((a, b) => placeOf(a) - placeOf(b) || a.name.localeCompare(b.name))

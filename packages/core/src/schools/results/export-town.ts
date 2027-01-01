@@ -14,7 +14,7 @@ import { askedTownSchema, readTown } from "./read-town";
 import { type Counted, type TownSquare } from "./read-town-counts";
 import { type UseRow, keepUsedMonths, toUseOfEach, useSchema } from "./read-use";
 import { toCodes } from "./report-rows";
-import { type UseMonthRow, toNamer, toUseRow } from "./school-rows";
+import { type UseMonthRow, toNamer, toPlaceOf, toUseRow } from "./school-rows";
 import { nameSkills } from "./see-class-report";
 import { readTownUse } from "./see-use";
 import { nameTown, toParts } from "./town-parts";
@@ -131,14 +131,7 @@ export const listTownRows = defineSchoolList({
     const use = keepUsedMonths(used.rows.filter((row) => isAsked(row)));
     const names = nameTown({ inside, squares: [...read.counted, ...use], town });
 
-    const squares = names.grades.flatMap(({ key: gradeKey }) =>
-      names.subjects.map(({ key: subjectKey }) => ({ gradeKey, subjectKey })),
-    );
-
-    const placeOf = (row: TownSquare) =>
-      squares.findIndex(
-        ({ gradeKey, subjectKey }) => gradeKey === row.gradeKey && subjectKey === row.subjectKey,
-      );
+    const placeOf = toPlaceOf(names);
 
     const groups = Map.groupBy(read.counted, ({ gradeKey, skillId, subjectKey }) =>
       [gradeKey, subjectKey, skillId].join(":"),
