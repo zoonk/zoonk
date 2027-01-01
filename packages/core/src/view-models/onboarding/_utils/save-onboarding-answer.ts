@@ -3,6 +3,7 @@ import "server-only";
 import { type Goal, type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { type UsageDecision } from "../../../entitlements/contract";
 import { getAnswerTimeZone } from "../../../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
 import { refreshTestSummary } from "../../../learner/placement/_utils/test-sitting";
@@ -26,11 +27,11 @@ import {
 import { loadReasonCardFocus } from "./reason-answer";
 import { saveAnswerGoal } from "./save-answer-goal";
 
-type OnboardingAnswerWrite = {
-  finished?: OnboardingMissionKey[];
-  previousGoal?: Goal;
-  status: "invalid" | "notFound" | "saved";
-};
+type OnboardingAnswerWrite =
+  | Exclude<UsageDecision, { status: "allowed" }>
+  | { finished?: OnboardingMissionKey[]; previousGoal?: Goal; status: "saved" }
+  | { status: "invalid" }
+  | { status: "notFound" };
 
 /** Subjects picked on a level question shown before the exam's first words keep their old names. */
 async function wordSubmittedSubjects({
@@ -159,7 +160,7 @@ export async function saveAnswerInputs({
         return unchanged({ status: "invalid" });
       }
 
-      const goalChanged = await saveAnswerGoal({
+      const { changed: goalChanged, refused } = await saveAnswerGoal({
         current,
         data: {
           ...getAnswerData({ answer, details, kind: current.kind }),
@@ -171,6 +172,10 @@ export async function saveAnswerInputs({
         input: answer,
         tx,
       });
+
+      if (refused) {
+        return unchanged(refused);
+      }
 
       const settingsChanged =
         current.plan && !isDeepStrictEqual(applied.state.settings, state.settings);
@@ -193,5 +198,6 @@ export async function saveAnswerInputs({
     },
   );
 
-  return { goalIds: result.previousGoal ? [goal.id] : [], ...result };
+  const changed = result.status === "saved" && result.previousGoal !== undefined;
+  return { goalIds: changed ? [goal.id] : [], ...result };
 }

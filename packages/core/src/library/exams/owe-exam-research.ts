@@ -2,11 +2,13 @@ import "server-only";
 import { type Goal, type Plan, type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { namesMatchAcrossSpellings } from "@zoonk/utils/name-words";
+import { type UsageDecision } from "../../entitlements/contract";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { oweGoalCurriculumRebuild } from "../../goals/goal-rebuild-follow-up";
 import { refreshTestSummary } from "../../learner/placement/_utils/test-sitting";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { isExamIdentityOwed } from "../../view-models/onboarding/onboarding-steps";
+import { claimExamResearch } from "./claim-exam-research";
 import { isOtherCountryExam } from "./exam-country";
 import { readExamJob } from "./exam-job";
 import {
@@ -50,16 +52,17 @@ function isLearnersExam({ exam, goal }: { exam: LearnerExamBlueprint; goal: Goal
 /**
  * The answer that says which exam the learner means (its country, its job) owes the research that
  * reads it: the run waiting resumes, or one starts. A shared notice that isn't theirs is let go, so
- * nothing keeps teaching it, and a plan already built from it is built again.
+ * nothing keeps teaching it, and a plan already built from it is built again. The caller rolls back
+ * an answer whose research the learner's allowance refuses.
  */
 export async function oweExamIdentityResearch(
   tx: TransactionClient,
   before: Pick<Goal, "contentCountry" | "details" | "id" | "kind" | "planRevealedAt" | "userId"> & {
     plan: Pick<Plan, "graph"> | null;
   },
-): Promise<void> {
+): Promise<UsageDecision> {
   if (before.kind !== "exam") {
-    return;
+    return { status: "allowed" };
   }
 
   const after = foundRow(await tx.query.goals.findFirst({ where: { id: before.id } }));
@@ -68,13 +71,19 @@ export async function oweExamIdentityResearch(
   const movedJob = readExamJob(after) !== readExamJob(before);
 
   if (isIdentityOwed(after) || !(isIdentityOwed(before) || movedCountry || movedJob)) {
-    return;
+    return { status: "allowed" };
   }
 
   const exam = await loadLearnerBlueprint(after, tx);
 
   if (exam && isLearnersExam({ exam, goal: after })) {
-    return;
+    return { status: "allowed" };
+  }
+
+  const decision = await claimExamResearch({ goal: after, tx });
+
+  if (decision.status !== "allowed") {
+    return decision;
   }
 
   if (exam) {
@@ -98,4 +107,6 @@ export async function oweExamIdentityResearch(
   if (parsePlanGraph(before.plan?.graph).skills.length > 0) {
     await oweGoalCurriculumRebuild({ db: tx, goal: after });
   }
+
+  return decision;
 }
