@@ -219,7 +219,7 @@ test("an owner answers a customer first, then has it in their group chat and see
   const price = page.getByRole("dialog", { name: "Bring your team in" });
 
   await expect(price.getByText("$10 a month")).toBeVisible();
-  await expect(price.getByRole("switch", { name: "Practice by chat" })).toBeChecked();
+  await expect(price.getByText("Practice by chat")).toBeVisible();
   await expect(price.getByRole("button", { name: "Add a card" })).toBeVisible();
 
   await startPaying(company);

@@ -133,7 +133,10 @@ export function Agreed({ currency, plan }: { currency: string; plan: Contract })
       {endsOn && (
         <ValueRow
           icon={CalendarXIcon}
-          name={t({ description: "Beside the last day of a company's plan.", message: "Ends" })}
+          name={t({
+            description: "Beside the last day of a company's plan.",
+            message: "The plan ends",
+          })}
         >
           {day(toIsoDay(endsOn))}
         </ValueRow>
@@ -175,7 +178,10 @@ export function PlanNotice({
     <ListGroup>
       <ValueRow
         icon={CalendarXIcon}
-        name={t({ description: "Beside the last day of a company's plan.", message: "Ends" })}
+        name={t({
+          description: "Beside the last day of a company's plan.",
+          message: "The plan ends",
+        })}
       >
         {day(plan.endsAt)}
       </ValueRow>

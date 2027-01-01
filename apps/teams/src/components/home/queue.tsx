@@ -7,6 +7,7 @@ import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
 import { PictureCard, PictureCards } from "@zoonk/learn/_components/picture-card";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
+import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { FACE_SHARE } from "./item-parts";
@@ -54,6 +55,11 @@ function Card({ item, onPick }: { item: QueueItem; onPick: () => void }) {
   );
 }
 
+/** The picture's room is a container of its own, 6rem on a card and 2.75 in a phone's row, so it says which one it is. */
+const REST_ROOM: CSSPropertiesWithVariables = {
+  "--cover-room": "clamp(0rem, (100cqw - 4rem) * 9999, 1rem)",
+};
+
 /** Overlapped as a team's faces are, so three of them fit where a phone's row has one picture. */
 const REST_SIZE = coverSquare({ phone: 1.3, wide: 4.4 });
 const REST_OVERLAP = `calc(${coverSize({ phone: 1.3, wide: 4.4 })} * -0.44)`;
@@ -96,7 +102,7 @@ function MoreCard({ items, onOpen }: { items: readonly QueueItem[]; onOpen: () =
   return (
     <PictureCard
       art={
-        <span className="flex">
+        <span className="flex" style={REST_ROOM}>
           {items.slice(0, MOST_REST).map((item, index) => (
             <RestPicture isFirst={index === 0} item={item} key={item.key} />
           ))}

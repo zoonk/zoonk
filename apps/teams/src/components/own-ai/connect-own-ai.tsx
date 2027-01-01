@@ -11,7 +11,7 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { AIToolIcon } from "@zoonk/ui/components/ai-tool-icon";
 import { Button } from "@zoonk/ui/components/button";
-import { showSuccessToast } from "@zoonk/ui/components/toast";
+import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { useClipboard } from "@zoonk/ui/hooks/use-clipboard";
 import { getClaudeInstallUrl } from "@zoonk/utils/company-ai-tools";
 import { ExternalLinkIcon, PlugIcon } from "lucide-react";
@@ -23,8 +23,11 @@ export function ConnectOwnAi() {
   const t = useExtracted();
   const { copy, isCopied } = useClipboard();
 
-  const copyAddress = () => {
-    void copy(MCP_URL);
+  const copyAddress = async () => {
+    if (!(await copy(MCP_URL))) {
+      showErrorToast(t("We couldn’t copy the link."));
+      return;
+    }
 
     showSuccessToast(
       t({
@@ -72,7 +75,7 @@ export function ConnectOwnAi() {
                   message: "Copy the address",
                 })
           }
-          onClick={copyAddress}
+          onClick={() => void copyAddress()}
           size="sm"
           variant="outline"
         >
