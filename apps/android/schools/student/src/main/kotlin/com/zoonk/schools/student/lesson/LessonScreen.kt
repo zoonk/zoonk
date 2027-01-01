@@ -59,6 +59,7 @@ import com.zoonk.schools.student.signing.rememberSigning
 import com.zoonk.schools.student.signing.signedWords
 import com.zoonk.schools.student.study.NotRead
 import com.zoonk.schools.student.study.StudyEnd
+import com.zoonk.schools.student.study.StudyLabel
 import com.zoonk.schools.student.study.TalkButton
 import com.zoonk.schools.student.study.ToToday
 import com.zoonk.schools.student.study.WhatsNext
@@ -237,7 +238,7 @@ private fun LessonEnd(
     val stop = onPath?.next
     val done: @Composable () -> Unit = {
         OutlinedButton(onClick = onClose) {
-            EndLabel(stringResource(ZoonkR.string.player_done), ZoonkR.drawable.ic_home, heard)
+            StudyLabel(stringResource(ZoonkR.string.player_done), ZoonkR.drawable.ic_home, heard)
         }
     }
     when {
@@ -257,7 +258,7 @@ private fun LessonEnd(
             StudyEnd(given.lesson.title, after.finished, navigator, onClose, unsaved, goal, WhatsNext(stop.title, stop.picture)) { main ->
                 done()
                 Button(onClick = { navigator.goOn(stop.page) }, modifier = main) {
-                    EndLabel(stringResource(R.string.school_study_next), ZoonkR.drawable.ic_arrow_forward, heard)
+                    StudyLabel(stringResource(R.string.school_study_next), ZoonkR.drawable.ic_arrow_forward, heard)
                 }
             }
         }
@@ -267,7 +268,7 @@ private fun LessonEnd(
             StudyEnd(given.lesson.title, after.finished, navigator, onClose, unsaved, goal, WhatsNext(next.title, next.picture)) { main ->
                 done()
                 Button(onClick = model::openNext, modifier = main, busy = model.isOpeningNext) {
-                    EndLabel(stringResource(ZoonkR.string.player_next_lesson), ZoonkR.drawable.ic_arrow_forward, heard)
+                    StudyLabel(stringResource(ZoonkR.string.player_next_lesson), ZoonkR.drawable.ic_arrow_forward, heard)
                 }
             }
         }
@@ -275,7 +276,7 @@ private fun LessonEnd(
         else -> {
             StudyEnd(given.lesson.title, after.finished, navigator, onClose, unsaved, goal) { main ->
                 Button(onClick = onClose, modifier = main) {
-                    EndLabel(stringResource(ZoonkR.string.player_done), ZoonkR.drawable.ic_home, heard)
+                    StudyLabel(stringResource(ZoonkR.string.player_done), ZoonkR.drawable.ic_home, heard)
                 }
             }
         }
