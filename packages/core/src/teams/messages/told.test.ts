@@ -139,11 +139,12 @@ describe("what somebody was given", () => {
 
     const left = (await hear(world, LATER)).flat();
 
-    expect([...heard.flat(), ...left].toSorted()).toStrictEqual([
-      "The first",
-      "The fourth",
-      "The second",
-      "The third",
-    ]);
+    const all = [...heard.flat(), ...left];
+
+    expect(all).toHaveLength(4);
+
+    expect(new Set(all)).toStrictEqual(
+      new Set(["The first", "The fourth", "The second", "The third"]),
+    );
   });
 });
