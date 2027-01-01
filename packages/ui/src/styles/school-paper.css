@@ -6,6 +6,7 @@
 @utility school-paper {
   --school-line: #7a5a2338;
   --school-margin: #c2321e59;
+  --school-marker: #f7d84ab3;
   --school-pen: #b62a17;
   --school-sheet: #f3e9cf;
   background-color: #e6d7b3;
@@ -22,6 +23,7 @@
   @variant dark {
     --school-line: #ffffff12;
     --school-margin: #ffffff1f;
+    --school-marker: #ffcf5c47;
     --school-pen: #ffcf5c;
     --school-sheet: #28493f;
     background-color: #1f3d36;

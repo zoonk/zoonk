@@ -72,7 +72,7 @@ function useWaitSteps({
   run,
   wait,
 }: Pick<PlanWaitProps, "goalKind" | "guide" | "notice" | "run" | "wait">): {
-  /** About how long lesson 1 still takes; null past its usual time. */
+  /** About how long what's being written still takes; null past its usual time. */
   minutes: number | null;
   steps: GuideStepRow[];
 } {
@@ -147,7 +147,7 @@ function useWaitSteps({
   };
 
   return {
-    minutes: lessonWait.minutes,
+    minutes: wait.kind === "plan" ? planWait.minutes : lessonWait.minutes,
     steps: [
       { icon: TargetIcon, key: "goal", state: "done", title: t("Set a goal") },
       ...(personalize ? [questions] : []),
@@ -246,7 +246,7 @@ function StepsWait({
               <OnboardingSecondaryButton onClick={onHowItWorks}>
                 {t({
                   description:
-                    "[how-it-works] Opens a few drawings that tell how the learner's study plan works.",
+                    "Opens a few drawings that tell how the learner's study plan works.",
                   message: "How it works",
                 })}
               </OnboardingSecondaryButton>
@@ -286,7 +286,7 @@ export function PlanWait({ story, storyFacts, wait, ...props }: PlanWaitProps) {
   );
 
   const now = steps.find((step) => step.state === "current");
-  const facts = wait.kind === "lesson" || wait.kind === "lessonReady" ? storyFacts : null;
+  const facts = now ? storyFacts : null;
 
   // It opens by itself only over a lesson being written: one that's ready is the better way to see.
   const tells = story.state === "open" || (story.state === "new" && opened === "lesson");
@@ -297,16 +297,17 @@ export function PlanWait({ story, storyFacts, wait, ...props }: PlanWaitProps) {
         {!isReady || wait.kind === opened ? null : announcement}
       </StatusRegion>
 
-      {facts && tells ? (
+      {now && facts && tells ? (
         <HowItWorks
           facts={facts}
-          lesson={{
-            href: wait.kind === "lessonReady" ? lessonHref(wait.lesson.id) : null,
-            minutes,
-            share: now?.share ?? 0,
-            title: now?.title,
-          }}
           story={story}
+          wait={{
+            action: isReady ? (
+              <PlanWaitAction lessonHref={lessonHref} onSeePlan={props.onSeePlan} wait={wait} />
+            ) : null,
+            minutes,
+            step: now,
+          }}
         />
       ) : (
         <StepsWait

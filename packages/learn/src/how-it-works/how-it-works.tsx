@@ -1,9 +1,7 @@
 "use client";
 
 import { cn } from "@zoonk/ui/lib/utils";
-import { PlayIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { EnterLink } from "../_components/enter-button";
 import { ProgressRing } from "../_components/progress-ring";
 import { StatusRegion } from "../_components/status-region";
 import { StepDots } from "../_components/step-dots";
@@ -11,6 +9,7 @@ import { useFormatDuration } from "../_utils/time-format";
 import { usePressGuard } from "../_utils/use-press-guard";
 import { BuddyArt } from "../buddies/buddy-art";
 import { useOnboardingBuddy } from "../onboarding/buddy-says";
+import { type GuideStepRow } from "../onboarding/guide-steps";
 import {
   OnboardingActions,
   OnboardingColumn,
@@ -21,37 +20,44 @@ import {
 import { BeatPicture, type StoryFacts } from "./beat-picture";
 import { type Story } from "./use-story";
 
-/** The lesson 1 a story is told over: being written, or ready to start. */
-export type StoryLesson = {
-  /** Null until it can start. */
-  href: string | null;
+/** What the learner waits for while the story is told: lesson 1, or their plan. */
+export type StoryWait = {
+  /** What takes the main button once there's something to open; null until then. */
+  action: React.ReactNode;
   /** About how long is left; null past the usual time. */
   minutes: number | null;
-  share: number;
-  /** The lesson's own once it can start, and until then what's being done for it. */
-  title: React.ReactNode;
+  /** The one thing being written, or ready to open. */
+  step: Pick<GuideStepRow, "icon" | "share" | "title">;
 };
 
-/** The lesson being written, then the lesson itself: the one thing this screen is waiting for. */
-function LessonLine({ lesson: { href, minutes, share, title } }: { lesson: StoryLesson }) {
+/** The one thing being written, and then ready. */
+function WaitLine({
+  wait: {
+    action,
+    minutes,
+    step: { icon: Icon, share = 0, title },
+  },
+}: {
+  wait: StoryWait;
+}) {
   const t = useExtracted();
   const formatDuration = useFormatDuration();
 
   return (
     <p className="flex min-w-0 flex-1 items-center gap-2.5 text-sm">
-      {href ? (
+      {action ? (
         <span
           aria-hidden="true"
           className="animate-settle text-success-text ring-success flex size-7 shrink-0 items-center justify-center rounded-full ring-2 ring-inset"
         >
-          <PlayIcon className="size-3.5 fill-current" />
+          <Icon className="size-3.5" />
         </span>
       ) : (
         <ProgressRing className="size-7" moving={minutes === null} share={share} strokeWidth={12} />
       )}
       <span className="min-w-0 truncate">
         <span className="font-medium">{title}</span>
-        {!href && minutes !== null && (
+        {!action && minutes !== null && (
           <span className="text-muted-foreground ms-2">
             {t({
               description: "How long is left of a short wait, such as about 2 min.",
@@ -67,22 +73,21 @@ function LessonLine({ lesson: { href, minutes, share, title } }: { lesson: Story
 
 /**
  * How a plan works: one moment of studying a screen, as it usually goes and then, on the learner's
- * press, as it goes here. Nothing asks them anything or moves on by itself. Told over lesson 1 while
- * it's written, its Start takes the main action once it's ready.
+ * press, as it goes here. Nothing asks them anything or moves on by itself. Told over a wait, what
+ * they wait for takes the main button once it's ready.
  */
 export function HowItWorks({
   facts,
-  lesson = null,
   story,
+  wait = null,
 }: {
   facts: StoryFacts;
-  lesson?: StoryLesson | null;
   story: Story;
+  wait?: StoryWait | null;
 }) {
   const t = useExtracted();
   const buddy = useOnboardingBuddy();
-  const startHref = lesson?.href ?? null;
-  const pressGuard = usePressGuard(startHref ? "ready" : "waiting", { arrives: true });
+  const pressGuard = usePressGuard(wait?.action ? "ready" : "waiting", { arrives: true });
   const { beat, isLast, press, turned } = story;
   const isOver = turned && isLast;
   const onward = turned ? t("Next") : beat.action;
@@ -92,14 +97,12 @@ export function HowItWorks({
       bar={
         <div className="contents" {...pressGuard}>
           <OnboardingActions>
-            {startHref ? (
+            {wait?.action ? (
               <>
                 {!isOver && (
                   <OnboardingSecondaryButton onClick={press}>{onward}</OnboardingSecondaryButton>
                 )}
-                <EnterLink href={startHref} lessonWritten>
-                  {t("Start lesson 1")}
-                </EnterLink>
+                {wait.action}
               </>
             ) : (
               <>
@@ -119,9 +122,9 @@ export function HowItWorks({
       className="gap-5"
     >
       <div className="flex items-center gap-4">
-        {lesson && <LessonLine lesson={lesson} />}
+        {wait && <WaitLine wait={wait} />}
         <StepDots
-          className={lesson ? "w-16 shrink-0" : "w-full"}
+          className={wait ? "w-16 shrink-0" : "w-full"}
           current={story.index}
           total={story.count}
         />

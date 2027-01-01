@@ -5,20 +5,20 @@ import { type ExamPage } from "@zoonk/core/exams/page/exam-page-contract";
 import { type CourseTone } from "./course-tone";
 
 /** The exam, or the first of its jobs, phases or papers whose notice says what every subject counts. */
-function findWeighed(exam: ExamPage): WeighedExam | null {
-  const weighed = [exam, ...exam.jobs].find(({ worth }) => worth.length > 0);
+function readWeighed(exam: ExamPage): WeighedExam {
+  const { parts, worth } = [exam, ...exam.jobs].find((entry) => entry.worth.length > 0) ?? exam;
 
-  const names = weighed?.parts.flatMap(({ choices, subjects }) =>
+  const names = parts.flatMap(({ choices, subjects }) =>
     [...subjects, ...choices].map(({ name }) => name),
   );
 
-  return weighed ? { subjects: [...new Set(names)], worth: weighed.worth } : null;
+  return { subjects: [...new Set(names)], worth };
 }
 
 /** Where a plan for this exam starts, drawn from its own notice. */
 export async function ExamOrder({ exam, tone }: { exam: ExamPage; tone: CourseTone }) {
   const [idea, names] = await Promise.all([
-    getExamOrderIdea({ weighed: findWeighed(exam) }),
+    getExamOrderIdea({ exam: readWeighed(exam) }),
     getFeatureNames(),
   ]);
 

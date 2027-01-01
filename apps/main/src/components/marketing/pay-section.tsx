@@ -41,13 +41,13 @@ async function PaySheet({ exam, pay: { job, months, pay, price } }: PaySheetProp
       className="st-piece st-pay"
       style={placeStyle({ at: [20, 90, 580, 0], phone: [20, 24, 350, 0] })}
     >
-      <p>
+      <p className="st-pay-job">
         <b>{job ?? exam}</b>
         <strong>{pay}</strong>
         <span>{aMonth}</span>
       </p>
       <PaySquares months={months} />
-      <p>
+      <p className="st-pay-plan">
         <i aria-hidden="true" />
         <b>{plan}</b>
         <strong>{price}</strong>
@@ -106,9 +106,8 @@ export async function PaySection({
       })}
       lead={t({
         description:
-          "Under “What it pays. What it costs.”, beside a job's monthly pay and the price of Zoonk Plus. The pay is the one the exam's official document gives to people who start in the job.",
-        message:
-          "Starting pay before taxes, from the official guide, beside a month of Zoonk Plus.",
+          "Under “What it pays. What it costs.”, beside a job's monthly pay and our monthly price. The pay is the one the exam's official document gives to people who start in the job.",
+        message: "Starting pay before taxes, from the official guide, beside a month of Zoonk.",
       })}
       scene={
         <Scene height={720} phone={465}>

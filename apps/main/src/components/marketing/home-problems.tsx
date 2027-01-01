@@ -49,7 +49,7 @@ export async function ProblemsSection() {
             span={6}
             title={t.rich({
               description:
-                "[problem] A card on the home page: what a visitor wants, in their own words, then how Zoonk answers. A study plan starts with what gives the most points on the exam. <em> marks the answer, on its own line.",
+                "A card on the home page: what a visitor wants, in their own words, then how Zoonk answers. A study plan starts with what gives the most points on the exam. <em> marks the answer, on its own line.",
               message: "I want to pass an exam. <em>Start with what counts most.</em>",
               values: { em },
             })}
@@ -69,7 +69,7 @@ export async function ProblemsSection() {
             span={6}
             title={t.rich({
               description:
-                "[problem] A card on the home page: what a visitor wants, in their own words, then how Zoonk answers: with conversations out loud from the first lessons. <em> marks the answer, on its own line.",
+                "A card on the home page: what a visitor wants, in their own words, then how Zoonk answers: with conversations out loud from the first lessons. <em> marks the answer, on its own line.",
               message: "I want to speak a language. <em>Start by speaking.</em>",
               values: { em },
             })}
@@ -89,7 +89,7 @@ export async function ProblemsSection() {
             span={6}
             title={t.rich({
               description:
-                "[problem] A card on the home page: what a visitor wants, in their own words, then how Zoonk answers: the plan teaches what the job asks for. <em> marks the answer, on its own line.",
+                "A card on the home page: what a visitor wants, in their own words, then how Zoonk answers: the plan teaches what the job asks for. <em> marks the answer, on its own line.",
               message: "I want a new job. <em>Learn what it asks for.</em>",
               values: { em },
             })}
@@ -109,7 +109,7 @@ export async function ProblemsSection() {
             span={6}
             title={t.rich({
               description:
-                "[problem] A card on the home page: what a visitor wants, in their own words, then how Zoonk answers: lessons where they press and move things. <em> marks the answer, on its own line.",
+                "A card on the home page: what a visitor wants, in their own words, then how Zoonk answers: lessons where they press and move things. <em> marks the answer, on its own line.",
               message: "I want to learn something new. <em>Start by doing.</em>",
               values: { em },
             })}

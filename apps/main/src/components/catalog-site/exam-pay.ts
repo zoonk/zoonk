@@ -15,25 +15,25 @@ export async function readExamPay({ pay }: Pick<ExamPage, "pay">): Promise<strin
   const words = {
     hour: t({
       description:
-        "[pay] Beside an exam's name: what the job it leads to pays somebody who starts in it. It has to read as the job's pay, never as our price.",
+        "Beside an exam's name: what the job it leads to pays somebody who starts in it. It has to read as the job's pay, never as our price.",
       message: "Starting pay: {amount} an hour",
       values,
     }),
     month: t({
       description:
-        "[pay] Beside an exam's name: what the job it leads to pays somebody who starts in it. It has to read as the job's pay, never as our price.",
+        "Beside an exam's name: what the job it leads to pays somebody who starts in it. It has to read as the job's pay, never as our price.",
       message: "Starting pay: {amount} a month",
       values,
     }),
     week: t({
       description:
-        "[pay] Beside an exam's name: what the job it leads to pays somebody who starts in it. It has to read as the job's pay, never as our price.",
+        "Beside an exam's name: what the job it leads to pays somebody who starts in it. It has to read as the job's pay, never as our price.",
       message: "Starting pay: {amount} a week",
       values,
     }),
     year: t({
       description:
-        "[pay] Beside an exam's name: what the job it leads to pays somebody who starts in it. It has to read as the job's pay, never as our price.",
+        "Beside an exam's name: what the job it leads to pays somebody who starts in it. It has to read as the job's pay, never as our price.",
       message: "Starting pay: {amount} a year",
       values,
     }),

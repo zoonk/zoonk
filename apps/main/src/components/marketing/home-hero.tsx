@@ -1,5 +1,6 @@
-import { CoursesPaper, TabPaper, VideoPaper } from "@zoonk/learn/how-it-works/course-papers";
-import { NoticePaper, WordListPaper } from "@zoonk/learn/how-it-works/papers";
+import { VideoPaper } from "@zoonk/learn/how-it-works/course-papers";
+import { ChatPaper, HighlightsPaper, TimetablePaper } from "@zoonk/learn/how-it-works/desk-papers";
+import { WordListPaper } from "@zoonk/learn/how-it-works/papers";
 import { PaperSheet, Scene } from "@zoonk/ui/components/poster";
 
 /** What a visitor studies with today, scattered around the first words: the plan they get lies on top of it. */
@@ -13,13 +14,13 @@ export function HomeHeroPapers() {
         <WordListPaper />
       </PaperSheet>
       <PaperSheet at={[74, 668, 300, -7]} phone={[-44, 22, 196, -9]}>
-        <CoursesPaper />
+        <TimetablePaper />
       </PaperSheet>
       <PaperSheet at={[1196, 112, 272, 9]} phone={[240, 16, 196, 9]}>
-        <NoticePaper />
+        <HighlightsPaper />
       </PaperSheet>
       <PaperSheet at={[1206, 382, 262, -7]} phone={null}>
-        <TabPaper />
+        <ChatPaper />
       </PaperSheet>
     </Scene>
   );

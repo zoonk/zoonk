@@ -197,6 +197,7 @@
     "./home/still-home-actions": "./src/home/still-home-actions.ts",
     "./how-it-works/ask-card": "./src/how-it-works/ask-card.tsx",
     "./how-it-works/course-papers": "./src/how-it-works/course-papers.tsx",
+    "./how-it-works/desk-papers": "./src/how-it-works/desk-papers.tsx",
     "./how-it-works/order-picture": "./src/how-it-works/order-picture.tsx",
     "./how-it-works/papers": "./src/how-it-works/papers.tsx",
     "./how-it-works/place-picture": "./src/how-it-works/place-picture.tsx",

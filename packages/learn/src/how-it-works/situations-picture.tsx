@@ -9,19 +9,19 @@ export function SituationsPicture({ turned }: { turned: boolean }) {
 
   const first = [
     t({
-      description: "[situation] A language course's chapter, named after what you do in it.",
+      description: "A language course's chapter, named after what you do in it.",
       message: "Meet someone",
     }),
     t({
-      description: "[situation] A language course's chapter, named after what you do in it.",
+      description: "A language course's chapter, named after what you do in it.",
       message: "Order a drink at a café",
     }),
     t({
-      description: "[situation] A language course's chapter, named after what you do in it.",
+      description: "A language course's chapter, named after what you do in it.",
       message: "Find a place in a building",
     }),
     t({
-      description: "[situation] A language course's chapter, named after what you do in it.",
+      description: "A language course's chapter, named after what you do in it.",
       message: "Buy something in a shop",
     }),
   ];

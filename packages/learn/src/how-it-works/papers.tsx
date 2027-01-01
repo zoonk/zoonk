@@ -63,12 +63,12 @@ export function WordListPaper() {
   const t = useExtracted();
 
   const words = [
-    t({ description: "[beginner-word] One of a language course's first words.", message: "apple" }),
-    t({ description: "[beginner-word] One of a language course's first words.", message: "boy" }),
-    t({ description: "[beginner-word] One of a language course's first words.", message: "cat" }),
-    t({ description: "[beginner-word] One of a language course's first words.", message: "milk" }),
-    t({ description: "[beginner-word] One of a language course's first words.", message: "bread" }),
-    t({ description: "[beginner-word] One of a language course's first words.", message: "girl" }),
+    t({ description: "One of a language course's first words.", message: "apple" }),
+    t({ description: "One of a language course's first words.", message: "boy" }),
+    t({ description: "One of a language course's first words.", message: "cat" }),
+    t({ description: "One of a language course's first words.", message: "milk" }),
+    t({ description: "One of a language course's first words.", message: "bread" }),
+    t({ description: "One of a language course's first words.", message: "girl" }),
   ];
 
   return (

@@ -257,6 +257,7 @@ test("lesson 1's wait stops giving time when its estimate runs out, though the r
   });
 
   await page.goto(`/start/${goal.id}`);
+  await page.getByRole("button", { exact: true, name: "Skip" }).click();
 
   const step = page.locator('[data-slot="guide-step"][data-state="current"]');
 
@@ -268,6 +269,40 @@ test("lesson 1's wait stops giving time when its estimate runs out, though the r
   await expect(step.getByText(/^About .* left$/u)).toBeHidden({ timeout: NEXT_CHECK_TIMEOUT_MS });
 
   expect(connections).toBeGreaterThan(opened);
+});
+
+test("the wait for lesson 1 tells how the plan works, a learner can skip it and ask again, and Start takes its main button", async ({
+  noProgressUser,
+  userWithoutProgress: page,
+}) => {
+  const { finishLesson, goal, lesson } = await createWaitingGoal({
+    answered: ALL_ANSWERED,
+    page,
+    userId: noProgressUser.id,
+  });
+
+  await page.goto(`/start/${goal.id}`);
+  await page.getByRole("button", { exact: true, name: "Close them" }).click();
+
+  await expect(page.getByRole("heading", { level: 1, name: "Start here." })).toBeVisible();
+
+  await page.getByRole("button", { exact: true, name: "Skip" }).click();
+
+  await expect(page.getByRole("button", { exact: true, name: "Play a lesson now" })).toBeVisible();
+
+  await page.getByRole("button", { exact: true, name: "How it works" }).click();
+  await finishLesson();
+  const start = page.getByRole("link", { exact: true, name: "Start lesson 1" });
+
+  await expect(start).toBeVisible({ timeout: NEXT_CHECK_TIMEOUT_MS });
+
+  await page.getByRole("button", { exact: true, name: "Close them" }).click();
+
+  await expect(page.getByRole("button", { exact: true, name: "Next" })).toBeVisible();
+
+  await start.click();
+
+  await expect(page).toHaveURL((url) => url.pathname === `/learn/${lesson.id}`);
 });
 
 test("Continue right after Back goes on, since Back is no tap on the question's bar", async ({

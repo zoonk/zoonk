@@ -731,49 +731,6 @@
   font-weight: 560;
   letter-spacing: -0.03em;
 
-  & > p {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0 calc(10 * var(--u));
-
-    & > span {
-      color: var(--st-muted);
-      font-weight: 500;
-    }
-  }
-
-  & > p:first-child {
-    & > b {
-      flex: 1 0 100%;
-      font-weight: 600;
-      color: var(--st-muted);
-    }
-
-    & > strong {
-      font-size: calc(78 * var(--u));
-      line-height: 1.1;
-      font-weight: 730;
-      letter-spacing: -0.065em;
-      font-variant-numeric: tabular-nums;
-    }
-  }
-
-  & > p:last-child {
-    & > i {
-      align-self: center;
-      width: calc(22 * var(--u));
-      aspect-ratio: 1;
-      border-radius: 20%;
-      background: var(--st-accent);
-    }
-
-    & > b,
-    & > strong {
-      font-weight: 700;
-    }
-  }
-
   & > svg {
     width: 100%;
     fill: color-mix(in oklch, var(--st-ink) 13%, transparent);
@@ -787,14 +744,54 @@
     gap: calc(20 * var(--u));
     padding: calc(24 * var(--u));
     font-size: calc(17 * var(--u));
+  }
+}
 
-    & > p:first-child > strong {
+.st-pay-job,
+.st-pay-plan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 calc(10 * var(--u));
+
+  & > span {
+    color: var(--st-muted);
+    font-weight: 500;
+  }
+}
+
+.st-pay-job {
+  & > b {
+    flex: 1 0 100%;
+    font-weight: 600;
+    color: var(--st-muted);
+  }
+
+  & > strong {
+    font-size: calc(78 * var(--u));
+    line-height: 1.1;
+    font-weight: 730;
+    letter-spacing: -0.065em;
+    font-variant-numeric: tabular-nums;
+
+    @media (width < 64rem) {
       font-size: calc(50 * var(--u));
     }
+  }
+}
 
-    & > p:last-child > i {
-      width: calc(17 * var(--u));
-    }
+.st-pay-plan {
+  & > b,
+  & > strong {
+    font-weight: 700;
+  }
+
+  & > i {
+    align-self: center;
+    width: 0.92em;
+    aspect-ratio: 1;
+    border-radius: 20%;
+    background: var(--st-accent);
   }
 }
 

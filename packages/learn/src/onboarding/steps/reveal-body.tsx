@@ -228,7 +228,7 @@ function HowItWorksRow({ onOpen }: { onOpen: () => void }) {
           <ListRowTitle>
             {t({
               description:
-                "[how-it-works] Opens a few drawings that tell how the learner's study plan works.",
+                "Opens a few drawings that tell how the learner's study plan works.",
               message: "How it works",
             })}
           </ListRowTitle>

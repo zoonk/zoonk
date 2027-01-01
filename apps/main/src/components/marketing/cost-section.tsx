@@ -32,7 +32,7 @@ async function getStudyApps(): Promise<StudyApp[]> {
       icon: CalendarDaysIcon,
       name: t({
         description:
-          "[study-app] Under an app's icon in a drawn phone folder: the kind of app it is, one that plans what to study. One short word if you can.",
+          "Under an app's icon in a drawn phone folder: the kind of app it is, one that plans what to study. One short word if you can.",
         message: "Planner",
       }),
     },
@@ -40,7 +40,7 @@ async function getStudyApps(): Promise<StudyApp[]> {
       icon: LayersIcon,
       name: t({
         description:
-          "[study-app] Under an app's icon in a drawn phone folder: the kind of app it is, one that brings back what was studied so it isn't forgotten, such as with flashcards. One short word if you can.",
+          "Under an app's icon in a drawn phone folder: the kind of app it is, one that brings back what was studied so it isn't forgotten, such as with flashcards. One short word if you can.",
         message: "Review",
       }),
     },
@@ -48,7 +48,7 @@ async function getStudyApps(): Promise<StudyApp[]> {
       icon: ListChecksIcon,
       name: t({
         description:
-          "[study-app] Under an app's icon in a drawn phone folder: the kind of app it is, one with questions to practice. One short word if you can.",
+          "Under an app's icon in a drawn phone folder: the kind of app it is, one with questions to practice. One short word if you can.",
         message: "Quizzes",
       }),
     },
@@ -56,7 +56,7 @@ async function getStudyApps(): Promise<StudyApp[]> {
       icon: MessageCircleIcon,
       name: t({
         description:
-          "[study-app] Under an app's icon in a drawn phone folder: the kind of app it is, a chat with an AI. Two short words at most.",
+          "Under an app's icon in a drawn phone folder: the kind of app it is, a chat with an AI. Two short words at most.",
         message: "AI chat",
       }),
     },
@@ -64,7 +64,7 @@ async function getStudyApps(): Promise<StudyApp[]> {
       icon: LanguagesIcon,
       name: t({
         description:
-          "[study-app] Under an app's icon in a drawn phone folder: the kind of app it is, one for learning languages. One short word if you can.",
+          "Under an app's icon in a drawn phone folder: the kind of app it is, one for learning languages. One short word if you can.",
         message: "Languages",
       }),
     },
@@ -72,7 +72,7 @@ async function getStudyApps(): Promise<StudyApp[]> {
       icon: PenLineIcon,
       name: t({
         description:
-          "[study-app] Under an app's icon in a drawn phone folder: the kind of app it is, one that corrects essays. One short word if you can.",
+          "Under an app's icon in a drawn phone folder: the kind of app it is, one that corrects essays. One short word if you can.",
         message: "Essays",
       }),
     },
@@ -80,7 +80,7 @@ async function getStudyApps(): Promise<StudyApp[]> {
       icon: TimerIcon,
       name: t({
         description:
-          "[study-app] Under an app's icon in a drawn phone folder: the kind of app it is, one with timed practice exams. One short word if you can.",
+          "Under an app's icon in a drawn phone folder: the kind of app it is, one with timed practice exams. One short word if you can.",
         message: "Mock exams",
       }),
     },
@@ -88,7 +88,7 @@ async function getStudyApps(): Promise<StudyApp[]> {
       icon: NetworkIcon,
       name: t({
         description:
-          "[study-app] Under an app's icon in a drawn phone folder: the kind of app it is, one that draws mind maps. Two short words at most.",
+          "Under an app's icon in a drawn phone folder: the kind of app it is, one that draws mind maps. Two short words at most.",
         message: "Mind maps",
       }),
     },
@@ -96,7 +96,7 @@ async function getStudyApps(): Promise<StudyApp[]> {
       icon: CodeIcon,
       name: t({
         description:
-          "[study-app] Under an app's icon in a drawn phone folder: the kind of app it is, one to practice programming. One short word if you can.",
+          "Under an app's icon in a drawn phone folder: the kind of app it is, one to practice programming. One short word if you can.",
         message: "Code",
       }),
     },
