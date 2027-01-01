@@ -255,6 +255,7 @@ export function NextClassCover({
   return (
     <SchoolCover
       actions={<GetReady coming={coming} />}
+      ground={lesson && !lesson.isWritten ? "unwritten" : "next"}
       line={
         <Line school={school}>
           {showWhen({
