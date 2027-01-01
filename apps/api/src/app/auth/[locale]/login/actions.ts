@@ -4,6 +4,7 @@ import { httpStatus } from "@/lib/api-errors";
 import { DISPOSABLE_EMAIL_ERROR_CODE } from "@zoonk/auth/email-signup-contract";
 import { getAuthError } from "@zoonk/auth/errors";
 import { createEmailSignInCode } from "@zoonk/auth/native-sessions";
+import { findOwnDomainLoginUrl } from "@zoonk/core/brands/sites/sign-in-company";
 import { safeAsync } from "@zoonk/utils/error";
 import { parseFormField } from "@zoonk/utils/form";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
@@ -75,7 +76,8 @@ export async function sendVerificationOTPAction(
   const redirectTo = parseFormField(formData, "redirectTo");
 
   if (redirectTo && isExpiredLogin(redirectTo)) {
-    return { newLoginUrl: getNewLoginUrl(redirectTo), status: "idle" };
+    const newLoginUrl = (await findOwnDomainLoginUrl(redirectTo)) ?? getNewLoginUrl(redirectTo);
+    return { newLoginUrl, status: "idle" };
   }
 
   if (!email) {

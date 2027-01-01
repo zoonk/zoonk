@@ -4,6 +4,7 @@ import { db, eq, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
+import { MAIN_URL } from "@zoonk/utils/url";
 import { headers } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
 import { toCookieHeaders } from "../../../../auth/src/_test-utils/cookie-headers";
@@ -11,6 +12,7 @@ import { auth } from "../../../../auth/src/testing";
 import { findLiveSite } from "./get-site";
 import { SITE_COOKIE } from "./request";
 import { completeSiteSignIn, siteGuest } from "./sign-in";
+import { findOwnDomainLoginUrl } from "./sign-in-company";
 
 vi.mock("@zoonk/auth", () => import("../../../../auth/src/testing"));
 vi.unmock("../../users/get-session");
@@ -69,6 +71,14 @@ function visit(hostname: string, token?: string) {
   );
 }
 
+/** Where Zoonk's login sends someone back to after signing in for a company at `host`. */
+function loginFrom(host: string) {
+  const next = new URLSearchParams({ challenge: "c", host, next: "/plan", state: "s" });
+  const callback = new URL("/auth/callback", MAIN_URL);
+  callback.searchParams.set("next", `/api/site-login?${next.toString()}`);
+  return callback.toString();
+}
+
 describe("Signing in on a company's own address", () => {
   it("makes no login from the provider's own page, only once they agreed on ours", async () => {
     const [{ client, hostname, organizationId }, person] = await Promise.all([
@@ -90,6 +100,20 @@ describe("Signing in on a company's own address", () => {
     await expect(completeSiteSignIn(await askProvider({ client, person }))).resolves.toStrictEqual(
       expect.any(String),
     );
+  });
+
+  it("starts an old login over on the company's address, and never on one that isn't a company's", async () => {
+    const { hostname } = await companyWithDomain();
+
+    await expect(findOwnDomainLoginUrl(loginFrom(hostname))).resolves.toBe(
+      `https://${hostname}/login?next=%2Fplan`,
+    );
+
+    await expect(findOwnDomainLoginUrl(loginFrom("evil.example"))).resolves.toBeNull();
+
+    await expect(
+      findOwnDomainLoginUrl(`${MAIN_URL}/auth/callback?next=%2Fplan`),
+    ).resolves.toBeNull();
   });
 
   it("brings over only what a guest did with that company", async () => {

@@ -1,5 +1,6 @@
 import "server-only";
-import { getSite } from "./get-site";
+import { getSafeAppRelativePath } from "../../auth/ott-redirect";
+import { findLiveSite, getSite } from "./get-site";
 import { siteAddress } from "./host";
 
 /** Said by a site's sign-in link when a guest has a plan there to keep. */
@@ -43,4 +44,32 @@ export async function getSignInCompany(redirectTo: string | null) {
         subscribed: site.subscribed,
       }
     : null;
+}
+
+/**
+ * Where a login that began on a company's own domain starts over. That domain keeps its own proof of
+ * the login, as short-lived as ours, so starting only ours over would send a code that can't finish.
+ */
+export async function findOwnDomainLoginUrl(redirectTo: string): Promise<string | null> {
+  const target = toUrl(redirectTo);
+  const next = target && toUrl(target.searchParams.get("next") ?? "", target);
+
+  if (next?.pathname !== "/api/site-login" || !next.searchParams.has("state")) {
+    return null;
+  }
+
+  const site = await findLiveSite(next.searchParams.get("host") ?? "");
+
+  if (!site?.custom) {
+    return null;
+  }
+
+  const login = new URL("/login", `https://${site.hostname}`);
+  const page = getSafeAppRelativePath(next.searchParams.get("next"));
+
+  if (page) {
+    login.searchParams.set("next", page);
+  }
+
+  return login.toString();
 }
