@@ -6,7 +6,6 @@ import { type WritingCost, useWritingPrice } from "@/components/courses/writing-
 import { useLanguageInSentence } from "@/components/given/given-title";
 import { SettleCard } from "@/components/look/settle-card";
 import { toFacePerson } from "@/components/look/to-face-person";
-import { useNames } from "@/components/people/use-names";
 import { useChange } from "@/components/use-change";
 import { addWordsLanguageAction, writeAgainAction } from "@/lib/actions/training-actions";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
@@ -231,11 +230,10 @@ function FailedLessons({
 
 function FailedLanguage({
   faces,
-  reader: { language, names, people },
+  reader: { language, people },
   ...training
 }: InTraining & Extract<Obstacle, { kind: "failedLanguage" }>) {
   const t = useExtracted();
-  const toNames = useNames();
   const nameOf = useLanguageInSentence();
 
   return (
@@ -243,14 +241,9 @@ function FailedLanguage({
       picture={<Faces count={people} faces={faces} />}
       title={t({
         description:
-          "Over a button that writes it again: a course couldn't be written in the language some people at a company read, and they have it in another. {names} is one name or more, {language} a language, such as Spanish.",
-        message:
-          "{count, plural, one {{names}’s {language} isn’t ready} other {{language} for {names} isn’t ready}}",
-        values: {
-          count: people,
-          language: nameOf(language),
-          names: toNames(names.map((name) => getFirstName(name))),
-        },
+          "Beside the faces of whoever reads it, over a button that writes it again: a course couldn't be written in this language, and they have it in another. {language} is a language, such as Spanish.",
+        message: "The {language} version isn’t ready",
+        values: { language: nameOf(language) },
       })}
       {...training}
     />

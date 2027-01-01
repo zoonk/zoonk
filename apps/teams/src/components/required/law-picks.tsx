@@ -66,7 +66,7 @@ function OtherPlace({
   );
 }
 
-/** With the one that shows the rest, a whole row on a laptop. */
+/** Before any is picked: with the one that shows the rest, a whole row on a laptop. */
 const FIRST_KINDS = 7;
 
 const TILE_CLASS =
@@ -128,9 +128,12 @@ export function WorkKinds({
   // As they were when the page opened, so nothing moves under a thumb.
   const pickedFirst = useFirstValue(saved);
 
-  const ordered = kinds.toSorted(
-    (a, b) => Number(pickedFirst.includes(b)) - Number(pickedFirst.includes(a)),
-  );
+  const picked = kinds.filter((kind) => pickedFirst.includes(kind));
+  const ordered = [...picked, ...kinds.filter((kind) => !pickedFirst.includes(kind))];
+
+  // Once it's said, the others are only for whoever asks: on a phone's row too.
+  const isSaid = picked.length > 0;
+  const shown = isOpen || !isSaid ? ordered : picked;
 
   const toggle = (activity: Activity) => {
     const next = work.includes(activity)
@@ -147,20 +150,21 @@ export function WorkKinds({
     <fieldset className="min-w-0">
       <legend className="sr-only">{question}</legend>
       <div className="-mx-(--page-gutter) flex gap-3 overflow-x-auto px-(--page-gutter) sm:mx-0 sm:grid sm:grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] sm:overflow-visible sm:px-0">
-        {ordered.map((kind, index) => (
+        {shown.map((kind, index) => (
           <KindTile
-            isMore={!isOpen && index >= FIRST_KINDS}
+            isMore={!isOpen && !isSaid && index >= FIRST_KINDS}
             isPicked={work.includes(kind)}
             key={kind}
             kind={kind}
             onPress={() => toggle(kind)}
           />
         ))}
-        {!isOpen && ordered.length > FIRST_KINDS && (
+        {!isOpen && ordered.length > (isSaid ? picked.length : FIRST_KINDS) && (
           <button
             className={cn(
               TILE_CLASS,
-              "text-muted-foreground border-input hidden justify-center border border-dashed bg-transparent sm:flex",
+              "text-muted-foreground border-input justify-center border border-dashed bg-transparent",
+              !isSaid && "hidden sm:flex",
             )}
             onClick={() => setIsOpen(true)}
             type="button"

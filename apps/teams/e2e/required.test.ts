@@ -116,6 +116,8 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
 
   await page.reload();
 
+  await page.getByRole("button", { name: "Share" }).click();
+
   await expect(page.getByText(/Opened by Ines Duarte/u)).toBeVisible();
 
   await page.getByRole("button", { name: "Stop it: Forklifts" }).click();

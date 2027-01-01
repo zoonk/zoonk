@@ -20,8 +20,8 @@ function toPlaceRules(place: FinderPlace): string[] {
     ),
     // One that's picked stays in sight.
     `${here}:not(:has([value="${MORE_KINDS}"]:checked)) [data-first]:not([data-first~="${place}"],:has(:checked))${HIDDEN}`,
-    // Its states are on a law only until somebody says which one is theirs.
-    `${here}:has([data-place="${place}"] option:not([value=""]):checked) [data-slot="law-states"]${HIDDEN}`,
+    // Until somebody says which one is theirs, only what's asked everywhere in the country.
+    `${here}:has([data-place="${place}"] option[value=""]:checked) li[data-in]:not([data-in~="${place}"])${HIDDEN}`,
   ];
 }
 
@@ -43,6 +43,8 @@ export function getFinderCss({ advised, asked }: AllLaws): string {
   );
 
   const rules = [
+    // A law of some states says which only where nothing above hides the others'.
+    `${FINDER} [data-slot="law-states"]${HIDDEN}`,
     ...FINDER_PLACES.flatMap((place) => toPlaceRules(place)),
     ...[...kinds.values()].map((work) => toWorkRule(work)),
   ];

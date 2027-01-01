@@ -36,13 +36,15 @@ export default async function SheetsPage({ params }: Pick<Props, "params">) {
     >
       <div className="flex flex-col gap-2 pb-8 print:hidden">
         <PageTitle>{title}</PageTitle>
-        <p className="text-muted-foreground max-w-prose text-sm">
-          {t({
-            description:
-              "Over certificates to print. The signed paper is the document the law wants.",
-            message: "Have both people sign each one, add a photo of it, and keep the paper.",
-          })}
-        </p>
+        {ready.length > 0 && (
+          <p className="text-muted-foreground max-w-prose text-sm">
+            {t({
+              description:
+                "Over certificates to print. The signed paper is the document the law wants.",
+              message: "Have both people sign each one, add a photo of it, and keep the paper.",
+            })}
+          </p>
+        )}
       </div>
       {waiting.length > 0 && (
         <UnfinishedSheets company={company} sheets={waiting} trainingId={training} />

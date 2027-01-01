@@ -1,12 +1,12 @@
 import { useWorkQuestion, useWorkWords } from "@/components/company/work-words";
 import { WORK_STICKERS } from "@/components/required/work-stickers";
-import { type AllLaws, FINDER_PLACES, FINDER_REGIONS, type FinderPlace } from "@/lib/law-finder";
+import { type AllLaws, FINDER_PLACES, type FinderPlace } from "@/lib/law-finder";
 import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
 import { getSticker } from "@zoonk/learn/stickers/stickers";
 import { Flag } from "@zoonk/ui/components/language-flag";
-import { ChevronDownIcon, MapPinIcon, PlusIcon } from "lucide-react";
+import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useLawPlaceName, usePlaceNames } from "../law-words";
+import { usePlaceNames } from "../law-words";
 import { MORE_KINDS, PLACE_NAME } from "./finder-css";
 
 const FLAGS = { BR: "br", EU: "eu", GB: "gb", US: "us" } as const;
@@ -15,61 +15,6 @@ const WORK_PICTURE_SIZE = 56;
 
 /** The small file, which a phone draws a hair larger than it is, so twenty of them stay light. */
 const WORK_PICTURE_FILE = "48px";
-
-function useRegionQuestion(): Record<FinderPlace, string> {
-  const t = useExtracted();
-
-  const state = t({
-    description: "In a menu that lists a country's states, before one is picked.",
-    message: "Which state?",
-  });
-
-  return {
-    BR: state,
-    EU: t({
-      description:
-        "In a menu that lists the countries of the European Union, before one is picked.",
-      message: "Which country?",
-    }),
-    GB: t({
-      description:
-        "In a menu that lists England, Scotland, Wales and Northern Ireland, before one is picked.",
-      message: "Which part?",
-    }),
-    US: state,
-  };
-}
-
-function RegionSelect({
-  first,
-  place,
-}: {
-  /** The one picked before anybody does. */
-  first: string;
-  place: FinderPlace;
-}) {
-  const nameOf = useLawPlaceName();
-  const question = useRegionQuestion()[place];
-
-  const options = FINDER_REGIONS[place]
-    .map((region) => ({ code: region.code, name: nameOf(region) }))
-    .toSorted((one, other) => one.name.localeCompare(other.name));
-
-  return (
-    <div className="st-card teams-finder-region" data-place={place}>
-      <MapPinIcon aria-hidden="true" />
-      <select aria-label={question} defaultValue={first}>
-        <option value="">{question}</option>
-        {options.map(({ code, name }) => (
-          <option key={code} value={code}>
-            {name}
-          </option>
-        ))}
-      </select>
-      <ChevronDownIcon aria-hidden="true" />
-    </div>
-  );
-}
 
 function WorkTile({ work: { activity, codes, firstIn } }: { work: AllLaws["work"][number] }) {
   const words = useWorkWords();
@@ -114,12 +59,9 @@ const WORK_TITLE_ID = "work-title";
 
 /** Where they are, then what their people do there, each a picture to press. */
 export function FinderPicks({
-  member,
   place: firstPlace,
   work,
 }: {
-  /** The country of the union picked before anybody does. */
-  member: string;
   place: FinderPlace;
   work: AllLaws["work"];
 }) {
@@ -149,9 +91,6 @@ export function FinderPicks({
             <Flag code={FLAGS[place]} />
             <span>{names[place]}</span>
           </label>
-        ))}
-        {FINDER_PLACES.map((place) => (
-          <RegionSelect first={place === "EU" ? member : ""} key={place} place={place} />
         ))}
       </div>
       <div aria-labelledby={WORK_TITLE_ID} className="teams-finder-work" role="group">

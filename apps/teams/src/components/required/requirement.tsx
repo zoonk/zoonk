@@ -5,36 +5,26 @@ import { useDueValues } from "@/components/given/day";
 import { HeadCount, HeadLine, ThingHead } from "@/components/look/thing-head";
 import { SIDE_COLUMN_CLASS } from "@/components/side-column";
 import { getRequirementPath } from "@/lib/required-paths";
-import { readCardIn } from "@zoonk/core/requirements/card-in";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
-import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { PresentationIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { findObstacle } from "./find-obstacle";
 import { GiveLaw } from "./give-law";
 import { LawCover } from "./law-cover";
 import { LawFour } from "./law-four";
-import { listTasks } from "./list-tasks";
-import { listWaiting } from "./list-waiting";
 import { useNoCourseLabel } from "./no-course";
 import { ObstacleCard } from "./obstacle";
-import { type PartRow, type Requirement, toFacts, usePartRows } from "./part-words";
+import { type PartRow, type Requirement, toFacts } from "./part-words";
 import { Reminder } from "./reminder";
 import { MOST_FACES, type ShownPeople, TrainingPeople, getEverybodyPath } from "./training-people";
 import { useRecordWords } from "./use-record-words";
+import { canRemind, isRecorded, isTaughtHere, toReminder, useWhatsNext } from "./whats-next";
 import { YourPart } from "./your-part";
 
 type Shown = { company: string; required: Requirement; runs: boolean };
-
-/** A company's own copy is as long as the company makes it. */
-function isTaughtHere({ isOwnCourse, taught }: Requirement): boolean {
-  return taught === "here" || isOwnCourse;
-}
 
 /** It was given, and nobody has it: its course is being written, or is whole and about to reach them. */
 function isOnItsWay({ all, isGiven, ours }: Requirement): boolean {
@@ -47,11 +37,6 @@ function toNamedThing({ id, lawGiving: law, title }: Requirement): NamedThing {
 
 export function getGiveFrom(required: Requirement): GiveFrom {
   return { what: toNamedThing(required) };
-}
-
-/** Somebody else teaches it, so what's done here is to keep who took it. */
-function isRecorded(required: Requirement): boolean {
-  return !isTaughtHere(required) || required.isInPerson;
 }
 
 export function canGive(required: Requirement): boolean {
@@ -143,15 +128,19 @@ function RecordLink({
   );
 }
 
-/** One press for where it stands. It's filled only once nothing above it waits for somebody. */
+/**
+ * One press for where it stands. It's filled only once nothing above it waits for somebody, and a reminder isn't there
+ * before that: it would leave out whoever is stuck (`RequirementMenu` has it meanwhile).
+ */
 function MainAction({
   card,
+  isClear,
   isMain,
   rows,
   ...shown
-}: Shown & { card: LawCard | null; isMain: boolean; rows: readonly PartRow[] }) {
+}: Shown & { card: LawCard | null; isClear: boolean; isMain: boolean; rows: readonly PartRow[] }) {
   const { company, required, runs } = shown;
-  const { id, isGiven, isReady, part, remind, title, today } = required;
+  const { id, isGiven, isReady, part, today } = required;
 
   if (isRecorded(required)) {
     return isReady && <RecordLink isMain={isMain} {...shown} />;
@@ -179,22 +168,8 @@ function MainAction({
     );
   }
 
-  const { length: count } = remind.people;
-
   return (
-    isReady &&
-    count > 0 && (
-      <Reminder
-        company={company}
-        count={count}
-        dueOn={remind.dueOn ? new Date(remind.dueOn) : null}
-        id={id}
-        isMain={isMain}
-        people={count <= MOST_FACES ? remind.people : null}
-        title={title}
-        today={today}
-      />
-    )
+    isClear && canRemind(required) && <Reminder isMain {...toReminder({ company, required })} />
   );
 }
 
@@ -215,27 +190,13 @@ export function RequirementView({
 }) {
   const { company, required, runs } = given;
   const { ours, rules } = required;
-  const locale = useAppLocale();
-  const found = required.cardId ? findLawCard(required.cardId) : null;
-  const card = found && rules ? readCardIn(found, rules.place) : found;
-  const rows = usePartRows(card, required);
-  const obstacle = runs ? findObstacle({ card, locale, required, rows }) : null;
+  const { card, isClear, obstacle, rows, tasks } = useWhatsNext({ required, runs });
   const recordsHere = !isRecorded(required);
   const isComing = isOnItsWay(required);
   const isWaiting = obstacle?.kind === "language" && obstacle.reader.state === "onItsWay";
-  const facts = toFacts(required);
-
-  const tasks = listTasks({
-    card,
-    recordsHere,
-    required: facts,
-    rows,
-    runs,
-    waiting: listWaiting(required),
-  });
 
   // The amber card over it has the filled button, while there's one.
-  const isMain = obstacle ? isWaiting : tasks.open.length === 0;
+  const isMain = isClear || isWaiting;
 
   const toSettle = (
     <div className="flex flex-col gap-4 empty:hidden">
@@ -251,7 +212,7 @@ export function RequirementView({
         <YourPart
           card={card}
           company={company}
-          required={facts}
+          required={toFacts(required)}
           tasks={tasks}
           waits={obstacle !== null}
         />
@@ -298,7 +259,7 @@ export function RequirementView({
       {!isComing && (
         <BottomBar>
           <BottomBarActions>
-            <MainAction card={card} isMain={isMain} rows={rows} {...given} />
+            <MainAction card={card} isClear={isClear} isMain={isMain} rows={rows} {...given} />
           </BottomBarActions>
         </BottomBar>
       )}

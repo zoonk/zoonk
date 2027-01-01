@@ -173,6 +173,43 @@ export function readLawWait(course: LawCourse | null): {
   };
 }
 
+export const UNWRITTEN = ["failed", "writing"] as const;
+export type Unwritten = (typeof UNWRITTEN)[number];
+
+function readUnwritten(course: LawCourse | null): Unwritten | null {
+  const { isReady, onTheirWay } = readLawWait(course);
+
+  if (!course || isReady) {
+    return isReady ? null : "writing";
+  }
+
+  const brief = readBrief(course.brief);
+  const isFailed = course.editions.some((edition) => hasFailed(brief, edition));
+  return isFailed && onTheirWay.size === 0 ? "failed" : "writing";
+}
+
+/** Which of these trainings are a course of ours on a law that isn't all there, so nobody has one yet. */
+export async function findUnwrittenLaws(
+  tx: TransactionClient,
+  { organizationId, trainingIds }: { organizationId: string; trainingIds: readonly string[] },
+): Promise<ReadonlyMap<string, Unwritten>> {
+  const { cardOf } =
+    trainingIds.length > 0
+      ? await listOurs(systemDb(tx, organizationId), trainingIds)
+      : { cardOf: new Map<string, string>() };
+
+  const cardIds = [...new Set(cardOf.values())];
+  const ourId = cardIds.length > 0 ? await findOurCompany(tx) : null;
+  const courses = ourId ? await findByLaw(tx, { cardIds, ourId }) : [];
+
+  return new Map(
+    [...cardOf].flatMap(([trainingId, cardId]) => {
+      const unwritten = readUnwritten(courses.find((course) => course.cardId === cardId) ?? null);
+      return unwritten ? [[trainingId, unwritten] as const] : [];
+    }),
+  );
+}
+
 /** For a page about something somebody may give: false only for a course on a law that isn't all there. */
 export async function isLawWhole(
   tx: TransactionClient,
@@ -181,18 +218,8 @@ export async function isLawWhole(
     what,
   }: { organizationId: string; what: { kind: string; trainingId?: string | null } },
 ): Promise<boolean> {
-  const { cardOf } = await listOurs(
-    systemDb(tx, organizationId),
-    what.trainingId ? [what.trainingId] : [],
-  );
-
-  const cardIds = [...cardOf.values()];
-  const ourId = cardIds.length > 0 ? await findOurCompany(tx) : null;
-  const courses = ourId ? await findByLaw(tx, { cardIds, ourId }) : [];
-
-  return (
-    courses.length === cardIds.length && courses.every((course) => readLawWait(course).isReady)
-  );
+  const trainingIds = what.trainingId ? [what.trainingId] : [];
+  return (await findUnwrittenLaws(tx, { organizationId, trainingIds })).size === 0;
 }
 
 /** Whether somebody's ask for our course on this law is being written now, in any of its languages. */

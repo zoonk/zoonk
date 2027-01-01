@@ -79,32 +79,30 @@ function ReadyLaw({ address, card: whole, course, law, locale, place, query }: S
     cardId: card.id,
     company: address,
     insteadOf: readDraft(query),
-    isMain: !notForHere,
     place: place ?? null,
     schedules: card.schedules?.map(({ id, words }) => ({ id, words: readWords(words, locale) })),
     taught,
   };
 
-  const elsewhere = notForHere && <OtherPlace company={address} notForHere={notForHere} />;
+  // Whoever has people there finds it under that place (`LawsPlace`), where it can be added.
+  const first = notForHere && <OtherPlace company={address} notForHere={notForHere} />;
 
   if (!course) {
     return (
-      <LawCover action={<AddLaw size="lg" {...adding} />} {...shown}>
-        {elsewhere}
-      </LawCover>
+      <LawCover action={!notForHere && <AddLaw size="lg" {...adding} />} first={first} {...shown} />
     );
   }
 
   return (
     <>
-      <LawBody company={address} course={course} {...shown}>
-        {elsewhere}
-      </LawBody>
-      <BottomBar>
-        <BottomBarActions>
-          <AddLaw {...adding} />
-        </BottomBarActions>
-      </BottomBar>
+      <LawBody company={address} course={course} first={first} {...shown} />
+      {!notForHere && (
+        <BottomBar>
+          <BottomBarActions>
+            <AddLaw {...adding} />
+          </BottomBarActions>
+        </BottomBar>
+      )}
     </>
   );
 }

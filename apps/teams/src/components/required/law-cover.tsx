@@ -10,14 +10,18 @@ import { type WayTaught } from "./no-course";
 export function LawCover({
   action,
   children,
+  first,
   picture,
   taught,
   title,
   ...law
 }: Omit<SeenLaw, "course"> & {
-  action: React.ReactNode;
+  /** Left out where the law isn't the company's. */
+  action?: React.ReactNode;
   /** What a person has to settle about it. */
   children?: React.ReactNode;
+  /** What comes before the law itself: which one is theirs. */
+  first?: React.ReactNode;
   picture: LessonIcon | null;
   taught: WayTaught;
   title: string;
@@ -27,6 +31,7 @@ export function LawCover({
   return (
     <div className={SIDE_COLUMN_CLASS}>
       <div className="flex min-w-0 flex-col gap-4">
+        {first}
         <CoverShelf>
           <CoverFrame
             as="h1"

@@ -12,7 +12,7 @@ const PAGES = [
   { headline: "Lift trucks: what the law asks", path: "/required/gb-forklifts" },
   { headline: "The hard call, before the hard call.", path: "/practice" },
   { headline: "Ask the AI you already use.", path: "/your-ai" },
-  { headline: "Start free. $5 a person when your team joins.", path: "/pricing" },
+  { headline: "Start free. Pay when your team joins.", path: "/pricing" },
   { headline: "You see who finished. Never what they got wrong.", path: "/privacy" },
   { headline: "Terms for teams", path: "/terms" },
   { headline: "Train your team from your own AI", path: "/docs" },
@@ -229,8 +229,14 @@ test("before any script loads, somebody in Texas who handles food finds their la
   const newYork = laws.filter({ hasText: "Sexual harassment at work, New York" });
 
   await expect(page.getByRole("radio", { name: "United States" })).toBeChecked();
-  await expect(newYork).toBeVisible();
+  await expect(laws.filter({ hasText: "Fire and emergencies" }).first()).toBeVisible();
+  await expect(newYork).toBeHidden();
   await expect(food.filter({ visible: true })).toHaveCount(0);
+
+  const state = page.getByRole("combobox", { name: "Which state?" });
+  await state.selectOption("New York");
+
+  await expect(newYork).toBeVisible();
 
   const forklifts = page.getByText("Forklifts", { exact: true }).first();
 
@@ -240,7 +246,7 @@ test("before any script loads, somebody in Texas who handles food finds their la
 
   await expect(forklifts).toBeVisible();
 
-  await page.getByRole("combobox", { name: "Which state?" }).selectOption("Texas");
+  await state.selectOption("Texas");
   await page.getByText("Food", { exact: true }).click();
 
   await expect(food.filter({ visible: true })).toHaveAttribute(

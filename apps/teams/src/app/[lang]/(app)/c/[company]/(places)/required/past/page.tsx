@@ -4,23 +4,13 @@ import { BringPast } from "@/components/required/bring-past";
 import { PastShelf, WaitingList } from "@/components/required/past-lists";
 import { getMyPlace } from "@/lib/my-company";
 import { getPastLists } from "@/lib/required-reads";
-import { getRequiredTitle } from "@/lib/required-words";
+import { getPastTitle, getRequiredTitle } from "@/lib/required-words";
 import { type Metadata } from "next";
-import { getExtracted } from "next-intl/server";
 
 type Props = PageProps<"/[lang]/c/[company]/required/past">;
 
-async function getTitle(): Promise<string> {
-  const t = await getExtracted();
-
-  return t({
-    description: "Row that brings in what people were taught before the company used Zoonk.",
-    message: "Training from before Zoonk",
-  });
-}
-
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: await getTitle() };
+  return { title: await getPastTitle() };
 }
 
 async function Past({ params }: Pick<Props, "params">) {
@@ -43,7 +33,7 @@ export default async function PastPage({ params }: Props) {
     <CompanyChildPage
       back={{ label: await getRequiredTitle(), path: "/required" }}
       params={params}
-      title={await getTitle()}
+      title={await getPastTitle()}
     >
       <Past params={params} />
     </CompanyChildPage>

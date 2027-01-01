@@ -33,13 +33,28 @@ type Column = {
   read: (record: TableRecord) => string;
 };
 
-/** By whom, in a few words: the teacher in a room, or us. */
+/** By whom, in a few words: the teacher in a room, or us. Who added an old record isn't who taught it. */
 function useTeacher(): (record: ProofRecord) => string {
+  const t = useExtracted();
   const shows = useRecordShows();
 
-  return (record) =>
-    (record.taught && nameTeacher(record.taught)) ||
-    (record.source === "here" && !isOnlySigned(record) ? "Zoonk" : shows(record));
+  return (record) => {
+    const teacher = record.taught && nameTeacher(record.taught);
+
+    if (teacher) {
+      return teacher;
+    }
+
+    if (record.source === "beforeZoonk") {
+      return t({
+        description:
+          "In place of who taught a training, on a record from before the company used Zoonk.",
+        message: "Before Zoonk",
+      });
+    }
+
+    return record.source === "here" && !isOnlySigned(record) ? "Zoonk" : shows(record);
+  };
 }
 
 function useColumns({ isShort }: { isShort: boolean }): Column[] {

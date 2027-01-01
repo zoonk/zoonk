@@ -29,3 +29,12 @@ export async function getInspectorTitle(): Promise<string> {
     message: "Proof for an inspector",
   });
 }
+
+export async function getPastTitle(): Promise<string> {
+  const t = await getExtracted();
+
+  return t({
+    description: "Row that brings in what people were taught before the company used Zoonk.",
+    message: "Training from before Zoonk",
+  });
+}

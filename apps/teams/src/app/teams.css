@@ -781,7 +781,7 @@
 
 .teams-finder-places {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   min-width: 0;
   margin-top: calc(28 * var(--u));
@@ -850,6 +850,14 @@
 }
 
 .teams-finder-region {
+  flex: 0 1 22rem;
+  background: var(--st-fill);
+
+  /* The one thing left to say. */
+  &:has(option[value=""]:checked) {
+    box-shadow: inset 0 0 0 3px var(--st-accent);
+  }
+
   & svg {
     width: 20px;
     height: 20px;
@@ -883,10 +891,6 @@
 
   & svg:last-child {
     margin-inline-start: auto;
-  }
-
-  @media (width < 64rem) {
-    grid-column: 1 / -1;
   }
 }
 
@@ -976,6 +980,20 @@
 
   & > .st-note {
     margin-top: 32px;
+  }
+}
+
+.teams-found-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+
+  @media (width < 64rem) {
+    & > .teams-finder-region {
+      flex-basis: 100%;
+    }
   }
 }
 

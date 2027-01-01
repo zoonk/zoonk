@@ -1,4 +1,4 @@
-import { type Filter, asc, foundRow } from "@zoonk/db";
+import { type Filter, asc, db as everywhere, foundRow } from "@zoonk/db";
 import { earliest, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -8,6 +8,7 @@ import { getWayTaught } from "../../requirements/course-hours";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { readPictures } from "../pictures/read-pictures";
 import { listLoose, looseSchema } from "../proof/loose-records";
+import { UNWRITTEN, findUnwrittenLaws } from "../writing/law-courses";
 import { type Coverage, readCoverage } from "./_utils/coverage";
 import { getCompanyDay } from "./_utils/today";
 import { wayTaughtSchema } from "./_utils/way-taught";
@@ -33,6 +34,10 @@ const rowSchema = roundSchema.extend({
   recorded: z.int().nonnegative().describe("People with a record of it, good or not anymore"),
   taught: wayTaughtSchema,
   title: z.string(),
+  unwritten: z
+    .enum(UNWRITTEN)
+    .nullable()
+    .describe("It was given, and nobody has it before our course on its law is written"),
 });
 
 /** The nearest day somebody has to have it by, or with nobody left the nearest one it stops being good. */
@@ -81,7 +86,7 @@ export const listRequired = defineTeamsRead({
     trainings: z.array(rowSchema),
   }),
   reach: "people",
-  run: async ({ db, now }) => {
+  run: async ({ actor, db, now }) => {
     const [company, trainings, loose] = await Promise.all([
       db.query.teamsCompanies.findFirst().then(foundRow),
       db.query.teamsTrainings.findMany({
@@ -101,7 +106,15 @@ export const listRequired = defineTeamsRead({
     const today = getCompanyDay(company, now);
     const coverage = await readCoverage(db, { today, trainingIds: trainings.map(({ id }) => id) });
 
-    const pictureOf = await readPictures(trainings);
+    const [pictureOf, unwritten] = await Promise.all([
+      readPictures(trainings),
+      findUnwrittenLaws(everywhere, {
+        organizationId: actor.organizationId,
+        trainingIds: trainings.flatMap(({ assignments, id }) =>
+          assignments.length > 0 && coverage(id).all === 0 ? [id] : [],
+        ),
+      }),
+    ]);
 
     const rows = trainings.map((training) => {
       const { assignments, cardId, id, state, title } = training;
@@ -125,6 +138,7 @@ export const listRequired = defineTeamsRead({
         recorded,
         taught: law ? getWayTaught(law.card, law.reader) : ("here" as const),
         title,
+        unwritten: unwritten.get(id) ?? null,
       };
     });
 

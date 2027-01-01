@@ -41,7 +41,7 @@ export function PastStrangers({
   }
 
   return (
-    <PageSection>
+    <PageSection className="bg-muted/70 rounded-xl p-5">
       <PageSectionTitle>
         {t({
           description:

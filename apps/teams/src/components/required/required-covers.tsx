@@ -32,7 +32,7 @@ export function InPerson() {
 }
 
 function CoverState({
-  training: { all, done, isGiven, isWaiting, taught },
+  training: { all, done, isGiven, isWaiting, taught, unwritten },
 }: {
   training: Training;
 }) {
@@ -48,6 +48,17 @@ function CoverState({
           message: "Needs your rules",
         })}
       </span>
+    );
+  }
+
+  if (unwritten) {
+    return unwritten === "writing" ? (
+      t({
+        description: "Under a course that was given and is still being written.",
+        message: "Being written",
+      })
+    ) : (
+      <span className="text-warning-text font-medium">{t("Couldn’t be written")}</span>
     );
   }
 

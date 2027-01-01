@@ -5,7 +5,6 @@ import { addLawAction } from "@/lib/actions/required-actions";
 import { getRequirementPath } from "@/lib/required-paths";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { carryGiving } from "./carried-giving";
@@ -21,7 +20,6 @@ export function AddLaw({
   cardId,
   company,
   insteadOf,
-  isMain = true,
   place,
   schedules,
   size,
@@ -31,8 +29,6 @@ export function AddLaw({
   company: string;
   /** The draft they came from. */
   insteadOf?: string;
-  /** Not while something above it waits for an answer. */
-  isMain?: boolean;
   /** Where it's for, when that isn't where the company is. */
   place: string | null;
   /** None where the law has the same dates for everybody. */
@@ -80,15 +76,9 @@ export function AddLaw({
 
   return (
     <>
-      {isMain ? (
-        <EnterButton busy={pending} onClick={press} size={size}>
-          {words}
-        </EnterButton>
-      ) : (
-        <Button busy={pending} onClick={press} size={size} variant="outline">
-          {words}
-        </Button>
-      )}
+      <EnterButton busy={pending} onClick={press} size={size}>
+        {words}
+      </EnterButton>
       {isAsking && schedules && (
         <ScheduleSheet
           busy={pending}

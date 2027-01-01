@@ -39,7 +39,7 @@ const STICKERS: Record<Seen, StickerName> = {
 };
 
 const STICKER_SIZE = 36;
-/** Of what the company sees: the rest is a press away. */
+/** Of what the company sees, in the app: the rest is a press away. */
 const MOST_FIRST = 3;
 
 /** Side by side wherever both fit, in Settings' narrower column too. */
@@ -70,7 +70,7 @@ function Lines({ lines }: { lines: readonly Line[] }) {
   );
 }
 
-/** A native `<details>`: the public page has every line in its HTML, and opens them before any script. */
+/** A native `<details>`, which opens before any script. */
 function MoreLines({ lines }: { lines: readonly Line[] }) {
   const t = useExtracted();
 
@@ -122,7 +122,8 @@ function Side({
 
 /**
  * Both sides, drawn from the list that decides what a company's pages can show at all. What stays with the person
- * comes first: it's what somebody new worries about. The public page draws these too, about no company yet.
+ * comes first: it's what somebody new worries about. The public page draws these too, about no company yet and with
+ * every line in sight: a page that promises to say what's seen hides none of it.
  */
 export function SeesCards({
   askedByLaw,
@@ -135,6 +136,8 @@ export function SeesCards({
   company?: { color: string | null; logo: string | null; name: string };
   words: SeesWords;
 }) {
+  const most = company ? MOST_FIRST : COMPANY_SEES.length;
+
   const seen = COMPANY_SEES.map((id): Line => ({
     id,
     theirs: id === "askedByLaw" ? askedByLaw : undefined,
@@ -151,7 +154,7 @@ export function SeesCards({
       />
       <Side
         ground={company ? { company: company.color } : "learn"}
-        lines={seen.slice(0, MOST_FIRST)}
+        lines={seen.slice(0, most)}
         mark={
           company ? (
             <CompanyMark
@@ -164,7 +167,7 @@ export function SeesCards({
             <Sticker name="storefront" />
           )
         }
-        more={seen.slice(MOST_FIRST)}
+        more={company && seen.slice(most)}
         title={theyTitle}
       />
     </div>

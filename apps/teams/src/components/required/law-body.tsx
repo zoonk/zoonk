@@ -8,7 +8,7 @@ import { type WayTaught } from "./no-course";
 /** A law as a course: its picture and name, its lessons, and the law itself at the side. */
 export function LawBody({
   back,
-  children,
+  first,
   company,
   picture,
   taught,
@@ -17,8 +17,8 @@ export function LawBody({
 }: SeenLaw & {
   /** The page of the training it's on, when it's on the company's list. */
   back?: string;
-  /** What a person has to settle about it first. */
-  children?: React.ReactNode;
+  /** What comes before the law itself: which one is theirs. */
+  first?: React.ReactNode;
   company: string;
   picture: LessonIcon | null;
   taught: WayTaught;
@@ -29,8 +29,8 @@ export function LawBody({
   return (
     <div className={SIDE_COLUMN_CLASS}>
       <div className="flex min-w-0 flex-col gap-9">
+        {first}
         <LawHead card={card} picture={picture} rules={rules} taught={taught} title={title} />
-        {children}
         {course && (
           <LawLessons
             back={back}

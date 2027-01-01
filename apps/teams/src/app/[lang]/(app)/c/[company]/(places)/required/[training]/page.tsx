@@ -3,25 +3,19 @@ import { LessonsSection } from "@/components/courses/lessons-section";
 import { type SeenTraining } from "@/components/courses/seen-training";
 import { LawLessons } from "@/components/required/law-lessons";
 import { type Requirement } from "@/components/required/part-words";
-import { RequirementView, canGive, getGiveFrom } from "@/components/required/requirement";
-import { RequirementMenu } from "@/components/required/requirement-menu";
+import { RequirementView } from "@/components/required/requirement";
+import { RequirementActions } from "@/components/required/requirement-actions";
 import { readShownPeople } from "@/components/required/training-people";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyCompany } from "@/lib/my-company";
 import { getTraining, getWritingCost } from "@/lib/my-trainings";
 import { runsCompany } from "@/lib/places";
-import { readWords } from "@/lib/read-words";
 import { missing } from "@/lib/ready-or-missing";
 import { getRequiredBack } from "@/lib/required-back";
 import { getRequirement } from "@/lib/required-reads";
 import { getRequiredTitle } from "@/lib/required-words";
-import { getProofPath } from "@/lib/shown-proof";
-import { findLawCard } from "@zoonk/core/requirements/requirements";
-import { LearnLink } from "@zoonk/learn/learn-link";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { buttonVariants } from "@zoonk/ui/components/button";
-import { DownloadIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -96,50 +90,15 @@ async function RequirementFrame({ params, searchParams }: Props) {
   const { address, color, role } = mine;
   const required = await getRequirement(address, training, locale);
   const runs = runsCompany({ role });
-  const { cardId, id, isGiven, isOwnCourse, isReady, lawSchedule, title, today, words } = required;
-  const card = cardId ? findLawCard(cardId) : null;
 
   const [cost, own] = await Promise.all([
-    words ? getWritingCost({ company: address }) : null,
+    required.words ? getWritingCost({ company: address }) : null,
     readOwn({ company: address, required }),
   ]);
 
-  const schedules = card?.schedules ?? [];
-
   return (
     <PlaceChildPage
-      actions={
-        runs && (
-          <>
-            {required.recorded > 0 && (
-              <LearnLink
-                className={buttonVariants({ size: "bar", variant: "outline" })}
-                href={getProofPath(address, { trainingIds: [training] })}
-              >
-                <DownloadIcon aria-hidden="true" data-icon="inline-start" />
-                <span className="max-sm:sr-only">
-                  {t({
-                    description: "A button. Opens the proof that people took this training.",
-                    message: "Proof",
-                  })}
-                </span>
-              </LearnLink>
-            )}
-            <RequirementMenu
-              company={address}
-              course={{ id, isOwnCourse, title }}
-              give={isGiven && canGive(required) ? getGiveFrom(required) : undefined}
-              hasLessons={isReady && (isOwnCourse || required.ours?.course === "written")}
-              picked={lawSchedule}
-              schedules={schedules.map((schedule) => ({
-                id: schedule.id,
-                words: readWords(schedule.words, locale),
-              }))}
-              today={today}
-            />
-          </>
-        )
-      }
+      actions={<RequirementActions company={address} required={required} runs={runs} />}
       back={
         runs
           ? await getRequiredBack({ company: address, query, usual: "required" })

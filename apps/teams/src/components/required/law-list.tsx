@@ -6,7 +6,7 @@ import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { type CompanyFacts } from "@zoonk/core/teams/company/company-facts";
 import { type readLawList } from "@zoonk/core/teams/required/list-laws";
 import { CourseCover, CourseShelf } from "@zoonk/learn/_components/course-cover";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PageSection } from "@zoonk/learn/_components/page";
 import { Disclosure } from "@zoonk/ui/components/disclosure";
 import { useExtracted, useFormatter } from "next-intl";
 import { type z } from "zod";
@@ -160,16 +160,15 @@ export function LawList({
         </Disclosure>
       )}
       {chosen.length > 0 && (
-        <PageSection className="gap-4">
-          <PageSectionTitle className="text-base">
-            {t({
-              description:
-                "Over trainings that help a company and that no law orders for everybody, such as one on AI.",
-              message: "No law asks every company for these",
-            })}
-          </PageSectionTitle>
+        <Disclosure
+          summary={t({
+            description:
+              "Over trainings that help a company and that no law orders for everybody, such as one on AI.",
+            message: "No law asks every company for these",
+          })}
+        >
           <LawShelf laws={chosen} {...where} />
-        </PageSection>
+        </Disclosure>
       )}
       <LawCoverage
         cards={sections.flatMap(({ laws }) =>

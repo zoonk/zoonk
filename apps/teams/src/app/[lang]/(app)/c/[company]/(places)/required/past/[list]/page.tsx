@@ -4,7 +4,7 @@ import { PastAdded } from "@/components/required/past-added";
 import { PastFound } from "@/components/required/past-found";
 import { getMyPlace } from "@/lib/my-company";
 import { getPastList } from "@/lib/required-reads";
-import { getRequiredTitle } from "@/lib/required-words";
+import { getPastTitle } from "@/lib/required-words";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 
@@ -41,7 +41,7 @@ async function Found({ params }: Pick<Props, "params">) {
 export default async function PastListPage({ params }: Props) {
   return (
     <CompanyChildPage
-      back={{ label: await getRequiredTitle(), path: "/required" }}
+      back={{ label: await getPastTitle(), path: "/required/past" }}
       params={params}
       title={await getTitle()}
     >

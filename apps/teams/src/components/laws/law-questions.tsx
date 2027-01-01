@@ -193,9 +193,9 @@ function useAnswers(card: LawCard, { rules }: LawView) {
           ...claims.again(pickClauses(main.group.again, main.rule.again)),
         ])
       : "",
-    who: new Intl.ListFormat(locale).format(
+    who: `${new Intl.ListFormat(locale).format(
       groups.map(({ group }) => readWords(group.who, locale)),
-    ),
+    )}.`,
   };
 }
 
@@ -222,7 +222,7 @@ function useNews(card: LawCard, place: Place): Question[] {
     : [];
 }
 
-/** At most six, all closed: what a page says without a press is its poster and its lessons. */
+/** At most five, all closed: what a page says without a press is its poster and its lessons. */
 export function useLawQuestions({ card, view }: OfLaw): Question[] {
   const t = useExtracted();
   const locale = useAppLocale();
@@ -232,22 +232,21 @@ export function useLawQuestions({ card, view }: OfLaw): Question[] {
   const coverage = useCoverage({ card, view });
   const news = useNews(card, place);
   const answers = useAnswers(card, view);
+  const whom = readWords(readWhom(card, place), locale);
   const leftOut = listLeftOut(card, place);
   const ordered = listOrdered(card, place);
 
   const questions: Question[] = [
     {
-      answer: readWords(readWhom(card, place), locale),
-      more: leftOut.length + ordered.length > 0 && (
-        <LawWhomMore card={card} leftOut={leftOut} ordered={ordered} />
+      answer: `${answers.who} ${whom}`,
+      isInMore: true,
+      more: (
+        <>
+          <p>{answers.who}</p>
+          <p>{whom}</p>
+          <LawWhomMore card={card} leftOut={leftOut} ordered={ordered} />
+        </>
       ),
-      question: t({
-        description: "Over whom a law on training is for, and whom it leaves out.",
-        message: "Whom is it for?",
-      }),
-    },
-    {
-      answer: answers.who,
       question: t({
         description: "A company asking which of its people take a training.",
         message: "Who takes it?",
