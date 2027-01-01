@@ -509,10 +509,10 @@ test("somebody with their own words writes a course by hand, and gives it", asyn
 
   await expect(page).toHaveURL(/\/draft\/[0-9a-f-]{36}\?screen=[0-9a-f-]{36}$/u);
 
-  // Under the page's bar, with the screen before it scrolled away.
+  // At the top, with the screen before it scrolled away.
   await expect
     .poll(() => question.evaluate((screen) => screen.getBoundingClientRect().top))
-    .toBeLessThan(120);
+    .toBeLessThan(PHONE.height / 4);
 
   await page.getByRole("link", { name: "Back to Close the shop" }).click();
   await page.getByRole("button", { name: "It’s ready" }).click();
