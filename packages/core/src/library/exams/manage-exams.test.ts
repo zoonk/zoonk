@@ -92,7 +92,7 @@ async function readStudy({
     lessonIds: finished.map(({ lessonId }) => lessonId),
     notices: [study, question, sitting, reported].map(({ examBlueprintId }) => examBlueprintId),
     // One the learner didn't ask for takes nothing from their allowance.
-    rebuilds: isJsonObject(owed?.input) && owed.input.admitted === true,
+    rebuilds: isJsonObject(owed?.input) && owed.input.unasked === true,
   };
 }
 

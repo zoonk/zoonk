@@ -34,7 +34,10 @@ export function MoveJobDialog({
       confirmLabel="Move"
       description="Its learners keep their plans. Both exams' pages are written again."
       destructive
-      onOpenChange={onOpenChange}
+      onOpenChange={(next) => {
+        setTarget(null);
+        onOpenChange(next);
+      }}
       open={open}
       title={`Move "${name}" to another exam?`}
     >

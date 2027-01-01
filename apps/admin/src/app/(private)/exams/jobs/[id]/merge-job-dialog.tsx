@@ -29,7 +29,10 @@ export function MergeJobDialog({
       confirmLabel="Merge"
       description="Its learners study the one you keep from now on, with what they finished. Their plans are built again. This can't be undone."
       destructive
-      onOpenChange={onOpenChange}
+      onOpenChange={(next) => {
+        setTarget(null);
+        onOpenChange(next);
+      }}
       open={open}
       title={`Merge "${name}" into another job?`}
     >

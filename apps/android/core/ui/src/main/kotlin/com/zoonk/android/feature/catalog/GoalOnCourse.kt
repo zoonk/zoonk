@@ -15,4 +15,7 @@ fun LearnerSummary.goalsOnCourse(courseId: String): List<LearnerSummaryGoal> =
 fun LearnerSummary.goalOnCourse(
     courseId: String,
     job: String? = null,
-): LearnerSummaryGoal? = goalsOnCourse(courseId).firstOrNull { job == null || it.examJob == null || it.examJob == job }
+): LearnerSummaryGoal? =
+    goalsOnCourse(courseId).let { goals ->
+        goals.firstOrNull { job == null || it.examJob == job } ?: goals.firstOrNull { it.examJob == null }
+    }

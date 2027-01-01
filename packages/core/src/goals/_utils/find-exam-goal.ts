@@ -45,7 +45,9 @@ export async function findExamGoal(
     with: { examBlueprint: { columns: { roleKey: true } }, plan: { columns: { settings: true } } },
   });
 
-  const found = goals.find((goal) => !entry || !goal.examBlueprintId || isOnEntry({ entry, goal }));
+  const found =
+    goals.find((goal) => !entry || isOnEntry({ entry, goal })) ??
+    goals.find((goal) => !goal.examBlueprintId);
 
   return found?.id ?? null;
 }

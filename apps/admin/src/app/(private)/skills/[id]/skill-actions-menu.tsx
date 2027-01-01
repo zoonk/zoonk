@@ -29,7 +29,10 @@ export function SkillActionsMenu({ skillId, skillName }: { skillId: string; skil
         confirmLabel="Merge"
         description="Everything that uses this skill moves to the one you keep: learners' progress, lessons and practice questions. This can't be undone."
         destructive
-        onOpenChange={setOpen}
+        onOpenChange={(next) => {
+          setTarget(null);
+          setOpen(next);
+        }}
         open={open}
         title={`Merge "${skillName}" into another skill?`}
       >

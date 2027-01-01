@@ -62,7 +62,7 @@ export async function joinReadings(tx: TransactionClient, { from, into }: Readin
 
     if (parsePlanGraph(goal.plan?.graph).skills.length > 0) {
       // oxlint-disable-next-line no-await-in-loop -- One transaction's connection runs one query at a time.
-      await oweGoalCurriculumRebuild({ admitted: true, db: tx, goal });
+      await oweGoalCurriculumRebuild({ db: tx, goal, unasked: true });
     }
   }
 

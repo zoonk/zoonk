@@ -45,7 +45,8 @@ struct CourseStartScreen: View {
   }
 
   private var existingGoal: LearnerGoal? {
-    learner.summary.value?.goals.first { $0.opens(for: courseId, job: job) }
+    let goals = learner.summary.value?.goals.filter { $0.opens(for: courseId, job: job) }
+    return goals?.first { job == nil || $0.examJob == job } ?? goals?.first
   }
 
   /// The course opened, or the one the catalog lists in its place.

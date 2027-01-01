@@ -112,11 +112,11 @@ export const followUpSchema = z.discriminatedUnion("kind", [
   z.object({ input: writeSecondTakeInputSchema, kind: z.literal("writeSecondTake") }),
   z.object({
     input: z.object({
-      /** Set by a write the learner didn't ask for, so it takes nothing from their allowance. */
-      admitted: z.literal(true).optional(),
       audience: z.enum(["general", "practitioner"]).optional(),
       goalId: uuidSchema(),
       otherChanges: z.literal(true).optional(),
+      /** Set by a write the learner didn't ask for, so no try of it takes from their allowance. */
+      unasked: z.literal(true).optional(),
     }),
     kind: z.literal("rebuildGoalCurriculum"),
   }),

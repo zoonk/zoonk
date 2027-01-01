@@ -82,7 +82,9 @@ export async function readRequestedExam({
   });
 
   // An exam's content rarely changes between editions, so the last one still says what to study.
-  return read
-    ? { examBlueprintId: read.examBlueprintId, examId: await findKeptExamIdStep(identity.examId) }
-    : toRequestedReading(noticed);
+  const examBlueprintId = read?.examBlueprintId ?? blueprintId;
+
+  return examBlueprintId
+    ? { examBlueprintId, examId: await findKeptExamIdStep(identity.examId) }
+    : null;
 }

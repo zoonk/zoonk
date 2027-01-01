@@ -28,7 +28,10 @@ export function MergeExamDialog({
       confirmLabel="Merge"
       description="Its learners, questions and mock exams move to the exam you keep, and its page leads there. Plans for a job both have are built again. This can't be undone."
       destructive
-      onOpenChange={onOpenChange}
+      onOpenChange={(next) => {
+        setTarget(null);
+        onOpenChange(next);
+      }}
       open={open}
       title={`Merge "${examName}" into another exam?`}
     >
