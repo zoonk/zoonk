@@ -68,7 +68,6 @@ msgid "This needs a free account"
 msgstr "Serve un account gratuito"
 
 #: src/_components/cap-words.ts
-#: src/language/conversation/call-limit-message.tsx
 msgctxt "4_RbDS"
 msgid "This is paused for now"
 msgstr "Per ora è in pausa"

@@ -46,8 +46,8 @@ final class LimitWordsTests: XCTestCase {
     let opens = Date(timeIntervalSince1970: 1_795_339_800)
     let limit = HelpLimit.usedUp(tier: .plus, availableAt: opens)
     let kinds: [HelpLimit.Kind?] = [
-      .callTime, .explanations, .goals, .messages, .mindMaps, .previews, .questions,
-      .quickExplanations, .runs, .uploads, nil,
+      .explanations, .goals, .messages, .mindMaps, .previews, .questions, .quickExplanations,
+      .runs, .uploads, nil,
     ]
 
     XCTAssertEqual(
@@ -61,6 +61,11 @@ final class LimitWordsTests: XCTestCase {
         text(limit.words(kind, now: now, calendar: calendar)),
         ["This is paused for now", "More on November 22."])
     }
+
+    // Somebody's own Plus counts call time over a month too, and then they did use it up.
+    XCTAssertEqual(
+      text(limit.words(.callTime, now: now, calendar: calendar)),
+      ["You’ve used your call time", "More on November 22."])
 
     XCTAssertFalse(GoalLimitReason.monthlyGoals(limit).isPlusLimit)
   }

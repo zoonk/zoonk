@@ -68,7 +68,6 @@ msgid "This needs a free account"
 msgstr "무료 계정이 필요해요"
 
 #: src/_components/cap-words.ts
-#: src/language/conversation/call-limit-message.tsx
 msgctxt "4_RbDS"
 msgid "This is paused for now"
 msgstr "지금은 일시 중지됐어요"
