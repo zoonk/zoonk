@@ -122,7 +122,7 @@ struct CodeLine<Content: View>: View {
           .frame(width: gutter, alignment: .trailing)
           .padding(.vertical, rowPadding)
           .padding(.trailing, 6)
-          .background(surface.map { marked ? band : $0 } ?? .clear)
+          .background { Rectangle().fill(surface.map { marked ? band : $0 } ?? .clear) }
           .background {
             GeometryReader { place in
               Color.clear.preference(key: CodeGutterKey.self, value: place.size.width)
@@ -162,7 +162,7 @@ struct CodeLine<Content: View>: View {
           }
         }
     }
-    .background(marked ? band : .clear)
+    .background { Rectangle().fill(marked ? band : .clear) }
     .overlay(alignment: .topLeading) {
       if wraps, number != nil {
         ContinuationMarks(rowHeight: TypeStyle.code.rowHeight(dynamicTypeSize))
@@ -513,6 +513,7 @@ struct CodeBlock: View {
           .typeStyle(.code)
           .foregroundStyle(.mutedForeground)
           .fixedSize(horizontal: false, vertical: true)
+          .padding(.vertical, 8)
           .frame(minHeight: 40)
           .padding(.leading, 12)
           .padding(.trailing, 12 + buttonRoom)
