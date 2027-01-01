@@ -199,9 +199,9 @@ async function BestGuess({
 
   return (
     <PlaceChildPage
-      action={
+      actions={
         isAfterClass && (
-          <LearnLink className={buttonVariants({ size: "lg", variant: "outline" })} href="/today">
+          <LearnLink className={buttonVariants({ size: "bar", variant: "outline" })} href="/today">
             {t({
               description: "[button] Ends a class without giving it homework.",
               message: "Not today",
