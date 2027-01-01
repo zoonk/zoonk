@@ -3,14 +3,13 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { settleHold } from "../../brands/billing/charges";
 import { endWork } from "../_test-utils/end-work";
+import { leaveOneNaming, makeOwnTraining } from "../_test-utils/own-training";
 import { payingTeam, readMonth } from "../_test-utils/paying-team";
 import { makeCourse, readHolds } from "../_test-utils/teams-courses";
 import { makeCompany } from "../_test-utils/teams-world";
 import { systemDb } from "../access/system-db";
 import { type WritingPayer } from "../jobs";
-import { changeBrief } from "../trainings/brief";
-import { addEdition, createTraining } from "../trainings/create-training";
-import { MAX_NAMINGS_A_DAY } from "./course-work";
+import { addEdition } from "../trainings/create-training";
 import { holdNamedLessons } from "./hold-named-lessons";
 import { findPayer, requestNaming, requestWriting } from "./request-writing";
 
@@ -18,17 +17,7 @@ function listOwed(userId: string) {
   return db.query.followUps.findMany({ where: { kind: "teams", userId } });
 }
 
-async function makeTraining(organizationId: string) {
-  const course = await makeCourse({ contentStatus: "pending", organizationId });
-
-  const made = await db.transaction((tx) =>
-    createTraining(tx, { course: { id: course.courseId }, organizationId, title: "Refunds" }),
-  );
-
-  return { ...course, trainingId: made.status === "created" ? made.trainingId : "" };
-}
-
-type Training = Awaited<ReturnType<typeof makeTraining>>;
+type Training = Awaited<ReturnType<typeof makeOwnTraining>>;
 
 function name({
   organizationId,
@@ -46,7 +35,7 @@ function name({
 }
 
 async function askCourse({ organizationId }: { organizationId: string }, userId: string) {
-  return name({ organizationId, training: await makeTraining(organizationId), userId });
+  return name({ organizationId, training: await makeOwnTraining({ organizationId }), userId });
 }
 
 function askFor({
@@ -66,7 +55,7 @@ function askFor({
 describe(requestWriting, () => {
   it("puts a company's lessons on its bill, each with a hold its run carries", async () => {
     const [{ organizationId }, user] = await Promise.all([payingTeam(), userFixture()]);
-    const { lessonIds, trainingId } = await makeTraining(organizationId);
+    const { lessonIds, trainingId } = await makeOwnTraining({ organizationId });
 
     const asked = await db.transaction(async (tx) => {
       const payer = await findPayer(tx, { organizationId, trainingId });
@@ -98,7 +87,7 @@ describe(requestWriting, () => {
       userFixture(),
     ]);
 
-    const training = await makeTraining(organizationId);
+    const training = await makeOwnTraining({ organizationId });
     const ask = (userId: string) => name({ organizationId, training, userId });
 
     await expect(
@@ -179,7 +168,7 @@ describe(requestWriting, () => {
       userFixture(),
     ]);
 
-    const { lessonIds } = await makeTraining(organizationId);
+    const { lessonIds } = await makeOwnTraining({ organizationId });
 
     await expect(askFor({ lessonIds, organizationId, userId: user.id })).resolves.toStrictEqual({
       status: "limitFull",
@@ -229,8 +218,8 @@ describe(requestNaming, () => {
     const user = await userFixture();
 
     const [free, other, spanish] = await Promise.all([
-      makeTraining(organizationId),
-      makeTraining(organizationId),
+      makeOwnTraining({ organizationId }),
+      makeOwnTraining({ organizationId }),
       makeCourse({ contentStatus: "pending", language: "es", organizationId }),
     ]);
 
@@ -271,7 +260,10 @@ describe(requestNaming, () => {
 
   it("counts every try at the free course, so one that keeps failing stops at the day's limit", async () => {
     const { organizationId } = await makeCompany();
-    const [user, training] = await Promise.all([userFixture(), makeTraining(organizationId)]);
+    const [user, training] = await Promise.all([
+      userFixture(),
+      makeOwnTraining({ organizationId }),
+    ]);
     const { courseId, trainingId } = training;
 
     const failToName = async () => {
@@ -282,15 +274,7 @@ describe(requestNaming, () => {
 
     await expect(failToName()).resolves.toStrictEqual({ status: "owed" });
 
-    await db.transaction((tx) =>
-      changeBrief(tx, {
-        change: ({ namings: [at = ""] }) => ({
-          namings: Array.from({ length: MAX_NAMINGS_A_DAY - 1 }, () => at),
-        }),
-        organizationId,
-        trainingId,
-      }),
-    );
+    await leaveOneNaming({ organizationId, trainingId });
 
     await expect(failToName()).resolves.toStrictEqual({ status: "owed" });
     await expect(failToName()).resolves.toStrictEqual({ status: "namedEnough" });
@@ -315,7 +299,7 @@ describe(requestNaming, () => {
 
   it("writes nothing more of a course somebody put away while it waited for room", async () => {
     const [{ organizationId }, user] = await Promise.all([payingTeam(), userFixture()]);
-    const { courseId, trainingId } = await makeTraining(organizationId);
+    const { courseId, trainingId } = await makeOwnTraining({ organizationId });
 
     await db
       .update(tables.teamsTrainings)
@@ -336,7 +320,11 @@ describe(requestNaming, () => {
 
   it("leaves the free course of a company with a plan alone", async () => {
     const [{ db: client, organizationId }, user] = await Promise.all([payingTeam(), userFixture()]);
-    await name({ organizationId, training: await makeTraining(organizationId), userId: user.id });
+    await name({
+      organizationId,
+      training: await makeOwnTraining({ organizationId }),
+      userId: user.id,
+    });
 
     await expect(listOwed(user.id)).resolves.toMatchObject([
       { input: { payer: { kind: "company", organizationId } } },

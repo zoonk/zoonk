@@ -8,12 +8,8 @@ import { findPayer, requestNaming, requestWriting } from "../writing/request-wri
 import { listWaitingLessons } from "../writing/waiting-lessons";
 import { changeBrief, isNamedOnly, readBrief } from "./brief";
 import { findCourseTest } from "./course-test";
-import {
-  type TeachableCourse,
-  findTeachableCourse,
-  listFirstLessons,
-} from "./find-teachable-course";
-import { lockKeptCourse } from "./lock-training";
+import { type TeachableCourse, listFirstLessons } from "./find-teachable-course";
+import { lockTeachableCourse } from "./lock-training";
 
 /** Of one of Zoonk's, what people get to first and what couldn't be written. The rest waits for whoever gets there. */
 async function listAsked(
@@ -38,10 +34,9 @@ export const writeWhatFailed = defineTeamsChange({
   output: z.object({ lessons: z.int() }),
   reach: "company",
   run: async ({ actor: { organizationId, userId }, now, tx }, { trainingId }) => {
-    const { edition, training } = await lockKeptCourse(tx, { organizationId, trainingId });
-
+    const given = { organizationId, trainingId };
+    const { course, edition, training } = await lockTeachableCourse(tx, given);
     const { courseId } = edition;
-    const course = await findTeachableCourse(tx, { ...edition, organizationId });
     const lessonIds = await listAsked(tx, { course, organizationId });
     const waiting = await listWaitingLessons(tx, { lessonIds, organizationId });
     const test = course?.isOwn ? await findCourseTest(tx, edition) : null;
