@@ -18,7 +18,7 @@ import { WORK_STATE_FIELDS, findWorkState, toSchoolDay } from "../work/given-row
 import { nameLessons } from "../work/name-lessons";
 import { findLatestTry, findReadTry } from "../work/work-decision";
 import { isPathShown, readPaths } from "./read-paths";
-import { readStudentReach } from "./read-student-reach";
+import { type StudentReach, readStudentReach } from "./read-student-reach";
 
 /** The newest. What came before is in the class's own work. */
 const MOST_DONE = 60;
@@ -93,10 +93,8 @@ const QUESTIONS = {
 type Reading = {
   db: SchoolsDb;
   enrollmentId: string;
-  /** What they said in a test is for whoever sees the class's work. */
-  maySeeTests: boolean;
   now: Date;
-  subjectIds: string[];
+  subjects: StudentReach["subjects"];
   teaches: boolean;
   timeZone: string;
 };
@@ -104,9 +102,8 @@ type Reading = {
 async function listDone({
   db,
   enrollmentId,
-  maySeeTests,
   now,
-  subjectIds,
+  subjects,
   teaches,
   timeZone,
 }: Reading): Promise<DoneWork[]> {
@@ -119,7 +116,7 @@ async function listDone({
         OR: [{ kind: "writing" }, { kind: "lesson", lessonId: { isNull: true } }],
         givenById: { isNull: true },
       },
-      classSubjectId: { in: subjectIds },
+      classSubjectId: { in: subjects.map(({ id }) => id) },
       works: { enrollmentId },
     },
     with: {
@@ -142,8 +139,10 @@ async function listDone({
         return [];
       }
 
+      const seesTests = subjects.some((one) => one.id === asked.classSubjectId && one.seesTests);
+
       const mayRead =
-        !isTest || (maySeeTests && mayReadResults({ now, teaches, test: asked, timeZone }));
+        !isTest || (seesTests && mayReadResults({ now, teaches, test: asked, timeZone }));
 
       const endedAt = read.finishedAt ?? read.updatedAt;
       const hasMarks = WITH_MARKS.has(asked.kind) && mayRead && state === "done" && questions > 0;
@@ -223,21 +222,12 @@ export const seeStudentWork = defineSchoolRead({
     const { classId, id: enrollmentId, schoolClass } = place;
     const { timeZone } = school;
 
-    const { maySeeTests, subjects } = await readStudentReach({
-      actor,
-      classId,
-      db,
-      may,
-      now,
-      personId,
-      school,
-    });
+    const { subjects } = await readStudentReach({ actor, classId, db, may, now, personId, school });
 
-    const subjectIds = subjects.map(({ id }) => id);
     const paths = await readPaths({ classId, db, enrollmentIds: [enrollmentId] });
 
     // A subject's newest stands for it, and one that ended a while ago is only something they did.
-    const shown = subjectIds.flatMap((id) => {
+    const shown = subjects.flatMap(({ id }) => {
       const newest = paths.find(({ classSubjectId }) => classSubjectId === id);
       return newest && isPathShown(newest, now) ? [newest] : [];
     });
@@ -253,9 +243,8 @@ export const seeStudentWork = defineSchoolRead({
     const readable = await listReadable({
       answerIds: shown.flatMap(({ answerIds }) => answerIds),
       db,
-      maySeeTests,
       running,
-      subjectKeys: subjects.map(({ subjectKey }) => subjectKey),
+      subjects,
     });
 
     const said = await readSaid({ answerIds: readable, db, timeZone });
@@ -263,7 +252,7 @@ export const seeStudentWork = defineSchoolRead({
 
     return {
       classId,
-      done: await listDone({ db, enrollmentId, maySeeTests, now, subjectIds, teaches, timeZone }),
+      done: await listDone({ db, enrollmentId, now, subjects, teaches, timeZone }),
       paths: shown.map(({ answerIds, classSubjectId, finishedAt, goalSkillId, id, stops }) => ({
         classSubjectId,
         goal: { id: goalSkillId, name: "" },

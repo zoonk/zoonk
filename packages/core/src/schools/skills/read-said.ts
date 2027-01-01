@@ -81,17 +81,15 @@ function readText({
 export async function listReadable({
   answerIds,
   db,
-  maySeeTests,
   running,
-  subjectKeys,
+  subjects,
 }: {
   answerIds: readonly string[];
   db: SchoolsDb;
-  maySeeTests: boolean;
   /** The tries nobody reads yet (`listRunningTries`). */
   running: readonly string[];
-  /** A skill may be asked in several subjects, and in a class the student left. */
-  subjectKeys: readonly string[];
+  /** The reader's, by key: a skill may be asked in several subjects, and in a class the student left. */
+  subjects: readonly { seesTests: boolean; subjectKey: string }[];
 }): Promise<string[]> {
   const rows =
     answerIds.length === 0
@@ -114,9 +112,13 @@ export async function listReadable({
 
   const readable = new Set(
     rows.flatMap(({ id, work: { assignment }, workId }) => {
-      const isTheirs = subjectKeys.includes(assignment.classSubject.subjectKey);
-      const isOpen = assignment.kind !== "test" || (maySeeTests && !running.includes(workId));
-      return isTheirs && isOpen ? [id] : [];
+      const { subjectKey } = assignment.classSubject;
+      const subject = subjects.find((one) => one.subjectKey === subjectKey);
+
+      const isOpen =
+        assignment.kind !== "test" || (subject?.seesTests && !running.includes(workId));
+
+      return subject && isOpen ? [id] : [];
     }),
   );
 

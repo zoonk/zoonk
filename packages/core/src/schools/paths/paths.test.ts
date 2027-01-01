@@ -361,24 +361,31 @@ describe("a learning path", () => {
   });
 
   it("keeps what a student said in another teacher's subject from this one", async () => {
-    await answer(AVA, { answers: "WWW", skillId: shelf.goal.id });
+    const { goal } = shelf;
+    await answer(AVA, { answers: "WW", skillId: goal.id });
+    const inScience = await answer(AVA, { answers: "WR", days: 1, skillId: goal.id });
 
     await school.within((db) =>
       db
         .update(tables.assignments)
         .set({ classSubjectId: school.subjectId("6A", "science") })
-        .where(eq(tables.assignments.classId, classId)),
+        .where(eq(tables.assignments.id, inScience.assignmentId)),
     );
 
     const personId = school.personId(AVA);
+    const seen = await ready(askSchool(seeStudentSkill, { personId, skillId: goal.id }));
 
-    await expect(
-      askSchool(seeStudentSkill, { personId, skillId: shelf.goal.id }),
-    ).resolves.toStrictEqual({ data: null, status: "ready" });
+    expect(seen?.answers.map(({ isRight }) => isRight)).toStrictEqual([false, false]);
+    expect(seen?.answers.some((one) => one.assignmentId === inScience.assignmentId)).toBe(false);
 
-    await expect(ready(askSchool(seeStudentWork, { personId }))).resolves.toMatchObject({
-      done: [],
-    });
+    const { done } = await ready(askSchool(seeStudentWork, { personId }));
+
+    expect(done).toHaveLength(1);
+
+    await school.signIn();
+    const led = await ready(askSchool(seeStudentSkill, { personId, skillId: goal.id }));
+
+    expect(led?.answers).toHaveLength(4);
   });
 
   it("shows one skill's last answers, the newest first", async () => {

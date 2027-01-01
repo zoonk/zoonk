@@ -94,15 +94,7 @@ export const seeStudentSkill = defineSchoolRead({
     const rules = yearRulesSchema.parse(year.rules);
     const [placed] = await placeInSubjects({ db, standings: [standing], yearId: year.id });
 
-    const { maySeeTests, subjects } = await readStudentReach({
-      actor,
-      classId,
-      db,
-      may,
-      now,
-      personId,
-      school,
-    });
+    const { subjects } = await readStudentReach({ actor, classId, db, may, now, personId, school });
 
     const running = await listRunningTries({
       db,
@@ -112,13 +104,7 @@ export const seeStudentSkill = defineSchoolRead({
       where: { works: { personId } },
     });
 
-    const answerIds = await listReadable({
-      answerIds: standing.answerIds,
-      db,
-      maySeeTests,
-      running,
-      subjectKeys: subjects.map(({ subjectKey }) => subjectKey),
-    });
+    const answerIds = await listReadable({ answerIds: standing.answerIds, db, running, subjects });
 
     const answers = await readSaid({ answerIds, db, timeZone: school.timeZone });
 
@@ -133,7 +119,7 @@ export const seeStudentSkill = defineSchoolRead({
     const paths = mayGive ? await readPaths({ classId, db, enrollmentIds: [place.id] }) : [];
 
     return {
-      answers: await readSaid({ answerIds: standing.answerIds, db, timeZone: school.timeZone }),
+      answers,
       codes: [],
       followed: subject
         ? toFollowed({ curriculum: findFollowed({ gradeKey, rules, subject }), gradeKey, rules })
