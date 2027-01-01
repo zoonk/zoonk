@@ -3,7 +3,6 @@
 import { getTestPath } from "@/lib/school-paths";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { type ClassTest } from "@zoonk/core/schools/tests/class-tests";
-import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { PictureCard, PictureCards } from "@zoonk/learn/_components/picture-card";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { formatIsoDate } from "@zoonk/utils/date-format";
@@ -48,7 +47,7 @@ function useLine() {
   };
 }
 
-/** The tests of somebody's classes, by whose each one is. */
+/** The tests of somebody's classes, by whose each one is: cards, and rows on a phone inside a `CoverShelf`. */
 export function ClassTestRows({
   most,
   tests,
@@ -63,44 +62,42 @@ export function ClassTestRows({
   const inOrder = NEEDS.flatMap((needs) => tests.filter((test) => test.needs === needs));
 
   return (
-    <CoverShelf>
-      <PictureCards>
-        {inOrder.slice(0, most).map((test) => {
-          const { className, id, needs, school, subjectName, title } = test;
+    <PictureCards>
+      {inOrder.slice(0, most).map((test) => {
+        const { className, id, needs, school, subjectName, title } = test;
 
-          return (
-            <PictureCard
-              art={
-                <ClassCircle
-                  className="**:data-[slot=class-circle-face]:bg-background @max-[32rem]/cover:**:data-[slot=class-circle-face]:bg-muted"
-                  crest={school}
-                  name={className}
-                  size={CIRCLE}
-                />
+        return (
+          <PictureCard
+            art={
+              <ClassCircle
+                className="**:data-[slot=class-circle-face]:bg-background @max-[32rem]/cover:**:data-[slot=class-circle-face]:bg-muted"
+                crest={school}
+                name={className}
+                size={CIRCLE}
+              />
+            }
+            key={id}
+            open={{ href: getTestPath(id) }}
+            state={needs === "over" ? "done" : "ready"}
+            title={title}
+          >
+            <span
+              className={
+                needs === "toGrade" || needs === "toFinish"
+                  ? "text-foreground font-medium"
+                  : "first-letter:uppercase"
               }
-              key={id}
-              open={{ href: getTestPath(id) }}
-              state={needs === "over" ? "done" : "ready"}
-              title={title}
             >
-              <span
-                className={
-                  needs === "toGrade" || needs === "toFinish"
-                    ? "text-foreground font-medium"
-                    : "first-letter:uppercase"
-                }
-              >
-                {[
-                  namesSubject && readName({ language, languages: [], name: subjectName }),
-                  sayLine(test),
-                ]
-                  .filter(Boolean)
-                  .join(", ")}
-              </span>
-            </PictureCard>
-          );
-        })}
-      </PictureCards>
-    </CoverShelf>
+              {[
+                namesSubject && readName({ language, languages: [], name: subjectName }),
+                sayLine(test),
+              ]
+                .filter(Boolean)
+                .join(", ")}
+            </span>
+          </PictureCard>
+        );
+      })}
+    </PictureCards>
   );
 }

@@ -69,11 +69,14 @@ async function readTracks({
   classSubjectId,
   db,
   now,
+  otherwise,
   school,
 }: {
   classSubjectId: string;
   db: SchoolsDb;
   now: Date;
+  /** The curriculum a topic is from, for a class that follows none. */
+  otherwise?: string;
   school: SchoolFacts;
 }) {
   const exists = await db.$count(tables.classSubjects, eq(tables.classSubjects.id, classSubjectId));
@@ -102,7 +105,7 @@ async function readTracks({
   const today = toIsoDay(getSchoolDay({ now, timeZone: school.timeZone }));
 
   const tracks = gradeKeys.flatMap((gradeKey): AskedTrack[] => {
-    const official = getOfficialCourse({ gradeKey, rules, subject });
+    const official = getOfficialCourse({ gradeKey, otherwise, rules, subject });
 
     return official
       ? [
@@ -126,7 +129,11 @@ async function readTracks({
 type InSchool = { db: SchoolsDb; now: Date; school: SchoolFacts };
 
 /** What of an item says which classes it's for. */
-type AskedItem = { gradeKeys: readonly string[]; subjectKeys: readonly string[] };
+type AskedItem = {
+  curriculum: string;
+  gradeKeys: readonly string[];
+  subjectKeys: readonly string[];
+};
 
 /** What a class's subject needs, with what it already started. */
 export async function readAskedCourse({
@@ -178,7 +185,7 @@ export async function readAskedItem({
   // One transaction has one connection, so these take turns.
   for (const { classSubjectId, day, gradeKey } of planned) {
     // oxlint-disable-next-line no-await-in-loop -- See above.
-    const { tracks } = await readTracks({ classSubjectId, ...inside });
+    const { tracks } = await readTracks({ classSubjectId, otherwise: item.curriculum, ...inside });
 
     asked.push(
       ...pickItemTracks(

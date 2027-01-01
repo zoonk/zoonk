@@ -13,14 +13,16 @@ import { type FamilyRequest, useRequestWords } from "./use-request-words";
 /** What's about the school itself: its plans, its people and its town. */
 export function useOfficeThings() {
   const t = useExtracted();
-  const open = t({ description: "[open-action] Opens what waits for someone.", message: "Open" });
 
   const plansToRead = ({ plansToRead: count }: WaitingSchool): Drawn[] =>
     count === 0
       ? []
       : [
           draw({
-            action: open,
+            action: t({
+              description: "[button] Opens the plans teachers sent.",
+              message: "Read them",
+            }),
             href: "/plans",
             picture: "plan",
             title: t({
@@ -42,7 +44,13 @@ export function useOfficeThings() {
 
     return [
       draw({
-        action: open,
+        action: isOne
+          ? t({
+              description: "[button] Opens who says they work at a school, to let them in or not.",
+              message: "Answer {name}",
+              values: { name: first.name },
+            })
+          : t({ description: "[button] Opens who it is about.", message: "See who" }),
         art: isOne ? (
           <PersonFace isNamed person={{ id: first.id, name: first.name }} size="88cqw" />
         ) : undefined,
@@ -66,7 +74,10 @@ export function useOfficeThings() {
   const townAsk = ({ id, townAsks }: WaitingSchool): Drawn[] =>
     townAsks.map(({ townName }) =>
       draw({
-        action: open,
+        action: t({
+          description: "[button] Opens a question to answer yes or no.",
+          message: "Answer",
+        }),
         href: getOwnTownPath(id),
         picture: "school",
         title: t("Is your school part of {town}?", { town: townName }),
@@ -76,7 +87,10 @@ export function useOfficeThings() {
   const late = ({ id, late: sent }: WaitingSchool): Drawn[] =>
     [...Map.groupBy(sent, ({ by }) => by)].map(([name, own]) =>
       draw({
-        action: open,
+        action: t({
+          description: "[button] Opens what arrived from a teacher's phone.",
+          message: "See what arrived",
+        }),
         href: `/today/late?school=${id}`,
         line: nameSome([...new Set(own.map(({ className }) => className))]),
         picture: "classRecord",
@@ -112,7 +126,18 @@ export function useOfficeThings() {
     return found
       ? [
           draw({
-            action: open,
+            action:
+              found.names.length === 1
+                ? t({
+                    description:
+                      "[button] Opens one class, such as 6A, whose attendance nobody took.",
+                    message: "Open {className}",
+                    values: { className: found.names[0] ?? "" },
+                  })
+                : t({
+                    description: "[button] Opens the classes it is about.",
+                    message: "See which",
+                  }),
             href: found.href,
             line: nameSome(found.names),
             picture: "classRecord",
@@ -132,7 +157,6 @@ export function useOfficeThings() {
 export function useFamilyThings() {
   const t = useExtracted();
   const sayRequest = useRequestWords();
-  const open = t({ description: "[open-action] Opens what waits for someone.", message: "Open" });
 
   return ({
     requests,
@@ -167,7 +191,9 @@ export function useFamilyThings() {
       ...(wrote > 0
         ? [
             draw({
-              action: open,
+              action: only
+                ? t({ description: "[button] Opens what a family wrote.", message: "Read it" })
+                : t({ description: "[button] Opens who it is about.", message: "See who" }),
               href: only?.isMine ? `/messages/${only.id}` : href,
               picture: "message",
               title: only

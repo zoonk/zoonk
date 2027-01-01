@@ -1,6 +1,7 @@
 import { type SchoolYearState } from "@zoonk/db";
 import { type AdultLanguages } from "../../library/courses/load-language-path";
 import { type SchoolsDb } from "../access/in-schools";
+import { type SchoolFacts } from "../access/school-facts";
 import { type Place } from "../places/find-place";
 import { type ImportedLanguage } from "./duolingo";
 import { type UnderstoodList } from "./understand-list";
@@ -29,7 +30,9 @@ export type Saving = {
   };
   keepsRecords: boolean;
   list: UnderstoodList;
+  now: Date;
   place: Place;
+  school: SchoolFacts;
   schoolId: string;
   today: Date;
   /** Held until the list is saved, and never a closed one. */

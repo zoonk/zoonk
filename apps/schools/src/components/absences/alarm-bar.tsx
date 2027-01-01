@@ -100,7 +100,11 @@ export function AlarmBar({ first, schoolId }: { first: Alarms; schoolId: string 
           }
           size="lg"
         >
-          {t({ description: "[open-action] Opens what waits for someone.", message: "Open" })}
+          {t({
+            description:
+              "[button] Under “Where is Omar?”: opens what's known of a child nobody has heard from.",
+            message: "Find out",
+          })}
         </EnterLink>
       </section>
     )
