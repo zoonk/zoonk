@@ -5,6 +5,7 @@ import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-answer";
 import systemPrompt from "./find-exam-roles.prompt.md";
 import { type ResearchDocument, toDocumentParts } from "./research-documents";
 
@@ -73,26 +74,30 @@ export async function findExamRoles({
   const { provenance, result } = await runTaskGeneration({
     analytics,
     generate: () =>
-      generateText({
-        instructions: systemPrompt,
-        model,
-        output: Output.object({ schema }),
-        prompt: [
-          {
-            content: [
-              ...toDocumentParts(documents, { wholeText: true }),
-              { text: userPrompt, type: "text" },
-            ],
-            role: "user",
-          },
-        ],
-        providerOptions,
-        reasoning,
-        timeout: { totalMs: TIMEOUT_MS },
-      }),
+      failUnfinishedAnswer(
+        generateText({
+          instructions: systemPrompt,
+          model,
+          output: Output.object({ schema }),
+          prompt: [
+            {
+              content: [
+                ...toDocumentParts(documents, { wholeText: true }),
+                { text: userPrompt, type: "text" },
+              ],
+              role: "user",
+            },
+          ],
+          providerOptions,
+          reasoning,
+          timeout: { totalMs: TIMEOUT_MS },
+        }),
+      ),
     systemPrompt,
     task: "find-exam-roles",
   });
+
+  failFilteredAnswer(result);
 
   const data: ExamRoles = result.output;
   return { data, provenance, systemPrompt, usage: result.usage, userPrompt };
