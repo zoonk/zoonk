@@ -93,6 +93,7 @@ private struct NobodyToWrite: View {
 /// Who gets it, and how many, stand over the box and on the button, so a note about one child's pencils
 /// never goes to 26 families.
 private struct Writing: View {
+  @Environment(\.stacksContent) private var isStacked
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolRouter.self) private var router
   @State private var draft: MessageDraft
@@ -255,8 +256,10 @@ private struct Writing: View {
         }
         .multilineTextAlignment(.leading)
         .frame(maxWidth: .infinity, alignment: .leading)
-        FaceStack(
-          people: people.prefix(3).map { FacePerson(id: $0.id, name: $0.name) }, size: 32)
+        if !isStacked {
+          FaceStack(
+            people: people.prefix(3).map { FacePerson(id: $0.id, name: $0.name) }, size: 32)
+        }
       }
       .disclosureSelect()
       .padding(.horizontal, 16)

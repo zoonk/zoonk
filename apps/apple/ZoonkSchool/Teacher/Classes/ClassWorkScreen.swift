@@ -162,6 +162,7 @@ extension Given {
 /// the rest.
 private struct GivenList: View {
   @Environment(\.horizontalSizeClass) private var sizeClass
+  @Environment(\.stacksContent) private var isStacked
 
   let work: [Given]
   let today: String
@@ -222,10 +223,11 @@ private struct GivenList: View {
           line(one)
             .typeStyle(one.toCheck > 0 ? .meta.weight(.medium) : .meta)
             .foregroundStyle(one.toCheck > 0 ? Color(.foreground) : .mutedForeground)
+          if isStacked { mark(one) }
         }
         .multilineTextAlignment(.leading)
         .frame(maxWidth: .infinity, alignment: .leading)
-        mark(one)
+        if !isStacked { mark(one) }
       }
       .padding(.vertical, 8)
       .disclosureChevron()
