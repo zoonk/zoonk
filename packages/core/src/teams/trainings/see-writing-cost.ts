@@ -17,21 +17,22 @@ import { MAX_FREE_LESSONS } from "../writing/claim-free-course";
 import { type Brief, readBrief } from "./brief";
 import { RULES_IN_A_CALL } from "./points/rules-in-a-call";
 
-/** About what one lesson costs the company, in the currency it's billed in. */
+/** About what one lesson costs the company, and one in another language, in the currency it's billed in. */
 async function readLessonPrice(
   client: CompanyDb,
-): Promise<{ currency: BillCurrency; lessonCents: number }> {
+): Promise<{ currency: BillCurrency; lessonCents: number; translationCents: number }> {
   const company = foundRow(await client.query.teamsCompanies.findFirst());
   const asked = company.currency ?? getBillCurrency(company.country);
   const currency = BILL_CURRENCIES.find((code) => code === asked) ?? "usd";
-  return { currency, lessonCents: TEAM_PRICES[currency].lesson };
+  const { lesson, translation } = TEAM_PRICES[currency];
+  return { currency, lessonCents: lesson, translationCents: translation };
 }
 
 /** About what writing a named course costs, all of it, before anybody presses for it. */
 export async function readAbout(client: CompanyDb, lessons: readonly { writing: string }[]) {
-  const price = await readLessonPrice(client);
+  const { currency, lessonCents } = await readLessonPrice(client);
   const count = lessons.filter(({ writing }) => writing === "notStarted").length;
-  return { ...price, cents: price.lessonCents * count };
+  return { cents: lessonCents * count, currency, lessonCents };
 }
 
 /** In dollar cents, for each call that looks for rules in a course. One costs a company less. */
@@ -94,6 +95,7 @@ export const seeWritingCost = defineTeamsRead({
     /** `free`: the one course of somebody alone, before it or while it has tries left. `noPlan`: nothing new is written. */
     kind: z.enum(["company", "free", "noPlan"]),
     lessonCents: z.int(),
+    translationCents: z.int(),
   }),
   reach: "company",
   run: async ({ actor: { organizationId }, db: client, now }, { trainingId }) => {

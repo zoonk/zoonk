@@ -1,4 +1,5 @@
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { db, foundRow, tables } from "../../../packages/db/src/index";
 import { courseFixture } from "../../../packages/testing/src/fixtures/courses";
 import { openOwnCompany } from "./_test-utils/own-company";
@@ -53,7 +54,7 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
     .fill("Maya Torres, Forklifts, 2025-11-04");
 
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "Add them" }).click();
+  await page.getByRole("button", { name: "Add 1 record" }).click();
 
   await page.getByRole("link", { name: /^Forklifts/u }).click();
 
@@ -66,10 +67,7 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
 
   await page.goto(`${required}/inspector`);
 
-  // `next start` tells the browser that an address behind a rewrite has no query, so a press that changes only the
-  // query shows the same page: https://github.com/vercel/next.js/issues/101082. Vercel's own routing doesn't.
-  const records = await page.getByRole("link", { name: /^Forklifts/u }).getAttribute("href");
-  await page.goto(records ?? "");
+  await page.getByRole("link", { name: /^Forklifts/u }).click();
 
   await expect(page.getByRole("row", { name: /Maya Torres/u })).toBeVisible();
 
@@ -117,13 +115,95 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
 
   await expect(page.getByText(/Opened by Ines Duarte/u)).toBeVisible();
 
-  await page.getByRole("button", { name: "Stop it" }).click();
+  await page.getByRole("button", { name: "Stop it: Forklifts" }).click();
 
   await expect(page.getByText("Ended")).toBeVisible();
 
   await inspector.reload();
 
   await expect(inspector.getByText("Carla M. Mendes")).toHaveCount(0);
+});
+
+/** Each training with the record of one person. Without a law, it's only kept by its own name. */
+async function keepRecords(
+  address: string,
+  records: readonly { cardId: string | null; personName: string; title: string }[],
+): Promise<void> {
+  const { organizationId } = foundRow(
+    await db.query.teamsCompanies.findFirst({ where: { address } }),
+  );
+
+  await Promise.all(
+    records.map(async ({ cardId, personName, title }) => {
+      const person = foundRow(
+        await db.query.teamsPeople.findFirst({ where: { name: personName, organizationId } }),
+      );
+
+      const training =
+        cardId &&
+        (await db
+          .insert(tables.teamsTrainings)
+          .values({ cardId, organizationId, state: "ready", title })
+          .returning()
+          .then(foundRow));
+
+      await db
+        .insert(tables.teamsProofs)
+        .values({
+          code: uniqueTag(),
+          doneOn: new Date("2026-06-14"),
+          organizationId,
+          personId: person.id,
+          personName,
+          source: cardId ? "inPerson" : "beforeZoonk",
+          title,
+          trainingId: training ? training.id : null,
+        });
+    }),
+  );
+}
+
+test("what a company prints for one training has nobody else's records", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const address = await openOwnCompany({ baseURL, context });
+  const drill = "Fire/smoke drill, 100%";
+
+  await keepRecords(address, [
+    { cardId: "us-forklifts", personName: "Maya Torres", title: "Forklifts" },
+    { cardId: "us-ai-at-work", personName: "Carla Mendes", title: "AI at work" },
+    { cardId: null, personName: "Carla Mendes", title: drill },
+  ]);
+
+  await page.goto(`/c/${address}/required/inspector`);
+
+  // Everything is what was open first, and never what the next address shows.
+  await expect(page.getByRole("link", { name: /^AI at work/u })).toBeVisible();
+
+  await page.getByLabel("Which training").selectOption({ label: "Forklifts" });
+
+  await expect(page.getByRole("heading", { name: "Forklifts" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Print or save" }).click();
+
+  const papers = page.getByRole("heading", { level: 2 });
+
+  await expect(papers).toHaveText(["Forklifts"]);
+  await expect(page.getByRole("row", { name: /Maya Torres/u })).toBeVisible();
+
+  await page.getByRole("switch", { name: "Add signatures, tests and every lesson" }).click();
+
+  await expect(page.getByText(/^Each line says what was kept/u)).toBeVisible();
+  await expect(papers).toHaveText(["Forklifts"]);
+
+  await page.getByRole("link", { name: "Proof for an inspector" }).click();
+  await page.getByLabel("Which training").selectOption({ label: "Everything required" });
+  await page.getByRole("link", { name: drill }).click();
+  await page.getByRole("link", { name: "Print or save" }).click();
+
+  await expect(papers).toHaveText([drill]);
 });
 
 /** Zoonk's own course on it, with every lesson written. */

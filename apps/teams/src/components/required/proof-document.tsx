@@ -4,10 +4,10 @@ import { type InspectorFile } from "@zoonk/core/teams/proof/inspector";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted, useFormatter } from "next-intl";
+import { EverythingSwitch } from "./everything-switch";
 import { useLanguageName, useRecordDay } from "./record-words";
 import { RecordsTable } from "./records-table";
 import { useMissingGroups } from "./whats-left";
-import { WithEverything } from "./with-everything";
 
 type Training = InspectorFile["trainings"][number];
 
@@ -54,7 +54,7 @@ function Excused({ person: { excused, name } }: { person: Training["missing"][nu
 }
 
 /** Nobody is left out of the file by being quiet about them. */
-function Missing({ missing }: Pick<Training, "missing">) {
+export function Missing({ missing }: Pick<Training, "missing">) {
   const t = useExtracted();
   const format = useFormatter();
   const { excused, left, nothingYet } = useMissingGroups(missing);
@@ -90,7 +90,7 @@ function Missing({ missing }: Pick<Training, "missing">) {
   );
 }
 
-function NoRecords() {
+export function NoRecords() {
   const t = useExtracted();
 
   return (
@@ -232,17 +232,18 @@ function TaughtWords({ trainings, words }: Pick<InspectorFile, "trainings" | "wo
   );
 }
 
-function Trainings({
-  isShort,
-  trainings,
-}: { isShort: boolean } & Pick<InspectorFile, "trainings">) {
-  return trainings.map((training) => (
-    <TrainingProof isShort={isShort} key={training.id} training={training} />
-  ));
-}
-
 /** The list of who took what, and everything else that was kept behind one switch. */
-export function ProofDocument({ file }: { file: InspectorFile }) {
+export function ProofDocument({
+  file,
+  isWhole,
+  otherHref,
+}: {
+  file: InspectorFile;
+  /** With everything that was kept. */
+  isWhole: boolean;
+  /** The same file the other way. */
+  otherHref: string;
+}) {
   const t = useExtracted();
   const day = useRecordDay();
   const shows = useWhatRecordsShow();
@@ -278,16 +279,16 @@ export function ProofDocument({ file }: { file: InspectorFile }) {
         </p>
       </header>
       {trainings.length === 0 && <NoRecords />}
-      <WithEverything
-        everything={
-          <>
-            <Trainings isShort={false} trainings={trainings} />
-            <TaughtWords trainings={trainings} words={words} />
-            <p className="text-muted-foreground max-w-prose text-sm">{shows}</p>
-          </>
-        }
-        list={<Trainings isShort trainings={trainings} />}
-      />
+      <EverythingSwitch isOn={isWhole} otherHref={otherHref} />
+      {trainings.map((training) => (
+        <TrainingProof isShort={!isWhole} key={training.id} training={training} />
+      ))}
+      {isWhole && (
+        <>
+          <TaughtWords trainings={trainings} words={words} />
+          <p className="text-muted-foreground max-w-prose text-sm">{shows}</p>
+        </>
+      )}
     </div>
   );
 }

@@ -618,7 +618,17 @@ describe("an inspector's link", () => {
     expect(listed).toMatchObject({
       isOpen: true,
       openedBy: [{ name: "Rui Costa" }, { name: "Ana Rocha, inspector" }],
+      shows: { from: null, team: null, training: "Trabalho em altura" },
     });
+  });
+
+  it("says of each one what it shows, so the right one is stopped", async () => {
+    const shown = { from: "2026-01-01", groupId: world.groupId("Warehouse") };
+    await get(world, { capability: makeInspectorLink, sent: { days: 7, shown } });
+
+    const [listed] = await get(world, { capability: listInspectorLinks });
+
+    expect(listed?.shows).toStrictEqual({ from: "2026-01-01", team: "Warehouse", training: null });
   });
 
   it("opens nothing with a made-up visit, another link’s, or another company’s", async () => {

@@ -466,3 +466,23 @@ test("a link to a company's page opens it for whoever the company listed, once t
   await expect(donna).toHaveURL(new RegExp(`/c/${address}$`, "u"));
   await expect(donna.getByRole("heading", { level: 1, name: "Home" })).toBeVisible();
 });
+
+test("somebody logged in with a private email comes back to the company's link with another one", async ({
+  baseURL,
+  browser,
+  context,
+  page,
+}) => {
+  const { address } = await openPayingCompany({ baseURL, context, page });
+  const { path, phone } = await makeLink(page, { address, browser });
+  const email = await signInNewPerson({ baseURL, context: phone, name: "Olga Reis" });
+  const colleague = await phone.newPage();
+  await colleague.goto(path);
+
+  await expect(colleague.getByText(email)).toBeVisible();
+
+  await colleague.getByRole("button", { name: "Use another account" }).click();
+
+  await expect(colleague.getByText("Log in with the email you use at work")).toBeVisible();
+  await expect(colleague).toHaveURL(path);
+});

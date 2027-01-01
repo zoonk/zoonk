@@ -627,8 +627,8 @@ msgid "Practice with a colleague"
 msgstr "Practicar con un colega"
 
 #. Title of a file with a company's records of training.
-#: src/app/[lang]/(app)/c/[company]/(task)/proof/page.tsx
-#: src/app/[lang]/(app)/inspect/[token]/page.tsx
+#: src/app/[lang]/(app)/c/[company]/(task)/proof/[[...shown]]/page.tsx
+#: src/app/[lang]/(app)/inspect/[token]/layout.tsx
 msgctxt "wdRceg"
 msgid "Training records"
 msgstr "Registros de capacitación"
@@ -664,7 +664,7 @@ msgstr "Te damos la bienvenida"
 #: src/components/app/nothing-here.tsx
 msgctxt "kfoc7z"
 msgid "Back to Home"
-msgstr ""
+msgstr "Volver a Inicio"
 
 #. Title for somebody who opens an invitation while logged in with another email. {email} is the one it was sent to.
 #: src/app/[lang]/(app)/i/[token]/page.tsx
@@ -2794,6 +2794,7 @@ msgstr "No pudimos planear este curso."
 #: src/components/courses/need/what-fits.tsx
 #: src/components/home/use-people-items.tsx
 #: src/components/home/use-required-items.tsx
+#: src/components/people/join-buttons.tsx
 #: src/components/required/law-list.tsx
 msgctxt "JfG49w"
 msgid "Open"
@@ -4210,48 +4211,6 @@ msgctxt "G44frl"
 msgid "What does your team need?"
 msgstr "¿Qué necesita tu equipo?"
 
-#. After somebody let one or two people into their company. {names} are their first names.
-#: src/components/home/join-buttons.tsx
-msgctxt "Jr9B-6"
-msgid "{count, plural, one {{names} is in} other {{names} are in}}"
-msgstr "{count, plural, one {{names} ya puede entrar} other {{names} ya pueden entrar}}"
-
-#. After somebody turned down a person who asked to join their company. {name} is that person.
-#: src/components/home/join-buttons.tsx
-msgctxt "UVN5N1"
-msgid "{name} won’t get in"
-msgstr "{name} no podrá entrar"
-
-#. Names the button “Let in”. {name} is somebody who asked to join.
-#: src/components/home/join-buttons.tsx
-msgctxt "UH5hUd"
-msgid "Let in {name}"
-msgstr "Dejar entrar a {name}"
-
-#. A button. Says yes to somebody who asked to join.
-#: src/components/home/join-buttons.tsx
-#: src/components/people/waiting-card.tsx
-msgctxt "FMi9h_"
-msgid "Let in"
-msgstr "Dejar entrar"
-
-#. Title over the people who asked to join a company.
-#: src/components/home/join-buttons.tsx
-msgctxt "4PLgBA"
-msgid "Want to join"
-msgstr "Quieren unirse"
-
-#. A button. Answers each person who asked to join, instead of all at once.
-#: src/components/home/join-buttons.tsx
-msgctxt "WrIwVs"
-msgid "One by one"
-msgstr "Una por una"
-
-#: src/components/home/join-buttons.tsx
-msgctxt "8G7eQE"
-msgid "{count, plural, one {Let in} =2 {Let both in} other {Let all # in}}"
-msgstr "{count, plural, one {Dejar entrar} =2 {Dejar entrar a ambas personas} other {Dejar entrar a las # personas}}"
-
 #. On a company's first day. {course} is the course they made.
 #: src/components/home/ready-item.tsx
 msgctxt "Dr7mBZ"
@@ -4371,17 +4330,6 @@ msgstr "Ahora la cuenta está a tu cargo"
 msgctxt "9g-kHG"
 msgid "{count, plural, one {# question} other {# questions}} to see again"
 msgstr "{count, plural, one {# pregunta} other {# preguntas}} para ver de nuevo"
-
-#: src/components/home/use-people-items.tsx
-#: src/components/people/waiting-card.tsx
-msgctxt "qnGlhm"
-msgid "{count, plural, one {{names} wants to join} other {{names} want to join}}"
-msgstr "{count, plural, one {{names} quiere unirse} other {{names} quieren unirse}}"
-
-#: src/components/home/use-people-items.tsx
-msgctxt "DtN10T"
-msgid "{count, plural, one {# person wants to join} other {# people want to join}}"
-msgstr "{count, plural, one {# persona quiere unirse} many {# de personas quieren unirse} other {# personas quieren unirse}}"
 
 #. People at a company read another language than the policy they have to sign. {name} is the first name of the only one.
 #: src/components/home/use-people-items.tsx
@@ -7493,6 +7441,47 @@ msgctxt "fvPWfe"
 msgid "Their invitation leaves {when}"
 msgstr "Su invitación sale el {when}"
 
+#. After somebody let one or two people into their company. {names} are their first names.
+#: src/components/people/join-buttons.tsx
+msgctxt "Jr9B-6"
+msgid "{count, plural, one {{names} is in} other {{names} are in}}"
+msgstr "{count, plural, one {{names} ya puede entrar} other {{names} ya pueden entrar}}"
+
+#. After somebody turned down a person who asked to join their company. {name} is that person.
+#: src/components/people/join-buttons.tsx
+msgctxt "UVN5N1"
+msgid "{name} won’t get in"
+msgstr "{name} no podrá entrar"
+
+#. Names the button “Let in”. {name} is somebody who asked to join.
+#: src/components/people/join-buttons.tsx
+msgctxt "UH5hUd"
+msgid "Let in {name}"
+msgstr "Dejar entrar a {name}"
+
+#. A button. Says yes to somebody who asked to join.
+#: src/components/people/join-buttons.tsx
+msgctxt "FMi9h_"
+msgid "Let in"
+msgstr "Dejar entrar"
+
+#: src/components/people/join-buttons.tsx
+msgctxt "8G7eQE"
+msgid "{count, plural, one {Let in} =2 {Let both in} other {Let all # in}}"
+msgstr "{count, plural, one {Dejar entrar} =2 {Dejar entrar a ambas personas} other {Dejar entrar a las # personas}}"
+
+#. A button. Answers each person who asked to join, instead of all at once.
+#: src/components/people/join-buttons.tsx
+msgctxt "WrIwVs"
+msgid "One by one"
+msgstr "Una por una"
+
+#. Title over the people who asked to join a company.
+#: src/components/people/join-buttons.tsx
+msgctxt "4PLgBA"
+msgid "Want to join"
+msgstr "Quieren unirse"
+
 #. Ends a link before its day.
 #: src/components/people/join-links.tsx
 #: src/components/required/inspector-links.tsx
@@ -8233,6 +8222,16 @@ msgctxt "XPC-y9"
 msgid "You invited them today. Ask them to look in their spam."
 msgstr "Ya le enviaste una invitación hoy. Pídele que revise su carpeta de spam."
 
+#: src/components/people/use-join-words.ts
+msgctxt "qnGlhm"
+msgid "{count, plural, one {{names} wants to join} other {{names} want to join}}"
+msgstr "{count, plural, one {{names} quiere unirse} other {{names} quieren unirse}}"
+
+#: src/components/people/use-join-words.ts
+msgctxt "DtN10T"
+msgid "{count, plural, one {# person wants to join} other {# people want to join}}"
+msgstr "{count, plural, one {# persona quiere unirse} many {# de personas quieren unirse} other {# personas quieren unirse}}"
+
 #: src/components/people/use-share.ts
 #: src/components/required/inspector-links.tsx
 msgctxt "HJemSB"
@@ -8250,23 +8249,6 @@ msgstr "en la empresa desde el {day}"
 msgctxt "RjOLpc"
 msgid "starts {day}"
 msgstr "empieza el {day}"
-
-#. Whoever asked to join was just answered. {name} is that person.
-#: src/components/people/waiting-card.tsx
-msgctxt "9T90_S"
-msgid "{name} has your answer"
-msgstr "{name} ya tiene tu respuesta"
-
-#. A button. After somebody who asked to join was answered: shows the next one.
-#: src/components/people/waiting-card.tsx
-msgctxt "NIHOGo"
-msgid "Next person"
-msgstr "Siguiente persona"
-
-#: src/components/people/waiting-card.tsx
-msgctxt "MZk9K5"
-msgid "{count, plural, =2 {Let both in} other {Let all # in}}"
-msgstr "{count, plural, =2 {Dejar entrar a ambas personas} other {Dejar entrar a las #}}"
 
 #. Names a list of everybody a message goes to.
 #: src/components/people/who-gets-it.tsx
@@ -9049,7 +9031,7 @@ msgstr "Aún no hay nadie a cargo de tu equipo aquí"
 #: src/components/practice/show-screen.tsx
 msgctxt "6B1G8C"
 msgid "Only {name} reads it, for 30 days. You can take it back."
-msgstr ""
+msgstr "Solo {name} puede leerlo, durante 30 días. Puedes dejar de compartirlo."
 
 #. A practice a colleague showed the reader. {name} is the colleague.
 #: src/components/practice/shown-rows.tsx
@@ -9775,6 +9757,12 @@ msgctxt "nupghw"
 msgid "From {day}"
 msgstr "A partir del {day}"
 
+#. A switch over a list of who took which training, before printing it. On, everything kept of each record comes with it, and the lessons word for word.
+#: src/components/required/everything-switch.tsx
+msgctxt "tQSVyN"
+msgid "Add signatures, tests and every lesson"
+msgstr "Agregar firmas, pruebas y todas las lecciones"
+
 #. Title of a sheet that says somebody doesn't need one training until a day, such as since they took it elsewhere. {name} is that person.
 #: src/components/required/excuse-sheet.tsx
 msgctxt "8V6f_C"
@@ -9937,6 +9925,13 @@ msgctxt "JFdOKH"
 msgid "Where we work"
 msgstr "Dónde trabajamos"
 
+#. Shows the records of every training people have to take, by law or by the company's own rule.
+#: src/components/required/inspector-links.tsx
+#: src/components/required/proof-filters.tsx
+msgctxt "VQ94Zz"
+msgid "Everything required"
+msgstr "Todo lo obligatorio"
+
 #. A button. Makes a link to records of training that ends after some days.
 #: src/components/required/inspector-links.tsx
 msgctxt "XQJnkt"
@@ -9979,6 +9974,12 @@ msgctxt "EowBWY"
 msgid "Nobody opened it yet"
 msgstr "Nadie lo ha abierto aún"
 
+#. Names the button “Stop it”, which ends a link to records of training. {what} is what the link shows, such as “Forklifts”.
+#: src/components/required/inspector-links.tsx
+msgctxt "kl4dwR"
+msgid "Stop it: {what}"
+msgstr "Desactivar: {what}"
+
 #. Over the links made to a company's records.
 #: src/components/required/inspector-links.tsx
 msgctxt "qCcwo3"
@@ -10005,18 +10006,17 @@ msgctxt "5KbRou"
 msgid "{company} sees that you opened this."
 msgstr "{company} verá que abriste estos registros."
 
+#. How many people have no record of a training they have to take, before its records go to an inspector.
+#: src/components/required/inspector-view.tsx
+msgctxt "rk8nvk"
+msgid "{count, number} missing"
+msgstr "{count, number} sin registro"
+
 #: src/components/required/inspector-view.tsx
 #: src/components/required/past-lists.tsx
 msgctxt "4tm0fX"
 msgid "{count, plural, one {# record} other {# records}}"
 msgstr "{count, plural, one {# registro} many {# de registros} other {# registros}}"
-
-#. In proof of training, under one nobody took in the years asked for.
-#: src/components/required/inspector-view.tsx
-#: src/components/required/proof-document.tsx
-msgctxt "-UbpQV"
-msgid "No records in this time"
-msgstr "No hay registros en este período"
 
 #. A button. Opens the whole file of training records, to print it or save it.
 #: src/components/required/inspector-view.tsx
@@ -10437,11 +10437,11 @@ msgctxt "UqNbb4"
 msgid "Where each one goes"
 msgstr "A dónde va cada una"
 
-#. A button. Adds trainings people took before to the company's records.
+#. A button. Adds trainings people took before to the company's records. Beside it, another one adds people.
 #: src/components/required/past-found.tsx
-msgctxt "oNcvYC"
-msgid "Add them"
-msgstr "Agregar"
+msgctxt "kjYnje"
+msgid "{count, plural, =0 {Add records} one {Add # record} other {Add # records}}"
+msgstr "{count, plural, =0 {Agregar registros} one {Agregar # registro} other {Agregar # registros}}"
 
 #. Beside training people took before: the last day any of it is good.
 #: src/components/required/past-kind.tsx
@@ -10599,6 +10599,12 @@ msgctxt "NzZSdo"
 msgid "Missing, {count, number}:"
 msgstr "Quién falta ({count, number}):"
 
+#. In proof of training, under one nobody took in the years asked for.
+#: src/components/required/proof-document.tsx
+msgctxt "-UbpQV"
+msgid "No records in this time"
+msgstr "No hay registros en este período"
+
 #. In proof of training, over what a law asks of the company itself, such as hanging a poster, and who said it's done.
 #: src/components/required/proof-document.tsx
 msgctxt "h0mHrq"
@@ -10631,12 +10637,6 @@ msgstr "Generado el {day}"
 msgctxt "-XbU74"
 msgid "from {from} to {to}"
 msgstr "del {from} al {to}"
-
-#. Shows the records of every training people have to take, by law or by the company's own rule.
-#: src/components/required/proof-filters.tsx
-msgctxt "VQ94Zz"
-msgid "Everything required"
-msgstr "Todo lo obligatorio"
 
 #. Shows the records of everybody at the company, whichever team they're in.
 #: src/components/required/proof-filters.tsx
@@ -11101,12 +11101,6 @@ msgstr "{what}, {count, number}"
 msgctxt "mH4G94"
 msgid "Who was there"
 msgstr "Quiénes asistieron"
-
-#. A switch over a list of who took which training, before printing it. On, everything kept of each record comes with it, and the lessons word for word.
-#: src/components/required/with-everything.tsx
-msgctxt "tQSVyN"
-msgid "Add signatures, tests and every lesson"
-msgstr "Agregar firmas, pruebas y todas las lecciones"
 
 #. Label of a field: where in a workplace people find a paper, such as a safety plan in a binder.
 #: src/components/required/words-sheet.tsx

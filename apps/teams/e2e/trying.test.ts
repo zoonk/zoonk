@@ -259,7 +259,7 @@ test("an owner answers a customer first, then has it in their group chat and see
   // Neither page is loaded again: whoever asks shows up, and whoever is let in gets in.
   await page.getByRole("button", { name: "Let both in" }).click();
 
-  await expect(page.getByText("2 people are in")).toBeVisible();
+  await expect(page.getByText("Beto and Lia are in")).toBeVisible();
   await expect(beto.getByRole("heading", { name: "The sofa arrived torn" })).toBeVisible();
 
   const address = new URL(page.url()).pathname.split("/")[2] ?? "";

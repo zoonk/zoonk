@@ -29,6 +29,7 @@ import { failLessonContentStep } from "./steps/fail-lesson-content-step";
 import { lessonProgressStep } from "./steps/lesson-progress-step";
 import { completeLessonContentStep } from "./steps/lesson-ready-steps";
 import { readLessonStatusStep } from "./steps/read-lesson-status-step";
+import { isTranslationStep } from "./steps/translate-lesson-steps";
 import {
   type LessonWriteOutcome,
   type LessonWriteStage,
@@ -43,6 +44,7 @@ import {
   planLessonSpecStep,
   saveLessonSpecStep,
 } from "./steps/write-lesson-spec-step";
+import { translateTwin } from "./translate-lesson";
 import { writeFromBrief } from "./write-from-brief";
 
 export type LessonContentInput = {
@@ -222,12 +224,22 @@ async function planAndWrite({ input, workflowRunId }: LessonRun): Promise<Lesson
 
   await waitForLessonBefore(orderIn(input));
   await waitForMaterialReading({ kind: "lesson", lessonId });
-  await Promise.all([readLessonLaws(sources), readLessonData({ ...sources, wait })]);
+  const isTranslation = await isTranslationStep(lessonId);
+
+  // It says what the first one says, so it looks nothing up.
+  if (!isTranslation) {
+    await Promise.all([readLessonLaws(sources), readLessonData({ ...sources, wait })]);
+  }
+
   const spec = await planWhenFree({ input, workflowRunId });
 
   if (spec !== "ready") {
     await failLessonContentStep({ lessonId, setAside: remedial, workflowRunId });
     return { status: "notWritten" };
+  }
+
+  if (isTranslation) {
+    return translateTwin({ ...input, workflowRunId });
   }
 
   const briefed = await writeFromBrief({ ...input, workflowRunId });

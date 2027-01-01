@@ -68,7 +68,7 @@ function toBy(work: Given): z.output<typeof workSchema>["by"] {
   return work.assignment.targets.length > 0 ? "name" : "team";
 }
 
-/** What somebody who starts on a day ahead gets that day, in the order it's for. */
+/** What somebody who isn't in yet gets that day, in the order it's for: their first day is ahead, or the plan is. */
 async function readWaits(
   client: PeopleDb,
   {
@@ -79,11 +79,13 @@ async function readWaits(
   }: {
     now: Date;
     organizationId: string;
-    person: { firstDay: Date | null; id: string };
+    person: { firstDay: Date | null; id: string; stays: readonly unknown[] };
     today: Date;
   },
 ): Promise<z.output<typeof waitSchema>[]> {
-  if (!person.firstDay || person.firstDay <= today) {
+  const isIn = person.stays.length > 0 && !(person.firstDay && person.firstDay > today);
+
+  if (isIn) {
     return [];
   }
 
@@ -168,7 +170,7 @@ export const seePerson = defineTeamsRead({
       }),
     ),
     today: z.date(),
-    /** What they get on their first day. */
+    /** What they get the day they're in. */
     waits: z.array(waitSchema),
     works: z.array(workSchema),
   }),
@@ -184,7 +186,10 @@ export const seePerson = defineTeamsRead({
     const [person, leads, works, shown, proofs, { today }] = await Promise.all([
       client.query.teamsPeople.findFirst({
         where: { id: personId, leftOn: { isNull: true } },
-        with: { groups: { with: { group: { columns: { id: true, name: true } } } } },
+        with: {
+          groups: { with: { group: { columns: { id: true, name: true } } } },
+          stays: { columns: { id: true }, limit: 1, where: { toDay: { isNull: true } } },
+        },
       }),
       client.query.teamsGroupPeople.findMany({
         columns: { groupId: true },
