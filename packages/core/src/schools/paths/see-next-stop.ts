@@ -3,28 +3,17 @@ import { foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { toIdKey } from "../../library/_utils/shared-rows";
-import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { pictureSkills } from "../library/skill-pictures";
 import { nameLessons } from "../work/name-lessons";
 import { findSelfInClass } from "../work/student-in-class";
+import { givenStopSchema } from "./path-contract";
 import { readPathPlace } from "./path-shape";
 import { readPaths } from "./read-paths";
 
 const nextStopSchema = z.object({
   /** Null after the last one. */
-  next: z
-    .object({
-      assignmentId: z.string(),
-      kind: z.enum(["lesson", "practice"]),
-      lessonId: z.string().nullable(),
-      picture: lessonIconSchema,
-      /** What a practice is on. */
-      skillId: z.string().nullable(),
-      title: z.string(),
-    })
-    .meta({ id: "NextStop" })
-    .nullable(),
+  next: givenStopSchema.meta({ id: "NextStop" }).nullable(),
 });
 
 /** What comes after an activity of a student's path, for its end to go on to. Null for work that's on no path. */

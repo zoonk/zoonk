@@ -17,24 +17,15 @@ import { assignmentKindSchema } from "../work/assignment-kind";
 import { WORK_STATE_FIELDS, findWorkState, toSchoolDay } from "../work/given-rows";
 import { nameLessons } from "../work/name-lessons";
 import { findLatestTry, findReadTry } from "../work/work-decision";
+import { givenStopSchema } from "./path-contract";
 import { isPathShown, readPaths } from "./read-paths";
 import { type StudentReach, readStudentReach } from "./read-student-reach";
 
 /** The newest. What came before is in the class's own work. */
 const MOST_DONE = 60;
 
-const stopSchema = z
-  .object({
-    assignmentId: z.string(),
-    isDone: z.boolean(),
-    isOpened: z.boolean(),
-    kind: z.enum(["lesson", "practice"]),
-    lessonId: z.string().nullable(),
-    picture: lessonIconSchema,
-    /** What a practice is on. */
-    skillId: z.string().nullable(),
-    title: z.string(),
-  })
+const stopSchema = givenStopSchema
+  .extend({ isDone: z.boolean(), isOpened: z.boolean() })
   .meta({ id: "PathStop" });
 
 const studentPathSchema = z

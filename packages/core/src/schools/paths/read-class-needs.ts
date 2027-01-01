@@ -1,12 +1,11 @@
 import "server-only";
-import { foundRow } from "@zoonk/db";
 import { type SchoolActor } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { inClassNow, listClassmates } from "../attendance/expected-students";
+import { readClassInYear } from "../day/read-class";
 import { readTheirAreas } from "../day/their-subjects";
 import { orderSubjects } from "../places/subject-order";
-import { yearRulesSchema } from "../places/year-schema";
 import { listToLearn, readSkillLevels } from "../skills/read-skill-levels";
 import { type PlacedStanding, placeInSubjects } from "../skills/read-skill-subjects";
 import { isRunning, readPaths } from "./read-paths";
@@ -32,14 +31,7 @@ export async function readClassNeeds({
   school,
   teaches,
 }: Asked) {
-  const { subjects, year, ...schoolClass } = foundRow(
-    await db.query.schoolClasses.findFirst({
-      where: { id: classId },
-      with: { subjects: { orderBy: { id: "asc" } }, year: true },
-    }),
-  );
-
-  const rules = yearRulesSchema.parse(year.rules);
+  const { rules, subjects, year, ...schoolClass } = await readClassInYear({ classId, db });
   const theirs = await readTheirAreas({ classId, db, now, personId: actor.personId, school });
 
   const [isTheirs, isGiven] = [

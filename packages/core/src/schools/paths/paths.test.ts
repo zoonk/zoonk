@@ -12,6 +12,7 @@ import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { addAnswers } from "../_test-utils/add-answers";
+import { followCurriculum } from "../_test-utils/followed-items";
 import { toMathTeacher } from "../_test-utils/math-teacher";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { signInToSchool } from "../_test-utils/sign-in";
@@ -24,7 +25,7 @@ import { seeClassWork } from "../work/see-class-work";
 import { askForMissing } from "./ask-for-missing";
 import { getPathsToGive } from "./get-paths-to-give";
 import { addToPath, givePaths } from "./give-paths";
-import { type FoundStop, type PathsToGive, type StopToGive } from "./path-contract";
+import { type PathsToGive, toStopToGive } from "./path-contract";
 import { readPathPlace } from "./path-shape";
 import { seeClassPaths } from "./see-class-paths";
 import { seeStudentSkill } from "./see-student-skill";
@@ -69,12 +70,6 @@ async function writeSkills() {
 
 const idsOf = (items: readonly Item[]) => items.map(({ id }) => id).toSorted();
 
-function toGive(stop: FoundStop): StopToGive {
-  return stop.kind === "lesson"
-    ? { kind: "lesson", lessonId: stop.lessonId ?? "" }
-    : { itemIds: stop.itemIds, kind: "practice", skillId: stop.skillId };
-}
-
 describe("a learning path", () => {
   let shelf: Awaited<ReturnType<typeof writeSkills>>;
   let items: Awaited<ReturnType<typeof writeItems>>;
@@ -112,16 +107,7 @@ describe("a learning path", () => {
     });
 
     classId = school.classId("6A");
-    classSubjectId = school.subjectId("6A", "math");
-
-    await school.within((db) =>
-      db
-        .update(tables.classSubjects)
-        .set({ grades: [{ curriculum: items.curriculum, grade: "6" }] })
-        .where(eq(tables.classSubjects.id, classSubjectId))
-        .returning()
-        .then(foundRow),
-    );
+    classSubjectId = await followCurriculum(school, items);
 
     await signInToSchool(teacher);
   });
@@ -161,7 +147,7 @@ describe("a learning path", () => {
           classSubjectId: row.classSubjectId,
           enrollmentIds: row.students.map(({ enrollmentId }) => enrollmentId),
           goalSkillId: row.goal.id,
-          stops: row.stops.map((stop) => toGive(stop)),
+          stops: row.stops.map((stop) => toStopToGive(stop)),
         })),
       },
       { key },

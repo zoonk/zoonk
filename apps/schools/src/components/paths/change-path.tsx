@@ -7,10 +7,8 @@ import { type FoundStop } from "@zoonk/core/schools/paths/path-contract";
 import { MOST_STOPS } from "@zoonk/core/schools/paths/path-shape";
 import { ListLoadError } from "@zoonk/learn/_components/list-load-error";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
-import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
-import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
@@ -18,6 +16,7 @@ import { useExtracted } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
 import { MoreStops, StopButton } from "./edit-path";
 import { addToPathAction, findPathsAction } from "./path-actions";
+import { PathSheet } from "./path-sheet";
 import { StopPicture, useStopKinds } from "./stop-picture";
 import { StopRow } from "./stop-row";
 
@@ -155,7 +154,7 @@ function Additions({
   );
 }
 
-function PathSheet({
+function GivenPathSheet({
   onClose,
   path,
   ...adding
@@ -165,23 +164,16 @@ function PathSheet({
   const { goal, stops } = path;
 
   return (
-    <Drawer onOpenChange={(isOpen) => !isOpen && onClose()} open>
-      <DrawerPopup opensOnField={false}>
-        <SheetHeader>
-          <DrawerTitle>{goal.name}</DrawerTitle>
-        </SheetHeader>
-        <DrawerContent className="flex flex-col gap-8">
-          <ol className="flex flex-col">
-            {stops.map((stop) => (
-              <GivenStop key={stop.assignmentId} onTaken={() => router.refresh()} stop={stop} />
-            ))}
-          </ol>
-          {stops.length < MOST_STOPS && (
-            <Additions key={tries} onRetry={() => setTries(tries + 1)} path={path} {...adding} />
-          )}
-        </DrawerContent>
-      </DrawerPopup>
-    </Drawer>
+    <PathSheet onClose={onClose} title={goal.name}>
+      <ol className="flex flex-col">
+        {stops.map((stop) => (
+          <GivenStop key={stop.assignmentId} onTaken={() => router.refresh()} stop={stop} />
+        ))}
+      </ol>
+      {stops.length < MOST_STOPS && (
+        <Additions key={tries} onRetry={() => setTries(tries + 1)} path={path} {...adding} />
+      )}
+    </PathSheet>
   );
 }
 
@@ -209,13 +201,12 @@ export function ChangePath({
         variant="outline"
       >
         {t({
-          description:
-            "[button] Opens a student's learning path to take something out or add to it.",
+          description: "Opens a student's learning path to take something out or add to it.",
           message: "Change",
         })}
       </Button>
       {isOpen && (
-        <PathSheet
+        <GivenPathSheet
           onClose={() => setIsOpen(false)}
           path={path}
           skillId={skillId ?? path.goal.id}

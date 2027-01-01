@@ -30,7 +30,6 @@ export const seeStopQuestions = defineSchoolRead({
       })
       .meta({ id: "StopQuestion" }),
   ),
-  // oxlint-disable-next-line typescript/require-await -- The bank is everyone's, and who may ask was checked before.
   run: async ({ loaded }) => {
     const questions = loaded.map(({ question }) => question);
     const texts = listQuestionTexts({ content: toJson({ questions }) });

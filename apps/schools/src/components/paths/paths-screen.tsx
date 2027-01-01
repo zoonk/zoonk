@@ -5,10 +5,9 @@ import { useChange } from "@/lib/use-change";
 import { useLookAgain } from "@/lib/use-look-again";
 import { useSentKey } from "@/lib/use-sent-key";
 import {
-  type FoundStop,
   type PathRow,
   type PathsToGive,
-  type StopToGive,
+  toStopToGive,
 } from "@zoonk/core/schools/paths/path-contract";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { FaceStack } from "@zoonk/learn/_components/person-face";
@@ -34,12 +33,6 @@ const isReady = ({ stops }: PathRow) => stops.every(({ state }) => state === "re
 /** Nobody has two rows in one subject, so whoever is first in one names it. */
 const idOf = ({ classSubjectId, students }: PathRow) =>
   `${classSubjectId}:${students[0]?.enrollmentId}`;
-
-function toGive(stop: FoundStop): StopToGive {
-  return stop.kind === "lesson"
-    ? { kind: "lesson", lessonId: stop.lessonId ?? "" }
-    : { itemIds: stop.itemIds, kind: "practice", skillId: stop.skillId };
-}
 
 const idsOf = (ids: (string | null)[]) => [...new Set(ids.filter((id) => id !== null))];
 
@@ -137,7 +130,7 @@ function useGivePaths({ back, classId }: { back: string; classId: string }) {
         classSubjectId,
         enrollmentIds: students.map(({ enrollmentId }) => enrollmentId),
         goalSkillId: goal.id,
-        stops: stops.map((stop) => toGive(stop)),
+        stops: stops.map((stop) => toStopToGive(stop)),
       })),
     };
 

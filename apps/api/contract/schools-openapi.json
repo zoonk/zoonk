@@ -25603,12 +25603,6 @@
           "assignmentId": {
             "type": "string"
           },
-          "isDone": {
-            "type": "boolean"
-          },
-          "isOpened": {
-            "type": "boolean"
-          },
           "kind": {
             "type": "string",
             "enum": [
@@ -25629,17 +25623,23 @@
           },
           "title": {
             "type": "string"
+          },
+          "isDone": {
+            "type": "boolean"
+          },
+          "isOpened": {
+            "type": "boolean"
           }
         },
         "required": [
           "assignmentId",
-          "isDone",
-          "isOpened",
           "kind",
           "lessonId",
           "picture",
           "skillId",
-          "title"
+          "title",
+          "isDone",
+          "isOpened"
         ],
         "additionalProperties": false
       },

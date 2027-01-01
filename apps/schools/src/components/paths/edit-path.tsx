@@ -17,15 +17,14 @@ import {
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
-import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { Button } from "@zoonk/ui/components/button";
-import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { safeAsync } from "@zoonk/utils/error";
 import { MinusIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { getKindPicture } from "../look/kind-stickers";
 import { findPathsAction } from "./path-actions";
+import { PathSheet } from "./path-sheet";
 import { StopRow } from "./stop-row";
 
 const PICTURE = 32;
@@ -57,8 +56,7 @@ export function StopButton({
               values: { title },
             })
           : t({
-              description:
-                "[button] Takes an activity out of a learning path. {title} is its name.",
+              description: "Takes an activity out of a learning path. {title} is its name.",
               message: "Take out {title}",
               values: { title },
             })
@@ -220,68 +218,59 @@ export function EditPath({
     });
 
   return (
-    <Drawer onOpenChange={(isOpen) => !isOpen && onClose()} open>
-      <DrawerPopup opensOnField={false}>
-        <SheetHeader>
-          <DrawerTitle>{goal.name}</DrawerTitle>
-        </SheetHeader>
-        <DrawerContent className="flex flex-col gap-8">
-          <ol className="flex flex-col">
-            {stops.map((stop) => (
-              <StopRow
-                action={
-                  stops.length > 1 && (
-                    <StopButton does="takeOut" onClick={() => takeOut(stop)} title={stop.title} />
-                  )
-                }
-                classSubjectId={classSubjectId}
-                key={stop.key}
-                paths={paths}
-                stop={stop}
-              />
-            ))}
-          </ol>
-          {more.length > 0 && stops.length < MOST_STOPS && (
-            <MoreStops>
-              {more.map((stop) => (
-                <StopRow
-                  action={<StopButton does="add" onClick={() => add(stop)} title={stop.title} />}
-                  classSubjectId={classSubjectId}
-                  key={stop.key}
-                  paths={paths}
-                  stop={stop}
-                />
-              ))}
-            </MoreStops>
-          )}
-          {goals.length > 0 && (
-            <div
-              aria-busy={isFinding}
-              className="aria-busy:pointer-events-none aria-busy:opacity-60"
-            >
-              <Goals goals={goals} onPick={pickGoal} />
-              {hasFailed && <ChangeSaveError />}
-            </div>
-          )}
-          {students.length > 1 && <Students onSplit={split} students={students} />}
-          <Button
-            className="self-start"
-            onClick={() => {
-              onDrop();
-              onClose();
-            }}
-            size="lg"
-            type="button"
-            variant="outline"
-          >
-            {t({
-              description:
-                "[button] Leaves a few students out of the learning paths a teacher is about to give.",
-              message: "Don’t give this one",
-            })}
-          </Button>
-        </DrawerContent>
-      </DrawerPopup>
-    </Drawer>
+    <PathSheet onClose={onClose} title={goal.name}>
+      <ol className="flex flex-col">
+        {stops.map((stop) => (
+          <StopRow
+            action={
+              stops.length > 1 && (
+                <StopButton does="takeOut" onClick={() => takeOut(stop)} title={stop.title} />
+              )
+            }
+            classSubjectId={classSubjectId}
+            key={stop.key}
+            paths={paths}
+            stop={stop}
+          />
+        ))}
+      </ol>
+      {more.length > 0 && stops.length < MOST_STOPS && (
+        <MoreStops>
+          {more.map((stop) => (
+            <StopRow
+              action={<StopButton does="add" onClick={() => add(stop)} title={stop.title} />}
+              classSubjectId={classSubjectId}
+              key={stop.key}
+              paths={paths}
+              stop={stop}
+            />
+          ))}
+        </MoreStops>
+      )}
+      {goals.length > 0 && (
+        <div aria-busy={isFinding} className="aria-busy:pointer-events-none aria-busy:opacity-60">
+          <Goals goals={goals} onPick={pickGoal} />
+          {hasFailed && <ChangeSaveError />}
+        </div>
+      )}
+      {students.length > 1 && <Students onSplit={split} students={students} />}
+      <Button
+        className="self-start"
+        edge="start"
+        onClick={() => {
+          onDrop();
+          onClose();
+        }}
+        size="lg"
+        type="button"
+        variant="ghost"
+      >
+        {t({
+          description:
+            "[button] Leaves a few students out of the learning paths a teacher is about to give.",
+          message: "Don’t give this one",
+        })}
+      </Button>
+    </PathSheet>
   );
 }
