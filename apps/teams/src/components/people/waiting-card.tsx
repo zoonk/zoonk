@@ -104,7 +104,7 @@ export function WaitingCard({
       )}
       <EnterButton
         busy={pending}
-        className={cn(people.length > 1 && "max-sm:basis-full")}
+        className={cn(people.length > 1 && "max-sm:min-w-full")}
         disabled={declining.pending}
         onClick={() =>
           letIn([first], (answer) => {

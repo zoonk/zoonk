@@ -110,8 +110,9 @@ export function TeamCards({
       aria-label={t("Teams")}
       className={cn(
         "grid gap-4 sm:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))]",
+        // The names read aloud are placed by it, or they'd make the page as wide as the whole row.
         !isAll &&
-          "-mx-(--page-gutter) flex overflow-x-auto px-(--page-gutter) sm:mx-0 sm:grid sm:overflow-visible sm:px-0",
+          "relative -mx-(--page-gutter) flex overflow-x-auto px-(--page-gutter) sm:mx-0 sm:grid sm:overflow-visible sm:px-0",
         isAll && "*:w-auto",
       )}
     >
