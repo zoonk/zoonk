@@ -3,7 +3,7 @@ import { SchoolRootPage } from "@/components/app/school-page";
 import { FoundItems } from "@/components/library/found-items";
 import { LibraryHome } from "@/components/library/library-home";
 import { LibrarySearch } from "@/components/library/library-search";
-import { NothingFound } from "@/components/library/nothing-found";
+import { MakeInstead, NothingFound } from "@/components/library/nothing-found";
 import { CardsSkeleton } from "@/components/library/page-skeleton";
 import { canUseLibrary } from "@/lib/can-open";
 import { type CurrentSchool } from "@/lib/current-school";
@@ -34,7 +34,10 @@ async function Found({ find, school: { id: schoolId, place } }: { find: string; 
   const items = readyOrMissing(await findInLibrary({ place, schoolId, typed: find }));
 
   return items.length > 0 ? (
-    <FoundItems gradeNames={getGradeNames({ language, place })} items={items} />
+    <>
+      <FoundItems gradeNames={getGradeNames({ language, place })} items={items} />
+      <MakeInstead typed={find} />
+    </>
   ) : (
     <NothingFound typed={find} />
   );
