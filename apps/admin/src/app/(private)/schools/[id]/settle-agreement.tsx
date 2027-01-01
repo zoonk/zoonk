@@ -1,11 +1,9 @@
 "use client";
 
 import { AdminConfirmDialog } from "@/components/admin-confirm-dialog";
-import { LabeledField } from "@/components/contracts/labeled-field";
 import { Button } from "@zoonk/ui/components/button";
-import { Textarea } from "@zoonk/ui/components/textarea";
-import { useState } from "react";
 import { settleAgreementAction } from "./_actions/settle-agreement";
+import { NoteField } from "./note-field";
 
 export function SettleAgreement({
   agreementId,
@@ -16,23 +14,11 @@ export function SettleAgreement({
   person: string;
   school: string;
 }) {
-  const [note, setNote] = useState("");
-
   const fields = (isTheirs: "no" | "yes") => (
     <>
       <input name="agreementId" type="hidden" value={agreementId} />
       <input name="isTheirs" type="hidden" value={isTheirs} />
-      <LabeledField label="Who you talked to, and what they said">
-        {(id) => (
-          <Textarea
-            id={id}
-            name="note"
-            onChange={(event) => setNote(event.target.value)}
-            required
-            value={note}
-          />
-        )}
-      </LabeledField>
+      <NoteField label="Who you talked to, and what they said" />
     </>
   );
 
