@@ -106,6 +106,7 @@ export function PlanReveal({
   openStop,
   planRevealed,
   run,
+  storyFacts,
   subject,
   toLearn,
 }: {
@@ -125,6 +126,7 @@ export function PlanReveal({
   openStop: OpenStop;
   planRevealed?: boolean;
   run: GenerationRun | null;
+  storyFacts?: React.ComponentProps<typeof PlanWait>["storyFacts"];
   subject: string;
   toLearn: () => void;
 }) {
@@ -179,6 +181,7 @@ export function PlanReveal({
 
   return (
     <PlanWait
+      goalId={goal.id}
       goalKind={goal.kind}
       guide={guide}
       lessonHref={lessonHref}
@@ -189,6 +192,7 @@ export function PlanReveal({
         playMissionDone(saved?.onboardingMissions, () => setShows("plan"));
       }}
       run={followed}
+      storyFacts={storyFacts}
       subject={subject}
       wait={wait}
     />

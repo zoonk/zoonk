@@ -145,6 +145,13 @@ export const onboardingViewSchema = z
       .array(
         z.object({
           name: z.string().meta({ description: "The notice's name, which `knownSubjects` sends" }),
+          questions: z
+            .int()
+            .positive()
+            .nullable()
+            .meta({
+              description: "How many questions the notice says it has; null when it doesn't say",
+            }),
           shortName: z
             .string()
             .nullable()
@@ -153,7 +160,7 @@ export const onboardingViewSchema = z
       )
       .meta({
         description:
-          "An exam's subjects from its stored notice, with only the options of its choices the learner picked; empty for other goals",
+          "An exam's subjects from its stored notice, in its order, with only the options of its choices the learner picked; empty for other goals",
       }),
     firstLesson: onboardingFirstLessonSchema
       .nullable()

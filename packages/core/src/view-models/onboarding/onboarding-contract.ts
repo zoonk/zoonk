@@ -224,7 +224,7 @@ export type OnboardingView = {
   /** The jobs a selection fills that are known here, for the position's question to list; empty for other exams. */
   examJobs: string[];
   /** knownSubjects must send notice names, not display short names. */
-  examSubjects: { name: string; shortName: string | null }[];
+  examSubjects: { name: string; questions: number | null; shortName: string | null }[];
   firstLesson: OnboardingFirstLesson | null;
   /** Follow via GET /v1/generations/{id}/events; null until the run starts. */
   generationId: string | null;

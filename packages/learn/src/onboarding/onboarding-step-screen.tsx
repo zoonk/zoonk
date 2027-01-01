@@ -234,6 +234,12 @@ function StepScreen({
           openStop={openStop}
           planRevealed={view.planRevealed}
           run={run}
+          storyFacts={{
+            subjects: view.examSubjects.map(({ name, questions, shortName }) => ({
+              name: shortName ?? name,
+              questions,
+            })),
+          }}
           subject={subject}
           toLearn={toLearn}
         />

@@ -1,5 +1,6 @@
 import { type Goal } from "@zoonk/db";
 import "server-only";
+import { countStatedQuestions } from "../../../exams/_utils/count-stated-questions";
 import { getNoSitting } from "../../../exams/_utils/notice-day";
 import { getExamCalendarDay, getPlanExamDays } from "../../../exams/_utils/plan-exam-days";
 import {
@@ -119,6 +120,7 @@ export async function findExamNotice({
     noSitting: getNoSitting({ blueprint, details, goalDate, today }),
     subjects: subjects.map((subject) => ({
       name: subject.name,
+      questions: structure && countStatedQuestions({ structure, subject }),
       shortName: subject.shortName ?? null,
     })),
   };

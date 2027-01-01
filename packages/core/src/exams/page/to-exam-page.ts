@@ -2,9 +2,9 @@ import { type ExamEdition, type ExamStructure } from "../../library/exams/bluepr
 import { type ExamEntry } from "../../library/exams/exam-entries";
 import { getGroupLabel } from "../../library/exams/group-label";
 import { type ExamWithEntries } from "../../library/exams/load-exam-entries";
-import { listSubjectParts } from "../../library/exams/subject-membership";
-import { getPartSeats, getStatedSubjectQuestions } from "../../library/exams/subject-questions";
+import { getPartSeats } from "../../library/exams/subject-questions";
 import { readLearnerExamContent } from "../../library/exams/words/learner-exam";
+import { countStatedQuestions } from "../_utils/count-stated-questions";
 import { getExamCalendarDay, getPlanExamDays } from "../_utils/plan-exam-days";
 import { subjectLabels } from "../_utils/subject-labels";
 import { sumKnown } from "../_utils/sum-known";
@@ -19,17 +19,6 @@ const MIN_HEADINGS = 2;
 
 function listTopics({ topicGroups = [], topics }: Subject): string[] {
   return topicGroups.length >= MIN_HEADINGS ? topicGroups.map((group) => group.name) : topics;
-}
-
-/** The notice's own numbers only: a count taken from past papers would read as the official one. */
-function countQuestions({ structure, subject }: { structure: ExamStructure; subject: Subject }) {
-  const total = sumKnown(
-    listSubjectParts(subject).map((part) =>
-      getStatedSubjectQuestions({ part, structure, subject }),
-    ),
-  );
-
-  return total || null;
 }
 
 /** `onlyFor` already says whose subject it is, so the name doesn't repeat it: "English (Auditor)". */
@@ -63,7 +52,7 @@ function toPart({
     onlyFor: (subject.onlyFor ?? [])
       .filter((option) => option !== taken)
       .map((option) => label(option)),
-    questions: countQuestions({ structure, subject }),
+    questions: countStatedQuestions({ structure, subject }),
     topics: listTopics(subject),
   });
 
