@@ -213,8 +213,10 @@ fun toOneLine(text: String): String = text.replace(LINE_BREAK, " ")
 fun plainText(
     text: String,
     words: MathWords? = null,
-): String =
-    parseRichLine(text, ::parseRichInline).joinToString("") {
+): String = parseRichLine(text, ::parseRichInline).plain(words)
+
+private fun List<RichSegment>.plain(words: MathWords?): String =
+    joinToString("") {
         if (words != null &&
             (it.kind == SegmentKind.Math || it.kind == SegmentKind.DisplayMath)
         ) {
@@ -223,6 +225,49 @@ fun plainText(
             it.text
         }
     }
+
+private val ENDS_IN_PUNCTUATION = Regex("""\p{P}$""")
+
+/**
+ * A text of several lines as TalkBack should hear it (main's `speakRichBlocks`). A table and a code block are each their own
+ * region with its own label, so they're left out, except a table with no words around it: its header says what it compares. A line that ends without punctuation gets a comma, for a pause.
+ */
+fun spokenBlocks(
+    text: String,
+    words: MathWords,
+): String {
+    val blocks = parseRichBlocks(text)
+    val prose =
+        blocks
+            .flatMap { block ->
+                when (block) {
+                    is RichBlock.Paragraph -> {
+                        block.lines.map { it.plain(words) }
+                    }
+
+                    is RichBlock.ListBlock -> {
+                        block.items.mapIndexed { index, item -> block.start?.let { "${it + index}. " }.orEmpty() + item.plain(words) }
+                    }
+
+                    is RichBlock.Code, is RichBlock.Table -> {
+                        emptyList()
+                    }
+                }
+            }.map(String::trim)
+            .filter(String::isNotEmpty)
+    val lines =
+        prose.ifEmpty {
+            blocks
+                .filterIsInstance<RichBlock.Table>()
+                .flatMap { it.header }
+                .map { it.plain(words).trim() }
+                .filter(String::isNotEmpty)
+        }
+
+    return lines.withIndex().joinToString(" ") { (index, line) ->
+        if (index < lines.lastIndex && !ENDS_IN_PUNCTUATION.containsMatchIn(line)) "$line," else line
+    }
+}
 
 /** Math first, so emphasis markers never touch LaTeX; `findMath` leaves inline code whole. */
 fun parseRichInline(text: String): List<RichSegment> =

@@ -249,13 +249,18 @@ test.describe("Quick explanations", () => {
       await page.goto(`/explain/${persona.goalId}`);
 
       await expect(
-        page.getByRole("main", { name: "Lesson content" }).getByText("The market isn't one price"),
+        page
+          .getByRole("main", { name: "Lesson content" })
+          .getByText("The market isn't one price")
+          .last(),
       ).toBeVisible();
 
       await readStory(page, STORY_SCREENS);
 
       await expect(
-        page.getByText("A headline says the market is up 2% today. What do you know for sure?"),
+        page
+          .getByText("A headline says the market is up 2% today. What do you know for sure?")
+          .last(),
       ).toBeVisible();
 
       const right = page.getByRole("radio", {
