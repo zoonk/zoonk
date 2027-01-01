@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -21,8 +23,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,11 +39,13 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -47,11 +55,17 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.feature.player.PreloadPictures
+import com.zoonk.android.feature.player.steps.HeardQuestion
+import com.zoonk.android.feature.player.steps.LocalStepViewHeight
+import com.zoonk.android.feature.player.steps.heardPictures
 import com.zoonk.android.feature.practice.RunAround
 import com.zoonk.android.feature.practice.RunHeader
 import com.zoonk.android.feature.practice.RunMeter
 import com.zoonk.android.feature.practice.RunPages
+import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.TrackQuestionTime
+import com.zoonk.android.feature.questions.picks
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
@@ -83,6 +97,7 @@ import com.zoonk.schools.student.signing.Signed
 import com.zoonk.schools.student.signing.rememberSigning
 import com.zoonk.schools.student.signing.wordsOf
 import com.zoonk.schools.student.study.NotRead
+import com.zoonk.schools.student.study.StudyLabel
 import com.zoonk.schools.student.study.StudyMenu
 import com.zoonk.schools.student.study.StudyStop
 import com.zoonk.schools.student.study.ToToday
@@ -107,12 +122,14 @@ internal fun OwnTestScreen(
     LaunchedEffect(read) { read?.let(model::take) }
 
     val run = model.run
+    val isHeard = read?.shown?.isHeard == true
     val results = { navigator.open(TestResultPage(page.assignmentId, read?.shown?.title.orEmpty())) }
     when {
         model.isOver -> {
             Stopped(
                 if (model.hasLost) State.CLOSED else State.DONE,
                 seesResults = read?.shown?.seesResults == true,
+                isHeard,
                 navigator,
                 close,
                 results,
@@ -120,7 +137,7 @@ internal fun OwnTestScreen(
         }
 
         run != null -> {
-            TakenTest(run, read?.shown?.signed, model, app, navigator, close)
+            TakenTest(run, isHeard, read?.shown?.signed, model, app, navigator, close)
         }
 
         read == null -> {
@@ -128,7 +145,7 @@ internal fun OwnTestScreen(
         }
 
         read.shown.state != State.OPEN -> {
-            Stopped(read.shown.state, read.shown.seesResults, navigator, close, results)
+            Stopped(read.shown.state, read.shown.seesResults, isHeard, navigator, close, results)
         }
 
         read.open == null -> {
@@ -146,6 +163,7 @@ internal fun OwnTestScreen(
 private fun Stopped(
     state: State,
     seesResults: Boolean,
+    isHeard: Boolean,
     navigator: SchoolNavigator,
     onClose: () -> Unit,
     onSeeResults: () -> Unit,
@@ -160,7 +178,7 @@ private fun Stopped(
         if (state == State.DONE && seesResults) {
             Button(onClick = onSeeResults, modifier = main) { Text(stringResource(R.string.school_test_see_results)) }
         } else {
-            ToToday(onClose, main)
+            ToToday(onClose, main, isHeard)
         }
     }
 }
@@ -186,7 +204,11 @@ private fun StartTest(
             TaskActionBar {
                 TaskActions { main ->
                     Button(onClick = model::start, modifier = main, busy = model.isMoving) {
-                        Text(stringResource(if (test.isAgain) R.string.school_today_try_again else R.string.school_study_start))
+                        StudyLabel(
+                            stringResource(if (test.isAgain) R.string.school_today_try_again else R.string.school_study_start),
+                            ZoonkR.drawable.ic_arrow_forward,
+                            test.isHeard,
+                        )
                     }
                 }
             }
@@ -212,6 +234,7 @@ private val BEAT = 20.seconds
 @Composable
 private fun TakenTest(
     run: RunningTest,
+    isHeard: Boolean,
     signed: SignedQuestions?,
     model: OwnTestViewModel,
     app: SchoolsContainer,
@@ -235,6 +258,8 @@ private fun TakenTest(
 
     val signing = rememberSigning(signed?.signing, app)
     val words = signed.wordsOf(question)
+    var cantListen by rememberSaveable { mutableStateOf(false) }
+    PreloadPictures(remember(run.questions) { run.questions.flatMap { it.heardPictures } })
     Signed(signing, words) {
         RunPages(
             RunAround(
@@ -248,13 +273,25 @@ private fun TakenTest(
             question = question,
             place = if (run.isFirst) run.asked else run.index,
             onClose = onClose,
+            spreads = !isHeard,
             mainAction = if (question == null) model::handIn else next.takeIf { canGoOn },
             progress = { TestProgress(run) },
-            actions = { TestActions(run, model, canGoOn) },
+            actions = { TestActions(run, model, canGoOn, isHeard) },
             note = if (model.isUnsent) ({ OfflineNote() }) else null,
         ) { part, inlineSet, _ ->
             if (question == null) {
-                if (part.showsScreen) LastLook(if (run.isFirst) emptyList() else run.answered, onOpen = model::open)
+                if (part.showsScreen) LastLook(if (run.isFirst) emptyList() else run.answered, isHeard, onOpen = model::open)
+            } else if (question.heard != null) {
+                if (part.showsTurn) {
+                    HeardQuestion(
+                        question,
+                        question.heard!!,
+                        app.speech,
+                        picked = run.answers[question.itemId].picks.firstOrNull(),
+                        cantListen = cantListen,
+                        setCantListen = { cantListen = it },
+                    ) { model.say(question, Answer.Choice(it), isTyped = false) }
+                }
             } else {
                 key(question.itemId) {
                     Zoomed(run.isLarge) {
@@ -298,14 +335,17 @@ private fun TestActions(
     run: RunningTest,
     model: OwnTestViewModel,
     canGoOn: Boolean,
+    isHeard: Boolean,
 ) {
     val isBackShown = !run.isFirst && run.index > 0
     TaskActions(back = if (isBackShown) ({ BackToQuestion { model.open(run.index - 1) } }) else null) { main ->
         if (run.question == null) {
-            Button(onClick = model::handIn, modifier = main, busy = model.isMoving) { Text(stringResource(ZoonkR.string.mock_hand_in)) }
+            Button(onClick = model::handIn, modifier = main, busy = model.isMoving) {
+                StudyLabel(stringResource(ZoonkR.string.mock_hand_in), ZoonkR.drawable.ic_check, isHeard)
+            }
         } else {
             Button(onClick = model::goOn, modifier = main, enabled = canGoOn, busy = model.isMoving) {
-                Text(stringResource(ZoonkR.string.practice_next))
+                StudyLabel(stringResource(ZoonkR.string.practice_next), ZoonkR.drawable.ic_arrow_forward, isHeard)
             }
         }
     }
@@ -368,20 +408,43 @@ private fun leftUntil(endsAt: Long) = (endsAt - SystemClock.elapsedRealtime()).c
 @Composable
 private fun LastLook(
     answered: List<Boolean>,
+    isHeard: Boolean,
     onOpen: (Int) -> Unit,
 ) {
     val blanks = answered.count { !it }
-    StepTitle(
+    val words =
         if (blanks >
             0
         ) {
             pluralStringResource(R.plurals.school_test_blank, blanks, blanks)
         } else {
             stringResource(R.string.school_test_all_answered)
-        },
-    )
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        answered.forEachIndexed { index, isAnswered -> QuestionNumber(index + 1, isAnswered) { onOpen(index) } }
+        }
+    if (!isHeard) {
+        StepTitle(words)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            answered.forEachIndexed { index, isAnswered -> QuestionNumber(index + 1, isAnswered) { onOpen(index) } }
+        }
+        return
+    }
+    // Its numbers say it all to a child who doesn't read yet.
+    Column(
+        Modifier.fillMaxWidth().heightIn(min = LocalStepViewHeight.current ?: 0.dp),
+        Arrangement.Center,
+        Alignment.CenterHorizontally,
+    ) {
+        Box(
+            Modifier.size(1.dp).semantics {
+                heading()
+                contentDescription = words
+            },
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            answered.forEachIndexed { index, isAnswered -> QuestionNumber(index + 1, isAnswered, size = 64.dp) { onOpen(index) } }
+        }
     }
 }
 
@@ -389,13 +452,14 @@ private fun LastLook(
 private fun QuestionNumber(
     number: Int,
     isAnswered: Boolean,
+    size: Dp = 48.dp,
     onOpen: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val words = stringResource(if (isAnswered) R.string.school_test_question_answered else R.string.school_test_question_blank, number)
     Box(
         Modifier
-            .size(48.dp * glyphScale())
+            .size(size * glyphScale())
             .clip(CircleShape)
             .then(if (isAnswered) Modifier.background(colors.surfaceContainerHigh) else Modifier.border(1.dp, colors.outline, CircleShape))
             .clickable(role = Role.Button, onClick = onOpen)
