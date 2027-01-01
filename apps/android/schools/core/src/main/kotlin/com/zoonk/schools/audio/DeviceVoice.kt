@@ -3,6 +3,10 @@ package com.zoonk.schools.audio
 import android.content.Context
 import android.speech.tts.TextToSpeech
 import android.speech.tts.Voice
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import java.util.Locale
 
 /** One that isn't on the phone sends the words to somebody's server, and these may name a child. Null where the phone has none. */
@@ -55,4 +59,12 @@ class DeviceVoice(
         speech = null
         first = null
     }
+}
+
+@Composable
+fun rememberDeviceVoice(): DeviceVoice {
+    val context = LocalContext.current
+    val voice = remember { DeviceVoice(context.applicationContext) }
+    DisposableEffect(voice) { onDispose { voice.close() } }
+    return voice
 }

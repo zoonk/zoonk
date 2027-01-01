@@ -24,7 +24,6 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.Skeleton
 import com.zoonk.android.ui.components.StatusMessage
 import com.zoonk.android.ui.scaffold.ResourceContent
@@ -106,17 +105,26 @@ private fun AdultDay(
     val ownDay: @Composable (ListTodayOutput) -> Unit = {
         TeacherDay(it, onPhone, isOffline, howItWent, navigator, hasMore)
         when (town) {
-            is LoadState.Loaded -> TownDay(town.value, navigator)
+            is LoadState.Loaded -> TownDay(town.value, store, navigator)
             is LoadState.Failed -> DidNotLoad(onRetry = { scope.launch { store.town.refresh() } })
             else -> Unit
         }
         when (classesRead) {
             is LoadState.Loaded -> {
-                if (!hasNoClasses) ClassesToday(classesRead.value, school.areas[ATTENDANCE] == SchoolAreaAction.CHANGE, navigator)
+                if (!hasNoClasses) {
+                    ClassesToday(
+                        classesRead.value,
+                        school.areas[ATTENDANCE] == SchoolAreaAction.CHANGE,
+                        !it.hasClasses && town == null,
+                        navigator,
+                    )
+                }
             }
 
             is LoadState.Failed -> {
-                DidNotLoad(onRetry = { scope.launch { classes.refresh() } })
+                if (!it.hasClasses || !isOffline || classesRead.error != ApiError.Network) {
+                    DidNotLoad(onRetry = { scope.launch { classes.refresh() } })
+                }
             }
 
             // Whoever teaches has their own day to look at, and may never have the school's.
@@ -183,7 +191,6 @@ private fun <T : Any> OwnDay(
     PullToRefreshBox(isRefreshing && state is LoadState.Loaded, refresh, modifier.fillMaxSize()) {
         ResourceContent(state, onRetry = refresh) { shown ->
             PageColumn {
-                PageTitleRow(stringResource(R.string.school_place_today))
                 content(shown)
             }
         }

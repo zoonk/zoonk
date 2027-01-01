@@ -2,7 +2,6 @@ package com.zoonk.schools.room
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -18,18 +17,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.feature.questions.ItemLine
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.PageTitleRow
+import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SelectionChip
 import com.zoonk.android.ui.components.SelectionChips
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.centeredColumn
@@ -39,15 +36,18 @@ import com.zoonk.schools.R
 import com.zoonk.schools.api.models.RoomQuestion
 import com.zoonk.schools.api.models.RoomToAsk
 import com.zoonk.schools.data.lastTeams
-import com.zoonk.schools.ui.DayRow
-import com.zoonk.schools.ui.DaySection
-import com.zoonk.schools.ui.OutsideMark
+import com.zoonk.schools.ui.CoverButton
+import com.zoonk.schools.ui.Door
+import com.zoonk.schools.ui.Doors
+import com.zoonk.schools.ui.PictureKind
+import com.zoonk.schools.ui.RoadStop
+import com.zoonk.schools.ui.SchoolCover
+import com.zoonk.schools.ui.SubjectPicture
+import com.zoonk.schools.ui.SubjectRow
 import com.zoonk.schools.ui.readName
 import com.zoonk.schools.ui.rememberOpenSchoolPage
-import com.zoonk.android.R as ZoonkR
 
 private val COLUMN = 640.dp
-private const val SHOWN = 5
 
 /** What a teacher is about to ask and how the class answers. One press starts it. */
 @Composable
@@ -93,22 +93,33 @@ internal fun RoomStart(
         ) {
             if (!isTest && room.subjects.size > 1) {
                 val language = currentLocale().language
-                Picks(
-                    R.string.school_class_subjects,
-                    room.subjects.map { it.id to it.name.readName(language, room.languages) },
+                SubjectRow(
+                    room.subjects.map { subject ->
+                        RoadStop(
+                            subject.id,
+                            subject.name.readName(language, room.languages),
+                            art = { SubjectPicture(subject.key, it, room.languages) },
+                        ) {
+                            onSubject(subject.id)
+                        }
+                    },
                     room.classSubjectId,
-                    onSubject,
                 )
-            }
-            if (!isTest && room.skills.size > 1) {
-                Picks(R.string.school_room_skills, room.skills.map { it.id to it.name }, set?.skillId, onSkill)
             }
             if (set == null) {
                 NothingToAsk(room)
                 return@Column
             }
-            PageTitleRow(set.title)
-            if (!isRace) Questions(if (isTest) set.questions else set.questions.take(SHOWN))
+            val skill = room.skills.firstOrNull { it.id == set.skillId }
+            var preview by rememberSaveable(set.skillId) { mutableStateOf(false) }
+            SchoolCover(set.title, if (isTest) PictureKind.Test else PictureKind.AskClass, picture = skill?.picture) {
+                TextButton({ preview = true }) { Text(stringResource(R.string.school_room_preview)) }
+            }
+            if (preview) {
+                TitledSheet(set.title, onDismiss = { preview = false }) {
+                    Questions(set.questions)
+                }
+            }
             if (!isTest) {
                 SelectionChips {
                     Way(R.string.school_room_questions, !isRace) { isRace = false }
@@ -123,7 +134,16 @@ internal fun RoomStart(
                 }
             }
             if (usesCards) HoldCard()
-            if (!isTest) LessonsToShow(room)
+            if (!isTest) {
+                if (room.skills.size > 1) {
+                    Doors {
+                        for (one in room.skills) {
+                            Door(one.name, PictureKind.Practice, picture = one.picture, picked = one.id == set.skillId) { onSkill(one.id) }
+                        }
+                    }
+                }
+                LessonsToShow(room)
+            }
         }
     }
 }
@@ -132,51 +152,31 @@ internal fun RoomStart(
 @Composable
 private fun NothingToAsk(room: RoomToAsk) {
     val openSchoolPage = rememberOpenSchoolPage()
-    if (room.lessons.isEmpty() && room.topics.isEmpty()) {
-        Text(
-            stringResource(R.string.school_room_nothing),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyLarge,
-        )
-        Button({ openSchoolPage("classes/${room.classId}/plan") }, trailingIcon = { ButtonIcon(ZoonkR.drawable.ic_open_in_new) }) {
-            Text(stringResource(R.string.school_room_plans))
+    SchoolCover(stringResource(R.string.school_room_nothing), PictureKind.Plan, line = stringResource(R.string.school_room_appear)) {
+        CoverButton(stringResource(R.string.school_room_plans)) {
+            openSchoolPage("classes/${room.classId}/plan?subject=${room.classSubjectId}")
         }
     }
     LessonsToShow(room)
-    DaySection(stringResource(R.string.school_room_create), room.topics) { topic ->
-        ListRow(
-            headline = { Text(topic.title) },
-            onClick = { openSchoolPage("library/${topic.id}/plan?class=${room.classSubjectId}") },
-            trailing = { OutsideMark() },
-        )
+    Doors {
+        for (topic in room.topics) {
+            Door(topic.title, PictureKind.Lesson, picture = topic.picture) {
+                openSchoolPage("library/${topic.id}/plan?class=${room.classSubjectId}")
+            }
+        }
     }
 }
 
-/** Any lesson the class is at can go on its board, one screen at a time, which is the web's own page. */
 @Composable
 private fun LessonsToShow(room: RoomToAsk) {
+    if (room.lessons.isEmpty()) return
     val openSchoolPage = rememberOpenSchoolPage()
-    DaySection(stringResource(R.string.school_room_show_lesson), room.lessons) { lesson ->
-        DayRow(
-            lesson.title,
-            ZoonkR.drawable.ic_tv,
-            inBrowser = true,
-            onOpen = { openSchoolPage("classes/${room.classId}/show/${lesson.id}?asking=1&subject=${room.classSubjectId}") },
-        )
-    }
-}
-
-@Composable
-private fun Picks(
-    @StringRes label: Int,
-    all: List<Pair<String, String>>,
-    pickedId: String?,
-    onPick: (String) -> Unit,
-) {
-    val words = stringResource(label)
-    Box(Modifier.semantics { contentDescription = words }) {
-        SelectionChips {
-            all.forEach { (id, name) -> SelectionChip(name, id == pickedId, { onPick(id) }, role = Role.RadioButton) }
+    SectionHeader(stringResource(R.string.school_room_show_lesson))
+    Doors {
+        for (lesson in room.lessons) {
+            Door(lesson.title, PictureKind.Wall, picture = lesson.picture) {
+                openSchoolPage("classes/${room.classId}/show/${lesson.id}?asking=1&subject=${room.classSubjectId}")
+            }
         }
     }
 }

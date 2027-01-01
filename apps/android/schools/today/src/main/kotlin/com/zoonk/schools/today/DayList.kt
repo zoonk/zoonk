@@ -1,6 +1,8 @@
 package com.zoonk.schools.today
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.MaterialTheme
@@ -17,7 +19,6 @@ import com.zoonk.android.ui.components.FilterTab
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.schools.ui.DayRows
 import java.text.Normalizer
 import java.util.Locale
 import com.zoonk.android.R as ZoonkR
@@ -79,7 +80,9 @@ internal fun <T> ColumnScope.DayList(
     if (shown.isEmpty()) {
         Text(words.nothing, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
     } else {
-        DayRows(shown, row)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            for (item in shown) row(item)
+        }
     }
 }
 

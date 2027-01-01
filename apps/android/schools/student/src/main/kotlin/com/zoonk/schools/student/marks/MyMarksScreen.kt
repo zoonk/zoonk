@@ -28,11 +28,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.MenuSelect
 import com.zoonk.android.ui.components.PageTitleRow
-import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.SectionHeader
-import com.zoonk.android.ui.components.SubjectGlyph
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
@@ -45,7 +43,6 @@ import com.zoonk.schools.api.models.MarkScale
 import com.zoonk.schools.api.models.SeeSharedMarksOutput
 import com.zoonk.schools.api.models.SharedPart
 import com.zoonk.schools.api.models.SharedSubject
-import com.zoonk.schools.api.models.SharedTest
 import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.data.OwnMarks
 import com.zoonk.schools.data.StudentStore
@@ -56,23 +53,25 @@ import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.navigation.TestResultPage
 import com.zoonk.schools.student.study.ReadPage
 import com.zoonk.schools.ui.DayDetail
+import com.zoonk.schools.ui.DayRows
 import com.zoonk.schools.ui.DaySection
+import com.zoonk.schools.ui.KindPicture
 import com.zoonk.schools.ui.PageColumn
+import com.zoonk.schools.ui.PictureKind
 import com.zoonk.schools.ui.ResultText
-import com.zoonk.schools.ui.TopCard
+import com.zoonk.schools.ui.SubjectPicture
 import com.zoonk.schools.ui.YearResult
 import com.zoonk.schools.ui.readName
-import com.zoonk.schools.ui.schoolSubject
 import kotlinx.coroutines.launch
 
-/** A student's own marks, once their teacher shared them: the newest test, then each term by subject. */
+/** A student's own marks, once their teacher shared them: one term at a time, then their tests. */
 @Composable
 internal fun MyMarksScreen(
     page: OwnMarksPage,
     app: SchoolsContainer,
     navigator: SchoolNavigator,
 ) {
-    ReadPage(page.name, app.students.marks, onBack = { navigator.back() }) { Marks(it, navigator) }
+    ReadPage(page.name, app.students.marks, navigator = navigator) { Marks(it, navigator) }
 }
 
 /** The same page in the app's bar, for a student with no lessons and so no subjects to open it from. */
@@ -126,27 +125,38 @@ private fun Shared(
     var openedKey by rememberSaveable { mutableStateOf<String?>(null) }
     val say = { name: Map<String, String> -> name.readName(language, marks.paper.languages) }
 
-    Year(marks, say)
-    marks.tests.firstOrNull()?.let { NewestTest(it, navigator) }
-    marks.terms.forEach { term ->
-        DaySection(say(term.name), term.subjects) { subject ->
+    val student = marks.paper.students.firstOrNull()
+    val hasYear = marks.isYearForTeacher || student?.outcome != null || student?.subjects?.any { it.year != null } == true
+    val options =
+        buildList {
+            if (hasYear) add(null to marks.paper.words.year)
+            marks.terms.forEach { add(it.key to say(it.name)) }
+        }
+    var picked by rememberSaveable { mutableStateOf(options.firstOrNull()?.first) }
+    val current = options.find { it.first == picked } ?: options.firstOrNull()
+    if (options.size > 1) {
+        MenuSelect(stringResource(R.string.school_grades_term), options, current, { it.second }, { picked = it.first })
+    }
+    if (hasYear && current?.first == null) Year(marks, say)
+    marks.terms.find { it.key == current?.first }?.let { term ->
+        DayRows(term.subjects) { subject ->
             val key = "${term.key}:${subject.id}"
             val scale = marks.scaleOf(subject)
             ListRow(
                 headline = { Text(say(subject.name)) },
                 onClick = { openedKey = key },
-                leading = { SubjectGlyph(schoolSubject(subject.key)) },
+                leading = { SubjectPicture(subject.key, 48.dp, marks.paper.languages) },
                 trailing = if (scale.isMarked && !subject.hasOwnLevels) ({ ResultText(scale, subject.value) }) else null,
                 chevron = true,
             )
             if (openedKey == key) SubjectSheet(marks, subject, say(subject.name), say(term.name)) { openedKey = null }
         }
     }
-    DaySection(stringResource(R.string.school_marks_tests), marks.tests.drop(1)) { test ->
+    DaySection(stringResource(R.string.school_marks_tests), marks.tests) { test ->
         ListRow(
             headline = { Text(test.title) },
             onClick = { navigator.open(TestResultPage(test.assignmentId, test.title)) },
-            leading = { SubjectGlyph(schoolSubject(test.subjectKey)) },
+            leading = { KindPicture(PictureKind.Test, 48.dp) },
             trailing = { DayDetail(pointsOf(test.points, test.outOf)) },
             chevron = true,
         )
@@ -171,25 +181,6 @@ internal fun pointsOf(
     return stringResource(R.string.school_marks_points, formatNumber(points, locale), formatNumber(outOf, locale))
 }
 
-/** The newest test, which is what a student came to see. */
-@Composable
-private fun NewestTest(
-    test: SharedTest,
-    navigator: SchoolNavigator,
-) {
-    TopCard {
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Bottom) {
-            Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) {
-                Readout(pointsOf(test.points, test.outOf), style = MaterialTheme.typography.headlineLarge)
-                Text(test.title, style = MaterialTheme.typography.titleMedium)
-            }
-            OutlinedButton(onClick = { navigator.open(TestResultPage(test.assignmentId, test.title)) }) {
-                Text(stringResource(R.string.school_marks_see_why))
-            }
-        }
-    }
-}
-
 /** How their year ended, once the school shared it: the word for it, and what each subject added up to. */
 @Composable
 private fun Year(
@@ -207,7 +198,7 @@ private fun Year(
     YearResult(marks.paper, marks.scale) { subject, year ->
         ListRow(
             headline = { Text(say(subject.name)) },
-            leading = { SubjectGlyph(schoolSubject(subject.key)) },
+            leading = { SubjectPicture(subject.key, 48.dp, marks.paper.languages) },
             trailing = { ResultText(marks.scale, year) },
         )
     }
