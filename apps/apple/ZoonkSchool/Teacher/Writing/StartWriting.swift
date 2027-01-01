@@ -56,18 +56,13 @@ struct WhoIsItForPage: SchoolPage {
 }
 
 private struct WhoIsItForScreen: View {
-  /// Long enough that a name isn't looked for at each letter.
-  private static let pause = Duration.milliseconds(250)
-  private static let fewestLetters = 2
-  private static let mostLetters = 200
   private static let mostRecent = 4
 
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolSessions.self) private var sessions
   @Environment(SchoolRouter.self) private var router
   @State private var typed = ""
-  /// What was typed, once it paused.
-  @State private var asked = ""
+  @State private var found: Resource<FoundPeople>?
 
   let schoolID: String
 
@@ -75,13 +70,10 @@ private struct WhoIsItForScreen: View {
     "Which families?", table: "Teacher", comment: "The first thing a new message to families asks.")
 
   private var words: String { typed.trimmingCharacters(in: .whitespaces) }
-  private var isSearching: Bool { words.count >= Self.fewestLetters }
+  private var isSearching: Bool { StudentSearch.asks(words) }
 
   var body: some View {
     let classes = dependencies.teacher.classes.lists[schoolID]
-    let found =
-      isSearching && asked.count >= Self.fewestLetters
-      ? dependencies.teacher.writing.people[.init(schoolID: schoolID, typed: asked)] : nil
 
     ZoonkList {
       Section {
@@ -103,40 +95,27 @@ private struct WhoIsItForScreen: View {
       }
     }
     .barTitleAfterHero(String(localized: title))
-    .task(id: words) {
-      try? await Task.sleep(for: Self.pause)
-      if !Task.isCancelled { asked = String(words.prefix(Self.mostLetters)) }
-    }
-    .loads([classes, dependencies.talks.talks] + (found.map { [$0] } ?? []))
+    .looksForStudents(words, at: schoolID, found: $found)
+    .loads([classes, dependencies.talks.talks])
   }
 
   @ViewBuilder private func people(_ read: Resource<FoundPeople>?) -> some View {
     if let read, read.lastReadFailed, read.value == nil {
       PartNotRead(read: read).listBlock()
     } else if let found = read?.value {
-      let students = found.people.filter { $0.isStudent && !$0.hasLeft && !$0.classes.isEmpty }
-
-      ForEach(students, id: \.id) { student in
-        Button {
+      ForEach(found.students, id: \.id) { student in
+        FoundStudentRow(
+          student: student,
+          title: String(
+            localized: "\(student.name)’s family", table: "Teacher",
+            comment: "A student whose family somebody writes to.")
+        ) {
           router.open(
             NewMessagePage(to: .schoolClass(student.classes[0].id), personID: student.id))
-        } label: {
-          ListRow(
-            String(
-              localized: "\(student.name)’s family", table: "Teacher",
-              comment: "A student whose family somebody writes to."),
-            description: Text(
-              verbatim: [student.family, student.classes[0].name].compactMap(\.self)
-                .joined(separator: ", "))
-          ) {
-            PersonFace(person: FacePerson(id: student.id, name: student.name), size: 44)
-          }
-          .disclosureChevron()
         }
-        .tint(.primary)
       }
 
-      if students.isEmpty {
+      if found.students.isEmpty {
         Text(
           "Nobody found", tableName: "Teacher",
           comment: "A search by a student's or a parent's name."

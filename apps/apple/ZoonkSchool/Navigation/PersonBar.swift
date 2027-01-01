@@ -10,6 +10,8 @@ struct PersonBar: ToolbarContent {
   let hasTitle: Bool
   /// The week is the web's own page, and only someone with classes has one to look at.
   let hasWeek: Bool
+  /// Where a name, a class or a place is found from here.
+  let findsAt: SchoolHere?
 
   var body: some ToolbarContent {
     if !hasTitle {
@@ -26,11 +28,32 @@ struct PersonBar: ToolbarContent {
           }
         }
       }
-      ToolbarSpacer(.fixed, placement: .topBarTrailing)
     }
+    if let findsAt {
+      ToolbarItem(placement: .topBarTrailing) { FindButton(schoolID: findsAt.id) }
+    }
+    if hasWeek || findsAt != nil { ToolbarSpacer(.fixed, placement: .topBarTrailing) }
     // A circle already, which the bar's glass would widen.
     ToolbarItem(placement: .topBarTrailing) { AccountMenu(person: person) }
       .sharedBackgroundVisibility(.hidden)
+  }
+}
+
+private struct FindButton: View {
+  @Environment(SchoolRouter.self) private var router
+
+  let schoolID: String
+
+  var body: some View {
+    Button {
+      router.show(sheet: FindPage(schoolID: schoolID))
+    } label: {
+      Label {
+        FindPage.title
+      } icon: {
+        Image(systemName: "magnifyingglass")
+      }
+    }
   }
 }
 
@@ -138,6 +161,14 @@ struct AccountMenu: View {
     Menu {
       Section(who) {
         if person.who.kind == .student { StudentMenuItems() }
+        if let school = dependencies.sessions.here.school {
+          if school.runsSchool, school.hasLibrary {
+            webItem(Text(SchoolPlace.library.title), page: "library")
+          }
+          if school.hasSettings {
+            webItem(Text("Settings", tableName: "Places"), page: "settings")
+          }
+        }
         if let email = person.who.email {
           Button {
             router.show(
@@ -171,6 +202,16 @@ struct AccountMenu: View {
       Text("Your account, \(name)", tableName: "Places", comment: "The menu with who is signed in")
     )
     .sendsFirst(of: person, isAsked: $asksToLeave) { dependencies.sessions.signOut(person) }
+  }
+
+  private func webItem(_ words: Text, page: String) -> some View {
+    Link(destination: WebAddress.school(page)) {
+      Label {
+        words
+      } icon: {
+        OutsideMark()
+      }
+    }
   }
 
   /// Which account this is, when the name alone doesn't say.

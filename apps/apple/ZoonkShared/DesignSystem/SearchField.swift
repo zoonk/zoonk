@@ -4,6 +4,8 @@ import SwiftUI
 struct SearchField: View {
   let prompt: Text
   @Binding var typed: String
+  /// Nothing else on the page is to do, so they type at once.
+  var startsFocused = false
   @FocusState private var isFocused: Bool
 
   var body: some View {
@@ -21,6 +23,7 @@ struct SearchField: View {
     .fieldBorder(isFocused: isFocused)
     .contentShape(.rect)
     .onTapGesture { isFocused = true }
+    .onAppear { if startsFocused { isFocused = true } }
     .listRowSeparator(.hidden)
     .listBlock()
   }

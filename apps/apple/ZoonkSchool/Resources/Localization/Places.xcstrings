@@ -39,7 +39,30 @@
     "Log out everywhere" : {},
     "Log out everywhere?" : {},
     "On every phone and computer, this one too." : {},
-    "We couldn’t log you out. Check your connection and try again." : {}
+    "We couldn’t log you out. Check your connection and try again." : {},
+    "School" : {},
+    "Library" : {},
+    "Results" : {},
+    "Search" : {},
+    "Settings" : {},
+    "A name or a class" : {},
+    "Nothing found. Try other words." : {},
+    "Add" : {},
+    "Students" : {},
+    "Families" : {},
+    "Staff" : {},
+    "What are you teaching?" : {},
+    "Training" : {},
+    "Teacher training" : {},
+    "Yours" : {
+      "comment" : "[teacher-made] What a teacher planned or made."
+    },
+    "Questions" : {
+      "comment" : "[question-label] Opens the questions there are for a test."
+    },
+    "Right answers" : {
+      "comment" : "[accuracy-rate] Opens how many questions the school's students get right."
+    }
   },
   "version" : "1.0"
 }

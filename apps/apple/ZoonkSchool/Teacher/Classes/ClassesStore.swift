@@ -8,6 +8,7 @@ typealias SeenPerson = ZoonkSchoolsAPI.Components.Schemas.SeePersonOutput
 typealias StudentLearning = ZoonkSchoolsAPI.Components.Schemas.SeeStudentLearningOutput
 typealias StudentNotes = ZoonkSchoolsAPI.Components.Schemas.SeeNotesOutput
 typealias WritingRoad = ZoonkSchoolsAPI.Components.Schemas.SeeWritingRoadOutput
+typealias SchoolPeople = ZoonkSchoolsAPI.Components.Schemas.ListPeopleOutput
 typealias StudentFamily = ZoonkSchoolsAPI.Components.Schemas.SeeStudentFamilyOutput
 
 extension DataDomain {
@@ -23,12 +24,22 @@ struct NewNote: Hashable {
   let familySees: Bool
 }
 
+/// Everybody of one kind at one school.
+struct PeopleKey: Hashable, Sendable {
+  typealias Kind = ZoonkSchoolsAPI.Components.Schemas.ListPeopleInput.KindPayload
+
+  let schoolID: String
+  let kind: Kind
+}
+
 /// What a teacher opens of a class and of one student. Each part is a read of its own, which its place
 /// answers when it's theirs to see.
 @MainActor
 final class ClassesStore {
   /// By school.
   let lists: SchoolReads<String, SchoolClasses>
+  /// The first of them and how many there are. Each answer counts all three kinds.
+  let everyone: SchoolReads<PeopleKey, SchoolPeople>
   let classes: SchoolReads<String, SeenClass>
   /// How a class is doing in one of its subjects, by that subject.
   let learning: SchoolReads<String, ClassLearning>
@@ -48,6 +59,10 @@ final class ClassesStore {
     self.cache = cache
     lists = SchoolReads(client, cache, domains: [.classes]) {
       try await $0.listClasses(body: .json(.init(schoolId: $1))).ok.body.json.data
+    }
+    everyone = SchoolReads(client, cache, domains: [.students]) {
+      try await $0.listPeople(body: .json(.init(kind: $1.kind, schoolId: $1.schoolID)))
+        .ok.body.json.data
     }
     classes = SchoolReads(client, cache, domains: [.classes]) {
       try await $0.seeClass(body: .json(.init(classId: $1))).ok.body.json.data

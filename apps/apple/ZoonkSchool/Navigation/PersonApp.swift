@@ -63,6 +63,7 @@ struct PersonApp: View {
 private struct PlaceRoot: View {
   @Environment(SchoolRouter.self) private var router
   @Environment(SchoolDependencies.self) private var dependencies
+  @Environment(SchoolSessions.self) private var sessions
 
   @Environment(\.horizontalSizeClass) private var sizeClass
   @State private var barWidth: CGFloat = 0
@@ -76,10 +77,18 @@ private struct PlaceRoot: View {
     return place == .today && day.value?.hasClasses == true && !day.lastReadFailed
   }
 
-  /// Beside the name: the bar's margins, the mark, the chevron, the week and the account. An iPad's tabs sit in
-  /// the middle of the same bar.
+  /// The school whoever works there finds somebody of from here.
+  private var findsAt: SchoolHere? {
+    guard place != .messages, let school = sessions.here.school, !school.areas.isEmpty
+    else { return nil }
+    return school
+  }
+
+  /// Beside the name: the bar's margins, the mark, the chevron, the week, the search and the account. An
+  /// iPad's tabs sit in the middle of the same bar.
   private var nameWidth: CGFloat {
-    sizeClass == .regular ? 220 : max(barWidth - (hasWeek ? 232 : 172), 96)
+    let buttons: CGFloat = hasWeek && findsAt != nil ? 104 : hasWeek || findsAt != nil ? 60 : 0
+    return sizeClass == .regular ? 220 : max(barWidth - 172 - buttons, 96)
   }
 
   var body: some View {
@@ -92,7 +101,8 @@ private struct PlaceRoot: View {
             StudentBar(person: person)
           } else {
             PersonBar(
-              person: person, nameWidth: nameWidth, hasTitle: isTitleInBar, hasWeek: hasWeek)
+              person: person, nameWidth: nameWidth, hasTitle: isTitleInBar, hasWeek: hasWeek,
+              findsAt: findsAt)
           }
         }
         .toolbarVisibility(person.who.isYoung ? .hidden : .automatic, for: .tabBar)
