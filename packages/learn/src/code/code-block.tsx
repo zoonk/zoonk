@@ -121,13 +121,16 @@ function CodeHeader({
   return (
     <div
       className={cn(
-        "font-code text-muted-foreground flex min-h-10 items-center justify-between gap-3 ps-3 pe-3 text-sm wrap-anywhere",
+        "font-code text-muted-foreground flex min-h-10 items-center justify-between gap-3 py-1.5 ps-3 pe-3 text-sm wrap-anywhere",
         className,
       )}
       data-slot="code-title"
       dir="ltr"
     >
-      <span translate="no">{title}</span>
+      {/* A path breaks after a slash before it breaks inside a name. */}
+      <span className="min-w-0" translate="no">
+        {title?.replaceAll("/", "/\u200B")}
+      </span>
       {children}
     </div>
   );
