@@ -47,8 +47,14 @@ test("a company sees who finished its lesson, once they agreed to share that wit
   const { course, lessons } = await pageCourseFixture({ organizationId, productId: product.id });
   const lessonId = foundRow(lessons[0]).id;
 
+  // With a screen between its first and its last, a finish counts only some seconds after the opening.
+  await db
+    .update(tables.steps)
+    .set({ position: 2 })
+    .where(matching.steps({ lessonId, position: 1 }));
+
   await Promise.all([
-    libraryStepFixture({ content: { text: "Now dim it." }, lessonId, position: 2 }),
+    libraryStepFixture({ content: { text: "Now dim it." }, lessonId, position: 1 }),
     db.insert(tables.brandPeople).values({ consentedAt: new Date(), organizationId, userId }),
   ]);
 
