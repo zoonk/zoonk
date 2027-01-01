@@ -1811,6 +1811,11 @@ msgctxt "UAppyx"
 msgid "{count, plural, =0 {atoms} one {atom} other {atoms}}"
 msgstr "{count, plural, =0 {atomi} one {atomo} other {atomi}}"
 
+#: src/_utils/use-load-failed.ts
+msgctxt "hjea_j"
+msgid "That didn’t load. Try again."
+msgstr "Non siamo riusciti a caricare i dati. Riprova."
+
 #: src/_utils/use-score-range.ts
 msgctxt "4Z0cf0"
 msgid "{score}%"
@@ -3094,6 +3099,12 @@ msgctxt "h2vipu"
 msgid "Code"
 msgstr "Codice"
 
+#. Opens the lines of a file that a step isn't about, where they are. {count} is how many.
+#: src/code/code-fold.tsx
+msgctxt "AFTxeG"
+msgid "{count, plural, one {# line} other {# lines}}"
+msgstr "{count, plural, one {# riga} other {# righe}}"
+
 #. The button on the marked lines of a file of program code, which copies only those.
 #: src/code/copy-code.tsx
 msgctxt "-TGF36"
@@ -3111,12 +3122,6 @@ msgstr "Copia il file"
 msgctxt "47miYn"
 msgid "Copy all"
 msgstr "Copia tutto"
-
-#. Opens the lines of a file that a step isn't about, where they are. {count} is how many.
-#: src/code/folded-listing.tsx
-msgctxt "AFTxeG"
-msgid "{count, plural, one {# line} other {# lines}}"
-msgstr "{count, plural, one {# riga} other {# righe}}"
 
 #. How far a line of a program is indented, read by screen readers, such as “Line 2, indented 1 tab: …”.
 #: src/code/spoken-code.ts

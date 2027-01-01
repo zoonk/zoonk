@@ -1571,11 +1571,6 @@ msgctxt "useAnotherAccount.xULGyE"
 msgid "Use another account"
 msgstr "다른 계정 사용하기"
 
-#: src/components/use-load-failed.ts
-msgctxt "hjea_j"
-msgid "That didn’t load. Try again."
-msgstr "불러오지 못했어요. 다시 시도해 보세요."
-
 #: src/essay/answer-page.tsx
 msgctxt "1nJY2_"
 msgid "Your answer"

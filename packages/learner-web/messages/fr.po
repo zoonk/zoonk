@@ -1571,11 +1571,6 @@ msgctxt "useAnotherAccount.xULGyE"
 msgid "Use another account"
 msgstr "Utiliser un autre compte"
 
-#: src/components/use-load-failed.ts
-msgctxt "hjea_j"
-msgid "That didn’t load. Try again."
-msgstr "Le chargement a échoué. Réessaie."
-
 #: src/essay/answer-page.tsx
 msgctxt "1nJY2_"
 msgid "Your answer"

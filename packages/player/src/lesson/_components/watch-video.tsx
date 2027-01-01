@@ -1,16 +1,16 @@
 "use client";
 
-import {
-  ZoomDialog,
-  ZoomDialogHeader,
-  ZoomDialogPopup,
-} from "@zoonk/learn/_components/zoom-dialog";
+import { useLoadFailed } from "@zoonk/learn/_utils/use-load-failed";
 import { Button } from "@zoonk/ui/components/button";
+import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { PlayIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type PictureCorner } from "../_utils/picture-place";
 import "../company-lesson.css";
+
+/** The window it plays in loads after the page, which is there to be read. */
+const videoWindow = createOnDemand(() => import("./watched-video"));
 
 /**
  * Plays a company's own video over the page, from the host it's on. Nothing of that host loads
@@ -30,7 +30,19 @@ export function WatchVideo({
   url: string;
 }) {
   const t = useExtracted();
-  const [isOpen, setIsOpen] = useState(false);
+  const loadFailed = useLoadFailed();
+  const [isOpen, setIsOpen] = useState<boolean | null>(null);
+  const WatchedVideo = videoWindow.useModule({ enabled: isOpen !== null })?.WatchedVideo;
+  videoWindow.useLoadAfterPage();
+
+  async function open() {
+    setIsOpen(true);
+
+    if (!(await videoWindow.load())) {
+      setIsOpen(false);
+      loadFailed();
+    }
+  }
 
   return (
     <>
@@ -42,32 +54,20 @@ export function WatchVideo({
           message: "Watch: {title}",
           values: { title },
         })}
+        busy={isOpen === true && !WatchedVideo}
         className="watch-video"
         data-corner={corner}
         data-large={isLarge || undefined}
         data-slot="watch-video"
-        onClick={() => setIsOpen(true)}
+        onClick={() => void open()}
         size="icon"
         variant="outline"
       >
         <PlayIcon aria-hidden="true" />
       </Button>
-      <ZoomDialog onOpenChange={setIsOpen} open={isOpen}>
-        <ZoomDialogPopup className="dark watched-video text-foreground">
-          <ZoomDialogHeader title={title} />
-          <div className="flex min-h-0 flex-1 items-center justify-center sm:px-6">
-            <iframe
-              allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-              allowFullScreen
-              className="max-h-full w-full border-0"
-              // oxlint-disable-next-line react/iframe-missing-sandbox -- Only the players `readVideoAddress` knows, which need their scripts and their own origin to play. None can take the lesson's tab elsewhere.
-              sandbox="allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation allow-same-origin allow-scripts"
-              src={url}
-              title={title}
-            />
-          </div>
-        </ZoomDialogPopup>
-      </ZoomDialog>
+      {WatchedVideo && (
+        <WatchedVideo isOpen={isOpen === true} onOpenChange={setIsOpen} title={title} url={url} />
+      )}
     </>
   );
 }

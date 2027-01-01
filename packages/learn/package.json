@@ -125,6 +125,7 @@
     "./_utils/use-format-number": "./src/_utils/use-format-number.ts",
     "./_utils/use-keep-focus": "./src/_utils/use-keep-focus.ts",
     "./_utils/use-language-name": "./src/_utils/use-language-name.ts",
+    "./_utils/use-load-failed": "./src/_utils/use-load-failed.ts",
     "./_utils/use-optimistic-save": "./src/_utils/use-optimistic-save.ts",
     "./_utils/use-page-visit": "./src/_utils/use-page-visit.ts",
     "./_utils/use-poll": "./src/_utils/use-poll.ts",
