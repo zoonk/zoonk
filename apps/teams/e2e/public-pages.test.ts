@@ -207,16 +207,54 @@ test("a law's page says what it asks, promises no course before ours is written,
   await expect(page.locator("link[rel=alternate][hreflang]")).toHaveCount(3);
 });
 
-test("whoever reads the list of laws in Portuguese finds Brazil's first", async ({ page }) => {
-  await page.goto("/pt/required");
+test("before any script loads, somebody in Texas who handles food finds their laws, and nobody else's", async ({
+  baseURL,
+  browser,
+}) => {
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false });
+  await page.goto("/required");
 
   const laws = page.getByRole("main").getByRole("listitem").getByRole("link");
+  const food = laws.filter({ hasText: "Food safety" });
+  const newYork = laws.filter({ hasText: "Sexual harassment at work, New York" });
 
-  await expect(laws.first()).toHaveAttribute("href", "/pt/required/br-harassment");
+  await expect(page.getByRole("radio", { name: "United States" })).toBeChecked();
+  await expect(newYork).toBeVisible();
+  await expect(food.filter({ visible: true })).toHaveCount(0);
 
-  await laws.first().click();
+  await page.getByRole("combobox", { name: "Which state?" }).selectOption("Texas");
+  await page.getByText("Food", { exact: true }).click();
+
+  await expect(food.filter({ visible: true })).toHaveAttribute(
+    "href",
+    "/required/us-food-handlers",
+  );
+
+  await expect(newYork).toBeHidden();
+
+  await page.getByText("Brazil", { exact: true }).click();
+
+  await expect(laws.filter({ hasText: "Handling food" })).toBeVisible();
+  await expect(food.filter({ visible: true })).toHaveCount(0);
+
+  await page.close();
+});
+
+test("whoever reads about the laws in Portuguese finds Brazil's", async ({ page }) => {
+  await page.goto("/pt/required");
+
+  await expect(page.getByRole("radio", { name: "Brasil" })).toBeChecked();
+
+  await page.getByRole("link", { name: "Assédio" }).click();
 
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Lei 14.457");
+});
+
+test("pressing one of the people to practice with opens that one", async ({ page }) => {
+  await page.goto("/practice");
+  await page.getByRole("link", { name: "Tom, a customer" }).click();
+
+  await expect(page.getByRole("heading", { name: "Tom just wrote to you" })).toBeVisible();
 });
 
 // copied-on-purpose: Playwright runs only the tests written in a file of the app.

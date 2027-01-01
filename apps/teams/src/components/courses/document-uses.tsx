@@ -43,6 +43,7 @@ export function DocumentUses({
         </LearnLink>
       ))}
       {courses.length === 0 && !document.isReading && document.problem === null && (
+        // oxlint-disable-next-line zoonk/main-action-in-bar -- In the place of the courses made from it.
         <Button
           busy={pending}
           onClick={() => ask({ documentIds: [document.id], words: "" })}

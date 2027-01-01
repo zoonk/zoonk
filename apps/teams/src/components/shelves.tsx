@@ -89,13 +89,3 @@ export function useLanguagesTitle(): string {
     message: "Languages",
   });
 }
-
-export function useIdeasTitle(): string {
-  const t = useExtracted();
-
-  return t({
-    description:
-      "Title over subjects Zoonk has no course on yet and writes one for whoever asks, such as Excel for everyday work.",
-    message: "We can write these",
-  });
-}

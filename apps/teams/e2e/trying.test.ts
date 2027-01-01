@@ -458,7 +458,7 @@ test("somebody with their own words writes a course by hand, and gives it", asyn
   context,
   page,
 }) => {
-  const { address } = await openTheirCourses({ baseURL, context, page });
+  await openTheirCourses({ baseURL, context, page });
   await page.getByRole("button", { exact: true, name: "More" }).click();
   await page.getByRole("menuitem", { name: "Write one yourself" }).click();
   await page.getByRole("textbox", { name: "Name" }).fill("Close the shop");

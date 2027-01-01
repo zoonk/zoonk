@@ -1,17 +1,11 @@
-import { Piece } from "@/components/pieces";
-import {
-  ColleagueIdea,
-  CustomerIdea,
-  MomentIdea,
-  SalesIdea,
-  TomorrowIdea,
-} from "@/components/practice-ideas";
+import { ColleagueIdea, CustomerIdea, MomentIdea, TomorrowIdea } from "@/components/practice-ideas";
+import { PracticePeople } from "@/components/practice-people";
+import { WaitingScene } from "@/components/scene/practice-scenes";
 import { SitePage } from "@/components/site-page";
 import { getPageMetadata } from "@/lib/page-metadata";
 import { getStartHref } from "@/lib/start-path";
 import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { Scene } from "@zoonk/ui/components/poster";
 import { em } from "@zoonk/ui/components/poster-field";
 import { SplitHero } from "@zoonk/ui/components/poster-hero";
 import { type Metadata } from "next";
@@ -49,20 +43,7 @@ export function PracticePage({ currency }: { currency: BillCurrency }) {
     <SitePage currency={currency} path="/practice" tone="violet">
       <SplitHero
         clip
-        scene={
-          <Scene height={780} phone={470}>
-            <Piece
-              alt={t({
-                description: "Describes a picture for people who can't see it.",
-                message: "A practice call with a customer.",
-              })}
-              at={[150, 50, 380, 4]}
-              eager
-              name="call"
-              phone={[70, 20, 250, 4]}
-            />
-          </Scene>
-        }
+        scene={<WaitingScene />}
         title={t.rich({
           description:
             "On the page about practice calls: people practice a difficult phone call with an AI before the real one. <em> marks the part on its own line.",
@@ -73,7 +54,7 @@ export function PracticePage({ currency }: { currency: BillCurrency }) {
         lead={t({
           description: "Under “The hard call, before the hard call.”",
           message:
-            "On Zoonk, your team practices support, sales and hard talks with an AI that hides things and can hang up. Nobody else hears it.",
+            "On Zoonk, your team practices with an AI that hides things and can hang up. Nobody else hears it.",
         })}
       >
         <a className="st-button teams-start" href={getStartHref({ locale, need })}>
@@ -84,8 +65,8 @@ export function PracticePage({ currency }: { currency: BillCurrency }) {
           })}
         </a>
       </SplitHero>
+      <PracticePeople />
       <MomentIdea />
-      <SalesIdea />
       <CustomerIdea />
       <TomorrowIdea />
       <ColleagueIdea />

@@ -64,6 +64,7 @@ export function TriedPractice({
         {isUsedUp ? (
           <div className="flex w-full flex-col gap-4">
             <p className="text-sm text-balance">{t("No more chats today. More tomorrow.")}</p>
+            {/* oxlint-disable-next-line zoonk/main-action-in-bar -- One card of the page. */}
             <LearnLink
               className={cn(buttonVariants({ size: "xl" }), BUTTON_CLASS)}
               href={getTogetherPath(readyId, need)}
@@ -72,6 +73,7 @@ export function TriedPractice({
             </LearnLink>
           </div>
         ) : (
+          // oxlint-disable-next-line zoonk/main-action-in-bar -- One card of the page.
           <Button busy={answer.isBusy} className={BUTTON_CLASS} onClick={start} size="xl">
             {t({
               description: "A button. Starts a chat with an invented person, such as Diane.",

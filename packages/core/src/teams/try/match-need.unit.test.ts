@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { READY_SITUATIONS, getReadyPage } from "../../practice/ready/ready-situations";
 import { type VisitorPlace, findPickedState, matchNeed } from "./match-need";
 
 const NEW_YORK = { country: "US", region: "NY" };
@@ -21,6 +22,13 @@ describe(matchNeed, () => {
   ])("opens what's ready for “%s”", (need, place, opens) => {
     expect(matchNeed({ locale: "en", need, place })).toStrictEqual(opens);
   });
+
+  it.each(READY_SITUATIONS.map((ready) => [ready.id, getReadyPage(ready, "en").page.title]))(
+    "opens %s for whoever pressed that person on the site",
+    (readyId, need) => {
+      expect(matchNeed({ locale: "en", need, place: NEW_YORK })).toStrictEqual(practice(readyId));
+    },
+  );
 
   it.each<Asked>([
     ["atender cliente bravo", BRAZIL, practice("sofa-arrived-torn")],

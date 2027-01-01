@@ -920,7 +920,6 @@
         "apps/main/src/components/pricing/**",
         "apps/main/src/components/public/**",
         "apps/playground/**",
-        "apps/teams/**",
         "scripts/marketing/**"
       ],
       "rules": { "zoonk/main-action-in-bar": "off" }

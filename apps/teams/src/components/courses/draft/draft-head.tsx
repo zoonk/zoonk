@@ -48,7 +48,7 @@ function FromWhat({
       {source
         ? t({
             description:
-              "Under a new course's name, when no file was given: the official text it was written from.",
+              "[official-source] Under a new course's name, when no file was given: the official text it was written from.",
             message: "From {title}",
             values: { title: source.title },
           })

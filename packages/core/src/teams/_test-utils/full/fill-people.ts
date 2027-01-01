@@ -237,14 +237,21 @@ export async function startList(world: TeamsWorld): Promise<{ listId: string }> 
   return { listId };
 }
 
-/** One line somebody typed, with a slip in the email and a team nobody has. */
+/** Two lines somebody typed: a slip in the email and a team nobody has, and a name somebody there has too. */
 export async function startTypedList(world: TeamsWorld): Promise<{ listId: string }> {
   const { id: listId } = await get(world, {
     capability: startPeopleList,
     sent: {
       fileName: null,
+      isWhole: false,
       sheets: [
-        { name: null, rows: [["Paul Novak", "paul@finch", "Kitchen", "Ask him about his boots"]] },
+        {
+          name: null,
+          rows: [
+            ["Paul Novak", "paul@finch", "Kitchen", "Ask him about his boots"],
+            ["Noah Fischer", "noah.other@finch.example", "", ""],
+          ],
+        },
       ],
     },
   });

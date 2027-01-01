@@ -71,6 +71,8 @@ describe("a list nobody added yet", () => {
       isFirst: false,
       leads: [{ lead: "Hugo Silva", lines: ["7"], name: "Hugo Silva", team: "Nights" }],
       missing: [{ id: noah.id, name: "Noah Fischer" }],
+      // A file goes by its emails, and asks nothing of a name alone.
+      namesakes: [],
       needEmail: [
         { isOf: null, name: "Elena Petrov", row: 1, sheet: "Days", written: null },
         { isOf: null, name: "Nin Park", row: 3, sheet: "Days", written: null },
@@ -95,6 +97,10 @@ describe("a list nobody added yet", () => {
           sameAs: "Warehouse",
           team: "Warehouses",
         },
+      ],
+      there: [
+        { id: leo.id, name: "Leo Martins" },
+        { id: writer.id, name: "Aisha Bello" },
       ],
       unread: {
         columns: ["Birth date"],

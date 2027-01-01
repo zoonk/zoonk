@@ -178,7 +178,7 @@ function useChip(ask: Ask): string | undefined {
   return ask.since && ask.since > today
     ? t({
         description:
-          "A label on something a company has to do by law, when the law asks it from a day still ahead. {day} is a date, such as Feb 18.",
+          "[starts-on] A label on something a company has to do by law, when the law asks it from a day still ahead. {day} is a date, such as Feb 18.",
         message: "From {day}",
         values: { day: formatIsoDate({ isoDate: ask.since, locale, role: "row", today }) },
       })

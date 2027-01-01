@@ -145,6 +145,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   readCompanySettings: { can: RUN, input: () => ({}) },
   readHistory: { can: RUN, input: () => ({}) },
+  readListed: { can: RUN, input: ({ addedListId }) => ({ listId: addedListId }) },
   readNotice: { can: RUN, input: () => ({}) },
   readPeopleList: { can: RUN, input: ({ addedListId }) => ({ listId: addedListId }) },
   recordPlanChange: { can: ["victor"], input: () => ({ change: "canceled" }) },

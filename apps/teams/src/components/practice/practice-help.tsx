@@ -45,6 +45,7 @@ export function PracticeHelp({
       </header>
 
       {emergency && (
+        // oxlint-disable-next-line zoonk/main-action-in-bar -- Nothing on the page matters more, so it comes first.
         <a className={buttonVariants({ className: "w-full", size: "xl" })} href={toDial(emergency)}>
           <PhoneIcon aria-hidden="true" />
           {t({

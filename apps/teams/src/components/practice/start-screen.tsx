@@ -22,7 +22,7 @@ import { useStartCall } from "./use-start-call";
 const FACE = "clamp(9rem, 25dvh, 13rem)";
 
 /** A button of the two, and under it what it costs whoever pays. */
-function Way({ children, cost }: { children: React.ReactNode; cost?: string }) {
+function WayRow({ children, cost }: { children: React.ReactNode; cost?: string }) {
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-1.5 text-center">
       {children}
@@ -77,7 +77,7 @@ function Ways({
   return (
     <>
       {canChat && (
-        <Way cost={costs?.chat}>
+        <WayRow cost={costs?.chat}>
           {canCall ? (
             <Button
               busy={chat.isBusy}
@@ -94,10 +94,10 @@ function Ways({
               {write}
             </TaskMainButton>
           )}
-        </Way>
+        </WayRow>
       )}
       {canCall && (
-        <Way cost={costs?.call}>
+        <WayRow cost={costs?.call}>
           <TaskMainButton
             asks="microphone"
             busy={call.isBusy}
@@ -106,7 +106,7 @@ function Ways({
           >
             {t("Call {name}", { name })}
           </TaskMainButton>
-        </Way>
+        </WayRow>
       )}
     </>
   );
