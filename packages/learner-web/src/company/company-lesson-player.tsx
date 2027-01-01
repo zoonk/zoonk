@@ -28,6 +28,7 @@ import { type LessonAction, LessonEnd, LessonNext } from "./lesson-end";
 import { getCourseHref } from "./lesson-href";
 import { type LessonVisit, createLessonVisit } from "./lesson-visit";
 import { useLessonVisit } from "./use-lesson-visit";
+import { WholeLesson } from "./whole-lesson";
 
 type CompanyLessonPlayerProps = {
   company: { name: string; slug: string };
@@ -98,15 +99,18 @@ function FollowVisit({
 function toSlots({
   action,
   course,
-  title,
+  lesson,
   visit,
   ...place
-}: React.ComponentProps<typeof LessonEnd>): LessonPlayerSlots {
+}: Omit<React.ComponentProps<typeof LessonEnd>, "title"> & {
+  lesson: PlayableLibraryLesson;
+}): LessonPlayerSlots {
   return {
     completion: () => (
-      <LessonEnd {...place} action={action} course={course} title={title} visit={visit} />
+      <LessonEnd {...place} action={action} course={course} title={lesson.title} visit={visit} />
     ),
     completionKeepsHeader: true,
+    headerEnd: <WholeLesson lesson={lesson} />,
     onProductOpen: visit?.goOn,
     productNext: <LessonNext {...place} />,
   };
@@ -149,7 +153,7 @@ function PlayedLesson({
         seePlan: () => pageHref,
         signUp: pageHref,
       }}
-      slots={toSlots({ action, company, course, home, next, title: lesson.title, visit })}
+      slots={toSlots({ action, company, course, home, lesson: written, next, visit })}
       viewer={{ learnerId: PREVIEW_LEARNER_ID }}
     >
       <LessonPlayerShell />

@@ -173,6 +173,8 @@ export function LessonPlayerHeader({ saves }: { saves: LessonSaves | null }) {
             <TaskHeaderTitle spoken title={lesson.title} />
             {state.phase !== "completed" && <LessonProgress />}
           </TaskHeaderMiddle>
+
+          {slots.headerEnd && <TaskHeaderSide align="end">{slots.headerEnd}</TaskHeaderSide>}
         </TaskHeaderBar>
       </TaskHeader>
     );

@@ -3094,6 +3094,12 @@ msgctxt "h2vipu"
 msgid "Code"
 msgstr "Codice"
 
+#. The button on the marked lines of a file of program code, which copies only those.
+#: src/code/copy-code.tsx
+msgctxt "-TGF36"
+msgid "Copy these lines"
+msgstr "Copia queste righe"
+
 #. Opens the lines of a file that a step isn't about, where they are. {count} is how many.
 #: src/code/folded-listing.tsx
 msgctxt "AFTxeG"

@@ -2,12 +2,18 @@ import {
   type PlayableLibraryLesson,
   type PlayableStepImage,
 } from "@zoonk/core/lesson-player/playable-lesson";
-import { type PictureArea } from "@zoonk/core/library/steps/contract/product-screen-schemas";
+import {
+  type Compare,
+  type PictureArea,
+} from "@zoonk/core/library/steps/contract/product-screen-schemas";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
+import { ProductPlace } from "@zoonk/player/lesson/_components/product-place";
 import { StillPicture } from "@zoonk/player/lesson/_components/still-picture";
+import { WaysCompared } from "@zoonk/player/lesson/_components/ways-compared";
 import { writePlace } from "@zoonk/player/lesson/_utils/product-place";
+import { ProductLink } from "@zoonk/player/lesson/controls/product-action";
 import { cn } from "@zoonk/ui/lib/utils";
 import "./lesson-reading.css";
 import { readSort } from "./lesson-words";
@@ -40,7 +46,33 @@ function Picture({
   );
 }
 
-function Explanation({ step: { content, image } }: { step: StepOf<"explanation"> }) {
+/** On paper, code is plain and a drawn step is said in words; on a screen both are as in the lesson. */
+type Shown = { isOnPaper: boolean };
+
+const toTextProps = ({ isOnPaper }: Shown) => (isOnPaper ? { isPlain: true } : { canCopy: true });
+
+function Ways({ compare }: { compare: Compare }) {
+  return (
+    <dl className="flex flex-col gap-3">
+      {[...compare.others, compare.ours].map(({ goodFor, name, stopsAt }) => (
+        <div key={name}>
+          <dt className="font-medium">{name}</dt>
+          <dd>
+            <LessonRichText text={goodFor} />
+          </dd>
+          <dd>
+            <LessonRichText text={stopsAt} />
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function Explanation({
+  isOnPaper,
+  step: { content, image },
+}: Shown & { step: StepOf<"explanation"> }) {
   const { action, compare, frame, place, ring, text, title, visual } = content;
   const heading = title ?? ((visual ?? compare) ? text : null);
 
@@ -53,24 +85,16 @@ function Explanation({ step: { content, image } }: { step: StepOf<"explanation">
       )}
       <Picture frame={frame} image={image} ring={ring} />
       <LessonVisual isPlain visual={visual} />
-      {heading !== text && <RichTextBlocks isPlain text={text} />}
-      {place && <p translate="no">{writePlace(place)}</p>}
-      {compare && (
-        <dl className="flex flex-col gap-3">
-          {[...compare.others, compare.ours].map(({ goodFor, name, stopsAt }) => (
-            <div key={name}>
-              <dt className="font-medium">{name}</dt>
-              <dd>
-                <LessonRichText text={goodFor} />
-              </dd>
-              <dd>
-                <LessonRichText text={stopsAt} />
-              </dd>
-            </div>
-          ))}
-        </dl>
-      )}
-      {action && <a href={action.url}>{action.label}</a>}
+      {heading !== text && <RichTextBlocks {...toTextProps({ isOnPaper })} text={text} />}
+      {place &&
+        (isOnPaper ? (
+          <p translate="no">{writePlace(place)}</p>
+        ) : (
+          <ProductPlace canCopy place={place} />
+        ))}
+      {compare && (isOnPaper ? <Ways compare={compare} /> : <WaysCompared compare={compare} />)}
+      {action &&
+        (isOnPaper ? <a href={action.url}>{action.label}</a> : <ProductLink action={action} />)}
     </>
   );
 }
@@ -134,9 +158,27 @@ function Sort({ step: { content } }: { step: StepOf<"activity"> }) {
   );
 }
 
+/** Every screen of a lesson under each other, in order, with what a guess or a sort leads to. */
+export function LessonScreens({
+  isOnPaper = false,
+  steps,
+}: Partial<Shown> & Pick<PlayableLibraryLesson, "steps">) {
+  return (
+    <ol className="contents">
+      {steps.map((step) => (
+        <li className="flex flex-col gap-3" key={step.id}>
+          {step.kind === "explanation" && <Explanation isOnPaper={isOnPaper} step={step} />}
+          {step.kind === "hook" && <Hook step={step} />}
+          {step.kind === "activity" && <Sort step={step} />}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 /**
- * Every screen of a lesson on one page: what paper shows, what someone without scripts reads, and
- * what search engines and AI find in the page's HTML.
+ * The lesson on one page: what paper shows, what someone without scripts reads, and what search
+ * engines and AI find in the page's HTML.
  */
 export function LessonReading({
   className,
@@ -151,15 +193,7 @@ export function LessonReading({
       lang={language}
     >
       <h1 className="text-title">{title}</h1>
-      <ol className="contents">
-        {steps.map((step) => (
-          <li className="flex flex-col gap-3" key={step.id}>
-            {step.kind === "explanation" && <Explanation step={step} />}
-            {step.kind === "hook" && <Hook step={step} />}
-            {step.kind === "activity" && <Sort step={step} />}
-          </li>
-        ))}
-      </ol>
+      <LessonScreens isOnPaper steps={steps} />
     </article>
   );
 }

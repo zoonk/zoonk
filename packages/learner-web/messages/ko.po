@@ -240,6 +240,11 @@ msgctxt "itemName"
 msgid "Name"
 msgstr "이름"
 
+#: src/brands/review-words.ts
+msgctxt "6AlBRQ"
+msgid "What people need first"
+msgstr "먼저 필요한 것"
+
 #. Where a document comes from, such as a website.
 #: src/brands/review-words.ts
 msgctxt "dM-p3_"
@@ -1303,6 +1308,12 @@ msgstr "{name}에서 일한다는 사실을 인증하면 해당 기업의 이용
 msgctxt "dHiIW_"
 msgid "People at {name} show up once they add it to their page."
 msgstr "페이지에 {name}을(를) 추가하면 해당 기업의 이용자가 여기에 표시돼요."
+
+#. A small button at the top of a company's lesson, which opens all its screens on one page.
+#: src/company/whole-lesson.tsx
+msgctxt "NTqutM"
+msgid "See the whole lesson"
+msgstr "레슨 전체 보기"
 
 #: src/components/account/account-dropdown-item.tsx
 #: src/components/auth-gate.tsx

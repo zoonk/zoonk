@@ -240,6 +240,11 @@ msgctxt "itemName"
 msgid "Name"
 msgstr "名前"
 
+#: src/brands/review-words.ts
+msgctxt "6AlBRQ"
+msgid "What people need first"
+msgstr "まず必要なこと"
+
 #. Where a document comes from, such as a website.
 #: src/brands/review-words.ts
 msgctxt "dM-p3_"
@@ -1303,6 +1308,12 @@ msgstr "{name}で働いていることを確認すると、利用者がここに
 msgctxt "dHiIW_"
 msgid "People at {name} show up once they add it to their page."
 msgstr "プロフィールに追加すると、{name}の利用者がここに表示されます。"
+
+#. A small button at the top of a company's lesson, which opens all its screens on one page.
+#: src/company/whole-lesson.tsx
+msgctxt "NTqutM"
+msgid "See the whole lesson"
+msgstr "レッスン全体を見る"
 
 #: src/components/account/account-dropdown-item.tsx
 #: src/components/auth-gate.tsx

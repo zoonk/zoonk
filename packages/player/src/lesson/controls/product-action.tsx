@@ -1,5 +1,6 @@
 "use client";
 
+import { type ProductAction as ProductActionContent } from "@zoonk/core/library/steps/contract/product-screen-schemas";
 import { MainActionInBar } from "@zoonk/learn/_components/main-action-slot";
 import { QuestionSecondAction } from "@zoonk/learn/_components/question-actions";
 import { TaskActionLabel } from "@zoonk/learn/_components/task-layout";
@@ -24,6 +25,28 @@ export function OutsideLink({ children, ...props }: EnterLinkHostProps & { id?: 
     <a {...props} rel="noopener" target={props.href.startsWith("https:") ? "_blank" : undefined}>
       {children}
     </a>
+  );
+}
+
+/** Opens the place a screen is about, beside the lesson. */
+export function ProductLink({
+  action: { label, url },
+  className,
+  onClick,
+}: {
+  action: ProductActionContent;
+  className?: string;
+  onClick?: () => void;
+}) {
+  return (
+    <OutsideLink
+      className={cn(buttonVariants({ size: "lg", variant: "outline" }), "w-fit", className)}
+      href={url}
+      onClick={onClick}
+    >
+      {label}
+      <ArrowUpRightIcon aria-hidden="true" data-icon="inline-end" />
+    </OutsideLink>
   );
 }
 
@@ -64,14 +87,7 @@ export function ProductAction({
   return (
     <>
       {action && (
-        <OutsideLink
-          className={cn(buttonVariants({ size: "lg", variant: "outline" }), "w-fit", className)}
-          href={action.url}
-          onClick={slots.onProductOpen}
-        >
-          {action.label}
-          <ArrowUpRightIcon aria-hidden="true" data-icon="inline-end" />
-        </OutsideLink>
+        <ProductLink action={action} className={className} onClick={slots.onProductOpen} />
       )}
       {ring && (
         <MainActionInBar>
