@@ -56,7 +56,7 @@ struct LanguageCover: View {
           } label: {
             Text(
               "Review words", tableName: "Study",
-              comment: "[button] Goes over the words of a language that come back today.")
+              comment: "On a button. Goes over the words of a language that come back today.")
           }
           .buttonStyle(.outline)
           .onCover()
@@ -81,7 +81,7 @@ struct LanguageCover: View {
         Text(
           "Practice again", tableName: "Study",
           comment:
-            "[button] Opens a lesson of a language once more, while the next one isn't written."
+            "On a button. Opens a lesson of a language once more, while the next one isn't written."
         )
       } else {
         StartLabel()
@@ -108,12 +108,12 @@ struct LanguageCover: View {
       if asksFirst {
         Text(
           "Find where to start", tableName: "Study",
-          comment: "[button] A short check of how much of a language a student knows already.")
+          comment: "On a button. A short check of how much of a language a student knows already.")
       } else {
         Text(
           "I know some \(Locale.appLanguage.languageName(seen.targetLanguage))", tableName: "Study",
           comment:
-            "[button] A student says they know some of a language, and takes a short check. %@ is the language."
+            "On a button. A student says they know some of a language, and takes a short check. %@ is the language."
         )
       }
     }
@@ -169,7 +169,10 @@ private struct WeekRing: View {
           Image(systemName: "checkmark")
             .fontWeight(.semibold)
             .foregroundStyle(.success)
-            .accessibilityLabel(Text("Done", tableName: "Look"))
+            .accessibilityLabel(
+              Text(
+                "Done", tableName: "Look",
+                comment: "[completion-status] Said after the name of what's finished."))
         } else {
           Text(
             "\(week.minutes) of \(week.target) min", tableName: "Study",

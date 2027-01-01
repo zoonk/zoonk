@@ -32,8 +32,6 @@ struct FamilyToday: Equatable {
       .sorted { $0.key < $1.key }
       .map { $0.value.sorted { $0.startsAt < $1.startsAt } }
   }
-
-  var asksNothing: Bool { questions.isEmpty && meetings.isEmpty }
 }
 
 extension DataDomain {

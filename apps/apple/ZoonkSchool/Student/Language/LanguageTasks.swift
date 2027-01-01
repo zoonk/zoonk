@@ -65,7 +65,8 @@ private struct LanguageWords: View {
       answered.map {
         $0.meaning == $0.result.correct
           ? String(
-            localized: "Right", table: "Study", comment: "To a student whose answer was right.")
+            localized: "Right", table: "Study",
+            comment: "[answer-status] A question answered right.")
           : $0.result.correct ?? ""
       }
     )
@@ -175,7 +176,7 @@ private struct LanguageCheck: View {
         Button {
           send(.init(questionId: question.id))
         } label: {
-          Text("I don’t know", tableName: "Study", comment: "[button] An answer to a question.")
+          Text("I don’t know", tableName: "Study", comment: "On a button. An answer to a question.")
         }
         .buttonStyle(.outline)
         .disabled(change.running != nil)
@@ -184,7 +185,8 @@ private struct LanguageCheck: View {
           BusyButton(isBusy: change.running != nil) {
             send(.init(answerIndices: picked.sorted(), questionId: question.id))
           } label: {
-            Text("Next", tableName: "Study", comment: "[button] Goes to the next question.")
+            Text(
+              "Next", tableName: "Study", comment: "[navigation-action] Goes to the next question.")
           }
           .buttonStyle(.mainAction)
           .disabled(picked.isEmpty)
