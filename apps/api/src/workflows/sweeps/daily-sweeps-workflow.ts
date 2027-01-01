@@ -44,6 +44,7 @@ import { startOwedPageRemovals } from "../people/page-removal-workflow";
 import { writeOwedGoalConnections } from "../plans/goal-connections-workflow";
 import { updateCoursesBehind } from "../products/product-releases";
 import { flaggedContentWorkflow } from "../review-flags/flagged-content-workflow";
+import { checkGooglePlayRenewals } from "../subscriptions/check-google-play-renewals";
 import { countAbandonedSpokenTakes, deleteExpiredSpokenTakes, deleteGuests } from "./batch-sweeps";
 import { startExamNoticeRepairs } from "./exam-notice-repairs";
 import { startOwedExamWords } from "./exam-wording-sweep-workflow";
@@ -230,6 +231,7 @@ function sweep() {
     flagged: rewriteFlaggedContent(),
     followUps: startOldFollowUps(),
     goalConnections: writeOwedGoalConnections(),
+    googlePlayRenewals: checkGooglePlayRenewals(),
     guests: deleteGuests(),
     instrumentCourses: updateInstrumentCoursesStep(),
     items: recalibrateItemDifficultiesStep(),

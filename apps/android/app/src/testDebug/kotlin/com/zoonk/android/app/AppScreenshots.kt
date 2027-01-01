@@ -127,6 +127,9 @@ class AppScreenshots(
         if ('=' in tap) {
             val (label, words) = tap.split('=', limit = 2)
             find(hasSetTextAction() and says(label), label).performTextInput(words)
+            // What waits for a pause in typing, such as a search, waits on Compose's clock, which stands still.
+            compose.waitForIdle()
+            compose.mainClock.advanceTimeBy(TYPING_PAUSE.inWholeMilliseconds)
         } else {
             find(hasClickAction() and says(tap), tap).tapForRender()
         }
@@ -218,6 +221,7 @@ class AppScreenshots(
 
     companion object {
         private val TURN = 50.milliseconds
+        private val TYPING_PAUSE = 1.seconds
         private val STILL_FOR = 1.seconds
         private val LOADED_WITHIN = 20.seconds
         private val SETTLED_WITHIN = 45.seconds
