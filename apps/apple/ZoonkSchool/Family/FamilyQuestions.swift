@@ -12,7 +12,7 @@ final class FamilyAnswers {
 
   var questions: [FamilyQuestion] { queue.questions }
 
-  func take(_ asked: [FamilyQuestion]) { queue.take(asked) }
+  func take(_ day: FamilyToday) { queue.take(day.asked, talks: day.together.count) }
 
   fileprivate func answer(_ question: FamilyQuestion, _ choice: String?) {
     queue.answer(question.deliveryId, choice)
@@ -37,8 +37,10 @@ final class FamilyAnswers {
 extension View {
   /// The page keeps `answers` and ends them with its visit.
   func asksFamily(_ answers: FamilyAnswers, _ family: Resource<FamilyToday>) -> some View {
-    onChange(of: family.value?.asked, initial: true) { _, asked in answers.take(asked ?? []) }
-      .onVisitEnd { answers.leave() }
+    onChange(of: family.value, initial: true) { _, day in
+      if let day { answers.take(day) }
+    }
+    .onVisitEnd { answers.leave() }
   }
 }
 

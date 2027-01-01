@@ -13,7 +13,6 @@ public struct AskedQueue<Question> {
   public private(set) var index = 0
   /// Answered here, also while they pick another answer.
   private var kept: Set<String> = []
-  private var hasTaken = false
 
   /// `id` is the question's message.
   public init(
@@ -23,21 +22,24 @@ public struct AskedQueue<Question> {
     self.isMissing = isMissing
   }
 
-  public mutating func take(_ asked: [Question]) {
+  /// `talks` is how many there are to book.
+  public mutating func take(_ asked: [Question], talks: Int) {
     let known = Set(questions.map(id))
     let now = Set(asked.map(id))
     let shown = questions.indices.contains(index) ? id(questions[index]) : nil
-    let past = hasTaken ? index - questions.count : nil
+    // They went on to a talk, which comes after every question.
+    let talk = index > 0 && index >= questions.count ? index - questions.count : nil
     questions =
       asked + questions.filter { kept.contains(id($0)) && !now.contains(id($0)) }
-    hasTaken = true
 
     if let first = asked.first, isMissing(first), !known.contains(id(first)) {
       index = 0
     } else if let shown {
       index = questions.firstIndex { id($0) == shown } ?? min(index, questions.count)
-    } else if let past {
-      index = questions.count + max(0, past)
+    } else if let talk, talk < talks {
+      index = questions.count + talk
+    } else {
+      index = 0
     }
   }
 
@@ -53,7 +55,7 @@ public struct AskedQueue<Question> {
 
   public mutating func leave() {
     questions = questions.filter { !kept.contains(id($0)) }
-    (said, kept, hasTaken) = ([:], [], false)
+    (said, kept) = ([:], [])
     index = 0
   }
 }
