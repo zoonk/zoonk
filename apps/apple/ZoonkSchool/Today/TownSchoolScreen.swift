@@ -60,7 +60,9 @@ private struct TownSchoolParts: View {
           Text("Classes", tableName: "Today", comment: "The groups of students a school teaches.")
         ) {
           if let here = school.here?.value1 {
-            Text(verbatim: here.hereWords)
+            Text(
+              verbatim: hereWords(
+                here.here, of: here.of, isAll: school.classes.allSatisfy { $0.here != nil }))
           } else if isLate {
             Text(
               "No attendance yet", tableName: "Today",

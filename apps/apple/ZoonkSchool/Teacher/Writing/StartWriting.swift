@@ -73,7 +73,7 @@ private struct WhoIsItForScreen: View {
   let schoolID: String
 
   private let title = LocalizedStringResource(
-    "Who is it for?", table: "Teacher", comment: "The first thing a new message to families asks.")
+    "Which families?", table: "Teacher", comment: "The first thing a new message to families asks.")
 
   private struct Found: Identifiable {
     let classID: String

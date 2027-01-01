@@ -176,7 +176,9 @@ struct ClassCircles: View {
         verbatim: PlanDate.format(date, .row, today: day.today, weekday: true)
           .labelCased(.appLanguage))
     } else if let came = day.came {
-      Text("\(came.here) of \(came.of) here", tableName: "Look")
+      Text(
+        verbatim: hereWords(
+          came.here, of: came.of, isAll: day.classes.allSatisfy { $0.came != nil }))
     }
   }
 

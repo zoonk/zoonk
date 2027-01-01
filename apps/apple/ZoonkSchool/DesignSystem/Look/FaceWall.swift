@@ -1,36 +1,7 @@
 import SwiftUI
 
-/// What a face's tile says around it: what everybody with them must know, one quiet line for a grown-up
-/// and their number in the class.
-struct TileNotes {
-  var alerts: [String] = []
-  var line: String?
-  var number: Int?
-}
-
-/// A class as tiles that open each student.
-struct StudentTiles: View {
-  struct Student: Identifiable {
-    let id: String
-    let name: ShownName
-    var notes = TileNotes()
-    let open: () -> Void
-  }
-
-  let students: [Student]
-
-  private let width = FaceWidth()
-
-  var body: some View {
-    FaceGrid(faceWidth: width.value) {
-      ForEach(students) { student in
-        FaceTile(id: student.id, name: student.name, notes: student.notes, action: student.open)
-      }
-    }
-  }
-}
-
-/// Everybody with one thing, each as a face: a ring or a check is theirs, a dot waits for you.
+/// People as bare faces, which open them, where a card with a face (`FaceTile`) is to pick. A ring or a
+/// check is theirs, and a dot waits for you.
 struct FaceWall: View {
   struct Person: Identifiable {
     let id: String
@@ -40,6 +11,7 @@ struct FaceWall: View {
     var hasDot = false
     /// One small thing under the name, such as a day.
     var detail: String?
+    var notes = TileNotes()
     /// What its marks say, for VoiceOver.
     var said: String?
     var open: (() -> Void)?
@@ -68,7 +40,8 @@ struct FaceWall: View {
   }
 
   private func words(_ person: Person) -> String {
-    [person.name.full, person.said, person.detail].compactMap(\.self).joined(separator: ", ")
+    ([person.notes.number?.formatted(), person.name.full, person.said, person.detail]
+      .compactMap(\.self) + person.notes.alerts).joined(separator: ", ")
   }
 
   private func face(_ person: Person) -> some View {
@@ -84,11 +57,19 @@ struct FaceWall: View {
         if let detail = person.detail {
           Text(verbatim: detail).typeStyle(.data).foregroundStyle(.mutedForeground)
         }
+        // The student's own page has all of it.
+        if !person.notes.alerts.isEmpty {
+          AlertWords(words: person.notes.alerts.formatted(.list(type: .and).locale(.appLanguage)))
+            .lineLimit(2)
+        }
       }
       .multilineTextAlignment(.center)
     }
     .padding(.vertical, 8)
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    .overlay(alignment: .topLeading) {
+      if let number = person.notes.number { TileNumber(number: number) }
+    }
     .contentShape(.rect)
   }
 }

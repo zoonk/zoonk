@@ -251,21 +251,19 @@ struct CountButton: View {
   let action: () -> Void
 
   var body: some View {
-    if let count {
-      Button(action: action) { Text(count, format: .number) }
-        .buttonStyle(.mainAction)
-        .accessibilityLabel(label)
-        .accessibilityValue(Text(count, format: .number))
-    } else {
-      Button(action: action) {
-        Label {
-          label
-        } icon: {
-          Image(systemName: "hand.raised")
-        }
-        .labelStyle(.iconOnly)
+    let hands = Button(action: action) {
+      HStack(spacing: 6) {
+        Image(systemName: "hand.raised")
+        Text(count ?? 0, format: .number).monospacedDigit()
       }
-      .buttonStyle(.outline.icon)
+    }
+    .accessibilityLabel(label)
+    .accessibilityValue(Text(count ?? 0, format: .number))
+
+    if count == nil {
+      hands.buttonStyle(.outline)
+    } else {
+      hands.buttonStyle(.mainAction)
     }
   }
 }

@@ -51,14 +51,14 @@ private struct SeenStudents: View {
       } else {
         if let failed { Section { PartNotRead(read: failed.read).listBlock() } }
         if !groups.isEmpty { Section { StuckCover(seen: seen, groups: groups).listBlock() } }
-        Section { StudentTiles(students: seen.students.map(tile)).listBlock() }
+        Section { FaceWall(people: seen.students.map(face)).listBlock() }
       }
     }
     .loads(learned.map(\.read), refreshable: false)
   }
 
-  private func tile(_ student: SeenClass.StudentsPayloadPayload) -> StudentTiles.Student {
-    StudentTiles.Student(
+  private func face(_ student: SeenClass.StudentsPayloadPayload) -> FaceWall.Person {
+    FaceWall.Person(
       id: student.personId, name: ShownName(student.name),
       notes: TileNotes(alerts: student.alerts, number: isNumbered ? student.number : nil)
     ) { router.open(StudentPage(personID: student.personId, name: student.name.full)) }

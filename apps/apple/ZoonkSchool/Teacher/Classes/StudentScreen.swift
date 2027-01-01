@@ -82,7 +82,9 @@ private struct StudentDoors: View {
     let seen = schoolClass.flatMap { one in
       school?.areas["work"] == nil ? nil : store.classes[one.id]
     }
-    let reads: [(any CachedResource)?] = [days, knows, seen]
+    let isUnreached = student.hears?.isEmpty == true
+    let family = isUnreached && may.seeFamily ? store.families[page.personID] : nil
+    let reads: [(any CachedResource)?] = [days, knows, seen, family]
 
     ZoonkList {
       Section {
@@ -99,8 +101,8 @@ private struct StudentDoors: View {
         }
       }
 
-      if student.hears?.isEmpty == true {
-        Section { nobodyHears.listBlock() }
+      if isUnreached {
+        Section { nobodyHears(family).listBlock() }
       } else if let schoolClass, seen?.value?.may.giveWork == true,
         let subject = knows?.value?.subjects.first(where: { !$0.toLearn.isEmpty }),
         let skill = subject.toLearn.first
@@ -155,29 +157,39 @@ private struct StudentDoors: View {
     return count > 0 ? count.formatted() : nil
   }
 
-  private var nobodyHears: some View {
+  /// The school can't reach home. With somebody on file it's for them to get messages, and nobody is
+  /// added twice.
+  @ViewBuilder private func nobodyHears(_ family: Resource<StudentFamily>?) -> some View {
     let canAdd = school?.areas["contacts"] == .change
+    let hasAdult = family?.value?.isEmpty == false
 
-    return SchoolShelf {
-      SchoolCover(
-        .kind(.message),
-        title: String(
-          localized: "Nobody at home gets messages", table: "Teacher",
-          comment:
-            "Nobody in a student's family has a phone or an email the school can use."),
-        line: canAdd
-          ? nil
-          : String(
-            localized: "Ask the office to add an adult", table: "Teacher",
-            comment: "To a teacher, when nobody in a student's family gets messages."),
-        ground: .needed
-      ) {
-        if canAdd {
-          WebPageButton(
-            words: Text("Add an adult", tableName: "Teacher"),
-            page: WebAddress.school("people/\(page.personID)/family", query: ["ask": "add"])
-          )
-          .buttonStyle(.mainAction)
+    if let family, family.value == nil, !family.lastReadFailed {
+      ProgressView().frame(maxWidth: .infinity, minHeight: 200)
+    } else {
+      SchoolShelf {
+        SchoolCover(
+          .kind(hasAdult ? .message : .home),
+          title: hasAdult
+            ? String(
+              localized: "Nobody at home gets messages", table: "Teacher",
+              comment:
+                "Nobody in a student's family has a phone or an email the school can use.")
+            : NoAdult.title,
+          line: canAdd || hasAdult ? nil : NoAdult.line, ground: .needed
+        ) {
+          if canAdd {
+            WebPageButton(
+              words: hasAdult
+                ? Text(
+                  "Choose who gets them", tableName: "Teacher",
+                  comment:
+                    "[button] Under “Nobody at home gets messages”: opens the student's family.")
+                : Text("Add an adult", tableName: "Teacher"),
+              page: WebAddress.school(
+                "people/\(page.personID)/family", query: hasAdult ? [:] : ["ask": "add"])
+            )
+            .buttonStyle(.mainAction)
+          }
         }
       }
     }
@@ -546,6 +558,21 @@ private struct Notes: View {
   }
 }
 
+/// The school knows no adult of a student.
+private enum NoAdult {
+  static var title: String {
+    String(
+      localized: "No adult yet", table: "Teacher",
+      comment: "Students the school has no parent or other adult for.")
+  }
+
+  static var line: String {
+    String(
+      localized: "Ask the office to add an adult", table: "Teacher",
+      comment: "To a teacher, when nobody in a student's family gets messages.")
+  }
+}
+
 /// Who takes care of them, and who may pick them up. Somebody whoever is reading wrote with opens what
 /// they said.
 private struct Family: View {
@@ -569,15 +596,7 @@ private struct Family: View {
 
       if family.isEmpty {
         SchoolShelf {
-          SchoolCover(
-            .kind(.home),
-            title: String(
-              localized: "No adult yet", table: "Teacher",
-              comment: "Students the school has no parent or other adult for."),
-            line: String(
-              localized: "Ask the office to add an adult", table: "Teacher",
-              comment: "To a teacher, when nobody in a student's family gets messages."),
-            ground: .needed)
+          SchoolCover(.kind(.home), title: NoAdult.title, line: NoAdult.line, ground: .needed)
         }
         .listBlock()
       } else {

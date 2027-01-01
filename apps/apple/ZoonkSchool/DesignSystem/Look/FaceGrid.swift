@@ -53,6 +53,38 @@ struct FaceGrid: Layout {
   }
 }
 
+/// What a face's tile says around it: what everybody with them must know, one quiet line for a grown-up
+/// and their number in the class.
+struct TileNotes {
+  var alerts: [String] = []
+  var line: String?
+  var number: Int?
+}
+
+/// A health alert, as its mark and words.
+struct AlertWords: View {
+  let words: String
+
+  var body: some View {
+    Text("\(Image(systemName: "exclamationmark.triangle")) \(Text(verbatim: words))")
+      .typeStyle(.small.weight(.medium))
+      .foregroundStyle(.warningText)
+  }
+}
+
+/// Their number in the class, in a face's corner.
+struct TileNumber: View {
+  let number: Int
+  var color = Color.mutedForeground
+
+  var body: some View {
+    Text(number, format: .number)
+      .typeStyle(.small.monospaced())
+      .foregroundStyle(color)
+      .padding(6)
+  }
+}
+
 /// One student to tap. `note` says to VoiceOver what `mark` and the warning draw in the corners.
 struct FaceTile: View {
   enum Tone {
@@ -86,9 +118,7 @@ struct FaceTile: View {
             .lineLimit(2)
         }
         ForEach(notes.alerts, id: \.self) { alert in
-          Text("\(Image(systemName: "exclamationmark.triangle")) \(Text(verbatim: alert))")
-            .typeStyle(.small.weight(.medium))
-            .foregroundStyle(.warningText)
+          AlertWords(words: alert)
             // A filled tile is as light or dark as the other mode's page.
             .environment(
               \.colorScheme, tone == .solid ? (colorScheme == .dark ? .light : .dark) : colorScheme)
@@ -108,10 +138,7 @@ struct FaceTile: View {
       }
       .overlay(alignment: .topLeading) {
         if let number = notes.number {
-          Text(number, format: .number)
-            .typeStyle(.small.monospaced())
-            .foregroundStyle(tone == .solid ? foreground : .mutedForeground)
-            .padding(6)
+          TileNumber(number: number, color: tone == .solid ? foreground : .mutedForeground)
         }
       }
     }

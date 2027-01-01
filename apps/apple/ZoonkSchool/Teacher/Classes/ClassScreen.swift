@@ -59,7 +59,8 @@ private struct ClassMenu: ViewModifier {
     let hasColleagues = seen?.taught.contains { !$0.isMine && $0.teachers != nil } == true
     let seesTeachers = may?.changeClass == false && hasColleagues
     let isShown =
-      [may?.seeAttendance, may?.writeFamilies, may?.seeKeys, may?.changeClass].contains(true)
+      [may?.seeAttendance, may?.writeFamilies, may?.seeKeys, may?.seePapers, may?.changeClass]
+      .contains(true)
       || seesTeachers || (!teaches && (gives || may?.askRoom == true))
 
     content.taskOptions(isShown: isShown, label: Text("Screen options", tableName: "Player")) {
@@ -106,6 +107,13 @@ private struct ClassMenu: ViewModifier {
         if seen.may.seeKeys {
           WebPageButton(
             words: Text("How students log in", tableName: "Teacher"), page: seen.address("keys"))
+        }
+        if teaches, seen.may.seePapers, !seen.students.isEmpty {
+          WebPageButton(
+            words: Text(
+              "Print papers", tableName: "Teacher",
+              comment: "[button] Opens what a class has to print, such as its report cards."),
+            page: seen.address("papers"))
         }
         if seesTeachers {
           Button {
@@ -339,7 +347,8 @@ private struct SeenClassPage: View {
           kind: .grades, isOnWeb: true
         ) { openURL(seen.address("grades", query: of.map { ["subject": $0.id] } ?? [:])) }
       }
-      if seen.may.seePapers, hasStudents {
+      // Printing is what the office does there. Its teacher has it in the "…" menu.
+      if !teaches, seen.may.seePapers, hasStudents {
         Door(
           String(localized: "Papers", table: "Teacher", comment: "What's printed about a class."),
           kind: .papers, isOnWeb: true

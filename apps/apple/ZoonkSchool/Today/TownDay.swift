@@ -175,7 +175,7 @@ private struct TownSchoolCards: View {
           .accessibilityElement(children: .ignore)
           .accessibilityLabel(Text(verbatim: school.name))
           .accessibilityValue(
-            here.map { Text(verbatim: $0.hereWords) }
+            school.hereWords.map { Text(verbatim: $0) }
               ?? Text(
                 "No attendance yet", tableName: "Today",
                 comment: "Classes whose attendance nobody took yet.")
@@ -198,9 +198,9 @@ private struct TownSchoolCards: View {
         Spacer(minLength: 8)
         if !said.isEmpty {
           Text(
-            verbatim: StudentsHere(
-              here: said.reduce(0) { $0 + $1.here }, of: said.reduce(0) { $0 + $1.of }
-            ).hereWords
+            verbatim: hereWords(
+              said.reduce(0) { $0 + $1.here }, of: said.reduce(0) { $0 + $1.of },
+              isAll: schools.allSatisfy { $0.start != .ready || $0.isCounted })
           )
           .typeStyle(.body)
           .foregroundStyle(.mutedForeground)
@@ -373,14 +373,31 @@ extension TownSchool {
   }
 }
 
-extension StudentsHere {
-  /// "61 of 64 here".
-  var hereWords: String {
-    String(
+/// "61 of 64 here", and "so far" while some class hasn't taken its attendance.
+func hereWords(_ here: Int, of: Int, isAll: Bool) -> String {
+  isAll
+    ? String(
       localized: "\(here) of \(of) here", table: "Look",
       comment: "[button] How many students are here, of how many in the class. Opens attendance.")
+    : String(
+      localized: "\(here) of \(of) here so far", table: "Look",
+      comment:
+        "How many students are at school today, of those counted, while some classes took no attendance yet."
+    )
+}
+
+extension TownSchool {
+  /// Every one of its students was counted.
+  fileprivate var isCounted: Bool {
+    here.map { one in students.map { one.value1.of >= $0 } ?? true } ?? false
   }
 
+  fileprivate var hereWords: String? {
+    here.map { ZoonkSchool.hereWords($0.value1.here, of: $0.value1.of, isAll: isCounted) }
+  }
+}
+
+extension StudentsHere {
   /// "61 of 64".
   var words: String {
     String(

@@ -98,11 +98,24 @@ struct LanguageWeekSection: View {
       comment: "How long each student practices a language each week.")
     let isAhead = asked > 0 && report.starts > week.from && week.progress.of == 0
 
+    let progress = week.progress
+
     return SchoolCover(
-      .faces(
-        week.students.prefix(3).map { FacePerson(id: $0.personId, initials: $0.name.initials) }),
-      title: week.didIt
-        ?? (asked > 0 ? weekly : String(localized: "No weekly goal", table: "Teacher")),
+      .drawing { side in
+        AnyView(
+          ZStack {
+            ShareRing(
+              share: progress.of > 0 ? Double(progress.done) / Double(progress.of) : 0, size: side,
+              weight: 0.07)
+            ArtView(art: .kind(.minutes), side: side * 0.6)
+          })
+      },
+      title: progress.of > 0
+        ? String(
+          localized: "\(progress.done) of \(progress.of) did their minutes", table: "Teacher",
+          comment:
+            "How many students, of how many in the class, did what they were asked this week.")
+        : asked > 0 ? weekly : String(localized: "No weekly goal", table: "Teacher"),
       line: isAhead
         ? LanguageStarts.words(report, week) : String(localized: "This week", table: "Teacher"),
       ground: .language
