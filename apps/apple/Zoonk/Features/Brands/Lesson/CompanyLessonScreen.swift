@@ -224,17 +224,17 @@ private struct CompanyLessonPlayer: View {
     if !play.isAtEnd {
       goOn
     } else if let action = play.closingAction, !leadsOn {
-      next.buttonStyle(.outline)
+      next(isMain: false).buttonStyle(.outline)
       ProductActionButton(action: action, pressed: play.openedProduct)
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
         .barMainAction()
     } else {
       if let action = play.closingAction {
-        ProductActionButton(action: action, pressed: play.openedProduct)
+        ProductActionButton(action: action, isMain: false, pressed: play.openedProduct)
           .buttonStyle(.outline)
       }
-      next
+      next(isMain: true)
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
         .barMainAction()
@@ -282,28 +282,32 @@ private struct CompanyLessonPlayer: View {
     if case .explanation(let content) = play.step?.content { content.ring != nil } else { false }
   }
 
-  @ViewBuilder private var next: some View {
-    if let next = lesson.next {
-      Button {
+  private func next(isMain: Bool) -> some View {
+    Button {
+      if let next = lesson.next {
         play.leave()
         openNext(next.at)
-      } label: {
-        Text(
-          "Next: \(next.title)", tableName: "Brands",
-          comment:
-            "The button at the end of a company's lesson, which opens the one after it. The value is that lesson's title."
-        )
-      }
-    } else {
-      Button {
+      } else {
         router.open(.brand(slug: lesson.brand.slug))
-      } label: {
-        Text(
-          "More from \(lesson.brand.name)", tableName: "Brands",
-          comment:
-            "The second button at the end of a company's last lesson, which goes back to its page. The value is its name."
-        )
       }
+    } label: {
+      if isMain { TaskActionLabel(nextWords) } else { nextWords }
+    }
+  }
+
+  private var nextWords: Text {
+    if let next = lesson.next {
+      Text(
+        "Next: \(next.title)", tableName: "Brands",
+        comment:
+          "The button at the end of a company's lesson, which opens the one after it. The value is that lesson's title."
+      )
+    } else {
+      Text(
+        "More from \(lesson.brand.name)", tableName: "Brands",
+        comment:
+          "The second button at the end of a company's last lesson, which goes back to its page. The value is its name."
+      )
     }
   }
 
