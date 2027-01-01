@@ -20,6 +20,8 @@ const {
   minGroups,
   minScreens,
   optionWords,
+  tableColumns,
+  tableRows,
   title,
   why,
 } = PAGE_LESSON_LIMITS;
@@ -31,7 +33,7 @@ const CAPTURE = `## Take the pictures yourself, in the real product
 - **One story:** the same person, the same example, from the first picture to the last.
 - **The same size every time.** For a website or an app: a phone-sized window, 390 wide and about 700 tall, at 3x (in Playwright: viewport 390 x 700, deviceScaleFactor 3). If a screen has an empty middle, make the window shorter, so its words stay large.
 - **A thing you can touch:** a photo from where your eyes are, in good light, close enough to see the part and the hand on it. For a movement, a silent clip of up to 10 seconds.
-- **Never draw, mock up or retouch a picture.** If you can't open the product, ask the person for the pictures and say what each has to show.
+- **Never draw, mock up or retouch a picture.** If you can't open the product, ask the person for the pictures and say what each has to show. For a step nobody can take one of, send place instead, below.
 
 Attach each one and keep the id that answers:
 - With a terminal: \`npx zoonk brand upload shot.png\`. A clip needs one of its frames: \`npx zoonk brand upload fold.mp4 --still fold.png\`.
@@ -58,6 +60,7 @@ Each is { "kind": "explanation", attachment: { id, alt }, content: { text, frame
 - alt: what the picture shows, for someone who can't see it.
 - frame: the part of the picture to show: { x, y, width, height }, as shares of the whole picture from its top left corner. Keep only what the line is about, and cut out empty space, the product's own top bar and its main button at the bottom, unless the step is about them: on a phone that button sits right over the lesson's own, and people press the wrong one. What you leave out is cut off for good, so nobody can find it. Each picture gets its own: a list with two rows needs less than one with six. A clip has no frame: crop the file before you send it.
 - ring: the same four numbers, around **the one thing to press**. Take the element's own box with 8 pixels of room on every side, so the ring goes around it and never over it, divided by the window's width and height, **after the screen has stopped moving, right before you save the picture**. Then draw the ring on your picture and look: one that sits beside the button sends people to the wrong place, and check_changes can't see it. The next picture has to be what that press opened. Never ring something nobody presses: bold is enough.
+- place, for a step nobody can take a picture of, in place of attachment: { kind, label, path, value }. We draw the one thing people look for there from its own names, as the product writes them. kind is press (a button), turnOn (a setting), choose (an option of one), type (something in a field), open (a page, a menu, a file or an address), keys or see (words that come up). label is its name. value is what they choose or type, only for those two. path is where it is, from the outside in: ["Settings", "Billing"]. A real picture is always better.
 - The first screen shows the finished result.
 - The last screen shows the product too.
 
@@ -142,7 +145,7 @@ For someone who uses the product by writing code. It's a how-to: its title is wh
 Each is { "kind": "explanation", content: { text } }. text is Markdown, with these in this order and nothing else:
 
 1. One line on what to notice, up to ${String(line)} characters. **Bold** the word that matters.
-2. The code, one block after another. A file: a fence with its language, title="src/send.ts" and the lines that matter, {5-8}, up to ${String(codeLines)} lines. For a part of it, put … on a line of its own where you left something out. A command: a bash fence, as someone types it, without the $, and what it prints in a text fence right under it.
+2. The code, one block after another. A file: a fence with its language, title="src/send.ts" and the lines that matter, {5-8}, up to ${String(codeLines)} lines. For a part of it, put … on a line of its own where you left something out. A command: a bash fence, as someone types it, without the $, and what it prints in a text fence right under it. Words to paste, such as a prompt: a fence with no language. Something to look up or compare: a table of up to ${String(tableColumns)} columns and ${String(tableRows)} rows.
 3. Where it can go wrong, a table: | It says | Do this |, up to ${String(fixes)} rows.
 4. One line on why it's so, up to ${String(why)} characters, only when nobody would guess.
 

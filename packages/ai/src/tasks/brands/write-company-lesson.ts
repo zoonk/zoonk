@@ -31,11 +31,20 @@ const codeSchema = z.object({
 const pictureSchema = z.object({
   line: z.string(),
   link: linkSchema,
-  picture: z.int().nullable(),
+  picture: z.int(),
   press: areaSchema.nullable(),
-  shot: z.string(),
   shows: z.string(),
   type: z.literal("picture"),
+});
+
+const placeSchema = z.object({
+  kind: z.enum(["choose", "keys", "open", "press", "run", "see", "turnOn", "type"]),
+  label: z.string(),
+  line: z.string(),
+  link: linkSchema,
+  path: z.array(z.string()),
+  type: z.literal("place"),
+  value: z.string(),
 });
 
 const guessSchema = z.object({
@@ -51,7 +60,7 @@ const schema = z.object({
     z.object({ code: z.int(), why: z.enum(["aside", "optional", "otherWay", "versionControl"]) }),
   ),
   needs: z.string(),
-  screens: z.array(z.union([codeSchema, pictureSchema, guessSchema])),
+  screens: z.array(z.union([codeSchema, pictureSchema, placeSchema, guessSchema])),
   title: z.string(),
 });
 
@@ -101,8 +110,16 @@ function tidyScreen(screen: CompanyLessonScreen): CompanyLessonScreen {
         line: tidyLine(screen.line),
         link: tidyLink(screen.link),
         press: tidyPress(screen.press),
-        shot: tidyLine(screen.shot),
         shows: tidyHeading(screen.shows),
+      };
+    case "place":
+      return {
+        ...screen,
+        label: screen.label.trim(),
+        line: tidyLine(screen.line),
+        link: tidyLink(screen.link),
+        path: screen.path.map((name) => name.trim()).filter(Boolean),
+        value: screen.value.trim(),
       };
     case "guess":
       return {

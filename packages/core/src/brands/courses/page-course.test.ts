@@ -85,7 +85,7 @@ async function write(
       link: null,
       pictureId,
       ring: null,
-      shot: "",
+      place: null,
       text: says,
       type: "picture" as const,
     })),

@@ -16,6 +16,7 @@ import { LessonStepPicture, useHasStepPicture } from "../_components/lesson-pict
 import { LessonStepHeading, useTermHighlighter } from "../_components/lesson-step-text";
 import { CornerIcon, MarkedText, hasExampleFrame } from "../_components/marked-text";
 import { getShownSize } from "../_components/product-picture";
+import { ProductPlace } from "../_components/product-place";
 import { WaysCompared } from "../_components/ways-compared";
 import { ProductAction } from "../controls/product-action";
 import { DrawnExplanationView } from "../drawn/drawn-explanation";
@@ -105,7 +106,8 @@ function isWidePicture({ content, image }: StepOf<"explanation">): boolean {
 function useBeside(step: StepOf<"explanation">) {
   const { isPageLesson } = useLessonPlayerConfig();
   const split = isPageLesson ? splitAtFigures(step.content.text) : null;
-  return { isBeside: split !== null || (isPageLesson && isWidePicture(step)), split };
+  const isWide = Boolean(step.content.place) || isWidePicture(step);
+  return { isBeside: split !== null || (isPageLesson && isWide), split };
 }
 
 function WrittenExplanation({ step }: { step: StepOf<"explanation"> }) {
@@ -126,7 +128,9 @@ function WrittenExplanation({ step }: { step: StepOf<"explanation"> }) {
       data-beside={isBeside || undefined}
     >
       <QuestionPages
-        fillsPage={hasPicture || [applied, content.visual, explored, split].some(Boolean)}
+        fillsPage={
+          hasPicture || [applied, content.place, content.visual, explored, split].some(Boolean)
+        }
         support={
           <div className="flow-root w-full" data-slot="lesson-text">
             {cornerIcon && <CornerIcon className="-me-2 -mt-1 mb-2" icon={cornerIcon} />}
@@ -169,6 +173,11 @@ function WrittenExplanation({ step }: { step: StepOf<"explanation"> }) {
             </span>
             <ActivityExplore content={explored} labelId={ideaId} score={step.score} />
           </>
+        )}
+        {content.place && (
+          <div className={cn("order-first w-full", BESIDE_WORDS)}>
+            <ProductPlace canCopy place={content.place} />
+          </div>
         )}
         {content.compare && <WaysCompared compare={content.compare} />}
         <ProductAction step={step} />

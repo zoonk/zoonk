@@ -6,7 +6,6 @@ type OutlineLesson = {
   pageId: string;
   /** The headings of its part of the page. None when it has all of it. */
   parts: string[];
-  pictures: number;
   title: string;
 };
 
@@ -55,9 +54,9 @@ function toChapters(
 ): Outline["chapters"] {
   const grouped: { chapter: number; lessons: OutlineLesson[]; title: string }[] = [];
 
-  for (const { chapter, pageId, parts, pictures, title } of lessons) {
+  for (const { chapter, pageId, parts, title } of lessons) {
     const last = grouped.at(-1);
-    const lesson = { pageId, parts, pictures, title };
+    const lesson = { pageId, parts, title };
 
     if (last && chapter <= last.chapter) {
       last.lessons.push(lesson);
@@ -82,13 +81,12 @@ export function toOutline({
   suggested: SuggestedCourse;
 }): Outline {
   const placed = suggested.chapters.flatMap(({ lessons }, chapter) =>
-    lessons.map(({ from, page, pictures, title }): Placed => ({
+    lessons.map(({ from, page, title }): Placed => ({
       chapter,
       from: readPart(from, 0),
       page: page - 1,
       pageId: pages[page - 1]?.id ?? "",
       parts: [],
-      pictures,
       title,
     })),
   );
@@ -111,7 +109,6 @@ export function toOutline({
       page: index,
       pageId: page.id,
       parts: [],
-      pictures: 0,
       title: page.title,
     };
 

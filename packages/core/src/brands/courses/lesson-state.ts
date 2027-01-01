@@ -19,8 +19,6 @@ export type LessonState = {
   problem: LessonProblem | null;
   /** When its draft was last saved, so a press publishes the one its person saw. */
   savedAt: string | null;
-  /** How many pictures it still waits for, or will once it's written. Only the team can take them. */
-  shots: number;
   /** `draft` says something only the team reads, and `live` is what people open. */
   status: "draft" | "live" | "unwritten" | "writing";
   /** What its draft calls it, which isn't its name until it's published. Null without a draft. */

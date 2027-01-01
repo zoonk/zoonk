@@ -11,9 +11,9 @@ export type MaterialPage = {
 
 /**
  * `commands` is what someone types and `output` what comes back. `text` is in a block of its own and
- * neither, such as a drawing or a prompt to paste.
+ * neither, such as a drawing or a prompt to paste. A `table` has a row on each line, its names first.
  */
-export type BlockKind = "commands" | "file" | "output" | "text";
+export type BlockKind = "commands" | "file" | "output" | "table" | "text";
 
 export type MaterialBlock = {
   code: string;
@@ -26,6 +26,8 @@ export type MaterialBlock = {
   name: string;
   /** From 1, through all of a lesson's pages. */
   number: number;
+  /** A table's cells, row by row, its names first. */
+  rows?: string[][];
 };
 
 /** A page's text in turn: words as written, and blocks by their number. */

@@ -7,9 +7,10 @@ import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
 import { StillPicture } from "@zoonk/player/lesson/_components/still-picture";
+import { writePlace } from "@zoonk/player/lesson/_utils/product-place";
 import { cn } from "@zoonk/ui/lib/utils";
 import "./lesson-reading.css";
-import { listSorted } from "./lesson-words";
+import { readSort } from "./lesson-words";
 
 type Step = PlayableLibraryLesson["steps"][number];
 type StepOf<Kind extends Step["kind"]> = Extract<Step, { kind: Kind }>;
@@ -40,7 +41,7 @@ function Picture({
 }
 
 function Explanation({ step: { content, image } }: { step: StepOf<"explanation"> }) {
-  const { action, compare, frame, ring, text, title, visual } = content;
+  const { action, compare, frame, place, ring, text, title, visual } = content;
   const heading = title ?? ((visual ?? compare) ? text : null);
 
   return (
@@ -53,6 +54,7 @@ function Explanation({ step: { content, image } }: { step: StepOf<"explanation">
       <Picture frame={frame} image={image} ring={ring} />
       <LessonVisual isPlain visual={visual} />
       {heading !== text && <RichTextBlocks isPlain text={text} />}
+      {place && <p translate="no">{writePlace(place)}</p>}
       {compare && (
         <dl className="flex flex-col gap-3">
           {[...compare.others, compare.ours].map(({ goodFor, name, stopsAt }) => (
@@ -104,13 +106,15 @@ function Hook({ step: { content, image, optionPictures } }: { step: StepOf<"hook
 }
 
 function Sort({ step: { content } }: { step: StepOf<"activity"> }) {
+  const sort = readSort(content);
+
   return (
     <>
       <h2 className="text-section">
         <LessonRichText text={content.prompt} />
       </h2>
       <dl className="flex flex-col gap-3">
-        {listSorted(content)?.map(({ cases, id, label }) => (
+        {sort?.groups.map(({ cases, id, label }) => (
           <div key={id}>
             <dt className="font-medium">{label}</dt>
             {cases.map((item) => (
@@ -125,7 +129,7 @@ function Sort({ step: { content } }: { step: StepOf<"activity"> }) {
           </div>
         ))}
       </dl>
-      <RichTextBlocks isPlain text={content.check.explanation} />
+      {sort && <RichTextBlocks isPlain text={sort.reveal} />}
     </>
   );
 }

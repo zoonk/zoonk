@@ -1,11 +1,8 @@
 import { type LineRange, findCodeFences, isProgramOutput } from "@zoonk/utils/code-fence";
 import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
-import {
-  type MarkdownTable,
-  findMarkdownTables,
-  readMarkdownTable,
-} from "@zoonk/utils/markdown-table";
+import { type MarkdownTable, readMarkdownTables } from "@zoonk/utils/markdown-table";
 import { findLanguage } from "../../library/activities/programs/program-languages";
+import { PAGE_LESSON_LIMITS } from "../lessons/page-lesson-limits";
 import { type CodeBlock, type ScreenOf } from "./draft-contract";
 
 type CodeParts = Pick<ScreenOf<"code">, "blocks" | "fixes" | "text" | "why">;
@@ -49,26 +46,42 @@ function writeFile({ code, language, marked, name }: Extract<CodeBlock, { type: 
   return fence(info.filter(Boolean).join(" "), code);
 }
 
-function writeBlock(block: CodeBlock): string[] {
-  return block.type === "file"
-    ? [writeFile(block)]
-    : [
-        block.commands.trim() && fence(COMMANDS, block.commands),
-        block.output.trim() && fence(OUTPUT, block.output),
-      ].filter((part) => part !== "");
-}
-
 export const toLine = (text: string) => text.trim().replaceAll(/\s+/gu, " ");
 
 const toCell = (text: string) => toLine(text).replaceAll("|", String.raw`\|`);
 
-function writeFixes(fixes: CodeParts["fixes"], language: string): string {
-  const [says, fix] = FIX_WORDS[isValidLocale(language) ? language : "en"];
-
-  return [[says, fix], ["---", "---"], ...fixes.map((row) => [toCell(row.says), toCell(row.fix)])]
-    .map((cells) => `| ${cells.join(" | ")} |`)
+function writeTable(header: readonly string[], rows: readonly (readonly string[])[]): string {
+  return [header, header.map(() => "---"), ...rows]
+    .map((cells) => `| ${cells.map((cell) => toCell(cell)).join(" | ")} |`)
     .join("\n");
 }
+
+function writeBlock(block: CodeBlock): string[] {
+  switch (block.type) {
+    case "file":
+      return [writeFile(block)];
+    case "table":
+      return [
+        writeTable(
+          block.header,
+          block.rows.map(({ cells }) => cells),
+        ),
+      ];
+    case "terminal":
+      return [
+        block.commands.trim() && fence(COMMANDS, block.commands),
+        block.output.trim() && fence(OUTPUT, block.output),
+      ].filter((part) => part !== "");
+    default:
+      return block satisfies never;
+  }
+}
+
+const writeFixes = (fixes: CodeParts["fixes"], language: string) =>
+  writeTable(
+    FIX_WORDS[isValidLocale(language) ? language : "en"],
+    fixes.map(({ fix, says }) => [says, fix]),
+  );
 
 /** What to notice, the code or the terminal, what else may come out, and why: one text to play. */
 export function writeCodeText({ blocks, fixes, text, why }: CodeParts, language: string): string {
@@ -83,25 +96,53 @@ export function writeCodeText({ blocks, fixes, text, why }: CodeParts, language:
 }
 
 type Fence = ReturnType<typeof findCodeFences>[number];
+type Figure = { end: number; fence: Fence | null; start: number; table: MarkdownTable | null };
+
+/** Its code and its tables, in the order they come. */
+function listFigures(lines: readonly string[]): Figure[] {
+  return [
+    ...findCodeFences(lines).map((found) => ({ ...toSpan(found), fence: found, table: null })),
+    ...readMarkdownTables(lines).map((found) => ({
+      ...toSpan(found),
+      fence: null,
+      table: found.table,
+    })),
+  ].toSorted((one, other) => one.start - other.start);
+}
+
+const toSpan = ({ end, start }: { end: number; start: number }) => ({ end, start });
 
 const isTerminal = ({ language, title }: Fence) =>
   !title && findLanguage(language)?.name === "Bash";
 
-function readBlocks(fences: readonly Fence[]): CodeBlock[] {
-  const isNextTo = (index: number) => {
-    const above = fences[index - 1];
-    return above !== undefined && isTerminal(above);
-  };
+const toTable = ({ header, rows }: MarkdownTable, id: string): CodeBlock => ({
+  header,
+  id,
+  rows: rows.map((cells, index) => ({ cells, id: String(index) })),
+  type: "table",
+});
 
-  return fences.flatMap((block, index): CodeBlock[] => {
+function readBlocks(figures: readonly Figure[]): CodeBlock[] {
+  return figures.flatMap(({ fence: block, table }, index): CodeBlock[] => {
     const id = String(index);
+    const above = figures[index - 1]?.fence;
+    const under = figures[index + 1]?.fence;
+
+    if (table) {
+      return [toTable(table, id)];
+    }
+
+    if (!block) {
+      return [];
+    }
 
     if (isProgramOutput(block)) {
-      return isNextTo(index) ? [] : [{ commands: "", id, output: block.code, type: "terminal" }];
+      return above && isTerminal(above)
+        ? []
+        : [{ commands: "", id, output: block.code, type: "terminal" }];
     }
 
     if (isTerminal(block)) {
-      const under = fences[index + 1];
       const output = under && isProgramOutput(under) ? under.code : "";
       return [{ commands: block.code, id, output, type: "terminal" }];
     }
@@ -111,48 +152,60 @@ function readBlocks(fences: readonly Fence[]): CodeBlock[] {
   });
 }
 
-const readFixes = ({ rows }: MarkdownTable) =>
-  rows.map(([says = "", fix = ""], index) => ({ fix, id: String(index), says }));
+const FIX_HEADERS: ReadonlySet<string> = new Set(
+  Object.values(FIX_WORDS).map((words) => words.join("|")),
+);
 
-/** The same parts back. Null for a text with no code in it. */
-export function readCodeText(text: string): CodeParts | null {
-  const lines = text.split(/\r?\n/u);
-  const fences = findCodeFences(lines);
-  const [first] = fences;
-  const last = fences.at(-1);
+/** What may go wrong is the last table, under its own two words, after something that can. */
+function splitFixes(figures: readonly Figure[]): { fixes: Figure | null; shown: Figure[] } {
+  const last = figures.at(-1);
+  const isFixes = figures.length > 1 && FIX_HEADERS.has(last?.table?.header.join("|") ?? "");
 
-  if (!first || !last) {
-    return null;
-  }
-
-  const rest = lines.slice(last.end);
-  const at = rest.findIndex((_, index) => readMarkdownTable(rest, index) !== null);
-  const table = at === -1 ? null : readMarkdownTable(rest, at);
-
-  return {
-    blocks: readBlocks(fences),
-    fixes: table ? readFixes(table.table) : [],
-    text: lines.slice(0, first.start).join("\n").trim(),
-    why: [...rest.slice(0, Math.max(at, 0)), ...rest.slice(table?.end ?? 0)].join("\n").trim(),
-  };
+  return isFixes && last
+    ? { fixes: last, shown: figures.slice(0, -1) }
+    : { fixes: null, shown: [...figures] };
 }
 
-const FIX_CELLS = 2;
+const readFixes = (table: MarkdownTable | null | undefined) =>
+  (table?.rows ?? []).map(([says = "", fix = ""], index) => ({ fix, id: String(index), says }));
+
+/** The same parts back. Null for a text with no code and no table in it. */
+export function readCodeText(text: string): CodeParts | null {
+  const lines = text.split(/\r?\n/u);
+  const { fixes, shown } = splitFixes(listFigures(lines));
+  const [first] = shown;
+  const last = shown.at(-1);
+
+  return first && last
+    ? {
+        blocks: readBlocks(shown),
+        fixes: readFixes(fixes?.table),
+        text: lines.slice(0, first.start).join("\n").trim(),
+        why: [
+          ...lines.slice(last.end, fixes?.start ?? last.end),
+          ...lines.slice(fixes?.end ?? last.end),
+        ]
+          .join("\n")
+          .trim(),
+      }
+    : null;
+}
 
 /** Whether everything a text says has a place among those parts: words between blocks don't. */
 export function hasOnlyCodeParts(text: string): boolean {
   const parts = readCodeText(text);
   const lines = text.split(/\r?\n/u);
-  const fences = findCodeFences(lines);
+  const figures = listFigures(lines);
+  const { shown } = splitFixes(figures);
 
-  const isSplit = fences.some(({ start }, index) =>
-    lines.slice(fences[index - 1]?.end ?? start, start).some((line) => line.trim()),
+  const isSplit = shown.some(({ start }, index) =>
+    lines.slice(shown[index - 1]?.end ?? start, start).some((line) => line.trim()),
   );
 
   return (
     parts !== null &&
     !isSplit &&
     ![parts.text, parts.why].some((words) => words.includes("\n")) &&
-    findMarkdownTables(text).every(({ header }) => header.length === FIX_CELLS)
+    figures.every(({ table }) => !table || table.header.length <= PAGE_LESSON_LIMITS.tableColumns)
   );
 }

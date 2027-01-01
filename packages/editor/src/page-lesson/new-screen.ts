@@ -17,7 +17,7 @@ export function newPicture(pictureId: string | null = null): ScreenOf<"picture">
     link: null,
     pictureId,
     ring: null,
-    shot: "",
+    place: null,
     text: "",
     type: "picture",
   };
@@ -51,6 +51,15 @@ export const newTerminal = (): CodeBlock => ({
   type: "terminal",
 });
 
+export const newRow = (cells: string[]) => ({ cells, id: newRowId() });
+
+export const newTable = (): CodeBlock => ({
+  header: ["", ""],
+  id: newRowId(),
+  rows: [newRow(["", ""])],
+  type: "table",
+});
+
 export const newFix = () => ({ fix: "", id: newRowId(), says: "" });
 
 export const newGroup = () => ({ id: newRowId(), name: "" });
@@ -71,8 +80,8 @@ const newCode = (block: CodeBlock): ScreenOf<"code"> => ({
   why: "",
 });
 
-/** A screen of code starts with a file or a terminal, and can hold more of both. */
-export type AddedKind = Exclude<DraftScreen["type"], "picture"> | "terminal";
+/** A screen of code starts with a file, a terminal or a table, and can hold more of each. */
+export type AddedKind = Exclude<DraftScreen["type"], "picture"> | "table" | "terminal";
 
 export function newScreen(type: AddedKind): DraftScreen {
   const id = newId();
@@ -83,6 +92,8 @@ export function newScreen(type: AddedKind): DraftScreen {
       return { bars: [newBar(), newBar()], id, source: "", text: "", type };
     case "code":
       return newCode(newFile());
+    case "table":
+      return newCode(newTable());
     case "terminal":
       return newCode(newTerminal());
     case "compare":
@@ -104,6 +115,7 @@ const ASKS: ReadonlySet<string> = new Set([...GUESSES, "sort"]);
 const ADDABLE: readonly AddedKind[] = [
   "code",
   "terminal",
+  "table",
   "try",
   "which",
   "sort",

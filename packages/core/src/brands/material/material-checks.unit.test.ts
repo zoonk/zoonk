@@ -37,6 +37,11 @@ sent
 
 A key that expired prints \`401\`. Make another one in **API keys**.
 
+| Plan | Invoices a day |
+| --- | --- |
+| Free | 10 |
+| Team | 500 |
+
 ## Commit
 
 \`\`\`bash
@@ -89,6 +94,18 @@ describe("a lesson of code held against its page", () => {
     expect(leftOut.map(({ reason }) => reason)).toStrictEqual(["versionControl"]);
   });
 
+  it("passes a table of the page's, whole or some of its rows, and finds a changed cell", () => {
+    const table = (cells: string[]): CodeBlock => ({
+      header: ["Plan", "Invoices a day"],
+      id: "2",
+      rows: [{ cells, id: "0" }],
+      type: "table",
+    });
+
+    expect(madeUpIn(screenOf([table(["Team", "500"])]))).toStrictEqual([]);
+    expect(madeUpIn(screenOf([table(["Team", "5000"])]))).toHaveLength(1);
+  });
+
   it("finds a changed line, a join nobody marked, an output and a name the page never says", () => {
     const joined = `const client = new Marlowick();\nconsole.log(invoice.status);`;
 
@@ -100,6 +117,22 @@ describe("a lesson of code held against its page", () => {
       "MARLOWICK_KEY",
       "Settings",
     ]);
+  });
+
+  it("lets a guess suppose something, and explains it only with what the page says", () => {
+    const guess = (reveal: string): DraftScreen => ({
+      id: crypto.randomUUID(),
+      options: [
+        { id: "0", isCorrect: false, text: "`undefined`" },
+        { id: "1", isCorrect: true, text: "`401`" },
+      ],
+      question: "Your key is `mw_old`, and it expired. What prints?",
+      reveal,
+      type: "try",
+    });
+
+    expect(madeUpIn(guess("An expired key prints `401`."))).toStrictEqual([]);
+    expect(madeUpIn(guess("An expired key prints `403`."))).toStrictEqual(["403"]);
   });
 
   it("asks for the file as the page leaves it and the command that runs it", () => {

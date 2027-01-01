@@ -12,6 +12,7 @@ import {
   MAX_GUESSES,
   type ScreenOf,
 } from "../lesson-drafts/draft-contract";
+import { writePlacePath } from "../lesson-drafts/place-path";
 import { type SaidIn, listBold, listCode, saysCode, saysName, toSaid } from "./check-made-up";
 import { markNewLines } from "./mark-new-lines";
 import { GAP, type Material, type MaterialBlock } from "./material-contract";
@@ -81,16 +82,18 @@ function copyLines(code: string, written: string): { code: string; moveTo: Map<n
   return { code: copied.join("\n"), moveTo };
 }
 
+const listLines = ({ from, to }: LineRange): number[] =>
+  Array.from({ length: to - from + 1 }, (_, offset) => from + offset);
+
 function moveRanges(
   ranges: readonly LineRange[],
   moveTo: ReadonlyMap<number, number>,
 ): LineRange[] {
   return joinRanges(
-    ranges.flatMap(({ from, to }) =>
-      Array.from({ length: to - from + 1 }, (_, offset) => moveTo.get(from + offset)).flatMap(
-        (line) => (line === undefined ? [] : { from: line, to: line }),
-      ),
-    ),
+    ranges
+      .flatMap((range) => listLines(range))
+      .flatMap((line) => moveTo.get(line) ?? [])
+      .map((line) => ({ from: line, to: line })),
   );
 }
 
@@ -110,14 +113,30 @@ function toFile(shows: Shows, block: MaterialBlock, { earlier, said }: Known): C
   return { code, id: "", language: block.language, marked, name, type: "file" };
 }
 
-function toBlocks(shows: readonly Shows[], known: Known): CodeBlock[] {
+/** The rows named, under the table's own names. */
+function toTable({ rows = [] }: MaterialBlock, written: string): CodeBlock {
+  const [header = [], ...body] = rows;
+  const asked = new Set(readRanges(written, rows.length).flatMap((range) => listLines(range)));
+  const picked = body.filter((_, index) => asked.has(index + 2));
+
+  return {
+    header,
+    id: "",
+    rows: (picked.length > 0 ? picked : body).map((cells, index) => ({ cells, id: String(index) })),
+    type: "table",
+  };
+}
+
+function toBlocks(shows: readonly Shows[], known: Known, isFirst: boolean): CodeBlock[] {
   const blocks: CodeBlock[] = [];
 
   for (const one of shows) {
     const block = known.blocks.get(one.code);
     const last = blocks.at(-1);
 
-    if (block?.kind === "commands") {
+    if (block?.kind === "table") {
+      blocks.push(toTable(block, one.lines));
+    } else if (block?.kind === "commands") {
       const { code } = copyLines(block.code, one.lines);
       blocks.push({ commands: code, id: "", output: "", type: "terminal" });
     } else if (block?.kind === "output" || block?.kind === "text") {
@@ -125,6 +144,9 @@ function toBlocks(shows: readonly Shows[], known: Known): CodeBlock[] {
 
       if (last?.type === "terminal" && last.output === "") {
         last.output = code;
+      } else if (block.kind === "text" && !isFirst) {
+        // Words to paste, such as a prompt, which have a button to copy them.
+        blocks.push({ code, id: "", language: "", marked: [], name: "", type: "file" });
       } else {
         blocks.push({ commands: "", id: "", output: code, type: "terminal" });
       }
@@ -158,8 +180,8 @@ function keepNames(text: string, said: SaidIn): string {
   return listBold(text).every((name) => saysName(said, name)) ? text : withoutBold(text);
 }
 
-function toCodeScreen(screen: Screen<"code">, known: Known): DraftScreen | null {
-  const blocks = toBlocks(screen.shows, known);
+function toCodeScreen(screen: Screen<"code">, known: Known, isFirst: boolean): DraftScreen | null {
+  const blocks = toBlocks(screen.shows, known, isFirst);
   const isKnown = (text: string) => listCode(text).every((code) => saysCode(known.said, code));
 
   return blocks.length === 0
@@ -182,7 +204,7 @@ function toCodeScreen(screen: Screen<"code">, known: Known): DraftScreen | null 
 }
 
 function toPictureScreen(screen: Screen<"picture">, known: Known, isFirst: boolean): DraftScreen {
-  const pictureId = known.pictureIds[(screen.picture ?? 0) - 1] ?? null;
+  const pictureId = known.pictureIds[screen.picture - 1] ?? null;
 
   return {
     alt: pictureId ? screen.shows : "",
@@ -190,9 +212,44 @@ function toPictureScreen(screen: Screen<"picture">, known: Known, isFirst: boole
     id: crypto.randomUUID(),
     link: toLink(screen.link, known),
     pictureId,
+    place: null,
     ring: pictureId && !isFirst ? screen.press : null,
-    shot: pictureId ? "" : screen.shot || screen.shows,
     text: pictureId ? screen.line : keepNames(screen.line, known.said),
+    type: "picture",
+  };
+}
+
+/** Drawn from the material's own names: one it never says waits for a picture instead. */
+function toPlaceScreen(screen: Screen<"place">, { said, ...known }: Known): DraftScreen {
+  const { kind, label, line, path, value } = screen;
+
+  const shared = {
+    id: crypto.randomUUID(),
+    link: toLink(screen.link, { ...known, said }),
+    text: keepNames(line, said),
+  };
+
+  if (kind === "run" && saysCode(said, label)) {
+    const commands = label.replaceAll("`", "");
+    const block: CodeBlock = { commands, id: "0", output: "", type: "terminal" };
+    return { ...shared, blocks: [block], fixes: [], type: "code", why: "" };
+  }
+
+  return {
+    ...shared,
+    alt: "",
+    frame: null,
+    pictureId: null,
+    place:
+      label && kind !== "run" && saysName(said, label)
+        ? {
+            kind,
+            label,
+            path: writePlacePath(path.filter((name) => saysName(said, name))),
+            value: saysName(said, value) ? value : "",
+          }
+        : null,
+    ring: null,
     type: "picture",
   };
 }
@@ -219,9 +276,11 @@ function toGuess(screen: Screen<"guess">): DraftScreen | null {
 function toScreen(screen: CompanyLessonScreen, known: Known, index: number): DraftScreen | null {
   switch (screen.type) {
     case "code":
-      return toCodeScreen(screen, known);
+      return toCodeScreen(screen, known, index === 0);
     case "picture":
       return toPictureScreen(screen, known, index === 0);
+    case "place":
+      return toPlaceScreen(screen, known);
     case "guess":
       return toGuess(screen);
     default:

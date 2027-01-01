@@ -46,7 +46,7 @@ describe("a course suggested from a company's pages", () => {
 
   it("keeps every page once, in order, with a split page whole between its lessons", () => {
     const pages = [page("draft"), page("long", [], LONG), page("forgotten"), page("news")];
-    const lesson = { from: "", pictures: 0, to: "" };
+    const lesson = { from: "", to: "" };
 
     const outline = toOutline({
       pages,

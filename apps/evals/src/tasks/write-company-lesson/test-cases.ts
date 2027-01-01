@@ -25,8 +25,6 @@ export type LessonExpected =
       /** What a screen has to say, since most people would trip over it. */
       says?: readonly { name: string; words: RegExp }[];
       screens: { max: number; min: number };
-      /** Whether some step has to wait for a picture. */
-      shots?: boolean;
       steps?: readonly PageStep[];
     };
 
@@ -78,7 +76,6 @@ export const TEST_CASES: TestCase<LessonExpected, LessonCaseInput>[] = [
         { name: "can't be undone", words: /undo|undone|fee/iu },
       ],
       screens: { max: 8, min: 2 },
-      shots: true,
     },
     id: "en-help-without-pictures",
     userInput: {

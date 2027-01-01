@@ -29,6 +29,7 @@ const EXPLANATION_PARTS: ReadonlySet<string> = new Set([
   "compare",
   "frame",
   "image",
+  "place",
   "ring",
   "text",
   "visual",
@@ -62,17 +63,17 @@ function ringForms({
 }
 
 function visualForms(
-  { action, compare, image, text, visual }: Explanation,
+  { action, compare, image, place, text, visual }: Explanation,
   path: string,
 ): unknown[] {
   const isBars = visual?.kind === "chart" && visual.chart === "bar" && visual.series.length === 1;
 
-  const shown = [image, visual, compare, readCodeText(text)].filter(Boolean).length;
+  const shown = [image, place, visual, compare, readCodeText(text)].filter(Boolean).length;
 
   return [
     visual && !isBars && `${path}.visual: use a bar chart with one series.`,
     shown > 1 &&
-      `${path}: a picture, code, bars and a comparison don't share a screen. Give each its own.`,
+      `${path}: a picture, a place, code, bars and a comparison don't share a screen. Give each its own.`,
     action !== undefined &&
       Boolean(visual ?? compare) &&
       `${path}.action: only a screen with a picture or code has a button.`,
@@ -83,7 +84,7 @@ function textForm(text: string, path: string): false | string {
   if (readCodeText(text)) {
     return (
       !hasOnlyCodeParts(text) &&
-      `${path}.text: with code, it's one line on what to notice, the code blocks one after the other, then, if you need them, a table of two columns (what it says, what to do) and one line on why. Nothing between the blocks.`
+      `${path}.text: with code or a table, it's one line on what to notice, the code blocks and tables one after the other, then, if you need them, a table of what may go wrong (what it says, what to do) and one line on why. Nothing between the blocks, and up to ${String(PAGE_LESSON_LIMITS.tableColumns)} columns in a table.`
     );
   }
 

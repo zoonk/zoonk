@@ -12,6 +12,7 @@ import { useExtracted } from "next-intl";
 import { useRef } from "react";
 import { markLine, moveMarks } from "./code-marks";
 import { languageOf, readPastedCode } from "./paste-code";
+import { TableField } from "./table-field";
 import { TheirWords, type Theirs } from "./their-words";
 
 type FileBlock = Extract<CodeBlock, { type: "file" }>;
@@ -44,7 +45,7 @@ type BlockProps<Block extends CodeBlock> = {
   /** Pasted code that says what it is takes this one's place. */
   onPaste: (blocks: CodeBlock[]) => void;
   problem?: string;
-  theirsAt: (field: string) => Theirs;
+  theirsAt: (...path: string[]) => Theirs;
 };
 
 function usePasted(isEmpty: boolean, onPaste: (blocks: CodeBlock[]) => void) {
@@ -183,11 +184,14 @@ function TerminalField({
 export function CodeBlockField({
   block,
   isResult,
+  language,
   onChange,
   onRemove,
   ...props
 }: Omit<BlockProps<CodeBlock>, "onChange"> & {
   isResult: boolean;
+  /** What a table's words are in. Code has none. */
+  language: string;
   onChange: (block: CodeBlock) => void;
   onRemove?: () => void;
 }) {
@@ -197,13 +201,22 @@ export function CodeBlockField({
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
       <div className={PANEL_CLASS} style={PANEL_SURFACE}>
-        {block.type === "file" ? (
+        {block.type === "file" && (
           <FileField
             {...props}
             block={block}
             onChange={(change) => onChange({ ...block, ...change })}
           />
-        ) : (
+        )}
+        {block.type === "table" && (
+          <TableField
+            {...props}
+            block={block}
+            language={language}
+            onChange={(change) => onChange({ ...block, ...change })}
+          />
+        )}
+        {block.type === "terminal" && (
           <TerminalField
             {...props}
             block={block}

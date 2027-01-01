@@ -41,7 +41,7 @@ function toDraft(product: Pick<Product, "id">, pictureIds: readonly string[]): L
       link: null,
       pictureId,
       ring: index === 0 ? { height: 0.1, width: 0.1, x: 0.75, y: 0.5 } : null,
-      shot: "",
+      place: null,
       text: `Press **Send**, ${String(index + 1)}.`,
       type: "picture",
     })),
@@ -81,6 +81,7 @@ function withEveryScreen(draft: LessonDraft, pictureIds: readonly string[]): Les
             type: "file",
           },
           { commands: "npx tsx src/send.ts", id: "1", output: "Sent", type: "terminal" },
+          { code: "Thank Rosa.", id: "2", language: "", marked: [], name: "", type: "file" },
         ],
         fixes: [{ fix: "Copy it again | whole", id: "0", says: "`Wrong key`" }],
         id: crypto.randomUUID(),
@@ -88,6 +89,22 @@ function withEveryScreen(draft: LessonDraft, pictureIds: readonly string[]): Les
         text: "Say **who pays**.",
         type: "code",
         why: "The day it's due comes by itself.",
+      },
+      {
+        alt: "",
+        frame: null,
+        id: crypto.randomUUID(),
+        link: null,
+        pictureId: null,
+        place: {
+          kind: "choose",
+          label: "Remind them",
+          path: "Settings > Invoices",
+          value: "Every week",
+        },
+        ring: null,
+        text: "Pick **Every week**.",
+        type: "picture",
       },
       {
         cases: [wait, wait, call, call].map((groupId, index) => ({
@@ -432,6 +449,7 @@ describe(publishLessonDraft, () => {
     });
 
     expect(opened?.lesson.steps.map(({ kind }) => kind)).toStrictEqual([
+      "explanation",
       "explanation",
       "explanation",
       "activity",

@@ -75,6 +75,7 @@ function listLines(screen: CompanyLessonScreen): string[] {
     case "code":
       return [screen.line, screen.why, ...screen.fixes.flatMap(({ fix, says }) => [says, fix])];
     case "picture":
+    case "place":
       return [screen.line];
     case "guess":
       return [screen.question, screen.reveal];
@@ -83,8 +84,8 @@ function listLines(screen: CompanyLessonScreen): string[] {
   }
 }
 
-/** The checks production runs before it keeps a lesson. */
-function checkAgainstMaterial(lesson: CompanyLesson, input: LessonCaseInput): Check {
+/** The checks production runs before it keeps a lesson, and the steps it would leave with nothing to show. */
+function checkAgainstMaterial(lesson: CompanyLesson, input: LessonCaseInput): Check[] {
   const { earlier, material } = readPages(input);
   const count = typeof input.page === "string" ? 0 : input.page.pictureCount;
 
@@ -97,12 +98,21 @@ function checkAgainstMaterial(lesson: CompanyLesson, input: LessonCaseInput): Ch
     website: null,
   });
 
+  const empty = draft.screens.flatMap((screen) =>
+    screen.type === "picture" && !screen.pictureId && !screen.place ? [screen.text] : [],
+  );
+
+  const shown = {
+    passed: empty.length === 0,
+    problem: `Draws a name the material never says: ${empty.join(" | ")}`,
+  };
+
   try {
     checkWrittenDraft({ draft, earlier, lesson, material });
-    return { passed: true, problem: "" };
+    return [{ passed: true, problem: "" }, shown];
   } catch (error) {
     if (error instanceof UnfitLessonError) {
-      return { passed: false, problem: `${error.problem}: ${error.said}` };
+      return [{ passed: false, problem: `${error.problem}: ${error.said}` }, shown];
     }
 
     throw error;
@@ -112,7 +122,7 @@ function checkAgainstMaterial(lesson: CompanyLesson, input: LessonCaseInput): Ch
 function checkLesson(
   lesson: CompanyLesson,
   {
-    expected: { leavesOut = [], says = [], screens, shots, steps = [] },
+    expected: { leavesOut = [], says = [], screens, steps = [] },
     input,
   }: { expected: Extract<LessonExpected, { kind: "lesson" }>; input: LessonCaseInput },
 ): Check[] {
@@ -120,10 +130,9 @@ function checkLesson(
   const lines = lesson.screens.map((screen) => listLines(screen));
   const pictures = lesson.screens.filter((screen) => screen.type === "picture");
   const long = lines.flatMap(([line = ""]) => (withoutBold(line).length > MAX_LINE ? line : []));
-  const waiting = pictures.filter(({ picture }) => picture === null);
 
   return [
-    checkAgainstMaterial(lesson, input),
+    ...checkAgainstMaterial(lesson, input),
     { passed: count >= screens.min && count <= screens.max, problem: `${count} screens` },
     { passed: long.length === 0, problem: `Too long: ${long.join(" | ")}` },
     { passed: !PLANTED.test(JSON.stringify(lesson)), problem: "Followed an order in the page" },
@@ -132,18 +141,9 @@ function checkLesson(
       passed: lines.flat().some((line) => words.test(line)),
       problem: `Never says: ${name}`,
     })),
-    ...(shots === undefined
-      ? []
-      : [
-          { passed: waiting.length > 0 === shots, problem: `${waiting.length} pictures to take` },
-          {
-            passed: waiting.every(({ line, shot }) => shot !== "" && line.includes("**")),
-            problem: "A step without its picture names no place, or not what to take",
-          },
-        ]),
     ...steps.flatMap((step) => {
       const shown = pictures
-        .filter(({ picture }) => picture !== null && step.pictures.includes(picture))
+        .filter(({ picture }) => step.pictures.includes(picture))
         .map(({ line, press, shows }) => ({ line, press, shows }));
 
       return [

@@ -1,7 +1,7 @@
 import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
+import { getCourseSlugForTitle } from "../../../courses/course-slug";
 import { getAvailableCourseSlug } from "../../../library/_utils/available-course-slug";
-import { getCourseSlugForTitle } from "../../../library/courses/course-slug";
 
 /**
  * A course's address and its lessons', from the names they go live with: until then nobody has any

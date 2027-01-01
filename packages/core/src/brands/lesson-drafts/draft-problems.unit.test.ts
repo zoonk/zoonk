@@ -13,7 +13,7 @@ function picture(text = "Press **Send**."): DraftScreen {
     link: null,
     pictureId: id(),
     ring: null,
-    shot: "",
+    place: null,
     text,
     type: "picture",
   };
@@ -123,6 +123,19 @@ describe("what keeps a lesson from its page", () => {
     ).toStrictEqual(["blocks.file: tooLong", "fixes: tooLong"]);
   });
 
+  it("is a step with no picture that doesn't name what to look for, and never one that does", () => {
+    const place = { kind: "press", label: "Send", path: "Invoices > New", value: "" } as const;
+    const drawn = { ...picture(), pictureId: null, place } as ScreenOf<"picture">;
+    const lesson = (screen: DraftScreen) => ({ ...ready, screens: [screen, picture()] });
+
+    expect(codes(lesson(drawn))).toStrictEqual([]);
+    expect(codes(lesson({ ...drawn, place: null }))).toStrictEqual(["picture: pickPicture"]);
+
+    expect(
+      codes(lesson({ ...drawn, place: { ...place, label: " ", path: "a > b > c > d > e" } })),
+    ).toStrictEqual(["place.label: fillIn", "place.path: tooLong"]);
+  });
+
   it("is half a button, or two on the last screen", () => {
     expect(codes({ ...ready, action: { label: "", url: "example.com" } })).toStrictEqual([
       "action.label: fillIn",
@@ -145,7 +158,7 @@ describe("what keeps a lesson from its page", () => {
       link: null,
       pictureId: null,
       ring: null,
-      shot: "",
+      place: null,
       text: " ",
       type: "picture",
     };

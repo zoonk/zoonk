@@ -6,19 +6,22 @@ import { toPlainLine } from "@zoonk/utils/text-repairs";
 type Step = PlayableLibraryLesson["steps"][number];
 type Activity = Extract<Step, { kind: "activity" }>["content"];
 
-/** Each group of a sort with the cases that go in it. Null for any other screen. */
-export function listSorted(content: Activity) {
-  if (content.template !== "categorize") {
+/** Each group of a sort with the cases that go in it, and what's said after. Null for any other screen. */
+export function readSort({ check, fields, template }: Activity) {
+  if (template !== "categorize" || check.kind !== "interaction") {
     return null;
   }
 
-  const { groups, items } = content.fields;
+  const { groups, items } = fields;
 
-  return groups.map(({ id, label }) => ({
-    cases: items.filter(({ groupId }) => groupId === id),
-    id,
-    label,
-  }));
+  return {
+    groups: groups.map(({ id, label }) => ({
+      cases: items.filter(({ groupId }) => groupId === id),
+      id,
+      label,
+    })),
+    reveal: check.explanation,
+  };
 }
 
 function getStepLines(step: Step): string[] {
@@ -33,7 +36,7 @@ function getStepLines(step: Step): string[] {
   }
 
   if (step.kind === "activity") {
-    return [step.content.prompt, step.content.check.explanation];
+    return [step.content.prompt, readSort(step.content)?.reveal ?? ""];
   }
 
   return [];

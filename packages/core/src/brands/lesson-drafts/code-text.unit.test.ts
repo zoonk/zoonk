@@ -42,6 +42,16 @@ const PARTS: Parts = {
       name: "robots.txt",
       type: "file",
     },
+    {
+      header: ["Plan", "Calls | day"],
+      id: "6",
+      rows: [
+        { cells: ["Free", "`100`"], id: "0" },
+        { cells: ["Team", ""], id: "1" },
+      ],
+      type: "table",
+    },
+    { code: "Be brief.", id: "7", language: "", marked: [], name: "", type: "file" },
   ],
   fixes: [
     { fix: "Run `vercel link` | again", id: "0", says: "`401`" },
@@ -67,8 +77,8 @@ describe("a screen of code as the text it plays", () => {
     ["words between two blocks", "Send it.\n\n```ts\na\n```\n\nThen:\n\n```ts\nb\n```"],
     ["a list under the code", "Send it.\n\n```ts\na\n```\n\n- One\n- Two"],
     [
-      "a third column",
-      "Send it.\n\n```ts\na\n```\n\n| Says | Do | Why |\n| - | - | - |\n| 1 | 2 | 3 |",
+      "a fifth column",
+      "Send it.\n\n| a | b | c | d | e |\n| - | - | - | - | - |\n| 1 | 2 | 3 | 4 | 5 |",
     ],
   ])("has no place for %s", (_name, text) => {
     expect(hasOnlyCodeParts(text)).toBe(false);

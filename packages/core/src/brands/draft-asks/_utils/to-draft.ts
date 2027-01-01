@@ -79,7 +79,7 @@ export function toDraft({
         link: null,
         pictureId: screen.pictureId,
         ring,
-        shot: "",
+        place: null,
         text: screen.line,
         type: "picture",
       };

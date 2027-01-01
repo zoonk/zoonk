@@ -15,7 +15,6 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { cn } from "@zoonk/ui/lib/utils";
-import { ImagePlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { LessonVisits, OpenedCount } from "../lessons/lesson-row";
 import { putLesson, stepLesson } from "./course-outline";
@@ -25,25 +24,6 @@ import { LessonMark } from "./lesson-mark";
 import { type CourseEdits } from "./use-course-edits";
 import { useLessonNote } from "./use-lesson-note";
 import { WaitingDot } from "./waiting-dot";
-
-function Shots({ count }: { count: number }) {
-  const t = useExtracted();
-
-  return (
-    <span className="text-muted-foreground flex shrink-0 items-center gap-1 self-center rounded-sm border border-dashed px-1.5 py-0.5 font-mono text-xs tabular-nums">
-      <ImagePlusIcon aria-hidden="true" className="size-3.5" />
-      <span aria-hidden="true">{count}</span>
-      <span className="sr-only">
-        {t({
-          description:
-            "Read by screen readers beside a lesson that waits for pictures only its company can take.",
-          message: "{count, plural, one {# picture to add} other {# pictures to add}}",
-          values: { count },
-        })}
-      </span>
-    </span>
-  );
-}
 
 function LessonWords({
   lesson,
@@ -86,7 +66,6 @@ function LessonWords({
         {note && <ListRowDescription>{note}</ListRowDescription>}
         {isCounted && <LessonVisits counts={counts} />}
       </ListRowContent>
-      {state.shots > 0 && <Shots count={state.shots} />}
     </>
   );
 }

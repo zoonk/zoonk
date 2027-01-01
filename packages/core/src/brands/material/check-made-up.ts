@@ -63,17 +63,27 @@ function isBlockFrom(
     );
   }
 
+  if (block.type === "table") {
+    return [block.header, ...block.rows.map(({ cells }) => cells)]
+      .flat()
+      .every((cell) => saysCode(said, cell));
+  }
+
   const typed = new Set(
     blocks.flatMap(({ code, kind }) => (kind === "commands" ? toCodeLines(code) : [])),
   );
 
   return (
-    toCodeLines(block.commands).every((line) => typed.has(line)) &&
+    // One the page only says in a sentence is in no block of its own.
+    toCodeLines(block.commands).every((line) => typed.has(line) || saysCode(said, line)) &&
     (block.output.trim() === "" || isFrom(block.output, blocks, ["output", "text"]))
   );
 }
 
-/** What a screen says in its own words. A wrong answer is made up on purpose, so it isn't here. */
+/**
+ * What a screen tells people. A wrong answer is made up on purpose and a question can suppose
+ * something, such as another company's address, so neither is here.
+ */
 function listWords(screen: DraftScreen): string[] {
   switch (screen.type) {
     case "code":
@@ -84,12 +94,20 @@ function listWords(screen: DraftScreen): string[] {
       return [screen.text];
     case "try":
     case "which":
-      return [screen.question, screen.reveal];
+      return [screen.reveal];
     case "sort":
-      return [screen.question, screen.reveal, ...screen.cases.map(({ why }) => why)];
+      return [screen.reveal, ...screen.cases.map(({ why }) => why)];
     default:
       return screen satisfies never;
   }
+}
+
+function sayBlock(block: CodeBlock): string {
+  if (block.type === "table") {
+    return block.header.join(" | ");
+  }
+
+  return block.type === "file" ? block.code : block.commands || block.output;
 }
 
 export type MadeUp = { screenId: string; text: string };
@@ -113,7 +131,7 @@ export function findMadeUp({
       ...(screen.type === "code"
         ? screen.blocks
             .filter((block) => !isBlockFrom(block, { blocks: material.blocks, said }))
-            .map((block) => (block.type === "file" ? block.code : block.commands || block.output))
+            .map((block) => sayBlock(block))
         : []),
       ...words.flatMap((text) => listCode(text)).filter((code) => !saysCode(said, code)),
       ...(hasPicture

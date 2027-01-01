@@ -4,11 +4,11 @@ import { type CodeBlock, type ScreenOf } from "@zoonk/core/brands/lesson-drafts/
 import { PAGE_LESSON_LIMITS } from "@zoonk/core/brands/lessons/page-lesson-limits";
 import { Button } from "@zoonk/ui/components/button";
 import { FieldError } from "@zoonk/ui/components/field";
-import { CodeXmlIcon, PlusIcon, SquareTerminalIcon, XIcon } from "lucide-react";
+import { CodeXmlIcon, PlusIcon, SquareTerminalIcon, Table2Icon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { CodeBlockField } from "./code-block-field";
 import { LineField } from "./line-field";
-import { newFile, newFix, newTerminal } from "./new-screen";
+import { newFile, newFix, newTable, newTerminal } from "./new-screen";
 import { ShortField } from "./short-field";
 import { type Theirs } from "./their-words";
 import { type Tell } from "./use-problems";
@@ -134,6 +134,16 @@ function AddPart({
           message: "Terminal",
         })}
       </Button>
+      <Button
+        icon={<Table2Icon aria-hidden="true" />}
+        onClick={() => onBlock(newTable())}
+        variant="outline"
+      >
+        {t({
+          description: "Adds a table to a lesson, for something people look up or compare.",
+          message: "Table",
+        })}
+      </Button>
       {canGoWrong && (
         <Button icon={<PlusIcon aria-hidden="true" />} onClick={onFix} variant="outline">
           {t({
@@ -209,11 +219,12 @@ export function CodeScreen({
               block={block}
               isResult={isFirst}
               key={block.id}
+              language={language}
               onChange={(next) => replace(block.id, [next])}
               onPaste={(pasted) => replace(block.id, pasted)}
               onRemove={blocks.length > 1 ? () => replace(block.id, []) : undefined}
               problem={tell(`blocks.${block.id}`)}
-              theirsAt={(field) => theirsAt("blocks", String(index), field)}
+              theirsAt={(...path) => theirsAt("blocks", String(index), ...path)}
             />
           ))}
           {tell("blocks") && <FieldError>{tell("blocks")}</FieldError>}

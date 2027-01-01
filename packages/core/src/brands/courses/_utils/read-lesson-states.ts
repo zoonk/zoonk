@@ -3,7 +3,6 @@ import { type GenerationStatus, type TransactionClient, db } from "@zoonk/db";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 import { type LessonAsk, readLessonAsks } from "../../draft-asks/_utils/lesson-asks";
 import { findQuoted } from "../../draft-asks/note-gone-lines";
-import { countShots } from "../../lesson-drafts/count-shots";
 import { lessonDraftSchema } from "../../lesson-drafts/draft-contract";
 import { findDraftProblems } from "../../lesson-drafts/draft-problems";
 import { isSameDraft } from "../../lesson-drafts/merge-draft";
@@ -14,7 +13,6 @@ export const UNWRITTEN: LessonState = {
   isEdited: false,
   problem: null,
   savedAt: null,
-  shots: 0,
   status: "unwritten",
   title: null,
 };
@@ -27,10 +25,10 @@ function toWritten(status: GenerationStatus, isOpen: boolean): LessonState {
   return status === "running" ? { ...UNWRITTEN, status: "writing" } : UNWRITTEN;
 }
 
-/** One nobody wrote, with where our AI is on it and how many pictures it will wait for. */
-function toWaiting(ask: LessonAsk | undefined, shots: number): LessonState {
+/** One nobody wrote, with where our AI is on it. */
+function toWaiting(ask: LessonAsk | undefined): LessonState {
   if (ask?.state === "reading") {
-    return { ...UNWRITTEN, shots, status: "writing" };
+    return { ...UNWRITTEN, status: "writing" };
   }
 
   return {
@@ -39,7 +37,6 @@ function toWaiting(ask: LessonAsk | undefined, shots: number): LessonState {
       ask?.state === "failed"
         ? { code: ask.problem ?? "broke", said: ask.report?.said ?? "", screenId: null }
         : null,
-    shots,
   };
 }
 
@@ -86,7 +83,7 @@ export async function readLessonStates(
 
   const ids = { in: [...lessonIds] };
 
-  const [lessons, open, drafts, { asks, shots }] = await Promise.all([
+  const [lessons, open, drafts, asks] = await Promise.all([
     client.query.lessons.findMany({
       columns: { contentStatus: true, id: true },
       where: { id: ids },
@@ -128,10 +125,7 @@ export async function readLessonStates(
       const isSaid = draft && !(row.live && isSameDraft(draft, lessonDraftSchema.parse(row.live)));
 
       if (!isSaid) {
-        return [
-          id,
-          written.status === "unwritten" ? toWaiting(asks.get(id), shots.get(id) ?? 0) : written,
-        ];
+        return [id, written.status === "unwritten" ? toWaiting(asks.get(id)) : written];
       }
 
       const [problem] = findDraftProblems(draft);
@@ -143,7 +137,6 @@ export async function readLessonStates(
           isEdited: written.status === "live",
           problem: problem ? { code: problem.code, screenId: problem.screenId } : null,
           savedAt: row.updatedAt.toISOString(),
-          shots: countShots(draft),
           status: written.status === "live" ? "live" : "draft",
           title: draft.title.trim() || null,
         },

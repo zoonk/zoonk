@@ -15,7 +15,6 @@ const fallbackModels = [{ model: "anthropic/claude-sonnet-5.6", reasoning: "low"
 const lessonSchema = z.object({
   from: z.string(),
   page: z.int(),
-  pictures: z.int(),
   title: z.string(),
   to: z.string(),
 });
@@ -49,11 +48,7 @@ export type SuggestCompanyLessonsParams = {
 function tidyCourse({ chapters, leftOut, line, title }: SuggestedCourse): SuggestedCourse {
   return {
     chapters: chapters.map((chapter) => ({
-      lessons: chapter.lessons.map((lesson) => ({
-        ...lesson,
-        pictures: Math.max(0, lesson.pictures),
-        title: tidyHeading(lesson.title),
-      })),
+      lessons: chapter.lessons.map((lesson) => ({ ...lesson, title: tidyHeading(lesson.title) })),
       title: tidyHeading(chapter.title),
     })),
     leftOut: leftOut.map(({ page, why }) => ({ page, why: tidyLine(why) })),

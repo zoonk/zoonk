@@ -245,7 +245,7 @@ describe("a lesson our AI drafts for a company", () => {
       link: null,
       picture: 1,
       press,
-      shot: "",
+      place: null,
       shows: "The menu",
       type: "picture" as const,
     };

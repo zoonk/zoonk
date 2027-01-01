@@ -25,11 +25,12 @@ A course goes on your page whole, once every lesson in it is ready, so nobody fi
 
 ## The pictures
 
-They're always of your real product. A person who follows a lesson looks for what they saw in it, so Zoonk never draws one.
+They're always of your real product. A person who follows a lesson looks for what they saw in it, so Zoonk never makes one up.
 
 - **An AI that can open your product takes them itself,** such as Claude Code, Codex or an AI in your browser. Give it a demo account with made-up names: everyone who opens the lesson sees what's on the screen.
 - **You already have them:** put the pictures in the chat, or give their address. If your AI can't pass them on, it gives you a page to add them from your phone or computer.
 - **It's something people hold:** take the photos yourself. Your AI says what each one has to show. A clip of up to 10 seconds works for a movement, without sound.
+- **Nobody can take one:** the screen draws the button, the setting or the field people look for, by its own name. A real picture can take its place later.
 
 ## When your product is code
 

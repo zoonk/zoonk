@@ -18,6 +18,7 @@ import {
   type LucideIcon,
   PlusIcon,
   SquareTerminalIcon,
+  Table2Icon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useRef } from "react";
@@ -58,6 +59,13 @@ export function AddMenu({
       name: t({
         description: "Adds a screen to a lesson where people put cases into groups.",
         message: "Cases to sort",
+      }),
+    },
+    table: {
+      icon: Table2Icon,
+      name: t({
+        description: "Adds a table to a lesson, for something people look up or compare.",
+        message: "Table",
       }),
     },
     terminal: {

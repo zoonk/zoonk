@@ -102,7 +102,7 @@ type FoundTable = { end: number; start: number; table: MarkdownTable };
  * Like the players: after a table, the search carries on from its last row, so a body row is never
  * read as a new header, and a line of code is never a table.
  */
-function readMarkdownTables(lines: readonly string[]): FoundTable[] {
+export function readMarkdownTables(lines: readonly string[]): FoundTable[] {
   const code = findCodeFenceLines(lines);
 
   return lines.reduce<FoundTable[]>((found, _, index) => {

@@ -193,12 +193,7 @@ export async function saveAskedCourse({
         })),
       );
 
-    const report = draftReportSchema.parse({
-      pages: leftOut,
-      shots: Object.fromEntries(
-        lessons.map(({ pictures }, index) => [placed[index]?.id ?? "", pictures]),
-      ),
-    });
+    const report = draftReportSchema.parse({ pages: leftOut });
 
     await tx
       .update(tables.brandDraftAsks)

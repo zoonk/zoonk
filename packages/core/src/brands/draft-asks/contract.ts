@@ -88,8 +88,6 @@ export const draftReportSchema = z.object({
   pages: z.array(z.object({ title: z.string(), why: z.string() })).default([]),
   /** What's wrong, in the material's own words: what's made up, what's missing or what's needed. */
   said: z.string().default(""),
-  /** How many pictures each lesson of a suggested course will need, by its id. */
-  shots: z.record(z.string(), z.number()).default({}),
 });
 
 export type DraftReport = z.infer<typeof draftReportSchema>;

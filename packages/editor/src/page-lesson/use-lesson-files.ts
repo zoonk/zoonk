@@ -178,7 +178,7 @@ export function useLessonFiles({
               screen.type !== "picture" ||
               screen.pictureId !== null ||
               screen.text !== "" ||
-              screen.shot !== "",
+              screen.place !== null,
           ),
         }));
 

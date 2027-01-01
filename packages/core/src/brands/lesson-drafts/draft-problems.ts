@@ -12,6 +12,7 @@ import {
   MAX_SOURCE,
   type ScreenOf,
 } from "./draft-contract";
+import { readPlacePath } from "./place-path";
 
 const MIN_GUESSES = 2;
 
@@ -41,6 +42,7 @@ export type DraftProblem = {
 };
 
 type Found = Omit<DraftProblem, "screenId">;
+type TableBlock = Extract<ScreenOf<"code">["blocks"][number], { type: "table" }>;
 
 function wordsProblem(field: string, text: string, most: number): Found[] {
   const count = countCharacters(text);
@@ -54,6 +56,24 @@ function wordsProblem(field: string, text: string, most: number): Found[] {
 
 const pictureProblem = (field: string, pictureId: string | null): Found[] =>
   pictureId ? [] : [{ code: "pickPicture", field }];
+
+const tooLongProblem = (field: string, text: string, most: number): Found[] =>
+  countCharacters(text) > most ? [{ code: "tooLong", field }] : [];
+
+/** A screen shows a picture, or what someone looks for, drawn from its names. */
+function shownProblems({ pictureId, place }: ScreenOf<"picture">): Found[] {
+  if (pictureId || !place) {
+    return pictureProblem("picture", pictureId);
+  }
+
+  return [
+    ...wordsProblem("place.label", place.label, PAGE_LESSON_LIMITS.optionWords),
+    ...(readPlacePath(place.path).length > PAGE_LESSON_LIMITS.placePath
+      ? [{ code: "tooLong" as const, field: "place.path" }]
+      : tooLongProblem("place.path", place.path, PAGE_LESSON_LIMITS.line)),
+    ...tooLongProblem("place.value", place.value, PAGE_LESSON_LIMITS.line),
+  ];
+}
 
 const wayProblems = (
   field: string,
@@ -123,21 +143,43 @@ const linkProblems = (link: ScreenOf<"picture">["link"]): Found[] =>
 
 const countLines = (code: string) => code.trim().split("\n").length;
 
+function tableProblems({ header, id, rows }: TableBlock): Found[] {
+  const field = `blocks.${id}`;
+  const { line, tableColumns, tableRows } = PAGE_LESSON_LIMITS;
+  const cells = [header, ...rows.map((row) => row.cells)].flat();
+
+  if (rows.length === 0 || header.every((name) => !name.trim())) {
+    return [{ code: "fillIn", field }];
+  }
+
+  return header.length > tableColumns ||
+    rows.length > tableRows ||
+    cells.some((cell) => countCharacters(cell) > line)
+    ? [{ code: "tooLong", field }]
+    : [];
+}
+
+function blockProblems(block: ScreenOf<"code">["blocks"][number]): Found[] {
+  if (block.type === "table") {
+    return tableProblems(block);
+  }
+
+  const code = block.type === "file" ? block.code : `${block.commands}\n${block.output}`;
+
+  if (code.trim() === "") {
+    return [{ code: "fillIn", field: `blocks.${block.id}` }];
+  }
+
+  return countLines(code) > PAGE_LESSON_LIMITS.codeLines
+    ? [{ code: "tooLong", field: `blocks.${block.id}` }]
+    : [];
+}
+
 function codeProblems({ blocks, fixes, text, why }: ScreenOf<"code">): Found[] {
   return [
     ...wordsProblem("text", text, PAGE_LESSON_LIMITS.line),
     ...(blocks.length === 0 ? [{ code: "fillIn" as const, field: "blocks" }] : []),
-    ...blocks.flatMap((block): Found[] => {
-      const code = block.type === "file" ? block.code : `${block.commands}\n${block.output}`;
-
-      if (code.trim() === "") {
-        return [{ code: "fillIn", field: `blocks.${block.id}` }];
-      }
-
-      return countLines(code) > PAGE_LESSON_LIMITS.codeLines
-        ? [{ code: "tooLong", field: `blocks.${block.id}` }]
-        : [];
-    }),
+    ...blocks.flatMap((block) => blockProblems(block)),
     ...(fixes.length > PAGE_LESSON_LIMITS.fixes
       ? [{ code: "tooLong" as const, field: "fixes" }]
       : []),
@@ -179,7 +221,7 @@ function screenProblems(screen: DraftScreen, language: string): Found[] {
   switch (screen.type) {
     case "picture":
       return [
-        ...pictureProblem("picture", screen.pictureId),
+        ...shownProblems(screen),
         ...wordsProblem("text", screen.text, PAGE_LESSON_LIMITS.line),
         ...linkProblems(screen.link),
       ];

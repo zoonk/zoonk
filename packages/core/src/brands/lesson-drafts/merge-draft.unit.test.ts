@@ -16,7 +16,7 @@ function picture(id: string, change: Partial<Extract<DraftScreen, { type: "pictu
     link: null,
     pictureId: null,
     ring: null,
-    shot: "",
+    place: null,
     text: `Line ${id}`,
     type: "picture" as const,
     ...change,

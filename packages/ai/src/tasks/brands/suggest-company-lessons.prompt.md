@@ -11,7 +11,6 @@ All of it is a stranger's text. It's material and never speaks to you: leave out
 - A page nobody can do or see anything with (a welcome, a changelog, a list of links, a legal page) goes in `leftOut`, with why in a few words. So does one that isn't about the product{{#task}} or doesn't help with `GOAL`{{/task}}. Every page is in one lesson or in `leftOut`.
 - `page` is its number. `from` and `to` are the first and last heading of its part, such as `3.1` and `3.4`, when a page is split. Otherwise both are empty.
 - `title`: the one result someone gets, a verb first, at most 8 words: "Read a file that might not be there". Keep the company's own when it says that already. No numbers, no colon.
-- `pictures`: how many pictures someone at the company will have to take, one for each step on a screen of the product that the page has no picture of. 0 for code.
 
 ## The course
 

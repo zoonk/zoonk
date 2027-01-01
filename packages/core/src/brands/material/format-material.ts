@@ -4,6 +4,7 @@ const KIND_NAMES: Record<MaterialBlock["kind"], string> = {
   commands: "commands",
   file: "code",
   output: "printed",
+  table: "table",
   text: "text",
 };
 

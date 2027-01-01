@@ -1,4 +1,5 @@
 import { type LineRange, readFenceInfo } from "@zoonk/utils/code-fence";
+import { readMarkdownTable } from "@zoonk/utils/markdown-table";
 import { findLanguage } from "../../library/activities/programs/program-languages";
 import { toCodeLines } from "./_utils/code-lines";
 import { isFenceEnd, readFenceStart } from "./_utils/fence-lines";
@@ -165,6 +166,11 @@ function toBlocks(
   });
 }
 
+function toTable(rows: string[][], isOptional: boolean): Found {
+  const code = rows.map((cells) => cells.join(" | ")).join("\n");
+  return { code, isOptional, kind: "table", language: "", marked: [], name: "", rows };
+}
+
 function readPieces(text: string): Read[] {
   const lines = text.split(/\r?\n/u);
   const pieces: Read[] = [];
@@ -182,10 +188,15 @@ function readPieces(text: string): Read[] {
   while (index < lines.length) {
     const line = lines[index] ?? "";
     const fence = readFence(lines, index);
+    const table = fence ? null : readMarkdownTable(lines, index);
+    const isOptional = path.some((heading) => OPTIONAL.test(heading.words));
 
-    if (fence) {
-      const isOptional = path.some((heading) => OPTIONAL.test(heading.words));
-
+    if (table) {
+      endWords();
+      pieces.push({ block: toTable([table.table.header, ...table.table.rows], isOptional) });
+      kind = "table";
+      index = table.end;
+    } else if (fence) {
       const found: Found[] = fence.code.trim()
         ? toBlocks(fence, { isOptional, kind, words: said.join("\n") })
         : [];

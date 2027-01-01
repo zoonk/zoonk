@@ -9,8 +9,9 @@ import {
   type PlayableLibraryLesson,
   type PlayableStepImage,
 } from "@zoonk/core/lesson-player/playable-lesson";
+import { writePlace } from "@zoonk/player/lesson/_utils/product-place";
 import { getCourseHref, getLessonHref } from "./lesson-href";
-import { listSorted } from "./lesson-words";
+import { readSort } from "./lesson-words";
 
 type Step = PlayableLibraryLesson["steps"][number];
 type StepOf<Kind extends Step["kind"]> = Extract<Step, { kind: Kind }>;
@@ -54,12 +55,13 @@ function writeVisual(visual: StepOf<"explanation">["content"]["visual"]): string
 }
 
 function writeExplanation({ content, image }: StepOf<"explanation">, toUrl: ToUrl): string {
-  const { action, compare, text, title, visual } = content;
+  const { action, compare, place, text, title, visual } = content;
 
   return toText([
     title && `## ${title}`,
     writePicture(image, toUrl),
     text,
+    place && writePlace(place),
     writeVisual(visual),
     ...(compare ? [...compare.others, compare.ours] : []).map(
       ({ goodFor, name, stopsAt }) => `**${name}**\n\n- ✓ ${goodFor}\n- – ${stopsAt}`,
@@ -89,13 +91,15 @@ function writeHook({ content, image, optionPictures }: StepOf<"hook">, toUrl: To
 }
 
 function writeSort({ content }: StepOf<"activity">): string {
+  const sort = readSort(content);
+
   return toText([
     `**${content.prompt}**`,
-    ...(listSorted(content) ?? []).flatMap(({ cases, label }) => [
+    ...(sort?.groups ?? []).flatMap(({ cases, label }) => [
       `**${label}**`,
       cases.map(({ text, why }) => `- ${text} (${why})`).join("\n"),
     ]),
-    content.check.explanation,
+    sort?.reveal,
   ]);
 }
 
