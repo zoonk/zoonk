@@ -74,4 +74,5 @@
     <string name="school_class_add_students">Add students</string>
     <string name="school_class_who">Who’s in %1$s?</string>
     <string name="school_class_what">What does %1$s learn?</string>
+    <string name="school_place_see_it">See it</string>
 </resources>

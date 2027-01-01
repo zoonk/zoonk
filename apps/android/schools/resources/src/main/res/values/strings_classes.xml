@@ -89,7 +89,7 @@
     <string name="school_class_ask">Ask the class</string>
     <string name="school_class_grades">Grades</string>
     <string name="school_class_papers">Papers</string>
-    <string name="school_class_nothing_given">No work yet</string>
+    <string name="school_class_nothing_given">Nothing given yet</string>
     <string name="school_class_practice">Find them practice</string>
     <plurals name="school_class_need_count">
         <item quantity="one">%1$d needs a hand</item>
@@ -103,6 +103,15 @@
     <string name="school_student_find">Find %1$s practice</string>
     <string name="school_student_no_notes">No notes yet</string>
     <string name="school_student_no_days">No attendance yet</string>
-    <string name="school_student_no_family">No family listed</string>
-    <string name="school_student_no_messages">No messages yet</string>
+    <string name="school_student_no_family">No adult yet</string>
+    <string name="school_class_no_tests">No tests yet</string>
+    <string name="school_class_by">By %1$s</string>
+    <string name="school_student_no_work">No work yet</string>
+    <string name="school_student_ask_adult">Ask the office to add an adult</string>
+    <string name="school_student_unreached">Nobody at home gets messages</string>
+    <string name="school_student_practice">Give practice</string>
+    <string name="school_classes_first">Make your first class</string>
+    <string name="school_student_add_adult">Add an adult</string>
+    <string name="school_class_print">Print papers</string>
+    <string name="school_student_choose_contacts">Choose who gets them</string>
 </resources>

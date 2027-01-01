@@ -12,7 +12,7 @@
     <!-- Which question a class is on, of how many. -->
     <string name="school_room_progress">%1$d of %2$d</string>
     <string name="school_room_read_cards">Read the cards</string>
-    <string name="school_room_show">Show the answer</string>
+    <string name="school_room_show">Show everyone the answer</string>
     <!-- Keeps what a class answered to one question of a test, which nobody sees yet. -->
     <string name="school_room_save">Save the answers</string>
     <string name="school_room_next">Next question</string>
@@ -35,10 +35,12 @@
     <!-- %1$s is a class. -->
     <string name="school_room_not_saved">What %1$s answered couldn’t be saved.</string>
     <string name="school_room_hold">A card held up in four ways. The letter at the top is the answer: A, B, C or D.</string>
-    <!-- [question-label] Asks a class a few questions. -->
-    <string name="school_room_questions">Questions</string>
+    <plurals name="school_room_questions">
+        <item quantity="one">%d question</item>
+        <item quantity="other">%d questions</item>
+    </plurals>
     <!-- Tables of a class racing by what they know. -->
-    <string name="school_room_race">Race</string>
+    <string name="school_room_race">A race</string>
     <!-- Groups of a class in a race. -->
     <string name="school_room_tables">Who’s at each table</string>
     <plurals name="school_room_table_count">
@@ -53,5 +55,7 @@
     <!-- How far one table got in a race. %2$s is a share, such as 40%. -->
     <string name="school_room_table_place">Table %1$d: %2$s</string>
     <string name="school_room_appear">Its questions show up here</string>
-    <string name="school_room_preview">See the questions</string>
+    <string name="school_room_how">How the class answers</string>
+    <string name="school_room_others">Other questions</string>
+    <string name="school_room_back">Back</string>
 </resources>

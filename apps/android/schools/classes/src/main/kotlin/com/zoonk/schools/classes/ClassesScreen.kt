@@ -9,7 +9,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -45,12 +44,14 @@ import com.zoonk.schools.today.end
 import com.zoonk.schools.today.start
 import com.zoonk.schools.ui.CircleState
 import com.zoonk.schools.ui.ClassCircle
+import com.zoonk.schools.ui.CoverButton
+import com.zoonk.schools.ui.CoverGround
 import com.zoonk.schools.ui.Door
 import com.zoonk.schools.ui.Doors
-import com.zoonk.schools.ui.KindPicture
 import com.zoonk.schools.ui.LocalPeopleHere
 import com.zoonk.schools.ui.PageColumn
 import com.zoonk.schools.ui.PictureKind
+import com.zoonk.schools.ui.SchoolCover
 import com.zoonk.schools.ui.classMark
 import com.zoonk.schools.ui.rememberNow
 import com.zoonk.schools.ui.rememberOpenSchoolPage
@@ -121,15 +122,20 @@ private fun Classes(
         }
     PageColumn(gap = 28.dp) {
         PageTitleRow(stringResource(R.string.school_place_classes)) {
-            if (add) {
+            if (add && list.classes.isNotEmpty()) {
                 IconButton({ web("classes/new") }) {
                     Icon(painterResource(ZoonkR.drawable.ic_add), stringResource(R.string.school_class_new))
                 }
             }
         }
         if (list.classes.isEmpty()) {
-            KindPicture(PictureKind.School)
-            Text(stringResource(R.string.school_classes_none))
+            if (add) {
+                SchoolCover(stringResource(R.string.school_classes_first), PictureKind.School) {
+                    CoverButton(stringResource(R.string.school_class_new)) { web("classes/new") }
+                }
+            } else {
+                SchoolCover(stringResource(R.string.school_classes_none), PictureKind.Nothing, ground = CoverGround.Calm)
+            }
         }
         groups.forEach { group ->
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

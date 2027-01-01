@@ -159,6 +159,7 @@ fun Door(
     done: Boolean = false,
     unwritten: Boolean = false,
     mark: (@Composable () -> Unit)? = null,
+    detail: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
 ) {
     val shape = RoundedCornerShape(ZoonkRadius.xl)
@@ -195,6 +196,10 @@ fun Door(
                     style = MaterialTheme.typography.bodySmall,
                     textAlign = TextAlign.Center,
                 )
+            }
+            if (detail != null) {
+                Spacer(Modifier.height(8.dp))
+                detail()
             }
         }
         Box(Modifier.align(Alignment.TopEnd).padding(10.dp)) {

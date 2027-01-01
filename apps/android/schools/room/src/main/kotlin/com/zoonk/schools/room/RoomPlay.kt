@@ -167,13 +167,12 @@ internal fun CountPicker(
     onPick: (Int) -> Unit,
 ) {
     var isOpen by rememberSaveable { mutableStateOf(false) }
-    val said = if (count == null) label else "$label: $count"
+    val number = (count ?: 0).toString()
+    val action = Modifier.semantics { contentDescription = "$label: $number" }
     if (count == null) {
-        IconButton(onClick = { isOpen = true }, Modifier.semantics { contentDescription = said }) {
-            Icon(painterResource(ZoonkR.drawable.ic_back_hand), contentDescription = null)
-        }
+        OutlinedButton({ isOpen = true }, action, leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_back_hand) }) { Text(number) }
     } else {
-        Button(onClick = { isOpen = true }, Modifier.semantics { contentDescription = said }) { Text(count.toString()) }
+        Button({ isOpen = true }, action, leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_back_hand) }) { Text(number) }
     }
     if (!isOpen) return
     TitledSheet(label, onDismiss = { isOpen = false }) {

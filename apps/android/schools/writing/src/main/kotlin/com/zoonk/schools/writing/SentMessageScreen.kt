@@ -48,8 +48,7 @@ import com.zoonk.schools.ui.ClassCircle
 import com.zoonk.schools.ui.ColumnList
 import com.zoonk.schools.ui.Face
 import com.zoonk.schools.ui.FaceGrid
-import com.zoonk.schools.ui.FaceTile
-import com.zoonk.schools.ui.FaceTone
+import com.zoonk.schools.ui.FaceResult
 import com.zoonk.schools.ui.PAGE_WIDTH
 import com.zoonk.schools.ui.TheirFiles
 import com.zoonk.schools.ui.ThingHead
@@ -106,16 +105,19 @@ private val SeeSentMessageOutputFamiliesInner.isLost get() = state == DeliverySt
 /** Each answer and how many gave it, or how many read what asks for nothing. */
 @Composable
 private fun Counts(sent: SeeSentMessageOutput) {
-    val families = sent.families
+    val families = sent.families.filterNot { it.isLost }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(32.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         for (choice in sent.choices) {
             AnswerCount(choice.label, families.count { it.answer?.choice == choice.key })
         }
-        when (sent.kind) {
-            "file" -> AnswerCount(stringResource(R.string.school_writing_sent_file), families.count { it.answer?.choice == "file" })
-            "tells" -> AnswerCount(stringResource(R.string.school_messages_read), families.count { !it.isLost && it.isOpened })
+        val asks = sent.choices.isNotEmpty() || sent.kind == "file"
+        if (sent.kind ==
+            "file"
+        ) {
+            AnswerCount(stringResource(R.string.school_writing_sent_file), families.count { it.answer?.choice == "file" })
         }
-        val waiting = families.count { !it.isLost && if (sent.kind == "tells") !it.isOpened else it.answer == null }
+        if (!asks) AnswerCount(stringResource(R.string.school_messages_read), families.count { it.isOpened })
+        val waiting = families.count { if (asks) it.answer == null else !it.isOpened }
         AnswerCount(stringResource(R.string.school_writing_not_yet), waiting)
     }
 }
@@ -159,25 +161,27 @@ private fun LazyListScope.families(
     item("families", contentType = "families") {
         var selected by rememberSaveable { mutableStateOf<String?>(null) }
         FaceGrid(Modifier.padding(top = if (missed.isEmpty()) 0.dp else 28.dp)) {
-            for (family in reached) {
+            for (family in reached.sortedWith(compareBy({ it.answer != null }, { it.isOpened }))) {
                 val choice = sent.choices.firstOrNull { it.key == family.answer?.choice }?.label
-                val done = if (sent.kind == "tells") family.isOpened else family.answer != null
+                val done = family.isOpened || family.answer != null
                 val name = formatList(family.children, currentLocale()).ifBlank { family.name }
-                val student = family.students.singleOrNull()
-                FaceTile(
-                    student?.let { initialsOf(it.name) } ?: family.initials,
-                    name,
-                    family.name,
-                    note = if (family.isOpened) stringResource(R.string.school_messages_read) else "",
-                    isChecked = done,
-                    tone = FaceTone.Plain,
-                    enabled = true,
-                    onPress = { selected = family.deliveryId },
+                val student = family.students.firstOrNull()
+                val line =
+                    when {
+                        !family.answer?.papers.isNullOrEmpty() -> stringResource(R.string.school_writing_sent_file)
+                        choice != null -> choice
+                        family.hasWritten -> stringResource(R.string.school_writing_replied)
+                        else -> null
+                    }
+                val read = if (family.isOpened) stringResource(R.string.school_messages_read) else null
+                FaceResult(
                     personId = student?.id ?: family.deliveryId,
-                    opens = true,
-                    line = choice,
-                    mark = ZoonkR.drawable.ic_check.takeIf { done },
-                )
+                    initials = student?.let { initialsOf(it.name) } ?: family.initials,
+                    name = name,
+                    description = listOfNotNull(name, family.name, line, read).distinct().joinToString(),
+                    line = line,
+                    share = if (done) 1f else null,
+                ) { selected = family.deliveryId }
             }
         }
         reached.firstOrNull { it.deliveryId == selected }?.let { family ->

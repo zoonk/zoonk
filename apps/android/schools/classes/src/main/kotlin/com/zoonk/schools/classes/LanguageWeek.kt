@@ -1,20 +1,24 @@
 package com.zoonk.schools.classes
 
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -29,8 +33,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
@@ -41,11 +48,14 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
+import com.zoonk.android.ui.components.DropdownMenu
+import com.zoonk.android.ui.components.GoalRing
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.QuietDisclosure
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TitledSheet
+import com.zoonk.android.ui.components.fitTo
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
@@ -55,27 +65,28 @@ import com.zoonk.android.ui.scaffold.ResourceContent
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.MoveLanguageStudentInput
 import com.zoonk.schools.api.models.SeeLanguageStudentInput
+import com.zoonk.schools.api.models.SeeLanguageStudentOutput
 import com.zoonk.schools.api.models.SeeLanguageWeeksOutput
 import com.zoonk.schools.api.models.SeeLanguageWeeksOutputWeeksInner
 import com.zoonk.schools.api.models.SeeLanguageWeeksOutputWeeksInnerStudentsInner
 import com.zoonk.schools.api.models.SetWeeklyMinutesInput
 import com.zoonk.schools.data.ClassesStore
+import com.zoonk.schools.navigation.ClassDestination
 import com.zoonk.schools.navigation.SchoolNavigator
-import com.zoonk.schools.navigation.SchoolPage
 import com.zoonk.schools.ui.CoverButton
 import com.zoonk.schools.ui.CoverGround
 import com.zoonk.schools.ui.Door
 import com.zoonk.schools.ui.Doors
 import com.zoonk.schools.ui.FaceGrid
-import com.zoonk.schools.ui.FaceStack
+import com.zoonk.schools.ui.FaceResult
 import com.zoonk.schools.ui.FaceTile
 import com.zoonk.schools.ui.FaceTone
+import com.zoonk.schools.ui.KindPicture
 import com.zoonk.schools.ui.PageColumn
-import com.zoonk.schools.ui.Pager
 import com.zoonk.schools.ui.PictureKind
+import com.zoonk.schools.ui.ProgressFace
 import com.zoonk.schools.ui.ResourcePage
 import com.zoonk.schools.ui.SchoolCover
-import com.zoonk.schools.ui.SchoolPerson
 import com.zoonk.schools.ui.ThingHead
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -85,9 +96,15 @@ import kotlinx.datetime.toJavaLocalDate
 import kotlinx.serialization.Serializable
 import java.io.IOException
 import java.util.UUID
+import com.zoonk.android.R as ZoonkR
 
 @Serializable
-internal data class LanguageWeekPage(val subject: String, val title: String, val person: String? = null, val week: String? = null) : SchoolPage
+internal data class LanguageWeekPage(
+    val subject: String,
+    val title: String,
+    val person: String? = null,
+    val week: String? = null,
+) : ClassDestination
 
 private typealias Week = SeeLanguageWeeksOutputWeeksInner
 private typealias Learner = SeeLanguageWeeksOutputWeeksInnerStudentsInner
@@ -112,7 +129,7 @@ internal fun LanguageCover(subject: String, title: String, store: ClassesStore, 
     val amount = rule?.minutes?.toInt() ?: 0
     val model = viewModel(key = subject) { LanguageChanges(store) }
     var edit by rememberSaveable(subject) { mutableStateOf(false) }
-    val people = week.students.map { SchoolPerson(it.personId.toString(), it.name.full) }
+    val asked = week.students.filter { it.target > 0 }
     val open = { navigator.open(LanguageWeekPage(subject, title)) }
     fun save(number: Int, chosen: List<UUID> = emptyList()) {
         model.ask(SetWeeklyMinutesInput(classSubjectId = UUID.fromString(subject), enrollmentIds = chosen, minutes = number.toLong()))
@@ -125,7 +142,11 @@ internal fun LanguageCover(subject: String, title: String, store: ClassesStore, 
             PictureKind.Minutes,
             ground = CoverGround.Language,
             fields = { Amounts(null, enabled = !model.saving) { save(it) } },
-            note = { TextButton({ edit = true }, enabled = !model.saving) { Text(stringResource(R.string.school_language_other)) } },
+            note = {
+                TextButton({ edit = true }, Modifier.fillMaxWidth(), enabled = !model.saving) {
+                    Text(stringResource(R.string.school_language_other))
+                }
+            },
         )
     } else {
         val weekly = pluralStringResource(R.plurals.school_language_weekly, amount, amount)
@@ -134,8 +155,17 @@ internal fun LanguageCover(subject: String, title: String, store: ClassesStore, 
             week.done(if (amount > 0) weekly else stringResource(R.string.school_language_none)),
             PictureKind.Minutes,
             ground = CoverGround.Language,
-            line = if (ahead) stringResource(R.string.school_language_from, report.starts.label()) else stringResource(R.string.school_language_current),
-            art = if (people.isEmpty()) null else { size -> FaceStack(people, size) },
+            line =
+                if (ahead) {
+                    stringResource(R.string.school_language_from, report.starts.label())
+                } else {
+                    stringResource(R.string.school_language_current)
+                },
+            art = if (asked.isEmpty()) null else { size ->
+                GoalRing(asked.count { it.minutes >= it.target }.toFloat() / asked.size, size = size) {
+                    KindPicture(PictureKind.Minutes, size * 0.72f)
+                }
+            },
             chip = { if (report.canTeach) OutlinedButton({ edit = true }) { Text(weekly) } },
         ) { CoverButton(stringResource(R.string.school_class_week), onClick = open) }
     }
@@ -149,15 +179,35 @@ internal fun LanguageCover(subject: String, title: String, store: ClassesStore, 
             onDismiss = { edit = false },
             footer = {
                 if (model.failed) Text(stringResource(R.string.school_not_saved), color = MaterialTheme.colorScheme.error)
-                CoverButton(stringResource(R.string.school_note_save), enabled = value != null && value in 1..300 && picked.isNotEmpty(), busy = model.saving) {
+                CoverButton(
+                    stringResource(R.string.school_note_save),
+                    enabled = value != null && value in 1..300 && picked.isNotEmpty(),
+                    busy = model.saving,
+                ) {
                     if (value != null) save(value, if (all.toSet() == picked.toSet()) emptyList() else picked.map(UUID::fromString))
                 }
-                if (amount > 0) TextButton({ save(0) }, enabled = !model.saving) { Text(stringResource(R.string.school_language_stop)) }
+                if (amount > 0) {
+                    TextButton({ save(0) }, Modifier.fillMaxWidth(), enabled = !model.saving) {
+                        Text(stringResource(R.string.school_language_stop))
+                    }
+                }
             },
         ) {
             Amounts(value) { choice -> field.edit { replace(0, length, choice.toString()) } }
-            OutlinedTextField(field, Modifier.fillMaxWidth(), label = stringResource(R.string.school_language_other), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), maxLength = 3)
-            val whom = if (all.size == picked.size) stringResource(R.string.school_language_everyone) else pluralStringResource(R.plurals.school_classes_students, picked.size, picked.size)
+            OutlinedTextField(
+                field,
+                Modifier.fillMaxWidth(),
+                label = stringResource(R.string.school_language_other),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                lineLimits = TextFieldLineLimits.SingleLine,
+                inputTransformation = InputTransformation.fitTo(3),
+            )
+            val whom =
+                if (all.size == picked.size) {
+                    stringResource(R.string.school_language_everyone)
+                } else {
+                    pluralStringResource(R.plurals.school_classes_students, picked.size, picked.size)
+                }
             QuietDisclosure(whom) {
                 FaceGrid {
                     for (person in week.students) {
@@ -176,7 +226,12 @@ internal fun LanguageCover(subject: String, title: String, store: ClassesStore, 
                     val names = week.students.filter { it.enrollmentId in own.enrollmentIds }.map { it.name.short }
                     if (names.isNotEmpty()) {
                         Text(
-                            pluralStringResource(R.plurals.school_language_own, own.minutes.toInt(), formatList(names, currentLocale()), own.minutes),
+                            pluralStringResource(
+                                R.plurals.school_language_own,
+                                own.minutes.toInt(),
+                                formatList(names, currentLocale()),
+                                own.minutes,
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
@@ -206,7 +261,11 @@ private fun Amounts(minutes: Int?, enabled: Boolean = true, pick: (Int) -> Unit)
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(value.toString(), style = MaterialTheme.typography.headlineMedium)
-                    Text(stringResource(R.string.school_language_minutes), style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
+                    Text(
+                        stringResource(R.string.school_language_minutes),
+                        style = MaterialTheme.typography.labelMedium,
+                        textAlign = TextAlign.Center,
+                    )
                 }
             }
         }
@@ -217,122 +276,215 @@ private fun Amounts(minutes: Int?, enabled: Boolean = true, pick: (Int) -> Unit)
 internal fun LanguageWeek(page: LanguageWeekPage, store: ClassesStore, navigator: SchoolNavigator) {
     val resource = remember(page.subject) { store.weeks(page.subject) }
     val state by resource.collectShown()
-    ResourcePage(page.title, resource, state, onBack = { navigator.back() }) { report ->
+    var editing by rememberSaveable(page) { mutableStateOf(false) }
+    var menu by remember { mutableStateOf(false) }
+    var failed by rememberSaveable { mutableStateOf(false) }
+    val export = state.value?.takeIf { page.person == null && it.canExport }?.let { rememberDownload(it) { error -> failed = error } }
+    val weeks = state.value
+    val student = weeks?.weeks?.find { it.from.toString() == page.week }?.students?.find { it.personId.toString() == page.person }
+    val placement = if (student != null && weeks.canTeach) {
+        val request = SeeLanguageStudentInput(
+            classSubjectId = UUID.fromString(page.subject),
+            personId = student.personId,
+            courseId = weeks.courseId,
+        )
+        remember(request) { store.placement(request) }
+    } else null
+    val progress = placement?.collectShown()?.value
+    val place = progress?.value
+    ResourcePage(
+        if (page.person == null) page.title else stringResource(R.string.school_language_week),
+        resource, state, onBack = { navigator.back() },
+        actions = {
+            if (export != null || (!editing && !place?.chapters.isNullOrEmpty())) {
+                Box {
+                    IconButton({ menu = true }) {
+                        Icon(painterResource(ZoonkR.drawable.ic_more_horiz), stringResource(R.string.school_class_more))
+                    }
+                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        if (export != null) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.school_language_download)) },
+                                onClick = {
+                                    menu = false
+                                    export()
+                                },
+                            )
+                        } else if (student != null) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.school_language_move, student.name.short)) },
+                                onClick = {
+                                    menu = false
+                                    editing = true
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+        },
+    ) { report ->
         var index by rememberSaveable(page) { mutableIntStateOf(0) }
         val week = if (page.week == null) report.weeks.getOrNull(index) else report.weeks.find { it.from.toString() == page.week }
-        if (week == null) {
-            Text(stringResource(R.string.school_language_none))
-        } else if (page.person == null) {
-            PageColumn {
+        PageColumn {
+            if (week == null || (page.person != null && student == null)) {
+                SchoolCover(stringResource(R.string.school_language_none), PictureKind.Minutes, ground = CoverGround.Language)
+            } else if (student == null) {
                 ThingHead(
-                    if (index == 0) stringResource(R.string.school_language_this) else stringResource(R.string.school_language_week_of, week.from.label()),
+                    if (index == 0) {
+                        stringResource(R.string.school_language_this)
+                    } else {
+                        stringResource(R.string.school_language_week_of, week.from.label())
+                    },
                     line = week.done(stringResource(R.string.school_language_none)),
-                    readout = { Pager(index + 1, report.weeks.size) { index = (index + 1) % report.weeks.size } },
+                    readout = {
+                        if (report.weeks.size > 1) Row {
+                            IconButton({ index++ }, enabled = index < report.weeks.lastIndex) {
+                                Icon(painterResource(ZoonkR.drawable.ic_chevron_left), stringResource(R.string.school_meetings_previous))
+                            }
+                            IconButton({ index-- }, enabled = index > 0) {
+                                Icon(painterResource(ZoonkR.drawable.ic_chevron_right), stringResource(R.string.school_meetings_next))
+                            }
+                        }
+                    },
                 )
+                if (week.students.isEmpty()) {
+                    SchoolCover(stringResource(R.string.school_class_no_students), PictureKind.LoginCard, ground = CoverGround.Calm)
+                }
                 FaceGrid {
-                    for (student in week.students.sortedBy { if (it.target == 0L) 2 else if (it.minutes < it.target) 0 else 1 }) {
-                        val id = student.personId.toString()
-                        FaceTile(
-                            student.name.initials, student.name.short, student.name.full, "",
-                            isChecked = student.target > 0 && student.minutes >= student.target,
-                            tone = FaceTone.Plain,
-                            enabled = true,
-                            onPress = { navigator.open(page.copy(person = id, week = week.from.toString())) },
-                            personId = id,
-                            opens = true,
-                            line = stringResource(R.string.school_today_minutes, student.minutes),
+                    for (one in week.students.sortedBy { if (it.target == 0L) 2 else if (it.minutes < it.target) 0 else 1 }) {
+                        val id = one.personId.toString()
+                        val minutes = stringResource(R.string.school_today_minutes, one.minutes)
+                        val total = if (one.target > 0) stringResource(R.string.school_language_of, one.minutes, one.target) else minutes
+                        FaceResult(id, one.name.initials, one.name.short, listOf(one.name.full, total).joinToString(), minutes, one.share) {
+                            navigator.open(page.copy(person = id, week = week.from.toString()))
+                        }
+                    }
+                }
+                if (failed) Text(stringResource(R.string.school_not_saved), color = MaterialTheme.colorScheme.error)
+            } else {
+                StudentWeek(page, store, student, report, week, place, editing) { editing = false }
+                if (progress != null && place == null) {
+                    val scope = rememberCoroutineScope()
+                    ResourceContent(progress, onRetry = { scope.launch { placement.refresh() } }) {}
+                }
+            }
+        }
+    }
+}
+
+private val Learner.share: Float?
+    get() = if (target > 0) minutes.toFloat() / target else null
+
+@Composable
+private fun StudentWeek(
+    page: LanguageWeekPage,
+    store: ClassesStore,
+    student: Learner,
+    report: SeeLanguageWeeksOutput,
+    week: Week,
+    place: SeeLanguageStudentOutput?,
+    editing: Boolean,
+    close: () -> Unit,
+) {
+    val model = viewModel { LanguageChanges(store) }
+    VisitOf(model.visit)
+    ActOn(model.changed) { close() }
+    val at = place?.chapters?.firstOrNull { it.id == place.chapterId }
+    ThingHead(if (editing) stringResource(R.string.school_language_move, student.name.short) else student.name.full)
+    if (editing) {
+        BackHandler(onBack = close)
+        Doors {
+            for (chapter in place?.chapters.orEmpty()) {
+                Door(chapter.title, picture = chapter.picture, picked = at == chapter) {
+                    if (at == chapter) {
+                        close()
+                    } else {
+                        model.move(
+                            MoveLanguageStudentInput(
+                                classSubjectId = UUID.fromString(page.subject),
+                                courseId = report.courseId,
+                                personId = student.personId,
+                                chapterId = chapter.id,
+                            ),
                         )
                     }
                 }
-                if (report.canExport) Download(report)
-            }
-        } else {
-            val person = week.students.firstOrNull { it.personId.toString() == page.person }
-            if (person != null) {
-                StudentWeek(page, store, person, report, week)
-            } else {
-                Text(stringResource(R.string.school_student_no_days))
             }
         }
-    }
-}
-
-@Composable
-private fun StudentWeek(page: LanguageWeekPage, store: ClassesStore, student: Learner, report: SeeLanguageWeeksOutput, week: Week) {
-    val request = SeeLanguageStudentInput(classSubjectId = UUID.fromString(page.subject), personId = student.personId, courseId = report.courseId)
-    val model = viewModel { LanguageChanges(store) }
-    var editing by rememberSaveable { mutableStateOf(false) }
-    VisitOf(model.visit)
-    ActOn(model.changed) { editing = false }
-    PageColumn {
+        TextButton(close, Modifier.fillMaxWidth(), enabled = !model.saving) { Text(stringResource(android.R.string.cancel)) }
+    } else {
         val current = week == report.weeks.firstOrNull()
         val total = when {
-            current && student.target > 0 -> pluralStringResource(R.plurals.school_language_week_target, student.target.toInt(), student.minutes, student.target)
+            current && student.target > 0 -> pluralStringResource(
+                R.plurals.school_language_week_target,
+                student.target.toInt(),
+                student.minutes,
+                student.target,
+            )
             current -> pluralStringResource(R.plurals.school_language_week_time, student.minutes.toInt(), student.minutes)
-            student.target > 0 -> pluralStringResource(R.plurals.school_language_past_target, student.target.toInt(), student.minutes, student.target, week.from.label())
+            student.target > 0 -> pluralStringResource(
+                R.plurals.school_language_past_target,
+                student.target.toInt(),
+                student.minutes,
+                student.target,
+                week.from.label(),
+            )
             else -> pluralStringResource(R.plurals.school_language_past_time, student.minutes.toInt(), student.minutes, week.from.label())
         }
-        val title = stringResource(R.string.school_language_move, student.name.short)
-        ThingHead(if (editing) title else student.name.full, line = total)
-        if (!editing) {
-            val most = student.days.maxOfOrNull { it.seconds }?.coerceAtLeast(60) ?: 60L
-            val locale = currentLocale()
-            FlowRow(horizontalArrangement = Arrangement.SpaceEvenly, modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                for (day in student.days) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(when {
-                            day.seconds == 0L -> "0"
-                            day.seconds < 60 -> stringResource(R.string.school_language_less)
-                            else -> (day.seconds / 60).toString()
-                        }, style = MaterialTheme.typography.labelMedium)
-                        Box(Modifier.height(96.dp), contentAlignment = Alignment.BottomCenter) {
-                            Box(Modifier.width(22.dp).height(96.dp * day.seconds.toFloat() / most.toFloat()).background(MaterialTheme.colorScheme.tertiary, MaterialTheme.shapes.small))
-                        }
-                        Text(weekdayNames(locale).short.getValue(day.date.toJavaLocalDate().dayOfWeek), style = MaterialTheme.typography.labelMedium)
-                    }
-                }
+        SchoolCover(
+            at?.title ?: stringResource(R.string.school_language_practice),
+            PictureKind.Practice,
+            line = total,
+            ground = CoverGround.Language,
+            art = { ProgressFace(student.personId.toString(), student.name.initials, student.share, it) },
+            actions = model.undo?.let { previous ->
+                { CoverButton(stringResource(R.string.school_family_undo), enabled = !model.saving) { model.move(previous, back = true) } }
+            },
+        )
+        PracticeDays(student)
+    }
+    if (model.failed) Text(stringResource(R.string.school_not_saved), color = MaterialTheme.colorScheme.error)
+}
+
+@Composable
+private fun PracticeDays(student: Learner) {
+    val most = student.days.maxOfOrNull { it.seconds }?.coerceAtLeast(60) ?: 60L
+    val names = weekdayNames(currentLocale())
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
+        for (day in student.days) {
+            val weekday = names.full.getValue(day.date.toJavaLocalDate().dayOfWeek)
+            val minutes = if (day.seconds in 1L..59L) stringResource(R.string.school_language_less) else (day.seconds / 60).toString()
+            val spoken = stringResource(R.string.school_language_day, weekday, minutes)
+            Column(
+                Modifier.weight(1f).clearAndSetSemantics { contentDescription = spoken },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                if (day.seconds > 0) Text(minutes, style = MaterialTheme.typography.labelMedium)
+                val color = if (day.seconds > 0) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.surfaceContainerHighest
+                Box(
+                    Modifier.fillMaxWidth(0.67f)
+                        .height(maxOf(4.dp, 72.dp * (day.seconds.toFloat() / most)))
+                        .background(color, MaterialTheme.shapes.small),
+                )
+                Text(weekday.take(1), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-        }
-        if (report.canTeach) {
-            val placement = remember(request) { store.placement(request) }
-            val state by placement.collectShown()
-            val scope = rememberCoroutineScope()
-            ResourceContent(state, onRetry = { scope.launch { placement.refresh() } }) { place ->
-                val at = place.chapters.firstOrNull { it.id == place.chapterId }
-                if (editing) {
-                    Doors {
-                        for (chapter in place.chapters) {
-                            Door(chapter.title, picture = chapter.picture, picked = at == chapter, locked = false) {
-                                if (at != chapter) model.move(MoveLanguageStudentInput(classSubjectId = request.classSubjectId, courseId = request.courseId, personId = request.personId, chapterId = chapter.id))
-                            }
-                        }
-                    }
-                    TextButton({ editing = false }) { Text(stringResource(android.R.string.cancel)) }
-                } else if (place.chapters.isNotEmpty()) {
-                    SchoolCover(at?.title ?: stringResource(R.string.school_language_practice), PictureKind.Practice, picture = at?.picture, ground = CoverGround.Language) {
-                        CoverButton(title, enabled = !model.saving) { editing = true }
-                        model.undo?.let { previous ->
-                            TextButton({ model.move(previous, back = true) }, enabled = !model.saving) { Text(stringResource(R.string.school_family_undo)) }
-                        }
-                    }
-                }
-            }
-            if (model.failed) Text(stringResource(R.string.school_not_saved), color = MaterialTheme.colorScheme.error)
         }
     }
 }
 
 @Composable
-private fun Download(report: SeeLanguageWeeksOutput) {
+private fun rememberDownload(report: SeeLanguageWeeksOutput, onFailure: (Boolean) -> Unit): () -> Unit {
+    val weeks = report.weeks.asReversed()
     val resolver = LocalContext.current.contentResolver
     val scope = rememberCoroutineScope()
     val heading = stringResource(R.string.school_language_student)
-    val titles = report.weeks.map { "${it.from} (${stringResource(R.string.school_today_minutes, it.minutes)})" }
-    var failed by rememberSaveable { mutableStateOf(false) }
+    val titles = weeks.map { "${it.from} (${stringResource(R.string.school_today_minutes, it.minutes)})" }
     val download = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { file ->
         if (file == null) return@rememberLauncherForActivityResult
         scope.launch {
-            failed = withContext(Dispatchers.IO) {
+            val failed = withContext(Dispatchers.IO) {
                 try {
                     val stream = resolver.openOutputStream(file) ?: return@withContext true
                     stream.bufferedWriter().use { out ->
@@ -345,7 +497,7 @@ private fun Download(report: SeeLanguageWeeksOutput) {
                         row(listOf(heading) + titles)
                         val people = report.weeks.flatMap { it.students }.distinctBy { it.personId }
                         for (person in people) {
-                            row(listOf(person.name.full) + report.weeks.map { week ->
+                            row(listOf(person.name.full) + weeks.map { week ->
                                 week.students.find { it.personId == person.personId }?.minutes?.toString().orEmpty()
                             })
                         }
@@ -355,8 +507,8 @@ private fun Download(report: SeeLanguageWeeksOutput) {
                     true
                 }
             }
+            onFailure(failed)
         }
     }
-    TextButton({ download.launch("minutes.csv") }) { Text(stringResource(R.string.school_language_download)) }
-    if (failed) Text(stringResource(R.string.school_not_saved), color = MaterialTheme.colorScheme.error)
+    return { download.launch("minutes.csv") }
 }

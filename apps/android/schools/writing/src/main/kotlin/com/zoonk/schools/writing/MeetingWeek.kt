@@ -1,5 +1,6 @@
 package com.zoonk.schools.writing
 
+import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -35,21 +38,22 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
+import com.zoonk.android.ui.format.formatTimeOfDay
 import com.zoonk.android.ui.format.weekdayNames
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.ListMyMeetingsOutputInner
 import com.zoonk.schools.api.models.OfferMeetingsInputEveningsInner
 import com.zoonk.schools.ui.PersonFace
 import com.zoonk.schools.ui.initialsOf
-import com.zoonk.schools.ui.showClockTime
 import kotlinx.datetime.toKotlinLocalDate
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import kotlin.time.toJavaInstant
@@ -124,18 +128,10 @@ internal fun MeetingWeek(
             val label = 60.dp * scale
             val cell = maxOf(52.dp * scale, (maxWidth - label - 20.dp) / 5)
             val names = days.map { formatDate(it, locale, DateStyle.WeekdayDay) }
-            val hours =
-                (first..last).map {
-                    showClockTime(
-                        days
-                            .first()
-                            .atTime(it, 0)
-                            .toLocalTime()
-                            .toString(),
-                    )
-                }
+            val clock24 = DateFormat.is24HourFormat(LocalContext.current)
+            val hours = (first..last).map { formatTimeOfDay(LocalTime.of(it, 0), locale, clock24) }
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom) {
-                Column(Modifier.width(label), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(Modifier.widthIn(min = label), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     for (time in hours) {
                         Box(Modifier.height(48.dp), contentAlignment = Alignment.CenterStart) {
                             Text(time, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
@@ -211,6 +207,6 @@ internal fun MeetingWeek(
                 }
             }
         }
-        if (first > 7) TextButton({ early = true }) { Text(stringResource(R.string.school_meetings_other)) }
+        if (first > 7) OutlinedButton({ early = true }) { Text(stringResource(R.string.school_meetings_other)) }
     }
 }
