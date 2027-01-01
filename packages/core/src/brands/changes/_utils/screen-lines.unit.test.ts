@@ -71,8 +71,20 @@ describe(readScreen, () => {
     expect(lines.map((line) => [line.before, line.after])).toStrictEqual([
       ["Where it falls", "Where it falls"],
       ["Watch the ball.", "Watch the ball."],
+      ["Let go", "Let go"],
       ["left", "left"],
       ["It falls left.", "It lands left."],
+    ]);
+
+    // Its button, and words beside the drawing that aren't the ones on it.
+    const sly = { ...after, drawn: { ...after?.drawn, press: "Agree" }, text: "Anything else." };
+    const shown = readScreen({ after: sly, before: after }).lines;
+
+    expect(
+      shown.filter((line) => changesLine(line)).map((line) => [line.before, line.after]),
+    ).toStrictEqual([
+      [null, "Anything else."],
+      ["Let go", "Agree"],
     ]);
   });
 

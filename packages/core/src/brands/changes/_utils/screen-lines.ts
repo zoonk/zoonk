@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { isJsonObject } from "@zoonk/utils/json";
 import { drawnExplanationSchema } from "../../../library/drawings/drawn-contract";
-import { linesOfDrawn } from "../../../library/drawings/words-of-drawn";
+import { wordsOfDrawn } from "../../../library/drawings/words-of-drawn";
 import {
   type Place,
   entry,
@@ -36,6 +36,11 @@ const READING_ORDER = [
   "prompt",
   "template",
   "text",
+  "ask",
+  "press",
+  "word",
+  "line",
+  "after",
   "ideas",
   "groups",
   "items",
@@ -166,43 +171,59 @@ function toLeaves({
   );
 }
 
-/** A case on the lesson's map, without which part of the drawing its small copy shows. */
-function toReadCase(one: unknown): unknown {
-  if (!isJsonObject(one)) {
-    return one;
+/** Where a lesson's words go on its drawing: new in every version, made by us alone and nothing anybody reads. */
+const ON_DRAWING: ReadonlySet<string> = new Set([
+  "afterMarks",
+  "drawing",
+  "look",
+  "marks",
+  "part",
+  "place",
+  "places",
+  "start",
+]);
+
+function dropPlaces(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map((one) => dropPlaces(one));
   }
 
-  const { part: _part, place: _place, ...said } = one;
-  return said;
+  return isJsonObject(value)
+    ? Object.fromEntries(
+        Object.entries(value)
+          .filter(([key]) => !ON_DRAWING.has(key))
+          .map(([key, one]) => [key, dropPlaces(one)]),
+      )
+    : value;
 }
 
 /**
- * What a screen or a lesson's map says. One on a drawing says its words twice, and the rest of it is where on the drawing
- * they go: that's new in every version, and tells nobody anything.
+ * What a screen or a lesson's map says, where it's told on a drawing. `text` says the same words again for whatever reads
+ * that alone, and goes only when it does. All the rest stays, so what no line can tell is still said to change.
  */
 export function toRead(content: unknown): unknown {
   if (!isJsonObject(content)) {
     return content;
   }
 
-  const { fields, ideas, title } = content;
-  const drawn = drawnExplanationSchema.safeParse(content.drawn);
+  const { drawn, fields, ideas, ...rest } = content;
+  const explanation = drawnExplanationSchema.safeParse(drawn);
 
-  if (drawn.success) {
-    return { items: linesOfDrawn(drawn.data), title };
+  if (explanation.success) {
+    const { text, ...others } = rest;
+    const isSaid = text === wordsOfDrawn(explanation.data);
+    return { ...others, ...(isSaid ? {} : { text }), drawn: dropPlaces(drawn) };
   }
 
-  if (isJsonObject(fields) && isJsonObject(fields.drawn)) {
-    return { ...content, fields: { ...fields, drawn: { asks: fields.drawn.asks } } };
+  if (isJsonObject(fields) && "drawn" in fields) {
+    return { ...content, fields: { ...fields, drawn: dropPlaces(fields.drawn) } };
   }
 
   return Array.isArray(ideas)
     ? {
         ...content,
         ideas: ideas.map((idea) =>
-          isJsonObject(idea) && Array.isArray(idea.cases)
-            ? { ...idea, cases: idea.cases.map((one) => toReadCase(one)) }
-            : idea,
+          isJsonObject(idea) && "cases" in idea ? { ...idea, cases: dropPlaces(idea.cases) } : idea,
         ),
       }
     : content;
