@@ -555,7 +555,7 @@ msgstr "O que vem agora para {name}?"
 #: src/app/[lang]/(app)/classes/[classId]/plan/another/page.tsx
 msgctxt "PO71PK"
 msgid "A topic or your own words"
-msgstr "Um tópico ou suas próprias palavras"
+msgstr "Tópico ou suas palavras"
 
 #. [heading] The topics a class has next. {subject} is Math or Science.
 #: src/app/[lang]/(app)/classes/[classId]/plan/another/page.tsx
@@ -12827,7 +12827,7 @@ msgstr "Desativado"
 #: src/components/settings/ai-settings.tsx
 msgctxt "Zh-5A6"
 msgid "On"
-msgstr "Ativada"
+msgstr "Ativado"
 
 #. AI helps a student only while a teacher has the class open.
 #: src/components/settings/ai-settings.tsx

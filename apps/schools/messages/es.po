@@ -555,7 +555,7 @@ msgstr "¿Qué sigue para {name}?"
 #: src/app/[lang]/(app)/classes/[classId]/plan/another/page.tsx
 msgctxt "PO71PK"
 msgid "A topic or your own words"
-msgstr "Un tema o tus propias palabras"
+msgstr "Un tema o tus palabras"
 
 #. [heading] The topics a class has next. {subject} is Math or Science.
 #: src/app/[lang]/(app)/classes/[classId]/plan/another/page.tsx

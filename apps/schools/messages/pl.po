@@ -915,7 +915,7 @@ msgstr "Witamy! Od teraz {name} jest w klasie {className}. W razie potrzeby pr
 #: src/components/work/ways-to-hand-in.tsx
 msgctxt "k2veDA"
 msgid "Write"
-msgstr "Napisz"
+msgstr "Pisz"
 
 #: src/app/[lang]/(app)/messages/page.tsx
 msgctxt "zu9kMq"
@@ -12827,7 +12827,7 @@ msgstr "Wył."
 #: src/components/settings/ai-settings.tsx
 msgctxt "Zh-5A6"
 msgid "On"
-msgstr "Włączona"
+msgstr "Wł."
 
 #. AI helps a student only while a teacher has the class open.
 #: src/components/settings/ai-settings.tsx

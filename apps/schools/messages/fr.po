@@ -1013,7 +1013,7 @@ msgstr "{count, plural, one {Inviter # famille} other {Inviter # familles}}"
 #: src/components/invite/family-rows.tsx
 msgctxt "LipWHD"
 msgid "{count, number} of {all, number} families are in"
-msgstr "{count, number} familles sur {all, number} sont entrées"
+msgstr "Familles entrées : {count, number} sur {all, number}"
 
 #: src/app/[lang]/(app)/people/invite/page.tsx
 #: src/components/search/use-office-pages.ts
@@ -15036,7 +15036,7 @@ msgstr "Tout afficher ({count, number})"
 #: src/components/student/student-learning.tsx
 msgctxt "42VnBH"
 msgid "Knows {known, number} of {met, number} skills"
-msgstr "Maîtrise {known, number} compétences sur {met, number}"
+msgstr "Compétences acquises : {known, number} sur {met, number}"
 
 #: src/components/student/student-learning.tsx
 msgctxt "U_dC4_"
@@ -16793,7 +16793,7 @@ msgstr "12 derniers mois"
 #: src/components/training/training-view.tsx
 msgctxt "Nvaw9z"
 msgid "{done, number} of {lessons, number} lessons"
-msgstr "{done, number} leçons sur {lessons, number}"
+msgstr "Leçons : {done, number} sur {lessons, number}"
 
 #: src/components/training/training-view.tsx
 msgctxt "iteS1w"

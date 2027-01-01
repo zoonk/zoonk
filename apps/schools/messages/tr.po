@@ -555,7 +555,7 @@ msgstr "{name}: sırada ne var?"
 #: src/app/[lang]/(app)/classes/[classId]/plan/another/page.tsx
 msgctxt "PO71PK"
 msgid "A topic or your own words"
-msgstr "Bir konu ya da kendi sözleriniz"
+msgstr "Konu ya da kendi sözleriniz"
 
 #. [heading] The topics a class has next. {subject} is Math or Science.
 #: src/app/[lang]/(app)/classes/[classId]/plan/another/page.tsx
@@ -7726,7 +7726,7 @@ msgstr "Kartlarını yazdır"
 #: src/components/keys/email-sheet.tsx
 msgctxt "oklsRO"
 msgid "With their own email"
-msgstr "Kendi e-posta adresleriyle"
+msgstr "Kendi e-postalarıyla"
 
 #. How many students have an email of their own, of how many in the class.
 #. How many students did something, of everybody it's for.
