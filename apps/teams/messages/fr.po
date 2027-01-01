@@ -624,7 +624,7 @@ msgid "Practice with a colleague"
 msgstr "S’entraîner avec un collègue"
 
 #. Title of a file with a company's records of training.
-#: src/app/[lang]/(app)/c/[company]/(task)/proof/[[...shown]]/page.tsx
+#: src/app/[lang]/(app)/c/[company]/(task)/proof/[...shown]/page.tsx
 #: src/app/[lang]/(app)/inspect/[token]/layout.tsx
 msgctxt "wdRceg"
 msgid "Training records"
@@ -1478,12 +1478,6 @@ msgstr ""
 msgctxt "7WCdnc"
 msgid "Only an owner can turn it on"
 msgstr "Seul un propriétaire peut l’activer"
-
-#. A button. Turns on practice by phone, by chat or help in a lesson.
-#: src/components/billing/practice-rows.tsx
-msgctxt "2Oo53q"
-msgid "Turn it on"
-msgstr ""
 
 #. What practicing by phone costs. {price} already says it's an estimate, such as About $0.45.
 #: src/components/billing/practice-rows.tsx

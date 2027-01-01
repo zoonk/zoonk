@@ -7,6 +7,7 @@ import { hasLivePlan } from "../has-live-plan";
 import { CLOCK, oweMessages, readClock } from "../messages/owe-message";
 import { FIRST_INVITATION } from "../messages/way-in";
 import { getWorkingMomentBefore } from "../messages/working-hours";
+import { shareCompany } from "../people/_utils/lock-company";
 import { getCompanyDay } from "../required/_utils/today";
 
 async function keepPaid(organizationIds: readonly string[], now: Date): Promise<string[]> {
@@ -109,14 +110,23 @@ export async function oweFirstInvitations(now: Date): Promise<number> {
 
   await Promise.all(
     [...together.values()].map((people) =>
-      db.transaction((tx) =>
-        oweMessages(tx, {
+      db.transaction(async (tx) => {
+        const [first] = people;
+
+        if (!first) {
+          return;
+        }
+
+        // Everybody was found before this: a company deleted since has nobody left to write to.
+        await shareCompany(tx, first.person.organizationId);
+
+        await oweMessages(tx, {
           about: FIRST_INVITATION,
           kind: "invite",
-          notBefore: people[0]?.notBefore,
+          notBefore: first.notBefore,
           personIds: people.map(({ person }) => person.id),
-        }),
-      ),
+        });
+      }),
     ),
   );
 

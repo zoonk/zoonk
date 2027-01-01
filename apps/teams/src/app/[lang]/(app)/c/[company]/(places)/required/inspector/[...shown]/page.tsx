@@ -7,7 +7,7 @@ import { getInspectorTitle } from "@/lib/required-words";
 import { readShown } from "@/lib/shown-proof";
 import { type Metadata } from "next";
 
-type Props = PageProps<"/[lang]/c/[company]/required/inspector/[[...shown]]">;
+type Props = PageProps<"/[lang]/c/[company]/required/inspector/[...shown]">;
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: await getInspectorTitle() };
