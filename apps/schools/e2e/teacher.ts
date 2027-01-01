@@ -3,6 +3,7 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect } from "@zoonk/e2e/fixtures";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { asSchool, schoolClassFixture } from "../../../packages/core/src/_test-utils/school-class";
+import { setSettings } from "../../../packages/core/src/schools/_test-utils/set-settings";
 import { type writeItems } from "../../../packages/core/src/schools/_test-utils/written-item";
 import { openYear } from "../../../packages/core/src/schools/places/open-year";
 import { signInNewPerson } from "./account";
@@ -14,7 +15,7 @@ function daysFromNow(days: number): string {
   return new Date(Date.now() + days * MS_PER_DAY).toISOString().slice(0, "YYYY-MM-DD".length);
 }
 
-/** Every day has classes, so a weekend or a holiday never changes what a test finds. */
+/** Every day has classes and no hour is quiet, so a holiday or a night never changes what a test finds. */
 export async function openEveryDay(schoolId: string) {
   const opened = openYear({
     changes: { week: Array.from({ length: DAYS_PER_WEEK }, (_, day) => day) },
@@ -34,6 +35,8 @@ export async function openEveryDay(schoolId: string) {
     await client.update(tables.schoolYears).set({ endsOn, rules, startsOn });
     await client.update(tables.enrollments).set({ startsOn });
   });
+
+  await setSettings(schoolId, { quietHours: { from: "00:00", to: "00:00" } });
 }
 
 /** Signs in a new teacher of a new class, at a school whose plan has everything, whose students are called "Student 1" and so on. */

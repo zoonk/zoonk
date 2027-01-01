@@ -140,10 +140,7 @@ async function answerEachWay(
 ) {
   const answered: NonNullable<Awaited<ReturnType<typeof answerBoth>>>[] = [];
 
-  const sides: (keyof AnswerPair)[] =
-    step.kind === "reading" || step.kind === "listening" ? ["right"] : ["wrong", "right"];
-
-  for (const side of sides) {
+  for (const side of ["wrong", "right"] as const) {
     // oxlint-disable-next-line no-await-in-loop -- One answer comes after the other.
     const said = await answerBoth(step, side);
 
@@ -216,27 +213,6 @@ describe("a lesson kept by Zoonk and by a school", () => {
     const { school } = await both.finishBoth();
 
     expect(school).toMatchObject({ finished: { waiting: 0 }, status: "finished" });
-  });
-
-  it("leaves an unlisted line unscored in school when only the app has a judge", async () => {
-    const both = await setUp(() => languageLessonFixture());
-    const reading = both.loaded.steps.find((step) => step.kind === "reading");
-
-    if (!reading) {
-      throw new Error("Expected a line to put together.");
-    }
-
-    const said = await both.answerBoth(reading, "wrong");
-
-    expect(said?.school).toMatchObject({
-      result: { checked: false, feedback: null },
-      status: "checked",
-    });
-
-    expect(said?.zoonk).toMatchObject({
-      result: { checked: true, isCorrect: false },
-      status: "checked",
-    });
   });
 
   it("agrees on language answers decided by the screen and restores them in order", async () => {

@@ -185,7 +185,8 @@ function InTown({ schoolId, town }: { schoolId: string; town: NonNullable<SeenTo
       </div>
       <SureButton
         busy={pending}
-        className="-ms-3 self-start"
+        className="self-start"
+        edge="start"
         description={loses.join(" ")}
         onSure={(close) => change(() => leaveTownAction({ schoolId, townId }), { onDone: close })}
         title={t("Leave {town}?", { town: name })}

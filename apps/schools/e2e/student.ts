@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { type Browser, type BrowserContext, type Page } from "@playwright/test";
-import { db, eq, foundRow, tables } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
 import { type StudentPlace } from "../../../packages/core/scripts/write-student-keys";
 import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
+import { setSettings } from "../../../packages/core/src/schools/_test-utils/set-settings";
 import {
   SCHOOL_SESSION_COOKIE,
   digestToken,
@@ -42,10 +43,7 @@ async function nameHelpers(schoolId: string): Promise<void> {
     return [teacher.id, counselor.id];
   });
 
-  await db
-    .update(tables.schools)
-    .set({ settings: { helpers } })
-    .where(eq(tables.schools.id, schoolId));
+  await setSettings(schoolId, { helpers });
 }
 
 /** Signs a student in on this device, as their class's code, card or picture would. */

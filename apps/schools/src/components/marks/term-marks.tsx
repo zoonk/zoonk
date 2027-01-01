@@ -1,26 +1,19 @@
 "use client";
 
-import { getSchoolSubject } from "@/lib/school-subject";
 import { type SharedMarks } from "@zoonk/core/schools/marks/shared-marks";
 import { type Words } from "@zoonk/core/schools/places/place-words-schema";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { getPassMark, isMarked } from "@zoonk/core/schools/places/scale-values";
-import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowIcon,
-  ListRowTitle,
-  ListRowTrailing,
-} from "@zoonk/learn/_components/list-group";
+import { ListGroup } from "@zoonk/learn/_components/list-group";
 import {
   PageSection,
   PageSectionDetail,
   PageSectionHeader,
   PageSectionTitle,
 } from "@zoonk/learn/_components/page";
-import { SubjectGlyph } from "@zoonk/learn/_components/subject-label";
+import { PictureRow } from "@zoonk/learn/_components/picture-row";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { getSubjectPicture } from "../look/kind-stickers";
 import { ResultText } from "./mark-text";
 
 type Term = SharedMarks["terms"][number];
@@ -84,19 +77,15 @@ export function TermMarks({
       <TermHeading shared={shared} term={term} words={words} />
       <ListGroup>
         {marked.map(({ gradeKey, id, key, name, value }) => (
-          <ListRow className="items-center" key={id}>
-            <ListRowIcon>
-              <SubjectGlyph subject={getSchoolSubject(key)} />
-            </ListRowIcon>
-            <ListRowContent>
-              <ListRowTitle>
-                {readName({ language: locale, languages: paper.languages, name })}
-              </ListRowTitle>
-            </ListRowContent>
-            <ListRowTrailing className="text-foreground font-sans text-sm">
+          <PictureRow
+            key={id}
+            picture={getSubjectPicture({ languages: paper.languages, subjectKey: key })}
+            title={readName({ language: locale, languages: paper.languages, name })}
+          >
+            <span className="text-foreground text-base">
               <ResultText scale={paper.scales[gradeKey] ?? null} value={value} />
-            </ListRowTrailing>
-          </ListRow>
+            </span>
+          </PictureRow>
         ))}
         {children}
       </ListGroup>

@@ -1,8 +1,6 @@
 "use client";
 
-import { getSchoolSubject } from "@/lib/school-subject";
 import { PersonFace } from "@zoonk/learn/_components/person-face";
-import { SubjectGlyph } from "@zoonk/learn/_components/subject-label";
 import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { ItemLine } from "@zoonk/learn/questions/item-text";
@@ -11,6 +9,7 @@ import { BookOpenIcon, CalendarPlusIcon, ChevronRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ItemCode } from "../library/item-code";
 import { ClassCircle } from "../look/class-circle";
+import { SubjectPicture } from "../look/picture";
 import { useRoleName } from "../people/role-name";
 import { type SearchRow } from "./build-groups";
 
@@ -150,9 +149,7 @@ function RowContent({ row }: { row: SearchRow }) {
   if (row.kind === "subject") {
     return (
       <>
-        <span className="flex size-4 shrink-0 items-center justify-center">
-          <SubjectGlyph subject={getSchoolSubject(row.subjectKey)} />
-        </span>
+        <SubjectPicture className="size-5 shrink-0" subjectKey={row.subjectKey} />
         <RowText>
           <ItemLine text={row.name} />
         </RowText>

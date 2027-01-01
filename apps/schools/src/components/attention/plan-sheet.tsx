@@ -36,7 +36,7 @@ function NoticeButton({ onNotice }: { onNotice: () => void }) {
   const t = useExtracted();
 
   return (
-    <Button className="self-start" onClick={onNotice} variant="ghost">
+    <Button className="self-start" edge="start" onClick={onNotice} variant="ghost">
       <FileTextIcon aria-hidden="true" data-icon="inline-start" />
       {t({
         description: "Prints the letter the law asks for about a student's absences.",
