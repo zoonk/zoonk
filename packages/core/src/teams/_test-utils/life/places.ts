@@ -3,11 +3,11 @@ import { type Random } from "../random-numbers";
 
 /** Where a company is: what it's billed in, and the prices it reads there, in cents. */
 export const COUNTRIES = {
-  BR: { lesson: 370, person: 1900, rates: ["5.68", "6.01", "5.49"] },
-  DE: { lesson: 60, person: 450, rates: ["0.94", "0.9", "0.97"] },
-  GB: { lesson: 50, person: 400, rates: ["0.78", "0.74", "0.81"] },
-  MX: { lesson: 1300, person: 7900, rates: ["20.03", "18.5", "21.2"] },
-  US: { lesson: 60, person: 500, rates: ["1"] },
+  BR: { lesson: 550, person: 1900, rates: ["5.68", "6.01", "5.49"] },
+  DE: { lesson: 90, person: 450, rates: ["0.94", "0.9", "0.97"] },
+  GB: { lesson: 75, person: 400, rates: ["0.78", "0.74", "0.81"] },
+  MX: { lesson: 1950, person: 7900, rates: ["20.03", "18.5", "21.2"] },
+  US: { lesson: 90, person: 500, rates: ["1"] },
 } as const;
 
 export type Country = keyof typeof COUNTRIES;

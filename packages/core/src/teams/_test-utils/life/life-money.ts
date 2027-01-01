@@ -9,7 +9,7 @@ import { type Kind } from "./work-world";
 const SET_ASIDE: Record<Kind, number> = {
   call: 90,
   chat: 10,
-  lesson: 80,
+  lesson: 120,
   map: 50,
   outline: 24,
   script: 10,
