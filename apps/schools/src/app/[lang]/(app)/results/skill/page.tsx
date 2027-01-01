@@ -5,7 +5,7 @@ import { SchoolCover } from "@/components/look/school-cover";
 import { ThingHead } from "@/components/look/thing-head";
 import { findPractice } from "@/components/results/find-practice";
 import { getSquarePath, readMeasure, readSquare } from "@/components/results/results-path";
-import { StuckStudents } from "@/components/results/student-tiles";
+import { StuckStudents } from "@/components/results/stuck-students";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import {

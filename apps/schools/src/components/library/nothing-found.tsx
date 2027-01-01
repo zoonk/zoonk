@@ -54,12 +54,12 @@ export function NothingFound({ typed }: { typed: string }) {
         actions={
           <EnterButton onClick={make} size="lg">
             {t({
-              description: "[button] Has a topic's plan and lessons written.",
-              message: "Make it for me",
+              description: "[button] Has a lesson written about what somebody typed.",
+              message: "Make the lesson",
             })}
           </EnterButton>
         }
-        line={t("Takes about 10 minutes")}
+        line={t("Ready in about 10 minutes")}
         picture={getKindPicture("ai")}
         title={nameIt(typed)}
       />

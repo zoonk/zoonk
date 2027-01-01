@@ -13,7 +13,10 @@ import { useExtracted } from "next-intl";
 import { Door, Doors } from "../look/doors";
 import { StudentStack } from "../look/student-stack";
 
-/** Everything somebody does with a class, each its own page, always in this order and only what's theirs. */
+/**
+ * Everything somebody does with a class, each its own page, always in this order and only what's theirs. Printing is the
+ * office's, so whoever teaches it has the papers in the menu.
+ */
 export function ClassDoors({
   gradeKey,
   isLearningToWrite,
@@ -133,7 +136,7 @@ export function ClassDoors({
           title={marks}
         />
       )}
-      {may.seePapers && hasStudents && (
+      {!teaches && may.seePapers && hasStudents && (
         <Door
           kind="papers"
           open={{ href: getPapersPath(classId) }}

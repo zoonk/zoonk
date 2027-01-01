@@ -72,7 +72,7 @@ function TableHands({ asked, onMove, room, run }: Playing) {
                 .join(", ")}
             </span>
             <CountPicker
-              count={asked.hands[index] ?? null}
+              count={asked.hands[index] ?? 0}
               label={label}
               most={team.length}
               onPick={(count) => onMove({ count, kind: "hands", place: index })}

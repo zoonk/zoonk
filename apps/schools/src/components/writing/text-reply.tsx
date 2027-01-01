@@ -3,7 +3,7 @@
 import { type HandIn } from "@zoonk/core/schools/work/see-hand-in";
 import { useState } from "react";
 import { LevelBars } from "./level-bars";
-import { MarkedText } from "./marked-text";
+import { MarkedText, getTone } from "./marked-text";
 
 type Point = NonNullable<HandIn["reply"]>["points"][number];
 
@@ -26,7 +26,7 @@ export function TextReply({ reply: { points, text } }: { reply: NonNullable<Hand
   const [openId, setOpenId] = useState<string | null>(null);
 
   const marks = points.flatMap(({ criterion, id, level, span }) =>
-    span ? [{ id, label: criterion, level, span }] : [],
+    span ? [{ id, label: criterion, span, tone: getTone(level) }] : [],
   );
 
   return (

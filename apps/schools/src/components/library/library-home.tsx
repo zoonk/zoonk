@@ -122,7 +122,7 @@ export function LibraryHome({
               open={{ href: "/library/training" }}
               title={t({
                 description: "Courses teachers take for themselves.",
-                message: "For you",
+                message: "Training",
               })}
             />
           )}

@@ -4,11 +4,30 @@ import { type Span } from "@zoonk/core/schools/writing/writing-points";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useEffect, useEffectEvent, useRef } from "react";
 
-export type Mark = { id: string; label: string; level: number | null; span: Span };
+/** `pointed` is the one passage a teacher judges now. The rest are what they made of it. */
+type Tone = "next" | "pointed" | "said" | "works";
+
+export type Mark = { id: string; label: string; span: Span; tone: Tone };
 
 type Piece = { end: number; mark: Mark | null; start: number };
 
 const WORKS_FROM = 3;
+
+const TONES: Record<Tone, string> = {
+  next: "bg-warning/25",
+  pointed: "bg-success/15",
+  said: "bg-muted",
+  works: "bg-success/15",
+};
+
+/** What a teacher made of a passage: it works, it's where to look again, or they only wrote about it. */
+export function getTone(level: number | null): Tone {
+  if (level === null) {
+    return "said";
+  }
+
+  return level >= WORKS_FROM ? "works" : "next";
+}
 
 /** Cuts a text where a passage begins or ends. Where two meet, the open one shows. */
 function cutText({
@@ -135,14 +154,11 @@ export function MarkedText({
           );
         }
 
-        const works = mark.level !== null && mark.level >= WORKS_FROM;
-
         return (
           <mark
             className={cn(
               "text-foreground focus-visible:ring-ring/50 cursor-pointer rounded-md box-decoration-clone px-0.5 py-1 transition-shadow outline-none focus-visible:ring-[3px]",
-              works ? "bg-success/15" : "bg-warning/25",
-              mark.level === null && "bg-muted",
+              TONES[mark.tone],
               mark.id === openId && "ring-foreground/70 ring-2",
               !onOpen && "cursor-auto",
             )}

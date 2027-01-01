@@ -1,18 +1,19 @@
+import { PictureCardSkeleton } from "@zoonk/learn/_components/picture-card";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
-import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { TILES_CLASS } from "../look/student-tile";
+import { Doors } from "../look/doors";
 
-const TILES = 14;
+/** What its teacher has. */
+const DOORS = 6;
 
-/** A page about one class, before its name is known: a cover's room, then its tiles. */
+/** A page about one class, before its name is known: its doors. */
 export function ClassPageSkeleton() {
   return (
     <PlaceChildPage back={{ href: "/classes", label: "" }} title={<PendingTitle />}>
-      <div aria-hidden="true" className={TILES_CLASS}>
-        {Array.from({ length: TILES }, (_, index) => (
-          <Skeleton className="h-20 rounded-xl lg:h-28" key={index} />
+      <Doors aria-hidden="true">
+        {Array.from({ length: DOORS }, (_, index) => (
+          <PictureCardSkeleton key={index} />
         ))}
-      </div>
+      </Doors>
     </PlaceChildPage>
   );
 }

@@ -70,7 +70,7 @@ test("a teacher can inspect both kinds of work before sending", async ({
 
   await page.setViewportSize({ height: 900, width: 1440 });
   await page.goto(`/classes/${classId}/give?skill=${skillId}`);
-  await page.getByRole("button", { name: "See it first" }).click();
+  await page.getByRole("button", { name: /^Practice, /u }).click();
 
   await expect(page.getByRole("dialog").getByText(QUESTION)).toBeVisible();
 
@@ -78,7 +78,7 @@ test("a teacher can inspect both kinds of work before sending", async ({
   await page.goto(`/classes/${classId}/give?lesson=${lessonId}&for=${student?.personId}`);
   await page.getByRole("button", { name: /^By |^Any day$/u }).click();
   await page.getByRole("radio", { name: "Any day" }).click();
-  await page.getByRole("link", { name: "See it first" }).click();
+  await page.getByRole("link", { name: /^On their own, /u }).click();
   await page.getByRole("link", { name: "Leave" }).click();
 
   await expect(page.getByRole("button", { name: "Any day" })).toBeVisible();

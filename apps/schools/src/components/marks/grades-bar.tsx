@@ -5,6 +5,7 @@ import { getReportsPath } from "@/lib/school-paths";
 import { useChange } from "@/lib/use-change";
 import { type SeenGrades } from "@zoonk/core/schools/marks/see-grades";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
+import { TASK_MAIN_ACTION_CLASS } from "@zoonk/learn/_components/task-layout";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
@@ -78,14 +79,25 @@ export function GradesBar({
 
   const href = getReportsPath({ classId, subjectId: classSubjectId, termKey: term.key });
 
+  const isReportTime = term.isEnding || hasOnlyComments;
+
+  const reports =
+    isReportTime && !toAsk ? (
+      <EnterLink href={href}>{t("Report cards")}</EnterLink>
+    ) : (
+      <LearnLink className={buttonVariants({ size: "xl", variant: "outline" })} href={href}>
+        {t("Report cards")}
+      </LearnLink>
+    );
+
+  // What's missing comes before the report cards. It goes to students, so no key presses it.
   return (
     <BottomBar>
-      <BottomBarActions stackSecondary>
-        {toAsk && (
+      {toAsk ? (
+        <BottomBarActions secondary={reports} stackSecondary>
           <Button
-            variant="outline"
-            size="xl"
             busy={pending}
+            className={TASK_MAIN_ACTION_CLASS}
             onClick={() =>
               change(
                 () =>
@@ -97,18 +109,14 @@ export function GradesBar({
                 { onDone: () => showSuccessToast(t("It’s on their Today to hand in")) },
               )
             }
+            size="xl"
           >
             {askLabel({ students: toAsk.students, title: toAsk.column.title })}
           </Button>
-        )}
-        {term.isEnding || hasOnlyComments ? (
-          <EnterLink href={href}>{t("Report cards")}</EnterLink>
-        ) : (
-          <LearnLink className={buttonVariants({ size: "xl", variant: "outline" })} href={href}>
-            {t("Report cards")}
-          </LearnLink>
-        )}
-      </BottomBarActions>
+        </BottomBarActions>
+      ) : (
+        <BottomBarActions>{reports}</BottomBarActions>
+      )}
     </BottomBar>
   );
 }

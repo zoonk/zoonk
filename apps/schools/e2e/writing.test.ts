@@ -38,24 +38,30 @@ test("a text is read point by point, and the student sees what their teacher sen
   await answer.fill(TEXT);
   await checkHandedIn(page, { student, title: "Two plants" });
 
-  // A double tap grades only the first point even as the next one opens.
-  await page.getByRole("button", { name: /exact facts or numbers for everything/u }).dblclick();
+  const next = page.getByRole("button", { exact: true, name: "Next" });
 
-  await expect(
-    page.getByRole("button", { name: /claims no more than they show/u }),
-  ).toHaveAttribute("aria-pressed", "false");
+  // Nobody is graded by pressing past a point.
+  await expect(next).toBeDisabled();
 
-  await page.getByRole("textbox", { name: "Why, for The why" }).fill("Says what, not yet why");
+  await page.getByRole("button", { name: /exact facts or numbers for everything/u }).click();
+  await next.click();
 
-  // Passed without a grade, it comes back when the text is sent, and says so.
-  await page.getByRole("button", { exact: true, name: "Next" }).click();
-  await page.getByRole("button", { name: /but few words link them/u }).click();
-  await page.getByRole("button", { name: /help the reader follow/u }).click();
-  await page.getByRole("button", { name: "Send to Student 1" }).click();
+  // Another try can be asked for before the last point, and taken back.
+  await page.getByRole("button", { name: "Screen options" }).click();
+  await page.getByRole("menuitem", { name: "Ask Student 1 for another try" }).click();
+  await page.getByRole("textbox", { name: "Words for Student 1" }).fill("Add the numbers");
+  await page.getByRole("button", { name: "Ask Student 1 for another try" }).click();
 
-  await expect(page.getByText("Not graded yet")).toBeVisible();
+  await expect(page.getByText("All checked")).toBeVisible();
 
+  await page.getByRole("button", { name: "Undo the last one" }).click();
   await page.getByRole("button", { name: /doesn’t explain the facts yet/u }).click();
+  await page.getByRole("textbox", { name: "Why" }).fill("Says what, not yet why");
+  await next.click();
+  await page.getByRole("button", { name: /but few words link them/u }).click();
+  await next.click();
+  await page.getByRole("button", { name: /help the reader follow/u }).click();
+  await next.click();
   await page.getByRole("button", { name: "Send to Student 1" }).click();
 
   await expect(page.getByText("All checked")).toBeVisible();
