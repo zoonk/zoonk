@@ -40,11 +40,14 @@ async function readWholeNotice({ identity, input, isNew }: NoticeInput) {
 
   const [reading, found] = await Promise.all([
     extractBlueprintWithCorrections({ ...input, exam }),
-    // They only say what the exam's page is for, so a reading is saved without them.
-    readNoticeRolesStep({ ...input, exam, role: null }).catch(async (error: unknown) => {
-      await reportFromWorkflow("Reading the jobs of an exam's notice failed", { error });
-      return null;
-    }),
+    // They only say what the exam's page is for, so a reading is saved without them. The cheap model
+    // sometimes leaves jobs out, and one job of several would name the whole notice.
+    readNoticeRolesStep({ ...input, confirm: true, exam, role: null }).catch(
+      async (error: unknown) => {
+        await reportFromWorkflow("Reading the jobs of an exam's notice failed", { error });
+        return null;
+      },
+    ),
   ]);
 
   return {
