@@ -72,6 +72,16 @@ final class CodeFenceTests: XCTestCase {
     XCTAssertFalse(FencedCode(code: "a", language: "ts", title: "a.ts").isPart)
   }
 
+  func testALineOfCodeNeverBreaksInsideOneMark() {
+    let shown = { (text: String) in
+      text.replacing(String(CodeBreaks.mark), with: "|").replacing("\u{2060}", with: "_")
+    }
+
+    XCTAssertEqual(shown(CodeBreaks.inserted(into: "f({ a, ...props })")), "f(|{ a, |...props })")
+    XCTAssertEqual(shown(CodeBreaks.inserted(into: "React.Props")), "React|.Props")
+    XCTAssertEqual(shown(CodeBreaks.glued("`exit ${code}`")), "`exit $_{code}`")
+  }
+
   func testEachCommandStartsOnceHoweverManyLinesItTakes() {
     let request = """
       # Send it

@@ -18,6 +18,8 @@ struct CompanyLessonPage: View {
   private static let gap: CGFloat = 20
   private static let margin: CGFloat = 16
   private static let besideGap: CGFloat = 48
+  /// More than any device keeps clear under a page.
+  private static let belowPage: CGFloat = 100
   /// About 90 characters of code.
   private static let codeWidth: CGFloat = 896
 
@@ -93,6 +95,9 @@ struct CompanyLessonPage: View {
         .scenePadding(.horizontal)
     }
     .scrollBounceBehavior(.basedOnSize)
+    // The bar at the top has no ground of its own, so what scrolls stops under it. On a turned phone
+    // it still runs to the screen's bottom edge.
+    .mask { Rectangle().padding(.bottom, -Self.belowPage) }
     .reportsMoreBelow()
     .transformPreference(BarMoreBelowKey.self) { if !isInView { $0 = false } }
   }

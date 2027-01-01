@@ -320,7 +320,10 @@ extension CodeLineText {
       }
 
       text += CodeHighlight.styled(
-        breaks && token.kind == .plain ? CodeBreaks.inserted(into: token.text) : token.text,
+        !breaks
+          ? token.text
+          : CodeBreaks.glued(
+            token.kind == .plain ? CodeBreaks.inserted(into: token.text) : token.text),
         token.kind)
       previous = token.text.last
     }

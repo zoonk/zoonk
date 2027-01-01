@@ -4,6 +4,8 @@ struct ProductActionButton: View {
   @Environment(AppRouter.self) private var router
 
   let action: ProductAction
+  /// Return opens it.
+  var isMain = true
   var pressed: () -> Void = {}
 
   var body: some View {
@@ -11,7 +13,11 @@ struct ProductActionButton: View {
       pressed()
       router.open(action)
     } label: {
-      TaskActionLabel(Text(verbatim: action.label))
+      if isMain {
+        TaskActionLabel(Text(verbatim: action.label))
+      } else {
+        Text(verbatim: action.label)
+      }
     }
   }
 }

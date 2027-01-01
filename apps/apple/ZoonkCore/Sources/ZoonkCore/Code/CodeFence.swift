@@ -175,7 +175,7 @@ public struct FencedCode: Equatable, Sendable {
 }
 
 /// Main's `code-breaks`: where a wrapped line of code reads best when it splits, before a `.` and
-/// after an opening bracket or a comma, never inside an empty pair (`()`). Text breaks at a zero
+/// after an opening bracket or a comma, never inside an empty pair (`()`) or `...`. Text breaks at a zero
 /// width space, which draws nothing and isn't spoken.
 public enum CodeBreaks {
   public static let mark: Character = "\u{200B}"
@@ -194,6 +194,11 @@ public enum CodeBreaks {
     }
 
     return result
+  }
+
+  /// The system breaks a line between the two characters that open a value in a text, `${`.
+  public static func glued(_ text: String) -> String {
+    text.replacing("${", with: "$\u{2060}{")
   }
 
   /// Main's `withWordBreakPoints`, for inline code in a sentence: a word this short fits on a line
@@ -224,6 +229,6 @@ public enum CodeBreaks {
   private static let wholeWordLength = 20
 
   public static func breaks(between before: Character, and after: Character) -> Bool {
-    after == "." || ("([{,".contains(before) && !")]}".contains(after))
+    (after == "." && before != ".") || ("([{,".contains(before) && !")]}".contains(after))
   }
 }
