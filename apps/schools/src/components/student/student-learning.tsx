@@ -20,6 +20,7 @@ import { ItemLine } from "@zoonk/learn/questions/item-text";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { CircleDashedIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
+import { FirstRows } from "../look/first-ones";
 import { SubjectPicture } from "../look/picture";
 import { type GivePath, listGivePaths } from "./list-give-paths";
 
@@ -100,17 +101,19 @@ export async function StudentLearning({
       </PageSectionHeader>
       {toLearn.length > 0 && (
         <ListGroup>
-          {toLearn.map(({ id, name: skillName }) => (
-            <SkillRow give={t("Give practice")} href={givePaths.get(id)} key={id}>
-              <span className="sr-only">
-                {t({
-                  description: "Before the name of a skill a student doesn't know yet.",
-                  message: "Still learning:",
-                })}{" "}
-              </span>
-              <ItemLine text={skillName} />
-            </SkillRow>
-          ))}
+          <FirstRows
+            rows={toLearn.map(({ id, name: skillName }) => (
+              <SkillRow give={t("Give practice")} href={givePaths.get(id)} key={id}>
+                <span className="sr-only">
+                  {t({
+                    description: "Before the name of a skill a student doesn't know yet.",
+                    message: "Still learning:",
+                  })}{" "}
+                </span>
+                <ItemLine text={skillName} />
+              </SkillRow>
+            ))}
+          />
         </ListGroup>
       )}
     </PageSection>

@@ -40,10 +40,12 @@ test("a teacher alone moves four classes from Duolingo and finds every student",
   await page.goto("/classes/duolingo");
   await chooseReports(page);
 
-  for (const { room } of REPORTS) {
-    // oxlint-disable-next-line no-await-in-loop -- One question to a page.
-    await page.getByLabel(`The grade of ${room}`).selectOption("7");
-  }
+  // The first answer is the other classes' too, until somebody changes one.
+  await page.getByLabel("The grade of ESL 3").selectOption("7");
+
+  await expect(page.getByLabel("The grade of Group A")).toHaveValue("7");
+
+  await page.getByRole("button", { name: "Continue" }).click();
 
   await expect(page.getByText("Nobody gets a message.")).toBeVisible();
   await expect(page.locator("main")).not.toContainText(/discardme|5352/u);

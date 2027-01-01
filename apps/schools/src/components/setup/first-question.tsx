@@ -1,5 +1,5 @@
 import { type SeenImport } from "@zoonk/core/schools/imports/see-import";
-import { ClassDoubt, NoClassDoubt, TeachesDoubt } from "./class-doubts";
+import { ClassDoubts, NoClassDoubt, TeachesDoubt } from "./class-doubts";
 import { EmailDoubt, GradeDoubt, LanguageDoubt, PairDoubt, SharedNameDoubt } from "./grade-doubts";
 import { type Asking } from "./list-question";
 
@@ -31,11 +31,10 @@ export function getFirstQuestion({
     return <LanguageDoubt asking={asking} />;
   }
 
-  const [one] = doubts.classes;
   const [grade] = doubts.grades;
 
-  if (one) {
-    return <ClassDoubt asking={asking} doubt={one} key={one.key} />;
+  if (doubts.classes.length > 0) {
+    return <ClassDoubts asking={asking} classes={doubts.classes} />;
   }
 
   if (grade) {

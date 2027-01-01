@@ -7,6 +7,7 @@ import { ListSkeleton } from "@/components/student-app/list-skeleton";
 import { getCurrentSchool } from "@/lib/current-school";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getImport, getWhoBrings } from "@zoonk/core/schools/imports/get-import";
+import { getFirstDay } from "@zoonk/core/schools/schools/get-school-start";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -41,8 +42,11 @@ async function MoveClasses({ searchParams }: Pick<Props, "searchParams">) {
   const importId = isUuid(list) ? list : notFound();
   const seen = readyOrMissing(await getImport({ importId, schoolId: school.id }));
 
+  const facts = school.kind === "solo" ? await getFirstDay({ schoolId: school.id }) : null;
+
   return seen?.duolingo ? (
     <CheckLanguages
+      asksLogins={facts?.status === "ready" && facts.data.studentLogins === "ask"}
       duolingo={seen.duolingo}
       key={importId}
       languages={await languageOptions()}

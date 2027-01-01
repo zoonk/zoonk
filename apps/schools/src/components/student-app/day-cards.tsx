@@ -5,17 +5,17 @@ import { showComingDay } from "@/lib/school-clock";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { type StudentDay as Day, type DayItem } from "@zoonk/core/schools/student/day-contract";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { EllipsisIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { Fragment, useState } from "react";
+import { Fragment } from "react";
 import { Door, Doors } from "../look/doors";
+import { FirstCards } from "../look/first-ones";
 import { useTestDays } from "../tests/use-test-days";
 import { ItemDoor } from "./item-door";
 import { getOwnSubjectPicture } from "./item-picture";
 
 export type SchoolEvent = { day: string; title: string };
 
-/** Three cards, and the fourth says how many more there are. */
+/** And the fourth says how many more there are. */
 const MOST = 3;
 
 /** A day that passed isn't shown: something late is simply next. */
@@ -82,7 +82,6 @@ export function DayCards({
   const t = useExtracted();
   const locale = useAppLocale();
   const lines = useLines(today);
-  const [showsAll, setShowsAll] = useState(false);
 
   const cards = [
     ...(first ? [<Fragment key="first">{first}</Fragment>] : []),
@@ -137,29 +136,9 @@ export function DayCards({
     return null;
   }
 
-  // One over the limit fits where "1 more" would be.
-  const isCut = !showsAll && cards.length > MOST + 1;
-
   return (
     <Doors>
-      {isCut ? cards.slice(0, MOST) : cards}
-      {isCut && (
-        <Door
-          art={
-            <span className="bg-background grid size-[60cqw] place-items-center rounded-full">
-              <EllipsisIcon aria-hidden="true" className="text-muted-foreground size-[45%]" />
-            </span>
-          }
-          open={{ onClick: () => setShowsAll(true) }}
-          title={t({
-            description:
-              "[waiting] Opens the list of everything that waits for somebody, past the first ones.",
-            id: "waitingMore",
-            message: "{count, number} more",
-            values: { count: cards.length - MOST },
-          })}
-        />
-      )}
+      <FirstCards cards={cards} most={MOST} />
       {after}
     </Doors>
   );

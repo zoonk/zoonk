@@ -8,6 +8,7 @@ import { useImportChange } from "@/components/setup/use-import-change";
 import { getClassKeysPath } from "@/lib/class-paths";
 import { getClassPath } from "@/lib/school-paths";
 import { undoImportAction } from "@/lib/setup-actions";
+import { getSetupPath } from "@/lib/setup-paths";
 import { type SeenImport } from "@zoonk/core/schools/imports/see-import";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
@@ -16,10 +17,13 @@ import { useState } from "react";
 
 export function AddedLanguages({
   about,
+  asksLogins,
   school,
   seen,
 }: {
   about: { schoolId: string; importId: string };
+  /** A teacher alone asks for it before there are any cards. */
+  asksLogins: boolean;
   school: StepSchool;
   seen: SeenImport;
 }) {
@@ -45,9 +49,17 @@ export function AddedLanguages({
       wide
     >
       <Doors>
-        {!printing && first && (
-          <Door kind="loginCard" title={t("Print the login cards")} open={print} />
-        )}
+        {!printing &&
+          first &&
+          (asksLogins ? (
+            <Door
+              kind="loginCode"
+              open={{ href: getSetupPath(about.schoolId, "students") }}
+              title={t("Let your students log in")}
+            />
+          ) : (
+            <Door kind="loginCard" title={t("Print the login cards")} open={print} />
+          ))}
         {classes.map(({ id, name }) => (
           <Door
             key={id}
