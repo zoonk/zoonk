@@ -182,10 +182,8 @@ test("what a company prints for one training has nobody else's records", async (
   // Everything is what was open first, and never what the next address shows.
   await expect(page.getByRole("link", { name: /^AI at work/u })).toBeVisible();
 
+  // Pressed right after the pick, it waits for that training's records.
   await page.getByLabel("Which training").selectOption({ label: "Forklifts" });
-
-  await expect(page.getByRole("heading", { name: "Forklifts" })).toBeVisible();
-
   await page.getByRole("link", { name: "Print or save" }).click();
 
   const papers = page.getByRole("heading", { level: 2 });
