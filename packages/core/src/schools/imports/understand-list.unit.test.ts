@@ -199,6 +199,50 @@ describe("lists as school systems export them", () => {
   });
 });
 
+describe("a gradebook's file, which is mostly columns of work", () => {
+  const work = Array.from({ length: 12 }, (_, index) => `Ratios ${index + 1}`);
+  const each = (value: string) => work.map(() => value);
+
+  it("reads who's in a class of Google Classroom, under its lines of dates and points", () => {
+    const { students } = understand({
+      code: "US-OR",
+      read: readListText(
+        [
+          ["Last Name", "First Name", "Email Address", ...work],
+          ["Date", "", "", ...each("2026-10-02")],
+          ["Points", "", "", ...each("100")],
+          ["Moss", "Ava", "ava@school.example", ...each("90")],
+          ["Date", "Masami", "masami@school.example", ...each("80")],
+        ]
+          .map((row) => row.join(","))
+          .join("\n"),
+      ),
+    });
+
+    expect(students.map((student) => toFullName(student))).toStrictEqual([
+      "Ava Moss",
+      "Masami Date",
+    ]);
+  });
+
+  it("reads the class too where the file says it, as Canvas does", () => {
+    const read = understand({
+      code: "US-OR",
+      read: readListText(
+        [
+          ["Student", "ID", "SIS Login ID", "Section", ...work],
+          ["    Points Possible", "", "", "", ...each("10")],
+          ['"Moss, Ava"', "101", "ava", "Math 6A", ...each("9")],
+        ]
+          .map((row) => row.join(","))
+          .join("\n"),
+      ),
+    });
+
+    expect(showStudents(read)).toStrictEqual([["Ava Moss", null, "math 6a", []]]);
+  });
+});
+
 describe("what a person says about the doubts", () => {
   it("joins two lines, fixes a third and leaves a fourth", async () => {
     const list = understand({
@@ -642,6 +686,18 @@ describe("one name beside several grades", () => {
 });
 
 describe("a list someone pastes", () => {
+  it("never loses somebody whose name is also a word over a column, or a total's", () => {
+    const names = ["Al", "Anne", "Ed", "Mae", "Nina", "Sumaya"];
+    const withClass = names.map((name) => `${name} Kind,6A`);
+    const numbered = names.map((name, index) => `${index + 1}. ${name}`);
+
+    for (const lines of [names, numbered, ["Name,Class", ...withClass, "Total,6"]]) {
+      const { students } = understand({ code: "US-OR", read: readListText(lines.join("\n")) });
+
+      expect(students.map(({ givenName }) => givenName)).toStrictEqual(names);
+    }
+  });
+
   it.each([
     ["Ana\nBruno\nCarla"],
     ["Ana, Bruno, Carla"],

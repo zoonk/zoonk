@@ -27,7 +27,31 @@ export type ListTable = {
 
 const FEWEST_KNOWN = 2;
 const KNOWN_SHARE = 0.4;
-const TOTAL = /^(?:sub)?total|^totais|^suma|^gesamt|^toplam|^razem|^totale|^合計|^計$|^합계|^총/u;
+
+/** "Suma" isn't here: it's also how Sumaya and Suman begin, and a list may never lose somebody. */
+const TOTAL = /^(?:sub)?total|^totais|^gesamt|^toplam|^razem|^合計|^計$|^합계|^총/u;
+
+/** What a gradebook says under each piece of work, or of the whole class at the end. */
+const ABOUT_WORK =
+  /^(?:(?:due )?date|(?:max )?points(?: possible)?|(?:class )?average|data|pontos|fecha|puntos|datum|punkte|punti|punkty|tarih|puan|media|promedio|moyenne|durchschnitt|srednia|ortalama|日付|点数|ポイント|平均|날짜|점수|평균)$/u;
+
+/** Headings that are also somebody's name: "Anne" is a mother in Turkish and "Nina" a girl with no "ñ". */
+const ALSO_NAMES = new Set([
+  "adi",
+  "anne",
+  "child",
+  "kind",
+  "mae",
+  "nina",
+  "nino",
+  "paterno",
+  "reg",
+  "rua",
+]);
+
+const NUMBER = /^[\d\s.,:/%-]*\d[\d\s.,:/%-]*$/u;
+/** "3. Ana" and "3 Ana". */
+const IN_ORDER = /^(?<place>\d{1,3})[\s.):-]+\p{L}{2}/u;
 
 const CLASS_LABEL =
   /(?:^|\s)(?:turma|class|classe|klasse|clase|grupo|group|form|reg(?:istration)? group|klasa|sinif|クラス|학급)\s*:?\s*(?<name>.+)$/iu;
@@ -48,21 +72,55 @@ function countKnown(row: readonly string[]): number {
   return new Set(known).size;
 }
 
+/** A heading, and never somebody: "Anne" and "Kind" side by side are a person. */
+function isOnlyHeading(text: string): boolean {
+  return readHeading(text) !== null && !ALSO_NAMES.has(text.trim().toLowerCase());
+}
+
 function isHeadingRow(row: readonly string[]): boolean {
   const known = countKnown(row);
-  return known >= FEWEST_KNOWN && known >= listTexts(row).length * KNOWN_SHARE;
+
+  return (
+    known >= FEWEST_KNOWN &&
+    known >= listTexts(row).length * KNOWN_SHARE &&
+    row.some((text) => isOnlyHeading(text))
+  );
+}
+
+/** "Students" or "Name", which a list may have with no other heading we know. */
+function namesWhoeverIsListed(text: string): boolean {
+  const { of = "", what = "" } = readHeading(text) ?? {};
+
+  return (
+    isOnlyHeading(text) &&
+    !/^\d/u.test(text) &&
+    ["person", "teacher"].includes(of) &&
+    ["name", "nameFamilyFirst", "givenName"].includes(what)
+  );
 }
 
 /** "Students" or "Name" alone on top of one column of names. */
-function isLoneHeading(row: readonly string[], next: readonly string[] | undefined): boolean {
-  const [only, ...others] = listTexts(row);
+function isLoneHeading(row: readonly string[], next: readonly string[]): boolean {
+  const [only = "", ...others] = listTexts(row);
+  return others.length === 0 && namesWhoeverIsListed(only) && listTexts(next).length === 1;
+}
 
-  return Boolean(
-    only &&
-    others.length === 0 &&
-    ["name", "nameFamilyFirst", "givenName"].includes(readHeading(only)?.what ?? "") &&
-    next &&
-    listTexts(next).length === 1,
+/**
+ * A gradebook's first line: who is listed, and then a column for each piece of work, which are most of them. Under
+ * those words are an email and numbers, where under somebody's name there's another name.
+ */
+function isGradebookTop(row: readonly string[], next: readonly string[]): boolean {
+  const [first = "", second = ""] = listTexts(row);
+
+  return (
+    (namesWhoeverIsListed(first) || countKnown([first, second]) === FEWEST_KNOWN) &&
+    row.some((text, index) => {
+      const under = next[index] ?? "";
+
+      return (
+        /\p{L}/u.test(text) && !text.includes("@") && (under.includes("@") || NUMBER.test(under))
+      );
+    })
   );
 }
 
@@ -135,16 +193,37 @@ function readClassLine({
   return found ? [found, shift].filter(Boolean).join(" - ") : null;
 }
 
-/** "Staff list" on top, and not "Teacher: Grace Lin" over her class. */
-function saysStaff(text: string): boolean {
+function readPlaceInOrder(row: readonly string[] = []): number {
+  const [first = ""] = listTexts(row);
+  return Number(IN_ORDER.exec(first)?.groups?.place);
+}
+
+/** "3 Al" under "2 Ana" or over "4 Ben" is the third of a list. Alone, it's class 3 AL. */
+function isNumbered({ index, rows }: { index: number; rows: ListSheet["rows"] }): boolean {
+  const place = readPlaceInOrder(rows[index]);
+
   return (
-    !text.includes(":") &&
-    text.split(/[^\p{L}\p{M}]+/u).some((word) => readHeading(word)?.of === "teacher")
+    readPlaceInOrder(rows[index - 1]) === place - 1 ||
+    readPlaceInOrder(rows[index + 1]) === place + 1
+  );
+}
+
+/** "Staff list" on top, and not "Teacher: Grace Lin" over her class. */
+function saysStaff([first = "", second = ""]: string[]): boolean {
+  return (
+    !first.includes(":") &&
+    !/\p{L}/u.test(second) &&
+    first.split(/[^\p{L}\p{M}]+/u).some((word) => readHeading(word)?.of === "teacher")
   );
 }
 
 function toColumns(headings: readonly string[]): TableColumn[] {
   return headings.map((heading, index) => ({ heading, index, meaning: readHeading(heading) }));
+}
+
+/** How many things the line says of a person. */
+function countFilled({ columns }: ListTable, row: readonly string[]): number {
+  return columns.filter(({ index, meaning }) => meaning && row[index]).length;
 }
 
 /** A list split by pages or by class has the same columns again and again: it's one table. */
@@ -191,7 +270,8 @@ function readHeadings({
     return { columns: toColumns(joinHeadings(row, next)), lines: 2 };
   }
 
-  const isHeading = isHeadingRow(row) || (isFirst && isLoneHeading(row, next));
+  const isTop = isFirst && next && (isLoneHeading(row, next) || isGradebookTop(row, next));
+  const isHeading = isHeadingRow(row) || isTop;
   return isHeading ? { columns: toColumns(row), lines: 1 } : null;
 }
 
@@ -225,10 +305,21 @@ function readLine({
     return;
   }
 
-  const isLine = texts.length === 1 || (texts.length === 2 && CLASS_LABEL.test(texts.join(" ")));
-  const classText = isLine ? readClassLine({ grades, row }) : null;
+  if (
+    table &&
+    texts.length > 1 &&
+    ABOUT_WORK.test(normalizeString(first)) &&
+    countFilled(table, row) === 1
+  ) {
+    return;
+  }
 
-  if (!table && saysStaff(first)) {
+  const isLine = texts.length === 1 || (texts.length === 2 && CLASS_LABEL.test(texts.join(" ")));
+
+  const classText =
+    isLine && !isNumbered({ index, rows: sheet.rows }) ? readClassLine({ grades, row }) : null;
+
+  if (!table && saysStaff(texts)) {
     state.isStaff = true;
     state.lines.push(id);
   }
@@ -261,7 +352,7 @@ function readSheet({
 
   const state: SheetState = {
     classText: readClassLine({ grades, isNamed: true, row: [name] }) ?? "",
-    isStaff: saysStaff(name),
+    isStaff: saysStaff([name]),
     lines: [],
     loose: [],
     skipTo: 0,
