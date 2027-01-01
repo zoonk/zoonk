@@ -45,10 +45,11 @@ export function lessonList({
 }) {
   return html`<ul>
     ${lessons.map(({ href, picture: { description, screen }, title }) => {
-      const words = screen ? screenWords(screen) : paragraphs(description ?? "");
+      const line = description ? html`<p>${description}</p>` : "";
 
       return html`<li>
-        ${htmlLink({ name: title, url: getLocalizedUrl({ href, language }) })} ${words}
+        ${htmlLink({ name: title, url: getLocalizedUrl({ href, language }) })}
+        ${screen ? screenWords(screen) : line}
       </li>`;
     })}
   </ul>`;
