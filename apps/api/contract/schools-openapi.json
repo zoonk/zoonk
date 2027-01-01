@@ -39717,10 +39717,18 @@
           "language": {
             "type": "string"
           },
-          "next": {
+          "rule": {
             "nullable": true,
             "type": "object",
             "properties": {
+              "enrollmentIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                }
+              },
               "from": {
                 "type": "string",
                 "format": "date",
@@ -39728,11 +39736,12 @@
               },
               "minutes": {
                 "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
+                "minimum": 0,
+                "maximum": 300
               }
             },
             "required": [
+              "enrollmentIds",
               "from",
               "minutes"
             ],
@@ -39842,7 +39851,7 @@
           "classId",
           "courseId",
           "language",
-          "next",
+          "rule",
           "starts",
           "weeks"
         ],

@@ -6,23 +6,35 @@ import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { LearningNow } from "./learning-now";
 import { readPlacement, readWeeks } from "./read-language";
 import { Roster } from "./roster";
 import { weeklyShare } from "./week";
 
 type Path = { classSubjectId: string; personId?: string };
-export async function LanguagePages({
-  params,
-  searchParams,
-}: {
-  params: Promise<Path>;
-  searchParams: Promise<{ week?: string }>;
-}) {
+
+type PageProps = { params: Promise<Path>; searchParams: Promise<{ week?: string }> };
+
+export async function generateMetadata() {
+  const t = await getExtracted();
+  return { title: t("Minutes a week") };
+}
+
+export function LanguagePages(props: PageProps) {
+  return (
+    <Suspense fallback={<Skeleton className="h-64 rounded-xl" />}>
+      <LanguageWeek {...props} />
+    </Suspense>
+  );
+}
+
+async function LanguageWeek({ params, searchParams }: PageProps) {
   const [{ classSubjectId, personId }, { week }, t, locale] = await Promise.all([
     params,
     searchParams,

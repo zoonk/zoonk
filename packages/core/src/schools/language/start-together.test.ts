@@ -1,22 +1,33 @@
+import { LEVEL_TEST_LEVELS } from "@zoonk/ai/tasks/language/level-test-levels";
 import { db, eq, foundRow, tables } from "@zoonk/db";
+import { levelTestBankFixture } from "@zoonk/testing/fixtures/level-tests";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { freezeClock } from "../../_test-utils/frozen-clock";
 import { endWriting } from "../../library/official-units/writing-rows";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { CONTRACT } from "../_test-utils/school-contracts";
 import { addSchoolSession } from "../_test-utils/school-session";
 import { writeSchoolCourse } from "../_test-utils/seeded-lesson";
-import { asSomeone } from "../_test-utils/sign-in";
+import { asSomeone, signInWithSchoolSession } from "../_test-utils/sign-in";
 import { ready } from "../_test-utils/test-school";
-import { changeSchool } from "../access/run-school-capability";
+import { askSchool, changeSchool } from "../access/run-school-capability";
 import { toCourseSubject } from "../classes/class-shape";
 import { claimOwedContent } from "../content/claim-owed-content";
+import { moveStudent } from "../people/enrollments";
 import { SCHOOL_SESSION_HEADER } from "../sessions/school-session-token";
 import { openNextLesson, startLesson } from "../work/play-lesson";
+import { seeLanguageWeeks, setWeeklyMinutes } from "./language-weeks";
+import {
+  checkLanguageStart,
+  moveLanguageStudent,
+  seeLanguageStudent,
+  seeMyLanguage,
+} from "./placement";
 
 const students = Array.from({ length: 30 }, (_, index) => ["Ari", `Student ${index}`] as const);
 
-async function languageClass() {
+async function languageClass(pair = { language: "en", targetLanguage: "es" }) {
   const [school, { course, first, second }, organization] = await Promise.all([
     makeOneSchool({
       classes: [{ grade: "6", name: "6A", students, subjects: ["math"] }],
@@ -29,7 +40,13 @@ async function languageClass() {
 
   const courseId = course.id;
   const classSubjectId = school.subjectId("6A", "math");
-  const language = { check: false, from: "en", stage: "youngTeens", to: "es" };
+
+  const language = {
+    check: false,
+    from: pair.language,
+    stage: "youngTeens",
+    to: pair.targetLanguage,
+  };
 
   await db
     .update(tables.courses)
@@ -37,17 +54,15 @@ async function languageClass() {
       format: "language",
       organizationId: organization.id,
       outlineStatus: "completed",
-      targetLanguage: "es",
+      ...pair,
     })
     .where(eq(tables.courses.id, courseId));
 
+  await db.update(tables.lessons).set(pair).where(eq(tables.lessons.id, first.lesson.id));
+
   await db
     .update(tables.lessons)
-    .set({ targetLanguage: "es" })
-    .where(eq(tables.lessons.id, first.lesson.id));
-  await db
-    .update(tables.lessons)
-    .set({ contentStatus: "running", targetLanguage: "es" })
+    .set({ contentStatus: "running", ...pair })
     .where(eq(tables.lessons.id, second.lesson.id));
 
   await school.within((client) =>
@@ -64,6 +79,118 @@ async function languageClass() {
 }
 
 describe("a class starting a language together", () => {
+  it("keeps Monday's practice through a Thursday transfer and a new amount for one student", async () => {
+    freezeClock(new Date("2026-10-05T16:00:00Z"));
+
+    const { school, classSubjectId, courseId, lessonId } = await languageClass();
+    const name = foundRow(students);
+    const personId = school.personId(name);
+    const classId = school.classId("6A");
+    const into = school.classId("6B");
+    const subject = school.subjectId("6B", "Spanish");
+
+    await school.within(async (client) => {
+      const { grades, subjectKey } = foundRow(
+        await client.query.classSubjects.findFirst({ where: { id: classSubjectId } }),
+      );
+
+      await client
+        .insert(tables.schoolClasses)
+        .values({ gradeKeys: ["6"], id: into, name: "6B", yearId: school.yearId });
+
+      await client
+        .insert(tables.classSubjects)
+        .values({ classId: into, grades, id: subject, subjectKey });
+
+      const assignment = foundRow(
+        await client
+          .insert(tables.assignments)
+          .values({
+            classId,
+            classSubjectId,
+            content: { questions: [] },
+            kind: "lesson",
+            lessonId,
+            lessonVersion: 1,
+          })
+          .returning(),
+      );
+
+      await client
+        .insert(tables.works)
+        .values({
+          assignmentId: assignment.id,
+          classId,
+          enrollmentId: school.enrollmentId(name),
+          finishedAt: new Date(),
+          personId,
+          seconds: 660,
+          startedAt: new Date("2026-10-05T15:49:00Z"),
+          state: "finished",
+        });
+    });
+
+    const destination = { classSubjectId: subject };
+
+    await ready(changeSchool(setWeeklyMinutes, { ...destination, enrollmentIds: [], minutes: 20 }));
+    vi.setSystemTime(new Date("2026-10-08T16:00:00Z"));
+
+    const { enrollmentId } = await ready(
+      changeSchool(moveStudent, { classId: into, from: "2026-10-08", personId }),
+    );
+
+    const change = { ...destination, enrollmentIds: [enrollmentId], minutes: 30 };
+
+    await ready(changeSchool(setWeeklyMinutes, change));
+
+    const { rule, weeks } = await ready(askSchool(seeLanguageWeeks, destination));
+    const practice = { minutes: 11, target: 20 };
+
+    expect(rule).toStrictEqual({ enrollmentIds: [enrollmentId], from: "2026-10-12", minutes: 30 });
+    expect(weeks[0]?.students).toMatchObject([{ ...practice, enrollmentId }]);
+
+    await signInWithSchoolSession({ personId, schoolId: school.schoolId });
+
+    await expect(
+      ready(askSchool(seeMyLanguage, { ...destination, courseId })),
+    ).resolves.toMatchObject({ week: practice });
+  });
+
+  it("keeps a teacher's move when the student sends a check answer from before the move", async () => {
+    const { pair } = await levelTestBankFixture({ levels: LEVEL_TEST_LEVELS });
+    const { school, classSubjectId, courseId } = await languageClass(pair);
+    const personId = school.personId(foundRow(students));
+    const place = { classSubjectId, courseId };
+    const student = { ...place, personId };
+    const { chapters } = await ready(askSchool(seeLanguageStudent, student));
+    const chapterId = foundRow(chapters).id;
+    const signIn = () => signInWithSchoolSession({ personId, schoolId: school.schoolId });
+
+    await signIn();
+
+    const { question } = await ready(changeSchool(checkLanguageStart, { ...place, answer: null }));
+    const answer = { answerIndex: 0, questionId: foundRow(question).id };
+
+    await school.signIn();
+    await ready(changeSchool(moveLanguageStudent, { ...student, chapterId }));
+    await signIn();
+
+    await expect(
+      ready(changeSchool(checkLanguageStart, { ...place, answer })),
+    ).resolves.toStrictEqual({ question: null });
+
+    const saved = await school.within((client) =>
+      client.query.studentCourses.findFirst({ where: { personId, courseId } }),
+    );
+
+    expect(saved).toMatchObject({
+      chapterId,
+      check: null,
+      level: null,
+      movedById: expect.any(String),
+    });
+  });
+
   it("opens one assignment for thirty students and claims the next lesson only once", async () => {
     const { school, next, ...place } = await languageClass();
     const { schoolId } = school;
@@ -80,9 +207,11 @@ describe("a class starting a language together", () => {
       identities.map((identity) =>
         asSomeone(identity, async () => {
           const { assignmentId } = await ready(changeSchool(openNextLesson, place));
+
           await ready(
             changeSchool(startLesson, { assignmentId, lessonId: place.lessonId, version: 1 }),
           );
+
           return assignmentId;
         }),
       ),
@@ -105,11 +234,13 @@ describe("a class starting a language together", () => {
       schoolId,
       tries: 1,
     };
+
     const claim = () => claimOwedContent({ now: new Date(), owed: [work] });
     const runs = (await Promise.all([claim(), claim()])).flatMap((result) => result.runs);
     const rows = await db.query.contentWritings.findMany({ where: { itemId: next } });
 
     await endWriting({ ids: rows.map((row) => row.id), state: "written" });
+
     expect(runs.map((run) => run.itemId)).toStrictEqual([next]);
     expect(rows).toHaveLength(1);
   });
