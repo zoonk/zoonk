@@ -4,7 +4,7 @@ import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
 import { readAnswer } from "../messages/message-asks";
 import { type Deleting, deleteBatch } from "./delete-batch";
-import { forgetWhatHistorySays } from "./forget-history";
+import { forgetAbsenceWords, forgetWhatHistorySays } from "./forget-history";
 import { deleteSchoolFiles, listAnswerFiles } from "./school-files";
 
 const BATCH = 200;
@@ -122,6 +122,7 @@ export async function forgetMessages(old: Old): Promise<number> {
 
   await deleteBatch(deleting, (batch) => forgetAroundThem({ ...old, ...batch }));
   await forgetWhatHistorySays({ areas: ["messages"], before, ...deleting });
+  await forgetAbsenceWords({ before, ...deleting });
 
   return count;
 }

@@ -92,7 +92,7 @@ export async function forgetWork(whose: WhoseWork): Promise<number> {
 
   await forgetWhatHistorySays({
     areas: ["learning", "work"],
-    before: endedBefore ?? undefined,
+    endedBefore: endedBefore ?? undefined,
     personIds: personIds ?? undefined,
     ...deleting,
   });

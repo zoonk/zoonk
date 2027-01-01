@@ -35,12 +35,15 @@ const isNobodyHeld = (heldIds: string[]) => sql`
 export async function forgetWhatHistorySays({
   areas,
   before,
+  endedBefore,
   personIds,
   ...deleting
 }: Deleting & {
   areas: readonly SchoolArea[];
   /** Only what was written before it. */
   before?: Date;
+  /** Only what's about a class whose year ended before it, whenever it was written. */
+  endedBefore?: Date;
   /** Whose, or nobody's in particular for everything of those areas. */
   personIds?: readonly string[];
 }): Promise<number> {
@@ -51,7 +54,28 @@ export async function forgetWhatHistorySays({
       WHERE school_id = ${deleting.schoolId}::uuid AND area = ANY(${sql.param([...areas])}::text[])
         AND (before IS NOT NULL OR after IS NOT NULL)
         AND (${before ?? null}::timestamp IS NULL OR created_at < ${before ?? null}::timestamp)
+        AND (${endedBefore ?? null}::date IS NULL OR COALESCE((
+          SELECT school_years.ends_on FROM school_classes
+          JOIN school_years ON school_years.id = school_classes.year_id
+          WHERE school_classes.id = school_history.class_id
+        ), created_at::date) < ${endedBefore ?? null}::date)
         AND (${personIds === undefined} OR person_id = ANY(${sql.param([...(personIds ?? [])])}::uuid[]))
+        AND ${isNobodyHeld(heldIds)}`)
+      .then(({ rowCount }) => rowCount ?? 0),
+  );
+}
+
+/** What was said of an absence. That the child was away, and why it's excused, is attendance and stays. */
+export async function forgetAbsenceWords({
+  before,
+  ...deleting
+}: Deleting & { before: Date }): Promise<number> {
+  return changeHistory(deleting, ({ db, heldIds }) =>
+    db
+      .execute<object>(sql`
+      UPDATE school_history SET after = after - 'words'
+      WHERE school_id = ${deleting.schoolId}::uuid AND area = 'attendance' AND created_at < ${before}::timestamp
+        AND jsonb_exists(after, 'words')
         AND ${isNobodyHeld(heldIds)}`)
       .then(({ rowCount }) => rowCount ?? 0),
   );

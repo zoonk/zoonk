@@ -147,11 +147,11 @@ async function writeLife(
     await database
       .insert(tables.schoolHistories)
       .values(
-        ["health", "messages", "work"].map((area) => ({
+        ["attendance", "health", "messages", "work"].map((area) => ({
           action: "change" as const,
           actorName: "Paula",
           actorRole: "principal",
-          after: { words: seal(word) },
+          after: { said: "sick", words: seal(word) },
           area,
           capability: "x",
           createdAt: DAY,
@@ -481,11 +481,63 @@ describe("records whose time is over", () => {
         { points: 2, verdict: "right" },
       ]);
 
-      // A US school's law keeps who opened what, without what it said.
+      // A US school's law keeps who opened what, without what it said. Why a child was away is attendance.
       await expect(
-        database.query.schoolHistories.findMany({ where: { capability: "x" } }),
-      ).resolves.toMatchObject([{ after: null }, { after: null }, { after: null }]);
+        database.query.schoolHistories.findMany({
+          columns: { after: true, area: true },
+          orderBy: { area: "asc" },
+          where: { capability: "x" },
+        }),
+      ).resolves.toStrictEqual([
+        { after: { said: "sick" }, area: "attendance" },
+        { after: null, area: "health" },
+        { after: null, area: "messages" },
+        { after: null, area: "work" },
+      ]);
     });
+  });
+
+  it("go from the history with the work they're about, whenever they were written", async () => {
+    const { classId, personId, schoolId } = world.home;
+    const sooner = { after: { words: "Good" }, createdAt: DAY };
+    const afterTheYear = { after: { words: "Better" }, createdAt: new Date("2027-08-15") };
+
+    await workInSchool(schoolId, ({ db: database }) =>
+      database
+        .insert(tables.schoolHistories)
+        .values(
+          [sooner, afterTheYear].map((one) => ({
+            ...one,
+            action: "change" as const,
+            actorName: "Hana",
+            actorRole: "teacher",
+            area: "work",
+            capability: "x",
+            classId,
+            personId,
+            targetId: personId,
+          })),
+        ),
+    );
+
+    const listSaid = () =>
+      workInSchool(schoolId, async ({ db: database }) => {
+        const rows = await database.query.schoolHistories.findMany({
+          orderBy: { createdAt: "asc" },
+          where: { capability: "x" },
+        });
+
+        return rows.map(({ after }) => after);
+      });
+
+    // The class's year ends in the spring of 2027, and work stays for a year more.
+    await forgetOldRecords({ now: new Date("2028-02-01"), schoolId });
+
+    await expect(listSaid()).resolves.toStrictEqual([sooner.after, afterTheYear.after]);
+
+    await forgetOldRecords({ now: new Date("2028-07-15"), schoolId });
+
+    await expect(listSaid()).resolves.toStrictEqual([null, null]);
   });
 
   it("keep an old message whole while its family's answer isn't old", async () => {
