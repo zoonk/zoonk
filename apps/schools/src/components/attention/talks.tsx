@@ -124,16 +124,7 @@ export function TalkList({ schoolId }: { schoolId: string }) {
   };
 
   return (
-    <PlaceChildPage
-      {...page}
-      action={canChange && <AddTalk onAdded={open} schoolId={schoolId} />}
-    >
-            <PlusIcon aria-hidden="true" data-icon="inline-start" />
-            {t({ description: "Puts a student on the week's list.", message: "Student" })}
-          </Button>
-        )
-      }
-    >
+    <PlaceChildPage {...page} action={canChange && <AddTalk onAdded={open} schoolId={schoolId} />}>
       {talks.length === 0 && (
         <CoverShelf>
           <SchoolCover
