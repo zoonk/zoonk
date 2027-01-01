@@ -6,7 +6,7 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { cn } from "@zoonk/ui/lib/utils";
 import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { formatClockTime, formatIsoDate, formatWeekdayName } from "@zoonk/utils/date-format";
-import { WeekClassCell, labelClass } from "./week-class";
+import { WeekClassCell } from "./week-class";
 import { canMove, takes, toPlaceKey } from "./week-parts";
 
 export function useDayNames({ schools }: Pick<Week, "schools">) {
@@ -76,7 +76,7 @@ export function WeekGrid({
         isOneClass={!hasClasses}
         isTarget={dragged !== null && takes({ from: dragged, to: shown })}
         key={toPlaceKey(shown)}
-        label={hasClasses ? labelClass(track) : subjectName}
+        label={hasClasses ? track.className : subjectName}
         languages={languages}
         onDrag={(isOn) => onDrag(isOn && canMove(shown) ? shown : null)}
         onDrop={() => onDrop(shown)}

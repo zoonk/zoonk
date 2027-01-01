@@ -1,18 +1,18 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { ClassDoors } from "@/components/class/class-doors";
+import { ClassHere } from "@/components/class/class-here";
 import { ClassMenu } from "@/components/class/class-menu";
 import { ClassPageSkeleton } from "@/components/class/class-page-skeleton";
 import { NextCover } from "@/components/class/next-cover";
 import { countStuck } from "@/components/class/read-stuck";
 import { type MissingStep, SetupCover } from "@/components/class/setup-cover";
 import { LanguageClassCover } from "@/components/language/language-class-cover";
-import { HereChip } from "@/components/look/here-chip";
 import { SubjectPicture } from "@/components/look/picture";
 import { SubjectRow } from "@/components/look/subject-row";
 import { ThingHead } from "@/components/look/thing-head";
 import { getAddSubjectPath } from "@/lib/class-paths";
 import { readId } from "@/lib/read-query";
-import { getClassPath, getRollPath } from "@/lib/school-paths";
+import { getClassPath } from "@/lib/school-paths";
 import { getClassSetup } from "@zoonk/core/schools/classes/get-classes";
 import { getClass, getToday } from "@zoonk/core/schools/day/get-day";
 import { type SeenClass } from "@zoonk/core/schools/day/see-class";
@@ -110,7 +110,7 @@ function countToCheck(day: ClassDay, subjectId: string | undefined): number {
 /** What's next in the subject the page is about. A language's is its week. */
 async function ClassCover({
   day,
-  seen: { languages, name },
+  seen: { id: classId, languages, name },
   subject,
 }: {
   day: NonNullable<ClassDay>;
@@ -131,11 +131,12 @@ async function ClassCover({
   return (
     <NextCover
       asOf={day.asOf}
+      classId={classId}
       coming={day.coming.filter((one) => isOf(id, one))}
       meetings={day.meetings.filter((one) => isOf(id, one))}
       name={name}
       school={day.school}
-      subject={{ key, languages, name: readName({ language, languages, name: subject.name }) }}
+      subject={{ id, key, languages, name: readName({ language, languages, name: subject.name }) }}
     />
   );
 }
@@ -211,18 +212,8 @@ async function Class({ params, searchParams }: Props) {
       header={
         <ThingHead
           readout={
-            // A teacher's cover asks for it while nobody took it.
-            attendance &&
-            (attendance.taken || !day) && (
-              <HereChip
-                href={getRollPath({
-                  classId,
-                  day: attendance.day,
-                  from: "class",
-                  slot: attendance.slot,
-                })}
-                taken={attendance.taken}
-              />
+            attendance && (
+              <ClassHere attendance={attendance} classId={classId} isAsked={day !== null} />
             )
           }
           title={name}

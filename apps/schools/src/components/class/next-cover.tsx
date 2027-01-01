@@ -1,7 +1,7 @@
 "use client";
 
 import { showNearDay } from "@/lib/school-clock";
-import { getRollPath } from "@/lib/school-paths";
+import { getClassPlanPath, getRollPath } from "@/lib/school-paths";
 import { type Today, type TodayMeeting } from "@zoonk/core/schools/day/list-today";
 import { type ComingLesson } from "@zoonk/core/schools/teaching/get-plan-list";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
@@ -18,7 +18,7 @@ import { useNow } from "../today/use-now";
 import { useOwnDay } from "../today/use-own-day";
 
 type School = Today["schools"][number];
-type Subject = { key: string; languages: string[]; name: string };
+type Subject = { id: string; key: string; languages: string[]; name: string };
 
 type Next = {
   coming: ComingLesson | null;
@@ -51,15 +51,19 @@ function pickNext({
   };
 }
 
-/** The same button as on Today. The class is open already, so with nothing of its own there's none. */
+/** The same button as on Today. The class is open already, so with nothing to suggest it's the way to plan it. */
 function NextAction({
+  classId,
   hasLessons,
   next: { coming, meeting },
   step,
+  subjectId,
 }: {
+  classId: string;
   hasLessons: boolean;
   next: Next;
   step: DayStep | null;
+  subjectId: string;
 }) {
   const t = useExtracted();
 
@@ -76,7 +80,11 @@ function NextAction({
   const hasPlan = hasLessons && meeting !== null && meeting.plans.length > 0;
 
   if (!hasPlan && !coming?.lesson) {
-    return null;
+    return meeting && meeting.plans.length > 0 ? null : (
+      <EnterLink href={getClassPlanPath(classId, { subjectId })} size="lg">
+        {t({ description: "[button] Plans a class.", message: "Plan it" })}
+      </EnterLink>
+    );
   }
 
   return meeting ? (
@@ -135,6 +143,7 @@ function toTopic({ next: { coming, meeting }, subject }: { next: Next; subject: 
 /** What's next for one subject of a class, by the clock, as on Today. */
 export function NextCover({
   asOf,
+  classId,
   coming,
   meetings,
   name,
@@ -142,6 +151,7 @@ export function NextCover({
   subject,
 }: {
   asOf: string;
+  classId: string;
   /** The next times it meets, the soonest first. */
   coming: readonly ComingLesson[];
   /** Its own, of today. */
@@ -178,7 +188,15 @@ export function NextCover({
         />
       ) : (
         <SchoolCover
-          actions={<NextAction hasLessons={school?.hasLessons ?? false} next={next} step={step} />}
+          actions={
+            <NextAction
+              classId={classId}
+              subjectId={subject.id}
+              hasLessons={school?.hasLessons ?? false}
+              next={next}
+              step={step}
+            />
+          }
           line={
             <NextWhen
               isOn={step !== null && step !== "ready" && !isOwed}

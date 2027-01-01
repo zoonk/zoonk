@@ -15,6 +15,24 @@ export function usePhoneRolls() {
   return useSyncExternalStore(subscribeToPhoneRolls, getPhoneRolls, () => NO_ROLLS);
 }
 
+type RollPlace = { classId: string; day: string; slot: number };
+
+/** How many are here by this phone, sent or not. Null when it took nothing of that class since it opened. */
+export function findTaken(
+  { settled, waiting }: ReturnType<typeof getPhoneRolls>,
+  place: RollPlace,
+): { here: number; of: number } | null {
+  const taken =
+    waiting.find(({ input }) => isSameRoll(input, place)) ??
+    settled.find((one) => isSameRoll(one, place));
+
+  return taken ? { here: taken.here, of: taken.of } : null;
+}
+
+export function usePhoneTaken(place: RollPlace) {
+  return findTaken(usePhoneRolls(), place);
+}
+
 /** This phone's own word on one class, when it's newer than what the page was drawn with. */
 export function usePhoneRoll({
   classId,

@@ -25,7 +25,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function About({ params }: Params) {
-  const [title, person, { classId }] = await Promise.all([getTitle(), getSignedInPerson(), params]);
+  const [t, title, person, { classId }] = await Promise.all([
+    getExtracted(),
+    getTitle(),
+    getSignedInPerson(),
+    params,
+  ]);
 
   if (!person) {
     return <SignInGate next={getClassAboutPath(classId)} />;
@@ -35,7 +40,13 @@ async function About({ params }: Params) {
 
   return (
     <PlaceChildPage
-      back={{ href: getClassSetupPath(classId), label: schoolClass.name }}
+      back={{
+        href: getClassSetupPath(classId),
+        label: t({
+          description: "Opens what a class is set up with.",
+          message: "Change the class",
+        }),
+      }}
       measure="column"
       title={title}
     >

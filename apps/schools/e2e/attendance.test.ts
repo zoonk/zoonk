@@ -92,6 +92,27 @@ test("attendance taken with no signal stays on the phone and reaches the school 
   await expect(page.getByText("2 of 3")).toBeVisible();
 });
 
+test("a class says who's here as soon as its attendance is done, and still does when it's opened again", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const { classId, listMarks } = await signInToTakeAttendance({ baseURL, context });
+  const here = page.getByRole("link", { name: "2 of 3 here" });
+
+  await page.goto(`/classes/${classId}`);
+  await page.getByRole("link", { name: "Take attendance" }).click();
+  await page.getByRole("checkbox", { name: "Student 2" }).click();
+  await page.getByRole("button", { name: "Done" }).click();
+
+  await expect(here).toBeVisible();
+  await expect.poll(listMarks).toMatchObject([{ code: "unexcused" }]);
+
+  await page.reload();
+
+  await expect(here).toBeVisible();
+});
+
 test("a teacher's taps stay when the signal comes back in the middle of them", async ({
   baseURL,
   context,
