@@ -34,3 +34,10 @@ export function pickTrack({
 
   return asked ?? plans.free[0]?.track ?? tracks[0] ?? null;
 }
+
+export function planSubject(track: PlanTrack | null, subjectId?: string) {
+  return {
+    gradeKey: track?.isOneOfSeveral ? track.gradeKey : null,
+    subjectId: track?.classSubjectId ?? subjectId,
+  };
+}

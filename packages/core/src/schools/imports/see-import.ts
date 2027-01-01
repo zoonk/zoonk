@@ -3,10 +3,16 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
+import { type SchoolFacts } from "../access/school-facts";
 import { byClassName } from "../classes/class-order";
+import { listClassLanguages, mayLearnLanguage } from "../language/class-language";
+import { sortReaderLanguages } from "../language/reader-languages";
 import { localizedSchema } from "../places/place-schema";
+import { hasLessons } from "../plans/school-plan";
+import { getTeachingLanguage } from "../teaching/teaching-days";
 import { type Comparable } from "./compare-people";
-import { importedLanguage } from "./duolingo";
+import { type DuolingoClass } from "./duolingo";
 import { openContent } from "./import-content";
 import { understandImport } from "./understand-import";
 
@@ -77,12 +83,45 @@ const readClassSchema = z.object({
   students: count,
 });
 
+const duolingoClassSchema = z.object({
+  gradeKeys: z.array(z.string()),
+  /** The school has it already, so nobody is asked about it again. */
+  isHere: z.boolean(),
+  key: z.string(),
+  /** It learns this language already. */
+  isLearning: z.boolean(),
+  /** What the report says they learn. Null when it says nothing, or a language we don't teach. */
+  language: z.string().nullable(),
+  mayLearn: z.boolean(),
+  name: z.string(),
+  /** Who isn't in it yet. */
+  newStudents: count,
+  students: count,
+});
+
+const duolingoSchema = z.object({
+  classes: z.array(duolingoClassSchema),
+  /** False in a plan without lessons, where the classes come as any other. */
+  hasLanguages: z.boolean(),
+  /** What they may read at home, the commonest at this school first. */
+  readers: z.array(z.string()),
+  /** The language the school teaches in. */
+  teaches: z.string(),
+});
+
 const importSchema = z.object({
   classes: z.array(readClassSchema),
   counts: countsSchema,
   doubts: doubtsSchema,
-  duolingo: z.array(importedLanguage).optional(),
-  grades: z.array(z.object({ key: z.string(), name: localizedSchema })),
+  duolingo: duolingoSchema.nullable(),
+  grades: z.array(
+    z.object({
+      key: z.string(),
+      /** Old enough for a language's lessons. */
+      mayLearn: z.boolean(),
+      name: localizedSchema,
+    }),
+  ),
   keepsRecords: z.boolean(),
   /** People the old system still listed after they left. */
   left: count,
@@ -110,6 +149,56 @@ function toSeenPerson({
   };
 }
 
+async function seeDuolingo({
+  db,
+  existing,
+  groups,
+  list,
+  place,
+  school,
+}: Omit<Awaited<ReturnType<typeof understandImport>>, "groups"> & {
+  db: SchoolsDb;
+  groups: readonly DuolingoClass[];
+  school: SchoolFacts;
+}): Promise<z.input<typeof duolingoSchema>> {
+  const here = await db.query.schoolClasses.findMany({
+    columns: { name: true },
+    where: { name: { in: groups.map(({ name }) => name) }, year: { state: "open" } },
+    with: { subjects: { columns: { grades: true } } },
+  });
+
+  const spoken = await db.query.schoolPeople.findMany({
+    columns: { languages: true },
+    where: { enrollments: true },
+  });
+
+  const placed = new Map(existing.students.map(({ classKeys, id }) => [id, classKeys]));
+
+  return {
+    classes: groups.map(({ name, targetLanguage }) => {
+      const { gradeKeys = [] } = list.classes.find(({ key }) => key === name) ?? {};
+      const found = here.find((one) => one.name === name);
+      const learned = listClassLanguages(found?.subjects ?? []);
+      const students = list.students.filter(({ classKeys }) => classKeys.includes(name));
+
+      return {
+        gradeKeys,
+        isHere: found !== undefined,
+        isLearning: targetLanguage ? learned.includes(targetLanguage) : learned.length > 0,
+        key: name,
+        language: targetLanguage,
+        mayLearn: mayLearnLanguage({ gradeKeys, stages: place.stages }),
+        name,
+        newStudents: students.filter(({ id }) => !placed.get(id)?.includes(name)).length,
+        students: students.length,
+      };
+    }),
+    hasLanguages: hasLessons(school.plan),
+    readers: sortReaderLanguages(spoken),
+    teaches: getTeachingLanguage(place.languages),
+  };
+}
+
 /** What we understood, and only the doubts nobody answered yet. */
 export const seeImport = defineSchoolRead({
   area: "people",
@@ -125,7 +214,8 @@ export const seeImport = defineSchoolRead({
     }
 
     const content = openContent(row.content);
-    const { existing, list, place } = await understandImport({ content, db, now, school });
+    const read = await understandImport({ content, db, now, school });
+    const { existing, groups, list, place } = read;
 
     const staff = list.staff.map(({ teaches, ...person }) => ({
       ...person,
@@ -142,18 +232,20 @@ export const seeImport = defineSchoolRead({
     const classNames = new Map(list.classes.map(({ key, name }) => [key, name]));
     const { savedAt, state } = row;
 
-    const made =
-      content.duolingo && state === "saved"
-        ? z.object({ classes: z.array(uuidSchema()) }).parse(row.made)
-        : null;
-
-    const savedClasses = made
-      ? await db.query.schoolClasses.findMany({
-          columns: { id: true, name: true },
-          orderBy: { name: "asc" },
-          where: { id: { in: made.classes } },
-        })
-      : undefined;
+    const savedClasses =
+      groups && state === "saved"
+        ? await db.query.schoolClasses.findMany({
+            columns: { id: true, name: true },
+            orderBy: { name: "asc" },
+            where: {
+              OR: [
+                { id: { in: z.object({ classes: z.array(z.string()) }).parse(row.made).classes } },
+                { name: { in: groups.map(({ name }) => name) } },
+              ],
+              year: { state: { ne: "closed" } },
+            },
+          })
+        : undefined;
 
     return {
       classes: list.classes
@@ -187,8 +279,14 @@ export const seeImport = defineSchoolRead({
         })),
         sharedName: list.doubts.sharedName,
       },
-      duolingo: content.duolingo,
-      grades: place.stages.flatMap(({ grades }) => grades.map(({ key, name }) => ({ key, name }))),
+      duolingo: groups && (await seeDuolingo({ ...read, db, groups, school })),
+      grades: place.stages.flatMap(({ grades }) =>
+        grades.map(({ key, name }) => ({
+          key,
+          mayLearn: mayLearnLanguage({ gradeKeys: [key], stages: place.stages }),
+          name,
+        })),
+      ),
       keepsRecords: school.keepsRecords,
       left: list.left,
       leftOut: content.leftOut,

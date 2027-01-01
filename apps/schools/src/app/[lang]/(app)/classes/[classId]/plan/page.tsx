@@ -4,13 +4,13 @@ import { ClassYear } from "@/components/class-plan/class-year";
 import { NextCover } from "@/components/class-plan/next-cover";
 import { NothingPlanned } from "@/components/class-plan/nothing-planned";
 import { PickCurriculum } from "@/components/class-plan/pick-curriculum";
-import { isSameTrack, pickTrack } from "@/components/class-plan/pick-subject";
+import { isSameTrack, pickTrack, planSubject } from "@/components/class-plan/pick-subject";
 import { PlanSubjects } from "@/components/class-plan/plan-subjects";
 import { PlannedCards } from "@/components/class-plan/planned-cards";
 import { OwnLessons } from "@/components/library/own-lessons";
 import { ReadPage } from "@/components/library/page-skeleton";
 import { readClassPlan } from "@/lib/read-class-plan";
-import { readId } from "@/lib/read-query";
+import { readId, readPlanPlace } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getClassPath, getClassPlanPath } from "@/lib/school-paths";
 import { getLibraryHome } from "@zoonk/core/schools/library/get-library";
@@ -90,8 +90,9 @@ async function ClassPlan(props: Props) {
     readClassPlan(props),
   ]);
 
-  const gradeKey = typeof query.grade === "string" ? query.grade : null;
+  const { gradeKey = null } = readPlanPlace(query);
   const subjectId = readId(query.subject);
+
   if (seen.status === "signedOut") {
     return <SignInGate next={getClassPlanPath(classId, { gradeKey, subjectId })} />;
   }
@@ -104,10 +105,8 @@ async function ClassPlan(props: Props) {
 
   const plans = readyOrMissing(planned);
   const track = pickTrack({ gradeKey, plans, subjectId });
-  const at = {
-    gradeKey: track?.isOneOfSeveral ? track.gradeKey : null,
-    subjectId: track?.classSubjectId ?? subjectId,
-  };
+
+  const at = planSubject(track, subjectId);
 
   const ofTrack = <Item extends { track: Parameters<typeof isSameTrack>[0] }>(
     list: readonly Item[],

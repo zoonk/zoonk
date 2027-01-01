@@ -5,7 +5,7 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
 import { SubjectPicture } from "../look/picture";
 import { SubjectRow } from "../look/subject-row";
-import { type PlanTrack, listPlanTracks } from "./pick-subject";
+import { type PlanTrack, listPlanTracks, planSubject } from "./pick-subject";
 
 const PICTURE_SIZE = 32;
 const toKey = ({ classSubjectId, gradeKey }: PlanTrack) => `${classSubjectId}:${gradeKey}`;
@@ -36,10 +36,7 @@ export function PlanSubjects({
         current={toKey(current)}
         label={t("Subjects")}
         subjects={tracks.map((track) => ({
-          href: getClassPlanPath(classId, {
-            gradeKey: track.isOneOfSeveral ? track.gradeKey : null,
-            subjectId: track.classSubjectId,
-          }),
+          href: getClassPlanPath(classId, planSubject(track)),
           id: toKey(track),
           name: [
             readName({ language: locale, languages: [...languages], name: track.subjectName }),

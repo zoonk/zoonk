@@ -1,11 +1,10 @@
 "use client";
 
 import { ClassCircle } from "@/components/look/class-circle";
-import { Door, Doors } from "@/components/look/doors";
+import { ClassGrade } from "@/components/setup/class-doubts";
 import { firstQuestion } from "@/components/setup/people-found";
 import { RowDoubts } from "@/components/setup/row-doubts";
 import { SamePersonDoubts } from "@/components/setup/same-person-doubts";
-import { StepBack } from "@/components/setup/step-back";
 import { StepPage, type StepSchool } from "@/components/setup/step-page";
 import { useImportChange } from "@/components/setup/use-import-change";
 import { answerImportAction, saveImportAction } from "@/lib/setup-actions";
@@ -27,48 +26,117 @@ import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { AddedLanguages } from "./added-languages";
-import { LanguageField } from "./language-field";
+import { LanguageField, NO_LANGUAGE, ReaderField } from "./language-field";
 import { type LanguageOptions } from "./language-options";
+import { listReaders } from "./list-readers";
 
-type Period = "month" | "week" | "year";
+type Duolingo = NonNullable<SeenImport["duolingo"]>;
+type ReadClass = Duolingo["classes"][number];
+type Code = LanguageOptions[number]["code"];
+/** By class, what was changed from the report: what it learns, and what its students read at home. */
+type Picked = { reads: Record<string, string>; to: Record<string, string> };
 
-function ReportPeriod({
-  pending,
-  onBack,
-  save,
-  school,
+/** What a class learns with what's picked for it: null without a language, and undefined while it isn't said. */
+function readPicked({
+  duolingo: { hasLanguages, teaches },
+  languages,
+  one: { isLearning, key, language, mayLearn },
+  picked: { reads, to },
 }: {
-  pending: boolean;
-  onBack: () => void;
-  save: (period?: Period) => void;
-  school: StepSchool;
+  duolingo: Duolingo;
+  languages: LanguageOptions;
+  one: ReadClass;
+  picked: Picked;
+}): { reads?: Code; to: Code } | null | undefined {
+  const find = (code: string | undefined) => languages.find((option) => option.code === code)?.code;
+
+  const chosen = to[key] ?? language ?? "";
+
+  if (!hasLanguages || !mayLearn || isLearning || chosen === NO_LANGUAGE) {
+    return null;
+  }
+
+  const target = find(chosen);
+  const reader = find(reads[key]);
+
+  if (!target || (target === teaches && !reader)) {
+    return undefined;
+  }
+
+  return target === teaches ? { reads: reader, to: target } : { to: target };
+}
+
+function ClassLanguage({
+  duolingo: { readers, teaches },
+  languages,
+  one: { isLearning, key, language, mayLearn, name },
+  onPick,
+  picked: { to },
+}: {
+  duolingo: Duolingo;
+  languages: LanguageOptions;
+  one: ReadClass;
+  onPick: (what: "reads" | "to", code: string) => void;
+  picked: Picked;
 }) {
   const t = useExtracted();
 
+  if (!mayLearn) {
+    return (
+      <p className="text-muted-foreground w-full pb-1 text-sm">
+        {t("Comes without a language. Language lessons are for 11 and older.")}
+      </p>
+    );
+  }
+
+  if (isLearning) {
+    return null;
+  }
+
   return (
-    <StepPage
-      wide
-      school={school}
-      start={<StepBack onBack={onBack} />}
-      title={t("How much time do the reports cover?")}
-      picture={null}
-    >
-      <Doors aria-busy={pending}>
-        <Door kind="hours" title={t("One week")} open={{ onClick: () => save("week") }} />
-        <Door kind="plan" title={t("A month")} open={{ onClick: () => save("month") }} />
-        <Door kind="school" title={t("The whole year")} open={{ onClick: () => save("year") }} />
-        <Door kind="unknown" title={t("I’m not sure")} open={{ onClick: () => save() }} />
-      </Doors>
-    </StepPage>
+    <>
+      <LanguageField
+        initial={language}
+        languages={languages}
+        onChange={(code) => onPick("to", code)}
+        room={name}
+      />
+      {(to[key] ?? language) === teaches && (
+        <ReaderField
+          onChange={(code) => onPick("reads", code)}
+          readers={listReaders({ languages, readers, target: teaches })}
+          room={name}
+        />
+      )}
+    </>
   );
 }
 
+function useCountLine() {
+  const t = useExtracted();
+
+  return ({ isHere, newStudents, students }: ReadClass) => {
+    if (isHere && newStudents === 0) {
+      return t({
+        description: "Under a class of a list, when the school has it with all of these students.",
+        message: "Already here",
+      });
+    }
+
+    return isHere
+      ? t("{count, plural, one {# new student} other {# new students}}", { count: newStudents })
+      : t("{count, plural, one {# student} other {# students}}", { count: students });
+  };
+}
+
 export function CheckLanguages({
+  duolingo,
   languages,
   school,
   importId,
   seen,
 }: {
+  duolingo: Duolingo;
   school: StepSchool & { id: string };
   importId: string;
   seen: SeenImport;
@@ -78,16 +146,15 @@ export function CheckLanguages({
   const userLanguage = useAppLocale();
   const router = useRouter();
   const failed = useChangeSaveFailed();
+  const toCount = useCountLine();
   const { change, pending } = useImportChange();
   const [answering, begin] = useTransition();
-  const [askPeriod, setAskPeriod] = useState(false);
-  const { doubts, duolingo = [] } = seen;
+  const { doubts } = seen;
+  const { classes, hasLanguages } = duolingo;
   const about = { importId, schoolId: school.id };
   const back = { href: "/classes/duolingo", label: t("Choose the reports") };
 
-  const [selected, setSelected] = useState(() =>
-    Object.fromEntries(duolingo.map(({ name, targetLanguage }) => [name, targetLanguage ?? ""])),
-  );
+  const [picked, setPicked] = useState<Picked>({ reads: {}, to: {} });
 
   function answer(_id: string, answers: Partial<ListAnswers>) {
     begin(async () => {
@@ -101,35 +168,17 @@ export function CheckLanguages({
     });
   }
 
-  function save(period?: Period) {
-    if (pending) {
-      return;
-    }
-
-    const sent = { ...about, languages: selected, period };
-
-    change(
-      () => saveImportAction(sent),
-      () => router.refresh(),
-    );
-  }
-
   if (seen.state === "saved") {
     return <AddedLanguages seen={seen} about={about} school={school} />;
   }
 
-  if (askPeriod) {
-    return (
-      <ReportPeriod
-        pending={pending}
-        onBack={() => setAskPeriod(false)}
-        save={save}
-        school={school}
-      />
-    );
-  }
+  const shared = {
+    grades: seen.grades,
+    isForLanguage: hasLanguages,
+    languages: [userLanguage],
+    onAnswer: answer,
+  };
 
-  const shared = { grades: seen.grades, languages: [userLanguage], onAnswer: answer };
   const question = firstQuestion({ doubts, shared });
 
   if (question) {
@@ -142,15 +191,28 @@ export function CheckLanguages({
     );
   }
 
+  const learned = classes.map((one) => ({
+    key: one.key,
+    language: readPicked({ duolingo, languages, one, picked }),
+  }));
+
   const blocked =
     doubts.rows.length > 0 ||
     doubts.samePerson.length > 0 ||
-    duolingo.some(({ name }) => !selected[name]);
+    learned.some(({ language }) => language === undefined);
 
-  const needsPeriod = duolingo.some(
-    ({ suggestions, minutes }) =>
-      suggestions && Object.values(suggestions).some((goal) => goal !== minutes),
-  );
+  function save() {
+    if (pending) {
+      return;
+    }
+
+    const sent = Object.fromEntries(learned.map(({ key, language }) => [key, language ?? null]));
+
+    change(
+      () => saveImportAction({ ...about, languages: sent }),
+      () => router.refresh(),
+    );
+  }
 
   return (
     <StepPage
@@ -161,42 +223,43 @@ export function CheckLanguages({
       bar={
         <BottomBar>
           <BottomBarActions>
-            <EnterButton
-              disabled={blocked || answering}
-              busy={pending || answering}
-              onClick={() => (needsPeriod ? setAskPeriod(true) : save())}
-            >
+            <EnterButton disabled={blocked || answering} busy={pending || answering} onClick={save}>
               {t("Add everyone")}
             </EnterButton>
           </BottomBarActions>
         </BottomBar>
       }
     >
-      <ListGroup>
-        {duolingo.map(({ name }) => {
-          const room = seen.classes.find((one) => one.name === name);
-
-          return (
-            <ListRow key={name} className="flex-wrap items-center gap-3 py-3">
-              <ClassCircle isNamed name={name} />
-              <ListRowContent>
-                <ListRowTitle>{name}</ListRowTitle>
-                <ListRowDescription>
-                  {t("{count, plural, one {# student} other {# students}}", {
-                    count: room?.students ?? 0,
-                  })}
-                </ListRowDescription>
+      <fieldset disabled={answering} aria-busy={answering} className="min-w-0">
+        <ListGroup>
+          {classes.map((one) => (
+            <ListRow key={one.key} className="flex-wrap items-center gap-x-3 gap-y-2 py-3">
+              <ClassCircle isNamed name={one.name} />
+              <ListRowContent className="min-w-32">
+                <ListRowTitle>{one.name}</ListRowTitle>
+                <ListRowDescription>{toCount(one)}</ListRowDescription>
               </ListRowContent>
-              <LanguageField
-                room={name}
-                initial={selected[name] ?? null}
-                languages={languages}
-                onChange={(code) => setSelected({ ...selected, [name]: code })}
-              />
+              {!one.isHere && (
+                <ClassGrade {...shared} classKey={one.key} name={one.name} saved={one.gradeKeys} />
+              )}
+              {hasLanguages && (
+                <ClassLanguage
+                  duolingo={duolingo}
+                  languages={languages}
+                  one={one}
+                  onPick={(what, code) =>
+                    setPicked((before) => ({
+                      ...before,
+                      [what]: { ...before[what], [one.key]: code },
+                    }))
+                  }
+                  picked={picked}
+                />
+              )}
             </ListRow>
-          );
-        })}
-      </ListGroup>
+          ))}
+        </ListGroup>
+      </fieldset>
       <fieldset
         disabled={answering}
         aria-busy={answering}

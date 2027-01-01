@@ -28,7 +28,6 @@ export const subjectGradesSchema = z.array(
         check: z.boolean(),
         from: z.string(),
         stage: z.literal("youngTeens").nullable(),
-        suggest: z.int().optional(),
         to: z.string(),
       })
       .optional(),
@@ -36,7 +35,7 @@ export const subjectGradesSchema = z.array(
 );
 export type SubjectGrades = z.infer<typeof subjectGradesSchema>;
 
-const COURSE_SUBJECT = "course:";
+export const COURSE_SUBJECT = "course:";
 
 /** A course that teaches none of the place's subjects is a subject of its own in the class. */
 export function toCourseSubject(courseId: string): string {

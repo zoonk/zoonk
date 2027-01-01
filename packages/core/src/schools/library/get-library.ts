@@ -36,6 +36,7 @@ import { listItemPlans, listWrittenItems, pickPlan } from "./shared-items";
 import { listItemTasks } from "./shared-tasks";
 import {
   canHaveItem,
+  findItemSchool,
   followsItem,
   listTrackItems,
   readLibraryItem,
@@ -137,7 +138,7 @@ function pickTrack({
     (findFreeTime(a)?.day ?? "9999").localeCompare(findFreeTime(b)?.day ?? "9999"),
   );
 
-  const track = asked ? (fits.includes(asked) ? asked : null) : (soonest[0] ?? null);
+  const track = asked ? (fits.find((one) => one === asked) ?? null) : (soonest[0] ?? null);
   return { others: fits.filter((one) => one !== track), track };
 }
 
@@ -266,17 +267,13 @@ export async function getLibraryPage({
     return teaching;
   }
 
-  // Somebody with classes in two schools may come from the other one's.
-  const { schools, tracks: all } = teaching.data;
-  const forSubject = all.filter((track) => track.classSubjectId === classSubjectId);
-  const asked =
-    gradeKey === undefined ? forSubject[0] : forSubject.find((one) => one.gradeKey === gradeKey);
-  if (classSubjectId && gradeKey !== undefined && !asked) {
+  const school = findItemSchool({ classSubjectId, gradeKey, openedIn, teaching: teaching.data });
+
+  if (!school) {
     return { status: "notFound" };
   }
 
-  const schoolId = asked?.schoolId ?? openedIn;
-  const tracks = all.filter((track) => track.schoolId === schoolId);
+  const { asked, schoolId, tracks } = school;
 
   const [found, plans, shared, tasks, made] = await Promise.all([
     readLibraryItem({ itemId, schoolId }),
@@ -300,15 +297,10 @@ export async function getLibraryPage({
     return getExamPage(item);
   }
 
-  const { others, track } = pickTrack({
-    asked:
-      gradeKey === undefined ? (forSubject.find((one) => followsItem(item, one)) ?? asked) : asked,
-    item,
-    tracks,
-  });
-  const school = schools.find(({ id }) => id === track?.schoolId);
+  const { others, track } = pickTrack({ asked: asked(item), item, tracks });
+  const selected = teaching.data.schools.find(({ id }) => id === track?.schoolId);
 
-  const language = getTeachingLanguage(school?.languages ?? [item.language]);
+  const language = getTeachingLanguage(selected?.languages ?? [item.language]);
   const age = track?.age ?? null;
   const plan = pickPlan({ age, language, plans });
   const task = pickPlan({ age, language, plans: tasks });

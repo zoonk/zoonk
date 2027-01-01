@@ -42,6 +42,11 @@ async function Found({ params }: Pick<Props, "params">) {
     });
   }
 
+  // Duolingo's reports say what each class learns, which their own page asks about.
+  if (seen.duolingo) {
+    return redirect({ href: `/classes/duolingo?list=${importId}`, locale });
+  }
+
   return (
     <PeopleFound
       alone={start.kind === "solo"}

@@ -30,6 +30,7 @@ export function StartClass({
 
   if (plan) {
     const playable = hasLessons && coming?.lesson?.planId === plan.id && coming.lesson.isWritten;
+
     return !playable || isReady || state !== "planned" ? (
       <SeePlan planId={plan.id} />
     ) : (

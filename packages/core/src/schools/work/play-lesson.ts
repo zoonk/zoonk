@@ -65,7 +65,7 @@ export const startLesson = defineSchoolChange({
 
     if (path) {
       const index = path.lessons.findIndex((one) => one.id === lesson.id);
-      const ahead = path.lessons[index + 1];
+      const ahead = path.lessons.slice(index + 1).find((one) => !one.isHeld);
 
       if (index !== -1 && ahead && !ahead.ready) {
         await oweSchoolWork(db, { dueAt: now, kind: "writeLanguageLesson", rowId: ahead.id });

@@ -1,5 +1,7 @@
 import "server-only";
+import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
+import { listClasses } from "../classes/list-classes";
 import { getSharedCurricula, listPlaceCurricula } from "../curricula/shared-curricula";
 import { findPlace } from "../places/find-place";
 import { type Localized } from "../places/place-schema";
@@ -19,7 +21,7 @@ type Asked = {
 };
 
 export type LibrarySubject = {
-  /** Whether they teach it. */
+  /** Whether they teach it, or their school does when they run it. */
   isMine: boolean;
   key: string;
   name: Localized;
@@ -68,6 +70,26 @@ async function listOffered({
   return [...ofSchool, ...official];
 }
 
+/** What they teach, or what their school's classes learn for whoever runs it, so nobody starts at the babies' shelf. */
+async function listTaught({
+  schoolId,
+  tracks,
+}: Pick<Asked, "schoolId"> & { tracks: readonly TeachingTrack[] }): Promise<
+  readonly Pick<TeachingTrack, "gradeKey" | "subjectKey">[]
+> {
+  if (tracks.length > 0) {
+    return tracks;
+  }
+
+  const answer = await askSchool(listClasses, { schoolId });
+
+  return answer.status === "ready"
+    ? answer.data.classes.flatMap(({ gradeKeys, subjects }) =>
+        subjects.flatMap(({ key }) => gradeKeys.map((gradeKey) => ({ gradeKey, subjectKey: key }))),
+      )
+    : [];
+}
+
 async function readShelves({ isForGrownUps, place: code, schoolId }: Asked) {
   const answer = await readTracks(schoolId);
 
@@ -76,8 +98,12 @@ async function readShelves({ isForGrownUps, place: code, schoolId }: Asked) {
   }
 
   const { data: tracks } = answer;
-  const own = await readOwnItems(schoolId);
   const place = findPlace({ code });
+
+  const [own, taught] = await Promise.all([
+    readOwnItems(schoolId),
+    listTaught({ schoolId, tracks }),
+  ]);
 
   const names = nameSubjects({ place, tracks });
 
@@ -91,6 +117,7 @@ async function readShelves({ isForGrownUps, place: code, schoolId }: Asked) {
       gradeNames,
       names,
       offered: await listOffered({ isForGrownUps, own, place: code, tracks }),
+      taught,
       tracks,
     },
     status: "ready" as const,
@@ -107,9 +134,9 @@ export async function listLibrarySubjects(asked: Asked): Promise<SchoolAnswer<Li
     return answer;
   }
 
-  const { names, offered, tracks } = answer.data;
+  const { names, offered, taught } = answer.data;
   const has = new Set(offered.map(({ subject }) => subject));
-  const mine = new Set(tracks.map(({ subjectKey }) => subjectKey));
+  const mine = new Set(taught.map(({ subjectKey }) => subjectKey));
 
   return {
     data: [...new Set([...mine, ...names.keys()])]
@@ -140,7 +167,7 @@ export async function getSubjectShelf({
   subject,
   ...asked
 }: Asked & {
-  /** The one they picked. Without it, the grade they teach. */
+  /** The one they picked. Without it, the grade they or their school teach. */
   grade?: string;
   subject: string;
 }): Promise<SchoolAnswer<SubjectShelf>> {
@@ -152,16 +179,16 @@ export async function getSubjectShelf({
     return answer;
   }
 
-  const { gradeNames, names, offered, tracks } = answer.data;
+  const { gradeNames, names, offered, taught, tracks } = answer.data;
   const ofSubject = offered.filter((one) => one.subject === subject);
   const has = new Set(ofSubject.map((one) => one.grade));
   const gradeKeys = [...gradeNames.keys()].filter((key) => has.has(key));
 
-  const taught = tracks.toSorted(
+  const byNearest = taught.toSorted(
     (a, b) => Number(b.subjectKey === subject) - Number(a.subjectKey === subject),
   );
 
-  const wanted = [grade, ...taught.map((track) => track.gradeKey)].flatMap((key) => key ?? []);
+  const wanted = [grade, ...byNearest.map((one) => one.gradeKey)].flatMap((key) => key ?? []);
 
   const gradeKey =
     wanted.find((key) => gradeKeys.includes(key)) ??

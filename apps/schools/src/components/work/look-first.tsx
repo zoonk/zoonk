@@ -63,9 +63,9 @@ export function LookFirst({
         href={getShowLessonPath({
           classId,
           from: "giving",
-          to,
           lessonId: what.lessonId,
           subjectId: classSubjectId,
+          to,
         })}
       >
         <EyeIcon aria-hidden="true" />

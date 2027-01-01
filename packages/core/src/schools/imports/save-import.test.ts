@@ -3,12 +3,14 @@ import { type User, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it } from "vitest";
+import { type z } from "zod";
 import { signInToSchool } from "../_test-utils/sign-in";
 import { inSchools } from "../access/in-schools";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { unseal } from "../access/seal";
 import { recordSecondStep } from "../access/second-step";
 import { workInSchool } from "../access/work-in-school";
+import { subjectGradesSchema } from "../classes/class-shape";
 import { changePerson } from "../people/change-person";
 import { seeContacts } from "../people/family";
 import { saveHomeAddress } from "../people/home-address";
@@ -953,76 +955,245 @@ describe("a list, later", () => {
   });
 });
 
-describe("moving a language class", () => {
-  it("keeps no Duolingo accounts and gives several classes one undo", async () => {
+type Report = { language?: string; names: readonly string[]; room: string };
+
+/** What a teacher picks for a class on the check page. */
+type Picked = NonNullable<z.input<typeof saveImport.input>["languages"]>[string];
+
+const SPANISH: Picked = { to: "es" };
+
+async function bringReports(schoolId: string, reports: readonly Report[]): Promise<string> {
+  const files = reports.map(({ language = "Spanish", names, room }) => ({
+    bytes: new TextEncoder().encode(
+      [
+        "Full name,Classroom,Username,Language,Time Spent Learning,Total XP,Email",
+        ...names.map(
+          (name) =>
+            `${name},${room},discardme ${name},${language},1h 00m,5352,discardme@example.test`,
+        ),
+      ].join("\n"),
+    ),
+    name: "class.csv",
+    type: "text/csv",
+  }));
+
+  const brought = await bringList({ schoolId, source: { files } });
+
+  if (brought.status !== "ready") {
+    throw new Error(brought.status);
+  }
+
+  return brought.importId;
+}
+
+/** Says each class's grade, then adds everyone. */
+async function addReports({
+  grades = {},
+  languages,
+  reports,
+  schoolId,
+}: {
+  grades?: Record<string, string[]>;
+  languages: Record<string, Picked>;
+  reports: readonly Report[];
+  schoolId: string;
+}) {
+  const importId = await bringReports(schoolId, reports);
+  await changeSchool(answerImport, { answers: { classes: grades }, importId, schoolId });
+  const seen = await look(schoolId, importId);
+  return {
+    importId,
+    saved: await changeSchool(saveImport, { importId, languages, schoolId }),
+    seen,
+  };
+}
+
+async function readLanguageClasses(schoolId: string) {
+  const classes = await inSchools({ read: [schoolId] }, (client) =>
+    client.query.schoolClasses.findMany({
+      columns: { gradeKeys: true, name: true },
+      orderBy: { name: "asc" },
+      with: { enrollments: { with: { person: true } }, subjects: { columns: { grades: true } } },
+    }),
+  );
+
+  return classes.map(({ enrollments, gradeKeys, name, subjects }) => ({
+    gradeKeys,
+    languages: subjects.flatMap(({ grades }) =>
+      subjectGradesSchema
+        .parse(grades)
+        .flatMap(({ language }) => (language ? [`${language.from} ${language.to}`] : [])),
+    ),
+    name,
+    students: enrollments
+      .map(({ person }) => [person.givenName, person.familyName].filter(Boolean).join(" "))
+      .toSorted((first, second) => first.localeCompare(second)),
+  }));
+}
+
+describe("moving language classes from Duolingo", () => {
+  it("keeps no accounts, brings every class by its own name, and takes them all back at once", async () => {
     const { schoolId } = await open("US");
 
-    const files = ["Blue", "Yellow"].map((room, index) => ({
-      bytes: new TextEncoder().encode(
-        `Full name,Classroom,Username,Language,Time Spent Learning,Total XP,Email\n${index === 0 ? "Mia Wong" : "Sofia Silva"},${room},discardme,Spanish,1h 00m,5352,discardme@example.test`,
-      ),
-      name: "class.csv",
-      type: "text/csv",
-    }));
+    const reports = [
+      { names: ["Mia Wong", "Leo Park"], room: "3rd Period Spanish" },
+      { names: ["Ana Lopez"], room: "ESL 3" },
+      { names: ["Ben Ito", "Zoe Hall"], room: "Spanish 1 AM" },
+      { names: ["Kai Reed"], room: "Group A" },
+    ];
 
-    const brought = await bringList({ schoolId, source: { files, weeks: 0 } });
+    const rooms = reports.map(({ room }) => room);
 
-    if (brought.status !== "ready") {
-      throw new Error(brought.status);
-    }
+    const { importId, saved, seen } = await addReports({
+      grades: Object.fromEntries(rooms.map((room) => [room, ["7"]])),
+      languages: Object.fromEntries(rooms.map((room) => [room, SPANISH])),
+      reports,
+      schoolId,
+    });
 
-    const { importId } = brought;
-    const seen = await look(schoolId, importId);
-
-    expect(seen.duolingo).toStrictEqual(
-      ["Blue", "Yellow"].map((name) => ({
-        minutes: 20,
-        name,
-        suggestions: { month: 20, week: 30, year: 10 },
-        targetLanguage: "es",
-      })),
+    expect(seen.duolingo?.classes.map(({ key, students }) => [key, students])).toStrictEqual(
+      reports.map(({ names, room }) => [room, names.length]),
     );
-
-    expect(seen.counts.students).toBe(2);
 
     const stored = await inSchools({ read: [schoolId] }, (client) =>
       client.query.schoolImports.findFirst({ where: { id: importId } }).then(foundRow),
     );
 
     expect(JSON.stringify(openContent(stored.content))).not.toMatch(/discardme|5352|1h 00m/u);
+    expect(saved).toMatchObject({ data: { classes: 4, people: 6 }, status: "ready" });
 
-    const classes = Object.fromEntries(seen.classes.map(({ key }) => [key, ["7"]]));
-    await changeSchool(answerImport, { answers: { classes }, importId, schoolId });
-
-    const saved = await changeSchool(saveImport, {
-      importId,
-      languages: { Blue: "es", Yellow: "es" },
-      period: "year",
-      schoolId,
-    });
-
-    expect(saved).toMatchObject({ data: { classes: 2, people: 2 }, status: "ready" });
-
-    const subjects = await inSchools({ read: [schoolId] }, (client) =>
-      client.query.classSubjects.findMany({ columns: { grades: true } }),
+    await expect(readLanguageClasses(schoolId)).resolves.toStrictEqual(
+      reports
+        .map(({ names, room }) => ({
+          gradeKeys: ["7"],
+          languages: ["en es"],
+          name: room,
+          students: names.toSorted((first, second) => first.localeCompare(second)),
+        }))
+        .toSorted((first, second) => first.name.localeCompare(second.name)),
     );
-
-    expect(subjects).toHaveLength(2);
-
-    const { savedClasses } = await look(schoolId, importId);
-
-    expect(savedClasses?.map(({ name }) => name)).toStrictEqual(["Blue", "Yellow"]);
-
-    for (const subject of subjects) {
-      expect(subject.grades).toMatchObject([
-        { language: { stage: "youngTeens", suggest: 10, to: "es" } },
-      ]);
-    }
 
     await expect(changeSchool(undoImport, { importId, schoolId })).resolves.toMatchObject({
       status: "ready",
     });
 
     expect((await readSchool(schoolId)).classes).toHaveLength(0);
+  });
+
+  it("brings a class too young for a language without one, beside the others", async () => {
+    const { schoolId } = await open("US");
+
+    const { saved, seen } = await addReports({
+      grades: { "Spanish 1": ["8"] },
+      languages: { "4th Grade Spanish": null, "Spanish 1": SPANISH },
+      reports: [
+        { names: ["Mia Wong"], room: "4th Grade Spanish" },
+        { names: ["Leo Park"], room: "Spanish 1" },
+      ],
+      schoolId,
+    });
+
+    expect(seen.duolingo?.classes.map(({ mayLearn }) => mayLearn)).toStrictEqual([false, true]);
+    expect(saved).toMatchObject({ data: { classes: 2, people: 2 } });
+
+    await expect(readLanguageClasses(schoolId)).resolves.toMatchObject([
+      { languages: [], name: "4th Grade Spanish", students: ["Mia Wong"] },
+      { languages: ["en es"], name: "Spanish 1", students: ["Leo Park"] },
+    ]);
+  });
+
+  it("gives English where school is in English in what they read at home", async () => {
+    const { schoolId } = await open("US");
+    const reports = [{ language: "English", names: ["Mia Wong"], room: "ESL 3" }];
+
+    const given = {
+      grades: { "ESL 3": ["9"] },
+      languages: { "ESL 3": { to: "en" } } as const,
+      reports,
+      schoolId,
+    };
+
+    expect((await addReports(given)).saved).toStrictEqual({
+      reason: "whichReads",
+      status: "refused",
+    });
+
+    const { saved, seen } = await addReports({
+      ...given,
+      languages: { "ESL 3": { reads: "pt", to: "en" } },
+    });
+
+    expect(seen.duolingo?.teaches).toBe("en");
+    expect(saved.status).toBe("ready");
+
+    await expect(readLanguageClasses(schoolId)).resolves.toMatchObject([
+      { languages: ["pt en"], name: "ESL 3" },
+    ]);
+  });
+
+  it("finds the classes that are there, and adds only who's new and the language that's missing", async () => {
+    const { schoolId } = await open("US");
+    const grades = { "Spanish 1": ["8"], "World 1": ["8"] };
+    const names = ["Mia Wong", "Leo Park"];
+
+    await addReports({
+      grades,
+      languages: { "Spanish 1": SPANISH, "World 1": null },
+      reports: [
+        { names, room: "Spanish 1" },
+        { language: "French", names: ["Ana Lopez"], room: "World 1" },
+      ],
+      schoolId,
+    });
+
+    const { importId, saved, seen } = await addReports({
+      languages: { "Spanish 1": null, "World 1": { to: "fr" } },
+      reports: [
+        { names: [...names, "Ben Ito"], room: "Spanish 1" },
+        { language: "French", names: ["Ana Lopez"], room: "World 1" },
+      ],
+      schoolId,
+    });
+
+    expect(seen.doubts).toMatchObject({ classes: [], rows: [], samePerson: [] });
+
+    expect(seen.duolingo?.classes).toMatchObject([
+      { isHere: true, isLearning: true, newStudents: 1, students: 3 },
+      { isHere: true, isLearning: false, newStudents: 0, students: 1 },
+    ]);
+
+    expect(saved).toMatchObject({ data: { classes: 0, people: 1 }, status: "ready" });
+    const spanish = { languages: ["en es"], name: "Spanish 1" };
+
+    await expect(readLanguageClasses(schoolId)).resolves.toMatchObject([
+      { ...spanish, students: ["Ben Ito", "Leo Park", "Mia Wong"] },
+      { languages: ["en fr"], name: "World 1", students: ["Ana Lopez"] },
+    ]);
+
+    await changeSchool(undoImport, { importId, schoolId });
+
+    await expect(readLanguageClasses(schoolId)).resolves.toMatchObject([
+      { ...spanish, students: ["Leo Park", "Mia Wong"] },
+      { languages: [], name: "World 1", students: ["Ana Lopez"] },
+    ]);
+  });
+
+  it("lets the office finish what it brought", async () => {
+    const { schoolId } = await open("US");
+    await workInSchool(schoolId, ({ db: client }) =>
+      client
+        .update(tables.schoolRoles)
+        .set({ role: "office" })
+        .where(eq(tables.schoolRoles.schoolId, schoolId)),
+    );
+
+    const { saved } = await addReports({
+      grades: { "Spanish 1": ["8"] },
+      languages: { "Spanish 1": SPANISH },
+      reports: [{ names: ["Mia Wong"], room: "Spanish 1" }],
+      schoolId,
+    });
+
+    expect(saved).toMatchObject({ data: { classes: 1, people: 1 }, status: "ready" });
   });
 });

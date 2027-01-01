@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { seal, unseal } from "../access/seal";
-import { type ImportedLanguage, importedLanguage } from "./duolingo";
+import { type DuolingoRow, duolingoRow } from "./duolingo";
 import { type ListAnswers } from "./list-contract";
 import { type ListSheet } from "./read-list";
 import { type ChosenColumns } from "./understand-list";
@@ -70,8 +70,9 @@ export type Filled = z.infer<typeof filledSchema>;
 
 export type ImportContent = {
   answers: ListAnswers;
-  duolingo?: ImportedLanguage[];
   chosen: ChosenColumns;
+  /** The lines of Duolingo's own reports, which have no sheets. */
+  duolingo?: DuolingoRow[];
   filled: Filled[];
   leftOut: string[];
   sheets: ListSheet[];
@@ -82,7 +83,7 @@ const sheetSchema = z.object({ name: z.string().nullable(), rows: z.array(z.arra
 const contentSchema = z.object({
   answers: answersSchema,
   chosen: chosenSchema,
-  duolingo: z.array(importedLanguage).optional(),
+  duolingo: z.array(duolingoRow).optional(),
   filled: z.array(filledSchema),
   leftOut: z.array(z.string()),
   sheets: z.array(sheetSchema),

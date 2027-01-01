@@ -103,6 +103,7 @@ test("practice nobody has questions for opens what else a teacher can give those
     baseURL,
     context,
   });
+
   await asSchool(schoolId, async (client) => {
     await client.insert(tables.classSubjects).values({ classId, subjectKey: "art" });
   });
@@ -118,8 +119,9 @@ test("practice nobody has questions for opens what else a teacher can give those
   });
 
   await page.goto(`/classes/${classId}/give?${query.toString()}`);
-  await page.getByRole("link", { name: "Art", exact: true }).click();
+  await page.getByRole("link", { exact: true, name: "Art" }).click();
   await page.getByRole("link", { name: "Something to hand in" }).click();
+
   await expect(page.getByRole("button", { name: "Any day" })).toBeVisible();
 
   await expect(page.getByRole("button", { name: "Student 1 and Student 2" })).toBeVisible();
@@ -130,6 +132,7 @@ test("practice nobody has questions for opens what else a teacher can give those
   query.set("for", `${enrollments[0]?.personId},${randomUUID()}`);
   await page.goto(`/classes/${classId}/give?${query.toString()}`);
   await page.getByRole("textbox", { name: "What should they do?" }).fill("Draw a map");
+
   await expect(page.getByRole("button", { name: "Who is it for?" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Give work", exact: true })).toBeDisabled();
+  await expect(page.getByRole("button", { exact: true, name: "Give work" })).toBeDisabled();
 });

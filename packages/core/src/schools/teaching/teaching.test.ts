@@ -79,8 +79,8 @@ async function makeOtherSchool({ curriculum, email }: { curriculum: string; emai
   const school = await makeOneSchool({
     classes: [{ grade: "6", name: "7B", students: [["Ivy", "Sato"]], subjects: ["math"] }],
     name: "Harbor School",
-    timeZone: "America/New_York",
     staff: [{ email, name: ["Grace", "Lin"], place, role: "teacher" }],
+    timeZone: "America/New_York",
   });
 
   const classSubjectId = school.subjectId("7B", "math");
@@ -173,6 +173,7 @@ describe("a teacher's plans", () => {
     vi.setSystemTime(new Date("2026-09-15T12:00:00Z"));
 
     const coming = await listComingLessons();
+
     expect(coming.map(({ className }) => className)).toStrictEqual(["7B", "6A"]);
   });
 
@@ -187,7 +188,9 @@ describe("a teacher's plans", () => {
     await signInTeacher();
     const classId = school.classId("6A");
     const coming = await listComingLessons({ classId });
+
     expect(new Set(coming.map((lesson) => lesson.classId))).toStrictEqual(new Set([classId]));
+
     const versionId = await planOne();
     await changeWords(versionId, { goal: "Fold it in three", revision: 0 });
 
@@ -207,13 +210,17 @@ describe("a teacher's plans", () => {
 
     const place = { itemId, revision: 0, sessionId: plannedId, versionId };
     await ready(changeWords(plannedId, { goal: "Keep these words", revision: 0 }));
+
     await expect(planOwnVersion(place)).resolves.toMatchObject({ reason: "changedElsewhere" });
+
     await expect(readPlan(plannedId)).resolves.toMatchObject({
       content: { plan: { goal: "Keep these words" } },
     });
+
     const { revision } = await ready(
       changeSchool(undoPlanChange, { revision: 1, sessionId: plannedId }),
     );
+
     await ready(planOwnVersion({ ...place, revision }));
 
     await expect(readPlan(plannedId)).resolves.toMatchObject({
@@ -428,10 +435,13 @@ describe("a teacher's plans", () => {
     vi.setSystemTime(new Date("2026-09-14T20:00:00Z"));
     await planOne(WEDNESDAY);
     const wanted = { classSubjectId, gradeKey: null, itemId: items.second };
+
     await expect(planItem({ ...wanted, day: WEDNESDAY, slot: 1 })).resolves.toMatchObject({
       reason: "taken",
     });
+
     const { sessionId } = await ready(planItem(wanted));
+
     await expect(readPlan(sessionId)).resolves.toMatchObject({ seen: { day: FRIDAY } });
   });
 
@@ -499,9 +509,11 @@ describe("a teacher's plans", () => {
     });
 
     const topic = { classSubjectId, itemId: items.first, schoolId: school.schoolId };
+
     await expect(getLibraryPage({ ...topic, gradeKey: "6" })).resolves.toMatchObject({
       data: { track: { classSubjectId, gradeKey: "6" } },
     });
+
     await expect(getLibraryPage({ ...topic, gradeKey: "7" })).resolves.toMatchObject({
       status: "notFound",
     });

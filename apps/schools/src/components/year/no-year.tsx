@@ -1,36 +1,26 @@
-import { LearnLink } from "@zoonk/learn/learn-link";
-import { buttonVariants } from "@zoonk/ui/components/button";
-import {
-  Empty,
-  EmptyContent,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@zoonk/ui/components/empty";
-import { CalendarDaysIcon } from "lucide-react";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { useExtracted } from "next-intl";
+import { getKindPicture } from "../look/kind-stickers";
+import { SchoolCover } from "../look/school-cover";
 
 /** A school nobody finished opening. Whoever runs it goes on where that stopped. */
 export function NoYear({ canSetUp, schoolId }: { canSetUp: boolean; schoolId: string }) {
   const t = useExtracted();
 
   return (
-    <Empty>
-      <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <CalendarDaysIcon aria-hidden="true" />
-        </EmptyMedia>
-        <EmptyTitle>
-          <h2>{t("Your school year isn’t set up yet")}</h2>
-        </EmptyTitle>
-      </EmptyHeader>
-      {canSetUp && (
-        <EmptyContent>
-          <LearnLink className={buttonVariants()} href={`/setup/${schoolId}`}>
-            {t("Set it up")}
-          </LearnLink>
-        </EmptyContent>
-      )}
-    </Empty>
+    <CoverShelf>
+      <SchoolCover
+        actions={
+          canSetUp && (
+            <EnterLink href={`/setup/${schoolId}`} size="lg">
+              {t("Set it up")}
+            </EnterLink>
+          )
+        }
+        picture={getKindPicture("plan")}
+        title={t("Your school year isn’t set up yet")}
+      />
+    </CoverShelf>
   );
 }

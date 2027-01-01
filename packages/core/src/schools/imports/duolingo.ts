@@ -1,138 +1,134 @@
 import { TTS_SUPPORTED_LANGUAGE_CODES } from "@zoonk/utils/languages";
 import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
+import { findLanguage } from "../people/read-language";
 import { type ListSheet } from "./read-list";
 
 const english = new Intl.DisplayNames(["en"], { type: "language" });
 
-const names = new Map(
+const byName = new Map(
   TTS_SUPPORTED_LANGUAGE_CODES.map((code) => [normalizeString(english.of(code) ?? code), code]),
 );
 
-const DEFAULT_MINUTES = 20;
-const SHORT = 15;
-const LONG = 25;
-const WEEKS_A_MONTH = 4;
-const WEEKS_A_YEAR = 52;
-const goal = z.union([z.literal(10), z.literal(DEFAULT_MINUTES), z.literal(30)]);
-
-export const importedLanguage = z.object({
-  minutes: goal,
+/** All we keep of a line: who, in which class, learning what. */
+export const duolingoRow = z.strictObject({
+  /** The first line with this line's account, which only one student has. */
+  account: z.int(),
+  /** In the report's own words, and empty when it doesn't say. */
+  language: z.string(),
+  /** Where it is in its own file. */
+  line: z.int(),
   name: z.string(),
-  suggestions: z.object({ month: goal, week: goal, year: goal }).optional(),
-  targetLanguage: z.enum(TTS_SUPPORTED_LANGUAGE_CODES).nullable(),
+  room: z.string(),
 });
-export type ImportedLanguage = z.infer<typeof importedLanguage>;
+export type DuolingoRow = z.infer<typeof duolingoRow>;
 
 const MARKERS = ["total xp", "time spent learning", "username"];
-const TIME = /^(?:(?<hours>\d+)h\s*)?(?<minutes>\d+)m$/iu;
 
-function readTime(text: string) {
-  const parts = TIME.exec(text)?.groups;
-  return parts ? Number(parts.hours ?? 0) * 60 + Number(parts.minutes) : null;
-}
-
-function suggestions(times: number[], weeks: number) {
-  const sorted = times.toSorted((a, b) => a - b);
-  const low = sorted[Math.floor((sorted.length - 1) / 2)];
-  const high = sorted[Math.floor(sorted.length / 2)];
-
-  if (low === undefined || high === undefined) {
-    return { minutes: DEFAULT_MINUTES } as const;
-  }
-
-  const median = (low + high) / 2;
-
-  if (weeks > 0) {
-    return { minutes: suggest(median / weeks) };
-  }
-
-  return {
-    minutes: DEFAULT_MINUTES,
-    suggestions: {
-      month: suggest(median / WEEKS_A_MONTH),
-      week: suggest(median),
-      year: suggest(median / WEEKS_A_YEAR),
-    },
-  } as const;
-}
-
-function suggest(middle: number): ImportedLanguage["minutes"] {
-  if (middle < SHORT) {
-    return 10;
-  }
-
-  return middle < LONG ? DEFAULT_MINUTES : 30;
-}
-
-function columns(sheet: ListSheet) {
+function readColumns(sheet: ListSheet) {
   const [headings = []] = sheet.rows;
   const fields = headings.map((value) => normalizeString(value.trim()));
   const name = fields.indexOf("full name");
   const room = fields.indexOf("classroom");
 
-  if (name === -1 || room === -1 || !MARKERS.some((marker) => fields.includes(marker))) {
-    return null;
-  }
-
-  return {
-    language: fields.indexOf("language"),
-    name,
-    room,
-    time: fields.indexOf("time spent learning"),
-  };
+  return name === -1 || room === -1 || !MARKERS.some((marker) => fields.includes(marker))
+    ? null
+    : { account: fields.indexOf("username"), language: fields.indexOf("language"), name, room };
 }
 
-/** Discard the source columns before either the heading reader or the import record sees the list. */
-export function readDuolingo(sheets: readonly ListSheet[], weeks: number) {
-  const rooms = new Map<string, { languages: Set<string>; times: number[] }>();
-  const rows = [["Full name", "Class"]];
+/**
+ * Duolingo for Schools' own reports, by their columns: nothing in them is guessed. Null for any other list. What's
+ * there besides is gone before the list is kept.
+ */
+export function readDuolingo(sheets: readonly ListSheet[]): DuolingoRow[] | null {
+  const accounts = new Map<string, number>();
+  const lines: DuolingoRow[] = [];
 
   for (const sheet of sheets) {
-    const at = columns(sheet);
+    const at = readColumns(sheet);
 
     if (!at) {
       return null;
     }
 
-    sheet.rows.slice(1).forEach((row) => {
-      const name = row[at.name]?.trim() ?? "";
-      const room = row[at.room]?.trim() ?? "";
+    sheet.rows.forEach((row, index) => {
+      const read = (column: number) => row[column]?.trim() ?? "";
+      const [name, room] = [read(at.name), read(at.room)];
 
-      if (!room && !name) {
+      if (index === 0 || (!name && !room)) {
         return;
       }
 
-      const entry = rooms.get(room) ?? { languages: new Set<string>(), times: [] as number[] };
-      const language = normalizeString(row[at.language]?.trim() ?? "");
+      const account = read(at.account);
+      const first = accounts.get(account) ?? lines.length;
 
-      if (language) {
-        entry.languages.add(language);
+      if (account) {
+        accounts.set(account, first);
       }
 
-      const time = readTime(row[at.time]?.trim() ?? "");
-
-      if (time !== null) {
-        entry.times.push(time);
-      }
-
-      rooms.set(room, entry);
-      const invalid = !name || name === room || !/[\p{L}]/u.test(name) || name.includes("@");
-      rows.push([invalid ? "?" : name, room]);
+      lines.push({
+        account: first,
+        language: read(at.language),
+        line: index + 1,
+        // An address is never a name, and we keep none of them. Nor is the class's own name.
+        name: name.includes("@") || name === room ? "" : name,
+        room,
+      });
     });
   }
 
-  const classes: ImportedLanguage[] = [...rooms].map(([name, { languages, times }]) => {
-    const [only] = languages;
+  return lines;
+}
 
-    return {
-      ...suggestions(times, weeks),
-      name,
-      targetLanguage: only && languages.size === 1 ? (names.get(only) ?? null) : null,
-    };
+/** An account's name is often made up: "Sofia07" is for a person to read. */
+export function isName({ name }: DuolingoRow): boolean {
+  return /\p{L}/u.test(name) && !/[\d_]/u.test(name);
+}
+
+function readTarget(language: string): string | null {
+  // "Norwegian (Bokmål)" is its Norwegian.
+  const name = language.replace(/\s*\(.*\)$/u, "");
+  const code = byName.get(normalizeString(name)) ?? findLanguage([name]);
+  return TTS_SUPPORTED_LANGUAGE_CODES.find((supported) => supported === code) ?? null;
+}
+
+export type DuolingoClass = {
+  name: string;
+  /** The class it's in the report as. */
+  room: string;
+  rows: DuolingoRow[];
+  targetLanguage: string | null;
+};
+
+/** `Classroom` is the class, as it's written. The few in it who learn another language are a small class beside it. */
+export function listDuolingoClasses(rows: readonly DuolingoRow[]): DuolingoClass[] {
+  return [...Map.groupBy(rows, ({ room }) => room)].flatMap(([room, everyone]) => {
+    const toKey = ({ language }: DuolingoRow) => normalizeString(language);
+
+    const [main, ...others] = [
+      ...Map.groupBy(
+        everyone.filter(({ language }) => language),
+        toKey,
+      ),
+    ].toSorted(([, one], [, other]) => other.length - one.length);
+
+    const elsewhere = new Set(others.map(([key]) => key));
+
+    return [
+      {
+        name: room,
+        room,
+        rows: everyone.filter((row) => !elsewhere.has(toKey(row))),
+        targetLanguage: main ? readTarget(main[0]) : null,
+      },
+      ...others.map(([key, some]) => ({
+        name: `${room} · ${some[0]?.language ?? key}`,
+        room,
+        rows: some,
+        targetLanguage: readTarget(key),
+      })),
+    ];
   });
-
-  return { classes, sheets: [{ name: null, rows }] };
 }
 
 const AMBIGUOUS = new Set([

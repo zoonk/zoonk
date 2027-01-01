@@ -15,6 +15,7 @@ export function GivePicked({
   const { classId, classSubjectId, forIds } = shown;
 
   const to = useGiveTo(forIds);
+
   return (
     <PlaceChildPage
       back={{

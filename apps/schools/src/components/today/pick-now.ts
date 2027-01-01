@@ -141,6 +141,7 @@ export function pickNext({
 
   const next = coming.find(({ classId, classSubjectId, schoolId, time }) => {
     const school = schools.find(({ id }) => id === schoolId);
+
     if (
       !time ||
       !school ||

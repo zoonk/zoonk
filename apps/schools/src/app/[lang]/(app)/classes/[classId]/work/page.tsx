@@ -109,7 +109,7 @@ async function Work({ params, searchParams }: Props) {
           work={work.filter(({ classSubjectId }) => !current || classSubjectId === current)}
         />
       ) : (
-        <NothingGiven classId={classId} mayGive={mayGive} />
+        <NothingGiven classId={classId} hasLessons={hasLessons} mayGive={mayGive} />
       )}
     </PlaceChildPage>
   );

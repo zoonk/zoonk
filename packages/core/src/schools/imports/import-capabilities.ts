@@ -1,5 +1,7 @@
 import { eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { TTS_SUPPORTED_LANGUAGE_CODES } from "@zoonk/utils/languages";
+import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { readAdultLanguages } from "../../library/courses/load-language-path";
@@ -8,13 +10,14 @@ import { type SchoolsDb } from "../access/in-schools";
 import { isLetInAlone } from "../access/lets-in";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
+import { hasLessons } from "../plans/school-plan";
 import { findSchoolPlace } from "../schools/school-place";
 import { findOrOpenYear } from "../years/first-year";
 import { holdUnclosedYear, holdYears } from "../years/saved-year";
-import { importedLanguage } from "./duolingo";
+import { duolingoRow } from "./duolingo";
 import { oweForgetting } from "./forget-list";
 import { answersSchema, chosenSchema, openContent, sealContent } from "./import-content";
-import { keepAnswers, keepNeeded } from "./keep-needed";
+import { keepAnswers, keepLines, keepNeeded } from "./keep-needed";
 import { type ListAnswers, NO_ANSWERS } from "./list-contract";
 import { saveList } from "./save-list";
 import { type MadeRows } from "./saving";
@@ -86,25 +89,22 @@ export const fillImport = defineSchoolChange({
   area: "people",
   input: importId.extend({
     chosen: chosenSchema,
-    duolingo: z.array(importedLanguage).optional(),
+    duolingo: z.array(duolingoRow).optional(),
     leftOut: z.array(z.string()),
     sheets: sheetsSchema,
   }),
   name: "fillImport",
   output: z.object({}),
-  run: async ({ db, school }, { chosen, duolingo, importId: id, leftOut, sheets }) => {
-    const kept = keepNeeded({
-      chosen,
-      keepsEmails: isLetInAlone(school),
-      keepsRecords: school.keepsRecords,
-      place: findSchoolPlace(school),
-      sheets,
-    });
+  run: async ({ db, school }, { chosen, duolingo: lines, importId: id, leftOut, sheets }) => {
+    const { keepsRecords } = school;
+    const place = findSchoolPlace(school);
+    const keepsEmails = isLetInAlone(school);
+    const kept = keepNeeded({ chosen, keepsEmails, keepsRecords, place, sheets });
 
     const content = {
       answers: NO_ANSWERS,
       chosen,
-      duolingo,
+      duolingo: lines && keepLines({ keepsRecords, lines, place }),
       filled: [],
       leftOut: [...new Set([...leftOut, ...kept.leftOut])],
       sheets: kept.sheets,
@@ -183,14 +183,23 @@ export const saveImport = defineSchoolChange({
   alsoChanges: ["classes", "contacts", "custody", "roles", "settings"],
   area: "people",
   input: importId.extend({
-    languages: z.record(z.string(), importedLanguage.shape.targetLanguage.unwrap()).optional(),
-    period: z.enum(["month", "week", "year"]).optional(),
+    languages: z
+      .record(
+        z.string(),
+        z
+          .strictObject({
+            reads: z.enum(SUPPORTED_LOCALES).optional(),
+            to: z.enum(TTS_SUPPORTED_LANGUAGE_CODES),
+          })
+          .nullable(),
+      )
+      .optional(),
   }),
   load: ({ languages }) => (languages ? readAdultLanguages({}) : Promise.resolve([])),
   name: "saveImport",
   needsSecondStepIn: ({ keepsRecords }) => keepsRecords,
   output: z.object({ classes: count, people: count }),
-  run: async ({ db, loaded, may, mayUntil, now, school }, { importId: id, languages, period }) => {
+  run: async ({ db, loaded, may, mayUntil, now, school }, { importId: id, languages }) => {
     const content = await holdAsking(db, id);
     const { list, place } = await understandImport({ content, db, now, school });
 
@@ -202,13 +211,11 @@ export const saveImport = defineSchoolChange({
       return refuse("whichGrade");
     }
 
-    if (
-      content.duolingo &&
-      (!languages ||
-        !may("change", "teaching") ||
-        content.duolingo.some((one) => !Object.hasOwn(languages, one.name)))
-    ) {
-      return refuse("notForYou");
+    const isLanguageMissing =
+      hasLessons(school.plan) && !list.classes.every(({ key }) => languages && key in languages);
+
+    if (content.duolingo && isLanguageMissing) {
+      return refuse("whichLanguage");
     }
 
     const year = await findOrOpenYear({ db, now, school });
@@ -222,18 +229,10 @@ export const saveImport = defineSchoolChange({
         roles: mayUntil(null)("change", "roles"),
       },
       db,
-      duolingo:
-        content.duolingo && languages
-          ? {
-              classes: content.duolingo.map((one) => ({
-                ...one,
-                minutes: period && one.suggestions ? one.suggestions[period] : one.minutes,
-              })),
-              languages,
-              loaded,
-              now,
-            }
-          : undefined,
+      duolingo: content.duolingo && {
+        languages: hasLessons(school.plan) && languages ? languages : {},
+        loaded,
+      },
       keepsRecords: school.keepsRecords,
       list,
       now,

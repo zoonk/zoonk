@@ -16,6 +16,11 @@ const MOST_ALIKE = 120;
 
 type Pair = [Person, Person];
 
+/** Null leaves two people to what every list says of them. */
+export type Judge = (first: Person, second: Person) => Verdict | null;
+
+const judgeNobody: Judge = () => null;
+
 /** Only people with something in common are compared, so 2,000 names don't make two million pairs. */
 function listPairs(people: Person[]): Pair[] {
   const groups = new Map<string, Person[]>();
@@ -192,12 +197,14 @@ function findPractice({
 export function findSamePeople({
   answers,
   here,
+  judge = judgeNobody,
   listed,
 }: {
   /** By a doubt's id: whether they're one person. */
   answers: Record<string, boolean>;
   /** Those the school has already, whose ids a group keeps. */
   here: Comparable[];
+  judge?: Judge;
   listed: Comparable[];
 }): { doubts: SamePersonDoubt[]; groups: Groups } {
   const people = [
@@ -207,7 +214,10 @@ export function findSamePeople({
 
   const byId = new Map(people.map((entry) => [entry.person.id, entry]));
 
-  const compared = listPairs(people).map((pair) => ({ pair, verdict: compare(...pair) }));
+  const compared = listPairs(people).map((pair) => ({
+    pair,
+    verdict: judge(...pair) ?? compare(...pair),
+  }));
 
   const pairsOf = (wanted: Verdict) =>
     compared.filter(({ verdict }) => verdict === wanted).map(({ pair }) => pair);

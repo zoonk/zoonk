@@ -1,12 +1,13 @@
 import { SchoolRootPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
-import { KindPicture } from "@/components/look/picture";
+import { getKindPicture } from "@/components/look/kind-stickers";
+import { SchoolCover } from "@/components/look/school-cover";
 import { TalkList } from "@/components/messages/talk-list";
 import { getTalks } from "@zoonk/core/schools/messages/get-messages";
 import { getMyAreas, getMySchools } from "@zoonk/core/schools/schools/my-schools";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
-import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "@zoonk/ui/components/empty";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { CalendarClockIcon, PencilIcon } from "lucide-react";
 import { type Metadata } from "next";
@@ -68,16 +69,13 @@ async function Talks() {
   return talks.data.length > 0 ? (
     <TalkList schools={mine?.schools ?? []} talks={talks.data} />
   ) : (
-    <Empty>
-      <EmptyHeader>
-        <EmptyMedia>
-          <KindPicture className="size-28" kind="message" size={112} />
-        </EmptyMedia>
-        <EmptyTitle>
-          <h2>{t("No messages yet")}</h2>
-        </EmptyTitle>
-      </EmptyHeader>
-    </Empty>
+    <CoverShelf>
+      <SchoolCover
+        ground="unwritten"
+        picture={getKindPicture("message")}
+        title={t("No messages yet")}
+      />
+    </CoverShelf>
   );
 }
 

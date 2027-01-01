@@ -21,6 +21,8 @@ import { useLocalName } from "./use-local-name";
 
 type Shared = {
   grades: SeenImport["grades"];
+  /** They came to learn a language, so the grades too young for one say so. */
+  isForLanguage?: boolean;
   languages: readonly string[];
   onAnswer: (id: string, answers: Partial<ListAnswers>) => void;
 };
@@ -28,14 +30,18 @@ type Shared = {
 const SEVERAL = "several";
 
 /** One grade for most classes, or several for one that has them together. */
-function useGrades({ grades, languages }: Pick<Shared, "grades" | "languages">) {
+function useGrades({
+  grades,
+  languages,
+  saved = [],
+}: Pick<Shared, "grades" | "languages"> & { saved?: string[] }) {
   const toName = useLocalName(languages);
-  const [picked, setPicked] = useState<string[]>([]);
-  const [isSeveral, setIsSeveral] = useState(false);
+  const [picked, setPicked] = useState(saved);
+  const [isSeveral, setIsSeveral] = useState(saved.length > 1);
 
   return {
     isSeveral,
-    options: grades.map(({ key, name }) => ({ key, name: toName(name) })),
+    options: grades.map(({ key, mayLearn, name }) => ({ key, mayLearn, name: toName(name) })),
     pick: (value: string) => {
       setIsSeveral(value === SEVERAL);
       setPicked(value === SEVERAL ? [] : [value]);
@@ -45,11 +51,19 @@ function useGrades({ grades, languages }: Pick<Shared, "grades" | "languages">) 
   };
 }
 
-function GradeSelect(props: Omit<React.ComponentProps<typeof GradePick>, "children">) {
+function GradeSelect({
+  grades,
+  isForLanguage = false,
+  ...props
+}: Omit<React.ComponentProps<typeof GradePick>, "children" | "grades"> &
+  Pick<Shared, "isForLanguage"> & {
+    grades: readonly { key: string; mayLearn: boolean; name: string }[];
+  }) {
   const t = useExtracted();
+  const young = isForLanguage ? grades.filter(({ mayLearn }) => !mayLearn) : [];
 
   return (
-    <GradePick {...props}>
+    <GradePick {...props} grades={grades.filter((grade) => !young.includes(grade))}>
       <NativeSelectOption value={SEVERAL}>
         {t({
           description:
@@ -57,31 +71,47 @@ function GradeSelect(props: Omit<React.ComponentProps<typeof GradePick>, "childr
           message: "More than one",
         })}
       </NativeSelectOption>
+      {young.length > 0 && (
+        <optgroup
+          label={t({
+            description:
+              "Over the youngest grades in a list, when a language teacher says which grade a class is. They can be picked, and the class then comes without a language.",
+            message: "Under 11: no language lessons",
+          })}
+        >
+          {young.map(({ key, name }) => (
+            <NativeSelectOption key={key} value={key}>
+              {name}
+            </NativeSelectOption>
+          ))}
+        </optgroup>
+      )}
     </GradePick>
   );
 }
 
-function ClassRow({
-  doubt: { key, name, students },
+/** The grade of one class of a list, and the grades of one that has several. */
+export function ClassGrade({
+  classKey: key,
   grades,
+  isForLanguage,
   languages,
+  name,
   onAnswer,
-}: Shared & { doubt: SeenImport["doubts"]["classes"][number] }) {
+  saved,
+}: Shared & { classKey: string; name: string; saved?: string[] }) {
   const t = useExtracted();
-  const { isSeveral, options, pick, picked, setPicked } = useGrades({ grades, languages });
+
+  const { isSeveral, options, pick, picked, setPicked } = useGrades({ grades, languages, saved });
+
+  const [first = ""] = picked;
   const answer = (keys: string[]) => onAnswer(key, { classes: { [key]: keys } });
 
   return (
-    <ListRow className="flex-wrap items-center">
-      <ListRowContent className="py-2.5">
-        <ListRowTitle>{name}</ListRowTitle>
-        {students > 0 && (
-          <ListRowDescription>
-            {t("{count, plural, one {# student} other {# students}}", { count: students })}
-          </ListRowDescription>
-        )}
-      </ListRowContent>
+    <>
       <GradeSelect
+        grades={options}
+        isForLanguage={isForLanguage}
         label={t("The grade of {name}", { name })}
         onPick={(value) => {
           pick(value);
@@ -90,8 +120,7 @@ function ClassRow({
             answer([value]);
           }
         }}
-        grades={options}
-        value={isSeveral ? SEVERAL : ""}
+        value={isSeveral ? SEVERAL : first}
       />
       {isSeveral && (
         <div className="flex w-full flex-col gap-3 pb-4">
@@ -111,6 +140,27 @@ function ClassRow({
           </Button>
         </div>
       )}
+    </>
+  );
+}
+
+function ClassRow({
+  doubt: { key, name, students },
+  ...shared
+}: Shared & { doubt: SeenImport["doubts"]["classes"][number] }) {
+  const t = useExtracted();
+
+  return (
+    <ListRow className="flex-wrap items-center">
+      <ListRowContent className="py-2.5">
+        <ListRowTitle>{name}</ListRowTitle>
+        {students > 0 && (
+          <ListRowDescription>
+            {t("{count, plural, one {# student} other {# students}}", { count: students })}
+          </ListRowDescription>
+        )}
+      </ListRowContent>
+      <ClassGrade {...shared} classKey={key} name={name} />
     </ListRow>
   );
 }
