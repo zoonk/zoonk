@@ -13,15 +13,9 @@ import { MarkedText } from "../_components/marked-text";
 import { WaysCompared } from "../_components/ways-compared";
 import { ProductAction } from "../controls/product-action";
 import { type StepOf } from "./lesson-step-view-props";
+import "../company-lesson.css";
 
 type Explanation = StepOf<"explanation">;
-
-/**
- * At a desk every screen starts at one place, with what it's about under its words: eyes that come
- * back from the product find the next line where the last one was.
- */
-const DESK_CLASS =
-  "lg:pointer-fine:my-0 lg:pointer-fine:max-w-[54rem] lg:pointer-fine:gap-7 lg:pointer-fine:pt-[clamp(1rem,8dvh,5rem)]";
 
 /** What to do or notice. With nothing to show, or only a little code, a phone says it in large type. */
 function Words({
@@ -41,8 +35,7 @@ function Words({
       className={cn(
         "flex w-full flex-col",
         isSaid ? "gap-3 sm:gap-4" : "gap-1.5",
-        // A picture is often narrower than the column, and centered in it.
-        step.image && "sm:question-spread:text-start sm:text-center lg:pointer-fine:text-start",
+        step.image && "page-caption",
       )}
       data-slot="lesson-text"
     >
@@ -50,16 +43,7 @@ function Words({
       {(visual ?? compare) ? (
         <QuestionTitle text={text} />
       ) : (
-        <MarkedText
-          className={cn(
-            "text-foreground text-xl leading-snug",
-            isSaid &&
-              "text-[1.625rem] leading-tight tracking-tight text-balance sm:text-4xl sm:leading-tight",
-            "lg:pointer-fine:max-w-2xl lg:pointer-fine:text-3xl lg:pointer-fine:leading-tight lg:pointer-fine:tracking-tight",
-          )}
-          marks={step.marks}
-          text={text}
-        />
+        <MarkedText className="page-line text-foreground" marks={step.marks} text={text} />
       )}
     </div>
   );
@@ -69,12 +53,7 @@ function CodeAndWhy({ after, figures }: WordsAndFigures) {
   return (
     <>
       <RichTextBlocks canCopy className={cn(LESSON_BODY_CLASS, "w-full")} text={figures} />
-      {after && (
-        <RichTextBlocks
-          className="text-muted-foreground text-base leading-relaxed lg:pointer-fine:max-w-2xl lg:pointer-fine:text-lg lg:pointer-fine:leading-relaxed [&_code]:text-inherit"
-          text={after}
-        />
-      )}
+      {after && <RichTextBlocks className="page-why text-muted-foreground" text={after} />}
     </>
   );
 }
@@ -87,7 +66,7 @@ export function PageExplanation({ step }: { step: Explanation }) {
 
   return (
     <PlayerReadScene
-      className={cn("my-auto gap-5 sm:gap-6", isSaid && "gap-7 sm:gap-9", DESK_CLASS)}
+      className="page-screen"
       data-centers
       data-page-screen
       data-said={isSaid || undefined}
@@ -97,12 +76,7 @@ export function PageExplanation({ step }: { step: Explanation }) {
         support={<Words isSaid={isSaid} step={step} text={code?.words ?? text} />}
       >
         {code && <CodeAndWhy {...code} />}
-        <LessonStepPicture
-          className="order-first lg:pointer-fine:order-0 lg:pointer-fine:justify-start"
-          hero
-          priority
-          step={step}
-        />
+        <LessonStepPicture className="page-picture" hero priority step={step} />
         <LessonVisual isPlain visual={visual} />
         {compare && <WaysCompared compare={compare} />}
         <ProductAction step={step} />

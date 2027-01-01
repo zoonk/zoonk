@@ -14,6 +14,7 @@ import { CourseLessons } from "./course-lessons";
 import { getLessonHref } from "./lesson-href";
 import { CourseMeter, useCourseFacts } from "./lesson-row";
 import { useCourseProgress } from "./use-course-progress";
+import "./course-screen.css";
 
 function useCourseLabel({ isDone, isStarted }: { isDone: boolean; isStarted: boolean }): string {
   const t = useExtracted();
@@ -45,7 +46,7 @@ function getShape({ frame, height, width }: CourseOpening["picture"]): number {
   return (size.width * (frame?.width ?? 1)) / (size.height * (frame?.height ?? 1));
 }
 
-/** What people make in it, or who teaches it. A tall one stays low enough for the lessons to show. */
+/** What people make in it, or who teaches it. */
 function Opening({
   opening: { picture, video },
   title,
@@ -56,10 +57,7 @@ function Opening({
   const shape = getShape(picture);
 
   return (
-    <div
-      className="relative max-w-full [--tallest:16rem] lg:[--tallest:19rem]"
-      style={{ width: `calc(var(--tallest) * ${shape})` }}
-    >
+    <div className="course-opening" style={{ width: `calc(var(--tallest) * ${shape})` }}>
       <StillPicture isMain isWhole picture={picture} ratio={shape} widths={OPENING_WIDTHS} />
       {video && <WatchVideo isLarge title={title} url={video.url} />}
     </div>
@@ -105,13 +103,10 @@ export function CourseScreen({
       className={isInApp ? "pt-2" : "pt-3 lg:pt-10"}
       isInApp={isInApp}
     >
-      <div
-        className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-20 xl:grid-cols-[minmax(0,31rem)_minmax(0,1fr)]"
-        lang={language}
-      >
-        <div className="flex flex-col items-start gap-4 lg:sticky lg:top-10 lg:gap-5 lg:self-start">
-          <PageTitle className="lg:text-4xl lg:leading-[1.1]">{title}</PageTitle>
-          {line && <p className="text-reading text-pretty lg:text-lg lg:leading-7">{line}</p>}
+      <div className="course-page" lang={language}>
+        <div className="course-lead">
+          <PageTitle>{title}</PageTitle>
+          {line && <p className="course-line text-reading text-pretty">{line}</p>}
           <div className="flex flex-col gap-1.5 text-base">
             {needs && <p className="text-pretty">{needs}</p>}
             <p className="text-muted-foreground font-mono text-xs leading-6 tabular-nums">
@@ -119,14 +114,10 @@ export function CourseScreen({
             </p>
           </div>
           {isStarted && <CourseMeter className="w-full lg:w-44" parts={parts} />}
-          {button("mt-2 hidden min-w-44 lg:inline-flex")}
-          {opening && (
-            <div className="w-full lg:mt-5">
-              <Opening opening={opening} title={title} />
-            </div>
-          )}
+          {button("course-start")}
+          {opening && <Opening opening={opening} title={title} />}
         </div>
-        <ol className="flex min-w-0 flex-col gap-7 lg:gap-9">
+        <ol className="course-chapters">
           {chapters.map((chapter) => (
             <li className="flex flex-col gap-2" key={chapter.id}>
               {chapters.length > 1 && (

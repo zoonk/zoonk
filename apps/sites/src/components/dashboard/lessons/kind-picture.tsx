@@ -1,7 +1,7 @@
 import { type LessonKind } from "@zoonk/core/brands/lesson-drafts/draft-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
-import "@zoonk/player/lesson/_components/product-picture.css";
+import "@zoonk/player/lesson/company-lesson.css";
 
 const SCREEN_CLASS =
   "bg-background flex h-28 w-21 shrink-0 flex-col gap-1.5 rounded-lg border p-2.5 shadow-sm";

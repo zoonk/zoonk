@@ -1,0 +1,13 @@
+/* Lit like a picture on the company's own color, so a row looks finished before its picture comes. */
+.course-picture {
+  background:
+    linear-gradient(
+      to bottom right in oklab,
+      light-dark(rgb(255 255 255 / 40%), rgb(255 255 255 / 8%)),
+      light-dark(rgb(0 0 0 / 6%), rgb(0 0 0 / 20%))
+    ),
+    light-dark(
+      color-mix(in oklab, var(--course-color) 14%, var(--background)),
+      color-mix(in oklab, var(--course-color) 38%, var(--background))
+    );
+}

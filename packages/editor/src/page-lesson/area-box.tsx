@@ -2,7 +2,7 @@
 
 import { type PictureArea } from "@zoonk/core/library/steps/contract/product-screen-schemas";
 import { placeInFrame } from "@zoonk/player/lesson/_utils/picture-place";
-import "@zoonk/player/lesson/_components/product-picture.css";
+import "@zoonk/player/lesson/company-lesson.css";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useId, useRef } from "react";

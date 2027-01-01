@@ -180,12 +180,9 @@ export function LessonScreens({
   lesson: { steps, title },
 }: Partial<Shown> & { lesson: Pick<PlayableLibraryLesson, "steps" | "title"> }) {
   return (
-    <ol className="flex flex-col gap-9">
+    <ol className="reading-steps">
       {steps.map((step, index) => (
-        <li
-          className="flex flex-col gap-1.5 sm:grid sm:grid-cols-[1.25rem_minmax(0,1fr)] sm:gap-3"
-          key={step.id}
-        >
+        <li className="reading-step" key={step.id}>
           <span aria-hidden="true" className="text-faint font-mono text-xs leading-6 tabular-nums">
             {index + 1}
           </span>

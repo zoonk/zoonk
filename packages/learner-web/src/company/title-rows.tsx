@@ -44,7 +44,7 @@ export function CourseRows<Item extends { id: string }>({
 }) {
   return (
     <div className="@container">
-      <ul className={cn(COLUMNS_CLASS, "gap-y-8 @3xl:gap-y-10")}>
+      <ul className={cn(COLUMNS_CLASS, "gap-y-9")}>
         {items.map((item) => (
           <li key={item.id}>{children(item)}</li>
         ))}

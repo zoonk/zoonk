@@ -23,7 +23,7 @@ export function PageSample({
   return (
     <div aria-hidden={label ? undefined : true} aria-label={label} role={label ? "img" : undefined}>
       <LookScope
-        className="flex flex-col items-start gap-4 rounded-2xl border p-[min(--spacing(5),5vw)] select-none"
+        className="flex flex-col items-start gap-4 rounded-2xl border p-5 select-none"
         inert
         look={look}
         scheme={scheme}

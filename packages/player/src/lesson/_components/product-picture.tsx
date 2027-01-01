@@ -18,7 +18,7 @@ import { useReducedMotion } from "../../activities/_utils/use-reduced-motion";
 import { StepImageFallback } from "../../components/step-image";
 import { WHOLE_PICTURE, pickCorner, placePicture, placeRing } from "../_utils/picture-place";
 import { type PlayableStepImage } from "../lesson-player-types";
-import "./product-picture.css";
+import "../company-lesson.css";
 import { WatchVideo } from "./watch-video";
 
 const PHONE_WIDTH = 100;

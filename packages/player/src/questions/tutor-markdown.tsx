@@ -16,7 +16,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@zoonk/ui/components/alert-dialog";
-import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
 import { normalizeTutorMath } from "@zoonk/utils/markdown-text";
 import { useExtracted } from "next-intl";
@@ -33,6 +32,7 @@ import { type PlayerLinkComponent } from "../player-context";
 import { getSafeLessonQuestionUrl } from "./lesson-question-url";
 import { useMarkdownPlugins } from "./tutor-markdown-plugins";
 import { rehypeKeepSpacedMarks } from "./tutor-spaced-marks";
+import "./tutor-markdown.css";
 
 const DISALLOWED_ANSWER_ELEMENTS = ["img"] as const;
 
@@ -237,16 +237,6 @@ function BlockUnavailable() {
   );
 }
 
-// Streamdown's table scroller carries its own border and background, which the sideways fade would
-// fade with it, so its outer card is the one frame. A table keeps its words whole and scrolls
-// instead of breaking them letter by letter. Its lists sit inside their text, so a wrapped item's
-// next line would start under the bullet.
-const TUTOR_MARKDOWN_CLASS = cn(
-  "[&_a]:soft-link min-w-0 wrap-anywhere",
-  "**:data-[streamdown=ordered-list]:list-outside **:data-[streamdown=ordered-list]:ps-5 **:data-[streamdown=unordered-list]:list-outside **:data-[streamdown=unordered-list]:ps-5",
-  "**:data-[streamdown=table-wrapper]:bg-background [&_[data-streamdown=table-wrapper]>div:has(>table)]:scroll-fade-x **:data-[streamdown=table-wrapper]:wrap-normal [&_[data-streamdown=table-wrapper]>div:has(>table)]:border-0 [&_[data-streamdown=table-wrapper]>div:has(>table)]:bg-transparent",
-);
-
 /**
  * Admin renders answers without translations, so it names code's parts (`codeLabels`), and other
  * parts that translate show only after a click.
@@ -302,7 +292,7 @@ export function TutorMarkdown({
         <DiagramsReadyContext value={plugins.mermaid !== undefined}>
           <Streamdown
             animated={isAnimating}
-            className={TUTOR_MARKDOWN_CLASS}
+            className="tutor-markdown"
             components={appLinks ? TUTOR_ANSWER_COMPONENTS : ANSWER_COMPONENTS}
             controls={false}
             disallowedElements={DISALLOWED_ANSWER_ELEMENTS}
