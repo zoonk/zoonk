@@ -194,7 +194,7 @@ test("somebody opens a company, and a colleague comes in by a link", async ({
 
   await page.getByRole("button", { name: "Let in" }).click();
 
-  await expect(page.getByText("1 person is in")).toBeVisible();
+  await expect(page.getByText("Noah is in")).toBeVisible();
 
   await expect(page.getByRole("link", { name: /Maya Torres/u })).toBeVisible();
   await expect(page.getByRole("link", { name: /Noah Reyes/u })).toBeVisible();
