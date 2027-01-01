@@ -731,11 +731,7 @@ final class SessionStoreTests: XCTestCase {
   @MainActor
   func testRefreshShowsPlusBoughtElsewhereWhileAnotherReadIsOnItsWay() async {
     let api = SessionStoreAPIStub(currentAccountResult: .success(makeAccount()))
-    let session = makeSession(
-      api: api,
-      credentialStore: SessionCredentialStoreSpy(token: "stored-session"))
-    await session.restore()
-
+    let session = await restoredSession(api)
     let (earlierRead, earlierTask) = await startRead(of: session, api)
 
     let subscribedAccount = makeAccount(
@@ -754,10 +750,7 @@ final class SessionStoreTests: XCTestCase {
   @MainActor
   func testAReadSentBeforeAPhotoChangedNeverBringsTheOldOneBack() async {
     let api = SessionStoreAPIStub(currentAccountResult: .success(makeAccount()))
-    let session = makeSession(
-      api: api, credentialStore: SessionCredentialStoreSpy(token: "stored-session"))
-    await session.restore()
-
+    let session = await restoredSession(api)
     let (earlierRead, earlierTask) = await startRead(of: session, api)
 
     session.showPhoto("https://zoonk.test/new.webp")
@@ -793,11 +786,7 @@ final class SessionStoreTests: XCTestCase {
       appleSubscriptionResult: .success(
         AppleSubscriptionSynchronization(account: subscribedAccount, isActive: true)),
       currentAccountResult: .success(freeAccount))
-    let session = makeSession(
-      api: api,
-      credentialStore: SessionCredentialStoreSpy(token: "stored-session"))
-    await session.restore()
-
+    let session = await restoredSession(api)
     let (credentialRefresh, refreshTask) = await startRead(of: session, api)
 
     let result = await session.synchronizeAppleSubscription(
@@ -1226,7 +1215,14 @@ final class SessionStoreTests: XCTestCase {
     XCTAssertEqual(api.passkeySignInGuestTokens, [])
   }
 
-  /// A read of the account that waits for its answer.
+  @MainActor
+  private func restoredSession(_ api: SessionStoreAPIStub) async -> SessionStore {
+    let session = makeSession(
+      api: api, credentialStore: SessionCredentialStoreSpy(token: "stored-session"))
+    await session.restore()
+    return session
+  }
+
   @MainActor
   private func startRead(of session: SessionStore, _ api: SessionStoreAPIStub) async
     -> (RequestGate<CurrentAccount>, Task<Void, Never>)

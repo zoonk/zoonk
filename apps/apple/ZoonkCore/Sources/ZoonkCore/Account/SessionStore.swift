@@ -252,7 +252,6 @@ public final class SessionStore {
     return account
   }
 
-  /// The photo a write on the learner's page answered with.
   public func showPhoto(_ image: String?) {
     guard var account, account.user.image != image else { return }
 
