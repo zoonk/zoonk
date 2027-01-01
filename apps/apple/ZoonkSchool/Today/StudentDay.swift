@@ -14,8 +14,10 @@ struct StudentDayPage: View {
 
   var body: some View {
     Group {
-      if let shown = day.value, sessions.current?.who.isYoung == true, !shown.isLanguageAlone {
-        YoungDay(day: shown, opener: opener)
+      if let shown = day.value, sessions.current?.who.isYoung == true,
+        !shown.day.isLanguageAlone(in: shown.languages)
+      {
+        YoungDay(shown: shown, opener: opener)
           .loads(day)
           .barTitleAfterHero(String(localized: SchoolPlace.today.title))
       } else {
@@ -30,178 +32,42 @@ struct StudentDayPage: View {
   }
 }
 
-extension StudentToday {
-  /// What day it is at their school. A day kept for an opening with no signal may be yesterday's,
-  /// whose "tomorrow" is today.
-  fileprivate func today(at now: Date, in school: SchoolHere?) -> String {
-    let known = school.flatMap {
-      SchoolDays(at: now, zones: [$0.id: $0.timeZone]).today(at: $0.id)
-    }
-    return max(today, known ?? today)
+/// What day it is at their school. A day kept for an opening with no signal may be yesterday's, whose
+/// "tomorrow" is today.
+@MainActor
+func schoolToday(
+  _ read: String, _ dependencies: SchoolDependencies
+) -> String {
+  let known = dependencies.sessions.here.school.flatMap {
+    SchoolDays(at: dependencies.clock.now, zones: [$0.id: $0.timeZone]).today(at: $0.id)
   }
-
-  /// A language goes at its own pace, so it's what's now whenever nothing of the class's is.
-  fileprivate var languageNow: OwnLanguage? {
-    guard top == nil, let first = speaking.first else { return nil }
-    return OwnLanguage(
-      classSubjectID: first.subject.id, courseID: first.courseId,
-      name: SchoolSubject.name(first.subject.name.additionalProperties, in: languages))
-  }
-
-  /// For a child who doesn't read yet, whose own page of pictures has no place for it.
-  fileprivate var isLanguageAlone: Bool { languageNow != nil && catchUp == nil }
-
-  fileprivate var now: StudentItem? {
-    top?.value1 ?? (languageNow == nil ? next.first : nil)
-  }
-
-  /// The days they weren't here, as their names.
-  fileprivate var daysMissed: String? {
-    catchUp?.map { PlanDate.weekdayName($0.day) }.joined(separator: ", ")
-  }
+  return max(read, known ?? read)
 }
 
 private struct StudentDay: View {
-  /// Three cards, and the fourth says how many more there are.
-  private static let most = 3
-
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolRouter.self) private var router
   @Environment(SchoolSessions.self) private var sessions
-  @State private var showsAll = false
 
   let opener: ItemOpener
   let languageChange: OneChange
   let day: StudentToday
 
-  private var who: SchoolPerson? { sessions.current?.who }
-  private var isTeen: Bool { who?.isTeen == true }
-  private var today: String {
-    day.today(at: dependencies.clock.now, in: sessions.here.school)
-  }
-
-  /// Without lessons there's nothing to do here, only days to know about.
-  private var hasLessons: Bool { sessions.here.school?.hasLessons != false }
-
   var body: some View {
-    let cards = cards
+    let who = sessions.current?.who
+    let isTeen = who?.isTeen == true
 
-    Section {
-      CoverShelf { cover(hasCards: !cards.isEmpty) }
-        .listBlock()
-    }
-
-    if !cards.isEmpty {
-      Section {
-        VStack(alignment: .leading, spacing: 8) {
-          // One over the limit fits where "1 more" would be.
-          let isCut = !showsAll && cards.count > Self.most + 1
-          Doors {
-            ForEach(isCut ? Array(cards.prefix(Self.most)) : cards) { $0.door }
-            if isCut { more(cards.count - Self.most) }
-          }
-          if opener.failed, day.now.map(opener.hasFailed) != true { NotSavedLine() }
-        }
-        .listBlock()
-      }
+    DayNow(
+      day: day.day, events: day.events, languages: day.languages,
+      today: schoolToday(day.today, dependencies), opener: opener, languageChange: languageChange
+    ) {
+      // A buddy is there to do lessons with.
+      if sessions.here.school?.hasLessons != false, who?.buddy == nil, !isTeen { pickBuddy }
     }
 
     if let share = day.goal?.value1.share {
       ClassGoalLine(share: share, hasBuddies: !isTeen, isQuiet: true)
     }
-  }
-
-  @ViewBuilder private func cover(hasCards: Bool) -> some View {
-    if let now = day.now {
-      SchoolCover(
-        .item(now, languages: day.languages), title: now.title,
-        line: [
-          SchoolSubject.name(now.subject.name.additionalProperties, in: day.languages), dueDay(now),
-        ].compactMap(\.self).joinedFacts(),
-        failure: opener.hasFailed(now) ? NotSavedLine.words : nil
-      ) {
-        StartButton(item: now, opener: opener).buttonStyle(.mainAction)
-      }
-      // Its first screen is there before it's pressed.
-      .task(id: now.key) { await dependencies.student.prepare(now) }
-    } else if let language = day.languageNow {
-      LanguageCover(language: language, change: languageChange)
-    } else if let days = day.daysMissed {
-      SchoolCover(.kind(.missed), title: String(localized: CatchUpPage.title), line: days) {
-        Button {
-          router.open(CatchUpPage())
-        } label: {
-          Text("Open", tableName: "Today", comment: "[open-action] Opens what waits for someone.")
-        }
-        .buttonStyle(.mainAction)
-      }
-    } else if hasLessons {
-      SchoolCover(
-        isTeen ? .kind(.goal) : .drawing { AnyView(TeamArt(side: $0)) },
-        title: NothingLeft.words)
-    } else if !hasCards {
-      SchoolCover(
-        .kind(.nothing),
-        title: String(
-          localized: "Nothing coming up", table: "Today",
-          comment: "On a student's Today when no test or school event is near."))
-    }
-  }
-
-  // MARK: What's after it
-
-  private struct Card: Identifiable {
-    let id: String
-    let door: AnyView
-
-    init(_ id: String, _ door: some View) {
-      self.id = id
-      self.door = AnyView(door)
-    }
-  }
-
-  private var cards: [Card] {
-    var cards: [Card] = []
-    let wrote = String(localized: "Your teacher wrote", table: "Today")
-
-    if hasLessons, who?.buddy == nil, !isTeen { cards.append(Card("buddy", pickBuddy)) }
-    if let days = day.daysMissed, day.now != nil || day.languageNow != nil {
-      cards.append(
-        Card(
-          "missed",
-          Door(String(localized: CatchUpPage.title), kind: .missed, line: days) {
-            router.open(CatchUpPage())
-          }))
-    }
-    cards += day.replies.map { card($0, kind: .message, line: wrote) }
-    cards += day.due.map {
-      card($0, kind: $0.hasWords ? .message : nil, line: $0.hasWords ? wrote : dueDay($0))
-    }
-    cards += day.tests.map { card($0, line: testLine($0)) }
-    cards += day.events.map { event in
-      Card(
-        "event \(event.day) \(event.title)",
-        Door(
-          event.title, kind: .plan, line: SchoolDay.near(event.day, today: today), open: nil))
-    }
-    cards += day.speaking.dropFirst(day.languageNow == nil ? 0 : 1).map { speaking in
-      let name = SchoolSubject.name(
-        speaking.subject.name.additionalProperties, in: day.languages)
-      return Card(
-        "language \(speaking.subject.id)",
-        Door(name, art: .own(speaking.subject, languages: day.languages)) {
-          router.open(SubjectPage(classSubjectID: speaking.subject.id, name: name))
-        })
-    }
-    cards += day.next.filter { $0.key != day.now?.key }.map { card($0) }
-
-    return cards
-  }
-
-  private func card(_ item: StudentItem, kind: PictureKind? = nil, line: String? = nil) -> Card {
-    Card(
-      item.key,
-      ItemDoor(item: item, languages: day.languages, opener: opener, kind: kind, line: line))
   }
 
   private var pickBuddy: some View {
@@ -220,48 +86,6 @@ private struct StudentDay: View {
       router.show(sheet: BuddySheet())
     }
   }
-
-  private func more(_ count: Int) -> some View {
-    Door(
-      String(
-        localized: "waitingMore", defaultValue: "\(count) more", table: "Look",
-        comment:
-          "[button] Opens the list of everything that waits for somebody, past the first ones."),
-      art: .drawing { side in
-        AnyView(
-          Image(systemName: "ellipsis")
-            .resizable().scaledToFit()
-            .foregroundStyle(.mutedForeground)
-            .frame(width: side * 0.25)
-            .frame(width: side * 0.6, height: side * 0.6)
-            .background(Color(.background), in: .circle))
-      }
-    ) {
-      showsAll = true
-    }
-  }
-
-  private func testLine(_ item: StudentItem) -> String? {
-    if item.isAgain {
-      return String(
-        localized: "Try again", table: "Today",
-        comment: "Takes a test they already handed in once more.")
-    }
-    if item.isMissed {
-      return String(
-        localized: "With your teacher", table: "Today",
-        comment: "A test a student missed, which only their teacher can give them.")
-    }
-    return dueDay(item)
-  }
-
-  /// A day that passed isn't shown: something late is simply next.
-  private func dueDay(_ item: StudentItem) -> String? {
-    guard let last = item.dueOn, last >= today else { return nil }
-    return SchoolDay.test(
-      SchoolDay.inLine(last, today: today), on: last, opensOn: item.opensOn, today: today
-    ).labelCased(.appLanguage)
-  }
 }
 
 enum NothingLeft {
@@ -273,7 +97,7 @@ enum NothingLeft {
 }
 
 /// As wide as a phone's band lets them be, and as a card's picture.
-private struct TeamArt: View {
+struct TeamArt: View {
   @Environment(\.isCoverCard) private var isCard
 
   let side: CGFloat
@@ -319,20 +143,21 @@ private struct YoungDay: View {
   @State private var aloud = Aloud()
   @State private var height: CGFloat = 0
 
-  let day: StudentToday
+  let shown: StudentToday
   let opener: ItemOpener
 
   private var things: [Thing] {
+    let (day, languages) = (shown.day, shown.languages)
     let items =
       [day.top?.value1].compactMap(\.self) + (day.catchUp ?? []).flatMap(\.items) + day.due
       + day.next + day.replies + day.tests
     let all =
       items.map {
         Thing(
-          id: $0.key, art: $0.hasWords ? .kind(.message) : .item($0, languages: day.languages),
+          id: $0.key, art: $0.hasWords ? .kind(.message) : .item($0, languages: languages),
           title: $0.title, item: $0.isOpen ? $0 : nil)
       }
-      + day.events.map {
+      + shown.events.map {
         Thing(id: "event \($0.day) \($0.title)", art: .kind(.plan), title: $0.title, item: nil)
       }
     return Array(all.prefix(Self.most))

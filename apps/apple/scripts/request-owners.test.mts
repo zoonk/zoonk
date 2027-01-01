@@ -268,6 +268,10 @@ const OWNERS: Record<string, string> = {
     "The check of where a student starts, a task with no split; the answer itself still goes.",
   "Student/SubjectScreen.swift: certificate, languageChange, opener":
     "One of a student's subjects, a page with no split, above the rows that leave as they're scrolled.",
+  "Student/SubjectScreen.swift: opener":
+    "A topic's lessons, a page with no split, above the rows that leave as they're scrolled.",
+  "Student/SubjectScreen.swift: opener #2":
+    "What a student handed in, a page with no split, above the rows that leave as they're scrolled.",
   "Student/Tests/OwnTestScreen.swift: starting":
     "A test before it starts, a task with no split; the start itself goes on.",
   "Student/Work/OwnWorkScreen.swift: flow, recorder":

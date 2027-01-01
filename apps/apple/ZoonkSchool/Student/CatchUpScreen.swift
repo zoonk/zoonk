@@ -18,8 +18,8 @@ private struct CatchUpScreen: View {
 
   private var day: Resource<StudentToday> { dependencies.today.student }
 
-  private var missed: [StudentToday.CatchUpPayloadPayload] {
-    day.value?.catchUp ?? []
+  private var missed: [SchoolSchemas.StudentDay.CatchUpPayloadPayload] {
+    day.value?.day.catchUp ?? []
   }
 
   var body: some View {
