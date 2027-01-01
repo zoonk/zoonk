@@ -154,7 +154,7 @@ async function refuseFile(
 
   if (picker) {
     const chooser = page.waitForEvent("filechooser");
-    await page.getByText(picker, { exact: true }).filter({ visible: true }).click();
+    await page.locator("label").filter({ hasText: picker, visible: true }).click();
     const selection = await chooser;
     await selection.setFiles(file);
   } else {
