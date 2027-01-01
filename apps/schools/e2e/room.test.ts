@@ -57,8 +57,24 @@ async function signInWithQuestions(input: Parameters<typeof signInTeacher>[0]) {
 
   await changeSubject(schoolClass, { grades: [{ course: course.id, grade: "6" }] });
 
-  return schoolClass;
+  return { ...schoolClass, lessonId: lesson.id, skillId: skill.id };
 }
+
+test("a teacher can inspect both kinds of work before sending", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const { classId, lessonId, skillId } = await signInWithQuestions({ baseURL, context });
+  await page.setViewportSize({ height: 900, width: 1440 });
+  await page.goto(`/classes/${classId}/give?skill=${skillId}`);
+  await page.getByRole("button", { name: "See it first" }).click();
+  await expect(page.getByRole("dialog").getByText(QUESTION)).toBeVisible();
+
+  await page.goto(`/classes/${classId}/give?lesson=${lessonId}`);
+  await page.getByRole("link", { name: "See it first" }).click();
+  await expect(page.getByRole("link", { name: "Leave" })).toBeVisible();
+});
 
 test("cards read with no signal reach each student's own record by themselves", async ({
   baseURL,
