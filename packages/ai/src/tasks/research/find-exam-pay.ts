@@ -7,15 +7,11 @@ import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
 import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-answer";
 import { EXAM_PAY_PERIODS } from "./exam-pay-periods";
+import { EXAM_PAY_READERS } from "./exam-pay-readers";
 import systemPrompt from "./find-exam-pay.prompt.md";
 import { type ResearchDocument, toDocumentParts } from "./research-documents";
 
-/**
- * In its eval at low, Luna and Haiku read every notice right, Luna for less. Flash-Lite took a
- * ceiling and the bottom of a range for the starting pay.
- */
-const defaultModel = "openai/gpt-6-luna";
-const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;
+const [defaultModel] = EXAM_PAY_READERS;
 const defaultReasoning: Reasoning = "low";
 
 // oxlint-disable-next-line eslint/sort-keys -- Structured output follows schema property order: the words are copied before the amount is read from them.
@@ -41,7 +37,6 @@ export async function findExamPay({
   model = defaultModel,
   reasoning = defaultReasoning,
   serviceTier,
-  useFallback = true,
 }: {
   analytics?: AiGenerationContext;
   documents: ResearchDocument[];
@@ -50,7 +45,6 @@ export async function findExamPay({
   model?: string;
   reasoning?: Reasoning;
   serviceTier?: ServiceTier;
-  useFallback?: boolean;
 }) {
   const userPrompt = formatUntrustedInput({
     EXAM: exam,
@@ -75,10 +69,10 @@ export async function findExamPay({
             },
           ],
           providerOptions: buildProviderOptions({
-            fallbackModels,
+            fallbackModels: [],
             model,
             serviceTier,
-            useFallback,
+            useFallback: false,
           }),
           reasoning,
         }),

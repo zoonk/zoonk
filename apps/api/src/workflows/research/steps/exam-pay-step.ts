@@ -1,9 +1,16 @@
 import { recordExamPay } from "@zoonk/core/library/exams/record-exam-pay";
-import { researchExamPay } from "@zoonk/core/library/exams/research-exam-pay";
+import { confirmExamPay, researchExamPay } from "@zoonk/core/library/exams/research-exam-pay";
 
-async function findExamPayStep(input: Parameters<typeof researchExamPay>[0]) {
+type LookupInput = Parameters<typeof researchExamPay>[0];
+
+async function findExamPayStep(input: LookupInput) {
   "use step";
   return researchExamPay(input);
+}
+
+async function confirmExamPayStep(input: Parameters<typeof confirmExamPay>[0]) {
+  "use step";
+  return confirmExamPay(input);
 }
 
 async function recordExamPayStep(input: Parameters<typeof recordExamPay>[0]) {
@@ -11,10 +18,11 @@ async function recordExamPayStep(input: Parameters<typeof recordExamPay>[0]) {
   await recordExamPay(input);
 }
 
-export async function lookUpExamPay(input: Parameters<typeof findExamPayStep>[0]) {
-  const lookup = await findExamPayStep(input);
+export async function lookUpExamPay({ analytics, examBlueprintId }: LookupInput) {
+  const found = await findExamPayStep({ analytics, examBlueprintId });
+  const confirmed = found && (await confirmExamPayStep({ analytics, lookup: found }));
 
-  if (lookup) {
-    await recordExamPayStep(lookup);
+  if (confirmed) {
+    await recordExamPayStep(confirmed);
   }
 }

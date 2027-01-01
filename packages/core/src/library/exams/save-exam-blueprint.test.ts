@@ -819,6 +819,7 @@ describe(saveExamBlueprint, () => {
 
     const pay = {
       checkedAt: "2026-09-26T12:00:00.000Z",
+      documents: { [sourceId]: "first" },
       jobs: [
         {
           job: null,

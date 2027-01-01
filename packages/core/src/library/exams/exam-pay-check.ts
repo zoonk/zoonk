@@ -2,7 +2,7 @@ import { type ExamPayFinding } from "@zoonk/ai/tasks/research/find-exam-pay";
 import { CURRENCY_MARKS, CURRENCY_WORDS } from "@zoonk/utils/money-marks";
 import { parseWrittenNumber } from "../sources/written-numbers";
 import { type ExamPay, examPaySchema } from "./exam-pay-contract";
-import { findQuotedText, normalizeText } from "./passage-check";
+import { type Span, findQuotedLines, normalizeText } from "./passage-check";
 
 /** Official notices of India write "Rs.", which no currency list has. */
 const NOTICE_MARKS: ReadonlyMap<string, string> = new Map([["Rs", "INR"]]);
@@ -36,27 +36,33 @@ function listAmounts(text: string) {
   }));
 }
 
-/** "$" inside "R$" is another currency's mark, so a mark stands on its own beside the amount. */
+/**
+ * Read from the page's own line, since a quote's ends can cut a number ("25" of "25 000") or its
+ * currency ("$" of "R$").
+ */
 function statesMoney({
   amount,
   marks,
-  text,
+  quoted: { end, line, start },
 }: {
   amount: number;
   marks: readonly string[];
-  text: string;
+  quoted: Span & { line: string };
 }): boolean {
   const mark = marks.map((item) => RegExp.escape(item)).join("|");
   const before = new RegExp(String.raw`(?<![\p{L}\p{Sc}])(?:${mark})[\s.]*$`, "u");
   const after = new RegExp(String.raw`^\s*(?:${mark})(?![\p{L}\p{Sc}])`, "u");
 
-  return listAmounts(text).some(
-    ({ end, start, value }) =>
-      value === amount && (before.test(text.slice(0, start)) || after.test(text.slice(end))),
+  return listAmounts(line).some(
+    (item) =>
+      item.value === amount &&
+      item.start < end &&
+      item.end > start &&
+      (before.test(line.slice(0, item.start)) || after.test(line.slice(item.end))),
   );
 }
 
-/** The pay a finding claims, when the notice holds its quote and the quote the amount in its currency. */
+/** The pay a finding claims, when a document holds its quote and states the amount there in its currency. */
 export function checkExamPay({
   finding: { amount, currency, passage, per },
   language,
@@ -67,21 +73,24 @@ export function checkExamPay({
   texts: readonly { sourceId: string; text: string | null }[];
 }): (ExamPay & { citation: { passage: string; sourceId: string } }) | null {
   const pay = examPaySchema.safeParse({ amount, currency, per }).data;
-  const quote = normalizeText(passage);
 
-  if (!pay || !statesMoney({ amount, marks: listMarks({ currency, language }), text: quote })) {
+  if (!pay) {
     return null;
   }
 
-  const parts = quote.split(PART_MARK).map((part) => part.trim());
+  const marks = listMarks({ currency, language });
+
+  const parts = normalizeText(passage)
+    .split(PART_MARK)
+    .map((part) => part.trim());
 
   const source = texts.find(({ text }) => {
     const page = normalizeText(text ?? "");
 
     return (
       parts.every((part) => page.includes(part)) &&
-      findQuotedText({ passage, text: text ?? "" }).some((written) =>
-        listAmounts(written).some(({ value }) => value === amount),
+      findQuotedLines({ passage, text: text ?? "" }).some((quoted) =>
+        statesMoney({ amount, marks, quoted }),
       )
     );
   });

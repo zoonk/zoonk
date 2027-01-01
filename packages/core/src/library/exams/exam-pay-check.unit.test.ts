@@ -51,7 +51,12 @@ describe(checkExamPay, () => {
     ["a number cut short", { amount: 22_921, passage: "nível superior | R$ 22.921" }],
     ["a number that isn't money", { amount: 30, passage: "superior | R$ 22.921,71 | 30 |" }],
     ["another currency", { currency: "USD", passage: "superior | R$ 22.921,71 | 30 |" }],
+    ["the end of another currency's mark", { currency: "USD", passage: "$ 22.921,71 | 30 |" }],
     ["a currency the notice doesn't write", { passage: "superior | BRL 22.921,71 | 30 |" }],
+    [
+      "thousands cut at the space that sets them apart",
+      { amount: 25, currency: "EUR", passage: "Salaire : € 25", text: "Salaire : € 25 000 brut" },
+    ],
   ])("drops %s", (_case, input) => {
     expect(check(input)).toBeNull();
   });

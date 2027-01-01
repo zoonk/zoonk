@@ -1,5 +1,7 @@
+import { isDeepStrictEqual } from "node:util";
 import { type ExamEntry, listPickedEntries } from "./exam-entries";
 import { type ExamPay } from "./exam-pay-contract";
+import { type LookedUpPay } from "./looked-up-pay";
 import { type LearnerExamBlueprint, readLearnerExamContent } from "./words/learner-exam";
 
 /** The option that is the job, in a notice read for several; null when the whole reading is for it. */
@@ -13,11 +15,21 @@ export function listPayJobs(reading: LearnerExamBlueprint): (string | null)[] {
   return offered.length > 0 ? offered.map(({ pick }) => getPayJob(pick)) : [null];
 }
 
-/** A re-read can name the notice's jobs another way, and what was found for the old names says nothing of them. */
-export function isPayLookedUp(reading: LearnerExamBlueprint): boolean {
+/**
+ * A correction can pay something else, even one whose reading was set aside. A re-read can also name
+ * the notice's jobs another way, and what was found for the old names says nothing of them.
+ */
+export function isPayLookedUp({
+  documents,
+  reading,
+}: Pick<LookedUpPay, "documents"> & { reading: LearnerExamBlueprint }): boolean {
   const { pay } = readLearnerExamContent(reading).edition;
   const known = new Set(pay?.jobs.map(({ job }) => job));
-  return listPayJobs(reading).every((job) => known.has(job));
+
+  return (
+    isDeepStrictEqual(pay?.documents, documents) &&
+    listPayJobs(reading).every((job) => known.has(job))
+  );
 }
 
 export function getEntryPay({

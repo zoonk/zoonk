@@ -134,6 +134,7 @@ describe(toExamPage, () => {
         jobs: ["Auditor-Fiscal", "Analista"],
         pay: {
           checkedAt: "2027-01-01T00:00:00.000Z",
+          documents: {},
           jobs: [
             { job: "Analista", stated: null },
             { job: "Auditor-Fiscal", stated: { ...stated, per: "month" } },

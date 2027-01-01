@@ -295,13 +295,26 @@ function widenToNumbers({ page, span }: { page: string; span: Span }): Span {
   };
 }
 
-/** What the page writes where it holds the passage, normalized, with the numbers at its ends whole. */
-export function findQuotedText({ passage, text }: { passage: string; text: string }): string[] {
+/** The page's lines that hold the passage, whole, with where it sits in them. */
+export function findQuotedLines({
+  passage,
+  text,
+}: {
+  passage: string;
+  text: string;
+}): (Span & { line: string })[] {
   const page = joinHyphenatedWords(text);
 
-  return findPassageSpans({ page, passage })
-    .map((span) => widenToNumbers({ page, span }))
-    .map(({ end, start }) => page.slice(start, end));
+  return findPassageSpans({ page, passage }).map(({ end, start }) => {
+    const from = page.lastIndexOf("\n", start) + 1;
+    const to = page.indexOf("\n", end);
+
+    return {
+      end: end - from,
+      line: page.slice(from, to === -1 ? page.length : to),
+      start: start - from,
+    };
+  });
 }
 
 export type QuotedStretch = { before: PageName[]; entries: QuotedEntry[] };

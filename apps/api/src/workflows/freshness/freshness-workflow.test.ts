@@ -11,6 +11,7 @@ import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
 import { checkCitedFacts } from "@zoonk/ai/tasks/research/check-cited-facts";
 import { checkExamReading } from "@zoonk/ai/tasks/research/check-exam-reading";
+import { EXAM_PAY_READERS } from "@zoonk/ai/tasks/research/exam-pay-readers";
 import {
   type BlueprintExtraction,
   extractExamBlueprint,
@@ -28,11 +29,13 @@ import { translateExamWords } from "@zoonk/ai/tasks/research/translate-exam-word
 import { toBlueprintContent } from "@zoonk/core/library/exams/blueprint-content";
 import { examEditionSchema } from "@zoonk/core/library/exams/blueprint-contract";
 import { listBlueprintFacts } from "@zoonk/core/library/exams/blueprint-facts";
+import { getSharedExamIdentity } from "@zoonk/core/library/exams/exam-identity";
+import { setAsideNoticeReading } from "@zoonk/core/library/exams/notice-reading";
 import { saveExamBlueprint } from "@zoonk/core/library/exams/save-exam-blueprint";
 import { hashPreviousReading } from "@zoonk/core/library/sources/parse-document";
 import { SOURCE_READ_VERSION } from "@zoonk/core/library/sources/source-contract";
 import { PDF_CONTENT_TYPE } from "@zoonk/core/library/sources/source-limits";
-import { storeWebSource } from "@zoonk/core/library/sources/web-sources";
+import { refreshWebSource, storeWebSource } from "@zoonk/core/library/sources/web-sources";
 import { parsePlanGraph } from "@zoonk/core/plans/path/plan-state";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { blobStoreFixture } from "@zoonk/testing/fixtures/blobs";
@@ -318,6 +321,68 @@ function readReleaseTwo() {
   });
 }
 
+/** A shared exam only its page needs, read from one page that fills these jobs. */
+async function examWithPage({ jobs, text }: { jobs: string[]; text: string }) {
+  servePage(text);
+
+  const source = await storeWebSource({
+    kind: "official",
+    language: "pt",
+    publisher: null,
+    title: "Edital",
+    topic: "exam",
+    url: `https://cdn.cebraspe.org.br/concursos/${randomUUID()}.txt`,
+  });
+
+  const citation = { passage: "", sourceId: source.id };
+
+  const blueprint = await examBlueprintFixture({
+    edition: {
+      annexHashes: {},
+      check: null,
+      citations: [],
+      dates: [{ citation, date: "2026-11-22", kind: "exam", label: "Prova", startTime: null }],
+      jobs,
+      noticeUrl: source.url,
+      questionCount: null,
+      sourceHash: source.contentHash,
+      timeZone: null,
+      year: 2026,
+    },
+    examDate: new Date("2026-11-22T00:00:00.000Z"),
+    language: "pt",
+    sourceId: source.id,
+    structure: blueprintStructure({
+      subjects: jobs.map((name) => ({
+        choiceGroup: "Cargo",
+        citation,
+        name,
+        questions: null,
+        topics: [],
+        weight: null,
+      })),
+    }),
+  });
+
+  await courseFixture({ examId: blueprint.examId, format: "exam", isPublished: true });
+  return { blueprint, source };
+}
+
+function readPayOnce(pay: { amount: number; job: number; passage: string }[]) {
+  vi.mocked(findExamPay).mockResolvedValueOnce({
+    ...TASK,
+    data: pay.map((finding) => ({ ...finding, currency: "BRL", per: "month" })),
+  });
+}
+
+async function readStoredPay(examBlueprintId: string) {
+  const stored = foundRow(
+    await db.query.examBlueprints.findFirst({ where: { id: examBlueprintId } }),
+  );
+
+  return examEditionSchema.parse(stored.edition).pay?.jobs;
+}
+
 const RECOUNTED = { focusTest: { summary: { inputsKey: expect.any(String), total: 1 } } };
 
 describe(freshnessWorkflow, () => {
@@ -500,79 +565,77 @@ describe(freshnessWorkflow, () => {
     expect(kept.targetDate).toStrictEqual(new Date("2026-11-29T00:00:00.000Z"));
   });
 
-  it("looks up once what a job pays for an exam only its page needs, keeping what its notice states", async () => {
+  it("looks up once what a job pays for an exam only its page needs, keeping what two readings agree its notice states", async () => {
     const line = "REMUNERAÇÃO INICIAL: R$ 14.990,41, nos termos da lei.";
-    servePage(`Concurso para Auditor e Analista.\n${line}`);
+    const ceiling = "O Técnico pode receber até R$ 22.000,00.";
 
-    const source = await storeWebSource({
-      kind: "official",
-      language: "pt",
-      publisher: null,
-      title: "Edital",
-      topic: "exam",
-      url: `https://cdn.cebraspe.org.br/concursos/${randomUUID()}.txt`,
+    const { blueprint, source } = await examWithPage({
+      jobs: ["Auditor", "Analista", "Técnico"],
+      text: `Concurso para Auditor, Analista e Técnico.\n${line}\n${ceiling}`,
     });
 
-    const citation = { passage: "", sourceId: source.id };
+    const auditor = { amount: 14_990.41, job: 1, passage: line };
+    const analyst = { amount: 9000, job: 2, passage: "REMUNERAÇÃO INICIAL: R$ 9.000,00" };
 
-    const blueprint = await examBlueprintFixture({
-      edition: {
-        annexHashes: {},
-        check: null,
-        citations: [],
-        dates: [{ citation, date: "2026-11-22", kind: "exam", label: "Prova", startTime: null }],
-        jobs: ["Auditor", "Analista"],
-        noticeUrl: source.url,
-        questionCount: null,
-        sourceHash: source.contentHash,
-        timeZone: null,
-        year: 2026,
-      },
-      examDate: new Date("2026-11-22T00:00:00.000Z"),
-      language: "pt",
-      sourceId: source.id,
-      structure: blueprintStructure({
-        subjects: ["Auditor", "Analista"].map((name) => ({
-          choiceGroup: "Cargo",
-          citation,
-          name,
-          questions: null,
-          topics: [],
-          weight: null,
-        })),
-      }),
-    });
-
-    await courseFixture({ examId: blueprint.examId, format: "exam", isPublished: true });
-
-    const pay = { amount: 14_990.41, currency: "BRL", per: "month" as const };
-
-    vi.mocked(findExamPay).mockResolvedValueOnce({
-      ...TASK,
-      data: [
-        { ...pay, job: 1, passage: line },
-        { ...pay, amount: 9000, job: 2, passage: "REMUNERAÇÃO INICIAL: R$ 9.000,00" },
-      ],
-    });
+    readPayOnce([auditor, analyst, { amount: 22_000, job: 3, passage: ceiling }]);
+    readPayOnce([auditor, analyst]);
 
     await freshnessWorkflow({ examBlueprintId: blueprint.id, kind: "exam" });
     await freshnessWorkflow({ examBlueprintId: blueprint.id, kind: "exam" });
 
-    expect(findExamPay).toHaveBeenCalledOnce();
+    const reads = vi.mocked(findExamPay).mock.calls.map(([input]) => input);
 
-    expect(vi.mocked(findExamPay).mock.calls[0]?.[0]).toMatchObject({
+    expect(reads.map(({ model }) => model)).toStrictEqual([...EXAM_PAY_READERS]);
+
+    expect(reads[0]).toMatchObject({
       documents: [{ url: source.url }],
-      jobs: ["Auditor", "Analista"],
+      jobs: ["Auditor", "Analista", "Técnico"],
       serviceTier: "flex",
     });
 
-    const stored = foundRow(
-      await db.query.examBlueprints.findFirst({ where: { id: blueprint.id } }),
-    );
-
-    expect(examEditionSchema.parse(stored.edition).pay?.jobs).toStrictEqual([
-      { job: "Auditor", stated: { ...pay, citation: { passage: line, sourceId: source.id } } },
+    await expect(readStoredPay(blueprint.id)).resolves.toStrictEqual([
+      {
+        job: "Auditor",
+        stated: {
+          amount: 14_990.41,
+          citation: { passage: line, sourceId: source.id },
+          currency: "BRL",
+          per: "month",
+        },
+      },
       { job: "Analista", stated: null },
+      { job: "Técnico", stated: null },
+    ]);
+  });
+
+  it("looks up what a job pays again once its notice is corrected, even when that reading was set aside", async () => {
+    const before = "REMUNERAÇÃO INICIAL: R$ 14.990,41.";
+    const after = "RETIFICAÇÃO. REMUNERAÇÃO INICIAL: R$ 12.400,00.";
+    const { blueprint, source } = await examWithPage({ jobs: ["Auditor"], text: before });
+
+    readPayOnce([{ amount: 14_990.41, job: 1, passage: before }]);
+    readPayOnce([{ amount: 14_990.41, job: 1, passage: before }]);
+    await freshnessWorkflow({ examBlueprintId: blueprint.id, kind: "exam" });
+
+    servePage(after);
+
+    const [corrected, identity] = await Promise.all([
+      refreshWebSource(source.id),
+      getSharedExamIdentity(blueprint.id),
+    ]);
+
+    await setAsideNoticeReading({
+      identity: foundRow(identity ?? undefined),
+      problems: [],
+      sourceHash: corrected?.source.contentHash ?? "",
+    });
+
+    readPayOnce([{ amount: 12_400, job: 1, passage: after }]);
+    readPayOnce([{ amount: 12_400, job: 1, passage: after }]);
+    await freshnessWorkflow({ examBlueprintId: blueprint.id, kind: "exam" });
+
+    await expect(readStoredPay(blueprint.id)).resolves.toMatchObject([
+      { stated: { amount: 12_400 } },
     ]);
   });
 

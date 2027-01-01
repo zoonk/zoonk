@@ -19,7 +19,7 @@ export type ExamPayEvalOutput = {
 }[];
 
 export async function generateExamPay(
-  input: ExamPayEvalInput & { model: string; reasoning?: Reasoning; useFallback?: boolean },
+  input: ExamPayEvalInput & { model: string; reasoning?: Reasoning },
 ) {
   const { exam, jobs, language, model, reasoning } = input;
 
@@ -27,7 +27,7 @@ export async function generateExamPay(
     await Promise.all(input.documents.map((document) => loadDocument(document))),
   );
 
-  const result = await findExamPay({ documents, exam, jobs, model, reasoning, useFallback: false });
+  const result = await findExamPay({ documents, exam, jobs, model, reasoning });
 
   const texts = documents.map(({ text }, index) => ({ sourceId: `document-${index + 1}`, text }));
 
