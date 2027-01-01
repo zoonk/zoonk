@@ -2,11 +2,8 @@ import "server-only";
 import { sql } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
-import { listRunningTries } from "../tests/list-running-tries";
+import { listUncountedTries } from "../tests/list-uncounted-tries";
 import { LAST_ANSWERS, type SkillLevel, findSkillLevel } from "./skill-level";
-
-/** Enough to find four different questions in, however often one of them was asked again. */
-const NEWEST = 16;
 
 /** One student and one skill they answered something about. */
 export type SkillStanding = {
@@ -37,12 +34,13 @@ export function listToLearn<Standing extends SkillStanding>(
 
 /**
  * Each student's last four answers on each skill, whatever asked it: a lesson, practice, cards or a test. Only a first
- * try counts, since the next one comes after they saw what was wrong. A question is counted once, by its newest answer,
- * because a lesson's own is in the bank too and a practice after it asks the same thing. What a test this person may
- * not read yet asked isn't here.
+ * try counts, since the next one comes after they saw what was wrong, and of a test only the last time they took it. A
+ * question is counted once, by its newest answer, because a lesson's own is in the bank too and a practice after it asks
+ * the same thing. What a test this person may not read yet asked isn't here.
  *
  * Nothing of this is stored. Each student and skill is looked up by itself, since row security hides from the planner
- * how few rows are a school's: a class of 40 and the twelve skills of a subject take 20 ms, and its whole year 70.
+ * how few rows are a school's: a class of 40 and the twelve skills of a subject take 30 ms, and a whole year with forty
+ * answers on each of sixty skills 140.
  */
 export async function readSkillLevels({
   db,
@@ -67,7 +65,7 @@ export async function readSkillLevels({
     return [];
   }
 
-  const running = await listRunningTries({
+  const uncounted = await listUncountedTries({
     db,
     now,
     school,
@@ -91,24 +89,19 @@ export async function readSkillLevels({
     FROM unnest(${sql.param([...new Set(personIds)])}::uuid[]) AS person(id)
       CROSS JOIN ${met} AS skill(id)
       CROSS JOIN LATERAL (
-        SELECT *, row_number() OVER (ORDER BY nth) AS place
+        SELECT *, row_number() OVER (ORDER BY answered_at DESC, id DESC) AS nth
         FROM (
-          SELECT *, row_number() OVER (PARTITION BY asked ORDER BY nth) AS again
-          FROM (
-            SELECT id, answered_at, verdict = 'right' AS is_right,
-              COALESCE(item_id::text, question_key) AS asked,
-              row_number() OVER (ORDER BY answered_at DESC, id DESC) AS nth
-            FROM work_answers
-            WHERE person_id = person.id AND skill_id = skill.id
-              AND round = 1 AND verdict IN ('right', 'wrong')
-              AND (${until}::timestamp IS NULL OR answered_at < ${until}::timestamp)
-              AND work_id <> ALL (${sql.param(running)}::uuid[])
-            ORDER BY answered_at DESC, id DESC LIMIT ${NEWEST}
-          ) newest
-        ) said
-        WHERE again = 1
+          SELECT DISTINCT ON (COALESCE(item_id::text, question_key))
+            id, answered_at, verdict = 'right' AS is_right
+          FROM work_answers
+          WHERE person_id = person.id AND skill_id = skill.id
+            AND round = 1 AND verdict IN ('right', 'wrong')
+            AND (${until}::timestamp IS NULL OR answered_at < ${until}::timestamp)
+            AND work_id <> ALL (${sql.param(uncounted)}::uuid[])
+          ORDER BY COALESCE(item_id::text, question_key), answered_at DESC, id DESC
+        ) asked
       ) latest
-    WHERE place <= ${LAST_ANSWERS}
+    WHERE nth <= ${LAST_ANSWERS}
     GROUP BY person.id, skill.id`);
 
   return rows.map(({ isRight, ...row }) => ({

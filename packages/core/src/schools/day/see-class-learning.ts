@@ -11,7 +11,7 @@ import { type SchoolFacts } from "../access/school-facts";
 import { pictureSkills } from "../library/skill-pictures";
 import { NOT_ON_A_PATH, ON_A_PATH, readPathPlace } from "../paths/path-shape";
 import { readSkillLevels } from "../skills/read-skill-levels";
-import { listRunningTries } from "../tests/list-running-tries";
+import { listUncountedTries } from "../tests/list-uncounted-tries";
 import { readClassToGive } from "../work/given-to";
 import { getAgeToSuit, listStagesToAsk } from "../work/old-enough";
 import { type LatestAnswer, findStuckGroups } from "./find-groups";
@@ -111,7 +111,7 @@ async function listLatestAnswers({
   skillIds: string[];
   teaches: boolean;
 }): Promise<LatestAnswer[]> {
-  const running = await listRunningTries({
+  const uncounted = await listUncountedTries({
     db,
     now,
     school,
@@ -128,7 +128,7 @@ async function listLatestAnswers({
       FROM work_answers
       WHERE assignment_id = ANY(${sql.param(assignmentIds)}::uuid[]) AND answered_at > ${since}::timestamp
         AND skill_id = ANY(${sql.param(skillIds)}::uuid[]) AND person_id = ANY(${sql.param(personIds)}::uuid[])
-        AND verdict IN ('right', 'wrong') AND work_id <> ALL(${sql.param(running)}::uuid[])
+        AND verdict IN ('right', 'wrong') AND work_id <> ALL(${sql.param(uncounted)}::uuid[])
     ) latest
     WHERE place = 1`)
   ).rows;

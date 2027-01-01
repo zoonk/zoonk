@@ -111,4 +111,57 @@ describe(readSkillLevels, () => {
 
     await expect(read({ teaches: false })).resolves.toMatchObject([{ level: "needsHand" }]);
   });
+
+  it("keeps what came before a practice they did over and over", async () => {
+    await answer("R", day(1));
+    const itemIds = Array.from({ length: 3 }, () => randomUUID());
+
+    for (const date of [2, 3, 4, 5, 6, 7]) {
+      // oxlint-disable-next-line no-await-in-loop -- One after another, as they did them.
+      const { workId } = await answer("RRW", day(date));
+
+      // oxlint-disable-next-line no-await-in-loop -- See above.
+      await school.within(async (db) => {
+        const asked = await db.query.workAnswers.findMany({
+          orderBy: { answeredAt: "asc" },
+          where: { workId },
+        });
+
+        for (const [index, { id }] of asked.entries()) {
+          // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+          await db
+            .update(tables.workAnswers)
+            .set({ itemId: itemIds[index] })
+            .where(eq(tables.workAnswers.id, id));
+        }
+      });
+    }
+
+    await expect(read()).resolves.toMatchObject([{ level: "knows", right: 3 }]);
+  });
+
+  it("goes by the last time they took a test, even handed in empty", async () => {
+    await answer("RR", day(3));
+    const { assignmentId } = await answer("WWW", day(4));
+
+    await school.within(async (db) => {
+      await db
+        .update(tables.assignments)
+        .set({ kind: "test" })
+        .where(eq(tables.assignments.id, assignmentId));
+
+      await db
+        .insert(tables.works)
+        .values({
+          assignmentId,
+          classId: school.classId("6A"),
+          enrollmentId: school.enrollmentId(AVA),
+          personId: school.personId(AVA),
+          state: "finished",
+          try: 2,
+        });
+    });
+
+    await expect(read()).resolves.toMatchObject([{ level: "knows", right: 2 }]);
+  });
 });

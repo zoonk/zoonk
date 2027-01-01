@@ -3,7 +3,7 @@ import { sql } from "@zoonk/db";
 import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
 import { type YearRules } from "../places/year-schema";
-import { listRunningTries } from "../tests/list-running-tries";
+import { listUncountedTries } from "../tests/list-uncounted-tries";
 import { toSchoolDay } from "../work/given-rows";
 import { COLUMN_KINDS } from "./cell";
 import { type MarkBook } from "./read-mark-book";
@@ -93,7 +93,7 @@ async function readSkillFacts({
   term: YearRules["terms"][number];
   timeZone: string;
 }): Promise<Map<string, SkillFact[]>> {
-  const running = await listRunningTries({
+  const uncounted = await listUncountedTries({
     db,
     now,
     // What it's for goes home.
@@ -112,7 +112,7 @@ async function readSkillFacts({
     FROM work_answers answer JOIN assignments given ON given.id = answer.assignment_id
     WHERE given.class_subject_id = ${classSubjectId}::uuid AND answer.person_id = ANY(${sql.param(ids)}::uuid[])
       AND answer.skill_id IS NOT NULL AND answer.verdict IN ('right', 'wrong')
-      AND answer.work_id <> ALL(${sql.param(running)}::uuid[])
+      AND answer.work_id <> ALL(${sql.param(uncounted)}::uuid[])
       AND answer.answered_at >= ${from}::timestamp
       AND answer.answered_at < ${after}::timestamp
     ORDER BY answer.answered_at, answer.id`)
