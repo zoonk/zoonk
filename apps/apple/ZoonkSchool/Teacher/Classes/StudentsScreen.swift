@@ -299,7 +299,7 @@ private struct NeedsSheet: View {
             router.open(
               PathsPage(paths: PathsFor(classID: page.classID, skillID: need.skillId)))
           } label: {
-            ListRow(Text(withSigns: need.name), titleStyle: .body, valuePart: .declared) {
+            ListRow(need.name, titleStyle: .body, valuePart: .declared) {
               EmptyView()
             } trailing: {
               Text("\(need.personIds.count) students", tableName: "Teacher").typeStyle(.meta)

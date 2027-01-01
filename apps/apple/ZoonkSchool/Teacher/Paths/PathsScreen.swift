@@ -71,6 +71,10 @@ private struct PathsScreen: View {
     .bottomBar(note: note) { buttons }
     .loads(read)
     .onChange(of: read.value, initial: true) { draft.take($1) }
+    .task(id: given) {
+      guard given != nil, (try? await Task.sleep(for: .seconds(8))) != nil else { return }
+      given = nil
+    }
     .looksAgain(while: draft.paths?.isMaking == true) { await read.refresh() }
     .presentsSheet(isPresented: $draft.isOpen) {
       if let path = draft.open { EditPathSheet(first: path, draft: draft, paths: page.paths) }
@@ -241,7 +245,10 @@ private struct PathWords: View {
         Spacer(minLength: 0)
       }
       .disclosureChevron()
-      Text(withSigns: path.goal.name).typeStyle(.rowTitle).multilineTextAlignment(.leading)
+      Text(withSigns: path.goal.name)
+        .typeStyle(.rowTitle)
+        .wholeWords(path.goal.name, in: .rowTitle)
+        .multilineTextAlignment(.leading)
       StopChain(stops: path.stops.map(ShownStop.init))
     }
     .frame(maxWidth: .infinity, alignment: .leading)

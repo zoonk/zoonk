@@ -153,7 +153,7 @@ private struct Skills: View {
   }
 
   private func row(_ skill: SchoolSchemas.StudentSkill) -> some View {
-    ListRow(Text(withSigns: skill.name), titleStyle: .body, valuePart: .declared) {
+    ListRow(skill.name, titleStyle: .body, valuePart: .declared) {
       LevelMark(level: skill.level)
     } trailing: {
       SkillCodes(codes: skill.codes)
@@ -164,6 +164,8 @@ private struct Skills: View {
 
 /// What a student did, the newest first. Nothing here says what they didn't.
 private struct Done: View {
+  @Environment(\.stacksContent) private var isStacked
+
   let done: [DoneWork]
   let today: String
 
@@ -190,25 +192,17 @@ private struct Done: View {
     HStack(spacing: 12) {
       ArtView(art: .topic(one.picture, kind: one.kind.picture), side: 36)
       VStack(alignment: .leading, spacing: 2) {
-        Text(withSigns: one.title).typeStyle(.rowTitle)
+        Text(withSigns: one.title)
+          .typeStyle(.rowTitle)
+          .wholeWords(one.title, in: .rowTitle)
         Text(verbatim: SchoolDay.past(one.doneOn, today: today))
           .typeStyle(.meta).foregroundStyle(.mutedForeground)
+        if isStacked { howItWent(one) }
       }
       .multilineTextAlignment(.leading)
       .frame(maxWidth: .infinity, alignment: .leading)
 
-      Group {
-        if let marks = one.marks {
-          Text(verbatim: "\(marks.right)/\(marks.of)")
-            .typeStyle(.data)
-            .accessibilityLabel(Text(verbatim: RightOf.words(marks.right, of: marks.of)))
-        } else {
-          DoneMark().typeStyle(.rowTitle)
-            .accessibilityHidden(false)
-            .accessibilityLabel(Text(verbatim: StopLine.done))
-        }
-      }
-      .fixedSize()
+      if !isStacked { howItWent(one) }
       OutsideMark()
         .typeStyle(.smallButton)
         .foregroundStyle(.faint)
@@ -216,6 +210,21 @@ private struct Done: View {
     }
     .contentShape(.rect)
     .accessibilityElement(children: .combine)
+  }
+
+  /// How many they got right, or that they did it.
+  @ViewBuilder private func howItWent(_ one: DoneWork) -> some View {
+    if let marks = one.marks {
+      Text(verbatim: "\(marks.right)/\(marks.of)")
+        .typeStyle(.data)
+        .fixedSize()
+        .accessibilityLabel(Text(verbatim: RightOf.words(marks.right, of: marks.of)))
+    } else {
+      Image(systemName: "checkmark")
+        .typeStyle(.rowTitle)
+        .foregroundStyle(Color(.success))
+        .accessibilityLabel(Text(verbatim: StopLine.done))
+    }
   }
 }
 

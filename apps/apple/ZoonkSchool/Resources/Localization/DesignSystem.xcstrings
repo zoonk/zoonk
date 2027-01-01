@@ -194,6 +194,41 @@
     },
     "Your version of the app can’t show this yet" : {
       "comment" : "Title in place of a page, a lesson screen, a practice or a drawing that was added to Zoonk after the installed version of the app came out. A button that updates the app can follow it."
+    },
+    "%lld lines" : {
+      "comment" : "Opens the lines of a file that a step isn't about, where they are. The value is how many.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld line"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld lines"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Copied" : {
+      "comment" : "The button on a block of program code, right after it copied the code."
+    },
+    "Copy all" : {
+      "comment" : "The button over program code that is in no file. Some of its lines are marked, and it copies all of them."
+    },
+    "Copy file" : {
+      "comment" : "The button over a file of program code, which copies all of it, its folded lines included."
+    },
+    "Copy these lines" : {
+      "comment" : "The button on the marked lines of a file of program code, which copies only those."
     }
   },
   "version" : "1.0"

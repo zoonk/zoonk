@@ -21,7 +21,7 @@ extension StopKind {
   fileprivate var symbol: String {
     switch self {
     case .lesson: "book"
-    case .practice: "puzzlepiece"
+    case .practice: "puzzlepiece.extension"
     }
   }
 }
@@ -143,6 +143,7 @@ struct StopChain: View {
       }
     }
     .padding(.leading, 2)
-    .padding([.trailing, .bottom], 8)
+    .padding(.trailing, 8)
+    .padding(.bottom, 6)
   }
 }

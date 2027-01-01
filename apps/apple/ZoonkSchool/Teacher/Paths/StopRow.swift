@@ -89,7 +89,10 @@ struct StopWords: View {
     layout {
       StopPicture(stop: stop, side: 52)
       VStack(alignment: .leading, spacing: 2) {
-        Text(withSigns: stop.title).typeStyle(.rowTitle).foregroundStyle(Color(.foreground))
+        Text(withSigns: stop.title)
+          .typeStyle(.rowTitle)
+          .wholeWords(stop.title, in: .rowTitle)
+          .foregroundStyle(Color(.foreground))
         Text(verbatim: line).typeStyle(.meta).foregroundStyle(.mutedForeground)
       }
       .multilineTextAlignment(.leading)

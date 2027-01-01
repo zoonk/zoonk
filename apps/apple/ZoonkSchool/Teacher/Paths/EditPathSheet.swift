@@ -93,6 +93,7 @@ struct EditPathSheet: View {
               art: .picture(goal.picture, fallback: PictureKind.practice.sticker), side: 32)
             Text(withSigns: goal.name)
               .typeStyle(.body)
+              .wholeWords(goal.name, in: .body)
               .multilineTextAlignment(.leading)
               .frame(maxWidth: .infinity, alignment: .leading)
           }
