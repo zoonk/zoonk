@@ -53,7 +53,7 @@ private const val TAKEN_MILLIS = 1000L
 /** Continue keeps TalkBack's focus, so it hears what each new screen says from [Region] (main's `ScreenSaid`). */
 @Stable
 class ScreenSaid internal constructor(
-    /** False on the lesson's first screen, which is read as it opens. */
+    /** False on the lesson's first screen, which is read as it opens, and on a practice opened again from its end. */
     val isSaid: Boolean,
     private val words: AnnotatedString,
 ) {
@@ -106,7 +106,7 @@ fun rememberScreenSaid(
         said = NOTHING
     }
 
-    return ScreenSaid(isSaid = hasMoved || (heard != null && heard != screen), words = said)
+    return ScreenSaid(isSaid = screen != null && (hasMoved || (heard != null && heard != screen)), words = said)
 }
 
 private val NOTHING = AnnotatedString("")

@@ -52,7 +52,7 @@ private fun LessonPlayerState.parts(content: StepContent): List<ScreenWords> =
         }
 
         is StepContent.Map -> {
-            content.map.ideas.map { ScreenWords(it.label?.ifBlank { null } ?: it.text) }
+            content.map.ideas.flatMap { words(it.label, it.text) }
         }
 
         is StepContent.SpokenAnswer -> {

@@ -230,14 +230,15 @@ private val ENDS_IN_PUNCTUATION = Regex("""\p{P}$""")
 
 /**
  * A text of several lines as TalkBack should hear it (main's `speakRichBlocks`). A table and a code block are each their own
- * region with its own label, so they're left out. A line that ends without punctuation gets a comma, for a pause.
+ * region with its own label, so they're left out, except a table with no words around it: its header says what it compares. A line that ends without punctuation gets a comma, for a pause.
  */
 fun spokenBlocks(
     text: String,
     words: MathWords,
 ): String {
-    val lines =
-        parseRichBlocks(text)
+    val blocks = parseRichBlocks(text)
+    val prose =
+        blocks
             .flatMap { block ->
                 when (block) {
                     is RichBlock.Paragraph -> {
@@ -254,6 +255,14 @@ fun spokenBlocks(
                 }
             }.map(String::trim)
             .filter(String::isNotEmpty)
+    val lines =
+        prose.ifEmpty {
+            blocks
+                .filterIsInstance<RichBlock.Table>()
+                .flatMap { it.header }
+                .map { it.plain(words).trim() }
+                .filter(String::isNotEmpty)
+        }
 
     return lines.withIndex().joinToString(" ") { (index, line) ->
         if (index < lines.lastIndex && !ENDS_IN_PUNCTUATION.containsMatchIn(line)) "$line," else line

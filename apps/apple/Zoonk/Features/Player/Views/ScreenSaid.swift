@@ -76,7 +76,7 @@ private struct ScreenSaid: ViewModifier {
     let words =
       state.phase == .map
       ? [ScreenWords(text: String(localized: LessonMapView.name), voice: .app)]
-        + (lesson.summary?.ideas ?? []).map { ScreenWords(text: $0.label ?? $0.text) }
+        + (lesson.summary?.ideas ?? []).flatMap { lines($0.label, $0.text) }
       : state.currentStep.map { self.words(of: $0, in: state, lesson: lesson) } ?? []
 
     var announcement = words.reduce(into: AttributedString()) { said, part in
@@ -263,10 +263,12 @@ private struct ScreenSaid: ViewModifier {
 
 extension RichTextBlock {
   /// A text of several lines as VoiceOver should hear it. A table and a code block say what they
-  /// are themselves, so they're left out. A line with no punctuation at its end gets a pause.
+  /// are themselves, so they're left out, except a table with no words around it: its header says
+  /// what it compares. A line with no punctuation at its end gets a pause.
   @MainActor
   fileprivate static func said(_ text: String, runsOn: Bool) -> String {
-    parse(text).flatMap { block -> [String] in
+    let blocks = parse(text)
+    let prose = blocks.flatMap { block -> [String] in
       switch block {
       case .paragraph(let lines): lines
       case .list(let items, let start):
@@ -276,9 +278,16 @@ extension RichTextBlock {
       case .table, .code: []
       }
     }
-    .map { LessonRichText.spoken($0).trimmingCharacters(in: .whitespaces) }
-    .filter { !$0.isEmpty }
-    .map { runsOn || $0.last?.isPunctuation == true ? $0 : "\($0)." }
-    .joined(separator: " ")
+    let lines =
+      prose.isEmpty
+      ? blocks.flatMap { block -> [String] in
+        if case .table(let header, _, _) = block { header } else { [] }
+      } : prose
+    return
+      lines
+      .map { LessonRichText.spoken($0).trimmingCharacters(in: .whitespaces) }
+      .filter { !$0.isEmpty }
+      .map { runsOn || $0.last?.isPunctuation == true ? $0 : "\($0)." }
+      .joined(separator: " ")
   }
 }

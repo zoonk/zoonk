@@ -310,7 +310,7 @@ export function LessonMapSaid({ arrival }: { arrival: ScreenArrival }) {
       arrival={arrival}
       words={[
         { isApp: true, text: title },
-        ...ideas.map(({ label, text }) => ({ text: label || text })),
+        ...ideas.flatMap(({ label = "", text }) => [{ text: label }, { text }]),
       ]}
     />
   );
