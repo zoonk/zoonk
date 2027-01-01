@@ -4,14 +4,14 @@ import { useChange } from "@/lib/use-change";
 import { ChoiceRows } from "@zoonk/learn/_components/choice-rows";
 import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
-import { Input } from "@zoonk/ui/components/input";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { FormSheet } from "../app/form-sheet";
+import { StudentNameField } from "../people/student-name-field";
+import { useFoundStudents } from "../people/use-found-students";
 import { addToTalkAction } from "./talk-actions";
-import { useFoundStudents } from "./use-found-students";
 
 const MAX_WORDS = 500;
 
@@ -45,14 +45,7 @@ function AddSheet({
       }
       title={t({ description: "Puts a student on the week's list.", message: "Add a student" })}
     >
-      <Input
-        aria-label={t("Student’s name")}
-        autoComplete="off"
-        onChange={(event) => setQuery(event.target.value)}
-        placeholder={t("Student’s name")}
-        type="search"
-        value={query}
-      />
+      <StudentNameField onChange={setQuery} value={query} />
       {found.length > 0 && (
         <ChoiceRows
           choices={found.map((student) => ({

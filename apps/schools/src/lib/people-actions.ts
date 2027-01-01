@@ -1,6 +1,10 @@
 "use server";
 
-import { changeSchool, openSchoolRecord } from "@zoonk/core/schools/access/run-school-capability";
+import {
+  askSchoolNow,
+  changeSchool,
+  openSchoolRecord,
+} from "@zoonk/core/schools/access/run-school-capability";
 import { dropLateChange, keepLateChange } from "@zoonk/core/schools/late/late-changes";
 import { changeStudentGrade } from "@zoonk/core/schools/people/change-grade";
 import { addStudent, changePerson } from "@zoonk/core/schools/people/change-person";
@@ -16,7 +20,6 @@ import {
   undoEnrollmentChange,
 } from "@zoonk/core/schools/people/enrollments";
 import { addContact, stopContact } from "@zoonk/core/schools/people/family";
-import { getPeople } from "@zoonk/core/schools/people/get-people";
 import {
   removeHealthNote,
   saveHealthNote,
@@ -25,6 +28,7 @@ import {
 } from "@zoonk/core/schools/people/health-notes";
 import { saveHomeAddress } from "@zoonk/core/schools/people/home-address";
 import { joinPeople, splitPeople } from "@zoonk/core/schools/people/join-people";
+import { listPeople } from "@zoonk/core/schools/people/list-people";
 import { saveStudentEmails } from "@zoonk/core/schools/people/student-emails";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -32,7 +36,11 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { runChange } from "./run-change";
 
+export type FoundStudent = { about: string; id: string; name: string };
+
 const INVALID = { status: "invalid" } as const;
+const MOST_FOUND = 8;
+const findSchema = listPeople.input.pick({ query: true, schoolId: true });
 
 export async function addStudentAction(input: Unchecked<z.input<typeof addStudent.input>>) {
   const parsed = addStudent.input.safeParse(input);
@@ -159,14 +167,23 @@ export async function stopContactAction(input: Unchecked<z.input<typeof stopCont
   return parsed.success ? changeSchool(stopContact, parsed.data) : INVALID;
 }
 
-/** Students whose name or family's name holds what was typed, for "same person as". */
-export async function findStudentsAction(schoolId: Unchecked<string>, query: Unchecked<string>) {
-  if (!isUuid(schoolId) || typeof query !== "string") {
+/** Students by any part of their name or their family's, as somebody types it. */
+export async function findStudentsAction(
+  sent: Unchecked<{ query: string; schoolId: string }>,
+): Promise<FoundStudent[]> {
+  const asked = findSchema.safeParse(sent);
+
+  if (!asked.success) {
     return [];
   }
 
-  const found = await getPeople({ kind: "students", query, schoolId, skip: 0 });
-  return found.status === "ready" ? found.data.people : [];
+  const answer = await askSchoolNow(listPeople, { ...asked.data, kind: "students" });
+
+  return answer.status === "ready"
+    ? answer.data.people
+        .slice(0, MOST_FOUND)
+        .map(({ about, id, name }) => ({ about: about.join(", "), id, name }))
+    : [];
 }
 
 export async function joinPeopleAction(input: Unchecked<z.input<typeof joinPeople.input>>) {

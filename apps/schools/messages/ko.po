@@ -3762,13 +3762,6 @@ msgid "Add"
 msgstr "추가"
 
 #: src/components/attention/add-sheet.tsx
-#: src/components/data/one-student-row.tsx
-#: src/components/school/find-child.tsx
-msgctxt "cjqSfn"
-msgid "Student’s name"
-msgstr "학생 이름"
-
-#: src/components/attention/add-sheet.tsx
 msgctxt "c-h-I-"
 msgid "What did you see?"
 msgstr "무엇을 보셨나요?"
@@ -8670,12 +8663,14 @@ msgid "Your classes"
 msgstr "담당 반"
 
 #: src/components/look/day-road.tsx
+#: src/components/marks/term-head.tsx
 #: src/components/school/circle-row.tsx
 msgctxt "jzFcrt"
 msgid "Scroll left"
 msgstr "왼쪽으로 스크롤하기"
 
 #: src/components/look/day-road.tsx
+#: src/components/marks/term-head.tsx
 #: src/components/school/circle-row.tsx
 msgctxt "-lsh8v"
 msgid "Scroll right"
@@ -10293,16 +10288,6 @@ msgid "Uncle"
 msgstr "삼촌"
 
 #: src/components/people/same-person.tsx
-msgctxt "hA9uFJ"
-msgid "Search by name, family or number"
-msgstr "이름, 보호자, 번호로 검색"
-
-#: src/components/people/same-person.tsx
-msgctxt "avyE7C"
-msgid "Name or number"
-msgstr "이름 또는 번호"
-
-#: src/components/people/same-person.tsx
 msgctxt "DNcmDh"
 msgid "Two people again"
 msgstr "다시 두 사람으로 나눴어요"
@@ -10371,6 +10356,11 @@ msgstr "{name}님을 학교에서 제외할까요?"
 msgctxt "IXlst6"
 msgid "Remove from the school"
 msgstr "학교에서 제외하기"
+
+#: src/components/people/student-name-field.tsx
+msgctxt "cjqSfn"
+msgid "Student’s name"
+msgstr "학생 이름"
 
 #: src/components/people/undo-import.tsx
 #: src/components/work/given-menu.tsx

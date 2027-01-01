@@ -1,7 +1,8 @@
 "use client";
 
-import { type FoundStudent } from "@/components/attention/talk-actions";
-import { useFoundStudents } from "@/components/attention/use-found-students";
+import { StudentNameField } from "@/components/people/student-name-field";
+import { useFoundStudents } from "@/components/people/use-found-students";
+import { type FoundStudent } from "@/lib/people-actions";
 import { getPersonPartPath } from "@/lib/person-paths";
 import {
   ListGroup,
@@ -15,7 +16,6 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
-import { Input } from "@zoonk/ui/components/input";
 import { UserIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -69,14 +69,7 @@ export function OneStudentRow({
             <DrawerTitle>{title}</DrawerTitle>
           </SheetHeader>
           <DrawerContent className="flex min-h-72 flex-col gap-4 pt-2">
-            <Input
-              aria-label={t("Student’s name")}
-              autoComplete="off"
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={t("Student’s name")}
-              type="search"
-              value={query}
-            />
+            <StudentNameField onChange={setQuery} value={query} />
             <Found students={found} />
           </DrawerContent>
         </DrawerPopup>

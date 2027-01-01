@@ -3762,13 +3762,6 @@ msgid "Add"
 msgstr "Add"
 
 #: src/components/attention/add-sheet.tsx
-#: src/components/data/one-student-row.tsx
-#: src/components/school/find-child.tsx
-msgctxt "cjqSfn"
-msgid "Student’s name"
-msgstr "Student’s name"
-
-#: src/components/attention/add-sheet.tsx
 msgctxt "c-h-I-"
 msgid "What did you see?"
 msgstr "What did you see?"
@@ -8670,12 +8663,14 @@ msgid "Your classes"
 msgstr "Your classes"
 
 #: src/components/look/day-road.tsx
+#: src/components/marks/term-head.tsx
 #: src/components/school/circle-row.tsx
 msgctxt "jzFcrt"
 msgid "Scroll left"
 msgstr "Scroll left"
 
 #: src/components/look/day-road.tsx
+#: src/components/marks/term-head.tsx
 #: src/components/school/circle-row.tsx
 msgctxt "-lsh8v"
 msgid "Scroll right"
@@ -10293,16 +10288,6 @@ msgid "Uncle"
 msgstr "Uncle"
 
 #: src/components/people/same-person.tsx
-msgctxt "hA9uFJ"
-msgid "Search by name, family or number"
-msgstr "Search by name, family or number"
-
-#: src/components/people/same-person.tsx
-msgctxt "avyE7C"
-msgid "Name or number"
-msgstr "Name or number"
-
-#: src/components/people/same-person.tsx
 msgctxt "DNcmDh"
 msgid "Two people again"
 msgstr "Two people again"
@@ -10371,6 +10356,11 @@ msgstr "Remove {name} from the school?"
 msgctxt "IXlst6"
 msgid "Remove from the school"
 msgstr "Remove from the school"
+
+#: src/components/people/student-name-field.tsx
+msgctxt "cjqSfn"
+msgid "Student’s name"
+msgstr "Student’s name"
 
 #: src/components/people/undo-import.tsx
 #: src/components/work/given-menu.tsx

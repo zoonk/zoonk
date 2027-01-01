@@ -1,8 +1,8 @@
 "use client";
 
+import { type FoundStudent, findStudentsAction } from "@/lib/people-actions";
 import { safeAsync } from "@zoonk/utils/error";
 import { useEffect, useState } from "react";
-import { type FoundStudent, findStudentsAction } from "./talk-actions";
 
 const PAUSE_MS = 200;
 const NOBODY: FoundStudent[] = [];

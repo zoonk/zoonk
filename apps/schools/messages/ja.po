@@ -3762,13 +3762,6 @@ msgid "Add"
 msgstr "追加"
 
 #: src/components/attention/add-sheet.tsx
-#: src/components/data/one-student-row.tsx
-#: src/components/school/find-child.tsx
-msgctxt "cjqSfn"
-msgid "Student’s name"
-msgstr "生徒の名前"
-
-#: src/components/attention/add-sheet.tsx
 msgctxt "c-h-I-"
 msgid "What did you see?"
 msgstr "気づいたこと"
@@ -8670,12 +8663,14 @@ msgid "Your classes"
 msgstr "担当クラス"
 
 #: src/components/look/day-road.tsx
+#: src/components/marks/term-head.tsx
 #: src/components/school/circle-row.tsx
 msgctxt "jzFcrt"
 msgid "Scroll left"
 msgstr "左にスクロールする"
 
 #: src/components/look/day-road.tsx
+#: src/components/marks/term-head.tsx
 #: src/components/school/circle-row.tsx
 msgctxt "-lsh8v"
 msgid "Scroll right"
@@ -10293,16 +10288,6 @@ msgid "Uncle"
 msgstr "おじ"
 
 #: src/components/people/same-person.tsx
-msgctxt "hA9uFJ"
-msgid "Search by name, family or number"
-msgstr "名前、保護者、番号で検索"
-
-#: src/components/people/same-person.tsx
-msgctxt "avyE7C"
-msgid "Name or number"
-msgstr "名前または番号"
-
-#: src/components/people/same-person.tsx
 msgctxt "DNcmDh"
 msgid "Two people again"
 msgstr "また2人に分けました"
@@ -10371,6 +10356,11 @@ msgstr "{name}さんを学校から外しますか？"
 msgctxt "IXlst6"
 msgid "Remove from the school"
 msgstr "学校から外す"
+
+#: src/components/people/student-name-field.tsx
+msgctxt "cjqSfn"
+msgid "Student’s name"
+msgstr "生徒の名前"
 
 #: src/components/people/undo-import.tsx
 #: src/components/work/given-menu.tsx
