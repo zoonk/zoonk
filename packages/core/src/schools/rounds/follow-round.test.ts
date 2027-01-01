@@ -20,7 +20,7 @@ import { handInTest, startTest } from "../tests/take-test";
 import { readTestRules } from "../tests/test-rules";
 import { fixRoundKey } from "./correct-round";
 import { draftRound } from "./draft-round";
-import { followRound, takeRoundsToFollow } from "./follow-round";
+import { followRound } from "./follow-round";
 import { giveRound, moveRound, takeBackRound } from "./give-round";
 import { seeTestsLeft } from "./see-tests-left";
 
@@ -251,7 +251,7 @@ describe("a test many classes take", () => {
 
     await slower?.run;
 
-    await expect(takeRoundsToFollow(now)).resolves.toContainEqual({ rowId: roundId, schoolId });
+    await expect(town.owedOf(roundId)).resolves.toContainEqual({ dueAt: now, schoolId });
   });
 
   it("never puts back what a slower run knew before", async () => {
@@ -410,9 +410,8 @@ describe("a test many classes take", () => {
     const after = new Date("2026-09-20T15:00:00Z");
     vi.setSystemTime(after);
     await town.follow(after);
-    const owed = await takeRoundsToFollow(new Date("2026-10-20T15:00:00Z"));
 
-    expect(owed.filter(({ rowId }) => rowId === roundId)).toStrictEqual([]);
+    await expect(town.owedOf(roundId)).resolves.toStrictEqual([]);
 
     await town.signIn();
 

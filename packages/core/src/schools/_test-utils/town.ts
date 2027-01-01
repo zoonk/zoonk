@@ -193,6 +193,12 @@ export async function makeTown() {
       await ready(changeSchool(giveRound, { roundId }));
       return roundId;
     },
+    /** What's still to do of a round. Taking it, as the minute's check does, would take other files' schools' too. */
+    owedOf: (roundId: string) =>
+      db.query.schoolDues.findMany({
+        columns: { dueAt: true, schoolId: true },
+        where: { kind: "followRound", rowId: roundId },
+      }),
     signIn: () => signInToSchool(office),
     /** The tests of a round, as its office's own records have them. */
     testsOf: (officeId: string, roundId: string) =>
