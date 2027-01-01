@@ -38,10 +38,10 @@ export function NotTaken({ day: { asOf, classes, day, today } }: { day: SchoolDa
     <PictureCards>
       {late.map(({ classId, className, slot }) => (
         <ClassCard
-          circle={{ state: "untaken" }}
           key={classId}
           name={className}
           open={{ href: getRollPath({ classId, day: today, slot }) }}
+          state="untaken"
         />
       ))}
     </PictureCards>

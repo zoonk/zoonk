@@ -1,6 +1,6 @@
 "use client";
 
-import { type SeenClassKeys } from "@/components/keys/class-keys-screen";
+import { type SeenClassKeys } from "@/components/keys/use-login-card";
 import { openStudentCardAction, openStudentPicturesAction } from "@/lib/keys-actions";
 import { useChange } from "@/lib/use-change";
 import { type KeyPicture } from "@zoonk/core/schools/keys/key-pictures";

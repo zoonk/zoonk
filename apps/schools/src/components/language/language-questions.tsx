@@ -2,6 +2,7 @@
 
 import { Door } from "@/components/look/doors";
 import { type Asking, ListQuestion } from "@/components/setup/list-question";
+import { keepOnLine } from "@/lib/keep-on-line";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { LanguageDoors, listFirstLanguages } from "./language-doors";
@@ -29,7 +30,7 @@ export function LearnsQuestion({ asking, languages, name, onSay }: Props) {
         description:
           "Asks a teacher which language one of their classes learns. {name} is a class.",
         message: "What is {name} learning?",
-        values: { name },
+        values: { name: keepOnLine(name) },
       })}
       wide
     >
@@ -58,7 +59,7 @@ export function LearnsQuestion({ asking, languages, name, onSay }: Props) {
   );
 }
 
-/** Where a class learns the language its school teaches in, its lessons are in the one its students read at home. */
+/** Where a class learns the language its school teaches in, its lessons are in the one most of its students read at home. */
 export function ReadsQuestion({
   asking,
   duolingo: { readers, teaches },
@@ -74,16 +75,26 @@ export function ReadsQuestion({
       picture={null}
       title={t({
         description:
-          "Asks a teacher which language the students of one class read at home. {name} is a class.",
-        message: "What does {name} read at home?",
-        values: { name },
+          "Asks a teacher which language most students of one class read at home. {name} is a class.",
+        message: "Which language do most of {name} read at home?",
+        values: { name: keepOnLine(name) },
       })}
       wide
     >
       <LanguageDoors
         languages={listReaders({ languages, readers, target: teaches })}
         toOpen={(code) => ({ onClick: () => onSay({ reads: code }) })}
-      />
+      >
+        <Door
+          kind="wall"
+          open={{ onClick: () => onSay({ to: NO_LANGUAGE }) }}
+          title={t({
+            description:
+              "Last choice of a list of languages a class reads at home. The class comes without language lessons.",
+            message: "None of these",
+          })}
+        />
+      </LanguageDoors>
     </ListQuestion>
   );
 }

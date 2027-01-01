@@ -36,14 +36,14 @@ export function getFirstQuestion({
   const [grade] = doubts.grades;
   const [pair] = doubts.samePerson;
   const births = doubts.rows.filter(({ problem }) => problem === "birthDate");
-  const named = doubts.rows.find(({ problem }) => problem !== "birthDate");
+  const [named, ...others] = doubts.rows.filter(({ problem }) => problem !== "birthDate");
 
   if (doubts.classes.length > 0) {
     return <ClassDoubts asking={asking} classes={doubts.classes} />;
   }
 
   if (named) {
-    return <NameDoubt asking={asking} doubt={named} key={named.id} />;
+    return <NameDoubt asking={asking} doubt={named} key={named.id} left={others.length} />;
   }
 
   if (births.length > 0) {

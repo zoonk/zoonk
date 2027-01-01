@@ -15,7 +15,7 @@ const REPORTS = [
 
 async function chooseReports(page: Page) {
   const choosing = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: "Choose the reports" }).click();
+  await page.getByRole("button", { name: "Choose the files" }).click();
 
   const chooser = await choosing;
 
@@ -57,7 +57,9 @@ test("a teacher alone moves four classes from Duolingo and finds every student",
   await page.getByRole("textbox", { name: "What’s Sofia07’s name?" }).fill("Sofia");
   await page.getByRole("button", { name: "Continue" }).click();
 
-  await expect(page.getByRole("heading", { name: "What does ESL 3 read at home?" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Which language do most of ESL 3 read at home?" }),
+  ).toBeVisible();
 
   await page.getByRole("button", { name: "Portuguese" }).click();
 
@@ -120,12 +122,10 @@ test("a teacher who can't bring classes reads whom to ask before choosing a file
   await page.goto("/classes/duolingo");
 
   await expect(
-    page.getByText(
-      "Ask Dana Cole or Rita Alves to bring them here. Give them each class’s report.",
-    ),
+    page.getByText("Ask Dana Cole or Rita Alves to bring them here. Give them each class’s file."),
   ).toBeVisible();
 
-  await expect(page.getByRole("button", { name: "Choose the reports" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Choose the files" })).toHaveCount(0);
 });
 
 test("a class learns English where its school teaches in English, from what it reads at home", async ({
@@ -138,11 +138,14 @@ test("a class learns English where its school teaches in English, from what it r
   await page.goto(`/classes/${classId}/language`);
   await page.getByRole("link", { exact: true, name: "English" }).click();
 
-  await expect(page.getByRole("heading", { name: "What do they read at home?" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Which language do most of them read at home?" }),
+  ).toBeVisible();
+
   await expect(page.getByRole("link", { exact: true, name: "English" })).toHaveCount(0);
 
   await page.getByRole("link", { exact: true, name: "Spanish" }).click();
   await page.getByRole("button", { name: "No, it’s new" }).click();
 
-  await expect(page.getByText("How many minutes a week?")).toBeVisible();
+  await expect(page.getByText("How much practice a week?")).toBeVisible();
 });

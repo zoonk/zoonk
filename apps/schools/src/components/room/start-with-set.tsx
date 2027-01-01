@@ -24,6 +24,7 @@ import { SchoolCover } from "../look/school-cover";
 import { AskSubjects } from "./ask-subjects";
 import { PickTeams } from "./pick-teams";
 import { type StartSheet, StartSheets } from "./start-sheets";
+import { useAskTitle } from "./use-ask-title";
 
 const RACE = getSticker("flag");
 const OTHERS = getSticker("magnifying glass");
@@ -59,7 +60,8 @@ export function StartWithSet({
   set,
 }: StartProps & { set: RoomSet }) {
   const t = useExtracted();
-  const { classId, className, lessons, offersCards, skills, students } = room;
+  const title = useAskTitle();
+  const { classId, lessons, offersCards, skills, students } = room;
   const here = students.filter(({ isAway }) => !isAway);
   const [way, setWay] = useState<RoomRun["way"]>(offersCards ? "cards" : "hands");
   const [isRace, setIsRace] = useState(false);
@@ -96,7 +98,7 @@ export function StartWithSet({
             </EnterButton>
           </TaskActions>
         }
-        headerTitle={className}
+        headerTitle={title}
       >
         <PickTeams onChange={setTeams} students={here} teams={teams} />
       </TaskFrame>
@@ -107,7 +109,7 @@ export function StartWithSet({
     <TaskFrame
       exitHref={getClassPath(classId)}
       headerEnd={!isKept && boardButton}
-      headerTitle={className}
+      headerTitle={title}
     >
       <AskSubjects isKept={isKept} room={room} />
       <CoverShelf className={TASK_GUTTER_CLASS}>

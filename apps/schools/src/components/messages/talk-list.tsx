@@ -41,16 +41,21 @@ function Who({
   );
 }
 
+const NOBODY: ReadonlySet<string> = new Set();
+
 /** Everyone this person is writing with, the last one first: what was said last, by whom and when. */
 export function TalkList({
   currentId,
   schools,
   talks,
+  teacherIds = NOBODY,
 }: {
   /** The one open beside it. */
   currentId?: string;
   schools: readonly MySchool[];
   talks: readonly ListedTalk[];
+  /** Whoever teaches a child of whoever is reading. Only a family has any. */
+  teacherIds?: ReadonlySet<string>;
 }) {
   const isSeveral = new Set(talks.map(({ schoolId }) => schoolId)).size > 1;
 
@@ -66,12 +71,14 @@ export function TalkList({
           isNew,
           language,
           name,
-          relation,
           schoolId,
+          withId,
           words,
         } = talk;
 
         const school = schools.find((one) => one.id === schoolId);
+        const isTeacher = withId !== null && teacherIds.has(withId);
+        const relation = talk.relation ?? (isTeacher ? "teacher" : null);
 
         return (
           <ListRowLink

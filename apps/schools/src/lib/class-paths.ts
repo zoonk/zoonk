@@ -32,3 +32,8 @@ export function getTimetablePath(classId: string) {
 export function getClassKeysPath(classId: string) {
   return `/classes/${classId}/keys` as const;
 }
+
+/** Each student's own number and pictures. */
+export function getStudentKeysPath(classId: string) {
+  return `${getClassKeysPath(classId)}/students` as const;
+}

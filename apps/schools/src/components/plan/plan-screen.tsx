@@ -1,5 +1,6 @@
 "use client";
 
+import { getTeachPath } from "@/lib/school-paths";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { Button } from "@zoonk/ui/components/button";
@@ -19,7 +20,14 @@ import { PickTime } from "./pick-time";
 import { PlanBar } from "./plan-bar";
 import { PlanLine } from "./plan-line";
 import { PlanMenu } from "./plan-menu";
-import { type PlanContent, type PlanView, getLength, isSentBack, isToRead } from "./plan-parts";
+import {
+  type PlanContent,
+  type PlanView,
+  getLength,
+  isSentBack,
+  isToPrepare,
+  isToRead,
+} from "./plan-parts";
 import { PlanSteps } from "./plan-steps";
 import { PrintPlan } from "./print-plan";
 import { ReviewTalk } from "./review-talk";
@@ -185,20 +193,25 @@ export function PlanScreen({
   const language = shared?.language ?? item.language;
   const { hasLessons, languages, subjectKey } = seen.class;
   const line = <PlanLine onPick={() => setOpen("time")} view={view} />;
-  const menu = <PlanMenu actions={actions} view={view} />;
+  const isAhead = isToPrepare(view);
+  const print = () => setIsPrinting(true);
   const isMaking = hasLessons && !content && wait?.kind === "writing";
 
   return (
     <PlaceChildPage
       actions={
         <>
-          {content && (
-            <Button onClick={() => setIsPrinting(true)} size="bar" variant="outline">
+          {content && !isAhead && (
+            <Button onClick={print} size="bar" variant="outline">
               <PrinterIcon aria-hidden="true" data-icon="inline-start" />
               {t({ description: "Prints this page.", message: "Print" })}
             </Button>
           )}
-          {menu}
+          <PlanMenu
+            actions={actions}
+            teachPath={isAhead ? getTeachPath(seen.id) : undefined}
+            view={view}
+          />
         </>
       }
       back={back}
@@ -206,6 +219,7 @@ export function PlanScreen({
         <PlanBar
           actions={actions}
           onChange={() => setOpen("change")}
+          onPrint={isAhead ? print : undefined}
           onWrite={() => setOpen("words")}
           view={view}
         />

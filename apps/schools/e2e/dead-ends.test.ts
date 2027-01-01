@@ -122,7 +122,7 @@ test("practice nobody has questions for opens what else a teacher can give those
   await page.getByRole("link", { exact: true, name: "Science" }).click();
   await page.getByRole("link", { name: "Something to hand in" }).click();
 
-  await expect(page.getByRole("button", { name: "Any day" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Due any day" })).toBeVisible();
 
   await expect(page.getByRole("button", { name: "Student 1 and Student 2" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Give it to 2 students" })).toBeVisible();

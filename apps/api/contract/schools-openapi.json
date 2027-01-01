@@ -37912,28 +37912,26 @@
               "additionalProperties": false
             }
           },
-          "topics": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "picture": {
-                  "$ref": "#/components/schemas/LessonIcon"
-                },
-                "title": {
-                  "type": "string"
-                }
+          "topic": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
               },
-              "required": [
-                "id",
-                "picture",
-                "title"
-              ],
-              "additionalProperties": false
-            }
+              "picture": {
+                "$ref": "#/components/schemas/LessonIcon"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "picture",
+              "title"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -37952,7 +37950,7 @@
           "lessons",
           "set",
           "skills",
-          "topics"
+          "topic"
         ],
         "additionalProperties": false
       },

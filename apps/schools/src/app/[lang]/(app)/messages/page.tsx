@@ -3,6 +3,9 @@ import { SignInGate } from "@/components/app/sign-in-gate";
 import { getKindPicture } from "@/components/look/kind-stickers";
 import { SchoolCover } from "@/components/look/school-cover";
 import { TalkList } from "@/components/messages/talk-list";
+import { WRITE_PATH, getWritePath } from "@/lib/family-paths";
+import { readTeacherIds } from "@/lib/read-teacher-ids";
+import { getChildren } from "@zoonk/core/schools/families/get-family";
 import { getTalks } from "@zoonk/core/schools/messages/get-messages";
 import { getMyAreas, getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
@@ -19,22 +22,39 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Messages") };
 }
 
-/** Only for whoever writes to families at the school their menu shows. */
-async function StaffActions() {
+async function WriteLink({ href }: { href: string }) {
+  const t = await getExtracted();
+
+  return (
+    <LearnLink className={buttonVariants({ size: "lg", variant: "outline" })} href={href}>
+      <PencilIcon aria-hidden="true" data-icon="inline-start" />
+      {t({
+        description:
+          "On the page of messages: writes to families, and for a family, to somebody at school.",
+        message: "Write",
+      })}
+    </LearnLink>
+  );
+}
+
+/** About one of their children, asked first where there are several. Nothing for somebody with none. */
+async function FamilyActions() {
+  const children = await getChildren();
+  const [first, ...others] = children.status === "ready" ? children.data : [];
+  return first && <WriteLink href={others.length > 0 ? WRITE_PATH : getWritePath(first.id)} />;
+}
+
+/** Whoever writes to families at the school their menu shows, and anybody else about a child of theirs. */
+async function Actions() {
   const mine = await getMySchools();
   const school = mine?.kind === "adult" ? mine.current : null;
   const areas = school ? await getMyAreas({ schoolId: school.id }) : {};
 
   if (!school?.keepsRecords || areas.messages !== "change") {
-    return null;
+    return <FamilyActions />;
   }
 
   const t = await getExtracted();
-
-  const write = t({
-    description: "On the page of messages: writes to families.",
-    message: "Write",
-  });
 
   return (
     <span className="flex shrink-0 gap-2">
@@ -48,26 +68,25 @@ async function StaffActions() {
       >
         <CalendarClockIcon aria-hidden="true" />
       </LearnLink>
-      <LearnLink
-        className={buttonVariants({ size: "lg", variant: "outline" })}
-        href="/messages/new"
-      >
-        <PencilIcon aria-hidden="true" data-icon="inline-start" />
-        {write}
-      </LearnLink>
+      <WriteLink href="/messages/new" />
     </span>
   );
 }
 
 async function Talks() {
-  const [t, talks, mine] = await Promise.all([getExtracted(), getTalks(), getMySchools()]);
+  const [t, talks, mine, teacherIds] = await Promise.all([
+    getExtracted(),
+    getTalks(),
+    getMySchools(),
+    readTeacherIds(),
+  ]);
 
   if (talks.status !== "ready") {
     return <SignInGate next="/messages" />;
   }
 
   return talks.data.length > 0 ? (
-    <TalkList schools={mine?.schools ?? []} talks={talks.data} />
+    <TalkList schools={mine?.schools ?? []} talks={talks.data} teacherIds={teacherIds} />
   ) : (
     <CoverShelf>
       <SchoolCover
@@ -102,7 +121,7 @@ export default async function MessagesPage() {
     <SchoolRootPage
       action={
         <Suspense fallback={null}>
-          <StaffActions />
+          <Actions />
         </Suspense>
       }
       title={t("Messages")}
