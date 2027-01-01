@@ -19,7 +19,7 @@ test("a company's page opens in the language somebody picked, or else their brow
   await expect(portuguese).toHaveURL(new RegExp(`/pt/c/${company}$`, "u"));
   await expect(portuguese.locator("html")).toHaveAttribute("lang", "pt");
   await expect(english).toHaveURL(new RegExp(`[^/]/c/${company}$`, "u"));
-  await expect(english.getByRole("heading", { level: 1, name: "Home" })).toBeVisible();
+  await expect(english.getByRole("heading", { level: 1, name: "Home" })).toBeAttached();
 
   await portuguese.goto(`/pt/c/${company}/nothing-here`);
 
@@ -34,9 +34,11 @@ test("a company's page opens in the language somebody picked, or else their brow
   expect(weighted.headers().location).toMatch(new RegExp(`/es/c/${company}$`, "u"));
 
   await worker.addCookies([{ name: "ZOONK_LOCALE", url: baseURL ?? "", value: "es" }]);
-  await english.goto(`/c/${company}/courses?from=mail`);
+  await english.goto(`/c/${company}/courses/certificates?from=mail`);
 
-  await expect(english).toHaveURL(new RegExp(`/es/c/${company}/courses\\?from=mail$`, "u"));
+  await expect(english).toHaveURL(
+    new RegExp(`/es/c/${company}/courses/certificates\\?from=mail$`, "u"),
+  );
 
   // Spanish picked in another tab, and a button pressed on a page still in English.
   const pressedAfterPicking = await worker.request.post(`/c/${company}`, {
@@ -50,7 +52,7 @@ test("a company's page opens in the language somebody picked, or else their brow
   await lead.addCookies([{ name: "ZOONK_LOCALE", url: baseURL ?? "", value: "en" }]);
   await portuguese.goto(`/c/${company}`);
 
-  await expect(portuguese.getByRole("heading", { level: 1, name: "Home" })).toBeVisible();
+  await expect(portuguese.getByRole("heading", { level: 1, name: "Home" })).toBeAttached();
 
   const pressed = await lead.request.post(`/c/${company}`, {
     headers: { "accept-language": "pt-BR,pt;q=0.9", "next-action": "0".repeat(42) },

@@ -9,7 +9,7 @@ import { PICTURED_SITUATION, PICTURED_TRAINING, readPictures } from "../../pictu
 import { type PathThing } from "../path-contract";
 import { type Who, findPlaces } from "./find-who";
 import { IN_A_MONTH } from "./in-a-month";
-import { addWorkingDays, countWorkingDays } from "./month-days";
+import { addWorkingDays } from "./month-days";
 
 export type MonthItem = Pick<TeamsWork, "doneOn" | "dueOn" | "startedOn"> & {
   at: string | null;
@@ -29,8 +29,6 @@ export type Month = {
   startsOn: Date;
   workingDays: readonly number[];
 };
-
-const WEEKS = 4;
 
 type Placed = Pick<MonthItem, "at" | "day" | "doneOn" | "dueOn"> & { index: number };
 
@@ -63,7 +61,7 @@ export async function readMonth(
   return months.get(personId) ?? null;
 }
 
-export async function readMonths(
+async function readMonths(
   db: SystemDb,
   { personIds, today }: { personIds: readonly string[]; today: Date },
 ): Promise<Map<string, Month>> {
@@ -154,15 +152,4 @@ export async function readMonths(
 
 export function isOver({ lastDay }: Pick<Month, "lastDay">, today: Date): boolean {
   return lastDay < today;
-}
-
-export function findWeek(
-  { lastDay, startsOn, workingDays: days }: Pick<Month, "lastDay" | "startsOn" | "workingDays">,
-  today: Date,
-): { week: number; weeks: number } {
-  const toWeek = (day: Date) =>
-    Math.floor(countWorkingDays({ days, from: startsOn, to: day }) / days.length) + 1;
-
-  const weeks = Math.max(WEEKS, toWeek(lastDay));
-  return { week: today < startsOn ? 0 : Math.min(weeks, toWeek(today)), weeks };
 }

@@ -25,6 +25,7 @@ import {
   situationSchema,
   stageSchema,
   testSchema,
+  toSituation,
   toStage,
 } from "./training-parts";
 import { findNotYet, findWhatsLeft } from "./whats-left";
@@ -111,7 +112,7 @@ export const seeTraining = defineTeamsRead({
           editions: EDITIONS_IN_ORDER,
           keeper: { columns: { id: true, name: true } },
           policy: true,
-          situation: { columns: { id: true, readyId: true, state: true, title: true } },
+          situation: { columns: { id: true, page: true, readyId: true, state: true, title: true } },
         },
       }),
       findWhatsLeft(db, { organizationId, trainingId }),
@@ -241,13 +242,12 @@ export const seeTraining = defineTeamsRead({
         question,
       })),
       said,
-      situation: situation && {
-        id: situation.id,
-        isRead: training.editions[0]?.readLessonIds.includes(situation.id) ?? false,
-        isTested: situation.state === "ready",
-        picture: pictureOf(situation),
-        title: situation.title,
-      },
+      situation:
+        situation &&
+        toSituation(situation, {
+          picture: pictureOf(situation),
+          readIds: training.editions[0]?.readLessonIds ?? [],
+        }),
       stage,
       state,
       test,

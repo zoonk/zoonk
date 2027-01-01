@@ -18,6 +18,7 @@ import {
   GlobeIcon,
   type LucideIcon,
   MessagesSquareIcon,
+  PlusIcon,
   ShieldCheckIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -30,6 +31,9 @@ export type PaletteItem = {
   id: string;
   label: string;
 };
+
+/** What the search didn't find, made from the words themselves. */
+export type MakeItem = { icon: LucideIcon; id: "make"; label: string; makes: string };
 
 type PaletteGroup = { items: PaletteItem[]; label: string };
 
@@ -199,4 +203,23 @@ export function usePaletteGroups({
     ...(isAnswered ? inCompany : inCompany.map((group) => keepNamed(group))),
     keepNamed({ items: pages, label: t("Pages") }),
   ].filter(({ items }) => items.length > 0);
+}
+
+/** Whoever writes courses can have one made of any words, whatever was found. */
+export function useMakeItem({ isClosed, role }: MyCompany, words: string): MakeItem | null {
+  const t = useExtracted();
+
+  return words && role !== "learns" && !isClosed
+    ? {
+        icon: PlusIcon,
+        id: "make",
+        label: t({
+          description:
+            "Last row of a company's search: makes a new course from what somebody typed. {words} is that, such as “refunds”.",
+          message: "Make a course: {words}",
+          values: { words },
+        }),
+        makes: words,
+      }
+    : null;
 }

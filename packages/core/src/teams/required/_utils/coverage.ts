@@ -2,6 +2,7 @@ import { tables } from "@zoonk/db";
 import "server-only";
 import { type PeopleDb } from "../../access/company-db";
 import { matching } from "../../access/matching";
+import { byName } from "../../people/_utils/by-name";
 import { isAwayOn } from "../../people/_utils/is-away";
 import { worksBy } from "../../people/_utils/works-by";
 import { findUntil, readRecords } from "./coverage-records";
@@ -159,7 +160,14 @@ export async function readCoverage(
   });
 
   const personOf = new Map(people.map((person) => [person.id, person]));
-  const placesOf = Map.groupBy(inGroups, ({ personId }) => personId);
+
+  const placesOf = new Map(
+    [...Map.groupBy(inGroups, ({ personId }) => personId)].map(([personId, places]) => [
+      personId,
+      new Set(places.map(({ groupId }) => groupId)),
+    ]),
+  );
+
   const givingsOf = Map.groupBy(given, ({ trainingId }) => trainingId);
   const worksOf = Map.groupBy(works, ({ trainingId }) => trainingId);
 
@@ -178,21 +186,20 @@ export async function readCoverage(
     ({ personId, trainingId }) => `${trainingId}:${personId}`,
   );
 
-  const listGroupIds = (id: string): string[] =>
-    (placesOf.get(id) ?? []).map(({ groupId }) => groupId);
+  const listGroupIds = (id: string): string[] => [...(placesOf.get(id) ?? [])];
 
   const arriving = people.filter(({ stays }) => stays.length === 0);
 
   type Open = (typeof works)[number] | undefined;
 
   const listGivings = (id: string, trainingId: string) => {
-    const places = new Set(placesOf.get(id)?.map(({ groupId }) => groupId));
+    const places = placesOf.get(id);
 
     return (givingsOf.get(trainingId) ?? []).filter(
       ({ forEveryone, targets }) =>
         forEveryone ||
         targets.some(
-          ({ groupId, personId }) => personId === id || (groupId !== null && places.has(groupId)),
+          ({ groupId, personId }) => personId === id || (groupId !== null && places?.has(groupId)),
         ),
     );
   };
@@ -295,8 +302,7 @@ export async function readCoverage(
       .filter(({ id }) => !coveredIds.has(id) && (openOf.has(id) || isGivenTo(id, trainingId)))
       .map((person) => toMissing(person, openOf.get(person.id)))
       .toSorted(
-        (a, b) =>
-          Number(a.dueOn ?? Infinity) - Number(b.dueOn ?? Infinity) || a.name.localeCompare(b.name),
+        (a, b) => Number(a.dueOn ?? Infinity) - Number(b.dueOn ?? Infinity) || byName(a, b),
       );
 
     const excused = missing.filter((person) => person.excused).length;

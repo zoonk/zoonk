@@ -85,10 +85,13 @@ function AddTeamCard({ company }: { company: string }) {
 
 /** Teams by the faces in them. On a phone they scroll sideways, so whoever is there is in sight under them. */
 export function TeamCards({
+  canAdd = true,
   company,
   isAll = false,
   teams,
 }: {
+  /** Whoever only leads some makes none. */
+  canAdd?: boolean;
   company: string;
   /** The page is about them, so each is here. */
   isAll?: boolean;
@@ -131,7 +134,7 @@ export function TeamCards({
           <RowChevron />
         </LearnLink>
       ) : (
-        <AddTeamCard company={company} />
+        canAdd && <AddTeamCard company={company} />
       )}
     </section>
   );

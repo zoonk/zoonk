@@ -1,6 +1,7 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { type z } from "zod";
 import { anEmail } from "../_test-utils/an-email";
 import { ask, get } from "../_test-utils/ask-teams";
 import { signedInAs } from "../_test-utils/sign-in";
@@ -24,7 +25,7 @@ import { givePath, stopPath } from "./give-path";
 import { makePath } from "./make-path";
 import { oweNewPeopleNotes, prepareFirstDays } from "./month-messages";
 import { type PathThing } from "./path-contract";
-import { listNewPeople, seeFirstMonth } from "./see-first-month";
+import { seeFirstMonth } from "./see-first-month";
 import { seePath } from "./see-paths";
 
 const YORK = "us-harassment-new-york";
@@ -38,6 +39,14 @@ function setDay(day: string, time = NINE_THIRTY): Date {
 }
 
 const toIso = (day: Date | null) => day?.toISOString().slice(0, "2026-01-15".length) ?? null;
+
+type Month = z.output<typeof seeToday.output>["month"];
+
+/** What they have left of it by a day, without what only their lead says. */
+const listLeftBy = (month: Month, day: string) =>
+  (month?.items ?? []).flatMap(({ doneOn, dueOn, kind, title }) =>
+    !doneOn && kind !== "say" && dueOn && dueOn <= new Date(day) ? [title] : [],
+  );
 
 type Row = { at?: string; day: number; who?: unknown };
 
@@ -221,17 +230,21 @@ describe("somebody's first month", () => {
 
     expect(wednesday.month).toMatchObject({
       isFirstDay: true,
-      isMore: true,
       items: [
         { at: "09:30", title: "Get your headset", who: null },
         { at: "10:00", title: "How we answer customers" },
         { at: "11:00", title: "Coffee together", who: { as: "buddy", name: "Nina Park" } },
+        { title: "Write two notes" },
+        { title: "Listen to three calls" },
+        { title: "The sofa arrived torn" },
+        { title: "Talk about the week" },
+        { title: "Ready for calls?" },
       ],
-      week: ["2026-06-03", "2026-06-04", "2026-06-05"].map((day) => new Date(day)),
     });
 
     expect(wednesday.month?.open.map(({ title }) => title)).toStrictEqual([
       "How we answer customers",
+      "The sofa arrived torn",
     ]);
 
     expect(wednesday.open.map(({ title }) => title)).toStrictEqual(["Refunds after 30 days"]);
@@ -250,7 +263,7 @@ describe("somebody's first month", () => {
     setDay("2026-06-04");
     const thursday = await theo.today();
 
-    expect(thursday.month?.items.map(({ title }) => title)).toStrictEqual([
+    expect(listLeftBy(thursday.month, "2026-06-04")).toStrictEqual([
       "How we answer customers",
       "Write two notes",
     ]);
@@ -271,7 +284,7 @@ describe("somebody's first month", () => {
     setDay("2026-06-08");
     const monday = await theo.today();
 
-    expect(monday.month?.items.map(({ title }) => title)).toStrictEqual([
+    expect(listLeftBy(monday.month, "2026-06-08")).toStrictEqual([
       "How we answer customers",
       "Listen to three calls",
     ]);
@@ -315,7 +328,7 @@ describe("somebody's first month", () => {
 
     const moved = await theo.today();
 
-    expect(moved.month?.items.map(({ title }) => title)).toStrictEqual(["Walk every aisle"]);
+    expect(listLeftBy(moved.month, "2026-06-10")).toStrictEqual(["Walk every aisle"]);
     expect(moved.month?.isFirstDay).toBe(false);
     expect(moved.open.map(({ title }) => title)).toContain("How we answer customers");
     expect(moved.open.map(({ title }) => title)).not.toContain("Refunds after 30 days");
@@ -328,12 +341,6 @@ describe("somebody's first month", () => {
     await expect(get(world, { as: "leo", capability: seeNewPeopleToMe })).resolves.toMatchObject({
       rows: [],
     });
-
-    await expect(get(world, { as: "leo", capability: listNewPeople })).resolves.toStrictEqual([]);
-
-    await expect(get(world, { as: "elena", capability: listNewPeople })).resolves.toMatchObject([
-      { name: "Theo Lang", week: 1 },
-    ]);
   });
 
   it("asks whether they're ready only after the practice and the talk, and again a week after a no, even one that arrives twice", async () => {
@@ -370,7 +377,7 @@ describe("somebody's first month", () => {
 
     const { month } = await theo.today();
 
-    expect(month?.items.map(({ title }) => title)).toStrictEqual([
+    expect(listLeftBy(month, new Date().toISOString())).toStrictEqual([
       "The sofa arrived torn",
       "Talk about the week",
     ]);
@@ -678,8 +685,6 @@ describe("somebody's first month", () => {
     expect(month).toBeNull();
     expect(open.map(({ title }) => title)).toContain("Harassment at work");
 
-    await expect(get(world, { capability: listNewPeople })).resolves.toStrictEqual([]);
-
     await expect(get(world, { capability: seePath, sent: { pathId } })).resolves.toMatchObject({
       people: 0,
     });
@@ -758,8 +763,6 @@ describe("somebody's first month", () => {
     expect(messages.map(({ kind, personId }) => [kind, personId])).toStrictEqual([
       ["newPeople", world.people.leo.id],
     ]);
-
-    await expect(get(world, { as: "leo", capability: listNewPeople })).resolves.toHaveLength(size);
 
     // Two of them have nobody else: one in no team, and one who leads theirs. They're Maya's to greet, behind
     // everybody Leo has.

@@ -148,7 +148,7 @@ export async function giveCourse(
   await page.getByRole("button", { name: "Give it to…" }).click();
   // The row, as a person presses it: its checkbox is only for screen readers, and the sheet slides in first.
   await page.getByRole("dialog").getByText(group, { exact: true }).click();
-  await page.getByRole("button", { name: /^Give it to \d/u }).click();
+  await page.getByRole("button", { name: /^Give to \d/u }).click();
 
   await expect(page.getByText("Given to 2 people")).toBeVisible();
 }

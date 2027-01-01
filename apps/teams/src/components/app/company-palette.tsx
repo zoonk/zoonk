@@ -1,17 +1,28 @@
 "use client";
 
+import { useAskForCourse } from "@/components/courses/need/use-ask-for-course";
 import { searchCompanyAction } from "@/lib/actions/search-actions";
 import { type CompanySearch } from "@zoonk/core/teams/search/search-company";
 import { PaletteDialog, PaletteGroupRows } from "@zoonk/learn/shell/palette";
 import { usePathname } from "@zoonk/learner-web/i18n/navigation";
-import { CommandItem, CommandList } from "@zoonk/ui/components/command";
+import {
+  CommandCollection,
+  CommandGroup,
+  CommandItem,
+  CommandList,
+} from "@zoonk/ui/components/command";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { useCommandPaletteSearch } from "@zoonk/ui/hooks/use-command-palette-search";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useCallback } from "react";
 import { type CurrentCompany, useCompany } from "./company-context";
-import { type PaletteItem, usePaletteGroups } from "./company-palette-groups";
+import {
+  type MakeItem,
+  type PaletteItem,
+  useMakeItem,
+  usePaletteGroups,
+} from "./company-palette-groups";
 import { TeamsLink } from "./teams-link";
 
 /** `query` is what it answers, and `found` is null when the search couldn't be reached. */
@@ -41,6 +52,16 @@ function Row({ item, onStay }: { item: PaletteItem; onStay: () => void }) {
   );
 }
 
+/** It names the course and opens it. Nothing is paid for before the press on that page. */
+function MakeRow({ item, onMake }: { item: MakeItem; onMake: (words: string) => void }) {
+  return (
+    <CommandItem onClick={() => onMake(item.makes)} value={item}>
+      <item.icon aria-hidden="true" />
+      <span className="min-w-0 flex-1 truncate">{item.label}</span>
+    </CommandItem>
+  );
+}
+
 function Palette({ current }: Pick<CurrentCompany, "current">) {
   const t = useExtracted();
   const { address } = current;
@@ -63,6 +84,8 @@ function Palette({ current }: Pick<CurrentCompany, "current">) {
   const words = query.trim();
   const isAnswered = words === "" || results.query === words;
   const groups = usePaletteGroups({ company: current, found: results.found, isAnswered, words });
+  const make = useMakeItem(current, words);
+  const { ask, pending } = useAskForCourse(address);
   const hasFailed = results.query !== "" && results.found === null;
 
   return (
@@ -70,8 +93,8 @@ function Palette({ current }: Pick<CurrentCompany, "current">) {
       description={t("Go to a page, or find something by its name.")}
       finalFocus={returnFocusRef}
       isOpen={isOpen}
-      items={groups}
-      itemToStringValue={(item: PaletteItem) => item.label}
+      items={make ? [...groups, { items: [make], label: make.label }] : groups}
+      itemToStringValue={(item: MakeItem | PaletteItem) => item.label}
       label={t("Search")}
       onClose={closePalette}
       onValueChange={setQuery}
@@ -80,7 +103,8 @@ function Palette({ current }: Pick<CurrentCompany, "current">) {
     >
       <div className="text-muted-foreground px-4 text-sm not-empty:py-4" role="status">
         {isAnswered && hasFailed && t("Couldn’t search. Try again.")}
-        {isAnswered && !hasFailed && groups.length === 0 && t("Nothing found")}
+        {isAnswered && !hasFailed && groups.length === 0 && !make && t("Nothing found")}
+        {pending && t("Getting ready…")}
       </div>
       <CommandList>
         {groups.map((group) => (
@@ -88,6 +112,15 @@ function Palette({ current }: Pick<CurrentCompany, "current">) {
             {(item) => <Row item={item} key={item.id} onStay={closePalette} />}
           </PaletteGroupRows>
         ))}
+        {make && (
+          <CommandGroup items={[make]}>
+            <CommandCollection>
+              {(item: MakeItem) => (
+                <MakeRow item={item} key={item.id} onMake={(asked) => ask({ words: asked })} />
+              )}
+            </CommandCollection>
+          </CommandGroup>
+        )}
       </CommandList>
     </PaletteDialog>
   );

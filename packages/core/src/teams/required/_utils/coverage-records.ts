@@ -30,16 +30,15 @@ export async function readRecords(db: PeopleDb, ids: readonly string[]) {
     }),
   ]);
 
+  const lawIds = laws.map(({ id }) => id);
+
   const where = {
     correctedBy: false,
     trainingId: { in: [...ids] },
   } satisfies Filter<"teamsProofs">;
 
   const byDay = {
-    OR: [
-      { validUntil: { isNull: true } },
-      { isEndGiven: false, trainingId: { in: laws.map(({ id }) => id) } },
-    ],
+    OR: [{ validUntil: { isNull: true } }, { isEndGiven: false, trainingId: { in: lawIds } }],
   } satisfies Filter<"teamsProofs">;
 
   const [dated, done, first] = await Promise.all([
@@ -82,8 +81,11 @@ export async function readRecords(db: PeopleDb, ids: readonly string[]) {
     doneOn ? [{ doneOn, personId, trainingId }] : [],
   );
 
+  const ofLaws = new Set<string | null>(lawIds);
+
+  // Only a law asks whether one came before.
   const earliestOf = first.flatMap(({ lawGroup, min: { doneOn }, personId, trainingId }) =>
-    doneOn ? [{ doneOn, lawGroup, personId, trainingId }] : [],
+    doneOn && ofLaws.has(trainingId) ? [{ doneOn, lawGroup, personId, trainingId }] : [],
   );
 
   return {

@@ -1,6 +1,6 @@
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 
-export function toWeekday(day: Date): number {
+function toWeekday(day: Date): number {
   return day.getUTCDay() || DAYS_PER_WEEK;
 }
 

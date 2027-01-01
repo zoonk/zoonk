@@ -95,14 +95,16 @@ function TeamFrame({ at, children, company = FINCH_HOME, person: { name, role } 
 export function TeamPage({
   action,
   children,
+  hasTitle,
   title,
   ...frame
-}: FrameProps & Pick<ComponentProps<typeof PlaceRootPage>, "action" | "title">) {
+}: FrameProps & Pick<ComponentProps<typeof PlaceRootPage>, "action" | "hasTitle" | "title">) {
   return (
     <TeamFrame {...frame}>
       <PlaceRootPage
         account={<PlaceBarAccount onLogout={ignore} person={{ email: "", ...frame.person }} />}
         action={action}
+        hasTitle={hasTitle}
         identity={<CompanyIdentity />}
         title={title}
       >

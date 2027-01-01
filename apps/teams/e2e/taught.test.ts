@@ -37,7 +37,7 @@ test("a lead teaches a course to the team in a room, and whoever was there has i
   });
 
   await page.goto(`/c/${company}/courses/${trainingId}`);
-  await page.getByRole("link", { name: "Record who was taught in person" }).click();
+  await page.getByRole("link", { name: "Record a class" }).click();
   await page.getByLabel("Taught at").fill("The back room");
   await page.getByLabel("Taught by").fill("Sam Okafor");
   const actions = `**/courses/${trainingId}/taught`;
@@ -56,12 +56,14 @@ test("a lead teaches a course to the team in a room, and whoever was there has i
 
   await recordOne(page, worker);
 
-  await expect(page.getByRole("heading", { name: "1 of 1" })).toBeVisible();
+  await expect(page.getByText("1 of 1 person")).toBeVisible();
 
   const theirs = await phone.newPage();
   await theirs.goto(`/c/${company}`);
 
-  await expect(theirs.getByText(`Nothing from ${company} today`)).toBeVisible();
+  await expect(
+    theirs.getByRole("listitem").filter({ hasText: "Safe lifting" }).getByText("Done"),
+  ).toBeAttached();
 });
 
 /** One word to a browser, and wider than a phone. */

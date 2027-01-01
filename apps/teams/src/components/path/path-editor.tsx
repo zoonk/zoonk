@@ -2,18 +2,24 @@
 
 import { useChange } from "@/components/use-change";
 import { changePathAction } from "@/lib/actions/path-actions";
-import { PART_STARTS, PATH_PARTS, partOfDay, sortRows } from "@zoonk/core/teams/path/path-parts";
-import { ListRowButton } from "@zoonk/learn/_components/list-group";
+import {
+  PART_STARTS,
+  PATH_PARTS,
+  type PathPart,
+  partOfDay,
+  sortRows,
+} from "@zoonk/core/teams/path/path-parts";
 import {
   MovablePart,
   MovableRow,
   MovableRows,
   type RowMove,
 } from "@zoonk/learn/_components/movable-rows";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PlusIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
 import { useOptimistic, useState } from "react";
+import { MonthCard } from "./month-card";
 import { usePartNames } from "./part-names";
-import { PathRowWords } from "./path-row-words";
 import { type Choices } from "./row-fields";
 import { RowSheet } from "./row-sheet";
 import { type PathRow, type SeenPath, usePathRefusals, useRowTitle } from "./row-words";
@@ -57,9 +63,7 @@ function EditorRow({ onOpen, row }: { onOpen: () => void; row: PathRow }) {
 
   return (
     <MovableRow id={row.id} label={titleOf(row)}>
-      <ListRowButton chevron={false} onClick={onOpen}>
-        <PathRowWords row={row} />
-      </ListRowButton>
+      <MonthCard onOpen={onOpen} row={row} />
     </MovableRow>
   );
 }
@@ -73,11 +77,13 @@ export function PathEditor({
   company: string;
   path: SeenPath;
 }) {
+  const t = useExtracted();
   const nameOf = usePartNames();
   const refusals = usePathRefusals();
   const { change } = useChange();
   const [rows, move] = useOptimistic(saved, place);
   const [opened, setOpened] = useState<PathRow | null>(null);
+  const [addsTo, setAddsTo] = useState<PathPart | null>(null);
   const byPart = Map.groupBy(rows, ({ thing }) => partOfDay(thing.day));
 
   const drop = (moved: RowMove) => {
@@ -115,22 +121,58 @@ export function PathEditor({
 
   return (
     <MovableRows onMove={drop}>
-      <div className="grid gap-x-12 gap-y-9 lg:grid-cols-2">
+      <div className="grid gap-x-4 gap-y-8 sm:grid-cols-2 xl:grid-cols-4">
         {PATH_PARTS.map((part) => {
           const mine = byPart.get(part) ?? [];
 
           return (
-            <PageSection key={part}>
-              <PageSectionTitle>{nameOf[part]}</PageSectionTitle>
-              <MovablePart ids={mine.map(({ id }) => id)} label={nameOf[part]} part={part}>
+            <section className="flex min-w-0 flex-col gap-4" key={part}>
+              <h2 className="before:bg-foreground relative flex flex-col gap-4 text-base font-semibold before:size-3 before:rounded-full">
+                <span
+                  aria-hidden="true"
+                  className="bg-surface-3 absolute inset-s-4 inset-e-0 top-[5px] h-0.5 rounded-full forced-color-adjust-none xl:-inset-e-4 xl:[section:last-child_&]:inset-e-0"
+                />
+                {nameOf[part]}
+              </h2>
+              <MovablePart
+                add={
+                  <button
+                    aria-label={t({
+                      description:
+                        "A button with a plus, under one part of a new person's first month, such as “Day one”. {part} is that part.",
+                      message: "Add to {part}",
+                      values: { part: nameOf[part] },
+                    })}
+                    className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 flex h-11 w-full items-center justify-center rounded-lg outline-none focus-visible:ring-[3px]"
+                    onClick={() => setAddsTo(part)}
+                    type="button"
+                  >
+                    <PlusIcon aria-hidden="true" className="size-4" />
+                  </button>
+                }
+                ids={mine.map(({ id }) => id)}
+                label={nameOf[part]}
+                part={part}
+              >
                 {mine.map((row) => (
                   <EditorRow key={row.id} onOpen={() => setOpened(row)} row={row} />
                 ))}
               </MovablePart>
-            </PageSection>
+            </section>
           );
         })}
       </div>
+      {addsTo && (
+        <RowSheet
+          choices={choices}
+          company={company}
+          day={PART_STARTS[addsTo]}
+          onClose={() => setAddsTo(null)}
+          pathId={pathId}
+          people={people}
+          row={null}
+        />
+      )}
       {opened && (
         <RowSheet
           choices={choices}

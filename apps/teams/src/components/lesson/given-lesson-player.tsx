@@ -58,11 +58,18 @@ function GivenLesson({
           onRetry,
           // The next go is another round, which the page reads and opens clean.
           onTryAgain: () => refresh(),
-          place: { company, courseTitle, givenId, lessonTitle: lesson.title, situationId },
+          place: {
+            company,
+            courseTitle,
+            givenId,
+            lessonId: lesson.id,
+            lessonTitle: lesson.title,
+            situationId,
+          },
         }),
       reportMenuItem: renderItsWrongItem(setWrongStepId),
     }),
-    [company, courseTitle, finished, givenId, lesson.title, refresh, situationId],
+    [company, courseTitle, finished, givenId, lesson.id, lesson.title, refresh, situationId],
   );
 
   return (

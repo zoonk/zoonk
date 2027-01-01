@@ -1,7 +1,7 @@
 import { checkKeptAnswerAction } from "@/lib/actions/keep-right-actions";
 import { getKeptLesson } from "@/lib/keep-right";
 import { missing } from "@/lib/ready-or-missing";
-import { getStillRightPath } from "@/lib/training-paths";
+import { getCoursePath } from "@/lib/training-paths";
 import { LessonPreview } from "@zoonk/editor/preview/lesson-preview";
 import { LessonPlayerSkeleton } from "@zoonk/learner-web/lesson/lesson-player-skeleton";
 import { type Metadata } from "next";
@@ -23,7 +23,7 @@ async function Lesson({ params }: Pick<Props, "params">) {
   return (
     <LessonPreview
       check={checkKeptAnswerAction.bind(null, { company, trainingId })}
-      exitHref={getStillRightPath({ company, trainingId })}
+      exitHref={getCoursePath({ company, trainingId })}
       isHelp
       preview={preview ?? (await missing())}
     />

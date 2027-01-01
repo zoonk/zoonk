@@ -15,18 +15,30 @@ import { reachedWhere } from "../giving/_utils/reach-people";
 import { findFeedback } from "../notes/find-notes";
 import { hereOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
+import { shownPersonSchema } from "../people/person-look-contract";
 import { readPictures } from "../pictures/read-pictures";
 import { readCoverage } from "../required/_utils/coverage";
 import { takesClass } from "../required/_utils/takes-class";
 import { findTaughtInPerson } from "../work/find-taught-in-person";
+import { countByTeam, teamCountSchema } from "./_utils/count-by-team";
+import { courseWorkSchema, describePeople } from "./_utils/describe-people";
 import { findNews, findTraining } from "./_utils/find-training";
 import { readTopics } from "./_utils/read-topics";
-import { countStates } from "./_utils/work-state";
+import { findWhoseDay } from "./_utils/whose-day";
+import { type WorkState, countStates } from "./_utils/work-state";
 import { maySayStillRight } from "./say-still-right";
 
 const HERE = { person: { leftOn: { isNull: true } } } satisfies Filter<"teamsWorks">;
 
 const GOING_MINUTES = 15;
+
+/**
+ * More faces than these are a wall nobody reads, so their teams are shown.
+ * @internal
+ */
+export const MOST_FACES = 30;
+
+const NAMED = 2;
 
 async function isStillGoing(
   client: PeopleDb,
@@ -94,6 +106,7 @@ async function readNews(
   return {
     days: done === people ? Math.max(0, daysBetween(toldOn, last)) : null,
     done,
+    on: toldOn,
     people,
     words: news.words,
   };
@@ -119,11 +132,18 @@ export const seeProgress = defineTeamsRead({
     isInPerson: z
       .boolean()
       .describe("Only a person can teach it: there is nothing of it on a screen"),
-    keeper: z.object({ canSay: z.boolean(), id: uuidSchema(), name: z.string() }).nullable(),
+    keeper: shownPersonSchema.extend({ canSay: z.boolean() }).nullable(),
     languages: z.array(z.string()),
     lawGiving: lawGivingSchema,
     news: z
-      .object({ days: z.int().nullable(), done: z.int(), people: z.int(), words: z.string() })
+      .object({
+        days: z.int().nullable(),
+        done: z.int(),
+        /** The day they were told. */
+        on: z.date(),
+        people: z.int(),
+        words: z.string(),
+      })
       .nullable(),
     notYet: z.int().describe("People who haven't started what they have of it now"),
     people: z.int(),
@@ -131,9 +151,15 @@ export const seeProgress = defineTeamsRead({
     /** For whoever keeps it right and whoever runs the company. */
     said: z.array(z.string()),
     started: z.int(),
+    /** In place of `who` once they're too many to show, whoever is in no team last. */
+    teams: z.array(teamCountSchema).nullable(),
     title: z.string(),
+    /** Whoever a reminder is for now: how many, and the first of them by name. */
+    toRemind: z.object({ names: z.array(z.string()), people: z.int() }),
     today: z.date(),
     trainingId: uuidSchema(),
+    /** Everybody it counts, whoever has something left first. Null once `teams` says it. */
+    who: z.array(courseWorkSchema).nullable(),
   }),
   reach: "people",
   run: async ({ actor, db: client, now }, { trainingId }) => {
@@ -148,9 +174,24 @@ export const seeProgress = defineTeamsRead({
       findTaughtInPerson(client, { trainingIds: [trainingId] }),
     ]);
 
-    const { all, done, missing } = coverage(trainingId);
-    const pictureOf = await readPictures([training]);
+    const { all, covered, done, missing } = coverage(trainingId);
     const waiting = missing.filter(({ excused }) => !excused);
+
+    const stateOf = new Map<string, WorkState>([
+      ...covered.flatMap(({ id, isCounted }) => (isCounted ? [[id, "done"] as const] : [])),
+      ...waiting.map(({ hasStarted, id }) => [id, hasStarted ? "started" : "notYet"] as const),
+    ]);
+
+    const [pictureOf, who, teams, lookOf] = await Promise.all([
+      readPictures([training]),
+      actor.seesNames && stateOf.size <= MOST_FACES
+        ? describePeople(client, { stateOf, trainingId })
+        : null,
+      stateOf.size > MOST_FACES ? countByTeam(client, stateOf) : null,
+      client.findLooks(training.keeper ? [training.keeper.id] : []),
+    ]);
+
+    const toRemind = findWhoseDay(waiting, today).people;
     const days = waiting.flatMap(({ dueOn }) => dueOn?.getTime() ?? []);
     const started = waiting.filter(({ hasStarted }) => hasStarted).length;
 
@@ -172,6 +213,7 @@ export const seeProgress = defineTeamsRead({
               training.askKeeperOn !== null &&
               training.askKeeperOn <= today &&
               maySayStillRight(actor, training),
+            look: lookOf(training.keeper.id),
           }
         : null,
       languages: training.editions.map(({ language }) => language),
@@ -182,9 +224,15 @@ export const seeProgress = defineTeamsRead({
       picture: pictureOf(training),
       said: await findFeedback(db, { actor, keeperId: training.keeperId, now, trainingId }),
       started,
+      teams,
       title: training.title,
+      toRemind: {
+        names: actor.seesNames ? toRemind.slice(0, NAMED).map(({ name }) => name) : [],
+        people: toRemind.length,
+      },
       today,
       trainingId,
+      who,
     };
   },
   tool: true,

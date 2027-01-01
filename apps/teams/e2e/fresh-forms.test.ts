@@ -69,7 +69,7 @@ test("a second room starts empty, and only whoever is picked then gets a record"
   const [ana, bo, cy] = [`Ana ${tag}`, `Bo ${tag}`, `Cy ${tag}`];
   await addColleagues(company, [ana, bo, cy]);
 
-  const open = () => page.getByRole("link", { name: "Record who was taught in person" }).click();
+  const open = () => page.getByRole("link", { name: "Record a class" }).click();
   const press = (name: string) => page.getByRole("button", { name }).click();
 
   await page.goto(`/c/${company}/courses/${trainingId}`);
@@ -82,7 +82,7 @@ test("a second room starts empty, and only whoever is picked then gets a record"
   await press(worker);
   await page.getByRole("button", { name: "Record 2 people" }).click();
 
-  await expect(page.getByRole("heading", { name: "2 of 2" })).toBeVisible();
+  await expect(page.getByText("2 of 2 people")).toBeVisible();
 
   await open();
 
@@ -94,7 +94,7 @@ test("a second room starts empty, and only whoever is picked then gets a record"
 
   await page.goBack();
 
-  await expect(page.getByRole("heading", { name: "2 of 2" })).toBeVisible();
+  await expect(page.getByText("2 of 2 people")).toBeVisible();
 
   await page.goForward();
 
@@ -106,7 +106,7 @@ test("a second room starts empty, and only whoever is picked then gets a record"
   await press(cy);
   await page.getByRole("button", { name: "Record 1 person" }).click();
 
-  await expect(page.getByRole("heading", { name: "3 of 3" })).toBeVisible();
+  await expect(page.getByText("3 of 3 people")).toBeVisible();
 
   const proofs = await db.query.teamsProofs.findMany({
     columns: { personName: true, taughtAt: true, taughtBy: true },

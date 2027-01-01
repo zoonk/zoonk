@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { eq, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
-import { type Persona, makeTeamsWorld } from "../_test-utils/teams-world";
+import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { takeMessage } from "../messages/send-messages";
 import { seeNote } from "../notes/answer-notes";
 import { readHistory } from "../settings/history";
@@ -10,12 +10,17 @@ import { askKeepers } from "../today/company-day";
 import { getKeeperDay } from "../trainings/change-training";
 import { askForFix } from "./ask-for-fix";
 import { checkLessonToKeep, openLessonToKeep, seeToKeepRight } from "./keep-right";
-import { listToKeepRight } from "./list-to-keep-right";
 import { sayStillRight } from "./say-still-right";
+import { seeHome } from "./see-home";
 
 const DAY = new Date("2026-06-03");
 const DAWN = new Date("2026-06-03T08:12:00Z");
 const AT_TEN = new Date("2026-06-03T14:00:00Z");
+
+async function listToKeepRight(world: TeamsWorld, as: Persona) {
+  const { decisions } = await get(world, { as, capability: seeHome });
+  return decisions.flatMap((decision) => (decision.kind === "stillRight" ? [decision.title] : []));
+}
 
 async function makeKept(keeper: Persona) {
   const world = await makeTeamsWorld();
@@ -35,11 +40,9 @@ describe("a course that's half a year old", () => {
     async (keeper) => {
       const { trainingId, world } = await makeKept(keeper);
       const company = world.address;
-      const list = () => get(world, { as: keeper, capability: listToKeepRight });
+      const list = () => listToKeepRight(world, keeper);
 
-      await expect(list()).resolves.toStrictEqual([
-        { id: trainingId, title: "Refunds after 30 days" },
-      ]);
+      await expect(list()).resolves.toStrictEqual(["Refunds after 30 days"]);
 
       const seen = await get(world, {
         as: keeper,
@@ -91,7 +94,7 @@ describe("a course that's half a year old", () => {
 
     expect(messages.map(({ personId }) => personId)).toStrictEqual([people.victor.id]);
 
-    await expect(get(world, { as: "leo", capability: listToKeepRight })).resolves.toHaveLength(1);
+    await expect(listToKeepRight(world, "leo")).resolves.toHaveLength(1);
 
     await expect(
       ask(world, { as: "nina", capability: askForFix, sent: { ...sent, noteId: randomUUID() } }),

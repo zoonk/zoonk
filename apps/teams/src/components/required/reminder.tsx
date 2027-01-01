@@ -1,7 +1,7 @@
 "use client";
 
 import { WriteSheet } from "@/components/people/write-sheet";
-import { useWritten } from "@/components/results/write-to";
+import { useWritten } from "@/components/results/use-written";
 import { findWhoToRemindAction } from "@/lib/actions/required-actions";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { Button } from "@zoonk/ui/components/button";

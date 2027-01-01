@@ -37,7 +37,7 @@ import { usePathRefusals } from "./row-words";
 type Named = { id: string; name: string };
 /** `firstDay` is only of somebody who hasn't started. */
 type Newcomer = Named & { firstDay?: Date | null };
-type Who = Pick<Draft, "everyone" | "groupIds">;
+type Who = Pick<Draft, "everyone" | "groupIds" | "people">;
 
 type Props = {
   company: string;
@@ -180,7 +180,7 @@ function ForWhoeverJoins({
   targets: GiveChoices["targets"] | null;
 }) {
   const t = useExtracted();
-  const [who, setWho] = useState<Who>({ everyone: false, groupIds: [] });
+  const [who, setWho] = useState<Who>({ everyone: false, groupIds: [], people: [] });
   const { give, pending } = useGive(props);
 
   return (
@@ -188,7 +188,6 @@ function ForWhoeverJoins({
       <DrawerContent className="flex flex-col gap-6 pt-2">
         <GiveWho
           draft={who}
-          from={{}}
           label={t({
             description:
               "Label over the teams whose new people get a first month, the day they join.",

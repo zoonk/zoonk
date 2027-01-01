@@ -98,12 +98,31 @@ const none = async (world: TeamsWorld) => {
   return {};
 };
 
+/** Marcus starts beside her, and kept his photo. */
+const withAnother = async (world: TeamsWorld) => {
+  const pathId = await startMonth(world);
+  const personId = world.people.marcus.id;
+
+  await world.db
+    .update(tables.teamsPeople)
+    .set({ firstDay: today() })
+    .where(eq(tables.teamsPeople.id, personId));
+
+  await get(world, {
+    capability: givePath,
+    sent: { pathId, to: { day: toIsoDay(today()), kind: "person", personId } },
+  });
+
+  return {};
+};
+
 const aboutNina = async (world: TeamsWorld) => {
   await startMonth(world);
   return { personId: world.people.nina.id };
 };
 
 export const MONTH_READS: Partial<Record<string, readonly FullRead[]>> = {
+  listGoing: [inOwnWorld(none)],
   listPaths: [inOwnWorld(none)],
   seeFirstMonth: [inOwnWorld(aboutNina), inOwnWorld(aboutNina, "leo")],
   seeGroup: [
@@ -112,14 +131,27 @@ export const MONTH_READS: Partial<Record<string, readonly FullRead[]>> = {
       return { groupId: world.groupId("Support") };
     }),
   ],
-  seeMyMonth: [inOwnWorld(none, "nina")],
-  seeNewPeopleToMe: [inOwnWorld(none, "marcus"), inOwnWorld(none, "leo")],
+  seeNewPeopleToMe: [inOwnWorld(none, "marcus"), inOwnWorld(withAnother, "leo")],
   seePath: [inOwnWorld(async (world) => ({ pathId: await startMonth(world) }), "writer")],
   seeToday: [
     inOwnWorld(none, "nina"),
     inOwnWorld(async (world) => {
       await startMonth(world);
       await pickFaces(world, ["marcus"]);
+      const leo = world.people.leo.id;
+      await world.db.update(tables.teamsAssignments).set({ givenById: leo });
+
+      await world.db
+        .insert(tables.teamsNotes)
+        .values({
+          answer: "Ask me.",
+          answeredAt: new Date(),
+          fromId: world.people.nina.id,
+          kind: "question",
+          toId: leo,
+          words: "Who says yes above $1,000?",
+        });
+
       return takeChapters(world);
     }, "nina"),
   ],

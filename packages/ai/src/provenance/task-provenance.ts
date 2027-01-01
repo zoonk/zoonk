@@ -77,14 +77,14 @@ export function describeStep(step: GenerationStep): {
   };
 }
 
-/** Steps can differ in fallback model, tier and context length. */
-function priceStep(step: GenerationStep) {
+/** Steps can differ in fallback model, tier and context length. Each costs what it did on the day it ran. */
+function priceStep({ at, step }: { at: Date; step: GenerationStep }) {
   const gateway = readGatewayMetadata(step.providerMetadata);
   const { gatewayCharge, ...call } = describeStep(step);
 
   return {
     ...call,
-    costUsd: computeCallCostUsd({ charge: gatewayCharge, ...call }),
+    costUsd: computeCallCostUsd({ at, charge: gatewayCharge, ...call }),
     gatewayCostUsd: gateway.costUsd,
     provider: gateway.servedProvider ?? step.model.provider,
   };
@@ -121,7 +121,8 @@ export function buildTaskProvenance({
 }): TaskProvenance {
   const { finalStep } = generation;
   const gateway = readGatewayMetadata(finalStep.providerMetadata);
-  const steps = generation.steps.map(priceStep);
+  const at = new Date(generatedAt);
+  const steps = generation.steps.map((step) => priceStep({ at, step }));
   const costs = steps.map((step) => step.costUsd);
   // A stream whose later step fails resolves the steps it finished, but not their total usage.
   const usage = toTaskUsage(sumLanguageModelUsage(generation.steps.map((step) => step.usage)));

@@ -38,6 +38,7 @@ export function useDraft({
       !group && !people && lawGroup?.isEveryone === true && mine !== undefined && runsCompany(mine),
     groupIds: [],
     lawGroup: lawGroup?.id,
+    people: [],
     showOne: false,
     ticked: {},
     when: getFirstWhen({ dueIn: people ? null : lawGroup?.dueIn, minutes, thing }),

@@ -180,7 +180,8 @@ test("a law's course asks who gets it first, and then what it needs from the com
   await expect(sheet.getByRole("textbox", { name: "The AI tools" })).toBeVisible();
 
   await sheet.getByRole("button", { name: "Later" }).click();
-  await sheet.getByRole("button", { name: "Give it with a link for a group chat" }).click();
+  await sheet.getByRole("button", { exact: true, name: "More" }).click();
+  await sheet.getByRole("button", { name: "Get a link for your group chat" }).click();
 
   // The page behind it has no button to give it anymore, and the link is still there to copy.
   await expect(page.getByText("0 of 2 people")).toBeVisible();

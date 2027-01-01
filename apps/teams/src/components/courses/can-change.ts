@@ -1,4 +1,4 @@
-import { type SeenTraining } from "./course-draft";
+import { type SeenTraining } from "./seen-training";
 
 export function canChange({ editions: [first], isOwn, state }: SeenTraining): boolean {
   return (

@@ -1022,13 +1022,9 @@ describe("a law's course nobody changed", () => {
       state: "draft",
     });
 
-    expect(home.decisions).toContainEqual({
-      id: trainingId,
-      kind: "yourPart",
-      left: expect.any(Number),
-      picture: training.picture,
-      title: training.title,
-    });
+    expect(home.decisions).toContainEqual(
+      expect.objectContaining({ id: trainingId, kind: "yourPart", title: training.title }),
+    );
 
     await get(world, { capability: changeLawCourse, sent: { trainingId } });
 

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db, eq, inArray, tables } from "@zoonk/db";
+import { db, eq, foundRow, inArray, tables } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { createRandomCode } from "../../../_utils/random-code";
 import { CERTIFICATE_CODE_LENGTH } from "../../../certificates/certificate-contract";
@@ -187,24 +187,43 @@ export const COMPANY_READS: Partial<Record<string, readonly FullRead[]>> = {
       return { trainingId: draft.trainingId };
     }),
   ],
-  seeHome: [
-    /** Two start together, one of them with a face they picked. */
-    inOwnWorld(async ({ db: client, people }) => {
+  seeDaysAhead: [
+    /** Two start on one day, one of them with a face they picked, and a course has the day after. */
+    inOwnWorld(async ({ db: client, people, refunds }) => {
       await client
         .update(tables.teamsPeople)
         .set({ firstDay: addDays(new Date(), 2) })
         .where(inArray(tables.teamsPeople.id, [people.leo.id, people.marcus.id]));
 
-      return {};
-    }),
-    inOwnWorld(async ({ db: client, forklifts }) => {
-      await client.delete(tables.teamsNotes);
-      await client.delete(tables.teamsProposals);
-
       await client
         .update(tables.teamsWorks)
-        .set({ doneOn: null, dueOn: addDays(new Date(), 2) })
-        .where(eq(tables.teamsWorks.trainingId, forklifts.trainingId));
+        .set({ doneOn: null, dueOn: addDays(new Date(), 3) })
+        .where(eq(tables.teamsWorks.trainingId, refunds.trainingId));
+
+      return {};
+    }),
+  ],
+  seeHome: [
+    /** Nina showed Leo a practice. */
+    inOwnWorld(() => ({}), { as: "leo" }),
+    /** Somebody has to teach it. */
+    inOwnWorld(async ({ db: client, forklifts: { trainingId }, people }) => {
+      const { id: assignmentId } = foundRow(
+        await client
+          .insert(tables.teamsAssignments)
+          .values({ kind: "training", trainingId })
+          .returning(),
+      );
+
+      await client
+        .insert(tables.teamsWorks)
+        .values({
+          assignmentId,
+          dueOn: addDays(new Date(), 2),
+          kind: "training",
+          personId: people.nina.id,
+          trainingId,
+        });
 
       return {};
     }),

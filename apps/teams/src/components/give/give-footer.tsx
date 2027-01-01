@@ -15,6 +15,7 @@ export function GiveFooter({
   pending,
   people,
   preview,
+  price,
   whoeverJoins,
 }: {
   canGive: boolean;
@@ -27,6 +28,8 @@ export function GiveFooter({
   people: number;
   /** Null while they're counted. */
   preview: Preview | null;
+  /** What it adds to the bill, said before the press. */
+  price?: string | null;
   whoeverJoins: boolean;
 }) {
   const t = useExtracted();
@@ -55,9 +58,7 @@ export function GiveFooter({
 
   const givesLabel =
     people > 0
-      ? t("{count, plural, one {Give it to # person} other {Give it to # people}}", {
-          count: people,
-        })
+      ? t("{count, plural, one {Give to # person} other {Give to # people}}", { count: people })
       : havingLabel;
 
   const label =
@@ -71,7 +72,7 @@ export function GiveFooter({
       : givesLabel;
 
   return (
-    <DrawerFooter>
+    <DrawerFooter note={price && <p className="text-muted-foreground text-sm">{price}</p>}>
       {onBack && (
         <Button onClick={onBack} size="lg" variant="outline">
           {t("Back")}

@@ -1,9 +1,10 @@
 "use client";
 
+import { QuietDisclosure } from "@zoonk/learn/_components/quiet-disclosure";
 import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { useExtracted } from "next-intl";
-import { type Draft } from "./giving";
+import { type Draft, type Thing } from "./giving";
 
 const YEAR = 12;
 const EVERY_MONTHS: readonly number[] = [3, 6, YEAR, 24, 36];
@@ -55,26 +56,46 @@ function GiveAgain({
   );
 }
 
+/** What few need when they give something, behind one quiet word. */
 export function GiveMore({
   draft,
   isUndecided,
+  linkButton,
   onChange,
+  thing,
   withPractice,
 }: {
   draft: Draft;
+  /** Gives it with a link for a group chat, while it's for people a link can bring. */
+  linkButton: React.ReactNode;
   /** Its law has more than one schedule, and nobody said which is the company's. */
   isUndecided: boolean;
   onChange: (change: Partial<Draft>) => void;
+  thing: Thing;
   withPractice: boolean;
 }) {
   const t = useExtracted();
+  // A course or a practice can come back every so many months.
+  const withAgain = thing.kind === "training" || thing.kind === "situation";
+
+  if (!withAgain && !withPractice && !linkButton) {
+    return null;
+  }
 
   return (
-    <div className="flex flex-col">
-      <GiveAgain
-        everyMonths={draft.everyMonths}
-        onChange={(everyMonths) => onChange({ everyMonths })}
-      />
+    <QuietDisclosure
+      label={t({
+        description:
+          "[other-options] A menu or section of other options and links, like an app’s “More” menu.",
+        message: "More",
+      })}
+    >
+      {withAgain && (
+        <GiveAgain
+          everyMonths={draft.everyMonths}
+          onChange={(everyMonths) => onChange({ everyMonths })}
+        />
+      )}
       {isUndecided && (
         <p className="text-muted-foreground text-sm">
           {t({
@@ -95,6 +116,7 @@ export function GiveMore({
           onCheckedChange={(showOne) => onChange({ showOne })}
         />
       )}
-    </div>
+      {linkButton}
+    </QuietDisclosure>
   );
 }

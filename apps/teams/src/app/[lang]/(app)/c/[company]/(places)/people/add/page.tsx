@@ -3,7 +3,6 @@ import { getPeopleBack } from "@/components/app/people-back";
 import { BringPeople } from "@/components/people/bring-people";
 import { JoinLinks } from "@/components/people/join-links";
 import { getOffer } from "@/lib/billing";
-import { getCompanyPath } from "@/lib/company-paths";
 import { getMyPlace } from "@/lib/my-company";
 import { getJoinLinks } from "@/lib/reads";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
@@ -26,31 +25,17 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: await getTitle() };
 }
 
-async function Bring({ params, searchParams }: Props) {
-  const [t, company, query, offer, title] = await Promise.all([
-    getExtracted(),
+async function Bring({ params }: Pick<Props, "params">) {
+  const [company, offer, title] = await Promise.all([
     getMyPlace({ params, place: "people" }),
-    searchParams,
     getOffer(params),
     getTitle(),
   ]);
 
   const links = await getJoinLinks(company.address);
 
-  // A company opened a moment ago has nobody on People to go back to.
-  const back =
-    query.new === "1"
-      ? {
-          href: getCompanyPath(company.address),
-          label: t({
-            description: "[button] Skips bringing people to a new company for now.",
-            message: "Later",
-          }),
-        }
-      : await getPeopleBack(company);
-
   return (
-    <PlaceChildPage back={back} title={title}>
+    <PlaceChildPage back={await getPeopleBack(company)} title={title}>
       <FreshVisit>
         <BringPeople company={company.address} offer={offer} />
       </FreshVisit>
@@ -61,10 +46,10 @@ async function Bring({ params, searchParams }: Props) {
   );
 }
 
-export default function BringPeoplePage(props: Props) {
+export default function BringPeoplePage({ params }: Props) {
   return (
     <Suspense fallback={<PlaceChildPageSkeleton />}>
-      <Bring {...props} />
+      <Bring params={params} />
     </Suspense>
   );
 }
