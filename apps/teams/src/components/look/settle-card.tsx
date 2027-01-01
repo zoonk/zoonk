@@ -53,7 +53,7 @@ export function SettleCard({
           className={cn(
             "[&>.bg-transparent]:bg-background flex flex-wrap items-center gap-2",
             !asks &&
-              "*:data-[slot=button]:flex-1 @2xl/settle:shrink-0 @2xl/settle:*:data-[slot=button]:flex-none",
+              "*:data-[slot=button]:min-w-fit *:data-[slot=button]:flex-1 @2xl/settle:shrink-0 @2xl/settle:*:data-[slot=button]:flex-none",
           )}
           data-slot="settle-answers"
         >
