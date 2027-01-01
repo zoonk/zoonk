@@ -1,48 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%@ They said %@" : {
-      "comment" : "What some students answered: what they were asked, then the wrong answer they all gave.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ They said %2$@"
-          }
-        }
-      }
-    },
-    "%@: %@, as they said" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@: %2$@, as they said"
-          }
-        }
-      }
-    },
-    "%@: %@, as you said" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@: %2$@, as you said"
-          }
-        }
-      }
-    },
-    "%@: page %lld is missing" : {
-      "comment" : "A student, then a page of their test.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@: page %2$lld is missing"
-          }
-        }
-      }
-    },
     "%@’s attendance couldn’t be saved. Take it again." : {
       "comment" : "The variable is a class, such as 6A."
     },
@@ -80,19 +38,8 @@
         }
       }
     },
-    "%lld in %@" : {
-      "comment" : "A message went to the families of some students of one class: how many, then the class, such as 7B.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld in %2$@"
-          }
-        }
-      }
-    },
     "%lld of %lld" : {
-      "comment" : "How many students are here, of how many in the class.\nHow many students are missing, of how many in the class.\nHow many students got a question right, of how many answered.\nWhich question a class is on, of how many.",
+      "comment" : "A student's points in a test, of how many there were.\nHow many students are here, of how many in the class.\nHow many students got a question right, of how many answered.\nWhich question a class is on, of how many.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -104,9 +51,6 @@
     },
     "%lld of %lld did it" : {
       "comment" : "How many students, of how many in the class."
-    },
-    "%lld read" : {
-      "comment" : "How many tests of a pile were read."
     },
     "%lld students" : {
       "localizations" : {
@@ -201,17 +145,9 @@
     "Already read" : {},
     "Another day" : {},
     "Answer %lld" : {},
-    "Are they here?" : {},
-    "Ask everyone" : {
-      "comment" : "A teacher asks the whole class at once."
-    },
-    "Ask families" : {
-      "comment" : "[button] Asks families to pick a time."
-    },
     "Ask more" : {
       "comment" : "[button] Asks a class more questions."
     },
-    "Ask with cards" : {},
     "At school" : {
       "comment" : "How a meeting happens."
     },
@@ -230,20 +166,14 @@
     },
     "Class" : {},
     "Close" : {},
-    "Day" : {},
     "Done" : {
       "comment" : "[button] Ends what a person was doing and closes it."
     },
     "Each talk" : {},
-    "Ends" : {
-      "comment" : "The hour the meetings end."
-    },
     "Evening" : {},
-    "Everyone’s here" : {},
     "False" : {
       "comment" : "The answer to a true or false question."
     },
-    "Families" : {},
     "Families can pick a time now" : {},
     "Family" : {},
     "Finish" : {
@@ -252,7 +182,6 @@
     "Found" : {
       "comment" : "[status] A missing child was found somewhere at school."
     },
-    "Good to know" : {},
     "Hands" : {
       "comment" : "Students raise their hands to answer."
     },
@@ -293,15 +222,11 @@
       "comment" : "The names of students with no adult who gets messages."
     },
     "None of these families gets messages yet." : {},
-    "Not answered yet" : {},
     "Not taken yet" : {},
     "Nothing" : {
       "comment" : "What a message to families asks back."
     },
     "Nothing is marked on this one" : {},
-    "Offer times" : {
-      "comment" : "[button] A teacher says when they can meet."
-    },
     "Page %lld of %lld" : {
       "localizations" : {
         "en" : {
@@ -316,27 +241,15 @@
     "Pick one" : {
       "comment" : "What a message to families asks back."
     },
-    "Pick students" : {
-      "comment" : "Picks one or a few students whose families get a message."
-    },
     "Question %lld: which one is it?" : {
       "comment" : "One row of a paper test the camera couldn't be sure of."
     },
-    "Questions" : {
-      "comment" : "[question-label] Asks a class a few questions."
-    },
-    "Race" : {
-      "comment" : "Tables of a class racing by what they know."
-    },
+    "Questions" : {},
     "Read" : {
       "comment" : "[message-read] A family opened a message."
     },
     "Read a file from a scanner" : {},
     "Read the cards" : {},
-    "Read the tests" : {
-      "comment" : "[button] Reads a pile of paper tests with the phone's camera."
-    },
-    "Read this sheet again" : {},
     "Right" : {
       "comment" : "[button] A student's answer is right."
     },
@@ -353,26 +266,18 @@
     "See who’s missing" : {
       "comment" : "[button] Closes the camera and shows which students no card was seen of."
     },
-    "Send" : {},
     "Sent" : {
       "comment" : "A message to families left."
     },
     "Sent a file" : {},
-    "Show the answer" : {},
-    "Skills" : {},
-    "Skip this sheet" : {},
     "Someone else" : {},
     "Start" : {
       "comment" : "[start-button] Starts asking a class questions."
-    },
-    "Starts" : {
-      "comment" : "The hour the meetings start."
     },
     "Still free" : {
       "comment" : "A time nobody took."
     },
     "Students" : {},
-    "Subjects" : {},
     "Table %lld: %@" : {
       "comment" : "How far one table got in a race. The second variable is a share, such as 40%.",
       "localizations" : {
@@ -387,12 +292,9 @@
     "Table number %lld" : {
       "comment" : "A table students sit at, by its number."
     },
-    "Take this time out" : {},
-    "Talk with families" : {},
     "Tap a student" : {
       "comment" : "[button] A teacher taps the answer of a student who has no card."
     },
-    "Teachers’ notes" : {},
     "Tell them another way (%lld)" : {
       "comment" : "Families a message couldn't get to, so the school calls or writes on paper."
     },
@@ -437,7 +339,6 @@
     "True" : {
       "comment" : "The answer to a true or false question."
     },
-    "Two wrong answers in a row" : {},
     "Undo" : {},
     "Use their cards" : {
       "comment" : "[button] Takes attendance from the paper cards a class holds up."
@@ -449,26 +350,17 @@
     "What %@ answered couldn’t be saved." : {
       "comment" : "The variable is a class, such as 6A."
     },
-    "What do you need back?" : {},
     "What happened?" : {},
-    "What they know" : {},
-    "Which is right?" : {},
     "Who can read it" : {},
     "Who has answered" : {},
-    "Who needs this?" : {},
     "Whole school" : {
       "comment" : "A message went to every family of the school."
     },
-    "Whose test is this?" : {},
     "Who’s at each table" : {
       "comment" : "Groups of a class in a race."
     },
-    "Who’s missing?" : {},
     "Why…" : {
       "comment" : "Opens the other reasons a student isn't in class."
-    },
-    "Write" : {
-      "comment" : "On the page of messages: writes to families."
     },
     "Write to the families" : {},
     "Write to their family" : {
@@ -479,12 +371,9 @@
     },
     "You" : {},
     "You don’t have a class yet" : {},
-    "Your classes" : {
-      "comment" : "Over the classes someone teaches, when they also see their school's others."
-    },
     "Your message" : {},
     "can pick up" : {
-      "comment" : "After who somebody is to a student, such as “Mother, can pick up”."
+      "comment" : "After who somebody is to a student, such as “Mother · can pick up”."
     },
     "their family told the school" : {
       "comment" : "Said by VoiceOver after a student's name in the attendance list."
@@ -521,19 +410,12 @@
         }
       }
     },
-    "Class setup" : {
-      "comment" : "The page that sets up one class."
-    },
-    "Create a lesson with questions" : {},
     "Give practice" : {},
     "Give work" : {
       "comment" : "[button] A teacher gives a class something to do."
     },
     "Grades" : {
       "comment" : "The marks students got."
-    },
-    "Health alerts" : {
-      "comment" : "Opens what everyone with these students must know, such as an allergy."
     },
     "How students log in" : {},
     "Knows %lld of %lld skills" : {
@@ -547,9 +429,7 @@
         }
       }
     },
-    "Lesson plans" : {},
     "Messages" : {},
-    "Needs a hand" : {},
     "New test" : {
       "comment" : "[button] Starts a test for many classes at once."
     },
@@ -557,10 +437,6 @@
     "Nobody in this family gets messages yet. Ask the office to add an email." : {},
     "Nobody yet" : {
       "comment" : "A subject that has no teacher."
-    },
-    "Plan this class’s first lesson, and its questions show up here." : {},
-    "Planning" : {
-      "comment" : "What a class is going to be taught."
     },
     "Practice with the class" : {
       "comment" : "[button] Asks the whole class questions on a skill some students are missing."
@@ -571,7 +447,599 @@
     },
     "Tests" : {},
     "Work" : {
+      "comment" : "How a student does in what they were given."
+    },
+    "%@, answered" : {
+      "comment" : "A student has answered. The variable is the student."
+    },
+    "%@, change" : {
+      "comment" : "VoiceOver: a day and a time."
+    },
+    "%@: %lld minutes a week" : {
+      "comment" : "In a sheet that sets how many minutes a class practices each week: the students who have another amount, such as “Ana and Ben: 10 minutes a week”.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%1$@: %2$lld minute a week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%1$@: %2$lld minutes a week"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@’s family" : {
+      "comment" : "A student whose family somebody writes to."
+    },
+    "%lld families" : {
+      "comment" : "How many families a message goes to.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld family"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld families"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld families in %@" : {
+      "comment" : "A message went to the families of some students of one class: how many, then the class, such as 7B.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld family in %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld families in %@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld hours" : {
+      "comment" : "How many hours a teacher can meet families in.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld hour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld hours"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld min" : {
+      "comment" : "So many minutes, short."
+    },
+    "%lld minutes a week" : {
+      "comment" : "How long each student practices a language each week.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld minute a week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld minutes a week"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld minutes the week of %@" : {
+      "comment" : "How many minutes a student practiced in an earlier week.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld minute the week of %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld minutes the week of %@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld minutes this week" : {
+      "comment" : "How many minutes a student practiced this week.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld minute this week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld minutes this week"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld need a hand" : {
+      "comment" : "Said by a screen reader: how many students are stuck on something."
+    },
+    "%lld of %lld away" : {
+      "comment" : "Said by a screen reader: how many students are away, of how many in the class.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld away"
+          }
+        }
+      }
+    },
+    "%lld of %lld did their minutes" : {
+      "comment" : "How many students, of how many in the class, did what they were asked this week.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld did their minutes"
+          }
+        }
+      }
+    },
+    "%lld of %lld minutes the week of %@" : {
+      "comment" : "How many minutes a student practiced in an earlier week, of how many were asked.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld minutes the week of %3$@"
+          }
+        }
+      }
+    },
+    "%lld of %lld minutes this week" : {
+      "comment" : "How many minutes a student practiced this week, of how many were asked.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld minutes this week"
+          }
+        }
+      }
+    },
+    "%lld of %lld read" : {
+      "comment" : "How many of a class's paper tests were read, of all of them.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld read"
+          }
+        }
+      }
+    },
+    "%lld pages left to read" : {
+      "comment" : "Pages of a class's paper tests nobody read yet.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld page left to read"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld pages left to read"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld questions" : {
+      "comment" : "[practice-count] The questions of a quick check.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld question"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld questions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "A name" : {
+      "comment" : "The field where a teacher types whose family a message is for."
+    },
+    "A race" : {
+      "comment" : "Tables of a class racing by what they know."
+    },
+    "Add a subject" : {},
+    "Add an adult" : {},
+    "Add students" : {},
+    "All %lld" : {
+      "comment" : "A message goes to every family of one class. The variable is how many students."
+    },
+    "Another amount" : {},
+    "Ask the class" : {
+      "comment" : "[button] A teacher asks questions to a whole class at once."
+    },
+    "Ask the office to add an adult" : {
+      "comment" : "To a teacher, when nobody in a student's family gets messages."
+    },
+    "Ask the office to choose who gets them" : {
+      "comment" : "To a teacher, when a student's adults are on file and none of them gets messages."
+    },
+    "Attendance on another day" : {
+      "comment" : "[button] Opens a class's attendance, to go to a day before today."
+    },
+    "Attendance taken" : {
+      "comment" : "Under a class's time."
+    },
+    "Back" : {
+      "comment" : "[button] Goes back to the page before."
+    },
+    "Both" : {
+      "comment" : "[button] A student marked two answers to one question and meant both."
+    },
+    "By %@" : {
+      "comment" : "When work is due. The variable is a weekday or a date."
+    },
+    "Change the class" : {
+      "comment" : "Opens what a class is set up with."
+    },
+    "Choose who gets them" : {
+      "comment" : "[button] Opens a student's family, where the school says which adults get its messages."
+    },
+    "classPlan" : {
+      "comment" : "[noun] What a class is going to be taught.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Plan"
+          }
+        }
+      }
+    },
+    "Days away" : {
+      "comment" : "The days a student didn't come to school."
+    },
+    "Due %@" : {
+      "comment" : "When work was due, once that day passed. The variable is a date."
+    },
+    "Each family answers only you." : {
+      "comment" : "Under a message to many families, for a teacher used to group chats: no family sees another's answer."
+    },
+    "Everyone" : {},
+    "Find %@ practice" : {
+      "comment" : "[button] Opens the practice there is for a student on one skill."
+    },
+    "Find them practice" : {
+      "comment" : "[button] Opens practice that would help a few students, for their teacher to choose from."
+    },
+    "From %@" : {
+      "comment" : "The day a new number of minutes a week starts."
+    },
+    "Given %@" : {
+      "comment" : "When a class was given some work, such as “Given Tuesday” or “Given Fri, Dec 4”."
+    },
+    "Go on without them" : {
+      "comment" : "[button] Goes on to a test's results with some pages never read."
+    },
+    "Health alerts need the internet" : {
+      "comment" : "On a teacher's attendance with no signal: what everyone must know about a child, such as an allergy, can't be shown."
+    },
+    "Hold the phone over the next test" : {},
+    "How much practice a week?" : {},
+    "How the class answers" : {},
+    "Is %@ here?" : {
+      "comment" : "Asks a teacher whether a student is in class now."
+    },
+    "Its questions show up here" : {},
+    "Its questions show up here once it’s planned" : {},
+    "Its teachers" : {
+      "comment" : "[button] Opens who teaches each subject of a class."
+    },
+    "Make the plan" : {
+      "comment" : "[button] Has a class's plan written, with its lessons."
+    },
+    "Make your first class" : {},
+    "minutes" : {
+      "comment" : "Under a number of minutes, such as 20."
+    },
+    "Minutes a week" : {},
+    "Minutes this week" : {},
+    "New class" : {},
+    "No adult yet" : {
+      "comment" : "Students the school has no parent or other adult for."
+    },
+    "No notes yet" : {
+      "comment" : "Nobody wrote a note about a student yet."
+    },
+    "No tests yet" : {},
+    "No weekly goal" : {},
+    "No work yet" : {
+      "comment" : "A student hasn't answered anything yet, so nobody can say how they do."
+    },
+    "Nobody at home gets messages" : {
+      "comment" : "Nobody in a student's family has a phone or an email the school can use."
+    },
+    "Nobody found" : {
+      "comment" : "A search by a student's or a parent's name."
+    },
+    "Nobody gets messages for %lld students" : {
+      "comment" : "How many of a class's students have no adult who gets messages, before one is sent.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Nobody gets messages for %lld student"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Nobody gets messages for %lld students"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Not yet" : {
+      "comment" : "How many families haven't answered a message."
+    },
+    "Notes" : {
+      "comment" : "What a student's teachers wrote about them."
+    },
+    "Nothing given yet" : {},
+    "Now" : {
+      "comment" : "A class is on at this moment."
+    },
+    "Offer %lld hours" : {
+      "comment" : "[button] A teacher goes on with the hours they can meet families, to send them.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Offer %lld hour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Offer %lld hours"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Open the plan" : {
+      "comment" : "[button] Opens what a class is going to be taught."
+    },
+    "Other hours" : {
+      "comment" : "[button] Shows the hours of a day before the ones a teacher can pick."
+    },
+    "Other questions" : {},
+    "Page %lld" : {
+      "comment" : "Which page of a student's paper test, from 1."
+    },
+    "Papers" : {
+      "comment" : "What's printed about a class."
+    },
+    "Plan a lesson first" : {},
+    "Plan it" : {
+      "comment" : "[button] Plans a class."
+    },
+    "Print papers" : {
+      "comment" : "[button] Opens what a class has to print, such as its report cards."
+    },
+    "Read it again" : {
+      "comment" : "Puts a paper test back in front of the camera."
+    },
+    "Read them" : {
+      "comment" : "[button] Goes back to the camera for the pages still to read."
+    },
+    "Report card" : {
+      "comment" : "A student's grades of a term, on paper."
+    },
+    "See who" : {
+      "comment" : "[button] Opens how many minutes each student did."
+    },
+    "Send to %@" : {
+      "comment" : "[button] A teacher sends the hours they can meet to a class, such as 7B."
+    },
+    "Send to %@’s family" : {
+      "comment" : "[button] Sends a message to one student's family."
+    },
+    "Send to %lld families" : {
+      "comment" : "[button] Sends a message to so many families.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Send to %lld family"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Send to %lld families"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Send to the whole school" : {
+      "comment" : "[button] Sends a message to every family of a school."
+    },
+    "Show everyone the answer" : {},
+    "Skip this one" : {},
+    "Start %@ somewhere else" : {
+      "comment" : "[button] Moves a student to another part of a language course."
+    },
+    "Still learning" : {
+      "comment" : "Over the name of a skill a student doesn't know yet."
+    },
+    "Stop" : {
+      "comment" : "[button] A class stops having minutes to practice each week."
+    },
+    "Stuck on: %@" : {
+      "comment" : "What some students of a class can't do yet. The variable is the skill's name."
+    },
+    "Take out" : {
+      "comment" : "[button] A teacher stops offering a time to meet a family."
+    },
+    "Teach it again" : {},
+    "The others" : {
+      "comment" : "Over a school's classes that somebody doesn't teach, under their own."
+    },
+    "Their work" : {
       "comment" : "[class-work] What a class was given to do."
+    },
+    "They said" : {},
+    "They weren’t on your list for %@" : {
+      "comment" : "Why a teacher is asked about a student: they weren't on the list when attendance was taken."
+    },
+    "This week" : {},
+    "Was %@ here?" : {
+      "comment" : "Asks a teacher whether a student was in class."
+    },
+    "Was on %@" : {
+      "comment" : "When a test was. The variable is a weekday or a date."
+    },
+    "Week of %@" : {
+      "comment" : "Over the minutes of an earlier week. The variable is its first day."
+    },
+    "What do they answer?" : {
+      "comment" : "Over what a message to families asks back, such as yes or no."
+    },
+    "When can you meet families?" : {
+      "comment" : "Asks a teacher which hours they can talk with families in."
+    },
+    "Which families?" : {
+      "comment" : "The first thing a new message to families asks."
+    },
+    "Who’s away?" : {
+      "comment" : "Over a class's faces, as a teacher takes attendance."
+    },
+    "Who’s in %@?" : {
+      "comment" : "Asks a teacher who the students of a class are. The variable is the class."
+    },
+    "Whose families?" : {
+      "comment" : "Over a class's students, to pick whose families get a message."
+    },
+    "Whose is this?" : {},
+    "Working on: %@" : {
+      "comment" : "Under how many minutes a student practiced. The variable is the part of their language course they're at."
+    },
+    "Wrote back" : {
+      "comment" : "Under a family that answered a teacher's message with words."
+    },
+    "You and %@ both took %@’s attendance on %@" : {
+      "comment" : "Why a teacher is asked whether a student was in class: somebody else took attendance too and said something else. The last is a day, such as Thursday.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You and %1$@ both took %2$@’s attendance on %3$@"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
