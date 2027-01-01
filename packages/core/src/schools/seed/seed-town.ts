@@ -12,6 +12,7 @@ import { oweAllTallies, tallyResults } from "../results/tally-results";
 import { FIRST_VERSION, type GivenQuestion } from "../work/assignment-content";
 import { makeVersion } from "../work/make-version";
 import { toJson } from "../work/to-json";
+import { linkToCodes } from "./link-codes";
 import { answerPractice } from "./seed-class-work";
 import {
   type SeededClass,
@@ -30,6 +31,8 @@ const GRADES = ["5", "6", "7"] as const;
 
 const questionsSchema = z.array(
   z.strictObject({
+    /** What the official curriculum calls the skill. */
+    code: z.string(),
     question: z.string(),
     right: z.string(),
     skill: z.string(),
@@ -85,6 +88,8 @@ async function writeSkills(written: readonly Written[]): Promise<void> {
       })),
     )
     .onConflictDoNothing();
+
+  await linkToCodes(written.map(({ code, skill }) => ({ code, skillId: toId("skill", skill) })));
 }
 
 /** A round's own copy of each, which carries the id of the first one that asked it. */

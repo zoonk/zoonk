@@ -1,5 +1,6 @@
 [
   {
+    "code": "EF05MA03",
     "question": "Qual fração fica exatamente no meio entre 0 e 1?",
     "right": "1/2",
     "skill": "Frações na reta numérica",
@@ -7,6 +8,7 @@
     "wrong": ["1/4", "2/3"]
   },
   {
+    "code": "EF05MA03",
     "question": "Na reta, onde fica 3/4?",
     "right": "Entre 1/2 e 1",
     "skill": "Frações na reta numérica",
@@ -14,6 +16,7 @@
     "wrong": ["Entre 0 e 1/2", "Depois de 1"]
   },
   {
+    "code": "EF05MA03",
     "question": "Qual destas frações é maior que 1?",
     "right": "5/4",
     "skill": "Frações na reta numérica",
@@ -21,6 +24,7 @@
     "wrong": ["4/5", "3/8"]
   },
   {
+    "code": "EF05MA06",
     "question": "Quanto é 25% de 80?",
     "right": "20",
     "skill": "Porcentagens",
@@ -28,6 +32,7 @@
     "wrong": ["25", "40"]
   },
   {
+    "code": "EF05MA06",
     "question": "Uma camisa de R$ 60 está com 10% de desconto. Quanto ela custa?",
     "right": "R$ 54",
     "skill": "Porcentagens",
@@ -35,6 +40,7 @@
     "wrong": ["R$ 50", "R$ 59"]
   },
   {
+    "code": "EF05MA06",
     "question": "Numa turma de 30 alunos, 15 vão de ônibus. Que porcentagem é essa?",
     "right": "50%",
     "skill": "Porcentagens",
@@ -42,6 +48,7 @@
     "wrong": ["15%", "30%"]
   },
   {
+    "code": "EF05MA19",
     "question": "Qual é a área de um retângulo de 6 cm por 4 cm?",
     "right": "24 cm²",
     "skill": "Área de figuras",
@@ -49,6 +56,7 @@
     "wrong": ["10 cm²", "20 cm²"]
   },
   {
+    "code": "EF05MA19",
     "question": "Um quadrado tem 9 cm² de área. Quanto mede cada lado?",
     "right": "3 cm",
     "skill": "Área de figuras",
@@ -56,6 +64,7 @@
     "wrong": ["4,5 cm", "9 cm"]
   },
   {
+    "code": "EF05MA19",
     "question": "Qual figura tem a maior área?",
     "right": "Um quadrado de lado 5 cm",
     "skill": "Área de figuras",
@@ -63,6 +72,7 @@
     "wrong": ["Um retângulo de 8 cm por 3 cm", "Um retângulo de 11 cm por 2 cm"]
   },
   {
+    "code": "EF35LP03",
     "question": "“A biblioteca fecha mais cedo na sexta, então devolva o livro até quinta.” Qual é o assunto do aviso?",
     "right": "O prazo para devolver livros",
     "skill": "Ideia principal de um texto",
@@ -70,6 +80,7 @@
     "wrong": ["Os livros mais lidos", "A reforma da biblioteca"]
   },
   {
+    "code": "EF35LP03",
     "question": "“Choveu a noite toda, e o jogo de domingo foi para o ginásio.” O que o texto conta?",
     "right": "Por que o jogo mudou de lugar",
     "skill": "Ideia principal de um texto",
@@ -77,6 +88,7 @@
     "wrong": ["Quem ganhou o jogo", "Como é o ginásio"]
   },
   {
+    "code": "EF35LP03",
     "question": "“As abelhas levam o pólen de uma flor a outra, e assim nascem os frutos.” Qual título combina com o texto?",
     "right": "Como as abelhas ajudam as plantas",
     "skill": "Ideia principal de um texto",
@@ -84,6 +96,7 @@
     "wrong": ["Cuidado com as picadas", "As cores das flores"]
   },
   {
+    "code": "EF05LP04",
     "question": "Qual frase está pontuada corretamente?",
     "right": "Ana, você viu meu caderno?",
     "skill": "Pontuação",
@@ -91,6 +104,7 @@
     "wrong": ["Ana você, viu meu caderno?", "Ana você viu, meu caderno."]
   },
   {
+    "code": "EF05LP04",
     "question": "Que sinal termina a frase “Que susto eu levei”?",
     "right": "Ponto de exclamação",
     "skill": "Pontuação",
@@ -98,6 +112,7 @@
     "wrong": ["Vírgula", "Dois-pontos"]
   },
   {
+    "code": "EF05LP04",
     "question": "Onde vai a vírgula em “Comprei arroz feijão e tomate”?",
     "right": "Depois de “arroz”",
     "skill": "Pontuação",
@@ -105,6 +120,7 @@
     "wrong": ["Depois de “Comprei”", "Depois de “feijão”"]
   },
   {
+    "code": "EF05LP08",
     "question": "Qual palavra é da família de “pedra”?",
     "right": "pedreira",
     "skill": "Famílias de palavras",
@@ -112,6 +128,7 @@
     "wrong": ["pedal", "pedido"]
   },
   {
+    "code": "EF05LP08",
     "question": "“Florista” e “floricultura” vêm de qual palavra?",
     "right": "flor",
     "skill": "Famílias de palavras",
@@ -119,6 +136,7 @@
     "wrong": ["floresta", "folha"]
   },
   {
+    "code": "EF05LP08",
     "question": "Qual palavra não é da família de “mar”?",
     "right": "martelo",
     "skill": "Famílias de palavras",
@@ -126,6 +144,7 @@
     "wrong": ["marinheiro", "maré"]
   },
   {
+    "code": "EF05CI02",
     "question": "O que acontece com a água da poça num dia de sol?",
     "right": "Ela evapora",
     "skill": "Ciclo da água",
@@ -133,6 +152,7 @@
     "wrong": ["Ela congela", "Ela desaparece para sempre"]
   },
   {
+    "code": "EF05CI02",
     "question": "Do que são feitas as nuvens?",
     "right": "De gotinhas de água",
     "skill": "Ciclo da água",
@@ -140,6 +160,7 @@
     "wrong": ["De fumaça", "De algodão"]
   },
   {
+    "code": "EF05CI02",
     "question": "Por que o copo gelado fica molhado por fora?",
     "right": "O vapor do ar vira água no vidro frio",
     "skill": "Ciclo da água",
@@ -147,6 +168,7 @@
     "wrong": ["A água atravessa o vidro", "O gelo derrete para fora"]
   },
   {
+    "code": "EF04CI04",
     "question": "O capim, o gafanhoto e o sapo formam uma cadeia. Quem é o produtor?",
     "right": "O capim",
     "skill": "Cadeias alimentares",
@@ -154,6 +176,7 @@
     "wrong": ["O gafanhoto", "O sapo"]
   },
   {
+    "code": "EF04CI04",
     "question": "Se sumirem os sapos, o que deve acontecer primeiro com os gafanhotos?",
     "right": "Vão aumentar",
     "skill": "Cadeias alimentares",
@@ -161,6 +184,7 @@
     "wrong": ["Vão sumir também", "Nada vai mudar"]
   },
   {
+    "code": "EF04CI04",
     "question": "De onde as plantas tiram a energia para crescer?",
     "right": "Da luz do sol",
     "skill": "Cadeias alimentares",
@@ -168,6 +192,7 @@
     "wrong": ["Dos insetos", "Do vento"]
   },
   {
+    "code": "EF04CI03",
     "question": "Qual destes é um gás à temperatura ambiente?",
     "right": "O oxigênio",
     "skill": "Estados da matéria",
@@ -175,6 +200,7 @@
     "wrong": ["O óleo de cozinha", "O sal"]
   },
   {
+    "code": "EF04CI03",
     "question": "Como se chama a passagem do gelo para água líquida?",
     "right": "Fusão",
     "skill": "Estados da matéria",
@@ -182,6 +208,7 @@
     "wrong": ["Condensação", "Evaporação"]
   },
   {
+    "code": "EF04CI03",
     "question": "O que muda quando a água vira gelo?",
     "right": "O estado, e ela continua sendo água",
     "skill": "Estados da matéria",
