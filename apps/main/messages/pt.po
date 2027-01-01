@@ -919,6 +919,7 @@ msgstr "{left, number} de {total, number} restantes"
 #: src/app/[lang]/(app)/(settings)/subscription/free-allowance.tsx
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/app/[lang]/(courses)/crawler/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/route.ts
 msgctxt "iqLF8D"
 msgid "Lessons"
 msgstr "Aulas"
@@ -1420,11 +1421,14 @@ msgstr "Começar uma aula"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/library-lesson-page.tsx
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
+#: src/app/[lang]/(courses)/crawler/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/route.ts
+#: src/app/[lang]/(courses)/crawler/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/route.ts
 msgctxt "tL5vvE"
 msgid "What you’ll learn"
 msgstr "O que você vai aprender"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/library-lesson-page.tsx
+#: src/app/[lang]/(courses)/crawler/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/route.ts
 msgctxt "DybWe7"
 msgid "Lessons in {chapter}"
 msgstr "Aulas de {chapter}"
@@ -1458,6 +1462,11 @@ msgctxt "e4TQpo"
 msgid "{minutes, plural, one {# minute. No account needed.} other {# minutes. No account needed.}}"
 msgstr "{minutes, plural, one {# minuto. Não precisa de conta.} other {# minutos. Não precisa de conta.}}"
 
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-metadata.ts
+msgctxt "DcXGUl"
+msgid "{chapter}: {course} course"
+msgstr "{chapter}: curso de {course}"
+
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 msgctxt "marketing.F07KQT"
 msgid "{minutes, plural, one {After this minute} other {After these # minutes}}"
@@ -1488,11 +1497,6 @@ msgstr "As aulas deste capítulo são preparadas quando você começa."
 msgctxt "marketing.Ws0AiC"
 msgid "Lessons in <em>this chapter.</em>"
 msgstr "Aulas <em>deste capítulo.</em>"
-
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/page.tsx
-msgctxt "DcXGUl"
-msgid "{chapter}: {course} course"
-msgstr "{chapter}: curso de {course}"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/edition-notice.tsx
 msgctxt "mHs85k"
@@ -2371,6 +2375,12 @@ msgctxt "ILuHAq"
 msgid "A study plan"
 msgstr "Um plano de estudos"
 
+#. Over the title of a study plan someone else shared with the reader.
+#: src/app/[lang]/plan-link/[planId]/page.tsx
+msgctxt "cEWf-F"
+msgid "Shared plan"
+msgstr "Plano compartilhado"
+
 #. Heading over the list of a shared study plan's parts. “it” is the plan.
 #: src/app/[lang]/plan-link/[planId]/page.tsx
 msgctxt "fzONfN"
@@ -2381,12 +2391,6 @@ msgstr "O que tem no plano"
 msgctxt "3F537J"
 msgid "You get your own plan for the same goal. It starts from what you already know."
 msgstr "Você recebe seu próprio plano para o mesmo objetivo. Ele parte do que você já sabe."
-
-#. Over the title of a study plan someone else shared with the reader.
-#: src/app/[lang]/plan-link/[planId]/page.tsx
-msgctxt "cEWf-F"
-msgid "Shared plan"
-msgstr "Plano compartilhado"
 
 #: src/app/[lang]/plan-link/[planId]/page.tsx
 msgctxt "B86AAq"

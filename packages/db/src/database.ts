@@ -1,12 +1,11 @@
 import { databaseUrl } from "#database-url";
 import { drizzle } from "drizzle-orm/node-postgres";
-import { type Pool } from "pg";
 import { keepAwakeUntilIdle } from "./keep-awake";
 import { createDatabasePool } from "./pool";
 import { relations } from "./tables/relations";
 import { type Database, withTimeLimit } from "./transaction";
 
-type Client = { db: Database; pool: Pool };
+type Client = { db: Database; pool: ReturnType<typeof createDatabasePool> };
 
 function createClient(): Client {
   const pool = createDatabasePool(databaseUrl());
@@ -24,6 +23,11 @@ globalThis.zoonkDatabase ??= createClient();
 const { pool } = globalThis.zoonkDatabase;
 
 export const { db } = globalThis.zoonkDatabase;
+
+/** Call it once a request turns out to be someone signed in: their next one finds a connection open. */
+export function keepDatabaseWarm(): void {
+  pool.keepWarm();
+}
 
 /** For a script or a test file that is done, so its process can end. */
 export async function closeDatabase(): Promise<void> {

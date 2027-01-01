@@ -11,7 +11,7 @@
 @import "@zoonk/ui/styles/globals.css";
 @import "@zoonk/player/questions/streamdown.css";
 
-/* A course page in another app language streams in a block a script reveals (`(courses)/copy`), so without scripts it shows in place of its skeleton. Preflight's `!important` on `[hidden]` is in this layer, and between important rules an earlier layer beats the classes' later ones. */
+/* A chapter, a lesson and a course page in another app language stream in a block a script reveals, so without scripts it shows in place of its skeleton. Preflight's `!important` on `[hidden]` is in this layer, and between important rules an earlier layer beats the classes' later ones. */
 @layer base {
   @media (scripting: none) {
     [hidden]:has([data-slot="public-page"]) {

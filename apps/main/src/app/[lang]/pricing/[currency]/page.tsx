@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return CURRENCIES.includes(currency) ? getPricingPageMetadata() : getNotFoundMetadata();
 }
 
-/** What the proxy serves at `/pricing` to a visitor billed in another currency than the default. */
+/** What `page-routes.ts` serves at `/pricing` to a visitor billed in another currency than the default. */
 export default async function PricingInCurrency({ params }: Props) {
   const { currency } = await params;
 

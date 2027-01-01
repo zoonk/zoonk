@@ -1,5 +1,5 @@
 import { NotFoundScreen } from "@/components/not-found-screen";
-import { getRequestLocale } from "@zoonk/learner-web/i18n/locale";
+import { getProxyLocale } from "@zoonk/learner-web/i18n/locale";
 import { routing } from "@zoonk/learner-web/i18n/routing";
 import { FONT_VARIABLES } from "@zoonk/ui/fonts";
 import { type Metadata } from "next";
@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function LocalizedNotFound() {
   await connection();
-  const locale = await getRequestLocale();
+  const locale = await getProxyLocale();
 
   return (
     <NextIntlClientProvider messages={{}}>

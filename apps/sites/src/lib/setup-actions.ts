@@ -4,7 +4,7 @@ import { goLive } from "@zoonk/core/brands/pages/go-live";
 import { DASHBOARD_PATHS } from "@zoonk/core/brands/sites/dashboard-paths";
 import { getRequestTeamSite } from "@zoonk/core/brands/sites/get-site";
 import { siteUrl } from "@zoonk/core/brands/sites/site-url";
-import { getRequestLocale } from "@zoonk/learner-web/i18n/locale";
+import { getProxyLocale } from "@zoonk/learner-web/i18n/locale";
 import { getLoginPath } from "@zoonk/learner-web/lib/auth/login-href";
 import { leaveFromAction } from "@zoonk/learner-web/lib/leave-from-action";
 import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
@@ -38,7 +38,7 @@ export async function goLiveAction(address: Unchecked<string>) {
 
   return leaveFromAction(
     siteUrl({
-      path: isMoved ? getLoginPath({ locale: await getRequestLocale(), next: path }) : path,
+      path: isMoved ? getLoginPath({ locale: await getProxyLocale(), next: path }) : path,
       slug: result.slug,
     }),
   );

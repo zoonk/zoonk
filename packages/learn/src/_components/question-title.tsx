@@ -1,8 +1,6 @@
 import { cn } from "@zoonk/ui/lib/utils";
-import { questionFillsPage, questionHasSupport } from "../_utils/fills-page";
 import { QUESTION_FOCUS_CLASS } from "../questions/focus-question";
-import { ItemStem, ItemSupport } from "../questions/item-text";
-import { QuestionPages } from "./question-pages";
+import { ItemStem } from "../questions/item-text";
 
 const QUESTION_TITLE_CLASS =
   "text-foreground text-xl leading-[1.35] font-semibold tracking-[-0.02em]";
@@ -53,61 +51,5 @@ export function QuestionTitle({
     <Tag className={titleClass} data-slot="question-title" {...props}>
       {children}
     </Tag>
-  );
-}
-
-export function QuestionLead({
-  children,
-  graded = false,
-  media,
-  question,
-  title,
-  withTitle = true,
-}: {
-  children: React.ReactNode;
-  graded?: boolean;
-  media?: React.ReactNode;
-  question: Pick<React.ComponentProps<typeof ItemSupport>, "context" | "image" | "visual"> & {
-    entry?: { locale?: string } | null;
-    itemId: string;
-    question: string;
-    set?: { listening?: unknown; text?: string | null } | null;
-  };
-  title?: QuestionTitleProps;
-  withTitle?: boolean;
-}) {
-  const locale = question.entry?.locale;
-
-  const hasSupport = questionHasSupport(question);
-
-  return (
-    <QuestionPages
-      fillsPage={questionFillsPage(question)}
-      question={
-        withTitle && (
-          <>
-            {!hasSupport && media}
-            <QuestionTitle {...title} locale={locale} muted={graded} text={question.question} />
-          </>
-        )
-      }
-      readingKey={question.itemId}
-      support={
-        hasSupport && (
-          <>
-            {media}
-            <ItemSupport
-              context={question.context}
-              image={question.image}
-              locale={locale}
-              visual={question.visual}
-            />
-          </>
-        )
-      }
-    >
-      {!hasSupport && !withTitle && media}
-      {children}
-    </QuestionPages>
   );
 }

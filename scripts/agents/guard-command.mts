@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { billedReason } from "./billed-commands.mts";
 import { OWNERS_CLICK, decidesDeployment } from "./deployment-approval.mts";
 import { type Shell, draftProblem } from "./public-draft.mts";
 import { publicTextProblem } from "./public-text.mts";
@@ -63,6 +64,7 @@ export function blockedReason(command: string): string | null {
     (stagesEverything(code) ? SWEEPS : null) ??
     (hidesFailedCheck(code) ? SWALLOWED : null) ??
     (killsByName(code) ? BY_NAME : null) ??
+    billedReason({ code }) ??
     (decidesDeployment(command) ? OWNERS_CLICK : null)
   );
 }
@@ -150,6 +152,7 @@ if (import.meta.main) {
 
   const reason =
     blockedReason(input.command) ??
+    billedReason({ code: "", tool: input.tool }) ??
     publicTextProblem(input.draft) ??
     draftProblem(input) ??
     issueReason(input, () => holdsTaskCommits(input.cwd));
