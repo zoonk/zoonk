@@ -4,7 +4,10 @@ import { type ExamRoles, findExamRoles } from "@zoonk/ai/tasks/research/find-exa
 import { loadSourceDocuments } from "../sources/load-source-documents";
 import { type ResearchAnalytics } from "../sources/research-analytics";
 
-/** Internal workflow bridge. The roles a notice has for the exam, and which of them is the one asked for. */
+/**
+ * Internal workflow bridge. The roles a notice has for the exam, and which of them is the one asked
+ * for. `sourceHash` is the version of the notice they were read from.
+ */
 export async function readNoticeRoles({
   analytics,
   background,
@@ -19,7 +22,7 @@ export async function readNoticeRoles({
   exam: string;
   role: string;
   sourceIds: string[];
-}): Promise<ExamRoles> {
+}): Promise<ExamRoles & { sourceHash: string | null }> {
   const documents = await loadSourceDocuments(sourceIds, { preferText: true });
 
   const { data } = await findExamRoles({
@@ -32,5 +35,5 @@ export async function readNoticeRoles({
     serviceTier: chooseServiceTier({ wait: background ? "soon" : "learner" }),
   });
 
-  return data;
+  return { ...data, sourceHash: documents[0]?.contentHash ?? null };
 }

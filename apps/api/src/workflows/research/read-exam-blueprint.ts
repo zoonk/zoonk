@@ -116,13 +116,9 @@ async function extractBlueprintWithCorrections(input: Parameters<typeof extractB
 }
 
 /** Refusing a notice leaves its learners without their exam, so a second model has to agree. */
-async function isRoleInNotice(input: Parameters<typeof readNoticeRolesStep>[0]): Promise<boolean> {
+async function findRoleInNotice(input: Parameters<typeof readNoticeRolesStep>[0]) {
   const first = await readNoticeRolesStep(input);
-
-  return (
-    first.asked.length > 0 ||
-    (await readNoticeRolesStep({ ...input, confirm: true })).asked.length > 0
-  );
+  return first.asked.length > 0 ? first : readNoticeRolesStep({ ...input, confirm: true });
 }
 
 /**
@@ -134,27 +130,26 @@ async function readNoticeForRole({
   identity,
   input,
   notDownloaded,
-  noticeId,
 }: {
   identity: ExamIdentity;
   input: Parameters<typeof extractBlueprint>[0];
   notDownloaded: readonly string[];
-  noticeId: string;
 }) {
   const { analytics, background, sourceIds } = input;
   const { name: exam, ownerId, role } = identity;
 
-  if (
-    !role ||
-    ownerId ||
-    (await isRoleInNotice({ analytics, background, exam, role, sourceIds }))
-  ) {
+  const found =
+    role && !ownerId
+      ? await findRoleInNotice({ analytics, background, exam, role, sourceIds })
+      : null;
+
+  if (!found || found.asked.length > 0) {
     return extractBlueprintWithCorrections(input);
   }
 
   // A part that couldn't be downloaded may have the role, so the next check looks again.
-  if (notDownloaded.length === 0) {
-    await setAsideNoticeStep({ identity, sourceId: noticeId });
+  if (found.sourceHash && notDownloaded.length === 0) {
+    await setAsideNoticeStep({ identity, sourceHash: found.sourceHash });
   }
 
   return null;
@@ -213,7 +208,6 @@ export async function readExamBlueprint({
     identity,
     input: { ...read, ...earlier },
     notDownloaded,
-    noticeId,
   }).catch(async (error: unknown) => {
     if (background) {
       throw error;

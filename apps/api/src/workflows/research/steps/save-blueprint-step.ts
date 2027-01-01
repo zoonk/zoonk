@@ -5,7 +5,7 @@ import {
 } from "@zoonk/core/library/exams/blueprint-contract";
 import { type ExamIdentity } from "@zoonk/core/library/exams/exam-identity";
 import { type BlueprintReading } from "@zoonk/core/library/exams/extract-blueprint";
-import { setAsideNotice, setAsideNoticeReading } from "@zoonk/core/library/exams/notice-reading";
+import { setAsideNoticeReading } from "@zoonk/core/library/exams/notice-reading";
 import {
   type BlueprintNotice,
   saveExamBlueprint,
@@ -125,9 +125,14 @@ export async function setAsideReadingStep({
   });
 }
 
-export async function setAsideNoticeStep(
-  input: Parameters<typeof setAsideNotice>[0],
-): Promise<void> {
+/** A notice without the exam's role is set aside as such a reading is, with no problems to fix. */
+export async function setAsideNoticeStep({
+  identity,
+  sourceHash,
+}: {
+  identity: ExamIdentity;
+  sourceHash: string;
+}): Promise<void> {
   "use step";
-  await setAsideNotice(input);
+  await setAsideNoticeReading({ identity, problems: [], sourceHash });
 }

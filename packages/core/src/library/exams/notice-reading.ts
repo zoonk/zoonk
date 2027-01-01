@@ -86,21 +86,3 @@ export async function setAsideNoticeReading({
 
   return blueprint.id;
 }
-
-/** A notice without the exam's role is set aside as such a reading is, with no problems to fix. */
-export async function setAsideNotice({
-  identity,
-  sourceId,
-}: {
-  identity: ExamIdentity;
-  sourceId: string;
-}): Promise<void> {
-  const notice = await db.query.sources.findFirst({
-    columns: { contentHash: true },
-    where: { id: sourceId },
-  });
-
-  if (notice) {
-    await setAsideNoticeReading({ identity, problems: [], sourceHash: notice.contentHash });
-  }
-}
