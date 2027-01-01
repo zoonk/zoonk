@@ -19247,7 +19247,7 @@ msgstr "Non contiene nomi. È per l’ufficio istruzione del comune."
 #: src/lib/workbook/report-words.ts
 msgctxt "S_W-nm"
 msgid "{done, number} of {of, number} students took part: they finished or handed in at least one activity."
-msgstr "Hanno partecipato {done, number} studenti su {of, number}: hanno completato o consegnato almeno un’attività."
+msgstr "Partecipazione: {done, number} studenti su {of, number}. Conta chi ha completato o consegnato almeno un’attività."
 
 #. Questions a teacher asks a whole class at once.
 #: src/lib/workbook/report-words.ts
