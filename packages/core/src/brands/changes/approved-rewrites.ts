@@ -4,6 +4,7 @@ import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { type StoredChange, contentFixChangesSchema } from "../../content-fixes/contract";
 import { markReadingPlansChanged } from "../../learner/_utils/mark-learner-changed";
+import { getLessonOutlineCacheTags } from "../../library/chapters/chapter-cache-tags";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { type ReleaseComparisonResult } from "../../library/products/release-comparison";
 
@@ -174,7 +175,10 @@ export async function openLessonRewrite({
   });
 
   if (earlier) {
-    revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
+    revalidateCourseContent([
+      getLibraryLessonCacheTag(lessonId),
+      ...(await getLessonOutlineCacheTags(lessonId)),
+    ]);
   }
 
   return earlier;
@@ -226,7 +230,10 @@ export async function restoreEarlierLesson({
   });
 
   if (restored) {
-    revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
+    revalidateCourseContent([
+      getLibraryLessonCacheTag(lessonId),
+      ...(await getLessonOutlineCacheTags(lessonId)),
+    ]);
   }
 
   return restored;
