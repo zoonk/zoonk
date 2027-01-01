@@ -36,6 +36,7 @@ import { Suspense } from "react";
 import { isStartBlocked } from "../components/course-start/course-start-remedy";
 import { type CourseStartFailure } from "../components/course-start/use-course-start";
 import { LoginBarLink } from "../components/login-bar-link";
+import { getCourseHref } from "../data/courses/course-href";
 import { redirect } from "../i18n/navigation";
 import { type RouteProps } from "../i18n/route-props";
 import { getGoalLimit } from "../lib/goals/goal-limit-reason";
@@ -160,15 +161,31 @@ async function loadCourseStart(courseId: string, language: string) {
   return { course, existing, hasSession: Boolean(session), limit, start };
 }
 
+/** Where ✕ leads when no page of ours is behind. Only a published, public course has its own page. */
+function getLeaveHref({
+  isPublished,
+  organization,
+  slug,
+  visibility,
+}: Pick<
+  NonNullable<Awaited<ReturnType<typeof getLibraryCourseSummary>>>,
+  "isPublished" | "organization" | "slug" | "visibility"
+>) {
+  return organization && isPublished && visibility === "public"
+    ? getCourseHref({ brandSlug: organization.slug, courseSlug: slug })
+    : "/courses";
+}
+
 type CourseStartViewProps = {
+  backHref: string;
   hasSession: boolean;
   screen: React.ComponentProps<typeof CourseStartScreen>;
 };
 
-function CourseStartView({ hasSession, screen }: CourseStartViewProps) {
+function CourseStartView({ backHref, hasSession, screen }: CourseStartViewProps) {
   return (
     <OnboardingPage
-      backHref="/courses"
+      backHref={backHref}
       barEnd={hasSession ? null : <LoginBarLink className="lg:hidden" edge="end" />}
     >
       <CourseStartScreen {...screen} />
@@ -259,11 +276,12 @@ async function CourseStartContent({ params, searchParams }: Props) {
     ),
   };
 
-  const cached = <CourseStartView hasSession={hasSession} screen={screen} />;
+  const view = { backHref: getLeaveHref(course), hasSession, screen };
+  const cached = <CourseStartView {...view} />;
 
   return isStartBlocked(screen.initialFailure) ? (
     <Suspense fallback={cached}>
-      <FreshCourseStart hasSession={hasSession} locale={lang} screen={screen} />
+      <FreshCourseStart {...view} locale={lang} />
     </Suspense>
   ) : (
     cached
