@@ -28,6 +28,7 @@ import { loadGoalNext } from "./_utils/goal-agenda";
 import { owePreparation } from "./_utils/owe-preparation";
 import { type PathFacts, loadPathFacts } from "./_utils/path-facts";
 import { loadSavedFacts } from "./_utils/save-path";
+import { skipKnownTopic } from "./_utils/skip-known-topic";
 import { type SkipOffer, toSkipOffer } from "./_utils/skip-offer";
 import { type StopTarget, findStopTarget } from "./_utils/stop-target";
 import { changedStop, writeStop } from "./_utils/write-stop";
@@ -257,12 +258,26 @@ function toSkipStory({
   return story.beats.length > 0 ? story : null;
 }
 
+async function answerTopicSkip({
+  goal,
+  input,
+  skipped,
+}: Pick<Skip, "goal" | "input"> & { skipped: boolean }): Promise<SkipStopResult> {
+  if (!skipped) {
+    return changedStop(input);
+  }
+
+  revalidateCacheTags([getGoalsCacheTag(goal.userId), getLearnerModelCacheTag(goal.userId)]);
+  const next = await loadGoalNext({ goal, now: new Date(), timeZone: input.timeZone });
+  return next ? { next, status: "skipped", story: null } : { status: "notFound" };
+}
+
 async function skipOwnedStop({
   goal: saved,
   input,
 }: Pick<Skip, "goal" | "input">): Promise<SkipStopResult> {
   const now = new Date();
-  const { stopKey, timeZone } = input;
+  const { scope, stopKey, timeZone } = input;
   const goal = await studyGoalAt({ goal: saved, now, timeZone });
   const facts = await loadSavedFacts({ goal, now, timeZone });
 
@@ -271,6 +286,11 @@ async function skipOwnedStop({
   }
 
   const target = findStopTarget({ facts, stopKey });
+
+  if (scope === "topic") {
+    const skipped = await skipKnownTopic({ facts, goal, now, target, timeZone });
+    return answerTopicSkip({ goal, input, skipped });
+  }
 
   const skip: Skip = {
     goal,
@@ -314,6 +334,7 @@ async function skipOwnedStop({
  * Skips a stop of the signed-in learner's goal. Nothing brings it back by itself: a lesson waits
  * among what the plan shows as skipped, a closing stop stays free to play from the plan, and a long
  * task or a lesson that came back is gone, and the day's Review or mistakes are gone for the day.
+ * With `scope: "topic"`, what's left on a topic they've shown they know counts as known instead.
  */
 export async function skipStop(input: SkipStopInput): Promise<SkipStopResult> {
   const owned = await findOwnedGoal(input.goalId);

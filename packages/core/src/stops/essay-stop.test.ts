@@ -1,4 +1,6 @@
+import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { attemptFixture } from "@zoonk/testing/fixtures/learner";
 import {
   studySessionBlockFixture,
   studySessionFixture,
@@ -36,11 +38,14 @@ const written = {
   tasks: [{ count: 1, description: "Explain a cause", key: "short", lines: 20, points: 70 }],
 };
 
-/**
- * An exam goal 18 lessons in, whose all-topic test came after the fifteenth: the place where a
- * weekly essay is due.
- */
-async function essayGoalFixture({ writes }: { writes: boolean }) {
+const IN_THREE_WEEKS = new Date(PATH_TODAY.getTime() + 21 * MS_PER_DAY);
+const IN_THREE_MONTHS = new Date(PATH_TODAY.getTime() + 90 * MS_PER_DAY);
+
+/** An exam goal 18 lessons in, whose all-topic test came yesterday. */
+async function essayGoalFixture({
+  targetDate = IN_THREE_WEEKS,
+  writes = true,
+}: { targetDate?: Date | null; writes?: boolean } = {}) {
   freezeClock(PATH_NOW);
 
   const sections = writes ? [objective, written] : [objective];
@@ -52,19 +57,20 @@ async function essayGoalFixture({ writes }: { writes: boolean }) {
   });
 
   const fixture = await pathGoalFixture({
-    chapters: [1, 2, 3].map((part) => ({ lessons: 9, title: `Algebra ${part}` })),
-    goal: { examBlueprintId: blueprint.id, kind: "exam" },
+    chapters: [1, 2, 3].map((part) => ({ lessons: 8, title: `Algebra ${part}` })),
+    goal: { examBlueprintId: blueprint.id, kind: "exam", targetDate },
   });
 
-  const { goal, items, lessons } = fixture;
-  const next = pick(lessons, STUDIED);
+  const { goal, items } = fixture;
 
-  const studied = items.slice(
-    0,
-    items.findIndex((item) => item.lessonId === next.id),
+  const next = pick(
+    items.filter(({ kind }) => kind === "lesson"),
+    STUDIED,
   );
 
-  await settleItems({ ids: studied.map(({ id }) => id) });
+  await settleItems({
+    ids: items.filter((item) => item.position < next.position).map(({ id }) => id),
+  });
 
   const session = await studySessionFixture({
     goalId: goal.id,
@@ -80,12 +86,12 @@ async function essayGoalFixture({ writes }: { writes: boolean }) {
     status: "completed",
   });
 
-  return { ...fixture, nextLessonKey: `lesson:${next.id}` };
+  return { ...fixture, nextLessonKey: `lesson:${next.lessonId}` };
 }
 
 describe("an essay between two blocks", () => {
   it("never comes up once the learner skipped all the writing", async () => {
-    const { goal, nextLessonKey } = await essayGoalFixture({ writes: true });
+    const { goal, nextLessonKey } = await essayGoalFixture();
 
     await db
       .update(tables.plans)
@@ -95,14 +101,20 @@ describe("an essay between two blocks", () => {
     await expect(readNext(goal.id)).resolves.toMatchObject({ nextKey: nextLessonKey });
   });
 
-  it("shows the written task's length before Start, asks for its prompt, then starts that task", async () => {
-    const { goal, user } = await essayGoalFixture({ writes: true });
+  it("shows the written test's name and length before Start, asks for its prompt, then starts that task", async () => {
+    const { goal, user } = await essayGoalFixture();
     const next = await readNext(goal.id);
 
     expect(next).toMatchObject({ block: { kind: "longTask" }, nextKey: ESSAY_KEY });
 
     expect(next.block.stops).toMatchObject([
-      { canSkip: true, key: ESSAY_KEY, kind: "essay", minutes: written.minutes },
+      {
+        canSkip: true,
+        key: ESSAY_KEY,
+        kind: "essay",
+        minutes: written.minutes,
+        title: written.name,
+      },
     ]);
 
     const input = { count: 1, goalId: goal.id, taskKey: "short", userId: user.id };
@@ -128,7 +140,7 @@ describe("an essay between two blocks", () => {
     const blockId = opening.kind === "essay" ? opening.blockId : "";
     const block = foundRow(await db.query.studySessionBlocks.findFirst({ where: { id: blockId } }));
 
-    expect(stop).toMatchObject({ kind: "essay", status: "active" });
+    expect(stop).toMatchObject({ kind: "essay", status: "active", title: written.name });
 
     expect(block).toMatchObject({
       estimatedMinutes: written.minutes,
@@ -140,7 +152,7 @@ describe("an essay between two blocks", () => {
   });
 
   it("starts on a second try whose prompt still isn't written, so its own screen asks for it", async () => {
-    const { goal } = await essayGoalFixture({ writes: true });
+    const { goal } = await essayGoalFixture();
 
     await expect(
       startStop({ afterWriting: true, goalId: goal.id, stopKey: ESSAY_KEY, timeZone: PATH_ZONE }),
@@ -148,7 +160,7 @@ describe("an essay between two blocks", () => {
   });
 
   it("is passed for good by a skip, which goes on to the next lessons", async () => {
-    const { goal, nextLessonKey } = await essayGoalFixture({ writes: true });
+    const { goal, nextLessonKey } = await essayGoalFixture();
 
     await expect(skippedStop({ goalId: goal.id, stopKey: ESSAY_KEY })).resolves.toMatchObject({
       next: { block: { kind: "lessons" }, nextKey: nextLessonKey },
@@ -157,8 +169,26 @@ describe("an essay between two blocks", () => {
     await expect(readNext(goal.id)).resolves.toMatchObject({ nextKey: nextLessonKey });
   });
 
-  it("never comes for an exam that asks no written answer", async () => {
-    const { goal, nextLessonKey } = await essayGoalFixture({ writes: false });
+  it("comes a week after the last answer they handed in, whatever they only opened since", async () => {
+    const { goal, nextLessonKey, user } = await essayGoalFixture();
+
+    await db
+      .insert(tables.writingAdmissions)
+      .values({ extra: false, id: randomUUID(), localDate: PATH_TODAY, userId: user.id });
+
+    await expect(readNext(goal.id)).resolves.toMatchObject({ nextKey: ESSAY_KEY });
+
+    await attemptFixture({ answer: { writing: {} }, answeredAt: PATH_NOW, userId: user.id });
+
+    await expect(readNext(goal.id)).resolves.toMatchObject({ nextKey: nextLessonKey });
+  });
+
+  it.each([
+    ["asks no written answer", { writes: false }],
+    ["is three months away", { targetDate: IN_THREE_MONTHS }],
+    ["has no date", { targetDate: null }],
+  ])("never comes while the exam %s", async (_, exam) => {
+    const { goal, nextLessonKey } = await essayGoalFixture(exam);
 
     await expect(readNext(goal.id)).resolves.toMatchObject({ nextKey: nextLessonKey });
   });

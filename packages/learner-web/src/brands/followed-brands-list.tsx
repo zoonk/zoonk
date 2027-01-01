@@ -2,7 +2,7 @@
 
 import { type FollowedBrand, type FollowedProduct } from "@zoonk/core/brands/directory/contract";
 import { type FollowedPerson } from "@zoonk/core/people/following/contract";
-import { PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { ProductMark } from "@zoonk/ui/components/company-mark";
 import { useExtracted } from "next-intl";
 import { FollowedPersonCard } from "../people/followed-person-card";
@@ -55,7 +55,7 @@ export function FollowedBrandsList({ brands, people, products }: FollowedBrandsP
 
   return (
     (cards.length > 0 || metPeople.length > 0) && (
-      <section className="flex flex-col gap-5" data-followed="">
+      <PageSection data-followed="">
         <PageSectionTitle>
           {t({
             description: "Over the brands, products and people the person follows.",
@@ -82,7 +82,7 @@ export function FollowedBrandsList({ brands, people, products }: FollowedBrandsP
             </li>
           ))}
         </ul>
-      </section>
+      </PageSection>
     )
   );
 }

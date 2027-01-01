@@ -193,7 +193,7 @@ export async function createStudySet({
           chapters.map(({ lessons, skill }) => ({ ...skill, lessons: lessons.length })),
         ),
       },
-      inputsKey: legacy ? "path:e2e" : "stages:2:e2e",
+      inputsKey: legacy ? "path:e2e" : "stages:3:e2e",
       ...(legacyStart && {
         generatedAt: legacyStart,
         settings: {

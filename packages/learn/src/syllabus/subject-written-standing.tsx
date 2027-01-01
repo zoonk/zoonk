@@ -13,25 +13,16 @@ import { useFormatPointsRange } from "../writing/writing-labels";
 import { WrittenStandingLine } from "../writing/written-standing";
 import { type WrittenSubject } from "./subject-written-score";
 
-/** No points estimate for this test yet: say how answers are graded instead of "not measured". */
-function LevelsScale({ written }: { written: WrittenSubject }) {
-  const t = useExtracted();
-  const minimumLine = useMinimumLine()(written.points);
-
-  return (
-    <div className="flex flex-col gap-2 text-sm">
-      <p className="text-muted-foreground text-pretty">
-        {t(
-          "Your answers are graded by level. A points estimate isn’t available for this test yet.",
-        )}
-      </p>
-      {minimumLine && <p className="text-muted-foreground">{minimumLine}</p>}
-    </div>
-  );
+/** Where the learner stands on the written part, once an answer was graded in points. */
+export function hasWrittenStanding(written: WrittenSubject | null): written is WrittenSubject {
+  return written !== null && written.points.range !== null;
 }
 
-/** The part's estimated points, its own minimum, and each question's share of them. */
-function PointsScale({ written }: { written: WrittenSubject }) {
+/**
+ * The part's estimated points, its own minimum, and each question's share of them. The aside on a
+ * computer gives it its own title, as it does Preparation.
+ */
+export function WrittenStanding({ titled, written }: { titled: boolean; written: WrittenSubject }) {
   const t = useExtracted();
   const formatScore = useFormatScore();
   const formatRange = useFormatPointsRange();
@@ -39,8 +30,13 @@ function PointsScale({ written }: { written: WrittenSubject }) {
   const taskName = useWritingTaskName();
   const { max, minimum, range, standing, tasks } = written.points;
 
+  if (!range) {
+    return null;
+  }
+
+  const title = t("Estimated score");
+
   const hasVerdict =
-    range &&
     minimum &&
     (standing === "met" || standing === "unmeasured") &&
     getMinimumPoints({ max, minimum }) !== null;
@@ -48,13 +44,10 @@ function PointsScale({ written }: { written: WrittenSubject }) {
   const decimals = written.points.decimals ?? written.decimals;
 
   return (
-    <>
+    <PageSection aria-label={title}>
+      {titled && <span className="text-muted-foreground text-sm">{title}</span>}
       <div className="flex flex-col gap-3">
-        {range ? (
-          <PointsReadout decimals={decimals} max={max ?? undefined} range={range} />
-        ) : (
-          <p className="text-lg font-semibold">{t("Not measured yet")}</p>
-        )}
+        <PointsReadout decimals={decimals} max={max ?? undefined} range={range} />
         {max !== null && (
           <PointsMeter
             max={max}
@@ -65,12 +58,7 @@ function PointsScale({ written }: { written: WrittenSubject }) {
         {hasVerdict ? (
           <WrittenStandingLine part={written.points} />
         ) : (
-          minimum &&
-          (range ? (
-            <MinimumLegend>{minimumLine(written.points)}</MinimumLegend>
-          ) : (
-            <p className="text-muted-foreground text-xs">{minimumLine(written.points)}</p>
-          ))
+          minimum && <MinimumLegend>{minimumLine(written.points)}</MinimumLegend>
         )}
       </div>
       {tasks.length > 1 && tasks.some((task) => task.range) && (
@@ -97,23 +85,6 @@ function PointsScale({ written }: { written: WrittenSubject }) {
           ))}
         </StepRows>
       )}
-    </>
-  );
-}
-
-/**
- * Where the learner stands on the written part: its points when it can be estimated in points,
- * else how it's graded. The aside on a computer gives it its own title, as it does Preparation.
- */
-export function WrittenStanding({ titled, written }: { titled: boolean; written: WrittenSubject }) {
-  const t = useExtracted();
-  const levels = written.scale === "levels";
-  const title = levels ? t("Grading") : t("Estimated score");
-
-  return (
-    <PageSection aria-label={title}>
-      {titled && !levels && <span className="text-muted-foreground text-sm">{title}</span>}
-      {levels ? <LevelsScale written={written} /> : <PointsScale written={written} />}
     </PageSection>
   );
 }

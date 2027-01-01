@@ -72,14 +72,14 @@ export const writtenPracticeSchema = z
       .enum(WRITTEN_CADENCES)
       .meta({
         description:
-          "How often the written tests come up between blocks of lessons: weekly (the default, about every `lessonsBetween.weekly` lessons), biweekly (half as often) or finalWeeks (once a week in the final weeks before the exam). The names come from an older weekly plan. Change it with a setWrittenCadence plan operation",
+          "When the plan asks the learner to write an answer, which they can also do any time from the written test's page or the mock exams: finalWeeks (the default, about once a week from `finalWeeksFrom`), weekly (all along, about every `lessonsBetween.weekly` lessons) or biweekly (half as often). The names come from an older weekly plan. Change it with a setWrittenCadence plan operation",
       }),
     finalWeeksFrom: z.iso
       .date()
       .nullable()
       .meta({
         description:
-          "The first day of the final weeks before the exam; null when the exam has no date, so finalWeeks isn't offered",
+          "The first day finalWeeks asks for a written answer: 30 days before the exam, or halfway to one that was closer when the goal started. Null while the exam has no date, when finalWeeks asks for none",
       }),
     lessonsBetween: z
       .object({ biweekly: z.int().positive(), weekly: z.int().positive() })

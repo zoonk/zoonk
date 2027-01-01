@@ -19,8 +19,8 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.components.ChoiceRow
 import com.zoonk.android.ui.components.ChoiceRows
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.PlaceMark
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.api.models.GoalAudience
 
 private const val GENERAL = "general"
@@ -99,8 +99,7 @@ internal fun PlanAudienceChoice(
 ) {
     val pending = edits.isPending(PlanPart.Audience)
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader(stringResource(R.string.plan_audience_section))
+    PageSection(stringResource(R.string.plan_audience_section), modifier) {
         ChoiceRows(AUDIENCE_CHOICES, selected = { it.audience == audience.shown }) { choice ->
             ChoiceRow(
                 label = audienceName(practitioner = choice.audience == PRACTITIONER),

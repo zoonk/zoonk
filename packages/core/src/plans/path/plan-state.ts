@@ -31,7 +31,10 @@ function withRound(skill: unknown): unknown {
 /** `weight` is the exam weight, 1 to 5, or null. */
 const graphSkillFields = z.object({
   area: z.string().nullable().default(null),
-  /** The learner asked a language plan for it by name, wherever its course teaches it. */
+  /**
+   * The learner asked for it by name: a language plan teaches it wherever its course does, and an
+   * exam's gives lessons on it though it belongs to the written test (`outcome`).
+   */
   asked: z.boolean().optional(),
   courseIds: z.array(z.string()).optional(),
   domain: z
@@ -155,6 +158,8 @@ const chapterMoveSchema = z.object({
 const easyRoundSchema = z.object({ id: z.string() });
 
 const planSettingsSchema = z.object({
+  /** The exam topics its past papers ask a lot. Absent unless there are any. */
+  askedOften: z.array(z.string()).optional(),
   baseChoices: z.array(baseChoiceSchema).default([]),
   chapterLessons: z
     .array(
@@ -177,6 +182,8 @@ const planSettingsSchema = z.object({
   focusAreas: z.array(z.string()).default([]),
   focusParts: z.array(focusPartSchema).default([]),
   fullCourse: z.boolean().default(false),
+  /** The exam topics on the path whose learner has shown they know them. Absent unless there are any. */
+  knownTopics: z.array(z.string()).optional(),
   lessonRedos: z.array(lessonRedoSchema).optional(),
   /** The level a language plan showed when its course's chapters were replaced, which it never shows less than. */
   levelReached: z.string().optional(),
@@ -188,6 +195,8 @@ const planSettingsSchema = z.object({
   pastBasicsAreas: z.array(z.string()).default([]),
   reducedAreas: z.array(z.string()).default([]),
   review: reviewSchema.prefault({}),
+  /** The exam topics the next Review checks, since the learner may know them already. Absent like those. */
+  reviewChecks: z.array(z.string()).optional(),
   skippedActivities: z.array(z.enum(LANGUAGE_ACTIVITY_TYPES)).default([]),
   skippedAreas: z.array(z.string()).default([]),
   /**
@@ -201,7 +210,8 @@ const planSettingsSchema = z.object({
    * the settings, and so the inputs key, they were saved with.
    */
   stopsAtAim: z.boolean().optional(),
-  writtenCadence: z.enum(WRITTEN_CADENCES).default("weekly"),
+  /** When the plan asks for written answers, once the learner chose it (`getWrittenCadence`). */
+  writtenCadenceChoice: z.enum(WRITTEN_CADENCES).optional(),
   writtenSkillIds: z.array(z.string()).optional(),
 });
 

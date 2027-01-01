@@ -177,7 +177,7 @@ export const mockResultSchema = z.object({
     .optional()
     .meta({
       description:
-        "Up to three topics this mock missed that the plan hadn't taught yet and moved earlier after it finished, soonest first; absent when nothing moved",
+        "Up to three topics this mock missed whose next lessons the plan moved earlier after it finished, soonest first; absent when nothing moved",
     }),
   net: z
     .object({
@@ -261,7 +261,7 @@ export type MockView = {
   scoringNote: string | null;
   sections: MockSectionView[];
   sessionId: string | null;
-  /** The paper is scored and what it earned is still being recorded; `reached`, the plan's offer and the mistakes come once it's false. */
+  /** The paper is scored, and what it earned or what the plan does about it is still being saved; `reached`, the plan's offer, `movedTopics` and the mistakes come once it's false. */
   settling: boolean;
   shape: MockShape | null;
   scoreNotes: MockScoreNotes;

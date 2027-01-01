@@ -18,8 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.PageTitleRow
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.scaffold.PAGE_GAP
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.pageListMargin
@@ -34,8 +34,7 @@ internal fun SettingsSection(
     title: String,
     content: @Composable () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        SectionHeader(title, Modifier.padding(horizontal = LIST_ITEM_INSET))
+    PageSection(title, titleModifier = Modifier.padding(horizontal = LIST_ITEM_INSET)) {
         content()
     }
 }

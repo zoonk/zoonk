@@ -29,7 +29,6 @@ fun LanguagePracticeNotice(
     ListRow(
         headline = { Text(title) },
         modifier = Modifier.bleed(LIST_ITEM_INSET),
-        leadingIsGlyph = false,
         leading = { RowPicture { PlaceMark(R.drawable.ic_mic) } },
         onClick = { open(AppRoute.Pronunciation(goalId.toString())) },
     )

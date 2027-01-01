@@ -25,11 +25,14 @@ struct SpreadReading: Equatable {
 
 struct QuestionPageInsets: ViewModifier {
   @Environment(\.passageBeside) private var passageBeside
+  @Environment(\.keyboardFillsWindow) private var keyboardFillsWindow
+
+  private var isShort: Bool { passageBeside || keyboardFillsWindow }
 
   func body(content: Content) -> some View {
     content
-      .scenePadding(passageBeside ? .horizontal : .all)
-      .padding(.vertical, passageBeside ? 6 : 0)
+      .scenePadding(isShort ? .horizontal : .all)
+      .padding(.vertical, isShort ? 6 : 0)
   }
 }
 

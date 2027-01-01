@@ -39,7 +39,7 @@ import com.zoonk.android.feature.stages.rangeRows
 import com.zoonk.android.ui.components.LevelBar
 import com.zoonk.android.ui.components.LevelRangeBar
 import com.zoonk.android.ui.components.MeterTick
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.levelShare
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.LanguageLevelTestResultResultRangesValue
@@ -56,10 +56,11 @@ fun SkillLevelsCard(
 
     val testName = if ("reading" in ranges || "listening" in ranges) levelTestName(progress.goal.targetLanguage) else null
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader(stringResource(R.string.language_practice_estimates)) {
-            if (target != null) TargetLabel(target.label)
-        }
+    PageSection(
+        stringResource(R.string.language_practice_estimates),
+        trailing = { if (target != null) TargetLabel(target.label) },
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
         if (levels.isNotEmpty()) {
             LevelGrid(levels, target?.let { levelShare(it.score) }, testName, if (testName == null) emptyList() else rangeRows(ranges))
         } else {
@@ -75,8 +76,7 @@ fun SkillLevelsCard(
         }
     }
     if (levels.isEmpty() && testName != null) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            SectionHeader(testName)
+        PageSection(testName) {
             LevelRanges(ranges)
         }
     }
@@ -159,8 +159,7 @@ private fun LevelGrid(
                 LevelRow(level, names[index], columns, nameStyle, levelStyle, trendSize, targetShare)
             }
             if (testName != null) {
-                Column(Modifier.padding(top = 28.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    SectionHeader(testName)
+                PageSection(testName, Modifier.padding(top = 28.dp)) {
                     Column { RangeRows(tests, columns.name, columns.level, COLUMN_GAP, nameStyle) }
                 }
             }

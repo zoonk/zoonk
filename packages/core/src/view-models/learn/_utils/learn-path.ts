@@ -31,11 +31,11 @@ async function toStageAndRoad({
   stage,
 }: {
   center: number | null;
-  facts: Pick<PathFacts, "graph" | "items">;
+  facts: Pick<PathFacts, "graph" | "items" | "settings">;
   isExam: boolean;
   stage: ShownStage | null;
 }) {
-  const { graph, items } = facts;
+  const { graph, items, settings } = facts;
   const all = listStages(items);
   const stages = listNumberedStages(all);
   const next = findNextItem(items);
@@ -47,6 +47,7 @@ async function toStageAndRoad({
 
   const cards = await loadStageCards({
     graph,
+    settings,
     shown: stage ? [...shown, stage.place] : shown,
     stages: all,
   });

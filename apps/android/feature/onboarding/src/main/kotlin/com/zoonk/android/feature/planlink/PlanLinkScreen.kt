@@ -59,8 +59,8 @@ import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.MutedText
 import com.zoonk.android.ui.components.NotFoundMessage
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.ReadingText
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.gateSentence
 import com.zoonk.android.ui.format.currentLocale
@@ -205,8 +205,7 @@ internal fun PlanLinkScreen(
                     ) {
                         Heading(shown.value, describes = room == null)
                         if (room != null) {
-                            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                                SectionHeader(stringResource(R.string.goal_switcher_your_goals))
+                            PageSection(stringResource(R.string.goal_switcher_your_goals)) {
                                 GoalSlots(room.held.active, stringResource(R.string.planlink_this_plan), shown.value.title())
                             }
                             if (vm.roomOpen) {
@@ -303,8 +302,7 @@ private fun Phases(
     outline: PlanLinkOutline,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(stringResource(R.string.planlink_whats_in_it))
+    PageSection(stringResource(R.string.planlink_whats_in_it), modifier) {
         SharedPlanPath(outline, Modifier.bleed(LIST_ITEM_INSET))
     }
 }

@@ -210,6 +210,7 @@ describe(getGoalStages, () => {
       [1, "current"],
       [2, "todo"],
       [3, "todo"],
+      [4, "todo"],
     ]);
 
     expect(stages.at(-1)?.closer).toMatchObject({ kind: "trickster", state: "todo" });
@@ -284,7 +285,7 @@ describe(getGoalStages, () => {
     ]);
   });
 
-  it("says a name once for neighbors that are done too, and never folds one with a lesson left", async () => {
+  it("says a name once for neighbors that are done too, never folds one with a lesson left, and tells what was known from what was studied", async () => {
     freezeClock(PATH_NOW);
 
     const { goal, items } = await pathGoalFixture({
@@ -302,23 +303,24 @@ describe(getGoalStages, () => {
     const readRows = async () =>
       (await readStages(goal.id)).stages.map((stage) => [
         `${stage.number}-${stage.lastNumber}`,
-        stage.state,
+        stage.known ? "known" : stage.state,
         stage.lessonsDone,
       ]);
 
     await known(7);
 
     await expect(readRows()).resolves.toStrictEqual([
-      ["1-1", "done", 2],
-      ["2-2", "done", 4],
+      ["1-1", "known", 2],
+      ["2-2", "known", 4],
       ["3-3", "current", 1],
     ]);
 
     await known(10);
+    await settleItems({ ids: lessonIds.slice(0, 1) });
 
     await expect(readRows()).resolves.toStrictEqual([
       ["1-1", "done", 2],
-      ["2-3", "done", 8],
+      ["2-3", "known", 8],
     ]);
   });
 

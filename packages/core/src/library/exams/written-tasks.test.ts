@@ -5,7 +5,9 @@ import { type ExamStructure } from "./blueprint-contract";
 import { listBlueprintFacts } from "./blueprint-facts";
 import { listWrittenTasks, withWrittenTaskKeys } from "./written-tasks";
 
-const TASK_PASSAGE = "Part A has 2 handwritten answers, each up to 30 lines and worth 30.5 points.";
+const TASK_PASSAGE =
+  "Part A has 2 handwritten answers, each of 20 to 30 lines and worth 30.5 points.";
+
 const CRITERION_PASSAGE = "Clear reasoning earns 30.5 points.";
 const RULE_PASSAGE = "Subtract 2 points per language error divided by the number of written lines.";
 const SESSION_PASSAGE = "The Written test starts in the afternoon and lasts 210 minutes.";
@@ -83,6 +85,7 @@ function readWrittenTest({
               },
               handwritten: true,
               lines: 30,
+              minLines: 20,
               officialIdentifier: "Part A",
               passages: [
                 { document: 1, passage: TASK_PASSAGE },
@@ -129,6 +132,7 @@ describe(listWrittenTasks, () => {
       },
       handwritten: true,
       lines: 30,
+      minLines: 20,
       minutes: 210,
       points: 30.5,
       session: "afternoon",

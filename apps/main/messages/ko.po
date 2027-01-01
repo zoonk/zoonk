@@ -5972,16 +5972,16 @@ msgctxt "marketing.FUKIDg"
 msgid "Two criteria with their levels, Structure (Good) and Language (Good), each with a comment, the learner’s sentence and an example."
 msgstr "구조(좋음)와 언어(좋음), 두 가지 평가 기준과 각 기준의 코멘트, 학습자가 쓴 문장, 예시가 있어요."
 
-#. On the Writing feedback page: essays are placed among the lessons. <em> marks the part on its own line.
+#. On the Writing feedback page: the learner can write an essay whenever they want. <em> marks the part on its own line.
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.aO9_bB"
-msgid "Essays come <em>with your lessons.</em>"
-msgstr "에세이도 <em>레슨과 함께 배워요.</em>"
+msgctxt "marketing.NfKBR_"
+msgid "Write an essay <em>any time.</em>"
+msgstr "<em>언제든지</em> 에세이를 써 보세요."
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.QCNMiK"
-msgid "Between your lessons, write one and get your next step."
-msgstr "레슨 사이에 에세이를 하나 써서 다음 단계를 확인해 보세요."
+msgctxt "marketing.wenUOh"
+msgid "Close to your exam, your plan asks for an essay a week."
+msgstr "시험이 가까워지면 계획에 따라 매주 에세이 한 편을 쓰게 돼요."
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.eJj-PO"
@@ -6589,6 +6589,16 @@ msgstr "{exams} 같은 시험이라면 무엇이든 준비할 수 있어요. 시
 msgctxt "marketing.m8yux8"
 msgid "Which exams can I study for?"
 msgstr "어떤 시험을 준비할 수 있나요?"
+
+#: src/components/marketing/solutions/exam-prep.tsx
+msgctxt "marketing.lGY7h_"
+msgid "Your plan starts with what’s worth the most points and gives every subject a turn. What you already know comes later, and what you get wrong comes back sooner."
+msgstr "계획은 배점이 높은 과목부터 시작해 모든 과목을 차례로 다뤄요. 이미 아는 내용은 나중에 나오고, 틀린 내용은 더 빨리 다시 나와요."
+
+#: src/components/marketing/solutions/exam-prep.tsx
+msgctxt "marketing.X0KkSI"
+msgid "What if I don’t have much time to study?"
+msgstr "공부할 시간이 많지 않으면 어떻게 하면 좋을까요?"
 
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.j-YWVp"

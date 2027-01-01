@@ -55,7 +55,7 @@ private struct LevelProgression: View {
 
     NextLevel(level: level)
 
-    VStack(alignment: .leading, spacing: 12) {
+    VStack(alignment: .leading, spacing: sectionTitleGap) {
       SectionTitle(
         Text("Belts", tableName: "Progress", comment: "Title of the belts on the Level page")
       ) {
@@ -97,7 +97,7 @@ private struct NextLevel: View {
       }
       .typeStyle(.rowTitle)
     } else {
-      VStack(alignment: .leading, spacing: 12) {
+      VStack(alignment: .leading, spacing: sectionTitleGap) {
         SectionTitle(title) {
           Text(
             "\(level.bpToNextLevel.formatted(.number.locale(.appLanguage))) BP to go",

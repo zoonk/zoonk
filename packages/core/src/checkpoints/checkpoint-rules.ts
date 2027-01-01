@@ -73,24 +73,27 @@ type FightLesson = Pick<
 
 /**
  * Leaves out a skill whose first lessons come after the stage the fight follows, so it never asks what nobody
- * taught yet, unless that's every skill it could ask about.
+ * taught yet, unless that's every skill it could ask about. `visited` skills always stay.
  */
 export function listTaughtSkills({
   graphSkills,
   items,
   skillIds,
   stageId,
+  visited = new Set(),
 }: {
   graphSkills: readonly { lessons: number; skillId: string }[];
   items: readonly FightLesson[];
   skillIds: readonly string[];
   stageId: number | null;
+  /** An exam's topics the fight's stages were on: a first visit teaches what a topic needs most. */
+  visited?: ReadonlySet<string>;
 }): string[] {
   const after = new Set(items.slice(items.findLastIndex((item) => item.stageId === stageId) + 1));
   const core = listCoreLessonItems({ graphSkills, items });
 
   const taught = skillIds.filter(
-    (skillId) => !(core.get(skillId) ?? []).some((item) => after.has(item)),
+    (skillId) => visited.has(skillId) || !(core.get(skillId) ?? []).some((item) => after.has(item)),
   );
 
   return taught.length > 0 ? taught : [...skillIds];

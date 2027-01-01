@@ -83,7 +83,7 @@ struct LanguageLevelSheet: View {
       }
 
       Section {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: sectionTitleGap) {
           SectionTitle(
             Text("Practice estimates", tableName: "Plan", comment: "Language skill estimates")
           ) {
@@ -117,7 +117,7 @@ struct LanguageLevelSheet: View {
 
       if standing.levels.isEmpty, let assessment, !assessment.skillRanges.isEmpty {
         Section {
-          VStack(alignment: .leading, spacing: 4) {
+          VStack(alignment: .leading, spacing: sectionTitleGap) {
             SectionTitle(Text(PlacementTestCopy.levelTestName(standing.goal.targetLanguage)))
             LanguageLevelRanges(ranges: assessment.ranges)
           }
@@ -238,7 +238,7 @@ private struct SkillLevelGrid: View {
         SectionTitle(Text(PlacementTestCopy.levelTestName(standing.goal.targetLanguage)))
           .gridCellColumns(stacked ? 2 : 3)
           .padding(.top, 28)
-          .padding(.bottom, 4)
+          .padding(.bottom, sectionTitleGap)
         LanguageLevelRanges(ranges: assessment.ranges, stacked: stacked).rows
       }
     }

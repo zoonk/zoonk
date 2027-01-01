@@ -17,7 +17,7 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "../../_components/list-group";
-import { PageSectionTitle } from "../../_components/page";
+import { PageSection, PageSectionTitle } from "../../_components/page";
 import { useFormatDuration } from "../../_utils/time-format";
 
 type Example = { icon: LucideIcon; minutes?: number; quick?: boolean; words: string };
@@ -77,7 +77,7 @@ export function GoalExamples({
   const formatDuration = useFormatDuration();
 
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-1" data-slot="goal-examples">
+    <PageSection aria-labelledby={titleId} data-slot="goal-examples">
       <PageSectionTitle id={titleId}>{t("Examples")}</PageSectionTitle>
       <ListGroup>
         {useExamples().map(({ icon: Icon, minutes, quick, words }) => (
@@ -96,6 +96,6 @@ export function GoalExamples({
           </ListRowButton>
         ))}
       </ListGroup>
-    </section>
+    </PageSection>
   );
 }

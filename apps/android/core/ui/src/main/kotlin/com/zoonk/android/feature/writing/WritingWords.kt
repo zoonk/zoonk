@@ -19,10 +19,7 @@ import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.formatList
-import com.zoonk.api.models.WrittenTaskFact
-import java.text.NumberFormat
 import java.time.LocalDate
-import java.util.Locale
 
 /**
  * A writing task by the name a learner knows it: by its line limit when no other question shares it
@@ -111,11 +108,3 @@ fun ChooseOnLearn(
         OutlinedButton(onClick = onChoose, size = ButtonSize.Small) { Text(choiceAction(choiceGroups)) }
     }
 }
-
-fun writtenTaskFacts(
-    tasks: List<WrittenTaskFact>?,
-    locale: Locale,
-): List<String> =
-    tasks.orEmpty().map { task ->
-        if (task.count > 1) "${NumberFormat.getIntegerInstance(locale).format(task.count)} × ${task.description}" else task.description
-    }

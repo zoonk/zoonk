@@ -5,6 +5,7 @@ import SwiftUI
 struct CoverageBar: View {
   let studied: Double
   var known: Double = 0
+  var height: CGFloat = 6
 
   var body: some View {
     let studied = min(max(studied, 0), 1)
@@ -25,7 +26,7 @@ struct CoverageBar: View {
             x: size.width * studied, y: 0, width: size.width * known, height: size.height)),
         with: .color(CoverageLegend.knownColor))
     }
-    .frame(height: 6)
+    .frame(height: height)
     .accessibilityHidden(true)
   }
 }

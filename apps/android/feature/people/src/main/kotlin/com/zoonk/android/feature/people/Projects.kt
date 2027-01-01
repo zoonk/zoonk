@@ -66,8 +66,8 @@ import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.ReadingText
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.bleed
@@ -266,8 +266,7 @@ private fun ProjectWords(
             }
         }
         if (project.skills.isNotEmpty()) {
-            Column {
-                SectionHeader(stringResource(R.string.people_skills_in_it))
+            PageSection(stringResource(R.string.people_skills_in_it)) {
                 Column(Modifier.bleed(LIST_ITEM_INSET)) {
                     project.skills.forEachIndexed { index, (id, facts) ->
                         if (index > 0) ListDivider()
