@@ -12,6 +12,7 @@ type PathStop = Pick<Assignment, "lessonId" | "title"> & {
   /** Its student began it, so it can't be taken out. */
   isOpened: boolean;
   kind: "lesson" | "practice";
+  position: number;
   /** What its questions are on. Null for a lesson, which goes by its own name. */
   skillId: string | null;
 };
@@ -97,15 +98,18 @@ export async function readPaths({
               givenAt: first.createdAt,
               goalSkillId: first.place.goalSkillId,
               id,
-              stops: inOrder.map(({ id: assignmentId, kind, lessonId, skillId, title, works }) => ({
-                assignmentId,
-                isDone: isWorkDone(works),
-                isOpened: works.length > 0,
-                kind: kind === "lesson" ? "lesson" : "practice",
-                lessonId,
-                skillId,
-                title,
-              })),
+              stops: inOrder.map(
+                ({ id: assignmentId, kind, lessonId, place, skillId, title, works }) => ({
+                  assignmentId,
+                  isDone: isWorkDone(works),
+                  isOpened: works.length > 0,
+                  kind: kind === "lesson" ? "lesson" : "practice",
+                  lessonId,
+                  position: place.position,
+                  skillId,
+                  title,
+                }),
+              ),
             },
           ]
         : [];

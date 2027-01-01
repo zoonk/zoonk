@@ -25,7 +25,7 @@ import { seeClassWork } from "../work/see-class-work";
 import { askForMissing } from "./ask-for-missing";
 import { getPathsToGive } from "./get-paths-to-give";
 import { addToPath, givePaths } from "./give-paths";
-import { type PathsToGive } from "./path-contract";
+import { type PathsToGive, type StopToGive } from "./path-contract";
 import { readPathPlace } from "./path-shape";
 import { seeClassPaths } from "./see-class-paths";
 import { seeStudentSkill } from "./see-student-skill";
@@ -299,12 +299,26 @@ describe("a learning path", () => {
 
     await ready(changeSchool(takeBackWork, { assignmentId: lesson?.id ?? "" }));
 
-    await ready(
-      changeSchool(addToPath, {
-        assignmentId: first?.id ?? "",
-        stop: { kind: "lesson", lessonId: shelf.lesson.id },
-      }),
-    );
+    const add = (stop: StopToGive) =>
+      changeSchool(addToPath, { assignmentId: first?.id ?? "", stop });
+
+    const onSkill = (questions: readonly Item[], skillId: string) =>
+      add({ itemIds: idsOf(questions), kind: "practice", skillId });
+
+    const again = { kind: "lesson", lessonId: shelf.lesson.id } as const;
+
+    // Two tabs put the same lesson back.
+    const added = await Promise.all([add(again), add(again)]);
+
+    expect(added.map(({ status }) => status).toSorted()).toStrictEqual(["ready", "refused"]);
+
+    // A practice they still have to do isn't there twice, and one they did may come again.
+    await expect(onSkill(shelf.onGoal, shelf.goal.id)).resolves.toStrictEqual({
+      reason: "notThere",
+      status: "refused",
+    });
+
+    await ready(onSkill(shelf.onBefore, shelf.before.id));
 
     const personId = school.personId(AVA);
     const { done, paths } = await ready(askSchool(seeStudentWork, { personId }));
@@ -313,6 +327,7 @@ describe("a learning path", () => {
       { isDone: true, kind: "practice" },
       { isDone: false, kind: "practice" },
       { isDone: false, kind: "lesson" },
+      { isDone: false, kind: "practice" },
     ]);
 
     expect(done.some(({ assignmentId }) => assignmentId === first?.id)).toBe(true);
@@ -321,6 +336,29 @@ describe("a learning path", () => {
       paths: [{ classSubjectId, personIds: [personId] }],
       work: [],
     });
+  });
+
+  it("adds nothing to a path its student has left for another", async () => {
+    await answer(AVA, { answers: "WWW", skillId: shelf.goal.id });
+    await ready(give(await propose()));
+    const old = await listGiven();
+
+    for (const { id } of old) {
+      // oxlint-disable-next-line no-await-in-loop -- One after the other, as she does them.
+      await finish(id, AVA);
+    }
+
+    await ready(give(await propose()));
+
+    // From a page that was open since before the second one.
+    await expect(
+      changeSchool(addToPath, {
+        assignmentId: old[0]?.id ?? "",
+        stop: { itemIds: idsOf(shelf.onBefore), kind: "practice", skillId: shelf.before.id },
+      }),
+    ).resolves.toStrictEqual({ reason: "notThere", status: "refused" });
+
+    await expect(listGiven()).resolves.toHaveLength(old.length * 2);
   });
 
   it("has what nobody wrote asked for once, from a topic the class follows", async () => {
