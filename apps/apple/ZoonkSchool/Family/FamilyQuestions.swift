@@ -1,13 +1,12 @@
 import SwiftUI
 import ZoonkSchoolsAPI
 
-extension FamilyQuestion: @retroactive AskedOfFamily {}
-
 /// What a family is asked and answered on this visit, kept over the list its rows come and go in.
 @MainActor
 @Observable
 final class FamilyAnswers {
-  private(set) var queue = AskedQueue<FamilyQuestion>()
+  private(set) var queue = AskedQueue<FamilyQuestion>(
+    id: \.deliveryId, isMissing: { $0.kind == "absence" })
   fileprivate let booking = OneChange()
   @ObservationIgnored private var flows: [String: AnswerFlow] = [:]
 

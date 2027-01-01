@@ -4,7 +4,7 @@ import ZoonkSchoolCore
 struct AskedQueueTests {
   /// The school asks where the child is while the family has a permission open.
   @Test func aChildNobodyCanFindComesFirstWhenItArrivesLater() {
-    var queue = AskedQueue<Asked>()
+    var queue = empty
     queue.take([trip, photo])
     queue.goOn(of: 2)
     queue.take([missing, trip, photo])
@@ -15,7 +15,7 @@ struct AskedQueueTests {
 
   /// It comes up once: whoever goes on to another question isn't pulled back to it.
   @Test func aRefreshKeepsTheQuestionTheyreOn() {
-    var queue = AskedQueue<Asked>()
+    var queue = empty
     queue.take([missing, trip, photo])
     queue.goOn(of: 3)
     queue.take([missing, photo, trip])
@@ -24,7 +24,7 @@ struct AskedQueueTests {
   }
 
   @Test func whatTheyAnsweredStaysAfterTheRestToBeChanged() {
-    var queue = AskedQueue<Asked>()
+    var queue = empty
     queue.take([trip, photo])
     queue.answer(trip.deliveryId, "yes")
     queue.take([photo])
@@ -41,12 +41,15 @@ struct AskedQueueTests {
     #expect(queue.questions == [missing, photo])
   }
 
+  private var empty: AskedQueue<Asked> {
+    AskedQueue(id: \.deliveryId, isMissing: { $0.kind == "absence" })
+  }
   private var trip: Asked { Asked(deliveryId: "trip", kind: "signature") }
   private var photo: Asked { Asked(deliveryId: "photo", kind: "yesNo") }
   private var missing: Asked { Asked(deliveryId: "missing", kind: "absence") }
 }
 
-private struct Asked: AskedOfFamily, Equatable {
+private struct Asked: Equatable {
   let deliveryId: String
   let kind: String
 }
