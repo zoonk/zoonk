@@ -2,13 +2,12 @@ import {
   ListRowButton,
   ListRowContent,
   ListRowIcon,
-  ListRowLeading,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { StatusMark } from "@zoonk/learn/_components/status-mark";
 import { Button } from "@zoonk/ui/components/button";
 import { Spinner } from "@zoonk/ui/components/spinner";
-import { CircleAlertIcon, type LucideIcon, PlusIcon } from "lucide-react";
+import { CircleAlertIcon, type LucideIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type Writing } from "./is-on-its-way";
 
@@ -49,19 +48,6 @@ export function PartMark({
     <CircleAlertIcon aria-label={t("To read")} className="text-warning size-4" />
   ) : (
     children
-  );
-}
-
-export function AddPartRow({ onClick, title }: { onClick: () => void; title: string }) {
-  return (
-    <ListRowButton chevron={false} onClick={onClick}>
-      <ListRowLeading>
-        <PlusIcon aria-hidden="true" className="text-muted-foreground size-4" />
-      </ListRowLeading>
-      <ListRowContent>
-        <ListRowTitle>{title}</ListRowTitle>
-      </ListRowContent>
-    </ListRowButton>
   );
 }
 

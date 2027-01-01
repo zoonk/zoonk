@@ -1,173 +1,17 @@
-import { getProgressPath } from "@/lib/lead-paths";
-import { WORK_STATES, type WorkState } from "@zoonk/core/teams/results/_utils/work-state";
-import { type listProgress } from "@zoonk/core/teams/results/list-progress";
 import { type seeProgress } from "@zoonk/core/teams/results/see-progress";
 import {
   ListGroup,
   ListRow,
   ListRowContent,
-  ListRowDescription,
-  ListRowIcon,
-  ListRowLink,
   ListRowNumber,
   ListRowTitle,
-  ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { QuietDisclosure } from "@zoonk/learn/_components/quiet-disclosure";
-import { LearnLink } from "@zoonk/learn/learn-link";
-import { BigQuantity } from "@zoonk/ui/components/big-quantity";
-import { MeterPart, MeterParts } from "@zoonk/ui/components/meter";
-import { cn } from "@zoonk/ui/lib/utils";
-import { RefreshCwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
-import { ByDay, useDayWords } from "../given/day";
-import { PersonLink } from "./person-link";
-import { Signed } from "./signed";
-import { StateMark } from "./state-mark";
 
 type SeenProgress = z.output<typeof seeProgress.output>;
-type InCompany = { company: string };
-
-const FILL: Record<WorkState, string> = {
-  done: "bg-success",
-  notYet: "bg-surface-3",
-  started: "bg-success/35",
-};
-
-export function Progress({
-  company,
-  done,
-  isGoing,
-  notYet,
-  people,
-  started,
-  trainingId,
-}: InCompany & SeenProgress) {
-  const t = useExtracted();
-  const counts: Record<WorkState, number> = { done, notYet, started };
-
-  const words: Record<WorkState, string> = {
-    done: t({
-      description: "[people-count] Beside a course: how many people finished it.",
-      message: "{count, plural, one {# done} other {# done}}",
-      values: { count: done },
-    }),
-    notYet: t({
-      description: "Beside a course: how many people haven’t begun it.",
-      message: "{count, plural, one {# not yet} other {# not yet}}",
-      values: { count: notYet },
-    }),
-    started: t({
-      description: "Beside a course: how many people began it and haven’t finished.",
-      message: "{count, plural, one {# started} other {# started}}",
-      values: { count: started },
-    }),
-  };
-
-  if (people === 0) {
-    return (
-      <p className="text-muted-foreground">
-        {isGoing
-          ? t({
-              description: "A course was just given to a very large group. It takes a few minutes.",
-              message: "On its way",
-            })
-          : t({ description: "A course nobody was given.", message: "Nobody has it yet" })}
-      </p>
-    );
-  }
-
-  return (
-    <section className="flex flex-col gap-4">
-      <h2>
-        <BigQuantity>
-          {t({
-            description: "How many people finished a course, of everybody who has it: 9 of 12.",
-            message: "{done, number} of {people, plural, one {# person} other {# people}}",
-            values: { done, people },
-          })}
-        </BigQuantity>
-      </h2>
-      <MeterParts>
-        {WORK_STATES.filter((state) => counts[state] > 0).map((state) => (
-          <MeterPart className={FILL[state]} key={state} weight={counts[state]} />
-        ))}
-      </MeterParts>
-      <ul className="-mx-2 flex flex-wrap">
-        {WORK_STATES.filter((state) => counts[state] > 0).map((state) => (
-          <li key={state}>
-            <LearnLink
-              className="text-muted-foreground hover:bg-muted hover:text-foreground flex h-11 items-center gap-2 rounded-lg px-2 text-sm sm:h-9"
-              href={getProgressPath({ company, state, trainingId })}
-            >
-              <span
-                aria-hidden="true"
-                className={cn("size-2 rounded-full forced-color-adjust-none", FILL[state])}
-              />
-              {words[state]}
-            </LearnLink>
-          </li>
-        ))}
-      </ul>
-      {isGoing && (
-        <p className="text-muted-foreground text-sm" role="status">
-          {t({
-            description:
-              "A course was just given to a very large group, and only some have it so far.",
-            message: "Still reaching the others. It takes a few minutes.",
-          })}
-        </p>
-      )}
-    </section>
-  );
-}
-
-export function News({
-  company,
-  news,
-  trainingId,
-}: InCompany & Pick<SeenProgress, "news" | "trainingId">) {
-  const t = useExtracted();
-
-  if (!news) {
-    return null;
-  }
-
-  const { days, done, people, words } = news;
-
-  return (
-    <ListGroup>
-      <ListRowLink href={getProgressPath({ about: "news", company, trainingId })}>
-        <ListRowIcon>
-          <RefreshCwIcon />
-        </ListRowIcon>
-        <ListRowContent>
-          <ListRowTitle>
-            {days === null
-              ? t({
-                  description:
-                    "How many people read what changed in a course they took, of everybody who was told: 7 of 9.",
-                  message:
-                    "{done, plural, one {# of {people, number} knows what changed} other {# of {people, number} know what changed}}",
-                  values: { done, people },
-                })
-              : t({
-                  description:
-                    "How long it took until everybody who took a course read what changed in it.",
-                  message:
-                    "{days, plural, =0 {Everyone knew the same day} one {Everyone knew in # day} other {Everyone knew in # days}}",
-                  values: { days },
-                })}
-          </ListRowTitle>
-          <ListRowDescription>{words}</ListRowDescription>
-        </ListRowContent>
-      </ListRowLink>
-    </ListGroup>
-  );
-}
-
 /** An order, no numbers, and never who. `action` is for the hardest. */
 export function HardSubjects({
   action,
@@ -278,35 +122,4 @@ export function Said({ said }: Pick<SeenProgress, "said">) {
       )}
     </PageSection>
   ) : null;
-}
-
-type Names = z.output<typeof listProgress.output>;
-
-function NameDay({ person, today }: { person: Names["people"][number]; today: Date }) {
-  const words = useDayWords(today);
-  return person.doneOn ? words(person.doneOn) : <ByDay day={person.dueOn} today={today} />;
-}
-
-export function ProgressNames({
-  company,
-  people,
-  today,
-}: InCompany & Pick<Names, "people" | "today">) {
-  return (
-    <ListGroup>
-      {people.map((person) => (
-        <PersonLink
-          company={company}
-          key={person.id}
-          person={person}
-          under={person.signed && <Signed {...person.signed} />}
-        >
-          <ListRowTrailing>
-            <NameDay person={person} today={today} />
-            <StateMark state={person.state} />
-          </ListRowTrailing>
-        </PersonLink>
-      ))}
-    </ListGroup>
-  );
 }

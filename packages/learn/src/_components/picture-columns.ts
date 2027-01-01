@@ -9,11 +9,14 @@ const GAP = 1;
 export function pictureColumns({
   fill = false,
   least,
+  most = MOST_COLUMNS,
   whole = "0px",
 }: {
   fill?: boolean;
   /** In rem, the least each takes where there's room for more than two. */
   least: number;
+  /** How many share a row at most. */
+  most?: number;
   /** What each takes at least whatever the rest says, such as a whole row. */
   whole?: string;
 }): React.CSSProperties {
@@ -21,7 +24,7 @@ export function pictureColumns({
     whole,
     `min(9rem, 100%)`,
     `min(${least}rem, (100% - ${GAP}rem) / 2)`,
-    `(100% - ${(MOST_COLUMNS - 1) * GAP}rem) / ${MOST_COLUMNS}`,
+    `(100% - ${(most - 1) * GAP}rem) / ${most}`,
   ].join(", ");
 
   return {

@@ -4,12 +4,14 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PeopleDb } from "../../access/company-db";
 import { matching } from "../../access/matching";
+import { personLookSchema } from "../../people/person-look-contract";
 import { type WorkState, workStateSchema } from "./work-state";
 
 export const courseWorkSchema = z.object({
   doneOn: z.date().nullable(),
   dueOn: z.date().nullable(),
   id: uuidSchema(),
+  look: personLookSchema,
   name: z.string(),
   state: workStateSchema,
 });
@@ -19,7 +21,7 @@ type CourseWork = z.output<typeof courseWorkSchema>;
 const STATE_ORDER = { done: 2, notYet: 1, started: 0 } as const satisfies Record<WorkState, number>;
 
 /** Whoever has something left comes first, by its day. */
-export function byStateThenDay(a: CourseWork, b: CourseWork): number {
+function byStateThenDay(a: CourseWork, b: CourseWork): number {
   const toDay = ({ dueOn, state }: CourseWork) =>
     dueOn && state !== "done" ? dueOn.getTime() : Number.MAX_SAFE_INTEGER;
 
@@ -64,7 +66,7 @@ export async function describePeople(
 ): Promise<CourseWork[]> {
   const personIds = [...stateOf.keys()];
 
-  const [people, provenOn] = await Promise.all([
+  const [people, provenOn, lookOf] = await Promise.all([
     client.query.teamsPeople.findMany({
       columns: { id: true, name: true },
       where: { id: { in: personIds } },
@@ -77,6 +79,7 @@ export async function describePeople(
       },
     }),
     readProvenOn(client, { personIds, trainingId }),
+    client.findLooks(personIds),
   ]);
 
   return people
@@ -88,6 +91,7 @@ export async function describePeople(
         doneOn: shown?.doneOn ?? (state === "done" ? (provenOn.get(id) ?? null) : null),
         dueOn: shown?.dueOn ?? null,
         id,
+        look: lookOf(id),
         name,
         state,
       };

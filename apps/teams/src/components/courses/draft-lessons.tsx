@@ -9,9 +9,9 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { useExtracted } from "next-intl";
 import { CourseChapters } from "./course-chapters";
-import { type SeenEdition } from "./course-draft";
 import { PartMark } from "./course-part";
 import { isOnItsWay } from "./is-on-its-way";
+import { type SeenEdition } from "./seen-training";
 
 /**
  * Nobody can say yes to a lesson they didn't read, so until then each shows whether somebody did.

@@ -2,6 +2,7 @@ import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type PeopleDb } from "../../access/company-db";
+import { byName } from "../../people/_utils/by-name";
 import { type WorkState } from "./work-state";
 
 export const teamCountSchema = z.object({
@@ -46,7 +47,7 @@ export async function countByTeam(
       name,
     }))
     .filter(({ people }) => people > 0)
-    .toSorted((a, b) => toShare(a) - toShare(b) || a.name.localeCompare(b.name));
+    .toSorted((a, b) => toShare(a) - toShare(b) || byName(a, b));
 
   const alone = count([...stateOf.keys()].filter((id) => !placed.has(id)));
 

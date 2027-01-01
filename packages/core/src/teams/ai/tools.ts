@@ -32,7 +32,7 @@ const daySchema = z.iso.date();
 const NO_PICTURE = { picture: true } as const;
 
 /** An AI is told how a course goes, and never by whom. */
-const NO_PEOPLE = { teams: true, who: true } as const;
+const NO_PEOPLE = { teams: true, toRemind: true, who: true } as const;
 
 const editionSchema = seeTraining.output.shape.editions.element;
 const lessonsSchema = z.array(editionSchema.shape.lessons.element.omit(NO_PICTURE));
@@ -106,8 +106,10 @@ const getTrainings = defineCapability({
 
 function toProgressText({
   dueOn,
+  keeper,
   news,
   teams: _teams,
+  toRemind: _toRemind,
   today,
   who: _who,
   ...progress
@@ -115,6 +117,7 @@ function toProgressText({
   return {
     ...progress,
     dueOn: dueOn && toIsoDay(dueOn),
+    keeper: keeper && { canSay: keeper.canSay, id: keeper.id, name: keeper.name },
     news: news && { ...news, on: toIsoDay(news.on) },
     today: toIsoDay(today),
   };
@@ -139,6 +142,7 @@ const getTraining = defineCapability({
         dueOn: daySchema
           .nullable()
           .describe("The first day anybody left was given, which can have passed"),
+        keeper: seeProgress.output.shape.keeper.unwrap().omit({ look: true }).nullable(),
         news: seeProgress.output.shape.news.unwrap().extend({ on: daySchema }).nullable(),
         today: daySchema,
       })

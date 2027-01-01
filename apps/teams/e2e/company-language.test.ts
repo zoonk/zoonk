@@ -34,9 +34,11 @@ test("a company's page opens in the language somebody picked, or else their brow
   expect(weighted.headers().location).toMatch(new RegExp(`/es/c/${company}$`, "u"));
 
   await worker.addCookies([{ name: "ZOONK_LOCALE", url: baseURL ?? "", value: "es" }]);
-  await english.goto(`/c/${company}/courses?from=mail`);
+  await english.goto(`/c/${company}/courses/certificates?from=mail`);
 
-  await expect(english).toHaveURL(new RegExp(`/es/c/${company}/courses\\?from=mail$`, "u"));
+  await expect(english).toHaveURL(
+    new RegExp(`/es/c/${company}/courses/certificates\\?from=mail$`, "u"),
+  );
 
   // Spanish picked in another tab, and a button pressed on a page still in English.
   const pressedAfterPicking = await worker.request.post(`/c/${company}`, {

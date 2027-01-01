@@ -122,6 +122,7 @@ const aboutNina = async (world: TeamsWorld) => {
 };
 
 export const MONTH_READS: Partial<Record<string, readonly FullRead[]>> = {
+  listGoing: [inOwnWorld(none)],
   listPaths: [inOwnWorld(none)],
   seeFirstMonth: [inOwnWorld(aboutNina), inOwnWorld(aboutNina, "leo")],
   seeGroup: [

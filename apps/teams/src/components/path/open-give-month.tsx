@@ -1,14 +1,14 @@
 "use client";
 
 import { type GiveChoices, openGiveAction } from "@/components/give/give-actions";
-import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { Button } from "@zoonk/ui/components/button";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { GiveMonthSheet } from "./give-month";
 
-export function useGiveMonth(
+function useGiveMonth(
   props: Pick<React.ComponentProps<typeof GiveMonthSheet>, "company" | "path" | "today">,
 ) {
   const t = useExtracted();
@@ -45,7 +45,9 @@ export function GiveMonth(props: Parameters<typeof useGiveMonth>[0]) {
 
   return (
     <>
-      <EnterButton onClick={open}>{label}</EnterButton>
+      <Button onClick={open} size="bar" variant="outline">
+        {label}
+      </Button>
       {sheet}
     </>
   );

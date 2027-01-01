@@ -15,7 +15,7 @@ export type Documents = z.output<typeof listDocuments.output>;
 /** What stands under a cover: one of these, and never two. */
 export type Under =
   | { done: number; dueOn: Date | null; kind: "people"; people: number; started: number }
-  | { faces: readonly { id: string; name: string }[]; kind: "faces"; people: number }
+  | { faces: Going["months"][number]["faces"]; kind: "faces"; people: number }
   | { count: number; kind: "lessons" }
   | { kind: "anyone" | "inPerson" | "making" | "needsRules" }
   | null;

@@ -35,7 +35,7 @@ test("whoever keeps a course right is asked on their Home, reads it again and sa
 
   await page.getByRole("link", { name: "Read it" }).click();
 
-  await expect(page.getByRole("heading", { name: "Is Safe lifting still right?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Is it still right?" })).toBeVisible();
 
   await page.reload();
   await page.getByRole("link", { name: HEAVY.title }).click();

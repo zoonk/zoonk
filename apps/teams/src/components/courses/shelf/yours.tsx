@@ -62,7 +62,7 @@ export async function Yours({
           />
         )
       }
-      today={going?.today ?? new Date()}
+      today={going?.today ?? null}
     />
   );
 }

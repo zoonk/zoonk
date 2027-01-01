@@ -107,7 +107,14 @@ export function CompanySettings({
         }}
       />
       <ListGroup>
-        <Fact label={t("Name")} onEdit={() => setEditing("name")}>
+        <Fact
+          label={t({
+            description: "[item-name] What a company is called.",
+            id: "itemName",
+            message: "Name",
+          })}
+          onEdit={() => setEditing("name")}
+        >
           {facts.name}
         </Fact>
         <Fact label={t("Color")} onEdit={() => setEditing("color")}>
@@ -132,7 +139,8 @@ export function CompanySettings({
         </Fact>
         <Fact
           label={t({
-            description: "Setting: the languages a company's people read.",
+            description: "[language-list] Setting: the languages a company's people read.",
+            id: "languageList",
             message: "Languages",
           })}
           onEdit={() => setEditing("languages")}

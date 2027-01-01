@@ -391,6 +391,7 @@ test("a link to a company's page opens it for whoever the company listed, once t
 
   await donna.getByRole("button", { name: "Continue" }).click();
 
-  await expect(donna).toHaveURL(new RegExp(`/c/${address}/courses$`, "u"));
-  await expect(donna.getByRole("heading", { level: 1, name: "Courses" })).toBeVisible();
+  // Whoever learns there has their courses on Home.
+  await expect(donna).toHaveURL(new RegExp(`/c/${address}$`, "u"));
+  await expect(donna.getByRole("heading", { level: 1, name: "Home" })).toBeVisible();
 });

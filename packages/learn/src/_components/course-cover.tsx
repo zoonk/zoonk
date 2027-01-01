@@ -5,23 +5,27 @@ import { type Ground, getGround } from "./ground";
 import { LessonPicture } from "./lesson-picture";
 import { pictureColumns } from "./picture-columns";
 
-/** In rem: five of them beside a sidebar on a laptop. */
-const COURSE_LEAST = 13;
-/** Seven of them there. */
-const SMALL_LEAST = 9.25;
+/** In rem: five, six or seven of them beside a sidebar on a laptop. */
+const LEAST = { large: 13, medium: 11, small: 9.25 } as const;
 
-/** `small` is for a shelf with more courses than somebody sees at a glance. */
+/** `small` is for more courses than somebody sees at a glance. `isRow` keeps one shelf of several to a row on a phone, which scrolls sideways. */
 export function CourseShelf({
   className,
-  small = false,
+  isRow = false,
+  size = "large",
   style,
   ...props
-}: React.ComponentProps<"ul"> & { small?: boolean }) {
+}: React.ComponentProps<"ul"> & { isRow?: boolean; size?: keyof typeof LEAST }) {
   return (
     <ul
-      className={cn("grid gap-y-7", className)}
+      className={cn(
+        "grid gap-y-7",
+        isRow &&
+          "max-sm:-mx-(--page-gutter,0px) max-sm:flex max-sm:scrollbar-none max-sm:overflow-x-auto max-sm:px-(--page-gutter,0px) max-sm:*:w-[42%] max-sm:*:shrink-0",
+        className,
+      )}
       data-slot="course-shelf"
-      style={{ ...pictureColumns({ least: small ? SMALL_LEAST : COURSE_LEAST }), ...style }}
+      style={{ ...pictureColumns({ least: LEAST[size] }), ...style }}
       {...props}
     />
   );
@@ -41,7 +45,7 @@ export function CourseArt({
   style,
   ...props
 }: React.ComponentProps<"span"> & {
-  /** Any drawing in the sticker's place, as large as the box. */
+  /** In the picture's place, such as a flag or a page of a document. */
   art?: React.ReactNode;
   ground?: Ground;
   /** A line drawing with no color, until it's ready. */

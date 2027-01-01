@@ -3,7 +3,7 @@ import { getDocumentPath } from "@/lib/training-paths";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { FileTextIcon, GlobeIcon, ScaleIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { type SeenTraining } from "../course-draft";
+import { type SeenTraining } from "../seen-training";
 
 function FromWhat({
   company,
@@ -55,7 +55,7 @@ function FromWhat({
         : t({
             description:
               "Under “Written from”, for a course with no file, when no official text on it was found or could be read.",
-            message: "No official text. Check that every lesson is right.",
+            message: "We found no official source. Check each lesson.",
           })}
     </HeadLine>
   );

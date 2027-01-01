@@ -3,7 +3,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-export function useStateNames(): Record<WorkState, string> {
+function useStateNames(): Record<WorkState, string> {
   const t = useExtracted();
 
   return {

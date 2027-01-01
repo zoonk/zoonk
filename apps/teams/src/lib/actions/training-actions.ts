@@ -1,7 +1,6 @@
 "use server";
 
 import { runTeamsCapability } from "@zoonk/core/teams/access/run-teams-capability";
-import { type TeamsAnswer } from "@zoonk/core/teams/access/teams-answer";
 import { addLanguage, updateLanguage } from "@zoonk/core/teams/languages/add-language";
 import { addWordsLanguage } from "@zoonk/core/teams/languages/add-words-language";
 import { approveEdition } from "@zoonk/core/teams/languages/approve-edition";
@@ -24,14 +23,13 @@ import {
 import { setCourseMark, writeCourseTest } from "@zoonk/core/teams/trainings/set-course-test";
 import { settlePoints } from "@zoonk/core/teams/trainings/settle-points";
 import { askToSign, setCoursePolicy } from "@zoonk/core/teams/trainings/signing";
-import { type Sorted, sortNeed } from "@zoonk/core/teams/trainings/sort-need";
-import { startBlankCourse, startCourse } from "@zoonk/core/teams/trainings/start-course";
+import { startBlankCourse } from "@zoonk/core/teams/trainings/start-course";
 import { takeLibraryCourse } from "@zoonk/core/teams/trainings/take-library-course";
 import { writeWhatFailed } from "@zoonk/core/teams/trainings/write-again";
 import { writeCourse } from "@zoonk/core/teams/trainings/write-course";
 import { addPoints, changeInWords } from "@zoonk/core/teams/trainings/write-points";
 import { type Unchecked } from "@zoonk/utils/unchecked";
-import { type Input, NOT_FOUND, changeFor } from "./change-for";
+import { type Input, changeFor } from "./change-for";
 
 export async function findColleaguesAction(
   company: Unchecked<string>,
@@ -43,24 +41,6 @@ export async function findColleaguesAction(
 
   const found = await runTeamsCapability({ capability: findColleagues, company, sent: { search } });
   return found.status === "ready" ? findColleagues.output.parse(found.data) : null;
-}
-
-/** It calls a model, so only a press asks. */
-export async function sortNeedAction(
-  company: Unchecked<string>,
-  input: Unchecked<{ hasDocuments: boolean; words: string }>,
-): Promise<TeamsAnswer<Sorted>> {
-  return typeof company === "string"
-    ? // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Its own schema reads what was sent.
-      sortNeed({ company, input: input as { hasDocuments: boolean; words: string } })
-    : NOT_FOUND;
-}
-
-export async function startCourseAction(
-  company: Unchecked<string>,
-  input: Unchecked<Input<typeof startCourse>>,
-) {
-  return changeFor(startCourse, company, input);
 }
 
 export async function startBlankAction(
