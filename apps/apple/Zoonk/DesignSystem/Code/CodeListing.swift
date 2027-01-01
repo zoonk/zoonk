@@ -464,7 +464,7 @@ private struct Terminal: View {
 
 /// Main's `CodeBlock`, in the ink color whatever the text around it, so a dimmed question's program
 /// stays readable: a file under its name, with the lines that matter marked; what someone types in
-/// a terminal, with what it prints; or what a program prints. Its lines draw their indentation as
+/// a terminal, with what it prints; what a program prints; or words to paste, such as a prompt. Its lines draw their indentation as
 /// room and their break points as zero-width spaces, so selecting one would copy neither as
 /// written: its button and a long press copy the code instead.
 struct CodeBlock: View {
@@ -482,14 +482,24 @@ struct CodeBlock: View {
   }
 
   var body: some View {
-    if block.isOutput {
-      ProgramOutputText(text: block.code)
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.muted, in: .rect(cornerRadius: Radius.xl))
+    if block.isToPaste || block.isOutput {
+      words
     } else {
       panel
     }
+  }
+
+  private var words: some View {
+    let isCopyable = canCopy && block.isToPaste
+
+    return ProgramOutputText(text: block.code)
+      .padding(12)
+      .padding(.trailing, isCopyable ? CopyCode.side(dynamicTypeSize) : 0)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .background(.muted, in: .rect(cornerRadius: Radius.xl))
+      .overlay(alignment: .topTrailing) {
+        if isCopyable { CopyCode(code: block.code).padding(4) }
+      }
   }
 
   private var panel: some View {
@@ -545,8 +555,9 @@ struct CodeBlock: View {
 }
 
 /// Main's `CopyCode`: over the end of a block's first line, on the block's own ground.
-private struct CopyCode: View {
+struct CopyCode: View {
   let code: String
+  var surface = Color.muted
 
   @State private var copies = 0
   @State private var isCopied = false
@@ -569,22 +580,26 @@ private struct CopyCode: View {
     }
   }
 
+  static func copy(_ code: String) {
+    UIPasteboard.general.string = code
+    announcePolitely(
+      String(
+        localized: "Copied", table: "DesignSystem",
+        comment: "The button on a block of program code, right after it copied the code."))
+  }
+
   var body: some View {
     Button {
-      UIPasteboard.general.string = code
+      Self.copy(code)
       copies += 1
       isCopied = true
-      announcePolitely(
-        String(
-          localized: "Copied", table: "DesignSystem",
-          comment: "The button on a block of program code, right after it copied the code."))
     } label: {
       Self.label(isCopied: isCopied).labelStyle(.iconOnly)
     }
     .buttonStyle(.ghost.icon)
     .buttonTone(.quiet)
     .controlSize(.small)
-    .background(.muted, in: .rect(cornerRadius: Radius.lg))
+    .background(surface, in: .rect(cornerRadius: Radius.lg))
     .task(id: copies) {
       guard isCopied, (try? await Task.sleep(for: .seconds(2))) != nil else { return }
       isCopied = false

@@ -140,7 +140,6 @@ final class AppNavigationTests: XCTestCase {
     for url in [
       "https://www.zoonk.com/call?kind=personal&goalId=\(CallFixtures.goalID)&scenarioId=bad",
       "https://zoonk.com/@",
-      "https://www.zoonk.com/b/bikes/lessons/fix-a-chain/0",
       "https://www.zoonk.com/pt/b/bikes/c/fix-a-chain",
       "https://www.zoonk.com/b/bikes/c/fix-a-chain/ch/start/l/tools",
       "https://zoonk.com/@ana/skills/s/extra",

@@ -59,6 +59,12 @@ final class CodeFenceTests: XCTestCase {
       "robots.txt")
   }
 
+  func testWordsToPasteHaveNoLanguageAndNoFile() {
+    XCTAssertTrue(FencedCode(code: "Write a reminder", language: nil).isToPaste)
+    XCTAssertFalse(FencedCode(code: "x", language: nil, title: "notes").isToPaste)
+    XCTAssertFalse(FencedCode(code: "x", language: "text").isToPaste)
+  }
+
   func testAPartOfAFileIsNeverTakenForAllOfIt() {
     XCTAssertTrue(FencedCode(code: "a\n  ...\nb", language: "ts").hasGap)
     XCTAssertFalse(FencedCode(code: "f(...args)", language: "ts").hasGap)

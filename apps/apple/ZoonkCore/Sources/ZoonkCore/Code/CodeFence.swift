@@ -153,6 +153,9 @@ public struct FencedCode: Equatable, Sendable {
     title == nil && language.map { ["text", "plaintext", "txt"].contains($0) } ?? false
   }
 
+  /// Words someone takes somewhere else, such as a prompt: neither code nor a file.
+  public var isToPaste: Bool { language == nil && title == nil }
+
   public func isMarked(line: Int) -> Bool { marked.contains { $0.contains(line) } }
 
   /// Lines left out of a file: half of one would run as if it were all of it.
