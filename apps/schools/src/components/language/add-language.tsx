@@ -33,10 +33,13 @@ export function AddLanguage({
   }
 
   const all = language === "all";
+
   const shown = all
     ? languages
     : FIRST.flatMap((code) => languages.filter((one) => one.code === code));
+
   const title = t("What are they learning?");
+
   const back = all
     ? { href: path, label: title }
     : { href: getClassPath(classId), label: t("Class") };
@@ -79,7 +82,9 @@ function StartingPoint({ classId, targetLanguage }: { classId: string; targetLan
   const path = `/classes/${classId}/language`;
 
   function give(start: "first" | "check") {
-    if (pending) return;
+    if (pending) {
+      return;
+    }
 
     change(() => giveLanguageAction({ classId, start, targetLanguage }), {
       onDone: () => {
