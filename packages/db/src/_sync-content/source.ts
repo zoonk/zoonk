@@ -1,6 +1,6 @@
 import { type Client } from "pg";
 import {
-  CATALOG_ORGANIZATIONS,
+  CATALOG_COURSES,
   CATALOG_ROWS,
   type ContentTable,
   NOT_SEEDED,
@@ -19,12 +19,7 @@ function getReader(source: Client): Reader {
 }
 
 async function readCourses(read: Reader) {
-  const courses = await read(
-    `SELECT * FROM courses
-      WHERE organization_id IN (${CATALOG_ORGANIZATIONS})
-        AND user_id IS NULL AND visibility = 'public' AND ${NOT_SEEDED}
-      ORDER BY id`,
-  );
+  const courses = await read(`SELECT * FROM courses WHERE ${CATALOG_COURSES} ORDER BY id`);
 
   const families = await read(
     "SELECT * FROM course_families WHERE id = ANY($1::uuid[]) ORDER BY id",
