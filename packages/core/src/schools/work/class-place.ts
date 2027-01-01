@@ -12,7 +12,7 @@ export async function listAskedItems({ classSubjectId, db }: ClassSubjectOf): Pr
     await db.execute<{ itemId: string }>(sql`
     SELECT DISTINCT question->>'itemId' AS "itemId"
     FROM assignments, jsonb_array_elements(content->'questions') question
-    WHERE class_subject_id = ${classSubjectId}::uuid AND given_by_id IS NOT NULL AND question->>'itemId' IS NOT NULL
+    WHERE class_subject_id = ${classSubjectId}::uuid AND given_by_id IS NOT NULL AND path IS NULL AND question->>'itemId' IS NOT NULL
       AND kind IN ('practice', 'quickCheck', 'test')`)
   ).rows;
 

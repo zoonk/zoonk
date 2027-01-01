@@ -25,8 +25,8 @@ export function makeCalendars(): (input: {
   };
 }
 
-/** A class with its year's own rules, for what happens on one of its days. */
-export async function readClassDays({ classId, db }: { classId: string; db: SchoolsDb }) {
+/** A class with its subjects, its year and the rules of that year. */
+export async function readClassInYear({ classId, db }: { classId: string; db: SchoolsDb }) {
   const row = foundRow(
     await db.query.schoolClasses.findFirst({
       where: { id: classId },
@@ -34,7 +34,12 @@ export async function readClassDays({ classId, db }: { classId: string; db: Scho
     }),
   );
 
-  const rules = yearRulesSchema.parse(row.year.rules);
+  return { ...row, rules: yearRulesSchema.parse(row.year.rules) };
+}
+
+/** A class with its year's own rules, for what happens on one of its days. */
+export async function readClassDays({ classId, db }: { classId: string; db: SchoolsDb }) {
+  const { rules, ...row } = await readClassInYear({ classId, db });
   const grade = getMainGrade(row);
 
   return {

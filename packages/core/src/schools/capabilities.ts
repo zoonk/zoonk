@@ -53,6 +53,7 @@ import { dismissSpokenLine } from "./language/say-line";
 import { dropLateChange, keepLateChange, seeLateChanges } from "./late/late-changes";
 import { MARKS_CAPABILITIES } from "./marks/marks-capabilities";
 import { removeNote, saveNote, seeNotes } from "./notes/person-notes";
+import { PATH_CAPABILITIES } from "./paths/path-capabilities";
 import { changeStudentGrade } from "./people/change-grade";
 import { addStudent, changePerson } from "./people/change-person";
 import { seeClassChoices } from "./people/class-choices";
@@ -292,6 +293,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   ...ROOM_CAPABILITIES,
   ...FAMILY_CAPABILITIES,
   ...MARKS_CAPABILITIES,
+  ...PATH_CAPABILITIES,
   ...STUDENT_CAPABILITIES,
   ...TEACHING_CAPABILITIES,
   ...ROUND_CAPABILITIES,

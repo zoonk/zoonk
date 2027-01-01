@@ -24,6 +24,7 @@ import { seedGradedTexts } from "./seed-graded-texts";
 import { seedHandIns } from "./seed-hand-ins";
 import { seedHeardLessons } from "./seed-heard-lessons";
 import { type SeededTalk, seedHistory, seedSteps, seedTalks } from "./seed-office";
+import { seedPaths } from "./seed-paths";
 import { seedPictures } from "./seed-pictures";
 import { type SeededRound, seedRound } from "./seed-rounds";
 import { seedSpanish } from "./seed-spanish";
@@ -1214,6 +1215,14 @@ const MINAS_TEXT = {
   text: "Some people say phones are bad at school and some people say they are good.\n\nLast week my bus broke down and I got home an hour late. I called my mom so nobody got scared. If my phone was at home I would not know what to do.\n\nPhones can also be a problem. In class people look at them and miss what the teacher says. So I think we should bring them, but keep them in our bags until the last bell.",
 } as const;
 
+/** The class that sits an official exam this year: its test, and the paths that came of it. */
+async function seedExamined() {
+  const examined = { className: "9º A", school: JARDIM, teacher: ["Caetano", "Mello"] } as const;
+  // Its paths are to the exam's own skills, which it writes.
+  await seedExam(examined);
+  return seedPaths(examined);
+}
+
 /**
  * Invented schools in five countries, one of them a town with six. Marina works in two of them and has a
  * daughter in a third. The sign-ins are in the local app guide.
@@ -1345,7 +1354,7 @@ export async function seedSchools(): Promise<void> {
     teacher: ["Alun", "Rees"],
   });
 
-  await seedExam({ className: "9º A", school: JARDIM, teacher: ["Caetano", "Mello"] });
+  const onPaths = await seedExamined();
 
   await seedFamilies({
     adults: [
@@ -1367,7 +1376,7 @@ export async function seedSchools(): Promise<void> {
     { course: "check-in-class:pt", key: JARDIM.key, minutes: [7], who: ["Marina", "Alves"] },
   ]);
 
-  await seedPictures([...units, ...heard, ...spoken]);
+  await seedPictures([...units, ...heard, ...onPaths, ...spoken]);
 
   // One classes are taking now, a town's and a school's own.
   for (const round of ROUNDS) {

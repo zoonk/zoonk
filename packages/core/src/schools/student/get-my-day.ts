@@ -2,13 +2,15 @@ import "server-only";
 import { type ContentStage } from "@zoonk/db/enums";
 import { cacheLife } from "next/cache";
 import { z } from "zod";
-import { getLessonNameRows, toIdKey } from "../../library/_utils/shared-rows";
+import { getLessonNameRows, getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { loadCourseUnits } from "../../library/courses/load-course-lessons";
+import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
 import { listLessonPictures } from "../../library/lessons/list-lesson-pictures";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { readSharedLibrary } from "../access/shared-library";
 import { listItemNames } from "../library/shared-items";
+import { pictureSkills } from "../library/skill-pictures";
 import { defineSchoolTask } from "../phone/define-school-task";
 import { listLessonsOfItems } from "../work/class-place";
 import { studentDaySchema } from "./day-contract";
@@ -49,6 +51,18 @@ export async function getWorkLessons({ work }: Pick<MyWork, "work">): Promise<Li
   );
 }
 
+/** What their paths are for. */
+async function getPathGoals({ work }: Pick<MyWork, "work">): Promise<Library["skills"]> {
+  const skillIds = toIdKey(work.map(({ path }) => path?.goalSkillId));
+
+  const [names, pictures] =
+    skillIds.length > 0
+      ? await Promise.all([getSkillNameRows(skillIds), pictureSkills(skillIds)])
+      : [[], new Map<string, LessonIcon>()];
+
+  return new Map(names.map(({ id, name }) => [id, { name, picture: pictures.get(id) ?? null }]));
+}
+
 /** What the library says of everything this student was given. */
 export async function getMyLibrary(mine: MyWork): Promise<Library> {
   const courseIds = toIdKey(mine.subjects.map(({ courseId }) => courseId));
@@ -65,11 +79,12 @@ export async function getMyLibrary(mine: MyWork): Promise<Library> {
     ),
   );
 
-  const [courses, taught, lessons, topics] = await Promise.all([
+  const [courses, taught, lessons, topics, skills] = await Promise.all([
     Promise.all(courseIds.map(async (id) => [id, await getCourseUnits(id)] as const)),
     itemIds.length > 0 ? getLessonsOfItems(itemIds) : [],
     getWorkLessons(mine),
     topicIds.length > 0 ? listItemNames(topicIds) : [],
+    getPathGoals(mine),
   ]);
 
   const byItem = Map.groupBy(taught, ({ itemId }) => itemId);
@@ -80,6 +95,7 @@ export async function getMyLibrary(mine: MyWork): Promise<Library> {
     lessonsOfItem: new Map(
       [...byItem].map(([id, rows]) => [id, rows.map(({ lessonId }) => lessonId)]),
     ),
+    skills,
     topics: new Map(topics.map(({ id, ...topic }) => [id, topic])),
   };
 }

@@ -32,7 +32,12 @@ export const dayItemSchema = z
     opens: opensSchema,
     /** The day it opens, for a test that stays open until `dueOn`. Null for anything else. */
     opensOn: z.string().nullable(),
-    /** The lesson's. Null for anything else, which goes by its kind's. */
+    /**
+     * Set for a path of theirs, which is one thing to do however many activities it has: this is the next of them, under
+     * the name and the picture of what the path is for.
+     */
+    path: z.object({ done: z.int(), of: z.int() }).nullable(),
+    /** The lesson's, or of what a path is for. Null for anything else, which goes by its kind's. */
     picture: lessonIconSchema,
     subject: ownSubjectSchema,
     title: z.string(),

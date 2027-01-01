@@ -103,7 +103,8 @@
                 },
                 "title": "The bridge of roots",
                 "opensOn": null,
-                "picture": null
+                "picture": null,
+                "path": null
               },
               {
                 "dueOn": null,
@@ -124,7 +125,8 @@
                 },
                 "title": "Your street",
                 "opensOn": null,
-                "picture": null
+                "picture": null,
+                "path": null
               },
               {
                 "dueOn": null,
@@ -145,7 +147,8 @@
                 },
                 "title": "Two plants",
                 "opensOn": null,
-                "picture": null
+                "picture": null,
+                "path": null
               },
               {
                 "dueOn": null,
@@ -166,7 +169,8 @@
                 },
                 "title": "Your street to scale",
                 "opensOn": null,
-                "picture": null
+                "picture": null,
+                "path": null
               }
             ],
             "isInClass": false,
@@ -191,7 +195,8 @@
                 },
                 "title": "A plant in the dark",
                 "opensOn": null,
-                "picture": null
+                "picture": null,
+                "path": null
               }
             ],
             "speaking": [],
@@ -215,7 +220,8 @@
               },
               "title": "Paint that matches",
               "opensOn": null,
-              "picture": null
+              "picture": null,
+              "path": null
             }
           }
         }
@@ -294,7 +300,8 @@
               },
               "title": "Your street to scale",
               "opensOn": null,
-              "picture": null
+              "picture": null,
+              "path": null
             }
           },
           "today": "2026-12-24",
@@ -323,7 +330,8 @@
                     },
                     "title": "Paint that matches",
                     "opensOn": null,
-                    "picture": null
+                    "picture": null,
+                    "path": null
                   },
                   "key": "6925802f-526e-89db-8db9-5be51201e481",
                   "state": "next",
@@ -354,7 +362,8 @@
                     },
                     "title": "A recipe for the whole class picnic",
                     "opensOn": null,
-                    "picture": null
+                    "picture": null,
+                    "path": null
                   },
                   "key": "3110304c-7de9-8942-88d5-5c457f083c50",
                   "state": "open",
@@ -387,7 +396,8 @@
               },
               "title": "Find equal ratios",
               "opensOn": null,
-              "picture": null
+              "picture": null,
+              "path": null
             }
           ]
         }
@@ -882,7 +892,8 @@
                 },
                 "title": "The bridge of roots",
                 "opensOn": null,
-                "picture": null
+                "picture": null,
+                "path": null
               },
               {
                 "dueOn": null,
@@ -903,7 +914,8 @@
                 },
                 "title": "Paint that matches",
                 "opensOn": null,
-                "picture": null
+                "picture": null,
+                "path": null
               },
               {
                 "dueOn": null,
@@ -924,7 +936,8 @@
                 },
                 "title": "Your street",
                 "opensOn": null,
-                "picture": null
+                "picture": null,
+                "path": null
               },
               {
                 "dueOn": null,
@@ -945,7 +958,8 @@
                 },
                 "title": "Two plants",
                 "opensOn": null,
-                "picture": null
+                "picture": null,
+                "path": null
               }
             ],
             "isInClass": false,
@@ -970,7 +984,8 @@
                 },
                 "title": "A plant in the dark",
                 "opensOn": null,
-                "picture": null
+                "picture": null,
+                "path": null
               }
             ],
             "speaking": [],
@@ -994,7 +1009,8 @@
               },
               "title": "Ratios check",
               "opensOn": "2026-12-23",
-              "picture": null
+              "picture": null,
+              "path": null
             }
           }
         }
@@ -1073,7 +1089,8 @@
               },
               "title": "Ratios check",
               "opensOn": null,
-              "picture": null
+              "picture": null,
+              "path": null
             }
           },
           "today": "2026-12-24",
@@ -1102,7 +1119,8 @@
                     },
                     "title": "Paint that matches",
                     "opensOn": null,
-                    "picture": null
+                    "picture": null,
+                    "path": null
                   },
                   "key": "6925802f-526e-89db-8db9-5be51201e481",
                   "state": "next",
@@ -1133,7 +1151,8 @@
                     },
                     "title": "A recipe for the whole class picnic",
                     "opensOn": null,
-                    "picture": null
+                    "picture": null,
+                    "path": null
                   },
                   "key": "3110304c-7de9-8942-88d5-5c457f083c50",
                   "state": "open",
@@ -1166,7 +1185,8 @@
               },
               "title": "Your street to scale",
               "opensOn": null,
-              "picture": null
+              "picture": null,
+              "path": null
             },
             {
               "dueOn": "2026-12-28",
@@ -1187,7 +1207,8 @@
               },
               "title": "Find equal ratios",
               "opensOn": null,
-              "picture": null
+              "picture": null,
+              "path": null
             }
           ]
         }
@@ -2281,7 +2302,8 @@
                 },
                 "title": "The bridge of roots",
                 "opensOn": null,
-                "picture": null
+                "picture": null,
+                "path": null
               },
               {
                 "dueOn": null,
@@ -2302,7 +2324,8 @@
                 },
                 "title": "Paint that matches",
                 "opensOn": null,
-                "picture": null
+                "picture": null,
+                "path": null
               },
               {
                 "dueOn": null,
@@ -2323,7 +2346,8 @@
                 },
                 "title": "Your street",
                 "opensOn": null,
-                "picture": null
+                "picture": null,
+                "path": null
               },
               {
                 "dueOn": null,
@@ -2344,7 +2368,8 @@
                 },
                 "title": "Two plants",
                 "opensOn": null,
-                "picture": null
+                "picture": null,
+                "path": null
               },
               {
                 "dueOn": null,
@@ -2365,7 +2390,8 @@
                 },
                 "title": "Your street to scale",
                 "opensOn": null,
-                "picture": null
+                "picture": null,
+                "path": null
               }
             ],
             "isInClass": false,
@@ -2390,7 +2416,8 @@
                 },
                 "title": "A plant in the dark",
                 "opensOn": null,
-                "picture": null
+                "picture": null,
+                "path": null
               }
             ],
             "speaking": [],
@@ -2414,7 +2441,8 @@
               },
               "title": "Ratios check",
               "opensOn": "2026-12-23",
-              "picture": null
+              "picture": null,
+              "path": null
             }
           }
         }
@@ -2488,7 +2516,8 @@
                 },
                 "title": "Your street to scale",
                 "opensOn": null,
-                "picture": null
+                "picture": null,
+                "path": null
               }
             ],
             "isInClass": false,
@@ -2515,7 +2544,8 @@
               },
               "title": "Ratios check",
               "opensOn": null,
-              "picture": null
+              "picture": null,
+              "path": null
             }
           },
           "today": "2026-12-24",
@@ -2544,7 +2574,8 @@
                     },
                     "title": "Paint that matches",
                     "opensOn": null,
-                    "picture": null
+                    "picture": null,
+                    "path": null
                   },
                   "key": "6925802f-526e-89db-8db9-5be51201e481",
                   "state": "next",
@@ -2575,7 +2606,8 @@
                     },
                     "title": "A recipe for the whole class picnic",
                     "opensOn": null,
-                    "picture": null
+                    "picture": null,
+                    "path": null
                   },
                   "key": "3110304c-7de9-8942-88d5-5c457f083c50",
                   "state": "open",
@@ -2608,7 +2640,8 @@
               },
               "title": "Find equal ratios",
               "opensOn": null,
-              "picture": null
+              "picture": null,
+              "path": null
             }
           ]
         }
@@ -2708,7 +2741,8 @@
                 },
                 "title": "Find equal ratios",
                 "opensOn": null,
-                "picture": null
+                "picture": null,
+                "path": null
               },
               {
                 "dueOn": null,
@@ -2729,7 +2763,8 @@
                 },
                 "title": "The bridge of roots",
                 "opensOn": null,
-                "picture": null
+                "picture": null,
+                "path": null
               },
               {
                 "dueOn": null,
@@ -2750,7 +2785,8 @@
                 },
                 "title": "Paint that matches",
                 "opensOn": null,
-                "picture": null
+                "picture": null,
+                "path": null
               },
               {
                 "dueOn": null,
@@ -2771,7 +2807,8 @@
                 },
                 "title": "Your street",
                 "opensOn": null,
-                "picture": null
+                "picture": null,
+                "path": null
               },
               {
                 "dueOn": null,
@@ -2792,7 +2829,8 @@
                 },
                 "title": "Two plants",
                 "opensOn": null,
-                "picture": null
+                "picture": null,
+                "path": null
               },
               {
                 "dueOn": null,
@@ -2813,7 +2851,8 @@
                 },
                 "title": "Your street to scale",
                 "opensOn": null,
-                "picture": null
+                "picture": null,
+                "path": null
               }
             ],
             "isInClass": false,
@@ -2838,7 +2877,8 @@
                 },
                 "title": "A plant in the dark",
                 "opensOn": null,
-                "picture": null
+                "picture": null,
+                "path": null
               }
             ],
             "speaking": [],
@@ -2862,7 +2902,8 @@
               },
               "title": "Ratios check",
               "opensOn": "2026-12-23",
-              "picture": null
+              "picture": null,
+              "path": null
             }
           }
         }
@@ -2934,7 +2975,8 @@
                 },
                 "title": "Your street to scale",
                 "opensOn": null,
-                "picture": null
+                "picture": null,
+                "path": null
               },
               {
                 "dueOn": "2026-12-28",
@@ -2955,7 +2997,8 @@
                 },
                 "title": "Find equal ratios",
                 "opensOn": null,
-                "picture": null
+                "picture": null,
+                "path": null
               }
             ],
             "isInClass": false,
@@ -2982,7 +3025,8 @@
               },
               "title": "Ratios check",
               "opensOn": null,
-              "picture": null
+              "picture": null,
+              "path": null
             }
           },
           "today": "2026-12-24",
@@ -3011,7 +3055,8 @@
                     },
                     "title": "Paint that matches",
                     "opensOn": null,
-                    "picture": null
+                    "picture": null,
+                    "path": null
                   },
                   "key": "6925802f-526e-89db-8db9-5be51201e481",
                   "state": "next",
@@ -3042,7 +3087,8 @@
                     },
                     "title": "A recipe for the whole class picnic",
                     "opensOn": null,
-                    "picture": null
+                    "picture": null,
+                    "path": null
                   },
                   "key": "3110304c-7de9-8942-88d5-5c457f083c50",
                   "state": "open",
@@ -3094,7 +3140,8 @@
                 },
                 "title": "The bridge of roots",
                 "opensOn": null,
-                "picture": null
+                "picture": null,
+                "path": null
               }
             ],
             "isInClass": false,
@@ -3121,7 +3168,8 @@
               },
               "title": "Your street",
               "opensOn": null,
-              "picture": null
+              "picture": null,
+              "path": null
             }
           },
           "today": "2026-12-24",
@@ -3146,7 +3194,8 @@
               },
               "title": "The Crow and the Pitcher",
               "opensOn": null,
-              "picture": null
+              "picture": null,
+              "path": null
             },
             {
               "dueOn": null,
@@ -3167,7 +3216,8 @@
               },
               "title": "The Lion and the Mouse",
               "opensOn": null,
-              "picture": null
+              "picture": null,
+              "path": null
             },
             {
               "dueOn": null,
@@ -3188,7 +3238,8 @@
               },
               "title": "The octopus who escaped",
               "opensOn": null,
-              "picture": null
+              "picture": null,
+              "path": null
             }
           ]
         }
@@ -3234,7 +3285,8 @@
               },
               "title": "Two plants",
               "opensOn": null,
-              "picture": null
+              "picture": null,
+              "path": null
             }
           },
           "today": "2026-12-24",
@@ -3259,7 +3311,8 @@
               },
               "title": "A plant in the dark",
               "opensOn": null,
-              "picture": null
+              "picture": null,
+              "path": null
             }
           ]
         }

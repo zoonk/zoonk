@@ -1,8 +1,10 @@
 "use client";
 
 import { SchoolLink } from "@/components/app/school-link";
+import { getStopPath } from "@/lib/learning-paths";
 import { type LessonEnd as End, openNextLesson } from "@/lib/lesson/student-lesson-requests";
 import { getStudentCertificatePath } from "@/lib/school-paths";
+import { type NextStop } from "@zoonk/core/schools/paths/get-paths";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
@@ -64,6 +66,24 @@ function EndActions({
   );
 }
 
+/** A path goes on to its next activity, or is over. What the class does next waits on Today. */
+function PathEndActions({ isHeard, next }: { isHeard: boolean; next: NextStop }) {
+  const t = useExtracted();
+
+  return next ? (
+    <>
+      <DoneLink href="/today" isHeard={isHeard} />
+      <EnterLink href={getStopPath(next)} link={SchoolLink}>
+        <EndLabel icon={ArrowRightIcon} isHeard={isHeard}>
+          {t("Next")}
+        </EndLabel>
+      </EnterLink>
+    </>
+  ) : (
+    <EndActions classSubjectId="" courseId={null} isHeard={isHeard} next={null} />
+  );
+}
+
 function LastLessonEnd({
   certificate,
   isHeard,
@@ -97,6 +117,7 @@ export function renderLessonEnd({
   courseId,
   end,
   isHeard,
+  onPath,
   onRetry,
   title,
 }: Pick<LessonEndSlotProps, "completion" | "onRetry"> & {
@@ -105,13 +126,15 @@ export function renderLessonEnd({
   end: End | null;
   /** For a child who doesn't read yet. */
   isHeard: boolean;
+  /** What comes next on the path it's on. Null for a lesson that's on none. */
+  onPath: { next: NextStop } | null;
   title: string;
 }) {
   if (completion.status === "saved" && end?.certificate) {
     return <LastLessonEnd certificate={end.certificate} isHeard={isHeard} />;
   }
 
-  const next = end?.next ?? null;
+  const next = onPath ? onPath.next : (end?.next ?? null);
 
   return (
     <LessonResult
@@ -124,12 +147,16 @@ export function renderLessonEnd({
       onRetry={onRetry}
       title={title}
     >
-      <EndActions
-        classSubjectId={classSubjectId}
-        courseId={courseId}
-        isHeard={isHeard}
-        next={next}
-      />
+      {onPath ? (
+        <PathEndActions isHeard={isHeard} next={onPath.next} />
+      ) : (
+        <EndActions
+          classSubjectId={classSubjectId}
+          courseId={courseId}
+          isHeard={isHeard}
+          next={end?.next ?? null}
+        />
+      )}
     </LessonResult>
   );
 }

@@ -2,8 +2,8 @@ import "server-only";
 import { getLessonSkillRows, getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
 import { listSkillsToPractice } from "../../library/items/practice-bank";
-import { listSkillPictures } from "../../library/skills/list-skill-pictures";
 import { type ListedItem } from "../library/library-contract";
+import { pictureSkills } from "../library/skill-pictures";
 import { listStagesFor } from "./old-enough";
 
 /** What a class has questions about now: the skills of its latest lessons, and then of the topics it's at. */
@@ -49,7 +49,7 @@ export async function listSkillsNow({
   const isNew = askedId !== undefined && askable.has(askedId) && !latest.includes(askedId);
 
   const shown = isNew ? [askedId, ...latest] : latest;
-  const pictures = await listSkillPictures(toIdKey(shown));
+  const pictures = await pictureSkills(toIdKey(shown));
 
   return shown.map((id) => ({
     id,

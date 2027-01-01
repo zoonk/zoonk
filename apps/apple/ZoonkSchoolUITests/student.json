@@ -61,7 +61,8 @@
                 },
                 "title": "A plant in the dark",
                 "opensOn": null,
-                "picture": null
+                "picture": null,
+                "path": null
               },
               {
                 "dueOn": null,
@@ -82,7 +83,8 @@
                 },
                 "title": "The octopus who escaped",
                 "opensOn": null,
-                "picture": null
+                "picture": null,
+                "path": null
               },
               {
                 "dueOn": null,
@@ -103,7 +105,8 @@
                 },
                 "title": "The Lion and the Mouse",
                 "opensOn": null,
-                "picture": null
+                "picture": null,
+                "path": null
               },
               {
                 "dueOn": null,
@@ -124,7 +127,8 @@
                 },
                 "title": "The Crow and the Pitcher",
                 "opensOn": null,
-                "picture": null
+                "picture": null,
+                "path": null
               },
               {
                 "dueOn": null,
@@ -145,7 +149,8 @@
                 },
                 "title": "The bridge of roots",
                 "opensOn": null,
-                "picture": null
+                "picture": null,
+                "path": null
               },
               {
                 "dueOn": null,
@@ -166,7 +171,8 @@
                 },
                 "title": "Your street",
                 "opensOn": null,
-                "picture": null
+                "picture": null,
+                "path": null
               },
               {
                 "dueOn": null,
@@ -187,7 +193,8 @@
                 },
                 "title": "Two plants",
                 "opensOn": null,
-                "picture": null
+                "picture": null,
+                "path": null
               }
             ],
             "isInClass": false,
@@ -214,7 +221,8 @@
               },
               "title": "Paint that matches",
               "opensOn": null,
-              "picture": null
+              "picture": null,
+              "path": null
             }
           }
         }

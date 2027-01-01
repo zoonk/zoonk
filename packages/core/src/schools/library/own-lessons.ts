@@ -146,6 +146,50 @@ function toRow(lesson: AskedOfFile) {
   return { ...row, id: randomUUIDv7(), isShared: true };
 }
 
+/** Adds what nobody at the school asked for yet, and owes its writing in the same transaction. Says how many. */
+export async function keepAsked({
+  db,
+  gradeKey,
+  lessons,
+  madeById,
+  now,
+  subjectKey,
+}: {
+  db: SchoolsDb;
+  gradeKey: string;
+  lessons: readonly AskedOfFile[];
+  madeById: string;
+  now: Date;
+  subjectKey: string;
+}): Promise<number> {
+  const isNew: AskedOfFile[] = [];
+
+  // One transaction has one connection.
+  for (const lesson of lessons) {
+    // oxlint-disable-next-line no-await-in-loop -- See above.
+    if (!(await isAsked(db, { gradeKey, lesson, subjectKey }))) {
+      isNew.push(lesson);
+    }
+  }
+
+  // The same file asked for again keeps what's there.
+  const added =
+    isNew.length > 0
+      ? await db
+          .insert(tables.ownLessons)
+          .values(isNew.map((lesson) => ({ ...toRow(lesson), gradeKey, madeById, subjectKey })))
+          .onConflictDoNothing()
+          .returning({ id: tables.ownLessons.id })
+      : [];
+
+  for (const { id } of added) {
+    // oxlint-disable-next-line no-await-in-loop -- See above.
+    await oweSchoolWork(db, { dueAt: now, kind: "writeOwnLesson", rowId: id });
+  }
+
+  return added.length;
+}
+
 /** Puts what a teacher asked for from their own file in their school's library, to be written. */
 export const keepOwnLessons = defineSchoolChange({
   area: "teaching",
@@ -169,42 +213,19 @@ export const keepOwnLessons = defineSchoolChange({
       return refuse("notThere");
     }
 
-    const isNew: AskedOfFile[] = [];
-
-    // One transaction has one connection.
-    for (const lesson of lessons) {
-      // oxlint-disable-next-line no-await-in-loop -- See above.
-      if (!(await isAsked(db, { gradeKey, lesson, subjectKey }))) {
-        isNew.push(lesson);
-      }
-    }
-
-    // The same file asked for again keeps what's there.
-    const added =
-      isNew.length > 0
-        ? await db
-            .insert(tables.ownLessons)
-            .values(
-              isNew.map((lesson) => ({
-                ...toRow(lesson),
-                gradeKey,
-                madeById: actor.personId,
-                subjectKey,
-              })),
-            )
-            .onConflictDoNothing()
-            .returning({ id: tables.ownLessons.id })
-        : [];
-
-    for (const { id } of added) {
-      // oxlint-disable-next-line no-await-in-loop -- See above.
-      await oweSchoolWork(db, { dueAt: now, kind: "writeOwnLesson", rowId: id });
-    }
+    const added = await keepAsked({
+      db,
+      gradeKey,
+      lessons,
+      madeById: actor.personId,
+      now,
+      subjectKey,
+    });
 
     return {
       after: { titles: lessons.map((lesson) => lesson.title) },
       before: null,
-      output: { added: added.length },
+      output: { added },
     };
   },
   starts: () => startWritingLessons(),

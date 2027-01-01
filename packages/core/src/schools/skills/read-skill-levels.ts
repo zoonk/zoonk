@@ -22,7 +22,9 @@ export type SkillStanding = {
 };
 
 /** What somebody doesn't know yet: what needs a hand first, and of two alike what they were asked about last. */
-export function listToLearn(standings: readonly SkillStanding[]): SkillStanding[] {
+export function listToLearn<Standing extends SkillStanding>(
+  standings: readonly Standing[],
+): Standing[] {
   return standings
     .filter(({ level }) => level === "needsHand" || level === "gettingThere")
     .toSorted(

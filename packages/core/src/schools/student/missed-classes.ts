@@ -14,7 +14,11 @@ export function listMissedClasses({
 }): MissedClass[] {
   return mine.subjects.flatMap((subject) => {
     const hasWork = mine.work.some(
-      (one) => one.classSubjectId === subject.id && one.isGiven && one.givenOn === day,
+      (one) =>
+        one.classSubjectId === subject.id &&
+        one.isGiven &&
+        one.path === null &&
+        one.givenOn === day,
     );
 
     return subject.taught

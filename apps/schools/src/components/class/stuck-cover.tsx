@@ -1,8 +1,9 @@
 "use client";
 
-import { getAskPath, getGivePracticePath, getSkillPlanPath } from "@/lib/school-paths";
+import { getAskPath, getSkillPlanPath } from "@/lib/school-paths";
 import { type ClassLearningView } from "@zoonk/core/schools/day/get-class-learning";
 import { type SeenClass } from "@zoonk/core/schools/day/see-class";
+import { type ClassPaths } from "@zoonk/core/schools/paths/get-paths";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { CoverFaces } from "@zoonk/learn/_components/cover-faces";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
@@ -19,8 +20,11 @@ import { useState } from "react";
 import { OpenLineButton } from "../look/open-line";
 import { Pager } from "../look/pager";
 import { SchoolCover } from "../look/school-cover";
+import { ClassNeedsCover } from "./class-needs-cover";
 import { useStudentNames } from "./student-names";
 
+/** Past this nobody gets to the end of them, and the largest come first. */
+const MOST_SHOWN = 3;
 const MOST_NAMED = 4;
 const MOST_FACES = 3;
 
@@ -65,9 +69,9 @@ function StuckLine({ group: { choice, skillName } }: { group: StuckGroup }) {
   );
 }
 
-/** Opens what helps. It gives nothing by itself. */
+/** Opens what helps a mistake several made. It gives nothing by itself. */
 function HelpLink({
-  group: { classSubjectId, hasPractice, personIds, skillId },
+  group: { classSubjectId, personIds, skillId },
   seen: { id: classId, may },
 }: {
   group: StuckGroup;
@@ -76,21 +80,13 @@ function HelpLink({
   const t = useExtracted();
 
   if (may.giveWork) {
-    const getPath = hasPractice ? getGivePracticePath : getSkillPlanPath;
-
     return (
       <EnterLink
-        href={getPath({ classId, classSubjectId, personIds, skillId })}
+        href={getSkillPlanPath({ classId, classSubjectId, personIds, skillId })}
         prefetch={false}
         size="lg"
       >
-        {hasPractice
-          ? t({
-              description:
-                "[button] Opens practice that would help a few students, for their teacher to choose from.",
-              message: "Find them practice",
-            })
-          : t("Teach it again")}
+        {t("Teach it again")}
       </EnterLink>
     );
   }
@@ -113,20 +109,50 @@ function HelpLink({
   );
 }
 
-/** Who's stuck on the same thing, one group at a time. Going to the next does nothing about this one. */
+/**
+ * Who needs something from their teacher, one thing at a time: the students with no path yet first, then each mistake
+ * several made alike. Going to the next does nothing about this one.
+ */
 export function StuckCover({
   groups,
+  needs,
   seen,
 }: {
   groups: readonly StuckGroup[];
+  /** Empty for whoever may not give them a path. */
+  needs: ClassPaths["needs"];
   seen: Pick<SeenClass, "id" | "may" | "students">;
 }) {
   const nameStudents = useStudentNames();
   const [index, setIndex] = useState(0);
-  const group = groups[index] ?? groups[0];
+
+  // A path is what helps somebody who only needs a hand, so a group is what they all got wrong the same way.
+  const hasNeeds = needs.length > 0;
+
+  const shown = groups
+    .filter(({ choice }) => choice !== null || !seen.may.giveWork)
+    .slice(0, MOST_SHOWN - Number(hasNeeds));
+
+  const of = shown.length + Number(hasNeeds);
+
+  if (of === 0) {
+    return null;
+  }
+
+  const current = index % of;
+
+  const pager = of > 1 && (
+    <Pager current={current + 1} of={of} open={{ onClick: () => setIndex((current + 1) % of) }} />
+  );
+
+  const group = shown[current - Number(hasNeeds)];
 
   if (!group) {
-    return null;
+    return (
+      <CoverShelf>
+        <ClassNeedsCover chip={pager} needs={needs} seen={seen} />
+      </CoverShelf>
+    );
   }
 
   const stuck = seen.students.filter(({ personId }) => group.personIds.includes(personId));
@@ -143,17 +169,9 @@ export function StuckCover({
               .map(({ name, personId }) => ({ id: personId, name: name.full }))}
           />
         }
-        chip={
-          groups.length > 1 && (
-            <Pager
-              current={index + 1}
-              of={groups.length}
-              open={{ onClick: () => setIndex((index + 1) % groups.length) }}
-            />
-          )
-        }
+        chip={pager}
         ground="needed"
-        line={<StuckLine group={group} key={`${group.classSubjectId}:${index}`} />}
+        line={<StuckLine group={group} key={`${group.classSubjectId}:${current}`} />}
         title={nameStudents(stuck, MOST_NAMED)}
       />
     </CoverShelf>

@@ -7,9 +7,13 @@ import { toDueAt } from "./due-days";
 import { toSchoolDay } from "./given-rows";
 import { readAssignment } from "./read-assignment";
 
-/** A test's hours are its own, and nobody gave what a class answered together or the lesson it does next. */
-export function hasDueDay({ givenById, kind }: Pick<Assignment, "givenById" | "kind">): boolean {
-  return givenById !== null && kind !== "test" && kind !== "quickCheck";
+/** A test's hours are its own, a path has no day, and nobody gave what a class answered together or the lesson it does next. */
+export function hasDueDay({
+  givenById,
+  kind,
+  path,
+}: Pick<Assignment, "givenById" | "kind" | "path">): boolean {
+  return givenById !== null && path === null && kind !== "test" && kind !== "quickCheck";
 }
 
 /** More days for what a class already has, fewer, or any day. What students handed in stays as it is. */

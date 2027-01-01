@@ -9,6 +9,7 @@ import { type OfficialCourse, getOfficialCourse } from "../courses/followed-cour
 import { classMeetsSchema, listMeetings } from "../day/class-meets";
 import { toMinutes } from "../day/clock-time";
 import { type ClassDays } from "../day/read-class";
+import { NOT_ON_A_PATH } from "../paths/path-shape";
 import { readPlannedClass } from "../teaching/plan-place";
 
 /** One grade of one class's subject, as somebody who writes for it needs it. Nothing here says whose class it is. */
@@ -99,7 +100,8 @@ async function readTracks({
 
   const given = await db.query.assignments.findMany({
     columns: { lessonId: true },
-    where: { classSubjectId, lessonId: { isNotNull: true } },
+    // What one student is given to catch up on says nothing of where the class is.
+    where: { ...NOT_ON_A_PATH, classSubjectId, lessonId: { isNotNull: true } },
   });
 
   const today = toIsoDay(getSchoolDay({ now, timeZone: school.timeZone }));

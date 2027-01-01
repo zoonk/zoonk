@@ -7,6 +7,8 @@ import { findOpenLessons } from "../work/open-lessons";
 import { type DayItem, type StudentDay } from "./day-contract";
 import { byDue, findTop } from "./find-top";
 import { type MyWork } from "./list-my-work";
+import { type PathGoals, listPaths } from "./list-paths";
+import { listTests } from "./list-tests";
 import { listMissedClasses } from "./missed-classes";
 
 type Subject = MyWork["subjects"][number];
@@ -20,6 +22,8 @@ export type Library = {
   lessons: ReadonlyMap<string, { minutes: number; picture: LessonIcon | null; title: string }>;
   /** The lessons proven to teach each official item. */
   lessonsOfItem: ReadonlyMap<string, readonly string[]>;
+  /** What their paths are for. */
+  skills: PathGoals;
   /** What each official item is called, for the days they were away. */
   topics: ReadonlyMap<string, { picture: LessonIcon | null; title: string }>;
 };
@@ -64,6 +68,7 @@ export function toItem({
     minutes: lesson?.minutes ?? null,
     opens: { assignmentId: given.id },
     opensOn: given.opensOn,
+    path: null,
     picture: lesson?.picture ?? null,
     subject,
     title: given.title ?? lesson?.title ?? "",
@@ -137,9 +142,12 @@ function findGivenLesson({
   mine: MyWork;
   subject: Subject;
 }) {
-  return mine.work.findLast(
+  const all = mine.work.filter(
     (given) => given.classSubjectId === subject.id && given.lessonId === lessonId,
   );
+
+  // The class's own stands for it in the course, whatever they have on a path.
+  return all.findLast(({ path }) => path === null) ?? all.at(-1);
 }
 
 /** A lesson of the course, through what the class already has of it or as the one it opens next. */
@@ -172,6 +180,7 @@ export function toLessonItem({
         minutes: lesson.minutes,
         opens: { classSubjectId: subject.id, courseId, lessonId: lesson.id },
         opensOn: null,
+        path: null,
         picture: lesson.picture,
         subject,
         title: lesson.title,
@@ -190,6 +199,7 @@ function listMissed({ library, mine }: { library: Library; mine: MyWork }) {
           (one) =>
             one.classSubjectId === subject.id &&
             one.isGiven &&
+            one.path === null &&
             one.givenOn === day &&
             one.isOpen &&
             // A test they still have days for wasn't missed: it's the first thing to do.
@@ -231,40 +241,6 @@ function listMissed({ library, mine }: { library: Library; mine: MyWork }) {
     });
 }
 
-/**
- * Tests that aren't the thing to do now: one that's coming, one they may take again, and one they weren't here for
- * that only their teacher can give them.
- */
-function listTests({
-  mine,
-  show,
-}: {
-  mine: MyWork;
-  show: (given: readonly Given[]) => DayItem[];
-}): DayItem[] {
-  const isAway = new Set(mine.awayOn.filter((day) => day < mine.today));
-
-  const isMissed = ({ dueOn, givenOn, isOpen, opensOn }: Given) =>
-    !isOpen &&
-    givenOn !== null &&
-    isAway.has(givenOn) &&
-    // They had the other days of one that was open over several.
-    (opensOn === null || (dueOn !== null && isAway.has(dueOn)));
-
-  const all = mine.work.filter(({ kind }) => kind === "test");
-  const tests = all.filter(({ isDone }) => !isDone);
-
-  const coming = tests.filter(
-    (test) => !test.isOpen && !isMissed(test) && (test.dueAt ?? "") > mine.now,
-  );
-
-  return [
-    ...show(all.filter(({ isDone, isOpen }) => isDone && isOpen)),
-    ...show(tests.filter((test) => isMissed(test))).map((test) => ({ ...test, isMissed: true })),
-    ...show(coming.toSorted(byDue)),
-  ];
-}
-
 const NOTHING: StudentDay = {
   catchUp: null,
   due: [],
@@ -301,19 +277,23 @@ export function planDay({ library, mine }: { library: Library; mine: MyWork }): 
   const isOwnPace = new Set(speaking.map(({ subject }) => subject.id));
 
   const open = mine.work.filter(
-    ({ classSubjectId, id, isDone, isGiven, isOpen, isStarted, kind }) =>
+    ({ classSubjectId, id, isDone, isGiven, isOpen, isStarted, kind, path }) =>
       isOpen &&
       !isDone &&
+      path === null &&
       DONE_HERE.has(kind) &&
       (isGiven || (isStarted && !isOwnPace.has(classSubjectId))) &&
       !isMissed.has(id),
   );
 
   const top = findTop({ mine, open });
+  // A path waits beside the class's own work, and is the thing to do only when there's none.
+  const paths = listPaths({ mine, show, skills: library.skills });
+  const [first = null] = top || isMissed.size > 0 ? [] : paths;
   const rest = open.filter(({ id }) => id !== top?.id).toSorted(byDue);
 
   const next =
-    open.length > 0 || isMissed.size > 0
+    open.length > 0 || paths.length > 0 || isMissed.size > 0
       ? []
       : mine.subjects.flatMap((subject) => {
           const opened = subject.language ? null : openCourse({ library, mine, subject });
@@ -335,7 +315,7 @@ export function planDay({ library, mine }: { library: Library; mine: MyWork }): 
 
   return {
     catchUp: missed.length > 0 ? missed : null,
-    due: show(rest),
+    due: [...show(rest), ...paths.filter((path) => path !== first)],
     isInClass: mine.subjects.some(({ id, isOpen }) => isOpen && id === top?.classSubjectId),
     next,
     replies: show(
@@ -349,6 +329,6 @@ export function planDay({ library, mine }: { library: Library; mine: MyWork }): 
     ),
     speaking,
     tests: listTests({ mine, show }),
-    top: show(top ? [top] : [])[0] ?? null,
+    top: show(top ? [top] : [])[0] ?? first,
   };
 }

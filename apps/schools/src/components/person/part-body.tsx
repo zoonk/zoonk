@@ -8,21 +8,15 @@ import { PersonFacts } from "@/components/people/person-facts";
 import { SamePerson } from "@/components/people/same-person";
 import { SaidAwayDays, TellAway } from "@/components/student/student-away";
 import { StudentDays } from "@/components/student/student-days";
-import { StudentLearning } from "@/components/student/student-learning";
 import { AddNote, NoteRows } from "@/components/student/student-notes";
-import { StudentWriting } from "@/components/student/student-writing";
 import { type PersonPart } from "@/lib/person-paths";
 import { type ReadPerson } from "@/lib/read-person";
-import { getGivePath } from "@/lib/school-paths";
 import { getComeBacks } from "@zoonk/core/schools/attention/get-talks";
-import { getClass, getStudentLearning } from "@zoonk/core/schools/day/get-day";
 import { getAiNoes } from "@zoonk/core/schools/families/get-family";
 import { getNotes } from "@zoonk/core/schools/notes/get-notes";
 import { getClassChoices, getContacts } from "@zoonk/core/schools/people/get-people";
 import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
-import { getWritingRoad } from "@zoonk/core/schools/writing/get-writing";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
-import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { getExtracted } from "next-intl/server";
 import { getKindPicture } from "../look/kind-stickers";
 import { SchoolCover } from "../look/school-cover";
@@ -30,6 +24,7 @@ import { FamilyCan } from "./family-can";
 import { FamilyPart } from "./family-part";
 import { JobsPart } from "./jobs-part";
 import { mayWriteAway } from "./list-parts";
+import { WorkPart } from "./work-part";
 
 /** Health asks for a second step first, and draws its own page. */
 export type PagePart = Exclude<PersonPart, "health">;
@@ -213,59 +208,6 @@ function RecordsPart({ read: { person } }: PartProps) {
 
 function TwinPart({ read: { person } }: PartProps) {
   return <SamePerson person={person} />;
-}
-
-/** How a student does in what they were given. With nothing yet, whoever may gives them something from here. */
-async function WorkPart({ read: { person } }: PartProps) {
-  const { id: personId, student } = person;
-  const classId = student.classes[0]?.id;
-
-  const [t, learning, road] = await Promise.all([
-    getExtracted(),
-    getStudentLearning({ personId }),
-    getWritingRoad({ personId }),
-  ]);
-
-  const hasLearning = learning.status === "ready" && learning.data.subjects.length > 0;
-  const hasRoad = road.status === "ready" && road.data !== null;
-
-  if (hasLearning || hasRoad) {
-    return (
-      <>
-        <StudentLearning classId={classId} personId={personId} />
-        <StudentWriting personId={personId} />
-      </>
-    );
-  }
-
-  const schoolClass = classId ? await getClass({ classId }) : null;
-
-  const mayGive =
-    schoolClass?.status === "ready" && schoolClass.data.hasLessons && schoolClass.data.may.giveWork;
-
-  return (
-    <CoverShelf>
-      <SchoolCover
-        actions={
-          classId &&
-          mayGive && (
-            <EnterLink href={getGivePath({ classId, personIds: [personId] })} size="lg">
-              {t({
-                description: "[button] A teacher gives a class something to do.",
-                message: "Give work",
-              })}
-            </EnterLink>
-          )
-        }
-        ground="unwritten"
-        picture={getKindPicture("theirWork")}
-        title={t({
-          description: "A student hasn't answered anything yet, so nobody can say how they do.",
-          message: "No work yet",
-        })}
-      />
-    </CoverShelf>
-  );
 }
 
 function CanPart({ read: { person } }: PartProps) {

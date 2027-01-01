@@ -1,5 +1,6 @@
-import { eq, foundRow, tables } from "@zoonk/db";
+import { eq, tables } from "@zoonk/db";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { followCurriculum } from "../_test-utils/followed-items";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { type OneSchool, closeTerms } from "../_test-utils/term-marks";
 import { ready } from "../_test-utils/test-school";
@@ -143,16 +144,7 @@ describe("reports by skill", () => {
       rules,
     });
 
-    const classSubjectId = school.subjectId(CLASS, "math");
-
-    await school.within((db) =>
-      db
-        .update(tables.classSubjects)
-        .set({ grades: [{ curriculum: items.curriculum, grade: "6" }] })
-        .where(eq(tables.classSubjects.id, classSubjectId))
-        .returning()
-        .then(foundRow),
-    );
+    const classSubjectId = await followCurriculum(school, items);
 
     const { rules: opened } = await school.within((db) => readYear(db, school.yearId));
     return { classSubjectId, opened, school };

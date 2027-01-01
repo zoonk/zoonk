@@ -56,6 +56,12 @@ const CASES: Record<string, TaskCase> = {
     input: ({ home: { personId } }) => ({ address: "not an address", personId }),
     says: "unreadable",
   },
+  askForStops: {
+    ...TEACHER,
+    input: ({ home: { classSubjectId } }) => ({
+      asks: [{ classSubjectId, gradeKey: "6", itemIds: [], skillIds: [] }],
+    }),
+  },
   askForStudentCode: { input: () => ({ address: "nobody@example.com", attemptId: randomUUID() }) },
   askWhyWrong: {
     ...STUDENT,
@@ -75,6 +81,7 @@ const CASES: Record<string, TaskCase> = {
   openMyDay: STUDENT,
   openMySubject: { ...STUDENT, input: inSubject },
   openMySubjects: STUDENT,
+  openPaths: { ...TEACHER, input: ({ home: { classId } }) => ({ classId }) },
   openReport: { ...MOTHER, input: ({ home: { personId } }) => ({ personId }) },
   openRoom: {
     ...TEACHER,

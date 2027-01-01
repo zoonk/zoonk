@@ -9,6 +9,7 @@ import { useExtracted } from "next-intl";
 import { Fragment } from "react";
 import { Door, Doors } from "../look/doors";
 import { FirstCards } from "../look/first-ones";
+import { useStopKinds } from "../paths/stop-picture";
 import { useTestDays } from "../tests/use-test-days";
 import { useSayDue } from "../work/due-field";
 import { ItemDoor } from "./item-door";
@@ -24,6 +25,7 @@ export function useDayLines(today: string) {
   const t = useExtracted();
   const sayDue = useSayDue();
   const showDays = useTestDays();
+  const kinds = useStopKinds();
   // A day that passed isn't shown: something late is simply next.
   const isAhead = ({ dueOn }: DayItem) => dueOn !== null && dueOn >= today;
 
@@ -35,6 +37,11 @@ export function useDayLines(today: string) {
   return {
     checked,
     due: (item: DayItem) => {
+      // A path has no day. Its card says what comes next on it.
+      if (item.path) {
+        return item.kind === "practice" ? kinds.practice : kinds.lesson;
+      }
+
       if (item.hasWords) {
         return checked;
       }

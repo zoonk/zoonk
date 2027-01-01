@@ -4,30 +4,28 @@ import { WRITING_KINDS } from "@zoonk/ai/tasks/schools/writing-task-schema";
 import { eq, foundRow, sql, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { readPracticeSkill } from "../../library/items/practice-bank";
-import { readCurrentLessonVersion } from "../../library/lessons/lesson-versions";
-import { isSharedLesson } from "../../library/lessons/read-lesson-stage";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { isToolForGrades } from "../ai/may-use-ai";
 import { oweNextUnit } from "../content/owe-content";
 import { startWritingLessons } from "../due/start-due-work";
-import { mayUseLesson } from "../library/own-lessons";
 import { dropWorkColumns, readWorkColumns } from "../marks/work-columns";
 import { readReadingText } from "../reading/reading-texts";
 import { keepReadyKey, listReadyPoints } from "../writing/ready-points";
 import { MOST_POINTS, rubricPointSchema } from "../writing/rubric-point";
 import { type GivenText, MOST_TEXTS, givenTextSchema } from "../writing/text-to-read-first";
-import { FIRST_VERSION, assignmentContentSchemas } from "./assignment-content";
+import { assignmentContentSchemas } from "./assignment-content";
 import { toDueAt } from "./due-days";
 import { FILE_ANSWERS, MAX_PROMPT } from "./file-answers";
 import { pinLesson } from "./give-lesson";
-import { toLessonContent } from "./given-lesson";
+import {
+  isTheirsToGive,
+  loadLessonToGive,
+  loadPracticeToGive,
+  suitsAge,
+  toSavedActivity,
+} from "./given-activity";
 import { pickReceivers, readClassToGive } from "./given-to";
-import { loadToPlay } from "./load-to-play";
-import { makeVersion } from "./make-version";
-import { isOldEnough } from "./old-enough";
-import { copyBankQuestions } from "./practice-questions";
 import { readAssignment } from "./read-assignment";
 import { toJson } from "./to-json";
 import { WHOLE_CLASS_RULES } from "./whole-class";
@@ -70,28 +68,6 @@ const givenWorkSchema = z.discriminatedUnion("kind", [
 
 type GivenWork = z.infer<typeof givenWorkSchema>;
 
-/** `isShared` is false for one somebody keeps to themselves, which only its own school may give. */
-async function loadLesson(lessonId: string) {
-  const [isShared, version] = await Promise.all([
-    isSharedLesson(lessonId),
-    readCurrentLessonVersion(lessonId),
-  ]);
-
-  const loaded = version ? await loadToPlay({ lessonId, version }) : null;
-  return loaded && version ? { isShared, kind: "lesson" as const, ...loaded, version } : null;
-}
-
-async function loadPractice({ itemIds, skillId }: Extract<GivenWork, { kind: "practice" }>) {
-  const [skill, copied] = await Promise.all([
-    readPracticeSkill(skillId),
-    copyBankQuestions(itemIds),
-  ]);
-
-  const askable = new Set(skill?.candidates.map(({ id }) => id));
-  const isAsked = itemIds.every((id) => askable.has(id)) && copied.length > 0;
-  return skill && isAsked ? { copied, kind: "practice" as const, title: skill.name } : null;
-}
-
 /** An author's words are the ones we have, whoever sends them. */
 async function loadText(given: GivenText) {
   if (!("textId" in given)) {
@@ -111,7 +87,7 @@ async function loadTexts<Work extends { texts: GivenText[] }>(work: Work) {
 
 async function loadWork(work: GivenWork) {
   if (work.kind === "lesson") {
-    return loadLesson(work.lessonId);
+    return loadLessonToGive(work.lessonId);
   }
 
   if (work.kind === "readAloud") {
@@ -119,21 +95,19 @@ async function loadWork(work: GivenWork) {
     return text && { ...text, kind: work.kind };
   }
 
-  return work.kind === "practice" ? loadPractice(work) : loadTexts(work);
+  return work.kind === "practice" ? loadPracticeToGive(work) : loadTexts(work);
 }
 
 type Loaded = NonNullable<Awaited<ReturnType<typeof loadWork>>>;
 
-/** Whether someone this old may have it. What a teacher asks for in their own words, and what's read aloud to them, is theirs to judge. */
+/** What a teacher asks for in their own words, and what's read aloud to them, is theirs to judge. */
 function suits(loaded: Loaded, age: number | null): boolean {
-  if (loaded.kind !== "lesson" && loaded.kind !== "practice") {
-    return true;
-  }
+  return loaded.kind === "lesson" || loaded.kind === "practice" ? suitsAge(loaded, age) : true;
+}
 
-  const stages =
-    loaded.kind === "lesson" ? [loaded.stage] : loaded.copied.map(({ stage }) => stage);
-
-  return age !== null && stages.every((stage) => isOldEnough({ age, stage }));
+/** What a teacher wrote, and our own texts, are any school's. */
+async function isTheirs({ db, loaded }: { db: SchoolsDb; loaded: Loaded }): Promise<boolean> {
+  return loaded.kind !== "lesson" || isTheirsToGive({ db, loaded });
 }
 
 /** What's saved: a copy of the questions, so nothing written later moves what was given. */
@@ -151,21 +125,8 @@ function toSaved({
 }) {
   switch (loaded.kind) {
     case "lesson":
-      return {
-        content: toLessonContent(loaded.lesson),
-        lessonId: loaded.lesson.id,
-        lessonVersion: loaded.version,
-        title: null,
-      };
-    case "practice": {
-      const questions = loaded.copied.map(({ question }) => question);
-      const version = makeVersion({ assignmentId: id, letter: FIRST_VERSION, questions });
-
-      return {
-        content: { questions, versions: { [FIRST_VERSION]: version } },
-        title: loaded.title,
-      };
-    }
+    case "practice":
+      return toSavedActivity({ id, loaded });
     case "writing": {
       const { prompt, rubric, textKind, texts, title } = loaded;
 
@@ -196,14 +157,6 @@ function toSaved({
     default:
       return loaded satisfies never;
   }
-}
-
-/** Whether this school has it to give: a lesson another keeps to itself isn't there. */
-async function isTheirs({ db, loaded }: { db: SchoolsDb; loaded: Loaded }): Promise<boolean> {
-  return (
-    loaded.kind !== "lesson" ||
-    mayUseLesson({ db, isShared: loaded.isShared, lessonId: loaded.lesson.id })
-  );
 }
 
 /** A lesson, practice, writing, a file or a text to read aloud, for a class or some of it, by a day or any day. */
@@ -311,6 +264,7 @@ export const takeBackWork = defineSchoolChange({
   alsoChanges: ["learning", "marks"],
   area: "work",
   input: z.strictObject({ assignmentId: uuidSchema() }),
+  isOnPhone: true,
   name: "takeBackWork",
   output: z.object({ takenBack: z.boolean() }),
   run: async ({ db, may }, { assignmentId }) => {

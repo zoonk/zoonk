@@ -92,6 +92,7 @@ export function StudentToday() {
       minutes: null,
       opens: { assignmentId: toId(1) },
       opensOn: null,
+      path: null,
       picture: null,
       subject: { id: toId(1), key: subject?.key ?? "", language: null, name: subject?.name ?? {} },
       ...item,

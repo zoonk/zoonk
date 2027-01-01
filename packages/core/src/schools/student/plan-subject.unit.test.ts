@@ -30,6 +30,7 @@ function toItem({ id, minutes, picture, title }: CourseUnit["lessons"][number]) 
     minutes,
     opens: { assignmentId: id },
     opensOn: null,
+    path: null,
     picture,
     subject: { id: "s", key: "math", language: null, name: { en: "Math" } },
     title,

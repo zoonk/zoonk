@@ -5,10 +5,11 @@ import { z } from "zod";
 import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { listSkillsToPractice } from "../../library/items/practice-bank";
-import { listSkillPictures } from "../../library/skills/list-skill-pictures";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
+import { pictureSkills } from "../library/skill-pictures";
+import { NOT_ON_A_PATH, ON_A_PATH, readPathPlace } from "../paths/path-shape";
 import { readSkillLevels } from "../skills/read-skill-levels";
 import { listRunningTries } from "../tests/list-running-tries";
 import { readClassToGive } from "../work/given-to";
@@ -149,9 +150,11 @@ async function readHelped({
   db: SchoolsDb;
   enrollmentOf: ReadonlyMap<string, string>;
   since: Date;
-}): Promise<(needs: { answeredAt: Date; personIds: readonly string[] }) => boolean> {
+}): Promise<
+  (needs: { answeredAt: Date; personIds: readonly string[]; skillId: string }) => boolean
+> {
   const given = await db.query.assignments.findMany({
-    columns: { createdAt: true, enrollmentIds: true },
+    columns: { createdAt: true, enrollmentIds: true, path: true },
     where: {
       classSubjectId,
       createdAt: { gt: since },
@@ -160,11 +163,17 @@ async function readHelped({
     },
   });
 
-  return ({ answeredAt, personIds }) =>
-    given.some(
-      ({ createdAt, enrollmentIds }) =>
-        createdAt > answeredAt &&
-        personIds.every((id) => enrollmentIds.includes(enrollmentOf.get(id) ?? "")),
+  const practice = given.map((row) => ({ ...row, place: readPathPlace(row) }));
+
+  // A path is for one skill, and each student has their own.
+  return ({ answeredAt, personIds, skillId }) =>
+    personIds.every((id) =>
+      practice.some(
+        ({ createdAt, enrollmentIds, place }) =>
+          createdAt > answeredAt &&
+          enrollmentIds.includes(enrollmentOf.get(id) ?? "") &&
+          (place === null || place.goalSkillId === skillId),
+      ),
     );
 }
 
@@ -177,7 +186,7 @@ export const seeClassLearning = defineSchoolRead({
     const [practiced, rows, pictures] = await Promise.all([
       Promise.all(groups.map((group) => findPractice(group))),
       getSkillNameRows(ids),
-      listSkillPictures(toIdKey(ids)),
+      pictureSkills(toIdKey(ids)),
     ]);
 
     const names = new Map(rows.map(({ id, name }) => [id, name]));
@@ -207,10 +216,18 @@ export const seeClassLearning = defineSchoolRead({
       columns: { id: true },
       limit: UNIT_WORK,
       orderBy: { createdAt: "desc" },
-      where: { classId, classSubjectId, createdAt: { gt: sinceDays(UNIT_DAYS) } },
+      // The unit is the class's. One student's path may be about anything they missed this year.
+      where: { ...NOT_ON_A_PATH, classId, classSubjectId, createdAt: { gt: sinceDays(UNIT_DAYS) } },
     });
 
     const assignmentIds = work.map(({ id }) => id);
+
+    // What somebody got right on their own path since takes them out of a group too.
+    const onPaths = await db.query.assignments.findMany({
+      columns: { id: true },
+      where: { ...ON_A_PATH, classSubjectId, createdAt: { gt: sinceDays(UNIT_DAYS) } },
+    });
+
     const skillIds = await listUnitSkills({ assignmentIds, db });
     const personIds = enrollments.map(({ personId }) => personId);
 
@@ -222,7 +239,7 @@ export const seeClassLearning = defineSchoolRead({
     const needs = levels.filter(({ level }) => level === "needsHand");
 
     const latest = await listLatestAnswers({
-      assignmentIds,
+      assignmentIds: [...assignmentIds, ...onPaths.map(({ id }) => id)],
       db,
       now,
       personIds,
@@ -244,7 +261,8 @@ export const seeClassLearning = defineSchoolRead({
     );
 
     const open = needs.filter(
-      ({ answeredAt, personId }) => !isHelped({ answeredAt, personIds: [personId] }),
+      ({ answeredAt, personId, skillId }) =>
+        !isHelped({ answeredAt, personIds: [personId], skillId }),
     );
 
     const choices = await Promise.all(

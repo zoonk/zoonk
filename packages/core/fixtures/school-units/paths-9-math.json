@@ -1,0 +1,361 @@
+{
+  "lessons": [
+    {
+      "code": "EF07MA02",
+      "title": "Quanto custa com desconto?",
+      "canDo": "Calcular quanto algo custa com um desconto em porcentagem",
+      "description": "Como achar 10% de cabeça e chegar a qualquer desconto.",
+      "minutes": 6,
+      "picture": "movie ticket",
+      "steps": [
+        {
+          "kind": "explanation",
+          "content": {
+            "exampleLineSlot": null,
+            "text": "**10%** quer dizer 10 de cada 100. É a mesma coisa que a décima parte: para achar, divida por 10.",
+            "title": "Por cento é de cada cem"
+          }
+        },
+        {
+          "kind": "check",
+          "content": {
+            "basis": null,
+            "options": [
+              {
+                "id": "a",
+                "isCorrect": false,
+                "reason": "10 é a porcentagem, e não o valor.",
+                "text": "R$ 10"
+              },
+              { "id": "b", "isCorrect": true, "reason": "40 dividido por 10 é 4.", "text": "R$ 4" },
+              {
+                "id": "c",
+                "isCorrect": false,
+                "reason": "Esse já é o preço com o desconto.",
+                "text": "R$ 36"
+              }
+            ],
+            "question": "Um ingresso custa R$ 40. Quanto é 10% dele?"
+          }
+        },
+        {
+          "kind": "explanation",
+          "content": {
+            "exampleLineSlot": null,
+            "text": "Com 10% na mão, o resto é juntar: **20%** é duas vezes, **5%** é a metade.",
+            "title": "De 10% a qualquer outro"
+          }
+        },
+        {
+          "kind": "check",
+          "content": {
+            "basis": null,
+            "options": [
+              {
+                "id": "a",
+                "isCorrect": false,
+                "reason": "20 é a porcentagem, e não o valor.",
+                "text": "R$ 20"
+              },
+              { "id": "b", "isCorrect": true, "reason": "Duas vezes os 4 de 10%.", "text": "R$ 8" },
+              {
+                "id": "c",
+                "isCorrect": false,
+                "reason": "Essa é a metade de 10%, ou seja, 5%.",
+                "text": "R$ 2"
+              }
+            ],
+            "question": "E quanto é 20% de R$ 40?"
+          }
+        },
+        {
+          "kind": "explanation",
+          "content": {
+            "exampleLineSlot": null,
+            "text": "O desconto é o que você deixa de pagar. **Tire** esse valor do preço para saber quanto custa.",
+            "title": "O desconto sai do preço"
+          }
+        },
+        {
+          "kind": "check",
+          "content": {
+            "basis": null,
+            "options": [
+              {
+                "id": "a",
+                "isCorrect": false,
+                "reason": "Esse é o desconto, e não o que você paga.",
+                "text": "R$ 8"
+              },
+              { "id": "b", "isCorrect": true, "reason": "40 menos 8 é 32.", "text": "R$ 32" },
+              {
+                "id": "c",
+                "isCorrect": false,
+                "reason": "O desconto diminui o preço.",
+                "text": "R$ 48"
+              }
+            ],
+            "question": "Com 20% de desconto, quanto custa o ingresso de R$ 40?"
+          }
+        }
+      ]
+    },
+    {
+      "code": "EF07MA03",
+      "title": "Números abaixo de zero",
+      "canDo": "Pôr números inteiros em ordem na reta",
+      "description": "Como ler números negativos num termômetro deitado.",
+      "minutes": 5,
+      "picture": "thermometer",
+      "steps": [
+        {
+          "kind": "explanation",
+          "content": {
+            "exampleLineSlot": null,
+            "text": "Deite um termômetro e você tem a **reta numérica**: o zero no meio, os positivos à direita e os negativos à esquerda.",
+            "title": "Um termômetro deitado"
+          }
+        },
+        {
+          "kind": "check",
+          "content": {
+            "basis": null,
+            "options": [
+              {
+                "id": "a",
+                "isCorrect": false,
+                "reason": "À direita ficam os positivos.",
+                "text": "À direita"
+              },
+              {
+                "id": "b",
+                "isCorrect": true,
+                "reason": "Os negativos ficam à esquerda.",
+                "text": "À esquerda"
+              },
+              {
+                "id": "c",
+                "isCorrect": false,
+                "reason": "O zero não é positivo nem negativo.",
+                "text": "No próprio zero"
+              }
+            ],
+            "question": "De que lado do zero fica −4?"
+          }
+        },
+        {
+          "kind": "explanation",
+          "content": {
+            "exampleLineSlot": null,
+            "text": "Quanto mais à **esquerda**, menor o número. Por isso −7 é menor que −2: faz mais frio.",
+            "title": "Mais à esquerda, menor"
+          }
+        },
+        {
+          "kind": "check",
+          "content": {
+            "basis": null,
+            "options": [
+              {
+                "id": "a",
+                "isCorrect": false,
+                "reason": "−3 fica à direita de −10.",
+                "text": "−3"
+              },
+              {
+                "id": "b",
+                "isCorrect": true,
+                "reason": "É o que fica mais à esquerda.",
+                "text": "−10"
+              },
+              {
+                "id": "c",
+                "isCorrect": false,
+                "reason": "1 é positivo, maior que os outros dois.",
+                "text": "1"
+              }
+            ],
+            "question": "Qual é o menor?"
+          }
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "code": "EF06MA07",
+      "question": "Qual fração é equivalente a 1/2?",
+      "reason": "4 é a metade de 8.",
+      "right": "4/8",
+      "wrong": ["2/6", "3/8", "1/4"]
+    },
+    {
+      "code": "EF06MA07",
+      "question": "Qual fração é equivalente a 3/5?",
+      "reason": "Multiplique os dois termos por 3.",
+      "right": "9/15",
+      "wrong": ["6/15", "5/3", "9/25"]
+    },
+    {
+      "code": "EF06MA07",
+      "question": "Uma pizza tem 8 fatias iguais. Comer 2 fatias é comer que fração dela?",
+      "reason": "2/8 é o mesmo que 1/4.",
+      "right": "1/4",
+      "wrong": ["1/2", "2/6", "1/8"]
+    },
+    {
+      "code": "EF06MA07",
+      "question": "Qual fração é equivalente a 10/15?",
+      "reason": "Divida os dois termos por 5.",
+      "right": "2/3",
+      "wrong": ["5/10", "3/2", "1/5"]
+    },
+    {
+      "code": "EF06MA07",
+      "question": "Qual fração não é equivalente a 1/3?",
+      "reason": "3/6 é a metade, e não um terço.",
+      "right": "3/6",
+      "wrong": ["2/6", "3/9", "4/12"]
+    },
+    {
+      "code": "EF06MA07",
+      "question": "Que número completa 2/7 = ?/21?",
+      "reason": "21 é 3 vezes 7, e 3 vezes 2 é 6.",
+      "right": "6",
+      "wrong": ["2", "16", "3"]
+    },
+    {
+      "code": "EF06MA07",
+      "question": "Qual fração é equivalente a 4/10?",
+      "reason": "Divida os dois termos por 2.",
+      "right": "2/5",
+      "wrong": ["4/5", "1/4", "2/10"]
+    },
+    {
+      "code": "EF07MA02",
+      "question": "Quanto é 10% de 250?",
+      "reason": "10% é a décima parte.",
+      "right": "25",
+      "wrong": ["2,50", "10", "240"]
+    },
+    {
+      "code": "EF07MA02",
+      "question": "Um tênis de R$ 200 está com 15% de desconto. De quanto é o desconto?",
+      "reason": "10% é 20 e 5% é 10. Juntos, 30.",
+      "right": "R$ 30",
+      "wrong": ["R$ 15", "R$ 170", "R$ 185"]
+    },
+    {
+      "code": "EF07MA02",
+      "question": "Numa turma de 40 alunos, 10 vão de ônibus. Que porcentagem é essa?",
+      "reason": "10 é a quarta parte de 40.",
+      "right": "25%",
+      "wrong": ["10%", "40%", "30%"]
+    },
+    {
+      "code": "EF07MA02",
+      "question": "Um livro de R$ 60 está com 10% de desconto. Quanto ele custa agora?",
+      "reason": "10% de 60 é 6, e 60 menos 6 é 54.",
+      "right": "R$ 54",
+      "wrong": ["R$ 50", "R$ 6", "R$ 66"]
+    },
+    {
+      "code": "EF07MA02",
+      "question": "Um ingresso de R$ 30 subiu 20%. Quanto ele custa agora?",
+      "reason": "20% de 30 é 6, e 30 mais 6 é 36.",
+      "right": "R$ 36",
+      "wrong": ["R$ 50", "R$ 32", "R$ 24"]
+    },
+    {
+      "code": "EF07MA02",
+      "question": "Quanto é 50% de 84?",
+      "reason": "50% é a metade.",
+      "right": "42",
+      "wrong": ["34", "50", "21"]
+    },
+    {
+      "code": "EF07MA02",
+      "question": "Uma bola de R$ 50 está com 30% de desconto. Quanto ela custa agora?",
+      "reason": "30% de 50 é 15, e 50 menos 15 é 35.",
+      "right": "R$ 35",
+      "wrong": ["R$ 15", "R$ 20", "R$ 47"]
+    },
+    {
+      "code": "EF07MA02",
+      "question": "Quanto é 25% de 80?",
+      "reason": "25% é a quarta parte.",
+      "right": "20",
+      "wrong": ["25", "55", "60"]
+    },
+    {
+      "code": "EF07MA03",
+      "question": "Qual destes números é o menor?",
+      "reason": "Com números negativos, quanto mais longe do zero, menor.",
+      "right": "−9",
+      "wrong": ["−1", "0", "3"]
+    },
+    {
+      "code": "EF07MA03",
+      "question": "Que número fica entre −3 e −1 na reta?",
+      "reason": "Andando de um em um: −3, −2, −1.",
+      "right": "−2",
+      "wrong": ["−4", "0", "2"]
+    },
+    {
+      "code": "EF07MA03",
+      "question": "Qual termômetro marca a temperatura mais fria?",
+      "reason": "−6 fica mais à esquerda do zero.",
+      "right": "−6 °C",
+      "wrong": ["−2 °C", "0 °C", "4 °C"]
+    },
+    {
+      "code": "EF07MA03",
+      "question": "Qual é o oposto de −5?",
+      "reason": "Fica à mesma distância do zero, do outro lado.",
+      "right": "5",
+      "wrong": ["−5", "0", "10"]
+    },
+    {
+      "code": "EF07MA03",
+      "question": "Qual sequência vai do menor para o maior?",
+      "reason": "Na reta, vai da esquerda para a direita.",
+      "right": "−4, −1, 2",
+      "wrong": ["−1, −4, 2", "2, −1, −4", "−1, 2, −4"]
+    },
+    {
+      "code": "EF07MA03",
+      "question": "A que distância do zero está −8?",
+      "reason": "São 8 passos até o zero.",
+      "right": "8",
+      "wrong": ["−8", "0", "16"]
+    },
+    {
+      "code": "EF07MA03",
+      "question": "Que número está 3 passos à esquerda de 1?",
+      "reason": "1, 0, −1, −2.",
+      "right": "−2",
+      "wrong": ["4", "−3", "−4"]
+    },
+    {
+      "code": "EF07MA17",
+      "question": "Duas torneiras enchem um tanque em 6 horas. Com quatro iguais, em quanto tempo ele enche?",
+      "reason": "Com o dobro de torneiras, leva a metade do tempo.",
+      "right": "3 horas",
+      "wrong": ["12 horas", "8 horas", "4 horas"]
+    },
+    {
+      "code": "EF07MA17",
+      "question": "Um carro a 60 km/h leva 2 horas até a praia. A 120 km/h, quanto tempo leva?",
+      "reason": "Com o dobro da velocidade, leva a metade do tempo.",
+      "right": "1 hora",
+      "wrong": ["4 horas", "3 horas", "2 horas"]
+    },
+    {
+      "code": "EF07MA17",
+      "question": "A ração dura 10 dias para 3 cães. Para 6 cães, dura quantos dias?",
+      "reason": "Com o dobro de cães, acaba na metade dos dias.",
+      "right": "5 dias",
+      "wrong": ["20 dias", "13 dias", "7 dias"]
+    }
+  ]
+}

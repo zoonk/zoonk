@@ -27,6 +27,7 @@ const library: Library = {
   ]),
   lessons: new Map(["1", "2", "3", "4"].map((id) => [id, lesson(id)])),
   lessonsOfItem: new Map([["item-2", ["2"]]]),
+  skills: new Map([["percent", { name: "Percentages", picture: null }]]),
   topics: new Map([["item-9", { picture: PICTURE, title: "Angles" }]]),
 };
 
@@ -59,6 +60,7 @@ function given(id: string, over: Partial<Given> = {}): Given {
     kind: "practice",
     lessonId: null,
     opensOn: null,
+    path: null,
     repliedAt: null,
     title: id,
     ...over,
@@ -347,5 +349,24 @@ describe(openCourse, () => {
       plan({ subjects: [math, spanish], work: [given("letter", { classSubjectId: "spanish" })] })
         .top?.title,
     ).toBe("letter");
+  });
+
+  it("keeps a path as one thing under the class's own work, and first only without any", () => {
+    const stop = (id: string, position: number, over: Partial<Given> = {}) =>
+      given(id, {
+        isForClass: false,
+        path: { goalSkillId: "percent", id: "path", position },
+        ...over,
+      });
+
+    const path = [stop("first", 0, { isDone: true }), stop("second", 1), stop("third", 2)];
+    const onPath = { opens: { assignmentId: "second" }, path: { done: 1, of: 3 } };
+
+    const beside = plan({ work: [...path, given("homework", due("2026-09-20"))] });
+
+    expect(beside.top).toMatchObject({ key: "homework", path: null });
+    expect(beside.due).toMatchObject([{ ...onPath, title: "Percentages" }]);
+
+    expect(plan({ work: path })).toMatchObject({ due: [], next: [], top: onPath });
   });
 });

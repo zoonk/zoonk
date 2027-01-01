@@ -3,7 +3,6 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
-import { listSkillPictures } from "../../library/skills/list-skill-pictures";
 import { defineSchoolList } from "../access/define-school-capability";
 import { type SchoolReach } from "../access/reach";
 import { nameCourses } from "../classes/name-courses";
@@ -13,6 +12,7 @@ import {
   listSkillCodes,
   skillCodeSchema,
 } from "../library/skill-codes";
+import { pictureSkills } from "../library/skill-pictures";
 import { findPlace } from "../places/find-place";
 import { localizedSchema } from "../places/place-schema";
 import { pointSchema, toWritingPoints } from "./read-points";
@@ -119,7 +119,7 @@ export const seeTownSquare = defineSchoolList({
     const [[subject = seen.subject], rows, pictures, codes] = await Promise.all([
       nameCourses([seen.subject]),
       getSkillNameRows(ids),
-      listSkillPictures(ids),
+      pictureSkills(ids),
       listSkillCodes({ followed: seen.followed, skillIds: ids }),
     ]);
 

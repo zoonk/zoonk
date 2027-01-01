@@ -6,6 +6,8 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { inClassNow, listClassmates } from "../attendance/expected-students";
 import { nameCourses } from "../classes/name-courses";
 import { readTheirSubjects } from "../day/their-subjects";
+import { NOT_ON_A_PATH } from "../paths/path-shape";
+import { isRunning, readPaths } from "../paths/read-paths";
 import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
 import { hasLessons } from "../plans/school-plan";
@@ -69,6 +71,7 @@ export const seeClassWork = defineSchoolRead({
       limit: MOST_WORK,
       orderBy: { createdAt: "desc" },
       where: {
+        ...NOT_ON_A_PATH,
         // The class's next lesson was given by nobody, and shows once a student wrote something in it.
         OR: [{ givenById: { isNotNull: true } }, { works: { answers: { verdict: "waiting" } } }],
         classSubjectId: { in: own.map(({ id }) => id) },
@@ -81,11 +84,25 @@ export const seeClassWork = defineSchoolRead({
       rows.flatMap(({ id, roundTestId }) => (roundTestId ? [id] : [])),
     );
 
+    const paths = await readPaths({ classId, db, enrollmentIds: [...inClass] });
+    const open = paths.filter((path) => isRunning(path));
+
     return {
       className: name,
       hasLessons: hasLessons(school.plan),
       languages: rules.languages,
       mayGive: may("change", "work") && year.state === "open",
+      paths: own.flatMap(({ id }) => {
+        const going = new Set(
+          open.flatMap((path) => (path.classSubjectId === id ? [path.enrollmentId] : [])),
+        );
+
+        const personIds = students.flatMap(({ enrollmentId, personId }) =>
+          going.has(enrollmentId) ? [personId] : [],
+        );
+
+        return personIds.length > 0 ? [{ classSubjectId: id, personIds }] : [];
+      }),
       subjects: own.map(({ id, subjectKey }) => ({
         id,
         key: subjectKey,

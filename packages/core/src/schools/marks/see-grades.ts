@@ -6,6 +6,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { nameCourse } from "../classes/name-courses";
 import { shownNameSchema } from "../day/see-class";
 import { readTheirSubjects } from "../day/their-subjects";
+import { NOT_ON_A_PATH } from "../paths/path-shape";
 import { isForGrownUps } from "../places/grown-ups";
 import { findPassing } from "../places/passing-rule";
 import { localizedSchema, scaleSchema } from "../places/place-schema";
@@ -260,7 +261,7 @@ export const seeGrades = defineSchoolRead({
       db.query.assignments.findMany({
         columns: { id: true, kind: true, rules: true, title: true },
         orderBy: { createdAt: "desc" },
-        where: { classSubjectId, columns: false, givenById: { isNotNull: true } },
+        where: { ...NOT_ON_A_PATH, classSubjectId, columns: false, givenById: { isNotNull: true } },
       }),
     ]);
 

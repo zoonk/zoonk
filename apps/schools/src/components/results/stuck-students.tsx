@@ -6,7 +6,7 @@ import { useExtracted } from "next-intl";
 
 export type Stuck = { className: string; name: string; personId: string };
 
-function FindPractice({ href }: { href: string | undefined }) {
+function SeePaths({ href }: { href: string | undefined }) {
   const t = useExtracted();
 
   return (
@@ -14,8 +14,8 @@ function FindPractice({ href }: { href: string | undefined }) {
       <EnterLink className="self-start" href={href} size="lg">
         {t({
           description:
-            "[button] Opens the practice there is on one skill, for the students of a class who need it.",
-          message: "Find them practice",
+            "[button] Opens the learning paths some students could be given, to look at first.",
+          message: "See the paths",
         })}
       </EnterLink>
     )
@@ -24,11 +24,11 @@ function FindPractice({ href }: { href: string | undefined }) {
 
 /** By class and by name, with no number beside anybody: it's whom to help, never who's worst. */
 export function StuckStudents({
-  practice,
+  paths,
   students,
 }: {
-  /** Where each class's practice opens, by its name. */
-  practice?: ReadonlyMap<string, string>;
+  /** Where each class's paths to this skill open, by its name. */
+  paths?: ReadonlyMap<string, string>;
   students: readonly Stuck[];
 }) {
   return [...Map.groupBy(students, ({ className }) => className)].map(([className, own]) => (
@@ -42,7 +42,7 @@ export function StuckStudents({
           personId,
         }))}
       />
-      <FindPractice href={practice?.get(className)} />
+      <SeePaths href={paths?.get(className)} />
     </PageSection>
   ));
 }

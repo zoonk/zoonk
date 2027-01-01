@@ -1,10 +1,9 @@
 import "server-only";
-import { getGivePracticePath } from "@/lib/school-paths";
+import { getPathsPath } from "@/lib/learning-paths";
 import { getClass } from "@zoonk/core/schools/day/get-day";
-import { listSkillsToGive } from "@zoonk/core/schools/work/get-to-give";
 
-/** By class, where practice on one skill is given to its students who need it, for whoever may give work there. */
-export async function findPractice({
+/** By class, where its students who need a skill get a path to it, for whoever may give work there. */
+export async function listPaths({
   skillId,
   students,
   subjectKey,
@@ -20,24 +19,20 @@ export async function findPractice({
       const seen = await getClass({ classId });
 
       const classSubjectId =
-        seen.status === "ready"
+        seen.status === "ready" && seen.data.hasLessons
           ? seen.data.subjects.find(({ key, mayGiveWork }) => key === subjectKey && mayGiveWork)?.id
           : undefined;
 
-      if (!classSubjectId) {
-        return [];
-      }
-
       const personIds = own.map(({ personId }) => personId);
-      const given = await listSkillsToGive({ classSubjectId, personIds, skillIds: [skillId] });
 
-      return given.map(
-        () =>
-          [
-            own[0]?.className ?? "",
-            getGivePracticePath({ classId, classSubjectId, personIds, skillId }),
-          ] as const,
-      );
+      return classSubjectId
+        ? [
+            [
+              own[0]?.className ?? "",
+              getPathsPath({ classId, classSubjectId, personIds, skillId }),
+            ] as const,
+          ]
+        : [];
     }),
   );
 

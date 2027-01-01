@@ -15,6 +15,8 @@ import { SchoolLessonVisit } from "./school-lesson-visit";
 
 const HAND = <TaskHand />;
 
+type PlayedLesson = StudentLesson & { onPath: Parameters<typeof renderLessonEnd>[0]["onPath"] };
+
 function StudentLessonVisit({
   assignmentId,
   classSubjectId,
@@ -22,9 +24,10 @@ function StudentLessonVisit({
   isAiOn,
   learnerId,
   lesson,
+  onPath,
   run,
   version,
-}: StudentLesson) {
+}: PlayedLesson) {
   const [end, setEnd] = useState<End | null>(null);
   const isHeard = lesson.steps.some((step) => isHeardStep(step));
 
@@ -48,10 +51,11 @@ function StudentLessonVisit({
         courseId,
         end,
         isHeard,
+        onPath,
         onRetry,
         title: lesson.title,
       }),
-    [classSubjectId, courseId, end, isHeard, lesson.title],
+    [classSubjectId, courseId, end, isHeard, lesson.title, onPath],
   );
 
   return (
@@ -73,7 +77,7 @@ function StudentLessonVisit({
  * The shared player for a lesson a school gave. A tablet goes from hand to hand, so "I can't talk now" and
  * the like last for one visit.
  */
-export function StudentLessonPlayer(props: StudentLesson) {
+export function StudentLessonPlayer(props: PlayedLesson) {
   const { bfcacheId } = useRouter();
 
   return (

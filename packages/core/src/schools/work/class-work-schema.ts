@@ -28,6 +28,16 @@ export const classWorkSchema = z.object({
   hasLessons: z.boolean(),
   languages: z.array(z.string()),
   mayGive: z.boolean(),
+  /** The paths some of its students are on, which are theirs and never one by one in the class's work. */
+  paths: z.array(
+    z
+      .object({
+        classSubjectId: z.string(),
+        /** Students who still have something to do on theirs, in the class's own order. */
+        personIds: z.array(z.string()),
+      })
+      .meta({ id: "SubjectPaths" }),
+  ),
   subjects: z.array(z.object({ id: z.string(), key: z.string(), name: localizedSchema })),
   today: z.iso.date(),
   work: z.array(

@@ -491,6 +491,87 @@
         }
       }
     },
+    "/schools/addToPath": {
+      "post": {
+        "operationId": "addToPath",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Add to path",
+        "tags": [
+          "work"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Made by the device for this one change. Sent again with the same key, it's saved once and answers the same"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddToPathInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AddToPathOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/announceAbsence": {
       "post": {
         "operationId": "announceAbsence",
@@ -1170,6 +1251,78 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/AskForPersonOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/schools/askForStops": {
+      "post": {
+        "operationId": "askForStops",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "schoolSession": []
+          }
+        ],
+        "summary": "Ask for stops",
+        "tags": [
+          "tasks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskForStopsInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AskForStopsOutput"
                     }
                   },
                   "required": [
@@ -2516,6 +2669,87 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/GiveLanguageToClassOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/schools/givePaths": {
+      "post": {
+        "operationId": "givePaths",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Give paths",
+        "tags": [
+          "work"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Made by the device for this one change. Sent again with the same key, it's saved once and answers the same"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GivePathsInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/GivePathsOutput"
                     }
                   },
                   "required": [
@@ -4382,6 +4616,83 @@
         }
       }
     },
+    "/schools/openPaths": {
+      "post": {
+        "operationId": "openPaths",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "schoolSession": []
+          }
+        ],
+        "summary": "Open paths",
+        "tags": [
+          "tasks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenPathsInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "nullable": true,
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/OpenPathsOutput"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/openReport": {
       "post": {
         "operationId": "openReport",
@@ -6069,6 +6380,75 @@
         }
       }
     },
+    "/schools/seeClassPaths": {
+      "post": {
+        "operationId": "seeClassPaths",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "See class paths",
+        "tags": [
+          "learning"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeeClassPathsInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SeeClassPathsOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/seeClassWork": {
       "post": {
         "operationId": "seeClassWork",
@@ -6884,6 +7264,80 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/SeeNextLessonOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/schools/seeNextStop": {
+      "post": {
+        "operationId": "seeNextStop",
+        "security": [
+          {
+            "schoolSession": []
+          }
+        ],
+        "summary": "See next stop",
+        "tags": [
+          "learning"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeeNextStopInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "nullable": true,
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/SeeNextStopOutput"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -7862,6 +8316,75 @@
         }
       }
     },
+    "/schools/seeStopQuestions": {
+      "post": {
+        "operationId": "seeStopQuestions",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "See stop questions",
+        "tags": [
+          "work"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeeStopQuestionsInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SeeStopQuestionsOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/seeStudentDays": {
       "post": {
         "operationId": "seeStudentDays",
@@ -8035,6 +8558,149 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/SeeStudentLearningOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/schools/seeStudentSkill": {
+      "post": {
+        "operationId": "seeStudentSkill",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "See student skill",
+        "tags": [
+          "learning"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeeStudentSkillInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "nullable": true,
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/SeeStudentSkillOutput"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
+    "/schools/seeStudentWork": {
+      "post": {
+        "operationId": "seeStudentWork",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "See student work",
+        "tags": [
+          "learning"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeeStudentWorkInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SeeStudentWorkOutput"
                     }
                   },
                   "required": [
@@ -10559,6 +11225,87 @@
         }
       }
     },
+    "/schools/takeBackWork": {
+      "post": {
+        "operationId": "takeBackWork",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Take back work",
+        "tags": [
+          "work"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Made by the device for this one change. Sent again with the same key, it's saved once and answers the same"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TakeBackWorkInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/TakeBackWorkOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/takeCertificate": {
       "post": {
         "operationId": "takeCertificate",
@@ -11927,6 +12674,38 @@
         ],
         "additionalProperties": false
       },
+      "AddToPathInput": {
+        "type": "object",
+        "properties": {
+          "assignmentId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "stop": {
+            "$ref": "#/components/schemas/StopToGive"
+          }
+        },
+        "required": [
+          "assignmentId",
+          "stop"
+        ],
+        "additionalProperties": false
+      },
+      "AddToPathOutput": {
+        "type": "object",
+        "properties": {
+          "assignmentId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "assignmentId"
+        ],
+        "additionalProperties": false
+      },
       "AnnounceAbsenceInput": {
         "type": "object",
         "properties": {
@@ -12450,6 +13229,70 @@
         },
         "required": [
           "asked"
+        ],
+        "additionalProperties": false
+      },
+      "AskForStopsInput": {
+        "type": "object",
+        "properties": {
+          "asks": {
+            "minItems": 1,
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "classSubjectId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "gradeKey": {
+                  "type": "string"
+                },
+                "itemIds": {
+                  "maxItems": 12,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "skillIds": {
+                  "maxItems": 12,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                }
+              },
+              "required": [
+                "classSubjectId",
+                "gradeKey",
+                "itemIds",
+                "skillIds"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "asks"
+        ],
+        "additionalProperties": false
+      },
+      "AskForStopsOutput": {
+        "type": "object",
+        "properties": {
+          "isAllAsked": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "isAllAsked"
         ],
         "additionalProperties": false
       },
@@ -13000,6 +13843,29 @@
         ],
         "additionalProperties": false
       },
+      "ClassNeed": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "personIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "skillId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "personIds",
+          "skillId"
+        ],
+        "additionalProperties": false
+      },
       "ClassPapers": {
         "type": "object",
         "properties": {
@@ -13133,6 +13999,27 @@
             "nullable": true,
             "type": "string"
           },
+          "path": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "done": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "of": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "done",
+              "of"
+            ],
+            "additionalProperties": false
+          },
           "picture": {
             "$ref": "#/components/schemas/LessonIcon"
           },
@@ -13155,6 +14042,7 @@
           "minutes",
           "opens",
           "opensOn",
+          "path",
           "picture",
           "subject",
           "title"
@@ -13200,6 +14088,63 @@
         },
         "required": [
           "dismissed"
+        ],
+        "additionalProperties": false
+      },
+      "DoneWork": {
+        "type": "object",
+        "properties": {
+          "assignmentId": {
+            "type": "string"
+          },
+          "doneOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AssignmentKind"
+          },
+          "lessonId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "marks": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "of": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "right": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "of",
+              "right"
+            ],
+            "additionalProperties": false
+          },
+          "picture": {
+            "$ref": "#/components/schemas/LessonIcon"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "assignmentId",
+          "doneOn",
+          "kind",
+          "lessonId",
+          "marks",
+          "picture",
+          "title"
         ],
         "additionalProperties": false
       },
@@ -14821,6 +15766,71 @@
         ],
         "additionalProperties": false
       },
+      "FoundStop": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "itemIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "lesson",
+              "practice"
+            ]
+          },
+          "lessonId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "minutes": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "picture": {
+            "$ref": "#/components/schemas/LessonIcon"
+          },
+          "skillId": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "making",
+              "missing",
+              "ready"
+            ]
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "itemId",
+          "itemIds",
+          "key",
+          "kind",
+          "lessonId",
+          "minutes",
+          "picture",
+          "skillId",
+          "state",
+          "title"
+        ],
+        "additionalProperties": false
+      },
       "GiveLanguageToClassInput": {
         "type": "object",
         "properties": {
@@ -14880,6 +15890,55 @@
         "required": [
           "classSubjectId",
           "courseId"
+        ],
+        "additionalProperties": false
+      },
+      "GivePathsInput": {
+        "type": "object",
+        "properties": {
+          "classId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "paths": {
+            "minItems": 1,
+            "maxItems": 60,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PathToGive"
+            }
+          }
+        },
+        "required": [
+          "classId",
+          "paths"
+        ],
+        "additionalProperties": false
+      },
+      "GivePathsOutput": {
+        "type": "object",
+        "properties": {
+          "givenTo": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "had": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        },
+        "required": [
+          "givenTo",
+          "had"
         ],
         "additionalProperties": false
       },
@@ -22997,6 +24056,44 @@
         ],
         "additionalProperties": false
       },
+      "NextStop": {
+        "type": "object",
+        "properties": {
+          "assignmentId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "lesson",
+              "practice"
+            ]
+          },
+          "lessonId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "picture": {
+            "$ref": "#/components/schemas/LessonIcon"
+          },
+          "skillId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "assignmentId",
+          "kind",
+          "lessonId",
+          "picture",
+          "skillId",
+          "title"
+        ],
+        "additionalProperties": false
+      },
       "NextTime": {
         "type": "object",
         "properties": {
@@ -23430,6 +24527,101 @@
         },
         "required": [
           "assignmentId"
+        ],
+        "additionalProperties": false
+      },
+      "OpenPathsInput": {
+        "type": "object",
+        "properties": {
+          "classId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "classSubjectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "personIds": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "skillId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "classId"
+        ],
+        "additionalProperties": false
+      },
+      "OpenPathsOutput": {
+        "type": "object",
+        "properties": {
+          "classId": {
+            "type": "string"
+          },
+          "className": {
+            "type": "string"
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "needsPlan": {
+            "type": "boolean"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PathRow"
+            }
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "key": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "key",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "classId",
+          "className",
+          "languages",
+          "needsPlan",
+          "rows",
+          "subjects"
         ],
         "additionalProperties": false
       },
@@ -24334,6 +25526,180 @@
           "terms",
           "words",
           "yearName"
+        ],
+        "additionalProperties": false
+      },
+      "PathGoal": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "picture": {
+            "$ref": "#/components/schemas/LessonIcon"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "picture"
+        ],
+        "additionalProperties": false
+      },
+      "PathRow": {
+        "type": "object",
+        "properties": {
+          "classSubjectId": {
+            "type": "string"
+          },
+          "goal": {
+            "$ref": "#/components/schemas/PathGoal"
+          },
+          "goals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PathGoal"
+            }
+          },
+          "gradeKey": {
+            "type": "string"
+          },
+          "more": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FoundStop"
+            }
+          },
+          "stops": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FoundStop"
+            }
+          },
+          "students": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PathStudent"
+            }
+          }
+        },
+        "required": [
+          "classSubjectId",
+          "goal",
+          "goals",
+          "gradeKey",
+          "more",
+          "stops",
+          "students"
+        ],
+        "additionalProperties": false
+      },
+      "PathStop": {
+        "type": "object",
+        "properties": {
+          "assignmentId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "lesson",
+              "practice"
+            ]
+          },
+          "lessonId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "picture": {
+            "$ref": "#/components/schemas/LessonIcon"
+          },
+          "skillId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "isDone": {
+            "type": "boolean"
+          },
+          "isOpened": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "assignmentId",
+          "kind",
+          "lessonId",
+          "picture",
+          "skillId",
+          "title",
+          "isDone",
+          "isOpened"
+        ],
+        "additionalProperties": false
+      },
+      "PathStudent": {
+        "type": "object",
+        "properties": {
+          "enrollmentId": {
+            "type": "string"
+          },
+          "name": {
+            "$ref": "#/components/schemas/ShownName"
+          },
+          "personId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "enrollmentId",
+          "name",
+          "personId"
+        ],
+        "additionalProperties": false
+      },
+      "PathToGive": {
+        "type": "object",
+        "properties": {
+          "classSubjectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "enrollmentIds": {
+            "minItems": 1,
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "goalSkillId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "stops": {
+            "minItems": 1,
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StopToGive"
+            }
+          }
+        },
+        "required": [
+          "classSubjectId",
+          "enrollmentIds",
+          "goalSkillId",
+          "stops"
         ],
         "additionalProperties": false
       },
@@ -38991,6 +40357,66 @@
         ],
         "additionalProperties": false
       },
+      "SaidAnswer": {
+        "type": "object",
+        "properties": {
+          "answeredOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "assignmentId": {
+            "type": "string"
+          },
+          "format": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "isRight": {
+            "type": "boolean"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AssignmentKind"
+          },
+          "lessonId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "number": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "said": {
+            "nullable": true,
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "answeredOn",
+          "assignmentId",
+          "format",
+          "id",
+          "isRight",
+          "kind",
+          "lessonId",
+          "number",
+          "said",
+          "text",
+          "title"
+        ],
+        "additionalProperties": false
+      },
       "SaveNoteInput": {
         "type": "object",
         "properties": {
@@ -39948,6 +41374,42 @@
         ],
         "additionalProperties": false
       },
+      "SeeClassPathsInput": {
+        "type": "object",
+        "properties": {
+          "classId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "classId"
+        ],
+        "additionalProperties": false
+      },
+      "SeeClassPathsOutput": {
+        "type": "object",
+        "properties": {
+          "needs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClassNeed"
+            }
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentPathShare"
+            }
+          }
+        },
+        "required": [
+          "needs",
+          "paths"
+        ],
+        "additionalProperties": false
+      },
       "SeeClassWorkInput": {
         "type": "object",
         "properties": {
@@ -39979,6 +41441,12 @@
           },
           "mayGive": {
             "type": "boolean"
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubjectPaths"
+            }
           },
           "subjects": {
             "type": "array",
@@ -40106,6 +41574,7 @@
           "hasLessons",
           "languages",
           "mayGive",
+          "paths",
           "subjects",
           "today",
           "work"
@@ -41391,6 +42860,37 @@
         },
         "required": [
           "lesson"
+        ],
+        "additionalProperties": false
+      },
+      "SeeNextStopInput": {
+        "type": "object",
+        "properties": {
+          "assignmentId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "assignmentId"
+        ],
+        "additionalProperties": false
+      },
+      "SeeNextStopOutput": {
+        "type": "object",
+        "properties": {
+          "next": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NextStop"
+              }
+            ]
+          }
+        },
+        "required": [
+          "next"
         ],
         "additionalProperties": false
       },
@@ -43140,6 +44640,37 @@
         ],
         "additionalProperties": false
       },
+      "SeeStopQuestionsInput": {
+        "type": "object",
+        "properties": {
+          "classSubjectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "itemIds": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        },
+        "required": [
+          "classSubjectId",
+          "itemIds"
+        ],
+        "additionalProperties": false
+      },
+      "SeeStopQuestionsOutput": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/StopQuestion"
+        }
+      },
       "SeeStudentDaysInput": {
         "type": "object",
         "properties": {
@@ -43280,18 +44811,38 @@
             "items": {
               "type": "object",
               "properties": {
+                "classSubjectId": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "followed": {
+                  "nullable": true,
+                  "type": "object",
+                  "properties": {
+                    "framework": {
+                      "type": "string"
+                    },
+                    "grades": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "framework",
+                    "grades"
+                  ],
+                  "additionalProperties": false
+                },
                 "key": {
                   "type": "string"
                 },
-                "known": {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
+                "mayGive": {
+                  "type": "boolean"
                 },
-                "met": {
-                  "type": "integer",
-                  "minimum": -9007199254740991,
-                  "maximum": 9007199254740991
+                "mayOpen": {
+                  "type": "boolean"
                 },
                 "name": {
                   "type": "object",
@@ -43300,32 +44851,21 @@
                     "minLength": 1
                   }
                 },
-                "toLearn": {
+                "skills": {
                   "type": "array",
                   "items": {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "string"
-                      },
-                      "name": {
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "id",
-                      "name"
-                    ],
-                    "additionalProperties": false
+                    "$ref": "#/components/schemas/StudentSkill"
                   }
                 }
               },
               "required": [
+                "classSubjectId",
+                "followed",
                 "key",
-                "known",
-                "met",
+                "mayGive",
+                "mayOpen",
                 "name",
-                "toLearn"
+                "skills"
               ],
               "additionalProperties": false
             }
@@ -43334,6 +44874,164 @@
         "required": [
           "languages",
           "subjects"
+        ],
+        "additionalProperties": false
+      },
+      "SeeStudentSkillInput": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "skillId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "personId",
+          "skillId"
+        ],
+        "additionalProperties": false
+      },
+      "SeeStudentSkillOutput": {
+        "type": "object",
+        "properties": {
+          "answers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaidAnswer"
+            }
+          },
+          "codes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SkillCode"
+            }
+          },
+          "followed": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "framework": {
+                "type": "string"
+              },
+              "grades": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "framework",
+              "grades"
+            ],
+            "additionalProperties": false
+          },
+          "give": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "classId": {
+                "type": "string"
+              },
+              "classSubjectId": {
+                "type": "string"
+              },
+              "openGoalId": {
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "required": [
+              "classId",
+              "classSubjectId",
+              "openGoalId"
+            ],
+            "additionalProperties": false
+          },
+          "level": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "needsHand",
+              "gettingThere",
+              "knows"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "picture": {
+            "$ref": "#/components/schemas/LessonIcon"
+          },
+          "today": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          }
+        },
+        "required": [
+          "answers",
+          "codes",
+          "followed",
+          "give",
+          "level",
+          "name",
+          "picture",
+          "today"
+        ],
+        "additionalProperties": false
+      },
+      "SeeStudentWorkInput": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "personId"
+        ],
+        "additionalProperties": false
+      },
+      "SeeStudentWorkOutput": {
+        "type": "object",
+        "properties": {
+          "classId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "done": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DoneWork"
+            }
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentPath"
+            }
+          },
+          "today": {
+            "nullable": true,
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          }
+        },
+        "required": [
+          "classId",
+          "done",
+          "paths",
+          "today"
         ],
         "additionalProperties": false
       },
@@ -45248,6 +46946,22 @@
         ],
         "additionalProperties": false
       },
+      "SkillCode": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "itemId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "itemId"
+        ],
+        "additionalProperties": false
+      },
       "SkillPoints": {
         "type": "object",
         "properties": {
@@ -45662,6 +47376,87 @@
         ],
         "additionalProperties": false
       },
+      "StopQuestion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "options",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "StopToGive": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "lesson"
+                ]
+              },
+              "lessonId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            },
+            "required": [
+              "kind",
+              "lessonId"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "itemIds": {
+                "minItems": 3,
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                }
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "practice"
+                ]
+              },
+              "skillId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            },
+            "required": [
+              "itemIds",
+              "kind",
+              "skillId"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "type": "object"
+      },
       "StudentBuddy": {
         "type": "object",
         "properties": {
@@ -45810,6 +47605,125 @@
           "speaking",
           "tests",
           "top"
+        ],
+        "additionalProperties": false
+      },
+      "StudentPath": {
+        "type": "object",
+        "properties": {
+          "classSubjectId": {
+            "type": "string"
+          },
+          "goal": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "id": {
+            "type": "string"
+          },
+          "isFinished": {
+            "type": "boolean"
+          },
+          "mayChange": {
+            "type": "boolean"
+          },
+          "stops": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PathStop"
+            }
+          },
+          "why": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaidAnswer"
+            }
+          }
+        },
+        "required": [
+          "classSubjectId",
+          "goal",
+          "id",
+          "isFinished",
+          "mayChange",
+          "stops",
+          "why"
+        ],
+        "additionalProperties": false
+      },
+      "StudentPathShare": {
+        "type": "object",
+        "properties": {
+          "done": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "of": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "personId": {
+            "type": "string"
+          },
+          "stillNeeds": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "done",
+          "of",
+          "personId",
+          "stillNeeds"
+        ],
+        "additionalProperties": false
+      },
+      "StudentSkill": {
+        "type": "object",
+        "properties": {
+          "codes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SkillCode"
+            }
+          },
+          "id": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "needsHand",
+              "gettingThere",
+              "knows"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "picture": {
+            "$ref": "#/components/schemas/LessonIcon"
+          }
+        },
+        "required": [
+          "codes",
+          "id",
+          "level",
+          "name",
+          "picture"
         ],
         "additionalProperties": false
       },
@@ -46124,6 +48038,25 @@
           "picture",
           "state",
           "title"
+        ],
+        "additionalProperties": false
+      },
+      "SubjectPaths": {
+        "type": "object",
+        "properties": {
+          "classSubjectId": {
+            "type": "string"
+          },
+          "personIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "classSubjectId",
+          "personIds"
         ],
         "additionalProperties": false
       },
@@ -46493,6 +48426,32 @@
       "TakeBackMessageOutput": {
         "type": "object",
         "properties": {},
+        "additionalProperties": false
+      },
+      "TakeBackWorkInput": {
+        "type": "object",
+        "properties": {
+          "assignmentId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "assignmentId"
+        ],
+        "additionalProperties": false
+      },
+      "TakeBackWorkOutput": {
+        "type": "object",
+        "properties": {
+          "takenBack": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "takenBack"
+        ],
         "additionalProperties": false
       },
       "TakeCertificateInput": {
