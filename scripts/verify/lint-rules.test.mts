@@ -429,6 +429,23 @@ const FIXTURES: Fixture[] = [
   },
   {
     bad: [
+      "export async function A(id) { const checkAt = await findCheckAtStep(id); await sleep(checkAt); }",
+      "export async function B(input) { await sleep(input.endsAt); }",
+      "export async function C(endsAt) { await sleep(new Date(endsAt)); }",
+      'const LONG = "2d"; export async function D() { await sleep(LONG); }',
+      'const ROOM = "6h"; const TIMES = 140; export function E(run, done) { return repeatUntil({ done, run, times: TIMES, wait: () => sleep(ROOM) }); }',
+      'export async function F() { await sleep("2 weeks"); }',
+    ],
+    good: [
+      'export async function A() { await sleep("1d"); }',
+      "export async function B(wait) { await sleep(wait); }",
+      'const WAIT = "30m"; const TIMES = 12; export function C(run, done) { return repeatUntil({ done, run, times: TIMES, wait: () => sleep(WAIT) }); }',
+      "const WAIT_MS = 5000; export async function D() { await sleep(WAIT_MS); }",
+    ],
+    rule: "no-long-wait",
+  },
+  {
+    bad: [
       'import { getPromptVersion } from "@zoonk/utils/prompt-version";',
       'import { getLessonActivityPlanVersion } from "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan";',
       'import { LIVE_CONVERSATION_PROMPT_VERSION as V } from "@zoonk/ai/tasks/language/live-conversation-instructions";',

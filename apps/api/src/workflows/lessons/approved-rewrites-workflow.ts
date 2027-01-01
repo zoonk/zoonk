@@ -1,10 +1,11 @@
 import { type ApprovedRewrites } from "@zoonk/core/brands/changes/approved-rewrites";
-import { getWorkflowMetadata, sleep } from "workflow";
+import { type OwedFollowUp } from "@zoonk/core/follow-ups/follow-up-contract";
+import { getWorkflowMetadata } from "workflow";
 import { deliverCourseContent } from "../_shared/course-content-notification";
-import { repeatUntil } from "../_shared/repeat-until";
 import { startOnce, waitForRun } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
 import { holdApprovedRewriteStep, settleHoldStep } from "../brands/steps/hold-steps";
+import { endFollowUpStep } from "../follow-ups/steps/follow-up-steps";
 import { moveCourse } from "../products/move-course";
 import { getLessonContentHookToken } from "./lesson-content-result";
 import { lessonContentWorkflow } from "./lesson-content-workflow";
@@ -14,26 +15,12 @@ import {
   restoreEarlierLessonStep,
 } from "./steps/approved-rewrite-steps";
 
-/** A new month opens a full bill again, and a company raises its limit sooner than that. */
-const ROOM_WAIT = "6h";
-const MAX_ROOM_WAITS = 140;
-
 type Rewrite = ApprovedRewrites["lessons"][number];
 
-/** Still `waiting` when the company had no room for it, or no plan, in over a month. */
-function waitForRoom(rewrite: Rewrite) {
-  return repeatUntil({
-    done: (payer) => payer.status === "ready",
-    run: () => holdApprovedRewriteStep(rewrite),
-    times: MAX_ROOM_WAITS,
-    wait: () => sleep(ROOM_WAIT),
-  });
-}
-
-/** The lesson keeps serving what it has until there's room to write it again. */
+/** Without room on the company's bill, the lesson keeps serving what it has and stays owed. */
 async function rewriteLesson(rewrite: Rewrite): Promise<void> {
   const { fixId, lessonId } = rewrite;
-  const payer = await waitForRoom(rewrite);
+  const payer = await holdApprovedRewriteStep(rewrite);
 
   if (payer.status === "waiting") {
     return;
@@ -69,19 +56,20 @@ async function rewriteLesson(rewrite: Rewrite): Promise<void> {
 /**
  * Writes what an admin approved in one batch: a course moves to its release first, so its lessons
  * are planned for it, then each lesson is written on the company's bill. One that fails keeps the
- * screens it had and never stops the others.
+ * screens it had and never stops the others. The approval's row stays while a lesson waits for room,
+ * so a raised limit, a new month or the daily sweep starts this again.
  */
-export async function approvedRewritesWorkflow({ batchId }: { batchId: string }): Promise<void> {
+export async function approvedRewritesWorkflow({
+  batchId,
+  followUp,
+}: {
+  batchId: string;
+  followUp: Pick<OwedFollowUp, "id" | "revision">;
+}): Promise<void> {
   "use workflow";
 
   const { workflowRunId } = getWorkflowMetadata();
-  const approved = await loadApprovedRewritesStep(batchId);
-
-  if (!approved) {
-    return;
-  }
-
-  const { lessons, release } = approved;
+  const { lessons, release } = await loadApprovedRewritesStep(batchId);
 
   if (release) {
     const { comparison, courseId, ...state } = release;
@@ -92,4 +80,10 @@ export async function approvedRewritesWorkflow({ batchId }: { batchId: string })
     "approvedRewrites",
     lessons.map((lesson) => rewriteLesson(lesson)),
   );
+
+  const left = await loadApprovedRewritesStep(batchId);
+
+  if (left.lessons.length === 0) {
+    await endFollowUpStep(followUp);
+  }
 }

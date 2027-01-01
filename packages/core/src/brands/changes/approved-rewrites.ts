@@ -6,6 +6,7 @@ import { type StoredChange, contentFixChangesSchema } from "../../content-fixes/
 import { markReadingPlansChanged } from "../../learner/_utils/mark-learner-changed";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { type ReleaseComparisonResult } from "../../library/products/release-comparison";
+import { findEndedRewrites } from "../billing/hold-approved-rewrite";
 
 type ReleaseMove = Extract<StoredChange, { op: "moveToRelease" }>;
 
@@ -36,16 +37,32 @@ async function keepWrittenLessons({
   return { ...comparison, keptLessonIds: written.map((lesson) => lesson.id) };
 }
 
-/** Internal workflow bridge: what an approved batch asks to write, as the approver read it. */
-export async function loadApprovedRewrites(batchId: string): Promise<ApprovedRewrites | null> {
+/** Null once the course moved, by this batch's run or another way. */
+async function toPendingRelease(move: ReleaseMove): Promise<ApprovedRewrites["release"]> {
+  const waiting = await db.query.courses.findFirst({
+    columns: { id: true },
+    where: { id: move.id, isPinned: false, productReleaseId: sameAs(move.fromReleaseId) },
+  });
+
+  return waiting
+    ? {
+        comparison: await keepWrittenLessons(move),
+        courseId: move.id,
+        fromReleaseId: move.fromReleaseId,
+        toReleaseId: move.toReleaseId,
+      }
+    : null;
+}
+
+/**
+ * Internal workflow bridge: what an approved batch still asks to write, as the approver read it. A
+ * lesson stays in it until a run had room for it and finished with it.
+ */
+export async function loadApprovedRewrites(batchId: string): Promise<ApprovedRewrites> {
   const fixes = await db.query.contentFixes.findMany({
     orderBy: { id: "asc" },
     where: { batchId, organizationId: { isNotNull: true }, status: "applied" },
   });
-
-  if (fixes.length === 0) {
-    return null;
-  }
 
   const changes = fixes.flatMap((fix) =>
     contentFixChangesSchema.parse(fix.changes).map((change) => ({ change, fixId: fix.id })),
@@ -55,18 +72,13 @@ export async function loadApprovedRewrites(batchId: string): Promise<ApprovedRew
     .map(({ change }) => change)
     .find((change): change is ReleaseMove => change.op === "moveToRelease");
 
+  const ended = await findEndedRewrites(fixes.map(({ id }) => id));
+
   return {
     lessons: changes.flatMap(({ change, fixId }) =>
-      change.op === "rewrite" ? [{ fixId, lessonId: change.id }] : [],
+      change.op === "rewrite" && !ended.has(fixId) ? [{ fixId, lessonId: change.id }] : [],
     ),
-    release: move
-      ? {
-          comparison: await keepWrittenLessons(move),
-          courseId: move.id,
-          fromReleaseId: move.fromReleaseId,
-          toReleaseId: move.toReleaseId,
-        }
-      : null,
+    release: move ? await toPendingRelease(move) : null,
   };
 }
 

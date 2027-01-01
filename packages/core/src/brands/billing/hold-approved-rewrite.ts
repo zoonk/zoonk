@@ -37,6 +37,18 @@ export async function holdApprovedRewrite({
   return work.status === "held" ? { holdId: work.holdId, status: "ready" } : { status: "waiting" };
 }
 
+/** Of these approved rewrites, the ones a run already finished with, written or not. */
+export async function findEndedRewrites(fixIds: readonly string[]): Promise<Set<string>> {
+  const idByKey = new Map(fixIds.map((id) => [toWorkKey("system", toRewriteWork(id)), id]));
+
+  const holds = await db.query.brandHolds.findMany({
+    columns: { workKey: true },
+    where: { settledAt: { isNotNull: true }, workKey: { in: [...idByKey.keys()] } },
+  });
+
+  return new Set(holds.flatMap(({ workKey }) => idByKey.get(workKey) ?? []));
+}
+
 /** The lessons a company approved to be written again that no run could start yet. */
 export async function listWaitingRewrites(organizationId: string): Promise<string[]> {
   const approved = await db.query.contentFixes.findMany({

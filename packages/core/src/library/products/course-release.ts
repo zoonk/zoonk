@@ -140,9 +140,10 @@ async function hasOpenFlags({ courseId, now }: { courseId: string; now: Date }):
 }
 
 export type CourseReleaseState =
-  | { status: "awaitingApproval" | "current" | "notMain" | "unfollowed" | "rewriting" }
-  /** The company approved it, in this batch, and its run hasn't moved the course yet. */
-  | { batchId: string; status: "approved" }
+  | {
+      /** `approved`: the run its approval owes hasn't moved the course yet. */
+      status: "approved" | "awaitingApproval" | "current" | "notMain" | "unfollowed" | "rewriting";
+    }
   | {
       /** The subscribed company that decides before anything in its course is written again. */
       asks: string | null;
@@ -187,10 +188,8 @@ export async function loadCourseRelease({
     return { status: "rewriting" };
   }
 
-  const batchId = decisions?.approved.get(next.id);
-
-  if (batchId) {
-    return { batchId, status: "approved" };
+  if (decisions?.approved.has(next.id)) {
+    return { status: "approved" };
   }
 
   if (decisions?.waiting.has(next.id)) {

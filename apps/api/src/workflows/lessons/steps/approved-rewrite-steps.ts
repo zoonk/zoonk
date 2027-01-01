@@ -10,7 +10,7 @@ import {
   collectCourseContentTags,
 } from "@zoonk/core/cache/revalidate-course-content";
 
-export async function loadApprovedRewritesStep(batchId: string): Promise<ApprovedRewrites | null> {
+export async function loadApprovedRewritesStep(batchId: string): Promise<ApprovedRewrites> {
   "use step";
   return loadApprovedRewrites(batchId);
 }

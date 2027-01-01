@@ -137,6 +137,15 @@ describe("a company's own work at a full limit", () => {
     const fix = await approvedRewrite(company, lesson.id);
     const rewrite = { fixId: fix.id, lessonId: lesson.id };
 
+    await db
+      .insert(tables.followUps)
+      .values({
+        input: { batchId: fix.batchId },
+        key: fix.batchId,
+        kind: "rewriteLessons",
+        userId: owner.id,
+      });
+
     await expect(holdApprovedRewrite(rewrite)).resolves.toStrictEqual({ status: "waiting" });
 
     await signInAs(owner);
@@ -146,6 +155,8 @@ describe("a company's own work at a full limit", () => {
     });
 
     await changeLimit(company, 6000);
+
+    expect(startFollowUps).toHaveBeenCalledExactlyOnceWith(owner.id);
 
     const started = await holdApprovedRewrite(rewrite);
 
@@ -189,6 +200,19 @@ describe("a company's own work at a full limit", () => {
     await expect(
       holdApprovedRewrite({ fixId: fix.id, lessonId: lesson.id }),
     ).resolves.toStrictEqual({ status: "waiting" });
+
+    await db
+      .insert(tables.followUps)
+      .values({
+        input: { batchId: fix.batchId },
+        key: fix.batchId,
+        kind: "rewriteLessons",
+        userId: company.owner.id,
+      });
+
+    await tidyBill(company.organizationId);
+
+    expect(startFollowUps).not.toHaveBeenCalled();
   });
 
   it("starts a release's update once there's room", async () => {
