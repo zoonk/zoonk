@@ -207,7 +207,7 @@ export function Queue({
         {cards.length > 0 && (
           <PictureCards
             beside={cards.length + rest.length < MOST_CARDS ? cards.length : undefined}
-            fill={isCut || cards.length === MOST_CARDS}
+            fill={isCut || cards.length === 1 || cards.length === MOST_CARDS}
           >
             {cards.map((item) => (
               <Card item={item} key={item.key} onPick={() => pick(item.key)} />
