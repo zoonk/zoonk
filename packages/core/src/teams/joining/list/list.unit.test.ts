@@ -993,6 +993,14 @@ describe("what a list would do", () => {
 
     expect(plan).toMatchObject({ added: [], changed: [], needEmail: [], same: 2 });
 
+    // Whoever logs in with it typed another name, and keeps it.
+    const cy = known({ email: "hal.qaa@a.example", id: "cy", name: "Cy Qfa", number: "1" });
+    const again = await readList("Name,Email,Employee number\nHal Qaa,hal.qaa@a.example,2");
+
+    expect(
+      planList({ known: [cy], listed: again }).changed.map(({ after }) => after),
+    ).toStrictEqual([{ number: "2" }]);
+
     // One they typed themselves is made whole, since a record needs it.
     const bia = known({ email: "beatriz.souza@a.example", id: "bia", name: "Bia" });
     const listed = await readList("Beatriz Souza, beatriz.souza@a.example");
