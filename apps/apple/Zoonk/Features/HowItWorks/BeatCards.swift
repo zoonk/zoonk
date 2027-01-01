@@ -140,6 +140,9 @@ struct LearnersBuddy: View {
 
 /// The learner's place on the road, where they left it.
 struct RoadCard: View {
+  /// How large the buddy on it stands, in `em`.
+  static let buddy = 8.0
+
   @Environment(\.drawingEm) private var em
 
   var body: some View {
@@ -179,8 +182,8 @@ struct RoadCard: View {
         Circle().fill(Color.success.opacity(0.18)).padding(-0.4 * em)
       }
       .overlay(alignment: .top) {
-        LearnersBuddy(expression: .happy, side: 8)
-          .offset(y: -8.1 * em)
+        LearnersBuddy(expression: .happy, side: Self.buddy)
+          .offset(y: -(Self.buddy + 0.1) * em)
       }
   }
 

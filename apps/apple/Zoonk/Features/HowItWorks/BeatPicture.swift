@@ -33,7 +33,7 @@ struct BeatPicture: View {
       }
     case .place:
       BeatStage(isTurned: isTurned, becomes: true) {
-        WeekAway()
+        WeekAway(isTurned: isTurned)
       } card: {
         RoadCard()
       }

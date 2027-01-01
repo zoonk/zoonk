@@ -262,12 +262,21 @@ struct MissedQuestion: View {
 /// A week with no study in it, and the buddy asleep on it. Nothing in it says what a learner owes.
 struct WeekAway: View {
   private static let days = 7
+  private static let buddy = 11.5
+  /// From here to where the same buddy stands on the `RoadCard` the week turns into, in `em`.
+  private static let road = CGSize(width: -3.8, height: -0.4)
+
+  let isTurned: Bool
 
   @Environment(\.drawingEm) private var em
 
   var body: some View {
     VStack(spacing: -0.7 * em) {
-      LearnersBuddy(expression: .sleepy, side: 11.5)
+      LearnersBuddy(expression: .sleepy, side: Self.buddy)
+        .scaleEffect(isTurned ? RoadCard.buddy / Self.buddy : 1)
+        .offset(
+          isTurned ? CGSize(width: Self.road.width * em, height: Self.road.height * em) : .zero
+        )
         .zIndex(1)
 
       HStack(spacing: 0) {
