@@ -1,5 +1,5 @@
 import "server-only";
-import { sql } from "@zoonk/db";
+import { type Assignment, sql } from "@zoonk/db";
 import { type AssignmentKind } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -13,6 +13,8 @@ import { hasLessons } from "../plans/school-plan";
 import { listReadable, readSaid, saidAnswerSchema } from "../skills/read-said";
 import { listRunningTries } from "../tests/list-running-tries";
 import { mayReadResults } from "../tests/may-read-results";
+import { countAsked } from "../tests/own-questions";
+import { readTestRules } from "../tests/test-rules";
 import { assignmentKindSchema } from "../work/assignment-kind";
 import { WORK_STATE_FIELDS, findWorkState, toSchoolDay } from "../work/given-rows";
 import { nameLessons } from "../work/name-lessons";
@@ -75,11 +77,40 @@ const NOTHING = { classId: null, done: [], paths: [], today: null };
 /** What's marked question by question. A text or a file is done, and how good it is is its teacher's to say. */
 const WITH_MARKS = new Set<AssignmentKind>(["practice", "quickCheck", "test"]);
 
+/** What was asked without its words, which are nearly all of a row. */
 const QUESTIONS = {
-  questions: (row: { content: unknown }) => sql<number>`
-    CASE WHEN jsonb_typeof(${row.content}->'questions') = 'array'
-      THEN jsonb_array_length(${row.content}->'questions') ELSE 0 END`,
+  questions: (row: { content: unknown }) => sql<unknown>`jsonb_build_object(
+    'questions', (
+      SELECT jsonb_agg(jsonb_build_object('id', one->'id', 'skillId', one->'skillId'))
+      FROM jsonb_path_query(${row.content}, '$.questions[*]') one
+    ),
+    'versions', ${row.content}->'versions'
+  )`,
 } as const;
+
+const askedSchema = z.object({
+  questions: z.array(z.object({ id: z.string(), skillId: z.string().nullable() })),
+  versions: z.record(z.string(), z.array(z.unknown())),
+});
+
+/** How many questions this work asked its student. None for what has no questions, such as a text. */
+function countQuestions({
+  given: { kind, questions, rules },
+  variant,
+}: {
+  given: Pick<Assignment, "kind" | "rules"> & { questions: unknown };
+  variant: string | null;
+}): number {
+  const content = askedSchema.safeParse(questions).data;
+
+  if (!content) {
+    return 0;
+  }
+
+  return kind === "test"
+    ? countAsked({ content, rules: readTestRules(rules), variant })
+    : content.questions.length;
+}
 
 type Reading = {
   db: SchoolsDb;
@@ -113,7 +144,7 @@ async function listDone({
     with: {
       works: {
         ...WORK_STATE_FIELDS,
-        columns: { ...WORK_STATE_FIELDS.columns, finishedAt: true, updatedAt: true },
+        columns: { ...WORK_STATE_FIELDS.columns, finishedAt: true, updatedAt: true, variant: true },
         where: { enrollmentId },
         with: { answers: { columns: { verdict: true }, where: { round: 1 } } },
       },
@@ -136,7 +167,8 @@ async function listDone({
         !isTest || (seesTests && mayReadResults({ now, teaches, test: asked, timeZone }));
 
       const endedAt = read.finishedAt ?? read.updatedAt;
-      const hasMarks = WITH_MARKS.has(asked.kind) && mayRead && state === "done" && questions > 0;
+      const of = countQuestions({ given: { ...asked, questions }, variant: read.variant });
+      const hasMarks = WITH_MARKS.has(asked.kind) && mayRead && state === "done" && of > 0;
 
       return [
         {
@@ -146,10 +178,7 @@ async function listDone({
           kind: asked.kind,
           lessonId: asked.lessonId,
           marks: hasMarks
-            ? {
-                of: questions,
-                right: read.answers.filter(({ verdict }) => verdict === "right").length,
-              }
+            ? { of, right: read.answers.filter(({ verdict }) => verdict === "right").length }
             : null,
           picture: null,
           title: asked.title ?? "",

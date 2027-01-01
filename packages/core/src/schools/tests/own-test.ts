@@ -12,9 +12,8 @@ import { readSignedQuestions } from "../signing/read-signing";
 import { findStudentInClass } from "../work/student-in-class";
 import { findLatestTry } from "../work/work-decision";
 import { type ReadTest, readTest } from "./hold-test";
-import { listLevels, showOpen } from "./own-questions";
+import { countAsked, showOpen } from "./own-questions";
 import { findOwnTestState } from "./own-state";
-import { countFirst } from "./pick-test";
 import { isTryOver, moveClock, readClock } from "./test-clock";
 
 const STUDENT = ["student"] as const;
@@ -134,7 +133,6 @@ export const seeTestToTake = defineSchoolRead({
     const latest = findLatestTry(works);
     const going = latest && !isTryOver({ closesAt, now, work: latest }) ? latest : null;
     const variant = toVariant(sheet);
-    const asked = test.content.versions[variant] ?? [];
 
     const answers = going
       ? await db.query.workAnswers.findMany({ where: { workId: going.id } })
@@ -154,7 +152,7 @@ export const seeTestToTake = defineSchoolRead({
         questions: showOpen({ answers, test, variant }),
         workId: going.id,
       },
-      questions: rules.isFirst ? countFirst(listLevels(test)) : asked.length,
+      questions: countAsked({ content: test.content, rules, variant }),
       seesResults: row.resultsAt !== null && row.resultsAt <= now,
       signed: await readSignedQuestions({
         classSubjectId: row.classSubjectId,

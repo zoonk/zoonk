@@ -1,11 +1,13 @@
 import { type WorkAnswer } from "@zoonk/db";
 import { z } from "zod";
+import { FIRST_VERSION } from "../work/assignment-content";
 import { openWords } from "../work/own-words";
 import { TRUE_FALSE } from "../work/question-choices";
 import { readSavedAnswer } from "../work/saved-answer";
 import { showQuestion } from "../work/show-question";
 import { type ReadTest } from "./hold-test";
-import { pickNextFirst } from "./pick-test";
+import { countFirst, pickNextFirst } from "./pick-test";
+import { type TestRules, picksItself } from "./test-rules";
 
 const MAX_TEXT = 20_000;
 
@@ -81,7 +83,25 @@ function showOwnQuestions({
   });
 }
 
-export function listLevels({ content, rules }: ReadTest) {
+/** How many questions a test asks a student: their own version's, or fewer where a screen picks them as it goes. */
+export function countAsked({
+  content: { questions, versions },
+  rules,
+  variant,
+}: {
+  content: {
+    questions: readonly { id: string; skillId: string | null }[];
+    versions: Readonly<Record<string, readonly unknown[]>>;
+  };
+  rules: Pick<TestRules, "isFirst" | "way">;
+  variant: string | null;
+}): number {
+  return picksItself(rules)
+    ? countFirst(questions)
+    : (versions[variant ?? FIRST_VERSION]?.length ?? 0);
+}
+
+function listLevels({ content, rules }: ReadTest) {
   return content.questions.map(({ id, skillId }) => ({
     id,
     level: rules.levels[id] ?? 0,

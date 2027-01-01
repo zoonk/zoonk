@@ -20,6 +20,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { listToday } from "../day/list-today";
 import { seeClassLearning } from "../day/see-class-learning";
+import { seeStudentWork } from "../paths/see-student-work";
 import { readAssignmentContent } from "../work/assignment-content";
 import { checkAnswer, seeToCheck } from "../work/check-work";
 import { seeClassWork } from "../work/see-class-work";
@@ -643,5 +644,12 @@ describe("the year's first test", () => {
     ]);
 
     expect(seen?.score.of).toBe(seen?.rows.reduce((sum, { outOf }) => sum + outOf, 0));
+
+    // Nor does what they did say it was out of three.
+    const personId = school.personId(ANA);
+
+    await expect(ready(askSchool(seeStudentWork, { personId }))).resolves.toMatchObject({
+      done: [{ assignmentId, marks: { of: 2 } }],
+    });
   });
 });
