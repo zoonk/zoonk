@@ -6,7 +6,7 @@ import { mockAdminSession } from "../../_test-utils/mock-session";
 import { signInStaffWithPasskey, withApproval } from "../../_test-utils/staff-approval";
 import { resetMail } from "../_test-utils/reset-mail";
 import { asAccount, signOutOfSchool } from "../_test-utils/sign-in";
-import { type TeacherAlone, makeTeacherAlone } from "../_test-utils/teacher-alone";
+import { CALCULUS, type TeacherAlone, makeTeacherAlone } from "../_test-utils/teacher-alone";
 import { ready } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { joinSchool } from "../invitations/join-school";
@@ -204,20 +204,45 @@ describe("a teacher alone who asks to let their students in", { timeout: 60_000 
     expect(mailsTo(alone.address("rita"))).toHaveLength(0);
   });
 
-  it("isn't offered to a school, nor where nobody read a law that clearly allows it", async () => {
+  it("isn't offered for school students where nobody read a law that clearly allows it", async () => {
     const place = { from: "typed", name: "Escola Farol", town: null } as const;
+    const offered = { BR: true, GB: false, PT: false, "US-ZZ": true };
 
-    for (const code of ["BR", "GB", "US-ZZ"]) {
+    for (const [code, isOffered] of Object.entries(offered)) {
       // oxlint-disable-next-line no-await-in-loop -- Each signs in its own teacher.
       const other = await makeTeacherAlone({ classes: [], place: code });
-      const isUs = code.startsWith("US");
 
       // oxlint-disable-next-line no-await-in-loop -- See above.
       await expect(
         changeSchool(sayWhereYouTeach, { place, schoolId: other.schoolId }),
-      ).resolves.toMatchObject(isUs ? { status: "ready" } : { reason: "notHere" });
+      ).resolves.toMatchObject(isOffered ? { status: "ready" } : { reason: "notHere" });
     }
   });
+
+  it.each(["BR", "PT"])(
+    "lets a university's students in with nobody's age asked, in %s",
+    async (place) => {
+      const university = await makeTeacherAlone({ classes: [CALCULUS], isUniversity: true, place });
+
+      const { schoolId } = university;
+
+      await expect(askSchool(seeAdmission, { schoolId })).resolves.toMatchObject({
+        data: { from: null, state: "filling", tooYoung: false },
+      });
+
+      const link = await askColleague(university, ADMISSION_VERSIONS.grownUps);
+      signOutOfSchool();
+      await sayYesAsColleague({ code: null, link });
+      const { id } = await readAdmission(schoolId);
+
+      await expect(settle(staff, id)).resolves.toStrictEqual({ status: "approved" });
+
+      const { comeBack } = await enterWithCard(university, "Calculus 1");
+      comeBack();
+
+      await expect(getMySchools()).resolves.toMatchObject({ kind: "student" });
+    },
+  );
 
   it("is written to once however often they press, and not without end", async () => {
     const { address, schoolId } = alone;
@@ -364,6 +389,24 @@ describe("a teacher alone who asks to let their students in", { timeout: 60_000 
     await expect(askSchool(seeAdmission, { schoolId })).resolves.toMatchObject({
       data: { lastEnded: "colleagueSaidNo", state: "filling" },
     });
+  });
+
+  it("tells the teacher when we couldn't confirm it, and keeps no place for the colleague", async () => {
+    const { account, schoolId } = alone;
+    const link = await askColleague(alone);
+    signOutOfSchool();
+    await sayYesAsColleague({ code: null, link });
+    const { colleagueId, id } = await readAdmission(schoolId);
+
+    await expect(settle(staff, id, false)).resolves.toStrictEqual({ status: "refused" });
+
+    expect(mailsTo(account.email).at(-1)).toMatchObject({ subject: "Your students can’t log in" });
+
+    await expect(
+      db.query.schoolLogins.findFirst({ where: { personId: colleagueId ?? "" } }),
+    ).resolves.toBeUndefined();
+
+    await expect(seeColleagueAsk(link)).resolves.toStrictEqual({ status: "ended" });
   });
 
   it("is approved once, by one of us with their passkey, and never without the colleague's yes", async () => {
