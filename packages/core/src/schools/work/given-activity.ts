@@ -1,5 +1,5 @@
 import "server-only";
-import { readPracticeSkill, readTestSkill } from "../../library/items/practice-bank";
+import { findPracticeSkill, readTestSkill } from "../../library/items/practice-bank";
 import { readCurrentLessonVersion } from "../../library/lessons/lesson-versions";
 import { isSharedLesson } from "../../library/lessons/read-lesson-stage";
 import { type SchoolsDb } from "../access/in-schools";
@@ -27,13 +27,13 @@ type Practice = { itemIds: readonly string[]; skillId: string };
 /** The questions a teacher was shown, on a skill and what comes right before it. */
 export async function loadPracticeToGive({ itemIds, skillId }: Practice) {
   const [skill, copied] = await Promise.all([
-    readPracticeSkill(skillId),
+    findPracticeSkill({ itemIds, skillId }),
     copyBankQuestions(itemIds),
   ]);
 
-  const askable = new Set(skill?.candidates.map(({ id }) => id));
-  const isAsked = itemIds.every((id) => askable.has(id)) && copied.length > 0;
-  return skill && isAsked ? { copied, kind: "practice" as const, title: skill.name } : null;
+  return skill && copied.length > 0
+    ? { copied, kind: "practice" as const, title: skill.name }
+    : null;
 }
 
 /** The same for a path, where every question is on the skill itself and all of them have to be there. */

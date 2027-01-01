@@ -22,7 +22,7 @@ import {
 import { type ClassToGive, pickReceivers, readClassToGive } from "../work/given-to";
 import { toJson } from "../work/to-json";
 import { type StopToGive, stopToGiveSchema, stopsToGiveSchema } from "./path-contract";
-import { MOST_STOPS, type PathPlace, readPathPlace } from "./path-shape";
+import { MOST_STOPS, type PathPlace, isOnPath } from "./path-shape";
 import { isRunning, readPaths } from "./read-paths";
 
 const MOST_ROWS = 60;
@@ -286,7 +286,7 @@ export const givePaths = defineSchoolChange({
   target: ({ classId }) => ({ class: classId }),
 });
 
-/** Puts one more activity at the end of a path, which goes on from wherever its student is. */
+/** Puts one more activity at the end of the path a student is on, which goes on from wherever they are. */
 export const addToPath = defineSchoolChange({
   alsoChanges: ["learning"],
   area: "work",
@@ -300,7 +300,7 @@ export const addToPath = defineSchoolChange({
   name: "addToPath",
   needsLessons: true,
   output: z.object({ assignmentId: uuidSchema() }),
-  run: async ({ actor, db, loaded, now, school, target }, { assignmentId }) => {
+  run: async ({ actor, db, loaded, now, school, target }, { assignmentId, stop }) => {
     const { classId, classSubjectId, forEnrollmentIds } = target;
     const [enrollmentId] = forEnrollmentIds;
 
@@ -322,25 +322,22 @@ export const addToPath = defineSchoolChange({
 
     await holdPlaces(db, [enrollmentId]);
 
-    const beside = await db.query.assignments.findMany({
-      columns: { id: true, path: true },
-      where: {
-        classSubjectId,
-        enrollmentIds: { arrayContains: [enrollmentId] },
-        path: { isNotNull: true },
-      },
-    });
+    const [path, ...earlier] = (
+      await readPaths({ classId, db, enrollmentIds: [enrollmentId] })
+    ).filter((one) => one.classSubjectId === classSubjectId);
 
-    const places = beside.map((row) => ({ id: row.id, place: readPathPlace(row) }));
-    const pathId = places.find(({ id }) => id === assignmentId)?.place?.id;
-    const own = places.flatMap(({ place }) => (place && place.id === pathId ? [place] : []));
-    const last = own.toSorted((a, b) => b.position - a.position)[0];
+    const last = path?.stops.at(-1);
 
-    if (!last) {
+    const isTheirs =
+      path?.stops.some((one) => one.assignmentId === assignmentId) &&
+      !earlier.some((one) => isRunning(one));
+
+    // It was added from a page that's behind: they're on another path by now, or somebody put the same thing on it.
+    if (!path || !last || !isTheirs || isOnPath(path.stops, stop)) {
       return refuse("notThere");
     }
 
-    if (own.length >= MOST_STOPS) {
+    if (path.stops.length >= MOST_STOPS) {
       return refuse("pathFull");
     }
 
@@ -357,7 +354,12 @@ export const addToPath = defineSchoolChange({
       given,
       givenById: actor.personId,
       loaded: activity,
-      path: { ...last, position: last.position + 1 },
+      path: {
+        answerIds: path.answerIds,
+        goalSkillId: path.goalSkillId,
+        id: path.id,
+        position: last.position + 1,
+      },
     });
 
     await db.insert(tables.assignments).values(row);

@@ -29,3 +29,22 @@ export function readPathPlace({ path }: { path: unknown }): PathPlace | null {
  */
 export const NOT_ON_A_PATH = { path: { isNull: true } } satisfies Filter<"assignments">;
 export const ON_A_PATH = { path: { isNotNull: true } } satisfies Filter<"assignments">;
+
+type OnPath = {
+  kind: "lesson" | "practice";
+  lessonId?: string | null;
+  /** What a practice is on. */
+  skillId?: string | null;
+};
+
+/** The same lesson, or a practice they still have to do, isn't put on a path again. One they did may be. */
+export function isOnPath(
+  stops: readonly (OnPath & { isDone: boolean })[],
+  { kind, lessonId, skillId }: OnPath,
+): boolean {
+  return stops.some((stop) =>
+    kind === "lesson"
+      ? stop.kind === kind && stop.lessonId === lessonId
+      : stop.kind === kind && stop.skillId === skillId && !stop.isDone,
+  );
+}

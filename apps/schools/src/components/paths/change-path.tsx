@@ -4,7 +4,7 @@ import { takeBackWork } from "@/lib/undo";
 import { useChange } from "@/lib/use-change";
 import { type SeenPath } from "@zoonk/core/schools/paths/get-paths";
 import { type FoundStop } from "@zoonk/core/schools/paths/path-contract";
-import { MOST_STOPS } from "@zoonk/core/schools/paths/path-shape";
+import { MOST_STOPS, isOnPath } from "@zoonk/core/schools/paths/path-shape";
 import { ListLoadError } from "@zoonk/learn/_components/list-load-error";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
@@ -23,15 +23,6 @@ import { StopRow } from "./stop-row";
 type Stop = SeenPath["stops"][number];
 
 type Student = { classId: string; personId: string };
-
-/** The same lesson, or a practice they still have to do, isn't offered again. */
-function isOnPath(stops: readonly Stop[], { kind, lessonId, skillId }: FoundStop): boolean {
-  return stops.some((stop) =>
-    kind === "lesson"
-      ? stop.lessonId === lessonId
-      : stop.kind === kind && stop.skillId === skillId && !stop.isDone,
-  );
-}
 
 /** An activity they already have, which can go while they haven't opened it. */
 function GivenStop({ onTaken, stop }: { onTaken: () => void; stop: Stop }) {
