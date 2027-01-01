@@ -1,6 +1,6 @@
 import { type KnownPerson, type PlannedPerson } from "./find-change";
 import { isWholeName } from "./person-name";
-import { type ListedPerson } from "./read-people";
+import { type ListedPerson, nameFromEmail } from "./read-people";
 import { isMailboxOf, isOneName, isSameName } from "./same-person";
 
 export type Led = { lead: string; team: string };
@@ -32,8 +32,16 @@ function lastOf<Key extends keyof ListedPerson>(lines: readonly ListedPerson[], 
   return lines.map((line) => line[key]).findLast((value) => value !== null) ?? null;
 }
 
+/** A list says who somebody is, and never renames whoever logs in by another name than it has. */
+function keepsName({ hasCome, name: saved }: KnownPerson, { email, name }: ListedPerson): boolean {
+  return (
+    isWholeName(saved) &&
+    ((email !== null && name === nameFromEmail(email)) || (hasCome && !isOneName(saved, name)))
+  );
+}
+
 function pickName({ known, lines }: Somebody): string {
-  const written = lines.filter(({ isNamed }) => isNamed);
+  const written = lines.filter((line) => line.isNamed && !(known && keepsName(known, line)));
 
   // An address alone says no name, and one that's a word can be made whole by it.
   if (written.length === 0 && known && isWholeName(known.name)) {
@@ -96,15 +104,16 @@ function isThem(one: Somebody, line: ListedPerson, { sharesEmail }: { sharesEmai
     return true;
   }
 
+  if (known?.hasCome && email && isMailboxOf(name, email) && !isMailboxOf(one.name, email)) {
+    return true;
+  }
+
   // A company that numbers its people again still has the same people.
   if (number !== null && known && known.number !== null) {
     return isSameName(one.name, name);
   }
 
-  return (
-    isOneName(one.name, name) ||
-    Boolean(known?.hasCome && email && isMailboxOf(name, email) && !isMailboxOf(one.name, email))
-  );
+  return isOneName(one.name, name);
 }
 
 /** Of two people with one email, whoever it's named after has it. An address alone is whoever's it turns out to be. */
