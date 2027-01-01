@@ -33,13 +33,26 @@ export function readHeldChange({ asked, capability }: HeldRow): HeldChange | nul
   return held ?? null;
 }
 
-/** Whether what was sent says anything of one of these students, whom it names by their place in the class. */
-export function saysAnyOf(
-  { asked }: Pick<HeldRow, "asked">,
-  enrollmentIds: readonly string[],
-): boolean {
-  const sent = unseal(asked ?? "");
-  return enrollmentIds.some((id) => sent.includes(id));
+/** What waits and says anything of these people, whom it names by their place in a class. */
+export async function findSentAbout(
+  db: SchoolsDb,
+  personIds: readonly string[],
+): Promise<SchoolReceipt[]> {
+  const places = await db.query.enrollments.findMany({
+    columns: { id: true },
+    where: { personId: { in: [...personIds] } },
+  });
+
+  if (places.length === 0) {
+    return [];
+  }
+
+  const waiting = await db.query.schoolReceipts.findMany({ where: { outcome: "held" } });
+
+  return waiting.filter(({ asked }) => {
+    const sent = unseal(asked ?? "");
+    return places.some(({ id }) => sent.includes(id));
+  });
 }
 
 /** Deletes the pictures that came with sheets nobody keeps. One that's in a student's work by now stays. */

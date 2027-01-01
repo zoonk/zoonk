@@ -30,6 +30,16 @@ function findNames(names: readonly string[]): (text: string) => boolean {
 
 type Who = { ids: readonly string[]; names: readonly string[] };
 
+/** These people, as a list would name them. */
+export function toListed(
+  people: readonly { familyName: string | null; givenName: string; id: string }[],
+): Who {
+  return {
+    ids: people.map(({ id }) => id),
+    names: people.map((one) => [one.givenName, one.familyName].filter(Boolean).join(" ")),
+  };
+}
+
 /** The lines these people came from, that name one of them or that somebody said is theirs, by number. */
 function findLines({ answers, duolingo, lines, sheets }: ImportContent, { ids, names }: Who) {
   const isTheirs = findNames(names);
@@ -95,14 +105,18 @@ function cutList(
   };
 }
 
-/** A list without these people. The others keep their lines. */
-export function forgetLines(list: ImportContent, who: Who): ImportContent {
+/** A list without these people. The others keep their lines, and so does a held student whose line names one of them. */
+export function forgetLines(
+  list: ImportContent,
+  { held, who }: { held: Who; who: Who },
+): ImportContent {
   const { accounts, rows } = findLines(list, who);
+  const kept = findLines(list, held);
 
   return cutList(list, {
-    account: (account) => !accounts.has(account),
+    account: (account) => !accounts.has(account) || kept.accounts.has(account),
     person: (id) => !who.ids.includes(id),
-    row: (id) => !rows.has(id),
+    row: (id) => !rows.has(id) || kept.rows.has(id),
   });
 }
 

@@ -1,9 +1,9 @@
 import "server-only";
 import { eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
-import { forgetLines } from "../imports/forget-lines";
+import { forgetLines, toListed } from "../imports/forget-lines";
 import { openContent, sealContent } from "../imports/import-content";
-import { forgetHeldStudents } from "../late/held-changes";
+import { findSentAbout, forgetHeldStudents } from "../late/held-changes";
 import { type NOT_RECORDS, type RecordTable } from "./record-tables";
 
 export type Forgotten = {
@@ -11,9 +11,11 @@ export type Forgotten = {
   adultIds: string[];
   /** Those of them with nothing left here about anybody else. */
   goneIds: string[];
+  /** Whose records the school was asked to keep. What says something of them too stays. */
+  heldIds: readonly string[];
   /** The students, by every record they have. */
   ids: string[];
-  /** Adults who stay tied to them: one that's held, or whose words about somebody else go on a later night. */
+  /** Adults who stay tied to them, since their words about somebody else go on a later night. */
   tiedIds: string[];
 };
 
@@ -37,11 +39,15 @@ type Place =
 /** A list still here names whoever it brought, and what the school already knew too. Nobody else's lines go. */
 async function forgetInLists(
   db: SchoolsDb,
-  { adultIds, ids: childIds }: Forgotten,
+  { adultIds, heldIds, ids }: Forgotten,
 ): Promise<{ rowCount: number | null }> {
-  const ids = [...childIds, ...adultIds];
-  const children = await db.query.schoolPeople.findMany({ where: { id: { in: childIds } } });
-  const names = children.map((one) => [one.givenName, one.familyName].filter(Boolean).join(" "));
+  const people = await db.query.schoolPeople.findMany({
+    where: { id: { in: [...heldIds, ...ids] } },
+  });
+
+  const held = toListed(people.filter(({ id }) => heldIds.includes(id)));
+  const { names } = toListed(people.filter(({ id }) => ids.includes(id)));
+  const who = { ids: [...ids, ...adultIds], names };
 
   // Held, since somebody may be answering one or taking it back. One only started, or undone, has nothing in it.
   const { rows: lists } = await db.execute<{ content: string; id: string }>(sql`
@@ -51,7 +57,7 @@ async function forgetInLists(
     // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
     await db
       .update(tables.schoolImports)
-      .set({ content: sealContent(forgetLines(openContent(content), { ids, names })) })
+      .set({ content: sealContent(forgetLines(openContent(content), { held, who })) })
       .where(eq(tables.schoolImports.id, id))
       .returning({ id: tables.schoolImports.id })
       .then(foundRow);
@@ -63,7 +69,7 @@ async function forgetInLists(
 /** What they sent themselves, and what of theirs came late and waits for the office. */
 async function forgetReceipts(
   db: SchoolsDb,
-  { adultIds, ids }: Forgotten,
+  { adultIds, heldIds, ids }: Forgotten,
 ): Promise<{ rowCount: number }> {
   const places = await db.query.enrollments.findMany({ where: { personId: { in: ids } } });
 
@@ -72,9 +78,16 @@ async function forgetReceipts(
     places.map(({ id }) => id),
   );
 
+  const kept = await findSentAbout(db, heldIds);
+
   const own = await db
     .delete(tables.schoolReceipts)
-    .where(matching.schoolReceipts({ personId: { in: [...ids, ...adultIds] } }));
+    .where(
+      matching.schoolReceipts({
+        id: { notIn: kept.map(({ id }) => id) },
+        personId: { in: [...ids, ...adultIds] },
+      }),
+    );
 
   return { rowCount: waiting.count + (own.rowCount ?? 0) };
 }
@@ -133,10 +146,15 @@ export const CHILD_RECORDS: Record<RecordTable | (typeof NOT_RECORDS)[number], P
   curriculum_items: "nobodys",
   enrollments: "stays",
   guardians: {
-    forget: (db, { ids, tiedIds }) =>
+    forget: (db, { heldIds, ids, tiedIds }) =>
       db
         .delete(tables.guardians)
-        .where(matching.guardians({ adultId: { notIn: tiedIds }, childId: { in: ids } })),
+        .where(
+          matching.guardians({
+            adultId: { notIn: [...heldIds, ...tiedIds] },
+            childId: { in: ids },
+          }),
+        ),
     whenOld: true,
   },
   mark_columns: "nobodys",

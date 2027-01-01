@@ -5,7 +5,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { workInSchool } from "../access/work-in-school";
 import { type Held, lockRecords, readHeld } from "../data/hold-records";
 import { finishSchoolWork, oweSchoolWork, takeDueSchoolWork } from "../due/school-due";
-import { findTheirLines } from "./forget-lines";
+import { findTheirLines, toListed } from "./forget-lines";
 import { openContent, sealContent } from "./import-content";
 import { UNDO_DAYS } from "./see-import";
 
@@ -28,8 +28,7 @@ export async function readHeldLines(
   }
 
   const people = await db.query.schoolPeople.findMany({ where: { id: { in: ids } } });
-  const names = people.map((one) => [one.givenName, one.familyName].filter(Boolean).join(" "));
-  const theirs = findTheirLines(openContent(content), { ids, names });
+  const theirs = findTheirLines(openContent(content), toListed(people));
   return theirs && sealContent(theirs);
 }
 

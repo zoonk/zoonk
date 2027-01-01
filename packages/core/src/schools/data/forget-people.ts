@@ -55,7 +55,7 @@ async function findWhoGoes(db: SchoolsDb, { heldIds, ids }: Whose): Promise<Forg
     .map(({ id }) => id);
 
   const wordsStay = adultIds.filter((id) => !goneIds.includes(id));
-  return { adultIds, goneIds, ids: [...ids], tiedIds: [...heldIds, ...wordsStay] };
+  return { adultIds, goneIds, heldIds, ids: [...ids], tiedIds: wordsStay };
 }
 
 /** What each table does when these people are forgotten, one after another. */

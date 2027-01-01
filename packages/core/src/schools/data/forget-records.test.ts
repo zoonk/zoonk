@@ -339,7 +339,7 @@ async function writeFamily(world: SchoolWorld, word: string) {
             {
               name: null,
               rows: [
-                ["Moss, Ava", word],
+                ["Moss, Ava", word, "Hana Katz"],
                 ["Ito, Ben", "BENLINE"],
               ],
             },
@@ -966,6 +966,29 @@ describe("records whose time is over", () => {
     expect(
       [...blobs.keys()].filter((path) => path.startsWith("schools/")).toSorted(),
     ).toStrictEqual(theirs.toSorted());
+  });
+
+  it("of a held student stay in every table when the rest of a closed school goes", async () => {
+    const { enrollmentId, personId, schoolId } = world.home;
+    keepFiles(await writeLife(world.home, "HELDWORD"));
+    const { courseId, files } = await writeFamily(world, "HELDWORD");
+    keepFiles(files);
+
+    await world.as("principal", () => changeSchool(holdRecords, hold(personId)));
+    await endPlan([schoolId, world.townId], 121);
+    await tendClosedSchool({ schoolId });
+
+    const theirs = ["HELDWORD", courseId, enrollmentId];
+    const before = await listTablesSaying(schoolId, theirs);
+
+    expect(before).toStrictEqual(
+      expect.arrayContaining(["school_imports", "school_receipts", "works"]),
+    );
+
+    const later = new Date(Date.now() + 15 * MS_PER_DAY);
+
+    await expect(deleteClosedSchool(schoolId, { now: later })).resolves.toBe("stays");
+    await expect(listTablesSaying(schoolId, theirs)).resolves.toStrictEqual(before);
   });
 
   it("aren't deleted from a school whose next plan is agreed, and can be read until it starts", async () => {
