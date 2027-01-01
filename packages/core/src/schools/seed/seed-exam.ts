@@ -108,6 +108,7 @@ export async function seedExam({
       .onConflictDoNothing();
 
     await answerPractice({
+      answeredAt: takenAt,
       assignmentId,
       classId,
       db,

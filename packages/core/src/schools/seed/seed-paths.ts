@@ -27,6 +27,8 @@ import {
 import { type SeededSchool } from "./write-school";
 
 const PRACTICED_DAYS_AGO = 8;
+/** What the discounts are built on came before the exam, so the discounts are what was asked about last. */
+const FRACTIONS_DAYS_AGO = 12;
 const GIVEN_DAYS_AGO = 5;
 /** The class's own practice asks this many on each skill, and a path the ones after them. */
 const ASKED_IN_CLASS = 4;
@@ -97,10 +99,10 @@ async function givePractices({
   teacherId,
 }: Giving): Promise<void> {
   const classId = seededClassId(key, className);
-  const answeredAt = daysAgo(PRACTICED_DAYS_AGO);
 
   for (const [code, missed] of Object.entries(MISSED)) {
     const id = seededId(key, "paths practice", className, code);
+    const answeredAt = daysAgo(code === FRACTIONS ? FRACTIONS_DAYS_AGO : PRACTICED_DAYS_AGO);
     const asked = questions.filter((one) => one.code === code).slice(0, ASKED_IN_CLASS);
 
     // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
