@@ -1,12 +1,10 @@
 "use client";
 
 import { writePlanWordsAction } from "@/lib/plan-actions";
-import { useChange } from "@/lib/use-change";
-import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { usePlanReasons } from "./use-plan-reasons";
+import { usePlanChange } from "./use-plan-reasons";
 
 const MOST_WORDS = 5000;
 
@@ -23,12 +21,9 @@ export function OwnWords({
   words: string;
 }) {
   const t = useExtracted();
-  const router = useRouter();
   const [words, setWords] = useState(saved);
 
-  const { change } = useChange(usePlanReasons(), {
-    onRefused: { changedElsewhere: () => router.refresh() },
-  });
+  const { change } = usePlanChange();
 
   const label = t({ description: "Where a teacher writes a class's plan.", message: "Your plan" });
 

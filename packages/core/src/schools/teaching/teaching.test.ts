@@ -409,6 +409,18 @@ describe("a teacher's plans", () => {
     });
   });
 
+  it("refuses a promised time another plan took and skips elapsed classes for automatic placement", async () => {
+    const { classSubjectId, items, planOne } = await makeMathTeacher();
+    vi.setSystemTime(new Date("2026-09-14T20:00:00Z"));
+    await planOne(WEDNESDAY);
+    const wanted = { classSubjectId, gradeKey: null, itemId: items.second };
+    await expect(planItem({ ...wanted, day: WEDNESDAY, slot: 1 })).resolves.toMatchObject({
+      reason: "taken",
+    });
+    const { sessionId } = await ready(planItem(wanted));
+    await expect(readPlan(sessionId)).resolves.toMatchObject({ seen: { day: FRIDAY } });
+  });
+
   it("puts a topic on the next empty time, with the newest version, and once when it's pressed twice", async () => {
     const { classSubjectId, items, planOne } = await makeMathTeacher();
     await planOne(MONDAY);

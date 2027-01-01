@@ -1,5 +1,7 @@
 "use client";
 
+import { useChange } from "@/lib/use-change";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { useExtracted } from "next-intl";
 
 /** Why a plan couldn't be saved, moved or changed, in this screen's words. */
@@ -17,4 +19,12 @@ export function usePlanReasons() {
     taught: t("This class was already taught."),
     tooMany: t("That’s all for today. You can change plans again tomorrow."),
   };
+}
+
+export function usePlanChange() {
+  const router = useRouter();
+  const refresh = () => router.refresh();
+  return useChange(usePlanReasons(), {
+    onRefused: { changedElsewhere: refresh, taken: refresh, notThere: refresh },
+  });
 }
