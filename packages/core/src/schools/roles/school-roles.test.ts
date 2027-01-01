@@ -12,7 +12,7 @@ import { workInSchool } from "../access/work-in-school";
 import { toInstant } from "../day/school-time";
 import { inviteStaff } from "../invitations/invite";
 import { seeClassKeys } from "../keys/class-keys";
-import { seeCustody } from "../people/family";
+import { seeCustody } from "../people/custody";
 import { listPeople } from "../people/list-people";
 import { getMyAreas } from "../schools/my-schools";
 import { type RoleReach } from "./role-list";

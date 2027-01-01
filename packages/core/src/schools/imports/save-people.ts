@@ -225,7 +225,7 @@ export async function saveGuardians({
     return [];
   }
 
-  const rows = list.students.flatMap(({ adults, id }) =>
+  const named = list.students.flatMap(({ adults, id }) =>
     adults.map(({ adultId, relation }) => ({
       adultId: ids.get(adultId) ?? adultId,
       childId: ids.get(id) ?? id,
@@ -235,6 +235,16 @@ export async function saveGuardians({
       relation,
     })),
   );
+
+  // Somebody already said what this adult may do, on a record the child's was joined with. A list never says it again.
+  const joined = await db.query.guardians.findMany({
+    columns: { adultId: true },
+    where: { child: { mergedIntoId: { in: [...new Set(named.map(({ childId }) => childId))] } } },
+    with: { child: { columns: { mergedIntoId: true } } },
+  });
+
+  const known = new Set(joined.map(({ adultId, child }) => `${child.mergedIntoId} ${adultId}`));
+  const rows = named.filter(({ adultId, childId }) => !known.has(`${childId} ${adultId}`));
 
   for (const some of chunk(rows, ROWS_A_WRITE)) {
     // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.

@@ -13,7 +13,7 @@ import { workInSchool } from "../access/work-in-school";
 import { askFamilyCode, passFamilyCode } from "../families/family-code";
 import { askAtFamilyDoor, passFamilyDoor } from "../families/family-door";
 import { type FakeChannel, makeFakeChannel } from "../messages/_test-utils/fake-channel";
-import { addGuardian } from "../people/family";
+import { addGuardian } from "../people/custody";
 import { joinPeople, splitPeople } from "../people/join-people";
 import { dropSharedEmails, saveStudentEmails } from "../people/student-emails";
 import { getMySchools } from "../schools/my-schools";

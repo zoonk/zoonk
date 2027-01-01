@@ -6,6 +6,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { holdYears } from "../years/saved-year";
 import { endPlaces, holdPerson, holdPlaces, isEnrollmentUsed, restoreEnd } from "./enroll";
+import { listPersonIds } from "./person-ids";
 import { endsSchema, toEnd } from "./place-ends";
 import { listSharedEmails } from "./student-emails";
 
@@ -41,6 +42,12 @@ export const joinPeople = defineSchoolChange({
       return refuse("notFound");
     }
 
+    // In one order, so two joins of the same pair wait for each other.
+    for (const id of [personId, otherId].toSorted()) {
+      // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+      await holdPerson(db, id);
+    }
+
     const [person, other] = [
       await db.query.schoolPeople.findFirst({ where: { id: personId } }),
       await db.query.schoolPeople.findFirst({
@@ -58,7 +65,7 @@ export const joinPeople = defineSchoolChange({
       return refuse("otherWay");
     }
 
-    if (await areRightsApart(db, [personId, otherId])) {
+    if (await areRightsApart(db, [...(await listPersonIds(db, personId)), otherId])) {
       return refuse("rightsApart");
     }
 

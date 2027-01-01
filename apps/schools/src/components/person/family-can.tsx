@@ -2,7 +2,7 @@
 
 import { changeCustodyAction, openCustodyAction, removeGuardianAction } from "@/lib/people-actions";
 import { useChange } from "@/lib/use-change";
-import { type seeCustody } from "@zoonk/core/schools/people/family";
+import { type seeCustody } from "@zoonk/core/schools/people/custody";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
