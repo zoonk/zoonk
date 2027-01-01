@@ -25,6 +25,9 @@ const questionsSchema = z.array(
 
 const toId = (...parts: string[]) => seededId("exam-questions", ...parts);
 
+/** The skill of everyone's library behind one official code. */
+export const toExamSkillId = (code: string) => toId("skill", code);
+
 /** Writes them into everyone's bank, tied to the curriculum, and gives back their ids in order. */
 export async function writeExamQuestions(): Promise<string[]> {
   const rows = questionsSchema.parse(JSON.parse(await readFile(FILE, "utf8")));
@@ -37,8 +40,8 @@ export async function writeExamQuestions(): Promise<string[]> {
       rows.map(({ code, skill }) => ({
         ...provenance,
         description: skill,
-        id: toId("skill", code),
-        identityKey: toId("skill", code),
+        id: toExamSkillId(code),
+        identityKey: toExamSkillId(code),
         language: "pt",
         level: "beginner" as const,
         name: skill,
@@ -68,7 +71,7 @@ export async function writeExamQuestions(): Promise<string[]> {
         format: "multipleChoice" as const,
         id: toId("item", code),
         language: "pt",
-        skillId: toId("skill", code),
+        skillId: toExamSkillId(code),
         stage: "youngTeens" as const,
       })),
     )
@@ -88,7 +91,7 @@ export async function writeExamQuestions(): Promise<string[]> {
             itemId: id,
             linkedBy: "seed",
             share: 1,
-            skillId: toId("skill", code ?? ""),
+            skillId: toExamSkillId(code ?? ""),
           })),
         )
         .onConflictDoNothing();
