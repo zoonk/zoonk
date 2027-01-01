@@ -2,10 +2,7 @@ import { matchOpeningSkills } from "@zoonk/ai/tasks/brands/match-opening-skills"
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
-import {
-  courseChapterFixture,
-  libraryChapterFixture,
-} from "@zoonk/testing/fixtures/library-chapters";
+import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { chapterLessonFixture, lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { skillFixture, skillsFixture } from "@zoonk/testing/fixtures/skills";
@@ -15,8 +12,6 @@ import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
-import { publishEdits } from "../changes/publish-edits";
-import { academyCourseFixture } from "../problems/_test-utils/academy-course";
 import { writeOwnLines } from "./_utils/line-rows";
 import { getOpeningChapterKey } from "./_utils/opening-chapter";
 import { getKnownOpeningLines } from "./get-known-lines";
@@ -263,57 +258,5 @@ describe("what someone already has of what a job asks for", () => {
     await expect(readAsks(job, "pt")).resolves.toMatchObject(
       before.map(({ text }) => ({ text: `${text} (pt)` })),
     );
-  });
-
-  it("ties a line to what it was tied to once an edit of its courses is undone", async () => {
-    const job = await preparedJob();
-    const { opening, organizationId, owner, skillIds } = job;
-    const product = foundRow(await db.query.products.findFirst({ where: { organizationId } }));
-
-    const [course, chapter] = await Promise.all([
-      academyCourseFixture({ organizationId, productId: product.id, title: "Workshop skills" }),
-      libraryChapterFixture({ organizationId, outlineStatus: "completed" }),
-      subscriptionFixture({ plan: "brand", referenceId: organizationId }),
-    ]);
-
-    await courseChapterFixture({ chapterId: chapter.id, courseId: course.id });
-
-    // The course teaches both, and the line asks for the first alone.
-    await teach({ chapterId: chapter.id, organizationId, skillIds });
-
-    answer([[0, 1], [0], []]);
-    await matchOpeningLines({ language: "en", openingId: opening.id });
-    const line = foundRow((await readAsks(job))[1]);
-
-    const readSkills = async () => {
-      const rows = await db.query.openingLineSkills.findMany({ where: { lineId: line.id } });
-      return rows.map(({ skillId }) => skillId);
-    };
-
-    await signInAs(owner);
-
-    const removed = await publishEdits({
-      edits: [
-        { id: line.id, model: "OpeningLine", setCourses: [], was: { setCourses: [course.id] } },
-      ],
-      organizationId,
-    });
-
-    await expect(readSkills()).resolves.toStrictEqual([]);
-
-    const undo = (published: object) =>
-      undoBrandChanges({
-        input: { batchId: "batchId" in published ? published.batchId : "" },
-        organizationId,
-      });
-
-    const undone = await undo(removed);
-
-    expect(undone).toMatchObject({ fixes: [{ status: "applied" }] });
-    await expect(readSkills()).resolves.toStrictEqual([skillIds[0]]);
-
-    await undo(undone);
-
-    await expect(readSkills()).resolves.toStrictEqual([]);
   });
 });

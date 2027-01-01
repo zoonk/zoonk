@@ -4,7 +4,8 @@ import { readWholeCodeFence } from "@zoonk/utils/code-fence";
 import { Fragment } from "react";
 import { RichTable } from "../_components/rich-table";
 import { useAppLocale } from "../_utils/locale";
-import { CodeBlock, CodeSnippet } from "../code/code-listing";
+import { CodeBlock } from "../code/code-block";
+import { CodeSnippet } from "../code/code-snippet";
 import { type RichInlineSegment, RichInlineSegments } from "../rich-text/rich-inline-segments";
 import { RichTextBlocks } from "../rich-text/rich-text-blocks";
 import { speakSegments } from "../rich-text/rich-text-speech";
@@ -83,7 +84,7 @@ export function ItemText({
         const key = `${block.kind}-${index}`;
 
         if (block.kind === "code") {
-          return <CodeBlock code={block.code} key={key} language={block.language} />;
+          return <CodeBlock key={key} {...block} />;
         }
 
         return block.kind === "table" ? (

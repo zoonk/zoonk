@@ -5,14 +5,13 @@ import { PlayerContentFrame } from "./step-layouts";
 export function PlayerReadScene({
   children,
   className,
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
+  ...props
+}: Omit<React.ComponentProps<typeof PlayerContentFrame>, "data-slot">) {
   return (
     <PlayerContentFrame
       className={cn("relative flex flex-col items-start gap-6 pt-4 pb-6", className)}
       data-slot="player-read-scene"
+      {...props}
     >
       {children}
     </PlayerContentFrame>

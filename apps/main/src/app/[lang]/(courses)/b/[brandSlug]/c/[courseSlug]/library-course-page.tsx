@@ -11,6 +11,7 @@ import { CourseScene } from "@/components/catalog-site/course-scene";
 import { CourseKindSection } from "@/components/catalog-site/course-scenes";
 import { getCourseTone } from "@/components/catalog-site/course-tone";
 import { ExamFacts } from "@/components/catalog-site/exam-facts";
+import { readExamJobStarts } from "@/components/catalog-site/exam-job-starts";
 import { ExamSyllabus } from "@/components/catalog-site/exam-syllabus";
 import { LessonRail } from "@/components/catalog-site/lesson-rail";
 import {
@@ -43,6 +44,7 @@ import { getExtracted } from "next-intl/server";
 import { EditionNotice } from "./edition-notice";
 import "@/components/public/public-site.css";
 import "@/components/public/public-catalog.css";
+import "@/components/public/public-exam.css";
 
 type Params = { brandSlug: string; courseSlug: string };
 
@@ -84,6 +86,7 @@ export async function LibraryCoursePage({
         }),
   ]);
 
+  const jobs = await readExamJobStarts(exam);
   const { rail, sample } = pickSample(firstLessons);
   const subjectName = subject === "general" ? null : subjectNames[subject];
   const coursesUrl = getLocalizedUrl({ href: "/courses", language: locale });
@@ -100,6 +103,7 @@ export async function LibraryCoursePage({
       closing={
         <CourseClosing
           course={course}
+          jobs={jobs}
           mood={kind === "exam" ? "proud" : "cheer"}
           question={tMarketing.rich({
             description:
@@ -155,7 +159,7 @@ export async function LibraryCoursePage({
           tone={tone}
         >
           {exam ? <ExamFacts exam={exam} /> : <CourseFacts course={course} outline={outline} />}
-          <CourseStart courseId={course.id} />
+          <CourseStart courseId={course.id} jobs={jobs} />
           <p className="st-note st-cstart-note">
             <StartFreeNote />
           </p>

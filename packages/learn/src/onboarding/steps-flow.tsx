@@ -65,6 +65,13 @@ type StepsFlowProps = {
   tailor?: boolean;
 };
 
+/** An exam's choices come one screen at a time: which of its jobs, phases or papers, then that one's own. */
+function getScreenKey({ current, view }: FlowState): string {
+  return current === "examChoice"
+    ? [current, ...view.examChoices.map(({ group }) => group)].join(" ")
+    : current;
+}
+
 /** What the learner sees ahead: the steps whose answers are on their way are behind them. */
 function toShownState(state: FlowState): FlowState {
   return {
@@ -167,28 +174,28 @@ export function StepsFlow({
     run: followed,
   } = useFirstLesson({
     generation,
-    onRead: ({ firstLesson: read, generationId, hold }) =>
+    onRead: ({ firstLesson: read, generationId, hold }, asking) =>
       setState((current) =>
-        current.view === view
-          ? {
+        asking
+          ? askRequired({ state: current, view: asking })
+          : {
               ...current,
               view: {
-                ...view,
+                ...current.view,
                 firstLesson: read,
                 generationId,
-                guide: { ...view.guide, lesson: { ...view.guide.lesson, hold } },
+                guide: { ...current.view.guide, lesson: { ...current.view.guide.lesson, hold } },
               },
-            }
-          : current,
+            },
       ),
-    onRequired: (required) => setState((current) => askRequired({ required, state: current })),
+    paused: state.queue.answers.length > 0,
     read: {
       firstLesson: view.firstLesson,
       generationId: view.generationId,
       goalId: view.goal.id,
       hold: view.guide.lesson.hold,
     },
-    readFirstLesson: actions.readFirstLesson,
+    readFirstLesson: (goalId) => actions.readFirstLesson(goalId, tailor),
   });
 
   const restart = useStartOver({ actions: queue, goalIds: state.view.goalIds, navigation });
@@ -227,7 +234,7 @@ export function StepsFlow({
     state,
   });
 
-  useFocusTitleOnNewScreen(intro ? "intro" : state.current);
+  useFocusTitleOnNewScreen(intro ? "intro" : getScreenKey(state));
 
   const toCard = onBackToCard ? queue.leaveControl("card", restart.pending).onPress : undefined;
 
@@ -279,6 +286,9 @@ export function StepsFlow({
                 buddy,
                 // Current only while the plan is as the page read it; after an answer the reveal reads it fresh.
                 initialPlan: state.view === onboarding ? initialPlan : null,
+                onAsking: (asking) =>
+                  setState((current) => askRequired({ state: current, view: asking })),
+                tailor,
               }}
               profile={profile}
               routes={routes}

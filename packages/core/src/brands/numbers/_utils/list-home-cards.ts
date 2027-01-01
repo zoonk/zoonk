@@ -9,7 +9,7 @@ const ADMIN_CARDS = new Set<HomeCard>(["jobs", "team"]);
 
 /** What the company already does, from what's there: nobody has to tick anything off. */
 async function listDone(organizationId: string): Promise<Set<HomeCard>> {
-  const [tools, lessonChanges, members, invitations, jobs] = await Promise.all([
+  const [tools, lessons, members, invitations, jobs] = await Promise.all([
     db.$count(
       tables.oauthRefreshTokens,
       matching.oauthRefreshTokens({
@@ -22,12 +22,8 @@ async function listDone(organizationId: string): Promise<Set<HomeCard>> {
       }),
     ),
     db.$count(
-      tables.contentFixes,
-      matching.contentFixes({
-        organizationId,
-        status: "applied",
-        unit: { in: ["chapter", "course", "lesson"] },
-      }),
+      tables.academyCourses,
+      matching.academyCourses({ course: { organizationId }, position: { isNotNull: true } }),
     ),
     db.$count(tables.members, eq(tables.members.organizationId, organizationId)),
     db.$count(tables.invitations, matching.invitations({ organizationId, status: "pending" })),
@@ -40,14 +36,13 @@ async function listDone(organizationId: string): Promise<Set<HomeCard>> {
   const done: Record<Exclude<HomeCard, "problems">, boolean> = {
     ai: tools > 0,
     jobs: jobs > 0,
-    lessons: lessonChanges > 0,
+    lessons: lessons > 0,
     team: members > 1 || invitations > 0,
   };
 
   return new Set(HOME_CARDS.filter((card) => card !== "problems" && done[card]));
 }
 
-/** What this person could still do with the company's academy, without what they put away. */
 export async function listHomeCards({
   organizationId,
   role,

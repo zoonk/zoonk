@@ -1,20 +1,17 @@
 import { randomUUID } from "node:crypto";
-import { decideExamIdentity } from "@zoonk/ai/tasks/research/exam-identity-decision";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
-import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { examIdentityFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { revalidateTag } from "next/cache";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { mergeIntoSharedCopy, uploadWithSharedCopyFixture } from "../../_test-utils/merged-upload";
 import { getExamBlueprintCacheTag } from "../../cache/tags";
 import { listExamChoiceViews } from "../../exams/choices/exam-choice-views";
 import { readExamPicks } from "../../exams/choices/exam-choices";
-import { uniqueWord } from "../identity/_test-utils/identity-mocks";
-import { MAX_MATCHES_PER_TERM } from "../identity/_utils/text-search-sql";
 import { blueprintStructure } from "./_test-utils/exam-structure";
 import {
   type BlueprintContent,
@@ -23,40 +20,14 @@ import {
 } from "./blueprint-contract";
 import { separateProvisionalDays } from "./exam-days-check";
 import { type ExamIdentity, buildExamIdentityKey } from "./exam-identity";
-import { type ExamRequest, findSameExam } from "./find-same-exam";
 import { findNoticeReading } from "./notice-reading";
 import { previewExamBlueprintChanges, saveExamBlueprint } from "./save-exam-blueprint";
 import { loadLearnerBlueprint, readLearnerExamStructure } from "./words/learner-exam";
 
-async function searchedCandidates(
-  request: Partial<ExamRequest> & Pick<ExamRequest, "name">,
-  contentCountry: string | null = null,
-  searchTerms: string[] = [],
-) {
-  vi.mocked(decideExamIdentity).mockClear();
-  vi.mocked(decideExamIdentity).mockResolvedValue(null);
-
-  await findSameExam({
-    contentCountry,
-    request: { board: null, country: "BR", language: "pt", ownerId: null, role: null, ...request },
-    searchTerms,
-  });
-
-  return vi.mocked(decideExamIdentity).mock.calls[0]?.[0].candidates ?? [];
-}
-
 const PROVENANCE = generatedProvenance({ generatedAt: new Date("2026-09-26T12:00:00.000Z") });
 
-function identity(overrides: Partial<ExamIdentity> = {}): ExamIdentity {
-  return {
-    board: "Cebraspe",
-    country: "BR",
-    language: "pt",
-    name: `Concurso ${randomUUID()}`,
-    ownerId: null,
-    role: "Analista Judiciário",
-    ...overrides,
-  };
+function identity(overrides: Partial<ExamIdentity> = {}): Promise<ExamIdentity> {
+  return examIdentityFixture({ board: "Cebraspe", role: "Analista Judiciário", ...overrides });
 }
 
 function content({
@@ -182,7 +153,7 @@ describe(saveExamBlueprint, () => {
 
     const input = {
       board: "Cebraspe",
-      identity: identity(),
+      identity: await identity(),
       provenance: PROVENANCE,
       sourceId: source.id,
     };
@@ -214,7 +185,7 @@ describe(saveExamBlueprint, () => {
       const source = await sourceFixture({ language: "pt" });
 
       const input = {
-        identity: identity({ name: `ENEM ${randomUUID()}` }),
+        identity: await identity({ name: `ENEM ${randomUUID()}` }),
         provenance: PROVENANCE,
         sourceId: source.id,
       };
@@ -327,7 +298,7 @@ describe(saveExamBlueprint, () => {
 
   it("creates the canonical blueprint with the dates freshness reads", async () => {
     const source = await sourceFixture({ language: "pt" });
-    const examIdentity = identity();
+    const examIdentity = await identity();
 
     const saved = await saveExamBlueprint({
       board: "Cebraspe",
@@ -361,10 +332,10 @@ describe(saveExamBlueprint, () => {
     ]);
 
     await Promise.all(
-      [notice, upload].map((source) =>
+      [notice, upload].map(async (source) =>
         saveExamBlueprint({
           content: content({ questions: 90, sourceHash: source.contentHash, sourceId: source.id }),
-          identity: identity(),
+          identity: await identity(),
           provenance: PROVENANCE,
           sourceId: source.id,
         }),
@@ -390,7 +361,7 @@ describe(saveExamBlueprint, () => {
       sourceFixture({ language: "pt" }),
     ]);
 
-    const examIdentity = identity();
+    const examIdentity = await identity();
     const first = content({ questions: 120, sourceHash: source.contentHash, sourceId: source.id });
 
     const created = await saveExamBlueprint({
@@ -468,7 +439,7 @@ describe(saveExamBlueprint, () => {
 
   it("records no notice when a new reading says the same thing", async () => {
     const source = await sourceFixture({ language: "pt" });
-    const examIdentity = identity();
+    const examIdentity = await identity();
     const first = content({ questions: 80, sourceHash: source.contentHash, sourceId: source.id });
 
     const created = await saveExamBlueprint({
@@ -534,7 +505,7 @@ describe(saveExamBlueprint, () => {
       board: string;
       counted: string;
     }) => {
-      const examIdentity = identity();
+      const examIdentity = await identity();
       const past = pastOf(counted);
 
       await saveExamBlueprint({
@@ -583,7 +554,7 @@ describe(saveExamBlueprint, () => {
       sourceFixture({ language: "pt" }),
     ]);
 
-    const examIdentity = identity();
+    const examIdentity = await identity();
 
     const read = ({
       names,
@@ -655,7 +626,7 @@ describe(saveExamBlueprint, () => {
 
   it("takes a re-read's new exam day and keeps a subject its check finds missing", async () => {
     const notice = await sourceFixture({ language: "pt" });
-    const examIdentity = identity();
+    const examIdentity = await identity();
 
     const reading = ({ examDate, names }: { examDate: string; names: string[] }) =>
       withSyllabus({
@@ -706,7 +677,7 @@ describe(saveExamBlueprint, () => {
       }),
     ]);
 
-    const examIdentity = identity();
+    const examIdentity = await identity();
 
     const reading = ({ counted, examDate }: { counted: boolean; examDate: string }) => {
       const base = withSyllabus({
@@ -778,7 +749,7 @@ describe(saveExamBlueprint, () => {
 
   it("takes the next reading after a false finding, carrying over only the subject it names", async () => {
     const notice = await sourceFixture({ language: "pt" });
-    const examIdentity = identity();
+    const examIdentity = await identity();
 
     const read = async ({ examDate, missing }: { examDate: string; missing?: string }) => {
       const base = withSyllabus({
@@ -823,7 +794,7 @@ describe(saveExamBlueprint, () => {
 
   it("tells learners nothing when the same document is read again", async () => {
     const source = await sourceFixture({ language: "pt" });
-    const examIdentity = identity();
+    const examIdentity = await identity();
     const first = content({ questions: 80, sourceHash: source.contentHash, sourceId: source.id });
 
     await saveExamBlueprint({
@@ -843,7 +814,7 @@ describe(saveExamBlueprint, () => {
   it("keeps a blueprint read from private material private, in its owner's key space", async () => {
     const [source, owner] = await Promise.all([sourceFixture({ language: "pt" }), userFixture()]);
 
-    const examIdentity = identity({
+    const examIdentity = await identity({
       board: null,
       name: "Bioquímica prova 2",
       ownerId: owner.id,
@@ -862,16 +833,12 @@ describe(saveExamBlueprint, () => {
       ownerId: owner.id,
       visibility: "private",
     });
-
-    await expect(searchedCandidates({ name: "Bioquímica prova" })).resolves.not.toContainEqual(
-      expect.objectContaining({ id: saved.blueprint.id }),
-    );
   });
 
   it("saves a notice read from an upload merged into a shared copy meanwhile as that copy", async () => {
     const owner = await userFixture();
     const { shared, upload } = await uploadWithSharedCopyFixture(owner.id);
-    const examIdentity = identity({ board: null, ownerId: owner.id, role: null });
+    const examIdentity = await identity({ board: null, ownerId: owner.id, role: null });
 
     const read = (questions: number) => ({
       content: content({ questions, sourceHash: upload.contentHash, sourceId: upload.id }),
@@ -902,10 +869,10 @@ describe(saveExamBlueprint, () => {
     const [source, owner] = await Promise.all([sourceFixture({ language: "pt" }), userFixture()]);
     const name = `Bioquímica prova ${randomUUID()}`;
 
-    const save = (ownerId: string | null) =>
+    const save = async (ownerId: string | null) =>
       saveExamBlueprint({
         content: content({ questions: 10, sourceHash: source.contentHash, sourceId: source.id }),
-        identity: identity({ name, ownerId }),
+        identity: await identity({ name, ownerId }),
         provenance: PROVENANCE,
         sourceId: source.id,
       });
@@ -936,7 +903,7 @@ describe(findNoticeReading, () => {
       sourceFixture({ language: "pt" }),
     ]);
 
-    const examIdentity = identity();
+    const examIdentity = await identity();
     const read = content({ questions: 80, sourceHash: source.contentHash, sourceId: source.id });
 
     await saveExamBlueprint({
@@ -970,7 +937,7 @@ describe(findNoticeReading, () => {
 
   it("keeps a read notice read when its check found something left out, with what it found and not a heading it holds", async () => {
     const source = await sourceFixture({ language: "pt" });
-    const examIdentity = identity();
+    const examIdentity = await identity();
     const read = content({ questions: 80, sourceHash: source.contentHash, sourceId: source.id });
 
     const problems = [
@@ -1013,7 +980,7 @@ describe(findNoticeReading, () => {
 
   it("never reads a learner's own material again", async () => {
     const [user, source] = await Promise.all([userFixture(), sourceFixture({ language: "pt" })]);
-    const examIdentity = identity({ ownerId: user.id });
+    const examIdentity = await identity({ ownerId: user.id });
 
     await saveExamBlueprint({
       content: content({ questions: 10, sourceHash: source.contentHash, sourceId: source.id }),
@@ -1025,154 +992,5 @@ describe(findNoticeReading, () => {
     await expect(
       findNoticeReading({ identity: examIdentity, sourceId: source.id }),
     ).resolves.toMatchObject({ problems: [], read: true });
-  });
-});
-
-describe(findSameExam, () => {
-  it("finds a shared blueprint under another name for the same exam, whatever country the request gives", async () => {
-    const marker = randomUUID().slice(0, 8);
-
-    const blueprint = await examBlueprintFixture({
-      board: "INEP",
-      country: "BR",
-      identityKey: `enem-${marker}`,
-      language: "pt",
-      name: `ENEM ${marker} Exame Nacional do Ensino Médio`,
-    });
-
-    const name = `exame nacional ensino medio ${marker}`;
-
-    await expect(searchedCandidates({ name })).resolves.toContainEqual(
-      expect.objectContaining({ id: blueprint.id }),
-    );
-
-    await expect(searchedCandidates({ country: "US", name })).resolves.toContainEqual(
-      expect.objectContaining({ id: blueprint.id }),
-    );
-
-    await expect(searchedCandidates({ country: null, name })).resolves.toContainEqual(
-      expect.objectContaining({ id: blueprint.id }),
-    );
-
-    vi.mocked(decideExamIdentity).mockResolvedValue({ id: blueprint.id, probability: 0.9 });
-
-    const found = await findSameExam({
-      contentCountry: null,
-      request: { board: null, country: null, language: "pt", name, ownerId: null, role: null },
-      searchTerms: [],
-    });
-
-    expect(found?.id).toBe(blueprint.id);
-
-    expect(decideExamIdentity).toHaveBeenLastCalledWith(
-      expect.objectContaining({ request: expect.objectContaining({ country: null }) }),
-    );
-  });
-
-  it("offers an exam stored under its organizer's country to a request for one run the same everywhere", async () => {
-    const name = `SAT ${randomUUID().slice(0, 8)}`;
-
-    const blueprint = await examBlueprintFixture({
-      board: "College Board",
-      country: "US",
-      identityKey: buildExamIdentityKey({ country: "US", name, ownerId: null, role: null }),
-      language: "en",
-      name,
-    });
-
-    await expect(
-      searchedCandidates({ board: "College Board", country: "ZZ", language: "en", name }),
-    ).resolves.toContainEqual(expect.objectContaining({ id: blueprint.id }));
-  });
-
-  it("offers an exam stored as run the same everywhere to a request with its organizer's country", async () => {
-    const name = `SAT ${randomUUID().slice(0, 8)}`;
-
-    const blueprint = await examBlueprintFixture({
-      board: "College Board",
-      country: "ZZ",
-      identityKey: buildExamIdentityKey({ country: "ZZ", name, ownerId: null, role: null }),
-      language: "en",
-      name,
-    });
-
-    await expect(
-      searchedCandidates({ board: "College Board", country: "US", language: "en", name }),
-    ).resolves.toContainEqual(expect.objectContaining({ id: blueprint.id }));
-  });
-
-  it("offers the learner's own country's exam however many other countries' exams share its name", async () => {
-    const name = `Matura ${randomUUID().slice(0, 8)}`;
-
-    await db
-      .insert(tables.examBlueprints)
-      .values(
-        ["CZ", "SK", "AT", "SI", "HR", "BA"].map((country) => ({
-          ...PROVENANCE,
-          country,
-          identityKey: `test-exam-${randomUUID()}`,
-          language: "en",
-          name,
-          structure: { formats: [], subjects: [] },
-        })),
-      );
-
-    const theirs = await examBlueprintFixture({
-      country: "PL",
-      language: "en",
-      name: `Egzamin maturalny (${name})`,
-    });
-
-    const candidates = await searchedCandidates({ country: "PL", language: "en", name }, "PL");
-
-    expect(candidates.map((candidate) => candidate.id)).toStrictEqual([theirs.id]);
-  });
-
-  it("takes an exact key match without asking the evaluation model", async () => {
-    const name = `Concurso ${randomUUID()}`;
-
-    const blueprint = await examBlueprintFixture({
-      identityKey: buildExamIdentityKey({ country: "BR", name, ownerId: null, role: null }),
-      language: "pt",
-      name,
-    });
-
-    vi.mocked(decideExamIdentity).mockClear();
-
-    const found = await findSameExam({
-      contentCountry: null,
-      request: { board: null, country: "BR", language: "pt", name, ownerId: null, role: null },
-      searchTerms: [],
-    });
-
-    expect(found?.id).toBe(blueprint.id);
-    expect(decideExamIdentity).not.toHaveBeenCalled();
-  });
-
-  it("ranks a blueprint matching a specific term first when a broad term matches too many to rank", async () => {
-    const [broad, specific] = [uniqueWord(), uniqueWord()];
-
-    await db
-      .insert(tables.examBlueprints)
-      .values(
-        Array.from({ length: MAX_MATCHES_PER_TERM + 1 }, () => ({
-          ...PROVENANCE,
-          country: "BR",
-          identityKey: `test-exam-${randomUUID()}`,
-          language: "pt",
-          name: `Concurso ${broad}`,
-          structure: { formats: [], subjects: [] },
-        })),
-      );
-
-    const target = await examBlueprintFixture({
-      language: "pt",
-      name: `Concurso ${broad} ${specific}`,
-    });
-
-    const candidates = await searchedCandidates({ name: broad }, null, [specific]);
-
-    expect(candidates[0]?.id).toBe(target.id);
-    expect(candidates).toHaveLength(5);
   });
 });

@@ -1,17 +1,15 @@
 import "server-only";
 import { db, matching, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
-import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import { getBrandActor } from "../_utils/brand-actor";
-import { LISTED_COURSE } from "../academy/listed-course";
 import { isStillOwner, lockTeam } from "../team/lock-team";
 import { checkAddress, lockNames, moveAddress } from "./address";
 import { readAddressOwner } from "./change-address";
 import { checkPickedAddress } from "./check-picked-address";
 
 /**
- * Shows a company's academy to everyone, at the address its owner picked. Until then only its team
- * sees it. `changed` when someone else on the team changed the page meanwhile.
+ * Shows a company's page to everyone, at the address its owner picked, with or without a lesson on
+ * it. Until then only its team sees it. `changed` when someone else on the team changed the page meanwhile.
  */
 export async function goLive({
   organizationId: company,
@@ -54,16 +52,6 @@ export async function goLive({
       return { status: address === "unchecked" ? ("changed" as const) : address };
     }
 
-    // Nobody opens an empty academy.
-    const courses = await tx.$count(
-      tables.academyCourses,
-      matching.academyCourses({ AND: [LISTED_COURSE, { course: { organizationId } }] }),
-    );
-
-    if (courses === 0) {
-      return { status: "changed" as const };
-    }
-
     const count =
       (
         await tx
@@ -82,19 +70,6 @@ export async function goLive({
     if (count === 0) {
       return { status: "changed" as const };
     }
-
-    // What the company wrote meanwhile joins zoonk.com's catalog with its page.
-    await tx
-      .update(tables.courses)
-      .set({ isPublished: true })
-      .where(
-        matching.courses({
-          archivedAt: { isNull: true },
-          model: COMPANY_WRITER,
-          organizationId,
-          visibility: "public",
-        }),
-      );
 
     return { status: "live" as const, tags: await moveAddress({ organizationId, slug, tx }) };
   });

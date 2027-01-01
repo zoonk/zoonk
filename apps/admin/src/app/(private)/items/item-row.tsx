@@ -3,6 +3,7 @@ import { AdminTableCount } from "@/components/admin-table-columns";
 import { AdminTableRow } from "@/components/admin-table-row";
 import { type ItemAnswerStats, getItemAccuracy } from "@/data/items/get-item-answer-stats";
 import { type ListedItem } from "@/data/items/list-items";
+import { examName } from "@/lib/exam-name";
 import { formatPercent } from "@/lib/format";
 import { ITEM_FORMAT_LABELS, getItemLabel } from "@/lib/item-label";
 import { languageName } from "@/lib/language-filter";
@@ -14,7 +15,7 @@ export function ItemRow({ answerStats, item }: { answerStats: ItemAnswerStats; i
     <AdminTableRow>
       <AdminNameCell
         href={`/items/${item.id}`}
-        note={[languageName(item.language), item.examBlueprint?.name]
+        note={[languageName(item.language), item.examBlueprint && examName(item.examBlueprint)]
           .filter(Boolean)
           .join(FACT_SEPARATOR)}
         title={getItemLabel(item)}

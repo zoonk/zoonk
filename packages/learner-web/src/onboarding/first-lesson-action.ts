@@ -1,21 +1,22 @@
 "use server";
 
-import { type LessonOneHeld } from "@zoonk/core/sessions/next-hold-contract";
-import { getPathOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
-import { type OnboardingView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { type FirstLessonReply } from "@zoonk/learn/onboarding/onboarding-actions";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
+import { readSetup } from "./read-setup";
 
-/** Lesson 1 with what comes before it: the cap that holds it, or a required question. */
+/** Lesson 1 with what comes before it: the cap that holds it, or the setup that asks a required question. */
 export async function readFirstLessonAction(
   goalId: Unchecked<string>,
-): Promise<Pick<OnboardingView, "firstLesson" | "required"> & { hold: LessonOneHeld | null }> {
-  const result = isUuid(goalId) ? await getPathOnboarding({ goalId }) : null;
+  tailor?: Unchecked<boolean>,
+): Promise<FirstLessonReply> {
+  const setup = isUuid(goalId) ? await readSetup({ goalId, tailor: tailor === true }) : null;
 
-  if (result?.status !== "ready") {
+  if (!setup) {
     throw new Error("Could not read onboarding");
   }
 
-  const { firstLesson, guide, required } = result.onboarding;
-  return { firstLesson, hold: guide.lesson.hold, required };
+  const { asking, onboarding } = setup;
+
+  return { asking, firstLesson: onboarding.firstLesson, hold: onboarding.guide.lesson.hold };
 }

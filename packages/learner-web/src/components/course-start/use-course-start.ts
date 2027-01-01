@@ -25,10 +25,13 @@ export function useCourseStart({
   chapterId,
   courseId,
   initialFailure = null,
+  job,
 }: {
   chapterId?: string | null;
   courseId: string;
   initialFailure?: CourseStartFailure | null;
+  /** One of the exam's jobs, phases or papers, by name. */
+  job?: string | null;
 }) {
   const locale = useAppLocale();
   const router = useRouter();
@@ -43,7 +46,7 @@ export function useCourseStart({
       setFailure(null);
 
       if (!chapterId && level === undefined) {
-        router.push(getCourseStartHref({ courseId }));
+        router.push(getCourseStartHref({ courseId, job }));
         return;
       }
 
@@ -57,6 +60,7 @@ export function useCourseStart({
           ? startCourseAction({
               chapterId,
               courseId,
+              job: job ?? undefined,
               language: locale,
               level,
               timeZone: getLocalTimeZone(),

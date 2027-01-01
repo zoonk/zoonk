@@ -1,14 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { POST as requestPage } from "@/app/internal/brand-pages/route";
 import { POST as startPages } from "@/app/internal/brand-pages/start/route";
-import { drawBrandCoursePicture } from "@zoonk/ai/tasks/brands/brand-course-picture";
 import { judgeBrandSite } from "@zoonk/ai/tasks/brands/brand-site-kind";
-import { checkAcademyLines } from "@zoonk/ai/tasks/brands/check-academy-lines";
 import { describeBrand } from "@zoonk/ai/tasks/brands/describe-brand";
 import { findOnBrandSite } from "@zoonk/ai/tasks/brands/find-on-brand-site";
 import { searchBrandSite } from "@zoonk/ai/tasks/brands/search-brand-site";
-import { writeBrandAcademy } from "@zoonk/ai/tasks/brands/write-brand-academy";
-import { getAcademy } from "@zoonk/core/brands/academy/get-academy";
+import { saveWebsiteLook } from "@zoonk/core/brands/look/save-website-look";
 import { getSitePage } from "@zoonk/core/brands/sites/get-site";
 import { FOLLOW_UP_SECRET_HEADER } from "@zoonk/core/follow-ups/follow-up-contract";
 import { db, eq, foundRow, tables } from "@zoonk/db";
@@ -26,34 +23,20 @@ vi.mock("@zoonk/ai/tasks/brands/brand-site-kind", async (original) => ({
   judgeBrandSite: vi.fn(),
 }));
 
-vi.mock("@zoonk/ai/tasks/brands/brand-course-picture", () => ({ drawBrandCoursePicture: vi.fn() }));
-vi.mock("@zoonk/ai/tasks/brands/check-academy-lines", () => ({ checkAcademyLines: vi.fn() }));
-
 vi.mock("@zoonk/ai/tasks/brands/describe-brand", async (original) => ({
   ...(await original<object>()),
   describeBrand: vi.fn(),
 }));
 
-// The page's words, and a picture it still lacks, come after, in a run of their own.
-vi.mock("@zoonk/ai/tasks/brands/describe-course-pictures", () => ({
-  describeCoursePictures: vi.fn(async () => taskResult({ pictures: [] })),
-}));
-
-vi.mock("@zoonk/ai/tasks/brands/describe-product", () => ({
-  describeProduct: vi.fn(async () => taskResult({ uses: [], words: {} })),
-}));
-
-vi.mock("@zoonk/ai/tasks/brands/organize-academy", () => ({
-  organizeAcademy: vi.fn(async () => taskResult({ topics: [] })),
-}));
-
 vi.mock("@zoonk/ai/tasks/brands/find-on-brand-site", () => ({ findOnBrandSite: vi.fn() }));
-vi.mock("@zoonk/ai/tasks/brands/write-brand-academy", () => ({ writeBrandAcademy: vi.fn() }));
 
 vi.mock("@zoonk/ai/tasks/brands/search-brand-site", async (original) => ({
   ...(await original<object>()),
   searchBrandSite: vi.fn(),
 }));
+
+/** It draws the website in a browser, which these tests have none of. */
+vi.mock("@zoonk/core/brands/look/save-website-look", () => ({ saveWebsiteLook: vi.fn() }));
 
 /** A file's first run also loads the workflow bundle, which is slow on a busy machine. */
 const START_TIMEOUT_MS = 25_000;
@@ -73,43 +56,7 @@ const FOUND = {
   ],
 };
 
-function course(title: string) {
-  return {
-    lessons: [
-      {
-        does: { part: "Fires evenly", quote: "Fire clay evenly at home" },
-        title: `Fire it with the Ember: ${title}`,
-      },
-    ],
-    line: `${title}, given away.`,
-    picture: "a cracked bowl",
-    product: "Ember",
-    question: null,
-    title,
-  };
-}
-
-const ACADEMY = {
-  customers: [],
-  example: "glaze a bowl evenly",
-  howTo: [{ courses: [course("Fire for a whole class")], product: "Ember" }],
-  ideas: [course("Why your pots crack")],
-  operated: ["Ember"],
-  promise: "A kiln for home, and how to fire in it.",
-};
-
 const COMPANY = { line: "Kilns for potters who fire at home.", name: "Fernwood Kilns" };
-
-async function keepEvery({ courses }: Parameters<typeof checkAcademyLines>[0]) {
-  return taskResult({
-    courses: courses.map((_, index) => ({
-      line: "",
-      number: index + 1,
-      verdict: "keep" as const,
-      why: "",
-    })),
-  });
-}
 
 function judged(kind: Awaited<ReturnType<typeof judgeBrandSite>>["kind"]) {
   return {
@@ -217,9 +164,6 @@ describe("Reading a company's website", () => {
     vi.stubEnv("APP_FOLLOW_UP_SECRET", "secret");
     siteAnswers();
     vi.mocked(judgeBrandSite).mockReset().mockResolvedValue(judged("business"));
-    vi.mocked(checkAcademyLines).mockReset().mockImplementation(keepEvery);
-    // Its picture never comes, which takes no course off the page.
-    vi.mocked(drawBrandCoursePicture).mockReset().mockRejectedValue(new Error("No picture"));
 
     vi.mocked(searchBrandSite)
       .mockReset()
@@ -227,10 +171,10 @@ describe("Reading a company's website", () => {
 
     vi.mocked(describeBrand).mockReset().mockResolvedValue(taskResult(COMPANY));
     vi.mocked(findOnBrandSite).mockReset().mockResolvedValue(taskResult(FOUND));
-    vi.mocked(writeBrandAcademy).mockReset().mockResolvedValue(taskResult(ACADEMY));
+    vi.mocked(saveWebsiteLook).mockReset().mockResolvedValue();
   });
 
-  it("stops once it knows the company, and writes nothing for its customers", async () => {
+  it("stops once it knows the company, for whoever typed its website to check", async () => {
     const domain = `kiln${randomUUID()}.com`;
     const answers = await Promise.all([ask(domain), ask(`https://www.${domain}/shop`)]);
     const [first, second] = await Promise.all(answers.map((answer) => answer.json()));
@@ -242,7 +186,6 @@ describe("Reading a company's website", () => {
     expect(failure).toBeNull();
     expect(site).toMatchObject({ claimedAt: null, name: COMPANY.name, state: "found" });
     expect(describeBrand).toHaveBeenCalledOnce();
-    expect(writeBrandAcademy).not.toHaveBeenCalled();
 
     await expect(
       db.query.organizations
@@ -257,6 +200,18 @@ describe("Reading a company's website", () => {
       description: COMPANY.line,
       products: [{ name: "Ember" }],
     });
+  });
+
+  it("looks at the website while it reads it, and goes on without a look when that fails", async () => {
+    const domain = `kiln${randomUUID()}.com`;
+    vi.mocked(saveWebsiteLook).mockRejectedValue(new Error("No browser"));
+    await ask(domain);
+
+    const { failure, organizationId, state } = await finished(domain);
+
+    expect(failure).toBeNull();
+    expect(state).toBe("found");
+    expect(saveWebsiteLook).toHaveBeenCalledWith(organizationId);
   });
 
   it("names the company as its website does when the name isn't on it", async () => {
@@ -344,64 +299,28 @@ describe("Reading a company's website", () => {
 
     await Promise.all([send(FOLLOW_UP_SECRET_HEADER), send(FOLLOW_UP_SECRET_HEADER)]);
 
-    await expect(finished(domain, waiting.runId)).resolves.toMatchObject({ state: "found" });
+    // It has a team by now, so what we read is their page, which only they see.
+    await expect(finished(domain, waiting.runId)).resolves.toMatchObject({ state: "draft" });
 
     expect(findOnBrandSite).toHaveBeenCalledOnce();
   });
 
-  it("puts a page made ahead of its company up, and its courses arrive group by group", async () => {
+  it("puts a page made ahead of its company up in its website's words, with no course on it", async () => {
     const domain = `kiln${randomUUID()}.com`;
-    const classes = Promise.withResolvers<null>();
-
-    vi.mocked(checkAcademyLines).mockImplementation(async (input) => {
-      if (input.courses[0]?.title === "Fire for a whole class") {
-        await classes.promise;
-      }
-
-      return keepEvery(input);
-    });
-
     await makeAhead(domain);
 
     const { failure, organizationId, ...site } = await finished(domain);
 
     expect(failure).toBeNull();
-    expect(site).toMatchObject({ name: FOUND.company, state: "ready" });
+    expect(site).toMatchObject({ name: COMPANY.name, state: "ready" });
     expect(findOnBrandSite).toHaveBeenCalledOnce();
 
-    const place = { language: "en", organizationId };
-
-    const showsCourses = (titles: string[]) =>
-      vi.waitFor(
-        async () => {
-          const { courses } = await getAcademy(place);
-
-          expect(courses.map(({ title }) => title)).toStrictEqual(titles);
-        },
-        { timeout: START_TIMEOUT_MS },
-      );
-
-    // One group is up while another is still being checked.
-    await showsCourses(["Why your pots crack"]);
-    classes.resolve(null);
-    await showsCourses(["Why your pots crack", "Fire for a whole class"]);
-
-    await expect(getSitePage(place)).resolves.toMatchObject({
-      example: ACADEMY.example,
-      line: ACADEMY.promise,
+    await expect(getSitePage({ language: "en", organizationId })).resolves.toStrictEqual({
+      line: COMPANY.line,
     });
 
-    await vi.waitFor(
-      async () => {
-        const writes = await db.query.academyWrites.findMany({
-          where: { product: { organizationId } },
-        });
-
-        expect(writes).toMatchObject([{ status: "completed" }]);
-      },
-      { timeout: START_TIMEOUT_MS },
-    );
-
-    expect(writeBrandAcademy).toHaveBeenCalledOnce();
-  }, 90_000);
+    await expect(
+      db.$count(tables.courses, eq(tables.courses.organizationId, organizationId)),
+    ).resolves.toBe(0);
+  });
 });

@@ -1,0 +1,59 @@
+Compartilhamento de arquivos
+Os usuários do Nextcloud podem compartilhar arquivos e pastas. Os alvos possíveis são:
+links públicos
+usuários
+grupos
+círculos
+conversas do Talk
+usuários ou grupos em servidores Nextcloud federados
+Nota
+Algumas opções podem não estar disponíveis devido à configuração administrativa. Consulte a documentação do administrador para obter detalhes.
+Compartilhamentos por link público
+Você pode compartilhar arquivos e pastas por meio de links públicos.
+Um token aleatório de 15 dígitos será criado. O link será semelhante a https://cloud.example.com/s/yxcFKRWBJqYYzp4.
+Várias opções estão disponíveis para compartilhamentos de pastas públicos:
+[picture 1]
+Somente leitura para permitir a visualização e o download
+Permitir uploads e edição
+Com Depósito de arquivos, o compartilhador só pode fazer upload de arquivos para uma pasta sem ver os arquivos que já estão nessa pasta.
+Ocultar download oculta os botões de dewnload e as opções de clique com o botão direito do mouse do navegador padrão para dificultar o download para o compartilhador
+Protegido por senha
+Definir data de expiração irá desativar automaticamente o compartilhamento
+Nota para o destinatário
+Descompartilhar para reverter o compartilhamento
+Adicionar outro link para criar vários links públicos com direitos diferentes
+Para compartilhamentos públicos de arquivos, você pode permitir a edição do arquivo com uma das soluções de edição colaborativa do Nextcloud:
+[picture 2]
+Nota
+A proteção por senha e a expiração de arquivos também são propagadas por meio do compartilhamento federado de arquivos desde o Nextcloud 22.
+Compartilhamento interno com usuários e grupos
+Ao compartilhar com usuários, grupos, círculos ou membros de uma conversa do Talk, os direitos para os arquivos ou conteúdos da pasta são ajustáveis:
+[picture 3]
+Como um compartilhador, você pode configurar se deseja aceitar automaticamente todos os compartilhamentos recebidos e adicioná-los à sua pasta raiz ou se deseja ser perguntado a cada vez se deseja aceitar ou recusar o compartilhamento.
+[picture 4]
+Para ajustar a configuração de aceitação, vá para Configurações > Pessoal> Compartilhar:
+[picture 5]
+Aviso
+Se o proprietário renomear um arquivo ou pasta compartilhado, o novo nome não será refletido no lado do destinatário. Isso é necessário para evitar a substituição de arquivos ou pastas existentes no lado do destinatário.
+Outros com acesso
+Para descobrir se um arquivo ou pasta está acessível a outras pessoas por meio do compartilhamento de um nível de hierarquia de pasta superior, clique em Outros com acesso na aba de compartilhamento:
+[picture 6]
+A lista mostra todos os usuários, grupos, bate-papos etc. aos quais o objeto atual recebeu acesso por meio do compartilhamento de uma pasta superior na hierarquia:
+[picture 7]
+Clique nos três pontos para:
+ver quem iniciou o compartilhamento
+ver onde o compartilhamento foi iniciado (clique para navegar até a pasta, na medida em que você tiver acesso lá)
+descompartilhar o compartilhamento inicial (acessível apenas para o proprietário do compartilhamento)
+Nota
+Estas informações são visíveis apenas para o proprietário de um arquivo/pasta ou compartilhadores com direitos de recompartilhamento.
+Compartilhamentos federados
+O Compartilhamento de Federação permite que você monte compartilhamentos de arquivos de servidores Nextcloud remotos, criando efetivamente sua própria nuvem de Nextclouds. Você pode criar links de compartilhamento direto com usuários em outros servidores Nextcloud.
+Creating a new federated share
+O compartilhamento de federação é habilitado por padrão. Siga estas etapas para criar um novo compartilhamento com outros servidores Nextcloud ou ownCloud:
+Vá para a página Arquivos e clique no ícone Compartilhar no arquivo ou diretório que deseja compartilhar. Na barra lateral, digite o nome de usuário e a URL do usuário remoto neste formato: <username>@<nc-server-url>. Neste exemplo, isso é Bob@cloud.example.com:
+[picture 8]
+O compartilhador está recebendo uma notificação em seu Nextcloud, permitindo-lhes aceitar ou recusar o compartilhamento de entrada:
+[picture 9]
+Adicionar um compartilhamento público ao seu Nextcloud
+As páginas de compartilhamentos públicos por link do Nextcloud oferecem uma opção para adicionar esse arquivo ou essa pasta como um compartilhamento federado à sua própria instância Nextcloud. Insira seu <username>@<nc-server-url> como mostrado acima para compartilhamentos de saída:
+[picture 10]

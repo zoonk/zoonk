@@ -51,6 +51,13 @@
   }
 }
 
+/* On a company's page, a title is set as its own website sets one (`company-look.ts`): here, `text-title` and `text-section`. */
+@utility company-title {
+  font-family: var(--title-font, inherit);
+  font-weight: var(--title-weight, 600);
+  letter-spacing: var(--title-tracking, -0.025em);
+}
+
 @utility forced-bar {
   @media (forced-colors: active) {
     border-inline-start: 4px solid Highlight;
@@ -195,6 +202,10 @@
     var(--font-geist-sans, ui-sans-serif), ui-sans-serif, system-ui, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
   --font-mono:
+    var(--data-font, var(--font-geist-mono, ui-monospace)), ui-monospace, SFMono-Regular, Menlo,
+    Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  /* What a computer reads: every letter as wide as any other, whatever a company's page is set in. */
+  --font-code:
     var(--font-geist-mono, ui-monospace), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
     "Liberation Mono", "Courier New", monospace;
   --radius-sm: calc(var(--radius) - 4px);
@@ -238,6 +249,8 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-progress: var(--progress);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -805,10 +818,11 @@
 }
 
 @utility text-section {
+  font-family: var(--title-font, inherit);
   font-size: 1.25rem;
   line-height: 1.625rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-weight: var(--title-weight, 600);
+  letter-spacing: var(--title-tracking, -0.02em);
   text-wrap: balance;
 }
 
@@ -828,10 +842,11 @@
 }
 
 @utility text-title {
+  font-family: var(--title-font, inherit);
   font-size: 1.875rem;
   line-height: 2.125rem;
-  font-weight: 600;
-  letter-spacing: -0.035em;
+  font-weight: var(--title-weight, 600);
+  letter-spacing: var(--title-tracking, -0.035em);
   text-wrap: balance;
 }
 

@@ -20,12 +20,12 @@ import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 
 /** What one request to our servers can carry. */
-export const MAX_TICKET_BYTES = 4_000_000;
+const MAX_TICKET_BYTES = 4_000_000;
 
 type Answer = Awaited<ReturnType<typeof importTicketsAction>>;
 type Imported = Extract<Answer, { status: "imported" }>;
 
-export function useTicketFailureWords() {
+function useTicketFailureWords() {
   const t = useExtracted();
 
   return (status?: Exclude<Answer, Imported>["status"]): string => {

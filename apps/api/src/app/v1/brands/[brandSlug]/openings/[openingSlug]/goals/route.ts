@@ -1,11 +1,11 @@
 import { accessError, createErrorResponse, httpStatus } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
-import { companyConsentNeeded } from "@/lib/brand-requests";
+import { companyConsentNeeded } from "@/lib/company-consent";
 import { prepareGoals } from "@/lib/goal-content";
 import { brandOpeningPathParamsSchema, openingPlanInputSchema } from "@/lib/openapi/schemas/brands";
 import { goalRefusedError } from "@/lib/plan-errors";
 import { readBody, readPathParams } from "@/lib/request-input";
-import { startOpeningPlan } from "@zoonk/core/brands/problems/start-opening-plan";
+import { startOpeningPlan } from "@zoonk/core/brands/openings/start-opening-plan";
 import { NextResponse } from "next/server";
 
 async function createOpeningGoal(

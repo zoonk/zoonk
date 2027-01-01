@@ -51,6 +51,12 @@ describe(budgetProblems, () => {
     assert.deepEqual(budgetProblems({ ...over, where: "apps/main/src/app/utilities.css" }), []);
     assert.equal(budgetProblems({ ...page, css: 77_501, where: "en/today.html" }).length, 1);
     assert.equal(budgetProblems({ ...page, app: "admin", css: 75_001 }).length, 1);
+
+    const lesson = { ...page, where: "en/b/acme/lessons/send-an-invoice.html" };
+
+    assert.deepEqual(budgetProblems({ ...lesson, css: 78_500 }), []);
+    assert.equal(budgetProblems({ ...lesson, css: 78_501 }).length, 1);
+    assert.equal(budgetProblems({ ...lesson, css: 77_501, where: "en/b/acme.html" }).length, 1);
   });
 
   it("rejects extra font preloads even if both files are small", () => {

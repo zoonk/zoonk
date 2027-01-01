@@ -4,27 +4,23 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { applyApprovedBatch } from "../../content-fixes/_utils/apply-approved-batch";
 import { type ContentFixOutcome } from "../../content-fixes/_utils/decision";
 import { ofScope } from "../../content-fixes/_utils/fix-scope";
-import { type StoredChange, contentFixChangesSchema } from "../../content-fixes/contract";
 import {
   type BrandActor,
   type BrandRefusal,
   DASHBOARD_CLIENT,
   getBrandActor,
-  getOwnerActor,
 } from "../_utils/brand-actor";
-import { isInSetup } from "../_utils/setup";
 import { isCompanyFull } from "../billing/full-bills";
-import { findBrandSubscription } from "../sites/subscription";
 import { holdsRole } from "../team/roles";
+import { authorScope } from "./_utils/change-scope";
 import { logBrandChange } from "./_utils/log-change";
+import { lacksPlan, toFixes } from "./_utils/plan-needed";
 import {
   type EditedField,
   type SeenField,
   type SubmitRefusal,
-  authorScope,
   findChangedSince,
   needsAdmin,
-  needsPlan,
   readChanges,
   readUndo,
   submitChanges,
@@ -56,12 +52,6 @@ async function getPublisher(organizationId?: string) {
     : actor;
 }
 
-/** Whether these changes take a plan the company doesn't have. */
-async function lacksPlan({ organizationId }: BrandActor, changes: readonly StoredChange[]) {
-  const inSetup = await isInSetup(organizationId);
-  return needsPlan(changes, { inSetup }) && !(await findBrandSubscription({ organizationId }));
-}
-
 /** Publishes what this same person changed by hand, and nothing anyone or anything else proposed. */
 async function publishOwn(actor: BrandActor, batchId: string): Promise<PublishResult> {
   const scope = authorScope(actor);
@@ -82,13 +72,13 @@ async function publishOwn(actor: BrandActor, batchId: string): Promise<PublishRe
     return { message: `No changes of yours in ${batchId}.`, status: "notFound" };
   }
 
-  const changes = fixes.flatMap((fix) => contentFixChangesSchema.parse(fix.changes));
+  const read = toFixes(fixes);
 
-  if (needsAdmin(changes) && !holdsRole(actor.role, "admin")) {
+  if (needsAdmin(read.flatMap(({ changes }) => changes)) && !holdsRole(actor.role, "admin")) {
     return { status: "forbidden" };
   }
 
-  if (await lacksPlan(actor, changes)) {
+  if (await lacksPlan(actor, read)) {
     return { status: "subscriptionNeeded" };
   }
 
@@ -137,7 +127,7 @@ async function publish(
           if (
             await lacksPlan(
               actor,
-              fixes.flatMap(({ fix }) => fix.changes),
+              fixes.map(({ fix }) => fix),
             )
           ) {
             return { status: "subscriptionNeeded" };
@@ -186,18 +176,6 @@ export async function publishBrandChanges({
     const changes = readChanges(publisher, input);
     return "proposals" in changes ? { ...changes, kept } : changes;
   });
-}
-
-/** Internal workflow bridge: a change the company's team asked for, which a run finishes for its owner. */
-export async function publishForOwner({
-  input,
-  organizationId,
-}: {
-  input: unknown;
-  organizationId: string;
-}): Promise<PublishResult> {
-  const actor = await getOwnerActor(organizationId);
-  return publish({ action: "publish", actor }, (owner) => readChanges(owner, input));
 }
 
 /** Puts back what a change replaced, as a new change. One made since stays, and the undo ends stale. */

@@ -93,6 +93,23 @@ function fits({
   return room === null || room >= BigInt(micros);
 }
 
+/** Whether the month still has `micros` to spend, once work that ended gave back what it held. */
+export async function findRoom(
+  tx: TransactionClient,
+  {
+    micros,
+    now,
+    ...bill
+  }: { limit: bigint | null; micros: number; now: Date; period: BrandPeriod },
+): Promise<{ isFull: boolean; period: BrandPeriod }> {
+  if (fits({ ...bill, micros })) {
+    return { isFull: false, period: bill.period };
+  }
+
+  const period = await releaseStaleHolds(tx, { now, period: bill.period });
+  return { isFull: !fits({ limit: bill.limit, micros, period }), period };
+}
+
 type HoldInput = {
   asks: readonly HoldAsk[];
   goalId?: string | null;
@@ -204,13 +221,12 @@ export async function placeHolds(
 
   const micros = priced.reduce((sum, ask) => sum + ask.micros, 0);
 
-  const needed = Math.max(micros, roomMicros);
-
-  const period = fits({ limit, micros: needed, period: opened })
-    ? opened
-    : await releaseStaleHolds(tx, { now, period: opened });
-
-  const isFull = !fits({ limit, micros: needed, period });
+  const { isFull, period } = await findRoom(tx, {
+    limit,
+    micros: Math.max(micros, roomMicros),
+    now,
+    period: opened,
+  });
 
   if (isFull && !started) {
     await noteBill(tx, { limit, period });

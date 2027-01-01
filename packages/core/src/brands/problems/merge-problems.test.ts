@@ -1,12 +1,11 @@
 import { randomUUID } from "node:crypto";
-import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import { companyWorld } from "../../_test-utils/company-world";
 import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
-import { findAnsweringProblemId } from "./_utils/merged-problems";
 import { getBrandProblem } from "./get-brand-problem";
 import { listBrandProblems } from "./list-brand-problems";
 
@@ -21,7 +20,7 @@ async function askedProblem({
     db
       .insert(tables.brandProblems)
       .values({
-        answerable: false,
+        askCount: 1,
         identityKey: randomUUID(),
         language,
         organizationId,
@@ -46,12 +45,8 @@ function merge({ id, into, organizationId }: Company & { id: string; into: strin
 }
 
 function countsOf(list: Awaited<ReturnType<typeof listBrandProblems>>) {
-  const problems =
-    list.status === "ready" ? [...list.waiting.problems, ...list.answered.problems] : [];
-
-  return Object.fromEntries(
-    problems.map(({ people, tickets, title }) => [title, [people, tickets]]),
-  );
+  const problems = list.status === "ready" ? list.problems : [];
+  return Object.fromEntries(problems.map(({ asks, tickets, title }) => [title, [asks, tickets]]));
 }
 
 describe("two problems that are the same one", () => {
@@ -66,8 +61,6 @@ describe("two problems that are the same one", () => {
       throw new Error("Expected three problems");
     }
 
-    // The same person brought two of them, and is one person once they count together.
-    await goalFixture({ brandProblemId: second.id, organizationId, userId: first.user.id });
     await signInAs(owner);
 
     await merge({ id: first.id, into: second.id, organizationId });
@@ -143,22 +136,5 @@ describe("two problems that are the same one", () => {
     );
 
     expect(answers.map(({ status }) => status)).toStrictEqual(["invalid", "invalid", "invalid"]);
-  });
-
-  it("sends new people to the lessons that exist, whichever problem has them", async () => {
-    const { organizationId, owner, problem } = await companyWorld();
-    const unanswered = await askedProblem({ organizationId, title: "Unanswered" });
-    await signInAs(owner);
-
-    await merge({ id: problem.id, into: unanswered.id, organizationId });
-
-    await expect(findAnsweringProblemId(problem.id)).resolves.toBe(problem.id);
-
-    await db
-      .update(tables.brandProblems)
-      .set({ answerable: true })
-      .where(eq(tables.brandProblems.id, unanswered.id));
-
-    await expect(findAnsweringProblemId(problem.id)).resolves.toBe(unanswered.id);
   });
 });

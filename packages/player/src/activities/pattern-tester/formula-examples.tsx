@@ -65,7 +65,7 @@ export function FormulaExamples({
           <thead className="bg-muted/60 text-muted-foreground text-xs">
             <tr>
               {names.map((name) => (
-                <th className="px-3 py-2 text-left font-mono font-medium" key={name} scope="col">
+                <th className="font-code px-3 py-2 text-left font-medium" key={name} scope="col">
                   {name}
                 </th>
               ))}

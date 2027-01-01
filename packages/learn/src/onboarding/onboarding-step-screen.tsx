@@ -35,7 +35,7 @@ import { ExamChoiceStep } from "./steps/exam-choice-step";
 import { PlacementStepScreen } from "./steps/placement-step-screen";
 import { PlanReveal } from "./steps/plan-reveal";
 import { ProfileStepScreen, type ProfileStepState } from "./steps/profile-step";
-import { LevelStep, TextStep } from "./steps/question-steps";
+import { JobStep, LevelStep, TextStep } from "./steps/question-steps";
 import { ReasonStep } from "./steps/reason-step";
 import { SubjectsLevelStep } from "./steps/subjects-level-step";
 import { type WaitStop } from "./steps/wait-run";
@@ -83,7 +83,9 @@ function QuestionStepScreen({
         />
       );
     case "target":
-      return (
+      return view.examJobs.length > 0 ? (
+        <JobStep {...props} initialValue={startTarget(start)} jobs={view.examJobs} key={step} />
+      ) : (
         <TextStep
           {...props}
           initialValue={startTarget(start)}
@@ -166,6 +168,8 @@ function StepScreen({
     audience?: GoalAudience | null;
     buddy?: LearnBuddy | null;
     initialPlan: RevealedPlan | null;
+    onAsking: (asking: OnboardingView) => void;
+    tailor: boolean;
   };
   profile: ProfileStepState;
   routes: OnboardingRoutes;
@@ -228,11 +232,13 @@ function StepScreen({
           lessonHref={(lessonId) => routes.lesson({ goalId: view.goal.id, lessonId })}
           lessonLimit={lessonLimit}
           lessonStop={lessonStop}
+          onAsking={plan.onAsking}
           onTailor={onTailor}
           openStop={openStop}
           planRevealed={view.planRevealed}
           run={run}
           subject={subject}
+          tailor={plan.tailor}
           toLearn={toLearn}
         />
       );

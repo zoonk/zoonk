@@ -1,13 +1,6 @@
 "use client";
 
-import { PaperclipIcon } from "lucide-react";
-import { useExtracted } from "next-intl";
 import { EnterButton } from "../_components/enter-button";
-import { ComposerBox } from "../onboarding/entry/goal-box";
-import { Paperclip } from "../onboarding/entry/paperclip";
-import { ToolChips, ToolNotices } from "../tools/tool-attachments";
-import { type ToolBoxState } from "../tools/use-tool-box";
-import { useWantLabel } from "./want-label";
 
 /** Its controls keep a line of their own under the words, since the box is the page's one question. */
 export const COMPANY_BOX_CLASSES = {
@@ -29,53 +22,5 @@ export function CompanyBoxButton({ busy, children }: { busy: boolean; children: 
     >
       {children}
     </EnterButton>
-  );
-}
-
-/**
- * A company page's one question: what the person wants to get done, in words, a file or a link.
- * `box` is a free tool's own state, so a guest's photo or page goes with it too.
- */
-export function ProblemBox({ box, example }: { box: ToolBoxState; example: string }) {
-  const t = useExtracted();
-  const hasMaterial = box.attached.length > 0;
-
-  return (
-    <div className="flex w-full min-w-0 flex-col gap-3">
-      <ComposerBox
-        classNames={{
-          ...COMPANY_BOX_CLASSES,
-          label: hasMaterial ? "sr-only" : COMPANY_BOX_CLASSES.label,
-        }}
-        defaultValue={box.defaultValue}
-        example={example}
-        goal={box.field}
-        label={useWantLabel()}
-        material={<ToolChips box={box} />}
-        onDropFiles={box.material.addFiles}
-        onPaste={box.pasted.paste}
-        onUndo={box.pasted.undo}
-        readOnly={box.sending}
-      >
-        {box.capped ? (
-          <span />
-        ) : (
-          <Paperclip
-            canAttach
-            full={box.material.left <= 0}
-            onAsk={box.material.askAccount}
-            onFiles={box.material.addFiles}
-            size="lg"
-          >
-            <span className="text-muted-foreground flex items-center gap-1.5">
-              <PaperclipIcon aria-hidden="true" className="size-5 shrink-0 sm:size-4" />
-              <span className="max-sm:sr-only">{t("Add a file or link")}</span>
-            </span>
-          </Paperclip>
-        )}
-        <CompanyBoxButton busy={box.sending}>{t("Build my plan")}</CompanyBoxButton>
-      </ComposerBox>
-      <ToolNotices box={box} />
-    </div>
   );
 }

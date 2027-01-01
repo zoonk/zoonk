@@ -1,21 +1,20 @@
 "use client";
 
-import { requestCourseAction } from "@/lib/dashboard/course-actions";
-import { type CourseAsk } from "@zoonk/core/brands/problems/request-course";
+import { requestTeamCourseAction } from "@/lib/dashboard/course-actions";
+import { type TeamCourseAsk } from "@zoonk/core/brands/courses/request-team-course";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";
 
-/** Has a course written and opens it, where its lessons show up as they're named. */
 export function useWriteCourse() {
   const t = useExtracted();
   const router = useRouter();
   const [starting, startTransition] = useTransition();
 
   /** `prepare` says whether what the course is written from got here; it tells the person when not. */
-  function write(ask: CourseAsk, prepare?: () => Promise<boolean>) {
+  function write(ask: TeamCourseAsk, prepare?: () => Promise<boolean>) {
     startTransition(async () => {
       const prepared = prepare ? await safeAsync(prepare) : { data: true };
 
@@ -23,7 +22,7 @@ export function useWriteCourse() {
         return;
       }
 
-      const { data } = await safeAsync(() => requestCourseAction(ask));
+      const { data } = await safeAsync(() => requestTeamCourseAction(ask));
 
       if (data?.status === "ready") {
         router.push(`/dashboard/courses/${data.courseId}`);

@@ -1,6 +1,7 @@
 import "server-only";
 import { db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
+import { needsResearch } from "../../goals/goal-preparation";
 import { type LearnerScope, getLearnerScope, goalsOf } from "../../learner/_utils/learner-scope";
 import { findOwnSources } from "../sources/own-sources";
 
@@ -44,13 +45,28 @@ export async function getResearchAccess({
 
   const [goal, readableIds] = await Promise.all([
     db.query.goals.findFirst({
-      columns: { id: true, researchRunId: true },
+      columns: {
+        details: true,
+        examBlueprintId: true,
+        id: true,
+        kind: true,
+        primaryCourseId: true,
+        replacesGoalId: true,
+        researchRunId: true,
+        sourcePlanId: true,
+      },
       where: { ...goalsOf(learner), id: goalId },
     }),
     findOwnUploadIds({ ...learner, sourceIds }),
   ]);
 
   if (!goal || !readableIds) {
+    return { status: "notFound" };
+  }
+
+  // A goal's admission pays for its first run only when its preparation would start one. Uploads
+  // answer a request research left open.
+  if (sourceIds.length === 0 && !goal.researchRunId && !needsResearch(goal)) {
     return { status: "notFound" };
   }
 

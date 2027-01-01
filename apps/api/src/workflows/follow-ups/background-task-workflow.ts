@@ -3,7 +3,7 @@ import { rememberProposedMemory } from "../_shared/remember-memory";
 import { waitForRunToken } from "../_shared/run-token";
 import { reportFromWorkflow } from "../_shared/workflow-report";
 import { readOpenings } from "../brands/openings/start-openings";
-import { answerForCompany } from "../brands/problems/answer-for-company";
+import { writeForTeam } from "../brands/written-courses/write-for-team";
 import { judgeGoalAudience } from "../goals/goal-audience";
 import { voiceSilentAudio } from "../language/voice-silent-audio";
 import { ensureExamWords } from "../research/steps/exam-words-steps";
@@ -32,6 +32,7 @@ export type BackgroundTask = Exclude<
       | "answerResearchUpload"
       | "checkSpeechClip"
       | "checkUploadVisibility"
+      | "draftCompanyLesson"
       | "readBrandDocument"
       | "readUpload"
       | "makeChapterMindMap"
@@ -55,7 +56,6 @@ export type BackgroundTask = Exclude<
       | "findRoleBrands"
       | "keepGooglePhoto"
       | "rewriteLessons"
-      | "writeAcademy"
       | "writeLesson"
       | "writeSecondTake"
       | "writeSentenceOrders"
@@ -144,7 +144,7 @@ async function runTask(task: BackgroundTask): Promise<void> {
     case "voiceContentFix":
       return prepareContentFixMedia(task.input.fixId);
     case "writeBrandCourse":
-      return answerForCompany(task.input.courseId);
+      return writeForTeam(task.input.courseId);
     case "readJobsPage":
       return readOpenings(task.input.organizationId);
     case "endWebPlusBesideStore":

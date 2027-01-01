@@ -17,6 +17,19 @@ type PictureRow = {
   pictureRemovedAt: Date | null;
 };
 
+function toPlayableImage({ alt, asset }: { alt: string; asset: MediaAsset }): PlayableStepImage {
+  const { clipUrl, durationMs, height, id, url, width } = asset;
+
+  return {
+    alt,
+    ...(clipUrl && durationMs !== null && { clip: { durationMs, url: clipUrl } }),
+    height,
+    id,
+    url,
+    width,
+  };
+}
+
 export function getStepImage({
   content,
   kind,
@@ -28,17 +41,7 @@ export function getStepImage({
 }): PlayableStepImage | null {
   const request = mediaAsset?.kind === "image" ? getStepImageRequest({ content, kind }) : null;
 
-  if (!mediaAsset || !request) {
-    return null;
-  }
-
-  return {
-    alt: request.alt,
-    height: mediaAsset.height,
-    id: mediaAsset.id,
-    url: mediaAsset.url,
-    width: mediaAsset.width,
-  };
+  return mediaAsset && request ? toPlayableImage({ alt: request.alt, asset: mediaAsset }) : null;
 }
 
 export function getOptionPictures({
@@ -55,7 +58,7 @@ export function getOptionPictures({
   const requests = getOptionPictureRequests({ content, kind });
 
   if (
-    kind === "check" &&
+    (kind === "check" || kind === "hook") &&
     requests.some(({ optionId }) => byOption.get(optionId)?.kind !== "image")
   ) {
     return {};
@@ -66,18 +69,7 @@ export function getOptionPictures({
       const asset = byOption.get(request.optionId);
 
       return asset?.kind === "image"
-        ? [
-            [
-              request.optionId,
-              {
-                alt: request.alt,
-                height: asset.height,
-                id: asset.id,
-                url: asset.url,
-                width: asset.width,
-              },
-            ],
-          ]
+        ? [[request.optionId, toPlayableImage({ alt: request.alt, asset })]]
         : [];
     }),
   );

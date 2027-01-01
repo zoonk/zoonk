@@ -39,7 +39,7 @@ export function findOptionsTest({
   return isWhole ? test : null;
 }
 
-function legacyLeftOut(name: string): ExamChoiceView["leftOut"] {
+export function legacyLeftOut(name: string): ExamChoiceView["leftOut"] {
   return { examPoints: null, examQuestions: null, name, points: null, questions: null };
 }
 

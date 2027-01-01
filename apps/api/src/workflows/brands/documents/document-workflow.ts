@@ -7,7 +7,7 @@ import { type UploadPage } from "@zoonk/core/library/sources/read-upload-pages";
 import { hasWords } from "@zoonk/core/library/sources/source-read-status";
 import { getWorkflowMetadata } from "workflow";
 import { waitForRunToken } from "../../_shared/run-token";
-import { reportFromWorkflow } from "../../_shared/workflow-report";
+import { reportFromWorkflow, settle } from "../../_shared/workflow-report";
 import { readPages, sortPages } from "../../research/read-upload-workflow";
 import { settleHoldStep } from "../steps/hold-steps";
 import { checkChangedPages } from "./check-changed-pages";
@@ -121,44 +121,58 @@ async function readFile({
   return hasText ? FILE_READ : UNREADABLE;
 }
 
-/** A website's first pages and the products they show, which a person who just added it waits for. */
-async function startWebsite({ documentId, runId }: Reading): Promise<ReadingOutcome> {
-  const website = await readWebsitePagesStep({ documentId, runId });
+type Website = Awaited<ReturnType<typeof readWebsitePagesStep>>;
 
-  if (website.status === "skipped") {
-    return { status: "skipped" };
-  }
-
+/** What became of a website nothing is read of past its first pages. */
+function toFirstPages(website: Website): ReadingOutcome {
   if (website.status === "failed") {
     const problem = website.problem === "unavailable" ? "notFound" : website.problem;
     return { problem, status: "failed" };
   }
 
-  const products = await findWebsiteProductsStep({ documentId, read: website.pages, runId });
-  await saveFindingsStep({ documentId, products, runId });
-
-  return { status: "started" };
+  return { status: website.status === "read" ? "started" : "skipped" };
 }
 
-async function read(reading: Reading): Promise<ReadingOutcome> {
-  const { document, documentId, isAsked, runId } = reading;
+/** The products a website's first pages show, which a person who just added it waits for. */
+async function findProducts({
+  documentId,
+  runId,
+  website,
+}: Pick<Reading, "documentId" | "runId"> & { website: Website | null }): Promise<void> {
+  if (website?.status === "read") {
+    const products = await findWebsiteProductsStep({ documentId, read: website.pages, runId });
+    await saveFindingsStep({ documentId, products, runId });
+  }
+}
 
+async function read({ document, documentId, isAsked, runId }: Reading): Promise<ReadingOutcome> {
   if (document.origin === "upload") {
     return readFile({ document, documentId });
   }
 
-  const started =
-    document.isWebsite && (isAsked || document.maxPages === 0) ? await startWebsite(reading) : null;
+  const website =
+    document.isWebsite && (isAsked || document.maxPages === 0)
+      ? await readWebsitePagesStep({ documentId, runId })
+      : null;
 
   // A website's first pages can show it's the company's, which opens the rest of it.
   const open =
-    document.maxPages === 0 && started?.status === "started"
+    document.maxPages === 0 && website?.status === "read"
       ? await startDocumentReadingStep({ documentId, runId })
       : document;
 
-  return open && open.maxPages > 0
-    ? readDocumentAddressStep({ document: open, documentId, runId })
-    : (started ?? NOT_FOUND);
+  if (!open || open.maxPages === 0) {
+    await findProducts({ documentId, runId, website });
+    return website ? toFirstPages(website) : NOT_FOUND;
+  }
+
+  // A search for products that fails never keeps a company from using its own pages.
+  const [whole] = await Promise.all([
+    readDocumentAddressStep({ document: open, documentId, runId }),
+    settle("websiteProducts", [findProducts({ documentId, runId, website })]),
+  ]);
+
+  return whole;
 }
 
 async function finishReading({

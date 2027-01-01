@@ -3,16 +3,23 @@ import { db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { findPublishedCourseEditions } from "../courses/list-published-course-editions";
 import { findListedAsId } from "../courses/listed-course";
+import { type ExamWithEntries } from "../library/exams/load-exam-entries";
 import { instrumentIdSchema } from "../library/instruments/play-contract";
 import { publishInstrumentCourse } from "../library/instruments/publish-instrument-course";
 import { withOnboardingMissions } from "../onboarding-missions/with-onboarding-missions";
 import { getLearnerSession } from "../users/get-session";
-import { type CourseExam, loadCourseExam } from "./_utils/course-exam";
+import {
+  findNamedEntry,
+  findOnlyEntry,
+  loadCourseExam,
+  translateEntry,
+} from "./_utils/course-exam";
 import { type ResolvedStart, toCourseGoalDraft, toExamGoalDraft } from "./_utils/course-goal-draft";
 import { loadCourseOutline } from "./_utils/course-outline";
-import { type CourseGoalOrigin } from "./_utils/create-goal-records";
+import { type CourseGoalOrigin, type ExamPageOrigin } from "./_utils/create-goal-records";
 import { setDefaultExamDate } from "./_utils/default-exam-date";
 import { getCourseGoalIds } from "./_utils/find-course-goal";
+import { findExamGoal } from "./_utils/find-exam-goal";
 import { findStartableCourse } from "./_utils/startable-course";
 import { type CoursePathStartInput, coursePathStartInputSchema } from "./course-start-contract";
 import { type CourseStart } from "./course-start-details";
@@ -114,8 +121,33 @@ async function toExistingResult(goalId: string): Promise<CoursePathStartResult> 
   return { goal, inOnboarding: !planRevealed, status: "existing" };
 }
 
+/**
+ * The exam page's job, phase or paper by that name, or by its name in `language`; null when it has
+ * none, so the app asks which.
+ */
+export async function findStartJob({
+  courseId,
+  job,
+  language,
+}: {
+  courseId: string;
+  job: string | null;
+  language?: string;
+}): Promise<string | null> {
+  const exam = job && isUuid(courseId) ? await loadCourseExam(courseId) : null;
+
+  const entry = exam && findNamedEntry({ exam, job });
+
+  const named =
+    entry && language ? await translateEntry({ entry, examId: exam.id, language }) : entry;
+
+  return named?.name ?? null;
+}
+
+/** The goal a start from the course's page opens: on an exam's, the one for the `job` its button names. */
 export async function findCoursePathStart(
   courseId: string,
+  job?: string | null,
 ): Promise<{ goalId: string; inOnboarding: boolean; isActive: boolean } | null> {
   const session = await getLearnerSession();
 
@@ -123,12 +155,13 @@ export async function findCoursePathStart(
     return null;
   }
 
-  const goals = await getCourseGoalIds(db, {
-    organizationId: session.site?.organizationId ?? null,
-    userId: session.user.id,
-  });
+  const learner = { organizationId: session.site?.organizationId ?? null, userId: session.user.id };
 
-  const goalId = goals.get(courseId);
+  const exam = job ? await loadCourseExam(courseId) : null;
+
+  const goalId = exam
+    ? await findExamGoal(db, { ...learner, entry: findNamedEntry({ exam, job }), examId: exam.id })
+    : (await getCourseGoalIds(db, learner)).get(courseId);
 
   if (!goalId) {
     return null;
@@ -156,14 +189,12 @@ async function startCourse(asked: {
   }
 
   const userId = session.user.id;
+  const organizationId = session.site?.organizationId ?? null;
+  const { courseId, input } = await toListedStart({ ...asked, organizationId, userId });
 
-  const { courseId, input } = await toListedStart({
-    ...asked,
-    organizationId: session.site?.organizationId ?? null,
-    userId,
-  });
-
-  const start = await resolveStart({ courseId, language: input.language, userId });
+  // A company's page starts the course it shows, as the company wrote it.
+  const language = organizationId ? undefined : input.language;
+  const start = await resolveStart({ courseId, language, userId });
 
   if (!start) {
     return { status: "notFound" };
@@ -213,7 +244,7 @@ async function createStartedGoal({
 }: {
   draft: GoalDraft;
   input: CoursePathStartInput;
-  origin: { courseStart: CourseGoalOrigin } | { examPageId: string };
+  origin: { courseStart: CourseGoalOrigin } | { examPage: ExamPageOrigin };
 }): Promise<CoursePathStartResult> {
   const { createPathGoals } = await import("./create-goals");
   const created = await createPathGoals({ goals: [draft], timeZone: input.timeZone }, origin);
@@ -242,17 +273,37 @@ async function startExam({
   userId,
   ...start
 }: ResolvedStart & {
+  /** The page the job was tapped on, which names it in its own language. */
   courseId: string;
-  exam: CourseExam;
+  exam: ExamWithEntries;
   input: CoursePathStartInput;
   userId: string;
 }): Promise<CoursePathStartResult> {
-  const draft = toExamGoalDraft({ ...start, exam, input });
-  const started = await createStartedGoal({ draft, input, origin: { examPageId: courseId } });
+  const { course, decision } = start;
+  const source = (decision.kind === "edition" && (await loadCourseExam(courseId))) || exam;
+  const found = findNamedEntry({ exam: source, job: input.job });
+  const language = decision.kind === "learnerLanguage" ? decision.language : course.language;
 
-  return started.status === "created"
-    ? { ...started, goal: await setDefaultExamDate({ exam, goal: started.goal, input, userId }) }
-    : started;
+  const named =
+    found && decision.kind !== "same"
+      ? await translateEntry({ entry: found, examId: source.id, language })
+      : found;
+
+  const entry = named ?? findOnlyEntry(exam);
+
+  const started = await createStartedGoal({
+    draft: toExamGoalDraft({ ...start, entry, exam, input }),
+    input,
+    origin: { examPage: { entry: named, examId: exam.id } },
+  });
+
+  if (started.status !== "created") {
+    return started;
+  }
+
+  const reading = entry?.reading ?? null;
+  const goal = await setDefaultExamDate({ goal: started.goal, input, reading, userId });
+  return { ...started, goal };
 }
 
 export function startCoursePath({

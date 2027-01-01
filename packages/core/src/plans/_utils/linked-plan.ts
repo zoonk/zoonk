@@ -1,6 +1,7 @@
 import "server-only";
 import { type Goal, type TransactionClient, db, matching, tables } from "@zoonk/db";
 import { TEAM_COURSE } from "../../brands/team/_utils/end-team-study";
+import { toExamReading } from "../../library/exams/exam-reading";
 import { toLearnerBlueprint } from "../../library/exams/words/learner-exam";
 import { type PlanGraph } from "../path/plan-state";
 import { type PathLinkOutline } from "../plan-link-contract";
@@ -32,7 +33,10 @@ export async function loadLinkedPlan({
             userId: true,
           },
           with: {
-            examBlueprint: { columns: { id: true, language: true, name: true, visibility: true } },
+            examBlueprint: {
+              columns: { id: true, language: true, visibility: true },
+              with: { exam: { columns: { name: true } } },
+            },
             primaryCourse: {
               columns: {
                 description: true,
@@ -75,7 +79,7 @@ export async function getLinkSubject(
 ): Promise<PathLinkOutline["subject"]> {
   if (goal.examBlueprint?.visibility === "public") {
     const blueprint = await toLearnerBlueprint({
-      blueprint: goal.examBlueprint,
+      blueprint: toExamReading(goal.examBlueprint),
       language: goal.language,
     });
 

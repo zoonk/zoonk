@@ -72,3 +72,13 @@ export function getPersonSkillStaticParams() {
 export function getCourseShareCardStaticParams() {
   return [{ brandSlug: UNLISTED_ROUTE.brandSlug, courseSlug: UNLISTED_ROUTE.courseSlug }];
 }
+
+export function getCompanyLessonStaticParams() {
+  return [
+    {
+      brandSlug: UNLISTED_ROUTE.brandSlug,
+      courseSlug: UNLISTED_ROUTE.courseSlug,
+      lessonSlug: UNLISTED_ROUTE.lessonSlug,
+    },
+  ];
+}

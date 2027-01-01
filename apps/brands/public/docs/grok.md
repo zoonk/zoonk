@@ -30,6 +30,6 @@ Then open Grok, type `/mcps`, pick zoonk and press `i` to log in.
 These are examples of what you can say to Grok:
 
 > - What did customers struggle with this week?
-> - Write a course for the most common problem.
+> - Make a lesson on sending an invoice. Use the demo account.
 
 Next: [what you can ask](/docs/asking).

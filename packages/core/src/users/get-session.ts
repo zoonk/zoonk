@@ -69,7 +69,7 @@ export async function getLearnerSession(): Promise<LearnerSession | null> {
 }
 
 /** Who is logged in at the company's address this request is for, whatever they agreed to. */
-async function getSiteAccount() {
+export async function getSiteAccount() {
   const request = await headers();
   const host = requestSiteHost(request);
   const account = host ? await siteIdentity({ host, request }) : null;

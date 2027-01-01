@@ -246,6 +246,7 @@ private struct LessonPlayerContent: View {
           .zoonkSheet()
       }
     }
+    .playsVideos(about: store.lesson?.title ?? "", from: .zoonkSite)
     .reportProblemSheet($reportedStep)
     .alert(
       Text(
@@ -497,6 +498,7 @@ private struct LessonPlayerContent: View {
               .id(step.id)
           } else {
             LessonStageView(store: store, state: state)
+              .keepsOpenedFolds()
               .onDisappear { sounds.stop() }
           }
         }

@@ -134,7 +134,7 @@ Every eval command asks a subscription we already pay for before the API, with t
 
 **A session holds nothing but the question.** Memories, instruction files, skills, plugins, hooks, tools and earlier sessions are all off, and each question gets an empty folder of its own. The GPT client is asked first to print what the model would see, and one that adds anything is refused. Claude's client still adds the account's email and the kind of machine, so an answer that repeats the address is thrown away and the API answers.
 
-The API answers a picture, a file, a tool, a conversation, a stream with a deadline, and Haiku with reasoning off, which Claude's client can't ask for. `--gateway` sends everything there.
+Both clients take pictures beside the words. The API answers a recording or another file, a tool, a conversation, a stream with a deadline, and Haiku with reasoning off, which Claude's client can't ask for. `--gateway` sends everything there.
 
 A wait or a price measured only on a subscription is marked "at seat": the wait isn't the learner's, and the price runs high, since the client adds tokens of its own.
 

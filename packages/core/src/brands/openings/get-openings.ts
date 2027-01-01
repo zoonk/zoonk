@@ -2,7 +2,7 @@ import "server-only";
 import { type BrandOpening, asc, db, getAddressWhere } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { companyNameTag, siteTag } from "../../cache/tags";
-import { pickSiteLanguage } from "../problems/_utils/open-brand-site";
+import { pickSiteLanguage } from "../_utils/site-language";
 import { findBrandSubscription } from "../sites/subscription";
 import { countLineLessons } from "./_utils/line-lessons";
 import { OPENING_SECTIONS } from "./_utils/line-rows";
@@ -191,7 +191,6 @@ export async function getBrandOpening({
     language: pickSiteLanguage({ language, languages }),
     lines,
     openingId: opening.id,
-    organizationId,
   });
 
   // A line added since the last translation keeps the whole job in the company's own words.

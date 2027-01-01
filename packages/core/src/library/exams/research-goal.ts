@@ -6,6 +6,7 @@ import { type GoalClarification, composeGoalWords } from "../../goals/goal-clari
 import { isExamIdentityOwed } from "../../view-models/onboarding/onboarding-steps";
 import { getReferenceSyllabusNeed } from "../curriculum/goal-curriculum-inputs";
 import { toSharedContext } from "../curriculum/shared-graph-prompt";
+import { loadAskedExam } from "./asked-exam-entry";
 import { readExamJob } from "./exam-job";
 
 export async function getResearchGoal(goalId: string) {
@@ -14,6 +15,7 @@ export async function getResearchGoal(goalId: string) {
       contentCountry: true,
       details: true,
       examBlueprintId: true,
+      examId: true,
       id: true,
       kind: true,
       language: true,
@@ -40,14 +42,21 @@ export async function getResearchGoal(goalId: string) {
   const { goalSources, onboardingDraftId: _draftId, planRevealedAt, ...rest } = goal;
   const details = isJsonObject(goal.details) ? goal.details : {};
 
+  const isOwed = isExamIdentityOwed({
+    details,
+    kind: goal.kind,
+    planRevealed: planRevealedAt !== null,
+  });
+
+  const [askedExam, clarifications] = await Promise.all([
+    loadAskedExam(goal),
+    findGoalClarifications(goal),
+  ]);
+
   return {
     ...rest,
-    awaitingIdentity: isExamIdentityOwed({
-      details,
-      kind: goal.kind,
-      planRevealed: planRevealedAt !== null,
-    }),
-    clarifications: await findGoalClarifications(goal),
+    awaitingIdentity: isOwed || askedExam !== null,
+    clarifications,
     job: readExamJob(goal),
     referenceSyllabi: getReferenceSyllabusNeed(goal),
     uploadIds: goalSources.map((link) => link.sourceId),

@@ -9,22 +9,24 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { Toggle } from "@zoonk/ui/components/toggle";
-import { LockIcon, PencilIcon } from "lucide-react";
+import { Field, FieldLabel } from "@zoonk/ui/components/field";
+import { RadioGroup, RadioGroupItem, RadioGroupOption } from "@zoonk/ui/components/radio-group";
+import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
+import { PencilIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { Fragment, useState } from "react";
+import { NamePart } from "./name-part";
 import { MAX_PART_TEXT, MAX_PART_TITLE, PartDrawer } from "./part-drawer";
 import { useAddPart } from "./use-add-part";
 import { type SheetState, useSheets } from "./use-sheets";
 
-function StartCourseForm({ sheet }: { sheet: SheetState }) {
+function StartTeamCourseForm({ sheet }: { sheet: SheetState }) {
   const t = useExtracted();
   const language = useAppLocale();
   const { add, adding } = useAddPart();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [lesson, setLesson] = useState("");
-  const [teamOnly, setTeamOnly] = useState(false);
 
   const words = { description: description.trim(), lesson: lesson.trim(), title: title.trim() };
 
@@ -34,26 +36,16 @@ function StartCourseForm({ sheet }: { sheet: SheetState }) {
     <PartDrawer
       busy={adding}
       footer={
-        <div className="flex w-full items-center justify-between gap-2">
-          <Toggle disabled={adding} onPressedChange={setTeamOnly} pressed={teamOnly}>
-            <LockIcon aria-hidden="true" />
-            {t({
-              description: "A switch: only the company's own people can open the new course.",
-              message: "Team only",
-            })}
-          </Toggle>
-          <EnterButton busy={adding} disabled={!isComplete} size="lg" type="submit">
-            {t("Start writing")}
-          </EnterButton>
-        </div>
+        <EnterButton busy={adding} disabled={!isComplete} size="lg" type="submit">
+          {t("Start writing")}
+        </EnterButton>
       }
       onSubmit={() => {
         if (isComplete && !adding) {
           add({
             message: t("Course added"),
-            onAdded: () => null,
             opens: true,
-            part: { ...words, audience: teamOnly ? "team" : "public", kind: "course", language },
+            part: { ...words, kind: "teamCourse", language },
           });
         }
       }}
@@ -83,8 +75,7 @@ function StartCourseForm({ sheet }: { sheet: SheetState }) {
   );
 }
 
-/** The quietest way to a new course: its first lesson opens empty, to write by hand. */
-export function StartCourseRow() {
+function StartRow({ children }: { children: (sheet: SheetState) => React.ReactNode }) {
   const t = useExtracted();
   const { open, sheets } = useSheets();
 
@@ -99,8 +90,79 @@ export function StartCourseRow() {
         </ListRowContent>
       </ListRowButton>
       {sheets.map(({ key, state }) => (
-        <StartCourseForm key={key} sheet={state} />
+        <Fragment key={key}>{children(state)}</Fragment>
       ))}
     </>
   );
+}
+
+/** The quietest way to a course for the team: its first lesson opens empty, to write by hand. */
+export function StartTeamCourseRow() {
+  return <StartRow>{(sheet) => <StartTeamCourseForm sheet={sheet} />}</StartRow>;
+}
+
+type Product = { id: string; name: string };
+
+function StartPageCourseForm({
+  language,
+  products,
+  sheet,
+}: {
+  language: string;
+  products: readonly Product[];
+  sheet: SheetState;
+}) {
+  const t = useExtracted();
+  const { add, adding } = useAddPart();
+  const [productId, setProductId] = useState(products.length === 1 ? products[0]?.id : undefined);
+
+  return (
+    <NamePart
+      busy={adding}
+      isReady={productId !== undefined}
+      label={t("Course name")}
+      onSend={(title) =>
+        productId &&
+        add({
+          opens: true,
+          part: {
+            kind: "course",
+            language: getSupportedLocaleFromLanguage(language),
+            productId,
+            title,
+          },
+        })
+      }
+      send={t("Continue")}
+      sheet={sheet}
+      title={t("New course")}
+    >
+      {products.length > 1 && (
+        <Field>
+          <FieldLabel>{t("Which product?")}</FieldLabel>
+          <RadioGroup
+            aria-label={t("Which product?")}
+            className="divided-rows flex flex-col gap-0"
+            onValueChange={(id: string) => setProductId(id)}
+            value={productId ?? ""}
+          >
+            {products.map(({ id, name }) => (
+              <RadioGroupOption
+                className="flex min-h-11 cursor-pointer items-center justify-between gap-4 text-base"
+                key={id}
+              >
+                {name}
+                <RadioGroupItem value={id} />
+              </RadioGroupOption>
+            ))}
+          </RadioGroup>
+        </Field>
+      )}
+    </NamePart>
+  );
+}
+
+/** A course for the page opens empty, and its lessons are added there. */
+export function StartPageCourseRow(page: { language: string; products: readonly Product[] }) {
+  return <StartRow>{(sheet) => <StartPageCourseForm {...page} sheet={sheet} />}</StartRow>;
 }

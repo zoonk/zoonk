@@ -414,60 +414,43 @@ describe("onboarding a new goal", () => {
     const user = await signInLearner();
     const citation = { passage: "notice", sourceId: randomUUID() };
 
-    const blueprint = foundRow(
-      await db
-        .insert(tables.examBlueprints)
-        .values({
-          country: "BR",
-          identityKey: `e2e-exam-${randomUUID()}`,
-          language: "en",
-          model: "test",
-          name: "Test exam",
-          promptVersion: "test",
-          runId: "test",
-          structure: blueprintStructure({
-            mock: {
-              scoring: { description: "", method: "raw" },
-              sections: [
-                {
-                  day: null,
-                  kind: "objective",
-                  minutes: null,
-                  name: "Objective test",
-                  questions: 90,
-                },
-                {
-                  day: null,
-                  kind: "written",
-                  minutes: 180,
-                  name: "Written test (P3)",
-                  questions: null,
-                },
-              ],
+    const blueprint = await examBlueprintFixture({
+      language: "en",
+      structure: blueprintStructure({
+        mock: {
+          scoring: { description: "", method: "raw" },
+          sections: [
+            { day: null, kind: "objective", minutes: null, name: "Objective test", questions: 90 },
+            {
+              day: null,
+              kind: "written",
+              minutes: 180,
+              name: "Written test (P3)",
+              questions: null,
             },
-            subjects: [
-              ...["Languages", "Mathematics and its Technologies"].map((name) => ({
-                citation,
-                name,
-                questions: 45,
-                shortName: name === "Languages" ? null : "Math",
-                topics: [],
-                weight: null,
-              })),
-              {
-                citation,
-                group: "Written test (P3)",
-                name: "Discursive answers",
-                questions: null,
-                topics: ["Two discursive questions"],
-                weight: null,
-              },
-              { citation, name: "Essay", questions: null, topics: [], weight: null },
-            ],
-          }),
-        })
-        .returning(),
-    );
+          ],
+        },
+        subjects: [
+          ...["Languages", "Mathematics and its Technologies"].map((name) => ({
+            citation,
+            name,
+            questions: 45,
+            shortName: name === "Languages" ? null : "Math",
+            topics: [],
+            weight: null,
+          })),
+          {
+            citation,
+            group: "Written test (P3)",
+            name: "Discursive answers",
+            questions: null,
+            topics: ["Two discursive questions"],
+            weight: null,
+          },
+          { citation, name: "Essay", questions: null, topics: [], weight: null },
+        ],
+      }),
+    });
 
     const goal = await goalFixture({
       examBlueprintId: blueprint.id,

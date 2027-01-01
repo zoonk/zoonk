@@ -24,7 +24,7 @@ async function examPage() {
 
   const [page] = await Promise.all([
     courseFixture({
-      examBlueprintId: blueprint.id,
+      examId: blueprint.examId,
       format: "exam",
       isPublished: true,
       title: "Tax Auditor",
@@ -105,8 +105,8 @@ describe("starting an exam from its page", () => {
     expect([first.status, second.status].toSorted()).toStrictEqual(["created", "existing"]);
 
     const learner = await signInLearner();
-    const { identityKey } = blueprint;
-    const inPortuguese = await examBlueprintFixture({ identityKey, language: "pt" });
+    const { examId } = blueprint;
+    const inPortuguese = await examBlueprintFixture({ examId, language: "pt" });
     const typed = await typeExam(inPortuguese.id);
 
     await expect(findCoursePathStart(page.id)).resolves.toMatchObject({ goalId: typed });

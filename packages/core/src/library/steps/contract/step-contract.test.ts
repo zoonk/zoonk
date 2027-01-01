@@ -12,6 +12,14 @@ function many<ITEM>(count: number, item: (index: number) => ITEM): ITEM[] {
   return Array.from({ length: count }, (_, index) => item(index + 1));
 }
 
+function withVideo(url: string) {
+  return parseStepContent("explanation", {
+    image: { alt: "The editor", prompt: "The editor" },
+    text: "Press New.",
+    video: { url },
+  });
+}
+
 const contents: StepContentByKind = {
   activity: {
     check: { explanation: "Each jump is drawn.", kind: "interaction" },
@@ -133,6 +141,16 @@ describe("step contract", () => {
     expect(parseStepContent("explanation", { text: malformed })).toStrictEqual({
       text: String.raw`Pay \(45\%\) less.`,
     });
+  });
+
+  it("opens a company's video on its player, whatever address of it is kept", () => {
+    expect(withVideo("https://www.youtube.com/watch?v=ZAZWk07AHKc&t=90")).toMatchObject({
+      video: {
+        url: "https://www.youtube-nocookie.com/embed/ZAZWk07AHKc?autoplay=1&rel=0&start=90",
+      },
+    });
+
+    expect(() => withVideo("https://www.youtube.com/redirect?q=https://evil.example")).toThrow();
   });
 
   it("keeps a question whose options are pictures, every one of them, with no other picture", () => {

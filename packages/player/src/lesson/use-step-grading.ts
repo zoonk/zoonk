@@ -5,7 +5,7 @@ import { type LessonStepAnswer } from "@zoonk/core/lesson-player/contract";
 import { CHECK_SLOW_MS } from "@zoonk/learn/_components/check-note";
 import { useAnswerAttempts } from "@zoonk/learn/_utils/use-answer-attempts";
 import { settleWithin } from "@zoonk/utils/timeout";
-import { type Dispatch, useRef } from "react";
+import { type Dispatch, useEffect, useRef } from "react";
 import { fromServerCheck, fromSpokenGrade } from "./_utils/lesson-results";
 import { readMemoryHelp } from "./_utils/memory-help";
 import { type UngradedAnswers } from "./_utils/ungraded-answers";
@@ -23,8 +23,18 @@ export const CHECK_BOUNDS = {
   timeoutMs: { spoken: 60_000, typed: 45_000 },
 } as const;
 
-function getAnswerDurationMs(stepStartedAt: number): number {
-  return Math.min(Math.max(Date.now() - stepStartedAt, 0), MAX_ANSWER_DURATION_MS);
+/** Reads the clock only on the device, so a page can be drawn before anyone opens it. */
+function useAnswerDuration(stepStartedAt: number | null): () => number {
+  const openedAt = useRef(0);
+
+  useEffect(() => {
+    openedAt.current = Date.now();
+  }, []);
+
+  return () => {
+    const taken = Date.now() - (stepStartedAt ?? openedAt.current);
+    return Math.min(Math.max(taken, 0), MAX_ANSWER_DURATION_MS);
+  };
 }
 
 async function boundedGrade<T>(ms: number, request: () => Promise<T>): Promise<T | null> {
@@ -86,6 +96,7 @@ function usePracticeRetry({ adapters, dispatch, ensureRun, resendUnsaved, state 
 export function useStepGrading(options: Grading) {
   const { adapters, dispatch, ensureRun, hold, keepGrade, resendUnsaved, state } = options;
   const { startAttempt } = useAnswerAttempts();
+  const getAnswerDurationMs = useAnswerDuration(state.stepStartedAt);
 
   const submitRetry = usePracticeRetry(options);
 
@@ -94,7 +105,7 @@ export function useStepGrading(options: Grading) {
       answer,
       answeredAt: new Date().toISOString(),
       attemptId,
-      durationMs: getAnswerDurationMs(state.stepStartedAt),
+      durationMs: getAnswerDurationMs(),
       isCorrect,
       stepId: step.id,
       usedHelp: state.helped.includes(step.id),
@@ -106,7 +117,7 @@ export function useStepGrading(options: Grading) {
     answerText: localAnswerText,
     step,
   }: CheckContext & { answerText?: string | null }) => {
-    const durationMs = getAnswerDurationMs(state.stepStartedAt);
+    const durationMs = getAnswerDurationMs();
     dispatch({ stepId: step.id, type: "checkStarted" });
     const usedHelp = state.helped.includes(step.id);
     const answerText = localAnswerText ?? ("text" in answer ? answer.text : "");

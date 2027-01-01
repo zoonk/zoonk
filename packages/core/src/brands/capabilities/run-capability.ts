@@ -14,7 +14,7 @@ const NO_COMPANY = "00000000-0000-0000-0000-000000000000";
 
 export type RunRefusal =
   | BrandRefusal
-  | (CapabilityRefusal & { reviewUrl?: string })
+  | (Exclude<CapabilityRefusal, { status: "subscriptionNeeded" }> & { reviewUrl?: string })
   | { billingUrl: string; status: "subscriptionNeeded" };
 
 export type RunResult = RunRefusal | { data: unknown; status: "ok" };
@@ -55,11 +55,13 @@ export async function runBrandCapability({
 
   const { slug, userId } = actor;
 
+  const planNeeded = {
+    billingUrl: siteUrl({ path: DASHBOARD_PATHS.billing, slug }),
+    status: "subscriptionNeeded",
+  } as const;
+
   if (!open && !(await findBrandSubscription({ organizationId: actor.organizationId }))) {
-    return {
-      billingUrl: siteUrl({ path: DASHBOARD_PATHS.billing, slug }),
-      status: "subscriptionNeeded",
-    };
+    return planNeeded;
   }
 
   const result = await run(actor, input);
@@ -74,6 +76,10 @@ export async function runBrandCapability({
       userId,
     }),
   );
+
+  if (result.status === "subscriptionNeeded") {
+    return planNeeded;
+  }
 
   return result.status === "tooManyWaiting"
     ? { ...result, reviewUrl: siteUrl({ path: DASHBOARD_PATHS.changes, slug }) }

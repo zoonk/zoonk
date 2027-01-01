@@ -211,6 +211,7 @@ async function toGoalView({
       title: goal.title,
     },
     examDates: exam?.dates ?? [],
+    ...(found?.examId && { examId: found.examId }),
     instrumentChoices: [],
     job,
     languageAim: getUnderstoodAim({ details, kind: goal.kind, targetLanguage }),

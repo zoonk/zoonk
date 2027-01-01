@@ -1,5 +1,5 @@
 import "server-only";
-import { db, matching, tables } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
 import { trackOnboardingProgress } from "../analytics/track-onboarding-progress";
@@ -14,7 +14,6 @@ import { getEntitlementViewer } from "../entitlements/_utils/entitlement-viewer"
 import { type RefusedUsage, isRefusedUsage } from "../entitlements/contract";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { settleExamBackgroundPlacement } from "../learner/placement/background-placement";
-import { ownedRowsVisibleTo } from "../library/_utils/library-visibility";
 import { readTestedLanguage } from "../library/exams/blueprint-language";
 import { type OnboardingMissionsView } from "../onboarding-missions/onboarding-missions-contract";
 import { loadFinishedOnboardingMissions } from "../onboarding-missions/onboarding-missions-view";
@@ -24,7 +23,12 @@ import { assertTargetDates, withPlannableDate } from "../plans/target-date-range
 import { saveWorkAnswerFromGoals } from "../profile/questions/infer-work-answer";
 import { type OnboardingFirstLesson } from "../view-models/onboarding/onboarding-contract";
 import { type CardPlace } from "./_utils/card-goal";
-import { type CourseGoalOrigin, createGoal } from "./_utils/create-goal-records";
+import {
+  type CourseGoalOrigin,
+  type ExamPageOrigin,
+  createGoal,
+} from "./_utils/create-goal-records";
+import { hasValidReferences } from "./_utils/goal-references";
 import { findActiveGoalId, loadGoalViews } from "./_utils/goal-view";
 import { type GoalReading } from "./goal-breadth";
 import {
@@ -38,7 +42,7 @@ import { readGoalOpening } from "./read-goal-opening";
 
 type CreateOrigin = {
   courseStart?: CourseGoalOrigin;
-  examPageId?: string;
+  examPage?: ExamPageOrigin;
   keptReading?: GoalReading;
   sourcePlanId?: string;
 };
@@ -56,24 +60,6 @@ type GoalCreateResult =
   | { refused: GoalRefusal[]; status: "refused" }
   | { status: "invalidReference" }
   | { status: "unauthorized" };
-
-async function hasValidReferences({ goals, userId }: { goals: GoalDraft[]; userId: string }) {
-  const blueprintIds = [...new Set(goals.flatMap((goal) => goal.examBlueprintId ?? []))];
-  const courseIds = [...new Set(goals.flatMap((goal) => goal.primaryCourseId ?? []))];
-
-  const [blueprints, courses] = await Promise.all([
-    db.$count(
-      tables.examBlueprints,
-      matching.examBlueprints({ ...ownedRowsVisibleTo(userId), id: { in: [...blueprintIds] } }),
-    ),
-    db.$count(
-      tables.courses,
-      matching.courses({ OR: [{ visibility: "public" }, { userId }], id: { in: [...courseIds] } }),
-    ),
-  ]);
-
-  return blueprints === blueprintIds.length && courses === courseIds.length;
-}
 
 async function loadTestedLanguages(goals: GoalDraft[]): Promise<Map<string, string>> {
   const ids = [
@@ -171,7 +157,7 @@ export function createPathGoals(
   requested: GoalCreateInput,
   origin:
     | { courseStart: CourseGoalOrigin }
-    | { examPageId: string }
+    | { examPage: ExamPageOrigin }
     | { keptReading: GoalReading; sourcePlanId: string },
 ): Promise<CourseGoalCreateResult>;
 export async function createPathGoals(requested: GoalCreateInput, origin: CreateOrigin = {}) {
@@ -206,16 +192,19 @@ async function startInstrumentDrafts(goals: readonly GoalDraft[]): Promise<Start
 
 async function saveGoals({
   input,
-  origin: { courseStart, examPageId, keptReading, sourcePlanId },
+  origin: { courseStart, examPage, keptReading, sourcePlanId },
   viewer,
 }: {
   input: GoalCreateInput;
   origin: CreateOrigin;
   viewer: NonNullable<Awaited<ReturnType<typeof getEntitlementViewer>>>;
 }): Promise<CourseGoalCreateResult> {
-  const { userId } = viewer;
+  const { organizationId, userId } = viewer;
 
-  if (!(await hasValidReferences({ goals: input.goals, userId }))) {
+  if (
+    (organizationId && !courseStart) ||
+    !(await hasValidReferences({ goals: input.goals, organizationId, userId }))
+  ) {
     return { status: "invalidReference" };
   }
 
@@ -244,7 +233,7 @@ async function saveGoals({
           card: readCardPlace({ draft, index }),
           courseStart: courseStart ?? instrumentStart,
           draft,
-          examPageId,
+          examPage,
           id,
           input,
           keptReading,
@@ -263,7 +252,7 @@ async function saveGoals({
         }
 
         if (decision.status === "existing") {
-          return courseStart || examPageId || sourcePlanId
+          return courseStart || examPage || sourcePlanId
             ? { ...state, existingId: decision.goalId }
             : {
                 ...state,

@@ -16,16 +16,23 @@ import { ChangedText } from "@zoonk/review/changed-text";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { useExtracted } from "next-intl";
+import { type ChangeActions } from "../changes/change-actions";
 import { UndoChange } from "../changes/undo-change";
 import { useChangeKindWords } from "../changes/use-change-kind-words";
-import { useLessonActions } from "./lesson-actions";
 
 const STAFF = { image: null, name: "Zoonk" };
 
 /** What changed in this lesson before, each with its way back. */
-export function LessonHistory({ canUndo, history }: { canUndo: boolean; history: LessonChange[] }) {
+export function LessonHistory({
+  actions,
+  canUndo,
+  history,
+}: {
+  actions: ChangeActions;
+  canUndo: boolean;
+  history: LessonChange[];
+}) {
   const t = useExtracted();
-  const actions = useLessonActions();
   const day = useFormatMomentDate();
   const kinds = useChangeKindWords();
   const shown = history.filter((change) => change.lines.length > 0 || change.kind);

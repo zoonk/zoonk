@@ -1,4 +1,5 @@
 import { getSessionCookieName } from "@zoonk/auth/cookies";
+import { LOCALE_HEADER } from "@zoonk/learner-web/i18n/routing";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { API_URL } from "@zoonk/utils/url";
 import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
@@ -40,6 +41,25 @@ describe("somebody's page", () => {
 
     expect(unstable_doesMiddlewareMatch({ config, url })).toBe(true);
     expect(response.headers.get("x-middleware-rewrite")).toBe(`${SITE}${opens}`);
+  });
+});
+
+describe("a Server Action", () => {
+  it.each([
+    { language: "en", path: "/" },
+    { language: "en", path: "/learn" },
+    { language: "pt", path: "/pt/learn" },
+    { language: "ja", path: "/ja/@lena" },
+  ])("sent from $path is told the page's language, $language", async ({ language, path }) => {
+    const url = `${SITE}${path}`;
+    const headers = { "next-action": "id" };
+    const response = await proxy(new NextRequest(url, { headers, method: "POST" }));
+
+    expect(unstable_doesMiddlewareMatch({ config, headers, url })).toBe(true);
+
+    expect(response.headers.get(`x-middleware-request-${LOCALE_HEADER.toLowerCase()}`)).toBe(
+      language,
+    );
   });
 });
 

@@ -7,12 +7,9 @@ import { type TransactionClient } from "@zoonk/db";
  */
 export async function findPayingCompany(
   tx: TransactionClient,
-  {
-    companyRequest,
-    organizationId,
-  }: { companyRequest?: { openingId?: string }; organizationId?: string | null },
+  { openingId, organizationId }: { openingId?: string; organizationId?: string | null },
 ): Promise<string | undefined> {
-  if (!organizationId || !companyRequest?.openingId) {
+  if (!organizationId || !openingId) {
     return organizationId ?? undefined;
   }
 

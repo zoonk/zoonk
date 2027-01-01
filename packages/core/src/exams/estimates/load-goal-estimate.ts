@@ -1,7 +1,8 @@
 import "server-only";
-import { type ExamBlueprint, type Goal, db, jsonAt, sql } from "@zoonk/db";
+import { type Goal, db, jsonAt, sql } from "@zoonk/db";
 import { examReportsSql } from "@zoonk/db/anonymous-records";
 import { isJsonObject } from "@zoonk/utils/json";
+import { type ExamReading } from "../../library/exams/exam-reading";
 import {
   type EstimatedScore,
   type RecentMockEvidence,
@@ -96,13 +97,13 @@ async function loadReports({
 
 async function loadExamScale(
   goal: Pick<Goal, "examBlueprintId" | "title">,
-  knownBlueprint: Pick<ExamBlueprint, "identityKey" | "name"> | null | undefined,
+  knownBlueprint: Pick<ExamReading, "identityKey" | "name"> | null | undefined,
 ): Promise<ExamScale | null> {
   const blueprint =
     knownBlueprint === undefined && goal.examBlueprintId
-      ? await db.query.examBlueprints.findFirst({
+      ? await db.query.exams.findFirst({
           columns: { identityKey: true, name: true },
-          where: { id: goal.examBlueprintId },
+          where: { readings: { id: goal.examBlueprintId } },
         })
       : (knownBlueprint ?? null);
 
@@ -187,7 +188,7 @@ export async function loadGoalScoreEvidence({
   goal,
   ledgerMocks,
 }: {
-  blueprint?: Pick<ExamBlueprint, "identityKey" | "name"> | null;
+  blueprint?: Pick<ExamReading, "identityKey" | "name"> | null;
   completeObjective?: boolean;
   examPart: boolean;
   goal: Pick<Goal, "examBlueprintId" | "id" | "title">;

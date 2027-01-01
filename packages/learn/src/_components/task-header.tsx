@@ -156,7 +156,7 @@ export function TaskHeaderProgress({
     >
       <div className="relative w-full">
         <ProgressTrack className="bg-surface-3 h-1 rounded-xs">
-          <ProgressIndicator className="bg-success rounded-xs" />
+          <ProgressIndicator className="bg-progress rounded-xs" />
         </ProgressTrack>
         {mark && (
           <MeterTick
@@ -181,8 +181,8 @@ const DENSE_SEGMENTS = 40;
 const SEGMENT_CLASS: Record<TaskSegment, string> = {
   ahead: "bg-surface-3",
   almost: "bg-warning",
-  current: "bg-success/40",
-  done: "bg-success",
+  current: "bg-progress/40",
+  done: "bg-progress",
   returns: "ring-destructive/60 ring-1 ring-inset",
   right: "bg-success",
   wrong: "bg-destructive",
@@ -234,7 +234,7 @@ export function TaskHeaderSegments({
       {showsCount ? (
         <>
           <ProgressTrack className="bg-surface-3 h-1 rounded-xs">
-            <ProgressIndicator className="bg-success rounded-xs" />
+            <ProgressIndicator className="bg-progress rounded-xs" />
           </ProgressTrack>
           {count}
         </>

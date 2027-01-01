@@ -1,0 +1,52 @@
+.reading-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
+}
+
+.reading-step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+/* Its number beside it. */
+@media (width >= 40rem) {
+  .reading-step {
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+}
+
+.lesson-played {
+  display: contents;
+}
+
+.lesson-reading {
+  display: none;
+}
+
+@media print {
+  .lesson-played {
+    display: none;
+  }
+
+  .lesson-reading {
+    display: flex;
+  }
+
+  .lesson-reading li {
+    break-inside: avoid;
+  }
+}
+
+@media (scripting: none) {
+  .lesson-played {
+    display: none;
+  }
+
+  .lesson-reading {
+    display: flex;
+  }
+}

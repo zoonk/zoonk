@@ -5,6 +5,8 @@ import { type BrandRole } from "../team/roles";
 /** Why a tool got nothing, for whoever asked to read and act on. */
 export type CapabilityRefusal =
   | { message: string; status: "invalid" | "notFound" }
+  /** Without a plan a company makes one lesson, and this is past it. */
+  | { status: "subscriptionNeeded" }
   | { status: "tooManyWaiting" };
 
 type CapabilityResult<Output> = CapabilityRefusal | { data: Output; status: "ok" };
@@ -18,6 +20,7 @@ type CapabilitySpec<Input extends z.ZodObject, Output> = {
   destructive?: boolean;
   /** `propose` stores something for a person to approve. Nothing here changes what people see. */
   effect: "propose" | "read";
+  fileInputs?: readonly string[];
   input: Input;
   name: string;
   /** Works without a subscription too. */
@@ -27,6 +30,7 @@ type CapabilitySpec<Input extends z.ZodObject, Output> = {
   method?: "GET" | "POST";
   /** Its address after `/v1/companies/{company}`; `{name}` is an input. */
   path: string;
+  reachesOut?: boolean;
   role: BrandRole;
   run: (
     actor: BrandActor,
@@ -39,13 +43,15 @@ type CapabilitySpec<Input extends z.ZodObject, Output> = {
 
 export type BrandCapability = Omit<
   CapabilitySpec<z.ZodObject, unknown>,
-  "destructive" | "input" | "method" | "open" | "output" | "run"
+  "destructive" | "fileInputs" | "input" | "method" | "open" | "output" | "reachesOut" | "run"
 > & {
   destructive: boolean;
+  fileInputs: readonly string[];
   input: z.ZodObject;
   method: "GET" | "POST";
   open: boolean;
   output: z.ZodType;
+  reachesOut: boolean;
   /** Runs only for an actor `runBrandCapability` already checked. */
   run: (actor: BrandActor, input: unknown) => Promise<CapabilityResult<unknown>>;
 };
@@ -56,8 +62,10 @@ export function defineCapability<Input extends z.ZodObject, Output>(
   return {
     ...spec,
     destructive: spec.destructive ?? false,
+    fileInputs: spec.fileInputs ?? [],
     method: spec.method ?? "GET",
     open: spec.open ?? false,
+    reachesOut: spec.reachesOut ?? false,
     run: async (actor, input) => {
       const parsed = spec.input.safeParse(input);
 

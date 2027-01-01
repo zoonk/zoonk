@@ -9,6 +9,7 @@ export function HiringIdea() {
 
   return (
     <IdeaField
+      flip
       headline={t.rich({
         description:
           "On the companies' site: people prepare for a company's job openings on its page, so they already know its product. <em> marks the part on its own line.",
@@ -63,7 +64,6 @@ export function ProfileIdea() {
 
   return (
     <IdeaField
-      flip
       headline={t.rich({
         description:
           "On the companies' site: what a company's page on zoonk.com has besides courses. <em> marks the part on its own line.",
@@ -83,7 +83,7 @@ export function ProfileIdea() {
               message:
                 "A booking app’s page on Zoonk: its website and links, and what each of its products is for.",
             })}
-            at={[0, 60, 350, -4]}
+            at={[60, 60, 340, -4]}
             name="products"
             phone={[14, 20, 240, -4]}
           />
@@ -92,7 +92,7 @@ export function ProfileIdea() {
               description: "Describes a picture for people who can't see it.",
               message: "The people who work at the booking app, with their jobs.",
             })}
-            at={[270, 380, 330, 4]}
+            at={[310, 380, 310, 4]}
             layer={3}
             name="team"
             phone={[140, 296, 236, 4]}

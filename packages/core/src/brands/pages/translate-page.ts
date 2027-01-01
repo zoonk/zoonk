@@ -1,13 +1,16 @@
 import "server-only";
-import { type AcademyLine, translateAcademy } from "@zoonk/ai/tasks/brands/translate-academy";
-import { db, tables } from "@zoonk/db";
+import {
+  type BrandPageLine,
+  translateBrandPage,
+} from "@zoonk/ai/tasks/brands/translate-brand-page";
+import { asc, db, tables } from "@zoonk/db";
+import { lockCourseHome } from "@zoonk/db/course-home";
+import { normalizeString } from "@zoonk/utils/string";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { type LibraryProvenance, toProvenanceData } from "../../library/_utils/library-rows";
-import { owePageAcademy } from "../academy/owe-academy";
 import { type ProductLine, writeProductLines } from "../products/product-lines";
 import { PRODUCT_ORDER } from "../products/product-order";
 import { sitePageTags } from "../sites/get-site";
-import { oweProductWords, oweTopics } from "../words/owe-words";
 import { type PageRun } from "./generation";
 
 /** The page as its main language says it. Null unless this language was turned on and isn't written. */
@@ -18,12 +21,17 @@ async function findMainPage({ language, organizationId }: PageRun) {
       languages: { arrayContains: [language] },
       organizationId,
       removedAt: { isNull: true },
-      state: "ready",
+      state: { in: ["draft", "ready"] },
     },
     with: {
       organization: {
         with: {
           brandPages: true,
+          brandTopics: {
+            columns: { id: true },
+            orderBy: (row) => [asc(row.position), asc(row.id)],
+            with: { words: true },
+          },
           products: {
             columns: { id: true },
             orderBy: PRODUCT_ORDER,
@@ -46,18 +54,26 @@ async function findMainPage({ language, organizationId }: PageRun) {
           const line = words.find((said) => said.language === main.language)?.line;
           return line ? [{ line, productId: id }] : [];
         }),
+        topics: site.organization.brandTopics.flatMap(({ id, words }) => {
+          const name = words.find((said) => said.language === main.language)?.name;
+          const isNamed = words.some((said) => said.language === language);
+          return name && !isNamed ? [{ name, topicId: id }] : [];
+        }),
       }
     : null;
 }
 
 export type TranslatedPage = {
-  example: string;
   line: string | null;
   products: ProductLine[];
   provenance: LibraryProvenance;
+  topics: { name: string; topicId: string }[];
 };
 
-/** Internal workflow bridge. What the page says about the company and its products, in one more language. */
+/**
+ * Internal workflow bridge. The page's own few words in one more language: its line, each product's
+ * and its topics' names, never a lesson.
+ */
 export async function translatePage(run: PageRun): Promise<TranslatedPage | null> {
   const found = await findMainPage(run);
 
@@ -65,56 +81,77 @@ export async function translatePage(run: PageRun): Promise<TranslatedPage | null
     return null;
   }
 
-  const { company, page, products } = found;
+  const { company, page, products, topics } = found;
 
-  const lines: AcademyLine[] = [
+  const lines: BrandPageLine[] = [
     ...(page.line ? [{ kind: "page" as const, text: page.line }] : []),
-    ...(page.example ? [{ kind: "example" as const, text: page.example }] : []),
     ...products.map(({ line }) => ({ kind: "product" as const, text: line })),
+    ...topics.map(({ name }) => ({ kind: "topic" as const, text: name })),
   ];
 
-  const { data, provenance } = await translateAcademy({
+  const { data, provenance } = await translateBrandPage({
     analytics: { traceId: run.runId },
     company,
     language: run.language,
     lines,
   });
 
-  const textOf = (kind: AcademyLine["kind"]) =>
+  const textOf = (kind: BrandPageLine["kind"]) =>
     data.lines.filter((_, index) => lines[index]?.kind === kind);
 
   const [line = null] = textOf("page");
-  const [example = ""] = textOf("example");
   const productTexts = textOf("product");
+  const topicTexts = textOf("topic");
 
   return {
-    example,
     line,
     products: products.map((product, index) => ({
       ...product,
       line: productTexts[index] ?? product.line,
     })),
     provenance,
+    topics: topics.map((topic, index) => ({ ...topic, name: topicTexts[index] ?? topic.name })),
   };
 }
 
-/** Internal workflow bridge. The courses written or owed in the main language are owed in this one. */
+/** Internal workflow bridge. A topic the company removed or named meanwhile stays as it left it. */
 export async function publishTranslatedPage({
   language,
   organizationId,
-  translated: { products, provenance, ...words },
+  translated: { line, products, provenance, topics },
 }: PageRun & { translated: TranslatedPage }): Promise<void> {
   await db.transaction(async (tx) => {
+    await lockCourseHome({ homeId: organizationId, transaction: tx });
+
     await tx
       .insert(tables.brandPages)
-      .values({ ...toProvenanceData(provenance), ...words, language, organizationId })
+      .values({ ...toProvenanceData(provenance), language, line, organizationId })
       .onConflictDoNothing();
 
     await writeProductLines(tx, { language, lines: products });
 
-    await owePageAcademy(tx, { organizationId });
-    await oweTopics(tx, organizationId);
-    await oweProductWords(tx, { archivedAt: { isNull: true }, organizationId });
+    const kept = await tx.query.brandTopics.findMany({
+      columns: { id: true },
+      where: { organizationId },
+      with: { words: { columns: { name: true }, where: { language } } },
+    });
+
+    const taken = new Set(
+      kept.flatMap(({ words }) => words.map(({ name }) => normalizeString(name))),
+    );
+
+    const names = topics.filter(
+      ({ name, topicId }) =>
+        kept.some(({ id, words }) => id === topicId && words.length === 0) &&
+        !taken.has(normalizeString(name)),
+    );
+
+    if (names.length > 0) {
+      await tx
+        .insert(tables.brandTopicWords)
+        .values(names.map((said) => ({ ...said, language })))
+        .onConflictDoNothing();
+    }
   });
 
   revalidateCourseContent(sitePageTags(organizationId));

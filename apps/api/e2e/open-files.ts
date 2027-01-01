@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { readDataGrids } from "@zoonk/core/library/data-tables/data-grids";
 import {
@@ -6,6 +6,7 @@ import {
   DOCX_CONTENT_TYPE,
   PDF_CONTENT_TYPE,
 } from "@zoonk/core/library/sources/source-limits";
+import { getOpenedFilesPath } from "./helpers/opened-files";
 
 const FOLDER = "../../packages/core/src/library/data-tables/_test-fixtures";
 
@@ -22,11 +23,22 @@ async function readFirstTable(name: string): Promise<string> {
   return (table?.rows ?? []).map((row) => row.map((cell) => cell.printed).join(" ")).join(", ");
 }
 
+const NAMED = /open-files (?<id>[\da-f-]{36}): (?<names>.+)/u;
+
 /**
- * The first table of each file the words name, or null when they name none. What opens these files
- * can work from source and fail once it's built, so the built API's own run opens them here.
+ * Saves the first table of each file the words name, for the test that named them to read. What opens
+ * these files can work from source and fail once it's built, so the built API's own run opens them.
  */
-export async function readNamedFiles(words: string): Promise<string[] | null> {
-  const names = Object.keys(TYPES).filter((name) => words.includes(name));
-  return names.length > 0 ? Promise.all(names.map((name) => readFirstTable(name))) : null;
+export async function openNamedFiles(words: string): Promise<void> {
+  const { id, names } = NAMED.exec(words)?.groups ?? {};
+
+  if (id && names) {
+    const tables = await Promise.all(
+      Object.keys(TYPES)
+        .filter((name) => names.includes(name))
+        .map((name) => readFirstTable(name)),
+    );
+
+    await writeFile(getOpenedFilesPath(id), JSON.stringify(tables));
+  }
 }

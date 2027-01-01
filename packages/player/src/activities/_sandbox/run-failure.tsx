@@ -31,7 +31,7 @@ export function RunFailure({
 
 export function RunText({ children }: { children: React.ReactNode }) {
   return (
-    <code className="font-mono" translate="no">
+    <code className="font-code" translate="no">
       {children}
     </code>
   );

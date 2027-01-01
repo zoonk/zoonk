@@ -58,11 +58,6 @@ export async function publishPagePartAction(
   return refreshWhenNew(answer.status === "invalid" ? { status: "changed" } : answer);
 }
 
-/** The same for several rows someone changed on one screen, live together. */
-export async function publishEditsAction(edits: Unchecked<SeenEdit[]>) {
-  return refreshWhenNew(await publishEdits({ edits }));
-}
-
 /** Adds, archives, brings back, hides or shows something, which replaces nobody's words, once for each `requestKey`. */
 export async function publishChangeAction(
   change: Unchecked<

@@ -7,7 +7,7 @@ import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { switchLanguage } from "./manage";
 
 /**
- * Offers the page in one more language, written from the company's website when it isn't yet. In the
+ * Offers the page in one more language, its own few words translated when they aren't yet. In the
  * dashboard an admin switches it on without a passkey; this is how a tool of theirs asks for it.
  */
 export const addPageLanguage = defineApprovedAction({

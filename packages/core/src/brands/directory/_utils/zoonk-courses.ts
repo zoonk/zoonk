@@ -17,7 +17,7 @@ const WRITTEN_BY_ZOONK = {
 export const OPEN_ZOONK_COURSE = getOpenCourseWhere({ ...WRITTEN_BY_ZOONK, visibility: "public" });
 
 /** The ones in Zoonk's catalog. */
-export function getZoonkCourseWhere(language?: string): Filter<"courses"> {
+function getZoonkCourseWhere(language?: string): Filter<"courses"> {
   return { ...WRITTEN_BY_ZOONK, AND: [getProductCourseWhere(language)] };
 }
 
@@ -80,12 +80,9 @@ export function toZoonkCourse({
   return product && description
     ? [
         {
-          byZoonk: true,
           id,
           imageUrl,
-          isHowTo: false,
           lessonCount,
-          lessons: [],
           line: description,
           product,
           slug,

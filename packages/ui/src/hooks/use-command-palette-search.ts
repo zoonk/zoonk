@@ -1,10 +1,9 @@
 "use client";
 
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
-import { type RefObject, useCallback, useEffect, useRef, useState, useTransition } from "react";
-import { useShortcut } from "./use-keyboard";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { MIN_QUERY_LENGTH, useCommandPalette } from "./use-command-palette";
 
-export const MIN_QUERY_LENGTH = 2;
 const SEARCH_DEBOUNCE_MS = 300;
 
 export function useCommandPaletteSearch<TResults>({
@@ -13,39 +12,14 @@ export function useCommandPaletteSearch<TResults>({
 }: {
   emptyResults: TResults;
   onSearch: (query: string) => Promise<TResults>;
-}): {
-  closePalette: () => void;
-  isOpen: boolean;
-  isPending: boolean;
-  open: () => void;
-  query: string;
-  returnFocusRef: RefObject<HTMLElement | null>;
-  results: TResults;
-  setQuery: (query: string) => void;
-} {
-  const [isOpen, setIsOpen] = useState(false);
-  const [query, setQuery] = useState("");
+}): ReturnType<typeof useCommandPalette> & { isPending: boolean; results: TResults } {
   const [results, setResults] = useState<TResults>(emptyResults);
   const [isPending, startTransition] = useTransition();
   const requestIdRef = useRef(0);
-  const returnFocusRef = useRef<HTMLElement | null>(null);
 
-  const open = useCallback(() => {
-    if (isOpen) {
-      return;
-    }
-
-    returnFocusRef.current =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null;
-
-    setIsOpen(true);
-  }, [isOpen]);
-
-  const handleQueryChange = useCallback(
-    (value: string) => {
-      setQuery(value);
-
-      if (value.trim().length < MIN_QUERY_LENGTH) {
+  const forgetResults = useCallback(
+    (typed: string) => {
+      if (typed.trim().length < MIN_QUERY_LENGTH) {
         requestIdRef.current += 1;
         setResults(emptyResults);
       }
@@ -53,23 +27,8 @@ export function useCommandPaletteSearch<TResults>({
     [emptyResults],
   );
 
-  const closePalette = useCallback(() => {
-    requestIdRef.current += 1;
-    setIsOpen(false);
-    setQuery("");
-    setResults(emptyResults);
-  }, [emptyResults]);
-
-  const toggle = useCallback(() => {
-    if (isOpen) {
-      closePalette();
-      return;
-    }
-
-    open();
-  }, [closePalette, isOpen, open]);
-
-  useShortcut("search", toggle);
+  const palette = useCommandPalette({ onType: forgetResults });
+  const { query } = palette;
 
   useEffect(() => {
     const trimmedQuery = query.trim();
@@ -105,13 +64,8 @@ export function useCommandPaletteSearch<TResults>({
   }, [query, onSearch, emptyResults]);
 
   return {
-    closePalette,
-    isOpen,
+    ...palette,
     isPending,
-    open,
-    query,
     results: query.trim().length < MIN_QUERY_LENGTH ? emptyResults : results,
-    returnFocusRef,
-    setQuery: handleQueryChange,
   };
 }

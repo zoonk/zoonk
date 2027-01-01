@@ -9,6 +9,7 @@
     "./changes-review": "./src/changes-review.tsx",
     "./compare-text": "./src/compare-text.ts",
     "./decide-with-passkey": "./src/decide-with-passkey.ts",
+    "./lesson-board": "./src/lesson-board.tsx",
     "./marked-words": "./src/marked-words.tsx",
     "./review-bar": "./src/review-bar.tsx",
     "./review-words": "./src/review-words.ts"
@@ -19,6 +20,8 @@
   "dependencies": {
     "@zoonk/auth": "workspace:*",
     "@zoonk/core": "workspace:*",
+    "@zoonk/learn": "workspace:*",
+    "@zoonk/player": "workspace:*",
     "@zoonk/ui": "workspace:*",
     "@zoonk/utils": "workspace:*",
     "react": "catalog:"

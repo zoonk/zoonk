@@ -71,6 +71,8 @@ export const sourceStructureSchema = z.object({
    */
   edition: z.string().optional(),
   images: z.number().int().nonnegative(),
+  /** The pages of a company's site under this one, in the order it lists them. */
+  links: z.array(z.string()).optional(),
   mixedPdf: z.literal(true).optional(),
   pages: z.number().int().nonnegative().nullable(),
   topic: z.enum(SOURCE_TOPICS).nullable(),

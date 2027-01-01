@@ -185,7 +185,7 @@ export async function loadGoalCountryViews({
           ? toGoalAudience({ goal, owedInput: owed?.input, rebuild })
           : null,
       countries: toGoalCountries({
-        examCode: recent.find((row) => row.id === goal.id)?.examBlueprint?.country ?? null,
+        examCode: recent.find((row) => row.id === goal.id)?.exam?.country ?? null,
         goal,
         homeCountry: organizationId ? null : (savedProfile?.homeCountry ?? null),
         recent,

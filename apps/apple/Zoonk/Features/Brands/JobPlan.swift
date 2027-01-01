@@ -1,6 +1,6 @@
 import SwiftUI
 
-extension CompanyPlanStart {
+extension JobPlanStart {
   /// What a job's bar says over its actions: what stopped the plan, or who pays and what the company
   /// learns if someone prepares.
   func note(for job: BrandJob, at company: Brand) -> BarNote? {
@@ -14,7 +14,7 @@ extension CompanyPlanStart {
         ), tone: .status, reports: nil)
     case .error(let error):
       error.companyNote
-    case .closed, .gone:
+    case .closed:
       nil
     case nil where !job.isSharedWithCompany:
       nil

@@ -21,6 +21,33 @@ const UNOPENED_COURSE = {
   organization: UNOPENED_COMPANY,
 } satisfies Filter<"courses">;
 
+/** One of the page its team hasn't published, whatever the company's page is. */
+const UNPUBLISHED_COURSE = {
+  academyCourse: {
+    OR: [{ kind: { isNotNull: true } }, { originalId: { isNotNull: true } }],
+    position: { isNull: true },
+  },
+} satisfies Filter<"courses">;
+
+/** A lesson made in one, unless a published course everyone opens has it too. */
+const UNPUBLISHED_LESSON = {
+  NOT: {
+    chapters: {
+      chapter: {
+        courses: {
+          course: {
+            NOT: UNPUBLISHED_COURSE,
+            archivedAt: { isNull: true },
+            userId: { isNull: true },
+            visibility: "public",
+          },
+        },
+      },
+    },
+  },
+  homeChapter: { homeCourse: UNPUBLISHED_COURSE },
+} satisfies Filter<"lessons">;
+
 type Rows = { ids: string[]; kind: ContentKind };
 
 function findRows({ ids, kind }: Rows) {
@@ -29,13 +56,19 @@ function findRows({ ids, kind }: Rows) {
 
   switch (kind) {
     case "chapter":
-      return db.query.chapters.findMany({ ...select, where: { homeCourse: UNOPENED_COURSE, id } });
+      return db.query.chapters.findMany({
+        ...select,
+        where: { homeCourse: { OR: [UNOPENED_COURSE, UNPUBLISHED_COURSE] }, id },
+      });
     case "course":
-      return db.query.courses.findMany({ ...select, where: { ...UNOPENED_COURSE, id } });
+      return db.query.courses.findMany({
+        ...select,
+        where: { OR: [UNOPENED_COURSE, UNPUBLISHED_COURSE], id },
+      });
     case "lesson":
       return db.query.lessons.findMany({
         ...select,
-        where: { homeChapter: { homeCourse: UNOPENED_COURSE }, id },
+        where: { OR: [{ homeChapter: { homeCourse: UNOPENED_COURSE } }, UNPUBLISHED_LESSON], id },
       });
     case "source":
       // Its website is there for anyone to read; its files aren't.
@@ -64,7 +97,10 @@ async function findRemembered({
   return found.map((row) => row.id);
 }
 
-/** Of these rows, the ones of an academy that isn't live, which only its team reads. */
+/**
+ * Of these rows, the ones only their company's team reads: an academy's that isn't live, and a course's
+ * that waits to be published.
+ */
 export async function listUnopened({
   kind,
   rows,

@@ -15,6 +15,7 @@ import {
 import {
   SortableContext,
   arrayMove,
+  horizontalListSortingStrategy,
   sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy,
@@ -133,7 +134,12 @@ export function DraggableList({ onReorder, ...props }: SortableListProps) {
       onDragEnd={handleDragEnd}
       sensors={sensors}
     >
-      <SortableContext items={items.map((item) => item.id)} strategy={verticalListSortingStrategy}>
+      <SortableContext
+        items={items.map((item) => item.id)}
+        strategy={
+          props.variant === "strip" ? horizontalListSortingStrategy : verticalListSortingStrategy
+        }
+      >
         <SortableRows {...props} wrap={DraggableRow} />
       </SortableContext>
     </DndContext>
