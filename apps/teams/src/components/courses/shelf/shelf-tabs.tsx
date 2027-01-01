@@ -25,7 +25,11 @@ export function ShelfTabs({
         current={current === "yours"}
         href={getCompanyPath(company, "/courses")}
       >
-        {t({ description: "A tab: the courses a company has.", message: "Yours" })}
+        {t({
+          description: "[your-courses] A tab: the courses a company has.",
+          id: "yourCourses",
+          message: "Yours",
+        })}
       </PageTab>
       <PageTab current={current === "library"} href={getCompanyPath(company, LIBRARY_PATH)}>
         {t({

@@ -297,7 +297,8 @@ export async function requestNaming(
 
   await changeBrief(tx, {
     change: ({ askedToWrite, namings }) => ({
-      ...(payer.kind === "free" && { askedToWrite: askedToWrite ?? askedAt }),
+      // Of a free course that's tried again once the company pays, nobody saw the price yet.
+      askedToWrite: payer.kind === "free" ? (askedToWrite ?? askedAt) : null,
       namings: [...namings, askedAt],
     }),
     organizationId,

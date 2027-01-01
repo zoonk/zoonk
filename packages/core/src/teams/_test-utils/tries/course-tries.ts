@@ -220,4 +220,17 @@ export const COURSE_TRIES: Partial<Record<string, Try>> = {
       return { trainingId: world.draft.trainingId };
     },
   },
+  writeWhatFailed: {
+    input: async (world) => {
+      await startPaying(world);
+      const { lessonId, trainingId } = world.draft;
+
+      await db
+        .update(tables.lessons)
+        .set({ contentStatus: "failed" })
+        .where(eq(tables.lessons.id, lessonId));
+
+      return { trainingId };
+    },
+  },
 };

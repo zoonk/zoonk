@@ -78,7 +78,7 @@ export function LawScene() {
   return (
     <div className="teams-law-scene">
       <LawFourCard card={law} title={titleOf(law.id, law.name)} />
-      <div className="st-card">
+      <div className="st-card teams-law-day">
         <b>{formatIsoDate({ isoDate: LAST_DAY, locale, today: LAST_DAY })}</b>
         <PeopleMeter className="teams-meter" done={5} total={8} underWay={1} />
       </div>

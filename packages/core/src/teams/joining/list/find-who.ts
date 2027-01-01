@@ -121,12 +121,14 @@ function rankLine({ email, isNamed, name }: ListedPerson): number {
 }
 
 /**
- * Who each line is: whoever has its email, or its number at the company. Whoever has neither here is new, and needs an
- * email of their own to come in.
+ * Who each line is: whoever has its email, or its number at the company, or whoever somebody said it is. Whoever has
+ * none of them here is new, and needs an email of their own to come in.
  */
 export function findWho(
   listed: readonly ListedPerson[],
   known: readonly KnownPerson[],
+  /** Who somebody said a line is, by its row. */
+  said: ReadonlyMap<number, string> = new Map(),
 ): { needEmail: NeedsEmail[]; people: { known: KnownPerson | null; line: Line }[] } {
   const everybody = known.map((person): Somebody => {
     const { email, name } = person;
@@ -140,6 +142,7 @@ export function findWho(
     keep(byNumber, one.known?.number ?? null, one);
   }
 
+  const byId = new Map(everybody.map((one) => [one.known?.id, one]));
   const needEmail: NeedsEmail[] = [];
 
   const addNew = ({ email, name }: { email: string; name: string }) => {
@@ -151,7 +154,8 @@ export function findWho(
   for (const line of listed.toSorted((a, b) => rankLine(a) - rankLine(b))) {
     const { email, mistyped, name, number, row, sheet } = line;
     const has = email === null ? undefined : byEmail.get(email);
-    const near = has ?? (number === null ? undefined : byNumber.get(number));
+    const numbered = number === null ? undefined : byNumber.get(number);
+    const near = has ?? numbered ?? byId.get(said.get(row));
     const isNear = near && isThem(near, line, { sharesEmail: near === has });
     const one = isNear ? near : email !== null && !has && addNew({ email, name });
 

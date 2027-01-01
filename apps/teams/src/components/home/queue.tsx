@@ -131,8 +131,9 @@ export function Queue({
         {more > 0 && (
           <Button className="self-start" onClick={() => setIsOpen(true)} variant="outline">
             {t({
-              description: "[more-people] Ends a list of names that goes on.",
-              id: "morePeople",
+              description:
+                "[more-things] How many more wait for somebody than the list shows: courses, tasks and questions, not people.",
+              id: "moreThings",
               message: "{count, number} more",
               values: { count: more },
             })}

@@ -39,8 +39,9 @@ function More({ company, count }: { company: string; count: number }) {
         href={getCompanyPath(company, "/courses")}
       >
         {t({
-          description: "[more-people] Ends a list of names that goes on.",
-          id: "morePeople",
+          description:
+            "[more-things] How many more wait for somebody than the list shows: courses, tasks and questions, not people.",
+          id: "moreThings",
           message: "{count, number} more",
           values: { count },
         })}

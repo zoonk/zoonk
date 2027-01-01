@@ -1,4 +1,5 @@
 import { eq, foundRow, matching, tables } from "@zoonk/db";
+import { applyPeopleList } from "../../joining/apply-people-list";
 import { MOST_FACES } from "../../results/see-progress";
 import { writeToPeople } from "../../results/write-to-people";
 import { get } from "../ask-teams";
@@ -133,8 +134,16 @@ async function placeOfCida({ db }: TeamsWorld) {
   return { personId: foundRow(cida).id };
 }
 
+async function addTypedList(world: TeamsWorld): Promise<{ listId: string }> {
+  const { listId } = await startTypedList(world);
+  const answers = { [`name:1:${world.people.noah.id}`]: true };
+  await get(world, { capability: applyPeopleList, sent: { answers, listId } });
+  return { listId };
+}
+
 export const TEAM_READS: Partial<Record<string, readonly FullRead[]>> = {
   listToRemind: [inOwnWorld({ input: waitForLater })],
+  readListed: [inOwnWorld({ input: addTypedList })],
   readPeopleList: [inOwnWorld({ input: startTypedList })],
   seeHome: [inOwnWorld({ input: (world) => leaveUnsigned(world, ["nina"]).then(() => ({})) })],
   seeMyTeam: [inOwnWorld({ as: "leo", input: nothing })],

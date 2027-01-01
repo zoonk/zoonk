@@ -14,7 +14,9 @@ import { systemDb } from "../access/system-db";
 import { letWaitingIn } from "../people/let-waiting-in";
 import { forgetOldLists } from "./forget-old-lists";
 import {
+  addAndNamePeople,
   addPeopleFromList,
+  bringAndNamePeople,
   getPeopleList,
   getPeopleLists,
   readPeopleFrom,
@@ -450,6 +452,54 @@ describe("bringing people from a list", () => {
 
     await expect(owed()).resolves.toStrictEqual([{ personId: noah.id }]);
   });
+
+  it.each([
+    { emails: 1, isSame: true },
+    { emails: 2, isSame: false },
+  ])(
+    "asks whether somebody typed by the name of a person who's there is them, and names whom it meant (same: $isSame)",
+    async ({ emails, isSame }) => {
+      const world = await makeTeamsWorld();
+      await givePlan(world);
+      const company = world.address;
+      const { noah } = world.people;
+
+      const personIds = await world.as("maya", async () => {
+        const brought = await bringAndNamePeople({
+          company,
+          people: [{ email: "noah.other@finch.example", name: "noah fischer" }],
+        });
+
+        const list =
+          brought.status === "ready" && "list" in brought.data ? brought.data.list : null;
+
+        expect(list?.namesakes).toMatchObject([
+          { email: "noah.other@finch.example", person: { email: noah.email, id: noah.id } },
+        ]);
+
+        const named = await addAndNamePeople({
+          answers: { [list?.namesakes[0]?.id ?? ""]: isSame },
+          company,
+          left: [],
+          listId: list?.id ?? "",
+        });
+
+        return named.status === "ready" ? named.data.personIds : [];
+      });
+
+      const noahs = await world.db.query.teamsPeople.findMany({
+        columns: { email: true, id: true },
+        where: { name: { ilike: "noah fischer" } },
+      });
+
+      expect(noahs).toHaveLength(emails);
+      expect(personIds).toHaveLength(1);
+      expect(personIds.includes(noah.id)).toBe(isSame);
+
+      // Whoever logged in keeps their own email, whatever was typed.
+      expect(noahs.find(({ id }) => id === noah.id)?.email).toBe(noah.email);
+    },
+  );
 
   it("keeps the names of a list only while it can be undone", async () => {
     const world = await makeTeamsWorld();

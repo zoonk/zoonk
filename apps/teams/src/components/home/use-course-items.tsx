@@ -1,5 +1,5 @@
 import { useSuggestedWords } from "@/components/results/suggested-words";
-import { getDraftPath, getProposalPath, getStillRightPath } from "@/lib/training-paths";
+import { getCoursePath, getProposalPath } from "@/lib/training-paths";
 import { type DecisionOf } from "@zoonk/core/teams/results/decision-contract";
 import { CourseChip } from "@zoonk/learn/_components/course-cover";
 import { getSticker } from "@zoonk/learn/stickers/stickers";
@@ -33,7 +33,7 @@ export function useCourseItems({ company, ground }: OnHome) {
 
   return {
     draft: ({ id, picture, title }: DecisionOf<"draft">): QueueItem => {
-      const href = getDraftPath({ company, trainingId: id });
+      const href = getCoursePath({ company, trainingId: id });
 
       return {
         ...drawPicture(picture, { ground, held: true }),
@@ -86,7 +86,7 @@ export function useCourseItems({ company, ground }: OnHome) {
       ...drawPicture(picture, { ground }),
       actions: (
         <>
-          <OtherLink href={getStillRightPath({ company, trainingId: id })}>{read}</OtherLink>
+          <OtherLink href={getCoursePath({ company, trainingId: id })}>{read}</OtherLink>
           <StillRightButton
             company={company}
             settled={t({

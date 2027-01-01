@@ -23,6 +23,7 @@ import {
 import { PickLawGroup } from "./pick-law-group";
 import { getFirstWhen, toGroup, useDraft } from "./use-draft";
 import { useGiveIt } from "./use-give-it";
+import { usePlanFirst } from "./use-plan-first";
 import { countArriving, countPeople, countWaiting, knowsDay, usePreview } from "./use-preview";
 import { useTerms } from "./use-terms";
 
@@ -121,7 +122,7 @@ export function GiveToThem({ choices, company, from, onBack, onDone, today, what
   const { isRead, preview, read } = usePreview({ company, draft, from, thing });
   const arriving = countArriving(preview, { from, whoeverJoins: draft.whoeverJoins });
 
-  const { giveByLink, giveIt, link, pending } = useGiveIt({
+  const { giveByLink, giveIt, isLinking, link, pending } = useGiveIt({
     arriving,
     company,
     onDone,
@@ -143,6 +144,8 @@ export function GiveToThem({ choices, company, from, onBack, onDone, today, what
 
   const lawGroup = law?.groups.find(({ id }) => id === draft.lawGroup);
   const targets = choices?.targets ?? null;
+  const offer = choices?.offer ?? null;
+  const { plan, planFirst } = usePlanFirst({ company, offer, thing });
 
   const update = (next: Partial<Draft>) => {
     const changed = { ...draft, ...next };
@@ -157,7 +160,7 @@ export function GiveToThem({ choices, company, from, onBack, onDone, today, what
   };
 
   if (link) {
-    return <GiveLink offer={choices?.offer ?? null} path={link} what={what} />;
+    return <GiveLink offer={offer} path={link} what={what} />;
   }
 
   return (
@@ -203,7 +206,10 @@ export function GiveToThem({ choices, company, from, onBack, onDone, today, what
           isUndecided={lawGroup?.isUndecided === true}
           linkButton={
             canLink({ draft, from }) && (
-              <LinkButton busy={pending} onClick={() => askFirst(() => giveByLink(giving))} />
+              <LinkButton
+                busy={isLinking}
+                onClick={() => askFirst(() => planFirst(() => giveByLink(giving)))}
+              />
             )
           }
           onChange={update}
@@ -217,13 +223,14 @@ export function GiveToThem({ choices, company, from, onBack, onDone, today, what
         left={left}
         onBack={onBack}
         // What was just written may be in a language some of them don't read.
-        onGive={() => (left > 0 ? askFirst(() => read(draft)) : giveIt(giving))}
+        onGive={() => (left > 0 ? askFirst(() => read(draft)) : planFirst(() => giveIt(giving)))}
         pending={pending}
         people={countPeople(preview) + arriving}
         preview={preview}
         whoeverJoins={giving.whoeverJoins}
       />
       {question}
+      {plan}
     </>
   );
 }
