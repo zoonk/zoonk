@@ -132,9 +132,11 @@ export function CheckLanguages({
     );
   }
 
-  const blocked = Boolean(
-    doubts.rows.length || doubts.samePerson.length || duolingo.some(({ name }) => !selected[name]),
-  );
+  const blocked =
+    doubts.rows.length > 0 ||
+    doubts.samePerson.length > 0 ||
+    duolingo.some(({ name }) => !selected[name]);
+
   const needsPeriod = duolingo.some(
     ({ suggestions, minutes }) =>
       suggestions && Object.values(suggestions).some((goal) => goal !== minutes),
@@ -160,7 +162,7 @@ export function CheckLanguages({
       }
     >
       <ListGroup>
-        {duolingo.map(({ name }, index) => {
+        {duolingo.map(({ name }) => {
           const room = seen.classes.find((one) => one.name === name);
 
           return (
@@ -175,7 +177,7 @@ export function CheckLanguages({
                 </ListRowDescription>
               </ListRowContent>
               <LanguageField
-                id={String(index)}
+                room={name}
                 initial={selected[name] ?? null}
                 languages={languages}
                 onChange={(code) => setSelected({ ...selected, [name]: code })}

@@ -6,8 +6,7 @@ import { useChange } from "@/lib/use-change";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import { LanguageFlag } from "@zoonk/ui/components/language-flag";
-import { getLanguageFlagCode } from "@zoonk/utils/language-flags";
+import { LanguageFlag, hasLanguageFlag } from "@zoonk/ui/components/language-flag";
 import { getLanguageNameInSentence } from "@zoonk/utils/languages";
 import { useExtracted } from "next-intl";
 import { giveLanguageAction } from "./actions";
@@ -50,10 +49,10 @@ export function AddLanguage({
         {shown.map(({ code, name }) => {
           const open = { href: `${path}?language=${code}` };
 
-          return getLanguageFlagCode(code) ? (
+          return hasLanguageFlag(code) ? (
             <Door
               key={code}
-              art={<LanguageFlag className="w-[40cqw]" language={code} />}
+              art={<LanguageFlag className="w-[86cqw]" language={code} />}
               open={open}
               title={name}
             />

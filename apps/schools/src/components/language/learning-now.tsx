@@ -39,9 +39,9 @@ function PracticeDays({ days }: Pick<WeekStudent, "days">) {
         return (
           <li key={date} className="flex min-w-0 flex-1 flex-col items-center gap-2">
             <span className="sr-only">{t("{weekday}, {minutes} min", { minutes, weekday })}</span>
-            <span className="flex h-24 w-full items-end justify-center" aria-hidden="true">
+            <span className="flex w-full items-end justify-center" aria-hidden="true">
               {seconds > 0 ? (
-                <span className="flex h-full w-full flex-col items-center justify-end gap-1">
+                <span className="flex h-24 w-full flex-col items-center justify-end gap-1">
                   <span className="text-xs font-medium tabular-nums">
                     {seconds < 60 ? t("<1") : minutes}
                   </span>

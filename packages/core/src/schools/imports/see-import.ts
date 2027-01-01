@@ -141,6 +141,7 @@ export const seeImport = defineSchoolRead({
 
     const classNames = new Map(list.classes.map(({ key, name }) => [key, name]));
     const { savedAt, state } = row;
+
     const made =
       content.duolingo && state === "saved"
         ? z.object({ classes: z.array(uuidSchema()) }).parse(row.made)
@@ -149,8 +150,8 @@ export const seeImport = defineSchoolRead({
     const savedClasses = made
       ? await db.query.schoolClasses.findMany({
           columns: { id: true, name: true },
-          where: { id: { in: made.classes } },
           orderBy: { name: "asc" },
+          where: { id: { in: made.classes } },
         })
       : undefined;
 

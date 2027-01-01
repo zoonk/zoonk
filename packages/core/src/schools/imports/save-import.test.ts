@@ -986,7 +986,7 @@ describe("moving a language class", () => {
       ["Blue", "Yellow"].map((name) => ({
         minutes: 20,
         name,
-        suggestions: { week: 30, month: 20, year: 10 },
+        suggestions: { month: 20, week: 30, year: 10 },
         targetLanguage: "es",
       })),
     );
@@ -1016,7 +1016,9 @@ describe("moving a language class", () => {
     );
 
     expect(subjects).toHaveLength(2);
+
     const { savedClasses } = await look(schoolId, importId);
+
     expect(savedClasses?.map(({ name }) => name)).toStrictEqual(["Blue", "Yellow"]);
 
     for (const subject of subjects) {

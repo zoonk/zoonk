@@ -18,8 +18,8 @@ const goal = z.union([z.literal(10), z.literal(DEFAULT_MINUTES), z.literal(30)])
 
 export const importedLanguage = z.object({
   minutes: goal,
-  suggestions: z.object({ month: goal, week: goal, year: goal }).optional(),
   name: z.string(),
+  suggestions: z.object({ month: goal, week: goal, year: goal }).optional(),
   targetLanguage: z.enum(TTS_SUPPORTED_LANGUAGE_CODES).nullable(),
 });
 export type ImportedLanguage = z.infer<typeof importedLanguage>;
