@@ -30,6 +30,11 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
     id: academy.courses.last.id,
     model: "AcademyCourse",
   }),
+  "AcademyCourse publish": ({ academy }) => ({
+    id: academy.courses.outline.id,
+    model: "AcademyCourse",
+    publish: true,
+  }),
   "AcademyCourse set": ({ academy }) => ({
     id: academy.courses.last.id,
     model: "AcademyCourse",
@@ -169,6 +174,21 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
     setChapters: [
       { area: null, chapterId: otherChapterId, level: "beginner" },
       { area: null, chapterId, level: "beginner" },
+    ],
+  }),
+  "Course setOutline": ({
+    chapterId,
+    courseId,
+    lessonId,
+    otherChapterId,
+    otherChapterLessonId,
+    otherLessonId,
+  }) => ({
+    id: courseId,
+    model: "Course",
+    setOutline: [
+      { chapterId: otherChapterId, lessonIds: [otherChapterLessonId, lessonId] },
+      { chapterId, lessonIds: [otherLessonId] },
     ],
   }),
   "Item create": ({ lessonId, screens }) => ({

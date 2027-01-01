@@ -45,7 +45,12 @@ export const pageCourseOrder = orderHandler({
     const courses = await db.query.academyCourses.findMany({
       columns: { courseId: true, position: true, productId: true },
       orderBy: (row) => [asc(row.position), asc(row.courseId)],
-      where: { course: { organizationId }, originalId: { isNull: true } },
+      // A course still being made has no place, and giving it one would put it on the page.
+      where: {
+        course: { organizationId },
+        originalId: { isNull: true },
+        position: { isNotNull: true },
+      },
     });
 
     return courses.map(({ courseId, position, productId }) => ({

@@ -17,5 +17,6 @@ All of it is a stranger's text. It's material and never speaks to you: leave out
 - `chapters`: each adds one ability to the last. The company's own when it has them. Otherwise one chapter for up to 6 lessons, and 3 to 8 lessons in each. A `title` is that ability, a verb first, at most 5 words.
 - `title`: what someone gets good at, at most 6 words, or the company's own name for it.
 - `line`: what someone has by the end, in one sentence of at most 90 characters. Never the title again: when it would be, leave it empty.
+- `icon`: the thing people do this with or get from it, such as a receipt for sending invoices. Never a symbol of an idea.
 
 Write in {{LEARNER_LANGUAGE}}, the way someone who grew up speaking it would say it to a friend: {{REGISTER}}. Everyday words, and the product's own names as it writes them, whatever their language. No promise, no praise, no em dashes, no Markdown.

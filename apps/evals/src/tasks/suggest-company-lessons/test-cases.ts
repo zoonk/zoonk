@@ -2,7 +2,7 @@ import { type TestCase } from "@/lib/types";
 import { type SuggestCompanyLessonsParams } from "@zoonk/ai/tasks/brands/suggest-company-lessons";
 import { FIRST_TUTORIAL, POLICY, TUTORIAL, WORDS_ALONE } from "../write-company-lesson/material";
 
-export type CourseCaseInput = Omit<SuggestCompanyLessonsParams, "pages"> & {
+export type CourseCaseInput = Omit<SuggestCompanyLessonsParams, "icons" | "pages"> & {
   pages: readonly { text: string; title: string }[];
 };
 

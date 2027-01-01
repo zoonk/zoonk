@@ -5,6 +5,7 @@ import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { productFixture } from "@zoonk/testing/fixtures/products";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { taskResult } from "@zoonk/testing/task-result";
+import { BLOCKED_TEST_CALL } from "@zoonk/utils/blocked-test-call";
 import { Response, fetch } from "undici";
 import { describe, expect, it, vi } from "vitest";
 import { getRun } from "workflow/api";
@@ -69,6 +70,49 @@ describe("reading a company's document", () => {
       runId: null,
       state: "ready",
     });
+  });
+
+  it("reads every page of a website whose products nothing could look for", async () => {
+    const { organization } = await brandSiteFixture();
+    const url = `https://halden-${organization.id}.example`;
+    const pages = Array.from({ length: 7 }, (_, index) => `${url}/help/page-${index}`);
+
+    await Promise.all([
+      subscriptionFixture({ plan: "brand", referenceId: organization.id }),
+      db
+        .update(tables.organizations)
+        .set({ domain: new URL(url).hostname })
+        .where(eq(tables.organizations.id, organization.id)),
+    ]);
+
+    vi.mocked(fetch).mockImplementation(async (input) => {
+      const links = pages.map((href) => `<a href="${href}">${href}</a>`).join(" ");
+
+      return [url, `${url}/`, ...pages].includes(input as string)
+        ? new Response(`<main><h1>${input as string}</h1><p>${WORDS}</p>${links}</main>`, {
+            headers: { "content-type": "text/html" },
+          })
+        : new Response("", { status: 404 });
+    });
+
+    vi.mocked(findOnBrandSite).mockRejectedValue(new Error(BLOCKED_TEST_CALL));
+
+    const { id } = foundRow(
+      await db
+        .insert(tables.brandDocuments)
+        .values({ organizationId: organization.id, origin: "site", title: "Help", url })
+        .returning(),
+    );
+
+    await expect(read(id)).resolves.toMatchObject({
+      _count: { sources: pages.length + 1 },
+      problem: null,
+      state: "ready",
+    });
+
+    expect(findOnBrandSite).toHaveBeenCalledWith(
+      expect.objectContaining({ domain: new URL(url).hostname }),
+    );
   });
 
   it("says why when the site keeps us out", async () => {

@@ -2,11 +2,9 @@
 
 import { publishEditAction } from "@/lib/dashboard/change-actions";
 import { type BrandCourseDetail } from "@zoonk/core/brands/courses/get-brand-course";
-import { OWN_PICTURE } from "@zoonk/core/brands/lessons/cover-icons";
 import { PAGE_LESSON_LIMITS } from "@zoonk/core/brands/lessons/page-lesson-limits";
 import { TheirChange } from "@zoonk/editor/changes/their-change";
 import { CoverField } from "@zoonk/editor/page-lesson/cover-field";
-import { CoverPicker } from "@zoonk/editor/page-lesson/cover-picker";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Textarea } from "@zoonk/ui/components/textarea";
@@ -16,6 +14,7 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { useDraft } from "../use-draft";
 import { usePublish } from "../use-publish";
+import { CourseCoverPicker } from "./course-cover-picker";
 
 type OnPage = NonNullable<BrandCourseDetail["onPage"]>;
 
@@ -93,39 +92,18 @@ export function useCourseWords({
 
 type CourseWords = ReturnType<typeof useCourseWords>;
 
-/** The icon beside a course on the company's page, which every language of it shows. */
-function CourseCover({ onPage: { cover, placeId } }: { onPage: OnPage }) {
-  const t = useExtracted();
-  const { publish, publishing } = usePublish();
+function CourseCover({ onPage }: { onPage: OnPage }) {
   const [isPicking, setIsPicking] = useState(false);
 
   return (
     <>
       <CoverField
-        cover={cover}
-        disabled={publishing}
+        cover={onPage.cover}
+        disabled={false}
         onOpen={() => setIsPicking(true)}
         picture={null}
       />
-      {isPicking && (
-        <CoverPicker
-          current={cover}
-          onClose={() => setIsPicking(false)}
-          onPick={(picked) =>
-            publish({
-              message: t("Updated"),
-              save: () =>
-                publishEditAction({
-                  id: placeId,
-                  model: "AcademyCourse",
-                  set: { cover: picked },
-                  was: { cover: cover ?? OWN_PICTURE },
-                }),
-            })
-          }
-          photo={null}
-        />
-      )}
+      {isPicking && <CourseCoverPicker onClose={() => setIsPicking(false)} onPage={onPage} />}
     </>
   );
 }

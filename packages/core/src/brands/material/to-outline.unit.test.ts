@@ -83,6 +83,7 @@ describe("a course suggested from a company's pages", () => {
             title: "Start",
           },
         ],
+        icon: "receipt",
         leftOut: [{ page: 4, why: "Only news" }],
         line: "",
         title: "Invoices",

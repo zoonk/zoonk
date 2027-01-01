@@ -340,13 +340,19 @@ export function findLessonProblems({
   ];
 }
 
-/** What keeps a draft from its page, in the order someone meets it. */
-export function findDraftProblems(draft: LessonDraft): DraftProblem[] {
+/**
+ * What keeps a draft from its page, in the order someone meets it. A lesson of a course has no cover:
+ * only the course stands on the page under one.
+ */
+export function findDraftProblems(
+  draft: LessonDraft,
+  { hasCover = true }: { hasCover?: boolean } = {},
+): DraftProblem[] {
   const { cover, productId, title } = draft;
 
   const about: Found[] = [
     ...wordsProblem("title", title, PAGE_LESSON_LIMITS.title),
-    ...(cover ? [] : [{ code: "pickCover" as const, field: "cover" }]),
+    ...(cover || !hasCover ? [] : [{ code: "pickCover" as const, field: "cover" }]),
     ...(productId ? [] : [{ code: "fillIn" as const, field: "productId" }]),
   ];
 
