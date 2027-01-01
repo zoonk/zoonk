@@ -302,7 +302,7 @@ private struct LanguageStudentScreen: View {
                 "Start \(student.name.short) somewhere else", tableName: "Teacher",
                 comment: "[button] Moves a student to another part of a language course.")
             } icon: {
-              Image(systemName: "mappin.and.ellipse")
+              Image(systemName: "mappin")
             }
           }
         }
