@@ -1,10 +1,12 @@
 import { type Page } from "@playwright/test";
 import { db, jsonAt, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { getIsoDay } from "@zoonk/utils/calendar-day";
+import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
+import { toInstant } from "../../../packages/core/src/schools/day/school-time";
 import { openSearchBox } from "./search-box";
-import { signInMathTeacher } from "./teacher";
+import { changeSubject, signInMathTeacher, signInTeacher } from "./teacher";
 
 const DAYS_AHEAD = 9;
 
@@ -278,4 +280,48 @@ test("a teacher's own link opens from its step, and comes back after it's taken 
     .click();
 
   await expect(link).toBeVisible();
+});
+
+test("a note about a class stays while it's written, though the class ends, and goes with the answer", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const teacher = await signInTeacher({ baseURL, context });
+  const { classId, schoolId } = teacher;
+  const timeZone = "America/Los_Angeles";
+  const day = getIsoDay({ now: new Date(), timeZone });
+
+  await changeSubject(teacher, {
+    meets: Array.from({ length: DAYS_PER_WEEK }, (_, index) => ({
+      day: index + 1,
+      ends: "09:50",
+      starts: "09:00",
+    })),
+  });
+
+  await page.clock.install({ time: toInstant({ day, time: "09:45", timeZone }) });
+  await page.goto(`/classes/${classId}/attendance`);
+  await page.getByRole("button", { name: "Done" }).click();
+
+  await expect(page.getByRole("link", { name: "3 of 3 here" })).toBeVisible();
+
+  const note = page.getByRole("textbox", { name: "For next class" });
+
+  await page.getByRole("button", { name: "Note" }).click();
+  await note.fill("Stopped at exercise 4");
+  await page.clock.fastForward("10:00");
+
+  await expect(note).toHaveValue("Stopped at exercise 4");
+
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("button", { name: "Yes" }).click();
+
+  await expect
+    .poll(() =>
+      asSchool(schoolId, (client) =>
+        client.query.classSessions.findMany({ columns: { note: true, state: true } }),
+      ),
+    )
+    .toStrictEqual([{ note: "Stopped at exercise 4", state: "taught" }]);
 });

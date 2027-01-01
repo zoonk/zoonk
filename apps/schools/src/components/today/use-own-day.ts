@@ -8,7 +8,7 @@ import { type ComingLesson } from "@zoonk/core/schools/teaching/get-plan-list";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { getMeetingKey, pickNext, pickNow } from "./pick-now";
+import { type NextClass, getMeetingKey, pickNext, pickNow } from "./pick-now";
 
 /** Today's classes with what this phone took since the page was read, sent or not, and how the clock sorts them. */
 export function useOwnDay({
@@ -22,6 +22,7 @@ export function useOwnDay({
 }) {
   const rolls = usePhoneRolls();
   const [said, setSaid] = useState<readonly string[]>([]);
+  const [addingTo, setAddingTo] = useState<string | null>(null);
 
   const meetings = pickToday({ from: today.meetings, now, schools: today.schools }).map(
     (meeting): TodayMeeting => {
@@ -40,7 +41,14 @@ export function useOwnDay({
 
   const unsent = rolls.waiting.filter(({ tried }) => tried);
   const day = pickNow({ meetings, now });
-  const next = pickNext({ coming, day, meetings, now, schools: today.schools });
+
+  // A note or a photo not sent yet stays in front of them, even once the class it's about is over.
+  const held = meetings.find((meeting) => getMeetingKey(meeting) === addingTo);
+
+  const next: NextClass | null = held
+    ? { is: "class", isOwed: false, meeting: held }
+    : pickNext({ coming, day, meetings, now, schools: today.schools });
+
   const router = useRouter();
   const refreshed = useRef<string | null>(null);
 
@@ -78,12 +86,18 @@ export function useOwnDay({
             ({ classSubjectId: id, time }) =>
               id === classSubjectId && time?.day === on && time.slot === sessionSlot,
           )) ?? null,
+    isAdding: held !== undefined,
     isUnsent: ({ classId, day: on, roll }: TodayMeeting) =>
       roll !== null &&
       unsent.some(({ input }) => isSameRoll(input, { classId, day: on, slot: roll.slot })),
     meetings,
     next,
-    onSaid: (meeting: TodayMeeting) => setSaid((earlier) => [...earlier, getMeetingKey(meeting)]),
+    onAdding: (meeting: TodayMeeting, isAdding: boolean) =>
+      setAddingTo(isAdding ? getMeetingKey(meeting) : null),
+    onSaid: (meeting: TodayMeeting) => {
+      setSaid((earlier) => [...earlier, getMeetingKey(meeting)]);
+      setAddingTo(null);
+    },
     unsent: unsent.length,
   };
 }
