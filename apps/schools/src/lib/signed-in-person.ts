@@ -27,7 +27,7 @@ export async function getSignedInPerson() {
   }
 
   if (account) {
-    return { ...account, buddy: null, kind: "adult" as const, personId: null };
+    return { ...account, age: null, buddy: null, kind: "adult" as const, personId: null };
   }
 
   const mine = await getMyName();
@@ -35,6 +35,7 @@ export async function getSignedInPerson() {
 
   return (
     mine && {
+      age: mine.age,
       buddy: mine.buddy,
       email: null,
       image: null,

@@ -46,6 +46,7 @@ function StudentScreen({ day, goal }: Pick<ComponentProps<typeof StudentDay>, "d
           events={[]}
           goal={goal}
           hasLessons
+          language={null}
           languages={[language]}
           me={ME}
           today={TODAY}
@@ -76,7 +77,7 @@ export function StudentToday() {
       opens: { assignmentId: toId(1) },
       opensOn: null,
       picture: null,
-      subject: { id: toId(1), key: subject?.key ?? "", name: subject?.name ?? {} },
+      subject: { id: toId(1), key: subject?.key ?? "", language: null, name: subject?.name ?? {} },
       ...item,
     };
   };
@@ -111,6 +112,7 @@ export function StudentToday() {
         isInClass: true,
         next: [],
         replies: [],
+        speaking: [],
         tests: [
           toItem({
             dueOn: "2027-03-18",
@@ -145,6 +147,7 @@ export function ClassGoal() {
         isInClass: false,
         next: [],
         replies: [],
+        speaking: [],
         tests: [],
         top: null,
       }}

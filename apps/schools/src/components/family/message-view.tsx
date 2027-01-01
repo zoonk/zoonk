@@ -143,6 +143,50 @@ function OpenTheirPage({ message, onOpen }: { message: SeenMessage; onOpen?: () 
   );
 }
 
+/** A child nobody can find, a question about one who isn't there, or any other. */
+function findGround({ isOver, message: { answer, kind, state } }: Shown) {
+  if (state === "alarm") {
+    return "alarm";
+  }
+
+  return kind === "absence" && answer === null && !isOver ? "needed" : "asks";
+}
+
+type Shown = { isOver: boolean; message: SeenMessage };
+
+/** The answers to press, the papers to send or the times to pick, by what's asked. */
+function WaysToAnswer({
+  address,
+  busy,
+  message,
+  onChoose,
+  onSent,
+}: {
+  address: MessageAddress;
+  busy: string | null;
+  message: SeenMessage;
+  onChoose: (choice: string) => void;
+  onSent: React.ComponentProps<typeof SendPapers>["onSent"];
+}) {
+  const { answer, choices, id, kind, writtenIn } = message;
+
+  return (
+    <div className="flex max-w-xl flex-col gap-3 empty:hidden">
+      {choices.length > 0 && (
+        <AnswerButtons
+          busy={busy}
+          choices={choices}
+          chosen={answer?.choice ?? null}
+          language={writtenIn}
+          onChoose={onChoose}
+        />
+      )}
+      <SendPapers address={{ ...address, deliveryId: id }} message={message} onSent={onSent} />
+      {kind === "meeting" && <MeetingTimes address={address} />}
+    </div>
+  );
+}
+
 /**
  * One message as its person reads it, answers it and hears it, in their own language. The same on the page a
  * link opens and on the family's own.
@@ -164,7 +208,6 @@ export function MessageView({
   const [busy, setBusy] = useState<string | null>(null);
   const [isAnswering, startAnswer] = useTransition();
   const { choices, kind, language, ours, state, title, words, writtenIn } = message;
-  const chosen = message.answer?.choice ?? null;
   const isAnswered = message.answer !== null;
   const sent = showSchoolMoment({ at: message.sentAt, locale, timeZone: message.timeZone });
   const isOver = !message.mayAnswer || (kind === "absence" && state === "closed");
@@ -196,7 +239,6 @@ export function MessageView({
 
   const isAlarm = state === "alarm";
   const { more, question } = splitQuestion({ kind, title, words: kind === "report" ? "" : words });
-  const isWaiting = kind === "absence" && !isAnswered && !isOver;
 
   return (
     <div className="flex flex-col gap-6">
@@ -206,7 +248,7 @@ export function MessageView({
         from={
           message.sender && message.senderId ? { id: message.senderId, name: message.sender } : null
         }
-        ground={isAlarm ? "alarm" : isWaiting ? "needed" : "asks"}
+        ground={findGround({ isOver, message })}
         heading="h1"
         heard={[
           ...message.lines.map(({ words: said }) => said),
@@ -224,23 +266,13 @@ export function MessageView({
         {OPENS_THEIR_PAGE.has(kind) && <OpenTheirPage message={message} onOpen={onOpen} />}
         {(isAnswered || isAlarm) && <AfterAnswer isAlarm={isAlarm} message={message} />}
         {!isOver && (
-          <div className="flex max-w-xl flex-col gap-3 empty:hidden">
-            {choices.length > 0 && (
-              <AnswerButtons
-                busy={isAnswering ? busy : null}
-                choices={choices}
-                chosen={chosen}
-                language={writtenIn}
-                onChoose={(choice) => send({ choice, voice: null, words: null })}
-              />
-            )}
-            <SendPapers
-              address={{ ...address, deliveryId: message.id }}
-              message={message}
-              onSent={save}
-            />
-            {kind === "meeting" && <MeetingTimes address={address} />}
-          </div>
+          <WaysToAnswer
+            address={address}
+            busy={isAnswering ? busy : null}
+            message={message}
+            onChoose={(choice) => send({ choice, voice: null, words: null })}
+            onSent={save}
+          />
         )}
       </QuestionPanel>
       {!isOver && TAKES_WORDS.has(kind) && (

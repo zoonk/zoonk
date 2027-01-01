@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { type Account, asAccount } from "../_test-utils/sign-in";
 import { askSchool, changeSchool } from "../access/run-school-capability";
-import { listQuestions } from "../families/list-children";
+import { listQuestions } from "../families/list-questions";
 import { bookMeeting, bookTogether, listMeetingsTogether, seeMeetingTimes } from "./book-meeting";
 import { cancelMeeting, listMyMeetings, offerMeetings } from "./offer-times";
 

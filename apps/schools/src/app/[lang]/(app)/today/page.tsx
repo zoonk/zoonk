@@ -3,6 +3,7 @@ import { SchoolRootPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { FamilyAwayBar, FamilyAwayLink, FamilyDay } from "@/components/family/family-day";
 import { ContractView, ContractViewSkeleton } from "@/components/settings/contract-view";
+import { isYoung } from "@/components/student-app/student-ages";
 import { StudentToday } from "@/components/student-app/student-today";
 import { ClassesToday } from "@/components/today/classes-today";
 import { ColleagueToday } from "@/components/today/colleague-today";
@@ -20,6 +21,7 @@ import { getSchoolBill } from "@zoonk/core/schools/billing/get-bill";
 import { getToday } from "@zoonk/core/schools/day/get-day";
 import { getSchoolContract } from "@zoonk/core/schools/plans/get-contract";
 import { getTestsLeft } from "@zoonk/core/schools/rounds/get-round";
+import { getMyName } from "@zoonk/core/schools/schools/my-name";
 import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { getTownStart } from "@zoonk/core/schools/town/get-town";
 import { LearnLink } from "@zoonk/learn/learn-link";
@@ -96,9 +98,16 @@ async function AwayLink() {
   return (await isOnlyFamily()) && <FamilyAwayLink />;
 }
 
-/** Whoever only pays lands on the bill, which is all there is for them here. */
+/**
+ * Whoever only pays lands on the bill, which is all there is for them here. A child who doesn't read yet only hears it,
+ * so their picture starts at the top.
+ */
 async function TodayTitle() {
-  const [t, current] = await Promise.all([getExtracted(), getCurrentSchool()]);
+  const [t, current, me] = await Promise.all([getExtracted(), getCurrentSchool(), getMyName()]);
+
+  if (me?.isStudent && isYoung(me.age)) {
+    return <span className="sr-only">{t("Today")}</span>;
+  }
 
   return current && onlySeesMoney(current.areas)
     ? t({ description: "[billing] What a school pays for and how much.", message: "Plan" })

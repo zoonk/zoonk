@@ -104,9 +104,10 @@ export async function FamilyToday() {
   const words = getFamilyWords(language);
 
   const toChild = (id: string, name: string, schoolId: string) => ({
-    className: null,
     classDays: [],
+    className: null,
     coming: [],
+    fullName: name,
     id,
     initials: toInitials(`${name} ${parent.split(" ").at(-1)}`, 2),
     languages: [language],

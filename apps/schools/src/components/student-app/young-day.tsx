@@ -15,8 +15,8 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { getKindPicture } from "../look/kind-stickers";
 import { TEAM_BUDDIES, TeamBuddy } from "../room/race-track";
+import { type SchoolEvent } from "./day-cards";
 import { getItemPicture } from "./item-picture";
-import { type SchoolEvent } from "./student-day";
 import { useOpenItem } from "./use-open-item";
 
 /** As many as a small hand finds under the big one. */
