@@ -17,11 +17,27 @@ describe(toPageMarkdown, () => {
     expect(markdown).toBe('```ts title="src/send.ts" {2}\nconst a = 1;\n  send(a);\n```');
   });
 
-  it("reads lines drawn in boxes of their own, with no line breaks in the page", () => {
-    expect(read(`<pre data-language="bash"><div>npm install</div><div>npm start</div></pre>`)).toBe(
-      "```bash\nnpm install\nnpm start\n```",
-    );
+  it.each([
+    ["<div>npm install</div><div>npm start</div>", "npm install\nnpm start"],
+    [
+      '<span class="line">npm install</span><span class="line"></span><span class="line">npm start</span>',
+      "npm install\n\nnpm start",
+    ],
+    [
+      '<span class="line">npm install\n</span><span class="line">npm start</span>\n',
+      "npm install\nnpm start",
+    ],
+  ])("keeps the lines of %s apart, whatever breaks them", (lines, code) => {
+    expect(read(`<pre data-language="bash">${lines}</pre>`)).toBe(`\`\`\`bash\n${code}\n\`\`\``);
   });
+
+  // Anyone can give us such a page, and nothing else runs meanwhile. Counted block by block, it took a minute.
+  it("reads a page of nothing but small blocks at once", () => {
+    const start = performance.now();
+    read("<pre>a</pre>".repeat(80_000));
+
+    expect(performance.now() - start).toBeLessThan(20_000);
+  }, 90_000);
 
   it("keeps pictures in their place, the larger one it opens, and no icon", () => {
     const markdown = read(`

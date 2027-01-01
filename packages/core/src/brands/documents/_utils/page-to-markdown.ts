@@ -126,7 +126,8 @@ function findInPlace(root: Root, url: string): Found {
   return found;
 }
 
-const toAlt = ({ properties: { alt } }: Element) => (typeof alt === "string" ? alt.trim() : "");
+const toAlt = ({ properties: { alt } }: Element) =>
+  typeof alt === "string" ? alt.trim().replaceAll(/\s+/gu, " ") : "";
 
 function toHandlers({ code, pictures }: Found, url: string): Record<string, Handle> {
   return {

@@ -6,6 +6,8 @@ export type LeftOut = { block: number; reason: LeftOutReason };
 
 /** So much of it stays in the later one that it's the same file, further on. */
 const REPLACED = 0.5;
+/** A file comes back within this many blocks. Looking through a whole manual's takes minutes. */
+const MOST_LATER = 60;
 
 const COMMENT = /^\s*(?:#|\/\/|::)/u;
 /** What a file says about itself, `// … the rest stays` included. Nobody types it for it to run. */
@@ -18,40 +20,40 @@ const listCommands = (code: string) =>
     .filter((line) => !COMMENT.test(line))
     .map((line) => line.trim());
 
-type Shown = { commands: ReadonlySet<string>; files: string[] };
+type Shown = { commands: ReadonlySet<string>; files: string[]; lines: ReadonlySet<string> };
 
 function listShown(screens: readonly DraftScreen[]): Shown {
   const blocks = screens.flatMap((screen): CodeBlock[] =>
     screen.type === "code" ? screen.blocks : [],
   );
 
+  const files = blocks.flatMap((block) => (block.type === "file" ? block.code : []));
+
   return {
     commands: new Set(
       blocks.flatMap((block) => (block.type === "terminal" ? listCommands(block.commands) : [])),
     ),
-    files: blocks.flatMap((block) => (block.type === "file" ? block.code : [])),
+    files,
+    lines: new Set(files.flatMap((file) => toCodeLines(file))),
   };
 }
 
-function isShown({ code, kind }: MaterialBlock, { commands, files }: Shown): boolean {
+function isShown({ code, kind }: MaterialBlock, { commands, files, lines }: Shown): boolean {
   if (kind === "commands") {
     return listCommands(code).every((line) => commands.has(line) || MOVES.test(line));
   }
 
-  if (files.some((file) => isRunOf(code, file))) {
-    return true;
-  }
-
   // In parts over several screens, all of it is still there.
-  const shown = new Set(files.flatMap((file) => toCodeLines(file)));
-  return toCodeLines(code).every((line) => shown.has(line) || NOTE.test(line));
+  return (
+    files.some((file) => isRunOf(code, file)) ||
+    toCodeLines(code).every((line) => lines.has(line) || NOTE.test(line))
+  );
 }
 
-function isReplaced(block: MaterialBlock, blocks: readonly MaterialBlock[]): boolean {
-  return blocks.some(
-    ({ code, kind, name, number }) =>
+function isReplaced(block: MaterialBlock, later: readonly MaterialBlock[]): boolean {
+  return later.some(
+    ({ code, kind, name }) =>
       kind === "file" &&
-      number > block.number &&
       (name === block.name || block.name === "") &&
       shareOf(block.code, code) >= REPLACED,
   );
@@ -59,7 +61,7 @@ function isReplaced(block: MaterialBlock, blocks: readonly MaterialBlock[]): boo
 
 function findOwnReason(
   block: MaterialBlock,
-  blocks: readonly MaterialBlock[],
+  later: readonly MaterialBlock[],
 ): LeftOutReason | null {
   if (block.isOptional) {
     return "optional";
@@ -71,7 +73,7 @@ function findOwnReason(
       : null;
   }
 
-  return isReplaced(block, blocks) ? "earlier" : null;
+  return isReplaced(block, later) ? "earlier" : null;
 }
 
 /**
@@ -91,7 +93,7 @@ export function listLeftOut({
   const shown = listShown(screens);
   const reasons = new Map(said.map(({ block, reason }) => [block, reason]));
 
-  return blocks.flatMap((block) => {
+  return blocks.flatMap((block, index) => {
     const isNeeded = block.kind === "commands" || block.kind === "file";
 
     if (!isNeeded || isShown(block, shown)) {
@@ -99,7 +101,7 @@ export function listLeftOut({
     }
 
     const reason =
-      findOwnReason(block, blocks) ??
+      findOwnReason(block, blocks.slice(index + 1, index + 1 + MOST_LATER)) ??
       reasons.get(block.number) ??
       (block.kind === "file" && !block.name ? "aside" : "unsaid");
 

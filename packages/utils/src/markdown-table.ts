@@ -61,7 +61,13 @@ function readTableStart(lines: readonly string[], index: number): MarkdownTableA
  * written right under a table as one more row; writers mean it as text.
  */
 function findRowsEnd(lines: readonly string[], index: number): number {
-  return isRow(lines[index]) ? findRowsEnd(lines, index + 1) : index;
+  let end = index;
+
+  while (isRow(lines[end])) {
+    end += 1;
+  }
+
+  return end;
 }
 
 function toCells(line: string, count: number): string[] {

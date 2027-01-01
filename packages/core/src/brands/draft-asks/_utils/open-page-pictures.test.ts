@@ -41,15 +41,22 @@ describe(openPagePictures, () => {
       most: 24,
       pages: [
         {
-          text: `![A drawing](${SITE}/drawing.png)\nPress Send.\n\n![Sent](${SITE}/sent.png)\n![Gone](${SITE}/gone.png)\nHere it is.`,
+          text: `![A drawing](${SITE}/drawing.png)\nPress Send.\n\n![Sent](/sent.png)\n![Gone](${SITE}/gone.png)\nHere it is.\n\n\`\`\`md\n![Sent](/sent.png)\n\`\`\`\n\nWrite \`![Sent](/sent.png)\`.`,
+          url: `${SITE}/send`,
         },
       ],
     });
 
     expect(kept).toStrictEqual(["png"]);
 
+    // A picture written in code is code.
     expect(opened).toStrictEqual({
-      pages: [{ text: "A drawing\nPress Send.\n\n[picture 1] Sent\nGone\nHere it is." }],
+      pages: [
+        {
+          text: "A drawing\nPress Send.\n\n[picture 1] Sent\nGone\nHere it is.\n\n```md\n![Sent](/sent.png)\n```\n\nWrite `![Sent](/sent.png)`.",
+          url: `${SITE}/send`,
+        },
+      ],
       pictureIds: ["id-1"],
     });
   });

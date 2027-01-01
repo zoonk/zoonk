@@ -1,39 +1,16 @@
 import { readCodeText } from "@zoonk/core/brands/lesson-drafts/code-text";
 import { type CodeBlock } from "@zoonk/core/brands/lesson-drafts/draft-contract";
 import { removeCodeFences } from "@zoonk/utils/code-fence";
+import { readSession } from "@zoonk/utils/command-lines";
 import { findMarkdownTables } from "@zoonk/utils/markdown-table";
 import { newTerminal } from "./new-screen";
-
-const PROMPT = "$ ";
-
-const isCommand = (line = "") => line.startsWith(PROMPT);
 
 const withNewId = (block: CodeBlock): CodeBlock => ({ ...block, id: newTerminal().id });
 
 /** What a terminal had on screen: each command after its `$`, and what it printed. */
-function readSession(text: string): CodeBlock[] | null {
-  const lines = text.trim().split(/\r?\n/u);
-
-  if (!isCommand(lines[0])) {
-    return null;
-  }
-
-  const starts = lines.flatMap((line, index) =>
-    isCommand(line) && !isCommand(lines[index - 1]) ? [index] : [],
-  );
-
-  return starts.map((start, index) => {
-    const part = lines.slice(start, starts[index + 1]);
-    const at = part.findIndex((line) => !isCommand(line));
-    const [commands, output] = at === -1 ? [part, []] : [part.slice(0, at), part.slice(at)];
-
-    return {
-      ...newTerminal(),
-      commands: commands.map((line) => line.slice(PROMPT.length)).join("\n"),
-      output: output.join("\n").trim(),
-      type: "terminal",
-    };
-  });
+function readTerminal(text: string): CodeBlock[] | null {
+  const session = text.trimStart().startsWith("$ ") ? readSession(text.trim()) : null;
+  return session?.map((part) => ({ ...newTerminal(), ...part, type: "terminal" })) ?? null;
 }
 
 /**
@@ -43,7 +20,7 @@ function readSession(text: string): CodeBlock[] | null {
 export function readPastedCode(text: string): CodeBlock[] | null {
   // A README has fences between its words, and it's a file of its own.
   const fenced = removeCodeFences(text).trim() === "" ? readCodeText(text) : null;
-  return fenced?.blocks.map((block) => withNewId(block)) ?? readSession(text);
+  return fenced?.blocks.map((block) => withNewId(block)) ?? readTerminal(text);
 }
 
 const CELL_BREAK = "\t";

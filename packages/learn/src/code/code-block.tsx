@@ -1,5 +1,6 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { type CodeFence, isProgramOutput } from "@zoonk/utils/code-fence";
+import { type CommandLine } from "@zoonk/utils/command-lines";
 import { useExtracted } from "next-intl";
 import { CODE_TEXT, CodeListing } from "./code-listing";
 import { SnippetLine } from "./code-snippet";
@@ -7,7 +8,7 @@ import { CopyCode } from "./copy-code";
 import { FoldedListing } from "./folded-listing";
 import { highlightCode } from "./highlight-code";
 import { ProgramOutput } from "./program-output";
-import { type CommandLine, readCommands } from "./read-commands";
+import { readCommands } from "./read-commands";
 
 /** Lines left out of a file. */
 const GAP = /^\s*(?:⋯|…|\.{3})\s*$/mu;

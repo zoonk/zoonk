@@ -1,4 +1,5 @@
 import { type LineRange, readFenceInfo } from "@zoonk/utils/code-fence";
+import { type SessionPart, readSession } from "@zoonk/utils/command-lines";
 import { readMarkdownTable } from "@zoonk/utils/markdown-table";
 import { findLanguage } from "../../library/activities/programs/program-languages";
 import { toCodeLines } from "./_utils/code-lines";
@@ -15,8 +16,9 @@ const HEADING = /^(?<marks>#{1,6})\s+(?<words>.+)$/u;
 const OPTIONAL = /\b(?:advanced|bonus|extra credit|go(?:ing)? further|optional|stretch)\b/iu;
 const SAYS_OUTPUT = /\b(?:expect(?:ed)?|logs?|output|prints?|returns?|see|shows?)\b/iu;
 const FILE_NAME = /^(?!https?:)[^\s:]*(?:\/|\.)[^\s:]*$|^(?:Dockerfile|Makefile|Procfile)$/u;
+const IN_BACKTICKS = /`(?<said>[^`\s]{1,300})`/gu;
 /** Said in the line that leads to a block: "Update `src/app.ts`:". One without a folder is often just talked about. */
-const SAID_FILE = /`(?<file>[^`\s]*\/[^`\s]*\.[a-z]{1,8})`/giu;
+const SAID_FILE = /\/.*\.[a-z]{1,8}$/iu;
 /** What a title adds after the file: `.env.local (for local override)`. */
 const ASIDE = /\s+\(.*\)$/u;
 const PLAIN: ReadonlySet<string> = new Set(["", "log", "output", "plaintext", "text", "txt"]);
@@ -26,7 +28,6 @@ const EXTENSION = /(?<!\.env)\.(?<extension>[a-z]{1,8})$/iu;
 const TYPED =
   /^\s*(?:sudo )?(?:brew|bun|bunx|cargo|cd|composer|curl|deno|docker|gem|git|go|kubectl|mkdir|node|npm|npx|pip3?|pnpm|python3?|uv|uvx|wget|yarn) \S/u;
 
-const PROMPT = /^\s*\$ /u;
 /** A command starts with a program's name, after any values set for it alone. */
 const COMMAND = /^\s*(?:\$ )?(?:[A-Z_][A-Z\d_]*=\S*\s+)*[\w./~@-]+(?:\s|$)/u;
 /** What goes in a file such as `.env`, which docs often fence as a shell's. */
@@ -79,8 +80,12 @@ const isShell = (language: string) =>
 
 function findSaidFile(words: string): string {
   const line = words.trim().split("\n").at(-1) ?? "";
-  const [said, another] = [...line.matchAll(SAID_FILE)];
-  return line.endsWith(":") && said && !another ? (said.groups?.file ?? "") : "";
+
+  const [said = "", another] = [...line.matchAll(IN_BACKTICKS)]
+    .map(({ groups }) => groups?.said ?? "")
+    .filter((name) => SAID_FILE.test(name));
+
+  return line.endsWith(":") && !another ? said : "";
 }
 
 type Before = { kind: BlockKind | null; words: string };
@@ -140,19 +145,22 @@ type Found = Omit<MaterialBlock, "number">;
 
 /** `$ npm test` over what it prints is a command and an output, and nobody types the `$`. */
 function splitSession(block: Found): Found[] {
-  const lines = block.code.split("\n");
+  const session = block.kind === "commands" ? readSession(block.code) : null;
 
-  if (block.kind !== "commands" || !lines.some((line) => PROMPT.test(line))) {
+  if (!session) {
     return [block];
   }
 
-  const typed = lines.filter((line) => PROMPT.test(line));
-  const printed = lines.filter((line) => !PROMPT.test(line));
-  const commands = typed.map((line) => line.replace(PROMPT, "")).join("\n");
-  const output = printed.join("\n").trim();
+  const join = (part: keyof SessionPart) =>
+    session
+      .map((one) => one[part])
+      .filter(Boolean)
+      .join("\n");
+
+  const output = join("output");
 
   return [
-    { ...block, code: commands, marked: [] },
+    { ...block, code: join("commands"), marked: [] },
     ...(output ? [{ ...block, code: output, kind: "output" as const, marked: [] }] : []),
   ];
 }

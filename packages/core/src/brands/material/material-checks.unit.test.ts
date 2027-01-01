@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type CodeBlock, type DraftScreen } from "../lesson-drafts/draft-contract";
-import { findMadeUp } from "./check-made-up";
+import { findMadeUp, toSaid } from "./check-made-up";
 import { listLeftOut } from "./check-missing";
 import { readMaterial } from "./read-material";
 
@@ -160,5 +160,12 @@ describe("a lesson of code held against its page", () => {
     const rest = WHOLE.split("\n").slice(3).join("\n");
 
     expect(listUnsaid(file(FIRST), file(rest), run("sent"))).toStrictEqual([]);
+  });
+
+  it("reads a page with more code in its words than a call can hold", () => {
+    const text = "Press `Send`. ".repeat(20_000);
+    const words = readMaterial([{ text, title: "", url: null }]);
+
+    expect(toSaid(words).code).toStrictEqual(new Set(["Send"]));
   });
 });

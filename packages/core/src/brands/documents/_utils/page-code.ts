@@ -37,12 +37,40 @@ function getText(node: Nodes, isSkipped: (node: Element) => boolean): string {
 const isNumbers = (node: Element) =>
   NUMBERS.test(getClasses(node)) || node.properties.dataLineNumber !== undefined;
 
-type Written = { lit: number[]; text: string };
+type Written = {
+  /** A line ended, and no break says so yet: some tools leave that to the page's styles. */
+  isOver: boolean;
+  /** The one being written, from 1. */
+  line: number;
+  lit: number[];
+  pieces: string[];
+};
 
-/** Some tools draw each line in a box of its own, with no line break in the page. */
+function write(written: Written, text: string): void {
+  if (!text) {
+    return;
+  }
+
+  if (written.isOver && !text.startsWith("\n")) {
+    written.pieces.push("\n");
+    written.line += 1;
+  }
+
+  written.isOver = false;
+  written.pieces.push(text);
+  written.line += text.split("\n").length - 1;
+}
+
+function endLine(written: Written): void {
+  if (written.isOver) {
+    written.isOver = false;
+    write(written, "\n");
+  }
+}
+
 function writeCode(node: Nodes, written: Written): void {
   if (node.type === "text") {
-    written.text += node.value;
+    write(written, node.value);
     return;
   }
 
@@ -51,7 +79,7 @@ function writeCode(node: Nodes, written: Written): void {
   }
 
   if (node.tagName === "br") {
-    written.text += "\n";
+    write(written, "\n");
     return;
   }
 
@@ -61,17 +89,25 @@ function writeCode(node: Nodes, written: Written): void {
 
   const classes = getClasses(node);
   const isLine = LINE.test(classes) || node.properties.dataLine !== undefined;
+  const isOwn = isLine || OWN_LINE.has(node.tagName);
+
+  if (isOwn) {
+    endLine(written);
+  }
 
   if (isLine && (LIT.test(classes) || node.properties.dataHighlightedLine !== undefined)) {
-    written.lit.push(written.text.split("\n").length);
+    written.lit.push(written.line);
   }
+
+  const start = written.pieces.length;
 
   for (const child of node.children) {
     writeCode(child, written);
   }
 
-  if (OWN_LINE.has(node.tagName) && !written.text.endsWith("\n")) {
-    written.text += "\n";
+  if (isOwn) {
+    const last = written.pieces.length > start ? written.pieces.at(-1) : undefined;
+    written.isOver = !last?.endsWith("\n");
   }
 }
 
@@ -87,12 +123,22 @@ function readLanguage(elements: readonly Element[]): string {
   return String(named ?? inClass ?? "").toLowerCase();
 }
 
+/** Kept by element: every block of a page asks about the boxes it shares with the others. */
+const counts = new WeakMap<Nodes, number>();
+
 function countCode(node: Nodes): number {
   if (isElement(node) && node.tagName === "pre") {
     return 1;
   }
 
-  return "children" in node ? node.children.reduce((sum, child) => sum + countCode(child), 0) : 0;
+  if (!("children" in node)) {
+    return 0;
+  }
+
+  const count = counts.get(node) ?? node.children.reduce((sum, child) => sum + countCode(child), 0);
+
+  counts.set(node, count);
+  return count;
 }
 
 function toFileName(text: string): string {
@@ -141,24 +187,28 @@ export type PageCode = { lang: string | null; meta: string | null; value: string
 /** A block of code as Markdown writes it, with its file and the lines that matter. */
 export function readPageCode(pre: Element, around: readonly Element[]): PageCode {
   const inside = pre.children.filter((child): child is Element => isElement(child));
-  const written: Written = { lit: [], text: "" };
+  const written: Written = { isOver: false, line: 1, lit: [], pieces: [] };
 
   for (const child of pre.children satisfies ElementContent[]) {
     writeCode(child, written);
   }
+
+  const text = written.pieces.join("").replaceAll("\u00A0", " ").trimEnd();
+  const value = text.replace(/^\n+/u, "");
+  const lit = written.lit.map((line) => line - (text.length - value.length));
 
   const name = readName(pre, around);
   const language = readLanguage([pre, ...inside, ...around.slice(-NEXT_TO).toReversed()]);
 
   const meta = [
     name && `title="${name.replaceAll('"', "")}"`,
-    written.lit.length > 0 && `{${written.lit.join(",")}}`,
+    lit.length > 0 && `{${lit.join(",")}}`,
   ].filter(Boolean);
 
   return {
     // A name with nothing before it would be read as the language.
     lang: language || (meta.length > 0 ? "text" : null),
     meta: meta.join(" ") || null,
-    value: written.text.replaceAll("\u00A0", " ").replaceAll(/^\n+|\s+$/gu, ""),
+    value,
   };
 }

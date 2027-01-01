@@ -4,10 +4,10 @@ import { type Material, type MaterialBlock } from "./material-contract";
 /** A page that repeats less of a file than this shows a part of it, not how it's left. */
 const NEARLY_WHOLE = 0.5;
 
-function findLastState(name: string, blocks: readonly MaterialBlock[]): MaterialBlock | undefined {
-  const states = blocks.filter((block) => block.kind === "file" && block.name === name);
-  const longest = Math.max(0, ...states.map(({ code }) => toCodeLines(code).length));
-  return states.findLast(({ code }) => toCodeLines(code).length >= longest * NEARLY_WHOLE);
+function findLastState(states: readonly MaterialBlock[]): MaterialBlock | undefined {
+  const sizes = states.map(({ code }) => toCodeLines(code).length);
+  const longest = sizes.reduce((most, size) => Math.max(most, size), 0);
+  return states[sizes.findLastIndex((size) => size >= longest * NEARLY_WHOLE)];
 }
 
 /**
@@ -22,9 +22,13 @@ export function findEarlierFiles({
   material: Material;
 }): MaterialBlock[] {
   const names = new Set(blocks.map(({ name }) => name).filter(Boolean));
-  const earlier = before.flatMap((lesson) => lesson.blocks);
+
+  const earlier = Map.groupBy(
+    before.flatMap((lesson) => lesson.blocks.filter(({ kind }) => kind === "file")),
+    ({ name }) => name,
+  );
 
   return [...names]
-    .flatMap((name) => findLastState(name, earlier) ?? [])
+    .flatMap((name) => findLastState(earlier.get(name) ?? []) ?? [])
     .map((block, index) => ({ ...block, number: blocks.length + index + 1 }));
 }

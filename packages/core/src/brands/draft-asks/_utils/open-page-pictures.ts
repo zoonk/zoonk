@@ -5,16 +5,12 @@ import { fetchDocument } from "../../../library/sources/fetch-document";
 import { matchesSourceImageSignature } from "../../../library/sources/source-image-signature";
 import { IMAGE_CONTENT_TYPES } from "../../../library/sources/source-limits";
 import { ATTACHMENT_LIMITS } from "../../attachments/contract";
+import { listPictures, replacePictures } from "../../material/page-pictures";
 
 const PICTURE_DEADLINE_MS = 20_000;
 const MAX_PICTURE_BYTES = 8_388_608;
 const MAX_PICTURE_PIXELS = 40_000_000;
 const PICTURES_AT_ONCE = 6;
-
-const PICTURE = /!\[(?<alt>[^\]]*)\]\((?<url>https?:\/\/[^\s)]+)(?:\s+"[^"]*")?\)/gu;
-
-/** What they'd show is still said, such as the name of a button that's a picture. */
-export const withoutPictures = (text: string) => text.replaceAll(PICTURE, "$<alt>");
 
 const isSecure = (target: URL) => target.protocol === "https:";
 
@@ -76,11 +72,17 @@ async function keepPictures(urls: readonly string[], keep: Keep): Promise<Map<st
   return kept;
 }
 
+/** A page's own Markdown often says where its pictures are from where it sits itself. */
+function toPictureUrl(address: string, page: string | null): string | null {
+  const url = URL.canParse(address, page ?? undefined) ? new URL(address, page ?? undefined) : null;
+  return url?.protocol === "https:" || url?.protocol === "http:" ? url.toString() : null;
+}
+
 /**
  * Pages with `[picture 1]` where their first picture sits, and what `keep` made of each. One that
  * doesn't open, or that `keep` answers null for, leaves the words its page has for it.
  */
-export async function openPagePictures<Page extends { text: string }>({
+export async function openPagePictures<Page extends { text: string; url: string | null }>({
   keep,
   most,
   pages,
@@ -89,21 +91,21 @@ export async function openPagePictures<Page extends { text: string }>({
   most: number;
   pages: readonly Page[];
 }): Promise<{ pages: Page[]; pictureIds: string[] }> {
-  const urls = pages.flatMap(({ text }) =>
-    [...text.matchAll(PICTURE)].flatMap(({ groups }) => groups?.url ?? []),
+  const urls = pages.flatMap(({ text, url }) =>
+    listPictures(text).flatMap(({ address }) => toPictureUrl(address, url) ?? []),
   );
 
   const kept = await keepPictures([...new Set(urls)].slice(0, most), keep);
   const numbers = new Map([...kept.keys()].map((url, index) => [url, index + 1]));
 
-  const toNumbered = (text: string) =>
-    text.replaceAll(PICTURE, (_mark, alt: string, url: string) => {
-      const number = numbers.get(url);
+  const toNumbered = ({ text, url: page }: Page) =>
+    replacePictures(text, ({ address, alt }) => {
+      const number = numbers.get(toPictureUrl(address, page) ?? "");
       return number ? `[picture ${number}] ${alt}`.trim() : alt;
     });
 
   return {
-    pages: pages.map((page) => ({ ...page, text: toNumbered(page.text) })),
+    pages: pages.map((page) => ({ ...page, text: toNumbered(page) })),
     pictureIds: [...kept.values()],
   };
 }

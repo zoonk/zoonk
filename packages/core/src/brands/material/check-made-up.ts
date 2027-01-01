@@ -4,7 +4,8 @@ import { type CodeBlock, type DraftScreen } from "../lesson-drafts/draft-contrac
 import { isRunOf, toCodeLines } from "./_utils/code-lines";
 import { type BlockKind, type Material, type MaterialBlock } from "./material-contract";
 
-const LINK = /\[(?<label>[^\]]*)\]\([^)]*\)/gu;
+/** As long as either gets, so a page of half-written ones is read as fast as any other. */
+const LINK = /\[(?<label>[^\]]{0,1000})\]\([^)]{0,2000}\)/gu;
 const ADDRESS = /https?:\/\/[^\s<>"'`)\]]+/gu;
 const ESCAPED = /\\(?=[!-/:-@[-`{-~])/gu;
 
@@ -70,8 +71,15 @@ export const saysName = ({ loose }: SaidIn, name: string) =>
   loose.includes(toPlain(name).toLowerCase());
 
 export function listCode(text: string): string[] {
-  const found = findCode(text);
-  return found ? [found.content, ...listCode(text.slice(found.end))] : [];
+  const found: string[] = [];
+  let rest = text;
+
+  for (let code = findCode(rest); code; code = findCode(rest)) {
+    found.push(code.content);
+    rest = rest.slice(code.end);
+  }
+
+  return found;
 }
 
 export const listBold = (text: string) =>

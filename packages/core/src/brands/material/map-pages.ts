@@ -2,13 +2,13 @@ import { chunk } from "@zoonk/utils/chunk";
 import { listLeftOut } from "./check-missing";
 import { type SourcePage } from "./order-pages";
 import { type PagePart, splitAtHeadings } from "./page-parts";
+import { listPictures } from "./page-pictures";
 import { readMaterial } from "./read-material";
 
 const MOST_OPENING = 280;
 const MOST_FILES = 8;
 /** Commands typed one after another share a screen this far. */
 const COMMANDS_A_SCREEN = 3;
-const PICTURE = /!\[[^\]]*\]\([^)]+\)/gu;
 
 const countOf = (count: number, one: string) =>
   count > 0 && `${count} ${one}${count > 1 ? "s" : ""}`;
@@ -32,7 +32,7 @@ function toHolds(text: string): string {
   const files = [...new Set(needed.map(({ name }) => name).filter(Boolean))];
   const commands = needed.filter(({ kind }) => kind === "commands");
 
-  const pictures = text.match(PICTURE)?.length ?? 0;
+  const pictures = listPictures(text).length;
 
   return files.length + commands.length + pictures === 0
     ? ""
