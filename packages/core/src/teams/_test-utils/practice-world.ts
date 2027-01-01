@@ -1,10 +1,17 @@
 import { NO_MARKS } from "@zoonk/ai/tasks/practice/practice-marks";
+import { type PracticePerson } from "@zoonk/ai/tasks/practice/practice-page";
 import { type PracticeRun, foundRow, tables } from "@zoonk/db";
 import { toColleagueCode } from "../../practice/colleague-code";
 import { sofaArrivedTorn } from "../../practice/ready/sofa-arrived-torn";
 import { pickScene } from "../../practice/scene";
 import { type SystemDb } from "../access/system-db";
 import { type Persona } from "./teams-world";
+
+/** Somebody with both: a face we drew, and what a writer would say of them. */
+export const DIANE: PracticePerson = {
+  ...sofaArrivedTorn.page.person,
+  look: { beard: false, glasses: true, hair: "curly", hairColor: "gray" },
+};
 
 const PRACTICED_ON = new Date("2026-03-02");
 
@@ -105,7 +112,7 @@ export async function makePractices({
   );
 
   const practiced = ["leo", "marcus", "nina", "noah", "priya", "writer"] as const;
-  const scene = pickScene({ page: sofaArrivedTorn.page, timesBefore: 0 });
+  const scene = pickScene({ page: { ...sofaArrivedTorn.page, person: DIANE }, timesBefore: 0 });
 
   const runs = await db
     .insert(tables.practiceRuns)

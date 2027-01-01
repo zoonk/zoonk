@@ -12,6 +12,7 @@ import { CLASS_READS } from "./class-reads";
 import { COMPANY_READS } from "./company-reads";
 import { DRAFT_READS } from "./draft-reads";
 import { startPast } from "./fill-people";
+import { findWritten } from "./fill-practice";
 import { type FullRead } from "./full-read";
 import { LANGUAGE_READS } from "./language-reads";
 import { LAW_READS } from "./law-reads";
@@ -115,6 +116,7 @@ const OTHER_READS: Partial<Record<string, readonly FullRead[]>> = {
   ],
   seePractice: RUNS,
   seeSituation: [
+    { as: "nina", input: async (world) => ({ ...(await findWritten(world)), workId: null }) },
     {
       as: "nina",
       input: ({ practice }) => ({
@@ -130,6 +132,7 @@ const OTHER_READS: Partial<Record<string, readonly FullRead[]>> = {
       }),
     },
   ],
+  seeSituationPage: [{ input: findWritten }],
   seeTraining: [{ input: ({ refunds }) => ({ trainingId: refunds.trainingId }) }],
 };
 

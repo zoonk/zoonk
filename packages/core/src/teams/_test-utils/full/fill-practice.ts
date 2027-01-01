@@ -4,12 +4,14 @@ import { addDays } from "@zoonk/utils/calendar-day";
 import { sofaArrivedTorn } from "../../../practice/ready/sofa-arrived-torn";
 import { pickScene } from "../../../practice/scene";
 import { hashPage } from "../../../practice/situations";
+import { DIANE } from "../practice-world";
 import { type TeamsWorld } from "../teams-world";
 
 /** Long enough for a practice to come back, weekend included. */
 export const DAYS_AGO = 6;
 
-const scene = pickScene({ page: sofaArrivedTorn.page, timesBefore: 0 });
+const WRITTEN = { ...sofaArrivedTorn.page, person: DIANE, title: "The table came in beech" };
+const scene = pickScene({ page: WRITTEN, timesBefore: 0 });
 const page = { isHard: false, language: "en", scene };
 
 const said = (runId: string, userId: string, marks: object) => ({
@@ -132,8 +134,50 @@ async function fillSituation({ db: client, practice }: TeamsWorld): Promise<void
     .where(eq(tables.teamsSituations.id, practice.situationId));
 }
 
+/** One the company wrote, changed since, which Marcus gave to two people who haven't had it. */
+async function fillWritten({ db: client, people }: TeamsWorld): Promise<void> {
+  const { id: situationId } = foundRow(
+    await client
+      .insert(tables.teamsSituations)
+      .values({
+        channels: ["chat"],
+        editedPage: { ...WRITTEN, offer: "An oak one on Tuesday." },
+        isOpen: true,
+        language: "en",
+        page: WRITTEN,
+        state: "ready",
+        title: WRITTEN.title,
+      })
+      .returning(),
+  );
+
+  const { id: assignmentId } = foundRow(
+    await client
+      .insert(tables.teamsAssignments)
+      .values({ givenById: people.marcus.id, kind: "situation", situationId })
+      .returning(),
+  );
+
+  await client
+    .insert(tables.teamsWorks)
+    .values(
+      [people.nina, people.carla].map(({ id: personId }) => ({
+        assignmentId,
+        kind: "situation" as const,
+        personId,
+        situationId,
+      })),
+    );
+}
+
+export async function findWritten({ db: client }: TeamsWorld): Promise<{ situationId: string }> {
+  const written = await client.query.teamsSituations.findFirst({ where: { title: WRITTEN.title } });
+  return { situationId: foundRow(written).id };
+}
+
 export async function fillPractice(world: TeamsWorld): Promise<void> {
   await fillRuns(world);
   await fillShown(world);
   await fillSituation(world);
+  await fillWritten(world);
 }

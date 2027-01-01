@@ -4,6 +4,7 @@ import { get } from "../ask-teams";
 import { type TeamsWorld } from "../teams-world";
 import { leaveUnsigned } from "../unsigned-work";
 import { startTypedList } from "./fill-people";
+import { findWritten } from "./fill-practice";
 import { fillTopics } from "./fill-topics";
 import { type FullRead } from "./full-read";
 
@@ -93,5 +94,6 @@ export const TEAM_READS: Partial<Record<string, readonly FullRead[]>> = {
   seeResults: [inOwnWorld({ input: nothing })],
   seeTeamPractice: [inOwnWorld({ as: "leo", input: nothing })],
   seeTraining: [inOwnWorld({ input: finishTogether })],
+  seeWhoPracticed: [{ input: findWritten }],
   seeWritten: [{ as: "leo", input: writeToNina }],
 };
