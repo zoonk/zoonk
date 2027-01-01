@@ -823,7 +823,7 @@
       "comment" : "[button] Opens what a class is going to be taught."
     },
     "Other hours" : {
-      "comment" : "A day and hours a teacher can meet families in, which the week on the page doesn't show."
+      "comment" : "[button] A day and hours a teacher can meet families in, which the week on the page doesn't show. It's also the title of what it opens."
     },
     "Other questions" : {},
     "Page %lld" : {
