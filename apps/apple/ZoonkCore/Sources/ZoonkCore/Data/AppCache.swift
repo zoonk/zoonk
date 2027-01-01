@@ -38,6 +38,9 @@ public final class SessionCache<Session: CacheSession> {
     session.whenChanged { [weak self] domains in
       self?.invalidate(domains)
     }
+    session.photoChangedElsewhere = { [weak self] in
+      self?.invalidate([.myPage, .pageMission])
+    }
   }
 
   /// A fetch returning nil is empty too.
