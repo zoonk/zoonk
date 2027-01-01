@@ -43,9 +43,6 @@ Account repairs
                                            it, so they're asked again. Never prints the year.
 
 Release repairs
-  staff repair-exam-job <goalId> [--apply] Name the exam a goal studies for though it's for another
-                                           job than the one the learner said. With --apply, let go
-                                           of it, so research finds theirs and builds the plan again.
   staff repair-exam-reading <examBlueprintId> [--apply]
                                            Name the shared exam whose notice would be read again.
                                            With --apply, read it again with this release's

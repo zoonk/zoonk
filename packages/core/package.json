@@ -1228,7 +1228,6 @@
     "./staff/models": "./src/staff/models.ts",
     "./staff/read": "./src/staff/read.ts",
     "./staff/records": "./src/staff/records.ts",
-    "./staff/repair-exam-job": "./src/staff/repair-exam-job.ts",
     "./staff/repair-exam-reading": "./src/staff/repair-exam-reading.ts",
     "./staff/seed-example-mind-maps": "./src/staff/seed-example-mind-maps.ts",
     "./staff/staff-write-hold": "./src/staff/staff-write-hold.ts",

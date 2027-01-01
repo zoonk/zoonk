@@ -17,6 +17,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 const QUEUE_SCRIPT = join(import.meta.dirname, "queue.mts");
 const ABANDONED_AGE_MS = 660_000;
+const EXPIRED_RELEASE_MS = 4 * 60 * 60_000;
 const SPAWNING_TEST_TIMEOUT_MS = 60_000;
 const WAITING_CHECK_MS = 3000;
 const SIMULTANEOUS_JOBS = 6;
@@ -33,11 +34,13 @@ function runQueuedJob({
   id,
   log,
   slots,
+  ticket,
 }: {
   directory: string;
   id: number;
   log: string;
   slots: number;
+  ticket?: string;
 }): Promise<number | null> {
   const job = `
     const { appendFileSync } = require("node:fs");
@@ -52,6 +55,7 @@ function runQueuedJob({
       ...environment,
       ZOONK_QUEUE_DIR: join(directory, "queue"),
       ZOONK_QUEUE_SLOTS: String(slots),
+      ...(ticket && { ZOONK_QUEUE_TICKET: ticket }),
     },
     stdio: "ignore",
   });
@@ -256,6 +260,28 @@ describe("pnpm dev:queue", { timeout: SPAWNING_TEST_TIMEOUT_MS }, () => {
 
     expect(narrowed.status).toBeNull();
     expect(narrowed.stderr).toContain("Waiting for a turn");
+  });
+
+  it("holds every job while a release goes first, except the release's own, and lets go once it expires", async () => {
+    const directory = createDirectory();
+    const log = join(directory, "events.log");
+    const mark = join(directory, "release-first");
+    writeFileSync(mark, "");
+
+    const held = runQueuedJob({ directory, id: 0, log, slots: 2 });
+    await sleep(WAITING_CHECK_MS);
+
+    expect(existsSync(log)).toBe(false);
+
+    await runQueuedJob({ directory, id: 1, log, slots: 2, ticket: "release" });
+
+    expect(readEvents(log)).toStrictEqual(["start 1", "end 1"]);
+
+    const expired = new Date(Date.now() - EXPIRED_RELEASE_MS);
+    utimesSync(mark, expired, expired);
+
+    await expect(held).resolves.toBe(0);
+    expect(readEvents(log)).toContain("start 0");
   });
 
   it("refuses a script file, which would hold its turn from its first step to its last", () => {
