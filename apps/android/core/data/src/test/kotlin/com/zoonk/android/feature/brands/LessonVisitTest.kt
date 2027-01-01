@@ -20,6 +20,7 @@ class LessonVisitTest {
             val visit = LessonVisit(backgroundScope, sent::add)
 
             visit.reach(screens[0].toString())
+            visit.finish()
             visit.leave()
             advanceTimeBy(10.seconds)
             assertEquals(emptyList<LessonVisitInput>(), sent)
