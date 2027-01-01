@@ -48,7 +48,7 @@ export async function getCourseTryLesson({ courseId }: { courseId: string }) {
     return null;
   }
 
-  // An exam's page has no chapters: its lessons are the ones its subject courses open with.
+  // An exam's page has no chapters: its lessons are the ones its plans open each subject with.
   const chapters =
     catalog.course.format === "exam"
       ? (await listExamPageLessons(catalog.course)).map((lesson) => ({

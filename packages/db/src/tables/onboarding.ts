@@ -12,7 +12,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { organizations, users } from "./accounts";
 import { brandProblems } from "./brands";
-import { appNow, unused } from "./column-types";
+import { appNow } from "./column-types";
 import { materialIntent, onboardingDraftStatus } from "./enums";
 
 /**
@@ -127,10 +127,6 @@ export const onboardingDrafts = pgTable(
       .notNull()
       .$onUpdate(appNow),
     userId: uuid("user_id").notNull(),
-    ...unused({
-      brandHoldId: uuid("brand_hold_id"),
-      readerLanguage: varchar("reader_language", { length: 10 }),
-    }),
   },
   (t) => [
     foreignKey({

@@ -1,9 +1,8 @@
 import { type Client, escapeIdentifier } from "pg";
 import {
-  CATALOG_ORGANIZATIONS,
+  CATALOG_COURSES,
   CATALOG_ROWS,
   type ContentTable,
-  NOT_SEEDED,
   PUBLIC_ROWS,
   getPublicItems,
 } from "./metadata";
@@ -35,12 +34,7 @@ const STAYING_MEDIA = MEDIA_USES.map(
  * first, find the source's copy of a row that has another id there.
  */
 export const OWNED_ROWS = [
-  {
-    keys: ONLY_ID,
-    table: "courses",
-    where: `organization_id IN (${CATALOG_ORGANIZATIONS})
-            AND user_id IS NULL AND visibility = 'public' AND ${NOT_SEEDED}`,
-  },
+  { keys: ONLY_ID, table: "courses", where: CATALOG_COURSES },
   { keys: IDENTITY, table: "library_chapters", where: CATALOG_ROWS },
   { keys: IDENTITY, table: "library_lessons", where: CATALOG_ROWS },
   { keys: IDENTITY, table: "skills", where: CATALOG_ROWS },

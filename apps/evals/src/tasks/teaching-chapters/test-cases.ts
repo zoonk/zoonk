@@ -1243,6 +1243,155 @@ const NEXTJS_BEGINNER = [
   },
 ];
 
+/** The first chapters of the shared "Direito Administrativo" course's intermediate band, which teach federal law. */
+const ADMINISTRATIVE_LAW_INTERMEDIATE = [
+  {
+    lessons: [
+      "Legalidade e juridicidade administrativa",
+      "Impessoalidade e moralidade administrativa",
+      "Publicidade e transparência administrativa",
+      "Proporcionalidade, razoabilidade e eficiência",
+      "LINDB e consequências das decisões públicas",
+    ],
+    title: "Princípios e interpretação do direito administrativo",
+  },
+  {
+    lessons: [
+      "Desconcentração e descentralização",
+      "Hierarquia e vinculação administrativa",
+      "Autarquias e fundações públicas",
+      "Empresas públicas e sociedades de economia mista",
+      "Agências reguladoras",
+    ],
+    title: "Organização administrativa",
+  },
+  {
+    lessons: [
+      "Vinculação e discricionariedade",
+      "Poder regulamentar e decretos",
+      "Poderes hierárquico e disciplinar",
+      "Abuso de poder",
+    ],
+    title: "Poderes e competências administrativas",
+  },
+  {
+    lessons: [
+      "Poder de polícia administrativa",
+      "Ciclo de polícia",
+      "Atributos e limites das medidas de polícia",
+      "Delegação do poder de polícia",
+    ],
+    title: "Poder de polícia administrativa",
+  },
+  {
+    lessons: [
+      "Elementos do ato administrativo",
+      "Atributos do ato administrativo",
+      "Motivação e motivos determinantes",
+      "Anulação, revogação e convalidação",
+      "Decadência administrativa e segurança jurídica",
+    ],
+    title: "Atos administrativos",
+  },
+  {
+    lessons: [
+      "Direitos dos interessados no processo administrativo",
+      "Delegação e avocação de competência",
+      "Impedimento e suspeição",
+      "Instrução e decisão administrativa",
+      "Recursos e revisão administrativa",
+    ],
+    title: "Processo administrativo federal",
+  },
+  {
+    lessons: [
+      "Conflito de interesses na função pública",
+      "Conflito de interesses durante o exercício do cargo",
+      "Conflito de interesses após o exercício do cargo",
+      "Consulta e autorização para atividade privada",
+      "Impedimento no processo administrativo federal",
+      "Impedimento e suspeição",
+      "Comunicação de impedimento e arguição de suspeição",
+      "Conflito de interesses e parcialidade em casos concretos",
+    ],
+    title: "Conflito de interesses, impedimento e suspeição",
+  },
+  {
+    lessons: [
+      "Vínculos dos agentes públicos",
+      "Provimento e vacância de cargos",
+      "Estágio probatório e estabilidade",
+      "Acumulação de cargos e teto remuneratório",
+      "Deveres e proibições do servidor",
+    ],
+    title: "Agentes públicos e regime funcional",
+  },
+  {
+    lessons: [
+      "Vencimento, remuneração e subsídio",
+      "Vantagens pecuniárias",
+      "Férias do servidor público",
+      "Licenças por saúde e doença em família",
+      "Licenças para capacitação, política e interesses particulares",
+      "Afastamentos para estudo, missão e mandato",
+      "Remoção e redistribuição",
+      "Tempo de serviço e efetivo exercício",
+      "Direito de petição do servidor",
+      "Esferas de responsabilidade do servidor",
+    ],
+    title: "Direitos e afastamentos dos servidores federais",
+  },
+  {
+    lessons: [
+      "Interesse público e probidade",
+      "Imparcialidade e conflito de interesses",
+      "Deveres de conduta ética na CGU",
+      "Presentes e vantagens",
+      "Hospitalidades",
+      "Responsabilidade ética e outras responsabilidades",
+    ],
+    title: "Ética pública e conduta profissional na CGU",
+  },
+  {
+    lessons: [
+      "Assédio moral no ambiente de trabalho",
+      "Conflito, cobrança e conduta abusiva",
+      "Assédio sexual no ambiente de trabalho",
+      "Discriminação direta e indireta",
+      "Acolhimento de pessoas afetadas",
+      "Apuração e responsabilização em casos de assédio",
+      "Prevenção do assédio e de retaliações",
+    ],
+    title: "Assédio, discriminação e acolhimento",
+  },
+  {
+    lessons: [
+      "Sindicância e processo administrativo disciplinar",
+      "Garantias do processo disciplinar",
+      "Infrações e penalidades disciplinares",
+      "Prescrição disciplinar e independência das instâncias",
+    ],
+    title: "Responsabilização disciplinar",
+  },
+  {
+    lessons: [
+      "Dever de apuração disciplinar",
+      "Investigação preliminar e sindicância",
+      "Cabimento da sindicância e do processo disciplinar",
+      "Comissão de processo disciplinar",
+      "Fases e prazos do processo disciplinar",
+      "Instrução e prova disciplinar",
+      "Indiciação, citação e defesa",
+      "Revelia e defesa técnica",
+      "Relatório e julgamento disciplinar",
+      "Penalidades e dosimetria disciplinar",
+      "Prescrição da ação disciplinar",
+      "Revisão do processo disciplinar",
+    ],
+    title: "Apuração e processo disciplinar federal",
+  },
+];
+
 export const TEST_CASES: TeachingChaptersTestCase[] = [
   {
     expected: {
@@ -1716,6 +1865,39 @@ export const TEST_CASES: TeachingChaptersTestCase[] = [
           "search",
           "Make pages show up well in search results",
           "Give each page a title, a description and a preview image for search and sharing.",
+        ),
+      ],
+    },
+  },
+  {
+    expected: {
+      "state-discipline": { chapters: [null] },
+      "state-leave": { chapters: [null] },
+      "state-posts": { chapters: [null] },
+    },
+    id: "pt-state-statute-on-a-federal-band",
+    origin: "production",
+    userInput: {
+      chapters: ADMINISTRATIVE_LAW_INTERMEDIATE,
+      courseTitle: "Direito Administrativo",
+      exam: true,
+      language: "pt",
+      level: "intermediate",
+      skills: [
+        skill(
+          "state-discipline",
+          "Aplicar o processo disciplinar do estatuto paulista",
+          "Aplicar as regras de apuração e processo disciplinar previstas nos artigos 239 a 323 da Lei paulista nº 10.261/1968.",
+        ),
+        skill(
+          "state-leave",
+          "Aplicar os artigos 171 a 175 do estatuto paulista",
+          "Aplicar as disposições dos artigos 171 a 175 da Lei paulista nº 10.261/1968.",
+        ),
+        skill(
+          "state-posts",
+          "Distinguir situações funcionais no estatuto paulista",
+          "Distinguir as demais situações funcionais disciplinadas nos artigos 1º a 86 da Lei paulista nº 10.261/1968.",
         ),
       ],
     },

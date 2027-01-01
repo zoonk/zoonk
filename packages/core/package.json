@@ -1082,6 +1082,7 @@
     "./page-requests/_utils/named-language": "./src/page-requests/_utils/named-language.ts",
     "./page-requests/_utils/page-course": "./src/page-requests/_utils/page-course.ts",
     "./page-requests/exam-page-row": "./src/page-requests/exam-page-row.ts",
+    "./page-requests/exam-topics-to-order": "./src/page-requests/exam-topics-to-order.ts",
     "./page-requests/exams-without-page": "./src/page-requests/exams-without-page.ts",
     "./page-requests/lost-page-run": "./src/page-requests/lost-page-run.ts",
     "./page-requests/page-openings": "./src/page-requests/page-openings.ts",

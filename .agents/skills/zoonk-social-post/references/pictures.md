@@ -8,7 +8,7 @@ Every post is a tiny lesson. Someone scrolling gives it a second, so it shows on
 2. **One real piece of the app doing it,** cropped to the part that matters and large: a keyboard, a chart with its answers, two chat bubbles. Its words stay above 28 px on the 1080 px picture, about 10 px in a feed. A second piece only answers the first, such as the options under a chart.
 3. **One character, reacting to that piece:** Zu puzzled at two waves that cancel out, asleep on a day off, the Trickster behind a shield. A pose that would fit any post is the wrong pose, and a set where Zu always sits in the same corner becomes wallpaper.
 4. **The ground says the topic:** blue for goals and exams, light for lessons and writing, mint for conversations and help, purple for play, peach for diagrams and mistakes. Neighbors in a carousel or a profile grid differ.
-5. **Say it needs Plus** when the free plan lacks what the picture shows (`plus: true`), in the store's own words.
+5. **No plan, price, account or count in the picture,** since [posts only say what lasts](voice.md#the-rules). Leave `plus: true` off a new scene; it's the store's note, not a post's.
 6. **Loose tools fill the edges** only on the post that shows a goal becoming a plan. In the carousel each one crosses the gap between two slides, which asks for the swipe.
 
 **The clip** is silent and tells the product in one breath: a goal typed, a lesson from that goal answered, the plan that follows, zoonk.com. The typing and the answers are the real screens, captured while they're used. Cards spring in and Zu hops: a post is a celebration, unlike the app's own quiet motion.

@@ -1,5 +1,9 @@
 import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
 import {
+  type CourseContentWrite,
+  collectCourseContentTags,
+} from "@zoonk/core/cache/revalidate-course-content";
+import {
   listSkillsToOrder,
   saveSkillLessonOrder,
 } from "@zoonk/core/library/curriculum/skill-lesson-order";
@@ -21,8 +25,10 @@ export async function orderSkillLessonsStep({
   skillId: string;
   wait: CallWait;
   workflowRunId: string;
-}): Promise<void> {
+}): Promise<CourseContentWrite<void>> {
   "use step";
 
-  await saveSkillLessonOrder({ ...input, serviceTier: chooseServiceTier({ wait }) });
+  return collectCourseContentTags(() =>
+    saveSkillLessonOrder({ ...input, serviceTier: chooseServiceTier({ wait }) }),
+  );
 }

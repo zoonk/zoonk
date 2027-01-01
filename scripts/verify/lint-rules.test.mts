@@ -147,11 +147,11 @@ const FIXTURES: Fixture[] = [
       'import { examStructureSchema } from "./blueprint-contract";',
       'import { examEditionSchema } from "./blueprint-edition-contract";',
       "await db.query.examBlueprints.findFirst({where: {id}});",
-      "await db.query.examBlueprints.findFirst({columns: {name: true, role: true}, where: {id}});",
+      "await db.query.examBlueprints.findFirst({columns: {edition: true, role: true}, where: {id}});",
       "await db.query.goals.findFirst({where: {id}, with: {examBlueprint: true}});",
       "await db.query.goals.findMany({with: {examBlueprint: {columns: {structure: true}}}});",
       "await db.query.plans.findFirst({with: {goal: {with: {examBlueprint: true}}}});",
-      "await db.select({name: tables.examBlueprints.name}).from(tables.examBlueprints);",
+      "await db.select({role: tables.examBlueprints.role}).from(tables.examBlueprints);",
       [
         'import { toLearnerBlueprint } from "./words/learner-exam";',
         "await db.query.examBlueprints.findFirst({where: {id}});",

@@ -7,6 +7,7 @@ import { prepareExamAhead } from "../goals/exam-graph";
 import { readRequestedExam } from "../research/read-requested-exam";
 import { lookUpSharedExamFacts } from "../research/shared-exam";
 import { wordExamReadings } from "../research/word-exam-readings";
+import { orderExamPageTopics } from "./exam-page-topics-workflow";
 import { getExamPageToken } from "./exam-page-workflow";
 import { type PageRunContext, writePageDetails } from "./page-details";
 import { findOrCreateExamPageStep, publishPageStep } from "./steps/page-request-steps";
@@ -58,6 +59,7 @@ export async function makeExamPage({
     ),
   ]);
 
+  await orderExamPageTopics(courseId);
   await publishPageStep(courseId);
 
   await scheduleFreshnessChecksStep(
