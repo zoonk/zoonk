@@ -22,7 +22,7 @@ import { useExtracted, useFormatter } from "next-intl";
 import { useState } from "react";
 import { useSettle } from "./queue-context";
 
-export type Joining = { email: string; group: string | null; id: string; name: string };
+type Joining = { email: string; group: string | null; id: string; name: string };
 
 type Props = { company: string; people: readonly Joining[] };
 
