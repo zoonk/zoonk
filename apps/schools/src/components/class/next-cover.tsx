@@ -77,10 +77,10 @@ function NextAction({
     );
   }
 
-  const hasPlan = hasLessons && meeting !== null && meeting.plans.length > 0;
+  const hasPlan = meeting !== null && meeting.plans.length > 0;
 
   if (!hasPlan && !coming?.lesson) {
-    return meeting && meeting.plans.length > 0 ? null : (
+    return (
       <EnterLink href={getClassPlanPath(classId, { subjectId })} size="lg">
         {t({ description: "[button] Plans a class.", message: "Plan it" })}
       </EnterLink>

@@ -25,8 +25,18 @@ async function readTopic(itemId: string): Promise<TaughtTopic> {
  * What giving a class something opens on, ready to give with a press: one thing, or one for each group that's
  * stuck. Empty in a class nothing can be said about yet.
  */
-export async function getGuesses({ classSubjectId }: { classSubjectId: string }): Promise<Guess[]> {
+export async function getGuesses({
+  classSubjectId,
+  personIds = [],
+}: {
+  classSubjectId: string;
+  personIds?: readonly string[];
+}): Promise<Guess[]> {
   "use cache: private";
+
+  if (personIds.length > 0) {
+    return [];
+  }
 
   const [aged, menu, learning] = await Promise.all([
     readAgedRoom({ classSubjectId }),

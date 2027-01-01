@@ -13,6 +13,7 @@ import { inClassOn, readInClassNow } from "../attendance/expected-students";
 import { roomSchema, roomThingSchema } from "../classes/class-shape";
 import { nameCourse } from "../classes/name-courses";
 import { listMeetings } from "../day/class-meets";
+import { isClassOver } from "../day/school-time";
 import { nameClassmates } from "../day/shown-name";
 import { localizedSchema } from "../places/place-schema";
 import { hasLessons } from "../plans/school-plan";
@@ -157,6 +158,10 @@ async function readPlanClass({
               ?.itemIds[0] ?? null,
           slot: index + 1,
         })),
+      )
+      .filter(
+        ({ day: date, ends }) =>
+          on !== null || !isClassOver({ day: date, ends, now, timeZone: school.timeZone }),
       )
       .slice(0, MOST_TIMES),
     today,

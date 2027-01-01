@@ -238,7 +238,8 @@ async function WorkPart({ read: { person } }: PartProps) {
   }
 
   const schoolClass = classId ? await getClass({ classId }) : null;
-  const mayGive = schoolClass?.status === "ready" && schoolClass.data.may.giveWork;
+  const mayGive =
+    schoolClass?.status === "ready" && schoolClass.data.hasLessons && schoolClass.data.may.giveWork;
 
   return (
     <CoverShelf>

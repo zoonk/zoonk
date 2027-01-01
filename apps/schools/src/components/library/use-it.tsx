@@ -2,7 +2,6 @@
 
 import { planItemAction } from "@/lib/plan-actions";
 import { getPlanPath } from "@/lib/school-paths";
-import { useChange } from "@/lib/use-change";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import { useTodayInZone } from "@zoonk/learn/_utils/iso-date";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
@@ -12,7 +11,7 @@ import { ClassCircle } from "../look/class-circle";
 import { Door, Doors } from "../look/doors";
 import { useTimeName } from "../plan/pick-time";
 import { PlanSheet } from "../plan/plan-sheet";
-import { usePlanReasons } from "../plan/use-plan-reasons";
+import { usePlanChange } from "../plan/use-plan-reasons";
 
 /** A class that can have a topic, with the plan it has already or its next empty time. */
 export type ClassToUse = {
@@ -22,7 +21,7 @@ export type ClassToUse = {
   gradeKey: string | null;
   plannedDay: string | null;
   plannedId: string | null;
-  time: { day: string; starts: string | null } | null;
+  time: { day: string; slot: number; starts: string | null } | null;
 };
 
 /**
@@ -48,14 +47,16 @@ export function UseIt({
   const t = useExtracted();
   const router = useRouter();
   const nameTime = useTimeName(useTodayInZone(timeZone));
-  const { change, pending } = useChange(usePlanReasons());
+  const { change, pending } = usePlanChange();
   const [isAsking, setIsAsking] = useState(false);
   const [first, ...others] = classes;
 
-  const plan = ({ classSubjectId, gradeKey }: ClassToUse) =>
-    change(() => planItemAction({ ...asked, classSubjectId, gradeKey, itemId }), {
+  const plan = ({ classSubjectId, gradeKey, time }: ClassToUse) => {
+    const at = !asked.day && others.length > 0 && time ? { day: time.day, slot: time.slot } : asked;
+    change(() => planItemAction({ ...at, classSubjectId, gradeKey, itemId }), {
       onDone: ({ sessionId }) => router.push(getPlanPath(sessionId)),
     });
+  };
 
   if (first.plannedId && others.length === 0) {
     return (

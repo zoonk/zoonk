@@ -1,4 +1,4 @@
-import { parseIsoDay } from "@zoonk/utils/calendar-day";
+import { getIsoDay, parseIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { getTimeZoneOffsetMs } from "@zoonk/utils/time-zone";
 import { toMinutes } from "./clock-time";
@@ -25,4 +25,21 @@ export function toInstant({
   return after && found <= after
     ? new Date(wall - getTimeZoneOffsetMs({ date: after, timeZone }))
     : found;
+}
+
+/** A class nobody gave a time is over with its day. */
+export function isClassOver({
+  day,
+  ends,
+  now,
+  timeZone,
+}: {
+  day: string;
+  ends: string | null;
+  now: Date;
+  timeZone: string;
+}): boolean {
+  return ends === null
+    ? day < getIsoDay({ now, timeZone })
+    : toInstant({ day, time: ends, timeZone }) <= now;
 }
