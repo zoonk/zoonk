@@ -59385,10 +59385,10 @@
                           "minLength": 1,
                           "description": "Aim for 40 characters or fewer."
                         },
-                        "description": "Where it is, from the outside in: “Settings”, then “Billing”"
+                        "description": "Where it is, from the outside in: “Settings”, then “Billing”. An option ends with its setting's name"
                       },
                       "value": {
-                        "description": "What someone chooses for that setting, or types in that field",
+                        "description": "What someone types in that field. Only for `type`",
                         "type": "string",
                         "minLength": 1
                       }
