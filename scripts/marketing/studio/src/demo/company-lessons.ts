@@ -3,6 +3,7 @@
 import {
   type Compare,
   type PictureArea,
+  type ProductPlace,
 } from "@zoonk/core/library/steps/contract/product-screen-schemas";
 import { useExtracted } from "next-intl";
 import { BOOKING_RINGS, useBookingScreens } from "./booking-screens";
@@ -14,6 +15,7 @@ type Shown = { alt: string; frame?: PictureArea; picture: ProductPictureFile };
 export type LessonScreen =
   | (Shown & { action?: string; kind: "picture"; ring?: PictureArea; text: string })
   | { compare: Compare; kind: "compare"; text: string }
+  | { kind: "place"; place: ProductPlace; text: string }
   | (Shown & {
       /** The first is right. */
       kind: "guess";
@@ -69,6 +71,53 @@ export function useRemindersLesson(): CompanyLessonStory {
       },
     ],
     title,
+  };
+}
+
+/** From a help page without a picture, so each step is drawn from its names. */
+export function useDepositLesson(): CompanyLessonStory {
+  const t = useExtracted("brandDemo");
+
+  const payments = t({
+    description: "A page of a made-up booking app's settings.",
+    message: "Payments",
+  });
+
+  const deposit = t({
+    description: "A setting of a made-up booking app: part of the price is paid while booking.",
+    message: "Take a deposit",
+  });
+
+  const place = { label: deposit, path: [t("Settings"), payments] };
+
+  return {
+    screens: [
+      {
+        kind: "place",
+        place: { ...place, kind: "see" },
+        text: t("What you’ll have: people who book and **show up**."),
+      },
+      {
+        kind: "place",
+        place: { ...place, kind: "turnOn" },
+        text: t({
+          description:
+            "A step of a made-up booking app's lesson. The name in bold is the setting “Take a deposit”.",
+          message: "Turn on **Take a deposit**. People who pay a little show up.",
+        }),
+      },
+      {
+        kind: "place",
+        place: { ...place, kind: "choose", value: "20%" },
+        text: t("Start with **20%**. You can change it for one person."),
+      },
+      {
+        kind: "place",
+        place: { ...place, kind: "press" },
+        text: t("Send your link again. New bookings ask for it."),
+      },
+    ],
+    title: t("Ask for a deposit"),
   };
 }
 

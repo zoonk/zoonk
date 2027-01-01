@@ -7,7 +7,7 @@ import {
   OwnSiteIdea,
   WhyIdea,
 } from "@/components/home-lesson-ideas";
-import { AIIdea, FilmIdea, PicturesIdea } from "@/components/home-making-ideas";
+import { AIIdea, DocsIdea, FilmIdea, PicturesIdea } from "@/components/home-making-ideas";
 import { HeroPieces } from "@/components/home-pieces";
 import { Prices } from "@/components/prices";
 import { HOW_ID, WEBSITE_ID } from "@/components/section-ids";
@@ -36,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: t({
       description: "The companies' site in search results: what it is and what a company gets.",
       message:
-        "Turn your own pictures into short lessons that show what your product does and how to use it. People open them with no account. See your page before you pay.",
+        "Turn your pictures, help pages and docs into short lessons and courses that show what your product does and how to use it. People open them with no account. See your page before you pay.",
     }),
     href: "/",
     title: {
@@ -58,9 +58,9 @@ export default async function HomePage() {
         clip
         lead={t({
           description:
-            "Under “Show your product working.” The lessons are on the company's own page and made of its photos and screenshots.",
+            "Under “Show your product working.” The lessons are on the company's own page and made of its photos, screenshots and help pages.",
           message:
-            "Short lessons made of your own pictures. People see why it’s worth it and how to use it.",
+            "Short lessons made from your own pictures and help pages. People see why it’s worth it and how to use it.",
         })}
         scene={<HeroPieces />}
         title={t.rich({
@@ -77,6 +77,7 @@ export default async function HomePage() {
         <WhyIdea />
         <HowToIdea />
         <CourseIdea />
+        <DocsIdea />
         <PicturesIdea />
         <AIIdea />
         <FilmIdea />
