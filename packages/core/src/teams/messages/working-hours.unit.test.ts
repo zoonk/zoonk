@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { getWorkingMoment, getWorkingMomentBefore, pickWorkingHours } from "./working-hours";
+import {
+  getWorkingMoment,
+  getWorkingMomentBefore,
+  pickWorkingHours,
+  workingHoursSchema,
+} from "./working-hours";
 
 const office = pickWorkingHours([null]);
 const timeZone = "America/New_York";
@@ -8,7 +13,19 @@ function moment(after: string, hours = office) {
   return getWorkingMoment({ after: new Date(after), hours, timeZone }).toISOString();
 }
 
+function isOneOfHours(from: string, to: string): boolean {
+  return workingHoursSchema.safeParse({ days: [1], from, to }).success;
+}
+
 describe("when a message may leave", () => {
+  it("is never in less than an hour, which could pass between two runs", () => {
+    expect([
+      isOneOfHours("09:06", "09:19"),
+      isOneOfHours("09:00", "10:00"),
+      isOneOfHours("10:00", "09:00"),
+    ]).toStrictEqual([false, true, false]);
+  });
+
   it("leaves at once inside working hours, and waits for the next working morning otherwise", () => {
     expect(moment("2026-12-23T15:30:00Z")).toBe("2026-12-23T15:30:00.000Z");
     expect(moment("2026-12-23T10:00:00Z")).toBe("2026-12-23T14:00:00.000Z");

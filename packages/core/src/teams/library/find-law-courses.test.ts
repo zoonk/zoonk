@@ -64,8 +64,9 @@ describe("a course on a law, for whoever types what they need in their own words
       searchCompany({ company: world.address, search: "higiene" }),
     );
 
-    expect(everything?.required).toStrictEqual([
-      { cardId: FOOD, id: null, picture: null, taught: "here", title: TITLE },
+    // Its picture is the library's, which any other test may have drawn by now.
+    expect(everything?.required).toMatchObject([
+      { cardId: FOOD, id: null, taught: "here", title: TITLE },
     ]);
 
     expect(sortTeamNeed).not.toHaveBeenCalled();

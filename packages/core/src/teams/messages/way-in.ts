@@ -1,6 +1,6 @@
 import { type TeamsMessage, type TeamsPerson, desc, sameAs, tables } from "@zoonk/db";
 import "server-only";
-import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
+import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { matching } from "../access/matching";
 import { type SystemDb } from "../access/system-db";
 import { digestToken, newToken } from "../joining/tokens";
@@ -66,6 +66,7 @@ export async function findNewerInvitation(
     columns: { id: true },
     where: {
       OR: [
+        { claimedAt: { gte: message.createdAt } },
         { sentAt: { gte: message.createdAt } },
         { createdAt: { gt: message.createdAt }, notBefore: { lte: now }, sentAt: { isNull: true } },
       ],
@@ -83,12 +84,13 @@ export type Turn =
   | { status: "send" }
   /** Their invitation says it, or the message that they're in leads to it. */
   | { status: "drop" }
-  /** Somebody's own words, which nothing else says. */
+  /** Somebody's own words, which nothing else says, or what may be left to say after it. */
   | { notBefore: Date; status: "wait" };
 
 /**
  * Until somebody is in, one message brings them: the invitation, or that the company opened to them. It says what they
- * were given, so nothing else is sent about it, before or beside it.
+ * were given, so nothing else is sent about it, before or beside it. What they're told they have waits for it, and is
+ * then whatever it didn't say.
  */
 export async function findTurnBeforeIn(
   db: SystemDb,
@@ -110,22 +112,22 @@ export async function findTurnBeforeIn(
   ]);
 
   const invitedAt = invitation?.sentAt;
-  const isNews = invitedAt && (message.words !== null || invitedAt < message.createdAt);
+  const saysWhatIsLeft = message.words !== null || message.kind === "given";
+  const isNews = invitedAt && (saysWhatIsLeft || invitedAt < message.createdAt);
 
   if (userId ? stay : isNews) {
     return { status: "send" };
   }
 
-  if (!message.words) {
+  if (!saysWhatIsLeft) {
     return { status: "drop" };
   }
 
   const comesAt = invitedAt ? null : invitation?.notBefore;
+  const later = now.getTime() + (invitation ? MS_PER_HOUR : MS_PER_DAY);
 
   return {
-    notBefore: new Date(
-      comesAt && comesAt > now ? comesAt.getTime() + MS_PER_MINUTE : now.getTime() + MS_PER_DAY,
-    ),
+    notBefore: new Date(comesAt && comesAt > now ? comesAt.getTime() + MS_PER_MINUTE : later),
     status: "wait",
   };
 }

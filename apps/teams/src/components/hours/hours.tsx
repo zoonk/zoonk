@@ -1,7 +1,7 @@
 "use client";
 
 import { useChange } from "@/components/use-change";
-import { type WorkingHours } from "@zoonk/core/teams/messages/working-hours";
+import { type WorkingHours, workingHoursSchema } from "@zoonk/core/teams/messages/working-hours";
 import { ChoiceChip, ChoiceChips } from "@zoonk/learn/_components/choice-chips";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
@@ -69,7 +69,7 @@ function HoursRow({
   const setTime = (part: "from" | "to", time: string) => {
     const next = { ...hours, [part]: time };
 
-    if (time && next.from < next.to) {
+    if (workingHoursSchema.safeParse(next).success) {
       save(next);
     }
   };

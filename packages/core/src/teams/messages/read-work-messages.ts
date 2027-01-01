@@ -81,7 +81,7 @@ export async function findCoursePath(
 /** `about` is the day. What they finished since isn't on it. */
 export async function readDueSoon({
   db,
-  message: { about },
+  message: { about, createdAt },
   now,
   person,
   tx,
@@ -96,6 +96,8 @@ export async function readDueSoon({
       doneOn: { isNull: true },
       dueOn: { eq: dueOn },
       personId: person.id,
+      // What they only heard of since has its day in that message.
+      toldAt: { lte: createdAt },
       ...notExcusedOn(today),
     },
     with: { assignment: true, situation: true, training: true },

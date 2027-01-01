@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import { eq, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { ask, get } from "../_test-utils/ask-teams";
+import { sendMessage } from "../_test-utils/send-message";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
-import { takeMessage } from "../messages/send-messages";
 import { seeNote } from "../notes/answer-notes";
 import { readHistory } from "../settings/history";
 import { askKeepers } from "../today/company-day";
@@ -144,7 +144,7 @@ describe("a course that's half a year old", () => {
       { about: trainingId, personId: people.writer.id },
     ]);
 
-    const take = () => takeMessage({ id: messages[0]?.id ?? "", now: AT_TEN });
+    const take = () => sendMessage({ id: messages[0]?.id ?? "", now: AT_TEN });
 
     await expect(take()).resolves.toMatchObject({
       facts: { path: `/courses/${trainingId}`, title: "Refunds after 30 days" },

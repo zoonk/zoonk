@@ -1345,7 +1345,7 @@ msgstr "{title} ainda está em dia?"
 #: src/lib/teams/month-words.ts
 msgctxt "P-Btx_"
 msgid "It starts on {day}. Each day shows only what’s for that day."
-msgstr "Começa em {day}. Cada dia mostra só o que é para aquele dia."
+msgstr "O primeiro dia é {day}. Cada dia mostra só o que é para aquele dia."
 
 #. Email subject. {company} is a company's name.
 #: src/lib/teams/month-words.ts

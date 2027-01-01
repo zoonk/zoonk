@@ -10,11 +10,11 @@ import { makeBrazilianClass } from "../_test-utils/brazilian-class";
 import { sheetOf } from "../_test-utils/files-of";
 import { giveEveryone } from "../_test-utils/give-everyone";
 import { moveOurVersion, writeOurTrainings } from "../_test-utils/our-trainings";
+import { sendMessage } from "../_test-utils/send-message";
 import { takeOurs } from "../_test-utils/take-ours";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { changeCompanySettings } from "../company/change-company";
 import { give } from "../giving/give";
-import { takeMessage } from "../messages/send-messages";
 import { changeGroupPeople } from "../people/change-group-people";
 import { listPeople } from "../people/list-people";
 import { sayAway } from "../people/say-away";
@@ -673,7 +673,7 @@ describe("somebody who's away", () => {
       Promise.all(
         reminders
           .filter(({ personId }) => personId === people.nina.id)
-          .map(({ id }) => takeMessage({ id, now })),
+          .map(({ id }) => sendMessage({ id, now })),
       ),
     ).resolves.not.toContainEqual(expect.anything());
 

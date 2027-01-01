@@ -7,7 +7,7 @@ export async function writeFirstMonth({
   facts: { by, startsOn },
   locale,
 }: Pick<Written<"given">, "company" | "locale"> & {
-  facts: Extract<TeamsMessageFacts["given"], { kind: "month" }>["month"];
+  facts: NonNullable<TeamsMessageFacts["given"]["month"]>;
 }): Promise<MessageWords> {
   const t = await getExtracted({ locale });
 

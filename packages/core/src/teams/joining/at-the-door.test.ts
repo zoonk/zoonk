@@ -2,11 +2,12 @@ import { db, eq, tables } from "@zoonk/db";
 import { MS_PER_HOUR, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { actWhileHeld } from "../_test-utils/act-while";
+import { sendMessage } from "../_test-utils/send-message";
 import { provenUser, signedInAs } from "../_test-utils/sign-in";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { changeTeams } from "../access/run-teams-capability";
 import { getMyCompanies } from "../company/my-companies";
-import { listDueMessages, takeMessage } from "../messages/send-messages";
+import { listDueMessages } from "../messages/send-messages";
 import { joinWithLink } from "./ask-to-join";
 import { makeJoinLink } from "./join-links";
 
@@ -39,7 +40,7 @@ async function openDoor() {
 async function send({ organizationId }: TeamsWorld) {
   const now = new Date();
   const due = await listDueMessages(now, organizationId);
-  const taken = await Promise.all(due.map((id) => takeMessage({ id, now })));
+  const taken = await Promise.all(due.map((id) => sendMessage({ id, now })));
 
   return taken.flatMap((message) =>
     message?.kind === "asked" && message.personName === "Victor Hale" ? [message.facts.names] : [],

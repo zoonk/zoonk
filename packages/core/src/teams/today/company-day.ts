@@ -83,12 +83,12 @@ export async function bringBackWhoIsDue({ now, organizationId }: OneCompany): Pr
 
 /**
  * Giving to many people can stop halfway, so what was given or changed lately is looked at again too. A law's course of
- * ours can come any day, so whether everybody has it is looked at every day.
+ * ours can come any day, so whether everybody has it is looked at every day. So is whether they were told.
  */
 export async function listRenewalLots({ now, organizationId }: OneCompany): Promise<string[][]> {
   const client = systemDb(db, organizationId);
 
-  const [lately, again, ends, isLate, people] = await Promise.all([
+  const [lately, again, ends, untold, isLate, people] = await Promise.all([
     client.$count(
       tables.teamsAssignments,
       matching.teamsAssignments({
@@ -109,6 +109,10 @@ export async function listRenewalLots({ now, organizationId }: OneCompany): Prom
         OR: [{ cardId: { isNotNull: true } }, { validUntil: { isNotNull: true } }],
       }),
     ),
+    client.$count(
+      tables.teamsWorks,
+      matching.teamsWorks({ doneOn: { isNull: true }, toldAt: { isNull: true } }),
+    ),
     hasLateLanguage(client, now),
     client.query.teamsPeople.findMany({
       columns: { id: true },
@@ -117,7 +121,7 @@ export async function listRenewalLots({ now, organizationId }: OneCompany): Prom
     }),
   ]);
 
-  if (lately + again + ends === 0 && !isLate) {
+  if (lately + again + ends + untold === 0 && !isLate) {
     return [];
   }
 
@@ -193,7 +197,7 @@ export async function oweReminders({ now, organizationId }: OneCompany): Promise
   const { timeZone, today } = await readToday(systemDb(db, organizationId), now);
 
   const works = await client.query.teamsWorks.findMany({
-    columns: { dueOn: true, id: true, kind: true, trainingId: true },
+    columns: { dueOn: true, id: true, kind: true, toldAt: true, trainingId: true },
     where: {
       AND: [IN_NO_MONTH],
       createdAt: { lt: new Date(now.getTime() - MS_PER_DAY) },
@@ -205,11 +209,11 @@ export async function oweReminders({ now, organizationId }: OneCompany): Promise
     with: { person: { columns: { id: true, timeZone: true } } },
   });
 
-  const due = works.flatMap(({ dueOn, id, kind, person, trainingId }) => {
+  const due = works.flatMap(({ dueOn, id, kind, person, toldAt, trainingId }) => {
     const theirDay = getDateInTimeZone({ date: now, timeZone: person.timeZone ?? timeZone });
 
     return dueOn && REMIND_DAYS.has(daysBetween(theirDay, dueOn))
-      ? [{ dueOn, id, kind, personId: person.id, trainingId }]
+      ? [{ dueOn, id, isTold: toldAt !== null, kind, personId: person.id, trainingId }]
       : [];
   });
 
@@ -220,7 +224,9 @@ export async function oweReminders({ now, organizationId }: OneCompany): Promise
   });
 
   const needsOf = new Map(open.map((one) => [one.work.id, listWorkNeeds(one)]));
-  const theirs = due.filter(({ id }) => isTheirTurn(needsOf.get(id) ?? ["tick"]));
+
+  // The first they hear of something is its own message, which says its day.
+  const theirs = due.filter(({ id, isTold }) => isTold && isTheirTurn(needsOf.get(id) ?? ["tick"]));
 
   await db.transaction((tx) =>
     Promise.all(
