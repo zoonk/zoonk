@@ -1,27 +1,7 @@
 import { type SkillLevel } from "@zoonk/core/schools/skills/skill-level";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
-import { useExtracted } from "next-intl";
-
-/** What each level is called, for a screen reader and wherever it has no mark beside it. */
-function useLevelNames(): Record<SkillLevel, string> {
-  const t = useExtracted();
-
-  return {
-    gettingThere: t({
-      description: "[skill-level] A student got about half of the last questions on a skill right.",
-      message: "Getting there",
-    }),
-    knows: t({
-      description: "[skill-level] A student got most of the last questions on a skill right.",
-      message: "Knows it",
-    }),
-    needsHand: t({
-      description: "[skill-level] A student got most of the last questions on a skill wrong.",
-      message: "Needs a hand",
-    }),
-  };
-}
+import { useLevelNames } from "./use-level-names";
 
 /** Where a student is with a skill: an empty amber ring, a half full one, or a check. */
 export function LevelMark({ className, level }: { className?: string; level: SkillLevel }) {

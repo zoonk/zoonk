@@ -116,8 +116,8 @@ async function Work({ params, searchParams }: Props) {
           >
             <ChartNoAxesColumnIcon aria-hidden="true" data-icon="inline-start" />
             {t({
-              description: "[noun] One page about what a class did in a term and what it knows.",
-              message: "Report",
+              description: "One page about what a class did in a term and what it knows.",
+              message: "Class report",
             })}
           </LearnLink>
         )

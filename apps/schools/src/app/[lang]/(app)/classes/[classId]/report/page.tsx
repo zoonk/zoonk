@@ -23,8 +23,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     title: t({
-      description: "[noun] One page about what a class did in a term and what it knows.",
-      message: "Report",
+      description: "One page about what a class did in a term and what it knows.",
+      message: "Class report",
     }),
   };
 }
@@ -58,8 +58,8 @@ async function Report({ params, searchParams }: Props) {
       }
       back={{ href: getClassPath(classId), label: className }}
       title={t({
-        description: "[noun] One page about what a class did in a term and what it knows.",
-        message: "Report",
+        description: "One page about what a class did in a term and what it knows.",
+        message: "Class report",
       })}
     >
       <ClassReportView classId={classId} report={report} termLabel={words?.term ?? ""} />

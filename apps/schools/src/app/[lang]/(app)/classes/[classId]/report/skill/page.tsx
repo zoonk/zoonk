@@ -25,8 +25,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     title: t({
-      description: "[noun] One page about what a class did in a term and what it knows.",
-      message: "Report",
+      description: "One page about what a class did in a term and what it knows.",
+      message: "Class report",
     }),
   };
 }
@@ -48,8 +48,8 @@ async function Skill({ params, searchParams }: Props) {
       back={{
         href: getClassReportPath(classId, asked),
         label: t({
-          description: "[noun] One page about what a class did in a term and what it knows.",
-          message: "Report",
+          description: "One page about what a class did in a term and what it knows.",
+          message: "Class report",
         }),
       }}
       className="gap-9"

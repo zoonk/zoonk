@@ -45,7 +45,8 @@ export function ExportAnswerButton({
       columns: [
         {
           heading: t({
-            description: "Over a column of names: of a class, a grade, a month.",
+            description: "[item-name] What a school, a class, a subject or a role is called.",
+            id: "itemName",
             message: "Name",
           }),
           kind: "text",

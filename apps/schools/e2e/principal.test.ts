@@ -141,7 +141,7 @@ test("a principal opens the school's results, from the picture to a class's repo
   await page.goBack();
   await page.getByRole("link", { name: /^6A/u }).click();
 
-  await expect(page.getByRole("heading", { level: 1, name: "Report" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Class report" })).toBeVisible();
   await expect(page.getByText("5 of 5").first()).toBeVisible();
 
   await page.getByRole("link", { name: new RegExp(skill.name, "u") }).click();

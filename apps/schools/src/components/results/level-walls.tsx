@@ -4,7 +4,7 @@ import { StudentWall } from "@/components/look/student-wall";
 import { getStudentPath } from "@/lib/school-paths";
 import { type getReportSkill } from "@zoonk/core/schools/results/get-results";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { useLevelNames } from "./level-bar";
+import { useLevelNames } from "../student/use-level-names";
 
 type Skill = NonNullable<
   Extract<Awaited<ReturnType<typeof getReportSkill>>, { status: "ready" }>["data"]

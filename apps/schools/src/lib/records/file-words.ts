@@ -101,7 +101,11 @@ export async function getColumnWords(locale: SupportedLocale): Promise<Record<Co
       description: "What a column of a file holds: several facts together, written as JSON.",
       message: "Details (JSON)",
     }),
-    text: t({ description: "What a column of a file holds.", message: "Text" }),
+    text: t({
+      description: "[column-type] What a column of a file holds: words.",
+      id: "columnText",
+      message: "Text",
+    }),
     yesNo: t({ description: "What a column of a file holds.", message: "Yes or no" }),
   };
 }

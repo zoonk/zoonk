@@ -201,9 +201,8 @@ export async function getLearningColumns(locale: SupportedLocale) {
     },
     change: {
       heading: t({
-        description: "[noun] Over a column: by how many points a share rose or fell.",
-        id: "shareChange",
-        message: "Change",
+        description: "Over a column: by how many points a share rose or fell.",
+        message: "Points up or down",
       }),
       kind: "number",
       meaning: t(
@@ -213,7 +212,8 @@ export async function getLearningColumns(locale: SupportedLocale) {
     },
     gettingThere: {
       heading: t({
-        description: "Of a student and a skill: half of their last answers were right.",
+        description:
+          "[skill-level] A student got about half of the last questions on a skill right.",
         message: "Getting there",
       }),
       kind: "number",
@@ -222,7 +222,7 @@ export async function getLearningColumns(locale: SupportedLocale) {
     },
     knows: {
       heading: t({
-        description: "Of a student and a skill: nearly all of their last answers were right.",
+        description: "[skill-level] A student got most of the last questions on a skill right.",
         message: "Knows it",
       }),
       kind: "number",
@@ -263,7 +263,7 @@ export async function getLearningColumns(locale: SupportedLocale) {
     },
     needsHand: {
       heading: t({
-        description: "Of a student and a skill: nearly all of their last answers were wrong.",
+        description: "[skill-level] A student got most of the last questions on a skill wrong.",
         message: "Needs a hand",
       }),
       kind: "number",
@@ -273,7 +273,7 @@ export async function getLearningColumns(locale: SupportedLocale) {
     right: {
       heading: t({
         description: "Over a column: how many questions a student got right.",
-        message: "Right answers",
+        message: "Answered right",
       }),
       kind: "number",
       meaning: t("How many of those the student got right."),
@@ -281,7 +281,8 @@ export async function getLearningColumns(locale: SupportedLocale) {
     },
     rightShare: {
       heading: t({
-        description: "Over a column: what part of their questions students got right.",
+        description:
+          "[accuracy-rate] Over a column: what part of their questions students got right.",
         message: "Right answers",
       }),
       kind: "percent",

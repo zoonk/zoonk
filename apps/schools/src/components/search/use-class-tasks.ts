@@ -211,8 +211,8 @@ export function useClassTasks({
       icon: ChartColumnIcon,
       id: "report",
       label: t({
-        description: "[noun] One page about what a class did in a term and what it knows.",
-        message: "Report",
+        description: "One page about what a class did in a term and what it knows.",
+        message: "Class report",
       }),
       toPath: ({ id }, { subjectId }) => getClassReportPath(id, { subjectId }),
       words: said.report,

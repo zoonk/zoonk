@@ -2,7 +2,7 @@
 
 import { type SkillLevel } from "@zoonk/core/schools/skills/skill-level";
 import { cn } from "@zoonk/ui/lib/utils";
-import { useExtracted } from "next-intl";
+import { useLevelNames } from "../student/use-level-names";
 
 const LEVELS = ["knows", "gettingThere", "needsHand"] as const satisfies readonly SkillLevel[];
 
@@ -11,26 +11,6 @@ const COLORS: Record<SkillLevel, string> = {
   knows: "bg-success text-foreground dark:text-background contrast-more:text-background",
   needsHand: "bg-kind-review text-foreground dark:text-background contrast-more:text-background",
 };
-
-/** What each level is called, for one student or for many. */
-export function useLevelNames(): Record<SkillLevel, string> {
-  const t = useExtracted();
-
-  return {
-    gettingThere: t({
-      description: "Of a student and a skill: half of their last answers were right.",
-      message: "Getting there",
-    }),
-    knows: t({
-      description: "Of a student and a skill: nearly all of their last answers were right.",
-      message: "Knows it",
-    }),
-    needsHand: t({
-      description: "Of a student and a skill: nearly all of their last answers were wrong.",
-      message: "Needs a hand",
-    }),
-  };
-}
 
 /** What the three colors are, said once over every bar. */
 export function LevelKey() {
