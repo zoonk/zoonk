@@ -53,6 +53,7 @@ A company trains its own people on any subject. This is the signed-in app, in `[
 
 ## How it works
 
+- **Whose records a page shows is in its path,** never in its query (`shown-proof.ts`): a company hands it to an inspector, and a choice that can't be read opens nothing instead of everybody's.
 - **What a company sees about a person is `@zoonk/core/teams/what-company-sees`,** and nothing else says it. A menu decides nothing: each capability checks again who is asking.
 - **A message about something people still have goes only to whoever's day it is** (`findWhoseDay`), so nobody is told a day that isn't theirs.
 - **A company's pages are `(app)/c/[company]`:** the address says which company, never a cookie. Its pages with the sidebar go in `(places)`, whose one layout draws the frame. A full-screen task goes beside `(places)`, in a layout that wraps `CompanyGate`.
