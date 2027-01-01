@@ -17,7 +17,7 @@ export const CGU_2026_NOTICE = {
   url: "https://cdn.cebraspe.org.br/concursos/CGU_26_AFFC/arquivos/FDEEFB41D8ACD48AB369A9915EA1A48C67389EC91427E98F6F264E19B1F63FB9.pdf",
 };
 
-const UPSC_CSE_2026_NOTICE = {
+export const UPSC_CSE_2026_NOTICE = {
   pin: {
     format: "pdf",
     sha256: "f68a7de905ff05c6ab76c6bc03ddd5ee2b835e5150f46c8760fd6eb4df82dce2",
@@ -205,7 +205,7 @@ const TRANSPORT_CANADA_DOCUMENTS = [
   },
 ];
 
-const EGE_PHYSICS_DOCUMENTS = [
+export const EGE_PHYSICS_DOCUMENTS = [
   {
     title: "Документы, определяющие структуру и содержание КИМ ЕГЭ 2027 года по физике",
     url: "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/fi_11_2027.zip",
