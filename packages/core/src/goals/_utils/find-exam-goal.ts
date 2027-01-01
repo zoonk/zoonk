@@ -1,5 +1,5 @@
 import { type Goal, type TransactionClient, desc, sameAs } from "@zoonk/db";
-import { type ExamChoice, isSamePick, readExamPicks } from "../../exams/choices/exam-choices";
+import { isSamePick, readExamPicks } from "../../exams/choices/exam-choices";
 import { type ExamEntry } from "../../library/exams/exam-entries";
 import { translateEntry } from "./course-exam";
 
@@ -8,25 +8,36 @@ type ExamGoal = Pick<Goal, "examBlueprintId" | "language"> & {
   plan: { settings: unknown } | null;
 };
 
-function hasPick({ goal, pick }: { goal: ExamGoal; pick: ExamChoice }): boolean {
-  return readExamPicks(goal.plan?.settings).examChoices.some((choice) => isSamePick(choice, pick));
-}
-
-/** The same job can be read in two languages, and a plan keeps its pick by the names in its own. */
-async function isOnEntry(
+/**
+ * Whether the goal is for the entry, for another one, or still asks which. The same job can be read
+ * in two languages, and a plan keeps its pick by the names in its own.
+ */
+async function readPlace(
   db: TransactionClient,
   { entry, examId, goal }: { entry: ExamEntry; examId: string; goal: ExamGoal },
-): Promise<boolean> {
-  if (goal.examBlueprint?.roleKey !== entry.reading.roleKey) {
-    return false;
+): Promise<"asking" | "here" | "other"> {
+  if (!goal.examBlueprint) {
+    return "asking";
   }
 
-  if (!entry.pick || hasPick({ goal, pick: entry.pick })) {
-    return true;
+  if (goal.examBlueprint.roleKey !== entry.reading.roleKey) {
+    return "other";
+  }
+
+  if (!entry.pick) {
+    return "here";
   }
 
   const named = await translateEntry({ entry, examId, language: goal.language }, db);
-  return Boolean(named?.pick && hasPick({ goal, pick: named.pick }));
+  const picks = [entry.pick, ...(named?.pick ? [named.pick] : [])];
+  const { examChoices } = readExamPicks(goal.plan?.settings);
+
+  if (examChoices.some((choice) => picks.some((pick) => isSamePick(choice, pick)))) {
+    return "here";
+  }
+
+  const isAnswered = examChoices.some(({ group }) => picks.some((pick) => pick.group === group));
+  return isAnswered ? "other" : "asking";
 }
 
 /**
@@ -55,14 +66,20 @@ export async function findExamGoal(
     with: { examBlueprint: { columns: { roleKey: true } }, plan: { columns: { settings: true } } },
   });
 
+  let asking: string | null = null;
+
   for (const goal of goals) {
     // oxlint-disable-next-line no-await-in-loop -- One transaction's connection runs one query at a time.
-    if (!entry || (await isOnEntry(db, { entry, examId, goal }))) {
+    const place = entry ? await readPlace(db, { entry, examId, goal }) : "here";
+
+    if (place === "here") {
       return goal.id;
+    }
+
+    if (place === "asking") {
+      asking ??= goal.id;
     }
   }
 
-  const found = goals.find((goal) => !goal.examBlueprintId);
-
-  return found?.id ?? null;
+  return asking;
 }

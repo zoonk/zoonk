@@ -13,7 +13,7 @@ import {
   getReaderScriptView,
 } from "../../../language/reading-script/_utils/reader-script";
 import { WITH_EXAM, toExamReading } from "../../../library/exams/exam-reading";
-import { loadGoalEntryName } from "../../../library/exams/goal-entry-name";
+import { loadGoalEntry } from "../../../library/exams/goal-entry";
 import { toLearnerBlueprint } from "../../../library/exams/words/learner-exam";
 import { toIsoDate } from "../../../plans/path/plan-date";
 import { isPlanRevealOwed } from "../../../view-models/onboarding/onboarding-steps";
@@ -92,9 +92,9 @@ export async function toSummaryGoals({
           ? await toLearnerBlueprint({ blueprint: toExamReading(row), language: goal.language })
           : null;
 
-        const [dateKind, examJob] = await Promise.all([
+        const [dateKind, entry] = await Promise.all([
           loadGoalDateKind(goal, blueprint),
-          blueprint && loadGoalEntryName({ goalId: goal.id, reading: blueprint }),
+          blueprint && loadGoalEntry({ goalId: goal.id, reading: blueprint }),
         ]);
 
         const targetDate = goal.targetDate ? toIsoDate(goal.targetDate) : null;
@@ -111,7 +111,8 @@ export async function toSummaryGoals({
           courseLevel: next?.nextLevel ?? null,
           daysLeft: getDaysLeft({ goal, now, targetDate }),
           displayName: goal.displayName,
-          examJob,
+          examJob: entry?.name ?? null,
+          examJobId: entry?.id ?? null,
           id: goal.id,
           isActive: goal.id === activeGoalId,
           isSettingUp: isPlanRevealOwed(goal),

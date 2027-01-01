@@ -238,7 +238,7 @@ export function CourseJobSwitch({
 }: {
   continueLink: ReactNode;
   courseId: string;
-  jobs: readonly { link: ReactNode; name: string }[];
+  jobs: readonly { id: string; link: ReactNode; name: string }[];
 }) {
   const t = useExtracted();
   const learner = useLearnerSummary();
@@ -249,7 +249,7 @@ export function CourseJobSwitch({
       : [];
 
   const isForNone =
-    goals.length > 0 && !jobs.some(({ name }) => goals.some((goal) => goal.examJob === name));
+    goals.length > 0 && !jobs.some(({ id }) => goals.some((goal) => goal.examJobId === id));
 
   return (
     <div
@@ -263,20 +263,20 @@ export function CourseJobSwitch({
     >
       {isForNone
         ? continueLink
-        : jobs.map(({ link, name }) => {
-            const goal = goals.find(({ examJob }) => examJob === name);
+        : jobs.map(({ id, link, name }) => {
+            const goal = goals.find(({ examJobId }) => examJobId === id);
 
             return goal ? (
               <CourseContinueLink
                 className="st-cstart-go st-job-go st-job-mine"
                 courseId={courseId}
                 job={{ goal, name }}
-                key={name}
+                key={id}
               >
                 <ChevronRightIcon aria-hidden="true" />
               </CourseContinueLink>
             ) : (
-              <Fragment key={name}>{link}</Fragment>
+              <Fragment key={id}>{link}</Fragment>
             );
           })}
     </div>

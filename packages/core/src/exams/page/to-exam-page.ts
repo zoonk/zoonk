@@ -144,7 +144,7 @@ function findNamedDay({
 
 /** What one of the exam's jobs, phases or papers asks, which can be an option of a notice read for all. */
 function readEntry({
-  entry: { name: entryName, pick, reading },
+  entry: { id, name: entryName, pick, reading },
   now,
 }: {
   entry: ExamEntry;
@@ -176,6 +176,7 @@ function readEntry({
   return {
     board: reading.board,
     ...findNamedDay({ edition, now, structure }),
+    id,
     name: entryName,
     noticeUrl: toPublicUrl(edition.noticeUrl),
     parts: pageParts,
@@ -221,7 +222,7 @@ function joinNames(names: readonly (string | null)[]): string | null {
 
 /** An exam that is one: its only part says the notice's whole count when it has none of its own. */
 function toWholePage({ job, jobs }: { job: ExamPageJob; jobs: ExamPageJob[] }): ExamPage {
-  const { name: _name, questions, ...page } = job;
+  const { id: _id, name: _name, questions, ...page } = job;
   const [part, ...others] = page.parts;
 
   return {

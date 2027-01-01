@@ -313,7 +313,7 @@ private func makeExamPage(_ payload: Components.Schemas.ExamPage) -> ExamPage {
     jobs: payload.jobs.map { job in
       ExamPage.Job(
         board: job.board, examDate: job.examDate, examDateExpected: job.examDateExpected,
-        name: job.name, noticeURL: job.noticeUrl.flatMap(URL.init(string:)),
+        id: job.id, name: job.name, noticeURL: job.noticeUrl.flatMap(URL.init(string:)),
         parts: job.parts.map(makeExamPagePart), questions: job.questions)
     },
     noticeURL: payload.noticeUrl.flatMap(URL.init(string:)),

@@ -50,6 +50,8 @@ export type LearnerSummaryGoal = GoalCountryFields &
     startCourseIds?: string[];
     /** Which of its exam page's `jobs` the goal is for, by name; null for any other goal. */
     examJob: string | null;
+    /** That job's `id`, the same in every language. */
+    examJobId: string | null;
     /** The chapter of the goal's next lesson in that course, so its page marks it; null until it's written. */
     courseChapterId: string | null;
     /** The level of the goal's next lesson in that course, so its page opens there; null with no course. */

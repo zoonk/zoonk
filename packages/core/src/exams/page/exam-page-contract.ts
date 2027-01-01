@@ -67,6 +67,11 @@ const noticeFields = {
 const examPageJobSchema = z
   .object({
     ...noticeFields,
+    id: z
+      .string()
+      .meta({
+        description: "The same in every language: a goal for this job has it as its `examJobId`",
+      }),
     name: z
       .string()
       .meta({ description: "As its notice names it. Starting it sends this as the start's `job`" }),

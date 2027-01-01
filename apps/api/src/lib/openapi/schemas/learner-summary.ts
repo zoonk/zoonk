@@ -80,6 +80,10 @@ const learnerSummaryGoalSchema = z
         description:
           "Which of its exam page's `jobs` the goal is for, by name, so the page offers to continue that one and to start another; null for any other goal",
       }),
+    examJobId: z
+      .string()
+      .nullable()
+      .meta({ description: "That job's `id` on the exam's page, the same in every language" }),
     id: uuidSchema(),
     isActive: z.boolean().meta({ description: "The goal the tabs show" }),
     isSettingUp: z

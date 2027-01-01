@@ -5,6 +5,8 @@ import { type LearnerExamBlueprint, readLearnerExamContent } from "./words/learn
 
 /** What an exam can be prepared for: one of its jobs, phases or papers. */
 export type ExamEntry = {
+  /** The same in every language, unlike its name. */
+  id: string;
   name: string;
   /** The pick that makes up the entry, in a notice read for everything it holds. */
   pick: ExamChoice | null;
@@ -29,7 +31,8 @@ export function listPickedEntries(reading: LearnerExamBlueprint): ExamEntry[] {
   const areShortNamesTold = shortNames.size === choice?.options.length;
 
   return choice
-    ? choice.options.map(({ name, shortName }) => ({
+    ? choice.options.map(({ name, shortName }, index) => ({
+        id: `${reading.id}:${index}`,
         name: (areShortNamesTold && shortName) || name,
         pick: { group: choice.name, subjects: [name] },
         reading,
@@ -55,13 +58,13 @@ export function listExamEntries({
 
   return readings.flatMap((reading): ExamEntry[] => {
     if (reading.role) {
-      return [{ name: reading.role, pick: null, reading }];
+      return [{ id: reading.roleKey, name: reading.role, pick: null, reading }];
     }
 
     const offered = listPickedEntries(reading);
 
     return offered.length > 0
       ? offered.filter((entry) => !isReadAlone(entry))
-      : [{ name, pick: null, reading }];
+      : [{ id: reading.roleKey, name, pick: null, reading }];
   });
 }

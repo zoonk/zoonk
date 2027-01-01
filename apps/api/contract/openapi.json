@@ -50655,6 +50655,10 @@
             },
             "description": "What's on the test, as the notice splits it"
           },
+          "id": {
+            "type": "string",
+            "description": "The same in every language: a goal for this job has it as its `examJobId`"
+          },
           "name": {
             "type": "string",
             "description": "As its notice names it. Starting it sends this as the start's `job`"
@@ -50674,6 +50678,7 @@
           "examDateExpected",
           "noticeUrl",
           "parts",
+          "id",
           "name",
           "questions"
         ],
@@ -81248,6 +81253,11 @@
             "description": "Which of its exam page's `jobs` the goal is for, by name, so the page offers to continue that one and to start another; null for any other goal",
             "type": "string"
           },
+          "examJobId": {
+            "nullable": true,
+            "description": "That job's `id` on the exam's page, the same in every language",
+            "type": "string"
+          },
           "id": {
             "type": "string",
             "format": "uuid",
@@ -81345,6 +81355,7 @@
           "displayName",
           "examDate",
           "examJob",
+          "examJobId",
           "id",
           "isActive",
           "isSettingUp",

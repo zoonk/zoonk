@@ -40,6 +40,8 @@ public struct ExamPage: Codable, Equatable, Sendable {
     public let board: String?
     public let examDate: String?
     public let examDateExpected: Bool
+    /// The same in every language: a goal for this job has it as its `examJobID`.
+    public let id: String
     /// As its notice names it, which starting it sends.
     public let name: String
     public let noticeURL: URL?
@@ -47,13 +49,12 @@ public struct ExamPage: Codable, Equatable, Sendable {
     /// How many questions its notice says it has in all.
     public let questions: Int?
 
-    public var id: String { name }
-
     public init(
-      board: String?, examDate: String?, examDateExpected: Bool, name: String, noticeURL: URL?,
-      parts: [Part], questions: Int?
+      board: String?, examDate: String?, examDateExpected: Bool, id: String, name: String,
+      noticeURL: URL?, parts: [Part], questions: Int?
     ) {
       self.board = board
+      self.id = id
       self.examDate = examDate
       self.examDateExpected = examDateExpected
       self.name = name

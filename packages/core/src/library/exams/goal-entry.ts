@@ -1,19 +1,19 @@
 import "server-only";
 import { isSamePick } from "../../exams/choices/exam-choices";
 import { loadExamPicks } from "../../exams/choices/load-exam-choices";
-import { listExamEntries } from "./exam-entries";
+import { type ExamEntry, listExamEntries } from "./exam-entries";
 import { type LearnerExamBlueprint } from "./words/learner-exam";
 
-/** Which of its exam's jobs, phases or papers a goal is for, as the exam's page names it; null for an exam that is one. */
-export async function loadGoalEntryName({
+/** Which of its exam's jobs, phases or papers a goal is for; null for an exam that is one, or while it's still asked. */
+export async function loadGoalEntry({
   goalId,
   reading,
 }: {
   goalId: string;
   reading: LearnerExamBlueprint;
-}): Promise<string | null> {
+}): Promise<Pick<ExamEntry, "id" | "name"> | null> {
   if (reading.role) {
-    return reading.role;
+    return { id: reading.roleKey, name: reading.role };
   }
 
   const entries = listExamEntries({ name: reading.name, readings: [reading] }).filter(
@@ -30,5 +30,5 @@ export async function loadGoalEntryName({
     examChoices.some((choice) => pick && isSamePick(choice, pick)),
   );
 
-  return taken?.name ?? null;
+  return taken ?? null;
 }

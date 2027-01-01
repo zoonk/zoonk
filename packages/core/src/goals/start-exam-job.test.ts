@@ -220,6 +220,18 @@ describe("starting one of an exam's jobs from its page", () => {
     });
 
     const { name, page, readings } = await selectionPage({ role: null, structure: jobs });
+    await signInLearner();
+
+    // Left before saying which job, then a job's own button: the same plan, never a second one.
+    const unsaid = await startCoursePath({ courseId: page.id, input: {} });
+
+    await expect(
+      startCoursePath({ courseId: page.id, input: { job: "Clerk" } }),
+    ).resolves.toMatchObject({
+      goal: { id: unsaid.status === "created" ? unsaid.goal.id : "" },
+      status: "existing",
+    });
+
     const goal = await start(page.id, "Psychologist");
 
     expect(goal).toMatchObject({

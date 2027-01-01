@@ -30,7 +30,7 @@ struct CatalogStartActions: View {
   }
 
   private func goal(for job: ExamPage.Job) -> LearnerGoal? {
-    goals.first { $0.examJob == job.name }
+    goals.first { $0.examJobID == job.id }
   }
 
   let tryLessonID: String?

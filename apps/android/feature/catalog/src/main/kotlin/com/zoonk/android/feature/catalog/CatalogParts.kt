@@ -249,7 +249,7 @@ internal fun StartActions(
     // Someone whose plan names none of these jobs has one that stands for them all.
     val jobs =
         exam?.jobStarts.orEmpty().let { starts ->
-            if (goals.isEmpty() || starts.any { job -> goals.any { it.examJob == job.name } }) starts else emptyList()
+            if (goals.isEmpty() || starts.any { job -> goals.any { it.examJobId == job.id } }) starts else emptyList()
         }
     val visitorNote = if (isVisitor(app)) stringResource(R.string.catalog_start_free) else null
     val saving by app.goalSwitch.saving.collectAsStateWithLifecycle()
@@ -305,9 +305,9 @@ internal fun StartActions(
 
         if (exam != null && jobs.isNotEmpty()) {
             JobStarts(exam, jobs, goals, Modifier.pageStart()) { job ->
-                val started = goals.find { it.examJob == job }
+                val started = goals.find { it.examJobId == job.id }
                 when {
-                    started == null -> navigator.open(AppRoute.CourseStart(courseId, job = job))
+                    started == null -> navigator.open(AppRoute.CourseStart(courseId, job = job.name))
                     !saving -> continuePlan(started)
                 }
             }
@@ -329,13 +329,13 @@ private fun JobStarts(
     jobs: List<ExamPageJob>,
     goals: List<LearnerSummaryGoal>,
     modifier: Modifier = Modifier,
-    onOpen: (String) -> Unit,
+    onOpen: (ExamPageJob) -> Unit,
 ) {
     Column(modifier.widthIn(max = COLUMN_WIDTH), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         jobs.forEach { job ->
-            val studied = goals.any { it.examJob == job.name }
+            val studied = goals.any { it.examJobId == job.id }
             OutlinedCard(
-                onClick = { onOpen(job.name) },
+                onClick = { onOpen(job) },
                 modifier = Modifier.fillMaxWidth(),
                 containerColor = if (studied) MaterialTheme.colorScheme.surfaceContainerHigh else cardColor,
             ) {

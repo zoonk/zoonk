@@ -65,5 +65,5 @@ export function findOnlyEntry({ entries, name, readings }: ExamWithEntries): Exa
   }
 
   const [only, ...options] = entries;
-  return only && options.length === 0 ? only : { name, pick: null, reading };
+  return only && options.length === 0 ? only : { id: reading.roleKey, name, pick: null, reading };
 }

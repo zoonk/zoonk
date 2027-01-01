@@ -70,6 +70,7 @@ export async function CourseStart({
           continueLink={continueLink}
           courseId={courseId}
           jobs={jobs.map((item) => ({
+            id: item.id,
             link: <JobLink courseId={courseId} job={item} />,
             name: item.name,
           }))}

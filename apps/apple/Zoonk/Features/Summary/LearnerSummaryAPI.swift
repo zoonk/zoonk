@@ -49,6 +49,7 @@ struct LearnerGoal: Equatable, Identifiable, Sendable {
   var startCourseIDs: [String]? = nil
   /// Which of its exam page's jobs, phases or papers it's for, by name.
   var examJob: String? = nil
+  var examJobID: String? = nil
 
   /// The level of the goal's next lesson in that course, where its page opens the outline.
   var courseLevel: CourseLevel? = nil
@@ -323,7 +324,7 @@ func makeLearnerSummary(_ summary: Components.Schemas.LearnerSummary) -> Learner
         courseChapterID: goal.courseChapterId,
         courseID: goal.courseId,
         startCourseIDs: goal.startCourseIds,
-        examJob: goal.examJob,
+        examJob: goal.examJob, examJobID: goal.examJobId,
         courseLevel: goal.courseLevel.flatMap { CourseLevel(rawValue: $0.rawValue) },
         id: goal.id,
         isSettingUp: goal.isSettingUp,
