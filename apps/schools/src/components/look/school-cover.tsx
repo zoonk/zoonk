@@ -111,7 +111,12 @@ export function SchoolCover({
           {fields && <div className="col-span-2 mt-4 flex w-full flex-wrap gap-2">{fields}</div>}
           {actions && <CoverActions className="col-span-2">{actions}</CoverActions>}
           {chip && (
-            <span className="col-start-2 row-start-1 mt-1 shrink-0 @min-[32rem]/cover:mt-5">
+            <span
+              className={cn(
+                "row-start-1 mt-1 shrink-0 @min-[32rem]/cover:mt-5",
+                line ? "col-start-2" : "col-span-2 justify-self-start",
+              )}
+            >
               {chip}
             </span>
           )}
