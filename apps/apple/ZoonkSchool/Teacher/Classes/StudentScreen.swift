@@ -285,7 +285,7 @@ private struct StudentPartScreen: View {
       switch page.part {
       case .days:
         StudentPartList(read: store.days[page.personID], title: page.part.title) {
-          DaysAtSchool(read: $0)
+          Missed(read: $0)
         }
       case .family:
         StudentPartList(
@@ -392,9 +392,9 @@ private struct NoWork: View {
               "A student hasn't answered anything yet, so nobody can say how they do."),
           ground: .unwritten
         ) {
-          if let seen, seen.may.giveWork {
+          if let seen, seen.may.giveWork, seen.hasLessons {
             WebPageButton(
-              words: Text(GiveWork.words(seen.hasLessons)),
+              words: Text(GiveWork.words(true)),
               page: seen.address("give", query: ["for": personID])
             )
             .buttonStyle(.mainAction)
@@ -419,7 +419,7 @@ private struct Knows: View {
 
     ForEach(learning.subjects, id: \.key) { subject in
       Section {
-        ForEach(subject.toLearn, id: \.id) { skill in
+        FirstRows(items: subject.toLearn, id: \.id) { skill in
           if let seen, seen.may.giveWork {
             Link(destination: seen.practice(skill.id, in: subject.key, for: personID)) {
               row(skill.name, isGiven: true)
@@ -467,6 +467,40 @@ private struct Knows: View {
       Text(
         "\(Text("Still learning:", tableName: "Teacher", comment: "Before the name of a skill a student doesn't know yet.")) \(Text(withSigns: skill))"
       ))
+  }
+}
+
+/// The days of this term they didn't come or came late, or that they came every day.
+private struct Missed: View {
+  let read: StudentDays
+
+  var body: some View {
+    if read.days.contains(where: { $0.state == .away || $0.state == .late }) {
+      DaysAtSchool(read: read)
+    } else {
+      let isTaken = read.days.contains { ![.ahead, .notTaken, .unrecognized].contains($0.state) }
+
+      Section {
+        SchoolShelf {
+          SchoolCover(
+            .kind(isTaken ? .nothing : .classRecord),
+            title: isTaken
+              ? String(
+                localized: "Here every day", table: "School",
+                comment:
+                  "On a student's page, when they came every day of this term, and on time.")
+              : String(
+                localized: "No attendance yet", table: "Today",
+                comment: "Classes whose attendance nobody took yet."),
+            line: isTaken
+              ? read.term.map {
+                SchoolSubject.name($0.additionalProperties, in: read.languages)
+              } : nil,
+            ground: isTaken ? .next : .unwritten)
+        }
+        .listBlock()
+      }
+    }
   }
 }
 
@@ -529,21 +563,37 @@ private struct Family: View {
     let others = talks.filter { $0.audience != nil || !adults.contains($0.withId ?? "") }
 
     Section {
-      if person.student.hears?.isEmpty == true {
+      if !family.isEmpty, person.student.hears?.isEmpty == true {
         NobodyInFamily(schoolID: person.schoolId).listBlock()
       }
 
-      Doors {
-        ForEach(family, id: \.id) { one in
-          let talk = talks.first { $0.audience == nil && $0.withId == one.adultId }
-
-          Door(
-            one.name.full, art: .faces([FacePerson(id: one.adultId, initials: one.name.initials)]),
-            line: words(one),
-            open: talk.map { talk in { router.open(TalkPage(deliveryID: talk.id)) } })
+      if family.isEmpty {
+        SchoolShelf {
+          SchoolCover(
+            .kind(.home),
+            title: String(
+              localized: "No adult yet", table: "Teacher",
+              comment: "Students the school has no parent or other adult for."),
+            line: String(
+              localized: "Ask the office to add an adult", table: "Teacher",
+              comment: "To a teacher, when nobody in a student's family gets messages."),
+            ground: .needed)
         }
+        .listBlock()
+      } else {
+        Doors {
+          ForEach(family, id: \.id) { one in
+            let talk = talks.first { $0.audience == nil && $0.withId == one.adultId }
+
+            Door(
+              one.name.full,
+              art: .faces([FacePerson(id: one.adultId, initials: one.name.initials)]),
+              line: words(one),
+              open: talk.map { talk in { router.open(TalkPage(deliveryID: talk.id)) } })
+          }
+        }
+        .listBlock()
       }
-      .listBlock()
     }
 
     if !others.isEmpty {

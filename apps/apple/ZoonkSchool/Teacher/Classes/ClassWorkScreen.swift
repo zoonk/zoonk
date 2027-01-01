@@ -167,9 +167,9 @@ private struct GivenList: View {
 
   var body: some View {
     if sizeClass == .regular {
-      Doors { ForEach(work, id: \.id) { card($0) } }
+      Doors { FirstCards(items: work, id: \.id) { card($0) } }
     } else {
-      VStack(spacing: 0) { ForEach(work, id: \.id) { row($0) } }
+      VStack(spacing: 0) { FirstRows(items: work, id: \.id) { row($0) } }
     }
   }
 
