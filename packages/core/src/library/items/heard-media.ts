@@ -35,7 +35,8 @@ export async function readHeardMedia(
     ids.length > 0
       ? await db.query.mediaAssets.findMany({
           columns: { height: true, id: true, url: true, width: true },
-          where: { id: { in: [...new Set(ids)] } },
+          // A picture nobody checked yet, or that has to be checked again, is as good as not drawn.
+          where: { checkOwedAt: { isNull: true }, id: { in: [...new Set(ids)] } },
         })
       : [];
 

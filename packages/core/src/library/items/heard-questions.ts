@@ -220,7 +220,7 @@ export async function planHeardDrawings({
 export async function isHeardQuestionClear({
   analytics,
   drawnIds,
-  question: { options, question },
+  question: { heard, options, question },
 }: {
   analytics: LibraryImageRequest["analytics"];
   /** Those drawn for these questions. */
@@ -231,14 +231,24 @@ export async function isHeardQuestionClear({
     ({ picture }) => picture && !picture.counted && drawnIds.includes(picture.assetId ?? ""),
   );
 
+  const scene = heard?.picture?.assetId;
+
+  // One whose check couldn't end, or rejected it, is shown to nobody: the scene as much as an answer.
   const assets = await db.query.mediaAssets.findMany({
     columns: { id: true, url: true },
     where: {
       checkOwedAt: { isNull: true },
-      id: { in: options.flatMap(({ picture }) => picture?.assetId ?? []) },
+      id: {
+        in: [
+          ...(scene ? [scene] : []),
+          ...options.flatMap(({ picture }) => picture?.assetId ?? []),
+        ],
+      },
       kind: "image",
     },
   });
+
+  const hasScene = !heard?.picture || assets.some(({ id }) => id === scene);
 
   const pictures = seededShuffle(options, question).flatMap(({ isCorrect, picture }) => {
     const asset = assets.find(({ id }) => id === picture?.assetId);
@@ -246,6 +256,7 @@ export async function isHeardQuestionClear({
   });
 
   return (
+    hasScene &&
     pictures.length === options.length &&
     (!isNew || (await isPickedByPictures({ analytics, pictures, question })))
   );
