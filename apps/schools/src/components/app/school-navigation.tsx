@@ -39,6 +39,9 @@ export type SchoolMenu = {
 
 const NOWHERE: SchoolAreas = {};
 
+/** Opened from a class, each at its own address. */
+const CLASS_PAGES = ["/classes", "/given", "/plans", "/tests"];
+
 function useStudentPlaces({
   hasLessons,
   isStudent,
@@ -73,7 +76,7 @@ function useClassesPlace({
 
   if (isLeader) {
     return {
-      covers: ["/classes", "/plans"],
+      covers: CLASS_PAGES,
       href: "/people",
       icon: UsersIcon,
       label: t({
@@ -89,7 +92,8 @@ function useClassesPlace({
   }
 
   return {
-    covers: ["/classes", "/plans"],
+    // A teacher opens a student from their class.
+    covers: [...CLASS_PAGES, "/people"],
     href: onlyClassId ? `/classes/${onlyClassId}` : "/classes",
     icon: PresentationIcon,
     label: t({ description: "The groups of students a school teaches.", message: "Classes" }),
