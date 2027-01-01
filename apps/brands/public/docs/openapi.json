@@ -1413,7 +1413,7 @@
     },
     "/companies/{company}/courses": {
       "get": {
-        "description": "The company's lessons on its page, each one a course here, and the courses its team opens, newest first. get_course gives the ids of what's in one.",
+        "description": "The company's lessons and courses on its page or being made for it, each one a course here, and the courses its team opens, newest first. get_course gives the ids of what's in one.",
         "operationId": "list_courses",
         "security": [
           {
@@ -1508,6 +1508,30 @@
                           "language": {
                             "type": "string"
                           },
+                          "line": {
+                            "description": "On the page: what someone has by the end of it, or null for none",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "onPage": {
+                            "type": "boolean",
+                            "description": "Published on the page, hidden or not. false for a team's, and for one that waits for AcademyCourse.publish, which nobody finds"
+                          },
+                          "originalId": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The course this one says in another language"
+                          },
                           "productId": {
                             "anyOf": [
                               {
@@ -1549,6 +1573,9 @@
                           "id",
                           "kind",
                           "language",
+                          "line",
+                          "onPage",
+                          "originalId",
                           "productId",
                           "title",
                           "chapters",
@@ -1705,6 +1732,30 @@
                     "language": {
                       "type": "string"
                     },
+                    "line": {
+                      "description": "On the page: what someone has by the end of it, or null for none",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "onPage": {
+                      "type": "boolean",
+                      "description": "Published on the page, hidden or not. false for a team's, and for one that waits for AcademyCourse.publish, which nobody finds"
+                    },
+                    "originalId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The course this one says in another language"
+                    },
                     "productId": {
                       "anyOf": [
                         {
@@ -1752,23 +1803,49 @@
                                   "format": "uuid",
                                   "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                                 },
+                                "originalId": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "description": "In another language's course: the lesson this one says again"
+                                },
                                 "title": {
                                   "type": "string"
                                 },
                                 "written": {
                                   "type": "boolean",
-                                  "description": "false: send its screens with Lesson.setScreens, or Zoonk's AI writes them when the first person opens it"
+                                  "description": "false: send its screens with Lesson.setScreens. Nobody sees one of the page until then; in a team's course, Zoonk's AI writes them when the first person opens it"
                                 }
                               },
                               "required": [
                                 "canDo",
                                 "description",
                                 "id",
+                                "originalId",
                                 "title",
                                 "written"
                               ],
                               "additionalProperties": false
                             }
+                          },
+                          "originalId": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           },
                           "title": {
                             "type": "string"
@@ -1778,6 +1855,7 @@
                           "description",
                           "id",
                           "lessons",
+                          "originalId",
                           "title"
                         ],
                         "additionalProperties": false
@@ -1791,6 +1869,9 @@
                     "id",
                     "kind",
                     "language",
+                    "line",
+                    "onPage",
+                    "originalId",
                     "productId",
                     "title",
                     "chapters"

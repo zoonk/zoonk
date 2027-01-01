@@ -59356,6 +59356,51 @@
                     ],
                     "additionalProperties": false
                   },
+                  "place": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "choose",
+                          "keys",
+                          "open",
+                          "press",
+                          "see",
+                          "turnOn",
+                          "type"
+                        ],
+                        "description": "What someone does there: `choose` an option of a setting; press `keys`, such as `Ctrl+Enter`; `open` a page, a menu, a file or an address; `press` a button; `see` words that come up; `turnOn` a setting; `type` something in a field"
+                      },
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Its own name, as the product writes it"
+                      },
+                      "path": {
+                        "maxItems": 4,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 40 characters or fewer."
+                        },
+                        "description": "Where it is, from the outside in: “Settings”, then “Billing”"
+                      },
+                      "value": {
+                        "description": "What someone chooses for that setting, or types in that field",
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "label",
+                      "path"
+                    ],
+                    "additionalProperties": false,
+                    "description": "What someone looks for on a screen of the product that nobody has a picture of, for the screen to draw from its names"
+                  },
                   "ring": {
                     "description": "What someone presses on the picture to go on",
                     "type": "object",

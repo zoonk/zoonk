@@ -93,7 +93,7 @@
   {
     "arguments": [],
     "command": "courses",
-    "description": "The company's lessons on its page, each one a course here, and the courses its team opens, newest first. get_course gives the ids of what's in one.",
+    "description": "The company's lessons and courses on its page or being made for it, each one a course here, and the courses its team opens, newest first. get_course gives the ids of what's in one.",
     "file": false,
     "method": "GET",
     "options": [
