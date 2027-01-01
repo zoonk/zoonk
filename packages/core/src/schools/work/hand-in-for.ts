@@ -3,6 +3,7 @@ import { eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
+import { oweTallies } from "../results/owe-tallies";
 import { EARLY_CHECK } from "../writing/early-writing";
 import {
   claimFile,
@@ -69,6 +70,8 @@ export const handInFor = defineSchoolChange({
         .where(eq(tables.works.id, work.id))
         .returning(),
     );
+
+    await oweTallies(db, { assignmentIds: [assignmentId] });
 
     return {
       after: { enrollmentId, files: fileUrls.length, state: "handedIn" },

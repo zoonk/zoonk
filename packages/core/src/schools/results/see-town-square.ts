@@ -154,7 +154,7 @@ export const seeTownSquare = defineSchoolList({
       grades: [grade],
       languages,
       subjects: [subject],
-    } = nameTown(read);
+    } = nameTown({ ...read, squares: [...read.counted, ...read.points] });
 
     const whole = counted.filter((row) => isWhole(row));
     const parts = toParts(whole);

@@ -57,5 +57,15 @@ export const PRIVATE_TABLES = [
   "message_deliveries",
 ] as const satisfies readonly RecordTable[];
 
+/** A file of names beside the tables, which aren't the school's: what each skill in them is. */
+export const SKILLS_FILE = "skills";
+export type RecordFile = RecordTable | typeof SKILLS_FILE;
+
+/** Columns nobody takes out: what only a student sees of theirs, and an open lesson's answers, which are its teacher's. */
+export const KEPT_BACK: Partial<Record<RecordTable, readonly string[]>> = {
+  school_people: ["buddyKind", "buddyName", "wantsSigning"],
+  training_lessons: ["place"],
+};
+
 /** Not a record: a list on its way in, gone in days, what a device sent twice, and counts of what's here already. */
 export const NOT_RECORDS = ["result_tallies", "school_imports", "school_receipts"] as const;

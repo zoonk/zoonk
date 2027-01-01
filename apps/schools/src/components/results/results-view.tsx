@@ -3,13 +3,14 @@
 import { usePickedPath } from "@/lib/use-picked-path";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { type Results } from "@zoonk/core/schools/results/see-results";
-import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
+import { PickSelect } from "../look/pick-select";
 import { TermSelect } from "../marks/term-select";
 import { NoResults } from "./no-results";
+import { ResultsBar } from "./results-bar";
 import { ResultsGrid } from "./results-grid";
-import { getResultsPath, getSquarePath } from "./results-path";
+import { getResultsPath, getSquarePath, getUsePath } from "./results-path";
 import { useComparedText, useShareWords } from "./use-change-text";
 
 /** What the numbers under it are, and what the gray ones beside them were. */
@@ -65,12 +66,9 @@ export function ResultsView({
 
   const { cells, grades, languages, measure, measures, subjects, termKey, terms } = results;
 
-  const { isOpening, pick, picked } = usePickedPath({ termKey }, (next) =>
-    getResultsPath({ measure, termKey: next.termKey }),
+  const { isOpening, pick, picked } = usePickedPath({ measure, termKey }, (next) =>
+    getResultsPath(next),
   );
-
-  const hasTabs = measures.length > 1;
-  const hasTerms = terms.length > 1;
 
   const say = (name: Results["terms"][number]["name"]) =>
     readName({ language: locale, languages, name });
@@ -94,34 +92,29 @@ export function ResultsView({
 
   return (
     <div className="flex flex-col gap-6">
-      {(hasTabs || hasTerms) && (
-        <div className="flex min-w-0 items-center justify-between gap-4">
-          {hasTabs && (
-            <div className="min-w-0 flex-1">
-              <PageTabs label={t("Counted by")}>
-                {measures.map((one) => (
-                  <PageTab
-                    current={one === measure}
-                    href={getResultsPath({ measure: one, termKey })}
-                    key={one}
-                  >
-                    {names[one]}
-                  </PageTab>
-                ))}
-              </PageTabs>
-            </div>
-          )}
-          {hasTerms && (
-            <TermSelect
-              isOpening={isOpening}
-              label={termLabel}
-              onPick={pick}
-              termKey={picked.termKey}
-              terms={terms.map(({ key, name }) => ({ key, name: say(name) }))}
-            />
-          )}
-        </div>
-      )}
+      <ResultsBar
+        isUse={false}
+        paths={{ learning: getResultsPath({ measure, termKey }), use: getUsePath() }}
+      >
+        {measures.length > 1 && (
+          <PickSelect
+            isOpening={isOpening}
+            label={t("Counted by")}
+            onPick={(next) => pick({ measure: next })}
+            options={measures.map((key) => ({ key, name: names[key] }))}
+            value={picked.measure}
+          />
+        )}
+        {terms.length > 1 && (
+          <TermSelect
+            isOpening={isOpening}
+            label={termLabel}
+            onPick={pick}
+            termKey={picked.termKey}
+            terms={terms.map(({ key, name }) => ({ key, name: say(name) }))}
+          />
+        )}
+      </ResultsBar>
       {shown.some(({ said }) => said.now) && <ResultsKey before={before} measure={measure} />}
       {cells.length > 0 ? (
         <ResultsGrid

@@ -21,6 +21,7 @@ import { seeResults } from "../results/see-results";
 import { seeResultSkills, seeStuckStudents } from "../results/see-skills";
 import { seeTownResults } from "../results/see-town";
 import { seeTownSquare } from "../results/see-town-square";
+import { seeTownUse, seeTownUseSquare, seeUse, seeUseSquare } from "../results/see-use";
 import { seeFamiliesWaiting } from "./see-families-waiting";
 import { seeSchoolDay } from "./see-school-day";
 
@@ -51,6 +52,10 @@ export const LEADER_CAPABILITIES = [
   seeStuckStudents,
   seeTownResults,
   seeTownSquare,
+  seeTownUse,
+  seeTownUseSquare,
   seeToTalk,
+  seeUse,
+  seeUseSquare,
   tickTalk,
 ] as const satisfies readonly SchoolCapability[];

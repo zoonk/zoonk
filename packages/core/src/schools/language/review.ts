@@ -9,6 +9,7 @@ import { moveWordSchedules } from "../../language/words/record-word-recall";
 import { loadLanguagePath } from "../../library/courses/load-language-path";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { oweTallies } from "../results/owe-tallies";
 import { findSelfInClass } from "../work/student-in-class";
 import { ownPath } from "./placement";
 import { MAX_MEANING, reviewCards } from "./review-cards";
@@ -284,6 +285,8 @@ async function playReview({
       .update(tables.works)
       .set({ place: state, seconds, ...(!next && { finishedAt: now, state: "finished" as const }) })
       .where(eq(tables.works.id, open.id));
+
+    await oweTallies(db, { assignmentIds: next ? [] : [assignmentId] });
   }
 
   return {

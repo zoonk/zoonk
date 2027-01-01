@@ -112,7 +112,7 @@ export const LEADER_CASES: Partial<Record<string, CapabilityCase>> = {
   exportResults: {
     can: ["principal", "townOffice"],
     canElsewhere: ["principal", "townOffice"],
-    input: ({ schoolId }) => ({ language: "en", measure: null, schoolId, termKey: null }),
+    input: ({ schoolId }) => ({ schoolId, termKey: null }),
   },
   exportTownResults: {
     ...OF_THE_TOWN,
@@ -224,6 +224,29 @@ export const LEADER_CASES: Partial<Record<string, CapabilityCase>> = {
       insideId: null,
       subjectKey: "math",
     }),
+  },
+  seeTownUse: {
+    ...OF_THE_TOWN,
+    input: (place, world) => ({ month: null, schoolId: ofTown(place, world).schoolId }),
+  },
+  seeTownUseSquare: {
+    ...OF_THE_TOWN,
+    input: (place, world) => ({
+      gradeKey: "6",
+      month: "2026-09-01",
+      schoolId: ofTown(place, world).schoolId,
+      subjectKey: "math",
+    }),
+  },
+  seeUse: {
+    can: SEES_RESULTS,
+    canElsewhere: SEES_RESULTS,
+    input: ({ schoolId }) => ({ month: null, schoolId }),
+  },
+  seeUseSquare: {
+    can: SEES_RESULTS,
+    canElsewhere: SEES_RESULTS,
+    input: ({ schoolId }) => ({ gradeKey: "6", month: "2026-09-01", schoolId, subjectKey: "math" }),
   },
   tickTalk: {
     can: HAS_STUDENTS,

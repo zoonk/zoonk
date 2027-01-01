@@ -4,6 +4,7 @@ import {
   ListRow,
   ListRowChevronSpace,
   ListRowContent,
+  ListRowDescription,
   ListRowLink,
   ListRowTitle,
   ListRowTrailing,
@@ -17,12 +18,15 @@ export function ShareBar({
   aside,
   name,
   share,
+  under,
   value,
 }: {
   /** What it was before, or by how much it moved. Left out where nothing is compared, and empty where this can't be. */
   aside?: string;
   name: string;
   share: number;
+  /** One small thing about it, under its name. */
+  under?: string;
   /** The number as it's written, where it isn't a percent. */
   value?: string;
 }) {
@@ -32,6 +36,7 @@ export function ShareBar({
     <>
       <ListRowContent>
         <ListRowTitle>{name}</ListRowTitle>
+        {under && <ListRowDescription className="tabular-nums">{under}</ListRowDescription>}
       </ListRowContent>
       {aside !== undefined && (
         <span className="text-muted-foreground w-8 shrink-0 self-center text-end font-mono text-xs tabular-nums">
@@ -56,9 +61,10 @@ export function GroupRow({
   isWriting = false,
   name,
   share,
+  under,
   value,
 }: {
-  aside: string;
+  aside?: string;
   /** What it opens. A group too small to say opens nothing. */
   href?: string;
   /** Others in its list open something, so its end lines up with theirs. */
@@ -67,6 +73,7 @@ export function GroupRow({
   isWriting?: boolean;
   name: string;
   share: number | null;
+  under?: string;
   value?: string;
 }) {
   const t = useExtracted();
@@ -93,6 +100,6 @@ export function GroupRow({
     );
   }
 
-  const bar = <ShareBar aside={aside} name={name} share={share} value={value} />;
+  const bar = <ShareBar aside={aside} name={name} share={share} under={under} value={value} />;
   return href ? <ListRowLink href={href}>{bar}</ListRowLink> : <ListRow>{bar}</ListRow>;
 }

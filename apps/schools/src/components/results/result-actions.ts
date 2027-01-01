@@ -1,16 +1,29 @@
 "use server";
 
-import { runChange } from "@/lib/run-change";
-import { exportResults } from "@zoonk/core/schools/results/export-results";
-import { takeTownResults, takenTownSchema } from "@zoonk/core/schools/results/export-town";
+import { type AskedReportFile, askedReportSchema } from "@/lib/workbook/asked-report";
+import { mayTakeClassReport } from "@zoonk/core/schools/results/export-class-report";
+import { mayTakeSchoolReport } from "@zoonk/core/schools/results/export-results";
+import { mayTakeTownResults } from "@zoonk/core/schools/results/export-town";
 import { type Unchecked } from "@zoonk/utils/unchecked";
-import { type z } from "zod";
 
-export async function exportResultsAction(sent: Unchecked<z.input<typeof exportResults.input>>) {
-  return runChange(exportResults, sent);
-}
+/** Whether they may download it now, which asks for the second step while a page still can. */
+export async function askToTakeReportAction(sent: Unchecked<AskedReportFile>) {
+  const { data, error } = askedReportSchema.safeParse(sent);
 
-export async function exportTownAction(sent: Unchecked<z.input<typeof takenTownSchema>>) {
-  const { data, error } = takenTownSchema.safeParse(sent);
-  return data ? takeTownResults(data) : { message: error.message, status: "invalid" as const };
+  if (!data) {
+    return { message: error.message, status: "invalid" as const };
+  }
+
+  if (data.of === "class") {
+    const { of: _of, ...asked } = data;
+    return mayTakeClassReport(asked);
+  }
+
+  if (data.of === "school") {
+    const { of: _of, ...asked } = data;
+    return mayTakeSchoolReport(asked);
+  }
+
+  const { of: _of, ...asked } = data;
+  return mayTakeTownResults(asked);
 }

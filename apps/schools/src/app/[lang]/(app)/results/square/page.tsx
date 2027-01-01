@@ -9,9 +9,11 @@ import {
 } from "@/components/results/results-path";
 import { getResultsTitle } from "@/components/results/results-title";
 import { SquareView } from "@/components/results/square-view";
+import { getClassReportPath } from "@/lib/class-paths";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { getResultSkills, getResults } from "@zoonk/core/schools/results/get-results";
+import { getMyAreas } from "@zoonk/core/schools/schools/my-schools";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { FactSegments } from "@zoonk/ui/components/fact-segments";
@@ -27,12 +29,13 @@ async function Square({ searchParams }: Pick<Props, "searchParams">) {
   const asked = readSquare(search) ?? notFound();
   const { gradeKey, schoolId, subjectKey, termKey } = asked;
 
-  const [t, answer, seen, label, locale] = await Promise.all([
+  const [t, answer, seen, label, locale, areas] = await Promise.all([
     getExtracted(),
     getResults({ measure: readMeasure(search), schoolId, termKey }),
     getResultSkills(asked),
     getResultsTitle(),
     getAppLocale(),
+    getMyAreas({ schoolId }),
   ]);
 
   if (answer.status === "signedOut") {
@@ -72,7 +75,12 @@ async function Square({ searchParams }: Pick<Props, "searchParams">) {
       title={say(subject.name)}
     >
       <SquareView
-        classes={results.classes.filter((one) => isHere(one))}
+        classes={results.classes
+          .filter((one) => isHere(one))
+          .map((one) => ({
+            ...one,
+            href: areas.work && getClassReportPath(one.id, { termKey: results.termKey }),
+          }))}
         languages={languages}
         marks={measure === "marks" ? skills.marks : null}
         scale={scale}

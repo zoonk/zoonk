@@ -69,6 +69,11 @@ export const WORK_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ given: { workId } }) => ({ result: "done", words: "", workId }),
   },
   countAsks: { can: ANSWERS, canElsewhere: ANSWERS, input: ({ schoolId }) => ({ schoolId }) },
+  exportClassReport: {
+    can: [...GIVES, "homeroom"],
+    canElsewhere: LEADS,
+    input: ({ classId }) => ({ classId, subjectId: null, termKey: "q1" }),
+  },
   finishPractice: { ...OWN, input: ({ given: { workId } }) => ({ workId }) },
   giveWork: {
     can: GIVES,
@@ -132,6 +137,11 @@ export const WORK_CASES: Partial<Record<string, CapabilityCase>> = {
     can: SEES_WORK,
     canElsewhere: LEADS,
     input: ({ given: { assignmentId } }) => ({ assignmentId }),
+  },
+  seeClassReport: {
+    can: [...SEES_WORK, "homeroom"],
+    canElsewhere: LEADS,
+    input: ({ classId }) => ({ classId, subjectId: null, termKey: null }),
   },
   seeClassWork: {
     can: [...SEES_WORK, "homeroom"],

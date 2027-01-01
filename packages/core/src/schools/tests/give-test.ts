@@ -4,6 +4,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { toInstant } from "../day/school-time";
+import { oweTallies } from "../results/owe-tallies";
 import { assignmentContentSchemas } from "../work/assignment-content";
 import { toSchoolDay } from "../work/given-rows";
 import { readClassToGive } from "../work/given-to";
@@ -288,6 +289,9 @@ export const giveMoreTime = defineSchoolChange({
           GREATEST(due_at, ${now}::timestamp) + make_interval(mins => ${minutes}::int)))
         WHERE id = ${assignmentId}::uuid AND due_at IS NOT NULL`);
     }
+
+    // Whoever handed it in is in the middle of it again.
+    await oweTallies(db, { assignmentIds: [assignmentId] });
 
     return { after: { enrollmentId, minutes }, before: null, output: { works: works.length } };
   },

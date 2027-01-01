@@ -1,5 +1,6 @@
 import "server-only";
 import { toCsv } from "@/lib/to-csv";
+import { describeFiles } from "@zoonk/core/schools/data/describe-tables";
 import { type Records } from "@zoonk/core/schools/data/take-records";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { type ListedStudent, type Writer, writeStartPage, writeStudentPage } from "./record-pages";
@@ -143,7 +144,15 @@ export async function* listRecordFiles({
 
   yield {
     compress: true,
-    input: writeStartPage({ name, students: listed, tables: held, today, writer }),
+    input: writeStartPage({
+      files: describeFiles(),
+      folder,
+      name,
+      students: listed,
+      tables: held,
+      today,
+      writer,
+    }),
     name: `${toFileName(writer.words.startHere)}.html`,
   };
 }

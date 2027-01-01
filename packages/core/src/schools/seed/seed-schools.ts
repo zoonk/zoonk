@@ -21,6 +21,7 @@ import { seedEarlyWriting } from "./seed-early-writing";
 import { seedExam } from "./seed-exam";
 import { seedFamilies } from "./seed-families";
 import { seedGradedTexts } from "./seed-graded-texts";
+import { seedHandIns } from "./seed-hand-ins";
 import { seedHeardLessons } from "./seed-heard-lessons";
 import { type SeededTalk, seedHistory, seedSteps, seedTalks } from "./seed-office";
 import { seedPictures } from "./seed-pictures";
@@ -1377,6 +1378,7 @@ export async function seedSchools(): Promise<void> {
   await Promise.all(TALKS.map(({ school, talks }) => seedTalks(school, talks)));
   await Promise.all(SCHOOLS.map((school) => seedHistory(school)));
   await seedTown({ schools: [...TOWN_SCHOOLS, IPE], town: TOWN });
+  await Promise.all([...TOWN_SCHOOLS, IPE, JARDIM].map((school) => seedHandIns(school)));
 
   await seedTownList({
     asked: MORRO_AZUL,
@@ -1384,13 +1386,13 @@ export async function seedSchools(): Promise<void> {
     town: TOWN,
   });
 
-  await tallySeeded([RIVERBEND, RIO_MANSO]);
   await payByCard(RIVERBEND);
   await seedCustomers(practice);
 
-  // The counts our team sees, from the students above.
+  // The counts Results and our team see, from the students above.
   const now = new Date();
   const counted = SCHOOLS.filter(({ kind }) => kind === undefined);
+  await tallySeeded(counted);
 
   await countSchoolsUse({ now, schoolIds: counted.map(({ key }) => seededId(key, "school")) });
 }

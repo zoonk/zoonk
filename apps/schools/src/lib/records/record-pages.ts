@@ -1,4 +1,5 @@
 import { isAway } from "@zoonk/core/schools/attendance/away";
+import { type FileGuide } from "@zoonk/core/schools/data/describe-tables";
 import { type StudentRecord } from "@zoonk/core/schools/data/read-students";
 import { PRIVATE_TABLES } from "@zoonk/core/schools/data/record-tables";
 import { formatIsoDate } from "@zoonk/utils/date-format";
@@ -18,6 +19,7 @@ th,td{text-align:start;padding:.4rem .75rem .4rem 0;border-bottom:1px solid #888
 th{font-weight:500;opacity:.7}a{color:inherit}td:last-child{overflow-wrap:anywhere}.words{white-space:pre-wrap}
 input{font:inherit;padding:.6rem .8rem;width:100%;box-sizing:border-box;margin:1.5rem 0 .5rem}
 ul{list-style:none;padding:0}li{border-bottom:1px solid #8884}li a{display:block;padding:.6rem 0}
+details{border-bottom:1px solid #8884}summary{padding:.6rem 0;cursor:pointer}details table{margin:0 0 1rem}
 @media print{input{display:none}body{padding:0}h2{break-after:avoid}tr{break-inside:avoid}}`;
 
 function toPage({ body, locale, title }: { body: string; locale: string; title: string }): string {
@@ -158,7 +160,7 @@ function toPrivateList(tables: ReadonlySet<string>, words: RecordWords): string 
   const list = held
     .map(
       (table) =>
-        `<li><p><strong>${table}.csv</strong> ${escapeHtml(words.privateTables[table])}</p></li>`,
+        `<li><p><strong>${table}.csv</strong> ${escapeHtml(words.fileWords[table])}</p></li>`,
     )
     .join("");
 
@@ -168,6 +170,34 @@ function toPrivateList(tables: ReadonlySet<string>, words: RecordWords): string 
   );
 }
 
+/** Every file of tables that's in here, in one line each, which opens on its columns. */
+function toFileGuide({
+  files,
+  folder,
+  tables,
+  words,
+}: {
+  files: readonly FileGuide[];
+  folder: string;
+  tables: ReadonlySet<string>;
+  words: RecordWords;
+}): string {
+  return files
+    .filter(({ name }) => tables.has(name))
+    .map(({ columns, name }) => {
+      const rows = columns.map(({ name: column, pointsTo, type }) => [
+        column,
+        words.columnTypes[type],
+        pointsTo ? `${pointsTo}.csv` : "",
+      ]);
+
+      const href = `${encodeURIComponent(folder)}/${name}.csv`;
+
+      return `<details><summary><a href="${href}">${name}.csv</a> ${escapeHtml(words.fileWords[name])}</summary>${toTable([words.column, words.type, words.pointsTo], rows)}</details>`;
+    })
+    .join("");
+}
+
 /** Works as you type, with no internet. */
 const FIND = `const box=document.querySelector("input"),rows=[...document.querySelectorAll(".students li")];const plain=(s)=>s.normalize("NFD").replace(/\\p{M}/gu,"").toLowerCase();box.oninput=()=>{const said=plain(box.value);for(const row of rows)row.hidden=!plain(row.textContent).includes(said)}`;
 
@@ -175,12 +205,17 @@ export type ListedStudent = { className: string; file: string; name: string };
 
 /** The one file to open first: who's in here, and what the rest is. */
 export function writeStartPage({
+  files,
+  folder,
   name,
   students,
   tables,
   today,
   writer: { locale, words },
 }: {
+  files: readonly FileGuide[];
+  /** Where the tables are. */
+  folder: string;
   name: string;
   students: readonly ListedStudent[];
   /** The ones that are in here, since an empty one isn't. */
@@ -206,7 +241,7 @@ export function writeStartPage({
       `<h1>${escapeHtml(name)}</h1><p class="quiet">${escapeHtml(words.takenOn(toDay(today, locale)))}</p>`,
       `<h2>${escapeHtml(words.students)}</h2><p>${escapeHtml(words.chooseStudent)}</p>`,
       `<input aria-label="${escapeHtml(words.findName)}" placeholder="${escapeHtml(words.findName)}" type="search"><ul class="students">${list}</ul>`,
-      `<h2>${escapeHtml(words.tables)}</h2><p>${escapeHtml(words.tablesHelp)}</p>`,
+      `<h2>${escapeHtml(words.tables)}</h2><p>${escapeHtml(words.tablesHelp)}</p><p>${escapeHtml(words.fileHelp)}</p>${toFileGuide({ files, folder, tables, words })}`,
       toPrivateList(tables, words),
       `<script>${FIND}</script>`,
     ]

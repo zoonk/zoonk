@@ -2,17 +2,21 @@
 
 import { KindPicture, SubjectPicture } from "@/components/look/picture";
 import { type Results } from "@zoonk/core/schools/results/see-results";
+import { ProgressRing } from "@zoonk/learn/_components/progress-ring";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { cn } from "@zoonk/ui/lib/utils";
 import { isLow } from "./low";
 
 export type GridCell = {
   gradeKey: string;
-  href: string;
+  /** Null where there's nothing more to open. */
+  href: string | null;
   /** Nothing was answered there, and it opens on how they write. */
   isWriting?: boolean;
   /** Its number in words, for who hears the page. */
   label: string;
+  /** Its share drawn around it, with these words under it: how many of the students, and never how well. */
+  ring?: string;
   share: number | null;
   subjectKey: string;
   /** Its number. Empty where too few students would be behind it. */
@@ -25,6 +29,46 @@ const SQUARE_CLASS =
   "flex min-h-16 min-w-0 flex-col items-center justify-center rounded-xl px-1 text-center sm:min-h-20";
 
 const NONE = "–";
+
+const RING_CLASS =
+  "relative flex min-w-0 flex-col items-center gap-1 self-start rounded-xl py-1 text-center outline-none";
+
+/** How many of a grade did something. None of it is low: a class nobody gave anything isn't behind. */
+function RingSquare({
+  cell: { href, label, ring, share, value },
+  name,
+}: {
+  cell: GridCell;
+  name: string;
+}) {
+  const drawn = (
+    <>
+      <span className="sr-only">{`${name}, ${label}`}</span>
+      <ProgressRing className="size-15 sm:size-19" share={share ?? 0}>
+        <span className="text-sm font-semibold tracking-tight tabular-nums sm:text-lg">
+          {value}
+        </span>
+      </ProgressRing>
+      <span aria-hidden="true" className="text-muted-foreground text-xs text-balance tabular-nums">
+        {ring}
+      </span>
+    </>
+  );
+
+  return href ? (
+    <LearnLink
+      className={cn(
+        RING_CLASS,
+        "hover:bg-muted/70 focus-visible:ring-ring/50 press focus-visible:ring-[3px]",
+      )}
+      href={href}
+    >
+      {drawn}
+    </LearnLink>
+  ) : (
+    <div className={RING_CLASS}>{drawn}</div>
+  );
+}
 
 /** One grade in one subject. What's low is the one thing with a color, and with no test it's a dash. */
 function Square({ cell, name }: { cell: GridCell | undefined; name: string }) {
@@ -40,7 +84,11 @@ function Square({ cell, name }: { cell: GridCell | undefined; name: string }) {
     );
   }
 
-  const { href, isWriting, label, share, value, was } = cell;
+  const { href, isWriting, label, ring, share, value, was } = cell;
+
+  if (ring !== undefined || !href) {
+    return <RingSquare cell={cell} name={name} />;
+  }
 
   return (
     <LearnLink
@@ -86,15 +134,18 @@ export function ResultsGrid({
   cells: readonly GridCell[];
   say: (name: Results["grades"][number]["name"]) => string;
 }) {
-  const isFew = grades.length <= FEW_GRADES;
   const byPlace = new Map(cells.map((cell) => [`${cell.gradeKey}:${cell.subjectKey}`, cell]));
 
+  const hasRings = cells.some(({ ring }) => ring !== undefined);
+  // A ring's column has room for a whole name, however many there are.
+  const hasNames = hasRings || grades.length <= FEW_GRADES;
+
   const columns = {
-    gridTemplateColumns: `minmax(4.5rem, 13rem) repeat(${grades.length}, minmax(3.25rem, 1fr))`,
+    gridTemplateColumns: `minmax(4.5rem, 13rem) repeat(${grades.length}, minmax(${hasRings ? "4.75rem" : "3.25rem"}, 1fr))`,
   };
 
   return (
-    <div className="scroll-fade-x -mx-bleed px-bleed flex flex-col gap-1.5 overflow-x-auto pb-1 sm:gap-2">
+    <div className="scroll-fade-x -mx-bleed px-bleed relative flex flex-col gap-1.5 overflow-x-auto pb-1 sm:gap-2">
       <div
         aria-hidden="true"
         className="text-muted-foreground grid gap-1.5 text-center text-sm sm:gap-2"
@@ -103,7 +154,7 @@ export function ResultsGrid({
         <span />
         {grades.map(({ key, name, short }) => (
           <span className="truncate" key={key}>
-            {isFew ? (
+            {hasNames ? (
               say(name)
             ) : (
               <>

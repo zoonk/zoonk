@@ -43,7 +43,7 @@ export const TABLE_READERS: Record<
   school_history: (db, page) => db.query.schoolHistories.findMany(page),
   school_join_asks: (db, page) => db.query.schoolJoinAsks.findMany(page),
   school_messages: (db, page) => db.query.schoolMessages.findMany(page),
-  // A student's buddy and their choice to have lessons signed are shown to nobody else, the school included.
+  // `KEPT_BACK` says what stays out of these two.
   school_people: (db, page) =>
     db.query.schoolPeople.findMany({
       ...page,
@@ -57,7 +57,6 @@ export const TABLE_READERS: Record<
   teaching_plans: (db, page) => db.query.teachingPlans.findMany(page),
   term_results: (db, page) => db.query.termResults.findMany(page),
   test_rounds: (db, page) => db.query.testRounds.findMany(page),
-  // Whose it is and how long it took. An open lesson's answers are its teacher's alone.
   training_lessons: (db, page) =>
     db.query.trainingLessons.findMany({ ...page, columns: { place: false } }),
   work_answers: (db, page) => db.query.workAnswers.findMany(page),

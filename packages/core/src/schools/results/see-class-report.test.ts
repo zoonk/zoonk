@@ -1,0 +1,222 @@
+import { eq, foundRow, tables } from "@zoonk/db";
+import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { addAnswers } from "../_test-utils/add-answers";
+import { makeOneSchool } from "../_test-utils/one-school";
+import { setSettings } from "../_test-utils/set-settings";
+import { signInToSchool } from "../_test-utils/sign-in";
+import { ready } from "../_test-utils/test-school";
+import { askSchool } from "../access/run-school-capability";
+import { recordSecondStep } from "../access/second-step";
+import { type SeededName } from "../seed/seeded-ids";
+import { takeClassReport } from "./export-class-report";
+import { takeSchoolReport } from "./export-results";
+import { seeClassReport, seeReportSkill } from "./see-class-report";
+
+const ANA = ["Ana", "Cole"] as const;
+const BO = ["Bo", "Diaz"] as const;
+const CY = ["Cy", "Evans"] as const;
+
+/** In the second of Brazil's four terms. */
+const NOW = new Date("2026-06-10T15:00:00Z");
+const FIRST_TERM = new Date("2026-03-10T15:00:00Z");
+const SECOND_TERM = new Date("2026-05-20T15:00:00Z");
+
+describe("one term of a class", () => {
+  let school: Awaited<ReturnType<typeof makeOneSchool>>;
+  let coordinator: Awaited<ReturnType<typeof userFixture>>;
+  let skillId: string;
+  let skillName: string;
+
+  const place = () => ({
+    classId: school.classId("6A"),
+    classSubjectId: school.subjectId("6A", "math"),
+  });
+
+  const answer = (name: SeededName, answers: string, startsAt: Date) =>
+    school.within(async (db) => {
+      const { assignmentId } = await addAnswers(db, {
+        ...place(),
+        answers,
+        enrollmentId: school.enrollmentId(name),
+        personId: school.personId(name),
+        skillId,
+        startsAt,
+      });
+
+      await db
+        .update(tables.assignments)
+        .set({ createdAt: startsAt })
+        .where(eq(tables.assignments.id, assignmentId));
+    });
+
+  const report = (termKey: string | null = null) =>
+    ready(askSchool(seeClassReport, { classId: place().classId, subjectId: null, termKey }));
+
+  beforeEach(async () => {
+    vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
+    const skill = await skillFixture();
+    skillId = skill.id;
+    skillName = skill.name;
+    coordinator = await userFixture({ name: "Cora Lind" });
+
+    school = await makeOneSchool({
+      classes: [{ grade: "6", name: "6A", students: [ANA, BO, CY], subjects: ["math"] }],
+      place: "BR",
+      staff: [{ email: coordinator.email, name: ["Cora", "Lind"], role: "coordinator" }],
+      timeZone: "America/Sao_Paulo",
+    });
+
+    await answer(ANA, "WWWW", FIRST_TERM);
+    await answer(BO, "RRRR", FIRST_TERM);
+    await answer(ANA, "RRRR", SECOND_TERM);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("counts who took part and what they knew by its end, and nothing of the other term", async () => {
+    const now = await report();
+    const [first = ""] = (now?.terms ?? []).map(({ key }) => key);
+
+    expect(now).toMatchObject({
+      pieces: [{ done: 1, of: 1 }],
+      skills: [{ gettingThere: 0, knows: 1, name: skillName, needsHand: 0 }],
+      students: 3,
+      took: 1,
+    });
+
+    await expect(report(first)).resolves.toMatchObject({
+      pieces: [{ done: 1 }, { done: 1 }],
+      skills: [{ gettingThere: 0, knows: 1, needsHand: 1 }],
+      termKey: first,
+      took: 2,
+    });
+
+    const seen = await ready(
+      askSchool(seeReportSkill, {
+        classId: place().classId,
+        skillId,
+        subjectId: null,
+        termKey: first,
+      }),
+    );
+
+    expect(seen?.students.map(({ level, name }) => [name.short, level])).toStrictEqual([
+      ["Ana", "needsHand"],
+      ["Bo", "knows"],
+    ]);
+  });
+
+  it("counts what's done after a term with it, until the next one begins", async () => {
+    // The fourth ends on December 17, and a class still has work the week after.
+    vi.setSystemTime(new Date("2026-12-21T15:00:00Z"));
+    await school.signIn();
+    await answer(BO, "RR", new Date("2026-12-20T15:00:00Z"));
+    const seen = await report();
+
+    expect(seen).toMatchObject({
+      pieces: [{ done: 1 }],
+      skills: [{ knows: 1, needsHand: 0 }],
+      termKey: seen?.terms.at(-1)?.key,
+      took: 1,
+    });
+  });
+
+  it("has what's for the whole class, and the paths some are on as one line", async () => {
+    await school.within(async (db) => {
+      const { id: givenById } = foundRow(await db.query.schoolPeople.findFirst());
+
+      const given = { ...place(), createdAt: SECOND_TERM, givenById, kind: "practice" as const };
+
+      await db
+        .insert(tables.assignments)
+        .values([
+          { ...given, title: "Fractions on a line" },
+          ...[1, 2].map((position) => ({
+            ...given,
+            enrollmentIds: [school.enrollmentId(CY)],
+            path: { answerIds: [], goalSkillId: skillId, id: "one", position },
+          })),
+        ]);
+    });
+
+    const seen = await report();
+
+    expect(seen?.pieces).toHaveLength(3);
+
+    expect(seen?.pieces).toStrictEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ done: 0, of: 3, title: "Fractions on a line" }),
+        expect.objectContaining({ done: 0, id: null, of: 1 }),
+      ]),
+    );
+  });
+
+  it("is a file with each student's own, for whoever gives the class work", async () => {
+    const seen = await report();
+
+    const asked = {
+      classId: place().classId,
+      language: "en",
+      subjectId: null,
+      termKey: seen?.termKey ?? "",
+    };
+
+    await expect(takeClassReport(asked)).resolves.toStrictEqual({ status: "secondStepNeeded" });
+
+    await school.signInAgain();
+    const file = await ready(takeClassReport(asked));
+
+    expect(file).toMatchObject({
+      activities: [{ isDone: true, of: 4, right: 4, student: "Ana Cole" }],
+      name: "6A",
+      skills: [{ knows: 1, skill: skillName }],
+      studentSkills: [
+        { lastOn: "2026-05-20", level: "knows", of: 4, right: 4, student: "Ana Cole" },
+      ],
+      took: { done: 1, of: 3 },
+    });
+  });
+
+  it("names a school's students only for whoever may take its records", async () => {
+    await school.signInAgain();
+    const asked = { language: "en", schoolId: school.schoolId, termKey: null };
+    const whole = await ready(takeSchoolReport(asked));
+    const named = await Array.fromAsync(whole.studentSkills ?? []);
+
+    expect(named.flat().map(({ student }) => student)).toStrictEqual(["Ana Cole"]);
+
+    // Three students are too few for a number of the grade's.
+    await expect(Array.fromAsync(whole.skills)).resolves.toMatchObject([
+      [{ knows: null, skill: skillName, students: null }],
+    ]);
+
+    await setSettings(school.schoolId, {
+      roles: {
+        coordinator: {
+          access: {
+            classes: "see",
+            learning: "see",
+            people: "see",
+            results: "change",
+            work: "see",
+          },
+          name: "Coordinator",
+        },
+      },
+    });
+
+    await recordSecondStep({
+      sessionId: await signInToSchool(coordinator),
+      userId: coordinator.id,
+    });
+
+    await expect(ready(takeSchoolReport(asked))).resolves.toMatchObject({
+      activities: null,
+      studentSkills: null,
+    });
+  });
+});

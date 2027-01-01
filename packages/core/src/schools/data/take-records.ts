@@ -10,6 +10,7 @@ import { defineSchoolChange } from "../access/define-school-capability";
 import { changeSchool, mayChangeSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { getFullName } from "../day/shown-name";
+import { keepRequest } from "./keep-request";
 import { readStudents } from "./read-students";
 import { readTables } from "./read-tables";
 import { PRIVATE_TABLES } from "./record-tables";
@@ -129,8 +130,8 @@ export async function takeRecords({
       files: personId ? null : listSchoolFiles(getSchoolFolder(schoolId)),
       name,
       readFile: (pathname) => readOwnFile(pathname, schoolId),
-      students: readStudents({ asked: { personId, schoolId }, language }),
-      tables: personId ? null : readTables(schoolId),
+      students: keepRequest(readStudents({ asked: { personId, schoolId }, language })),
+      tables: personId ? null : keepRequest(readTables(schoolId)),
       takenOn,
     },
     status: "ready",

@@ -1,8 +1,9 @@
 import { ListPage } from "@/components/app/list-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
-import { readSource } from "@/components/results/results-path";
+import { isUse, readMonth, readSource } from "@/components/results/results-path";
 import { getResultsTitle } from "@/components/results/results-title";
 import { TownView } from "@/components/results/town-view";
+import { UsageView } from "@/components/results/usage-view";
 import { LetGoButton } from "@/components/town/let-go-button";
 import { SchoolClasses, SchoolHead, SchoolTests } from "@/components/town/school-page-parts";
 import { UnopenedSchool } from "@/components/town/unopened-school";
@@ -11,7 +12,7 @@ import { canAddSchools } from "@/lib/can-open";
 import { getCurrentSchool } from "@/lib/current-school";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { SCHOOLS_PATH, getTownSchoolPath } from "@/lib/town-paths";
-import { getTownResults } from "@zoonk/core/schools/results/get-results";
+import { getTownResults, getTownUse } from "@zoonk/core/schools/results/get-results";
 import { getTownSchoolTests } from "@zoonk/core/schools/rounds/town-tests";
 import { getMyAreas } from "@zoonk/core/schools/schools/my-schools";
 import { getTownSchool, getTownStart } from "@zoonk/core/schools/town/get-town";
@@ -45,10 +46,30 @@ async function Tests({ insideId, townId }: Of) {
   );
 }
 
-/** What its students know, as the town's own picture, and nothing of another school's. */
+/** What its students know or how much they do, as the town's own picture, and nothing of another school's. */
 async function Results({ insideId, searchParams, townId }: Of & Pick<Props, "searchParams">) {
   const [title, search] = await Promise.all([getResultsTitle(), searchParams]);
   const source = readSource(search);
+
+  if (isUse(search)) {
+    const use = await getTownUse({ insideId, month: readMonth(search), schoolId: townId });
+
+    return (
+      use.status === "ready" && (
+        <PageSection>
+          <PageSectionTitle>{title}</PageSectionTitle>
+          <UsageView
+            insideId={insideId}
+            isTown
+            learningPath={getTownSchoolPath(insideId)}
+            schoolId={townId}
+            use={use.data}
+          />
+        </PageSection>
+      )
+    );
+  }
+
   const answer = await getTownResults({ insideId, schoolId: townId, source });
 
   // One that answered nothing has no picture. Whoever picked a test keeps the tabs to pick another.

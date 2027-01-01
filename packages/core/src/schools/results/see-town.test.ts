@@ -397,11 +397,14 @@ describe("a town's results", () => {
   it("takes the table out with small groups blank, and writes it down", async () => {
     const taken = await ready(takeTownResults({ ...everyDay(), language: "en", square: MATH }));
 
-    expect(taken.rows).toStrictEqual([
-      ["Grade 6", "Aspen", "Mathematics", "", "", ""],
-      ["Grade 6", "Birch", "Mathematics", "", "", ""],
-      ["Grade 6", "Cedar", "Mathematics", "70", "20", "25"],
-      ["Grade 6", "Dogwood", "Mathematics", "90", "", "30"],
+    const math = { grade: "Grade 6", subject: "Mathematics" };
+    const blank = { ...math, change: null, right: null, students: null };
+
+    expect(taken.results).toStrictEqual([
+      { ...blank, school: "Aspen" },
+      { ...blank, school: "Birch" },
+      { ...math, change: 20, right: 0.7, school: "Cedar", students: 25 },
+      { ...math, change: null, right: 0.9, school: "Dogwood", students: 30 },
     ]);
 
     await expect(

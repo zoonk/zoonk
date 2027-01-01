@@ -3,31 +3,93 @@
 import { FormSheet } from "@/components/app/form-sheet";
 import { TextField } from "@/components/app/text-field";
 import { exportHistoryAction } from "@/lib/access-actions";
-import { toCsv } from "@/lib/to-csv";
 import { useChange } from "@/lib/use-change";
+import { useSaveTable } from "@/lib/workbook/use-save-table";
+import { type Column } from "@/lib/workbook/write-workbook";
 import { Button } from "@zoonk/ui/components/button";
-import { downloadFile } from "@zoonk/utils/download";
 import { DownloadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 
-/** The file's own columns, the same in every language, for whoever reads it with a program. */
-const COLUMNS = [
-  "time",
-  "who",
-  "role",
-  "action",
-  "area",
-  "what",
-  "person",
-  "class",
-  "before",
-  "after",
-];
+const WIDTHS = { long: 60, name: 24, short: 16 };
+
+/** In the order `exportHistory` lists them. */
+function useHistoryColumns(): Column[] {
+  const t = useExtracted();
+
+  return [
+    {
+      heading: t("When"),
+      kind: "text",
+      meaning: t("The day and the time, in UTC."),
+      width: WIDTHS.name,
+    },
+    {
+      heading: t({ description: "Over a column: the person who did something.", message: "Who" }),
+      kind: "text",
+      meaning: t("Who did it."),
+      width: WIDTHS.name,
+    },
+    {
+      heading: t({ description: "Over a column: a person's job at a school.", message: "Role" }),
+      kind: "text",
+      meaning: t("What they do at the school."),
+      width: WIDTHS.short,
+    },
+    {
+      heading: t({
+        description: "Over a column of “see” and “change”.",
+        message: "Seen or changed",
+      }),
+      kind: "text",
+      meaning: t("“see” when they opened it, and “change” when they changed it."),
+      width: WIDTHS.short,
+    },
+    {
+      heading: t({ description: "Over a column: a part of a school's records.", message: "Part" }),
+      kind: "text",
+      meaning: t("Which part of the records it’s in."),
+      width: WIDTHS.short,
+    },
+    {
+      heading: t({ description: "Over a column: what somebody did.", message: "What" }),
+      kind: "text",
+      meaning: t("What they did, by its name in our system."),
+      width: WIDTHS.name,
+    },
+    {
+      heading: t({ description: "Over a column: whom a change is about.", message: "About" }),
+      kind: "text",
+      meaning: t("Whom it’s about, when it’s about somebody."),
+      width: WIDTHS.name,
+    },
+    {
+      heading: t({ description: "The class a student is in.", message: "Class" }),
+      kind: "text",
+      meaning: t("The class, as the school calls it."),
+      width: WIDTHS.short,
+    },
+    {
+      heading: t({ description: "Over a column of older values.", message: "Before" }),
+      kind: "text",
+      meaning: t("What was there. Empty when there was nothing."),
+      width: WIDTHS.long,
+    },
+    {
+      heading: t({ description: "Over a column of newer values.", message: "After" }),
+      kind: "text",
+      meaning: t("What’s there since."),
+      width: WIDTHS.long,
+    },
+  ];
+}
 
 /** One day's history as a file. Taking it is in the history too. */
 export function ExportDay({ schoolId, today }: { schoolId: string; today: string }) {
   const t = useExtracted();
+  const columns = useHistoryColumns();
+  const save = useSaveTable();
+  const title = t("History");
   const { change, pending } = useChange();
   const [isOpen, setIsOpen] = useState(false);
   const [day, setDay] = useState(today);
@@ -35,8 +97,18 @@ export function ExportDay({ schoolId, today }: { schoolId: string; today: string
   const take = () =>
     change(() => exportHistoryAction({ day, schoolId }), {
       onDone: ({ rows }) => {
-        downloadFile(toCsv([COLUMNS, ...rows]), `history-${day}.csv`, "text/csv;charset=utf-8");
         setIsOpen(false);
+
+        save({
+          about: t("A row for each thing somebody opened or changed that day."),
+          columns: columns.map((column, index) => ({
+            ...column,
+            value: (row: string[]) => row[index] ?? "",
+          })),
+          fileName: `${title} ${day}`,
+          rows,
+          title,
+        });
       },
     });
 

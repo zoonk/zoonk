@@ -2,17 +2,29 @@ import { SchoolRootPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { NoResults } from "@/components/results/no-results";
 import { ResultsMenu } from "@/components/results/results-menu";
-import { readMeasure, readSource, readTerm } from "@/components/results/results-path";
+import {
+  isUse,
+  readMeasure,
+  readMonth,
+  readSource,
+  readTerm,
+} from "@/components/results/results-path";
 import { getResultsTitle } from "@/components/results/results-title";
 import { ResultsView } from "@/components/results/results-view";
 import { TownView } from "@/components/results/town-view";
+import { UsageView } from "@/components/results/usage-view";
 import { NewRound } from "@/components/rounds/new-round";
 import { RoundCovers } from "@/components/rounds/round-covers";
 import { RoundKeys } from "@/components/rounds/round-links";
 import { getCurrentSchool } from "@/lib/current-school";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getSignedInPerson } from "@/lib/signed-in-person";
-import { getResults, getTownResults } from "@zoonk/core/schools/results/get-results";
+import {
+  getResults,
+  getTownResults,
+  getTownUse,
+  getUse,
+} from "@zoonk/core/schools/results/get-results";
 import { getTownTests } from "@zoonk/core/schools/rounds/town-tests";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -44,6 +56,27 @@ async function New() {
   );
 }
 
+/** How much students do, for whoever reads the school's results or the town's. */
+async function Usage({
+  isTown,
+  month,
+  schoolId,
+}: {
+  isTown: boolean;
+  month: string | null;
+  schoolId: string;
+}) {
+  const use = readyOrMissing(
+    await (isTown ? getTownUse({ insideId: null, month, schoolId }) : getUse({ month, schoolId })),
+  );
+
+  return use ? (
+    <UsageView isTown={isTown} learningPath="/results" schoolId={schoolId} use={use} />
+  ) : (
+    <NoResults />
+  );
+}
+
 async function School({ searchParams }: Pick<Props, "searchParams">) {
   const [search, person, current] = await Promise.all([
     searchParams,
@@ -60,6 +93,10 @@ async function School({ searchParams }: Pick<Props, "searchParams">) {
   }
 
   const { id: schoolId, kind } = current.school;
+
+  if (isUse(search)) {
+    return <Usage isTown={kind === "network"} month={readMonth(search)} schoolId={schoolId} />;
+  }
 
   if (kind === "network") {
     const town = readyOrMissing(await getTownResults({ schoolId, source: readSource(search) }));
@@ -107,7 +144,7 @@ async function School({ searchParams }: Pick<Props, "searchParams">) {
   );
 }
 
-/** The same picture as a table, for whoever may take the numbers out, and how long teachers learned. */
+/** The same as a spreadsheet, for whoever may take the numbers out, and how long teachers learned. */
 async function Menu({ searchParams }: Pick<Props, "searchParams">) {
   const [search, current] = await Promise.all([searchParams, getCurrentSchool()]);
 
@@ -124,10 +161,9 @@ async function Menu({ searchParams }: Pick<Props, "searchParams">) {
     return (
       <ResultsMenu
         hasTraining
-        schoolId={schoolId}
-        table={
-          mayTake && town.status === "ready" && town.data.cells.length > 0
-            ? { kind: "town", source: town.data.source }
+        report={
+          mayTake && town.status === "ready"
+            ? { of: "town", schoolId, source: town.data.source, square: null }
             : null
         }
       />
@@ -145,12 +181,7 @@ async function Menu({ searchParams }: Pick<Props, "searchParams">) {
   return (
     <ResultsMenu
       hasTraining
-      schoolId={schoolId}
-      table={
-        mayTake && results && results.measures.length > 0
-          ? { kind: "school", measure: results.measure, termKey: results.termKey }
-          : null
-      }
+      report={mayTake && results ? { of: "school", schoolId, termKey: results.termKey } : null}
     />
   );
 }

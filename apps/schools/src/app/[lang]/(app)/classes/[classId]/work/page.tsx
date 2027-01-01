@@ -3,6 +3,7 @@ import { WaitingPage } from "@/components/app/waiting-page";
 import { SubjectPicture } from "@/components/look/picture";
 import { SubjectRow } from "@/components/look/subject-row";
 import { ClassWorkList, NothingGiven } from "@/components/work/class-work-list";
+import { getClassReportPath } from "@/lib/class-paths";
 import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getClassPath, getClassWorkPath, getGivePath } from "@/lib/school-paths";
@@ -12,7 +13,7 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { buttonVariants } from "@zoonk/ui/components/button";
-import { PlusIcon } from "lucide-react";
+import { ChartNoAxesColumnIcon, PlusIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { useExtracted } from "next-intl";
 import { getExtracted } from "next-intl/server";
@@ -98,6 +99,20 @@ async function Work({ params, searchParams }: Props) {
                   message: "Give work",
                 })
               : t("New test")}
+          </LearnLink>
+        )
+      }
+      actions={
+        work.length > 0 && (
+          <LearnLink
+            className={buttonVariants({ size: "bar", variant: "outline" })}
+            href={getClassReportPath(classId, { subjectId })}
+          >
+            <ChartNoAxesColumnIcon aria-hidden="true" data-icon="inline-start" />
+            {t({
+              description: "[noun] One page about what a class did in a term and what it knows.",
+              message: "Report",
+            })}
           </LearnLink>
         )
       }

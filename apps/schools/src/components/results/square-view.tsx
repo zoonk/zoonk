@@ -11,6 +11,8 @@ import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { ListGroup, ListRow } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useFormatShare } from "@zoonk/learn/_utils/percent";
+import { LearnLink } from "@zoonk/learn/learn-link";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { SkillCodes } from "../library/skill-codes";
 import { isLow } from "./low";
@@ -21,11 +23,30 @@ import { useComparedText, useResultText } from "./use-change-text";
 import { WritingPoints } from "./writing-points";
 
 type Skills = Extract<Awaited<ReturnType<typeof getResultSkills>>, { status: "ready" }>["data"];
-type OneClass = Results["classes"][number];
+/** With its own report, for whoever may see its work. */
+type OneClass = Results["classes"][number] & { href?: `/${string}` };
 type Marks = NonNullable<Skills["marks"]>;
 type TermName = { key: string; name: string };
 
 const CIRCLE = 64;
+
+function OneCircle({ children, href }: { children: React.ReactNode; href?: `/${string}` }) {
+  const className = "flex flex-col items-center gap-1.5";
+
+  return href ? (
+    <LearnLink
+      className={cn(
+        className,
+        "focus-visible:ring-ring/50 press rounded-xl outline-none focus-visible:ring-[3px]",
+      )}
+      href={href}
+    >
+      {children}
+    </LearnLink>
+  ) : (
+    <div className={className}>{children}</div>
+  );
+}
 
 /** Each class with its number under it, by its name and never in the order of its number. */
 function Classes({ classes, scale }: { classes: readonly OneClass[]; scale: Scale | null }) {
@@ -42,12 +63,14 @@ function Classes({ classes, scale }: { classes: readonly OneClass[]; scale: Scal
           const { now, was } = toText(one, scale);
 
           return (
-            <li className="flex flex-col items-center gap-1.5" key={one.id}>
-              <ClassCircle name={one.name} size={CIRCLE} />
-              <span className="text-sm font-semibold tabular-nums">
-                {now || t("Too few students to say")}
-              </span>
-              {was && <span className="text-muted-foreground text-xs tabular-nums">{was}</span>}
+            <li key={one.id}>
+              <OneCircle href={one.href}>
+                <ClassCircle name={one.name} size={CIRCLE} />
+                <span className="text-sm font-semibold tabular-nums">
+                  {now || t("Too few students to say")}
+                </span>
+                {was && <span className="text-muted-foreground text-xs tabular-nums">{was}</span>}
+              </OneCircle>
             </li>
           );
         })}
@@ -171,7 +194,7 @@ function AskedSkills({
   );
 }
 
-/** One grade in one subject: what it was asked, its classes and how it went. A single class has nobody beside it. */
+/** One grade in one subject: what it was asked, its classes and how it went. A single class is there to be opened. */
 export function SquareView({
   classes,
   languages,
@@ -198,7 +221,9 @@ export function SquareView({
       {skills.skills.length > 0 && (
         <AskedSkills skills={skills} subjectKey={subjectKey} toPath={toPath} />
       )}
-      {classes.length > 1 && <Classes classes={classes} scale={scale} />}
+      {(classes.length > 1 || classes.some(({ href }) => href)) && (
+        <Classes classes={classes} scale={scale} />
+      )}
       {marks && <Below marks={marks} />}
       {marks && marks.terms.length > 1 && <Terms marks={marks} terms={terms} />}
       <WritingPoints languages={languages} points={skills.points} />

@@ -21,6 +21,7 @@ const NOT_LOOKED_FOR = new Set([
   "/results/square",
   "/results/town",
   "/results/training",
+  "/results/use",
   "/schools/agreement",
   "/settings/grading/bring",
   "/settings/grading/curriculum",

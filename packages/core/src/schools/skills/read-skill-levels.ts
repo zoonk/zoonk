@@ -49,6 +49,7 @@ export async function readSkillLevels({
   school,
   skillIds = null,
   teaches,
+  until = null,
 }: {
   db: SchoolsDb;
   now: Date;
@@ -57,6 +58,8 @@ export async function readSkillLevels({
   /** Every skill they were asked about when it's left out. */
   skillIds?: readonly string[] | null;
   teaches: boolean;
+  /** Where they stood at that moment, such as a term's end. Where they stand now when it's left out. */
+  until?: Date | null;
 }): Promise<SkillStanding[]> {
   if (personIds.length === 0 || skillIds?.length === 0) {
     return [];
@@ -96,6 +99,7 @@ export async function readSkillLevels({
             FROM work_answers
             WHERE person_id = person.id AND skill_id = skill.id
               AND round = 1 AND verdict IN ('right', 'wrong')
+              AND (${until}::timestamp IS NULL OR answered_at < ${until}::timestamp)
               AND work_id <> ALL (${sql.param(running)}::uuid[])
             ORDER BY answered_at DESC, id DESC LIMIT ${NEWEST}
           ) newest
