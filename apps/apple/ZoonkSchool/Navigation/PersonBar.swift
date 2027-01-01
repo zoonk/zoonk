@@ -10,6 +10,8 @@ struct PersonBar: ToolbarContent {
   let hasTitle: Bool
   /// The week is the web's own page, and only someone with classes has one to look at.
   let hasWeek: Bool
+  /// An iPad's tabs leave the bar no room for it, so it's under their face.
+  let isWeekInMenu: Bool
   /// Where a name, a class or a place is found from here.
   let findsAt: SchoolHere?
 
@@ -18,7 +20,7 @@ struct PersonBar: ToolbarContent {
       ToolbarItem(placement: .topBarLeading) { SchoolMenu(nameWidth: nameWidth) }
         .sharedBackgroundVisibility(.hidden)
     }
-    if hasWeek {
+    if hasWeek, !isWeekInMenu {
       ToolbarItem(placement: .topBarTrailing) {
         Link(destination: WebAddress.school("week")) {
           Label {
@@ -32,10 +34,14 @@ struct PersonBar: ToolbarContent {
     if let findsAt {
       ToolbarItem(placement: .topBarTrailing) { FindButton(schoolID: findsAt.id) }
     }
-    if hasWeek || findsAt != nil { ToolbarSpacer(.fixed, placement: .topBarTrailing) }
+    if (hasWeek && !isWeekInMenu) || findsAt != nil {
+      ToolbarSpacer(.fixed, placement: .topBarTrailing)
+    }
     // A circle already, which the bar's glass would widen.
-    ToolbarItem(placement: .topBarTrailing) { AccountMenu(person: person) }
-      .sharedBackgroundVisibility(.hidden)
+    ToolbarItem(placement: .topBarTrailing) {
+      AccountMenu(person: person, hasWeek: hasWeek && isWeekInMenu)
+    }
+    .sharedBackgroundVisibility(.hidden)
   }
 }
 
@@ -152,6 +158,7 @@ struct AccountMenu: View {
   @Environment(SchoolRouter.self) private var router
 
   let person: PersonHere
+  var hasWeek = false
 
   @State private var asksToLeave = false
 
@@ -161,6 +168,11 @@ struct AccountMenu: View {
     Menu {
       Section(who) {
         if person.who.kind == .student { StudentMenuItems() }
+        if hasWeek {
+          webItem(
+            Text("Week", tableName: "Today", comment: "A teacher's classes of one week."),
+            page: "week")
+        }
         if let school = dependencies.sessions.here.school {
           if school.runsSchool, school.hasLibrary {
             webItem(Text(SchoolPlace.library.title), page: "library")

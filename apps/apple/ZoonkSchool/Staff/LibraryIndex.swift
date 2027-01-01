@@ -25,7 +25,6 @@ private struct LibraryDoors: View {
   let list: Resource<SchoolClasses>?
 
   private var words: String { typed.trimmingCharacters(in: .whitespacesAndNewlines) }
-  private var search: URL { WebAddress.school("library", query: ["find": words]) }
 
   var body: some View {
     PlacePage(.library) {
@@ -33,11 +32,8 @@ private struct LibraryDoors: View {
         SearchField(
           prompt: Text("What are you teaching?", tableName: "Places"), typed: $typed
         )
-        .onSubmit { if !words.isEmpty { openURL(search) } }
-        if !words.isEmpty {
-          WebPageButton(words: FindPage.title, page: search)
-            .buttonStyle(.mainAction)
-            .listBlock()
+        .onSubmit {
+          if !words.isEmpty { openURL(WebAddress.school("library", query: ["find": words])) }
         }
       }
 

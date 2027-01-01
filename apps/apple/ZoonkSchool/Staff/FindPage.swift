@@ -56,8 +56,13 @@ private struct FindScreen: View {
             Button {
               router.open(ClassPage(classID: one.id, name: one.name))
             } label: {
-              ListRow(one.name) { ClassCircle(name: one.name, isNamed: true, size: 44) }
-                .disclosureChevron()
+              ListRow(
+                one.name,
+                description: one.teachers.isEmpty ? nil : Text(verbatim: one.teachers.asList)
+              ) {
+                ClassCircle(name: one.name, isNamed: true, size: 44)
+              }
+              .disclosureChevron()
             }
             .tint(.primary)
           }

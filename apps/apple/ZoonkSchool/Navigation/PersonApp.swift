@@ -102,6 +102,7 @@ private struct PlaceRoot: View {
           } else {
             PersonBar(
               person: person, nameWidth: nameWidth, hasTitle: isTitleInBar, hasWeek: hasWeek,
+              isWeekInMenu: sizeClass == .regular && barWidth < 1000,
               findsAt: findsAt)
           }
         }
