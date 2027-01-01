@@ -9936,9 +9936,8 @@ msgctxt "ocbCYR"
 msgid "This test isn’t open yet"
 msgstr "Ce contrôle n’est pas encore ouvert"
 
+#. [own-test] On a button, after a student's own test: opens how they did.
 #: src/components/own-test/test-stops.tsx
-#: src/components/room/room-end.tsx
-#: src/components/scan/scan-panel.tsx
 msgctxt "zDR51u"
 msgid "See how it went"
 msgstr "Voir le résultat"
@@ -15387,6 +15386,12 @@ msgstr "{title} : corrigé"
 msgctxt "YFpjyN"
 msgid "Two answers"
 msgstr "Deux réponses"
+
+#. [class-test] On a button a teacher presses, after a class's test: opens how the class did.
+#: src/components/tests/see-class-test.tsx
+msgctxt "seeClassTest"
+msgid "See how it went"
+msgstr "Voir les résultats"
 
 #. An answer that isn't right.
 #: src/components/tests/student-test.tsx

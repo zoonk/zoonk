@@ -2,6 +2,11 @@ import { PageTopBar } from "@zoonk/ui/components/page-top";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { Page, PageHeader, PageHeaderContent, PageSubtitle, PageTitle } from "../_components/page";
+import {
+  WHOLE_TITLE_CLASS,
+  WHOLE_TITLE_ROW_CLASS,
+  WHOLE_TITLE_SIDE_CLASS,
+} from "../_components/whole-title";
 import { NO_WAY_BACK } from "./learn-shell";
 import { PlaceBack } from "./place-back";
 
@@ -34,14 +39,6 @@ function TitleAction({ children }: { children: React.ReactNode }) {
   return children && <div className="mt-1.5 flex h-8 items-center self-start">{children}</div>;
 }
 
-/**
- * A title never breaks inside a word to make room for the button that ends its row, which a long word in German or
- * Polish would. Where the two don't fit beside each other, the button goes under it.
- */
-const TITLE_ROW_CLASS = "flex-wrap gap-y-2";
-const TITLE_SIDE_CLASS = "grow basis-[min-content]";
-const WHOLE_WORDS_CLASS = "wrap-break-word";
-
 /** One of the pages the sidebar lists. Its own action ends its title's row. */
 export function PlaceRootPage({
   account,
@@ -63,9 +60,9 @@ export function PlaceRootPage({
     <>
       <RootBar account={account} identity={identity} />
       <Page {...page}>
-        <PageHeader className={cn(TITLE_ROW_CLASS, hidesTitleOnPhone && "max-lg:sr-only")}>
-          <PageHeaderContent className={TITLE_SIDE_CLASS}>
-            <PageTitle className={WHOLE_WORDS_CLASS}>{title}</PageTitle>
+        <PageHeader className={cn(WHOLE_TITLE_ROW_CLASS, hidesTitleOnPhone && "max-lg:sr-only")}>
+          <PageHeaderContent className={WHOLE_TITLE_SIDE_CLASS}>
+            <PageTitle className={WHOLE_TITLE_CLASS}>{title}</PageTitle>
           </PageHeaderContent>
           <div className={hidesTitleOnPhone ? "max-lg:hidden" : "contents"}>
             <TitleAction>{action}</TitleAction>
@@ -115,9 +112,9 @@ export function PlaceChildPage({
       />
       <Page {...page}>
         {header ?? (
-          <PageHeader className={TITLE_ROW_CLASS}>
-            <PageHeaderContent className={TITLE_SIDE_CLASS}>
-              <PageTitle className={WHOLE_WORDS_CLASS}>{title}</PageTitle>
+          <PageHeader className={WHOLE_TITLE_ROW_CLASS}>
+            <PageHeaderContent className={WHOLE_TITLE_SIDE_CLASS}>
+              <PageTitle className={WHOLE_TITLE_CLASS}>{title}</PageTitle>
               {subtitle && <PageSubtitle>{subtitle}</PageSubtitle>}
             </PageHeaderContent>
             {readout}

@@ -4,10 +4,11 @@ import { SchoolLink } from "@/components/app/school-link";
 import { getTestPath } from "@/lib/school-paths";
 import { getWaitingSheets, subscribeToSheets } from "@/offline/waiting-sheets";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
-import { TaskActionBar, TaskActionLabel, TaskActions } from "@zoonk/learn/_components/task-layout";
+import { TaskActionBar, TaskActions } from "@zoonk/learn/_components/task-layout";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { useExtracted } from "next-intl";
 import { useSyncExternalStore } from "react";
+import { SeeClassTest } from "../tests/see-class-test";
 import { FileButton } from "./file-button";
 import { ShownSheet, StrangerNote } from "./shown-sheet";
 import { type Pile } from "./use-pile";
@@ -93,7 +94,7 @@ export function ScanPanel({
   const { asked, isAllRead, read, refused } = pile;
 
   // Somebody is away on most test days, so the way on doesn't wait for the last one.
-  const words = <TaskActionLabel>{t("See how it went")}</TaskActionLabel>;
+  const words = <SeeClassTest />;
   const isMostRead = read.count >= read.of / 2 && read.count > 0;
 
   return (

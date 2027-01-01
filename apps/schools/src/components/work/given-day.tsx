@@ -28,7 +28,7 @@ export function GivenDay({
 
   return (
     <DueField
-      className="w-fit"
+      className="w-fit whitespace-nowrap max-[20rem]:whitespace-normal"
       dueOn={shown}
       given={{ ...days, today }}
       onPick={(day) =>

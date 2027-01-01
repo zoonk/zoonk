@@ -9936,9 +9936,8 @@ msgctxt "ocbCYR"
 msgid "This test isn’t open yet"
 msgstr "Questa verifica non è ancora aperta"
 
+#. [own-test] On a button, after a student's own test: opens how they did.
 #: src/components/own-test/test-stops.tsx
-#: src/components/room/room-end.tsx
-#: src/components/scan/scan-panel.tsx
 msgctxt "zDR51u"
 msgid "See how it went"
 msgstr "Vedi com’è andata"
@@ -15388,6 +15387,12 @@ msgctxt "YFpjyN"
 msgid "Two answers"
 msgstr "Due risposte"
 
+#. [class-test] On a button a teacher presses, after a class's test: opens how the class did.
+#: src/components/tests/see-class-test.tsx
+msgctxt "seeClassTest"
+msgid "See how it went"
+msgstr "Vedi com’è andata"
+
 #. An answer that isn't right.
 #: src/components/tests/student-test.tsx
 msgctxt "NegoE_"
@@ -16949,7 +16954,7 @@ msgstr "Entro quando?"
 #: src/components/work/due-field.tsx
 msgctxt "UxJhdT"
 msgid "Due any day"
-msgstr "Consegna in qualsiasi giorno"
+msgstr "Senza scadenza"
 
 #. When work was due, once that day passed. {day} is a date.
 #: src/components/work/due-field.tsx

@@ -2,6 +2,7 @@ import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type LearnLinkComponentProps } from "../learn-context";
 import { LearnLink } from "../learn-link";
+import { MONO_WORDS_CLASS } from "./mono-words";
 import { SURFACE_CLASS } from "./surface";
 import { TITLE_ROW_CLASS } from "./title-row";
 
@@ -298,7 +299,8 @@ export function ListRowTrailing({ className, ...props }: React.ComponentProps<"s
   return (
     <span
       className={cn(
-        "text-muted-foreground flex min-w-0 items-center gap-2 font-mono text-xs tabular-nums",
+        "text-muted-foreground flex min-w-0 items-center gap-2 text-xs tabular-nums",
+        MONO_WORDS_CLASS,
         className,
       )}
       data-slot="list-row-trailing"

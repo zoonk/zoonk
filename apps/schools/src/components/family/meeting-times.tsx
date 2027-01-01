@@ -100,11 +100,14 @@ function DayTimes({
       <span className="text-base font-medium" id={groupId}>
         {first && show(first.startsAt).day}
       </span>
-      <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-2.5">
         {times.map(({ id, startsAt }) => (
           <Button
             aria-pressed={picked === id}
-            className={cn("h-14 rounded-xl text-lg", picked !== id && ON_COVER_CLASS)}
+            className={cn(
+              "h-14 rounded-xl px-2 text-lg whitespace-nowrap",
+              picked !== id && ON_COVER_CLASS,
+            )}
             key={id}
             onClick={() => onPick(id)}
             type="button"

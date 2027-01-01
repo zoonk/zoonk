@@ -9936,9 +9936,8 @@ msgctxt "ocbCYR"
 msgid "This test isn’t open yet"
 msgstr "このテストはまだ始まっていません"
 
+#. [own-test] On a button, after a student's own test: opens how they did.
 #: src/components/own-test/test-stops.tsx
-#: src/components/room/room-end.tsx
-#: src/components/scan/scan-panel.tsx
 msgctxt "zDR51u"
 msgid "See how it went"
 msgstr "けっかを見る"
@@ -15387,6 +15386,12 @@ msgstr "{title}：正答"
 msgctxt "YFpjyN"
 msgid "Two answers"
 msgstr "答えが2つ"
+
+#. [class-test] On a button a teacher presses, after a class's test: opens how the class did.
+#: src/components/tests/see-class-test.tsx
+msgctxt "seeClassTest"
+msgid "See how it went"
+msgstr "結果を見る"
 
 #. An answer that isn't right.
 #: src/components/tests/student-test.tsx

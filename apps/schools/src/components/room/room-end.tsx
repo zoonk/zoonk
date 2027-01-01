@@ -16,6 +16,7 @@ import { TaskFrame } from "@zoonk/learn/shell/task-frame";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { RoomGoal } from "../goal/room-goal";
+import { SeeClassTest } from "../tests/see-class-test";
 import { RaceTrack } from "./race-track";
 import { RoomTally } from "./room-tally";
 
@@ -56,14 +57,16 @@ export function RoomEnd({
             href={set.testId ? getTestPath(set.testId) : getClassPath(classId)}
             link={SchoolLink}
           >
-            <TaskActionLabel>
-              {set.testId
-                ? t("See how it went")
-                : t({
-                    description: "[button] Leaves a finished lesson for the Today page.",
-                    message: "Done",
-                  })}
-            </TaskActionLabel>
+            {set.testId ? (
+              <SeeClassTest />
+            ) : (
+              <TaskActionLabel>
+                {t({
+                  description: "[button] Leaves a finished lesson for the Today page.",
+                  message: "Done",
+                })}
+              </TaskActionLabel>
+            )}
           </EnterLink>
         </TaskActions>
       }
