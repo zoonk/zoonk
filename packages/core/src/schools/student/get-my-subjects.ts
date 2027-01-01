@@ -7,7 +7,7 @@ import { type CourseUnit } from "../../library/courses/load-course-lessons";
 import { loadLanguagePath } from "../../library/courses/load-language-path";
 import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
-import { seeMyLanguage } from "../language/placement";
+import { getMyLanguage } from "../language/get-my-language";
 import { defineSchoolTask } from "../phone/define-school-task";
 import { dayItemSchema, ownSubjectSchema, studentDaySchema } from "./day-contract";
 import { getMyLibrary } from "./get-my-day";
@@ -118,7 +118,7 @@ async function readLanguageTopics({
   courseId: string;
 }) {
   const [answer, units] = await Promise.all([
-    askSchool(seeMyLanguage, { classSubjectId, courseId }),
+    getMyLanguage({ classSubjectId, courseId }),
     getLanguageUnits(courseId),
   ]);
 

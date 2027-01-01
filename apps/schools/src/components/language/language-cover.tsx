@@ -34,8 +34,9 @@ export function LanguageCover({
   const format = useFormatIsoDate();
   const router = useRouter();
   const { change, pending } = useChange();
-  const { canTeach, rule, starts } = report;
+  const { canTeach, own, rule, starts } = report;
   const asked = rule?.minutes ?? 0;
+  const { count, done } = classProgress(week);
   const [isOpen, setIsOpen] = useState(false);
 
   const save = (given: { enrollmentIds: string[]; minutes: number }) =>
@@ -66,7 +67,8 @@ export function LanguageCover({
     </LearnLink>
   );
 
-  if (asked === 0 && canTeach) {
+  // Nobody has any, this week or from the next: some students can have their own where the class has none.
+  if (asked === 0 && count === 0 && own.length === 0 && canTeach) {
     return (
       <>
         <SchoolCover
@@ -90,11 +92,12 @@ export function LanguageCover({
     );
   }
 
-  const { count, done } = classProgress(week);
-
-  const weekly = t("{count, plural, one {# minute} other {# minutes}} a week", { count: asked });
   const isAhead = asked > 0 && starts > week.from && count === 0;
-  const none = asked > 0 ? weekly : t("No weekly goal");
+
+  const weekly =
+    asked > 0
+      ? t("{count, plural, one {# minute} other {# minutes}} a week", { count: asked })
+      : t("No weekly goal");
 
   return (
     <>
@@ -132,7 +135,7 @@ export function LanguageCover({
                 message: "{done} of {count} did their minutes",
                 values: { count: String(count), done: String(done) },
               })
-            : none
+            : weekly
         }
       />
       {sheet}
