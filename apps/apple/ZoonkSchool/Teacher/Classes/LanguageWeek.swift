@@ -74,7 +74,8 @@ struct LanguageWeekSection: View {
     let failure = change.problem.map { _ in AmountTiles.notSaved }
 
     SchoolShelf {
-      if asked == 0, report.canTeach {
+      // Some can have minutes of their own where the class has none, and who did them stays in reach.
+      if asked == 0, week.progress.of == 0, report.own.isEmpty, report.canTeach {
         SchoolCover(
           .kind(.minutes), title: String(localized: "How much practice a week?", table: "Teacher"),
           ground: .language, failure: failure
@@ -93,9 +94,12 @@ struct LanguageWeekSection: View {
   }
 
   private func asking(_ asked: Int, _ report: LanguageWeeks, _ week: Week) -> some View {
-    let weekly = String(
-      localized: "\(asked) minutes a week", table: "Teacher",
-      comment: "How long each student practices a language each week.")
+    let weekly =
+      asked > 0
+      ? String(
+        localized: "\(asked) minutes a week", table: "Teacher",
+        comment: "How long each student practices a language each week.")
+      : String(localized: "No weekly goal", table: "Teacher")
     let isAhead = asked > 0 && report.starts > week.from && week.progress.of == 0
 
     let progress = week.progress
@@ -115,7 +119,7 @@ struct LanguageWeekSection: View {
           localized: "\(progress.done) of \(progress.of) did their minutes", table: "Teacher",
           comment:
             "How many students, of how many in the class, did what they were asked this week.")
-        : asked > 0 ? weekly : String(localized: "No weekly goal", table: "Teacher"),
+        : weekly,
       line: isAhead
         ? LanguageStarts.words(report, week) : String(localized: "This week", table: "Teacher"),
       ground: .language
@@ -348,11 +352,11 @@ private struct LanguageStudentScreen: View {
     }
   }
 
-  /// The class to write from, for somebody who did less than they were asked and whose family hears.
+  /// This class, for somebody who did less than they were asked and whose family hears.
   private func writesHome(_ student: WeekStudent) -> String? {
     let person = dependencies.teacher.classes.people[page.personID].value?.student
     return student.minutes < student.target && person?.hears?.isEmpty == false
-      ? person?.classes.first?.id : nil
+      ? dependencies.teacher.languages.weeks[page.subjectID].value?.classId : nil
   }
 
   /// How much of what they were asked for, which is what the page is about.
