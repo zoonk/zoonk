@@ -70,9 +70,9 @@ export function HeadCount({
   const words = by
     ? t.rich({
         description:
-          "Under a course's name: how many of its people have finished it, and the day it's for. The first number is large. {day} is a weekday such as “Friday” or a date such as “January 15”.",
+          "Under a course's name: how many of its people have finished it, and the day it's for. The first number is large. {day} is a weekday such as “Friday” or a date such as “January 15”. “By today” is when it's due, never “so far”.",
         message:
-          "<big>{done, number}</big> of {total, plural, one {# person} other {# people}}, {isToday, select, yes {for today} other {by {day}}}",
+          "<big>{done, number}</big> of {total, plural, one {# person} other {# people}}, {isToday, select, yes {by today} other {by {day}}}",
         values: { ...by, big, done, total },
       })
     : t.rich({

@@ -32,8 +32,8 @@ export function useRequiredItems({ company, today }: OnHome) {
         key: id,
         line: t({
           description:
-            "Under a training only a person can teach. {day} is the day people need it by, a weekday such as “Friday” or a date such as “January 15”.",
-          message: "Somebody teaches it, {isToday, select, yes {for today} other {by {day}}}",
+            "Under a training only a person can teach. {day} is the day people need it by, a weekday such as “Friday” or a date such as “January 15”. “By today” is when it's due, never “so far”.",
+          message: "Somebody teaches it, {isToday, select, yes {by today} other {by {day}}}",
           values: toDue(dueOn),
         }),
         mark: <DayMark>{toDay(dueOn)}</DayMark>,

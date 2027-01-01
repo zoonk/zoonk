@@ -4411,10 +4411,10 @@ msgctxt "cSK8Kw"
 msgid "{count, plural, one {# person gets in once your plan starts} other {# people get in once your plan starts}}"
 msgstr "{count, plural, other {요금제가 시작되면 #명이 들어올 수 있어요}}"
 
-#. Under a training only a person can teach. {day} is the day people need it by, a weekday such as “Friday” or a date such as “January 15”.
+#. Under a training only a person can teach. {day} is the day people need it by, a weekday such as “Friday” or a date such as “January 15”. “By today” is when it's due, never “so far”.
 #: src/components/home/use-required-items.tsx
-msgctxt "tp0CsQ"
-msgid "Somebody teaches it, {isToday, select, yes {for today} other {by {day}}}"
+msgctxt "1r5mTP"
+msgid "Somebody teaches it, {isToday, select, yes {by today} other {by {day}}}"
 msgstr "사람이 직접 가르치는 교육, {isToday, select, yes {오늘까지} other {{day}까지}}"
 
 #. On the first page of whoever runs training: people who took it and whose signature isn't there yet, on a screen or on paper.
@@ -5969,10 +5969,10 @@ msgctxt "S7_5f1"
 msgid "{done, number} of {people, number}"
 msgstr "{done, number}/{people, number}"
 
-#. Under a course's name: how many of its people have finished it, and the day it's for. The first number is large. {day} is a weekday such as “Friday” or a date such as “January 15”.
+#. Under a course's name: how many of its people have finished it, and the day it's for. The first number is large. {day} is a weekday such as “Friday” or a date such as “January 15”. “By today” is when it's due, never “so far”.
 #: src/components/look/thing-head.tsx
-msgctxt "VNWlHe"
-msgid "<big>{done, number}</big> of {total, plural, one {# person} other {# people}}, {isToday, select, yes {for today} other {by {day}}}"
+msgctxt "aYycmG"
+msgid "<big>{done, number}</big> of {total, plural, one {# person} other {# people}}, {isToday, select, yes {by today} other {by {day}}}"
 msgstr "{total, plural, other {#명}} 중 <big>{done, number}</big>명 완료, {isToday, select, yes {오늘까지} other {{day}까지}}"
 
 #. Under a course's name: how many of its people have finished it. The first number is large.

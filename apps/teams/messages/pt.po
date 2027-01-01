@@ -4411,10 +4411,10 @@ msgctxt "cSK8Kw"
 msgid "{count, plural, one {# person gets in once your plan starts} other {# people get in once your plan starts}}"
 msgstr "{count, plural, one {# pessoa entra quando seu plano começar} other {# pessoas entram quando seu plano começar}}"
 
-#. Under a training only a person can teach. {day} is the day people need it by, a weekday such as “Friday” or a date such as “January 15”.
+#. Under a training only a person can teach. {day} is the day people need it by, a weekday such as “Friday” or a date such as “January 15”. “By today” is when it's due, never “so far”.
 #: src/components/home/use-required-items.tsx
-msgctxt "tp0CsQ"
-msgid "Somebody teaches it, {isToday, select, yes {for today} other {by {day}}}"
+msgctxt "1r5mTP"
+msgid "Somebody teaches it, {isToday, select, yes {by today} other {by {day}}}"
 msgstr "Alguém ensina, {isToday, select, yes {para hoje} other {até {day}}}"
 
 #. On the first page of whoever runs training: people who took it and whose signature isn't there yet, on a screen or on paper.
@@ -5969,10 +5969,10 @@ msgctxt "S7_5f1"
 msgid "{done, number} of {people, number}"
 msgstr "{done, number} de {people, number}"
 
-#. Under a course's name: how many of its people have finished it, and the day it's for. The first number is large. {day} is a weekday such as “Friday” or a date such as “January 15”.
+#. Under a course's name: how many of its people have finished it, and the day it's for. The first number is large. {day} is a weekday such as “Friday” or a date such as “January 15”. “By today” is when it's due, never “so far”.
 #: src/components/look/thing-head.tsx
-msgctxt "VNWlHe"
-msgid "<big>{done, number}</big> of {total, plural, one {# person} other {# people}}, {isToday, select, yes {for today} other {by {day}}}"
+msgctxt "aYycmG"
+msgid "<big>{done, number}</big> of {total, plural, one {# person} other {# people}}, {isToday, select, yes {by today} other {by {day}}}"
 msgstr "<big>{done, number}</big> de {total, plural, one {# pessoa} other {# pessoas}}, {isToday, select, yes {para hoje} other {até {day}}}"
 
 #. Under a course's name: how many of its people have finished it. The first number is large.
