@@ -32,3 +32,5 @@ https://api.zoonk.com/mcp
 - [How approval works](/docs/approving)
 - [Everything a tool can do](/docs/tools)
 - [API](/docs/api)
+
+Stuck? Write to [hello@zoonk.com](mailto:hello@zoonk.com).

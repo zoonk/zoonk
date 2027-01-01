@@ -10,7 +10,7 @@ const SKILL = join(APP, "public/.well-known/agent-skills/zoonk-brands/SKILL.md")
 /** Names every file the plugin wrote, so a later version takes away only what an earlier one left. */
 const WRITTEN = ".plugin-files";
 
-async function readFiles(): Promise<Record<string, string>> {
+export async function readPluginFiles(): Promise<Record<string, string>> {
   const [skill, logo, license] = await Promise.all(
     [SKILL, join(APP, "src/app/icon.svg"), join(APP, "../../LICENSE")].map((path) =>
       readFile(path, "utf8"),
@@ -48,7 +48,7 @@ async function listWritten(to: string): Promise<string[]> {
 
 /** Writes the plugin in `to`, an empty folder or a copy of the plugin whose other files stay. */
 export async function writePlugin(to: string): Promise<void> {
-  const files = await readFiles();
+  const files = await readPluginFiles();
 
   await mkdir(to, { recursive: true });
 

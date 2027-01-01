@@ -82,6 +82,14 @@ const COMMANDS = new Map<string, CommandSpec>([
     },
   ],
   [
+    "staff write-demo-company",
+    {
+      arguments: 0,
+      build: (_args, { apply }) => post("/staff/demo-company", { apply: apply === true }),
+      options: ["apply"],
+    },
+  ],
+  [
     "staff write-sample-openings",
     { arguments: "any", build: sampleOpeningsCommand, options: ["apply"] },
   ],

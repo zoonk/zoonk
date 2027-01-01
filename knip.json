@@ -58,6 +58,7 @@
         ".eloqnt/config.ts",
         "e2e/fake-api.mts",
         "src/lib/markdown-site.ts!",
+        "src/plugin/write-openai-upload.mts!",
         "src/plugin/write-plugin.mts!"
       ],
       "project": ["src/**/*.{ts,tsx,mts,mdx}!", "e2e/**/*.{ts,mts}"]

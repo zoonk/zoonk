@@ -160,7 +160,7 @@
                         "billing": {
                           "type": "string",
                           "format": "uri",
-                          "description": "The plan, the monthly limit and invoices"
+                          "description": "The plan, the monthly limit and invoices. Without a plan, what one includes"
                         },
                         "changes": {
                           "type": "string",

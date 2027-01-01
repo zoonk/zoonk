@@ -63,7 +63,11 @@ async function lacksPlan({ organizationId }: BrandActor, changes: readonly Store
 }
 
 /** Publishes what this same person changed by hand, and nothing anyone or anything else proposed. */
-async function publishOwn(actor: BrandActor, batchId: string): Promise<PublishResult> {
+async function publishOwn(
+  actor: BrandActor,
+  batchId: string,
+  { isFree = false }: { isFree?: boolean } = {},
+): Promise<PublishResult> {
   const scope = authorScope(actor);
 
   const own = {
@@ -88,7 +92,7 @@ async function publishOwn(actor: BrandActor, batchId: string): Promise<PublishRe
     return { status: "forbidden" };
   }
 
-  if (await lacksPlan(actor, changes)) {
+  if (!isFree && (await lacksPlan(actor, changes))) {
     return { status: "subscriptionNeeded" };
   }
 
@@ -115,10 +119,12 @@ async function publish(
   {
     action,
     actor,
+    isFree = false,
     seen = [],
   }: {
     action: "publish" | "undo";
     actor: Awaited<ReturnType<typeof getPublisher>>;
+    isFree?: boolean;
     seen?: readonly SeenField[];
   },
   read: (actor: BrandActor) => ReturnType<typeof readUndo> | ReturnType<typeof readChanges>,
@@ -135,10 +141,11 @@ async function publish(
       : await submitChanges<Unstored>(actor, submission, async (fixes) => {
           // Before anything is stored, so a refused edit leaves nothing waiting for its pictures.
           if (
-            await lacksPlan(
+            !isFree &&
+            (await lacksPlan(
               actor,
               fixes.flatMap(({ fix }) => fix.changes),
-            )
+            ))
           ) {
             return { status: "subscriptionNeeded" };
           }
@@ -151,7 +158,9 @@ async function publish(
   // someone who undid it first.
   const isStale = action === "undo" && stored.status === "invalid";
   const refused = isStale ? { fields: [], status: "changed" as const } : stored;
-  const result = refused.status === "stored" ? await publishOwn(actor, refused.batchId) : refused;
+
+  const result =
+    refused.status === "stored" ? await publishOwn(actor, refused.batchId, { isFree }) : refused;
 
   logBrandChange({
     action,
@@ -188,16 +197,21 @@ export async function publishBrandChanges({
   });
 }
 
-/** Internal workflow bridge: a change the company's team asked for, which a run finishes for its owner. */
+/**
+ * Internal workflow bridge: a change the company's team asked for, which a run finishes for its owner.
+ * `isFree` is for what Zoonk itself writes for a company with no plan.
+ */
 export async function publishForOwner({
   input,
+  isFree,
   organizationId,
 }: {
   input: unknown;
+  isFree?: boolean;
   organizationId: string;
 }): Promise<PublishResult> {
   const actor = await getOwnerActor(organizationId);
-  return publish({ action: "publish", actor }, (owner) => readChanges(owner, input));
+  return publish({ action: "publish", actor, isFree }, (owner) => readChanges(owner, input));
 }
 
 /** Puts back what a change replaced, as a new change. One made since stays, and the undo ends stale. */

@@ -7,6 +7,7 @@ import { readBearerToken } from "../../auth/bearer-token";
 import { getMemberSession, getSession } from "../../users/get-session";
 import { findBrandSubscription } from "../sites/subscription";
 import { type BrandRole, holdsRole, readBrandRole } from "../team/roles";
+import { isDemoCompany } from "./demo-company";
 
 /** A person working in the dashboard themselves, not an AI acting for them. */
 export const DASHBOARD_CLIENT = "dashboard";
@@ -227,6 +228,10 @@ export async function getBrandEditor(request: {
     return actor;
   }
 
-  const subscription = await findBrandSubscription({ organizationId: actor.organizationId });
-  return subscription ? actor : { status: "subscriptionNeeded" };
+  const isTried = request.toolScope !== undefined && isDemoCompany(actor.organizationId);
+
+  const isCovered =
+    isTried || (await findBrandSubscription({ organizationId: actor.organizationId }));
+
+  return isCovered ? actor : { status: "subscriptionNeeded" };
 }

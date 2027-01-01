@@ -15,6 +15,7 @@
     "i18n:lint": "eloqnt lint --strict",
     "i18n": "translate-aligned",
     "plugin": "node src/plugin/write-plugin.mts",
+    "plugin:openai": "node src/plugin/write-openai-upload.mts",
     "site-pictures": "pnpm -w site-pictures:pull brands",
     "start": "node ../../scripts/dev/run-service.mts brands start:app",
     "start:app": "next start",

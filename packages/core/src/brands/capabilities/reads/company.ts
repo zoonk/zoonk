@@ -1,5 +1,6 @@
 import "server-only";
 import { db, foundRow, matching, tables } from "@zoonk/db";
+import { BRANDS_PRICING_URL } from "@zoonk/utils/url";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { withoutTeamOnly } from "../../../content-fixes/_utils/team-only-batches";
@@ -10,7 +11,11 @@ import { brandRoleSchema } from "../../team/roles";
 import { defineCapability } from "../define-capability";
 
 const links = z.object({
-  billing: z.url().meta({ description: "The plan, the monthly limit and invoices" }),
+  billing: z
+    .url()
+    .meta({
+      description: "The plan, the monthly limit and invoices. Without a plan, what one includes",
+    }),
   changes: z.url().meta({ description: "Changes waiting for approval" }),
   domain: z.url().meta({ description: "Use the company's own address" }),
   live: z
@@ -104,7 +109,7 @@ export const getCompany = defineCapability({
         isLive,
         languages: company.brandSite?.languages ?? [],
         links: {
-          billing: link(DASHBOARD_PATHS.billing),
+          billing: subscription ? link(DASHBOARD_PATHS.billing) : BRANDS_PRICING_URL,
           changes: link(DASHBOARD_PATHS.changes),
           domain: link(DASHBOARD_PATHS.domain),
           live: isLive ? null : link(GO_LIVE_PATH),

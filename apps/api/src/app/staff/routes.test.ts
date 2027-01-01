@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { cliTokenFixture } from "../../../../../packages/auth/src/_test-utils/cli-tokens";
 import { signInStaff, staffRequest } from "./_test-utils/requests";
 import { sendStaffAuthorization } from "./_test-utils/staff-authorization";
+import { POST as writeDemoCompany } from "./demo-company/route";
 import { POST as repairExamReading } from "./exam-reading-repair/route";
 import { POST as seedMindMapExamples } from "./mind-map-examples/route";
 import { GET as getModels } from "./models/route";
@@ -31,6 +32,10 @@ const exampleMap = {
 
 const routes = [
   { call: () => getModels(), path: "/staff/models" },
+  {
+    call: () => writeDemoCompany(staffRequest({ body: {}, path: "/staff/demo-company" })),
+    path: "/staff/demo-company",
+  },
   {
     call: () =>
       repairExamReading(
