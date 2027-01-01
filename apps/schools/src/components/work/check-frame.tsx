@@ -1,5 +1,6 @@
 "use client";
 
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { TaskFrame } from "@zoonk/learn/shell/task-frame";
 import { Button } from "@zoonk/ui/components/button";
@@ -88,6 +89,23 @@ export function CheckFrame({
         </div>
       </div>
     </TaskFrame>
+  );
+}
+
+/** What a teacher says of the whole of it: another try, or what its own words say. */
+export function CheckEnd({
+  children,
+  queue: { say },
+}: Pick<CheckProps, "queue"> & { children: React.ReactNode }) {
+  const t = useExtracted();
+
+  return (
+    <>
+      <Button onClick={() => say(true)} size="xl" variant="outline">
+        {t("Another try")}
+      </Button>
+      <EnterButton onClick={() => say(false)}>{children}</EnterButton>
+    </>
   );
 }
 

@@ -198,7 +198,6 @@ export function NeedToTalk() {
       <Talk
         first={{
           asked: null,
-          helper: adult,
           helpers: [{ ...adult, personId: toId(2) }],
           isAnybodyThere: true,
           lines: place.help ?? [],
