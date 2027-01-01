@@ -25,7 +25,7 @@ export function PointsSoFar({
               <span className="min-w-0 wrap-anywhere">
                 {rubric.find((row) => row.id === id)?.criterion}
               </span>
-              <LevelBars level={level} size="step" />
+              {level !== null && <LevelBars level={level} size="step" />}
             </button>
           </li>
         ))}

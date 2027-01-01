@@ -47,9 +47,10 @@ export function useCheckQueue(items: ToCheck["items"]) {
     draft,
     index,
     item,
-    say: (again: boolean) => {
+    /** `points` when they aren't all to be sent as they are. */
+    say: (again: boolean, points = draft.points) => {
       if (item) {
-        void send(item, { ...draft, again, words: draft.words.trim() }, index);
+        void send(item, { again, points, words: draft.words.trim() }, index);
         setIndex(index + 1);
       }
     },
