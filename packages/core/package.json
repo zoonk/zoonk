@@ -144,6 +144,7 @@
     "./brands/lesson-drafts/bar-value": "./src/brands/lesson-drafts/bar-value.ts",
     "./brands/lesson-drafts/code-text": "./src/brands/lesson-drafts/code-text.ts",
     "./brands/lesson-drafts/draft-contract": "./src/brands/lesson-drafts/draft-contract.ts",
+    "./brands/lesson-drafts/draft-problem": "./src/brands/lesson-drafts/draft-problem.ts",
     "./brands/lesson-drafts/draft-problems": "./src/brands/lesson-drafts/draft-problems.ts",
     "./brands/lesson-drafts/drop-lesson-draft": "./src/brands/lesson-drafts/drop-lesson-draft.ts",
     "./brands/lesson-drafts/get-lesson-draft": "./src/brands/lesson-drafts/get-lesson-draft.ts",

@@ -1,7 +1,8 @@
 import { MAX_COMPANY_SCREENS } from "../lessons/contract";
-import { PAGE_LESSON_LIMITS, countCharacters } from "../lessons/page-lesson-limits";
+import { PAGE_LESSON_LIMITS } from "../lessons/page-lesson-limits";
 import { toActionUrl } from "./action-address";
 import { readBarValue } from "./bar-value";
+import { codeProblems } from "./code-problems";
 import {
   type DraftScreen,
   type LessonDraft,
@@ -12,53 +13,13 @@ import {
   MAX_SOURCE,
   type ScreenOf,
 } from "./draft-contract";
+import { type DraftProblem, type Found, tooLongProblem, wordsProblem } from "./draft-problem";
 import { readPlacePath } from "./place-path";
 
 const MIN_GUESSES = 2;
 
-export type DraftProblem = {
-  code:
-    | "addScreen"
-    | "answerNext"
-    | "caseCount"
-    | "commandFirst"
-    | "emptyGroup"
-    | "endOnProduct"
-    | "fillIn"
-    | "notAddress"
-    | "notNumber"
-    | "oneRight"
-    | "oneUnit"
-    | "openOnResult"
-    | "pickCover"
-    | "pickPicture"
-    | "tooLong"
-    | "tooManyGuesses"
-    | "tooManyScreens"
-    | "twoButtons";
-  field: string;
-  /** Null for what the lesson itself lacks. */
-  screenId: string | null;
-};
-
-type Found = Omit<DraftProblem, "screenId">;
-type TableBlock = Extract<ScreenOf<"code">["blocks"][number], { type: "table" }>;
-
-function wordsProblem(field: string, text: string, most: number): Found[] {
-  const count = countCharacters(text);
-
-  if (count === 0) {
-    return [{ code: "fillIn", field }];
-  }
-
-  return count > most ? [{ code: "tooLong", field }] : [];
-}
-
 const pictureProblem = (field: string, pictureId: string | null): Found[] =>
   pictureId ? [] : [{ code: "pickPicture", field }];
-
-const tooLongProblem = (field: string, text: string, most: number): Found[] =>
-  countCharacters(text) > most ? [{ code: "tooLong", field }] : [];
 
 /** A screen shows a picture, or what someone looks for, drawn from its names. */
 function shownProblems({ pictureId, place }: ScreenOf<"picture">): Found[] {
@@ -140,56 +101,6 @@ const linkProblems = (link: ScreenOf<"picture">["link"]): Found[] =>
         ...(toActionUrl(link.url) ? [] : [{ code: "notAddress" as const, field: "link.url" }]),
       ]
     : [];
-
-const countLines = (code: string) => code.trim().split("\n").length;
-
-function tableProblems({ header, id, rows }: TableBlock): Found[] {
-  const field = `blocks.${id}`;
-  const { line, tableColumns, tableRows } = PAGE_LESSON_LIMITS;
-  const cells = [header, ...rows.map((row) => row.cells)].flat();
-
-  if (rows.length === 0 || header.every((name) => !name.trim())) {
-    return [{ code: "fillIn", field }];
-  }
-
-  return header.length > tableColumns ||
-    rows.length > tableRows ||
-    cells.some((cell) => countCharacters(cell) > line)
-    ? [{ code: "tooLong", field }]
-    : [];
-}
-
-function blockProblems(block: ScreenOf<"code">["blocks"][number]): Found[] {
-  if (block.type === "table") {
-    return tableProblems(block);
-  }
-
-  const code = block.type === "file" ? block.code : `${block.commands}\n${block.output}`;
-
-  if (code.trim() === "") {
-    return [{ code: "fillIn", field: `blocks.${block.id}` }];
-  }
-
-  return countLines(code) > PAGE_LESSON_LIMITS.codeLines
-    ? [{ code: "tooLong", field: `blocks.${block.id}` }]
-    : [];
-}
-
-function codeProblems({ blocks, fixes, text, why }: ScreenOf<"code">): Found[] {
-  return [
-    ...wordsProblem("text", text, PAGE_LESSON_LIMITS.line),
-    ...(blocks.length === 0 ? [{ code: "fillIn" as const, field: "blocks" }] : []),
-    ...blocks.flatMap((block) => blockProblems(block)),
-    ...(fixes.length > PAGE_LESSON_LIMITS.fixes
-      ? [{ code: "tooLong" as const, field: "fixes" }]
-      : []),
-    ...fixes.flatMap(({ fix, id, says }) => [
-      ...wordsProblem(`fixes.${id}.says`, says, PAGE_LESSON_LIMITS.line),
-      ...wordsProblem(`fixes.${id}.fix`, fix, PAGE_LESSON_LIMITS.line),
-    ]),
-    ...(why.trim() === "" ? [] : wordsProblem("why", why, PAGE_LESSON_LIMITS.why)),
-  ];
-}
 
 function sortProblems({ cases, groups, question, reveal }: ScreenOf<"sort">): Found[] {
   const { cases: mostCases, groups: mostGroups, minCases, minGroups } = PAGE_LESSON_LIMITS;

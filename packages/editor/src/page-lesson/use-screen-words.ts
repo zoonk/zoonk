@@ -1,7 +1,7 @@
 "use client";
 
 import { type DraftScreen, type LessonKind } from "@zoonk/core/brands/lesson-drafts/draft-contract";
-import { type DraftProblem } from "@zoonk/core/brands/lesson-drafts/draft-problems";
+import { type DraftProblem } from "@zoonk/core/brands/lesson-drafts/draft-problem";
 import { MAX_COMPANY_SCREENS } from "@zoonk/core/brands/lessons/contract";
 import { PAGE_LESSON_LIMITS } from "@zoonk/core/brands/lessons/page-lesson-limits";
 import { withoutBold } from "@zoonk/utils/bold-parts";

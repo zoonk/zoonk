@@ -110,6 +110,16 @@ function useBeside(step: StepOf<"explanation">) {
   return { isBeside: split !== null || (isPageLesson && isWide), split };
 }
 
+function DrawnPlace({ place }: Pick<StepOf<"explanation">["content"], "place">) {
+  return (
+    place && (
+      <div className={cn("order-first w-full", BESIDE_WORDS)}>
+        <ProductPlace canCopy place={place} />
+      </div>
+    )
+  );
+}
+
 function WrittenExplanation({ step }: { step: StepOf<"explanation"> }) {
   const { content, marks } = step;
   const cornerIcon = hasExampleFrame({ marks, text: content.text }) ? null : marks?.icon;
@@ -174,11 +184,7 @@ function WrittenExplanation({ step }: { step: StepOf<"explanation"> }) {
             <ActivityExplore content={explored} labelId={ideaId} score={step.score} />
           </>
         )}
-        {content.place && (
-          <div className={cn("order-first w-full", BESIDE_WORDS)}>
-            <ProductPlace canCopy place={content.place} />
-          </div>
-        )}
+        <DrawnPlace place={content.place} />
         {content.compare && <WaysCompared compare={content.compare} />}
         <ProductAction step={step} />
         {content.exampleLineSlot && (

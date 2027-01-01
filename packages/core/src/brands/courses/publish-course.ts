@@ -81,6 +81,34 @@ async function writeDrafts({
   return null;
 }
 
+const findCourse = ({ courseId, organizationId }: Place) =>
+  db.query.academyCourses.findFirst({
+    where: { course: { archivedAt: { isNull: true }, organizationId }, courseId },
+  });
+
+/** Gives a course its place on the page. Two people can press at once, and one press is enough. */
+async function goLive({
+  requestKey,
+  ...place
+}: Place & { requestKey: string }): Promise<PublishAnswer> {
+  const answer = toPublishAnswer(
+    await publishBrandChanges({
+      input: {
+        fixes: [{ changes: [{ id: place.courseId, model: "AcademyCourse", publish: true }] }],
+        requestKey,
+      },
+      organizationId: place.organizationId,
+    }),
+  );
+
+  if (answer.status === "published") {
+    return answer;
+  }
+
+  const now = await findCourse(place);
+  return now && now.position !== null ? { status: "published" } : answer;
+}
+
 /**
  * Puts a course on the page whole: its drafts become its lessons, and then it gets its place, which
  * is what its undo takes away. One that stops on the way has shown nobody anything, and the same
@@ -105,15 +133,9 @@ export async function publishCourse({
     return { status: "invalid" };
   }
 
-  const { organizationId } = actor;
   const { courseId, drafts, requestKey } = parsed.data;
-
-  const findCourse = () =>
-    db.query.academyCourses.findFirst({
-      where: { course: { archivedAt: { isNull: true }, organizationId }, courseId },
-    });
-
-  const course = await findCourse();
+  const place = { courseId, organizationId: actor.organizationId };
+  const course = await findCourse(place);
 
   if (!course) {
     return { status: "notFound" };
@@ -124,7 +146,6 @@ export async function publishCourse({
     return { status: "published" };
   }
 
-  const place = { courseId, organizationId };
   const unready = await findUnready(place);
 
   if (unready) {
@@ -143,26 +164,5 @@ export async function publishCourse({
   }
 
   const gap = await findCourseGap(db, courseId);
-
-  if (gap) {
-    return { lessonId: gap.lessonId, status: "notReady" };
-  }
-
-  const answer = toPublishAnswer(
-    await publishBrandChanges({
-      input: {
-        fixes: [{ changes: [{ id: courseId, model: "AcademyCourse", publish: true }] }],
-        requestKey,
-      },
-      organizationId,
-    }),
-  );
-
-  if (answer.status === "published") {
-    return answer;
-  }
-
-  // Two people pressed at once, and the other's put it there.
-  const now = await findCourse();
-  return now && now.position !== null ? { status: "published" } : answer;
+  return gap ? { lessonId: gap.lessonId, status: "notReady" } : goLive({ ...place, requestKey });
 }

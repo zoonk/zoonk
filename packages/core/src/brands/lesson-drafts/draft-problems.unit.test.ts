@@ -12,8 +12,8 @@ function picture(text = "Press **Send**."): DraftScreen {
     id: id(),
     link: null,
     pictureId: id(),
-    ring: null,
     place: null,
+    ring: null,
     text,
     type: "picture",
   };
@@ -157,8 +157,8 @@ describe("what keeps a lesson from its page", () => {
       id: id(),
       link: null,
       pictureId: null,
-      ring: null,
       place: null,
+      ring: null,
       text: " ",
       type: "picture",
     };

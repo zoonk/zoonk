@@ -18,12 +18,8 @@ import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { useExtracted } from "next-intl";
 import { BrandScreen, DashboardFrame } from "./brand-frame";
-import {
-  type CompanyLessonStory,
-  type LessonScreen,
-  useIcedCoffeeLesson,
-  useRemindersLesson,
-} from "./company-lessons";
+import { type CompanyLessonStory, type LessonScreen } from "./company-lesson-story";
+import { useIcedCoffeeLesson, useRemindersLesson } from "./company-lessons";
 import { type StandIn } from "./stand-ins";
 
 const DRAFT_ID = "00000000-0000-4000-8000-0000000000c0";
@@ -53,8 +49,8 @@ function toDraftScreen(screen: LessonScreen, index: number): DraftScreen {
     id: toId("screen", index),
     link: null,
     pictureId: toId("picture", index),
-    ring: screen.ring ?? null,
     place: null,
+    ring: screen.ring ?? null,
     text: screen.text,
     type: "picture",
   };

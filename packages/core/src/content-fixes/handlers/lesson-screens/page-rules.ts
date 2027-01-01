@@ -1,9 +1,7 @@
 import { hasOnlyCodeParts, readCodeText } from "../../../brands/lesson-drafts/code-text";
 import { type DraftScreen } from "../../../brands/lesson-drafts/draft-contract";
-import {
-  type DraftProblem,
-  findLessonProblems,
-} from "../../../brands/lesson-drafts/draft-problems";
+import { type DraftProblem } from "../../../brands/lesson-drafts/draft-problem";
+import { findLessonProblems } from "../../../brands/lesson-drafts/draft-problems";
 import { type LiveStep, readLessonSteps } from "../../../brands/lesson-drafts/from-steps";
 import { MAX_COMPANY_SCREENS } from "../../../brands/lessons/contract";
 import { PAGE_LESSON_LIMITS } from "../../../brands/lessons/page-lesson-limits";

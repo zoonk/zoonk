@@ -16,8 +16,8 @@ export function newPicture(pictureId: string | null = null): ScreenOf<"picture">
     id: newId(),
     link: null,
     pictureId,
-    ring: null,
     place: null,
+    ring: null,
     text: "",
     type: "picture",
   };

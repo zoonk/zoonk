@@ -104,16 +104,15 @@ function writeSort({ content }: StepOf<"activity">): string {
 }
 
 function writeStep(step: Step, toUrl: ToUrl): string | null {
-  switch (step.kind) {
-    case "explanation":
-      return writeExplanation(step, toUrl);
-    case "hook":
-      return writeHook(step, toUrl);
-    case "activity":
-      return writeSort(step);
-    default:
-      return null;
+  if (step.kind === "explanation") {
+    return writeExplanation(step, toUrl);
   }
+
+  if (step.kind === "hook") {
+    return writeHook(step, toUrl);
+  }
+
+  return step.kind === "activity" ? writeSort(step) : null;
 }
 
 /** A lesson for an AI agent to read: its screens in order, their code as it's written. */

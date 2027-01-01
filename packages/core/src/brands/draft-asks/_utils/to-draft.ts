@@ -78,8 +78,8 @@ export function toDraft({
         id: crypto.randomUUID(),
         link: null,
         pictureId: screen.pictureId,
-        ring,
         place: null,
+        ring,
         text: screen.line,
         type: "picture",
       };

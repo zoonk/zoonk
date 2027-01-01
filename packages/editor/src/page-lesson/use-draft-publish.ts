@@ -1,9 +1,7 @@
 "use client";
 
-import {
-  type DraftProblem,
-  findDraftProblems,
-} from "@zoonk/core/brands/lesson-drafts/draft-problems";
+import { type DraftProblem } from "@zoonk/core/brands/lesson-drafts/draft-problem";
+import { findDraftProblems } from "@zoonk/core/brands/lesson-drafts/draft-problems";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { usePublish } from "../changes/use-publish";

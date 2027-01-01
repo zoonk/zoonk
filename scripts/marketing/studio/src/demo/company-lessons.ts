@@ -1,30 +1,10 @@
 "use client";
 
-import {
-  type Compare,
-  type PictureArea,
-  type ProductPlace,
-} from "@zoonk/core/library/steps/contract/product-screen-schemas";
 import { useExtracted } from "next-intl";
 import { BOOKING_RINGS, useBookingScreens } from "./booking-screens";
-import { type ProductPictureFile, photo } from "./product-drawing";
+import { type CompanyLessonStory } from "./company-lesson-story";
+import { photo } from "./product-drawing";
 import { ROBOT_BUTTON_RING, useRobotScreens } from "./robot-screens";
-
-type Shown = { alt: string; frame?: PictureArea; picture: ProductPictureFile };
-
-export type LessonScreen =
-  | (Shown & { action?: string; kind: "picture"; ring?: PictureArea; text: string })
-  | { compare: Compare; kind: "compare"; text: string }
-  | { kind: "place"; place: ProductPlace; text: string }
-  | (Shown & {
-      /** The first is right. */
-      kind: "guess";
-      options: readonly string[];
-      question: string;
-      reveal: string;
-    });
-
-export type CompanyLessonStory = { screens: LessonScreen[]; title: string };
 
 export function useRemindersLesson(): CompanyLessonStory {
   const t = useExtracted("brandDemo");

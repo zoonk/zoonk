@@ -38,7 +38,7 @@ function listOrders(placed: readonly Placed[]): Placed[][] {
   });
 
   // Most pages of a site repeat one menu.
-  const once = new Map(orders.map((order) => [order.map(({ page }) => page.id).join(), order]));
+  const once = new Map(orders.map((order) => [order.map(({ page }) => page.id).join(","), order]));
   return [...once.values()].toSorted((one, other) => other.length - one.length);
 }
 

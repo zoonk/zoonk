@@ -113,7 +113,7 @@ function checkAgainstMaterial(lesson: CompanyLesson, input: LessonCaseInput): Ch
       .map(({ name, text }) => name || text);
 
     return [
-      { passed: unsaid.length === 0, problem: `Leaves out, without a reason: ${unsaid.join()}` },
+      { passed: unsaid.length === 0, problem: `Leaves out, without a reason: ${unsaid.join(",")}` },
       shown,
     ];
   } catch (error) {

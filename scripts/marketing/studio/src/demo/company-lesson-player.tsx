@@ -13,7 +13,7 @@ import { PREVIEW_LEARNER_ID, localAdapters } from "@zoonk/player/preview/preview
 import { PreviewLink } from "@zoonk/player/preview/preview-link";
 import { contentStep } from "@zoonk/player/preview/preview-steps";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
-import { type CompanyLessonStory, type LessonScreen } from "./company-lessons";
+import { type CompanyLessonStory, type LessonScreen } from "./company-lesson-story";
 import { StandInLook } from "./stand-in-look";
 import { type StandIn } from "./stand-ins";
 

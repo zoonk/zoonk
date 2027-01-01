@@ -1,6 +1,6 @@
 "use client";
 
-import { type DraftProblem } from "@zoonk/core/brands/lesson-drafts/draft-problems";
+import { type DraftProblem } from "@zoonk/core/brands/lesson-drafts/draft-problem";
 import { useProblemWords } from "./use-screen-words";
 
 export type Tell = (field: string) => string | undefined;
