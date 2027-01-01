@@ -35,10 +35,20 @@ export async function addAnswers(
       .returning({ id: tables.assignments.id }),
   );
 
+  const after = (index: number) => new Date(startsAt.getTime() + index * MS_PER_MINUTE);
+
   const { id: workId } = foundRow(
     await db
       .insert(tables.works)
-      .values({ assignmentId, classId, enrollmentId, personId, state: "finished" })
+      .values({
+        assignmentId,
+        classId,
+        enrollmentId,
+        finishedAt: after(answers.length),
+        personId,
+        startedAt: startsAt,
+        state: "finished",
+      })
       .returning({ id: tables.works.id }),
   );
 
@@ -46,7 +56,7 @@ export async function addAnswers(
     .insert(tables.workAnswers)
     .values(
       Array.from(answers, (said, index) => ({
-        answeredAt: new Date(startsAt.getTime() + index * MS_PER_MINUTE),
+        answeredAt: after(index),
         assignmentId,
         personId,
         questionKey: randomUUID(),

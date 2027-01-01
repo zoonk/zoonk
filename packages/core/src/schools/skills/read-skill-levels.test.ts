@@ -34,7 +34,7 @@ describe(readSkillLevels, () => {
       }),
     );
 
-  const read = (asked: { now?: Date; teaches?: boolean } = {}) =>
+  const read = (asked: { now?: Date; teaches?: boolean; until?: Date } = {}) =>
     school.within((db) =>
       readSkillLevels({
         db,
@@ -156,6 +156,7 @@ describe(readSkillLevels, () => {
           assignmentId,
           classId: school.classId("6A"),
           enrollmentId: school.enrollmentId(AVA),
+          finishedAt: day(20),
           personId: school.personId(AVA),
           state: "finished",
           try: 2,
@@ -163,5 +164,10 @@ describe(readSkillLevels, () => {
     });
 
     await expect(read()).resolves.toMatchObject([{ level: "knows", right: 2 }]);
+
+    // In a term that ended before they took it again.
+    await expect(read({ until: day(10) })).resolves.toMatchObject([
+      { level: "needsHand", right: 1 },
+    ]);
   });
 });

@@ -70,6 +70,7 @@ export async function readSkillLevels({
     now,
     school,
     teaches,
+    until,
     where: { works: { personId: { in: [...personIds] } } },
   });
 
