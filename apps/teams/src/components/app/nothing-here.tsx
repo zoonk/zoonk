@@ -17,7 +17,7 @@ export function NothingHere({ title }: { title: string }) {
   const t = useExtracted();
 
   return (
-    <CoverShelf>
+    <CoverShelf className="lg:pt-3">
       <Cover>
         <CoverArt
           subject={{ ground: "neutral", kind: "sticker", picture: getSticker("compass rose") }}

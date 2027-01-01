@@ -121,6 +121,7 @@ export function PersonScript({ company, situation }: { company: string; situatio
   return (
     <PersonColumns>
       <PersonCard
+        isSmall
         onSays={() => setOpened(says)}
         person={page.person}
         says={page.opening}
@@ -128,7 +129,7 @@ export function PersonScript({ company, situation }: { company: string; situatio
       >
         <StillHave part={says} situation={situation} />
         <button
-          className={cn(PRESSED_CLASS, "max-w-xs text-center")}
+          className={cn(PRESSED_CLASS, "flex min-h-11 max-w-xs items-center text-center")}
           onClick={() => setOpened(story)}
           type="button"
         >

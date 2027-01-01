@@ -60,13 +60,14 @@ function MoreCard({ items, onOpen }: { items: readonly QueueItem[]; onOpen: () =
     <PictureCard
       art={
         <span
-          className="grid size-full grid-cols-2 place-content-center place-items-center"
+          className="flex size-full flex-wrap content-center items-center justify-center"
           style={{ gap: "8cqw" }}
         >
           {items.slice(0, MOST_CARDS).map(({ art, key, picture = null, state }) => (
             <span
-              className="@container-size grid aspect-square w-full place-items-center"
+              className="@container-size grid aspect-square place-items-center"
               key={key}
+              style={{ width: "46cqw" }}
             >
               {art ?? (
                 <LessonPicture
