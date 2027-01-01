@@ -31,6 +31,9 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.AnnounceAbsenceInput
+import com.zoonk.schools.ui.Door
+import com.zoonk.schools.ui.Doors
+import com.zoonk.schools.ui.PictureKind
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -41,26 +44,45 @@ private const val MAX_WHY = 1000
 
 private enum class Picking { Starts, Ends }
 
-/** "She won't come tomorrow", said before anybody has to ask, starting with [firstDay], the next one with class. [today] is the school's own. */
 @Composable
 internal fun SayAwaySheet(
     model: ChildViewModel,
     name: String,
     firstDay: LocalDate,
     today: LocalDate,
+    classDays: List<LocalDate>,
     onClose: () -> Unit,
 ) {
-    var reason by rememberSaveable { mutableStateOf(AnnounceAbsenceInput.Reason.SICK) }
+    var selected by rememberSaveable { mutableStateOf<AnnounceAbsenceInput.Reason?>(null) }
     var startsDay by rememberSaveable { mutableStateOf(firstDay.toEpochDay()) }
     var endsDay by rememberSaveable { mutableStateOf(firstDay.toEpochDay()) }
+    var dates by rememberSaveable { mutableStateOf(classDays.isEmpty()) }
     var picking by rememberSaveable { mutableStateOf<Picking?>(null) }
     val starts = LocalDate.ofEpochDay(startsDay)
     val ends = LocalDate.ofEpochDay(endsDay)
-    // Somebody comes later to one day.
+    val reason = selected
+    if (reason == null) {
+        ReadSheet(stringResource(R.string.school_family_why_away, name), onClose) {
+            Doors {
+                Door(stringResource(R.string.school_family_away_sick), PictureKind.Sick) {
+                    selected = AnnounceAbsenceInput.Reason.SICK
+                }
+                Door(stringResource(R.string.school_family_away_later), PictureKind.Late) {
+                    endsDay = startsDay
+                    selected = AnnounceAbsenceInput.Reason.LATER
+                }
+                Door(stringResource(R.string.school_family_away_other), PictureKind.SomethingElse) {
+                    selected = AnnounceAbsenceInput.Reason.OTHER
+                }
+            }
+        }
+        return
+    }
+
     val isLater = reason == AnnounceAbsenceInput.Reason.LATER
 
     FamilySheet(
-        title = name,
+        title = stringResource(if (isLater) R.string.school_family_which_day else R.string.school_family_which_days),
         action = stringResource(R.string.school_family_away_send),
         busy = model.busy != null,
         canSend = true,
@@ -69,38 +91,51 @@ internal fun SayAwaySheet(
                 when (it.reason) {
                     "alreadyAsked" -> stringResource(R.string.school_family_away_asked)
                     "alreadyKnown" -> stringResource(R.string.school_family_away_already_known)
+                    "isHere" -> stringResource(R.string.school_family_away_is_here)
                     "noClasses" -> stringResource(R.string.school_family_away_no_classes)
                     else -> stringResource(R.string.school_not_saved)
                 }
             },
         onSend = { model.sayAway(reason, starts, if (isLater) starts else ends) },
-        onClose = onClose,
+        onClose = {
+            selected = null
+            model.forgetProblem()
+        },
     ) {
         SelectionChips {
+            classDays.forEach { day ->
+                SelectionChip(
+                    formatDate(day, currentLocale(), DateStyle.WeekdayDayShort, today),
+                    selected = !dates && day in starts..ends,
+                    onClick = {
+                        val picked = day.toEpochDay()
+                        when {
+                            !dates && !isLater && day > ends && picked - startsDay <= MOST_DAYS -> endsDay = picked
+                            !dates && !isLater && day < starts && endsDay - picked <= MOST_DAYS -> startsDay = picked
+                            else -> {
+                                startsDay = picked
+                                endsDay = picked
+                            }
+                        }
+                        dates = false
+                    },
+                    role = if (isLater) Role.RadioButton else Role.Checkbox,
+                )
+            }
             SelectionChip(
-                stringResource(R.string.school_family_away_sick),
-                selected = reason == AnnounceAbsenceInput.Reason.SICK,
-                onClick = { reason = AnnounceAbsenceInput.Reason.SICK },
-                role = Role.RadioButton,
-            )
-            SelectionChip(
-                stringResource(R.string.school_family_away_later),
-                selected = isLater,
-                onClick = { reason = AnnounceAbsenceInput.Reason.LATER },
-                role = Role.RadioButton,
-            )
-            SelectionChip(
-                stringResource(R.string.school_family_away_other),
-                selected = reason == AnnounceAbsenceInput.Reason.OTHER,
-                onClick = { reason = AnnounceAbsenceInput.Reason.OTHER },
+                stringResource(if (isLater) R.string.school_family_other_day else R.string.school_family_other_days),
+                selected = dates,
+                onClick = { dates = true },
                 role = Role.RadioButton,
             )
         }
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            val first = if (isLater) R.string.school_family_away_day else R.string.school_family_away_starts
-            DayPicked(stringResource(first), starts, today, divided = false) { picking = Picking.Starts }
-            if (!isLater) {
-                DayPicked(stringResource(R.string.school_family_away_ends), ends, today, divided = true) { picking = Picking.Ends }
+        if (dates) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                val first = if (isLater) R.string.school_family_away_day else R.string.school_family_away_starts
+                DayPicked(stringResource(first), starts, today, divided = false) { picking = Picking.Starts }
+                if (!isLater) {
+                    DayPicked(stringResource(R.string.school_family_away_ends), ends, today, divided = true) { picking = Picking.Ends }
+                }
             }
         }
         OutlinedTextField(

@@ -79,7 +79,14 @@ class AnswerViewModel(
 
     private val sent = SavedKey(handle)
 
-    fun choose(key: String) = send(key, AnswerMessageInput(choice = key, deliveryId = deliveryId, words = null))
+    var chosen by mutableStateOf<String?>(null)
+        private set
+
+    fun changeAnswer() {
+        chosen = null
+    }
+
+    fun choose(key: String) = send(key, AnswerMessageInput(choice = key, deliveryId = deliveryId, words = null)) { chosen = key }
 
     fun say() {
         val said = words.text.toString().trim()

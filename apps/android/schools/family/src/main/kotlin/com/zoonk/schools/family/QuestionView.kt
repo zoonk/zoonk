@@ -1,12 +1,15 @@
 package com.zoonk.schools.family
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.Icon
@@ -46,7 +49,6 @@ import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.languageName
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
@@ -56,6 +58,8 @@ import com.zoonk.schools.api.models.SeeMessageOutput
 import com.zoonk.schools.data.FamilyMessages
 import com.zoonk.schools.files.AddFile
 import com.zoonk.schools.files.rememberFilePicker
+import com.zoonk.schools.ui.PersonFace
+import com.zoonk.schools.ui.initialsOf
 import com.zoonk.schools.ui.showSchoolMoment
 import com.zoonk.schools.ui.writtenIn
 import java.util.UUID
@@ -94,14 +98,16 @@ internal fun QuestionView(
     val isAlarm = message.state == SeeMessageOutput.State.ALARM
 
     Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
+        QuestionPanel(message.kind == SeeMessageOutput.Kind.ABSENCE && !isOver, isAlarm) {
         Asked(message, messages, output, isOver)
         if (message.lines.isNotEmpty()) message.lines.forEach { SubjectLine(it.words, message.writtenIn, it.subject, it.subjectKey) }
         message.reportOf?.takeIf { message.kind in OPENS_THEIR_PAGE }?.let { childId ->
             Button(onClick = { onOpenReport(UUID.fromString(childId)) }) { Theirs(message.ours.open, message) }
         }
-        OriginalWords(message)
         if (message.answer != null || isAlarm) AfterAnswer(message, isAlarm)
         if (!isOver) Answers(message, messages, model)
+        }
+        if (!isOver && message.kind in TAKES_WORDS) SayMore(message, model)
         model.problem?.let { InlineFailure(stringResource(it.words())) }
         if (model.unsent.isNotEmpty()) {
             OutlinedButton(
@@ -111,10 +117,11 @@ internal fun QuestionView(
             ) { Text(stringResource(ZoonkR.string.load_failed_try_again)) }
         }
         Text(
-            listOf(message.sender, showSchoolMoment(message.sentAt.toJavaInstant(), message.timeZone)).factsLine(),
+            showSchoolMoment(message.sentAt.toJavaInstant(), message.timeZone),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodySmall,
         )
+        OriginalWords(message)
     }
 }
 
@@ -136,31 +143,43 @@ private fun Theirs(
 ) = Text(words, style = MaterialTheme.typography.titleSmall.writtenIn(message.language))
 
 @Composable
+internal fun QuestionPanel(needed: Boolean, alarm: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+    val ground = when {
+        alarm -> MaterialTheme.zoonk.warning.copy(alpha = 0.36f)
+        needed -> MaterialTheme.zoonk.warning.copy(alpha = 0.16f)
+        else -> MaterialTheme.colorScheme.surfaceContainerHigh
+    }
+    Column(Modifier.fillMaxWidth().background(ground, RoundedCornerShape(24.dp)).padding(20.dp), Arrangement.spacedBy(16.dp), content = content)
+}
+
+@Composable
 private fun Asked(
     message: SeeMessageOutput,
     messages: FamilyMessages,
     output: AudioOutput,
     isOver: Boolean,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        Column(Modifier.weight(1f), Arrangement.spacedBy(12.dp)) {
-            Text(
-                message.title,
-                Modifier.fillMaxWidth().semantics { heading() },
-                style = MaterialTheme.typography.headlineMedium.writtenIn(message.language),
-            )
-            if (message.words.isNotEmpty() && message.kind != SeeMessageOutput.Kind.REPORT) {
-                Text(message.words, Modifier.fillMaxWidth(), style = MaterialTheme.zoonkType.lessonText.writtenIn(message.writtenIn))
-            }
-        }
+    val words = message.words.takeUnless { message.kind == SeeMessageOutput.Kind.REPORT }.orEmpty()
+    val short = asksInWords(message.kind.value, words)
+    val title = if (short) words else message.title
+    val more = if (short) "" else words
+    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+        val name = message.sender ?: message.school.name
+        message.senderId?.let { PersonFace(it, initialsOf(name)) }
+        Text(name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
         ReadAloudButton(
             output,
             message.writtenIn,
-            listOf(message.title) + message.lines.map { it.words } + message.words +
-                if (isOver) emptyList() else message.choices.map { it.label },
+            listOf(title, more) + message.lines.map { it.words } + if (isOver) emptyList() else message.choices.map { it.label },
             fetchRecording = { (messages.voice(UUID.fromString(message.id)) as? MutationResult.Done)?.value },
         )
     }
+    Text(
+        title,
+        Modifier.fillMaxWidth().semantics { heading() },
+        style = MaterialTheme.typography.headlineSmall.writtenIn(if (short) message.writtenIn else message.language),
+    )
+    if (more.isNotEmpty()) Text(more, Modifier.fillMaxWidth(), style = MaterialTheme.zoonkType.lessonText.writtenIn(message.writtenIn))
 }
 
 /** The words as they were written, one tap from their translation. */
@@ -269,7 +288,6 @@ private fun Answers(
     }
     message.ours.sendPaper?.let { SendPapers(message, model, it) }
     if (message.kind == SeeMessageOutput.Kind.MEETING) MeetingTimes(messages, UUID.fromString(message.id), model)
-    if (message.kind in TAKES_WORDS) SayMore(message, model)
 }
 
 /** One tap answers. Each says all of itself, and the one they gave stays marked. */

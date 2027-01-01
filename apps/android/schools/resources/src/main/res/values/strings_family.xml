@@ -1,5 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="school_family_who_away">Who’s away or late?</string>
+    <string name="school_family_why_away">Why is %1$s away or late?</string>
+    <string name="school_family_which_day">Which day?</string>
+    <string name="school_family_which_days">Which days?</string>
+    <string name="school_family_who_write">Who do you want to write to?</string>
+    <string name="school_family_away_is_here">A class marked them here today.</string>
+    <string name="school_family_earlier">Earlier</string>
+    <string name="school_family_other_day">Another day</string>
+    <string name="school_family_other_days">Other days</string>
+    <string name="school_family_somebody_away">Somebody’s away or late</string>
+    <string name="school_family_name_away">%1$s is away or late</string>
+    <string name="school_child_was_here">Was at school today</string>
+    <string name="school_child_here_at">Here at %1$s</string>
+    <string name="school_child_was_away">Was away today</string>
+    <string name="school_child_away_at">Away at %1$s</string>
+    <string name="school_child_late_at">Came late, here at %1$s</string>
+    <string name="school_family_answered">You said: %1$s</string>
+    <string name="school_family_change_answer">Change</string>
+    <string name="school_family_asker">%1$s, about %2$s</string>
+    <string name="school_family_teacher">%1$s, %2$s’s teacher</string>
+    <string name="school_family_write_name">Write to %1$s</string>
+    <string name="school_family_write_school">Write to school</string>
+    <string name="school_family_coming_up">Coming up</string>
+    <string name="school_family_for_day">For %1$s</string>
     <!-- [play-sound] A button that plays a sound. -->
     <string name="school_family_listen">Listen</string>
     <string name="school_family_stop">Stop</string>
@@ -52,7 +76,7 @@
     <string name="school_family_away_asked">The school asked you about this day. Answer their message.</string>
     <string name="school_family_away_already_known">The school already knows about that day.</string>
     <string name="school_family_away_no_classes">There’s no school on those days.</string>
-    <string name="school_family_yours">Your family</string>
+    <string name="school_family_yours">Your details</string>
     <string name="school_family_reach">How we reach you</string>
     <string name="school_family_reach_off">Messages don’t arrive here</string>
     <!-- %1$s is a phone, an email or a person. -->
