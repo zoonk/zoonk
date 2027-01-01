@@ -21,6 +21,7 @@ import {
   saysAddress,
   saysCode,
   saysName,
+  saysWhole,
   toSaid,
 } from "./check-made-up";
 import { type Material, type MaterialBlock, type MaterialVideo } from "./material-contract";
@@ -37,6 +38,8 @@ type Known = KnownBlocks & {
   /** Where a screen can lead besides the addresses in the material. */
   hosts: ReadonlySet<string>;
   pictureIds: readonly string[];
+  /** The blocks some screen after the first has too. */
+  shownLater: ReadonlySet<number>;
   video: MaterialVideo | null;
 };
 
@@ -73,8 +76,11 @@ function keepNames(text: string, said: SaidIn): string {
   return listBold(line).every((name) => saysName(said, name)) ? line : withoutBold(line);
 }
 
-function toCodeScreen(screen: Screen<"code">, known: Known, isFirst: boolean): DraftScreen | null {
-  const blocks = showBlocks(screen.shows, { ...known, isFirst });
+function toCodeScreen(
+  screen: Screen<"code">,
+  known: Known,
+  blocks: CodeBlock[],
+): DraftScreen | null {
   const isKnown = (text: string) => listCode(text).every((code) => saysCode(known.said, code));
 
   return blocks.length === 0
@@ -141,7 +147,7 @@ function toPictureScreen(screen: Screen<"picture">, known: Known, isFirst: boole
 /** What people copy that no block of the material has by itself, each in one of its own. */
 function toCopied(copies: Screen<"words">["copies"], said: SaidIn): CodeBlock[] {
   return copies
-    .filter(({ text }) => saysCode(said, text))
+    .filter(({ text }) => saysWhole(said, text))
     .map(({ field, text }, index) => {
       const id = String(index);
       const name = copies.length > 1 && saysName(said, field) ? field : "";
@@ -179,6 +185,35 @@ function toWordsScreen(screen: Screen<"words">, known: Known, isFirst: boolean):
     : { ...shared, type: "words" };
 }
 
+/** What an app or a command answers with. */
+const ANSWERS: ReadonlySet<string> = new Set(["json", "xml"]);
+
+/** What a lesson opens on is what people end with: nothing to type, and no file to save. */
+const toResults = (blocks: readonly CodeBlock[]): CodeBlock[] =>
+  blocks.flatMap((block): CodeBlock[] => {
+    if (block.type === "table") {
+      return [block];
+    }
+
+    if (block.type === "terminal") {
+      return block.output.trim() ? [{ ...block, commands: "" }] : [];
+    }
+
+    return ANSWERS.has(block.language) && !block.name
+      ? [{ commands: "", id: block.id, output: block.code, type: "terminal" }]
+      : [];
+  });
+
+/** A page's video is the better first look at what a later screen shows again, where people get it. */
+function toFirstCode(screen: Screen<"code">, known: Known): DraftScreen | null {
+  const blocks = toResults(showBlocks(screen.shows, { ...known, isFirst: true }));
+  const isRepeated = screen.shows.every(({ code }) => known.shownLater.has(code));
+
+  return blocks.length === 0 || (known.video && isRepeated)
+    ? toWordsScreen({ ...screen, copies: [], type: "words" }, known, true)
+    : toCodeScreen(screen, known, blocks);
+}
+
 function toGuess(screen: Screen<"guess">): DraftScreen | null {
   const right = screen.options.filter(({ isRight }) => isRight).length;
   const count = screen.options.length;
@@ -201,7 +236,9 @@ function toGuess(screen: Screen<"guess">): DraftScreen | null {
 function toScreen(screen: CompanyLessonScreen, known: Known, index: number): DraftScreen | null {
   switch (screen.type) {
     case "code":
-      return toCodeScreen(screen, known, index === 0);
+      return index === 0
+        ? toFirstCode(screen, known)
+        : toCodeScreen(screen, known, showBlocks(screen.shows, { ...known, isFirst: false }));
     case "picture":
       return toPictureScreen(screen, known, index === 0);
     case "words":
@@ -252,6 +289,11 @@ export function toWrittenDraft({
     ),
     pictureIds,
     said: toSaid({ ...material, blocks: all }),
+    shownLater: new Set(
+      lesson.screens
+        .slice(1)
+        .flatMap((screen) => (screen.type === "code" ? screen.shows.map(({ code }) => code) : [])),
+    ),
     video,
   };
 

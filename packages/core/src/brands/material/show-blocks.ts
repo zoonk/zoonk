@@ -124,18 +124,25 @@ function toFile(shows: Shows, block: MaterialBlock, { earlier, said }: KnownBloc
   };
 }
 
-/** The rows named, under the table's own names. */
-function toTable({ rows = [] }: MaterialBlock, written: string): CodeBlock {
+/** The rows named, under the table's own names. None for one too wide for any screen. */
+function toTable({ rows = [] }: MaterialBlock, written: string): CodeBlock[] {
   const [header = [], ...body] = rows;
   const asked = new Set(readRanges(written, rows.length).flatMap((range) => listLines(range)));
   const picked = body.filter((_, index) => asked.has(index + 2));
+  const { tableColumns, tableRows } = PAGE_LESSON_LIMITS;
 
-  return {
-    header,
-    id: "",
-    rows: (picked.length > 0 ? picked : body).map((cells, index) => ({ cells, id: String(index) })),
-    type: "table",
-  };
+  return header.length > tableColumns
+    ? []
+    : [
+        {
+          header,
+          id: "",
+          rows: (picked.length > 0 ? picked : body)
+            .slice(0, tableRows)
+            .map((cells, index) => ({ cells, id: String(index) })),
+          type: "table",
+        },
+      ];
 }
 
 /** What a model named by number, copied from the material letter for letter. */
@@ -150,7 +157,7 @@ export function showBlocks(
     const last = blocks.at(-1);
 
     if (block?.kind === "table") {
-      blocks.push(toTable(block, one.lines));
+      blocks.push(...toTable(block, one.lines));
     } else if (block?.kind === "commands") {
       const { code } = copyLines(block.code, one.lines);
       // Someone copies them, so nothing marks where some were left out.

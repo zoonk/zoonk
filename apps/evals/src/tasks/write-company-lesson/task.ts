@@ -10,6 +10,7 @@ import {
   type CompanyLessonScreen,
   writeCompanyLesson,
 } from "@zoonk/ai/tasks/brands/write-company-lesson";
+import { findLessonProblems } from "@zoonk/core/brands/lesson-drafts/draft-problems";
 import { PAGE_LESSON_LIMITS } from "@zoonk/core/brands/lessons/page-lesson-limits";
 import {
   UnfitLessonError,
@@ -82,6 +83,7 @@ async function generate({
     earlier: formatEarlier(earlier),
     hasVideo: video !== undefined,
     material: formatMaterial(material),
+    opensOnVideo: video !== undefined,
     pictures,
   });
 }
@@ -100,7 +102,7 @@ function listLines(screen: CompanyLessonScreen): string[] {
   }
 }
 
-/** The checks production runs before it keeps a lesson, and the steps it would leave with nothing to show. */
+/** The checks production runs before it keeps a lesson, and those before its team can publish it. */
 function checkAgainstMaterial(lesson: CompanyLesson, input: LessonCaseInput): Check[] {
   const { earlier, material } = readPages(input);
 
@@ -113,13 +115,11 @@ function checkAgainstMaterial(lesson: CompanyLesson, input: LessonCaseInput): Ch
     website: null,
   });
 
-  const empty = draft.screens.flatMap((screen) =>
-    screen.type === "picture" && !screen.pictureId ? [screen.text] : [],
-  );
+  const problems = findLessonProblems({ ...draft, action: { label: "", url: "" } });
 
-  const shown = {
-    passed: empty.length === 0,
-    problem: `Shows a picture there isn't: ${empty.join(" | ")}`,
+  const ready = {
+    passed: problems.length === 0,
+    problem: `Can't be published as it is: ${problems.map(({ code, field }) => `${code} ${field}`).join(", ")}`,
   };
 
   try {
@@ -129,11 +129,11 @@ function checkAgainstMaterial(lesson: CompanyLesson, input: LessonCaseInput): Ch
 
     return [
       { passed: unsaid.length === 0, problem: `Leaves out, without a reason: ${unsaid.join(",")}` },
-      shown,
+      ready,
     ];
   } catch (error) {
     if (error instanceof UnfitLessonError) {
-      return [{ passed: false, problem: `${error.problem}: ${error.said}` }, shown];
+      return [{ passed: false, problem: `${error.problem}: ${error.said}` }, ready];
     }
 
     throw error;

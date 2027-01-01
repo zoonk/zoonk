@@ -77,8 +77,8 @@ describe("a screen of code as the text it plays", () => {
     ["words between two blocks", "Send it.\n\n```ts\na\n```\n\nThen:\n\n```ts\nb\n```"],
     ["a list under the code", "Send it.\n\n```ts\na\n```\n\n- One\n- Two"],
     [
-      "a fifth column",
-      "Send it.\n\n| a | b | c | d | e |\n| - | - | - | - | - |\n| 1 | 2 | 3 | 4 | 5 |",
+      "a seventh column",
+      "Send it.\n\n| a | b | c | d | e | f | g |\n| - | - | - | - | - | - | - |\n| 1 | 2 | 3 | 4 | 5 | 6 | 7 |",
     ],
   ])("has no place for %s", (_name, text) => {
     expect(hasOnlyCodeParts(text)).toBe(false);

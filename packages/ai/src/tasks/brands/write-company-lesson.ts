@@ -102,6 +102,8 @@ export type WriteCompanyLessonParams = {
   useFallback?: boolean;
   /** The pages have a video, and some of `pictures` are moments of it. */
   hasVideo?: boolean;
+  /** The pages have a video, which plays on the first screen. */
+  opensOnVideo?: boolean;
 };
 
 function tidyLink(link: z.infer<typeof linkSchema>) {
@@ -171,6 +173,7 @@ export async function writeCompanyLesson({
   lesson,
   material,
   model = defaultModel,
+  opensOnVideo = false,
   pictures,
   product,
   reasoning = defaultReasoning,
@@ -183,6 +186,7 @@ export async function writeCompanyLesson({
     variants: {
       earlier: earlier !== "",
       lesson: lesson !== null,
+      opens: opensOnVideo,
       task: task !== "",
       video: hasVideo,
     },

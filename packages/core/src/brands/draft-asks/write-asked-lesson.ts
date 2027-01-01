@@ -74,6 +74,7 @@ export async function writeAskedLesson({
       language: place.language,
       lesson,
       material: formatMaterial(material),
+      opensOnVideo: video !== null,
       pictures,
       product,
       task: lesson ? "" : place.title.trim(),

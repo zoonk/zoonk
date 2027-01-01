@@ -27,7 +27,13 @@ function listShown(screens: readonly DraftScreen[]): Shown {
     screen.type === "code" ? screen.blocks : [],
   );
 
-  const files = blocks.flatMap((block) => (block.type === "file" ? block.code : []));
+  const files = blocks.flatMap((block) => {
+    if (block.type === "file") {
+      return block.code;
+    }
+
+    return block.type === "terminal" ? block.output : [];
+  });
 
   return {
     commands: new Set(

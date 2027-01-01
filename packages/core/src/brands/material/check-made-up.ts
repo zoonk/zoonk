@@ -10,9 +10,8 @@ const LINK = /\[(?<label>[^\]]{0,1000})\]\([^)]{0,2000}\)/gu;
 const ADDRESS = /https?:\/\/[^\s<>"'`)\]]+/gu;
 const ESCAPED = /\\(?=[!-/:-@[-`{-~])/gu;
 
-function toPlain(text: string): string {
-  return text
-    .replaceAll(LINK, "$<label>")
+const toBare = (text: string) =>
+  text
     .replaceAll(ESCAPED, "")
     .replaceAll("**", "")
     .replaceAll("`", "")
@@ -20,17 +19,20 @@ function toPlain(text: string): string {
     .replaceAll(/[\u201C\u201D]/gu, '"')
     .replaceAll(/\s+/gu, " ")
     .trim();
-}
+
+const toPlain = (text: string) => toBare(text.replaceAll(LINK, "$<label>"));
 
 /**
  * Everything the material says, to look a name or a piece of code up in. `addresses` are where it
- * leads, behind a link's words too, and `code` is each command and all it puts in backticks.
+ * leads, behind a link's words too, and `code` is each command and all it puts in backticks. `whole`
+ * keeps the addresses in the text.
  */
 export type SaidIn = {
   addresses: ReadonlySet<string>;
   code: ReadonlySet<string>;
   exact: string;
   loose: string;
+  whole: string;
 };
 
 /** The same one with and without what a sentence or a folder ends in. */
@@ -44,7 +46,8 @@ export function toSaid({ blocks, pages }: Material): SaidIn {
     ...pieces.flatMap((piece) => ("words" in piece ? piece.words : [])),
   ]);
 
-  const exact = toPlain([...words, ...blocks.flatMap(({ code, name }) => [name, code])].join("\n"));
+  const all = [...words, ...blocks.flatMap(({ code, name }) => [name, code])].join("\n");
+  const exact = toPlain(all);
   const commands = blocks.filter(({ kind }) => kind === "commands");
 
   return {
@@ -59,6 +62,7 @@ export function toSaid({ blocks, pages }: Material): SaidIn {
     ]),
     exact,
     loose: exact.toLowerCase(),
+    whole: toBare(all),
   };
 }
 
@@ -83,6 +87,10 @@ export function saysCode(said: Pick<SaidIn, "exact">, code: string): boolean {
   const plain = toPlain(code).replace(CLOSED, "");
   return said.exact.includes(plain) || saysPath(said, plain);
 }
+
+/** What people copy is there in one piece: no path joined from two, and no link for its words alone. */
+export const saysWhole = ({ whole }: Pick<SaidIn, "whole">, code: string) =>
+  whole.includes(toBare(code));
 
 export const saysName = ({ loose }: SaidIn, name: string) =>
   loose.includes(toPlain(name).toLowerCase());
@@ -113,7 +121,7 @@ function isBlockFrom(
   block: CodeBlock,
   { blocks, said }: { blocks: MaterialBlock[]; said: SaidIn },
 ) {
-  if (block.type === "file" && isToPaste(block) && saysCode(said, block.code)) {
+  if (block.type === "file" && isToPaste(block) && saysWhole(said, block.code)) {
     return block.name === "" || saysName(said, block.name);
   }
 
@@ -134,8 +142,8 @@ function isBlockFrom(
   }
 
   return (
-    toCodeLines(block.commands).every((line) => saysCode(said, line)) &&
-    (block.output.trim() === "" || isFrom(block.output, blocks, ["output", "text"]))
+    toCodeLines(block.commands).every((line) => saysWhole(said, line)) &&
+    (block.output.trim() === "" || isFrom(block.output, blocks, ["file", "output", "text"]))
   );
 }
 

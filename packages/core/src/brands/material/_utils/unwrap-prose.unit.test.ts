@@ -17,6 +17,7 @@ describe(unwrapProse, () => {
     "- Add a heading that says what the shop sells\n- Add the opening hours under it, in one line",
     "starter/\n├── backend/\n│   └── main.py is where every item of the shop is",
     "GET\nPOST",
+    'const endpoint = "https://example.com/api/users"\nconst response = fetch(endpoint)',
   ])("keeps the lines of what isn't one", (text) => {
     expect(unwrapProse(text)).toBe(text);
   });
