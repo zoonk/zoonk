@@ -1,3 +1,4 @@
+import { WRITING_KINDS } from "@zoonk/ai/tasks/schools/writing-task-schema";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { storedItemSchema } from "../../library/items/item-content";
@@ -113,6 +114,8 @@ const writingSchema = z.strictObject({
   prompt: z.string(),
   /** Empty when the teacher reads without one. */
   rubric: z.array(rubricRowSchema),
+  /** Which kind of text it is. Null for one that may be any. */
+  textKind: z.enum(WRITING_KINDS).nullable().default(null),
   /** What they read before they write. */
   texts: z.array(textToReadFirstSchema).default([]),
 });

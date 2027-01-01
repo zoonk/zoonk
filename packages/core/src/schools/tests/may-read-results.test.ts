@@ -12,7 +12,7 @@ import { askSchool, changeSchool } from "../access/run-school-capability";
 import { seeOwnResults } from "../ask/see-own-results";
 import { seeOwnTest } from "../marks/see-own-test";
 import { seeResults } from "../results/see-results";
-import { seeAssignment } from "../work/see-class-work";
+import { seeAssignment } from "../work/see-assignment";
 import { saveSheet } from "./save-sheet";
 import { seeStudentTest } from "./see-student-test";
 import { seeTest } from "./see-test";

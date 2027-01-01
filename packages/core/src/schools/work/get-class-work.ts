@@ -3,7 +3,8 @@ import { type z } from "zod";
 import { askSchool } from "../access/run-school-capability";
 import { seeClassReading } from "../reading/see-class-reading";
 import { seeToCheck } from "./check-work";
-import { seeAssignment, seeClassWork } from "./see-class-work";
+import { seeAssignment } from "./see-assignment";
+import { seeClassWork } from "./see-class-work";
 
 /** What a class was given. */
 export async function getClassWork({ classId }: { classId: string }) {

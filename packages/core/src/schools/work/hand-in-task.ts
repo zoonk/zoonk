@@ -1,5 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { type WritingKind } from "@zoonk/ai/tasks/schools/writing-task-schema";
 import { type Work, eq, foundRow, tables } from "@zoonk/db";
 import { z } from "zod";
 import { refuse } from "../access/define-school-capability";
@@ -85,6 +86,8 @@ export async function readHandInTask(
   prompt: string;
   /** What a text is read for. Null for something that isn't one. */
   rubric: RubricRow[] | null;
+  /** Null for a text of any kind, and for something that isn't one. */
+  textKind: WritingKind | null;
   /** What to read before they start. */
   texts: TextToReadFirst[];
   title: string;
@@ -94,7 +97,7 @@ export async function readHandInTask(
   );
 
   if (kind === "writing") {
-    const { prompt, rubric, texts } = readAssignmentContent({ content, kind });
+    const { prompt, rubric, textKind, texts } = readAssignmentContent({ content, kind });
 
     // Its teacher's own check of how each child writes. Nobody hands anything in.
     if (rubric.some(({ stages }) => stages)) {
@@ -102,11 +105,12 @@ export async function readHandInTask(
     }
 
     // On a screen, or on paper with a photo of the page.
-    return { accepts: ["text", "photo"], prompt, rubric, texts, title: title ?? "" };
+    return { accepts: ["text", "photo"], prompt, rubric, textKind, texts, title: title ?? "" };
   }
 
   if (kind === "file") {
-    return { ...readAssignmentContent({ content, kind }), rubric: null, title: title ?? "" };
+    const asked = readAssignmentContent({ content, kind });
+    return { ...asked, rubric: null, textKind: null, title: title ?? "" };
   }
 
   return null;

@@ -13,11 +13,8 @@ import { Textarea } from "@zoonk/ui/components/textarea";
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { PlusIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
-import { Choices } from "../app/choices";
-import { useKindNames } from "./use-kind-names";
-
-type Kind = Rubrics["ready"][number]["kind"] | "none" | "own";
+import { useId, useState } from "react";
+import { type TextKind, useTextKindNames } from "./use-kind-names";
 
 const EMPTY: RubricPoint = { code: null, criterion: "", description: "", key: null, steps: null };
 
@@ -98,106 +95,95 @@ function PointList({ points }: { points: readonly RubricPoint[] }) {
   );
 }
 
-/** What a text will be read for: ours for its kind, the teacher's last one, or their own words. */
+/** What kind of text it is, and under it what it's read for: ours for that kind, the teacher's last, or their words. */
 export function RubricFields({
-  initialKind,
+  label,
   onChange,
-  points,
+  rubric,
   rubrics: { own, ready },
+  textKind,
 }: {
-  /** What it's already read for, when we wrote what to write. */
-  initialKind: Rubrics["ready"][number]["kind"] | null;
-  onChange: (points: RubricPoint[]) => void;
-  points: RubricPoint[];
+  label: string;
+  onChange: (change: { rubric: RubricPoint[]; textKind?: TextKind }) => void;
+  rubric: RubricPoint[];
   rubrics: Rubrics;
+  textKind: TextKind;
 }) {
   const t = useExtracted();
-  const [kind, setKind] = useState<Kind>(initialKind ?? "none");
-  const names = useKindNames();
+  const names = useTextKindNames();
+  const forId = useId();
   // Ours are words to read until the teacher wants others.
   const [isChanging, setIsChanging] = useState(false);
 
-  const choices = [
-    ...ready.map(({ kind: value, points: rubric }) => ({ label: names[value], rubric, value })),
-    {
-      label: t({
-        description: "[button] A teacher's own points to read a text for.",
-        message: "My own",
-      }),
-      rubric: own?.points ?? [EMPTY],
-      value: "own" as const,
-    },
-    {
-      label: t({
-        description: "[button] Reads a text with no list of points.",
-        message: "Nothing set",
-      }),
-      rubric: [],
-      value: "none" as const,
-    },
+  const choices: { points: readonly RubricPoint[]; value: TextKind }[] = [
+    ...ready.map(({ kind, points }) => ({ points, value: kind })),
+    { points: own?.points ?? [EMPTY], value: "own" },
+    { points: [], value: "any" },
   ];
 
+  const change = (at: number, next: Partial<RubricPoint>) =>
+    onChange({ rubric: rubric.map((one, index) => (index === at ? { ...one, ...next } : one)) });
+
   return (
-    <div className="flex flex-col gap-4">
-      <Choices
-        label={t({ description: "What a teacher looks at in a text.", message: "Read it for" })}
-      >
-        {choices.map(({ value, label, rubric }) => (
+    <>
+      <div aria-label={label} className="flex flex-wrap gap-2" role="group">
+        {choices.map(({ points, value }) => (
           <Toggle
             className="h-auto min-h-10 py-1 whitespace-normal"
             key={value}
             onPressedChange={() => {
-              setKind(value);
               setIsChanging(value === "own");
-              onChange([...rubric]);
+              onChange({ rubric: [...points], textKind: value });
             }}
-            pressed={kind === value}
+            pressed={textKind === value}
             size="lg"
             variant="outline"
           >
-            {label}
+            {names[value]}
           </Toggle>
         ))}
-      </Choices>
-      {points.length > 0 && !isChanging && (
-        <>
-          <PointList points={points} />
-          <Button className="self-start" onClick={() => setIsChanging(true)} variant="outline">
-            {t({
-              description: "[button] Lets a teacher rewrite the points a text is read for.",
-              message: "Change these",
-            })}
-          </Button>
-        </>
-      )}
-      {isChanging && (
-        <>
-          <ul className="flex flex-col gap-5">
-            {points.map((point, index) => (
-              <PointFields
-                // oxlint-disable-next-line react/no-array-index-key -- A point has no name of its own while it's typed.
-                key={index}
-                number={index + 1}
-                onChange={(change) =>
-                  onChange(points.map((one, at) => (at === index ? { ...one, ...change } : one)))
-                }
-                onRemove={() => onChange(points.filter((_, at) => at !== index))}
-                point={point}
-              />
-            ))}
-          </ul>
-          {points.length < MOST_POINTS && (
+      </div>
+      {(rubric.length > 0 || isChanging) && (
+        <section aria-labelledby={forId} className="flex flex-col gap-3">
+          <h3 className="text-sm font-medium" id={forId}>
+            {t({ description: "What a teacher looks at in a text.", message: "Read it for" })}
+          </h3>
+          {isChanging ? (
+            <ul className="flex flex-col gap-5">
+              {rubric.map((point, index) => (
+                <PointFields
+                  // oxlint-disable-next-line react/no-array-index-key -- A point has no name of its own while it's typed.
+                  key={index}
+                  number={index + 1}
+                  onChange={(next) => change(index, next)}
+                  onRemove={() => onChange({ rubric: rubric.filter((_, at) => at !== index) })}
+                  point={point}
+                />
+              ))}
+            </ul>
+          ) : (
+            <PointList points={rubric} />
+          )}
+          {!isChanging && (
+            <Button className="self-start" onClick={() => setIsChanging(true)} variant="outline">
+              {t({
+                description: "[button] Lets a teacher rewrite the points a text is read for.",
+                message: "Change these",
+              })}
+            </Button>
+          )}
+          {isChanging && rubric.length < MOST_POINTS && (
             <Button
               className="self-start"
               icon={<PlusIcon aria-hidden="true" />}
-              onClick={() => onChange([...points, EMPTY])}
+              onClick={() => onChange({ rubric: [...rubric, EMPTY] })}
               variant="outline"
             >
               {t("Add something to look for")}
             </Button>
           )}
-        </>
+        </section>
       )}
-    </div>
+    </>
   );
 }

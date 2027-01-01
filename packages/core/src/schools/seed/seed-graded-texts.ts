@@ -90,7 +90,7 @@ async function seedOne({ className, school, subject, teacher, typed }: Graded): 
         .values({
           classId: of.classId,
           classSubjectId: seededSubjectId(key, { name: className, subject }),
-          content: toJson({ language, prompt, rubric }),
+          content: toJson({ language, prompt, rubric, textKind: "opinion" }),
           createdAt: at,
           givenById: teacherId,
           id,

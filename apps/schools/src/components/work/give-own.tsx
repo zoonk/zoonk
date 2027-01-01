@@ -21,6 +21,7 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type z } from "zod";
 import { Door, Doors } from "../look/doors";
+import { TextKindField } from "../writing/text-kind-field";
 import { TextsFirstFields } from "../writing/texts-first-fields";
 import { AudienceField } from "./audience-field";
 import { DueField } from "./due-field";
@@ -35,7 +36,7 @@ const NEW_TEXT = { author: null, source: null, text: "", textId: null, title: ""
 
 /** Null while something is still missing. */
 function toWork({ own, title }: { own: OwnWork; title: string }): Work | null {
-  const { accepts, make, prompt, rubric, texts } = own;
+  const { accepts, make, prompt, rubric, textKind, texts } = own;
 
   if (!prompt.trim()) {
     return null;
@@ -53,7 +54,12 @@ function toWork({ own, title }: { own: OwnWork; title: string }): Work | null {
   };
 
   return make === "writing"
-    ? { ...shared, kind: "writing", rubric: rubric.filter(({ criterion }) => criterion.trim()) }
+    ? {
+        ...shared,
+        kind: "writing",
+        rubric: rubric.filter(({ criterion }) => criterion.trim()),
+        textKind: textKind === "any" || textKind === "own" ? null : textKind,
+      }
     : { ...shared, accepts, kind: "file" };
 }
 
@@ -69,12 +75,28 @@ function startOwn({
 }): OwnWork {
   return {
     accepts: ["photo", "text"],
-    kind: task?.kind ?? null,
     make,
     prompt: task?.request ?? "",
     rubric: rubrics?.ready.find(({ kind }) => kind === task?.kind)?.points ?? [],
+    textKind: task?.kind ?? "any",
     texts: task?.texts ?? [],
     title: task?.title ?? "",
+  };
+}
+
+/** What the box answers, which is the page's title too. */
+function useQuestions(): Record<OwnWork["make"], string> {
+  const t = useExtracted();
+
+  return {
+    file: t({
+      description: "A teacher's own work for a class, as the question its box answers.",
+      message: "What should they do?",
+    }),
+    writing: t({
+      description: "A text for a class to write, as the question its box answers.",
+      message: "What should they write?",
+    }),
   };
 }
 
@@ -120,16 +142,7 @@ export function GiveOwn({
   const work = toWork({ own, title });
   const hasIdeas = ideas.length > 0 && !task;
 
-  const question = {
-    file: t({
-      description: "A teacher's own work for a class, as the question its box answers.",
-      message: "What should they do?",
-    }),
-    writing: t({
-      description: "A text for a class to write, as the question its box answers.",
-      message: "What should they write?",
-    }),
-  }[make];
+  const question = useQuestions()[make];
 
   return (
     <PlaceChildPage
@@ -196,6 +209,14 @@ export function GiveOwn({
           <div className="flex flex-wrap gap-2">
             <AudienceField audience={audience} given={given} onPick={setAudience} these={these} />
             <DueField dueOn={dueOn} given={given} onPick={setDueOn} />
+            {rubrics && (
+              <TextKindField
+                onChange={change}
+                rubric={own.rubric}
+                rubrics={rubrics}
+                textKind={own.textKind}
+              />
+            )}
           </div>
         </div>
         {hasIdeas && (
@@ -225,7 +246,6 @@ export function GiveOwn({
         <OwnWorkSheet
           onChange={change}
           onClose={() => setIsChanging(false)}
-          rubrics={rubrics}
           shownTitle={title}
           work={own}
         />

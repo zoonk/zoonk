@@ -17,6 +17,7 @@ import { getKindPicture } from "../look/kind-stickers";
 import { ThingHead } from "../look/thing-head";
 import { HardWords, ReadingNote } from "../reading/class-reading";
 import { RoomTally } from "../room/room-tally";
+import { useKindNames } from "../writing/use-kind-names";
 import { GivenDay } from "./given-day";
 import { GivenMenu } from "./given-menu";
 import { GivenWall } from "./given-wall";
@@ -37,7 +38,8 @@ export function GivenWork({
   reading: ClassReading | null;
 }) {
   const t = useExtracted();
-  const { asked, classId, id, kind, mayCheck, picture, students, title } = given;
+  const { asked, classId, id, kind, mayCheck, picture, students, textKind, title } = given;
+  const kindNames = useKindNames();
   const toCheck = students.filter(({ state }) => state === "toCheck").length;
   const isIn = students.filter(({ state }) => state === "done" || state === "toCheck").length;
 
@@ -69,7 +71,12 @@ export function GivenWork({
       header={
         <ThingHead
           art={<LessonPicture picture={picture ?? getKindPicture(kind)} size={PICTURE} />}
-          line={<GivenDay given={given} />}
+          line={
+            <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              {textKind && kindNames[textKind]}
+              <GivenDay given={given} />
+            </span>
+          }
           readout={
             kind !== "quickCheck" && (
               <BigQuantity>

@@ -1,3 +1,4 @@
+import { WRITING_KINDS } from "@zoonk/ai/tasks/schools/writing-task-schema";
 import { z } from "zod";
 import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { shownNameSchema } from "../day/see-class";
@@ -90,6 +91,8 @@ export const assignmentSchema = givenSchema.extend({
     }),
   ),
   subjectName: localizedSchema,
+  /** Null for a text of any kind, and for work that isn't a text. */
+  textKind: z.enum(WRITING_KINDS).nullable(),
   /** What a class reads before it writes. */
   texts: z.array(textToReadFirstSchema),
   today: z.iso.date(),

@@ -116,7 +116,8 @@ import {
   startLesson,
 } from "./work/play-lesson";
 import { answerPractice, finishPractice, seePractice, startPractice } from "./work/practice";
-import { seeAssignment, seeClassWork } from "./work/see-class-work";
+import { seeAssignment } from "./work/see-assignment";
+import { seeClassWork } from "./work/see-class-work";
 import { seeHandIn } from "./work/see-hand-in";
 import { seeGivenLesson, seeGivenWork, seeLessonStart, seeNextLesson } from "./work/see-lesson";
 import { seeOwnReply } from "./work/see-own-reply";

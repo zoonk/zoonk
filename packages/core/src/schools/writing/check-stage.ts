@@ -57,6 +57,7 @@ async function holdRound({
     language,
     prompt: "",
     rubric: [point],
+    textKind: null,
     texts: [],
   };
 

@@ -27,7 +27,7 @@ import { handInFor } from "./hand-in-for";
 import { answerGivenLesson, startLesson } from "./play-lesson";
 import { answerPractice, finishPractice, seePractice, startPractice } from "./practice";
 import { getPracticeToGive } from "./practice-to-give";
-import { seeAssignment } from "./see-class-work";
+import { seeAssignment } from "./see-assignment";
 import { seeHandIn } from "./see-hand-in";
 import { toJson } from "./to-json";
 

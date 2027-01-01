@@ -159,6 +159,7 @@ async function seedReports({ classId, db, key, teacherId }: Given) {
         language: "en",
         prompt: "What did your two plants show? Write it for someone who wasn’t there.",
         rubric,
+        textKind: "report",
       }),
       givenById: teacherId,
       id,

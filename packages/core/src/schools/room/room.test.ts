@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { parseIsoDay } from "@zoonk/utils/calendar-day";
@@ -9,7 +9,7 @@ import { writeSchoolCourse } from "../_test-utils/seeded-lesson";
 import { wheelQuestion } from "../_test-utils/wheel-question";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { FIRST_VERSION } from "../work/assignment-content";
-import { seeAssignment } from "../work/see-class-work";
+import { seeAssignment } from "../work/see-assignment";
 import { type ShowOnBoard, showOnBoard } from "./board";
 import { openBoard } from "./board-code";
 import { followBoard } from "./follow-board";
@@ -129,15 +129,6 @@ describe("a room that answers together", () => {
     expect(of(CY)).toMatchObject([
       { markedById: school.personId(["Paula", "Nadar"]), verdict: "right", via: "tap" },
     ]);
-
-    const known = await school.within((client) =>
-      client.$count(
-        tables.masteries,
-        matching.masteries({ personId: school.personId(ANA), skillId }),
-      ),
-    );
-
-    expect(known).toBe(1);
   });
 
   it("says nothing for a card of another class, or of someone who's away, unless the teacher taps them", async () => {

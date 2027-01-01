@@ -1,5 +1,6 @@
 import "server-only";
 import { randomUUID, randomUUIDv7 } from "node:crypto";
+import { WRITING_KINDS } from "@zoonk/ai/tasks/schools/writing-task-schema";
 import { eq, foundRow, sql, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -55,6 +56,7 @@ const givenWorkSchema = z.discriminatedUnion("kind", [
     kind: z.literal("writing"),
     /** What the teacher will read it for. Empty for a text read without points. */
     rubric: z.array(rubricPointSchema).max(MOST_POINTS).default([]),
+    textKind: z.enum(WRITING_KINDS).nullable().default(null),
     texts: textsFirstSchema,
   }),
   z.strictObject({ kind: z.literal("readAloud"), textId: uuidSchema() }),
@@ -165,7 +167,7 @@ function toSaved({
       };
     }
     case "writing": {
-      const { prompt, rubric, texts, title } = loaded;
+      const { prompt, rubric, textKind, texts, title } = loaded;
 
       return {
         content: {
@@ -176,6 +178,7 @@ function toSaved({
             id: randomUUID(),
             key: keepReadyKey({ point, ready }),
           })),
+          textKind,
           texts,
         },
         title,
