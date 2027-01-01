@@ -36,7 +36,11 @@ export const ADMISSION_CASES: Partial<Record<string, CapabilityCase>> = {
     }),
   },
   seeAdmission: inSettings,
-  // Only the people a school named to answer have it, and nobody here is a teacher's colleague.
-  stopAnswering: { can: [], canElsewhere: [], input: ({ schoolId }) => ({ schoolId }) },
+  // Whoever a school named to answer is told it's not for them: they leave in Settings, which keeps two there.
+  stopAnswering: {
+    can: ["counselor", "principal"],
+    canElsewhere: ["counselor", "principal"],
+    input: ({ schoolId }) => ({ schoolId }),
+  },
   writeColleagueAgain: inSettings,
 };

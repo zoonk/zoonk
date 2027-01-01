@@ -28,15 +28,20 @@ export function WeeklyAmount({
   const [edit, setEdit] = useState(false);
   const [other, setOther] = useState(false);
   const [selection, setSelection] = useState<string[]>();
-  const picked = selection ?? report.rule?.enrollmentIds ?? [];
   const [week] = report.weeks;
 
   if (!week) {
     return null;
   }
 
-  const minutes = report.rule?.minutes ?? 0;
-  const scheduled = report.rule && report.rule.from > week.from;
+  const { enrollmentIds, from, minutes } = report.rule ?? {
+    enrollmentIds: [],
+    from: week.from,
+    minutes: 0,
+  };
+
+  const picked = selection ?? enrollmentIds;
+  const scheduled = from > week.from;
 
   const date = format(report.starts);
 

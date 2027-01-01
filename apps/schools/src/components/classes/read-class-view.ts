@@ -10,11 +10,12 @@ import { type ClassView } from "./class-setup-view";
 import { toClassView } from "./to-class-view";
 
 /**
- * A class for whoever sets it up, in their language. Its school comes from the class, whichever one the menu shows, and a closed year
- * is read, never set up.
+ * A class for whoever sets it up, in their language. Its school comes from the class, whichever one the menu shows,
+ * and a closed year is read, never set up.
  */
 export async function readClassView(classId: string): Promise<ClassView> {
   const setup = isUuid(classId) ? readyOrMissing(await getClassSetup({ classId })) : notFound();
+
   const [areas, language] = await Promise.all([
     getMyAreas({ schoolId: setup.schoolId }),
     getAppLocale(),

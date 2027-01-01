@@ -4,7 +4,9 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { runDeferredWork } from "../../_test-utils/deferred-work";
 import { signInStaffWithPasskey } from "../../_test-utils/staff-approval";
+import { makeOneSchool } from "../_test-utils/one-school";
 import { resetMail } from "../_test-utils/reset-mail";
+import { setSettings } from "../_test-utils/set-settings";
 import { signInToSchool, signOutOfSchool } from "../_test-utils/sign-in";
 import {
   EIGHTH,
@@ -16,6 +18,7 @@ import {
 import { ready } from "../_test-utils/test-school";
 import { isStudentsSchoolGone } from "../access/reader";
 import { askSchool, changeSchool, openSchoolRecord } from "../access/run-school-capability";
+import { readSchoolFacts } from "../access/school-facts";
 import { changeClass } from "../classes/change-class";
 import { listClasses } from "../classes/list-classes";
 import { makeClassCards, openClassCode, seeClassKeys } from "../keys/class-keys";
@@ -342,6 +345,22 @@ describe("a space our team approved", { timeout: 60_000 }, () => {
     });
   });
 
+  it("is no way out for whoever a school named to answer, where two always stay", async () => {
+    const school = await makeOneSchool({
+      staff: [{ name: ["Nadia", "Reyes"], role: "counselor" }],
+    });
+    const helpers = [school.personId(["Paula", "Nadar"]), school.personId(["Nadia", "Reyes"])];
+    await setSettings(school.schoolId, { helpers });
+
+    await expect(changeSchool(stopAnswering, { schoolId: school.schoolId })).resolves.toMatchObject(
+      { reason: "notYours" },
+    );
+
+    const facts = await readSchoolFacts(school.schoolId);
+
+    expect(facts?.settings.helpers).toStrictEqual(helpers);
+  });
+
   it("shows the colleague who asked for an adult, at the same moment as the teacher, and nothing else", async () => {
     const { personId, schoolId } = alone;
     const { comeBack } = await enterWithCard(alone);
@@ -404,34 +423,38 @@ describe("a space nobody approved", { timeout: 60_000 }, () => {
     const iris = personId("Iris");
 
     const tries = [
-      within((client) =>
-        client
-          .insert(tables.schoolKeys)
-          .values({ classId: classId("8A"), digest: randomUUID(), kind: "classCode" }),
-      ),
-      within((client) =>
-        client
-          .insert(tables.schoolKeys)
-          .values({ digest: randomUUID(), enrollmentId: enrollmentId("Iris"), kind: "card" }),
-      ),
-      within((client) =>
-        client.insert(tables.studentEmails).values({ address: "iris@gmail.com", personId: iris }),
-      ),
-      within((client) =>
-        client
-          .insert(tables.schoolSessions)
-          .values({
-            endsAt: new Date("2099-01-01"),
-            kind: "student",
-            personId: iris,
-            tokenDigest: randomUUID(),
-          }),
-      ),
+      () =>
+        within((client) =>
+          client
+            .insert(tables.schoolKeys)
+            .values({ classId: classId("8A"), digest: randomUUID(), kind: "classCode" }),
+        ),
+      () =>
+        within((client) =>
+          client
+            .insert(tables.schoolKeys)
+            .values({ digest: randomUUID(), enrollmentId: enrollmentId("Iris"), kind: "card" }),
+        ),
+      () =>
+        within((client) =>
+          client.insert(tables.studentEmails).values({ address: "iris@gmail.com", personId: iris }),
+        ),
+      () =>
+        within((client) =>
+          client
+            .insert(tables.schoolSessions)
+            .values({
+              endsAt: new Date("2099-01-01"),
+              kind: "student",
+              personId: iris,
+              tokenDigest: randomUUID(),
+            }),
+        ),
     ];
 
     for (const tried of tries) {
       // oxlint-disable-next-line no-await-in-loop -- One after the other.
-      await expect(tried).rejects.toMatchObject({
+      await expect(tried()).rejects.toMatchObject({
         cause: { message: expect.stringContaining('policy "school_records') },
       });
     }
