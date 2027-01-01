@@ -119,7 +119,7 @@ export function MinutesSheet({
       onSubmit={() => onSave({ enrollmentIds, minutes })}
       title={t("Minutes a week")}
     >
-      <AmountTiles className="bg-muted hover:bg-muted/70" minutes={minutes} onPick={setMinutes} />
+      <AmountTiles minutes={minutes} onPick={setMinutes} />
       <Field>
         <FieldLabel htmlFor={fieldId}>{t("Another amount")}</FieldLabel>
         <Input
