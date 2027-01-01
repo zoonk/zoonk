@@ -14,6 +14,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -375,6 +376,57 @@ internal fun ColumnScope.SubjectsLevelStep(
             onToggle = { name -> known = if (name in known) known - name else known + name },
             readOnly = pending,
         )
+    }
+}
+
+/** The row that opens the box: no job is named so, since a name never starts with a line break. */
+internal const val ANOTHER_JOB = "\nanother"
+
+/** Main's `JobStep`: the jobs of the learner's selection that are known here, and a box for any other. */
+@Composable
+internal fun ColumnScope.JobStep(
+    jobs: List<String>,
+    pending: Boolean,
+    words: UnsentWords,
+    onAnswer: (PathOnboardingAnswerInput) -> Unit,
+) {
+    val picked = words.values[0]
+    val typed = words.values[1]
+    val isOther = picked == ANOTHER_JOB
+    val job = (if (isOther) typed.trim() else picked).ifEmpty { null }
+    val title = stringResource(R.string.onboarding_position_title)
+
+    StepForm(
+        title = title,
+        canContinue = job != null,
+        pending = pending,
+        onContinue = {
+            onAnswer(
+                PathOnboardingAnswerInput.PathOnboardingAnswerInputTargetValue(
+                    PathOnboardingAnswerInputTarget(PathOnboardingAnswerInputTarget.Question.TARGET, job),
+                ),
+            )
+        },
+        onSkip = null,
+        why = stringResource(R.string.onboarding_why_position),
+    ) { continueStep ->
+        ChoiceList(
+            choices = jobs.map { Choice(it, it) } + Choice(ANOTHER_JOB, stringResource(R.string.onboarding_position_another)),
+            value = picked.ifEmpty { null },
+            label = title,
+            readOnly = pending,
+            onChange = { words.fields[0].setTextAndPlaceCursorAtEnd(it) },
+        )
+        if (isOther) {
+            AnswerField(
+                title,
+                placeholder = null,
+                state = words.fields[1],
+                enabled = !pending,
+                hideLabel = true,
+                onDone = { if (job != null && !pending) continueStep() },
+            )
+        }
     }
 }
 
