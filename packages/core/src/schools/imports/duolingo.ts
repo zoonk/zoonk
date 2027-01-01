@@ -102,15 +102,32 @@ export type DuolingoClass = {
   targetLanguage: string | null;
 };
 
-/** `Classroom` is the class, as it's written. The few in it who learn another language are a small class beside it. */
-export function listDuolingoClasses(rows: readonly DuolingoRow[]): DuolingoClass[] {
+/**
+ * `Classroom` is the class, as it's written. The few in it who learn another language are a small class beside it. A
+ * class the school has keeps its own language, however many learn another by now.
+ */
+export function listDuolingoClasses({
+  learnedIn,
+  rows,
+}: {
+  /** What a class the school has learns already, by its name. */
+  learnedIn: ReadonlyMap<string, readonly string[]>;
+  rows: readonly DuolingoRow[];
+}): DuolingoClass[] {
   return [...Map.groupBy(rows, ({ room }) => room)].flatMap(([room, everyone]) => {
+    const isItsOwn = (key: string) => learnedIn.get(room)?.includes(readTarget(key) ?? "") ?? false;
+
     const [main, ...others] = [
       ...Map.groupBy(
         everyone.filter(({ language }) => language),
         toKey,
       ),
-    ].toSorted(([, one], [, other]) => other.length - one.length);
+    ].toSorted(
+      ([key, one], [otherKey, other]) =>
+        Number(isItsOwn(otherKey)) - Number(isItsOwn(key)) ||
+        other.length - one.length ||
+        key.localeCompare(otherKey),
+    );
 
     const elsewhere = new Set(others.map(([key]) => key));
 

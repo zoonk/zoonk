@@ -29,13 +29,19 @@ export function LanguagePages(props: PageProps) {
   );
 }
 
-/** Where somebody at home gets what this teacher writes about one student. */
-async function findWriteHome(personId: string): Promise<string | null> {
+/** Writes to one student's family from this class. Null where nobody at home would get it. */
+async function findWriteHome({
+  classId,
+  personId,
+}: {
+  classId: string;
+  personId: string;
+}): Promise<string | null> {
   const answer = await getPerson({ personId });
   const student = answer.status === "ready" ? answer.data.student : null;
-  const classId = student?.classes[0]?.id;
+  const isHere = student?.classes.some(({ id }) => id === classId);
 
-  return classId && student?.hears?.length ? getNewMessagePath({ classId, personId }) : null;
+  return isHere && student?.hears?.length ? getNewMessagePath({ classId, personId }) : null;
 }
 
 async function LanguageWeek({ params, searchParams }: PageProps) {
@@ -76,7 +82,7 @@ async function LanguageWeek({ params, searchParams }: PageProps) {
 
   const [place, writeHome] = await Promise.all([
     readPlacement(classSubjectId, report.courseId, personId),
-    student.minutes < student.target ? findWriteHome(personId) : null,
+    student.minutes < student.target ? findWriteHome({ classId: report.classId, personId }) : null,
   ]);
 
   return (

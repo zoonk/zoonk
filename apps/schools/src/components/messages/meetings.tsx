@@ -3,7 +3,7 @@
 import { Choices } from "@/components/app/choices";
 import { FormSheet } from "@/components/app/form-sheet";
 import { TextField } from "@/components/app/text-field";
-import { useMeetingWays } from "@/components/family/meeting-times";
+import { useMeetingWays } from "@/components/family/meeting-place";
 import { cancelMeetingAction, offerMeetingsAction } from "@/lib/message-actions";
 import { getTimeOfDay, showSchoolMoment } from "@/lib/school-clock";
 import { useChange } from "@/lib/use-change";

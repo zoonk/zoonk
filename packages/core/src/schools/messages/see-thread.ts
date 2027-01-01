@@ -14,6 +14,7 @@ import { answerSchema, deliveryStates, toAnswer } from "./family-answer";
 import { isStillHere, listHeard, mayOpenSickNotes } from "./may-answer";
 import { readAnswer, readAsks, readTranslations, showsMarks } from "./message-asks";
 import { getPastDay, readLanguageOf } from "./read-message";
+import { listOtherSide } from "./write-reply";
 
 const said = z.object({
   answer: answerSchema.nullable(),
@@ -199,7 +200,9 @@ export const seeThread = defineSchoolRead({
     return {
       canWrite:
         opened.message.senderId !== null &&
-        (!isFamily || (await isStillHere({ childIds, db, now, school }))),
+        (!isFamily ||
+          ((await isStillHere({ childIds, db, now, school })) &&
+            (await listOtherSide({ db, message: opened.message, now, school })).length > 0)),
       children: children.map((child) => ({ id: child.id, name: getFirstName(child) })),
       className: classNames.size === 1 ? className : null,
       id: deliveryId,

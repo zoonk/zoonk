@@ -233,6 +233,7 @@ async function OpenTalk({ params }: Pick<Props, "params">) {
             // A question has its own place to write, under its answers.
             canWrite={canWrite && !hasOwnField}
             id={deliveryId}
+            isFamily={isFamily}
             messages={messages.filter(({ id }) => id !== asked?.id)}
             other={other?.name.split(" ")[0] ?? ""}
             timeZone={timeZone}

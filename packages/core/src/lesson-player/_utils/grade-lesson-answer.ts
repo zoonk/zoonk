@@ -205,6 +205,17 @@ function toLineAsked({
   };
 }
 
+/** Whether these words are all of these sentences, in some order. Two can begin alike: "No. No quiero". */
+function areAllSaid(said: readonly string[], sentences: readonly (readonly string[])[]): boolean {
+  return sentences.length === 0
+    ? said.length === 0
+    : sentences.some(
+        (words, index) =>
+          words.every((word, at) => said[at] === word) &&
+          areAllSaid(said.slice(words.length), sentences.toSpliced(index, 1)),
+      );
+}
+
 /** "¿Cómo estás? Soy Ana" for "Soy Ana. ¿Cómo estás?": the same things said, in another order. */
 function saysEverySentence({ answer, exercise }: Built): boolean {
   const text = exercise.sentence?.sentence ?? "";
@@ -213,20 +224,7 @@ function saysEverySentence({ answer, exercise }: Built): boolean {
     .map(({ segment }) => toKeys(segmentArrangeWords({ kind: "reply", text: segment })))
     .filter((words) => words.length > 0);
 
-  const left = toKeys(answer.arrangedWords);
-
-  while (sentences.length > 0) {
-    const next = sentences.findIndex((words) => words.every((word, at) => left[at] === word));
-    const [said] = next === -1 ? [] : sentences.splice(next, 1);
-
-    if (!said) {
-      return false;
-    }
-
-    left.splice(0, said.length);
-  }
-
-  return left.length === 0;
+  return areAllSaid(toKeys(answer.arrangedWords), sentences);
 }
 
 async function judgeLine({
