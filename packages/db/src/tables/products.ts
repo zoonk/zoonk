@@ -15,7 +15,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { organizations } from "./accounts";
 import { brandDocuments, brandTopics } from "./brands";
-import { appNow } from "./column-types";
+import { appNow, unused } from "./column-types";
 import { sources } from "./sources";
 
 /**
@@ -79,10 +79,10 @@ export const products = pgTable(
      * pages its research read.
      */
     websiteSourceId: uuid("website_source_id"),
-    /** Runs that tried to write its page's words since `wordsOwedAt` was set. */
-    wordAttempts: smallint("word_attempts").default(0).notNull(),
-    /** Since when its page may lack its words in a language. Null once they're written. */
-    wordsOwedAt: timestamp("words_owed_at", { precision: 3 }).defaultNow().$defaultFn(appNow),
+    ...unused({
+      wordAttempts: smallint("word_attempts").default(0).notNull(),
+      wordsOwedAt: timestamp("words_owed_at", { precision: 3 }).defaultNow(),
+    }),
   },
   (t) => [
     foreignKey({
@@ -204,12 +204,12 @@ export type ProductRelease = typeof productReleases.$inferSelect;
 export const productWords = pgTable(
   "product_words",
   {
-    about: text(),
     /** Set by the company's own edit, which nothing Zoonk writes later replaces. */
     editedAt: timestamp("edited_at", { precision: 3 }),
     language: varchar({ length: 10 }).notNull(),
     line: text().notNull(),
     productId: uuid("product_id").notNull(),
+    ...unused({ about: text() }),
   },
   (t) => [
     primaryKey({ columns: [t.productId, t.language], name: "product_words_pkey" }),
@@ -223,7 +223,7 @@ export const productWords = pgTable(
   ],
 );
 
-/** Something people do with a product. The brand's courses about the product on `topicId` teach it. */
+/** Unused. */
 export const productUses = pgTable(
   "product_uses",
   {
@@ -254,6 +254,7 @@ export const productUses = pgTable(
   ],
 );
 
+/** Unused. */
 export const productUseWords = pgTable(
   "product_use_words",
   {

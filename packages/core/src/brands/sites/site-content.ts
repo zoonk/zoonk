@@ -1,14 +1,11 @@
 import "server-only";
-import { db, desc } from "@zoonk/db";
-import { escapeLike } from "@zoonk/db/utils";
-import { normalizeString } from "@zoonk/utils/string";
 import { cacheLife, cacheTag } from "next/cache";
 import { siteTag } from "../../cache/tags";
-import { getAcademy } from "../academy/get-academy";
 import { readPageParts } from "../directory/_utils/page-parts";
 import { type ProductParts, readProductParts } from "../directory/_utils/product-parts";
-import { PUBLIC_ANSWER } from "../problems/_utils/answered-problem";
 import { listCompanyProducts } from "../products/list-company-products";
+
+export type { PageParts } from "../directory/_utils/page-parts";
 
 type Place = { language: string; organizationId: string };
 
@@ -28,12 +25,7 @@ export async function getSiteProfile({ language, organizationId }: Place) {
   cacheLife("catalog");
   cacheTag(siteTag(organizationId));
 
-  const [parts, { writing }] = await Promise.all([
-    readPageParts({ from: { company: true, zoonk: false }, language, organizationId }),
-    getAcademy({ language, organizationId }),
-  ]);
-
-  return { ...parts, writing };
+  return readPageParts({ from: { company: true, zoonk: false }, language, organizationId });
 }
 
 /** One product of the company's own page, on the same rule. */
@@ -48,45 +40,3 @@ export async function getSiteProduct({
   const page = await getSiteProfile(place);
   return readProductParts({ language: place.language, page, productSlug });
 }
-
-const SEARCH_LIMIT = 5;
-
-/** A company's products, its courses and its written lessons, by name. */
-export async function searchSite({ language, organizationId, query }: Place & { query: string }) {
-  const words = normalizeString(query);
-
-  if (!words) {
-    return { courses: [], lessons: [], products: [] };
-  }
-
-  const [products, academy, lessons] = await Promise.all([
-    listSiteProducts({ language, organizationId }),
-    getAcademy({ language, organizationId }),
-    db.query.lessons.findMany({
-      columns: { id: true, title: true },
-      limit: SEARCH_LIMIT,
-      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
-      where: {
-        contentStatus: "completed",
-        homeChapter: { homeCourse: { ...PUBLIC_ANSWER, archivedAt: { isNull: true } } },
-        language,
-        normalizedTitle: { like: `%${escapeLike(words)}%` },
-        organizationId,
-        visibility: "public",
-      },
-    }),
-  ]);
-
-  const matches = <Row>(rows: readonly Row[], name: (row: Row) => string) =>
-    rows.filter((row) => normalizeString(name(row)).includes(words)).slice(0, SEARCH_LIMIT);
-
-  return {
-    courses: matches(academy.courses, (course) => `${course.title} ${course.line}`).map(
-      ({ id, slug, title }) => ({ id, slug, title }),
-    ),
-    lessons,
-    products: matches(products, (product) => `${product.name} ${product.line ?? ""}`),
-  };
-}
-
-export type SiteSearchResults = Awaited<ReturnType<typeof searchSite>>;

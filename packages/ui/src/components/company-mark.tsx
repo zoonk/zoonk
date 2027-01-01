@@ -60,7 +60,9 @@ export function CompanyMark({
       className={cn(
         MARK_CLASS,
         "@container-size",
-        color ? "dark:inset-ring dark:inset-ring-white/12" : "bg-foreground text-background",
+        color
+          ? "inset-ring inset-ring-[light-dark(transparent,rgb(255_255_255/0.12))]"
+          : "bg-foreground text-background",
         className,
       )}
       data-slot="company-mark"

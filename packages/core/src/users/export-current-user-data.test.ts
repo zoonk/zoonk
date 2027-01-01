@@ -178,11 +178,27 @@ describe(exportCurrentUserData, () => {
         .insert(tables.brandPeople)
         .values({ followAgreedAt: followedAt, organizationId: company.id, userId: user.id }),
       followFixture({ followedAt, organizationId: company.id, userId: user.id }),
+      db
+        .insert(tables.brandFinishes)
+        .values({
+          finishedAt: followedAt,
+          lessonId: randomUUID(),
+          lessonTitle: "Pack a kayak",
+          organizationId: company.id,
+          userId: user.id,
+        }),
     ]);
 
     mockSession(user.id);
 
     await expect(exportCurrentUserData()).resolves.toMatchObject({
+      brandLessons: [
+        {
+          finishedAt: followedAt,
+          lessonTitle: "Pack a kayak",
+          organization: { name: "Harbor Kayaks" },
+        },
+      ],
       brands: [
         {
           consentedAt: null,

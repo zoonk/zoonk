@@ -1552,6 +1552,7 @@ msgctxt "Kx5Kd-"
 msgid "Hi {name}. I’d like to bring the team in. With me that’s {count, plural, one {# person} other {# people}}: {price} a month. New lessons and practice cost extra."
 msgstr "Hi {name}. I’d like to bring the team in. With me that’s {count, plural, one {# person} other {# people}}: {price} a month. New lessons and practice cost extra."
 
+#. [sent-to-person] What they wrote went to whoever owns the company. {name} is that person.
 #: src/components/billing/start-paying.tsx
 msgctxt "Bts1JN"
 msgid "Sent to {name}"
@@ -2504,7 +2505,7 @@ msgctxt "VsagRD"
 msgid "{name} gets this, and can change it."
 msgstr "{name} gets this, and can change it."
 
-#. A message to people was just sent.
+#. [sent-message] A message to people was just sent.
 #: src/components/courses/draft/settle-still-right.tsx
 #: src/components/courses/going/remind.tsx
 msgctxt "gcuDcH"
@@ -3522,8 +3523,8 @@ msgctxt "BKKjuW"
 msgid "The day they start"
 msgstr "The day they start"
 
-#. Something with no day to be done by.
-#. Beside somebody a list says took a training, without the day.
+#. [no-day] Something with no day to be done by.
+#. [no-day] Beside somebody a list says took a training, without the day.
 #: src/components/give/give-when.tsx
 #: src/components/required/past-kind.tsx
 msgctxt "065UXh"
@@ -4379,8 +4380,8 @@ msgctxt "LP0ZAs"
 msgid "{count, plural, one {{name} can’t read what you wrote} other {# people can’t read what you wrote}}"
 msgstr "{count, plural, one {{name} can’t read what you wrote} other {# people can’t read what you wrote}}"
 
-#. A button. Opens a practice somebody wants to show.
-#. The button beside “Our team needs …”: it shows the course for what was typed, before any account.
+#. [see-work] A button. Opens a practice somebody wants to show.
+#. [see-work] The button beside “Our team needs …”: it shows the course for what was typed, before any account.
 #: src/components/home/use-people-items.tsx
 #: src/components/team-box.tsx
 msgctxt "Tj-WUd"
@@ -4465,13 +4466,13 @@ msgctxt "rfwn5m"
 msgid "You have an answer"
 msgstr "You have an answer"
 
-#. When work starts, in a field with a time.
+#. [clock-time] When work starts, in a field with a time.
 #: src/components/hours/hours.tsx
 msgctxt "9tuudg"
 msgid "Starts at"
 msgstr "Starts at"
 
-#. When work ends, in a field with a time.
+#. [clock-time] When work ends, in a field with a time.
 #: src/components/hours/hours.tsx
 msgctxt "5Vrzee"
 msgid "Ends at"
@@ -6035,8 +6036,8 @@ msgctxt "teamMonth.F1Urqf"
 msgid "A month, about"
 msgstr "A month, about"
 
-#. Label of the answer to a colleague. {name} is who gets it.
-#. A button. Starts a chat with an invented person, such as Diane.
+#. [reply-to] Label of the answer to a colleague. {name} is who gets it.
+#. [reply-to] A button. Starts a chat with an invented person, such as Diane.
 #: src/components/notes/answer-box.tsx
 #: src/components/practice/given-cover.tsx
 #: src/components/try/tried-practice.tsx

@@ -1,5 +1,6 @@
 import { type TransactionClient, tables } from "../../../index";
 import { SEED_LANGUAGES, t } from "../../_utils/localize";
+import { SEED_PROVENANCE } from "../../_utils/provenance";
 import { seedId } from "../../_utils/seed-id";
 import { libraryIds } from "../library-ids";
 
@@ -41,7 +42,11 @@ const LANDING_PAGE = {
 /** Written after the courses: a database from before the page existed still has its address on one. */
 export async function writeEnemPage(
   db: TransactionClient,
-  { createdAt, organizationId }: { createdAt: Date; organizationId: string },
+  {
+    createdAt,
+    examId,
+    organizationId,
+  }: { createdAt: Date; examId: string; organizationId: string },
 ) {
   const familyId = seedId("family:enem-page");
 
@@ -54,7 +59,8 @@ export async function writeEnemPage(
       const data = {
         createdAt,
         description: DESCRIPTION.in(language),
-        examBlueprintId: libraryIds.blueprint("enem", language),
+        detailsRunId: SEED_PROVENANCE.runId,
+        examId,
         familyId,
         format: "exam" as const,
         imageUrl: "/catalog/chapters/exams.webp",

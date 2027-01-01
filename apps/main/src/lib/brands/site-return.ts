@@ -30,7 +30,7 @@ export function getSiteOrigin({ hostname, origin }: { hostname: string; origin: 
 }
 
 /** A company's pages that anyone reads. The rest of its site is for whoever studies there. */
-const COMPANY_PAGE = /^(?:\/[a-z]{2})?\/(?:ask|courses|jobs|products|topics)(?:[/?]|$)/u;
+const COMPANY_PAGE = /^(?:\/[a-z]{2})?\/(?:courses|jobs|lessons|products|topics)(?:[/?]|$)/u;
 
 /** Where someone who doesn't accept what a company sees goes back to: the page that asked them. */
 export function getCancelHref({

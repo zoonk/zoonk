@@ -31,7 +31,9 @@ import com.zoonk.android.ui.theme.ZoonkRadius
 class PrivatePictures(
     val images: PrivateImages,
     val session: AuthenticatedSession?,
-)
+) {
+    fun headers(url: String): Map<String, String> = images.headers(url, session)
+}
 
 val LocalPrivatePictures = staticCompositionLocalOf<PrivatePictures?> { null }
 
@@ -54,7 +56,7 @@ enum class PictureShape(
 }
 
 @Composable
-private fun PictureFrame.maxHeight(): Dp =
+fun PictureFrame.maxHeight(): Dp =
     if (com.zoonk.android.ui.scaffold
             .spreadShows()
     ) {

@@ -667,7 +667,10 @@
       ],
       "rules": { "zoonk/no-silent-catch": "error" }
     },
-    { "files": ["apps/api/src/**"], "rules": { "zoonk/no-bare-hook-wait": "error" } },
+    {
+      "files": ["apps/api/src/**"],
+      "rules": { "zoonk/no-bare-hook-wait": "error", "zoonk/no-long-wait": "error" }
+    },
     { "files": ["apps/api/src/workflows/**"], "rules": { "zoonk/no-workflow-ai-task": "error" } },
     {
       "files": [
@@ -843,6 +846,7 @@
         "packages/core/src/teams/writing/claim-free-course.ts",
         "packages/core/src/teams/writing/course-work.ts",
         "packages/core/src/teams/writing/law-courses.ts",
+        "packages/core/src/teams/writing/list-languages-to-write.ts",
         "packages/core/src/teams/writing/settle-editions.ts",
         "packages/core/src/teams/writing/write-anew.ts",
         "packages/core/src/teams/writing/write-law.ts",

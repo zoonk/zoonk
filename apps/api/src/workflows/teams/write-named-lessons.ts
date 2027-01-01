@@ -1,48 +1,28 @@
-import { sleep } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
-import { repeatUntil } from "../_shared/repeat-until";
-import { closeWorkStep, holdNamedLessonsStep } from "./steps/writing-steps";
+import { holdNamedLessonsStep } from "./steps/writing-steps";
 import { writeLessons } from "./write-lessons";
-
-/** Room comes when a company raises its limit, or a new month opens a bill. */
-const ROOM_WAIT = "6h";
-const MAX_ROOM_WAITS = 140;
 
 type Named = Omit<Parameters<typeof holdNamedLessonsStep>[0], "isFirst"> & {
   analytics?: ContentAnalytics;
+  isResumed?: boolean;
 };
 
-/** False when nothing of it was left to write once room came: somebody else did, or put the course away. */
+/**
+ * Writes what the company's bill has room for. `waiting`: the rest has none, and the hourly bills run goes on with it
+ * once there is (`listLanguagesToWrite`), since a run that waits for a bill would outlive its release. `over`: nothing
+ * was left when it went on, because somebody else wrote it or put the course away.
+ */
 export async function writeNamedLessons({
   analytics,
-  beside,
-  courseId,
-  payer,
-  requestId,
-}: Named): Promise<boolean> {
-  const { isOver } = await repeatUntil({
-    done: ({ waiting }) => waiting.length === 0,
-    run: async (previous?: { isOver: boolean; waiting: string[] }) => {
-      const isFirst = previous === undefined;
+  isResumed = false,
+  ...named
+}: Named): Promise<"over" | "waiting" | "written"> {
+  const { held, waiting } = await holdNamedLessonsStep({ ...named, isFirst: !isResumed });
+  await writeLessons(held, { analytics });
 
-      const { held, waiting } = await holdNamedLessonsStep({
-        beside,
-        courseId,
-        isFirst,
-        payer,
-        requestId,
-      });
+  if (waiting.length > 0) {
+    return "waiting";
+  }
 
-      await writeLessons(held, { analytics });
-      return { isOver: !isFirst && held.length === 0, waiting };
-    },
-    times: MAX_ROOM_WAITS,
-    wait: async () => {
-      // Asking again for what waits says why it does.
-      await closeWorkStep({ by: requestId, courseId, organizationId: payer.organizationId });
-      await sleep(ROOM_WAIT);
-    },
-  });
-
-  return !isOver;
+  return isResumed && held.length === 0 ? "over" : "written";
 }

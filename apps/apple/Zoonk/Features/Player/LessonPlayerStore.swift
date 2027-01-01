@@ -220,6 +220,7 @@ final class LessonPlayerStore {
   private var reportedFirstScene = false
   private var reportedFirstAnswer = false
   @ObservationIgnored let promptAudio = LessonPromptAudio()
+  @ObservationIgnored var isRecordingAnswer = false
   @ObservationIgnored private(set) var enteredReply: String?
   /// By screen and round: a retry's work stays while the learner looks back at its first attempt.
   @ObservationIgnored private var works: [WorkKey: ActivityWork] = [:]

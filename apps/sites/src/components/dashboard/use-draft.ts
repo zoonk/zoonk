@@ -20,8 +20,12 @@ export function useDraft<Saved extends Fields>({
   clean?: (words: Saved) => Fields;
   saved: Saved;
 }) {
-  const [draft, setDraft] = useState<Fields>({});
-  const [started, setStarted] = useState<Fields>({});
+  const [typed, setTyped] = useState<{ draft: Fields; started: Fields }>({
+    draft: {},
+    started: {},
+  });
+
+  const { draft, started } = typed;
   const words: Saved = { ...saved, ...draft };
   const ready: Fields = clean ? clean(words) : words;
 
@@ -34,17 +38,36 @@ export function useDraft<Saved extends Fields>({
 
   function edit(change: Partial<Saved> & Fields) {
     const before = Object.keys(change).map((field) => [field, saved[field] ?? null] as const);
-    setDraft((current) => ({ ...current, ...change }));
-    setStarted((current) => ({ ...Object.fromEntries(before), ...current }));
+
+    setTyped((current) => ({
+      draft: { ...current.draft, ...change },
+      started: { ...Object.fromEntries(before), ...current.started },
+    }));
   }
 
-  /** Lets go of every field but these, which someone else changed and this person still wants. */
+  /**
+   * Lets go of every field but these, which someone else changed and this person still wants, and
+   * the ones typed in while the rest was saved.
+   */
   function keep(fields: readonly string[]) {
-    const only = (current: Fields): Fields =>
-      Object.fromEntries(Object.entries(current).filter(([field]) => fields.includes(field)));
+    setTyped((current) => {
+      const since = Object.keys(current.draft).filter(
+        (field) => !isSame(current.draft[field], draft[field]),
+      );
 
-    setDraft(only);
-    setStarted(only);
+      const only = (values: Fields): Fields =>
+        Object.fromEntries(
+          Object.entries(values).filter(([field]) => [...fields, ...since].includes(field)),
+        );
+
+      return {
+        draft: only(current.draft),
+        started: {
+          ...only(current.started),
+          ...Object.fromEntries(since.map((field) => [field, ready[field] ?? null])),
+        },
+      };
+    });
   }
 
   return {

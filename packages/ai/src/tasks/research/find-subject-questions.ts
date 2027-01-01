@@ -11,10 +11,10 @@ import { toSubjectQuestionsFinding } from "./subject-questions-finding";
 export type { SubjectQuestionsFinding } from "./subject-questions-finding";
 
 /**
- * At low reasoning, since a plan waits on it: in its eval, Luna missed only one run of the
- * new-board case and Flash none, at a higher price.
+ * At low reasoning, since a plan waits on it. In its eval Terra got every exam right; Luna took a
+ * prep site's own tally over the organizer's published count in the CFC's case, at any reasoning.
  */
-const defaultModel = "openai/gpt-6-luna";
+const defaultModel = "openai/gpt-6.1-terra";
 const fallbackModels = ["google/gemini-3.8-flash"] as const;
 const defaultSearchTool: ResearchSearchTool = "parallel";
 const defaultReasoning: Reasoning = "low";

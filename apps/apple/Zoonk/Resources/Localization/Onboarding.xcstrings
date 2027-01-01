@@ -1331,6 +1331,9 @@
     },
     "%@ done" : {
       "comment" : "After the title of a lesson the learner left halfway: how much of it they did, such as “40% done”."
+    },
+    "Another position" : {
+      "comment" : "The last choice under “Which position are you applying for?”, after the positions of a public-service exam that are listed. It opens a field to type another one."
     }
   },
   "version" : "1.0"

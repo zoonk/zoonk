@@ -6,6 +6,7 @@ import { formatExamName } from "../../exams/exam-name";
 import { lockSourceBlueprint } from "../../plans/_utils/plan-source-publication";
 import { examStructureSchema, topicFrequencySchema } from "./blueprint-contract";
 import { type PastTopicFrequency } from "./blueprint-past-contract";
+import { WITH_EXAM, toExamReading } from "./exam-reading";
 import { listSubjectsToLookUp } from "./topic-frequency";
 import { requireExamWording } from "./words/exam-publication";
 
@@ -25,7 +26,11 @@ export async function findTopicFrequencyLookup({
 }: {
   examBlueprintId: string;
 }): Promise<TopicFrequencyLookup | null> {
-  const blueprint = await db.query.examBlueprints.findFirst({ where: { id: examBlueprintId } });
+  const blueprint = await db.query.examBlueprints.findFirst({
+    where: { id: examBlueprintId },
+    with: WITH_EXAM,
+  });
+
   const structure = examStructureSchema.safeParse(blueprint?.structure).data;
   const topicFrequency = topicFrequencySchema.safeParse(blueprint?.topicFrequency).data ?? [];
 
@@ -40,7 +45,7 @@ export async function findTopicFrequencyLookup({
     ? {
         board: blueprint.board,
         boardSubjects: boardSubjects.map(({ name, topics }) => ({ name, topics })),
-        exam: formatExamName(blueprint),
+        exam: formatExamName(toExamReading(blueprint)),
         subjects: due.own.map(({ name, topics }) => ({ name, topics })),
       }
     : null;

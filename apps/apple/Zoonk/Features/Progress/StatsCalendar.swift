@@ -24,6 +24,13 @@ enum CalendarSteps {
     return max(1, Int((Double(seconds) / Double(maximumSeconds) * 4).rounded(.up)))
   }
 
+  /// None without Energy or at 0%, where the square is as empty as the battery.
+  static func energy(_ energy: Double?) -> Int {
+    // Whole, as the headline and Learn read, so a day that says 100% is a solid one.
+    let whole = Int((energy ?? 0).rounded())
+    return whole > 0 ? 1 + min(10, whole / 10) : 0
+  }
+
   static func defaultIndex(_ days: [CalendarDay]) -> Int {
     days.lastIndex { $0.step > 0 } ?? max(days.count - 1, 0)
   }
@@ -72,8 +79,11 @@ struct StatsCalendar: View {
   let low: Text
   let high: Text
   let shades: [Color]
+  var legendShades: [Color]?
   let days: [CalendarDay]
   let chartTitle: String
+  /// The Audio Graph's top, or the learner's own highest day where the scale has none.
+  var maximum: Double?
   /// How the Audio Graph speaks a day's value.
   let valueText: (Double) -> String
   let chartSummary: ([CalendarDay], Int) -> String
@@ -120,8 +130,7 @@ struct StatsCalendar: View {
   }
 
   private var cell: Double {
-    let fitted = (gridSpace + gap) / Double(max(window.weeks, 1)) - gap
-    return min(max((fitted * displayScale).rounded(.down) / displayScale, 1), 24)
+    min(max((gridSpace + gap) / Double(max(window.weeks, 1)) - gap, 1), 24)
   }
 
   private var step: Double { cell + gap }
@@ -129,12 +138,10 @@ struct StatsCalendar: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       ViewThatFits(in: .horizontal) {
-        if window.months == 12 {
-          HStack(alignment: .firstTextBaseline) {
-            title.typeStyle(.body.weight(.semibold))
-            Spacer(minLength: 16)
-            legend
-          }
+        HStack(alignment: .firstTextBaseline) {
+          title.typeStyle(.body.weight(.semibold)).lineLimit(1)
+          Spacer(minLength: 16)
+          legend
         }
 
         VStack(alignment: .leading, spacing: 4) {
@@ -150,7 +157,8 @@ struct StatsCalendar: View {
         }
     }
     .frame(width: gridStart + Double(window.weeks) * step - gap, alignment: .leading)
-    .frame(maxWidth: .infinity, alignment: .leading)
+    // Without `minWidth: 0` the calendar holds this frame open, so it never fits a pane that narrows.
+    .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
     .onGeometryChange(for: Double.self) {
       $0.size.width
     } action: {
@@ -162,14 +170,12 @@ struct StatsCalendar: View {
     HStack(spacing: 4) {
       low.fixedSize()
 
-      ForEach(shades.indices.dropFirst(), id: \.self) { index in
+      ForEach(Array((legendShades ?? Array(shades.dropFirst())).enumerated()), id: \.offset) {
+        _, shade in
         RoundedRectangle(cornerRadius: 2, style: .continuous)
-          .fill(shades[0])
-          .overlay {
-            RoundedRectangle(cornerRadius: 2, style: .continuous).fill(shades[index])
-          }
+          .fill(shade)
           .aspectRatio(1, contentMode: .fit)
-          .frame(maxWidth: swatchSize)
+          .frame(idealWidth: swatchSize, maxWidth: swatchSize)
       }
 
       high.fixedSize()
@@ -184,12 +190,9 @@ struct StatsCalendar: View {
   private var grid: some View {
     Canvas { context, size in
       for (index, day) in visibleDays.enumerated() {
-        let path = Path(roundedRect: square(index), cornerRadius: 2)
-        context.fill(path, with: .color(shades[0]))
-
-        if day.step > 0, shades.indices.contains(day.step) {
-          context.fill(path, with: .color(shades[day.step]))
-        }
+        let shade = shades.indices.contains(day.step) ? shades[day.step] : shades[0]
+        context.fill(
+          Path(roundedRect: square(index), cornerRadius: 2), with: .color(shade))
       }
 
       if let inspected {
@@ -270,7 +273,7 @@ struct StatsCalendar: View {
     .accessibilityChartDescriptor(
       CalendarChartDescriptor(
         title: chartTitle, summary: chartSummary(visibleDays, window.months), days: visibleDays,
-        valueText: valueText))
+        maximum: maximum, valueText: valueText))
   }
 
   private var gridStart: Double { typeSize.isAccessibilitySize ? 0 : weekdaysWidth + weekdaysGap }
@@ -280,11 +283,16 @@ struct StatsCalendar: View {
       .foregroundStyle(Color.faint)
   }
 
+  /// Each edge on a whole pixel: every gap stays alike, and the newest week ends where the page does.
   private func square(_ index: Int) -> CGRect {
-    CGRect(
-      x: gridStart + Double(index / 7) * step,
-      y: headerHeight + Double(index % 7) * step,
-      width: cell, height: cell)
+    func pixel(_ length: Double) -> Double { (length * displayScale).rounded() / displayScale }
+
+    let x = gridStart + Double(index / 7) * step
+    let y = headerHeight + Double(index % 7) * step
+
+    return CGRect(
+      x: pixel(x), y: pixel(y),
+      width: pixel(x + cell) - pixel(x), height: pixel(y + cell) - pixel(y))
   }
 
   private var monthLabels: [(week: Int, text: String)] {
@@ -313,6 +321,7 @@ private struct CalendarChartDescriptor: AXChartDescriptorRepresentable {
   let title: String
   let summary: String
   let days: [CalendarDay]
+  let maximum: Double?
   let valueText: (Double) -> String
 
   func makeChartDescriptor() -> AXChartDescriptor {
@@ -330,7 +339,7 @@ private struct CalendarChartDescriptor: AXChartDescriptorRepresentable {
 
     let yAxis = AXNumericDataAxisDescriptor(
       title: title,
-      range: 0...max(values.max() ?? 1, 1),
+      range: 0...(maximum ?? max(values.max() ?? 1, 1)),
       gridlinePositions: []
     ) { value in
       valueText(value)

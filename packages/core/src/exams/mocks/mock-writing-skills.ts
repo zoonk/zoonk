@@ -4,6 +4,7 @@ import { type RecallQuestion, toRecallQuestion } from "@zoonk/ai/tasks/items/rec
 import { db, desc } from "@zoonk/db";
 import { interleave } from "@zoonk/utils/interleave";
 import { isJsonObject } from "@zoonk/utils/json";
+import { WITH_EXAM } from "../../library/exams/exam-reading";
 import { readLearnerExamContent, toLearnerExamGoal } from "../../library/exams/words/learner-exam";
 import { toItemSetStimulus } from "../../library/items/check-item-set-keys";
 import { getPublicItemFilter } from "../../library/items/item-field";
@@ -130,7 +131,7 @@ export async function loadMockWritingSkills({
     db.query.goals.findFirst({
       columns: { details: true, kind: true, language: true, userId: true },
       where: { id: goalId },
-      with: { examBlueprint: true },
+      with: { examBlueprint: { with: WITH_EXAM } },
     }),
     db.query.skills.findMany({
       ...ITEM_WRITING_SKILL_SELECT,

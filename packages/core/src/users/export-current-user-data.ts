@@ -90,6 +90,7 @@ export async function exportCurrentUserData() {
     conditions,
     learningProfile,
     brands,
+    brandLessons,
     follows,
     sayings,
     companies,
@@ -136,6 +137,12 @@ export async function exportCurrentUserData() {
       where: { userId },
       with: { organization: { columns: { name: true, slug: true } } },
     }),
+    db.query.brandFinishes.findMany({
+      columns: { finishedAt: true, lessonTitle: true },
+      orderBy: { finishedAt: "asc" },
+      where: { userId },
+      with: { organization: { columns: { name: true } } },
+    }),
     db.query.follows.findMany({
       columns: { followedAt: true, seenAt: true },
       orderBy: { followedAt: "asc" },
@@ -166,6 +173,7 @@ export async function exportCurrentUserData() {
         (row) => !row.focusTestId || !skillTests.some((sitting) => sitting.id === row.focusTestId),
       ),
     },
+    brandLessons,
     brands,
     buddy,
     companies,

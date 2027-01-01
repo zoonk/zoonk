@@ -44,7 +44,12 @@ export const teamsJobSchema = z.discriminatedUnion("job", [
   }),
   z.object({ ...COURSE_WORK, job: z.literal("checkCourse") }),
   z.object({ ...NAMING, job: z.literal("nameCourse") }),
-  z.object({ ...COURSE_WORK, job: z.literal("writeLanguage") }),
+  z.object({
+    ...COURSE_WORK,
+    /** It goes on with what its bill had no room for. */
+    isResumed: z.boolean().optional(),
+    job: z.literal("writeLanguage"),
+  }),
   /** What a company wrote for its people about a course, in another language. */
   z.object({
     holdId: uuidSchema().nullable(),
@@ -108,7 +113,7 @@ export function getTeamsJobKey(job: TeamsJob): string {
       return `${job.job}:${job.organizationId}`;
     case "giveToAll":
       return `${job.job}:${job.assignmentId}${job.isRedated ? ":day" : ""}${job.isRescheduled ? ":law" : ""}`;
-    // One waiting for room on the bill never keeps the next ask from starting.
+    // One still going on never keeps the next ask from starting.
     case "checkCourse":
     case "nameCourse":
     case "writeLanguage":

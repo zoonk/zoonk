@@ -20,6 +20,7 @@ import {
   buildAdapters,
   renderLessonPlayer,
 } from "../_test-utils/render-lesson-player";
+import { shownText } from "../_test-utils/shown-text";
 import { countPlays } from "../_test-utils/speech-clips";
 import { type LessonPlayerAdapters, type PlayableLibraryStep } from "../lesson/lesson-player-types";
 import { getPreviewEntry, previewLesson } from "../preview/preview-catalog";
@@ -141,7 +142,7 @@ describe("lesson by keyboard", () => {
 
       await press("ArrowRight");
 
-      await expect.element(page.getByText('What does the electron "cloud" show?')).toBeVisible();
+      await expect.element(shownText('What does the electron "cloud" show?')).toBeVisible();
 
       const [first] = page.getByRole("radio").all();
       assert(first, "the question has options");
@@ -610,7 +611,7 @@ describe("lesson by keyboard", () => {
 
       await press("Enter");
 
-      await expect.element(page.getByText("The electron is drawn as a")).toBeVisible();
+      await expect.element(shownText("The electron is drawn as a")).toBeVisible();
 
       await pressEnterOn(bankTile("orbit"));
 

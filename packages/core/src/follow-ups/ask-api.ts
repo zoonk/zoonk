@@ -19,6 +19,7 @@ export async function askApi({
   path:
     | "brand-pages/start"
     | "company-billing"
+    | "company-look"
     | "drawn-lessons"
     | "follow-ups"
     | "live-call-deadline"

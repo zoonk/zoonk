@@ -2,8 +2,8 @@ import "server-only";
 import { type Lesson, type Source, type TransactionClient, asc, db, sql, tables } from "@zoonk/db";
 import { getLanguageCountry } from "@zoonk/utils/countries";
 import { uniqueBy } from "@zoonk/utils/unique-by";
-import { loadCompanySources } from "../../brands/problems/_utils/company-sources";
-import { findAnsweringCompany } from "../../brands/problems/company-pages";
+import { loadCompanySources } from "../../brands/written-courses/_utils/company-sources";
+import { findCourseReading } from "../../brands/written-courses/company-pages";
 import { readLawLessonBrief } from "../../teams/required/_utils/law-lesson-brief";
 import { SOURCED_PLAN_KEY } from "../curriculum/save-lesson-specs";
 import { scheduleFreshnessChecks } from "../exams/freshness-checks";
@@ -72,7 +72,7 @@ async function isTaughtFromCompany(lesson: LessonToCheck): Promise<boolean> {
   }
 
   const reading = lesson.homeChapter?.homeCourseId
-    ? await findAnsweringCompany(lesson.homeChapter.homeCourseId)
+    ? await findCourseReading(lesson.homeChapter.homeCourseId)
     : null;
 
   const documents = reading?.pickedOnly ? await loadCompanySources(reading) : null;

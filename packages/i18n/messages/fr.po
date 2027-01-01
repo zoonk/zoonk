@@ -205,6 +205,11 @@ msgctxt "2xPnu0"
 msgid "A new badge!"
 msgstr "Un nouveau badge !"
 
+#. The goal field for VoiceOver
+msgctxt "2y6XA1"
+msgid "Your goal"
+msgstr "Ton objectif"
+
 #. What personalizing asks: the plan's questions and a language's level test
 #. A language goal's optional questions and its level test, as one fact in a line such as "2 questions and a short test · Optional".
 msgctxt "38MWCs"
@@ -454,11 +459,6 @@ msgstr "Expression orale : non évaluée dans ce test"
 msgctxt "7DgnDE"
 msgid "The objective tests together need {arg1} points, and this mock exam doesn’t have them all."
 msgstr "Le total des points doit atteindre {arg1} sur l’ensemble des épreuves objectives, mais cet examen blanc ne les inclut pas toutes."
-
-#. Header of who a course is for
-msgctxt "7FU4i_"
-msgid "Who it’s for"
-msgstr "À qui s’adresse ce cours"
 
 #. Title when a chapter cannot be loaded.
 msgctxt "7GcEYF"
@@ -1477,12 +1477,6 @@ msgctxt "T2wAD3"
 msgid "Waiting for your records"
 msgstr "En attente de tes enregistrements DNS"
 
-#. VoiceOver action that moves a placed word one place earlier
-#. Screen reader action that moves a placed word one place earlier in the answer.
-msgctxt "TePZbd"
-msgid "Move earlier"
-msgstr "Déplacer avant"
-
 msgctxt "TjmD-4"
 msgid "Not answered"
 msgstr "Sans réponse"
@@ -1520,11 +1514,6 @@ msgstr "Suppression…"
 msgctxt "UHZdWg"
 msgid "Zoonk couldn’t connect. Check your connection and try again."
 msgstr "Zoonk n’a pas pu se connecter. Vérifie ta connexion et réessaie."
-
-#. On the page of a company that has no courses yet.
-msgctxt "URJYNi"
-msgid "No courses yet."
-msgstr "Aucun cours pour le moment."
 
 #. Dismisses a subscription status message
 msgctxt "URtgic"
@@ -1835,14 +1824,6 @@ msgstr "Interroger {arg1} sur cette matière"
 msgctxt "_DgRkY"
 msgid "Not in the official guide"
 msgstr "Absent de l’avis officiel"
-
-#. [numbered-label] A map place's number, then its name
-#. [numbered-label] VoiceOver: a numbered place on a map
-#. [numbered-label] VoiceOver: a step's place in the learner's order, then the step
-#. [numbered-label] A numbered place on the map, like "1. Broad Street pump".
-msgctxt "_GT5s4"
-msgid "{arg1}. {arg2}"
-msgstr "{arg1}. {arg2}"
 
 #. VoiceOver value of a match card already paired, naming the card it is paired with.
 msgctxt "_NjlIP"
@@ -2602,12 +2583,6 @@ msgctxt "rRjC5D"
 msgid "right"
 msgstr "justes"
 
-#. VoiceOver action that moves a placed word one place later
-#. Screen reader action that moves a placed word one place later in the answer.
-msgctxt "rhcVj4"
-msgid "Move later"
-msgstr "Déplacer après"
-
 #. A belt's color and the level reached on it, beside the belt itself.
 msgctxt "rjAtf7"
 msgid "Black {arg1}"
@@ -2684,12 +2659,6 @@ msgstr "Mets Zoonk à jour. <em>Continue à apprendre.</em>"
 msgctxt "tQRtf8"
 msgid "Current"
 msgstr "Actuelle"
-
-#. The gray example after “I want to” in the box on a brand's page. The value is something it makes, like “Lumen One”.
-#. The gray example after “I want to” in the box on a brand's page. %1$s is something it makes, like “Lumen One”.
-msgctxt "tZGaqw"
-msgid "get started with {arg1}"
-msgstr "commencer avec {arg1}"
 
 #. For TalkBack, an input line the program read at the step on screen.
 msgctxt "tkAONg"

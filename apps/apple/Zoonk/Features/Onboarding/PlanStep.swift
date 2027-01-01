@@ -7,6 +7,7 @@ extension EnvironmentValues {
 
 struct PlanStep: View {
   let view: GoalOnboarding
+  var tailor = false
   /// The goal's run, which setup follows; nil where the plan is only revealed, as on Learn.
   var run: FollowedRun?
   var firstLesson: GenerationWait.FirstLesson?
@@ -65,6 +66,11 @@ struct PlanStep: View {
         do { try await Task.sleep(for: .seconds(3)) } catch { return }
         await plan.refresh()
       }
+    }
+    // The exam's documents can bring a question that comes before the plan.
+    .onChange(of: polls(read)) { _, waits in
+      guard !waits else { return }
+      Task { await onboarding.onboarding(goalID: view.goal.id, tailor: tailor).refresh() }
     }
     .loads(plan, refreshable: false)
   }

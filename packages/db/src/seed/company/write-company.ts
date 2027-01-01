@@ -9,8 +9,9 @@ import { libraryIds } from "../library/library-ids";
 import { writeLibraryCourse } from "../library/write-course";
 import { writeLessonPictures } from "../library/write-lesson-pictures";
 import { writeSeedPeople } from "../people/write-people";
-import { writeAcademy } from "./company-academy";
 import { PAID_ON_TIME, paidOnTimeCourse } from "./company-course";
+import { writeCompanyLessons } from "./company-lessons";
+import { writeCompanyNumbers } from "./company-numbers";
 
 const LANGUAGE = "en";
 const SLUG = "marlowick";
@@ -160,11 +161,6 @@ async function writeProduct(db: TransactionClient, organizationId: string): Prom
     .values({ id, ...data })
     .onConflictDoUpdate({ set: data, target: tables.products.id });
 
-  const about = t(
-    "Write an invoice from a job you finished, send it from your phone and see when your customer opens it. It reminds them before the day it’s due, so you don’t have to.",
-    "Crie uma fatura a partir de um trabalho pronto, envie pelo celular e veja quando seu cliente abrir. Ele recebe um lembrete antes do vencimento, sem você precisar cobrar.",
-  );
-
   const line = t(
     "Sends the invoice and reminds your customer for you.",
     "Envia a fatura e lembra seu cliente por você.",
@@ -172,7 +168,7 @@ async function writeProduct(db: TransactionClient, organizationId: string): Prom
 
   await Promise.all(
     SEED_LANGUAGES.map((language) => {
-      const words = { about: about.in(language), line: line.in(language) };
+      const words = { line: line.in(language) };
 
       return db
         .insert(tables.productWords)
@@ -199,8 +195,6 @@ async function writePage(db: TransactionClient, organizationId: string): Promise
     state: "ready" as const,
   };
 
-  const example = t("get paid by my customers on time", "receber dos meus clientes em dia");
-
   const line = t(
     "Invoices for people who work for themselves, and how to get them paid.",
     "Faturas para quem trabalha por conta própria, e como receber por elas.",
@@ -212,7 +206,7 @@ async function writePage(db: TransactionClient, organizationId: string): Promise
       .values({ ...site, organizationId, previewKey: companyId("preview") })
       .onConflictDoUpdate({ set: site, target: tables.brandSites.organizationId }),
     ...SEED_LANGUAGES.map((language) => {
-      const page = { example: example.in(language), line: line.in(language), ...SEED_PROVENANCE };
+      const page = { line: line.in(language), ...SEED_PROVENANCE };
 
       return db
         .insert(tables.brandPages)
@@ -247,7 +241,6 @@ async function writeProblem({
 
   const data = {
     ...PAID_ON_TIME,
-    answerable: true,
     courseId: libraryIds.course(paidOnTimeCourse.key, LANGUAGE),
     identityKey: normalizeString(PAID_ON_TIME.title),
     language: LANGUAGE,
@@ -271,8 +264,6 @@ async function writeProblem({
       set: product,
       target: [tables.brandProblemProducts.problemId, tables.brandProblemProducts.productId],
     });
-
-  await writeAcademy({ companyId, db, leadId: data.courseId, organizationId, productId });
 }
 
 /** As the company posted it, and as it reads to someone who uses Zoonk in Portuguese. */
@@ -399,4 +390,7 @@ export async function writeSeedCompany(
     writeOpening(db, { now, organizationId }),
     writeSeedPeople(db, { companyId: organizationId, now }),
   ]);
+
+  const courseIds = await writeCompanyLessons({ companyId, db, organizationId, productId });
+  await writeCompanyNumbers(db, { companyId, courseIds, now, organizationId });
 }

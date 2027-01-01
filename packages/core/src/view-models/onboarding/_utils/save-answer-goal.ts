@@ -2,6 +2,7 @@ import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { type Goal, type Plan, type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
+import { type UsageDecision } from "../../../entitlements/contract";
 import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
 import { hasCountryReading } from "../../../goals/_utils/goal-content-country";
 import { saveMetadataInTransaction } from "../../../goals/_utils/goal-metadata";
@@ -109,16 +110,26 @@ async function saveGoalAnswer({ current, data, input, tx }: AnswerGoal): Promise
   return true;
 }
 
-export async function saveAnswerGoal(answer: AnswerGoal): Promise<boolean> {
+type SavedGoalAnswer = {
+  changed: boolean;
+  /** Why the answer's research can't start: the caller rolls the answer back. */
+  refused: Exclude<UsageDecision, { status: "allowed" }> | null;
+};
+
+export async function saveAnswerGoal(answer: AnswerGoal): Promise<SavedGoalAnswer> {
   const changed = await saveGoalAnswer(answer);
 
   if (changed && EXAM_QUESTIONS.has(answer.input.question)) {
-    await oweExamIdentityResearch(answer.tx, answer.current);
+    const decision = await oweExamIdentityResearch(answer.tx, answer.current);
+
+    if (decision.status !== "allowed") {
+      return { changed, refused: decision };
+    }
   }
 
   if (changed && START_QUESTIONS.has(answer.input.question)) {
     await refreshReadyOpening(answer.tx, answer.current.id);
   }
 
-  return changed;
+  return { changed, refused: null };
 }

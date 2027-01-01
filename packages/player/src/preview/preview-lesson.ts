@@ -1,6 +1,7 @@
 import { gradeStepAnswer } from "@zoonk/core/lesson-player/grade-step-answer";
 import { type PlayableLibraryLesson } from "@zoonk/core/lesson-player/playable-lesson";
 import { NOTHING_REACHED } from "@zoonk/core/sessions/reached";
+import { createUuid } from "@zoonk/utils/uuid";
 import {
   type LessonPlayerAdapters,
   type LessonRunAnswers,
@@ -17,7 +18,7 @@ function startedRun(answers: LessonRunAnswers): Extract<LessonStartOutcome, { re
     learnerId: PREVIEW_LEARNER_ID,
     reason: "started",
     replay: false,
-    runId: crypto.randomUUID(),
+    runId: createUuid(),
     saved: false,
     startedAt: new Date().toISOString(),
   };

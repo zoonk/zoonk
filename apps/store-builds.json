@@ -303,6 +303,57 @@
         "operation removed": ["POST /study-sessions/{sessionId}/blocks/{blockId}/say-it-answers"]
       },
       "why": "Optional, and no block has held one since #4038. Without it both apps ask every one of the block's questions, and only its screen sends the POST."
+    },
+    {
+      "builds": [
+        "ios-v2.18.0",
+        "ios-v2.17.0",
+        "ios-v2.16.1",
+        "ios-v2.16.0",
+        "android-v2.18.0",
+        "android-v2.17.0",
+        "android-v2.16.1",
+        "android-v2.16.0"
+      ],
+      "changes": {
+        "operation removed": [
+          "POST /brand-requests/{requestId}/generations",
+          "POST /brand-requests/{requestId}/goals"
+        ]
+      },
+      "why": "Every request now answers `beyond`, whose screen offers only Change it and Learn it on Zoonk. Reading again is behind `failed` and `reading`, and Build my plan behind `helps` (AskScreen.swift's actions, AskScreen.kt's AskActions)."
+    },
+    {
+      "builds": [
+        "ios-v2.18.0",
+        "ios-v2.17.0",
+        "ios-v2.16.1",
+        "ios-v2.16.0",
+        "android-v2.18.0",
+        "android-v2.17.0",
+        "android-v2.16.1",
+        "android-v2.16.0"
+      ],
+      "changes": { "operation removed": ["POST /brands/{brandSlug}/courses/{courseId}/goals"] },
+      "why": "Only Start on a company's own course sends it, and no brand lists one in `allCourses` or `shelves` anymore. One left open during the release gets a 404, which both apps show as a course that's gone (courseGone, CourseGone)."
+    },
+    {
+      "builds": [
+        "ios-v2.18.0",
+        "ios-v2.17.0",
+        "ios-v2.16.1",
+        "ios-v2.16.0",
+        "android-v2.18.0",
+        "android-v2.17.0",
+        "android-v2.16.1",
+        "android-v2.16.0"
+      ],
+      "changes": {
+        "402 removed": ["POST /brands/{brandSlug}/requests"],
+        "403 removed": ["POST /brands/{brandSlug}/requests"],
+        "429 removed": ["POST /brands/{brandSlug}/requests"]
+      },
+      "why": "Sending words costs no AI and counts against no limit, so nothing is refused for one. Both apps read these only when they get them."
     }
   ]
 }

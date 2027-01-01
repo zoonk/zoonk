@@ -11,8 +11,10 @@ import { showErrorToast } from "@zoonk/ui/components/toast";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
 import { isJsonObject } from "@zoonk/utils/json";
+import { ChevronRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import {
+  Fragment,
   type ReactNode,
   createContext,
   use,
@@ -131,24 +133,36 @@ export function CourseContinueLink({
   children,
   className,
   courseId,
+  job,
 }: {
   /** What follows the label, such as the public site's chevron. */
   children?: ReactNode;
   /** In place of the app's start control, as the public site's bar draws its button. */
   className?: string;
   courseId: string;
+  /** The exam's job this continues, whose name leads, since a learner can have a plan for each. */
+  job?: { goal: LearnerSummaryGoal; name: string };
 }) {
   const t = useExtracted();
   const router = useRouter();
   const switchFailed = t("We couldn’t switch goals. Try again.");
-  const goal = useCourseGoal(courseId, true);
+  const courseGoal = useCourseGoal(courseId, true);
+  const goal = job?.goal ?? courseGoal;
   const [isPending, startTransition] = useTransition();
 
   if (!goal) {
     return null;
   }
 
-  const label = t("Continue your plan");
+  const label = job ? (
+    <span>
+      {job.name}
+      <small>{t("Continue your plan")}</small>
+    </span>
+  ) : (
+    t("Continue your plan")
+  );
+
   const controlClassName = className ?? getStartControlClassName();
 
   if (goal.isSettingUp || goal.isActive) {
@@ -210,6 +224,62 @@ export function CourseGoalSwitch({
     <span className={cn("contents", learner.status === "not-loaded" && "signed-in:invisible")}>
       {startLinks}
     </span>
+  );
+}
+
+/**
+ * An exam's page starts each of its jobs, phases or papers by name. The ones a learner has a plan for
+ * continue it in the same place; a plan for none of these names stands for them all.
+ */
+export function CourseJobSwitch({
+  continueLink,
+  courseId,
+  jobs,
+}: {
+  continueLink: ReactNode;
+  courseId: string;
+  jobs: readonly { id: string; link: ReactNode; name: string }[];
+}) {
+  const t = useExtracted();
+  const learner = useLearnerSummary();
+
+  const goals =
+    learner.status === "ready"
+      ? learner.summary.goals.filter((goal) => goal.startCourseIds?.includes(courseId))
+      : [];
+
+  const isForNone =
+    goals.length > 0 && !jobs.some(({ id }) => goals.some((goal) => goal.examJobId === id));
+
+  return (
+    <div
+      aria-label={t("Start course")}
+      className={cn(
+        "st-jobs",
+        goals.length > 0 && "st-jobs-planned",
+        learner.status === "not-loaded" && "signed-in:invisible",
+      )}
+      role="group"
+    >
+      {isForNone
+        ? continueLink
+        : jobs.map(({ id, link, name }) => {
+            const goal = goals.find(({ examJobId }) => examJobId === id);
+
+            return goal ? (
+              <CourseContinueLink
+                className="st-cstart-go st-job-go st-job-mine"
+                courseId={courseId}
+                job={{ goal, name }}
+                key={id}
+              >
+                <ChevronRightIcon aria-hidden="true" />
+              </CourseContinueLink>
+            ) : (
+              <Fragment key={id}>{link}</Fragment>
+            );
+          })}
+    </div>
   );
 }
 

@@ -47,7 +47,7 @@ async function listUnwritten({
 
 /**
  * Internal workflow bridge: one at a time, so a limit with room for three of five writes three. `waiting`
- * ones ask again, and get the same hold.
+ * ones have none yet.
  */
 export async function holdNamedLessons({
   beside,

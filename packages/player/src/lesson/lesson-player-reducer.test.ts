@@ -1278,6 +1278,27 @@ describe(lessonPlayerReducer, () => {
     ]);
   });
 
+  it("has no Continue once a last question is answered, where the lesson can only start again", () => {
+    const steps = [hookGuessStep("hook")];
+    const asked = createInitialState({ hasMap: false, id: "asks", steps, targetLanguage: null });
+
+    const answered = lessonPlayerReducer(asked, {
+      counts: false,
+      result: stepResult(false),
+      stepId: "hook",
+      type: "checkResolved",
+    });
+
+    expect(getLessonScreen(asked, { startsAgain: true }).isLast).toBe(false);
+
+    expect(getLessonScreen(answered, { startsAgain: true })).toMatchObject({
+      canGoForward: false,
+      isLast: true,
+    });
+
+    expect(getLessonScreen(answered)).toMatchObject({ canGoForward: true, isLast: false });
+  });
+
   it("waits for the server on a typed answer and lets the learner retry when it fails", () => {
     const steps = [typedAnswerStep("typed")];
 

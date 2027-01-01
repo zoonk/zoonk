@@ -45,6 +45,8 @@ type SpeechPlayer = {
   /** Stops playback across all owners. */
   silence: () => void;
   stop: (owner: PlaybackOwner) => void;
+  /** Resolves once nothing plays or loads: at once when nothing does. */
+  whenQuiet: () => Promise<void>;
 };
 
 const MS_PER_SECOND = 1000;
@@ -64,6 +66,24 @@ function createSpeechPlayer(
   const clips = new Map<string, Promise<SpeechClipOutcome>>();
   let audio: HTMLAudioElement | null = null;
   let current: Playback | Loading | null = null;
+  let waiting: (() => void)[] = [];
+
+  const tellQuiet = () => {
+    queueMicrotask(() => {
+      if (!current) {
+        const ready = waiting;
+        waiting = [];
+        ready.forEach((resolve) => resolve());
+      }
+    });
+  };
+
+  const whenQuiet = () =>
+    current
+      ? new Promise<void>((resolve) => {
+          waiting.push(resolve);
+        })
+      : Promise.resolve();
 
   const getAudio = () => {
     audio ??= new Audio();
@@ -97,6 +117,7 @@ function createSpeechPlayer(
   const stopCurrent = (nextOwner?: PlaybackOwner) => {
     const previous = current;
     current = null;
+    tellQuiet();
 
     if (previous && "cancel" in previous) {
       if (previous.owner !== nextOwner) {
@@ -139,6 +160,7 @@ function createSpeechPlayer(
 
         if (current === playback) {
           current = null;
+          tellQuiet();
         }
 
         resolve(end);
@@ -208,6 +230,7 @@ function createSpeechPlayer(
     silence: stopCurrent,
     stop,
     unlock,
+    whenQuiet,
   };
 }
 

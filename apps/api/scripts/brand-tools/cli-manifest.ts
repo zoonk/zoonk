@@ -13,8 +13,17 @@ function readType(type: unknown): OptionType | null {
   return OPTION_TYPES.find((known) => known === type) ?? null;
 }
 
-function toCommand({ command, description, input, method, path, summary }: BrandCapability) {
-  const fields = readInputFields(input);
+function toCommand({
+  command,
+  description,
+  fileInputs,
+  input,
+  method,
+  path,
+  summary,
+}: BrandCapability) {
+  // A chat's own files, which a command line has none of.
+  const fields = readInputFields(input).filter(({ name }) => !fileInputs.includes(name));
 
   const inputs = fields.flatMap(({ name, schema }) => {
     const { default: fallback, description: about, enum: choices } = schema;

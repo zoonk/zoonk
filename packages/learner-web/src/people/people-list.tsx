@@ -1,13 +1,13 @@
 "use client";
 
 import { type PersonSummary } from "@zoonk/core/people/public/contract";
+import { useLoadFailed } from "@zoonk/learn/_utils/use-load-failed";
 import { Button } from "@zoonk/ui/components/button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@zoonk/ui/components/input-group";
 import { safeAsync } from "@zoonk/utils/error";
 import { SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
-import { useLoadFailed } from "../components/use-load-failed";
 import { useTypedSearch } from "../lib/use-typed-search";
 import { type PeoplePlace, loadPeopleAction, searchPeopleAction } from "./people-actions";
 import { PEOPLE_GRID_CLASS, PersonCard } from "./person-card";

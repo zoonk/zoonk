@@ -1,6 +1,7 @@
 import "server-only";
-import { type ExamBlueprint, type Filter, db } from "@zoonk/db";
+import { type Filter, db } from "@zoonk/db";
 import { type CandidateExam, toCandidateExam } from "../../exams/candidate-exams";
+import { type StoredReading, WITH_EXAM, toExamReading } from "../../exams/exam-reading";
 import { asksShortAnswers, readGoalExamFormats } from "../../exams/short-answers";
 import { MissingExamWordsError } from "../../exams/words/exam-words";
 import { readLearnerExamContent, toLearnerBlueprint } from "../../exams/words/learner-exam";
@@ -10,11 +11,15 @@ const MAX_LESSON_EXAMS = 3;
 
 type LessonGoalsOf = Parameters<typeof lessonGoalsFilter>[0];
 
-async function wordedLessonExams(blueprints: ExamBlueprint[], language: string) {
+async function wordedLessonExams(blueprints: StoredReading[], language: string) {
   const rows = await Promise.all(
     blueprints.map(async (blueprint) => {
       try {
-        return await toLearnerBlueprint({ blueprint, language, wording: "store" });
+        return await toLearnerBlueprint({
+          blueprint: toExamReading(blueprint),
+          language,
+          wording: "store",
+        });
       } catch (error) {
         if (error instanceof MissingExamWordsError) {
           return null;
@@ -38,6 +43,7 @@ export async function loadLessonExams(
       goals: { kind: "exam", language: input.language, ...lessonGoalsFilter(input) },
       ownerId: { isNull: true },
     },
+    with: WITH_EXAM,
   });
 
   const localized = await wordedLessonExams(blueprints, input.language);
@@ -52,7 +58,7 @@ export async function loadLessonShortAnswers(
   const goals = { ...lessonGoalsFilter(input), language: input.language } satisfies Filter<"goals">;
 
   const [blueprints, noticeGoals] = await Promise.all([
-    db.query.examBlueprints.findMany({ where: { goals } }),
+    db.query.examBlueprints.findMany({ where: { goals }, with: WITH_EXAM }),
     db.query.goals.findMany({
       columns: { details: true, kind: true },
       where: { ...goals, examBlueprintId: { isNull: true }, kind: "exam" },

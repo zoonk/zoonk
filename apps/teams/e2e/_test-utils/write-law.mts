@@ -29,6 +29,11 @@ async function forget(): Promise<void> {
       }),
     );
 
+  const named = { identityKey: { like: `teams-law:${cardId}%` }, organizationId };
+  await db.delete(tables.lessons).where(matching.lessons(named));
+  await db.delete(tables.chapters).where(matching.chapters(named));
+  await db.delete(tables.skills).where(matching.skills(named));
+
   await db
     .delete(tables.teamsTrainings)
     .where(matching.teamsTrainings({ id: { in: ours.map(({ id }) => id) } }));

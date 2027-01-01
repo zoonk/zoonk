@@ -24,6 +24,13 @@ const askSchema = z.object({
   work: z.string(),
 });
 
+/** One of its languages that stopped where the bill had no room for the rest of its lessons. */
+const waitSchema = z.object({
+  courseId: uuidSchema(),
+  holdId: uuidSchema().nullable(),
+  requestId: uuidSchema(),
+});
+
 const briefSchema = z.object({
   /**
    * As of when a lesson says what it says, where its screens' own dates don't tell. One of the first language was
@@ -50,6 +57,8 @@ const briefSchema = z.object({
   questions: z.array(questionSchema).default([]),
   /** The rules each lesson of another language lost on the way, by their keys. */
   untold: z.record(z.string(), z.array(z.string())).default({}),
+  /** The hourly bills run goes on with them once there's room. */
+  waits: z.array(waitSchema).default([]),
   words: z.string().default(""),
 });
 

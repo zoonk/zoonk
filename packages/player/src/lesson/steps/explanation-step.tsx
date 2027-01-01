@@ -14,13 +14,19 @@ import { LessonStepPicture, useHasStepPicture } from "../_components/lesson-pict
 import { LessonStepHeading, useTermHighlighter } from "../_components/lesson-step-text";
 import { CornerIcon, MarkedText, hasExampleFrame } from "../_components/marked-text";
 import { DrawnExplanationView } from "../drawn/drawn-explanation";
+import { useLessonPlayerConfig } from "../lesson-player-context";
 import { AppliedFigures } from "./applied-figures-context";
 import { ExampleLine } from "./example-line";
 import { FigureBody } from "./figure-body";
 import { type LessonStepViewProps, type StepOf } from "./lesson-step-view-props";
 
 export function ExplanationStepView({ step }: LessonStepViewProps<StepOf<"explanation">>) {
+  const { companyScreens } = useLessonPlayerConfig();
   const { drawn } = step.content;
+
+  if (companyScreens) {
+    return <companyScreens.Explanation step={step} />;
+  }
 
   return drawn ? (
     <DrawnExplanationView drawn={drawn} step={step} />

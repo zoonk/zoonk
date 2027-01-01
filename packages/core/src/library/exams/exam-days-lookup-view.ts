@@ -8,7 +8,7 @@ import { readBlueprintContent } from "./save-exam-blueprint";
 
 type ExamDaysFound = NonNullable<NonNullable<ExamEdition["expectedFrom"]>["found"]>;
 
-type SkipReason = ExamDaysSkip | "dated" | "noNotice";
+type SkipReason = ExamDaysSkip | "noNotice";
 
 export type ExamDaysLookupView = {
   checkedAt: Date | null;
@@ -41,10 +41,7 @@ function toDate(value: string | undefined): Date | null {
   return value ? new Date(value) : null;
 }
 
-/**
- * `checkExam` stops before the lookup without a notice to check, and looks one up only while the
- * exam has no date.
- */
+/** `checkExam` stops before the lookup without a notice to check, unless the exam's day passed. */
 async function findCheckNowSkip({
   blueprint,
   edition,
@@ -65,11 +62,7 @@ async function findCheckNowSkip({
     return skip;
   }
 
-  if (blueprint.examDate) {
-    return "dated";
-  }
-
-  return blueprint.source?.url ? null : "noNotice";
+  return blueprint.examDate || blueprint.source?.url ? null : "noNotice";
 }
 
 function toNextLookup({

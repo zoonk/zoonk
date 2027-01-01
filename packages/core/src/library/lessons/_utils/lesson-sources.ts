@@ -1,6 +1,9 @@
 import "server-only";
 import { type Filter, type Source, db, jsonAt } from "@zoonk/db";
-import { findAnsweringCompany, selectCompanyPages } from "../../../brands/problems/company-pages";
+import {
+  findCourseReading,
+  selectCompanyPages,
+} from "../../../brands/written-courses/company-pages";
 import { readLawLessonBrief } from "../../../teams/required/_utils/law-lesson-brief";
 import { toPrivateTo } from "../../private-to";
 import { listProductPageIds } from "../../products/product-pages";
@@ -146,7 +149,7 @@ async function loadLessonSourcePages({
   courseId,
   lessonId,
   query,
-}: LessonPlace & { company: Awaited<ReturnType<typeof findAnsweringCompany>> }): Promise<
+}: LessonPlace & { company: Awaited<ReturnType<typeof findCourseReading>> }): Promise<
   MaterialPage[]
 > {
   const productPageIds = courseId ? await listProductPageIds({ courses: { id: courseId } }) : [];
@@ -239,7 +242,7 @@ export async function loadLessonDocuments(
     return { material: own, sources: [] };
   }
 
-  const company = courseId ? await findAnsweringCompany(courseId) : null;
+  const company = courseId ? await findCourseReading(courseId) : null;
 
   const material = company?.uses.includes("team")
     ? await selectCompanyPages({ ...company, maxCharacters: LESSON_MATERIAL_CHARACTERS, query })

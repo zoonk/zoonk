@@ -10,6 +10,7 @@ struct ShellToolbar: ViewModifier {
   @Environment(\.isToolbarVertical) private var isToolbarVertical
   @Environment(\.tabBarPlacement) private var tabBarPlacement
   @Environment(\.topTabsWidth) private var topTabsWidth
+  @Environment(\.windowControlsWidth) private var windowControlsWidth
   @State private var barWidth: CGFloat?
   @State private var hasScreenOptions = false
   @State private var goalRequest = VisitRequest<GoalSwitcher.Outcome>()
@@ -21,6 +22,8 @@ struct ShellToolbar: ViewModifier {
   private var besideNameByNumber: CGFloat { scaled(219) }
   private let besideNameByTabs: CGFloat = 70
   private var barEndWithLevelInWords: CGFloat { scaled(196) }
+  private var barEndWithLevelByNumber: CGFloat { scaled(159) }
+  private var barEndWithOptions: CGFloat { scaled(252) }
   private var shortestName: CGFloat { scaled(96) }
 
   let isShown: Bool
@@ -69,7 +72,7 @@ struct ShellToolbar: ViewModifier {
     }
 
     if tabBarPlacement == .topBar {
-      return max(1, (barWidth - topTabsWidth) / 2 - besideNameByTabs)
+      return max(1, (barWidth - topTabsWidth) / 2 - besideNameByTabs - windowControlsWidth)
     }
 
     return max(shortestName, barWidth - (isLevelInWords ? besideName : besideNameByNumber))
@@ -90,6 +93,24 @@ struct ShellToolbar: ViewModifier {
     }
 
     return (barWidth ?? .infinity) - besideNameByNumber < shortestName
+  }
+
+  /// iOS 26 can't pin the account, so a bar short of room would hide it in the overflow menu before
+  /// the level. Beside the iPad's tabs the level goes instead: it only opens Statistics, a tab there.
+  private var levelFitsBesideAccount: Bool {
+    if #available(iOS 27, *) {
+      return true
+    }
+
+    guard tabBarPlacement == .topBar, let barWidth else {
+      return true
+    }
+
+    let barEnd =
+      hasScreenOptions
+      ? barEndWithOptions : isLevelInWords ? barEndWithLevelInWords : barEndWithLevelByNumber
+
+    return (barWidth - topTabsWidth) / 2 >= barEnd
   }
 
   /// iPhone Duo's folded vertical bar can't fit the tab's title and the goal's name, and the system
@@ -131,7 +152,7 @@ struct ShellToolbar: ViewModifier {
         goal
       }
 
-      if learner.summary.value?.level != nil {
+      if learner.summary.value?.level != nil, levelFitsBesideAccount {
         level
         ToolbarSpacer(.fixed, placement: .topBarTrailing)
       }

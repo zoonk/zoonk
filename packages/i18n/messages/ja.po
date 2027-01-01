@@ -205,6 +205,11 @@ msgctxt "2xPnu0"
 msgid "A new badge!"
 msgstr "新しいバッジ！"
 
+#. The goal field for VoiceOver
+msgctxt "2y6XA1"
+msgid "Your goal"
+msgstr "目標"
+
 #. What personalizing asks: the plan's questions and a language's level test
 #. A language goal's optional questions and its level test, as one fact in a line such as "2 questions and a short test · Optional".
 msgctxt "38MWCs"
@@ -454,11 +459,6 @@ msgstr "スピーキング：このテストの対象外"
 msgctxt "7DgnDE"
 msgid "The objective tests together need {arg1} points, and this mock exam doesn’t have them all."
 msgstr "選択式の試験では合計{arg1}点が必要ですが、この模試にはすべての試験が含まれていません。"
-
-#. Header of who a course is for
-msgctxt "7FU4i_"
-msgid "Who it’s for"
-msgstr "こんな方におすすめ"
 
 #. Title when a chapter cannot be loaded.
 msgctxt "7GcEYF"
@@ -1477,12 +1477,6 @@ msgctxt "T2wAD3"
 msgid "Waiting for your records"
 msgstr "DNSレコードの設定を待っています"
 
-#. VoiceOver action that moves a placed word one place earlier
-#. Screen reader action that moves a placed word one place earlier in the answer.
-msgctxt "TePZbd"
-msgid "Move earlier"
-msgstr "1つ前に移動する"
-
 msgctxt "TjmD-4"
 msgid "Not answered"
 msgstr "未回答"
@@ -1520,11 +1514,6 @@ msgstr "削除しています…"
 msgctxt "UHZdWg"
 msgid "Zoonk couldn’t connect. Check your connection and try again."
 msgstr "Zoonkに接続できませんでした。通信状況を確認して、もう一度お試しください。"
-
-#. On the page of a company that has no courses yet.
-msgctxt "URJYNi"
-msgid "No courses yet."
-msgstr "コースはまだありません。"
 
 #. Dismisses a subscription status message
 msgctxt "URtgic"
@@ -1835,14 +1824,6 @@ msgstr "この科目について{arg1}に質問する"
 msgctxt "_DgRkY"
 msgid "Not in the official guide"
 msgstr "公式要項に含まれていない"
-
-#. [numbered-label] A map place's number, then its name
-#. [numbered-label] VoiceOver: a numbered place on a map
-#. [numbered-label] VoiceOver: a step's place in the learner's order, then the step
-#. [numbered-label] A numbered place on the map, like "1. Broad Street pump".
-msgctxt "_GT5s4"
-msgid "{arg1}. {arg2}"
-msgstr "{arg1}. {arg2}"
 
 #. VoiceOver value of a match card already paired, naming the card it is paired with.
 msgctxt "_NjlIP"
@@ -2602,12 +2583,6 @@ msgctxt "rRjC5D"
 msgid "right"
 msgstr "正解"
 
-#. VoiceOver action that moves a placed word one place later
-#. Screen reader action that moves a placed word one place later in the answer.
-msgctxt "rhcVj4"
-msgid "Move later"
-msgstr "1つ後ろに移動する"
-
 #. A belt's color and the level reached on it, beside the belt itself.
 msgctxt "rjAtf7"
 msgid "Black {arg1}"
@@ -2684,12 +2659,6 @@ msgstr "Zoonkを更新して、<em>学びを続けましょう。</em>"
 msgctxt "tQRtf8"
 msgid "Current"
 msgstr "現在の帯"
-
-#. The gray example after “I want to” in the box on a brand's page. The value is something it makes, like “Lumen One”.
-#. The gray example after “I want to” in the box on a brand's page. %1$s is something it makes, like “Lumen One”.
-msgctxt "tZGaqw"
-msgid "get started with {arg1}"
-msgstr "{arg1}を使い始める"
 
 #. For TalkBack, an input line the program read at the step on screen.
 msgctxt "tkAONg"

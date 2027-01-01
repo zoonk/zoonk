@@ -85,7 +85,7 @@ function Message({
             message: "It leaves {when}",
             values: { when: toLeavesAt(leavesAt) },
           })
-        : t({ description: "A message to people was just sent.", message: "Sent" }),
+        : t({ description: "[sent-message] A message to people was just sent.", message: "Sent" }),
     );
 
   return (

@@ -7,6 +7,7 @@ import { brandTeamTag } from "../../cache/tags";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { deleteUploadedBlob, keepUploadedBlob } from "../../library/sources/upload-blob";
 import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
+import { type PrivateUpload } from "../_utils/private-upload";
 import { claimSetupUse, getSourceEditor, hasSetupRoom, isInSetup } from "../_utils/setup";
 import { publishBrandChanges } from "../changes/publish-brand-changes";
 import { withTeamLocked } from "../team/lock-team";
@@ -15,12 +16,8 @@ import { isCompanyFile } from "./_utils/company-file";
 import { toDocumentAddress } from "./_utils/document-address";
 import { findSameAddress } from "./_utils/same-address";
 import { DOCUMENT_USES, documentAddressSchema, documentFileSchema } from "./contract";
-import {
-  type DocumentUpload,
-  dropPassedOver,
-  openUploadPlace,
-  registerDocumentFile,
-} from "./register-document";
+import { readDocumentAgain } from "./read-document-again";
+import { dropPassedOver, openUploadPlace, registerDocumentFile } from "./register-document";
 
 type EditorRefusal = BrandRefusal | { status: "subscriptionNeeded" };
 
@@ -43,7 +40,7 @@ export async function createDocumentUpload({
   | SetupFull
   /** A company setting up sent enough files today. */
   | { status: "limited" }
-  | { status: "ready"; upload: DocumentUpload }
+  | { status: "ready"; upload: PrivateUpload }
 > {
   const actor = await getSourceEditor({ organizationId: asked });
 
@@ -184,7 +181,7 @@ async function findLimit({
 
 /**
  * Adds a website, a section of one or a GitHub folder. It's in the company's history like any
- * edit.
+ * edit. One that couldn't be read is read again.
  */
 export async function addDocumentAddress({
   input,
@@ -221,6 +218,10 @@ export async function addDocumentAddress({
   });
 
   if (same) {
+    if (same.state === "failed") {
+      await readDocumentAgain({ documentId: same.id, organizationId: actor.organizationId });
+    }
+
     return { documentId: same.id, status: "alreadyAdded", title: same.title };
   }
 

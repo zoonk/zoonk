@@ -251,7 +251,7 @@ function reduceLearnerAction(
     case "skipSteps":
       return skipSteps(state, action.stepIds);
     case "navigate":
-      return dropLeftTake(state, navigate(state, action.direction));
+      return dropLeftTake(state, navigate(state, action));
     case "explainFirst":
       return explainFirst(state);
     case "hintShown":
@@ -315,7 +315,7 @@ export function lessonPlayerReducer(
   const engaged = next.engaged ? next : { ...next, engaged: true };
   const changed = isLearnerWork(action) ? markActedOn({ action, next: engaged, state }) : engaged;
 
-  return action.type === "navigate" && action.direction === "prev"
+  return action.type === "navigate" && "direction" in action && action.direction === "prev"
     ? changed
     : rememberPlace(state, changed, action.type === "practiceStarted");
 }

@@ -20,6 +20,8 @@ fun DataNote(
     url: String? = null,
     fileId: String? = null,
     fileName: String? = null,
+    /** Whoever wrote the numbers vouches for [source], so its name is enough without an address. */
+    isNamed: Boolean = false,
 ) {
     val style = MaterialTheme.typography.bodySmall
     val color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -31,6 +33,11 @@ fun DataNote(
                 ?: stringResource(R.string.visual_own_file_unnamed)
 
         Text(label, padded, color = color, style = style)
+        return
+    }
+
+    if (source != null && url == null && isNamed) {
+        Text(stringResource(R.string.visual_source, source), padded, color = color, style = style)
         return
     }
 

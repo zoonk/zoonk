@@ -6,6 +6,7 @@ import { lockSourceBlueprint } from "../../plans/_utils/plan-source-publication"
 import { joinOptionSkills } from "../../plans/path/option-skills";
 import { type PlanGraph, parsePlanGraph } from "../../plans/path/plan-state";
 import { toGoalCandidateExams } from "../exams/candidate-exams";
+import { WITH_EXAM, toExamReading } from "../exams/exam-reading";
 import { MissingExamWordsError } from "../exams/words/exam-words";
 import {
   type LearnerExamBlueprint,
@@ -47,14 +48,18 @@ function toExamScope({
 export async function loadExamGraphReconcile({ examBlueprintId, language }: GraphKey) {
   const [stored, official] = await Promise.all([
     findExamSkillGraph({ examBlueprintId, language }),
-    db.query.examBlueprints.findFirst({ where: { id: examBlueprintId } }),
+    db.query.examBlueprints.findFirst({ where: { id: examBlueprintId }, with: WITH_EXAM }),
   ]);
 
   if (!stored || !official || official.ownerId) {
     return null;
   }
 
-  const blueprint = await toLearnerBlueprint({ blueprint: official, language, wording: "store" });
+  const blueprint = await toLearnerBlueprint({
+    blueprint: toExamReading(official),
+    language,
+    wording: "store",
+  });
 
   const curriculum = await buildPlanSkillGraph({
     graph: stored.graph,
@@ -101,7 +106,7 @@ export function saveReconciledExamGraph({
 
     const [current, official] = await Promise.all([
       findExamSkillGraph({ examBlueprintId, language }, tx),
-      tx.query.examBlueprints.findFirst({ where: { id: examBlueprintId } }),
+      tx.query.examBlueprints.findFirst({ where: { id: examBlueprintId }, with: WITH_EXAM }),
     ]);
 
     if (
@@ -114,7 +119,7 @@ export function saveReconciledExamGraph({
     }
 
     const blueprint = await toLearnerBlueprint(
-      { blueprint: official, language, wording: "store" },
+      { blueprint: toExamReading(official), language, wording: "store" },
       tx,
     );
 

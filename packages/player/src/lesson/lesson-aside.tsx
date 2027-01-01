@@ -118,8 +118,12 @@ export function BuddyAside() {
 
 export function LessonAside() {
   const t = useExtracted();
-  const { lesson } = useLessonPlayerConfig();
+  const { companyScreens, lesson } = useLessonPlayerConfig();
   const { screen, state } = useLessonPlayer();
+
+  if (companyScreens) {
+    return <companyScreens.Aside />;
+  }
 
   if (state.phase === "completed" && lesson.summary) {
     return (

@@ -78,6 +78,7 @@ const BRAND_HELP = `${LOGIN}
 What your company has on Zoonk, and suggestions for it:
 
 ${listCommands(BRAND)}
+  brand upload <picture...>         Send pictures of your product, for a lesson
 
   zoonk brand <command> --help      What one command takes
 

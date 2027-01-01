@@ -110,7 +110,7 @@ export const onboardingViewSchema = z
       .array(examChoiceViewSchema)
       .meta({
         description:
-          "The exam's choices (ENEM's foreign language: English or Spanish), each with its options and the learner's pick, for the `examChoice` screen. Until the learner picks, the pick is the option they stated as theirs, by its whole name (the position their goal's reading records, or a target or follow-up answer), which the server takes without asking, so `steps` has no `examChoice` screen for it; null when nothing names one. The plan studies only the picked options. Empty for other goals",
+          "The exam's choices (ENEM's foreign language: English or Spanish), each with its options and the learner's pick, for the `examChoice` screen. Until the learner picks, the pick is the option they stated as theirs, by its whole name (the position their goal's reading records, or a target or follow-up answer), which the server takes without asking, so `steps` has no `examChoice` screen for it; null when nothing names one. The plan studies only the picked options. An exam known here for several jobs, phases or papers, when nothing says which is the learner's, asks that first: a choice named after the exam. Empty for other goals",
       }),
     examDays: z
       .object({
@@ -134,6 +134,12 @@ export const onboardingViewSchema = z
       .meta({
         description:
           "The days of the exam's next sitting, for the `targetDate` screen to lead with, when the exam has a public calendar (a goal started from a public exam course, or an exam goal whose notice is public); null for other goals and for a booked exam, whose day is the learner's booking",
+      }),
+    examJobs: z
+      .array(z.string())
+      .meta({
+        description:
+          "The jobs of the exam's selection whose subjects are known, for the `target` screen to list when the exam is for a job. A pick is sent as `target`, and so is the name of any other job, typed. With any listed, offer no way to skip the question. Empty for other goals",
       }),
     examSubjects: z
       .array(

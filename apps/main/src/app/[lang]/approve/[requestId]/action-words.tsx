@@ -52,7 +52,13 @@ async function getWordsByKind(): Promise<WordsByKind> {
 
   return {
     addPageLanguage: ({ isWritten, language }) => ({
-      after: isWritten ? undefined : t("We write it from your website."),
+      after: isWritten
+        ? undefined
+        : t({
+            description:
+              "Under “Add Spanish to your page?”. The page's own words are the line under its name and what it says of each product; lessons aren't translated.",
+            message: "We translate the page’s own words, not its lessons.",
+          }),
       title: t("Add {language} to your page?", {
         language: getLanguageNameInSentence({ targetLanguage: language, userLanguage: locale }),
       }),

@@ -14,6 +14,7 @@ import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { loginHref } from "@zoonk/learner-web/lib/auth/login-href";
 import { RefreshUntilReady } from "@zoonk/learner-web/lib/http/refresh-until-ready";
+import { needsBoard } from "@zoonk/review/lesson-board";
 import { QUIET_ACTION_LINK_CLASS } from "@zoonk/ui/components/quiet-action";
 import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { type Metadata } from "next";
@@ -90,7 +91,7 @@ async function Review({ params }: Props) {
   );
 
   return (
-    <AccountFrame person={session.user} wide>
+    <AccountFrame measure={needsBoard(review) ? "lessons" : "reading"} person={session.user}>
       {canDecide ? (
         <ChangeDecision
           cancelHref={review.returnTo}
@@ -130,7 +131,7 @@ export default function ApproveChangesPage(props: Props) {
   return (
     <Suspense
       fallback={
-        <AccountFrame person={null} wide>
+        <AccountFrame measure="reading" person={null}>
           <ApprovalSkeleton />
         </AccountFrame>
       }

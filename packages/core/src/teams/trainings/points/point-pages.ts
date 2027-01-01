@@ -1,8 +1,8 @@
 import "server-only";
 import { db, matching, tables } from "@zoonk/db";
 import { sha256 } from "@zoonk/utils/sha256";
-import { loadCompanySources } from "../../../brands/problems/_utils/company-sources";
-import { findAnsweringCompany } from "../../../brands/problems/company-pages";
+import { loadCompanySources } from "../../../brands/written-courses/_utils/company-sources";
+import { findCourseReading } from "../../../brands/written-courses/company-pages";
 import { type MaterialPage, toMaterialPages } from "../../../library/sources/material-pages";
 import { systemDb } from "../../access/system-db";
 import { readBrief } from "../brief";
@@ -79,7 +79,7 @@ export async function listPointBatches({
   trainingId: string;
 }): Promise<{ batches: PointPage[][]; startedAt: string; unchanged: ReadPage[] }> {
   const startedAt = new Date().toISOString();
-  const reading = await findAnsweringCompany(courseId);
+  const reading = await findCourseReading(courseId);
   const sources = reading?.pickedOnly ? await loadCompanySources(reading) : [];
 
   const pages: PointPage[] = [

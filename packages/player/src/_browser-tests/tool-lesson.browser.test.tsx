@@ -4,6 +4,7 @@ import { page } from "vitest/browser";
 import { pressOnPage } from "../_test-utils/activity-player";
 import { next, verdictLine } from "../_test-utils/check-answers";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
+import { shownText } from "../_test-utils/shown-text";
 import { buildLesson } from "../preview/preview-lesson";
 import { activityStep, explanationStep } from "../preview/preview-steps";
 
@@ -50,13 +51,13 @@ describe("a lesson on a tool", () => {
   it("says why only once the tool has done it, then opens the try on the work", async () => {
     renderLessonPlayer({ lesson: buildLesson([watched, tried]) });
 
-    await expect.element(page.getByText("Watch what the screen shows.")).toBeVisible();
+    await expect.element(shownText("Watch what the screen shows.")).toBeVisible();
     await expect.element(goOn()).not.toBeInTheDocument();
     await expect.element(page.getByText("The quotes only say")).not.toBeInTheDocument();
 
     await pressOnPage("ArrowRight");
 
-    await expect.element(page.getByText("Watch what the screen shows.")).toBeVisible();
+    await expect.element(shownText("Watch what the screen shows.")).toBeVisible();
 
     await run().click();
 
@@ -65,7 +66,7 @@ describe("a lesson on a tool", () => {
 
     await next();
 
-    await expect.element(page.getByText("Now it's your turn.")).toBeVisible();
+    await expect.element(shownText("Now it's your turn.")).toBeVisible();
     await expect.element(page.getByRole("textbox", { name: /yours to edit/u })).toBeVisible();
   });
 });

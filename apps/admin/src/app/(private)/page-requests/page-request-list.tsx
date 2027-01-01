@@ -54,9 +54,7 @@ function getRecordHref({ course, state }: ListedPageRequest) {
     return null;
   }
 
-  return course.examBlueprintId
-    ? (`/exams/${course.examBlueprintId}` as const)
-    : (`/courses/${course.id}` as const);
+  return course.examId ? (`/exams/${course.examId}` as const) : (`/courses/${course.id}` as const);
 }
 
 /** Pages staff asked for, over the list they join once they're up. */

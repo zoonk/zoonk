@@ -2,22 +2,11 @@
 
 import { searchSkillMergeTargets } from "@/data/skills/search-merge-targets";
 import { assertAdmin } from "@/lib/admin-guard";
+import { type TargetSearchInput, targetSearchSchema } from "@/lib/target-search-input";
 import { type Unchecked } from "@zoonk/utils/unchecked";
-import { uuidSchema } from "@zoonk/utils/uuid-schema";
-import { z } from "zod";
 
-const searchSchema = z.object({
-  duplicateId: uuidSchema(),
-  query: z
-    .string()
-    .transform((query) => query.trim().slice(0, 100))
-    .pipe(z.string().min(2)),
-});
-
-export async function searchSkillMergeTargetsAction(
-  input: Unchecked<{ duplicateId: string; query: string }>,
-) {
+export async function searchSkillMergeTargetsAction(input: Unchecked<TargetSearchInput>) {
   await assertAdmin();
-  const parsed = searchSchema.safeParse(input);
-  return parsed.success ? searchSkillMergeTargets(parsed.data.duplicateId, parsed.data.query) : [];
+  const parsed = targetSearchSchema.safeParse(input);
+  return parsed.success ? searchSkillMergeTargets(parsed.data.recordId, parsed.data.query) : [];
 }

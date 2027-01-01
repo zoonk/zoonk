@@ -16,7 +16,7 @@ import { writeNamedLessons } from "./write-named-lessons";
 export async function writeLanguage(
   job: Extract<TeamsJob, { job: "writeLanguage" }>,
 ): Promise<void> {
-  const { courseId, holdId, requestId } = job;
+  const { courseId, holdId, isResumed, requestId } = job;
   const { workflowRunId } = getWorkflowMetadata();
   const analytics: ContentAnalytics | undefined = holdId ? { holdId } : undefined;
   const course = await findPointCourseStep(courseId);
@@ -24,6 +24,8 @@ export async function writeLanguage(
   if (!course) {
     return;
   }
+
+  let written: Awaited<ReturnType<typeof writeNamedLessons>> | null = null;
 
   try {
     const isNamed = await nameLanguageStep({ analytics, course, workflowRunId });
@@ -34,7 +36,9 @@ export async function writeLanguage(
 
     const beside = await openStaleLessonsStep(course);
 
-    if (await writeNamedLessons({ ...job, beside })) {
+    written = await writeNamedLessons({ beside, courseId, isResumed, payer: job.payer, requestId });
+
+    if (written === "written") {
       const untold = await findUntoldStep({ analytics, course, workflowRunId });
       await finishLanguageStep({ course, untold });
     }
@@ -43,6 +47,10 @@ export async function writeLanguage(
       await settleHoldStep(holdId);
     }
 
-    await closeWorkStep({ ...course, by: requestId });
+    await closeWorkStep({
+      ...course,
+      by: requestId,
+      wait: written === "waiting" ? { courseId, holdId, requestId } : null,
+    });
   }
 }

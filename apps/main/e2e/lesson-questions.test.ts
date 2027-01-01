@@ -193,7 +193,7 @@ test.describe("The tutor", () => {
     await page.getByRole("button", { name: /^Check/u }).click();
     await page.getByRole("button", { name: /^Continue/u }).click();
 
-    await expect(page.getByText(scenario.secondStepTitle)).toBeVisible();
+    await expect(page.getByText(scenario.secondStepTitle).last()).toBeVisible();
 
     const followUp = "How does that connect to free fall?";
     await aside.getByRole("textbox", { name: "Ask Zu about this screen" }).fill(followUp);

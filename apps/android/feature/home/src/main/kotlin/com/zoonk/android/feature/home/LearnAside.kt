@@ -82,6 +82,7 @@ internal fun LearnList(
         LearnRow { aside.notice { moveFocus(status) } }
         Column(Modifier.focusMoveTarget(status)) {
             if (!beside) {
+                LearnRow { LearnEnergy(aside, besideLessons = true) }
                 LearnRow { LearnMissions(model, aside, full = false) }
                 LearnRow { LearnPageMission(model, aside, besideLessons = true) }
             }
@@ -109,6 +110,7 @@ internal fun LearnAsidePane(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = pageMargin(), vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(36.dp),
     ) {
+        LearnEnergy(aside, besideLessons = false)
         LearnMissions(model, aside, full = true)
         LearnPageMission(model, aside, besideLessons = false)
         LearnWeekRow(model.read.week, aside.weeklyRecap, Modifier, aside.actions.navigate, aside.sheets.week, full = true)

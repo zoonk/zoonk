@@ -1,4 +1,4 @@
-import { isBoxedInlineCode } from "@zoonk/learn/code/code-listing";
+import { isBoxedInlineCode } from "@zoonk/learn/code/inline-code";
 import { keepSpacedMarks, splitMarkAtStart } from "@zoonk/utils/spaced-marks";
 
 type HastNode = {

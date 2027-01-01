@@ -502,7 +502,7 @@ describe(goalUnderstandingWorkflow, () => {
     const town = randomUUID().slice(0, 8);
     const source = await sourceFixture({ title: "Official notice" });
 
-    const storedBarExam = (date: string) =>
+    const storedBarExam = (name: string, date: string) =>
       examBlueprintFixture({
         edition: {
           ...EMPTY_BLUEPRINT_CONTENT.edition,
@@ -517,12 +517,12 @@ describe(goalUnderstandingWorkflow, () => {
           ],
           year: 2027,
         },
-        name: `County Bar Exam ${town}`,
+        name,
       });
 
     const [failing, sibling] = await Promise.all([
-      storedBarExam("2027-03-14"),
-      storedBarExam("2027-09-12"),
+      storedBarExam(`County Bar Exam ${town}`, "2027-03-14"),
+      storedBarExam(`${town} Bar`, "2027-09-12"),
     ]);
 
     vi.mocked(classifyUnsafePrompt).mockResolvedValue({ unsafe: false } as never);
@@ -548,12 +548,12 @@ describe(goalUnderstandingWorkflow, () => {
     let failed = false;
 
     vi.mocked(decideExamIdentity).mockImplementation(async ({ candidates: [candidate] }) => {
-      if (candidate?.id === failing.id && !failed) {
+      if (candidate?.id === failing.examId && !failed) {
         failed = true;
         throw new Error("The model is down");
       }
 
-      const probabilities = { [failing.id]: 0.9, [sibling.id]: 0.7 };
+      const probabilities = { [failing.examId]: 0.9, [sibling.examId]: 0.7 };
       const probability = candidate && probabilities[candidate.id];
 
       return candidate && probability ? { id: candidate.id, probability } : null;
@@ -578,8 +578,8 @@ describe(goalUnderstandingWorkflow, () => {
     );
 
     expect(calls.every(([{ candidates }]) => candidates.length === 1)).toBe(true);
-    expect(decided.filter((id) => id === failing.id)).toHaveLength(2);
-    expect(decided.filter((id) => id === sibling.id)).toHaveLength(1);
+    expect(decided.filter((id) => id === failing.examId)).toHaveLength(2);
+    expect(decided.filter((id) => id === sibling.examId)).toHaveLength(1);
     expect(findExamDate).not.toHaveBeenCalled();
 
     await expect(

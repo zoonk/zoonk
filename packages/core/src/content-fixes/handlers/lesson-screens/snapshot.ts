@@ -1,4 +1,5 @@
 import { type Step, type TransactionClient, asc } from "@zoonk/db";
+import { findPageKind } from "../../../brands/lessons/_utils/page-kind";
 import { loadLessonDataTables } from "../../../library/data-tables/load-data-tables";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 import { isOurTeamsLesson } from "../../_utils/fix-scope";
@@ -19,6 +20,7 @@ export async function readLessonScreens(db: TransactionClient, id: string) {
   return (
     lesson && {
       ...toScreenLesson(lesson),
+      page: await findPageKind(db, { courseChapters: { chapter: { lessons: { lessonId: id } } } }),
       tables: await loadLessonDataTables(id, db),
       teamOnly: lesson.visibility === "private",
     }
@@ -99,7 +101,7 @@ const NO_SCREENS: ScreenSnapshot = {
 
 /** A lesson that's being added, which has no row to read yet. */
 export function toNewScreenLesson(
-  lesson: Pick<ScreenLesson, "language" | "skillIds" | "targetLanguage" | "title">,
+  lesson: Pick<ScreenLesson, "language" | "page" | "skillIds" | "targetLanguage" | "title">,
 ): ScreenLesson {
   return { ...lesson, before: NO_SCREENS, goesToCompanies: true, items: new Map(), tables: [] };
 }

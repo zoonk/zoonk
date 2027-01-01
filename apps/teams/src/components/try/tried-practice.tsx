@@ -56,7 +56,8 @@ export function TriedPractice({
         ) : (
           <Button busy={answer.isBusy} className="w-full" onClick={start} size="xl">
             {t({
-              description: "A button. Starts a chat with an invented person, such as Diane.",
+              description:
+                "[reply-to] A button. Starts a chat with an invented person, such as Diane.",
               message: "Answer {name}",
               values: { name: getFirstName(person.name) },
             })}

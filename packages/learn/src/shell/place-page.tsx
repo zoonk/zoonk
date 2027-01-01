@@ -1,6 +1,7 @@
 import { BackLink, PageTopBar } from "@zoonk/ui/components/page-top";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
+import { isValidElement } from "react";
 import { Page, PageHeader, PageHeaderContent, PageSubtitle, PageTitle } from "../_components/page";
 import { RowsSkeleton } from "../_components/rows-skeleton";
 import { SIDE_DETAIL_TITLE_CLASS } from "../_components/side-detail";
@@ -114,7 +115,8 @@ export function PlaceChildPage({
   ...page
 }: PageProps & {
   actions?: React.ReactNode;
-  back: { href: string; label: string };
+  /** Where it leads back to, or a way back of its own. */
+  back: React.ReactElement | { href: string; label: string };
   bar?: React.ReactNode;
   /** Draws the page's title itself, such as beside a picture. */
   header?: React.ReactNode;
@@ -124,7 +126,11 @@ export function PlaceChildPage({
 }) {
   return (
     <>
-      <ChildBar actions={actions} back={<PlaceBack {...back} />} pane={pane} />
+      <ChildBar
+        actions={actions}
+        back={isValidElement(back) ? back : <PlaceBack {...back} />}
+        pane={pane}
+      />
       <Page {...page}>
         {header ?? (
           <PageHeader>

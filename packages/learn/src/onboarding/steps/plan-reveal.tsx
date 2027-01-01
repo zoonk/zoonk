@@ -1,6 +1,7 @@
 "use client";
 
 import { type GoalView } from "@zoonk/core/goals/goal-contract";
+import { type OnboardingView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type OnboardingGuide } from "@zoonk/core/view-models/onboarding/onboarding-guide-contract";
 import { safeAsync } from "@zoonk/utils/error";
 import { useEffect, useEffectEvent, useState } from "react";
@@ -36,13 +37,17 @@ function useRevealedPlan({
   builtAudience,
   goalId,
   initialPlan,
+  onAsking,
   run,
+  tailor,
 }: {
   actions: Pick<OnboardingActions, "getPlan">;
   builtAudience?: string;
   goalId: string;
   initialPlan: RevealedPlan | null;
+  onAsking: (asking: OnboardingView) => void;
   run: GenerationRun | null;
+  tailor: boolean;
 }) {
   const [revealed, setRevealed] = useState(initialPlan);
   const plan = revealed?.plan ?? null;
@@ -56,15 +61,22 @@ function useRevealedPlan({
 
   const readPlan = async (signal?: AbortSignal) => {
     const stayed = here.current;
-    const outcome = await actions.getPlan(goalId);
+    const outcome = await actions.getPlan(goalId, tailor);
 
     if (outcome.status !== "ready") {
       throw new Error("The plan couldn't be read");
     }
 
-    if (!signal?.aborted && stayed()) {
-      setRevealed(outcome);
+    if (signal?.aborted || !stayed()) {
+      return;
     }
+
+    if (outcome.asking) {
+      onAsking(outcome.asking);
+      return;
+    }
+
+    setRevealed(outcome);
   };
 
   // The first plan read can predate placement's answers.
@@ -102,11 +114,13 @@ export function PlanReveal({
   lessonHref,
   lessonLimit = null,
   lessonStop = null,
+  onAsking,
   onTailor,
   openStop,
   planRevealed,
   run,
   subject,
+  tailor,
   toLearn,
 }: {
   actions: Pick<OnboardingActions, "getPlan" | "markPlanRevealed">;
@@ -121,11 +135,14 @@ export function PlanReveal({
   lessonLimit?: LessonLimit | null;
   /** Lesson 1's reads stopped, so a lesson 1 still being written may be ready already. */
   lessonStop?: WaitStop | null;
+  /** A question the goal can't be planned without came up while the plan was awaited. */
+  onAsking: (asking: OnboardingView) => void;
   onTailor?: () => void;
   openStop: OpenStop;
   planRevealed?: boolean;
   run: GenerationRun | null;
   subject: string;
+  tailor: boolean;
   toLearn: () => void;
 }) {
   const { plan, poll, revealed } = useRevealedPlan({
@@ -133,7 +150,9 @@ export function PlanReveal({
     builtAudience,
     goalId: goal.id,
     initialPlan,
+    onAsking,
     run,
+    tailor,
   });
 
   const [shows, setShows] = useState<"plan" | "wait" | null>(null);

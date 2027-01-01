@@ -92,53 +92,179 @@ final class BrandsStoreTests: XCTestCase {
     XCTAssertEqual(sizes, [6])
   }
 
-  func testACourseLinkInAnotherLanguageOpensTheCourseInsteadOfTheCompany() async throws {
-    let chain = course("chain")
-    // The page in the app's language holds one course, and one of the links names another edition.
+  func testALinkInAnotherLanguageOpensTheCompanysLessonsInsteadOfItsPage() async throws {
+    let chain = companyCourse("chain", lessons: ["1", "2"])
     let api = BrandsAPIStub(
-      held: [chain], linked: ["corrente": chain, "freio": course("freio")])
+      held: [chain], linked: ["corrente": chain, "freio": lesson("freio")])
     let store = makeStore(api: api)
 
-    func open(_ slug: String) async -> BrandCourseOpening {
+    func open(_ slug: String) async -> CompanyCourseOpening {
       for _ in 0..<2 {
         for read in store.reads(ofCourse: slug, brandSlug: "bikes") { await read.load() }
       }
       return store.opening(ofCourse: slug, brandSlug: "bikes")
     }
 
-    let bikes = Brand(id: "bikes", slug: "bikes", name: "bikes", kind: .company)
+    await store.profile(slug: "bikes").load()
     let held = await open("chain")
     let asked = await api.asked
-    XCTAssertEqual(held, .course(chain, bikes))
+    XCTAssertEqual(held, .course(chain))
     XCTAssertEqual(asked, [])
 
     let translated = await open("corrente")
-    XCTAssertEqual(translated, .course(chain, bikes))
+    XCTAssertEqual(translated, .course(chain))
 
-    let onlyTheirs = await open("freio")
-    XCTAssertEqual(onlyTheirs, .course(course("freio"), bikes))
+    let single = await open("freio")
+    XCTAssertEqual(single, .lesson)
+    await store.lesson(at: CompanyLessonPlace(brandSlug: "bikes", courseSlug: "freio")).load()
+    let left = await open("freio")
+    XCTAssertEqual(left, .gone)
 
     let gone = await open("nothing")
-    XCTAssertEqual(gone, .company)
+    XCTAssertEqual(gone, .gone)
 
     await api.setIsOffline(true)
     let offline = await open("unread")
     XCTAssertEqual(offline, .failed)
   }
 
-  func testFindingALessonOutsideTheSelectedTopicDoesNotLoseTheTopic() {
-    let mill = BrandCourse(
-      id: "mill", slug: "mill", title: "Choose a tool", line: "Your first cut", imageURL: nil,
-      lessons: ["Acabamento de peças"], lessonCount: 1, productID: "mill", productName: "Mill",
-      topicID: "parts", isHowTo: false, byZoonk: false)
-    let finder = BrandCourseFinder(
-      courses: [mill] + (1...7).map { course("Your drawing \($0)") },
-      topics: [BrandTopic(id: "parts", name: "Parts")])
+  func testFindingALessonLooksAtEverythingThePageTeaches() {
+    let mill = CompanyCourse(
+      id: "mill", slug: "mill", title: "Choose a tool", line: "Acabamento de peças", cover: nil,
+      language: "en",
+      chapters: [
+        .init(id: "c", title: "Start", lessons: [.init(id: "1", slug: "m", title: "Mill it")])
+      ], productID: "mill", productName: "Mill", topicID: "parts")
+    let said = CompanyLessonWords(["1": says("Press Chamfer.")])
+    let finder = BrandFinder(
+      lessons: [mill], courses: (1...7).map { course("Your drawing \($0)") },
+      topics: [BrandTopic(id: "parts", name: "Parts"), BrandTopic(id: "empty", name: "Empty")])
     XCTAssertEqual(
-      finder.matches(.topic("parts"), words: "your draw").map(\.id),
-      (1...7).map { "Your drawing \($0)" })
-    XCTAssertEqual(finder.matches(.all, words: "your pecas").map(\.id), ["mill"])
-    XCTAssertEqual(finder.matches(.topic("parts"), words: "").map(\.id), ["mill"])
+      finder.matches(words: "your draw").map(\.id), (1...7).map { "Your drawing \($0)" })
+    XCTAssertEqual(finder.matches(words: "your pecas").map(\.id), ["mill"])
+    XCTAssertEqual(finder.matches(words: "chamfer").map(\.id), [])
+    XCTAssertEqual(finder.matches(words: "chamfer", saying: said).map(\.id), ["mill"])
+    XCTAssertEqual(finder.matches(words: "preserve", saying: said).map(\.id), [])
+    XCTAssertEqual(finder.lessons(on: "parts").map(\.id), ["mill"])
+    XCTAssertEqual(finder.topics.map(\.id), ["parts"])
+  }
+
+  func testSearchOpensTheLessonInsideACourseThatSaysIt() {
+    let course = companyCourse("Fit a chain", lessons: ["Measure it", "Close it"])
+    let finder = BrandFinder(lessons: [course], courses: [], topics: [])
+    let said = CompanyLessonWords(["Close it": says("Snap the quick link shut.")])
+
+    XCTAssertEqual(
+      finder.matches(words: "quick link", saying: said),
+      [.init(lesson: .lesson(course.lessons[1], in: course), line: "Snap the quick link shut.")])
+    XCTAssertEqual(
+      finder.matches(words: "measure"), [.init(lesson: .lesson(course.lessons[0], in: course))])
+    XCTAssertEqual(finder.matches(words: "fit chain").first?.lesson, .company(course))
+  }
+
+  func testSearchShowsWhatALessonSaysBeforeTheOnesThatOnlyHaveItInTheirCode() {
+    let finder = BrandFinder(
+      lessons: ["Send one", "Wait less", "Pick a timeout"].map { lesson($0) }, courses: [],
+      topics: [])
+    let said = CompanyLessonWords([
+      "Send one": says("This sends it.", code: "{ timeout: 30 }"),
+      "Wait less": says("A timeout of 30 seconds stops it."),
+      "Pick a timeout": says("Half a minute is plenty."),
+    ])
+    let found = { finder.matches(words: $0, saying: said) }
+
+    XCTAssertEqual(found("timeout").map(\.id), ["Pick a timeout", "Wait less"])
+    XCTAssertEqual(found("timeout").map(\.line), [nil, "A timeout of 30 seconds stops it."])
+    XCTAssertEqual(found("sends").map(\.id), ["Send one"])
+    XCTAssertEqual(found("sends").map(\.line), [nil])
+  }
+
+  func testSearchPutsFirstWhatSaysItWordForWord() {
+    let agent = companyCourse(
+      "Code review", lessons: ["1", "2"], line: "An agent that reads your code")
+    let site = companyCourse(
+      "Build a site", lessons: ["3", "4"], line: "A shop online.", needs: "No code needed")
+    let model = companyCourse("Ask a model", lessons: ["5", "6"], needs: "You need an API key")
+    let finder = BrandFinder(
+      lessons: [agent, site, model, lesson("Email your buyers"), lesson("Press a key")],
+      courses: [], topics: [])
+    let said = CompanyLessonWords([
+      "Email your buyers": says("Make a key next.", "Copy the API key it shows."),
+      "Press a key": says("Any key goes on."),
+    ])
+
+    let code = finder.matches(words: "no code", saying: said).first
+    XCTAssertEqual(code?.id, "Build a site")
+    XCTAssertEqual(code?.line, "No code needed")
+
+    let key = finder.matches(words: "api key", saying: said)
+    XCTAssertEqual(key.map(\.id), ["Ask a model", "Email your buyers"])
+    XCTAssertEqual(key.map(\.line), ["You need an API key", "Copy the API key it shows."])
+  }
+
+  func testALessonLeftHalfwayOpensThereForAMonthAndAFinishedOneStartsOver() throws {
+    var now = Date(timeIntervalSince1970: 0)
+    let left = LeftCompanyLessons(defaults: ownDefaults()) { now }
+    let store = makeStore(api: BrandsAPIStub(), left: left)
+    let guess = LessonStep(id: "guess", position: 0, content: .hook(try guessHook()))
+    let steps =
+      [guess] + (1..<4).map { LessonStep(id: String($0), position: $0, content: .unsupported) }
+    let open = { [self] in store.play(companyLesson(steps: steps)) }
+
+    XCTAssertEqual(open().index, 0)
+
+    let first = open()
+    first.answer(.hookGuess(optionId: "b"), on: guess)
+    first.check()
+    first.goOn()
+    first.goOn()
+    first.goBack()
+
+    let back = open()
+    XCTAssertEqual(back.index, 1)
+    XCTAssertEqual(back.pick(on: guess), "b")
+    XCTAssertEqual(back.result(of: guess)?.isCorrect, true)
+
+    now += 31 * 24 * 60 * 60
+    XCTAssertEqual(open().index, 0)
+
+    back.goOn()
+    XCTAssertEqual(open().index, 2)
+
+    back.goOn()
+    back.goBack()
+    XCTAssertEqual(open().index, 0)
+  }
+
+  func testTheEndOfALessonShowsItsPlaceInTheCourse() {
+    let course = companyCourse("Fit a chain", lessons: ["1", "2", "3", "4", "5"])
+    let around = { course.lessons(around: $0).map(\.id) }
+
+    XCTAssertEqual(around("1"), ["1", "2", "3"])
+    XCTAssertEqual(around("3"), ["2", "3", "4", "5"])
+    XCTAssertEqual(around("5"), ["4", "5"])
+  }
+
+  func testACourseGoesOnFromTheFirstLessonNotFinishedHere() {
+    let course = CompanyCourse(
+      id: "c", slug: "c", title: "Fit a chain", line: nil, cover: nil, language: "en",
+      chapters: [
+        .init(id: "1", title: "", lessons: ["a", "b"].map { .init(id: $0, slug: $0, title: $0) }),
+        .init(id: "2", title: "", lessons: [.init(id: "c", slug: "c", title: "c")]),
+      ], productID: "p", productName: "p", topicID: nil)
+    let finished = FinishedCompanyLessons(defaults: ownDefaults())
+
+    XCTAssertFalse(finished.progress(in: course).isStarted)
+    XCTAssertEqual(finished.progress(in: course).next?.id, "a")
+
+    finished.keep("b")
+    XCTAssertEqual(finished.progress(in: course).shares, [0.5, 0])
+    XCTAssertEqual(finished.progress(in: course).next?.id, "a")
+
+    finished.keep("a")
+    finished.keep("c")
+    XCTAssertEqual(finished.progress(in: course).shares, [1, 1])
+    XCTAssertNil(finished.progress(in: course).next)
   }
 
   func testCourseSearchKeepsShortNamesAndProgrammingLanguagesDistinct() {
@@ -147,28 +273,78 @@ final class BrandsStoreTests: XCTestCase {
       ("C++", "Pointers in C++"), ("learn C#", "Classes in C#"),
       ("aftercare", "Aftercare for tattoos"),
     ] {
-      let finder = BrandCourseFinder(
-        courses: ["Rest after a run", "Drawing in C", match].map(course), topics: [])
-      XCTAssertEqual(finder.matches(.all, words: query).map(\.id), [match], query)
+      let finder = finder(["Rest after a run", "Drawing in C", match])
+      XCTAssertEqual(finder.matches(words: query).map(\.id), [match], query)
     }
   }
 
-  func testNamedTopicsDoNotShareAnAddressWithStartOrOneAnother() {
-    let topics = ["Start", "C++", "C plus plus", "文章", "São Paulo", "C#", "Start", "🍎"]
+  func testTopicsNamedAlikeDoNotShareAnAddress() {
+    let topics = ["C++", "C plus plus", "文章", "São Paulo", "C#", "C#", "🍎", "Exams"]
       .enumerated().map { BrandTopic(id: String($0.offset), name: $0.element) }
     let courses = topics.map { topic in
       BrandCourse(
-        id: topic.id, slug: topic.id, title: topic.name, line: "", imageURL: nil,
-        lessons: [], lessonCount: 0, productID: "p", productName: "", topicID: topic.id,
-        isHowTo: topic.id == "0", byZoonk: false)
+        id: topic.id, title: topic.name, line: "", imageURL: nil, lessonCount: 0, productID: "p",
+        productName: "", topicID: topic.id)
     }
-    let finder = BrandCourseFinder(courses: courses, topics: topics)
-    XCTAssertEqual(finder.filter(for: "start"), .start)
+    let finder = BrandFinder(lessons: [], courses: courses, topics: topics)
     for (index, slug) in [
-      "start-2", "c-plus-plus", "c-plus-plus-2", "文章", "sao-paulo", "c-sharp", "start-3", "7",
+      "c-plus-plus", "c-plus-plus-2", "文章", "sao-paulo", "c-sharp", "c-sharp-2", "6", "exams",
     ].enumerated() {
-      XCTAssertEqual(finder.filter(for: slug), .topic(String(index)), slug)
+      XCTAssertEqual(finder.topicID(for: slug), String(index), slug)
     }
+    XCTAssertNil(finder.topicID(for: "start"))
+  }
+
+  func testACompanyHearsEachThingOnceAndNothingBeforeTheFirstPress() async throws {
+    let api = BrandsAPIStub()
+    let store = makeStore(api: api)
+    let play = store.play(companyLesson(screens: 3))
+
+    play.leave()
+    play.goOn()
+    play.goBack()
+    play.goOn()
+    play.goOn()
+    play.openedProduct()
+    play.openedProduct()
+    play.leave()
+
+    _ = try await waitForTestCondition("The company heard it all") { await api.counted.count == 3 }
+    let told = await api.counted
+    XCTAssertEqual(told.filter(\.opened).count, 1)
+    XCTAssertEqual(told.filter(\.finished).count, 1)
+    XCTAssertEqual(told.filter(\.wentOn).count, 1)
+    XCTAssertEqual(told.flatMap(\.reached).sorted(), ["0", "1", "2"])
+    XCTAssertTrue(store.finishedLessons.contains("lesson"))
+  }
+
+  func testCasesAreSortedAsAGuessOnTheDeviceAlone() throws {
+    let sort = """
+      {"template": "categorize", "prompt": "What does each one need?",
+       "check": {"kind": "interaction", "explanation": "The third late one is a habit."},
+       "fields": {
+         "groups": [{"id": "wait", "label": "Wait", "rule": ""}, {"id": "call", "label": "Call", "rule": ""}],
+         "items": [
+           {"groupId": "wait", "id": "a", "text": "One day late", "why": "Banks rest."},
+           {"groupId": "call", "id": "b", "text": "Late three times", "why": "A note failed."}]}}
+      """
+    let step = LessonStep(
+      id: "sort", position: 0,
+      content: .activity(try JSONDecoder().decode(ActivityStepContent.self, from: Data(sort.utf8))))
+    let play = makeStore(api: BrandsAPIStub()).play(companyLesson(steps: [step]))
+
+    XCTAssertTrue(play.asks)
+    XCTAssertFalse(play.canCheck)
+
+    play.answer(.activity(.assignment(["a": "wait", "b": "wait"])), on: step)
+    play.check()
+
+    let result = try XCTUnwrap(play.result(of: step))
+    XCTAssertFalse(result.isCorrect)
+    XCTAssertTrue(result.isGuess)
+    XCTAssertEqual(result.feedback, "The third late one is a habit.")
+    XCTAssertEqual(result.expectedPairs, ["a": "wait", "b": "call"])
+    XCTAssertFalse(play.asks)
   }
 
   func testWholeQuestionsFindTheCourseDespiteWordEndingsAndCommonWords() {
@@ -178,27 +354,74 @@ final class BrandsStoreTests: XCTestCase {
       ("ko", "복도가 어두워요", "밤에 복도를 밝히기", "전구를 갈기"),
       ("pl", "wymiana żarówek", "Wymieniaj żarówki raz na lata", "Powieś żyrandol"),
     ] {
-      let finder = BrandCourseFinder(courses: [course(other), course(match)], topics: [])
-      XCTAssertEqual(finder.matches(.all, words: query, language: language).first?.id, match, query)
+      let finder = finder([other, match])
+      XCTAssertEqual(finder.matches(words: query, language: language).first?.id, match, query)
     }
 
     let gym = ["Lift at the gym", "Rest at the gym", "Eat before the gym", "Join a gym"]
-    let finder = BrandCourseFinder(courses: gym.map(course), topics: [])
-    XCTAssertEqual(finder.matches(.all, words: "my gym").map(\.id), gym)
-    XCTAssertTrue(finder.matches(.all, words: "learn to play the guitar").isEmpty)
+    let finder = finder(gym)
+    XCTAssertEqual(finder.matches(words: "my gym").map(\.id), gym)
+    XCTAssertTrue(finder.matches(words: "learn to play the guitar").isEmpty)
   }
 
-  private func course(_ slug: String) -> BrandCourse {
+  private func finder(_ titles: [String]) -> BrandFinder {
+    BrandFinder(lessons: [], courses: titles.map(course), topics: [])
+  }
+
+  private func course(_ title: String) -> BrandCourse {
     BrandCourse(
-      id: slug, slug: slug, title: slug, line: slug, imageURL: nil, lessons: [slug],
-      lessonCount: 1, productID: slug, productName: slug, topicID: nil, isHowTo: false,
-      byZoonk: false)
+      id: title, title: title, line: title, imageURL: nil, lessonCount: 1, productID: title,
+      productName: title, topicID: nil)
   }
 
-  private func makeStore(api: BrandsAPIStub) -> BrandsStore {
-    BrandsStore(
-      api: api, language: "en", cache: AppCache(session: .preview(account: .testFixture)))
+  private func lesson(_ slug: String) -> CompanyCourse {
+    companyCourse(slug, lessons: [slug])
   }
+
+  private func companyLesson(screens: Int) -> CompanyLesson {
+    companyLesson(
+      steps: (0..<screens).map { LessonStep(id: String($0), position: $0, content: .unsupported) })
+  }
+
+  private func companyLesson(steps: [LessonStep]) -> CompanyLesson {
+    CompanyLesson(
+      id: "lesson", title: "Fit a chain", steps: steps,
+      brand: Brand(id: "bikes", slug: "bikes", name: "bikes", kind: .company),
+      course: lesson("chain"), next: nil)
+  }
+
+  private func says(_ lines: String..., code: String = "") -> CompanyLessonWords.Said {
+    .init(
+      lines: lines, words: lines.flatMap(BrandFinder.words).joined(separator: " "),
+      code: BrandFinder.words(code).joined(separator: " "))
+  }
+
+  private func guessHook() throws -> HookContent {
+    let guess = """
+      {"variant": "guess", "question": "Which one?", "reveal": "Two.",
+       "options": [{"id": "a", "isCorrect": false, "text": "One"},
+                   {"id": "b", "isCorrect": true, "text": "Two"}]}
+      """
+    return try JSONDecoder().decode(HookContent.self, from: Data(guess.utf8))
+  }
+
+  private func makeStore(api: BrandsAPIStub, left: LeftCompanyLessons? = nil) -> BrandsStore {
+    BrandsStore(
+      api: api, language: "en", cache: AppCache(session: .preview(account: .testFixture)),
+      finishedLessons: FinishedCompanyLessons(defaults: ownDefaults()),
+      leftLessons: left ?? LeftCompanyLessons(defaults: ownDefaults()))
+  }
+}
+
+private func companyCourse(
+  _ slug: String, lessons: [String], line: String? = nil, needs: String? = nil
+) -> CompanyCourse {
+  CompanyCourse(
+    id: slug, slug: slug, title: slug, line: line, needs: needs, cover: nil, language: "en",
+    chapters: [
+      .init(
+        id: slug, title: slug, lessons: lessons.map { .init(id: $0, slug: $0, title: $0) })
+    ], productID: slug, productName: slug, topicID: nil)
 }
 
 private actor BrandsAPIStub: BrandsAPIClient {
@@ -210,14 +433,15 @@ private actor BrandsAPIStub: BrandsAPIClient {
   private(set) var asked: [String] = []
   private(set) var pageSizes: [Int] = []
   private var following: Set<FollowTarget>
-  /// The courses in the profile, and what an address answers.
-  private let held: [BrandCourse]
-  private let linked: [String: BrandCourse]
+  private(set) var counted: [CompanyLessonVisit.Moment] = []
+  private let held: [CompanyCourse]
+  private let linked: [String: CompanyCourse]
   private var isOffline = false
   private var seen: Set<FollowTarget> = []
 
   init(
-    following: Set<FollowTarget> = [], held: [BrandCourse] = [], linked: [String: BrandCourse] = [:]
+    following: Set<FollowTarget> = [], held: [CompanyCourse] = [],
+    linked: [String: CompanyCourse] = [:]
   ) {
     self.following = following
     self.held = held
@@ -242,15 +466,29 @@ private actor BrandsAPIStub: BrandsAPIClient {
   func profile(slug: String, language: String) async throws -> BrandProfile {
     BrandProfile(
       brand: Self.brands[0], site: nil, links: [], products: [],
-      finder: BrandCourseFinder(courses: held, topics: []), hasJobs: false)
+      finder: BrandFinder(lessons: held, courses: [], topics: []), hasJobs: false)
   }
 
-  func course(slug: String, brandSlug: String, language: String) async throws -> BrandCourse {
+  func course(slug: String, brandSlug: String, language: String) async throws -> CompanyCourse {
     asked.append(slug)
     guard !isOffline else { throw APIError.network }
     guard let course = linked[slug] else { throw APIError.notFound }
     return course
   }
+
+  func lesson(at place: CompanyLessonPlace, language: String) async throws -> CompanyLesson {
+    throw APIError.notFound
+  }
+
+  func lessonWords(slug: String, language: String) async throws -> CompanyLessonWords { .init() }
+
+  func count(
+    _ moment: CompanyLessonVisit.Moment, lessonID: String, brandSlug: String, token: String?
+  ) async throws {
+    counted.append(moment)
+  }
+
+  func ask(_ words: String, brandSlug: String, language: String) async throws {}
 
   func product(slug: String, brandSlug: String, language: String) async throws -> BrandProduct {
     throw APIError.notFound

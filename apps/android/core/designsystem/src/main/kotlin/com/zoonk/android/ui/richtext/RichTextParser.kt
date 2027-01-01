@@ -42,6 +42,8 @@ sealed interface RichBlock {
     data class Code(
         val code: String,
         val language: String?,
+        val marked: List<IntRange> = emptyList(),
+        val title: String? = null,
     ) : RichBlock
 }
 
@@ -213,8 +215,10 @@ fun toOneLine(text: String): String = text.replace(LINE_BREAK, " ")
 fun plainText(
     text: String,
     words: MathWords? = null,
-): String =
-    parseRichLine(text, ::parseRichInline).joinToString("") {
+): String = parseRichLine(text, ::parseRichInline).plain(words)
+
+private fun List<RichSegment>.plain(words: MathWords?): String =
+    joinToString("") {
         if (words != null &&
             (it.kind == SegmentKind.Math || it.kind == SegmentKind.DisplayMath)
         ) {
@@ -223,6 +227,49 @@ fun plainText(
             it.text
         }
     }
+
+private val ENDS_IN_PUNCTUATION = Regex("""\p{P}$""")
+
+/**
+ * A text of several lines as TalkBack should hear it (main's `speakRichBlocks`). A table and a code block are each their own
+ * region with its own label, so they're left out, except a table with no words around it: its header says what it compares. A line that ends without punctuation gets a comma, for a pause.
+ */
+fun spokenBlocks(
+    text: String,
+    words: MathWords,
+): String {
+    val blocks = parseRichBlocks(text)
+    val prose =
+        blocks
+            .flatMap { block ->
+                when (block) {
+                    is RichBlock.Paragraph -> {
+                        block.lines.map { it.plain(words) }
+                    }
+
+                    is RichBlock.ListBlock -> {
+                        block.items.mapIndexed { index, item -> block.start?.let { "${it + index}. " }.orEmpty() + item.plain(words) }
+                    }
+
+                    is RichBlock.Code, is RichBlock.Table -> {
+                        emptyList()
+                    }
+                }
+            }.map(String::trim)
+            .filter(String::isNotEmpty)
+    val lines =
+        prose.ifEmpty {
+            blocks
+                .filterIsInstance<RichBlock.Table>()
+                .flatMap { it.header }
+                .map { it.plain(words).trim() }
+                .filter(String::isNotEmpty)
+        }
+
+    return lines.withIndex().joinToString(" ") { (index, line) ->
+        if (index < lines.lastIndex && !ENDS_IN_PUNCTUATION.containsMatchIn(line)) "$line," else line
+    }
+}
 
 /** Math first, so emphasis markers never touch LaTeX; `findMath` leaves inline code whole. */
 fun parseRichInline(text: String): List<RichSegment> =
@@ -303,7 +350,7 @@ private fun readBlockAt(
     lines: List<String>,
     index: Int,
 ): Pair<RichBlock, Int>? {
-    readCodeFence(lines, index)?.let { return RichBlock.Code(it.code, it.language) to it.end }
+    readCodeFence(lines, index)?.let { return RichBlock.Code(it.code, it.language, it.marked, it.title) to it.end }
 
     val read = readMarkdownTable(lines, index) ?: return null
     val (align, header, rows) = read.table
@@ -328,6 +375,48 @@ private fun readBlocks(
 }
 
 fun parseRichBlocks(text: String): List<RichBlock> = readBlocks(text.split(LINE_END), 0)
+
+/** As many lines of code as stand under large words on a phone, and how much of one fits there (main's `BRIEF`). */
+private const val BRIEF_LINES = 6
+private const val BRIEF_CHARACTERS = 40
+
+data class WordsAndFigures(
+    val words: String,
+    val figures: String,
+    val after: String,
+) {
+    /** A prompt or a command, which stands under its words, and never a table or a file someone reads through. */
+    val isBrief: Boolean
+        get() {
+            val blocks = parseRichBlocks(figures)
+            val lines = blocks.filterIsInstance<RichBlock.Code>().flatMap { it.code.split("\n") }
+            val shown = lines.sumOf { maxOf(1, (it.length + BRIEF_CHARACTERS - 1) / BRIEF_CHARACTERS) }
+            return blocks.all { it is RichBlock.Code } && shown <= BRIEF_LINES
+        }
+}
+
+/** The line after the code and tables that start on this one, one right after the other. */
+private fun findFiguresEnd(
+    lines: List<String>,
+    index: Int,
+): Int {
+    val next = (index until lines.size).firstOrNull { lines[it].isNotBlank() } ?: return index
+    val (_, end) = readBlockAt(lines, next) ?: return index
+    return findFiguresEnd(lines, end)
+}
+
+/**
+ * A text with one run of code and tables, as what they are and the words before and after them. Null for any other text.
+ */
+fun splitAtFigures(text: String): WordsAndFigures? {
+    val lines = text.split(LINE_END)
+    val start = lines.indices.firstOrNull { readBlockAt(lines, it) != null } ?: return null
+    val words = lines.take(start).joinToString("\n").trim()
+    val end = findFiguresEnd(lines, start)
+    val after = lines.drop(end).joinToString("\n").trim()
+    val isSplitAgain = parseRichBlocks(after).any { it is RichBlock.Code || it is RichBlock.Table }
+    return if (words.isEmpty() || isSplitAgain) null else WordsAndFigures(words, lines.subList(start, end).joinToString("\n"), after)
+}
 
 private val SPACE_SEGMENT = RichSegment(SegmentKind.Text, " ")
 

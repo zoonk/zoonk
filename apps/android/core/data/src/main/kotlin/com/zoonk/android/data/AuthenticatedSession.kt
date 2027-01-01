@@ -15,4 +15,10 @@ interface SessionSource {
 
     /** Signs [session] out only if it's still the current one. */
     suspend fun expire(session: AuthenticatedSession)
+
+    /** Shows [photo] as the account's, only while [session] is still the one signed in. */
+    fun showPhoto(
+        session: AuthenticatedSession,
+        photo: String?,
+    )
 }

@@ -3,6 +3,7 @@ export * from "./accounts";
 export * from "./ai-calls";
 export * from "./ai-failure-dismissals";
 export * from "./anonymous";
+export * from "./brand-lessons";
 export * from "./brands";
 export * from "./certificates";
 export * from "./code-runs";

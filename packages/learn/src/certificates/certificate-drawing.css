@@ -1,0 +1,87 @@
+/* An earned certificate is white paper in dark mode too, as its picture is, so it carries its own ink. */
+.certificate-drawing {
+  --sheet-ink: #121214;
+  --sheet-line: rgb(0 0 0 / 13%);
+  --sheet-mark: #4b95e5;
+  --sheet-muted: #64646b;
+
+  container-type: inline-size;
+  display: block;
+  width: 100%;
+  padding: 3%;
+  border-radius: calc(var(--radius) - 2px);
+  overflow: hidden;
+  aspect-ratio: 297 / 210;
+  background: white;
+  box-shadow: inset 0 0 0 1px var(--sheet-line);
+
+  @media (prefers-color-scheme: dark) {
+    outline: 1px solid oklch(1 0 0 / 10%);
+    outline-offset: -1px;
+  }
+}
+
+.certificate-paper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding-inline: 6cqw;
+  border-radius: 1.5cqw;
+  box-shadow: inset 0 0 0 1px var(--sheet-line);
+  color: var(--sheet-ink);
+  text-align: center;
+
+  & > svg {
+    width: 10cqw;
+    height: 10cqw;
+    color: var(--sheet-mark);
+    stroke-width: 1.5;
+  }
+}
+
+.certificate-kind,
+.certificate-date {
+  color: var(--sheet-muted);
+  font-size: 3.2cqw;
+  line-height: 1;
+}
+
+.certificate-kind {
+  margin-top: 2.5cqw;
+  font-weight: 500;
+}
+
+.certificate-name {
+  max-width: 100%;
+  margin-top: 2cqw;
+  font-size: 7.5cqw;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+/* Where the name goes. */
+.certificate-rule {
+  display: block;
+  width: 50%;
+  height: 2.4cqw;
+  margin-block: 4.5cqw 2cqw;
+  border-radius: 1.2cqw;
+  background: var(--sheet-line);
+}
+
+.certificate-title {
+  max-width: 100%;
+  margin-top: 1.5cqw;
+  font-size: 4.4cqw;
+  font-weight: 500;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.certificate-date {
+  margin-top: 3.5cqw;
+}

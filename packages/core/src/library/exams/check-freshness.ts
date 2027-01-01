@@ -1,5 +1,5 @@
 import "server-only";
-import { db, eq, foundRow, tables } from "@zoonk/db";
+import { type ExamBlueprint, db, eq, foundRow, tables } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
@@ -41,7 +41,7 @@ export type FreshnessCheck =
       blueprintUpdate: { examBlueprintId: string } | null;
       /** A guideline whose lookup is 30 days old, searched again for a newer edition. */
       editionCheck: SourceToLookUp | null;
-      /** A shared exam with learners and no exam day ahead, whose days the organizer may have set. */
+      /** A shared exam with no exam day ahead, whose days the organizer may have set. */
       examDays: { examBlueprintId: string } | null;
       nextCheckAt: string;
       nextNotice: { examBlueprintId: string } | null;
@@ -120,11 +120,11 @@ function getNextCheckAfterRefresh({
 }
 
 async function searchNextNotice({
-  examBlueprintId,
+  blueprint: { id: examBlueprintId, ownerId },
   examDate,
   now,
 }: {
-  examBlueprintId: string;
+  blueprint: Pick<ExamBlueprint, "id" | "ownerId">;
   examDate: Date;
   now: Date;
 }): Promise<FreshnessCheck> {
@@ -151,7 +151,8 @@ async function searchNextNotice({
   return {
     blueprintUpdate: null,
     editionCheck: null,
-    examDays: null,
+    // The organizer often sets the next days months before that sitting's notice.
+    examDays: ownerId === null ? { examBlueprintId } : null,
     nextCheckAt: nextCheckAt.toISOString(),
     nextNotice: { examBlueprintId },
     releasesUpdate: null,
@@ -190,7 +191,7 @@ async function checkExam({
   });
 
   if (schedule.stop === "examPassed" && blueprint.examDate) {
-    return searchNextNotice({ examBlueprintId: blueprint.id, examDate: blueprint.examDate, now });
+    return searchNextNotice({ blueprint, examDate: blueprint.examDate, now });
   }
 
   const [learners, hasPage] = await Promise.all([

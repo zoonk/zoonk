@@ -1,0 +1,107 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "a6150538-ec60-47f4-9974-a4ef87fd72bb",
+  "prevIds": [
+    "6fcdae53-1be1-4c11-a7ec-ac6b3a546c28",
+    "3e81616f-eb42-4cab-83a5-f3453634a35d",
+    "5ae40757-22af-423f-b608-1a39ae6b9d0c",
+    "d9b7426d-5488-4ae4-938c-d1330e334b55"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_enum",
+      "statementTarget": ["enum", "public", "FollowUpKind"],
+      "writes": ["s|enum|public.FollowUpKind"],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "teams_people", "drawn_face"],
+      "writes": [
+        "s|col|public.teams_people.drawn_face",
+        "n|col|public.teams_people.drawn_face",
+        "e|col|public.teams_people.drawn_face"
+      ],
+      "reads": ["n|tbl|public.teams_people", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "teams_people",
+        "name": "drawn_face",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"FollowUpKind\"]",
+      "set": {
+        "values": [
+          "place_exam_skills",
+          "refresh_path",
+          "prepare_goal",
+          "prepare_goal_lessons",
+          "judge_goal_audience",
+          "prepare_mock_supply",
+          "prepare_placement_items",
+          "prepare_level_test_bank",
+          "replenish_level_test_checks",
+          "rebuild_goal_curriculum",
+          "write_lesson",
+          "write_second_take",
+          "classify_mistake_cause",
+          "find_mistake_pattern",
+          "suggest_profile_tools",
+          "draw_tutor_figure",
+          "remember_onboarding",
+          "check_fact_sensitivity",
+          "voice_word",
+          "check_speech_clip",
+          "grade_mock_essays",
+          "write_speaking_paper",
+          "review_alphabet_lesson",
+          "check_upload_visibility",
+          "read_upload",
+          "answer_research_upload",
+          "end_web_plus_beside_store",
+          "ask_to_cancel_second_store_plus",
+          "settle_session_day",
+          "settle_test_out_plans",
+          "expire_person_page",
+          "find_role_brands",
+          "keep_google_photo",
+          "make_chapter_mind_map",
+          "make_mind_map",
+          "prepare_content_fix_media",
+          "voice_content_fix",
+          "write_sentence_orders",
+          "update_lessons_showing",
+          "catch_up_mock_replan",
+          "settle_mock",
+          "research_goal",
+          "repair_exam_graph_plans",
+          "read_brand_document",
+          "write_brand_course",
+          "rewrite_lessons",
+          "read_jobs_page",
+          "write_academy",
+          "draft_company_lesson",
+          "teams",
+          "remove_files"
+        ]
+      }
+    }
+  ]
+}

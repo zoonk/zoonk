@@ -4,11 +4,18 @@ import { z } from "zod";
 import { getBrandActor } from "../_utils/brand-actor";
 import { type PublishAnswer } from "../changes/publish-answer";
 import { publishEdits } from "../changes/publish-edits";
+import { companyLookSchema } from "../look/look-contract";
 
 const words = z.string().nullable();
 
 const fieldsSchema = z
-  .strictObject({ color: words, line: words, links: z.array(z.string()).nullable(), name: words })
+  .strictObject({
+    color: words,
+    line: words,
+    links: z.array(z.string()).nullable(),
+    look: companyLookSchema.nullable(),
+    name: words,
+  })
   .partial();
 
 /** The change engine checks each value; this only keeps out what isn't one of the page's fields. */
@@ -64,6 +71,7 @@ export async function publishBrandPage({
     color: { id: site.id, model: "BrandSite" },
     line: { id: page?.id ?? id, model: "BrandPage" },
     links: { id, model: "Organization" },
+    look: { id: site.id, model: "BrandSite" },
     name: { id, model: "Organization" },
   };
 

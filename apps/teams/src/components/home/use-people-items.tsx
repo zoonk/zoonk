@@ -91,7 +91,7 @@ export function useShownItem({ company, ground }: OnHome) {
       actions: (
         <MainLink href={href}>
           {t({
-            description: "A button. Opens a practice somebody wants to show.",
+            description: "[see-work] A button. Opens a practice somebody wants to show.",
             message: "See it",
           })}
         </MainLink>

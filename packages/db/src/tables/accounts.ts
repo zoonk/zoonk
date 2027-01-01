@@ -15,7 +15,7 @@ import {
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
-import { appNow } from "./column-types";
+import { appNow, unused } from "./column-types";
 import { subscriptionProvider } from "./enums";
 
 export const users = pgTable(
@@ -213,11 +213,11 @@ export const organizations = pgTable(
     name: text().notNull(),
     slug: text().notNull(),
     stripeCustomerId: text("stripe_customer_id"),
-    /** Runs that tried to put its courses on topics since `topicsOwedAt` was set. */
-    topicAttempts: smallint("topic_attempts").default(0).notNull(),
-    /** Since when a course on its page may be on no topic. Null once each was put on one. */
-    topicsOwedAt: timestamp("topics_owed_at", { precision: 3 }).defaultNow().$defaultFn(appNow),
     website: text(),
+    ...unused({
+      topicAttempts: smallint("topic_attempts").default(0).notNull(),
+      topicsOwedAt: timestamp("topics_owed_at", { precision: 3 }).defaultNow(),
+    }),
   },
   (t) => [
     uniqueIndex("organizations_domain_key").on(t.domain),

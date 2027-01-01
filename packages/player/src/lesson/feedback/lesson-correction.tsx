@@ -109,7 +109,7 @@ export function getBarReason(
   shown: ShownVerdict,
   language: string,
 ): { card?: string; more: boolean; reason: string | null } {
-  if (isDrawnBoard(shown.step)) {
+  if (isDrawnBoard(shown.step) || shown.result.isGuess) {
     return { more: false, reason: shown.result.feedback };
   }
 

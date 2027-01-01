@@ -76,7 +76,7 @@ export async function readHistory({
       changes: applied.flatMap(({ changes }) => changes),
       organizationId: editor.organizationId,
       units: applied,
-      viewer: { seesTeam: true },
+      viewer: { clientId: DASHBOARD_CLIENT, seesTeam: true },
     }),
     nameAuthors(
       editor,

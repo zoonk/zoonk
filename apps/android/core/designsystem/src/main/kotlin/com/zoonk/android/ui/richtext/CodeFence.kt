@@ -12,19 +12,36 @@ data class CodeFence(
     val start: Int,
     val end: Int,
     val closed: Boolean,
+    /** The lines that matter, from 1, written `{4,7-9}` after the language. */
+    val marked: List<IntRange> = emptyList(),
+    /** The file the code is in, written `title="src/app.ts"` after the language. */
+    val title: String? = null,
 )
 
 private val OPENING_FENCE = Regex("( {0,3})(`{3,}(?=[^`]*$)|~{3,})(.*)")
 private val CLOSING_FENCE = Regex(" {0,3}(`{3,}|~{3,}) *")
-private val WHITESPACE = Regex("\\s+")
+private val LANGUAGE = Regex("^[^\\s\\{=]+(?=[\\s\\{]|$)")
+private val TITLE = Regex("\\b(?:filename|title)=(?:\"([^\"]*)\"|'([^']*)')")
+private val MARKED_LINES = Regex("\\{([0-9\\s,-]+)\\}")
+private val LINE_RANGE = Regex("([0-9]{1,5})(?:-([0-9]{1,5}))?")
 
-internal fun readLanguage(info: String): String? =
-    info
-        .trim()
-        .split(WHITESPACE)
-        .first()
-        .lowercase()
-        .ifEmpty { null }
+internal fun readLanguage(info: String): String? = LANGUAGE.find(info.trim())?.value?.lowercase()
+
+private fun readTitle(info: String): String? =
+    TITLE
+        .find(info)
+        ?.let { it.groups[1] ?: it.groups[2] }
+        ?.value
+        ?.trim()
+        ?.ifEmpty { null }
+
+private fun readMarkedLines(info: String): List<IntRange> =
+    MARKED_LINES.find(info)?.groupValues?.get(1)?.split(",").orEmpty().mapNotNull { written ->
+        LINE_RANGE.matchEntire(written.trim())?.let { range ->
+            val (from, to) = range.destructured
+            from.toInt()..to.ifEmpty { from }.toInt()
+        }
+    }
 
 fun readCodeFence(
     lines: List<String>,
@@ -52,6 +69,8 @@ fun readCodeFence(
         start = index,
         end = close?.plus(1) ?: lines.size,
         closed = close != null,
+        marked = readMarkedLines(opening.groupValues[3]),
+        title = readTitle(opening.groupValues[3]),
     )
 }
 

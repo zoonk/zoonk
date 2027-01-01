@@ -1,4 +1,4 @@
-import { type ExamBlueprint, db } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { type EditionExamDay, getExamEditionDays } from "../../../exams/_utils/exam-edition-days";
 import { countSittingDays } from "../../../exams/_utils/exam-sitting-days";
 import { examEditionSchema } from "../../../library/exams/blueprint-contract";
@@ -97,13 +97,23 @@ async function findStoredDates(edition: {
   return { dates: next, pastYear: next.length > 0 };
 }
 
+/** What the card says of a stored exam, in the learner's language once it has words in it. */
 export async function readStoredExam({
-  blueprint,
+  blueprintId,
   lookup: { exam, language, today },
 }: {
-  blueprint: Pick<ExamBlueprint, "edition" | "id" | "language" | "structure">;
+  blueprintId: string;
   lookup: ExamLookup;
-}): Promise<StoredExam> {
+}): Promise<StoredExam | null> {
+  const blueprint = await db.query.examBlueprints.findFirst({
+    columns: { edition: true, id: true, language: true, structure: true },
+    where: { id: blueprintId },
+  });
+
+  if (!blueprint) {
+    return null;
+  }
+
   const [localized, say] = await Promise.all([
     toLearnerBlueprint({ blueprint, language }),
     loadLearnerExamCaptionReader({ blueprint, language }),
@@ -118,25 +128,5 @@ export async function readStoredExam({
     today,
   });
 
-  return { blueprintId: blueprint.id, ...found };
-}
-
-/** The stored exam again once it has words in the learner's language, so its dates read in it. */
-export async function readWordedExam({
-  blueprintId,
-  lookup,
-}: {
-  blueprintId: string;
-  lookup: ExamLookup;
-}): Promise<StoredExam | null> {
-  const official = await db.query.examBlueprints.findFirst({
-    columns: { edition: true, id: true, language: true, structure: true },
-    where: { id: blueprintId },
-  });
-
-  if (!official) {
-    return null;
-  }
-
-  return readStoredExam({ blueprint: official, lookup });
+  return { blueprintId, ...found };
 }

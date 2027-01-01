@@ -3,7 +3,10 @@ package com.zoonk.android.ui.code
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -11,11 +14,14 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -44,13 +51,15 @@ import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -67,6 +76,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -78,6 +88,7 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.components.arrowKeyScroll
 import com.zoonk.android.ui.components.fadingHorizontalScroll
 import com.zoonk.android.ui.components.focusRing
+import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.theme.LocalMoreContrast
 import com.zoonk.android.ui.theme.ProvideLayoutDirection
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -101,16 +112,26 @@ private val WRAPS_BELOW = 512.dp
 /** Half the room between a line's number and its code; the other half pads the line's tone. */
 private val NUMBER_GAP = 6.dp
 private val CURRENT_MARK = 3.dp
-private val PANEL_PADDING = 12.dp
-private val PANEL_PADDING_Y = 6.dp
+internal val PANEL_PADDING = 12.dp
+internal val PANEL_PADDING_Y = 6.dp
+
+/** A line keeps some room of its own before it. */
+private val PANEL_END = 6.dp
 private const val TONE_ALPHA = 0.12f
 private const val EDGE_ALPHA = 0.4f
+
+/** One calm band across the lines that matter, their numbers included, so lines in a row read as one (main's `MARKED_BAND`). */
+private const val BAND_INK = 0.09f
+private val BAND_EDGE = 2.dp
 
 /** Main's continuation arrow is 0.75em wide. */
 private const val ARROW_SIZE = 0.75f
 
 /** Zero width: where a wrapped line may split, invisible while it fits. */
 private const val BREAK_POINT = '\u200B'
+
+/** Android splits a line between the `$` and the `{` of `${name}`, where a browser doesn't. */
+private const val JOINER = '\u2060'
 
 /**
  * Geist Mono has no glyph for [BREAK_POINT], so Android draws it in a fallback font, and keeps a `.`
@@ -151,15 +172,19 @@ fun codeColors(): CodeColors =
 
 /**
  * Where a wrapped line of code reads best when it splits (main's `code-breaks`): before a `.`, after
- * an opening bracket or a comma, never inside an empty pair (`()`).
+ * an opening bracket or a comma, never inside an empty pair (`()`) or `...`.
  */
 internal fun breaksBetween(
     before: Char,
     after: Char,
-): Boolean = after == '.' || (before in OPENERS && after !in CLOSERS)
+): Boolean = (after == '.' && before != '.') || (before in OPENERS && after !in CLOSERS)
 
 private fun AnnotatedString.Builder.appendBreakPoint() {
     withStyle(BREAK_POINT_STYLE) { append(BREAK_POINT) }
+}
+
+private fun AnnotatedString.Builder.appendJoiner() {
+    withStyle(BREAK_POINT_STYLE) { append(JOINER) }
 }
 
 /**
@@ -207,6 +232,7 @@ fun styledCodeLine(
                 token.text.forEachIndexed { index, char ->
                     val splittable = index == 0 || token.kind == CodeTokenKind.Plain
                     if (!field && splittable && previous?.let { breaksBetween(it, char) } == true) appendBreakPoint()
+                    if (!field && previous == '$' && char == '{') appendJoiner()
 
                     leading = leading && (char == ' ' || char == '\t')
                     // Main's `gluedIndent`: a read line never wraps between its indentation and its code.
@@ -371,7 +397,7 @@ fun Modifier.wrapMarks(
  * columns (an editor's "same indent"), held to a third of the line's width ([WrapHang]), and an
  * arrow marks each one: under the line's number (main's `CodeLine`), or for a [snippet], where the
  * row hangs in, at the line's own indentation (main's `CodeSnippet`). A listing measures [column]
- * once for all its lines.
+ * once for all its lines. [prompt] is a terminal's own two columns before the code, which aren't part of it.
  */
 @Composable
 fun CodeLineText(
@@ -382,6 +408,7 @@ fun CodeLineText(
     snippet: Boolean = false,
     column: TextUnit = codeColumnWidth(style),
     deepest: Int = 0,
+    prompt: String? = null,
 ) {
     val indent = remember(tokens) { indentOf(tokens) }
     val colors = codeColors()
@@ -389,7 +416,18 @@ fun CodeLineText(
     val wrapHang = rememberWrapHang()
     val fontSize = with(LocalDensity.current) { style.fontSize.toPx() }
     val drawn = if (wraps) wrapHang.indent(indent, deepest, column, fontSize) else DrawnIndent.None
-    val text = remember(styled, drawn) { drawn.on(styled) }
+    val text =
+        remember(styled, drawn, prompt, colors) {
+            val code = drawn.on(styled)
+            if (prompt == null) {
+                code
+            } else {
+                buildAnnotatedString {
+                    withStyle(SpanStyle(color = colors.comment)) { append(prompt.replace(' ', NO_BREAK_SPACE)) }
+                    append(code)
+                }
+            }
+        }
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     val arrow = painterResource(R.drawable.ic_corner_down_right)
     val ink = MaterialTheme.colorScheme.onSurfaceVariant
@@ -465,16 +503,17 @@ private val LocalCodeScroll = staticCompositionLocalOf<CodeScroll?> { null }
  * clear of the line's [tone], which starts after it, and stays put while the code scrolls under it.
  * TalkBack says [spoken] for the line (`rememberSpokenCode`), in place of its code, or skips the
  * number of a line of fields, which label themselves. A [highlighted] line wears the [codeFocus] mark, inside an editable
- * line's outline.
+ * line's outline. A [marked] one is part of a quiet band. Without a [number], the code starts at the frame's edge.
  */
 @Composable
 fun CodeLine(
-    number: Int,
+    number: Int?,
     digits: Int,
     modifier: Modifier = Modifier,
     tone: CodeLineTone = CodeLineTone.Plain,
     focused: Boolean = false,
     highlighted: Boolean = false,
+    marked: Boolean = false,
     state: String? = null,
     spoken: String? = null,
     style: TextStyle = MaterialTheme.zoonkType.code,
@@ -507,9 +546,13 @@ fun CodeLine(
             }
         }
 
+    val ink = colors.onSurface
+    val band = lerp(colors.surfaceContainerHigh, ink, BAND_INK)
+
     Row(
         modifier
             .fillMaxWidth()
+            .then(if (marked) Modifier.background(band) else Modifier)
             .then(
                 when {
                     spoken != null -> {
@@ -529,32 +572,40 @@ fun CodeLine(
                 },
             ),
     ) {
-        Text(
-            number.toString().padStart(digits),
-            Modifier
-                .alignByBaseline()
-                .zIndex(1f)
-                .then(
-                    if (scroll == null) {
-                        Modifier
-                    } else {
-                        Modifier
-                            .onPlaced { scroll.gutter.intValue = it.size.width }
-                            .graphicsLayer { translationX = scroll.state.value.toFloat() }
-                            .background(scroll.surface)
-                    },
-                ).padding(end = NUMBER_GAP)
-                .clearAndSetSemantics {},
-            color = colors.onSurfaceVariant,
-            style = style,
-            softWrap = false,
-        )
+        if (number != null) {
+            Text(
+                number.toString().padStart(digits),
+                Modifier
+                    .alignByBaseline()
+                    .zIndex(1f)
+                    .then(
+                        if (scroll == null) {
+                            Modifier
+                        } else {
+                            Modifier
+                                .onPlaced { scroll.gutter.intValue = it.size.width }
+                                .graphicsLayer { translationX = scroll.state.value.toFloat() }
+                                .background(if (marked) band else scroll.surface)
+                        },
+                    ).padding(end = NUMBER_GAP)
+                    .clearAndSetSemantics {},
+                color = colors.onSurfaceVariant,
+                style = style,
+                softWrap = false,
+            )
+        }
         Row(
             Modifier
                 .alignByBaseline()
                 .weight(1f)
                 .then(toned)
-                .padding(start = NUMBER_GAP, end = 8.dp),
+                .then(
+                    if (marked) {
+                        Modifier.drawBehind { drawRect(ink, size = Size(BAND_EDGE.toPx(), size.height)) }
+                    } else {
+                        Modifier
+                    },
+                ).padding(start = NUMBER_GAP, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             content = content,
         )
@@ -576,10 +627,17 @@ fun CodeFrame(
     variant: CodeFrameVariant = CodeFrameVariant.Inset,
     stopPerLine: Boolean = false,
     holdsFields: Boolean = false,
+    /** A panel's room over its first line. */
+    top: Dp = PANEL_PADDING_Y,
+    /** In a wide frame too. */
+    wraps: Boolean = false,
     content: @Composable ColumnScope.(wraps: Boolean) -> Unit,
 ) {
     val panel = variant == CodeFrameVariant.Panel
-    val shape = RoundedCornerShape(if (panel) ZoonkRadius.xl else ZoonkRadius.md)
+    val corner = if (panel) ZoonkRadius.xl else ZoonkRadius.md
+    // Right under a file's name its first line goes from edge to edge.
+    val topCorner = if (panel && top == 0.dp) 0.dp else corner
+    val shape = RoundedCornerShape(topCorner, topCorner, corner, corner)
     val scroll = rememberScrollState()
     val gutter = remember { mutableIntStateOf(0) }
     val surface = if (panel) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface
@@ -596,7 +654,7 @@ fun CodeFrame(
                 .then(if (panel) Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh) else Modifier)
                 .focusRing(focused, shape),
         ) {
-            val wrapped = maxWidth < WRAPS_BELOW
+            val wrapped = wraps || maxWidth < WRAPS_BELOW
 
             // The panel's start padding stays outside what scrolls, so the numbers stay put at its edge.
             val start = if (panel) PANEL_PADDING else 0.dp
@@ -616,8 +674,8 @@ fun CodeFrame(
                 ).then(
                     when {
                         !panel -> Modifier
-                        wrapped -> Modifier.padding(horizontal = PANEL_PADDING, vertical = PANEL_PADDING_Y)
-                        else -> Modifier.padding(end = PANEL_PADDING, top = PANEL_PADDING_Y, bottom = PANEL_PADDING_Y)
+                        wrapped -> Modifier.padding(start = PANEL_PADDING, end = PANEL_END, top = top, bottom = PANEL_PADDING_Y)
+                        else -> Modifier.padding(end = PANEL_END, top = top, bottom = PANEL_PADDING_Y)
                     },
                 ),
                 verticalArrangement = Arrangement.spacedBy(if (panel) 0.dp else 2.dp),
@@ -631,7 +689,12 @@ fun CodeFrame(
     }
 }
 
-/** A program with its lines numbered (main's `CodeListing`). `language` is a fence's name for it, or null. */
+/**
+ * A program with its lines numbered (main's `CodeListing`), which is off for a part of a file, whose lines have other numbers
+ * there. `language` is a fence's name for it, or null. The lines in [marked] are what matters in it, and those in [copied] have a button of
+ * their own. Where someone [canCopy], a long file's other lines wait behind a row that opens them where they are, and its lines
+ * wrap in a wide frame too, since nothing on a screen someone reads runs off the edge.
+ */
 @Composable
 fun CodeListing(
     code: String,
@@ -642,41 +705,98 @@ fun CodeListing(
     toneOf: (Int) -> CodeLineTone = { CodeLineTone.Plain },
     stateOf: (Int) -> String? = { null },
     stopPerLine: Boolean = false,
+    marked: List<IntRange> = emptyList(),
+    isNumbered: Boolean = true,
+    canCopy: Boolean = false,
+    top: Dp = PANEL_PADDING_Y,
+    copied: List<CopiedPart> = emptyList(),
+    /** What the first line's end leaves free, under a button. */
+    firstLineEnd: Dp = 0.dp,
 ) {
     val lines = rememberHighlightedCode(code, language)
     val digits = lines.size.toString().length
     val column = codeColumnWidth(MaterialTheme.zoonkType.code)
     val spoken = rememberSpokenCode()
     val deepest = lines.maxOfOrNull(::indentOf) ?: 0
+    var opened by rememberSaveable(code, marked.toString()) { mutableStateOf(emptyList<Int>()) }
+    val folded = if (canCopy) listFolds(lines.size, marked).filter { it.first !in opened } else emptyList()
 
-    CodeFrame(label, modifier, variant, stopPerLine = stopPerLine) { wraps ->
+    CodeFrame(label, modifier, variant, stopPerLine = stopPerLine, top = top, wraps = canCopy) { wraps ->
         lines.forEachIndexed { index, tokens ->
             val number = index + 1
-            CodeLine(number, digits, tone = toneOf(number), state = stateOf(number), spoken = spoken.line(codeLineText(tokens), number)) {
-                CodeLineText(tokens, wraps, Modifier.weight(1f, fill = wraps), column = column, deepest = deepest)
+            val fold = folded.find { number in it }
+            if (fold != null) {
+                if (number == fold.first) FoldedLines(fold.count(), onOpen = { opened = opened + number })
+                return@forEachIndexed
+            }
+            val part = copied.find { it.from == number }
+            val lineEnd = if (part == null) 0.dp else PART_COPY_ROOM
+            Box {
+                CodeLine(
+                    number.takeIf { isNumbered },
+                    digits,
+                    tone = toneOf(number),
+                    marked = marked.any { number in it },
+                    state = stateOf(number),
+                    spoken = spoken.line(codeLineText(tokens), number),
+                ) {
+                    CodeLineText(
+                        tokens,
+                        wraps,
+                        Modifier.weight(1f, fill = wraps).padding(end = if (index == 0) maxOf(firstLineEnd, lineEnd) else lineEnd),
+                        snippet = !isNumbered,
+                        column = column,
+                        deepest = deepest,
+                    )
+                }
+                part?.let { CopyPart(it.code) }
             }
         }
     }
 }
 
+/** At the end of a part's first line, no taller than it. */
 @Composable
-fun CodeBlock(
-    code: String,
-    language: String?,
-    modifier: Modifier = Modifier,
+private fun BoxScope.CopyPart(lines: String) {
+    val line = MaterialTheme.zoonkType.code.lineHeight
+    CopyCode(
+        lines,
+        Modifier.align(Alignment.TopEnd).layout { measurable, _ ->
+            val button = measurable.measure(Constraints.fixed(PART_COPY_ROOM.roundToPx(), PART_COPY_HEIGHT.roundToPx()))
+            layout(button.width, 0) { button.place(0, (line.roundToPx() - button.height) / 2) }
+        },
+        label = R.string.richtext_code_copy_lines,
+    )
+}
+
+private val PART_COPY_ROOM = 36.dp
+private val PART_COPY_HEIGHT = 32.dp
+
+@Composable
+private fun FoldedLines(
+    count: Int,
+    onOpen: () -> Unit,
 ) {
-    if (isProgramOutputLanguage(language)) {
-        ProgramOutput(
-            code,
-            modifier
-                .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(ZoonkRadius.xl))
-                .padding(horizontal = PANEL_PADDING, vertical = PANEL_PADDING_Y),
+    Row(
+        Modifier
+            .clip(RoundedCornerShape(ZoonkRadius.md))
+            .clickable(role = Role.Button, onClick = onOpen)
+            .heightIn(min = FOLD_HEIGHT)
+            .padding(end = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val muted = MaterialTheme.colorScheme.onSurfaceVariant
+        Icon(painterResource(R.drawable.ic_unfold_more), contentDescription = null, Modifier.size(18.dp * glyphScale()), tint = muted)
+        Text(
+            pluralStringResource(R.plurals.richtext_code_folded, count, count),
+            color = muted,
+            style = MaterialTheme.typography.bodyMedium,
         )
-    } else {
-        CodeListing(code, language, stringResource(R.string.richtext_code), modifier, CodeFrameVariant.Panel)
     }
 }
+
+private val FOLD_HEIGHT = 48.dp
 
 /**
  * Code inside something the learner presses or reads in one line, such as an answer option (main's

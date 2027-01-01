@@ -1,0 +1,17 @@
+import { AdminSection } from "@/components/admin-section";
+import { listChangeNotices } from "@/data/sources/list-change-notices";
+import { ChangeNoticeTable } from "../../../sources/change-notice-table";
+
+export async function ExamEditionHistory({ examBlueprintId }: { examBlueprintId: string }) {
+  const notices = await listChangeNotices({ id: examBlueprintId, owner: "exam" });
+
+  return (
+    <AdminSection title="What changed">
+      <ChangeNoticeTable
+        emptyLabel="No change since the blueprint was first read."
+        notices={notices}
+        showExam={false}
+      />
+    </AdminSection>
+  );
+}
