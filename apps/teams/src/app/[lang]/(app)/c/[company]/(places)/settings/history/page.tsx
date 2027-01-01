@@ -1,6 +1,7 @@
 import { EmptyPlace } from "@/components/app/empty-place";
 import { HistoryRows } from "@/components/settings/history-rows";
 import { SettingsPage } from "@/components/settings/settings-page";
+import { DATA_PATH, HISTORY_PATH } from "@/components/settings/settings-places";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getHistoryWords } from "@/lib/history-words";
 import { getMyPlace } from "@/lib/my-company";
@@ -60,7 +61,7 @@ async function Entries({ after, company }: { after?: string; company: string }) 
       {next && (
         <LearnLink
           className={buttonVariants({ className: "self-start", variant: "outline" })}
-          href={`${getCompanyPath(company, "/settings/history")}?after=${next}`}
+          href={`${getCompanyPath(company, HISTORY_PATH)}?after=${next}`}
         >
           {t({ description: "Leads to earlier changes in a long list.", message: "Earlier" })}
         </LearnLink>
@@ -96,6 +97,7 @@ export default async function HistoryPage({ params, searchParams }: Props) {
   return (
     <SettingsPage
       actions={<Export params={params} />}
+      inside={{ label: t("Your data"), path: DATA_PATH }}
       params={params}
       render={async ({ address }) => {
         const { after } = await searchParams;

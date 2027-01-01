@@ -12,7 +12,8 @@ import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { getFaceAddress } from "./to-face-person";
 
-const SIZE = 64;
+/** All of them on one line of a door's page. */
+const SIZE = 56;
 
 function Choice({
   image,

@@ -1,5 +1,6 @@
 import { type BrowserContext } from "@playwright/test";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
+import { SESSION_HINT, SESSION_HINT_COOKIE } from "../../../packages/auth/src/session-hint";
 import { auth } from "../../../packages/auth/src/testing";
 import { db, eq, tables } from "../../../packages/db/src/index";
 
@@ -34,6 +35,8 @@ export async function signInNewPerson({
     return { httpOnly: entry.includes("HttpOnly"), name: cookie, url: baseURL ?? "", value };
   });
 
-  await context.addCookies(cookies);
+  // A login leaves this beside the session, and the pages lay themselves out by it.
+  const hint = { name: SESSION_HINT_COOKIE, url: baseURL ?? "", value: SESSION_HINT };
+  await context.addCookies([...cookies, hint]);
   return email;
 }

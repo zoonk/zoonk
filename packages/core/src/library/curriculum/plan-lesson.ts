@@ -10,6 +10,7 @@ import {
   BRIEFED_LESSON_MINUTES,
   type LessonSpec,
 } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
+import { planTranslation } from "../../teams/languages/lesson-translation";
 import { type ContentAnalytics, toContentAnalytics } from "../generation/content-analytics";
 import { isPrivateScope } from "../private-to";
 import { recordPracticeLosses } from "../quality/lesson-quality-decision";
@@ -19,6 +20,9 @@ import { getLessonSpecModels } from "./curriculum-scope";
 import { type PlannedPicture, listPlannedPictures } from "./lesson-pictures";
 import { type LessonSpecInputs, loadLessonSpecInputs } from "./lesson-spec-inputs";
 import { type saveLessonSpecs } from "./save-lesson-specs";
+
+/** A lesson said again in another language keeps the plan it has. */
+const FROM_FIRST_LANGUAGE = { model: "code", promptVersion: "first-language" };
 
 export type LessonSpecOutcome = "missing" | "ready" | "waiting";
 
@@ -84,6 +88,21 @@ export async function planBriefedLesson({
   }
 
   const context = toContentAnalytics({ analytics, scope: inputs.scope, workflowRunId });
+  const translation = inputs.scope.teamId ? await planTranslation(lessonId) : null;
+
+  if (translation) {
+    return {
+      analytics: context,
+      homeChapterId: inputs.homeChapterId,
+      lessonId,
+      pictures: [],
+      provenance: { ...FROM_FIRST_LANGUAGE, generatedAt: new Date(), runId: workflowRunId },
+      scope: inputs.scope,
+      specs: [translation],
+      status: "planned",
+      workflowRunId,
+    };
+  }
 
   const { data, provenance } = await briefLesson({
     ...inputs.prompt,

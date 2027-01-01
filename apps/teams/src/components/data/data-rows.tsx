@@ -3,10 +3,12 @@ import {
   LIST_ROW_INTERACTIVE_CLASS,
   ListGroup,
   ListRow,
+  ListRowBody,
   ListRowContent,
   ListRowDescription,
   ListRowIcon,
   ListRowTitle,
+  ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getPathname } from "@zoonk/learner-web/i18n/navigation";
@@ -99,10 +101,12 @@ export async function KeptRows() {
           <ListRowIcon>
             <Icon aria-hidden="true" />
           </ListRowIcon>
-          <ListRowContent>
-            <ListRowTitle>{label}</ListRowTitle>
-            <ListRowDescription>{long}</ListRowDescription>
-          </ListRowContent>
+          <ListRowBody>
+            <ListRowContent>
+              <ListRowTitle>{label}</ListRowTitle>
+            </ListRowContent>
+            <ListRowTrailing>{long}</ListRowTrailing>
+          </ListRowBody>
         </ListRow>
       ))}
     </ListGroup>

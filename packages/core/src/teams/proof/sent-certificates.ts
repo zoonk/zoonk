@@ -4,6 +4,7 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import {
   defineOwnChange,
   defineOwnRead,
@@ -14,6 +15,7 @@ import { matching } from "../access/matching";
 import { type OwnDb } from "../access/own-db";
 import { systemDb } from "../access/system-db";
 import { notThere, refuse } from "../access/teams-answer";
+import { PICTURED_TRAINING, readPictures } from "../pictures/read-pictures";
 import { getLastDayReached } from "../required/_utils/today";
 import { getEditionTitles } from "../trainings/get-edition";
 import { lockPeople } from "../work/_utils/lock-people";
@@ -106,6 +108,7 @@ const mineSchema = z.object({
   doneOn: daySchema,
   id: uuidSchema(),
   isWaiting: z.boolean(),
+  picture: lessonIconSchema.nullable().describe("Its course's. Null for one from another school"),
   title: z.string(),
   validUntil: daySchema.nullable(),
 });
@@ -157,20 +160,32 @@ export const seeMyCertificates = defineOwnRead({
       }),
     ]);
 
+    const ours = proofs.flatMap(({ code, trainingId }) => (code && trainingId ? [trainingId] : []));
+
+    const trainings = await systemDb(db, actor.organizationId).query.teamsTrainings.findMany({
+      columns: { id: true, ...PICTURED_TRAINING },
+      where: { id: { in: ours } },
+    });
+
+    const pictureOf = await readPictures(trainings);
+
     const waiting = sent.flatMap(({ id, rows }) => {
       const read = sentSchema.safeParse(rows);
 
-      return read.success ? [{ code: null, id, isWaiting: true, ...pickSaid(read.data.said) }] : [];
+      return read.success
+        ? [{ code: null, id, isWaiting: true, picture: null, ...pickSaid(read.data.said) }]
+        : [];
     });
 
     return {
       certificates: [
         ...waiting,
-        ...proofs.map(({ code, doneOn, id, title, validUntil }) => ({
+        ...proofs.map(({ code, doneOn, id, title, trainingId, validUntil }) => ({
           code,
           doneOn: toIsoDay(doneOn),
           id,
           isWaiting: false,
+          picture: code ? pictureOf(trainings.find((one) => one.id === trainingId)) : null,
           title,
           validUntil: validUntil && toIsoDay(validUntil),
         })),

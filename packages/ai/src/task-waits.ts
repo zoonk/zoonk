@@ -187,6 +187,7 @@ export const TASK_WAITS = {
   "translate-academy": "learner",
   "translate-company-words": "soon",
   "translate-course-outline": "soon",
+  "translate-drawn-lesson": "later",
   "translate-exam-words": "learner",
   "translate-job-posting": "later",
   "understand-brand-need": "learner",

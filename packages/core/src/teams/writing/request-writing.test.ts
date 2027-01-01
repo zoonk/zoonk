@@ -8,7 +8,9 @@ import { makeCourse, readHolds } from "../_test-utils/teams-courses";
 import { makeCompany } from "../_test-utils/teams-world";
 import { systemDb } from "../access/system-db";
 import { type WritingPayer } from "../jobs";
+import { changeBrief } from "../trainings/brief";
 import { addEdition, createTraining } from "../trainings/create-training";
+import { MAX_NAMINGS_A_DAY } from "./course-work";
 import { holdNamedLessons } from "./hold-named-lessons";
 import { findPayer, requestNaming, requestWriting } from "./request-writing";
 
@@ -265,6 +267,33 @@ describe(requestNaming, () => {
     await expect(
       name({ organizationId, training: { ...spanish, trainingId }, userId: user.id }),
     ).resolves.toStrictEqual({ status: "freeUsed" });
+  });
+
+  it("counts every try at the free course, so one that keeps failing stops at the day's limit", async () => {
+    const { organizationId } = await makeCompany();
+    const [user, training] = await Promise.all([userFixture(), makeTraining(organizationId)]);
+    const { courseId, trainingId } = training;
+
+    const failToName = async () => {
+      const answer = await name({ organizationId, training, userId: user.id });
+      await endWork(systemDb(db, organizationId), { courseId, organizationId, trainingId });
+      return answer;
+    };
+
+    await expect(failToName()).resolves.toStrictEqual({ status: "owed" });
+
+    await db.transaction((tx) =>
+      changeBrief(tx, {
+        change: ({ namings: [at = ""] }) => ({
+          namings: Array.from({ length: MAX_NAMINGS_A_DAY - 1 }, () => at),
+        }),
+        organizationId,
+        trainingId,
+      }),
+    );
+
+    await expect(failToName()).resolves.toStrictEqual({ status: "owed" });
+    await expect(failToName()).resolves.toStrictEqual({ status: "namedEnough" });
   });
 
   it("never writes another company's course, and sets nothing aside for it", async () => {

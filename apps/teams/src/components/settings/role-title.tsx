@@ -1,8 +1,8 @@
 "use client";
 
 import { useRoleWords } from "@/lib/role-words";
-import { type RoleRow } from "@zoonk/core/teams/settings/roles";
+import { type GivenRole } from "@zoonk/core/teams/settings/roles";
 
-export function RoleTitle({ role }: { role: RoleRow }) {
+export function RoleTitle({ role }: { role: GivenRole }) {
   return useRoleWords()[role].name;
 }

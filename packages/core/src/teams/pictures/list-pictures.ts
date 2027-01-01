@@ -3,6 +3,7 @@ import "server-only";
 import { type TransactionClient, asc, db } from "@zoonk/db";
 import { z } from "zod";
 import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
+import { toLessonIcon } from "../../library/icons/to-lesson-icon";
 import { defineTeamsRead } from "../access/define-teams-capability";
 
 function findDrawn(client: TransactionClient, names: readonly string[]) {
@@ -36,9 +37,10 @@ export const listPictures = defineTeamsRead({
   run: async () => {
     const icons = await findDrawn(db, [...LIBRARY_PICTURES]);
 
-    return icons.flatMap(({ name, smallUrl, url }) =>
-      smallUrl && url ? [{ name, picture: { smallUrl, url } }] : [],
-    );
+    return icons.flatMap(({ name, ...urls }) => {
+      const picture = toLessonIcon(urls);
+      return picture ? [{ name, picture }] : [];
+    });
   },
   tool: false,
 });

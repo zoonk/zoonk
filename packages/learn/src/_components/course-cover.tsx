@@ -23,6 +23,7 @@ const PICTURE_SIZE = 160;
 
 /** A course's picture on its ground, as large as the box it's given: on its shelf, or beside its own title. */
 export function CourseArt({
+  art,
   children,
   className,
   ground = "neutral",
@@ -32,6 +33,8 @@ export function CourseArt({
   style,
   ...props
 }: React.ComponentProps<"span"> & {
+  /** Any drawing in the sticker's place, as large as the box. */
+  art?: React.ReactNode;
   ground?: Ground;
   /** A line drawing with no color, until it's ready. */
   isDraft?: boolean;
@@ -52,7 +55,8 @@ export function CourseArt({
       style={{ ...tint.style, ...style }}
       {...props}
     >
-      {photo ? (
+      {art}
+      {!art && photo && (
         // oxlint-disable-next-line next/no-img-element -- The packages have no image service; a photo is stored small.
         <img
           alt=""
@@ -60,7 +64,8 @@ export function CourseArt({
           decoding="async"
           src={photo}
         />
-      ) : (
+      )}
+      {!art && !photo && (
         <span className="absolute inset-y-[16%] flex aspect-square rotate-4 items-center justify-center">
           <LessonPicture
             className="text-muted-foreground size-full"
@@ -90,7 +95,10 @@ export function CourseCover({
   open,
   title,
   ...art
-}: Pick<React.ComponentProps<typeof CourseArt>, "ground" | "isDraft" | "photo" | "picture"> & {
+}: Pick<
+  React.ComponentProps<typeof CourseArt>,
+  "art" | "ground" | "isDraft" | "photo" | "picture"
+> & {
   /** Under its name: one thing, or one at each end. */
   children?: React.ReactNode;
   /** In its first corner, such as "Draft" (`CourseChip`). */

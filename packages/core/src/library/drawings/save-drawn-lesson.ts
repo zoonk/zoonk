@@ -5,12 +5,12 @@ import { type IconNeed } from "@zoonk/ai/tasks/icons/icon-need";
 import { loadLessonWritingInputs } from "../lessons/_utils/lesson-writing-inputs";
 import { type LessonCheckPlan } from "../lessons/write-lesson-content";
 import { assembleDrawnLesson, namedPictures, screenPictures } from "./assemble-drawn-lesson";
-import { statesOf } from "./check-drawn-lesson";
 import { findPictures, toPictureNeeds } from "./drawing-pictures";
 import { type MadeDrawing } from "./make-drawing";
 import { type WrittenWords } from "./make-drawn-lesson";
 import { withStage } from "./page/open-stage";
 import { recordDrawing } from "./program/record-drawing";
+import { recordLesson } from "./program/record-lesson";
 import { type LessonToSave, saveLessonScreens } from "./save-lesson-screens";
 import { screenProblems } from "./screen-problems";
 
@@ -35,13 +35,13 @@ export async function saveDrawnLesson({
   ...saved
 }: LessonToSave & {
   crops: DrawingParts | null;
-  drawing: MadeDrawing;
+  drawing: Pick<MadeDrawing, "program" | "provenance">;
   lesson: DrawnLesson;
-  words: WrittenWords;
+  words: Pick<WrittenWords, "provenance">;
 }): Promise<LessonCheckPlan | null> {
   const [state, recorded] = await Promise.all([
     loadLessonWritingInputs(saved),
-    recordDrawing(program, statesOf(lesson)),
+    recordLesson(program, lesson),
   ]);
 
   if (state.status !== "ready") {

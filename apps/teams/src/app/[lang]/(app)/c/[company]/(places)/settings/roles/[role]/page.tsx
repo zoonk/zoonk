@@ -1,27 +1,24 @@
 import { FreshVisit } from "@/components/app/fresh-visit";
+import { ListRowsSkeleton } from "@/components/people/list-rows-skeleton";
 import { RolePeople } from "@/components/settings/role-people";
 import { RoleTitle } from "@/components/settings/role-title";
 import { SettingsPage } from "@/components/settings/settings-page";
-import { getCompanyPath } from "@/lib/company-paths";
+import { ROLES_PATH } from "@/components/settings/settings-places";
 import { getGroups, getRolePeople } from "@/lib/reads";
 import { missing } from "@/lib/ready-or-missing";
-import { type RoleRow } from "@zoonk/core/teams/settings/roles";
+import { GIVEN, type GivenRole } from "@zoonk/core/teams/settings/roles";
 import { PendingTitle } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 
 type Props = PageProps<"/[lang]/c/[company]/settings/roles/[role]">;
 
-type Given = Exclude<RoleRow, "learns">;
-
-const GIVEN: readonly Given[] = ["leads", "writes", "runs", "owns"];
-
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
   return { title: t("Who does what") };
 }
 
-async function readRole(params: Props["params"]): Promise<Given> {
+async function readRole(params: Props["params"]): Promise<GivenRole> {
   const { role } = await params;
   return GIVEN.find((given) => given === role) ?? (await missing());
 }
@@ -35,10 +32,7 @@ export default async function RolePage({ params }: Props) {
 
   return (
     <SettingsPage
-      back={({ address }) => ({
-        href: getCompanyPath(address, "/settings/roles"),
-        label: t("Who does what"),
-      })}
+      inside={{ label: t("Who does what"), path: ROLES_PATH }}
       params={params}
       render={async ({ address, role: mine }) => {
         const role = await readRole(params);
@@ -60,6 +54,7 @@ export default async function RolePage({ params }: Props) {
           </FreshVisit>
         );
       }}
+      pending={<ListRowsSkeleton />}
       pendingTitle={<PendingTitle />}
       title={<Title params={params} />}
     />

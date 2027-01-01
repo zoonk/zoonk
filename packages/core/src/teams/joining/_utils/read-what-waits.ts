@@ -1,8 +1,8 @@
 import "server-only";
 import { type TeamsPerson, type TransactionClient } from "@zoonk/db";
-import { PRACTICE_MINUTES } from "../../../practice/practice-minutes";
+import { type LessonIcon } from "../../../library/icons/lesson-icon-contract";
 import { type SystemDb } from "../../access/system-db";
-import { countMinutes } from "../../lessons/given";
+import { readPictures } from "../../pictures/read-pictures";
 import { getEditions } from "../../trainings/get-edition";
 import { findTaughtInPerson } from "../../work/find-taught-in-person";
 import { findWhatWaits } from "../../work/give-missing";
@@ -11,7 +11,7 @@ export type Waiting = {
   id: string;
   isRequired: boolean;
   kind: "situation" | "training";
-  minutes: number | null;
+  picture: LessonIcon | null;
   title: string;
 };
 
@@ -54,6 +54,7 @@ export async function readWhatWaits(
     ),
   ]);
 
+  const pictureOf = await readPictures([...trainings, ...situations]);
   const editionOf = new Map(idsOf("trainingId").map((id, index) => [id, editions[index]]));
 
   return waiting.flatMap(({ kind, situationId, trainingId }): Waiting[] => {
@@ -61,18 +62,13 @@ export async function readWhatWaits(
     const situation = kind === "situation" && situations.find(({ id }) => id === situationId);
 
     if (training) {
-      const edition = editionOf.get(training.id);
-
-      const minutes =
-        countMinutes(edition?.lessons ?? []) + (training.situationId ? PRACTICE_MINUTES : 0);
-
       return [
         {
           id: training.id,
           isRequired: training.cardId !== null,
           kind: "training",
-          minutes: minutes || null,
-          title: edition?.title ?? training.title,
+          picture: pictureOf(training),
+          title: editionOf.get(training.id)?.title ?? training.title,
         },
       ];
     }
@@ -83,7 +79,7 @@ export async function readWhatWaits(
             id: situation.id,
             isRequired: false,
             kind: "situation",
-            minutes: PRACTICE_MINUTES,
+            picture: pictureOf(situation),
             title: situation.title,
           },
         ]

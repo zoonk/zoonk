@@ -111,6 +111,8 @@ export const drawnLessonSchema = z.object({
   ...lessonStartShape,
   ...examEndShape,
   cases: z.array(drawnCaseSchema).min(2),
+  /** What the words on its drawing say instead, by what the program writes. */
+  drawn: z.record(z.string(), saidSchema).optional(),
   first: z.array(z.object({ state: stateSchema, text: saidSchema, title: saidSchema })).default([]),
   map: z.object({
     names: z
