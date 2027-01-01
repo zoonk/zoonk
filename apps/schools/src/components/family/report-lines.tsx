@@ -1,19 +1,18 @@
 "use client";
 
-import { getSchoolSubject } from "@/lib/school-subject";
-import { SubjectGlyph } from "@zoonk/learn/_components/subject-label";
 import { getTextDirection } from "@zoonk/utils/text-direction";
+import { SubjectPicture } from "../look/picture";
 
 function SubjectName({ name, subjectKey }: { name: string; subjectKey: string }) {
   return (
     <span className="text-muted-foreground flex items-center gap-2 text-sm">
-      <SubjectGlyph subject={getSchoolSubject(subjectKey)} />
+      <SubjectPicture className="size-6 shrink-0" subjectKey={subjectKey} />
       {name}
     </span>
   );
 }
 
-/** What each teacher wrote, over its subject's own mark. */
+/** What each teacher wrote, over its subject's picture. */
 export function ReportLines({
   lines,
 }: {

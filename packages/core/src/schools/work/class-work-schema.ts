@@ -56,6 +56,8 @@ export const assignmentSchema = givenSchema.extend({
   canTakeBack: z.boolean(),
   classId: z.string(),
   className: z.string(),
+  /** What its day can be changed to. Null where it has none or this person can't. */
+  days: z.object({ dueDays: z.array(z.iso.date()), lastDay: z.iso.date() }).nullable(),
   languages: z.array(z.string()),
   mayCheck: z.boolean(),
   /** What a student can be handed in for. */

@@ -1,7 +1,6 @@
 "use client";
 
 import { getGivenPointsPath } from "@/lib/check-paths";
-import { showNearDay } from "@/lib/school-clock";
 import { getCheckPath, getClassWorkPath } from "@/lib/school-paths";
 import { type ClassReading } from "@zoonk/core/schools/reading/see-class-reading";
 import { type NamedAssignment } from "@zoonk/core/schools/work/get-class-work";
@@ -10,7 +9,6 @@ import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { PictureRow } from "@zoonk/learn/_components/picture-row";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
@@ -19,6 +17,7 @@ import { getKindPicture } from "../look/kind-stickers";
 import { ThingHead } from "../look/thing-head";
 import { HardWords, ReadingNote } from "../reading/class-reading";
 import { RoomTally } from "../room/room-tally";
+import { GivenDay } from "./given-day";
 import { GivenMenu } from "./given-menu";
 import { GivenWall } from "./given-wall";
 import { StuckQuestions } from "./stuck-questions";
@@ -38,8 +37,7 @@ export function GivenWork({
   reading: ClassReading | null;
 }) {
   const t = useExtracted();
-  const locale = useAppLocale();
-  const { asked, classId, dueOn, id, kind, mayCheck, picture, students, title, today } = given;
+  const { asked, classId, id, kind, mayCheck, picture, students, title } = given;
   const toCheck = students.filter(({ state }) => state === "toCheck").length;
   const isIn = students.filter(({ state }) => state === "done" || state === "toCheck").length;
 
@@ -71,15 +69,7 @@ export function GivenWork({
       header={
         <ThingHead
           art={<LessonPicture picture={picture ?? getKindPicture(kind)} size={PICTURE} />}
-          line={
-            dueOn &&
-            dueOn >= today &&
-            t({
-              description: "When work is due. {day} is a weekday or a date.",
-              message: "By {day}",
-              values: { day: showNearDay({ day: dueOn, locale, today }) },
-            })
-          }
+          line={<GivenDay given={given} />}
           readout={
             kind !== "quickCheck" && (
               <BigQuantity>

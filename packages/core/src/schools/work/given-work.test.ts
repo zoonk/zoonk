@@ -6,6 +6,7 @@ import {
   skillPrerequisiteFixture,
 } from "@zoonk/testing/fixtures/skills";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
+import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { type z } from "zod";
 import { RECORDING_WORDS, askAboutRecording } from "../_test-utils/ask-about-recording";
@@ -16,6 +17,7 @@ import { addMarkColumn } from "../marks/columns";
 import { saveMarks } from "../marks/save-marks";
 import { listMyWork } from "../student/list-my-work";
 import { readAssignmentContent } from "./assignment-content";
+import { changeDueDay } from "./change-due-day";
 import { checkAnswer, checkWork, seeToCheck } from "./check-work";
 import { listClassLessons } from "./class-place";
 import { getToGive } from "./get-to-give";
@@ -63,6 +65,10 @@ const plants = {
   prompt: "Write what happened to your two plants.",
   title: "A plant in the dark",
 };
+
+/** A day on the made-up school's own clock. */
+const inDays = (days: number) =>
+  addIsoDays({ day: getIsoDay({ now: new Date(), timeZone: "America/Chicago" }), days });
 
 const inOwnSchool = <T>(run: Parameters<typeof workInSchool<T>>[1]) =>
   workInSchool(world.home.schoolId, run);
@@ -127,6 +133,40 @@ describe("work a teacher gives", () => {
     await expect(
       asTeacher(() => changeSchool(takeBackWork, { assignmentId: second.assignmentId })),
     ).resolves.toStrictEqual({ reason: "started", status: "refused" });
+  });
+
+  it("moves to another day, keeps what was handed in, and never to a day that passed", async () => {
+    const { assignmentId } = await ready(give({ ...plants }, { dueOn: inDays(1) }));
+
+    await asAva(() => changeSchool(handIn, { assignmentId, over: [""], text: "It bent." }));
+
+    const move = (dueOn: string | null) =>
+      asTeacher(() => changeSchool(changeDueDay, { assignmentId, dueOn }));
+
+    const see = () => asTeacher(() => ready(askSchool(seeAssignment, { assignmentId })));
+
+    await expect(move(inDays(3))).resolves.toMatchObject({ status: "ready" });
+
+    await expect(see()).resolves.toMatchObject({
+      dueOn: inDays(3),
+      students: [{ state: "toCheck" }],
+    });
+
+    await expect(asAva(() => ready(askSchool(seeHandIn, { assignmentId })))).resolves.toMatchObject(
+      { dueOn: inDays(3) },
+    );
+
+    await expect(move(inDays(-1))).resolves.toStrictEqual({
+      reason: "dayPassed",
+      status: "refused",
+    });
+
+    await expect(move(null)).resolves.toMatchObject({ status: "ready" });
+
+    await expect(see()).resolves.toMatchObject({
+      days: { lastDay: expect.any(String) },
+      dueOn: null,
+    });
   });
 
   it("takes its empty column with it, and stays once it has a grade", async () => {

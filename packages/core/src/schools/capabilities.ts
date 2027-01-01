@@ -102,6 +102,7 @@ import { TEST_CAPABILITIES } from "./tests/test-capabilities";
 import { LEADER_CAPABILITIES } from "./today/leader-capabilities";
 import { TOWN_CAPABILITIES } from "./town/town-capabilities";
 import { TRAINING_CAPABILITIES } from "./training/training-capabilities";
+import { changeDueDay } from "./work/change-due-day";
 import { checkAnswer, checkWork, seeToCheck } from "./work/check-work";
 import { giveWork, takeBackWork } from "./work/give-work";
 import { HAND_IN_CAPABILITIES } from "./work/hand-in-capabilities";
@@ -263,6 +264,7 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   checkWork,
   countAsks,
   finishPractice,
+  changeDueDay,
   giveWork,
   goToStudent,
   letGoAhead,

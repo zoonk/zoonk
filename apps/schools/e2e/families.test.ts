@@ -342,7 +342,7 @@ test("a mother is told her child's year is there, and reads how it ended only on
   const phone = await browser.newContext({ baseURL });
   const linked = await phone.newPage();
   await linked.goto(toLinkPath(quarter));
-  await linked.getByRole("button", { exact: true, name: "Open" }).click();
+  await linked.getByRole("button", { exact: true, name: "See it" }).click();
 
   await expect(linked.getByRole("button", { name: "Send me a code" })).toBeVisible();
 
@@ -352,7 +352,7 @@ test("a mother is told her child's year is there, and reads how it ended only on
   await expect(linked.getByRole("heading", { name: title })).toBeVisible();
   await expect(linked.getByText("Stays in the grade")).toHaveCount(0);
 
-  await linked.getByRole("button", { exact: true, name: "Open" }).click();
+  await linked.getByRole("button", { exact: true, name: "See it" }).click();
 
   await expect(linked.getByRole("button", { name: "Send me a code" })).toBeVisible();
 
@@ -363,7 +363,7 @@ test("a mother is told her child's year is there, and reads how it ended only on
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
   await expect(result).toHaveCount(0);
 
-  await page.getByRole("link", { exact: true, name: "Open" }).click();
+  await page.getByRole("link", { exact: true, name: "See it" }).click();
 
   await expect(page.getByRole("heading", { name: "How Ava is doing" })).toBeVisible();
   await expect(result).toBeVisible();

@@ -1,5 +1,6 @@
 import { type PictureKind, getKindPicture } from "@/components/look/kind-stickers";
 import { type WaitingThing } from "@/components/look/waiting-cards";
+import { type FacePerson } from "@zoonk/learn/_components/person-face";
 import { type SchoolLineKind } from "../waiting-order";
 
 export type LeaderThing = WaitingThing & {
@@ -9,9 +10,11 @@ export type LeaderThing = WaitingThing & {
   /** Somebody needs them, and not only a thing to do. */
   isNeeded: boolean;
   kind: SchoolLineKind;
+  /** Whom it's about, drawn in the picture's place. */
+  person?: FacePerson;
 };
 
-export type Drawn = Omit<LeaderThing, "crest" | "key" | "kind" | "open">;
+export type Drawn = Omit<LeaderThing, "art" | "crest" | "key" | "kind" | "open">;
 
 export function draw({
   isNeeded = false,

@@ -94,6 +94,7 @@ function OptionRows({
       {options.length < MOST_CHOICES && (
         <Button
           className="self-start"
+          edge="start"
           onClick={() => onChange({ options: [...options, ""] })}
           type="button"
           variant="ghost"

@@ -51,6 +51,7 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     changeCalmTime: grading,
     changeClass: setup,
     changeCustody: t("What an adult may do"),
+    changeDueDay: t("Day of some work changed"),
     changeGrading: grading,
     changeHelpers: t("Who students can ask for"),
     changePerson: t("Details"),
