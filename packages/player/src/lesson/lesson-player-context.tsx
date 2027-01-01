@@ -94,6 +94,8 @@ export type LessonPlayerSlots = {
   completionActions?: (props: LessonCompletionSlotProps & { back: ReactNode }) => ReactNode;
   /** More under a saved lesson's end, above its bar. */
   completionDetails?: (props: LessonCompletionSlotProps) => ReactNode;
+  /** Before the header's "…", about the screen in sight. Null on one that asks nothing, such as the lesson's map. */
+  headerAction?: (screen: { stepId: string | null }) => ReactNode;
   reportMenuItem?: (target: LessonReportTarget) => ReactNode;
   /** Lesson 1's See plan, the host's own: it counts the plan seen and plays a mission it finished. */
   seePlan?: (reveal: NonNullable<LibraryLessonCompletion["planReveal"]>) => ReactNode;

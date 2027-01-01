@@ -491,6 +491,24 @@ test("somebody with their own words writes a course by hand, and gives it", asyn
   await expect(page.getByText("The lesson is updated")).toBeVisible();
 
   await page.getByRole("link", { name: "Back to Close the shop" }).click();
+
+  // Somebody who reads it as people get it and sees a mistake changes it there, on the screen it's on.
+  await page.getByRole("link", { name: "Lock up" }).click();
+  await page.getByRole("button", { name: "Got it" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+
+  await expect(page.getByRole("radio", { name: "The back one" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Edit" }).click();
+
+  await expect(page).toHaveURL(/\/draft\/[0-9a-f-]{36}\?screen=[0-9a-f-]{36}$/u);
+
+  // Under the page's bar, with the screen before it scrolled away.
+  await expect
+    .poll(() => question.evaluate((screen) => screen.getBoundingClientRect().top))
+    .toBeLessThan(120);
+
+  await page.getByRole("link", { name: "Back to Close the shop" }).click();
   await page.getByRole("button", { name: "It’s ready" }).click();
 
   const give = page.getByRole("dialog", { name: "Close the shop" });

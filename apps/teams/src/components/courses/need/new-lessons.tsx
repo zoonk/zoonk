@@ -3,7 +3,7 @@
 import { PlanButton } from "@/components/billing/plan-button";
 import { useChange } from "@/components/use-change";
 import { writeAgainAction, writeCourseAction } from "@/lib/actions/training-actions";
-import { type Fit } from "@zoonk/core/teams/library/see-what-fits";
+import { type Fit } from "@zoonk/core/teams/library/fit";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
   PictureCard,

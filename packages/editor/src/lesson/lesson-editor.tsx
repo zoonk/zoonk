@@ -9,7 +9,7 @@ import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { cn } from "@zoonk/ui/lib/utils";
 import { withoutBold } from "@zoonk/utils/bold-parts";
 import { useExtracted } from "next-intl";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { usePublish } from "../changes/use-publish";
 import { DrawnLessonEditor } from "../drawn-lesson/drawn-lesson-editor";
 import { type LessonMissing, findLessonMissing } from "./draft-checks";
@@ -27,6 +27,7 @@ import { LessonHistory } from "./lesson-history";
 import { LessonTopics } from "./lesson-topics";
 import { OtherWays } from "./other-ways";
 import { PracticeQuestions } from "./practice-questions";
+import { useAskedScreen } from "./screen-address";
 import { readScreenBlocks } from "./screen-layout";
 import { ScreenList } from "./screen-list";
 import { toSentLesson } from "./to-sent-lesson";
@@ -76,6 +77,21 @@ function useShowMissing(refusals: number) {
   }, [refusals]);
 
   return lesson;
+}
+
+/** Once, since each publish gives the screens new ids. */
+function useShowAsked(screens: BrandLessonDetail["screens"]) {
+  const asked = useAskedScreen();
+
+  const show = useEffectEvent(() => {
+    const screen = screens.find(({ id }) => id === asked);
+
+    if (screen) {
+      document.querySelector(`#${CSS.escape(screen.key)}`)?.scrollIntoView();
+    }
+  });
+
+  useEffect(() => show(), []);
 }
 
 /** What someone else changed first is told on its line, which may be far from the button. */
@@ -176,6 +192,7 @@ function Editor({
 
   const place = useShowMissing(refusals);
   useShowTheirs(publishing);
+  useShowAsked(lesson.screens);
   const questions = useQuestionParts(written);
   const askFor = useAskFor({ lesson, written });
   const toName = useScreenName();

@@ -7,7 +7,7 @@ import { getLanguagePath, getLibraryCoursePath } from "@/lib/library-paths";
 import { getReadyLawPath } from "@/lib/required-paths";
 import { getCoursePath } from "@/lib/training-paths";
 import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract";
-import { type Fit } from "@zoonk/core/teams/library/see-what-fits";
+import { type Fit } from "@zoonk/core/teams/library/fit";
 import { type Sorted } from "@zoonk/core/teams/trainings/sort-need";
 import { type Ground, getGround } from "@zoonk/learn/_components/ground";
 import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
@@ -22,6 +22,8 @@ import { LessonsSection } from "../lessons-section";
 import { readCarriedFit } from "./carried-fit";
 
 type Shown = {
+  /** Of ours, what it holds. */
+  chapterIds?: readonly string[];
   ground: Ground;
   href: string;
   id: string;
@@ -51,6 +53,7 @@ function useShown({
     switch (fit.kind) {
       case "yours":
         return {
+          chapterIds: fit.chapterIds,
           ground: { company: color },
           href: getCoursePath({ company, trainingId: fit.trainingId }),
           id: fit.trainingId,
@@ -69,6 +72,7 @@ function useShown({
         };
       case "library":
         return {
+          chapterIds: fit.chapterIds,
           ground: "learn",
           href: getLibraryCoursePath({
             chapterId: fit.chapterId,
@@ -84,8 +88,6 @@ function useShown({
         return fit satisfies never;
     }
   };
-
-  const [chapter] = sorted?.chapters ?? [];
 
   const said: (Shown | false)[] = [
     sorted?.way === "language" &&
@@ -111,6 +113,7 @@ function useShown({
       toShown(
         sorted.law.trainingId
           ? {
+              chapterIds: [],
               kind: "yours",
               picture: null,
               title: sorted.law.title,
@@ -118,24 +121,24 @@ function useShown({
             }
           : { cardId: sorted.law.cardId, kind: "law", picture: null, title: sorted.law.title },
       ),
-    sorted?.way === "library" &&
-      chapter !== undefined &&
-      toShown({
-        chapterId: chapter.id,
-        isChapter: false,
-        kind: "library",
-        picture: null,
-        title: chapter.course.title,
-      }),
+    sorted !== null && sorted.library !== null && toShown(sorted.library),
   ];
 
   const found = fits.map((fit) => toShown(fit));
-  const known = new Set(found.map(({ id }) => id));
 
-  return [
-    ...found,
-    ...said.filter((one) => one !== false).filter(({ id }) => !known.has(id)),
-  ].slice(0, 2);
+  // What the sentence was said to be is from before they took it, so one of these may hold all of it by now.
+  const isFound = ({ chapterIds = [], id }: Shown) =>
+    found.some(
+      (one) =>
+        one.id === id ||
+        (chapterIds.length > 0 &&
+          chapterIds.every((chapterId) => one.chapterIds?.includes(chapterId))),
+    );
+
+  return [...found, ...said.filter((one) => one !== false).filter((one) => !isFound(one))].slice(
+    0,
+    2,
+  );
 }
 
 function FitCard({ fit: { ground, href, language, picture, title } }: { fit: Shown }) {

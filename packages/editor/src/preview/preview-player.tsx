@@ -25,12 +25,14 @@ import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
 import { useExtracted } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
+import { EditScreen } from "./edit-screen";
 import { createKeptReader, keepVisit, readKeptVisit } from "./kept-visit";
 
 export type CheckPreviewAnswer = (answer: PreviewAnswer) => Promise<PreviewCheck>;
 
 type PreviewProps = {
   check: CheckPreviewAnswer;
+  editHref?: string;
   exitHref: string;
   /** Where people learn for work, the helper is a plain button and never the buddy. */
   isHelp?: boolean;
@@ -151,6 +153,7 @@ function PreviewVisit(props: PreviewProps & { isKept: boolean }) {
 
   const {
     check,
+    editHref,
     exitHref,
     isKept,
     isVisitor = false,
@@ -176,8 +179,17 @@ function PreviewVisit(props: PreviewProps & { isKept: boolean }) {
     : t("People’s answers get checked. This preview can’t check what someone writes or says.");
 
   const slots = useMemo(
-    () => ({ completionProviders: tellStory, uncheckedReason }),
-    [uncheckedReason],
+    () => ({
+      completionProviders: tellStory,
+      headerAction:
+        editHref === undefined
+          ? undefined
+          : ({ stepId }: { stepId: string | null }) => (
+              <EditScreen href={editHref} stepId={stepId} />
+            ),
+      uncheckedReason,
+    }),
+    [editHref, uncheckedReason],
   );
 
   const routes = {
