@@ -10,6 +10,7 @@ import { LearnLink } from "@zoonk/learn/learn-link";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
+import { PrinterIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { TermSelect } from "./term-select";
 
@@ -45,7 +46,9 @@ export function ReportActions({
     <>
       {showPrint && (
         <LearnLink className={buttonVariants({ size: "bar", variant: "outline" })} href={printHref}>
-          {printLabel}
+          <PrinterIcon aria-hidden="true" data-icon="inline-start" />
+          {/* Beside the term, its words would push out the way back on a phone. */}
+          <span className="max-sm:sr-only">{printLabel}</span>
         </LearnLink>
       )}
       <TermSelect
