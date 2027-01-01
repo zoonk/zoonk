@@ -8,8 +8,6 @@ struct ClassCard: View {
   /// What's next there, or who teaches it.
   var about: String?
   var state = ClassCircle.State.plain
-  /// How many children nobody explained.
-  var needed = 0
   var crest: SchoolCrest?
   /// One small thing more, such as when it's next.
   var line: String?
@@ -23,8 +21,7 @@ struct ClassCard: View {
   }
 
   var body: some View {
-    let circle = ClassCircle(
-      name: name, state: state, needed: needed, crest: crest, isOnCard: true)
+    let circle = ClassCircle(name: name, state: state, crest: crest, isOnCard: true)
 
     Button(action: open) {
       PictureCard(name: Self.isCut(name) ? name : about ?? "", isSmall: sizeClass != .regular) {

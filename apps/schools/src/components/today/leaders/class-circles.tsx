@@ -12,36 +12,14 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
-import { type CircleState, ClassCircle } from "../../look/class-circle";
+import { ClassCircle } from "../../look/class-circle";
+import { getClassDayState } from "../../look/class-day-state";
 import { useHereWords } from "../../look/use-here-words";
 import { useNow } from "../use-now";
-
-type ClassDay = SchoolDay["classes"][number];
 
 /** Past so many, they're smaller, so a school of sixty is still one look. */
 const MANY = 24;
 const SIZE = { few: 60, many: 48 } as const;
-
-/** What a class's circle says, for whoever runs the school. On a day without classes it says nothing. */
-function getCircleState({
-  isToday,
-  now,
-  schoolClass: { came, unexplained, untaken },
-}: {
-  isToday: boolean;
-  now: number;
-  schoolClass: ClassDay;
-}): CircleState {
-  if (!isToday) {
-    return "plain";
-  }
-
-  if (untaken.some(({ lateAt }) => Date.parse(lateAt) <= now)) {
-    return "untaken";
-  }
-
-  return came && unexplained === 0 ? "accounted" : "plain";
-}
 
 /** Every class of the school as its circle: who's accounted for, who isn't, and who took no attendance yet. */
 export function ClassCircles({
@@ -85,7 +63,8 @@ export function ClassCircles({
         data-slot="class-circles"
       >
         {classes.map((one) => {
-          const state = getCircleState({ isToday, now, schoolClass: one });
+          // On a day without classes the circles say nothing.
+          const state = isToday ? getClassDayState({ now, schoolClass: one }) : "plain";
           const slot = one.untaken[0]?.slot;
 
           return (

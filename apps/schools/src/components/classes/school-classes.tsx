@@ -7,7 +7,8 @@ import { PictureCards } from "@zoonk/learn/_components/picture-card";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { ClassCard, isNameCut } from "../look/class-card";
-import { type CircleState, ClassCircle } from "../look/class-circle";
+import { ClassCircle } from "../look/class-circle";
+import { getClassDayState } from "../look/class-day-state";
 import { useNow } from "../today/use-now";
 
 export type GradeOfClasses = {
@@ -18,17 +19,6 @@ export type GradeOfClasses = {
 
 /** As many as somebody finds one in at a glance. With more, the grades narrow them. */
 const EASY_TO_SEE = 20;
-
-type DayOfClass = SchoolDay["classes"][number];
-
-/** Taken with everybody here, taken with somebody away, or late to be taken. */
-function getState({ day, now }: { day: DayOfClass | undefined; now: number }): CircleState {
-  if (day?.untaken.some(({ lateAt }) => Date.parse(lateAt) <= now)) {
-    return "untaken";
-  }
-
-  return day?.came && day.missing.length === 0 ? "accounted" : "plain";
-}
 
 function GradeFilter({
   grades,
@@ -93,7 +83,7 @@ export function SchoolClasses({
                   key={one.id}
                   name={one.name}
                   open={{ href: getClassPath(one.id) }}
-                  state={getState({ day: own, now })}
+                  state={own ? getClassDayState({ now, schoolClass: own }) : "plain"}
                 >
                   {own?.came
                     ? t({
