@@ -48,6 +48,10 @@ function browserHeaders() {
   });
 }
 
+function callbackTo(state: string) {
+  return `${MAIN_URL}/auth/callback?next=%2Fplan&state=${state}`;
+}
+
 function requestCode(email: string, redirectTo = "") {
   const formData = new FormData();
   formData.set("email", email);
@@ -74,19 +78,18 @@ describe(sendVerificationOTPAction, () => {
     vi.mocked(headers).mockResolvedValue(browserHeaders() as Awaited<ReturnType<typeof headers>>);
 
     const email = `web-code-${randomUUID()}@example.test`;
-    const callback = (state: string) => `${MAIN_URL}/auth/callback?next=%2Fplan&state=${state}`;
 
     vi.useFakeTimers({ now: Date.now() - MS_PER_HOUR, toFake: ["Date"] });
-    const old = callback(createLoginState());
+    const old = callbackTo(createLoginState());
     vi.useRealTimers();
 
     const expired = { newLoginUrl: `${MAIN_URL}/login?next=%2Fplan`, status: "idle" };
 
     await expect(requestCode(email, old)).resolves.toStrictEqual(expired);
-    await expect(requestCode(email, callback("a".repeat(64)))).resolves.toStrictEqual(expired);
+    await expect(requestCode(email, callbackTo("a".repeat(64)))).resolves.toStrictEqual(expired);
     expect(sendVerificationOTP).not.toHaveBeenCalled();
 
-    await requestCode(email, callback(createLoginState()));
+    await requestCode(email, callbackTo(createLoginState()));
 
     expect(sendVerificationOTP).toHaveBeenCalledOnce();
     expect(redirect).toHaveBeenCalledOnce();
