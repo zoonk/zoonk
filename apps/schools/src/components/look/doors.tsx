@@ -18,7 +18,10 @@ import { type PictureKind, getKindPicture } from "./kind-stickers";
 const LEAST = 9;
 
 const COLUMNS: CSSPropertiesWithVariables = {
-  ...pictureColumns({ fill: true, least: LEAST }),
+  ...pictureColumns({ least: LEAST }),
+  "--few": pictureColumns({ least: LEAST }).gridTemplateColumns,
+  "--many": pictureColumns({ fill: true, least: LEAST }).gridTemplateColumns,
+  gridTemplateColumns: "var(--columns)",
   "--fill-inset": "0px",
   // The cards of a cover's shelf share its row. On a page that's a column, that would stretch them down it.
   flex: "none",
@@ -26,12 +29,16 @@ const COLUMNS: CSSPropertiesWithVariables = {
 
 /**
  * Two in a row on a phone, where they're shorter so more of them are in sight, and up to seven in one where there's
- * room. They go after a cover's `CoverShelf`, not in it, which would make them rows.
+ * room. Three or fewer keep the size they have in a full row, and more share all of it, as any do under a centered
+ * question. They go after a cover's `CoverShelf`, not in it, which would make them rows.
  */
 export function Doors({ className, style, ...props }: React.ComponentProps<typeof PictureCards>) {
   return (
     <PictureCards
-      className={cn("max-sm:[--cover-room:0.5rem]", className)}
+      className={cn(
+        "[--columns:var(--few)] in-data-[slot=question-page]:[--columns:var(--many)] has-[>:nth-child(4)]:[--columns:var(--many)] max-sm:[--cover-room:0.5rem]",
+        className,
+      )}
       style={{ ...COLUMNS, ...style }}
       {...props}
     />
