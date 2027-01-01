@@ -10630,7 +10630,7 @@ msgstr "Comme d’habitude"
 #: src/plan/study-rows.tsx
 msgctxt "Zh-5A6"
 msgid "On"
-msgstr "Activée"
+msgstr "Activé"
 
 #. [setting] How often mock exams come in the plan: one each week.
 #: src/plan/study-rows.tsx
