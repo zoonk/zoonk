@@ -5,7 +5,7 @@ import { Fragment } from "react";
 import { RichTable } from "../_components/rich-table";
 import { useAppLocale } from "../_utils/locale";
 import { CodeBlock } from "../code/code-block";
-import { CodeSnippet } from "../code/code-listing";
+import { CodeSnippet } from "../code/code-snippet";
 import { type RichInlineSegment, RichInlineSegments } from "../rich-text/rich-inline-segments";
 import { RichTextBlocks } from "../rich-text/rich-text-blocks";
 import { speakSegments } from "../rich-text/rich-text-speech";

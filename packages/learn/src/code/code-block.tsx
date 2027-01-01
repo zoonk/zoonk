@@ -1,7 +1,8 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { type CodeFence, isProgramOutput } from "@zoonk/utils/code-fence";
 import { useExtracted } from "next-intl";
-import { CODE_TEXT, CodeListing, SnippetLine } from "./code-listing";
+import { CODE_TEXT, CodeListing } from "./code-listing";
+import { SnippetLine } from "./code-snippet";
 import { CopyCode } from "./copy-code";
 import { FoldedListing } from "./folded-listing";
 import { highlightCode } from "./highlight-code";

@@ -7,6 +7,7 @@ import { splitAtFigures } from "@zoonk/learn/rich-text/rich-text-parser";
 import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PlayerReadScene } from "../../components/player-read-scene";
+import { LessonOpening } from "../_components/lesson-opening";
 import { LessonStepPicture } from "../_components/lesson-pictures";
 import { MarkedText } from "../_components/marked-text";
 import { getShownSize } from "../_components/product-picture";
@@ -62,8 +63,6 @@ function Line({
         isSaid &&
           "text-[1.625rem] leading-tight tracking-tight text-balance sm:text-4xl sm:leading-tight",
         isBeside && "lg:pointer-fine:text-2xl lg:pointer-fine:leading-snug",
-        // A phone's screenshot is narrower than a computer's column, so its line stands under it.
-        !isSaid && !isBeside && "sm:text-center",
       )}
       marks={marks}
       text={text}
@@ -119,9 +118,16 @@ export function PageExplanation({ step }: { step: Explanation }) {
         fillsPage={[code, step.image, visual].some(Boolean)}
         support={
           <div
-            className={cn("w-full", isByPicture && "lg:pointer-fine:row-start-2")}
+            className={cn(
+              "flex w-full flex-col",
+              isSaid ? "gap-3 sm:gap-4" : "gap-1.5",
+              // A picture is often narrower than the column, and centered in it.
+              step.image && "sm:text-center",
+              isByPicture && "lg:pointer-fine:row-start-2 lg:pointer-fine:text-start",
+            )}
             data-slot="lesson-text"
           >
+            <LessonOpening stepId={step.id} />
             <Line
               isBeside={code !== null || isByPicture}
               isSaid={isSaid}

@@ -8,6 +8,7 @@ import { useExtracted } from "next-intl";
 import { PlayerChoiceScene, PlayerChoiceScenePrompt } from "../../components/player-choice-scene";
 import { PlayerReadScene } from "../../components/player-read-scene";
 import { LessonChoiceOptions } from "../_components/lesson-choice-options";
+import { LessonOpening } from "../_components/lesson-opening";
 import { LessonPictureOptions } from "../_components/lesson-picture-options";
 import {
   LessonStepPicture,
@@ -54,7 +55,9 @@ function HookGuess({
     selectedId,
   };
 
-  const chip = !isPageLesson && (
+  const chip = isPageLesson ? (
+    <LessonOpening stepId={step.id} />
+  ) : (
     <Eyebrow icon={<DicesIcon aria-hidden="true" />}>
       {t({
         description:
