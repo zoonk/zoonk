@@ -27,6 +27,18 @@ const guessStep = contentStep("hook", {
 const onScreen = (words: string) => page.getByRole("main").getByText(words);
 const placeOf = (words: string) => onScreen(words).element().getBoundingClientRect();
 
+/** It slides in, so its place counts once it stands still. */
+async function waitForScreen(words: string) {
+  await expect.element(onScreen(words)).toBeVisible();
+
+  await expect
+    .poll(
+      () =>
+        onScreen(words).element().closest('[data-slot="lesson-screen"]')?.getAnimations().length,
+    )
+    .toBe(0);
+}
+
 const listFrames = () => [...document.querySelectorAll("iframe")].map((frame) => frame.src);
 
 describe("a company's lesson on its own product", () => {
@@ -241,7 +253,7 @@ describe("a company's lesson on its own product", () => {
 
     const pays = "Say who pays. The price is all it needs.";
 
-    await expect.element(onScreen(pays)).toBeVisible();
+    await waitForScreen(pays);
 
     const [long, says, why] = [pays, "You see", "Nobody who paid gets one."].map((words) =>
       placeOf(words),
@@ -253,7 +265,7 @@ describe("a company's lesson on its own product", () => {
 
     await goOn.click();
 
-    await expect.element(onScreen("Run it.")).toBeVisible();
+    await waitForScreen("Run it.");
 
     const short = placeOf("Run it.");
 
