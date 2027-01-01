@@ -3,7 +3,7 @@
 import { type PracticeAnswer } from "@/components/practice/use-practice-action";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getGivePath } from "@/lib/give-paths";
-import { getLanguagePath } from "@/lib/library-paths";
+import { getLanguagePath, getTriedChaptersPath } from "@/lib/library-paths";
 import { getPickedLawPath } from "@/lib/required-paths";
 import { NEW_COURSE_PATH } from "@/lib/training-paths";
 import { getTryRunPath } from "@/lib/try-paths";
@@ -95,6 +95,8 @@ function toPath(brought: Brought): string {
       return `/required/${brought.trainingId}`;
     case "language":
       return getLanguagePath(brought.language);
+    case "library":
+      return getTriedChaptersPath(brought.chapterId);
     case "lawPage":
       return getPickedLawPath(brought.cardId);
     case "need":

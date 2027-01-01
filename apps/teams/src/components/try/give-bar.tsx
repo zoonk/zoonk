@@ -1,4 +1,5 @@
 import { NEW_COMPANY_PATH } from "@/lib/company-paths";
+import { type GivingCompany } from "@/lib/giving-company";
 import { NEED_PARAM } from "@/lib/site-paths";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { LearnLink } from "@zoonk/learn/learn-link";
@@ -12,7 +13,7 @@ export async function GiveBar({
   isSecond = false,
   need,
 }: {
-  company: string | null;
+  company: GivingCompany | null;
   isSecond?: boolean;
   need: string;
 }) {
