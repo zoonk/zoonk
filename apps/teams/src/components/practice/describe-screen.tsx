@@ -105,11 +105,11 @@ export function DescribeScreen({
       <div className="flex flex-col gap-3">
         <Textarea
           autoFocus
-          className="min-h-36"
           id={id}
           maxLength={MAX_CHARACTERS}
           onChange={(event) => setDescription(event.target.value)}
           placeholder={placeholder}
+          rows={5}
           value={description}
         />
         {stop && (

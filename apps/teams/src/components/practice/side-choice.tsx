@@ -32,7 +32,7 @@ function Side({
 }) {
   return (
     <button
-      className="hover:bg-foreground/3 active:bg-foreground/6 focus-visible:ring-ring/50 flex w-40 flex-col items-center gap-3 rounded-xl px-2 py-4 text-sm font-medium outline-none focus-visible:ring-[3px]"
+      className="hover:bg-muted/70 active:bg-muted focus-visible:ring-ring/50 flex w-40 flex-col items-center gap-3 rounded-xl px-2 py-4 text-sm font-medium outline-none focus-visible:ring-[3px]"
       disabled={isBusy}
       onClick={onPick}
       type="button"
@@ -46,7 +46,7 @@ function Side({
 function MyFace({ me }: { me?: FacePerson }) {
   return (
     <PersonFace isNamed person={me ?? { id: "", name: "" }} size={FACE}>
-      {me ? undefined : <UserRoundIcon className="size-2/5" />}
+      {me ? undefined : <UserRoundIcon size={FACE / 2} />}
     </PersonFace>
   );
 }

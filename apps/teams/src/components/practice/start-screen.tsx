@@ -188,7 +188,7 @@ export function StartScreen({
           </div>
         </StageMiddle>
         <div
-          className="bg-background sticky bottom-0 mx-auto flex w-full max-w-md items-start gap-2 pt-2 lg:mb-auto"
+          className="bg-background sticky bottom-0 mx-auto flex w-full max-w-md items-start gap-2 pt-2 lg:my-auto"
           style={STAGE_END}
         >
           {currency ? (

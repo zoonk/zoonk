@@ -88,9 +88,9 @@ function Controls({
       />
       <RoundButton
         aria-label={call.phase === "connecting" && !call.continuing ? t("Cancel") : t("End")}
-        className="bg-destructive hover:bg-destructive/90 text-white"
         icon={<PhoneOffIcon aria-hidden="true" />}
         onClick={onEnd}
+        variant="destructive"
       />
       {onHint && (
         <RoundButton

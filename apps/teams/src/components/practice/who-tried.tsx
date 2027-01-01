@@ -8,7 +8,7 @@ import { useExtracted } from "next-intl";
 import { type z } from "zod";
 
 const big = (words: React.ReactNode) => (
-  <span className="me-1 text-4xl leading-none font-semibold tracking-tight tabular-nums">
+  <span className="text-foreground me-1 text-4xl leading-none font-semibold tracking-tight tabular-nums">
     {words}
   </span>
 );
@@ -30,7 +30,7 @@ export function WhoTried({
 
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="[&>span]:text-foreground text-muted-foreground leading-none">
+      <h2 className="text-muted-foreground leading-none">
         {t.rich({
           description:
             "On a conversation's page: how many of the people it was given to have practiced it. The first number is large.",

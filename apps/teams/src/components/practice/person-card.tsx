@@ -22,7 +22,7 @@ export function PersonCard({
   return (
     <header
       className={cn(
-        "flex flex-col items-center justify-center gap-6 self-start rounded-xl px-7 py-10 text-center",
+        "flex flex-col items-center justify-center gap-6 self-start rounded-xl px-6 py-10 text-center",
         ground.className,
       )}
       style={{ flex: "1 1 19rem", maxWidth: "min(100%, 26rem)" }}
