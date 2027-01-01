@@ -62,10 +62,13 @@ export function TaskHeaderEnd({ option = null }: { option?: React.ReactNode }) {
   return (
     <>
       {(option || signing) && (
-        <TaskHeaderMenu>
-          {option}
-          {signing && <SigningMenuItem />}
-        </TaskHeaderMenu>
+        // It lines up with the page's edge where it's the last one, and here the hand is.
+        <span className="flex [&_.edge]:me-1">
+          <TaskHeaderMenu>
+            {option}
+            {signing && <SigningMenuItem />}
+          </TaskHeaderMenu>
+        </span>
       )}
       <TaskHand />
     </>
