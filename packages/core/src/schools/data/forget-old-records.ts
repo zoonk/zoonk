@@ -2,7 +2,7 @@ import "server-only";
 import { db, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { readSchoolFacts } from "../access/school-facts";
-import { deleteHeldPictures } from "../late/held-changes";
+import { deleteHeldPictures, saysAnyOf } from "../late/held-changes";
 import { findPlace } from "../places/find-place";
 import { type Kept } from "../places/place-file-schema";
 import { type Deleting, deleteBatch } from "./delete-batch";
@@ -46,17 +46,26 @@ async function forgetReceipts(deleting: Deleting): Promise<void> {
       ),
   );
 
-  await deleteBatch(deleting, async ({ db: client }) => {
-    const held = await client.query.schoolReceipts.findMany({
+  await deleteBatch(deleting, async ({ db: client, heldIds }) => {
+    const places = await client.query.enrollments.findMany({
+      columns: { id: true },
+      where: { personId: { in: heldIds } },
+    });
+
+    const placeIds = places.map(({ id }) => id);
+
+    const waiting = await client.query.schoolReceipts.findMany({
       where: { createdAt: { lt: daysAgo(HELD_DAYS) }, outcome: "held" },
     });
 
+    const old = waiting.filter((one) => !saysAnyOf(one, placeIds));
+
     // Files go before the rows that name them, so one that couldn't be deleted is found again.
-    await deleteHeldPictures(client, held);
+    await deleteHeldPictures(client, old);
 
     await client
       .delete(tables.schoolReceipts)
-      .where(matching.schoolReceipts({ id: { in: held.map(({ id }) => id) } }));
+      .where(matching.schoolReceipts({ id: { in: old.map(({ id }) => id) } }));
   });
 }
 

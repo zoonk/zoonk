@@ -128,4 +128,23 @@ describe("attendance a phone sends after its person left", () => {
 
     await expect(see()).resolves.toMatchObject({ data: [] });
   });
+
+  it("stays longer while a court asks for the records of a student in it", async () => {
+    await sendLate("excused");
+    const { personId, schoolId } = world.home;
+
+    await workInSchool(schoolId, ({ db }) =>
+      db
+        .insert(tables.recordHolds)
+        .values({ askedBy: "A court", personId, until: inDays(40), why: "A case" }),
+    );
+
+    await forgetOldRecords({ now: inDays(35), schoolId });
+
+    await expect(see()).resolves.toMatchObject({ data: [{ day: DAY }] });
+
+    await forgetOldRecords({ now: inDays(45), schoolId });
+
+    await expect(see()).resolves.toMatchObject({ data: [] });
+  });
 });
