@@ -2,7 +2,7 @@ import { findLanguage } from "@zoonk/core/library/activities/programs/program-la
 import { SidewaysScroll } from "@zoonk/ui/components/sideways-scroll";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type LineRange } from "@zoonk/utils/code-fence";
-import { Fragment } from "react";
+import { CodeFold } from "./code-fold";
 import { codeIndent, deepestIndent, indentStep, wrapIndent } from "./code-indent";
 import { CodeTokens } from "./code-tokens";
 import { CONTINUATION_MARKS, SnippetContinuationMarks } from "./continuation-marks";
@@ -228,8 +228,8 @@ type CodeListingProps = {
   asides?: ReadonlyMap<number, React.ReactNode>;
   className?: string;
   code: string;
-  /** What stands in place of some lines. */
-  folds?: readonly { from: number; row: React.ReactNode; to: number }[];
+  /** The lines that stay folded until someone opens them. */
+  folds?: readonly LineRange[];
   label: string;
   language: string | null;
   /** The lines that matter, which stand out. */
@@ -271,6 +271,29 @@ export function CodeListing(props: CodeListingProps) {
   const lines = highlightCode(code, language);
   const texts = lines.map((tokens) => codeLineText(tokens));
 
+  const rows = lines.map((tokens, index) => {
+    const number = index + 1;
+    const tone = toneOf?.(number) ?? "plain";
+    const text = texts[index] ?? "";
+    const key = `${index}:${text}`;
+
+    return (
+      <CodeLine
+        aria-current={tone === "current" ? "step" : undefined}
+        aside={asides?.get(number)}
+        indent={codeIndent(text)}
+        key={key}
+        marked={marked.some(({ from, to }) => number >= from && number <= to)}
+        number={numbered ? number : undefined}
+        spoken={speakLine(text, number)}
+        tone={tone}
+        wraps={wraps}
+      >
+        <CodeTokens tokens={tokens} />
+      </CodeLine>
+    );
+  });
+
   return (
     <CodeFrame
       className={className}
@@ -280,31 +303,19 @@ export function CodeListing(props: CodeListingProps) {
       variant={variant}
       wraps={wraps}
     >
-      {lines.map((tokens, index) => {
-        const number = index + 1;
-        const tone = toneOf?.(number) ?? "plain";
-        const text = texts[index] ?? "";
-        const key = `${index}:${text}`;
-        const fold = folds.find(({ from, to }) => number >= from && number <= to);
+      {rows.map((row, index) => {
+        const fold = folds.find(({ from, to }) => index + 1 >= from && index + 1 <= to);
 
-        if (fold) {
-          return number === fold.from && <Fragment key={key}>{fold.row}</Fragment>;
+        if (!fold) {
+          return row;
         }
 
         return (
-          <CodeLine
-            aria-current={tone === "current" ? "step" : undefined}
-            aside={asides?.get(number)}
-            indent={codeIndent(text)}
-            key={key}
-            marked={marked.some(({ from, to }) => number >= from && number <= to)}
-            number={numbered ? number : undefined}
-            spoken={speakLine(text, number)}
-            tone={tone}
-            wraps={wraps}
-          >
-            <CodeTokens tokens={tokens} />
-          </CodeLine>
+          index + 1 === fold.from && (
+            <CodeFold count={fold.to - fold.from + 1} key={fold.from}>
+              {rows.slice(fold.from - 1, fold.to)}
+            </CodeFold>
+          )
         );
       })}
     </CodeFrame>
