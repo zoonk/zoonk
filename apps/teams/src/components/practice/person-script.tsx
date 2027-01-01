@@ -1,35 +1,20 @@
 "use client";
 
 import { getGround } from "@zoonk/learn/_components/ground";
-import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
-import { type StickerName, getSticker } from "@zoonk/learn/stickers/stickers";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { PersonCard, PersonColumns, PersonFacts } from "./person-card";
+import { ScriptHead } from "./script-head";
 import { ScriptSheet } from "./script-sheet";
 import { saveSituationAction } from "./situation-actions";
 import { type ScriptPart, type Situation, useScript } from "./use-script";
 
-const STICKER_SIZE = 32;
 const CARDS = { gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 15rem), 1fr))" };
 const SECRETS = { gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 11rem), 1fr))" };
 
 const PRESSED_CLASS =
   "press focus-visible:ring-ring/50 rounded-xl text-start outline-none focus-visible:ring-[3px]";
-
-function PartHead({ sticker, title }: { sticker: StickerName; title: string }) {
-  return (
-    <span className="flex items-center gap-2.5 text-sm font-semibold">
-      <LessonPicture
-        className="size-8 shrink-0"
-        picture={getSticker(sticker)}
-        size={STICKER_SIZE}
-      />
-      {title}
-    </span>
-  );
-}
 
 /** What people still have there while the change waits for its test. */
 function StillHave({
@@ -84,7 +69,7 @@ function ScriptCard({ onOpen, part, situation }: OfScript & { part: ScriptPart }
       style={style}
       type="button"
     >
-      {part.sticker && <PartHead sticker={part.sticker} title={part.title} />}
+      {part.sticker && <ScriptHead sticker={part.sticker} title={part.title} />}
       <PartWords part={part} situation={situation} />
     </button>
   );
@@ -106,7 +91,7 @@ function SecretCards({
       style={ground?.style}
     >
       <h2>
-        <PartHead sticker="puzzle piece" title={title} />
+        <ScriptHead sticker="puzzle piece" title={title} />
       </h2>
       <div className="grid gap-2" style={SECRETS}>
         {secrets.map((part) => (
