@@ -57,7 +57,7 @@ private struct StudentDay: View {
     let who = sessions.current?.who
     let isTeen = who?.isTeen == true
 
-    DayNow(
+    StudentNow(
       day: day.day, events: day.events, languages: day.languages,
       today: schoolToday(day.today, dependencies), opener: opener, languageChange: languageChange
     ) {

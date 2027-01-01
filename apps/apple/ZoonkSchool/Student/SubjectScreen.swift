@@ -30,7 +30,7 @@ private struct SubjectScreen: View {
           opening: certificate, classSubjectID: page.classSubjectID, courseID: course)
       }
 
-      DayNow(
+      StudentNow(
         day: subject.day, languages: subject.languages,
         today: schoolToday(subject.today, dependencies),
         hasBegun: !subject.work.isEmpty || subject.topics.contains { $0.place != .ahead },

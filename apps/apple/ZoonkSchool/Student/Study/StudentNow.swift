@@ -26,7 +26,7 @@ extension SchoolSchemas.StudentDay {
 }
 
 /// What's now as the cover and what's after it as cards: on their Today, and in one subject.
-struct DayNow<First: View, After: View>: View {
+struct StudentNow<First: View, After: View>: View {
   /// Three cards, and the fourth says how many more there are.
   private static var most: Int { 3 }
 
