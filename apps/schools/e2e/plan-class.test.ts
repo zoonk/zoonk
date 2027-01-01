@@ -301,7 +301,8 @@ test("a note about a class stays while it's written, though the class ends, and 
   });
 
   await page.clock.install({ time: toInstant({ day, time: "09:45", timeZone }) });
-  await page.goto(`/classes/${classId}/attendance`);
+  await page.goto(`/classes/${classId}`);
+  await page.getByRole("link", { name: "Take attendance" }).click();
   await page.getByRole("button", { name: "Done" }).click();
 
   await expect(page.getByRole("link", { name: "3 of 3 here" })).toBeVisible();

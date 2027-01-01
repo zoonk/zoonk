@@ -31,9 +31,7 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 # Schools (schools.zoonk.com)
 
-Its public pages are static; the rest is signed in.
-
-- **How a page looks and what goes on it** is in [Zoonk for Schools](../../.agents/skills/zoonk-design/references/schools.md). Read it before you draw or change a page, web or phone.
+- **How a page looks and what goes on it** is in [Zoonk for Schools](../../.agents/skills/zoonk-design/references/schools.md).
 - **Public pages are `[lang]/(site)`,** drawn with the public site's kit ([public site](../../.agents/skills/zoonk-design/references/public-site.md)) and `public-site.css`. Only `/codes` and the forms (`SiteForm`) ask our server anything. A new one joins `src/lib/alternates.ts` and `src/lib/markdown-site.ts`.
 - **Pages with the sidebar are `[lang]/(app)`.** Its one layout draws the frame and never remounts. A page the sidebar lists draws `SchoolRootPage` and joins `useSchoolPlaces`; one opened from it draws `PlaceChildPage` from `@zoonk/learn/shell/place-page`.
 - **A full-screen task sits beside `(app)`,** with a layout that imports `utilities.css` and wraps `AppMessages` and `SchoolProviders`.
@@ -65,5 +63,6 @@ Its public pages are static; the rest is signed in.
 - **A child's token never reaches page scripts.** It's an `HttpOnly` cookie on this host, read by core.
 - **A family's link is `/m#…`** and shows that one message, in the language of whoever it was sent to, which may be one the app doesn't speak: its words come from core (`ours`), with their own `lang` and `dir`. A page title, a preview and an address never say a child's name. Anything else asks for the code first.
 - **Everything a family reads can be heard** (`ReadAloudButton`, in the phone's own voice). `/children/<id>` is their page about one child, and `/people/<id>` the school's.
+- **The clock never takes away what somebody is writing:** `useOwnDay` holds that class (`onAdding`).
 - **A time is the school's,** wherever its reader is: `showSchoolMoment`. So is the day a form sends: `useTodayInZone(school.timeZone)`, as `useIsoToday` is UTC here.
 - **Tests:** `pnpm e2e:schools`. They sign in to the database as production does, never as a superuser. `makeSchool` writes one invented school for a test, and `writeFamilyMessage` a message with the link each adult got.

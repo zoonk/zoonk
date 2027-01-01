@@ -33,7 +33,14 @@ export async function nameNextDay({
 }
 
 /** What a parent comes to do about one child, each a press away. */
-export async function ChildDoors({ child }: { child: FamilyChild }) {
+export async function ChildDoors({
+  child,
+  isOnToday = false,
+}: {
+  child: FamilyChild;
+  /** A family's Today has its own button to say they're away. */
+  isOnToday?: boolean;
+}) {
   const [t, nextDay] = await Promise.all([getExtracted(), nameNextDay(child)]);
   const { coming, id, name, nextClassDay, saidAway, today } = child;
   const path = getChildPath(id);
@@ -42,7 +49,7 @@ export async function ChildDoors({ child }: { child: FamilyChild }) {
     <>
       {saidAway.length > 0 && <SaidAway days={saidAway} personId={id} today={today.day} />}
       <Doors>
-        {nextClassDay && (
+        {nextClassDay && !isOnToday && (
           <Door
             kind="sick"
             open={{ href: getAwayPath(id) }}

@@ -166,11 +166,19 @@ export async function TownDay(town: TownRead) {
   );
 }
 
-/** Beside the title, once the town has schools to look at. */
-export async function AddSchoolsLink() {
+/** Once the town has schools to look at: beside the title, or an icon in a phone's bar where the page has no title. */
+export async function AddSchoolsLink({ at = "title" }: { at?: "bar" | "title" }) {
   const t = await getExtracted();
 
-  return (
+  return at === "bar" ? (
+    <LearnLink
+      aria-label={t("Add schools")}
+      className={buttonVariants({ size: "icon-bar", variant: "ghost" })}
+      href={ADD_SCHOOLS_PATH}
+    >
+      <PlusIcon aria-hidden="true" className="size-5" />
+    </LearnLink>
+  ) : (
     <LearnLink
       className={buttonVariants({ size: "lg", variant: "outline" })}
       href={ADD_SCHOOLS_PATH}

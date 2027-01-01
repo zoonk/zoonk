@@ -21,6 +21,17 @@ function settle<Result>(request: IDBRequest<Result>): Promise<Result> {
   });
 }
 
+/** What's written is on the device only then: a page that closes before takes back even a write that said yes. */
+function commit({ transaction }: IDBObjectStore): Promise<void> {
+  return new Promise((resolve, reject) => {
+    transaction.addEventListener("complete", () => resolve());
+
+    transaction.addEventListener("abort", () =>
+      reject(transaction.error ?? new Error("No storage")),
+    );
+  });
+}
+
 let opening: Promise<IDBDatabase> | null = null;
 
 function openDatabase(): Promise<IDBDatabase> {
@@ -102,7 +113,8 @@ export async function keep({
 
   const store = await openStore(KEPT, "readwrite");
   const until = Date.now() + KEEP_MS;
-  await settle(store.put({ data, isUnsent, iv, until } satisfies Sealed, name));
+  store.put({ data, isUnsent, iv, until } satisfies Sealed, name);
+  await commit(store);
 }
 
 export async function forget(name: string): Promise<void> {

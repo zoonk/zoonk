@@ -42,6 +42,11 @@ export function keepUnsent({
   writing = writing.then(write);
 }
 
+/** Once all that was said so far is on this device. */
+export function whenKept(): Promise<unknown> {
+  return writing;
+}
+
 /** What an earlier page of the same test left on this device. */
 export async function readUnsent(workId: string): Promise<[string, UnsentAnswer][]> {
   const { data, error } = await safeAsync(() => readKept(`${PREFIX}${workId}`));
