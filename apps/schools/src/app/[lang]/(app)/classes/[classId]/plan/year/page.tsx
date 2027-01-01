@@ -4,7 +4,6 @@ import { isSameTrack, pickTrack, planSubject } from "@/components/class-plan/pic
 import { ReadPage } from "@/components/library/page-skeleton";
 import { getClassYearPath } from "@/lib/library-paths";
 import { readClassPlan } from "@/lib/read-class-plan";
-import { readId, readPlanPlace } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getClassPlanPath } from "@/lib/school-paths";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
@@ -21,13 +20,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Everything a subject's curriculum asks of a class this year, and what it had already. */
 async function Year(props: Props) {
-  const [t, { classId, planned, query, seen }] = await Promise.all([
+  const [t, { classId, gradeKey, planned, seen, subjectId }] = await Promise.all([
     getExtracted(),
     readClassPlan(props),
   ]);
-
-  const { gradeKey = null } = readPlanPlace(query);
-  const subjectId = readId(query.subject);
 
   if (seen.status === "signedOut") {
     return <SignInGate next={getClassYearPath(classId, { gradeKey, subjectId })} />;

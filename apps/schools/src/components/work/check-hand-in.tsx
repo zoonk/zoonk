@@ -1,13 +1,12 @@
 "use client";
 
-import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { TaskActions } from "@zoonk/learn/_components/task-layout";
 import { Button } from "@zoonk/ui/components/button";
 import { useNumberKeys } from "@zoonk/ui/hooks/use-keyboard";
 import { PencilIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { CheckFrame, type CheckProps, WordsBack } from "./check-frame";
+import { CheckEnd, CheckFrame, type CheckProps, WordsBack } from "./check-frame";
 import { type CheckItem } from "./use-check-queue";
 import { WorkFiles, WorkTiles } from "./work-files";
 
@@ -34,12 +33,9 @@ export function CheckHandIn({ prompt, ...shown }: CheckProps & { prompt: string 
       {...shown}
       footer={
         <TaskActions>
-          <Button onClick={() => queue.say(true)} size="xl" variant="outline">
-            {t("Another try")}
-          </Button>
-          <EnterButton onClick={() => queue.say(false)}>
+          <CheckEnd queue={queue}>
             {t({ description: "[button] A student's work is done.", message: "It’s done" })}
-          </EnterButton>
+          </CheckEnd>
         </TaskActions>
       }
       side={<WordsBack item={item} queue={queue} />}
