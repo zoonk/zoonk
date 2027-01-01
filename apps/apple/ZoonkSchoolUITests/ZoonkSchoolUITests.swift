@@ -270,7 +270,7 @@ struct ZoonkSchoolUITests {
     try press("Done")
 
     app.tabBars.buttons["Today"].tap()
-    try pick("Did 6A have class?")
+    try #require(app.staticTexts["Did 6A have class?"].firstMatch.waitForExistence(timeout: 10))
     try press("Note or photo")
     try #require(note.waitForExistence(timeout: 10))
     #expect(note.value as? String == "Bring the jars.")

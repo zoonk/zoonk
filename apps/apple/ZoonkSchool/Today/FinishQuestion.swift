@@ -119,6 +119,11 @@ final class FinishQuestions {
     return one
   }
 
+  /// A note or a photo not sent yet stays in front of them, also once the class it's about is over.
+  func unsent(in meetings: [TeacherMeeting]) -> TeacherMeeting? {
+    meetings.first { all[$0.key]?.hasMore == true }
+  }
+
   func leave() {
     for one in all.values { one.change.leave() }
   }

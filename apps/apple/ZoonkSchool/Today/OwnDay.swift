@@ -79,7 +79,11 @@ struct OwnDay {
         classID: $0.content.input.classID, day: $0.content.input.day, slot: $0.content.input.slot)
     }
 
-    if let owed = day.untaken.first,
+    if let adding = dependencies.today.questions.unsent(in: today.meetings),
+      adding.times.step(at: now) == .finish
+    {
+      cover = .meeting(adding, isOwed: false)
+    } else if let owed = day.untaken.first,
       day.current.first.map({ !$0.times.hasBegun(at: now) }) ?? true
     {
       cover = .meeting(owed, isOwed: true)
@@ -243,7 +247,7 @@ extension OwnDay {
     }
 
     return tests(open).filter { $0.id != shownTest?.assignmentId }
-      + beside(shown, open) + owed(shown, open) + unsaid(open) + content(open)
+      + beside(shown, open) + owed(shown, open) + unsaid(shown, open) + content(open)
   }
 
   private func tests(_ open: Opening) -> [WaitingThing] {
@@ -290,8 +294,8 @@ extension OwnDay {
     }
   }
 
-  private func unsaid(_ open: Opening) -> [WaitingThing] {
-    day.unsaid.map { meeting in
+  private func unsaid(_ shown: TeacherMeeting?, _ open: Opening) -> [WaitingThing] {
+    day.unsaid.filter { $0 != shown }.map { meeting in
       WaitingThing(
         id: "\(meeting.key):finish", art: picture(of: meeting), title: Self.didYouFinish,
         line: meeting.className, crest: crest(at: meeting.schoolId)
