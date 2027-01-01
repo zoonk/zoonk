@@ -58,7 +58,7 @@ struct ZoonkSchoolUITests {
     defer { app.terminate() }
     try #require(app.buttons["I’m a student"].waitForExistence(timeout: 30))
     look("enter-1-email")
-    app.buttons["I’m a student"].tap()
+    try press("I’m a student")
 
     let code = app.textFields["Your class’s code"]
     try #require(code.waitForExistence(timeout: 10))
@@ -316,10 +316,13 @@ struct ZoonkSchoolUITests {
     try start(as: "teacher", with: [who] + answers(of: "family").dropFirst())
     defer { app.terminate() }
     // Their own children come under their day, and under what their school asks.
-    try #require(app.staticTexts["About Ava"].firstMatch.waitForExistence(timeout: 30))
-    let child = app.staticTexts["Ava"]
-    for _ in 0..<3 where !child.exists { app.swipeUp() }
-    #expect(child.exists)
+    let asks = app.staticTexts["Grace Lin, Ava’s teacher"].firstMatch
+    let child = app.staticTexts["Ava"].firstMatch
+    try #require(app.tabBars.buttons["Messages"].waitForExistence(timeout: 30))
+    for line in [asks, child] {
+      for _ in 0..<5 where !line.waitForExistence(timeout: 2) { app.swipeUp() }
+      #expect(line.exists)
+    }
 
     // The school's name leaves the bar to the page's title until the top is back.
     let school = app.buttons["Riverbend School"].firstMatch

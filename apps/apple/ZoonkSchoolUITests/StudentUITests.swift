@@ -43,6 +43,7 @@ struct StudentUITests {
     defer { app.terminate() }
     try press("4 more", within: 30)
     try press("Your street to scale")
+    try press("Write")
     let field = app.textViews["Your answer"].firstMatch
     try #require(field.waitForExistence(timeout: 10))
     field.tap()
