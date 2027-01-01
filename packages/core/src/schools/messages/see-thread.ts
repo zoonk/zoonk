@@ -9,7 +9,7 @@ import { getFirstName, getFullName, getInitials } from "../day/shown-name";
 import { getClassNameNow, withClassesNow } from "../people/class-now";
 import { answerChoiceSchema } from "./answer-choice";
 import { composeMessage } from "./compose-message";
-import { getSides, listTalkIds } from "./conversation";
+import { getSides, listTalkIds, listTheirs } from "./conversation";
 import { answerSchema, deliveryStates, toAnswer } from "./family-answer";
 import { isStillHere, listHeard, mayOpenSickNotes } from "./may-answer";
 import { readAnswer, readAsks, readTranslations, showsMarks } from "./message-asks";
@@ -49,8 +49,9 @@ const include = {
 const MOST_SAID = 200;
 
 /**
- * The message that was opened, and all that the two it's between said about the same children. To the staff that's for
- * as long as the child is theirs: a letter to many stays its sender's after it, with what it got and nothing else.
+ * The message that was opened, and all that the two it's between said about the same children. Whoever opened it was
+ * asked about that message alone. So the staff get what's about a child they still have, and a letter to many stays its
+ * sender's after that, with what they picked and nothing they wrote.
  */
 async function readConversation({
   db,
@@ -69,14 +70,9 @@ async function readConversation({
     await db.query.messageDeliveries.findFirst({ ...include, where: { id: deliveryId } }),
   );
 
-  const { childIds, message, talkId } = opened;
   const { adultId } = getSides(opened);
-
-  // One about a child was asked about already. A family is asked about each message.
-  const isTheirs =
-    adultId === readerId ||
-    message.aboutId !== null ||
-    (await reach.schoolPeople.findFirst({ where: { id: { in: [...childIds] } } })) !== undefined;
+  // A family is asked about each message, by `keepTheirs`.
+  const theirs = adultId === readerId ? null : await listTheirs({ db, opened, reach });
 
   const rows = await db.query.messageDeliveries.findMany({
     ...include,
@@ -93,10 +89,12 @@ async function readConversation({
               { senderId: readerId },
             ],
           },
-          ...(isTheirs ? [] : [{ aboutId: { isNull: true as const } }]),
+          ...(theirs
+            ? [{ OR: [{ aboutId: { isNull: true as const } }, { aboutId: { in: theirs } }] }]
+            : []),
         ],
       },
-      talkId: { in: isTheirs ? await listTalkIds({ db, opened, readerId }) : [talkId] },
+      talkId: { in: await listTalkIds({ db, opened, readerId }) },
     },
   });
 

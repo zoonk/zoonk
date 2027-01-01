@@ -1,6 +1,7 @@
 import "server-only";
 import { type Filter, type MessageDelivery, type SchoolMessage } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
+import { type SchoolReach } from "../access/reach";
 
 type Copy = Pick<MessageDelivery, "childIds" | "personId" | "schoolId"> & {
   message: Pick<SchoolMessage, "fromFamily" | "senderId">;
@@ -64,10 +65,30 @@ async function beganBetween({
   return { AND: [began, saidBetween(getSides(first ?? opened))] };
 }
 
-/**
- * The talks of the conversation a message is in, by the same rule as `toConversationKey`. Only for a reader who may
- * still hear about its children: whoever opened one message was asked about that one.
- */
+/** Which of a message's children its reader at the school still has. A record joined to another goes by that one. */
+export async function listTheirs({
+  db,
+  opened: { childIds, message },
+  reach,
+}: {
+  db: SchoolsDb;
+  opened: { childIds: string[]; message: Pick<SchoolMessage, "aboutId"> };
+  reach: SchoolReach;
+}): Promise<string[]> {
+  const children = await db.query.schoolPeople.findMany({
+    columns: { id: true, mergedIntoId: true },
+    where: { id: { in: [...childIds, ...(message.aboutId ? [message.aboutId] : [])] } },
+  });
+
+  const theirs = await reach.schoolPeople.findMany({
+    columns: { id: true },
+    where: { id: { in: children.map(({ id, mergedIntoId }) => mergedIntoId ?? id) } },
+  });
+
+  return theirs.map(({ id }) => id);
+}
+
+/** The talks of the conversation a message is in, by the same rule as `toConversationKey`. */
 export async function listTalkIds({
   db,
   opened,

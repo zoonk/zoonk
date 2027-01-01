@@ -18,6 +18,7 @@ import { ReadFor } from "../writing/read-for";
 import { TextsFirst } from "../writing/text-first";
 import { TextReply } from "../writing/text-reply";
 import { usePhotoText } from "../writing/use-photo-text";
+import { isAllInName } from "./name-own-work";
 import { SendingFiles } from "./sending-files";
 import { TeacherWords } from "./teacher-words";
 import { useDraft } from "./use-draft";
@@ -29,8 +30,12 @@ import { WorkFiles, WorkTiles } from "./work-files";
 const MAX_TEXT = 20_000;
 
 /** What the teacher asked for, quiet once it's in. */
-function Asked({ isOpen, prompt }: { isOpen: boolean; prompt: string }) {
+function Asked({ isOpen, prompt, title }: { isOpen: boolean; prompt: string; title: string }) {
   const isHeard = isYoung(useOwnStudent()?.age ?? null);
+
+  if (!isHeard && isAllInName({ name: title, prompt })) {
+    return null;
+  }
 
   return (
     <div className="max-w-column flex items-start gap-4">
@@ -235,7 +240,7 @@ export function HandIn({ assignmentId, task: opened }: { assignmentId: string; t
   const [task, setTask] = useState(opened);
   // What the teacher wrote is read first, and another go is a press of its own.
   const [isReading, setIsReading] = useState(opened.reply?.again === true);
-  const { prompt, reply, state, texts } = task;
+  const { prompt, reply, state, texts, title } = task;
   const mayChange = state === "open" && task.isYearOpen;
   const isOpen = mayChange && !isReading;
   // Read point by point, the question is over what they wrote, after what their teacher said of it.
@@ -258,7 +263,7 @@ export function HandIn({ assignmentId, task: opened }: { assignmentId: string; t
       {reply && state !== "handedIn" && (
         <Reply prompt={isAskedInReply ? prompt : undefined} reply={reply} />
       )}
-      {prompt && !isAskedInReply && <Asked isOpen={isOpen} prompt={prompt} />}
+      {prompt && !isAskedInReply && <Asked isOpen={isOpen} prompt={prompt} title={title} />}
       <TextsFirst isOpen={isOpen && opened.text === ""} texts={texts} />
       {isOpen ? (
         <Answering

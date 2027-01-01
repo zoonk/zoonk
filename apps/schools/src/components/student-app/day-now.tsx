@@ -9,7 +9,7 @@ import { useExtracted } from "next-intl";
 import { getKindPicture } from "../look/kind-stickers";
 import { SchoolCover } from "../look/school-cover";
 import { TEAM_BUDDIES, TeamBuddy } from "../room/race-track";
-import { DayCards, type SchoolEvent, useDueDay } from "./day-cards";
+import { DayCards, type SchoolEvent, useDayLines } from "./day-cards";
 import { getItemPicture } from "./item-picture";
 import { StartCatchUp, StartItem } from "./start-item";
 
@@ -98,7 +98,7 @@ export function DayNow({
   const { catchUp, due, next, replies, speaking, tests, top } = day;
   const t = useExtracted();
   const locale = useAppLocale();
-  const dueDay = useDueDay();
+  const lines = useDayLines(today);
   const now = top ?? (language ? null : (next[0] ?? null));
   const isDone = hasBegun && !now && !language && !catchUp;
   const hasCards = [due, events, replies, speaking, tests].some((things) => things.length > 0);
@@ -121,7 +121,7 @@ export function DayNow({
             actions={<StartItem item={now} size="lg" />}
             line={[
               !isSubject && readName({ language: locale, languages, name: now.subject.name }),
-              dueDay({ item: now, today }),
+              lines.due(now),
             ]
               .filter(Boolean)
               .join(" · ")}

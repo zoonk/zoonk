@@ -245,6 +245,36 @@ describe("a talk that a message to a whole class opened", { timeout: 60_000 }, (
     });
   });
 
+  it("keeps what's about one of two children closed once that one isn't theirs", async () => {
+    await ask();
+    await reply("rosa", "yes", "Both will come.");
+
+    const [letter] = await listCopies(ROSA);
+
+    const words = async () => {
+      const { messages } = await see("ida", letter?.id ?? "");
+      return messages.map((said) => said.words);
+    };
+
+    await expect(words()).resolves.toStrictEqual([
+      "Can your child come on the trip?",
+      "Both will come.",
+    ]);
+
+    const answer = await school.within((db) =>
+      db.query.schoolMessages.findFirst({ where: { senderId: school.personId(ROSA) } }),
+    );
+
+    await school.within((db) =>
+      db
+        .update(tables.enrollments)
+        .set({ endsOn: new Date("2026-08-01"), startsOn: new Date("2026-07-01") })
+        .where(eq(tables.enrollments.personId, answer?.aboutId ?? "")),
+    );
+
+    await expect(words()).resolves.toStrictEqual(["Can your child come on the trip?"]);
+  });
+
   it("has every page a family sends of a paper, one photo after the other, and when the first came", async () => {
     await ask("file");
     const [copy] = await listCopies(ROSA);
