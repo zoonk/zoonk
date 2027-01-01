@@ -63,8 +63,9 @@ final class EveryScreenTests: XCTestCase {
       learnerSummaryAPI: OneGoalSummary(kind: screen.goal))
     await dependencies.learnerSummaryStore.summary.load()
     let router = AppRouter()
-    // Learn is under everything else otherwise, and each screen would count its work too.
-    router.selectedTab = screen.isSignedIn ? .search : .learn
+    // Learn is under everything else otherwise, and each screen would count its work too. A search
+    // opened over Search would find its rows there.
+    router.selectedTab = screen.isSignedIn && screen.name != "search" ? .search : .learn
     var failures: [String] = []
     let window = try show(
       AppTabView()
@@ -104,7 +105,8 @@ private struct Screen: CustomStringConvertible {
   let name: String
   let detail: String
   let goal: LearnerGoal.Kind
-  /// What the screen says once it's there, when no text of an answer is on it.
+  /// What the screen says once it's there, when no text of an answer is on it. Pick it near the top:
+  /// a list never builds a row that starts below the screen.
   let says: String?
   let isSignedIn: Bool
   let open: @MainActor (AppRouter) -> Void
@@ -165,7 +167,7 @@ private struct Screen: CustomStringConvertible {
       [Screen(tab: .learn, goal), Screen(tab: .practice, goal, says: "Mistakes notebook, 1")]
     }
     + [
-      Screen(tab: .buddy), Screen(tab: .search, says: "Send feedback"),
+      Screen(tab: .buddy), Screen(tab: .search, says: "Ask Zu…"),
       Screen(tab: .learn, says: "Log in", isSignedIn: false),
     ]
 
@@ -205,7 +207,7 @@ private struct Screen: CustomStringConvertible {
     Screen(route: .job(slug: "j", brandSlug: "b")),
     Screen(route: .catalog),
     Screen(route: .course(courseId: "c", title: "Course")),
-    Screen(route: .search, says: "Explore courses"),
+    Screen(route: .search, says: "Ask Zu…"),
     Screen(route: .session),
     Screen(route: .collection),
     Screen(route: .questionBlock(sessionId: "s", blockId: "b"), says: "The Trickster"),
@@ -240,11 +242,11 @@ private struct Screen: CustomStringConvertible {
   ]
 
   static let sheets = [
-    Screen(sheet: .account(), says: "Log out"),
+    Screen(sheet: .account(), says: "Your page"),
     Screen(sheet: .account(.aboutYou), "about you"),
     Screen(sheet: .account(.certificates), "certificates"),
     Screen(sheet: .account(.preferences), "preferences"),
-    Screen(sheet: .account(.profile), "profile", says: "Username"),
+    Screen(sheet: .account(.profile), "profile", says: "Name on your certificates"),
     Screen(sheet: .account(.reminders), "reminders"),
     Screen(sheet: .chooseFocus(goalId: goalID), says: "Where to focus"),
     Screen(sheet: .feedback(screen: "s"), says: "Send message"),
@@ -257,7 +259,7 @@ private struct Screen: CustomStringConvertible {
     Screen(sheet: .makeRoomForPlan("Plan"), says: "Make room for Plan"),
     Screen(sheet: .mindMapMaker, says: "Make my map"),
     Screen(sheet: .readyLessons(.entry)),
-    Screen(sheet: .search, says: "Send feedback"),
+    Screen(sheet: .search, says: "Ask Zu…"),
     Screen(sheet: .signIn, says: "Log in", isSignedIn: false),
     Screen(sheet: .signInAfterLesson, says: "Log in", isSignedIn: false),
     Screen(sheet: .subscription, says: "Every goal"),
