@@ -262,6 +262,6 @@ export function OwnMessage({ message }: { message: SeenMessage }) {
   const { opened, read } = useMessage({ deliveryId }, message);
 
   return opened.status === "ready" ? (
-    <MessageView address={{ deliveryId }} message={opened.message} onAnswered={read} />
+    <MessageView address={{ deliveryId }} isUnderName message={opened.message} onAnswered={read} />
   ) : null;
 }

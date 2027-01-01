@@ -193,11 +193,14 @@ function WaysToAnswer({
  */
 export function MessageView({
   address,
+  isUnderName = false,
   message,
   onAnswered,
   onOpen,
 }: {
   address: MessageAddress;
+  /** The page is already headed by whoever sent it. */
+  isUnderName?: boolean;
   message: SeenMessage;
   onAnswered: () => Promise<unknown>;
   /** Goes past the one message, for whoever came by its link. */
@@ -243,7 +246,7 @@ export function MessageView({
   return (
     <div className="flex flex-col gap-6">
       <QuestionPanel
-        asker={message.sender ?? message.school.name}
+        asker={isUnderName ? undefined : (message.sender ?? message.school.name)}
         fetchRecording={() => fetchVoice({ ...address, deliveryId: message.id })}
         from={
           message.sender && message.senderId ? { id: message.senderId, name: message.sender } : null
