@@ -10,6 +10,7 @@ import { mustBeId } from "@/lib/must-be-id";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getStudentPath } from "@/lib/school-paths";
 import { getComeBacks } from "@zoonk/core/schools/attention/get-talks";
+import { getQuestions } from "@zoonk/core/schools/families/get-family";
 import { getOwnMessage, getTalks, getThread } from "@zoonk/core/schools/messages/get-messages";
 import { type MySchool, getMyAreas, getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { PersonFace } from "@zoonk/learn/_components/person-face";
@@ -30,12 +31,16 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** The other talks, beside this one where there's room for both. */
-async function OtherTalks({ currentId }: { currentId: string }) {
+async function OtherTalks({ openIds }: { openIds: readonly string[] }) {
   const [talks, mine] = await Promise.all([getTalks(), getMySchools()]);
 
   return talks.status === "ready" && talks.data.length > 1 ? (
     <aside className="hidden w-80 shrink-0 border-e pe-6 xl:block">
-      <TalkList currentId={currentId} schools={mine?.schools ?? []} talks={talks.data} />
+      <TalkList
+        currentId={talks.data.find(({ id }) => openIds.includes(id))?.id}
+        schools={mine?.schools ?? []}
+        talks={talks.data}
+      />
     </aside>
   ) : null;
 }
@@ -173,8 +178,17 @@ async function OpenTalk({ params }: Pick<Props, "params">) {
     readyOrMissing(answer);
 
   const school = mine?.schools.find(({ id }) => id === schoolId);
-  const asked = messages.find(({ isMine, kind }) => !isMine && ASKS.has(kind));
-  const question = asked && (await getOwnMessage({ deliveryId: asked.deliveryId }));
+
+  // One at a time: the one that was opened. Any other waits in its place, with its own way here.
+  const asked = messages.find(
+    (said) => said.deliveryId === deliveryId && !said.isMine && ASKS.has(said.kind),
+  );
+
+  const [question, questions] = await Promise.all([
+    asked && getOwnMessage({ deliveryId }),
+    isFamily ? getQuestions() : null,
+  ]);
+
   const message = question?.status === "ready" ? question.data : null;
   const hasOwnField = asked !== undefined && !ONLY_READ.has(asked.kind);
 
@@ -193,7 +207,7 @@ async function OpenTalk({ params }: Pick<Props, "params">) {
     >
       <div className="flex min-h-0 flex-1 gap-8">
         <Suspense fallback={null}>
-          <OtherTalks currentId={deliveryId} />
+          <OtherTalks openIds={messages.map((said) => said.deliveryId)} />
         </Suspense>
         <div className="flex max-w-2xl min-w-0 flex-1 flex-col gap-8">
           {message && <OwnMessage key={message.id} message={message} />}
@@ -204,6 +218,7 @@ async function OpenTalk({ params }: Pick<Props, "params">) {
             messages={messages.filter(({ id }) => id !== asked?.id)}
             other={other?.name.split(" ")[0] ?? ""}
             timeZone={timeZone}
+            waiting={questions?.status === "ready" ? questions.data : []}
           />
         </div>
       </div>
