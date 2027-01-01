@@ -42,3 +42,29 @@ export async function listExamTopicsToOrder(courseId: string): Promise<string[]>
 
   return [...new Set(topics.flat())].toSorted();
 }
+
+export type ExamPageToOrder = { courseId: string; examId: string };
+
+/** Internal workflow bridge. The exam pages people can open whose first topics have no order yet. */
+export async function listExamPagesToOrder(): Promise<ExamPageToOrder[]> {
+  const pages = await db.query.courses.findMany({
+    columns: { examId: true, id: true },
+    where: {
+      examId: { isNotNull: true },
+      isPublished: true,
+      listedAsId: { isNull: true },
+      visibility: "public",
+    },
+  });
+
+  const owed: ExamPageToOrder[] = [];
+
+  for (const { examId, id: courseId } of pages) {
+    // oxlint-disable-next-line no-await-in-loop -- Each page plans a whole exam, so one at a time.
+    if (examId && (await listExamTopicsToOrder(courseId)).length > 0) {
+      owed.push({ courseId, examId });
+    }
+  }
+
+  return owed;
+}

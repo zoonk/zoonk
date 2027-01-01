@@ -3,7 +3,6 @@ import {
   listSkillsToOrder,
   saveSkillLessonOrder,
 } from "@zoonk/core/library/curriculum/skill-lesson-order";
-import { listExamTopicsToOrder } from "@zoonk/core/page-requests/exam-topics-to-order";
 import { type ContentAnalytics } from "../../_shared/content-analytics";
 
 export async function listSkillsToOrderStep(
@@ -12,12 +11,6 @@ export async function listSkillsToOrderStep(
   "use step";
 
   return listSkillsToOrder(input);
-}
-
-export async function listExamTopicsToOrderStep(courseId: string): Promise<string[]> {
-  "use step";
-
-  return listExamTopicsToOrder(courseId);
 }
 
 export async function orderSkillLessonsStep({

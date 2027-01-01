@@ -1,21 +1,16 @@
 import { type ResearchAnalytics } from "@zoonk/core/library/sources/research-analytics";
 import { type StartedPageRequest } from "@zoonk/core/page-requests/page-request-runs";
-import { deliverCourseContent } from "../_shared/course-content-notification";
 import { claimRunToken, waitForRun } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
 import { scheduleFreshnessChecksStep } from "../freshness/steps/schedule-freshness-checks-step";
 import { prepareExamAhead } from "../goals/exam-graph";
-import { orderExamPageTopics } from "../plans/topic-lessons";
 import { readRequestedExam } from "../research/read-requested-exam";
 import { lookUpSharedExamFacts } from "../research/shared-exam";
 import { wordExamReadings } from "../research/word-exam-readings";
+import { orderExamPageTopics } from "./exam-page-topics-workflow";
 import { getExamPageToken } from "./exam-page-workflow";
 import { type PageRunContext, writePageDetails } from "./page-details";
-import {
-  expireExamPageStep,
-  findOrCreateExamPageStep,
-  publishPageStep,
-} from "./steps/page-request-steps";
+import { findOrCreateExamPageStep, publishPageStep } from "./steps/page-request-steps";
 
 export async function makeExamPage({
   context: { workflowRunId },
@@ -64,9 +59,8 @@ export async function makeExamPage({
     ),
   ]);
 
-  await orderExamPageTopics(courseId);
+  await orderExamPageTopics({ courseId, examId });
   await publishPageStep(courseId);
-  await deliverCourseContent(expireExamPageStep(examId));
 
   await scheduleFreshnessChecksStep(
     readingIds.map((examBlueprintId) => ({ examBlueprintId, kind: "exam" })),

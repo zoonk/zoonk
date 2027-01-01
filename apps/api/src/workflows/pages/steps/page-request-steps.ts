@@ -13,6 +13,11 @@ import {
   readRequestedPage,
 } from "@zoonk/core/page-requests/_utils/page-course";
 import { findOrCreateExamPage } from "@zoonk/core/page-requests/exam-page-row";
+import {
+  type ExamPageToOrder,
+  listExamPagesToOrder,
+  listExamTopicsToOrder,
+} from "@zoonk/core/page-requests/exam-topics-to-order";
 import { listExamsWithoutPage } from "@zoonk/core/page-requests/exams-without-page";
 import { type PageOpening, readPageOpenings } from "@zoonk/core/page-requests/page-openings";
 import {
@@ -124,7 +129,16 @@ export async function listExamsWithoutPageStep(
   return listExamsWithoutPage(input);
 }
 
-/** Its page is kept until told otherwise, and what its plans open on can have moved. */
+export async function listExamTopicsToOrderStep(courseId: string): Promise<string[]> {
+  "use step";
+  return listExamTopicsToOrder(courseId);
+}
+
+export async function listExamPagesToOrderStep(): Promise<ExamPageToOrder[]> {
+  "use step";
+  return listExamPagesToOrder();
+}
+
 export async function expireExamPageStep(examId: string): Promise<CourseContentWrite<void>> {
   "use step";
 

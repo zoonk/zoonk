@@ -5,9 +5,10 @@ import { startOnce, waitForRun } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
 import { refreshPathStep } from "../follow-ups/steps/refresh-path-step";
 import { getSkillLessonOrderToken, skillLessonOrderWorkflow } from "./skill-lesson-order-workflow";
-import { listExamTopicsToOrderStep, listSkillsToOrderStep } from "./steps/topic-lessons-steps";
+import { listSkillsToOrderStep } from "./steps/topic-lessons-steps";
 
-async function orderTopics({
+/** Whether any run finished. */
+export async function orderTopics({
   skillIds,
   ...input
 }: {
@@ -29,11 +30,6 @@ async function orderTopics({
   );
 
   return ordered.some((result) => result.status === "fulfilled" && result.value);
-}
-
-/** The topics a plan started from this exam's page opens on, ordered before anyone starts one. */
-export async function orderExamPageTopics(courseId: string): Promise<void> {
-  await orderTopics({ skillIds: await listExamTopicsToOrderStep(courseId), wait: "soon" });
 }
 
 /**
