@@ -20,14 +20,18 @@ export type Editing =
   | { kind: "edit"; part: Pick<CoursePart, "id" | "model"> };
 
 function findPart(course: BrandCourseDetail, { id, model }: Pick<CoursePart, "id" | "model">) {
-  const rows = {
-    Chapter: course.chapters,
-    Course: [course],
-    Lesson: course.chapters.flatMap((chapter) => chapter.lessons),
-  }[model];
-
+  const lessons = course.chapters.flatMap((chapter) => chapter.lessons);
+  const rows = { Chapter: course.chapters, Course: [course], Lesson: lessons }[model];
   const row = rows.find((part) => part.id === id);
-  return row && { description: row.description, id, model, title: row.title };
+
+  const isOpen = lessons.some((lesson) => lesson.id === id && lesson.state.status === "live");
+
+  return (
+    row && {
+      isDraft: course.onPage?.isLive === false && !isOpen,
+      part: { description: row.description, id, model, title: row.title },
+    }
+  );
 }
 
 export function OpenEditing({
@@ -44,7 +48,7 @@ export function OpenEditing({
 
   if (editing.kind === "edit") {
     const part = findPart(course, editing.part);
-    return part && <EditPart isPage={!teamOnly} part={part} sheet={sheet} />;
+    return part && <EditPart {...part} isPage={!teamOnly} sheet={sheet} />;
   }
 
   if (editing.kind === "add") {

@@ -37,7 +37,7 @@ function InPlaceField({
   ...field
 }: Pick<
   React.ComponentProps<typeof Textarea>,
-  "aria-label" | "className" | "maxLength" | "placeholder" | "readOnly" | "value"
+  "aria-label" | "className" | "maxLength" | "onBlur" | "placeholder" | "readOnly" | "value"
 > & { language: string; onChange: (value: string) => void }) {
   return (
     <span className="group/field relative -mx-3 block">
@@ -66,10 +66,17 @@ function InPlaceField({
   );
 }
 
+/** A course being made saves its words as someone leaves them. A live one waits for a press. */
 export function useCourseWords({
-  course: { id, line, needs, title },
+  course: {
+    id,
+    line,
+    needs,
+    onPage: { isLive },
+    title,
+  },
 }: {
-  course: Pick<BrandCourseDetail, "id" | "line" | "needs" | "title">;
+  course: Pick<BrandCourseDetail, "id" | "line" | "needs" | "title"> & { onPage: OnPage };
 }) {
   const t = useExtracted();
   const { publish, publishing } = usePublish();
@@ -79,7 +86,7 @@ export function useCourseWords({
   const isComplete = words.title.trim() !== "";
 
   function send() {
-    if (isChanged && isComplete && !publishing) {
+    if (isChanged && isComplete && !(isLive && publishing)) {
       publish({
         message: t("Updated"),
         onPublished: keep,
@@ -88,7 +95,26 @@ export function useCourseWords({
     }
   }
 
-  return { edit, isChanged, isComplete, isTheirs, publishing, saved, send, takeTheirs, words };
+  function leave() {
+    if (!isComplete) {
+      takeTheirs("title");
+    } else if (!isLive) {
+      send();
+    }
+  }
+
+  return {
+    edit,
+    isComplete,
+    isTheirs,
+    leave,
+    needsPress: isLive && isChanged,
+    publishing,
+    saved,
+    send,
+    takeTheirs,
+    words,
+  };
 }
 
 type CourseWords = ReturnType<typeof useCourseWords>;
@@ -129,7 +155,7 @@ export function CourseWordsForm({
   canEdit,
   language,
   onPage,
-  words: { edit, isTheirs, publishing, saved, send, takeTheirs, words },
+  words: { edit, isTheirs, leave, publishing, saved, send, takeTheirs, words },
 }: {
   canEdit: boolean;
   language: string;
@@ -137,7 +163,7 @@ export function CourseWordsForm({
   words: CourseWords;
 }) {
   const t = useExtracted();
-  const isFixed = publishing || !canEdit;
+  const isFixed = !canEdit || (onPage.isLive && publishing);
 
   return (
     <form
@@ -156,6 +182,7 @@ export function CourseWordsForm({
             className="text-title"
             language={language}
             maxLength={PAGE_LESSON_LIMITS.title}
+            onBlur={leave}
             onChange={(title) => edit({ title })}
             readOnly={isFixed}
             value={words.title}
@@ -169,6 +196,7 @@ export function CourseWordsForm({
           className="text-base"
           language={language}
           maxLength={MAX_LINE}
+          onBlur={leave}
           onChange={(line) => edit({ line })}
           placeholder={t("What people will be able to do")}
           readOnly={isFixed}
@@ -182,6 +210,7 @@ export function CourseWordsForm({
           className="text-muted-foreground text-base"
           language={language}
           maxLength={MAX_LINE}
+          onBlur={leave}
           onChange={(needs) => edit({ needs })}
           placeholder={t("What people need first")}
           readOnly={isFixed}
@@ -195,23 +224,14 @@ export function CourseWordsForm({
   );
 }
 
-/** There while its words are changed. In a course being made, that puts nothing live. */
-export function CourseWordsBar({
-  isLive,
-  words: { isComplete, publishing },
-}: {
-  isLive: boolean;
-  words: CourseWords;
-}) {
+export function CourseWordsBar({ words: { isComplete, publishing } }: { words: CourseWords }) {
   const t = useExtracted();
 
   return (
     <BottomBar>
       <BottomBarActions>
         <EnterButton busy={publishing} disabled={!isComplete} form={FORM_ID} type="submit">
-          {isLive
-            ? t({ description: "Puts an edit live on a company's page.", message: "Publish" })
-            : t("Save")}
+          {t({ description: "Puts an edit live on a company's page.", message: "Publish" })}
         </EnterButton>
       </BottomBarActions>
     </BottomBar>

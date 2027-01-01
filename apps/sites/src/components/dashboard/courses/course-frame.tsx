@@ -41,7 +41,7 @@ export function PageCourseFrame({
   return (
     <CourseFrame
       {...frame}
-      bar={words.isChanged ? <CourseWordsBar isLive={onPage.isLive} words={words} /> : bar}
+      bar={words.needsPress ? <CourseWordsBar words={words} /> : bar}
       header={
         <div className="flex flex-col gap-6">
           <PageLanguages

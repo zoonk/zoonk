@@ -25,10 +25,13 @@ function clean({ description, title }: Words): Words {
 }
 
 export function EditPart({
+  isDraft = false,
   isPage = false,
   part,
   sheet,
 }: {
+  /** Nobody can open it yet, so its new name is only kept. */
+  isDraft?: boolean;
   /** On the page a part has a name alone. */
   isPage?: boolean;
   part: CoursePart;
@@ -49,7 +52,9 @@ export function EditPart({
       busy={publishing}
       footer={
         <EnterButton busy={publishing} disabled={!isChanged || !isComplete} size="lg" type="submit">
-          {t({ description: "Puts an edit live on a company's page.", message: "Publish" })}
+          {isDraft
+            ? t("Save")
+            : t({ description: "Puts an edit live on a company's page.", message: "Publish" })}
         </EnterButton>
       }
       onSubmit={() => {
