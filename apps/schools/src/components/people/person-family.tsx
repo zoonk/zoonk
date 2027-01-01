@@ -4,7 +4,7 @@ import { changeCustodyAction, openCustodyAction, removeGuardianAction } from "@/
 import { useChange } from "@/lib/use-change";
 import { type seeCustody } from "@zoonk/core/schools/people/family";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PageSection } from "@zoonk/learn/_components/page";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import { Button } from "@zoonk/ui/components/button";
@@ -114,6 +114,7 @@ export function PersonFamily({
   canReach,
   isReached,
   personId,
+  startsAdding,
   studentName,
 }: {
   adults: SeenContacts["adults"];
@@ -123,6 +124,8 @@ export function PersonFamily({
   /** Somebody in it gets what the school writes. */
   isReached: boolean;
   personId: string;
+  /** They came to add somebody. */
+  startsAdding: boolean;
   studentName: string;
 }) {
   const t = useExtracted();
@@ -130,7 +133,7 @@ export function PersonFamily({
   const onFailed = useChangeSaveFailed();
   const withSecondStep = useSecondStep();
   const [custody, setCustody] = useState<Custody[] | null>(null);
-  const [isAdding, setIsAdding] = useState(false);
+  const [isAdding, setIsAdding] = useState(startsAdding);
   const [isOpening, startOpening] = useTransition();
 
   function open() {
@@ -147,7 +150,6 @@ export function PersonFamily({
 
   return (
     <PageSection>
-      <PageSectionTitle>{t("Family")}</PageSectionTitle>
       {!isReached && <NobodyToWrite canAdd />}
       {adults.length > 0 && (
         <ListGroup>

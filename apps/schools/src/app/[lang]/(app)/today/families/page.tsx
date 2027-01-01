@@ -1,10 +1,13 @@
 import { FamilyRequests } from "@/components/absences/family-requests";
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { getKindPicture } from "@/components/look/kind-stickers";
+import { SchoolCover } from "@/components/look/school-cover";
 import { ListSkeleton } from "@/components/student-app/list-skeleton";
 import { FamiliesWaiting } from "@/components/today/families-waiting";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getFamilyRequests } from "@zoonk/core/schools/absences/get-absences";
 import { getFamiliesWaiting } from "@zoonk/core/schools/today/get-school-day";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
@@ -39,7 +42,9 @@ async function Families({ searchParams }: Pick<Props, "searchParams">) {
   const asked = requests.status === "ready" ? requests.data : [];
 
   return asked.length + seen.waiting.length === 0 ? (
-    <p className="text-muted-foreground text-sm">{t("No family is waiting")}</p>
+    <CoverShelf>
+      <SchoolCover picture={getKindPicture("nothing")} title={t("No family is waiting")} />
+    </CoverShelf>
   ) : (
     <div className="flex flex-col gap-10">
       {asked.length > 0 && <FamilyRequests requests={asked} />}

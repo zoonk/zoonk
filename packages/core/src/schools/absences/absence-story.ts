@@ -4,13 +4,14 @@ import { z } from "zod";
 /**
  * `away`: a class says they aren't here. `here`: a class saw them. `explained`: the school wrote down why.
  * `announced` and `answered`: the family. `alarm`: nobody knows where they are. `told`: someone at school heard of
- * the alarm, or that the family wrote. `calling`: they're on it. `reached`: an adult heard it by phone. `found`:
+ * the alarm, or that the family wrote. `calling`: they're on it. `noAnswer`: that phone rang out, so nobody is on it
+ * anymore. `reached`: an adult heard it by phone. `found`:
  * somebody at school wrote where they are. `outdated`: what the family said doesn't hold anymore, so nobody knows
  * where they are ([when-outdated.ts](when-outdated.ts)).
  */
 const storySchema = z.array(
   z.object({
-    /** Whom a call reached. */
+    /** Whom a call went to, whom it reached, or who said this on the phone. */
     adultId: z.string().optional(),
     at: z.coerce.date(),
     choice: z.enum(["later", "other", "sick", "unknown"]).nullable().optional(),
@@ -21,6 +22,8 @@ const storySchema = z.array(
     excused: z.array(z.object({ code: z.string(), markId: z.string() })).optional(),
     /** The paper that came with it, which is about the child's health. */
     file: z.string().nullable().optional(),
+    /** Somebody at school heard it on the phone, with everything written before in front of them. */
+    isByPhone: z.boolean().optional(),
     /** The class had said they were here, and that was wrong. */
     isCorrection: z.boolean().optional(),
     /** It settles nothing until a person at school reads it. */
@@ -41,6 +44,7 @@ const storySchema = z.array(
       "explained",
       "found",
       "here",
+      "noAnswer",
       "outdated",
       "reached",
       "told",
@@ -133,7 +137,7 @@ function addStep(so: Standing, step: StoryStep): Standing {
         ...so,
         announced: step.choice ?? "other",
         answers: new Map(),
-        hasUnread: so.hasUnread || step.isUnread === true,
+        hasUnread: (so.hasUnread && !step.isByPhone) || step.isUnread === true,
         isExplained: false,
       };
     case "answered":
@@ -161,6 +165,7 @@ function addStep(so: Standing, step: StoryStep): Standing {
         isExplained: false,
       };
     case "calling":
+    case "noAnswer":
     case "reached":
     case "told":
       return so;

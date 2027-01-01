@@ -3,22 +3,18 @@
 import { answerSchoolAction } from "@/lib/town-actions";
 import { useChange } from "@/lib/use-change";
 import { type TownStart } from "@zoonk/core/schools/town/town-start";
-import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowDescription,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
+import { CoverFaces } from "@zoonk/learn/_components/cover-faces";
 import { Button } from "@zoonk/ui/components/button";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
+import { ON_COVER_CLASS, SchoolCover } from "../look/school-cover";
 
 type Ask = TownStart["asks"][number];
 export type SaidYes = Ask & { by: NonNullable<Ask["by"]> };
 
-function SaidYesRow({ school, townId }: { school: SaidYes; townId: string }) {
+function SaidYesCover({ school, townId }: { school: SaidYes; townId: string }) {
   const t = useExtracted();
   const { by, id: insideId, isHere, name } = school;
 
@@ -42,49 +38,54 @@ function SaidYesRow({ school, townId }: { school: SaidYes; townId: string }) {
     });
 
   return (
-    <ListRow className="flex-col gap-y-1 pb-3 sm:flex-row sm:items-center sm:pb-0">
-      <ListRowContent className="py-2.5">
-        <ListRowTitle>{by.name || by.email}</ListRowTitle>
-        <ListRowDescription className="wrap-anywhere">
-          {[
-            by.name && by.email,
-            name,
-            isHere && t("Somebody already runs this school on your list"),
-          ]
-            .filter(Boolean)
-            .join(" · ")}
-        </ListRowDescription>
-      </ListRowContent>
-      <div className="flex shrink-0 gap-2">
-        {!isHere && (
-          <Button
-            aria-label={t("Yes, they run {school}", { school: name })}
-            busy={pending}
-            onClick={() => answer(true)}
-            size="lg"
-            type="button"
-          >
-            {t({
-              description: "[pass-option] Yes, this person runs that school, so it joins the town.",
-              message: "Yes",
-            })}
-          </Button>
-        )}
-        <Button
-          aria-label={t("No, they don’t run {school}", { school: name })}
-          disabled={pending}
-          onClick={() => answer(false)}
-          size="lg"
-          type="button"
-          variant="outline"
-        >
-          {t({
-            description: "[pass-option] No, this person doesn't run that school.",
-            message: "No",
-          })}
-        </Button>
-      </div>
-    </ListRow>
+    <CoverShelf>
+      <SchoolCover
+        actions={
+          <>
+            <Button
+              className={ON_COVER_CLASS}
+              disabled={pending}
+              onClick={() => answer(false)}
+              size="lg"
+              type="button"
+              variant="outline"
+            >
+              {t({
+                description: "[pass-option] No, this person doesn't run that school.",
+                message: "No",
+              })}
+            </Button>
+            {!isHere && (
+              <Button
+                className={ON_COVER_CLASS}
+                disabled={pending}
+                onClick={() => answer(true)}
+                size="lg"
+                type="button"
+                variant="outline"
+              >
+                {t({
+                  description:
+                    "[pass-option] Yes, this person runs that school, so it joins the town.",
+                  message: "Yes",
+                })}
+              </Button>
+            )}
+          </>
+        }
+        art={<CoverFaces people={[{ id: by.email, name: by.name || by.email }]} />}
+        ground="needed"
+        line={[by.name && by.email, isHere && t("Somebody already runs this school on your list")]
+          .filter(Boolean)
+          .join(" · ")}
+        title={t({
+          description:
+            "Asks a town's office about somebody who said yes for one of its schools. Only the office knows if they run it.",
+          message: "Does {name} run {school}?",
+          values: { name: by.name || by.email, school: name },
+        })}
+      />
+    </CoverShelf>
   );
 }
 
@@ -96,20 +97,11 @@ export function SaidYesSchools({
   schools: readonly SaidYes[];
   townId: string;
 }) {
-  const t = useExtracted();
-
   return (
-    <PageSection>
-      <PageSectionTitle>
-        {t("{count, plural, one {Do they run this school?} other {Do they run these schools?}}", {
-          count: schools.length,
-        })}
-      </PageSectionTitle>
-      <ListGroup>
-        {schools.map((school) => (
-          <SaidYesRow key={school.id} school={school} townId={townId} />
-        ))}
-      </ListGroup>
-    </PageSection>
+    <div className={cn("grid gap-4", schools.length > 1 && "lg:grid-cols-2")}>
+      {schools.map((school) => (
+        <SaidYesCover key={school.id} school={school} townId={townId} />
+      ))}
+    </div>
   );
 }

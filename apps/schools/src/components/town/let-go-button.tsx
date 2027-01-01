@@ -1,6 +1,7 @@
 "use client";
 
 import { letGoOfSchoolAction } from "@/lib/town-actions";
+import { SCHOOLS_PATH } from "@/lib/town-paths";
 import { useChange } from "@/lib/use-change";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
@@ -41,7 +42,7 @@ export function LetGoButton({
           onDone: () => {
             close();
             showSuccessToast(t("{school} is off your list", { school: name }));
-            router.push("/today");
+            router.push(SCHOOLS_PATH);
           },
         })
       }

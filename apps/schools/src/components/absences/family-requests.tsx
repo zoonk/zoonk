@@ -1,120 +1,93 @@
 "use client";
 
-import { useRelationName } from "@/components/people/role-name";
 import { usePersonReasons } from "@/components/people/use-person-reasons";
+import { type FamilyRequest, useRequestWords } from "@/components/today/leaders/use-request-words";
 import { answerFamilyRequestAction } from "@/lib/family-actions";
-import { getStudentPath } from "@/lib/school-paths";
+import { getPersonPartPath } from "@/lib/person-paths";
 import { useChange } from "@/lib/use-change";
-import { type seeFamilyRequests } from "@zoonk/core/schools/families/family-people";
-import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowDescription,
-  ListRowLink,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
+import { CoverFaces } from "@zoonk/learn/_components/cover-faces";
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { Button } from "@zoonk/ui/components/button";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { type z } from "zod";
+import { ON_COVER_CLASS, SchoolCover } from "../look/school-cover";
 
-type Request = z.output<typeof seeFamilyRequests.output>[number];
-type AdultRequest = Extract<Request, { what: "add" | "remove" }>;
-type AlertRequest = Extract<Request, { what: "alert" }>;
-
-/**
- * A family says something's wrong or missing in what everyone knows about their child's health. What they wrote
- * opens with the rest of it, on the child's page.
- */
-function AlertRow({ request: { by, child, childId } }: { request: AlertRequest }) {
+/** Yes and no weigh the same: the office knows what a judge said, and we don't. */
+function Answers({ request }: { request: Extract<FamilyRequest, { what: "add" | "remove" }> }) {
   const t = useExtracted();
-
-  return (
-    <ListRowLink href={`${getStudentPath(childId)}#health`}>
-      <ListRowContent>
-        <ListRowTitle>
-          {t({
-            description:
-              "A parent says something is wrong or missing in what the school knows about a child's health.",
-            message: "Change what everyone knows about {child}’s health?",
-            values: { child },
-          })}
-        </ListRowTitle>
-        <ListRowDescription>{t("Asked by {name}", { name: by })}</ListRowDescription>
-      </ListRowContent>
-    </ListRowLink>
-  );
-}
-
-/** Who a family wants to add to a child, or take off. The office knows what a judge said, and we don't. */
-export function FamilyRequests({ requests }: { requests: readonly Request[] }) {
-  const t = useExtracted();
-  const nameRelation = useRelationName();
+  const { childId, id } = request;
 
   const { change, pending } = useChange({
     ...usePersonReasons(),
     alreadyAnswered: t("Somebody already answered this one"),
   });
 
-  const answer = ({ childId, id }: AdultRequest, isYes: boolean) =>
+  const answer = (isYes: boolean) =>
     change(() => answerFamilyRequestAction({ isYes, personId: childId, requestId: id }));
 
   return (
-    <PageSection data-slot="family-requests">
-      <PageSectionTitle>{t("Families asked")}</PageSectionTitle>
-      <ListGroup>
-        {requests.map((request) => {
-          if (request.what === "alert") {
-            return <AlertRow key={request.id} request={request} />;
-          }
+    <>
+      <Button
+        className={ON_COVER_CLASS}
+        disabled={pending}
+        onClick={() => answer(false)}
+        size="lg"
+        variant="outline"
+      >
+        {t({ description: "[pass-option] An answer to a question on the screen.", message: "No" })}
+      </Button>
+      <Button
+        className={ON_COVER_CLASS}
+        disabled={pending}
+        onClick={() => answer(true)}
+        size="lg"
+        variant="outline"
+      >
+        {t({ description: "[pass-option] An answer to a question on the screen.", message: "Yes" })}
+      </Button>
+    </>
+  );
+}
 
-          const { by, child, id, name, relation, what } = request;
+/**
+ * What families ask the school to change, each as a question. One about a child's health opens with the rest of it,
+ * which asks for a second step.
+ */
+export function FamilyRequests({ requests }: { requests: readonly FamilyRequest[] }) {
+  const t = useExtracted();
+  const say = useRequestWords();
 
-          return (
-            <ListRow className="flex-wrap items-center gap-y-3" key={id}>
-              <ListRowContent>
-                <ListRowTitle>
-                  {what === "add"
-                    ? t({
-                        description:
-                          "A family asks the office to let another adult pick a child up.",
-                        message: "{name} can pick up {child}?",
-                        values: { child, name },
-                      })
-                    : t({
-                        description: "A family asks the office to take an adult off a child.",
-                        message: "Take {name} off {child}?",
-                        values: { child, name },
-                      })}
-                </ListRowTitle>
-                <ListRowDescription>
-                  {[nameRelation(relation), t("Asked by {name}", { name: by })].join(" · ")}
-                </ListRowDescription>
-              </ListRowContent>
-              <span className="flex gap-2">
-                <Button
-                  disabled={pending}
-                  onClick={() => answer(request, false)}
+  return (
+    <div
+      className={cn("grid gap-4", requests.length > 1 && "lg:grid-cols-2")}
+      data-slot="family-requests"
+    >
+      {requests.map((request) => (
+        <CoverShelf key={request.id}>
+          <SchoolCover
+            actions={
+              request.what === "alert" ? (
+                <EnterLink
+                  href={getPersonPartPath({ part: "health", personId: request.childId })}
                   size="lg"
-                  variant="outline"
                 >
                   {t({
-                    description: "[pass-option] An answer to a question on the screen.",
-                    message: "No",
+                    description: "[button] Opens what a school knows about a child's health.",
+                    message: "See health",
                   })}
-                </Button>
-                <Button disabled={pending} onClick={() => answer(request, true)} size="lg">
-                  {t({
-                    description: "[pass-option] An answer to a question on the screen.",
-                    message: "Yes",
-                  })}
-                </Button>
-              </span>
-            </ListRow>
-          );
-        })}
-      </ListGroup>
-    </PageSection>
+                </EnterLink>
+              ) : (
+                <Answers request={request} />
+              )
+            }
+            art={<CoverFaces people={[{ id: request.childId, name: request.child }]} />}
+            ground="needed"
+            line={t("Asked by {name}", { name: request.by })}
+            title={say(request)}
+          />
+        </CoverShelf>
+      ))}
+    </div>
   );
 }

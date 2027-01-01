@@ -5,15 +5,14 @@ import { FamilyAwayBar, FamilyAwayLink, FamilyDay } from "@/components/family/fa
 import { ContractView, ContractViewSkeleton } from "@/components/settings/contract-view";
 import { isYoung } from "@/components/student-app/student-ages";
 import { StudentToday } from "@/components/student-app/student-today";
-import { ClassesToday } from "@/components/today/classes-today";
 import { ColleagueToday } from "@/components/today/colleague-today";
-import { FirstDay, hasFirstDay } from "@/components/today/first-day";
-import { MySteps } from "@/components/today/my-steps";
+import { hasFirstDay } from "@/components/today/first-day";
+import { LeaderToday } from "@/components/today/leaders/leader-today";
+import { leadsSchool } from "@/components/today/leaders/leads-school";
 import { NewDay } from "@/components/today/new-day";
 import { readOwnDay } from "@/components/today/read-own-day";
-import { TeacherDay } from "@/components/today/teacher-day";
-import { TestsLeft } from "@/components/today/tests-left";
-import { AddSchoolsLink, TownDay, readTown } from "@/components/town/town-day";
+import { TeacherToday } from "@/components/today/teacher-today";
+import { AddSchoolsLink, readTown } from "@/components/town/town-day";
 import { canAddSchools, onlySeesMoney } from "@/lib/can-open";
 import { type CurrentSchool, getCurrentSchool } from "@/lib/current-school";
 import { NEW_SCHOOL_PATH } from "@/lib/new-school-path";
@@ -202,40 +201,36 @@ async function StaffToday({ mine }: { mine: Awaited<ReturnType<typeof getMySchoo
   }
 
   const { day, facts, own, steps } = read;
-  const { hasClasses } = own.today;
   const firstDay = facts && hasFirstDay(facts) ? facts : null;
 
-  // Their own class, or whoever waits, has the page's one button.
-  const isBusy =
-    hasClasses ||
-    own.schools.some(({ absent, families }) => absent.count > 0 || families.count > 0);
+  if (leadsSchool({ current, today: own.today })) {
+    return (
+      <div className="flex flex-col gap-10">
+        <LeftSchool />
+        <LeaderToday
+          asOf={own.today.asOf}
+          counts={own.counts}
+          current={current}
+          day={day}
+          firstDay={firstDay}
+          schools={own.schools}
+          steps={steps}
+          tests={testsLeft?.tests ?? []}
+        />
+      </div>
+    );
+  }
 
-  const hasDay = day !== null && day.classes.length > 0;
-
-  const hasMore = [
-    firstDay !== null && !hasClasses,
-    hasDay,
-    steps.length > 0,
-    testsLeft !== null,
-    town !== null,
-  ].includes(true);
-
-  // Someone who teaches has their day first: a class is on now, and the rest can wait.
   return (
-    <div className="flex flex-col gap-10">
-      <LeftSchool />
-      {/* What's kept shows at once, and what never is joins it a moment later. */}
-      <Suspense fallback={<TeacherDay hasMore {...own} counts={null} stuck={null} />}>
-        <TeacherDay hasMore={hasMore} {...own} />
-      </Suspense>
-      {town && <TownDay {...town} />}
-      <MySteps steps={steps} />
-      {/* The first step of a new school is the page's one button, and once somebody waits it can wait too. */}
-      {testsLeft && isBusy && <TestsLeft {...testsLeft} />}
-      {firstDay && <FirstDay facts={firstDay} isBusy={isBusy} schoolId={current.school.id} />}
-      {testsLeft && !isBusy && <TestsLeft {...testsLeft} />}
-      {day && <ClassesToday day={day} mayTake={current.areas.attendance === "change"} />}
-    </div>
+    <TeacherToday
+      current={current}
+      day={day}
+      firstDay={firstDay}
+      own={own}
+      steps={steps}
+      testsLeft={testsLeft}
+      town={town}
+    />
   );
 }
 

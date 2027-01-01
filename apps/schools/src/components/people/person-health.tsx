@@ -16,7 +16,7 @@ import {
   ListRowIcon,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PageSection } from "@zoonk/learn/_components/page";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { Button } from "@zoonk/ui/components/button";
 import { safeAsync } from "@zoonk/utils/error";
@@ -32,7 +32,7 @@ import {
   UtensilsIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState, useTransition } from "react";
+import { useEffect, useEffectEvent, useState, useTransition } from "react";
 import { useSecondStep } from "../second-step/second-step-provider";
 import { type HealthDraft, HealthNoteSheet, useKindNames } from "./health-note-sheet";
 
@@ -125,8 +125,8 @@ function AskedRow({
 }
 
 /**
- * What the school wrote about a student's health. It opens on a press, since each opening is written down, and
- * until then it says nothing about whether there's anything.
+ * What the school wrote about a student's health. It's asked for once the page is open, since each opening is written
+ * down, and until then it says nothing about whether there's anything.
  */
 export function PersonHealth({ canChange, personId }: { canChange: boolean; personId: string }) {
   const t = useExtracted();
@@ -150,11 +150,15 @@ export function PersonHealth({ canChange, personId }: { canChange: boolean; pers
     });
   }
 
+  const openFirst = useEffectEvent(open);
+
+  // The door was the press: whoever came here asked for it, and the second step still stands before it.
+  useEffect(() => {
+    openFirst();
+  }, []);
+
   return (
-    <PageSection id="health">
-      <PageSectionTitle>
-        {t({ description: "A section about a student's health.", message: "Health" })}
-      </PageSectionTitle>
+    <PageSection>
       {notes && asked.length + notes.length > 0 && (
         <ListGroup>
           {asked.map((one) => (

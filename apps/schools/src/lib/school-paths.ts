@@ -132,7 +132,7 @@ export function getStudentPath(personId: string) {
 
 /** Where the office writes that a student won't come, open already. */
 export function getAwayPath(personId: string) {
-  return `/people/${personId}?away=1` as const;
+  return `/people/${personId}/days?ask=away` as const;
 }
 
 export function getNewcomerPath(enrollmentId: string) {

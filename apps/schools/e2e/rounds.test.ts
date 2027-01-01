@@ -45,7 +45,7 @@ test("a school gives one test to every class, and each teacher picks how without
   await page.getByRole("link", { exact: true, name: "Done" }).click();
   await page.getByRole("button", { name: "Give to 1 class" }).click();
 
-  await expect(page.getByText("0 of 1 class", { exact: true })).toBeVisible();
+  await expect(page.getByText(/0 of 1 class took it/u)).toBeVisible();
 
   const title = await page.getByRole("heading", { level: 1 }).innerText();
   await runInCore("follow-round.ts", { rowId: page.url().split("/").at(-1), schoolId });

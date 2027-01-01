@@ -10,7 +10,7 @@ import {
   ListRowIcon,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PageSection } from "@zoonk/learn/_components/page";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -62,7 +62,6 @@ export function FamilyAsks({
 
   return (
     <PageSection>
-      <PageSectionTitle>{t("Their records")}</PageSectionTitle>
       <ListGroup>
         <TakeRecordsRow
           title={hasFamily ? t("Download for the family") : t("Download for the student")}

@@ -2,8 +2,9 @@
 
 import {
   callFamily,
+  sayNoAnswer,
+  sayWhatTheySaid,
   sayWhereTheyAre,
-  sayWhoAnswered,
 } from "@zoonk/core/schools/absences/look-for-child";
 import { seeAlarms } from "@zoonk/core/schools/absences/see-alarms";
 import { askSchoolNow } from "@zoonk/core/schools/access/run-school-capability";
@@ -66,8 +67,14 @@ export async function callFamilyAction(sent: Unchecked<z.input<typeof callFamily
   return runChange(callFamily, sent);
 }
 
-export async function sayWhoAnsweredAction(sent: Unchecked<z.input<typeof sayWhoAnswered.input>>) {
-  return runChange(sayWhoAnswered, sent);
+export async function sayNoAnswerAction(sent: Unchecked<z.input<typeof sayNoAnswer.input>>) {
+  return runChange(sayNoAnswer, sent);
+}
+
+export async function sayWhatTheySaidAction(
+  sent: Unchecked<z.input<typeof sayWhatTheySaid.input>>,
+) {
+  return runChange(sayWhatTheySaid, sent);
 }
 
 export async function sayWhereTheyAreAction(

@@ -3,7 +3,7 @@ import { ListSkeleton } from "@/components/student-app/list-skeleton";
 import { PickSchools } from "@/components/town/pick-schools";
 import { canAddSchools } from "@/lib/can-open";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { ADD_SCHOOLS_PATH, TOWN_AGREEMENT_PATH } from "@/lib/town-paths";
+import { ADD_SCHOOLS_PATH, SCHOOLS_PATH, TOWN_AGREEMENT_PATH } from "@/lib/town-paths";
 import { getTownChoices, getTownStart } from "@zoonk/core/schools/town/get-town";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -32,9 +32,9 @@ export default async function AddSchoolsPage() {
 
   return (
     <PlaceChildPage
-      back={{ href: "/today", label: t("Today") }}
+      back={{ href: SCHOOLS_PATH, label: t("Schools") }}
       measure="column"
-      title={t("Add schools")}
+      title={t("Which schools are yours?")}
     >
       <Suspense fallback={<ListSkeleton />}>
         <SchoolOnly can={canAddSchools} next={ADD_SCHOOLS_PATH}>

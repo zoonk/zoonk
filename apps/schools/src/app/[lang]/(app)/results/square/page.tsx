@@ -73,6 +73,7 @@ async function Square({ searchParams }: Pick<Props, "searchParams">) {
         marks={measure === "marks" ? skills.marks : null}
         scale={scale}
         skills={skills}
+        subjectKey={subjectKey}
         terms={terms}
         toPath={Object.fromEntries(
           skills.skills.map(({ skillId }) => [

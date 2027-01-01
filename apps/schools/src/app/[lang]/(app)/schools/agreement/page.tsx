@@ -6,7 +6,7 @@ import { TownFirstStep } from "@/components/town/town-first-step";
 import { canAddSchools } from "@/lib/can-open";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getSignedInPerson } from "@/lib/signed-in-person";
-import { ADD_SCHOOLS_PATH, TOWN_AGREEMENT_PATH } from "@/lib/town-paths";
+import { ADD_SCHOOLS_PATH, SCHOOLS_PATH, TOWN_AGREEMENT_PATH } from "@/lib/town-paths";
 import { getTownStart } from "@zoonk/core/schools/town/get-town";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -50,7 +50,7 @@ export default async function TownAgreementPage() {
 
   return (
     <PlaceChildPage
-      back={{ href: "/today", label: t("Today") }}
+      back={{ href: SCHOOLS_PATH, label: t("Schools") }}
       measure="column"
       title={t("Who answers for your schools’ records?")}
     >

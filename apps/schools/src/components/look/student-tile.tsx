@@ -25,6 +25,7 @@ export const TILES_CLASS =
 /** A student in a tile: their face, their name and what everybody with them must know, read with no press. */
 export function TileFace({
   alerts,
+  line,
   mark,
   name,
   number = null,
@@ -32,6 +33,8 @@ export function TileFace({
   tone,
 }: {
   alerts: readonly string[];
+  /** One quiet thing under the name, for a grown-up: their child, or what they do. */
+  line?: string;
   mark?: React.ReactNode;
   name: { full: string; short: string };
   /** Theirs in the class, where the school calls it by its numbers. */
@@ -54,6 +57,14 @@ export function TileFace({
       >
         {name.short}
       </span>
+      {line && (
+        <span
+          aria-hidden="true"
+          className="text-muted-foreground text-2xs line-clamp-2 w-full leading-3.5 wrap-anywhere"
+        >
+          {line}
+        </span>
+      )}
       {alerts.map((alert) => (
         <span
           aria-hidden="true"
