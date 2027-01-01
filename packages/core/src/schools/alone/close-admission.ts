@@ -69,6 +69,13 @@ export async function leaveTeacherAnswering(
     .where(eq(tables.schools.id, schoolId));
 }
 
+/** A list nobody finished may still hold students' emails, which only a space whose students log in keeps. */
+async function eraseUnfinishedLists(client: SchoolsDb): Promise<void> {
+  await client
+    .delete(tables.schoolImports)
+    .where(matching.schoolImports({ state: { in: ["asking", "reading"] } }));
+}
+
 export type ClosedBy = "colleagueLeft" | "colleagueSaidNo" | "teacherTookBack" | "zoonkStopped";
 
 /**
@@ -103,14 +110,18 @@ export async function closeAdmission(
     })
     .where(eq(tables.schoolAdmissions.id, admissionId));
 
-  await tx
+  const { rowCount: wereIn } = await tx
     .update(tables.schools)
     .set({ admitsStudentsAt: null })
-    .where(eq(tables.schools.id, schoolId));
+    .where(matching.schools({ admitsStudentsAt: { isNotNull: true }, id: schoolId }));
 
   await endStudentSessions(tx, schoolId);
 
   await setUpNewSchool({ id: schoolId, tx }, async (client) => {
+    if (wereIn) {
+      await eraseUnfinishedLists(client);
+    }
+
     if (by !== "zoonkStopped") {
       await endColleagues(client, { now });
     }

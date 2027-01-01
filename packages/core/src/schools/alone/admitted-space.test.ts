@@ -19,8 +19,11 @@ import { ready } from "../_test-utils/test-school";
 import { isStudentsSchoolGone } from "../access/reader";
 import { askSchool, changeSchool, openSchoolRecord } from "../access/run-school-capability";
 import { readSchoolFacts } from "../access/school-facts";
+import { unseal } from "../access/seal";
 import { changeClass } from "../classes/change-class";
 import { listClasses } from "../classes/list-classes";
+import { bring } from "../imports/_test-utils/bring";
+import { saveImport } from "../imports/import-capabilities";
 import { makeClassCards, openClassCode, seeClassKeys } from "../keys/class-keys";
 import { findSignInClass, signInWithCard } from "../keys/sign-in-student";
 import { askAtStudentDoor, passStudentDoor } from "../keys/student-door";
@@ -287,6 +290,33 @@ describe("a space our team approved", { timeout: 60_000 }, () => {
     await expect(
       changeSchool(makeClassCards, { classId: alone.classId("8A") }),
     ).resolves.toMatchObject({ reason: "practiceSpace" });
+  });
+
+  it("erases a list nobody finished when we stop it, with the emails it held", async () => {
+    const { schoolId, within } = alone;
+
+    const importId = await bring(schoolId, "Name,Class,Student email\nLena Ito,8A,lena@gmail.com");
+
+    const readList = () =>
+      within((client) => client.query.schoolImports.findFirst({ where: { id: importId } }));
+
+    const before = await readList();
+
+    expect(unseal(before?.content ?? "")).toContain("lena@gmail.com");
+
+    await stop(staff, admitted.admissionId);
+
+    await expect(readList()).resolves.toBeUndefined();
+
+    await alone.signIn();
+
+    await expect(changeSchool(saveImport, { importId, schoolId })).resolves.toMatchObject({
+      reason: "notFound",
+    });
+
+    await expect(
+      within((client) => client.query.studentEmails.findFirst()),
+    ).resolves.toBeUndefined();
   });
 
   it("closes this teacher's request when their colleague leaves, and nobody else's", async () => {
