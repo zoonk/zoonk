@@ -18,7 +18,7 @@ export function CountPicker({
   most,
   onPick,
 }: {
-  count: number | null;
+  count: number;
   label: string;
   most: number;
   onPick: (count: number) => void;
@@ -28,14 +28,14 @@ export function CountPicker({
   return (
     <Popover onOpenChange={setIsOpen} open={isOpen}>
       <PopoverTrigger
-        aria-label={count === null ? label : `${label}: ${count}`}
+        aria-label={`${label}: ${count}`}
         className={cn(
-          buttonVariants({ size: "lg", variant: count === null ? "outline" : "default" }),
+          buttonVariants({ size: "lg", variant: "outline" }),
           "min-w-18 gap-2 text-lg tabular-nums",
         )}
       >
         <HandIcon aria-hidden="true" />
-        {count ?? 0}
+        {count}
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 max-w-[calc(100vw-2rem)]">
         <PopoverTitle className="sr-only">{label}</PopoverTitle>
