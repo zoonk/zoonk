@@ -41,13 +41,6 @@ enum SchoolDay {
       : PlanDate.format(day, .row, today: today, weekday: true, year: .never)
   }
 
-  /// "tomorrow at 9:00", from the school's `HH:mm`.
-  static func dayAndTime(_ day: String, at starts: String, today: String) -> String {
-    String(
-      localized: "\(inLine(day, today: today)) at \(time(starts))", table: "School",
-      comment: "[date-and-time] A day and the time a class starts, such as Thursday at 9:00.")
-  }
-
   /// When a test is. `last` is its day as its page says one: the only one, or the one it stays open
   /// until. Before it opens, both ends show, and once it did, how long there still is.
   static func test(_ last: String, on day: String, opensOn: String?, today: String) -> String {
