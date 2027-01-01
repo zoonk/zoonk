@@ -21,15 +21,16 @@ function PriceCard() {
   const draft = {
     name: t({
       description:
-        "On a company's prices: AI turns the company's video of a task into the draft of a lesson.",
-      message: "Each video AI turns into a lesson",
+        "On a company's prices: what AI costs for each lesson it writes from the company's own links, files and pictures.",
+      message: "Each lesson AI writes for you",
     }),
     note: t({
       description:
-        "Under the price of having AI make a lesson from a video. Nothing is made until somebody at the company presses.",
-      message: "Only when you press for it, and you see the price first",
+        "Under the price of each lesson AI writes. {price} is what one made from a video of the task costs instead, such as “About $0.20”. Nothing is made until somebody at the company presses.",
+      message: "{price} from a video. Only when you press for it, and you see the price first",
+      values: { price: estimate(BRAND_PRICES.draftFromRecordingAi) },
     }),
-    price: estimate(BRAND_PRICES.draftFromRecordingAi),
+    price: estimate(BRAND_PRICES.draftFromMaterialAi),
   };
 
   const included = [

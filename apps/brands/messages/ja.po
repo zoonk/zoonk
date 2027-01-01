@@ -515,17 +515,17 @@ msgctxt "publicQuestionsTitle"
 msgid "Questions"
 msgstr "よくある質問"
 
-#. On a company's prices: AI turns the company's video of a task into the draft of a lesson.
+#. On a company's prices: what AI costs for each lesson it writes from the company's own links, files and pictures.
 #: src/components/prices.tsx
-msgctxt "6FUQV0"
-msgid "Each video AI turns into a lesson"
-msgstr "AIがレッスンにする動画1本あたり"
+msgctxt "qH8L9b"
+msgid "Each lesson AI writes for you"
+msgstr "AIが作成するレッスンごとの料金"
 
-#. Under the price of having AI make a lesson from a video. Nothing is made until somebody at the company presses.
+#. Under the price of each lesson AI writes. {price} is what one made from a video of the task costs instead, such as “About $0.20”. Nothing is made until somebody at the company presses.
 #: src/components/prices.tsx
-msgctxt "67ITnc"
-msgid "Only when you press for it, and you see the price first"
-msgstr "利用を依頼したときだけ料金が発生し、事前に料金を確認できます"
+msgctxt "zBJ3T_"
+msgid "{price} from a video. Only when you press for it, and you see the price first"
+msgstr "動画から作成する場合は{price}。作成を依頼したときだけ、事前に料金を確認できます"
 
 #. On the prices card, what a company's plan has: no limit on its lessons or on who opens them.
 #: src/components/prices.tsx
