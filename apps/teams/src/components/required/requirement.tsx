@@ -5,32 +5,31 @@ import { useDueValues } from "@/components/given/day";
 import { HeadCount, HeadLine, ThingHead } from "@/components/look/thing-head";
 import { SIDE_COLUMN_CLASS } from "@/components/side-column";
 import { getRequirementPath } from "@/lib/required-paths";
-import { readCardIn } from "@zoonk/core/requirements/card-in";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
-import { findLawCard } from "@zoonk/core/requirements/requirements";
+import { findEverybodysDay } from "@zoonk/core/teams/results/_utils/whose-day";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { PresentationIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { findObstacle } from "./find-obstacle";
 import { GiveLaw } from "./give-law";
-import { hasPart, listWaiting } from "./has-part";
+import { LawCover } from "./law-cover";
 import { LawFour } from "./law-four";
-import { NoCourseNote, useNoCourseLabel } from "./no-course";
+import { useNoCourseLabel } from "./no-course";
 import { ObstacleCard } from "./obstacle";
-import { type PartRow, type Requirement, toFacts, usePartRows } from "./part-words";
+import { type PartRow, type Requirement, toFacts } from "./part-words";
 import { Reminder } from "./reminder";
 import { MOST_FACES, type ShownPeople, TrainingPeople, getEverybodyPath } from "./training-people";
+import { useRecordWords } from "./use-record-words";
+import { canRemind, isRecorded, isTaughtHere, toReminder, useWhatsNext } from "./whats-next";
 import { YourPart } from "./your-part";
 
 type Shown = { company: string; required: Requirement; runs: boolean };
 
-/** A company's own copy is as long as the company makes it. */
-export function isTaughtHere({ isOwnCourse, taught }: Requirement): boolean {
-  return taught === "here" || isOwnCourse;
+/** It was given, and nobody has it: its course is being written, or is whole and about to reach them. */
+function isOnItsWay({ all, isGiven, ours }: Requirement): boolean {
+  return isGiven && ours !== null && (ours.course !== "written" || (ours.isGoing && all === 0));
 }
 
 function toNamedThing({ id, lawGiving: law, title }: Requirement): NamedThing {
@@ -41,11 +40,6 @@ export function getGiveFrom(required: Requirement): GiveFrom {
   return { what: toNamedThing(required) };
 }
 
-/** Somebody else teaches it, so what's done here is to keep who took it. */
-function isRecorded(required: Requirement): boolean {
-  return !isTaughtHere(required) || required.isInPerson;
-}
-
 export function canGive(required: Requirement): boolean {
   return required.isReady && isTaughtHere(required);
 }
@@ -54,25 +48,28 @@ function HeadState({ required }: { required: Requirement }) {
   const t = useExtracted();
   const noCourse = useNoCourseLabel();
   const { isInPerson, isOwnCourse, taught } = required;
+  const taughtBy = isInPerson ? "inPerson" : taught;
 
-  if (isInPerson || (taught === "inPerson" && !isOwnCourse)) {
+  if (isOnItsWay(required)) {
     return (
       <HeadLine>
-        <PresentationIcon aria-hidden="true" />
-        {noCourse("inPerson")}
+        {t({
+          description: "Under a course the company gave to people before all of it was written.",
+          message: "People get it once it’s ready",
+        })}
       </HeadLine>
     );
   }
 
-  return isTaughtHere(required) ? (
+  return (
     <HeadLine>
-      {t({
-        description: "Under a course the company set up and gave to nobody.",
-        message: "Not given yet",
-      })}
+      {taughtBy === "inPerson" && <PresentationIcon aria-hidden="true" />}
+      {(!isOwnCourse || isInPerson ? noCourse(taughtBy) : null) ??
+        t({
+          description: "Under a course the company set up and gave to nobody.",
+          message: "Not given yet",
+        })}
     </HeadLine>
-  ) : (
-    <NoCourseNote taught={taught} />
   );
 }
 
@@ -83,14 +80,21 @@ function RequirementHead({
   required,
 }: Omit<Shown, "runs"> & { color: string | null }) {
   const toDue = useDueValues(required.today);
-  const { all, cardId, covered, done, id, missing, picture, remind, title } = required;
+  const { all, cardId, covered, done, id, missing, picture, title, today } = required;
   const people = covered.length + missing.length;
+
+  const day = findEverybodysDay(
+    missing.flatMap(({ dueOn, excused }) =>
+      excused ? [] : [{ dueOn: dueOn ? new Date(dueOn) : null }],
+    ),
+    today,
+  );
 
   return (
     <ThingHead ground={cardId ? "neutral" : { company: color }} picture={picture} title={title}>
       {all > 0 ? (
         <HeadCount
-          by={remind.dueOn ? toDue(new Date(remind.dueOn)) : undefined}
+          by={day ? toDue(day) : undefined}
           done={done}
           open={
             people > MOST_FACES
@@ -106,41 +110,45 @@ function RequirementHead({
   );
 }
 
-function RecordLink({ company, isMain, required }: Shown & { isMain: boolean }) {
-  const t = useExtracted();
+function RecordLink({
+  company,
+  isMain,
+  required,
+  size,
+}: Omit<Shown, "runs"> & {
+  isMain: boolean;
+  /** Left out in a bottom bar, which decides it. */
+  size?: "lg";
+}) {
+  const recordWords = useRecordWords();
   const href = getRequirementPath(company, required.id, "/taught");
 
-  const words =
-    required.taught === "inPerson" || required.isInPerson
-      ? t({
-          description:
-            "Opens the page where somebody records a training a person taught in a room: the day, the place and who was there.",
-          message: "Record a class",
-        })
-      : t({
-          description:
-            "Row that opens the page where somebody records who took a training outside Zoonk.",
-          message: "Record who took it",
-        });
+  const words = recordWords({ isInPerson: required.taught === "inPerson" || required.isInPerson });
 
   return isMain ? (
-    <EnterLink href={href}>{words}</EnterLink>
+    <EnterLink href={href} size={size}>
+      {words}
+    </EnterLink>
   ) : (
-    <LearnLink className={buttonVariants({ size: "xl", variant: "outline" })} href={href}>
+    <LearnLink className={buttonVariants({ size: size ?? "xl", variant: "outline" })} href={href}>
       {words}
     </LearnLink>
   );
 }
 
-/** One press for where it stands. It's filled only once nothing above it waits for somebody. */
-function MainAction({
+/**
+ * One press for where it stands. It's filled only once nothing above it waits for somebody, and a reminder isn't there
+ * before that: it would leave out whoever is stuck (`RequirementMenu` has it meanwhile).
+ */
+function toMainAction({
   card,
+  isClear,
   isMain,
   rows,
   ...shown
-}: Shown & { card: LawCard | null; isMain: boolean; rows: readonly PartRow[] }) {
+}: Shown & { card: LawCard | null; isClear: boolean; isMain: boolean; rows: readonly PartRow[] }) {
   const { company, required, runs } = shown;
-  const { id, isGiven, isReady, part, remind, title, today } = required;
+  const { id, isGiven, isReady, part, today } = required;
 
   if (isRecorded(required)) {
     return isReady && <RecordLink isMain={isMain} {...shown} />;
@@ -168,31 +176,20 @@ function MainAction({
     );
   }
 
-  const { length: count } = remind.people;
-
   return (
-    isReady &&
-    count > 0 && (
-      <Reminder
-        company={company}
-        count={count}
-        dueOn={remind.dueOn ? new Date(remind.dueOn) : null}
-        id={id}
-        isMain={isMain}
-        people={count <= MOST_FACES ? remind.people : null}
-        title={title}
-        today={today}
-      />
-    )
+    isClear && canRemind(required) && <Reminder isMain {...toReminder({ company, required })} />
   );
 }
 
 export function RequirementView({
+  children,
   color,
   cost,
   shown,
   ...given
 }: Shown & {
+  /** What people learn in it. */
+  children?: React.ReactNode;
   color: string | null;
   /** What writing costs, only while something isn't in a language some of them read. */
   cost: WritingCost | null;
@@ -200,18 +197,17 @@ export function RequirementView({
   shown: ShownPeople;
 }) {
   const { company, required, runs } = given;
-  const { rules } = required;
-  const locale = useAppLocale();
-  const found = required.cardId ? findLawCard(required.cardId) : null;
-  const card = found && rules ? readCardIn(found, rules.place) : found;
-  const rows = usePartRows(card, required);
-  const obstacle = runs ? findObstacle({ card, locale, required, rows }) : null;
+  const { ours, rules } = required;
+  const { card, isClear, obstacle, rows, tasks } = useWhatsNext({ required, runs });
   const recordsHere = !isRecorded(required);
+  const isComing = isOnItsWay(required);
   const isWaiting = obstacle?.kind === "language" && obstacle.reader.state === "onItsWay";
 
-  const main = (
-    <div className="flex min-w-0 flex-col gap-7">
-      <RequirementHead color={color} company={company} required={required} />
+  // The amber card over it has the filled button, while there's one.
+  const isMain = isClear || isWaiting;
+
+  const toSettle = (
+    <div className="flex flex-col gap-4 empty:hidden">
       {obstacle && (
         <ObstacleCard
           company={company}
@@ -220,18 +216,43 @@ export function RequirementView({
           required={{ id: required.id, part: required.part }}
         />
       )}
-      <TrainingPeople shown={shown} {...given} />
-      {hasPart(required, { recordsHere, rows, runs }) && (
+      {!isComing && (
         <YourPart
           card={card}
           company={company}
-          recordsHere={recordsHere}
           required={toFacts(required)}
-          rows={rows}
-          runs={runs}
-          waiting={listWaiting(required)}
+          tasks={tasks}
+          waits={obstacle !== null}
         />
       )}
+    </div>
+  );
+
+  // Nobody has a record of it yet, so there's only the law and the press that keeps the first.
+  if (card && rules && required.all === 0 && required.isReady && !recordsHere) {
+    return (
+      <LawCover
+        action={<RecordLink company={company} isMain={isMain} required={required} size="lg" />}
+        askIds={required.askIds}
+        card={card}
+        picture={required.picture}
+        rules={rules}
+        taught={required.taught}
+        title={required.title}
+      >
+        {toSettle}
+      </LawCover>
+    );
+  }
+
+  const action = !isComing && toMainAction({ card, isClear, isMain, rows, ...given });
+
+  const main = (
+    <div className="flex min-w-0 flex-col gap-7">
+      <RequirementHead color={color} company={company} required={required} />
+      {toSettle}
+      <TrainingPeople shown={shown} {...given} />
+      {children}
     </div>
   );
 
@@ -240,16 +261,16 @@ export function RequirementView({
       {card && rules ? (
         <div className={SIDE_COLUMN_CLASS}>
           {main}
-          <LawFour card={card} company={company} rules={rules} runs={runs} />
+          <LawFour askIds={required.askIds} card={card} course={ours} rules={rules} />
         </div>
       ) : (
         main
       )}
-      <BottomBar>
-        <BottomBarActions>
-          <MainAction card={card} isMain={!obstacle || isWaiting} rows={rows} {...given} />
-        </BottomBarActions>
-      </BottomBar>
+      {action && (
+        <BottomBar>
+          <BottomBarActions>{action}</BottomBarActions>
+        </BottomBar>
+      )}
     </>
   );
 }

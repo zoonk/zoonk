@@ -102,11 +102,16 @@ export const gbScreens: Requirement = {
   id: "gb-screens",
   languages: ["en"],
   lessons: [
-    { covers: ["posture"], title: { en: "Set up your chair in two minutes" } },
-    { covers: ["screen"], title: { en: "The screen, the window and your neck" } },
-    { covers: ["breaks"], title: { en: "Move before it hurts" } },
+    { covers: ["posture"], picture: "chair", title: { en: "Set up your chair in two minutes" } },
+    {
+      covers: ["screen"],
+      picture: "open window",
+      title: { en: "The screen, the window and your neck" },
+    },
+    { covers: ["breaks"], picture: "running shoe", title: { en: "Move before it hurts" } },
     {
       covers: ["check-your-desk", "eye-tests", "assessment", "eye-test-offer"],
+      picture: "desk",
       title: { en: "Check your desk, here or at home" },
     },
   ],

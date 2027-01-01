@@ -144,19 +144,22 @@ export const gbSafetyBasics: Requirement = {
   id: "gb-safety-basics",
   languages: ["en"],
   lessons: [
-    { covers: ["risks"], title: { en: "What can hurt you here" } },
+    { covers: ["risks"], picture: "warning triangle", title: { en: "What can hurt you here" } },
     {
       covers: ["protection", "your-duties", "job-training"],
+      picture: "hard hat",
       title: { en: "Who does what to keep you safe" },
     },
     {
       covers: ["emergencies"],
       from: [{ article: "20 minutes", text: NHS_BURNS.id }],
+      picture: "medical cross",
       title: { en: "When something goes wrong" },
     },
     {
       covers: ["speak-up", "safety-information"],
       from: [{ article: "0800 0320 121", text: HSENI.id }],
+      picture: "speech bubble",
       title: { en: "“That doesn’t look safe”" },
     },
   ],

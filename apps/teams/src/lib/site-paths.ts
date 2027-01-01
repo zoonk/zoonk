@@ -30,7 +30,7 @@ export const MENU_PATHS = [
   DOCS_PATH,
 ] as const satisfies readonly OpenPath[];
 
-/** Each page is also built in these currencies, under `/in/<currency>`. The proxy serves them at the page's own address. */
+/** Each page is also built in these currencies, under `/in/<currency>`. `page-routes.ts` serves them at the page's own address. */
 export const OTHER_CURRENCIES = BILL_CURRENCIES.filter((currency) => currency !== DEFAULT_CURRENCY);
 
 export function getCurrencyPath({ currency, path }: { currency: string; path: string }): string {

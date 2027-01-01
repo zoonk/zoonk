@@ -1,4 +1,5 @@
 import { getAllMessages } from "@/i18n/messages";
+import { editorMessages } from "@zoonk/editor/messages";
 import { mergeMessages } from "@zoonk/learner-web/i18n/merge-messages";
 import { isJsonObject } from "@zoonk/utils/json";
 import {
@@ -34,15 +35,16 @@ export default getRequestConfig(async () => {
     throw new Error(`No studio messages for ${locale}`);
   }
 
-  const [english, team, main] = await Promise.all([
+  const [english, team, main, editor] = await Promise.all([
     getTeamMessages(DEFAULT_LOCALE),
     getTeamMessages(locale),
     getAllMessages(locale),
+    editorMessages(locale),
   ]);
 
   return {
     locale: getFormattingLocale(locale),
-    messages: mergeMessages(english, team, main, studio.default),
+    messages: mergeMessages(english, team, main, editor, studio.default),
     timeZone: "UTC",
   };
 });

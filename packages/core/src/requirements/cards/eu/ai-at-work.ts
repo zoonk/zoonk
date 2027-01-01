@@ -189,6 +189,7 @@ export const euAiAtWork: Requirement = {
   lessons: [
     {
       covers: ["what-ai-is"],
+      picture: "dice",
       title: {
         de: "Klingt sicher, stimmt nicht immer",
         en: "It sounds sure. It isn’t always right",
@@ -201,6 +202,7 @@ export const euAiAtWork: Requirement = {
     },
     {
       covers: ["our-tools", "fit"],
+      picture: "toolbox",
       title: {
         de: "Unsere KI, und wofür sie da ist",
         en: "Our AI, and what it’s for",
@@ -213,6 +215,7 @@ export const euAiAtWork: Requirement = {
     },
     {
       covers: ["risks"],
+      picture: "magnifying glass",
       title: {
         de: "Prüfen, bevor du es abschickst",
         en: "Check before you send",
@@ -225,6 +228,7 @@ export const euAiAtWork: Requirement = {
     },
     {
       covers: ["data"],
+      picture: "padlock",
       title: {
         de: "Was nicht in den Prompt gehört",
         en: "What stays out of the prompt",
@@ -237,6 +241,7 @@ export const euAiAtWork: Requirement = {
     },
     {
       covers: ["people-affected", "forbidden"],
+      picture: "person",
       title: {
         de: "Wenn es um Menschen geht",
         en: "When it’s about people",
@@ -249,6 +254,7 @@ export const euAiAtWork: Requirement = {
     },
     {
       covers: ["say-its-ai"],
+      picture: "price tag",
       title: {
         de: "Sag, dass es von KI ist",
         en: "Say it was made with AI",

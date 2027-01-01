@@ -3,9 +3,14 @@ import { type TransactionClient, db } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import { findOurCompany } from "../our-company";
 
-export type OurTraining = { languages: readonly string[]; mark: number | null; version: number };
+export type OurTraining = {
+  /** The ones it's whole in. None before the first company gives it, and while it's written. */
+  languages: readonly string[];
+  mark: number | null;
+  version: number;
+};
 
-/** By the law's card, all of them or these. One whose lessons aren't written isn't here, so no company is ever offered it. */
+/** By the law's card, all of them or these, written or not. */
 export async function findOurTrainings(
   tx: TransactionClient = db,
   cardIds?: readonly string[],
@@ -16,8 +21,7 @@ export async function findOurTrainings(
     ? await systemDb(tx, organizationId).query.teamsTrainings.findMany({
         where: {
           cardId: cardIds ? { in: [...cardIds] } : { isNotNull: true },
-          editions: { readyAt: { isNotNull: true } },
-          state: "ready",
+          state: { ne: "retired" },
         },
         with: {
           editions: { columns: { language: true }, where: { readyAt: { isNotNull: true } } },

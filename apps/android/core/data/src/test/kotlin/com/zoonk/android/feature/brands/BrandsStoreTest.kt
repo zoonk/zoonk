@@ -6,25 +6,22 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
-import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.onboarding.Refusal
 import com.zoonk.android.feature.onboarding.WriteOutcome
-import com.zoonk.api.models.AcademyCoursePlanInput
-import com.zoonk.api.models.BrandCourse
-import com.zoonk.api.models.BrandCourseProduct
 import com.zoonk.api.models.BrandFollowState
 import com.zoonk.api.models.BrandOpening
 import com.zoonk.api.models.BrandOpeningSummary
 import com.zoonk.api.models.BrandProduct
 import com.zoonk.api.models.BrandProfile
-import com.zoonk.api.models.BrandRequest
-import com.zoonk.api.models.BrandRequestInput
 import com.zoonk.api.models.BrandSummary
+import com.zoonk.api.models.CompanyAskInput
+import com.zoonk.api.models.CompanyCourse
+import com.zoonk.api.models.CompanyLesson
 import com.zoonk.api.models.FollowedBrand
 import com.zoonk.api.models.FollowedProduct
-import com.zoonk.api.models.OpeningPlanInput
+import com.zoonk.api.models.LessonVisitInput
 import com.zoonk.api.models.SharedCompany
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -108,71 +105,11 @@ class BrandsStoreTest {
         }
 
     @Test
-    fun aCourseLinkInAnotherLanguageOpensTheCourseInsteadOfTheCompany() =
-        runTest(dispatcher) {
-            val chain = course("chain")
-            val linked = mapOf("corrente" to chain, "freio" to course("freio"))
-            val store = BrandsStore(FakeBrandsApi(UUID.randomUUID(), linked), cache)
-            // The page in the app's language holds one course, and one of the links names another edition.
-            val brand = profile(chain)
-
-            suspend fun open(slug: String): BrandCourseOpening {
-                if (brand.holds(slug)) return brand.openingOf(slug, read = null)
-                val read = store.course[CourseInLanguage("halden", slug, "en")]
-                read.load()
-                return brand.openingOf(slug, read.state.value)
-            }
-
-            assertEquals(BrandCourseOpening.Course(chain), open("chain"))
-            assertEquals(BrandCourseOpening.Course(chain), open("corrente"))
-            assertEquals(BrandCourseOpening.Course(course("freio")), open("freio"))
-            assertEquals(BrandCourseOpening.Company, open("nothing"))
-            assertEquals(
-                BrandCourseOpening.Reading(LoadState.Failed(ApiError.Network)),
-                brand.openingOf("unread", LoadState.Failed(ApiError.Network)),
-            )
-        }
-
-    private fun course(slug: String) =
-        BrandCourse(
-            byZoonk = false,
-            id = UUID.nameUUIDFromBytes(slug.toByteArray()),
-            imageUrl = null,
-            isHowTo = false,
-            lessonCount = 1,
-            lessons = listOf(slug),
-            line = slug,
-            product = BrandCourseProduct(UUID.nameUUIDFromBytes(byteArrayOf()), "Bikes", "bikes"),
-            slug = slug,
-            title = slug,
-            topicId = null,
-        )
-
-    private fun profile(course: BrandCourse) =
-        BrandProfile(
-            allCourses = listOf(course),
-            color = null,
-            domain = null,
-            hasJobs = false,
-            id = UUID.randomUUID(),
-            isClaimed = true,
-            isVerified = true,
-            line = null,
-            links = emptyList(),
-            logo = null,
-            name = "Halden Bikes",
-            products = emptyList(),
-            slug = "halden",
-            topics = emptyList(),
-            url = null,
-        )
-
-    @Test
     fun whatAPlanStillNeedsIsAnAnswerNotAFailure() =
         runTest(dispatcher) {
             val answers =
                 listOf("CONSENT_NEEDED" to 409, "OPENING_CLOSED" to 409, "PLUS_REQUIRED" to 402).map { (code, status) ->
-                    val store = BrandRequestsStore(RefusingRequests(code, status), cache) { null }
+                    val store = JobPlansStore({ _, _, _ -> throw ApiException(ApiError.Unavailable, code, status) }, cache)
                     store.prepare(BrandJob("halden", "mechanic"), agreed = false, language = "en")
                 }
             assertEquals(
@@ -181,21 +118,10 @@ class BrandsStoreTest {
             )
 
             session.session = null
-            val visitor = BrandRequestsStore(RefusingRequests("UNUSED", 500), cache) { null }
+            val visitor = JobPlansStore({ _, _, _ -> unused() }, cache)
             assertEquals(
                 WriteOutcome.Refused(Refusal.SignUpRequired),
                 visitor.prepare(BrandJob("halden", "mechanic"), agreed = false, language = "en"),
-            )
-        }
-
-    @Test
-    fun aCourseTheCompanyTookAwayIsNotAFailedPlan() =
-        runTest(dispatcher) {
-            val store = BrandRequestsStore(RefusingRequests("NOT_FOUND", 404, ApiError.NotFound), cache) { null }
-
-            assertEquals(
-                CompanyPlanStart.CourseGone,
-                (store.startCourse("halden", UUID.randomUUID(), agreed = false, language = "en") as WriteOutcome.Done).value,
             )
         }
 }
@@ -203,7 +129,6 @@ class BrandsStoreTest {
 /** One company, whose followers agree first. */
 private class FakeBrandsApi(
     private val id: UUID,
-    private val linked: Map<String, BrandCourse> = emptyMap(),
 ) : BrandsApi {
     private var followed = emptySet<FollowTarget>()
     var restFails = false
@@ -271,7 +196,23 @@ private class FakeBrandsApi(
         language: String,
     ): BrandProfile = unused()
 
-    override suspend fun course(course: CourseInLanguage): BrandCourse = linked[course.slug] ?: throw ApiException(ApiError.NotFound)
+    override suspend fun lesson(address: PageLessonAddress): CompanyLesson = unused()
+
+    override suspend fun course(course: CourseInLanguage): CompanyCourse = unused()
+
+    override suspend fun lessonWords(brand: BrandInLanguage): Map<UUID, SaidInLesson> = unused()
+
+    override suspend fun countVisit(
+        session: AuthenticatedSession?,
+        brandSlug: String,
+        lessonId: UUID,
+        visit: LessonVisitInput,
+    ): Unit = unused()
+
+    override suspend fun ask(
+        brandSlug: String,
+        input: CompanyAskInput,
+    ): Unit = unused()
 
     override suspend fun jobs(brandSlug: String): List<BrandOpeningSummary> = unused()
 
@@ -302,47 +243,6 @@ private class FakeBrandsApi(
     override suspend fun stopSharing(
         session: AuthenticatedSession,
         id: UUID,
-    ): Unit = unused()
-}
-
-private class RefusingRequests(
-    private val code: String,
-    private val status: Int,
-    private val error: ApiError = ApiError.Unavailable,
-) : BrandRequestsApi {
-    override suspend fun prepare(
-        session: AuthenticatedSession,
-        job: BrandJob,
-        input: OpeningPlanInput,
-    ): Unit = throw ApiException(error, code, status)
-
-    override suspend fun startCourse(
-        session: AuthenticatedSession,
-        brandSlug: String,
-        courseId: UUID,
-        input: AcademyCoursePlanInput,
-    ): Unit = throw ApiException(error, code, status)
-
-    override suspend fun send(
-        session: AuthenticatedSession,
-        brandSlug: String,
-        input: BrandRequestInput,
-    ): BrandRequest = unused()
-
-    override suspend fun read(
-        session: AuthenticatedSession,
-        id: String,
-    ): BrandRequest = unused()
-
-    override suspend fun readAgain(
-        session: AuthenticatedSession,
-        id: String,
-    ): BrandRequest = unused()
-
-    override suspend fun start(
-        session: AuthenticatedSession,
-        id: String,
-        agreed: Boolean,
     ): Unit = unused()
 }
 

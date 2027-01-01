@@ -4,10 +4,10 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { pickKeys } from "@zoonk/utils/records";
 import { inTurn } from "../../../_utils/in-turn";
 import { type SystemDb, systemDb } from "../../access/system-db";
-import { giveAndTell } from "../../giving/give-and-tell";
 import { oweMessages } from "../../messages/owe-message";
 import { readToday } from "../../people/_utils/read-today";
 import { LET_IN, endStays, openStays } from "../../people/stays";
+import { giveMissingToAll } from "../../work/give-missing";
 import { type PersonChange, type PlannedPerson } from "../list/find-change";
 import { findTaken } from "./find-taken";
 import { inviteNewEmails } from "./invite-new-email";
@@ -173,7 +173,7 @@ async function changePeople(
     people: lot.filter(({ teams: listed }) => listed.length === 1).map(({ id }) => id),
   });
 
-  await giveAndTell(tx, { now, organizationId, personIds: lot.map(({ id }) => id) });
+  await giveMissingToAll(tx, { now, organizationId, personIds: lot.map(({ id }) => id) });
 
   return {
     ...made,
@@ -238,7 +238,7 @@ export async function addLot(
   const { today } = await readToday(db, now);
   const leads = await addLeads(db, { leads: agreed.leads, today });
 
-  await giveAndTell(tx, {
+  await giveMissingToAll(tx, {
     now,
     organizationId,
     personIds: leads.joined.map(({ personId }) => personId),

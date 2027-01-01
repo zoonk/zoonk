@@ -4,12 +4,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { type z } from "zod";
 import { anEmail } from "../_test-utils/an-email";
 import { ask, get } from "../_test-utils/ask-teams";
+import { letThemKnow, sendMessage } from "../_test-utils/send-message";
 import { signedInAs } from "../_test-utils/sign-in";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { type OwnCapability } from "../access/define-teams-capability";
 import { runOwnCapability } from "../access/run-own-capability";
 import { changeTheirDay } from "../giving/change-day";
-import { takeMessage } from "../messages/send-messages";
 import { changeGroupPeople } from "../people/change-group-people";
 import { letWaitingIn } from "../people/let-waiting-in";
 import { sayAway } from "../people/say-away";
@@ -197,7 +197,7 @@ describe("somebody's first month", () => {
     const [note] = await world.db.query.teamsMessages.findMany({ where: { kind: "newPeople" } });
     const atNine = setDay("2026-05-26");
 
-    await expect(takeMessage({ id: note?.id ?? "", now: atNine })).resolves.toMatchObject({
+    await expect(sendMessage({ id: note?.id ?? "", now: atNine })).resolves.toMatchObject({
       facts: { items: [{ name: "Theo Lang", title: "Laptop, headset, badge" }] },
     });
 
@@ -602,7 +602,24 @@ describe("somebody's first month", () => {
 
     const messages = await world.db.query.teamsMessages.findMany({ where: { personId: nina.id } });
 
-    expect(messages.map(({ kind }) => kind)).toStrictEqual(["firstMonth"]);
+    expect(messages).toHaveLength(1);
+
+    await expect(
+      sendMessage({ id: messages[0]?.id ?? "", now: messages[0]?.notBefore ?? new Date() }),
+    ).resolves.toMatchObject({
+      facts: { month: { by: "Leo Martins", startsOn: new Date("2026-06-05") }, things: [] },
+      kind: "given",
+    });
+
+    // Its page shows one more thing to do in it, and nobody writes about that.
+    const change = { kind: "row", thing: todo("Day three", { day: 3 }) };
+    await get(world, { as: "writer", capability: changePath, sent: { change, pathId } });
+
+    await expect(listDays(world, nina.id)).resolves.toHaveLength(3);
+
+    await expect(
+      world.db.$count(tables.teamsMessages, matching.teamsMessages({ personId: nina.id })),
+    ).resolves.toBe(1);
 
     await get(world, {
       as: "leo",
@@ -690,6 +707,7 @@ describe("somebody's first month", () => {
     });
 
     // Two days before it's due they hear of it, which nothing in a month does.
+    await letThemKnow(world);
     await oweReminders({ now: setDay("2027-06-02", DAWN), organizationId });
 
     const reminder = await client.query.teamsMessages.findFirst({
@@ -697,7 +715,7 @@ describe("somebody's first month", () => {
     });
 
     await expect(
-      takeMessage({ id: reminder?.id ?? "", now: setDay("2027-06-02") }),
+      sendMessage({ id: reminder?.id ?? "", now: setDay("2027-06-02") }),
     ).resolves.toMatchObject({ facts: { titles: ["Harassment at work"] } });
   });
 

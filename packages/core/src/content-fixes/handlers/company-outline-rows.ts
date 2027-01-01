@@ -117,6 +117,7 @@ export async function insertLessons(
         id: lesson.id,
         identityKey: keyOf(home, `lesson:${lesson.id}`),
         normalizedTitle: normalizeString(lesson.title),
+        originalId: lesson.originalId,
         slug: slugs[index] ?? lesson.id,
         title: lesson.title,
       })),
@@ -132,6 +133,16 @@ export async function insertLessons(
       await applyLessonScreens(tx, written, context);
     }
   }
+}
+
+/** Its new lessons and the ones it takes in, in the order whoever added it gave them. */
+function listChapterIds({ lessons, picked = [] }: ChapterRow): string[] {
+  return picked
+    .toSorted((one, other) => one.position - other.position)
+    .reduce(
+      (ids, { id, position }) => ids.toSpliced(position, 0, id),
+      lessons.map((lesson) => lesson.id),
+    );
 }
 
 export async function insertChapters(
@@ -177,6 +188,7 @@ export async function insertChapters(
         id: chapter.id,
         identityKey: keyOf(home, `chapter:${chapter.id}`),
         normalizedTitle: normalizeString(chapter.title),
+        originalId: chapter.originalId,
         outlineStatus: "completed" as const,
         slug: slugs[index] ?? chapter.id,
         title: chapter.title,
@@ -201,7 +213,7 @@ export async function insertChapters(
     // oxlint-disable-next-line no-await-in-loop -- As above.
     await placeChapterLessonsInTransaction(tx, {
       chapterId: chapter.id,
-      lessonIds: chapter.lessons.map((lesson) => lesson.id),
+      lessonIds: listChapterIds(chapter),
     });
   }
 }

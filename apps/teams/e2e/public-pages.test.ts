@@ -12,7 +12,7 @@ const PAGES = [
   { headline: "Lift trucks: what the law asks", path: "/required/gb-forklifts" },
   { headline: "The hard call, before the hard call.", path: "/practice" },
   { headline: "Ask the AI you already use.", path: "/your-ai" },
-  { headline: "Start free. $5 a person when your team joins.", path: "/pricing" },
+  { headline: "Start free. Pay with a team.", path: "/pricing" },
   { headline: "You see who finished. Never what they got wrong.", path: "/privacy" },
   { headline: "Terms for teams", path: "/terms" },
   { headline: "Train your team from your own AI", path: "/docs" },
@@ -155,7 +155,7 @@ test("a visitor in Brazil reads prices in reais at the same address, also after 
 
   await page.goto("/en/pricing");
 
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("R$19 a person");
+  await expect(page.getByRole("main").getByText("R$19", { exact: true }).first()).toBeVisible();
   await expect(page).toHaveURL(/\/en\/pricing$/u);
 
   await page.getByRole("link", { name: "Courses" }).first().click();
@@ -185,26 +185,31 @@ test("an AI agent asking for Markdown reads the prices of its reader's country a
   expect(american).toContain("BRL: 19 a month for each person");
 });
 
-test("a law's page says what it asks, promises no course before ours is written, and only opens in the languages it has", async ({
+test("a law's page names its lessons, answers a question once it's pressed, and only opens in the languages it has", async ({
   page,
 }) => {
   await page.goto("/pt/required/br-harassment");
 
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Lei 14.457");
 
-  await expect(page.getByRole("link", { name: "Lei nº 14.457" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Ler a lei" })).toHaveAttribute(
     "href",
     /^https:\/\/www\.planalto\.gov\.br\//u,
   );
 
-  await expect(page.getByRole("listitem").filter({ hasText: "O que é assédio" })).toHaveText(
-    "O que é assédio",
-  );
+  await expect(
+    page.getByRole("main").getByRole("listitem").filter({ hasText: "O que é assédio" }).first(),
+  ).toBeVisible();
 
   await page.goto("/en/required/br-harassment");
 
-  await expect(page.getByText("Our course on it isn’t ready yet.")).toBeVisible();
-  await expect(page.getByText("a Zoonk course ready to give to your team")).toBeHidden();
+  const coverage = page.getByText(/^Check it yourself/u);
+
+  await expect(coverage).toBeHidden();
+
+  await page.getByText("Does this course cover what the law asks?").click();
+
+  await expect(coverage).toBeVisible();
 
   await page.goto("/fr/required/br-harassment");
 
@@ -224,10 +229,24 @@ test("before any script loads, somebody in Texas who handles food finds their la
   const newYork = laws.filter({ hasText: "Sexual harassment at work, New York" });
 
   await expect(page.getByRole("radio", { name: "United States" })).toBeChecked();
-  await expect(newYork).toBeVisible();
+  await expect(laws.filter({ hasText: "Fire and emergencies" }).first()).toBeVisible();
+  await expect(newYork).toBeHidden();
   await expect(food.filter({ visible: true })).toHaveCount(0);
 
-  await page.getByRole("combobox", { name: "Which state?" }).selectOption("Texas");
+  const state = page.getByRole("combobox", { name: "Which state?" });
+  await state.selectOption("New York");
+
+  await expect(newYork).toBeVisible();
+
+  const forklifts = page.getByText("Forklifts", { exact: true }).first();
+
+  await expect(forklifts).toBeHidden();
+
+  await page.getByText("More kinds").click();
+
+  await expect(forklifts).toBeVisible();
+
+  await state.selectOption("Texas");
   await page.getByText("Food", { exact: true }).click();
 
   await expect(food.filter({ visible: true })).toHaveAttribute(

@@ -2,6 +2,12 @@ import "server-only";
 import { db } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning, reportFailure } from "@zoonk/utils/logger";
+import {
+  type AttachedCopies,
+  copyAttached,
+  deleteUnusedCopies,
+} from "../../brands/attachments/_utils/attached-copies";
+import { releaseAttachments } from "../../brands/attachments/_utils/hold-attachments";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import {
   collectCourseContentTags,
@@ -9,7 +15,8 @@ import {
   revalidateCourseContent,
 } from "../../cache/revalidate-course-content";
 import { brandTeamTag } from "../../cache/tags";
-import { openWrittenTrainings } from "../../teams/required/keep-our-trainings";
+import { settleLaws } from "../../teams/writing/settle-laws";
+import { contentFixChangesSchema } from "../contract";
 import { applyApprovedFix, applyFixesTogether } from "./apply-approved-fix";
 import { getFixCacheTags } from "./apply-content-fix";
 import { logContentFix } from "./content-fix-view";
@@ -17,8 +24,10 @@ import { type Decided, readOutcomes } from "./decision";
 import { cacheUnits } from "./fix-cache-units";
 import { type FixScope, ofScope } from "./fix-scope";
 import { type FixUnit } from "./resolved-change";
+import { listAttached } from "./written-screens";
 
 type ApprovedBatch = { batchId: string; deciderId: string; scope: FixScope };
+type CopiedBatch = ApprovedBatch & { copies: AttachedCopies };
 
 async function notifyApps(units: readonly FixUnit[]): Promise<boolean> {
   const { error } = await safeAsync(async () => {
@@ -43,12 +52,16 @@ async function notifyApps(units: readonly FixUnit[]): Promise<boolean> {
 
 async function applyOne({
   batchId,
+  copies,
   deciderId,
   fixId,
   scope,
-}: ApprovedBatch & { fixId: string }): Promise<FixUnit[]> {
+}: CopiedBatch & { fixId: string }): Promise<FixUnit[]> {
   const started = performance.now();
-  const { data, error } = await safeAsync(() => applyApprovedFix({ deciderId, fixId, scope }));
+
+  const { data, error } = await safeAsync(() =>
+    applyApprovedFix({ copies, deciderId, fixId, scope }),
+  );
 
   if (error) {
     logWarning("An approved content fix couldn't apply; resuming the batch tries it again", error);
@@ -66,12 +79,16 @@ async function applyOne({
 
 async function applyWhole({
   batchId,
+  copies,
   deciderId,
   fixIds,
   scope,
-}: ApprovedBatch & { fixIds: readonly string[] }): Promise<FixUnit[]> {
+}: CopiedBatch & { fixIds: readonly string[] }): Promise<FixUnit[]> {
   const started = performance.now();
-  const { data, error } = await safeAsync(() => applyFixesTogether({ deciderId, fixIds, scope }));
+
+  const { data, error } = await safeAsync(() =>
+    applyFixesTogether({ copies, deciderId, fixIds, scope }),
+  );
 
   if (error) {
     logWarning("An edit couldn't apply; finishing it tries it again", error);
@@ -91,7 +108,7 @@ async function applyWhole({
 async function applyInOrder({
   fixIds,
   ...batch
-}: ApprovedBatch & { fixIds: readonly string[] }): Promise<FixUnit[]> {
+}: CopiedBatch & { fixIds: readonly string[] }): Promise<FixUnit[]> {
   const [fixId, ...rest] = fixIds;
 
   if (!fixId) {
@@ -106,7 +123,7 @@ async function applyInOrder({
 
 /** What it applied stays when this fails: the day's round opens the same courses. */
 async function openOurCourses(): Promise<void> {
-  const { error } = await safeAsync(() => openWrittenTrainings());
+  const { error } = await safeAsync(() => settleLaws());
 
   if (error) {
     reportFailure("A course whose lessons are all written couldn't open", { error });
@@ -125,17 +142,23 @@ export async function applyApprovedBatch({
   const { batchId, deciderId, scope } = batch;
 
   const approved = await db.query.contentFixes.findMany({
-    columns: { id: true },
+    columns: { changes: true, id: true },
     orderBy: { id: "asc" },
     where: { ...ofScope(scope), batchId, deciderId, status: "approved" },
   });
 
   const fixIds = approved.map((fix) => fix.id);
 
+  const copies = await copyAttached(
+    listAttached(approved.flatMap((fix) => contentFixChangesSchema.parse(fix.changes))),
+  );
+
   const units =
     isWhole && fixIds.length > 0
-      ? await applyWhole({ ...batch, fixIds })
-      : await applyInOrder({ ...batch, fixIds });
+      ? await applyWhole({ ...batch, copies, fixIds })
+      : await applyInOrder({ ...batch, copies, fixIds });
+
+  await Promise.all([deleteUnusedCopies(copies), releaseAttachments([batchId])]);
 
   if (scope.kind === "company") {
     revalidateCacheTags([brandTeamTag(scope.organizationId)]);

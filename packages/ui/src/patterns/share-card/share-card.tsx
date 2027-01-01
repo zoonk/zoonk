@@ -1,8 +1,7 @@
 import { type CSSProperties, type ReactNode } from "react";
 
 export const SHARE_CARD_SIZE = { height: 630, width: 1200 };
-export const SHARE_CARD_INK = "#111113";
-export const SHARE_CARD_MUTED = "#6b6b70";
+export const SHARE_CARD_INKS = { ink: "#111113", muted: "#6b6b70", page: "#ffffff" };
 export const SHARE_CARD_PADDING = 80;
 
 /**
@@ -12,6 +11,7 @@ export const SHARE_CARD_PADDING = 80;
 export function ShareCard({
   address,
   children,
+  inks: { ink, muted, page } = SHARE_CARD_INKS,
   mark,
   name,
   titleStyle,
@@ -19,6 +19,7 @@ export function ShareCard({
   address: string;
   /** The large line. */
   children: ReactNode;
+  inks?: typeof SHARE_CARD_INKS;
   /** 72px square. */
   mark: ReactNode;
   name: string;
@@ -27,8 +28,8 @@ export function ShareCard({
   return (
     <div
       style={{
-        background: "#ffffff",
-        color: SHARE_CARD_INK,
+        background: page,
+        color: ink,
         display: "flex",
         flexDirection: "column",
         height: "100%",
@@ -44,7 +45,7 @@ export function ShareCard({
       <div style={{ display: "flex", flexWrap: "wrap", letterSpacing: "-0.036em", ...titleStyle }}>
         {children}
       </div>
-      <div style={{ color: SHARE_CARD_MUTED, display: "flex", fontSize: 32 }}>{address}</div>
+      <div style={{ color: muted, display: "flex", fontSize: 32 }}>{address}</div>
     </div>
   );
 }

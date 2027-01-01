@@ -1,6 +1,6 @@
 import { resolveTxt } from "node:dns/promises";
 import { safeAsync } from "@zoonk/utils/error";
-import { parse } from "parse5";
+import { parsePage } from "../../library/products/parse-page";
 import { fetchDocument } from "../../library/sources/fetch-document";
 
 const FILE_BYTES = 512;
@@ -73,7 +73,9 @@ export async function checkWebProof(input: { domain: string; method: string; tok
     return false;
   }
 
-  const html = parse(text).childNodes.find((node) => "tagName" in node && node.tagName === "html");
+  const html = parsePage(text).childNodes.find(
+    (node) => "tagName" in node && node.tagName === "html",
+  );
 
   if (!html || !("childNodes" in html)) {
     return false;

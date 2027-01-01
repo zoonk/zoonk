@@ -55,6 +55,7 @@ function serverProblems(questions: LastQuestions, language: string): string[] {
 
   const empty = toNewScreenLesson({
     language,
+    page: null,
     skillIds: ["the lesson's own"],
     targetLanguage: null,
     title: "",

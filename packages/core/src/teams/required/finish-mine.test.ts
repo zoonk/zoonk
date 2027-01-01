@@ -7,6 +7,7 @@ import { listOwed } from "../../_test-utils/follow-ups";
 import { findLawCard } from "../../requirements/requirements";
 import { ask, get } from "../_test-utils/ask-teams";
 import { certificateOf } from "../_test-utils/files-of";
+import { giveEveryoneFor } from "../_test-utils/give-everyone";
 import { startPaying } from "../_test-utils/paying-team";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { companyDb } from "../access/company-db";
@@ -23,7 +24,6 @@ import {
   sendCertificate,
 } from "../proof/sent-certificates";
 import { seeHome } from "../results/see-home";
-import { giveMissing } from "../work/give-missing";
 import { keepText } from "../work/texts";
 import { sayWordsRead, seeCompanyWords, seeWhatsLeft, signPolicy } from "./finish-mine";
 import { answerQuestionToMe, askAboutTraining, seeQuestionsToMe } from "./questions";
@@ -65,21 +65,7 @@ async function makeChicago(minutes: number) {
     .insert(tables.teamsEditions)
     .values({ courseId: randomUUID(), language: "en", readyAt: new Date(), trainingId });
 
-  await world.db
-    .insert(tables.teamsAssignments)
-    .values({ forEveryone: true, kind: "training", trainingId });
-
-  await db.transaction((tx) =>
-    giveMissing(tx, {
-      now: new Date(),
-      organizationId: world.organizationId,
-      personIds: [nina.id],
-    }),
-  );
-
-  const work = foundRow(
-    await world.db.query.teamsWorks.findFirst({ where: { personId: nina.id, trainingId } }),
-  );
+  const work = await giveEveryoneFor(world, { personId: nina.id, trainingId });
 
   await world.db
     .insert(tables.teamsOwnParts)

@@ -1,6 +1,6 @@
 import { getProductMetadata } from "@/lib/brands/brand-metadata";
 import { readProduct } from "@/lib/brands/read-brand";
-import { ProductUses } from "@zoonk/learner-web/company/product-uses";
+import { ProductLessons } from "@zoonk/learner-web/company/lesson-list";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 
@@ -34,10 +34,11 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     product && (
-      <ProductUses
+      <ProductLessons
         color={product.brand.color}
+        courses={product.courses}
         home={`/b/${product.brand.slug}`}
-        product={product}
+        lessons={product.companyCourses}
       />
     )
   );

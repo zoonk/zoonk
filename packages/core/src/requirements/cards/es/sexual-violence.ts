@@ -117,15 +117,18 @@ export const esSexualViolence: Requirement = {
     {
       covers: ["sexual-violence"],
       from: [{ article: "art. 178", text: SPAIN_PENAL_CODE.id }],
+      picture: "hand",
       title: { en: "Without a yes, it’s violence", es: "Sin un sí, es violencia" },
     },
     {
       covers: ["sexual-harassment"],
       from: [{ article: "art. 184", text: SPAIN_PENAL_CODE.id }],
+      picture: "speech bubble",
       title: { en: "It wasn’t “just a joke”", es: "No era “solo una broma”" },
     },
     {
       covers: ["sex-based-harassment"],
+      picture: "balance scale",
       title: { en: "Treated worse because of their sex", es: "Peor trato por ser mujer u hombre" },
     },
     {
@@ -135,10 +138,12 @@ export const esSexualViolence: Requirement = {
         { article: "Canal Prioritario", text: AEPD_PRIORITY.id },
         { article: "017", text: INCIBE_017.id },
       ],
+      picture: "smartphone",
       title: { en: "Messages, photos and groups", es: "Mensajes, fotos y grupos" },
     },
     {
       covers: ["job-risks", "risk-assessment"],
+      picture: "magnifying glass",
       title: { en: "Where the risk is in each job", es: "Dónde está el riesgo en cada puesto" },
     },
     {
@@ -147,6 +152,7 @@ export const esSexualViolence: Requirement = {
         { article: "arts. 10 y 20.5", text: LEY_23_2015.id },
         { article: "016", text: TELEFONO_016.id },
       ],
+      picture: "megaphone",
       title: { en: "How to report it here", es: "Cómo denunciarlo aquí" },
     },
   ],

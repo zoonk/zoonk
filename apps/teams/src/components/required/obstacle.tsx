@@ -1,13 +1,15 @@
 "use client";
 
+import { TryAgain } from "@/components/courses/try-again";
 import { useCourseRefusals } from "@/components/courses/use-refusals";
 import { type WritingCost, useWritingPrice } from "@/components/courses/writing-price";
 import { useLanguageInSentence } from "@/components/given/given-title";
 import { SettleCard } from "@/components/look/settle-card";
 import { toFacePerson } from "@/components/look/to-face-person";
 import { useChange } from "@/components/use-change";
-import { addWordsLanguageAction } from "@/lib/actions/training-actions";
+import { addWordsLanguageAction, writeAgainAction } from "@/lib/actions/training-actions";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
 import { FaceStack } from "@zoonk/learn/_components/person-face";
 import { getFirstName } from "@zoonk/utils/first-name";
 import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
@@ -17,6 +19,8 @@ import { AskState } from "./law-picks";
 import { ScheduleCard } from "./law-schedule";
 import { OtherPlace } from "./other-place";
 import { type PartRow, type Requirement } from "./part-words";
+import { TaskPicture } from "./task-row";
+import { getTaskPicture, isPerson, useAddWords } from "./use-add-words";
 import { useAskParts } from "./use-ask-parts";
 import { useOtherLanguageWords } from "./use-other-language-words";
 import { useWhyAsked } from "./use-why-asked";
@@ -36,14 +40,15 @@ function MissingPart({
   const t = useExtracted();
   const whyAsked = useWhyAsked();
   const { ask, sheet } = useAskParts({ company, part, rows, trainingId });
+  const addWords = useAddWords();
   const [first] = rows;
-  const isPerson = first.id === "answerer" || first.id === "otherAnswerer";
 
   return (
     <>
       <SettleCard
+        picture={<TaskPicture name={getTaskPicture(first)} />}
         line={
-          isPerson
+          isPerson(first)
             ? t({
                 description:
                   "Under “Who answers questions”, on the page of a course that can't be given before the company says who.",
@@ -61,16 +66,7 @@ function MissingPart({
           }
           size="lg"
         >
-          {isPerson
-            ? t({
-                description: "A button. Picks the person who answers questions about a course.",
-                message: "Pick somebody",
-              })
-            : t({
-                description:
-                  "A button. Opens the field for what a company has to say of its own, such as its policy.",
-                message: "Add it",
-              })}
+          {addWords(first)}
         </EnterButton>
       </SettleCard>
       {sheet}
@@ -123,6 +119,24 @@ function WriteIt({
   );
 }
 
+function Faces({
+  count,
+  faces,
+}: {
+  count: number;
+  faces: Extract<Obstacle, { kind: "language" }>["faces"];
+}) {
+  return (
+    <FaceStack
+      count={count}
+      isNamed
+      most={FACES}
+      people={faces.map((person) => toFacePerson(person))}
+      size={count === 1 ? FACE_ALONE : FACE_BESIDE}
+    />
+  );
+}
+
 function OtherLanguage({
   company,
   cost,
@@ -137,15 +151,7 @@ function OtherLanguage({
   const { language, names, people, state } = reader;
 
   const about = {
-    picture: (
-      <FaceStack
-        count={people}
-        isNamed
-        most={FACES}
-        people={faces.map((person) => toFacePerson(person))}
-        size={people === 1 ? FACE_ALONE : FACE_BESIDE}
-      />
-    ),
+    picture: <Faces count={people} faces={faces} />,
     title: t({
       description:
         "Two sentences: {who} is “Rosa reads Spanish” and {what} is “Your policy is in English”.",
@@ -183,6 +189,67 @@ function OtherLanguage({
   );
 }
 
+/** Writing it again is on us, as it was the first time, so its button says no price. */
+function WriteAgain({
+  company,
+  required: { id: trainingId },
+  ...card
+}: InTraining & Pick<React.ComponentProps<typeof SettleCard>, "picture" | "title">) {
+  return (
+    <SettleCard {...card}>
+      <TryAgain ask={() => writeAgainAction(company, { trainingId })} size="lg" />
+    </SettleCard>
+  );
+}
+
+function FailedLessons({
+  lessons,
+  ...training
+}: InTraining & Extract<Obstacle, { kind: "failed" }>) {
+  const t = useExtracted();
+  const picture = lessons[0]?.picture;
+
+  return (
+    <WriteAgain
+      picture={
+        picture && (
+          <LessonPicture className="size-14 shrink-0" picture={picture} size={FACE_ALONE} />
+        )
+      }
+      title={t({
+        description:
+          "Over a button that writes them again, on the page of a course some of whose lessons an AI failed to write.",
+        message:
+          "{count, plural, one {# lesson couldn’t be written} other {# lessons couldn’t be written}}",
+        values: { count: lessons.length },
+      })}
+      {...training}
+    />
+  );
+}
+
+function FailedLanguage({
+  faces,
+  reader: { language, people },
+  ...training
+}: InTraining & Extract<Obstacle, { kind: "failedLanguage" }>) {
+  const t = useExtracted();
+  const nameOf = useLanguageInSentence();
+
+  return (
+    <WriteAgain
+      picture={<Faces count={people} faces={faces} />}
+      title={t({
+        description:
+          "Beside the faces of whoever reads it, over a button that writes it again: a course couldn't be written in this language, and they have it in another. {language} is a language, such as Spanish.",
+        message: "The {language} version isn’t ready",
+        values: { language: nameOf(language) },
+      })}
+      {...training}
+    />
+  );
+}
+
 /** The one thing in somebody's way, with the way round it. */
 export function ObstacleCard({
   company,
@@ -195,6 +262,10 @@ export function ObstacleCard({
   obstacle: Obstacle;
 }) {
   switch (obstacle.kind) {
+    case "failed":
+      return <FailedLessons company={company} required={required} {...obstacle} />;
+    case "failedLanguage":
+      return <FailedLanguage company={company} required={required} {...obstacle} />;
     case "language":
       return <OtherLanguage company={company} cost={cost} required={required} {...obstacle} />;
     case "part":

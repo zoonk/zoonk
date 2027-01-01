@@ -10,6 +10,26 @@ struct LessonOption: Identifiable {
   var picture: LessonStepImage?
 }
 
+protocol PictureOption {
+  var id: String { get }
+  var isCorrect: Bool { get }
+  var text: String { get }
+  var picture: LessonOptionPicture? { get }
+}
+
+extension HookContent.Option: PictureOption {}
+extension CheckContent.Option: PictureOption {}
+
+extension LessonStep {
+  func listed(_ options: [some PictureOption]) -> [LessonOption] {
+    options.map {
+      LessonOption(
+        id: $0.id, text: $0.text, isCorrect: $0.isCorrect, pictureAlt: $0.picture?.alt,
+        picture: optionPictures[$0.id])
+    }
+  }
+}
+
 struct VisibleRightAnswer: PreferenceKey {
   static let defaultValue: String? = nil
   static func reduce(value: inout String?, nextValue: () -> String?) {

@@ -1,4 +1,3 @@
-import { useExtracted } from "next-intl";
 import { type LawRule, useLawRules } from "./law-rules";
 
 function RuleRows({ rows }: { rows: readonly LawRule[] }) {
@@ -23,8 +22,7 @@ function RuleRows({ rows }: { rows: readonly LawRule[] }) {
 
 /** Who, by when and what to keep. */
 export function LawRuleList(law: Parameters<typeof useLawRules>[0]) {
-  const t = useExtracted();
-  const { all, groups, notRead } = useLawRules(law);
+  const { all, groups } = useLawRules(law);
 
   return (
     <div className="flex flex-col gap-6">
@@ -40,16 +38,6 @@ export function LawRuleList(law: Parameters<typeof useLawRules>[0]) {
         </section>
       ))}
       <RuleRows rows={all} />
-      {notRead && (
-        <p className="text-muted-foreground text-sm">
-          {t({
-            description:
-              "Under what a law asks. {list} are parts of it we haven't read, such as “how long it takes and what happens without it”.",
-            message: "We haven’t read yet: {list}.",
-            values: { list: notRead },
-          })}
-        </p>
-      )}
     </div>
   );
 }

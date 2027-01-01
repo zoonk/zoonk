@@ -21,6 +21,7 @@ async function isOnUntilDeadline(call: Call, seenAt: Date | null = null): Promis
     return false;
   }
 
+  // oxlint-disable-next-line zoonk/no-long-wait -- The next look at a call is minutes away, and a call ends within the day.
   await sleep(watched.nextCheckAt);
   return watched.isDue || isOnUntilDeadline(call, watched.seenAt);
 }

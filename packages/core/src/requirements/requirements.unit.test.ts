@@ -1,8 +1,10 @@
+import { LIBRARY_PICTURES } from "@zoonk/ai/tasks/drawn-lesson/library-pictures";
 import { collectJsonStrings } from "@zoonk/utils/json";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { listUnquotedAmounts, listUnquotedDigits } from "./_test-utils/quoted-numbers";
 import { listGroups } from "./clocks";
+import { getLawPicture } from "./law-pictures";
 import { listLawViews } from "./law-views";
 import { LEGAL_PROMISES } from "./legal-promises";
 import { type LawCard, type LawCondition } from "./requirement-contract";
@@ -143,6 +145,17 @@ describe("requirement cards", () => {
     expect([...covered].filter((id) => !known.has(id))).toStrictEqual([]);
     expect(inPerson.filter((id) => covered.has(id))).toStrictEqual([]);
   });
+
+  it.each(requirements)(
+    "$id has a picture of its own for each lesson, which the library offers",
+    (card) => {
+      const pictures = card.lessons.map(({ picture }) => picture);
+
+      // The cover's stands over them, and the last questions' after them.
+      expect(getDuplicates([...pictures, getLawPicture(card), "exam paper"])).toStrictEqual([]);
+      expect(pictures.filter((name) => !LIBRARY_PICTURES.has(name))).toStrictEqual([]);
+    },
+  );
 
   it.each(lawCards)("$id says every word in English and the place’s languages", (card) => {
     const languages = new Set(["en", ...card.languages]);

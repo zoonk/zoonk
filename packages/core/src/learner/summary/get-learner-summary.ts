@@ -14,7 +14,7 @@ import {
   getUserSubscriptionCacheTag,
 } from "../../cache/tags";
 import { currentGoal } from "../../goals/_utils/current-goal";
-import { getCourseGoalIds } from "../../goals/_utils/find-course-goal";
+import { getGoalStartIds } from "../../goals/_utils/find-course-goal";
 import { loadGoalCountryViews } from "../../goals/_utils/goal-country-views";
 import { type PlanNextFacts, loadPlanNextFacts } from "../../goals/_utils/plan-next-facts";
 import { hasReadyMistakes } from "../../mistakes/mistake-availability";
@@ -117,10 +117,10 @@ async function loadSummaryGoals({
   profile: Awaited<ReturnType<typeof readLearningProfile>>;
   userId: string;
 }) {
-  const [companies, nextFacts, courseStarts, scripts, countries] = await Promise.all([
+  const [companies, nextFacts, startIds, scripts, countries] = await Promise.all([
     loadGoalCompanies({ goals, now, userId }),
     loadPlanNextFacts({ userId }),
-    getCourseGoalIds(db, { organizationId: null, userId }),
+    getGoalStartIds(db, { organizationId: null, userId }),
     readReadingScripts(userId),
     loadGoalCountryViews({ goals, profile, readRecentCountries }),
   ]);
@@ -129,10 +129,10 @@ async function loadSummaryGoals({
     activeGoalId,
     companies,
     countries,
-    courseStarts,
     nextFacts,
     now,
     scripts,
+    startIds,
   });
 
   return { listed, nextFacts };

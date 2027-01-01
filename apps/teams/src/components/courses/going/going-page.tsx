@@ -11,6 +11,7 @@ import { LessonsSection } from "@/components/courses/lessons-section";
 import { type SeenTraining } from "@/components/courses/seen-training";
 import { Give } from "@/components/give/give";
 import { ThingHead } from "@/components/look/thing-head";
+import { MoreMenu } from "@/components/more-menu";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getKeptCourse } from "@/lib/keep-right";
 import { getCourseChanges, getNotes } from "@/lib/my-trainings";
@@ -24,6 +25,7 @@ import { getExtracted } from "next-intl/server";
 import { AboutIt } from "./about-it";
 import { GoingHead } from "./going-head";
 import { KeptLessons } from "./kept-lessons";
+import { RecordClassItem } from "./record-class-item";
 import { Remind } from "./remind";
 import { type SeenProgress } from "./seen-progress";
 import { PeopleFaces, ProgressBars } from "./who-has-it";
@@ -179,7 +181,18 @@ export async function LedPage({
 
   return (
     <PlaceChildPage
-      actions={!isClosed && seen.people > 0 && <GiveIt company={company} seen={seen} />}
+      actions={
+        !isClosed && (
+          <>
+            {seen.people > 0 && <GiveIt company={company} seen={seen} />}
+            {seen.canTeach && (
+              <MoreMenu>
+                <RecordClassItem company={company} trainingId={trainingId} />
+              </MoreMenu>
+            )}
+          </>
+        )
+      }
       back={back}
       bar={!keeper?.canSay && <GoingBar company={company} isClosed={isClosed} seen={seen} />}
       header={<GoingHead color={color} company={company} seen={seen} />}
@@ -233,7 +246,15 @@ export async function MadePage({
       actions={
         <>
           {seen && !isClosed && seen.people > 0 && <GiveIt company={company} seen={seen} />}
-          <CourseMenu company={company} parts={{ cost, ...parts }} training={making} />
+          <CourseMenu
+            also={
+              seen?.canTeach &&
+              !isClosed && <RecordClassItem company={company} trainingId={trainingId} />
+            }
+            company={company}
+            parts={{ cost, ...parts }}
+            training={making}
+          />
         </>
       }
       back={back}

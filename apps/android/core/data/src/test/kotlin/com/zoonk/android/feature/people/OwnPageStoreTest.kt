@@ -181,5 +181,17 @@ class OwnPageStoreTest {
             sharing.cancel()
         }
 
+    @Test
+    fun aPhotoChangedOnThePageIsTheAccountsToo() =
+        runTest(dispatcher) {
+            val change = async { store.change(PageChange.Picture(file = null)) }
+            advanceUntilIdle()
+            api.page = api.page.copy(photoUrl = "https://zoonk.test/new.webp")
+            api.answer()
+            advanceUntilIdle()
+            assertEquals(PageOutcome.Saved, change.await())
+            assertEquals("https://zoonk.test/new.webp", session.photo)
+        }
+
     private val FakeOwnPageApi.lines get() = changes.map { (it as PageChange.Details).input.line }
 }

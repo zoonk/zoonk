@@ -508,40 +508,27 @@ msgstr "A conta do Zoonk do antigo proprietário foi encerrada, então agora voc
 
 #. Button in an email to a company's owners. Opens the courses we wrote for them.
 #: src/lib/brands/new-owner-email.ts
-#: src/lib/brands/setup-email.ts
 msgctxt "SKLK32"
 msgid "See your academy"
 msgstr "Ver sua escola"
 
-#. Email to a company's owners once we wrote its courses. Nobody else can open them until the company says so.
-#: src/lib/brands/setup-email.ts
-msgctxt "3HRWWL"
-msgid "We wrote your courses. Only you can see them until you go live."
-msgstr "Criamos seus cursos. Só você pode ver até a escola entrar no ar."
-
-#. Email subject. {company} is the company whose courses are written.
-#: src/lib/brands/setup-email.ts
-msgctxt "luw6Cx"
-msgid "The {company} academy is ready"
-msgstr "A escola de {company} está pronta"
-
-#. Email to a company's owners who started making its academy a day ago and stopped halfway.
+#. Email to a company's owners who started making its page a day ago and stopped halfway.
 #: src/lib/brands/setup-email.ts
 msgctxt "a2qO9Q"
 msgid "Everything you added is saved. Go on from where you stopped."
 msgstr "Tudo o que você adicionou está salvo. Continue de onde parou."
 
-#. Button in an email to a company's owners. Opens the step where they stopped making its academy.
+#. Button in an email to a company's owners. Opens the step where they stopped making its page.
 #: src/lib/brands/setup-email.ts
 msgctxt "RTVXrA"
 msgid "Go on"
 msgstr "Continuar"
 
-#. Email subject. {company} is a company whose academy isn't open to its customers yet.
+#. Email subject. {company} is a company whose page isn't open to its customers yet.
 #: src/lib/brands/setup-email.ts
-msgctxt "XrTxP9"
-msgid "The {company} academy isn’t live yet"
-msgstr "A escola de {company} ainda não está no ar"
+msgctxt "kNHAZv"
+msgid "The {company} page isn’t live yet"
+msgstr "A página de {company} ainda não está no ar"
 
 #. What a wrong answer to one question takes away, in a learner's exported mock exam file, like "−1 if wrong".
 #: src/lib/mock-export/export-score-words.ts
@@ -1139,6 +1126,19 @@ msgctxt "hJfIjT"
 msgid "{company} is close to the AI it can use for now"
 msgstr "{company} está perto do limite de IA que pode usar por enquanto"
 
+#. Email. {name} is whoever gave somebody a course or something to do.
+#: src/lib/teams/given-words.ts
+#: src/lib/teams/month-words.ts
+msgctxt "7ifMIW"
+msgid "From {name}."
+msgstr "De {name}."
+
+#. Email. {day} is a date, such as Friday, January 15.
+#: src/lib/teams/given-words.ts
+msgctxt "8Oq6oF"
+msgid "It’s for {day}."
+msgstr "É para {day}."
+
 #. Button in an email: opens the company's page.
 #: src/lib/teams/invite-words.ts
 #: src/lib/teams/message-parts.ts
@@ -1273,19 +1273,6 @@ msgctxt "_RcEsy"
 msgid "For {day}"
 msgstr "Para {day}"
 
-#. Email. {name} is whoever gave somebody a course or something to do.
-#: src/lib/teams/message-words.ts
-#: src/lib/teams/month-words.ts
-msgctxt "7ifMIW"
-msgid "From {name}."
-msgstr "De {name}."
-
-#. Email. {day} is a date, such as Friday, January 15.
-#: src/lib/teams/message-words.ts
-msgctxt "8Oq6oF"
-msgid "It’s for {day}."
-msgstr "É para {day}."
-
 #. Button in an email: opens the page of the team somebody leads.
 #: src/lib/teams/message-words.ts
 msgctxt "b_9mB-"
@@ -1358,7 +1345,7 @@ msgstr "{title} ainda está em dia?"
 #: src/lib/teams/month-words.ts
 msgctxt "P-Btx_"
 msgid "It starts on {day}. Each day shows only what’s for that day."
-msgstr "Começa em {day}. Cada dia mostra só o que é para aquele dia."
+msgstr "O primeiro dia é {day}. Cada dia mostra só o que é para aquele dia."
 
 #. Email subject. {company} is a company's name.
 #: src/lib/teams/month-words.ts

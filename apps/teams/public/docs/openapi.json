@@ -120,7 +120,7 @@
             ]
           }
         ],
-        "summary": "Courses",
+        "summary": "Lessons and courses",
         "parameters": [
           {
             "in": "path",
@@ -155,7 +155,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Courses",
+            "description": "Lessons and courses",
             "content": {
               "application/json": {
                 "schema": {
@@ -188,8 +188,54 @@
                             "format": "uuid",
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                           },
+                          "kind": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "why",
+                                  "howTo"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "A lesson on the page: why it's worth it, or howTo for one task. null for a course that isn't on it"
+                          },
                           "language": {
                             "type": "string"
+                          },
+                          "line": {
+                            "description": "On the page: what someone has by the end of it, or null for none",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "needs": {
+                            "description": "On the page: what people need before it, or null for nothing",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "onPage": {
+                            "type": "boolean",
+                            "description": "Published on the page, hidden or not. false for a team's, and for one that waits for AcademyCourse.publish, which nobody finds"
+                          },
+                          "originalId": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The course this one says in another language"
                           },
                           "productId": {
                             "anyOf": [
@@ -230,7 +276,12 @@
                           "audience",
                           "description",
                           "id",
+                          "kind",
                           "language",
+                          "line",
+                          "needs",
+                          "onPage",
+                          "originalId",
                           "productId",
                           "title",
                           "chapters",
@@ -274,16 +325,6 @@
           },
           "401": {
             "description": "No token, or one that ended",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "402": {
-            "description": "The company has no active plan",
             "content": {
               "application/json": {
                 "schema": {
@@ -379,8 +420,54 @@
                       "format": "uuid",
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                     },
+                    "kind": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "why",
+                            "howTo"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "A lesson on the page: why it's worth it, or howTo for one task. null for a course that isn't on it"
+                    },
                     "language": {
                       "type": "string"
+                    },
+                    "line": {
+                      "description": "On the page: what someone has by the end of it, or null for none",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "needs": {
+                      "description": "On the page: what people need before it, or null for nothing",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "onPage": {
+                      "type": "boolean",
+                      "description": "Published on the page, hidden or not. false for a team's, and for one that waits for AcademyCourse.publish, which nobody finds"
+                    },
+                    "originalId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The course this one says in another language"
                     },
                     "productId": {
                       "anyOf": [
@@ -429,23 +516,49 @@
                                   "format": "uuid",
                                   "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                                 },
+                                "originalId": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "description": "In another language's course: the lesson this one says again"
+                                },
                                 "title": {
                                   "type": "string"
                                 },
                                 "written": {
                                   "type": "boolean",
-                                  "description": "false: send its screens with Lesson.setScreens, or Zoonk's AI writes them when the first person opens it"
+                                  "description": "false: send its screens with Lesson.setScreens. Nobody sees one of the page until then; in a team's course, Zoonk's AI writes them when the first person opens it"
                                 }
                               },
                               "required": [
                                 "canDo",
                                 "description",
                                 "id",
+                                "originalId",
                                 "title",
                                 "written"
                               ],
                               "additionalProperties": false
                             }
+                          },
+                          "originalId": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           },
                           "title": {
                             "type": "string"
@@ -455,6 +568,7 @@
                           "description",
                           "id",
                           "lessons",
+                          "originalId",
                           "title"
                         ],
                         "additionalProperties": false
@@ -466,7 +580,12 @@
                     "audience",
                     "description",
                     "id",
+                    "kind",
                     "language",
+                    "line",
+                    "needs",
+                    "onPage",
+                    "originalId",
                     "productId",
                     "title",
                     "chapters"
@@ -488,16 +607,6 @@
           },
           "401": {
             "description": "No token, or one that ended",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "402": {
-            "description": "The company has no active plan",
             "content": {
               "application/json": {
                 "schema": {
@@ -579,6 +688,32 @@
                     },
                     "description": {
                       "type": "string"
+                    },
+                    "embed": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "html": {
+                              "type": "string",
+                              "description": "An iframe to paste into any page's HTML, as it is"
+                            },
+                            "src": {
+                              "type": "string",
+                              "description": "Its address alone, for a site builder that takes only an address"
+                            }
+                          },
+                          "required": [
+                            "html",
+                            "src"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Plays the lesson inside the company's own website, such as its help. The person who plays it isn't known there, so the team's own plays count in get_numbers. null while the lesson isn't public"
                     },
                     "id": {
                       "type": "string",
@@ -1080,6 +1215,7 @@
                   "required": [
                     "canDo",
                     "description",
+                    "embed",
                     "id",
                     "ideas",
                     "language",
@@ -1110,16 +1246,6 @@
           },
           "401": {
             "description": "No token, or one that ended",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "402": {
-            "description": "The company has no active plan",
             "content": {
               "application/json": {
                 "schema": {
@@ -1370,13 +1496,16 @@
             "in": "query",
             "name": "guide",
             "schema": {
-              "description": "lesson: how to write a lesson's screens so people learn from them, with a whole example. Alone, it leaves the models out",
+              "description": "How to make one: code, howTo and why are for the company's page, lesson for a course only its team opens. Alone, it leaves the models out",
               "type": "string",
               "enum": [
-                "lesson"
+                "code",
+                "howTo",
+                "lesson",
+                "why"
               ]
             },
-            "description": "lesson: how to write a lesson's screens so people learn from them, with a whole example. Alone, it leaves the models out"
+            "description": "How to make one: code, howTo and why are for the company's page, lesson for a course only its team opens. Alone, it leaves the models out"
           },
           {
             "in": "query",
@@ -1467,16 +1596,6 @@
           },
           "401": {
             "description": "No token, or one that ended",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "402": {
-            "description": "The company has no active plan",
             "content": {
               "application/json": {
                 "schema": {
@@ -1690,16 +1809,6 @@
               }
             }
           },
-          "402": {
-            "description": "The company has no active plan",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "403": {
             "description": "The person's role, or the token's scopes, don't cover it",
             "content": {
@@ -1861,16 +1970,6 @@
           },
           "401": {
             "description": "No token, or one that ended",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "402": {
-            "description": "The company has no active plan",
             "content": {
               "application/json": {
                 "schema": {
@@ -2455,16 +2554,6 @@
               }
             }
           },
-          "402": {
-            "description": "The company has no active plan",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "403": {
             "description": "The person's role, or the token's scopes, don't cover it",
             "content": {
@@ -2594,16 +2683,6 @@
           },
           "401": {
             "description": "No token, or one that ended",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "402": {
-            "description": "The company has no active plan",
             "content": {
               "application/json": {
                 "schema": {
@@ -3820,8 +3899,7 @@
                                     "elsewhere",
                                     "here",
                                     "inPerson",
-                                    "noCourse",
-                                    "soon"
+                                    "noCourse"
                                   ]
                                 }
                               },
@@ -5144,12 +5222,26 @@
                               "elsewhere",
                               "here",
                               "inPerson",
-                              "noCourse",
-                              "soon"
+                              "noCourse"
                             ]
                           },
                           "title": {
                             "type": "string"
+                          },
+                          "unwritten": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "failed",
+                                  "writing"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "It was given, and nobody has it before our course on its law is written"
                           }
                         },
                         "required": [
@@ -5167,7 +5259,8 @@
                           "nextOn",
                           "recorded",
                           "taught",
-                          "title"
+                          "title",
+                          "unwritten"
                         ],
                         "additionalProperties": false
                       }

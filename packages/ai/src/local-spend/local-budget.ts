@@ -286,7 +286,7 @@ export async function readSpendReport({
   now = new Date(),
   ownKey = false,
 }: {
-  group: "api_key_name" | "day";
+  group: "api_key_name" | "day" | "tag";
   key: string;
   now?: Date;
   ownKey?: boolean;

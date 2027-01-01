@@ -30,7 +30,7 @@ export function useTakenWords(): (taken: {
       doneOn
         ? toDay(doneOn)
         : t({
-            description: "Beside somebody a list says took a training, without the day.",
+            description: "[no-day] Beside somebody a list says took a training, without the day.",
             message: "No date",
           }),
       validUntil &&
@@ -73,24 +73,26 @@ export function Takers({
     name: taker.name,
   }));
 
-  return (
-    <QuietDisclosure label={label}>
-      <div className="pt-2">
-        <PeopleChecks
-          label={label}
-          onChange={(ticked) => {
-            const changed = takers.find(
-              ({ line }) => ticked.includes(String(line)) === out.has(line),
-            );
+  const checks = (
+    <PeopleChecks
+      label={label}
+      onChange={(ticked) => {
+        const changed = takers.find(({ line }) => ticked.includes(String(line)) === out.has(line));
 
-            if (changed) {
-              onChange(changed.line, !out.has(changed.line));
-            }
-          }}
-          people={people}
-          value={takers.flatMap(({ line }) => (out.has(line) ? [] : [String(line)]))}
-        />
-      </div>
+        if (changed) {
+          onChange(changed.line, !out.has(changed.line));
+        }
+      }}
+      people={people}
+      value={takers.flatMap(({ line }) => (out.has(line) ? [] : [String(line)]))}
+    />
+  );
+
+  return takers.length === 1 ? (
+    checks
+  ) : (
+    <QuietDisclosure label={label}>
+      <div className="pt-2">{checks}</div>
     </QuietDisclosure>
   );
 }

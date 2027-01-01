@@ -98,6 +98,8 @@ msgstr "Saltato"
 #: src/_components/chapter-mark.tsx
 #: src/_components/lesson-list.tsx
 #: src/_components/lessons-meter.tsx
+#: src/_components/picture-card.tsx
+#: src/_components/picture-row.tsx
 #: src/generation/generation-step-label.ts
 #: src/mock/mock-speaking.tsx
 #: src/session/story/story-set-done.tsx
@@ -261,15 +263,19 @@ msgctxt "eFx_I9"
 msgid "Not enough free lessons for this map yet"
 msgstr "Non hai ancora abbastanza lezioni gratuite per questa mappa"
 
+#. The button on a block of program code, right after it copied the code.
 #: src/_components/copy-words-bar.tsx
 #: src/certificates/certificate-copy-button.tsx
+#: src/code/copy-code.tsx
 #: src/mind-maps/mind-map-share-sheet.tsx
 msgctxt "p556q3"
 msgid "Copied"
 msgstr "Copiato"
 
+#. The button on a block of program code, which copies the code.
 #: src/_components/copy-words-bar.tsx
 #: src/certificates/certificate-copy-button.tsx
+#: src/code/copy-code.tsx
 msgctxt "4l6vz1"
 msgid "Copy"
 msgstr "Copia"
@@ -327,15 +333,15 @@ msgid "From your file"
 msgstr "Dal tuo file"
 
 #: src/_components/data-note.tsx
-msgctxt "9we_u3"
-msgid "Example numbers, not real data"
-msgstr "Numeri di esempio, non dati reali"
-
-#: src/_components/data-note.tsx
 #: src/onboarding/understood/understood-source-link.tsx
 msgctxt "_gUYR-"
 msgid "Source: {source}"
 msgstr "Fonte: {source}"
+
+#: src/_components/data-note.tsx
+msgctxt "9we_u3"
+msgid "Example numbers, not real data"
+msgstr "Numeri di esempio, non dati reali"
 
 #: src/_components/days-left.tsx
 msgctxt "daysLeft.8PP61v"
@@ -979,7 +985,6 @@ msgid "{correct, plural, =0 {<number>#</number> of {answered} right} one {<numbe
 msgstr "{correct, plural, =0 {<number>#</number> su {answered} giuste} one {<number>#</number> su {answered} giusta} other {<number>#</number> su {answered} giuste}}"
 
 #: src/_components/movable-rows.tsx
-#: src/_components/sortable-groups-drag.tsx
 #: src/_components/sortable-list-drag.tsx
 msgctxt "TkDZ5b"
 msgid "Stopped moving {item}. It stays where it was."
@@ -1068,26 +1073,6 @@ msgstr "{count, plural, other {# in più}}"
 msgctxt "2LhxfA"
 msgid "Getting ready…"
 msgstr "Stiamo preparando…"
-
-#. [button] Finishes an interaction, dismisses a screen, or returns from a result.
-#. [button] Closes the practice result.
-#: src/_components/picture-card.tsx
-#: src/_components/picture-row.tsx
-#: src/explain/explain-ending.tsx
-#: src/focus-test/focus-test-result.tsx
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-#: src/language/pronunciation/pronunciation-round-end.tsx
-#: src/missions/onboarding-missions-list.tsx
-#: src/mistakes/practice-done.tsx
-#: src/onboarding/understood/understood-screen.tsx
-#: src/placement-test/placement-test-flow.tsx
-#: src/placement-test/placement-test-screens.tsx
-#: src/plan/plan-change-applied.tsx
-#: src/week/week-added.tsx
-#: src/writing/writing-result-actions.tsx
-msgctxt "JXdbo8"
-msgid "Done"
-msgstr "Fine"
 
 #: src/_components/practice-outcome-message.tsx
 #: src/writing/writing-closing-rows.tsx
@@ -1278,21 +1263,6 @@ msgstr "Fai una breve pausa. Puoi riprovare tra {seconds, plural, one {# secondo
 msgctxt "limits.m_DHa2"
 msgid "Take a short break. You can try again in {minutes, plural, one {# minute} other {# minutes}}."
 msgstr "Fai una breve pausa. Puoi riprovare tra {minutes, plural, one {# minuto} other {# minuti}}."
-
-#: src/_components/sortable-groups-drag.tsx
-msgctxt "a3yMk6"
-msgid "{item} dropped at position {position} of {group}."
-msgstr "{item} è stato spostato alla posizione {position} del gruppo {group}."
-
-#: src/_components/sortable-groups-drag.tsx
-msgctxt "InmULr"
-msgid "{item} is over position {position} of {group}."
-msgstr "{item} si trova sopra la posizione {position} del gruppo {group}."
-
-#: src/_components/sortable-groups-drag.tsx
-msgctxt "m9PwVR"
-msgid "Picked up {item} at position {position} of {group}."
-msgstr "Hai preso {item} dalla posizione {position} del gruppo {group}."
 
 #: src/_components/sortable-list-drag.tsx
 msgctxt "NNTjVW"
@@ -1916,6 +1886,11 @@ msgctxt "UAppyx"
 msgid "{count, plural, =0 {atoms} one {atom} other {atoms}}"
 msgstr "{count, plural, =0 {atomi} one {atomo} other {atomi}}"
 
+#: src/_utils/use-load-failed.ts
+msgctxt "hjea_j"
+msgid "That didn’t load. Try again."
+msgstr "Non siamo riusciti a caricare i dati. Riprova."
+
 #: src/_utils/use-score-range.ts
 msgctxt "4Z0cf0"
 msgid "{score}%"
@@ -2078,7 +2053,6 @@ msgid "Hi! I’m {name}, your AI study buddy. Tell me what you want to learn, an
 msgstr "Ciao! Sono {name}, il tuo socio di studio con l’IA. Dimmi cosa vuoi imparare e creerò il tuo piano."
 
 #: src/buddies/buddy-goal-start.tsx
-#: src/company/problem-box.tsx
 #: src/conversation/tutor-feature-offers.tsx
 #: src/onboarding/entry/goal-entry-submit.tsx
 msgctxt "UTU-oM"
@@ -3181,10 +3155,34 @@ msgid "You won the rematch"
 msgstr "Hai vinto la rivincita"
 
 #. Name of a block of program code in a lesson or a question, read by screen readers.
-#: src/code/code-listing.tsx
+#: src/code/code-block.tsx
 msgctxt "h2vipu"
 msgid "Code"
 msgstr "Codice"
+
+#. Opens the lines of a file that a step isn't about, where they are. {count} is how many.
+#: src/code/code-fold.tsx
+msgctxt "AFTxeG"
+msgid "{count, plural, one {# line} other {# lines}}"
+msgstr "{count, plural, one {# riga} other {# righe}}"
+
+#. The button on the marked lines of a file of program code, which copies only those.
+#: src/code/copy-code.tsx
+msgctxt "-TGF36"
+msgid "Copy these lines"
+msgstr "Copia queste righe"
+
+#. The button over a file of program code, which copies all of it, its folded lines included.
+#: src/code/copy-code.tsx
+msgctxt "pFkv_g"
+msgid "Copy file"
+msgstr "Copia il file"
+
+#. The button over program code that is in no file. Some of its lines are marked, and it copies all of them.
+#: src/code/copy-code.tsx
+msgctxt "47miYn"
+msgid "Copy all"
+msgstr "Copia tutto"
 
 #. How far a line of a program is indented, read by screen readers, such as “Line 2, indented 1 tab: …”.
 #: src/code/spoken-code.ts
@@ -3316,39 +3314,6 @@ msgstr "Mostra le vittorie meno recenti"
 msgctxt "l0SEJ2"
 msgid "Fights won"
 msgstr "Sfide vinte"
-
-#: src/company/problem-box.tsx
-msgctxt "mibtMa"
-msgid "Add a file or link"
-msgstr "Aggiungi file o link"
-
-#. The name of a line saying what we saw in the photo a person sent.
-#: src/company/request-facts.tsx
-msgctxt "ojy0Aw"
-msgid "Your photo"
-msgstr "La tua foto"
-
-#: src/company/request-facts.tsx
-msgctxt "aLfvFu"
-msgid "Your files"
-msgstr "I tuoi file"
-
-#: src/company/request-facts.tsx
-msgctxt "_n9ikB"
-msgid "Your file"
-msgstr "Il tuo file"
-
-#. The name of a line with what a person wants to get done, on a company's page.
-#: src/company/request-facts.tsx
-msgctxt "BUxbAO"
-msgid "Your goal"
-msgstr "Il tuo obiettivo"
-
-#. The title over a company's products that help with what a person wants to get done.
-#: src/company/request-facts.tsx
-msgctxt "aUDDkG"
-msgid "What will help"
-msgstr "Cosa ti sarà utile"
 
 #: src/company/want-label.tsx
 #: src/onboarding/entry/goal-box.tsx
@@ -4379,6 +4344,24 @@ msgctxt "lJLTFK"
 msgid "A wrong answer costs {share} of a right one"
 msgstr "Una risposta sbagliata toglie il {share} dei punti di una risposta corretta"
 
+#. [button] Finishes an interaction, dismisses a screen, or returns from a result.
+#. [button] Closes the practice result.
+#: src/explain/explain-ending.tsx
+#: src/focus-test/focus-test-result.tsx
+#: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/language/pronunciation/pronunciation-round-end.tsx
+#: src/missions/onboarding-missions-list.tsx
+#: src/mistakes/practice-done.tsx
+#: src/onboarding/understood/understood-screen.tsx
+#: src/placement-test/placement-test-flow.tsx
+#: src/placement-test/placement-test-screens.tsx
+#: src/plan/plan-change-applied.tsx
+#: src/week/week-added.tsx
+#: src/writing/writing-result-actions.tsx
+msgctxt "JXdbo8"
+msgid "Done"
+msgstr "Fine"
+
 #: src/explain/explain-ending.tsx
 msgctxt "D1mqTL"
 msgid "In {count, plural, one {# sentence} other {# sentences}}"
@@ -5061,6 +5044,12 @@ msgstr "Le tue prossime lezioni"
 msgctxt "vjjzth"
 msgid "Get lessons"
 msgstr "Prepara le lezioni"
+
+#: src/home/home-energy.tsx
+#: src/session/story/story-screens.tsx
+msgctxt "cVpmV7"
+msgid "Energy"
+msgstr "Energia"
 
 #. After the learner picked which of the exam's options they take, such as Spanish. {subjects} names what they picked.
 #: src/home/home-exam-choice.tsx
@@ -6077,17 +6066,17 @@ msgctxt "3wsc3Q"
 msgid "{min}–{max} min"
 msgstr "{min}–{max} min"
 
-#. [spoken-lead-in] A screen reader introduction to the wrong sentence a grammar tip crosses out, before its fix.
-#: src/language/grammar-tip/grammar-tip-steps.tsx
-msgctxt "y2fpaL"
-msgid "Wrong"
-msgstr "Sbagliato"
-
 #. [spoken-lead-in] A screen reader introduction to the fixed sentence under the wrong one.
-#: src/language/grammar-tip/grammar-tip-steps.tsx
+#: src/language/grammar-tip/use-tip-leads.ts
 msgctxt "3kIIo-"
 msgid "Correct version"
 msgstr "Versione corretta"
+
+#. [spoken-lead-in] A screen reader introduction to the wrong sentence a grammar tip crosses out, before its fix.
+#: src/language/grammar-tip/use-tip-leads.ts
+msgctxt "y2fpaL"
+msgid "Wrong"
+msgstr "Sbagliato"
 
 #: src/language/level-test/level-test-offer.tsx
 msgctxt "mAeEfP"
@@ -9886,6 +9875,12 @@ msgctxt "Y7fjZb"
 msgid "What score do you need?"
 msgstr "Che punteggio ti serve?"
 
+#. The last choice under “Which position are you applying for?”, after the positions of a public-service exam that are listed. It opens a field to type another one.
+#: src/onboarding/steps/question-steps.tsx
+msgctxt "-IMZQc"
+msgid "Another position"
+msgstr "Un altro posto"
+
 #: src/onboarding/steps/reason-step.tsx
 msgctxt "22M_i9"
 msgid "Which exam?"
@@ -12437,11 +12432,6 @@ msgctxt "bzSrZ6"
 msgid "Level {level}"
 msgstr "Livello {level}"
 
-#: src/session/story/story-screens.tsx
-msgctxt "cVpmV7"
-msgid "Energy"
-msgstr "Energia"
-
 #. Under the name of glasses the learner just earned, once they chose to put them on their buddy: the buddy wears them now. Beside a check mark.
 #: src/session/story/story-screens.tsx
 msgctxt "uYOU-0"
@@ -13270,6 +13260,7 @@ msgctxt "Mu2pW5"
 msgid "Stages {first, number}–{last, number}"
 msgstr "Fasi {first, number}–{last, number}"
 
+#. [buddy] Opens the chat with the learner's buddy, {name}.
 #: src/stages/stages-menu.tsx
 msgctxt "bH47Z4"
 msgid "Ask {name}"

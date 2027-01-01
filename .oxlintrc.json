@@ -667,7 +667,10 @@
       ],
       "rules": { "zoonk/no-silent-catch": "error" }
     },
-    { "files": ["apps/api/src/**"], "rules": { "zoonk/no-bare-hook-wait": "error" } },
+    {
+      "files": ["apps/api/src/**"],
+      "rules": { "zoonk/no-bare-hook-wait": "error", "zoonk/no-long-wait": "error" }
+    },
     { "files": ["apps/api/src/workflows/**"], "rules": { "zoonk/no-workflow-ai-task": "error" } },
     {
       "files": [
@@ -710,7 +713,6 @@
         "packages/core/src/teams/company/open-company.ts",
         "packages/core/src/teams/documents/changed-document.ts",
         "packages/core/src/teams/documents/link-picked-documents.ts",
-        "packages/core/src/teams/giving/give-and-tell.ts",
         "packages/core/src/teams/giving/give-out.ts",
         "packages/core/src/teams/giving/give-what-waited.ts",
         "packages/core/src/teams/is-alone.ts",
@@ -742,6 +744,7 @@
         "packages/core/src/teams/leaving/see-left.ts",
         "packages/core/src/teams/messages/message-facts.ts",
         "packages/core/src/teams/messages/owe-message.ts",
+        "packages/core/src/teams/messages/end-message.ts",
         "packages/core/src/teams/messages/send-messages.ts",
         "packages/core/src/teams/money/_utils/ai-ceiling.ts",
         "packages/core/src/teams/money/_utils/opened-by.ts",
@@ -795,6 +798,7 @@
         "packages/core/src/teams/required/finish-mine.ts",
         "packages/core/src/teams/required/keep-our-trainings.ts",
         "packages/core/src/teams/required/our-trainings.ts",
+        "packages/core/src/teams/required/read-our-course.ts",
         "packages/core/src/teams/required/_utils/follow-law.ts",
         "packages/core/src/teams/required/pick-laws-again.ts",
         "packages/core/src/teams/required/questions.ts",
@@ -807,7 +811,6 @@
         "packages/core/src/teams/staff/teams-customers-db.ts",
         "packages/core/src/teams/today/company-day.ts",
         "packages/core/src/teams/try/bring-visit.ts",
-        "packages/core/src/teams/try/our-lessons.ts",
         "packages/core/src/teams/try/try-lesson.ts",
         "packages/core/src/teams/trainings/answer-question.ts",
         "packages/core/src/teams/trainings/brief.ts",
@@ -838,10 +841,15 @@
         "packages/core/src/teams/work/finish-waiting.ts",
         "packages/core/src/teams/work/finish-work.ts",
         "packages/core/src/teams/work/give-missing.ts",
+        "packages/core/src/teams/writing/ask-for-law.ts",
         "packages/core/src/teams/writing/claim-free-course.ts",
         "packages/core/src/teams/writing/course-work.ts",
+        "packages/core/src/teams/writing/law-courses.ts",
+        "packages/core/src/teams/writing/list-languages-to-write.ts",
         "packages/core/src/teams/writing/settle-editions.ts",
+        "packages/core/src/teams/writing/settle-laws.ts",
         "packages/core/src/teams/writing/write-anew.ts",
+        "packages/core/src/teams/writing/write-law.ts",
         "packages/db/src/anonymous-records.ts",
         "packages/db/src/teams-tables.ts"
       ],

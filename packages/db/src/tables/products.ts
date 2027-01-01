@@ -14,7 +14,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 import { organizations } from "./accounts";
-import { brandDocuments, brandTopics } from "./brands";
+import { brandDocuments } from "./brands";
 import { appNow } from "./column-types";
 import { sources } from "./sources";
 
@@ -79,10 +79,6 @@ export const products = pgTable(
      * pages its research read.
      */
     websiteSourceId: uuid("website_source_id"),
-    /** Runs that tried to write its page's words since `wordsOwedAt` was set. */
-    wordAttempts: smallint("word_attempts").default(0).notNull(),
-    /** Since when its page may lack its words in a language. Null once they're written. */
-    wordsOwedAt: timestamp("words_owed_at", { precision: 3 }).defaultNow().$defaultFn(appNow),
   },
   (t) => [
     foreignKey({
@@ -204,7 +200,6 @@ export type ProductRelease = typeof productReleases.$inferSelect;
 export const productWords = pgTable(
   "product_words",
   {
-    about: text(),
     /** Set by the company's own edit, which nothing Zoonk writes later replaces. */
     editedAt: timestamp("edited_at", { precision: 3 }),
     language: varchar({ length: 10 }).notNull(),
@@ -217,57 +212,6 @@ export const productWords = pgTable(
       columns: [t.productId],
       foreignColumns: [products.id],
       name: "product_words_product_id_fkey",
-    })
-      .onUpdate("cascade")
-      .onDelete("cascade"),
-  ],
-);
-
-/** Something people do with a product. The brand's courses about the product on `topicId` teach it. */
-export const productUses = pgTable(
-  "product_uses",
-  {
-    id: uuid()
-      .default(sql`uuidv7()`)
-      .primaryKey(),
-    position: smallint().notNull(),
-    productId: uuid("product_id").notNull(),
-    topicId: uuid("topic_id"),
-  },
-  (t) => [
-    foreignKey({
-      columns: [t.productId],
-      foreignColumns: [products.id],
-      name: "product_uses_product_id_fkey",
-    })
-      .onUpdate("cascade")
-      .onDelete("cascade"),
-    foreignKey({
-      columns: [t.topicId],
-      foreignColumns: [brandTopics.id],
-      name: "product_uses_topic_id_fkey",
-    })
-      .onUpdate("cascade")
-      .onDelete("set null"),
-    index("product_uses_product_id_position_idx").on(t.productId, t.position),
-    index("product_uses_topic_id_idx").on(t.topicId),
-  ],
-);
-
-export const productUseWords = pgTable(
-  "product_use_words",
-  {
-    language: varchar({ length: 10 }).notNull(),
-    line: text(),
-    title: text().notNull(),
-    useId: uuid("use_id").notNull(),
-  },
-  (t) => [
-    primaryKey({ columns: [t.useId, t.language], name: "product_use_words_pkey" }),
-    foreignKey({
-      columns: [t.useId],
-      foreignColumns: [productUses.id],
-      name: "product_use_words_use_id_fkey",
     })
       .onUpdate("cascade")
       .onDelete("cascade"),

@@ -1,8 +1,14 @@
+import { type SpentOn } from "@zoonk/ai/provenance/ai-generation-event";
 import { type CurriculumAnalytics } from "../curriculum/curriculum-scope";
 import { type PrivateScope, isPrivateScope } from "../private-to";
 
 /** Steps run in the workflow runtime's request, so they can't read the client that started the work. */
-export type ContentAnalytics = { distinctId?: string; goalId?: string; holdId?: string };
+export type ContentAnalytics = {
+  distinctId?: string;
+  goalId?: string;
+  holdId?: string;
+  spentOn?: SpentOn;
+};
 
 export function toContentAnalytics({
   analytics,

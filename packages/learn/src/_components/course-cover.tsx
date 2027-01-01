@@ -80,7 +80,10 @@ export function CourseArt({
         />
       )}
       {!art && !photo && (
-        <span className="absolute inset-y-[16%] flex aspect-square rotate-4 items-center justify-center">
+        <span
+          className="absolute flex aspect-square rotate-4 items-center justify-center"
+          style={{ insetBlock: "16%" }}
+        >
           <LessonPicture
             className="text-muted-foreground size-full"
             drawn={isDraft}
@@ -127,9 +130,16 @@ export function CourseCover({
   return (
     <li className="group/course relative flex min-w-0 flex-col" data-slot="course-cover">
       <CourseArt className={open && PRESSABLE_CLASS} {...art}>
-        {chip && <span className="absolute inset-s-2 top-2 z-10 flex">{chip}</span>}
+        {chip && (
+          <span className="absolute top-2 z-10 flex" style={{ insetInlineStart: "0.5rem" }}>
+            {chip}
+          </span>
+        )}
         {mark && (
-          <span className="text-muted-foreground absolute inset-e-2.5 top-2.5 z-10 flex">
+          <span
+            className="text-muted-foreground absolute top-2.5 z-10 flex"
+            style={{ insetInlineEnd: "0.625rem" }}
+          >
             {mark}
           </span>
         )}

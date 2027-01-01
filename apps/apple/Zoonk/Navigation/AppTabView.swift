@@ -5,10 +5,15 @@ struct AppTabView: View {
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SessionStore.self) private var session
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+  @Environment(\.verticalSizeClass) private var verticalSizeClass
+  @Environment(\.isToolbarVertical) private var isToolbarVertical
   @State private var tabBarPlacement: TabBarPlacement?
   @State private var guestID: String?
   /// The last one read, kept while signing in leaves the summary unread.
   @State private var activeGoal: ActiveGoal?
+  @State private var windowWidth: CGFloat = 0
+  @State private var windowControlsWidth: CGFloat = 0
 
   var body: some View {
     frame
@@ -16,7 +21,12 @@ struct AppTabView: View {
       .playsMissionMoments()
       .asksForRating()
       .environment(\.isCoveredByTask, !router.tasks.isEmpty)
-      .environment(\.topTabsWidth, topTabsWidth)
+      .environment(\.topTabsWidth, topTabsWidth(listsGroups: topBarListsGroups))
+      .environment(\.windowControlsWidth, windowControlsWidth)
+      .onGeometryChange(for: CGFloat.self, of: \.size.width) { windowWidth = $0 }
+      .onGeometryChange(for: CGFloat.self, of: \.containerCornerInsets.topLeading.width) {
+        windowControlsWidth = $0
+      }
       .presentsCover(item: router.task(at: 0)) { route in
         PresentedTask(route: route, depth: 0)
       }
@@ -115,7 +125,7 @@ struct AppTabView: View {
         } header: {
           Text(AppTab.practice.title)
         }
-        .defaultVisibility(.hidden, for: .tabBar)
+        .defaultVisibility(topBarListsGroups ? .automatic : .hidden, for: .tabBar)
       } else {
         Tab(value: AppTab.practice) {
           TabRoot(tab: .practice, tabBarPlacement: $tabBarPlacement)
@@ -152,7 +162,7 @@ struct AppTabView: View {
         } header: {
           Text(AppTab.statistics.title)
         }
-        .defaultVisibility(.hidden, for: .tabBar)
+        .defaultVisibility(topBarListsGroups ? .automatic : .hidden, for: .tabBar)
       }
     }
     // No `defaultTabBarPlacement(.sidebar)`: on the open iPhone Duo a sidebar would take the room
@@ -184,15 +194,18 @@ struct AppTabView: View {
   /// neither their width nor the room it leaves beside them. As iOS 27.2 lays them out, their
   /// titles and the sidebar and search icons at the ends follow the text size from large to extra
   /// extra large, and the rest is padding.
-  private var topTabsWidth: CGFloat {
+  private func topTabsWidth(listsGroups: Bool) -> CGFloat {
     let size = UIContentSizeCategory(min(max(dynamicTypeSize, .large), .xxLarge))
     let body = UIFont.preferredFont(
       forTextStyle: .body, compatibleWith: UITraitCollection(preferredContentSizeCategory: size))
     let font = UIFont.systemFont(ofSize: body.pointSize, weight: .medium)
-    var titles = [AppTab.learn, .practice].map { String(localized: $0.title) }
-    titles.append(learner.buddyTabName)
+    var titles = [String(localized: AppTab.learn.title), learner.buddyTabName]
 
-    if showsSidebarPlaces {
+    if listsGroups {
+      titles.append(String(localized: AppTab.practice.title))
+    }
+
+    if listsGroups, showsSidebarPlaces {
       titles.append(String(localized: AppTab.statistics.title))
     }
 
@@ -202,10 +215,28 @@ struct AppTabView: View {
     }
   }
 
+  /// Whether the top bar has Practice and Statistics beside Learn. In a small window on iOS 26, whose
+  /// controls take the bar's start, they would push the goal and the account into the overflow menu,
+  /// so there only the sidebar lists them. iOS 27 pins the account and always lists both.
+  private var topBarListsGroups: Bool {
+    if #available(iOS 27, *) {
+      return true
+    }
+
+    let side = (windowWidth - topTabsWidth(listsGroups: true)) / 2
+    return windowControlsWidth == 0 || side - windowControlsWidth >= 114
+  }
+
   /// The Practice and Statistics places are a learner's own pages, so someone logged out gets none,
   /// as on main.
   private var showsSidebarPlaces: Bool {
-    !isVisitor && tabBarPlacement?.listsStudyPlaces == true
+    !isVisitor && (tabBarPlacement?.listsStudyPlaces ?? startsWithSidebarPlaces)
+  }
+
+  /// What the window's size says until the tabs report their place, so the iPad's top bar has all
+  /// its tabs from the first frame.
+  private var startsWithSidebarPlaces: Bool {
+    horizontalSizeClass == .regular && verticalSizeClass == .regular && !isToolbarVertical
   }
 
   private var practiceTabs: [AppTab] {
@@ -229,7 +260,7 @@ private struct TabLabel: View {
     Label {
       Text(tab.title)
     } icon: {
-      if tab == .stats(.level), let image = levelImage {
+      if let image = learnerImage {
         Image(uiImage: image)
       } else {
         Image(systemName: tab.systemImage)
@@ -237,14 +268,26 @@ private struct TabLabel: View {
     }
   }
 
-  /// The belt once the summary says it; a placeholder until then, as main draws it.
-  private var levelImage: UIImage? {
+  /// The learner's belt and battery once the summary says them; a placeholder until then, as main
+  /// draws them.
+  private var learnerImage: UIImage? {
+    guard tab == .stats(.level) || tab == .stats(.energy) else { return nil }
+
     guard let summary = learner.summary.value else {
       return rendered(
         Image(systemName: tab.systemImage).redacted(reason: .placeholder).frame(width: 22))
     }
 
-    return summary.level.flatMap { rendered(Belt(belt: $0.belt).frame(width: 22)) }
+    if tab == .stats(.energy) {
+      return rendered(iconColumn(EnergyBattery(share: (summary.buddy.energy ?? 0) / 100)))
+    }
+
+    return summary.level.flatMap { rendered(iconColumn(Belt(belt: $0.belt))) }
+  }
+
+  /// As wide as the sidebar makes a system icon, so every row's words start on one edge.
+  private func iconColumn(_ mark: some View) -> some View {
+    mark.frame(width: 22).frame(width: 28)
   }
 
   private func rendered(_ content: some View) -> UIImage? {
@@ -305,8 +348,12 @@ private struct TabRoot: View {
           route.destination
         }
     }
-    .onChange(of: placement, initial: true) {
-      tabBarPlacement = placement
+    .onChange(of: placement, initial: true) { _, placement in
+      // Once the tabs are in place: drawing them again while they're added, as at sign-in, leaves
+      // the iPad's top bar on a second row under them (iOS 27.3).
+      Task { @MainActor in
+        tabBarPlacement = placement
+      }
     }
   }
 }
@@ -373,4 +420,6 @@ struct AppSheetView: View {
 extension EnvironmentValues {
   /// How wide the tabs are in the top bar, where `tabBarPlacement` puts them there.
   @Entry var topTabsWidth: CGFloat = 0
+  /// How much of the top bar's start an iPad window's own controls take; 0 in full screen.
+  @Entry var windowControlsWidth: CGFloat = 0
 }

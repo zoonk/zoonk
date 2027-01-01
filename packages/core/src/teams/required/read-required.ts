@@ -19,18 +19,20 @@ import { findTaughtInPerson } from "../work/find-taught-in-person";
 import { readCoverage } from "./_utils/coverage";
 import { dutySchema, listDuties, listTickers } from "./_utils/duties";
 import { toLawPointKey } from "./_utils/law-lessons";
+import { findWithoutTheirs, readOursTaken, readersSchema } from "./_utils/ours-taken";
 import { readLaw } from "./_utils/read-law";
 import { readWhatsLeft } from "./_utils/read-whats-left";
 import { rulesSchema } from "./_utils/rules-schema";
 import { readSaidGroups, saidGroupsSchema } from "./_utils/said-groups";
 import { isOnScreen, takesClass } from "./_utils/takes-class";
 import { getCompanyDay } from "./_utils/today";
-import { wayHereSchema } from "./_utils/way-taught";
+import { wayTaughtSchema } from "./_utils/way-taught";
 import { WHATS_LEFT, type WhatsLeft } from "./_utils/whats-left";
 import { companyPartSchema, listMissingNeeds, readCompanyPart } from "./company-part";
 import { listCardChanges } from "./law-changes";
 import { type ReadLaw, findLaw, toPlace } from "./law-reader";
 import { type OurTraining, findOurTrainings } from "./our-trainings";
+import { ourCourseSchema } from "./read-our-course";
 import { notForHereSchema, readNotForHere } from "./see-law";
 
 const daySchema = z.iso.date();
@@ -109,11 +111,9 @@ function readOfLaw(
   const { card, reader } = law;
 
   return {
-    ...readLaw(card, { ours, reader }),
+    ...readLaw(card, reader),
     changesOn: listCardChanges(law, today)[0]?.since ?? null,
-    classFields: listClassFields(law, {
-      isOnScreen: isOnScreen({ law: { ...law, ours }, training }),
-    }),
+    classFields: listClassFields(law, { isOnScreen: isOnScreen({ law, training }) }),
     languages: [...(ours.get(card.id)?.languages ?? [])],
     lawGiving: getLawGiving(card, reader),
     missingNeeds: listMissingNeeds(card, training),
@@ -137,7 +137,11 @@ const partSchema = companyPartSchema.omit({ inOthers: true, ticks: true }).exten
 });
 
 export const readRequired = defineTeamsRead({
-  input: z.strictObject({ trainingId: uuidSchema() }),
+  input: z.strictObject({
+    /** The reader's, for the names of our lessons. */
+    language: z.string().optional(),
+    trainingId: uuidSchema(),
+  }),
   name: "readRequired",
   needs: "leads",
   output: z.object({
@@ -169,6 +173,8 @@ export const readRequired = defineTeamsRead({
     missing: z.array(missingSchema),
     missingNeeds: z.array(z.enum(NEEDS)),
     notForHere: notForHereSchema,
+    /** Our course on its law: how far it is, and what nobody has before it's whole. */
+    ours: ourCourseSchema.nullable(),
     part: partSchema,
     picture: lessonIconSchema.nullable(),
     /** How many people have a record of it. */
@@ -179,16 +185,18 @@ export const readRequired = defineTeamsRead({
     saidGroups: saidGroupsSchema,
     selfId: uuidSchema().nullable(),
     takesClass: z.boolean(),
-    taught: wayHereSchema,
+    taught: wayTaughtSchema,
     title: z.string(),
     today: z.date(),
     untaughtIds: z.array(z.string()),
+    /** Whoever reads a language our course was asked for in and failed, for whoever runs training. */
+    withoutTheirs: readersSchema.nullable(),
     /** Whoever still takes it and reads a language that what the company wrote about it isn't in. */
     words: wordsGapSchema.nullable(),
   }),
   reach: "people",
-  run: async ({ actor, db, now }, { trainingId }) => {
-    const [company, training, ours] = await Promise.all([
+  run: async ({ actor, db, now }, { language, trainingId }) => {
+    const [company, training, ourTrainings] = await Promise.all([
       db.query.teamsCompanies.findFirst().then(foundRow),
       db.query.teamsTrainings.findFirst({
         where: { id: trainingId, state: { ne: "retired" } },
@@ -214,26 +222,40 @@ export const readRequired = defineTeamsRead({
 
     const main = company.languages[0] ?? DEFAULT_LOCALE;
 
-    const [coverage, named, left, notForHere, there, loose, saidGroups, words, inPerson] =
-      await Promise.all([
-        readCoverage(db, { today, trainingIds: [trainingId] }),
-        db.names.findMany({ where: { id: { in: [...answererIds, ...listTickers(part)] } } }),
-        readWhatsLeft(db, {
-          now,
-          organizationId: actor.organizationId,
-          trainings: { id: trainingId },
-        }),
-        law && runs && !training.lawPlace
-          ? readNotForHere(db, { card: law.card, place: toPlace(company) })
-          : null,
-        db.countThere(),
-        law && runs
-          ? listLooseFor(db, { card: law.card, place: law.reader.place, title: training.title })
-          : [],
-        readSaidGroups(db, { laws: [law], where: { leftOn: { isNull: true } } }),
-        findWordsGaps(db, { main, now, trainingIds: [trainingId] }),
-        findTaughtInPerson(db, { trainingIds: [trainingId] }),
-      ]);
+    // Before who has it: one that just became whole is given right after, so the count is never the older of the two.
+    const ours = law && (await readOursTaken(law, { company, locale: language ?? main, training }));
+
+    const [
+      coverage,
+      named,
+      left,
+      notForHere,
+      there,
+      loose,
+      saidGroups,
+      words,
+      inPerson,
+      withoutTheirs,
+    ] = await Promise.all([
+      readCoverage(db, { today, trainingIds: [trainingId] }),
+      db.names.findMany({ where: { id: { in: [...answererIds, ...listTickers(part)] } } }),
+      readWhatsLeft(db, {
+        now,
+        organizationId: actor.organizationId,
+        trainings: { id: trainingId },
+      }),
+      law && runs && !training.lawPlace
+        ? readNotForHere(db, { card: law.card, place: toPlace(company) })
+        : null,
+      db.countThere(),
+      law && runs
+        ? listLooseFor(db, { card: law.card, place: law.reader.place, title: training.title })
+        : [],
+      readSaidGroups(db, { laws: [law], where: { leftOn: { isNull: true } } }),
+      findWordsGaps(db, { main, now, trainingIds: [trainingId] }),
+      findTaughtInPerson(db, { trainingIds: [trainingId] }),
+      runs ? findWithoutTheirs(db, { company, ours, trainingId }) : null,
+    ]);
 
     const { all, covered, done, isAsked, missing: waiting, recorded } = coverage(trainingId);
     const counted = covered.filter(({ isCounted }) => isCounted);
@@ -265,7 +287,7 @@ export const readRequired = defineTeamsRead({
     const open = new Set(points.map(({ key }) => key));
 
     return {
-      ...readOfLaw(law, { open, ours, today, training }),
+      ...readOfLaw(law, { open, ours: ourTrainings, today, training }),
       all,
       canPickOther: there > 1,
       covered: counted.map(({ doneOn, until, ...person }) => ({
@@ -292,6 +314,7 @@ export const readRequired = defineTeamsRead({
         look: lookOf(person.id),
       })),
       notForHere,
+      ours,
       part: {
         ...part,
         answerer: nameOf(training.answererId),
@@ -304,10 +327,10 @@ export const readRequired = defineTeamsRead({
       remind: { ...remind, dueOn: remind.dueOn && toIsoDay(remind.dueOn) },
       saidGroups,
       selfId: runs ? null : actor.personId,
-      takesClass:
-        training.state === "ready" && takesClass({ law: law && { ...law, ours }, training }),
+      takesClass: training.state === "ready" && takesClass({ law, training }),
       title: training.title,
       today,
+      withoutTheirs,
       words: runs ? gap : null,
     };
   },

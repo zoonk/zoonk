@@ -45,7 +45,7 @@ export async function writeSeedLibrary(db: TransactionClient): Promise<Date> {
   const now = new Date();
 
   // Items point at the blueprint of the exam they're written for, so it goes first.
-  await writeEnemBlueprint({ db, edition: getEnemEdition(now), now });
+  const { examId } = await writeEnemBlueprint({ db, edition: getEnemEdition(now), now });
 
   // One statement that waits for another writer of the organization instead of failing on it
   // (an upsert that updates nothing reads first, then inserts).
@@ -69,6 +69,7 @@ export async function writeSeedLibrary(db: TransactionClient): Promise<Date> {
 
   await writeEnemPage(db, {
     createdAt: SEEDED_COURSES_CREATED_AT,
+    examId,
     organizationId: organization.id,
   });
 

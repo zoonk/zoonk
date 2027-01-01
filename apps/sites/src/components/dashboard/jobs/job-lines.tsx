@@ -34,7 +34,6 @@ const LINE_BUTTON_CLASS =
   "focus-visible:ring-ring/50 ring-offset-background flex min-w-0 flex-1 items-center gap-3 rounded-md text-left ring-offset-4 outline-none focus-visible:ring-[3px]";
 
 function OpenLine({
-  children,
   label,
   onChange,
   onDone,
@@ -44,7 +43,6 @@ function OpenLine({
   titleId,
   value,
 }: {
-  children?: React.ReactNode;
   label: string;
   onChange: (value: string) => void;
   /** Goes on to a new line, as Enter does in a list. */
@@ -62,51 +60,48 @@ function OpenLine({
   const id = useId();
 
   return (
-    <div className="bg-muted/50 -mx-bleed flex flex-col gap-3 rounded-xl p-3">
-      <div className="flex items-center gap-2">
-        <Textarea
-          aria-label={label}
-          autoFocus
-          className="bg-background min-h-control flex-1"
-          maxLength={MAX_LINE}
-          onChange={(event) => onChange(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.nativeEvent.isComposing) {
-              event.preventDefault();
-              onDone();
-            }
-          }}
-          onPaste={(event) => {
-            const pasted = toPastedLines(event.clipboardData.getData("text/plain"));
-
-            if (onPasteList && pasted.length > 1) {
-              event.preventDefault();
-              onPasteList(pasted);
-            }
-          }}
-          rows={1}
-          value={value}
-        />
-        <Button
-          aria-label={
-            removes
-              ? t("Remove “{title}”", { title: removes })
-              : t({
-                  description: "[company-content] Takes one line out of a job.",
-                  id: "removeCompanyContent",
-                  message: "Remove",
-                })
+    <div className="bg-muted/50 -mx-bleed flex items-center gap-2 rounded-xl p-3">
+      <Textarea
+        aria-label={label}
+        autoFocus
+        className="bg-background min-h-control flex-1"
+        maxLength={MAX_LINE}
+        onChange={(event) => onChange(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+            event.preventDefault();
+            onDone();
           }
-          aria-labelledby={`${id} ${titleId}`}
-          id={id}
-          onClick={onRemove}
-          size="icon"
-          variant="ghost"
-        >
-          <Trash2Icon aria-hidden="true" />
-        </Button>
-      </div>
-      {children}
+        }}
+        onPaste={(event) => {
+          const pasted = toPastedLines(event.clipboardData.getData("text/plain"));
+
+          if (onPasteList && pasted.length > 1) {
+            event.preventDefault();
+            onPasteList(pasted);
+          }
+        }}
+        rows={1}
+        value={value}
+      />
+      <Button
+        aria-label={
+          removes
+            ? t("Remove “{title}”", { title: removes })
+            : t({
+                description: "[company-content] Takes one line out of a job.",
+                id: "removeCompanyContent",
+                message: "Remove",
+              })
+        }
+        aria-labelledby={`${id} ${titleId}`}
+        id={id}
+        onClick={onRemove}
+        size="icon"
+        variant="ghost"
+      >
+        <Trash2Icon aria-hidden="true" />
+      </Button>
     </div>
   );
 }
@@ -169,7 +164,6 @@ export function JobLines({
   onChange,
   onOpen,
   open,
-  renderOpen,
   title,
 }: {
   countLessons?: (line: string) => number;
@@ -181,8 +175,6 @@ export function JobLines({
   /** Null once none is open. */
   onOpen: (line: number | null) => void;
   open: number | null;
-  /** What an open line has beside its words. */
-  renderOpen?: (line: string) => React.ReactNode;
   title: string;
 }) {
   const t = useExtracted();
@@ -245,9 +237,7 @@ export function JobLines({
                     removes={isParagraph ? null : item.label.trim() || null}
                     titleId={titleId}
                     value={item.label}
-                  >
-                    {renderOpen?.(item.label)}
-                  </OpenLine>
+                  />
                 ) : (
                   <ClosedLine
                     canMove={canMove}

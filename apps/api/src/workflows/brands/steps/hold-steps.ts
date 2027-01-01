@@ -6,7 +6,6 @@ import { holdFixMedia } from "@zoonk/core/brands/billing/hold-fix-media";
 import { holdLessonUpkeep } from "@zoonk/core/brands/billing/hold-lesson-upkeep";
 import { holdLessonWriting } from "@zoonk/core/brands/billing/hold-lesson-writing";
 import { openGoalHold } from "@zoonk/core/brands/billing/waiting-hold";
-import { findRequestHold } from "@zoonk/core/brands/problems/find-request-hold";
 import { type ContentAnalytics } from "../../_shared/content-analytics";
 
 export async function holdLessonWritingStep({
@@ -34,12 +33,6 @@ export async function openGoalHoldStep(input: Parameters<typeof openGoalHold>[0]
   "use step";
 
   return openGoalHold(input);
-}
-
-export async function findRequestHoldStep(requestId: string): Promise<string | null> {
-  "use step";
-
-  return findRequestHold(requestId);
 }
 
 export async function holdPageWorkStep(

@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { getTestEnvironment } from "../../packages/db/src/test-environment.ts";
 import "../../packages/testing/src/refuse-live-zoonk.mjs";
-import { getStopWithLauncherEnvironment } from "../dev/process.mts";
+import { getLocalServerEnvironment } from "../dev/process.mts";
 import { stopChildProcess } from "./stop-child-process.mts";
 
 const STARTUP_TIMEOUT_MS = 60_000;
@@ -35,10 +35,7 @@ export async function startLiveCallApi({ port, repository }: { port: number; rep
       env: {
         ...process.env,
         ...getTestEnvironment("e2e"),
-        ...getStopWithLauncherEnvironment({
-          environment: process.env,
-          launcherPids: [process.pid],
-        }),
+        ...getLocalServerEnvironment({ environment: process.env, launcherPids: [process.pid] }),
       },
       stdio: ["ignore", "pipe", "pipe"],
     },

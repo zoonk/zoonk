@@ -33,7 +33,7 @@ const NO_PICTURE = { picture: true } as const;
 const NO_FACE = { ...NO_PICTURE, person: true, says: true, starts: true } as const;
 
 /** An AI is told how a course goes, and never by whom. */
-const NO_PEOPLE = { teams: true, toRemind: true, who: true } as const;
+const NO_PEOPLE = { dueTogetherOn: true, teams: true, toRemind: true, who: true } as const;
 
 const editionSchema = seeTraining.output.shape.editions.element;
 const lessonsSchema = z.array(editionSchema.shape.lessons.element.omit(NO_PICTURE));
@@ -107,6 +107,7 @@ const getTrainings = defineCapability({
 
 function toProgressText({
   dueOn,
+  dueTogetherOn: _dueTogetherOn,
   keeper,
   news,
   teams: _teams,

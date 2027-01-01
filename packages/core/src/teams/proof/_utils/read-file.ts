@@ -286,36 +286,43 @@ export async function readFile(
     teams: teams.namesOf(proof.personId),
   });
 
+  const kept = [
+    ...trainings.map(({ cardId, id, title, ...training }) => ({
+      cardId,
+      duties: ticked.get(id) ?? [],
+      id,
+      isLoose: false,
+      law: toLaw(findLaw(company, { cardId, ...training })),
+      missing: coverage(id)
+        .missing.filter((person) => !teams.only || teams.only.members.has(person.id))
+        .map(({ excused, name: missing, workId }) => ({
+          excused: excused && { ...excused, until: excused.until && toIsoDay(excused.until) },
+          left: (workId && left.get(workId)) || null,
+          name: missing,
+        })),
+      records: proofs.filter(({ trainingId }) => trainingId === id).map((proof) => toRecord(proof)),
+      title,
+    })),
+    ...toLoose(proofs, { looseTitle: shown.looseTitle, toRecord }).map((training) => ({
+      ...training,
+      missing: without,
+    })),
+  ];
+
+  const isEverything = shown.looseTitle === null && shown.trainingIds.length === 0;
+
   return {
     company: name,
     from,
     madeOn: toIsoDay(today),
     team: teams.name,
     to,
-    trainings: [
-      ...trainings.map(({ cardId, id, title, ...training }) => ({
-        cardId,
-        duties: ticked.get(id) ?? [],
-        id,
-        isLoose: false,
-        law: toLaw(findLaw(company, { cardId, ...training })),
-        missing: coverage(id)
-          .missing.filter((person) => !teams.only || teams.only.members.has(person.id))
-          .map(({ excused, name: missing, workId }) => ({
-            excused: excused && { ...excused, until: excused.until && toIsoDay(excused.until) },
-            left: (workId && left.get(workId)) || null,
-            name: missing,
-          })),
-        records: proofs
-          .filter(({ trainingId }) => trainingId === id)
-          .map((proof) => toRecord(proof)),
-        title,
-      })),
-      ...toLoose(proofs, { looseTitle: shown.looseTitle, toRecord }).map((training) => ({
-        ...training,
-        missing: without,
-      })),
-    ],
+    // One somebody asked for by name is there, also with nothing in it.
+    trainings: isEverything
+      ? kept.filter(
+          ({ duties, missing, records }) => duties.length + missing.length + records.length > 0,
+        )
+      : kept,
     words: texts.map((text) => ({
       ...text,
       words: text.kind === "lesson" ? dropMarks(text.words) : text.words,

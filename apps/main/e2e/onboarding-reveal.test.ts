@@ -209,7 +209,7 @@ test.describe("Placement and the plan", () => {
       (response) =>
         response.url().endsWith(`/start/${goal.id}`) &&
         response.request().method() === "POST" &&
-        response.request().postData() === JSON.stringify([goal.id]),
+        response.request().postData() === JSON.stringify([goal.id, false]),
     );
 
     await page.goto(`/start/${goal.id}`);

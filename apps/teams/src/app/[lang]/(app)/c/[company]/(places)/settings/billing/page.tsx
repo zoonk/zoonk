@@ -2,6 +2,7 @@ import { AiCeiling } from "@/components/billing/ai-ceiling";
 import { MonthLines, PastBills } from "@/components/billing/bill-lines";
 import { ConfirmingPayment } from "@/components/billing/confirming-payment";
 import { countOnPlan } from "@/components/billing/count-on-plan";
+import { isCardFailed } from "@/components/billing/is-card-failed";
 import { MonthTotal } from "@/components/billing/month-total";
 import { PlanActions } from "@/components/billing/plan-actions";
 import { Agreed, PlanNotice } from "@/components/billing/plan-notice";
@@ -83,7 +84,7 @@ async function Bill({ params, searchParams }: Props) {
           <OpenAgainButton company={company} size="lg" />
         </div>
       )}
-      <PlanNotice company={company} currency={currency} plan={plan} />
+      <PlanNotice bills={bills} company={company} currency={currency} plan={plan} />
       {bill.ceiling && <AiCeiling ceiling={bill.ceiling} />}
       {month && (
         <>
@@ -91,6 +92,7 @@ async function Bill({ params, searchParams }: Props) {
             <MonthTotal
               cents={month.totalCents}
               currency={month.currency}
+              isQuiet={isCardFailed(plan)}
               startsOn={month.firstDay}
             />
           )}

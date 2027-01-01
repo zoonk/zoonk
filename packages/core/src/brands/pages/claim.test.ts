@@ -182,9 +182,10 @@ describe("Page claims", () => {
     await expect(
       db.query.organizations
         .findFirst({
-          columns: { description: true, name: true },
+          columns: { name: true },
           where: { id: organizationId },
           with: {
+            brandPages: { columns: { line: true } },
             brandSite: { columns: { state: true } },
             products: {
               columns: { name: true },
@@ -195,8 +196,8 @@ describe("Page claims", () => {
         })
         .then(foundRow),
     ).resolves.toStrictEqual({
-      brandSite: { state: "found" },
-      description: "Bread baked every night.",
+      brandPages: [{ line: "Bread baked every night." }],
+      brandSite: { state: "draft" },
       name: "Fernwood Bakery",
       products: [{ name: "Bread knives" }, { name: kept.name }],
     });
@@ -228,11 +229,6 @@ describe("Page claims", () => {
     ).resolves.toMatchObject({ name: page.domain, products: [] });
 
     await expect(getSite(`${page.address}.zoonk.app`)).resolves.toBeNull();
-
-    // Its courses are written already, so nothing else would ask for the first lesson.
-    await expect(
-      db.$count(tables.followUps, matching.followUps({ kind: "writeAcademy", userId: owner.id })),
-    ).resolves.toBe(1);
   });
 
   it("takes its domain back from a company that showed only a mailbox there", async () => {

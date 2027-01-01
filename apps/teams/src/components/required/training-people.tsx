@@ -156,6 +156,7 @@ export function TrainingPeople({
       <TrainingFaces
         company={company}
         day={remind.dueOn}
+        isLine
         people={people}
         runs={runs}
         today={today}

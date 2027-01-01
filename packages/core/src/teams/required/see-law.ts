@@ -14,7 +14,6 @@ import { notThere } from "../access/teams-answer";
 import { PICTURED_TRAINING, readPictures } from "../pictures/read-pictures";
 import { lawSchema, readLaw } from "./_utils/read-law";
 import { readPlaceCode, toPlace } from "./law-reader";
-import { findOurTrainings } from "./our-trainings";
 
 export const notForHereSchema = z
   .object({
@@ -87,13 +86,12 @@ export const seeLaw = defineTeamsRead({
       return notThere();
     }
 
-    const [company, training, ours] = await Promise.all([
+    const [company, training] = await Promise.all([
       db.query.teamsCompanies.findFirst().then(foundRow),
       db.query.teamsTrainings.findFirst({
         columns: { ...PICTURED_TRAINING, id: true },
         where: { cardId, state: { ne: "retired" } },
       }),
-      findOurTrainings(),
     ]);
 
     const place = code ? readPlaceCode(code) : toPlace(company);
@@ -102,7 +100,7 @@ export const seeLaw = defineTeamsRead({
     const pictureOf = await readPictures([shown]);
 
     return {
-      ...readLaw(card, { ours, reader: readAs(card, { place }) }),
+      ...readLaw(card, readAs(card, { place })),
       asksRegionOf: law.kind === "askRegion" || asksStateFor(card, place) ? place.country : null,
       name: readLawName(card, place),
       notForHere: await readNotForHere(db, { card, place }),

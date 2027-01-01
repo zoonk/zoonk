@@ -45,7 +45,7 @@
       buildConfiguration = "Debug"
       selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
       selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
-      preferredScreenCaptureFormat = "screenshots"
+      systemAttachmentLifetime = "keepNever"
       language = "en"
       region = "US"
       shouldUseLaunchSchemeArgsEnv = "YES"

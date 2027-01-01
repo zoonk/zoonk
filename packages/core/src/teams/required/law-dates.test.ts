@@ -1,11 +1,13 @@
 import { eq, foundRow, matching, tables } from "@zoonk/db";
 import { addDays, addMonths, toIsoDay } from "@zoonk/utils/calendar-day";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { get } from "../_test-utils/ask-teams";
+import { writeOurTrainings } from "../_test-utils/our-trainings";
+import { letThemKnow, sendMessage } from "../_test-utils/send-message";
+import { takeOurs } from "../_test-utils/take-ours";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { changeCompanySettings } from "../company/change-company";
 import { changeTheirDay } from "../giving/change-day";
-import { takeMessage } from "../messages/send-messages";
 import { addPastTraining, readPastFrom, readPastTraining } from "../proof/past-training";
 import { seePerson } from "../results/see-person";
 import { oweReminders, renew } from "../today/company-day";
@@ -46,17 +48,8 @@ async function setUp(cardId: string, sent: { place?: string; schedule?: string |
     readProof: () =>
       world.db.query.teamsProofs.findFirst({ where: { personId, trainingId } }).then(foundRow),
     /** And the next morning, which opens another round. */
-    teach: async (day = TAUGHT) => {
-      await get(world, {
-        capability: recordTaught,
-        sent: {
-          at: "Albany",
-          by: "Sam Okafor",
-          day: toIsoDay(day),
-          personIds: [personId],
-          trainingId,
-        },
-      });
+    take: async (day = TAUGHT) => {
+      await takeOurs({ trainingId, world }, { day, personId });
 
       await renew({ now: new Date(), organizationId: world.organizationId, personIds: [personId] });
     },
@@ -71,11 +64,13 @@ const readDue = async (world: TeamsWorld, personId: string) => {
 };
 
 describe("the dates of a law whose schedule was corrected", () => {
+  beforeAll(() => writeOurTrainings(SHOPS));
+
   it.each([{ to: "small" }, { to: null }])(
     "leave with the reminder that waits for them: $to",
     async ({ to }) => {
-      const { personId, pick, readOpen, readProof, teach, world } = await setUp(SHOPS);
-      await teach();
+      const { personId, pick, readOpen, readProof, take, world } = await setUp(SHOPS);
+      await take();
       await pick("large");
 
       await expect(readDue(world, personId)).resolves.toStrictEqual([NEXT_YEARLY]);
@@ -83,28 +78,29 @@ describe("the dates of a law whose schedule was corrected", () => {
       const { organizationId } = world;
       const inTwoDays = new Date(addDays(NEXT_YEARLY, -2).getTime() + 15 * 60 * 60 * 1000);
       const proof = await readProof();
+      await letThemKnow(world);
       await oweReminders({ now: inTwoDays, organizationId });
 
       const reminder = foundRow(
-        await world.db.query.teamsMessages.findFirst({ where: { kind: "toTeach" } }),
+        await world.db.query.teamsMessages.findFirst({ where: { kind: "dueSoon", personId } }),
       );
 
       await pick(to);
 
       await expect(readOpen()).resolves.toStrictEqual([]);
       await expect(readDue(world, personId)).resolves.toStrictEqual([]);
-      await expect(takeMessage({ id: reminder.id, now: inTwoDays })).resolves.toBeNull();
+      await expect(sendMessage({ id: reminder.id, now: inTwoDays })).resolves.toBeNull();
       // What's done stays as it was written.
       await expect(readProof()).resolves.toStrictEqual(proof);
     },
   );
 
   it("leave too when the record itself was dated by the schedule that wasn't theirs", async () => {
-    const { personId, pick, readOpen, readProof, teach, trainingId, world } = await setUp(SHOPS, {
+    const { personId, pick, readOpen, readProof, take, trainingId, world } = await setUp(SHOPS, {
       schedule: "large",
     });
 
-    await teach();
+    await take();
 
     await expect(readOpen()).resolves.toMatchObject([{ dueOn: NEXT_YEARLY }]);
     await expect(readProof()).resolves.toMatchObject({ validUntil: NEXT_YEARLY });
@@ -129,8 +125,8 @@ describe("the dates of a law whose schedule was corrected", () => {
   });
 
   it("still count somebody by the longer schedule once the shorter one's day passed", async () => {
-    const { pick, teach, trainingId, world } = await setUp(SHOPS, { schedule: "large" });
-    await teach(addMonths(TODAY, -18));
+    const { pick, take, trainingId, world } = await setUp(SHOPS, { schedule: "large" });
+    await take(addMonths(TODAY, -18));
 
     const read = async () => {
       const { all, done } = await get(world, { capability: readRequired, sent: { trainingId } });
@@ -145,8 +141,8 @@ describe("the dates of a law whose schedule was corrected", () => {
   });
 
   it("stay where somebody at the company picked the day", async () => {
-    const { pick, readOpen, teach, world } = await setUp(SHOPS, { schedule: "large" });
-    await teach();
+    const { pick, readOpen, take, world } = await setUp(SHOPS, { schedule: "large" });
+    await take();
     const [work] = await readOpen();
     const day = addDays(TODAY, 20);
 
@@ -162,8 +158,8 @@ describe("the dates of a law whose schedule was corrected", () => {
   });
 
   it("stay where somebody began", async () => {
-    const { personId, pick, readOpen, teach, world } = await setUp(SHOPS, { schedule: "large" });
-    await teach();
+    const { personId, pick, readOpen, take, world } = await setUp(SHOPS, { schedule: "large" });
+    await take();
 
     await world.db
       .update(tables.teamsWorks)
@@ -177,6 +173,8 @@ describe("the dates of a law whose schedule was corrected", () => {
 });
 
 describe("the dates of a law in a company that corrects its state", () => {
+  beforeAll(() => writeOurTrainings(SHOPS));
+
   it.each([[], ["NY"], [null], ["NY", "CA", "TX"]])(
     "are the ones the law has there, whatever was saved in between: %s",
     async (...between) => {
@@ -243,7 +241,7 @@ describe("the dates of a law in a company that corrects its state", () => {
 
       await expect(read()).resolves.toStrictEqual({ everyMonths: 60, works: [] });
       await expect(readDue(world, personId)).resolves.toStrictEqual([]);
-      await expect(takeMessage({ id: reminder.id, now })).resolves.toBeNull();
+      await expect(sendMessage({ id: reminder.id, now })).resolves.toBeNull();
 
       await move("CA");
 
@@ -252,8 +250,8 @@ describe("the dates of a law in a company that corrects its state", () => {
   );
 
   it("go where no law there says one", async () => {
-    const { personId, readOpen, teach, world } = await setUp(SHOPS, { schedule: "large" });
-    await teach();
+    const { personId, readOpen, take, world } = await setUp(SHOPS, { schedule: "large" });
+    await take();
 
     await expect(readOpen()).resolves.toHaveLength(1);
 

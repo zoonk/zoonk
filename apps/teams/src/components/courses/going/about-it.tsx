@@ -1,16 +1,10 @@
 "use client";
 
-import { useCompany } from "@/components/app/company-context";
 import { usePlainDate } from "@/components/given/day";
 import { useLanguageName } from "@/components/given/given-title";
 import { toFacePerson } from "@/components/look/to-face-person";
 import { HardSubjects, Helped, Said } from "@/components/results/progress";
-import {
-  getDocumentPath,
-  getLanguagesPath,
-  getNotePath,
-  getTaughtPath,
-} from "@/lib/training-paths";
+import { getDocumentPath, getLanguagesPath, getNotePath } from "@/lib/training-paths";
 import {
   ListGroup,
   ListRowContent,
@@ -117,7 +111,7 @@ function WhatsHard({
   );
 }
 
-/** Where it came from and the languages it's in, for whoever writes. */
+/** Where it came from, and its languages once it has more than one, for whoever writes. */
 function MakingRows({ company, making }: { company: string; making: SeenTraining }) {
   const t = useExtracted();
   const format = useFormatter();
@@ -140,7 +134,7 @@ function MakingRows({ company, making }: { company: string; making: SeenTraining
           {document.title}
         </AboutRow>
       )}
-      {editions.length > 0 && isOwn && (
+      {editions.length > 1 && isOwn && (
         <AboutRow
           name={t({
             description: "[language-list] Title over the languages a course is in.",
@@ -197,7 +191,7 @@ function PeopleSaid({
   );
 }
 
-/** Everything about a course that isn't who has it, each one press away. */
+/** What somebody did about a course, each one press away. A change is here only while somebody doesn't know it yet. */
 export function AboutIt({
   company,
   hardAction,
@@ -215,12 +209,12 @@ export function AboutIt({
 }) {
   const t = useExtracted();
   const format = useFormatter();
-  const { canTeach, hard, helped, keeper, news, said, today, trainingId } = seen;
+  const { hard, helped, keeper, news, said, today, trainingId } = seen;
   const toDate = usePlainDate(today);
-  const isClosed = useCompany()?.current.isClosed === true;
   const [opened, setOpened] = useState<"hard" | "news" | "said" | null>(null);
   const close = () => setOpened(null);
   const count = said.length + notes.length;
+  const hasNews = news !== null && news.done < news.people;
   const ofCourse = { company, trainingId };
 
   const knows = t({
@@ -274,7 +268,7 @@ export function AboutIt({
             {hard[0]}
           </AboutRow>
         )}
-        {news && (
+        {hasNews && (
           <AboutRow
             name={t({
               description:
@@ -289,21 +283,6 @@ export function AboutIt({
                 "How many people read what changed in a course they took: “3 of 4 know it”.",
               message: "{done, number} of {people, number} know it",
               values: { done: news.done, people: news.people },
-            })}
-          </AboutRow>
-        )}
-        {canTeach && !isClosed && (
-          <AboutRow
-            name={t({
-              description: "Beside a link that records a course somebody taught in a room.",
-              message: "Taught in person",
-            })}
-            open={{ href: getTaughtPath(ofCourse) }}
-          >
-            {t({
-              description:
-                "Opens the page where somebody records a training a person taught in a room: the day, the place and who was there.",
-              message: "Record a class",
             })}
           </AboutRow>
         )}

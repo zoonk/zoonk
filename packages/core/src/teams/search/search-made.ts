@@ -7,7 +7,7 @@ import { holdsNeed } from "../access/teams-actor";
 import { KEPT_DOCUMENTS, getDocumentTitle } from "../documents/list-documents";
 import { findLawCourses } from "../library/find-law-courses";
 import { PICTURED_SITUATION, PICTURED_TRAINING, readPictures } from "../pictures/read-pictures";
-import { wayHereSchema } from "../required/_utils/way-taught";
+import { wayTaughtSchema } from "../required/_utils/way-taught";
 import { REQUIRED_TRAININGS } from "../required/list-required";
 import { KEPT_TRAININGS } from "../trainings/list-trainings";
 import { pickFew, pickTitled, searchInput } from "./search-contract";
@@ -31,7 +31,7 @@ export const searchMade = defineTeamsRead({
       z.object({
         cardId: z.string(),
         picture: lessonIconSchema.nullable(),
-        taught: wayHereSchema,
+        taught: wayTaughtSchema,
         title: z.string(),
       }),
     ),

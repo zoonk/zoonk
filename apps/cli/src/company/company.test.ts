@@ -27,6 +27,7 @@ function team(slug: string): Listed {
 /** The real command in its own process, logged in to an API that knows these companies. */
 async function companyLine(companies: Listed[]) {
   const sent: Sent[] = [];
+  const gotLogin: string[] = [];
   const home = mkdtempSync(join(tmpdir(), "zoonk-company-"));
 
   const server = createServer((request, response) => {
@@ -34,18 +35,28 @@ async function companyLine(companies: Listed[]) {
     request.on("data", (chunk: Buffer) => chunks.push(chunk));
 
     request.on("end", () => {
-      const { method, url } = request;
+      const { headers, method, url } = request;
       sent.push({ body: Buffer.concat(chunks).toString(), method, url });
-      response.setHeader("content-type", "application/json");
-      const [path, query] = (url ?? "").split("?product=");
 
-      response.end(
-        JSON.stringify(
-          path === "/v1/companies"
-            ? { companies: companies.filter(({ product }) => product === query) }
-            : { ok: true },
-        ),
-      );
+      if (headers.authorization) {
+        gotLogin.push(url ?? "");
+      }
+
+      response.setHeader("content-type", "application/json");
+      const [path = "", query] = (url ?? "").split("?product=");
+
+      const place = {
+        headers: { "x-store": "private" },
+        pathname: "sources/shot.png",
+        url: `http://${headers.host ?? ""}/store/shot.png`,
+      };
+
+      const answers: Partial<Record<string, object>> = {
+        "/v1/companies": { companies: companies.filter(({ product }) => product === query) },
+        "/v1/companies/halden-bikes/pictures/uploads": place,
+      };
+
+      response.end(JSON.stringify(answers[path] ?? { ok: true }));
     });
   });
 
@@ -78,7 +89,7 @@ async function companyLine(companies: Listed[]) {
       child.on("close", (code) => resolve({ code, error: Buffer.concat(errors).toString() }));
     });
 
-  return { home, run, sent };
+  return { gotLogin, home, run, sent };
 }
 
 describe("zoonk", () => {
@@ -113,13 +124,13 @@ describe("zoonk", () => {
   it("sends what was typed, and nothing when it can't be right", async () => {
     const { run, sent } = await companyLine([page("halden-bikes")]);
 
-    await run("brand", "problems", "--days", "7", "--answered=false");
+    await run("brand", "problems", "--page", "2", "--answered=false");
 
-    expect(sent.at(-1)?.url).toBe("/v1/companies/halden-bikes/problems?answered=false&days=7");
+    expect(sent.at(-1)?.url).toBe("/v1/companies/halden-bikes/problems?answered=false&page=2");
 
     const before = sent.length;
 
-    await expect(run("brand", "numbers", "--days", "7")).resolves.toMatchObject({ code: 2 });
+    await expect(run("brand", "numbers", "--weeks", "7")).resolves.toMatchObject({ code: 2 });
     await expect(run("brand", "course")).resolves.toMatchObject({ code: 2 });
     await expect(run("brand", "approve", "1")).resolves.toMatchObject({ code: 2 });
 
@@ -177,5 +188,25 @@ describe("zoonk", () => {
     });
 
     expect(sent).toHaveLength(before);
+  });
+
+  it("sends a picture to our storage without the person's login", async () => {
+    const { gotLogin, home, run, sent } = await companyLine([page("halden-bikes")]);
+    const file = join(home, "shot.png");
+    writeFileSync(file, "a picture");
+
+    await expect(run("brand", "upload", file)).resolves.toMatchObject({ code: 0 });
+
+    const stored = sent.find(({ method }) => method === "PUT");
+    const added = sent.at(-1);
+
+    expect(stored).toMatchObject({ body: "a picture", url: "/store/shot.png" });
+    expect(gotLogin).not.toContain("/store/shot.png");
+    expect(added).toMatchObject({ url: "/v1/companies/halden-bikes/pictures" });
+    expect(JSON.parse(added?.body ?? "")).toStrictEqual({ picture: "sources/shot.png" });
+
+    await expect(run("brand", "upload", join(home, "fold.mp4"))).resolves.toMatchObject({
+      code: 2,
+    });
   });
 });

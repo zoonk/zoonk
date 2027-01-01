@@ -153,12 +153,21 @@ export async function startLessons(
   }
 }
 
-async function endAsk(tx: TransactionClient, { by, courseId, organizationId }: Ask): Promise<void> {
+/** `wait` is what's left of it for when the bill has room. */
+type EndedAsk = Ask & { wait?: Brief["waits"][number] | null };
+
+async function endAsk(
+  tx: TransactionClient,
+  { by, courseId, organizationId, wait }: EndedAsk,
+): Promise<void> {
   const edition = await findEdition(tx, { courseId, organizationId });
 
   if (edition) {
     await changeBrief(tx, {
-      change: ({ going }) => ({ going: going.filter((ask) => ask.by !== by) }),
+      change: ({ going, waits }) => ({
+        going: going.filter((ask) => ask.by !== by),
+        waits: [...waits.filter(({ requestId }) => requestId !== by), ...(wait ? [wait] : [])],
+      }),
       organizationId,
       trainingId: edition.trainingId,
     });
@@ -166,7 +175,7 @@ async function endAsk(tx: TransactionClient, { by, courseId, organizationId }: A
 }
 
 /** Internal workflow bridge, whichever way its run ended. */
-export async function closeWork(ask: Ask): Promise<void> {
+export async function closeWork(ask: EndedAsk): Promise<void> {
   await db.transaction((tx) => endAsk(tx, ask));
 }
 

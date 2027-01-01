@@ -10,7 +10,7 @@ export async function Yours({
   params,
   ...shelved
 }: Shelved & { params: Promise<{ company: string }> }) {
-  const { company, tabs } = shelved;
+  const { company } = shelved;
 
   const [t, { role }, { items, today }] = await Promise.all([
     getExtracted(),
@@ -19,7 +19,7 @@ export async function Yours({
   ]);
 
   if (items.length > 0) {
-    return <Shelf company={company} items={items} tabs={tabs} today={today} />;
+    return <Shelf company={company} items={items} today={today} />;
   }
 
   // Zoonk's are for whoever makes courses, and not for somebody who only leads people.

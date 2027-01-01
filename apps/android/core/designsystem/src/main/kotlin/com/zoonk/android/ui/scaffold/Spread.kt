@@ -7,15 +7,18 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
 
 /**
  * Decides once for the whole screen where its two pages meet, so its frame, bars, snackbars, sheets and pages ([spreadFold]) agree
  * on every frame. A tall window splits only with something that [fillsPage] beside the turn, as a title alone would face its
- * answers across an empty half. With [spreads] false a fold still splits it.
+ * answers across an empty half. With [spreads] false a fold still splits it. The first page takes [leadingShare] of a window with
+ * no fold, for a few words beside something wider, such as code.
  */
 @Composable
 fun SpreadScreen(
@@ -23,6 +26,7 @@ fun SpreadScreen(
     spreads: Boolean = true,
     hasPassage: Boolean = false,
     fillsPage: Boolean = false,
+    leadingShare: Float = HALF_WINDOW,
     content: @Composable () -> Unit,
 ) {
     CompositionLocalProvider(
@@ -31,6 +35,7 @@ fun SpreadScreen(
                 acrossWindow = spreads && (fillsPage || isShortWindow()),
                 result = result,
                 hasPassage = hasPassage,
+                leadingShare = leadingShare,
             ),
         content = content,
     )
@@ -50,13 +55,17 @@ fun ResultScreen(content: @Composable () -> Unit) {
 @Composable
 fun spreadShows(): Boolean = LocalSpread.current?.shows == true
 
+/** Whether an unfolded book's fold crosses this window, which makes each of its pages about a phone wide. */
+@Composable
+fun isUnfoldedBook(): Boolean = windowAdaptiveInfo().windowPosture.allVerticalHingeBounds.isNotEmpty()
+
 /**
  * Whether this sits on a book's page: anywhere in a window an unfolded book's fold crosses, or on a
  * [SpreadScreen]'s page while it shows two. A book's page is about a phone wide, so what follows
  * main's breakpoints there lays out as on a phone.
  */
 @Composable
-fun isOnBookPage(): Boolean = windowAdaptiveInfo().windowPosture.allVerticalHingeBounds.isNotEmpty() || spreadShows()
+fun isOnBookPage(): Boolean = isUnfoldedBook() || spreadShows()
 
 /**
  * Where a page [width] wide splits, for what keeps off the split (a bar, a snackbar, a sheet): inside
@@ -94,9 +103,8 @@ private fun isShortWindow(): Boolean =
 fun passageFitsBeside(): Boolean {
     val window = LocalWindowInfo.current.containerSize
     return with(LocalDensity.current) {
-        isShortWindow() && window.width.toDp() >= maxOf(560.dp, MINIMUM_PANE * 2 * fontScale) &&
-            windowAdaptiveInfo().windowPosture.allVerticalHingeBounds.isEmpty()
-    }
+        isShortWindow() && window.width.toDp() >= maxOf(560.dp, MINIMUM_PANE * 2 * fontScale)
+    } && !isUnfoldedBook()
 }
 
 /** Whether a question outside a [SpreadScreen], such as the setup's tests, splits without a fold, where a [SpreadScreen] would. */
@@ -106,8 +114,10 @@ fun readingBeside(
     fillsPage: Boolean,
 ): Boolean {
     val spread = spread(acrossWindow = fillsPage || isShortWindow(), result = false, hasPassage = hasPassage)
-    return windowAdaptiveInfo().windowPosture.allVerticalHingeBounds.isEmpty() && spread.shows
+    return !isUnfoldedBook() && spread.shows
 }
+
+private const val HALF_WINDOW = 0.5f
 
 internal val LocalSpread = compositionLocalOf<Spread?> { null }
 
@@ -116,14 +126,17 @@ private fun spread(
     acrossWindow: Boolean,
     result: Boolean,
     hasPassage: Boolean = false,
+    leadingShare: Float = HALF_WINDOW,
 ): Spread {
     val info = windowAdaptiveInfo()
     val density = LocalDensity.current
     val window = LocalWindowInfo.current.containerSize
     val hinge = info.windowPosture.allVerticalHingeBounds.firstOrNull()
     val passage = hasPassage && acrossWindow && passageFitsBeside()
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val turn = window.width * if (rtl) 1 - leadingShare else leadingShare
     val middle =
-        Rect(window.width / 2f, 0f, window.width / 2f, window.height.toFloat())
+        Rect(turn, 0f, turn, window.height.toFloat())
             .takeIf {
                 passage ||
                     (

@@ -3,11 +3,10 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import "server-only";
 import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
+import { isTaughtHere } from "../../requirements/course-hours";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { readPictures } from "../pictures/read-pictures";
-import { getWayHere } from "../required/_utils/way-taught";
 import { findLaw } from "../required/law-reader";
-import { findOurTrainings } from "../required/our-trainings";
 import { getLawGiving, lawGivingSchema } from "./_utils/law-giving";
 
 export const listGiveable = defineTeamsRead({
@@ -30,7 +29,7 @@ export const listGiveable = defineTeamsRead({
   }),
   reach: "company",
   run: async ({ db }) => {
-    const [company, paths, trainings, situations, ours] = await Promise.all([
+    const [company, paths, trainings, situations] = await Promise.all([
       db.query.teamsCompanies.findFirst().then(foundRow),
       db.query.teamsPaths.findMany({
         columns: { id: true, title: true },
@@ -45,7 +44,6 @@ export const listGiveable = defineTeamsRead({
         orderBy: (row) => [asc(row.title), asc(row.id)],
         where: { state: "ready" },
       }),
-      findOurTrainings(),
     ]);
 
     const pictureOf = await readPictures([...trainings, ...situations]);
@@ -55,9 +53,7 @@ export const listGiveable = defineTeamsRead({
     const isTakenHere = ({ editions, id }: (typeof trainings)[number]) => {
       const law = laws.get(id);
 
-      return (
-        !law || editions.length > 0 || getWayHere(law.card, { ours, reader: law.reader }) === "here"
-      );
+      return !law || editions.length > 0 || isTaughtHere(law.card, law.reader);
     };
 
     return {

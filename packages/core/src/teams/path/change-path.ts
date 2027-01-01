@@ -8,10 +8,11 @@ import { matching } from "../access/matching";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { notThere, refuse } from "../access/teams-answer";
 import { readToday } from "../people/_utils/read-today";
+import { giveMissingToAll } from "../work/give-missing";
+import { askForLaws } from "../writing/ask-for-law";
 import { checkThings, checkWho } from "./_utils/check-things";
 import { readRows } from "./_utils/month-rows";
 import {
-  bringUpToDate,
   giveRows,
   holdWhoHasIt,
   moveRow,
@@ -24,6 +25,7 @@ import {
   type PathThing,
   type SavedRow,
   isPicked,
+  listLearned,
   pathThingSchema,
   pathTitleSchema,
 } from "./path-contract";
@@ -112,6 +114,18 @@ async function dropTasks(db: SystemDb, row: SavedRow): Promise<void> {
     );
 }
 
+/** Without a plan nobody writes it, and nobody would ask for it again once there is one. */
+async function askForRow(
+  tx: TransactionClient,
+  { row, ...asking }: { now: Date; organizationId: string; row: SavedRow; userId: string },
+): Promise<void> {
+  const asked = await askForLaws(tx, { ...asking, trainingIds: listLearned([row.thing]) });
+
+  if (asked === "noPlan") {
+    refuse("noPlan");
+  }
+}
+
 type RowChange = Exclude<z.output<typeof changeSchema>, { kind: "title" }>;
 
 async function changeRow(
@@ -121,7 +135,8 @@ async function changeRow(
     now,
     organizationId,
     path,
-  }: { change: RowChange; now: Date; organizationId: string; path: TeamsPath },
+    userId,
+  }: { change: RowChange; now: Date; organizationId: string; path: TeamsPath; userId: string },
 ): Promise<void> {
   const db = systemDb(tx, organizationId);
   const { id: pathId } = path;
@@ -144,7 +159,7 @@ async function changeRow(
     .filter(({ assignmentOf }) => row && !assignmentOf.has(row.id))
     .map(({ giving }) => giving);
 
-  const [saved] = row ? await giveRows(db, { givings: missing, pathId, rows: [row] }) : [];
+  const [saved] = row ? await giveRows(db, { givings: missing, pathId, rows: [row], today }) : [];
 
   const next =
     saved && change.kind === "row"
@@ -167,13 +182,17 @@ async function changeRow(
 
   const personIds = await holdWhoHasIt(tx, { organizationId, pathId, today });
 
+  if (row && missing.length > 0) {
+    await askForRow(tx, { now, organizationId, row, userId });
+  }
+
   if (kept) {
     await moveRow(tx, { ...kept, organizationId, today });
   } else if (old) {
     await dropTasks(db, old);
   }
 
-  await bringUpToDate(tx, { now, organizationId, personIds });
+  await giveMissingToAll(tx, { now, organizationId, personIds });
 }
 
 /**
@@ -186,7 +205,7 @@ export const changePath = defineTeamsChange({
   needs: "writes",
   output: z.object({ pathId: uuidSchema() }),
   reach: "company",
-  run: async ({ actor: { organizationId }, db, now, tx }, { change, pathId }) => {
+  run: async ({ actor: { organizationId, userId }, db, now, tx }, { change, pathId }) => {
     const path = await db.query.teamsPaths.findFirst({ where: { id: pathId } });
 
     if (!path) {
@@ -237,7 +256,7 @@ export const changePath = defineTeamsChange({
       }
     }
 
-    await changeRow(tx, { change, now, organizationId, path });
+    await changeRow(tx, { change, now, organizationId, path, userId });
     return changed;
   },
   tool: false,

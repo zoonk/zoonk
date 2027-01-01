@@ -8,15 +8,11 @@ import { getGroupLabel } from "../../library/exams/group-label";
 import { getSubjectQuestions } from "../../library/exams/subject-questions";
 import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
 import { toIsoDate } from "../../plans/path/plan-date";
-import {
-  type EditionExamDays,
-  getExamEditionDays,
-  readExamMonth,
-  readExamYear,
-} from "./exam-edition-days";
+import { type EditionExamDays, getExamEditionDays } from "./exam-edition-days";
 import { countSittingDays } from "./exam-sitting-days";
 import { findLearnerSitting } from "./exam-sittings";
 import { loadChosenExamNotice } from "./load-chosen-exam-notice";
+import { readExamMonth, readExamYear } from "./named-exam-time";
 
 const MAX_RULES = 8;
 const MAX_FORMATS = 4;

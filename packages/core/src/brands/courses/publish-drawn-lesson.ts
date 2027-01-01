@@ -20,10 +20,10 @@ import { editDrawnWords, listDrawnLines } from "../../library/drawings/drawn-lin
 import { findNumbersLeft } from "../../library/drawings/numbers-on-picture";
 import { remakeDrawnLesson } from "../../library/drawings/remake-drawn-lesson";
 import { findCrossed } from "../../library/drawings/word-room";
+import { authorScope } from "../changes/_utils/change-scope";
 import {
   type Submission,
   type SubmitRefusal,
-  authorScope,
   submitChanges,
 } from "../changes/_utils/submit-changes";
 import { toPublishAnswer } from "../changes/publish-answer";

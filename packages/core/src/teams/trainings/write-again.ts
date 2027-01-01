@@ -4,13 +4,14 @@ import { z } from "zod";
 import { getLessonGenerationStates } from "../../library/generation/lesson-generation-state";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { refuse } from "../access/teams-answer";
+import { askForLaws } from "../writing/ask-for-law";
 import { findStuck } from "../writing/find-stuck";
 import { findPayer, requestNaming, requestWriting } from "../writing/request-writing";
 import { listWaitingLessons } from "../writing/waiting-lessons";
 import { type Brief, TEST_WORK, isGoing, isNamedOnly, readBrief } from "./brief";
 import { findCourseTest } from "./course-test";
 import { type TeachableCourse, listFirstLessons } from "./find-teachable-course";
-import { lockTeachableCourse } from "./lock-training";
+import { lockKeptTraining, lockTeachableCourse } from "./lock-training";
 
 type OfCourse = { brief: Brief; course: TeachableCourse; organizationId: string };
 
@@ -81,6 +82,28 @@ export const writeWhatFailed = defineTeamsChange({
   reach: "company",
   run: async ({ actor: { organizationId, userId }, now, tx }, { trainingId }) => {
     const given = { organizationId, trainingId };
+
+    const { cardId, editions } = await lockKeptTraining(tx, given);
+
+    // A law's course is ours to write, whoever asks.
+    if (cardId && editions.length === 0) {
+      const again = await askForLaws(tx, {
+        isAgain: true,
+        now,
+        organizationId,
+        trainingIds: [trainingId],
+        userId,
+      });
+
+      if (again === "nothing") {
+        return { after: null, before: null, isRepeat: true, output: { lessons: 0 } };
+      }
+
+      return again === "owed"
+        ? { aboutId: trainingId, after: { again: true }, before: null, output: { lessons: 0 } }
+        : refuse(again);
+    }
+
     const { course, edition, training } = await lockTeachableCourse(tx, given);
     const { courseId } = edition;
     const payer = await findPayer(tx, { now, organizationId, trainingId });

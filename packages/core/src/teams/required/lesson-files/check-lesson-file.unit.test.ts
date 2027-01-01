@@ -20,8 +20,8 @@ function ladderCard(): Requirement {
     id: "ladders",
     languages: ["en"],
     lessons: [
-      { covers: ["feet"], title: { en: "Before you climb" } },
-      { covers: ["reach"], title: { en: "At the top" } },
+      { covers: ["feet"], picture: "ladder", title: { en: "Before you climb" } },
+      { covers: ["reach"], picture: "hard hat", title: { en: "At the top" } },
     ],
   };
 }

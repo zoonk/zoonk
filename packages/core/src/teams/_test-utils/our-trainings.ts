@@ -1,4 +1,5 @@
 import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
+import { writeLessonPictures } from "@zoonk/db/seed";
 import { findRequirement } from "../../requirements/requirements";
 import { systemDb } from "../access/system-db";
 import { keepOurTrainings } from "../required/keep-our-trainings";
@@ -9,6 +10,8 @@ export const SHOPS = "us-shop-violence-new-york";
 
 export async function writeOurTrainings(...cardIds: readonly string[]): Promise<void> {
   const cards = cardIds.map((id) => findRequirement(id)).filter((card) => card !== null);
+  const named = cards.flatMap(({ lessons }) => lessons.map(({ picture }) => picture));
+  await writeLessonPictures({ db, named: [...named, "exam paper"] });
   await keepOurTrainings({ cards });
 
   const { id } = foundRow(

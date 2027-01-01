@@ -147,11 +147,11 @@ const FIXTURES: Fixture[] = [
       'import { examStructureSchema } from "./blueprint-contract";',
       'import { examEditionSchema } from "./blueprint-edition-contract";',
       "await db.query.examBlueprints.findFirst({where: {id}});",
-      "await db.query.examBlueprints.findFirst({columns: {name: true, role: true}, where: {id}});",
+      "await db.query.examBlueprints.findFirst({columns: {edition: true, role: true}, where: {id}});",
       "await db.query.goals.findFirst({where: {id}, with: {examBlueprint: true}});",
       "await db.query.goals.findMany({with: {examBlueprint: {columns: {structure: true}}}});",
       "await db.query.plans.findFirst({with: {goal: {with: {examBlueprint: true}}}});",
-      "await db.select({name: tables.examBlueprints.name}).from(tables.examBlueprints);",
+      "await db.select({role: tables.examBlueprints.role}).from(tables.examBlueprints);",
       [
         'import { toLearnerBlueprint } from "./words/learner-exam";',
         "await db.query.examBlueprints.findFirst({where: {id}});",
@@ -426,6 +426,26 @@ const FIXTURES: Fixture[] = [
       "export async function D() { using answer = createHook(); return answer.getConflict(); } export async function E(answer) { await answer; }",
     ],
     rule: "no-bare-hook-wait",
+  },
+  {
+    bad: [
+      "export async function A(id) { const checkAt = await findCheckAtStep(id); await sleep(checkAt); }",
+      "export async function B(input) { await sleep(input.endsAt); }",
+      "export async function C(endsAt) { await sleep(new Date(endsAt)); }",
+      'const LONG = "2d"; export async function D() { await sleep(LONG); }',
+      'const ROOM = "6h"; const TIMES = 140; export function E(run, done) { return repeatUntil({ done, run, times: TIMES, wait: () => sleep(ROOM) }); }',
+      'export async function F() { await sleep("2 weeks"); }',
+      'const SHARED = "10d" as const; export async function G() { await sleep(SHARED); }',
+      'export function H(read, done) { return repeatUntil({ done, run: async () => { await sleep("6h"); return read(); }, times: 140 }); }',
+    ],
+    good: [
+      'export async function A() { await sleep("1d"); }',
+      "export async function B(wait) { await sleep(wait); }",
+      'const WAIT = "30m"; const TIMES = 12; export function C(run, done) { return repeatUntil({ done, run, times: TIMES, wait: () => sleep(WAIT) }); }',
+      'export function E(run, done) { return repeatUntil({ done, run, times: 5, wait: () => sleep("6h") }); }',
+      "const WAIT_MS = 5000; export async function D() { await sleep(WAIT_MS); }",
+    ],
+    rule: "no-long-wait",
   },
   {
     bad: [

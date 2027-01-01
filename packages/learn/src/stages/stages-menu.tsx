@@ -40,7 +40,12 @@ import { type StagesLinks } from "./stages-links";
 function TalkToBuddy({ buddy }: { buddy: PlanTutor["buddy"] }) {
   const t = useExtracted();
   const name = useBuddyName(buddy);
-  return t("Ask {name}", { name });
+
+  return t({
+    description: "[buddy] Opens the chat with the learner's buddy, {name}.",
+    message: "Ask {name}",
+    values: { name },
+  });
 }
 
 function AskTutorItem({ tutor }: { tutor: PlanTutor }) {

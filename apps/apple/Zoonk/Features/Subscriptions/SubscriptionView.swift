@@ -1346,7 +1346,7 @@ private struct FreePlanCard: View {
       }
       .frame(maxWidth: .infinity, alignment: .leading)
     } label: {
-      Text("Free", tableName: "Subscriptions", comment: "The free plan's name")
+      Text("Free", tableName: "Subscriptions", comment: "[plan-name] The free plan's name")
         .typeStyle(.section)
         .accessibilityAddTraits(.isHeader)
     }
@@ -1465,7 +1465,7 @@ private struct FreeAllowanceCard: View {
       .padding(.top, 8)
     } label: {
       AccessibilityStack(alignment: .firstTextBaseline, spacing: 12, stackedSpacing: 4) {
-        Text("Free", tableName: "Subscriptions", comment: "The free plan's name")
+        Text("Free", tableName: "Subscriptions", comment: "[plan-name] The free plan's name")
           .typeStyle(.section)
           .accessibilityAddTraits(.isHeader)
 

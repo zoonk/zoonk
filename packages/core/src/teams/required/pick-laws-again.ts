@@ -1,28 +1,18 @@
 import "server-only";
 import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
-import { isTaughtHere } from "../../requirements/course-hours";
 import { findLawHere } from "../../requirements/laws-here";
 import { type LawCard } from "../../requirements/requirement-contract";
 import { findLawCard } from "../../requirements/requirements";
 import { type Place } from "../../requirements/where";
 import { systemDb } from "../access/system-db";
 import { toPlace } from "./law-reader";
-import { type OurTraining, findOurTrainings } from "./our-trainings";
+import { findOurTrainings } from "./our-trainings";
 import { toLawTraining } from "./to-law-training";
 
 /** Null where there's no other for this place. */
-function findNext(
-  card: LawCard,
-  { now, ours }: { now: Place; ours: ReadonlyMap<string, OurTraining> },
-): LawCard | null {
+function findNext(card: LawCard, now: Place): LawCard | null {
   const here = findLawHere(card, now);
-
-  if (here.kind !== "here") {
-    return null;
-  }
-
-  const isWritten = !isTaughtHere(here.card, { place: now }) || ours.has(here.card.id);
-  return here.card.id !== card.id && isWritten ? here.card : null;
+  return here.kind === "here" && here.card.id !== card.id ? here.card : null;
 }
 
 /**
@@ -65,7 +55,7 @@ export async function pickLawsAgain(
       editions.length > 0 ||
       isTouched.has(id);
 
-    const next = card && !isTheirs && findNext(card, { now: toPlace(company), ours });
+    const next = card && !isTheirs && findNext(card, toPlace(company));
 
     // It's on their list already, or was: that row is the one with what they said.
     return next && !known.has(next.id) ? [{ next, training }] : [];

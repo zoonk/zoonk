@@ -7,7 +7,7 @@ import { decodePage } from "../../library/sources/decode-page";
 import { type FetchedDocument, fetchDocument } from "../../library/sources/fetch-document";
 import { readPageLinks } from "../../library/sources/read-page";
 import { type ResearchAnalytics } from "../../library/sources/research-analytics";
-import { findSiteAccounts } from "../words/site-accounts";
+import { findSiteAccounts } from "../links/site-accounts";
 import { pickLinkedSites } from "./pick-linked-sites";
 import { pickSiteLinks } from "./pick-site-links";
 

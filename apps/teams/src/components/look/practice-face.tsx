@@ -55,24 +55,39 @@ export function Said({ words }: { words: string }) {
 export function PracticeBubble({
   children,
   className,
+  onClick,
   style,
 }: {
   children: string;
   className?: string;
+  /** For whoever may change what they say. */
+  onClick?: () => void;
   style?: React.CSSProperties;
 }) {
-  return (
-    <p
-      className={cn(
-        "bg-background relative max-w-md rounded-2xl px-5 py-3.5 text-center text-lg leading-6 font-medium text-balance wrap-anywhere",
-        className,
-      )}
-      data-slot="practice-bubble"
-      style={style}
-    >
+  const look = {
+    className: cn(
+      "bg-background relative max-w-md rounded-2xl px-5 py-3.5 text-center text-lg leading-6 font-medium text-balance wrap-anywhere",
+      onClick &&
+        "hover:ring-border focus-visible:ring-ring/50 press outline-none hover:ring-1 focus-visible:ring-[3px]",
+      className,
+    ),
+    "data-slot": "practice-bubble",
+    style,
+  };
+
+  const words = (
+    <>
       <Said words={children} />
       <BubbleTail />
-    </p>
+    </>
+  );
+
+  return onClick ? (
+    <button {...look} onClick={onClick} type="button">
+      {words}
+    </button>
+  ) : (
+    <p {...look}>{words}</p>
   );
 }
 

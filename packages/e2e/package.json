@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./attach-file": "./src/attach-file.ts",
+    "./addresses": "./src/addresses.ts",
     "./base.config": "./src/base.config.ts",
     "./counted-visits": "./src/counted-visits.ts",
     "./e2e-data": "./src/e2e-data.ts",
@@ -17,6 +17,7 @@
     "./fixtures/users": "./src/fixtures/users.ts",
     "./full-prefetch": "./src/full-prefetch.ts",
     "./hydration": "./src/hydration.ts",
+    "./open-blobs": "./src/open-blobs.ts",
     "./page-translation": "./src/page-translation.ts",
     "./passkeys": "./src/passkeys.ts",
     "./unique-tag": "./src/unique-tag.ts"

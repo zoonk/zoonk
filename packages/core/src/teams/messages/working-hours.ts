@@ -1,6 +1,6 @@
 import { addDays } from "@zoonk/utils/calendar-day";
 import { toMinuteOfDay } from "@zoonk/utils/clock";
-import { DAYS_PER_WEEK, MS_PER_MINUTE } from "@zoonk/utils/date";
+import { DAYS_PER_WEEK, MS_PER_HOUR, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { getDateInTimeZone, getTimeZoneOffsetMs } from "@zoonk/utils/time-zone";
 import { z } from "zod";
 import { isWorkingDay } from "../work/_utils/days";
@@ -14,7 +14,11 @@ export const workingHoursSchema = z
     from: z.string().regex(CLOCK),
     to: z.string().regex(CLOCK),
   })
-  .refine(({ from, to }) => from < to, { path: ["to"] });
+  // Messages leave four times an hour, so a shorter while could have none.
+  .refine(
+    ({ from, to }) => toMinuteOfDay(to) - toMinuteOfDay(from) >= MS_PER_HOUR / MS_PER_MINUTE,
+    { path: ["to"] },
+  );
 
 export type WorkingHours = z.infer<typeof workingHoursSchema>;
 

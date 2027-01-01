@@ -2,6 +2,7 @@ import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { saveMetadataInTransaction } from "./goal-metadata";
 
+/** Pauses the active goal a new one takes the place of. False when there's none by that id to pause. */
 export async function pauseGoal(
   tx: TransactionClient,
   {

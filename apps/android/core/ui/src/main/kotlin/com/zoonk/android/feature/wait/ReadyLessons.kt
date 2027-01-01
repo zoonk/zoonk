@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -90,6 +89,7 @@ import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.components.liveLimit
 import com.zoonk.android.ui.components.needsAccount
+import com.zoonk.android.ui.components.rememberResultsListState
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatProgressShare
 import com.zoonk.android.ui.scaffold.CloseButton
@@ -335,7 +335,7 @@ private fun ReadyLessonsSheet(
     val state by resource.collectShown()
     val page = state.value
     val scope = rememberCoroutineScope()
-    val listState = rememberLazyListState()
+    val listState = rememberResultsListState(query)
     var loadingMore by remember(key) { mutableStateOf(false) }
     var moreFailed by remember(key) { mutableStateOf(false) }
     val more = {

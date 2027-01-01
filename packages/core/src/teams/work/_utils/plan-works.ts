@@ -158,7 +158,15 @@ function toOffer(
   }
 
   if (assignment.month) {
-    const dueOn = findRowDay(assignment.month, { held: person.works, person, start: from, today });
+    const dueOn = findRowDay(assignment.month, {
+      cameOn: assignment.cameOn,
+      givenOn: assignment.datedOn,
+      held: person.works,
+      person,
+      start: from,
+      today,
+    });
+
     return dueOn && { assignment, dueOn };
   }
 
@@ -217,7 +225,7 @@ function planNew(person: PlannedPerson, offers: readonly Offer[]): Partial<WorkP
     create: [
       {
         assignmentId,
-        // Nothing is due before they heard of it or started. A first month's days are its own.
+        // Nothing is due before they heard of it or started. A first month's days are its own (`findRowDay`).
         dueOn: best.dueOn && (month ? best.dueOn : latest(best.dueOn, person.toldOn, person.since)),
         kind,
         lawGroup: groupOf(best.assignment),

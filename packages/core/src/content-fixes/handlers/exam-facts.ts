@@ -1,4 +1,4 @@
-import { eq, foundRow, matching, tables } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, matching, tables } from "@zoonk/db";
 import { webUrlSchema } from "@zoonk/utils/web-url";
 import { z } from "zod";
 import { refreshBlueprintWritingSkills } from "../../learner/writing-skills";
@@ -7,6 +7,7 @@ import {
   examStructureSchema,
   topicFrequencySchema,
 } from "../../library/exams/blueprint-contract";
+import { buildRoleKey, findExamReading } from "../../library/exams/exam-identity";
 import { toDateColumns } from "../../library/exams/save-exam-blueprint";
 import { toExamText } from "../../library/exams/words/learner-exam";
 import { renamePublishedSubjects } from "../../library/exams/words/rename-published-subjects";
@@ -14,7 +15,7 @@ import { courseWeightSubjectsSchema } from "../../plans/path/course-weights";
 import { privateProblem } from "../_utils/fix-scope";
 import { toJson } from "../_utils/resolved-change";
 import { idSchema } from "./fix-handler";
-import { sharedRowHandler } from "./shared-row";
+import { changesField, sharedRowHandler } from "./shared-row";
 
 const text = z.string().trim().min(1);
 
@@ -27,19 +28,39 @@ const blueprintFields = {
   topicFrequency: topicFrequencySchema.nullable(),
 };
 
+/** The exam's other blueprint in the same language, when `role` would make the two the same one. */
+async function findRoleTwin(
+  db: TransactionClient,
+  { id, role }: { id: string; role: unknown },
+): Promise<string | null> {
+  const { examId, language } = foundRow(
+    await db.query.examBlueprints.findFirst({
+      columns: { examId: true, language: true },
+      where: { id },
+    }),
+  );
+
+  const twin = await findExamReading({ examId, language, role: text.nullable().parse(role) }, db);
+
+  return twin && twin.id !== id ? twin.id : null;
+}
+
 export const blueprintSet = sharedRowHandler({
   fields: blueprintFields,
   load: async (db, id, scope) => {
-    const row = await db.query.examBlueprints.findFirst({ where: { id } });
+    const row = await db.query.examBlueprints.findFirst({
+      where: { id },
+      with: { exam: { columns: { name: true }, with: { readings: { columns: { id: true } } } } },
+    });
 
     return (
       row && {
         problem: privateProblem(scope, row),
-        roots: { blueprintIds: [id] },
+        roots: { blueprintIds: row.exam.readings.map((reading) => reading.id) },
         row: {
           board: row.board,
           edition: toJson(row.edition),
-          name: row.name,
+          name: row.exam.name,
           role: row.role,
           structure: toJson(row.structure),
           topicFrequency: toJson(row.topicFrequency),
@@ -50,9 +71,13 @@ export const blueprintSet = sharedRowHandler({
   },
   model: "ExamBlueprint",
   rules:
-    "Public blueprints with no owner. Canonical blueprint schemas apply. Existing mock exams keep their scoring snapshot; future planning reads corrected facts.",
+    "Public blueprints with no owner. `name` is the exam's, shared by every blueprint of it; `role` is the job, phase or paper as the notice names it, one blueprint each. Canonical blueprint schemas apply. Existing mock exams keep their scoring snapshot; future planning reads corrected facts.",
   table: "exam_blueprints",
-  validate: async (_row, next, { db }) => {
+  validate: async (row, next, { db, id }) => {
+    if (changesField({ next, row }, "role") && (await findRoleTwin(db, { id, role: next.role }))) {
+      return "Another blueprint of the exam has that role. Merge the two instead.";
+    }
+
     const scoring = examStructureSchema.parse(next.structure).mock?.scoring;
 
     if (
@@ -78,9 +103,9 @@ export const blueprintSet = sharedRowHandler({
           if (key === "sourceId" && typeof child === "string") {
             ids.add(child);
           } else if (key === "sourceIds" && Array.isArray(child)) {
-            child.forEach((id) => {
-              if (typeof id === "string") {
-                ids.add(id);
+            child.forEach((sourceId) => {
+              if (typeof sourceId === "string") {
+                ids.add(sourceId);
               }
             });
           } else {
@@ -92,7 +117,7 @@ export const blueprintSet = sharedRowHandler({
 
     collect(next);
 
-    if ([...ids].some((id) => !idSchema.safeParse(id).success)) {
+    if ([...ids].some((sourceId) => !idSchema.safeParse(sourceId).success)) {
       return "Blueprint source ids must be UUIDs.";
     }
 
@@ -112,14 +137,28 @@ export const blueprintSet = sharedRowHandler({
   write: async (tx, id, values) => {
     const before = foundRow(await tx.query.examBlueprints.findFirst({ where: { id } }));
 
+    const { name, ...facts } = z
+      .object({ board: text.nullable(), name: text, role: text.nullable() })
+      .partial()
+      .parse(values);
+
+    if (name !== undefined) {
+      foundRow(
+        await tx
+          .update(tables.exams)
+          .set({ name })
+          .where(eq(tables.exams.id, before.examId))
+          .returning({ id: tables.exams.id }),
+      );
+    }
+
     const updated = foundRow(
       await tx
         .update(tables.examBlueprints)
         .set({
-          ...z
-            .object({ board: text.nullable(), name: text, role: text.nullable() })
-            .partial()
-            .parse(values),
+          ...facts,
+          ...(facts.role !== undefined && { roleKey: buildRoleKey(facts.role) }),
+          updatedAt: new Date(),
           ...(values.edition === undefined
             ? {}
             : {

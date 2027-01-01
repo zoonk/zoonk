@@ -182,6 +182,7 @@ function Editor({
   started: DrawnDraft;
 }) {
   const t = useExtracted();
+  const actions = useLessonActions();
   const top = useRef<HTMLDivElement>(null);
   const asked = useAskedScreen();
   const [current, setCurrent] = useState(() => findAskedPlace(asked, lesson.screens));
@@ -269,7 +270,7 @@ function Editor({
             </div>
           )}
         </section>
-        <LessonHistory canUndo={canEdit} history={lesson.history} />
+        <LessonHistory actions={actions} canUndo={canEdit} history={lesson.history} />
       </div>
       <BottomBar>
         <BottomBarActions>

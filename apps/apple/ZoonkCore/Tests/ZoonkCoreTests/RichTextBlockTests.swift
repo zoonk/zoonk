@@ -40,7 +40,7 @@ final class RichTextBlockTests: XCTestCase {
       RichTextBlock.parse("1. Install it:\n   ```bash\n   npm i zod\n   ```\n2. Run it.\n3. Done."),
       [
         .list(items: ["Install it:"], start: 1),
-        .code(code: "npm i zod", language: "bash"),
+        .code(FencedCode(code: "npm i zod", language: "bash")),
         .list(items: ["Run it.", "Done."], start: 2),
       ])
   }

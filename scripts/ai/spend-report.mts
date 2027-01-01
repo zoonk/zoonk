@@ -13,6 +13,7 @@ import {
   readSpendCalls,
   readSpendReport,
 } from "../../packages/ai/src/local-spend/local-budget.ts";
+import { SPENT_ON } from "../../packages/ai/src/provenance/ai-generation-event.ts";
 
 const USAGE = `Usage: pnpm ai:spend
        pnpm ai:spend allow <usd> --why "<the owner's words>"
@@ -78,9 +79,10 @@ function localRows(group: "branch" | "job" | "model"): SpendRow[] {
 async function report(key: string): Promise<string[]> {
   await countSpendElsewhere({ key });
 
-  const [keys, days] = await Promise.all([
+  const [keys, days, tags] = await Promise.all([
     readSpendReport({ group: "api_key_name", key }),
     readSpendReport({ group: "day", key }),
+    readSpendReport({ group: "tag", key }),
   ]);
 
   return [
@@ -94,6 +96,10 @@ async function report(key: string): Promise<string[]> {
         ...row,
         label: row.label || "no key: production and previews",
       })),
+    ),
+    ...table(
+      "Of that, what Zoonk pays for",
+      tags.filter(({ label }) => SPENT_ON.some((tag) => tag === label)),
     ),
     ...table(
       "The whole team, by day (UTC)",

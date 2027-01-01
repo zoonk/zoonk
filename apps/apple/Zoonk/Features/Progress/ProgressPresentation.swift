@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import ZoonkCore
 
 /// Mirrors main's `formatDuration`, which writes durations in the app's language rather than the
 /// device's region, so "3 hr 38 min" reads the same on every platform (a British region would say
@@ -40,6 +41,11 @@ func progressLearningTime(_ totalSeconds: Int, locale: Locale = .appLanguage) ->
 func metricPercent(_ value: Double) -> String {
   (value / 100).formatted(
     .share(digits: 1))
+}
+
+/// `value` is on the API's 0–100 scale.
+func signedPercent(_ value: Double) -> String {
+  ActivityNumberFormat.percent(value / 100, digits: 1, signed: true, locale: .appLanguage)
 }
 
 /// Mirrors main's `formatProgressShare`: a decimal under 10%, so every stage of a long plan moves

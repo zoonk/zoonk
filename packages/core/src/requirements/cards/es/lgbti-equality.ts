@@ -161,23 +161,28 @@ export const esLgbtiEquality: Requirement = {
   lessons: [
     {
       covers: ["basic-ideas"],
+      picture: "open book",
       title: { en: "What each word means", es: "Qué significa cada palabra" },
     },
     {
       covers: ["rights", "our-measures", "agreed-measures", "training-plan"],
       from: [{ article: "art. 9", text: LEY_15_2022.id }],
+      picture: "balance scale",
       title: { en: "The same rights, every day", es: "Los mismos derechos, cada día" },
     },
     {
       covers: ["language", "trans-support"],
+      picture: "speech bubble",
       title: { en: "Say it with respect", es: "Dilo con respeto" },
     },
     {
       covers: ["harassment-protocol", "protocol"],
+      picture: "hand",
       title: { en: "When it’s harassment", es: "Cuando es acoso" },
     },
     {
       covers: ["hiring"],
+      picture: "application form",
       title: { en: "Choosing for the job, nothing else", es: "Elegir por el puesto, y nada más" },
     },
   ],

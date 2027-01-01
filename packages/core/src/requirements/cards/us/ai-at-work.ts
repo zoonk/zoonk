@@ -90,19 +90,27 @@ export const usAiAtWork: Requirement = {
   lessons: [
     {
       covers: ["limits"],
+      picture: "dice",
       title: { en: "Sure of itself, and wrong", es: "Segura de sí, y equivocada" },
     },
     {
       covers: ["ask-well"],
+      picture: "speech bubble",
       title: { en: "Ask it like a coworker", es: "Pídeselo como a un colega" },
     },
     {
       covers: ["data", "ai-rules"],
+      picture: "padlock",
       title: { en: "What stays out of the prompt", es: "Lo que no va en el mensaje" },
     },
-    { covers: ["review"], title: { en: "Check before you send", es: "Revisa antes de enviar" } },
+    {
+      covers: ["review"],
+      picture: "magnifying glass",
+      title: { en: "Check before you send", es: "Revisa antes de enviar" },
+    },
     {
       covers: ["accountable"],
+      picture: "forked path",
       title: { en: "When a person has to decide", es: "Cuando tiene que decidir una persona" },
     },
   ],

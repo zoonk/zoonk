@@ -10,11 +10,7 @@ import { listSituations, seeSituationPage } from "@zoonk/core/practice/situation
 import { askOwn } from "@zoonk/core/teams/access/run-own-capability";
 import { askTeams } from "@zoonk/core/teams/access/run-teams-capability";
 import { isUuid } from "@zoonk/utils/uuid";
-import { type z } from "zod";
 import { missing } from "./ready-or-missing";
-
-/** Everything written about somebody to practice with, what they hide included: for whoever writes it. */
-export type PracticeWritten = z.output<typeof seeSituationPage.output>["page"];
 
 export async function getMyPractices(company: string) {
   "use cache: private";

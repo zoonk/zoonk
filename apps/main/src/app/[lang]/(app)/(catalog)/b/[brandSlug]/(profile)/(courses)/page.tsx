@@ -22,12 +22,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     describe: (brand) => ({
       description:
         brand.line ??
-        t(
-          "Say what you want to do with {brand}, and get a short plan of lessons for it. Start free.",
-          { brand: brand.name },
-        ),
+        t({
+          description:
+            "A search result's description for the page of a brand with no line of its own. {brand} is its name.",
+          message: "Short lessons on {brand}, free to open.",
+          values: { brand: brand.name },
+        }),
       // Even with nothing to learn yet: a company that looks itself up finds Zoonk this way.
-      isIndexed: brand.allCourses.length > 0 || brand.line !== null,
+      isIndexed:
+        brand.allCourses.length > 0 || brand.companyCourses.length > 0 || brand.line !== null,
       title:
         brand.isClaimed || brand.allCourses.length > 0 || brand.products.length > 0
           ? t({
@@ -41,7 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-/** The courses are its layout's, which stays as someone goes between the topics. */
+/** The lessons are its layout's, which stays as someone goes between the topics. */
 export default function BrandCoursesPage() {
   return null;
 }

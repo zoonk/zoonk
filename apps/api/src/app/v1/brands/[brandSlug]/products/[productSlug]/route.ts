@@ -6,7 +6,7 @@ import {
   brandProductPathParamsSchema,
 } from "@/lib/openapi/schemas/brands";
 import { readPathParams, readQueryParams } from "@/lib/request-input";
-import { withBrandKind } from "@/lib/store-brands";
+import { toStoreProduct } from "@/lib/store-brands";
 import { getBrandProduct } from "@zoonk/core/brands/directory/get-brand-product";
 import { NextResponse } from "next/server";
 
@@ -19,7 +19,7 @@ async function getProduct(
   const product = await getBrandProduct({ brandSlug, language, productSlug });
 
   return product
-    ? NextResponse.json(withApiImageUrls({ ...product, brand: withBrandKind(product.brand) }))
+    ? NextResponse.json(withApiImageUrls(toStoreProduct(product)))
     : accessError("notFound");
 }
 

@@ -1,3 +1,4 @@
+import { type Request } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { centerOf } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
@@ -30,8 +31,7 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
   const required = `/c/${address}/required`;
 
   await page.goto(`${required}/law/us-forklifts`);
-  await page.getByRole("button", { name: "Add it to your list" }).click();
-  await page.getByRole("link", { name: "Record a class" }).click();
+  await page.getByRole("button", { name: "Record a class" }).click();
   await page.getByLabel("Taught at").fill("Syracuse warehouse");
   await page.getByLabel("Taught by").fill("Raymond Cole");
   await page.getByRole("button", { name: "Add people" }).click();
@@ -49,6 +49,8 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
   await expect(page.getByText("1 of 1 person")).toBeVisible();
 
   await page.goto(`${required}/past`);
+
+  await page.getByRole("button", { name: "Paste a list, or drop a file" }).click();
 
   await page
     .getByRole("textbox", { name: "Paste your list" })
@@ -114,6 +116,8 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
 
   await page.reload();
 
+  await page.getByRole("button", { name: "Share" }).click();
+
   await expect(page.getByText(/Opened by Ines Duarte/u)).toBeVisible();
 
   await page.getByRole("button", { name: "Stop it: Forklifts" }).click();
@@ -170,12 +174,10 @@ test("what a company prints for one training has nobody else's records", async (
   page,
 }) => {
   const address = await openOwnCompany({ baseURL, context });
-  const drill = "Fire/smoke drill, 100%";
 
   await keepRecords(address, [
     { cardId: "us-forklifts", personName: "Maya Torres", title: "Forklifts" },
     { cardId: "us-ai-at-work", personName: "Carla Mendes", title: "AI at work" },
-    { cardId: null, personName: "Carla Mendes", title: drill },
   ]);
 
   const answer = Promise.withResolvers<null>();
@@ -203,6 +205,8 @@ test("what a company prints for one training has nobody else's records", async (
 
   await print.click();
 
+  await expect(page.getByRole("heading", { name: `${address}, training records` })).toBeVisible();
+
   const papers = page.getByRole("heading", { level: 2 });
 
   await expect(papers).toHaveText(["Forklifts"]);
@@ -212,17 +216,66 @@ test("what a company prints for one training has nobody else's records", async (
 
   await expect(page.getByText(/^Each line says what was kept/u)).toBeVisible();
   await expect(papers).toHaveText(["Forklifts"]);
+});
 
-  await page.getByRole("link", { name: "Proof for an inspector" }).click();
+/** What a link on screen loads of its page before anybody presses it. */
+function isPrefetch(request: Request): boolean {
+  return request.headers()["next-router-prefetch"] === "2";
+}
+
+test("whoever presses at once prints the training they opened, and not everybody's records", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const address = await openOwnCompany({ baseURL, context });
+  const drill = "Fire/smoke drill, 100%";
+  const file = `/c/${address}/proof`;
+
+  await keepRecords(address, [
+    { cardId: null, personName: "Maya Torres", title: "First aid" },
+    { cardId: null, personName: "Carla Mendes", title: drill },
+  ]);
+
+  const printed = Promise.withResolvers<null>();
+
+  // The press comes before the browser has the drill's own file.
+  await page.route(
+    (url) => url.pathname === `${file}/named/${encodeURIComponent(drill)}`,
+    async (route) => {
+      if (isPrefetch(route.request())) {
+        await printed.promise;
+      }
+
+      await route.continue();
+    },
+  );
+
+  const isLoaded = (path: string) =>
+    page.waitForEvent(
+      "requestfinished",
+      (request) => new URL(request.url()).pathname === path && isPrefetch(request),
+    );
+
+  const firstAid = isLoaded(`${file}/named/First%20aid`);
+  await page.goto(`/c/${address}/required/inspector/named/First%20aid`);
+  await firstAid;
+
+  const everything = isLoaded(file);
   await page.getByLabel("Which training").selectOption({ label: "Everything required" });
+  await everything;
+
   await page.getByRole("link", { name: drill }).click();
 
-  // Until it's there, the button still prints the page on screen.
   await expect(page.getByRole("heading", { name: drill })).toBeVisible();
 
-  await print.click();
+  await page.getByRole("link", { name: "Print or save" }).click();
 
-  await expect(papers).toHaveText([drill]);
+  // The page before has the same heading, so only the file's own title says it opened.
+  await expect(page.getByRole("heading", { name: `${address}, training records` })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText([drill]);
+
+  printed.resolve(null);
 });
 
 /** Zoonk's own course on it, with every lesson written. */
@@ -340,15 +393,20 @@ test("a company finds the laws of its place by what its people do, and says late
   await expect(page.getByRole("link", { name: shops })).toBeHidden();
 
   await page.getByRole("button", { name: "Shops" }).click();
-  await page.getByRole("button", { name: `Add ${shops}` }).click();
+  await page.getByRole("link", { name: shops }).click();
+  await page.getByRole("button", { name: "All it asks" }).click();
+  await page.getByText("In the law’s own words").click();
+
+  await expect(page.getByRole("blockquote").first()).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Give it to…" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "I don’t know yet" }).click();
 
-  // Until it's on their list, its card opens the law and not their training.
-  const card = page.getByRole("link", { name: shops });
+  // The giving they pressed for goes on, and it can wait.
+  await expect(page.getByRole("dialog").getByRole("button", { name: /^Next/u })).toBeVisible();
 
-  await expect(card).not.toHaveAttribute("href", /\/law\//u);
-
-  await card.click();
+  await page.keyboard.press("Escape");
 
   // Until somebody says which one is theirs, the page asks it and gives no date.
   const larger = page.getByRole("button", { name: "50 or more people in shops" });

@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, asc, tables } from "@zoonk/db";
+import { type Filter, type TransactionClient, asc, tables } from "@zoonk/db";
 import { chunk } from "@zoonk/utils/chunk";
 import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { ROWS_A_WRITE, inTurn } from "../../_utils/in-turn";
@@ -86,8 +86,8 @@ export function getMessageMoment(
 }
 
 type Owed = {
-  /** Such as a work's id. The same thing is written about once a day. */
-  about: string;
+  /** Such as a work's id, or whichever each person's is. The same thing is written about once a day. */
+  about: string | ((personId: string) => string);
   /** Somebody pressed for it to leave now. */
   atAnyHour?: boolean;
   kind: TeamsMessageKind;
@@ -127,13 +127,15 @@ export async function oweMessages(
   }
 
   const owed = people.map((person) => {
+    const theirs = typeof about === "string" ? about : about(person.id);
+
     const moment =
-      getMessageMoment(person, { about, after: notBefore, atAnyHour, kind }) ?? notBefore;
+      getMessageMoment(person, { about: theirs, after: notBefore, atAnyHour, kind }) ?? notBefore;
 
     const { timeZone } = readClock(person);
 
     return {
-      about,
+      about: theirs,
       atAnyHour,
       day: getDateInTimeZone({ date: moment, timeZone }),
       kind,
@@ -149,6 +151,44 @@ export async function oweMessages(
       .values(some)
       .onConflictDoNothing(),
   );
+}
+
+/** Nobody reads what it says yet, so it can still say more. */
+export const WAITS = {
+  claimedAt: { isNull: true },
+  sentAt: { isNull: true },
+} satisfies Filter<"teamsMessages">;
+
+/**
+ * One for each person, however much they got, and none while one waits to leave: what it says is read from what nobody
+ * told them (`toldAt`) as it leaves. Call it with these people held.
+ */
+export async function oweGiven(
+  tx: TransactionClient,
+  {
+    now,
+    organizationId,
+    works,
+  }: { now: Date; organizationId: string; works: readonly { id: string; personId: string }[] },
+): Promise<void> {
+  const workOf = new Map(works.map(({ id, personId }) => [personId, id]));
+
+  const waiting =
+    workOf.size === 0
+      ? []
+      : await systemDb(tx, organizationId).query.teamsMessages.findMany({
+          columns: { personId: true },
+          where: { ...WAITS, kind: "given", personId: { in: [...workOf.keys()] } },
+        });
+
+  const waits = new Set(waiting.map(({ personId }) => personId));
+
+  await oweMessages(tx, {
+    about: (personId) => workOf.get(personId) ?? personId,
+    kind: "given",
+    notBefore: now,
+    personIds: [...workOf.keys()].filter((id) => !waits.has(id)),
+  });
 }
 
 export function oweMessage(

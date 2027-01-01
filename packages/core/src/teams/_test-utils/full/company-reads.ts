@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db, eq, foundRow, inArray, tables } from "@zoonk/db";
+import { db, eq, inArray, tables } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { createRandomCode } from "../../../_utils/random-code";
 import { CERTIFICATE_CODE_LENGTH } from "../../../certificates/certificate-contract";
@@ -12,6 +12,7 @@ import { get } from "../ask-teams";
 import { SHOPS } from "../our-trainings";
 import { type TeamsWorld } from "../teams-world";
 import { type FullRead } from "./full-read";
+import { giveOne } from "./give-one";
 import { takeUpLaw } from "./law-reads";
 
 const MANY = 210;
@@ -220,24 +221,10 @@ export const COMPANY_READS: Partial<Record<string, readonly FullRead[]>> = {
     /** Nina showed Leo a practice. */
     inOwnWorld(() => ({}), { as: "leo" }),
     /** Somebody has to teach it. */
-    inOwnWorld(async ({ db: client, forklifts: { trainingId }, people }) => {
-      const { id: assignmentId } = foundRow(
-        await client
-          .insert(tables.teamsAssignments)
-          .values({ kind: "training", trainingId })
-          .returning(),
-      );
-
-      await client
-        .insert(tables.teamsWorks)
-        .values({
-          assignmentId,
-          dueOn: addDays(new Date(), 2),
-          kind: "training",
-          personId: people.nina.id,
-          trainingId,
-        });
-
+    inOwnWorld(async (world) => {
+      const { forklifts, people } = world;
+      const dueOn = addDays(new Date(), 2);
+      await giveOne(world, { dueOn, personId: people.nina.id, trainingId: forklifts.trainingId });
       return {};
     }),
   ],

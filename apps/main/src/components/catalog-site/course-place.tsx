@@ -9,9 +9,7 @@ import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { COURSE_OUTLINE_ID } from "./course-outline";
 import { type CourseTone } from "./course-tone";
-
-/** This chapter and the ones after it; at the course's end, the last ones. */
-const SHOWN = 4;
+import { placeChapters } from "./library-lessons";
 
 /** Where a chapter sits in its course: this one and the ones after it, then the way to them all. */
 export async function CoursePlace({
@@ -36,8 +34,7 @@ export async function CoursePlace({
   ]);
 
   const level = chapters.find((item) => item.id === chapter.id)?.band;
-  const start = Math.max(0, Math.min(number - 1, total - SHOWN));
-  const shown = chapters.slice(start, start + SHOWN);
+  const shown = placeChapters(route);
 
   return (
     <Field aria-labelledby="course-place" tone="paper">
@@ -62,8 +59,8 @@ export async function CoursePlace({
         </div>
 
         <div>
-          <ol className="st-outline" start={start + 1}>
-            {shown.map((item, index) => {
+          <ol className="st-outline" start={shown[0]?.number}>
+            {shown.map((item) => {
               const here = item.id === chapter.id;
 
               const lessons = t("{count, plural, one {# lesson} other {# lessons}}", {
@@ -73,7 +70,7 @@ export async function CoursePlace({
               return (
                 <li className="st-chapter" key={item.id}>
                   <i className="st-chapter-number" data-tone={tone}>
-                    {start + index + 1}
+                    {item.number}
                   </i>
                   {here ? (
                     <b aria-current="page" className="st-chapter-name">

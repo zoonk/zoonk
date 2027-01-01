@@ -1,42 +1,26 @@
 import { useLawFacts } from "@/components/laws/law-facts";
-import { getReadyLawPath } from "@/lib/required-paths";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { type LawRules, findLawText } from "@zoonk/core/requirements/rules";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { LearnLink } from "@zoonk/learn/learn-link";
-import { formatIsoDate } from "@zoonk/utils/date-format";
+import { type OurCourse } from "@zoonk/core/teams/required/read-our-course";
 import { ArrowUpRightIcon, ScaleIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { AllItAsks } from "./all-it-asks";
+import { LawSheet } from "./law-sheet";
 
-const LINK_CLASS = "soft-link flex min-h-11 items-center gap-1.5 text-sm font-medium";
-
-export function LawFour({
-  card,
-  company,
-  rules,
-  runs,
-}: {
+export type SeenLaw = {
+  askIds: readonly string[];
   card: LawCard;
-  company: string;
+  /** Ours, for which lesson covers what. Null where the company or a person teaches it another way. */
+  course: OurCourse | null;
   rules: LawRules;
-  /** The law's own page is for whoever runs training. A team's lead opens the official text. */
-  runs: boolean;
-}) {
+};
+
+/** The law beside its course: what it says in four short lines, and all the rest behind one press. */
+export function LawFour(law: SeenLaw) {
   const t = useExtracted();
-  const locale = useAppLocale();
+  const { card, rules } = law;
   const facts = useLawFacts({ card, rules });
   const text = findLawText(card, rules);
-
-  const read =
-    card.basis === "law"
-      ? t({
-          description: "Opens everything a law says of a training, or its official text.",
-          message: "Read the law",
-        })
-      : t({
-          description: "Opens an official text that isn't a law, on its author's site.",
-          message: "Read the official text",
-        });
 
   return (
     <aside className="bg-muted/70 flex h-fit flex-col gap-4 rounded-xl p-6">
@@ -61,25 +45,27 @@ export function LawFour({
         )}
       </dl>
       <div className="flex flex-wrap items-center justify-between gap-x-4 border-t pt-2">
-        {runs ? (
-          <LearnLink className={LINK_CLASS} href={getReadyLawPath(company, card.id)}>
-            {read}
-          </LearnLink>
-        ) : (
-          <a className={LINK_CLASS} href={text?.url} rel="noreferrer" target="_blank">
-            {read}
+        <LawSheet title={text?.name ?? ""}>
+          <AllItAsks {...law} />
+        </LawSheet>
+        {text && (
+          <a
+            className="soft-link flex min-h-11 items-center gap-1.5 text-sm font-medium"
+            href={text.url}
+            rel="noreferrer"
+            target="_blank"
+          >
+            {card.basis === "law"
+              ? t({
+                  description: "Opens a law's official text, on the government's site.",
+                  message: "Read the law",
+                })
+              : t({
+                  description: "Opens an official text that isn't a law, on its author's site.",
+                  message: "Read the official text",
+                })}
             <ArrowUpRightIcon aria-hidden="true" className="size-3.5" />
           </a>
-        )}
-        {text && (
-          <span className="text-muted-foreground font-mono text-xs">
-            {t({
-              description:
-                "In small letters beside “Read the law”: the day Zoonk last read it. {day} is a date, such as Dec 23.",
-              message: "read {day}",
-              values: { day: formatIsoDate({ isoDate: text.readOn, locale, today: text.readOn }) },
-            })}
-          </span>
         )}
       </div>
     </aside>

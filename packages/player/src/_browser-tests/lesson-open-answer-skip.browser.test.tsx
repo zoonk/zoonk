@@ -16,6 +16,7 @@ import {
   closeScreenOptions,
   openScreenOptions,
 } from "../_test-utils/screen-options";
+import { shownText } from "../_test-utils/shown-text";
 import { startTodayAtNoon } from "../_test-utils/today-at-noon";
 import { CANT_WRITE_TODAY, isChosenToday, setChosenToday } from "../lesson/use-today-choice";
 import { buildLesson, localAdapters } from "../preview/preview-lesson";
@@ -102,7 +103,7 @@ describe("open answer skip", () => {
 
     await page.getByRole("button", { name: "Explain first" }).click();
 
-    await expect.element(page.getByText("A cloud, not a little ball")).toBeVisible();
+    await expect.element(shownText("A cloud, not a little ball")).toBeVisible();
 
     await page.getByRole("button", { name: /^Continue/u }).click();
 
@@ -182,7 +183,7 @@ describe("open answer skip", () => {
       renderLessonPlayer({ lesson });
 
       await expect.element(writingSkippedNotice()).toBeVisible();
-      await expect.element(page.getByText("A cloud, not a little ball")).toBeVisible();
+      await expect.element(shownText("A cloud, not a little ball")).toBeVisible();
       await expect.element(page.getByRole("textbox")).not.toBeInTheDocument();
     },
   );
@@ -254,7 +255,7 @@ describe("open answer skip", () => {
     setChosenToday(CANT_WRITE_TODAY, true);
     renderLessonPlayer({ adapters, lesson, takeNavigationStart: () => true });
 
-    await expect.element(page.getByText("A cloud, not a little ball")).toBeVisible();
+    await expect.element(shownText("A cloud, not a little ball")).toBeVisible();
     await expect.element(writingSkippedNotice()).toBeVisible();
 
     await page.getByRole("button", { name: "Turn back on" }).click();

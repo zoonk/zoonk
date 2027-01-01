@@ -6,11 +6,14 @@ const DATA_NOTE_CLASS = "text-muted-foreground mt-1 text-xs";
 export function DataNote({
   fileId,
   fileName,
+  isNamed = false,
   source,
   url,
 }: {
   fileId?: string | null;
   fileName?: string | null;
+  /** Whoever wrote the numbers vouches for `source`, so its name is enough without an address. */
+  isNamed?: boolean;
   source: string | null;
   url?: string | null;
 }) {
@@ -27,6 +30,14 @@ export function DataNote({
               values: { file: fileName },
             })
           : t("From your file")}
+      </p>
+    );
+  }
+
+  if (source && !url && isNamed) {
+    return (
+      <p className={DATA_NOTE_CLASS} data-slot="data-note">
+        {t("Source: {source}", { source })}
       </p>
     );
   }

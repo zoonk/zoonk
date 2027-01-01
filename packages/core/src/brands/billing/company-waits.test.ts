@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { productFixture, productReleaseFixture } from "@zoonk/testing/fixtures/products";
 import { sourceChangeNoticeFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import {
@@ -14,8 +15,9 @@ import { startFollowUps } from "../../follow-ups/follow-up-starter";
 import { listCoursesBehind } from "../../library/products/course-release";
 import { prepareFlaggedContent } from "../../library/review-flags/flagged-content";
 import { MICROS_PER_DOLLAR } from "./_utils/bill-amounts";
+import { settleHold } from "./charges";
 import { getCompanyBill } from "./get-company-bill";
-import { holdApprovedRewrite } from "./hold-approved-rewrite";
+import { holdApprovedRewrite, listRewritesToStart } from "./hold-approved-rewrite";
 import { holdBoundedCompanyWork } from "./hold-company-work";
 import { holdFixMedia } from "./hold-fix-media";
 import { holdLessonUpkeep } from "./hold-lesson-upkeep";
@@ -138,6 +140,7 @@ describe("a company's own work at a full limit", () => {
     const rewrite = { fixId: fix.id, lessonId: lesson.id };
 
     await expect(holdApprovedRewrite(rewrite)).resolves.toStrictEqual({ status: "waiting" });
+    await expect(listRewritesToStart()).resolves.not.toContain(fix.batchId);
 
     await signInAs(owner);
 
@@ -146,6 +149,8 @@ describe("a company's own work at a full limit", () => {
     });
 
     await changeLimit(company, 6000);
+
+    await expect(listRewritesToStart()).resolves.toContain(fix.batchId);
 
     const started = await holdApprovedRewrite(rewrite);
 
@@ -157,6 +162,20 @@ describe("a company's own work at a full limit", () => {
     await expect(getCompanyBill({ organizationId })).resolves.toMatchObject({
       month: { limitReached: true, waiting: { changes: 0, lessons: 0 } },
     });
+
+    await db
+      .update(tables.brandHolds)
+      .set({ createdAt: new Date(Date.now() - 2 * MS_PER_DAY) })
+      .where(eq(tables.brandHolds.organizationId, organizationId));
+
+    await tidyBill(organizationId);
+
+    // A run that died after it took the hold is started again, however late and with the bill full.
+    await expect(listRewritesToStart()).resolves.toContain(fix.batchId);
+
+    await settleHold(started.status === "ready" ? started.holdId : "");
+
+    await expect(listRewritesToStart()).resolves.not.toContain(fix.batchId);
   });
 
   it("waits and says so when what's left might not cover a lesson that needs fixing", async () => {
@@ -189,6 +208,8 @@ describe("a company's own work at a full limit", () => {
     await expect(
       holdApprovedRewrite({ fixId: fix.id, lessonId: lesson.id }),
     ).resolves.toStrictEqual({ status: "waiting" });
+
+    await expect(listRewritesToStart()).resolves.not.toContain(fix.batchId);
   });
 
   it("starts a release's update once there's room", async () => {

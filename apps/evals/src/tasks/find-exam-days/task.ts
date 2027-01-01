@@ -111,12 +111,12 @@ async function findStoredProblem({
   }
 
   const stated = toStatedExamDays({
-    edition: { year },
     finding: found,
     language,
     now: new Date(`${today}T12:00:00.000Z`),
     sourceId: "eval",
     text: source.text,
+    year,
   });
 
   if (!stated) {

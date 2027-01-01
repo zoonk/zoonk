@@ -20,7 +20,7 @@ const OTHER_PRODUCT: Record<CompanyProduct, string> = {
 
 export type RunRefusal =
   | BrandRefusal
-  | (CapabilityRefusal & { reviewUrl?: string })
+  | (Exclude<CapabilityRefusal, { status: "subscriptionNeeded" }> & { reviewUrl?: string })
   | { billingUrl: string; product: CompanyProduct; status: "subscriptionNeeded" };
 
 export type RunResult = RunRefusal | { data: unknown; status: "ok" };
@@ -64,8 +64,14 @@ export async function runBrandCapability({
     return { message: OTHER_PRODUCT[product], status: "notFound" };
   }
 
+  const planNeeded = {
+    billingUrl: getCompanyPageUrl(actor, "bill"),
+    product,
+    status: "subscriptionNeeded",
+  } as const;
+
   if (!open && !subscribed) {
-    return { billingUrl: getCompanyPageUrl(actor, "bill"), product, status: "subscriptionNeeded" };
+    return planNeeded;
   }
 
   const result = await run(actor, mapJsonStrings(input, repairNullCharacters));
@@ -80,6 +86,10 @@ export async function runBrandCapability({
       userId,
     }),
   );
+
+  if (result.status === "subscriptionNeeded") {
+    return planNeeded;
+  }
 
   return result.status === "tooManyWaiting"
     ? { ...result, reviewUrl: getCompanyPageUrl(actor, "changes") }

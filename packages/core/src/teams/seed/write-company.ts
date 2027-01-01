@@ -12,6 +12,7 @@ import { type SeedTeamsCourse, type SeededTeamsCourse, writeSeedTeamsCourse } fr
 import { addDays } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getCourseTestKey } from "../../library/lessons/course-test/course-test-identity";
+import { matching } from "../access/matching";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { readRows } from "../path/_utils/month-rows";
 import { giveRows, saveRows } from "../path/_utils/path-givings";
@@ -294,6 +295,7 @@ export class CompanyWriter {
       givings: [giving],
       pathId: path.id,
       rows: readRows(path),
+      today: this.day(ago),
     });
 
     await saveRows(this.db, { path, rows });
@@ -436,6 +438,8 @@ export class CompanyWriter {
 
   /** Called last: nothing is given on a day before its plan started. */
   async openMonth(): Promise<void> {
+    await this.#letItBeKnown();
+
     await writePlan({
       ...this.#plan,
       now: this.#now,
@@ -443,6 +447,16 @@ export class CompanyWriter {
       people: this.#people.size,
       timeZone: this.#timeZone,
     });
+  }
+
+  /** They were told on the days it says they were given each thing, so nobody is written to now. */
+  async #letItBeKnown(): Promise<void> {
+    await this.db.delete(tables.teamsMessages).where(matching.teamsMessages({ kind: "given" }));
+
+    await this.db
+      .update(tables.teamsWorks)
+      .set({ toldAt: this.#now })
+      .where(matching.teamsWorks({ toldAt: { isNull: true } }));
   }
 
   async bringUpToDate(): Promise<void> {

@@ -9,16 +9,12 @@ import {
   tables,
 } from "@zoonk/db";
 import { latest } from "@zoonk/utils/calendar-day";
-import { chunk } from "@zoonk/utils/chunk";
-import { inTurn } from "../../../_utils/in-turn";
 import { matching } from "../../access/matching";
 import { type SystemDb, systemDb } from "../../access/system-db";
 import { refuse } from "../../access/teams-answer";
 import { readRule } from "../../giving/_utils/law-giving";
 import { CLOCK, readClock } from "../../messages/owe-message";
 import { lockPeople } from "../../work/_utils/lock-people";
-import { GIVE_LOT } from "../../work/give-lot";
-import { giveMissing } from "../../work/give-missing";
 import { type PathThing, type SavedRow, isPicked } from "../path-contract";
 import { BEFORE_DAY_ONE, sortRows } from "../path-parts";
 import { addWorkingDays } from "./month-days";
@@ -114,7 +110,14 @@ async function giveRow(
     pathId,
     row,
     rule,
-  }: { giving: Giving; pathId: string; row: SavedRow; rule: Awaited<ReturnType<typeof readRule>> },
+    today: datedOn,
+  }: {
+    giving: Giving;
+    pathId: string;
+    row: SavedRow;
+    rule: Awaited<ReturnType<typeof readRule>>;
+    today: Date;
+  },
 ): Promise<SavedRow["given"][number]> {
   const { createdAt, forEveryone, from, givenById, groupIds, personIds, whoeverJoins } = giving;
 
@@ -125,6 +128,7 @@ async function giveRow(
         ...toColumns(row.thing),
         ...rule,
         createdAt,
+        datedOn,
         forEveryone,
         givenById,
         pathId,
@@ -147,7 +151,11 @@ async function giveRow(
 
 export async function giveRows(
   db: SystemDb,
-  { givings, pathId, rows }: { givings: readonly Giving[]; pathId: string; rows: SavedRow[] },
+  {
+    givings,
+    rows,
+    ...month
+  }: { givings: readonly Giving[]; pathId: string; rows: SavedRow[]; today: Date },
 ): Promise<SavedRow[]> {
   return Promise.all(
     rows.map(async (row) => {
@@ -163,7 +171,7 @@ export async function giveRows(
           : { everyMonths: null, isRoundPicked: false, lawGroup: null };
 
       const made = await Promise.all(
-        givings.map((giving) => giveRow(db, { giving, pathId, row, rule })),
+        givings.map((giving) => giveRow(db, { ...month, giving, row, rule })),
       );
 
       return { ...row, given: [...given, ...made] };
@@ -284,13 +292,4 @@ export async function updateGiven(
     .where(
       matching.teamsAssignments({ id: { in: given.map(({ assignmentId }) => assignmentId) } }),
     );
-}
-
-export async function bringUpToDate(
-  tx: TransactionClient,
-  { now, organizationId, personIds }: { now: Date; organizationId: string; personIds: string[] },
-): Promise<void> {
-  await inTurn(chunk(personIds, GIVE_LOT), (lot) =>
-    giveMissing(tx, { now, organizationId, personIds: lot }),
-  );
 }

@@ -44,7 +44,12 @@ export const teamsJobSchema = z.discriminatedUnion("job", [
   }),
   z.object({ ...COURSE_WORK, job: z.literal("checkCourse") }),
   z.object({ ...NAMING, job: z.literal("nameCourse") }),
-  z.object({ ...COURSE_WORK, job: z.literal("writeLanguage") }),
+  z.object({
+    ...COURSE_WORK,
+    /** It goes on with what its bill had no room for. */
+    isResumed: z.boolean().optional(),
+    job: z.literal("writeLanguage"),
+  }),
   /** What a company wrote for its people about a course, in another language. */
   z.object({
     holdId: uuidSchema().nullable(),
@@ -63,6 +68,15 @@ export const teamsJobSchema = z.discriminatedUnion("job", [
     lessons: z.array(heldLessonSchema).min(1),
     requestId: uuidSchema(),
   }),
+  /** A law's course, on us: every language its brief says somebody wants, whoever asked. */
+  z.object({ job: z.literal("writeLaw"), organizationId: uuidSchema(), trainingId: uuidSchema() }),
+  /** To whoever waited for it, in every company that gave it. */
+  z.object({
+    job: z.literal("giveLaw"),
+    organizationId: uuidSchema(),
+    requestId: uuidSchema(),
+    trainingId: uuidSchema(),
+  }),
 ]);
 
 export type TeamsJob = z.infer<typeof teamsJobSchema>;
@@ -78,7 +92,14 @@ export function getTeamsJobTurn(job: TeamsJob): string | null {
     return `${job.job}:${job.assignmentId}`;
   }
 
-  return job.job === "finishWaiting" || job.job === "movePeople" || job.job === "sendMessages"
+  if (job.job === "giveLaw") {
+    return `${job.job}:${job.trainingId}`;
+  }
+
+  return job.job === "finishWaiting" ||
+    job.job === "movePeople" ||
+    job.job === "sendMessages" ||
+    job.job === "writeLaw"
     ? getTeamsJobKey(job)
     : null;
 }
@@ -95,8 +116,11 @@ export function getTeamsJobKey(job: TeamsJob): string {
       return `${job.job}:${job.organizationId}`;
     case "giveToAll":
       return `${job.job}:${job.assignmentId}${job.isRedated ? ":day" : ""}${job.isRescheduled ? ":law" : ""}`;
-    // One waiting for room on the bill never keeps the next ask from starting.
+    case "writeLaw":
+      return `${job.job}:${job.trainingId}`;
+    // One still going on never keeps the next ask from starting.
     case "checkCourse":
+    case "giveLaw":
     case "nameCourse":
     case "writeLanguage":
     case "writeLessons":

@@ -1,6 +1,7 @@
 import "server-only";
 import { type Goal, type TransactionClient, db } from "@zoonk/db";
 import { readTestedLanguage } from "../../library/exams/blueprint-language";
+import { WITH_EXAM } from "../../library/exams/exam-reading";
 import {
   type LearnerExamBlueprint,
   readLearnerExamContent,
@@ -52,7 +53,7 @@ export async function loadListeningExam(
   const goal = await tx.query.goals.findFirst({
     columns: { kind: true, language: true, targetLanguage: true },
     where: { id: goalId },
-    with: { examBlueprint: true },
+    with: { examBlueprint: { with: WITH_EXAM } },
   });
 
   return goal ? toListeningExam(await toLearnerExamGoal(goal, tx, wording)) : null;

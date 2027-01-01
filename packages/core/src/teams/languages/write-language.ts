@@ -123,7 +123,13 @@ export async function nameLanguage({
           title: data.title,
         },
       ],
-      context: { fixId: run.workflowRunId, media: new Map(), now: new Date(), writer: "company" },
+      context: {
+        copies: new Map(),
+        fixId: run.workflowRunId,
+        media: new Map(),
+        now: new Date(),
+        writer: "company",
+      },
       courseId,
       home: {
         language: other.language,

@@ -6,7 +6,7 @@ import { z } from "zod";
 import { searchCatalog } from "../../catalog/search-catalog";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { holdsNeed } from "../access/teams-actor";
-import { wayHereSchema } from "../required/_utils/way-taught";
+import { wayTaughtSchema } from "../required/_utils/way-taught";
 import {
   type LibraryChapter,
   findChaptersAbout,
@@ -34,7 +34,7 @@ const lawSchema = z.object({
   cardId: z.string(),
   /** Null where we have no course to give. */
   lessons: z.int().positive().nullable(),
-  taught: wayHereSchema,
+  taught: wayTaughtSchema,
   title: z.string(),
   /** Null until it's on the company's list. */
   trainingId: uuidSchema().nullable(),

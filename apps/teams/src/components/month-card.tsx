@@ -1,7 +1,7 @@
 "use client";
 
 import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
-import { TEAM_PRICES, estimateTeamMonth } from "@zoonk/company-prices/team-amounts";
+import { estimateTeamMonth } from "@zoonk/company-prices/team-amounts";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Switch } from "@zoonk/ui/components/switch";
 import { formatPrice } from "@zoonk/utils/currency";
@@ -40,7 +40,6 @@ export function MonthCard({ currency }: { currency: BillCurrency }) {
   const [people, setPeople] = useState(START);
   const [withCalls, setWithCalls] = useState(true);
   const price = (cents: number) => formatPrice(cents, currency, locale);
-  const { call, chat, lesson, person } = TEAM_PRICES[currency];
   const { amounts, counts, total } = estimateTeamMonth({ currency, people, withCalls });
   const alone = people === 1;
 
@@ -79,23 +78,23 @@ export function MonthCard({ currency }: { currency: BillCurrency }) {
                   "On an example bill: one person with no team, who has no monthly price.",
                 message: "Alone",
               })
-            : `${people} × ${price(person)}`}
+            : size}
         </Line>
         <Line price={price(amounts.lessons)}>
           {t({
             description:
-              "On an example bill: the month's new lessons, times about what one costs. {price} is a price, such as $0.60.",
-            message: "{count, plural, one {# new lesson} other {# new lessons}} × {price}",
-            values: { count: counts.lessons, price: price(lesson) },
+              "On an example bill, beside about what they cost: the month's new lessons.",
+            message: "{count, plural, one {# new lesson} other {# new lessons}}",
+            values: { count: counts.lessons },
           })}
         </Line>
         <Line price={price(amounts.calls)}>
           <span className="teams-switch">
             {t({
               description:
-                "On an example bill, beside a switch that turns them off: phone calls people practice with an AI, times about what one costs. Keep it short, since it shares its line. {price} is a price, such as $0.45.",
-              message: "{count, plural, one {# call} other {# calls}} × {price}",
-              values: { count: counts.calls, price: price(call) },
+                "On an example bill, beside a switch that turns them off: phone calls people practice with an AI. Keep it short, since it shares its line.",
+              message: "{count, plural, one {# call} other {# calls}}",
+              values: { count: counts.calls },
             })}
             <Switch
               aria-label={t({
@@ -110,10 +109,9 @@ export function MonthCard({ currency }: { currency: BillCurrency }) {
         </Line>
         <Line price={price(amounts.chats)}>
           {t({
-            description:
-              "On an example bill: chats people practice with an AI, times about what one costs. {price} is a price, such as $0.03.",
-            message: "{count, plural, one {# chat} other {# chats}} × {price}",
-            values: { count: counts.chats, price: price(chat) },
+            description: "On an example bill: chats people practice with an AI.",
+            message: "{count, plural, one {# chat} other {# chats}}",
+            values: { count: counts.chats },
           })}
         </Line>
         <Line className="st-plan-total" price={price(total)}>

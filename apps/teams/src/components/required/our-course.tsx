@@ -1,52 +1,40 @@
 import { type SeenTraining } from "@/components/courses/seen-training";
-import { LawLeavesOut } from "@/components/laws/law-leaves-out";
 import { readCardIn } from "@zoonk/core/requirements/card-in";
 import { findLawCard } from "@zoonk/core/requirements/requirements";
-import { listOurLessons } from "@zoonk/core/teams/try/our-lessons";
+import { readOurCourse } from "@zoonk/core/teams/required/read-our-course";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { LawColumns, LawFacts } from "./law-facts";
-import { LawLines } from "./law-lines";
-import { NoCourseNote } from "./no-course";
+import { LawBody } from "./law-body";
 
-/**
- * Who has it, and what the company says of its own, are on its page in Required, for whoever runs
- * it.
- */
+/** For whoever writes courses and doesn't run training, who can read a law's and give nobody one. */
 export async function OurCourse({
   company,
-  law,
+  law: { askIds, cardId, rules, taught },
+  training: { id, picture, title },
 }: {
   company: string;
   law: NonNullable<SeenTraining["law"]>;
+  training: Pick<SeenTraining, "id" | "picture" | "title">;
 }) {
-  const { askIds, cardId, rules, taught } = law;
   const found = findLawCard(cardId);
-  const card = found && readCardIn(found, rules.place);
-  const isTaughtHere = taught === "here";
 
-  const lessons = isTaughtHere
-    ? await listOurLessons({ cardId, locale: await getAppLocale() })
-    : null;
+  if (!found) {
+    return null;
+  }
+
+  const course =
+    taught === "here" ? await readOurCourse({ cardId, locale: await getAppLocale() }) : null;
 
   return (
-    card && (
-      <LawColumns
-        aside={
-          <LawFacts card={card} rules={rules}>
-            <LawLeavesOut card={card} place={rules.place} />
-          </LawFacts>
-        }
-      >
-        <LawLines
-          askIds={askIds}
-          card={card}
-          company={company}
-          isTaughtHere={isTaughtHere}
-          lessons={lessons}
-          place={rules.place}
-        />
-        <NoCourseNote taught={taught} />
-      </LawColumns>
-    )
+    <LawBody
+      back={`/courses/${id}`}
+      askIds={askIds}
+      card={readCardIn(found, rules.place)}
+      company={company}
+      course={course}
+      picture={picture}
+      rules={rules}
+      taught={taught}
+      title={title}
+    />
   );
 }

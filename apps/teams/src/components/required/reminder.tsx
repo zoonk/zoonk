@@ -16,26 +16,19 @@ type Person = { id: string; name: string };
 /** So few that the button says their names. */
 const NAMED = 2;
 
-export function Reminder({
-  company,
-  count,
-  dueOn,
-  id,
-  isMain,
-  people,
-  title,
-  today,
-}: {
+export type AskedReminder = {
   company: string;
   count: number;
   dueOn: Date | null;
   id: string;
-  isMain: boolean;
   /** Null where they're too many for the page to bring: they're read at the press. */
   people: readonly Person[] | null;
   title: string;
   today: Date;
-}) {
+};
+
+/** What a button or a menu says and opens, wherever it stands. */
+export function useReminder({ company, count, dueOn, id, people, title, today }: AskedReminder) {
   const t = useExtracted();
   const format = useFormatter();
   const written = useWritten({ dueOn, minutes: null, title }, today);
@@ -76,6 +69,27 @@ export function Reminder({
 
   const close = () => setWritingTo(null);
 
+  return {
+    isReading,
+    label,
+    press,
+    sheet: writingTo && (
+      <WriteSheet
+        about={{ id, kind: "training" }}
+        company={company}
+        onClose={close}
+        onSent={close}
+        people={writingTo}
+        title={label}
+        written={written}
+      />
+    ),
+  };
+}
+
+export function Reminder({ isMain, ...asked }: AskedReminder & { isMain: boolean }) {
+  const { isReading, label, press, sheet } = useReminder(asked);
+
   return (
     <>
       {isMain ? (
@@ -87,17 +101,7 @@ export function Reminder({
           {label}
         </Button>
       )}
-      {writingTo && (
-        <WriteSheet
-          about={{ id, kind: "training" }}
-          company={company}
-          onClose={close}
-          onSent={close}
-          people={writingTo}
-          title={label}
-          written={written}
-        />
-      )}
+      {sheet}
     </>
   );
 }

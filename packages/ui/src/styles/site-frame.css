@@ -635,15 +635,3 @@
     box-shadow: 0 0 0 2px var(--st-accent);
   }
 }
-
-.st-foot-line {
-  padding-block: 40px 56px;
-  font-size: 14px;
-  line-height: 20px;
-
-  & .st-legal {
-    margin-top: 0;
-    padding-top: 0;
-    border-top: 0;
-  }
-}

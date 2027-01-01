@@ -42,6 +42,11 @@ export type UnderstoodGoalView = {
   draft: GoalDraft;
   /** Empty until research has stored notice dates. */
   examDates: OnboardingExamDate[];
+  /**
+   * The stored exam the words name, whichever of its jobs, phases or papers they want. The goal keeps
+   * the stored card's, never one a client sends.
+   */
+  examId?: string;
   /** The open job the words name, at a company with a page here. Null for any other goal. */
   job: NamedOpening | null;
   /** The instruments a goal to play one can change to; empty for other goals. */

@@ -32,9 +32,6 @@ enum UnknownValueScreens {
         NamedJob(named).job.sections.map(\.kind.rawValue)
           == named.opening.sections.filter { $0.kind != .unrecognized }.map(\.kind.rawValue)
       }),
-    "BrandRequest.files.kind": check(
-      BrandRequest.File.self, isNew: { !$0.isPhoto },
-      isLeftOut: { String(localized: $0.label) == "Your file" }),
     "CallPage.mock": check(
       CallPage.self, isNew: { $0.mock?.value1 == .unrecognized },
       isLeftOut: { $0.mock.flatMap { speakingMockName($0.value1.rawValue) } == nil }),

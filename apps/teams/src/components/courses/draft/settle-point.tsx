@@ -14,6 +14,7 @@ import { useExtracted } from "next-intl";
 import { type Point, usePlace } from "../place-link";
 import { useCourseRefusals } from "../use-refusals";
 import { type WritingCost, useWritingPrice } from "../writing-price";
+import { ChangedWords } from "./changed-words";
 
 /** Where it says it, and what's wrong with that. */
 function PointLine({ company, point }: { company: string; point: Point }) {
@@ -29,16 +30,14 @@ function PointLine({ company, point }: { company: string; point: Point }) {
           values: { document: document ?? "", page: String(page) },
         });
 
+  // One that changed shows what did, in its own words over this.
+  const isChanged = words !== "" && earlierWords !== null;
+
   const problem =
     (words === "" &&
       t({
         description: "After where a document said something, which its new version doesn't.",
         message: "It doesn’t say this anymore.",
-      })) ||
-    (earlierWords !== null &&
-      t({
-        description: "After where a document says something, which was different before.",
-        message: "It changed.",
       })) ||
     t({
       description: "After where a document says something that a course's lessons leave out.",
@@ -50,16 +49,19 @@ function PointLine({ company, point }: { company: string; point: Point }) {
       {place && (
         <>
           {documentId ? (
-            <LearnLink href={getDocumentPath({ company, documentId, pointId: id })}>
+            <LearnLink
+              className="hit-area relative"
+              href={getDocumentPath({ company, documentId, pointId: id })}
+            >
               {place}
             </LearnLink>
           ) : (
             place
           )}
-          {". "}
+          {!isChanged && ". "}
         </>
       )}
-      {problem}
+      {!isChanged && problem}
     </>
   );
 }
@@ -155,7 +157,6 @@ export function SettlePoint({
   const leaving = useChange();
   const { addLabel, leaveLabel } = useSettleLabels(point);
   const { documentId, earlierWords, id, isLaw, page, words } = point;
-  const isGone = words === "";
   const busy = adding.pending || leaving.pending;
 
   const leave = () =>
@@ -185,16 +186,7 @@ export function SettlePoint({
         )
       }
       title={
-        <>
-          {earlierWords && (
-            <>
-              <s className="text-muted-foreground font-normal">
-                <Said words={earlierWords} />
-              </s>{" "}
-            </>
-          )}
-          {!isGone && <Said words={words} />}
-        </>
+        earlierWords ? <ChangedWords after={words} before={earlierWords} /> : <Said words={words} />
       }
     >
       <Button

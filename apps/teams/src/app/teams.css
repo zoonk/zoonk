@@ -140,6 +140,10 @@
         height: 84px;
       }
     }
+
+    & > li:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
   }
 }
 
@@ -649,46 +653,24 @@
   }
 }
 
+/* The app's own two cards, at the size a page's words have. */
 .teams-sees {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 80px;
+  zoom: 1.25;
 
-  & h2 {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-
-  & h2 svg {
-    width: 0.95em;
-    height: 0.95em;
-    flex-shrink: 0;
-    color: var(--st-accent);
-  }
-
-  & ul {
-    margin-top: 28px;
-    color: var(--st-ink);
-    font-size: 20px;
-    line-height: 28px;
-    letter-spacing: -0.015em;
-  }
-
-  & li {
-    padding-block: 16px;
-    border-top: 1px solid var(--st-line);
-    text-wrap: pretty;
+  & summary {
+    min-height: 40px;
   }
 
   @media (width < 64rem) {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 56px;
+    zoom: 1.1;
+  }
+}
 
-    & ul {
-      font-size: 18px;
-      line-height: 26px;
-    }
+/* A law's lessons, large enough to be what the page is about. */
+.teams-law-lessons {
+  & ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: 32px;
   }
 }
 
@@ -712,7 +694,6 @@
 .teams-law-asks {
   max-width: 38rem;
   margin-top: 20px;
-  counter-reset: lesson;
   color: var(--st-ink);
   font-size: 17px;
   line-height: 26px;
@@ -725,19 +706,6 @@
     padding-block: 12px;
     border-top: 1px solid var(--st-line);
     text-wrap: pretty;
-  }
-
-  &:is(ol) > li {
-    justify-content: flex-start;
-    gap: 16px;
-
-    &::before {
-      counter-increment: lesson;
-      content: counter(lesson);
-      min-width: 1ch;
-      color: var(--st-muted);
-      font-variant-numeric: tabular-nums;
-    }
   }
 
   & small {
@@ -766,24 +734,24 @@
   font-weight: 640;
 }
 
-.teams-law-out {
-  margin-top: 20px;
-}
-
 .teams-law-texts {
-  display: flex;
-  flex-direction: column;
   margin-top: 10px;
+  font-size: 15px;
+  line-height: 22px;
 
-  & a {
-    padding-block: 6px;
+  & > summary {
+    width: fit-content;
+    padding-block: 11px;
+    font-weight: 620;
+    cursor: pointer;
+  }
+
+  & > a {
+    display: block;
+    padding-block: 11px;
     text-decoration: underline;
     text-underline-offset: 4px;
     text-wrap: pretty;
-
-    @media (width < 64rem) {
-      padding-block: 10px;
-    }
   }
 }
 
@@ -817,7 +785,7 @@
 
 .teams-finder-places {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   min-width: 0;
   margin-top: calc(28 * var(--u));
@@ -886,6 +854,14 @@
 }
 
 .teams-finder-region {
+  flex: 0 1 22rem;
+  background: var(--st-fill);
+
+  /* The one thing left to say. */
+  &:has(option[value=""]:checked) {
+    box-shadow: inset 0 0 0 3px var(--st-accent);
+  }
+
   & svg {
     width: 20px;
     height: 20px;
@@ -920,10 +896,6 @@
   & svg:last-child {
     margin-inline-start: auto;
   }
-
-  @media (width < 64rem) {
-    grid-column: 1 / -1;
-  }
 }
 
 .teams-finder-place:has(:checked),
@@ -956,8 +928,8 @@
 
   & > div {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
-    gap: 9px;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 12px;
     margin-top: 12px;
   }
 
@@ -965,17 +937,9 @@
     margin-top: 22px;
     padding-bottom: 0;
 
-    /* Two rows that scroll sideways, past the column's margins. */
     & > div {
-      grid-template-columns: none;
-      grid-template-rows: repeat(2, auto);
-      grid-auto-flow: column;
-      grid-auto-columns: 106px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
-      margin-inline: calc(50% - 50vw);
-      padding: 4px calc(50vw - 50%);
-      overflow-x: auto;
-      scrollbar-width: none;
     }
   }
 }
@@ -1000,6 +964,17 @@
   }
 }
 
+.teams-finder-more {
+  background: transparent;
+  color: var(--st-muted);
+
+  & svg {
+    width: 24px;
+    height: 24px;
+    margin-top: 16px;
+  }
+}
+
 .teams-laws {
   padding-top: calc(80 * var(--u));
 
@@ -1009,6 +984,20 @@
 
   & > .st-note {
     margin-top: 32px;
+  }
+}
+
+.teams-found-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+
+  @media (width < 64rem) {
+    & > .teams-finder-region {
+      flex-basis: 100%;
+    }
   }
 }
 

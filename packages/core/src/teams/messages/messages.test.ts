@@ -9,6 +9,7 @@ import { actWhileDeciding } from "../_test-utils/act-while";
 import { get } from "../_test-utils/ask-teams";
 import { failCard } from "../_test-utils/fail-card";
 import { startPaying } from "../_test-utils/paying-team";
+import { sendMessage } from "../_test-utils/send-message";
 import { signedInAs } from "../_test-utils/sign-in";
 import { makeTeamsWorld } from "../_test-utils/teams-world";
 import { inviteNewEmails } from "../joining/_utils/invite-new-email";
@@ -17,9 +18,10 @@ import { NO_INVITATION, digestToken } from "../joining/tokens";
 import { pickLanguage } from "../people/pick-language";
 import { seeHeldInvitations, sendInvitations } from "../people/send-invitations";
 import { changeWorkingHours } from "./change-working-hours";
+import { returnMessage } from "./end-message";
 import { FIRST_DAY_CAME, oweMessage, oweMessages } from "./owe-message";
 import { toNudgeAbout } from "./read-work-messages";
-import { listDueMessages, returnMessage, takeMessage } from "./send-messages";
+import { listDueMessages, takeMessage } from "./send-messages";
 import { FIRST_INVITATION } from "./way-in";
 
 const WORKING = new Date("2026-06-03T14:00:00Z");
@@ -49,11 +51,11 @@ describe("messages of a company", () => {
     expect(now).toMatchObject({ notBefore: NIGHT, personId: nina.id });
     expect(later).toMatchObject([{ notBefore: MORNING, personId: noah.id }]);
 
-    await expect(takeMessage({ id: now?.id ?? "", now: NIGHT })).resolves.toMatchObject({
+    await expect(sendMessage({ id: now?.id ?? "", now: NIGHT })).resolves.toMatchObject({
       facts: { by: "Maya Torres" },
     });
 
-    await expect(takeMessage({ id: later[0]?.id ?? "", now: NIGHT })).resolves.toBeNull();
+    await expect(sendMessage({ id: later[0]?.id ?? "", now: NIGHT })).resolves.toBeNull();
   });
 
   it("owes one of a kind and subject a day, however many times it's asked, and only to who works there", async () => {
@@ -210,7 +212,7 @@ describe("messages of a company", () => {
 
     await returnMessage({ id, now: WORKING });
 
-    await expect(takeMessage({ id, now: MORNING })).resolves.toMatchObject({ id });
+    await expect(sendMessage({ id, now: MORNING })).resolves.toMatchObject({ id });
   });
 
   it("says nothing to somebody who left, outside their hours or once it isn't true anymore", async () => {
@@ -232,9 +234,9 @@ describe("messages of a company", () => {
     const messages = await readMessages(world);
     const ofVictor = messages.find(({ personId }) => personId === victor.id)?.id ?? "";
 
-    await expect(takeMessage({ id: ofVictor, now: NIGHT })).resolves.toBeNull();
+    await expect(sendMessage({ id: ofVictor, now: NIGHT })).resolves.toBeNull();
 
-    const taken = await Promise.all(messages.map(({ id }) => takeMessage({ id, now: MORNING })));
+    const taken = await Promise.all(messages.map(({ id }) => sendMessage({ id, now: MORNING })));
 
     expect(taken.filter(Boolean)).toStrictEqual([
       expect.objectContaining({ facts: { wasLeavingOn: null }, id: ofVictor }),
@@ -257,7 +259,7 @@ describe("messages of a company", () => {
     );
 
     const [message] = await readMessages(world);
-    const taken = await takeMessage({ id: message?.id ?? "", now: WORKING });
+    const taken = await sendMessage({ id: message?.id ?? "", now: WORKING });
 
     expect(taken?.facts).toStrictEqual({
       buddy: "Nina Park",
@@ -293,7 +295,7 @@ describe("messages of a company", () => {
         where: { kind: "invite", sentAt: { isNull: true } },
       });
 
-      const taken = await Promise.all(due.map(({ id }) => takeMessage({ id, now })));
+      const taken = await Promise.all(due.map(({ id }) => sendMessage({ id, now })));
       return taken.flatMap((message) => message?.wayIn?.slice("/i/".length) ?? []);
     };
 
@@ -376,7 +378,7 @@ describe("messages of a company", () => {
     await get(world, { capability: sendInvitations, sent: {} });
 
     const messages = await readMessages(world);
-    const taken = await Promise.all(messages.map(({ id }) => takeMessage({ id, now: new Date() })));
+    const taken = await Promise.all(messages.map(({ id }) => sendMessage({ id, now: new Date() })));
 
     expect(taken.map((message) => message?.kind)).toStrictEqual(["invite", "invite"]);
 
@@ -390,11 +392,17 @@ describe("messages of a company", () => {
     const world = await makeTeamsWorld();
     const { marcus, maya } = world.people;
 
-    const { assignmentId } = foundRow(
+    const { id: workId } = foundRow(
       await world.db.query.teamsWorks.findFirst({
         where: { doneOn: { isNull: true }, personId: marcus.id },
       }),
     );
+
+    const isNews = () =>
+      world.db
+        .update(tables.teamsWorks)
+        .set({ toldAt: null })
+        .where(eq(tables.teamsWorks.id, workId));
 
     await world.db
       .update(tables.teamsPeople)
@@ -419,17 +427,20 @@ describe("messages of a company", () => {
         where: { notBefore: { lte: now }, sentAt: { isNull: true } },
       });
 
-      const taken = await Promise.all(due.map(({ id }) => takeMessage({ id, now })));
+      const taken = await Promise.all(due.map(({ id }) => sendMessage({ id, now })));
       return taken.filter((message) => message !== null);
     };
 
-    const given = { about: assignmentId, kind: "given" } as const;
+    const given = { about: workId, kind: "given" } as const;
+    await isNews();
 
     // Before the invitation, and in the same minute: it says what they were given.
     await expect(send(WORKING, given)).resolves.toStrictEqual([]);
     await expect(send(WORKING, { about: maya.id, kind: "invite" })).resolves.toHaveLength(1);
 
     // Another day, something new is news, and its button lets them in.
+    await isNews();
+
     await expect(send(MORNING, given)).resolves.toMatchObject([
       { kind: "given", wayIn: expect.stringMatching(/^\/i\//u) },
     ]);
@@ -457,7 +468,7 @@ describe("messages of a company", () => {
     const [message] = await readMessages(world);
     const id = message?.id ?? "";
 
-    await expect(takeMessage({ id, now: WORKING })).resolves.toBeNull();
+    await expect(sendMessage({ id, now: WORKING })).resolves.toBeNull();
 
     await db.transaction((tx) =>
       oweMessage(tx, { about: maya.id, kind: "invite", notBefore: WORKING, personId: noah.id }),
@@ -467,15 +478,15 @@ describe("messages of a company", () => {
       await world.db.query.teamsMessages.findFirst({ where: { kind: "invite" } }),
     );
 
-    await expect(takeMessage({ id: invitation.id, now: WORKING })).resolves.not.toBeNull();
+    await expect(sendMessage({ id: invitation.id, now: WORKING })).resolves.not.toBeNull();
 
-    await expect(takeMessage({ id, now: MORNING })).resolves.toMatchObject({
+    await expect(sendMessage({ id, now: MORNING })).resolves.toMatchObject({
       wayIn: expect.stringMatching(/^\/i\//u),
       words: "Call me",
     });
   });
 
-  it("sends no key to an email being put right while it leaves", async () => {
+  it("sends its key to the email they have as it leaves, and none to the wrong one being put right", async () => {
     const world = await makeTeamsWorld();
     const { marcus } = world.people;
 
@@ -491,7 +502,7 @@ describe("messages of a company", () => {
     const [message] = await readMessages(world);
 
     const taken = await actWhileDeciding({
-      act: () => takeMessage({ id: message?.id ?? "", now: WORKING }),
+      act: () => sendMessage({ id: message?.id ?? "", now: WORKING }),
       decide: ({ db: client }) =>
         client
           .update(tables.teamsPeople)
@@ -500,16 +511,10 @@ describe("messages of a company", () => {
       organizationId: world.organizationId,
     });
 
-    expect(taken).toBeNull();
-
-    await expect(readMessages(world)).resolves.toStrictEqual([]);
-
-    await expect(
-      world.db.$count(
-        tables.teamsPeople,
-        matching.teamsPeople({ id: marcus.id, inviteDigest: { isNotNull: true } }),
-      ),
-    ).resolves.toBe(0);
+    expect(taken).toMatchObject({
+      to: "marcus.right@finch.example",
+      wayIn: expect.stringMatching(/^\/i\//u),
+    });
   });
 
   it("names nobody who waits to somebody who stopped running it before the message left", async () => {
@@ -527,7 +532,7 @@ describe("messages of a company", () => {
 
     const [message] = await readMessages(world);
 
-    await expect(takeMessage({ id: message?.id ?? "", now: WORKING })).resolves.toBeNull();
+    await expect(sendMessage({ id: message?.id ?? "", now: WORKING })).resolves.toBeNull();
     await expect(readMessages(world)).resolves.toStrictEqual([]);
   });
 
@@ -565,7 +570,7 @@ describe("messages of a company", () => {
       const [message] = await readMessages(world);
 
       await expect(
-        takeMessage({ id: message?.id ?? "", now: message?.notBefore ?? new Date() }),
+        sendMessage({ id: message?.id ?? "", now: message?.notBefore ?? new Date() }),
       ).resolves.toMatchObject({ facts, kind });
     },
   );
@@ -603,7 +608,7 @@ describe("messages of a company", () => {
         where: { sentAt: { isNull: true } },
       });
 
-      const taken = await Promise.all(messages.map(({ id }) => takeMessage({ id, now: WORKING })));
+      const taken = await Promise.all(messages.map(({ id }) => sendMessage({ id, now: WORKING })));
       await world.db.delete(tables.teamsMessages);
       return JSON.stringify(taken.map((message) => message?.facts ?? null));
     };
@@ -640,7 +645,7 @@ describe("messages of a company", () => {
 
     const take = async () => {
       const messages = await readMessages(world);
-      const taken = await Promise.all(messages.map(({ id }) => takeMessage({ id, now: WORKING })));
+      const taken = await Promise.all(messages.map(({ id }) => sendMessage({ id, now: WORKING })));
       return taken.filter((message) => message !== null).map(({ facts, to }) => ({ facts, to }));
     };
 

@@ -1,15 +1,14 @@
 "use client";
 
-import { searchSiteAction } from "@/lib/page-actions";
 import { useHasPlan } from "@/lib/use-has-plan";
-import { type SiteSearchResults } from "@zoonk/core/brands/sites/site-content";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { useWantLabel } from "@zoonk/learn/company/want-label";
-import { GoalErrorAlert } from "@zoonk/learn/onboarding/entry/goal-error";
+import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { PaletteDialog, PaletteGroupRows } from "@zoonk/learn/shell/palette";
 import { usePageNames } from "@zoonk/learn/shell/use-page-names";
-import { useSendProblem } from "@zoonk/learner-web/company/use-problem-box";
-import { useSignUpHref } from "@zoonk/learner-web/components/learn/use-sign-up-href";
+import {
+  useAskCompany,
+  useSendToCompanyLabel,
+  useSentToCompanyLabel,
+} from "@zoonk/learner-web/company/ask-company";
 import { useCompanyPages } from "@zoonk/learner-web/frame/company-links";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { useLearnerSummary } from "@zoonk/learner-web/lib/learner/use-learner-summary";
@@ -17,12 +16,15 @@ import { getMenu } from "@zoonk/learner-web/lib/menu";
 import { CommandItem, CommandList } from "@zoonk/ui/components/command";
 import { SendIcon } from "@zoonk/ui/components/send-icon";
 import { Spinner } from "@zoonk/ui/components/spinner";
-import { useCommandPaletteSearch } from "@zoonk/ui/hooks/use-command-palette-search";
-import { safeAsync } from "@zoonk/utils/error";
+import { useCommandPalette } from "@zoonk/ui/hooks/use-command-palette";
+import { cn } from "@zoonk/ui/lib/utils";
 import { normalizeString } from "@zoonk/utils/string";
-import { BookOpenIcon, type LucideIcon, PackageIcon } from "lucide-react";
+import { type LucideIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useCallback, useState, useTransition } from "react";
+import { type FoundOnSite, useSiteSearch } from "./use-site-search";
+
+/** `takesQuestions` once its page is live, for someone to be there to read them. */
+export type AskedCompany = { name: string; slug: string; takesQuestions: boolean };
 
 type Ask = { words: string };
 
@@ -34,8 +36,6 @@ type Item = { icon: LucideIcon | typeof SendIcon; id: string; label: string } & 
 type AskItem = Extract<Item, { ask: Ask }>;
 
 type Group = { items: Item[]; label: string };
-
-const NO_RESULTS: SiteSearchResults = { courses: [], lessons: [], products: [] };
 
 /** A learner's own pages here, which a phone reaches only from search. */
 function useOwnPages(): Item[] {
@@ -67,9 +67,16 @@ function useOwnPages(): Item[] {
   });
 }
 
-function useGroups({ query, results }: { query: string; results: SiteSearchResults }): Group[] {
+function useGroups({
+  askLabel,
+  found,
+  query,
+}: {
+  askLabel: string | null;
+  found: FoundOnSite;
+  query: string;
+}): Group[] {
   const t = useExtracted();
-  const wantLabel = useWantLabel();
   const own = useOwnPages();
 
   const company = useCompanyPages().map(({ icon, label, url }): Item => ({
@@ -85,36 +92,12 @@ function useGroups({ query, results }: { query: string; results: SiteSearchResul
 
   const groups: Group[] = [
     { items: pages, label: t("Pages") },
+    { items: found.products, label: t("Products") },
+    { items: found.courses, label: t("Courses") },
+    { items: found.lessons, label: t("Lessons") },
     {
-      items: results.products.map((product) => ({
-        href: `/products/${product.slug}`,
-        icon: PackageIcon,
-        id: product.id,
-        label: product.name,
-      })),
-      label: t("Products"),
-    },
-    {
-      items: results.courses.map((course) => ({
-        href: `/courses/${course.slug}`,
-        icon: getMenu("courses").icon,
-        id: course.id,
-        label: course.title,
-      })),
-      label: t("Courses"),
-    },
-    {
-      items: results.lessons.map((lesson) => ({
-        href: `/learn/${lesson.id}`,
-        icon: BookOpenIcon,
-        id: lesson.id,
-        label: lesson.title,
-      })),
-      label: t("Lessons"),
-    },
-    {
-      items: words ? [{ ask: { words }, icon: SendIcon, id: "ask", label: words }] : [],
-      label: wantLabel,
+      items: words && askLabel ? [{ ask: { words }, icon: SendIcon, id: "ask", label: words }] : [],
+      label: askLabel ?? "",
     },
   ];
 
@@ -130,7 +113,7 @@ function ItemContent({ busy, item: { icon: Icon, label } }: { busy?: boolean; it
   );
 }
 
-type RowActions = { asking: Item | null; onAsk: (item: AskItem) => void; onOpen: () => void };
+type RowActions = { asking: boolean; onAsk: (item: AskItem) => void; onOpen: () => void };
 
 function PaletteRow({ asking, item, onAsk, onOpen }: RowActions & { item: Item }) {
   return "href" in item ? (
@@ -138,12 +121,8 @@ function PaletteRow({ asking, item, onAsk, onOpen }: RowActions & { item: Item }
       <ItemContent item={item} />
     </CommandItem>
   ) : (
-    <CommandItem
-      aria-busy={asking?.id === item.id || undefined}
-      onClick={() => onAsk(item)}
-      value={item}
-    >
-      <ItemContent busy={asking?.id === item.id} item={item} />
+    <CommandItem aria-busy={asking || undefined} onClick={() => onAsk(item)} value={item}>
+      <ItemContent busy={asking} item={item} />
     </CommandItem>
   );
 }
@@ -156,51 +135,47 @@ function PaletteGroup({ group, ...actions }: RowActions & { group: Group }) {
   );
 }
 
-/** Mounted while the palette is open, so what stopped one question is gone by the next. */
+/** Mounted while the palette is open, so what was sent once is gone by the next. */
 function PaletteResults({
-  companySlug,
+  company,
   groups,
   onOpen,
 }: {
-  companySlug: string;
+  company: AskedCompany;
   groups: Group[];
   onOpen: () => void;
 }) {
-  const signUpHref = useSignUpHref();
-  const { error, fail, send } = useSendProblem({ companySlug });
-  const [asked, setAsked] = useState<Item | null>(null);
-  const [busy, startTransition] = useTransition();
-
-  const ask = (item: AskItem) => {
-    if (busy) {
-      return;
-    }
-
-    setAsked(item);
-
-    startTransition(async () => {
-      const { error: broke } = await safeAsync(() => send(item.ask));
-
-      if (broke) {
-        fail();
-      }
-    });
-  };
+  const t = useExtracted();
+  const sent = useSentToCompanyLabel(company.name);
+  const { ask, busy, outcome } = useAskCompany(company);
+  const asked = groups.flatMap(({ items }) => items).find((item) => "ask" in item);
+  const said = asked && outcome?.words === asked.label ? outcome : null;
 
   return (
     <>
-      {error && (
-        <div className="px-4 py-3">
-          <GoalErrorAlert error={error} signUpHref={signUpHref} />
-        </div>
+      {said && (
+        <p
+          className={cn(
+            "flex items-center gap-2 px-4 pt-3 text-sm font-medium",
+            !said.isSent && "text-destructive-text",
+          )}
+          role={said.isSent ? "status" : "alert"}
+        >
+          {said.isSent && <DoneMark />}
+          {said.isSent ? sent : t("That didn’t go through. Try again.")}
+        </p>
       )}
       <CommandList>
         {groups.map((group) => (
           <PaletteGroup
-            asking={busy ? asked : null}
+            asking={busy}
             group={group}
             key={group.label}
-            onAsk={ask}
+            onAsk={(item) => {
+              if (!busy && !said?.isSent) {
+                ask(item.ask.words);
+              }
+            }}
             onOpen={onOpen}
           />
         ))}
@@ -209,19 +184,16 @@ function PaletteResults({
   );
 }
 
-export function SitePaletteDialog({ companySlug }: { companySlug: string }) {
+export function SitePaletteDialog({ company }: { company: AskedCompany }) {
   const t = useExtracted();
-  const language = useAppLocale();
+  const { closePalette, isOpen, query, returnFocusRef, setQuery } = useCommandPalette();
+  const askLabel = useSendToCompanyLabel(company.name);
 
-  const search = useCallback(
-    async (query: string) => (await searchSiteAction({ language, query })) ?? NO_RESULTS,
-    [language],
-  );
-
-  const { closePalette, isOpen, query, results, returnFocusRef, setQuery } =
-    useCommandPaletteSearch<SiteSearchResults>({ emptyResults: NO_RESULTS, onSearch: search });
-
-  const groups = useGroups({ query, results });
+  const groups = useGroups({
+    askLabel: company.takesQuestions ? askLabel : null,
+    found: useSiteSearch({ query, slug: company.slug }),
+    query,
+  });
 
   return (
     <PaletteDialog
@@ -236,7 +208,7 @@ export function SitePaletteDialog({ companySlug }: { companySlug: string }) {
       placeholder={t("Search or ask…")}
       value={query}
     >
-      <PaletteResults companySlug={companySlug} groups={groups} onOpen={closePalette} />
+      <PaletteResults company={company} groups={groups} onOpen={closePalette} />
     </PaletteDialog>
   );
 }

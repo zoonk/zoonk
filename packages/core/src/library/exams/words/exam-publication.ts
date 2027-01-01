@@ -1,16 +1,17 @@
 import "server-only";
 import { type TransactionClient, foundRow, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { WITH_EXAM, toExamReading } from "../exam-reading";
 import { type ExamText, type ExamWord } from "./exam-text";
 import { fillOfficialWords, listExamWords, missingExamWords, toExamWords } from "./exam-words";
 import { toExamText } from "./learner-exam";
 
 export async function readPublishedExamText(db: TransactionClient, examBlueprintId: string) {
   const blueprint = foundRow(
-    await db.query.examBlueprints.findFirst({ where: { id: examBlueprintId } }),
+    await db.query.examBlueprints.findFirst({ where: { id: examBlueprintId }, with: WITH_EXAM }),
   );
 
-  return toExamText(blueprint);
+  return toExamText(toExamReading(blueprint));
 }
 
 export async function dateSourceWords(db: TransactionClient, exam: ExamText): Promise<ExamWord[]> {

@@ -6,6 +6,12 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
+#. Next to a line of code its writer can make stand out. A screen reader also says whether it does.
+#: src/activities/_components/activity-code.tsx
+msgctxt "-py-pG"
+msgid "Mark line {number}"
+msgstr "Zaznacz wiersz {number}"
+
 #: src/activities/_components/activity-output-readouts.tsx
 msgctxt "4fjyo8"
 msgid "{output}: {value}, {note}."
@@ -830,7 +836,7 @@ msgstr "Nie wybrano jeszcze dźwięków"
 #: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
 #: src/lesson/completion/lesson-completion-moment.tsx
-#: src/lesson/lesson-player-shell.tsx
+#: src/lesson/lesson-main.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "Kontynuuj"
@@ -1448,6 +1454,7 @@ msgstr "Pomiń"
 
 #: src/activities/play/play-bar.tsx
 #: src/components/prompt-audio-button.tsx
+#: src/lesson/_components/product-picture.tsx
 msgctxt "tFFMkF"
 msgid "Pause"
 msgstr "Wstrzymaj"
@@ -1989,11 +1996,13 @@ msgstr "Luka {position}: {item}. Usuń."
 
 #. The numbered gap in a fill-in-the-blank sentence, read by screen readers.
 #: src/components/fill-blank-step.tsx
+#: src/lesson/_components/screen-said.tsx
 msgctxt "FmmJ_j"
 msgid "Blank {position}"
 msgstr "Luka {position}"
 
 #: src/components/listening-step.tsx
+#: src/lesson/_components/screen-said.tsx
 msgctxt "aAmWaS"
 msgid "What do you hear?"
 msgstr "Co słyszysz?"
@@ -2007,11 +2016,13 @@ msgstr "Odtwórz ponownie"
 #: src/components/listening-step.tsx
 #: src/components/reading-step.tsx
 #: src/components/translation-step.tsx
+#: src/lesson/_components/screen-said.tsx
 msgctxt "wCy_Tc"
 msgid "Translate"
 msgstr "Przetłumacz"
 
 #: src/components/match-columns-step.tsx
+#: src/lesson/_components/screen-said.tsx
 msgctxt "fV1MzK"
 msgid "Match the pairs."
 msgstr "Połącz w pary."
@@ -2038,6 +2049,7 @@ msgstr "Odtwórz wolniej"
 
 #. [spoken-lead-in] Read by a screen reader before the other person's line in a lesson's conversation.
 #: src/components/reply-step.tsx
+#: src/lesson/_components/screen-said.tsx
 #: src/lesson/feedback/reply-conversation.tsx
 msgctxt "9-BMAt"
 msgid "They say:"
@@ -2050,6 +2062,7 @@ msgid "The conversation so far"
 msgstr "Dotychczasowa rozmowa"
 
 #: src/components/translation-step.tsx
+#: src/lesson/_components/screen-said.tsx
 msgctxt "anLbqe"
 msgid "Which one means this?"
 msgstr "Które słowo ma takie znaczenie?"
@@ -2107,6 +2120,56 @@ msgstr "Zagadnienie {current} z {total}"
 msgctxt "NU9JUx"
 msgid "What you’ll learn in this lesson"
 msgstr "Czego nauczysz się na tej lekcji"
+
+#. [play-clip] Starts a short silent video
+#: src/lesson/_components/product-picture.tsx
+msgctxt "J3ca41"
+msgid "Play"
+msgstr "Odtwórz"
+
+#: src/lesson/_components/product-picture.tsx
+msgctxt "Jh5_wi"
+msgid "Press here to go on"
+msgstr "Wybierz, aby kontynuować"
+
+#: src/lesson/_components/screen-said.tsx
+#: src/lesson/steps/summary-step.tsx
+msgctxt "RrCui3"
+msgid "Summary"
+msgstr "Podsumowanie"
+
+#. A small diagram of this lesson's main ideas, drawn by the app. Not the chapter's mind map.
+#: src/lesson/_components/screen-said.tsx
+#: src/lesson/controls/lesson-map-sheet.tsx
+#: src/lesson/lesson-aside.tsx
+#: src/lesson/lesson-map-screen.tsx
+#: src/lesson/lesson-screen-menu.tsx
+msgctxt "Oku1XG"
+msgid "Lesson map"
+msgstr "Mapa lekcji"
+
+#: src/lesson/_components/screen-said.tsx
+msgctxt "EQpfkS"
+msgid "Finished"
+msgstr "Ukończony"
+
+#. The play button on a picture, which opens a video of it. {title} is what the lesson or the course is called.
+#: src/lesson/_components/watch-video.tsx
+msgctxt "1la1XL"
+msgid "Watch: {title}"
+msgstr "Obejrzyj: {title}"
+
+#. Read by screen readers before what one way of doing something does well.
+#: src/lesson/_components/ways-compared.tsx
+msgctxt "6_o_hX"
+msgid "Good for:"
+msgstr "Zalety:"
+
+#. Read by screen readers before where one way of doing something falls short.
+#: src/lesson/_components/ways-compared.tsx
+msgctxt "GB09c-"
+msgid "Stops at:"
+msgstr "Ograniczenia:"
 
 #. Opens practice on the mistakes that are ready to fix.
 #: src/lesson/access/lesson-access-screen.tsx
@@ -2181,6 +2244,12 @@ msgctxt "bKi-gy"
 msgid "Take a short break"
 msgstr "Zrób krótką przerwę"
 
+#: src/lesson/company-aside.tsx
+#: src/lesson/lesson-aside.tsx
+msgctxt "pOflKA"
+msgid ", read"
+msgstr ", przeczytano"
+
 #: src/lesson/completion/lesson-completion-moment.tsx
 msgctxt "UI79fv"
 msgid "Next lesson"
@@ -2250,19 +2319,16 @@ msgctxt "cd_q95"
 msgid "Explain first"
 msgstr "Najpierw pokaż wyjaśnienie"
 
-#. A small diagram of this lesson's main ideas, drawn by the app. Not the chapter's mind map.
-#: src/lesson/controls/lesson-map-sheet.tsx
-#: src/lesson/lesson-aside.tsx
-#: src/lesson/lesson-map-screen.tsx
-#: src/lesson/lesson-screen-menu.tsx
-msgctxt "Oku1XG"
-msgid "Lesson map"
-msgstr "Mapa lekcji"
-
 #: src/lesson/controls/lesson-map-sheet.tsx
 msgctxt "NYTGIb"
 msgid "Got it"
 msgstr "Rozumiem"
+
+#. A round arrow on a lesson's last screen, which starts the lesson again.
+#: src/lesson/controls/replay-action.tsx
+msgctxt "JgLxsC"
+msgid "Start again"
+msgstr "Zacznij od nowa"
 
 #: src/lesson/drawn/drawn-explanation.tsx
 #: src/lesson/steps/example-line.tsx
@@ -2387,11 +2453,6 @@ msgid "Outline"
 msgstr "Plan lekcji"
 
 #: src/lesson/lesson-aside.tsx
-msgctxt "pOflKA"
-msgid ", read"
-msgstr ", przeczytano"
-
-#: src/lesson/lesson-aside.tsx
 msgctxt "k8sSVy"
 msgid "{count, plural, one {# quick question at the end} other {# quick questions at the end}}"
 msgstr "{count, plural, one {# krótkie pytanie na koniec} few {# krótkie pytania na koniec} many {# krótkich pytań na koniec} other {# krótkiego pytania na koniec}}"
@@ -2400,6 +2461,11 @@ msgstr "{count, plural, one {# krótkie pytanie na koniec} few {# krótkie pytan
 msgctxt "chnAWh"
 msgid "Help with this screen"
 msgstr "Pomoc do tego ekranu"
+
+#: src/lesson/lesson-main.tsx
+msgctxt "ZHEKO0"
+msgid "Lesson content"
+msgstr "Treść lekcji"
 
 #: src/lesson/lesson-notice.tsx
 msgctxt "Bvu2Yr"
@@ -2477,11 +2543,6 @@ msgstr "Niektóre odpowiedzi nie są jeszcze zapisane. Będziemy dalej próbowa�
 msgctxt "dYp90P"
 msgid "Lesson progress"
 msgstr "Postęp w lekcji"
-
-#: src/lesson/lesson-player-shell.tsx
-msgctxt "ZHEKO0"
-msgid "Lesson content"
-msgstr "Treść lekcji"
 
 #: src/lesson/lesson-recap.tsx
 #: src/lesson/steps/worked-example-content.tsx
@@ -2587,11 +2648,6 @@ msgstr "To urządzenie nie może nagrywać twojego głosu."
 msgctxt "kPYFKc"
 msgid "Show the sentence"
 msgstr "Pokaż zdanie"
-
-#: src/lesson/steps/summary-step.tsx
-msgctxt "RrCui3"
-msgid "Summary"
-msgstr "Podsumowanie"
 
 #: src/lesson/steps/summary-step.tsx
 msgctxt "-LUe1w"
@@ -3252,6 +3308,7 @@ msgctxt "hX85Fp"
 msgid "Your questions"
 msgstr "Twoje pytania"
 
+#. [buddy] Opens the chat with the learner's buddy, {name}.
 #: src/questions/use-tutor-words.ts
 msgctxt "bH47Z4"
 msgid "Ask {name}"

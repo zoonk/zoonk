@@ -1,6 +1,7 @@
 "use client";
 
 import { useDueWords } from "@/components/given/day";
+import { FaceLine } from "@/components/look/face-line";
 import { toFacePerson } from "@/components/look/to-face-person";
 import { listShortNames } from "@/components/people/short-names";
 import { FaceWall, FaceWallPerson } from "@zoonk/learn/_components/face-wall";
@@ -49,6 +50,7 @@ function getState(person: TrainingPerson): "done" | "underWay" | undefined {
 export function TrainingFaces({
   company,
   day,
+  isLine = false,
   people,
   runs,
   today,
@@ -57,6 +59,8 @@ export function TrainingFaces({
   company: string;
   /** The one under the training's name. */
   day: string | null;
+  /** As many as fit on one, with a press for the rest. */
+  isLine?: boolean;
   people: readonly TrainingPerson[];
   runs: boolean;
   today: Date;
@@ -67,20 +71,20 @@ export function TrainingFaces({
   const detailOf = useDetail({ day, today });
   const opened = people.find(({ id }) => id === openId);
 
+  const faces = people.map((person) => (
+    <FaceWallPerson
+      detail={detailOf(person)}
+      key={person.id}
+      label={labels.get(person.id)}
+      open={{ onClick: () => setOpenId(person.id) }}
+      person={toFacePerson(person)}
+      state={getState(person)}
+    />
+  ));
+
   return (
     <>
-      <FaceWall>
-        {people.map((person) => (
-          <FaceWallPerson
-            detail={detailOf(person)}
-            key={person.id}
-            label={labels.get(person.id)}
-            open={{ onClick: () => setOpenId(person.id) }}
-            person={toFacePerson(person)}
-            state={getState(person)}
-          />
-        ))}
-      </FaceWall>
+      {isLine ? <FaceLine total={people.length}>{faces}</FaceLine> : <FaceWall>{faces}</FaceWall>}
       {opened && (
         <TrainingPersonSheet
           company={company}

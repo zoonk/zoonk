@@ -77,6 +77,15 @@ const COMMANDS = new Map<string, CommandSpec>([
     },
   ],
   [
+    "staff repair-duplicate-exam",
+    {
+      arguments: 2,
+      build: ([copyId, keptId], { apply }) =>
+        post("/staff/duplicate-exam-repair", { apply: apply === true, copyId, keptId }),
+      options: ["apply"],
+    },
+  ],
+  [
     "staff repair-exam-reading",
     {
       arguments: 1,

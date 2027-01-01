@@ -10,10 +10,13 @@ import { useMoney } from "./use-money";
 export function MonthTotal({
   cents,
   currency,
+  isQuiet = false,
   startsOn,
 }: {
   cents: number;
   currency: string;
+  /** Another amount on the page is the one to read. */
+  isQuiet?: boolean;
   startsOn: Date | null;
 }) {
   const t = useExtracted();
@@ -22,7 +25,11 @@ export function MonthTotal({
 
   return (
     <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-      <BigQuantity>{money(cents)}</BigQuantity>
+      {isQuiet ? (
+        <span className="font-semibold tabular-nums">{money(cents)}</span>
+      ) : (
+        <BigQuantity>{money(cents)}</BigQuantity>
+      )}
       <span className="text-muted-foreground">
         {startsOn && startsOn.getUTCDate() !== 1
           ? t("since {date}", { date: day(toIsoDay(startsOn)) })

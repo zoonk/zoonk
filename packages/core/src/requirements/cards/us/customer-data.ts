@@ -143,24 +143,29 @@ export const usCustomerData: Requirement = {
   lessons: [
     {
       covers: ["what-is-sensitive"],
+      picture: "id badge",
       title: { en: "This is personal information", es: "Esto es información personal" },
     },
     {
       covers: ["only-what-is-needed"],
+      picture: "application form",
       title: { en: "Ask only for what you need", es: "Pide solo lo que necesitas" },
     },
     {
       covers: ["keep-it-safe", "throw-away"],
       from: [{ article: "(b)", text: CFR_16_682.id }],
+      picture: "padlock",
       title: { en: "Lock it, then shred it", es: "Guárdala bien y luego destrúyela" },
     },
     {
       covers: ["california-requests"],
       from: [{ article: "45 days, 15 business days", text: CA_CCPA_ANSWERS.id }],
+      picture: "speech bubble",
       title: { en: "“What do you know about me?”", es: "“¿Qué saben de mí?”" },
     },
     {
       covers: ["report", "data-rules"],
+      picture: "water drop",
       title: { en: "Something got out: tell us now", es: "Algo se filtró: avisa ahora" },
     },
   ],

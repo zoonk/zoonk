@@ -1,5 +1,6 @@
 import "server-only";
 import { type CourseWithDetails, getCourse } from "@zoonk/core/courses/get-course-by-slug";
+import { findKeptExamPage } from "@zoonk/core/courses/kept-exam-page";
 import { inDefaultScript } from "@zoonk/core/language/reading-script/in-default-script";
 import { getPublicCourseChapter } from "@zoonk/core/library/courses/course-chapters";
 import {
@@ -18,7 +19,10 @@ type CourseParams = { brandSlug: string; courseSlug: string };
 type ChapterParams = CourseParams & { chapterSlug: string };
 type LessonParams = ChapterParams & { lessonSlug: string };
 
-type Missing = { kind: "notFound" } | { href: ReturnType<typeof getCourseHref>; kind: "redirect" };
+/** A page that is gone, or whose readers belong on another one. */
+export type Missing =
+  | { kind: "notFound" }
+  | { href: ReturnType<typeof getCourseHref>; kind: "redirect" };
 
 export type LibraryCourseRoute = {
   course: CourseWithDetails;
@@ -38,7 +42,7 @@ export type LibraryLessonRoute = LibraryChapterRoute & {
   lesson: PlacedChapter["chapter"]["lessons"][number];
 };
 
-type CourseRoute = { kind: "notFound" } | LibraryCourseRoute;
+type CourseRoute = Missing | LibraryCourseRoute;
 type ChapterRoute = Missing | LibraryChapterRoute;
 type LessonRoute = Missing | LibraryLessonRoute;
 
@@ -47,6 +51,12 @@ export async function resolveCourseRoute(params: CourseParams): Promise<CourseRo
 
   if (!course) {
     return { kind: "notFound" };
+  }
+
+  const kept = await findKeptExamPage(course);
+
+  if (kept) {
+    return redirectToCourse({ brandSlug: kept.brandSlug, courseSlug: kept.slug });
   }
 
   // Only a company's academy can close after its outline was kept; Zoonk's own library never does.
@@ -67,7 +77,7 @@ export async function resolveCourseRoute(params: CourseParams): Promise<CourseRo
   };
 }
 
-/** Old links and search results to a missing chapter or lesson keep working. */
+/** Old links and search results to a page that moved, or to a missing chapter or lesson, keep working. */
 function redirectToCourse(params: CourseParams): Missing {
   return { href: getCourseHref(params), kind: "redirect" };
 }

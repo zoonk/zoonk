@@ -1,141 +1,96 @@
 import { LawCoverage } from "@/components/laws/law-coverage";
 import { useLawTitle } from "@/components/laws/law-titles";
 import { useLawPlaceName } from "@/components/laws/law-words";
-import { readWords } from "@/lib/read-words";
 import { getReadyLawPath, getRequirementPath, withFrom } from "@/lib/required-paths";
 import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { type CompanyFacts } from "@zoonk/core/teams/company/company-facts";
 import { type readLawList } from "@zoonk/core/teams/required/list-laws";
-import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { LearnLink } from "@zoonk/learn/learn-link";
+import { CourseCover, CourseShelf } from "@zoonk/learn/_components/course-cover";
+import { PageSection } from "@zoonk/learn/_components/page";
 import { Disclosure } from "@zoonk/ui/components/disclosure";
-import { PresentationIcon, RepeatIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { type z } from "zod";
-import { AddLawButton } from "./add-law";
 import { AskState, LawsPlace, WorkKinds } from "./law-picks";
 import { useNoCourseLabel } from "./no-course";
-import { useLawOften } from "./use-rule-words";
+import { InPerson, type RequiredTraining, TrainingState } from "./required-covers";
+import { useEvery } from "./use-rule-words";
 
 type List = z.output<typeof readLawList.output>;
 type Section = List["sections"][number];
 type Law = Section["laws"][number];
 
 /** Null for a company's own place, so its addresses stay plain. */
-type Where = { company: string; place: string | null };
+type Where = {
+  company: string;
+  /** What's on the company's list, as its own page shows it. */
+  going: readonly RequiredTraining[];
+  place: string | null;
+  today: string;
+};
 
-const PICTURE_SIZE = 56;
-
-/** One thing about it: how often, or that nobody takes it here. Whom it's for is on its own page. */
-function LawLine({ law: { isRead, rounds, taught } }: { law: Law }) {
+/** One thing about it: how often, or why nobody takes it here. */
+function useLawLabel(): (law: Law) => React.ReactNode {
   const t = useExtracted();
   const format = useFormatter();
-  const lawOften = useLawOften();
+  const every = useEvery();
   const noCourse = useNoCourseLabel();
 
-  const often = format.list(
-    rounds.flatMap((round) => lawOften(round) ?? []),
-    { type: "disjunction" },
-  );
+  const labelOf = ({ isRead, rounds, taught }: Law): React.ReactNode => {
+    if (!isRead) {
+      return t({
+        description:
+          "Under a training some states order by law, on the list of a state whose own rule we haven't read.",
+        message: "We haven’t read it yet",
+      });
+    }
 
-  if (!isRead) {
-    return t({
-      description:
-        "Under a training some states order by law, on the list of a state whose own rule we haven't read.",
-      message: "We haven’t read this state’s rule",
-    });
-  }
+    if (taught === "inPerson") {
+      return <InPerson />;
+    }
 
-  if (taught === "inPerson") {
-    return (
-      <>
-        <PresentationIcon aria-hidden="true" />
-        {[noCourse(taught), often].filter(Boolean).join(", ")}
-      </>
+    const often = format.list(
+      new Set(rounds.flatMap(({ everyMonths }) => (everyMonths ? every(everyMonths) : []))),
+      { type: "disjunction" },
     );
-  }
 
-  if (taught !== "here") {
-    return noCourse(taught);
-  }
+    return noCourse(taught) ?? (often && <span className="first-letter:uppercase">{often}</span>);
+  };
 
-  return (
-    often && (
-      <>
-        <RepeatIcon aria-hidden="true" />
-        <span className="first-letter:uppercase">{often}</span>
-      </>
-    )
-  );
+  return labelOf;
 }
 
-/** One training a law asks for. The card opens it, and its button puts it on the company's list. */
-function LawCard({ company, law, place }: Where & { law: Law }) {
-  const t = useExtracted();
-  const locale = useAppLocale();
+/** A law as a course on a shelf. One on the company's list looks as it does there, and opens there. */
+function LawCover({ company, going, law, place, today }: Where & { law: Law }) {
   const titleOf = useLawTitle();
+  const labelOf = useLawLabel();
   const { cardId, name, picture, trainingId } = law;
-  const title = titleOf(cardId, name);
-
-  const schedules = findLawCard(cardId)?.schedules?.map(({ id, words }) => ({
-    id,
-    words: readWords(words, locale),
-  }));
+  const training = going.find(({ id }) => id === trainingId);
 
   return (
-    <li className="bg-muted/70 hover:bg-muted relative flex min-w-0 items-center gap-4 rounded-xl p-4 transition-colors">
-      <LessonPicture
-        className="text-muted-foreground size-14"
-        picture={picture}
-        size={PICTURE_SIZE}
-      />
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <LearnLink
-          className="long-words focus-visible:after:ring-ring/50 font-medium text-balance wrap-anywhere outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-[3px]"
-          href={withFrom(
-            trainingId
-              ? getRequirementPath(company, trainingId)
-              : getReadyLawPath(company, cardId, place),
-            "laws",
-          )}
-        >
-          {title}
-        </LearnLink>
-        <span className="text-muted-foreground flex items-center gap-1.5 text-xs [&_svg]:size-3.5 [&_svg]:shrink-0">
-          <LawLine law={law} />
-        </span>
-      </div>
-      {trainingId ? (
-        <span aria-hidden="true" className="shrink-0 px-3 text-sm font-medium">
-          {t({
-            description: "[open-action] On a training that's on the company's list already.",
-            message: "Open",
-          })}
-        </span>
-      ) : (
-        <span className="relative shrink-0">
-          <AddLawButton
-            cardId={cardId}
-            company={company}
-            place={place}
-            schedules={schedules}
-            title={title}
-          />
-        </span>
-      )}
-    </li>
+    <CourseCover
+      open={{
+        href: withFrom(
+          trainingId
+            ? getRequirementPath(company, trainingId)
+            : getReadyLawPath(company, cardId, place),
+          "laws",
+        ),
+      }}
+      picture={picture}
+      title={titleOf(cardId, name)}
+    >
+      {training ? <TrainingState today={today} training={training} /> : labelOf(law)}
+    </CourseCover>
   );
 }
 
-function LawCards({ laws, ...where }: Where & { laws: readonly Law[] }) {
+function LawShelf({ laws, ...where }: Where & { laws: readonly Law[] }) {
   return (
-    <ul className="grid gap-4 lg:grid-cols-2">
+    <CourseShelf size="medium">
       {laws.map((law) => (
-        <LawCard key={law.cardId} law={law} {...where} />
+        <LawCover key={law.cardId} law={law} {...where} />
       ))}
-    </ul>
+    </CourseShelf>
   );
 }
 
@@ -153,12 +108,10 @@ function isRest({ about }: Section): boolean {
 export function LawList({
   company,
   facts,
+  going,
   list: { asksRegion, isElsewhere, place, sections, workHere },
-}: {
-  company: string;
-  facts: CompanyFacts;
-  list: List;
-}) {
+  today,
+}: { company: string; facts: CompanyFacts; list: List } & Pick<Where, "going" | "today">) {
   const t = useExtracted();
   const nameOf = useLawPlaceName();
   const here = { country: place.country, ...(place.region && { region: place.region }) };
@@ -170,7 +123,9 @@ export function LawList({
 
   const where: Where = {
     company,
+    going,
     place: isElsewhere ? [place.country, place.region].filter(Boolean).join("-") : null,
+    today,
   };
 
   const asked = listLaws(
@@ -190,7 +145,7 @@ export function LawList({
       {workHere.length > 0 && <WorkKinds company={company} kinds={workHere} work={facts.work} />}
       <PageSection className="gap-4">
         <LawsPlace company={company} facts={facts} place={place} placeName={name} />
-        {asked.length > 0 && <LawCards laws={asked} {...where} />}
+        {asked.length > 0 && <LawShelf laws={asked} {...where} />}
       </PageSection>
       {rest.length > 0 && (
         <Disclosure
@@ -201,20 +156,19 @@ export function LawList({
             values: { count: rest.length, place: name },
           })}
         >
-          <LawCards laws={rest} {...where} />
+          <LawShelf laws={rest} {...where} />
         </Disclosure>
       )}
       {chosen.length > 0 && (
-        <PageSection className="gap-4">
-          <PageSectionTitle className="text-base">
-            {t({
-              description:
-                "Over trainings that help a company and that no law orders for everybody, such as one on AI.",
-              message: "No law asks every company for these",
-            })}
-          </PageSectionTitle>
-          <LawCards laws={chosen} {...where} />
-        </PageSection>
+        <Disclosure
+          summary={t({
+            description:
+              "Over trainings that help a company and that no law orders for everybody, such as one on AI.",
+            message: "No law asks every company for these",
+          })}
+        >
+          <LawShelf laws={chosen} {...where} />
+        </Disclosure>
       )}
       <LawCoverage
         cards={sections.flatMap(({ laws }) =>

@@ -2,7 +2,7 @@ import { cpus } from "node:os";
 import { defineConfig, devices } from "@playwright/test";
 import { assertBrowserLaunchAllowed } from "@zoonk/testing/browser-preflight";
 import { REFUSE_LIVE_ZOONK_ARG } from "@zoonk/testing/live-zoonk";
-import { getStopWithLauncherEnvironment } from "../../../scripts/dev/process.mts";
+import { getLocalServerEnvironment } from "../../../scripts/dev/process.mts";
 import { DATABASE_TEST_WORKERS, getTestEnvironment } from "../../db/src/test-environment";
 
 const CHROMIUM_PROJECT = {
@@ -46,10 +46,7 @@ export function createBaseConfig(options: {
       command: `pnpm start:app -p ${options.webServerPort ?? 0}`,
       env: {
         ...getTestEnvironment("e2e"),
-        ...getStopWithLauncherEnvironment({
-          environment: process.env,
-          launcherPids: [process.pid],
-        }),
+        ...getLocalServerEnvironment({ environment: process.env, launcherPids: [process.pid] }),
         STRIPE_SECRET_KEY: "sk_test_fake",
         ...options.webServerEnv,
       },

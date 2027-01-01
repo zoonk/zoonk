@@ -105,32 +105,18 @@ function PriceCard({ currency }: { currency: BillCurrency }) {
   );
 }
 
-/** What each person gets, each as its picture. */
+/** What the price of each person covers, each as its picture, and nothing that costs extra. */
 function Included() {
   const t = useExtracted();
 
   const things: { name: string; picture: StickerName }[] = [
     {
       name: t({
-        description: "On the prices, what a company gets.",
-        message: "Every Zoonk course, on any subject",
+        description:
+          "On the prices, what a company gets for the price of each person. The courses a law asks for are among them.",
+        message: "Every Zoonk course, mandatory ones too",
       }),
       picture: "bookshelf",
-    },
-    {
-      name: t({
-        description: "On the prices, what a company gets: the training a law asks for.",
-        message: "Every mandatory course we’ve written",
-      }),
-      picture: "balance scale",
-    },
-    {
-      name: t({
-        description:
-          "On the prices, what a company gets: hard conversations to practice with an AI.",
-        message: "Practice calls and chats",
-      }),
-      picture: "telephone",
     },
     {
       name: t({
@@ -146,13 +132,6 @@ function Included() {
         message: "Who finished, with proof",
       }),
       picture: "certificate",
-    },
-    {
-      name: t({
-        description: "On the prices, what a company gets.",
-        message: "A monthly limit on new lessons and practice",
-      }),
-      picture: "piggy bank",
     },
   ];
 
@@ -171,16 +150,15 @@ function Included() {
 /** `first` is the prices page's own first screen. */
 export function Prices({ currency, first = false }: { currency: BillCurrency; first?: boolean }) {
   const t = useExtracted();
-  const locale = useAppLocale();
 
   return (
     <SitePricesField
       first={first}
       headline={t.rich({
         description:
-          "Over the prices: one person alone tries it for free, and a team pays for each person. {price} is a price, such as $5. <em> marks the part on its own line.",
-        message: "Start free. <em>{price} a person when your team joins.</em>",
-        values: { em, price: formatPrice(TEAM_PRICES[currency].person, currency, locale) },
+          "Over the prices: one person alone tries it for free, and a team pays for each person. <em> marks the part on its own line.",
+        message: "Start free. <em>Pay with a team.</em>",
+        values: { em },
       })}
     >
       <div className="st-two-plans teams-plans">

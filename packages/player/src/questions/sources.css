@@ -1,3 +1,15 @@
 @source "../../node_modules/streamdown/dist/*.js";
 @source "../../node_modules/@streamdown/math/dist/*.js";
 @source "../../node_modules/@streamdown/mermaid/dist/*.js";
+
+/* Our code block takes the place of its highlighted one (`ANSWER_COMPONENTS`), whose colors and line numbers nothing draws. */
+@source not inline("bg-[var(--sdm-bg,inherit)]");
+@source not inline("bg-[var(--sdm-tbg)]");
+@source not inline("text-[var(--sdm-c,inherit)]");
+@source not inline("dark:bg-[var(--shiki-dark-bg,var(--sdm-bg,inherit))]");
+@source not inline("dark:bg-[var(--shiki-dark-bg,var(--sdm-tbg))]");
+@source not inline("dark:text-[var(--shiki-dark,var(--sdm-c,inherit))]");
+@source not inline("[counter-reset:line]");
+@source not inline("[counter-increment:line_0]");
+@source not inline("before:[counter-increment:line]");
+@source not inline("before:content-[counter(line)]");

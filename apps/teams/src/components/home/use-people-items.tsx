@@ -9,7 +9,7 @@ import { type DecisionOf } from "@zoonk/core/teams/results/decision-contract";
 import { type QueueEntry } from "@zoonk/core/teams/today/order-queue";
 import { getSticker } from "@zoonk/learn/stickers/stickers";
 import { getFirstName } from "@zoonk/utils/first-name";
-import { useExtracted } from "next-intl";
+import { useExtracted, useFormatter } from "next-intl";
 import { NewPersonButtons, PlanButton } from "./entry-buttons";
 import { HomeJoinButtons } from "./home-join-buttons";
 import { MainLink, drawPeople, drawPicture } from "./item-parts";
@@ -31,14 +31,18 @@ export function useJoinItem({ company, ground }: OnHome) {
 export function useLanguageItem({ company, ground }: OnHome) {
   const t = useExtracted();
   const nameOf = useLanguageInSentence();
-  const { what } = useOtherLanguageWords();
+  const format = useFormatter();
+  const { who } = useOtherLanguageWords();
 
   return ({ gap, id, people }: DecisionOf<"otherLanguage">): QueueItem => {
     const { hasPolicy, readers } = gap;
-    const names = readers.flatMap((reader) => reader.names);
-    const count = readers.reduce((sum, reader) => sum + reader.people, 0);
     const [reader, ...others] = readers;
-    const name = names[0] ?? "";
+
+    const languages = format.list(
+      readers.map(({ language }) => nameOf(language)),
+      { type: "disjunction" },
+    );
+
     const href = `${getRequirementPath(company, id)}#${OTHER_LANGUAGES_ID}`;
 
     return {
@@ -60,21 +64,21 @@ export function useLanguageItem({ company, ground }: OnHome) {
       ),
       href,
       key: `language:${id}`,
-      line: what(gap),
+      line: readers
+        .map((one) => who({ ...one, names: one.names.map((name) => getFirstName(name)) }))
+        .join(". "),
       title: hasPolicy
         ? t({
             description:
-              "People at a company read another language than the policy they have to sign. {name} is the first name of the only one.",
-            message:
-              "{count, plural, one {{name} can’t read your policy} other {# people can’t read your policy}}",
-            values: { count, name: getFirstName(name) },
+              "On Home, beside the faces of whoever reads it: the policy a company asks its people to sign isn't in their language. {languages} is one language or more, such as “Spanish or Portuguese”.",
+            message: "Your policy isn’t in {languages}",
+            values: { languages },
           })
         : t({
             description:
-              "People at a company read another language than what it wrote for them. {name} is the first name of the only one.",
-            message:
-              "{count, plural, one {{name} can’t read what you wrote} other {# people can’t read what you wrote}}",
-            values: { count, name: getFirstName(name) },
+              "On Home, beside the faces of whoever reads it: what a company wrote for its people isn't in their language. {languages} is one language or more, such as “Spanish or Portuguese”.",
+            message: "What you wrote isn’t in {languages}",
+            values: { languages },
           }),
     };
   };
@@ -91,7 +95,7 @@ export function useShownItem({ company, ground }: OnHome) {
       actions: (
         <MainLink href={href}>
           {t({
-            description: "A button. Opens a practice somebody wants to show.",
+            description: "[see-work] A button. Opens a practice somebody wants to show.",
             message: "See it",
           })}
         </MainLink>

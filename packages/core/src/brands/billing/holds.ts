@@ -1,6 +1,7 @@
 import "server-only";
 import {
   type BrandHold,
+  type BrandPeriod,
   type TransactionClient,
   db,
   eq,
@@ -16,6 +17,7 @@ import {
   type HoldWork,
   MICROS_PER_DOLLAR,
   PERSON_DAY_STARTS,
+  toRewriteWork,
   toWorkKey,
 } from "./_utils/bill-amounts";
 import { type BillTerms, readBillTerms } from "./_utils/bill-terms";
@@ -52,7 +54,10 @@ const toEnded = (now: Date) => ({
   settledMicros: sql`CASE WHEN ${tables.brandHolds.onceMade} THEN ${tables.brandHolds.settledMicros} * 0 ELSE ${tables.brandHolds.settledMicros} END`,
 });
 
-/** Gives back what work that ended without saying so still holds. */
+/**
+ * Gives back what work that ended without saying so still holds. An approved rewrite keeps its hold:
+ * an open one is what has the hourly run start it again (`listRewritesToStart`).
+ */
 export async function releaseStaleHolds(
   tx: TransactionClient,
   { now, organizationId }: { now: Date; organizationId: string },
@@ -64,6 +69,7 @@ export async function releaseStaleHolds(
     .set(toEnded(now))
     .where(
       matching.brandHolds({
+        NOT: { workKey: { like: `${toWorkKey("system", toRewriteWork(""))}%` } },
         OR: [
           { createdAt: { lt: before("call") }, workKey: { like: `${toWorkKey("call", "")}%` } },
           { createdAt: { lt: before("finish") } },
@@ -95,6 +101,22 @@ function findStop({ micros, ...room }: Asked): "full" | "paused" | null {
 function findLastStop({ micros, ...room }: Asked): "paused" | null {
   const left = getCeilingRoom(room, { last: true });
   return left !== null && left < BigInt(micros) ? "paused" : null;
+}
+
+/** Under the bill's lock: whether the month has all of `micros` left, once what died gave its part back. */
+export async function findRoom(
+  tx: TransactionClient,
+  {
+    micros,
+    now,
+    organizationId,
+    period,
+  }: { micros: number; now: Date; organizationId: string; period: BrandPeriod },
+): Promise<{ isFull: boolean; terms: BillTerms }> {
+  await releaseStaleHolds(tx, { now, organizationId });
+  const terms = await readBillTerms(tx, organizationId);
+  const held = await listHeld(tx, [organizationId]);
+  return { isFull: findStop({ held, micros, period, terms }) !== null, terms };
 }
 
 type HoldInput = {

@@ -1,9 +1,8 @@
 import { Poster } from "@/components/poster/poster";
 import { PrintButton } from "@/components/poster/print-button";
 import { SetupBack } from "@/components/setup/setup-back";
-import { getAcademyName } from "@/lib/academy-name";
 import { getMainLanguage, getTeamSite } from "@/lib/site";
-import { getAcademy } from "@zoonk/core/brands/academy/get-academy";
+import { listCompanyCourses } from "@zoonk/core/brands/lessons/company-courses";
 import { DASHBOARD_PATHS } from "@zoonk/core/brands/sites/dashboard-paths";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
@@ -23,15 +22,12 @@ async function CounterPoster() {
     return redirect({ href: DASHBOARD_PATHS.home, locale: await getAppLocale() });
   }
 
-  const language = getMainLanguage(site);
+  const [course] = await listCompanyCourses({
+    language: getMainLanguage(site),
+    organizationId: site.organizationId,
+  });
 
-  const [title, { courses }] = await Promise.all([
-    getAcademyName({ company: site.name, locale: language }),
-    getAcademy({ language, organizationId: site.organizationId }),
-  ]);
-
-  const [course] = courses;
-  return course ? <Poster course={course} site={site} title={title} /> : notFound();
+  return course ? <Poster course={course} site={site} /> : notFound();
 }
 
 export default function PosterPage() {

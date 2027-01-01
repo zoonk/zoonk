@@ -3,13 +3,12 @@ import { DEFAULT_LOCALE, type SupportedLocale, isValidLocale } from "@zoonk/util
 import "server-only";
 import { searchByWords } from "@zoonk/utils/word-search";
 import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
+import { type WayTaught, getWayTaught } from "../../requirements/course-hours";
 import { isLawIn, listNearSubjects, readLawName } from "../../requirements/laws-here";
 import { hasLessons, lawCards } from "../../requirements/requirements";
 import { type Reads } from "../access/open-door";
 import { PICTURED_TRAINING, readPictures } from "../pictures/read-pictures";
-import { type WayHere, getWayHere } from "../required/_utils/way-taught";
 import { toPlace, toReader } from "../required/law-reader";
-import { findOurTrainings } from "../required/our-trainings";
 import { isTheirOwn, listLawSubjects } from "./law-words";
 
 export type LawCourse = {
@@ -17,7 +16,7 @@ export type LawCourse = {
   /** Null where we have no course to give. */
   lessons: number | null;
   picture: LessonIcon | null;
-  taught: WayHere;
+  taught: WayTaught;
   title: string;
   /** Null until it's on the company's list. */
   trainingId: string | null;
@@ -86,13 +85,10 @@ export async function findLawCourses(
 
   const cardIds = found.map(({ card }) => card.id);
 
-  const [ours, trainings] = await Promise.all([
-    findOurTrainings(undefined, cardIds),
-    db.query.teamsTrainings.findMany({
-      columns: { ...PICTURED_TRAINING, id: true, lawPlace: true, lawSchedule: true, title: true },
-      where: { cardId: { in: cardIds }, state: { ne: "retired" } },
-    }),
-  ]);
+  const trainings = await db.query.teamsTrainings.findMany({
+    columns: { ...PICTURED_TRAINING, id: true, lawPlace: true, lawSchedule: true, title: true },
+    where: { cardId: { in: cardIds }, state: { ne: "retired" } },
+  });
 
   const trainingOf = (cardId: string) =>
     trainings.find((training) => training.cardId === cardId) ?? null;
@@ -103,7 +99,7 @@ export async function findLawCourses(
 
   const laws = found.flatMap(({ card, title }) => {
     const training = trainingOf(card.id);
-    const taught = getWayHere(card, { ours, reader: toReader(company, { card, training }) });
+    const taught = getWayTaught(card, toReader(company, { card, training }));
 
     return training || mayAdd
       ? [

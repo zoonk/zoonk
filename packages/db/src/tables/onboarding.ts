@@ -11,7 +11,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 import { organizations, users } from "./accounts";
-import { brandHolds, brandProblems } from "./brands";
+import { brandProblems } from "./brands";
 import { appNow } from "./column-types";
 import { materialIntent, onboardingDraftStatus } from "./enums";
 
@@ -97,11 +97,6 @@ export type InstrumentWaitlistEntry = typeof instrumentWaitlistEntries.$inferSel
 export const onboardingDrafts = pgTable(
   "onboarding_drafts",
   {
-    /**
-     * What the company set aside to read it, which every run on it carries. Null when the company
-     * didn't admit it, so nobody asks again who pays.
-     */
-    brandHoldId: uuid("brand_hold_id"),
     brandProblemId: uuid("brand_problem_id"),
     /**
      * The questions the reading asked about the words and the learner's answers, in order:
@@ -117,11 +112,6 @@ export const onboardingDrafts = pgTable(
     /** The company whose site the learner wrote it on. */
     organizationId: uuid("organization_id"),
     prompt: text().notNull(),
-    /**
-     * The app language someone read a company's page in, which `language` replaces when the company
-     * doesn't offer it.
-     */
-    readerLanguage: varchar("reader_language", { length: 10 }),
     runId: text("run_id"),
     /**
      * The learner's material sent with the words, in the order they attached it. The reading reads
@@ -139,13 +129,6 @@ export const onboardingDrafts = pgTable(
     userId: uuid("user_id").notNull(),
   },
   (t) => [
-    foreignKey({
-      columns: [t.brandHoldId],
-      foreignColumns: [brandHolds.id],
-      name: "onboarding_drafts_brand_hold_id_fkey",
-    })
-      .onUpdate("cascade")
-      .onDelete("set null"),
     foreignKey({
       columns: [t.brandProblemId],
       foreignColumns: [brandProblems.id],

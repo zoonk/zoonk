@@ -1,12 +1,10 @@
 "use client";
 
 import { MoreMenu } from "@/components/more-menu";
-import { getSituationPagePath } from "@/lib/practice-paths";
 import { type seeSituationPage } from "@zoonk/core/practice/situations";
-import { LearnLink } from "@zoonk/learn/learn-link";
 import { DropdownMenuItem, DropdownMenuSwitchItem } from "@zoonk/ui/components/dropdown-menu";
 import { getFirstName } from "@zoonk/utils/first-name";
-import { DoorOpenIcon, MessageCircleIcon, PencilIcon, PhoneIcon, PhoneOffIcon } from "lucide-react";
+import { DoorOpenIcon, MessageCircleIcon, PhoneIcon, PhoneOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { openSituationAction, saveSituationAction } from "./situation-actions";
@@ -31,12 +29,6 @@ export function PersonMenu({
 
   return (
     <MoreMenu busy={isBusy}>
-      <DropdownMenuItem
-        render={<LearnLink href={`${getSituationPagePath({ company, situationId: id })}/edit`} />}
-      >
-        <PencilIcon aria-hidden="true" />
-        {t("Edit")}
-      </DropdownMenuItem>
       {costs.chatsOn && (
         <DropdownMenuItem onClick={() => talk("chat")}>
           <MessageCircleIcon aria-hidden="true" />

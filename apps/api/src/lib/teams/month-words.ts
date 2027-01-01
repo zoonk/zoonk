@@ -1,3 +1,4 @@
+import { type TeamsMessageFacts } from "@zoonk/core/teams/messages/message-facts";
 import { getExtracted } from "next-intl/server";
 import { type MessageWords, type Written, openAt, present, writeDay } from "./message-parts";
 
@@ -5,7 +6,9 @@ export async function writeFirstMonth({
   company,
   facts: { by, startsOn },
   locale,
-}: Written<"firstMonth">): Promise<MessageWords> {
+}: Pick<Written<"given">, "company" | "locale"> & {
+  facts: NonNullable<TeamsMessageFacts["given"]["month"]>;
+}): Promise<MessageWords> {
   const t = await getExtracted({ locale });
 
   return {

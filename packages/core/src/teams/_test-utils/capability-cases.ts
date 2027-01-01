@@ -169,7 +169,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   seeBill: { can: ["victor"], input: () => ({}) },
   seeClosing: { can: RUN, input: () => ({}) },
   seeDayOne: { can: RUN, input: () => ({}) },
-  seeDaysAhead: { can: RUN, input: () => ({}) },
+  seeDaysAhead: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
   seeGiving: {
     can: ["elena", ...RUN],
     input: ({ lifting }) => ({ assignmentId: lifting.assignmentId }),
@@ -182,7 +182,6 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   seeHeldInvitations: { can: RUN, input: () => ({}) },
   seeHome: { can: WORK, elsewhere: () => ({}), input: () => ({}) },
   seeLogoFolder: { can: RUN, input: () => ({}) },
-  seeMyTeam: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
   seeOffer: { can: RUN, input: () => ({}) },
   // The plain company's plan has no price for a person.
   seePeopleBill: { can: ["victor"], input: () => ({ firstDay: "2026-01-01" }) },

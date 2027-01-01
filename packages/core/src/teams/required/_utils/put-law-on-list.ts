@@ -42,5 +42,5 @@ export async function putLawOnList(
     .returning();
 
   const training = foundRow(await db.query.teamsTrainings.findFirst({ where: { cardId } }));
-  return { company, isNew: made.length > 0 || known?.state === "retired", ours, training };
+  return { company, isNew: made.length > 0 || known?.state === "retired", training };
 }

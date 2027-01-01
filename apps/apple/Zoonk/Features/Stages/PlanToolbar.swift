@@ -138,7 +138,8 @@ struct PlanToolbar: ViewModifier {
       } label: {
         Label {
           Text(
-            "Ask \(learner.buddyDisplayName)", tableName: "Plan")
+            "Ask \(learner.buddyDisplayName)", tableName: "Plan",
+            comment: "[buddy] Opens the chat with the learner's buddy")
         } icon: {
           Image(systemName: "questionmark.bubble")
         }

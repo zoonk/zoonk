@@ -73,7 +73,7 @@ describe(claimNextCourseLevel, () => {
       zoonkCourse({ levels: ["beginner", "intermediate", "advanced"] }),
       zoonkCourse({ levels: ["overview"] }),
       zoonkCourse({ levels: [] }),
-      zoonkCourse({ examBlueprintId: exam.id, format: "exam", levels: [], runId: null }),
+      zoonkCourse({ examId: exam.examId, format: "exam", levels: [], runId: null }),
       zoonkCourse({ levels: ["beginner"], model: COMPANY_WRITER }),
       zoonkCourse({ levels: ["beginner"], organizationId: company.id }),
       zoonkCourse({ archivedAt: new Date(), levels: ["beginner"] }),

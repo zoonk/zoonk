@@ -7,7 +7,7 @@ const MOST_SQUARES = 8;
 
 function Squares({ done, total, underWay }: { done: number; total: number; underWay: number }) {
   return (
-    <span aria-hidden="true" className="flex gap-0.75">
+    <span aria-hidden="true" className="flex" style={{ gap: 3 }}>
       {Array.from({ length: total }, (_, index) => (
         <span
           className={cn(
@@ -47,7 +47,7 @@ export function PeopleMeter({
       {total <= MOST_SQUARES ? (
         <Squares done={done} total={total} underWay={underWay} />
       ) : (
-        <Meter as="span" className="w-24 max-w-full min-w-12">
+        <Meter as="span" className="w-24 max-w-full" style={{ minWidth: "3rem" }}>
           <MeterFill as="span" className="bg-success" share={done / total} />
         </Meter>
       )}

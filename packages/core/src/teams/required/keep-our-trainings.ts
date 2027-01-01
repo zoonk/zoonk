@@ -3,13 +3,17 @@ import { type TransactionClient, db, foundRow, tables } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { normalizeString, toSlug } from "@zoonk/utils/string";
+import { inTurn } from "../../_utils/in-turn";
 import { getAvailableCourseSlug } from "../../library/_utils/available-course-slug";
+import { getContentCountryScope } from "../../library/content-country";
 import { withSlugs } from "../../library/instruments/save-rows";
 import { lawCourses } from "../../requirements/course-hours";
 import { type Requirement } from "../../requirements/requirement-contract";
 import { matching } from "../access/matching";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { findOurCompany } from "../our-company";
+import { findLawLessonIcons } from "../pictures/law-lesson-pictures";
+import { settleLaws } from "../writing/settle-laws";
 import { getMark } from "./_utils/get-mark";
 import {
   type LawLesson,
@@ -30,6 +34,13 @@ function named(title: string) {
 
 function getVersion({ changes = [] }: Requirement): number {
   return 1 + changes.filter(({ inLessons }) => inLessons).length;
+}
+
+/** A law of several countries has each of its languages as its own country speaks it. */
+function getCountry({ places }: Requirement, language: string): string | null {
+  const countries = new Set(places.map(({ country }) => country));
+  const [country] = countries;
+  return countries.size === 1 ? getContentCountryScope({ country, language }) : null;
 }
 
 type Outline = { card: Requirement; language: SupportedLocale; organizationId: string };
@@ -90,6 +101,7 @@ async function saveOutline(
         ...FROM_CARD,
         ...home,
         ...named(title),
+        country: getCountry(card, language),
         generatedAt: new Date(),
         isPublished: false,
         outlineStatus: "completed",
@@ -121,6 +133,7 @@ async function saveOutline(
     .values({ chapterId: chapter.id, courseId: course.id, level: LEVEL, position: 0 });
 
   const lessons = withSlugs(listLawLessons({ card, language }), []);
+  const icons = await findLawLessonIcons(card, tx);
 
   const saved =
     lessons.length === 0
@@ -128,7 +141,7 @@ async function saveOutline(
       : await tx
           .insert(tables.lessons)
           .values(
-            lessons.map(({ covers, identityKey, minutes, slug, title: lessonTitle }) => ({
+            lessons.map(({ covers, identityKey, minutes, slug, title: lessonTitle }, place) => ({
               ...FROM_CARD,
               ...home,
               ...named(lessonTitle),
@@ -136,6 +149,7 @@ async function saveOutline(
               description: covers,
               estimatedMinutes: minutes,
               homeChapterId: chapter.id,
+              iconId: icons[place] ?? null,
               identityKey,
               level: LEVEL,
               slug,
@@ -197,10 +211,10 @@ async function keepOutline(tx: TransactionClient, outline: Outline): Promise<num
 }
 
 async function listMissing(
-  organizationId: string,
-  cards: readonly Requirement[],
+  tx: TransactionClient,
+  { cards, organizationId }: { cards: readonly Requirement[]; organizationId: string },
 ): Promise<Outline[]> {
-  const kept = await systemDb(db, organizationId).query.teamsTrainings.findMany({
+  const kept = await systemDb(tx, organizationId).query.teamsTrainings.findMany({
     where: { cardId: { in: cards.map(({ id }) => id) } },
     with: { editions: { columns: { language: true } } },
   });
@@ -216,79 +230,16 @@ async function listMissing(
   });
 }
 
-async function findWritten(tx: TransactionClient, client: SystemDb) {
-  const waiting = await client.query.teamsEditions.findMany({
-    where: { readyAt: { isNull: true } },
-  });
+/** For a write that can't wait for the day's round. */
+export async function nameLawCourses(
+  tx: TransactionClient,
+  { cardIds, organizationId }: { cardIds: readonly string[]; organizationId: string },
+): Promise<void> {
+  const cards = lawCourses.filter(({ id }) => cardIds.includes(id));
 
-  const courses = await tx.query.courses.findMany({
-    where: { id: { in: waiting.map(({ courseId }) => courseId) } },
-    with: {
-      courseChapters: {
-        with: {
-          chapter: {
-            columns: {},
-            with: {
-              lessons: { columns: {}, with: { lesson: { columns: { contentStatus: true } } } },
-            },
-          },
-        },
-      },
-    },
-  });
-
-  const written = new Set(
-    courses.flatMap(({ courseChapters, id }) => {
-      const lessons = courseChapters.flatMap(({ chapter }) => chapter.lessons);
-
-      return lessons.length > 0 &&
-        lessons.every(({ lesson }) => lesson.contentStatus === "completed")
-        ? [id]
-        : [];
-    }),
+  await inTurn(await listMissing(tx, { cards, organizationId }), (outline) =>
+    keepOutline(tx, outline),
   );
-
-  return waiting.filter(({ courseId }) => written.has(courseId));
-}
-
-/**
- * A law's course is offered to companies from the day every lesson of one of its languages is written, and never
- * before.
- */
-async function openWritten(tx: TransactionClient, organizationId: string): Promise<number> {
-  const client = systemDb(tx, organizationId);
-  const written = await findWritten(tx, client);
-
-  await client
-    .update(tables.teamsEditions)
-    .set({ readyAt: new Date() })
-    .where(
-      matching.teamsEditions({
-        id: { in: written.map(({ id }) => id) },
-        readyAt: { isNull: true },
-      }),
-    );
-
-  await client
-    .update(tables.teamsTrainings)
-    .set({ state: "ready" })
-    .where(
-      matching.teamsTrainings({
-        id: { in: written.map(({ trainingId }) => trainingId) },
-        state: "draft",
-      }),
-    );
-
-  return written.length;
-}
-
-/** Two batches at once each look after both are saved, so the last one sees all. */
-export async function openWrittenTrainings(): Promise<void> {
-  const organizationId = await findOurCompany();
-
-  if (organizationId) {
-    await db.transaction((tx) => openWritten(tx, organizationId));
-  }
 }
 
 export type KeptTrainings = { opened: number; outlined: number };
@@ -306,7 +257,7 @@ export async function keepOurTrainings({
     return { opened: 0, outlined: 0 };
   }
 
-  const missing = await listMissing(organizationId, cards);
+  const missing = await listMissing(db, { cards, organizationId });
 
   // One write for each language, so a slow one never undoes the others.
   const outlined = await missing.reduce<Promise<number>>(async (earlier, outline) => {
@@ -314,6 +265,5 @@ export async function keepOurTrainings({
     return before + (await db.transaction((tx) => keepOutline(tx, outline)));
   }, Promise.resolve(0));
 
-  const opened = await db.transaction((tx) => openWritten(tx, organizationId));
-  return { opened, outlined };
+  return { opened: await settleLaws(), outlined };
 }

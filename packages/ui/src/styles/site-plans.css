@@ -201,3 +201,25 @@
     }
   }
 }
+
+/* A slider drawn by the browser, as tall as a finger. */
+.st-range {
+  display: block;
+  width: 100%;
+  height: 44px;
+  accent-color: var(--st-ink);
+  cursor: grab;
+}
+
+/* The one line at the foot of the sites companies buy from (`SiteFoot`). */
+.st-foot-line {
+  padding-block: 40px 56px;
+  font-size: 14px;
+  line-height: 20px;
+
+  & .st-legal {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+}

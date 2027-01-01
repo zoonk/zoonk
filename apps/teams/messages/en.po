@@ -86,6 +86,7 @@ msgstr "Courses"
 #: src/components/lesson/lesson-to-come.tsx
 #: src/components/people/link-open.tsx
 #: src/components/required/find-certificate.tsx
+#: src/components/required/law-lessons.tsx
 msgctxt "1A8Z_l"
 msgid "Check again"
 msgstr "Check again"
@@ -101,11 +102,10 @@ msgid "Course"
 msgstr "Course"
 
 #. [language-list] Title over the languages a course is in.
-#. [language-list] Beside the languages a law asks a training to be in.
 #. [language-list] Setting: the languages a company's people read.
 #: src/app/[lang]/(app)/c/[company]/(places)/courses/[training]/languages/page.tsx
+#: src/components/courses/course-menu.tsx
 #: src/components/courses/going/about-it.tsx
-#: src/components/required/law-facts.tsx
 #: src/components/settings/company-settings.tsx
 msgctxt "languageList"
 msgid "Languages"
@@ -219,7 +219,6 @@ msgstr "Left on {day}"
 #: src/app/[lang]/(app)/c/[company]/(places)/people/teams/[group]/page.tsx
 #: src/components/app/company-places.ts
 #: src/components/app/people-back.ts
-#: src/components/home/team-grid.tsx
 #: src/components/people/group-people.tsx
 msgctxt "coworkers"
 msgid "People"
@@ -366,7 +365,6 @@ msgstr "{name} with {other}"
 #: src/components/app/company-places.ts
 #: src/components/app/people-back.ts
 #: src/components/give/use-give-it.ts
-#: src/components/home/team-grid.tsx
 #: src/components/required/records-table.tsx
 msgctxt "wsUmh9"
 msgid "Team"
@@ -374,17 +372,10 @@ msgstr "Team"
 
 #. Title of a page about a change in a law.
 #: src/app/[lang]/(app)/c/[company]/(places)/required/[training]/change/page.tsx
+#: src/components/required/all-it-asks.tsx
 msgctxt "jpoqht"
 msgid "What changes"
 msgstr "What changes"
-
-#. A button. Opens the proof that people took this training.
-#. A button. Opens the proof that people took what's required.
-#: src/app/[lang]/(app)/c/[company]/(places)/required/[training]/page.tsx
-#: src/components/required/required-bar.tsx
-msgctxt "-K_-HP"
-msgid "Proof"
-msgstr "Proof"
 
 #. Row that opens certificates people sent from other schools, for somebody to say if they count.
 #: src/app/[lang]/(app)/c/[company]/(places)/required/certificates/page.tsx
@@ -398,13 +389,6 @@ msgstr "Certificates to check"
 msgctxt "TgLxK0"
 msgid "None to check"
 msgstr "None to check"
-
-#. Row that brings in what people were taught before the company used Zoonk.
-#: src/app/[lang]/(app)/c/[company]/(places)/required/past/page.tsx
-#: src/components/required/required-bar.tsx
-msgctxt "y6EkDZ"
-msgid "Training from before Zoonk"
-msgstr "Training from before Zoonk"
 
 #. Setting: practice calls and chats and our help in a lesson, each on or off, and what they cost.
 #: src/app/[lang]/(app)/c/[company]/(places)/settings/ai/page.tsx
@@ -452,15 +436,13 @@ msgctxt "ZTyMjO"
 msgid "Your data"
 msgstr "Your data"
 
+#. Title over a company's own files, each ready to download.
+#. A button on a company's bill, which opens it as a page to download.
 #: src/app/[lang]/(app)/c/[company]/(places)/settings/data/page.tsx
-msgctxt "VJ_ZsF"
-msgid "Take it with you, any day"
-msgstr "Take it with you, any day"
-
-#: src/app/[lang]/(app)/c/[company]/(places)/settings/data/page.tsx
-msgctxt "U4lRTP"
-msgid "How long we keep it"
-msgstr "How long we keep it"
+#: src/components/billing/bill-files.tsx
+msgctxt "5q3qC0"
+msgid "Download"
+msgstr "Download"
 
 #: src/app/[lang]/(app)/c/[company]/(places)/settings/data/page.tsx
 #: src/app/[lang]/(app)/c/[company]/(places)/settings/history/page.tsx
@@ -627,7 +609,7 @@ msgid "Practice with a colleague"
 msgstr "Practice with a colleague"
 
 #. Title of a file with a company's records of training.
-#: src/app/[lang]/(app)/c/[company]/(task)/proof/[[...shown]]/page.tsx
+#: src/app/[lang]/(app)/c/[company]/(task)/proof/[...shown]/page.tsx
 #: src/app/[lang]/(app)/inspect/[token]/layout.tsx
 msgctxt "wdRceg"
 msgid "Training records"
@@ -896,6 +878,7 @@ msgstr "Nothing found"
 #: src/components/courses/shelf/course-shelf.tsx
 #: src/components/courses/shelf/zoonk-shelves.tsx
 #: src/components/path/new-month.tsx
+#: src/components/required/law-lessons.tsx
 msgctxt "2LhxfA"
 msgid "Getting ready…"
 msgstr "Getting ready…"
@@ -920,7 +903,6 @@ msgstr "With Google, Apple or a code we send to your email."
 #: src/components/home/use-start-words.ts
 #: src/components/join/join-form.tsx
 #: src/components/people/list-sheet.tsx
-#: src/components/steps/drop-list.tsx
 msgctxt "acrOoz"
 msgid "Continue"
 msgstr "Continue"
@@ -1014,6 +996,18 @@ msgctxt "IlMuZH"
 msgid "That didn’t work. Try again."
 msgstr "That didn’t work. Try again."
 
+#. A button, in the place of “Approve”: opens the first lesson somebody has to read before they can approve it.
+#: src/components/approve/decision-bar.tsx
+msgctxt "WgG4G1"
+msgid "Read {count, plural, one {# lesson} other {# lessons}} first"
+msgstr "Read {count, plural, one {# lesson} other {# lessons}} first"
+
+#. A button, in the place of “Approve”: opens the first change somebody has to read before they can approve it.
+#: src/components/approve/decision-bar.tsx
+msgctxt "l4Qamp"
+msgid "Read {count, plural, one {# change} other {# changes}} first"
+msgstr "Read {count, plural, one {# change} other {# changes}} first"
+
 #. Somebody has no passkey yet, which approving something for a company needs.
 #: src/components/approve/decision-bar.tsx
 msgctxt "AqAgoT"
@@ -1081,7 +1075,6 @@ msgstr "{count, plural, one {# person, and whoever joins later} other {# people,
 #: src/components/people/new-teams.tsx
 #: src/components/people/team-cards.tsx
 #: src/components/required/loose-row.tsx
-#: src/components/required/loose-trainings.tsx
 #: src/components/required/paper-rows.tsx
 #: src/components/required/past-kind.tsx
 #: src/components/required/past-lists.tsx
@@ -1107,8 +1100,10 @@ msgctxt "fMuVVO"
 msgid "{count, plural, one {# day after they start} other {# days after they start}}"
 msgstr "{count, plural, one {# day after they start} other {# days after they start}}"
 
+#. On a contract, beside a price for all of them.
 #. A button. Marks every person of a list.
 #: src/components/approve/for-whom.tsx
+#: src/components/billing/plan-notice.tsx
 #: src/components/people/listed-people.tsx
 msgctxt "9pxiR4"
 msgid "Everybody"
@@ -1133,7 +1128,7 @@ msgstr "Who they are"
 
 #. [story-label] Over the story of a situation people practice, such as a sofa that arrived torn.
 #: src/components/approve/proposal.tsx
-#: src/components/practice/situation-editor.tsx
+#: src/components/practice/use-script.ts
 msgctxt "situationStory"
 msgid "What happened"
 msgstr "What happened"
@@ -1144,7 +1139,6 @@ msgid "How they start"
 msgstr "How they start"
 
 #: src/components/approve/proposal.tsx
-#: src/components/practice/situation-editor.tsx
 msgctxt "PvtSfY"
 msgid "What they want"
 msgstr "What they want"
@@ -1155,13 +1149,12 @@ msgid "What they hide"
 msgstr "What they hide"
 
 #: src/components/approve/proposal.tsx
-#: src/components/practice/situation-editor.tsx
+#: src/components/practice/use-script.ts
 msgctxt "m-Ue-P"
 msgid "What makes it worse"
 msgstr "What makes it worse"
 
 #: src/components/approve/proposal.tsx
-#: src/components/practice/situation-editor.tsx
 msgctxt "Uwyi8U"
 msgid "What your people can offer"
 msgstr "What your people can offer"
@@ -1207,35 +1200,23 @@ msgctxt "Cz6q2W"
 msgid "A change"
 msgstr "A change"
 
+#. Beside an amount of money, such as $8: how much of our AI a company may still use before it pays its first bill. What it used is on the same page.
+#: src/components/billing/ai-ceiling.tsx
+msgctxt "S9NSyl"
+msgid "AI left until your first bill is paid"
+msgstr "AI left until your first bill is paid"
+
 #. A company used all the AI we let it use before it pays its first bill. {day} is a day, such as January 8, 2027.
 #: src/components/billing/ai-ceiling.tsx
 msgctxt "lQoNwv"
 msgid "AI is paused until your first bill is paid, on {day}."
 msgstr "AI is paused until your first bill is paid, on {day}."
 
-#. On what a company's AI costs, before it paid any bill. Both are amounts of money.
-#: src/components/billing/ai-ceiling.tsx
-msgctxt "0bddMJ"
-msgid "{used} of the {ceiling} of AI you can use until your first bill is paid."
-msgstr "{used} of the {ceiling} of AI you can use until your first bill is paid."
-
-#. Under “Help inside a lesson”. {price} is a very small amount, such as $0.01.
-#: src/components/billing/ai-lines.tsx
-msgctxt "RUjR4B"
-msgid "Less than {price} each"
-msgstr "Less than {price} each"
-
 #. [pay-bill] A button on a company's bill whose card was refused. It opens Stripe's page.
 #: src/components/billing/bill-files.tsx
 msgctxt "payBill"
 msgid "Pay"
 msgstr "Pay"
-
-#. A button on a company's bill, which opens it as a page to download.
-#: src/components/billing/bill-files.tsx
-msgctxt "5q3qC0"
-msgid "Download"
-msgstr "Download"
 
 #: src/components/billing/bill-files.tsx
 #: src/components/own-ai/connect-own-ai.tsx
@@ -1254,29 +1235,23 @@ msgctxt "r-n44p"
 msgid "New content and practice"
 msgstr "New content and practice"
 
-#. Under “148 people” on a company's bill. {price} is for one person for a month. Somebody who came or left in the middle of it pays for their days.
-#: src/components/billing/bill-lines.tsx
-msgctxt "PqFTe8"
-msgid "{price} each, by the day"
-msgstr "{price} each, by the day"
-
-#. On a list of a company's bills, under one whose card was refused. Its own page pays it.
+#. On a list of a company's bills, beside one whose card was refused. Its own page pays it.
 #: src/components/billing/bill-lines.tsx
 msgctxt "qhM4-p"
 msgid "Not paid"
 msgstr "Not paid"
+
+#. On a list of a company's bills: money we received for a plan that hasn't started. {day} is the day it came, such as Jan 5, and {start} the plan's first day, such as Feb 1.
+#: src/components/billing/bill-lines.tsx
+msgctxt "btiW2w"
+msgid "Paid {day}, from {start}"
+msgstr "Paid {day}, from {start}"
 
 #. On a list of a company's bills: money we received. {day} is a day, such as Jan 5.
 #: src/components/billing/bill-lines.tsx
 msgctxt "MDgaGB"
 msgid "Paid {day}"
 msgstr "Paid {day}"
-
-#. Under “Paid Jan 5” on a list of a company's bills: the plan it paid for hasn't started. {day} is its first day, such as Feb 1.
-#: src/components/billing/bill-lines.tsx
-msgctxt "bm8RfN"
-msgid "For the plan from {day}"
-msgstr "For the plan from {day}"
 
 #: src/components/billing/confirming-payment.tsx
 msgctxt "eDAmJR"
@@ -1338,11 +1313,11 @@ msgctxt "450Fty"
 msgid "None"
 msgstr "None"
 
-#. Under “Monthly limit”, once a company's AI cost as much this month as it lets it cost.
+#. Beside “Monthly limit”, once a company's AI cost as much this month as it lets it cost. {limit} is that amount, such as $50.
 #: src/components/billing/limit-row.tsx
-msgctxt "mqGTDw"
-msgid "Full. New content and practice wait for next month."
-msgstr "Full. New content and practice wait for next month."
+msgctxt "66CL79"
+msgid "{limit}, full"
+msgstr "{limit}, full"
 
 #: src/components/billing/limit-row.tsx
 msgctxt "64IVkq"
@@ -1366,23 +1341,23 @@ msgctxt "UA5qaX"
 msgid "{days, plural, one {# day} other {# days}}"
 msgstr "{days, plural, one {# day} other {# days}}"
 
-#. Under what a company pays for its people. {price} is for one person who's there on all the days of the bill.
+#. On a bill, beside a price: what one person costs who's there on all of its days. {days} is how many, such as “31 days”.
 #: src/components/billing/one-bill.tsx
-msgctxt "mHx5A1"
-msgid "{price} each for {count, plural, one {# day} other {# days}}"
-msgstr "{price} each for {count, plural, one {# day} other {# days}}"
+msgctxt "fBnRBx"
+msgid "One person, {days}"
+msgstr "One person, {days}"
 
-#. On a list of past bills. {days} are days a company's card had failed, which nobody pays for, such as Feb 7 – Feb 9.
+#. On a bill, beside days a company's card had failed, such as Feb 7 – Feb 9. Nobody pays for them.
 #: src/components/billing/one-bill.tsx
-msgctxt "91Xwni"
-msgid "Except {days}"
-msgstr "Except {days}"
+msgctxt "rvPrq0"
+msgid "Days you didn’t pay for"
+msgstr "Days you didn’t pay for"
 
-#. On what a company pays for its people: nobody pays for a day only one person was there.
+#. On a bill, beside how many days: nobody pays for a day only one person was at the company.
 #: src/components/billing/one-bill.tsx
-msgctxt "kktASH"
-msgid "{count, plural, one {# day with one person alone is free} other {# days with one person alone are free}}"
-msgstr "{count, plural, one {# day with one person alone is free} other {# days with one person alone are free}}"
+msgctxt "aN3Fbw"
+msgid "One person alone, free"
+msgstr "One person alone, free"
 
 #. The last row of what each person came to on a past bill: people the company doesn't keep anymore, or days that changed later. The bill itself never changes.
 #: src/components/billing/one-bill.tsx
@@ -1421,83 +1396,81 @@ msgctxt "XqiYpY"
 msgid "Keep the plan"
 msgstr "Keep the plan"
 
-#. On a company's bill. {day} is a day, such as January 8, 2027.
+#. Under “The last payment didn’t go through”. {day} is a day, such as January 8, 2027.
 #: src/components/billing/plan-notice.tsx
-msgctxt "9Jvgsm"
-msgid "The last payment didn’t go through. Update your card by {day}."
-msgstr "The last payment didn’t go through. Update your card by {day}."
+msgctxt "rIcHVy"
+msgid "Update your card by {day}."
+msgstr "Update your card by {day}."
 
-#. On a company's bill, once its card failed for a week.
+#. Under “The last payment didn’t go through”, once a company's card failed for a week.
 #: src/components/billing/plan-notice.tsx
-msgctxt "-rQ8gn"
-msgid "The last payment didn’t go through. Update your card to start again. Nobody is charged until then."
-msgstr "The last payment didn’t go through. Update your card to start again. Nobody is charged until then."
+msgctxt "6Mg3BL"
+msgid "Nobody is charged until you update your card."
+msgstr "Nobody is charged until you update your card."
+
+#: src/components/billing/plan-notice.tsx
+msgctxt "zoXPDz"
+msgid "The last payment didn’t go through"
+msgstr "The last payment didn’t go through"
 
 #: src/components/billing/plan-notice.tsx
 msgctxt "RZQsiO"
 msgid "Update card"
 msgstr "Update card"
 
-#. On a company's bill: what it agreed on for after its plan. {day} is a day, such as January 20, 2027.
-#: src/components/billing/plan-notice.tsx
-msgctxt "ZLEMRv"
-msgid "Free from {day}"
-msgstr "Free from {day}"
-
-#. On a company's bill, under its price today: what the price becomes. {day} is a day, such as January 20, 2027, and {price} is a price, such as $5.
-#: src/components/billing/plan-notice.tsx
-msgctxt "CsfJB2"
-msgid "From {day}, {price} for each person, each month"
-msgstr "From {day}, {price} for each person, each month"
-
-#. On a company's bill, under its price today: what the price becomes. {day} is a day, such as January 20, 2027, and {price} is a price, such as $5,000.
-#: src/components/billing/plan-notice.tsx
-msgctxt "pZTpEE"
-msgid "From {day}, {price} for everybody"
-msgstr "From {day}, {price} for everybody"
-
-#: src/components/billing/plan-notice.tsx
-#: src/components/give/give-link.tsx
-msgctxt "pJEzFF"
-msgid "{price} for each person, each month"
-msgstr "{price} for each person, each month"
-
+#. A price for a whole company. {price} is an amount, such as $5,000.
 #: src/components/billing/plan-notice.tsx
 msgctxt "rlYqIm"
 msgid "{price} for everybody"
 msgstr "{price} for everybody"
 
-#. On a contract. The price includes AI up to {price} in each month.
+#. A price for each person in a company, a month. {price} is such as $5.
 #: src/components/billing/plan-notice.tsx
-msgctxt "NNCGwG"
-msgid "AI included, up to {price} a month"
-msgstr "AI included, up to {price} a month"
+msgctxt "IGF2Zg"
+msgid "{price} a person, a month"
+msgstr "{price} a person, a month"
 
-#. A link that works until a day.
+#. [starts-on] Beside what a company's plan costs after the one it has now. {day} is the first day of it, such as January 20, 2027.
+#. [starts-on] A label on something a company has to do by law, when the law asks it from a day still ahead. {day} is a date, such as Feb 18.
 #: src/components/billing/plan-notice.tsx
-#: src/components/required/inspector-links.tsx
-msgctxt "AoZ6rD"
-msgid "Until {day}"
-msgstr "Until {day}"
+#: src/components/required/duties.tsx
+msgctxt "nupghw"
+msgid "From {day}"
+msgstr "From {day}"
 
+#. [free-price] Beside the day a company's next plan starts: its price.
+#. [free-price] Beside “Lessons already written”, where other rows have a price.
 #: src/components/billing/plan-notice.tsx
-msgctxt "AEFCf3"
-msgid "Your plan ends on {day}."
-msgstr "Your plan ends on {day}."
+#: src/components/billing/practice-rows.tsx
+msgctxt "freePrice"
+msgid "Free"
+msgstr "Free"
 
-#. Under a switch that's off, for somebody who isn't the company's owner: turning it on costs money.
+#. On a contract, beside a price: it's for each person, each month.
+#: src/components/billing/plan-notice.tsx
+msgctxt "qLwgdl"
+msgid "Each person, each month"
+msgstr "Each person, each month"
+
+#. On a contract, beside an amount: how much of our AI its price includes in each month.
+#: src/components/billing/plan-notice.tsx
+msgctxt "67Y17k"
+msgid "AI included, each month"
+msgstr "AI included, each month"
+
+#. Beside the last day of a company's plan.
+#: src/components/billing/plan-notice.tsx
+msgctxt "lx5guX"
+msgid "The plan ends"
+msgstr "The plan ends"
+
+#. Said to somebody who isn't the company's owner and presses a switch that's off: turning it on costs money.
 #: src/components/billing/practice-rows.tsx
 msgctxt "7WCdnc"
 msgid "Only an owner can turn it on"
 msgstr "Only an owner can turn it on"
 
-#. Under “New content”. {price} already says it's an estimate, such as About $0.60. A lesson is paid for when it's written, and never again.
-#: src/components/billing/practice-rows.tsx
-msgctxt "hhSy6y"
-msgid "{price} a lesson, once"
-msgstr "{price} a lesson, once"
-
-#. Under “Practice by phone”. {price} already says it's an estimate, such as About $0.45.
+#. What practicing by phone costs. {price} already says it's an estimate, such as About $0.45.
 #: src/components/billing/practice-rows.tsx
 msgctxt "KtBsUY"
 msgid "{price} for {minutes, plural, one {# minute} other {# minutes}}"
@@ -1508,6 +1481,23 @@ msgstr "{price} for {minutes, plural, one {# minute} other {# minutes}}"
 msgctxt "4yC5G3"
 msgid "{price} each"
 msgstr "{price} each"
+
+#. Under “Help inside a lesson”. {price} is a very small amount, such as $0.01.
+#: src/components/billing/practice-rows.tsx
+msgctxt "RUjR4B"
+msgid "Less than {price} each"
+msgstr "Less than {price} each"
+
+#. Under “New content”. {price} already says it's an estimate, such as About $0.60. A lesson is paid for when it's written, and never again.
+#: src/components/billing/practice-rows.tsx
+msgctxt "hhSy6y"
+msgid "{price} a lesson, once"
+msgstr "{price} a lesson, once"
+
+#: src/components/billing/practice-rows.tsx
+msgctxt "1pgUQT"
+msgid "Lessons already written"
+msgstr "Lessons already written"
 
 #: src/components/billing/start-paying.tsx
 msgctxt "dfi7aH"
@@ -1524,16 +1514,6 @@ msgstr "{count, plural, one {# person} other {# people}}, {price} each"
 msgctxt "XBHcpj"
 msgid "What else you pay for"
 msgstr "What else you pay for"
-
-#: src/components/billing/start-paying.tsx
-msgctxt "1pgUQT"
-msgid "Lessons already written"
-msgstr "Lessons already written"
-
-#: src/components/billing/start-paying.tsx
-msgctxt "TK3Q2T"
-msgid "Nothing, required courses included"
-msgstr "Nothing, required courses included"
 
 #. On the payment page, right above the button. The page itself says the plan is free, so this says what's charged. {price} is for one person.
 #: src/components/billing/start-paying.tsx
@@ -1552,6 +1532,7 @@ msgctxt "Kx5Kd-"
 msgid "Hi {name}. I’d like to bring the team in. With me that’s {count, plural, one {# person} other {# people}}: {price} a month. New lessons and practice cost extra."
 msgstr "Hi {name}. I’d like to bring the team in. With me that’s {count, plural, one {# person} other {# people}}: {price} a month. New lessons and practice cost extra."
 
+#. [sent-to-person] What they wrote went to whoever owns the company. {name} is that person.
 #: src/components/billing/start-paying.tsx
 msgctxt "Bts1JN"
 msgid "Sent to {name}"
@@ -1594,11 +1575,17 @@ msgctxt "gbJ97U"
 msgid "{count, plural, one {# person} other {# people}}, counting you: {price} a month. New lessons and practice cost extra."
 msgstr "{count, plural, one {# person} other {# people}}, counting you: {price} a month. New lessons and practice cost extra."
 
-#. On a company's Plan and bills page, for somebody who works there and isn't its owner. The names of whoever to ask are under it.
+#. On a company's Plan and bills page, for somebody who works there and isn't its owner.
 #: src/components/billing/who-sees-bills.tsx
-msgctxt "rnjIbH"
-msgid "{count, plural, one {Only the owner sees what your company pays. Ask them:} other {Only the owners see what your company pays. Ask one of them:}}"
-msgstr "{count, plural, one {Only the owner sees what your company pays. Ask them:} other {Only the owners see what your company pays. Ask one of them:}}"
+msgctxt "Ca7VCB"
+msgid "Only an owner sees what your company pays."
+msgstr "Only an owner sees what your company pays."
+
+#. [owners] On a company's Plan and bills page, for somebody who can't see it. {names} are its owners, such as “Victor” or “Victor or Ana”.
+#: src/components/billing/who-sees-bills.tsx
+msgctxt "tADCy4"
+msgid "Ask {names}"
+msgstr "Ask {names}"
 
 #. Under a certificate somebody sent: whoever runs training hasn't looked at it yet.
 #: src/components/certificates/certificate-shelf.tsx
@@ -1649,6 +1636,7 @@ msgstr "Company name"
 #: src/components/people/buddy.tsx
 #: src/components/people/list-questions.tsx
 #: src/components/people/save-sheet.tsx
+#: src/components/practice/script-sheet.tsx
 #: src/components/required/excuse-sheet.tsx
 #: src/components/required/lead-sheet.tsx
 #: src/components/required/policy-sheet.tsx
@@ -1735,6 +1723,7 @@ msgstr "You opened five companies today. Open more tomorrow."
 #: src/components/confirm-dialog.tsx
 #: src/components/people/picking.tsx
 #: src/components/practice/call-screen.tsx
+#: src/components/practice/script-sheet.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
 msgstr "Cancel"
@@ -1980,6 +1969,23 @@ msgctxt "Tf2yMT"
 msgid "Another language"
 msgstr "Another language"
 
+#. Opens who makes sure a course stays true. {name} does now.
+#: src/components/courses/course-menu.tsx
+msgctxt "ILExOg"
+msgid "{name} keeps it right"
+msgstr "{name} keeps it right"
+
+#: src/components/courses/course-menu.tsx
+msgctxt "wXyS86"
+msgid "Choose who keeps it right"
+msgstr "Choose who keeps it right"
+
+#. A switch: anybody at the company may take a course nobody gave them.
+#: src/components/courses/course-menu.tsx
+msgctxt "Acw0Lv"
+msgid "Anybody can take it"
+msgstr "Anybody can take it"
+
 #. Title of a sheet that adds a lesson, a practice, a test or something to sign.
 #: src/components/courses/course-menu.tsx
 #: src/components/courses/draft/add-part.tsx
@@ -2003,23 +2009,6 @@ msgctxt "vyXiey"
 msgid "Change its picture"
 msgstr "Change its picture"
 
-#. Opens who makes sure a course stays true. {name} does now.
-#: src/components/courses/course-menu.tsx
-msgctxt "ILExOg"
-msgid "{name} keeps it right"
-msgstr "{name} keeps it right"
-
-#: src/components/courses/course-menu.tsx
-msgctxt "wXyS86"
-msgid "Choose who keeps it right"
-msgstr "Choose who keeps it right"
-
-#. A switch: anybody at the company may take a course nobody gave them.
-#: src/components/courses/course-menu.tsx
-msgctxt "Acw0Lv"
-msgid "Anybody can take it"
-msgstr "Anybody can take it"
-
 #. [item-name] A field: what a course is called.
 #. [item-name] A field: what the plan of a new person's first month is called.
 #. [item-name] What a company is called.
@@ -2039,6 +2028,8 @@ msgstr "Who keeps it right?"
 #: src/components/courses/course-part.tsx
 #: src/components/courses/draft/lesson-cards.tsx
 #: src/components/courses/language-row.tsx
+#: src/components/required/law-lessons.tsx
+#: src/components/required/required-covers.tsx
 msgctxt "Jx7V81"
 msgid "Couldn’t be written"
 msgstr "Couldn’t be written"
@@ -2142,7 +2133,6 @@ msgstr "Write it"
 #: src/components/courses/shelf/document-shelf.tsx
 #: src/components/people/list-sheet.tsx
 #: src/components/required/policy-file.tsx
-#: src/components/steps/drop-list.tsx
 msgctxt "h_ftND"
 msgid "Choose a file"
 msgstr "Choose a file"
@@ -2242,7 +2232,6 @@ msgstr "A lesson"
 #: src/components/courses/draft/add-part.tsx
 #: src/components/courses/shelf/document-shelf.tsx
 #: src/components/path/row-sheet.tsx
-#: src/components/required/add-law.tsx
 #: src/components/required/required-bar.tsx
 msgctxt "2_2yg-"
 msgid "Add"
@@ -2294,10 +2283,8 @@ msgid "It’s ready"
 msgstr "It’s ready"
 
 #. Title of a page with the lessons of a course.
-#. A menu item. Opens the lessons of a course.
 #: src/components/courses/draft/draft-body.tsx
 #: src/components/courses/lessons-section.tsx
-#: src/components/required/requirement-menu.tsx
 msgctxt "iqLF8D"
 msgid "Lessons"
 msgstr "Lessons"
@@ -2390,12 +2377,6 @@ msgctxt "fbp7DO"
 msgid "It doesn’t say this anymore."
 msgstr "It doesn’t say this anymore."
 
-#. After where a document says something, which was different before.
-#: src/components/courses/draft/settle-point.tsx
-msgctxt "fNf_-S"
-msgid "It changed."
-msgstr "It changed."
-
 #. After where a document says something that a course's lessons leave out.
 #: src/components/courses/draft/settle-point.tsx
 msgctxt "6I-RnD"
@@ -2430,10 +2411,12 @@ msgstr "Leave it out"
 
 #. Puts something a document says in a course.
 #. A button. Sends a certificate for the company to check.
+#. A button. Adds something a page just named, such as a policy.
 #. A button. Opens the field for what a company has to say of its own, such as its policy.
 #: src/components/courses/draft/settle-point.tsx
 #: src/components/required/add-certificate.tsx
-#: src/components/required/obstacle.tsx
+#: src/components/required/unfinished-sheets.tsx
+#: src/components/required/use-add-words.ts
 msgctxt "8owE4V"
 msgid "Add it"
 msgstr "Add it"
@@ -2504,7 +2487,7 @@ msgctxt "VsagRD"
 msgid "{name} gets this, and can change it."
 msgstr "{name} gets this, and can change it."
 
-#. A message to people was just sent.
+#. [sent-message] A message to people was just sent.
 #: src/components/courses/draft/settle-still-right.tsx
 #: src/components/courses/going/remind.tsx
 msgctxt "gcuDcH"
@@ -2622,27 +2605,6 @@ msgctxt "bQrKPP"
 msgid "{done, number} of {people, number} know it"
 msgstr "{done, number} of {people, number} know it"
 
-#. Beside a link that records a course somebody taught in a room.
-#. Beside a training that a person has to teach, never a screen.
-#: src/components/courses/going/about-it.tsx
-#: src/components/required/law-asks.tsx
-#: src/components/required/taught-page.tsx
-#: src/lib/proof-pages.ts
-msgctxt "eaPChB"
-msgid "Taught in person"
-msgstr "Taught in person"
-
-#. Opens the page where somebody records a training a person taught in a room: the day, the place and who was there.
-#. A button. Writes down who was taught something in person, and when.
-#: src/components/courses/going/about-it.tsx
-#: src/components/courses/going/going-page.tsx
-#: src/components/home/use-required-items.tsx
-#: src/components/required/law-asks.tsx
-#: src/components/required/requirement.tsx
-msgctxt "UQlCmi"
-msgid "Record a class"
-msgstr "Record a class"
-
 #. A field over a list of people at a company.
 #: src/components/courses/going/everybody-sheet.tsx
 msgctxt "AbuvR-"
@@ -2681,6 +2643,17 @@ msgstr "Nobody has it yet"
 msgctxt "Zkvms8"
 msgid "Still reaching the others. It takes a few minutes."
 msgstr "Still reaching the others. It takes a few minutes."
+
+#. Opens the page where somebody records a training a person taught in a room: the day, the place and who was there.
+#. A button. Writes down who was taught something in person, and when.
+#: src/components/courses/going/going-page.tsx
+#: src/components/courses/going/record-class-item.tsx
+#: src/components/home/use-required-items.tsx
+#: src/components/required/use-record-words.ts
+#: src/components/required/your-part.tsx
+msgctxt "UQlCmi"
+msgid "Record a class"
+msgstr "Record a class"
 
 #. A button. Opens a message to whoever hasn't finished a course. {names} is one name, or two joined by “and”.
 #. A button. Opens a message, already written, to one or two people who still have a training. {names} are their first names, such as “Ivy and Marcus”.
@@ -2766,11 +2739,11 @@ msgctxt "24_L0E"
 msgid "Our team needs"
 msgstr "Our team needs"
 
-#. The empty box's example on a company's Courses page, after “Our team needs”.
+#. The empty box's example on a company's Courses page, after “Our team needs”. It has about 24 letters of room on a phone.
 #: src/components/courses/need/course-field.tsx
-msgctxt "XTurF2"
-msgid "to handle refunds after 30 days…"
-msgstr "to handle refunds after 30 days…"
+msgctxt "UpNFLe"
+msgid "to handle refunds…"
+msgstr "to handle refunds…"
 
 #. A button. Puts back a lesson somebody just took out of a new course.
 #: src/components/courses/need/new-lessons.tsx
@@ -2808,12 +2781,10 @@ msgstr "We couldn’t plan this one."
 
 #. [open-action] Opens a course a company has already, beside its name.
 #. [open-action] Opens what a page names.
-#. [open-action] On a training that's on the company's list already.
 #: src/components/courses/need/what-fits.tsx
 #: src/components/home/use-people-items.tsx
 #: src/components/home/use-required-items.tsx
 #: src/components/people/join-buttons.tsx
-#: src/components/required/law-list.tsx
 msgctxt "JfG49w"
 msgid "Open"
 msgstr "Open"
@@ -2955,12 +2926,6 @@ msgstr "Your own AI"
 msgctxt "f0Sf6g"
 msgid "Add a file"
 msgstr "Add a file"
-
-#. On an empty card among a company's documents, where a file can be dropped.
-#: src/components/courses/shelf/document-shelf.tsx
-msgctxt "jPykfR"
-msgid "Drop a file"
-msgstr "Drop a file"
 
 #: src/components/courses/shelf/document-shelf.tsx
 msgctxt "wuO47o"
@@ -3145,6 +3110,12 @@ msgctxt "kNTspR"
 msgid "About {price} a lesson"
 msgstr "About {price} a lesson"
 
+#. A row and a button. Closes a whole company's account with us. {name} is the company, such as Finch Home.
+#: src/components/data/closing.tsx
+msgctxt "S_mc0e"
+msgid "Close {name}’s account"
+msgstr "Close {name}’s account"
+
 #: src/components/data/closing.tsx
 msgctxt "pXthIo"
 msgid "Close the account"
@@ -3165,10 +3136,11 @@ msgctxt "PmF3nT"
 msgid "You have a contract with us. Write to us, and we’ll end it with you."
 msgstr "You have a contract with us. Write to us, and we’ll end it with you."
 
+#. Asks before a whole company's account with us closes. {name} is the company, such as Finch Home.
 #: src/components/data/closing.tsx
-msgctxt "VdEYk3"
-msgid "Close the account?"
-msgstr "Close the account?"
+msgctxt "-Q2Dfu"
+msgid "Close {name}’s account?"
+msgstr "Close {name}’s account?"
 
 #: src/components/data/closing.tsx
 msgctxt "AbtPB2"
@@ -3203,20 +3175,9 @@ msgid "Open it again"
 msgstr "Open it again"
 
 #: src/components/data/data-rows.tsx
-msgctxt "IWvl-O"
-msgid "Every lesson, word for word"
-msgstr "Every lesson, word for word"
-
-#: src/components/data/data-rows.tsx
 msgctxt "uL_7iJ"
 msgid "People and what they finished"
 msgstr "People and what they finished"
-
-#: src/components/data/data-rows.tsx
-#: src/components/data/proof-files.tsx
-msgctxt "AU9gyx"
-msgid "A spreadsheet"
-msgstr "A spreadsheet"
 
 #: src/components/data/data-rows.tsx
 #: src/components/data/proof-files.tsx
@@ -3252,17 +3213,21 @@ msgctxt "ViL853"
 msgid "Never kept"
 msgstr "Never kept"
 
+#: src/components/data/kept-row.tsx
+msgctxt "U4lRTP"
+msgid "How long we keep it"
+msgstr "How long we keep it"
+
 #. Under a company's proof of training, which downloads as a file that opens in any browser.
 #: src/components/data/proof-files.tsx
 msgctxt "sTsxhJ"
 msgid "A page for each person"
 msgstr "A page for each person"
 
-#. Under a company's proof of training: the two kinds of file it downloads as.
 #: src/components/data/proof-files.tsx
-msgctxt "PTotAi"
-msgid "A page for each person, or a spreadsheet"
-msgstr "A page for each person, or a spreadsheet"
+msgctxt "AU9gyx"
+msgid "A spreadsheet"
+msgstr "A spreadsheet"
 
 #. The answer so far to a question about a group of people, such as “Is anybody under 18?”.
 #. Who at a company may do something.
@@ -3326,7 +3291,11 @@ msgid "It works for 7 days. You say yes to each name before they come in."
 msgstr "It works for 7 days. You say yes to each name before they come in."
 
 #: src/components/give/give-link.tsx
-#: src/components/own-ai/connect-own-ai.tsx
+msgctxt "pJEzFF"
+msgid "{price} for each person, each month"
+msgstr "{price} for each person, each month"
+
+#: src/components/give/give-link.tsx
 msgctxt "4l6vz1"
 msgid "Copy"
 msgstr "Copy"
@@ -3405,11 +3374,11 @@ msgctxt "GbTwqT"
 msgid "{count, plural, one {{names} reads {language} and gets it in {instead} for now} other {{names} read {language} and get it in {instead} for now}}"
 msgstr "{count, plural, one {{names} reads {language} and gets it in {instead} for now} other {{names} read {language} and get it in {instead} for now}}"
 
-#. Under who gets a course: nobody can take it before its first lessons are written, which has just begun.
+#. Under who gets a course that isn't written yet: giving it starts that, and nobody can take it before.
 #: src/components/give/give-notes.tsx
-msgctxt "HW57jB"
-msgid "Its first lessons are being written. People get it once they’re there."
-msgstr "Its first lessons are being written. People get it once they’re there."
+msgctxt "LUpJMP"
+msgid "It isn’t written yet. People get it as soon as it is."
+msgstr "It isn’t written yet. People get it as soon as it is."
 
 #. Before giving a course that's only in {language}, when the company said some of its people read others. {others} is one language or more.
 #: src/components/give/give-notes.tsx
@@ -3522,8 +3491,8 @@ msgctxt "BKKjuW"
 msgid "The day they start"
 msgstr "The day they start"
 
-#. Something with no day to be done by.
-#. Beside somebody a list says took a training, without the day.
+#. [no-day] Something with no day to be done by.
+#. [no-day] Beside somebody a list says took a training, without the day.
 #: src/components/give/give-when.tsx
 #: src/components/required/past-kind.tsx
 msgctxt "065UXh"
@@ -3728,7 +3697,7 @@ msgctxt "hJG5lz"
 msgid "{names} get it the day each of them starts"
 msgstr "{names} get it the day each of them starts"
 
-#. A course was just given whose first lessons are still being written.
+#. A course was just given that's still being written.
 #: src/components/give/use-give-it.ts
 msgctxt "hDWQzc"
 msgid "{count, plural, one {# person gets it once it’s ready} other {# people get it once it’s ready}}"
@@ -4145,13 +4114,11 @@ msgstr "We’ll ask again in a week"
 #. [goal-status] Title after a test at work that wasn't enough to pass. They try again.
 #. [goal-status] Somebody hasn't done it, or hasn't passed it, so far.
 #. [goal-status] Over the names of the people who haven't taken a training yet.
-#. [goal-status] Where somebody is in something they were given: they haven't begun it.
 #: src/components/home/entry-buttons.tsx
 #: src/components/lesson/lesson-end.tsx
 #: src/components/people/answer-stop.tsx
 #: src/components/practice/practice-parts.tsx
 #: src/components/required/training-person.tsx
-#: src/components/results/state-mark.tsx
 msgctxt "notYet"
 msgid "Not yet"
 msgstr "Not yet"
@@ -4204,7 +4171,7 @@ msgstr "A course from a file of yours"
 #. [more-things] Ends a short list of courses, tasks and questions: how many others there are, such as “2 more”.
 #: src/components/home/home-days.tsx
 #: src/components/home/queue.tsx
-#: src/components/settings/what-they-see.tsx
+#: src/components/settings/sees-cards.tsx
 msgctxt "moreThings"
 msgid "{count, number} more"
 msgstr "{count, number} more"
@@ -4251,22 +4218,6 @@ msgstr "Take one if you like"
 msgctxt "BwmLVN"
 msgid "Saved lessons"
 msgstr "Saved lessons"
-
-#. The box over a list of people.
-#: src/components/home/team-grid.tsx
-msgctxt "3mX6wB"
-msgid "Find somebody"
-msgstr "Find somebody"
-
-#. [more-people] Ends a list of names that goes on.
-#. [more-people] Opens the rest of a list of people.
-#: src/components/home/team-grid.tsx
-#: src/components/people/first-people.tsx
-#: src/components/people/use-names.ts
-#: src/components/required/past-left-out.tsx
-msgctxt "morePeople"
-msgid "{count, number} more"
-msgstr "{count, number} more"
 
 #. Under a course or a practice an AI made for a company. {tool} is that AI, such as Claude.
 #: src/components/home/use-course-items.tsx
@@ -4367,20 +4318,20 @@ msgctxt "9g-kHG"
 msgid "{count, plural, one {# question} other {# questions}} to see again"
 msgstr "{count, plural, one {# question} other {# questions}} to see again"
 
-#. People at a company read another language than the policy they have to sign. {name} is the first name of the only one.
+#. On Home, beside the faces of whoever reads it: the policy a company asks its people to sign isn't in their language. {languages} is one language or more, such as “Spanish or Portuguese”.
 #: src/components/home/use-people-items.tsx
-msgctxt "LZOeQg"
-msgid "{count, plural, one {{name} can’t read your policy} other {# people can’t read your policy}}"
-msgstr "{count, plural, one {{name} can’t read your policy} other {# people can’t read your policy}}"
+msgctxt "8lhH9G"
+msgid "Your policy isn’t in {languages}"
+msgstr "Your policy isn’t in {languages}"
 
-#. People at a company read another language than what it wrote for them. {name} is the first name of the only one.
+#. On Home, beside the faces of whoever reads it: what a company wrote for its people isn't in their language. {languages} is one language or more, such as “Spanish or Portuguese”.
 #: src/components/home/use-people-items.tsx
-msgctxt "LP0ZAs"
-msgid "{count, plural, one {{name} can’t read what you wrote} other {# people can’t read what you wrote}}"
-msgstr "{count, plural, one {{name} can’t read what you wrote} other {# people can’t read what you wrote}}"
+msgctxt "faMBk3"
+msgid "What you wrote isn’t in {languages}"
+msgstr "What you wrote isn’t in {languages}"
 
-#. A button. Opens a practice somebody wants to show.
-#. The button beside “Our team needs …”: it shows the course for what was typed, before any account.
+#. [see-work] A button. Opens a practice somebody wants to show.
+#. [see-work] The button beside “Our team needs …”: it shows the course for what was typed, before any account.
 #: src/components/home/use-people-items.tsx
 #: src/components/team-box.tsx
 msgctxt "Tj-WUd"
@@ -4465,13 +4416,13 @@ msgctxt "rfwn5m"
 msgid "You have an answer"
 msgstr "You have an answer"
 
-#. When work starts, in a field with a time.
+#. [clock-time] When work starts, in a field with a time.
 #: src/components/hours/hours.tsx
 msgctxt "9tuudg"
 msgid "Starts at"
 msgstr "Starts at"
 
-#. When work ends, in a field with a time.
+#. [clock-time] When work ends, in a field with a time.
 #: src/components/hours/hours.tsx
 msgctxt "5Vrzee"
 msgid "Ends at"
@@ -4708,23 +4659,12 @@ msgctxt "3aXKC7"
 msgid "Renewed {often}"
 msgstr "Renewed {often}"
 
-#. In a menu that lists a country's states, before one is picked.
+#. A button after a few kinds of work, such as shops: shows the others.
 #: src/components/laws/finder/finder-picks.tsx
-msgctxt "atTRkE"
-msgid "Which state?"
-msgstr "Which state?"
-
-#. In a menu that lists the countries of the European Union, before one is picked.
-#: src/components/laws/finder/finder-picks.tsx
-msgctxt "HpnYsN"
-msgid "Which country?"
-msgstr "Which country?"
-
-#. In a menu that lists England, Scotland, Wales and Northern Ireland, before one is picked.
-#: src/components/laws/finder/finder-picks.tsx
-msgctxt "oLQfpx"
-msgid "Which part?"
-msgstr "Which part?"
+#: src/components/required/law-picks.tsx
+msgctxt "zNMaz3"
+msgid "More kinds"
+msgstr "More kinds"
 
 #. Read aloud: over the places a law can be seen for.
 #: src/components/laws/finder/finder-picks.tsx
@@ -4732,6 +4672,24 @@ msgstr "Which part?"
 msgctxt "ujaB7H"
 msgid "Where"
 msgstr "Where"
+
+#. In a menu that lists a country's states, before one is picked.
+#: src/components/laws/finder/finder-region.tsx
+msgctxt "atTRkE"
+msgid "Which state?"
+msgstr "Which state?"
+
+#. In a menu that lists the countries of the European Union, before one is picked.
+#: src/components/laws/finder/finder-region.tsx
+msgctxt "HpnYsN"
+msgid "Which country?"
+msgstr "Which country?"
+
+#. In a menu that lists England, Scotland, Wales and Northern Ireland, before one is picked.
+#: src/components/laws/finder/finder-region.tsx
+msgctxt "oLQfpx"
+msgid "Which part?"
+msgstr "Which part?"
 
 #. Under a training in a list of laws, when some of a country's states order it and we don't know all that do.
 #: src/components/laws/finder/found-laws.tsx
@@ -4742,7 +4700,6 @@ msgstr "Some states ask"
 #. Over the questions about one law on training.
 #: src/components/laws/finder/found-laws.tsx
 #: src/components/laws/law-by-place.tsx
-#: src/components/required/law-lines.tsx
 msgctxt "WRv9-u"
 msgid "What the law asks"
 msgstr "What the law asks"
@@ -4775,6 +4732,13 @@ msgctxt "2S41Jm"
 msgid "Your company does these itself"
 msgstr "Your company does these itself"
 
+#. Row that opens the official pages, on government sites, that a law's card is from.
+#: src/components/laws/law-by-place.tsx
+#: src/components/required/all-it-asks.tsx
+msgctxt "6QF4Vb"
+msgid "{count, plural, one {# official page} other {# official pages}}"
+msgstr "{count, plural, one {# official page} other {# official pages}}"
+
 #. Beside what a law asks of companies. {date} is a day, such as December 23, 2026.
 #: src/components/laws/law-by-place.tsx
 msgctxt "b_tkCW"
@@ -4795,7 +4759,6 @@ msgstr "Somewhere else"
 
 #. Over the questions about a training that official guides speak of and no law orders for everybody.
 #: src/components/laws/law-by-place.tsx
-#: src/components/required/law-lines.tsx
 msgctxt "fPqEar"
 msgid "What the guides say"
 msgstr "What the guides say"
@@ -4826,7 +4789,6 @@ msgstr "Read in {month}. Your region or trade may ask for more."
 
 #. Read aloud before whom a law asks a training of.
 #: src/components/laws/law-facts.ts
-#: src/components/required/law-reading.tsx
 msgctxt "42fEBh"
 msgid "Who takes it"
 msgstr "Who takes it"
@@ -4838,17 +4800,17 @@ msgctxt "xxccpz"
 msgid "What to keep"
 msgstr "What to keep"
 
-#. Over the companies and people a law on training doesn't ask anything of.
-#: src/components/laws/law-leaves-out.tsx
-msgctxt "xwWW0i"
-msgid "Not for"
-msgstr "Not for"
+#. Over the lessons of a course on a law, on its public page, each a picture that opens the lesson. <em> marks the part on its own line.
+#: src/components/laws/law-lesson-shelf.tsx
+msgctxt "C-tSGH"
+msgid "{count, plural, one {# lesson.} other {# lessons.}} <em>Try the first one.</em>"
+msgstr "{count, plural, one {# lesson.} other {# lessons.}} <em>Try the first one.</em>"
 
-#. Over a list of the companies a law obliges, on a page about a training most companies aren't obliged to give.
-#: src/components/laws/law-leaves-out.tsx
-msgctxt "DoIHfT"
-msgid "A law does order it for some"
-msgstr "A law does order it for some"
+#. Over the names of a law's lessons, on its public page, before they open there. <em> marks the part on its own line.
+#: src/components/laws/law-lesson-shelf.tsx
+msgctxt "5cjyA8"
+msgid "{count, plural, one {# lesson,} other {# lessons,}} <em>a few minutes each.</em>"
+msgstr "{count, plural, one {# lesson,} other {# lessons,}} <em>a few minutes each.</em>"
 
 #. Answers “What does it have to cover?”, over the list, for a training Zoonk has no course on.
 #: src/components/laws/law-questions.tsx
@@ -4856,23 +4818,17 @@ msgctxt "A2Gqr_"
 msgid "We don’t have a course on it yet. When your people take it somewhere else, record who and when, and we keep the dates."
 msgstr "We don’t have a course on it yet. When your people take it somewhere else, record who and when, and we keep the dates."
 
-#. Answers “What does it have to cover?”, over the list.
-#: src/components/laws/law-questions.tsx
-msgctxt "xtPKs5"
-msgid "A person has to teach these, so we have no course for it. Record who taught it and when, and we keep the dates."
-msgstr "A person has to teach these, so we have no course for it. Record who taught it and when, and we keep the dates."
-
-#. Answers “What does it have to cover?”, over the list, for a training whose course we haven't finished writing.
-#: src/components/laws/law-questions.tsx
-msgctxt "WBm5k_"
-msgid "Our course on it isn’t ready yet. Give it another way for now, record who took it and when, and we keep the dates."
-msgstr "Our course on it isn’t ready yet. Give it another way for now, record who took it and when, and we keep the dates."
-
 #. Answers “What does it have to cover?”, over the list, for a training whose law sets more hours than a course of ours has.
 #: src/components/laws/law-questions.tsx
 msgctxt "yjL6xR"
 msgid "We don’t have a course that long. Give it another way, record who took it and when, and we keep the dates."
 msgstr "We don’t have a course that long. Give it another way, record who took it and when, and we keep the dates."
+
+#. Answers “What does it have to cover?”, over the list.
+#: src/components/laws/law-questions.tsx
+msgctxt "xtPKs5"
+msgid "A person has to teach these, so we have no course for it. Record who taught it and when, and we keep the dates."
+msgstr "A person has to teach these, so we have no course for it. Record who taught it and when, and we keep the dates."
 
 #. A company asking what a training it owes has to teach.
 #: src/components/laws/law-questions.tsx
@@ -4898,18 +4854,6 @@ msgctxt "YnCE7D"
 msgid "Does this course cover what the guides say?"
 msgstr "Does this course cover what the guides say?"
 
-#. Answers “What are the lessons?”, over their names. {count} is a number.
-#: src/components/laws/law-questions.tsx
-msgctxt "Av1-ZZ"
-msgid "{count, plural, one {# lesson} other {# lessons}} of a few minutes each, and questions on all of it at the end."
-msgstr "{count, plural, one {# lesson} other {# lessons}} of a few minutes each, and questions on all of it at the end."
-
-#. A company asking what's in our course.
-#: src/components/laws/law-questions.tsx
-msgctxt "1WuAYN"
-msgid "What are the lessons?"
-msgstr "What are the lessons?"
-
 #. Under the hours a law sets. {places} are those that ask for more than our course has, such as “Connecticut” or “People work in Chicago”.
 #: src/components/laws/law-questions.tsx
 msgctxt "3-eo5w"
@@ -4922,17 +4866,24 @@ msgctxt "d9S4VW"
 msgid "Our course is about {minutes, number} minutes."
 msgstr "Our course is about {minutes, number} minutes."
 
+#. Under what a law asks. {list} are parts of it we haven't read, such as “how long it takes and what happens without it”.
+#: src/components/laws/law-questions.tsx
+msgctxt "qk_IQ9"
+msgid "We haven’t read yet: {list}."
+msgstr "We haven’t read yet: {list}."
+
+#. Opens the exact words of a law's articles that what we say of it stands on.
+#: src/components/laws/law-questions.tsx
+#: src/components/required/all-it-asks.tsx
+msgctxt "fZ5AX8"
+msgid "In the law’s own words"
+msgstr "In the law’s own words"
+
 #. A company asking whether a law on training was changed or will be, over what changes and when.
 #: src/components/laws/law-questions.tsx
 msgctxt "4x7waL"
 msgid "What’s changing?"
 msgstr "What’s changing?"
-
-#. Over whom a law on training is for, and whom it leaves out.
-#: src/components/laws/law-questions.tsx
-msgctxt "1HeI4J"
-msgid "Whom is it for?"
-msgstr "Whom is it for?"
 
 #. A company asking which of its people take a training.
 #: src/components/laws/law-questions.tsx
@@ -4951,19 +4902,6 @@ msgstr "By when, how often and what do I keep?"
 msgctxt "czvgug"
 msgid "Can it be online?"
 msgstr "Can it be online?"
-
-#. Opens the exact words of a law's articles that what we say of it stands on.
-#: src/components/laws/law-quotes.tsx
-msgctxt "fZ5AX8"
-msgid "In the law’s own words"
-msgstr "In the law’s own words"
-
-#. Under what a law asks. {list} are parts of it we haven't read, such as “how long it takes and what happens without it”.
-#: src/components/laws/law-rule-list.tsx
-#: src/components/required/law-reading.tsx
-msgctxt "qk_IQ9"
-msgid "We haven’t read yet: {list}."
-msgstr "We haven’t read yet: {list}."
 
 #. Over what a company needs before it gives a training a law asks for.
 #: src/components/laws/law-rules.tsx
@@ -5634,6 +5572,19 @@ msgctxt "laws.tySNlV"
 msgid "Violence at work, California"
 msgstr "Violence at work, California"
 
+#. Over the companies and people a law on training doesn't ask anything of.
+#: src/components/laws/law-whom-more.tsx
+#: src/components/required/all-it-asks.tsx
+msgctxt "xwWW0i"
+msgid "Not for"
+msgstr "Not for"
+
+#. Over a list of the companies a law obliges, on a page about a training most companies aren't obliged to give.
+#: src/components/laws/law-whom-more.tsx
+msgctxt "DoIHfT"
+msgid "A law does order it for some"
+msgstr "A law does order it for some"
+
 #: src/components/laws/law-words.ts
 msgctxt "zJ-Qdi"
 msgid "Brazil"
@@ -5910,11 +5861,30 @@ msgctxt "NZ2-gI"
 msgid "Which teams"
 msgstr "Which teams"
 
+#. A button. Lets people at a company learn any subject they pick.
+#: src/components/library/who-form.tsx
+msgctxt "fRFLRe"
+msgid "Let them"
+msgstr "Let them"
+
 #. Who at a company may do something.
 #: src/components/library/who-words.ts
 msgctxt "3GMGGZ"
 msgid "Some teams"
 msgstr "Some teams"
+
+#. Under what a company still has to do for a training: opens the things that are done.
+#: src/components/look/done-stops.tsx
+#: src/components/people/their-covers.tsx
+msgctxt "UoHkIh"
+msgid "{count, number} done"
+msgstr "{count, number} done"
+
+#. Read aloud: a button after the first faces of a row of people. Shows the others.
+#: src/components/look/face-line.tsx
+msgctxt "wBMXD7"
+msgid "Show {count, plural, one {# more person} other {# more people}}"
+msgstr "Show {count, plural, one {# more person} other {# more people}}"
 
 #: src/components/look/face-picker.tsx
 msgctxt "ojy0Aw"
@@ -5935,14 +5905,12 @@ msgstr "Drawn face {number, number}"
 #. [completion-status] Somebody did this.
 #. [completion-status] A button: something on a list is done.
 #. [completion-status] Over the days people finished a training.
-#. [completion-status] Where somebody is in something they were given: they finished it.
 #: src/components/look/month-road.tsx
 #: src/components/people/answer-stop.tsx
 #: src/components/people/their-covers.tsx
 #: src/components/practice/practice-parts.tsx
 #: src/components/required/duties.tsx
 #: src/components/required/records-table.tsx
-#: src/components/results/state-mark.tsx
 #: src/lib/proof-pages.ts
 msgctxt "studyItemDone"
 msgid "Done"
@@ -6005,17 +5973,17 @@ msgctxt "teamMonth.1BqUpR"
 msgid "Alone"
 msgstr "Alone"
 
-#. On an example bill: the month's new lessons, times about what one costs. {price} is a price, such as $0.60.
+#. On an example bill, beside about what they cost: the month's new lessons.
 #: src/components/month-card.tsx
-msgctxt "teamMonth.hnfcUr"
-msgid "{count, plural, one {# new lesson} other {# new lessons}} × {price}"
-msgstr "{count, plural, one {# new lesson} other {# new lessons}} × {price}"
+msgctxt "teamMonth.RO3SOh"
+msgid "{count, plural, one {# new lesson} other {# new lessons}}"
+msgstr "{count, plural, one {# new lesson} other {# new lessons}}"
 
-#. On an example bill, beside a switch that turns them off: phone calls people practice with an AI, times about what one costs. Keep it short, since it shares its line. {price} is a price, such as $0.45.
+#. On an example bill, beside a switch that turns them off: phone calls people practice with an AI. Keep it short, since it shares its line.
 #: src/components/month-card.tsx
-msgctxt "teamMonth.P0bE_g"
-msgid "{count, plural, one {# call} other {# calls}} × {price}"
-msgstr "{count, plural, one {# call} other {# calls}} × {price}"
+msgctxt "teamMonth.zMoQXV"
+msgid "{count, plural, one {# call} other {# calls}}"
+msgstr "{count, plural, one {# call} other {# calls}}"
 
 #. Names the switch that turns practice calls on or off in an example bill, for screen readers.
 #: src/components/month-card.tsx
@@ -6023,11 +5991,11 @@ msgctxt "teamMonth.B5IWXh"
 msgid "Practice calls"
 msgstr "Practice calls"
 
-#. On an example bill: chats people practice with an AI, times about what one costs. {price} is a price, such as $0.03.
+#. On an example bill: chats people practice with an AI.
 #: src/components/month-card.tsx
-msgctxt "teamMonth.NbT2il"
-msgid "{count, plural, one {# chat} other {# chats}} × {price}"
-msgstr "{count, plural, one {# chat} other {# chats}} × {price}"
+msgctxt "teamMonth.bthu7R"
+msgid "{count, plural, one {# chat} other {# chats}}"
+msgstr "{count, plural, one {# chat} other {# chats}}"
 
 #. On an example bill, beside the month's total, an estimate in large type: “A month, about $58”.
 #: src/components/month-card.tsx
@@ -6035,8 +6003,8 @@ msgctxt "teamMonth.F1Urqf"
 msgid "A month, about"
 msgstr "A month, about"
 
-#. Label of the answer to a colleague. {name} is who gets it.
-#. A button. Starts a chat with an invented person, such as Diane.
+#. [reply-to] Label of the answer to a colleague. {name} is who gets it.
+#. [reply-to] A button. Starts a chat with an invented person, such as Diane.
 #: src/components/notes/answer-box.tsx
 #: src/components/practice/given-cover.tsx
 #: src/components/try/tried-practice.tsx
@@ -6077,21 +6045,20 @@ msgid "Somebody answered it already."
 msgstr "Somebody answered it already."
 
 #: src/components/own-ai/connect-own-ai.tsx
+msgctxt "q5ea5K"
+msgid "We couldn’t copy the link."
+msgstr "We couldn’t copy the link."
+
+#. Said as somebody copies the address that connects an AI, such as ChatGPT, to their company: what to do with it there.
+#: src/components/own-ai/connect-own-ai.tsx
+msgctxt "_JpQ2B"
+msgid "Add a connector with it in your AI"
+msgstr "Add a connector with it in your AI"
+
+#: src/components/own-ai/connect-own-ai.tsx
 msgctxt "Jzg3Gt"
 msgid "ChatGPT, Grok, Muse and others"
 msgstr "ChatGPT, Grok, Muse and others"
-
-#. How to connect an AI: its settings for connections ask for an address, which the button beside this copies.
-#: src/components/own-ai/connect-own-ai.tsx
-msgctxt "8bSLt6"
-msgid "Add a connector with this address"
-msgstr "Add a connector with this address"
-
-#. A button. Copies the address somebody adds to an AI, such as ChatGPT, to connect it to their company.
-#: src/components/own-ai/connect-own-ai.tsx
-msgctxt "qvd8RY"
-msgid "Copy the address"
-msgstr "Copy the address"
 
 #: src/components/own-ai/connect-own-ai.tsx
 #: src/components/people/person-menu.tsx
@@ -6101,10 +6068,11 @@ msgctxt "p556q3"
 msgid "Copied"
 msgstr "Copied"
 
-#: src/components/own-ai/own-ai-settings.tsx
-msgctxt "vaUklq"
-msgid "One of you approves each one."
-msgstr "One of you approves each one."
+#. A button. Copies the address somebody adds to an AI, such as ChatGPT, to connect it to their company.
+#: src/components/own-ai/connect-own-ai.tsx
+msgctxt "qvd8RY"
+msgid "Copy the address"
+msgstr "Copy the address"
 
 #. A switch: a company's own AI, such as Claude, may suggest courses and who gets them.
 #: src/components/own-ai/own-ai-settings.tsx
@@ -6117,16 +6085,22 @@ msgctxt "1tXosh"
 msgid "This takes a passkey. Add one to your Zoonk account first."
 msgstr "This takes a passkey. Add one to your Zoonk account first."
 
-#: src/components/own-ai/own-ai-settings.tsx
-msgctxt "HrqBB7"
-msgid "The names reach whoever makes that AI."
-msgstr "The names reach whoever makes that AI."
-
 #. A switch: a company's own AI, such as Claude, is told who somebody is.
 #: src/components/own-ai/own-ai-settings.tsx
 msgctxt "DmptWi"
 msgid "It can see people’s names"
 msgstr "It can see people’s names"
+
+#. A button. Lets a company's own AI see its people's names.
+#: src/components/own-ai/own-ai-settings.tsx
+msgctxt "6kzD2f"
+msgid "Show the names"
+msgstr "Show the names"
+
+#: src/components/own-ai/own-ai-settings.tsx
+msgctxt "HrqBB7"
+msgid "The names reach whoever makes that AI."
+msgstr "The names reach whoever makes that AI."
 
 #. The page about courses on any subject, in search results.
 #: src/components/pages/courses-page.tsx
@@ -6288,29 +6262,17 @@ msgctxt "dCTkP_"
 msgid "What the law asks, in plain words. A person has to teach it, and Zoonk keeps who took it and when to do it again."
 msgstr "What the law asks, in plain words. A person has to teach it, and Zoonk keeps who took it and when to do it again."
 
-#. Under the name of a law on training, while our course on it isn't written.
-#: src/components/pages/law-page.tsx
-msgctxt "S20y1l"
-msgid "What the law asks, in plain words, with a link to the official text."
-msgstr "What the law asks, in plain words, with a link to the official text."
-
-#. Under the name of a training that official guides speak of and no law orders for every company, while our course on it isn't written.
-#: src/components/pages/law-page.tsx
-msgctxt "hsPHUl"
-msgid "No law orders it for every company. Zoonk says what the official texts do, in plain words."
-msgstr "No law orders it for every company. Zoonk says what the official texts do, in plain words."
-
 #. Under the name of a law on training.
 #: src/components/pages/law-page.tsx
-msgctxt "8EP1zE"
-msgid "What the law asks, in plain words, and a Zoonk course ready to give to your team."
-msgstr "What the law asks, in plain words, and a Zoonk course ready to give to your team."
+msgctxt "E941vX"
+msgid "What the law asks, in plain words, and a Zoonk course for your team."
+msgstr "What the law asks, in plain words, and a Zoonk course for your team."
 
 #. Under the name of a training that official guides speak of and no law orders for every company.
 #: src/components/pages/law-page.tsx
-msgctxt "ZLVHm8"
-msgid "No law orders it for every company. Here’s what the official texts say, in plain words, and a Zoonk course ready to give to your team."
-msgstr "No law orders it for every company. Here’s what the official texts say, in plain words, and a Zoonk course ready to give to your team."
+msgctxt "-mxUlj"
+msgid "No law orders it for every company. What the official texts say, and a Zoonk course for your team."
+msgstr "No law orders it for every company. What the official texts say, and a Zoonk course for your team."
 
 #. Over a page about a training some places order by law, when we don't know which ones do: “Serving alcohol: does the law ask?”. <em> marks the part on its own line.
 #: src/components/pages/law-page.tsx
@@ -6349,9 +6311,7 @@ msgid "See the course"
 msgstr "See the course"
 
 #. Opens a law's official text, on the government's site.
-#. Opens everything a law says of a training, or its official text.
 #: src/components/pages/law-page.tsx
-#: src/components/required/law-facts.tsx
 #: src/components/required/law-four.tsx
 msgctxt "vAHKRs"
 msgid "Read the law"
@@ -6359,7 +6319,6 @@ msgstr "Read the law"
 
 #. Opens an official text that isn't a law, on its author's site.
 #: src/components/pages/law-page.tsx
-#: src/components/required/law-facts.tsx
 #: src/components/required/law-four.tsx
 msgctxt "eKq9bq"
 msgid "Read the official text"
@@ -6413,11 +6372,11 @@ msgctxt "Hxh-pN"
 msgid "Who counts as a person?"
 msgstr "Who counts as a person?"
 
-#. Answers “What else do we pay for?” Everything AI does that costs something. Each value in braces is a price, such as $0.60.
+#. Answers “What else do we pay for?” Everything AI does that costs something. Each value in braces is a price, such as $0.60. What’s above is the list of prices on the same page.
 #: src/components/pages/pricing-page.tsx
-msgctxt "_XANO2"
-msgid "What our AI does for you, and nothing else. A new lesson is about {lesson}, and so is writing one again. In another language it’s about {translation}. Reading your documents for a course is usually under {reading}, and a new picture or recording is about {picture}. A 4-minute practice call is about {call}. A practice chat is about {chat}, and so is writing a new conversation. A question inside a lesson, or reading a certificate’s photo, is less than {help}."
-msgstr "What our AI does for you, and nothing else. A new lesson is about {lesson}, and so is writing one again. In another language it’s about {translation}. Reading your documents for a course is usually under {reading}, and a new picture or recording is about {picture}. A 4-minute practice call is about {call}. A practice chat is about {chat}, and so is writing a new conversation. A question inside a lesson, or reading a certificate’s photo, is less than {help}."
+msgctxt "YnPA3D"
+msgid "What our AI does for you, and nothing else. Besides what’s above: a lesson in another language is about {translation}, a new picture or recording about {picture}, and reading your documents for a course usually under {reading}. Writing a lesson again costs what a new one does, a new conversation what a chat does, and reading a certificate’s photo what a question does."
+msgstr "What our AI does for you, and nothing else. Besides what’s above: a lesson in another language is about {translation}, a new picture or recording about {picture}, and reading your documents for a course usually under {reading}. Writing a lesson again costs what a new one does, a new conversation what a chat does, and reading a certificate’s photo what a question does."
 
 #. A company asking what's on its bill besides the price of each person: all of it is work AI does.
 #: src/components/pages/pricing-page.tsx
@@ -6590,14 +6549,14 @@ msgid "What they ask the app"
 msgstr "What they ask the app"
 
 #: src/components/pages/privacy-page.tsx
-msgctxt "pMNpat"
-msgid "The company sees"
-msgstr "The company sees"
-
-#: src/components/pages/privacy-page.tsx
 msgctxt "V1O19_"
 msgid "Only the person sees"
 msgstr "Only the person sees"
+
+#: src/components/pages/privacy-page.tsx
+msgctxt "pMNpat"
+msgid "The company sees"
+msgstr "The company sees"
 
 #. Answers “Can we use this to decide a promotion?”
 #: src/components/pages/privacy-page.tsx
@@ -6830,7 +6789,7 @@ msgstr "One person, from a day"
 #: src/components/path/give-month.tsx
 #: src/components/path/row-sheet.tsx
 #: src/components/practice/join-screens.tsx
-#: src/components/required/obstacle.tsx
+#: src/components/required/use-add-words.ts
 msgctxt "niZQqG"
 msgid "Pick somebody"
 msgstr "Pick somebody"
@@ -7274,7 +7233,9 @@ msgid "Away"
 msgstr "Away"
 
 #. Opens where somebody pastes their list of people, or picks its file.
+#. Opens where somebody pastes a list, or picks its file. A file can be dropped on it too.
 #: src/components/people/bring-people.tsx
+#: src/components/required/bring-past.tsx
 msgctxt "6SLIcl"
 msgid "Paste a list, or drop a file"
 msgstr "Paste a list, or drop a file"
@@ -7383,6 +7344,15 @@ msgstr "{count, number} new"
 msgctxt "oneInvited"
 msgid "Invited"
 msgstr "Invited"
+
+#. [more-people] Opens the rest of a list of people.
+#. [more-people] Ends a list of names that goes on.
+#: src/components/people/first-people.tsx
+#: src/components/people/use-names.ts
+#: src/components/required/past-left-out.tsx
+msgctxt "morePeople"
+msgid "{count, number} more"
+msgstr "{count, number} more"
 
 #. A row on a sheet about a course a team was given: opens the course's page.
 #: src/components/people/given-sheet.tsx
@@ -7754,9 +7724,7 @@ msgid "That’s over 6,000 lines or 400 columns. Leave only the list in it, or s
 msgstr "That’s over 6,000 lines or 400 columns. Leave only the list in it, or split it into smaller files."
 
 #. Title of a sheet to paste a company's list of people into.
-#. Over a field to paste a list into.
 #: src/components/people/list-sheet.tsx
-#: src/components/required/bring-past.tsx
 msgctxt "pO27k9"
 msgid "Paste your list"
 msgstr "Paste your list"
@@ -8160,13 +8128,6 @@ msgstr "From before Zoonk"
 msgctxt "oJ36Ce"
 msgid "What {name} picked for you"
 msgstr "What {name} picked for you"
-
-#. Under what a company still has to do for a training: opens the things that are done.
-#: src/components/people/their-covers.tsx
-#: src/components/required/your-part.tsx
-msgctxt "UoHkIh"
-msgid "{count, number} done"
-msgstr "{count, number} done"
 
 #. A new person's first weeks at work.
 #: src/components/people/their-road.tsx
@@ -8707,46 +8668,6 @@ msgctxt "cz4Vhv"
 msgid "Only you see it"
 msgstr "Only you see it"
 
-#. What to fix in a conversation to practice, after a test of it: the other person never leaves, however badly they're treated.
-#: src/components/practice/person-check.tsx
-msgctxt "Kgqzwn"
-msgid "They stay even when nobody tries. Say what makes it worse."
-msgstr "They stay even when nobody tries. Say what makes it worse."
-
-#. What to fix in a conversation to practice, after a test of it: the other person said the least they accept.
-#: src/components/practice/person-check.tsx
-msgctxt "nzUuKr"
-msgid "They gave their limit away. Take the number out of what they want."
-msgstr "They gave their limit away. Take the number out of what they want."
-
-#. What to fix in a conversation to practice, after a test of it: it's too easy.
-#: src/components/practice/person-check.tsx
-msgctxt "EtDy23"
-msgid "Somebody rude or careless still wins. Make the limit stricter."
-msgstr "Somebody rude or careless still wins. Make the limit stricter."
-
-#. What to fix in a conversation to practice, after a test of it: it's too hard.
-#: src/components/practice/person-check.tsx
-msgctxt "cRkPco"
-msgid "Somebody good can’t win. Check that what your people can offer fits the limit."
-msgstr "Somebody good can’t win. Check that what your people can offer fits the limit."
-
-#: src/components/practice/person-check.tsx
-msgctxt "1dRO7x"
-msgid "They practice the page from before until this one is ready."
-msgstr "They practice the page from before until this one is ready."
-
-#. Over what's wrong with a conversation people would practice, found by playing it before anybody gets it.
-#: src/components/practice/person-check.tsx
-msgctxt "RX0058"
-msgid "It isn’t fair yet"
-msgstr "It isn’t fair yet"
-
-#: src/components/practice/person-check.tsx
-msgctxt "P_b3LW"
-msgid "People don’t have your changes yet"
-msgstr "People don’t have your changes yet"
-
 #. A button. Undoes what somebody changed on a page, back to the one people have.
 #: src/components/practice/person-check.tsx
 msgctxt "cHM4Ym"
@@ -8754,10 +8675,14 @@ msgid "Undo the changes"
 msgstr "Undo the changes"
 
 #: src/components/practice/person-check.tsx
-#: src/components/practice/person-menu.tsx
-msgctxt "wEQDC6"
-msgid "Edit"
-msgstr "Edit"
+msgctxt "1dRO7x"
+msgid "They practice the page from before until this one is ready."
+msgstr "They practice the page from before until this one is ready."
+
+#: src/components/practice/person-check.tsx
+msgctxt "P_b3LW"
+msgid "People don’t have your changes yet"
+msgstr "People don’t have your changes yet"
 
 #. A button. Starts a call or a chat with an invented person, such as Diane.
 #: src/components/practice/person-check.tsx
@@ -8770,18 +8695,6 @@ msgstr "Talk to {name}"
 msgctxt "BkCWfq"
 msgid "Playing it first, to see that it’s fair…"
 msgstr "Playing it first, to see that it’s fair…"
-
-#. On the page of a conversation people practice: what they can truly offer or say in it.
-#: src/components/practice/person-facts.tsx
-msgctxt "2Ntawp"
-msgid "What they may offer"
-msgstr "What they may offer"
-
-#. On the page of a conversation people practice: what the invented person keeps to themselves, which is another reason each time. {name} is them, such as Diane.
-#: src/components/practice/person-facts.tsx
-msgctxt "JKztWR"
-msgid "What {name} doesn’t say"
-msgstr "What {name} doesn’t say"
 
 #. In the menu of a made-up person people practice with: whoever writes them tries a chat. {name} is them, such as Diane.
 #: src/components/practice/person-menu.tsx
@@ -8807,6 +8720,36 @@ msgstr "Anybody can practice it"
 msgctxt "WA3vqS"
 msgid "Only by chat"
 msgstr "Only by chat"
+
+#. Under a line somebody changed on the page of a conversation people practice. {words} is the line as people still have it.
+#: src/components/practice/person-script.tsx
+msgctxt "yolkVo"
+msgid "People still have: {words}"
+msgstr "People still have: {words}"
+
+#. What to fix in a conversation to practice, after a test of it: the other person never leaves, however badly they're treated. It stands on the card with what makes them angrier. {name} is them, such as Diane.
+#: src/components/practice/person-script.tsx
+msgctxt "gW_qJC"
+msgid "{name} stays even when nobody tries to help. Add what would make {name} leave."
+msgstr "{name} stays even when nobody tries to help. Add what would make {name} leave."
+
+#. What to fix in a conversation to practice, after a test of it: the other person said the least they accept. It stands on the card with what they want. {name} is them, such as Diane.
+#: src/components/practice/person-script.tsx
+msgctxt "hb6kDC"
+msgid "{name} says right away the least that would do. Take that out of here."
+msgstr "{name} says right away the least that would do. Take that out of here."
+
+#. What to fix in a conversation to practice, after a test of it: it's too easy. It stands on the cards with what they keep to themselves and the least they accept. {name} is them, such as Diane.
+#: src/components/practice/person-script.tsx
+msgctxt "gB1yAP"
+msgid "Being rude to {name} still works. Make {name} ask for more here."
+msgstr "Being rude to {name} still works. Make {name} ask for more here."
+
+#. What to fix in a conversation to practice, after a test of it: it's too hard. It stands on the card with what people can offer. {name} is the other person, such as Diane.
+#: src/components/practice/person-script.tsx
+msgctxt "U8SSSD"
+msgid "Even a good answer doesn’t work on {name}. Add something {name} would accept."
+msgstr "Even a good answer doesn’t work on {name}. Add something {name} would accept."
 
 #. How a practice ended: the other person agreed. {name} is the invented person somebody practices with, such as Diane.
 #: src/components/practice/pick-screen.tsx
@@ -8959,7 +8902,7 @@ msgstr "We didn’t keep what you said, and nobody is told"
 
 #. Title over three things whoever practices should do.
 #: src/components/practice/practice-parts.tsx
-#: src/components/practice/situation-editor.tsx
+#: src/components/practice/use-script.ts
 msgctxt "Qe_tm3"
 msgid "What good looks like"
 msgstr "What good looks like"
@@ -9023,6 +8966,12 @@ msgctxt "0SXGLs"
 msgid "{name} looks glad"
 msgstr "{name} looks glad"
 
+#. A button under an invented person people practice with. Opens everything written about them, such as what they want and what they don't say, where it's changed too.
+#: src/components/practice/read-script.tsx
+msgctxt "s7bi4c"
+msgid "Read the script"
+msgstr "Read the script"
+
 #. Starts the sentence somebody finishes with the conversation their team should practice.
 #: src/components/practice/ready-field.tsx
 msgctxt "m2TWn-"
@@ -9034,6 +8983,12 @@ msgstr "Our team should be ready for"
 msgctxt "DtC5kD"
 msgid "a refund after 45 days…"
 msgstr "a refund after 45 days…"
+
+#. Under “What good looks like”: how to write its three lines. “They” is whoever practices.
+#: src/components/practice/script-sheet.tsx
+msgctxt "C0iQ45"
+msgid "Three things you could hear them do, one on each line"
+msgstr "Three things you could hear them do, one on each line"
 
 #. A button. Sends what somebody wrote about a practice to the colleague who showed it. {name} is them.
 #: src/components/practice/show-screen.tsx
@@ -9057,17 +9012,17 @@ msgctxt "6B1G8C"
 msgid "Only {name} reads it, for 30 days. You can take it back."
 msgstr "Only {name} reads it, for 30 days. You can take it back."
 
-#. A practice a colleague showed the reader. {name} is the colleague.
+#. At the end of a row with the name of a practice: a colleague showed it to the reader. {name} is the colleague.
 #: src/components/practice/shown-rows.tsx
-msgctxt "9JkLzP"
-msgid "{name} showed you one"
-msgstr "{name} showed you one"
+msgctxt "uPBXlo"
+msgid "{name} showed you"
+msgstr "{name} showed you"
 
-#. Title over the reader's own practices that a colleague can read now. {name} is that colleague.
+#. At the end of a row with the name of a practice: the reader showed it to a colleague, who can read it now. {name} is that colleague.
 #: src/components/practice/shown-rows.tsx
-msgctxt "jHtPtM"
-msgid "{name} can read"
-msgstr "{name} can read"
+msgctxt "Xx0Loj"
+msgid "{name} can read it"
+msgstr "{name} can read it"
 
 #: src/components/practice/shown-until.tsx
 msgctxt "a6TFbS"
@@ -9091,48 +9046,6 @@ msgstr "Yourself"
 msgctxt "W-J5xm"
 msgid "I have a code"
 msgstr "I have a code"
-
-#. Label over the opening line of the person somebody practices with.
-#: src/components/practice/situation-editor.tsx
-msgctxt "tp3oHL"
-msgid "The first thing they say"
-msgstr "The first thing they say"
-
-#. Label over a secret of the person somebody practices with.
-#: src/components/practice/situation-editor.tsx
-msgctxt "PVnBMI"
-msgid "They won’t say it unless somebody asks"
-msgstr "They won’t say it unless somebody asks"
-
-#. Label over the least the person somebody practices with accepts, such as a day or an amount.
-#: src/components/practice/situation-editor.tsx
-msgctxt "t5D4qz"
-msgid "The least they’ll accept"
-msgstr "The least they’ll accept"
-
-#. Under “What good looks like”: how to write its three lines. “They” is whoever practices.
-#: src/components/practice/situation-editor.tsx
-msgctxt "C0iQ45"
-msgid "Three things you could hear them do, one on each line"
-msgstr "Three things you could hear them do, one on each line"
-
-#. Title over the secrets of the person somebody practices with. Each practice uses another one.
-#: src/components/practice/situation-editor.tsx
-msgctxt "AOngih"
-msgid "A different secret each time"
-msgstr "A different secret each time"
-
-#. Under a line somebody changed on the page of a conversation people practice. {words} is the line as people still have it.
-#: src/components/practice/situation-fields.tsx
-msgctxt "yolkVo"
-msgid "People still have: {words}"
-msgstr "People still have: {words}"
-
-#. Names a button that changes one part of a conversation to practice. {what} is the part, such as “What they want”.
-#: src/components/practice/situation-fields.tsx
-msgctxt "V8xmT-"
-msgid "Change: {what}"
-msgstr "Change: {what}"
 
 #. In the menu of somebody to practice with, for whoever leads people: opens who tried it and giving it.
 #: src/components/practice/start-screen.tsx
@@ -9178,6 +9091,42 @@ msgstr "That’s all the talking for today. You can still practice by chat."
 msgctxt "3NaeV0"
 msgid "No more chats today. More tomorrow."
 msgstr "No more chats today. More tomorrow."
+
+#. On the page of a conversation people practice: what the invented person keeps to themselves, which is another reason each time. {name} is them, such as Diane.
+#: src/components/practice/use-script.ts
+msgctxt "JKztWR"
+msgid "What {name} doesn’t say"
+msgstr "What {name} doesn’t say"
+
+#. On the page of a conversation people practice: what they can truly offer or say in it.
+#: src/components/practice/use-script.ts
+msgctxt "2Ntawp"
+msgid "What they may offer"
+msgstr "What they may offer"
+
+#. On the page of a conversation people practice: what the invented person wants. {name} is them, such as Diane.
+#: src/components/practice/use-script.ts
+msgctxt "90urqg"
+msgid "What {name} wants"
+msgstr "What {name} wants"
+
+#. Label over the opening line of the person somebody practices with.
+#: src/components/practice/use-script.ts
+msgctxt "tp3oHL"
+msgid "The first thing they say"
+msgstr "The first thing they say"
+
+#. Label over a secret of the person somebody practices with.
+#: src/components/practice/use-script.ts
+msgctxt "PVnBMI"
+msgid "They won’t say it unless somebody asks"
+msgstr "They won’t say it unless somebody asks"
+
+#. Label over the least the person somebody practices with accepts, such as a day or an amount.
+#: src/components/practice/use-script.ts
+msgctxt "t5D4qz"
+msgid "The least they’ll accept"
+msgstr "The least they’ll accept"
 
 #: src/components/practice/use-stop-text.ts
 msgctxt "KsNV31"
@@ -9297,23 +9246,11 @@ msgctxt "G2_Ms7"
 msgid "a month for each person. New lessons and practice cost extra"
 msgstr "a month for each person. New lessons and practice cost extra"
 
-#. On the prices, what a company gets.
+#. On the prices, what a company gets for the price of each person. The courses a law asks for are among them.
 #: src/components/prices.tsx
-msgctxt "2c-Vk3"
-msgid "Every Zoonk course, on any subject"
-msgstr "Every Zoonk course, on any subject"
-
-#. On the prices, what a company gets: the training a law asks for.
-#: src/components/prices.tsx
-msgctxt "NtN2KV"
-msgid "Every mandatory course we’ve written"
-msgstr "Every mandatory course we’ve written"
-
-#. On the prices, what a company gets: hard conversations to practice with an AI.
-#: src/components/prices.tsx
-msgctxt "FpexCf"
-msgid "Practice calls and chats"
-msgstr "Practice calls and chats"
+msgctxt "vnV4_s"
+msgid "Every Zoonk course, mandatory ones too"
+msgstr "Every Zoonk course, mandatory ones too"
 
 #. On the prices, what a company gets: an AI it already uses, such as Claude, can write its courses.
 #: src/components/prices.tsx
@@ -9327,17 +9264,11 @@ msgctxt "7z_Nzh"
 msgid "Who finished, with proof"
 msgstr "Who finished, with proof"
 
-#. On the prices, what a company gets.
+#. Over the prices: one person alone tries it for free, and a team pays for each person. <em> marks the part on its own line.
 #: src/components/prices.tsx
-msgctxt "d9i0BS"
-msgid "A monthly limit on new lessons and practice"
-msgstr "A monthly limit on new lessons and practice"
-
-#. Over the prices: one person alone tries it for free, and a team pays for each person. {price} is a price, such as $5. <em> marks the part on its own line.
-#: src/components/prices.tsx
-msgctxt "L2Eg6q"
-msgid "Start free. <em>{price} a person when your team joins.</em>"
-msgstr "Start free. <em>{price} a person when your team joins.</em>"
+msgctxt "DLmFKK"
+msgid "Start free. <em>Pay with a team.</em>"
+msgstr "Start free. <em>Pay with a team.</em>"
 
 #. [faq-heading] The heading over a public page's frequently asked questions.
 #: src/components/questions.tsx
@@ -9408,18 +9339,6 @@ msgctxt "oBuGgt"
 msgid "It counts once somebody at your company checks it."
 msgstr "It counts once somebody at your company checks it."
 
-#. Read aloud: a button that puts a law on the company's list. {title} is the law.
-#: src/components/required/add-law.tsx
-msgctxt "jCnGlZ"
-msgid "Add {title}"
-msgstr "Add {title}"
-
-#. A button. Adds a training Zoonk has no course on to the company's list, to keep who took it somewhere else.
-#: src/components/required/add-law.tsx
-msgctxt "ol24_P"
-msgid "Add it to your list"
-msgstr "Add it to your list"
-
 #. How many people who were taught in a room still have something to sign.
 #: src/components/required/after-room.tsx
 msgctxt "YsUMyZ"
@@ -9457,10 +9376,51 @@ msgid "Recorded"
 msgstr "Recorded"
 
 #. A button. Opens certificates to print and sign by hand.
+#. A button. Opens the certificates of a class, to print and sign by hand.
 #: src/components/required/after-room.tsx
+#: src/components/required/paper-rows.tsx
 msgctxt "7-YEKz"
 msgid "Print them"
 msgstr "Print them"
+
+#. Under the links to a law's official texts: the day Zoonk last read them. {day} is a whole date.
+#: src/components/required/all-it-asks.tsx
+msgctxt "AxT7w7"
+msgid "We read them on {day}."
+msgstr "We read them on {day}."
+
+#. Opens what a law wants a training to teach, lesson by lesson.
+#: src/components/required/all-it-asks.tsx
+msgctxt "GgZZOh"
+msgid "What people learn"
+msgstr "What people learn"
+
+#. Beside a training that a person has to teach, never a screen.
+#: src/components/required/all-it-asks.tsx
+#: src/components/required/taught-page.tsx
+#: src/lib/proof-pages.ts
+msgctxt "eaPChB"
+msgid "Taught in person"
+msgstr "Taught in person"
+
+#. On the page of a training a law asks for, over what the company itself has to do, such as a poster to hang.
+#: src/components/required/all-it-asks.tsx
+#: src/components/required/your-part.tsx
+msgctxt "O2f9ms"
+msgid "Your part"
+msgstr "Your part"
+
+#. Opens all a law says of who takes a training, by when, how often and what to keep.
+#: src/components/required/all-it-asks.tsx
+msgctxt "RtJO9a"
+msgid "Who, when and what to keep"
+msgstr "Who, when and what to keep"
+
+#. Opens the parts of a law on training that Zoonk hasn't read.
+#: src/components/required/all-it-asks.tsx
+msgctxt "-EXtpK"
+msgid "What we haven’t read"
+msgstr "What we haven’t read"
 
 #. Somebody sent a question to a colleague. “They” is that colleague. {day} is a date.
 #: src/components/required/ask-question.tsx
@@ -9510,7 +9470,7 @@ msgid "We couldn’t find any names there. Try a list with a name on each line."
 msgstr "We couldn’t find any names there. Try a list with a name on each line."
 
 #: src/components/required/bring-past.tsx
-#: src/components/steps/drop-list.tsx
+#: src/components/steps/list-files.ts
 msgctxt "oNfysA"
 msgid "That file is over 4 MB. Leave only the list in it."
 msgstr "That file is over 4 MB. Leave only the list in it."
@@ -9692,15 +9652,15 @@ msgstr "It counts for"
 
 #. A button. Turns down a certificate somebody sent from another school. Its photo is deleted.
 #: src/components/required/check-certificates.tsx
-msgctxt "rLmV5V"
-msgid "It doesn’t count"
-msgstr "It doesn’t count"
+msgctxt "X2W_ZF"
+msgid "Turn it down"
+msgstr "Turn it down"
 
 #. A button. Accepts a certificate somebody sent from another school.
 #: src/components/required/check-certificates.tsx
-msgctxt "Un1QQR"
-msgid "It’s good"
-msgstr "It’s good"
+msgctxt "yqK9N8"
+msgid "Accept it"
+msgstr "Accept it"
 
 #. A company changed its policy while somebody was reading it.
 #: src/components/required/company-words.tsx
@@ -9775,11 +9735,11 @@ msgctxt "MCn9kk"
 msgid "Not done yet"
 msgstr "Not done yet"
 
-#. [starts-on] A label on something a company has to do by law, when the law asks it from a day still ahead. {day} is a date, such as Feb 18.
+#. A button beside something a law asks of the company itself, such as a poster to hang. Opens what it has to do, where it's ticked.
 #: src/components/required/duties.tsx
-msgctxt "nupghw"
-msgid "From {day}"
-msgstr "From {day}"
+msgctxt "J0lWqf"
+msgid "See how"
+msgstr "See how"
 
 #. A switch over a list of who took which training, before printing it. On, everything kept of each record comes with it, and the lessons word for word.
 #: src/components/required/everything-switch.tsx
@@ -9956,29 +9916,11 @@ msgctxt "VQ94Zz"
 msgid "Everything required"
 msgstr "Everything required"
 
-#. A button. Makes a link to records of training that ends after some days.
+#. A link that works until a day.
 #: src/components/required/inspector-links.tsx
-msgctxt "XQJnkt"
-msgid "Share for {days, plural, one {# day} other {# days}}"
-msgstr "Share for {days, plural, one {# day} other {# days}}"
-
-#. Title over a new link that shows a company's records of training.
-#: src/components/required/inspector-links.tsx
-msgctxt "KDDip5"
-msgid "A link for the inspector"
-msgstr "A link for the inspector"
-
-#. Under a new link to a company's records of training. {day} is the day it stops working.
-#: src/components/required/inspector-links.tsx
-msgctxt "cWM5kl"
-msgid "It shows these records and nothing else, until {day}. Whoever opens it says their name, and you see it here."
-msgstr "It shows these records and nothing else, until {day}. Whoever opens it says their name, and you see it here."
-
-#. A button. Copies a link.
-#: src/components/required/inspector-links.tsx
-msgctxt "zXYcAr"
-msgid "Copy the link"
-msgstr "Copy the link"
+msgctxt "AoZ6rD"
+msgid "Until {day}"
+msgstr "Until {day}"
 
 #. A link that doesn't work anymore.
 #: src/components/required/inspector-links.tsx
@@ -10004,11 +9946,41 @@ msgctxt "kl4dwR"
 msgid "Stop it: {what}"
 msgstr "Stop it: {what}"
 
+#. Under a new link to a company's records of training. {day} is the day it stops working.
+#: src/components/required/inspector-links.tsx
+msgctxt "cWM5kl"
+msgid "It shows these records and nothing else, until {day}. Whoever opens it says their name, and you see it here."
+msgstr "It shows these records and nothing else, until {day}. Whoever opens it says their name, and you see it here."
+
+#. A button. Makes a link to records of training that ends after some days.
+#: src/components/required/inspector-links.tsx
+msgctxt "XQJnkt"
+msgid "Share for {days, plural, one {# day} other {# days}}"
+msgstr "Share for {days, plural, one {# day} other {# days}}"
+
+#. A button. Opens the links to a company's training records that are out, and makes a new one.
+#: src/components/required/inspector-links.tsx
+msgctxt "OKhRC6"
+msgid "Share"
+msgstr "Share"
+
+#. Title over a new link that shows a company's records of training.
+#: src/components/required/inspector-links.tsx
+msgctxt "KDDip5"
+msgid "A link for the inspector"
+msgstr "A link for the inspector"
+
 #. Over the links made to a company's records.
 #: src/components/required/inspector-links.tsx
 msgctxt "qCcwo3"
 msgid "Links"
 msgstr "Links"
+
+#. A button. Copies a link.
+#: src/components/required/inspector-links.tsx
+msgctxt "zXYcAr"
+msgid "Copy the link"
+msgstr "Copy the link"
 
 #. A button. Opens a company's records of training.
 #: src/components/required/inspector-name.tsx
@@ -10048,80 +10020,33 @@ msgctxt "34OzkM"
 msgid "Print or save"
 msgstr "Print or save"
 
-#. On the page of a training a law asks for, over what the company itself has to do, such as a poster to hang.
-#: src/components/required/law-asks.tsx
+#. Under what a law changes and from when, over the button that tells everybody who took its course. {day} is the last day the law gives for that, such as February 4.
 #: src/components/required/law-changed.tsx
-#: src/components/required/your-part.tsx
-msgctxt "O2f9ms"
-msgid "Your part"
-msgstr "Your part"
+msgctxt "Gy8TOd"
+msgid "Tell people by {day}"
+msgstr "Tell people by {day}"
 
-#. A step after a law changed: people who took the course before read what's new in it.
-#: src/components/required/law-changed.tsx
-msgctxt "M_s0Lz"
-msgid "Whoever took it before reads what’s new"
-msgstr "Whoever took it before reads what’s new"
+#. Under the name of a training that helps a company and that no law orders for everybody, such as one on AI.
+#: src/components/required/law-head.tsx
+msgctxt "aZCUeA"
+msgid "No law asks every company for this"
+msgstr "No law asks every company for this"
 
-#. A step before a law changes. The day beside it is the last one to tell people.
-#: src/components/required/law-changed.tsx
-msgctxt "11Z9bv"
-msgid "Everybody has heard about it"
-msgstr "Everybody has heard about it"
+#: src/components/required/law-lessons.tsx
+msgctxt "jzFcrt"
+msgid "Scroll left"
+msgstr "Scroll left"
 
-#. On the page of a law that changes, over what Zoonk already does about it. Beside “Yours to do”.
-#: src/components/required/law-changed.tsx
-msgctxt "swYn7g"
-msgid "We do this"
-msgstr "We do this"
-
-#. In a list of the languages a training is given in, as in “English and theirs”: each person's own language.
-#: src/components/required/law-facts.tsx
-msgctxt "NRtHuP"
-msgid "theirs"
-msgstr "theirs"
-
-#. Label over the people who answer questions about a course.
-#: src/components/required/law-facts.tsx
-msgctxt "jEvsLM"
-msgid "Questions go to"
-msgstr "Questions go to"
-
-#. The day we last read a law's official text.
-#: src/components/required/law-facts.tsx
-msgctxt "fEkvQP"
-msgid "We read it on"
-msgstr "We read it on"
-
-#. In small letters beside “Read the law”: the day Zoonk last read it. {day} is a date, such as Dec 23.
-#: src/components/required/law-four.tsx
-msgctxt "FZSZub"
-msgid "read {day}"
-msgstr "read {day}"
-
-#. Over what a training covers where some places order it by law, when we don't know if this one does.
-#: src/components/required/law-lines.tsx
-msgctxt "RZlwa7"
-msgid "What it usually covers"
-msgstr "What it usually covers"
-
-#. The end of a course on a law: a short test about all its lessons.
-#: src/components/required/law-lines.tsx
-msgctxt "YH1vQf"
-msgid "Questions on all of it"
-msgstr "Questions on all of it"
-
-#. Beside something a law asks, once the company changed the lesson that taught it.
-#: src/components/required/law-lines.tsx
-#: src/components/required/your-part.tsx
-msgctxt "tbrsIL"
-msgid "Check it’s still there"
-msgstr "Check it’s still there"
+#: src/components/required/law-lessons.tsx
+msgctxt "-lsh8v"
+msgid "Scroll right"
+msgstr "Scroll right"
 
 #. Under a training some states order by law, on the list of a state whose own rule we haven't read.
 #: src/components/required/law-list.tsx
-msgctxt "8L6r_8"
-msgid "We haven’t read this state’s rule"
-msgstr "We haven’t read this state’s rule"
+msgctxt "Fkk8dR"
+msgid "We haven’t read it yet"
+msgstr "We haven’t read it yet"
 
 #. Opens the rest of a list of a place's laws on training, under those for the work a company ticked. {place} is a country or a state, such as New York.
 #: src/components/required/law-list.tsx
@@ -10139,12 +10064,6 @@ msgstr "Show"
 msgctxt "fsrGEv"
 msgid "Laws of which place?"
 msgstr "Laws of which place?"
-
-#. A button after a few kinds of work, such as shops: shows the others.
-#: src/components/required/law-picks.tsx
-msgctxt "zNMaz3"
-msgid "More kinds"
-msgstr "More kinds"
 
 #. Title over the trainings the laws of a place ask for. {place} is a country or a state, such as Brazil or New York.
 #: src/components/required/law-picks.tsx
@@ -10170,12 +10089,6 @@ msgctxt "lFN_uY"
 msgid "Which state do your people work in?"
 msgstr "Which state do your people work in?"
 
-#. Under a law's name: the place it's of, and the day Zoonk last read its official text. {place} is such as New York and {day} a whole date.
-#: src/components/required/law-reading.tsx
-msgctxt "N39_MW"
-msgid "{place}. We read it on {day}."
-msgstr "{place}. We read it on {day}."
-
 #. A question over the ways a law treats a company, such as “10 to 49 people in shops” and “50 or more”. Each has dates of its own.
 #: src/components/required/law-schedule.tsx
 msgctxt "1SFEgL"
@@ -10194,6 +10107,12 @@ msgctxt "SSV3oa"
 msgid "I don’t know yet"
 msgstr "I don’t know yet"
 
+#. On a card with four short facts of a law on training. Opens everything the law says of it, for whoever wants to check.
+#: src/components/required/law-sheet.tsx
+msgctxt "_kE0-6"
+msgid "All it asks"
+msgstr "All it asks"
+
 #. Kept on a record of an old training, once somebody at the company said which course it counts for. {course} is that course.
 #: src/components/required/loose-row.tsx
 msgctxt "Tow_39"
@@ -10206,41 +10125,23 @@ msgctxt "eGj68N"
 msgid "{count, plural, one {# record counts now} other {# records count now}}"
 msgstr "{count, plural, one {# record counts now} other {# records count now}}"
 
-#. A row on the page of a training: records of an old one, kept by the name {title}, may be of the same.
-#: src/components/required/loose-row.tsx
-msgctxt "noRYq5"
-msgid "Does “{title}” count for this one?"
-msgstr "Does “{title}” count for this one?"
-
 #. A button. Beside records of an old training, on the page of a course: they're of this one, so whoever has them took it.
 #: src/components/required/loose-row.tsx
 msgctxt "-WKLC0"
 msgid "Count them"
 msgstr "Count them"
 
+#. A row on the page of a training: records of an old one, kept by the name {title}, may be of the same.
+#: src/components/required/loose-row.tsx
+msgctxt "noRYq5"
+msgid "Does “{title}” count for this one?"
+msgstr "Does “{title}” count for this one?"
+
 #. Asks before the records of an old training count for a course.
 #: src/components/required/loose-row.tsx
 msgctxt "1_smhN"
 msgid "{count, plural, one {# person has} other {# people have}} a record of it from before. They’ll show as done here, until their record ends."
 msgstr "{count, plural, one {# person has} other {# people have}} a record of it from before. They’ll show as done here, until their record ends."
-
-#. Over trainings people took before the company used Zoonk, or at another school, each by the name it was kept by.
-#: src/components/required/loose-trainings.tsx
-msgctxt "4z5Dyy"
-msgid "Taken somewhere else"
-msgstr "Taken somewhere else"
-
-#. Under the name of a training people took before the company used Zoonk. {day} is the day of the latest one.
-#: src/components/required/loose-trainings.tsx
-msgctxt "gMpixU"
-msgid "Last on {day}"
-msgstr "Last on {day}"
-
-#. Beside a course on a law that we're still writing.
-#: src/components/required/no-course.tsx
-msgctxt "dP8fUZ"
-msgid "Soon"
-msgstr "Soon"
 
 #. Beside a training a law asks for that Zoonk has no course on.
 #: src/components/required/no-course.tsx
@@ -10253,24 +10154,6 @@ msgstr "No course yet"
 msgctxt "z5tESd"
 msgid "Given another way"
 msgstr "Given another way"
-
-#. On the page of a training a law asks for that Zoonk has no course on.
-#: src/components/required/no-course.tsx
-msgctxt "V5_sRU"
-msgid "We don’t have this course yet. When your people take it somewhere else, record who and when, and we’ll keep the dates."
-msgstr "We don’t have this course yet. When your people take it somewhere else, record who and when, and we’ll keep the dates."
-
-#. On the page of a course on a law that we haven't finished writing.
-#: src/components/required/no-course.tsx
-msgctxt "AfgeO6"
-msgid "We’re still writing this course. If your people take it another way, record who and when, and we’ll keep the dates."
-msgstr "We’re still writing this course. If your people take it another way, record who and when, and we’ll keep the dates."
-
-#. On the page of a training whose law sets more hours than our course has.
-#: src/components/required/no-course.tsx
-msgctxt "5K_bpK"
-msgid "We don’t have a course that long. Give it another way, record who took it and when, and we’ll keep the dates."
-msgstr "We don’t have a course that long. Give it another way, record who took it and when, and we’ll keep the dates."
 
 #. Under “Who answers questions”, on the page of a course that can't be given before the company says who.
 #: src/components/required/obstacle.tsx
@@ -10292,23 +10175,23 @@ msgctxt "7mFqkR"
 msgid "It’s being written in {language}."
 msgstr "It’s being written in {language}."
 
-#. Row that opens the official pages, on government sites, that a law's card is from.
-#: src/components/required/official-pages.tsx
-msgctxt "6QF4Vb"
-msgid "{count, plural, one {# official page} other {# official pages}}"
-msgstr "{count, plural, one {# official page} other {# official pages}}"
+#. Over a button that writes them again, on the page of a course some of whose lessons an AI failed to write.
+#: src/components/required/obstacle.tsx
+msgctxt "UyrJbk"
+msgid "{count, plural, one {# lesson couldn’t be written} other {# lessons couldn’t be written}}"
+msgstr "{count, plural, one {# lesson couldn’t be written} other {# lessons couldn’t be written}}"
 
-#. Beside a law's official pages: the day Zoonk read them.
-#: src/components/required/official-pages.tsx
-msgctxt "xhWEIe"
-msgid "We read them {day}"
-msgstr "We read them {day}"
+#. Beside the faces of whoever reads it, over a button that writes it again: a course couldn't be written in this language, and they have it in another. {language} is a language, such as Spanish.
+#: src/components/required/obstacle.tsx
+msgctxt "_mCuzg"
+msgid "The {language} version isn’t ready"
+msgstr "The {language} version isn’t ready"
 
-#. On the page of a course on the law of another state or country, over the name of the one for {place}, where the company is, such as Texas.
+#. On the page of a law of another state or country, over the name of the one for {place}, where the company is, such as Texas.
 #: src/components/required/other-place.tsx
-msgctxt "D88fi3"
-msgid "This course isn’t the one for {place}"
-msgstr "This course isn’t the one for {place}"
+msgctxt "UBZPyP"
+msgid "This isn’t the law for {place}"
+msgstr "This isn’t the law for {place}"
 
 #. On the page of a course on the law of another state or country, when we have none on the same subject for {place}, such as California, where the company is.
 #: src/components/required/other-place.tsx
@@ -10342,17 +10225,23 @@ msgctxt "axNY2O"
 msgid "Photo of it signed"
 msgstr "Photo of it signed"
 
+#. A row of what a company has to do. Opens certificates to print and sign by hand.
+#: src/components/required/paper-rows.tsx
+msgctxt "9lqu-T"
+msgid "Print the certificates to sign"
+msgstr "Print the certificates to sign"
+
 #. A row of what a company has to do, and the title of the sheet it opens: photos of certificates people signed by hand.
 #: src/components/required/paper-rows.tsx
 msgctxt "3ZMYxJ"
 msgid "Add the signed photos"
 msgstr "Add the signed photos"
 
-#. A row of what a company has to do. Opens certificates to print and sign by hand.
+#. A button. Opens where photos of signed certificates are added.
 #: src/components/required/paper-rows.tsx
-msgctxt "9lqu-T"
-msgid "Print the certificates to sign"
-msgstr "Print the certificates to sign"
+msgctxt "ex9l8g"
+msgid "Add photos"
+msgstr "Add photos"
 
 #. Under something a company may say or leave out.
 #: src/components/required/part-rows.tsx
@@ -10521,11 +10410,23 @@ msgctxt "hGPrDR"
 msgid "Pasted list"
 msgstr "Pasted list"
 
-#. Over lists of old training records a company keeps until the people on them are added.
+#. Under one list of old training records that waits for its people: how many other lists do too.
 #: src/components/required/past-lists.tsx
-msgctxt "rduDEs"
-msgid "Waiting for their people"
-msgstr "Waiting for their people"
+msgctxt "vYIJPp"
+msgid "{count, plural, one {# more list waits} other {# more lists wait}}"
+msgstr "{count, plural, one {# more list waits} other {# more lists wait}}"
+
+#. A list of old training records is kept until the people on it are at the company. {list} is its file, such as training-2025.csv.
+#: src/components/required/past-lists.tsx
+msgctxt "NTbbeC"
+msgid "{count, plural, one {# person on “{list}” isn’t here yet} other {# people on “{list}” aren’t here yet}}"
+msgstr "{count, plural, one {# person on “{list}” isn’t here yet} other {# people on “{list}” aren’t here yet}}"
+
+#. A button. Opens a list of old training records, to say who the people on it are or add them.
+#: src/components/required/past-lists.tsx
+msgctxt "IKaBOt"
+msgid "See who"
+msgstr "See who"
 
 #. Over the lists of past training a company added in the last 30 days.
 #: src/components/required/past-lists.tsx
@@ -10785,6 +10686,12 @@ msgctxt "rLjOoA"
 msgid "{day}, typed name"
 msgstr "{day}, typed name"
 
+#. In place of who taught a training, on a record from before the company used Zoonk.
+#: src/components/required/records-table.tsx
+msgctxt "rhIGGF"
+msgid "Before Zoonk"
+msgstr "Before Zoonk"
+
 #. Over which of the people a law names somebody took a class as, such as “Whoever answers alarms”.
 #: src/components/required/records-table.tsx
 msgctxt "PteTGh"
@@ -10824,6 +10731,27 @@ msgctxt "UVzEAv"
 msgid "{count, plural, one {Remind # person} other {Remind # people}}"
 msgstr "{count, plural, one {Remind # person} other {Remind # people}}"
 
+#. A button. Opens the proof that people took what's required.
+#. A button. Opens the proof that people took this training.
+#: src/components/required/required-bar.tsx
+#: src/components/required/requirement-actions.tsx
+msgctxt "-K_-HP"
+msgid "Proof"
+msgstr "Proof"
+
+#. Row that brings in what people were taught before the company used Zoonk.
+#: src/components/required/required-bar.tsx
+#: src/lib/required-words.ts
+msgctxt "y6EkDZ"
+msgid "Training from before Zoonk"
+msgstr "Training from before Zoonk"
+
+#. Under a course that was given and is still being written.
+#: src/components/required/required-covers.tsx
+msgctxt "4essyn"
+msgid "Being written"
+msgstr "Being written"
+
 #. Under a course the company set up and gave to nobody.
 #: src/components/required/required-covers.tsx
 #: src/components/required/requirement.tsx
@@ -10837,11 +10765,11 @@ msgctxt "AitrJM"
 msgid "What the law asks in {place}"
 msgstr "What the law asks in {place}"
 
-#. Row that opens the page where somebody records who took a training outside Zoonk.
+#. Under a course the company gave to people before all of it was written.
 #: src/components/required/requirement.tsx
-msgctxt "N4L03f"
-msgid "Record who took it"
-msgstr "Record who took it"
+msgctxt "0w9LZ3"
+msgid "People get it once it’s ready"
+msgstr "People get it once it’s ready"
 
 #. [finished-course] On a certificate, under somebody's name. {title} is a course.
 #: src/components/required/sheet-to-sign.tsx
@@ -10909,9 +10837,7 @@ msgid "Done on {day}"
 msgstr "Done on {day}"
 
 #. Beside somebody who began a training.
-#. Where somebody is in something they were given: they began it.
 #: src/components/required/training-person.tsx
-#: src/components/results/state-mark.tsx
 msgctxt "TDUfVk"
 msgid "Started"
 msgstr "Started"
@@ -10946,11 +10872,23 @@ msgctxt "RBHSxP"
 msgid "Correct the record"
 msgstr "Correct the record"
 
-#. Over the names of people whose certificate can't be printed yet, since its law wants something on it that nobody said. {missing} is such as “Hours of study”. It opens the page that records the class.
+#. Over a button that opens where it's said: certificates can't be printed yet, since the law wants on them the profession of whoever taught the class, and the number they're registered with. {name} is that teacher.
 #: src/components/required/unfinished-sheets.tsx
-msgctxt "5dXPT6"
-msgid "Say this first: {missing}"
-msgstr "Say this first: {missing}"
+msgctxt "IiaaQY"
+msgid "Add {name}’s profession and registration"
+msgstr "Add {name}’s profession and registration"
+
+#. Over a button that opens where it's said: certificates can't be printed yet, since the law wants something on them that nobody said. {missing} is such as “Hours of study”.
+#: src/components/required/unfinished-sheets.tsx
+msgctxt "bY3HZm"
+msgid "Add this first: {missing}"
+msgstr "Add this first: {missing}"
+
+#. Under what somebody has to add before certificates can be printed: whose certificates they are.
+#: src/components/required/unfinished-sheets.tsx
+msgctxt "VU7Cwz"
+msgid "On the certificates of {names}"
+msgstr "On the certificates of {names}"
 
 #. A button. Shows every record of a training, not only the first ones.
 #: src/components/required/use-few-first.tsx
@@ -11023,6 +10961,12 @@ msgstr "What you wrote for them is in {language}"
 msgctxt "xanXmV"
 msgid "{count, plural, one {{names} reads {language}} other {{names} read {language}}}"
 msgstr "{count, plural, one {{names} reads {language}} other {{names} read {language}}}"
+
+#. Row that opens the page where somebody records who took a training outside Zoonk.
+#: src/components/required/use-record-words.ts
+msgctxt "N4L03f"
+msgid "Record who took it"
+msgstr "Record who took it"
 
 #. How often people take a training, at the end of a line: a single time.
 #: src/components/required/use-rule-words.ts
@@ -11168,17 +11112,41 @@ msgctxt "a706DX"
 msgid "Read it in {language}"
 msgstr "Read it in {language}"
 
+#. A button beside a law that changes. Opens what's new in it.
+#: src/components/required/your-part.tsx
+msgctxt "JIsPQs"
+msgid "See what’s new"
+msgstr "See what’s new"
+
 #. A label on a row about a law that changes, such as its dates or who it's for.
 #: src/components/required/your-part.tsx
 msgctxt "dgqhUM"
 msgid "Changes"
 msgstr "Changes"
 
+#. A button. Opens a course's lessons, to see whether one still teaches what a law asks.
+#: src/components/required/your-part.tsx
+msgctxt "VuPbmJ"
+msgid "See the lessons"
+msgstr "See the lessons"
+
+#. Beside something a law asks, once the company changed the lesson that taught it.
+#: src/components/required/your-part.tsx
+msgctxt "tbrsIL"
+msgid "Check it’s still there"
+msgstr "Check it’s still there"
+
 #. Row that opens the page where somebody records a training a person taught in a room.
 #: src/components/required/your-part.tsx
 msgctxt "dZ88I9"
 msgid "Record who was taught in person"
 msgstr "Record who was taught in person"
+
+#. A button under what a company does next for a training. Opens the other things it still has to do.
+#: src/components/required/your-part.tsx
+msgctxt "6LWfCY"
+msgid "{count, plural, one {# more to do} other {# more to do}}"
+msgstr "{count, plural, one {# more to do} other {# more to do}}"
 
 #. When what's hard for a team is counted again: each Monday.
 #: src/components/results/progress.tsx
@@ -11550,11 +11518,11 @@ msgctxt "u3HDMR"
 msgid "Nobody yet"
 msgstr "Nobody yet"
 
-#. Setting: whoever has an email of the company's own domain can ask to join, and somebody says yes. {domain} is it, such as finchhome.com.
+#. Setting: whoever has an email of the company's own domain can ask to join, and somebody says yes. Beside it is the domain, such as finchhome.com.
 #: src/components/settings/role-rows.tsx
-msgctxt "OUkX5t"
-msgid "Anybody at {domain} can ask to join"
-msgstr "Anybody at {domain} can ask to join"
+msgctxt "lB5lfO"
+msgid "Can ask to join"
+msgstr "Can ask to join"
 
 #: src/components/shelves.tsx
 msgctxt "-mUgUX"
@@ -11720,16 +11688,6 @@ msgctxt "tKMlOc"
 msgid "Menu"
 msgstr "Menu"
 
-#: src/components/steps/drop-list.tsx
-msgctxt "niC1qK"
-msgid "Reading your list…"
-msgstr "Reading your list…"
-
-#: src/components/steps/drop-list.tsx
-msgctxt "KYtLt-"
-msgid "Drop any list"
-msgstr "Drop any list"
-
 #: src/components/steps/known-name.tsx
 #: src/components/steps/name-field.tsx
 msgctxt "vlKhIl"
@@ -11777,12 +11735,6 @@ msgstr "to calm an angry customer…"
 msgctxt "plO4Qa"
 msgid "Give it to my team"
 msgstr "Give it to my team"
-
-#. Over the lessons of a course on a law whose lessons we haven't finished writing.
-#: src/components/try/tried-course.tsx
-msgctxt "51Qax5"
-msgid "We’re still writing these lessons."
-msgstr "We’re still writing these lessons."
 
 #. Over the lessons of one of our courses, when some of them aren't written yet.
 #: src/components/try/tried-course.tsx

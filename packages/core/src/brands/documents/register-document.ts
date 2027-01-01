@@ -1,5 +1,4 @@
 import "server-only";
-import { issueSignedToken, presignUrl } from "@vercel/blob";
 import {
   type BrandDocument,
   type Filter,
@@ -11,63 +10,29 @@ import {
 } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
-import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import {
   MAX_SOURCE_UPLOAD_BYTES,
   SOURCE_UPLOAD_CONTENT_TYPES,
 } from "../../library/sources/source-limits";
+import { type PrivateUpload, createPrivateUpload } from "../_utils/private-upload";
 import { discardUnreadFile } from "./document-file";
 import { NOTHING_UNREAD } from "./document-reading";
 
-const TOKEN_LIFETIME_MS = 900_000;
-const UNREGISTERED_UPLOAD_DAYS = 1;
-/** What the SDK sends with its own uploads; a request without it is refused. */
-const BLOB_API_VERSION = "13";
-
-export type DocumentUpload = { headers: Record<string, string>; pathname: string; url: string };
-
 /** For a caller that checked who asks: a place in the company's folder for one file, open for a quarter of an hour. */
-export async function openUploadPlace({
+export function openUploadPlace({
   fileName,
   organizationId,
 }: {
   fileName: string;
   organizationId: string;
-}): Promise<DocumentUpload> {
-  const pathname = getSourceUploadPathname({ fileName, userId: organizationId });
-  const store = getPrivateBlobStore();
-  const validUntil = Date.now() + TOKEN_LIFETIME_MS;
-
-  const token = await issueSignedToken({
-    allowedContentTypes: [...SOURCE_UPLOAD_CONTENT_TYPES],
-    maximumSizeInBytes: MAX_SOURCE_UPLOAD_BYTES,
-    operations: ["put"],
-    pathname,
-    validUntil,
-    ...store,
+}): Promise<PrivateUpload> {
+  return createPrivateUpload({
+    contentTypes: SOURCE_UPLOAD_CONTENT_TYPES,
+    maxBytes: MAX_SOURCE_UPLOAD_BYTES,
+    pathname: getSourceUploadPathname({ fileName, userId: organizationId }),
   });
-
-  const { presignedUrl } = await presignUrl(token, {
-    access: "private",
-    addRandomSuffix: false,
-    allowOverwrite: false,
-    operation: "put",
-    pathname,
-    ttlDays: UNREGISTERED_UPLOAD_DAYS,
-    validUntil,
-  });
-
-  return {
-    headers: {
-      "x-api-version": BLOB_API_VERSION,
-      "x-vercel-blob-access": "private",
-      "x-vercel-blob-store-id": store.storeId.replace(/^store_/u, ""),
-    },
-    pathname,
-    url: presignedUrl,
-  };
 }
 
 /** The file that waits to replace the document's, unless a run is reading it, which deletes it itself. */

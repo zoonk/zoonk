@@ -58,13 +58,14 @@ export function PictureCards({
     "--fill-inset": `${cardSize({ card: 0, row: 0.125 })} max(-10px, (var(--cover-room, 1rem) - 1rem) * 999)`,
     "--fill-radius": "calc(var(--radius) + min(4px, var(--cover-room, 1rem) * 999))",
     "--row-picture": 2.75,
-    flex: beside ? `${beside} 1 ${beside * (CARD_BESIDE + CARD_GAP) - CARD_GAP}rem` : "1 1 100%",
     rowGap: cardSize({ card: CARD_GAP, row: 0 }),
+    ...(beside && { flex: `${beside} 1 ${beside * (CARD_BESIDE + CARD_GAP) - CARD_GAP}rem` }),
   };
 
   return (
     <ul
-      className={cn("grid min-w-0", className)}
+      // A shelf's whole row by its width: growing into one would also stretch the cards down a page that fills the screen.
+      className={cn("grid min-w-0", !beside && "w-full", className)}
       data-slot="picture-cards"
       style={{ ...shelf, ...style }}
       {...props}
@@ -213,7 +214,16 @@ function StateMark({ mark, state }: { mark?: React.ReactNode; state: PictureStat
   return isOver(state) ? (
     <>
       {state === "known" ? <StatusMark status="skipped" /> : <DoneMark />}
-      <span className="sr-only">{state === "known" ? alreadyKnown : t("Done")}</span>
+      <span className="sr-only">
+        {state === "known"
+          ? alreadyKnown
+          : t({
+              description:
+                "[completion-status] Indicates that a learning item, task, or preparation step is finished.",
+              id: "studyItemDone",
+              message: "Done",
+            })}
+      </span>
     </>
   ) : (
     mark

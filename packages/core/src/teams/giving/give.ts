@@ -1,15 +1,16 @@
 import "server-only";
-import { type TransactionClient, tables } from "@zoonk/db";
+import { type TransactionClient, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type CompanyDb, type PeopleDb } from "../access/company-db";
 import { type HistoryFields, defineTeamsChange } from "../access/define-teams-capability";
 import { notThere, refuse } from "../access/teams-answer";
-import { hasLivePlan } from "../has-live-plan";
 import { type Ticked, saySaidGroups, tickedSchema } from "../required/_utils/said-groups";
 import { getEdition } from "../trainings/get-edition";
 import { findGivingProblem, isCatalogCourse } from "../trainings/whats-left";
 import { lockPeople } from "../work/_utils/lock-people";
+import { mayGive } from "../work/_utils/may-give";
+import { isOurLaw } from "../writing/law-courses";
 import {
   type GivenThing,
   type GivenTo,
@@ -24,7 +25,7 @@ import { findGivenLaw, readRule } from "./_utils/law-giving";
 import { checkTargets, reachedWhere } from "./_utils/reach-people";
 import { findNamed, nameSome } from "./_utils/read-giving";
 import { checkDay } from "./change-day";
-import { countWhoWorksThere, giveOut } from "./give-out";
+import { giveOut } from "./give-out";
 
 type Checking = { db: CompanyDb; organizationId: string; tx: TransactionClient };
 
@@ -54,6 +55,7 @@ export async function readThing(
 
     if (
       !isDocument &&
+      !(await isOurLaw(tx, { organizationId, trainingId })) &&
       !(await getEdition({ language: null, organizationId, trainingId }, tx)) &&
       !(await isCatalogCourse(tx, { organizationId, trainingId }))
     ) {
@@ -94,10 +96,15 @@ export async function readThing(
 }
 
 /** Somebody alone gives to themselves for free. The second person needs a plan. */
-export async function checkPlan({ organizationId, tx }: Checking): Promise<void> {
-  const people = await countWhoWorksThere(tx, { organizationId });
+export async function checkPlan({
+  db,
+  now,
+  organizationId,
+  tx,
+}: Checking & { now: Date }): Promise<void> {
+  const { closedAt } = foundRow(await db.query.teamsCompanies.findFirst());
 
-  if (people > 1 && !(await hasLivePlan(organizationId, { db: tx }))) {
+  if (!(await mayGive(tx, { closedAt, now, organizationId }))) {
     refuse("noPlan");
   }
 }
@@ -161,7 +168,7 @@ export const give = defineTeamsChange({
     const { organizationId, personId, userId } = actor;
     const checking = { db, organizationId, tx };
     await checkTargets({ actor, db }, to);
-    await checkPlan(checking);
+    await checkPlan({ ...checking, now });
 
     const [{ row, title }, dueOn, named, rule] = await Promise.all([
       readThing(checking, what),
@@ -212,7 +219,13 @@ export const give = defineTeamsChange({
       await sayWhoTheyAre(checking, { ticked, to, what });
     }
 
-    const given = await giveOut(tx, { assignmentId: assignment.id, now, organizationId, userId });
+    const given = await giveOut(tx, {
+      assignmentId: assignment.id,
+      now,
+      organizationId,
+      trainingId: made && what.kind === "training" ? what.trainingId : undefined,
+      userId,
+    });
 
     const after: HistoryFields = {
       by: toHistoryBy(by),

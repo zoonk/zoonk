@@ -25,6 +25,7 @@ const held = (number: number) => ({
 function row(number: number, attrs: Partial<PlannedAssignment> = {}): PlannedAssignment {
   return {
     apart: false,
+    cameOn: null,
     createdAt: GIVEN,
     datedOn: GIVEN,
     dueInDays: null,
@@ -97,6 +98,7 @@ const heldOn = (number: number, id: string, dueOn: string, kind: PathThing["kind
   row: { ...held(number), kind, rowId: id },
   situationId: null,
   startedOn: null,
+  toldAt: GIVEN,
   trainingId: null,
   trainingVersion: null,
   validUntil: null,
@@ -132,6 +134,28 @@ describe("the days of a first month", () => {
         toIso(moveByAway(day(iso), ill)),
       ),
     ).toStrictEqual(["2026-06-04", "2026-06-08", "2026-06-09", "2026-06-15"]);
+  });
+
+  it("keeps a course that came after its day, or while they were away, for the day they're told", () => {
+    const monday = day("2026-06-08");
+    const late = (attrs: Partial<PlannedAssignment>) => [row(1, attrs)];
+    const there = noah({ toldOn: monday });
+    const wasOff = noah({ back: { awayFrom: day("2026-06-04"), on: monday }, toldOn: monday });
+
+    expect(gets(there, monday, late({ cameOn: day("2026-06-05") }))).toStrictEqual([
+      ["support-1", "2026-06-08"],
+    ]);
+
+    expect(
+      gets(wasOff, monday, [row(2, { datedOn: GIVEN }), row(1)]).map(([id]) => id),
+    ).toStrictEqual(["support-2"]);
+
+    // It was there all along, or went into the month once its day was over.
+    expect(gets(there, monday, late({ cameOn: day("2026-06-02") }))).toStrictEqual([]);
+
+    expect(gets(there, monday, late({ cameOn: monday, datedOn: day("2026-06-05") }))).toStrictEqual(
+      [],
+    );
   });
 
   it("reads by day and by hour, with what has no hour last", () => {
@@ -213,6 +237,7 @@ describe("who gets a first month", () => {
       row: held(number),
       situationId: null,
       startedOn: null,
+      toldAt: GIVEN,
       trainingId: null,
       trainingVersion: null,
       validUntil: null,
@@ -263,6 +288,7 @@ describe("who gets a first month", () => {
       row: held(10),
       situationId: null,
       startedOn: null,
+      toldAt: GIVEN,
       trainingId: null,
       trainingVersion: null,
       validUntil: null,
@@ -329,6 +355,7 @@ describe("a law's course in a first month", () => {
     doneOn: day("2026-06-05"),
     kind: "training" as const,
     startedOn: day("2026-06-05"),
+    toldAt: GIVEN,
     trainingId: "harassment",
     trainingVersion: 1,
     validUntil: null,

@@ -1,20 +1,44 @@
 import SwiftUI
 
+/// An exam's next day in words, as its notice says it; nil when no document names one.
+func examDayWords(_ date: String?, expected: Bool) -> String? {
+  guard let date else { return nil }
+  let day = PlanDate.format(date, today: date, year: .always)
+
+  return expected
+    ? String(
+      localized: "Expected \(day)", table: "Courses",
+      comment: "An exam's probable date, which its organizer can still move.")
+    : day
+}
+
 /// Main's `ExamFacts`: when the exam is and who runs it, each only when the official notice says so.
 struct ExamFacts: View {
-  let exam: ExamPage
+  let board: String?
+  let day: String?
+
+  init(exam: ExamPage) {
+    board = exam.board
+    day = examDayWords(exam.examDate, expected: exam.examDateExpected)
+  }
+
+  /// What only this job's notice says: the page already says what every job shares.
+  init(job: ExamPage.Job, of exam: ExamPage) {
+    board = exam.board == nil ? job.board : nil
+    day = exam.examDate == nil ? examDayWords(job.examDate, expected: job.examDateExpected) : nil
+  }
 
   var body: some View {
-    if let date = exam.examDate {
+    if let day {
       ExamFact(
         symbol: "calendar",
         label: Text(
           "Exam date", tableName: "Courses",
           comment: "Read aloud before an exam's date"),
-        value: words(for: PlanDate.format(date, today: date, year: .always)))
+        value: day)
     }
 
-    if let board = exam.board {
+    if let board {
       ExamFact(
         symbol: "building.columns",
         label: Text(
@@ -22,14 +46,6 @@ struct ExamFacts: View {
           comment: "Before the name of the organization that runs an exam."),
         value: board)
     }
-  }
-
-  private func words(for date: String) -> String {
-    exam.examDateExpected
-      ? String(
-        localized: "Expected \(date)", table: "Courses",
-        comment: "An exam's probable date, which its organizer can still move.")
-      : date
   }
 }
 
@@ -80,9 +96,62 @@ struct ExamSyllabusSections: View {
       }
       .sectionSpacing(headsParts ? 0 : listSectionGap)
 
-      ForEach(exam.parts.indices, id: \.self) { index in
-        ExamPartSection(part: exam.parts[index], key: "part:\(index)", disclosures: $disclosures)
+      if exam.jobs.isEmpty {
+        ExamPartSections(parts: exam.parts, key: "part", disclosures: $disclosures)
+      } else {
+        ForEach(exam.jobs) { job in
+          ExamJobSections(exam: exam, job: job, disclosures: $disclosures)
+        }
       }
+    }
+  }
+}
+
+private struct ExamPartSections: View {
+  let parts: [ExamPage.Part]
+  let key: String
+  @Binding var disclosures: CourseOutlineDisclosures
+
+  var body: some View {
+    ForEach(parts.indices, id: \.self) { index in
+      ExamPartSection(part: parts[index], key: "\(key):\(index)", disclosures: $disclosures)
+    }
+  }
+}
+
+/// Main's `SyllabusJob`: one of the exam's jobs, phases or papers, which opens to what it asks and
+/// what only its notice says.
+private struct ExamJobSections: View {
+  let exam: ExamPage
+  let job: ExamPage.Job
+  @Binding var disclosures: CourseOutlineDisclosures
+
+  private var noticeURL: URL? {
+    exam.noticeURL == nil ? job.noticeURL : nil
+  }
+
+  var body: some View {
+    let key = "job:\(job.name)"
+    let isOpen = $disclosures.isExpanded(key, otherwise: exam.jobs.count == 1)
+
+    Section {
+      OutlineDisclosure(isExpanded: isOpen) {
+        ExamFacts(job: job, of: exam)
+
+        if let noticeURL {
+          OfficialGuideLink(url: noticeURL)
+        }
+      } label: {
+        SectionTitle(Text(verbatim: job.name), role: .section) {
+          if let questions = job.questions {
+            questionCount(questions)
+          }
+        }
+      }
+    }
+
+    if isOpen.wrappedValue {
+      ExamPartSections(parts: job.parts, key: key, disclosures: $disclosures)
     }
   }
 }

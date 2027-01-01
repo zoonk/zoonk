@@ -33,7 +33,7 @@ const READING_CENTS = 15;
 function PriceQuestions({ currency }: { currency: BillCurrency }) {
   const t = useExtracted();
   const locale = useAppLocale();
-  const { call, chat, lesson, person, translation } = TEAM_PRICES[currency];
+  const { person, translation } = TEAM_PRICES[currency];
   const price = (cents: number) => formatPrice(cents, currency, locale);
 
   const items = [
@@ -51,14 +51,10 @@ function PriceQuestions({ currency }: { currency: BillCurrency }) {
     {
       answer: t({
         description:
-          "Answers “What else do we pay for?” Everything AI does that costs something. Each value in braces is a price, such as $0.60.",
+          "Answers “What else do we pay for?” Everything AI does that costs something. Each value in braces is a price, such as $0.60. What’s above is the list of prices on the same page.",
         message:
-          "What our AI does for you, and nothing else. A new lesson is about {lesson}, and so is writing one again. In another language it’s about {translation}. Reading your documents for a course is usually under {reading}, and a new picture or recording is about {picture}. A 4-minute practice call is about {call}. A practice chat is about {chat}, and so is writing a new conversation. A question inside a lesson, or reading a certificate’s photo, is less than {help}.",
+          "What our AI does for you, and nothing else. Besides what’s above: a lesson in another language is about {translation}, a new picture or recording about {picture}, and reading your documents for a course usually under {reading}. Writing a lesson again costs what a new one does, a new conversation what a chat does, and reading a certificate’s photo what a question does.",
         values: {
-          call: price(call),
-          chat: price(chat),
-          help: price(1),
-          lesson: price(lesson),
           picture: price(toBillCents({ currency, usdCents: BRAND_PRICES.newPictureAi })),
           reading: price(toBillCents({ currency, usdCents: READING_CENTS })),
           translation: price(translation),

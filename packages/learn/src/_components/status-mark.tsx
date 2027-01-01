@@ -8,7 +8,7 @@ export function DoneMark({ className }: { className?: string }) {
     <CheckIcon
       aria-hidden="true"
       // Lucide's check is drawn half a unit of its 24 above its box's middle: centered at any size.
-      className={cn("text-success size-4 shrink-0 translate-y-[2.0833%]", className)}
+      className={cn("text-progress size-4 shrink-0 translate-y-[2.0833%]", className)}
       data-slot="done-mark"
     />
   );
@@ -56,7 +56,7 @@ export function StatusMark({
         <FastForwardIcon aria-hidden="true" className="text-muted-foreground size-3 fill-current" />
       )}
       {status === "next" && (
-        <span className="bg-success ring-success/25 size-2 rounded-full ring-3" />
+        <span className="bg-progress ring-progress/25 size-2 rounded-full ring-3" />
       )}
       {status === "todo" && <span className="bg-foreground/20 size-2 rounded-full" />}
     </span>

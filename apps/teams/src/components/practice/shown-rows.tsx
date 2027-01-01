@@ -34,26 +34,33 @@ export async function ShownRows({ company }: { company: string }) {
         })}
       </PageSectionTitle>
       <ListGroup>
-        {shownToMe.map(({ by, id, isAnswered }) => (
+        {shownToMe.map(({ by, id, isAnswered, title }) => (
           <PictureRow
             art={<PersonFace isNamed person={toFacePerson(by)} size="100cqw" />}
             done={isAnswered}
             key={id}
             open={{ href: getShownPath({ company, shownId: id }) }}
-            title={t({
-              description: "A practice a colleague showed the reader. {name} is the colleague.",
-              message: "{name} showed you one",
-              values: { name: getFirstName(by.name) },
-            })}
-          />
+            title={title}
+          >
+            <span className="font-sans">
+              {t({
+                description:
+                  "At the end of a row with the name of a practice: a colleague showed it to the reader. {name} is the colleague.",
+                message: "{name} showed you",
+                values: { name: getFirstName(by.name) },
+              })}
+            </span>
+          </PictureRow>
         ))}
-        {shownByMe.map(({ answer, id, to }) => (
+        {shownByMe.map(({ answer, id, to, words }) => (
           <PictureRow
             art={<PersonFace isNamed person={toFacePerson(to)} size="100cqw" />}
             key={id}
             open={{ href: getCompanyPath(company, `/practice/shown/${id}`) }}
-            title={
-              answer
+            title={words.title}
+          >
+            <span className="font-sans">
+              {answer
                 ? t({
                     description:
                       "A row, and the title of what it opens. {name} is a person who answered.",
@@ -62,12 +69,12 @@ export async function ShownRows({ company }: { company: string }) {
                   })
                 : t({
                     description:
-                      "Title over the reader's own practices that a colleague can read now. {name} is that colleague.",
-                    message: "{name} can read",
+                      "At the end of a row with the name of a practice: the reader showed it to a colleague, who can read it now. {name} is that colleague.",
+                    message: "{name} can read it",
                     values: { name: getFirstName(to.name) },
-                  })
-            }
-          />
+                  })}
+            </span>
+          </PictureRow>
         ))}
       </ListGroup>
     </PageSection>

@@ -1,16 +1,23 @@
 "use client";
 
-import { DropList, PasteList, PickList } from "@/components/steps/drop-list";
+import { ListSheet } from "@/components/people/list-sheet";
+import { useSendFile } from "@/components/steps/list-files";
 import { useChange } from "@/components/use-change";
 import { readPastListAction } from "@/lib/actions/proof-actions";
 import { getRequiredPath } from "@/lib/required-paths";
+import { PictureCard, PictureCards } from "@zoonk/learn/_components/picture-card";
+import { getSticker } from "@zoonk/learn/stickers/stickers";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { useFileDrop } from "@zoonk/ui/hooks/use-file-drop";
 import { useExtracted } from "next-intl";
+import { useState } from "react";
 
+/** One card for a list however it comes: dropped on it, picked or pasted. */
 export function BringPast({ company }: { company: string }) {
   const t = useExtracted();
   const router = useRouter();
   const { change, pending } = useChange();
+  const [isOpen, setIsOpen] = useState(false);
 
   const send = (form: FormData) =>
     change(() => readPastListAction(company, form), {
@@ -34,20 +41,42 @@ export function BringPast({ company }: { company: string }) {
       },
     });
 
+  const sendFile = useSendFile(send);
+  const drop = useFileDrop(([file]) => !pending && sendFile(file));
+
+  const sendText = (text: string) => {
+    const form = new FormData();
+    form.set("text", text);
+    send(form);
+  };
+
   return (
-    <>
-      <DropList onSend={send} reading={pending} />
-      <PasteList
-        label={t({ description: "Over a field to paste a list into.", message: "Paste your list" })}
-        onSend={send}
-        pending={pending}
-        placeholder={t({
-          description:
-            "The empty field's example of a list of past training, one on each line: a name, a course and a day. Use names and a date people write in this language, and keep the two lines.",
-          message: "Nina Park, First aid, 2026-03-20\nLeo Martins, Forklifts, 2025-11-04",
-        })}
-      />
-      <PickList onSend={send} reading={pending} />
-    </>
+    <div className="data-dragging:bg-muted -m-3 rounded-2xl p-3" {...drop}>
+      <PictureCards fill>
+        <PictureCard
+          open={{ onClick: () => setIsOpen(true) }}
+          picture={getSticker("contract")}
+          state={pending ? "making" : "ready"}
+          title={t({
+            description:
+              "Opens where somebody pastes a list, or picks its file. A file can be dropped on it too.",
+            message: "Paste a list, or drop a file",
+          })}
+        />
+      </PictureCards>
+      {isOpen && (
+        <ListSheet
+          isReading={pending}
+          onClose={() => setIsOpen(false)}
+          placeholder={t({
+            description:
+              "The empty field's example of a list of past training, one on each line: a name, a course and a day. Use names and a date people write in this language, and keep the two lines.",
+            message: "Nina Park, First aid, 2026-03-20\nLeo Martins, Forklifts, 2025-11-04",
+          })}
+          sendFile={sendFile}
+          sendText={sendText}
+        />
+      )}
+    </div>
   );
 }

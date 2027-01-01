@@ -5,8 +5,10 @@ import z from "zod";
 import {
   type SeatAnswer,
   SeatLimitError,
+  type SeatPart,
   type SeatQuestion,
   inEmptyFolder,
+  isPicture,
   parseEvents,
   runClient,
 } from "./seat-client";
@@ -185,6 +187,26 @@ function readAnswer({
   };
 }
 
+/** Only the client's streamed input takes a picture, in its place among the words. */
+function toInput(prompt: readonly SeatPart[]): { args: string[]; input: string } {
+  const words = prompt.filter((part) => typeof part === "string");
+
+  if (words.length === prompt.length) {
+    return { args: [], input: words.join("") };
+  }
+
+  const content = prompt.map((part) =>
+    isPicture(part)
+      ? { source: { data: part.base64, media_type: part.mediaType, type: "base64" }, type: "image" }
+      : { text: part, type: "text" },
+  );
+
+  return {
+    args: ["--input-format", "stream-json"],
+    input: `${JSON.stringify({ message: { content, role: "user" }, type: "user" })}\n`,
+  };
+}
+
 /** Asks Claude on the login's subscription (`CLAUDE_CONFIG_DIR` picks it). */
 export async function askClaudeSeat({
   effort,
@@ -198,6 +220,8 @@ export async function askClaudeSeat({
 
   return inEmptyFolder(async (cwd) => {
     const cliModel = model.replace(/^anthropic\//u, "").replaceAll(".", "-");
+
+    const { args, input } = toInput(prompt);
 
     const { stderr, stdout } = await runClaude({
       args: [
@@ -220,12 +244,13 @@ export async function askClaudeSeat({
         "--system-prompt",
         systemPrompt,
         ...(jsonSchema ? ["--json-schema", JSON.stringify(jsonSchema)] : []),
+        ...args,
         "--output-format",
         "stream-json",
         "--verbose",
       ],
       cwd,
-      input: prompt,
+      input,
       signal,
     });
 

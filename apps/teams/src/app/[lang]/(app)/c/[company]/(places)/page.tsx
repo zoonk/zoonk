@@ -9,12 +9,13 @@ import { HomeQueue } from "@/components/home/home-queue";
 import { HomeSkeleton } from "@/components/home/home-skeleton";
 import { readReadyItem } from "@/components/home/ready-item";
 import { SavedLessons, TakeOne } from "@/components/home/take-one";
-import { TeamGrid } from "@/components/home/team-grid";
-import { getDayOne, getDaysAhead, getMyTeam, getQueue } from "@/lib/home-reads";
+import { TeamCards } from "@/components/people/team-cards";
+import { getDayOne, getDaysAhead, getQueue } from "@/lib/home-reads";
 import { isServerNew } from "@/lib/is-server-new";
 import { getMyPlace } from "@/lib/my-company";
 import { getMyCourses } from "@/lib/my-learning";
 import { runsCompany } from "@/lib/places";
+import { getGroups } from "@/lib/reads";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getLawsTitle } from "@/lib/required-words";
 import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
@@ -71,14 +72,23 @@ async function Runs({ company }: { company: MyCompany }) {
   );
 }
 
+/** Nothing waits: whoever writes says what the team needs, and whoever only leads finds their people. */
+async function Rest({ company: { address, role } }: { company: MyCompany }) {
+  return role === "writes" ? (
+    <HomeNeed company={address} />
+  ) : (
+    <TeamCards canAdd={false} company={address} isAll teams={await getGroups(address)} />
+  );
+}
+
 async function Works({ company }: { company: MyCompany }) {
   const { address, isClosed, leads, role } = company;
   const ground = getColor(company);
   const onlyLearns = role === "learns" && !leads;
 
-  const [{ entries, mine }, team, courses] = await Promise.all([
+  const [{ entries, mine }, ahead, courses] = await Promise.all([
     getQueue(address),
-    leads && !isClosed ? getMyTeam(address) : null,
+    leads && !isClosed ? getDaysAhead(address) : null,
     onlyLearns ? getMyCourses(address).then(readyOrMissing) : null,
   ]);
 
@@ -91,15 +101,16 @@ async function Works({ company }: { company: MyCompany }) {
         {month && <HomeMonth month={month} today={today} />}
         <HomeQueue
           company={address}
-          empty={role === "writes" && !isClosed && <HomeNeed company={address} />}
+          empty={(role === "writes" || leads) && !isClosed && <Rest company={company} />}
           entries={entries}
-          finished={onlyLearns ? finished : undefined}
+          // In somebody's first month, its road has what they finished.
+          finished={onlyLearns && !month ? finished : undefined}
           ground={ground}
           onlyLearns={onlyLearns}
           today={today}
         />
       </div>
-      {team && <TeamGrid company={address} {...team} />}
+      {ahead && <HomeDays company={address} {...ahead} />}
       {courses && (
         <>
           <TakeOne company={address} ground={ground} open={courses.open} />

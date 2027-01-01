@@ -164,7 +164,7 @@ function SentCertificate({
               {t({
                 description:
                   "A button. Turns down a certificate somebody sent from another school. Its photo is deleted.",
-                message: "It doesn’t count",
+                message: "Turn it down",
               })}
             </Button>
           }
@@ -176,7 +176,7 @@ function SentCertificate({
           >
             {t({
               description: "A button. Accepts a certificate somebody sent from another school.",
-              message: "It’s good",
+              message: "Accept it",
             })}
           </EnterButton>
         </BottomBarActions>

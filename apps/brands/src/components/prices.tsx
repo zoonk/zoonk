@@ -1,5 +1,7 @@
 import { useAppLocale } from "@/i18n/use-app-locale";
+import { BRAND_PRICES } from "@zoonk/company-prices/brand-amounts";
 import { useBrandPriceLines } from "@zoonk/company-prices/brand-price-lines";
+import { useEstimatedPrice } from "@zoonk/company-prices/estimated-price";
 import { em } from "@zoonk/ui/components/poster-field";
 import { SitePrice, SitePriceLines, SitePricesField } from "@zoonk/ui/components/site-prices";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
@@ -14,30 +16,60 @@ const SHORT_PRICE = 4;
 
 function PriceCard() {
   const t = useExtracted();
-  const { ai, lesson, month } = useBrandPriceLines(useAppLocale());
+  const locale = useAppLocale();
+  const estimate = useEstimatedPrice(locale);
+  const { lesson, month } = useBrandPriceLines(locale);
+
+  const draft = {
+    name: t({
+      description:
+        "On a company's prices: what it pays for each lesson Zoonk's AI writes. One it makes itself or with its own AI costs nothing. A phone has room for about 24 letters, as in “Cada aula da nossa IA”.",
+      message: "Each lesson our AI writes",
+    }),
+    note: t({
+      description:
+        "Under the price of each lesson our AI writes. It says two things that price depends on: the price above is for a lesson made from the company's documents, and {price}, such as “About $0.20”, is for one made from a video. The AI starts only once somebody has seen the price and pressed.",
+      message: "From your docs. {price} from a video. You see the price before it starts",
+      values: { price: estimate(BRAND_PRICES.draftFromRecordingAi) },
+    }),
+    price: estimate(BRAND_PRICES.draftFromMaterialAi),
+  };
 
   const included = [
     t({
       description:
-        "On the prices card, what a company's plan buys first: the company pays for the lessons, so its customers don't.",
-      message: "Lessons your customers don’t pay for",
-    }),
-    t({
-      description: "On the prices card, what a company gets: no limit on learners.",
-      message: "As many people as you like",
-    }),
-    t({
-      description: "On the prices card, what a company gets.",
-      message: "Courses from your website and docs",
-    }),
-    t({
-      description: "On the prices card, what a company gets to see about its learners.",
-      message: "Names, emails, questions and progress",
+        "On the prices card, what a company's plan has: no limit on its lessons or on who opens them.",
+      message: "As many lessons and people as you like",
     }),
     t({
       description:
-        "On the prices card, what a company gets: its own AI, such as Claude or ChatGPT, can write lessons and change its page.",
+        "On the prices card: whoever learns on a company's page never pays and needs no account.",
+      message: "People pay nothing and need no account",
+    }),
+    t({
+      description:
+        "On the prices card, what a company sees about each of its lessons: how many people opened it, got to each screen and went on to its product.",
+      message: "Where people stop, and what they ask for",
+    }),
+    t({
+      description:
+        "On the prices card, what a company sees about the people who agreed to share that with it.",
+      message: "Names and emails of people who share them",
+    }),
+    t({
+      description:
+        "On the prices card, what a company gets: its own AI, such as Claude or ChatGPT, can make lessons and change its page.",
       message: "Lessons and changes from your own AI",
+    }),
+    t({
+      description:
+        "On the prices card, what a company's page and lessons are drawn in: its own colors and typeface, from its website.",
+      message: "Your own colors and typeface",
+    }),
+    t({
+      description:
+        "On the prices card, what a company can do with its lessons: play them inside pages of its own website.",
+      message: "Lessons inside your own website",
     }),
     t({
       description: "On the prices card, what a company gets: its page in the languages it picks.",
@@ -51,11 +83,11 @@ function PriceCard() {
       <SitePrice isLong={month.price.length > SHORT_PRICE} per={month.per}>
         <b>{month.price}</b>
       </SitePrice>
-      <SitePriceLines lines={[lesson, ai]} />
+      <SitePriceLines lines={[lesson, draft]} />
       <StartLink id={WEBSITE_AGAIN_ID}>
         {t({
           description:
-            "[begin] The button that reads the website a company typed, the first step to its academy.",
+            "[begin] The button that reads the website a company typed, the first step to its page.",
           id: "startAcademy",
           message: "Start",
         })}

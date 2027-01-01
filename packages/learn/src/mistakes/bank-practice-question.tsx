@@ -1,7 +1,7 @@
 "use client";
 
 import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-labels";
-import { QuestionLead } from "../_components/question-title";
+import { QuestionLead } from "../_components/question-lead";
 import { ItemSetStimulus } from "../questions/item-set-stimulus";
 import { useSpokenText } from "../rich-text/use-spoken-text";
 import { QuestionInputs, drawsOwnTitle } from "../session/question-block/question-view";

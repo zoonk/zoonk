@@ -6,7 +6,7 @@ export default function NotFound() {
   const t = useExtracted();
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center p-5">
+    <main className="mx-auto flex min-h-dvh w-full max-w-240 flex-col p-5 lg:justify-center">
       <NothingHere title={t("Page not found")} />
     </main>
   );

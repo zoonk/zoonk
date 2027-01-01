@@ -2,6 +2,7 @@ import "server-only";
 import { eq, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { isTaughtHere } from "../../requirements/course-hours";
 import { isLawIn } from "../../requirements/laws-here";
 import { type LawCard } from "../../requirements/requirement-contract";
 import { findLawCard } from "../../requirements/requirements";
@@ -11,7 +12,6 @@ import { lockKeptTraining } from "../trainings/lock-training";
 import { putAwayNames } from "../trainings/put-away";
 import { followLaw } from "./_utils/follow-law";
 import { putLawOnList } from "./_utils/put-law-on-list";
-import { getWayHere } from "./_utils/way-taught";
 import { readPlaceCode, toReader } from "./law-reader";
 
 const MAX_PLACE = 6;
@@ -47,10 +47,7 @@ export const addLaw = defineTeamsChange({
       return notThere();
     }
 
-    const { company, isNew, ours, training } = await putLawOnList(
-      { db, tx },
-      { card, place, schedule },
-    );
+    const { company, isNew, training } = await putLawOnList({ db, tx }, { card, place, schedule });
 
     if (insteadOf) {
       const { organizationId, personId, userId } = actor;
@@ -65,8 +62,7 @@ export const addLaw = defineTeamsChange({
       output: {
         id: training.id,
         isReady: training.state === "ready",
-        isTaughtHere:
-          getWayHere(card, { ours, reader: toReader(company, { card, training }) }) === "here",
+        isTaughtHere: isTaughtHere(card, toReader(company, { card, training })),
       },
     };
   },

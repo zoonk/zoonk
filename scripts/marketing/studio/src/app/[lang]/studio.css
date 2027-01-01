@@ -4,3 +4,4 @@
 @import "../../../../../../apps/teams/src/app/teams.css";
 @source "../../";
 @source "../../../../../../apps/teams/src/components";
+@source "../../../../../../packages/editor/src";

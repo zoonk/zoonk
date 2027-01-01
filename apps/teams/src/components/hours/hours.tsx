@@ -1,7 +1,7 @@
 "use client";
 
 import { useChange } from "@/components/use-change";
-import { type WorkingHours } from "@zoonk/core/teams/messages/working-hours";
+import { type WorkingHours, workingHoursSchema } from "@zoonk/core/teams/messages/working-hours";
 import { ChoiceChip, ChoiceChips } from "@zoonk/learn/_components/choice-chips";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
@@ -69,7 +69,7 @@ function HoursRow({
   const setTime = (part: "from" | "to", time: string) => {
     const next = { ...hours, [part]: time };
 
-    if (time && next.from < next.to) {
+    if (workingHoursSchema.safeParse(next).success) {
       save(next);
     }
   };
@@ -98,7 +98,7 @@ function HoursRow({
       <span className="flex w-full items-center gap-2 sm:w-auto">
         <Input
           aria-label={t({
-            description: "When work starts, in a field with a time.",
+            description: "[clock-time] When work starts, in a field with a time.",
             message: "Starts at",
           })}
           className={TIME_CLASS}
@@ -108,7 +108,7 @@ function HoursRow({
         />
         <Input
           aria-label={t({
-            description: "When work ends, in a field with a time.",
+            description: "[clock-time] When work ends, in a field with a time.",
             message: "Ends at",
           })}
           className={TIME_CLASS}

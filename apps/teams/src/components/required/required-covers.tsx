@@ -8,6 +8,7 @@ import { CoverSkeleton } from "@zoonk/learn/_components/cover-skeleton";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { PeopleMeter } from "@zoonk/learn/_components/people-meter";
 import { getSticker } from "@zoonk/learn/stickers/stickers";
+import { cn } from "@zoonk/ui/lib/utils";
 import { PresentationIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
@@ -15,10 +16,23 @@ import { useNoCourseLabel } from "./no-course";
 import { RequiredDay } from "./required-day";
 
 type Seen = z.output<typeof listRequired.output>;
-type Training = Seen["trainings"][number];
+export type RequiredTraining = Seen["trainings"][number];
+type Training = RequiredTraining;
+
+/** Under a cover: a person teaches it. */
+export function InPerson() {
+  const noCourse = useNoCourseLabel();
+
+  return (
+    <span className="flex min-w-0 items-center gap-1.5">
+      <PresentationIcon aria-hidden="true" className="size-3.5 shrink-0" />
+      <span className="truncate">{noCourse("inPerson")}</span>
+    </span>
+  );
+}
 
 function CoverState({
-  training: { all, done, isGiven, isWaiting, taught },
+  training: { all, done, isGiven, isWaiting, taught, unwritten },
 }: {
   training: Training;
 }) {
@@ -37,25 +51,47 @@ function CoverState({
     );
   }
 
+  if (unwritten) {
+    return unwritten === "writing" ? (
+      t({
+        description: "Under a course that was given and is still being written.",
+        message: "Being written",
+      })
+    ) : (
+      <span className="text-warning-text font-medium">{t("Couldn’t be written")}</span>
+    );
+  }
+
   if (isGiven && all > 0) {
     return <PeopleMeter done={done} total={all} />;
   }
 
-  if (taught !== "here") {
-    return (
-      <span className="flex min-w-0 items-center gap-1.5">
-        {taught === "inPerson" && (
-          <PresentationIcon aria-hidden="true" className="size-3.5 shrink-0" />
-        )}
-        <span className="truncate">{noCourse(taught)}</span>
-      </span>
-    );
-  }
+  return taught === "inPerson" ? (
+    <InPerson />
+  ) : (
+    (noCourse(taught) ??
+      t({
+        description: "Under a course the company set up and gave to nobody.",
+        message: "Not given yet",
+      }))
+  );
+}
 
-  return t({
-    description: "Under a course the company set up and gave to nobody.",
-    message: "Not given yet",
-  });
+/** Where it stands, and the nearest day it's for. The day goes under words with no room beside them; a bar shrinks instead. */
+export function TrainingState({ today, training }: { today: string; training: Training }) {
+  return (
+    <span
+      className={cn(
+        "flex min-w-0 grow items-center justify-between gap-x-3",
+        training.taught === "inPerson" && "flex-wrap",
+      )}
+    >
+      <CoverState training={training} />
+      {training.nextOn && !training.isWaiting && (
+        <RequiredDay day={training.nextOn} today={today} />
+      )}
+    </span>
+  );
 }
 
 /** What needs the company first, then the nearest day. */
@@ -83,10 +119,7 @@ export function RequiredCovers({
           picture={training.picture}
           title={training.title}
         >
-          <CoverState training={training} />
-          {training.nextOn && !training.isWaiting && (
-            <RequiredDay day={training.nextOn} today={today} />
-          )}
+          <TrainingState today={today} training={training} />
         </CourseCover>
       ))}
     </CourseShelf>

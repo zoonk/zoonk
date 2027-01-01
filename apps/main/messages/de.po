@@ -373,10 +373,11 @@ msgctxt "qpMObd"
 msgid "Search or ask…"
 msgstr "Suchen oder fragen…"
 
+#. A search result's description for the page of a brand with no line of its own. {brand} is its name.
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/(courses)/page.tsx
-msgctxt "he1P6q"
-msgid "Say what you want to do with {brand}, and get a short plan of lessons for it. Start free."
-msgstr "Sag, was du mit {brand} machen möchtest, und erhalte einen kurzen Plan mit Lektionen dafür. Starte kostenlos."
+msgctxt "VHxwP9"
+msgid "Short lessons on {brand}, free to open."
+msgstr "Kurze Lektionen zu {brand}, kostenlos abrufbar."
 
 #. A search result's title for a brand's page. {brand} is its name.
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/(courses)/page.tsx
@@ -393,6 +394,7 @@ msgid "Jobs at {brand}"
 msgstr "Jobs bei {brand}"
 
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/layout.tsx
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/products/[productSlug]/layout.tsx
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 #: src/components/catalog-site/catalog-index.tsx
 #: src/components/catalog-site/catalog-list.tsx
@@ -436,12 +438,6 @@ msgctxt "falxcB"
 msgid "Jobs on {product}"
 msgstr "Jobs bei {product}"
 
-#. A tab on a product's page: what it is and what people do with it.
-#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/products/[productSlug]/layout.tsx
-msgctxt "g5pX-a"
-msgid "About"
-msgstr "Über"
-
 #. A tab on a product's page: what's new in it.
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/products/[productSlug]/layout.tsx
 msgctxt "recCg9"
@@ -473,9 +469,9 @@ msgid "Learn to use what you have, from who makes it"
 msgstr "Lerne, deine Produkte zu nutzen, direkt vom Hersteller"
 
 #: src/app/[lang]/(app)/(directory)/brands/page.tsx
-msgctxt "zd5WC5"
-msgid "Find the brands you use and follow them. Say what you want to do, and get a short plan of lessons for it."
-msgstr "Finde die Marken, die du nutzt, und folge ihnen. Sag, was du damit machen möchtest, und erhalte einen kurzen Plan mit Lektionen dafür."
+msgctxt "ZY94y2"
+msgid "Find the brands you use and follow them. Their short lessons show what each product does and how to use it."
+msgstr "Finde die Marken, die du nutzt, und folge ihnen. In ihren kurzen Lektionen erfährst du, was die einzelnen Produkte tun und wie du sie verwendest."
 
 #: src/app/[lang]/(app)/(learn)/collection/page.tsx
 msgctxt "uK806n"
@@ -923,6 +919,7 @@ msgstr "{left, number} von {total, number} übrig"
 #: src/app/[lang]/(app)/(settings)/subscription/free-allowance.tsx
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/app/[lang]/(courses)/crawler/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/route.ts
 msgctxt "iqLF8D"
 msgid "Lessons"
 msgstr "Lektionen"
@@ -939,6 +936,7 @@ msgctxt "2mLJuF"
 msgid "Uploads today"
 msgstr "Uploads heute"
 
+#. [plan-name] The free plan's name.
 #: src/app/[lang]/(app)/(settings)/subscription/free-allowance.tsx
 #: src/components/pricing/pricing-words.ts
 msgctxt "tf1lIh"
@@ -1070,6 +1068,17 @@ msgctxt "EpdL-z"
 msgid "They show up after your first lesson."
 msgstr "Du siehst sie nach deiner ersten Lektion."
 
+#: src/app/[lang]/(app)/(stats)/_components/stats-calendar.tsx
+msgctxt "o0vS8L"
+msgid "Past 12 months"
+msgstr "Letzte 12 Monate"
+
+#. Title over a calendar of days on a phone, which shows only its last 26 weeks.
+#: src/app/[lang]/(app)/(stats)/_components/stats-calendar.tsx
+msgctxt "eWUXBX"
+msgid "Past 6 months"
+msgstr "Letzte 6 Monate"
+
 #: src/app/[lang]/(app)/(stats)/_components/stats-nav.tsx
 #: src/lib/public/public-labels.ts
 msgctxt "9uOFF3"
@@ -1080,17 +1089,6 @@ msgstr "Überblick"
 msgctxt "QbGIBZ"
 msgid "Your stats"
 msgstr "Deine Statistiken"
-
-#: src/app/[lang]/(app)/(stats)/activity/activity-calendar.tsx
-msgctxt "o0vS8L"
-msgid "Past 12 months"
-msgstr "Letzte 12 Monate"
-
-#. Title over a calendar of days on a phone, which shows only its last 26 weeks.
-#: src/app/[lang]/(app)/(stats)/activity/activity-calendar.tsx
-msgctxt "eWUXBX"
-msgid "Past 6 months"
-msgstr "Letzte 6 Monate"
 
 #: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
 msgctxt "eos-eP"
@@ -1111,17 +1109,17 @@ msgctxt "MnYAxL"
 msgid "Activity by day"
 msgstr "Aktivität nach Tag"
 
-#. [activity-legend] The dark end of a heatmap's legend: more activity.
-#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
-msgctxt "activityLegend.I5NMJ8"
-msgid "More"
-msgstr "Mehr"
-
 #. Legend of a heatmap, from the lightest to the darkest squares.
 #: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
 msgctxt "activityLegend.Xsvev8"
 msgid "Activity from less to more"
 msgstr "Von wenig bis viel Aktivität"
+
+#. [activity-legend] The dark end of a heatmap's legend: more activity.
+#: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
+msgctxt "activityLegend.I5NMJ8"
+msgid "More"
+msgstr "Mehr"
 
 #. [activity-legend] The light end of a heatmap's legend: less activity.
 #: src/app/[lang]/(app)/(stats)/activity/activity-days.ts
@@ -1150,55 +1148,66 @@ msgctxt "ZmlNQ3"
 msgid "Activity"
 msgstr "Aktivität"
 
-#. A chart day's value, shown in a small tooltip under the day's date, for a day without an Energy value.
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
+#. A calendar day's value, shown in a small tooltip under the day's date, for a day without an Energy value.
+#: src/app/[lang]/(app)/(stats)/energy/energy-calendar.tsx
 msgctxt "VmQeBl"
 msgid "No Energy recorded"
 msgstr "Keine Energie erfasst"
 
-#. A chart day's value, shown in a small tooltip under the day's date: the buddy's Energy that day, such as “72% Energy”.
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
+#. A calendar day's value, shown in a small tooltip under the day's date: the buddy's Energy that day, such as “72% Energy”.
+#: src/app/[lang]/(app)/(stats)/energy/energy-calendar.tsx
 msgctxt "J89SkG"
 msgid "{percentage} Energy"
 msgstr "{percentage} Energie"
 
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
-msgctxt "OIM20v"
-msgid "Past 30 days"
-msgstr "Letzte 30 Tage"
-
-#. Beside the title of an Energy chart of the past 30 days, after a small full battery: on how many of those days the buddy's Energy reached 100%, such as “Full on 3 days”.
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
-msgctxt "Ac01M1"
-msgid "{count, plural, one {Full on # day} other {Full on # days}}"
-msgstr "{count, plural, one {An # Tag voll} other {An # Tagen voll}}"
-
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
+#: src/app/[lang]/(app)/(stats)/energy/energy-calendar.tsx
 msgctxt "0i1UHO"
 msgid "Energy by day"
 msgstr "Energie nach Tag"
 
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
-msgctxt "zWgbGg"
-msgid "Today"
-msgstr "Heute"
-
-#. [energy-level] The buddy's Energy now, as a big number, such as “72% today”.
-#: src/app/[lang]/(app)/(stats)/energy/energy-today.tsx
-msgctxt "FTi3b8"
-msgid "{percentage} today"
-msgstr "{percentage} heute"
-
-#: src/app/[lang]/(app)/(stats)/energy/page.tsx
-msgctxt "hxaZeg"
-msgid "Your Energy now and over the past 30 days."
-msgstr "Deine Energie jetzt und in den letzten 30 Tagen."
-
+#: src/app/[lang]/(app)/(stats)/energy/energy-calendar.tsx
 #: src/app/[lang]/(app)/(stats)/energy/page.tsx
 #: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
 msgctxt "cVpmV7"
 msgid "Energy"
 msgstr "Energie"
+
+#. A total under the Energy page's calendar, after a small full battery, with its number drawn large: on how many days ever the learner's Energy was at 100%, such as “3 days at full Energy”. Energy is this page's title, the battery, never Brain Power. Start with the number, and write no percent or other number.
+#: src/app/[lang]/(app)/(stats)/energy/energy-full-days.tsx
+msgctxt "39fcXl"
+msgid "{count, plural, one {# day at full Energy} other {# days at full Energy}}"
+msgstr "{count, plural, one {# Tag mit voller Energie} other {# Tage mit voller Energie}}"
+
+#: src/app/[lang]/(app)/(stats)/energy/energy-how-it-works.tsx
+msgctxt "HK3ph8"
+msgid "How it works"
+msgstr "So funktioniert es"
+
+#: src/app/[lang]/(app)/(stats)/energy/energy-how-it-works.tsx
+msgctxt "_g2zOj"
+msgid "Right answer"
+msgstr "Richtige Antwort"
+
+#: src/app/[lang]/(app)/(stats)/energy/energy-how-it-works.tsx
+msgctxt "vwnuQf"
+msgid "Wrong answer"
+msgstr "Falsche Antwort"
+
+#: src/app/[lang]/(app)/(stats)/energy/energy-how-it-works.tsx
+msgctxt "LTvLZy"
+msgid "Day without study"
+msgstr "Tag ohne Lernen"
+
+#. Under the big number on the Energy page, such as “72%”: what the number measures. A label, never a question: it grows as the learner studies often and shrinks slowly when they stop.
+#: src/app/[lang]/(app)/(stats)/energy/energy-today.tsx
+msgctxt "yk1CKo"
+msgid "How strong your study habit is"
+msgstr "Stärke deiner Lernroutine"
+
+#: src/app/[lang]/(app)/(stats)/energy/page.tsx
+msgctxt "cn9_ch"
+msgid "Your Energy now and over the past 12 months, and how it works."
+msgstr "Deine Energy jetzt und im Verlauf der letzten 12 Monate sowie ihre Funktionsweise."
 
 #: src/app/[lang]/(app)/(stats)/level/belt-rack.tsx
 msgctxt "CIQa5T"
@@ -1238,11 +1247,11 @@ msgctxt "3q3PUS"
 msgid "{level} {belt}"
 msgstr "{level} {belt}"
 
-#. The learner's Brain Power atop the Level page, with the unit's short form, such as “4,340 BP”.
+#. The learner's Brain Power atop the Level page. The unit's short form follows its full name in parentheses, since the rest of the page uses the short form alone, such as “4,340 Brain Power (BP)”. A language whose short form is the full name leaves the parentheses out.
 #: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
-msgctxt "fcfkWl"
-msgid "{points} BP"
-msgstr "{points} BP"
+msgctxt "CJMl_8"
+msgid "{points} Brain Power (BP)"
+msgstr "{points} Brain Power (BP)"
 
 #: src/app/[lang]/(app)/(stats)/level/level-progression.tsx
 msgctxt "GfOLmq"
@@ -1413,11 +1422,14 @@ msgstr "Lektion starten"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/library-lesson-page.tsx
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
+#: src/app/[lang]/(courses)/crawler/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/route.ts
+#: src/app/[lang]/(courses)/crawler/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/route.ts
 msgctxt "tL5vvE"
 msgid "What you’ll learn"
 msgstr "Was du lernst"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/library-lesson-page.tsx
+#: src/app/[lang]/(courses)/crawler/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/route.ts
 msgctxt "DybWe7"
 msgid "Lessons in {chapter}"
 msgstr "Lektionen in {chapter}"
@@ -1451,6 +1463,11 @@ msgctxt "e4TQpo"
 msgid "{minutes, plural, one {# minute. No account needed.} other {# minutes. No account needed.}}"
 msgstr "{minutes, plural, one {# Minute. Kein Konto nötig.} other {# Minuten. Kein Konto nötig.}}"
 
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-metadata.ts
+msgctxt "DcXGUl"
+msgid "{chapter}: {course} course"
+msgstr "{chapter}: Kurs {course}"
+
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 msgctxt "marketing.F07KQT"
 msgid "{minutes, plural, one {After this minute} other {After these # minutes}}"
@@ -1481,11 +1498,6 @@ msgstr "Wenn du startest, erstellen wir die Lektionen für dieses Kapitel."
 msgctxt "marketing.Ws0AiC"
 msgid "Lessons in <em>this chapter.</em>"
 msgstr "Lektionen in <em>diesem Kapitel.</em>"
-
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/page.tsx
-msgctxt "DcXGUl"
-msgid "{chapter}: {course} course"
-msgstr "{chapter}: Kurs {course}"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/edition-notice.tsx
 msgctxt "mHs85k"
@@ -1806,10 +1818,11 @@ msgctxt "aG_1vT"
 msgid "The limit covers only your page, so new lessons use each learner’s own Zoonk plan."
 msgstr "Das Limit deckt nur deine Seite ab, also laufen neue Lektionen über den eigenen Zoonk-Tarif jeder Person."
 
+#. Under “Add Spanish to your page?”. The page's own words are the line under its name and what it says of each product; lessons aren't translated.
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "5dQiS1"
-msgid "We write it from your website."
-msgstr "Wir erstellen sie anhand deiner Website."
+msgctxt "miLZgL"
+msgid "We translate the page’s own words, not its lessons."
+msgstr "Wir übersetzen die eigenen Texte der Seite, nicht die Lektionen."
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "Rj3inU"
@@ -2039,12 +2052,6 @@ msgstr "Du bist bei Zoonk als {email} angemeldet."
 msgctxt "QRccCM"
 msgid "Page not found"
 msgstr "Seite nicht gefunden"
-
-#. In the list of what a company sees about someone: what they asked for help with on its page.
-#: src/app/[lang]/continue/page.tsx
-msgctxt "t84KFp"
-msgid "What you ask {brand} for"
-msgstr "Wobei du {brand} um Hilfe bittest"
 
 #. In the list of what a company sees about someone: which of its jobs they're getting ready for.
 #: src/app/[lang]/continue/page.tsx
@@ -2369,6 +2376,12 @@ msgctxt "ILuHAq"
 msgid "A study plan"
 msgstr "Ein Lernplan"
 
+#. Over the title of a study plan someone else shared with the reader.
+#: src/app/[lang]/plan-link/[planId]/page.tsx
+msgctxt "cEWf-F"
+msgid "Shared plan"
+msgstr "Geteilter Plan"
+
 #. Heading over the list of a shared study plan's parts. “it” is the plan.
 #: src/app/[lang]/plan-link/[planId]/page.tsx
 msgctxt "fzONfN"
@@ -2379,12 +2392,6 @@ msgstr "Das steckt im Plan"
 msgctxt "3F537J"
 msgid "You get your own plan for the same goal. It starts from what you already know."
 msgstr "Du bekommst deinen eigenen Plan für dasselbe Ziel. Er baut auf dem auf, was du schon weißt."
-
-#. Over the title of a study plan someone else shared with the reader.
-#: src/app/[lang]/plan-link/[planId]/page.tsx
-msgctxt "cEWf-F"
-msgid "Shared plan"
-msgstr "Geteilter Plan"
 
 #: src/app/[lang]/plan-link/[planId]/page.tsx
 msgctxt "B86AAq"
@@ -2629,6 +2636,7 @@ msgid "Search courses"
 msgstr "Kurse suchen"
 
 #: src/components/catalog-site/course-bar.tsx
+#: src/components/catalog/course-progress.tsx
 msgctxt "qOX_mN"
 msgid "Start course"
 msgstr "Kurs starten"
@@ -2826,16 +2834,16 @@ msgctxt "marketing.g7SO0E"
 msgid "Written for <em>where you are.</em>"
 msgstr "Geschrieben für <em>deinen Lernstand.</em>"
 
+#. An exam's probable date, which its organizer can still move.
+#: src/components/catalog-site/exam-day.tsx
+msgctxt "marketing.ggLQ85"
+msgid "Expected {date}"
+msgstr "Voraussichtlich {date}"
+
 #: src/components/catalog-site/exam-facts.tsx
 msgctxt "marketing.xuAlmp"
 msgid "Exam date"
 msgstr "Prüfungstermin"
-
-#. An exam's probable date, which its organizer can still move.
-#: src/components/catalog-site/exam-facts.tsx
-msgctxt "marketing.ggLQ85"
-msgid "Expected {date}"
-msgstr "Voraussichtlich {date}"
 
 #. Before the name of the organization that runs an exam.
 #: src/components/catalog-site/exam-facts.tsx
@@ -2870,16 +2878,16 @@ msgctxt "marketing.R9RxR-"
 msgid "{count, plural, one {Show # more} other {Show # more}}"
 msgstr "{count, plural, one {Noch # anzeigen} other {Noch # anzeigen}}"
 
-#: src/components/catalog-site/exam-syllabus.tsx
-msgctxt "marketing.4xVQux"
-msgid "What’s on the exam"
-msgstr "Was in der Prüfung drankommt"
-
 #. Link to the official document that announces an exam and says what's on it (in Brazil, the “edital”). Use the word candidates use for it.
 #: src/components/catalog-site/exam-syllabus.tsx
 msgctxt "marketing.-8fX-k"
 msgid "Official guide"
 msgstr "Offizieller Prüfungsleitfaden"
+
+#: src/components/catalog-site/exam-syllabus.tsx
+msgctxt "marketing.4xVQux"
+msgid "What’s on the exam"
+msgstr "Was in der Prüfung drankommt"
 
 #: src/components/catalog-site/lesson-opening.tsx
 msgctxt "4NMpnC"

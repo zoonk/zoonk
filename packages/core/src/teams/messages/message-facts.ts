@@ -17,14 +17,13 @@ import {
 } from "../money/read-bill-facts";
 import {
   type BuddyFacts,
-  type FirstMonthFacts,
   type NewPeopleFacts,
   readBuddy,
-  readFirstMonth,
   readNewPeople,
 } from "../path/month-messages";
 import { readLastDayBefore } from "../people/_utils/read-hand-over";
 import { readToday } from "../people/_utils/read-today";
+import { type GivenFacts, readGiven } from "./read-given";
 import {
   type ShownAnswerFacts,
   type ShownFacts,
@@ -33,14 +32,12 @@ import {
 } from "./read-practice-messages";
 import {
   type DueSoonFacts,
-  type GivenFacts,
   type LeadWeekFacts,
   type NudgeFacts,
   type StillRightFacts,
   type ToTeachFacts,
   findCoursePath,
   readDueSoon,
-  readGiven,
   readLeadWeek,
   readNudge,
   readStillRight,
@@ -68,7 +65,6 @@ export type TeamsMessageFacts = {
   asked: { names: string[] };
   dueSoon: DueSoonFacts;
   buddy: BuddyFacts;
-  firstMonth: FirstMonthFacts;
   given: GivenFacts;
   invite: {
     buddy: string | null;
@@ -237,8 +233,6 @@ export const MESSAGE_READERS: Readers = {
   },
 
   dueSoon: { read: readDueSoon, to: "themselves" },
-
-  firstMonth: { read: readFirstMonth, to: "themselves" },
 
   given: { read: readGiven, to: "themselves" },
 

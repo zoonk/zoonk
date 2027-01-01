@@ -1,22 +1,25 @@
 import "server-only";
 import { type TeamsWork, type TransactionClient, asc, foundRow, tables } from "@zoonk/db";
 import { latest } from "@zoonk/utils/calendar-day";
+import { chunk } from "@zoonk/utils/chunk";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { inTurn } from "../../_utils/in-turn";
 import { matching } from "../access/matching";
 import { type SystemDb, systemDb } from "../access/system-db";
+import { oweGiven } from "../messages/owe-message";
 import { getWorkingMoment, pickWorkingHours } from "../messages/working-hours";
-import { IN_A_MONTH } from "../path/_utils/in-a-month";
+import { IN_A_MONTH, isOnMonthAlone } from "../path/_utils/in-a-month";
 import { readGivenRows } from "../path/_utils/month-rows";
 import { isAwayOn } from "../people/_utils/is-away";
 import { lockPeople } from "./_utils/lock-people";
 import { mayGive } from "./_utils/may-give";
-import { type MovedWork } from "./_utils/plan-open";
+import { type MovedWork, type NewWork } from "./_utils/plan-open";
 import { planWorks } from "./_utils/plan-works";
 import { type PlannedPerson } from "./_utils/planned";
 import { type PlannedCompany, listAssignments, toHeldRow } from "./_utils/planned-assignments";
 import { toPlannedProofs } from "./_utils/planned-proofs";
 import { withoutWaiting } from "./_utils/without-waiting";
+import { GIVE_LOT } from "./give-lot";
 
 const PLANNED_COMPANY = {
   country: true,
@@ -69,6 +72,7 @@ async function planPeople(
     redatedId = null,
     rescheduledId = null,
     returned,
+    tx,
   }: {
     company: PlannedCompany;
     /** As if they came in this minute, to say what waits for somebody who isn't there yet. */
@@ -78,6 +82,7 @@ async function planPeople(
     redatedId?: string | null;
     rescheduledId?: string | null;
     returned?: Returned;
+    tx: TransactionClient;
   },
 ) {
   const { timeZone, workingHours } = company;
@@ -88,6 +93,7 @@ async function planPeople(
     company,
     groupIds: [...new Set(people.flatMap(({ groups }) => groups.map(({ groupId }) => groupId)))],
     personIds: people.map(({ id }) => id),
+    tx,
   });
 
   const rows = await readGivenRows(
@@ -155,18 +161,64 @@ async function planPeople(
     return isAwayOn(today, person) ? { ...plan, create: [] } : plan;
   });
 
-  return { people, plans };
+  return { assignmentsFor, people, plans };
+}
+
+type Planned = Awaited<ReturnType<typeof planPeople>>;
+
+/**
+ * Nobody writes to somebody about what they find there as they come in, which their invitation says too, or about one
+ * more thing on the page of a month they're in.
+ */
+function listFound(
+  { assignmentsFor, people }: Planned,
+  { isComingIn, missing }: { isComingIn: boolean; missing: readonly NewWork[] },
+): ReadonlySet<NewWork> {
+  const pathOf = new Map(
+    assignmentsFor([]).flatMap(({ id, month }) => (month ? [[id, month.pathId]] : [])),
+  );
+
+  const isIn = new Set(
+    isComingIn
+      ? []
+      : people.filter(({ stays }) => stays.some(({ toDay }) => !toDay)).map(({ id }) => id),
+  );
+
+  const months = new Set(
+    people.flatMap(({ id, works }) =>
+      works.flatMap(({ assignment: { pathId } }) => (pathId ? [`${id}:${pathId}`] : [])),
+    ),
+  );
+
+  return new Set(
+    missing.filter((work) => {
+      const pathId = pathOf.get(work.assignmentId) ?? null;
+      const isOnPage = isOnMonthAlone({ ...work, assignment: { pathId } });
+      return !isIn.has(work.personId) || (isOnPage && months.has(`${work.personId}:${pathId}`));
+    }),
+  );
+}
+
+/** What they have that no message told them of, such as when the mail service refused it for days. */
+function listUntold({ people, plans }: Planned) {
+  const dropped = new Set(plans.flatMap(({ drop }) => drop));
+
+  return people
+    .filter(({ stays }) => stays.some(({ toDay }) => !toDay))
+    .flatMap(({ works }) => works)
+    .filter(({ doneOn, id, toldAt }) => !doneOn && !toldAt && !dropped.has(id));
 }
 
 /**
  * Giving, joining, moving, coming back, stopping and next year all end here, and asking twice changes
- * nothing.
+ * nothing. Whoever got something hears of it once, whoever gave it and whatever the write was for.
  *
- * What came to be theirs is returned, for whoever writes to them. Up to `GIVE_LOT` people at once.
+ * Up to `GIVE_LOT` people at once.
  */
 export async function giveMissing(
   tx: TransactionClient,
   {
+    isComingIn = false,
     now,
     organizationId,
     personIds,
@@ -174,6 +226,8 @@ export async function giveMissing(
     rescheduledId = null,
     returned,
   }: {
+    /** This write lets them in. */
+    isComingIn?: boolean;
     now: Date;
     organizationId: string;
     personIds: readonly string[];
@@ -182,11 +236,11 @@ export async function giveMissing(
     rescheduledId?: string | null;
     returned?: Returned;
   },
-): Promise<TeamsWork[]> {
+): Promise<void> {
   const ids = [...new Set(personIds)];
 
   if (ids.length === 0) {
-    return [];
+    return;
   }
 
   await lockPeople(tx, { organizationId, personIds: ids });
@@ -199,14 +253,17 @@ export async function giveMissing(
     }),
   );
 
-  const { people, plans } = await planPeople(db, {
+  const planned = await planPeople(db, {
     company,
     now,
     personIds: ids,
     redatedId,
     rescheduledId,
     returned,
+    tx,
   });
+
+  const { people, plans } = planned;
 
   await db
     .delete(tables.teamsWorks)
@@ -226,12 +283,45 @@ export async function giveMissing(
   const missing = await withoutWaiting(db, {
     missing: plans.flatMap(({ create }) => create),
     now,
+    organizationId,
     people: people.map(({ id, language }) => ({ id, language: language ?? languages[0] ?? null })),
+    tx,
   });
 
-  return missing.length > 0 && (await mayGive(tx, { closedAt, now, organizationId }))
-    ? db.insert(tables.teamsWorks).values(missing).onConflictDoNothing().returning()
-    : [];
+  const untold = listUntold(planned);
+  const isNothing = missing.length + untold.length === 0;
+
+  if (isNothing || !(await mayGive(tx, { closedAt, now, organizationId }))) {
+    return;
+  }
+
+  const found = listFound(planned, { isComingIn, missing });
+
+  const works =
+    missing.length === 0
+      ? []
+      : await db
+          .insert(tables.teamsWorks)
+          .values(missing.map((work) => ({ ...work, toldAt: found.has(work) ? now : null })))
+          .onConflictDoNothing()
+          .returning();
+
+  await oweGiven(tx, {
+    now,
+    organizationId,
+    // The last of each person's names their message, and one being sent has an older one's name.
+    works: [...untold, ...works.filter(({ toldAt }) => toldAt === null)],
+  });
+}
+
+/** However many people, in one write. */
+export async function giveMissingToAll(
+  tx: TransactionClient,
+  { personIds, ...given }: { now: Date; organizationId: string; personIds: readonly string[] },
+): Promise<void> {
+  await inTurn(chunk([...new Set(personIds)], GIVE_LOT), (lot) =>
+    giveMissing(tx, { ...given, personIds: lot }),
+  );
 }
 
 /** What these people get the moment they're in, as if that were now: what waits for whoever isn't there yet. */
@@ -260,6 +350,7 @@ export async function findWhatWaits(
     isArriving: true,
     now,
     personIds: [...personIds],
+    tx,
   });
 
   // Somebody on the list before their first day may have something already.

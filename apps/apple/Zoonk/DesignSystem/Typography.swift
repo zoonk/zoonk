@@ -38,6 +38,9 @@ extension TypeStyle {
     size: 30, relativeTo: .title, weight: .semibold, tracking: -0.035, lineHeight: 34.0 / 30)
   /// Main's `text-section`.
   static let section = TypeStyle(size: 20, relativeTo: .title3, weight: .semibold, tracking: -0.02)
+  /// Main's `text-lg leading-7` on a course in a company's list, over the line about it.
+  static let courseTitle = TypeStyle(
+    size: 18, relativeTo: .body, weight: .medium, tracking: -0.025, lineHeight: 28.0 / 18)
   /// Main's `text-2xl leading-tight`: what's next, on a card of its own.
   static let coverTitle = TypeStyle(
     size: 24, relativeTo: .title2, weight: .semibold, tracking: -0.025, lineHeight: 1.25)
@@ -62,6 +65,18 @@ extension TypeStyle {
   /// A lesson's running text.
   static let lessonText = TypeStyle(
     size: 18, relativeTo: .body, weight: .regular, lineHeight: 1.625)
+  /// A company's screen of words alone, main's `text-[1.625rem] leading-tight`.
+  static let said = TypeStyle(
+    size: 26, relativeTo: .title, weight: .regular, tracking: -0.025, lineHeight: 1.25)
+  /// The same on a tablet, main's `text-4xl leading-tight`.
+  static let wideSaid = TypeStyle(
+    size: 36, relativeTo: .largeTitle, weight: .regular, tracking: -0.025, lineHeight: 1.25)
+  /// The line over a company's code or picture, main's `text-xl leading-snug`.
+  static let lessonLine = TypeStyle(
+    size: 20, relativeTo: .title3, weight: .regular, lineHeight: 1.375)
+  /// The same beside it, main's `text-2xl leading-snug`.
+  static let besideLine = TypeStyle(
+    size: 24, relativeTo: .title2, weight: .regular, lineHeight: 1.375)
   /// Main's `LessonContext`, the table, code or words a check asks about, and its `ExampleLine`.
   static let lessonContext = TypeStyle(
     size: 16, relativeTo: .callout, weight: .regular, lineHeight: 1.625)
@@ -402,12 +417,41 @@ private struct TypeStyleModifier: ViewModifier {
       styled
         .lineSpacing(0)
         .lineHeight(.multiple(factor: lineHeight))
+        .drawsBelowTrimmedLine(-extra)
         .padding(.top, extra / 2)
         .padding(.bottom, -extra / 2)
     } else {
       styled
         .lineSpacing(extra)
         .lineHeight(nil)
+    }
+  }
+}
+
+extension View {
+  /// iOS 26 draws text only inside its lines, so one trimmed by `room` loses the bottom of its last
+  /// line's "p" and "g". iOS 27.3 draws them whole. A text with a renderer of its own, such as
+  /// `handMarks(_:)`, sets it before its role: the one nearest the text draws it.
+  @ViewBuilder
+  fileprivate func drawsBelowTrimmedLine(_ room: Double) -> some View {
+    if #available(iOS 27.3, *) {
+      self
+    } else {
+      textRenderer(RoomBelowRenderer(room: room))
+    }
+  }
+}
+
+private struct RoomBelowRenderer: TextRenderer {
+  let room: Double
+
+  var displayPadding: EdgeInsets {
+    EdgeInsets(top: 0, leading: 0, bottom: room, trailing: 0)
+  }
+
+  func draw(layout: Text.Layout, in context: inout GraphicsContext) {
+    for line in layout {
+      context.draw(line)
     }
   }
 }

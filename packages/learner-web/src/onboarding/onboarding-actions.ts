@@ -32,6 +32,7 @@ import { readRevealedPlan } from "../lib/goals/revealed-plan";
 import { sentOnboardingMissionsSchema } from "../lib/onboarding-missions/sent-onboarding-missions";
 import { logRefusedInput } from "../lib/refused-input";
 import { toPlacementOutcome } from "./placement-outcome";
+import { readSetup } from "./read-setup";
 
 const createdGoalsSchema = z.object({
   firstLesson: onboardingFirstLessonSchema.nullable(),
@@ -178,13 +179,23 @@ export async function finishPlacementTestAction(
   };
 }
 
-export async function getPlanAction(goalId: Unchecked<string>): Promise<PlanOutcome> {
+export async function getPlanAction(
+  goalId: Unchecked<string>,
+  tailor?: Unchecked<boolean>,
+): Promise<PlanOutcome> {
   if (!isUuid(goalId)) {
     return { status: "failed" };
   }
 
   const revealed = await readRevealedPlan(goalId);
-  return revealed ? { ...revealed, status: "ready" } : { status: "failed" };
+
+  if (!revealed) {
+    return { status: "failed" };
+  }
+
+  const waits = !revealed.plan.ready || revealed.plan.notice === "reading";
+  const setup = waits ? null : await readSetup({ goalId, tailor: tailor === true });
+  return { ...revealed, asking: setup?.asking ?? null, status: "ready" };
 }
 
 export async function releaseSetupAction(input: unknown) {

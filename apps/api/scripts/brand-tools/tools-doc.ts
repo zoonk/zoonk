@@ -6,7 +6,7 @@ import { type CompanyProduct } from "@zoonk/core/companies/get-company-editor";
 const WORDS = {
   brands: {
     changes:
-      "What can change: your page's words, topics, products and what people do with them, courses, chapters, lessons and their screens, practice questions, documents, job openings, and your company's name, color, languages and social links. `describe_changes` says how.",
+      "What can change: your page's words, topics and products, lessons with their pictures and code, courses for your page and for your team, documents, job openings, and your company's name, color, languages and social links. `describe_changes` says how.",
     group: "brand",
     suggest:
       "Nothing here changes your page or your bill. A person [approves it first](/docs/approving), with a passkey.",

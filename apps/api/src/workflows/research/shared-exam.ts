@@ -4,6 +4,7 @@ import {
   type ResearchAnalytics,
   toPlanAnalytics,
 } from "@zoonk/core/library/sources/research-analytics";
+import { normalizeIdentityText } from "@zoonk/utils/identity-key";
 import { lookUpExamDays } from "./exam-days";
 import { findAndStoreSources } from "./research-sources";
 import { lookUpChoiceOptionsStep } from "./steps/choice-options-step";
@@ -11,15 +12,13 @@ import { planSharedExamSearchStep } from "./steps/plan-research-step";
 import { lookUpSubjectQuestionsStep } from "./steps/subject-questions-step";
 import { lookUpTopicFrequencyStep } from "./steps/topic-frequency-step";
 
-/** One run reads an exam at a time, whoever asked for it; the others wait for its reading. */
+/** One run reads a job, phase or paper of an exam at a time, whoever asked for it; the others wait for its reading. */
 export function getSharedExamToken({
-  identity,
-  identityKey,
-}: {
-  identity: Pick<ExamIdentity, "language">;
-  identityKey: string;
-}): string {
-  return `research:${identity.language}:${identityKey}`;
+  examId,
+  language,
+  role,
+}: Pick<ExamIdentity, "examId" | "language" | "role">): string {
+  return `research:${examId}:${language}:${normalizeIdentityText(role ?? "")}`;
 }
 
 /** An edition's year and number ("47º Exame", "1º semestre de 2026"), never the words around them. */

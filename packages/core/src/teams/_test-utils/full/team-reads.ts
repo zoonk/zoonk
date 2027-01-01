@@ -146,7 +146,6 @@ export const TEAM_READS: Partial<Record<string, readonly FullRead[]>> = {
   readListed: [inOwnWorld({ input: addTypedList })],
   readPeopleList: [inOwnWorld({ input: startTypedList })],
   seeHome: [inOwnWorld({ input: (world) => leaveUnsigned(world, ["nina"]).then(() => ({})) })],
-  seeMyTeam: [inOwnWorld({ as: "leo", input: nothing })],
   seePlace: [{ input: placeOfCida }],
   seeProgress: [
     inOwnWorld({ input: finishTogether }),

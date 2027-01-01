@@ -121,6 +121,20 @@ describe("a page its lessons were written from changes", () => {
     });
   });
 
+  it("never asks about a lesson on the company's page, which only a person changes", async () => {
+    const { courseId, documentId, organizationId, product } = await taughtDocument();
+
+    await db
+      .insert(tables.academyCourses)
+      .values({ courseId, kind: "howTo", language: "en", position: 0, productId: product.id });
+
+    await change(documentId, page("refunds", "Refunds take 20 days."));
+    await checkLessons(documentId);
+
+    expect(findChangedLessons).not.toHaveBeenCalled();
+    await expect(waitingFor(organizationId)).resolves.toStrictEqual([]);
+  });
+
   it("says nothing of what a team's document holds, which a connected AI tool would read", async () => {
     const { documentId, lessonId, organizationId } = await taughtDocument({
       audience: "team",

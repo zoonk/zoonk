@@ -7,6 +7,10 @@ import {
   readRequestedPage,
 } from "@zoonk/core/page-requests/_utils/page-course";
 import { findOrCreateExamPage } from "@zoonk/core/page-requests/exam-page-row";
+import {
+  listExamPagesToOrder,
+  listExamTopicsToOrder,
+} from "@zoonk/core/page-requests/exam-topics-to-order";
 import { listExamsWithoutPage } from "@zoonk/core/page-requests/exams-without-page";
 import { type PageOpening, readPageOpenings } from "@zoonk/core/page-requests/page-openings";
 import {
@@ -116,4 +120,14 @@ export async function listExamsWithoutPageStep(
 ): ReturnType<typeof listExamsWithoutPage> {
   "use step";
   return listExamsWithoutPage(input);
+}
+
+export async function listExamTopicsToOrderStep(courseId: string): Promise<string[]> {
+  "use step";
+  return listExamTopicsToOrder(courseId);
+}
+
+export async function listExamPagesToOrderStep(): Promise<string[]> {
+  "use step";
+  return listExamPagesToOrder();
 }

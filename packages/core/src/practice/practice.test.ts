@@ -8,6 +8,7 @@ import { MS_PER_DAY, MS_PER_SECOND } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { settleHoldInWrite } from "../brands/billing/charges";
+import { actWhileDeciding } from "../teams/_test-utils/act-while";
 import { ask, get } from "../teams/_test-utils/ask-teams";
 import { innerOwn } from "../teams/_test-utils/capabilities";
 import { startPaying } from "../teams/_test-utils/paying-team";
@@ -773,6 +774,30 @@ describe("a practice", () => {
     expect(JSON.stringify(written[0]?.topics)).toContain("Agree on a day");
     expect(JSON.stringify(written)).not.toContain(team.people.nina.userId);
     await expect(topics()).resolves.toHaveLength(0);
+  });
+
+  it("goes on to the other teams when a company is deleted meanwhile", async () => {
+    const [team, deleted] = await Promise.all([makeTeamsWorld(), makeTeamsWorld()]);
+
+    await Promise.all(
+      [team, deleted].map(({ db: client }) =>
+        client
+          .update(tables.practiceRuns)
+          .set({ endedAt: new Date("2026-12-23") })
+          .where(matching.practiceRuns({ endedAt: { isNull: true } })),
+      ),
+    );
+
+    await actWhileDeciding({
+      act: () => writeTeamTopics({ now: new Date("2026-12-28T09:00:00Z") }),
+      decide: async ({ db: client }) => {
+        await client.delete(tables.practiceRuns);
+        await client.delete(tables.teamsCompanies);
+      },
+      organizationId: deleted.organizationId,
+    });
+
+    await expect(team.db.query.teamsTopics.findMany()).resolves.toHaveLength(1);
   });
 
   it("leaves people the page they had while another is written, and gives them ours back at once", async () => {

@@ -14,6 +14,7 @@ import { type ReactNode } from "react";
 import { useReadMonth } from "../law-coverage";
 import { useLawTitle } from "../law-titles";
 import { useLawPlaceName } from "../law-words";
+import { FinderRegion } from "./finder-region";
 
 const PICTURE_SIZE = 72;
 
@@ -95,7 +96,14 @@ function LawCovers({ laws, title }: { laws: readonly FoundLaw[]; title: ReactNod
   );
 }
 
-export function FoundLaws({ found: { advised, asked } }: { found: AllLaws }) {
+export function FoundLaws({
+  found: { advised, asked },
+  member,
+}: {
+  found: AllLaws;
+  /** The country of the union picked before anybody does. */
+  member: string;
+}) {
   const t = useExtracted();
   const monthOf = useReadMonth();
 
@@ -104,12 +112,15 @@ export function FoundLaws({ found: { advised, asked } }: { found: AllLaws }) {
       <LawCovers
         laws={asked}
         title={
-          <Headline size="small">
-            {t({
-              description: "Over the questions about one law on training.",
-              message: "What the law asks",
-            })}
-          </Headline>
+          <div className="teams-found-title">
+            <Headline size="small">
+              {t({
+                description: "Over the questions about one law on training.",
+                message: "What the law asks",
+              })}
+            </Headline>
+            <FinderRegion member={member} />
+          </div>
         }
       />
       <LawCovers

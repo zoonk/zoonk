@@ -16,7 +16,7 @@ export default function ExamsPage({ searchParams }: PageProps<"/exams">) {
       <AdminPageBody>
         <AdminToolbar>
           <Suspense fallback={<AdminSearchSkeleton />}>
-            <AdminSearch placeholder="Search by name…" />
+            <AdminSearch placeholder="Search by name or job…" />
           </Suspense>
         </AdminToolbar>
 

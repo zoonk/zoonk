@@ -33,6 +33,8 @@ export type HomeActions = {
   collectionHref: string;
   courseHref: (course: NextCourse) => string;
   dismissFocusTest: () => Promise<boolean>;
+  /** Left out on a site without an Energy page. */
+  energyHref?: string;
   examHref: string;
   /** The Trickster's intro, or his result once he was fought. */
   fightHref: (planItemId: string) => string;

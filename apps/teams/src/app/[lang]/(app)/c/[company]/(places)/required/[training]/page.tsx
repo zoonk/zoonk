@@ -1,27 +1,21 @@
-import {
-  RequirementView,
-  canGive,
-  getGiveFrom,
-  isTaughtHere,
-} from "@/components/required/requirement";
-import { RequirementMenu } from "@/components/required/requirement-menu";
+import { LessonCards } from "@/components/courses/draft/lesson-cards";
+import { LessonsSection } from "@/components/courses/lessons-section";
+import { type SeenTraining } from "@/components/courses/seen-training";
+import { LawLessons } from "@/components/required/law-lessons";
+import { type Requirement } from "@/components/required/part-words";
+import { RequirementView } from "@/components/required/requirement";
+import { RequirementActions } from "@/components/required/requirement-actions";
 import { readShownPeople } from "@/components/required/training-people";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyCompany } from "@/lib/my-company";
-import { getWritingCost } from "@/lib/my-trainings";
+import { getTraining, getWritingCost } from "@/lib/my-trainings";
 import { runsCompany } from "@/lib/places";
-import { readWords } from "@/lib/read-words";
 import { missing } from "@/lib/ready-or-missing";
 import { getRequiredBack } from "@/lib/required-back";
 import { getRequirement } from "@/lib/required-reads";
 import { getRequiredTitle } from "@/lib/required-words";
-import { getProofPath } from "@/lib/shown-proof";
-import { findLawCard } from "@zoonk/core/requirements/requirements";
-import { LearnLink } from "@zoonk/learn/learn-link";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { buttonVariants } from "@zoonk/ui/components/button";
-import { DownloadIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -32,8 +26,55 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: await getRequiredTitle() };
 }
 
+async function readOwn({
+  company,
+  required: { id, isOwnCourse },
+}: {
+  company: string;
+  required: Requirement;
+}): Promise<SeenTraining | null> {
+  const own = isOwnCourse ? await getTraining({ company, trainingId: id }) : null;
+  return own?.status === "ready" ? own.data : null;
+}
+
+/** The company's own course, or ours on its law. */
+function WhatItTeaches({
+  company,
+  own,
+  required,
+}: {
+  company: string;
+  own: SeenTraining | null;
+  required: Requirement;
+}) {
+  const { cardId, id, isGiven, ours, picture } = required;
+
+  if (own) {
+    return (
+      <LessonsSection>
+        <LessonCards company={company} training={own} />
+      </LessonsSection>
+    );
+  }
+
+  return (
+    ours &&
+    cardId && (
+      <LawLessons
+        back={`/required/${id}`}
+        cardId={cardId}
+        company={company}
+        course={ours}
+        isGiven={isGiven}
+        isRow
+        picture={picture}
+      />
+    )
+  );
+}
+
 /** Whoever leads a team sees their own people here, and has no list of the company's to go back to. */
-async function Requirement({ params, searchParams }: Props) {
+async function RequirementFrame({ params, searchParams }: Props) {
   const [t, locale, mine, { training }, query] = await Promise.all([
     getExtracted(),
     getAppLocale(),
@@ -47,46 +88,17 @@ async function Requirement({ params, searchParams }: Props) {
   }
 
   const { address, color, role } = mine;
-  const required = await getRequirement(address, training);
+  const required = await getRequirement(address, training, locale);
   const runs = runsCompany({ role });
-  const { cardId, id, isGiven, isOwnCourse, isReady, lawSchedule, title, today, words } = required;
-  const cost = words ? await getWritingCost({ company: address }) : null;
-  const schedules = (cardId && findLawCard(cardId)?.schedules) || [];
+
+  const [cost, own] = await Promise.all([
+    required.words ? getWritingCost({ company: address }) : null,
+    readOwn({ company: address, required }),
+  ]);
 
   return (
     <PlaceChildPage
-      actions={
-        runs && (
-          <>
-            {required.recorded > 0 && (
-              <LearnLink
-                className={buttonVariants({ size: "bar", variant: "outline" })}
-                href={getProofPath(address, { trainingIds: [training] })}
-              >
-                <DownloadIcon aria-hidden="true" data-icon="inline-start" />
-                <span className="max-sm:sr-only">
-                  {t({
-                    description: "A button. Opens the proof that people took this training.",
-                    message: "Proof",
-                  })}
-                </span>
-              </LearnLink>
-            )}
-            <RequirementMenu
-              company={address}
-              course={{ cardId, id, isOwnCourse, title }}
-              give={isGiven && canGive(required) ? getGiveFrom(required) : undefined}
-              hasLessons={isReady && isTaughtHere(required)}
-              picked={lawSchedule}
-              schedules={schedules.map((schedule) => ({
-                id: schedule.id,
-                words: readWords(schedule.words, locale),
-              }))}
-              today={today}
-            />
-          </>
-        )
-      }
+      actions={<RequirementActions company={address} required={required} runs={runs} />}
       back={
         runs
           ? await getRequiredBack({ company: address, query, usual: "required" })
@@ -105,7 +117,9 @@ async function Requirement({ params, searchParams }: Props) {
         required={required}
         runs={runs}
         shown={readShownPeople(query)}
-      />
+      >
+        <WhatItTeaches company={address} own={own} required={required} />
+      </RequirementView>
     </PlaceChildPage>
   );
 }
@@ -113,7 +127,7 @@ async function Requirement({ params, searchParams }: Props) {
 export default function RequirementPage(props: Props) {
   return (
     <Suspense fallback={<PlaceChildPageSkeleton />}>
-      <Requirement {...props} />
+      <RequirementFrame {...props} />
     </Suspense>
   );
 }

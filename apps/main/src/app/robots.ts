@@ -2,6 +2,7 @@ import { listSitemapCourses } from "@/data/sitemaps/courses";
 import { type SitemapResource, getSitemapPageIds } from "@/data/sitemaps/sitemap-page-ids";
 import { getCourseVariantRules } from "@/lib/metadata/course-variant-robots";
 import { reportFailure } from "@zoonk/utils/logger";
+import { inEveryLanguage } from "@zoonk/utils/robots";
 import { SITE_URL } from "@zoonk/utils/url";
 import { type MetadataRoute } from "next";
 
@@ -28,12 +29,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
 
   const disallow = [
     "/auth/",
-    "/learn/",
-    "/*/learn/",
-    "/login",
-    "/*/login",
-    "/start/course/",
-    "/*/start/course/",
+    ...["/learn/", "/login", "/start/course/"].flatMap((path) => inEveryLanguage(path)),
     ...variants.disallow,
   ];
 

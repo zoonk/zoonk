@@ -8,6 +8,7 @@ import {
   runAnswer,
   startedRun,
 } from "../_test-utils/render-lesson-player";
+import { shownText } from "../_test-utils/shown-text";
 import { type ExampleLine, type LessonPlayerAdapters } from "../lesson/lesson-player-types";
 import { buildLesson } from "../preview/preview-lesson";
 import { explanationStep, teachingStep } from "../preview/preview-steps";
@@ -202,7 +203,7 @@ describe("lesson screens", () => {
 
     const example = page.getByRole("complementary", { name: "Your example" });
 
-    await expect.element(page.getByText("Discounts", { exact: true })).toBeVisible();
+    await expect.element(shownText("Discounts", { exact: true })).toBeVisible();
     expect(requestExampleLine).toHaveBeenCalledExactlyOnceWith({ stepId: discount.id });
     await expect.element(page.getByRole("button", { name: /example/iu })).not.toBeInTheDocument();
     await expect.element(example).not.toBeInTheDocument();
@@ -323,7 +324,7 @@ describe("lesson screens", () => {
 
     await page.getByRole("button", { name: /^Continue/u }).click();
 
-    await expect.element(page.getByText("Quarters", { exact: true })).toBeVisible();
+    await expect.element(shownText("Quarters", { exact: true })).toBeVisible();
 
     await vi.waitFor(() => expect(readAfterErasing).toHaveBeenCalledWith());
 
@@ -370,7 +371,7 @@ describe("lesson screens", () => {
 
     await page.getByRole("button", { name: /^Continue/u }).click();
 
-    await expect.element(page.getByText("A discount lowers the price.")).toBeVisible();
+    await expect.element(shownText("A discount lowers the price.")).toBeVisible();
 
     await vi.waitFor(() => expect(readAfterWrite).toHaveBeenCalledWith());
 

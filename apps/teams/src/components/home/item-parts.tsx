@@ -9,7 +9,8 @@ import { PracticeFace } from "../look/practice-face";
 import { type QueueItem } from "./queue-item";
 
 /** Of a card's picture: a face, or as many as fit side by side. */
-const FACE = "88cqw";
+export const FACE_SHARE = 0.88;
+const FACE = `${FACE_SHARE * 100}cqw`;
 const FACES = "46cqw";
 const MOST_FACES = 3;
 

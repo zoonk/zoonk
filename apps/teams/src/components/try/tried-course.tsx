@@ -14,15 +14,7 @@ function useUnwritten({ lessons, source }: Course): string | null {
     return null;
   }
 
-  if (source === "law") {
-    return t({
-      description:
-        "Over the lessons of a course on a law whose lessons we haven't finished writing.",
-      message: "We’re still writing these lessons.",
-    });
-  }
-
-  if (source === "library") {
+  if (source !== "plan") {
     return t({
       description: "Over the lessons of one of our courses, when some of them aren't written yet.",
       message: "We write what’s missing when you give it to your team.",
@@ -51,7 +43,7 @@ export function TriedCourse({ need, ...course }: Course & { need: string }) {
               key={index}
               open={id ? { href: getTryLessonPath(id, need) } : undefined}
               picture={picture}
-              state={id ? "ready" : "waiting"}
+              state={id || picture ? "ready" : "waiting"}
               title={title}
             />
           ))}

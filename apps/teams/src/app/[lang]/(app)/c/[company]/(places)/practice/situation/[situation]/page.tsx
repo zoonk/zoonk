@@ -3,8 +3,10 @@ import { GiveSituation } from "@/components/practice/give-situation";
 import { HardForTeam } from "@/components/practice/hard-for-team";
 import { PersonCard, PersonColumns, PersonFacts } from "@/components/practice/person-card";
 import { PersonBar, PersonToSettle } from "@/components/practice/person-check";
-import { WrittenFacts } from "@/components/practice/person-facts";
 import { PersonMenu } from "@/components/practice/person-menu";
+import { PersonScript } from "@/components/practice/person-script";
+import { GoalsToReach } from "@/components/practice/practice-parts";
+import { ReadScript } from "@/components/practice/read-script";
 import { WhoTried } from "@/components/practice/who-tried";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getSituationPage, getTeamPractice, getWhoPracticed } from "@/lib/my-practice";
@@ -31,7 +33,10 @@ async function readCourse({ params, searchParams }: Props) {
   return seen?.status === "ready" ? seen.data : null;
 }
 
-/** Whoever writes it finds what's written; whoever only leads people, who had it and giving it. */
+/**
+ * Who it is, who had it and what to aim for, with the script a press away. Until somebody says it's ready, it's what they
+ * have to check is true of their company. Whoever only leads people finds who had it, and giving it.
+ */
 async function Situation({ params, searchParams }: Props) {
   const { company, situation: situationId } = await params;
 
@@ -54,13 +59,15 @@ async function Situation({ params, searchParams }: Props) {
     return missing();
   }
 
+  // While something in it waits for a yes, that yes is the one thing to do.
+  const isWaiting = situation !== null && !situation.isTested;
   const hard = team.status === "ready" ? team.data.hard : [];
 
   return (
     <PlaceChildPage
       actions={
         <>
-          {people && (
+          {people && !isWaiting && (
             <GiveSituation
               company={company}
               isMain
@@ -84,37 +91,34 @@ async function Situation({ params, searchParams }: Props) {
               }),
             }
       }
-      bar={
-        situation && !situation.isTested && <PersonBar company={company} situation={situation} />
-      }
+      bar={isWaiting && <PersonBar company={company} situation={situation} />}
       // Its name is on the card, under the face.
       header={situation !== null && <PersonToSettle company={company} situation={situation} />}
     >
-      <PersonColumns>
-        <PersonCard {...shown} />
-        <PersonFacts>
-          {people && <WhoTried company={company} {...people} />}
-          {situation && (
-            <WrittenFacts
-              hard={
-                new Map(
-                  situation.page.goals.map((goal) => [
-                    goal,
-                    <HardForTeam
-                      company={company}
-                      goal={goal}
-                      hard={hard}
-                      key={goal}
-                      title={situation.page.title}
-                    />,
-                  ]),
-                )
-              }
-              page={situation.page}
-            />
-          )}
-        </PersonFacts>
-      </PersonColumns>
+      {isWaiting ? (
+        <PersonScript company={company} isShort situation={situation} />
+      ) : (
+        <PersonColumns>
+          <PersonCard {...shown}>
+            {situation && <ReadScript company={company} situationId={situationId} />}
+          </PersonCard>
+          <PersonFacts>
+            {people && <WhoTried company={company} {...people} />}
+            {situation && (
+              <GoalsToReach goals={situation.page.goals}>
+                {(goal) => (
+                  <HardForTeam
+                    company={company}
+                    goal={goal}
+                    hard={hard}
+                    title={situation.page.title}
+                  />
+                )}
+              </GoalsToReach>
+            )}
+          </PersonFacts>
+        </PersonColumns>
+      )}
       {course && situation && (
         <MarkRead company={company} lessonId={situationId} trainingId={course.id} />
       )}

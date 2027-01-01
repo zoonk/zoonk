@@ -1,15 +1,14 @@
 import "server-only";
 import { type SupportedLocale } from "@zoonk/utils/locale";
-import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
 import { type ReadySituation } from "../../practice/ready/ready-situation";
 import { READY_SITUATIONS, getReadyPage } from "../../practice/ready/ready-situations";
 import { findRequirement } from "../../requirements/requirements";
 import { readLessonPictures } from "../pictures/lesson-pictures";
+import { type OurLesson, readOurCourse } from "../required/read-our-course";
 import { loadLibraryChapters } from "../trainings/find-library-chapters";
-import { type OurLesson, listOurLessons } from "./our-lessons";
 import { type Tried } from "./tried";
 
-type TriedLesson = Pick<OurLesson, "id" | "title"> & { picture: LessonIcon | null };
+type TriedLesson = Pick<OurLesson, "id" | "picture" | "title">;
 
 type SeenPage = Pick<
   ReadySituation["page"],
@@ -64,19 +63,17 @@ export async function seeTried({
     }
     case "law": {
       const card = findRequirement(tried.cardId);
+      const ours = card && (await readOurCourse({ cardId: card.id, locale }));
 
-      return (
-        card && {
-          cardId: card.id,
-          kind: "course",
-          lessons: await draw(
-            (await listOurLessons({ cardId: card.id, locale })) ??
-              card.lessons.map(({ title }) => ({ id: null, title: title[locale] ?? title.en })),
-          ),
-          source: "law",
-          title: card.name[locale] ?? card.name.en,
-        }
-      );
+      return ours
+        ? {
+            cardId: card.id,
+            kind: "course",
+            lessons: ours.lessons.map(({ id, picture, title }) => ({ id, picture, title })),
+            source: "law",
+            title: card.name[locale] ?? card.name.en,
+          }
+        : null;
     }
     case "library": {
       const { chapterIds, courseId, title } = tried;

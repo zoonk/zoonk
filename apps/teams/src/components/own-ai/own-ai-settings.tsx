@@ -1,5 +1,6 @@
 "use client";
 
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { useChange } from "@/components/use-change";
 import {
   hideNamesAction,
@@ -12,8 +13,9 @@ import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import { decideWithPasskey } from "@zoonk/review/decide-with-passkey";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
+import { BookPlusIcon, UserRoundIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { type z } from "zod";
 import { ConnectOwnAi } from "./connect-own-ai";
 
@@ -32,8 +34,8 @@ function SuggestSwitch({
   return (
     <SwitchSettingRow
       checked={proposes}
-      description={t("One of you approves each one.")}
       disabled={!canChange || pending}
+      leading={<BookPlusIcon aria-hidden="true" />}
       label={t({
         description:
           "A switch: a company's own AI, such as Claude, may suggest courses and who gets them.",
@@ -55,6 +57,7 @@ function NamesSwitch({
   const t = useExtracted();
   const { change, pending } = useChange();
   const [isSigning, startSigning] = useTransition();
+  const [isAsking, setIsAsking] = useState(false);
 
   const showNames = () =>
     startSigning(async () => {
@@ -78,19 +81,40 @@ function NamesSwitch({
       }
     });
 
+  const label = t({
+    description: "A switch: a company's own AI, such as Claude, is told who somebody is.",
+    message: "It can see people’s names",
+  });
+
   return (
-    <SwitchSettingRow
-      checked={seesNames}
-      description={t("The names reach whoever makes that AI.")}
-      disabled={!canAllowNames || pending || isSigning}
-      label={t({
-        description: "A switch: a company's own AI, such as Claude, is told who somebody is.",
-        message: "It can see people’s names",
-      })}
-      onCheckedChange={(allowed) =>
-        allowed ? showNames() : change(() => hideNamesAction(company))
-      }
-    />
+    <>
+      <SwitchSettingRow
+        checked={seesNames}
+        disabled={!canAllowNames || pending || isSigning}
+        label={label}
+        leading={<UserRoundIcon aria-hidden="true" />}
+        onCheckedChange={(allowed) =>
+          allowed ? setIsAsking(true) : change(() => hideNamesAction(company))
+        }
+      />
+      {isAsking && (
+        <ConfirmDialog
+          action={t({
+            description: "A button. Lets a company's own AI see its people's names.",
+            message: "Show the names",
+          })}
+          busy={false}
+          description={t("The names reach whoever makes that AI.")}
+          onClose={() => setIsAsking(false)}
+          onConfirm={() => {
+            setIsAsking(false);
+            showNames();
+          }}
+          title={label}
+          variant="default"
+        />
+      )}
+    </>
   );
 }
 

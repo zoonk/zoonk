@@ -1,19 +1,20 @@
-import { type Filter, asc, foundRow } from "@zoonk/db";
+import { type Filter, asc, db as everywhere, foundRow } from "@zoonk/db";
 import { earliest, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { type Clock, getClock } from "../../requirements/clocks";
+import { getWayTaught } from "../../requirements/course-hours";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { readPictures } from "../pictures/read-pictures";
 import { listLoose, looseSchema } from "../proof/loose-records";
+import { UNWRITTEN, findUnwrittenLaws } from "../writing/law-courses";
 import { type Coverage, readCoverage } from "./_utils/coverage";
 import { getCompanyDay } from "./_utils/today";
-import { getWayHere, wayHereSchema } from "./_utils/way-taught";
+import { wayTaughtSchema } from "./_utils/way-taught";
 import { listCardChanges } from "./law-changes";
 import { findLaw } from "./law-reader";
 import { roundSchema } from "./often";
-import { findOurTrainings } from "./our-trainings";
 
 const daySchema = z.iso.date();
 
@@ -31,8 +32,12 @@ const rowSchema = roundSchema.extend({
     .describe("The nearest day somebody has to take it by, or it stops being good for somebody"),
   picture: lessonIconSchema.nullable(),
   recorded: z.int().nonnegative().describe("People with a record of it, good or not anymore"),
-  taught: wayHereSchema,
+  taught: wayTaughtSchema,
   title: z.string(),
+  unwritten: z
+    .enum(UNWRITTEN)
+    .nullable()
+    .describe("It was given, and nobody has it before our course on its law is written"),
 });
 
 /** The nearest day somebody has to have it by, or with nobody left the nearest one it stops being good. */
@@ -81,8 +86,8 @@ export const listRequired = defineTeamsRead({
     trainings: z.array(rowSchema),
   }),
   reach: "people",
-  run: async ({ db, now }) => {
-    const [company, trainings, ours, loose] = await Promise.all([
+  run: async ({ actor, db, now }) => {
+    const [company, trainings, loose] = await Promise.all([
       db.query.teamsCompanies.findFirst().then(foundRow),
       db.query.teamsTrainings.findMany({
         orderBy: (row) => [asc(row.createdAt), asc(row.id)],
@@ -95,14 +100,21 @@ export const listRequired = defineTeamsRead({
           },
         },
       }),
-      findOurTrainings(),
       listLoose(db),
     ]);
 
     const today = getCompanyDay(company, now);
     const coverage = await readCoverage(db, { today, trainingIds: trainings.map(({ id }) => id) });
 
-    const pictureOf = await readPictures(trainings);
+    const [pictureOf, unwritten] = await Promise.all([
+      readPictures(trainings),
+      findUnwrittenLaws(everywhere, {
+        organizationId: actor.organizationId,
+        trainingIds: trainings.flatMap(({ assignments, id }) =>
+          assignments.length > 0 && coverage(id).all === 0 ? [id] : [],
+        ),
+      }),
+    ]);
 
     const rows = trainings.map((training) => {
       const { assignments, cardId, id, state, title } = training;
@@ -124,8 +136,9 @@ export const listRequired = defineTeamsRead({
         nextOn: findNextDay(covers),
         picture: pictureOf(training),
         recorded,
-        taught: law ? getWayHere(law.card, { ours, reader: law.reader }) : ("here" as const),
+        taught: law ? getWayTaught(law.card, law.reader) : ("here" as const),
         title,
+        unwritten: unwritten.get(id) ?? null,
       };
     });
 

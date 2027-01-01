@@ -20,7 +20,7 @@ export function LawFinder({
   lead: ReactNode;
   title: ReactNode;
 }) {
-  const locale = useAppLocale();
+  const { member, place } = getFirstPlace({ currency, locale: useAppLocale() });
 
   return (
     <div data-slot={FINDER_SLOT}>
@@ -28,11 +28,11 @@ export function LawFinder({
         {getFinderCss(FOUND)}
       </style>
       <CenterHero lead={lead} size="hero" title={title} tone="mint">
-        <FinderPicks {...getFirstPlace({ currency, locale })} work={FOUND.work} />
+        <FinderPicks place={place} work={FOUND.work} />
       </CenterHero>
       <Field tone="paper">
         <div className="st-wrap st-room teams-laws">
-          <FoundLaws found={FOUND} />
+          <FoundLaws found={FOUND} member={member} />
         </div>
       </Field>
     </div>

@@ -4,8 +4,8 @@ import { rewriteLessonLine } from "@zoonk/ai/tasks/brands/rewrite-lesson-line";
 import { db } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { getCompanyEditor } from "../../companies/get-company-editor";
 import { type BrandRefusal } from "../_utils/brand-actor";
+import { readTeamAsk } from "../_utils/team-ask";
 import { settleHold } from "../billing/charges";
 import { holdCompanyWork } from "../billing/hold-company-work";
 import { MAX_LINE_REQUEST, MAX_LINE_TEXT, MAX_SCREEN_WORDS } from "./line-limits";
@@ -31,7 +31,7 @@ export type LineAsk = z.infer<typeof askSchema>;
  */
 export async function suggestLine({
   ask,
-  organizationId,
+  organizationId: company,
 }: {
   ask: unknown;
   organizationId?: string;
@@ -40,23 +40,18 @@ export async function suggestLine({
   | { status: "invalid" | "limitReached" | "subscriptionNeeded" | "unfit" }
   | { status: "ready"; text: string }
 > {
-  const editor = await getCompanyEditor({ needsPlan: true, organizationId, role: "member" });
+  const read = await readTeamAsk({ ask, organizationId: company, schema: askSchema });
 
-  if (editor.status !== "ready") {
-    return editor;
+  if (read.status !== "ready") {
+    return read;
   }
 
-  const parsed = askSchema.safeParse(ask);
-
-  if (!parsed.success) {
-    return { status: "invalid" };
-  }
-
-  const { lessonId, ...line } = parsed.data;
+  const { organizationId, userId } = read;
+  const { lessonId, ...line } = read.asked;
 
   const lesson = await db.query.lessons.findFirst({
     columns: { language: true, title: true },
-    where: { id: lessonId, organizationId: editor.organizationId, ownerId: { isNull: true } },
+    where: { id: lessonId, organizationId, ownerId: { isNull: true } },
   });
 
   if (!lesson) {
@@ -67,7 +62,7 @@ export async function suggestLine({
     costMicros: REWRITE_MICROS,
     id: `line:${randomUUID()}`,
     lessonId,
-    organizationId: editor.organizationId,
+    organizationId,
   });
 
   if (work.status !== "held") {
@@ -79,7 +74,7 @@ export async function suggestLine({
   // A lesson can be the team's alone, so nothing here goes to a provider that trains on it.
   const { data } = await rewriteLessonLine({
     ...line,
-    analytics: { contentScope: "personal", distinctId: editor.userId, holdId },
+    analytics: { contentScope: "personal", distinctId: userId, holdId },
     language: lesson.language,
     lesson: lesson.title,
   }).catch(async (error: unknown) => {

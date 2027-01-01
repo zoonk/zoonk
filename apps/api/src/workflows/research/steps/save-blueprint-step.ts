@@ -5,10 +5,12 @@ import {
 } from "@zoonk/core/library/exams/blueprint-contract";
 import { type ExamIdentity } from "@zoonk/core/library/exams/exam-identity";
 import { type BlueprintReading } from "@zoonk/core/library/exams/extract-blueprint";
+import { listJobOptions } from "@zoonk/core/library/exams/notice-jobs";
 import { setAsideNoticeReading } from "@zoonk/core/library/exams/notice-reading";
 import {
   type BlueprintNotice,
   saveExamBlueprint,
+  updateExamBlueprint,
 } from "@zoonk/core/library/exams/save-exam-blueprint";
 import { checkedExamPublication } from "@zoonk/core/library/exams/words/exam-publication";
 import { recordReusePolicy } from "@zoonk/core/library/sources/record-reuse-policy";
@@ -22,23 +24,32 @@ export async function writeNoticeStep(input: Parameters<typeof writeBlueprintNot
 
 type ReadingCheckInput = Omit<ReadingCheck, "checkedAt">;
 
-function withCheck({
+/** What was learned beside the reading: its check, and which options of a whole notice are its jobs. */
+function completeReading({
   check,
+  identity,
   reading,
+  roles,
 }: {
   check: ReadingCheckInput | null;
+  identity: ExamIdentity;
   reading: BlueprintReading;
+  roles: readonly string[];
 }): BlueprintReading {
-  if (!check) {
-    return reading;
-  }
+  const { edition, structure } = reading.content;
+  const jobs = identity.role === null ? listJobOptions({ roles, structure }) : [];
 
-  const edition = {
-    ...reading.content.edition,
-    check: { ...check, checkedAt: new Date().toISOString() },
+  return {
+    ...reading,
+    content: {
+      ...reading.content,
+      edition: {
+        ...edition,
+        ...(check && { check: { ...check, checkedAt: new Date().toISOString() } }),
+        ...(jobs.length > 0 && { jobs }),
+      },
+    },
   };
-
-  return { ...reading, content: { ...reading.content, edition } };
 }
 
 export async function saveBlueprintStep({
@@ -46,28 +57,35 @@ export async function saveBlueprintStep({
   board,
   check,
   identity,
+  isNew,
   notDownloaded,
   notice,
   reading: unchecked,
   reread,
+  roles = [],
   sourceId,
 }: {
   deferred?: string[];
   board: string | null;
   check: ReadingCheckInput | null;
   identity: ExamIdentity;
+  isNew: boolean;
   notDownloaded: string[];
   notice: BlueprintNotice | null;
   reading: BlueprintReading;
   reread?: boolean;
+  /** What the notice says a candidate can take the exam for. */
+  roles?: string[];
   sourceId: string;
 }) {
   "use step";
 
   return checkedExamPublication(async () => {
-    const reading = withCheck({ check, reading: unchecked });
+    const reading = completeReading({ check, identity, reading: unchecked, roles });
 
-    const saved = await saveExamBlueprint({
+    const save = isNew ? saveExamBlueprint : updateExamBlueprint;
+
+    const saved = await save({
       board,
       content: reading.content,
       deferred,
@@ -77,6 +95,10 @@ export async function saveBlueprintStep({
       provenance: reading.provenance,
       sourceId,
     });
+
+    if (!saved) {
+      return null;
+    }
 
     if (reading.reusePolicy) {
       await recordReusePolicy(reading.reusePolicy);
@@ -123,4 +145,16 @@ export async function setAsideReadingStep({
   reportFailure("An exam reading still contradicts itself after a corrected re-read", {
     details: { exam: formatExamName(identity), examBlueprintId, problem, sourceHash },
   });
+}
+
+/** A notice without the exam's role is set aside as such a reading is, with no problems to fix. */
+export async function setAsideNoticeStep({
+  identity,
+  sourceHash,
+}: {
+  identity: ExamIdentity;
+  sourceHash: string;
+}): Promise<void> {
+  "use step";
+  await setAsideNoticeReading({ identity, problems: [], sourceHash });
 }

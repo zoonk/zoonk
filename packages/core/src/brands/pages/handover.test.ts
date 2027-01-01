@@ -31,7 +31,6 @@ import { searchCatalog } from "../../catalog/search-catalog";
 import { getPlayableLibraryLesson } from "../../lesson-player/get-playable-library-lesson";
 import { prepareFlaggedContent } from "../../library/review-flags/flagged-content";
 import { getSource } from "../../library/sources/get-source";
-import { getAcademy } from "../academy/get-academy";
 import { openBillingPortal, subscribeCompany } from "../billing/billing-actions";
 import { chargeHold } from "../billing/charges";
 import { getCompanyBill, listCompanyInvoices } from "../billing/get-company-bill";
@@ -43,6 +42,7 @@ import { listPublicBrands } from "../directory/list-brands";
 import { listDueDocuments } from "../documents/document-reading";
 import { listSharedCompanies, stopSharingWithCompany } from "../following/company-sharing";
 import { follow, getFollow, unfollow } from "../following/follow";
+import { readPageOrder } from "../lessons/page-order";
 import { getBrandPerson } from "../people/get-brand-person";
 import { listBrandPeople } from "../people/list-brand-people";
 import { academyCourseFixture } from "../problems/_test-utils/academy-course";
@@ -135,6 +135,30 @@ async function givePage(organizationId: string, winner: User) {
   );
 
   return { disputeId: dispute.id, hiddenId };
+}
+
+/** Two typefaces of a company, the first of them on its page. */
+async function wearTypefaces(organizationId: string): Promise<string[]> {
+  const rows = await db
+    .insert(tables.brandFonts)
+    .values(
+      ["Halden", "Moss Serif"].map((name) => ({
+        files: [],
+        metrics: { ascent: 1, descent: 0.2, lineGap: 0, width: 0.5 },
+        name,
+        organizationId,
+      })),
+    )
+    .returning({ id: tables.brandFonts.id });
+
+  const ids = rows.map(({ id }) => id);
+
+  await db
+    .update(tables.brandSites)
+    .set({ look: { text: { fontId: ids[0] }, title: { fontId: null } } })
+    .where(eq(tables.brandSites.organizationId, organizationId));
+
+  return ids;
 }
 
 /** Whose a course and its first lesson are. */
@@ -345,16 +369,12 @@ describe("a page given to someone else", () => {
 
     await db
       .insert(tables.academyCourses)
-      .values({
-        courseId: translated.id,
-        language: "pt",
-        line: "Deles",
-        originalId: last.id,
-        plan: [],
-      });
+      .values({ courseId: translated.id, language: "pt", originalId: last.id });
+
+    const typefaces = await wearTypefaces(organizationId);
 
     // Ones Zoonk wrote are theirs too once they reworded a lesson, or changed one question in it.
-    const place = { kind: "idea" as const, language: "en", line: "Ours.", plan: [] };
+    const place = { kind: "why" as const, language: "en" };
 
     const [reworded, asked] = await Promise.all(
       ["Their lesson in ours", "Their question in ours"].map(async (title, index) => {
@@ -419,15 +439,27 @@ describe("a page given to someone else", () => {
 
     await expect(ownerOf(course)).resolves.toStrictEqual([hiddenId, hiddenId]);
 
+    // Nobody saw these: a course it hadn't published, and a typeface the page doesn't wear.
+    const findUnseen = () =>
+      Promise.all([
+        db.query.courses.findFirst({ where: { id: translated.id } }).then(foundRow),
+        ...typefaces.map((id) => db.query.brandFonts.findFirst({ where: { id } }).then(foundRow)),
+      ]).then((rows) => rows.map((row) => row.organizationId));
+
+    await expect(findUnseen()).resolves.toStrictEqual([hiddenId, organizationId, hiddenId]);
+
     // What the last team wrote speaks for them, not for whoever runs the page now.
     await expect(
       db.query.brandPages.findFirst({ where: { organizationId } }).then(foundRow),
-    ).resolves.toMatchObject({ example: "", line: null });
+    ).resolves.toMatchObject({ line: null });
 
-    const { courses, topics } = await getAcademy({ language: "en", organizationId });
+    const { products, topics } = await readPageOrder({ language: "en", organizationId });
 
-    expect(courses.map(({ title }) => title)).toStrictEqual(["Close the month"]);
-    expect(topics).toStrictEqual([]);
+    expect(products.flatMap(({ lessons }) => lessons.map(({ title }) => title))).toStrictEqual([
+      "Close the month",
+    ]);
+
+    expect(topics.map(({ name }) => name)).toStrictEqual(["Freelancers"]);
 
     const own = await openCheckout(organization, winner);
     const plan = await pay({ customer: own, organizationId });
@@ -459,6 +491,12 @@ describe("a page given to someone else", () => {
     ).resolves.not.toMatchObject({ organizationId });
 
     await expect(ownerOf(course)).resolves.toStrictEqual([organizationId, organizationId]);
+
+    await expect(findUnseen()).resolves.toStrictEqual([
+      organizationId,
+      organizationId,
+      organizationId,
+    ]);
 
     await expect(fake.client.subscriptions.retrieve(plan)).resolves.toMatchObject({
       status: "canceled",
@@ -499,11 +537,6 @@ describe("a page given to someone else", () => {
         .returning()
         .then(foundRow),
       db
-        .insert(tables.academyWrites)
-        .values({ language: "en", productId: product.id, status: "completed" })
-        .returning()
-        .then(foundRow),
-      db
         .update(tables.brandProblems)
         .set({ ticketCount: 4 })
         .where(eq(tables.brandProblems.organizationId, organizationId)),
@@ -516,7 +549,7 @@ describe("a page given to someone else", () => {
       .values({ documentId: file.id, sourceId: readFile.id });
 
     const read = async () => {
-      const [lesson, question, site, documents, courses, asked, writes] = await Promise.all([
+      const [lesson, question, site, documents, courses, asked] = await Promise.all([
         db.$count(
           tables.lessons,
           matching.lessons({ id: written?.lesson.id ?? "", organizationId }),
@@ -529,7 +562,6 @@ describe("a page given to someone else", () => {
           tables.brandProblems,
           matching.brandProblems({ organizationId, ticketCount: { gt: 0 } }),
         ),
-        db.$count(tables.academyWrites, matching.academyWrites({ product: { organizationId } })),
       ]);
 
       return {
@@ -539,7 +571,6 @@ describe("a page given to someone else", () => {
         lesson,
         question,
         state: site.state,
-        writes,
       };
     };
 
@@ -551,8 +582,7 @@ describe("a page given to someone else", () => {
       files: [],
       lesson: 0,
       question: 0,
-      state: "found",
-      writes: 0,
+      state: "draft",
     });
 
     // A copy kept from before still names the company the new owner runs.

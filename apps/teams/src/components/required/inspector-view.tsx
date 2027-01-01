@@ -9,13 +9,12 @@ import {
   PageSectionHeader,
   PageSectionTitle,
 } from "@zoonk/learn/_components/page";
-import { PeopleMeter } from "@zoonk/learn/_components/people-meter";
 import { PictureRow } from "@zoonk/learn/_components/picture-row";
 import { getSticker } from "@zoonk/learn/stickers/stickers";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
 import { FileRecords } from "./file-records";
-import { InspectorLinks, ShareProof } from "./inspector-links";
+import { ShareProof } from "./inspector-links";
 import { MissingRow } from "./missing-row";
 import { DoneDuties, Missing, NoRecords } from "./proof-document";
 
@@ -23,12 +22,6 @@ type Kept = InspectorFile["trainings"][number];
 type Training = { id: string; picture: LessonIcon | null; title: string };
 
 const listMissing = ({ missing }: Kept) => missing.filter(({ excused }) => !excused);
-
-/** People, so somebody with a record of each year counts once. */
-function KeptMeter({ kept }: { kept: Kept }) {
-  const done = new Set(kept.records.map(({ name }) => name)).size;
-  return <PeopleMeter done={done} total={done + listMissing(kept).length} />;
-}
 
 function useKeptWords() {
   const t = useExtracted();
@@ -89,13 +82,10 @@ function KeptTrainings({
             }
             title={title}
           >
-            <span className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
-              <KeptMeter kept={one} />
-              <span>
-                {records}
-                {records && missing && ", "}
-                {missing && <span className="text-foreground">{missing}</span>}
-              </span>
+            <span>
+              {records}
+              {records && missing && ", "}
+              {missing && <span className="text-foreground">{missing}</span>}
             </span>
           </PictureRow>
         );
@@ -137,21 +127,14 @@ export function InspectorView({
 }: {
   company: string;
   file: InspectorFile;
-  links: React.ComponentProps<typeof InspectorLinks>["links"];
+  links: React.ComponentProps<typeof ShareProof>["links"];
   shown: ShownProof;
   today: string;
   trainings: readonly Training[];
 }) {
   const t = useExtracted();
   const isOne = shown.looseTitle !== undefined || shown.trainingIds !== undefined;
-  const { from, team, trainings: all } = file;
-
-  // Whatever the file holds, as an inspector reads it, whoever is missing included.
-  const kept = isOne
-    ? all
-    : all.filter(
-        ({ duties, missing, records }) => duties.length + missing.length + records.length > 0,
-      );
+  const { from, team, trainings: kept } = file;
 
   return (
     <>
@@ -161,14 +144,14 @@ export function InspectorView({
       ) : (
         <KeptTrainings company={company} kept={kept} shown={shown} trainings={trainings} />
       )}
-      {links.length > 0 && <InspectorLinks company={company} links={links} />}
       <BottomBar>
         <BottomBarActions
           secondary={
             <ShareProof
               company={company}
+              links={links}
               shown={shown}
-              shows={{ from, team, training: isOne ? (all[0]?.title ?? null) : null }}
+              shows={{ from, team, training: isOne ? (kept[0]?.title ?? null) : null }}
             />
           }
         >
