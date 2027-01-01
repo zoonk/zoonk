@@ -11,6 +11,7 @@ import {
   PosterBody,
   Shot,
   drawingProps,
+  getCastHeight,
   posterProps,
 } from "@zoonk/ui/components/poster";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
@@ -59,18 +60,11 @@ export function DrawnCard({
 }
 
 export function Cast({ name, ...placed }: Placed & { eager?: boolean; name: CastName }) {
-  return <Figure src={getArtSrc({ cast: name })} {...placed} />;
+  return <Figure height={getCastHeight(name)} src={getArtSrc({ cast: name })} {...placed} />;
 }
 
 export function Prop({ name, ...placed }: Placed & { eager?: boolean; name: PropName }) {
   return <Figure src={getArtSrc({ prop: name })} {...placed} />;
-}
-
-/** A buddy is drawn 120 by 140, and the Trickster and the objects on a square. */
-const BUDDY_HEIGHT = Math.round((FIGURE_SIZE * 140) / 120);
-
-function getArtHeight(art: Art): number {
-  return "cast" in art && !art.cast.startsWith("trickster") ? BUDDY_HEIGHT : FIGURE_SIZE;
 }
 
 /** A page's picture in a menu, where the tile places it. */
@@ -80,7 +74,7 @@ export function ArtImage({ art }: { art: Art }) {
     <img
       alt=""
       decoding="async"
-      height={getArtHeight(art)}
+      height={"cast" in art ? getCastHeight(art.cast) : FIGURE_SIZE}
       loading="lazy"
       src={getArtSrc(art)}
       width={FIGURE_SIZE}

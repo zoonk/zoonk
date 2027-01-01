@@ -10,6 +10,11 @@ const SHOT_WIDTH = 360;
 /** A figure's own square, before its scene sizes it. */
 export const FIGURE_SIZE = 440;
 
+/** A buddy is drawn 120 by 140, and the Trickster on a square. */
+export function getCastHeight(name: string): number {
+  return name.startsWith("trickster") ? FIGURE_SIZE : Math.round((FIGURE_SIZE * 140) / 120);
+}
+
 /*
  * Its pictures are plain `<img>`s: every public page draws some, and `next/image` would add its
  * script to each.
@@ -152,7 +157,17 @@ export function Drawing({ children, ...placed }: Placed & { children: ReactNode 
 }
 
 /** A character or a course's object standing among the pieces. Decoration, so it has no name. */
-export function Figure({ eager, src, ...placed }: Placed & { eager?: boolean; src: string }) {
+export function Figure({
+  eager,
+  height = FIGURE_SIZE,
+  src,
+  ...placed
+}: Placed & {
+  eager?: boolean;
+  /** Its own, at `FIGURE_SIZE` wide, so it keeps its place while it loads. */
+  height?: number;
+  src: string;
+}) {
   return (
     // oxlint-disable-next-line next/no-img-element -- A drawing served as its own file; the image service would only copy it.
     <img
@@ -160,7 +175,7 @@ export function Figure({ eager, src, ...placed }: Placed & { eager?: boolean; sr
       className="st-figure"
       data-no-phone={placed.phone ? undefined : true}
       decoding="async"
-      height={FIGURE_SIZE}
+      height={height}
       loading={loadsAtOnce({ eager, placed })}
       src={src}
       style={placeStyle(placed)}

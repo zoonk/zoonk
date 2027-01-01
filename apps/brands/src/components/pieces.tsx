@@ -1,7 +1,7 @@
 import { useAppLocale } from "@/i18n/use-app-locale";
 import { type CastName, type PieceName } from "@/lib/pieces";
 import manifest from "@/lib/pieces.json";
-import { Figure, type Placed, Shot, type Shots } from "@zoonk/ui/components/poster";
+import { Figure, type Placed, Shot, type Shots, getCastHeight } from "@zoonk/ui/components/poster";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import { type ComponentProps } from "react";
 
@@ -24,5 +24,5 @@ export function Piece({
 }
 
 export function Cast({ name, ...placed }: Placed & { eager?: boolean; name: CastName }) {
-  return <Figure src={`/marketing/cast/${name}.svg`} {...placed} />;
+  return <Figure height={getCastHeight(name)} src={`/marketing/cast/${name}.svg`} {...placed} />;
 }
