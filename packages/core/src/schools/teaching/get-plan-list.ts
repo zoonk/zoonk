@@ -4,6 +4,7 @@ import { type SchoolAnswer } from "../access/school-answer";
 import { type ClassBoard } from "../day/board-photos";
 import { type ListedItem } from "../library/library-contract";
 import { listUnitsOf } from "../library/list-units";
+import { listPlanAudiences, pickPlan } from "../library/shared-items";
 import { type Localized } from "../places/place-schema";
 import {
   type ClassTime,
@@ -13,7 +14,13 @@ import {
 } from "./list-teaching";
 import { readTopics } from "./read-topics";
 import { getTeachingAhead } from "./teaching-ahead";
-import { type NextItem, findFreeTime, listNextItems, listSuggestions } from "./teaching-days";
+import {
+  type NextItem,
+  findFreeTime,
+  getTeachingLanguage,
+  listNextItems,
+  listSuggestions,
+} from "./teaching-days";
 
 /** Of its one subject, about two weeks. */
 const MOST_NEXT = 6;
@@ -268,11 +275,17 @@ export async function listComingLessons({ classId }: { classId?: string } = {}):
 
   const { schools, tracks } = answer.data;
 
-  const { items: itemsOf, names } = await readTopics(tracks);
+  const days = tracks.map(({ times }) => times.find(({ isOver }) => !isOver)?.day);
+  const unpinned = tracks.flatMap(({ planned }, index) =>
+    planned.flatMap(({ day, itemIds, planId }) => (day === days[index] && !planId ? itemIds : [])),
+  );
+  const [{ items: itemsOf, names }, available] = await Promise.all([
+    readTopics(tracks),
+    listPlanAudiences([...new Set(unpinned)].toSorted()),
+  ]);
 
   const lessons = tracks.flatMap((track, index): ComingLesson[] => {
-    const ahead = track.times.filter(({ isOver }) => !isOver);
-    const next = ahead.filter(({ day }) => day === ahead[0]?.day);
+    const next = track.times.filter(({ day, isOver }) => !isOver && day === days[index]);
     const school = schools.find(({ id }) => id === track.schoolId);
     const suggested = listSuggestions({ items: itemsOf[index] ?? [], track });
 
@@ -284,9 +297,18 @@ export async function listComingLessons({ classId }: { classId?: string } = {}):
       if (plan) {
         const titles = names.filter(({ id }) => plan.itemIds.includes(id));
 
+        const itemId = plan.itemIds[0] ?? "";
+        const written =
+          plan.planId ??
+          pickPlan({
+            age: track.age,
+            language: getTeachingLanguage(school?.languages ?? []),
+            plans: available.filter(({ itemIds }) => itemIds.includes(itemId)),
+          });
+
         return {
-          isWritten: true,
-          itemId: plan.itemIds[0] ?? "",
+          isWritten: written !== null,
+          itemId,
           picture: titles.find(({ picture }) => picture)?.picture ?? null,
           planId: plan.id,
           title: titles.map(({ title }) => title).join(", "),

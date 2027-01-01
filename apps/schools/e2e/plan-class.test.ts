@@ -88,6 +88,9 @@ test("a teacher puts their own words on a class's calendar, and finds their plan
 
   await expect(page.getByRole("heading", { level: 1, name: "Trip to the river" })).toBeVisible();
 
+  const planUrl = page.url();
+  await page.goto(`${planUrl}/teach`);
+  await expect(page).toHaveURL(planUrl);
   const plan = page.getByRole("textbox", { name: "Your plan" });
   const other = await context.newPage();
   await other.goto(page.url());
