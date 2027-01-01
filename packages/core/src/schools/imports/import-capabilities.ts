@@ -10,12 +10,13 @@ import { type SchoolsDb } from "../access/in-schools";
 import { isLetInAlone } from "../access/lets-in";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
+import { lockRecords, readHeld } from "../data/hold-records";
 import { hasLessons } from "../plans/school-plan";
 import { findSchoolPlace } from "../schools/school-place";
 import { findOrOpenYear } from "../years/first-year";
 import { holdUnclosedYear, holdYears } from "../years/saved-year";
 import { duolingoRow, isName } from "./duolingo";
-import { oweForgetting } from "./forget-list";
+import { namesHeld, oweForgetting } from "./forget-list";
 import { answersSchema, chosenSchema, openContent, sealContent } from "./import-content";
 import { keepAnswers, keepLines, keepNeeded } from "./keep-needed";
 import { type ListAnswers, NO_ANSWERS } from "./list-contract";
@@ -284,7 +285,14 @@ export const undoImport = defineSchoolChange({
   name: "undoImport",
   needsSecondStepIn: ({ keepsRecords }) => keepsRecords,
   output: z.object({ kept: count, removed: count }),
-  run: async ({ db, may, now }, { importId: id }) => {
+  run: async ({ db, may, now, school }, { importId: id }) => {
+    await lockRecords(db, school.id);
+    const held = await readHeld(db, { now, schoolId: school.id });
+
+    if (held.everyone) {
+      return refuse("held");
+    }
+
     const [row] = (
       await db.execute<{ content: string; made: unknown; savedAt: Date }>(sql`
       SELECT content, made, saved_at AS "savedAt" FROM school_imports
@@ -329,12 +337,15 @@ export const undoImport = defineSchoolChange({
       return refuse("yearClosed");
     }
 
-    const output = await undoList({ db, filled, made, savedAt: row.savedAt });
+    const output = await undoList({ db, filled, heldIds: held.ids, made, savedAt: row.savedAt });
+
+    // What a list says of somebody is a record too.
+    const isKept = await namesHeld(db, { content: row.content, held });
 
     foundRow(
       await db
         .update(tables.schoolImports)
-        .set({ content: "", state: "undone" })
+        .set({ ...(!isKept && { content: "" }), state: "undone" })
         .where(eq(tables.schoolImports.id, id))
         .returning({ id: tables.schoolImports.id }),
     );

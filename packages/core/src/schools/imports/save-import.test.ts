@@ -15,6 +15,7 @@ import { workInSchool } from "../access/work-in-school";
 import { subjectGradesSchema } from "../classes/class-shape";
 import { listClasses } from "../classes/list-classes";
 import { deleteAboutChild } from "../data/forget-child";
+import { holdRecords } from "../data/hold-records";
 import { changePerson } from "../people/change-person";
 import { changeCustody } from "../people/custody";
 import { seeContacts } from "../people/family";
@@ -972,6 +973,66 @@ describe("each country's own list", () => {
 });
 
 describe("a list, later", () => {
+  it("stays, and can't be taken back, while the school was asked to keep everybody's records", async () => {
+    const { schoolId } = await open("US");
+    const importId = await bring(schoolId, "Name,Class\nAva Lind,3A");
+    await changeSchool(saveImport, { importId, schoolId });
+    const saved = await readSchool(schoolId);
+    const now = Date.now();
+
+    await ready(
+      changeSchool(holdRecords, {
+        askedBy: "The county court",
+        personId: null,
+        schoolId,
+        until: new Date(now + 365 * MS_PER_DAY).toISOString().slice(0, 10),
+        why: "A case",
+      }),
+    );
+
+    await expect(changeSchool(undoImport, { importId, schoolId })).resolves.toMatchObject({
+      reason: "held",
+      status: "refused",
+    });
+
+    await forgetDueLists({ now: new Date(now + 90 * MS_PER_DAY) });
+
+    await expect(readSchool(schoolId)).resolves.toStrictEqual(saved);
+
+    await expect(
+      workInSchool(schoolId, ({ db: client }) => client.$count(tables.schoolImports)),
+    ).resolves.toBe(1);
+  });
+
+  it("is taken back but for the one student whose records have to be kept, and what it says of them", async () => {
+    const { schoolId } = await open("US");
+    const importId = await bring(schoolId, "Name,Class\nAva Lind,3A\nBen Ito,3A");
+    await changeSchool(saveImport, { importId, schoolId });
+    const { people } = await readSchool(schoolId);
+
+    await ready(
+      changeSchool(holdRecords, {
+        askedBy: "The county court",
+        personId: people.find(({ givenName }) => givenName === "Ava")?.id ?? "",
+        schoolId,
+        until: new Date(Date.now() + 365 * MS_PER_DAY).toISOString().slice(0, 10),
+        why: "A case",
+      }),
+    );
+
+    await ready(changeSchool(undoImport, { importId, schoolId }));
+
+    expect(listStudents(await readSchool(schoolId))).toStrictEqual([
+      expect.stringContaining("Ava Lind 3A"),
+    ]);
+
+    const list = await workInSchool(schoolId, ({ db: client }) =>
+      client.query.schoolImports.findFirst({ where: { id: importId } }).then(foundRow),
+    );
+
+    expect(openContent(list?.content ?? "").sheets).toHaveLength(1);
+  });
+
   it("is forgotten once it can't be undone, and the people it brought stay", async () => {
     const { schoolId } = await open("US");
     const importId = await bring(schoolId, "Name,Class\nAva Lind,3A");

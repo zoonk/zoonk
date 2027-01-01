@@ -11,6 +11,9 @@ import { type MadeRows } from "./saving";
 /** Anything a person did since stays, and so does everything it stands on. */
 type Touched = { savedAt: Date };
 
+/** Whose records somebody asked the school to keep. Nothing of theirs goes, whoever gave it. */
+type Held = { heldIds: readonly string[] };
+
 async function findKeptClasses(
   db: SchoolsDb,
   { classes, roles, subjects }: MadeRows,
@@ -47,7 +50,7 @@ async function findKeptClasses(
 async function findKeptPeople(
   db: SchoolsDb,
   { contacts, enrollments, guardians, people, roles, studentEmails }: MadeRows,
-  { savedAt }: Touched,
+  { heldIds, savedAt }: Held & Touched,
 ): Promise<Set<string>> {
   const since = { updatedAt: { gt: savedAt } };
   const someOther = (ids: string[]) => ({ OR: [{ id: { notIn: ids } }, since] });
@@ -95,7 +98,7 @@ async function findKeptPeople(
     },
   });
 
-  const ids = kept.map(({ id }) => id);
+  const ids = [...kept.map(({ id }) => id), ...people.filter((id) => heldIds.includes(id))];
 
   // A child who stays keeps their family, and a parent who stays keeps their child.
   const family = await db.query.guardians.findMany({
@@ -158,17 +161,17 @@ async function takeBackFilled(db: SchoolsDb, filled: Filled[]): Promise<void> {
 export async function undoList({
   db,
   filled,
+  heldIds,
   made,
   savedAt,
-}: {
-  db: SchoolsDb;
-  filled: Filled[];
-  made: MadeRows;
-  savedAt: Date;
-}): Promise<{ kept: number; removed: number }> {
+}: Held & { db: SchoolsDb; filled: Filled[]; made: MadeRows; savedAt: Date }): Promise<{
+  kept: number;
+  removed: number;
+}> {
   const untouched = { updatedAt: { lte: savedAt } };
   const keptClasses = await findKeptClasses(db, made, { savedAt });
-  const keptPeople = await findKeptPeople(db, made, { savedAt });
+  const keptPeople = await findKeptPeople(db, made, { heldIds, savedAt });
+  const staying = [...keptPeople, ...heldIds];
   const goingPeople = made.people.filter((id) => !keptPeople.has(id));
   const goingClasses = made.classes.filter((id) => !keptClasses.has(id));
 
@@ -194,7 +197,7 @@ export async function undoList({
       matching.contacts({
         ...untouched,
         id: { in: [...made.contacts] },
-        personId: { notIn: [...keptPeople] },
+        personId: { notIn: staying },
       }),
     );
 
@@ -204,7 +207,7 @@ export async function undoList({
       matching.studentEmails({
         ...untouched,
         id: { in: [...made.studentEmails] },
-        personId: { notIn: [...keptPeople] },
+        personId: { notIn: staying },
       }),
     );
 
@@ -213,8 +216,8 @@ export async function undoList({
     .where(
       matching.guardians({
         ...untouched,
-        adultId: { notIn: [...keptPeople] },
-        childId: { notIn: [...keptPeople] },
+        adultId: { notIn: staying },
+        childId: { notIn: staying },
         id: { in: [...made.guardians] },
       }),
     );
@@ -225,7 +228,7 @@ export async function undoList({
       matching.schoolRoles({
         ...untouched,
         id: { in: [...made.roles] },
-        personId: { notIn: [...keptPeople] },
+        personId: { notIn: staying },
       }),
     );
 
@@ -238,7 +241,7 @@ export async function undoList({
         id: { in: [...made.enrollments] },
         keys: false,
         marks: false,
-        personId: { notIn: [...keptPeople] },
+        personId: { notIn: staying },
         results: false,
         schoolClass: { rolls: false },
         works: false,
@@ -261,7 +264,10 @@ export async function undoList({
       }),
     );
 
-  await takeBackFilled(db, filled);
+  await takeBackFilled(
+    db,
+    filled.filter(({ id }) => !heldIds.includes(id)),
+  );
 
   await db
     .delete(tables.schoolClasses)
