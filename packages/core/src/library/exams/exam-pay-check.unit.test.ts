@@ -69,10 +69,10 @@ describe(checkExamPay, () => {
     { amount: 40_480, currency: "USD", language: "en", text: "minimum salary is $40,480 a year" },
     { amount: 44.91, currency: "USD", language: "en", text: "minimum salary is $44.91 per hour" },
     {
-      amount: 44_900,
+      amount: 123_100,
       currency: "INR",
       language: "en",
-      text: "Initial pay of Rs. 44,900/- a month",
+      text: "Initial pay of Rs. 1,23,100/- a month",
     },
     { amount: 2300, currency: "EUR", language: "de", text: "Anfangsgehalt: 2.300 € brutto" },
     { amount: 9500, currency: "PLN", language: "pl", text: "wynagrodzenie 9 500,00 zł brutto" },
