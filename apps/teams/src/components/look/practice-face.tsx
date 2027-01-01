@@ -67,7 +67,8 @@ export function PracticeBubble({
   const look = {
     className: cn(
       "bg-background relative max-w-md rounded-2xl px-5 py-3.5 text-center text-lg leading-6 font-medium text-balance wrap-anywhere",
-      onClick && "focus-visible:ring-ring/50 press outline-none focus-visible:ring-[3px]",
+      onClick &&
+        "hover:ring-border focus-visible:ring-ring/50 press outline-none hover:ring-1 focus-visible:ring-[3px]",
       className,
     ),
     "data-slot": "practice-bubble",

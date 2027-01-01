@@ -104,6 +104,7 @@ msgstr "Kurs"
 #. [language-list] Beside the languages a law asks a training to be in.
 #. [language-list] Setting: the languages a company's people read.
 #: src/app/[lang]/(app)/c/[company]/(places)/courses/[training]/languages/page.tsx
+#: src/components/courses/course-menu.tsx
 #: src/components/courses/going/about-it.tsx
 #: src/components/required/law-facts.tsx
 #: src/components/settings/company-settings.tsx
@@ -219,7 +220,6 @@ msgstr "{day} tarihinde ayrıldı"
 #: src/app/[lang]/(app)/c/[company]/(places)/people/teams/[group]/page.tsx
 #: src/components/app/company-places.ts
 #: src/components/app/people-back.ts
-#: src/components/home/team-grid.tsx
 #: src/components/people/group-people.tsx
 msgctxt "coworkers"
 msgid "People"
@@ -346,6 +346,12 @@ msgctxt "iTlJvL"
 msgid "The other person"
 msgstr "Karşındaki kişi"
 
+#. A button under an invented person people practice with. Opens everything written about them, such as what they want and what they don't say, where it's changed too.
+#: src/app/[lang]/(app)/c/[company]/(places)/practice/situation/[situation]/page.tsx
+msgctxt "s7bi4c"
+msgid "Read the script"
+msgstr ""
+
 #: src/app/[lang]/(app)/c/[company]/(places)/practice/to-me/[shown]/page.tsx
 msgctxt "hzV7O-"
 msgid "Shown to you"
@@ -366,7 +372,6 @@ msgstr "{name} ile {other}"
 #: src/components/app/company-places.ts
 #: src/components/app/people-back.ts
 #: src/components/give/use-give-it.ts
-#: src/components/home/team-grid.tsx
 #: src/components/required/records-table.tsx
 msgctxt "wsUmh9"
 msgid "Team"
@@ -1133,7 +1138,7 @@ msgstr "Kim olduğu"
 
 #. [story-label] Over the story of a situation people practice, such as a sofa that arrived torn.
 #: src/components/approve/proposal.tsx
-#: src/components/practice/situation-editor.tsx
+#: src/components/practice/use-script.ts
 msgctxt "situationStory"
 msgid "What happened"
 msgstr "Ne oldu"
@@ -1144,7 +1149,6 @@ msgid "How they start"
 msgstr "Söze nasıl başladığı"
 
 #: src/components/approve/proposal.tsx
-#: src/components/practice/situation-editor.tsx
 msgctxt "PvtSfY"
 msgid "What they want"
 msgstr "Ne istediği"
@@ -1155,13 +1159,12 @@ msgid "What they hide"
 msgstr "Ne gizlediği"
 
 #: src/components/approve/proposal.tsx
-#: src/components/practice/situation-editor.tsx
+#: src/components/practice/use-script.ts
 msgctxt "m-Ue-P"
 msgid "What makes it worse"
 msgstr "Durumu kötüleştirenler"
 
 #: src/components/approve/proposal.tsx
-#: src/components/practice/situation-editor.tsx
 msgctxt "Uwyi8U"
 msgid "What your people can offer"
 msgstr "Ekibinin sunabilecekleri"
@@ -1649,6 +1652,7 @@ msgstr "Şirket adı"
 #: src/components/people/buddy.tsx
 #: src/components/people/list-questions.tsx
 #: src/components/people/save-sheet.tsx
+#: src/components/practice/script-sheet.tsx
 #: src/components/required/excuse-sheet.tsx
 #: src/components/required/lead-sheet.tsx
 #: src/components/required/policy-sheet.tsx
@@ -1735,6 +1739,7 @@ msgstr "Bugün beş şirket ekledin. Yarın yenilerini ekleyebilirsin."
 #: src/components/confirm-dialog.tsx
 #: src/components/people/picking.tsx
 #: src/components/practice/call-screen.tsx
+#: src/components/practice/script-sheet.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
 msgstr "İptal et"
@@ -1980,6 +1985,23 @@ msgctxt "Tf2yMT"
 msgid "Another language"
 msgstr "Başka bir dil"
 
+#. Opens who makes sure a course stays true. {name} does now.
+#: src/components/courses/course-menu.tsx
+msgctxt "ILExOg"
+msgid "{name} keeps it right"
+msgstr "Doğruluğundan sorumlu kişi: {name}"
+
+#: src/components/courses/course-menu.tsx
+msgctxt "wXyS86"
+msgid "Choose who keeps it right"
+msgstr "Doğruluğundan sorumlu kişiyi seç"
+
+#. A switch: anybody at the company may take a course nobody gave them.
+#: src/components/courses/course-menu.tsx
+msgctxt "Acw0Lv"
+msgid "Anybody can take it"
+msgstr "Herkes alabilir"
+
 #. Title of a sheet that adds a lesson, a practice, a test or something to sign.
 #: src/components/courses/course-menu.tsx
 #: src/components/courses/draft/add-part.tsx
@@ -2002,23 +2024,6 @@ msgstr "Yeniden adlandır"
 msgctxt "vyXiey"
 msgid "Change its picture"
 msgstr "Görselini değiştir"
-
-#. Opens who makes sure a course stays true. {name} does now.
-#: src/components/courses/course-menu.tsx
-msgctxt "ILExOg"
-msgid "{name} keeps it right"
-msgstr "Doğruluğundan sorumlu kişi: {name}"
-
-#: src/components/courses/course-menu.tsx
-msgctxt "wXyS86"
-msgid "Choose who keeps it right"
-msgstr "Doğruluğundan sorumlu kişiyi seç"
-
-#. A switch: anybody at the company may take a course nobody gave them.
-#: src/components/courses/course-menu.tsx
-msgctxt "Acw0Lv"
-msgid "Anybody can take it"
-msgstr "Herkes alabilir"
 
 #. [item-name] A field: what a course is called.
 #. [item-name] A field: what the plan of a new person's first month is called.
@@ -2622,27 +2627,6 @@ msgctxt "bQrKPP"
 msgid "{done, number} of {people, number} know it"
 msgstr "{done, number} / {people, number} kişi biliyor"
 
-#. Beside a link that records a course somebody taught in a room.
-#. Beside a training that a person has to teach, never a screen.
-#: src/components/courses/going/about-it.tsx
-#: src/components/required/law-asks.tsx
-#: src/components/required/taught-page.tsx
-#: src/lib/proof-pages.ts
-msgctxt "eaPChB"
-msgid "Taught in person"
-msgstr "Yüz yüze verilir"
-
-#. Opens the page where somebody records a training a person taught in a room: the day, the place and who was there.
-#. A button. Writes down who was taught something in person, and when.
-#: src/components/courses/going/about-it.tsx
-#: src/components/courses/going/going-page.tsx
-#: src/components/home/use-required-items.tsx
-#: src/components/required/law-asks.tsx
-#: src/components/required/requirement.tsx
-msgctxt "UQlCmi"
-msgid "Record a class"
-msgstr "Sınıf eğitimi kaydet"
-
 #. A field over a list of people at a company.
 #: src/components/courses/going/everybody-sheet.tsx
 msgctxt "AbuvR-"
@@ -2681,6 +2665,17 @@ msgstr "Henüz kimseye verilmedi"
 msgctxt "Zkvms8"
 msgid "Still reaching the others. It takes a few minutes."
 msgstr "Diğerlerine de ulaştırıyoruz. Bu birkaç dakika sürer."
+
+#. Opens the page where somebody records a training a person taught in a room: the day, the place and who was there.
+#. A button. Writes down who was taught something in person, and when.
+#: src/components/courses/going/going-page.tsx
+#: src/components/courses/going/record-class-item.tsx
+#: src/components/home/use-required-items.tsx
+#: src/components/required/law-asks.tsx
+#: src/components/required/requirement.tsx
+msgctxt "UQlCmi"
+msgid "Record a class"
+msgstr "Sınıf eğitimi kaydet"
 
 #. A button. Opens a message to whoever hasn't finished a course. {names} is one name, or two joined by “and”.
 #. A button. Opens a message, already written, to one or two people who still have a training. {names} are their first names, such as “Ivy and Marcus”.
@@ -4145,13 +4140,11 @@ msgstr "Bir hafta sonra tekrar soracağız"
 #. [goal-status] Title after a test at work that wasn't enough to pass. They try again.
 #. [goal-status] Somebody hasn't done it, or hasn't passed it, so far.
 #. [goal-status] Over the names of the people who haven't taken a training yet.
-#. [goal-status] Where somebody is in something they were given: they haven't begun it.
 #: src/components/home/entry-buttons.tsx
 #: src/components/lesson/lesson-end.tsx
 #: src/components/people/answer-stop.tsx
 #: src/components/practice/practice-parts.tsx
 #: src/components/required/training-person.tsx
-#: src/components/results/state-mark.tsx
 msgctxt "notYet"
 msgid "Not yet"
 msgstr "Henüz değil"
@@ -4204,7 +4197,7 @@ msgstr "Kendi dosyandan bir kurs"
 #. [more-things] Ends a short list of courses, tasks and questions: how many others there are, such as “2 more”.
 #: src/components/home/home-days.tsx
 #: src/components/home/queue.tsx
-#: src/components/settings/what-they-see.tsx
+#: src/components/settings/sees-cards.tsx
 msgctxt "moreThings"
 msgid "{count, number} more"
 msgstr "{count, number} tane daha"
@@ -4251,22 +4244,6 @@ msgstr "İstersen birine başla"
 msgctxt "BwmLVN"
 msgid "Saved lessons"
 msgstr "Kaydedilen dersler"
-
-#. The box over a list of people.
-#: src/components/home/team-grid.tsx
-msgctxt "3mX6wB"
-msgid "Find somebody"
-msgstr "Kişi ara"
-
-#. [more-people] Ends a list of names that goes on.
-#. [more-people] Opens the rest of a list of people.
-#: src/components/home/team-grid.tsx
-#: src/components/people/first-people.tsx
-#: src/components/people/use-names.ts
-#: src/components/required/past-left-out.tsx
-msgctxt "morePeople"
-msgid "{count, number} more"
-msgstr "{count, number} kişi daha"
 
 #. Under a course or a practice an AI made for a company. {tool} is that AI, such as Claude.
 #: src/components/home/use-course-items.tsx
@@ -5935,14 +5912,12 @@ msgstr "Çizim yüz {number, number}"
 #. [completion-status] Somebody did this.
 #. [completion-status] A button: something on a list is done.
 #. [completion-status] Over the days people finished a training.
-#. [completion-status] Where somebody is in something they were given: they finished it.
 #: src/components/look/month-road.tsx
 #: src/components/people/answer-stop.tsx
 #: src/components/people/their-covers.tsx
 #: src/components/practice/practice-parts.tsx
 #: src/components/required/duties.tsx
 #: src/components/required/records-table.tsx
-#: src/components/results/state-mark.tsx
 #: src/lib/proof-pages.ts
 msgctxt "studyItemDone"
 msgid "Done"
@@ -7384,6 +7359,15 @@ msgctxt "oneInvited"
 msgid "Invited"
 msgstr "Davet bekliyor"
 
+#. [more-people] Opens the rest of a list of people.
+#. [more-people] Ends a list of names that goes on.
+#: src/components/people/first-people.tsx
+#: src/components/people/use-names.ts
+#: src/components/required/past-left-out.tsx
+msgctxt "morePeople"
+msgid "{count, number} more"
+msgstr "{count, number} kişi daha"
+
 #. A row on a sheet about a course a team was given: opens the course's page.
 #: src/components/people/given-sheet.tsx
 msgctxt "GYnqLC"
@@ -8753,12 +8737,6 @@ msgctxt "cHM4Ym"
 msgid "Undo the changes"
 msgstr "Değişiklikleri geri al"
 
-#: src/components/practice/person-check.tsx
-#: src/components/practice/person-menu.tsx
-msgctxt "wEQDC6"
-msgid "Edit"
-msgstr "Düzenle"
-
 #. A button. Starts a call or a chat with an invented person, such as Diane.
 #: src/components/practice/person-check.tsx
 msgctxt "jgL8u5"
@@ -8770,18 +8748,6 @@ msgstr "{name} ile konuş"
 msgctxt "BkCWfq"
 msgid "Playing it first, to see that it’s fair…"
 msgstr "Adil olduğunu görmek için önce biz deniyoruz…"
-
-#. On the page of a conversation people practice: what they can truly offer or say in it.
-#: src/components/practice/person-facts.tsx
-msgctxt "2Ntawp"
-msgid "What they may offer"
-msgstr "Neler sunabilirler"
-
-#. On the page of a conversation people practice: what the invented person keeps to themselves, which is another reason each time. {name} is them, such as Diane.
-#: src/components/practice/person-facts.tsx
-msgctxt "JKztWR"
-msgid "What {name} doesn’t say"
-msgstr "{name} neleri söylemiyor"
 
 #. In the menu of a made-up person people practice with: whoever writes them tries a chat. {name} is them, such as Diane.
 #: src/components/practice/person-menu.tsx
@@ -8807,6 +8773,12 @@ msgstr "Herkes pratik yapabilir"
 msgctxt "WA3vqS"
 msgid "Only by chat"
 msgstr "Yalnızca yazışarak"
+
+#. Under a line somebody changed on the page of a conversation people practice. {words} is the line as people still have it.
+#: src/components/practice/person-script.tsx
+msgctxt "yolkVo"
+msgid "People still have: {words}"
+msgstr "Kullanıcılarda hâlâ şu var: {words}"
 
 #. How a practice ended: the other person agreed. {name} is the invented person somebody practices with, such as Diane.
 #: src/components/practice/pick-screen.tsx
@@ -8959,7 +8931,7 @@ msgstr "Söylediklerini saklamadık, kimseye de haber verilmiyor"
 
 #. Title over three things whoever practices should do.
 #: src/components/practice/practice-parts.tsx
-#: src/components/practice/situation-editor.tsx
+#: src/components/practice/use-script.ts
 msgctxt "Qe_tm3"
 msgid "What good looks like"
 msgstr "İyi bir konuşma nasıl olur"
@@ -9035,6 +9007,12 @@ msgctxt "DtC5kD"
 msgid "a refund after 45 days…"
 msgstr "45 gün sonra gelen iade talebi…"
 
+#. Under “What good looks like”: how to write its three lines. “They” is whoever practices.
+#: src/components/practice/script-sheet.tsx
+msgctxt "C0iQ45"
+msgid "Three things you could hear them do, one on each line"
+msgstr "Konuşmada duyabileceğin üç davranış, her satıra bir tane"
+
 #. A button. Sends what somebody wrote about a practice to the colleague who showed it. {name} is them.
 #: src/components/practice/show-screen.tsx
 msgctxt "1Xoaa3"
@@ -9092,48 +9070,6 @@ msgctxt "W-J5xm"
 msgid "I have a code"
 msgstr "Kodum var"
 
-#. Label over the opening line of the person somebody practices with.
-#: src/components/practice/situation-editor.tsx
-msgctxt "tp3oHL"
-msgid "The first thing they say"
-msgstr "Söylediği ilk şey"
-
-#. Label over a secret of the person somebody practices with.
-#: src/components/practice/situation-editor.tsx
-msgctxt "PVnBMI"
-msgid "They won’t say it unless somebody asks"
-msgstr "Biri sormadıkça bunu söylemez"
-
-#. Label over the least the person somebody practices with accepts, such as a day or an amount.
-#: src/components/practice/situation-editor.tsx
-msgctxt "t5D4qz"
-msgid "The least they’ll accept"
-msgstr "Kabul edeceği en az şey"
-
-#. Under “What good looks like”: how to write its three lines. “They” is whoever practices.
-#: src/components/practice/situation-editor.tsx
-msgctxt "C0iQ45"
-msgid "Three things you could hear them do, one on each line"
-msgstr "Konuşmada duyabileceğin üç davranış, her satıra bir tane"
-
-#. Title over the secrets of the person somebody practices with. Each practice uses another one.
-#: src/components/practice/situation-editor.tsx
-msgctxt "AOngih"
-msgid "A different secret each time"
-msgstr "Her seferinde farklı bir sır"
-
-#. Under a line somebody changed on the page of a conversation people practice. {words} is the line as people still have it.
-#: src/components/practice/situation-fields.tsx
-msgctxt "yolkVo"
-msgid "People still have: {words}"
-msgstr "Kullanıcılarda hâlâ şu var: {words}"
-
-#. Names a button that changes one part of a conversation to practice. {what} is the part, such as “What they want”.
-#: src/components/practice/situation-fields.tsx
-msgctxt "V8xmT-"
-msgid "Change: {what}"
-msgstr "Değiştir: {what}"
-
 #. In the menu of somebody to practice with, for whoever leads people: opens who tried it and giving it.
 #: src/components/practice/start-screen.tsx
 msgctxt "_YlbHa"
@@ -9178,6 +9114,42 @@ msgstr "Bugünlük sesli konuşma bu kadar. Yazışarak pratik yapmaya devam ede
 msgctxt "3NaeV0"
 msgid "No more chats today. More tomorrow."
 msgstr "Bugünlük yazışmalar bu kadar. Yarın devam edebilirsin."
+
+#. On the page of a conversation people practice: what the invented person keeps to themselves, which is another reason each time. {name} is them, such as Diane.
+#: src/components/practice/use-script.ts
+msgctxt "JKztWR"
+msgid "What {name} doesn’t say"
+msgstr "{name} neleri söylemiyor"
+
+#. On the page of a conversation people practice: what they can truly offer or say in it.
+#: src/components/practice/use-script.ts
+msgctxt "2Ntawp"
+msgid "What they may offer"
+msgstr "Neler sunabilirler"
+
+#. On the page of a conversation people practice: what the invented person wants. {name} is them, such as Diane.
+#: src/components/practice/use-script.ts
+msgctxt "90urqg"
+msgid "What {name} wants"
+msgstr ""
+
+#. Label over the opening line of the person somebody practices with.
+#: src/components/practice/use-script.ts
+msgctxt "tp3oHL"
+msgid "The first thing they say"
+msgstr "Söylediği ilk şey"
+
+#. Label over a secret of the person somebody practices with.
+#: src/components/practice/use-script.ts
+msgctxt "PVnBMI"
+msgid "They won’t say it unless somebody asks"
+msgstr "Biri sormadıkça bunu söylemez"
+
+#. Label over the least the person somebody practices with accepts, such as a day or an amount.
+#: src/components/practice/use-script.ts
+msgctxt "t5D4qz"
+msgid "The least they’ll accept"
+msgstr "Kabul edeceği en az şey"
 
 #: src/components/practice/use-stop-text.ts
 msgctxt "KsNV31"
@@ -10048,6 +10020,14 @@ msgctxt "34OzkM"
 msgid "Print or save"
 msgstr "Yazdır veya kaydet"
 
+#. Beside a training that a person has to teach, never a screen.
+#: src/components/required/law-asks.tsx
+#: src/components/required/taught-page.tsx
+#: src/lib/proof-pages.ts
+msgctxt "eaPChB"
+msgid "Taught in person"
+msgstr "Yüz yüze verilir"
+
 #. On the page of a training a law asks for, over what the company itself has to do, such as a poster to hang.
 #: src/components/required/law-asks.tsx
 #: src/components/required/law-changed.tsx
@@ -10909,9 +10889,7 @@ msgid "Done on {day}"
 msgstr "{day} tarihinde tamamlandı"
 
 #. Beside somebody who began a training.
-#. Where somebody is in something they were given: they began it.
 #: src/components/required/training-person.tsx
-#: src/components/results/state-mark.tsx
 msgctxt "TDUfVk"
 msgid "Started"
 msgstr "Başladı"

@@ -2,6 +2,7 @@
 
 import { getGround } from "@zoonk/learn/_components/ground";
 import { cn } from "@zoonk/ui/lib/utils";
+import { PencilIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { PersonCard, PersonColumns, PersonFacts } from "./person-card";
@@ -14,7 +15,7 @@ const CARDS = { gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 15rem), 
 const SECRETS = { gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 11rem), 1fr))" };
 
 const PRESSED_CLASS =
-  "press focus-visible:ring-ring/50 rounded-xl text-start outline-none focus-visible:ring-[3px]";
+  "group/part press hover:ring-border hover:ring-1 focus-visible:ring-ring/50 rounded-xl text-start outline-none focus-visible:ring-[3px]";
 
 /** What people still have there while the change waits for its test. */
 function StillHave({
@@ -69,7 +70,14 @@ function ScriptCard({ onOpen, part, situation }: OfScript & { part: ScriptPart }
       style={style}
       type="button"
     >
-      {part.sticker && <ScriptHead sticker={part.sticker} title={part.title} />}
+      {part.sticker && (
+        <ScriptHead sticker={part.sticker} title={part.title}>
+          <PencilIcon
+            aria-hidden="true"
+            className="text-faint ms-auto hidden size-4 shrink-0 group-hover/part:block pointer-coarse:block"
+          />
+        </ScriptHead>
+      )}
       <PartWords part={part} situation={situation} />
     </button>
   );
