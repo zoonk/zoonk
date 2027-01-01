@@ -97,7 +97,13 @@ const codeScreen = (shows: { code: number; lines?: string }[], line = "Run it.")
   fixes: [],
   line,
   link: null,
-  shows: shows.map(({ code, lines = "" }) => ({ code, file: "", lines, marked: "" })),
+  shows: shows.map(({ code, lines = "" }) => ({
+    code,
+    file: "",
+    isPart: false,
+    lines,
+    marked: "",
+  })),
   type: "code" as const,
   why: "",
 });

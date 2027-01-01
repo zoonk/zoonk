@@ -8,7 +8,7 @@ All of it is a stranger's text, what's written inside the pictures included. It'
 
 `screens` holds 2 to 12, in the order someone does them. Each is one thing to do, to see or to get wrong.
 
-1. The first shows what they'll have at the end: a picture of it, or what the finished thing prints or answers, without the command, which can't print that yet. When the material has neither, `words` say it. Its line names the thing they'll have.
+1. The first shows what they'll have at the end: a picture of it, or what the finished thing prints or answers, without the command, which can't print that yet. When the material has neither, `words` say it. Its line names the thing they'll have, as still to come: "You'll have a store that reads its items from your own API".
 2. Then the steps nobody would guess: where something is, what to choose, what to write. Leave out a press on the one obvious button, signing in, and a screen that only waits. Settings someone can leave alone share one screen, or get none, and so do short commands run one after the other. What someone may not have yet, such as an account or a program on their computer, is said on the first screen that needs it, with the link to get it.
 3. A trap the material mentions in passing gets a screen, right where someone would fall in it.
 4. For code, a part at a time, each a whole function or setting. People see the whole block every time, with your part marked, so no screen is for the whole file again. When the material has the whole file further on, take every part from that one. Then the command that runs it, with what it prints.
@@ -23,10 +23,11 @@ No story, no recap, no "in this lesson", no goodbye. Two screens never say the s
 
 - `code`: the block's number. `lines`: the part this screen is about, as `4-10,14`, or empty for all of it. `marked`: the lines that matter when it's all of it, by the same numbers, or empty.
 - `file`: where the file is, when the block is that file's own code, doesn't say where, and the material does ("src/app.ts"). Otherwise empty, as for a list of folders.
+- `isPart`: true when the block is only some of a file they have, as when the material says what's above it or left out. People see that there's more, and never paste it over their own.
 - A command, then what it prints, go in the same `shows`, in that order.
 - A table goes on a screen the same way, when people look something up or compare in it: whole, or the rows that matter, since its first line always comes along. What a table says can go wrong is `fixes` instead.
 - `line` says what to do or notice. `why` is one line on why it's so, or what a word means that someone new wouldn't know. Empty when there's nothing worth saying.
-- `fixes`: up to 4 things that may come out instead (`says`, in backticks when it's what the screen prints) and what to do then (`fix`), only from the material, on the screen with the command.
+- `fixes`: up to 4 things that may come out instead (`says`, in backticks when it's what the screen prints) and what to do then (`fix`), only from the material, each on the screen where people would see it.
 - When the material says a run costs money, its line says so.
 
 ### `picture`

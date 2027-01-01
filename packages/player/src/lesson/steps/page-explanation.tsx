@@ -40,33 +40,48 @@ function isWidePicture({ content: { frame }, image }: Explanation): boolean {
 }
 
 /** What to do or notice. With nothing to show but a small drawing, it's said in large type. */
-function Line({
-  isBeside,
+function Words({
+  isByPicture,
   isSaid,
-  step: {
-    content: { compare, visual },
-    marks,
-  },
+  step,
   text,
 }: {
-  isBeside: boolean;
+  isByPicture: boolean;
   isSaid: boolean;
   step: Explanation;
+  /** What the screen says before its code, or all of it. */
   text: string;
 }) {
-  return (visual ?? compare) ? (
-    <QuestionTitle text={text} />
-  ) : (
-    <MarkedText
+  const { compare, visual } = step.content;
+  const isBeside = isByPicture || text !== step.content.text;
+
+  return (
+    <div
       className={cn(
-        "text-foreground text-xl leading-snug",
-        isSaid &&
-          "text-[1.625rem] leading-tight tracking-tight text-balance sm:text-4xl sm:leading-tight",
-        isBeside && "lg:pointer-fine:text-2xl lg:pointer-fine:leading-snug",
+        "flex w-full flex-col",
+        isSaid ? "gap-3 sm:gap-4" : "gap-1.5",
+        // A picture is often narrower than the column, and centered in it.
+        step.image && "sm:text-center",
+        isByPicture && "lg:pointer-fine:row-start-2 lg:pointer-fine:text-start",
       )}
-      marks={marks}
-      text={text}
-    />
+      data-slot="lesson-text"
+    >
+      <LessonOpening stepId={step.id} />
+      {(visual ?? compare) ? (
+        <QuestionTitle text={text} />
+      ) : (
+        <MarkedText
+          className={cn(
+            "text-foreground text-xl leading-snug",
+            isSaid &&
+              "text-[1.625rem] leading-tight tracking-tight text-balance sm:text-4xl sm:leading-tight",
+            isBeside && "lg:pointer-fine:text-2xl lg:pointer-fine:leading-snug",
+          )}
+          marks={step.marks}
+          text={text}
+        />
+      )}
+    </div>
   );
 }
 
@@ -117,24 +132,7 @@ export function PageExplanation({ step }: { step: Explanation }) {
       <QuestionPages
         fillsPage={[code, step.image, visual].some(Boolean)}
         support={
-          <div
-            className={cn(
-              "flex w-full flex-col",
-              isSaid ? "gap-3 sm:gap-4" : "gap-1.5",
-              // A picture is often narrower than the column, and centered in it.
-              step.image && "sm:text-center",
-              isByPicture && "lg:pointer-fine:row-start-2 lg:pointer-fine:text-start",
-            )}
-            data-slot="lesson-text"
-          >
-            <LessonOpening stepId={step.id} />
-            <Line
-              isBeside={code !== null || isByPicture}
-              isSaid={isSaid}
-              step={step}
-              text={code?.words ?? text}
-            />
-          </div>
+          <Words isByPicture={isByPicture} isSaid={isSaid} step={step} text={code?.words ?? text} />
         }
       >
         {code && <CodeAndWhy {...code} />}
