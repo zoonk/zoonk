@@ -1,37 +1,81 @@
-import { readPathUnder } from "../../library/products/site-addresses";
+import { readPathUnder, toPath } from "../../library/products/site-addresses";
 import { toAddressKey } from "../documents/_utils/site-addresses";
 
 /** A page of a site, or a file, which has no address. */
 export type SourcePage = {
   id: string;
-  /** The pages under it, in the order it lists them. */
+  /** The pages beside it and under it, in the order it lists them. */
   links: readonly string[];
   text: string;
   title: string;
   url: string | null;
 };
 
-/** Pages in the order their company lists them, each index right before its own. Others stay after. */
+/** Under this share of its folder, a page's links are what it talks about, not a menu. */
+const MENU = 0.5;
+
+type Placed = { page: SourcePage; path: string };
+
+const isBelow = (one: Placed, other: Placed) => one.path.startsWith(`${other.path}/`);
+const isBeside = (one: Placed, folder: string) => one.path.startsWith(`${folder}/`);
+
+/** The orders each page knows: its own pages', and its folder's where it has the menu of it. */
+function listOrders(placed: readonly Placed[]): Placed[][] {
+  const byKey = new Map(placed.map((one) => [toAddressKey(one.page.url ?? ""), one]));
+  const sizes = new Map<string, number>();
+
+  const sizeOf = (folder: string) => {
+    const size = sizes.get(folder) ?? placed.filter((one) => isBeside(one, folder)).length;
+    sizes.set(folder, size);
+    return size;
+  };
+
+  const orders = placed.flatMap((one) => {
+    const near = [...new Set(one.page.links.flatMap((url) => byKey.get(toAddressKey(url)) ?? []))];
+    const folder = one.path.replace(/\/[^/]*$/u, "");
+    const own = near.filter((other) => isBelow(other, one));
+    return [own.length > 0 ? [one, ...own] : [], near.length >= sizeOf(folder) * MENU ? near : []];
+  });
+
+  // Most pages of a site repeat one menu.
+  const once = new Map(orders.map((order) => [order.map(({ page }) => page.id).join(), order]));
+  return [...once.values()].toSorted((one, other) => other.length - one.length);
+}
+
+/** After what's before it in its list, and everything under that. First, it goes before what's next. */
+function findPlace(
+  merged: readonly Placed[],
+  { order, place }: { order: readonly Placed[]; place: number },
+): number {
+  const before = order.slice(0, place).findLast((one) => merged.includes(one));
+
+  if (before) {
+    const from = merged.indexOf(before) + 1;
+    const until = merged.slice(from).findIndex((one) => !isBelow(one, before));
+    return until === -1 ? merged.length : from + until;
+  }
+
+  const next = order.slice(place + 1).find((one) => merged.includes(one));
+  return next ? merged.indexOf(next) : merged.length;
+}
+
+/**
+ * Pages in the order their company lists them, each index right before its own. The longest list
+ * leads, and the others add what it lacks. Pages in none stay after.
+ */
 export function orderPages(pages: readonly SourcePage[]): SourcePage[] {
-  const byKey = new Map(
-    pages.flatMap((page) => (page.url ? [[toAddressKey(page.url), page]] : [])),
-  );
+  const placed = pages.flatMap((page) => (page.url ? [{ page, path: toPath(page.url) }] : []));
+  const merged: Placed[] = [];
 
-  const ordered = new Set<SourcePage>();
-
-  const shallowFirst = pages
-    .filter(({ links }) => links.length > 0)
-    .toSorted((one, other) => (one.url?.length ?? 0) - (other.url?.length ?? 0));
-
-  const pending = [...shallowFirst].toReversed();
-
-  for (let page = pending.pop(); page; page = pending.pop()) {
-    if (!ordered.has(page)) {
-      ordered.add(page);
-      pending.push(...page.links.flatMap((url) => byKey.get(toAddressKey(url)) ?? []).toReversed());
+  for (const order of listOrders(placed)) {
+    for (const [place, one] of order.entries()) {
+      if (!merged.includes(one)) {
+        merged.splice(findPlace(merged, { order, place }), 0, one);
+      }
     }
   }
 
+  const ordered = new Set(merged.map(({ page }) => page));
   return [...ordered, ...pages.filter((page) => !ordered.has(page))];
 }
 
