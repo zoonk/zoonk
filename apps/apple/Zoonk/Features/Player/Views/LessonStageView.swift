@@ -466,6 +466,7 @@ struct LessonStageView: View {
               && store.enteredReply == step.id, audio: audio)
         }
       }
+      .onChange(of: recordInBar.isRecording) { store.isRecordingAnswer = $1 }
       .slowCheck(state.phase == .checking, isSlow: $isCheckSlow)
       .simultaneousGesture(TapGesture().onEnded { store.touches += 1 })
       .scrollDismissesKeyboard(.interactively)
