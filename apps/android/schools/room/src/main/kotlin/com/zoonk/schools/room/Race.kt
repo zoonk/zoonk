@@ -45,7 +45,7 @@ import com.zoonk.schools.data.FEWEST_TEAMS
 import com.zoonk.schools.data.MOST_TEAMS
 import com.zoonk.schools.data.RoomRun
 import com.zoonk.schools.data.splitTeams
-import com.zoonk.schools.ui.Face
+import com.zoonk.schools.ui.PersonFace
 import com.zoonk.schools.ui.TeamBuddy
 import com.zoonk.android.R as ZoonkR
 
@@ -120,7 +120,7 @@ private fun Seat(
     val label = stringResource(R.string.school_room_move, student.name.full)
     Surface(onMove, Modifier.semantics { contentDescription = label }, shape = CircleShape, color = MaterialTheme.colorScheme.surface) {
         Row(Modifier.padding(4.dp, 4.dp, 12.dp, 4.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
-            Face(student.name.initials)
+            PersonFace(student.personId, student.name.initials)
             Text(student.name.short, style = MaterialTheme.typography.labelLarge)
         }
     }

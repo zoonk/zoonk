@@ -3,6 +3,7 @@ package com.zoonk.schools.app
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
+import com.zoonk.schools.api.models.SchoolAreaAction
 import com.zoonk.schools.api.models.WhoAmIOutput
 import com.zoonk.schools.api.models.WhoAmIOutputSchoolsInner
 import com.zoonk.schools.attendance.attendanceEntries
@@ -37,9 +38,12 @@ internal fun schoolEntries(
         entry<PlaceRoot> { root ->
             when (root.place) {
                 Place.Today -> {
-                    TodayScreen(app.today, app.attendance, navigator, family) { StudentDay(it, app, navigator) }
+                    if (com.zoonk.schools.ui.LocalPeopleHere.current.school?.onlyPays == true) Bill() else TodayScreen(app.today, app.attendance, navigator, family) { StudentDay(it, app, navigator) }
                 }
 
+                Place.School -> SchoolIndex(app, navigator)
+                Place.Library -> LibraryIndex(app)
+                Place.Results -> ResultsIndex()
                 Place.Classes -> {
                     ClassesScreen(app.classes, navigator)
                 }
@@ -72,12 +76,31 @@ internal fun schoolEntries(
     }
 
 /** The places [here] opens, in the bar's order. One joins with its page, so nothing leads nowhere. */
-internal fun placesOf(here: PeopleHere): List<Place> =
-    listOfNotNull(
+internal fun placesOf(here: PeopleHere): List<Place> {
+    val school = here.school ?: return listOf(Place.Today)
+    if (here.current?.kind == WhoAmIOutput.Kind.STUDENT) {
+        return listOf(Place.Today, if (here.hasLessons) Place.Subjects else Place.Marks)
+    }
+    if (school.onlyPays) return listOf(Place.Today)
+    return listOfNotNull(
         Place.Today,
-        (if (here.hasLessons) Place.Subjects else Place.Marks).takeIf { here.current?.kind == WhoAmIOutput.Kind.STUDENT },
-        // A town's office has its schools on Today, and the classes are each school's.
-        Place.Classes.takeIf { here.school?.run { "classes" in areas && kind != WhoAmIOutputSchoolsInner.Kind.NETWORK } ?: false },
-        // A family has them everywhere, and the staff where the school keeps families.
-        Place.Messages.takeIf { here.school?.run { isFamily || "messages" in areas } ?: false },
+        when {
+            school.runsSchool -> Place.School
+            "classes" in school.areas && school.kind != WhoAmIOutputSchoolsInner.Kind.NETWORK -> Place.Classes
+            else -> null
+        },
+        Place.Library.takeIf { school.hasLibrary && !school.runsSchool },
+        Place.Messages.takeIf { here.current?.who?.schools?.any { it.isFamily } == true || school.keepsRecords && "messages" in school.areas },
+        Place.Results.takeIf { "results" in school.areas && school.kind != WhoAmIOutputSchoolsInner.Kind.SOLO },
     )
+}
+
+internal val WhoAmIOutputSchoolsInner.runsSchool: Boolean
+    get() = kind == WhoAmIOutputSchoolsInner.Kind.SCHOOL && "people" in areas &&
+        (areas["people"] == SchoolAreaAction.CHANGE || areas["classes"] == SchoolAreaAction.CHANGE || areas["teaching"] != SchoolAreaAction.CHANGE)
+
+internal val WhoAmIOutputSchoolsInner.hasLibrary: Boolean
+    get() = hasLessons && areas["teaching"] == SchoolAreaAction.CHANGE
+
+internal val WhoAmIOutputSchoolsInner.onlyPays: Boolean
+    get() = "money" in areas && areas.keys.all { it == "money" || it == "settings" }
