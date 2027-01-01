@@ -5,8 +5,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,12 +33,15 @@ import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.rowMarkSize
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.format.languageName
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.ResourceScaffold
+import com.zoonk.android.ui.scaffold.centeredColumn
+import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.AnswerChoice
@@ -45,9 +51,8 @@ import com.zoonk.schools.api.models.SeeSentMessageOutputFamiliesInner
 import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.navigation.SentMessagePage
 import com.zoonk.schools.ui.ClassCircle
-import com.zoonk.schools.ui.ColumnList
 import com.zoonk.schools.ui.Face
-import com.zoonk.schools.ui.FaceGrid
+import com.zoonk.schools.ui.FaceCells
 import com.zoonk.schools.ui.FaceResult
 import com.zoonk.schools.ui.PAGE_WIDTH
 import com.zoonk.schools.ui.TheirFiles
@@ -70,9 +75,36 @@ internal fun SentMessageScreen(
     val state by resource.collectShown()
     val scope = rememberCoroutineScope()
     ResourceScaffold(state, onBack, onRetry = { scope.launch { resource.refresh() } }, onGoHome = onBack) { sent ->
+        var selected by rememberSaveable(page) { mutableStateOf<String?>(null) }
+        sent.families.firstOrNull { it.deliveryId == selected }?.let { family ->
+            TitledSheet(family.name, onDismiss = { selected = null }) {
+                Family(
+                    app,
+                    family,
+                    sent.choices,
+                    onOpen =
+                        if (family.hasWritten) {
+                            (
+                                {
+                                    selected = null
+                                    onTalk(family.deliveryId)
+                                }
+                            )
+                        } else {
+                            null
+                        },
+                )
+            }
+        }
         PageScaffold(onBack, columnWidth = PAGE_WIDTH) { bars ->
-            ColumnList(PAGE_WIDTH, Modifier.padding(bars)) {
-                item("said", contentType = "said") {
+            LazyVerticalGrid(
+                FaceCells(glyphScale()),
+                Modifier.padding(bars).centeredColumn(PAGE_WIDTH),
+                contentPadding = pagePadding(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                item("said", span = { GridItemSpan(maxLineSpan) }, contentType = "said") {
                     Column(Modifier.padding(bottom = 32.dp), Arrangement.spacedBy(24.dp)) {
                         ThingHead(
                             sent.audience?.let { audienceName(it) } ?: stringResource(R.string.school_writing_message),
@@ -82,7 +114,7 @@ internal fun SentMessageScreen(
                         Counts(sent)
                     }
                 }
-                families(app, sent, onTalk)
+                families(sent) { selected = it }
             }
         }
     }
@@ -134,21 +166,20 @@ private fun AnswerCount(
 }
 
 /** Whom it didn't get to comes first: somebody has to tell them another way. */
-private fun LazyListScope.families(
-    app: SchoolsContainer,
+private fun LazyGridScope.families(
     sent: SeeSentMessageOutput,
-    onTalk: (deliveryId: String) -> Unit,
+    onPick: (String) -> Unit,
 ) {
     val (lost, reached) = sent.families.partition { it.isLost }
     val missed = lost.map { it.children to it.name } + sent.withoutAdult.map { listOf(it) to null }
     if (missed.isNotEmpty()) {
-        item("lost", contentType = "header") {
+        item("lost", span = { GridItemSpan(maxLineSpan) }, contentType = "header") {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 MarkIcon(ZoonkR.drawable.ic_warning, size = 18.dp, tint = MaterialTheme.zoonk.warning)
                 SectionHeader(stringResource(R.string.school_writing_another_way, missed.size))
             }
         }
-        itemsIndexed(missed, contentType = { _, _ -> "lost" }) { index, (children, adult) ->
+        itemsIndexed(missed, span = { _, _ -> GridItemSpan(maxLineSpan) }, contentType = { _, _ -> "lost" }) { index, (children, adult) ->
             Column(Modifier.bleed(16.dp)) {
                 if (index > 0) ListDivider()
                 ListRow(
@@ -158,52 +189,31 @@ private fun LazyListScope.families(
             }
         }
     }
-    item("families", contentType = "families") {
-        var selected by rememberSaveable { mutableStateOf<String?>(null) }
-        FaceGrid(Modifier.padding(top = if (missed.isEmpty()) 0.dp else 28.dp)) {
-            for (family in reached.sortedWith(compareBy({ it.answer != null }, { it.isOpened }))) {
-                val choice = sent.choices.firstOrNull { it.key == family.answer?.choice }?.label
-                val done = family.isOpened || family.answer != null
-                val name = formatList(family.children, currentLocale()).ifBlank { family.name }
-                val student = family.students.firstOrNull()
-                val line =
-                    when {
-                        !family.answer?.papers.isNullOrEmpty() -> stringResource(R.string.school_writing_sent_file)
-                        choice != null -> choice
-                        family.hasWritten -> stringResource(R.string.school_writing_replied)
-                        else -> null
-                    }
-                val read = if (family.isOpened) stringResource(R.string.school_messages_read) else null
-                FaceResult(
-                    personId = student?.id ?: family.deliveryId,
-                    initials = student?.let { initialsOf(it.name) } ?: family.initials,
-                    name = name,
-                    description = listOfNotNull(name, family.name, line, read).distinct().joinToString(),
-                    line = line,
-                    share = if (done) 1f else null,
-                ) { selected = family.deliveryId }
+    items(
+        reached.sortedWith(compareBy({ it.answer != null }, { it.isOpened })),
+        key = { it.deliveryId },
+        contentType = { "face" },
+    ) { family ->
+        val choice = sent.choices.firstOrNull { it.key == family.answer?.choice }?.label
+        val done = family.isOpened || family.answer != null
+        val name = formatList(family.children, currentLocale()).ifBlank { family.name }
+        val student = family.students.firstOrNull()
+        val line =
+            when {
+                !family.answer?.papers.isNullOrEmpty() -> stringResource(R.string.school_writing_sent_file)
+                choice != null -> choice
+                family.hasWritten -> stringResource(R.string.school_writing_replied)
+                else -> null
             }
-        }
-        reached.firstOrNull { it.deliveryId == selected }?.let { family ->
-            TitledSheet(family.name, onDismiss = { selected = null }) {
-                Family(
-                    app,
-                    family,
-                    sent.choices,
-                    onOpen =
-                        if (family.hasWritten) {
-                            (
-                                {
-                                    selected = null
-                                    onTalk(family.deliveryId)
-                                }
-                            )
-                        } else {
-                            null
-                        },
-                )
-            }
-        }
+        val read = if (family.isOpened) stringResource(R.string.school_messages_read) else null
+        FaceResult(
+            personId = student?.id ?: family.deliveryId,
+            initials = student?.let { initialsOf(it.name) } ?: family.initials,
+            name = name,
+            description = listOfNotNull(name, family.name, line, read).distinct().joinToString(),
+            line = line,
+            share = if (done) 1f else null,
+        ) { onPick(family.deliveryId) }
     }
 }
 

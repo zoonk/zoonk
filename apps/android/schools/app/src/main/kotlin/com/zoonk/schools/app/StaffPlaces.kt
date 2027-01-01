@@ -23,6 +23,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.ui.components.ButtonIcon
@@ -44,13 +45,16 @@ import com.zoonk.schools.ui.ClassCircle
 import com.zoonk.schools.ui.CoverButton
 import com.zoonk.schools.ui.Door
 import com.zoonk.schools.ui.Doors
+import com.zoonk.schools.ui.FoundStudent
 import com.zoonk.schools.ui.LocalPeopleHere
+import com.zoonk.schools.ui.MOST_SEARCH_LETTERS
 import com.zoonk.schools.ui.PageColumn
 import com.zoonk.schools.ui.PersonFace
 import com.zoonk.schools.ui.PictureKind
 import com.zoonk.schools.ui.SchoolCover
 import com.zoonk.schools.ui.SubjectPicture
 import com.zoonk.schools.ui.ThingHead
+import com.zoonk.schools.ui.findStudents
 import com.zoonk.schools.ui.initialsOf
 import com.zoonk.schools.ui.readName
 import com.zoonk.schools.ui.rememberOpenSchoolPage
@@ -125,8 +129,15 @@ private fun FindAtSchool(
         }
     val places = placesOf(LocalPeopleHere.current)
     TitledSheet(stringResource(R.string.school_place_search), onDismiss = close) {
-        OutlinedTextField(typed, Modifier.fillMaxWidth(), placeholder = { Text(stringResource(R.string.school_place_find)) })
-        for (one in classes.filter { it.name.contains(text, ignoreCase = true) }) {
+        OutlinedTextField(
+            typed,
+            Modifier.fillMaxWidth(),
+            placeholder = { Text(stringResource(R.string.school_place_find)) },
+            maxLength = MOST_SEARCH_LETTERS,
+        )
+        val matches = classes.filter { it.name.contains(text, ignoreCase = true) }
+        val options = places.filter { stringResource(it.label).contains(text, ignoreCase = true) }
+        for (one in matches) {
             ListRow(
                 headline = { Text(one.name) },
                 leading = { ClassCircle(one.name, isNamed = true) },
@@ -136,7 +147,16 @@ private fun FindAtSchool(
                 },
             )
         }
-        if (text.isNotEmpty()) {
+        val found = if ("classes" in school.areas) findStudents(app.classes, school.id, text) else LoadState.Idle
+        if (found is LoadState.Loaded) {
+            if (matches.isEmpty() && options.isEmpty() && found.value.isEmpty()) Text(stringResource(R.string.school_today_nobody_found))
+            for (student in found.value) {
+                FoundStudent(student, family = false) {
+                    close()
+                    navigator.open(StudentPage(student.id, student.name))
+                }
+            }
+        } else if (text.isNotEmpty() && "classes" in school.areas) {
             val talks =
                 if (Place.Messages in places) {
                     app.talks.talks
@@ -152,7 +172,8 @@ private fun FindAtSchool(
                         it.schoolId == school.id && it.childIds.size == it.children.size
                     }.flatMap { it.childIds.zip(it.children) }
                     .distinctBy { it.first }
-            for ((id, name) in children.filter { it.second.contains(text, ignoreCase = true) && "classes" in school.areas }) {
+                    .filter { it.second.contains(text, ignoreCase = true) }
+            for ((id, name) in children) {
                 ListRow(
                     headline = { Text(name) },
                     leading = { PersonFace(id, initialsOf(name)) },
@@ -163,14 +184,11 @@ private fun FindAtSchool(
                 )
             }
         }
-        for (place in places) {
-            val name = stringResource(place.label)
-            if (name.contains(text, ignoreCase = true)) {
-                ListRow(headline = { Text(name) }, onClick = {
-                    close()
-                    navigator.show(place)
-                })
-            }
+        for (place in options) {
+            ListRow(headline = { Text(stringResource(place.label)) }, onClick = {
+                close()
+                navigator.show(place)
+            })
         }
     }
 }
@@ -296,7 +314,7 @@ internal fun ResultsIndex() {
         ThingHead(stringResource(R.string.school_place_results))
         Doors {
             Door(stringResource(R.string.school_place_right), PictureKind.Grades) { web("results") }
-            Door(stringResource(R.string.school_place_training), PictureKind.Training) { web("results/training") }
+            Door(stringResource(R.string.school_place_teacher_training), PictureKind.Training) { web("results/training") }
         }
     }
 }

@@ -2,14 +2,14 @@ package com.zoonk.schools.tests
 
 import com.zoonk.schools.paper.GrayImage
 import com.zoonk.schools.paper.Point
+import com.zoonk.schools.paper.ReadBubble
 
 internal data class ReadRow(
     val number: Int,
     /** The filled bubble, from the first. Null for a blank or a doubt. */
     val answer: Int?,
     val isDoubtful: Boolean,
-    /** Where each one is in the frame. */
-    val bubbles: List<Point>,
+    val bubbles: List<ReadBubble>,
 )
 
 /** What a page's picture is cut into, once, when it's settled: most frames never are. */
@@ -51,7 +51,7 @@ internal data class PageRead(
 /** A row nobody could be sure of, with the piece of paper it's on. */
 internal class Doubt(
     val number: Int,
-    val bubbles: Int,
+    val bubbles: List<ReadBubble>,
     val piece: GrayImage?,
 )
 
@@ -113,5 +113,5 @@ internal fun settle(readings: List<SheetReading>): Settled {
             pictures = best.cuts.written(),
             nameStrip = best.cuts.nameStrip(),
         )
-    return Settled(read, doubts.map { Doubt(it.number, it.bubbles.size, best.cuts.row(it.number)) })
+    return Settled(read, doubts.map { Doubt(it.number, it.bubbles, best.cuts.row(it.number)) })
 }

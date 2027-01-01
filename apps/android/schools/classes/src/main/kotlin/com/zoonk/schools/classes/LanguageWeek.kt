@@ -23,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -44,6 +45,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.zoonk.android.app.LocalSnackbarHostState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.ui.ActOn
@@ -53,6 +55,7 @@ import com.zoonk.android.ui.components.GoalRing
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.QuietDisclosure
+import com.zoonk.android.ui.components.SelectionChip
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.fitTo
@@ -79,14 +82,13 @@ import com.zoonk.schools.ui.Door
 import com.zoonk.schools.ui.Doors
 import com.zoonk.schools.ui.FaceGrid
 import com.zoonk.schools.ui.FaceResult
-import com.zoonk.schools.ui.FaceTile
-import com.zoonk.schools.ui.FaceTone
 import com.zoonk.schools.ui.KindPicture
 import com.zoonk.schools.ui.PageColumn
 import com.zoonk.schools.ui.PictureKind
 import com.zoonk.schools.ui.ProgressFace
 import com.zoonk.schools.ui.ResourcePage
 import com.zoonk.schools.ui.SchoolCover
+import com.zoonk.schools.ui.StudentChoice
 import com.zoonk.schools.ui.ThingHead
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -137,14 +139,23 @@ internal fun LanguageCover(
     val asked = week.students.filter { it.target > 0 }
     val open = { navigator.open(LanguageWeekPage(subject, title)) }
 
+    val host = LocalSnackbarHostState.current
+    val scope = rememberCoroutineScope()
+    val starts = stringResource(R.string.school_language_from, report.starts.label())
+    var afterSave by rememberSaveable(subject) { mutableStateOf<String?>(null) }
+
     fun save(
         number: Int,
         chosen: List<UUID> = emptyList(),
     ) {
+        afterSave = starts.takeIf { number > 0 && report.starts > week.from }
         model.ask(SetWeeklyMinutesInput(classSubjectId = UUID.fromString(subject), enrollmentIds = chosen, minutes = number.toLong()))
     }
     VisitOf(model.visit)
-    ActOn(model.changed) { edit = false }
+    ActOn(model.changed) {
+        edit = false
+        afterSave?.let { message -> scope.launch { host.showSnackbar(message) } }
+    }
     if (amount == 0 && asked.isEmpty() && report.own.isEmpty() && report.canTeach) {
         SchoolCover(
             stringResource(R.string.school_language_ask),
@@ -171,7 +182,7 @@ internal fun LanguageCover(
             ground = CoverGround.Language,
             line =
                 if (ahead) {
-                    stringResource(R.string.school_language_from, report.starts.label())
+                    starts
                 } else {
                     stringResource(R.string.school_language_current)
                 },
@@ -185,18 +196,24 @@ internal fun LanguageCover(
         ) { CoverButton(stringResource(R.string.school_class_week), onClick = open) }
     }
     if (edit && report.canTeach) {
-        val field = rememberTextFieldState((amount.takeIf { it > 0 } ?: 20).toString())
+        val initial = amount.takeIf { it > 0 } ?: 20
+        var tile by rememberSaveable { mutableStateOf(initial.takeIf { it in AMOUNTS }) }
+        val field = rememberTextFieldState(if (initial in AMOUNTS) "" else initial.toString())
+        val typed = field.text.isNotEmpty()
+        LaunchedEffect(typed) { if (typed) tile = null }
         val all = week.students.map { it.enrollmentId.toString() }
-        var picked by rememberSaveable {
-            mutableStateOf(
+        var selection by rememberSaveable {
+            val current =
                 rule
                     ?.enrollmentIds
                     .orEmpty()
                     .map { it.toString() }
-                    .ifEmpty { all },
-            )
+                    .filter { it in all }
+            mutableStateOf(current.takeIf { it.isNotEmpty() })
         }
-        val value = field.text.toString().toIntOrNull()
+        val picked = selection?.let { ids -> all.filter { it in ids } } ?: all
+        val everyone = all.isNotEmpty() && all.size == picked.size
+        val value = if (typed) field.text.toString().toIntOrNull() else tile
         TitledSheet(
             stringResource(R.string.school_language_week),
             onDismiss = { edit = false },
@@ -207,7 +224,7 @@ internal fun LanguageCover(
                     enabled = value != null && value in 1..300 && picked.isNotEmpty(),
                     busy = model.saving,
                 ) {
-                    if (value != null) save(value, if (all.toSet() == picked.toSet()) emptyList() else picked.map(UUID::fromString))
+                    if (value != null) save(value, if (everyone) emptyList() else picked.map(UUID::fromString))
                 }
                 if (amount > 0) {
                     TextButton({ save(0) }, Modifier.fillMaxWidth(), enabled = !model.saving) {
@@ -216,7 +233,10 @@ internal fun LanguageCover(
                 }
             },
         ) {
-            Amounts(value) { choice -> field.edit { replace(0, length, choice.toString()) } }
+            Amounts(value, enabled = !model.saving) { choice ->
+                tile = choice
+                field.edit { replace(0, length, "") }
+            }
             OutlinedTextField(
                 field,
                 Modifier.fillMaxWidth(),
@@ -226,27 +246,30 @@ internal fun LanguageCover(
                 inputTransformation = InputTransformation.fitTo(3),
             )
             val whom =
-                if (all.size == picked.size) {
+                if (everyone) {
                     stringResource(R.string.school_language_everyone)
                 } else {
                     pluralStringResource(R.plurals.school_classes_students, picked.size, picked.size)
                 }
             QuietDisclosure(whom) {
+                SelectionChip(
+                    stringResource(R.string.school_language_everyone),
+                    selected = everyone,
+                    enabled = !model.saving,
+                    onClick = { selection = if (everyone) emptyList() else null },
+                )
                 FaceGrid {
-                    for (person in week.students) {
-                        val id = person.enrollmentId.toString()
-                        val selected = id in picked
-                        FaceTile(
-                            person.name.initials,
-                            person.name.short,
-                            person.name.full,
-                            "",
-                            selected,
-                            if (selected) FaceTone.Solid else FaceTone.Plain,
-                            !model.saving,
-                            { picked = if (selected) picked - id else picked + id },
-                            personId = person.personId.toString(),
-                        )
+                    for (student in week.students) {
+                        val id = student.enrollmentId.toString()
+                        val checked = id in picked
+                        StudentChoice(
+                            student.personId.toString(),
+                            student.name.full,
+                            checked,
+                            student.name.short,
+                            student.name.initials,
+                            enabled = !model.saving,
+                        ) { selection = if (checked) picked - id else picked + id }
                     }
                 }
             }
@@ -266,12 +289,14 @@ internal fun LanguageCover(
                     }
                 }
             }
-            if (report.starts > week.from) Text(stringResource(R.string.school_language_from, report.starts.label()))
+            if (report.starts > week.from) Text(starts)
         }
     } else if (model.failed) {
         Text(stringResource(R.string.school_not_saved), color = MaterialTheme.colorScheme.error)
     }
 }
+
+private val AMOUNTS = listOf(10, 20, 30)
 
 @Composable
 private fun Amounts(
@@ -281,7 +306,7 @@ private fun Amounts(
 ) {
     val colors = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        for (value in listOf(10, 20, 30)) {
+        for (value in AMOUNTS) {
             val selected = minutes == value
             Surface(
                 onClick = { pick(value) },
@@ -485,34 +510,14 @@ private fun StudentWeek(
     } else {
         val current = week == report.weeks.firstOrNull()
         val minutes = student.minutes
+        val count = minutes.toString()
+        val target = student.target.toString()
         val total =
             when {
-                current && student.target > 0 -> {
-                    pluralStringResource(
-                        R.plurals.school_language_week_target,
-                        student.target.toInt(),
-                        student.minutes,
-                        student.target,
-                    )
-                }
-
-                current -> {
-                    pluralStringResource(R.plurals.school_language_week_time, minutes.toInt(), minutes)
-                }
-
-                student.target > 0 -> {
-                    pluralStringResource(
-                        R.plurals.school_language_past_target,
-                        student.target.toInt(),
-                        student.minutes,
-                        student.target,
-                        week.from.label(),
-                    )
-                }
-
-                else -> {
-                    pluralStringResource(R.plurals.school_language_past_time, minutes.toInt(), minutes, week.from.label())
-                }
+                current && student.target > 0 -> stringResource(R.string.school_language_week_target, count, target)
+                current -> stringResource(R.string.school_language_week_time, count)
+                student.target > 0 -> stringResource(R.string.school_language_past_target, count, target, week.from.label())
+                else -> stringResource(R.string.school_language_past_time, count, week.from.label())
             }
         val personId = student.personId.toString()
         val previous = model.undo
@@ -561,7 +566,12 @@ private fun PracticeDays(student: Learner) {
         for (day in student.days) {
             val weekday = names.full.getValue(day.date.toJavaLocalDate().dayOfWeek)
             val minutes = if (day.seconds in 1L..59L) stringResource(R.string.school_language_less) else (day.seconds / 60).toString()
-            val spoken = stringResource(R.string.school_language_day, weekday, minutes)
+            val spoken =
+                if (day.seconds in 1L..59L) {
+                    stringResource(R.string.school_language_short_day, weekday)
+                } else {
+                    stringResource(R.string.school_language_day, weekday, minutes)
+                }
             Column(
                 Modifier.weight(1f).clearAndSetSemantics { contentDescription = spoken },
                 horizontalAlignment = Alignment.CenterHorizontally,

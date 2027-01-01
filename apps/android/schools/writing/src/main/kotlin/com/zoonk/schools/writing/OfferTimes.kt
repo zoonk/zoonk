@@ -14,12 +14,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -86,10 +86,11 @@ internal fun OfferTimes(
     onClose: () -> Unit,
     onOffered: () -> Unit,
 ) {
-    val tomorrow = remember { LocalDate.now(ZoneId.of(timeZone)).plusDays(1) }
+    val today = LocalDate.now(ZoneId.of(timeZone))
     var pickedId by rememberSaveable { mutableStateOf<String?>(null) }
-    val classId = pickedId ?: classes.firstOrNull()?.first
-    var day by rememberSaveable { mutableStateOf(tomorrow) }
+    val selected = if (pickedId == null) classes.firstOrNull() else classes.firstOrNull { it.first == pickedId }
+    val classId = selected?.first
+    var day by rememberSaveable { mutableStateOf(today.plusDays(1)) }
     var starts by rememberSaveable { mutableStateOf(LocalTime.of(18, 0)) }
     var ends by rememberSaveable { mutableStateOf(LocalTime.of(20, 0)) }
     var minutes by rememberSaveable { mutableStateOf(LENGTHS.first()) }
@@ -101,8 +102,12 @@ internal fun OfferTimes(
     ActOn(model.offered) { onOffered() }
 
     TitledSheet(
-        stringResource(R.string.school_meetings_talk),
-        onDismiss = onClose,
+        if (picked.isEmpty()) {
+            stringResource(R.string.school_meetings_other)
+        } else {
+            pluralStringResource(R.plurals.school_meetings_count, picked.size, picked.size)
+        },
+        onDismiss = { if (!model.isOffering) onClose() },
         footer = {
             model.failed?.let { InlineFailure(stringResource(it)) }
             Button(
@@ -126,21 +131,28 @@ internal fun OfferTimes(
                 enabled = classId != null && starts < ends && !needsLink,
                 busy = model.isOffering,
                 size = ButtonSize.Large,
-            ) { Text(stringResource(R.string.school_meetings_ask)) }
+            ) {
+                if (selected == null) {
+                    Text(stringResource(R.string.school_messages_send))
+                } else {
+                    Text(stringResource(R.string.school_meetings_ask, selected.second))
+                }
+            }
         },
     ) {
+        if (model.isOffering) Sending()
         Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
             if (classes.size > 1) {
                 MenuSelect(
                     stringResource(R.string.school_meetings_class),
                     classes,
-                    classes.firstOrNull { it.first == classId },
+                    selected,
                     optionLabel = { it.second },
                     onPick = { pickedId = it.first },
                 )
             }
             if (picked.isEmpty()) {
-                DayField(day, tomorrow) { day = it }
+                DayField(day, today) { day = it }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     TimeField(R.string.school_meetings_starts, starts, Modifier.weight(1f)) { starts = it }
                     TimeField(R.string.school_meetings_ends, ends, Modifier.weight(1f)) { ends = it }

@@ -16,10 +16,11 @@
     <string name="school_town_test_to_give">Hasn’t given “%1$s”</string>
     <string name="school_town_find">School name</string>
     <string name="school_town_not_found">No school by that name</string>
-    <!-- [town-schools-filter] Every school of a town, beside only those that need its office. -->
-    <string name="school_town_all">All</string>
     <!-- Only the schools that need something from their town's office. -->
-    <string name="school_town_to_look_at">To look at</string>
+    <plurals name="school_town_to_look_at">
+        <item quantity="one">%1$d school to look at</item>
+        <item quantity="other">%1$d schools to look at</item>
+    </plurals>
     <!-- Of a school's principal who was invited and never came in. -->
     <string name="school_town_not_in">Hasn’t signed in yet</string>
     <!-- A school whose town never invited who runs it. -->
@@ -29,7 +30,7 @@
     <string name="school_town_email">Email %1$s</string>
     <!-- How the whole school is doing. -->
     <string name="school_town_results">Results</string>
-    <!-- The courses a school's teachers took, and for how long. -->
-    <string name="school_town_training">Teacher training, last 12 months</string>
+    <!-- How long the total hours of teacher training cover. -->
+    <string name="school_town_period">Last 12 months</string>
     <string name="school_town_write">Email</string>
 </resources>

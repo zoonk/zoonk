@@ -20,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -140,9 +141,10 @@ private class FamilyReplies : ViewModel() {
 
     fun pages(asked: List<ListQuestionsOutputInner>): List<ListQuestionsOutputInner> {
         val questions = asked.toMutableList()
+        val firstReply = asked.takeWhile { it.kind == "absence" }.size
         answered.values.sortedBy { it.first }.forEach { (index, question) ->
             if (questions.none { it.deliveryId == question.deliveryId }) {
-                questions.add(index.coerceAtMost(questions.size), question)
+                questions.add(index.coerceIn(firstReply, questions.size), question)
             }
         }
         return questions
@@ -155,7 +157,8 @@ fun FamilyQuestions(
     day: FamilyDay,
     onOpenTalk: (String) -> Unit,
 ) {
-    var at by rememberSaveable { mutableStateOf(0) }
+    val urgent = day.asked.firstOrNull { it.kind == "absence" }?.deliveryId
+    var at by rememberSaveable(urgent) { mutableStateOf(0) }
     val groups =
         day.together
             .groupBy { it.schoolId }
@@ -309,7 +312,7 @@ private fun MeetingsTogether(
     QuestionPanel(needed = false) {
         val day = showSchoolDay(first.startsAt.toJavaInstant(), first.timeZone, DateStyle.WeekdayDay)
         Text(
-            stringResource(R.string.school_family_meet_together, day),
+            pluralStringResource(R.plurals.school_family_meet_together, ordered.size, ordered.size, day),
             Modifier.semantics { heading() },
             style = MaterialTheme.typography.titleLarge,
         )

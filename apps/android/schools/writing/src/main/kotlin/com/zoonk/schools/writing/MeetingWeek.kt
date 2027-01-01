@@ -22,7 +22,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -50,6 +49,7 @@ import com.zoonk.schools.api.models.ListMyMeetingsOutputInner
 import com.zoonk.schools.api.models.OfferMeetingsInputEveningsInner
 import com.zoonk.schools.ui.PersonFace
 import com.zoonk.schools.ui.initialsOf
+import com.zoonk.schools.ui.rememberNow
 import kotlinx.datetime.toKotlinLocalDate
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -77,6 +77,19 @@ internal fun evenings(hours: List<LocalDateTime>): List<OfferMeetingsInputEvenin
     return result
 }
 
+private const val LAST_HOUR = 20
+
+internal fun meetingDays(
+    now: LocalDateTime,
+    weeks: Int,
+    dates: Set<LocalDate>,
+): List<LocalDate> {
+    val today = now.toLocalDate()
+    val start = if (now.hour < LAST_HOUR || today in dates) today else today.plusDays(1)
+    val first = start.plusWeeks(weeks.toLong())
+    return (0L..6L).map { first.plusDays(it) }.filter { it.dayOfWeek.value <= 5 || it in dates }
+}
+
 @Composable
 internal fun MeetingWeek(
     times: List<ListMyMeetingsOutputInner>,
@@ -84,29 +97,25 @@ internal fun MeetingWeek(
     picked: List<LocalDateTime>,
     onPick: (List<LocalDateTime>) -> Unit,
     onOpen: (List<ListMyMeetingsOutputInner>) -> Unit,
+    onCustom: () -> Unit,
 ) {
     var weeks by rememberSaveable { mutableIntStateOf(0) }
-    var early by rememberSaveable { mutableStateOf(false) }
-    val days =
-        remember(weeks, zone) {
-            generateSequence(LocalDate.now(zone).plusDays(1).plusWeeks(weeks.toLong())) { it.plusDays(1) }
-                .filter { it.dayOfWeek.value <= 5 }
-                .take(5)
-                .toList()
+    val clock by rememberNow()
+    val now = clock.atZone(zone).toLocalDateTime()
+    val all =
+        remember(times, zone) {
+            times.groupBy {
+                it.startsAt
+                    .toJavaInstant()
+                    .atZone(zone)
+                    .toLocalDateTime()
+                    .truncatedTo(ChronoUnit.HOURS)
+            }
         }
-    val offered =
-        remember(times, zone, days) {
-            times
-                .groupBy {
-                    it.startsAt
-                        .toJavaInstant()
-                        .atZone(zone)
-                        .toLocalDateTime()
-                        .truncatedTo(ChronoUnit.HOURS)
-                }.filterKeys { it.toLocalDate() in days }
-        }
-    val first = minOf(if (early) 7 else 15, offered.keys.minOfOrNull { it.hour } ?: 15)
-    val last = maxOf(20, offered.keys.maxOfOrNull { it.hour } ?: 20)
+    val days = meetingDays(now, weeks, all.keys.mapTo(mutableSetOf()) { it.toLocalDate() })
+    val offered = all.filterKeys { it.toLocalDate() in days }
+    val first = minOf(15, offered.keys.minOfOrNull { it.hour } ?: 15)
+    val last = maxOf(LAST_HOUR, offered.keys.maxOfOrNull { it.hour } ?: LAST_HOUR)
     val locale = currentLocale()
     val colors = MaterialTheme.colorScheme
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -126,7 +135,7 @@ internal fun MeetingWeek(
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val scale = glyphScale()
             val label = 60.dp * scale
-            val cell = maxOf(52.dp * scale, (maxWidth - label - 20.dp) / 5)
+            val cell = maxOf(52.dp * scale, (maxWidth - label - 4.dp * days.size) / days.size)
             val names = days.map { formatDate(it, locale, DateStyle.WeekdayDay) }
             val clock24 = DateFormat.is24HourFormat(LocalContext.current)
             val hours = (first..last).map { formatTimeOfDay(LocalTime.of(it, 0), locale, clock24) }
@@ -158,9 +167,18 @@ internal fun MeetingWeek(
                                 val here = offered[whenHere].orEmpty()
                                 val booked = here.firstOrNull { it.childId != null }
                                 val checked = whenHere in picked
-                                val words = listOfNotNull(names[index], time, booked?.child).joinToString()
+                                val enabled = here.isNotEmpty() || checked || whenHere > now
+                                val state =
+                                    when {
+                                        booked != null -> R.string.school_meetings_taken
+                                        here.isNotEmpty() -> R.string.school_meetings_hour_offered
+                                        checked -> R.string.school_look_picked
+                                        else -> R.string.school_meetings_available
+                                    }
+                                val words = listOfNotNull(names[index], time, stringResource(state), booked?.child).joinToString()
                                 val fill =
                                     when {
+                                        !enabled -> colors.onSurface.copy(alpha = 0.03f)
                                         checked -> colors.primary
                                         here.isNotEmpty() -> colors.surfaceContainerHighest
                                         else -> colors.onSurface.copy(alpha = 0.08f)
@@ -174,6 +192,7 @@ internal fun MeetingWeek(
                                         .semantics { contentDescription = words }
                                         .toggleable(
                                             value = checked || here.isNotEmpty(),
+                                            enabled = enabled,
                                             role = Role.Checkbox,
                                         ) {
                                             if (here.isNotEmpty()) {
@@ -207,6 +226,6 @@ internal fun MeetingWeek(
                 }
             }
         }
-        if (first > 7) OutlinedButton({ early = true }) { Text(stringResource(R.string.school_meetings_other)) }
+        OutlinedButton(onCustom) { Text(stringResource(R.string.school_meetings_other)) }
     }
 }

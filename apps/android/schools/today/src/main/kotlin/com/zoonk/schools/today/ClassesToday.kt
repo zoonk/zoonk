@@ -30,6 +30,7 @@ import com.zoonk.schools.ui.CircleState
 import com.zoonk.schools.ui.ClassCircle
 import com.zoonk.schools.ui.CoverButton
 import com.zoonk.schools.ui.HereChip
+import com.zoonk.schools.ui.LocalHasAlarm
 import com.zoonk.schools.ui.PictureKind
 import com.zoonk.schools.ui.SchoolCover
 import com.zoonk.schools.ui.SchoolPerson
@@ -61,7 +62,7 @@ internal fun ClassesToday(
     val late = read.classes.filter { one -> one.untaken.any { it.lateAt.toJavaInstant() <= now } }
     val away = read.classes.filter { it.missing.isNotEmpty() }
     val attention = if (isToday) late.firstOrNull() ?: away.firstOrNull() else null
-    if (showCover) {
+    if (showCover && (attention != null || !LocalHasAlarm.current)) {
         if (attention == null) {
             val title =
                 when {
@@ -118,10 +119,8 @@ internal fun ClassesToday(
             hasNeed = { one -> one.untaken.any { it.lateAt.toJavaInstant() <= now } },
             words =
                 DayListWords(
-                    title = stringResource(R.string.school_place_classes),
-                    all = stringResource(R.string.school_place_classes),
-                    find = stringResource(R.string.school_today_find_class),
-                    needs = stringResource(R.string.school_town_attendance_missing),
+                    find = stringResource(R.string.school_place_find),
+                    needs = { stringResource(R.string.school_town_attendance_missing) },
                     nothing = stringResource(R.string.school_today_nobody_found),
                 ),
         ) { one ->

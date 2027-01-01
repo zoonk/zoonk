@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -15,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.feature.brands.BrandMark
@@ -25,7 +23,6 @@ import com.zoonk.android.ui.components.Subject
 import com.zoonk.android.ui.components.companyMarkSize
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.format.factsLine
-import com.zoonk.android.ui.theme.zoonkType
 
 /** Who a school is on a screen. */
 @Immutable
@@ -70,25 +67,6 @@ fun Face(
 }
 
 private const val INITIALS_SHARE = 0.36f
-
-/** A student in a list, after their number in the class where the school keeps its lists by it. */
-@Composable
-fun StudentName(
-    name: String,
-    number: Long?,
-    modifier: Modifier = Modifier,
-) = Row(modifier, Arrangement.spacedBy(8.dp)) {
-    number?.let {
-        Text(
-            it.toString(),
-            Modifier.alignByBaseline().widthIn(min = 16.dp * glyphScale()),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.zoonkType.data,
-            textAlign = TextAlign.End,
-        )
-    }
-    Text(name, Modifier.alignByBaseline())
-}
 
 /** The first letters of a person's first and last names. */
 fun initialsOf(name: String): String {

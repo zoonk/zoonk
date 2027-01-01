@@ -44,4 +44,11 @@
     <string name="school_attendance_see_missing">See who’s away</string>
     <!-- Said by a screen reader, how many students are away, of how many in the class. -->
     <string name="school_attendance_away_count" tools:ignore="PluralsCandidate">%1$d of %2$d away</string>
+    <!-- A child, or several, isn't at school and the family didn't know. Nobody knows where they are. -->
+    <plurals name="school_alarm_where">
+        <item quantity="one">Where is %1$s?</item>
+        <item quantity="other">Where are %1$s?</item>
+    </plurals>
+    <!-- [button] Under “Where is Omar?”: opens what's known of a child nobody has heard from. -->
+    <string name="school_alarm_find">Find out</string>
 </resources>

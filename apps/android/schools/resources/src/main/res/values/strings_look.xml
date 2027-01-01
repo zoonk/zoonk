@@ -7,7 +7,6 @@
     <string name="school_look_now">now</string>
     <!-- [waiting] Opens the rest of a list, past the first ones. -->
     <string name="school_look_more" tools:ignore="PluralsCandidate">%1$d more</string>
-    <string name="school_look_locked">Locked</string>
     <string name="school_look_picked">Picked</string>
     <plurals name="school_look_unexplained">
         <item quantity="one">%1$d child away with no reason</item>

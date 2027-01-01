@@ -46,4 +46,7 @@
         <item quantity="one">%1$d page left to read</item>
         <item quantity="other">%1$d pages left to read</item>
     </plurals>
+    <!-- TalkBack, beside a letter on a paper answer. -->
+    <string name="school_tests_marked">Marked</string>
+    <string name="school_tests_unclear">Unclear</string>
 </resources>

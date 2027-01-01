@@ -35,13 +35,16 @@ import com.zoonk.schools.navigation.NewMessagePage
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.ui.ClassCircle
 import com.zoonk.schools.ui.CoverGround
+import com.zoonk.schools.ui.FoundStudent
 import com.zoonk.schools.ui.LocalPeopleHere
+import com.zoonk.schools.ui.MOST_SEARCH_LETTERS
 import com.zoonk.schools.ui.PageColumn
 import com.zoonk.schools.ui.PictureKind
 import com.zoonk.schools.ui.ResourcePage
 import com.zoonk.schools.ui.SchoolCover
 import com.zoonk.schools.ui.TalkRow
 import com.zoonk.schools.ui.ThingHead
+import com.zoonk.schools.ui.findStudents
 import com.zoonk.android.R as ZoonkR
 
 /** Starts a message with the class it's about, since that's where whoever it's for is. Only for whoever writes to families. */
@@ -83,7 +86,22 @@ internal fun ChooseFamily(
     ResourcePage(stringResource(R.string.school_messages), resource, state, onBack = { navigator.back() }) { list ->
         PageColumn {
             ThingHead(stringResource(R.string.school_writing_address))
-            OutlinedTextField(search, Modifier.fillMaxWidth(), placeholder = { Text(stringResource(R.string.school_writing_name)) })
+            OutlinedTextField(
+                search,
+                Modifier.fillMaxWidth(),
+                placeholder = { Text(stringResource(R.string.school_writing_name)) },
+                maxLength = MOST_SEARCH_LETTERS,
+            )
+            val found = findStudents(app.classes, school.id, query)
+            if (found is LoadState.Loaded) {
+                if (found.value.isEmpty()) Text(stringResource(R.string.school_writing_not_found))
+                for (student in found.value) {
+                    FoundStudent(student, family = true) {
+                        navigator.open(NewMessagePage(school.id, student.classes.first().id, student.id))
+                    }
+                }
+                return@PageColumn
+            }
             val classes = list.classes.filter { it.name.contains(query, ignoreCase = true) }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 for (one in classes) {
@@ -103,12 +121,8 @@ internal fun ChooseFamily(
                                 it.children.any { child -> child.contains(query, ignoreCase = true) }
                         )
                 }
-            if (classes.isEmpty() && recent.isEmpty() && (talks is LoadState.Loaded || talks == LoadState.Empty)) {
-                if (query.isEmpty()) {
-                    SchoolCover(stringResource(R.string.school_messages_none), PictureKind.Message, ground = CoverGround.Unwritten)
-                } else {
-                    SchoolCover(stringResource(R.string.school_today_nobody_found), PictureKind.Unknown, ground = CoverGround.Calm)
-                }
+            if (query.isEmpty() && classes.isEmpty() && recent.isEmpty() && (talks is LoadState.Loaded || talks == LoadState.Empty)) {
+                SchoolCover(stringResource(R.string.school_messages_none), PictureKind.Message, ground = CoverGround.Unwritten)
             }
             for (talk in recent) {
                 TalkRow(talk, school, isSeveral = false) { onTalk(talk.id) }

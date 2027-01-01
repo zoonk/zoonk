@@ -8,8 +8,21 @@
     <!-- On the page of messages: writes to families. -->
     <string name="school_writing_write">Write</string>
     <!-- Picks one or a few students whose families get a message. -->
-    <string name="school_writing_pick">Pick students</string>
-    <string name="school_writing_students">Students</string>
+    <string name="school_writing_pick">Whose families?</string>
+    <string name="school_writing_all">All %1$d</string>
+    <plurals name="school_writing_count">
+        <item quantity="one">%1$d family</item>
+        <item quantity="other">%1$d families</item>
+    </plurals>
+    <!-- [button] Sends a message to so many families. -->
+    <plurals name="school_writing_send">
+        <item quantity="one">Send to %1$d family</item>
+        <item quantity="other">Send to %1$d families</item>
+    </plurals>
+    <!-- [button] Sends a message to every family of a school. -->
+    <string name="school_writing_send_school">Send to the whole school</string>
+    <string name="school_writing_say">What do you want to say?</string>
+    <string name="school_writing_only">Each family answers only you.</string>
     <!-- Students who aren't at school today, as people to write to. -->
     <plurals name="school_writing_away">
         <item quantity="one">%d away today</item>
@@ -19,7 +32,7 @@
     <string name="school_writing_not_handed_in" tools:ignore="PluralsCandidate">%1$d without “%2$s”</string>
     <!-- Students whose family didn't answer an earlier message, as people to write to. %2$s is what it said. -->
     <string name="school_writing_said_nothing" tools:ignore="PluralsCandidate">%1$d haven’t answered “%2$s”</string>
-    <string name="school_writing_need_back">What do you need back?</string>
+    <string name="school_writing_need_back">What do they answer?</string>
     <!-- What a message to families asks back. -->
     <string name="school_writing_asks_nothing">Nothing</string>
     <!-- What a message to families asks back. -->
@@ -45,12 +58,14 @@
     <string name="school_writing_no_adult">No adult gets messages</string>
     <!-- [families] When a teacher meets students' families, one after another. -->
     <string name="school_meetings">Meetings</string>
-    <!-- [button] A teacher says when they can meet. -->
-    <string name="school_meetings_offer">Offer times</string>
     <!-- A time nobody took. -->
     <string name="school_meetings_free">Still free</string>
-    <string name="school_meetings_take_out">Take this time out</string>
-    <string name="school_meetings_talk">Talk with families</string>
+    <!-- [button] A teacher stops offering a time to meet a family. -->
+    <string name="school_meetings_take_out">Take out</string>
+    <plurals name="school_meetings_count">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
     <string name="school_meetings_class">Class</string>
     <string name="school_meetings_day">Day</string>
     <!-- The hour the meetings start. -->
@@ -67,13 +82,15 @@
     <string name="school_meetings_video">By video</string>
     <string name="school_meetings_room">Room</string>
     <string name="school_meetings_link">Video link</string>
-    <!-- [button] Asks families to pick a time. -->
-    <string name="school_meetings_ask">Ask families</string>
+    <!-- [to-class] On a button. A teacher sends the hours they can meet to a class, such as 7B. -->
+    <string name="school_meetings_ask">Send to %1$s</string>
     <string name="school_meetings_offered">Families can pick a time now</string>
     <string name="school_meetings_needs_link">Paste the video’s link</string>
     <string name="school_meetings_no_times">No time fits there. Look at the hours again.</string>
     <string name="school_writing_address">Which families?</string>
     <string name="school_writing_name">A name</string>
+    <!-- A search by a student's or a parent's name. -->
+    <string name="school_writing_not_found">Nobody found</string>
     <!-- [not-answered] Under how many families haven't answered a message. -->
     <string name="school_writing_not_yet">Not yet</string>
     <string name="school_meetings_when">When can you meet families?</string>
@@ -91,4 +108,10 @@
         <item quantity="other">Pick up to %1$d separate blocks of time.</item>
     </plurals>
     <string name="school_writing_replied">Wrote back</string>
+    <!-- A student whose family somebody writes to. -->
+    <string name="school_writing_family">%1$s’s family</string>
+    <!-- TalkBack, the state of an hour on a teacher’s meeting calendar. -->
+    <string name="school_meetings_taken">Taken</string>
+    <string name="school_meetings_hour_offered">Offered</string>
+    <string name="school_meetings_available">Free</string>
 </resources>

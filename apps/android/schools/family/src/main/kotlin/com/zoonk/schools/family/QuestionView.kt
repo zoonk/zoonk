@@ -315,7 +315,7 @@ private fun AfterAnswer(
 
 @Composable
 internal fun NextQuestion(onNext: (() -> Unit)?) {
-    if (onNext != null) Button(onClick = onNext) { Text(stringResource(R.string.school_room_next)) }
+    if (onNext != null) Button(onClick = onNext) { Text(stringResource(R.string.school_family_next_question)) }
 }
 
 @Composable

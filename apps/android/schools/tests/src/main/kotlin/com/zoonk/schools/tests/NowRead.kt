@@ -23,6 +23,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.DoneMark
@@ -32,6 +34,7 @@ import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.schools.R
+import com.zoonk.schools.paper.BubbleState
 import com.zoonk.schools.paper.GrayImage
 import com.zoonk.schools.ui.PersonFace
 import com.zoonk.schools.ui.SchoolPerson
@@ -138,10 +141,17 @@ private fun AskRow(
         doubt.piece?.let { Paper(it, stringResource(R.string.school_tests_row)) }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                LETTERS.take(doubt.bubbles).forEachIndexed { choice, letter ->
+                LETTERS.take(doubt.bubbles.size).forEachIndexed { choice, letter ->
+                    val mark =
+                        when (doubt.bubbles[choice].state) {
+                            BubbleState.Filled -> R.string.school_tests_marked
+                            BubbleState.Empty -> R.string.school_tests_blank
+                            BubbleState.Doubtful -> R.string.school_tests_unclear
+                        }
+                    val spoken = stringResource(mark)
                     OutlinedButton(
                         onClick = { model.onRow(doubt.number, choice) },
-                        Modifier.widthIn(min = 52.dp),
+                        Modifier.widthIn(min = 52.dp).semantics { stateDescription = spoken },
                     ) { Text(letter.toString()) }
                 }
             }

@@ -154,10 +154,8 @@ fun Door(
     count: Int = 0,
     countLabel: String = count.toString(),
     needed: Boolean = false,
-    locked: Boolean = false,
     picked: Boolean = false,
     done: Boolean = false,
-    unwritten: Boolean = false,
     mark: (@Composable () -> Unit)? = null,
     detail: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
@@ -168,7 +166,6 @@ fun Door(
         when {
             picked -> stringResource(R.string.school_look_picked)
             done -> stringResource(R.string.school_attendance_done)
-            locked -> stringResource(R.string.school_look_locked)
             else -> null
         }
     Box(
@@ -185,7 +182,7 @@ fun Door(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Box(Modifier.size(72.dp), contentAlignment = Alignment.Center) {
-                if (art == null) KindPicture(kind, picture = picture, unwritten = unwritten) else art(72.dp)
+                if (art == null) KindPicture(kind, picture = picture) else art(72.dp)
             }
             if (title != null || line != null) Spacer(Modifier.height(20.dp))
             if (title != null) WholeWordsText(title, MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
@@ -205,7 +202,6 @@ fun Door(
         }
         Box(Modifier.align(Alignment.TopEnd).padding(10.dp)) {
             when {
-                locked -> Icon(painterResource(ZoonkR.drawable.ic_lock), null, Modifier.size(18.dp))
                 done || picked -> DoneMark()
                 mark != null -> mark()
                 count > 0 -> CountMark(count, countLabel, needed = needed)
@@ -251,6 +247,7 @@ data class WaitingThing(
     val art: (@Composable (Dp) -> Unit)? = null,
     val crest: ShownSchool? = null,
     val classState: CircleState? = null,
+    val action: String? = null,
     val open: () -> Unit,
 )
 

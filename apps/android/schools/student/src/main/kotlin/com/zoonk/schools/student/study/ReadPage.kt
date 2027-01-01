@@ -18,7 +18,6 @@ internal fun <T : Any> ReadPage(
     title: String,
     resource: Resource<T>,
     navigator: SchoolNavigator,
-    canTalk: Boolean = true,
     heading: @Composable (T) -> Unit = { PageTitleRow(title) },
     actions: @Composable RowScope.() -> Unit = {},
     /** The page's main action, or null where what was read has none. */
@@ -28,7 +27,7 @@ internal fun <T : Any> ReadPage(
     val state by resource.collectShown()
     ResourcePage(title, resource, state, { navigator.back() }, actions = {
         actions()
-        if (canTalk) TalkButton(navigator)
+        TalkButton(navigator)
     }, bottomBar = state.value?.let(bottomBar)) { shown ->
         PageColumn {
             heading(shown)

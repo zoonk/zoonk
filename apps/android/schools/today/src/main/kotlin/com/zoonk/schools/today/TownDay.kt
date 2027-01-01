@@ -44,6 +44,7 @@ import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.ui.CoverButton
 import com.zoonk.schools.ui.CoverGround
 import com.zoonk.schools.ui.Door
+import com.zoonk.schools.ui.LocalHasAlarm
 import com.zoonk.schools.ui.PictureKind
 import com.zoonk.schools.ui.SchoolCover
 import com.zoonk.schools.ui.SchoolCrest
@@ -95,7 +96,14 @@ internal fun TownDay(
             }
         }
     } else if (day.schools.isNotEmpty()) {
-        val title = if (day.schools.any { it.here != null }) R.string.school_town_fine else R.string.school_town_today
+        val title =
+            if (!LocalHasAlarm.current &&
+                day.schools.any { it.here != null }
+            ) {
+                R.string.school_town_fine
+            } else {
+                R.string.school_town_today
+            }
         SchoolCover(stringResource(title), PictureKind.Nothing, ground = CoverGround.Calm)
     }
     val waiting =
@@ -180,10 +188,8 @@ private fun TownSchools(
             hasNeed = { it.findNeed(now) != null },
             words =
                 DayListWords(
-                    title = stringResource(R.string.school_town_schools),
-                    all = stringResource(R.string.school_town_all),
                     find = stringResource(R.string.school_town_find),
-                    needs = stringResource(R.string.school_town_to_look_at),
+                    needs = { pluralStringResource(R.plurals.school_town_to_look_at, it, it) },
                     nothing = stringResource(R.string.school_town_not_found),
                 ),
         ) { school -> SchoolCard(school, onOpen = { onOpen(school) }) }

@@ -4,6 +4,7 @@ import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.material3.Icon
@@ -45,9 +46,11 @@ import com.zoonk.android.ui.scaffold.ShellPlaces
 import com.zoonk.android.ui.scaffold.ShellSnackbarHost
 import com.zoonk.android.ui.scaffold.insets
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
+import com.zoonk.schools.api.models.SeeAlarmsOutput
 import com.zoonk.schools.navigation.ClassDestination
 import com.zoonk.schools.navigation.Place
 import com.zoonk.schools.navigation.SchoolNavigator
+import com.zoonk.schools.ui.LocalHasAlarm
 import kotlin.math.roundToInt
 
 /** Where somebody can go, and what's open. With one place there's no bar, and a task takes the whole window. */
@@ -57,6 +60,7 @@ internal fun SchoolShell(
     places: List<Place>,
     hidePlaces: Boolean,
     entryProvider: (NavKey) -> NavEntry<NavKey>,
+    alarms: Map<String, SeeAlarmsOutput>,
 ) {
     // A role that ended took its place with it.
     LaunchedEffect(places) { if (navigator.place !in places) navigator.show(Place.Today) }
@@ -96,12 +100,27 @@ internal fun SchoolShell(
                             below = it.findRootCoordinates().size.height - contentBottom.roundToInt()
                         },
                 ) {
-                    NavDisplay(
-                        entries = entries,
-                        transitionSpec = { if (navigator.isSwitchingPlaces) STILL else defaultTransitionSpec<NavKey>()(this) },
-                        popTransitionSpec = { if (navigator.isSwitchingPlaces) STILL else defaultPopTransitionSpec<NavKey>()(this) },
-                        onBack = { navigator.back() },
-                    )
+                    Column {
+                        Box(Modifier.weight(1f)) {
+                            CompositionLocalProvider(LocalHasAlarm provides alarms.isNotEmpty()) {
+                                NavDisplay(
+                                    entries = entries,
+                                    transitionSpec = { if (navigator.isSwitchingPlaces) STILL else defaultTransitionSpec<NavKey>()(this) },
+                                    popTransitionSpec = {
+                                        if (navigator.isSwitchingPlaces) {
+                                            STILL
+                                        } else {
+                                            defaultPopTransitionSpec<NavKey>()(
+                                                this,
+                                            )
+                                        }
+                                    },
+                                    onBack = { navigator.back() },
+                                )
+                            }
+                        }
+                        AlarmBars(alarms)
+                    }
                     if (!navigator.isTaskOpen) {
                         ShellSnackbarHost(anchors, { contentBottom }, Modifier.align(Alignment.BottomCenter))
                     }

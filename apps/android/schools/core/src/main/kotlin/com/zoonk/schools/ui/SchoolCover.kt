@@ -42,7 +42,7 @@ import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LessonIcon
 import com.zoonk.schools.R
 
-enum class CoverGround { Next, Needed, Language, Unwritten, Alarm, Calm }
+enum class CoverGround { Next, Needed, Language, Unwritten, Calm }
 
 @Composable
 private fun CoverGround.tint(): Color {
@@ -52,7 +52,6 @@ private fun CoverGround.tint(): Color {
         CoverGround.Needed -> MaterialTheme.zoonk.warning.copy(alpha = 0.17f)
         CoverGround.Language -> MaterialTheme.zoonk.kindConversation.copy(alpha = 0.15f)
         CoverGround.Unwritten, CoverGround.Calm -> colors.surfaceContainerHighest.copy(alpha = 0.6f)
-        CoverGround.Alarm -> MaterialTheme.zoonk.warning
     }
 }
 
@@ -73,7 +72,6 @@ fun SchoolCover(
 ) {
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val wide = maxWidth >= 512.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
-        val alarm = wide && ground == CoverGround.Alarm
         StudyCover(
             wide = wide,
             art = { place, size, width ->
@@ -93,7 +91,6 @@ fun SchoolCover(
                 title,
                 if (wide) MaterialTheme.typography.headlineSmall else MaterialTheme.zoonkType.sheetTitle,
                 Modifier.semantics { heading() },
-                color = if (alarm) Color.Black else Color.Unspecified,
             )
             FlowRow(
                 Modifier.fillMaxWidth(),
@@ -104,7 +101,7 @@ fun SchoolCover(
                     Text(
                         line,
                         Modifier.padding(top = if (wide) 8.dp else 4.dp, end = 8.dp),
-                        color = if (alarm) Color.Black else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = if (wide) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium,
                     )
                 }

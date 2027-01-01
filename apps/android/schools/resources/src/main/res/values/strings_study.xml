@@ -59,11 +59,8 @@
     <string name="school_talk_ask">Ask %1$s to come</string>
     <!-- To a student who asked for a person. %1$s is an adult at school. -->
     <string name="school_talk_coming">%1$s is coming</string>
-    <!-- To a student who asked for a person. %1$s are the adults at school who know now, one or more. -->
-    <plurals name="school_talk_known">
-        <item quantity="one">%1$s knows</item>
-        <item quantity="other">%1$s know</item>
-    </plurals>
+    <!-- To a student who asked for a person. %1$s is the adult who heard them. -->
+    <string name="school_talk_known">%1$s knows</string>
     <!-- Under a country's free help line. %1$s is what it's called. -->
     <string name="school_talk_line_any_time">%1$s, any time, free</string>
     <!-- Under a country's free help line. %1$s is what it's called. -->
@@ -127,7 +124,7 @@
     <string name="school_work_remove">Remove %1$s</string>
     <!-- No app on this phone opens that kind of file, or it couldn't be had. -->
     <string name="school_file_not_opened">That file couldn’t be opened</string>
-    <string name="school_work_from_teacher">From your teacher</string>
+    <string name="school_work_from_teacher">Your teacher wrote</string>
     <!-- An answer a student got wrong, said as something to look at once more. -->
     <string name="school_work_see_again">To see again</string>
     <!-- Texts a student reads before they write. -->

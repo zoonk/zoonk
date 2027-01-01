@@ -25,12 +25,9 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
-import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
-import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
@@ -60,6 +57,8 @@ import kotlin.time.toJavaInstant
 import com.zoonk.android.R as ZoonkR
 
 /** A teacher's talks with families: who comes when, and the times still free. */
+private enum class Offering { Picked, Other }
+
 @Composable
 internal fun MeetingsScreen(
     page: MeetingsPage,
@@ -79,7 +78,7 @@ internal fun MeetingsScreen(
     val zone = ZoneId.of(school.timeZone)
     var picked by rememberSaveable(page) { mutableStateOf(emptyList<LocalDateTime>()) }
     var showing by rememberSaveable(page) { mutableStateOf(emptyList<String>()) }
-    var isOffering by rememberSaveable { mutableStateOf(false) }
+    var offering by rememberSaveable { mutableStateOf<Offering?>(null) }
 
     VisitOf(model.visit)
     ActOn(model.notCancelled) { app.snackbars.show(R.string.school_not_saved) }
@@ -100,18 +99,23 @@ internal fun MeetingsScreen(
                 item("title", contentType = "title") {
                     Column(Modifier.padding(bottom = 28.dp), Arrangement.spacedBy(24.dp)) {
                         ThingHead(stringResource(R.string.school_meetings_when), art = { KindPicture(PictureKind.Plan, it) })
-                        MeetingWeek(times, zone, picked, onPick = { picked = it }, onOpen = { slots -> showing = slots.map { it.id } })
-                        if (picked.isEmpty()) {
-                            OfferButton(isFirst = times.isEmpty(), onOffer = { isOffering = true })
-                        } else if (evenings(picked).size > MOST_EVENINGS) {
+                        MeetingWeek(
+                            times,
+                            zone,
+                            picked,
+                            onPick = { picked = it },
+                            onOpen = { slots -> showing = slots.map { it.id } },
+                            onCustom = { offering = Offering.Other },
+                        )
+                        if (evenings(picked).size > MOST_EVENINGS) {
                             Text(
                                 pluralStringResource(R.plurals.school_meetings_limit, MOST_EVENINGS, MOST_EVENINGS),
                                 color = MaterialTheme.colorScheme.error,
                             )
-                        } else {
+                        } else if (picked.isNotEmpty()) {
                             CoverButton(
                                 pluralStringResource(R.plurals.school_meetings_hours, picked.size, picked.size),
-                            ) { isOffering = true }
+                            ) { offering = Offering.Picked }
                         }
                     }
                 }
@@ -138,7 +142,7 @@ internal fun MeetingsScreen(
         }
     }
 
-    if (isOffering) {
+    offering?.let { which ->
         OfferTimes(
             classes
                 .value
@@ -147,25 +151,15 @@ internal fun MeetingsScreen(
                 .map { it.id to it.name },
             school.timeZone,
             model,
-            picked,
-            onClose = { isOffering = false },
+            if (which == Offering.Picked) picked else emptyList(),
+            onClose = { offering = null },
             onOffered = {
-                picked = emptyList()
-                isOffering = false
+                if (which == Offering.Picked) picked = emptyList()
+                offering = null
                 app.snackbars.show(R.string.school_meetings_offered)
             },
         )
     }
-}
-
-@Composable
-private fun OfferButton(
-    isFirst: Boolean,
-    onOffer: () -> Unit,
-) {
-    val icon: @Composable () -> Unit = { ButtonIcon(ZoonkR.drawable.ic_add) }
-    val words = stringResource(R.string.school_meetings_offer)
-    if (isFirst) Button(onOffer, leadingIcon = icon) { Text(words) } else OutlinedButton(onOffer, leadingIcon = icon) { Text(words) }
 }
 
 @Composable

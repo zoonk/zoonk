@@ -94,7 +94,7 @@ internal fun TeacherDay(
     val owed = day.untaken.firstOrNull()?.takeUnless { first?.hasBegun(now) == true }
     val cover = owed ?: first
     if (cover != null && aboutKey == null) {
-        key(cover.key) {
+        key(cover.meetingKey) {
             VisitOf(howItWent.visit)
             ActOn(howItWent.saved) {}
         }
@@ -140,7 +140,7 @@ internal fun TeacherDay(
                 }
             val subject = meeting.subjectName?.takeIf { only != null }?.readName(locale.language, meeting.languages)
             RoadStop(
-                meeting.key,
+                meeting.meetingKey,
                 subject ?: meeting.className,
                 state,
                 if (state == CircleState.Now) stringResource(R.string.school_look_now) else meeting.starts?.let { showClockTime(it) },
@@ -220,7 +220,8 @@ internal fun TeacherDay(
                 add(
                     WaitingThing(
                         roll.className,
-                        line = factsLine(stringResource(R.string.school_today_take_attendance), whenDue),
+                        line = whenDue,
+                        action = stringResource(R.string.school_today_take_attendance),
                         crest = schoolOf(roll.schoolId),
                         classState = CircleState.Untaken,
                     ) {
@@ -232,11 +233,12 @@ internal fun TeacherDay(
                 for (meeting in day.unsaid) {
                     add(
                         WaitingThing(
-                            stringResource(R.string.school_today_finish),
-                            line = meeting.className,
+                            meeting.className,
+                            line = meeting.plans.firstOrNull()?.title,
+                            action = stringResource(R.string.school_today_finish),
                             picture = meeting.plans.firstOrNull()?.picture,
                             crest = schoolOf(meeting.schoolId),
-                        ) { aboutKey = meeting.key },
+                        ) { aboutKey = meeting.meetingKey },
                     )
                 }
                 for (test in today.roundTests) {
@@ -245,6 +247,7 @@ internal fun TeacherDay(
                             test.title,
                             PictureKind.Test,
                             factsLine(test.className, showRoundDays(test.firstDay, test.lastDay, test.today)),
+                            action = stringResource(R.string.school_today_choose_how),
                             crest = schoolOf(test.schoolId),
                         ) { openWeb("tests/${test.assignmentId}") },
                     )
@@ -252,9 +255,9 @@ internal fun TeacherDay(
                 for (work in today.toCheck) {
                     add(
                         WaitingThing(
-                            stringResource(R.string.school_today_check_count, work.count),
+                            work.work?.title ?: work.className,
                             PictureKind.TheirWork,
-                            work.className,
+                            stringResource(R.string.school_today_check_count, work.count),
                             work.work?.picture,
                         ) {
                             val assignment = work.assignmentId
@@ -270,8 +273,9 @@ internal fun TeacherDay(
                     val words = if (test.isWaiting) R.string.school_today_key_waiting else R.string.school_today_key_fixed
                     add(
                         WaitingThing(
-                            stringResource(words, test.title, test.className),
+                            test.title,
                             PictureKind.LoginCode,
+                            stringResource(words, test.className),
                         ) { openWeb("tests/${test.assignmentId}") },
                     )
                 }
@@ -303,7 +307,7 @@ internal fun TeacherDay(
                 howItWent,
                 onAttendance = { takeAttendance(cover) },
                 onOpen = { open(cover) },
-                onNote = { aboutKey = cover.key },
+                onNote = { aboutKey = cover.meetingKey },
             )
         }
 
@@ -332,8 +336,8 @@ internal fun TeacherDay(
         }
 
         promoted != null -> {
-            SchoolCover(promoted.line ?: promoted.title, promoted.kind, picture = promoted.picture, art = promoted.art) {
-                CoverButton(promoted.title, onClick = promoted.open)
+            SchoolCover(promoted.title, promoted.kind, line = promoted.line, picture = promoted.picture, art = promoted.art) {
+                CoverButton(promoted.action ?: stringResource(R.string.school_place_see_it), onClick = promoted.open)
             }
         }
 
@@ -361,13 +365,11 @@ internal fun TeacherDay(
             )
         }
     }
-    today.meetings.firstOrNull { it.key == aboutKey }?.let { about ->
+    day.meetingForNote(aboutKey)?.let { about ->
         val takesPhotos = today.schools.any { it.id == about.schoolId && it.letsStudentsIn }
         HowItWentSheet(about, howItWent, takesPhotos, onClose = { aboutKey = null })
     }
 }
-
-private val ListTodayOutputMeetingsInner.key get() = "$classId:$classSubjectId:$day:$sessionSlot"
 
 /** The day is the one this phone had. */
 @Composable

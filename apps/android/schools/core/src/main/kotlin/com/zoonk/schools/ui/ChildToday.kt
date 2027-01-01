@@ -59,27 +59,20 @@ fun TodayMark(
     val time = today.at?.let { showSchoolTime(it.toJavaInstant(), timeZone) }
     val words =
         when (today.state) {
-            ListChildrenOutputInnerToday.State.HERE -> {
+            ListChildrenOutputInnerToday.State.HERE, ListChildrenOutputInnerToday.State.LATE -> {
                 when {
                     today.isOver -> stringResource(R.string.school_child_was_here)
-                    time != null -> stringResource(R.string.school_child_here_at, time)
-                    else -> stringResource(R.string.school_child_here)
+                    time == null -> return
+                    today.state == ListChildrenOutputInnerToday.State.LATE -> stringResource(R.string.school_child_late_at, time)
+                    else -> stringResource(R.string.school_child_here_at, time)
                 }
             }
 
             ListChildrenOutputInnerToday.State.AWAY -> {
                 when {
                     today.isOver -> stringResource(R.string.school_child_was_away)
-                    time != null -> stringResource(R.string.school_child_away_at, time)
-                    else -> stringResource(R.string.school_child_away)
-                }
-            }
-
-            ListChildrenOutputInnerToday.State.LATE -> {
-                if (time == null) {
-                    stringResource(R.string.school_child_late)
-                } else {
-                    stringResource(R.string.school_child_late_at, time)
+                    time == null -> return
+                    else -> stringResource(R.string.school_child_away_at, time)
                 }
             }
 
@@ -96,9 +89,18 @@ fun TodayMark(
             }
         }
     Row(Modifier.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-        if (today.state == ListChildrenOutputInnerToday.State.HERE) DoneMark(Modifier.size(20.dp))
-        if (today.state == ListChildrenOutputInnerToday.State.NOT_TAKEN) {
-            MarkIcon(ZoonkR.drawable.ic_circle_dashed, size = 20.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        val icon =
+            when (today.state) {
+                ListChildrenOutputInnerToday.State.AWAY -> ZoonkR.drawable.ic_home
+                ListChildrenOutputInnerToday.State.LATE -> ZoonkR.drawable.ic_schedule.takeUnless { today.isOver }
+                ListChildrenOutputInnerToday.State.NOT_TAKEN -> ZoonkR.drawable.ic_circle_dashed
+                ListChildrenOutputInnerToday.State.NO_CLASSES -> ZoonkR.drawable.ic_calendar_month
+                else -> null
+            }
+        if (icon == null) {
+            DoneMark(Modifier.size(20.dp))
+        } else {
+            MarkIcon(icon, size = 20.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Text(words, style = MaterialTheme.typography.bodyLarge)
     }
