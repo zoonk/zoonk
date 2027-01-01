@@ -128,12 +128,7 @@ export function FinderPicks({
           </label>
         ))}
         {FINDER_PLACES.map((place) => (
-          <RegionSelect
-            first={region}
-            key={place}
-            place={place}
-            regions={found[place].regions}
-          />
+          <RegionSelect first={region} key={place} place={place} regions={found[place].regions} />
         ))}
       </fieldset>
       {FINDER_PLACES.map((place) => (
