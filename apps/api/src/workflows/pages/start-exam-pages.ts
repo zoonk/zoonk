@@ -19,13 +19,13 @@ export async function startExamPages(only?: { goalId: string }): Promise<number>
 
 /** Pages made before their topics' lessons had an order, or whose subjects got lessons since. */
 export async function orderExamPages(): Promise<number> {
-  const pages = await listExamPagesToOrderStep();
+  const courseIds = await listExamPagesToOrderStep();
 
   await Promise.all(
-    pages.map((page) =>
-      startOnce(examPageTopicsWorkflow, [page], getExamPageTopicsToken(page.courseId)),
+    courseIds.map((courseId) =>
+      startOnce(examPageTopicsWorkflow, [{ courseId }], getExamPageTopicsToken(courseId)),
     ),
   );
 
-  return pages.length;
+  return courseIds.length;
 }

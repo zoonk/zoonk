@@ -1,9 +1,3 @@
-import {
-  type CourseContentWrite,
-  collectCourseContentTags,
-  revalidateCourseContent,
-} from "@zoonk/core/cache/revalidate-course-content";
-import { getExamCacheTag } from "@zoonk/core/cache/tags";
 import { findOrCreateLanguageCourse } from "@zoonk/core/library/curriculum/find-or-create-goal-course";
 import { publishInstrumentCourse } from "@zoonk/core/library/instruments/publish-instrument-course";
 import { findNamedInstrument } from "@zoonk/core/page-requests/_utils/named-instrument";
@@ -14,7 +8,6 @@ import {
 } from "@zoonk/core/page-requests/_utils/page-course";
 import { findOrCreateExamPage } from "@zoonk/core/page-requests/exam-page-row";
 import {
-  type ExamPageToOrder,
   listExamPagesToOrder,
   listExamTopicsToOrder,
 } from "@zoonk/core/page-requests/exam-topics-to-order";
@@ -134,15 +127,7 @@ export async function listExamTopicsToOrderStep(courseId: string): Promise<strin
   return listExamTopicsToOrder(courseId);
 }
 
-export async function listExamPagesToOrderStep(): Promise<ExamPageToOrder[]> {
+export async function listExamPagesToOrderStep(): Promise<string[]> {
   "use step";
   return listExamPagesToOrder();
-}
-
-export async function expireExamPageStep(examId: string): Promise<CourseContentWrite<void>> {
-  "use step";
-
-  return collectCourseContentTags(async () => {
-    revalidateCourseContent([getExamCacheTag(examId)]);
-  });
 }

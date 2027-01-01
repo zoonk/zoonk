@@ -59,7 +59,7 @@ export async function makeExamPage({
     ),
   ]);
 
-  await orderExamPageTopics({ courseId, examId });
+  await orderExamPageTopics(courseId);
   await publishPageStep(courseId);
 
   await scheduleFreshnessChecksStep(
