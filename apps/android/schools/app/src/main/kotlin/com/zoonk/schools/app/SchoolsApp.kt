@@ -1,7 +1,9 @@
 package com.zoonk.schools.app
 
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -11,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -37,6 +40,8 @@ import com.zoonk.schools.enter.EnterViewModel
 import com.zoonk.schools.enter.SchoolLink
 import com.zoonk.schools.family.LinkedMessageScreen
 import com.zoonk.schools.family.ReportPage
+import com.zoonk.schools.navigation.Place
+import com.zoonk.schools.navigation.PlaceRoot
 import com.zoonk.schools.navigation.rememberSchoolNavigator
 import com.zoonk.schools.student.buddy.BuddySheet
 import com.zoonk.schools.student.study.StudentMenuItems
@@ -192,6 +197,9 @@ private fun PersonApp(
         val navigator = rememberSchoolNavigator()
         var isPickingBuddy by rememberSaveable { mutableStateOf(false) }
         val isStudent = signedIn.person.kind == WhoAmIOutput.Kind.STUDENT
+        val age = signedIn.person.who.age
+        val isYoung = isStudent && age != null && age <= 7
+        val hasBuddy = isStudent && signedIn.here.hasLessons && (age == null || age < 18)
         val bar =
             remember(app, signedIn, leaving, navigator) {
                 TabRootBar(
@@ -200,13 +208,28 @@ private fun PersonApp(
                         if (isStudent) {
                             TalkButton(navigator)
                             AccountMenu(signedIn.person, onLogOut = leaving::sendThenLeave) { close ->
+                                if (isYoung && signedIn.here.hasLessons) {
+                                    val destination = if (navigator.place == Place.Today) Place.Subjects else Place.Today
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(destination.label)) },
+                                        onClick = {
+                                            close()
+                                            navigator.open(PlaceRoot(destination))
+                                        },
+                                    )
+                                }
                                 StudentMenuItems(
                                     close,
-                                    onPickBuddy = { isPickingBuddy = true }.takeIf { signedIn.here.hasLessons },
+                                    onPickBuddy = { isPickingBuddy = true }.takeIf { hasBuddy },
                                 )
                             }
                         } else {
+                            val school = signedIn.here.school
+                            if (school != null && school.areas.isNotEmpty() && !school.onlyPays) {
+                                StaffActions(app, school, navigator)
+                            }
                             AccountMenu(signedIn.person, onLogOut = leaving::sendThenLeave) { close ->
+                                if (school != null) StaffMenu(school, close)
                                 if (signedIn.person.who.email != null) HelpItem(close) { isHelpOpen = true }
                             }
                         }
@@ -224,9 +247,9 @@ private fun PersonApp(
         }
         val entries = remember(app, navigator) { schoolEntries(app, navigator) }
         CompositionLocalProvider(LocalTabRootBar provides bar, LocalPeopleHere provides signedIn.here) {
-            SchoolShell(navigator, placesOf(signedIn.here), entries)
+            SchoolShell(navigator, placesOf(signedIn.here), isYoung, entries)
             WhichIsRight(app.attendance)
-            if (isPickingBuddy) BuddySheet(app, onClose = { isPickingBuddy = false })
+            if (hasBuddy && isPickingBuddy) BuddySheet(app, onClose = { isPickingBuddy = false })
         }
     }
     signedIn.person.who.email?.takeIf { isHelpOpen }?.let { email ->

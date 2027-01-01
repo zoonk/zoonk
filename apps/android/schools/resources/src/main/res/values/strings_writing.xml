@@ -43,7 +43,6 @@
     <!-- Families a message couldn't get to, so the school calls or writes on paper. %1$d is how many. -->
     <string name="school_writing_another_way">Tell them another way (%1$d)</string>
     <string name="school_writing_no_adult">No adult gets messages</string>
-    <string name="school_writing_families">Families</string>
     <!-- [families] When a teacher meets students' families, one after another. -->
     <string name="school_meetings">Meetings</string>
     <!-- [button] A teacher says when they can meet. -->
@@ -73,4 +72,16 @@
     <string name="school_meetings_offered">Families can pick a time now</string>
     <string name="school_meetings_needs_link">Paste the video’s link</string>
     <string name="school_meetings_no_times">No time fits there. Look at the hours again.</string>
+    <string name="school_writing_address">Who is it for?</string>
+    <string name="school_writing_name">A name</string>
+    <string name="school_writing_not_yet">Not yet</string>
+    <string name="school_meetings_when">When can you meet?</string>
+    <string name="school_meetings_previous">Previous week</string>
+    <string name="school_meetings_next">Next week</string>
+    <string name="school_meetings_other">Other hours</string>
+    <plurals name="school_meetings_hours">
+        <item quantity="one">Offer %1$d hour</item>
+        <item quantity="other">Offer %1$d hours</item>
+    </plurals>
+    <string name="school_meetings_limit">Pick up to %1$d separate blocks of time.</string>
 </resources>

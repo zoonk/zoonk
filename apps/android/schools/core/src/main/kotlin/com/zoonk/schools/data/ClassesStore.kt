@@ -8,12 +8,18 @@ import com.zoonk.android.data.Resource
 import com.zoonk.schools.api.SchoolsServices
 import com.zoonk.schools.api.models.ListClassesInput
 import com.zoonk.schools.api.models.ListClassesOutput
+import com.zoonk.schools.api.models.MoveLanguageStudentInput
+import com.zoonk.schools.api.models.MoveLanguageStudentOutput
 import com.zoonk.schools.api.models.RemoveNoteInput
 import com.zoonk.schools.api.models.SaveNoteInput
 import com.zoonk.schools.api.models.SeeClassInput
 import com.zoonk.schools.api.models.SeeClassLearningInput
 import com.zoonk.schools.api.models.SeeClassLearningOutput
 import com.zoonk.schools.api.models.SeeClassOutput
+import com.zoonk.schools.api.models.SeeLanguageStudentInput
+import com.zoonk.schools.api.models.SeeLanguageStudentOutput
+import com.zoonk.schools.api.models.SeeLanguageWeeksInput
+import com.zoonk.schools.api.models.SeeLanguageWeeksOutput
 import com.zoonk.schools.api.models.SeeNotesInput
 import com.zoonk.schools.api.models.SeeNotesOutput
 import com.zoonk.schools.api.models.SeePersonInput
@@ -26,6 +32,7 @@ import com.zoonk.schools.api.models.SeeStudentLearningInput
 import com.zoonk.schools.api.models.SeeStudentLearningOutput
 import com.zoonk.schools.api.models.SeeWritingRoadInput
 import com.zoonk.schools.api.models.SeeWritingRoadOutput
+import com.zoonk.schools.api.models.SetWeeklyMinutesInput
 import com.zoonk.schools.api.models.ShowStagesInput
 import retrofit2.Response
 import java.util.UUID
@@ -47,6 +54,38 @@ class ClassesStore(
         cache.keyed<String, SeeClassLearningOutput>(Audience.SignedIn, setOf(SchoolDomain.Classes)) { session, subjectId ->
             read(session) { learning.seeClassLearning(SeeClassLearningInput(subjectId.id())) }.data
         }
+    private val weeks =
+        cache.keyed<String, SeeLanguageWeeksOutput>(Audience.SignedIn, setOf(SchoolDomain.Classes)) { session, id ->
+            read(session) { learning.seeLanguageWeeks(SeeLanguageWeeksInput(id.id())) }.data
+        }
+    private val placements =
+        cache.keyed<SeeLanguageStudentInput, SeeLanguageStudentOutput>(
+            Audience.SignedIn,
+            setOf(SchoolDomain.Students),
+        ) { session, student ->
+            read(session) { learning.seeLanguageStudent(student) }.data
+        }
+
+    fun weeks(subjectId: String): Resource<SeeLanguageWeeksOutput> = weeks[subjectId]
+
+    fun placement(student: SeeLanguageStudentInput): Resource<SeeLanguageStudentOutput> = placements[student]
+
+    suspend fun setMinutes(
+        input: SetWeeklyMinutesInput,
+        key: UUID,
+    ): MutationResult<*> =
+        cache.mutate(setOf(SchoolDomain.Classes)) { session ->
+            read(session) { teaching.setWeeklyMinutes(input, key) }.data
+        }
+
+    suspend fun moveStudent(
+        input: MoveLanguageStudentInput,
+        key: UUID,
+    ): MutationResult<MoveLanguageStudentOutput> =
+        cache.mutate(setOf(SchoolDomain.Students)) { session ->
+            read(session) { teaching.moveLanguageStudent(input, key) }.data
+        }
+
     private val people =
         cache.keyed<String, SeePersonOutput>(Audience.SignedIn, setOf(SchoolDomain.Students)) { session, personId ->
             read(session) { people.seePerson(SeePersonInput(personId.id())) }.data
