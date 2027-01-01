@@ -1,6 +1,7 @@
 import { useDayWords } from "@/components/given/day";
 import { useLanguageInSentence } from "@/components/given/given-title";
 import { toFacePerson } from "@/components/look/to-face-person";
+import { JoinButtons, useJoinWords } from "@/components/people/join-buttons";
 import { useOtherLanguageWords } from "@/components/required/use-other-language-words";
 import { getShownPath } from "@/lib/lead-paths";
 import { OTHER_LANGUAGES_ID, getRequirementPath } from "@/lib/required-paths";
@@ -8,39 +9,27 @@ import { type DecisionOf } from "@zoonk/core/teams/results/decision-contract";
 import { type QueueEntry } from "@zoonk/core/teams/today/order-queue";
 import { getSticker } from "@zoonk/learn/stickers/stickers";
 import { getFirstName } from "@zoonk/utils/first-name";
-import { useExtracted, useFormatter } from "next-intl";
+import { useExtracted } from "next-intl";
 import { NewPersonButtons, PlanButton } from "./entry-buttons";
 import { MainLink, drawPeople, drawPicture } from "./item-parts";
-import { JoinButtons } from "./join-buttons";
 import { type OnHome } from "./on-home";
+import { useSettle } from "./queue-context";
 import { type QueueItem } from "./queue-item";
 import { useDoneWords } from "./use-done-words";
 
-const MOST_NAMED = 2;
+function HomeJoinButtons(props: Omit<React.ComponentProps<typeof JoinButtons>, "onAnswer">) {
+  return <JoinButtons {...props} onAnswer={useSettle()} />;
+}
 
 export function useJoinItem({ company, ground }: OnHome) {
-  const t = useExtracted();
-  const format = useFormatter();
+  const toWords = useJoinWords();
 
-  return ({ people }: DecisionOf<"join">): QueueItem => {
-    const count = people.length;
-    const isNamed = count <= MOST_NAMED;
-
-    return {
-      ...drawPeople(people, ground),
-      actions: <JoinButtons company={company} people={people} />,
-      key: "join",
-      line: isNamed ? format.list(people.map(({ email }) => email)) : undefined,
-      title: isNamed
-        ? t("{count, plural, one {{names} wants to join} other {{names} want to join}}", {
-            count,
-            names: format.list(people.map(({ name }) => getFirstName(name))),
-          })
-        : t("{count, plural, one {# person wants to join} other {# people want to join}}", {
-            count,
-          }),
-    };
-  };
+  return ({ people }: DecisionOf<"join">): QueueItem => ({
+    ...drawPeople(people, ground),
+    ...toWords(people),
+    actions: <HomeJoinButtons company={company} people={people} />,
+    key: "join",
+  });
 }
 
 export function useLanguageItem({ company, ground }: OnHome) {
