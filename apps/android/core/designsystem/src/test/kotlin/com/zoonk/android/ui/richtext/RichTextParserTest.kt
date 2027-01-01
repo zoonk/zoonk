@@ -287,6 +287,17 @@ class RichTextParserTest {
     }
 
     @Test
+    fun keepsAPromptOrACommandUnderItsWords() {
+        fun isBrief(figures: String) = splitAtFigures("Run it.\n\n$figures")?.isBrief
+
+        assertEquals(true, isBrief("```bash\nnpm install\nnpm start\n```"))
+        assertEquals(true, isBrief("```\n${"word ".repeat(40)}\n```"))
+        assertEquals(false, isBrief("```\n${"word ".repeat(60)}\n```"))
+        assertEquals(false, isBrief("```ts\n${"send();\n".repeat(7)}```"))
+        assertEquals(false, isBrief("| It says | Do this |\n| --- | --- |\n| No | Wait |"))
+    }
+
+    @Test
     fun readsACodeBlockAmongWordsAsOneRunOfInlineCode() {
         assertEquals(
             listOf(text("Use"), text(" "), RichSegment(Code, "for i in range(3): print(i)"), text(" "), text("to count.")),

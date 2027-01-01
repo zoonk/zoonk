@@ -3,7 +3,7 @@
 import { QuestionPages } from "@zoonk/learn/_components/question-pages";
 import { QuestionTitle } from "@zoonk/learn/_components/question-title";
 import { LESSON_BODY_CLASS, RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
-import { splitAtFigures } from "@zoonk/learn/rich-text/rich-text-parser";
+import { type WordsAndFigures, splitAtFigures } from "@zoonk/learn/rich-text/rich-text-parser";
 import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PlayerReadScene } from "../../components/player-read-scene";
@@ -39,13 +39,15 @@ function isWidePicture({ content: { frame }, image }: Explanation): boolean {
   return width > height;
 }
 
-/** What to do or notice. With nothing to show but a small drawing, it's said in large type. */
+/** What to do or notice. With nothing to show but a small drawing or a little code, it's said in large type. */
 function Words({
+  isBeside,
   isByPicture,
   isSaid,
   step,
   text,
 }: {
+  isBeside: boolean;
   isByPicture: boolean;
   isSaid: boolean;
   step: Explanation;
@@ -53,7 +55,6 @@ function Words({
   text: string;
 }) {
   const { compare, visual } = step.content;
-  const isBeside = isByPicture || text !== step.content.text;
 
   return (
     <div
@@ -85,7 +86,7 @@ function Words({
   );
 }
 
-function CodeAndWhy({ after, figures }: NonNullable<ReturnType<typeof splitAtFigures>>) {
+function CodeAndWhy({ after, figures }: WordsAndFigures) {
   return (
     <>
       <RichTextBlocks
@@ -114,25 +115,31 @@ export function PageExplanation({ step }: { step: Explanation }) {
   const { compare, place, text, visual } = step.content;
   const code = splitAtFigures(text);
   const isByPicture = !code && isWidePicture(step);
-  const isSaid = ![code, compare, step.image, visual].some(Boolean);
+  const isBeside = isByPicture || code?.isBrief === false;
+  const isSaid = ![compare, step.image, visual].some(Boolean) && !isBeside;
 
   return (
     <PlayerReadScene
       className={cn(
         "gap-5 sm:gap-6 lg:pointer-fine:my-auto",
-        (code || isByPicture) && BESIDE_CLASS,
-        code && BESIDE_CODE_CLASS,
-        isByPicture && BESIDE_PICTURE_CLASS,
+        isBeside && BESIDE_CLASS,
+        isBeside && (isByPicture ? BESIDE_PICTURE_CLASS : BESIDE_CODE_CLASS),
         isSaid && "my-auto gap-7 sm:gap-9",
       )}
-      data-beside={code || isByPicture ? true : undefined}
+      data-beside={isBeside || undefined}
       data-centers
       data-said={isSaid || undefined}
     >
       <QuestionPages
-        fillsPage={[code, step.image, visual].some(Boolean)}
+        fillsPage={!isSaid && !compare}
         support={
-          <Words isByPicture={isByPicture} isSaid={isSaid} step={step} text={code?.words ?? text} />
+          <Words
+            isBeside={isBeside}
+            isByPicture={isByPicture}
+            isSaid={isSaid}
+            step={step}
+            text={code?.words ?? text}
+          />
         }
       >
         {code && <CodeAndWhy {...code} />}

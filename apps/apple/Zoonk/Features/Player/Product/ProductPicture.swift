@@ -146,8 +146,8 @@ private struct ProductRing: View {
       }
   }
 
-  private func button(_ press: @escaping () -> Void) -> some View {
-    Button(action: press) {
+  private func button(_ pressRing: @escaping () -> Void) -> some View {
+    Button(action: pressRing) {
       ring.contentShape(MinimumHitArea())
     }
     .buttonStyle(.plain)

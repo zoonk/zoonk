@@ -90,9 +90,26 @@ public enum RichTextBlock: Equatable {
     public let words: String
     public let figures: String
     public let after: String
+
+    /// As many lines of code as stand under large words on a phone, and how much of one fits there.
+    private static let briefLines = 6
+    private static let briefCharacters = 40
+
+    /// A prompt or a command, which stands under its words, and never a table or a file someone reads
+    /// through.
+    public var isBrief: Bool {
+      var shown = 0
+      for block in RichTextBlock.parse(figures) {
+        guard case .code(let fence) = block else { return false }
+        for line in fence.code.components(separatedBy: "\n") {
+          shown += max(1, (line.utf16.count + Self.briefCharacters - 1) / Self.briefCharacters)
+        }
+      }
+      return shown <= Self.briefLines
+    }
   }
 
-  /// Main's `splitAtFigures`, for a wide screen to set side by side. Nil for any other text.
+  /// Main's `splitAtFigures`. Nil for any other text.
   public static func splitAtFigures(_ text: String) -> Split? {
     let lines = Self.lines(text)
     let figureEnd = { (index: Int) in

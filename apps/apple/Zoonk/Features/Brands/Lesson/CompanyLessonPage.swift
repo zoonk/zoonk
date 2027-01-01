@@ -76,7 +76,7 @@ struct CompanyLessonPage: View {
 
   /// Words on one side, and the code or the wide picture they're about on the other.
   private var sides: PaneSpace.Panes? {
-    split != nil || (picture?.aspectRatio ?? 0) > 1 ? beside : nil
+    hasLongFigures || (picture?.aspectRatio ?? 0) > 1 ? beside : nil
   }
 
   private var isInMiddle: Bool { isSaid || step == nil }
@@ -122,15 +122,18 @@ struct CompanyLessonPage: View {
     return RichTextBlock.splitAtFigures(content.text)
   }
 
-  /// With nothing to show but a small drawing, a line is said in large type.
+  /// More than stands under its words, so it stands beside them where there's room.
+  private var hasLongFigures: Bool { split?.isBrief == false }
+
+  /// With nothing to show but a small drawing or a little code, a line is said in large type.
   private var isSaid: Bool {
-    guard case .explanation(let content) = step?.content else { return false }
-    return picture == nil && !content.headsFigure
-      && !RichTextBlock.parse(content.text).contains(where: \.isFigure)
+    guard case .explanation(let content) = step?.content, picture == nil, !content.headsFigure
+    else { return false }
+    return split?.isBrief ?? !RichTextBlock.parse(content.text).contains(where: \.isFigure)
   }
 
   /// A picture or code takes the pane with the window's height, and its words stand over the bar.
-  private var leads: Bool { picture != nil || split != nil }
+  private var leads: Bool { picture != nil || hasLongFigures }
 
   /// Under the lesson's title, on its first screen.
   @ViewBuilder private var words: some View {
@@ -158,7 +161,7 @@ struct CompanyLessonPage: View {
         title(content.text)
       } else if isSaid {
         CompanyLessonText(
-          text: content.text, style: isWide ? .wideSaid : .said, isBalanced: true)
+          text: split?.words ?? content.text, style: isWide ? .wideSaid : .said, isBalanced: true)
       } else {
         CompanyLessonText(
           text: split?.words ?? content.text, style: sides == nil ? .lessonLine : .besideLine)

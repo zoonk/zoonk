@@ -331,11 +331,24 @@ private fun readBlocks(
 
 fun parseRichBlocks(text: String): List<RichBlock> = readBlocks(text.split(LINE_END), 0)
 
+/** As many lines of code as stand under large words on a phone, and how much of one fits there (main's `BRIEF`). */
+private const val BRIEF_LINES = 6
+private const val BRIEF_CHARACTERS = 40
+
 data class WordsAndFigures(
     val words: String,
     val figures: String,
     val after: String,
-)
+) {
+    /** A prompt or a command, which stands under its words, and never a table or a file someone reads through. */
+    val isBrief: Boolean
+        get() {
+            val blocks = parseRichBlocks(figures)
+            val lines = blocks.filterIsInstance<RichBlock.Code>().flatMap { it.code.split("\n") }
+            val shown = lines.sumOf { maxOf(1, (it.length + BRIEF_CHARACTERS - 1) / BRIEF_CHARACTERS) }
+            return blocks.all { it is RichBlock.Code } && shown <= BRIEF_LINES
+        }
+}
 
 /** The line after the code and tables that start on this one, one right after the other. */
 private fun findFiguresEnd(
@@ -348,8 +361,7 @@ private fun findFiguresEnd(
 }
 
 /**
- * A text with one run of code and tables, as what they are and the words before and after them, for a wide screen to set side by
- * side. Null for any other text.
+ * A text with one run of code and tables, as what they are and the words before and after them. Null for any other text.
  */
 fun splitAtFigures(text: String): WordsAndFigures? {
     val lines = text.split(LINE_END)

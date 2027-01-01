@@ -126,6 +126,18 @@ final class CodeFenceTests: XCTestCase {
     XCTAssertNil(RichTextBlock.splitAtFigures("Words alone."))
   }
 
+  func testKeepsAPromptOrACommandUnderItsWords() {
+    let isBrief = { (figures: String) in
+      RichTextBlock.splitAtFigures("Run it.\n\n\(figures)")?.isBrief
+    }
+
+    XCTAssertEqual(isBrief("```bash\nnpm install\nnpm start\n```"), true)
+    XCTAssertEqual(isBrief("```\n\(String(repeating: "word ", count: 40))\n```"), true)
+    XCTAssertEqual(isBrief("```\n\(String(repeating: "word ", count: 60))\n```"), false)
+    XCTAssertEqual(isBrief("```ts\n\(String(repeating: "send();\n", count: 7))```"), false)
+    XCTAssertEqual(isBrief("| a | b |\n|---|---|\n| 1 | 2 |"), false)
+  }
+
   func testMarksEveryLineOfEachBlockItsFencesIncluded() {
     XCTAssertEqual(
       CodeFence.lines(in: text + ["```sql", "SELECT 1;", "```"]),

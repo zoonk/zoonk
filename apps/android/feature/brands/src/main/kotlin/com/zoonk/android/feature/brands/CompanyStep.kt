@@ -60,11 +60,14 @@ private val LessonStep.words: ExplanationStepContent?
             ?.content
             ?.takeIf { image == null && it.visual == null && it.compare == null }
 
-/** The code and tables a screen's words are about, which a wide screen sets beside them. */
-internal val LessonStep.figures: WordsAndFigures? get() = words?.takeIf { it.place == null }?.let { splitAtFigures(it.text) }
+/** The code and tables a screen's words are about. */
+private val LessonStep.figures: WordsAndFigures? get() = words?.takeIf { it.place == null }?.let { splitAtFigures(it.text) }
 
-/** One line, said large in the middle of the room, with at most a small drawing under it (main's `isSaid`). */
-internal val LessonStep.isSaid: Boolean get() = words != null && figures == null
+/** More than stands under its words, so a wide screen sets it beside them. */
+internal val LessonStep.hasLongFigures: Boolean get() = figures?.isBrief == false
+
+/** One line, said large in the middle of the room, with at most a small drawing or a little code under it (main's `isSaid`). */
+internal val LessonStep.isSaid: Boolean get() = words != null && !hasLongFigures
 
 /**
  * What to do stands before what it's done with: code, a table or a computer's own screen, which needs the wider side. A phone's
@@ -73,7 +76,7 @@ internal val LessonStep.isSaid: Boolean get() = words != null && figures == null
 internal val LessonStep.isWordsFirst: Boolean
     get() {
         val shown = (content as? StepContent.Explanation)?.content ?: return false
-        return image?.let { it.shownRatio(shown) > 1f } ?: (figures != null)
+        return image?.let { it.shownRatio(shown) > 1f } ?: hasLongFigures
     }
 
 internal class CompanyStepView(
@@ -147,7 +150,7 @@ private fun Explained(
         }
 
         step.isSaid -> {
-            SaidLine(content, part, view, link)
+            SaidLine(content, figures, part, view, link)
         }
 
         figures != null -> {
@@ -219,15 +222,16 @@ private fun Line(
     RichText(text, modifier, style = sized, canCopy = true)
 }
 
-/** Words alone, or over the small drawing of a place. */
+/** Words alone, or over the small drawing of a place or a little code. */
 @Composable
 private fun SaidLine(
     content: ExplanationStepContent,
+    figures: WordsAndFigures?,
     part: CompanyStepPart,
     view: CompanyStepView,
     link: @Composable () -> Unit,
 ) {
-    val place = content.place
+    val line = figures?.words ?: content.text
     val gap =
         when {
             view.isReading -> 20.dp
@@ -237,12 +241,29 @@ private fun SaidLine(
     Column(verticalArrangement = Arrangement.spacedBy(gap)) {
         if (part.hasFirst) {
             Titled(view.title, gap = if (view.isLarge) 16.dp else 12.dp) {
-                if (view.isReading) Line(content.text) else LargeLine(content.text, view.isLarge)
+                if (view.isReading) Line(line) else LargeLine(line, view.isLarge)
             }
         }
-        if (part.hasSecond && place != null) ProductPlace(place)
-        if (part.hasFirst) link()
+        if (part.hasSecond) {
+            content.place?.let { ProductPlace(it) }
+            figures?.let { RichText(it.figures, Modifier.fillMaxWidth(), canCopy = true) }
+        }
+        if (part.hasFirst) {
+            figures?.let { Why(it.after) }
+            link()
+        }
     }
+}
+
+/** Why it's so, which is quieter than what to do. */
+@Composable
+private fun Why(
+    text: String,
+    isLarge: Boolean = false,
+) {
+    if (text.isEmpty()) return
+    val style = MaterialTheme.zoonkType.lessonText.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
+    RichText(text, style = if (isLarge) style else style.copy(fontSize = 16.sp, lineHeight = 26.sp))
 }
 
 @Composable
@@ -274,10 +295,7 @@ private fun FiguredLine(
             val shown = @Composable { RichText(figures.figures, Modifier.fillMaxWidth(), canCopy = true) }
             if (isLarge) ProvideLargerFigures(shown) else shown()
         }
-        if (part.hasFirst && figures.after.isNotEmpty()) {
-            val style = MaterialTheme.zoonkType.lessonText.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
-            RichText(figures.after, style = if (isLarge) style else style.copy(fontSize = 16.sp, lineHeight = 26.sp))
-        }
+        if (part.hasFirst) Why(figures.after, isLarge)
     }
 }
 

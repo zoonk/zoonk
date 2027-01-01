@@ -1,8 +1,8 @@
 import { withWordBreakPoints } from "./code-breaks";
 
-/** Short code with a space keeps to one line, in a box of its own. */
+/** Short code a line could break in two keeps to one, in a box of its own. */
 export function isBoxedInlineCode(code: string): boolean {
-  return code.length <= 24 && code.includes(" ");
+  return code.length <= 24 && /[\s-]/u.test(code);
 }
 
 /**

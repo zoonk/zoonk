@@ -221,13 +221,34 @@ function findFiguresEnd(lines: readonly string[], index: number): number {
   return read ? findFiguresEnd(lines, read.end) : index;
 }
 
+/** As many lines of code as stand under large words on a phone, and how much of one fits there. */
+const BRIEF = { characters: 40, lines: 6 };
+
+/** A prompt or a command, and never a table or a file someone reads through. */
+function isBrief(blocks: readonly RichBlock[]): boolean {
+  const lines = blocks.flatMap((block) => (block.kind === "code" ? block.code.split("\n") : []));
+
+  const shown = lines.reduce(
+    (sum, { length }) => sum + Math.max(1, Math.ceil(length / BRIEF.characters)),
+    0,
+  );
+
+  return blocks.every(({ kind }) => kind === "code") && shown <= BRIEF.lines;
+}
+
+export type WordsAndFigures = {
+  after: string;
+  figures: string;
+  /** Little enough to stand under its words, where more stands beside them on a wide screen. */
+  isBrief: boolean;
+  words: string;
+};
+
 /**
- * A text with one run of code and tables, as what they are and the words before and after them, for
- * a wide screen to set side by side. Null for any other text.
+ * A text with one run of code and tables, as what they are and the words before and after them. Null
+ * for any other text.
  */
-export function splitAtFigures(
-  text: string,
-): { after: string; figures: string; words: string } | null {
+export function splitAtFigures(text: string): WordsAndFigures | null {
   const lines = text.split(/\r?\n/u);
   const start = lines.findIndex((_, index) => readBlockAt(lines, index) !== null);
 
@@ -237,6 +258,7 @@ export function splitAtFigures(
 
   const end = findFiguresEnd(lines, start);
   const words = lines.slice(0, start).join("\n").trim();
+  const figures = lines.slice(start, end).join("\n");
   const after = lines.slice(end).join("\n").trim();
 
   const isSplitAgain = parseRichBlocks(after).some(
@@ -244,7 +266,7 @@ export function splitAtFigures(
   );
 
   return words && !isSplitAgain
-    ? { after, figures: lines.slice(start, end).join("\n"), words }
+    ? { after, figures, isBrief: isBrief(parseRichBlocks(figures)), words }
     : null;
 }
 

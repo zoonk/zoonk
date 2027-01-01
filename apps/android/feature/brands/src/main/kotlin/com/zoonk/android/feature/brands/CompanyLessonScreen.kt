@@ -487,7 +487,7 @@ private fun LessonPages(
                     remember(step, isTall) {
                         when {
                             !isTall -> null
-                            step.figures != null -> StandsIn.Row
+                            step.hasLongFigures -> StandsIn.Row
                             isSaid || step.image != null -> StandsIn.Middle
                             else -> null
                         }
