@@ -11,16 +11,17 @@ export function toEvenings(
 ): { day: string; ends: string; starts: string }[] {
   const ordered = hours.toSorted((a, b) => a.day.localeCompare(b.day) || a.hour - b.hour);
 
-  const spans = ordered.reduce<{ day: string; from: number; to: number }[]>(
-    (earlier, { day, hour }) => {
-      const last = earlier.at(-1);
+  const spans: { day: string; from: number; to: number }[] = [];
 
-      return last && last.day === day && last.to === hour
-        ? [...earlier.slice(0, -1), { ...last, to: hour + 1 }]
-        : [...earlier, { day, from: hour, to: hour + 1 }];
-    },
-    [],
-  );
+  ordered.forEach(({ day, hour }) => {
+    const last = spans.at(-1);
+
+    if (last?.day === day && last.to === hour) {
+      last.to = hour + 1;
+    } else {
+      spans.push({ day, from: hour, to: hour + 1 });
+    }
+  });
 
   return spans.map(({ day, from, to }) => ({
     day,

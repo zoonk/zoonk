@@ -107,6 +107,7 @@ export function WhoIsItFor({
   const nameTalk = useTalkName();
   const [typed, setTyped] = useState("");
   const people = usePeople(school.id, typed);
+
   const label = t({
     description: "The field where a teacher types whose family a message is for.",
     message: "A name",

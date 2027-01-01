@@ -73,7 +73,7 @@ function CallFirst({
             }
           >
             <a className={buttonVariants({ size: "xl" })} href={`tel:${line.phone}`}>
-              {t({ description: "[button] Calls a phone number.", message: "Call" })}
+              {t({ description: "[button] Calls a phone number.", message: "Call now" })}
             </a>
           </BottomBarActions>
         </BottomBar>

@@ -266,10 +266,10 @@ export const listChildren = defineSchoolList({
         children.push({
           classDays,
           className: schoolClass.name,
-          fullName: getFullName(person),
           coming: [...listSchoolDays({ calendar, last, today }), ...work]
             .toSorted((a, b) => comesOn(a, today).localeCompare(comesOn(b, today)))
             .slice(0, MOST_COMING),
+          fullName: getFullName(person),
           id: person.id,
           initials: getInitials(person),
           languages: rules.languages,

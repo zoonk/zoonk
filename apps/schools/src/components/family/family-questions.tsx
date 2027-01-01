@@ -152,7 +152,7 @@ function Question({
               })}
             </span>
             <Button edge="end" onClick={() => onChosen(null)} variant="ghost">
-              {t({ description: "[button] Answers a question again.", message: "Change" })}
+              {t({ description: "Answers a school's question again.", message: "Change" })}
             </Button>
           </div>
         )}
