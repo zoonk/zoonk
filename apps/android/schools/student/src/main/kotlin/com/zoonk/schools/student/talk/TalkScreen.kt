@@ -31,6 +31,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -149,7 +150,7 @@ internal fun TalkScreen(
     }
     BackHandler(enabled = asked == null && (picked != null || atSchool), onBack = back)
     ResourcePage(
-        stringResource(R.string.school_talk_who),
+        title = null,
         talk,
         state,
         onBack = back,
@@ -200,6 +201,7 @@ internal fun TalkScreen(
                         KindPicture(PictureKind.AskAdult, 80.dp)
                         Text(
                             stringResource(R.string.school_talk_who),
+                            Modifier.semantics { heading() },
                             textAlign = TextAlign.Center,
                             style = MaterialTheme.typography.headlineMedium,
                         )

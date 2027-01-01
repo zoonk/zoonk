@@ -19,7 +19,7 @@ import kotlinx.coroutines.launch
 /** A page of one thing a school keeps: its name and the way back at once, then what was read of it, whose [state] is shown. */
 @Composable
 fun <T : Any> ResourcePage(
-    title: String,
+    title: String?,
     resource: Resource<T>,
     state: LoadState<T>,
     onBack: () -> Unit,
@@ -29,7 +29,13 @@ fun <T : Any> ResourcePage(
     content: @Composable (T) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
-    PageScaffold(onBack = onBack, title = { Text(title) }, actions = actions, bottomBar = bottomBar, columnWidth = PAGE_WIDTH) { bars ->
+    PageScaffold(
+        onBack = onBack,
+        title = { if (title != null) Text(title) },
+        actions = actions,
+        bottomBar = bottomBar,
+        columnWidth = PAGE_WIDTH,
+    ) { bars ->
         Box(Modifier.padding(bars).fillMaxSize()) {
             ResourceContent(state, onRetry = { scope.launch { resource.refresh() } }, onBack, waiting, content)
         }
