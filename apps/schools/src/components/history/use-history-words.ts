@@ -21,7 +21,6 @@ export function useHistoryWords(): Partial<Record<string, string>> {
   const rounds = useRoundHistoryWords();
   const teaching = useTeachingHistoryWords();
 
-  const calendar = t("School calendar");
   const setup = t({ description: "The page that sets up one class.", message: "Class setup" });
   const teacher = t("Teacher changed");
   const test = t("Test being made");
@@ -42,7 +41,6 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     addClassSubject: setup,
     addContact: t("Phone or email added"),
     addGuardian: t("Adult added"),
-    addSchoolDays: calendar,
     addStudent: t("Student added"),
     addStudentsToClass: t("Students added"),
     agreeToLetStudentsIn: t("Student logins asked for"),
@@ -116,7 +114,6 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     removeGuardian: t("Adult removed"),
     removeNote: t("Note taken back"),
     removeOwnCurriculum: grading,
-    removeSchoolDays: calendar,
     rereadSheet: t("Answer on paper corrected"),
     saveImport: t("List of people brought in"),
     saveNote: t("Note"),
@@ -139,21 +136,16 @@ export function useHistoryWords(): Partial<Record<string, string>> {
     setClassCurriculum: setup,
     setClassHours: setup,
     setClassTeacher: teacher,
-    setDayLength: calendar,
-    setHolidayDate: calendar,
-    setSchoolCycle: calendar,
     setStagePhoto: t("Photo of what a child wrote"),
     setSubjectTeacher: teacher,
     setTeaching: teacher,
     setYearCurriculum: grading,
-    setYearDates: calendar,
     showOnBoard: t({
       description: "The class's screen at the front of the room.",
       message: "Shown on the board",
     }),
     showStages: t("A child’s writing shown to their family"),
     splitPeople: t("Records taken apart"),
-    splitYear: calendar,
     stopAnswering: t("A colleague stopped answering"),
     stopClassCode: t("Class code stopped: too many wrong tries"),
     stopContact: t("Phone or email stopped"),

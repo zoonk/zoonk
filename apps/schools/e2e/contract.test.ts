@@ -57,6 +57,7 @@ test("whoever handles the money sees what was agreed and what's late, and a teac
   await expect(page.getByRole("link", { exact: true, name: "Today" })).toHaveCount(0);
 
   await main.getByText("Compare plans", { exact: true }).click();
+
   await expect(main.getByRole("heading", { name: "School and lessons" })).toBeVisible();
   await expect(main.getByText("$3 a month for everything").filter({ visible: true })).toBeVisible();
 

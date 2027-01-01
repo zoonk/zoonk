@@ -7,21 +7,18 @@ import { type Words } from "@zoonk/core/schools/places/place-words-schema";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import { FaceWall, FaceWallPerson } from "@zoonk/learn/_components/face-wall";
-import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
-import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
 import { buttonVariants } from "@zoonk/ui/components/button";
-import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { useExtracted } from "next-intl";
 import { useMemo, useState } from "react";
 import { MissingGrade } from "./missing-grade";
 import { OpenTestsSheet } from "./open-tests-sheet";
+import { ReportActions } from "./report-actions";
 import { ResultDecision } from "./result-decision";
 import { reviewTerm } from "./review-term";
-import { TermSelect } from "./term-select";
 
 type Term = SeenGrades["terms"][number];
 
@@ -163,10 +160,9 @@ export function ReportCards({
   children: React.ReactNode;
 }) {
   const grades = useMemo(() => unpackGrades(packed), [packed]);
-  const { classId, className, classSubjectId, languages, terms, may, papers } = grades;
+  const { classId, className, classSubjectId, languages, terms, may } = grades;
   const t = useExtracted();
   const language = useAppLocale();
-  const router = useRouter();
   const [picked, setPicked] = useState<string | null>(null);
 
   const term =
@@ -183,9 +179,6 @@ export function ReportCards({
   const reportHref = getReportsPath(path);
   const comment = (id: string) => `${reportHref}&show=comments&for=${id}` as const;
 
-  const printHref =
-    `${getPapersPath(classId)}?show=print&term=${encodeURIComponent(term.key)}` as const;
-
   const review = reviewTerm({ grades, term });
   const { students, gaps, showsComments, required, optional } = review;
 
@@ -201,46 +194,19 @@ export function ReportCards({
 
   const name = (one: Term) => readName({ language, languages, name: one.name });
   const line = [className, readName({ language, languages, name: grades.subjectName })].join(" · ");
-  const printLabel = papers === "left" ? t("Before the year closes") : t("Print");
-  const showPrint = papers && review.readyToPrint && (papers === "left" || term.closedOn);
-
   return (
     <PlaceChildPage
       back={{ href: getPapersPath(classId), label: t("Papers") }}
       title={t("Report cards")}
       subtitle={line}
       actions={
-        <>
-          {showPrint && (
-            <LearnLink
-              className={buttonVariants({ size: "bar", variant: "outline" })}
-              href={printHref}
-            >
-              {printLabel}
-            </LearnLink>
-          )}
-          <TermSelect
-            label={words.term}
-            termKey={term.key}
-            terms={terms.map((one) => ({ key: one.key, name: name(one) }))}
-            onPick={({ termKey: key }) => router.replace(getReportsPath({ ...path, termKey: key }))}
-          />
-          <TaskHeaderMenu>
-            <DropdownMenuItem render={<LearnLink href={gradesHref} />}>
-              {words.marks}
-            </DropdownMenuItem>
-            {showsComments && (
-              <DropdownMenuItem render={<LearnLink href={comment("all")} />}>
-                {t("Comments")}
-              </DropdownMenuItem>
-            )}
-            {papers && !showPrint && (
-              <DropdownMenuItem render={<LearnLink href={printHref} />}>
-                {papers === "print" ? t("Closed report cards") : printLabel}
-              </DropdownMenuItem>
-            )}
-          </TaskHeaderMenu>
-        </>
+        <ReportActions
+          grades={grades}
+          term={term}
+          words={words}
+          readyToPrint={review.readyToPrint}
+          comments={showsComments ? comment("all") : null}
+        />
       }
       readout={
         students.length > 0 && (
@@ -289,7 +255,7 @@ export function ReportCards({
           />
         ))}
       </FaceWall>
-      {optional && !required && may.changeMarks && !term.closedOn && (
+      {optional && (
         <LearnLink
           className={buttonVariants({ className: "self-start", variant: "outline" })}
           href={comment(optional.enrollmentId)}
