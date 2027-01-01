@@ -12,12 +12,12 @@ How the schools app (`apps/schools`, its iPhone and Android apps) shows a school
 
 - **The cover is what's now:** one picture, a name, one line, one black button. What can be read first opens from the line itself, which ends with a chevron ("Practice, 3 questions ›"). The button opens or starts something. It never sends anything and never answers a question: two answers weigh the same and are both plain, and what goes out says to whom ("Give it to 7B", "Send to 26 families").
 - **Doors are everything else:** cards with a picture over a name, each its own page. A teacher's class has six, always in this order: Students, Give work, Their work, Ask the class, Plan, Grades. What's rare is in "…", such as its papers to print, and is a door only for whoever does it every day, as the office does.
-- **Bare faces open somebody, cards with a face are to pick.** When both looked the same, a teacher was afraid that opening a student would mark them away.
+- **Bare faces open somebody, cards with a face are to mark.** When both looked the same, a teacher was afraid that opening one would mark them away.
 - **An empty page is a cover:** its picture without color, what isn't there yet, and the button that makes the first one when the reader can. Never a lone sentence.
 - **What a form doesn't know is asked before it, one thing to a page:** the question is the title, the first answer fills the others where they're alike, and what we picked ahead gives way to the first press. So the check that comes last is a list to read, whose rows open to change something, with nothing empty and a button that always works.
 - **A list that grows all year shows the first ones and "N more",** with what waits for the reader before the rest.
 - **A button says what it does,** never only "Open": "See who", "Make the plan". A family's is in their voice ("Say Ava is away or late"), since "Ava is away or late" read as the school telling them.
-- **A number nobody could guess has its words:** "4 of 26", "12 of 20 min", "29 of 31 here so far". A ring by itself is for one face or one picture, and what a task is at goes on top of it, never under its text, where it reads as a mark.
+- **A number nobody could guess has its words:** "4 of 26", "12 of 20 min", "29 of 31 here so far". A ring by itself is for one face or one picture, and what a task is at goes on top of it, never under its text.
 - **Words that don't mix.** A teacher starts a class from its plan, and a lesson is what students do: with one word for both, a teacher sends homework to 26 children thinking she started her class. A child is here or away; "missing" is only for one nobody can find.
 - **A name, never "he" or "she",** in the sample schools too. We keep nobody's gender.
 - **Three blocks at most, and three things waiting at most;** the fourth is "4 more". A card says its name and one short thing. No sentence sits under a title.
@@ -30,7 +30,7 @@ How the schools app (`apps/schools`, its iPhone and Android apps) shows a school
 - **Attendance is never closed.** "24 of 26 here" opens it again wherever it shows, since a child who walks in at 7:50 and stays marked away is a family told something untrue. A health alert is read under the child's name without a press.
 - **A piece of work says what its day is** ("By Friday", "Due Sun, Dec 13", "Given Tuesday"): a day alone read as given, as due and as late.
 - **Messages have one row a person,** as every phone does, and one question at a time on top, the next a press after it. An answer somebody pressed has a check, so it never reads as typed.
-- **Once most of a class has its grade, the black button asks the rest for theirs,** never sooner.
+- **Until most of a class has its grade, no black button leaves the grades.** Then it asks the rest for theirs, before report cards.
 - **Before its day a plan prints,** and "Start class" waits in the "…".
 - **Giving work takes two presses,** because the page opens on the best guess, already filled in.
 - **"They don't know where Omar is" is an alarm, never an answer,** and "No answer" stands beside it, or a phone that rang out raises one. It stays on every private page of the people responsible until somebody says where Omar was found.
