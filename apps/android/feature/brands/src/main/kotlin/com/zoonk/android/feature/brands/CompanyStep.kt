@@ -21,10 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
@@ -53,6 +50,7 @@ import com.zoonk.android.feature.player.steps.shownRatio
 import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.richtext.WordsAndFigures
+import com.zoonk.android.ui.richtext.plainText
 import com.zoonk.android.ui.richtext.splitAtFigures
 import com.zoonk.android.ui.theme.ProvideLargerFigures
 import com.zoonk.android.ui.theme.balanced
@@ -95,6 +93,17 @@ internal val LessonStep.isWordsFirst: Boolean
         val shown = (content as? StepContent.Explanation)?.content ?: return false
         return image?.let { it.shownRatio(shown) > 1f } ?: hasLongFigures
     }
+
+/** What a screen says, without the code or the table under it (main's `getScreenWords`). */
+internal val LessonStep.saidFirst: String
+    get() =
+        when (val content = content) {
+            is StepContent.Activity -> plainText(content.frame.prompt)
+            is StepContent.Explanation -> plainText(splitAtFigures(content.content.text)?.words ?: content.content.text)
+            is StepContent.Fact -> plainText(content.content.text)
+            is StepContent.Guess -> plainText(content.content.question)
+            else -> ""
+        }
 
 internal class CompanyStepView(
     val room: Dp,
@@ -265,17 +274,13 @@ private fun Lined(
 @Composable
 private fun Line(
     text: String,
-    modifier: Modifier = Modifier,
     isLarge: Boolean = false,
     textAlign: TextAlign = TextAlign.Start,
 ) {
     val style = MaterialTheme.zoonkType.lessonText.copy(textAlign = textAlign)
     val sized = if (isLarge) style.copy(fontSize = 24.sp, lineHeight = 33.sp) else style.copy(fontSize = 20.sp, lineHeight = 27.5.sp)
-    RichText(text, modifier, style = sized, canCopy = true)
+    RichText(text, style = sized, canCopy = true)
 }
-
-/** Continue keeps TalkBack's focus, so each new screen's line is read out, as a question's is. */
-private fun Modifier.saidOnShow() = semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
 
 /** Words alone, or over a little code. */
 @Composable
@@ -296,7 +301,7 @@ private fun SaidLine(
     Column(verticalArrangement = Arrangement.spacedBy(gap)) {
         if (part.hasFirst) {
             Titled(view.opening, gap = if (view.isLarge) 16.dp else 12.dp) {
-                if (view.isReading) Line(line) else LargeLine(line, view.isLarge, Modifier.saidOnShow())
+                if (view.isReading) Line(line) else LargeLine(line, view.isLarge)
             }
         }
         if (part.hasSecond) {
@@ -324,14 +329,13 @@ private fun Why(
 private fun LargeLine(
     text: String,
     isLarge: Boolean,
-    modifier: Modifier,
 ) {
     val style =
         MaterialTheme.zoonkType.lessonText
             .copy(letterSpacing = (-0.025).em)
             .balanced()
     val sized = if (isLarge) style.copy(fontSize = 36.sp, lineHeight = 45.sp) else style.copy(fontSize = 26.sp, lineHeight = 32.5.sp)
-    RichText(text, modifier, style = sized)
+    RichText(text, style = sized)
 }
 
 /** What to do, then its code or table, then why, which is quieter. */
@@ -346,9 +350,7 @@ private fun FiguredLine(
     val isLarge = isBeside && view.isLarge
     Linked(link = { if (part.hasFirst) link() }) {
         if (part.hasFirst) {
-            Titled(
-                view.opening,
-            ) { Line(figures.words, if (view.isReading) Modifier else Modifier.saidOnShow(), isLarge = isLarge) }
+            Titled(view.opening) { Line(figures.words, isLarge = isLarge) }
         }
         if (part.hasSecond) {
             val shown = @Composable { RichText(figures.figures, Modifier.fillMaxWidth(), canCopy = true) }
@@ -380,7 +382,7 @@ private fun PicturedLine(
         }
 
         part != CompanyStepPart.Whole && part.hasFirst == isWordsFirst -> {
-            Linked(link) { Titled(view.opening) { Line(line, Modifier.saidOnShow(), isLarge = view.isLarge) } }
+            Linked(link) { Titled(view.opening) { Line(line, isLarge = view.isLarge) } }
         }
 
         part != CompanyStepPart.Whole -> {
@@ -397,7 +399,7 @@ private fun PicturedLine(
                             Titled(
                                 view.opening,
                                 if (view.isWide) Alignment.CenterHorizontally else Alignment.Start,
-                            ) { Line(line, Modifier.saidOnShow(), textAlign = align) }
+                            ) { Line(line, textAlign = align) }
                         }
                     }),
             ) { (pictures, lines), constraints ->

@@ -42,7 +42,11 @@ struct CompanyLessonScreen: View {
 }
 
 private struct CompanyLessonPlayer: View {
+  /// VoiceOver reads the button it's on again this long after its words change, over anything else.
+  private static let buttonRead = Duration.seconds(1)
+
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
   @Environment(\.activityRenderers) private var renderers
   @Environment(\.imageLoader) private var images
   @Environment(\.scenePhase) private var scenePhase
@@ -53,6 +57,7 @@ private struct CompanyLessonPlayer: View {
   @Environment(BrandsStore.self) private var store
   @State private var play: CompanyLessonPlay
   @State private var visibleAnswer: String?
+  @State private var heard: Int?
   @State private var presses = 0
   @State private var barHeight: CGFloat = 0
   @State private var isExplaining = false
@@ -123,7 +128,6 @@ private struct CompanyLessonPlayer: View {
       CompanyLessonWhole(lesson: lesson) { readsWhole = false }
     }
     .playsVideos(about: lesson.title, from: lesson.brand.videoSite)
-    .onChange(of: play.index) { sayScreen() }
     .onChange(of: shown) { _, shown in
       if let shown { announce(shown) }
     }
@@ -132,6 +136,7 @@ private struct CompanyLessonPlayer: View {
     }
     .onDisappear { play.leave() }
     .task(id: play.index) { await prepareWhatFollows() }
+    .task(id: play.index) { await sayScreen() }
     .keepsOpenedFolds()
   }
 
@@ -335,8 +340,16 @@ private struct CompanyLessonPlayer: View {
     }
   }
 
-  /// Continue keeps the focus, so VoiceOver hears what each new screen says from here.
-  private func sayScreen() {
+  /// Continue keeps the focus, so VoiceOver hears what each new screen says from here. The one a
+  /// lesson opens on is read as the lesson opens.
+  private func sayScreen() async {
+    let isNew = heard != nil && heard != play.index
+    heard = play.index
+    guard isNew, isVoiceOverOn else { return }
+    // Cuts short the screen they left. VoiceOver names a lone space, and says nothing for two.
+    AccessibilityNotification.Announcement("  ").post()
+    guard (try? await Task.sleep(for: Self.buttonRead)) != nil else { return }
+
     var words: AttributedString
     if let step = play.step {
       words = AttributedString(step.saidFirst)
@@ -347,7 +360,8 @@ private struct CompanyLessonPlayer: View {
           localized: "Finished", table: "Brands",
           comment: "Read by screen readers for the check on a lesson finished on this device."))
     }
-    words.accessibilitySpeechAnnouncementPriority = .high
+    // One of high priority can't be cut short by the next screen's.
+    words.accessibilitySpeechAnnouncementPriority = .low
     AccessibilityNotification.Announcement(words).post()
   }
 

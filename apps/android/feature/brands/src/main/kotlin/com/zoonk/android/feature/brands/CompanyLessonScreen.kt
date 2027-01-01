@@ -19,6 +19,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -36,12 +37,15 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.isTraversalGroup
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -69,6 +73,7 @@ import com.zoonk.android.feature.player.steps.SortBoard
 import com.zoonk.android.feature.player.steps.VideoScreen
 import com.zoonk.android.feature.player.steps.boardExplains
 import com.zoonk.android.feature.player.turnsScreens
+import com.zoonk.android.feature.questions.LocalScreenIsSaid
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
@@ -89,7 +94,7 @@ import com.zoonk.android.ui.components.VerdictExplainSheet
 import com.zoonk.android.ui.components.VerdictHeader
 import com.zoonk.android.ui.components.VerdictReason
 import com.zoonk.android.ui.components.enterHint
-import com.zoonk.android.ui.components.focusOnShow
+import com.zoonk.android.ui.components.focusReadingAction
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.layoutPageMargin
 import com.zoonk.android.ui.components.pickIndex
@@ -129,15 +134,17 @@ fun CompanyLessonScreen(
                     CompanyLessonViewModel(shown.value, address, createSavedStateHandle(), app.brands, app.finishedLessons, app.leftLessons)
                 }
             val finished by app.finishedLessons.ids.collectAsStateWithLifecycle()
-            CompanyLessonPlayer(
-                model,
-                finished,
-                onClose = navigator::closeTask,
-                onOpen = {
-                    navigator.closeTask()
-                    navigator.open(it)
-                },
-            )
+            CompositionLocalProvider(LocalScreenIsSaid provides true) {
+                CompanyLessonPlayer(
+                    model,
+                    finished,
+                    onClose = navigator::closeTask,
+                    onOpen = {
+                        navigator.closeTask()
+                        navigator.open(it)
+                    },
+                )
+            }
         }
 
         LoadState.Idle, LoadState.Loading -> {
@@ -269,6 +276,14 @@ internal fun CompanyLessonPlayer(
             LessonPages(model, finished, goToProduct, onOpen, onWatch, showWhole, takeNumberKeys, Modifier.padding(padding))
         }
     }
+    ScreenSaid(model.position, saidWords(model))
+}
+
+@Composable
+private fun saidWords(model: CompanyLessonViewModel): AnnotatedString {
+    val step = model.step ?: return AnnotatedString(stringResource(R.string.brands_lesson_finished))
+    val voice = SpanStyle(localeList = LocaleList(model.lesson.language))
+    return buildAnnotatedString { withStyle(voice) { append(step.saidFirst) } }
 }
 
 /** A swipe goes on only past a screen with nothing left to do on it. */
@@ -485,7 +500,7 @@ private fun LessonPages(
             val isSaid = remember(step) { step.isSaid }
             // A screen someone only reads keeps the focus on Continue, or Enter would open the first link in it.
             val isRead = step.content is StepContent.Explanation
-            val answersFocus = if (isRead) Modifier else Modifier.focusOnShow(step.id)
+            val answersFocus = if (isRead) Modifier else Modifier.focusReadingAction(step.id)
             val scroll = rememberScrollState()
             val turnScroll = rememberScrollState()
             TrackBarEdge(column = scroll, turn = turnScroll)
@@ -635,7 +650,7 @@ private fun LessonOver(
 ) {
     val course = lesson.course
     val goesOn = course.isCourse && lesson.next != null
-    FinishedMark(Modifier.size(48.dp).semantics { liveRegion = LiveRegionMode.Polite })
+    FinishedMark(Modifier.size(48.dp))
     if (goesOn) {
         PlaceInCourse(course.lessons, lesson.id, finished) { onOpen(AppRoute.CompanyLesson(lesson.companySlug, course.slug, it.slug)) }
     } else {

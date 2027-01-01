@@ -80,9 +80,17 @@ describe("a company's lesson on its own product", () => {
       ]),
     });
 
+    const said = page.getByRole("status").first();
+
+    await expect.element(said).toBeEmptyDOMElement();
+
     await expectAccessibleScreen("a screen with a button to press on its picture");
 
     await page.getByRole("button", { exact: true, name: "Help" }).click();
+
+    // A screen reader hears each new screen once, then nobody reading on meets its words twice.
+    await expect.element(said).toHaveTextContent("Two ways to practice.");
+    await expect.element(said).toBeEmptyDOMElement();
 
     await expect.element(page.getByText("It's a character, not a friend")).toBeVisible();
 
