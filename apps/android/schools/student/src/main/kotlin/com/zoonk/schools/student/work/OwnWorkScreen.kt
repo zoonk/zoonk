@@ -55,6 +55,7 @@ import com.zoonk.schools.ui.KindPicture
 import com.zoonk.schools.ui.PictureKind
 import com.zoonk.schools.ui.SubjectPicture
 import com.zoonk.schools.ui.ThingHead
+import com.zoonk.schools.ui.cursorHere
 import com.zoonk.schools.ui.showNearDay
 import com.zoonk.schools.ui.showPastDay
 import kotlinx.datetime.toJavaLocalDate
@@ -192,7 +193,8 @@ private fun HandIn(
             if (reply.words.isNotEmpty()) TeacherWords(reply.words, reply.from)
         }
         if (marked != null) {
-            TextReply(marked, task.prompt, task.text, showText = !isOpen)
+            // While they change it in the box, it's here only for the passages marked in it.
+            TextReply(marked, task.prompt, task.text, showText = !isOpen || marked.points.any { it.span != null })
         } else if (task.prompt.isNotEmpty() && task.prompt.withoutEnd() != task.title.withoutEnd()) {
             Text(task.prompt, style = MaterialTheme.typography.bodyLarge)
         }
@@ -257,7 +259,11 @@ private fun WrittenAnswer(model: HandInViewModel) {
         }
     OutlinedTextField(
         model.text,
-        Modifier.fillMaxWidth().semantics { contentDescription = label },
+        // "Try again" is pressed over the teacher's words, and the box is under them.
+        Modifier
+            .fillMaxWidth()
+            .then(if (model.isAgain) Modifier.cursorHere() else Modifier)
+            .semantics { contentDescription = label },
         placeholder = { Text(stringResource(R.string.school_work_write_here)) },
         maxLength = MAX_TEXT,
         inputTransformation = watchPaste,

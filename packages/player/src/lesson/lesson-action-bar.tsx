@@ -38,8 +38,8 @@ import {
   getVerdictTone,
   useShownVerdict,
 } from "./feedback/lesson-verdict";
-import { HeardActionBar } from "./heard/heard-action-bar";
-import { isHeardStep } from "./heard/heard-step";
+import { heardParts } from "./heard/heard-parts";
+import { type HeardStep, isHeardStep } from "./heard/heard-step";
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
 import { useLessonInteraction } from "./lesson-player-interaction";
 import { type LessonScreen } from "./lesson-player-screen";
@@ -251,6 +251,15 @@ function AnswerOpenAgain() {
   );
 }
 
+function HeardBar(props: {
+  onPress: () => void;
+  primary: NonNullable<LessonScreen["primary"]>;
+  step: HeardStep;
+}) {
+  const { HeardActionBar } = heardParts.useRequiredModule();
+  return <HeardActionBar {...props} />;
+}
+
 /**
  * After a check the bar is the verdict: it grows upward in the verdict's tone, with the right
  * answer, one reason and the row that opens Explain. `boardMisses` are the pairs a match board's
@@ -291,7 +300,7 @@ export function LessonActionBar({ boardMisses }: { boardMisses?: React.ReactNode
   }
 
   if (isHeardStep(step)) {
-    return <HeardActionBar onPress={press} primary={primary} step={step} />;
+    return <HeardBar onPress={press} primary={primary} step={step} />;
   }
 
   const openExplain = (open: boolean) => {

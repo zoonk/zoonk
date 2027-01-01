@@ -1,10 +1,13 @@
 import "server-only";
 import { matching, tables } from "@zoonk/db";
 import { workInSchool } from "../access/work-in-school";
+import { findSentAbout } from "../late/held-changes";
+import { toNumberFields } from "../people/person-fields";
 import { forgetFirstTests } from "./child-records";
 import { forgetBoards } from "./forget-boards";
 import { forgetOldHistory } from "./forget-history";
 import { forgetMessages, listMessageFiles } from "./forget-messages";
+import { forgetTables } from "./forget-people";
 import { forgetWork } from "./forget-work";
 import { type Held } from "./hold-records";
 import { deleteSchoolFiles } from "./school-files";
@@ -46,26 +49,38 @@ export async function deleteEveryoneBut({ ids: heldIds }: Held, schoolId: string
 
     await client.delete(tables.messageDeliveries).where(matching.messageDeliveries(notTheirs));
 
-    // What's left are talks and meetings about them. Whoever wrote or offered one stays, by name alone.
+    // What's left are talks and meetings about them, and what somebody sent of them too late. Whoever wrote, offered
+    // or sent one stays, by name alone.
     const talks = await client.query.schoolMessages.findMany({
       columns: { aboutId: true, senderId: true },
     });
 
     const copies = await client.query.messageDeliveries.findMany({ columns: { personId: true } });
     const meetings = await client.query.meetingSlots.findMany({ where: ofHeld });
+    const sent = await findSentAbout(client, heldIds);
 
-    const inTheirTalks = [
+    const named = [
       ...talks.flatMap(({ aboutId, senderId }) => [aboutId, senderId]),
-      ...copies.map((copy) => copy.personId),
+      ...[...copies, ...sent].map(({ personId }) => personId),
       ...meetings.map(({ teacherId }) => teacherId),
     ].filter((id): id is string => id !== null && !heldAndTheirs.includes(id));
 
-    const theirs = { personId: { in: inTheirTalks } };
-    await client.delete(tables.contacts).where(matching.contacts(theirs));
-    await client.delete(tables.personNotes).where(matching.personNotes(theirs));
-    await client.delete(tables.enrollments).where(matching.enrollments(theirs));
+    await forgetTables(client, {
+      isOld: false,
+      who: { adultIds: [], goneIds: [], heldIds, ids: named, tiedIds: [] },
+    });
 
-    const others = { notIn: [...heldAndTheirs, ...inTheirTalks] };
+    // What a school has to prove of whoever was there ends with the school.
+    await client
+      .delete(tables.enrollments)
+      .where(matching.enrollments({ personId: { in: named } }));
+
+    await client
+      .update(tables.schoolPeople)
+      .set({ birthDate: null, languages: [], ...toNumberFields([]) })
+      .where(matching.schoolPeople({ id: { in: named } }));
+
+    const others = { notIn: [...heldAndTheirs, ...named] };
 
     const gone = await client.query.schoolPeople.findMany({
       columns: { id: true },

@@ -94,10 +94,8 @@ function WritingBox({
   );
 }
 
-function Reply({
-  prompt,
-  reply,
-}: Pick<React.ComponentProps<typeof TextReply>, "prompt" | "reply">) {
+function Reply(shown: React.ComponentProps<typeof TextReply>) {
+  const { reply } = shown;
   const t = useExtracted();
 
   return (
@@ -107,7 +105,7 @@ function Reply({
           {reply.words}
         </TeacherWords>
       )}
-      {reply.points.length > 0 && <TextReply prompt={prompt} reply={reply} />}
+      {reply.points.length > 0 && <TextReply {...shown} />}
     </>
   );
 }
@@ -170,7 +168,7 @@ function Answering({
   const write = () => {
     // Before the press ends, or a phone keeps its keyboard closed.
     flushSync(() => setIsWriting(true));
-    draft.box.current?.focus();
+    draft.goOn();
   };
 
   const isArriving = uploads.pending > 0 || uploads.unsent.length > 0;
@@ -258,10 +256,15 @@ export function HandIn({ assignmentId, task: opened }: { assignmentId: string; t
     task,
   });
 
+  const tryAgain = () => {
+    flushSync(() => setIsReading(false));
+    draft.goOn();
+  };
+
   return (
     <>
       {reply && state !== "handedIn" && (
-        <Reply prompt={isAskedInReply ? prompt : undefined} reply={reply} />
+        <Reply isInBox={isOpen} prompt={isAskedInReply ? prompt : undefined} reply={reply} />
       )}
       {prompt && !isAskedInReply && <Asked isOpen={isOpen} prompt={prompt} title={title} />}
       <TextsFirst isOpen={isOpen && opened.text === ""} texts={texts} />
@@ -280,7 +283,7 @@ export function HandIn({ assignmentId, task: opened }: { assignmentId: string; t
       )}
       {mayChange && isReading && (
         <BottomBar>
-          <EnterButton onClick={() => setIsReading(false)}>{t("Try again")}</EnterButton>
+          <EnterButton onClick={tryAgain}>{t("Try again")}</EnterButton>
         </BottomBar>
       )}
       {state === "handedIn" && <HandedInBar isSending={isSending} onTakeBack={takeBack} />}

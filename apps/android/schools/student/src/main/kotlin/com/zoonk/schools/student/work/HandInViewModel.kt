@@ -124,13 +124,17 @@ internal class HandInViewModel(
 
     private val written get() = text.text.toString()
     private val isSaved get() = known.all { it == written }
-    private var tryingAgain by mutableStateOf(false)
+
+    /** They just pressed "Try again", or took it back. */
+    var isAgain by mutableStateOf(false)
+        private set
+
     private val mayChange get() = task?.let { it.state == State.OPEN && it.isYearOpen } == true
-    val readingReply get() = mayChange && !tryingAgain && task?.reply?.again == true
+    val readingReply get() = mayChange && !isAgain && task?.reply?.again == true
     val isOpen get() = mayChange && !readingReply
 
     fun tryAgain() {
-        tryingAgain = true
+        isAgain = true
     }
 
     val isEmpty get() = text.text.isBlank() && task?.files.isNullOrEmpty()
@@ -155,7 +159,7 @@ internal class HandInViewModel(
         val before = task
         val left = if (before == null) draft?.value?.first() else null
         if (task !== before || isSending || uploading > 0) return
-        if (read.reply != before?.reply) tryingAgain = false
+        if (read.reply != before?.reply) isAgain = false
         task = read
         if (before != null && !isSaved) return
         known = left?.over ?: listOf(read.text)
@@ -343,7 +347,7 @@ internal class HandInViewModel(
         change {
             val back = store.takeBack(workId)
             if (back is MutationResult.Done) {
-                tryingAgain = true
+                isAgain = true
                 task = task?.copy(state = State.OPEN)
                 // Written here before another device handed it in.
                 save()

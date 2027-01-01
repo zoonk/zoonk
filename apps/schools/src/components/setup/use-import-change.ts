@@ -22,6 +22,8 @@ export function useImportChange() {
         onDone();
       } else if (data?.status === "refused" && data.reason === "yearClosed") {
         showErrorToast(t("That school year is closed."));
+      } else if (data?.status === "refused" && data.reason === "held") {
+        showErrorToast(t("These can’t be deleted yet. See why in Settings, under Students’ data."));
       } else if (data?.status !== "secondStepNeeded") {
         onFailed();
       }

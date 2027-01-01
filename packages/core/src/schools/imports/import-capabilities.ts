@@ -1,5 +1,4 @@
 import { eq, foundRow, matching, sql, tables } from "@zoonk/db";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { TTS_SUPPORTED_LANGUAGE_CODES } from "@zoonk/utils/languages";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -13,7 +12,7 @@ import { type SchoolFacts } from "../access/school-facts";
 import { hasLessons } from "../plans/school-plan";
 import { findSchoolPlace } from "../schools/school-place";
 import { findOrOpenYear } from "../years/first-year";
-import { holdUnclosedYear, holdYears } from "../years/saved-year";
+import { holdUnclosedYear } from "../years/saved-year";
 import { duolingoRow, isName } from "./duolingo";
 import { oweForgetting } from "./forget-list";
 import { answersSchema, chosenSchema, openContent, sealContent } from "./import-content";
@@ -21,18 +20,16 @@ import { keepAnswers, keepLines, keepNeeded } from "./keep-needed";
 import { type ListAnswers, NO_ANSWERS } from "./list-contract";
 import { saveList } from "./save-list";
 import { type MadeRows } from "./saving";
-import { UNDO_DAYS } from "./see-import";
 import { understandImport } from "./understand-import";
-import { undoList } from "./undo-list";
 
 const MAX_NAME = 200;
 /** The largest list takes a few seconds, and more on a busy day. */
-const WHOLE_SCHOOL_MS = 45_000;
+export const WHOLE_SCHOOL_MS = 45_000;
 
-const importId = z.strictObject({ importId: uuidSchema(), schoolId: uuidSchema() });
-const target = ({ schoolId }: { schoolId: string }) => ({ school: schoolId });
+export const importId = z.strictObject({ importId: uuidSchema(), schoolId: uuidSchema() });
+export const target = ({ schoolId }: { schoolId: string }) => ({ school: schoolId });
 
-const madeSchema = z.object({
+export const madeSchema = z.object({
   classes: z.array(z.string()),
   contacts: z.array(z.string()),
   enrollments: z.array(z.string()),
@@ -123,7 +120,7 @@ export const fillImport = defineSchoolChange({
   target,
 });
 
-const count = z.number();
+export const count = z.number();
 
 function addAnswers(old: ListAnswers, given: Partial<ListAnswers>): ListAnswers {
   // One line can have its name put right and its grade picked, one after the other.
@@ -271,74 +268,6 @@ export const saveImport = defineSchoolChange({
     );
 
     const output = { classes: made.classes.length, people: made.people.length };
-    return { after: { importId: id, ...output }, before: null, output };
-  },
-  target,
-  timeout: WHOLE_SCHOOL_MS,
-});
-
-export const undoImport = defineSchoolChange({
-  alsoChanges: ["classes", "contacts", "custody", "roles", "settings"],
-  area: "people",
-  input: importId,
-  name: "undoImport",
-  needsSecondStepIn: ({ keepsRecords }) => keepsRecords,
-  output: z.object({ kept: count, removed: count }),
-  run: async ({ db, may, now }, { importId: id }) => {
-    const [row] = (
-      await db.execute<{ content: string; made: unknown; savedAt: Date }>(sql`
-      SELECT content, made, saved_at AS "savedAt" FROM school_imports
-      WHERE id = ${id}::uuid AND state = 'saved' FOR UPDATE`)
-    ).rows;
-
-    if (!row || now.getTime() > row.savedAt.getTime() + UNDO_DAYS * MS_PER_DAY) {
-      return refuse("tooLate");
-    }
-
-    const { filled } = openContent(row.content);
-    const made = madeSchema.parse(row.made);
-
-    const areas = [
-      made.contacts.length + made.studentEmails.length > 0 && ("contacts" as const),
-      made.guardians.length > 0 && ("custody" as const),
-      made.roles.length > 0 && ("roles" as const),
-    ].filter((area) => area !== false);
-
-    if (!areas.every((area) => may("change", area))) {
-      return refuse("notYours");
-    }
-
-    const years = await db.query.schoolYears.findMany({
-      columns: { id: true },
-      where: {
-        classes: {
-          OR: [
-            { id: { in: [...made.classes] } },
-            { enrollments: { id: { in: [...made.enrollments] } } },
-          ],
-        },
-      },
-    });
-
-    const states = await holdYears(
-      db,
-      years.map(({ id: yearId }) => yearId),
-    );
-
-    if ([...states.values()].includes("closed")) {
-      return refuse("yearClosed");
-    }
-
-    const output = await undoList({ db, filled, made, savedAt: row.savedAt });
-
-    foundRow(
-      await db
-        .update(tables.schoolImports)
-        .set({ content: "", state: "undone" })
-        .where(eq(tables.schoolImports.id, id))
-        .returning({ id: tables.schoolImports.id }),
-    );
-
     return { after: { importId: id, ...output }, before: null, output };
   },
   target,

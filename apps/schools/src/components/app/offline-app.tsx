@@ -61,7 +61,9 @@ async function findRoom({
   const meeting = today.meetings.find((one) => one.classId === classId);
   const days = getDays({ now, schools: today.schools });
   const day = days.get(meeting?.schoolId ?? today.schools[0]?.id ?? "");
-  return classId && day ? readReadyRoom({ classId, personIds, today: day }) : null;
+  const classSubjectId = url.searchParams.get("subject");
+
+  return classId && day ? readReadyRoom({ classId, classSubjectId, personIds, today: day }) : null;
 }
 
 /**

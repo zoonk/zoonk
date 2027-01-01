@@ -1,16 +1,18 @@
 "use client";
 
 import { getTimeOfDay } from "@/lib/school-clock";
+import { findChanged } from "@zoonk/core/schools/writing/find-changed";
 import { type Span } from "@zoonk/core/schools/writing/writing-points";
 import { type WritingToCheck } from "@zoonk/core/schools/writing/writing-to-check";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Toggle } from "@zoonk/ui/components/toggle";
+import { cn } from "@zoonk/ui/lib/utils";
 import { formatTimeOfDay } from "@zoonk/utils/date-format";
 import { ClipboardPasteIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { TeacherWords } from "../work/teacher-words";
-import { type Mark, MarkedText } from "./marked-text";
+import { CHANGED_CLASS, type Mark, MarkedText } from "./marked-text";
 
 const MOST_PASTES = 3;
 
@@ -54,8 +56,11 @@ export function ReadText({
   writing: WritingToCheck;
 }) {
   const t = useExtracted();
+  const locale = useAppLocale();
   const [shownId, setShownId] = useState<string | null>(null);
   const before = earlier.find(({ id }) => id === shownId) ?? null;
+  const last = earlier.at(-1);
+  const changed = last ? findChanged({ before: last.text, language: locale, text }) : [];
 
   return (
     <div className="flex flex-col gap-5">
@@ -75,6 +80,15 @@ export function ReadText({
               })}
             </Toggle>
           ))}
+          {!before && changed.length > 0 && (
+            <span aria-hidden="true" className={cn("ms-2 self-center text-sm", CHANGED_CLASS)}>
+              {t({
+                description:
+                  "[text] What a student's text says that its version before didn't, or said another way.",
+                message: "Changed",
+              })}
+            </span>
+          )}
         </div>
       )}
       {before ? (
@@ -88,6 +102,7 @@ export function ReadText({
         <>
           {text && (
             <MarkedText
+              changed={changed}
               marks={passage ? [{ ...passage, tone: "pointed" }] : []}
               onSelect={onSelect}
               openId={null}

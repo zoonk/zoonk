@@ -2,12 +2,9 @@
 
 import { changeSchool } from "@zoonk/core/schools/access/run-school-capability";
 import { MAX_LIST_BYTES, bringList } from "@zoonk/core/schools/imports/bring-list";
-import {
-  answerImport,
-  saveImport,
-  undoImport,
-} from "@zoonk/core/schools/imports/import-capabilities";
+import { answerImport, saveImport } from "@zoonk/core/schools/imports/import-capabilities";
 import { type ListAnswers } from "@zoonk/core/schools/imports/list-contract";
+import { undoImport } from "@zoonk/core/schools/imports/undo-import";
 import { askToJoin } from "@zoonk/core/schools/schools/ask-to-join";
 import { type OpenSchoolInput, openSchool } from "@zoonk/core/schools/schools/open-school";
 import { acceptAgreement } from "@zoonk/core/schools/schools/school-agreement";
