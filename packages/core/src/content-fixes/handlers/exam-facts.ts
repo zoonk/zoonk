@@ -103,9 +103,9 @@ export const blueprintSet = sharedRowHandler({
           if (key === "sourceId" && typeof child === "string") {
             ids.add(child);
           } else if (key === "sourceIds" && Array.isArray(child)) {
-            child.forEach((id) => {
-              if (typeof id === "string") {
-                ids.add(id);
+            child.forEach((sourceId) => {
+              if (typeof sourceId === "string") {
+                ids.add(sourceId);
               }
             });
           } else {
@@ -117,7 +117,7 @@ export const blueprintSet = sharedRowHandler({
 
     collect(next);
 
-    if ([...ids].some((id) => !idSchema.safeParse(id).success)) {
+    if ([...ids].some((sourceId) => !idSchema.safeParse(sourceId).success)) {
       return "Blueprint source ids must be UUIDs.";
     }
 

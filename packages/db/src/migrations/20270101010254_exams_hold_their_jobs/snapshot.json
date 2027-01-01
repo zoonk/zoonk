@@ -3,17 +3,11 @@
   "version": "10",
   "dialect": "postgres",
   "id": "3e81616f-eb42-4cab-83a5-f3453634a35d",
-  "prevIds": [
-    "8ceb2996-180e-4493-8317-0f14856f7771"
-  ],
+  "prevIds": ["8ceb2996-180e-4493-8317-0f14856f7771"],
   "footprints": [
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "exams"
-      ],
+      "statementTarget": ["table", "public", "exams"],
       "writes": [
         "s|tbl|public.exams",
         "n|tbl|public.exams",
@@ -22,38 +16,22 @@
         "n|type|public.exams",
         "n|rel|public.exams_pkey"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.LibraryVisibility"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.LibraryVisibility"]
     },
     {
       "statementType": "drop_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "courses"
-      ],
+      "statementTarget": ["table", "public", "courses"],
       "writes": [
         "s|fk|public.courses.courses_exam_blueprint_id_fkey",
         "n|fk|public.courses.courses_exam_blueprint_id_fkey",
         "e|fk|public.courses.courses_exam_blueprint_id_fkey",
         "n|con|public.courses.courses_exam_blueprint_id_fkey"
       ],
-      "reads": [
-        "n|tbl|public.courses",
-        "n|sch|public",
-        "e|col|public.courses.exam_blueprint_id"
-      ]
+      "reads": ["n|tbl|public.courses", "n|sch|public", "e|col|public.courses.exam_blueprint_id"]
     },
     {
       "statementType": "drop_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "courses",
-        "courses_exam_blueprint_id_language_key"
-      ],
+      "statementTarget": ["index", "public", "courses", "courses_exam_blueprint_id_language_key"],
       "writes": [
         "s|idx|public.courses_exam_blueprint_id_language_key",
         "n|idx|public.courses_exam_blueprint_id_language_key",
@@ -66,9 +44,7 @@
         "e|col|public.courses.exam_blueprint_id",
         "e|col|public.courses.language"
       ],
-      "sharedWrites": [
-        "e|uniqueness|public.courses.exam_blueprint_id.language"
-      ]
+      "sharedWrites": ["e|uniqueness|public.courses.exam_blueprint_id.language"]
     },
     {
       "statementType": "drop_index",
@@ -90,113 +66,64 @@
         "e|col|public.exam_blueprints.language",
         "e|col|public.exam_blueprints.identity_key"
       ],
-      "sharedWrites": [
-        "e|uniqueness|public.exam_blueprints.identity_key.language"
-      ]
+      "sharedWrites": ["e|uniqueness|public.exam_blueprints.identity_key.language"]
     },
     {
       "statementType": "drop_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "exam_blueprints",
-        "exam_blueprints_search_idx"
-      ],
+      "statementTarget": ["index", "public", "exam_blueprints", "exam_blueprints_search_idx"],
       "writes": [
         "s|idx|public.exam_blueprints_search_idx",
         "n|idx|public.exam_blueprints_search_idx",
         "e|idx|public.exam_blueprints_search_idx",
         "n|rel|public.exam_blueprints_search_idx"
       ],
-      "reads": [
-        "e|tbl|public.exam_blueprints",
-        "n|sch|public"
-      ],
+      "reads": ["e|tbl|public.exam_blueprints", "n|sch|public"],
       "sharedWrites": []
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "courses",
-        "exam_id"
-      ],
+      "statementTarget": ["column", "public", "courses", "exam_id"],
       "writes": [
         "s|col|public.courses.exam_id",
         "n|col|public.courses.exam_id",
         "e|col|public.courses.exam_id"
       ],
-      "reads": [
-        "n|tbl|public.courses",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.courses", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "goals",
-        "exam_id"
-      ],
+      "statementTarget": ["column", "public", "goals", "exam_id"],
       "writes": [
         "s|col|public.goals.exam_id",
         "n|col|public.goals.exam_id",
         "e|col|public.goals.exam_id"
       ],
-      "reads": [
-        "n|tbl|public.goals",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.goals", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "exam_blueprints",
-        "exam_id"
-      ],
+      "statementTarget": ["column", "public", "exam_blueprints", "exam_id"],
       "writes": [
         "s|col|public.exam_blueprints.exam_id",
         "n|col|public.exam_blueprints.exam_id",
         "e|col|public.exam_blueprints.exam_id"
       ],
-      "reads": [
-        "n|tbl|public.exam_blueprints",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.exam_blueprints", "n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "exam_blueprints",
-        "role_key"
-      ],
+      "statementTarget": ["column", "public", "exam_blueprints", "role_key"],
       "writes": [
         "s|col|public.exam_blueprints.role_key",
         "n|col|public.exam_blueprints.role_key",
         "e|col|public.exam_blueprints.role_key"
       ],
-      "reads": [
-        "n|tbl|public.exam_blueprints",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.exam_blueprints", "n|sch|public"]
     },
     {
       "statementType": "alter_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "exam_blueprints",
-        "identity_key"
-      ],
-      "writes": [
-        "s|colprop|public.exam_blueprints.identity_key.notNull"
-      ],
+      "statementTarget": ["column", "public", "exam_blueprints", "identity_key"],
+      "writes": ["s|colprop|public.exam_blueprints.identity_key.notNull"],
       "reads": [
         "n|tbl|public.exam_blueprints",
         "n|sch|public",
@@ -206,15 +133,8 @@
     },
     {
       "statementType": "alter_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "exam_blueprints",
-        "name"
-      ],
-      "writes": [
-        "s|colprop|public.exam_blueprints.name.notNull"
-      ],
+      "statementTarget": ["column", "public", "exam_blueprints", "name"],
+      "writes": ["s|colprop|public.exam_blueprints.name.notNull"],
       "reads": [
         "n|tbl|public.exam_blueprints",
         "n|sch|public",
@@ -224,15 +144,8 @@
     },
     {
       "statementType": "alter_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "exam_blueprints",
-        "country"
-      ],
-      "writes": [
-        "s|colprop|public.exam_blueprints.country.notNull"
-      ],
+      "statementTarget": ["column", "public", "exam_blueprints", "country"],
+      "writes": ["s|colprop|public.exam_blueprints.country.notNull"],
       "reads": [
         "n|tbl|public.exam_blueprints",
         "n|sch|public",
@@ -242,12 +155,7 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "courses",
-        "courses_exam_id_language_key"
-      ],
+      "statementTarget": ["index", "public", "courses", "courses_exam_id_language_key"],
       "writes": [
         "s|idx|public.courses_exam_id_language_key",
         "n|idx|public.courses_exam_id_language_key",
@@ -263,23 +171,14 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "goals",
-        "goals_exam_id_idx"
-      ],
+      "statementTarget": ["index", "public", "goals", "goals_exam_id_idx"],
       "writes": [
         "s|idx|public.goals_exam_id_idx",
         "n|idx|public.goals_exam_id_idx",
         "e|idx|public.goals_exam_id_idx",
         "n|rel|public.goals_exam_id_idx"
       ],
-      "reads": [
-        "n|tbl|public.goals",
-        "n|sch|public",
-        "n|col|public.goals.exam_id"
-      ]
+      "reads": ["n|tbl|public.goals", "n|sch|public", "n|col|public.goals.exam_id"]
     },
     {
       "statementType": "create_index",
@@ -305,90 +204,51 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "exams",
-        "exams_identity_key_key"
-      ],
+      "statementTarget": ["index", "public", "exams", "exams_identity_key_key"],
       "writes": [
         "s|idx|public.exams_identity_key_key",
         "n|idx|public.exams_identity_key_key",
         "e|idx|public.exams_identity_key_key",
         "n|rel|public.exams_identity_key_key"
       ],
-      "reads": [
-        "n|tbl|public.exams",
-        "n|sch|public",
-        "n|col|public.exams.identity_key"
-      ]
+      "reads": ["n|tbl|public.exams", "n|sch|public", "n|col|public.exams.identity_key"]
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "exams",
-        "exams_merged_into_id_idx"
-      ],
+      "statementTarget": ["index", "public", "exams", "exams_merged_into_id_idx"],
       "writes": [
         "s|idx|public.exams_merged_into_id_idx",
         "n|idx|public.exams_merged_into_id_idx",
         "e|idx|public.exams_merged_into_id_idx",
         "n|rel|public.exams_merged_into_id_idx"
       ],
-      "reads": [
-        "n|tbl|public.exams",
-        "n|sch|public",
-        "n|col|public.exams.merged_into_id"
-      ]
+      "reads": ["n|tbl|public.exams", "n|sch|public", "n|col|public.exams.merged_into_id"]
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "exams",
-        "exams_owner_id_idx"
-      ],
+      "statementTarget": ["index", "public", "exams", "exams_owner_id_idx"],
       "writes": [
         "s|idx|public.exams_owner_id_idx",
         "n|idx|public.exams_owner_id_idx",
         "e|idx|public.exams_owner_id_idx",
         "n|rel|public.exams_owner_id_idx"
       ],
-      "reads": [
-        "n|tbl|public.exams",
-        "n|sch|public",
-        "n|col|public.exams.owner_id"
-      ]
+      "reads": ["n|tbl|public.exams", "n|sch|public", "n|col|public.exams.owner_id"]
     },
     {
       "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "exams",
-        "exams_search_idx"
-      ],
+      "statementTarget": ["index", "public", "exams", "exams_search_idx"],
       "writes": [
         "s|idx|public.exams_search_idx",
         "n|idx|public.exams_search_idx",
         "e|idx|public.exams_search_idx",
         "n|rel|public.exams_search_idx"
       ],
-      "reads": [
-        "n|tbl|public.exams",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.exams", "n|sch|public"]
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "courses"
-      ],
+      "statementTarget": ["table", "public", "courses"],
       "writes": [
         "s|fk|public.courses.courses_exam_id_fkey",
         "n|fk|public.courses.courses_exam_id_fkey",
@@ -407,11 +267,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "goals"
-      ],
+      "statementTarget": ["table", "public", "goals"],
       "writes": [
         "s|fk|public.goals.goals_exam_id_fkey",
         "n|fk|public.goals.goals_exam_id_fkey",
@@ -430,11 +286,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "exam_blueprints"
-      ],
+      "statementTarget": ["table", "public", "exam_blueprints"],
       "writes": [
         "s|fk|public.exam_blueprints.exam_blueprints_exam_id_fkey",
         "n|fk|public.exam_blueprints.exam_blueprints_exam_id_fkey",
@@ -453,11 +305,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "exams"
-      ],
+      "statementTarget": ["table", "public", "exams"],
       "writes": [
         "s|fk|public.exams.exams_merged_into_id_fkey",
         "n|fk|public.exams.exams_merged_into_id_fkey",
@@ -476,11 +324,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "exams"
-      ],
+      "statementTarget": ["table", "public", "exams"],
       "writes": [
         "s|fk|public.exams.exams_owner_id_fkey",
         "n|fk|public.exams.exams_owner_id_fkey",
@@ -499,14 +343,8 @@
     },
     {
       "statementType": "alter_check",
-      "statementTarget": [
-        "table",
-        "public",
-        "courses"
-      ],
-      "writes": [
-        "s|ck|public.courses.courses_exam_page_has_exam"
-      ],
+      "statementTarget": ["table", "public", "courses"],
+      "writes": ["s|ck|public.courses.courses_exam_page_has_exam"],
       "reads": [
         "n|tbl|public.courses",
         "n|sch|public",
@@ -523,12 +361,7 @@
   "deltas": [
     {
       "op": "create",
-      "row": {
-        "schema": "public",
-        "name": "exams",
-        "isRlsEnabled": false,
-        "entityType": "tables"
-      }
+      "row": { "schema": "public", "name": "exams", "isRlsEnabled": false, "entityType": "tables" }
     },
     {
       "op": "create",
@@ -943,14 +776,10 @@
         "table": "courses",
         "name": "courses_exam_id_fkey",
         "nameExplicit": true,
-        "columns": [
-          "exam_id"
-        ],
+        "columns": ["exam_id"],
         "schemaTo": "public",
         "tableTo": "exams",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "CASCADE",
         "onDelete": "RESTRICT",
         "entityType": "fks"
@@ -963,14 +792,10 @@
         "table": "goals",
         "name": "goals_exam_id_fkey",
         "nameExplicit": true,
-        "columns": [
-          "exam_id"
-        ],
+        "columns": ["exam_id"],
         "schemaTo": "public",
         "tableTo": "exams",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "CASCADE",
         "onDelete": "SET NULL",
         "entityType": "fks"
@@ -983,14 +808,10 @@
         "table": "exam_blueprints",
         "name": "exam_blueprints_exam_id_fkey",
         "nameExplicit": true,
-        "columns": [
-          "exam_id"
-        ],
+        "columns": ["exam_id"],
         "schemaTo": "public",
         "tableTo": "exams",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "CASCADE",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -1003,14 +824,10 @@
         "table": "exams",
         "name": "exams_merged_into_id_fkey",
         "nameExplicit": true,
-        "columns": [
-          "merged_into_id"
-        ],
+        "columns": ["merged_into_id"],
         "schemaTo": "public",
         "tableTo": "exams",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "CASCADE",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -1023,14 +840,10 @@
         "table": "exams",
         "name": "exams_owner_id_fkey",
         "nameExplicit": true,
-        "columns": [
-          "owner_id"
-        ],
+        "columns": ["owner_id"],
         "schemaTo": "public",
         "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
+        "columnsTo": ["id"],
         "onUpdate": "CASCADE",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -1042,9 +855,7 @@
         "schema": "public",
         "table": "exams",
         "name": "exams_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -1053,38 +864,23 @@
       "op": "drop",
       "key": "indexes\u0000[\"public\",\"exam_blueprints_language_identity_key_key\"]"
     },
-    {
-      "op": "drop",
-      "key": "indexes\u0000[\"public\",\"exam_blueprints_search_idx\"]"
-    },
-    {
-      "op": "drop",
-      "key": "indexes\u0000[\"public\",\"courses_exam_blueprint_id_language_key\"]"
-    },
-    {
-      "op": "drop",
-      "key": "fks\u0000[\"public\",\"courses\",\"courses_exam_blueprint_id_fkey\"]"
-    },
+    { "op": "drop", "key": "indexes\u0000[\"public\",\"exam_blueprints_search_idx\"]" },
+    { "op": "drop", "key": "indexes\u0000[\"public\",\"courses_exam_blueprint_id_language_key\"]" },
+    { "op": "drop", "key": "fks\u0000[\"public\",\"courses\",\"courses_exam_blueprint_id_fkey\"]" },
     {
       "op": "alter",
       "key": "columns\u0000[\"public\",\"exam_blueprints\",\"identity_key\"]",
-      "set": {
-        "notNull": false
-      }
+      "set": { "notNull": false }
     },
     {
       "op": "alter",
       "key": "columns\u0000[\"public\",\"exam_blueprints\",\"name\"]",
-      "set": {
-        "notNull": false
-      }
+      "set": { "notNull": false }
     },
     {
       "op": "alter",
       "key": "columns\u0000[\"public\",\"exam_blueprints\",\"country\"]",
-      "set": {
-        "notNull": false
-      }
+      "set": { "notNull": false }
     },
     {
       "op": "alter",

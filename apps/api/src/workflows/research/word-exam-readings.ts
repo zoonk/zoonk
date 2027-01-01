@@ -1,13 +1,10 @@
 import { type CallWait } from "@zoonk/ai/provider-options";
 import { type ResearchAnalytics } from "@zoonk/core/library/sources/research-analytics";
 import { type ExamInLanguage } from "@zoonk/core/page-requests/exams-without-page";
-import { ensureExamWords } from "../research/steps/exam-words-steps";
-import { listExamReadingIdsStep } from "./steps/page-request-steps";
+import { ensureExamWords } from "./steps/exam-words-steps";
+import { listExamReadingIdsStep } from "./steps/list-exam-readings-step";
 
-/**
- * A page says what each job, phase or paper of its exam asks, so all of them have words in its
- * language before it's made.
- */
+/** What each job, phase or paper of an exam asks, worded before a page or a question lists them. */
 export async function wordExamReadings({
   analytics,
   wait,

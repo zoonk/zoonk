@@ -34,7 +34,7 @@ import { ExamChoiceStep } from "./steps/exam-choice-step";
 import { PlacementStepScreen } from "./steps/placement-step-screen";
 import { PlanReveal } from "./steps/plan-reveal";
 import { ProfileStepScreen, type ProfileStepState } from "./steps/profile-step";
-import { LevelStep, TextStep } from "./steps/question-steps";
+import { JobStep, LevelStep, TextStep } from "./steps/question-steps";
 import { ReasonStep } from "./steps/reason-step";
 import { SubjectsLevelStep } from "./steps/subjects-level-step";
 import { type WaitStop } from "./steps/wait-run";
@@ -82,7 +82,9 @@ function QuestionStepScreen({
         />
       );
     case "target":
-      return (
+      return view.examJobs.length > 0 ? (
+        <JobStep {...props} initialValue={startTarget(start)} jobs={view.examJobs} key={step} />
+      ) : (
         <TextStep
           {...props}
           initialValue={startTarget(start)}

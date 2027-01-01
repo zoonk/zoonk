@@ -6,10 +6,10 @@ import { scheduleFreshnessChecksStep } from "../freshness/steps/schedule-freshne
 import { prepareExamAhead } from "../goals/exam-graph";
 import { readRequestedExam } from "../research/read-requested-exam";
 import { lookUpSharedExamFacts } from "../research/shared-exam";
+import { wordExamReadings } from "../research/word-exam-readings";
 import { getExamPageToken } from "./exam-page-workflow";
 import { type PageRunContext, writePageDetails } from "./page-details";
 import { findOrCreateExamPageStep, publishPageStep } from "./steps/page-request-steps";
-import { wordExamReadings } from "./word-exam-readings";
 
 export async function makeExamPage({
   context: { workflowRunId },

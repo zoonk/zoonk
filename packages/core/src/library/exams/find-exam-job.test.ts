@@ -6,11 +6,6 @@ import { blueprintStructure, subject } from "./_test-utils/exam-structure";
 import { type ExamReading } from "./exam-reading";
 import { findExamJob } from "./find-exam-job";
 
-beforeEach(() => {
-  vi.mocked(decideExamIdentity).mockReset();
-  vi.mocked(decideExamIdentity).mockResolvedValue(null);
-});
-
 function toExam({ country, examId, name, ownerId }: ExamReading) {
   return { country, id: examId, name, ownerId };
 }
@@ -30,6 +25,11 @@ async function examReadFor(...roles: [string | null, ...(string | null)[]]) {
 }
 
 describe(findExamJob, () => {
+  beforeEach(() => {
+    vi.mocked(decideExamIdentity).mockReset();
+    vi.mocked(decideExamIdentity).mockResolvedValue(null);
+  });
+
   it("finds a job by its name, however it's spaced or joined, and no other job's notice", async () => {
     const { exam, readings } = await examReadFor("Auditor", "Técnico do Seguro Social");
     const languages = ["pt"];
@@ -41,9 +41,7 @@ describe(findExamJob, () => {
     await expect(findExamJob({ exam, languages, role: "Procurador" })).resolves.toBeNull();
 
     // Nobody searches the web again for a job the exam's own list answers.
-    expect(decideExamIdentity).toHaveBeenCalledOnce();
-
-    expect(decideExamIdentity).toHaveBeenCalledWith({
+    expect(decideExamIdentity).toHaveBeenCalledExactlyOnceWith({
       candidates: [
         expect.objectContaining({ role: "Auditor" }),
         expect.objectContaining({ role: "Técnico do Seguro Social" }),

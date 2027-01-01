@@ -2,10 +2,9 @@ import "server-only";
 import { type Goal, type Plan, type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { saveNamedChoices } from "../../exams/choices/save-linked-choices";
 import { refreshTestSummary } from "../../learner/placement/_utils/test-sitting";
-import { examStructureSchema } from "./blueprint-contract";
 import { readTestedLanguage } from "./blueprint-language";
 import { type ExamReading } from "./exam-reading";
-import { type Wording, toLearnerBlueprint } from "./words/learner-exam";
+import { type Wording, readLearnerExamStructure, toLearnerBlueprint } from "./words/learner-exam";
 
 /**
  * Runs with the goal's plan and the notice locked. The learner's picks move to the notice's own
@@ -42,7 +41,7 @@ export async function linkGoalNotice(
   const picked = await saveNamedChoices(tx, {
     goal,
     moving,
-    structure: examStructureSchema.safeParse(read.structure).data,
+    structure: readLearnerExamStructure(read),
   });
 
   if (linked || picked) {

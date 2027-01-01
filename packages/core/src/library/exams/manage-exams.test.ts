@@ -147,6 +147,7 @@ describe(mergeExamForAdmin, () => {
 describe(mergeExamJobForAdmin, () => {
   it("joins a job read under two names, never jobs of two exams", async () => {
     const auditor = await examBlueprintFixture({ role: "Auditor" });
+
     const [analyst, elsewhere] = await Promise.all([
       examBlueprintFixture({ examId: auditor.examId, role: "Analista" }),
       examBlueprintFixture({ role: "Auditor" }),

@@ -25,6 +25,7 @@ export async function findSubjectQuestionsLookup({
     where: { id: examBlueprintId },
     with: WITH_EXAM,
   });
+
   const structure = examStructureSchema.safeParse(blueprint?.structure).data;
 
   if (

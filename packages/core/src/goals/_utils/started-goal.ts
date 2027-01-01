@@ -3,6 +3,7 @@ import { type TransactionClient, matching, sameAs, tables } from "@zoonk/db";
 import { type CardPlace } from "./card-goal";
 import { type ExamPageOrigin } from "./create-goal-records";
 import { getCourseGoalIds } from "./find-course-goal";
+import { findExamGoal } from "./find-exam-goal";
 
 type GoalStart = {
   card?: CardPlace;
@@ -34,7 +35,12 @@ export async function findStartedGoal(
     }
   }
 
-  const courseId = courseStart?.courseId ?? examPage?.courseId;
+  if (examPage) {
+    const goalId = await findExamGoal(tx, { ...examPage, organizationId, userId });
+    return goalId ? { goalId, opens: false } : null;
+  }
+
+  const courseId = courseStart?.courseId;
   const goals = courseId ? await getCourseGoalIds(tx, { organizationId, userId }) : null;
   const goalId = courseId && goals?.get(courseId);
   return goalId ? { goalId, opens: Boolean((card ?? sourcePlanId) && select) } : null;

@@ -20,41 +20,29 @@ function hasWords({ name, part }: { name: string; part: string }): boolean {
   );
 }
 
-function isSameJob(first: string, second: string): boolean {
-  return hasWords({ name: first, part: second }) && hasWords({ name: second, part: first });
-}
-
-/** An option of the notice is a job of its own, or a specialty of the one the notice was read for. */
-function isJobOption({
-  job,
-  option,
-  role,
-}: {
-  job: string;
-  option: string;
-  role: string;
-}): boolean {
-  return (
-    (hasWords({ name: job, part: option }) || hasWords({ name: option, part: job })) &&
-    hasWords({ name: `${role} ${option}`, part: job })
-  );
-}
-
-/** A notice is the learner's when it was read for their job, or has it as an option. */
-export function isReadForJob({
-  job,
-  reading,
-}: {
-  job: string;
-  reading: LearnerExamBlueprint;
-}): boolean {
-  const roles = [reading.role ?? "", reading.officialRole ?? ""];
+/** What the notice was read for, alone and with each of its options, by every name each has. */
+function listJobNames(reading: LearnerExamBlueprint): string[][] {
+  const roles = [reading.role, reading.officialRole].map((role) => (role ? [role] : []));
 
   const options = (readLearnerExamStructure(reading)?.subjects ?? []).flatMap((subject) =>
-    subject.choiceGroup ? [subject.name] : [],
+    subject.choiceGroup ? [[subject.name, ...(subject.shortName ? [subject.shortName] : [])]] : [],
   );
 
-  return roles.some(
-    (role) => isSameJob(job, role) || options.some((option) => isJobOption({ job, option, role })),
+  return roles.flatMap((role) => [role, ...options.map((option) => [...role, ...option])]);
+}
+
+type JobReading = { job: string; reading: LearnerExamBlueprint };
+
+/** Nothing the learner said is another job's: a notice they're on stays theirs. */
+export function fitsExamJob({ job, reading }: JobReading): boolean {
+  return listJobNames(reading).some((names) => hasWords({ name: names.join(" "), part: job }));
+}
+
+/** Nothing they said is another job's, and they said all of one of its names: its job, or an option of it. */
+export function isReadForJob({ job, reading }: JobReading): boolean {
+  return listJobNames(reading).some(
+    (names) =>
+      hasWords({ name: names.join(" "), part: job }) &&
+      names.some((name) => hasWords({ name: job, part: name })),
   );
 }

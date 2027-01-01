@@ -1,16 +1,16 @@
 import { type ExamEdition, type ExamStructure } from "../../library/exams/blueprint-contract";
+import { type ExamEntry } from "../../library/exams/exam-entries";
 import { getGroupLabel } from "../../library/exams/group-label";
+import { type ExamWithEntries } from "../../library/exams/load-exam-entries";
 import { listSubjectParts } from "../../library/exams/subject-membership";
 import { getPartSeats, getStatedSubjectQuestions } from "../../library/exams/subject-questions";
-import {
-  type LearnerExamBlueprint,
-  readLearnerExamContent,
-} from "../../library/exams/words/learner-exam";
+import { readLearnerExamContent } from "../../library/exams/words/learner-exam";
 import { getExamCalendarDay, getPlanExamDays } from "../_utils/plan-exam-days";
 import { subjectLabels } from "../_utils/subject-labels";
 import { sumKnown } from "../_utils/sum-known";
 import { listChoiceGroups } from "../choices/choice-groups";
-import { type ExamPage, type ExamPageSubject } from "./exam-page-contract";
+import { toChosenStructure } from "../choices/exam-choices";
+import { type ExamPage, type ExamPageJob, type ExamPageSubject } from "./exam-page-contract";
 
 type Subject = ExamStructure["subjects"][number];
 
@@ -48,15 +48,20 @@ function toPart({
   name,
   structure,
   subjects,
+  taken,
 }: {
   label: (name: string) => string;
   name: string | null;
   structure: ExamStructure;
   subjects: Subject[];
+  /** The option the whole entry is for, which its subjects needn't say they're for. */
+  taken: string | undefined;
 }): ExamPage["parts"][number] {
   const toSubject = (subject: Subject): ExamPageSubject => ({
     name: nameSubject({ label, subject }),
-    onlyFor: (subject.onlyFor ?? []).map((option) => label(option)),
+    onlyFor: (subject.onlyFor ?? [])
+      .filter((option) => option !== taken)
+      .map((option) => label(option)),
     questions: countQuestions({ structure, subject }),
     topics: listTopics(subject),
   });
@@ -136,8 +141,20 @@ function findNamedDay({
     : { examDate: date, examDateExpected: estimated };
 }
 
-function readReading({ blueprint, now }: { blueprint: LearnerExamBlueprint; now: Date }): ExamPage {
-  const { edition, structure } = readLearnerExamContent(blueprint);
+/** What one of the exam's jobs, phases or papers asks, which can be an option of a notice read for all. */
+function readEntry({
+  entry: { name: entryName, pick, reading },
+  now,
+}: {
+  entry: ExamEntry;
+  now: Date;
+}): ExamPageJob {
+  const { edition, structure: whole } = readLearnerExamContent(reading);
+
+  const structure = pick
+    ? toChosenStructure({ picks: { examChoices: [pick], examSubjects: [] }, structure: whole })
+    : whole;
+
   const own = listOwnSubjects(structure);
   const label = subjectLabels({ areas: [], subjects: structure.subjects });
   const parts = Map.groupBy(own, (subject) => getGroupLabel({ structure, subject }));
@@ -151,18 +168,15 @@ function readReading({ blueprint, now }: { blueprint: LearnerExamBlueprint; now:
 
   const inOrder = [...parts].toSorted(([first], [second]) => rank(first) - rank(second));
 
-  const listed = inOrder.map(([name, subjects]) => toPart({ label, name, structure, subjects }));
-
-  const [only] = listed;
-
   return {
-    board: blueprint.board,
+    board: reading.board,
     ...findNamedDay({ edition, now, structure }),
+    name: entryName,
     noticeUrl: toPublicUrl(edition.noticeUrl),
-    parts:
-      only && listed.length === 1
-        ? [{ ...only, questions: only.questions ?? (edition.questionCount || null) }]
-        : listed,
+    parts: inOrder.map(([name, subjects]) =>
+      toPart({ label, name, structure, subjects, taken: pick?.subjects[0] }),
+    ),
+    questions: edition.questionCount || null,
   };
 }
 
@@ -175,35 +189,47 @@ function joinNames(names: readonly (string | null)[]): string | null {
   return names.filter(Boolean).join(" · ") || null;
 }
 
-/** An exam read for several jobs, phases or papers: what they share, and each one's own parts under its name. */
-export function toExamPage({
-  now,
-  readings,
-}: {
-  now: Date;
-  readings: readonly LearnerExamBlueprint[];
-}): ExamPage {
-  const pages = readings.map((blueprint) => ({
-    page: readReading({ blueprint, now }),
-    role: blueprint.role,
-  }));
-
-  const [only] = pages;
-
-  if (only && pages.length === 1) {
-    return only.page;
-  }
-
-  const examDate = getShared(pages.map(({ page }) => page.examDate));
+/** An exam that is one: its only part says the notice's whole count when it has none of its own. */
+function toWholePage({ job, jobs }: { job: ExamPageJob; jobs: ExamPageJob[] }): ExamPage {
+  const { name: _name, questions, ...page } = job;
+  const [part, ...others] = page.parts;
 
   return {
-    board: getShared(pages.map(({ page }) => page.board)),
+    ...page,
+    jobs,
+    parts:
+      part && others.length === 0
+        ? [{ ...part, questions: part.questions ?? questions }]
+        : page.parts,
+  };
+}
+
+/** What the exam's jobs, phases or papers share, and each one's own, for an exam that has them. */
+export function toExamPage({
+  exam: { entries, name },
+  now,
+}: {
+  exam: Pick<ExamWithEntries, "entries" | "name">;
+  now: Date;
+}): ExamPage {
+  const jobs = entries.map((entry) => readEntry({ entry, now }));
+  const [only, ...others] = jobs;
+
+  if (only && others.length === 0) {
+    return toWholePage({ job: only, jobs: only.name === name ? [] : jobs });
+  }
+
+  const examDate = getShared(jobs.map((job) => job.examDate));
+
+  return {
+    board: getShared(jobs.map((job) => job.board)),
     examDate,
     // One notice still calls the day they share probable, so it can move.
-    examDateExpected: examDate !== null && pages.some(({ page }) => page.examDateExpected),
-    noticeUrl: getShared(pages.map(({ page }) => page.noticeUrl)),
-    parts: pages.flatMap(({ page, role }) =>
-      page.parts.map((part) => ({ ...part, name: joinNames([role, part.name]) })),
+    examDateExpected: examDate !== null && jobs.some((job) => job.examDateExpected),
+    jobs,
+    noticeUrl: getShared(jobs.map((job) => job.noticeUrl)),
+    parts: jobs.flatMap((job) =>
+      job.parts.map((part) => ({ ...part, name: joinNames([job.name, part.name]) })),
     ),
   };
 }

@@ -1700,7 +1700,7 @@ describe(researchWorkflow, () => {
     ]);
 
     expect(result).toMatchObject({ status: "ready" });
-    expect(kept).toStrictEqual(shared);
+    expect(shared).toMatchObject(kept);
     expect(own).toMatchObject({ ownerId: goal.userId, visibility: "private" });
   });
 

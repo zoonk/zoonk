@@ -10,7 +10,6 @@ import { fromIsoDate, toIsoDate } from "../../plans/path/plan-date";
 import { getTargetDateBounds } from "../../plans/target-date-bounds";
 import { type CoursePathStartInput } from "../course-start-contract";
 import { type GoalView } from "../goal-contract";
-import { type CourseExam, findOnlyReading } from "./course-exam";
 
 function findDefaultExamDay(blueprint: LearnerExamBlueprint): string | null {
   const { today } = getExamCalendarDay({ edition: blueprint.edition, now: new Date() });
@@ -20,18 +19,18 @@ function findDefaultExamDay(blueprint: LearnerExamBlueprint): string | null {
 
 /** The exam's next official day, until the learner gives their own. */
 export async function setDefaultExamDate({
-  exam,
   goal,
   input,
+  reading,
   userId,
 }: {
-  exam: CourseExam;
   goal: GoalView;
   input: CoursePathStartInput;
+  /** Null while the learner hasn't said which of the exam's jobs, phases or papers is theirs. */
+  reading: LearnerExamBlueprint | null;
   userId: string;
 }): Promise<GoalView> {
-  const reading = input.targetDate === undefined ? findOnlyReading(exam) : null;
-  const day = reading && findDefaultExamDay(reading);
+  const day = input.targetDate === undefined && reading ? findDefaultExamDay(reading) : null;
 
   const timeZone = getAnswerTimeZone({ goal: null, timeZone: input.timeZone });
   const today = toIsoDate(getDateInTimeZone({ date: new Date(), timeZone }));

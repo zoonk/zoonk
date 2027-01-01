@@ -206,10 +206,12 @@ export const examGraph = collectionHandler({
     }
 
     const { language } = row;
+
     const blueprint = await toLearnerBlueprint(
       { blueprint: toExamReading(row.examBlueprint), language },
       db,
     );
+
     const isShared = blueprint.ownerId === null && blueprint.visibility === "public";
 
     const problem = isShared

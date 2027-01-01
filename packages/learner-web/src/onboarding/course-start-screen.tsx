@@ -36,7 +36,7 @@ import {
   useCourseStart,
 } from "../components/course-start/use-course-start";
 import { hasAccount } from "../lib/auth/has-account";
-import { CHAPTER_PARAM, LOCALE_FIELD } from "../lib/goals/goal-start-hrefs";
+import { CHAPTER_PARAM, JOB_PARAM, LOCALE_FIELD } from "../lib/goals/goal-start-hrefs";
 import { readHeldGoals } from "../lib/goals/held-goals";
 import { useLearnerSummary } from "../lib/learner/use-learner-summary";
 import { startCourseFormAction } from "./course-start-actions";
@@ -48,6 +48,8 @@ type StartTarget = {
     id: string;
     instrument: PlayedInstrument;
     isLanguage: boolean;
+    /** One of the exam's jobs, phases or papers, which its title already says. */
+    job: string | null;
     quickTestMinutes: number;
     title: string;
   };
@@ -138,6 +140,7 @@ function CourseStartForm({
     chapterId: chapter?.id,
     courseId: course.id,
     initialFailure,
+    job: course.job,
   });
 
   const startHere = () => (level ? startWithLevel(toLevelAnswer(level).level) : start());
@@ -207,6 +210,7 @@ function CourseStartForm({
         <input name="courseId" type="hidden" value={course.id} />
         <input name={LOCALE_FIELD} type="hidden" value={locale} />
         {chapter && <input name={CHAPTER_PARAM} type="hidden" value={chapter.id} />}
+        {course.job && <input name={JOB_PARAM} type="hidden" value={course.job} />}
 
         {!blocked && children}
 

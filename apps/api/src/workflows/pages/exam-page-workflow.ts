@@ -1,9 +1,9 @@
 import { type ExamInLanguage } from "@zoonk/core/page-requests/exams-without-page";
 import { getWorkflowMetadata } from "workflow";
 import { scheduleFreshnessChecksStep } from "../freshness/steps/schedule-freshness-checks-step";
+import { wordExamReadings } from "../research/word-exam-readings";
 import { writePageDetails } from "./page-details";
 import { findOrCreateExamPageStep, publishPageStep } from "./steps/page-request-steps";
-import { wordExamReadings } from "./word-exam-readings";
 
 /** One run at a time makes an exam's page in a language, whoever it's for. */
 export function getExamPageToken({ examId, language }: ExamInLanguage): string {

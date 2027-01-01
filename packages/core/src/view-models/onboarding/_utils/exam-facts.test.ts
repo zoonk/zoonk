@@ -137,10 +137,9 @@ describe(listExamLookups, () => {
     ]);
   });
 
-  it.each([
-    { countryDependent: true, examName: "Private pilot licence" },
-    { countryDependent: false, examName: "Banco Central", examTarget: "position" as const },
-  ])("waits to know whose or which job's $examName it is", (goal) => {
+  it("waits to know whose exam it is", () => {
+    const licence = { countryDependent: true, examName: "Private pilot licence" };
+
     expect(
       listExamLookups({
         language: "en",
@@ -149,21 +148,31 @@ describe(listExamLookups, () => {
           goals: [
             {
               kind: "exam",
-              subject: goal.examName,
+              subject: licence.examName,
               subjectIsDiscipline: false,
-              title: goal.examName,
-              ...goal,
+              title: licence.examName,
+              ...licence,
             },
           ],
           route: "goals",
         },
-        words: `pass the ${goal.examName}`,
+        words: `pass the ${licence.examName}`,
       }),
     ).toStrictEqual([null]);
 
-    expect(
-      lookupFor({ ...goal, contentCountry: "CA", targetPosition: "Officer" }).exam,
-    ).toMatchObject({ country: "CA", role: "Officer" });
+    expect(lookupFor({ ...licence, contentCountry: "CA" }).exam.country).toBe("CA");
+  });
+
+  it("finds a selection before its job is known, and no day, which each job has its own", () => {
+    const bank = { examName: "Banco Central", examTarget: "position" as const };
+
+    expect(lookupFor(bank)).toMatchObject({ asksJob: true, lookUpDate: false });
+
+    expect(lookupFor({ ...bank, targetPosition: "Officer" })).toMatchObject({
+      asksJob: false,
+      exam: { role: "Officer" },
+      lookUpDate: true,
+    });
   });
 
   it("has nothing to look up for goals that name no exam", () => {
@@ -305,12 +314,13 @@ describe(searchStoredExam, () => {
     const { blueprint, examName } = await storedExam({ days: ["2026-11-14"], year: 2026 });
 
     const [elsewhere, theirs] = await Promise.all([
-      findStoredExam(lookupFor({ examName, ...placed("PT") })),
-      findStoredExam(lookupFor({ examName, ...placed("BR") })),
+      searchStoredExam(lookupFor({ examName, ...placed("PT") })),
+      searchStoredExam(lookupFor({ examName, ...placed("BR") })),
     ]);
 
-    expect(elsewhere).toBeNull();
-    expect(theirs?.blueprintId).toBe(blueprint.id);
+    expect(elsewhere.id).toBeNull();
+    expect(elsewhere.candidates.map(({ id }) => id)).not.toContain(blueprint.examId);
+    expect(theirs.id).toBe(blueprint.examId);
   });
 
   it("finds a language certificate's notice in the language it tests", async () => {

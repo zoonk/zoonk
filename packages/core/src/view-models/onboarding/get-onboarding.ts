@@ -295,6 +295,7 @@ export async function readPathOnboarding({
       decidesWhatFollows: getStepsThatDecideWhatFollows({ details, kind: goal.kind }),
       examChoices: notice.choices,
       examDays: bookedExam ? null : notice.examDays,
+      examJobs: notice.jobs,
       examSubjects: notice.subjects,
       firstLesson,
       generationId: goal.generationRunId,

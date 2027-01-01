@@ -357,13 +357,7 @@ export async function readPlacementPlanRunId(goalId: string): Promise<string | n
   return plan?.runId ?? null;
 }
 
-export async function isPlacementPrepared(goalId: string): Promise<boolean> {
-  const plan = await db.query.plans.findFirst({
-    columns: { placementPreparedAt: true },
-    where: { goalId },
-  });
-
-  return Boolean(plan?.placementPreparedAt);
-}
-
-export { recordPlacementPrepared } from "../learner/placement/_utils/record-placement-prepared";
+export {
+  isPlacementPrepared,
+  recordPlacementPrepared,
+} from "../learner/placement/_utils/record-placement-prepared";

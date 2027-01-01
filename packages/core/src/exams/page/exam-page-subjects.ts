@@ -8,7 +8,7 @@ export async function listExamPageSubjects(
   courseId: string,
 ): Promise<{ part: string | null; subject: ExamPageSubject }[]> {
   const exam = await loadCourseExam(courseId);
-  const parts = exam ? toExamPage({ now: new Date(), readings: exam.readings }).parts : [];
+  const parts = exam ? toExamPage({ exam, now: new Date() }).parts : [];
 
   return parts.flatMap((part) =>
     [...part.subjects, ...part.choices.flatMap((choice) => choice.options)].map((subject) => ({

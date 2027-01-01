@@ -13,6 +13,7 @@ import {
   getReaderScriptView,
 } from "../../../language/reading-script/_utils/reader-script";
 import { WITH_EXAM, toExamReading } from "../../../library/exams/exam-reading";
+import { loadGoalEntryName } from "../../../library/exams/goal-entry-name";
 import { toLearnerBlueprint } from "../../../library/exams/words/learner-exam";
 import { toIsoDate } from "../../../plans/path/plan-date";
 import { isPlanRevealOwed } from "../../../view-models/onboarding/onboarding-steps";
@@ -43,10 +44,9 @@ export async function toSummaryGoals({
   countries,
   now,
   nextFacts,
-  courseStarts,
   scripts,
+  startIds,
 }: {
-  courseStarts: Map<string, string>;
   activeGoalId: string | null;
   /** By goal. */
   companies: ReadonlyMap<string, LearnerSummaryCompany>;
@@ -54,6 +54,8 @@ export async function toSummaryGoals({
   now: Date;
   nextFacts: readonly PlanNextFacts[];
   scripts: ReadingScripts;
+  /** The courses whose start opens each goal. */
+  startIds: ReadonlyMap<string, string[]>;
 }): Promise<LearnerSummaryGoal[]> {
   const blueprintIds = [
     ...new Set(
@@ -76,7 +78,6 @@ export async function toSummaryGoals({
   const byId = new Map(blueprints.map((blueprint) => [blueprint.id, blueprint]));
 
   const nextByGoal = new Map(nextFacts.map((facts) => [facts.goalId, facts]));
-  const startsByGoal = Map.groupBy(courseStarts, ([, goalId]) => goalId);
 
   return Promise.all(
     countries
@@ -91,7 +92,10 @@ export async function toSummaryGoals({
           ? await toLearnerBlueprint({ blueprint: toExamReading(row), language: goal.language })
           : null;
 
-        const dateKind = await loadGoalDateKind(goal, blueprint);
+        const [dateKind, examJob] = await Promise.all([
+          loadGoalDateKind(goal, blueprint),
+          blueprint && loadGoalEntryName({ goalId: goal.id, reading: blueprint }),
+        ]);
 
         const targetDate = goal.targetDate ? toIsoDate(goal.targetDate) : null;
         const language = goal.kind === "language" ? goal.targetLanguage : null;
@@ -107,6 +111,7 @@ export async function toSummaryGoals({
           courseLevel: next?.nextLevel ?? null,
           daysLeft: getDaysLeft({ goal, now, targetDate }),
           displayName: goal.displayName,
+          examJob,
           id: goal.id,
           isActive: goal.id === activeGoalId,
           isSettingUp: isPlanRevealOwed(goal),
@@ -115,7 +120,7 @@ export async function toSummaryGoals({
           languageFlag: getGoalLanguageFlag(goal),
           rebuild,
           regionChoices: getGoalRegionChoices(goal),
-          startCourseIds: (startsByGoal.get(goal.id) ?? []).map(([id]) => id),
+          startCourseIds: startIds.get(goal.id) ?? [],
           status: goal.status,
           targetDate,
           targetDateEstimated: dateKind.estimated,

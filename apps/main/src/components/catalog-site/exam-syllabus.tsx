@@ -1,8 +1,13 @@
-import { type ExamPage, type ExamPageSubject } from "@zoonk/core/exams/page/exam-page-contract";
+import {
+  type ExamPage,
+  type ExamPageJob,
+  type ExamPageSubject,
+} from "@zoonk/core/exams/page/exam-page-contract";
 import { Field, Headline } from "@zoonk/ui/components/poster-field";
 import { ChevronDownIcon, ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { COURSE_OUTLINE_ID } from "./course-outline";
+import { ExamFacts } from "./exam-facts";
 import { OutlineMore } from "./outline-more";
 
 type Part = ExamPage["parts"][number];
@@ -157,6 +162,52 @@ async function SyllabusPart({ part }: { part: Part }) {
   );
 }
 
+async function OfficialGuide({ url }: { url: string }) {
+  const t = await getExtracted("marketing");
+
+  return (
+    <a className="st-more st-whole-more" href={url} rel="nofollow noopener" target="_blank">
+      {t({
+        description:
+          "Link to the official document that announces an exam and says what's on it (in Brazil, the “edital”). Use the word candidates use for it.",
+        message: "Official guide",
+      })}
+      <ChevronRightIcon aria-hidden="true" />
+    </a>
+  );
+}
+
+function SyllabusParts({ parts }: { parts: Part[] }) {
+  return parts.map((part) => (
+    <SyllabusPart key={part.name ?? part.subjects[0]?.name ?? part.choices[0]?.name} part={part} />
+  ));
+}
+
+/** One of the exam's jobs, phases or papers, which opens to what it asks and what only its notice says. */
+function SyllabusJob({ exam, job }: { exam: ExamPage; job: ExamPageJob }) {
+  return (
+    <details className="st-job" open={exam.jobs.length === 1}>
+      <summary>
+        <h3>{job.name}</h3>
+        <QuestionCount count={job.questions} />
+        <ChevronDownIcon aria-hidden="true" />
+      </summary>
+
+      <div>
+        <ExamFacts
+          exam={{
+            ...job,
+            board: exam.board ? null : job.board,
+            examDate: exam.examDate ? null : job.examDate,
+          }}
+        />
+        <SyllabusParts parts={job.parts} />
+        {!exam.noticeUrl && job.noticeUrl && <OfficialGuide url={job.noticeUrl} />}
+      </div>
+    </details>
+  );
+}
+
 /** What's on the test, as its official notice splits it, every topic in the page's HTML for search. */
 export async function ExamSyllabus({
   description,
@@ -178,32 +229,17 @@ export async function ExamSyllabus({
           <Headline id="outline-title" size="small">
             {t("What’s on the exam")}
           </Headline>
-          {exam.noticeUrl && (
-            <a
-              className="st-more st-whole-more"
-              href={exam.noticeUrl}
-              rel="nofollow noopener"
-              target="_blank"
-            >
-              {t({
-                description:
-                  "Link to the official document that announces an exam and says what's on it (in Brazil, the “edital”). Use the word candidates use for it.",
-                message: "Official guide",
-              })}
-              <ChevronRightIcon aria-hidden="true" />
-            </a>
-          )}
+          {exam.noticeUrl && <OfficialGuide url={exam.noticeUrl} />}
         </div>
 
         <div>
           {description && <p className="st-lead st-whole-lead">{description}</p>}
           <div className="st-outline">
-            {exam.parts.map((part) => (
-              <SyllabusPart
-                key={part.name ?? part.subjects[0]?.name ?? part.choices[0]?.name}
-                part={part}
-              />
-            ))}
+            {exam.jobs.length > 0 ? (
+              exam.jobs.map((job) => <SyllabusJob exam={exam} job={job} key={job.name} />)
+            ) : (
+              <SyllabusParts parts={exam.parts} />
+            )}
           </div>
         </div>
       </div>

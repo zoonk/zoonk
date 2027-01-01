@@ -46,7 +46,10 @@ export type LearnerSummaryGoal = GoalCountryFields &
     displayName: string;
     /** Set only while the goal follows its course, so that course's page offers to continue it. */
     courseId: string | null;
+    /** Courses whose start opens the goal. Every goal on an exam has that exam's page here. */
     startCourseIds?: string[];
+    /** Which of its exam page's `jobs` the goal is for, by name; null for any other goal. */
+    examJob: string | null;
     /** The chapter of the goal's next lesson in that course, so its page marks it; null until it's written. */
     courseChapterId: string | null;
     /** The level of the goal's next lesson in that course, so its page opens there; null with no course. */

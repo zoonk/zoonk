@@ -85,6 +85,12 @@ const understoodGoalSchema = z
         description:
           "The exam's dates for the named year (or the next ones): from its stored notice, or estimated from its usual timing",
       }),
+    examId: uuidSchema()
+      .optional()
+      .meta({
+        description:
+          "Exam goals only: the stored exam the words name, whichever of its jobs, phases or papers they want. The goal takes it from the stored card, never from a request. Absent when none matched",
+      }),
     instrumentChoices: z
       .array(instrumentChoiceSchema)
       .default([])

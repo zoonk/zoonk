@@ -46,8 +46,11 @@ export function toReadingIdentity(reading: ExamReading): ExamIdentity {
   return { board, country, examId, language, name, ownerId, role };
 }
 
-export async function findSharedReading(examBlueprintId: string): Promise<ExamReading | null> {
-  const row = await db.query.examBlueprints.findFirst({
+export async function findSharedReading(
+  examBlueprintId: string,
+  client: TransactionClient = db,
+): Promise<ExamReading | null> {
+  const row = await client.query.examBlueprints.findFirst({
     where: { id: examBlueprintId, visibility: "public" },
     with: WITH_EXAM,
   });

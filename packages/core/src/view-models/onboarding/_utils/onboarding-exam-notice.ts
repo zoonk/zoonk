@@ -7,7 +7,7 @@ import {
   findUnpickedChoices,
   listExamChoiceViews,
 } from "../../../exams/choices/exam-choice-views";
-import { toChosenStructure } from "../../../exams/choices/exam-choices";
+import { NO_EXAM_PICKS, toChosenStructure } from "../../../exams/choices/exam-choices";
 import { loadExamPicks } from "../../../exams/choices/load-exam-choices";
 import { findNamedChoices } from "../../../exams/choices/named-exam-choices";
 import { isWrittenSubject } from "../../../exams/mocks/written-subject";
@@ -19,6 +19,12 @@ import {
 import { toIsoDate } from "../../../plans/path/plan-date";
 import { type NoSitting } from "../../../plans/plan-view-contract";
 import { type OnboardingView } from "../onboarding-contract";
+import {
+  type EntryGoal,
+  listExamJobs,
+  loadEntryQuestion,
+  toEntryChoiceView,
+} from "./exam-entry-question";
 
 /** Before a POST saves it, an option the learner's stated position or answers name already counts as picked, so only a choice nothing names is asked. */
 export async function findExamNotice({
@@ -28,7 +34,7 @@ export async function findExamNotice({
   today,
 }: {
   details: Record<string, unknown>;
-  goal: Pick<Goal, "details" | "examBlueprintId" | "id" | "language">;
+  goal: EntryGoal & Pick<Goal, "id">;
   goalDate: string | null;
   today: string;
 }): Promise<
@@ -39,25 +45,37 @@ export async function findExamNotice({
     /** The exam's organizer was looked up and states no days, so only the learner knows theirs. */
     daysUnknown: boolean;
     fromMaterial: boolean;
+    jobs: OnboardingView["examJobs"];
     noSitting: NoSitting | null;
     subjects: OnboardingView["examSubjects"];
   }
 > {
   if (!goal.examBlueprintId) {
+    const [jobs, asked] = await Promise.all([
+      listExamJobs(goal),
+      loadEntryQuestion({ goal, picks: NO_EXAM_PICKS }),
+    ]);
+
+    const choices = asked ? [toEntryChoiceView(asked)] : [];
+
     return {
-      choices: [],
+      choices,
       daysUnknown: false,
       examDate: null,
       examDays: null,
       fromMaterial: false,
-      hasUnpickedChoice: false,
-      hasUnpickedRequiredChoice: false,
+      ...findUnpickedChoices(choices),
+      jobs,
       noSitting: null,
       subjects: [],
     };
   }
 
-  const [blueprint, saved] = await Promise.all([readGoalBlueprint(goal), loadExamPicks(goal.id)]);
+  const [blueprint, jobs, saved] = await Promise.all([
+    readGoalBlueprint(goal),
+    listExamJobs(goal),
+    loadExamPicks(goal.id),
+  ]);
 
   const stored = readLearnerExamStructure(blueprint);
 
@@ -78,18 +96,26 @@ export async function findExamNotice({
     ? structure.subjects.filter((subject) => !isWrittenSubject({ structure, subject }))
     : [];
 
+  const asked = await loadEntryQuestion({ goal, picks });
   const views = stored ? listExamChoiceViews({ picks, structure: stored }) : [];
+
+  // An option that is the whole entry was picked with it.
+  const choices = asked
+    ? [toEntryChoiceView(asked), ...views.filter(({ group }) => group !== asked.taken?.pick?.group)]
+    : views;
+
   const isShared = Boolean(blueprint) && !blueprint?.ownerId;
   const examDays = isShared && blueprint ? getNextSittingDays({ blueprint, today }) : null;
   const edition = blueprint ? readLearnerExamContent(blueprint).edition : null;
 
   return {
-    choices: views,
+    choices,
     daysUnknown: isShared && examDays === null && Boolean(edition?.expectedFrom?.checkedAt),
     examDate: blueprint?.examDate ? toIsoDate(blueprint.examDate) : null,
     examDays,
     fromMaterial: Boolean(blueprint?.ownerId),
-    ...findUnpickedChoices(views),
+    ...findUnpickedChoices(choices),
+    jobs,
     noSitting: getNoSitting({ blueprint, details, goalDate, today }),
     subjects: subjects.map((subject) => ({
       name: subject.name,

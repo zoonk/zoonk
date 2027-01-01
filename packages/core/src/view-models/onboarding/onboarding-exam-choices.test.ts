@@ -273,8 +273,6 @@ describe("onboarding an exam with a choice", () => {
   });
 
   it.each<(string | null)[][]>([
-    [["Ainda não sei, mas não quero Auditoria"]],
-    [["Auditoria", "Ainda não sei, mas não quero Auditoria"]],
     [["Auditoria", "Auditor Federal de Finanças e Controle, Desenvolvimento de Sistemas"]],
     [["Auditoria", null]],
   ])("asks which specialty when the last job they gave names none (%j)", async (jobs) => {
@@ -294,6 +292,23 @@ describe("onboarding an exam with a choice", () => {
 
     await expect(loadOnboarding(goal.id)).resolves.toMatchObject({
       steps: expect.arrayContaining(["examChoice"]),
+    });
+  });
+
+  it("looks for the notice again, with nothing picked, when what they said isn't a job of it", async () => {
+    const { goal, plan } = await specialtyGoal("passar no concurso da CGU", {
+      examTarget: "position",
+    });
+
+    await answerPathOnboardingQuestion({
+      goalId: goal.id,
+      input: { question: "target", target: "Ainda não sei, mas não quero Auditoria" },
+    });
+
+    await expect(loadChoices(plan.id)).resolves.toStrictEqual([]);
+
+    await expect(db.query.goals.findFirst({ where: { id: goal.id } })).resolves.toMatchObject({
+      examBlueprintId: null,
     });
   });
 

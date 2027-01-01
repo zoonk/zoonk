@@ -24,23 +24,17 @@ async function findJob(examBlueprintId: string) {
   return isUuid(examBlueprintId) ? findSharedReading(examBlueprintId) : null;
 }
 
+type Merge = { approval?: PasskeyAssertion; fromId: string; intoId: string };
+
 /** One exam stored under two names: everything of `fromId` goes to `intoId`. */
-export async function mergeExamForAdmin({
-  approval,
-  fromId,
-  intoId,
-}: {
-  approval?: PasskeyAssertion;
-  fromId: string;
-  intoId: string;
-}): Promise<ExamWriteResult> {
-  const gate = await approveStaffWrite({ approval, write: { fromId, intoId, kind: "mergeExam" } });
+export async function mergeExamForAdmin({ approval, ...ids }: Merge): Promise<ExamWriteResult> {
+  const gate = await approveStaffWrite({ approval, write: { ...ids, kind: "mergeExam" } });
 
   if (gate.status !== "ready") {
     return gate;
   }
 
-  const [from, into] = await Promise.all([findSharedExam(fromId), findSharedExam(intoId)]);
+  const [from, into] = await Promise.all([findSharedExam(ids.fromId), findSharedExam(ids.intoId)]);
 
   if (!from || !into) {
     return { status: "notFound" };
@@ -56,25 +50,14 @@ export async function mergeExamForAdmin({
 }
 
 /** One job, phase or paper read twice: the learners of `fromId` study `intoId` from now on. */
-export async function mergeExamJobForAdmin({
-  approval,
-  fromId,
-  intoId,
-}: {
-  approval?: PasskeyAssertion;
-  fromId: string;
-  intoId: string;
-}): Promise<ExamWriteResult> {
-  const gate = await approveStaffWrite({
-    approval,
-    write: { fromId, intoId, kind: "mergeExamJob" },
-  });
+export async function mergeExamJobForAdmin({ approval, ...ids }: Merge): Promise<ExamWriteResult> {
+  const gate = await approveStaffWrite({ approval, write: { ...ids, kind: "mergeExamJob" } });
 
   if (gate.status !== "ready") {
     return gate;
   }
 
-  const [from, into] = await Promise.all([findJob(fromId), findJob(intoId)]);
+  const [from, into] = await Promise.all([findJob(ids.fromId), findJob(ids.intoId)]);
 
   if (!from || !into) {
     return { status: "notFound" };

@@ -30,7 +30,7 @@ async function readExamPage(courseId: string, examId: string): Promise<ExamPage 
 
   cacheTag(...exam.readings.map(({ id }) => getExamBlueprintCacheTag(id)));
 
-  return toExamPage({ now: new Date(), readings: exam.readings });
+  return toExamPage({ exam, now: new Date() });
 }
 
 export async function getExamPage({ examId, id }: PageCourse): Promise<ExamPage | null> {

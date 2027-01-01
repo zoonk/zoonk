@@ -7,10 +7,11 @@ import { listPublishedCourseEditions } from "@zoonk/core/courses/list-published-
 import { isListingCourse } from "@zoonk/core/courses/listed-course";
 import { type AllowanceLimit } from "@zoonk/core/entitlements/contract";
 import { findGoalStartLimit } from "@zoonk/core/entitlements/find-goal-start-limit";
+import { formatExamName } from "@zoonk/core/exams/exam-name";
 import { getCourseQuickTestMinutes } from "@zoonk/core/goals/course-quick-test";
 import { findInstrumentChoice } from "@zoonk/core/goals/match-instrument";
 import { resolveCourseStartLanguage } from "@zoonk/core/goals/resolve-course-start-language";
-import { findCoursePathStart } from "@zoonk/core/goals/start-course-goal";
+import { findCoursePathStart, findStartJob } from "@zoonk/core/goals/start-course-goal";
 import {
   getLibraryCourseSummary,
   listLibraryCourseChapters,
@@ -42,6 +43,7 @@ import { getGoalLimit } from "../lib/goals/goal-limit-reason";
 import {
   CHAPTER_PARAM,
   COURSE_START_ERROR_PARAM,
+  JOB_PARAM,
   getCourseStartHref,
 } from "../lib/goals/goal-start-hrefs";
 import { CourseStartScreen } from "./course-start-screen";
@@ -126,7 +128,7 @@ async function loadStartChapter({ chapterId, courseId }: { chapterId: string; co
 }
 
 /** Kept for the browser so the page opens from its prefetch; starting checks both learner facts again. */
-async function loadCourseStart(courseId: string, language: string) {
+async function loadCourseStart(courseId: string, language: string, asked: string | null) {
   "use cache: private";
 
   const session = await getLearnerSession();
@@ -139,6 +141,8 @@ async function loadCourseStart(courseId: string, language: string) {
     );
   }
 
+  const job = await findStartJob({ courseId, job: asked });
+
   const [course, editions, existing, limit] = await Promise.all([
     loadStartableCourse(courseId).then(
       (found) =>
@@ -149,7 +153,7 @@ async function loadCourseStart(courseId: string, language: string) {
         },
     ),
     listPublishedCourseEditions({ courseId }),
-    findCoursePathStart(courseId),
+    findCoursePathStart(courseId, job),
     findGoalStartLimit(),
   ]);
 
@@ -157,7 +161,7 @@ async function loadCourseStart(courseId: string, language: string) {
     ? resolveCourseStartLanguage({ course: { ...course, editions }, language })
     : null;
 
-  return { course, existing, hasSession: Boolean(session), limit, start };
+  return { course, existing, hasSession: Boolean(session), job, limit, start };
 }
 
 type CourseStartViewProps = {
@@ -180,10 +184,9 @@ function CourseStartView({ hasSession, screen }: CourseStartViewProps) {
 async function FreshCourseStart({ locale, ...view }: CourseStartViewProps & { locale: string }) {
   await connection();
 
-  const [existing, limit] = await Promise.all([
-    findCoursePathStart(view.screen.course.id),
-    findGoalStartLimit(),
-  ]);
+  const { id, job } = view.screen.course;
+
+  const [existing, limit] = await Promise.all([findCoursePathStart(id, job), findGoalStartLimit()]);
 
   if (existing) {
     redirect({
@@ -201,7 +204,13 @@ async function CourseStartContent({ params, searchParams }: Props) {
   const t = await getExtracted();
   const [{ courseId, lang }, query] = await Promise.all([params, searchParams]);
 
-  const { course, existing, hasSession, limit, start } = await loadCourseStart(courseId, lang);
+  const asked = readParam(query[JOB_PARAM]);
+
+  const { course, existing, hasSession, job, limit, start } = await loadCourseStart(
+    courseId,
+    lang,
+    asked,
+  );
 
   if (!course || !start) {
     return <OnboardingNotFound />;
@@ -215,7 +224,10 @@ async function CourseStartContent({ params, searchParams }: Props) {
   }
 
   if (course.listedAsId) {
-    redirect({ href: getCourseStartHref({ courseId: course.listedAsId }), locale: lang });
+    redirect({
+      href: getCourseStartHref({ courseId: course.listedAsId, job: asked }),
+      locale: lang,
+    });
   }
 
   if (start.kind === "edition") {
@@ -230,8 +242,9 @@ async function CourseStartContent({ params, searchParams }: Props) {
       id: course.id,
       instrument: course.instrument,
       isLanguage: course.format === "language",
+      job,
       quickTestMinutes: course.quickTestMinutes,
-      title: course.title,
+      title: formatExamName({ name: course.title, role: job }),
     },
     initialFailure: toLimitFailure(limit) ?? toFailure(readParam(query[COURSE_START_ERROR_PARAM])),
     languageNote:

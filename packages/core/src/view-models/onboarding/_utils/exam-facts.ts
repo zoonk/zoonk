@@ -31,9 +31,14 @@ type NamedExam = {
 };
 
 export type ExamLookup = {
+  /** The exam fills several jobs and the learner named none, so onboarding asks which one. */
+  asksJob: boolean;
   exam: NamedExam;
   language: string;
-  /** False when the learner gave their own day or books the test: then only the stored notice is read. */
+  /**
+   * False when the learner gave their own day or books the test, and while their job is unsaid: each
+   * has its own day. Then only a stored notice is read.
+   */
   lookUpDate: boolean;
   /** In order: research may store a certificate's notice in the language it tests. */
   noticeLanguages: string[];
@@ -57,8 +62,11 @@ export type StoredExamSearch = {
 };
 
 export type FoundExam = {
+  /** The stored exam the words name, whichever of its jobs, phases or papers they want. */
+  examId: string | null;
   lookup: ExamLookup;
   searched: OnboardingExamDate[];
+  /** Its notice for the one they named; null while nobody read one, or they didn't say. */
   stored: StoredExam | null;
 };
 
@@ -69,15 +77,9 @@ export function isNamedExam(goal: UnderstoodGoal): goal is UnderstoodGoal & { ex
   return goal.kind === "exam" && Boolean(goal.examName);
 }
 
-/**
- * Each country runs its own exam by that name, and each job of a selection has its own, so none is
- * matched until the learner says whose and for which job.
- */
+/** Each country runs its own exam by that name, so none is matched until the learner says whose. */
 function isUnplacedExam(goal: UnderstoodGoal): boolean {
-  return (
-    (goal.countryDependent && !goal.contentCountry) ||
-    (goal.examTarget === "position" && !goal.targetPosition)
-  );
+  return goal.countryDependent && !goal.contentCountry;
 }
 
 function toExamLookup({
@@ -92,8 +94,10 @@ function toExamLookup({
   words: string;
 }): ExamLookup {
   const tested = goal.targetLanguage;
+  const asksJob = goal.examTarget === "position" && !goal.targetPosition;
 
   return {
+    asksJob,
     exam: {
       country: goal.contentCountry ?? null,
       examMonth: goal.examMonth,
@@ -104,7 +108,7 @@ function toExamLookup({
       words,
     },
     language,
-    lookUpDate: !goal.targetDate && goal.examDay !== "booked",
+    lookUpDate: !goal.targetDate && goal.examDay !== "booked" && !asksJob,
     noticeLanguages: tested && tested !== language ? [language, tested] : [language],
     today,
   };
@@ -234,7 +238,7 @@ export async function searchExamDates({
   return days.map((day) => ({ ...day, estimated: false, registrationClosed: false, source }));
 }
 
-export function toExamFacts({ lookup, searched, stored }: FoundExam): ExamFacts {
+export function toExamFacts({ lookup, searched, stored }: Omit<FoundExam, "examId">): ExamFacts {
   const blueprintId = stored?.blueprintId ?? null;
   const pastYear = stored?.pastYear ?? false;
   const [first] = searched;

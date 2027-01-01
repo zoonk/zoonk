@@ -4,6 +4,7 @@ import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { getRequestInstant } from "@zoonk/core/learner/facts/request-instant";
 import { type Filter, asc, count, db, matching, tables } from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
+import { EXAM_JOB_COLUMNS } from "./_utils/named-exam";
 import { getNextDate } from "./_utils/next-date";
 
 async function countGoals(examIds: string[]) {
@@ -40,17 +41,7 @@ async function cachedListExams(limit: number, offset: number, search?: string) {
       where,
       with: {
         pages: { columns: { isPublished: true, language: true, slug: true } },
-        readings: {
-          columns: {
-            board: true,
-            examDate: true,
-            id: true,
-            language: true,
-            nextCheckAt: true,
-            role: true,
-          },
-          orderBy: (row) => [asc(row.role), asc(row.id)],
-        },
+        readings: { columns: EXAM_JOB_COLUMNS, orderBy: (row) => [asc(row.role), asc(row.id)] },
       },
     }),
     db.$count(tables.exams, matching.exams(where)),

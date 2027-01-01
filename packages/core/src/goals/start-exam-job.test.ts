@@ -1,0 +1,189 @@
+import { db, eq, foundRow, tables } from "@zoonk/db";
+import { courseFixture } from "@zoonk/testing/fixtures/courses";
+import { plannedSkills } from "@zoonk/testing/fixtures/goals";
+import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
+import { describe, expect, it } from "vitest";
+import { signInLearner } from "../_test-utils/sign-in-learner";
+import { blueprintStructure, subject } from "../library/exams/_test-utils/exam-structure";
+import { type ExamStructure } from "../library/exams/blueprint-contract";
+import { loadResearchGoal } from "../library/sources/plan-research";
+import { answerPathOnboardingQuestion } from "../view-models/onboarding/answer-onboarding-question";
+import { getPathOnboarding } from "../view-models/onboarding/get-onboarding";
+import { startCoursePath } from "./start-course-goal";
+
+const PROFILE = "Profile";
+
+/** A job whose candidates also pick a profile, as most of its subjects are everyone's. */
+const withProfiles = blueprintStructure({
+  subjects: [
+    subject("Economics"),
+    subject("Law", { choiceGroup: PROFILE }),
+    subject("Technology", { choiceGroup: PROFILE }),
+  ],
+});
+
+/** One selection's page, its notice read for each of `readings`. */
+async function selectionPage(...readings: { role: string | null; structure?: ExamStructure }[]) {
+  const [first, ...others] = readings;
+  const name = `Central bank exam ${crypto.randomUUID()}`;
+  const stored = await examBlueprintFixture({ ...first, name });
+
+  const rest = await Promise.all(
+    others.map((reading) => examBlueprintFixture({ ...reading, examId: stored.examId })),
+  );
+
+  const page = await courseFixture({
+    examId: stored.examId,
+    format: "exam",
+    isPublished: true,
+    title: name,
+    visibility: "public",
+  });
+
+  return { name, page, readings: [stored, ...rest] };
+}
+
+async function start(courseId: string, job?: string) {
+  await signInLearner();
+  const started = await startCoursePath({ courseId, input: { job } });
+
+  if (started.status !== "created") {
+    throw new Error(`The exam didn't start: ${started.status}`);
+  }
+
+  return started.goal;
+}
+
+async function readOnboarding(goalId: string) {
+  const result = await getPathOnboarding({ goalId });
+
+  if (result.status !== "ready") {
+    throw new Error(`Onboarding isn't ready: ${result.status}`);
+  }
+
+  return result.onboarding;
+}
+
+function pick(goalId: string, ...choices: { group: string; subjects: string[] }[]) {
+  return answerPathOnboardingQuestion({ goalId, input: { choices, question: "examChoice" } });
+}
+
+async function listOwed(goalId: string) {
+  const owed = await db.query.followUps.findMany({
+    columns: { kind: true },
+    where: { key: goalId },
+  });
+  return owed.map(({ kind }) => kind).toSorted();
+}
+
+describe("starting one of an exam's jobs from its page", () => {
+  it("plans the job whose button was tapped, and names the goal after it", async () => {
+    const { name, page, readings } = await selectionPage({ role: "Auditor" }, { role: "Clerk" });
+    const goal = await start(page.id, "Clerk");
+
+    expect(goal).toMatchObject({ displayName: `${name}, Clerk`, examBlueprintId: readings[1]?.id });
+
+    const { examChoices, steps } = await readOnboarding(goal.id);
+
+    expect(examChoices).toStrictEqual([]);
+    expect(steps).not.toContain("examChoice");
+    await expect(loadResearchGoal(goal.id)).resolves.toMatchObject({ awaitingIdentity: false });
+  });
+
+  it("asks which one before anything is planned when the start didn't say", async () => {
+    const { name, page, readings } = await selectionPage({ role: "Auditor" }, { role: "Clerk" });
+
+    // An old link can name a job the exam no longer has.
+    const goal = await start(page.id, "Driver");
+    const asked = await readOnboarding(goal.id);
+
+    expect(goal.examBlueprintId).toBeNull();
+    expect(asked.required).toContain("examChoice");
+
+    expect(asked.examChoices).toMatchObject([
+      {
+        group: name,
+        options: [{ name: "Auditor" }, { name: "Clerk" }],
+        required: true,
+        subjects: [],
+      },
+    ]);
+
+    await expect(loadResearchGoal(goal.id)).resolves.toMatchObject({ awaitingIdentity: true });
+
+    await pick(goal.id, { group: name, subjects: ["Clerk"] });
+    const answered = await readOnboarding(goal.id);
+
+    expect(answered.goal).toMatchObject({
+      displayName: `${name}, Clerk`,
+      examBlueprintId: readings[1]?.id,
+    });
+
+    expect(answered.steps).not.toContain("examChoice");
+    await expect(loadResearchGoal(goal.id)).resolves.toMatchObject({ awaitingIdentity: false });
+    await expect(listOwed(goal.id)).resolves.toContain("researchGoal");
+  });
+
+  it("shows the job they picked when they go Back, and moves the plan to another one", async () => {
+    const { name, page, readings } = await selectionPage(
+      { role: "Clerk" },
+      { role: "Auditor", structure: withProfiles },
+    );
+
+    const goal = await start(page.id);
+    await pick(goal.id, { group: name, subjects: ["Clerk"] });
+
+    await expect(readOnboarding(goal.id)).resolves.toMatchObject({
+      examChoices: [{ group: name, subjects: ["Clerk"] }],
+    });
+
+    const skill = await skillFixture();
+
+    await db
+      .update(tables.plans)
+      .set({ graph: { skills: plannedSkills([skill]) } })
+      .where(eq(tables.plans.goalId, goal.id));
+
+    await pick(goal.id, { group: name, subjects: ["Auditor"] });
+
+    // Only the auditor's own choice is left, so it's asked alone.
+    const moved = await readOnboarding(goal.id);
+
+    expect(moved.goal).toMatchObject({
+      displayName: `${name}, Auditor`,
+      examBlueprintId: readings[1]?.id,
+    });
+
+    expect(moved.steps).toContain("examChoice");
+    expect(moved.examChoices).toMatchObject([{ group: PROFILE, subjects: [] }]);
+    await expect(listOwed(goal.id)).resolves.toContain("rebuildGoalCurriculum");
+
+    await pick(goal.id, { group: PROFILE, subjects: ["Law"] });
+
+    await expect(readOnboarding(goal.id)).resolves.toMatchObject({
+      examChoices: [
+        { group: name, subjects: ["Auditor"] },
+        { group: PROFILE, subjects: ["Law"] },
+      ],
+    });
+  });
+
+  it("takes the option that is the whole job in a notice read for all of them", async () => {
+    const jobs = blueprintStructure({
+      subjects: ["Clerk", "Psychologist"].map((job) => subject(job, { choiceGroup: "Job" })),
+    });
+
+    const { name, page, readings } = await selectionPage({ role: null, structure: jobs });
+    const goal = await start(page.id, "Psychologist");
+
+    expect(goal).toMatchObject({
+      displayName: `${name}, Psychologist`,
+      examBlueprintId: readings[0]?.id,
+    });
+
+    const { settings } = foundRow(await db.query.plans.findFirst({ where: { goalId: goal.id } }));
+    expect(settings).toMatchObject({ examChoices: [{ group: "Job", subjects: ["Psychologist"] }] });
+    await expect(readOnboarding(goal.id)).resolves.toMatchObject({ required: [] });
+  });
+});

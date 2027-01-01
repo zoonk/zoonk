@@ -291,6 +291,7 @@ describe(writeCourseDetails, () => {
     });
 
     await examReading("Writing", { examId: page.examId ?? "", role: "Analyst" });
+
     await expect(writeCourseDetails({ courseId: page.id })).resolves.toBe("written");
 
     const [written] = vi.mocked(generateCourseDetails).mock.calls;

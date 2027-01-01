@@ -30,6 +30,7 @@ export async function findTopicFrequencyLookup({
     where: { id: examBlueprintId },
     with: WITH_EXAM,
   });
+
   const structure = examStructureSchema.safeParse(blueprint?.structure).data;
   const topicFrequency = topicFrequencySchema.safeParse(blueprint?.topicFrequency).data ?? [];
 

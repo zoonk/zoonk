@@ -56,12 +56,12 @@ async function storeMeanwhile<T>(runs: () => Promise<T>[], write: () => Promise<
   return Promise.all(started);
 }
 
-beforeEach(() => {
-  vi.mocked(decideExamIdentity).mockReset();
-  vi.mocked(decideExamIdentity).mockResolvedValue(null);
-});
-
 describe(findOrCreateExam, () => {
+  beforeEach(() => {
+    vi.mocked(decideExamIdentity).mockReset();
+    vi.mocked(decideExamIdentity).mockResolvedValue(null);
+  });
+
   it("stores one exam for two people who name it their own way at the same moment", async () => {
     const bank = uniqueWord();
     takeForOne(bank);

@@ -1,8 +1,12 @@
 import { type ExamResearchPlan } from "@zoonk/ai/tasks/research/research-plan";
 import { isCurrentEdition } from "@zoonk/core/library/exams/blueprint-reading";
-import { type ExamIdentity, toReadingIdentity } from "@zoonk/core/library/exams/exam-identity";
+import {
+  type ExamIdentity,
+  findSharedReading,
+  toReadingIdentity,
+} from "@zoonk/core/library/exams/exam-identity";
 import { type ExamReading } from "@zoonk/core/library/exams/exam-reading";
-import { findOrCreateExam } from "@zoonk/core/library/exams/find-exam";
+import { findExam, findOrCreateExam } from "@zoonk/core/library/exams/find-exam";
 import { findExamJob } from "@zoonk/core/library/exams/find-exam-job";
 import { joinExamOfNotice } from "@zoonk/core/library/exams/join-exam-of-notice";
 import { type Exam } from "@zoonk/db";
@@ -44,33 +48,33 @@ function toLookup({
   };
 }
 
-/** The exam first, by its name alone, then the job, phase or paper the plan wants of it. */
+/**
+ * The exam first, by its name alone, then the job, phase or paper the plan wants of it. A goal already
+ * on one is never compared again: what the learner picked or was shown stays theirs.
+ */
 export async function findExamStep({
   contentCountry,
-  linkedBlueprintId = null,
+  known,
   ownerId,
   plan,
 }: {
   contentCountry: string | null;
-  linkedBlueprintId?: string | null;
+  /** What the goal is already on. */
+  known?: { examBlueprintId: string | null; examId: string | null };
   ownerId: string | null;
   plan: ExamPlan;
 }): Promise<ExamLookup> {
   "use step";
 
   const { country, language, name, role, searchTerms } = plan;
+  const shared = ownerId ? null : known;
+  const linked = shared?.examBlueprintId ? await findSharedReading(shared.examBlueprintId) : null;
 
-  const exam = await findOrCreateExam({
-    contentCountry,
-    country,
-    language,
-    name,
-    ownerId,
-    searchTerms,
-  });
+  const exam =
+    (shared?.examId && (await findExam(shared.examId))) ||
+    (await findOrCreateExam({ contentCountry, country, language, name, ownerId, searchTerms }));
 
-  const reading = await findExamJob({ exam, languages: [language], linkedBlueprintId, role });
-
+  const reading = linked ?? (await findExamJob({ exam, languages: [language], role }));
   return toLookup({ exam, plan, reading });
 }
 

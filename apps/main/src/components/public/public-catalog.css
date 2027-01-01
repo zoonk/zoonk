@@ -241,6 +241,35 @@
     }
   }
 
+  /* One of an exam's jobs: its name leads, as the start it is. */
+  & .st-job-go {
+    gap: 16px;
+    padding: 12px 18px 12px 24px;
+    text-align: start;
+
+    & > span {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    & > small {
+      flex: none;
+      font-size: 16px;
+      line-height: 22px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      opacity: 0.7;
+    }
+
+    & > svg {
+      flex: none;
+      width: 20px;
+      height: 20px;
+      stroke-width: 2.25;
+    }
+  }
+
   :is([data-tone="blue"], [data-tone="violet"]) & {
     --st-go: #fff;
     --st-go-ink: #10121e;
@@ -249,6 +278,12 @@
   @media (width < 64rem) {
     margin-top: 26px;
   }
+}
+
+.st-jobs {
+  display: grid;
+  gap: 10px;
+  width: min(100%, 440px);
 }
 
 .st-cstart-note {
@@ -880,6 +915,75 @@
   }
 }
 
+/* One of an exam's jobs, phases or papers, which opens to all it asks. */
+.st-job {
+  border-top: 1px solid var(--st-line);
+
+  & > summary {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-block: 22px;
+    cursor: pointer;
+    list-style: none;
+    outline: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:focus-visible {
+      border-radius: 8px;
+      box-shadow: 0 0 0 2px var(--st-accent);
+    }
+
+    & > h3 {
+      flex: 1;
+      min-width: 0;
+      font-size: 32px;
+      line-height: 38px;
+      font-weight: 680;
+      letter-spacing: -0.04em;
+      overflow-wrap: anywhere;
+    }
+
+    & > .st-chapter-count {
+      flex: none;
+    }
+
+    & > svg {
+      flex: none;
+      width: 20px;
+      height: 20px;
+      color: var(--st-accent);
+      stroke-width: 2.25;
+    }
+  }
+
+  &[open] > summary > svg {
+    rotate: 180deg;
+  }
+
+  & > div {
+    padding-bottom: 32px;
+  }
+
+  & .st-efacts {
+    margin: 0 0 20px;
+  }
+
+  & > div > :first-child > .st-outline-group {
+    padding-top: 8px;
+  }
+
+  @media (width < 64rem) {
+    & > summary > h3 {
+      font-size: 26px;
+      line-height: 32px;
+    }
+  }
+}
+
 /* What candidates pick between: a group of its own, so nobody reads every option as theirs. */
 .st-options {
   margin-block: 20px;
@@ -1175,6 +1279,17 @@
       border-radius: 20px;
       font-size: 24px;
       line-height: 30px;
+    }
+  }
+
+  &:has(.st-jobs) {
+    width: min(100%, 440px);
+
+    & .st-cstart .st-job-go {
+      min-height: 68px;
+      padding: 14px 22px 14px 28px;
+      font-size: 21px;
+      line-height: 28px;
     }
   }
 

@@ -40,6 +40,7 @@ export async function findChoiceOptionsLookup({
     where: { id: examBlueprintId },
     with: WITH_EXAM,
   });
+
   const structure = examStructureSchema.safeParse(blueprint?.structure).data;
 
   if (!blueprint || blueprint.ownerId || !structure || !needsPastOptions({ now, structure })) {

@@ -57,6 +57,13 @@ export async function listExamReadings(
   return [...byRole.values()].flatMap((copies) => pickCopy({ copies, ...choice }));
 }
 
+/** Who names no job, phase or paper takes what the whole notice was read for, or the exam's only one. */
+function findUnnamedReading(readings: readonly ExamReading[]): ExamReading | null {
+  const [only, ...others] = readings;
+  const whole = readings.find(({ roleKey }) => roleKey === buildRoleKey(null));
+  return whole ?? (others.length === 0 ? (only ?? null) : null);
+}
+
 /**
  * The exam's reading for a job, phase or paper, or the ones a model decides between. Nobody who named
  * one gets the reading of a whole notice, which says nothing of whose it is.
@@ -75,10 +82,15 @@ export async function searchExamJob({
 }> {
   const readings = await listExamReadings({ examId: id, ...choice });
   const request = { board: null, country, name, role };
+
+  if (role === null) {
+    return { candidates: [], reading: findUnnamedReading(readings), request };
+  }
+
   const same = readings.find((reading) => reading.roleKey === buildRoleKey(role)) ?? null;
 
   // A learner's own exam is never described to the model that compares shared ones.
-  if (same || role === null || ownerId) {
+  if (same || ownerId) {
     return { candidates: [], reading: same, request };
   }
 

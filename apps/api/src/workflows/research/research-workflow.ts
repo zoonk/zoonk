@@ -194,12 +194,15 @@ async function researchExam(context: ResearchContext<ExamResearchPlan>): Promise
   // Whatever a learner uploads, even a file published somewhere, describes the exam only to them.
   const isPrivate = plan.classTest || uploads.length > 0;
 
+  const { contentCountry, examBlueprintId, examId } = goal;
+
   const findExam = () =>
     findExamStep({
-      contentCountry: goal.contentCountry,
-      linkedBlueprintId: goal.examBlueprintId,
+      contentCountry,
+      known: { examBlueprintId, examId },
       ownerId: isPrivate ? goal.userId : null,
-      plan,
+      // A job the plan leaves out is still the one the learner asked for.
+      plan: { ...plan, role: plan.role ?? goal.job },
     });
 
   const lookup = await findExam();

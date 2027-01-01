@@ -1,40 +1,39 @@
 import "server-only";
-import { type Exam, db } from "@zoonk/db";
-import { listExamReadings } from "../../library/exams/find-exam-job";
-import {
-  type LearnerExamBlueprint,
-  toLearnerBlueprint,
-} from "../../library/exams/words/learner-exam";
-
-/** An exam with what its notices were read for, each in one language. */
-export type CourseExam = Pick<Exam, "country" | "id" | "name"> & {
-  readings: LearnerExamBlueprint[];
-};
-
-/** Null when the exam was read for several jobs, phases or papers: nobody said which one yet. */
-export function findOnlyReading({ readings }: CourseExam): LearnerExamBlueprint | null {
-  const [only, ...others] = readings;
-  return others.length === 0 ? (only ?? null) : null;
-}
+import { db } from "@zoonk/db";
+import { type ExamEntry } from "../../library/exams/exam-entries";
+import { type ExamWithEntries, loadExamEntries } from "../../library/exams/load-exam-entries";
 
 /** The exam a page is for, read in the page's language; null for every other course. */
-export async function loadCourseExam(courseId: string): Promise<CourseExam | null> {
+export async function loadCourseExam(courseId: string): Promise<ExamWithEntries | null> {
   const course = await db.query.courses.findFirst({
-    columns: { language: true },
+    columns: { examId: true, language: true },
     where: { exam: { visibility: "public" }, id: courseId },
-    with: { exam: { columns: { country: true, id: true, name: true } } },
   });
 
-  if (!course?.exam) {
+  return course?.examId
+    ? loadExamEntries({ examId: course.examId, language: course.language })
+    : null;
+}
+
+/** The job, phase or paper a page's button names; null without one, or when the exam has none by that name. */
+export function findNamedEntry({
+  exam,
+  job,
+}: {
+  exam: ExamWithEntries;
+  job: string | null | undefined;
+}): ExamEntry | null {
+  return exam.entries.find((entry) => entry.name === job) ?? null;
+}
+
+/** What a start with no name is for: all the exam's one notice says. Null when several were read, so the app asks. */
+export function findOnlyEntry({ entries, name, readings }: ExamWithEntries): ExamEntry | null {
+  const [reading, ...others] = readings;
+
+  if (!reading || others.length > 0) {
     return null;
   }
 
-  const { exam, language } = course;
-  const stored = await listExamReadings({ examId: exam.id, languages: [language] });
-
-  const readings = await Promise.all(
-    stored.map((blueprint) => toLearnerBlueprint({ blueprint, language })),
-  );
-
-  return { ...exam, name: readings[0]?.name ?? exam.name, readings };
+  const [only, ...options] = entries;
+  return only && options.length === 0 ? only : { name, pick: null, reading };
 }

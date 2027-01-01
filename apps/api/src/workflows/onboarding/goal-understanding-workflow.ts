@@ -4,7 +4,6 @@ import {
   type ExamLookup,
   type FoundExam,
   type GoalReading,
-  type StoredExam,
   type StoredExamSearch,
   type UnderstandingRunDraft,
 } from "@zoonk/core/view-models/onboarding/goal-understanding-run";
@@ -12,6 +11,7 @@ import { WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
 import { getWorkflowMetadata } from "workflow";
 import { ensureExamWords } from "../research/steps/exam-words-steps";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
+import { wordExamReadings } from "../research/word-exam-readings";
 import {
   classifyGoalIntentStep,
   completeUnderstandingStep,
@@ -67,37 +67,49 @@ async function decideStored({ candidates, id, request }: StoredExamSearch): Prom
   return likeliest?.id ?? null;
 }
 
-async function findStoredExam(lookup: ExamLookup): Promise<StoredExam | null> {
-  const examId = await decideStored(await searchStoredExamStep(lookup));
-
-  const blueprintId = examId && (await decideStored(await searchStoredJobStep({ examId, lookup })));
-
-  return blueprintId ? readStoredExamStep({ blueprintId, lookup }) : null;
+/** The notice read for the learner's job, phase or paper; never picked for them when they named none. */
+async function findStoredJob({
+  examId,
+  lookup,
+}: {
+  examId: string;
+  lookup: ExamLookup;
+}): Promise<string | null> {
+  return lookup.asksJob ? null : decideStored(await searchStoredJobStep({ examId, lookup }));
 }
 
 /**
- * A stored exam is shown only in the learner's language. One whose words can't be written is left
- * out, as if none were stored: research words it again once the goal exists.
+ * The exam is shown only in the learner's language: its notice for them, or what they pick from when
+ * they named none. One whose words can't be written is left out, as if none were stored: research
+ * words it again once the goal exists.
  */
-async function wordStoredExam({
-  found,
+async function findStoredExam({
   lookup,
   userId,
 }: {
-  found: StoredExam;
   lookup: ExamLookup;
   userId: string;
-}): Promise<StoredExam | null> {
-  const { blueprintId } = found;
+}): Promise<Pick<FoundExam, "examId" | "stored">> {
+  const examId = await decideStored(await searchStoredExamStep(lookup));
 
-  const needed = await ensureExamWords({
-    analytics: { contentScope: "shared", distinctId: userId },
-    examBlueprintId: blueprintId,
-    language: lookup.language,
-    wait: "learner",
-  });
+  if (!examId) {
+    return { examId, stored: null };
+  }
 
-  return needed ? readStoredExamStep({ blueprintId, lookup }) : found;
+  const { language } = lookup;
+  const analytics = { contentScope: "shared", distinctId: userId } as const;
+  const blueprintId = await findStoredJob({ examId, lookup });
+
+  if (blueprintId) {
+    await ensureExamWords({ analytics, examBlueprintId: blueprintId, language, wait: "learner" });
+    return { examId, stored: await readStoredExamStep({ blueprintId, lookup }) };
+  }
+
+  if (!lookup.exam.role) {
+    await wordExamReadings({ analytics, examId, language, wait: "learner" });
+  }
+
+  return { examId, stored: null };
 }
 
 /** A lookup step that gives up leaves the date to be confirmed instead of failing the card: full notice research still runs after the goal is created. */
@@ -109,13 +121,15 @@ async function findExam({
   userId: string;
 }): Promise<FoundExam> {
   // oxlint-disable-next-line zoonk/no-silent-catch -- Full research runs once the goal exists.
-  const found = await findStoredExam(lookup).catch(() => null);
-  // oxlint-disable-next-line zoonk/no-silent-catch -- Left out as if none were stored: research words the exam again once the goal exists.
-  const stored = found && (await wordStoredExam({ found, lookup, userId }).catch(() => null));
+  const { examId, stored } = await findStoredExam({ lookup, userId }).catch(() => ({
+    examId: null,
+    stored: null,
+  }));
+
   // oxlint-disable-next-line zoonk/no-silent-catch -- The date shows as to be confirmed until the goal's notice research finds it.
   const searched = await searchExamDatesStep({ lookup, stored, userId }).catch(() => []);
 
-  return { lookup, searched, stored };
+  return { examId, lookup, searched, stored };
 }
 
 async function findExams({

@@ -3,6 +3,7 @@ import { redactSourceTitle } from "@/data/sources/_utils/source-title";
 import { trackedAnalyticsUserRelationWhere } from "@/data/stats/_utils/analytics-user-filter";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { asc, count, db, matching, tables } from "@zoonk/db";
+import { EXAM_JOB_COLUMNS } from "./_utils/named-exam";
 
 async function countGoals(examId: string) {
   const rows = await db
@@ -38,14 +39,7 @@ export async function getExam(examId: string) {
           columns: { id: true, isPublished: true, language: true, slug: true, title: true },
         },
         readings: {
-          columns: {
-            board: true,
-            examDate: true,
-            id: true,
-            language: true,
-            nextCheckAt: true,
-            role: true,
-          },
+          columns: EXAM_JOB_COLUMNS,
           orderBy: (row) => [asc(row.role), asc(row.id)],
           with: { source: { columns: { id: true, title: true, visibility: true } } },
         },

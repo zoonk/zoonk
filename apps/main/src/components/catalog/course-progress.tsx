@@ -13,6 +13,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { isJsonObject } from "@zoonk/utils/json";
 import { useExtracted } from "next-intl";
 import {
+  Fragment,
   type ReactNode,
   createContext,
   use,
@@ -210,6 +211,45 @@ export function CourseGoalSwitch({
     <span className={cn("contents", learner.status === "not-loaded" && "signed-in:invisible")}>
       {startLinks}
     </span>
+  );
+}
+
+/**
+ * An exam's page starts each of its jobs, phases or papers by name. Someone with a plan for one
+ * continues it, and can still start another; a plan for none of these names stands for them all.
+ */
+export function CourseJobSwitch({
+  continueLink,
+  courseId,
+  jobs,
+}: {
+  continueLink: ReactNode;
+  courseId: string;
+  jobs: readonly { link: ReactNode; name: string }[];
+}) {
+  const t = useExtracted();
+  const learner = useLearnerSummary();
+
+  const goals =
+    learner.status === "ready"
+      ? learner.summary.goals.filter((goal) => goal.startCourseIds?.includes(courseId))
+      : [];
+
+  const taken = new Set(goals.map((goal) => goal.examJob));
+  const isForNone = goals.length > 0 && !jobs.some(({ name }) => taken.has(name));
+  const left = isForNone ? [] : jobs.filter(({ name }) => !taken.has(name));
+
+  return (
+    <div
+      aria-label={t("Start course")}
+      className={cn("st-jobs", learner.status === "not-loaded" && "signed-in:invisible")}
+      role="group"
+    >
+      {goals.length > 0 && continueLink}
+      {left.map(({ link, name }) => (
+        <Fragment key={name}>{link}</Fragment>
+      ))}
+    </div>
   );
 }
 
