@@ -938,6 +938,12 @@ msgctxt "KllSbw"
 msgid "Which is right?"
 msgstr "어느 쪽이 맞을까요?"
 
+#. Adds a screen to a lesson that says one step in words, with no picture.
+#: src/page-lesson/add-menu.tsx
+msgctxt "v1D6Hk"
+msgid "Only words"
+msgstr "글자만"
+
 #. Adds a screen to a lesson.
 #: src/page-lesson/add-menu.tsx
 msgctxt "2_2yg-"
@@ -1052,9 +1058,7 @@ msgid "Paste your code"
 msgstr "코드 붙여넣기"
 
 #. What someone types in a command line, in a lesson.
-#. In a field of the product.
 #: src/page-lesson/code-block-field.tsx
-#: src/page-lesson/place-field.tsx
 msgctxt "rxjOVY"
 msgid "What they type"
 msgstr "입력 내용"
@@ -1080,11 +1084,11 @@ msgctxt "fYKkB5"
 msgid "Take this one out"
 msgstr "이 항목 삭제"
 
-#. Over what a command line may show when something goes wrong. Beside it is what to do then.
+#. Over what people may see when a step goes wrong, such as an error. Beside it is what to do then.
 #: src/page-lesson/code-screen.tsx
-msgctxt "ArWRD9"
-msgid "It says"
-msgstr "오류 메시지"
+msgctxt "CUmVD8"
+msgid "You see"
+msgstr "보이는 내용"
 
 #. Over what to do when a command line shows something that went wrong.
 #: src/page-lesson/code-screen.tsx
@@ -1334,6 +1338,7 @@ msgstr "키 열기"
 
 #: src/page-lesson/link-drawer.tsx
 #: src/page-lesson/screen-menu.tsx
+#: src/page-lesson/video-drawer.tsx
 msgctxt "jvo0vs"
 msgid "Save"
 msgstr "저장"
@@ -1342,6 +1347,7 @@ msgstr "저장"
 #: src/page-lesson/link-drawer.tsx
 #: src/page-lesson/screen-menu.tsx
 #: src/page-lesson/sort-screen.tsx
+#: src/page-lesson/video-drawer.tsx
 msgctxt "xw6vdR"
 msgid "Take it out"
 msgstr "레슨에서 빼기"
@@ -1425,77 +1431,11 @@ msgctxt "78q8bF"
 msgid "Add a photo, screenshot or clip"
 msgstr "사진, 스크린샷 또는 클립 추가"
 
-#. Under the place for a screenshot in a lesson. Draws the button or the field people look for, from its name.
+#. Under the place for a screenshot in a lesson. Keeps the step with its words alone.
 #: src/page-lesson/picture-screen.tsx
-msgctxt "IhMbwT"
-msgid "No picture? Draw it from its name"
-msgstr "이미지가 없나요? 이름으로 그려 보세요"
-
-#. What a step of a lesson draws: an option.
-#: src/page-lesson/place-field.tsx
-msgctxt "18IQXk"
-msgid "An option"
-msgstr "선택지"
-
-#. What a step of a lesson draws: keys to press.
-#: src/page-lesson/place-field.tsx
-msgctxt "YFT4rG"
-msgid "Keys"
-msgstr "누를 키"
-
-#. What a step of a lesson draws: a page, a menu, a file or an address to open.
-#: src/page-lesson/place-field.tsx
-msgctxt "R1ljej"
-msgid "A page or a file"
-msgstr "페이지 또는 파일"
-
-#. What a step of a lesson draws: a button.
-#: src/page-lesson/place-field.tsx
-msgctxt "IEAYDq"
-msgid "A button"
-msgstr "버튼"
-
-#. What a step of a lesson draws: a switch.
-#: src/page-lesson/place-field.tsx
-msgctxt "sVBMTg"
-msgid "A switch"
-msgstr "스위치"
-
-#. What a step of a lesson draws: a field to type in.
-#: src/page-lesson/place-field.tsx
-msgctxt "4LAiRU"
-msgid "A field"
-msgstr "입력란"
-
-#. The name of the button, setting or field a step of a lesson is about.
-#: src/page-lesson/place-field.tsx
-msgctxt "4FJLCf"
-msgid "Its name"
-msgstr "이름"
-
-#. Example of the name of a button in an invoicing product.
-#: src/page-lesson/place-field.tsx
-msgctxt "r3BLNJ"
-msgid "Send invoice"
-msgstr "청구서 보내기"
-
-#. Where in the product a button or a setting is.
-#: src/page-lesson/place-field.tsx
-msgctxt "-GPoIx"
-msgid "Where it is"
-msgstr "위치"
-
-#. Example of where something is in an invoicing product.
-#: src/page-lesson/place-field.tsx
-msgctxt "mPYH9B"
-msgid "Invoices > New"
-msgstr "청구서 > 새로 만들기"
-
-#. Picks what a step of a lesson draws: a button, a field and so on.
-#: src/page-lesson/place-field.tsx
-msgctxt "Ag7O5B"
-msgid "What to draw"
-msgstr "그릴 항목"
+msgctxt "7dNJs2"
+msgid "No picture? Say it in words"
+msgstr "이미지가 없나요? 글로 설명하기"
 
 #. Example of the line over a chart in a lesson that sells an invoicing product.
 #: src/page-lesson/screen-editor.tsx
@@ -1558,19 +1498,26 @@ msgid "What do people get wrong?"
 msgstr "사람들이 무엇을 잘못 알고 있나요?"
 
 #: src/page-lesson/screen-menu.tsx
+msgctxt "nnvuYo"
+msgid "More for this screen"
+msgstr "이 화면의 추가 메뉴"
+
+#: src/page-lesson/screen-menu.tsx
 msgctxt "_v3JMp"
 msgid "For people who can’t see it"
 msgstr "시각 장애가 있는 사람을 위해"
 
+#. A video that plays over the picture of a lesson's screen.
 #: src/page-lesson/screen-menu.tsx
-msgctxt "71YBl-"
-msgid "What the picture shows"
-msgstr "이미지에 보이는 내용"
+#: src/page-lesson/video-drawer.tsx
+msgctxt "kBJUtE"
+msgid "Video"
+msgstr "동영상"
 
 #: src/page-lesson/screen-menu.tsx
-msgctxt "nnvuYo"
-msgid "More for this screen"
-msgstr "이 화면의 추가 메뉴"
+msgctxt "iXNbPf"
+msgid "Rename"
+msgstr "이름 바꾸기"
 
 #: src/page-lesson/screen-menu.tsx
 msgctxt "BnlJxu"
@@ -1581,6 +1528,17 @@ msgstr "앞으로 옮기기"
 msgctxt "-NNBIC"
 msgid "Move later"
 msgstr "뒤로 옮기기"
+
+#: src/page-lesson/screen-menu.tsx
+msgctxt "71YBl-"
+msgid "What the picture shows"
+msgstr "이미지에 보이는 내용"
+
+#. Over the short name of one screen of a lesson, such as “Make the key”.
+#: src/page-lesson/screen-menu.tsx
+msgctxt "kfZOMo"
+msgid "Name in the list of steps"
+msgstr "단계 목록에 표시할 이름"
 
 #. One of the cases people sort into groups, in a lesson.
 #: src/page-lesson/sort-screen.tsx
@@ -2411,7 +2369,7 @@ msgctxt "-EzTFR"
 msgid "Taken out"
 msgstr "레슨에서 뺐어요"
 
-#. Puts a real picture where a step of a lesson has a drawing or only words.
+#. Puts a picture where a step of a lesson has only words.
 #: src/page-lesson/use-picture.tsx
 msgctxt "WXbhHB"
 msgid "Use a picture"
@@ -2574,14 +2532,44 @@ msgid "Take some out: a lesson has {count} screens at most."
 msgstr "일부를 삭제하세요. 레슨 화면은 최대 {count}개까지예요."
 
 #: src/page-lesson/use-screen-words.ts
-msgctxt "do0llK"
-msgid "Show something on one of these. At most {count} screens are words alone."
-msgstr "이 중 하나에 내용을 표시해 주세요. 글자만 있는 화면은 최대 {count}개까지예요."
-
-#: src/page-lesson/use-screen-words.ts
 msgctxt "R1sWgJ"
 msgid "The lesson’s own button is here already. Take this link out."
 msgstr "레슨 자체 버튼은 이미 여기에 있어요. 이 링크를 빼 주세요."
+
+#. Over the field for a video's address.
+#: src/page-lesson/video-drawer.tsx
+msgctxt "e6Ph5-"
+msgid "Address"
+msgstr "주소"
+
+#: src/page-lesson/video-drawer.tsx
+msgctxt "ev0bTC"
+msgid "Paste the address of a video on YouTube, Vimeo, Wistia, Loom or Mux."
+msgstr "YouTube, Vimeo, Wistia, Loom 또는 Mux 동영상 주소를 붙여넣으세요."
+
+#. The moment of a video where the part a lesson plays starts.
+#: src/page-lesson/video-drawer.tsx
+msgctxt "9tuudg"
+msgid "Starts at"
+msgstr "시작 시간"
+
+#. The moment of a video where the part a lesson plays ends.
+#: src/page-lesson/video-drawer.tsx
+msgctxt "5Vrzee"
+msgid "Ends at"
+msgstr "종료 시간"
+
+#. In the field for where a video stops: all the way to its end.
+#: src/page-lesson/video-drawer.tsx
+msgctxt "Ft48Nc"
+msgid "The end"
+msgstr "끝까지"
+
+#. On a lesson's screen that plays a video from its start to its end.
+#: src/page-lesson/video-drawer.tsx
+msgctxt "sdH93S"
+msgid "The whole video"
+msgstr "동영상 전체"
 
 #. Marks one of two pictures as the right one.
 #: src/page-lesson/which-screen.tsx

@@ -1244,6 +1244,12 @@ msgctxt "i5kB6Z"
 msgid "Lessons from {company} are back on {date}"
 msgstr "{company}のレッスンが{date}に再開します"
 
+#. On a company's page, over its lessons that are in no course, under its courses. Each takes a minute or two.
+#: src/company/product-part.tsx
+msgctxt "sRVBW8"
+msgid "Quick lessons"
+msgstr "クイックレッスン"
+
 #. On the page of a company or a product nobody has made a lesson about yet.
 #: src/company/profile-empties.tsx
 msgctxt "q7sJ6u"
@@ -1308,6 +1314,19 @@ msgstr "{name}で働いていることを確認すると、利用者がここに
 msgctxt "dHiIW_"
 msgid "People at {name} show up once they add it to their page."
 msgstr "プロフィールに追加すると、{name}の利用者がここに表示されます。"
+
+#: src/company/whole-lesson.tsx
+#: src/components/copy-button.tsx
+#: src/people/own/share-sheet.tsx
+msgctxt "p556q3"
+msgid "Copied"
+msgstr "コピーしました"
+
+#. A button over a company's whole lesson, which copies its words and its code as text.
+#: src/company/whole-lesson.tsx
+msgctxt "EfBYTs"
+msgid "Copy lesson"
+msgstr "レッスンをコピー"
 
 #. A small button at the top of a company's lesson, which opens all its screens on one page.
 #: src/company/whole-lesson.tsx
@@ -1433,12 +1452,6 @@ msgstr "{what}をコピーする"
 msgctxt "4l6vz1"
 msgid "Copy"
 msgstr "コピー"
-
-#: src/components/copy-button.tsx
-#: src/people/own/share-sheet.tsx
-msgctxt "p556q3"
-msgid "Copied"
-msgstr "コピーしました"
 
 #: src/components/course-start/course-start-failure.tsx
 #: src/lesson/see-plan-press.tsx

@@ -1394,7 +1394,7 @@ msgid "What people need first"
 msgstr "まず必要なこと"
 
 #. Saves the address of a company's own jobs page.
-#: src/components/dashboard/courses/course-words.tsx
+#: src/components/dashboard/courses/edit-part.tsx
 #: src/components/dashboard/courses/name-chapter.tsx
 #: src/components/dashboard/courses/order-drawer.tsx
 #: src/components/dashboard/jobs/jobs-page-form.tsx

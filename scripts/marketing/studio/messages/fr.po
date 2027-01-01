@@ -193,7 +193,6 @@ msgid "Your team"
 msgstr "Ton équipe"
 
 #: src/demo/booking-screens.tsx
-#: src/demo/company-lessons.ts
 msgctxt "brandDemo.D3idYv"
 msgid "Settings"
 msgstr "Paramètres"
@@ -783,28 +782,16 @@ msgctxt "brandDemo.yWAe-m"
 msgid "Can’t make it? They pick another time themselves."
 msgstr "Tu ne peux pas venir ? Ils choisissent eux-mêmes un autre horaire."
 
-#. A page of a made-up booking app's settings.
-#: src/demo/company-lessons.ts
-msgctxt "brandDemo.iYc3Ld"
-msgid "Payments"
-msgstr "Paiements"
-
-#. A setting of a made-up booking app: part of the price is paid while booking.
-#: src/demo/company-lessons.ts
-msgctxt "brandDemo.6rZ7c6"
-msgid "Take a deposit"
-msgstr "Demander un acompte"
-
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.JA-F3E"
 msgid "What you’ll have: people who book and **show up**."
 msgstr "Ce que tu vas obtenir : des personnes qui réservent et **viennent**."
 
-#. A step of a made-up booking app's lesson. The name in bold is the setting “Take a deposit”.
+#. A step of a made-up booking app's lesson. The names in bold are a page of its settings and the setting “Take a deposit”.
 #: src/demo/company-lessons.ts
-msgctxt "brandDemo.k4dXc3"
-msgid "Turn on **Take a deposit**. People who pay a little show up."
-msgstr "Active **Demander un acompte**. Les personnes qui versent un petit acompte viennent."
+msgctxt "brandDemo.5xdH4h"
+msgid "In **Payments**, turn on **Take a deposit**. People who pay a little show up."
+msgstr "Dans **Paiements**, active **Demander un acompte**. Les personnes qui versent un petit acompte se présentent."
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.rvpuN_"

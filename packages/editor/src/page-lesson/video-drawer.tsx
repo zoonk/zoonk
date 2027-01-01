@@ -99,7 +99,7 @@ export function VideoDrawer({
             <TextField
               label={t({
                 description: "The moment of a video where the part a lesson plays starts.",
-                message: "From",
+                message: "Starts at",
               })}
               maxLength={MAX_MOMENT}
               onChange={setFrom}
@@ -109,7 +109,7 @@ export function VideoDrawer({
             <TextField
               label={t({
                 description: "The moment of a video where the part a lesson plays ends.",
-                message: "To",
+                message: "Ends at",
               })}
               maxLength={MAX_MOMENT}
               onChange={setTo}

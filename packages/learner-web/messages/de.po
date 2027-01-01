@@ -1244,6 +1244,12 @@ msgctxt "i5kB6Z"
 msgid "Lessons from {company} are back on {date}"
 msgstr "Lektionen von {company} gibt es ab {date} wieder"
 
+#. On a company's page, over its lessons that are in no course, under its courses. Each takes a minute or two.
+#: src/company/product-part.tsx
+msgctxt "sRVBW8"
+msgid "Quick lessons"
+msgstr "Kurzlektionen"
+
 #. On the page of a company or a product nobody has made a lesson about yet.
 #: src/company/profile-empties.tsx
 msgctxt "q7sJ6u"
@@ -1308,6 +1314,19 @@ msgstr "Mitarbeitende bei {name} werden angezeigt, sobald sie bestätigen, dass 
 msgctxt "dHiIW_"
 msgid "People at {name} show up once they add it to their page."
 msgstr "Mitarbeitende bei {name} werden angezeigt, sobald sie das Unternehmen auf ihrer Seite hinzufügen."
+
+#: src/company/whole-lesson.tsx
+#: src/components/copy-button.tsx
+#: src/people/own/share-sheet.tsx
+msgctxt "p556q3"
+msgid "Copied"
+msgstr "Kopiert"
+
+#. A button over a company's whole lesson, which copies its words and its code as text.
+#: src/company/whole-lesson.tsx
+msgctxt "EfBYTs"
+msgid "Copy lesson"
+msgstr "Lektion kopieren"
 
 #. A small button at the top of a company's lesson, which opens all its screens on one page.
 #: src/company/whole-lesson.tsx
@@ -1433,12 +1452,6 @@ msgstr "{what} kopieren"
 msgctxt "4l6vz1"
 msgid "Copy"
 msgstr "Kopieren"
-
-#: src/components/copy-button.tsx
-#: src/people/own/share-sheet.tsx
-msgctxt "p556q3"
-msgid "Copied"
-msgstr "Kopiert"
 
 #: src/components/course-start/course-start-failure.tsx
 #: src/lesson/see-plan-press.tsx

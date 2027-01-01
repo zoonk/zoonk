@@ -3100,6 +3100,18 @@ msgctxt "-TGF36"
 msgid "Copy these lines"
 msgstr "Copier ces lignes"
 
+#. The button over a file of program code, which copies all of it, its folded lines included.
+#: src/code/copy-code.tsx
+msgctxt "pFkv_g"
+msgid "Copy file"
+msgstr "Copier le fichier"
+
+#. The button over program code that is in no file. Some of its lines are marked, and it copies all of them.
+#: src/code/copy-code.tsx
+msgctxt "47miYn"
+msgid "Copy all"
+msgstr "Tout copier"
+
 #. Opens the lines of a file that a step isn't about, where they are. {count} is how many.
 #: src/code/folded-listing.tsx
 msgctxt "AFTxeG"

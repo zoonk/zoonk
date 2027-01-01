@@ -96,7 +96,7 @@ export function AddMenu({
       icon: TypeIcon,
       name: t({
         description: "Adds a screen to a lesson that says one step in words, with no picture.",
-        message: "Words",
+        message: "Only words",
       }),
     },
   };

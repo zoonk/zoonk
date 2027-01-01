@@ -193,7 +193,6 @@ msgid "Your team"
 msgstr "Dein Team"
 
 #: src/demo/booking-screens.tsx
-#: src/demo/company-lessons.ts
 msgctxt "brandDemo.D3idYv"
 msgid "Settings"
 msgstr "Einstellungen"
@@ -783,28 +782,16 @@ msgctxt "brandDemo.yWAe-m"
 msgid "Can’t make it? They pick another time themselves."
 msgstr "Du kannst nicht? Sie wählen selbst eine andere Zeit."
 
-#. A page of a made-up booking app's settings.
-#: src/demo/company-lessons.ts
-msgctxt "brandDemo.iYc3Ld"
-msgid "Payments"
-msgstr "Zahlungen"
-
-#. A setting of a made-up booking app: part of the price is paid while booking.
-#: src/demo/company-lessons.ts
-msgctxt "brandDemo.6rZ7c6"
-msgid "Take a deposit"
-msgstr "Anzahlung verlangen"
-
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.JA-F3E"
 msgid "What you’ll have: people who book and **show up**."
 msgstr "Das bringt dir: Menschen, die buchen und **auch kommen**."
 
-#. A step of a made-up booking app's lesson. The name in bold is the setting “Take a deposit”.
+#. A step of a made-up booking app's lesson. The names in bold are a page of its settings and the setting “Take a deposit”.
 #: src/demo/company-lessons.ts
-msgctxt "brandDemo.k4dXc3"
-msgid "Turn on **Take a deposit**. People who pay a little show up."
-msgstr "**Anzahlung verlangen** einschalten. Wer einen Teil vorab bezahlt, kommt auch."
+msgctxt "brandDemo.5xdH4h"
+msgid "In **Payments**, turn on **Take a deposit**. People who pay a little show up."
+msgstr "Aktiviere unter **Zahlungen** die Option **Anzahlung verlangen**. Wer eine kleine Anzahlung leistet, kommt auch."
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.rvpuN_"

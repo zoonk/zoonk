@@ -938,6 +938,12 @@ msgctxt "KllSbw"
 msgid "Which is right?"
 msgstr "Which is right?"
 
+#. Adds a screen to a lesson that says one step in words, with no picture.
+#: src/page-lesson/add-menu.tsx
+msgctxt "v1D6Hk"
+msgid "Only words"
+msgstr "Only words"
+
 #. Adds a screen to a lesson.
 #: src/page-lesson/add-menu.tsx
 msgctxt "2_2yg-"
@@ -1052,9 +1058,7 @@ msgid "Paste your code"
 msgstr "Paste your code"
 
 #. What someone types in a command line, in a lesson.
-#. In a field of the product.
 #: src/page-lesson/code-block-field.tsx
-#: src/page-lesson/place-field.tsx
 msgctxt "rxjOVY"
 msgid "What they type"
 msgstr "What they type"
@@ -1080,11 +1084,11 @@ msgctxt "fYKkB5"
 msgid "Take this one out"
 msgstr "Take this one out"
 
-#. Over what a command line may show when something goes wrong. Beside it is what to do then.
+#. Over what people may see when a step goes wrong, such as an error. Beside it is what to do then.
 #: src/page-lesson/code-screen.tsx
-msgctxt "ArWRD9"
-msgid "It says"
-msgstr "It says"
+msgctxt "CUmVD8"
+msgid "You see"
+msgstr "You see"
 
 #. Over what to do when a command line shows something that went wrong.
 #: src/page-lesson/code-screen.tsx
@@ -1334,6 +1338,7 @@ msgstr "Open your keys"
 
 #: src/page-lesson/link-drawer.tsx
 #: src/page-lesson/screen-menu.tsx
+#: src/page-lesson/video-drawer.tsx
 msgctxt "jvo0vs"
 msgid "Save"
 msgstr "Save"
@@ -1342,6 +1347,7 @@ msgstr "Save"
 #: src/page-lesson/link-drawer.tsx
 #: src/page-lesson/screen-menu.tsx
 #: src/page-lesson/sort-screen.tsx
+#: src/page-lesson/video-drawer.tsx
 msgctxt "xw6vdR"
 msgid "Take it out"
 msgstr "Take it out"
@@ -1425,77 +1431,11 @@ msgctxt "78q8bF"
 msgid "Add a photo, screenshot or clip"
 msgstr "Add a photo, screenshot or clip"
 
-#. Under the place for a screenshot in a lesson. Draws the button or the field people look for, from its name.
+#. Under the place for a screenshot in a lesson. Keeps the step with its words alone.
 #: src/page-lesson/picture-screen.tsx
-msgctxt "IhMbwT"
-msgid "No picture? Draw it from its name"
-msgstr "No picture? Draw it from its name"
-
-#. What a step of a lesson draws: an option.
-#: src/page-lesson/place-field.tsx
-msgctxt "18IQXk"
-msgid "An option"
-msgstr "An option"
-
-#. What a step of a lesson draws: keys to press.
-#: src/page-lesson/place-field.tsx
-msgctxt "YFT4rG"
-msgid "Keys"
-msgstr "Keys"
-
-#. What a step of a lesson draws: a page, a menu, a file or an address to open.
-#: src/page-lesson/place-field.tsx
-msgctxt "R1ljej"
-msgid "A page or a file"
-msgstr "A page or a file"
-
-#. What a step of a lesson draws: a button.
-#: src/page-lesson/place-field.tsx
-msgctxt "IEAYDq"
-msgid "A button"
-msgstr "A button"
-
-#. What a step of a lesson draws: a switch.
-#: src/page-lesson/place-field.tsx
-msgctxt "sVBMTg"
-msgid "A switch"
-msgstr "A switch"
-
-#. What a step of a lesson draws: a field to type in.
-#: src/page-lesson/place-field.tsx
-msgctxt "4LAiRU"
-msgid "A field"
-msgstr "A field"
-
-#. The name of the button, setting or field a step of a lesson is about.
-#: src/page-lesson/place-field.tsx
-msgctxt "4FJLCf"
-msgid "Its name"
-msgstr "Its name"
-
-#. Example of the name of a button in an invoicing product.
-#: src/page-lesson/place-field.tsx
-msgctxt "r3BLNJ"
-msgid "Send invoice"
-msgstr "Send invoice"
-
-#. Where in the product a button or a setting is.
-#: src/page-lesson/place-field.tsx
-msgctxt "-GPoIx"
-msgid "Where it is"
-msgstr "Where it is"
-
-#. Example of where something is in an invoicing product.
-#: src/page-lesson/place-field.tsx
-msgctxt "mPYH9B"
-msgid "Invoices > New"
-msgstr "Invoices > New"
-
-#. Picks what a step of a lesson draws: a button, a field and so on.
-#: src/page-lesson/place-field.tsx
-msgctxt "Ag7O5B"
-msgid "What to draw"
-msgstr "What to draw"
+msgctxt "7dNJs2"
+msgid "No picture? Say it in words"
+msgstr "No picture? Say it in words"
 
 #. Example of the line over a chart in a lesson that sells an invoicing product.
 #: src/page-lesson/screen-editor.tsx
@@ -1558,19 +1498,26 @@ msgid "What do people get wrong?"
 msgstr "What do people get wrong?"
 
 #: src/page-lesson/screen-menu.tsx
+msgctxt "nnvuYo"
+msgid "More for this screen"
+msgstr "More for this screen"
+
+#: src/page-lesson/screen-menu.tsx
 msgctxt "_v3JMp"
 msgid "For people who can’t see it"
 msgstr "For people who can’t see it"
 
+#. A video that plays over the picture of a lesson's screen.
 #: src/page-lesson/screen-menu.tsx
-msgctxt "71YBl-"
-msgid "What the picture shows"
-msgstr "What the picture shows"
+#: src/page-lesson/video-drawer.tsx
+msgctxt "kBJUtE"
+msgid "Video"
+msgstr "Video"
 
 #: src/page-lesson/screen-menu.tsx
-msgctxt "nnvuYo"
-msgid "More for this screen"
-msgstr "More for this screen"
+msgctxt "iXNbPf"
+msgid "Rename"
+msgstr "Rename"
 
 #: src/page-lesson/screen-menu.tsx
 msgctxt "BnlJxu"
@@ -1581,6 +1528,17 @@ msgstr "Move earlier"
 msgctxt "-NNBIC"
 msgid "Move later"
 msgstr "Move later"
+
+#: src/page-lesson/screen-menu.tsx
+msgctxt "71YBl-"
+msgid "What the picture shows"
+msgstr "What the picture shows"
+
+#. Over the short name of one screen of a lesson, such as “Make the key”.
+#: src/page-lesson/screen-menu.tsx
+msgctxt "kfZOMo"
+msgid "Name in the list of steps"
+msgstr "Name in the list of steps"
 
 #. One of the cases people sort into groups, in a lesson.
 #: src/page-lesson/sort-screen.tsx
@@ -2411,7 +2369,7 @@ msgctxt "-EzTFR"
 msgid "Taken out"
 msgstr "Taken out"
 
-#. Puts a real picture where a step of a lesson has a drawing or only words.
+#. Puts a picture where a step of a lesson has only words.
 #: src/page-lesson/use-picture.tsx
 msgctxt "WXbhHB"
 msgid "Use a picture"
@@ -2574,14 +2532,44 @@ msgid "Take some out: a lesson has {count} screens at most."
 msgstr "Take some out: a lesson has {count} screens at most."
 
 #: src/page-lesson/use-screen-words.ts
-msgctxt "do0llK"
-msgid "Show something on one of these. At most {count} screens are words alone."
-msgstr "Show something on one of these. At most {count} screens are words alone."
-
-#: src/page-lesson/use-screen-words.ts
 msgctxt "R1sWgJ"
 msgid "The lesson’s own button is here already. Take this link out."
 msgstr "The lesson’s own button is here already. Take this link out."
+
+#. Over the field for a video's address.
+#: src/page-lesson/video-drawer.tsx
+msgctxt "e6Ph5-"
+msgid "Address"
+msgstr "Address"
+
+#: src/page-lesson/video-drawer.tsx
+msgctxt "ev0bTC"
+msgid "Paste the address of a video on YouTube, Vimeo, Wistia, Loom or Mux."
+msgstr "Paste the address of a video on YouTube, Vimeo, Wistia, Loom or Mux."
+
+#. The moment of a video where the part a lesson plays starts.
+#: src/page-lesson/video-drawer.tsx
+msgctxt "9tuudg"
+msgid "Starts at"
+msgstr "Starts at"
+
+#. The moment of a video where the part a lesson plays ends.
+#: src/page-lesson/video-drawer.tsx
+msgctxt "5Vrzee"
+msgid "Ends at"
+msgstr "Ends at"
+
+#. In the field for where a video stops: all the way to its end.
+#: src/page-lesson/video-drawer.tsx
+msgctxt "Ft48Nc"
+msgid "The end"
+msgstr "The end"
+
+#. On a lesson's screen that plays a video from its start to its end.
+#: src/page-lesson/video-drawer.tsx
+msgctxt "sdH93S"
+msgid "The whole video"
+msgstr "The whole video"
 
 #. Marks one of two pictures as the right one.
 #: src/page-lesson/which-screen.tsx

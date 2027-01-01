@@ -1244,6 +1244,12 @@ msgctxt "i5kB6Z"
 msgid "Lessons from {company} are back on {date}"
 msgstr "{company}에서 {date}부터 레슨을 다시 이용할 수 있어요"
 
+#. On a company's page, over its lessons that are in no course, under its courses. Each takes a minute or two.
+#: src/company/product-part.tsx
+msgctxt "sRVBW8"
+msgid "Quick lessons"
+msgstr "짧은 레슨"
+
 #. On the page of a company or a product nobody has made a lesson about yet.
 #: src/company/profile-empties.tsx
 msgctxt "q7sJ6u"
@@ -1308,6 +1314,19 @@ msgstr "{name}에서 일한다는 사실을 인증하면 해당 기업의 이용
 msgctxt "dHiIW_"
 msgid "People at {name} show up once they add it to their page."
 msgstr "페이지에 {name}을(를) 추가하면 해당 기업의 이용자가 여기에 표시돼요."
+
+#: src/company/whole-lesson.tsx
+#: src/components/copy-button.tsx
+#: src/people/own/share-sheet.tsx
+msgctxt "p556q3"
+msgid "Copied"
+msgstr "복사됨"
+
+#. A button over a company's whole lesson, which copies its words and its code as text.
+#: src/company/whole-lesson.tsx
+msgctxt "EfBYTs"
+msgid "Copy lesson"
+msgstr "레슨 복사"
 
 #. A small button at the top of a company's lesson, which opens all its screens on one page.
 #: src/company/whole-lesson.tsx
@@ -1433,12 +1452,6 @@ msgstr "{what} 복사"
 msgctxt "4l6vz1"
 msgid "Copy"
 msgstr "복사"
-
-#: src/components/copy-button.tsx
-#: src/people/own/share-sheet.tsx
-msgctxt "p556q3"
-msgid "Copied"
-msgstr "복사됨"
 
 #: src/components/course-start/course-start-failure.tsx
 #: src/lesson/see-plan-press.tsx

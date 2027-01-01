@@ -836,7 +836,6 @@ msgstr "Henüz nota yok"
 #: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
 #: src/lesson/completion/lesson-completion-moment.tsx
-#: src/lesson/controls/product-action.tsx
 #: src/lesson/lesson-main.tsx
 msgctxt "acrOoz"
 msgid "Continue"
@@ -2126,6 +2125,17 @@ msgstr "Oynat"
 msgctxt "Jh5_wi"
 msgid "Press here to go on"
 msgstr "Devam etmek için burayı seç"
+
+#: src/lesson/_components/screen-said.tsx
+msgctxt "EQpfkS"
+msgid "Finished"
+msgstr "Tamamlandı"
+
+#. The play button on a picture, which opens a video of it. {title} is what the lesson or the course is called.
+#: src/lesson/_components/watch-video.tsx
+msgctxt "1la1XL"
+msgid "Watch: {title}"
+msgstr "İzle: {title}"
 
 #. Read by screen readers before what one way of doing something does well.
 #: src/lesson/_components/ways-compared.tsx
