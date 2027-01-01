@@ -2332,9 +2332,9 @@ msgstr "The draft said something your material doesn’t: {named}. We didn’t k
 
 #. What the company gave can't become a lesson. {named} is the one thing that would do it, such as “A picture of the Rules page with one rule on it”.
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
-msgctxt "aNkjag"
-msgid "There’s no lesson in this yet. What would do it: {named}"
-msgstr "There’s no lesson in this yet. What would do it: {named}"
+msgctxt "LddK4k"
+msgid "There’s not enough here for a lesson yet. Add this: {named}"
+msgstr "There’s not enough here for a lesson yet. Add this: {named}"
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "IFgFYW"

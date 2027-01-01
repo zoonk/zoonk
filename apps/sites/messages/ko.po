@@ -2332,9 +2332,9 @@ msgstr "초안에 자료에 없는 내용이 있었어요: {named}. 저장하지
 
 #. What the company gave can't become a lesson. {named} is the one thing that would do it, such as “A picture of the Rules page with one rule on it”.
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
-msgctxt "aNkjag"
-msgid "There’s no lesson in this yet. What would do it: {named}"
-msgstr "아직 레슨을 만들 수 있는 내용이 없어요. 다음 내용을 추가해 보세요: {named}"
+msgctxt "LddK4k"
+msgid "There’s not enough here for a lesson yet. Add this: {named}"
+msgstr "아직 레슨을 만들기에 자료가 부족해요. 이 항목을 추가해 주세요: {named}"
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "IFgFYW"

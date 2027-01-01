@@ -86,7 +86,7 @@ function ChapterSection({
       {canEdit && !follows && (
         <Button
           aria-haspopup="dialog"
-          className="text-muted-foreground self-start"
+          className="text-muted-foreground gap-3 self-start"
           edge="start"
           icon={<PlusIcon aria-hidden="true" />}
           onClick={() => onOpen({ kind: "add", place: { chapterId: id, kind: "lesson" } })}
@@ -153,7 +153,7 @@ export function CourseScreen({ address, canEdit, children, saved }: ScreenProps)
       {canEdit && isReady && !isEmpty && !onPage?.isTranslation && (
         <Button
           aria-haspopup="dialog"
-          className="self-start"
+          className="gap-3 self-start"
           edge="start"
           icon={<PlusIcon aria-hidden="true" />}
           onClick={() => open({ kind: "add", place: { kind: "chapter" } })}

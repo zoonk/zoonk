@@ -26,7 +26,10 @@ export function LessonOpening({ stepId }: { stepId: string }) {
             />
           </>
         )}
-        <span aria-hidden="true">{lesson.title}</span>
+        {/* Whole on the next line when it doesn't fit beside its course. */}
+        <span aria-hidden="true" className="inline-block">
+          {lesson.title}
+        </span>
       </p>
     )
   );

@@ -2332,9 +2332,9 @@ msgstr "El borrador dijo algo que no aparece en tu material: {named}. No lo guar
 
 #. What the company gave can't become a lesson. {named} is the one thing that would do it, such as “A picture of the Rules page with one rule on it”.
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
-msgctxt "aNkjag"
-msgid "There’s no lesson in this yet. What would do it: {named}"
-msgstr "Aún no hay una lección aquí. Esto serviría: {named}"
+msgctxt "LddK4k"
+msgid "There’s not enough here for a lesson yet. Add this: {named}"
+msgstr "Aún no hay suficiente contenido para crear una lección. Agrega esto: {named}"
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "IFgFYW"

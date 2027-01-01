@@ -26,7 +26,7 @@ function CopyLesson({ lesson }: { lesson: PlayableLibraryLesson }) {
 
   return (
     <Button
-      className="text-muted-foreground self-start not-pointer-fine:hidden"
+      className="text-muted-foreground hidden self-start pointer-fine:inline-flex"
       edge="start"
       icon={isCopied ? <CheckIcon aria-hidden="true" /> : <CopyIcon aria-hidden="true" />}
       onClick={() => void copy(copyLessonMarkdown(lesson, toUrl))}
@@ -85,7 +85,7 @@ export function WholeLesson({
         opensOnField={false}
       >
         <SheetHeader>
-          <DrawerTitle>{lesson.title}</DrawerTitle>
+          <DrawerTitle className="company-title text-2xl leading-8">{lesson.title}</DrawerTitle>
           <CopyLesson lesson={lesson} />
         </SheetHeader>
         <DrawerContent className="pt-3 text-base" lang={lesson.language}>

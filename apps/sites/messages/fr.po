@@ -2332,9 +2332,9 @@ msgstr "Le brouillon contenait une information absente de tes documents : {name
 
 #. What the company gave can't become a lesson. {named} is the one thing that would do it, such as “A picture of the Rules page with one rule on it”.
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
-msgctxt "aNkjag"
-msgid "There’s no lesson in this yet. What would do it: {named}"
-msgstr "Il n’y a pas encore de leçon là-dedans. Il faudrait : {named}"
+msgctxt "LddK4k"
+msgid "There’s not enough here for a lesson yet. Add this: {named}"
+msgstr "Il n’y a pas encore assez d’éléments pour en faire une leçon. Ajoute ceci : {named}"
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "IFgFYW"

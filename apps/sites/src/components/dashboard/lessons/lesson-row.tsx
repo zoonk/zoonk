@@ -39,7 +39,7 @@ export function OpenedCount({ counts: { embedded, opened } }: { counts: Counts }
   const format = useFormatter();
 
   return (
-    <span aria-hidden="true" className="flex items-center gap-3">
+    <span aria-hidden="true" className="flex items-center gap-5">
       {embedded.opened > 0 && (
         <span className="flex items-center gap-1">
           <AppWindowIcon className="size-3.5" />
@@ -167,7 +167,8 @@ export function LessonLegend({ showsEmbedded }: { showsEmbedded: boolean }) {
       }),
     },
     {
-      className: "bg-surface-3",
+      // By night the bar's gray is too faint for a dot.
+      className: "bg-surface-3 inset-ring inset-ring-input",
       name: t({
         description:
           "In a legend of what people did with a lesson, beside “Went to your product” and “Finished it”. “They” is the people, so the three are verbs in the plural.",

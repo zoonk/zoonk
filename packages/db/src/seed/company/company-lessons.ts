@@ -583,7 +583,7 @@ export const COMPANY_COURSES: PageCourse[] = [
       "Send each job's invoice from your phone, and let Marlowick remind whoever is late",
       "Mande a fatura de cada trabalho pelo celular e deixe o Marlowick lembrar quem atrasar",
     ),
-    needs: t("You need a free account", "Você precisa de uma conta grátis"),
+    needs: t("You need a free Marlowick account", "Você precisa de uma conta grátis na Marlowick"),
     title: t("Get paid for every job", "Receba por cada trabalho"),
   },
 ];

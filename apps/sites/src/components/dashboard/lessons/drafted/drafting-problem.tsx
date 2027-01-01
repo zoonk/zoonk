@@ -32,7 +32,7 @@ export function useDraftingProblem() {
         ? t({
             description:
               "What the company gave can't become a lesson. {named} is the one thing that would do it, such as “A picture of the Rules page with one rule on it”.",
-            message: "There’s no lesson in this yet. What would do it: {named}",
+            message: "There’s not enough here for a lesson yet. Add this: {named}",
             values: { named },
           })
         : t("There’s nothing in this for people to do or see."),
