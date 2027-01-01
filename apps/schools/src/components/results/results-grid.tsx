@@ -127,7 +127,7 @@ const FEW_GRADES = 3;
 const NAMES = "4.5rem";
 
 /** Subjects stay at the start while the grades go by under them. */
-const STICKY_CLASS = "bg-background -ms-bleed ps-bleed sticky inset-s-0 z-10";
+const STICKY_CLASS = "bg-background -ms-bleed ps-bleed sticky -inset-s-bleed z-10";
 
 /** Every grade in every subject, in the school's or the town's own order. */
 export function ResultsGrid({
