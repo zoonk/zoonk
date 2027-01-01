@@ -21,7 +21,10 @@ async function TeachIt({
   const t = await getExtracted();
 
   const [training, cost] = trainingId
-    ? await Promise.all([getTraining({ company, trainingId }), getWritingCost(company)])
+    ? await Promise.all([
+        getTraining({ company, trainingId }),
+        getWritingCost({ company, trainingId }),
+      ])
     : [];
 
   if (trainingId && training?.status === "ready" && cost?.status === "ready") {

@@ -4,16 +4,19 @@ import { drawingOfScreens } from "../../../library/drawings/drawing-of-screens";
 import {
   type DrawnLine,
   type DrawnScreenLines,
-  editDrawnWords,
   listDrawnLines,
+  listDropNeeds,
 } from "../../../library/drawings/drawn-lines";
 import { type LessonDrawing } from "../../../library/drawings/lesson-drawing";
 import { loadDrawing } from "../../../library/drawings/load-lesson-drawing";
+import { type DropNeed, canGoWithout } from "../../../library/drawings/what-can-go";
 
 /** A lesson on a drawing, as somebody who writes it edits it: only words, and what it can do without. */
 export type DrawnDetail = {
   drawing: LessonDrawing;
   map: DrawnLine[];
+  /** What has to stay, whatever else goes. */
+  needs: DropNeed[];
   /** One for each of the lesson's screens, in order. */
   screens: DrawnScreenLines[];
   version: number;
@@ -41,13 +44,16 @@ export async function readDrawnDetail(
   const words = drawnLessonSchema.parse(row.words);
   const { map, screens } = listDrawnLines(words);
 
-  const canGo = (drop: string) =>
-    editDrawnWords(words, { dropped: [drop], onPicture: {}, said: {} }) !== null;
+  const needs = listDropNeeds(words);
 
   return {
     drawing,
     map,
-    screens: screens.map(({ drop, lines }) => ({ ...(drop && canGo(drop) && { drop }), lines })),
+    needs,
+    screens: screens.map(({ drop, lines }) => ({
+      ...(drop && canGoWithout(needs, [drop]) && { drop }),
+      lines,
+    })),
     version: steps[0]?.version ?? 0,
   };
 }

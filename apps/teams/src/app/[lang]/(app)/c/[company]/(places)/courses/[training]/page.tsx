@@ -3,6 +3,7 @@ import { LedPage, MadePage } from "@/components/courses/going/going-page";
 import { KeptPage } from "@/components/courses/going/kept-page";
 import { OurCourse } from "@/components/required/our-course";
 import { getCompanyPath } from "@/lib/company-paths";
+import { keepGiving } from "@/lib/give-paths";
 import { getProgress } from "@/lib/lead-reads";
 import { getMyCompany } from "@/lib/my-company";
 import { getTraining } from "@/lib/my-trainings";
@@ -48,7 +49,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-async function Course({ params }: Pick<Props, "params">) {
+async function Course({ params, searchParams }: Props) {
   const [t, { making, seen }, { company, training: trainingId }, mine] = await Promise.all([
     getExtracted(),
     readCourse({ params }),
@@ -64,7 +65,8 @@ async function Course({ params }: Pick<Props, "params">) {
 
   // A law's course of ours has nothing to edit: whoever runs the company has a page for it.
   if (making?.law && runsCompany(mine)) {
-    redirect({ href: getRequirementPath(address, trainingId), locale: await getAppLocale() });
+    const [query, locale] = await Promise.all([searchParams, getAppLocale()]);
+    redirect({ href: keepGiving(getRequirementPath(address, trainingId), query), locale });
   }
 
   if (making?.law && !seen) {
@@ -95,12 +97,12 @@ async function Course({ params }: Pick<Props, "params">) {
   );
 }
 
-export default async function CoursePage({ params }: Props) {
+export default async function CoursePage(props: Props) {
   const t = await getExtracted();
 
   return (
     <Suspense fallback={<PlaceChildPageSkeleton back={t("Courses")} />}>
-      <Course params={params} />
+      <Course {...props} />
     </Suspense>
   );
 }

@@ -690,6 +690,7 @@
     "./library/drawings/same-screen": "./src/library/drawings/same-screen.ts",
     "./library/drawings/save-drawn-lesson": "./src/library/drawings/save-drawn-lesson.ts",
     "./library/drawings/save-lesson-screens": "./src/library/drawings/save-lesson-screens.ts",
+    "./library/drawings/what-can-go": "./src/library/drawings/what-can-go.ts",
     "./library/example-lines/get-step-example-line": "./src/library/example-lines/get-step-example-line.ts",
     "./library/example-lines/prepare-example-lines": "./src/library/example-lines/prepare-example-lines.ts",
     "./library/exams/blueprint-content": "./src/library/exams/blueprint-content.ts",

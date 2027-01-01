@@ -161,7 +161,11 @@ function MainAction({
       );
     }
 
-    return isReady && <Give company={company} from={getGiveFrom(required)} isMain today={today} />;
+    return (
+      isReady && (
+        <Give company={company} from={getGiveFrom(required)} isMain opensByAddress today={today} />
+      )
+    );
   }
 
   const { length: count } = remind.people;

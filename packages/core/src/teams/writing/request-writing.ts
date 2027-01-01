@@ -11,11 +11,9 @@ import { hasLivePlan } from "../has-live-plan";
 import { type TeamsJob, type WritingPayer } from "../jobs";
 import { dropTired } from "../money/tried-enough";
 import { changeBrief } from "../trainings/brief";
-import { claimFreeCourse, findFreeCourseId } from "./claim-free-course";
+import { MAX_FREE_LESSONS, claimFreeCourse, findFreeCourseId } from "./claim-free-course";
 import { findLook, hasNamedEnough, isAtWork, openWork } from "./course-work";
 import { type NotHeld, holdCourse, holdLessons } from "./hold-writing";
-
-const MAX_FREE_LESSONS = 12;
 
 type Asked = {
   now?: Date;

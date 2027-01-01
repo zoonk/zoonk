@@ -3,7 +3,9 @@
 import { SettleCard } from "@/components/look/settle-card";
 import { useChange } from "@/components/use-change";
 import { checkCourseAction, writeAgainAction } from "@/lib/actions/training-actions";
+import { useEstimatedPrice } from "@zoonk/company-prices/estimated-price";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef, useState } from "react";
@@ -45,13 +47,15 @@ function NotWritten({ company, cost, lessons, trainingId }: OfCourse & { lessons
   );
 }
 
-function NotChecked({ company, trainingId }: Omit<OfCourse, "cost">) {
+function NotChecked({ company, cost: { checkCents, currency }, trainingId }: OfCourse) {
   const t = useExtracted();
+  const toEstimate = useEstimatedPrice(useAppLocale(), currency);
   const refusals = useCourseRefusals();
   const { change, pending } = useChange();
 
   return (
     <SettleCard
+      amount={checkCents === null ? undefined : toEstimate(checkCents)}
       title={t({
         description:
           "Nobody compared a course with the documents and rules a company gave for it, since they or its lessons changed.",

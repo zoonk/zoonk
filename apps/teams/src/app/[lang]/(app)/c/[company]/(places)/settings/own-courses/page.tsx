@@ -37,7 +37,7 @@ export default async function OwnCoursesPage({ params }: Props) {
         const [locale, { groups, who }, { currency, lessonCents }] = await Promise.all([
           lang(),
           getWhoLearnsAlone(address).then(readyOrMissing),
-          getWritingCost(address).then(readyOrMissing),
+          getWritingCost({ company: address }).then(readyOrMissing),
         ]);
 
         return (

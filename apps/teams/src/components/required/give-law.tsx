@@ -2,6 +2,7 @@
 
 import { useGive } from "@/components/give/give";
 import { type NamedThing } from "@/components/give/giving";
+import { useOpenByAddress } from "@/components/give/use-open-by-address";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
@@ -28,7 +29,14 @@ export function GiveLaw({
   what: NamedThing;
 }) {
   const t = useExtracted();
-  const { press } = useGive({ company, from: { first: { part, rows, trainingId }, what }, today });
+
+  const { openOn, press } = useGive({
+    company,
+    from: { first: { part, rows, trainingId }, what },
+    today,
+  });
+
+  useOpenByAddress(openOn, true);
 
   const goOn = useEffectEvent(() => {
     if (takeCarriedGiving(trainingId)) {

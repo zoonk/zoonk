@@ -16,6 +16,7 @@ import {
   type Draft,
   type GiveFrom,
   type NamedThing,
+  type PickedTo,
   getDueIn,
   hasTargets,
   mayBeJoined,
@@ -116,9 +117,18 @@ function WhoGetsIt({
   );
 }
 
-export function GiveToThem({ choices, company, from, onBack, onDone, today, what }: FormProps) {
+export function GiveToThem({
+  choices,
+  company,
+  from,
+  onBack,
+  onDone,
+  picked,
+  today,
+  what,
+}: FormProps & { picked: PickedTo | null }) {
   const { law, minutes, thing } = what;
-  const [draft, setDraft] = useDraft({ from, what });
+  const [draft, setDraft] = useDraft({ from, picked, what });
   const { isRead, preview, read } = usePreview({ company, draft, from, thing });
   const arriving = countArriving(preview, { from, whoeverJoins: draft.whoeverJoins });
 
@@ -184,7 +194,7 @@ export function GiveToThem({ choices, company, from, onBack, onDone, today, what
           <GiveWhen
             isKnown={isDayKnown}
             lawDueIn={lawDueIn}
-            onChange={(picked) => update({ when: picked })}
+            onChange={(next) => update({ when: next })}
             there={preview?.people}
             today={today}
             toldOn={toldOn}
@@ -208,7 +218,7 @@ export function GiveToThem({ choices, company, from, onBack, onDone, today, what
             canLink({ draft, from }) && (
               <LinkButton
                 busy={isLinking}
-                onClick={() => askFirst(() => planFirst(() => giveByLink(giving)))}
+                onClick={() => askFirst(() => planFirst(() => giveByLink(giving), giving.to))}
               />
             )
           }
@@ -223,7 +233,9 @@ export function GiveToThem({ choices, company, from, onBack, onDone, today, what
         left={left}
         onBack={onBack}
         // What was just written may be in a language some of them don't read.
-        onGive={() => (left > 0 ? askFirst(() => read(draft)) : planFirst(() => giveIt(giving)))}
+        onGive={() =>
+          left > 0 ? askFirst(() => read(draft)) : planFirst(() => giveIt(giving), giving.to)
+        }
         pending={pending}
         people={countPeople(preview) + arriving}
         preview={preview}

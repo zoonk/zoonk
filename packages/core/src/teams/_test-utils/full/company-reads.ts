@@ -148,6 +148,7 @@ export const COMPANY_READS: Partial<Record<string, readonly FullRead[]>> = {
     }),
   ],
   listSignedWords: Array.from({ length: 3 }, (_, after) => ({ input: () => ({ after }) })),
+  listTargets: [inOwnWorld(({ people }) => ({ personIds: [people.nina.id] }))],
   previewGiving: [
     {
       input: ({ draft }) => ({

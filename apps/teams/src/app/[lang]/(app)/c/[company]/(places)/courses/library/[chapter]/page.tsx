@@ -23,7 +23,7 @@ async function readCourse({ params }: Pick<Props, "params">) {
 
   const [seen, cost] = await Promise.all([
     getLibraryCourse({ chapterId, company }),
-    getWritingCost(company),
+    getWritingCost({ company }),
   ]);
 
   return { cost, seen };
