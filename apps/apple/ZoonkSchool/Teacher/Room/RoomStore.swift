@@ -233,12 +233,18 @@ extension Room {
       day: room.day, seenBy: room.seenBy, languages: room.languages, offersCards: room.offersCards,
       students: room.students.map {
         Student(
-          id: $0.enrollmentId, name: ShownName($0.name), isAway: $0.isAway, number: $0.number)
+          id: $0.enrollmentId, personID: $0.personId, name: ShownName($0.name),
+          isAway: $0.isAway, number: $0.number)
       },
-      subjects: room.subjects.map { Choice(id: $0.id, name: $0.name.additionalProperties) },
-      skills: room.skills.map { Choice(id: $0.id, name: ["en": $0.name]) },
-      lessons: room.lessons.map { Titled(id: $0.id, title: $0.title) },
-      topics: room.topics.map { Titled(id: $0.id, title: $0.title) }, teams: room.teams,
+      subjects: room.subjects.map {
+        Choice(id: $0.id, name: $0.name.additionalProperties, key: $0.key)
+      },
+      skills: room.skills.map {
+        Choice(id: $0.id, name: ["en": $0.name], picture: $0.picture?.url)
+      },
+      lessons: room.lessons.map { Titled(id: $0.id, title: $0.title, picture: $0.picture?.url) },
+      topics: room.topics.map { Titled(id: $0.id, title: $0.title, picture: $0.picture?.url) },
+      teams: room.teams,
       set: room.set.map {
         Questions(
           title: $0.title, skillID: $0.skillId, testID: $0.testId, sealed: $0.sealed,

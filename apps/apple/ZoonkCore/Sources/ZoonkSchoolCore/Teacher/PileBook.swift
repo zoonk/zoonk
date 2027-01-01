@@ -10,8 +10,9 @@ public struct AskedPage: Sendable {
 
   public var read: PageRead { settled.read }
 
-  public mutating func answer(_ number: Int, _ choice: Int?) {
+  public mutating func answer(_ number: Int, _ choice: Int?, isBoth: Bool = false) {
     settled.read.choices[number] = .some(choice)
+    if isBoth { settled.read.both.insert(number) }
     settled.doubts.removeAll { $0.number == number }
   }
 }
@@ -24,6 +25,7 @@ public struct ShownRead: Hashable, Sendable {
   }
 
   public let sheet: Int
+  public let personID: String
   public let name: ShownName
   /// Read before, so nothing of it was added.
   public let isAgain: Bool
@@ -55,6 +57,7 @@ public struct PileBook: Sendable {
   }
 
   public struct MissingPages: Hashable, Identifiable, Sendable {
+    public let personID: String
     public let name: ShownName
     public let sheet: Int
     public let pages: [Int]
@@ -102,12 +105,12 @@ public struct PileBook: Sendable {
     guard let sheet = paper.printed(number) else { return nil }
     if !sheet.rowsRead.isEmpty { return sheet.studentID }
     let hasAnother = sheets.values.contains { $0.studentID == sheet.studentID }
-    return hasAnother || paper.name(of: sheet.studentID) == nil ? nil : sheet.studentID
+    return hasAnother || paper.student(sheet.studentID) == nil ? nil : sheet.studentID
   }
 
   /// Whose the page a person is asked about is.
-  public func name(of asked: AskedPage) -> ShownName? {
-    paper.name(of: asked.studentID ?? owner(of: asked.read.sheet))
+  public func student(of asked: AskedPage) -> Pile.Student? {
+    paper.student(asked.studentID ?? owner(of: asked.read.sheet))
   }
 
   /// A question whose key was wrong gives everyone its point.
@@ -118,14 +121,14 @@ public struct PileBook: Sendable {
   }
 
   private func show(_ number: Int, isAgain: Bool = false) -> ShownRead? {
-    guard let name = paper.name(of: owner(of: number)) else { return nil }
+    guard let student = paper.student(owner(of: number)) else { return nil }
     let here = sheets[number]
     let of = paper.pages(of: number).count
     let isScored =
       here.map { $0.pages.count == of && $0.of > 0 } == true && !isAgain && !paper.pile.isFirst
 
     return ShownRead(
-      sheet: number, name: name, isAgain: isAgain,
+      sheet: number, personID: student.personID, name: student.name, isAgain: isAgain,
       pagesRead: pagesIn(number).count + (empty[number] ?? []).count, pagesOf: of,
       score: isScored ? here.map { .init(got: $0.got, of: $0.of) } : nil,
       waiting: here?.waiting ?? 0)
@@ -216,7 +219,7 @@ public struct PileBook: Sendable {
     let pagesIn = pagesIn(number)
     let owner = owner(of: number)
 
-    if paper.printed(number) == nil || (!pagesIn.isEmpty && paper.name(of: owner) == nil) {
+    if paper.printed(number) == nil || (!pagesIn.isEmpty && paper.student(owner) == nil) {
       return Step(isStranger: true)
     }
 
@@ -245,11 +248,12 @@ public struct PileBook: Sendable {
       let number = sheet.number
       let seen = Set(pagesIn(number) + (empty[number] ?? []).map(\.page))
       let pages = paper.pages(of: number).map(\.page).filter { !seen.contains($0) }
-      guard let name = paper.name(of: owner(of: number)), !seen.isEmpty, !pages.isEmpty else {
+      guard let student = paper.student(owner(of: number)), !seen.isEmpty, !pages.isEmpty else {
         return nil
       }
 
-      return MissingPages(name: name, sheet: number, pages: pages)
+      return MissingPages(
+        personID: student.personID, name: student.name, sheet: number, pages: pages)
     }
   }
 
@@ -285,7 +289,8 @@ extension SheetOnDevice {
     self.page = page.read.page
     answers = questions.map {
       Answer(
-        id: UUID(), questionID: rows[$0 - 1].questionID, choice: page.read.choices[$0] ?? nil)
+        id: UUID(), questionID: rows[$0 - 1].questionID, choice: page.read.choices[$0] ?? nil,
+        isBoth: page.read.both.contains($0))
     }
     pictures = Dictionary(
       questions.compactMap { number in

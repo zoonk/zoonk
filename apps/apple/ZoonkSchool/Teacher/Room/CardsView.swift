@@ -71,7 +71,11 @@ struct CardsView: View {
           .pageColumnFrame()
         }
 
-        stillToAnswer(here.filter { asked.answers[$0.id] == nil })
+        WhoAnswered(students: here, answered: Set(asked.answers.keys)) {
+          tapping = Tapping(studentID: $0)
+        }
+        .listRowEdges()
+        .pageColumnFrame()
       }
       .padding(.top, 16)
     }
@@ -85,7 +89,7 @@ struct CardsView: View {
             comment: "Keeps what a class answered to one question of a test, which nobody sees yet."
           )
         } else {
-          Text("Show the answer", tableName: "Teacher")
+          Text("Show everyone the answer", tableName: "Teacher")
         }
       }
       .buttonStyle(.mainAction)
@@ -111,28 +115,62 @@ struct CardsView: View {
       comment: "How many students are here, of how many in the class.")
     return BigQuantity(words, style: .heroTitle).announcesStatus(words)
   }
+}
 
-  /// Who hasn't answered yet, each a tap away from the teacher answering for them.
-  private func stillToAnswer(_ students: [Room.Student]) -> some View {
-    ScrollView(.horizontal) {
-      HStack(spacing: 8) {
+/// The class's faces, faded until each answers. There's no check, which would read as right. A tap
+/// answers for whoever has no card.
+private struct WhoAnswered: View {
+  let students: [Room.Student]
+  let answered: Set<String>
+  let pick: (String) -> Void
+
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  var body: some View {
+    ScrollView {
+      LazyVGrid(
+        columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 7), spacing: 8
+      ) {
         ForEach(students) { student in
+          let hasAnswered = answered.contains(student.id)
+
           Button {
-            tapping = Tapping(studentID: student.id)
+            pick(student.id)
           } label: {
-            Text(verbatim: student.name.short)
+            VStack(spacing: 2) {
+              PersonFace(
+                person: FacePerson(id: student.personID, initials: student.name.initials),
+                size: 36
+              )
+              .opacity(hasAnswered ? 1 : 0.3)
+              Text(verbatim: student.name.short)
+                .typeStyle(hasAnswered ? .small.weight(.medium) : .small)
+                .dynamicTypeSize(...DynamicTypeSize.large)
+                .foregroundStyle(hasAnswered ? Color(.foreground) : .mutedForeground)
+                .lineLimit(1)
+            }
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(.rect)
           }
-          .buttonStyle(.outline)
+          .buttonStyle(.press)
+          .accessibilityElement(children: .ignore)
+          .accessibilityLabel(
+            hasAnswered
+              ? Text(
+                "\(student.name.full), answered", tableName: "Teacher",
+                comment: "A student has answered. The variable is the student.")
+              : Text(verbatim: student.name.full)
+          )
+          .accessibilityAddTraits(.isButton)
+          .accessibilityAction(.default) { pick(student.id) }
         }
       }
-      .listRowEdges()
     }
-    .scrollIndicators(.hidden)
-    .pageColumnFrame()
-    // The camera over it keeps its height once everybody answered.
-    .frame(minHeight: minimumRowHeight)
+    .scrollBounceBehavior(.basedOnSize)
+    .frame(maxHeight: 232)
+    .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: answered)
     .accessibilityElement(children: .contain)
-    .accessibilityLabel(Text("Not answered yet", tableName: "Teacher"))
+    .accessibilityLabel(Text("Who has answered", tableName: "Teacher"))
   }
 }
 
@@ -175,10 +213,11 @@ private struct TapStudents: View {
           let hasAnswered = answered.contains(student.id)
 
           FaceTile(
-            id: student.id, name: student.name,
-            tone: student.id == pickedID ? .outline : hasAnswered ? .solid : .plain,
-            isOn: hasAnswered, mark: hasAnswered ? "checkmark" : nil
+            id: student.personID, name: student.name,
+            tone: student.id == pickedID ? .outline : .plain, isOn: hasAnswered
           ) { pickedID = student.id }
+          // No check, which would read as right.
+          .opacity(hasAnswered || student.id == pickedID ? 1 : 0.4)
         }
       }
       .listBlock()

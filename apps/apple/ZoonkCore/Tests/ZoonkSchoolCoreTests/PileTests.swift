@@ -26,8 +26,8 @@ struct PileLookTests {
         reading([0, Self.unsure, Self.unsure]), reading([0, Self.unsure, Self.unsure]),
         reading([0, Self.unsure, Self.unsure])))
     #expect(settled.doubts.map(\.number) == [2, 3])
-    // With its own piece of paper.
-    #expect(settled.doubts.map(\.piece?.width) == [12, 13])
+    // As dark as each was read, next to the darkest of its row.
+    #expect(settled.doubts.map(\.shades) == [[0.5, 1, 0], [0.5, 1, 0]])
     #expect(settled.read.choices[1] == 0)
   }
 
@@ -58,15 +58,12 @@ struct PileLookTests {
       rows: answers.enumerated().map {
         ReadRow(
           number: $0 + 1, answer: $1 == Self.unsure ? nil : $1, isDoubtful: $1 == Self.unsure,
-          bubbles: [])
+          bubbles: [], marks: [0.2, 0.4, 0.01])
       }, outline: [], cuts: Cuts(boxes: written))
   }
 
   private struct Cuts: PageCuts {
     let boxes: [Int: Data?]
-    func row(_ number: Int) -> GrayImage? {
-      GrayImage(width: 10 + number, height: 2) { _ in }
-    }
     func written() -> [Int: Data?] { boxes }
     func nameStrip() -> GrayImage? { nil }
   }
@@ -137,13 +134,25 @@ struct PileBookTests {
   @Test func aRowAPersonAnsweredCountsAndABlankOneIsABlank() throws {
     var book = book()
     var unsure = page(1, 1)
-    unsure.doubts = [1, 2].map { Doubt(number: $0, bubbles: 4, piece: nil) }
+    unsure.doubts = [1, 2].map { Doubt(number: $0, marks: [0, 0.3, 0.2, 0]) }
     _ = book.take(unsure)
     #expect(book.answerAsked { $0.answer(1, nil) }.saved.isEmpty)
     let saved = try #require(book.answerAsked { $0.answer(2, 1) }.saved.first)
     let sent = SheetOnDevice(saved, of: pile(), at: .now)
     #expect(sent.answers.prefix(3).map(\.choice) == [nil, 1, 1])
     #expect(book.take(page(1, 2)).shown?.score == .init(got: 3, of: 4))
+  }
+
+  /// Two marks that were both meant are an answer, and a wrong one, never a blank.
+  @Test func twoMarksThatWereBothMeantAreSentAsBoth() throws {
+    var book = book()
+    var unsure = page(1, 1)
+    unsure.doubts = [Doubt(number: 1, marks: [0.4, 0.4, 0, 0])]
+    _ = book.take(unsure)
+    let saved = try #require(book.answerAsked { $0.answer(1, nil, isBoth: true) }.saved.first)
+    let sent = SheetOnDevice(saved, of: pile(), at: .now)
+    #expect(sent.answers.first?.isBoth == true)
+    #expect(sent.answers.first?.choice == nil)
   }
 
   @Test func readsAgainASheetTheSchoolTurnedDown() {

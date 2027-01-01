@@ -48,7 +48,9 @@ final class SheetKind: SchoolWaitingKind {
   {
     let input = ZoonkSchoolsAPI.Components.Schemas.SendTestSheetInput(
       answers: sheet.answers.map {
-        .init(choice: $0.choice, id: $0.id.uuidString.lowercased(), questionId: $0.questionID)
+        .init(
+          choice: $0.choice, id: $0.id.uuidString.lowercased(), isBoth: $0.isBoth,
+          questionId: $0.questionID)
       }, assignmentId: sheet.assignmentID, at: sheet.at, by: sheet.by,
       enrollmentId: sheet.studentID, sheet: sheet.sheet)
     let files = sheet.pictures.sorted { $0.key < $1.key }.map { question, picture in
@@ -184,6 +186,9 @@ extension Pile {
       sheets: pile.sheets.map {
         Sheet(
           number: $0.number, variant: $0.variant, studentID: $0.enrollmentId, rowsRead: $0.rowsRead)
-      }, students: pile.students.map { Student(id: $0.enrollmentId, name: ShownName($0.name)) })
+      },
+      students: pile.students.map {
+        Student(id: $0.enrollmentId, personID: $0.personId, name: ShownName($0.name))
+      })
   }
 }

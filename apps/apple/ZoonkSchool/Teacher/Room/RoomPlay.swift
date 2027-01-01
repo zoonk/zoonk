@@ -116,7 +116,7 @@ private struct AskedView: View {
         Button {
           store.change { $0.show() }
         } label: {
-          Text("Show the answer", tableName: "Teacher")
+          Text("Show everyone the answer", tableName: "Teacher")
         }
         .buttonStyle(.mainAction)
       }
@@ -208,17 +208,14 @@ private struct QuestionInRoom: View {
   }
 
   private func choice(_ index: Int, _ words: String, isRight: Bool) -> some View {
-    VStack(alignment: .leading, spacing: 8) {
+    let shape = RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
+    // Once the answer is shown, the others step back from it.
+    let isQuiet = isShown && !isRight
+
+    return VStack(alignment: .leading, spacing: 8) {
       HStack(spacing: 16) {
         Text(verbatim: letter(of: index)).foregroundStyle(.mutedForeground)
         LessonTextBlocks(words).frame(maxWidth: .infinity, alignment: .leading)
-        if isRight {
-          Image(systemName: "checkmark")
-            .foregroundStyle(Color(.success))
-            .accessibilityLabel(
-              Text(
-                "Right", tableName: "Teacher", comment: "[button] A student's answer is right."))
-        }
         if let hands {
           CountButton(
             label: Text(
@@ -227,18 +224,23 @@ private struct QuestionInRoom: View {
           ) { count(index) }
         }
       }
-      .typeStyle(.rowTitle)
-      .frame(minHeight: 32)
+      .typeStyle(.answerOption)
+      .foregroundStyle(isQuiet ? .mutedForeground : Color(.foreground))
+      .frame(minHeight: 36)
 
       if let bars { CountBar(count: bars[index], most: bars.max() ?? 0, isRight: isRight) }
     }
     .padding(.horizontal, 16)
     .padding(.vertical, 12)
-    .background(.muted, in: .rect(cornerRadius: Radius.xl))
-    .overlay {
-      if isRight { RoundedRectangle(cornerRadius: Radius.xl).strokeBorder(.success, lineWidth: 2) }
-    }
+    .background(
+      isRight ? Color.success.opacity(0.12) : .muted.opacity(isQuiet ? 0.5 : 0.7), in: shape
+    )
+    .overlay { if isRight { shape.strokeBorder(.success, lineWidth: 2) } }
     .accessibilityElement(children: hands == nil ? .combine : .contain)
+    .accessibilityValue(
+      isRight
+        ? Text("Right", tableName: "Teacher", comment: "[button] A student's answer is right.")
+        : Text(verbatim: ""))
   }
 }
 
@@ -263,7 +265,7 @@ struct CountButton: View {
         }
         .labelStyle(.iconOnly)
       }
-      .buttonStyle(.ghost.icon)
+      .buttonStyle(.outline.icon)
     }
   }
 }

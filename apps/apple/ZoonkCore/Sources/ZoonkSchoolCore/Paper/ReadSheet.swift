@@ -59,23 +59,6 @@ public func cutOut(_ image: GrayImage, _ box: PaperBox, _ toPicture: PageMap) ->
   }
 }
 
-/// Left of the bubbles, so a person knows which row they look at.
-private let pieceNumber = 10.0
-
-/// With a little of the rows above and below, as an eye needs.
-private let pieceHeight = rowHeight * 1.3
-
-/// The row itself, cut out for a person to look at.
-public func cutRow(_ image: GrayImage, _ row: BubbleRow, _ toPicture: PageMap) -> GrayImage {
-  let first = row.bubbles[0]
-  let last = row.bubbles[row.bubbles.count - 1]
-  return cutOut(
-    image,
-    PaperBox(
-      x: first.x - pieceNumber, y: first.y - pieceHeight / 2,
-      width: last.x - first.x + pieceNumber + rowHeight, height: pieceHeight), toPicture)
-}
-
 /// Shade changes slowly across a page, so each small square is judged against its own paper.
 private let square = 24
 

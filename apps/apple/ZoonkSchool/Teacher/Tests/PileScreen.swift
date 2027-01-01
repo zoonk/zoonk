@@ -45,6 +45,8 @@ private struct PileReading: View {
   @State private var model: PileModel
   @State private var hasCamera = true
   @State private var isPicking = false
+  /// Asked about the pages still to read before any result.
+  @State private var isLeaving = false
   @State private var files: [URL] = []
 
   let pile: Pile
@@ -80,10 +82,22 @@ private struct PileReading: View {
     }
   }
 
-  private func reading(_ book: PileBook) -> some View {
+  @ViewBuilder private func reading(_ book: PileBook) -> some View {
     let read = book.count
+
+    if let asked = book.asked.first {
+      AskPerson(book: book, asked: asked, model: model, unread: read.unread)
+        // Another page is another question, from its first doubt.
+        .id("\(asked.read.sheet):\(asked.read.page)")
+    } else if isLeaving {
+      PagesLeft(missing: book.missing, read: { isLeaving = false }, goOn: { dismiss() })
+    } else {
+      camera(book, read)
+    }
+  }
+
+  private func camera(_ book: PileBook, _ read: PileBook.Count) -> some View {
     let isAllRead = read.count == read.of
-    let asked = book.asked.first
     // Somebody is away on most test days, so the way on doesn't wait for the last one.
     let isMostRead = read.count > 0 && read.count * 2 >= read.of
 
@@ -94,23 +108,23 @@ private struct PileReading: View {
         ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
 
       layout {
-        if !isAllRead || asked != nil {
-          SheetsCamera(
-            book: book, model: model, isPaused: asked != nil || model.isReadingFile
-          ) { hasCamera = false }
+        if !isAllRead {
+          SheetsCamera(book: book, model: model, isPaused: model.isReadingFile) {
+            hasCamera = false
+          }
         }
 
-        panel(book, read, asked, isAllRead: isAllRead)
-          .frame(width: isWide && !(isAllRead && asked == nil) ? 360 : nil)
+        panel(read, isAllRead: isAllRead)
+          .frame(width: isWide && !isAllRead ? 360 : nil)
           // Large text never covers the camera whole.
-          .frame(maxHeight: isWide || (isAllRead && asked == nil) ? nil : room.size.height * 0.6)
-          .fixedSize(horizontal: false, vertical: !isWide && !(isAllRead && asked == nil))
+          .frame(maxHeight: isWide || isAllRead ? nil : room.size.height * 0.6)
+          .fixedSize(horizontal: false, vertical: !isWide && !isAllRead)
       }
     }
     .bottomBar {
-      if isMostRead, asked == nil, !model.isReadingFile {
+      if isMostRead, !model.isReadingFile {
         Button {
-          dismiss()
+          if book.missing.isEmpty { dismiss() } else { isLeaving = true }
         } label: {
           Text(
             "Done", tableName: "Teacher",
@@ -121,22 +135,14 @@ private struct PileReading: View {
     }
   }
 
-  private func panel(
-    _ book: PileBook, _ read: PileBook.Count, _ asked: AskedPage?, isAllRead: Bool
-  ) -> some View {
+  private func panel(_ read: PileBook.Count, isAllRead: Bool) -> some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 20) {
         NowRead(
-          book: book, asked: asked, model: model, isWaiting: !isAllRead && !model.isReadingFile,
-          unread: read.unread)
-
-        if asked == nil {
-          missing(book)
-          Progress(
-            read: read, hasCamera: hasCamera, isReading: model.isReadingFile,
-            pickFile: isAllRead ? nil : { isPicking = true })
-        }
-
+          model: model, hasRead: read.count > 0, isWaiting: !isAllRead && !model.isReadingFile)
+        Progress(
+          read: read, hasCamera: hasCamera, isReading: model.isReadingFile,
+          pickFile: isAllRead ? nil : { isPicking = true })
         if store.onDevice(pile.assignmentID).contains(where: \.wasTried) { SavedOnDevice() }
       }
       .padding(.vertical, 20)
@@ -145,28 +151,6 @@ private struct PileReading: View {
       .pageColumnFrame()
     }
     .scrollBounceBehavior(.basedOnSize)
-  }
-
-  /// Whose test isn't whole yet. A page left at the bottom of a bag is found now, or never.
-  @ViewBuilder
-  private func missing(_ book: PileBook) -> some View {
-    // The one just read says it by itself.
-    let missing = book.missing.filter { $0.sheet != model.shown?.sheet }
-
-    if !missing.isEmpty {
-      VStack(alignment: .leading, spacing: 4) {
-        ForEach(missing) { one in
-          ForEach(one.pages, id: \.self) { page in
-            FactLine(symbol: "exclamationmark.circle", color: .warning) {
-              Text(
-                "\(one.name.full): page \(page) is missing", tableName: "Teacher",
-                comment: "A student, then a page of their test.")
-            }
-          }
-        }
-      }
-      .typeStyle(.body)
-    }
   }
 }
 
@@ -184,15 +168,12 @@ private struct Progress: View {
       VStack(spacing: 8) {
         Meter(value: Double(read.count), total: Double(max(read.of, 1)))
           .accessibilityHidden(true)
-        HStack {
-          DayDetail(
-            words: String(
-              localized: "\(read.count) read", table: "Teacher",
-              comment: "How many tests of a pile were read."))
-          Spacer()
-          DayDetail(words: read.of.formatted())
-        }
-        .accessibilityElement(children: .combine)
+        Text(
+          "\(read.count) of \(read.of) read", tableName: "Teacher",
+          comment: "How many of a class's paper tests were read, of all of them."
+        )
+        .typeStyle(.rowTitle.monospacedDigit())
+        .frame(maxWidth: .infinity, alignment: .leading)
       }
 
       if let pickFile, hasCamera {

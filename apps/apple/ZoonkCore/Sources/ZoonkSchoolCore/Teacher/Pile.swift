@@ -41,10 +41,12 @@ public struct Pile: Codable, Hashable, Sendable {
   public struct Student: Codable, Hashable, Identifiable, Sendable {
     /// Their enrollment.
     public let id: String
+    public let personID: String
     public var name: ShownName
 
-    public init(id: String, name: ShownName) {
+    public init(id: String, personID: String? = nil, name: ShownName) {
       self.id = id
+      self.personID = personID ?? id
       self.name = name
     }
   }
@@ -122,6 +124,8 @@ public struct SheetOnDevice: Codable, Hashable, Sendable {
     public let id: UUID
     public let questionID: String
     public let choice: Int?
+    /// Two were marked and both were meant, which is an answer and a wrong one.
+    public var isBoth = false
   }
 
   public let assignmentID: String
@@ -165,9 +169,7 @@ public struct PilePaper: Sendable {
 
   func printed(_ number: Int) -> Pile.Sheet? { pile.sheets.first { $0.number == number } }
 
-  func name(of studentID: String?) -> ShownName? {
-    pile.students.first { $0.id == studentID }?.name
-  }
+  func student(_ id: String?) -> Pile.Student? { pile.students.first { $0.id == id } }
 
   func pages(of number: Int) -> [SheetPage] {
     printed(number).flatMap { pages[$0.variant] } ?? []

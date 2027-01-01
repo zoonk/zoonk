@@ -74,14 +74,21 @@ private struct RoomBefore: View {
   }
 }
 
-/// What a teacher is about to ask and how the class answers. One press starts it.
+/// What a teacher is about to ask, how the class answers, and the other ways to ask. One press starts it.
 private struct RoomStart: View {
+  private enum Opened: Identifiable {
+    case cards, lessons, others, questions
+    var id: Self { self }
+  }
+
   private static let shown = 5
 
+  @Environment(\.openURL) private var openURL
   @State private var usesCards: Bool
   @State private var isRace = false
   /// Nil until the teacher moves somebody: the tables of the class's last race.
   @State private var picked: [[String]]?
+  @State private var opened: Opened?
 
   let room: Room
   @Binding var place: RoomPlace
@@ -102,165 +109,220 @@ private struct RoomStart: View {
   private var teams: [[String]] { room.seated(at: picked ?? room.teams) }
 
   var body: some View {
-    ZoonkList {
-      Section {
-        if !isTest, room.subjects.count > 1 {
-          PickChips(
-            choices(room.subjects), picked: room.classSubjectID,
-            name: Text("Subjects", tableName: "Teacher")
-          ) {
-            place.classSubjectID = $0
-            place.skillID = nil
-          }
-          .listBlock()
+    if let set = room.set, isRace {
+      ZoonkList {
+        Section { PickTeams(students: room.here, teams: teams) { picked = $0 }.listBlock() }
+      }
+      .bottomBar {
+        Button {
+          isRace = false
+        } label: {
+          Text("Back", tableName: "Teacher", comment: "[button] Goes back to the page before.")
+        }
+        .buttonStyle(.outline)
+        startButton(set, teams)
+      }
+    } else {
+      ZoonkList {
+        if !isTest, room.subjects.count > 1 { Section { subjects.listBlock() } }
+
+        if let set = room.set {
+          Section { cover(set).listBlock() }
+          Section { doors.listBlock() }
+        } else {
+          nothingToAsk
         }
       }
+      .presentsSheet(item: $opened) { sheet($0) }
+    }
+  }
 
+  private var subjects: some View {
+    SubjectRow(
+      subjects: room.subjects.map { one in
+        SubjectRow.Subject(
+          id: one.id, name: SchoolSubject.name(one.name, in: room.languages),
+          art: .subject(one.key, languages: room.languages)
+        ) {
+          place.classSubjectID = one.id
+          place.skillID = nil
+        }
+      }, current: room.classSubjectID)
+  }
+
+  private func startButton(_ set: Room.Questions, _ teams: [[String]]) -> some View {
+    Button {
+      start(usesCards && room.offersCards, teams)
+    } label: {
+      Text(
+        "Start", tableName: "Teacher", comment: "[start-button] Starts asking a class questions.")
+    }
+    .buttonStyle(.mainAction)
+  }
+
+  private func questions(of set: Room.Questions) -> [RoomQuestion] {
+    isTest ? set.questions : Array(set.questions.prefix(Self.shown))
+  }
+
+  private func cover(_ set: Room.Questions) -> some View {
+    SchoolShelf {
+      SchoolCover(
+        .kind(.askClass), title: set.title,
+        line: String(
+          localized: "\(questions(of: set).count) questions", table: "Teacher",
+          comment: "[practice-count] The questions of a quick check.")
+      ) {
+        startButton(set, [])
+      } fields: {
+        if room.offersCards, !isTest {
+          Menu {
+            Toggle(isOn: answers(byCards: true)) { Text(Self.cards) }
+            Toggle(isOn: answers(byCards: false)) { Text(Self.hands) }
+          } label: {
+            HStack(spacing: 6) {
+              Image(systemName: usesCards ? "qrcode" : "hand.raised")
+              Text(usesCards ? Self.cards : Self.hands)
+              Image(systemName: "chevron.up.chevron.down").typeStyle(.meta)
+            }
+          }
+          .menuSwitches()
+          .menuStyle(.button)
+          .buttonStyle(.outline)
+          .onCover()
+          .accessibilityLabel(Text("How the class answers", tableName: "Teacher"))
+          .accessibilityValue(Text(usesCards ? Self.cards : Self.hands))
+        }
+      }
+      .openingLine { opened = .questions }
+    }
+  }
+
+  private func answers(byCards: Bool) -> Binding<Bool> {
+    Binding {
+      usesCards == byCards
+    } set: { _ in
+      usesCards = byCards
+    }
+  }
+
+  /// The other ways to ask, each a press away.
+  @ViewBuilder private var doors: some View {
+    Doors {
+      if !isTest {
+        Door(
+          String(
+            localized: "A race", table: "Teacher",
+            comment: "Tables of a class racing by what they know."), kind: .goal
+        ) { isRace = true }
+        if room.skills.count > 1 {
+          Door(String(localized: Self.others), kind: .unknown) { opened = .others }
+        }
+        if !room.lessons.isEmpty {
+          Door(String(localized: Self.showLesson), kind: .wall) { opened = .lessons }
+        }
+      }
+      if usesCards, room.offersCards {
+        Door(String(localized: Self.cards), kind: .papers) { opened = .cards }
+      }
+    }
+  }
+
+  private static let cards = LocalizedStringResource(
+    "Cards", table: "Teacher", comment: "Paper cards a class holds up to answer.")
+  private static let hands = LocalizedStringResource(
+    "Hands", table: "Teacher", comment: "Students raise their hands to answer.")
+  private static let others = LocalizedStringResource("Other questions", table: "Teacher")
+  private static let showLesson = LocalizedStringResource("Show a lesson", table: "Teacher")
+
+  /// A class whose lessons ask with pictures has no questions of this kind, and its lessons go on the
+  /// wall whole.
+  @ViewBuilder private var nothingToAsk: some View {
+    if room.lessons.isEmpty {
       Section {
-        if !isTest, room.skills.count > 1 {
-          FlowLayout(spacing: 8) {
-            ForEach(choices(room.skills)) { skill in
-              ToggleChip(isOn: skill.id == room.set?.skillID, kind: .one) {
+        SchoolShelf {
+          SchoolCover(
+            .kind(.plan), title: String(localized: "Plan a lesson first", table: "Teacher"),
+            line: String(localized: "Its questions show up here", table: "Teacher")
+          ) {
+            WebPageButton(
+              words: Text(
+                "Open the plan", tableName: "Teacher",
+                comment: "[button] Opens what a class is going to be taught."),
+              page: WebAddress.school(
+                "classes/\(room.classID)/plan", query: ["subject": room.classSubjectID])
+            )
+            .buttonStyle(.mainAction)
+          }
+        }
+        .listBlock()
+      }
+    } else {
+      Section { lessons.listBlock() }
+    }
+
+    if !room.topics.isEmpty {
+      Section {
+        titled(room.topics) {
+          WebAddress.school("library/\($0.id)/plan", query: ["class": room.classSubjectID])
+        }
+        .listBlock()
+      }
+    }
+  }
+
+  /// Any lesson the class is at can go on its board, on the web's own page.
+  private var lessons: some View {
+    titled(room.lessons) {
+      WebAddress.school(
+        "classes/\(room.classID)/show/\($0.id)",
+        query: ["asking": "1", "subject": room.classSubjectID])
+    }
+  }
+
+  private func titled(_ all: [Room.Titled], page: @escaping (Room.Titled) -> URL) -> some View {
+    Doors {
+      ForEach(all) { one in
+        Door(
+          one.title, art: .picture(one.picture, fallback: PictureKind.lesson.sticker),
+          isOnWeb: true
+        ) { openURL(page(one)) }
+      }
+    }
+  }
+
+  @ViewBuilder private func sheet(_ opened: Opened) -> some View {
+    switch opened {
+    case .cards:
+      DetailsSheet(title: Text(Self.cards)) { Section { HoldCard().listBlock() } }
+    case .lessons:
+      DetailsSheet(title: Text(Self.showLesson)) { Section { lessons.listBlock() } }
+    case .others:
+      DetailsSheet(title: Text(Self.others)) {
+        Section {
+          Doors {
+            ForEach(room.skills) { skill in
+              Door(
+                SchoolSubject.name(skill.name, in: room.languages),
+                art: .picture(skill.picture, fallback: PictureKind.askClass.sticker),
+                isPicked: skill.id == room.set?.skillID
+              ) {
+                self.opened = nil
                 place.skillID = skill.id
-              } label: {
-                Text(withSigns: skill.name)
               }
             }
           }
-          .accessibilityElement(children: .contain)
-          .accessibilityLabel(Text("Skills", tableName: "Teacher"))
           .listBlock()
         }
       }
-
-      if let set = room.set {
-        Section { PageHeader(set.title).listBlock() }
-
-        Section {
-          if !isRace { questions(isTest ? set.questions : Array(set.questions.prefix(Self.shown))) }
-        }
-
-        Section {
-          if !isTest {
-            FlowLayout(spacing: 8) {
-              way(
-                Text(
-                  "Questions", tableName: "Teacher",
-                  comment: "[question-label] Asks a class a few questions."), !isRace
-              ) { isRace = false }
-              way(
-                Text(
-                  "Race", tableName: "Teacher",
-                  comment: "Tables of a class racing by what they know."), isRace
-              ) { isRace = true }
-            }
-            .listBlock()
-          }
-        }
-
-        Section {
-          if isRace { PickTeams(students: room.here, teams: teams) { picked = $0 }.listBlock() }
-        }
-
-        Section {
-          if room.offersCards, !isTest {
-            FlowLayout(spacing: 8) {
-              way(
-                Text(
-                  "Cards", tableName: "Teacher", comment: "Paper cards a class holds up to answer."),
-                usesCards
-              ) { usesCards = true }
-              way(
-                Text(
-                  "Hands", tableName: "Teacher", comment: "Students raise their hands to answer."),
-                !usesCards
-              ) { usesCards = false }
-            }
-            .listBlock()
-          }
-        }
-
-        Section { if usesCards { HoldCard().listBlock() } }
-      } else {
-        if room.lessons.isEmpty, room.topics.isEmpty {
-          Section {
-            Text(
-              "Plan this class’s first lesson, and its questions show up here.",
-              tableName: "Teacher"
-            )
-            .typeStyle(.body)
-            .foregroundStyle(.mutedForeground)
-            .listBlock()
-
-            WebPageButton(
-              words: Text("Lesson plans", tableName: "Teacher"),
-              page: WebAddress.school("classes/\(room.classID)/plan")
-            )
-            .buttonStyle(.mainAction)
-            .controlSize(.large)
-            .buttonSizing(.flexible)
-            .listBlock()
-          }
-        }
-      }
-
-      if !isTest {
-        webRows(room.lessons, under: Text("Show a lesson", tableName: "Teacher"), symbol: "display")
-        {
-          WebAddress.school(
-            "classes/\(room.classID)/show/\($0.id)",
-            query: ["asking": "1", "subject": room.classSubjectID])
-        }
-      }
-
-      if room.set == nil {
-        webRows(
-          room.topics, under: Text("Create a lesson with questions", tableName: "Teacher"),
-          symbol: "plus"
-        ) {
-          WebAddress.school("library/\($0.id)/plan", query: ["class": room.classSubjectID])
-        }
-      }
-    }
-    .bottomBar {
-      if room.set != nil {
-        Button {
-          start(usesCards && room.offersCards, isRace ? teams : [])
-        } label: {
-          Text(
-            "Start", tableName: "Teacher",
-            comment: "[start-button] Starts asking a class questions.")
-        }
-        .buttonStyle(.mainAction)
+    case .questions:
+      DetailsSheet(title: Text("Questions", tableName: "Teacher")) {
+        Section { if let set = room.set { list(questions(of: set)).listBlock() } }
       }
     }
   }
 
-  /// What the web's own pages do with one of these.
-  @ViewBuilder private func webRows(
-    _ all: [Room.Titled], under title: Text, symbol: String, page: @escaping (Room.Titled) -> URL
-  ) -> some View {
-    if !all.isEmpty {
-      Section {
-        ForEach(all) { one in
-          WebPageRow(words: Text(withSigns: one.title), symbol: symbol, page: page(one))
-        }
-      } header: {
-        SectionTitle(title)
-      }
-    }
-  }
-
-  private func choices(_ all: [Room.Choice]) -> [PickChips<String>.Choice] {
-    all.map { .init(id: $0.id, name: SchoolSubject.name($0.name, in: room.languages)) }
-  }
-
-  private func way(_ words: Text, _ isOn: Bool, pick: @escaping () -> Void) -> some View {
-    ToggleChip(isOn: isOn, kind: .one, action: pick) { words }
-  }
-
-  private func questions(_ questions: [RoomQuestion]) -> some View {
-    VStack(alignment: .leading, spacing: 12) {
+  private func list(_ questions: [RoomQuestion]) -> some View {
+    VStack(alignment: .leading, spacing: 16) {
       ForEach(questions.enumerated(), id: \.element.id) { index, question in
         HStack(alignment: .firstTextBaseline, spacing: 12) {
           Text(index + 1, format: .number)
@@ -269,10 +331,9 @@ private struct RoomStart: View {
           LessonTextBlocks(question.question)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .typeStyle(.body)
+        .typeStyle(.reading)
         .accessibilityElement(children: .combine)
       }
     }
-    .listBlock()
   }
 }

@@ -1,36 +1,56 @@
 import SwiftUI
 
-/// What the sheet in front of the camera said, or what a person has to say about it.
+/// What the sheet in front of the camera said, or what to do before the first one.
 struct NowRead: View {
-  let book: PileBook
-  let asked: AskedPage?
   let model: PileModel
+  let hasRead: Bool
   /// The camera is on and nothing else is being read.
   let isWaiting: Bool
-  let unread: [Pile.Student]
 
   var body: some View {
-    if let asked {
-      if let name = book.name(of: asked) {
-        if asked.isBlank {
-          AskBlank(name: name.full, model: model)
-        } else if let doubt = asked.settled.doubts.first {
-          AskRow(doubt: doubt, name: name.short, model: model)
-        }
-      } else {
-        AskOwner(nameStrip: asked.read.nameStrip, students: unread, model: model)
-      }
-    } else if let stranger = model.stranger {
+    if let stranger = model.stranger {
       heading(stranger.words)
     } else if let shown = model.shown {
       Shown(read: shown)
     } else if isWaiting {
-      heading(Text("Hold the phone over the first test", tableName: "Teacher"))
+      heading(
+        hasRead
+          ? Text("Hold the phone over the next test", tableName: "Teacher")
+          : Text("Hold the phone over the first test", tableName: "Teacher"))
     }
   }
 
   private func heading(_ words: Text) -> some View {
-    words.typeStyle(.section).accessibilityAddTraits(.updatesFrequently)
+    words.typeStyle(.stepHeading).accessibilityAddTraits(.updatesFrequently)
+  }
+}
+
+/// What only a person can say about a sheet, in place of the camera, which rests until it's answered.
+/// Whose it is comes first, since the rest is about somebody.
+struct AskPerson: View {
+  let book: PileBook
+  let asked: AskedPage
+  let model: PileModel
+  let unread: [Pile.Student]
+
+  /// One answered leaves the list, so how many there were is what it opened with.
+  @State private var of: Int?
+
+  var body: some View {
+    Group {
+      if let student = book.student(of: asked) {
+        if asked.isBlank {
+          AskBlank(student: student, model: model)
+        } else if let doubt = asked.settled.doubts.first {
+          let left = asked.settled.doubts.count
+          let of = max(of ?? left, left)
+          AskRow(doubt: doubt, student: student, place: (of - left + 1, of), model: model)
+        }
+      } else {
+        AskOwner(nameStrip: asked.read.nameStrip, students: unread, model: model)
+      }
+    }
+    .onAppear { of = asked.settled.doubts.count }
   }
 }
 
@@ -68,37 +88,72 @@ private struct PaperPiece: View {
   }
 }
 
-/// One row nobody could be sure of: the piece of paper, and what it says.
+private struct ScanQuestion<Art: View, Content: View>: View {
+  let title: Text
+  var line: Text?
+  var isCentered = false
+  @ViewBuilder let art: Art
+  @ViewBuilder let content: Content
+
+  var body: some View {
+    ScrollView {
+      VStack(alignment: isCentered ? .center : .leading, spacing: 24) {
+        art
+        VStack(alignment: isCentered ? .center : .leading, spacing: 8) {
+          title.typeStyle(.pageTitle).accessibilityAddTraits(.isHeader)
+          line?.typeStyle(.reading).foregroundStyle(.mutedForeground)
+        }
+        .multilineTextAlignment(isCentered ? .center : .leading)
+        .fixedSize(horizontal: false, vertical: true)
+        content
+      }
+      .taskColumn(alignment: isCentered ? .center : .leading)
+    }
+    .scrollBounceBehavior(.basedOnSize)
+    .background(Color(.background))
+  }
+}
+
+/// Two answers that weigh the same.
+private struct TwoAnswers<Content: View>: View {
+  @ViewBuilder let content: Content
+
+  var body: some View {
+    AccessibilityStack(spacing: 12, stackedSpacing: 8) { content }
+      .buttonStyle(.outline)
+      .controlSize(.extraLarge)
+      .buttonSizing(.flexible)
+  }
+}
+
+/// One row nobody could be sure of. The paper is in the teacher's hand, and only they know what it says.
 private struct AskRow: View {
   let doubt: Doubt
-  let name: String
+  let student: Pile.Student
+  let place: (current: Int, of: Int)
   let model: PileModel
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 16) {
-      HStack(alignment: .firstTextBaseline, spacing: 12) {
-        Text(
-          "Question \(doubt.number): which one is it?", tableName: "Teacher",
-          comment: "One row of a paper test the camera couldn't be sure of."
-        )
-        .typeStyle(.section)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        DayDetail(words: name)
-      }
-
-      if let piece = doubt.piece {
-        PaperPiece(picture: piece, label: Text("The row on the paper", tableName: "Teacher"))
-      }
-
-      FlowLayout(spacing: 8) {
-        ForEach(0..<doubt.bubbles, id: \.self) { choice in
-          Button {
-            model.answer { $0.answer(doubt.number, choice) }
-          } label: {
-            Text(verbatim: letter(of: choice)).frame(minWidth: 24)
-          }
+    ScanQuestion(
+      title: Text(
+        "Question \(doubt.number): which one is it?", tableName: "Teacher",
+        comment: "One row of a paper test the camera couldn't be sure of.")
+    ) {
+      HStack(spacing: 10) {
+        PersonFace(
+          person: FacePerson(id: student.personID, initials: student.name.initials), size: 36)
+        Text(verbatim: student.name.short).typeStyle(.sectionTitle)
+        Spacer()
+        if place.of > 1 {
+          Text("\(place.current) of \(place.of)", tableName: "Look")
+            .typeStyle(.body.monospacedDigit())
+            .foregroundStyle(.mutedForeground)
         }
+      }
+    } content: {
+      PaperRow(shades: doubt.shades) { choice in model.answer { $0.answer(doubt.number, choice) } }
 
+      TwoAnswers {
         Button {
           model.answer { $0.answer(doubt.number, nil) }
         } label: {
@@ -106,17 +161,63 @@ private struct AskRow: View {
             "Blank", tableName: "Teacher",
             comment: "[answer-status] A question a student didn't answer.")
         }
+        Button {
+          model.answer { $0.answer(doubt.number, nil, isBoth: true) }
+        } label: {
+          Text(
+            "Both", tableName: "Teacher",
+            comment: "[button] A student marked two answers to one question and meant both.")
+        }
       }
-      .buttonStyle(.outline)
-      .controlSize(.large)
-
+    }
+    .bottomBar {
       Button {
         model.forget()
       } label: {
-        Text("Read this sheet again", tableName: "Teacher")
+        Text(
+          "Read it again", tableName: "Teacher",
+          comment: "Puts a paper test back in front of the camera.")
       }
-      .buttonStyle(.ghost.onEdge(.leading))
+      .buttonStyle(.outline)
     }
+  }
+}
+
+/// The row as it stands on the paper, each circle as dark as it was read and each one a press. Paper is
+/// paper in the dark too.
+private struct PaperRow: View {
+  private static let paper = Color(red: 0.97, green: 0.957, blue: 0.925)
+  private static let ink = Color(red: 0.2, green: 0.188, blue: 0.165)
+  /// From here on a bubble's letter is read in the paper's color.
+  private static let dark = 0.5
+
+  let shades: [Double]
+  let pick: (Int) -> Void
+
+  var body: some View {
+    HStack(spacing: 8) {
+      ForEach(shades.enumerated(), id: \.offset) { choice, shade in
+        Button {
+          pick(choice)
+        } label: {
+          Text(verbatim: letter(of: choice))
+            .typeStyle(.section)
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+            .foregroundStyle(shade >= Self.dark ? Self.paper : Self.ink)
+            .frame(maxWidth: 80, maxHeight: 80)
+            .aspectRatio(1, contentMode: .fit)
+            .background(Self.ink.opacity(shade), in: .circle)
+            .overlay { Circle().strokeBorder(Self.ink, lineWidth: 2) }
+            .contentShape(.circle)
+        }
+        .buttonStyle(.press)
+        .frame(maxWidth: .infinity)
+      }
+    }
+    .padding(16)
+    .background(Self.paper, in: .rect(cornerRadius: Radius.xxl, style: .continuous))
+    .accessibilityElement(children: .contain)
+    .accessibilityLabel(Text("The row on the paper", tableName: "Teacher"))
   }
 }
 
@@ -127,51 +228,49 @@ private struct AskOwner: View {
   let model: PileModel
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 16) {
-      Text("Whose test is this?", tableName: "Teacher").typeStyle(.section)
-
+    ScanQuestion(title: Text("Whose is this?", tableName: "Teacher")) {
       if let nameStrip {
         PaperPiece(
           picture: nameStrip, label: Text("The top of the sheet", tableName: "Teacher"))
       }
-
-      FlowLayout(spacing: 8) {
-        ForEach(students) { student in
-          Button {
+    } content: {
+      FaceWall(
+        people: students.map { student in
+          FaceWall.Person(id: student.personID, name: student.name) {
             model.answer { $0.studentID = student.id }
-          } label: {
-            Text(verbatim: student.name.short)
           }
         }
-      }
-      .buttonStyle(.outline)
-      .controlSize(.large)
+      )
       .accessibilityElement(children: .contain)
       .accessibilityLabel(Text("Students", tableName: "Teacher"))
-
+    }
+    .bottomBar {
       Button {
         model.forget()
       } label: {
-        Text("Skip this sheet", tableName: "Teacher")
+        Text("Skip this one", tableName: "Teacher")
       }
-      .buttonStyle(.ghost.onEdge(.leading))
+      .buttonStyle(.outline)
     }
   }
 }
 
 /// Nothing is marked on it. Someone who wasn't there gets no zero for that.
 private struct AskBlank: View {
-  let name: String
+  let student: Pile.Student
   let model: PileModel
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 16) {
-      VStack(alignment: .leading, spacing: 2) {
-        Text(verbatim: name).typeStyle(.body).foregroundStyle(.mutedForeground)
-        Text("Nothing is marked on this one", tableName: "Teacher").typeStyle(.section)
-      }
-
-      AccessibilityStack(spacing: 8, stackedSpacing: 8) {
+    ScanQuestion(
+      title: Text(
+        "Was \(student.name.short) here?", tableName: "Teacher",
+        comment: "Asks a teacher whether a student was in class."),
+      line: Text("Nothing is marked on this one", tableName: "Teacher"), isCentered: true
+    ) {
+      PersonFace(
+        person: FacePerson(id: student.personID, initials: student.name.initials), size: 104)
+    } content: {
+      TwoAnswers {
         Button {
           model.leaveOut()
         } label: {
@@ -185,9 +284,62 @@ private struct AskBlank: View {
             comment: "A student who was there and answered nothing.")
         }
       }
+    }
+  }
+}
+
+/// Whose test isn't whole, before anybody reads a result. A page at the bottom of a bag is found now, or
+/// never.
+struct PagesLeft: View {
+  let missing: [PileBook.MissingPages]
+  let read: () -> Void
+  let goOn: () -> Void
+
+  var body: some View {
+    let count = missing.reduce(0) { $0 + $1.pages.count }
+
+    ScanQuestion(
+      title: Text(
+        "\(count) pages left to read", tableName: "Teacher",
+        comment: "Pages of a class's paper tests nobody read yet.")
+    ) {
+      EmptyView()
+    } content: {
+      VStack(spacing: 0) {
+        ForEach(missing) { one in
+          ForEach(one.pages, id: \.self) { page in
+            HStack(spacing: 14) {
+              PersonFace(
+                person: FacePerson(id: one.personID, initials: one.name.initials), size: 48)
+              Text(verbatim: one.name.full)
+                .typeStyle(.rowTitle)
+                .frame(maxWidth: .infinity, alignment: .leading)
+              Text(
+                "Page \(page)", tableName: "Teacher",
+                comment: "Which page of a student's paper test, from 1."
+              )
+              .typeStyle(.body)
+              .foregroundStyle(.mutedForeground)
+            }
+            .padding(.vertical, 12)
+            .accessibilityElement(children: .combine)
+          }
+        }
+      }
+    }
+    .bottomBar {
+      Button(action: goOn) {
+        Text(
+          "Go on without them", tableName: "Teacher",
+          comment: "[button] Goes on to a test's results with some pages never read.")
+      }
       .buttonStyle(.outline)
-      .controlSize(.large)
-      .buttonSizing(.flexible)
+      Button(action: read) {
+        Text(
+          "Read them", tableName: "Teacher",
+          comment: "[button] Goes back to the camera for the pages still to read.")
+      }
+      .buttonStyle(.mainAction)
     }
   }
 }
@@ -200,26 +352,29 @@ private struct Shown: View {
     let isWhole = read.pagesRead == read.pagesOf
 
     HStack(spacing: 16) {
+      PersonFace(
+        person: FacePerson(id: read.personID, initials: read.name.initials), size: 52,
+        isDone: isWhole)
       VStack(alignment: .leading, spacing: 2) {
-        Text(verbatim: read.name.full).typeStyle(.section).lineLimit(1)
-        if let score = read.score {
-          BigQuantity(
-            String(
-              localized: "\(score.got) of \(score.of)", table: "Teacher",
-              comment: "How many students are here, of how many in the class."),
-            style: .heroTitle)
-        }
-        let note = note(isWhole: isWhole)
+        Text(verbatim: read.name.full).typeStyle(.stepHeading).lineLimit(1)
+        let note = [score, note(isWhole: isWhole)].compactMap(\.self).filter { !$0.isEmpty }
+          .joinedFacts()
         if !note.isEmpty {
           Text(verbatim: note).typeStyle(.body).foregroundStyle(.mutedForeground)
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
-
-      if isWhole { DoneMark().typeStyle(.section) }
     }
     .accessibilityElement(children: .combine)
     .announcesStatus([read.name.full, note(isWhole: isWhole)].joinedFacts())
+  }
+
+  private var score: String? {
+    read.score.map {
+      String(
+        localized: "\($0.got) of \($0.of)", table: "Teacher",
+        comment: "A student's points in a test, of how many there were.")
+    }
   }
 
   private func note(isWhole: Bool) -> String {

@@ -52,13 +52,18 @@ public struct Room: Codable, Hashable, Sendable {
   public struct Student: Codable, Hashable, Identifiable, Sendable {
     /// Their enrollment.
     public let id: String
+    public let personID: String
     public var name: ShownName
     public var isAway: Bool
     /// The number on their card.
     public let number: Int?
 
-    public init(id: String, name: ShownName, isAway: Bool = false, number: Int? = nil) {
+    public init(
+      id: String, personID: String? = nil, name: ShownName, isAway: Bool = false,
+      number: Int? = nil
+    ) {
       self.id = id
+      self.personID = personID ?? id
       self.name = name
       self.isAway = isAway
       self.number = number
@@ -70,10 +75,17 @@ public struct Room: Codable, Hashable, Sendable {
     public let id: String
     /// By language, or under no language when it has one name.
     public let name: [String: String]
+    /// A subject's own word in every school.
+    public let key: String?
+    public let picture: String?
 
-    public init(id: String, name: [String: String]) {
+    public init(
+      id: String, name: [String: String], key: String? = nil, picture: String? = nil
+    ) {
       self.id = id
       self.name = name
+      self.key = key
+      self.picture = picture
     }
   }
 
@@ -81,10 +93,12 @@ public struct Room: Codable, Hashable, Sendable {
   public struct Titled: Codable, Hashable, Identifiable, Sendable {
     public let id: String
     public let title: String
+    public let picture: String?
 
-    public init(id: String, title: String) {
+    public init(id: String, title: String, picture: String? = nil) {
       self.id = id
       self.title = title
+      self.picture = picture
     }
   }
 

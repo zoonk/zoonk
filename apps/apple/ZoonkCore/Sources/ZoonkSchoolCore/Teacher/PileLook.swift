@@ -7,19 +7,22 @@ public struct ReadRow: Sendable {
   public let isDoubtful: Bool
   /// Where each one is in the frame.
   public let bubbles: [PaperPoint]
+  /// How dark each was read, from 0, clean paper, to 1, solid ink.
+  public let marks: [Double]
 
-  public init(number: Int, answer: Int?, isDoubtful: Bool, bubbles: [PaperPoint]) {
+  public init(
+    number: Int, answer: Int?, isDoubtful: Bool, bubbles: [PaperPoint], marks: [Double] = []
+  ) {
     self.number = number
     self.answer = answer
     self.isDoubtful = isDoubtful
     self.bubbles = bubbles
+    self.marks = marks
   }
 }
 
 /// What a page's picture is cut into, once, when it's settled: most frames never are.
 public protocol PageCuts: Sendable {
-  /// One row, to look at.
-  func row(_ number: Int) -> GrayImage?
   /// What's in each box to write in, by its number, as a picture to send. Nil for an empty one.
   func written() -> [Int: Data?]
   /// The top of a sheet printed with no name, where its student wrote one.
@@ -66,6 +69,8 @@ public struct PageRead: Sendable {
   public let variant: String
   /// By question. A nil choice is a blank.
   public internal(set) var choices: [Int: Int?]
+  /// The questions whose two marks were both meant.
+  public internal(set) var both: Set<Int> = []
   /// By question. A nil picture is an empty box.
   public let pictures: [Int: Data?]
   public let nameStrip: GrayImage?
@@ -83,11 +88,18 @@ public struct PageRead: Sendable {
   }
 }
 
-/// A row nobody could be sure of, with the piece of paper it's on.
+/// A row nobody could be sure of.
 public struct Doubt: Sendable {
   public let number: Int
-  public let bubbles: Int
-  public let piece: GrayImage?
+  /// How dark each choice was read, from 0 to 1 against the darkest of the row, since some children
+  /// barely press. One too light to see is clean.
+  public let shades: [Double]
+
+  init(number: Int, marks: [Double]) {
+    self.number = number
+    let darkest = marks.max() ?? 0
+    shades = marks.map { darkest > 0 && $0 / darkest >= 0.12 ? $0 / darkest : 0 }
+  }
 }
 
 public struct SettledPage: Sendable {
@@ -123,7 +135,7 @@ public struct SettledPage: Sendable {
       pictures: best.cuts.written(), nameStrip: best.cuts.nameStrip())
     self.doubts = doubts.map {
       let row = best.rows[$0]
-      return Doubt(number: row.number, bubbles: row.bubbles.count, piece: best.cuts.row(row.number))
+      return Doubt(number: row.number, marks: row.marks)
     }
   }
 }
@@ -224,7 +236,7 @@ public final class PileReader: @unchecked Sendable {
       rows: readSheet(image, page, found.toPicture).questions.map {
         ReadRow(
           number: $0.number, answer: $0.answer, isDoubtful: $0.isDoubtful,
-          bubbles: $0.bubbles.map(\.place))
+          bubbles: $0.bubbles.map(\.place), marks: $0.bubbles.map(\.darkness))
       },
       outline: [(0, 0), (width, 0), (width, height), (0, height)].map {
         found.toPicture.at($0, $1)
@@ -241,10 +253,6 @@ public final class PileReader: @unchecked Sendable {
     let toPicture: PageMap
     let isNameless: Bool
     let encode: @Sendable (GrayImage) -> Data?
-
-    func row(_ number: Int) -> GrayImage? {
-      page.bubbles.first { $0.number == number }.map { cutRow(image, $0, toPicture) }
-    }
 
     func written() -> [Int: Data?] {
       Dictionary(

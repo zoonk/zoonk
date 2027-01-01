@@ -94,7 +94,8 @@ private struct Seat: View {
   var body: some View {
     Button(action: move) {
       HStack(spacing: 6) {
-        Face(initials: student.name.initials)
+        PersonFace(
+          person: FacePerson(id: student.personID, initials: student.name.initials), size: 32)
         Text(verbatim: student.name.short).typeStyle(.smallButton)
       }
       .padding(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 12))
