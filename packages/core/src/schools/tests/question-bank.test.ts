@@ -16,6 +16,7 @@ import { seeTest } from "./see-test";
 
 describe("the question bank", () => {
   let itemId: string;
+  let otherItemId: string;
   let school: TestSchool;
   let teacher: Awaited<ReturnType<typeof userFixture>>;
 
@@ -24,7 +25,7 @@ describe("the question bank", () => {
     teacher = await userFixture({ name: "Grace Lin" });
     school = await makeTestSchool({ staff: [toMathTeacher(teacher.email)] });
     const { curriculum, itemIds } = await makeCurriculum({ items: 2 });
-    [itemId = ""] = itemIds;
+    [itemId = "", otherItemId = ""] = itemIds;
     await followCurriculum(school, { curriculum });
 
     await changeSharedLibrary((db) =>
@@ -35,7 +36,7 @@ describe("the question bank", () => {
     );
   });
 
-  it("lists the codes with questions for the grade a teacher has, and leaves out the rest", async () => {
+  it("lists the codes of the grade a teacher has, those with no questions yet too", async () => {
     await signInToSchool(teacher);
 
     const shelf = await ready(
@@ -49,7 +50,10 @@ describe("the question bank", () => {
 
     expect(shelf).toMatchObject({
       gradeKey: "6",
-      items: [{ id: itemId, questions: 3 }],
+      items: [
+        { id: itemId, questions: 3 },
+        { id: otherItemId, questions: 0 },
+      ],
       subjectKey: "math",
     });
   });
