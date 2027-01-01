@@ -12,6 +12,7 @@ import { unseal } from "../access/seal";
 import { recordSecondStep } from "../access/second-step";
 import { workInSchool } from "../access/work-in-school";
 import { subjectGradesSchema } from "../classes/class-shape";
+import { listClasses } from "../classes/list-classes";
 import { changePerson } from "../people/change-person";
 import { changeCustody } from "../people/custody";
 import { seeContacts } from "../people/family";
@@ -1175,6 +1176,11 @@ describe("moving language classes from Duolingo", () => {
     await expect(readLanguageClasses(schoolId)).resolves.toMatchObject([
       { languages: ["pt en"], name: "ESL 3" },
     ]);
+
+    // Nobody wrote the course yet, and the class already says what it learns, in its own school's words.
+    const { titles } = await ready(askSchool(listClasses, { schoolId }));
+
+    expect(Object.values(titles)).toStrictEqual(["English"]);
   });
 
   it("finds the classes that are there, and adds only who's new and the language that's missing", async () => {
