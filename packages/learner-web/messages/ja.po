@@ -1315,7 +1315,7 @@ msgctxt "dHiIW_"
 msgid "People at {name} show up once they add it to their page."
 msgstr "プロフィールに追加すると、{name}の利用者がここに表示されます。"
 
-#: src/company/whole-lesson.tsx
+#: src/company/whole-lesson-text.tsx
 #: src/components/copy-button.tsx
 #: src/people/own/share-sheet.tsx
 msgctxt "p556q3"
@@ -1323,7 +1323,7 @@ msgid "Copied"
 msgstr "コピーしました"
 
 #. A button over a company's whole lesson, which copies its words and its code as text.
-#: src/company/whole-lesson.tsx
+#: src/company/whole-lesson-text.tsx
 msgctxt "EfBYTs"
 msgid "Copy lesson"
 msgstr "レッスンをコピー"

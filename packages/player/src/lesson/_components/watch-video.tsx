@@ -1,16 +1,13 @@
 "use client";
 
-import { useLoadFailed } from "@zoonk/learn/_utils/use-load-failed";
+import { createOpensOnDemand } from "@zoonk/learn/_utils/opens-on-demand";
 import { Button } from "@zoonk/ui/components/button";
-import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { PlayIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
 import { type PictureCorner } from "../_utils/picture-place";
 import "../company-lesson.css";
 
-/** The window it plays in loads after the page, which is there to be read. */
-const videoWindow = createOnDemand(() => import("./watched-video"));
+const useVideoWindow = createOpensOnDemand(() => import("./watched-video"));
 
 /**
  * Plays a company's own video over the page, from the host it's on. Nothing of that host loads
@@ -30,19 +27,8 @@ export function WatchVideo({
   url: string;
 }) {
   const t = useExtracted();
-  const loadFailed = useLoadFailed();
-  const [isOpen, setIsOpen] = useState<boolean | null>(null);
-  const WatchedVideo = videoWindow.useModule({ enabled: isOpen !== null })?.WatchedVideo;
-  videoWindow.useLoadAfterPage();
-
-  async function open() {
-    setIsOpen(true);
-
-    if (!(await videoWindow.load())) {
-      setIsOpen(false);
-      loadFailed();
-    }
-  }
+  const { isOpen, loaded, setOpen } = useVideoWindow();
+  const WatchedVideo = loaded?.WatchedVideo;
 
   return (
     <>
@@ -54,19 +40,19 @@ export function WatchVideo({
           message: "Watch: {title}",
           values: { title },
         })}
-        busy={isOpen === true && !WatchedVideo}
+        busy={isOpen && !WatchedVideo}
         className="watch-video"
         data-corner={corner}
         data-large={isLarge || undefined}
         data-slot="watch-video"
-        onClick={() => void open()}
+        onClick={() => setOpen(true)}
         size="icon"
         variant="outline"
       >
         <PlayIcon aria-hidden="true" />
       </Button>
       {WatchedVideo && (
-        <WatchedVideo isOpen={isOpen === true} onOpenChange={setIsOpen} title={title} url={url} />
+        <WatchedVideo isOpen={isOpen} onOpenChange={setOpen} title={title} url={url} />
       )}
     </>
   );
