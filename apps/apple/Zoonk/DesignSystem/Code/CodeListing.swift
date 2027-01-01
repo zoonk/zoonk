@@ -594,13 +594,16 @@ struct CodeBlock: View {
     return VStack(alignment: .leading, spacing: -6) {
       if hasHeader {
         HStack(spacing: 12) {
-          Text(verbatim: block.title ?? "")
+          // A path breaks after a slash before it breaks inside a name.
+          Text(verbatim: (block.title ?? "").replacing("/", with: "/\(CodeBreaks.mark)"))
             .typeStyle(.code)
             .foregroundStyle(.mutedForeground)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.vertical, 8)
-          if isCopySaid { CopyCode(code: block.code, what: block.title == nil ? .all : .file) }
+          if isCopySaid {
+            CopyCode(code: block.code, what: block.title == nil ? .all : .file).fixedSize()
+          }
         }
         .frame(minHeight: 40)
         .padding(.leading, 12)
