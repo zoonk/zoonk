@@ -162,7 +162,7 @@ export function ClassGoal() {
   return (
     <SchoolProviders>
       <OwnStudentProvider student={{ ...ME, name: student }}>
-        <div className="flex min-h-dvh flex-col">
+        <div className="flex flex-col">
           <WorkEnd
             cheer={<BuddyCheer />}
             finished={{ right: RIGHT, waiting: 0, wrong: 1 }}
