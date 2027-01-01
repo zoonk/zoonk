@@ -46,8 +46,10 @@ type PageCourse = {
   icon: string;
   key: string;
   kind: "howTo" | "why";
-  /** What someone has by the end of a course. A lesson by itself has none. */
+  /** What people do in a course. A lesson by itself has none. */
   line?: Localized;
+  /** What they need before it. */
+  needs?: Localized;
   title: Localized;
 };
 
@@ -569,9 +571,10 @@ export const COMPANY_COURSES: PageCourse[] = [
     key: "get-paid-for-every-job",
     kind: "howTo",
     line: t(
-      "From a finished job to money in your account.",
-      "Do trabalho pronto ao dinheiro na conta.",
+      "Send each job's invoice from your phone, and let Marlowick remind whoever is late",
+      "Mande a fatura de cada trabalho pelo celular e deixe o Marlowick lembrar quem atrasar",
     ),
+    needs: t("You need a free account", "Você precisa de uma conta grátis"),
     title: t("Get paid for every job", "Receba por cada trabalho"),
   },
 ];
@@ -783,7 +786,7 @@ export async function writeCompanyLessons({
   const writer = { companyId, db, organizationId };
 
   async function writeCourse({
-    course: { chapters, icon, key, kind, line, title: name },
+    course: { chapters, icon, key, kind, line, needs, title: name },
     language,
     position,
   }: {
@@ -817,7 +820,13 @@ export async function writeCompanyLessons({
         ? { icon, kind, productId }
         : { originalId: companyId(`page-course:${key}:${MAIN}`) };
 
-    const listed = { ...place, hiddenAt: null, language, position };
+    const listed = {
+      ...place,
+      hiddenAt: null,
+      language,
+      needs: needs?.in(language) ?? null,
+      position,
+    };
 
     await db
       .insert(tables.academyCourses)
