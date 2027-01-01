@@ -1,6 +1,5 @@
 "use client";
 
-import { getAbsencePath, getAbsencesPath } from "@/lib/absence-paths";
 import { getRoundPath } from "@/lib/rounds/round-paths";
 import { type WaitingAbsence } from "@zoonk/core/schools/absences/list-absences";
 import { type seeTestsLeft } from "@zoonk/core/schools/rounds/see-tests-left";
@@ -8,7 +7,7 @@ import { type SchoolDay } from "@zoonk/core/schools/today/see-school-day";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
-import { FaceStack, PersonFace } from "@zoonk/learn/_components/person-face";
+import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { PictureRow } from "@zoonk/learn/_components/picture-row";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
@@ -24,6 +23,7 @@ import { type WaitingSchool } from "../use-waiting-lines";
 import { WAITING_PATH } from "../waiting-path";
 import { ClassCircles } from "./class-circles";
 import { type LeaderThing } from "./draw-thing";
+import { useAlsoAway } from "./use-also-away";
 import { useLeaderThings } from "./use-leader-things";
 import { type FamilyRequest } from "./use-request-words";
 
@@ -155,72 +155,6 @@ function RestRow({ count }: { count: number }) {
       </ListGroup>
     )
   );
-}
-
-/** The children who aren't on the cover: the only one by name, and several as one card. */
-function useAlsoAway() {
-  const t = useExtracted();
-
-  return ({
-    isMore,
-    left,
-    schoolId,
-  }: {
-    /** One of them is on the cover. */
-    isMore: boolean;
-    left: readonly WaitingAbsence[];
-    schoolId: string;
-  }): WaitingThing[] => {
-    const [first, ...others] = left;
-
-    if (!first) {
-      return [];
-    }
-
-    if (others.length === 0) {
-      return [
-        {
-          art: (
-            <PersonFace isNamed person={{ id: first.personId, name: first.name }} size="88cqw" />
-          ),
-          key: "also-away",
-          line: first.className,
-          open: { href: getAbsencePath({ absenceId: first.absenceId, schoolId }) },
-          title: t({
-            description: "A child isn't at school and nobody said why.",
-            message: "Where is {name}?",
-            values: { name: first.firstName },
-          }),
-        },
-      ];
-    }
-
-    return [
-      {
-        art: (
-          <FaceStack
-            isNamed
-            people={left.map(({ name, personId }) => ({ id: personId, name }))}
-            size="40cqw"
-          />
-        ),
-        key: "also-away",
-        open: { href: getAbsencesPath(schoolId) },
-        title: isMore
-          ? t({
-              description:
-                "Children who aren't at school, whom nobody explained yet, besides the one just named.",
-              message: "{count, number} more away, and nobody knows why",
-              values: { count: left.length },
-            })
-          : t({
-              description: "Children who aren't at school, whom nobody explained yet.",
-              message: "{count, number} away, and nobody knows why",
-              values: { count: left.length },
-            }),
-      },
-    ];
-  };
 }
 
 /** A day with no alarm: a child nobody explained, else the first thing that waits, and the rest as cards. */
