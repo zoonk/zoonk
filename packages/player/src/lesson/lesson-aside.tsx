@@ -15,11 +15,13 @@ import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon, CircleHelpIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { useState } from "react";
 import { TutorConversationLink, TutorDock } from "../questions/tutor-dock";
 import { LessonMap } from "./_components/lesson-map";
 import { type OutlineRow, getLessonOutline, getScreenRows } from "./_utils/lesson-aside";
 import { isLanguageStep, isReadStep } from "./_utils/lesson-steps";
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
+import { type LessonPlayerState } from "./lesson-player-state";
 import { type PlayableLibraryStep } from "./lesson-player-types";
 import { LessonRecap, useScreenRecap } from "./lesson-recap";
 
@@ -107,12 +109,25 @@ function ScreenRow({ row: { id, number, state, title } }: { row: OutlineRow }) {
   );
 }
 
+/** The screens someone had in front of them, those before where they left off included. */
+function useShownScreens({ passed, position, queue }: LessonPlayerState): readonly string[] {
+  const [shown, setShown] = useState<readonly string[]>(passed);
+  const id = queue[position];
+
+  if (id && !shown.includes(id)) {
+    setShown([...shown, id]);
+  }
+
+  return shown;
+}
+
 /**
  * At a desk someone goes back and forth between a company's lesson and its product, so every screen
  * stays in sight beside the open one, and opens with a press.
  */
 function PageLessonAside() {
   const { state } = useLessonPlayer();
+  const shown = useShownScreens(state);
   const { lesson, slots } = useLessonPlayerConfig();
 
   return (
@@ -131,7 +146,7 @@ function PageLessonAside() {
     >
       <div className="flex flex-col gap-4">
         <ListGroup as="ol" lang={lesson.language}>
-          {getScreenRows(state, lesson.language).map((row) => (
+          {getScreenRows({ language: lesson.language, shown, state }).map((row) => (
             <li key={row.id}>
               <ScreenRow row={row} />
             </li>

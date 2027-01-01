@@ -155,29 +155,22 @@ function getScreenName(step: PlayableLibraryStep | undefined, language: string):
   return QUESTION.exec(words)?.[0] ?? getFirstSentence(words, language);
 }
 
-/** Every screen of a company's lesson, by its name. */
-export function getScreenRows(
-  {
-    passed,
-    position,
-    queue,
-    steps,
-  }: Pick<LessonPlayerState, "passed" | "position" | "queue" | "steps">,
-  language: string,
-): OutlineRow[] {
+/** Every screen of a company's lesson, by its name. A press opens any of them, so only what was shown is read. */
+export function getScreenRows({
+  language,
+  shown,
+  state: { position, queue, steps },
+}: {
+  language: string;
+  shown: readonly string[];
+  state: Pick<LessonPlayerState, "position" | "queue" | "steps">;
+}): OutlineRow[] {
   return queue.flatMap((id, index) => {
     const title = getScreenName(steps[id], language).trim().replace(SENTENCE_END, "");
-    const wasRead = index !== position && passed.includes(id);
+    const known = shown.includes(id) ? "read" : "ahead";
 
     return title
-      ? [
-          {
-            id,
-            number: index + 1,
-            state: wasRead ? "read" : getRowState({ index, position }),
-            title,
-          },
-        ]
+      ? [{ id, number: index + 1, state: index === position ? "current" : known, title }]
       : [];
   });
 }

@@ -95,7 +95,10 @@ function mustOpenBy({ now, screens }: { now: Date; screens: number }): Date | nu
   return between > 0 ? new Date(now.getTime() - between * SCREEN_MS) : null;
 }
 
-/** What a finish is checked against, since an app only claims it. */
+/**
+ * What a finish is checked against, since an app only claims it. Someone back at a lesson they left
+ * halfway opened it the first time.
+ */
 async function noteOpened(
   tx: TransactionClient,
   {
@@ -112,6 +115,7 @@ async function noteOpened(
       and(
         matching.brandPeople({ organizationId, userId }),
         isNotNull(tables.brandPeople.consentedAt),
+        sql`${tables.brandPeople.openLessonId} is distinct from ${lessonId}`,
       ),
     );
 }

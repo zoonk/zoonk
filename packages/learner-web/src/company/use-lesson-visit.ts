@@ -6,9 +6,17 @@ import { useEffect, useEffectEvent } from "react";
 import { type LessonVisit } from "./lesson-visit";
 
 export function useLessonVisit({
+  isBack = false,
   steps,
   visit,
-}: Pick<PlayableLibraryLesson, "steps"> & { visit: LessonVisit | null }): { isLast: boolean } {
+}: Pick<PlayableLibraryLesson, "steps"> & {
+  /**
+   * They opened it before, and it's known who they are. Said at once: a finish counts only some
+   * seconds after the opening, and the end may be a press away.
+   */
+  isBack?: boolean;
+  visit: LessonVisit | null;
+}): { isLast: boolean } {
   const { screen, state } = useLessonPlayer();
   const { engaged } = state;
   const stepId = screen.step?.id;
@@ -19,14 +27,14 @@ export function useLessonVisit({
       visit?.reach(stepId);
     }
 
-    if (engaged) {
+    if (engaged || isBack) {
       visit?.open();
     }
 
     if (engaged && isLast) {
       visit?.finish();
     }
-  }, [engaged, isLast, stepId, visit]);
+  }, [engaged, isBack, isLast, stepId, visit]);
 
   const leave = useEffectEvent(() => visit?.leave());
 

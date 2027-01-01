@@ -22,7 +22,7 @@ import { VisitChoicesProvider } from "@zoonk/player/preview/visit-choices";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { useRouter } from "next/navigation";
-import { Activity, useEffect, useMemo } from "react";
+import { Activity, useEffect, useMemo, useRef } from "react";
 import { LearnerProvider } from "../components/learn/learner-provider";
 import { Link } from "../i18n/navigation";
 import { useLearnerSummary } from "../lib/learner/use-learner-summary";
@@ -65,30 +65,39 @@ function takeLastAction(lesson: PlayableLibraryLesson): {
 }
 
 function FollowVisit({
+  isResumed,
   lesson: { id, steps },
   nextPicture,
   visit,
-}: Pick<CompanyLessonPlayerProps, "lesson" | "nextPicture"> & { visit: LessonVisit | null }) {
-  const { engaged, localPlace } = useLessonPlayer().state;
-  const isSignedIn = useLearnerSummary().status === "ready";
+}: Pick<CompanyLessonPlayerProps, "lesson" | "nextPicture"> & {
+  isResumed: boolean;
+  visit: LessonVisit | null;
+}) {
+  const { screen, state } = useLessonPlayer();
+  const { engaged, localPlace } = state;
+  const { status } = useLearnerSummary();
+  const isBack = isResumed && status !== "not-loaded";
+  const stepId = screen.step?.id;
+  const isDone = useRef(false);
 
   // Before anything the visit says, so all of it goes with who they are.
   useEffect(() => {
-    if (engaged && isSignedIn) {
+    if ((engaged || isBack) && status === "ready") {
       visit?.knowPerson();
     }
-  }, [engaged, isSignedIn, visit]);
+  }, [engaged, isBack, status, visit]);
 
-  const { isLast } = useLessonVisit({ steps, visit });
+  const { isLast } = useLessonVisit({ isBack, steps, visit });
 
   useEffect(() => {
     if (engaged && isLast) {
+      isDone.current = true;
       keepFinishedLesson(id);
       forgetLeftLesson(id);
-    } else if (localPlace) {
-      keepLeftLesson(id, localPlace);
+    } else if (localPlace && stepId && !isDone.current) {
+      keepLeftLesson(id, { ...localPlace, stepId });
     }
-  }, [engaged, id, isLast, localPlace]);
+  }, [engaged, id, isLast, localPlace, stepId]);
 
   return (
     isLast &&
@@ -188,7 +197,12 @@ function PlayedLesson({
       viewer={{ learnerId: PREVIEW_LEARNER_ID }}
     >
       <LessonPlayerShell />
-      <FollowVisit lesson={lesson} nextPicture={nextPicture} visit={visit} />
+      <FollowVisit
+        isResumed={place !== null}
+        lesson={lesson}
+        nextPicture={nextPicture}
+        visit={visit}
+      />
     </LessonPlayerProvider>
   );
 }

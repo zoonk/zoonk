@@ -164,7 +164,7 @@ test("someone takes a course with no account, goes on where they stopped and end
   );
 });
 
-test("a lesson left halfway opens where someone stopped, with its course a press away", async ({
+test("a lesson left halfway opens on the screen someone had open, and ticks only what they saw", async ({
   page,
 }) => {
   const company = await visitedCompany({ name: "Fern Lamps" });
@@ -177,14 +177,24 @@ test("a lesson left halfway opens where someone stopped, with its course a press
   });
 
   const first = foundRow(lessons[0]);
-  await libraryStepFixture({ content: { text: "Dim it." }, lessonId: first.id, position: 2 });
 
-  const url = `${company.url}/lessons/${course.slug}/${first.slug}`;
+  await Promise.all([
+    libraryStepFixture({ content: { text: "Dim it." }, lessonId: first.id, position: 2 }),
+    libraryStepFixture({ content: { text: "Dust it." }, lessonId: first.id, position: 3 }),
+  ]);
+
   const stopped = page.getByRole("main").getByText("The lamp is on.");
-  await page.goto(url);
-  await page.getByRole("button", { exact: true, name: RINGED }).click();
+  const row = (name: RegExp) => page.getByRole("complementary").getByRole("button", { name });
+  await page.goto(`${company.url}/lessons/${course.slug}/${first.slug}`);
+  await row(/Dim it/u).click();
+
+  await expect(page.getByRole("main").getByText("Dim it.")).toBeVisible();
+  await expect(row(/The lamp is on\s*, read/u)).toHaveCount(0);
+
+  await row(/The lamp is on/u).click();
 
   await expect(stopped).toBeVisible();
+  await expect(row(/Dim it\s*, read/u)).toBeVisible();
 
   await page.getByRole("link", { name: "Hang a lamp" }).click();
   await page.waitForURL(`**/courses/${course.slug}`);

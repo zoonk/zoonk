@@ -95,6 +95,8 @@ internal class CompanyLessonViewModel(
 
     init {
         arrive()
+        // A finish counts only some seconds after the opening, and the end may be a press away.
+        if (leftAt?.position != null) visit.open()
     }
 
     fun pick(optionId: String?) {

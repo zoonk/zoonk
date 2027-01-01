@@ -367,6 +367,21 @@ describe(countLessonVisit, () => {
     await expect(listFinishes(user)).resolves.toMatchObject([{ billed: true }]);
   });
 
+  it("saves and bills the finish of someone back at a lesson they left near its end", async () => {
+    const company = await companyWithLesson();
+    const { lesson, organizationId } = company;
+    const user = await customer({ organizationId });
+    mockSession(user.id);
+
+    await visit(company, lesson.id, { opened: true });
+    await waitToRead(lesson.id);
+    await visit(company, lesson.id, { opened: true });
+    await visit(company, lesson.id, { finished: true });
+
+    await expect(listFinishes(user)).resolves.toHaveLength(1);
+    await expect(listCharges(organizationId)).resolves.toHaveLength(1);
+  });
+
   it("bills ten finishes a day for one person at most, and saves the eleventh", async () => {
     const company = await companyWithLesson();
     const { organizationId } = company;

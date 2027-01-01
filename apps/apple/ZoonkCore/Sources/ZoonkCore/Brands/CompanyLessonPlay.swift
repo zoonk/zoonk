@@ -35,8 +35,10 @@ public final class CompanyLessonPlay {
     reach()
   }
 
+  /// Said at once: a finish counts only some seconds after the opening, and the end may be a press away.
   private func open(at place: LeftCompanyLessons.Place) {
     guard let index = lesson.steps.firstIndex(where: { $0.id == place.stepID }) else { return }
+    visit.open()
     self.index = index
 
     for step in lesson.steps {
