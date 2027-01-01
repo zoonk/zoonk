@@ -438,7 +438,7 @@ msgstr "Ajouter une langue"
 #. The class a student is in.
 #: src/app/[lang]/(app)/classes/[classId]/page.tsx
 #: src/components/language/add-language.tsx
-#: src/components/messages/meetings.tsx
+#: src/components/messages/offer-sheet.tsx
 #: src/components/people/class-fields.tsx
 #: src/components/person/use-part-names.ts
 #: src/lib/records/record-words.ts
@@ -3811,6 +3811,7 @@ msgstr "Consigne"
 #: src/components/attention/come-back.tsx
 #: src/components/family/away-days.tsx
 #: src/components/family/tell-absence.tsx
+#: src/components/messages/offer-sheet.tsx
 #: src/components/tests/test-when.tsx
 #: src/lib/records/record-words.ts
 msgctxt "7pXrnq"
@@ -4594,6 +4595,7 @@ msgstr "Retirer de cette classe"
 #: src/components/classes/timetable-table.tsx
 #: src/components/family/away-days.tsx
 #: src/components/family/tell-absence.tsx
+#: src/components/messages/offer-sheet.tsx
 #: src/components/people/person-classes.tsx
 #: src/components/rounds/round-days.tsx
 #: src/components/school/add-student.tsx
@@ -4613,6 +4615,7 @@ msgstr "Début"
 #: src/components/classes/timetable-table.tsx
 #: src/components/family/away-days.tsx
 #: src/components/family/tell-absence.tsx
+#: src/components/messages/offer-sheet.tsx
 #: src/components/rounds/round-days.tsx
 #: src/components/settings/quiet-hours.tsx
 #: src/components/setup/start-forms.tsx
@@ -4690,7 +4693,7 @@ msgstr "Prêt à l’emploi"
 #: src/components/codes/on-page-list.tsx
 #: src/components/library/item-view.tsx
 #: src/components/library/lesson-piece.tsx
-#: src/components/messages/meetings.tsx
+#: src/components/messages/offer-sheet.tsx
 #: src/components/own-test/own-test.tsx
 #: src/components/plan/plan-steps.tsx
 #: src/components/plan/print-class.tsx
@@ -8695,6 +8698,7 @@ msgstr "Code demandé"
 
 #. Said by a screen reader after the name of an answer somebody chose.
 #: src/components/look/doors.tsx
+#: src/components/messages/said.tsx
 msgctxt "JPvrXS"
 msgid "Picked"
 msgstr "Choisi"
@@ -9457,13 +9461,8 @@ msgctxt "iMjjOH"
 msgid "Next week"
 msgstr "Semaine suivante"
 
-#. [button] Shows the hours of a day before the ones a teacher can pick.
-#: src/components/messages/meeting-week.tsx
-msgctxt "kUwR8s"
-msgid "Other hours"
-msgstr "Autres heures"
-
 #. A time nobody took.
+#: src/components/messages/meeting-week.tsx
 #: src/components/messages/meetings.tsx
 msgctxt "H6gv44"
 msgid "Still free"
@@ -9475,52 +9474,12 @@ msgctxt "3RM-aR"
 msgid "Take out"
 msgstr "Retirer"
 
+#. A day and hours a teacher can meet families in, which the week on the page doesn't show.
 #: src/components/messages/meetings.tsx
-msgctxt "h7843M"
-msgid "Paste the video’s link"
-msgstr "Collez le lien de la vidéo"
-
-#: src/components/messages/meetings.tsx
-msgctxt "gj4502"
-msgid "No time fits there. Look at the hours again."
-msgstr "Aucun créneau ne tient là. Vérifiez les heures."
-
-#: src/components/messages/meetings.tsx
-msgctxt "VWxxOP"
-msgid "Families can pick a time now"
-msgstr "Les familles peuvent maintenant choisir un créneau"
-
-#. [to-class] On a button. A teacher sends the hours they can meet to a class, such as 7B.
-#: src/components/messages/meetings.tsx
-msgctxt "DqHTdP"
-msgid "Send to {className}"
-msgstr "Envoyer à {className}"
-
-#. How many hours a teacher can meet families in.
-#: src/components/messages/meetings.tsx
-msgctxt "3vcLDd"
-msgid "{count, plural, one {# hour} other {# hours}}"
-msgstr "{count, plural, one {# heure} other {# heures}}"
-
-#: src/components/messages/meetings.tsx
-msgctxt "Bscrmf"
-msgid "Each talk"
-msgstr "Durée de chaque rendez-vous"
-
-#: src/components/messages/meetings.tsx
-msgctxt "hmZz9H"
-msgid "How"
-msgstr "Comment"
-
-#: src/components/messages/meetings.tsx
-msgctxt "LX0iAn"
-msgid "Video link"
-msgstr "Lien vidéo"
-
-#: src/components/messages/meetings.tsx
-msgctxt "2Ml_7i"
-msgid "Room"
-msgstr "Salle"
+#: src/components/messages/offer-sheet.tsx
+msgctxt "kUwR8s"
+msgid "Other hours"
+msgstr "Autres heures"
 
 #. [button] A teacher goes on with the hours they can meet families, to send them.
 #: src/components/messages/meetings.tsx
@@ -9639,6 +9598,53 @@ msgstr "Personne dans cette famille ne reçoit encore de messages. Ajoutez un e-
 msgctxt "WEn3aF"
 msgid "Nobody in this family gets messages yet. Ask the office to add an email."
 msgstr "Personne dans cette famille ne reçoit encore de messages. Demandez au secrétariat d’ajouter un e-mail."
+
+#: src/components/messages/offer-sheet.tsx
+msgctxt "h7843M"
+msgid "Paste the video’s link"
+msgstr "Collez le lien de la vidéo"
+
+#: src/components/messages/offer-sheet.tsx
+msgctxt "gj4502"
+msgid "No time fits there. Look at the hours again."
+msgstr "Aucun créneau ne tient là. Vérifiez les heures."
+
+#: src/components/messages/offer-sheet.tsx
+msgctxt "VWxxOP"
+msgid "Families can pick a time now"
+msgstr "Les familles peuvent maintenant choisir un créneau"
+
+#. [to-class] On a button. A teacher sends the hours they can meet to a class, such as 7B.
+#: src/components/messages/offer-sheet.tsx
+msgctxt "DqHTdP"
+msgid "Send to {className}"
+msgstr "Envoyer à {className}"
+
+#. How many hours a teacher can meet families in.
+#: src/components/messages/offer-sheet.tsx
+msgctxt "3vcLDd"
+msgid "{count, plural, one {# hour} other {# hours}}"
+msgstr "{count, plural, one {# heure} other {# heures}}"
+
+#: src/components/messages/offer-sheet.tsx
+msgctxt "Bscrmf"
+msgid "Each talk"
+msgstr "Durée de chaque rendez-vous"
+
+#: src/components/messages/offer-sheet.tsx
+msgctxt "hmZz9H"
+msgid "How"
+msgstr "Comment"
+
+#: src/components/messages/offer-sheet.tsx
+msgctxt "LX0iAn"
+msgid "Video link"
+msgstr "Lien vidéo"
+
+#: src/components/messages/offer-sheet.tsx
+msgctxt "2Ml_7i"
+msgid "Room"
+msgstr "Salle"
 
 #. A message to a family reached nobody.
 #: src/components/messages/said.tsx

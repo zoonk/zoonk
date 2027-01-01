@@ -10,7 +10,6 @@ import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { getTeachingAhead } from "@zoonk/core/schools/teaching/teaching-ahead";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { connection } from "next/server";
@@ -58,17 +57,16 @@ async function MyMeetings({ searchParams }: Pick<Props, "searchParams">) {
       : [];
 
   const { id: schoolId, timeZone } = school;
-  const today = getIsoDay({ now: new Date(), timeZone });
 
   return (
     <Meetings
+      asOf={new Date().toISOString()}
       classes={
         classes.status === "ready" ? classes.data.classes.map(({ id, name }) => ({ id, name })) : []
       }
       firstHour={findHourAfterSchool(ends)}
       times={readyOrMissing(answer).filter((time) => time.schoolId === schoolId)}
       timeZone={timeZone}
-      tomorrow={addIsoDays({ day: today, days: 1 })}
     />
   );
 }

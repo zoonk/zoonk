@@ -83,6 +83,7 @@ function Answered({
   said: SaidMessage;
   timeZone: string;
 }) {
+  const t = useExtracted();
   const picked = choices.find(({ key }) => key === answer?.choice)?.label;
   const papers = answer?.papers ?? [];
   const align = isMine ? "start" : "end";
@@ -101,6 +102,13 @@ function Answered({
               {/* An answer somebody pressed, and not words they typed. */}
               <CheckIcon aria-hidden="true" className="mt-1 size-4 shrink-0" />
               {picked}
+              <span className="sr-only">
+                {t({
+                  description:
+                    "Said by a screen reader after the name of an answer somebody chose.",
+                  message: "Picked",
+                })}
+              </span>
             </BubbleContent>
           </Bubble>
         )}

@@ -19,7 +19,7 @@ import { getKindPicture } from "../look/kind-stickers";
 import { SchoolCover } from "../look/school-cover";
 import { SaidYesSchools } from "./said-yes";
 import { SchoolCards } from "./school-cards";
-import { type LeaderToCall, TownCovers } from "./town-covers";
+import { type LeaderToCall, TownCovers, TownWaiting } from "./town-covers";
 import { TownFirstStep } from "./town-first-step";
 
 const NO_SCHOOLS: Town["schools"] = [];
@@ -117,13 +117,29 @@ async function readLeaderToCall(
     : {};
 }
 
+type TownRead = NonNullable<Awaited<ReturnType<typeof readTown>>>;
+
+/** What its office has to do, which Today shows the first of and its own page all of. */
+function toFacts({ schools, start, tests }: TownRead) {
+  const uninvited = (start?.waiting ?? []).filter(({ invited, isAsked }) => !invited && !isAsked);
+
+  return {
+    asOf: schools?.asOf ?? new Date().toISOString(),
+    schools: schools?.schools ?? NO_SCHOOLS,
+    tests,
+    uninvitedIds: start?.confirmed === "yes" ? uninvited.map(({ id }) => id) : NO_IDS,
+  };
+}
+
+/** Everything that waits for a town's office. */
+export function TownWaitingList(town: TownRead) {
+  return <TownWaiting {...toFacts(town)} />;
+}
+
 /** What a town's office opens every morning, from the day it has no school. */
-export async function TownDay({
-  schools,
-  start,
-  tests,
-  townId,
-}: NonNullable<Awaited<ReturnType<typeof readTown>>>) {
+export async function TownDay(town: TownRead) {
+  const { schools, start, townId } = town;
+
   if (start && start.confirmed !== "yes" && !start.hasSchools) {
     return <TownFirstStep confirmed={start.confirmed} />;
   }
@@ -137,22 +153,15 @@ export async function TownDay({
     );
   }
 
-  const isConfirmed = start?.confirmed === "yes";
-  const uninvited = (start?.waiting ?? []).filter(({ invited, isAsked }) => !invited && !isAsked);
+  const facts = toFacts(town);
   const saidYes = (start?.asks ?? []).flatMap(({ by, ...ask }) => (by ? [{ ...ask, by }] : []));
 
   // Somebody said they run a school, and only this office knows: nobody there sees a thing until it answers.
   return (
     <>
       {saidYes.length > 0 && <SaidYesSchools schools={saidYes} townId={townId} />}
-      <TownCovers
-        asOf={schools?.asOf ?? new Date().toISOString()}
-        leaderOf={await readLeaderToCall(schools)}
-        schools={schools?.schools ?? NO_SCHOOLS}
-        tests={tests}
-        uninvitedIds={isConfirmed ? uninvited.map(({ id }) => id) : NO_IDS}
-      />
-      <SchoolCards schools={schools?.schools ?? NO_SCHOOLS} />
+      <TownCovers {...facts} leaderOf={await readLeaderToCall(schools)} />
+      <SchoolCards schools={facts.schools} />
     </>
   );
 }

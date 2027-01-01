@@ -287,45 +287,48 @@ export function NewMessage({
 
   return (
     <>
-      {recipients && !forPersonId && (
-        <WhoFor
-          onChange={(next) => {
-            setPicked(next.picked);
-            setWho(next.who);
-          }}
-          picked={picked}
-          recipients={recipients}
-          who={who}
-        />
-      )}
-      <div className="flex flex-col gap-3">
-        <Textarea
-          aria-label={t("Your message")}
-          autoFocus
-          className="min-h-44 rounded-xl p-4 text-lg"
-          maxLength={MAX_WORDS}
-          onChange={(event) => setWords(event.target.value)}
-          placeholder={t({
-            description: "In the empty box where a teacher writes to families.",
-            message: "What do you want to say?",
-          })}
-          value={words}
-        />
-        <p className="text-muted-foreground text-sm text-pretty">
-          {isToOne ? null : (
-            <>
-              {t({
-                description:
-                  "Under a message to many families, for a teacher used to group chats: no family sees another's answer.",
-                message: "Each family answers only you.",
-              })}{" "}
-            </>
-          )}
-          <KeptNote />
-        </p>
-      </div>
-      <WhatTheyAnswer asks={asks} onPick={setAsks} />
-      {asks === "choice" && <OptionFields onChange={setOptions} options={options} />}
+      {/* What's on its way can't change under whoever wrote it. */}
+      <fieldset className="contents" disabled={pending}>
+        {recipients && !forPersonId && (
+          <WhoFor
+            onChange={(next) => {
+              setPicked(next.picked);
+              setWho(next.who);
+            }}
+            picked={picked}
+            recipients={recipients}
+            who={who}
+          />
+        )}
+        <div className="flex flex-col gap-3">
+          <Textarea
+            aria-label={t("Your message")}
+            autoFocus
+            className="min-h-44 rounded-xl p-4 text-lg"
+            maxLength={MAX_WORDS}
+            onChange={(event) => setWords(event.target.value)}
+            placeholder={t({
+              description: "In the empty box where a teacher writes to families.",
+              message: "What do you want to say?",
+            })}
+            value={words}
+          />
+          <p className="text-muted-foreground text-sm text-pretty">
+            {isToOne ? null : (
+              <>
+                {t({
+                  description:
+                    "Under a message to many families, for a teacher used to group chats: no family sees another's answer.",
+                  message: "Each family answers only you.",
+                })}{" "}
+              </>
+            )}
+            <KeptNote />
+          </p>
+        </div>
+        <WhatTheyAnswer asks={asks} onPick={setAsks} />
+        {asks === "choice" && <OptionFields onChange={setOptions} options={options} />}
+      </fieldset>
       <DeliveryDetails people={people} />
       <BottomBar>
         <BottomBarActions>

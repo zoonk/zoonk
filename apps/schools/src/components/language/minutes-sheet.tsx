@@ -102,11 +102,12 @@ export function MinutesSheet({
   const [minutes, setMinutes] = useState(startsWith);
   const [another, setAnother] = useState(hasTile(startsWith) ? "" : String(startsWith));
 
-  const [picked, setPicked] = useState(() =>
-    rule && rule.enrollmentIds.length > 0
-      ? rule.enrollmentIds
-      : students.map(({ enrollmentId }) => enrollmentId),
-  );
+  const [picked, setPicked] = useState(() => {
+    const everybody = students.map(({ enrollmentId }) => enrollmentId);
+    // Somebody it was for may have left the class since.
+    const some = everybody.filter((id) => rule?.enrollmentIds.includes(id));
+    return some.length > 0 ? some : everybody;
+  });
 
   // Nobody left out means the class, so whoever joins it later has it too.
   const enrollmentIds = picked.length === students.length ? [] : picked;
