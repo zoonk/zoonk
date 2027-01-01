@@ -12,18 +12,38 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.glyphScale
-import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.factsLine
-import com.zoonk.android.ui.format.formatList
+import com.zoonk.schools.R
 import com.zoonk.schools.api.models.ListTalksOutputInner
 import com.zoonk.schools.api.models.WhoAmIOutputSchoolsInner
 import com.zoonk.android.R as ZoonkR
 
 private val FACE = 40.dp
+
+@Composable
+fun talkName(
+    name: String,
+    child: String?,
+    relation: String?,
+): String {
+    if (child == null) return name
+    val label =
+        when (relation) {
+            "aunt" -> R.string.school_messages_aunt
+            "father" -> R.string.school_messages_father
+            "grandfather" -> R.string.school_messages_grandfather
+            "grandmother" -> R.string.school_messages_grandmother
+            "guardian" -> R.string.school_messages_guardian
+            "mother" -> R.string.school_messages_mother
+            "uncle" -> R.string.school_messages_uncle
+            else -> R.string.school_messages_about
+        }
+    return stringResource(label, name, child)
+}
 
 /** One conversation: with whom, the last thing said, by whom and when. */
 @Composable
@@ -35,9 +55,8 @@ fun TalkRow(
     onOpen: () -> Unit,
 ) {
     val name = talk.audience?.let { audienceName(it) } ?: talk.name ?: school?.name.orEmpty()
-    val children = formatList(talk.children, currentLocale()).takeIf { talk.children.isNotEmpty() }
     ListRow(
-        headline = { Text(listOf(name, children).factsLine()) },
+        headline = { Text(if (talk.audience == null) talkName(name, talk.children.firstOrNull(), talk.relation) else name) },
         onClick = onOpen,
         leading = { Who(talk, school) },
         supporting = {

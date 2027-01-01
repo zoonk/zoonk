@@ -116,7 +116,7 @@ private fun Counts(sent: SeeSentMessageOutput) {
             "tells" -> AnswerCount(stringResource(R.string.school_messages_read), families.count { !it.isLost && it.isOpened })
         }
         val waiting = families.count { !it.isLost && if (sent.kind == "tells") !it.isOpened else it.answer == null }
-        if (waiting > 0) AnswerCount(stringResource(R.string.school_writing_not_yet), waiting)
+        AnswerCount(stringResource(R.string.school_writing_not_yet), waiting)
     }
 }
 

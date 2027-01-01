@@ -33,7 +33,7 @@ fun EntryProviderScope<NavKey>.classesEntries(
     navigator: SchoolNavigator,
     onOpenTalk: (deliveryId: String) -> Unit,
 ) {
-    entry<AllClassesPage> { ClassesScreen(app.classes, navigator, root = false) }
+    entry<AllClassesPage> { ClassesScreen(app, navigator, root = false) }
     entry<StudentsPage> { ClassScreen(it.page, app, navigator, students = true) }
     entry<LanguageWeekPage> { LanguageWeek(it, app.classes, navigator) }
     entry<ClassWorkPage> { ClassWork(it.page, app, navigator) }

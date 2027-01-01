@@ -45,7 +45,7 @@ internal fun schoolEntries(
                 Place.Library -> LibraryIndex(app)
                 Place.Results -> ResultsIndex()
                 Place.Classes -> {
-                    ClassesScreen(app.classes, navigator)
+                    ClassesScreen(app, navigator)
                 }
 
                 Place.Messages -> {

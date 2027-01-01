@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,6 +18,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -106,11 +109,9 @@ internal fun StudentScreen(
         onBack = { navigator.back() },
         actions = {
             if (writes && schoolClass != null) {
-                TextButton(
-                    onClick = { navigator.open(NewMessagePage(seen.schoolId, schoolClass.id, page.personId)) },
-                    edge = ButtonEdge.End,
-                    leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_chat_bubble) },
-                ) { Text(stringResource(R.string.school_writing_to_family)) }
+                IconButton({ navigator.open(NewMessagePage(seen.schoolId, schoolClass.id, page.personId)) }) {
+                    Icon(painterResource(ZoonkR.drawable.ic_chat_bubble), stringResource(R.string.school_writing_to_family))
+                }
             }
         },
         waiting = { PageLoading() },
@@ -229,7 +230,11 @@ internal fun StudentScreen(
                     if (ready && work?.subjects.isNullOrEmpty() &&
                         writing == null
                     ) {
-                        Text(stringResource(R.string.school_class_nothing_given))
+                        SchoolCover(
+                            stringResource(R.string.school_class_nothing_given),
+                            PictureKind.TheirWork,
+                            ground = CoverGround.Unwritten,
+                        )
                     }
                     WhatDidNotLoad(listOfNotNull(learning, road))
                 }
@@ -238,7 +243,7 @@ internal fun StudentScreen(
                     ThingHead(stringResource(R.string.school_student_away))
                     Loaded(days) { read ->
                         if (read.days.none { it.state != State.AHEAD && it.state != State.NOT_TAKEN }) {
-                            Text(stringResource(R.string.school_student_no_days))
+                            SchoolCover(stringResource(R.string.school_student_no_days), PictureKind.Plan, ground = CoverGround.Unwritten)
                         } else {
                             DaysAtSchool(read)
                         }
@@ -385,7 +390,6 @@ private fun Notes(
     app: SchoolsContainer,
     model: NoteViewModel,
 ) {
-    if (!canWrite && read.notes.isEmpty()) return Text(stringResource(R.string.school_student_no_notes))
     var isWriting by rememberSaveable { mutableStateOf(false) }
     SaysNotes(model, app.snackbars, onSaved = { isWriting = false })
     Part(
@@ -403,7 +407,11 @@ private fun Notes(
                 null
             },
     ) {
-        if (read.notes.isNotEmpty()) DayRows(read.notes) { NoteRow(it, read) }
+        if (read.notes.isNotEmpty()) {
+            DayRows(read.notes) { NoteRow(it, read) }
+        } else {
+            SchoolCover(stringResource(R.string.school_student_no_notes), PictureKind.Notes, ground = CoverGround.Unwritten)
+        }
     }
     if (isWriting) {
         QuickNote(page.personId, page.name, read.kinds, read.hasFamilies, model, onClose = {

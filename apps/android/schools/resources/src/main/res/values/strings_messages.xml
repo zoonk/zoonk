@@ -32,4 +32,12 @@
     <!-- On a button that plays what a family said aloud. -->
     <string name="school_messages_voice">Their voice</string>
     <string name="school_messages_voice_failed">That didn’t play. Try again.</string>
+    <string name="school_messages_aunt">%1$s, %2$s’s aunt</string>
+    <string name="school_messages_father">%1$s, %2$s’s father</string>
+    <string name="school_messages_grandfather">%1$s, %2$s’s grandfather</string>
+    <string name="school_messages_grandmother">%1$s, %2$s’s grandmother</string>
+    <string name="school_messages_guardian">%1$s, %2$s’s guardian</string>
+    <string name="school_messages_mother">%1$s, %2$s’s mother</string>
+    <string name="school_messages_uncle">%1$s, %2$s’s uncle</string>
+    <string name="school_messages_about">%1$s, about %2$s</string>
 </resources>
