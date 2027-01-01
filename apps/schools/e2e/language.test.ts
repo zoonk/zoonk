@@ -9,11 +9,9 @@ test("a teacher checks both class reports without showing accounts or XP", async
   const { classId } = await signInTeacher({ baseURL, context, isPrincipal: true });
 
   await page.goto(`/classes/${classId}/language`);
-  await page.getByRole("button", { exact: true, name: "Spanish" }).click();
+  await page.getByRole("link", { exact: true, name: "Spanish" }).click();
 
-  await expect(
-    page.getByRole("button", { name: "Yes, find where each student starts" }),
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: /Yes, some of it/u })).toBeVisible();
 
   await page.goto("/classes/duolingo");
 
