@@ -160,10 +160,22 @@ export function findWho(
     return one;
   };
 
-  // What a person answered goes before any rule, and first, so whoever else has that email is read beside them.
-  const rank = (line: ListedPerson) => (said.has(line.row) ? -1 : rankLine(line));
+  // What a person answered goes before any rule. Then whoever has somebody's number and their name is them, before
+  // whoever only has their email.
+  const isSure = ({ name, number }: ListedPerson) => {
+    const one = number === null ? undefined : byNumber.get(number);
+    return one !== undefined && isOneName(one.name, name);
+  };
 
-  for (const line of listed.toSorted((a, b) => rank(a) - rank(b))) {
+  const order = [
+    ...listed.filter(({ row }) => said.has(row)),
+    ...listed.filter((line) => !said.has(line.row) && isSure(line)),
+    ...listed
+      .filter((line) => !said.has(line.row) && !isSure(line))
+      .toSorted((a, b) => rankLine(a) - rankLine(b)),
+  ];
+
+  for (const line of order) {
     const { email, mistyped, name, number, row, sheet } = line;
     const has = email === null ? undefined : byEmail.get(email);
     const numbered = number === null ? undefined : byNumber.get(number);
