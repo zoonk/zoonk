@@ -15,7 +15,6 @@ function splitPrice(text: string) {
   };
 }
 
-/** A price set large, its currency sign small beside it. */
 export function Price({ amount, note, per }: PriceWords) {
   const { after, before, number } = splitPrice(amount);
 

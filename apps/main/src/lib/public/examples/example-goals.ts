@@ -2,7 +2,6 @@ import { type SolutionSlug } from "@/lib/public/marketing-pages";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getLocaleExampleSet } from "./locale-example-sets";
 
-/** What an example exam asks for, as the topics somebody faces all at once. */
 export async function getExampleTopics(): Promise<string[]> {
   const { lessons } = getLocaleExampleSet(await getAppLocale()).exam;
   return [lessons.title, ...lessons.titles, lessons.next];

@@ -30,7 +30,6 @@ export type StoryWait = {
   step: Pick<GuideStepRow, "icon" | "share" | "title">;
 };
 
-/** The one thing being written, and then ready. */
 function WaitLine({
   wait: {
     action,

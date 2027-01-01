@@ -29,10 +29,6 @@ async function OrderScene({ exam }: { exam: WeighedExam | null }) {
   );
 }
 
-/**
- * Where an exam's plan starts, by what each subject counts, over the heap of everything it covers. A
- * page about no exam in particular shows an example's topics and plan.
- */
 export async function getExamOrderIdea({ exam = null }: { exam?: WeighedExam | null } = {}) {
   const [t, usual] = await Promise.all([getExtracted("marketing"), getUsualWords()]);
 

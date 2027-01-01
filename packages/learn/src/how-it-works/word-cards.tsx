@@ -2,7 +2,6 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { LOOSE_CARD } from "./drawing-parts";
 
-/** A language course's first words, in the learner's own language. */
 export function useFirstWords(): string[] {
   const t = useExtracted();
 
@@ -18,7 +17,6 @@ export function useFirstWords(): string[] {
 
 const CARD_TILTS = [-4, 3, 2, -3, -2, 5] as const;
 
-/** Words on cards with nothing to do with each other, the way many language courses begin. */
 export function WordCards() {
   const words = useFirstWords();
 

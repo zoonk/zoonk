@@ -5,7 +5,6 @@ import { TextLine } from "./drawing-parts";
 import { ANSWERS, MissedQuestion, RIGHT } from "./missed-question";
 import { Stage } from "./stage";
 
-/** A question back on another day, now answered right. */
 export function ReturnsCard() {
   const t = useExtracted();
 
@@ -39,7 +38,6 @@ export function ReturnsCard() {
   );
 }
 
-/** A miss seen once and left behind, and the same one back on another day. */
 export function ReturnsPicture({ turned }: { turned: boolean }) {
   return (
     <Stage card={turned && <ReturnsCard />}>

@@ -9,7 +9,6 @@ const SLIDE_PILES = [
 const FLOOR = 122;
 const ROW = 12;
 
-/** A recorded class, paused: slides, a teacher in the corner, and most of an hour to go. */
 export function VideoPlayer() {
   return (
     <div className="relative aspect-16/10 w-[18.5em] overflow-hidden rounded-[1.1em] bg-neutral-900 text-white shadow-[0_0.5em_1.75em_#00000033]">

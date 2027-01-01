@@ -28,7 +28,6 @@ export async function ExamTitle({ name }: { name: string }) {
   });
 }
 
-/** Over a course's first lessons: how its usual alternative opens, then how this one does. */
 export async function FirstLessonsTitle({ kind }: { kind: CourseKind }) {
   const usual = await getUsualWords();
   return kind === "language" ? usual.conversation : usual.watch;

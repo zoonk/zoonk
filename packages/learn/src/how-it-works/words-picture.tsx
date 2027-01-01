@@ -16,7 +16,6 @@ function hop(from: number, to: number): string {
   return `M${from} ${FLOOR}Q${middle} ${top} ${to} ${FLOOR}`;
 }
 
-/** How many days later a word returns each time it's known, each landing further on. */
 export function WordReturns({ className }: { className?: string }) {
   const t = useExtracted();
   const days = WORD_INTERVAL_DAYS.slice(0, SHOWN_RETURNS);
@@ -68,7 +67,6 @@ export function WordReturns({ className }: { className?: string }) {
   );
 }
 
-/** One word, and the days it comes back on. */
 export function WordReturnsCard() {
   const [word] = useFirstWords();
 
@@ -82,7 +80,6 @@ export function WordReturnsCard() {
   );
 }
 
-/** Words that fade from a list, and one that returns further apart each time it's known. */
 export function WordsPicture({ turned }: { turned: boolean }) {
   return (
     <Stage card={turned && <WordReturnsCard />}>

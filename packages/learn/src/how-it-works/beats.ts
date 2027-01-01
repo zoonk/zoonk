@@ -1,7 +1,6 @@
 import { type GoalView } from "@zoonk/core/goals/goal-contract";
 import { useExtracted } from "next-intl";
 
-/** One moment of studying: how it usually goes, how it goes here, and the press that turns one into the other. */
 export type Beat = { action: string; here: string; key: BeatKey; usual: string };
 
 export type BeatKey =
@@ -22,7 +21,6 @@ export const BEATS = {
   learn: ["start", "do", "returns", "place"],
 } as const satisfies Record<GoalView["kind"], readonly BeatKey[]>;
 
-/** The words of every beat, for the screens and pages that tell some of them. */
 export function useBeatWords(): Record<BeatKey, Omit<Beat, "key">> {
   const t = useExtracted();
 

@@ -10,11 +10,7 @@ export function pair({ here, usual }: { here: string; usual: string }) {
   );
 }
 
-/**
- * How studying usually goes, then how it goes here: one pair of lines for each thing we do
- * differently, the same wherever a page shows it and in the story the onboarding tells
- * (`packages/learn/src/how-it-works/beats.ts`). None names another product.
- */
+/** The onboarding's story tells the same lines (`packages/learn/src/how-it-works/beats.ts`). None names another product. */
 export async function getUsualWords() {
   const t = await getExtracted("marketing");
 

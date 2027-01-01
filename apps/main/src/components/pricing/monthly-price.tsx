@@ -5,7 +5,6 @@ import { formatPrice } from "@zoonk/utils/currency";
 import { getExtracted } from "next-intl/server";
 import { VisitorPrice } from "./visitor-price";
 
-/** What a month of Plus costs the visitor; nothing while the prices can't be read. */
 export async function MonthlyPrice() {
   const [t, locale, { currency: market }, prices] = await Promise.all([
     getExtracted(),

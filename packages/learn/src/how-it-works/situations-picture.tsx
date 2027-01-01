@@ -4,7 +4,6 @@ import { PlaceDot } from "./drawing-parts";
 import { Stage } from "./stage";
 import { WordCards } from "./word-cards";
 
-/** A language course's first chapters, each something to do, in place of a word list. */
 export function SituationsPicture({ turned }: { turned: boolean }) {
   const t = useExtracted();
 

@@ -17,7 +17,6 @@ export function VisitorPrice({
 }: {
   market: string;
   per: string;
-  /** The formatted price in each currency. */
   prices: Readonly<Record<string, string>>;
 }) {
   const currency = useBrowserValue(readCurrency, () => market);

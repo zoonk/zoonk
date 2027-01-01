@@ -21,7 +21,6 @@ export function Stage({
 }: {
   /** What was there turns into the card. Otherwise it stays in sight behind it, to compare. */
   becomes?: boolean;
-  /** Left out until the press. */
   card?: React.ReactNode;
   children: React.ReactNode;
 }) {

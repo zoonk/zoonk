@@ -8,13 +8,11 @@ import { getExtracted } from "next-intl/server";
 import { type ComponentProps } from "react";
 import { type ShownPay } from "./shown-pay";
 
-/** The squares' block is twice as wide as it is tall, whatever the pay. */
 const BLOCK_SHAPE = 2;
 
 const SQUARE = 0.82;
 const SQUARE_CORNER = 0.16;
 
-/** The pay as squares of one month of Plus each, the last one in our color. */
 function PaySquares({ months }: { months: number }) {
   const columns = Math.ceil(Math.sqrt(months * BLOCK_SHAPE));
   const fullRows = Math.ceil(months / columns) - 1;
@@ -77,11 +75,7 @@ async function NoticeLink({ url }: { url: string | null }) {
 
 type PaySheetProps = { exam: string; pay: ShownPay };
 
-/**
- * Two facts at one scale: what an exam's job pays, from its official notice, and what Plus costs. It
- * never says one brings the other, since nobody can promise a pass. On a page about no exam in
- * particular it's an example, and leads to that exam's own page.
- */
+/** Two facts at one scale. It never says one brings the other, since nobody can promise a pass. */
 export async function PaySection({
   exam,
   examHref,

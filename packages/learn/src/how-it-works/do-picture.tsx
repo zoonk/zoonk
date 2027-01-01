@@ -32,7 +32,6 @@ function Block({ row, tone = "still", x }: { row: number; tone?: "moved" | "stil
   );
 }
 
-/** The learner's finger, on the blocks it moved. */
 function Hand() {
   return (
     <g
@@ -95,7 +94,6 @@ function PilesDrawing() {
   );
 }
 
-/** Watching someone explain, and moving it yourself. */
 export function DoPicture({ turned }: { turned: boolean }) {
   return (
     <Stage card={turned && <PilesDrawing />}>

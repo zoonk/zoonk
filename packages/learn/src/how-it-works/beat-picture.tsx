@@ -26,7 +26,6 @@ export function BeatPicture({
   beat: BeatKey;
   buddy: DrawnBuddy;
   facts: StoryFacts;
-  /** Shows how it goes here, over the usual way. */
   turned: boolean;
 }) {
   switch (beat) {

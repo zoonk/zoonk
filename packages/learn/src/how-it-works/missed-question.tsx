@@ -6,7 +6,6 @@ export const ANSWERS = [58, 44, 66] as const;
 export const RIGHT = 1;
 const MISSED = 0;
 
-/** A question answered wrong, on top of the next ones. */
 export function MissedQuestion() {
   return (
     <div className="relative w-[17.5em] pb-[1.6em]">

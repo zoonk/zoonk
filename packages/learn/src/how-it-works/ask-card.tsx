@@ -3,13 +3,7 @@ import { TextLine } from "./drawing-parts";
 
 const ANSWER = [92, 100, 64] as const;
 
-/** A doubt asked on the question itself, and the tutor's answer in lines nobody has to read. */
-export function AskCard({
-  tutor,
-}: {
-  /** The tutor's face, sized by its place. */
-  tutor: React.ReactNode;
-}) {
+export function AskCard({ tutor }: { tutor: React.ReactNode }) {
   const t = useExtracted();
 
   return (

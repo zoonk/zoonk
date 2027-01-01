@@ -1,7 +1,6 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { LOOSE_CARD, TextLine } from "./drawing-parts";
 
-/** The heap's size, in `em`. */
 const PILE = { height: 19.5, width: 19 } as const;
 
 /** Where each one lies, in `em` from the heap's corner, and its tilt; the last ones lie on top. */

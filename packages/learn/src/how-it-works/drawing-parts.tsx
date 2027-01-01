@@ -1,6 +1,5 @@
 import { cn } from "@zoonk/ui/lib/utils";
 
-/** A line of text where what it says doesn't matter. */
 export function TextLine({ className, width }: { className?: string; width: number }) {
   return (
     <span
@@ -10,7 +9,6 @@ export function TextLine({ className, width }: { className?: string; width: numb
   );
 }
 
-/** The learner's place in a list: the next one's blue dot with its halo, or one still ahead. */
 export function PlaceDot({ next = false }: { next?: boolean }) {
   return (
     <span
@@ -24,5 +22,4 @@ export function PlaceDot({ next = false }: { next?: boolean }) {
   );
 }
 
-/** What everything loose on a stage or a poster is made of: a white card with a soft shadow. */
 export const LOOSE_CARD = "bg-card text-card-foreground shadow-[0_0.3em_1em_#0000001a]";

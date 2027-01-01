@@ -1,7 +1,6 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { LOOSE_CARD, TextLine } from "./drawing-parts";
 
-/** The sites' own little marks. */
 const TABS = [
   "bg-viz-accent",
   "bg-viz-secondary",
@@ -15,7 +14,6 @@ const TABS = [
   "bg-viz-highlight",
 ] as const;
 
-/** A browser with ten tabs open, about to begin. */
 export function BrowserTabs() {
   return (
     <div className={cn(LOOSE_CARD, "w-[19em] overflow-hidden rounded-[1.1em]")}>

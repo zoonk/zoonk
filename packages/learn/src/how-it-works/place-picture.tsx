@@ -23,13 +23,7 @@ function RoadDot({ state }: { state: "ahead" | "done" | "here" }) {
   );
 }
 
-/** The learner's place on the road, where they left it. */
-export function RoadCard({
-  buddy,
-}: {
-  /** Who stands on the learner's place, sized by it. */
-  buddy: React.ReactNode;
-}) {
+export function RoadCard({ buddy }: { buddy: React.ReactNode }) {
   return (
     <div className="relative mx-[1.5em] my-[2.4em] flex items-center justify-between pt-[7em]">
       <span className="bg-border absolute inset-x-0 bottom-[1.6em] h-[0.14em]" />
@@ -52,14 +46,13 @@ export function RoadCard({
   );
 }
 
-/** The learner's buddy as the story draws it, each filling the width it's given. */
 export type DrawnBuddy = { asleep: React.ReactNode; awake: React.ReactNode };
 
 /** A plan left for a week: nothing piled up, and the learner's place is where it was. */
 export function PlacePicture({ buddy, turned }: { buddy: DrawnBuddy; turned: boolean }) {
   return (
     <Stage becomes card={turned && <RoadCard buddy={buddy.awake} />}>
-      <WeekAway buddy={buddy.asleep} />
+      <WeekAway buddy={buddy.asleep} over={turned} />
     </Stage>
   );
 }

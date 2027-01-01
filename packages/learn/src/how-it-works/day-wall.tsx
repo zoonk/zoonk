@@ -4,7 +4,6 @@ import { LOOSE_CARD } from "./drawing-parts";
 
 const DAYS = 48;
 
-/** An app's wall of checked days, which counts coming back and nothing else. */
 export function DayWall({ count }: { count: number }) {
   const t = useExtracted();
 

@@ -58,7 +58,6 @@ export function LessonsCard({
   );
 }
 
-/** Many places to begin, and the one to start with. */
 export function StartPicture({
   first,
   turned,

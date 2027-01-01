@@ -1,7 +1,6 @@
 import { Scene } from "@zoonk/ui/components/poster";
 import { Piece } from "./poster-art";
 
-/** The lessons' drawings that lie around the home page's first words. */
 export function HomeHeroPieces() {
   return (
     <Scene height={940} phone={250} width={1440}>

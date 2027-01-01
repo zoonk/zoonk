@@ -2,16 +2,22 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { LOOSE_CARD } from "./drawing-parts";
 
+/** To the learner's place on the road (`RoadCard`), where the same buddy then stands awake. */
+const TO_ITS_PLACE =
+  "translate-x-[-3.5em] translate-y-[-3.1em] scale-[0.7] @min-[34em]/stage:translate-x-[-4.2em]";
+
 /** A week with no study in it, and the buddy asleep on it. Nothing in it says what a learner owes. */
-export function WeekAway({
-  buddy,
-}: {
-  /** The learner's buddy, asleep, filling the width it's given. */
-  buddy: React.ReactNode;
-}) {
+export function WeekAway({ buddy, over }: { buddy: React.ReactNode; over: boolean }) {
   return (
     <div className="flex w-[18em] flex-col items-center">
-      <span className="relative z-1 mb-[-0.7em] w-[11.5em]">{buddy}</span>
+      <span
+        className={cn(
+          "duration-settle relative z-1 mb-[-0.7em] w-[11.5em] origin-bottom transition-[translate,scale] ease-out",
+          over && TO_ITS_PLACE,
+        )}
+      >
+        {buddy}
+      </span>
       <div
         className={cn(
           LOOSE_CARD,

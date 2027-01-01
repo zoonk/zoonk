@@ -6,7 +6,6 @@ import { CostSection } from "../cost-section";
 import { PaySection } from "../pay-section";
 import { getShownPay } from "../shown-pay";
 
-/** What Plus costs, beside what a real exam's job pays when we have one in the market's currency. */
 export async function ExamCost({ flip }: { flip: boolean }) {
   const [language, { currency }] = await Promise.all([getAppLocale(), getExampleSet()]);
   const paid = await findBestPaidExam({ currency: currency.toUpperCase(), language });

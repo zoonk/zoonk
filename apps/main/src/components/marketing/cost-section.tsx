@@ -22,10 +22,8 @@ import { getExtracted } from "next-intl/server";
 
 const PLAN = "Zoonk Plus";
 
-/** `hue` is its icon's color, as every app has one of its own. */
 type StudyApp = { hue: number; icon: LucideIcon; name: string };
 
-/** The kinds of app people keep to study with, each something Plus does too. */
 async function getStudyApps(): Promise<StudyApp[]> {
   const t = await getExtracted("marketing");
 
@@ -114,7 +112,6 @@ async function getStudyApps(): Promise<StudyApp[]> {
   ];
 }
 
-/** The apps as a phone keeps them, in a folder. */
 function AppFolder({ apps }: { apps: readonly StudyApp[] }) {
   return (
     <ul className="st-folder">
@@ -134,7 +131,6 @@ function AppFolder({ apps }: { apps: readonly StudyApp[] }) {
   );
 }
 
-/** The same jobs in one app, and what it costs. */
 function OneApp({ apps }: { apps: readonly StudyApp[] }) {
   return (
     <div
@@ -157,7 +153,7 @@ function OneApp({ apps }: { apps: readonly StudyApp[] }) {
   );
 }
 
-/** What Plus costs, beside what it stands in for: apps by what they do, never by name or price. */
+/** What Plus stands in for is named by what each app does, never by a product or its price: both age. */
 export async function CostSection({
   flip = false,
   tone = "mint",

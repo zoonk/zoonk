@@ -35,7 +35,6 @@ type AfterPoster = {
 
 const TUTOR = <Cast at={[150, 196, 250, 7]} name="zu-kind" phone={[166, 158, 190, 7]} />;
 
-/** Our own screens, for a page that is about no subject in particular. */
 const SCREENS: Scenes = {
   ask: (
     <>
@@ -96,11 +95,9 @@ function getDrawings(course: { lessons: readonly string[]; speaks: boolean }): S
   };
 }
 
-/** What a plan does once the lesson is over, which nobody sees on a first visit. */
 export async function AfterSection({
   course,
 }: {
-  /** The course the page is for: what its first lessons are called, and whether it teaches a language. */
   course?: { lessons: readonly string[]; speaks: boolean };
 }) {
   const [t, usual] = await Promise.all([getExtracted("marketing"), getUsualWords()]);

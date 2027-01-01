@@ -56,7 +56,6 @@ export async function getFreeQuestion(): Promise<MarketingQuestion> {
   };
 }
 
-/** A visitor who already pays for a course or an app doesn't have to choose. */
 export async function getSwitchQuestion(): Promise<MarketingQuestion> {
   const t = await getExtracted("marketing");
 

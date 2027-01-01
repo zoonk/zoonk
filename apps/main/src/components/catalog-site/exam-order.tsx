@@ -15,7 +15,6 @@ function readWeighed(exam: ExamPage): WeighedExam {
   return { subjects: [...new Set(names)], worth };
 }
 
-/** Where a plan for this exam starts, drawn from its own notice. */
 export async function ExamOrder({ exam, tone }: { exam: ExamPage; tone: CourseTone }) {
   const [idea, names] = await Promise.all([
     getExamOrderIdea({ exam: readWeighed(exam) }),

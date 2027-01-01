@@ -4,7 +4,6 @@ import { type ExamPage } from "@zoonk/core/exams/page/exam-page-contract";
 import { getMonthlyPay } from "@zoonk/core/exams/page/monthly-pay";
 import { formatMoney, toMajorUnits } from "@zoonk/utils/currency";
 
-/** What a job pays beside what Plus costs, both a month's and in one currency. */
 export type ShownPay = {
   /** The job's name as its notice gives it; null when the exam fills only one. */
   job: string | null;

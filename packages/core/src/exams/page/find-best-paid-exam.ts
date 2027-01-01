@@ -5,7 +5,6 @@ import { type ExamPage } from "./exam-page-contract";
 import { getExamPage } from "./get-exam-page";
 import { getMonthlyPay } from "./monthly-pay";
 
-/** `brandSlug` and `courseSlug` are its page's address. */
 export type PaidExam = { brandSlug: string; courseSlug: string; exam: ExamPage; title: string };
 
 function getMostPaid({ jobs, pay }: ExamPage): number {

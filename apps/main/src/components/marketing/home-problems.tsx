@@ -7,10 +7,6 @@ import { pair } from "./usual-words";
 
 const PROBLEMS_TITLE_ID = "problems-title";
 
-/**
- * The problems we solve, as a visitor would type them in the goal box and as we answer, over the screen
- * that answers them. The plan a goal becomes hangs over the first screen's edge, beside the question.
- */
 export async function ProblemsSection() {
   const t = await getExtracted("marketing");
 
