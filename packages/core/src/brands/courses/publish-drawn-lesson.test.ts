@@ -9,6 +9,7 @@ import { withStage } from "../../library/drawings/page/open-stage";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { startPaying } from "../../teams/_test-utils/paying-team";
 import { type TeamsWorld, makeTeamsWorld } from "../../teams/_test-utils/teams-world";
+import { getBrandChangeReview } from "../changes/get-brand-change-review";
 import { undoBrandChanges } from "../changes/publish-brand-changes";
 import { type DrawnEditsInput, drawnEditsSchema } from "./drawn-edits-contract";
 import { proposeDrawnLesson, publishDrawnLesson } from "./publish-drawn-lesson";
@@ -119,6 +120,19 @@ describe(publishDrawnLesson, () => {
     ).resolves.toMatchObject([
       { proposerClientId: "their-ai", reason: "Clearer", status: "proposed" },
     ]);
+
+    const batchId = "batchId" in stored ? stored.batchId : "";
+    const review = await world.as("writer", () => getBrandChangeReview({ batchId }));
+    const items = review.status === "ready" ? review.changes.flatMap((change) => change.items) : [];
+
+    // Every screen is on a new drawing, and whoever approves reads only what it says now.
+    expect(items).toMatchObject([{ hasUnseen: false, kind: "screen" }]);
+
+    expect(
+      items
+        .flatMap((item) => (item.kind === "screen" ? item.lines : []))
+        .filter((line) => line.before !== line.after),
+    ).toMatchObject([{ after: SAID["cases.0.after"], before: "It fell." }]);
   });
 
   it("changes nothing for somebody who only takes lessons, or of another company's", async () => {

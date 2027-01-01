@@ -23,6 +23,7 @@ import {
   findProposalProblem,
   readProposals,
 } from "./find-proposal";
+import { pictureWordsSchema, readPictureWords } from "./picture-words";
 import {
   type ProposedTo,
   listParts,
@@ -39,6 +40,8 @@ const partSchema = z.object({
   id: uuidSchema(),
   isOpened: z.boolean(),
   isUnwritten: z.boolean(),
+  /** Words on its picture that change. */
+  onPicture: pictureWordsSchema,
   place: z.int().nullable(),
   title: z.string().nullable(),
 });
@@ -136,6 +139,7 @@ export const seeProposal = defineTeamsRead({
     const { give, message, path, reason, situation } = payload;
     const opened = new Set(openedIds);
     const names = await findToolNames(db, [clientId]);
+    const onPicture = await readPictureWords(db, proposal);
     const { today } = await readToday(client, now);
 
     const readGiven = async () => {
@@ -173,7 +177,11 @@ export const seeProposal = defineTeamsRead({
         words: message.words,
       },
       newCourse: give?.what.kind === "newCourse",
-      parts: parts.map((part) => ({ ...part, isOpened: opened.has(part.id) })),
+      parts: parts.map((part) => ({
+        ...part,
+        isOpened: opened.has(part.id),
+        onPicture: onPicture.get(part.id) ?? [],
+      })),
       path: path && {
         rows: await describeRows(client, sortRows(path.things.map((thing) => ({ thing })))),
         title: path.title,

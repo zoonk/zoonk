@@ -1,6 +1,12 @@
+import { randomUUID } from "node:crypto";
+import { drawnLessonSchema } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-schema";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { mapJsonStrings } from "@zoonk/utils/json";
 import { proposeBrandChanges } from "../../../brands/changes/propose-brand-changes";
+import { contentFixChangesSchema } from "../../../content-fixes/contract";
+import { readLessonScreens } from "../../../content-fixes/handlers/lesson-screens/snapshot";
+import { writeDrawnLesson } from "../../seed/write-drawn-lesson";
 import { type Brief, readBrief, toBrief } from "../../trainings/brief";
 import { findTeachableCourse } from "../../trainings/find-teachable-course";
 import { startPaying } from "../paying-team";
@@ -132,10 +138,54 @@ async function sendCourse(world: TeamsWorld): Promise<{ proposalId: string }> {
   return { proposalId: draft.proposalId };
 }
 
+/** Other words on a lesson's picture, which their AI suggested. */
+async function sayOnPicture(world: TeamsWorld): Promise<{ proposalId: string }> {
+  const { draft, organizationId } = world;
+  const { lessonId } = draft;
+  const sent = await sendCourse(world);
+  await db.delete(tables.steps).where(eq(tables.steps.lessonId, lessonId));
+  await writeDrawnLesson({ key: "say-what-you-can", lessonId });
+
+  const { id, words, ...drawing } = foundRow(
+    await db.query.lessonDrawings.findFirst({ where: { lessonId } }),
+  );
+
+  const said = drawnLessonSchema.parse(words);
+  const redrawn = randomUUID();
+
+  await db
+    .insert(tables.lessonDrawings)
+    .values({ ...drawing, id: redrawn, words: { ...said, drawn: { "offer heard": "heard" } } });
+
+  const { before } = foundRow(await readLessonScreens(db, lessonId));
+
+  const changes = contentFixChangesSchema.parse([
+    {
+      after: mapJsonStrings({ ...before, version: 2 }, (text) => (text === id ? redrawn : text)),
+      before,
+      changedSentenceIds: [],
+      changedWordIds: [],
+      from: before.screens.map((screen) => screen.id),
+      id: lessonId,
+      model: "Lesson",
+      newItems: [],
+      op: "setScreens",
+      proposal: null,
+    },
+  ]);
+
+  await db
+    .update(tables.contentFixes)
+    .set({ changes })
+    .where(eq(tables.contentFixes.organizationId, organizationId));
+
+  return sent;
+}
+
 const inOwnWorld = (input: FullRead["input"]): FullRead => ({ input, isOwnWorld: true });
 
 export const DRAFT_READS: Partial<Record<string, readonly FullRead[]>> = {
-  seeProposal: [inOwnWorld(sendCourse)],
+  seeProposal: [inOwnWorld(sendCourse), inOwnWorld(sayOnPicture)],
   seeTraining: [
     inOwnWorld(askColleague),
     inOwnWorld(loseRule),

@@ -186,6 +186,25 @@ describe("the lessons staff write for our own company's courses", () => {
     });
   });
 
+  it("never name a drawing themselves, since nobody who approves could read where its answers are", async () => {
+    const { lessonIds } = await nameOurCourse();
+
+    const drawn = {
+      content: {
+        drawn: { drawing: randomUUID(), kind: "still", marks: [], place: 0, text: "Look here." },
+        text: "Look here.",
+        title: "The floor",
+      },
+      idea: 0,
+      kind: "explanation",
+    };
+
+    await expect(send([writes(lessonIds[0] ?? "", [...SCREENS, drawn])])).resolves.toMatchObject({
+      message: expect.stringContaining("content.drawn: leave it out"),
+      status: "invalid",
+    });
+  });
+
   it("are the only ones: another company's lesson answers as any private one", async () => {
     const { organizationId } = await makeTeamsWorld();
     const { lessonIds } = await nameOurCourse();
