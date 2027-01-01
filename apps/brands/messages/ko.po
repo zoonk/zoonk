@@ -439,9 +439,9 @@ msgstr "사진이 없어도 괜찮나요?"
 
 #. Answers “What does AI cost?” on the companies' prices page. {video}, {material} and {lesson} are estimates that say so, such as “About $0.10”.
 #: src/components/price-questions.tsx
-msgctxt "knySL-"
-msgid "Nothing until you press for it, and the price shows first. A lesson from your video: {video}. From your links, files and pictures: {material}. In a course, each lesson costs the same. A lesson we write for your team or a job: {lesson}. Lessons you make yourself or with your own AI use none of ours."
-msgstr "요청하기 전까지는 비용이 들지 않고, 요청 전에 가격을 먼저 보여 드려요. 동영상으로 만드는 레슨: {video}. 링크, 파일, 사진으로 만드는 레슨: {material}. 코스에서는 레슨마다 비용이 같아요. 팀이나 직무에 맞춰 저희가 만드는 레슨: {lesson}. 직접 만들거나 자체 AI로 만드는 레슨은 저희 AI 사용량에 포함되지 않아요."
+msgctxt "_lHd4_"
+msgid "Nothing until you press for it, and the price shows first. A lesson from your video: {video}. From your links, files and pictures: {material}. In a course, each lesson costs the same. A lesson we write for your team or a job: {lesson}. Making lessons yourself or with your own AI costs nothing."
+msgstr "요청하기 전까지는 비용이 들지 않고, 먼저 가격을 보여 드려요. 동영상으로 만드는 레슨: {video}. 링크, 파일, 이미지로 만드는 레슨: {material}. 코스에서는 레슨마다 비용이 같아요. 팀이나 채용 공고에 맞춰 저희가 만드는 레슨: {lesson}. 직접 만들거나 자체 AI로 레슨을 만들면 비용이 들지 않아요."
 
 #. A company asking what it pays for the AI that helps it make lessons.
 #: src/components/price-questions.tsx
@@ -515,17 +515,17 @@ msgctxt "publicQuestionsTitle"
 msgid "Questions"
 msgstr "자주 묻는 질문"
 
-#. On a company's prices: what AI costs for each lesson it writes from the company's own links, files and pictures.
+#. On a company's prices: what it pays for each lesson Zoonk's AI writes. One it makes itself or with its own AI costs nothing. A phone has room for about 24 letters, as in “Cada aula da nossa IA”.
 #: src/components/prices.tsx
-msgctxt "N-03Jw"
-msgid "Each lesson from your docs"
-msgstr "문서로 만든 레슨 1개당"
+msgctxt "QdDlvl"
+msgid "Each lesson our AI writes"
+msgstr "저희 AI가 만드는 레슨마다"
 
-#. Under the price of each lesson AI writes. {price} is what one made from a video of the task costs instead, such as “About $0.20”. Nothing is made until somebody at the company presses.
+#. Under the price of each lesson our AI writes. It says two things that price depends on: the price above is for a lesson made from the company's documents, and {price}, such as “About $0.20”, is for one made from a video. The AI starts only once somebody has seen the price and pressed.
 #: src/components/prices.tsx
-msgctxt "AW1A49"
-msgid "{price} from a video. AI writes it only when you press, and you see the price first"
-msgstr "동영상으로 만들면 {price}예요. AI는 요청할 때만 만들고, 가격을 먼저 확인할 수 있어요"
+msgctxt "WT01YT"
+msgid "From your docs. {price} from a video. You see the price before it starts"
+msgstr "문서로 만들 때 가격이에요. 동영상으로 만들면 {price}. 시작 전에 가격을 확인할 수 있어요"
 
 #. On the prices card, what a company's plan has: no limit on its lessons or on who opens them.
 #: src/components/prices.tsx

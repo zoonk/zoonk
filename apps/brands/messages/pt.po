@@ -439,9 +439,9 @@ msgstr "E se eu não tiver imagens?"
 
 #. Answers “What does AI cost?” on the companies' prices page. {video}, {material} and {lesson} are estimates that say so, such as “About $0.10”.
 #: src/components/price-questions.tsx
-msgctxt "knySL-"
-msgid "Nothing until you press for it, and the price shows first. A lesson from your video: {video}. From your links, files and pictures: {material}. In a course, each lesson costs the same. A lesson we write for your team or a job: {lesson}. Lessons you make yourself or with your own AI use none of ours."
-msgstr "Nada é cobrado até você pedir, e o preço aparece antes. Uma aula feita com seu vídeo: {video}. Com seus links, arquivos e imagens: {material}. Em um curso, todas as aulas custam o mesmo. Uma aula que a gente cria para sua equipe ou uma vaga: {lesson}. Aulas que você cria por conta própria ou com sua própria IA não usam nada do nosso."
+msgctxt "_lHd4_"
+msgid "Nothing until you press for it, and the price shows first. A lesson from your video: {video}. From your links, files and pictures: {material}. In a course, each lesson costs the same. A lesson we write for your team or a job: {lesson}. Making lessons yourself or with your own AI costs nothing."
+msgstr "Nada é cobrado até você autorizar, e o preço aparece antes. Uma aula criada a partir do seu vídeo: {video}. A partir dos seus links, arquivos e imagens: {material}. Em um curso, todas as aulas custam o mesmo. Uma aula criada para sua equipe ou para uma vaga: {lesson}. Criar aulas por conta própria ou com sua própria IA não custa nada."
 
 #. A company asking what it pays for the AI that helps it make lessons.
 #: src/components/price-questions.tsx
@@ -515,17 +515,17 @@ msgctxt "publicQuestionsTitle"
 msgid "Questions"
 msgstr "Perguntas"
 
-#. On a company's prices: what AI costs for each lesson it writes from the company's own links, files and pictures.
+#. On a company's prices: what it pays for each lesson Zoonk's AI writes. One it makes itself or with its own AI costs nothing. A phone has room for about 24 letters, as in “Cada aula da nossa IA”.
 #: src/components/prices.tsx
-msgctxt "N-03Jw"
-msgid "Each lesson from your docs"
-msgstr "Cada aula dos seus documentos"
+msgctxt "QdDlvl"
+msgid "Each lesson our AI writes"
+msgstr "Cada aula da nossa IA"
 
-#. Under the price of each lesson AI writes. {price} is what one made from a video of the task costs instead, such as “About $0.20”. Nothing is made until somebody at the company presses.
+#. Under the price of each lesson our AI writes. It says two things that price depends on: the price above is for a lesson made from the company's documents, and {price}, such as “About $0.20”, is for one made from a video. The AI starts only once somebody has seen the price and pressed.
 #: src/components/prices.tsx
-msgctxt "AW1A49"
-msgid "{price} from a video. AI writes it only when you press, and you see the price first"
-msgstr "{price} com um vídeo. A IA só escreve quando você pede, e você vê o preço antes"
+msgctxt "WT01YT"
+msgid "From your docs. {price} from a video. You see the price before it starts"
+msgstr "Dos seus documentos. {price} de um vídeo. Você vê o preço antes de começar"
 
 #. On the prices card, what a company's plan has: no limit on its lessons or on who opens them.
 #: src/components/prices.tsx

@@ -21,14 +21,13 @@ function PriceCard() {
   const draft = {
     name: t({
       description:
-        "On a company's prices: what AI costs for each lesson it writes from the company's own links, files and pictures.",
-      message: "Each lesson from your docs",
+        "On a company's prices: what it pays for each lesson Zoonk's AI writes. One it makes itself or with its own AI costs nothing. A phone has room for about 24 letters, as in “Cada aula da nossa IA”.",
+      message: "Each lesson our AI writes",
     }),
     note: t({
       description:
-        "Under the price of each lesson AI writes. {price} is what one made from a video of the task costs instead, such as “About $0.20”. Nothing is made until somebody at the company presses.",
-      message:
-        "{price} from a video. AI writes it only when you press, and you see the price first",
+        "Under the price of each lesson our AI writes. It says two things that price depends on: the price above is for a lesson made from the company's documents, and {price}, such as “About $0.20”, is for one made from a video. The AI starts only once somebody has seen the price and pressed.",
+      message: "From your docs. {price} from a video. You see the price before it starts",
       values: { price: estimate(BRAND_PRICES.draftFromRecordingAi) },
     }),
     price: estimate(BRAND_PRICES.draftFromMaterialAi),
