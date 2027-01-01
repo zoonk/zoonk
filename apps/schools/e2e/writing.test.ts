@@ -1,6 +1,6 @@
 import { chromium } from "@playwright/test";
-import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { setSettings } from "../../../packages/core/src/schools/_test-utils/set-settings";
 import { openTablet, startWork } from "./student";
 import {
   checkHandedIn,
@@ -16,15 +16,6 @@ const TEXT =
 
 const TO_READ =
   "The river was low that summer. Nina walked across on the stones and counted them as she went.";
-
-async function allowListening(schoolId: string) {
-  const { settings } = foundRow(await db.query.schools.findFirst({ where: { id: schoolId } }));
-
-  await db
-    .update(tables.schools)
-    .set({ settings: { ...(settings as object), ai: { "6": "on" }, aiTools: { readAloud: true } } })
-    .where(eq(tables.schools.id, schoolId));
-}
 
 test("a text is read point by point, and the student sees what their teacher sent", async ({
   baseURL,
@@ -138,7 +129,7 @@ test("a child reads aloud, and hears nothing bad when the device can't hear them
   });
 
   const { student, tablet } = await openTablet({ baseURL, browser: listening, schoolClass });
-  await allowListening(schoolClass.schoolId);
+  await setSettings(schoolClass.schoolId, { ai: { "6": "on" }, aiTools: { readAloud: true } });
   await student.goto(`/read/${assignmentId}`);
 
   const heard = student.waitForResponse((response) =>
