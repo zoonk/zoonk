@@ -489,7 +489,7 @@ class AppContainer private constructor(
         scope.launch { isForeground.collect { if (!it) updates.left() } }
         // The first time is the launch, which reads the account as it restores the session.
         scope.launch {
-            isForeground.filter { it }.drop(1).collectLatest {
+            isForeground.distinctUntilChanged().filter { it }.drop(1).collectLatest {
                 if (sessions.readAccountAgain()) cache.invalidate(setOf(DataDomain.OwnPage, DataDomain.UserSession))
             }
         }
