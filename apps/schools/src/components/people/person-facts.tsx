@@ -37,6 +37,8 @@ type Reach = {
   /** They may log in with one of their own. */
   canChangeEmail: boolean;
   canChangeReach: boolean;
+  /** They may not log in with one anymore, such as after their class changed grades, so one that's there only goes. */
+  canClearEmail: boolean;
   /** What the student logs in with. */
   emails: readonly string[];
   homeAddress: string | null;
@@ -45,6 +47,7 @@ type Reach = {
 function FactsForm({
   canChangeEmail,
   canChangeReach,
+  canClearEmail,
   emails,
   homeAddress,
   isStudent,
@@ -135,6 +138,26 @@ function FactsForm({
           value={email}
         />
       )}
+      {canClearEmail && email && (
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0 text-sm" id={`${id}-email`}>
+            <p className="font-medium">{t("Student’s own email")}</p>
+            <p className="text-muted-foreground wrap-anywhere">{email}</p>
+          </div>
+          <Button
+            aria-describedby={`${id}-email`}
+            onClick={() => setEmail("")}
+            size="sm"
+            type="button"
+            variant="outline"
+          >
+            {t({
+              description: "[button] Takes out the email a student logged in with.",
+              message: "Remove",
+            })}
+          </Button>
+        </div>
+      )}
       {canChangeReach && (
         <TextField
           autoComplete="off"
@@ -169,6 +192,7 @@ function FactsForm({
 export function PersonFacts({
   canChangeEmail = false,
   canChangeReach = false,
+  canClearEmail = false,
   emails = NO_EMAILS,
   homeAddress = null,
   isStudent,
@@ -234,6 +258,7 @@ export function PersonFacts({
       <FactsForm
         canChangeEmail={canChangeEmail}
         canChangeReach={canChangeReach}
+        canClearEmail={canClearEmail}
         emails={emails}
         homeAddress={homeAddress}
         isStudent={isStudent}
