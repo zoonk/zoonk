@@ -31,13 +31,18 @@ export async function getMonthlyPlusPrices(): Promise<Record<string, PriceInfo>>
 
   if (error) {
     reportPriceFailure(error);
+  }
+
+  const prices = data?.[PLUS_PLAN.lookupKey];
+
+  if (!prices) {
     // A page drawn without its price is drawn again soon.
     cacheLife("minutes");
     return {};
   }
 
   cacheLife("catalog");
-  return data[PLUS_PLAN.lookupKey] ?? {};
+  return prices;
 }
 
 /** Null while Stripe is unavailable; that fallback lives outside the cache, so a later render reads it again. */

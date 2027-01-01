@@ -18,8 +18,8 @@ export async function MonthlyPrice() {
       market={market}
       per={t("per month")}
       prices={Object.fromEntries(
-        Object.entries(prices).map(([currency, { amount }]) => [
-          currency,
+        Object.entries(prices).map(([asked, { amount, currency }]) => [
+          asked,
           formatPrice(amount, currency, locale),
         ]),
       )}

@@ -7,10 +7,12 @@ import { getMonthlyPay } from "./monthly-pay";
 
 export type PaidExam = { brandSlug: string; courseSlug: string; exam: ExamPage; title: string };
 
-function getMostPaid({ jobs, pay }: ExamPage): number {
+function getMostPaid({ currency, exam }: { currency: string; exam: ExamPage }): number {
   return Math.max(
     0,
-    ...[pay, ...jobs.map((job) => job.pay)].map((item) => (item && getMonthlyPay(item)) ?? 0),
+    ...[exam, ...exam.jobs].map(({ pay }) =>
+      pay?.currency === currency ? (getMonthlyPay(pay) ?? 0) : 0,
+    ),
   );
 }
 
@@ -47,21 +49,24 @@ export async function findBestPaidExam({
   const pages = await Promise.all(
     courses.map(async (course) => {
       const exam = await getExamPage(course);
+      const most = exam ? getMostPaid({ currency, exam }) : 0;
 
-      return course.organization && exam && getMostPaid(exam) > 0
-        ? {
-            brandSlug: course.organization.slug,
-            courseSlug: course.slug,
-            exam,
-            title: course.title,
-          }
-        : null;
+      return course.organization && exam && most > 0
+        ? [
+            {
+              most,
+              page: {
+                brandSlug: course.organization.slug,
+                courseSlug: course.slug,
+                exam,
+                title: course.title,
+              },
+            },
+          ]
+        : [];
     }),
   );
 
-  const [best = null] = pages
-    .filter((page) => page !== null)
-    .toSorted((first, second) => getMostPaid(second.exam) - getMostPaid(first.exam));
-
-  return best;
+  const [best] = pages.flat().toSorted((first, second) => second.most - first.most);
+  return best?.page ?? null;
 }
