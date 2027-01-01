@@ -1,6 +1,6 @@
 import { cn } from "@zoonk/ui/lib/utils";
-import { PaperDesk } from "./paper-desk";
-import { DaysPaper } from "./papers";
+import { DayWall } from "./day-wall";
+import { Stage } from "./stage";
 
 /** How long the drawn learner has opened their language app without a conversation. */
 export const DAYS_IN_A_ROW = 300;
@@ -42,8 +42,8 @@ export function TalkCard() {
 /** Days counted on a wall, and a conversation. */
 export function SpeakPicture({ turned }: { turned: boolean }) {
   return (
-    <PaperDesk card={turned && <TalkCard />}>
-      <DaysPaper count={DAYS_IN_A_ROW} />
-    </PaperDesk>
+    <Stage card={turned && <TalkCard />}>
+      <DayWall count={DAYS_IN_A_ROW} />
+    </Stage>
   );
 }

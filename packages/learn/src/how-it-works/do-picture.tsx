@@ -1,6 +1,6 @@
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
-import { VideoPaper } from "./course-papers";
-import { PaperDesk } from "./paper-desk";
+import { Stage } from "./stage";
+import { VideoPlayer } from "./video-player";
 
 const BLOCK = { gap: 4, height: 11, width: 46 };
 const STEP = BLOCK.height + BLOCK.gap;
@@ -53,7 +53,7 @@ function PilesDrawing() {
   const [first, , last] = PILE_X;
 
   return (
-    <svg className="mx-auto h-[10.5em] max-w-full" viewBox="0 0 240 156">
+    <svg className="mx-auto h-[12em] max-w-full px-[1.1em]" viewBox="0 0 240 156">
       {PILE_X.flatMap((x, pile) =>
         Array.from({ length: KEPT[pile] ?? 0 }, (_, row) => (
           <Block key={`${x}-${row}`} row={row} x={x} />
@@ -98,8 +98,8 @@ function PilesDrawing() {
 /** Watching someone explain, and moving it yourself. */
 export function DoPicture({ turned }: { turned: boolean }) {
   return (
-    <PaperDesk card={turned && <PilesDrawing />}>
-      <VideoPaper />
-    </PaperDesk>
+    <Stage card={turned && <PilesDrawing />}>
+      <VideoPlayer />
+    </Stage>
   );
 }

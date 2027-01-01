@@ -73,10 +73,16 @@
   }
 }
 
-/* Between the pieces on both sides, a longer language keeps its two lines at a smaller size. */
-.st-behind ~ .st-center-hero .st-headline:is(:lang(es), :lang(fr), :lang(it)) {
+/* Between the pieces on both sides, a headline keeps its two lines clear of them at a smaller size. */
+.st-behind ~ .st-center-hero .st-headline {
   @media (width >= 64rem) {
-    --fit: 0.7;
+    &:lang(en) {
+      --fit: 0.88;
+    }
+
+    &:is(:lang(de), :lang(es), :lang(fr), :lang(it), :lang(pt)) {
+      --fit: 0.7;
+    }
   }
 }
 

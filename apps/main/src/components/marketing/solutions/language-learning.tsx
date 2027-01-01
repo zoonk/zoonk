@@ -1,18 +1,19 @@
 import { getExampleTargetLanguage } from "@/components/demo/demo-certificate-story";
 import { getMorePlans } from "@/components/demo/demo-plans-story";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
-import { DaysPaper, FadingPaper, WordListPaper } from "@zoonk/learn/how-it-works/papers";
+import { DayWall } from "@zoonk/learn/how-it-works/day-wall";
 import { DAYS_IN_A_ROW } from "@zoonk/learn/how-it-works/speak-picture";
-import { WordReturns } from "@zoonk/learn/how-it-works/words-picture";
+import { FadingWords, WordCards } from "@zoonk/learn/how-it-works/word-cards";
+import { WordReturnsCard } from "@zoonk/learn/how-it-works/words-picture";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { PaperSheet, Scene, placeStyle } from "@zoonk/ui/components/poster";
+import { Drawing, Scene } from "@zoonk/ui/components/poster";
 import { em } from "@zoonk/ui/components/poster-field";
 import { SplitHero } from "@zoonk/ui/components/poster-hero";
 import { getExtracted } from "next-intl/server";
 import { CostSection } from "../cost-section";
 import { HeroGoal } from "../hero-goal";
 import { getSwitchQuestion } from "../pages/shared-questions";
-import { Cast, Piece } from "../poster-art";
+import { Cast, DrawnCard, Piece } from "../poster-art";
 import { type SolutionContent } from "../solution-page";
 import { getUsualWords } from "../usual-words";
 
@@ -140,9 +141,9 @@ export async function getLanguageLearningSolution(): Promise<SolutionContent> {
         ),
         scene: (
           <Scene height={740} phone={470}>
-            <PaperSheet at={[-20, 90, 380, -6]} phone={[4, 20, 250, -6]}>
-              <WordListPaper />
-            </PaperSheet>
+            <Drawing at={[0, 50, 430, -4]} phone={[6, 10, 268, -4]}>
+              <WordCards />
+            </Drawing>
             <Piece
               alt={t("A taxi driver asks where to go, and you build the reply from word tiles.")}
               at={[170, 230, 420, 3]}
@@ -163,9 +164,9 @@ export async function getLanguageLearningSolution(): Promise<SolutionContent> {
         ),
         scene: (
           <Scene height={900} phone={640}>
-            <PaperSheet at={[230, 60, 400, 7]} phone={[120, 14, 262, 7]}>
-              <DaysPaper count={DAYS_IN_A_ROW} />
-            </PaperSheet>
+            <Drawing at={[210, 44, 400, 6]} phone={[118, 12, 264, 6]}>
+              <DayWall count={DAYS_IN_A_ROW} />
+            </Drawing>
             <Piece
               alt={t("A practice call about to start, with who you’ll talk to and why.")}
               at={[-20, 150, 350, -5]}
@@ -192,16 +193,12 @@ export async function getLanguageLearningSolution(): Promise<SolutionContent> {
         ),
         scene: (
           <Scene height={700} phone={430}>
-            <PaperSheet at={[-10, 90, 420, -6]} phone={[4, 20, 270, -6]}>
-              <FadingPaper />
-            </PaperSheet>
-            <div
-              aria-hidden="true"
-              className="st-piece"
-              style={placeStyle({ at: [140, 320, 460, 3], layer: 3, phone: [60, 178, 314, 3] })}
-            >
-              <WordReturns className="p-[5%]" />
-            </div>
+            <Drawing at={[6, 70, 470, -4]} phone={[10, 24, 290, -4]}>
+              <FadingWords />
+            </Drawing>
+            <DrawnCard at={[150, 300, 450, 3]} layer={3} phone={[66, 170, 308, 3]}>
+              <WordReturnsCard />
+            </DrawnCard>
           </Scene>
         ),
         tone: "peach",

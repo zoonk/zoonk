@@ -4,9 +4,9 @@ import { Cast, DrawnCard, Prop } from "@/components/marketing/poster-art";
 import { getUsualWords } from "@/components/marketing/usual-words";
 import { findFirstTunePlay } from "@zoonk/core/library/instruments/lesson-play";
 import { instrumentIdSchema } from "@zoonk/core/library/instruments/play-contract";
-import { DaysPaper } from "@zoonk/learn/how-it-works/papers";
+import { DayWall } from "@zoonk/learn/how-it-works/day-wall";
 import { DAYS_IN_A_ROW, TalkCard } from "@zoonk/learn/how-it-works/speak-picture";
-import { PaperSheet, Scene } from "@zoonk/ui/components/poster";
+import { Drawing, Scene } from "@zoonk/ui/components/poster";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { getExtracted } from "next-intl/server";
 import { type CourseKind } from "./course-kind";
@@ -64,10 +64,10 @@ async function LanguageTalk() {
         link: { name: names["conversation-practice"].name, slug: "conversation-practice" },
         scene: (
           <Scene height={720} phone={470}>
-            <PaperSheet at={[-20, 90, 430, 6]} phone={[4, 20, 280, 6]}>
-              <DaysPaper count={DAYS_IN_A_ROW} />
-            </PaperSheet>
-            <DrawnCard at={[170, 320, 430, -3]} layer={3} phone={[76, 178, 296, -3]}>
+            <Drawing at={[0, 40, 410, -5]} phone={[6, 10, 270, -5]}>
+              <DayWall count={DAYS_IN_A_ROW} />
+            </Drawing>
+            <DrawnCard at={[180, 270, 420, 3]} layer={3} phone={[84, 162, 290, 3]}>
               <TalkCard />
             </DrawnCard>
           </Scene>

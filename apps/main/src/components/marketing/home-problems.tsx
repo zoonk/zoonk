@@ -1,19 +1,15 @@
 import { getSolutionHref } from "@/lib/public/marketing-pages";
-import { CoursesPaper, TabPaper } from "@zoonk/learn/how-it-works/course-papers";
-import { DaysPaper, NoticePaper } from "@zoonk/learn/how-it-works/papers";
-import { DAYS_IN_A_ROW } from "@zoonk/learn/how-it-works/speak-picture";
-import { PaperSheet, PosterWall, Scene } from "@zoonk/ui/components/poster";
+import { PosterWall, Scene } from "@zoonk/ui/components/poster";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { getExtracted } from "next-intl/server";
-import { Cast, Piece, Poster } from "./poster-art";
+import { Cast, Piece, Poster, Prop } from "./poster-art";
 import { pair } from "./usual-words";
 
 const PROBLEMS_TITLE_ID = "problems-title";
 
 /**
- * The problems we solve, as a visitor would type them in the goal box and as we answer. Under each
- * answer, the product lies on what they do about it today. The plan a goal becomes hangs over the
- * first screen's edge, beside the question.
+ * The problems we solve, as a visitor would type them in the goal box and as we answer, over the screen
+ * that answers them. The plan a goal becomes hangs over the first screen's edge, beside the question.
  */
 export async function ProblemsSection() {
   const t = await getExtracted("marketing");
@@ -63,10 +59,8 @@ export async function ProblemsSection() {
             tone="blue"
             width={590}
           >
-            <PaperSheet at={[-24, 292, 330, -7]} phone={[-22, 236, 220, -7]}>
-              <NoticePaper />
-            </PaperSheet>
-            <Piece at={[196, 322, 362, 3]} layer={3} name="planExam" phone={[92, 262, 246, 3]} />
+            <Piece at={[196, 262, 376, 3]} name="planExam" phone={[92, 232, 252, 3]} />
+            <Cast at={[-28, 470, 258, -6]} layer={3} name="zu-think" phone={[-22, 330, 150, -6]} />
           </Poster>
           <Poster
             height={760}
@@ -89,10 +83,8 @@ export async function ProblemsSection() {
             tone="mint"
             width={590}
           >
-            <PaperSheet at={[-24, 300, 330, 6]} phone={[-22, 240, 220, 6]}>
-              <DaysPaper count={DAYS_IN_A_ROW} />
-            </PaperSheet>
-            <Piece at={[212, 316, 348, -3]} layer={3} name="call" phone={[98, 258, 240, -3]} />
+            <Piece at={[24, 262, 372, -3]} name="call" phone={[10, 232, 252, -3]} />
+            <Cast at={[362, 480, 246, 6]} layer={3} name="zu-wow" phone={[214, 336, 146, 6]} />
           </Poster>
           <Poster
             height={760}
@@ -115,10 +107,13 @@ export async function ProblemsSection() {
             tone="violet"
             width={590}
           >
-            <PaperSheet at={[-24, 292, 330, -6]} phone={[-22, 236, 220, -6]}>
-              <CoursesPaper />
-            </PaperSheet>
-            <Piece at={[204, 318, 356, 3]} layer={3} name="lessonSql" phone={[94, 258, 244, 3]} />
+            <Piece at={[196, 262, 376, 3]} name="lessonSql" phone={[92, 232, 252, 3]} />
+            <Prop
+              at={[-60, 500, 290, -8]}
+              layer={3}
+              name="laptop-chart"
+              phone={[-44, 340, 166, -8]}
+            />
           </Poster>
           <Poster
             height={760}
@@ -141,15 +136,8 @@ export async function ProblemsSection() {
             tone="peach"
             width={590}
           >
-            <PaperSheet at={[-24, 296, 330, 6]} phone={[-22, 238, 220, 6]}>
-              <TabPaper />
-            </PaperSheet>
-            <Piece
-              at={[206, 318, 354, -3]}
-              layer={3}
-              name="lessonWaves"
-              phone={[96, 258, 242, -3]}
-            />
+            <Piece at={[24, 262, 372, -3]} name="lessonWaves" phone={[10, 232, 252, -3]} />
+            <Prop at={[366, 470, 246, 8]} layer={3} name="music" phone={[218, 334, 142, 8]} />
           </Poster>
         </PosterWall>
       </div>

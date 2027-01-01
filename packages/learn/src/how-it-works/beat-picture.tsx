@@ -2,7 +2,7 @@ import { type ExamWorth } from "@zoonk/core/exams/exam-worth-contract";
 import { type BeatKey } from "./beats";
 import { DoPicture } from "./do-picture";
 import { OrderPicture } from "./order-picture";
-import { PlacePicture } from "./place-picture";
+import { type DrawnBuddy, PlacePicture } from "./place-picture";
 import { ReturnsPicture } from "./returns-picture";
 import { SituationsPicture } from "./situations-picture";
 import { SpeakPicture } from "./speak-picture";
@@ -24,8 +24,7 @@ export function BeatPicture({
   turned,
 }: {
   beat: BeatKey;
-  /** The learner's buddy, filling the width it's given. */
-  buddy: React.ReactNode;
+  buddy: DrawnBuddy;
   facts: StoryFacts;
   /** Shows how it goes here, over the usual way. */
   turned: boolean;

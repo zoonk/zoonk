@@ -1,15 +1,22 @@
 import { type ExamWorth } from "@zoonk/core/exams/exam-worth-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { PaperDesk, PlaceDot, TextLine } from "./paper-desk";
-import { LINE_WIDTHS, NoticePaper } from "./papers";
+import { PlaceDot, TextLine } from "./drawing-parts";
+import { Stage } from "./stage";
+import { SubjectPile } from "./subject-pile";
 
 /** A longer list ends on how many more there are, so none seems left out. */
 const SHOWN = 6;
 const PERCENT = 100;
 
 /** What an unread notice still shows: a long list, and some of it worth more than the rest. */
-const UNREAD = [34, 22, 15, 11, 8];
+const UNREAD = [
+  { share: 34, width: 72 },
+  { share: 22, width: 54 },
+  { share: 15, width: 80 },
+  { share: 11, width: 46 },
+  { share: 8, width: 66 },
+] as const;
 
 function WorthRow({
   most,
@@ -66,12 +73,7 @@ function toRows(worth: ExamWorth): WorthRowView[] {
     ? worth
         .slice(0, worth.length > SHOWN ? SHOWN - 1 : SHOWN)
         .map((subject) => ({ ...subject, width: 0 }))
-    : UNREAD.map((share, index) => ({
-        name: null,
-        questions: null,
-        share,
-        width: LINE_WIDTHS[index] ?? 0,
-      }));
+    : UNREAD.map((subject) => ({ ...subject, name: null, questions: null }));
 }
 
 /** An exam's subjects by what they count, the first one where a plan starts; only lines while it isn't known. */
@@ -112,8 +114,8 @@ export function OrderPicture({
   worth: ExamWorth;
 }) {
   return (
-    <PaperDesk card={turned && <WorthList worth={worth} />} size="lg">
-      <NoticePaper subjects={worth.length > 0 ? subjects : []} />
-    </PaperDesk>
+    <Stage becomes card={turned && <WorthList worth={worth} />}>
+      <SubjectPile sorted={turned ? worth.map(({ name }) => name) : []} subjects={subjects} />
+    </Stage>
   );
 }

@@ -1,7 +1,7 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon, FlagIcon } from "lucide-react";
-import { PaperDesk } from "./paper-desk";
-import { WeekAwayPaper } from "./papers";
+import { Stage } from "./stage";
+import { WeekAway } from "./week-away";
 
 const DONE = 1;
 const AHEAD = 2;
@@ -31,14 +31,14 @@ export function RoadCard({
   buddy: React.ReactNode;
 }) {
   return (
-    <div className="relative mx-[1.5em] flex items-center justify-between pt-[5.2em]">
+    <div className="relative mx-[1.5em] my-[2.4em] flex items-center justify-between pt-[7em]">
       <span className="bg-border absolute inset-x-0 bottom-[1.6em] h-[0.14em]" />
       {Array.from({ length: DONE }, (_, place) => (
         <RoadDot key={`done-${String(place)}`} state="done" />
       ))}
       <span className="relative">
         <RoadDot state="here" />
-        <span className="absolute bottom-full left-1/2 mb-[0.1em] w-[5.6em] -translate-x-1/2">
+        <span className="absolute bottom-full left-1/2 mb-[0.1em] w-[8em] -translate-x-1/2">
           {buddy}
         </span>
       </span>
@@ -52,11 +52,14 @@ export function RoadCard({
   );
 }
 
+/** The learner's buddy as the story draws it, each filling the width it's given. */
+export type DrawnBuddy = { asleep: React.ReactNode; awake: React.ReactNode };
+
 /** A plan left for a week: nothing piled up, and the learner's place is where it was. */
-export function PlacePicture({ buddy, turned }: { buddy: React.ReactNode; turned: boolean }) {
+export function PlacePicture({ buddy, turned }: { buddy: DrawnBuddy; turned: boolean }) {
   return (
-    <PaperDesk card={turned && <RoadCard buddy={buddy} />}>
-      <WeekAwayPaper />
-    </PaperDesk>
+    <Stage becomes card={turned && <RoadCard buddy={buddy.awake} />}>
+      <WeekAway buddy={buddy.asleep} />
+    </Stage>
   );
 }

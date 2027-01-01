@@ -1,9 +1,10 @@
 import { MonthlyPrice } from "@/components/pricing/monthly-price";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { IdeaField } from "@zoonk/ui/components/idea-field";
-import { PaperSheet, Scene, placeStyle } from "@zoonk/ui/components/poster";
+import { Drawing, Scene, placeStyle } from "@zoonk/ui/components/poster";
 import { type Tone, em } from "@zoonk/ui/components/poster-field";
 import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
+import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import {
   CalendarDaysIcon,
   ChevronRightIcon,
@@ -21,7 +22,8 @@ import { getExtracted } from "next-intl/server";
 
 const PLAN = "Zoonk Plus";
 
-type StudyApp = { icon: LucideIcon; name: string };
+/** `hue` is its icon's color, as every app has one of its own. */
+type StudyApp = { hue: number; icon: LucideIcon; name: string };
 
 /** The kinds of app people keep to study with, each something Plus does too. */
 async function getStudyApps(): Promise<StudyApp[]> {
@@ -29,6 +31,7 @@ async function getStudyApps(): Promise<StudyApp[]> {
 
   return [
     {
+      hue: 255,
       icon: CalendarDaysIcon,
       name: t({
         description:
@@ -37,6 +40,7 @@ async function getStudyApps(): Promise<StudyApp[]> {
       }),
     },
     {
+      hue: 300,
       icon: LayersIcon,
       name: t({
         description:
@@ -45,6 +49,7 @@ async function getStudyApps(): Promise<StudyApp[]> {
       }),
     },
     {
+      hue: 185,
       icon: ListChecksIcon,
       name: t({
         description:
@@ -53,6 +58,7 @@ async function getStudyApps(): Promise<StudyApp[]> {
       }),
     },
     {
+      hue: 345,
       icon: MessageCircleIcon,
       name: t({
         description:
@@ -61,6 +67,7 @@ async function getStudyApps(): Promise<StudyApp[]> {
       }),
     },
     {
+      hue: 150,
       icon: LanguagesIcon,
       name: t({
         description:
@@ -69,6 +76,7 @@ async function getStudyApps(): Promise<StudyApp[]> {
       }),
     },
     {
+      hue: 50,
       icon: PenLineIcon,
       name: t({
         description:
@@ -77,6 +85,7 @@ async function getStudyApps(): Promise<StudyApp[]> {
       }),
     },
     {
+      hue: 20,
       icon: TimerIcon,
       name: t({
         description:
@@ -85,6 +94,7 @@ async function getStudyApps(): Promise<StudyApp[]> {
       }),
     },
     {
+      hue: 275,
       icon: NetworkIcon,
       name: t({
         description:
@@ -93,6 +103,7 @@ async function getStudyApps(): Promise<StudyApp[]> {
       }),
     },
     {
+      hue: 225,
       icon: CodeIcon,
       name: t({
         description:
@@ -103,20 +114,23 @@ async function getStudyApps(): Promise<StudyApp[]> {
   ];
 }
 
-async function FolderPaper({ apps }: { apps: readonly StudyApp[] }) {
+/** The apps as a phone keeps them, in a folder. */
+function AppFolder({ apps }: { apps: readonly StudyApp[] }) {
   return (
-    <div className="grid grid-cols-3 gap-x-[1.1em] gap-y-[1.15em] pe-[0.5em]">
-      {apps.map(({ icon: Icon, name }) => (
-        <div className="flex min-w-0 flex-col items-center gap-[0.45em]" key={name}>
-          <span className="grid size-[4.3em] place-items-center rounded-[1.1em] border-[0.13em] border-current bg-(--school-sheet)">
-            <Icon className="size-[2em]" strokeWidth={1.8} />
-          </span>
-          <span className="max-w-full text-center text-[0.86em] leading-[1.15em] font-medium">
+    <ul className="st-folder">
+      {apps.map(({ hue, icon: Icon, name }) => {
+        const style: CSSPropertiesWithVariables = { "--hue": String(hue) };
+
+        return (
+          <li key={name} style={style}>
+            <span>
+              <Icon />
+            </span>
             {name}
-          </span>
-        </div>
-      ))}
-    </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -146,7 +160,7 @@ function OneApp({ apps }: { apps: readonly StudyApp[] }) {
 /** What Plus costs, beside what it stands in for: apps by what they do, never by name or price. */
 export async function CostSection({
   flip = false,
-  tone = "peach",
+  tone = "mint",
 }: {
   flip?: boolean;
   tone?: Tone;
@@ -165,9 +179,9 @@ export async function CostSection({
       lead={t("One subscription covers every goal you have: the exam, the language, the next job.")}
       scene={
         <Scene height={860} phone={560}>
-          <PaperSheet at={[-20, 90, 400, -6]} phone={[6, 24, 268, -6]}>
-            <FolderPaper apps={apps} />
-          </PaperSheet>
+          <Drawing at={[10, 50, 420, -5]} phone={[10, 16, 284, -5]}>
+            <AppFolder apps={apps} />
+          </Drawing>
           <OneApp apps={apps} />
         </Scene>
       }

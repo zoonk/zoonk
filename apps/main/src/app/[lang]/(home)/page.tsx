@@ -2,7 +2,7 @@ import { AfterSection } from "@/components/marketing/after-section";
 import { AppBanner } from "@/components/marketing/app-download/app-banner";
 import { CostSection } from "@/components/marketing/cost-section";
 import { HeroGoal } from "@/components/marketing/hero-goal";
-import { HomeHeroPapers } from "@/components/marketing/home-hero";
+import { HomeHeroPieces } from "@/components/marketing/home-hero";
 import { PlaySection } from "@/components/marketing/home-play";
 import { ProblemsSection } from "@/components/marketing/home-problems";
 import { MarketingNav } from "@/components/marketing/marketing-menus";
@@ -55,7 +55,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * The home page as a stack of posters: the goal box, the problems we solve with our answer to each, a
+ * The home page as a stack of posters: the goal box among the lessons' drawings, the problems we solve with our answer to each, a
  * lesson to play with, what happens after one, what it costs, then what a visitor still asks. Anyone
  * with a session opens Learn instead (`proxy.ts`).
  */
@@ -97,7 +97,7 @@ export default async function HomePage() {
 
       <main aria-labelledby={TITLE_ID} className="flex-1 [&:lang(ja)]:[word-break:auto-phrase]">
         <CenterHero
-          behind={<HomeHeroPapers />}
+          behind={<HomeHeroPieces />}
           foot={375}
           height={940}
           id={TITLE_ID}

@@ -1,8 +1,8 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExampleSet } from "@/lib/public/examples/get-example-set";
-import { VideoPaper } from "@zoonk/learn/how-it-works/course-papers";
-import { MissedPaper } from "@zoonk/learn/how-it-works/papers";
-import { PaperSheet, Scene } from "@zoonk/ui/components/poster";
+import { MissedQuestion } from "@zoonk/learn/how-it-works/missed-question";
+import { VideoPlayer } from "@zoonk/learn/how-it-works/video-player";
+import { Drawing, Scene } from "@zoonk/ui/components/poster";
 import { em } from "@zoonk/ui/components/poster-field";
 import { CenterHero } from "@zoonk/ui/components/poster-hero";
 import { getExtracted } from "next-intl/server";
@@ -150,23 +150,23 @@ export async function getExamPrepSolution(): Promise<SolutionContent> {
           "See how it works and try it yourself, then answer a question like one on your exam.",
         ),
         scene: (
-          <Scene height={860} phone={600}>
-            <PaperSheet at={[250, 60, 370, 7]} phone={[130, 14, 250, 7]}>
-              <VideoPaper />
-            </PaperSheet>
+          <Scene height={860} phone={650}>
+            <Drawing at={[196, 50, 410, 5]} phone={[112, 10, 268, 5]}>
+              <VideoPlayer />
+            </Drawing>
             <Piece
               alt={t("A lesson on averages: drag a pile of stickers until everyone gets 8.")}
               at={[-20, 170, 380, -4]}
               layer={3}
               name="lessonAverageTry"
-              phone={[4, 82, 262, -4]}
+              phone={[4, 128, 262, -4]}
             />
             <Piece
               alt={t("An exam question on averages, answered right.")}
               at={[270, 500, 340, 3]}
               layer={4}
               name="lessonAverageQuestion"
-              phone={[140, 330, 238, 3]}
+              phone={[140, 376, 238, 3]}
             />
           </Scene>
         ),
@@ -210,9 +210,9 @@ export async function getExamPrepSolution(): Promise<SolutionContent> {
         ),
         scene: (
           <Scene height={820} phone={560}>
-            <PaperSheet at={[-20, 90, 400, -6]} phone={[4, 20, 262, -6]}>
-              <MissedPaper />
-            </PaperSheet>
+            <Drawing at={[0, 70, 410, -6]} phone={[6, 20, 266, -6]}>
+              <MissedQuestion />
+            </Drawing>
             <Piece
               alt={t("The mistakes notebook, with the questions you fixed.")}
               at={[180, 190, 400, 3]}

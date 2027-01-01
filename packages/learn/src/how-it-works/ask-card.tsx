@@ -1,5 +1,5 @@
 import { useExtracted } from "next-intl";
-import { TextLine } from "./paper-desk";
+import { TextLine } from "./drawing-parts";
 
 const ANSWER = [92, 100, 64] as const;
 

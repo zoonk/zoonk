@@ -1,8 +1,8 @@
 import { getMorePlans } from "@/components/demo/demo-plans-story";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getFeatureHref } from "@/lib/public/marketing-pages";
-import { TabPaper } from "@zoonk/learn/how-it-works/course-papers";
-import { PaperSheet, Scene } from "@zoonk/ui/components/poster";
+import { BrowserTabs } from "@zoonk/learn/how-it-works/browser-tabs";
+import { Drawing, Scene } from "@zoonk/ui/components/poster";
 import { em } from "@zoonk/ui/components/poster-field";
 import { CenterHero } from "@zoonk/ui/components/poster-hero";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
@@ -158,9 +158,9 @@ export async function getAnySubjectSolution(): Promise<SolutionContent> {
         lead: t("Ask one question and get it explained as a short lesson, no account needed."),
         scene: (
           <Scene height={780} phone={500}>
-            <PaperSheet at={[-20, 90, 400, -6]} phone={[4, 20, 262, -6]}>
-              <TabPaper />
-            </PaperSheet>
+            <Drawing at={[0, 60, 440, -5]} phone={[6, 16, 280, -5]}>
+              <BrowserTabs />
+            </Drawing>
             <Piece
               alt={t("A short lesson’s question: is light a wave or a particle?")}
               at={[170, 230, 430, 3]}

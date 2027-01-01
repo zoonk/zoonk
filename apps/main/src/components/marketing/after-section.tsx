@@ -1,80 +1,102 @@
 import { type FeatureSlug, getFeatureHref } from "@/lib/public/marketing-pages";
 import { AskCard } from "@zoonk/learn/how-it-works/ask-card";
-import {
-  FadingPaper,
-  MissedPaper,
-  NightPaper,
-  WeekAwayPaper,
-} from "@zoonk/learn/how-it-works/papers";
+import { MissedQuestion } from "@zoonk/learn/how-it-works/missed-question";
 import { RoadCard } from "@zoonk/learn/how-it-works/place-picture";
 import { ReturnsCard } from "@zoonk/learn/how-it-works/returns-picture";
 import { LessonsCard } from "@zoonk/learn/how-it-works/start-picture";
-import { WordReturns } from "@zoonk/learn/how-it-works/words-picture";
-import { PaperSheet, PosterWall } from "@zoonk/ui/components/poster";
+import { FadingWords } from "@zoonk/learn/how-it-works/word-cards";
+import { WordReturnsCard } from "@zoonk/learn/how-it-works/words-picture";
+import { Drawing, PosterWall } from "@zoonk/ui/components/poster";
 import { Field, Headline, type Tone, em } from "@zoonk/ui/components/poster-field";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
-import { ArtImage, DrawnCard, Piece, Poster } from "./poster-art";
+import { ArtImage, Cast, DrawnCard, Piece, Poster } from "./poster-art";
 import { getUsualWords } from "./usual-words";
 
 const AFTER_TITLE_ID = "after-title";
 
 /** Our screens run past a card's foot; a drawn card ends before it. */
-const HEIGHT = { drawn: 580, screen: 640 };
+const HEIGHT = { drawn: 600, screen: 680 };
+
+/** Where the first piece under the words lies, so longer words push the picture down instead of under it. */
+const ROOM = [196, 158] as const;
 
 /** Fewer names than this would leave most of the drawn lessons without one. */
 const ENOUGH_LESSONS = 3;
 
+type Scenes = Record<"ask" | "place" | "returns", ReactNode>;
+
 type AfterPoster = {
   feature: FeatureSlug;
-  /** How it usually goes, on paper, under what we do instead. */
   scene: ReactNode;
   title: ReactNode;
   tone: Exclude<Tone, "paper">;
 };
 
+const TUTOR = <Cast at={[150, 196, 250, 7]} name="zu-kind" phone={[166, 158, 190, 7]} />;
+
 /** Our own screens, for a page that is about no subject in particular. */
-const SCREENS = {
-  ask: <Piece at={[92, 348, 276, -3]} layer={3} name="tutorMolecule" phone={[86, 292, 244, -3]} />,
-  place: <Piece at={[96, 322, 272, 3]} layer={3} name="planPath" phone={[90, 268, 240, 3]} />,
-  returns: <Piece at={[96, 300, 272, 3]} layer={3} name="notebook" phone={[90, 244, 240, 3]} />,
+const SCREENS: Scenes = {
+  ask: (
+    <>
+      {TUTOR}
+      <Piece at={[28, 372, 318, -3]} layer={3} name="tutorMolecule" phone={[24, 300, 280, -3]} />
+    </>
+  ),
+  place: (
+    <>
+      <Piece at={[28, 262, 318, 3]} name="planPath" phone={[20, 226, 270, 3]} />
+      <Cast at={[200, 492, 206, 6]} layer={3} name="zu-happy" phone={[222, 346, 140, 6]} />
+    </>
+  ),
+  returns: (
+    <>
+      <Drawing at={[22, 196, 300, -6]} phone={[18, 160, 262, -6]}>
+        <MissedQuestion />
+      </Drawing>
+      <Piece at={[74, 320, 290, 3]} layer={3} name="notebook" phone={[72, 270, 256, 3]} />
+    </>
+  ),
 };
 
 /** A course's page shows only what is true of the course: its lessons by name, and drawings with no subject. */
-function getDrawings(course: { lessons: readonly string[]; speaks: boolean }): typeof SCREENS {
+function getDrawings(course: { lessons: readonly string[]; speaks: boolean }): Scenes {
   return {
     ask: (
-      <DrawnCard at={[64, 392, 300, -3]} layer={3} phone={[56, 330, 270, -3]}>
-        <AskCard tutor={<ArtImage art={{ cast: "zu-kind" }} />} />
-      </DrawnCard>
+      <>
+        {TUTOR}
+        <DrawnCard at={[30, 378, 326, -3]} layer={3} phone={[30, 302, 298, -3]}>
+          <AskCard tutor={<ArtImage art={{ cast: "zu-kind" }} />} />
+        </DrawnCard>
+      </>
     ),
-    place: (
-      <DrawnCard at={[64, 372, 300, 3]} layer={3} phone={[56, 312, 270, 3]}>
-        {course.lessons.length < ENOUGH_LESSONS ? (
-          <div className="pt-[1.7em] pb-[1.4em]">
-            <RoadCard buddy={<ArtImage art={{ cast: "zu-happy" }} />} />
-          </div>
-        ) : (
-          <LessonsCard here={1} lessons={course.lessons} />
-        )}
-      </DrawnCard>
-    ),
-    returns: course.speaks ? (
-      <DrawnCard at={[64, 382, 300, 3]} layer={3} phone={[56, 322, 270, 3]}>
-        <WordReturns className="p-[1em]" />
-      </DrawnCard>
-    ) : (
-      <DrawnCard at={[64, 382, 300, 3]} layer={3} phone={[56, 322, 270, 3]}>
-        <ReturnsCard />
-      </DrawnCard>
+    place:
+      course.lessons.length < ENOUGH_LESSONS ? (
+        <DrawnCard at={[30, 300, 326, 3]} phone={[30, 232, 298, 3]}>
+          <RoadCard buddy={<ArtImage art={{ cast: "zu-happy" }} />} />
+        </DrawnCard>
+      ) : (
+        <>
+          <DrawnCard at={[30, 262, 326, 3]} phone={[20, 212, 290, 3]}>
+            <LessonsCard here={1} lessons={course.lessons} />
+          </DrawnCard>
+          <Cast at={[206, 414, 184, 6]} layer={3} name="zu-happy" phone={[216, 352, 140, 6]} />
+        </>
+      ),
+    returns: (
+      <>
+        <Drawing at={[20, 200, 306, -6]} phone={[16, 168, 270, -6]}>
+          {course.speaks ? <FadingWords /> : <MissedQuestion />}
+        </Drawing>
+        <DrawnCard at={[56, 356, 306, 3]} layer={3} phone={[56, 296, 276, 3]}>
+          {course.speaks ? <WordReturnsCard /> : <ReturnsCard />}
+        </DrawnCard>
+      </>
     ),
   };
 }
 
-/**
- * What a plan does once the lesson is over, which nobody sees on a first visit: each card lays what
- * we do on how it usually goes.
- */
+/** What a plan does once the lesson is over, which nobody sees on a first visit. */
 export async function AfterSection({
   course,
 }: {
@@ -87,43 +109,12 @@ export async function AfterSection({
   const posters: AfterPoster[] = [
     {
       feature: course?.speaks ? "spaced-review" : "mistake-review",
-      scene: (
-        <>
-          <PaperSheet at={[-30, 262, 270, -7]} phone={[-20, 220, 230, -7]}>
-            {course?.speaks ? <FadingPaper /> : <MissedPaper />}
-          </PaperSheet>
-          {cards.returns}
-        </>
-      ),
+      scene: cards.returns,
       title: course?.speaks ? usual.words : usual.mistakes,
       tone: "violet",
     },
-    {
-      feature: "personal-tutor",
-      scene: (
-        <>
-          <PaperSheet at={[-30, 268, 270, 6]} phone={[-20, 224, 230, 6]}>
-            <NightPaper />
-          </PaperSheet>
-          {cards.ask}
-        </>
-      ),
-      title: usual.ask,
-      tone: "mint",
-    },
-    {
-      feature: "study-plan",
-      scene: (
-        <>
-          <PaperSheet at={[-30, 262, 270, -6]} phone={[-20, 220, 230, -6]}>
-            <WeekAwayPaper />
-          </PaperSheet>
-          {cards.place}
-        </>
-      ),
-      title: usual.place,
-      tone: "sky",
-    },
+    { feature: "personal-tutor", scene: cards.ask, title: usual.ask, tone: "mint" },
+    { feature: "study-plan", scene: cards.place, title: usual.place, tone: "sky" },
   ];
 
   return (
@@ -143,7 +134,7 @@ export async function AfterSection({
               height={course ? HEIGHT.drawn : HEIGHT.screen}
               href={getFeatureHref(feature)}
               key={feature}
-              room={[230, 200]}
+              room={ROOM}
               span={4}
               title={title}
               tone={tone}

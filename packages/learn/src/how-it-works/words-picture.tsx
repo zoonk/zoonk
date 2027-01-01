@@ -1,7 +1,8 @@
 import { WORD_INTERVAL_DAYS } from "@zoonk/core/language/words/word-intervals";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { PaperDesk } from "./paper-desk";
-import { FadingPaper } from "./papers";
+import { Stage } from "./stage";
+import { FadingWords, WORD, WORD_PILL, useFirstWords } from "./word-cards";
 
 const SHOWN_RETURNS = 5;
 const FLOOR = 76;
@@ -21,7 +22,7 @@ export function WordReturns({ className }: { className?: string }) {
   const days = WORD_INTERVAL_DAYS.slice(0, SHOWN_RETURNS);
 
   return (
-    <svg className={className} viewBox="0 0 252 120">
+    <svg className={className} viewBox="0 24 252 93">
       <line
         className="stroke-foreground/15"
         strokeWidth="1.5"
@@ -67,11 +68,25 @@ export function WordReturns({ className }: { className?: string }) {
   );
 }
 
+/** One word, and the days it comes back on. */
+export function WordReturnsCard() {
+  const [word] = useFirstWords();
+
+  return (
+    <div className="flex flex-col items-center gap-[1.2em] p-[1.1em]">
+      <span className={cn("bg-muted", WORD_PILL)}>
+        <span className={WORD}>{word}</span>
+      </span>
+      <WordReturns className="w-full" />
+    </div>
+  );
+}
+
 /** Words that fade from a list, and one that returns further apart each time it's known. */
 export function WordsPicture({ turned }: { turned: boolean }) {
   return (
-    <PaperDesk card={turned && <WordReturns className="m-auto w-full px-[1em]" />}>
-      <FadingPaper />
-    </PaperDesk>
+    <Stage card={turned && <WordReturnsCard />}>
+      <FadingWords />
+    </Stage>
   );
 }

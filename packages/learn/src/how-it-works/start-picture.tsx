@@ -1,7 +1,8 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
-import { TabPaper } from "./course-papers";
-import { PaperDesk, PlaceDot, TextLine } from "./paper-desk";
+import { BrowserTabs } from "./browser-tabs";
+import { PlaceDot, TextLine } from "./drawing-parts";
+import { Stage } from "./stage";
 
 const LINES = [72, 64, 52, 70] as const;
 
@@ -67,8 +68,8 @@ export function StartPicture({
   turned: boolean;
 }) {
   return (
-    <PaperDesk card={turned && <LessonsCard lessons={first ? [first] : []} />}>
-      <TabPaper />
-    </PaperDesk>
+    <Stage card={turned && <LessonsCard lessons={first ? [first] : []} />}>
+      <BrowserTabs />
+    </Stage>
   );
 }

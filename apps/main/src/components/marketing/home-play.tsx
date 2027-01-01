@@ -23,8 +23,8 @@ export async function PlaySection() {
         <Headline>
           {t.rich({
             description:
-              "Over a drawing from a lesson that the visitor plays with: first they press and watch it move, then they move a part of it. <em> marks the part on its own line.",
-            message: "See it move. <em>Then move it.</em>",
+              "Over a drawing from a lesson that the visitor plays with. The second line is your language's everyday expression for doing something yourself instead of watching, as Portuguese says “Coloque a mão na massa”. <em> marks it, on its own line.",
+            message: "Don’t just watch. <em>Get hands-on.</em>",
             values: { em },
           })}
         </Headline>

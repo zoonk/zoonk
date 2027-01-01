@@ -86,7 +86,7 @@ export async function PaySection({
   examHref,
   flip = false,
   pay,
-  tone = "peach",
+  tone = "mint",
 }: PaySheetProps & {
   /** The example's own page; an exam's page leads to its official notice instead. */
   examHref?: ComponentProps<typeof Link>["href"];

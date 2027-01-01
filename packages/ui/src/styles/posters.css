@@ -454,7 +454,7 @@
 
 .st-piece,
 .st-figure,
-.st-school {
+.st-drawing {
   --x: var(--at-x);
   --y: var(--at-y);
   --w: var(--at-w);
@@ -502,18 +502,8 @@
   background: #fff;
 }
 
-/*
- * The usual way of studying, on a sheet of school paper under the product. A sheet is 22em wide at any
- * size, so what's drawn on it scales with it.
- */
-.st-school {
-  @apply school-paper;
-  overflow: hidden;
-  min-height: calc(var(--w) * 0.86 * var(--u));
-  padding: 1.75em 1.3em 1.75em 2.3em;
-  border-radius: calc(20 * var(--u));
-  box-shadow: var(--st-lift);
-  font-size: calc(var(--w) * var(--u) / 22);
+.st-drawing {
+  font-size: calc(var(--w) * var(--u) / 19);
   line-height: 1.35;
   text-align: start;
 }

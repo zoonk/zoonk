@@ -1,8 +1,9 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { CalendarClockIcon, CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { PaperDesk, TextLine } from "./paper-desk";
-import { ANSWERS, MissedPaper, RIGHT } from "./papers";
+import { TextLine } from "./drawing-parts";
+import { ANSWERS, MissedQuestion, RIGHT } from "./missed-question";
+import { Stage } from "./stage";
 
 /** A question back on another day, now answered right. */
 export function ReturnsCard() {
@@ -41,8 +42,8 @@ export function ReturnsCard() {
 /** A miss seen once and left behind, and the same one back on another day. */
 export function ReturnsPicture({ turned }: { turned: boolean }) {
   return (
-    <PaperDesk card={turned && <ReturnsCard />}>
-      <MissedPaper />
-    </PaperDesk>
+    <Stage card={turned && <ReturnsCard />}>
+      <MissedQuestion />
+    </Stage>
   );
 }

@@ -24,10 +24,13 @@ export async function Piece({
   return <Shot shots={getPieceShots({ locale: await getAppLocale(), name })} {...props} />;
 }
 
-/** A card drawn in `em`, where a screen of ours would show another subject than the page's. */
+/**
+ * A card drawn in `em`, where a screen of ours would show another subject than the page's. The words
+ * beside it say what it shows, so it has no name.
+ */
 export function DrawnCard({ children, ...placed }: Placed & { children: ReactNode }) {
   return (
-    <div className="st-piece st-drawn" style={placeStyle(placed)}>
+    <div aria-hidden="true" className="st-piece st-drawn" style={placeStyle(placed)}>
       {children}
     </div>
   );

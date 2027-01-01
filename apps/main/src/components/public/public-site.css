@@ -682,7 +682,7 @@
   }
 }
 
-/* A card drawn in `em`, like the paper it lies on, where no screen of ours would be true of the page. */
+/* A card drawn in `em`, where no screen of ours would be true of the page. */
 .st-drawn {
   color: var(--st-ink);
   font-size: calc(var(--w) * var(--u) / 23);
@@ -792,6 +792,48 @@
     aspect-ratio: 1;
     border-radius: 20%;
     background: var(--st-accent);
+  }
+}
+
+/* A phone's folder of study apps, frosted over the field, each app in a color of its own. */
+.st-folder {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.15em 0.5em;
+  padding: 1.6em 1.1em 1.4em;
+  border-radius: 2.4em;
+  background: color-mix(in srgb, #fff 42%, transparent);
+
+  @media (prefers-color-scheme: dark) {
+    background: color-mix(in srgb, #fff 13%, transparent);
+  }
+
+  & > li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5em;
+    color: var(--st-ink);
+    font-size: 0.84em;
+    line-height: 1.15;
+    font-weight: 560;
+    letter-spacing: -0.01em;
+    text-align: center;
+
+    & > span {
+      display: grid;
+      place-items: center;
+      width: 4.9em;
+      aspect-ratio: 1;
+      border-radius: 26%;
+      background: oklch(0.66 0.17 var(--hue));
+      color: #fff;
+    }
+
+    & svg {
+      width: 50%;
+      height: auto;
+    }
   }
 }
 

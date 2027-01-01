@@ -1,7 +1,8 @@
+import { getExampleTopics } from "@/lib/public/examples/example-goals";
 import { type ExamWorth } from "@zoonk/core/exams/exam-worth-contract";
 import { WorthList } from "@zoonk/learn/how-it-works/order-picture";
-import { NoticePaper } from "@zoonk/learn/how-it-works/papers";
-import { PaperSheet, Scene } from "@zoonk/ui/components/poster";
+import { SubjectPile } from "@zoonk/learn/how-it-works/subject-pile";
+import { Drawing, Scene } from "@zoonk/ui/components/poster";
 import { getExtracted } from "next-intl/server";
 import { DrawnCard, Piece } from "../poster-art";
 import { getUsualWords } from "../usual-words";
@@ -9,26 +10,28 @@ import { getUsualWords } from "../usual-words";
 /** An exam's subjects in its notice's order, and what each counts, the most first; empty when it doesn't say. */
 export type WeighedExam = { subjects: readonly string[]; worth: ExamWorth };
 
-function OrderScene({ exam }: { exam: WeighedExam | null }) {
+async function OrderScene({ exam }: { exam: WeighedExam | null }) {
+  const subjects = exam ? exam.subjects : await getExampleTopics();
+
   return (
-    <Scene height={780} phone={470}>
-      <PaperSheet at={[-20, 90, 400, -6]} phone={[4, 20, 262, -6]}>
-        <NoticePaper subjects={exam?.subjects} />
-      </PaperSheet>
+    <Scene height={800} phone={520}>
+      <Drawing at={[-10, 40, 440, -3]} phone={[6, 8, 270, -3]}>
+        <SubjectPile subjects={subjects} />
+      </Drawing>
       {exam ? (
-        <DrawnCard at={[150, 270, 450, 3]} layer={3} phone={[70, 150, 300, 3]}>
+        <DrawnCard at={[170, 300, 440, 3]} layer={3} phone={[76, 186, 296, 3]}>
           <WorthList worth={exam.worth} />
         </DrawnCard>
       ) : (
-        <Piece at={[190, 190, 390, 3]} layer={3} name="planExam" phone={[98, 84, 268, 3]} />
+        <Piece at={[200, 220, 390, 3]} layer={3} name="planExam" phone={[104, 136, 266, 3]} />
       )}
     </Scene>
   );
 }
 
 /**
- * Where an exam's plan starts, over the notice that only lists its subjects: by what they count. A
- * page about no exam in particular shows an example's plan.
+ * Where an exam's plan starts, by what each subject counts, over the heap of everything it covers. A
+ * page about no exam in particular shows an example's topics and plan.
  */
 export async function getExamOrderIdea({ exam = null }: { exam?: WeighedExam | null } = {}) {
   const [t, usual] = await Promise.all([getExtracted("marketing"), getUsualWords()]);

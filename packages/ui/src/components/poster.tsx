@@ -131,14 +131,14 @@ export function Shot({
 }
 
 /**
- * The usual way of studying, drawn on school paper for the product beside it to answer. The headline
- * says what it shows, so it has no name.
+ * Something drawn in `em`, 19 of them wide, with no card of its own: what a visitor knows from
+ * elsewhere, behind the product that answers it. The headline says what it shows, so it has no name.
  */
-export function PaperSheet({ children, ...placed }: Placed & { children: ReactNode }) {
+export function Drawing({ children, ...placed }: Placed & { children: ReactNode }) {
   return (
     <div
       aria-hidden="true"
-      className="st-school"
+      className="st-drawing"
       data-no-phone={placed.phone ? undefined : true}
       style={placeStyle(placed)}
     >

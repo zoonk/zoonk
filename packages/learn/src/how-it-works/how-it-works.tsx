@@ -139,7 +139,10 @@ export function HowItWorks({
       >
         <BeatPicture
           beat={beat.key}
-          buddy={<BuddyArt buddy={buddy} className="h-auto w-full" expression="happy" />}
+          buddy={{
+            asleep: <BuddyArt buddy={buddy} className="h-auto w-full" expression="sleepy" />,
+            awake: <BuddyArt buddy={buddy} className="h-auto w-full" expression="happy" />,
+          }}
           facts={facts}
           key={beat.key}
           turned={turned}

@@ -1,7 +1,8 @@
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { PaperDesk, PlaceDot } from "./paper-desk";
-import { WordListPaper } from "./papers";
+import { PlaceDot } from "./drawing-parts";
+import { Stage } from "./stage";
+import { WordCards } from "./word-cards";
 
 /** A language course's first chapters, each something to do, in place of a word list. */
 export function SituationsPicture({ turned }: { turned: boolean }) {
@@ -18,7 +19,7 @@ export function SituationsPicture({ turned }: { turned: boolean }) {
     }),
     t({
       description: "A language course's chapter, named after what you do in it.",
-      message: "Find a place in a building",
+      message: "Ask for directions",
     }),
     t({
       description: "A language course's chapter, named after what you do in it.",
@@ -27,7 +28,7 @@ export function SituationsPicture({ turned }: { turned: boolean }) {
   ];
 
   return (
-    <PaperDesk
+    <Stage
       card={
         turned && (
           <ol className="flex flex-col gap-[0.1em] p-[0.7em]">
@@ -54,7 +55,7 @@ export function SituationsPicture({ turned }: { turned: boolean }) {
         )
       }
     >
-      <WordListPaper />
-    </PaperDesk>
+      <WordCards />
+    </Stage>
   );
 }
