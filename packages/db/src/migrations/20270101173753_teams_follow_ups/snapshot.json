@@ -97,9 +97,9 @@
           "rewrite_lessons",
           "read_jobs_page",
           "write_academy",
-          "draft_company_lesson",
           "teams",
-          "remove_files"
+          "remove_files",
+          "draft_company_lesson"
         ]
       }
     }
