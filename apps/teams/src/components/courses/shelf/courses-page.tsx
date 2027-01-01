@@ -10,6 +10,7 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 import { CoursesMenu } from "./courses-menu";
+import { readShelf } from "./read-shelf";
 import { type ShelfTab, ShelfTabs } from "./shelf-tabs";
 
 type Params = Promise<{ company: string }>;
@@ -36,6 +37,11 @@ async function Menu({ params }: { params: Params }) {
     mine.role !== "learns" &&
     !mine.isClosed && <CoursesMenu company={mine.address} hasSettings={runsCompany(mine)} />
   );
+}
+
+async function Tabs({ company, params, tab }: { company: string; params: Params; tab: ShelfTab }) {
+  const { items } = await readShelf({ company, params });
+  return <ShelfTabs company={company} current={tab} yours={items.length} />;
 }
 
 async function Content({
@@ -69,7 +75,7 @@ async function Content({
         {children({
           company: address,
           isClosed,
-          tabs: writes && <ShelfTabs company={address} current={tab} />,
+          tabs: writes && <Tabs company={address} params={params} tab={tab} />,
         })}
       </Suspense>
     </>

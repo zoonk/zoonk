@@ -435,7 +435,12 @@ test("a subject nobody wrote is named first, and says what writing it costs", as
   page,
 }) => {
   const { address } = await openTheirCourses({ baseURL, context, page });
-  await page.getByRole("link", { name: "From Zoonk" }).click();
+  const yours = page.getByRole("link", { name: "Yours" });
+
+  // Before its first course, a company's own page of courses is what Zoonk has.
+  await expect(page.getByRole("link", { name: "From Zoonk" })).toBeVisible();
+  await expect(yours).toHaveCount(0);
+
   await page.getByRole("button", { name: "Excel for everyday work" }).click();
 
   await expect(page).toHaveURL(new RegExp(`/c/${address}/courses/[0-9a-f-]{36}$`, "u"));
@@ -451,6 +456,7 @@ test("a subject nobody wrote is named first, and says what writing it costs", as
 
   await expect(page.getByRole("link", { name: "Excel for everyday work" })).toBeVisible();
   await expect(page.getByText("Draft", { exact: true })).toBeVisible();
+  await expect(yours).toBeVisible();
 });
 
 test("somebody with their own words writes a course by hand, and gives it", async ({
