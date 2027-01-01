@@ -1,4 +1,5 @@
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { db, foundRow, tables } from "../../../packages/db/src/index";
 import { courseFixture } from "../../../packages/testing/src/fixtures/courses";
 import { openOwnCompany } from "./_test-utils/own-company";
@@ -66,10 +67,7 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
 
   await page.goto(`${required}/inspector`);
 
-  // `next start` tells the browser that an address behind a rewrite has no query, so a press that changes only the
-  // query shows the same page: https://github.com/vercel/next.js/issues/101082. Vercel's own routing doesn't.
-  const records = await page.getByRole("link", { name: /^Forklifts/u }).getAttribute("href");
-  await page.goto(records ?? "");
+  await page.getByRole("link", { name: /^Forklifts/u }).click();
 
   await expect(page.getByRole("row", { name: /Maya Torres/u })).toBeVisible();
 
@@ -124,6 +122,79 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
   await inspector.reload();
 
   await expect(inspector.getByText("Carla M. Mendes")).toHaveCount(0);
+});
+
+/** Each training with the record of one person. */
+async function keepRecords(
+  address: string,
+  records: readonly { cardId: string; personName: string; title: string }[],
+): Promise<void> {
+  const { organizationId } = foundRow(
+    await db.query.teamsCompanies.findFirst({ where: { address } }),
+  );
+
+  await Promise.all(
+    records.map(async ({ cardId, personName, title }) => {
+      const [training, person] = await Promise.all([
+        db
+          .insert(tables.teamsTrainings)
+          .values({ cardId, organizationId, state: "ready", title })
+          .returning()
+          .then(foundRow),
+        db.query.teamsPeople
+          .findFirst({ where: { name: personName, organizationId } })
+          .then(foundRow),
+      ]);
+
+      await db
+        .insert(tables.teamsProofs)
+        .values({
+          code: uniqueTag(),
+          doneOn: new Date("2026-06-14"),
+          organizationId,
+          personId: person.id,
+          personName,
+          source: "inPerson",
+          title,
+          trainingId: training.id,
+        });
+    }),
+  );
+}
+
+test("what a company prints or shares for one training has nobody else's records", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const address = await openOwnCompany({ baseURL, context });
+
+  await keepRecords(address, [
+    { cardId: "us-forklifts", personName: "Maya Torres", title: "Forklifts" },
+    { cardId: "us-ai-at-work", personName: "Carla Mendes", title: "AI at work" },
+  ]);
+
+  await page.goto(`/c/${address}/required/inspector`);
+
+  // Everything was open first, and is what each of the next addresses showed.
+  await expect(page.getByRole("link", { name: /^AI at work/u })).toBeVisible();
+
+  await page.getByLabel("Which training").selectOption({ label: "Forklifts" });
+
+  await expect(page.getByRole("heading", { name: "Forklifts" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Print or save" }).click();
+
+  await expect(page.getByRole("heading", { level: 1, name: /training records/u })).toBeVisible();
+  await expect(page.getByRole("row", { name: /Maya Torres/u })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "AI at work" })).toBeHidden();
+
+  await page.getByRole("link", { name: "Proof for an inspector" }).click();
+  await page.getByLabel("Which training").selectOption({ label: "AI at work" });
+  await page.getByRole("link", { name: "Print or save" }).click();
+
+  await expect(page.getByRole("row", { name: /Carla Mendes/u })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Forklifts" })).toBeHidden();
 });
 
 /** Zoonk's own course on it, with every lesson written. */
