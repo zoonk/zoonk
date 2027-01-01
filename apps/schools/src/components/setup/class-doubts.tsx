@@ -123,7 +123,7 @@ export function ClassGrade({
         value={isSeveral ? SEVERAL : first}
       />
       {isSeveral && (
-        <div className="flex w-full flex-col gap-3 pb-4">
+        <div className="col-span-2 flex w-full flex-col gap-3 pb-4">
           <PickChips
             isTitled
             label={t("Grades in {name}", { name })}
