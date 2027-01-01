@@ -23,6 +23,8 @@ import "../company-lesson.css";
 
 const PHONE_WIDTH = 100;
 const COLUMN_WIDTH = 560;
+/** `.page-screen`'s own width, in rem. */
+const PAGE_WIDTH = 54;
 
 function getSize({ height, width }: PlayableStepImage): { height: number; width: number } {
   return height && width ? { height, width } : DRAWN_PICTURE_SIZE.scene;
@@ -40,12 +42,19 @@ export function getShownSize({
 }
 
 /** A part of the picture shows as large as a whole one would, so it's asked for that much larger. */
-function getSizes(frame: PictureArea): string {
+function getSizes({ frame, isPage }: { frame: PictureArea; isPage: boolean }): string {
   const larger = 1 / frame.width;
   const phone = String(Math.round(PHONE_WIDTH * larger));
   const column = String(Math.round(COLUMN_WIDTH * larger));
+  const page = String(Math.round(PAGE_WIDTH * larger));
 
-  return `(max-width: 640px) ${phone}vw, ${column}px`;
+  return [
+    `(max-width: 640px) ${phone}vw`,
+    isPage && `(min-width: 64rem) and (pointer: fine) ${page}rem`,
+    `${column}px`,
+  ]
+    .filter(Boolean)
+    .join(", ");
 }
 
 function toUrl(url: string): string {
@@ -131,6 +140,7 @@ function Still({
   frame: PictureArea;
   image: PlayableStepImage;
 }) {
+  const { companyScreens } = useLessonPlayerConfig();
   const { height, width } = getSize(image);
 
   return (
@@ -138,7 +148,7 @@ function Still({
       {...props}
       alt={alt}
       height={height}
-      sizes={getSizes(frame)}
+      sizes={getSizes({ frame, isPage: companyScreens !== null })}
       src={toUrl(image.url)}
       style={placePicture(frame)}
       unoptimized={isPrivateFileUrl(image.url)}
