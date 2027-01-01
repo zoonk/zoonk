@@ -6,9 +6,6 @@ import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 
-/** The box somebody types in lines its paperclip up with the words over it. `BoxLink` draws the same box. */
-const BOX_CLASSES = { controls: "[&>:first-child]:-ms-3 @xl:[&>:first-child]:ms-0" };
-
 const LINE_CLASS = "py-[calc((var(--control-height)-1.5rem)/2)] text-lg leading-6";
 
 /** What's typed never goes in an address. */

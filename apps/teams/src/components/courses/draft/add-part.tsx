@@ -124,7 +124,7 @@ type PartsProps = {
   training: SeenTraining;
 };
 
-export function useAddPartLabel(): string {
+function useAddPartLabel(): string {
   const t = useExtracted();
 
   return t({

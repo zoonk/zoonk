@@ -32,7 +32,10 @@ const HERE = { person: { leftOn: { isNull: true } } } satisfies Filter<"teamsWor
 
 const GOING_MINUTES = 15;
 
-/** More faces than these are a wall nobody reads, so their teams are shown. */
+/**
+ * More faces than these are a wall nobody reads, so their teams are shown.
+ * @internal
+ */
 export const MOST_FACES = 30;
 
 const NAMED = 2;

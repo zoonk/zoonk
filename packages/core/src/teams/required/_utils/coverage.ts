@@ -135,12 +135,14 @@ export async function readCoverage(
   });
 
   const personOf = new Map(people.map((person) => [person.id, person]));
+
   const placesOf = new Map(
     [...Map.groupBy(inGroups, ({ personId }) => personId)].map(([personId, places]) => [
       personId,
       new Set(places.map(({ groupId }) => groupId)),
     ]),
   );
+
   const givingsOf = Map.groupBy(given, ({ trainingId }) => trainingId);
   const worksOf = Map.groupBy(works, ({ trainingId }) => trainingId);
 

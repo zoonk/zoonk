@@ -139,7 +139,8 @@ export function CompanySettings({
         </Fact>
         <Fact
           label={t({
-            description: "Setting: the languages a company's people read.",
+            description: "[language-list] Setting: the languages a company's people read.",
+            id: "languageList",
             message: "Languages",
           })}
           onEdit={() => setEditing("languages")}
