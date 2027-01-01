@@ -3,13 +3,13 @@
 import { showNearDay } from "@/lib/school-clock";
 import { type ToGive } from "@zoonk/core/schools/work/get-to-give";
 import { ChoiceRows } from "@zoonk/learn/_components/choice-rows";
-import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
-import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
+import { DrawerContent } from "@zoonk/ui/components/drawer";
 import { CalendarIcon, ChevronsUpDownIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { PlainSheet } from "../app/plain-sheet";
 import { TextField } from "../app/text-field";
 import { ON_COVER_CLASS } from "../look/school-cover";
 
@@ -37,38 +37,33 @@ function DueSheet({
   const isOther = dueOn !== null && !dueDays.includes(dueOn);
 
   return (
-    <Drawer onOpenChange={(open) => !open && onClose()} open>
-      <DrawerPopup opensOnField={false}>
-        <SheetHeader>
-          <DrawerTitle>{t("By when?")}</DrawerTitle>
-        </SheetHeader>
-        <DrawerContent className="flex flex-col gap-6 pt-2">
-          <ChoiceRows
-            choices={[
-              ...dueDays.map((day) => ({
-                label: upFirst(showNearDay({ day, locale, today }), locale),
-                value: day,
-              })),
-              { label: t("Any day"), value: ANY_DAY },
-            ]}
-            label={t("By when?")}
-            onChange={(picked) => {
-              onPick(picked === ANY_DAY ? null : picked);
-              onClose();
-            }}
-            value={isOther ? null : (dueOn ?? ANY_DAY)}
-          />
-          <TextField
-            label={t("Another day")}
-            max={lastDay}
-            min={today}
-            onChange={(day) => day >= today && day <= lastDay && onPick(day)}
-            type="date"
-            value={isOther ? dueOn : ""}
-          />
-        </DrawerContent>
-      </DrawerPopup>
-    </Drawer>
+    <PlainSheet onClose={onClose} title={t("By when?")}>
+      <DrawerContent className="flex flex-col gap-6 pt-2">
+        <ChoiceRows
+          choices={[
+            ...dueDays.map((day) => ({
+              label: upFirst(showNearDay({ day, locale, today }), locale),
+              value: day,
+            })),
+            { label: t("Any day"), value: ANY_DAY },
+          ]}
+          label={t("By when?")}
+          onChange={(picked) => {
+            onPick(picked === ANY_DAY ? null : picked);
+            onClose();
+          }}
+          value={isOther ? null : (dueOn ?? ANY_DAY)}
+        />
+        <TextField
+          label={t("Another day")}
+          max={lastDay}
+          min={today}
+          onChange={(day) => day >= today && day <= lastDay && onPick(day)}
+          type="date"
+          value={isOther ? dueOn : ""}
+        />
+      </DrawerContent>
+    </PlainSheet>
   );
 }
 

@@ -1,43 +1,28 @@
 "use client";
 
 import { PictureCard } from "@zoonk/learn/_components/picture-card";
-import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
-import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { DrawerContent } from "@zoonk/ui/components/drawer";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
-import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
-import { useRef, useTransition } from "react";
+import { useRef } from "react";
+import { PlainSheet } from "../app/plain-sheet";
 import { Doors } from "../look/doors";
 import { getKindPicture } from "../look/kind-stickers";
 import { SendingFiles } from "./sending-files";
-import { StudentSheet } from "./student-sheet";
+import { type ForStudent, useSaveForStudent } from "./use-save-for-student";
 import { useWorkFiles } from "./use-work-files";
 import { handInOnPaperAction } from "./work-actions";
 import { WorkTiles } from "./work-files";
 
 /** For a student with no device: a photo of their page, or just that it's here. */
-export function HandInForStudent({
-  assignmentId,
-  enrollmentId,
-  name,
-  onClose,
-}: {
-  assignmentId: string;
-  enrollmentId: string;
-  name: string;
-  onClose: () => void;
-}) {
+export function HandInForStudent({ assignmentId, enrollmentId, name, onClose }: ForStudent) {
   const t = useExtracted();
-  const router = useRouter();
-  const failed = useChangeSaveFailed();
   const camera = useRef<HTMLInputElement>(null);
-  const [isSaving, startSaving] = useTransition();
+  const { finish, isSaving, save } = useSaveForStudent({ onClose });
 
   const done = () => {
-    onClose();
+    finish();
     showSuccessToast(t("Handed in"));
-    router.refresh();
   };
 
   const uploads = useWorkFiles({ assignmentId, enrollmentId, onAdded: done });
@@ -45,22 +30,12 @@ export function HandInForStudent({
 
   const onPaper = () => {
     if (!isSaving) {
-      startSaving(async () => {
-        const { data: isIn } = await safeAsync(() =>
-          handInOnPaperAction({ assignmentId, enrollmentId }),
-        );
-
-        if (isIn) {
-          done();
-        } else {
-          failed();
-        }
-      });
+      save(() => handInOnPaperAction({ assignmentId, enrollmentId }), done);
     }
   };
 
   return (
-    <StudentSheet
+    <PlainSheet
       onClose={onClose}
       title={t({
         description: "Over the ways to hand in what a student did on paper. {name} is their name.",
@@ -106,6 +81,6 @@ export function HandInForStudent({
           </Doors>
         )}
       </DrawerContent>
-    </StudentSheet>
+    </PlainSheet>
   );
 }
