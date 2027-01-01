@@ -680,6 +680,11 @@ msgctxt "BBOxWU"
 msgid "Get help"
 msgstr "도움 받기"
 
+#. Read by a screen reader: a circle a student left clean on a paper test.
+msgctxt "BHHBCx"
+msgid "Not marked"
+msgstr "표시 안 함"
+
 #. Under the number of About you questions, such as 10
 msgctxt "BQlNN6"
 msgid "optional questions"
@@ -892,6 +897,11 @@ msgstr "링크가 만료됐어요. 다시 로그인해 보세요."
 msgctxt "GglBUU"
 msgid "You’re offline"
 msgstr "인터넷에 연결되어 있지 않아요"
+
+#. How many minutes a student practiced in an earlier week.
+msgctxt "Gh_ouG"
+msgid "{count, plural, one {# minute the week of {arg1}} other {# minutes the week of {arg1}}}"
+msgstr "{count, plural, other {{arg1}부터 시작하는 주, #분}}"
 
 #. Title shown when Zoonk cannot accept a verified App Store purchase
 msgctxt "GqGldX"
@@ -1527,6 +1537,11 @@ msgctxt "T2wAD3"
 msgid "Waiting for your records"
 msgstr "레코드를 기다리고 있어요"
 
+#. Read by a screen reader: a circle with a faint mark on a paper test, perhaps erased.
+msgctxt "TM4lgN"
+msgid "Lightly marked"
+msgstr "흐리게 표시함"
+
 #. VoiceOver action that moves a placed word one place earlier
 #. Screen reader action that moves a placed word one place earlier in the answer.
 msgctxt "TePZbd"
@@ -1964,6 +1979,11 @@ msgstr "다른 응시자(AI)"
 msgctxt "ajeQJ7"
 msgid "Your exam date has passed, so I need a new one to plan your time."
 msgstr "시험 날짜가 지나서 학습 시간을 계획하려면 새 날짜가 필요해요."
+
+#. How many of a class's students have no adult who gets messages, before one is sent.
+msgctxt "alTTAL"
+msgid "{count, plural, one {Nobody gets messages for # student} other {Nobody gets messages for # students}}"
+msgstr "{count, plural, other {학생 #명은 메시지를 받을 보호자가 없어요}}"
 
 #. A checked blank in a sentence
 msgctxt "ao-cWv"
@@ -2776,6 +2796,11 @@ msgctxt "t0iDNo"
 msgid "You: {arg1}"
 msgstr "나: {arg1}"
 
+#. Read by a screen reader: a circle a student filled in on a paper test.
+msgctxt "tCwjtZ"
+msgid "Marked"
+msgstr "표시함"
+
 #. Headline of the full screen shown when the installed version no longer works, over a button that says Update. It tells the learner to update the app so they can go on studying. The part in <em> takes a second color and a line of its own.
 msgctxt "tH9twC"
 msgid "Update Zoonk, <em>keep learning.</em>"
@@ -2791,6 +2816,10 @@ msgstr "현재"
 msgctxt "tZGaqw"
 msgid "get started with {arg1}"
 msgstr "{arg1} 사용 시작하기"
+
+msgctxt "tjPNos"
+msgid "{count, plural, one {# child away with no reason} other {# children away with no reason}}"
+msgstr "{count, plural, other {이유를 모르는 결석 #명}}"
 
 #. For TalkBack, an input line the program read at the step on screen.
 msgctxt "tkAONg"
@@ -2883,6 +2912,11 @@ msgstr "남은 문제 없음"
 msgctxt "vF-_2F"
 msgid "Expanded"
 msgstr "펼쳐짐"
+
+#. How many minutes a student practiced this week.
+msgctxt "vJe40u"
+msgid "{count, plural, one {# minute this week} other {# minutes this week}}"
+msgstr "{count, plural, other {이번 주 #분}}"
 
 #. What tapping a map's picture in the reader does
 msgctxt "vKof0J"

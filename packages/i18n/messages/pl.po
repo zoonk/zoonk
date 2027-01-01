@@ -680,6 +680,11 @@ msgctxt "BBOxWU"
 msgid "Get help"
 msgstr "Uzyskaj pomoc"
 
+#. Read by a screen reader: a circle a student left clean on a paper test.
+msgctxt "BHHBCx"
+msgid "Not marked"
+msgstr "Niezaznaczona"
+
 #. Under the number of About you questions, such as 10
 msgctxt "BQlNN6"
 msgid "optional questions"
@@ -892,6 +897,11 @@ msgstr "Ten link wygasł. Zaloguj się ponownie."
 msgctxt "GglBUU"
 msgid "You’re offline"
 msgstr "Brak połączenia z internetem"
+
+#. How many minutes a student practiced in an earlier week.
+msgctxt "Gh_ouG"
+msgid "{count, plural, one {# minute the week of {arg1}} other {# minutes the week of {arg1}}}"
+msgstr "{count, plural, one {# minuta w tygodniu od {arg1}} few {# minuty w tygodniu od {arg1}} many {# minut w tygodniu od {arg1}} other {# minuty w tygodniu od {arg1}}}"
 
 #. Title shown when Zoonk cannot accept a verified App Store purchase
 msgctxt "GqGldX"
@@ -1527,6 +1537,11 @@ msgctxt "T2wAD3"
 msgid "Waiting for your records"
 msgstr "Oczekiwanie na rekordy"
 
+#. Read by a screen reader: a circle with a faint mark on a paper test, perhaps erased.
+msgctxt "TM4lgN"
+msgid "Lightly marked"
+msgstr "Słabo zaznaczona"
+
 #. VoiceOver action that moves a placed word one place earlier
 #. Screen reader action that moves a placed word one place earlier in the answer.
 msgctxt "TePZbd"
@@ -1964,6 +1979,11 @@ msgstr "Drugi zdający (AI)"
 msgctxt "ajeQJ7"
 msgid "Your exam date has passed, so I need a new one to plan your time."
 msgstr "Termin twojego egzaminu już minął, więc potrzebuję nowego, żeby zaplanować twój czas nauki."
+
+#. How many of a class's students have no adult who gets messages, before one is sent.
+msgctxt "alTTAL"
+msgid "{count, plural, one {Nobody gets messages for # student} other {Nobody gets messages for # students}}"
+msgstr "{count, plural, one {U # ucznia nikt nie dostaje wiadomości} few {U # uczniów nikt nie dostaje wiadomości} many {U # uczniów nikt nie dostaje wiadomości} other {U # ucznia nikt nie dostaje wiadomości}}"
 
 #. A checked blank in a sentence
 msgctxt "ao-cWv"
@@ -2776,6 +2796,11 @@ msgctxt "t0iDNo"
 msgid "You: {arg1}"
 msgstr "Ty: {arg1}"
 
+#. Read by a screen reader: a circle a student filled in on a paper test.
+msgctxt "tCwjtZ"
+msgid "Marked"
+msgstr "Zaznaczona"
+
 #. Headline of the full screen shown when the installed version no longer works, over a button that says Update. It tells the learner to update the app so they can go on studying. The part in <em> takes a second color and a line of its own.
 msgctxt "tH9twC"
 msgid "Update Zoonk, <em>keep learning.</em>"
@@ -2791,6 +2816,10 @@ msgstr "Obecny"
 msgctxt "tZGaqw"
 msgid "get started with {arg1}"
 msgstr "zacząć korzystać z {arg1}"
+
+msgctxt "tjPNos"
+msgid "{count, plural, one {# child away with no reason} other {# children away with no reason}}"
+msgstr "{count, plural, one {# nieobecność bez powodu} few {# nieobecności bez powodu} many {# nieobecności bez powodu} other {# nieobecności bez powodu}}"
 
 #. For TalkBack, an input line the program read at the step on screen.
 msgctxt "tkAONg"
@@ -2883,6 +2912,11 @@ msgstr "Nie ma już pytań"
 msgctxt "vF-_2F"
 msgid "Expanded"
 msgstr "Rozwinięte"
+
+#. How many minutes a student practiced this week.
+msgctxt "vJe40u"
+msgid "{count, plural, one {# minute this week} other {# minutes this week}}"
+msgstr "{count, plural, one {# minuta w tym tygodniu} few {# minuty w tym tygodniu} many {# minut w tym tygodniu} other {# minuty w tym tygodniu}}"
 
 #. What tapping a map's picture in the reader does
 msgctxt "vKof0J"
