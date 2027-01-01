@@ -7,7 +7,7 @@ import { getInspectorTitle, getRequiredTitle } from "@/lib/required-words";
 
 type Props = LayoutProps<"/[lang]/c/[company]/required/inspector">;
 
-async function Filters({ params }: Pick<Props, "params">) {
+async function Filtered({ children, params }: Props) {
   const { address } = await getMyPlace({ params, place: "required" });
 
   const [{ today, trainings }, groups] = await Promise.all([
@@ -21,7 +21,9 @@ async function Filters({ params }: Pick<Props, "params">) {
       groups={groups.map(({ id, name }) => ({ id, name }))}
       today={today}
       trainings={trainings.map(({ id, title }) => ({ id, title }))}
-    />
+    >
+      {children}
+    </ProofFilters>
   );
 }
 
@@ -33,8 +35,7 @@ export default async function InspectorLayout({ children, params }: Props) {
       params={params}
       title={await getInspectorTitle()}
     >
-      <Filters params={params} />
-      {children}
+      <Filtered params={params}>{children}</Filtered>
     </CompanyChildPage>
   );
 }

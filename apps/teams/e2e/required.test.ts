@@ -1,4 +1,5 @@
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { centerOf } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { db, foundRow, tables } from "../../../packages/db/src/index";
 import { courseFixture } from "../../../packages/testing/src/fixtures/courses";
@@ -177,16 +178,30 @@ test("what a company prints for one training has nobody else's records", async (
     { cardId: null, personName: "Carla Mendes", title: drill },
   ]);
 
+  const answer = Promise.withResolvers<null>();
+
+  await page.route(/\/inspector\/training\//u, async (route) => {
+    await answer.promise;
+    await route.continue();
+  });
+
   await page.goto(`/c/${address}/required/inspector`);
 
   // Everything is what was open first, and never what the next address shows.
   await expect(page.getByRole("link", { name: /^AI at work/u })).toBeVisible();
 
+  const print = page.getByRole("link", { name: "Print or save" });
+
+  const { x, y } = await centerOf(print);
   await page.getByLabel("Which training").selectOption({ label: "Forklifts" });
+
+  // Until its records are there, a press would print the ones before, so it does nothing.
+  await page.mouse.click(x, y);
+  answer.resolve(null);
 
   await expect(page.getByRole("heading", { name: "Forklifts" })).toBeVisible();
 
-  await page.getByRole("link", { name: "Print or save" }).click();
+  await print.click();
 
   const papers = page.getByRole("heading", { level: 2 });
 
@@ -205,7 +220,7 @@ test("what a company prints for one training has nobody else's records", async (
   // Until it's there, the button still prints the page on screen.
   await expect(page.getByRole("heading", { name: drill })).toBeVisible();
 
-  await page.getByRole("link", { name: "Print or save" }).click();
+  await print.click();
 
   await expect(papers).toHaveText([drill]);
 });
