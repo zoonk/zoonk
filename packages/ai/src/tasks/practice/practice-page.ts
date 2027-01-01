@@ -11,7 +11,7 @@ const practiceSecretSchema = z.object({
 });
 
 /** Who is drawn by hand: the people of our own practices, by the practice's id. Never take one out. */
-export const PRACTICE_FACES = [
+const PRACTICE_FACES = [
   "first-call",
   "hard-feedback",
   "no-to-a-raise",
