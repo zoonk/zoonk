@@ -20,7 +20,9 @@ import { mayReadResults } from "../tests/may-read-results";
 import { findOpensOn } from "../tests/opens-on";
 import { isTryOver } from "../tests/test-clock";
 import { readTestRules } from "../tests/test-rules";
+import { hasDueDay } from "./change-due-day";
 import { assignmentSchema, classWorkSchema } from "./class-work-schema";
+import { readDueDays } from "./due-days";
 import { findStuck } from "./find-stuck";
 import { listGivenQuestions } from "./given-questions";
 import { WORK_STATE_FIELDS, findWorkState, listQuestionTexts, toSchoolDay } from "./given-rows";
@@ -249,6 +251,7 @@ export const seeAssignment = defineSchoolRead({
     const { year } = schoolClass;
     const rules = yearRulesSchema.parse(year.rules);
     const givenDay = getSchoolDay({ now: row.createdAt, timeZone: school.timeZone });
+    const today = toSchoolDay(now, school.timeZone);
 
     const inClass = await listClassmates({
       db,
@@ -284,6 +287,10 @@ export const seeAssignment = defineSchoolRead({
       classId: row.classId,
       className: schoolClass.name,
       classSubjectId: row.classSubjectId,
+      days:
+        mayCheck && hasDueDay(row)
+          ? readDueDays({ gradeKeys: schoolClass.gradeKeys, rules, today })
+          : null,
       dueOn: row.dueAt && toSchoolDay(row.dueAt, school.timeZone),
       givenOn: toSchoolDay(row.createdAt, school.timeZone),
       id: row.id,
@@ -326,7 +333,7 @@ export const seeAssignment = defineSchoolRead({
       subjectName: rules.subjects.find(({ key }) => key === subjectKey)?.name ?? { en: subjectKey },
       texts: task?.texts ?? [],
       title: row.title ?? "",
-      today: toSchoolDay(now, school.timeZone),
+      today,
     };
   },
   target: ({ assignmentId }) => ({ assignment: assignmentId }),
