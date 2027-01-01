@@ -147,7 +147,7 @@ export function ChildAway({
       },
     );
 
-  const bar = mayAnswer && !isPast && (
+  const bar = mayAnswer && (isAlarm || !isPast) && (
     <BottomBar>
       <BottomBarActions>
         <Button
