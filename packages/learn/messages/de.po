@@ -982,19 +982,19 @@ msgstr "Nach rechts scrollen"
 #: src/_components/people-meter.tsx
 msgctxt "2AloPe"
 msgid "{done, number} of {total, plural, one {# person} other {# people}} done"
-msgstr ""
+msgstr "{done, number} von {total, plural, one {# Person} other {# Personen}} fertig"
 
 #. Read aloud right after how many people have finished a course: how many more have started it.
 #: src/_components/people-meter.tsx
 msgctxt "V1zt2d"
 msgid ", {count, number} under way"
-msgstr ""
+msgstr ", {count, number} noch dabei"
 
 #. Read aloud right after a person's name: they've started a course and haven't finished it.
 #: src/_components/person-face.tsx
 msgctxt "iqrQX3"
 msgid ", under way"
-msgstr ""
+msgstr ", noch dabei"
 
 #. Read aloud after a few people's names, as the last item of the list: how many more there are.
 #: src/_components/person-face.tsx
