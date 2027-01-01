@@ -3,7 +3,7 @@ import { db } from "@zoonk/db";
 import { writeLessonPictures } from "@zoonk/db/seed";
 import { READY_SITUATIONS } from "../../practice/ready/ready-situations";
 import { getLawPicture } from "../../requirements/law-pictures";
-import { lawCards } from "../../requirements/requirements";
+import { lawCards, requirements } from "../../requirements/requirements";
 import { seedClinicaIpe } from "./clinica-ipe";
 import { seedFinchHome } from "./finch-home";
 
@@ -16,6 +16,8 @@ export async function seedTeams(now: Date): Promise<void> {
     db,
     named: [
       ...lawCards.map((card) => getLawPicture(card)),
+      ...requirements.flatMap(({ lessons }) => lessons.map(({ picture }) => picture)),
+      "exam paper",
       ...READY_SITUATIONS.map(({ picture }) => picture),
     ],
   });
