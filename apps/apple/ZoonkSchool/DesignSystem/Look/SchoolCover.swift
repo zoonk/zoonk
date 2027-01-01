@@ -23,6 +23,9 @@ struct SchoolCover<Chip: View, Fields: View, Actions: View, Note: View>: View {
   let art: Art
   let title: String
   var line: String?
+  /// For whoever works at more than one school.
+  var crest: SchoolCrest?
+  private var openLine: (() -> Void)?
   var ground = CoverGround.next
   /// Why the last press didn't go through.
   var failure: LocalizedStringResource?
@@ -32,7 +35,8 @@ struct SchoolCover<Chip: View, Fields: View, Actions: View, Note: View>: View {
   @ViewBuilder let note: Note
 
   init(
-    _ art: Art, title: String, line: String? = nil, ground: CoverGround = .next,
+    _ art: Art, title: String, line: String? = nil, crest: SchoolCrest? = nil,
+    ground: CoverGround = .next,
     failure: LocalizedStringResource? = nil,
     @ViewBuilder actions: () -> Actions = { EmptyView() },
     @ViewBuilder chip: () -> Chip = { EmptyView() },
@@ -42,6 +46,7 @@ struct SchoolCover<Chip: View, Fields: View, Actions: View, Note: View>: View {
     self.art = art
     self.title = title
     self.line = line
+    self.crest = crest
     self.ground = ground
     self.failure = failure
     self.actions = actions()
@@ -50,8 +55,18 @@ struct SchoolCover<Chip: View, Fields: View, Actions: View, Note: View>: View {
     self.note = note()
   }
 
+  /// What its line names has more behind it, such as the question some students got wrong.
+  func openingLine(_ open: (() -> Void)?) -> Self {
+    var cover = self
+    cover.openLine = open
+    return cover
+  }
+
   var body: some View {
-    Cover(title: title, line: line ?? "", keepsLineRoom: false, failure: failure) { side, width in
+    Cover(
+      title: title, line: line ?? "", lineMark: crest.map { AnyView($0.sized(20)) },
+      openLine: openLine, keepsLineRoom: false, failure: failure
+    ) { side, width in
       SchoolCoverFace(art: art, ground: ground, side: side, width: width)
     } tag: {
       EmptyView()

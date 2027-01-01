@@ -87,6 +87,8 @@ struct Door: View {
   /// Nobody wrote it yet: a line drawing.
   var isWritten = true
   var isBusy = false
+  /// Its page is the web's, in the browser.
+  var isOnWeb = false
   /// Nil can't be opened.
   let open: (() -> Void)?
 
@@ -95,7 +97,7 @@ struct Door: View {
   init(
     _ title: String, art: Art, line: String? = nil, count: Count? = nil, isLocked: Bool = false,
     isPicked: Bool = false, isDone: Bool = false, isWritten: Bool = true, isBusy: Bool = false,
-    open: (() -> Void)?
+    isOnWeb: Bool = false, open: (() -> Void)?
   ) {
     self.title = title
     self.art = art
@@ -106,16 +108,18 @@ struct Door: View {
     self.isDone = isDone
     self.isWritten = isWritten
     self.isBusy = isBusy
+    self.isOnWeb = isOnWeb
     self.open = open
   }
 
   init(
     _ title: String, kind: PictureKind, line: String? = nil, count: Count? = nil,
-    isLocked: Bool = false, isPicked: Bool = false, isBusy: Bool = false, open: (() -> Void)?
+    isLocked: Bool = false, isPicked: Bool = false, isBusy: Bool = false,
+    isOnWeb: Bool = false, open: (() -> Void)?
   ) {
     self.init(
       title, art: .kind(kind), line: line, count: count, isLocked: isLocked, isPicked: isPicked,
-      isBusy: isBusy, open: open)
+      isBusy: isBusy, isOnWeb: isOnWeb, open: open)
   }
 
   var body: some View {
@@ -124,7 +128,9 @@ struct Door: View {
         .buttonStyle(.press)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: words))
-        .accessibilityAddTraits(isPicked ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAddTraits(
+          isPicked ? [.isButton, .isSelected] : isOnWeb ? .isLink : .isButton
+        )
         .accessibilityAction(.default, open)
     } else {
       card
@@ -160,6 +166,8 @@ struct Door: View {
       DoneMark().typeStyle(.rowTitle)
     } else if let count, count.value > 0 {
       CountMark(count: count.value, tone: count.tone)
+    } else if isOnWeb {
+      Image(systemName: "arrow.up.right").typeStyle(.smallButton).foregroundStyle(.faint)
     }
   }
 

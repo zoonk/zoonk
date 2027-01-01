@@ -172,6 +172,10 @@ private struct ShelfLayout: Layout {
 struct Cover<Face: View, Tag: View, Chip: View, Fields: View, Actions: View, Note: View>: View {
   let title: String
   let line: String
+  /// Before the line, such as a school's crest.
+  var lineMark: AnyView?
+  /// What the line names has more behind it.
+  var openLine: (() -> Void)?
   /// A phone keeps two lines for it, so the action under it holds its place from one cover to the next.
   var keepsLineRoom = true
   /// Why the last press didn't go through, under the buttons it was made on.
@@ -275,7 +279,30 @@ struct Cover<Face: View, Tag: View, Chip: View, Fields: View, Actions: View, Not
     .fixedSize(horizontal: false, vertical: true)
   }
 
-  private func shownLine(wide: Bool) -> some View {
+  @ViewBuilder private func shownLine(wide: Bool) -> some View {
+    if let openLine {
+      Button(action: openLine) {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+          lineText(wide: wide)
+          Image(systemName: "chevron.forward")
+            .typeStyle(.meta.weight(.semibold))
+            .foregroundStyle(.mutedForeground)
+            .accessibilityHidden(true)
+        }
+        .contentShape(.rect)
+      }
+      .buttonStyle(.plain)
+    } else if let lineMark {
+      HStack(spacing: 8) {
+        lineMark
+        lineText(wide: wide)
+      }
+    } else {
+      lineText(wide: wide)
+    }
+  }
+
+  private func lineText(wide: Bool) -> some View {
     Text(verbatim: line)
       .typeStyle(wide ? .snugReading : .smallPassage)
       .foregroundStyle(.mutedForeground)

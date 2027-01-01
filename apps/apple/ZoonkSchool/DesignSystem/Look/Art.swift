@@ -1,5 +1,8 @@
 import SwiftUI
-import ZoonkSchoolsAPI
+import ZoonkAPI
+
+/// A lesson’s or a topic’s own, one type in both contracts.
+typealias WirePicture = ZoonkAPI.Components.Schemas.LessonIcon
 
 /// What stands where a picture goes, on a cover, a card, a row or a page's title: what a thing is by
 /// its picture, and who somebody is by their circle.
@@ -24,12 +27,12 @@ indirect enum Art {
 
   /// A lesson or a topic by its own picture, or its subject's while it has none.
   static func topic(
-    _ picture: Components.Schemas.LessonIcon?, subject: String?, languages: [String] = []
+    _ picture: WirePicture?, subject: String?, languages: [String] = []
   ) -> Art {
     .picture(picture?.url, fallback: subjectSticker(subject, languages: languages))
   }
 
-  static func topic(_ picture: Components.Schemas.LessonIcon?, kind: PictureKind) -> Art {
+  static func topic(_ picture: WirePicture?, kind: PictureKind) -> Art {
     .picture(picture?.url, fallback: kind.sticker)
   }
 

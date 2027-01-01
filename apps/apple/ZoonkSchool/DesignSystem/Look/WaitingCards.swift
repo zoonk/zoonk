@@ -23,7 +23,7 @@ struct SchoolShelf<Cover: View>: View {
 
   init(
     things: [WaitingThing] = [], openAll: @escaping () -> Void = {},
-    @ViewBuilder cover: @escaping () -> Cover = { EmptyView() }
+    @ViewBuilder cover: @escaping () -> Cover
   ) {
     self.things = things
     self.openAll = openAll
@@ -52,7 +52,7 @@ struct SchoolShelf<Cover: View>: View {
     } rows: {
       if !things.isEmpty {
         VStack(spacing: 0) {
-          ForEach(shown(2)) { WaitingRow(thing: $0) }
+          ForEach(shown(2)) { WaitingThingRow(thing: $0) }
         }
       }
     }
@@ -83,7 +83,7 @@ struct SchoolShelf<Cover: View>: View {
 }
 
 /// One of them as a row, as on a phone and in the list of all of them.
-struct WaitingRow: View {
+struct WaitingThingRow: View {
   let thing: WaitingThing
 
   var body: some View {

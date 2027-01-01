@@ -109,7 +109,21 @@
       return SchoolDependencies(
         client: client, people: people,
         files: keeps ? SealedFolder.live : SealedFolder.empty(), clock: clock,
-        fetch: { _ in throw URLError(.notConnectedToInternet) })
+        fetch: Self.picture)
+    }
+
+    /// A lesson's picture is one of the app's own, by its name. Nothing else is there.
+    @Sendable private static func picture(_ request: URLRequest) async throws -> (Data, URLResponse)
+    {
+      guard let url = request.url, url.host() == "pictures.zoonk.test",
+        let file = Bundle.main.url(
+          forResource: url.deletingPathExtension().lastPathComponent, withExtension: "webp"),
+        let found = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)
+      else {
+        throw URLError(.notConnectedToInternet)
+      }
+
+      return (try Data(contentsOf: file), found)
     }
 
     private var person: PersonHere? {

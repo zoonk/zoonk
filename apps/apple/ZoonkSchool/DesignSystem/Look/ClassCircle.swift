@@ -19,6 +19,8 @@ struct ClassCircle: View {
   var crest: SchoolCrest?
   /// The whole name is written beside it, so VoiceOver hears only its marks here.
   var isNamed = false
+  /// On a card's own gray, where a plain one is the page's color.
+  var isOnCard = false
   var size: CGFloat = 52
 
   var body: some View {
@@ -79,7 +81,7 @@ struct ClassCircle: View {
 
   @ViewBuilder private var ground: some View {
     switch state {
-    case .plain: Circle().fill(.muted)
+    case .plain: Circle().fill(isOnCard ? Color(.background) : .muted)
     case .accounted, .done:
       Circle().fill(Color(.background)).overlay { Circle().fill(Color.success.opacity(0.15)) }
     case .picked: Circle().fill(Color(.foreground))

@@ -11,6 +11,18 @@ enum SchoolDay {
       : PlanDate.format(day, .row, today: today, weekday: true, year: .never)
   }
 
+  /// "Wed", for under a circle. A day further than a week away is its date: "Jan 14".
+  static func short(_ day: String, today: String) -> String {
+    guard PlanDate.days(from: today, to: day) <= daysANameIsEnough, let date = PlanDate.date(day)
+    else {
+      return PlanDate.format(day, .row, today: today, year: .never)
+    }
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = .gmt
+    return PlanDate.weekdayName(
+      number: calendar.component(.weekday, from: date) - 1, short: true, label: true)
+  }
+
   /// The same, where a day that came is there too, such as a fair's.
   static func near(_ day: String, today: String) -> String {
     day == today ? String(localized: "Today", table: "School") : coming(day, today: today)
@@ -22,13 +34,11 @@ enum SchoolDay {
     return days == 0 || days == 1 ? PlanDate.nearDay(days) : coming(day, today: today)
   }
 
-  /// "Friday 25" for the last few days, and with its month before that.
+  /// "Friday" for the last few days, and with its date before that.
   static func past(_ day: String, today: String) -> String {
-    guard PlanDate.days(from: day, to: today) <= daysANameIsEnough else {
-      return PlanDate.format(day, .row, today: today, weekday: true, year: .never)
-    }
-    let number = day.split(separator: "-").last.flatMap { Int($0) } ?? 0
-    return "\(PlanDate.weekdayName(day)) \(number)"
+    PlanDate.days(from: day, to: today) <= daysANameIsEnough
+      ? PlanDate.weekdayName(day)
+      : PlanDate.format(day, .row, today: today, weekday: true, year: .never)
   }
 
   /// "tomorrow at 9:00", from the school's `HH:mm`.
