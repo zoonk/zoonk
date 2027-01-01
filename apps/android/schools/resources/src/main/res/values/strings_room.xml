@@ -1,11 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- A teacher asks the whole class at once. -->
-    <string name="school_room_ask">Ask everyone</string>
-    <string name="school_room_skills">Skills</string>
-    <string name="school_room_nothing">Plan this class’s first lesson, and its questions show up here.</string>
-    <string name="school_room_plans">Lesson plans</string>
-    <string name="school_room_create">Create a lesson with questions</string>
+    <string name="school_room_nothing">Plan a lesson first</string>
+    <string name="school_room_plans">Open the plan</string>
     <string name="school_room_show_lesson">Show a lesson</string>
     <!-- [start-button] Starts asking a class questions. -->
     <string name="school_room_start">Start</string>
@@ -56,4 +52,6 @@
     <string name="school_room_table_got" tools:ignore="PluralsCandidate">How many at table %1$d got it?</string>
     <!-- How far one table got in a race. %2$s is a share, such as 40%. -->
     <string name="school_room_table_place">Table %1$d: %2$s</string>
+    <string name="school_room_appear">Its questions show up here</string>
+    <string name="school_room_preview">See the questions</string>
 </resources>

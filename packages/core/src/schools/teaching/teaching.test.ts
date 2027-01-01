@@ -15,7 +15,7 @@ import { getLibraryPage } from "../library/get-library";
 import { correctPlan } from "../library/store-unit";
 import { answerNewerPlan, changeClassPlan, undoPlanChange } from "./change-plan";
 import { getPlan } from "./get-plan";
-import { getPlanList } from "./get-plan-list";
+import { getPlanList, listComingLessons } from "./get-plan-list";
 import { getWeek } from "./get-week";
 import { getNextClass } from "./next-class";
 import { planOwnVersion } from "./own-versions";
@@ -171,6 +171,9 @@ describe("a teacher's plans", () => {
     const at = { classSubjectId: other.classSubjectId, gradeKey: null, itemId };
 
     await signInTeacher();
+    const classId = school.classId("6A");
+    const coming = await listComingLessons({ classId });
+    expect(new Set(coming.map((lesson) => lesson.classId))).toStrictEqual(new Set([classId]));
     const versionId = await planOne();
     await changeWords(versionId, { goal: "Fold it in three", revision: 0 });
 
@@ -188,11 +191,18 @@ describe("a teacher's plans", () => {
       seen: { day: WEDNESDAY },
     });
 
-    const place = { ...at, day: WEDNESDAY, slot: 1, versionId };
-    const saved = await planOwnVersion(place);
-    const [sessionId = ""] = saved.status === "ready" ? saved.data.sessionIds : [];
+    const place = { itemId, revision: 0, sessionId: plannedId, versionId };
+    await ready(changeWords(plannedId, { goal: "Keep these words", revision: 0 }));
+    await expect(planOwnVersion(place)).resolves.toMatchObject({ reason: "changedElsewhere" });
+    await expect(readPlan(plannedId)).resolves.toMatchObject({
+      content: { plan: { goal: "Keep these words" } },
+    });
+    const { revision } = await ready(
+      changeSchool(undoPlanChange, { revision: 1, sessionId: plannedId }),
+    );
+    await ready(planOwnVersion({ ...place, revision }));
 
-    await expect(readPlan(sessionId)).resolves.toMatchObject({
+    await expect(readPlan(plannedId)).resolves.toMatchObject({
       content: { plan: { goal: "Fold it in three" } },
       own: null,
       seen: { said: null, undoes: true },
@@ -397,6 +407,18 @@ describe("a teacher's plans", () => {
     await expect(plan(WEDNESDAY, items.first, other.planId)).resolves.toMatchObject({
       reason: "notThere",
     });
+  });
+
+  it("refuses a promised time another plan took and skips elapsed classes for automatic placement", async () => {
+    const { classSubjectId, items, planOne } = await makeMathTeacher();
+    vi.setSystemTime(new Date("2026-09-14T20:00:00Z"));
+    await planOne(WEDNESDAY);
+    const wanted = { classSubjectId, gradeKey: null, itemId: items.second };
+    await expect(planItem({ ...wanted, day: WEDNESDAY, slot: 1 })).resolves.toMatchObject({
+      reason: "taken",
+    });
+    const { sessionId } = await ready(planItem(wanted));
+    await expect(readPlan(sessionId)).resolves.toMatchObject({ seen: { day: FRIDAY } });
   });
 
   it("puts a topic on the next empty time, with the newest version, and once when it's pressed twice", async () => {

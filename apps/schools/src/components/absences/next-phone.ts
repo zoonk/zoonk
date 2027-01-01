@@ -7,10 +7,10 @@ export type Phone = WaitingAbsence["phones"][number];
  * Never somebody who's on the phone about it now, since they can't pick up twice.
  */
 export function findNextPhone({
-  calling,
+  calls,
   phones,
-}: Pick<WaitingAbsence, "calling" | "phones">): Phone | null {
-  const free = phones.filter(({ adultId }) => adultId !== calling?.adultId);
+}: Pick<WaitingAbsence, "calls" | "phones">): Phone | null {
+  const free = phones.filter(({ adultId }) => calls.every((call) => call.adultId !== adultId));
   const [first] = free.toSorted((a, b) => (a.last?.at ?? "").localeCompare(b.last?.at ?? ""));
   return first ?? null;
 }

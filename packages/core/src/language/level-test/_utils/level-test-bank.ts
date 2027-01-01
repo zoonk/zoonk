@@ -46,6 +46,16 @@ export function readBank(row: Pick<LanguageLevelTest, "content"> | null): LevelT
   return bank.success && bank.data.questions.length > 0 ? bank.data : null;
 }
 
+/** Whether this pair has a test at all, without reading its questions. */
+export async function hasBank({ language, targetLanguage }: LanguagePair): Promise<boolean> {
+  const row = await db.query.languageLevelTests.findFirst({
+    columns: { id: true },
+    where: { language, targetLanguage },
+  });
+
+  return row !== undefined;
+}
+
 export function findBankRow(pair: LanguagePair, client: TransactionClient = db) {
   return client.query.languageLevelTests
     .findFirst({ where: { ...pair } })

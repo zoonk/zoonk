@@ -348,12 +348,12 @@ private fun TapStudents(
                     tone =
                         when {
                             student.enrollmentId == pickedId -> FaceTone.Outline
-                            hasAnswered -> FaceTone.Solid
                             else -> FaceTone.Plain
                         },
                     enabled = true,
                     onPress = { pickedId = student.enrollmentId },
-                    mark = ZoonkR.drawable.ic_check.takeIf { hasAnswered },
+                    personId = student.personId,
+                    answered = hasAnswered,
                 )
             }
         }

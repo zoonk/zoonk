@@ -10,6 +10,7 @@ type ShelfProps = {
   classSubjectId: string;
   menu: GiveMenu;
   /** Whom the teacher came here for. */
+  dueOn?: string | null;
   personIds: readonly string[];
 };
 
@@ -18,6 +19,7 @@ export function LessonShelf({
   classId,
   classSubjectId,
   menu: { goAhead, languages, lessons, subjectKey, topics },
+  dueOn,
   personIds,
 }: ShelfProps) {
   const t = useExtracted();
@@ -30,7 +32,13 @@ export function LessonShelf({
           <PictureCard
             key={id}
             open={{
-              href: getGivePath({ classId, lessonId: id, personIds, subjectId: classSubjectId }),
+              href: getGivePath({
+                dueOn,
+                classId,
+                lessonId: id,
+                personIds,
+                subjectId: classSubjectId,
+              }),
             }}
             picture={picture ?? subjectPicture}
             title={title}
@@ -38,22 +46,25 @@ export function LessonShelf({
             {t("{minutes, number} min", { minutes })}
           </PictureCard>
         ))}
-        {topics.map(({ id, picture, title }) => (
+        {personIds.length === 0 &&
+          topics.map(({ id, picture, title }) => (
+            <PictureCard
+              key={id}
+              open={{ href: getNewPlanPath({ itemId: id, subjectId: classSubjectId }) }}
+              picture={picture ?? subjectPicture}
+              state="waiting"
+              title={title}
+            />
+          ))}
+        {personIds.length === 0 && (
           <PictureCard
-            key={id}
-            open={{ href: getNewPlanPath({ itemId: id, subjectId: classSubjectId }) }}
-            picture={picture ?? subjectPicture}
-            state="waiting"
-            title={title}
+            open={{ href: getLibraryPath() }}
+            picture={getKindPicture("library")}
+            title={t({ description: "Where all our lessons are.", message: "The library" })}
           />
-        ))}
-        <PictureCard
-          open={{ href: getLibraryPath() }}
-          picture={getKindPicture("library")}
-          title={t({ description: "Where all our lessons are.", message: "The library" })}
-        />
+        )}
       </PictureCards>
-      {goAhead !== null && (
+      {personIds.length === 0 && goAhead !== null && (
         <div className="max-w-column">
           <GoAheadSwitch classSubjectId={classSubjectId} mayGoAhead={goAhead} />
         </div>
@@ -67,6 +78,7 @@ export function PracticeShelf({
   classId,
   classSubjectId,
   menu: { languages, skills, subjectKey },
+  dueOn,
   personIds,
 }: ShelfProps) {
   return (
@@ -75,7 +87,13 @@ export function PracticeShelf({
         <PictureCard
           key={id}
           open={{
-            href: getGivePath({ classId, personIds, skillId: id, subjectId: classSubjectId }),
+            href: getGivePath({
+              dueOn,
+              classId,
+              personIds,
+              skillId: id,
+              subjectId: classSubjectId,
+            }),
           }}
           picture={picture ?? getSubjectPicture({ languages, subjectKey })}
           title={name}

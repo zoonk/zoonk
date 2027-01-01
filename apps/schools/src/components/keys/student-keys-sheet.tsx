@@ -22,6 +22,7 @@ import {
 import { IdCardIcon, type LucideIcon, RefreshCwIcon, SearchXIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { StudentNumber } from "../class/student-number";
 import { KeyPictureArt, usePictureNames } from "./key-picture";
 
 type Student = SeenClassKeys["students"][number];
@@ -92,7 +93,7 @@ export function StudentKeysSheet({
   const t = useExtracted();
   const { change, pending } = useChange();
   const [pictures, setPictures] = useState<KeyPicture[] | null>(null);
-  const { emails, enrollmentId, name, way } = student;
+  const { emails, enrollmentId, name, number, way } = student;
 
   const openPictures = (isNew: boolean) =>
     change(() => openStudentPicturesAction({ enrollmentId, isNew }), {
@@ -106,7 +107,10 @@ export function StudentKeysSheet({
     <Drawer onOpenChange={(open) => !open && onClose()} open>
       <DrawerPopup>
         <DrawerHeader closeLabel={t("Close")}>
-          <DrawerTitle>{name}</DrawerTitle>
+          <DrawerTitle>
+            {number !== null && <StudentNumber number={number} />}
+            {name}
+          </DrawerTitle>
         </DrawerHeader>
         <DrawerContent className="flex flex-col gap-5 pt-2">
           {emails.length > 0 && (

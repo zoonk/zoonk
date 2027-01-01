@@ -1,13 +1,11 @@
 "use client";
 
 import { changePlanLinksAction, undoPlanAction } from "@/lib/plan-actions";
-import { useChange } from "@/lib/use-change";
 import { type PlanLink } from "@zoonk/core/schools/teaching/own-plan";
-import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
 import { type PlanView } from "./plan-parts";
-import { usePlanReasons } from "./use-plan-reasons";
+import { usePlanChange } from "./use-plan-reasons";
 
 export type PlanLinks = {
   busy: boolean;
@@ -21,8 +19,7 @@ export function usePlanLinks({
   seen,
 }: Pick<PlanView, "page" | "seen">): PlanLinks | null {
   const t = useExtracted();
-  const router = useRouter();
-  const { change, pending } = useChange(usePlanReasons());
+  const { change, pending } = usePlanChange();
 
   if (!seen?.may.change || !seen.planId || !content) {
     return null;
@@ -33,30 +30,17 @@ export function usePlanLinks({
   return {
     busy: pending,
     save: (links, onDone) =>
-      change(
-        async () => {
-          const answer = await changePlanLinksAction({ links, planId, revision, sessionId });
+      change(() => changePlanLinksAction({ links, planId, revision, sessionId }), {
+        onDone: (saved) => {
+          onDone?.();
 
-          // Another tab was first: the page then shows what's there now.
-          if (answer.status === "refused" && answer.reason === "changedElsewhere") {
-            router.refresh();
+          if (links.length < content.links.length) {
+            showSuccessToast(t("Link removed"), {
+              label: t("Undo"),
+              onClick: () => change(() => undoPlanAction({ revision: saved.revision, sessionId })),
+            });
           }
-
-          return answer;
         },
-        {
-          onDone: (saved) => {
-            onDone?.();
-
-            if (links.length < content.links.length) {
-              showSuccessToast(t("Link removed"), {
-                label: t("Undo"),
-                onClick: () =>
-                  change(() => undoPlanAction({ revision: saved.revision, sessionId })),
-              });
-            }
-          },
-        },
-      ),
+      }),
   };
 }

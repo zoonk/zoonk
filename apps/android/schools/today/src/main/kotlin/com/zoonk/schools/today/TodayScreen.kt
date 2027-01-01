@@ -112,7 +112,14 @@ private fun AdultDay(
         }
         when (classesRead) {
             is LoadState.Loaded -> {
-                if (!hasNoClasses) ClassesToday(classesRead.value, school.areas[ATTENDANCE] == SchoolAreaAction.CHANGE, navigator)
+                if (!hasNoClasses) {
+                    ClassesToday(
+                        classesRead.value,
+                        school.areas[ATTENDANCE] == SchoolAreaAction.CHANGE,
+                        !it.hasClasses && town == null,
+                        navigator,
+                    )
+                }
             }
 
             is LoadState.Failed -> {
@@ -183,7 +190,9 @@ private fun <T : Any> OwnDay(
     PullToRefreshBox(isRefreshing && state is LoadState.Loaded, refresh, modifier.fillMaxSize()) {
         ResourceContent(state, onRetry = refresh) { shown ->
             PageColumn {
-                PageTitleRow(stringResource(R.string.school_place_today))
+                if (LocalPeopleHere.current.current?.kind != WhoAmIOutput.Kind.ADULT) {
+                    PageTitleRow(stringResource(R.string.school_place_today))
+                }
                 content(shown)
             }
         }

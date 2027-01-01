@@ -1,8 +1,10 @@
 import { LessonNotFound, LessonSignIn } from "@/components/lesson/lesson-stops";
 import { TeachClass } from "@/components/plan/teach-class";
 import { readId } from "@/lib/read-query";
-import { getTeachPath } from "@/lib/school-paths";
+import { getPlanPath, getTeachPath } from "@/lib/school-paths";
 import { getPlan } from "@zoonk/core/schools/teaching/get-plan";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { LessonPlayerSkeleton } from "@zoonk/learner-web/lesson/lesson-player-skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -29,11 +31,15 @@ async function Teach({ params }: Props) {
     return <LessonSignIn next={getTeachPath(sessionId)} />;
   }
 
-  if (answer.status !== "ready" || !answer.data.content || !answer.data.shared) {
+  if (answer.status !== "ready") {
     return <LessonNotFound />;
   }
 
   const { content, item, seen, shared } = answer.data;
+
+  if (!content || !shared) {
+    return redirect({ href: getPlanPath(sessionId), locale: await getAppLocale() });
+  }
 
   return (
     <TeachClass

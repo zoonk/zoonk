@@ -43,12 +43,14 @@ async function readDay({ id, schoolId, taught }: Pick<SeenClass, "id" | "schoolI
     return null;
   }
 
-  const [today, coming] = await Promise.all([getToday(), listComingLessons()]);
+  const [today, coming] = await Promise.all([getToday(), listComingLessons({ classId: id })]);
 
   return today.status === "ready"
     ? {
         asOf: today.data.asOf,
-        coming: coming.filter(({ classId }) => classId === id),
+        coming: coming.filter(({ classSubjectId }) =>
+          taught.some((subject) => subject.isMine && subject.id === classSubjectId),
+        ),
         meetings: today.data.meetings.filter(({ classId }) => classId === id),
         school: today.data.schools.find((school) => school.id === schoolId),
         toCheck: today.data.toCheck.find(({ classId }) => classId === id)?.subjects ?? [],

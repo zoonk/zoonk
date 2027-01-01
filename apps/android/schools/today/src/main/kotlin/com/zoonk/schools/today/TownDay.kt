@@ -3,6 +3,7 @@ package com.zoonk.schools.today
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,6 +20,7 @@ import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.schools.R
@@ -28,11 +30,15 @@ import com.zoonk.schools.api.models.StudentsHere
 import com.zoonk.schools.api.models.TownSchool
 import com.zoonk.schools.api.models.TownTest
 import com.zoonk.schools.navigation.SchoolNavigator
-import com.zoonk.schools.ui.DayRow
-import com.zoonk.schools.ui.DayRows
+import com.zoonk.schools.ui.CoverButton
+import com.zoonk.schools.ui.Door
 import com.zoonk.schools.ui.OutsideMark
+import com.zoonk.schools.ui.PictureKind
+import com.zoonk.schools.ui.SchoolCover
 import com.zoonk.schools.ui.SchoolCrest
 import com.zoonk.schools.ui.ShownSchool
+import com.zoonk.schools.ui.WaitingList
+import com.zoonk.schools.ui.WaitingThing
 import com.zoonk.schools.ui.readName
 import com.zoonk.schools.ui.rememberNow
 import com.zoonk.schools.ui.rememberOpenSchoolPage
@@ -50,21 +56,25 @@ internal fun TownDay(
     navigator: SchoolNavigator,
 ) {
     val openSchoolPage = rememberOpenSchoolPage()
-    val rows: List<@Composable () -> Unit> =
-        day.tests.map<_, @Composable () -> Unit> { { TestRow(it) } } +
-            day.keysToCheck.map {
-                {
-                    DayRow(
-                        stringResource(R.string.school_today_key_to_check),
-                        ZoonkR.drawable.ic_key,
-                        sayAbout(it),
-                        MaterialTheme.typography.bodySmall,
-                        inBrowser = true,
-                        onOpen = { openSchoolPage("results/rounds/${it.roundId}/${it.roundTestId}") },
-                    )
+    val waiting =
+        day.tests.map { test ->
+            val done = pluralStringResource(R.plurals.school_today_classes_done, test.of.toInt(), test.done.toInt(), test.of.toInt())
+            WaitingThing(test.title, PictureKind.Test, factsLine(showRoundDays(test.firstDay, test.lastDay, test.today), done)) {
+                openSchoolPage("results/rounds/${test.roundId}")
+            }
+        } +
+            day.keysToCheck.map { key ->
+                WaitingThing(stringResource(R.string.school_today_key_to_check), PictureKind.LoginCode, sayAbout(key)) {
+                    openSchoolPage("results/rounds/${key.roundId}/${key.roundTestId}")
                 }
             }
-    if (rows.isNotEmpty()) DayRows(rows) { it() }
+    if (waiting.isNotEmpty()) {
+        val first = waiting.first()
+        SchoolCover(first.title, first.kind, line = first.line) {
+            CoverButton(stringResource(R.string.school_place_results), onClick = first.open)
+        }
+        WaitingList(waiting.drop(1))
+    }
     if (day.schools.isNotEmpty()) TownSchools(day.schools, onOpen = { navigator.open(TownSchoolPage(it.id, it.name)) })
 }
 
@@ -172,17 +182,14 @@ private fun SchoolRow(
     need: SchoolNeed?,
     onOpen: () -> Unit,
 ) {
-    ListRow(
-        headline = { Text(school.name) },
+    val here = school.here?.let { stringResource(R.string.school_today_attendance_taken, it.here, it.of) }
+    val studied = if (school.start == TownSchool.Start.READY) sayStudied(school) else null
+    Door(
+        school.name,
+        modifier = Modifier.width(156.dp),
+        art = { SchoolCrest(ShownSchool(school.name, school.color, school.crestUrl), size = it) },
+        line = listOfNotNull(need?.say(), here, studied).factsLine().ifEmpty { null },
         onClick = onOpen,
-        leading = { SchoolCrest(ShownSchool(school.name, school.color, school.crestUrl), size = 32.dp) },
-        supporting = {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                if (school.start == TownSchool.Start.READY) Text(sayStudied(school))
-                need?.let { NeedLine(it.say()) }
-            }
-        },
-        meta = school.here?.let { { CameToday(it) } },
     )
 }
 

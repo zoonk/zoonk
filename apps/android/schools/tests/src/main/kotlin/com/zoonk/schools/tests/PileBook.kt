@@ -2,18 +2,14 @@ package com.zoonk.schools.tests
 
 import com.zoonk.schools.api.models.SeePileOutput
 import com.zoonk.schools.api.models.SeePileOutputSheetsInner
-import com.zoonk.schools.api.models.ShownName
+import com.zoonk.schools.api.models.SeePileOutputStudentsInner
 import com.zoonk.schools.data.SheetOnPhone
 import com.zoonk.schools.paper.Paper
 import com.zoonk.schools.paper.SheetPage
 import com.zoonk.schools.paper.SheetQuestion
 import com.zoonk.schools.paper.layoutSheet
 
-/** Somebody in the class. */
-internal class Owner(
-    val enrollmentId: String,
-    val name: ShownName,
-)
+internal typealias Owner = SeePileOutputStudentsInner
 
 /** As if the school had what this phone read and couldn't send yet, so a pile left halfway goes on from there. */
 internal fun SeePileOutput.with(onPhone: List<SheetOnPhone>): SeePileOutput {
@@ -52,11 +48,11 @@ internal class PilePaper(
             )
         }
 
-    val students = pile.students.map { Owner(it.enrollmentId, it.name) }
+    val students = pile.students
 
     fun findPrinted(number: Int): SeePileOutputSheetsInner? = pile.sheets.firstOrNull { it.number == number.toLong() }
 
-    fun findName(enrollmentId: String?): ShownName? = students.firstOrNull { it.enrollmentId == enrollmentId }?.name
+    fun findStudent(enrollmentId: String?): Owner? = students.firstOrNull { it.enrollmentId == enrollmentId }
 
     fun pages(number: Int): List<SheetPage> = pagesOf[findPrinted(number)?.variant].orEmpty()
 }
@@ -99,7 +95,7 @@ internal class SettledPage(
 /** Whose page was just read, and how it went. */
 internal data class ShownRead(
     val sheet: Int,
-    val name: ShownName,
+    val student: Owner,
     /** Read before, so nothing of it was added. */
     val isAgain: Boolean,
     val pagesRead: Int,
@@ -119,7 +115,7 @@ internal class Step(
 )
 
 internal class MissingPages(
-    val name: ShownName,
+    val student: Owner,
     val sheet: Int,
     val pages: List<Int>,
 )
@@ -157,11 +153,11 @@ internal data class PileBook(
         val sheet = paper.findPrinted(number)
         if (here != null || sheet == null || sheet.rowsRead.isNotEmpty()) return here?.enrollmentId ?: sheet?.enrollmentId
         val hasAnother = sheets.values.any { it.enrollmentId == sheet.enrollmentId }
-        return sheet.enrollmentId?.takeUnless { hasAnother || paper.findName(it) == null }
+        return sheet.enrollmentId?.takeUnless { hasAnother || paper.findStudent(it) == null }
     }
 
     /** Whose the page a person is asked about is. */
-    fun findName(asked: Asked): ShownName? = paper.findName(asked.enrollmentId ?: findOwner(asked.read.sheet))
+    fun findStudent(asked: Asked): Owner? = paper.findStudent(asked.enrollmentId ?: findOwner(asked.read.sheet))
 
     /** A question whose key was wrong gives everyone its point. */
     fun isRight(
@@ -180,13 +176,13 @@ internal data class PileBook(
         number: Int,
         isAgain: Boolean = false,
     ): ShownRead? {
-        val name = paper.findName(findOwner(number)) ?: return null
+        val student = paper.findStudent(findOwner(number)) ?: return null
         val here = sheets[number]
         val of = paper.pages(number).size
         val isAllHere = here != null && here.pages.size == of && here.of > 0
         return ShownRead(
             number,
-            name,
+            student,
             isAgain,
             pagesRead = pagesIn(number).size + empty[number].orEmpty().size,
             pagesOf = of,
@@ -283,7 +279,7 @@ internal data class PileBook(
         val pagesIn = pagesIn(number)
         val owner = findOwner(number)
         if (paper.findPrinted(number) == null ||
-            (pagesIn.isNotEmpty() && paper.findName(owner) == null)
+            (pagesIn.isNotEmpty() && paper.findStudent(owner) == null)
         ) {
             return Step(this, isStranger = true)
         }
@@ -307,8 +303,8 @@ internal data class PileBook(
             val number = sheet.number.toInt()
             val seen = pagesIn(number) + empty[number].orEmpty().map { it.page }
             val pages = paper.pages(number).map { it.page } - seen.toSet()
-            val name = paper.findName(findOwner(number))
-            if (name == null || seen.isEmpty() || pages.isEmpty()) null else MissingPages(name, number, pages)
+            val student = paper.findStudent(findOwner(number))
+            if (student == null || seen.isEmpty() || pages.isEmpty()) null else MissingPages(student, number, pages)
         }
 
     /** How many students' tests are all here. */

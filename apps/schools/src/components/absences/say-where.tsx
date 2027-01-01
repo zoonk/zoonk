@@ -10,14 +10,20 @@ import { useState } from "react";
 
 const MAX_WORDS = 1000;
 
-/** What somebody found out, in their own words. It's the last word about a child, so it says where or why. */
+/** What somebody found out, in their own words. */
 export function OwnWords({
+  action,
   busy,
+  children,
   onClose,
   onSay,
   title,
 }: {
+  /** "Done" when it's left out. */
+  action?: string;
   busy: boolean;
+  /** What they have to read first, over the field. */
+  children?: React.ReactNode;
   onClose: () => void;
   onSay: (words: string) => void;
   title: string;
@@ -27,16 +33,17 @@ export function OwnWords({
 
   return (
     <FormSheet
-      action={t({
-        description: "[button] Ends what a person was doing and closes it.",
-        message: "Done",
-      })}
+      action={
+        action ??
+        t({ description: "[button] Ends what a person was doing and closes it.", message: "Done" })
+      }
       busy={busy}
       canSave={words.trim() !== ""}
       onClose={onClose}
       onSubmit={() => onSay(words.trim())}
       title={title}
     >
+      {children}
       <Input
         aria-label={title}
         autoComplete="off"
@@ -46,6 +53,29 @@ export function OwnWords({
       />
     </FormSheet>
   );
+}
+
+/** The question an alarm ends with, and the button that says so. */
+export function useFoundWords(firstName: string) {
+  const t = useExtracted();
+
+  return {
+    action: t({
+      description: "[button] A missing child was found. It asks where next.",
+      message: "{name}’s been found",
+      values: { name: firstName },
+    }),
+    alarm: t({
+      description: "A child isn't at school and nobody knows where they are. Somebody must call.",
+      message: "Nobody knows where {name} is",
+      values: { name: firstName },
+    }),
+    title: t({
+      description: "A child was missing and has been found. Asks where.",
+      message: "Where is {name}?",
+      values: { name: firstName },
+    }),
+  };
 }
 
 /** Where a missing child was found. An alarm ends with a place and never with a yes. */
@@ -63,11 +93,7 @@ export function WhereFound({
   const t = useExtracted();
   const [isWriting, setIsWriting] = useState(false);
 
-  const title = t({
-    description: "A child was missing and has been found. Asks where.",
-    message: "Where is {name}?",
-    values: { name: firstName },
-  });
+  const { title } = useFoundWords(firstName);
 
   if (isWriting) {
     return <OwnWords busy={busy} onClose={onClose} onSay={onSay} title={title} />;

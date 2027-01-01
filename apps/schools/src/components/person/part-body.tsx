@@ -103,11 +103,13 @@ function DaysPart({ read }: PartProps) {
 async function DetailsPart({ read: { areas, isStudent, person } }: PartProps) {
   const contacts = isStudent ? await getContacts({ personId: person.id }) : null;
   const reach = contacts?.status === "ready" ? contacts.data : null;
+  const keepsEmail = isStudent && areas.contacts === "change" && reach !== null;
 
   return (
     <PersonFacts
-      canChangeEmail={isStudent && areas.contacts === "change" && reach?.takesEmail === true}
+      canChangeEmail={keepsEmail && reach.takesEmail}
       canChangeReach={isStudent && areas.contacts === "change" && person.keepsRecords}
+      canClearEmail={keepsEmail && !reach.takesEmail}
       emails={reach?.studentEmails}
       homeAddress={reach?.homeAddress}
       isStudent={isStudent}
@@ -236,7 +238,8 @@ async function WorkPart({ read: { person } }: PartProps) {
   }
 
   const schoolClass = classId ? await getClass({ classId }) : null;
-  const mayGive = schoolClass?.status === "ready" && schoolClass.data.may.giveWork;
+  const mayGive =
+    schoolClass?.status === "ready" && schoolClass.data.hasLessons && schoolClass.data.may.giveWork;
 
   return (
     <CoverShelf>

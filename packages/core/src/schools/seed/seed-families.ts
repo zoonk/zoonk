@@ -5,6 +5,7 @@ import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { startCase } from "../absences/hold-absence";
 import { type SchoolsDb } from "../access/in-schools";
 import { workInSchool } from "../access/work-in-school";
+import { toInstant } from "../day/school-time";
 import { cutIntoTimes } from "../meetings/meeting-times";
 import { toJson } from "../work/to-json";
 import {
@@ -34,6 +35,7 @@ const TRIP = {
 
 const SIGNED = { answer: { choice: "signed", file: null, voice: null, words: null } };
 const MEETING = { ends: "19:00", minutes: 10, starts: "18:00" };
+const FIRST_LESSON = "8:40";
 
 /** The attendance of that day, taken now if nobody did. */
 async function takeRolls({
@@ -131,6 +133,8 @@ export async function seedFamilies({
     }
 
     const today = getIsoDay({ now, timeZone: school.timeZone });
+    const firstLesson = toInstant({ day: today, time: FIRST_LESSON, timeZone: school.timeZone });
+    const missedAt = firstLesson < now ? firstLesson : ago(1);
     const absenceId = seededId(key, "absence", ...away);
 
     await db
@@ -139,7 +143,7 @@ export async function seedFamilies({
         day: parseIsoDay(today),
         id: absenceId,
         personId: personId(away),
-        ...startCase([{ at: ago(1), personId: personId(teacher), step: "away" }]),
+        ...startCase([{ at: missedAt, personId: personId(teacher), step: "away" }]),
       })
       .onConflictDoNothing();
 
@@ -192,7 +196,7 @@ export async function seedFamilies({
         aboutId: personId(away),
         absenceId,
         asks: toJson({ kind: "absence", news: null }),
-        createdAt: ago(1),
+        createdAt: missedAt,
         id: messageId("absence"),
         isUrgent: true,
         language: "en",
@@ -251,7 +255,7 @@ export async function seedFamilies({
       day: parseIsoDay(today),
       db,
       key,
-      takenAt: ago(1),
+      takenAt: missedAt,
       teacher,
     });
   });

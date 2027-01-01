@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { followCurriculum, makeCurriculum } from "../_test-utils/followed-items";
 import { toMathTeacher } from "../_test-utils/math-teacher";
 import { signInToSchool } from "../_test-utils/sign-in";
-import { makeTestSchool, ready } from "../_test-utils/test-school";
+import { ANA, makeTestSchool, ready } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { changeSharedLibrary } from "../access/shared-library";
 import { makeTestDraft } from "../tests/make-test";
@@ -49,14 +49,15 @@ async function teachTopic({ daysAgo }: { daysAgo: number }) {
       .returning(),
   );
 
-  return { classSubjectId, skillId: school.skillId };
+  return { classSubjectId, personId: school.personId(ANA), skillId: school.skillId };
 }
 
 describe("what giving a class something opens on", () => {
   it("is practice on what was just taught, until the class has it", async () => {
     forbidAi();
-    const { classSubjectId, skillId } = await teachTopic({ daysAgo: 0 });
+    const { classSubjectId, personId, skillId } = await teachTopic({ daysAgo: 0 });
 
+    await expect(getGuesses({ classSubjectId, personIds: [personId] })).resolves.toStrictEqual([]);
     await expect(getGuesses({ classSubjectId })).resolves.toStrictEqual([
       { because: "taught", kind: "practice", personIds: [], skillId },
     ]);
