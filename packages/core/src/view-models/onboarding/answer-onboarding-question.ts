@@ -6,10 +6,12 @@ import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { trackOnboardingProgress } from "../../analytics/track-onboarding-progress";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import {
+  getAllowanceCacheTag,
   getGoalsCacheTag,
   getLearnerModelCacheTag,
   getLearningProfileCacheTag,
 } from "../../cache/tags";
+import { type RefusedUsage } from "../../entitlements/contract";
 import {
   type MoveLanguageGoalResult,
   moveLanguageGoalToExam,
@@ -32,9 +34,11 @@ import { type OnboardingAnswerInput } from "./onboarding-contract";
 
 /**
  * A saved answer says which goal onboarding goes on with: `movedTo` is the exam goal a language
- * goal moved to ("Pass a certificate" naming one it knows), null when the goal stays.
+ * goal moved to ("Pass a certificate" naming one it knows), null when the goal stays. A refused use
+ * is an answer that needs research past the learner's allowance, which isn't saved.
  */
 export type OnboardingAnswerResult =
+  | RefusedUsage
   | { movedTo: GoalView | null; status: "saved" }
   | { status: "invalid" }
   | { status: "memoryOff" }
@@ -116,6 +120,7 @@ async function settleGoalAnswer({
   input: GoalAnswerInput;
 }): Promise<void> {
   revalidateCacheTags([
+    getAllowanceCacheTag(goal.userId),
     getGoalsCacheTag(goal.userId),
     getLearningProfileCacheTag(goal.userId),
     getLearnerModelCacheTag(goal.userId),
@@ -190,18 +195,13 @@ async function saveOwnedAnswer({
     return { status: "invalid" };
   }
 
-  const saved = await saveAnswerInputs({ goal, input });
+  const { goalIds, ...saved } = await saveAnswerInputs({ goal, input });
 
   if (saved.status !== "saved") {
-    return { status: saved.status };
+    return saved;
   }
 
-  trackAnswer({
-    changed: saved.goalIds.includes(goalId),
-    goal,
-    input,
-    previousGoal: saved.previousGoal,
-  });
+  trackAnswer({ changed: goalIds.includes(goalId), goal, input, previousGoal: saved.previousGoal });
 
   await settleGoalAnswer({ goal, input });
 

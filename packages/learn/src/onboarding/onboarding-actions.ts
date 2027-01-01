@@ -21,6 +21,7 @@ import {
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type OnboardingDraftEdit } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
 import { type BuddyKind } from "@zoonk/utils/buddy";
+import { type HelpLimit } from "../_components/help-limit-notice";
 import { type FocusTestActions } from "../focus-test/focus-test-actions";
 import { type LanguagePlanTestActions } from "../language/level-test/use-language-plan-test";
 import { type PlacementTestActions } from "../placement-test/placement-test-actions";
@@ -109,7 +110,8 @@ export type AnswerOutcome =
       onboardingMissions: OnboardingMissionsView | null;
       status: "saved";
     }
-  | { status: "failed" | "refused" };
+  | { status: "failed" }
+  | { limit: HelpLimit | null; status: "refused" };
 
 export type AttachedSource = { id: string; readStatus: SourceReadStatus; title: string };
 
