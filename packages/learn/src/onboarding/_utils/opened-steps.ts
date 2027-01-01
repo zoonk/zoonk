@@ -38,8 +38,9 @@ function opensOnPlan({ steps }: Pick<OnboardingView, "steps">): boolean {
 }
 
 /**
- * The page is read again after See plan, and when the router returns to screens it kept. What's shown
- * stays, unless the questions ended or came back in a way these screens haven't heard of.
+ * The page is read again after See plan, and when the router returns to screens it kept. It opens
+ * anew only when its questions ended or came back: never for the plan already shown, and never over
+ * answers still on their way, whose replies bring the next steps.
  */
 export function readStepsAgain({
   lastRead,
@@ -51,10 +52,7 @@ export function readStepsAgain({
   view: OnboardingView;
 }): FlowState {
   const onPlan = opensOnPlan(view);
+  const isKnown = onPlan === opensOnPlan(lastRead) || (onPlan && opensOnPlan(state.view));
 
-  if (onPlan === opensOnPlan(lastRead) || onPlan === opensOnPlan(state.view)) {
-    return state;
-  }
-
-  return { ...openSteps(view), queue: { ...EMPTY_QUEUE, nextId: state.queue.nextId } };
+  return isKnown || state.queue.answers.length > 0 ? state : openSteps(view);
 }

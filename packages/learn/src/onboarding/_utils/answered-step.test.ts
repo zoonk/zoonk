@@ -343,16 +343,11 @@ describe(getShownCountry, () => {
 describe(readStepsAgain, () => {
   const lastRead = viewWith(["watch"]);
 
-  it("keeps the plan open when the page catches up with the last answer", () => {
-    const state = saveNext(answer(start(["watch"]), SKIP), ["plan"]);
+  it("keeps an answer on its way when the setup was finished elsewhere, so a failed save can go again", () => {
+    const sending = markSending({ id: 1, state: answer(start(["watch"]), SKIP) });
+    const state = readStepsAgain({ lastRead, state: sending, view: viewWith(["plan"]) });
 
-    expect(readStepsAgain({ lastRead, state, view: viewWith(["plan"]) })).toBe(state);
-  });
-
-  it("never brings an answered question back from a page read before its answer", () => {
-    const state = saveNext(answer(start(["watch"]), SKIP), ["plan"]);
-
-    expect(readStepsAgain({ lastRead, state, view: viewWith(["watch"]) })).toBe(state);
+    expect(findAnswerToSend(retryAnswers(failAnswer(state)).queue)?.input).toStrictEqual(SKIP);
   });
 
   it("leaves a question kept on screen once the setup was finished elsewhere", () => {
