@@ -156,7 +156,7 @@ internal fun StopChain(
     onOpen: ((ShownStop) -> Unit)? = null,
 ) {
     FlowRow(
-        Modifier.padding(start = OUT, top = OUT, end = OUT, bottom = OUT),
+        Modifier.padding(top = OUT, end = OUT, bottom = OUT),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {

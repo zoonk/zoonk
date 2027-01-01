@@ -22,6 +22,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -163,7 +164,7 @@ internal fun GivenPath(
         ) {
             WholeWordsText(
                 path.goal.name,
-                MaterialTheme.typography.titleMedium,
+                MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                 Modifier.padding(end = 12.dp).semantics { heading() },
             )
             if (path.mayChange) {

@@ -248,7 +248,7 @@ internal fun StudentScreen(
                         if (learning != null || seesWork) {
                             Door(
                                 stringResource(R.string.school_student_work),
-                                PictureKind.Lesson,
+                                PictureKind.TheirWork,
                             ) { navigator.open(StudentDetail(page, DetailOf.Work)) }
                         }
                         if (may.seeAttendance) {

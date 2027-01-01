@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -122,8 +123,12 @@ fun FacesPicture(
 ) {
     val last = people.size.coerceIn(1, ON_CARD.size) - 1
     val edge = side * (if (onCover) ON_COVER else ON_CARD)[last]
-    // A wide cover's picture has a part of it.
-    FaceStack(people, minOf(edge, 200.dp / (1f + last * (1f - OVERLAP))))
+    if (!onCover) return FaceStack(people, edge)
+    BoxWithConstraints(contentAlignment = Alignment.Center) {
+        // A wide cover's picture has a part of it, with room on both sides.
+        val room = minOf(200.dp, maxWidth - 32.dp)
+        FaceStack(people, minOf(edge, room / (1f + last * (1f - OVERLAP))))
+    }
 }
 
 /** The first [most] of these people, overlapped, and when it [countsRest] how many more there are. */

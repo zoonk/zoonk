@@ -228,14 +228,12 @@ private fun ClassHome(
     }
     val query = subject?.let { "?subject=${it.id}" }.orEmpty()
     val path = "classes/${seen.id}"
-    val learned = rememberLearned(seen, app)
-    val paths = rememberPaths(seen, app)
     // The ones its students' page opens on.
     val stuck =
         if (may.giveWork) {
-            paths?.needs.orEmpty().flatMap { it.personIds }
+            rememberPaths(seen, app)?.needs.orEmpty().flatMap { it.personIds }
         } else {
-            learned.values.flatMap { it.needs.keys }
+            rememberLearned(seen, app).values.flatMap { it.needs.keys }
         }.distinct().size
     val checks =
         if (teaches && may.seeWork) {
