@@ -14,7 +14,6 @@ import { checkPlan } from "../giving/give";
 import { oweMessage } from "../messages/owe-message";
 import { byName } from "../people/_utils/by-name";
 import { readToday } from "../people/_utils/read-today";
-import { GIVE_LOT } from "../work/give-lot";
 import { giveMissing } from "../work/give-missing";
 import { checkThings } from "./_utils/check-things";
 import { readRows } from "./_utils/month-rows";
@@ -106,7 +105,6 @@ async function prepareWhoIsComing(
 ): Promise<void> {
   const people = await systemDb(tx, organizationId).query.teamsPeople.findMany({
     columns: { id: true },
-    limit: GIVE_LOT,
     orderBy: (row) => [asc(row.firstDay), asc(row.id)],
     where: {
       approvedAt: { isNotNull: true },
@@ -116,7 +114,7 @@ async function prepareWhoIsComing(
     },
   });
 
-  await giveMissing(tx, { now, organizationId, personIds: people.map(({ id }) => id) });
+  await bringUpToDate(tx, { now, organizationId, personIds: people.map(({ id }) => id) });
 }
 
 async function readNames(db: SystemDb, to: PathTo): Promise<string[]> {
