@@ -13,6 +13,8 @@ const PICTURES_AT_ONCE = 6;
 
 const PICTURE = /!\[(?<alt>[^\]]*)\]\((?<url>https?:\/\/[^\s)]+)(?:\s+"[^"]*")?\)/gu;
 
+export const withoutPictures = (text: string) => text.replaceAll(PICTURE, "");
+
 const isSecure = (target: URL) => target.protocol === "https:";
 
 /**

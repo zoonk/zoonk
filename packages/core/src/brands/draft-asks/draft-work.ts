@@ -13,6 +13,7 @@ import { findPageLesson } from "../lesson-drafts/_utils/find-page-lesson";
 import { type LessonDraft } from "../lesson-drafts/draft-contract";
 import { toAskWork } from "./_utils/ask-cost";
 import { type Failure, fail, getAsk, readNames, toAnalytics } from "./_utils/ask-place";
+import { type CourseWord, findCourseWords, saveCourseWords } from "./_utils/course-words";
 import { findAsk } from "./_utils/draft-ask-row";
 import { listLines, toTranslated } from "./_utils/draft-lines";
 import { findProductWords } from "./_utils/find-product-words";
@@ -102,13 +103,16 @@ export async function readAskedRecording({
   return { status: "read" };
 }
 
+/** `said` has each of the course's `words` in its language. */
+type InLanguage = { draft: LessonDraft; said: string[]; words: CourseWord[] };
+
 export async function draftAskedLanguage({
   askId,
   holdId,
 }: {
   askId: string;
   holdId: string | null;
-}): Promise<Failure | { draft: LessonDraft; status: "drafted" }> {
+}): Promise<Failure | ({ status: "drafted" } & InLanguage)> {
   const { ask, input } = await getAsk(askId, "language");
   const { organizationId } = ask;
   const lesson = await findPageLesson({ lessonId: input.lessonId, organizationId });
@@ -120,27 +124,42 @@ export async function draftAskedLanguage({
   const { draft } = lesson;
   const { language } = input;
 
-  const [{ company }, productWords] = await Promise.all([
+  const [{ company }, productWords, words] = await Promise.all([
     readNames({ organizationId, productId: draft.productId }),
     findProductWords({ language, organizationId }),
+    findCourseWords(input.courseId),
   ]);
+
+  const lines = listLines(draft);
 
   const { data } = await translateCompanyLesson({
     analytics: toAnalytics(ask, holdId),
     company,
     language,
-    lines: listLines(draft),
+    lines: [...lines, ...words],
     productWords,
   });
 
-  return { draft: toTranslated(draft, { language, texts: data.lines }), status: "drafted" };
+  const translated = toTranslated(draft, { language, texts: data.lines.slice(0, lines.length) });
+
+  return {
+    // In a course a lesson leads to the next one, in every language.
+    draft: ask.lessonId ? { ...translated, action: { label: "", url: "" } } : translated,
+    said: data.lines.slice(lines.length),
+    status: "drafted",
+    words,
+  };
 }
 
-export async function saveDraftedLanguage(input: {
+export async function saveDraftedLanguage({
+  askId,
+  drafted: { draft, said, words },
+}: {
   askId: string;
-  draft: LessonDraft;
+  drafted: InLanguage;
 }): Promise<void> {
-  await saveAskedDraft(input);
+  await saveCourseWords({ said, words });
+  await saveAskedDraft({ askId, draft });
 }
 
 /** Nobody is charged for it, and a company's one free draft is there to ask for again. */

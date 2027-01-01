@@ -1,0 +1,82 @@
+import "server-only";
+import { type LessonLine } from "@zoonk/ai/tasks/brands/translate-company-lesson";
+import { db, matching, tables } from "@zoonk/db";
+import { normalizeString } from "@zoonk/utils/string";
+import { toCourseLine } from "../../lessons/_utils/course-line";
+
+export type CourseWord = LessonLine & { id: string; of: "chapter" | "course" };
+
+/**
+ * What a course in another language still says in its original's words: its title, its line and its
+ * chapters' names. They're written beside a lesson's own lines, in one call.
+ */
+export async function findCourseWords(courseId: string | undefined): Promise<CourseWord[]> {
+  const place = courseId
+    ? await db.query.academyCourses.findFirst({
+        where: { courseId, originalId: { isNotNull: true } },
+        with: {
+          course: { with: { courseChapters: { with: { chapter: true } } } },
+          original: { with: { course: { with: { courseChapters: { with: { chapter: true } } } } } },
+        },
+      })
+    : undefined;
+
+  if (!place?.original) {
+    return [];
+  }
+
+  const { course, original } = place;
+  const { id, title } = course;
+  const line = toCourseLine(course);
+
+  const names = new Map(
+    original.course.courseChapters.map(({ chapter }) => [chapter.id, chapter.title]),
+  );
+
+  return [
+    ...(title === original.course.title
+      ? [{ id, kind: "title" as const, of: "course" as const, text: title }]
+      : []),
+    ...(line !== null && line === toCourseLine(original.course)
+      ? [{ id, kind: "line" as const, of: "course" as const, text: line }]
+      : []),
+    ...course.courseChapters.flatMap(({ chapter }) =>
+      chapter.originalId && names.get(chapter.originalId) === chapter.title
+        ? [{ id: chapter.id, kind: "title" as const, of: "chapter" as const, text: chapter.title }]
+        : [],
+    ),
+  ];
+}
+
+/** Puts each where it goes, in the order they were listed. One its team changed meanwhile stays. */
+export async function saveCourseWords({
+  said,
+  words,
+}: {
+  said: readonly string[];
+  words: readonly CourseWord[];
+}): Promise<void> {
+  await Promise.all(
+    words.map(({ id, kind, of, text }, index) => {
+      const written = said[index] ?? text;
+      const title = { normalizedTitle: normalizeString(written), title: written };
+
+      if (of === "chapter") {
+        return db
+          .update(tables.chapters)
+          .set(title)
+          .where(matching.chapters({ id, title: text }));
+      }
+
+      return kind === "title"
+        ? db
+            .update(tables.courses)
+            .set(title)
+            .where(matching.courses({ id, title: text }))
+        : db
+            .update(tables.courses)
+            .set({ description: written })
+            .where(matching.courses({ description: text, id }));
+    }),
+  );
+}

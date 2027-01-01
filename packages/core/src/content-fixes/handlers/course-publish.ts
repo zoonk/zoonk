@@ -3,6 +3,7 @@ import { lockCourseHome } from "@zoonk/db/course-home";
 import { z } from "zod";
 import { findLastPlace } from "../../brands/academy/last-place";
 import { findCourseGap } from "../../brands/courses/_utils/course-gap";
+import { nameAddresses } from "../../brands/courses/_utils/name-addresses";
 import { type Resolution, refuse } from "../_utils/resolved-change";
 import { NOT_ON_PAGE } from "./academy-course";
 import { defineFixHandler, idSchema } from "./fix-handler";
@@ -63,6 +64,10 @@ function publishHandler<Operation extends Op>(op: Operation, rules?: string) {
     apply: async (tx, { id, organizationId, position }) => {
       await lockCourseHome({ homeId: organizationId, transaction: tx });
       const next = position ?? (await findLastPlace(tx, organizationId)) + 1;
+
+      if (op === "publish") {
+        await nameAddresses(tx, { courseId: id, organizationId });
+      }
 
       foundRow(
         await tx

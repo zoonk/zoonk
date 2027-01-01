@@ -28,7 +28,13 @@ export type AskForLessonsAnswer =
     }
   | { status: "invalid" };
 
-/** Lessons of the course nobody wrote, nobody is writing, and that have pages to be written from. */
+/** `originalId` is the lesson it says again, in a course in another language. */
+type Unwritten = { id: string; language: string; originalId: string | null };
+
+/**
+ * Lessons of the course nobody wrote and nobody is writing, with something to be written from: pages
+ * the company gave, or the same lesson in the page's main language.
+ */
 async function listUnwritten(
   client: TransactionClient,
   {
@@ -36,11 +42,12 @@ async function listUnwritten(
     lessonIds,
     organizationId,
   }: { courseId: string; lessonIds: readonly string[]; organizationId: string },
-): Promise<string[]> {
+): Promise<Unwritten[]> {
   const [lessons, drafts, asks] = await Promise.all([
     client.query.lessons.findMany({
-      columns: { id: true },
+      columns: { id: true, language: true, originalId: true },
       where: {
+        OR: [{ sources: true }, { original: { contentStatus: "completed" } }],
         chapters: {
           chapter: {
             courses: {
@@ -55,7 +62,6 @@ async function listUnwritten(
         },
         contentStatus: "pending",
         id: { in: [...lessonIds] },
-        sources: true,
       },
     }),
     client.query.brandLessonDrafts.findMany({
@@ -69,8 +75,22 @@ async function listUnwritten(
   ]);
 
   const taken = new Set([...drafts, ...asks].map(({ lessonId }) => lessonId));
-  const open = new Set(lessons.map(({ id }) => id).filter((id) => !taken.has(id)));
-  return [...new Set(lessonIds)].filter((id) => open.has(id));
+  const open = new Map(lessons.map((lesson) => [lesson.id, lesson]));
+
+  return [...new Set(lessonIds)].flatMap((id) => {
+    const lesson = open.get(id);
+    return lesson && !taken.has(id) ? [lesson] : [];
+  });
+}
+
+/** The first lesson of a press in another language takes the course's own words along. */
+function toInput(
+  { id: lessonId, language, originalId }: Unwritten,
+  courseId: string | undefined,
+): DraftAskInput {
+  return originalId
+    ? { ...(courseId && { courseId }), kind: "language", language, lessonId: originalId }
+    : { kind: "lesson", lessonId };
 }
 
 type LessonAdmission = Admission | { status: "taken" };
@@ -78,21 +98,26 @@ type LessonAdmission = Admission | { status: "taken" };
 /** On its own, so a course of forty never holds the team's lock for long. */
 function askForLesson({
   courseId,
+  isFirst,
   lessonId,
   organizationId,
   userId,
-}: { courseId: string; lessonId: string } & BrandActor): Promise<LessonAdmission> {
+}: {
+  courseId: string;
+  isFirst: boolean;
+  lessonId: string;
+} & BrandActor): Promise<LessonAdmission> {
   return withTeamLocked(organizationId, async (tx) => {
-    const isOpen = await listUnwritten(tx, { courseId, lessonIds: [lessonId], organizationId });
+    const [lesson] = await listUnwritten(tx, { courseId, lessonIds: [lessonId], organizationId });
 
     // Someone else pressed first.
-    if (isOpen.length === 0) {
+    if (!lesson) {
       return { status: "taken" };
     }
 
     const id = crypto.randomUUID();
-    const input: DraftAskInput = { kind: "lesson", lessonId };
-    const admission = await admitAsk(tx, { askId: id, kind: "lesson", organizationId });
+    const input = toInput(lesson, isFirst ? courseId : undefined);
+    const admission = await admitAsk(tx, { askId: id, kind: input.kind, organizationId });
 
     if (admission.status !== "admitted") {
       return admission;
@@ -100,7 +125,7 @@ function askForLesson({
 
     await tx
       .insert(tables.brandDraftAsks)
-      .values({ askedById: userId, id, input, kind: "lesson", lessonId, organizationId });
+      .values({ askedById: userId, id, input, kind: input.kind, lessonId, organizationId });
 
     await oweFollowUps({
       db: tx,
@@ -115,13 +140,13 @@ function askForLesson({
 /** Stops at the first lesson with no room, since the next has none either. */
 async function askInOrder(
   actor: BrandActor,
-  { courseId, lessonIds }: { courseId: string; lessonIds: readonly string[] },
+  { courseId, lessons }: { courseId: string; lessons: readonly Unwritten[] },
 ): Promise<Pick<Extract<AskForLessonsAnswer, { asked: number }>, "asked" | "stopped">> {
   let asked = 0;
 
-  for (const lessonId of lessonIds) {
+  for (const { id: lessonId } of lessons) {
     // oxlint-disable-next-line no-await-in-loop -- Each takes what the bill still has room for.
-    const { status } = await askForLesson({ ...actor, courseId, lessonId });
+    const { status } = await askForLesson({ ...actor, courseId, isFirst: asked === 0, lessonId });
 
     if (status !== "admitted" && status !== "taken") {
       return { asked, stopped: status };
@@ -157,8 +182,8 @@ export async function askForLessons({
     return { status: "invalid" };
   }
 
-  const lessonIds = await listUnwritten(db, { ...data, organizationId });
-  const answer = await askInOrder(actor, { courseId: data.courseId, lessonIds });
+  const lessons = await listUnwritten(db, { ...data, organizationId });
+  const answer = await askInOrder(actor, { courseId: data.courseId, lessons });
 
   revalidateCacheTags([brandTeamTag(organizationId)]);
   return { ...answer, status: "asked" };

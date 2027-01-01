@@ -37,7 +37,7 @@ export async function listOpenAsks(organizationId: string): Promise<AskRow[]> {
   const rows = await db.query.brandDraftAsks.findMany({
     orderBy: (row) => [desc(row.createdAt), asc(row.id)],
     // A lesson of a course says so where the course is.
-    where: { kind: { ne: "lesson" }, organizationId, state: { in: ["reading", "cutting"] } },
+    where: { lessonId: { isNull: true }, organizationId, state: { in: ["reading", "cutting"] } },
   });
 
   return rows.map((row) => toAskRow(row));

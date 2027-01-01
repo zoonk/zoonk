@@ -30,8 +30,8 @@ import { type LessonState } from "./lesson-state";
 export type OutlineLesson = {
   /** What people read about it before they start. */
   description: string;
-  /** It was suggested from pages the company gave, so our AI can write it. */
-  hasPages: boolean;
+  /** Our AI has something to write it from: pages the company gave, or the lesson it says again. */
+  hasMaterial: boolean;
   /** A change someone proposed to it waits for an admin. */
   hasWaiting: boolean;
   id: string;
@@ -205,7 +205,7 @@ const toLesson = (
   courseId: string,
 ) => ({
   description,
-  hasPages: sources.length > 0,
+  hasMaterial: sources.length > 0 || originalId !== null,
   id,
   isElsewhere: chapters.length > 1,
   isNamed: true,

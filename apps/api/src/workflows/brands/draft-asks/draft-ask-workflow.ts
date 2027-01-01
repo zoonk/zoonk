@@ -92,7 +92,7 @@ async function draftLanguage(ask: Ask): Promise<Problem | null> {
     return drafted;
   }
 
-  await saveDraftedLanguageStep({ askId: ask.askId, draft: drafted.draft });
+  await saveDraftedLanguageStep({ askId: ask.askId, drafted });
   return null;
 }
 

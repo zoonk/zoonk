@@ -58,7 +58,13 @@ export const draftAskInputSchema = z.discriminatedUnion("kind", [
     section: address.nullable(),
   }),
   z.strictObject({ kind: z.literal("lesson"), lessonId: uuidSchema() }),
-  z.strictObject({ kind: z.literal("language"), language, lessonId: uuidSchema() }),
+  z.strictObject({
+    /** The course this lesson is for, when that course's own words go with it. */
+    courseId: uuidSchema().optional(),
+    kind: z.literal("language"),
+    language,
+    lessonId: uuidSchema(),
+  }),
 ]);
 
 export type DraftAskInput = z.infer<typeof draftAskInputSchema>;

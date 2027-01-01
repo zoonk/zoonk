@@ -19,12 +19,11 @@ import { type FixContext } from "../../content-fixes/handlers/fix-handler";
 import { newRowIds } from "../../content-fixes/handlers/new-row-ids";
 import { getAvailableCourseSlug } from "../../library/_utils/available-course-slug";
 import { COMPANY_WRITER } from "../../library/courses/whole-course";
-import { toAddressKey } from "../documents/_utils/site-addresses";
 import { loadDocumentPages } from "../documents/load-document-pages";
 import { mapPages } from "../material/map-pages";
-import { type SourcePage, listSections } from "../material/order-pages";
 import { type Outline, toOutline } from "../material/to-outline";
 import { type Failure, fail, getAsk, readNames, toAnalytics } from "./_utils/ask-place";
+import { pickCoursePages } from "./_utils/course-pages";
 import { findAsk } from "./_utils/draft-ask-row";
 import { draftReportSchema } from "./contract";
 
@@ -33,29 +32,6 @@ const MOST_PAGES = 80;
 const MOST_INDEX = 6000;
 /** Four times the longest course's map, and what a suggestion's price covers. */
 const MOST_MAP = 160_000;
-
-type CoursePages = { index: string; pages: SourcePage[] };
-
-type Document = Awaited<ReturnType<typeof loadDocumentPages>>[number];
-
-/** The pages of the course someone picked on a site, and what its own page says of it. */
-function pickPages({ base, pages }: Document, picked: string | null): CoursePages {
-  const sections = base ? listSections({ base, pages }) : [];
-
-  const section =
-    sections.find(({ address }) => picked && toAddressKey(address) === toAddressKey(picked)) ??
-    (sections.length === 1 ? sections[0] : undefined);
-
-  if (!section) {
-    return { index: "", pages };
-  }
-
-  const ids = new Set(section.pageIds);
-
-  const index = pages.find(({ url }) => url && toAddressKey(url) === toAddressKey(section.address));
-
-  return { index: index?.text ?? "", pages: pages.filter(({ id }) => ids.has(id)) };
-}
 
 function assertHasLessons({ chapters }: SuggestedCourse): void {
   if (chapters.every(({ lessons }) => lessons.length === 0)) {
@@ -79,7 +55,7 @@ export async function suggestAskedCourse({
     readNames({ organizationId, productId: input.productId }),
   ]);
 
-  const picked = documents.map((document) => pickPages(document, input.section));
+  const picked = documents.map((document) => pickCoursePages(document, input.section));
   const pages = picked.flatMap((one) => one.pages);
 
   if (pages.length === 0) {
@@ -98,8 +74,7 @@ export async function suggestAskedCourse({
       assertUsable: assertHasLessons,
       company,
       index: picked
-        .map(({ index }) => index)
-        .filter(Boolean)
+        .flatMap(({ index }) => index?.text ?? [])
         .join("\n\n")
         .slice(0, MOST_INDEX),
       language: input.language,

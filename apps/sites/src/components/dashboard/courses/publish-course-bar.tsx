@@ -90,8 +90,8 @@ function PublishBar({
 }
 
 /** One our AI can write now. What its pages can't carry waits for the team instead. */
-const isForAI = ({ hasPages, isNamed, state }: OutlineLesson): boolean =>
-  isNamed && hasPages && state.status === "unwritten" && state.problem?.code !== "noLesson";
+const isForAI = ({ hasMaterial, isNamed, state }: OutlineLesson): boolean =>
+  isNamed && hasMaterial && state.status === "unwritten" && state.problem?.code !== "noLesson";
 
 /**
  * What's next for a course that isn't on the page yet: its first lesson, the ones our AI can write,
@@ -123,7 +123,11 @@ export function MakeCourseBar({
   }
 
   return lessonIds.length > 0 ? (
-    <WriteLessonsBar courseId={courseId} lessonIds={lessonIds} />
+    <WriteLessonsBar
+      courseId={courseId}
+      isTranslation={onPage.isTranslation}
+      lessonIds={lessonIds}
+    />
   ) : (
     <PublishBar {...bar} />
   );

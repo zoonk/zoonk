@@ -15,15 +15,20 @@ import { useDraftingProblem } from "../lessons/drafted/drafting-problem";
 /** Has our AI write the lessons that wait for it, under the price of all of them. */
 export function WriteLessonsBar({
   courseId,
+  isTranslation,
   lessonIds,
 }: {
   courseId: string;
+  /** They're written already in the page's main language. */
+  isTranslation: boolean;
   lessonIds: readonly string[];
 }) {
   const t = useExtracted();
   const estimate = useEstimatedPrice(useAppLocale());
   const toProblem = useDraftingProblem();
   const [starting, start] = useTransition();
+  const cents = isTranslation ? BRAND_PRICES.draftInLanguageAi : BRAND_PRICES.draftFromMaterialAi;
+  const values = { count: lessonIds.length, price: estimate(lessonIds.length * cents) };
 
   function write() {
     start(async () => {
@@ -41,15 +46,20 @@ export function WriteLessonsBar({
     <BottomBar>
       <BottomBarActions>
         <EnterButton busy={starting} onClick={write}>
-          {t({
-            description:
-              "On a course whose lessons were suggested: has our AI write them. {count} is how many wait, and {price} is an estimate for all of them, such as “About $2.00”.",
-            message: "{count, plural, one {Write # lesson} other {Write # lessons}} · {price}",
-            values: {
-              count: lessonIds.length,
-              price: estimate(lessonIds.length * BRAND_PRICES.draftFromMaterialAi),
-            },
-          })}
+          {isTranslation
+            ? t({
+                description:
+                  "On a course in another language: has our AI translate its lessons. {count} is how many wait, and {price} is an estimate for all of them, such as “About $0.20”.",
+                message:
+                  "{count, plural, one {Translate # lesson} other {Translate # lessons}} · {price}",
+                values,
+              })
+            : t({
+                description:
+                  "On a course whose lessons were suggested: has our AI write them. {count} is how many wait, and {price} is an estimate for all of them, such as “About $2.00”.",
+                message: "{count, plural, one {Write # lesson} other {Write # lessons}} · {price}",
+                values,
+              })}
         </EnterButton>
       </BottomBarActions>
     </BottomBar>

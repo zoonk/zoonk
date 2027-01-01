@@ -9,8 +9,9 @@ import { takeParts } from "../material/page-parts";
 import { readMaterial } from "../material/read-material";
 import { type LessonPlace } from "../material/to-written-draft";
 import { type Failure, fail, getAsk } from "./_utils/ask-place";
-import { findAsk } from "./_utils/draft-ask-row";
-import { openPagePictures } from "./_utils/open-page-pictures";
+import { pickCoursePages } from "./_utils/course-pages";
+import { type AskRow, findAsk } from "./_utils/draft-ask-row";
+import { openPagePictures, withoutPictures } from "./_utils/open-page-pictures";
 import { MATERIAL_LIMITS } from "./contract";
 
 /** Twice the longest page of a course we measured, and what a lesson's price covers. */
@@ -18,6 +19,7 @@ const MOST_CHARACTERS = 80_000;
 /** Beside a course's own pages. */
 const MOST_COURSE_PICTURES = 12;
 const MOST_BEFORE = 12;
+const MOST_ABOUT = 6000;
 
 type Page = { text: string; title: string; url: string | null };
 
@@ -209,6 +211,33 @@ async function findCourseOf({
   return course?.id ?? null;
 }
 
+/**
+ * Where a site introduces the course, for its first lesson: what people need before they start, such
+ * as an account, is often said only there. The pictures there are of no step.
+ */
+async function readAbout(suggested: AskRow | null, organizationId: string): Promise<Page[]> {
+  if (suggested?.input.kind !== "course") {
+    return [];
+  }
+
+  const { documentIds, section } = suggested.input;
+  const documents = await loadDocumentPages({ documentIds, organizationId });
+
+  return documents.flatMap((document) => {
+    const { index } = pickCoursePages(document, section);
+
+    return index
+      ? [
+          {
+            text: withoutPictures(index.text).slice(0, MOST_ABOUT),
+            title: index.title,
+            url: index.url,
+          },
+        ]
+      : [];
+  });
+}
+
 /** What a course's lesson is written from: its own pages, and the files the lessons before left. */
 export async function readLessonMaterial(askId: string): Promise<AskedMaterial | Failure> {
   const { ask, input } = await getAsk(askId, "lesson");
@@ -243,10 +272,12 @@ export async function readLessonMaterial(askId: string): Promise<AskedMaterial |
     where: { id: { in: given }, organizationId },
   });
 
+  const about = index === 0 ? await readAbout(suggested, organizationId) : [];
+
   const opened = await openPages({
     actor: { organizationId, userId },
     own: own.map(({ id }) => id),
-    pages: lesson.pages,
+    pages: [...lesson.pages, ...about],
   });
 
   const before = lessons.slice(0, index);
