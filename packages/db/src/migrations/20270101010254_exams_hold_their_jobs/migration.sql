@@ -80,6 +80,14 @@ SET "details_run_id" = CASE WHEN pages."has_jobs" THEN NULL ELSE page."details_r
 FROM pages
 WHERE pages."id" = page."id";
 
+-- The pages that stay are each other's translations, and a retired one is nobody's.
+UPDATE "courses" page SET "family_id" = CASE WHEN page."exam_id" IS NULL THEN NULL ELSE (
+  SELECT kept."family_id" FROM "courses" kept
+  WHERE kept."exam_id" = page."exam_id" AND kept."family_id" IS NOT NULL
+  ORDER BY kept."created_at", kept."id" LIMIT 1
+) END
+WHERE page."exam_blueprint_id" IS NOT NULL;
+
 CREATE UNIQUE INDEX "exams_identity_key_key" ON "exams" ("identity_key");
 CREATE INDEX "exams_merged_into_id_idx" ON "exams" ("merged_into_id");
 CREATE INDEX "exams_owner_id_idx" ON "exams" ("owner_id");
@@ -167,8 +175,15 @@ CREATE TRIGGER made_page_joined BEFORE INSERT ON "courses" FOR EACH ROW WHEN (NE
 CREATE FUNCTION move_reading_exam() RETURNS trigger
 LANGUAGE plpgsql AS $function$
 BEGIN
-  UPDATE "exams" SET "owner_id" = NEW."owner_id"
-  WHERE "id" = NEW."exam_id" AND "owner_id" = OLD."owner_id";
+  UPDATE "exams" moved SET "owner_id" = NEW."owner_id",
+    "identity_key" = CASE
+      WHEN EXISTS (
+        SELECT 1 FROM "exams" taken
+        WHERE taken."identity_key" = replace(moved."identity_key", OLD."owner_id"::text, NEW."owner_id"::text)
+      ) THEN moved."identity_key"
+      ELSE replace(moved."identity_key", OLD."owner_id"::text, NEW."owner_id"::text)
+    END
+  WHERE moved."id" = NEW."exam_id" AND moved."owner_id" = OLD."owner_id";
   RETURN NULL;
 END;
 $function$;
