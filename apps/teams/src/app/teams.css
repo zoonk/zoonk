@@ -593,9 +593,9 @@
       display: flex;
       gap: 12px;
       margin-inline: calc(50% - 50vw);
-      margin-top: 12px;
-      margin-bottom: -4px;
-      padding: 4px calc(50vw - 50%);
+      margin-top: 8px;
+      margin-bottom: -8px;
+      padding: 8px calc(50vw - 50%);
       overflow-x: auto;
       scrollbar-width: none;
     }
