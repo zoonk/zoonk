@@ -15,6 +15,7 @@ extension SessionStore: CacheSession {
     subscriptionChanged = { reread([.allowance, .userSubscription]) }
     // Certificates and the buddy say the name, and the learner's page and its code the username.
     profileChanged = { reread([.userSession]) }
+    photoChangedElsewhere = { reread([.myPage, .pageMission]) }
   }
 }
 
@@ -37,9 +38,6 @@ public final class SessionCache<Session: CacheSession> {
     self.now = now
     session.whenChanged { [weak self] domains in
       self?.invalidate(domains)
-    }
-    session.photoChangedElsewhere = { [weak self] in
-      self?.invalidate([.myPage, .pageMission])
     }
   }
 
