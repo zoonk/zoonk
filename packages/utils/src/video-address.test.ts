@@ -23,6 +23,7 @@ describe(readVideoAddress, () => {
 
   it.each([
     "https://www.youtube.com/@marlowick",
+    "https://www.youtube.com/redirect?q=https://evil.example&v=ZAZWk07AHKc",
     "https://youtube.com.evil.example/embed/ZAZWk07AHKc",
     "https://notwistia.com/medias/e4a27b971d",
     "http://youtu.be/ZAZWk07AHKc",

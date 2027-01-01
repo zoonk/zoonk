@@ -38,6 +38,17 @@ describe(readCaptions, () => {
     ]);
   });
 
+  it("looks at no more than half an hour of a file made to be costly", () => {
+    const endless = "00:00.000 --> 99999999:00:00.000\nOn and on.";
+    const many = Array.from(
+      { length: 2000 },
+      (_, index) => `00:${String(index % 60).padStart(2, "0")}.${index} --> 00:59.999\nAgain.`,
+    );
+
+    expect(readCaptions(`WEBVTT\n\n${endless}`)).toStrictEqual([]);
+    expect(readCaptions(many.join("\n\n")).length).toBeLessThanOrEqual(450);
+  });
+
   it("reads nothing from a page that isn't captions", () => {
     expect(readCaptions("<!doctype html><p>Not found</p>")).toStrictEqual([]);
   });

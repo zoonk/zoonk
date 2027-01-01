@@ -135,6 +135,23 @@ describe("step contract", () => {
     });
   });
 
+  it("opens a company's video on its player, whatever address of it is kept", () => {
+    const withVideo = (url: string) =>
+      parseStepContent("explanation", {
+        image: { alt: "The editor", prompt: "The editor" },
+        text: "Press New.",
+        video: { url },
+      });
+
+    expect(withVideo("https://www.youtube.com/watch?v=ZAZWk07AHKc&t=90")).toMatchObject({
+      video: {
+        url: "https://www.youtube-nocookie.com/embed/ZAZWk07AHKc?autoplay=1&rel=0&start=90",
+      },
+    });
+
+    expect(() => withVideo("https://www.youtube.com/redirect?q=https://evil.example")).toThrow();
+  });
+
   it("keeps a question whose options are pictures, every one of them, with no other picture", () => {
     const doorways = {
       basis: null,

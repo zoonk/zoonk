@@ -8,7 +8,8 @@ import { fetchDocument } from "../../../library/sources/fetch-document";
 import { type Said, readCaptions, toWholeSentences } from "./captions";
 
 const DEADLINE_MS = 20_000;
-const MAX_TEXT_BYTES = 2_000_000;
+/** A stream's list of an hour's files, and far more than half a minute of captions. */
+const MAX_TEXT_BYTES = 200_000;
 const MAX_PICTURE_BYTES = 4_194_304;
 /** Half an hour of captions, at Mux's 30 seconds a file. */
 const MOST_CAPTION_FILES = 60;

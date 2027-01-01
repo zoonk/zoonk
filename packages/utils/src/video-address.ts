@@ -38,7 +38,8 @@ const YOUTUBE_HOSTS: ReadonlySet<string> = new Set([
 function readYouTube({ hostname, pathname, searchParams }: URL): Found | null {
   const host = hostname.replace(/^(?:m|www)\./u, "");
   const named = /^\/(?:embed|live|shorts|v|vi|vi_webp)\/(?<id>[^/]+)/u.exec(pathname)?.groups?.id;
-  const id = host === "youtu.be" ? pathname.slice(1) : (named ?? searchParams.get("v"));
+  const watched = pathname === "/watch" ? searchParams.get("v") : null;
+  const id = host === "youtu.be" ? pathname.slice(1) : (named ?? watched);
 
   return (host === "youtu.be" || YOUTUBE_HOSTS.has(host)) && id && /^[\w-]{11}$/u.test(id)
     ? {

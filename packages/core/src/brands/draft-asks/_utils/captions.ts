@@ -10,33 +10,45 @@ const TAG = /<[^<>]{0,200}>/gu;
 const SENTENCE_END = /[.!?…。！？]["”’)]?$/u;
 /** A screen changes more than once in what takes longer to say. */
 const LONGEST = 4;
+/** Nobody reads a caption for longer, so one that says it stays is wrong, or wants to be costly. */
+const LONGEST_CAPTION = 60;
+/** Half an hour of them. */
+const MOST_PARTS = 450;
 
 const toSeconds = (hours = "0", minutes = "0", seconds = "0") =>
   Number(hours) * IN_HOUR + Number(minutes) * IN_MINUTE + Number(seconds);
 
-/** A cue that runs over two files of a stream is in both. */
-function readCues(text: string): Said[] {
-  const cues = new Map<string, Said>();
-  let open: Said | null = null;
+function readCue(block: string): Said[] {
+  const lines = block.split("\n");
+  const at = lines.findIndex((line) => TIMES.test(line));
+  const times = TIMES.exec(lines[at] ?? "")?.groups;
 
-  for (const line of text.split(/\r?\n/u)) {
-    const times = TIMES.exec(line)?.groups;
-
-    if (times) {
-      open = {
-        end: toSeconds(times.endHours, times.endMinutes, times.endSeconds),
-        start: toSeconds(times.startHours, times.startMinutes, times.startSeconds),
-        words: "",
-      };
-    } else if (!line.trim()) {
-      open = null;
-    } else if (open) {
-      open.words = `${open.words} ${line.replaceAll(TAG, "")}`.replaceAll(/\s+/gu, " ").trim();
-      cues.set(String(open.start), open);
-    }
+  if (!times) {
+    return [];
   }
 
-  return [...cues.values()].toSorted((one, other) => one.start - other.start);
+  const start = toSeconds(times.startHours, times.startMinutes, times.startSeconds);
+  const end = toSeconds(times.endHours, times.endMinutes, times.endSeconds);
+  const words = lines
+    .slice(at + 1)
+    .join(" ")
+    .replaceAll(TAG, "")
+    .replaceAll(/\s+/gu, " ")
+    .trim();
+
+  return words && end > start && end - start <= LONGEST_CAPTION ? [{ end, start, words }] : [];
+}
+
+/** A cue that runs over two files of a stream is in both. */
+function readCues(text: string): Said[] {
+  const cues = text
+    .replaceAll("\r\n", "\n")
+    .split(/\n[^\S\n]*\n/u)
+    .flatMap((block) => readCue(block));
+
+  return [...new Map(cues.map((cue) => [cue.start, cue])).values()].toSorted(
+    (one, other) => one.start - other.start,
+  );
 }
 
 /** In parts of a few seconds, each as far into it as its words are. */
@@ -59,7 +71,10 @@ function splitCue({ end, start, words }: Said): Said[] {
 
 /** What someone says in a video, from its captions (WebVTT), a few seconds at a time. */
 export const readCaptions = (text: string): Said[] =>
-  readCues(text).flatMap((cue) => splitCue(cue));
+  readCues(text)
+    .slice(0, MOST_PARTS)
+    .flatMap((cue) => splitCue(cue))
+    .slice(0, MOST_PARTS);
 
 /** Nobody wants to hear half a sentence, and captions a machine wrote can end none. */
 const MOST_ADDED = 2;

@@ -1,5 +1,5 @@
 import { isLocalAddress } from "@zoonk/utils/local-address";
-import { readVideoAddress } from "@zoonk/utils/video-address";
+import { readVideoAddress, toPlayerAddress } from "@zoonk/utils/video-address";
 import { z } from "zod";
 import { labelSchema, optionTextSchema } from "./content-schemas";
 
@@ -54,6 +54,12 @@ export type ProductAction = z.infer<typeof productActionSchema>;
 
 const MAX_VIDEO_URL = 2000;
 
+/** Whatever address of it someone gives, its player's own page is what a lesson opens. */
+function toPlayer(url: string): string {
+  const video = readVideoAddress(url);
+  return video ? toPlayerAddress(video) : url;
+}
+
 export const productVideoSchema = z
   .object({
     url: z
@@ -62,9 +68,10 @@ export const productVideoSchema = z
       .refine((url) => readVideoAddress(url) !== null, {
         error: "Not a player we know: YouTube, Vimeo, Wistia, Loom or Mux",
       })
+      .overwrite(toPlayer)
       .meta({
         description:
-          "The page of its player, on the host the company keeps it on. It opens at the moment this screen is about, and plays",
+          "Its address on the host the company keeps it on. It opens at the moment this screen is about, and plays",
       }),
   })
   .strict()
