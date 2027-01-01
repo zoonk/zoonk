@@ -17,9 +17,11 @@ import { getGuesses } from "@zoonk/core/schools/work/get-guesses";
 import { getTextsToGive } from "@zoonk/core/schools/work/get-texts-to-give";
 import { getGiveMenu, getToGive } from "@zoonk/core/schools/work/get-to-give";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { LearnLink } from "@zoonk/learn/learn-link";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
+import { buttonVariants } from "@zoonk/ui/components/button";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { useExtracted } from "next-intl";
@@ -154,12 +156,15 @@ async function PickedOne({
 /** The best guess, already filled in, and everything else a press away. */
 async function BestGuess({
   asked,
+  isAfterClass,
   seen: { languages, name },
   subjects,
   ...to
 }: For & {
   /** Which of the groups that are stuck, from 1. */
   asked: number;
+  /** They just ended the class, and may have nothing to give. */
+  isAfterClass: boolean;
   seen: SeenClass;
   subjects: SeenClass["subjects"];
 }) {
@@ -194,6 +199,16 @@ async function BestGuess({
 
   return (
     <PlaceChildPage
+      action={
+        isAfterClass && (
+          <LearnLink className={buttonVariants({ size: "lg", variant: "outline" })} href="/today">
+            {t({
+              description: "[button] Ends a class without giving it homework.",
+              message: "Not today",
+            })}
+          </LearnLink>
+        )
+      }
       back={{ href: getClassPath(classId), label: name }}
       title={t({
         description: "Over what a teacher may give a class. {name} is the class, such as 6A.",
@@ -300,7 +315,13 @@ async function Give({ params, searchParams }: Props) {
   return make === "readAloud" ? (
     <TextShelf {...to} />
   ) : (
-    <BestGuess {...to} asked={Number(query.guess) || 1} seen={seen} subjects={subjects} />
+    <BestGuess
+      isAfterClass={query.after === "class"}
+      {...to}
+      asked={Number(query.guess) || 1}
+      seen={seen}
+      subjects={subjects}
+    />
   );
 }
 
