@@ -201,6 +201,10 @@ test("what a company prints for one training has nobody else's records", async (
   await page.getByRole("link", { name: "Proof for an inspector" }).click();
   await page.getByLabel("Which training").selectOption({ label: "Everything required" });
   await page.getByRole("link", { name: drill }).click();
+
+  // Until it's there, the button still prints the page on screen.
+  await expect(page.getByRole("heading", { name: drill })).toBeVisible();
+
   await page.getByRole("link", { name: "Print or save" }).click();
 
   await expect(papers).toHaveText([drill]);
