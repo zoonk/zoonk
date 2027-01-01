@@ -33,11 +33,15 @@ function FitWords({
   ahead,
   behind,
   harder,
+  isInTitle,
   itemId,
   language,
   languages,
   subjectId,
-}: Omit<Props, "skills">) {
+}: Omit<Props, "skills"> & {
+  /** The sheet is named after those it's hard for. */
+  isInTitle: boolean;
+}) {
   const t = useExtracted();
   const locale = useAppLocale();
   const nameLanguage = new Intl.DisplayNames(locale, { type: "language" });
@@ -48,7 +52,11 @@ function FitWords({
         <ListRow>
           <ListRowContent>
             <ListRowTitle>
-              {behind.length > 0 ? <StudentNames students={behind} /> : t("If it’s hard")}
+              {behind.length > 0 && !isInTitle ? (
+                <StudentNames students={behind} />
+              ) : (
+                t("If it’s hard")
+              )}
             </ListRowTitle>
             <ListRowDescription className="text-base leading-7" lang={language}>
               {harder}
@@ -172,7 +180,7 @@ export function FitRows({ skills, ...fit }: Props) {
       )}
       {open === "fit" && (
         <PlanSheet onClose={() => setOpen(null)} title={title}>
-          <FitWords {...fit} />
+          <FitWords {...fit} isInTitle={isFew && languages.length === 0} />
         </PlanSheet>
       )}
       {open === "knows" && (
