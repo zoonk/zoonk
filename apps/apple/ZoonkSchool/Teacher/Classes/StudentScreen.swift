@@ -207,7 +207,7 @@ private struct StudentDoors: View {
       ) {
         WebPageButton(
           words: Text(
-            "Find \(person.givenName) practice", tableName: "Teacher",
+            "Find practice for \(person.givenName)", tableName: "Teacher",
             comment: "[button] Opens the practice there is for a student on one skill."),
           page: page
         )

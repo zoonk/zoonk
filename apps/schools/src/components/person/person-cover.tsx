@@ -148,7 +148,7 @@ export async function PersonCover({
           <EnterLink href={stuck.href} size="lg">
             {t({
               description: "[button] Opens the practice there is for a student on one skill.",
-              message: "Find {name} practice",
+              message: "Find practice for {name}",
               values: { name: givenName },
             })}
           </EnterLink>

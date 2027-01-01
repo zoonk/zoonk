@@ -179,7 +179,8 @@ export function TermHead({
             active && "portrait:max-md:hidden",
           )}
         >
-          {overall}
+          {/* A phone's chosen tab already says it. */}
+          <span className="portrait:max-md:sr-only">{overall}</span>
         </MarksHead>
       )}
     </>
