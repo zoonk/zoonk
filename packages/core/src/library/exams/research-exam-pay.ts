@@ -92,6 +92,19 @@ export async function researchExamPay({
   return readPay({ analytics, model: firstReader, notice });
 }
 
+/** Internal workflow bridge. The lookup of a notice a reader can't answer for: no job's pay is known. */
+export async function findUnreadablePay(examBlueprintId: string): Promise<ExamPayLookup | null> {
+  const notice = await loadPayNotice(examBlueprintId);
+
+  return (
+    notice && {
+      documents: await readDocumentHashes(notice.sourceIds),
+      examBlueprintId,
+      jobs: listPayJobs(notice.reading).map((job) => ({ job, stated: null })),
+    }
+  );
+}
+
 /** Internal workflow bridge. Keeps only what a second model, never told the first's answer, reads too. */
 export async function confirmExamPay({
   analytics,

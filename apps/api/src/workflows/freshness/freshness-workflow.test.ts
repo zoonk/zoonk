@@ -608,6 +608,36 @@ describe(freshnessWorkflow, () => {
     ]);
   });
 
+  it("reads a job's pay again after an outage, and never again from a notice a reader refused", async () => {
+    const line = "REMUNERAÇÃO INICIAL: R$ 14.990,41.";
+    const { blueprint } = await examWithPage({ jobs: ["Auditor"], text: line });
+    const check = () => freshnessWorkflow({ examBlueprintId: blueprint.id, kind: "exam" });
+
+    readPayOnce([{ amount: 14_990.41, job: 1, passage: line }]);
+    vi.mocked(findExamPay).mockRejectedValueOnce(new Error("Gateway timeout"));
+
+    await expect(check()).rejects.toThrow("Gateway timeout");
+
+    readPayOnce([{ amount: 14_990.41, job: 1, passage: line }]);
+
+    vi.mocked(findExamPay).mockRejectedValueOnce(
+      new NoObjectGeneratedError({
+        finishReason: "content-filter",
+        message: "No object generated: could not parse the response.",
+        response: {} as never,
+        text: "I can't help with that notice.",
+        usage: {} as never,
+      }),
+    );
+
+    await check();
+    await check();
+
+    expect(findExamPay).toHaveBeenCalledTimes(4);
+
+    await expect(readStoredPay(blueprint.id)).resolves.toStrictEqual([{ job: null, stated: null }]);
+  });
+
   it("looks up what a job pays again once its notice is corrected, even when that reading was set aside", async () => {
     const before = "REMUNERAÇÃO INICIAL: R$ 14.990,41.";
     const after = "RETIFICAÇÃO. REMUNERAÇÃO INICIAL: R$ 12.400,00.";

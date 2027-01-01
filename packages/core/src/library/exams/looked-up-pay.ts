@@ -11,7 +11,7 @@ export const lookedUpPaySchema = z.object({
     z.object({
       /** The option that is the job, in a notice read for several; null for the whole reading's. */
       job: z.string().nullable(),
-      /** Null when the notice doesn't say. */
+      /** Null when the notice doesn't say, or its two readers don't both say so. */
       stated: examPaySchema.extend({ citation: citationSchema }).nullable(),
     }),
   ),
