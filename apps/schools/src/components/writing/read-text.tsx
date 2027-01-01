@@ -84,7 +84,7 @@ export function ReadText({
             <span aria-hidden="true" className={cn("ms-2 self-center text-sm", CHANGED_CLASS)}>
               {t({
                 description:
-                  "[text] What a student's text says that its version before didn't, or said another way.",
+                  "What a student's text says that its version before didn't, or said another way.",
                 message: "Changed",
               })}
             </span>

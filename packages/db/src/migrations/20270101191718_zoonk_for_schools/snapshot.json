@@ -2,8 +2,8 @@
   "type": "diff",
   "version": "10",
   "dialect": "postgres",
-  "id": "b61c6943-da91-4e66-be42-b0b88cbea495",
-  "prevIds": ["6fcdae53-1be1-4c11-a7ec-ac6b3a546c28", "3e81616f-eb42-4cab-83a5-f3453634a35d"],
+  "id": "ffd3f1f1-865b-406f-8f39-be7818fe77bd",
+  "prevIds": ["5f87b385-ae89-47e3-a216-0278bc6c813f"],
   "footprints": [
     {
       "statementType": "create_enum",
@@ -26125,7 +26125,6 @@
           "write_brand_course",
           "rewrite_lessons",
           "read_jobs_page",
-          "write_academy",
           "correct_given_questions",
           "draft_company_lesson"
         ]

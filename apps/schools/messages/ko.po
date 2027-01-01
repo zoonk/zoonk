@@ -4774,6 +4774,7 @@ msgid "Companies that help us run it"
 msgstr "운영을 돕는 기업"
 
 #: src/components/data/family-asks.tsx
+#: src/components/setup/use-import-change.ts
 msgctxt "GdT0az"
 msgid "These can’t be deleted yet. See why in Settings, under Students’ data."
 msgstr "아직 삭제할 수 없어요. 이유는 설정의 ‘학생 데이터’에서 확인하세요."
@@ -6554,9 +6555,12 @@ msgctxt "r5enja"
 msgid "Download a day"
 msgstr "하루치 다운로드"
 
+#. What a student's text says that its version before didn't, or said another way.
 #: src/components/history/history-rows.tsx
 #: src/components/plan/plan-screen.tsx
 #: src/components/plan/plan-steps.tsx
+#: src/components/writing/marked-text.tsx
+#: src/components/writing/read-text.tsx
 msgctxt "PLUzwy"
 msgid "Changed"
 msgstr "변경됨"

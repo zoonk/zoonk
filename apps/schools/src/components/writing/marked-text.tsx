@@ -135,7 +135,7 @@ function Words({
           <span className="sr-only">
             {` (${t({
               description:
-                "[text] What a student's text says that its version before didn't, or said another way.",
+                "What a student's text says that its version before didn't, or said another way.",
               message: "Changed",
             })})`}
           </span>

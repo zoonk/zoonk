@@ -566,19 +566,19 @@ describe("records whose time is over", () => {
     await expect(listSaid()).resolves.toStrictEqual([null, null]);
   });
 
-  it("keep an old message whole while its family's answer isn't old", async () => {
+  it("keep an old message whole while what its family sent isn't old", async () => {
     const { personId, schoolId } = world.home;
 
     await workInSchool(schoolId, async ({ db: database }) => {
       const old = { aboutId: personId, createdAt: DAY, language: "en" };
-
-      const answered = {
-        answer: { choice: "yes", words: null },
-        answeredAt: new Date("2030-12-01"),
-        personId,
-      };
+      const updatedAt = new Date("2030-12-01");
+      const answer = { choice: "yes", words: null };
+      const answered = { answer, answeredAt: updatedAt, personId, updatedAt };
+      // Another page leaves the hour they answered.
+      const withPage = { ...answered, answeredAt: DAY };
 
       await send(database, { ...old, copies: [answered], words: "ANSWEREDLATE" });
+      await send(database, { ...old, copies: [withPage], words: "ANOTHERPAGE" });
       await send(database, { ...old, copies: [{ personId }], words: "NEVERANSWERED" });
     });
 
@@ -587,6 +587,7 @@ describe("records whose time is over", () => {
     const left = await readEverything(schoolId);
 
     expect(left).toContain("ANSWEREDLATE");
+    expect(left).toContain("ANOTHERPAGE");
     expect(left).not.toContain("NEVERANSWERED");
   });
 
