@@ -602,7 +602,24 @@ describe("somebody's first month", () => {
 
     const messages = await world.db.query.teamsMessages.findMany({ where: { personId: nina.id } });
 
-    expect(messages.map(({ kind }) => kind)).toStrictEqual(["firstMonth"]);
+    expect(messages).toHaveLength(1);
+
+    await expect(
+      takeMessage({ id: messages[0]?.id ?? "", now: messages[0]?.notBefore ?? new Date() }),
+    ).resolves.toMatchObject({
+      facts: { kind: "month", month: { by: "Leo Martins", startsOn: new Date("2026-06-05") } },
+      kind: "given",
+    });
+
+    // Its page shows one more thing to do in it, and nobody writes about that.
+    const change = { kind: "row", thing: todo("Day three", { day: 3 }) };
+    await get(world, { as: "writer", capability: changePath, sent: { change, pathId } });
+
+    await expect(listDays(world, nina.id)).resolves.toHaveLength(3);
+
+    await expect(
+      world.db.$count(tables.teamsMessages, matching.teamsMessages({ personId: nina.id })),
+    ).resolves.toBe(1);
 
     await get(world, {
       as: "leo",

@@ -153,7 +153,7 @@ async function settle(
   await changeBrief(tx, {
     change: ({ going }) => ({
       going: [
-        ...going.filter(({ work }) => !over.has(work)),
+        ...going.filter((ask) => !over.has(ask.work) && (ask.work !== GIVE_WORK || isAlive(ask))),
         ...(userId ? [{ by: requestId, pointIds: [], since: at, work: GIVE_WORK }] : []),
       ],
       settledAt: at,

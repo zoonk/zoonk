@@ -3,10 +3,11 @@ import { getBillingPath } from "@zoonk/core/teams/money/billing-paths";
 import { getExtracted } from "next-intl/server";
 import { writeBill } from "./bill-words";
 import { writeCeiling } from "./ceiling-words";
+import { writeGiven } from "./given-words";
 import { writeInvite } from "./invite-words";
 import { writeLeft } from "./left-words";
 import { type MessageWords, type Written, openAt, present, writeDay } from "./message-parts";
-import { writeBuddy, writeFirstMonth, writeNewPeople } from "./month-words";
+import { writeBuddy, writeNewPeople } from "./month-words";
 import { writeNowOwns } from "./now-owns-words";
 import { writeAnswer, writeQuestion } from "./question-words";
 import { writeShown } from "./shown-words";
@@ -117,34 +118,7 @@ export const MESSAGE_WRITERS: Writers = {
     };
   },
 
-  firstMonth: writeFirstMonth,
-
-  given: async ({ company, facts, locale }) => {
-    const t = await getExtracted({ locale });
-    const { by, dueOn, language, path } = facts;
-
-    const title =
-      facts.title ?? new Intl.DisplayNames(locale, { type: "language" }).of(language ?? locale);
-
-    return {
-      action: await openAt({ company, locale, path }),
-      lines: present([
-        by &&
-          t({
-            description: "Email. {name} is whoever gave somebody a course or something to do.",
-            message: "From {name}.",
-            values: { name: by },
-          }),
-        dueOn &&
-          t({
-            description: "Email. {day} is a date, such as Friday, January 15.",
-            message: "It’s for {day}.",
-            values: { day: writeDay(dueOn, locale) },
-          }),
-      ]),
-      subject: title ?? company.name,
-    };
-  },
+  given: writeGiven,
 
   invite: writeInvite,
 

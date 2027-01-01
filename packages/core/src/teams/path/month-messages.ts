@@ -1,5 +1,5 @@
 import "server-only";
-import { db, desc, foundRow } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { addDays, daysBetween, toIsoDay } from "@zoonk/utils/calendar-day";
 import { chunk } from "@zoonk/utils/chunk";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
@@ -15,7 +15,6 @@ import { GIVE_LOT } from "../work/give-lot";
 import { giveMissing } from "../work/give-missing";
 import { findPlaces } from "./_utils/find-who";
 import { addWorkingDays } from "./_utils/month-days";
-import { isOver, readMonth } from "./_utils/read-month";
 import { listForNewPeople } from "./for-new-people";
 
 type OneCompany = { now: Date; organizationId: string };
@@ -126,37 +125,9 @@ export async function oweNewPeopleNotes(company: OneCompany): Promise<void> {
   });
 }
 
-export type FirstMonthFacts = { by: string | null; startsOn: Date };
-
 export type NewPeopleFacts = { items: { name: string; title: string }[] };
 
 export type BuddyFacts = { name: string };
-
-export async function readFirstMonth({
-  db: client,
-  now,
-  person,
-}: MessageGiven<SystemDb>): Promise<FirstMonthFacts | null> {
-  const company = foundRow(await client.query.teamsCompanies.findFirst());
-  const today = getPersonDay({ company, now, person });
-
-  const [month, giving] = await Promise.all([
-    readMonth(client, { personId: person.id, today }),
-    client.query.teamsAssignments.findFirst({
-      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
-      where: {
-        pathId: { isNotNull: true },
-        stoppedAt: { isNull: true },
-        targets: { personId: person.id },
-      },
-      with: { givenBy: { columns: { name: true } } },
-    }),
-  ]);
-
-  return month && !isOver(month, today)
-    ? { by: giving?.givenBy?.name ?? null, startsOn: month.startsOn }
-    : null;
-}
 
 /** Read as it leaves, so what somebody already did isn't in it. */
 export async function readNewPeople({

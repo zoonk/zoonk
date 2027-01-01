@@ -59,6 +59,7 @@ function work(assignmentId: string, attrs: Partial<PlannedWork> = {}): PlannedWo
     row: null,
     situationId: null,
     startedOn: null,
+    toldAt: GIVEN,
     trainingId: "refunds",
     trainingVersion: null,
     validUntil: null,

@@ -5,7 +5,7 @@ import { inTurn } from "../../_utils/in-turn";
 import { systemDb } from "../access/system-db";
 import { findReachedPeople } from "../work/find-reached-people";
 import { GIVE_LOT } from "../work/give-lot";
-import { giveEach } from "./give-and-tell";
+import { giveMissing } from "../work/give-missing";
 
 type OneTraining = { organizationId: string; trainingId: string };
 
@@ -33,6 +33,6 @@ export async function giveWhatWaited({ organizationId, trainingId }: OneTraining
   const reached = await Promise.all(assignmentIds.map((id) => findReachedPeople(client, id)));
 
   await inTurn(chunk([...new Set(reached.flat())], GIVE_LOT), (personIds) =>
-    db.transaction((tx) => giveEach(tx, { now: new Date(), organizationId, personIds })),
+    db.transaction((tx) => giveMissing(tx, { now: new Date(), organizationId, personIds })),
   );
 }

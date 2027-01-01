@@ -5,8 +5,8 @@ import { matching } from "../access/matching";
 import { systemDb } from "../access/system-db";
 import { findReachedPeople } from "../work/find-reached-people";
 import { GIVE_LOT } from "../work/give-lot";
+import { giveMissing } from "../work/give-missing";
 import { askForLaws } from "../writing/ask-for-law";
-import { giveEach } from "./give-and-tell";
 
 type OneLot = {
   assignmentId: string;
@@ -29,7 +29,7 @@ export async function giveLot(
     personIds,
   }: OneLot,
 ): Promise<void> {
-  await giveEach(tx, {
+  await giveMissing(tx, {
     now,
     organizationId,
     personIds,

@@ -128,7 +128,9 @@ describe("a company's morning", () => {
     vi.setSystemTime(WEDNESDAY);
     await oweReminders({ now: WEDNESDAY, organizationId });
 
-    const messages = await world.db.query.teamsMessages.findMany();
+    const messages = await world.db.query.teamsMessages.findMany({
+      where: { kind: { ne: "given" } },
+    });
 
     // Leo leads Nina.
     expect(messages).toMatchObject([
@@ -145,16 +147,15 @@ describe("a company's morning", () => {
       },
     });
 
-    const { assignmentId } = foundRow(
-      await world.db.query.teamsWorks.findFirst({ where: { trainingId } }),
-    );
-
     // Whatever was owed to Nina goes, as nothing of it is theirs to start.
-    await db.transaction(async (tx) => {
-      const owed = { notBefore: now, personId: people.nina.id };
-      await oweMessage(tx, { ...owed, about: "2026-06-10", kind: "dueSoon" });
-      await oweMessage(tx, { ...owed, about: assignmentId, kind: "given" });
-    });
+    await db.transaction((tx) =>
+      oweMessage(tx, {
+        about: "2026-06-10",
+        kind: "dueSoon",
+        notBefore: now,
+        personId: people.nina.id,
+      }),
+    );
 
     const toNina = await world.db.query.teamsMessages.findMany({
       where: { personId: people.nina.id },

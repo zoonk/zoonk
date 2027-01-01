@@ -2,7 +2,7 @@ import { type TeamsWork } from "@zoonk/db";
 import { latest } from "@zoonk/utils/calendar-day";
 import { type PlannedAssignment, type PlannedPerson, type PlannedWork } from "./planned";
 
-type NewWork = Pick<
+export type NewWork = Pick<
   TeamsWork,
   | "assignmentId"
   | "dueOn"
@@ -34,6 +34,14 @@ export function nextRound(
 ): number {
   const rounds = works.filter(({ assignmentId }) => assignmentId === id);
   return Math.max(month && isAgain ? 1 : 0, ...rounds.map(({ round }) => round)) + 1;
+}
+
+/** What nobody told them yet is never due before the day a message can. */
+function dueOnceTold(
+  dueOn: Date | null,
+  { person: { toldOn }, work }: { person: PlannedPerson; work: PlannedWork },
+): Date | null {
+  return dueOn && work.toldAt === null ? latest(dueOn, toldOn) : dueOn;
 }
 
 function isSooner(a: Date | null, b: Date | null): boolean {
@@ -100,7 +108,8 @@ export function planOpen({
   );
 
   if (best && isRedated && best.assignment.id === work.assignmentId) {
-    const { assignment, dueOn } = best;
+    const { assignment } = best;
+    const dueOn = dueOnceTold(best.dueOn, { person, work });
     const isDayPicked = assignment.dueOn !== null;
 
     return {
@@ -120,7 +129,7 @@ export function planOpen({
     const { id: assignmentId, month } = best.assignment;
     // Both teams give the same month, so it goes on where it was.
     const isSameRow = month !== null && month.rowId === work.row?.rowId;
-    const dueOn = isSameRow ? work.dueOn : best.dueOn;
+    const dueOn = isSameRow ? work.dueOn : dueOnceTold(best.dueOn, { person, work });
 
     return {
       move: [

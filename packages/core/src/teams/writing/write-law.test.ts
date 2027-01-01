@@ -353,6 +353,20 @@ describe("the languages of a law's course", () => {
 });
 
 describe("a law's lesson that couldn't be written", () => {
+  it("is tried again in the language it failed in, and in no other the company has", async () => {
+    const CARD = "eu-corruption";
+    await outlineLaw(CARD);
+    const GERMANY = { country: "DE", region: "BE" };
+    await giveIt(await companyWith(CARD, { ...GERMANY, languages: ["en"] }));
+    const failed = (await readOurs(CARD)).courses[0]?.lessons[0]?.title ?? "";
+    await runLaw(foundRow((await listLawJobs(CARD))[0]), { fails: [failed] });
+
+    const { trainingId, world } = await companyWith(CARD, { ...GERMANY, languages: ["en", "de"] });
+    await get(world, { as: "writer", capability: writeWhatFailed, sent: { trainingId } });
+
+    await expect(readWanted(CARD)).resolves.toStrictEqual(["en"]);
+  });
+
   it("is tried again by whoever runs training, a few times a day, and nobody's work waits on a new giving", async () => {
     const CARD = "br-ai-at-work";
     await outlineLaw(CARD);

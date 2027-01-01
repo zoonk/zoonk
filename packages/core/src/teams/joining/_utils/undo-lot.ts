@@ -4,9 +4,9 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { inTurn } from "../../../_utils/in-turn";
 import { matching } from "../../access/matching";
 import { type SystemDb, systemDb } from "../../access/system-db";
-import { giveAndTell } from "../../giving/give-and-tell";
 import { readToday } from "../../people/_utils/read-today";
 import { bringBack } from "../../people/stays";
+import { giveMissingToAll } from "../../work/give-missing";
 import { findTaken } from "./find-taken";
 import { inviteNewEmails } from "./invite-new-email";
 import { leaveTeams } from "./leave-teams";
@@ -158,7 +158,7 @@ async function restoreTeams(
     await db.insert(tables.teamsGroupPeople).values(rows).onConflictDoNothing();
   }
 
-  await giveAndTell(tx, { now, organizationId, personIds });
+  await giveMissingToAll(tx, { now, organizationId, personIds });
 
   return {
     ...made,

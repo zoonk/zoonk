@@ -1,5 +1,6 @@
 import { latest } from "@zoonk/utils/calendar-day";
 import { type PathThing } from "../path-contract";
+import { BEFORE_DAY_ONE } from "../path-parts";
 import { type WorkingDays, addWorkingDays, countWorkingDays, toDate } from "./month-days";
 
 export type MonthRow = { day: number; from: Date | null; pathId: string; rowId: string };
@@ -102,8 +103,8 @@ function findDelay(
 
 /**
  * Null when it isn't for now: its day went by before they had it, or they aren't there yet and it isn't what
- * makes their place ready. What they'd have had by then, but for a course nobody had written or their days away, is due
- * the day they're told of it.
+ * makes their place ready. What they'd have had by then, but for a course nobody had written or their days away, is
+ * still theirs. Only what's for before day one is due before the day they can be told of it.
  */
 export function findRowDay(
   { day, pathId }: Pick<MonthRow, "day" | "pathId">,
@@ -134,7 +135,7 @@ export function findRowDay(
   const last = latest(due, start);
 
   if (last >= today) {
-    return latest(due, today);
+    return latest(due, day === BEFORE_DAY_ONE ? today : toldOn);
   }
 
   const wasMissing = cameOn !== null && last <= cameOn;

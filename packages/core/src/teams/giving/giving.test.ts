@@ -328,7 +328,11 @@ describe("giving", () => {
     ]);
 
     const messages = await world.db.query.teamsMessages.findMany({
-      where: { about: { in: works.map(({ assignmentId }) => assignmentId) }, kind: "given" },
+      where: {
+        kind: "given",
+        personId: { in: works.map(({ personId }) => personId) },
+        sentAt: { isNull: true },
+      },
     });
 
     expect(answers).toMatchObject([

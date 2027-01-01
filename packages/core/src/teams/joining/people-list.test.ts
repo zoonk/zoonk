@@ -344,7 +344,7 @@ describe("bringing people from a list", () => {
       return {
         given: ada.works.map(({ trainingId }) => trainingId),
         teams: ada.groups.map(({ group, joinedOn }) => ({ joinedOn, name: group.name })),
-        told: ada.messages.map(({ about }) => about),
+        told: ada.messages.map(({ about }) => ada.works.find(({ id }) => id === about)?.trainingId),
       };
     };
 
@@ -359,7 +359,7 @@ describe("bringing people from a list", () => {
       await expect(readAda()).resolves.toStrictEqual({
         given: [lifting.trainingId],
         teams: [{ joinedOn, name: "Warehouse" }],
-        told: [lifting.assignmentId],
+        told: [lifting.trainingId],
       });
 
       await undoPeopleFromList({ company, listId: second.listId });

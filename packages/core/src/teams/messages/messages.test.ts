@@ -390,11 +390,17 @@ describe("messages of a company", () => {
     const world = await makeTeamsWorld();
     const { marcus, maya } = world.people;
 
-    const { assignmentId } = foundRow(
+    const { id: workId } = foundRow(
       await world.db.query.teamsWorks.findFirst({
         where: { doneOn: { isNull: true }, personId: marcus.id },
       }),
     );
+
+    const isNews = () =>
+      world.db
+        .update(tables.teamsWorks)
+        .set({ toldAt: null })
+        .where(eq(tables.teamsWorks.id, workId));
 
     await world.db
       .update(tables.teamsPeople)
@@ -423,13 +429,16 @@ describe("messages of a company", () => {
       return taken.filter((message) => message !== null);
     };
 
-    const given = { about: assignmentId, kind: "given" } as const;
+    const given = { about: workId, kind: "given" } as const;
+    await isNews();
 
     // Before the invitation, and in the same minute: it says what they were given.
     await expect(send(WORKING, given)).resolves.toStrictEqual([]);
     await expect(send(WORKING, { about: maya.id, kind: "invite" })).resolves.toHaveLength(1);
 
     // Another day, something new is news, and its button lets them in.
+    await isNews();
+
     await expect(send(MORNING, given)).resolves.toMatchObject([
       { kind: "given", wayIn: expect.stringMatching(/^\/i\//u) },
     ]);

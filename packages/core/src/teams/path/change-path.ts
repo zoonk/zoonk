@@ -8,11 +8,11 @@ import { matching } from "../access/matching";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { notThere, refuse } from "../access/teams-answer";
 import { readToday } from "../people/_utils/read-today";
+import { giveMissingToAll } from "../work/give-missing";
 import { askForLaws } from "../writing/ask-for-law";
 import { checkThings, checkWho } from "./_utils/check-things";
 import { readRows } from "./_utils/month-rows";
 import {
-  bringUpToDate,
   giveRows,
   holdWhoHasIt,
   moveRow,
@@ -192,7 +192,7 @@ async function changeRow(
     await dropTasks(db, old);
   }
 
-  await bringUpToDate(tx, { now, organizationId, personIds });
+  await giveMissingToAll(tx, { now, organizationId, personIds });
 }
 
 /**

@@ -18,7 +18,7 @@ const TRIES_A_DAY = MAX_LESSON_DRAFTS;
 type Edition = LawCourse["editions"][number];
 
 type Asking = {
-  /** Only what was asked for before and failed, or died with its run. */
+  /** Only the languages asked for before that failed, or died with their run, and the one they're said from. */
   isAgain?: boolean;
   now: Date;
   organizationId: string;
@@ -70,10 +70,11 @@ async function askForCourse(
   }: Omit<Asking, "organizationId"> & { course: LawCourse; languages: readonly string[] },
 ): Promise<LawAsk> {
   const brief = readBrief(course.brief);
-  const theirs = pickEditions(editions, languages);
+  const all = pickEditions(editions, languages);
+  const theirs = isAgain ? all.filter((edition) => hasFailed(brief, edition)) : all;
   const [oldest] = editions;
 
-  if (isAgain && !theirs.some((edition) => hasFailed(brief, edition))) {
+  if (isAgain && theirs.length === 0) {
     return "nothing";
   }
 

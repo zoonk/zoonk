@@ -66,10 +66,21 @@ async function give(
   return assignment;
 }
 
-function giveTo(world: TeamsWorld, personIds: readonly string[], now = NOW) {
-  return db.transaction((tx) =>
+/** What came to be theirs. */
+async function giveTo(world: TeamsWorld, personIds: readonly string[], now = NOW) {
+  const listTheirs = () =>
+    world.db.query.teamsWorks.findMany({
+      orderBy: { id: "asc" },
+      where: { personId: { in: [...personIds] } },
+    });
+
+  const had = new Set((await listTheirs()).map(({ id }) => id));
+
+  await db.transaction((tx) =>
     giveMissing(tx, { now, organizationId: world.organizationId, personIds }),
   );
+
+  return (await listTheirs()).filter(({ id }) => !had.has(id));
 }
 
 async function giveToAll(world: TeamsWorld, assignmentId: string) {

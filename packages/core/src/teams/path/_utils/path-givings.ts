@@ -9,16 +9,12 @@ import {
   tables,
 } from "@zoonk/db";
 import { latest } from "@zoonk/utils/calendar-day";
-import { chunk } from "@zoonk/utils/chunk";
-import { inTurn } from "../../../_utils/in-turn";
 import { matching } from "../../access/matching";
 import { type SystemDb, systemDb } from "../../access/system-db";
 import { refuse } from "../../access/teams-answer";
 import { readRule } from "../../giving/_utils/law-giving";
 import { CLOCK, readClock } from "../../messages/owe-message";
 import { lockPeople } from "../../work/_utils/lock-people";
-import { GIVE_LOT } from "../../work/give-lot";
-import { giveMissing } from "../../work/give-missing";
 import { type PathThing, type SavedRow, isPicked } from "../path-contract";
 import { BEFORE_DAY_ONE, sortRows } from "../path-parts";
 import { addWorkingDays } from "./month-days";
@@ -296,13 +292,4 @@ export async function updateGiven(
     .where(
       matching.teamsAssignments({ id: { in: given.map(({ assignmentId }) => assignmentId) } }),
     );
-}
-
-export async function bringUpToDate(
-  tx: TransactionClient,
-  { now, organizationId, personIds }: { now: Date; organizationId: string; personIds: string[] },
-): Promise<void> {
-  await inTurn(chunk(personIds, GIVE_LOT), (lot) =>
-    giveMissing(tx, { now, organizationId, personIds: lot }),
-  );
 }
