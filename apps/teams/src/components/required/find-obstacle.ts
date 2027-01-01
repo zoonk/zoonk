@@ -6,6 +6,9 @@ import { type SupportedLocale } from "@zoonk/utils/locale";
 import { type Schedule } from "./law-schedule";
 import { type PartRow, type Requirement } from "./part-words";
 
+/** Whose faces a card shows. */
+export const FACES = 3;
+
 export type Obstacle =
   | { gap: WordsGap; kind: "language"; reader: WordsGap["readers"][number] }
   | { country: string; kind: "state" }
@@ -69,5 +72,12 @@ export function findObstacle({
 
   const reader = gap && (gap.readers.find(({ state }) => state === "missing") ?? gap.readers[0]);
 
-  return gap && reader ? { gap, kind: "language", reader } : null;
+  // The card shows the first of them, and they can be thousands.
+  return gap && reader
+    ? {
+        gap: { ...gap, readers: [] },
+        kind: "language",
+        reader: { ...reader, ids: reader.ids.slice(0, FACES) },
+      }
+    : null;
 }

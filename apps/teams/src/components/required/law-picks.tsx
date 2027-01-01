@@ -70,7 +70,7 @@ function OtherPlace({
 const FIRST_KINDS = 7;
 
 const TILE_CLASS =
-  "bg-muted/70 hover:bg-muted focus-visible:ring-ring/50 press flex w-26 shrink-0 flex-col items-center justify-start gap-2 rounded-xl px-2 py-4 text-center text-sm font-medium outline-none focus-visible:ring-[3px] sm:w-auto sm:shrink";
+  "bg-muted/70 hover:bg-muted focus-visible:ring-ring/50 press focus-visible:ring-inset flex w-26 shrink-0 flex-col items-center justify-start gap-2 rounded-xl px-2 py-4 text-center text-sm font-medium outline-none focus-visible:ring-[3px] sm:w-auto sm:shrink";
 
 const PICTURE_SIZE = 56;
 

@@ -2,6 +2,7 @@
 
 import { Button } from "@zoonk/ui/components/button";
 import { Input } from "@zoonk/ui/components/input";
+import { cn } from "@zoonk/ui/lib/utils";
 import { XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -63,12 +64,12 @@ export function PeopleRows({
   return (
     <ul className="flex flex-col gap-6 sm:gap-2.5">
       {rows.map((row, index) => (
-        <li className="flex items-start gap-3" key={row.id}>
+        <li className="relative flex items-start gap-3" key={row.id}>
           <div className="grid min-w-0 flex-1 gap-2 sm:grid-cols-[3fr_4fr] sm:gap-3">
             <Input
               aria-label={`${nameWords}, ${index + 1}`}
               autoComplete="off"
-              data-row={row.id}
+              className="max-sm:pe-12"
               onChange={(event) => change(row.id, { name: event.target.value })}
               onPaste={takeList}
               placeholder={nameWords}
@@ -93,7 +94,10 @@ export function PeopleRows({
               message: "Take out {name}",
               values: { name: row.name || row.email },
             })}
-            className={isEmpty(row) ? "invisible" : undefined}
+            className={cn(
+              "max-sm:absolute max-sm:inset-e-0 max-sm:top-0",
+              isEmpty(row) && "invisible",
+            )}
             icon={<XIcon aria-hidden="true" />}
             onClick={() => drop(row.id)}
             size="icon-bar"

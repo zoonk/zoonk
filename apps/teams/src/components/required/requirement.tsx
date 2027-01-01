@@ -17,11 +17,11 @@ import { PresentationIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { findObstacle } from "./find-obstacle";
 import { GiveLaw } from "./give-law";
-import { hasPart } from "./has-part";
+import { hasPart, listWaiting } from "./has-part";
 import { LawFour } from "./law-four";
 import { NoCourseNote, useNoCourseLabel } from "./no-course";
 import { ObstacleCard } from "./obstacle";
-import { type PartRow, type Requirement, usePartRows } from "./part-words";
+import { type PartRow, type Requirement, toFacts, usePartRows } from "./part-words";
 import { Reminder } from "./reminder";
 import { MOST_FACES, type ShownPeople, TrainingPeople, getEverybodyPath } from "./training-people";
 import { YourPart } from "./your-part";
@@ -209,11 +209,24 @@ export function RequirementView({
     <div className="flex min-w-0 flex-col gap-7">
       <RequirementHead color={color} company={company} required={required} />
       {obstacle && (
-        <ObstacleCard company={company} cost={cost} obstacle={obstacle} required={required} />
+        <ObstacleCard
+          company={company}
+          cost={cost}
+          obstacle={obstacle}
+          required={{ id: required.id, part: required.part }}
+        />
       )}
       <TrainingPeople shown={shown} {...given} />
       {hasPart(required, { recordsHere, rows, runs }) && (
-        <YourPart card={card} recordsHere={recordsHere} rows={rows} {...given} />
+        <YourPart
+          card={card}
+          company={company}
+          recordsHere={recordsHere}
+          required={toFacts(required)}
+          rows={rows}
+          runs={runs}
+          waiting={listWaiting(required)}
+        />
       )}
     </div>
   );

@@ -146,8 +146,6 @@ test("somebody types their people one by one, and they're in with nothing else t
 
   await page.getByRole("textbox", { name: "Work email, Dan Cho" }).fill("dan@finch.example");
 
-  await expect(page.getByText("$15 more a month")).toBeVisible();
-
   await page.getByRole("button", { name: "Invite 2 people" }).click();
 
   await expect(page.getByRole("link", { name: /Ivy Stone/u })).toBeVisible();

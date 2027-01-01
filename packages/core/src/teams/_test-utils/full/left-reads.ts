@@ -85,8 +85,16 @@ async function leaveMany(world: TeamsWorld): Promise<Record<string, never>> {
 }
 
 /** Nina starts in a week, and has something to do from then. */
-async function startLater({ db, people }: TeamsWorld): Promise<{ personId: string }> {
+async function startLater({
+  db,
+  people,
+  practice: { situationId },
+}: TeamsWorld): Promise<{ personId: string }> {
   const { id: personId } = people.nina;
+
+  await db
+    .insert(tables.teamsAssignments)
+    .values({ forEveryone: true, kind: "situation", situationId, whoeverJoins: true });
 
   await db
     .update(tables.teamsPeople)

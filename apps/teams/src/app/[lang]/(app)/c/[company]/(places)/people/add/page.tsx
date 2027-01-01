@@ -54,7 +54,9 @@ async function Bring({ params, searchParams }: Props) {
       <FreshVisit>
         <BringPeople company={company.address} offer={offer} />
       </FreshVisit>
-      <JoinLinks company={company.address} links={links} />
+      <div className="max-w-200">
+        <JoinLinks company={company.address} links={links} />
+      </div>
     </PlaceChildPage>
   );
 }

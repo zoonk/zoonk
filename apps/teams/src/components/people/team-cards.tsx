@@ -25,7 +25,7 @@ const FIRST_TEAMS = 7;
 const ALL_TEAMS_PATH = "/people?teams=all";
 
 const CARD_CLASS =
-  "focus-visible:ring-ring/50 press flex min-h-28 w-36 shrink-0 flex-col rounded-xl p-4 text-start outline-none focus-visible:ring-[3px] sm:w-auto sm:shrink";
+  "focus-visible:ring-ring/50 press focus-visible:ring-inset flex min-h-28 w-36 shrink-0 flex-col rounded-xl p-4 text-start outline-none focus-visible:ring-[3px] sm:w-auto sm:shrink";
 
 function TeamCard({ company, team: { faces, id, name, people } }: { company: string; team: Team }) {
   const t = useExtracted();

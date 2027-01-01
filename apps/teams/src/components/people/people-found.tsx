@@ -78,8 +78,8 @@ export function PeopleFound({
 
   return (
     <>
-      {question}
       <div className="flex max-w-200 flex-col gap-10">
+        {question}
         <ComingPeople
           isFirst={isFirst}
           onChange={takeOut}
