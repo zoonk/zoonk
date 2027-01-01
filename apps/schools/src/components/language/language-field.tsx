@@ -17,6 +17,8 @@ export function LanguageField({
 
   return (
     <NativeSelect
+      // On a small phone the class beside it keeps "26 students" on one line.
+      className="max-sm:max-w-42"
       required
       defaultValue={initial ?? ""}
       aria-label={t("Language for {name}", { name: room })}
