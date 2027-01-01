@@ -35,12 +35,11 @@ const custodySchema = rightsSchema.extend({ relation: z.string() });
  */
 async function holdChild(db: SchoolsDb, personId: string): Promise<[string, ...string[]]> {
   await holdPerson(db, personId);
-  const [keptId = personId, ...joined] = await listWholePerson(db, personId);
+  const [keptId = personId] = await listWholePerson(db, personId);
+  await holdPerson(db, keptId);
 
-  if (keptId !== personId) {
-    await holdPerson(db, keptId);
-  }
-
+  // Read once it's held: another record may have been joined while this waited.
+  const [, ...joined] = await listPersonIds(db, keptId);
   return [keptId, ...joined];
 }
 
