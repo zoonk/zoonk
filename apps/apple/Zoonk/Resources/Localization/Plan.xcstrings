@@ -1104,7 +1104,7 @@
       }
     },
     "Coming up" : {
-      "comment" : "Spoken state of a later lesson"
+      "comment" : "[lesson-status] Spoken state of a later lesson"
     },
     "Continue" : {
       "comment" : "Continues a written answer's saved draft\nOpens the chapter's next lesson\nOpens the subject's next chapter\nOpens the unit's next lesson"

@@ -5,6 +5,7 @@
     <string name="school_look_taken">attendance taken</string>
     <string name="school_look_untaken">attendance not taken</string>
     <string name="school_look_now">now</string>
+    <!-- [waiting] Opens the rest of a list, past the first ones. -->
     <string name="school_look_more" tools:ignore="PluralsCandidate">%1$d more</string>
     <string name="school_look_locked">Locked</string>
     <string name="school_look_picked">Picked</string>

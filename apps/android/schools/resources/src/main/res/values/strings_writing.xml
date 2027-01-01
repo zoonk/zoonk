@@ -30,6 +30,7 @@
     <string name="school_writing_asks_file">A photo or file</string>
     <!-- What a message to families asks back. -->
     <string name="school_writing_asks_choice">Pick one</string>
+    <!-- [answer-option] One of the answers families choose from. -->
     <string name="school_writing_answer">Answer %1$d</string>
     <string name="school_writing_add_answer">Add an answer</string>
     <!-- %1$s is the names of students with no adult who gets messages. -->
@@ -73,11 +74,14 @@
     <string name="school_meetings_no_times">No time fits there. Look at the hours again.</string>
     <string name="school_writing_address">Which families?</string>
     <string name="school_writing_name">A name</string>
+    <!-- [not-answered] Under how many families haven't answered a message. -->
     <string name="school_writing_not_yet">Not yet</string>
     <string name="school_meetings_when">When can you meet families?</string>
     <string name="school_meetings_previous">Previous week</string>
     <string name="school_meetings_next">Next week</string>
+    <!-- [button] Opens other hours to meet families. -->
     <string name="school_meetings_other">Other hours</string>
+    <!-- [button] Goes on with the hours a teacher picked to meet families. -->
     <plurals name="school_meetings_hours">
         <item quantity="one">Offer %1$d hour</item>
         <item quantity="other">Offer %1$d hours</item>

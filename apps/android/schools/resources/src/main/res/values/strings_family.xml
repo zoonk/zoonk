@@ -9,7 +9,9 @@
     <string name="school_family_earlier">Earlier</string>
     <string name="school_family_other_day">Another day</string>
     <string name="school_family_other_days">Other days</string>
+    <!-- [button] A parent with several children tells the school that one won't come, or comes later. -->
     <string name="school_family_somebody_away">Say who’s away or late</string>
+    <!-- [button] A parent tells the school that their child won't come, or comes later. -->
     <string name="school_family_name_away">Say %1$s is away or late</string>
     <string name="school_child_was_here">Was at school today</string>
     <string name="school_child_here_at">Here at %1$s</string>
@@ -22,8 +24,11 @@
     <string name="school_family_about">Who is it about?</string>
     <string name="school_family_teacher">%1$s, %2$s’s teacher</string>
     <string name="school_family_write_name">Write to %1$s</string>
+    <!-- [button] Opens who at school a parent can write to. -->
     <string name="school_family_write_school">Write to school</string>
+    <!-- [next-days] Opens what a child has to do and bring in the next days. -->
     <string name="school_family_coming_up">Coming up</string>
+    <!-- [day] Opens what a child has to do and bring for their next day at school. %1$s is a weekday or a date. -->
     <string name="school_family_for_day">For %1$s</string>
     <!-- [play-sound] A button that plays a sound. -->
     <string name="school_family_listen">Listen</string>
@@ -38,6 +43,7 @@
     <string name="school_family_file_not_sent">That file didn’t get through. Try again.</string>
     <string name="school_family_voice">Answer by voice</string>
     <string name="school_family_voice_stop">Stop recording</string>
+    <!-- [button] A family has a time for a meeting and was looking at the others: goes back to the one they have. -->
     <string name="school_family_meet_keep">Keep the one I have</string>
     <string name="school_family_meet_another">Another time</string>
     <!-- [button] Cancels a meeting with a teacher. -->
@@ -51,6 +57,7 @@
     <string name="school_family_meet_together">Meetings on %1$s</string>
     <!-- [button] Takes every suggested time for a family's meetings. -->
     <string name="school_family_meet_choose">Choose other times</string>
+    <!-- [button] Takes every suggested time for a family's meetings. -->
     <string name="school_family_meet_book_all">Book them all</string>
     <string name="school_family_meet_all_taken">Someone just took one of those times. Look again.</string>
     <!-- The title of a family's page with how their child is doing at school. %1$s is the child. -->

@@ -409,11 +409,6 @@ msgctxt "6TCbaS"
 msgid "From your last {arg1} shorter mock exams"
 msgstr "D’après tes {arg1} derniers examens blancs plus courts"
 
-#. A tab's label, short for "Your mind maps": the maps the learner made from their own words or files, beside the chapters' maps. Agrees in gender and number with the language's word for "mind maps".
-msgctxt "6TK1_7"
-msgid "Yours"
-msgstr "Les tiennes"
-
 #. The points have decimals, like 2.5
 msgctxt "6UeZTE"
 msgid "Leaving the ones you weren’t sure of blank would have added {arg1} points."
@@ -934,10 +929,6 @@ msgctxt "Hhrxal"
 msgid "Terms of Service"
 msgstr "Conditions d’utilisation"
 
-msgctxt "Hki-Fm"
-msgid "Who is it for?"
-msgstr "Pour qui ?"
-
 #. The system asks for the microphone with this reason. Calls are the speaking practice with a character.
 msgctxt "HogktL"
 msgid "Zoonk hears you in speaking exercises, calls and music lessons. What you play or sing is never recorded."
@@ -1320,10 +1311,6 @@ msgstr "Connecter un domaine"
 msgctxt "Oewufd"
 msgid "Are these your exam dates?"
 msgstr "Ce sont les dates de tes examens ?"
-
-msgctxt "OoEddc"
-msgid "No notes yet"
-msgstr "Pas encore de notes"
 
 #. Recovery guidance after an App Store purchase fails
 msgctxt "OtwWlh"
@@ -2193,11 +2180,6 @@ msgctxt "eW1muz"
 msgid "Your result has no rows"
 msgstr "Ton résultat ne contient aucune ligne"
 
-#. Spoken state of a later lesson
-msgctxt "eWLpG0"
-msgid "Coming up"
-msgstr "À venir"
-
 msgctxt "eZahV9"
 msgid "Memory updated: {arg1}"
 msgstr "Mémoire mise à jour : {arg1}"
@@ -2411,10 +2393,6 @@ msgctxt "j9Srr1"
 msgid "Touch and hold a step to move it."
 msgstr "Appuie longuement sur une étape pour la déplacer."
 
-msgctxt "jCqvg4"
-msgid "For {arg1}"
-msgstr "Pour {arg1}"
-
 #. [system-settings] Opens the system's notification settings for the app
 #. [system-settings] Opens the app’s page in iOS Settings to manage microphone access.
 #. [system-settings] Opens Android's app settings so the learner can allow microphone access.
@@ -2432,10 +2410,6 @@ msgstr "{arg1} pour ajouter un PDF, une photo de tes notes ou n’importe quel t
 msgctxt "jf0uvm"
 msgid "Topics shared with {arg1} count for both exams, so you study them once."
 msgstr "Les sujets aussi au programme de {arg1} comptent pour les deux examens : tu ne les étudies qu’une fois."
-
-msgctxt "jfxGPW"
-msgid "Plan"
-msgstr "Plan"
 
 #. A test's minimum this mock couldn't check; the second argument is like '8 points'
 msgctxt "jrnLMe"
@@ -2710,10 +2684,6 @@ msgstr "Noire {arg1}"
 msgctxt "rv25w3"
 msgid "Orange {arg1}"
 msgstr "Orange {arg1}"
-
-msgctxt "rybOHK"
-msgid "See the questions"
-msgstr "Voir les questions"
 
 #. Remove the picture from a project.
 msgctxt "s9qSyk"

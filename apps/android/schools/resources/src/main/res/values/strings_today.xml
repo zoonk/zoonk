@@ -53,18 +53,27 @@
     <string name="school_today_for_next">For next class</string>
     <string name="school_today_finish">Did you finish?</string>
     <string name="school_today_did_have">Did %1$s have class?</string>
+    <!-- [pass-option] An answer to a question on the screen. -->
     <string name="school_today_yes">Yes</string>
+    <!-- [pass-option] An answer to a question on the screen. -->
     <string name="school_today_no">No</string>
+    <!-- [button] An answer to whether a class finished what was planned. -->
     <string name="school_today_partial">Not all of it</string>
+    <!-- [button] An answer to whether a class happened. -->
     <string name="school_today_did_not_meet">There was no class</string>
+    <!-- [button] Adds a note or a photo of the board for the next class. -->
     <string name="school_today_board">Note or photo</string>
     <string name="school_today_check_count">%1$d to check</string>
+    <!-- [date-and-time] A class with the day and the time it's next, such as “7B, Monday at 9:00”. -->
     <string name="school_today_with_time">%1$s, %2$s at %3$s</string>
     <string name="school_today_week">Week</string>
+    <!-- [button] Plans what a class does next. -->
     <string name="school_today_plan_it">Plan it</string>
     <string name="school_today_nothing_waiting">Nothing waiting for you</string>
     <string name="school_today_now">Now</string>
+    <!-- [button] Opens who did this week's minutes. -->
     <string name="school_class_week">See who</string>
+    <!-- [button] Opens one school of a town. -->
     <string name="school_town_see">See the school</string>
     <string name="school_town_fine">Every school is fine</string>
     <string name="school_town_today">No classes today</string>

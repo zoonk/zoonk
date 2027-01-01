@@ -132,6 +132,7 @@
     <!-- [completion-status] TalkBack names each lesson's mark. Done: finished. Up next: the one lesson to do now. Coming up: the lessons after it, for later. The three must read as clearly different states. -->
     <string name="lessons_done">Done</string>
     <string name="lessons_up_next">Up next</string>
+    <!-- [lesson-status] Read aloud for a lesson that comes later. -->
     <string name="lessons_coming_up">Coming up</string>
     <string name="lesson_summaries_title">Summaries</string>
     <string name="test_out_chapter">Skip this chapter with a test</string>

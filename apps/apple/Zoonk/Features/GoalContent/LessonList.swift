@@ -178,7 +178,7 @@ struct LessonRow: View {
     } else if isNext {
       Text("Up next", tableName: "Plan", comment: "Spoken state of the next lesson")
     } else {
-      Text("Coming up", tableName: "Plan", comment: "Spoken state of a later lesson")
+      Text("Coming up", tableName: "Plan", comment: "[lesson-status] Spoken state of a later lesson")
     }
   }
 }

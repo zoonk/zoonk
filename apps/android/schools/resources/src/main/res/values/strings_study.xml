@@ -6,7 +6,9 @@
     <string name="school_talk_title">Need to talk?</string>
     <string name="school_talk_who">Who do you want to talk to?</string>
     <string name="school_talk_near">Tell a grown-up near you</string>
+    <!-- [button] Opens the phone's dialer on a free line. -->
     <string name="school_talk_call">Call now</string>
+    <!-- [button] Opens which adults at school a student can ask for. -->
     <string name="school_talk_school">Ask somebody at school</string>
     <!-- The same words for a lesson that doesn't exist and one that isn't this student's. -->
     <string name="school_study_lesson_gone">This lesson isn’t here</string>
@@ -36,6 +38,7 @@
     <string name="school_certificates">Certificates</string>
     <!-- [start-button] Begins a lesson, a practice or a task. -->
     <string name="school_study_see">See it</string>
+    <!-- [start-button] Starts a lesson, a practice or a task. -->
     <string name="school_study_start">Start</string>
     <!-- Goes on with work already begun. -->
     <string name="school_study_continue">Continue</string>
@@ -107,8 +110,11 @@
     <string name="school_work_check_page">Read it through and fix what the photo got wrong</string>
     <!-- [button] A student wrote on paper and takes a photo of the page. -->
     <string name="school_work_photo_of_page">Photo of my page</string>
+    <!-- [noun] A picture a student hands in. -->
     <string name="school_work_add_photo">Photo</string>
+    <!-- [noun] A document a student hands in. -->
     <string name="school_work_add_file">File</string>
+    <!-- [noun] A recording a student hands in. -->
     <string name="school_work_record">Voice</string>
     <string name="school_work_stop">Stop recording</string>
     <string name="school_microphone_off">The microphone is off for this app</string>
@@ -184,6 +190,7 @@
     <!-- On a subject's page, over the work its teacher gave outside the course. -->
     <string name="school_subject_your_work">Your work</string>
     <string name="school_subject_earlier">Earlier</string>
+    <!-- [session-progress] Read aloud after a topic's name: how many of its lessons are done. -->
     <plurals name="school_subject_progress">
         <item quantity="one">%1$d of %2$d done</item>
         <item quantity="other">%1$d of %2$d done</item>

@@ -146,7 +146,9 @@
     "Low E string" : {},
     "Lower frets" : {},
     "Melody" : {},
-    "No notes yet" : {},
+    "No notes yet" : {
+      "comment" : "[music] No key or fret of an instrument is pressed yet"
+    },
     "none" : {},
     "Not played" : {},
     "Notes" : {
