@@ -3,6 +3,7 @@ import { type DrawingParts } from "@zoonk/ai/tasks/drawn-lesson/crop-endings";
 import { type LessonEnding } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-prompt";
 import { type DrawnLesson } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-schema";
 import { uniqueBy } from "@zoonk/utils/unique-by";
+import { addLibraryPeople } from "../icons/lesson-icon-library";
 import { type AssembledLesson, assembleDrawnLesson, namedPictures } from "./assemble-drawn-lesson";
 import { checkDrawing } from "./check-drawing";
 import { findPictures } from "./drawing-pictures";
@@ -72,6 +73,7 @@ async function readForStage({
   }
 
   const names = namedPictures({ lesson, recorded });
+  await addLibraryPeople(names);
   const { ids, load } = await findPictures(names);
 
   const missing = names
@@ -140,7 +142,8 @@ async function remakeOn(
 /**
  * Makes a drawn lesson again from an edited program and edited words, past every check a new one
  * passes. The program is a stranger's here as when a model wrote it: it runs only in its sandbox.
- * No model is called, so a picture the lesson names has to be in the library already.
+ * No model is called, so a picture the lesson names has to be in the library already, or one of our
+ * own people.
  */
 export async function remakeDrawnLesson({
   ending,

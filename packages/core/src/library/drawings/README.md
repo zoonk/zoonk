@@ -14,7 +14,7 @@ A lesson taught on one drawing: how it's made, kept and sent. How it should feel
 
 1. **Brief** (`lesson-brief`): the one idea, what's true about it, whether a drawing teaches it, and what the learner would do with their own hands on a tool. When a drawing can't teach it, the lesson is [on that tool](../tool-lessons/README.md). Languages, products, data tables and the lessons of a company's page have no brief: their screens are planned one by one (`startsFromBrief`).
 2. **The drawing** (`draw-lesson`): a plan and a small program. One that doesn't work, or where a ruler finds words on top of each other, cut or too small, goes back with what's wrong, twice at most, and a change that makes it worse is dropped.
-   People with a name or a part are faces of the library's own ([people.ts](../../../../ai/src/tasks/drawn-lesson/people.ts)), a different one each, and the learner is a circle that says “you”. A new face is a file in Main, a row in `lesson_icons` and its name in that list.
+   People with a name or a part are faces of the library's own ([people.ts](../../../../ai/src/tasks/drawn-lesson/people.ts)), a different one each, and the learner is a circle that says “you”. A new face is its name in that list and a file in [`icons/people`](../icons/people): the first lesson that shows it puts it in the library.
 3. **The words** (`write-drawn-lesson`), checked against every place of the drawing by `check-drawn-lesson.ts`: what's broken stops the lesson, what's weak goes back once more and never does.
 4. **A last read** (`read-drawn-lesson`) by somebody who knows the subject and sees the drawing, while `crop-endings` looks at the drawing on a ruler: which part shows each ending when it's small, and which part each opening screen is about.
 
