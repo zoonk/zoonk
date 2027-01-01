@@ -50,7 +50,7 @@ export function AddLanguage({
     return isOwn && !reader ? (
       <PlaceChildPage
         back={{ href: path, label: t("What are they learning?") }}
-        title={t("What do they read at home?")}
+        title={t("Which language do most of them read at home?")}
       >
         <LanguageDoors
           languages={options}

@@ -5,6 +5,7 @@ import { SchoolCover } from "@/components/look/school-cover";
 import { useChange } from "@/lib/use-change";
 import { type seeLanguageStudent } from "@zoonk/core/schools/language/placement";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header";
 import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
@@ -64,7 +65,14 @@ function PracticeDays({ days }: Pick<WeekStudent, "days">) {
   );
 }
 
-function WeekLine({ student: { minutes, target }, from }: { student: WeekStudent; from?: string }) {
+/** How much of what they were asked for. It's what the page is about. */
+function WeekTitle({
+  student: { minutes, target },
+  from,
+}: {
+  student: WeekStudent;
+  from?: string;
+}) {
   const t = useExtracted();
   const format = useFormatIsoDate();
   const values = { minutes: String(minutes), target: String(target) };
@@ -89,6 +97,7 @@ export function LearningNow({
   student,
   canTeach,
   from,
+  writeHome,
 }: {
   classSubjectId: string;
   courseId: string;
@@ -96,6 +105,8 @@ export function LearningNow({
   student: WeekStudent;
   canTeach: boolean;
   from?: string;
+  /** Writes to their family, for somebody who did less than they were asked. Null where nobody there hears. */
+  writeHome: string | null;
 }) {
   const t = useExtracted();
   const router = useRouter();
@@ -160,14 +171,16 @@ export function LearningNow({
           <CoverShelf>
             <SchoolCover
               ground="language"
-              title={
-                current?.title ??
+              title={<WeekTitle student={student} from={from} />}
+              line={
+                current &&
                 t({
-                  description: "[noun] What a student goes over when there's no next lesson.",
-                  message: "Practice",
+                  description:
+                    "Under how many minutes a student practiced: {title} is the part of their language course they're at.",
+                  message: "Working on: {title}",
+                  values: { title: current.title },
                 })
               }
-              line={<WeekLine student={student} from={from} />}
               art={
                 <PersonFace
                   size={108}
@@ -176,7 +189,16 @@ export function LearningNow({
                 />
               }
               actions={
-                previous !== undefined && (
+                previous === undefined ? (
+                  writeHome && (
+                    <EnterLink href={writeHome} size="lg">
+                      {t({
+                        description: "[button] Writes a message to one student's family.",
+                        message: "Write to their family",
+                      })}
+                    </EnterLink>
+                  )
+                ) : (
                   <Button busy={pending} onClick={() => move(previous, true)}>
                     {t("Undo")}
                   </Button>

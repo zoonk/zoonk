@@ -1,6 +1,8 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { getNewMessagePath } from "@/lib/family-paths";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getClass } from "@zoonk/core/schools/day/get-day";
+import { getPerson } from "@zoonk/core/schools/people/get-people";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getExtracted } from "next-intl/server";
@@ -25,6 +27,15 @@ export function LanguagePages(props: PageProps) {
       <LanguageWeek {...props} />
     </Suspense>
   );
+}
+
+/** Where somebody at home gets what this teacher writes about one student. */
+async function findWriteHome(personId: string): Promise<string | null> {
+  const answer = await getPerson({ personId });
+  const student = answer.status === "ready" ? answer.data.student : null;
+  const classId = student?.classes[0]?.id;
+
+  return classId && student?.hears?.length ? getNewMessagePath({ classId, personId }) : null;
 }
 
 async function LanguageWeek({ params, searchParams }: PageProps) {
@@ -63,7 +74,10 @@ async function LanguageWeek({ params, searchParams }: PageProps) {
     notFound();
   }
 
-  const place = await readPlacement(classSubjectId, report.courseId, personId);
+  const [place, writeHome] = await Promise.all([
+    readPlacement(classSubjectId, report.courseId, personId),
+    student.minutes < student.target ? findWriteHome(personId) : null,
+  ]);
 
   return (
     <LearningNow
@@ -73,6 +87,7 @@ async function LanguageWeek({ params, searchParams }: PageProps) {
       from={index ? selected.from : undefined}
       place={place.status === "ready" ? place.data : null}
       canTeach={report.canTeach}
+      writeHome={writeHome}
     />
   );
 }
