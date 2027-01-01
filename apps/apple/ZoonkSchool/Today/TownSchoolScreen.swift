@@ -111,24 +111,25 @@ private struct TownSchoolParts: View {
   @ViewBuilder private var head: some View {
     let leaders = school.leaders ?? []
 
-    ThingHead(
-      school.name,
-      art: .crest(name: school.name, color: school.color, url: school.crestUrl),
-      line: leaders.first.map(\.line)
-        ?? (school.leaders == nil
-          ? nil
-          : String(
-            localized: "No principal yet", table: "Today",
-            comment: "A school whose town never invited who runs it.")))
-    ForEach(leaders, id: \.id) { leader in
-      VStack(alignment: .leading, spacing: 8) {
-        if leader.id != leaders.first?.id {
-          Text(verbatim: leader.line).typeStyle(.body).foregroundStyle(.mutedForeground)
+    TitleBlock {
+      ThingHead(
+        school.name, art: .crest(name: school.name, color: school.color, url: school.crestUrl),
+        line: leaders.first.map(\.line)
+          ?? (school.leaders == nil
+            ? nil
+            : String(
+              localized: "No principal yet", table: "Today",
+              comment: "A school whose town never invited who runs it.")))
+    } about: {
+      ForEach(leaders, id: \.id) { leader in
+        VStack(alignment: .leading, spacing: 8) {
+          if leader.id != leaders.first?.id {
+            Text(verbatim: leader.line).typeStyle(.body).foregroundStyle(.mutedForeground)
+          }
+          Reach(leader: leader)
         }
-        Reach(leader: leader)
+        .padding(.top, 10)
       }
-      .listRowSeparator(.hidden)
-      .listBlock()
     }
   }
 

@@ -28,6 +28,8 @@ struct AmountTiles: View {
             Text(amount, format: .number).typeStyle(.pageTitle)
             Text("minutes", tableName: "Teacher", comment: "Under a number of minutes, such as 20.")
               .typeStyle(.small)
+              .lineLimit(1)
+              .minimumScaleFactor(0.4)
           }
           .foregroundStyle(isOn ? Color(.background) : Color(.foreground))
           .coveredBySpinner(amount == saving)

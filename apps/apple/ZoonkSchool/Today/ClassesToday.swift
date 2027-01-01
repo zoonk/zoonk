@@ -158,14 +158,9 @@ struct ClassCircles: View {
         }
         .listBlock()
       } header: {
-        HStack {
-          SectionTitle(
-            Text(
-              "Classes", tableName: "Today", comment: "The groups of students a school teaches."))
-          detail(on: date, isToday: isToday)
-            .typeStyle(.body)
-            .foregroundStyle(.mutedForeground)
-        }
+        SectionTitle(
+          Text("Classes", tableName: "Today", comment: "The groups of students a school teaches.")
+        ) { detail(on: date, isToday: isToday) }
       }
     }
   }

@@ -155,6 +155,7 @@ private struct MeetingWeek: View {
           ForEach(days, id: \.self) { day in
             Text(verbatim: dayWords(day))
               .typeStyle(.meta.weight(.medium))
+              .dynamicTypeSize(...DynamicTypeSize.large)
               .multilineTextAlignment(.center)
               .frame(maxWidth: .infinity)
           }

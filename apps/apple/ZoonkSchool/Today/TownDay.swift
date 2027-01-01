@@ -78,8 +78,10 @@ extension Art {
   /// A school's mark where a picture goes.
   static func crest(name: String, color: String?, url: String?) -> Art {
     .drawing { side in
+      // A mark grows with the words, and here it has a picture's size already.
       AnyView(
-        SchoolCrest(name: name, color: color, url: url.flatMap(URL.init), size: side * 0.86))
+        SchoolCrest(name: name, color: color, url: url.flatMap(URL.init), size: side * 0.86)
+          .dynamicTypeSize(.large))
     }
   }
 
@@ -148,6 +150,10 @@ private struct TownSchoolCards: View {
 
   let schools: [TownSchool]
 
+  private let chevron = Text(Image(systemName: "chevron.forward"))
+    .foregroundStyle(.mutedForeground)
+    .accessibilityLabel(Text(verbatim: ""))
+
   var body: some View {
     let said = schools.compactMap(\.here?.value1)
 
@@ -185,27 +191,19 @@ private struct TownSchoolCards: View {
       }
       .listBlock()
     } header: {
-      HStack {
-        Button {
-          router.open(TownSchoolsPage())
-        } label: {
-          HStack(spacing: 4) {
-            SectionTitle(Text("Schools", tableName: "Today"))
-            DisclosureChevron()
+      Button {
+        router.open(TownSchoolsPage())
+      } label: {
+        SectionTitle(Text("\(Text("Schools", tableName: "Today")) \(chevron)")) {
+          if !said.isEmpty {
+            Text(
+              verbatim: hereWords(
+                said.reduce(0) { $0 + $1.here }, of: said.reduce(0) { $0 + $1.of },
+                isAll: schools.allSatisfy { $0.start != .ready || $0.isCounted }))
           }
-          .fixedSize()
-        }
-        Spacer(minLength: 8)
-        if !said.isEmpty {
-          Text(
-            verbatim: hereWords(
-              said.reduce(0) { $0 + $1.here }, of: said.reduce(0) { $0 + $1.of },
-              isAll: schools.allSatisfy { $0.start != .ready || $0.isCounted })
-          )
-          .typeStyle(.body)
-          .foregroundStyle(.mutedForeground)
         }
       }
+      .buttonStyle(.plain)
     }
   }
 }
