@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -19,6 +18,10 @@ import com.zoonk.android.ui.components.FilterTab
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.schools.ui.CoverGround
+import com.zoonk.schools.ui.Doors
+import com.zoonk.schools.ui.PictureKind
+import com.zoonk.schools.ui.SchoolCover
 import java.text.Normalizer
 import java.util.Locale
 import com.zoonk.android.R as ZoonkR
@@ -47,6 +50,7 @@ internal fun <T> ColumnScope.DayList(
     nameOf: (T) -> String,
     hasNeed: (T) -> Boolean,
     words: DayListWords,
+    cards: Boolean = false,
     row: @Composable (T) -> Unit,
 ) {
     val typed = rememberTextFieldState()
@@ -78,7 +82,9 @@ internal fun <T> ColumnScope.DayList(
         }
     }
     if (shown.isEmpty()) {
-        Text(words.nothing, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        SchoolCover(words.nothing, PictureKind.Unknown, ground = CoverGround.Calm)
+    } else if (cards) {
+        Doors { for (item in shown) row(item) }
     } else {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             for (item in shown) row(item)

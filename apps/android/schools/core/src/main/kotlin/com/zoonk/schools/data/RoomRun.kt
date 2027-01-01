@@ -9,7 +9,7 @@ import kotlin.math.abs
 import kotlin.time.Instant
 
 /** The most a check asks: a few minutes of a class. A test asks every one of its questions. */
-private const val CHECK_LENGTH = 5
+const val CHECK_LENGTH = 5
 private const val RACE_LENGTH = 8
 
 const val FEWEST_TEAMS = 2

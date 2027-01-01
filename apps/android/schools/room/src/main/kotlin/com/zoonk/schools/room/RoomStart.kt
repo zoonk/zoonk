@@ -1,6 +1,6 @@
 package com.zoonk.schools.room
 
-import androidx.annotation.StringRes
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,14 +15,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.feature.questions.ItemLine
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.SectionHeader
-import com.zoonk.android.ui.components.SelectionChip
-import com.zoonk.android.ui.components.SelectionChips
+import com.zoonk.android.ui.components.ButtonEdge
+import com.zoonk.android.ui.components.MenuSelect
+import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
@@ -35,8 +35,10 @@ import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.RoomQuestion
 import com.zoonk.schools.api.models.RoomToAsk
+import com.zoonk.schools.data.CHECK_LENGTH
 import com.zoonk.schools.data.lastTeams
 import com.zoonk.schools.ui.CoverButton
+import com.zoonk.schools.ui.CoverGround
 import com.zoonk.schools.ui.Door
 import com.zoonk.schools.ui.Doors
 import com.zoonk.schools.ui.PictureKind
@@ -46,6 +48,8 @@ import com.zoonk.schools.ui.SubjectPicture
 import com.zoonk.schools.ui.SubjectRow
 import com.zoonk.schools.ui.readName
 import com.zoonk.schools.ui.rememberOpenSchoolPage
+
+private enum class StartSheet { Questions, Others, Lessons, Cards }
 
 private val COLUMN = 640.dp
 
@@ -65,22 +69,23 @@ internal fun RoomStart(
     var isRace by rememberSaveable { mutableStateOf(false) }
     var teams by rememberSaveable { mutableStateOf(room.lastTeams()) }
 
+    BackHandler(enabled = isRace) { isRace = false }
+    val start = stringResource(R.string.school_room_start)
     TaskScaffold(
         onClose = onClose,
-        title = { Text(room.className) },
+        title = { Text(stringResource(R.string.school_class_ask)) },
         bottomBar =
-            if (set == null) {
-                null
-            } else {
+            if (isRace) {
                 {
                     TaskActionBar {
                         TaskActions { main ->
-                            Button(onClick = { onStart(usesCards && room.offersCards, if (isRace) teams else emptyList()) }, main) {
-                                Text(stringResource(R.string.school_room_start))
-                            }
+                            OutlinedButton({ isRace = false }) { Text(stringResource(R.string.school_room_back)) }
+                            Button({ onStart(usesCards, teams) }, main) { Text(start) }
                         }
                     }
                 }
+            } else {
+                null
             },
     ) { bars ->
         Column(
@@ -91,6 +96,10 @@ internal fun RoomStart(
                 .padding(pagePadding()),
             Arrangement.spacedBy(24.dp),
         ) {
+            if (isRace) {
+                PickTeams(room.students.filter { !it.isAway }, teams) { teams = it }
+                return@Column
+            }
             if (!isTest && room.subjects.size > 1) {
                 val language = currentLocale().language
                 SubjectRow(
@@ -110,57 +119,95 @@ internal fun RoomStart(
                 NothingToAsk(room)
                 return@Column
             }
-            val skill = room.skills.firstOrNull { it.id == set.skillId }
-            var preview by rememberSaveable(set.skillId) { mutableStateOf(false) }
-            SchoolCover(set.title, if (isTest) PictureKind.Test else PictureKind.AskClass, picture = skill?.picture) {
-                TextButton({ preview = true }) { Text(stringResource(R.string.school_room_preview)) }
-            }
-            if (preview) {
-                TitledSheet(set.title, onDismiss = { preview = false }) {
-                    Questions(set.questions)
+            var sheet by rememberSaveable { mutableStateOf<StartSheet?>(null) }
+            val questions = if (isTest) set.questions else set.questions.take(CHECK_LENGTH)
+            val count = pluralStringResource(R.plurals.school_room_questions, questions.size, questions.size)
+            val cards = stringResource(R.string.school_room_cards)
+            val others = stringResource(R.string.school_room_others)
+            val show = stringResource(R.string.school_room_show_lesson)
+            SchoolCover(
+                set.title,
+                PictureKind.AskClass,
+                chip = {
+                    TextButton({ sheet = StartSheet.Questions }, edge = ButtonEdge.Start) { Text(count) }
+                },
+                fields =
+                    if (room.offersCards && !isTest) {
+                        {
+                            MenuSelect(
+                                label = stringResource(R.string.school_room_how),
+                                options = listOf(true, false),
+                                value = usesCards,
+                                optionLabel = { if (it) cards else stringResource(R.string.school_room_hands) },
+                                onPick = { usesCards = it },
+                            )
+                        }
+                    } else {
+                        null
+                    },
+            ) { CoverButton(start) { onStart(usesCards && room.offersCards, emptyList()) } }
+            Doors {
+                if (!isTest) {
+                    Door(stringResource(R.string.school_room_race), PictureKind.Goal) { isRace = true }
+                    if (room.skills.size > 1) Door(others, PictureKind.Unknown) { sheet = StartSheet.Others }
                 }
+                if (room.lessons.isNotEmpty()) Door(show, PictureKind.Wall) { sheet = StartSheet.Lessons }
+                if (usesCards) Door(cards, PictureKind.Papers) { sheet = StartSheet.Cards }
             }
-            if (!isTest) {
-                SelectionChips {
-                    Way(R.string.school_room_questions, !isRace) { isRace = false }
-                    Way(R.string.school_room_race, isRace) { isRace = true }
+            val close = { sheet = null }
+            when (sheet ?: return@Column) {
+                StartSheet.Questions -> {
+                    TitledSheet(count, onDismiss = close) { Questions(questions) }
                 }
-            }
-            if (isRace) PickTeams(room.students.filter { !it.isAway }, teams) { teams = it }
-            if (room.offersCards && !isTest) {
-                SelectionChips {
-                    Way(R.string.school_room_cards, usesCards) { usesCards = true }
-                    Way(R.string.school_room_hands, !usesCards) { usesCards = false }
+
+                StartSheet.Cards -> {
+                    TitledSheet(cards, onDismiss = close) { HoldCard() }
                 }
-            }
-            if (usesCards) HoldCard()
-            if (!isTest) {
-                if (room.skills.size > 1) {
-                    Doors {
-                        for (one in room.skills) {
-                            Door(one.name, PictureKind.Practice, picture = one.picture, picked = one.id == set.skillId) { onSkill(one.id) }
+
+                StartSheet.Lessons -> {
+                    TitledSheet(show, onDismiss = close) { LessonsToShow(room) }
+                }
+
+                StartSheet.Others -> {
+                    TitledSheet(others, onDismiss = close) {
+                        Doors {
+                            for (one in room.skills) {
+                                Door(one.name, PictureKind.AskClass, picture = one.picture, picked = one.id == set.skillId) {
+                                    close()
+                                    onSkill(one.id)
+                                }
+                            }
                         }
                     }
                 }
-                LessonsToShow(room)
             }
         }
     }
 }
 
-/** A class with no question yet: a lesson to show whole, or what it's at, each a tap from having a lesson and its questions written. */
 @Composable
 private fun NothingToAsk(room: RoomToAsk) {
-    val openSchoolPage = rememberOpenSchoolPage()
-    SchoolCover(stringResource(R.string.school_room_nothing), PictureKind.Plan, line = stringResource(R.string.school_room_appear)) {
-        CoverButton(stringResource(R.string.school_room_plans)) {
-            openSchoolPage("classes/${room.classId}/plan?subject=${room.classSubjectId}")
-        }
+    if (room.lessons.isNotEmpty()) {
+        LessonsToShow(room)
+        return
     }
-    LessonsToShow(room)
-    Doors {
-        for (topic in room.topics) {
-            Door(topic.title, PictureKind.Lesson, picture = topic.picture) {
+    val openSchoolPage = rememberOpenSchoolPage()
+    val topic = room.topic
+    if (topic == null) {
+        SchoolCover(stringResource(R.string.school_room_nothing), PictureKind.Plan, line = stringResource(R.string.school_room_appear)) {
+            CoverButton(stringResource(R.string.school_room_plans)) {
+                openSchoolPage("classes/${room.classId}/plan?subject=${room.classSubjectId}")
+            }
+        }
+    } else {
+        SchoolCover(
+            topic.title,
+            PictureKind.Lesson,
+            line = stringResource(R.string.school_room_once_planned),
+            picture = topic.picture,
+            ground = CoverGround.Unwritten,
+        ) {
+            CoverButton(stringResource(R.string.school_room_make_plan)) {
                 openSchoolPage("library/${topic.id}/plan?class=${room.classSubjectId}")
             }
         }
@@ -169,9 +216,7 @@ private fun NothingToAsk(room: RoomToAsk) {
 
 @Composable
 private fun LessonsToShow(room: RoomToAsk) {
-    if (room.lessons.isEmpty()) return
     val openSchoolPage = rememberOpenSchoolPage()
-    SectionHeader(stringResource(R.string.school_room_show_lesson))
     Doors {
         for (lesson in room.lessons) {
             Door(lesson.title, PictureKind.Wall, picture = lesson.picture) {
@@ -180,13 +225,6 @@ private fun LessonsToShow(room: RoomToAsk) {
         }
     }
 }
-
-@Composable
-private fun Way(
-    @StringRes words: Int,
-    selected: Boolean,
-    onPick: () -> Unit,
-) = SelectionChip(stringResource(words), selected, onPick, role = Role.RadioButton)
 
 @Composable
 private fun Questions(questions: List<RoomQuestion>) {

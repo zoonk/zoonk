@@ -180,13 +180,7 @@ private fun Talk(
             items(said.drop(first), key = { it.id }, contentType = { "said" }) {
                 Said(app, it, talk.timeZone, waiting[it.deliveryId], onOpen)
             }
-            item(contentType = "kept") {
-                Text(
-                    stringResource(R.string.school_messages_kept),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
+            if (!canWrite) item(contentType = "kept") { KeptNotice() }
         }
     }
 }
@@ -354,5 +348,15 @@ private fun WriteBar(
                 busy = model.isSending,
             ) { Icon(painterResource(ZoonkR.drawable.ic_send), contentDescription = stringResource(R.string.school_messages_send)) }
         }
+        KeptNotice()
     }
+}
+
+@Composable
+private fun KeptNotice() {
+    Text(
+        stringResource(R.string.school_messages_kept),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodySmall,
+    )
 }

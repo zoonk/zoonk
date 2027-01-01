@@ -7,7 +7,6 @@
     <string name="school_writing_to_family">Write to their family</string>
     <!-- On the page of messages: writes to families. -->
     <string name="school_writing_write">Write</string>
-    <string name="school_writing_who">Who needs this?</string>
     <!-- Picks one or a few students whose families get a message. -->
     <string name="school_writing_pick">Pick students</string>
     <string name="school_writing_students">Students</string>
@@ -72,10 +71,10 @@
     <string name="school_meetings_offered">Families can pick a time now</string>
     <string name="school_meetings_needs_link">Paste the video’s link</string>
     <string name="school_meetings_no_times">No time fits there. Look at the hours again.</string>
-    <string name="school_writing_address">Who is it for?</string>
+    <string name="school_writing_address">Which families?</string>
     <string name="school_writing_name">A name</string>
     <string name="school_writing_not_yet">Not yet</string>
-    <string name="school_meetings_when">When can you meet?</string>
+    <string name="school_meetings_when">When can you meet families?</string>
     <string name="school_meetings_previous">Previous week</string>
     <string name="school_meetings_next">Next week</string>
     <string name="school_meetings_other">Other hours</string>
@@ -87,4 +86,5 @@
         <item quantity="one">Pick up to %1$d separate block of time.</item>
         <item quantity="other">Pick up to %1$d separate blocks of time.</item>
     </plurals>
+    <string name="school_writing_replied">Wrote back</string>
 </resources>

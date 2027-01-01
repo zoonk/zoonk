@@ -1,6 +1,7 @@
 package com.zoonk.schools.ui
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -34,9 +35,11 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.zoonk.android.ui.components.GoalRing
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
@@ -117,26 +120,23 @@ fun FaceGrid(
 ) = SchoolGrid(74.dp, 6.dp, modifier, content)
 
 @Composable
-fun StudentTiles(
+fun StudentFaces(
     students: List<SchoolPerson>,
-    modifier: Modifier = Modifier,
+    numbers: List<Long> = emptyList(),
     onClick: (SchoolPerson) -> Unit,
 ) {
-    FaceGrid(modifier) {
-        for (student in students) {
-            FaceTile(
+    FaceGrid {
+        students.forEachIndexed { index, student ->
+            val number = numbers.getOrNull(index)
+            FaceResult(
+                student.id,
                 initialsOf(student.name),
-                student.short,
-                student.name,
-                note = "",
-                isChecked = false,
-                tone = FaceTone.Plain,
-                enabled = true,
-                onPress = { onClick(student) },
-                personId = student.id,
+                name = listOfNotNull(number, student.short).joinToString("  "),
+                description = (listOfNotNull(number, student.name) + student.alerts).joinToString(),
+                line = null,
+                share = null,
                 alerts = student.alerts,
-                opens = true,
-            )
+            ) { onClick(student) }
         }
     }
 }
@@ -156,7 +156,6 @@ fun FaceTile(
     answered: Boolean? = null,
     personId: String = fullName,
     alerts: List<String> = emptyList(),
-    opens: Boolean = false,
     line: String? = null,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -168,13 +167,8 @@ fun FaceTile(
             modifier
                 .fillMaxWidth()
                 .clip(shape)
-                .then(
-                    if (opens) {
-                        Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onPress)
-                    } else {
-                        Modifier.toggleable(isChecked, enabled = enabled, role = Role.Checkbox) { onPress() }
-                    },
-                ).then(if (tone == FaceTone.Outline) Modifier.border(2.dp, colors.onSurface, shape) else Modifier)
+                .toggleable(isChecked, enabled = enabled, role = Role.Checkbox) { onPress() }
+                .then(if (tone == FaceTone.Outline) Modifier.border(2.dp, colors.onSurface, shape) else Modifier)
                 .semantics { contentDescription = said },
         shape = shape,
         color =
@@ -213,3 +207,79 @@ private fun Corner(
 ) = Icon(painterResource(icon), contentDescription = null, modifier.padding(6.dp).size(CORNER * glyphScale()), tint)
 
 private val CORNER: Dp = 14.dp
+
+@Composable
+fun ProgressFace(
+    personId: String,
+    initials: String,
+    share: Float?,
+    size: Dp,
+) {
+    val face = size * 0.82f
+    if (share != null && share < 1f) {
+        GoalRing(share, size = size) { PersonFace(personId, initials, size = face) }
+    } else {
+        Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+            PersonFace(personId, initials, size = face)
+            if (share != null) {
+                Icon(
+                    painterResource(ZoonkR.drawable.ic_check),
+                    contentDescription = null,
+                    modifier =
+                        Modifier
+                            .align(Alignment.BottomEnd)
+                            .size(size * 0.36f)
+                            .background(MaterialTheme.colorScheme.tertiary, CircleShape)
+                            .border(2.dp, MaterialTheme.colorScheme.surface, CircleShape)
+                            .padding(size * 0.08f),
+                    tint = MaterialTheme.colorScheme.onTertiary,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun FaceResult(
+    personId: String,
+    initials: String,
+    name: String,
+    description: String,
+    line: String?,
+    share: Float?,
+    alerts: List<String> = emptyList(),
+    onClick: () -> Unit,
+) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .clickable(role = Role.Button, onClick = onClick)
+            .clearAndSetSemantics { contentDescription = description }
+            .padding(vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        ProgressFace(personId, initials, share, 60.dp)
+        Text(name, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
+        line?.let {
+            Text(
+                it,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+                textAlign = TextAlign.Center,
+            )
+        }
+        if (alerts.isNotEmpty()) {
+            val tint = MaterialTheme.zoonk.warningText
+            Icon(painterResource(ZoonkR.drawable.ic_warning), null, Modifier.size(14.dp), tint = tint)
+            Text(
+                alerts.joinToString(),
+                color = tint,
+                style = MaterialTheme.typography.labelSmall,
+                textAlign = TextAlign.Center,
+                maxLines = 4,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}

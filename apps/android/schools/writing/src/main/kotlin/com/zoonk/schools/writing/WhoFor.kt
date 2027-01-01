@@ -55,7 +55,7 @@ internal fun WhoFor(
     onPick: (List<String>) -> Unit,
 ) {
     var isPicking by rememberSaveable { mutableStateOf(false) }
-    Labeled(R.string.school_writing_who) {
+    Labeled(R.string.school_writing_address) {
         SelectionChips {
             recipients.groups.forEach { SelectionChip(it.words(), who == it.id, { onWho(it.id) }, role = Role.RadioButton) }
             SelectionChip(stringResource(R.string.school_writing_pick), who == SOME, { isPicking = true }, role = Role.RadioButton)

@@ -18,8 +18,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
@@ -32,9 +34,12 @@ import com.zoonk.schools.navigation.MeetingsPage
 import com.zoonk.schools.navigation.NewMessagePage
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.ui.ClassCircle
+import com.zoonk.schools.ui.CoverGround
 import com.zoonk.schools.ui.LocalPeopleHere
 import com.zoonk.schools.ui.PageColumn
+import com.zoonk.schools.ui.PictureKind
 import com.zoonk.schools.ui.ResourcePage
+import com.zoonk.schools.ui.SchoolCover
 import com.zoonk.schools.ui.TalkRow
 import com.zoonk.schools.ui.ThingHead
 import com.zoonk.android.R as ZoonkR
@@ -86,7 +91,9 @@ internal fun ChooseFamily(
                 }
             }
             if (school.areas["contacts"] == SchoolAreaAction.CHANGE && query.isEmpty()) {
-                TextButton({ navigator.open(NewMessagePage(school.id)) }) { Text(stringResource(R.string.school_messages_to_school)) }
+                TextButton({
+                    navigator.open(NewMessagePage(school.id))
+                }, edge = ButtonEdge.Start) { Text(stringResource(R.string.school_messages_to_school)) }
             }
             val recent =
                 talks.value.orEmpty().filter {
@@ -96,7 +103,13 @@ internal fun ChooseFamily(
                                 it.children.any { child -> child.contains(query, ignoreCase = true) }
                         )
                 }
-            if (query.isNotEmpty() && classes.isEmpty() && recent.isEmpty()) Text(stringResource(R.string.school_today_nobody_found))
+            if (classes.isEmpty() && recent.isEmpty() && (talks is LoadState.Loaded || talks == LoadState.Empty)) {
+                if (query.isEmpty()) {
+                    SchoolCover(stringResource(R.string.school_messages_none), PictureKind.Message, ground = CoverGround.Unwritten)
+                } else {
+                    SchoolCover(stringResource(R.string.school_today_nobody_found), PictureKind.Unknown, ground = CoverGround.Calm)
+                }
+            }
             for (talk in recent) {
                 TalkRow(talk, school, isSeveral = false) { onTalk(talk.id) }
             }

@@ -4,20 +4,20 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.zoonk.schools.app.SchoolsContainer
+import com.zoonk.schools.navigation.ClassDestination
 import com.zoonk.schools.navigation.ClassPage
 import com.zoonk.schools.navigation.ClassWorkPage
 import com.zoonk.schools.navigation.SchoolNavigator
-import com.zoonk.schools.navigation.SchoolPage
 import com.zoonk.schools.navigation.StudentPage
 import kotlinx.serialization.Serializable
 
 @Serializable
-data object AllClassesPage : SchoolPage
+data object AllClassesPage : ClassDestination
 
 @Serializable
 internal data class StudentsPage(
     val page: ClassPage,
-) : SchoolPage
+) : ClassDestination
 
 internal enum class DetailOf { Work, Days, Notes, Family }
 
@@ -25,7 +25,7 @@ internal enum class DetailOf { Work, Days, Notes, Family }
 internal data class StudentDetail(
     val page: StudentPage,
     val part: DetailOf,
-) : SchoolPage
+) : ClassDestination
 
 /** [onOpenTalk] opens a talk by one of its messages. */
 fun EntryProviderScope<NavKey>.classesEntries(
