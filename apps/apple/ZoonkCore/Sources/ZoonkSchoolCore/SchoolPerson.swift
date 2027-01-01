@@ -25,17 +25,20 @@ public struct SchoolPerson: Codable, Hashable, Sendable {
   /// Nil for a child and a family, whose session is no account.
   public let email: String?
   public let name: String?
+  /// A student's, by their grade. Nil for everybody else, and for one in no class.
+  public let age: Int?
   public let buddy: Buddy?
   public let schools: [SchoolHere]
 
   public init(
-    kind: Kind, accountID: String? = nil, email: String? = nil, name: String?, buddy: Buddy? = nil,
-    schools: [SchoolHere]
+    kind: Kind, accountID: String? = nil, email: String? = nil, name: String?, age: Int? = nil,
+    buddy: Buddy? = nil, schools: [SchoolHere]
   ) {
     self.kind = kind
     self.accountID = accountID
     self.email = email
     self.name = name
+    self.age = age
     self.buddy = buddy
     self.schools = schools
   }

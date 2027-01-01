@@ -18,19 +18,29 @@ private struct OwnWorkScreen: View {
   @State private var recorder = VoiceRecorder(
     maxDuration: HandInFlow.longestVoice / .seconds(1))
   @State private var way: FileWay?
+  /// What the teacher wrote is read first, and another go is a press of its own.
+  @State private var isAgain = false
 
   let page: OwnWorkPage
 
   /// Handed in now, the work would go without it.
   private var isRecording: Bool { recorder.isRecording || recorder.status == .acquiring }
   private var read: Resource<OwnWork> { dependencies.student.handIn[page.assignmentID] }
+  private var isReading: Bool {
+    guard !isAgain, flow?.isOpen == true, case .toHandIn(let work)? = read.value else {
+      return false
+    }
+    return work.reply?.again == true
+  }
 
   var body: some View {
-    OwnPage(page.title, read) { work in
+    OwnPage(page.title, read, head: head) { work in
       switch work {
       case .toHandIn(let work):
         if let flow, let task = flow.task {
-          HandInSections(work: work, task: task, flow: flow, recorder: recorder, way: $way)
+          HandInSections(
+            work: work, task: task, flow: flow, isOpen: flow.isOpen && !isReading,
+            recorder: recorder, way: $way)
         }
       case .replied(let reply): RepliedSections(reply: reply)
       }
@@ -44,6 +54,26 @@ private struct OwnWorkScreen: View {
     .onVisitEnd {
       recorder.cancel()
       flow?.leave()
+    }
+  }
+
+  /// Its picture on Today: a lesson's own, a text's pencil, and the subject's for anything else.
+  private func head(_ work: OwnWork) -> ThingHead<EmptyView> {
+    switch work {
+    case .toHandIn(let work):
+      let day = work.dueOn.map { last in
+        SchoolDay.test(
+          SchoolDay.inLine(last, today: work.today), on: last, opensOn: nil, today: work.today
+        ).labelCased(.appLanguage)
+      }
+      return ThingHead(
+        work.title,
+        art: work.readFor == nil
+          ? .subject(work.subjectKey, languages: work.languages) : .kind(.writing), line: day)
+    case .replied(let reply):
+      return ThingHead(
+        reply.title,
+        art: .topic(reply.picture, kind: reply.kind == .practice ? .practice : .lesson))
     }
   }
 
@@ -69,7 +99,16 @@ private struct OwnWorkScreen: View {
     switch read.value {
     case .toHandIn:
       if let flow {
-        if flow.isOpen {
+        if isReading {
+          Button {
+            isAgain = true
+          } label: {
+            Text(
+              "Try again", tableName: "Study",
+              comment: "Takes a test they already handed in once more.")
+          }
+          .buttonStyle(.mainAction)
+        } else if flow.isOpen {
           BusyButton(isBusy: flow.isSending) {
             flow.handIn()
           } label: {
@@ -79,6 +118,7 @@ private struct OwnWorkScreen: View {
           .disabled((!flow.mayHandIn || isRecording) && !flow.isSending)
         } else if flow.task?.state == .handedIn, flow.task?.workID != nil {
           BusyButton(isBusy: flow.isSending) {
+            isAgain = true
             flow.takeBack()
           } label: {
             Text(
@@ -128,50 +168,71 @@ private struct HandInSections: View {
   let work: WorkToHandIn
   let task: HandInTask
   @Bindable var flow: HandInFlow
+  let isOpen: Bool
   let recorder: VoiceRecorder
   @Binding var way: FileWay?
+  @State private var isWriting = false
+
+  /// A text is written here, and so is anything with no other way. Else it's one of the pictures.
+  private var hasBox: Bool {
+    task.asksText
+      && (isWriting || task.isText || work.accepts.count == 1 || !flow.text.isEmpty)
+  }
 
   /// Once it's checked point by point, the reply already shows the text.
   private var isInReply: Bool { task.state == .checked && work.reply?.points.isEmpty == false }
 
   var body: some View {
     if let reply = work.reply, task.state != .handedIn {
-      if !reply.words.isEmpty { Section { TeacherReplyWords(words: reply.words) } }
+      if !reply.words.isEmpty {
+        Section { TeacherReplyWords(words: reply.words, from: reply.from?.value1) }
+      }
       if !reply.points.isEmpty { TextReply(reply: reply) }
     }
 
     // The parts of one page, a page's gap apart, rather than rows of one list.
     if !work.prompt.isEmpty {
       Section {
-        Text(verbatim: work.prompt)
-          .typeStyle(.reading)
-          .listBlock()
+        HStack(alignment: .top, spacing: 16) {
+          Text(verbatim: work.prompt)
+            .typeStyle(isOpen ? .reading : .note)
+            .foregroundStyle(isOpen ? Color(.foreground) : .mutedForeground)
+            .frame(maxWidth: .infinity, alignment: .leading)
+          HeardByYoung(words: work.prompt)
+        }
+        .listBlock()
       }
     }
 
     if !work.texts.isEmpty {
       Section {
-        TextsFirst(texts: work.texts, startsOpen: flow.isOpen && work.text.isEmpty)
+        TextsFirst(texts: work.texts, startsOpen: isOpen && work.text.isEmpty)
       }
     }
 
-    if flow.isOpen, let points = work.readFor, !points.isEmpty {
+    if isOpen, let points = work.readFor, !points.isEmpty {
       Section { ReadFor(points: points) }
     }
 
-    if task.state == .handedIn { Section { WithTeacher() } }
-    if task.asksText, !isInReply { Section { written } }
-    if flow.isOpen, let note = flow.pageNote { Section { PageNoteLine(note: note) } }
+    if isOpen ? hasBox : !task.text.isEmpty && !isInReply { Section { written } }
+    if isOpen, let note = flow.pageNote { Section { PageNoteLine(note: note) } }
 
     Section {
-      WorkFiles(accepts: work.accepts, task: task, flow: flow, recorder: recorder, way: $way)
+      WorkTiles(task: task, flow: flow, isOpen: isOpen)
+      if isOpen {
+        WaysToHandIn(
+          accepts: work.accepts, flow: flow, recorder: recorder, way: $way,
+          write: task.asksText && !hasBox ? { isWriting = true } : nil)
+      }
     }
+
+    if task.state == .handedIn { Section { WithTeacher() } }
   }
 
   @ViewBuilder private var written: some View {
-    if flow.isOpen {
-      WrittenAnswer(flow: flow)
-    } else if !task.text.isEmpty {
+    if isOpen {
+      WrittenAnswer(flow: flow, startsHere: isWriting)
+    } else {
       Text(verbatim: task.text)
         .typeStyle(.reading)
         .textSelection(.enabled)
@@ -187,9 +248,7 @@ private struct WithTeacher: View {
 
   var body: some View {
     HStack(spacing: 10) {
-      Image(systemName: "checkmark")
-        .foregroundStyle(Color(.success))
-        .accessibilityHidden(true)
+      DoneMark()
       Text(Self.words)
     }
     .typeStyle(.rowTitle)
@@ -200,6 +259,8 @@ private struct WithTeacher: View {
 
 private struct WrittenAnswer: View {
   @Bindable var flow: HandInFlow
+  /// They just pressed "Write".
+  let startsHere: Bool
   @State private var isFocused = false
 
   var body: some View {
@@ -215,6 +276,7 @@ private struct WrittenAnswer: View {
     )
     .environment(\.typeStyle, .reading)
     .fieldBorder(isFocused: isFocused)
+    .onAppear { if startsHere { isFocused = true } }
     .listBlock()
   }
 }

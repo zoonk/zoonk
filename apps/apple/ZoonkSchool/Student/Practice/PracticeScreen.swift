@@ -89,7 +89,7 @@ private struct PlayedPractice: View {
   var body: some View {
     StudyTask(title: practice.title, signing: signing) {
       if case .finished(let marks) = run.phase {
-        StudyEnd(title: practice.title, marks: marks)
+        StudyEnd(title: practice.title) { StudyEndMarks(marks: marks) }
           .toolbar(removing: .title)
           .bottomBar {
             BarLines(spacing: 8) {

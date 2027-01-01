@@ -81,11 +81,18 @@ private struct PlaceRoot: View {
         .onGeometryChange(for: CGFloat.self, of: \.size.width) { barWidth = $0 }
         .onPreferenceChange(BarTitleShownKey.self) { isTitleInBar = $0 }
         .toolbar {
-          PersonBar(
-            person: person, nameWidth: nameWidth, hasTitle: isTitleInBar, hasWeek: hasWeek)
+          if person.who.kind == .student {
+            StudentBar(person: person)
+          } else {
+            PersonBar(
+              person: person, nameWidth: nameWidth, hasTitle: isTitleInBar, hasWeek: hasWeek)
+          }
         }
+        .toolbarVisibility(person.who.isYoung ? .hidden : .automatic, for: .tabBar)
         .failureScreen(place.failureScreen)
-        .navigationDestination(for: AnySchoolPage.self) { $0.screen }
+        .navigationDestination(for: AnySchoolPage.self) {
+          $0.screen.raisesHand(for: person.who)
+        }
     }
   }
 }

@@ -70,6 +70,8 @@ final class StudentStore {
   let talk: Resource<OwnTalk>
 
   @ObservationIgnored let subject: ReadsByID<String, OwnSubjectPage>
+  /// A language's next lesson and the week's minutes, which each thing done in it changes.
+  @ObservationIgnored let language: ReadsByID<OwnLanguage, MyLanguage>
   @ObservationIgnored let testResult: ReadsByID<String, OwnTestResult>
   @ObservationIgnored let work: ReadsByID<String, GivenWork>
   // What a student does on these pages is written into the read as the school saves it, and each
@@ -135,6 +137,16 @@ final class StudentStore {
       cache.resource(audience: .signedIn, domains: [.ownWork]) { session in
         try await client.ask(session) {
           try await $0.openMySubject(body: .json(.init(classSubjectId: id))).ok.body.json.data
+        }
+      }
+    }
+    language = ReadsByID { language in
+      cache.resource(audience: .signedIn, domains: [.ownWork]) { session in
+        try await client.ask(session) {
+          try await $0.seeMyLanguage(
+            body: .json(
+              .init(classSubjectId: language.classSubjectID, courseId: language.courseID))
+          ).ok.body.json.data
         }
       }
     }
@@ -233,6 +245,8 @@ final class StudentStore {
     guard let owner = cache.session.current?.ownerID, var lines = talk.value else { return }
     lines.asked = nil
     lines.helper = nil
+    lines.helpers = []
+    lines.isAnybodyThere = false
     kept.keep(lines, as: Self.lines(of: owner), of: owner)
   }
 
@@ -324,13 +338,14 @@ final class StudentStore {
     }
   }
 
-  /// One press, with no reason asked. The page then says who knows.
-  func askForPerson(key: UUID) async -> MutationResult<SchoolAnswer<Void>> {
+  /// The one they picked hears first, with no reason asked. The page then says who knows.
+  func askForPerson(_ helperID: String, key: UUID) async -> MutationResult<SchoolAnswer<Void>> {
     await cache.change { [client, cache] session in
       let person = try cache.session.ownID
       _ = try await client.change(session, key: key) {
         try await $0.askForPerson(
-          headers: .init(idempotencyKey: $1), body: .json(.init(personId: person))
+          headers: .init(idempotencyKey: $1),
+          body: .json(.init(personId: person, helperId: helperID))
         ).ok
       }
     }

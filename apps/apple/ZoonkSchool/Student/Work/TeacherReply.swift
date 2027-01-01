@@ -4,20 +4,45 @@ import ZoonkSchoolsAPI
 /// What a teacher wrote back, first on the page it's about.
 struct TeacherReplyWords: View {
   let words: String
+  let from: SchoolSchemas.ReplyTeacher?
 
   var body: some View {
-    HStack(alignment: .firstTextBaseline, spacing: 12) {
-      Image(systemName: "envelope")
-        .foregroundStyle(.mutedForeground)
-        .accessibilityLabel(Text("From your teacher", tableName: "Study"))
+    HStack(alignment: .top, spacing: 16) {
+      if let from {
+        PersonFace(person: FacePerson(id: from.id, name: from.name), size: 44)
+      } else {
+        Image(systemName: "envelope").foregroundStyle(.mutedForeground)
+      }
       Text(verbatim: words)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .typeStyle(.reading)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .accessibilityLabel(
+          Text(verbatim: [from?.name ?? Self.teacher, words].joined(separator: ", ")))
+      HeardByYoung(words: words)
     }
-    .typeStyle(.reading)
-    .padding(16)
-    .panel()
-    .accessibilityElement(children: .combine)
+    .padding(20)
+    .background(
+      from == nil ? Color.muted.opacity(0.6) : Color.success.opacity(0.15),
+      in: .rect(cornerRadius: Radius.xl, style: .continuous)
+    )
     .listBlock()
+  }
+
+  private static var teacher: String {
+    String(localized: "Your teacher wrote", table: "Today")
+  }
+}
+
+/// Words a child who doesn't read yet can press to hear. Nothing for anybody else.
+struct HeardByYoung: View {
+  @Environment(SchoolSessions.self) private var sessions
+
+  let words: String
+
+  var body: some View {
+    if sessions.current?.who.isYoung == true {
+      ReadAloudButton(language: Locale.appLanguage.identifier, lines: [words])
+    }
   }
 }
 
@@ -26,7 +51,7 @@ struct RepliedSections: View {
   let reply: TeachersReply
 
   var body: some View {
-    Section { TeacherReplyWords(words: reply.words) }
+    Section { TeacherReplyWords(words: reply.words, from: reply.from?.value1) }
 
     if !reply.answers.isEmpty {
       Section {

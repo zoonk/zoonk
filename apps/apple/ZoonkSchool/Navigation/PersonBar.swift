@@ -121,7 +121,8 @@ private struct WidthCap: Layout {
   }
 }
 
-private struct AccountMenu: View {
+/// Under somebody's face: who they are and the way out. A student's is the buddy they picked.
+struct AccountMenu: View {
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolRouter.self) private var router
 
@@ -158,7 +159,11 @@ private struct AccountMenu: View {
         }
       }
     } label: {
-      Face(initials: Face.initials(of: name))
+      if let buddy = person.who.buddy {
+        BuddyFigure(look: buddy.look, height: 32)
+      } else {
+        Face(initials: Face.initials(of: name))
+      }
     }
     .accessibilityLabel(
       Text("Your account, \(name)", tableName: "Places", comment: "The menu with who is signed in")

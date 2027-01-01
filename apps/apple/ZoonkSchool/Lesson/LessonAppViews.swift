@@ -23,7 +23,7 @@ struct LessonAppViews {
   var unwrittenHasTitle: Bool { false }
 
   func saveButton(for lesson: PlayableLesson) -> some View { EmptyView() }
-  func reportItem(for step: LessonStep) -> some View { StudyMenuItems(signing: signing) }
+  func reportItem(for step: LessonStep) -> some View { SigningItem(choice: signing) }
 
   func refused(_ refusal: LessonRunRefusal, retry: @escaping () -> Void) -> some View {
     SchoolLessonUnavailable(refusal: refusal, retry: retry)
@@ -55,6 +55,7 @@ extension View {
     @ViewBuilder items: () -> Items
   ) -> some View {
     signButton(app.signing)
+      .taskAction { RaisedHand() }
       .taskOptions(isShown: isShown, label: label, items)
   }
 

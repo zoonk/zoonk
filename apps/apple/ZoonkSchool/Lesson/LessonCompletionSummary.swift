@@ -3,6 +3,7 @@ struct LessonCompletionSummary: Hashable, Sendable {
   struct Next: Hashable, Sendable {
     let lesson: UnopenedLesson
     let title: String
+    let picture: WirePicture?
   }
 
   let marks: StudyMarks

@@ -163,51 +163,6 @@ extension DayPage where Action == EmptyView, Lead == EmptyView {
   }
 }
 
-/// The one thing Today puts first.
-struct TopCard<Content: View>: View {
-  @ViewBuilder let content: Content
-
-  var body: some View {
-    Section {
-      CardFace { content }
-        .listBlock()
-    }
-  }
-}
-
-/// That card without a row of its own.
-struct CardFace<Content: View>: View {
-  @ViewBuilder let content: Content
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 12) { content }
-      .padding(20)
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .overlay {
-        RoundedRectangle(cornerRadius: Radius.xxl).strokeBorder(Color(.border))
-      }
-      .accessibilityElement(children: .contain)
-  }
-}
-
-/// Nothing left to do, said as the good thing it is.
-struct AllDone: View {
-  let words: LocalizedStringResource
-
-  var body: some View {
-    Section {
-      HStack(spacing: 10) {
-        Image(systemName: "checkmark")
-          .foregroundStyle(Color(.success))
-          .accessibilityHidden(true)
-        Text(words)
-      }
-      .typeStyle(.body)
-      .listBlock()
-    }
-  }
-}
-
 struct DayDetail: View {
   let words: String
   /// Numbers and codes line up in `data`. Plain words are `meta`.

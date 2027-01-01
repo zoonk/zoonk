@@ -22,8 +22,17 @@ struct SchoolLessonEnd: View {
           DrawnCertificate(certificate: certificate)
         }
       } else {
-        StudyEnd(
-          title: title, marks: completion.summary?.marks, next: completion.summary?.next?.title)
+        StudyEnd(title: title) {
+          if let marks = completion.summary?.marks { StudyEndMarks(marks: marks) }
+        } foot: {
+          if let next = completion.summary?.next {
+            HStack(spacing: 12) {
+              ArtView(art: .topic(next.picture, kind: .lesson), side: 48)
+              Text(withSigns: next.title).typeStyle(.rowTitle)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+          }
+        }
       }
     }
     .toolbar(removing: .title)

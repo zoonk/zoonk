@@ -215,7 +215,7 @@ struct SchoolLessonAPI {
         summary.next = .init(
           lesson: UnopenedLesson(
             classSubjectID: work.classSubjectID, courseID: course, lessonID: next.id),
-          title: next.title)
+          title: next.title, picture: next.picture)
       } else {
         let taken = try await client.change(session) {
           try await $0.takeCertificate(

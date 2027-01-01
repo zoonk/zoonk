@@ -10,26 +10,43 @@ struct SubjectPage: SchoolPage {
   var screen: some View { SubjectScreen(page: self) }
 }
 
-/// The course in its own order, then whatever else the teacher gave in this subject.
+/// The course in its own order, then whatever else the teacher gave in this subject. A language
+/// starts with its own cover.
 private struct SubjectScreen: View {
   private typealias Lesson = OwnSubjectPage.UnitsPayloadPayload.LessonsPayloadPayload
 
   @Environment(SchoolDependencies.self) private var dependencies
   @State private var opener = ItemOpener()
   @State private var certificate = OneChange()
+  @State private var languageChange = OneChange()
 
   let page: SubjectPage
 
   var body: some View {
     OwnPage(page.name, dependencies.student.subject[page.classSubjectID]) { subject in
       if let course = subject.finishedCourseId {
-        OwnCertificateRow(
+        OwnCertificateDoor(
           opening: certificate, classSubjectID: page.classSubjectID, courseID: course)
+      }
+
+      if let course = subject.speakingCourseId {
+        Section {
+          CoverShelf {
+            LanguageCover(
+              language: OwnLanguage(
+                classSubjectID: page.classSubjectID, courseID: course, name: page.name),
+              change: languageChange)
+          }
+          .listBlock()
+        }
       }
 
       ForEach(subject.units, id: \.id) { unit in
         Section {
-          ForEach(unit.lessons, id: \.key) { row($0) }
+          Doors {
+            ForEach(unit.lessons, id: \.key) { door($0, in: subject) }
+          }
+          .listBlock()
         } header: {
           SectionTitle(Text(withSigns: unit.title))
         }
@@ -37,67 +54,71 @@ private struct SubjectScreen: View {
 
       if !subject.others.isEmpty {
         Section {
-          ForEach(subject.others, id: \.key) { other in
-            ItemRow(
-              item: other.item, opener: opener,
-              end: other.isAgain ? String(localized: "Try again", table: "Study") : nil
-            ) {
-              if other.isDone { FinishedMark() } else { StatusMark(status: .todo) }
+          Doors {
+            ForEach(subject.others, id: \.key) { other in
+              ItemDoor(
+                item: other.item, languages: subject.languages, opener: opener,
+                line: other.isAgain
+                  ? String(
+                    localized: "Try again", table: "Study",
+                    comment: "Takes a test they already handed in once more.") : nil,
+                isDone: other.isDone && !other.isAgain)
             }
           }
+          .listBlock()
         } header: {
           SectionTitle(Text("From your teacher", tableName: "Study"))
         }
       }
+
+      if opener.failed { Section { NotSavedLine().listBlock() } }
     }
     .detailLayout()
     .onVisitEnd {
       opener.leave()
       certificate.leave()
+      languageChange.leave()
     }
   }
 
   @ViewBuilder
-  private func row(_ lesson: Lesson) -> some View {
+  private func door(_ lesson: Lesson, in subject: OwnSubjectPage) -> some View {
     if let item = lesson.item?.value1 {
-      ItemRow(item: item, title: lesson.title, opener: opener) {
-        switch lesson.state {
-        case .done: FinishedMark()
-        case .next:
-          StatusMark(status: .next)
-            .named(
-              Text(
-                "Next", tableName: "Study",
-                comment: "[navigation-action] The lesson a student does next."))
-        case .ahead, .open, .unrecognized: StatusMark(status: .todo)
-        }
-      }
+      ItemDoor(
+        item: item, languages: subject.languages, opener: opener, title: lesson.title,
+        line: lesson.state == .next
+          ? String(
+            localized: "Next", table: "Study",
+            comment: "[navigation-action] The lesson a student does next.") : nil,
+        isDone: lesson.state == .done)
     } else {
-      ListRow(Text(withSigns: lesson.title).foregroundStyle(.mutedForeground)) {
-        StatusMark(status: .todo)
-          .named(Text("Your class isn’t there yet", tableName: "Study"))
-      }
+      LessonAhead(
+        title: lesson.title,
+        art: .own(subject.subject, picture: lesson.picture, languages: subject.languages))
     }
   }
 }
 
-/// A lesson or a test the student has finished.
-private struct FinishedMark: View {
-  var body: some View {
-    StatusMark(status: .done)
-      .named(
-        Text(
-          "Finished", tableName: "Study",
-          comment: "A lesson or a test the student has finished."))
-  }
-}
+/// In color and with no card behind it: what looks pressable is, and what the class hasn't reached
+/// isn't.
+private struct LessonAhead: View {
+  let title: String
+  let art: Art
 
-extension View {
-  /// Says a drawn mark to VoiceOver.
-  fileprivate func named(_ name: Text) -> some View {
-    accessibilityHidden(false)
-      .accessibilityElement()
-      .accessibilityLabel(name)
+  var body: some View {
+    VStack(spacing: 12) {
+      ArtView(art: art, side: 64)
+      Text(withSigns: title)
+        .typeStyle(.note.weight(.medium))
+        .foregroundStyle(.mutedForeground)
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+    .padding(.horizontal, 12)
+    .padding(.vertical, 16)
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .accessibilityElement(children: .combine)
+    .accessibilityValue(Text("Your class isn’t there yet", tableName: "Study"))
   }
 }
 
@@ -107,8 +128,7 @@ extension OwnSubjectPage.OthersPayloadPayload {
     StudentItem(
       dueOn: dueOn, hasWords: hasWords, isAgain: isAgain, isMissed: isMissed, isOpen: isOpen,
       isStarted: isStarted, key: key, kind: kind, minutes: minutes, opens: opensHere,
-      opensOn: opensOn,
-      subject: subject, title: title)
+      opensOn: opensOn, picture: picture, subject: subject, title: title)
   }
 
   private var opensHere: StudentItem.OpensPayload {
@@ -127,7 +147,7 @@ extension OwnSubjectPage.OthersPayloadPayload {
 }
 
 /// On a finished course. It opens the one they have, and gives it when the course's end was missed.
-private struct OwnCertificateRow: View {
+private struct OwnCertificateDoor: View {
   private struct Course: Hashable {
     let classSubjectID: String
     let courseID: String
@@ -142,18 +162,15 @@ private struct OwnCertificateRow: View {
 
   var body: some View {
     Section {
-      Button(action: open) {
-        ListRow(LocalizedStringResource("Your certificate", table: "Study")) {
-          RowSymbol("rosette")
+      VStack(alignment: .leading, spacing: 8) {
+        Doors {
+          Door(
+            String(localized: "Your certificate", table: "Study"), kind: .reportCard,
+            isBusy: opening.running != nil, open: open)
         }
-        .disclosureChevron(isBusy: opening.running != nil)
-        .paddedAsDividedRow()
+        if opening.problem != nil { NotSavedLine() }
       }
-      .tint(.primary)
-      .padsItselfAsDividedRow()
-      .accessibilityBusy(opening.running != nil)
-
-      if opening.problem != nil { NotSavedLine() }
+      .listBlock()
     }
   }
 
