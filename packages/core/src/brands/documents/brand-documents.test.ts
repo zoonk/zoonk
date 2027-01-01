@@ -90,6 +90,28 @@ function toPathname(organizationId: string) {
   return getSourceUploadPathname({ fileName: "a.pdf", userId: organizationId });
 }
 
+describe("adding an address that couldn't be read", () => {
+  it("reads it again", async () => {
+    const { organizationId } = await company();
+
+    const add = () =>
+      addDocumentAddress({ input: { url: ADDRESS, use: "product" }, organizationId });
+
+    await add();
+
+    await db
+      .update(tables.brandDocuments)
+      .set({ problem: "blocked", state: "failed" })
+      .where(eq(tables.brandDocuments.organizationId, organizationId));
+
+    await expect(add()).resolves.toMatchObject({ status: "alreadyAdded" });
+
+    await expect(
+      db.query.brandDocuments.findMany({ where: { organizationId } }),
+    ).resolves.toMatchObject([{ state: "owed" }]);
+  });
+});
+
 describe("two tabs adding one address", () => {
   it("leaves the company with one", async () => {
     const { organizationId } = await company();

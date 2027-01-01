@@ -9,9 +9,9 @@ export async function findSameAddress(
     url,
   }: Pick<BrandDocument, "audience" | "organizationId"> & { url: string },
   client: TransactionClient = db,
-): Promise<{ id: string; title: string } | null> {
+): Promise<Pick<BrandDocument, "id" | "state" | "title"> | null> {
   const documents = await client.query.brandDocuments.findMany({
-    columns: { id: true, title: true, url: true },
+    columns: { id: true, state: true, title: true, url: true },
     where: { archivedAt: { isNull: true }, audience, organizationId, origin: { ne: "upload" } },
   });
 
