@@ -53,10 +53,11 @@ async function Reports({ params, searchParams }: Props) {
       >
         {marked.length > 1 && (
           <MarkedSubjects
+            classId={classId}
             current={subject.id}
             languages={seen.languages}
             subjects={marked}
-            toPath={(subjectId) => getReportsPath({ classId, subjectId, termKey })}
+            page="reports"
           />
         )}
       </ReportCards>
