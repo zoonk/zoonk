@@ -162,7 +162,7 @@ msgstr "Yanlış adım"
 #. Shows the melody as music notes on five lines, rather than numbered guitar frets.
 msgctxt "24okiA"
 msgid "Notes"
-msgstr "Notalar"
+msgstr "Gözlemler"
 
 msgctxt "2AkK_O"
 msgid "Speaking practice calls, fewer than with Plus"
@@ -177,6 +177,10 @@ msgctxt "2NvhO_"
 msgid "This device has no passkey for Zoonk. Log in another way."
 msgstr "Bu cihazda Zoonk için geçiş anahtarı yok. Başka bir yöntemle giriş yap."
 
+msgctxt "2PRNru"
+msgid "Plan this class’s first lesson, and its questions show up here."
+msgstr "Bu sınıfın ilk dersini planlayın, soruları burada görünsün."
+
 msgctxt "2SkYI9"
 msgid "More speaking practice calls"
 msgstr "Konuşma pratiği için daha fazla sohbet"
@@ -184,6 +188,10 @@ msgstr "Konuşma pratiği için daha fazla sohbet"
 msgctxt "2Vj2p8"
 msgid "Go to the chapter"
 msgstr "Üniteye git"
+
+msgctxt "2WGbX8"
+msgid "Are they here?"
+msgstr "Geldiler mi?"
 
 #. After the check, in place of the sorting progress: how many items were sorted right, like "2 of 3 in the right group". The form follows the first number.
 msgctxt "2meBAa"
@@ -321,6 +329,10 @@ msgctxt "58QROS"
 msgid "Take photo"
 msgstr "Fotoğraf çek"
 
+msgctxt "5CFWpK"
+msgid "Also waiting"
+msgstr "Bekleyen diğer işler"
+
 #. The time between two dates of a timeline
 msgctxt "5LEqTr"
 msgid "{arg1} from {arg2} ({arg3}) to {arg4} ({arg5})"
@@ -419,9 +431,19 @@ msgctxt "6UeZTE"
 msgid "Leaving the ones you weren’t sure of blank would have added {arg1} points."
 msgstr "“Emin değilim” diye işaretlediğin soruları boş bıraksaydın {arg1} puan daha alırdın."
 
+#. Under how many of a town's students are at school. Not every school has said yet.
+msgctxt "6Z9fFg"
+msgid "{count, plural, one {here, in the one school counted so far} other {here, in the # schools counted so far}}"
+msgstr "{count, plural, one {geldi, şimdiye kadar sayılan tek okulda} other {geldi, şimdiye kadar sayılan # okulda}}"
+
 msgctxt "6ddy7_"
 msgid "Ask {arg1} about this chapter"
 msgstr "{arg1} ile bu ünite hakkında konuş"
+
+#. [button] A student asks an adult at school to come and talk. The name is the adult's.
+msgctxt "6oF9fN"
+msgid "Ask {arg1} to find me"
+msgstr "{arg1} yanıma gelsin"
 
 #. Opens the ways to add the exam notice
 msgctxt "6ukHfi"
@@ -532,6 +554,10 @@ msgctxt "8TTT9H"
 msgid "Parent or guardian"
 msgstr "Veli"
 
+msgctxt "8eCAvp"
+msgid "Days at school"
+msgstr "Okula geldiği günler"
+
 msgctxt "8eSOVL"
 msgid "10 files is the most"
 msgstr "En fazla 10 dosya"
@@ -618,6 +644,10 @@ msgctxt "9v2fg3"
 msgid "Step {arg1}"
 msgstr "{arg1}. adım"
 
+msgctxt "9v9y_Q"
+msgid "Use my class’s code"
+msgstr "Sınıfımın kodunu kullan"
+
 #. How many fights against the Trickster the learner has won, read out on the collection's button.
 msgctxt "9wjfnU"
 msgid "{arg1} fights won"
@@ -654,6 +684,10 @@ msgctxt "A_3CZc"
 msgid "Start free"
 msgstr "Ücretsiz başla"
 
+msgctxt "AbEBut"
+msgid "Who needs this?"
+msgstr "Bu kimler için?"
+
 #. The answers the learner marked "Not sure" (mock_not_sure), read after mock_left_blank: "3 questions are blank and you're not sure of 2."
 msgctxt "AdCazC"
 msgid "{count, plural, one {you’re not sure of #} other {you’re not sure of #}}"
@@ -668,6 +702,11 @@ msgctxt "B0dq4V"
 msgid "{count, plural, one {Start free with # lesson, no account needed. With a free account, you get:} other {Start free with # lessons, no account needed. With a free account, you get:}}"
 msgstr "{count, plural, one {Hesap açmadan # dersle ücretsiz başla. Ücretsiz hesap açarsan şunlardan yararlanabilirsin:} other {Hesap açmadan # dersle ücretsiz başla. Ücretsiz hesap açarsan şunlardan yararlanabilirsin:}}"
 
+#. Picks one or a few students whose families get a message.
+msgctxt "B8I-Y8"
+msgid "Pick students"
+msgstr "Öğrenci seç"
+
 #. Opens Zoonk's Help page when a purchase couldn't be confirmed yet
 msgctxt "BBOxWU"
 msgid "Get help"
@@ -678,10 +717,18 @@ msgctxt "BQlNN6"
 msgid "optional questions"
 msgstr "isteğe bağlı soru"
 
+msgctxt "BWixqj"
+msgid "What they know"
+msgstr "Bildikleri"
+
 #. On the Plus card, when the App Store didn't answer with the plans' prices
 msgctxt "BX9qtk"
 msgid "We couldn’t load the prices."
 msgstr "Fiyatlar yüklenemedi."
+
+msgctxt "Bahe4F"
+msgid "Students’ work to read"
+msgstr "Okunacak öğrenci ödevleri"
 
 #. [date-estimate] An estimated day, read aloud; the argument is a day like 'Nov 20'
 #. [date-estimate] Read by TalkBack for an estimated day, such as about November 20.
@@ -785,6 +832,10 @@ msgctxt "DGRbAV"
 msgid "speak Spanish to live in Mexico City"
 msgstr "Londra'da yaşamak için İngilizce konuşmak"
 
+msgctxt "DcsCEV"
+msgid "Who’s missing?"
+msgstr "Kim yok?"
+
 msgctxt "DzOSw0"
 msgid "About your answer to “{arg1}”"
 msgstr "“{arg1}” sorusuna verdiğin cevap hakkında"
@@ -846,6 +897,11 @@ msgctxt "FR8umG"
 msgid "Courses are unavailable"
 msgstr "Kurslar yüklenemiyor"
 
+#. Attendance nobody took yet. The variable is written for the middle of a line, such as “today” or “Friday 25”.
+msgctxt "FSAym2"
+msgid "Attendance for {arg1}"
+msgstr "{arg1} yoklaması"
+
 #. The line under the catalog's title
 msgctxt "FSWGE6"
 msgid "Start from a course, or tell Zoonk what you’re getting ready for."
@@ -866,6 +922,11 @@ msgstr "İş e-postası"
 msgctxt "FvmJ9A"
 msgid "White {arg1}"
 msgstr "Beyaz {arg1}"
+
+#. The class happened and there's more of its topic to teach.
+msgctxt "G8bkM3"
+msgid "We didn’t finish"
+msgstr "Bitiremedik"
 
 #. A SQL query ran out of time
 msgctxt "GVz9UJ"
@@ -907,6 +968,10 @@ msgctxt "HBGN9C"
 msgid "{arg1} is now step {arg2}."
 msgstr "{arg1} artık {arg2}. adım."
 
+msgctxt "HFRMsb"
+msgid "Two wrong answers in a row"
+msgstr "Üst üste iki yanlış cevap"
+
 #. Title when a course cannot be loaded.
 msgctxt "HJ_N56"
 msgid "Course unavailable"
@@ -915,6 +980,10 @@ msgstr "Kurs yüklenemiyor"
 msgctxt "HP-dme"
 msgid "This Google Play subscription belongs to another Zoonk account. Log in to that account to use it."
 msgstr "Bu Google Play aboneliği başka bir Zoonk hesabına ait. Kullanmak için o hesaba giriş yap."
+
+msgctxt "HSseM_"
+msgid "While you were away"
+msgstr "Sen yokken"
 
 msgctxt "HcKjG-"
 msgid "The name is the one the learner gave their Zoonk account; Zoonk doesn’t check IDs."
@@ -1043,6 +1112,11 @@ msgctxt "JvGJEz"
 msgid "The camera is off here. Turn it on, or use your class’s code."
 msgstr "Kamera burada kapalı. Aç ya da sınıfının kodunu kullan."
 
+#. How many tests of a pile were read.
+msgctxt "Jw_3E_"
+msgid "{arg1} read"
+msgstr "{arg1} okundu"
+
 #. The variable is a class, such as 6A.
 #. %1$s is a class.
 msgctxt "Jx2x0r"
@@ -1102,6 +1176,11 @@ msgctxt "KmaECb"
 msgid "Try the mind map of {arg1} again"
 msgstr "{arg1} için zihin haritası oluşturmayı tekrar dene"
 
+#. To a student who asked for a person. %1$s are the adults at school who know now, one or more.
+msgctxt "KpNm1P"
+msgid "{count, plural, one {{arg1} knows} other {{arg1} know}}"
+msgstr "{count, plural, other {{arg1} haberdar}}"
+
 #. [town-schools-filter] Every school of a town, beside only those that need its office.
 msgctxt "Kue84P"
 msgid "All"
@@ -1138,6 +1217,11 @@ msgctxt "LJhj9k"
 msgid ", you already know it"
 msgstr ", zaten biliyorsun"
 
+#. Before what a teacher wrote at the end of the last class, for whoever gives this one.
+msgctxt "LK7afC"
+msgid "From last class:"
+msgstr "Son dersten:"
+
 msgctxt "LNMIlb"
 msgid "An AI study buddy whenever you’re stuck"
 msgstr "Takıldığın her an yanında olan yapay zekâ destekli bir ders arkadaşı"
@@ -1161,7 +1245,7 @@ msgstr "Devam ederek {arg1} ve {arg2} metinlerini kabul etmiş olursun."
 #. A few of the unit's words, then how many more it teaches: "hola · gracias · adiós and 12 more".
 msgctxt "MFGexb"
 msgid "{arg1} and {arg2} more"
-msgstr "{arg1} ve {arg2} tane daha"
+msgstr "{arg1} ve {arg2} kişi daha"
 
 #. Answers whether Plus can be refunded; the argument is the link “Write to us”
 msgctxt "MQuD5W"
@@ -1172,6 +1256,10 @@ msgstr "{arg1}, inceleyelim. App Store veya Google Play üzerinden yapılan sat�
 msgctxt "MScT0F"
 msgid "{count, plural, one {I just finished {arg1} on Zoonk: {arg2} and about # hour of study.} other {I just finished {arg1} on Zoonk: {arg2} and about # hours of study.}}"
 msgstr "{count, plural, one {Zoonk’ta {arg1} kursunu az önce bitirdim: {arg2} ve yaklaşık # saatlik çalışma.} other {Zoonk’ta {arg1} kursunu az önce bitirdim: {arg2} ve yaklaşık # saatlik çalışma.}}"
+
+msgctxt "MVBa-H"
+msgid "Needs a hand"
+msgstr "Desteğe ihtiyacı var"
 
 msgctxt "MZD3iY"
 msgid "Google Play couldn’t complete the purchase. Try again."
@@ -1232,6 +1320,11 @@ msgstr "Alan adını yönet"
 msgctxt "N6RGzd"
 msgid "{count, plural, one {I just finished {arg1} on Zoonk: {arg2} and about # minute of study.} other {I just finished {arg1} on Zoonk: {arg2} and about # minutes of study.}}"
 msgstr "{count, plural, one {Zoonk’ta {arg1} kursunu az önce bitirdim: {arg2} ve yaklaşık # dakikalık çalışma.} other {Zoonk’ta {arg1} kursunu az önce bitirdim: {arg2} ve yaklaşık # dakikalık çalışma.}}"
+
+#. A student, then a page of their test.
+msgctxt "N7uZcW"
+msgid "{arg1}: page {arg2} is missing"
+msgstr "{arg1}: {arg2}. sayfa eksik"
 
 #. Says several subjects come later in the plan
 msgctxt "NB9i0K"
@@ -1478,6 +1571,11 @@ msgctxt "SEwWIj"
 msgid "The trap: {arg1}"
 msgstr "Tuzak: {arg1}"
 
+#. Read by a screen reader. %1$s is a student and %2$s what they were, such as "Absent".
+msgctxt "SJvM3K"
+msgid "{arg1}: {arg2}, as you said"
+msgstr "{arg1}: {arg2}, sizin dediğiniz gibi"
+
 #. VoiceOver after the check: the step the learner picked
 #. For TalkBack, on the learner's pick once checked, when it wasn't the wrong step.
 msgctxt "SQcM0_"
@@ -1498,10 +1596,18 @@ msgctxt "SXG9-9"
 msgid "Your certificates and your buddy use this name. You can change it anytime."
 msgstr "Sertifikalarında bu ad görünür. Ders arkadaşın da sana bu adla seslenir. İstediğin zaman değiştirebilirsin."
 
+msgctxt "SYlZB0"
+msgid "Which is right?"
+msgstr "Hangisi doğru?"
+
 #. Answers whether Plus is unlimited, never in minutes
 msgctxt "SccJ1S"
 msgid "For normal study, yes. Lessons, goals and the AI study buddy only have limits that stop bots and automated tools. Speaking practice calls have daily and monthly limits, higher than on Free."
 msgstr "Normal çalışma için evet. Dersler, hedefler ve yapay zekâ ders arkadaşı yalnızca botları ve otomatik araçları engelleyen sınırlara sahip. Konuşma pratiği sohbetlerinin günlük ve aylık sınırları var; bu sınırlar Ücretsiz pakettekinden daha yüksek."
+
+msgctxt "SrYWkM"
+msgid "Everyone’s here"
+msgstr "Herkes burada"
 
 msgctxt "SrttGO"
 msgid "{count, plural, one {# right in a row} other {# right in a row}}"
@@ -1521,6 +1627,10 @@ msgstr "Zoonk’ta {arg1} kursunu az önce bitirdim: {arg2}."
 msgctxt "T2wAD3"
 msgid "Waiting for your records"
 msgstr "DNS kayıtları bekleniyor"
+
+msgctxt "T6oETj"
+msgid "Skip this sheet"
+msgstr "Bu kâğıdı atla"
 
 #. VoiceOver action that moves a placed word one place earlier
 #. Screen reader action that moves a placed word one place earlier in the answer.
@@ -1586,6 +1696,10 @@ msgctxt "UTC7D5"
 msgid "Allow the microphone in Settings to talk with {arg1}, or do this call by typing."
 msgstr "{arg1} ile konuşmak için Ayarlar’dan mikrofon izni ver ya da yazarak sohbet et."
 
+msgctxt "UYCxVi"
+msgid "Nobody by that name"
+msgstr "Bu adda kimse yok"
+
 msgctxt "Uab_0Q"
 msgid "Choose file"
 msgstr "Dosya seç"
@@ -1632,6 +1746,10 @@ msgctxt "UwkIrn"
 msgid "{count, plural, one {All # test} other {All # tests}}"
 msgstr "{count, plural, one {Tüm # test} other {Tüm # test}}"
 
+msgctxt "UxsrZV"
+msgid "Take this time out"
+msgstr "Bu saati kaldır"
+
 #. Title of an error saving the goal or the plan
 #. Title of an error saving a lesson setting
 msgctxt "V2D_O-"
@@ -1662,6 +1780,11 @@ msgctxt "VAexMN"
 msgid "Loading chapter"
 msgstr "Üniteyi yüklüyoruz"
 
+#. How many classes finished a test, of all that have it.
+msgctxt "VJYmWZ"
+msgid "{arg1} of {count, plural, one {{arg2} class} other {{arg2} classes}}"
+msgstr "{arg1} / {count, plural, one {{arg2} sınıf} other {{arg2} sınıf}}"
+
 #. Eyebrow of the Plan while the goal's plan is being built
 msgctxt "VOMed5"
 msgid "{arg1} · Building your plan"
@@ -1687,6 +1810,10 @@ msgctxt "Vi3-Ts"
 msgid "Ask {arg1} about this call"
 msgstr "{arg1} ile bu sohbet hakkında konuş"
 
+msgctxt "VkYFiw"
+msgid "Talk with families"
+msgstr "Ailelerle görüşme"
+
 #. %1$s is the account's email address.
 msgctxt "VwNhO7"
 msgid "For your security, enter the code we sent to {arg1}."
@@ -1701,6 +1828,15 @@ msgstr "Bize sor"
 msgctxt "WTizLm"
 msgid "{arg1}:"
 msgstr "{arg1}:"
+
+msgctxt "WaRlo5"
+msgid "To do"
+msgstr "Yapılacaklar"
+
+#. [button] Asks families to pick a time.
+msgctxt "WjZQUq"
+msgid "Ask families"
+msgstr "Ailelere sor"
 
 #. Guidance when a course or chapter cannot be found.
 msgctxt "WxGxua"
@@ -1789,10 +1925,14 @@ msgctxt "Yt-2KP"
 msgid "{count, plural, one {# character left} other {# characters left}}"
 msgstr "{count, plural, one {# karakter daha yazabilirsin} other {Yazabileceğin karakter sayısı: #}}"
 
+msgctxt "Z-LSa6"
+msgid "Whose test is this?"
+msgstr "Bu sınav kimin?"
+
 #. VoiceOver action moving a calendar's picked day a week earlier
 msgctxt "Z3bV8z"
 msgid "Previous week"
-msgstr "Önceki haftaya git"
+msgstr "Önceki hafta"
 
 msgctxt "Z77HOL"
 msgid "Ask {arg1} about this mock exam"
@@ -1824,6 +1964,10 @@ msgctxt "ZL2gZJ"
 msgid "Your version of the app can’t show this yet"
 msgstr "Uygulamanın sürümü bunu henüz gösteremiyor"
 
+msgctxt "ZOAned"
+msgid "Not answered yet"
+msgstr "Henüz cevaplamayanlar"
+
 #. Title of the belts on the Level page
 msgctxt "ZPAC5d"
 msgid "Belt progression"
@@ -1843,6 +1987,10 @@ msgstr "Konuşma pratiği için sohbetler"
 msgctxt "Z_ozI-"
 msgid "This music couldn’t be drawn."
 msgstr "Bu parçanın notaları gösterilemedi."
+
+msgctxt "Za76q2"
+msgid "Record your voice"
+msgstr "Sesini kaydet"
 
 #. Title of one certificate's page
 #. The title of the screen showing one certificate.
@@ -1973,6 +2121,11 @@ msgctxt "ao-cWv"
 msgid "Blank {arg1}: {arg2}"
 msgstr "{arg1}. boşluk: {arg2}"
 
+#. %1$s is a day, such as "Thursday, March 5".
+msgctxt "aqUiGu"
+msgid "Meetings on {arg1}"
+msgstr "Görüşmeler: {arg1}"
+
 msgctxt "azVNHO"
 msgid "That didn’t go through. Your answers are kept."
 msgstr "Gönderilemedi. Cevapların saklanıyor."
@@ -1995,6 +2148,10 @@ msgstr "{arg1}, beklenen sonuçta yok"
 msgctxt "b8AxK3"
 msgid "Adding photo…"
 msgstr "Fotoğraf ekliyoruz…"
+
+msgctxt "bNTl8P"
+msgid "Who can read it"
+msgstr "Kimler okuyabilir"
 
 msgctxt "bV0q3m"
 msgid "Go to the Trickster"
@@ -2084,6 +2241,10 @@ msgctxt "cHjvy4"
 msgid "From your last shorter mock exam"
 msgstr "Son kısa deneme sınavından"
 
+msgctxt "cRLq-Q"
+msgid "Create a lesson with questions"
+msgstr "Sorulu bir ders hazırla"
+
 #. The lesson's version of a sentence the learner got right in another order.
 #. After a right answer whose words came in another order, before the lesson's own version of the sentence, which is right too.
 msgctxt "ckACJ4"
@@ -2135,10 +2296,18 @@ msgctxt "dB5RcF"
 msgid "{arg1} Here’s what it says:"
 msgstr "{arg1} Söylenenler şöyle:"
 
+msgctxt "dDEkPO"
+msgid "Same time as another class"
+msgstr "Başka bir dersle aynı saatte"
+
+msgctxt "dDhQ3D"
+msgid "No class today"
+msgstr "Bugün ders olmadı"
+
 #. VoiceOver action moving a calendar's picked day a week later
 msgctxt "dHH8cn"
 msgid "Next week"
-msgstr "Sonraki haftaya git"
+msgstr "Sonraki hafta"
 
 #. Follows "Your last renewal payment failed." for a subscription bought on the website, which the app can't update.
 msgctxt "dHPIFa"
@@ -2260,6 +2429,11 @@ msgctxt "ffOozV"
 msgid "About “{arg1}”"
 msgstr "“{arg1}” hakkında"
 
+#. What some students answered: what they were asked, then the wrong answer they all gave.
+msgctxt "fgACCv"
+msgid "{arg1} They said {arg2}"
+msgstr "{arg1} Verdikleri cevap: {arg2}"
+
 #. No hints on the test.
 msgctxt "fmRTHk"
 msgid "Hints"
@@ -2269,6 +2443,10 @@ msgstr "İpuçları"
 msgctxt "fzmL8j"
 msgid "There’s no room for another one."
 msgstr "Bir tane daha ekleyecek yer yok."
+
+msgctxt "g--nIR"
+msgid "Read this sheet again"
+msgstr "Bu kâğıdı tekrar oku"
 
 #. Shown for a chapter that isn't in the learner's plan
 msgctxt "g0nkQx"
@@ -2289,6 +2467,16 @@ msgstr "Planını gireceğin sınava göre hazırlayabilmemiz için resmî ilan�
 msgctxt "gKK_ze"
 msgid "Topics shared with {arg1} count for every exam that has them, so you study them once."
 msgstr "{arg1} ile ortak konulara bir kez çalışman, bu konuların yer aldığı tüm sınavlar için geçerli olur."
+
+#. A teacher asks the whole class at once.
+msgctxt "gMsepS"
+msgid "Ask everyone"
+msgstr "Sınıfa sor"
+
+#. Who can read a note about a student: their teachers and their family.
+msgctxt "gND0AE"
+msgid "Their family too"
+msgstr "Ailesi de"
 
 #. Beside the cells of mind maps a free learner can still start today, as in “2 left today”.
 #. Beside the cells of new mind maps a free learner has left today, as in "2 left today".
@@ -2336,6 +2524,10 @@ msgctxt "gxYLwH"
 msgid "The answer didn’t load"
 msgstr "Cevap yüklenmedi"
 
+msgctxt "h02Hz5"
+msgid "Show the answer"
+msgstr "Cevabı göster"
+
 #. VoiceOver: a map activity's map, its number of places, then each place
 msgctxt "h81X5N"
 msgid "{arg1} with {count, plural, one {{arg2} place} other {{arg2} places}} to explore: {arg3}."
@@ -2344,6 +2536,15 @@ msgstr "{arg1}. Keşfedilecek {count, plural, other {{arg2} yer}} var: {arg3}."
 msgctxt "hCqmYy"
 msgid "Turn on the camera"
 msgstr "Kamerayı aç"
+
+msgctxt "hM5zoa"
+msgid "Your family"
+msgstr "Aileniz"
+
+#. Opens a test a student took, with why each answer is right.
+msgctxt "hPb_vE"
+msgid "See why"
+msgstr "Nedenini gör"
 
 #. Learn failed to load
 msgctxt "hZQV4m"
@@ -2384,6 +2585,11 @@ msgctxt "iHdnVj"
 msgid "More options"
 msgstr "Diğer seçenekler"
 
+#. A question of a test in a closed term has a wrong answer key, and somebody has to decide. %1$s is the test and %2$s the class.
+msgctxt "iKKCMv"
+msgid "A question in “{arg1}” has a wrong answer key, {arg2}"
+msgstr "{arg2}: “{arg1}” sınavındaki bir sorunun cevap anahtarı yanlış"
+
 #. The misses so far (%1$d), out of the number that loses the duel (%2$d).
 msgctxt "iWhv8i"
 msgid "{count, plural, one {{arg1} of {arg2}} other {{arg1} of {arg2}}}"
@@ -2402,6 +2608,11 @@ msgstr "kullanıcı adı"
 msgctxt "isPMID"
 msgid "This plan follows the exam’s usual structure while we finish reading its official documents. If they change your plan, you’ll decide on Learn."
 msgstr "Resmî belgelerini incelemeyi bitirene kadar bu plan sınavın genel yapısını izler. Belgeler planını değiştirirse, Öğren’de sen karar verirsin."
+
+#. [button] A teacher starts giving a class.
+msgctxt "isvCnz"
+msgid "Start the class"
+msgstr "Dersi başlat"
 
 #. Suggested text for sharing a course certificate: the course or its level (Python · Beginner), the lessons studied, then about how long they took, such as "41 hours"
 msgctxt "j-5DYg"
@@ -2430,10 +2641,18 @@ msgctxt "jMJex3"
 msgid "{arg1} to add a PDF, a photo of your notes or any text to your goal."
 msgstr "Hedefine PDF, notlarının fotoğrafını veya herhangi bir metni eklemek için {arg1}."
 
+msgctxt "jNUEMB"
+msgid "Later today"
+msgstr "Bugün, daha sonra"
+
 #. On one exam's plan. The name is the learner's other exam that tests some of the same topics
 msgctxt "jf0uvm"
 msgid "Topics shared with {arg1} count for both exams, so you study them once."
 msgstr "{arg1} ile ortak konulara bir kez çalışman her iki sınav için de geçerli olur."
+
+msgctxt "jfxGPW"
+msgid "Plan"
+msgstr "Plan"
 
 #. A test's minimum this mock couldn't check; the second argument is like '8 points'
 msgctxt "jrnLMe"
@@ -2454,6 +2673,11 @@ msgstr "Paneli kapat"
 msgctxt "kIJVTs"
 msgid "You already know this"
 msgstr "Bunu zaten biliyorsun"
+
+#. Who can read a note about a student: only the people who teach them.
+msgctxt "kJ1otV"
+msgid "Their teachers"
+msgstr "Öğretmenleri"
 
 #. Title shown when restore finds no eligible App Store purchases
 msgctxt "kfjwBY"
@@ -2488,6 +2712,10 @@ msgctxt "lUgvdb"
 msgid "Opens your text"
 msgstr "Metnini açar"
 
+msgctxt "lVKt4X"
+msgid "From your teacher"
+msgstr "Öğretmeninden"
+
 #. Error shown when a chosen username is unavailable
 msgctxt "lXJoLG"
 msgid "That username is already taken."
@@ -2506,6 +2734,10 @@ msgstr "Bu harita gösterilemiyor. Sonraki ekrana geç."
 msgctxt "li5mHH"
 msgid "Lesson unavailable"
 msgstr "Ders açılamıyor"
+
+msgctxt "lkUJig"
+msgid "Next lessons"
+msgstr "Sonraki dersler"
 
 #. Shown on the Lock Screen for a study reminder when notification previews are hidden
 msgctxt "lq483T"
@@ -2546,6 +2778,11 @@ msgctxt "n3GSK6"
 msgid "−{arg1}"
 msgstr "−{arg1}"
 
+#. To a student who asked for a person. The name is an adult's at school.
+msgctxt "nJahbu"
+msgid "{arg1} is coming to find you"
+msgstr "{arg1} yanına geliyor"
+
 #. Under a course page's last call
 msgctxt "nMbkXV"
 msgid "A few quick questions, then your plan and your first lesson."
@@ -2584,9 +2821,23 @@ msgctxt "o2LXDU"
 msgid "Zoonk sends one reminder a day, if you haven’t studied yet."
 msgstr "Henüz çalışmadıysan Zoonk günde bir hatırlatma gönderir."
 
+#. [button] Closes the camera and shows which students no card was seen of.
+msgctxt "oFOkPK"
+msgid "See who’s missing"
+msgstr "Kim yok, gör"
+
 msgctxt "oNl3kE"
 msgid "Ask {arg1} about this speaking mock"
 msgstr "{arg1} ile bu konuşma deneme sınavı hakkında konuş"
+
+msgctxt "oRT11C"
+msgid "Add a file"
+msgstr "Dosya ekle"
+
+#. A question of a test had a wrong answer key, and every student got its point. %1$s is the test and %2$s the class.
+msgctxt "oS6uTc"
+msgid "We corrected a question in “{arg1}”, {arg2}"
+msgstr "{arg2}: “{arg1}” sınavındaki bir soruyu düzelttik"
 
 #. Clears the goal's date
 msgctxt "oTkvTa"
@@ -2597,6 +2848,15 @@ msgstr "Tarihi kaldır"
 msgctxt "ocNYJ2"
 msgid "Managed on Google Play"
 msgstr "Google Play üzerinden yönetiliyor"
+
+msgctxt "oiJIep"
+msgid "We had class"
+msgstr "Ders yaptık"
+
+#. Read by a screen reader. %1$s is a student and %2$s what they were, such as "Absent".
+msgctxt "oiZWAF"
+msgid "{arg1}: {arg2}, as they said"
+msgstr "{arg1}: {arg2}, diğerinin dediği gibi"
 
 #. On one exam's plan. %1$s names the learner's other exams that test some of the same topics.
 msgctxt "orBXpL"
@@ -2650,6 +2910,11 @@ msgctxt "q7ggc9"
 msgid "Your certificates and your buddy use this name."
 msgstr "Sertifikalarında bu ad görünür. Ders arkadaşın da sana bu adla seslenir."
 
+#. The courses a school's teachers took, and for how long.
+msgctxt "q8KGAy"
+msgid "Teacher training, last 12 months"
+msgstr "Öğretmen eğitimi, son 12 ay"
+
 #. Undoing a test-out's skip failed.
 msgctxt "qW7mXy"
 msgid "We couldn’t put the lessons back. Try again."
@@ -2684,6 +2949,10 @@ msgctxt "rEtuWQ"
 msgid "Manage on the website"
 msgstr "Web sitesinden yönet"
 
+msgctxt "rLV3IM"
+msgid "Next question"
+msgstr "Sonraki soru"
+
 #. Under a number, after a quiz duel the learner didn't win: how many answers they got right, such as “4” over “right”.
 msgctxt "rRjC5D"
 msgid "right"
@@ -2704,6 +2973,15 @@ msgstr "Siyah {arg1}"
 msgctxt "rv25w3"
 msgid "Orange {arg1}"
 msgstr "Turuncu {arg1}"
+
+msgctxt "rybOHK"
+msgid "See the questions"
+msgstr "Soruları gör"
+
+#. [button] A student wrote on paper and takes a photo of the page.
+msgctxt "s3wJJ1"
+msgid "Photo of my page"
+msgstr "Sayfamın fotoğrafı"
 
 #. Remove the picture from a project.
 msgctxt "s9qSyk"
@@ -2828,6 +3106,11 @@ msgctxt "uQ3XYz"
 msgid "Your plan’s chapters show here once they’re ready, each with its mind map."
 msgstr "Planındaki üniteler hazır oldukça zihin haritalarıyla birlikte burada görünür."
 
+#. Opens what everyone with these students must know, such as an allergy.
+msgctxt "uRblb9"
+msgid "Health alerts"
+msgstr "Sağlık uyarıları"
+
 #. [spoken-lead-in] Read by a screen reader before one of the learner's lines in a lesson's conversation, like a script names who speaks: present tense, the same form as "They say:". After a miss the line is the right reply, which the learner didn't say.
 msgctxt "uVhi0X"
 msgid "You say: {arg1}"
@@ -2837,6 +3120,10 @@ msgstr "Şöyle diyorsun: {arg1}"
 msgctxt "uWY0vd"
 msgid "skill to go"
 msgstr "beceri kaldı"
+
+msgctxt "ueVImG"
+msgid "Not at school"
+msgstr "Okulda değil"
 
 #. Title shown when a settings page couldn't load
 msgctxt "ufQbEL"
@@ -2870,6 +3157,10 @@ msgstr "Deneme sınavları yüklenemedi"
 msgctxt "v9TG4M"
 msgid "No questions left"
 msgstr "Soru kalmadı"
+
+msgctxt "vBB3n9"
+msgid "What do you need back?"
+msgstr "Ailelerden ne bekliyorsunuz?"
 
 #. VoiceOver: a level's chapters are shown
 #. VoiceOver: a fold that is open
@@ -2980,6 +3271,10 @@ msgctxt "wjkQhp"
 msgid "Each one is a different exam, so I need yours to build your plan."
 msgstr "Her biri farklı bir sınav. Planını hazırlayabilmem için seninkini bilmem gerekiyor."
 
+msgctxt "wkbCLP"
+msgid "Your class isn’t there yet"
+msgstr "Sınıfın henüz buraya gelmedi"
+
 #. Fills "more %1$s" beside what's left of the learner's free lessons: more come back later the same day.
 msgctxt "wl0TkT"
 msgid "later today"
@@ -3000,6 +3295,11 @@ msgstr "Zoonk, derslerde çalınanları ve sesli okumayı dinler ama hiç saklam
 msgctxt "wqIR3U"
 msgid "Step {arg1}, you had it at {arg2}: {arg3}"
 msgstr "{arg1}. adım, {arg2}. sıraya koymuştun: {arg3}"
+
+#. Under how many students are at school. Not every class has said yet.
+msgctxt "ws2SDO"
+msgid "{count, plural, one {here, in the one class counted so far} other {here, in the # classes counted so far}}"
+msgstr "{count, plural, one {geldi, şimdiye kadar sayılan # sınıfta} other {geldi, şimdiye kadar sayılan # sınıfta}}"
 
 #. Accessible name of the button that opens the learner's buddy, once they look stuck on a lesson screen. The argument is the buddy's name.
 msgctxt "wtgx15"
@@ -3149,6 +3449,13 @@ msgctxt "zDsZzf"
 msgid "Chapter {arg1}: {arg2}"
 msgstr "Ünite {arg1}: {arg2}"
 
+#. A message went to the families of some students of one class, such as 7B.
+#. A message went to the families of some students of one class: how many, then the class, such as 7B.
+#. A message went to the families of some students of one class. %1$d is how many and %2$s the class, such as 7B.
+msgctxt "zGk-Y7"
+msgid "{arg1} in {arg2}"
+msgstr "{arg2} sınıfından {arg1} kişi"
+
 #. Error shown when an account deletion code belongs to a different account
 msgctxt "zJwNhj"
 msgid "That code is for another account. Send a new code."
@@ -3172,6 +3479,16 @@ msgstr "{count, plural, one {# tanesini zaten biliyordun} other {# tanesini zate
 msgctxt "zlsvfD"
 msgid "Couldn’t load more courses."
 msgstr "Daha fazla kurs yüklenemedi."
+
+#. [button] A teacher says when they can meet.
+msgctxt "zqlApy"
+msgid "Offer times"
+msgstr "Saat öner"
+
+#. In place of a search box's words, over a school's classes of today and who's missing in each.
+msgctxt "zv0LCV"
+msgid "Class or student"
+msgstr "Sınıf veya öğrenci"
 
 #. The white belt's color, under it on the belt rack
 #. Each belt's one-word name under its drawing in the row of every belt.
