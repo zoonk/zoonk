@@ -182,6 +182,12 @@ export function createDatabasePool(connectionString: string | undefined) {
 
   const keepWarm = () => {
     warmUntil = performance.now() + WARM_MS;
+
+    // A connection that's idle already, as the session's own read leaves it, closes by the deadline it
+    // found. Taking it and giving it back finds this one.
+    if (pool.idleCount > 0) {
+      pool.connect((_error, client) => client?.release());
+    }
   };
 
   // A connection the server dropped while idle. pg has already let go of it, and without a listener the
