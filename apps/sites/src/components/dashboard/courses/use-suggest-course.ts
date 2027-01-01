@@ -53,11 +53,9 @@ export function useSuggestCourse({
     active: isReading,
     intervalMs: LOOK_MS,
     onPoll: async () => {
-      const { data } = await safeAsync(() =>
-        readCourseMaterialAction(waiting?.material.documentIds),
-      );
+      const data = await readCourseMaterialAction(waiting?.material.documentIds);
 
-      if (!waiting || !data) {
+      if (!waiting) {
         return;
       }
 
@@ -108,6 +106,7 @@ export function useSuggestCourse({
     state: toState(),
     suggest: ({ send, words }: { send: () => Promise<SentMaterial | null>; words: string }) => {
       setProblem(null);
+      setWaiting(null);
 
       startSending(async () => {
         const { data: material } = await safeAsync(send);

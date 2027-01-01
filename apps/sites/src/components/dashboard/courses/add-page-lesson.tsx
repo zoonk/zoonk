@@ -33,23 +33,29 @@ import { type SheetState } from "./use-sheets";
 
 type Found = readonly LessonToAdd[] | "failed" | null;
 
-/** The page's own lessons, read as the sheet opens. */
-function useLessonsToAdd(courseId: string): Found {
+/** The page's own lessons, read each time the sheet opens, since it stays mounted once closed. */
+function useLessonsToAdd({ courseId, isOpen }: { courseId: string; isOpen: boolean }): Found {
   const [found, setFound] = useState<Found>(null);
 
   useEffect(() => {
     let isLeft = false;
 
-    void safeAsync(() => listLessonsToAddAction(courseId)).then(({ data }) => {
+    const read = async () => {
+      const { data } = await safeAsync(() => listLessonsToAddAction(courseId));
+
       if (!isLeft) {
         setFound(data?.status === "ready" ? data.lessons : "failed");
       }
-    });
+    };
+
+    if (isOpen) {
+      void read();
+    }
 
     return () => {
       isLeft = true;
     };
-  }, [courseId]);
+  }, [courseId, isOpen]);
 
   return found;
 }
@@ -102,7 +108,7 @@ export function AddPageLesson({
   const t = useExtracted();
   const { publish, publishing } = usePublish();
   const { add, adding } = useAddPart();
-  const found = useLessonsToAdd(courseId);
+  const found = useLessonsToAdd({ courseId, isOpen: sheet.isOpen });
   const [asksName, setAsksName] = useState(false);
   const isNew = asksName || (found !== null && found.length === 0);
 
