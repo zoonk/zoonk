@@ -11,6 +11,7 @@ const PAGES = [
   "/features/students",
   "/features/families",
   "/features/principals",
+  "/duolingo-for-schools",
   "/pricing",
   "/towns",
   "/safety",

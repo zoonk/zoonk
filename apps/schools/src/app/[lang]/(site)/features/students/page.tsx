@@ -37,14 +37,14 @@ async function SignInIdea() {
     <IdeaField
       headline={t.rich({
         description:
-          "How students log in: children with pictures or a card, older ones with their email, and nobody with a password. <em> marks the part on its own line.",
+          "How students log in: with pictures, a card or an email of their own, and nobody with a password. <em> marks the part on its own line.",
         message: "Easy to get in. <em>At any age.</em>",
         values: { em },
       })}
       lead={t({
         description: "Under “Easy to get in. At any age.”",
         message:
-          "Children tap their pictures or show a printed card. Older students can use their own email. Nobody has a password to forget.",
+          "With a printed card, with pictures they tap, or with an email of their own. Nobody has a password to forget.",
       })}
       scene={
         <Scene height={760} phone={540}>

@@ -2,6 +2,7 @@
 
 import { type SchoolMenu, useSchoolPlaces } from "@/components/app/school-navigation";
 import { SchoolProviders } from "@/components/app/school-providers";
+import { RaisedHand } from "@/components/safety/raised-hand";
 import { SearchGlass } from "@/components/search/search-button";
 import { canSearch } from "@/lib/can-open";
 import { PlaceBarAccount } from "@zoonk/learn/shell/place-account";
@@ -64,17 +65,24 @@ export function SchoolRoot({
   who?: Who;
 }) {
   const { school } = useCast();
+  const isStudent = who === "student";
+  const face = <PlaceBarAccount onLogout={() => null} person={{ email: null, ...person }} />;
 
+  // A student knows what school they're in, so their own face is there and the hand has the other corner.
   return (
     <PlaceRootPage
       account={
         <>
           {canSearch(MENUS[who]) && <SearchGlass />}
-          <PlaceBarAccount onLogout={() => null} person={{ email: null, ...person }} />
+          {isStudent ? <RaisedHand isForAdult={false} /> : face}
         </>
       }
       identity={
-        <PlaceIdentity href="#" mark={<Crest school={school} />} name={SCHOOLS[school].name} />
+        isStudent ? (
+          <span className="flex ps-1">{face}</span>
+        ) : (
+          <PlaceIdentity href="#" mark={<Crest school={school} />} name={SCHOOLS[school].name} />
+        )
       }
       {...page}
     />

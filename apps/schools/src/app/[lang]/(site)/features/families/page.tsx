@@ -44,7 +44,8 @@ async function AbsenceIdea() {
       })}
       lead={t({
         description: "Under “Not at school? Families know in minutes.”",
-        message: "The message says which child, and one tap tells the teacher what happened.",
+        message:
+          "The message says which child, and one tap tells the teacher what happened. A family can also tell the school first.",
       })}
       scene={
         <Scene height={700} phone={490}>

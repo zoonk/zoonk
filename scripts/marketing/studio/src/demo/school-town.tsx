@@ -75,6 +75,7 @@ export function TownToday() {
             name={name}
           />
         }
+        hidesTitleOnPhone
         title={t("Today")}
       >
         <div className="flex flex-col gap-10">
