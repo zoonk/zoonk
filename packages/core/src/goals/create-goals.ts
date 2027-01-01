@@ -24,6 +24,7 @@ import { assertTargetDates, withPlannableDate } from "../plans/target-date-range
 import { saveWorkAnswerFromGoals } from "../profile/questions/infer-work-answer";
 import { type OnboardingFirstLesson } from "../view-models/onboarding/onboarding-contract";
 import { type CardPlace } from "./_utils/card-goal";
+import { startsOwnCourse } from "./_utils/company-course";
 import { type CourseGoalOrigin, createGoal } from "./_utils/create-goal-records";
 import { findActiveGoalId, loadGoalViews } from "./_utils/goal-view";
 import { type GoalReading } from "./goal-breadth";
@@ -213,9 +214,16 @@ async function saveGoals({
   origin: CreateOrigin;
   viewer: NonNullable<Awaited<ReturnType<typeof getEntitlementViewer>>>;
 }): Promise<CourseGoalCreateResult> {
-  const { userId } = viewer;
+  const { organizationId, userId } = viewer;
 
   if (!(await hasValidReferences({ goals: input.goals, userId }))) {
+    return { status: "invalidReference" };
+  }
+
+  if (
+    organizationId &&
+    !(await startsOwnCourse({ courseStart, goals: input.goals, organizationId }))
+  ) {
     return { status: "invalidReference" };
   }
 
