@@ -23,7 +23,9 @@ const guessStep = contentStep("hook", {
   },
 });
 
-const placeOf = (words: string) => page.getByText(words).element().getBoundingClientRect();
+/** What a screen says is also read out to screen readers, outside it. */
+const onScreen = (words: string) => page.getByRole("main").getByText(words);
+const placeOf = (words: string) => onScreen(words).element().getBoundingClientRect();
 
 describe("a company's lesson on its own product", () => {
   it("goes on when the real button is pressed on the picture, and ends in the product", async () => {
@@ -188,7 +190,7 @@ describe("a company's lesson on its own product", () => {
     const whole = [
       "Say who pays. The price is all it needs.",
       '```ts title="src/remind.ts" {2}\nconst invoice = await marlowick.invoices.get("INV-0042", { include: ["customer", "all"] });\nawait marlowick.reminders.send(invoice.id);\n```',
-      "| It says | Do this |\n| --- | --- |\n| `Wrong key` | Copy it again, whole |",
+      "| You see | Do this |\n| --- | --- |\n| `Wrong key` | Copy it again, whole |",
       "Nobody who paid gets one.",
     ].join("\n\n");
 
@@ -206,9 +208,9 @@ describe("a company's lesson on its own product", () => {
 
     const pays = "Say who pays. The price is all it needs.";
 
-    await expect.element(page.getByText(pays)).toBeVisible();
+    await expect.element(onScreen(pays)).toBeVisible();
 
-    const [long, says, why] = [pays, "It says", "Nobody who paid gets one."].map((words) =>
+    const [long, says, why] = [pays, "You see", "Nobody who paid gets one."].map((words) =>
       placeOf(words),
     );
 
@@ -218,7 +220,7 @@ describe("a company's lesson on its own product", () => {
 
     await goOn.click();
 
-    await expect.element(page.getByText("Run it.")).toBeVisible();
+    await expect.element(onScreen("Run it.")).toBeVisible();
 
     const short = placeOf("Run it.");
 

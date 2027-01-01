@@ -123,7 +123,7 @@ function PictureEditor({
         onWords={() =>
           edit((now) =>
             now.type === "picture"
-              ? { id: now.id, link: now.link, text: now.text, type: "words" }
+              ? { id: now.id, link: now.link, name: now.name, text: now.text, type: "words" }
               : now,
           )
         }

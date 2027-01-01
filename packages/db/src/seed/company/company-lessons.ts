@@ -343,7 +343,7 @@ export const COMPANY_COURSES: PageCourse[] = [
             url: "https://marlowick.example/docs",
           },
           text: t(
-            `Run it. You get the number of the invoice.\n\n${CODE_RUN}\n\n| It says | Do this |\n| --- | --- |\n| \`401\` | Copy the key again, without a space at the end |`,
+            `Run it. You get the number of the invoice.\n\n${CODE_RUN}\n\n| You see | Do this |\n| --- | --- |\n| \`401\` | Copy the key again, without a space at the end |`,
             `Rode. Você recebe o número da fatura.\n\n${CODE_RUN}\n\n| Se aparecer | Faça isto |\n| --- | --- |\n| \`401\` | Copie a chave de novo, sem espaço no fim |`,
           ),
         },

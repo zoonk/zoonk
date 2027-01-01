@@ -29,6 +29,7 @@ const EXPLANATION_PARTS: ReadonlySet<string> = new Set([
   "image",
   "ring",
   "text",
+  "title",
   "video",
   "visual",
 ] satisfies (keyof Explanation)[]);
@@ -162,7 +163,9 @@ function toFieldPath(field: string, screen: DraftScreen): string {
   }
 
   // A picture and a screen's place are the whole screen's.
-  return field === "picture" || field === "screen" ? "" : `.${field.replace(/^link/u, "action")}`;
+  return field === "picture" || field === "screen"
+    ? ""
+    : `.${field.replace(/^link/u, "action").replace(/^name$/u, "title")}`;
 }
 
 const {
@@ -176,6 +179,7 @@ const {
   minCases,
   minGroups,
   minScreens,
+  name,
   whichPictures,
 } = PAGE_LESSON_LIMITS;
 
@@ -204,6 +208,10 @@ function fillInWords(field: string, screen?: DraftScreen): string {
 function tooLongWords(field: string): string {
   if (field === "fixes") {
     return `${String(fixes)} rows at most. Keep the ones people really meet.`;
+  }
+
+  if (field === "name") {
+    return `${String(name)} characters at most, since it's a name in a list.`;
   }
 
   return field.startsWith("blocks.")

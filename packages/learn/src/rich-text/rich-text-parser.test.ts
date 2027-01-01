@@ -89,7 +89,7 @@ describe(parseRichLine, () => {
 
 describe(splitAtFigures, () => {
   const code = '```ts title="a.ts"\nconst a = 1;\n\nsend(a);\n```';
-  const table = "| It says | Do this |\n| - | - |\n| `401` | Log in |";
+  const table = "| You see | Do this |\n| - | - |\n| `401` | Log in |";
 
   it("sets the words before and after one run of code and tables apart from it", () => {
     expect(splitAtFigures(`Send it.\n\n${code}\n\n${table}\n\nOnce is enough.`)).toStrictEqual({

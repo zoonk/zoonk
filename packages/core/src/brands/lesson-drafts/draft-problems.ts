@@ -13,7 +13,7 @@ import {
   MAX_SOURCE,
   type ScreenOf,
 } from "./draft-contract";
-import { type DraftProblem, type Found, wordsProblem } from "./draft-problem";
+import { type DraftProblem, type Found, tooLongProblem, wordsProblem } from "./draft-problem";
 
 const MIN_GUESSES = 2;
 
@@ -230,6 +230,9 @@ export function findLessonProblems({
     ...screens.flatMap((screen, index) =>
       [
         ...screenProblems(screen, language),
+        ...("name" in screen
+          ? tooLongProblem("name", screen.name ?? "", PAGE_LESSON_LIMITS.name)
+          : []),
         ...placeProblems(screen, { hasButton, index, screens }),
       ].map((found) => ({ ...found, screenId: screen.id })),
     ),

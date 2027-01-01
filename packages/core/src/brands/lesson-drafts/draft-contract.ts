@@ -34,6 +34,9 @@ const rowId = z.string().min(1).max(MAX_STEP_ID_LENGTH);
 /** The place a step is about, for someone to open as they do it. */
 const linkField = z.strictObject({ label: text, url: text }).nullable().default(null);
 
+/** What a screen is called in the list of steps. Left out, it goes by the first thing it says. */
+const nameField = text.optional();
+
 const shownPicture = {
   /** What it shows, for someone who can't see it. Blank says what the screen's line does. */
   alt: text,
@@ -46,6 +49,7 @@ const pictureScreenSchema = z.strictObject({
   frame: pictureAreaSchema.nullable(),
   id: uuidSchema(),
   link: linkField,
+  name: nameField,
   ring: pictureAreaSchema.nullable(),
   text,
   type: z.literal("picture"),
@@ -94,6 +98,7 @@ const codeScreenSchema = z.strictObject({
   fixes: z.array(z.strictObject({ fix: text, id: rowId, says: text })).max(MOST_ROWS),
   id: uuidSchema(),
   link: linkField,
+  name: nameField,
   /** What to notice. */
   text,
   type: z.literal("code"),
@@ -105,6 +110,7 @@ const barsScreenSchema = z.strictObject({
   /** `value` is as someone types it, its unit included: “35%”. */
   bars: z.array(z.strictObject({ id: rowId, name: text, value: text })).max(MOST_ROWS),
   id: uuidSchema(),
+  name: nameField,
   source: text,
   text,
   type: z.literal("bars"),
@@ -114,6 +120,7 @@ const wayFields = { goodFor: text, name: text, stopsAt: text };
 
 const compareScreenSchema = z.strictObject({
   id: uuidSchema(),
+  name: nameField,
   others: z.array(z.strictObject({ ...wayFields, id: rowId })).max(MOST_ROWS),
   ours: z.strictObject(wayFields),
   text,
@@ -148,6 +155,7 @@ const sortScreenSchema = z.strictObject({
 const wordsScreenSchema = z.strictObject({
   id: uuidSchema(),
   link: linkField,
+  name: nameField,
   text,
   type: z.literal("words"),
 });

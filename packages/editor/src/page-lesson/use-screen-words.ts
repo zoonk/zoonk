@@ -11,7 +11,7 @@ export function useScreenName() {
   const t = useExtracted();
 
   return (screen: DraftScreen, place: number): string => {
-    const line = "question" in screen ? screen.question : screen.text;
+    const line = "question" in screen ? screen.question : screen.name || screen.text;
     const words = withoutBold(line).trim();
 
     return words

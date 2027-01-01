@@ -72,11 +72,13 @@ function readExplanation(step: LiveStep, id: string, language: string): DraftScr
     return null;
   }
 
-  const { action, compare, frame, image, ring, text, video, visual } = data;
+  const { action, compare, frame, image, ring, text, title, video, visual } = data;
   const link = action ? { label: action.label, url: toShownAddress(action.url) } : null;
+  const named = title ? { name: title } : {};
 
   if (compare) {
     return {
+      ...named,
       id,
       others: compare.others.map((way, index) => ({ ...way, id: String(index) })),
       ours: compare.ours,
@@ -87,6 +89,7 @@ function readExplanation(step: LiveStep, id: string, language: string): DraftScr
 
   if (visual?.kind === "chart") {
     return {
+      ...named,
       bars: visual.categories.map((name, index) => ({
         id: String(index),
         name,
@@ -106,14 +109,15 @@ function readExplanation(step: LiveStep, id: string, language: string): DraftScr
   const code = image ? null : readCodeText(text);
 
   if (code) {
-    return { ...code, id, link, type: "code" };
+    return { ...code, ...named, id, link, type: "code" };
   }
 
   if (!image) {
-    return { id, link, text, type: "words" };
+    return { ...named, id, link, text, type: "words" };
   }
 
   return {
+    ...named,
     alt: readAlt(image.alt, text),
     frame: frame ?? null,
     id,

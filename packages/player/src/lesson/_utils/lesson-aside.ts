@@ -131,19 +131,31 @@ const SENTENCE_END = /[.。:：]$/u;
 const QUESTION = /[^.!?。！？]+[?？]$/u;
 
 /** What a screen of a company's lesson says, without the code or the table under it. */
-function getScreenWords(step: PlayableLibraryStep | undefined): string | null {
+export function getScreenWords(step: PlayableLibraryStep | undefined): string {
   if (step?.kind === "explanation") {
-    return splitAtFigures(step.content.text)?.words ?? step.content.text;
+    return toPlainLine(splitAtFigures(step.content.text)?.words ?? step.content.text);
   }
 
   if (step?.kind === "hook") {
-    return step.content.variant === "guess" ? step.content.question : step.content.text;
+    const { content } = step;
+    return toPlainLine(content.variant === "guess" ? content.question : content.text);
   }
 
-  return step?.kind === "activity" ? step.content.prompt : null;
+  return step?.kind === "activity" ? toPlainLine(step.content.prompt) : "";
 }
 
-/** Every screen of a company's lesson, each called by the first thing it says. */
+/** The name its writer gave it, or the first thing it says. */
+function getScreenName(step: PlayableLibraryStep | undefined, language: string): string {
+  const words = getScreenWords(step);
+
+  if (step?.kind === "explanation") {
+    return toPlainLine(step.content.title ?? getFirstSentence(words, language));
+  }
+
+  return QUESTION.exec(words)?.[0] ?? getFirstSentence(words, language);
+}
+
+/** Every screen of a company's lesson, by its name. */
 export function getScreenRows(
   {
     passed,
@@ -154,9 +166,7 @@ export function getScreenRows(
   language: string,
 ): OutlineRow[] {
   return queue.flatMap((id, index) => {
-    const words = toPlainLine(getScreenWords(steps[id]) ?? "");
-    const asked = steps[id]?.kind === "explanation" ? null : QUESTION.exec(words)?.[0];
-    const title = (asked ?? getFirstSentence(words, language)).trim().replace(SENTENCE_END, "");
+    const title = getScreenName(steps[id], language).trim().replace(SENTENCE_END, "");
     const wasRead = index !== position && passed.includes(id);
 
     return title

@@ -27,13 +27,19 @@ function toImage({ alt, line, pictureId }: { alt: string; line: string; pictureI
 
 type Action = StepContentByKind["explanation"]["action"];
 
+/** Only a name that says something, so a screen without one goes by its words. */
+function toTitle(name = ""): { title?: string } {
+  const title = toLine(name);
+  return title ? { title } : {};
+}
+
 function toAction({ label, url }: { label: string; url: string }): Action {
   const address = toActionUrl(url);
   return address ? { label: toLine(label), url: address } : undefined;
 }
 
 function writePicture(
-  { alt, frame, link, pictureId, ring, text, video }: ScreenOf<"picture">,
+  { alt, frame, link, name, pictureId, ring, text, video }: ScreenOf<"picture">,
   last: Action,
 ): Explanation {
   const action = last ?? (link ? toAction(link) : undefined);
@@ -48,6 +54,7 @@ function writePicture(
         ...(ring && !last && { ring }),
         ...(video && { video }),
       }),
+      ...toTitle(name),
       text: toLine(text),
     },
     kind: "explanation",
@@ -58,21 +65,33 @@ function writeCode(screen: ScreenOf<"code">, last: Action, language: string): Ex
   const action = last ?? (screen.link ? toAction(screen.link) : undefined);
 
   return {
-    content: { ...(action && { action }), text: writeCodeText(screen, language) },
+    content: {
+      ...(action && { action }),
+      ...toTitle(screen.name),
+      text: writeCodeText(screen, language),
+    },
     kind: "explanation",
   };
 }
 
-function writeWords({ link, text }: ScreenOf<"words">, last: Action): Explanation {
+function writeWords({ link, name, text }: ScreenOf<"words">, last: Action): Explanation {
   const action = last ?? (link ? toAction(link) : undefined);
-  return { content: { ...(action && { action }), text: toLine(text) }, kind: "explanation" };
+
+  return {
+    content: { ...(action && { action }), ...toTitle(name), text: toLine(text) },
+    kind: "explanation",
+  };
 }
 
-function writeBars({ bars, source, text }: ScreenOf<"bars">, language: string): Explanation {
+function writeBars(
+  { bars, name: title, source, text }: ScreenOf<"bars">,
+  language: string,
+): Explanation {
   const values = bars.map(({ value }) => readBarValue({ language, value }));
 
   return {
     content: {
+      ...toTitle(title),
       text: toLine(text),
       visual: {
         axisStart: null,
@@ -153,6 +172,7 @@ function writeScreen(
       return {
         content: {
           compare: { others: screen.others.map((way) => toWay(way)), ours: toWay(screen.ours) },
+          ...toTitle(screen.name),
           text: toLine(screen.text),
         },
         kind: "explanation",

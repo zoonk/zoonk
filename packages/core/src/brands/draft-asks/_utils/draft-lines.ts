@@ -50,6 +50,17 @@ function writeLink(link: ScreenOf<"picture">["link"], write: Write) {
   return link && { ...link, label: write("button", link.label) };
 }
 
+function writeNamed(
+  screen: DraftScreen,
+  { language, write }: { language: string; write: Write },
+): DraftScreen {
+  const written = writeScreen(screen, { language, write });
+
+  return "question" in written || !written.name
+    ? written
+    : { ...written, name: write("step", written.name) };
+}
+
 function writeScreen(
   screen: DraftScreen,
   { language, write }: { language: string; write: Write },
@@ -139,7 +150,7 @@ function rewriteDraft(draft: LessonDraft, write: Write): LessonDraft {
   const title = some("title", draft.title);
 
   const screens = draft.screens.map((screen) =>
-    writeScreen(screen, { language: draft.language, write: some }),
+    writeNamed(screen, { language: draft.language, write: some }),
   );
 
   return {
