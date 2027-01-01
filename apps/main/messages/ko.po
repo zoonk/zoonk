@@ -1533,6 +1533,12 @@ msgctxt "ZgXJH0"
 msgid "{description} An online course in short lessons, with a study plan that starts from what you already know. Start free."
 msgstr "{description} 이미 아는 내용부터 시작하는 학습 계획과 짧은 레슨으로 온라인 코스를 배워 보세요. 무료로 시작해 보세요."
 
+#. An exam page's description in search results. {course} is the exam's name, such as “SAT” or “ENEM”. In Portuguese such an exam can also be a “concurso”, so write a line that fits both.
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/page.tsx
+msgctxt "bXu_Xv"
+msgid "Get ready for {course} online: short lessons on what the exam asks, and a study plan that starts from what you already know. Start free."
+msgstr "{course} 시험을 온라인으로 준비해 보세요. 시험에 나오는 내용을 짧은 레슨으로 배우고, 이미 아는 내용부터 시작하는 학습 계획을 세워 드려요. 무료로 시작해 보세요."
+
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/page.tsx
 msgctxt "aYBSV2"
 msgid "Learn {course} online in short lessons, with a study plan that starts from what you already know. Start free."
@@ -3811,12 +3817,6 @@ msgstr "학습자의 이름이 적힌 수료 인증서."
 msgctxt "marketing.3GLH-d"
 msgid "Examples"
 msgstr "예시"
-
-#. Over a short list of real lessons anyone can play now, to see how Zoonk works. One lesson each, never a whole course.
-#: src/components/marketing/home-lessons.tsx
-msgctxt "SFqn9B"
-msgid "Try a lesson"
-msgstr "레슨 체험하기"
 
 #. Over a drawing from a lesson that the visitor plays with. The second line is your language's everyday expression for doing something yourself instead of watching, as Portuguese says “Coloque a mão na massa”. <em> marks it, on its own line.
 #: src/components/marketing/home-play.tsx
@@ -6196,6 +6196,12 @@ msgctxt "marketing.6oX96l"
 msgid "Starting pay before taxes, from the official guide, beside a month of Zoonk."
 msgstr "공고에 나온 세전 시작 급여와 Zoonk 한 달 이용료를 비교해 보세요."
 
+#. Link under an example of what an exam's job pays, to that exam's page. The exam's name is on the card beside it. In Portuguese such an exam is a “concurso”.
+#: src/components/marketing/pay-section.tsx
+msgctxt "marketing.mubqUL"
+msgid "See this exam"
+msgstr "이 시험 알아보기"
+
 #: src/components/marketing/playables/playable-piano.tsx
 msgctxt "homePlay.msIqcc"
 msgid "Piano keys you can play"
@@ -7011,6 +7017,12 @@ msgstr "한 페이지에 담은 퍼센트 변화율 마인드맵."
 msgctxt "marketing.fWSnJE"
 msgid "A question explained step by step, as a short lesson."
 msgstr "문제를 단계별로 설명하는 짧은 레슨."
+
+#. Over a short list of real lessons anyone can play now, to see how Zoonk works. One lesson each, never a whole course.
+#: src/components/marketing/try-lessons.tsx
+msgctxt "SFqn9B"
+msgid "Try a lesson"
+msgstr "레슨 체험하기"
 
 #. Follows “Stuck late at night?” and answers it: in Zoonk they ask the tutor about the question they're on, without leaving it.
 #: src/components/marketing/usual-words.tsx

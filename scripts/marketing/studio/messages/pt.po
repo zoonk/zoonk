@@ -1714,7 +1714,7 @@ msgstr "Falar em público"
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.gj1HXR"
 msgid "Record what you’d say to your team. See which words made it clear how someone could help."
-msgstr "Grave o que você diria à sua equipe. Veja quais palavras deixaram claro como alguém poderia ajudar."
+msgstr "Grave o que você diria à sua equipe. Veja quais palavras deixaram claro o que você precisa."
 
 #. The subject of a lesson on drawing by hand.
 #: src/demo/demo-hands-on.ts
@@ -2278,7 +2278,7 @@ msgstr "Como se locomover pela cidade"
 #: src/demo/demo-practice-story.ts
 msgctxt "marketing.8AqUKr"
 msgid "Asking for directions"
-msgstr "Pedindo informações sobre direções"
+msgstr "Pedindo informações na rua"
 
 #. A lesson's title in an example study plan on a public page.
 #: src/demo/demo-plan-story.ts

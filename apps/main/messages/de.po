@@ -1533,6 +1533,12 @@ msgctxt "ZgXJH0"
 msgid "{description} An online course in short lessons, with a study plan that starts from what you already know. Start free."
 msgstr "{description} Ein Onlinekurs mit kurzen Lektionen und einem Plan, der bei dem ansetzt, was du schon weißt. Kostenlos starten."
 
+#. An exam page's description in search results. {course} is the exam's name, such as “SAT” or “ENEM”. In Portuguese such an exam can also be a “concurso”, so write a line that fits both.
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/page.tsx
+msgctxt "bXu_Xv"
+msgid "Get ready for {course} online: short lessons on what the exam asks, and a study plan that starts from what you already know. Start free."
+msgstr "{course}: Bereite dich online vor, mit kurzen Lektionen zu dem, was in der Prüfung drankommt, und einem Plan, der bei dem ansetzt, was du schon weißt. Kostenlos starten."
+
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/page.tsx
 msgctxt "aYBSV2"
 msgid "Learn {course} online in short lessons, with a study plan that starts from what you already know. Start free."
@@ -3811,12 +3817,6 @@ msgstr "Ein Abschlusszertifikat mit dem Namen der lernenden Person."
 msgctxt "marketing.3GLH-d"
 msgid "Examples"
 msgstr "Beispiele"
-
-#. Over a short list of real lessons anyone can play now, to see how Zoonk works. One lesson each, never a whole course.
-#: src/components/marketing/home-lessons.tsx
-msgctxt "SFqn9B"
-msgid "Try a lesson"
-msgstr "Lektion ausprobieren"
 
 #. Over a drawing from a lesson that the visitor plays with. The second line is your language's everyday expression for doing something yourself instead of watching, as Portuguese says “Coloque a mão na massa”. <em> marks it, on its own line.
 #: src/components/marketing/home-play.tsx
@@ -6196,6 +6196,12 @@ msgctxt "marketing.6oX96l"
 msgid "Starting pay before taxes, from the official guide, beside a month of Zoonk."
 msgstr "Einstiegsgehalt vor Steuern laut offizieller Prüfungsausschreibung, neben einem Monat Zoonk."
 
+#. Link under an example of what an exam's job pays, to that exam's page. The exam's name is on the card beside it. In Portuguese such an exam is a “concurso”.
+#: src/components/marketing/pay-section.tsx
+msgctxt "marketing.mubqUL"
+msgid "See this exam"
+msgstr "Diese Prüfung ansehen"
+
 #: src/components/marketing/playables/playable-piano.tsx
 msgctxt "homePlay.msIqcc"
 msgid "Piano keys you can play"
@@ -6340,7 +6346,7 @@ msgstr "Lösungen: ein Plan für alles, was du lernst | Zoonk"
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.wLOey8"
 msgid "What the job asks for, in order, minus what you already know."
-msgstr "Was der Beruf verlangt, der Reihe nach, abzüglich dessen, was du schon weißt."
+msgstr "Was der Job verlangt, der Reihe nach und ohne das, was du schon kannst."
 
 #: src/components/marketing/solutions-index.tsx
 #: src/components/marketing/solutions/career-change.tsx
@@ -7011,6 +7017,12 @@ msgstr "Eine Mindmap zur prozentualen Veränderung auf einer Seite."
 msgctxt "marketing.fWSnJE"
 msgid "A question explained step by step, as a short lesson."
 msgstr "Eine Frage Schritt für Schritt erklärt, in einer kurzen Lektion."
+
+#. Over a short list of real lessons anyone can play now, to see how Zoonk works. One lesson each, never a whole course.
+#: src/components/marketing/try-lessons.tsx
+msgctxt "SFqn9B"
+msgid "Try a lesson"
+msgstr "Lektion ausprobieren"
 
 #. Follows “Stuck late at night?” and answers it: in Zoonk they ask the tutor about the question they're on, without leaving it.
 #: src/components/marketing/usual-words.tsx
