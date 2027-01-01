@@ -52,11 +52,11 @@ export async function readRecords(db: PeopleDb, ids: readonly string[]) {
       { by: ["trainingId", "personId", "lawGroup"], max: "doneOn" },
       matching.teamsProofs({ ...where, ...byDay }),
     ),
-    // The earliest of each says as much as all of them of whether one came before, which only a law asks.
+    // The earliest of each says as much as all of them of whether one came before.
     db.$groups(
       tables.teamsProofs,
-      { by: ["trainingId", "personId", "lawGroup"], min: ["doneOn"] },
-      matching.teamsProofs({ ...where, trainingId: { in: lawIds } }),
+      { by: ["trainingId", "personId", "lawGroup"], max: "doneOn", min: ["doneOn"] },
+      matching.teamsProofs(where),
     ),
   ]);
 
@@ -77,11 +77,24 @@ export async function readRecords(db: PeopleDb, ids: readonly string[]) {
     })),
   ];
 
-  const earliestOf = first.flatMap(({ lawGroup, min: { doneOn }, personId, trainingId }) =>
-    doneOn ? [{ doneOn, lawGroup, personId, trainingId }] : [],
+  const latestOf = first.flatMap(({ max: doneOn, personId, trainingId }) =>
+    doneOn ? [{ doneOn, personId, trainingId }] : [],
   );
 
-  return { company, earliestOf, laws: new Map(laws.map((law) => [law.id, law])), records };
+  const ofLaws = new Set<string | null>(lawIds);
+
+  // Only a law asks whether one came before.
+  const earliestOf = first.flatMap(({ lawGroup, min: { doneOn }, personId, trainingId }) =>
+    doneOn && ofLaws.has(trainingId) ? [{ doneOn, lawGroup, personId, trainingId }] : [],
+  );
+
+  return {
+    company,
+    earliestOf,
+    latestOf,
+    laws: new Map(laws.map((law) => [law.id, law])),
+    records,
+  };
 }
 
 /**

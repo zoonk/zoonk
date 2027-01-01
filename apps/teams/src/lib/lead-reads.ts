@@ -6,7 +6,6 @@ import { seeWorkingHours } from "@zoonk/core/teams/messages/change-working-hours
 import { seeWhoLeft } from "@zoonk/core/teams/people/see-who-left";
 import { seePerson } from "@zoonk/core/teams/results/see-person";
 import { seeProgress } from "@zoonk/core/teams/results/see-progress";
-import { seeResults } from "@zoonk/core/teams/results/see-results";
 
 export async function getPerson({ company, personId }: { company: string; personId: string }) {
   "use cache: private";
@@ -37,11 +36,6 @@ export async function getProgress({
 }) {
   "use cache: private";
   return askTeams(seeProgress, { company, input: { trainingId } });
-}
-
-export async function getResults(company: string) {
-  "use cache: private";
-  return askTeams(seeResults, { company, input: {} });
 }
 
 export async function getWorkingHours(company: string) {

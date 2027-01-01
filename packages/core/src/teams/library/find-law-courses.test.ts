@@ -139,12 +139,12 @@ describe("a course on a law, for whoever types what they need in their own words
     const see = () => ask(world, { capability: seeDayOne });
 
     await expect(see()).resolves.toMatchObject({
-      data: { law: { cardId: FOOD, title: TITLE, trainingId: null } },
+      data: { ready: { cardId: FOOD, kind: "law", title: TITLE, trainingId: null } },
     });
 
     const trainingId = await addFood(world);
 
-    await expect(see()).resolves.toMatchObject({ data: { law: { trainingId } } });
+    await expect(see()).resolves.toMatchObject({ data: { ready: { trainingId } } });
   });
 
   it("leaves the company's own way of doing it to whoever reads the whole sentence", async () => {

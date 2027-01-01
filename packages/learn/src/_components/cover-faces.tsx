@@ -11,11 +11,15 @@ const SIZES = [
 /** A low screen shrinks a cover's art, and its faces with it. */
 const LOW_SCREEN = "15dvh";
 
+/** How large each of so many faces is in a cover's art, for a face the cover's page draws itself. */
+export function getCoverFaceSize(count = 1): string {
+  const { phone, wide } = SIZES[Math.min(count, SIZES.length) - 1] ?? SIZES[0];
+  return `min(${coverSize({ phone, wide })}, ${LOW_SCREEN} + var(--cover-room, 0rem) * ${wide - phone})`;
+}
+
 /** Whom a cover is about, up to three of them; its title says their names. */
 export function CoverFaces({ people }: { people: readonly FacePerson[] }) {
-  const most = SIZES.length;
-  const { phone, wide } = SIZES[Math.min(people.length, most) - 1] ?? SIZES[0];
-  const size = `min(${coverSize({ phone, wide })}, ${LOW_SCREEN} + var(--cover-room, 0rem) * ${wide - phone})`;
-
-  return <FaceStack isNamed most={most} people={people} size={size} />;
+  return (
+    <FaceStack isNamed most={SIZES.length} people={people} size={getCoverFaceSize(people.length)} />
+  );
 }

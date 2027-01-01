@@ -2,18 +2,18 @@ import { eq, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
+import { matching } from "../access/matching";
 import { notThere, refuse } from "../access/teams-answer";
 import { byName } from "./_utils/by-name";
+import { WORKS_THERE } from "./_utils/find-by-name";
 import { personLookSchema } from "./person-look-contract";
 
 const MAX_NAME = 80;
+const FACES = 4;
 
 const nameSchema = z.string().trim().min(1).max(MAX_NAME);
 const groupSchema = z.object({ id: uuidSchema(), name: z.string() });
 const faceSchema = groupSchema.extend({ look: personLookSchema });
-
-/** As many as a team shows overlapped. */
-const FACES = 4;
 
 export const listGroups = defineTeamsRead({
   input: z.strictObject({}),
@@ -29,34 +29,45 @@ export const listGroups = defineTeamsRead({
   ),
   reach: "people",
   run: async ({ db }) => {
-    const groups = await db.query.teamsGroups.findMany({
-      with: {
-        people: {
-          where: { person: { leftOn: { isNull: true } } },
-          with: { person: { columns: { id: true, name: true } } },
+    const [groups, counts, leads] = await Promise.all([
+      db.query.teamsGroups.findMany({
+        with: {
+          people: {
+            limit: FACES,
+            // oxlint-disable-next-line zoonk/ordered-sort -- A related table's column can't be in a list.
+            orderBy: { leads: "desc", person: { name: "asc" }, personId: "asc" },
+            where: { person: WORKS_THERE },
+            with: { person: { columns: { id: true, name: true } } },
+          },
         },
-      },
-    });
+      }),
+      db.$groups(
+        tables.teamsGroupPeople,
+        { by: ["groupId"] },
+        matching.teamsGroupPeople({ person: WORKS_THERE }),
+      ),
+      db.query.teamsGroupPeople.findMany({
+        columns: { groupId: true },
+        where: { leads: true, person: WORKS_THERE },
+        with: { person: { columns: { id: true, name: true } } },
+      }),
+    ]);
 
-    const teams = groups.toSorted(byName).map(({ id, name, people }) => {
-      const sorted = people.toSorted((a, b) => byName(a.person, b.person));
-      const leads = sorted.filter((own) => own.leads).map(({ person }) => person);
-      const others = sorted.filter((own) => !own.leads).map(({ person }) => person);
+    const countOf = new Map(counts.map(({ count, groupId }) => [groupId, count]));
 
-      return {
-        faces: [...leads, ...others].slice(0, FACES),
-        id,
-        leads,
-        name,
-        people: people.length,
-      };
-    });
+    const lookOf = await db.findLooks(
+      groups.flatMap(({ people }) => people.map(({ personId }) => personId)),
+    );
 
-    const lookOf = await db.findLooks(teams.flatMap(({ faces }) => faces.map(({ id }) => id)));
-
-    return teams.map((team) => ({
-      ...team,
-      faces: team.faces.map((person) => ({ ...person, look: lookOf(person.id) })),
+    return groups.toSorted(byName).map(({ id, name, people }) => ({
+      faces: people.map(({ person }) => ({ ...person, look: lookOf(person.id) })),
+      id,
+      leads: leads
+        .filter(({ groupId }) => groupId === id)
+        .map(({ person }) => person)
+        .toSorted(byName),
+      name,
+      people: countOf.get(id) ?? 0,
     }));
   },
   tool: false,

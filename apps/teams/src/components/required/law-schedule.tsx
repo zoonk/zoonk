@@ -1,5 +1,6 @@
 "use client";
 
+import { SettleCard } from "@/components/look/settle-card";
 import { useChange } from "@/components/use-change";
 import { changeLawScheduleAction } from "@/lib/actions/required-actions";
 import {
@@ -7,12 +8,11 @@ import {
   ListRowButton,
   ListRowContent,
   ListRowDescription,
-  ListRowIcon,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
+import { Button } from "@zoonk/ui/components/button";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
-import { CalendarClockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 
@@ -121,8 +121,44 @@ export function ScheduleSheet({
   );
 }
 
-/** Which one a law on the company's list goes by. While nobody said, it asks, since no date is set before. */
-export function LawSchedule({
+function useSaveSchedule({ company, trainingId }: { company: string; trainingId: string }) {
+  const { change, pending } = useChange();
+
+  const save = (schedule: string | null, onReady?: () => void) =>
+    change(() => changeLawScheduleAction({ company, input: { schedule, trainingId } }), {
+      onReady,
+    });
+
+  return { pending, save };
+}
+
+/** While nobody said which one is theirs, no date is set. */
+export function ScheduleCard({
+  company,
+  schedules,
+  trainingId,
+}: {
+  company: string;
+  schedules: readonly Schedule[];
+  trainingId: string;
+}) {
+  const question = useScheduleQuestion();
+  const noDates = useNoDates();
+  const { pending, save } = useSaveSchedule({ company, trainingId });
+
+  return (
+    <SettleCard asks line={noDates} title={question}>
+      {schedules.map(({ id, words }) => (
+        <Button busy={pending} key={id} onClick={() => save(id)} variant="outline">
+          {words}
+        </Button>
+      ))}
+    </SettleCard>
+  );
+}
+
+/** In a training's menu, once somebody said which one is theirs. */
+export function useSchedule({
   company,
   picked,
   schedules,
@@ -133,39 +169,21 @@ export function LawSchedule({
   schedules: readonly Schedule[];
   trainingId: string;
 }) {
-  const question = useScheduleQuestion();
-  const noDates = useNoDates();
-  const { change, pending } = useChange();
   const [isOpen, setIsOpen] = useState(false);
-  const mine = schedules.find(({ id }) => id === picked);
+  const { pending, save } = useSaveSchedule({ company, trainingId });
   const close = () => setIsOpen(false);
 
-  return (
-    <>
-      <ListGroup>
-        <ListRowButton onClick={() => setIsOpen(true)}>
-          <ListRowIcon>
-            <CalendarClockIcon aria-hidden="true" />
-          </ListRowIcon>
-          <ListRowContent>
-            <ListRowTitle>{mine?.words ?? question}</ListRowTitle>
-            {!mine && <ListRowDescription>{noDates}</ListRowDescription>}
-          </ListRowContent>
-        </ListRowButton>
-      </ListGroup>
-      {isOpen && (
-        <ScheduleSheet
-          busy={pending}
-          onClose={close}
-          onPick={(schedule) =>
-            change(() => changeLawScheduleAction({ company, input: { schedule, trainingId } }), {
-              onReady: close,
-            })
-          }
-          picked={picked}
-          schedules={schedules}
-        />
-      )}
-    </>
-  );
+  return {
+    label: schedules.find(({ id }) => id === picked)?.words ?? null,
+    press: () => setIsOpen(true),
+    sheet: isOpen && (
+      <ScheduleSheet
+        busy={pending}
+        onClose={close}
+        onPick={(schedule) => save(schedule, close)}
+        picked={picked}
+        schedules={schedules}
+      />
+    ),
+  };
 }

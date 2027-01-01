@@ -8,6 +8,7 @@ export type EndPlace = {
   company: string;
   courseTitle: string;
   givenId: string;
+  lessonId: string;
   lessonTitle: string;
   situationId: string | null;
 };

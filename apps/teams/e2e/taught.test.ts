@@ -61,7 +61,9 @@ test("a lead teaches a course to the team in a room, and whoever was there has i
   const theirs = await phone.newPage();
   await theirs.goto(`/c/${company}`);
 
-  await expect(theirs.getByText(`Nothing from ${company} today`)).toBeVisible();
+  await expect(
+    theirs.getByRole("listitem").filter({ hasText: "Safe lifting" }).getByText("Done"),
+  ).toBeAttached();
 });
 
 /** One word to a browser, and wider than a phone. */

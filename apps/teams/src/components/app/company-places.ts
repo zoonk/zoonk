@@ -59,7 +59,8 @@ export function usePlaceNames(): Record<PlaceId, string> {
       message: "Practice",
     }),
     required: t({
-      description: "The page of trainings a law or the company asks everybody for.",
+      description:
+        "The page of trainings a law or the company asks everybody for. One short word, such as “Pflicht” in German: a phone's menu has room for ten letters.",
       message: "Required",
     }),
     settings: t("Settings"),

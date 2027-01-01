@@ -1,6 +1,7 @@
 import { CourseFacts } from "@/components/given/course-facts";
-import { CourseBar, GivenCourse } from "@/components/given/given-course";
+import { GivenCourse } from "@/components/given/given-course";
 import { getCompanyPath } from "@/lib/company-paths";
+import { getMyCompany } from "@/lib/my-company";
 import { getGivenCourse } from "@/lib/my-learning";
 import { missing } from "@/lib/ready-or-missing";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
@@ -31,7 +32,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 async function CourseTaken({ params }: Pick<Props, "params">) {
-  const [t, { company, seen }] = await Promise.all([getExtracted(), readCourse({ params })]);
+  const [t, { company, seen }, mine] = await Promise.all([
+    getExtracted(),
+    readCourse({ params }),
+    getMyCompany(params),
+  ]);
 
   if (seen.status !== "ready") {
     return missing();
@@ -39,12 +44,18 @@ async function CourseTaken({ params }: Pick<Props, "params">) {
 
   return (
     <PlaceChildPage
-      back={{ href: getCompanyPath(company, "/courses"), label: t("Courses") }}
-      bar={<CourseBar company={company} {...seen.data} />}
+      back={{
+        href: getCompanyPath(company),
+        label: t({ description: "[app-home] The first page of a company's app.", message: "Home" }),
+      }}
       subtitle={<CourseFacts {...seen.data} />}
       title={seen.data.title}
     >
-      <GivenCourse company={company} {...seen.data} />
+      <GivenCourse
+        company={company}
+        ground={!seen.data.isRequired && mine?.color ? { company: mine.color } : "neutral"}
+        {...seen.data}
+      />
     </PlaceChildPage>
   );
 }
@@ -53,7 +64,16 @@ export default async function CoursePage({ params }: Props) {
   const t = await getExtracted();
 
   return (
-    <Suspense fallback={<PlaceChildPageSkeleton back={t("Courses")} />}>
+    <Suspense
+      fallback={
+        <PlaceChildPageSkeleton
+          back={t({
+            description: "[app-home] The first page of a company's app.",
+            message: "Home",
+          })}
+        />
+      }
+    >
       <CourseTaken params={params} />
     </Suspense>
   );

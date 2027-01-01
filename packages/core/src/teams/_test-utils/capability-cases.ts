@@ -115,7 +115,6 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   listRoles: { can: RUN, input: () => ({}) },
   listSignedWords: { can: RUN, input: () => ({}) },
   listTargets: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
-  listToKeepRight: { can: WORK, input: () => ({}) },
   listToRemind: {
     can: LEAD,
     elsewhere: ({ lifting }) => ({ trainingId: lifting.trainingId }),
@@ -170,6 +169,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
   seeChat: { can: RUN, input: () => ({}) },
   seeClosing: { can: RUN, input: () => ({}) },
   seeDayOne: { can: RUN, input: () => ({}) },
+  seeDaysAhead: { can: RUN, input: () => ({}) },
   seeGiving: {
     can: ["elena", ...RUN],
     input: ({ lifting }) => ({ assignmentId: lifting.assignmentId }),
@@ -180,7 +180,7 @@ export const TEAMS_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ groupId }) => ({ groupId: groupId("Support") }),
   },
   seeHeldInvitations: { can: RUN, input: () => ({}) },
-  seeHome: { can: RUN, input: () => ({}) },
+  seeHome: { can: WORK, elsewhere: () => ({}), input: () => ({}) },
   seeLogoFolder: { can: RUN, input: () => ({}) },
   seeMyTeam: { can: LEAD, elsewhere: () => ({}), input: () => ({}) },
   seeOffer: { can: RUN, input: () => ({}) },

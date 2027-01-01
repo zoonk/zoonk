@@ -292,6 +292,13 @@ describe("what her company wrote, when she reads another language", () => {
       expect.objectContaining({ id: trainingId, kind: "otherLanguage" }),
     );
 
+    const remindsNina = async () => {
+      const { remind } = await get(world, { capability: readRequired, sent: { trainingId } });
+      return remind.people.some(({ id }) => id === nina.id);
+    };
+
+    await expect(remindsNina()).resolves.toBe(false);
+
     // Until it's there she has the company's own words, which say which language they're in.
     await expect(whatsLeft(world, workId)).resolves.toMatchObject({
       ownPolicy: null,
@@ -308,6 +315,7 @@ describe("what her company wrote, when she reads another language", () => {
     await writeInSpanish({ trainingId, world });
 
     await expect(preview()).resolves.toMatchObject({ words: null });
+    await expect(remindsNina()).resolves.toBe(true);
 
     const left = await whatsLeft(world, workId);
 

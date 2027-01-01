@@ -14,8 +14,9 @@ export async function getLawsTitle(): Promise<string> {
   const t = await getExtracted();
 
   return t({
-    description: "The page that lists the laws on training at work, of the place a company is in.",
-    message: "Training laws",
+    description:
+      "Title of the page that lists the trainings the laws of a company's place ask for, by what its people do.",
+    message: "What does the law ask of you?",
   });
 }
 

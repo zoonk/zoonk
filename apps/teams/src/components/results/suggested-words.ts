@@ -1,7 +1,7 @@
-import { type Decision } from "@zoonk/core/teams/results/see-home";
+import { type Decision } from "@zoonk/core/teams/results/decision-contract";
 import { useExtracted } from "next-intl";
 
-type Suggested = NonNullable<Extract<Decision, { kind: "proposals" }>["one"]>["kind"];
+type Suggested = Extract<Decision, { kind: "proposal" }>["what"];
 
 export function useSuggestedWords() {
   const t = useExtracted();
