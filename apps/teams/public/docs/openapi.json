@@ -5227,6 +5227,21 @@
                           },
                           "title": {
                             "type": "string"
+                          },
+                          "unwritten": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "failed",
+                                  "writing"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "It was given, and nobody has it before our course on its law is written"
                           }
                         },
                         "required": [
@@ -5244,7 +5259,8 @@
                           "nextOn",
                           "recorded",
                           "taught",
-                          "title"
+                          "title",
+                          "unwritten"
                         ],
                         "additionalProperties": false
                       }

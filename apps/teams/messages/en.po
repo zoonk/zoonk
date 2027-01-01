@@ -9271,9 +9271,9 @@ msgstr "Who finished, with proof"
 
 #. Over the prices: one person alone tries it for free, and a team pays for each person. <em> marks the part on its own line.
 #: src/components/prices.tsx
-msgctxt "QkpMyH"
-msgid "Start free. <em>Pay when your team joins.</em>"
-msgstr "Start free. <em>Pay when your team joins.</em>"
+msgctxt "DLmFKK"
+msgid "Start free. <em>Pay with a team.</em>"
+msgstr "Start free. <em>Pay with a team.</em>"
 
 #. [faq-heading] The heading over a public page's frequently asked questions.
 #: src/components/questions.tsx

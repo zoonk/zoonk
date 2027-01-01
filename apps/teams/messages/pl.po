@@ -6369,7 +6369,7 @@ msgstr "Kto liczy się jako osoba?"
 #: src/components/pages/pricing-page.tsx
 msgctxt "YnPA3D"
 msgid "What our AI does for you, and nothing else. Besides what’s above: a lesson in another language is about {translation}, a new picture or recording about {picture}, and reading your documents for a course usually under {reading}. Writing a lesson again costs what a new one does, a new conversation what a chat does, and reading a certificate’s photo what a question does."
-msgstr "Za to, co robi dla was nasza AI, i za nic więcej. Oprócz cen podanych wyżej: lekcja w innym języku kosztuje około {translation}, nowa ilustracja lub nagranie około {picture}, a odczytanie waszych dokumentów na potrzeby kursu zwykle mniej niż {reading}. Przygotowanie lekcji od nowa kosztuje tyle co nowa lekcja, przygotowanie nowego dialogu tyle co czat, a odczytanie zdjęcia certyfikatu tyle co pytanie."
+msgstr "Za to, co robi dla was nasza AI, i za nic więcej. Oprócz cen podanych wyżej: lekcja w innym języku kosztuje około {translation}, nowa ilustracja lub nagranie około {picture}, a odczytanie waszych dokumentów na potrzeby kursu zwykle mniej niż {reading}. Przygotowanie lekcji od nowa kosztuje tyle co nowa lekcja, przygotowanie nowego dialogu tyle co czat, a odczytanie zdjęcia certyfikatu tyle co pytanie."
 
 #. A company asking what's on its bill besides the price of each person: all of it is work AI does.
 #: src/components/pages/pricing-page.tsx
@@ -9271,9 +9271,9 @@ msgstr "Kto ukończył kurs, z potwierdzeniem"
 
 #. Over the prices: one person alone tries it for free, and a team pays for each person. <em> marks the part on its own line.
 #: src/components/prices.tsx
-msgctxt "QkpMyH"
-msgid "Start free. <em>Pay when your team joins.</em>"
-msgstr "Zacznij za darmo. <em>Zapłać, gdy dołączy zespół.</em>"
+msgctxt "DLmFKK"
+msgid "Start free. <em>Pay with a team.</em>"
+msgstr "Zacznij za darmo. <em>Płać z zespołem.</em>"
 
 #. [faq-heading] The heading over a public page's frequently asked questions.
 #: src/components/questions.tsx
@@ -10881,7 +10881,7 @@ msgstr "Popraw wpis"
 #: src/components/required/unfinished-sheets.tsx
 msgctxt "IiaaQY"
 msgid "Add {name}’s profession and registration"
-msgstr "Dodaj zawód i numer uprawnień: {name}"
+msgstr "Dodaj zawód i numer uprawnień: {name}"
 
 #. Over a button that opens where it's said: certificates can't be printed yet, since the law wants something on them that nobody said. {missing} is such as “Hours of study”.
 #: src/components/required/unfinished-sheets.tsx

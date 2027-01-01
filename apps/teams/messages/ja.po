@@ -5970,7 +5970,7 @@ msgstr "1人で利用"
 #: src/components/month-card.tsx
 msgctxt "teamMonth.RO3SOh"
 msgid "{count, plural, one {# new lesson} other {# new lessons}}"
-msgstr "{count, plural, other {新しい#レッスン}}"
+msgstr "{count, plural, other {新規#レッスン}}"
 
 #. On an example bill, beside a switch that turns them off: phone calls people practice with an AI. Keep it short, since it shares its line.
 #: src/components/month-card.tsx
@@ -9271,8 +9271,8 @@ msgstr "証明付きの修了記録"
 
 #. Over the prices: one person alone tries it for free, and a team pays for each person. <em> marks the part on its own line.
 #: src/components/prices.tsx
-msgctxt "QkpMyH"
-msgid "Start free. <em>Pay when your team joins.</em>"
+msgctxt "DLmFKK"
+msgid "Start free. <em>Pay with a team.</em>"
 msgstr "無料で始められます。<em>お支払いはチームで使うときから。</em>"
 
 #. [faq-heading] The heading over a public page's frequently asked questions.

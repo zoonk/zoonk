@@ -6369,7 +6369,7 @@ msgstr "Qui compte comme une personne ?"
 #: src/components/pages/pricing-page.tsx
 msgctxt "YnPA3D"
 msgid "What our AI does for you, and nothing else. Besides what’s above: a lesson in another language is about {translation}, a new picture or recording about {picture}, and reading your documents for a course usually under {reading}. Writing a lesson again costs what a new one does, a new conversation what a chat does, and reading a certificate’s photo what a question does."
-msgstr "Ce que notre IA fait pour toi, et rien d’autre. En plus des prix ci-dessus : une leçon dans une autre langue coûte environ {translation}, une nouvelle image ou un nouvel enregistrement, environ {picture}, et la lecture de tes documents pour un cours, généralement moins de {reading}. Préparer à nouveau une leçon coûte autant qu’une nouvelle, préparer une nouvelle conversation, autant qu’une discussion, et lire la photo d’un certificat, autant qu’une question."
+msgstr "Ce que notre IA fait pour toi, et rien d’autre. En plus des prix ci-dessus : une leçon dans une autre langue coûte environ {translation}, une nouvelle image ou un nouvel enregistrement, environ {picture}, et la lecture de tes documents pour un cours, généralement moins de {reading}. Préparer à nouveau une leçon coûte autant qu’une nouvelle, préparer une nouvelle conversation, autant qu’une discussion, et lire la photo d’un certificat, autant qu’une question."
 
 #. A company asking what's on its bill besides the price of each person: all of it is work AI does.
 #: src/components/pages/pricing-page.tsx
@@ -9271,9 +9271,9 @@ msgstr "Qui a terminé, preuve à l’appui"
 
 #. Over the prices: one person alone tries it for free, and a team pays for each person. <em> marks the part on its own line.
 #: src/components/prices.tsx
-msgctxt "QkpMyH"
-msgid "Start free. <em>Pay when your team joins.</em>"
-msgstr "Commence gratuitement. <em>Paie quand ton équipe te rejoint.</em>"
+msgctxt "DLmFKK"
+msgid "Start free. <em>Pay with a team.</em>"
+msgstr "Commence gratuitement. <em>Paie avec ton équipe.</em>"
 
 #. [faq-heading] The heading over a public page's frequently asked questions.
 #: src/components/questions.tsx
@@ -10887,7 +10887,7 @@ msgstr "Ajoute la profession et l’inscription professionnelle de {name}"
 #: src/components/required/unfinished-sheets.tsx
 msgctxt "bY3HZm"
 msgid "Add this first: {missing}"
-msgstr "Ajoute d’abord ceci : {missing}"
+msgstr "Ajoute d’abord ceci : {missing}"
 
 #. Under what somebody has to add before certificates can be printed: whose certificates they are.
 #: src/components/required/unfinished-sheets.tsx

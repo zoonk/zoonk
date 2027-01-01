@@ -9271,9 +9271,9 @@ msgstr "증빙까지 갖춘 수료 기록"
 
 #. Over the prices: one person alone tries it for free, and a team pays for each person. <em> marks the part on its own line.
 #: src/components/prices.tsx
-msgctxt "QkpMyH"
-msgid "Start free. <em>Pay when your team joins.</em>"
-msgstr "무료로 시작하세요. <em>팀이 합류하면 그때 결제하세요.</em>"
+msgctxt "DLmFKK"
+msgid "Start free. <em>Pay with a team.</em>"
+msgstr "혼자는 무료예요. <em>팀으로 쓸 때 결제하세요.</em>"
 
 #. [faq-heading] The heading over a public page's frequently asked questions.
 #: src/components/questions.tsx

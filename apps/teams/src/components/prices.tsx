@@ -157,7 +157,7 @@ export function Prices({ currency, first = false }: { currency: BillCurrency; fi
       headline={t.rich({
         description:
           "Over the prices: one person alone tries it for free, and a team pays for each person. <em> marks the part on its own line.",
-        message: "Start free. <em>Pay when your team joins.</em>",
+        message: "Start free. <em>Pay with a team.</em>",
         values: { em },
       })}
     >

@@ -12,7 +12,7 @@ const PAGES = [
   { headline: "Lift trucks: what the law asks", path: "/required/gb-forklifts" },
   { headline: "The hard call, before the hard call.", path: "/practice" },
   { headline: "Ask the AI you already use.", path: "/your-ai" },
-  { headline: "Start free. Pay when your team joins.", path: "/pricing" },
+  { headline: "Start free. Pay with a team.", path: "/pricing" },
   { headline: "You see who finished. Never what they got wrong.", path: "/privacy" },
   { headline: "Terms for teams", path: "/terms" },
   { headline: "Train your team from your own AI", path: "/docs" },

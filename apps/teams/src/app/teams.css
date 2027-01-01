@@ -139,6 +139,10 @@
         width: 84px;
         height: 84px;
       }
+
+      & > li:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+      }
     }
   }
 }

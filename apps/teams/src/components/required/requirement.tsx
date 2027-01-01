@@ -132,7 +132,7 @@ function RecordLink({
  * One press for where it stands. It's filled only once nothing above it waits for somebody, and a reminder isn't there
  * before that: it would leave out whoever is stuck (`RequirementMenu` has it meanwhile).
  */
-function MainAction({
+function toMainAction({
   card,
   isClear,
   isMain,
@@ -237,6 +237,8 @@ export function RequirementView({
     );
   }
 
+  const action = !isComing && toMainAction({ card, isClear, isMain, rows, ...given });
+
   const main = (
     <div className="flex min-w-0 flex-col gap-7">
       <RequirementHead color={color} company={company} required={required} />
@@ -256,11 +258,9 @@ export function RequirementView({
       ) : (
         main
       )}
-      {!isComing && (
+      {action && (
         <BottomBar>
-          <BottomBarActions>
-            <MainAction card={card} isClear={isClear} isMain={isMain} rows={rows} {...given} />
-          </BottomBarActions>
+          <BottomBarActions>{action}</BottomBarActions>
         </BottomBar>
       )}
     </>
