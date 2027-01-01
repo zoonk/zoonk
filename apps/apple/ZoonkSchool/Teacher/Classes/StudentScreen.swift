@@ -256,7 +256,8 @@ enum StudentPart: Hashable {
     case .family: LocalizedStringResource("Family", table: "Teacher")
     case .notes:
       LocalizedStringResource(
-        "Notes", table: "Teacher", comment: "What a student's teachers wrote about them.")
+        "Notes", table: "Teacher",
+        comment: "[about-student] What a student's teachers wrote about them.")
     case .work:
       LocalizedStringResource(
         "Work", table: "Teacher", comment: "How a student does in what they were given.")
@@ -529,7 +530,8 @@ private struct Notes: View {
             .kind(.notes),
             title: String(
               localized: "No notes yet", table: "Teacher",
-              comment: "Nobody wrote a note about a student yet."), ground: .unwritten)
+              comment: "[about-student] Nobody wrote a note about a student yet."),
+            ground: .unwritten)
         }
         .listBlock()
       }

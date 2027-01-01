@@ -56,108 +56,97 @@ struct WhoIsItForPage: SchoolPage {
 }
 
 private struct WhoIsItForScreen: View {
-  /// Each class is read to find a name in it, so a whole school's is found by its class.
-  private static let mostClassesToSearch = 12
+  /// Long enough that a name isn't looked for at each letter.
+  private static let pause = Duration.milliseconds(250)
   private static let fewestLetters = 2
+  private static let mostLetters = 200
   private static let mostRecent = 4
 
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolSessions.self) private var sessions
   @Environment(SchoolRouter.self) private var router
-  @Environment(\.stacksContent) private var isStacked
   @State private var typed = ""
+  /// What was typed, once it paused.
+  @State private var asked = ""
 
   let schoolID: String
 
   private let title = LocalizedStringResource(
     "Which families?", table: "Teacher", comment: "The first thing a new message to families asks.")
 
-  private struct Found: Identifiable {
-    let classID: String
-    let className: String
-    let student: MessageRecipients.StudentsPayloadPayload
-    var id: String { student.personId }
-  }
+  private var words: String { typed.trimmingCharacters(in: .whitespaces) }
+  private var isSearching: Bool { words.count >= Self.fewestLetters }
 
   var body: some View {
     let classes = dependencies.teacher.classes.lists[schoolID]
-    let list = classes.value?.classes ?? []
-    let searches = list.count <= Self.mostClassesToSearch
-    let asked = typed.trimmingCharacters(in: .whitespaces)
-    let isLooking = searches && asked.count >= Self.fewestLetters
-    let reads = isLooking ? list.map { dependencies.teacher.writing.recipients[$0.id] } : []
+    let found =
+      isSearching && asked.count >= Self.fewestLetters
+      ? dependencies.teacher.writing.people[.init(schoolID: schoolID, typed: asked)] : nil
 
     ZoonkList {
       Section {
         PageHeader(title)
-        if searches {
-          SearchField(
-            prompt: Text(
-              "A name", tableName: "Teacher",
-              comment: "The field where a teacher types whose family a message is for."),
-            typed: $typed
-          )
-          .listBlock()
-        }
+        SearchField(
+          prompt: Text(
+            "A name", tableName: "Teacher",
+            comment: "The field where a teacher types whose family a message is for."),
+          typed: $typed
+        )
+        .listBlock()
       }
 
-      if isLooking {
-        found(
-          asked, in: zip(list, reads).map { ($0.id, $0.name, $1.value) },
-          isDone: reads.allSatisfy { $0.value != nil || $0.lastReadFailed })
+      if isSearching {
+        Section { people(found) }
       } else {
-        Section { circles(list).listBlock() }
+        Section { circles(classes.value?.classes ?? []).listBlock() }
         recent
       }
     }
     .barTitleAfterHero(String(localized: title))
-    .loads([classes, dependencies.talks.talks] + reads)
+    .task(id: words) {
+      try? await Task.sleep(for: Self.pause)
+      if !Task.isCancelled { asked = String(words.prefix(Self.mostLetters)) }
+    }
+    .loads([classes, dependencies.talks.talks] + (found.map { [$0] } ?? []))
   }
 
-  @ViewBuilder private func found(
-    _ asked: String, in classes: [(id: String, name: String, read: MessageRecipients?)],
-    isDone: Bool
-  ) -> some View {
-    let people = classes.flatMap { one in
-      (one.read?.students ?? []).filter { student in
-        ([student.name] + student.adults).contains { $0.localizedStandardContains(asked) }
-      }.map { Found(classID: one.id, className: one.name, student: $0) }
-    }
+  @ViewBuilder private func people(_ read: Resource<FoundPeople>?) -> some View {
+    if let read, read.lastReadFailed, read.value == nil {
+      PartNotRead(read: read).listBlock()
+    } else if let found = read?.value {
+      let students = found.people.filter { $0.isStudent && !$0.hasLeft && !$0.classes.isEmpty }
 
-    Section {
-      ForEach(people) { person in
+      ForEach(students, id: \.id) { student in
         Button {
           router.open(
-            NewMessagePage(to: .schoolClass(person.classID), personID: person.student.personId))
+            NewMessagePage(to: .schoolClass(student.classes[0].id), personID: student.id))
         } label: {
           ListRow(
             String(
-              localized: "\(person.student.name)’s family", table: "Teacher",
+              localized: "\(student.name)’s family", table: "Teacher",
               comment: "A student whose family somebody writes to."),
             description: Text(
-              verbatim: (person.student.adults + [person.className]).joined(separator: ", "))
+              verbatim: [student.family, student.classes[0].name].compactMap(\.self)
+                .joined(separator: ", "))
           ) {
-            PersonFace(
-              person: FacePerson(id: person.student.personId, name: person.student.name), size: 44)
+            PersonFace(person: FacePerson(id: student.id, name: student.name), size: 44)
           }
           .disclosureChevron()
         }
         .tint(.primary)
       }
 
-      if people.isEmpty {
-        if isDone {
-          Text(
-            "Nobody found", tableName: "Teacher",
-            comment: "A search by a student's or a parent's name."
-          )
-          .typeStyle(.reading)
-          .foregroundStyle(.mutedForeground)
-          .listBlock()
-        } else {
-          ProgressView().frame(maxWidth: .infinity, minHeight: 80).listBlock()
-        }
+      if students.isEmpty {
+        Text(
+          "Nobody found", tableName: "Teacher",
+          comment: "A search by a student's or a parent's name."
+        )
+        .typeStyle(.reading)
+        .foregroundStyle(.mutedForeground)
+        .listBlock()
       }
+    } else {
+      ProgressView().frame(maxWidth: .infinity, minHeight: 80).listBlock()
     }
   }
 

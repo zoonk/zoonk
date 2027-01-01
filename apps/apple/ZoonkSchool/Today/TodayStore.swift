@@ -53,6 +53,7 @@ final class TodayStore {
   let schools: SchoolReads<String, SchoolToday>
   let student: Resource<StudentToday>
   let family: Resource<FamilyToday>
+  let questions = FinishQuestions()
 
   private let kept: KeptThings
   private let sessions: SchoolSessions

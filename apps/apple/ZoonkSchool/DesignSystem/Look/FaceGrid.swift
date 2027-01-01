@@ -2,54 +2,13 @@ import SwiftUI
 
 /// A class's faces: four across on a phone, as many as seven on a wide screen, and fewer when the
 /// words are large. A row is as tall as its tallest.
-struct FaceGrid: Layout {
-  private static let mostAcross = 7
-
+struct FaceGrid<Content: View>: View {
   let faceWidth: Double
   var gap = 6.0
+  @ViewBuilder let content: Content
 
-  private func across(_ width: Double) -> Int {
-    min(max(Int((width + gap) / (faceWidth + gap)), 2), Self.mostAcross)
-  }
-
-  private func rows(_ width: Double, _ subviews: Subviews) -> (cell: Double, heights: [Double]) {
-    let count = across(width)
-    let cell = (width - gap * Double(count - 1)) / Double(count)
-    let heights = subviews.map {
-      Double($0.sizeThatFits(ProposedViewSize(width: cell, height: nil)).height)
-    }
-
-    return (
-      cell,
-      stride(from: 0, to: heights.count, by: count).map {
-        heights[$0..<min($0 + count, heights.count)].max() ?? 0
-      }
-    )
-  }
-
-  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-    let width = proposal.replacingUnspecifiedDimensions().width
-    let heights = rows(width, subviews).heights
-    return CGSize(
-      width: width, height: heights.reduce(0, +) + gap * Double(max(0, heights.count - 1)))
-  }
-
-  func placeSubviews(
-    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
-  ) {
-    let count = across(bounds.width)
-    let (cell, heights) = rows(bounds.width, subviews)
-    var top = bounds.minY
-
-    for (row, height) in heights.enumerated() {
-      for index in (row * count)..<min((row + 1) * count, subviews.count) {
-        let left = bounds.minX + Double(index % count) * (cell + gap)
-        subviews[index].place(
-          at: CGPoint(x: left, y: top), proposal: ProposedViewSize(width: cell, height: height))
-      }
-
-      top += height + gap
-    }
+  var body: some View {
+    EvenGrid(across: gap, gap: gap, least: faceWidth, columns: 2...7) { content }
   }
 }
 
@@ -64,10 +23,11 @@ struct TileNotes {
 /// A health alert, as its mark and words.
 struct AlertWords: View {
   let words: String
+  var style = TypeStyle.small
 
   var body: some View {
     Text("\(Image(systemName: "exclamationmark.triangle")) \(Text(verbatim: words))")
-      .typeStyle(.small.weight(.medium))
+      .typeStyle(style.weight(.medium))
       .foregroundStyle(.warningText)
   }
 }

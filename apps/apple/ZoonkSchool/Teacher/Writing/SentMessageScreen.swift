@@ -90,6 +90,9 @@ private struct OffersTakingBack: ViewModifier {
 
 /// What was said, how many said what, whom it never reached, and every family as a face.
 private struct SentPage: View {
+  /// Whole rows of two, three, four, six or seven.
+  private static let facesAtOnce = 84
+
   @Environment(SchoolRouter.self) private var router
 
   let sent: SentMessage
@@ -133,14 +136,18 @@ private struct SentPage: View {
       }
 
       if !reached.isEmpty {
+        // Whoever hasn't answered first, then whoever hasn't opened it.
+        let faces = reached.enumerated()
+          .sorted { ($0.element.order, $0.offset) < ($1.element.order, $1.offset) }
+          .map { face($0.element) }
+
         Section {
-          FaceWall(
-            people: reached.enumerated()
-              // Whoever hasn't answered first, then whoever hasn't opened it.
-              .sorted { ($0.element.order, $0.offset) < ($1.element.order, $1.offset) }
-              .map { face($0.element) }
-          )
-          .listBlock()
+          // A whole school's is made as it's scrolled to.
+          ForEach(Array(stride(from: 0, to: faces.count, by: Self.facesAtOnce)), id: \.self) {
+            FaceWall(people: Array(faces.dropFirst($0).prefix(Self.facesAtOnce)))
+              .listRowSeparator(.hidden)
+              .listBlock()
+          }
         }
 
         let papers = reached.filter { $0.answer?.value1.papers.isEmpty == false }

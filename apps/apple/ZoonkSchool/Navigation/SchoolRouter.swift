@@ -64,6 +64,13 @@ final class SchoolRouter {
     self.place = place
   }
 
+  /// Every place at its first page: what was open in them was another school's.
+  func forgetPages() {
+    shownSheet = nil
+    tasks = []
+    paths = [:]
+  }
+
   private static func going(to page: AnySchoolPage, in pages: [AnySchoolPage]) -> [AnySchoolPage] {
     pages.firstIndex(of: page).map { Array(pages[...$0]) } ?? pages + [page]
   }
