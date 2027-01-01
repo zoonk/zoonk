@@ -15,16 +15,33 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
 import { FileRecords } from "./file-records";
 import { InspectorLinks, ShareProof } from "./inspector-links";
-import { DoneDuties } from "./proof-document";
+import { MissingRow } from "./missing-row";
+import { DoneDuties, Missing, NoRecords } from "./proof-document";
 
 type Kept = InspectorFile["trainings"][number];
 type Training = { id: string; picture: LessonIcon | null; title: string };
 
-function useRecordCount(): (records: Kept["records"]) => string {
+function useKeptWords() {
   const t = useExtracted();
 
-  return (records) =>
-    t("{count, plural, one {# record} other {# records}}", { count: records.length });
+  return {
+    countMissing: ({ missing }: Kept): string => {
+      const count = missing.filter(({ excused }) => !excused).length;
+
+      return count > 0
+        ? t({
+            description:
+              "How many people have no record of a training they have to take, before its records go to an inspector.",
+            message: "{count, number} missing",
+            values: { count },
+          })
+        : "";
+    },
+    countRecords: ({ records }: Kept): string =>
+      records.length > 0
+        ? t("{count, plural, one {# record} other {# records}}", { count: records.length })
+        : "",
+  };
 }
 
 /** What's in the file, a training a row. One opens to its records, where a wrong one is corrected. */
@@ -39,51 +56,55 @@ function KeptTrainings({
   shown: ShownProof;
   trainings: readonly Training[];
 }) {
-  const countOf = useRecordCount();
+  const { countMissing, countRecords } = useKeptWords();
 
   return (
     <ListGroup>
-      {kept.map(({ id, isLoose, records, title }) => (
-        <PictureRow
-          key={id}
-          open={{
-            href: getProofPath(company, {
-              ...shown,
-              ...(isLoose ? { looseTitle: title } : { trainingIds: [id] }),
-            }),
-          }}
-          picture={
-            isLoose
-              ? getSticker("certificate")
-              : trainings.find((training) => training.id === id)?.picture
-          }
-          title={title}
-        >
-          {countOf(records)}
-        </PictureRow>
-      ))}
+      {kept.map((one) => {
+        const { id, isLoose, title } = one;
+
+        return (
+          <PictureRow
+            key={id}
+            open={{
+              href: getProofPath(company, {
+                ...shown,
+                ...(isLoose ? { looseTitle: title } : { trainingIds: [id] }),
+              }),
+            }}
+            picture={
+              isLoose
+                ? getSticker("certificate")
+                : trainings.find((training) => training.id === id)?.picture
+            }
+            title={title}
+          >
+            {[countRecords(one), countMissing(one)].filter(Boolean).join(", ")}
+          </PictureRow>
+        );
+      })}
     </ListGroup>
   );
 }
 
-function OneTraining({
-  company,
-  kept: { cardId, duties, records, title },
-  today,
-}: {
-  company: string;
-  kept: Kept;
-  today: string;
-}) {
-  const countOf = useRecordCount();
+function OneTraining({ company, kept, today }: { company: string; kept: Kept; today: string }) {
+  const { countMissing, countRecords } = useKeptWords();
+  const { cardId, duties, missing, records, title } = kept;
+  const missingWords = countMissing(kept);
 
   return (
     <PageSection>
       <PageSectionHeader>
         <PageSectionTitle className="wrap-anywhere">{title}</PageSectionTitle>
-        <PageSectionDetail>{countOf(records)}</PageSectionDetail>
+        <PageSectionDetail>{countRecords(kept)}</PageSectionDetail>
       </PageSectionHeader>
+      {missingWords && (
+        <MissingRow words={missingWords}>
+          <Missing missing={missing} />
+        </MissingRow>
+      )}
       <DoneDuties cardId={cardId} duties={duties} />
+      {records.length === 0 && <NoRecords />}
       <FileRecords company={company} records={records} title={title} today={today} />
     </PageSection>
   );
@@ -106,21 +127,18 @@ export function InspectorView({
 }) {
   const t = useExtracted();
   const isOne = shown.looseTitle !== undefined || shown.trainingIds !== undefined;
+  const { from, team, trainings: all } = file;
 
-  const kept = file.trainings.filter(
-    ({ duties, records }) => duties.length > 0 || records.length > 0,
-  );
+  // Whatever the file holds, as an inspector reads it, whoever is missing included.
+  const kept = isOne
+    ? all
+    : all.filter(
+        ({ duties, missing, records }) => duties.length + missing.length + records.length > 0,
+      );
 
   return (
     <>
-      {kept.length === 0 && (
-        <p className="text-muted-foreground text-sm">
-          {t({
-            description: "In proof of training, under one nobody took in the years asked for.",
-            message: "No records in this time",
-          })}
-        </p>
-      )}
+      {kept.length === 0 && <NoRecords />}
       {isOne ? (
         kept.map((one) => <OneTraining company={company} kept={one} key={one.id} today={today} />)
       ) : (
@@ -128,7 +146,15 @@ export function InspectorView({
       )}
       {links.length > 0 && <InspectorLinks company={company} links={links} />}
       <BottomBar>
-        <BottomBarActions secondary={<ShareProof company={company} shown={shown} />}>
+        <BottomBarActions
+          secondary={
+            <ShareProof
+              company={company}
+              shown={shown}
+              shows={{ from, team, training: isOne ? (all[0]?.title ?? null) : null }}
+            />
+          }
+        >
           <EnterLink href={getProofFilePath({ company, shown })}>
             {t({
               description:

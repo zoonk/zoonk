@@ -54,7 +54,7 @@ function Excused({ person: { excused, name } }: { person: Training["missing"][nu
 }
 
 /** Nobody is left out of the file by being quiet about them. */
-function Missing({ missing }: Pick<Training, "missing">) {
+export function Missing({ missing }: Pick<Training, "missing">) {
   const t = useExtracted();
   const format = useFormatter();
   const { excused, left, nothingYet } = useMissingGroups(missing);
@@ -90,7 +90,7 @@ function Missing({ missing }: Pick<Training, "missing">) {
   );
 }
 
-function NoRecords() {
+export function NoRecords() {
   const t = useExtracted();
 
   return (

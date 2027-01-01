@@ -54,7 +54,7 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
     .fill("Maya Torres, Forklifts, 2025-11-04");
 
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "Add them" }).click();
+  await page.getByRole("button", { name: "Add 1 record" }).click();
 
   await page.getByRole("link", { name: /^Forklifts/u }).click();
 
@@ -115,7 +115,7 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
 
   await expect(page.getByText(/Opened by Ines Duarte/u)).toBeVisible();
 
-  await page.getByRole("button", { name: "Stop it" }).click();
+  await page.getByRole("button", { name: "Stop it: Forklifts" }).click();
 
   await expect(page.getByText("Ended")).toBeVisible();
 
