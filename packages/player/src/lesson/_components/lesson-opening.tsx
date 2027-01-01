@@ -1,23 +1,32 @@
 "use client";
 
+import { ChevronRightIcon } from "lucide-react";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 
 /**
  * What a company's lesson is called, over the first thing it says: people also land here from a
- * search or a link. The header says it to screen readers.
+ * search or a link. The header says it to screen readers, and the list beside it to everyone.
  */
 export function LessonOpening({ stepId }: { stepId: string }) {
-  const { lesson } = useLessonPlayerConfig();
+  const { lesson, slots } = useLessonPlayerConfig();
   const { state } = useLessonPlayer();
 
   return (
     state.queue[0] === stepId && (
       <p
-        aria-hidden="true"
-        className="text-muted-foreground text-base text-pretty"
+        className="text-muted-foreground with-aside:group-data-aside/task:hidden text-base text-pretty"
         data-slot="lesson-opening"
       >
-        {lesson.title}
+        {slots.partOf && (
+          <>
+            {slots.partOf}
+            <ChevronRightIcon
+              aria-hidden="true"
+              className="text-faint mx-1 inline size-3.5 align-[-0.125em] rtl:-scale-x-100"
+            />
+          </>
+        )}
+        <span aria-hidden="true">{lesson.title}</span>
       </p>
     )
   );

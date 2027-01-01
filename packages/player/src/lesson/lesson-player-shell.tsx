@@ -9,6 +9,7 @@ import { useExtracted } from "next-intl";
 import { Suspense, lazy, useEffect } from "react";
 import { getPlayStep } from "../activities/play/play-progress";
 import { SpeakScreen } from "../activities/speak/speak-activity";
+import { ScreenSaid } from "./_components/screen-said";
 import { isDrawnTry } from "./_utils/drawn-steps";
 import { isReadStep } from "./_utils/lesson-steps";
 import { useCompletionProps } from "./completion/use-completion-props";
@@ -113,7 +114,7 @@ function useDotPaper(): boolean {
 }
 
 function LessonPlayerFrame() {
-  const { adapters, slots } = useLessonPlayerConfig();
+  const { adapters, isPageLesson, slots } = useLessonPlayerConfig();
   const { screen, state } = useLessonPlayer();
   const dotPaper = useDotPaper();
   // The lesson's saves last as long as the lesson, past its end's own header, so a save that fails
@@ -152,6 +153,7 @@ function LessonPlayerFrame() {
     >
       {!storyHeader && <LessonPlayerHeader saves={saves} />}
       <LessonSounds />
+      {isPageLesson && <ScreenSaid />}
 
       <LessonMain
         className={cn(

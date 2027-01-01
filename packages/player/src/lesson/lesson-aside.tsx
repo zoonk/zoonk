@@ -116,7 +116,19 @@ function PageLessonAside() {
   const { lesson, slots } = useLessonPlayerConfig();
 
   return (
-    <TaskAside label={lesson.title} title={<span lang={lesson.language}>{lesson.title}</span>}>
+    <TaskAside
+      label={lesson.title}
+      title={
+        <span className="flex flex-col gap-1" lang={lesson.language}>
+          {slots.partOf && (
+            <span className="text-muted-foreground text-sm font-normal tracking-normal">
+              {slots.partOf}
+            </span>
+          )}
+          {lesson.title}
+        </span>
+      }
+    >
       <div className="flex flex-col gap-4">
         <ListGroup as="ol" lang={lesson.language}>
           {getScreenRows(state, lesson.language).map((row) => (

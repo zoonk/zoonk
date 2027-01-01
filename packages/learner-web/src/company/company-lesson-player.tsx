@@ -24,6 +24,7 @@ import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { useRouter } from "next/navigation";
 import { Activity, useEffect, useMemo } from "react";
 import { LearnerProvider } from "../components/learn/learner-provider";
+import { Link } from "../i18n/navigation";
 import { useLearnerSummary } from "../lib/learner/use-learner-summary";
 import { keepFinishedLesson } from "./finished-lessons";
 import { forgetLeftLesson, keepLeftLesson, readLeftLesson } from "./left-lessons";
@@ -102,6 +103,19 @@ function FollowVisit({
   );
 }
 
+/** The way to a lesson's course, which says what it takes, for whoever came to the lesson first. */
+function CourseLink({ course, home }: { course: CompanyCourse; home: string }) {
+  return (
+    <Link
+      className="decoration-foreground/25 hover:text-foreground focus-visible:ring-ring/50 rounded-xs underline underline-offset-4 outline-none focus-visible:ring-3"
+      href={getCourseHref({ course, home })}
+      lang={course.language}
+    >
+      {course.title}
+    </Link>
+  );
+}
+
 function toSlots({
   action,
   course,
@@ -126,6 +140,7 @@ function toSlots({
     completionKeepsHeader: true,
     headerEnd: <WholeLesson lesson={lesson} />,
     onProductOpen: visit?.goOn,
+    partOf: isCourse(course) && <CourseLink course={course} home={place.home} />,
     productNext: <LessonNext {...place} />,
   };
 }

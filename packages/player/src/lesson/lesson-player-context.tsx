@@ -102,6 +102,8 @@ export type LessonPlayerSlots = {
   onProductOpen?: () => void;
   /** Starts the lesson again from its last screen, where the host has nothing after it. */
   onReplay?: () => void;
+  /** What a company's lesson is part of, over its name: the way to the whole of it. */
+  partOf?: ReactNode;
   productNext?: ReactNode;
   reportMenuItem?: (target: LessonReportTarget) => ReactNode;
   /** Lesson 1's See plan, the host's own: it counts the plan seen and plays a mission it finished. */
