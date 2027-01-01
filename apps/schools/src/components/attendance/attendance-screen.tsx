@@ -87,31 +87,71 @@ function toSeen({
   return waiting ? seen : { ...seen, marks: toList(putTaps({ as: "was", marks, taps })) };
 }
 
-/** What this attendance can't say: a child's health with no signal, or who's here while nobody asked. */
+/** Whose attendance it is, and what it can't say: a child's health with no signal, or who's here while nobody asked. */
 function RollNote({
+  called,
   isKept,
   isUnasked,
 }: {
+  /** The class, where the way back doesn't say it. */
+  called: string | null;
   isKept: boolean;
   /** Read by somebody who can't take it, who'd see a class where everybody came. */
   isUnasked: boolean;
 }) {
   const t = useExtracted();
 
-  if (isKept) {
-    return (
-      <span className="text-warning-text flex items-center gap-1.5 font-medium">
-        <WifiOffIcon aria-hidden="true" className="size-4 shrink-0" />
-        {t({
-          description:
-            "On a teacher's attendance with no signal: what everyone must know about a child, such as an allergy, can't be shown.",
-          message: "Health alerts need the internet",
-        })}
-      </span>
-    );
-  }
+  return (
+    <>
+      {called && <span className="block">{called}</span>}
+      {isKept && (
+        <span className="text-warning-text flex items-center gap-1.5 font-medium">
+          <WifiOffIcon aria-hidden="true" className="size-4 shrink-0" />
+          {t({
+            description:
+              "On a teacher's attendance with no signal: what everyone must know about a child, such as an allergy, can't be shown.",
+            message: "Health alerts need the internet",
+          })}
+        </span>
+      )}
+      {!isKept && isUnasked && t("Not taken yet")}
+    </>
+  );
+}
 
-  return isUnasked && t("Not taken yet");
+/** Everybody of the class: a press says who's away, and another that they're here. */
+function ClassFaces({
+  codeOf,
+  disabled,
+  onMark,
+  roll: { codes, languages, students },
+}: {
+  codeOf: (enrollmentId: string) => RollCode | null;
+  disabled: boolean;
+  onMark: (enrollmentId: string, code: RollCode | null) => void;
+  roll: Roll;
+}) {
+  const t = useExtracted();
+  const away = findCode(codes, "unexcused") ?? codes[0] ?? null;
+
+  return (
+    <FaceGrid label={t("Who’s away?")}>
+      {students.map((student) => {
+        const code = codeOf(student.enrollmentId);
+
+        return (
+          <AttendanceFace
+            code={code}
+            disabled={disabled}
+            key={student.enrollmentId}
+            languages={languages}
+            onPress={() => onMark(student.enrollmentId, code ? null : away)}
+            student={student}
+          />
+        );
+      })}
+    </FaceGrid>
+  );
 }
 
 /**
@@ -240,11 +280,11 @@ export function AttendanceScreen({
       className="gap-5"
       readout={isOpen && <AwayReadout away={students.length - here} of={students.length} />}
       subtitle={
-        <>
-          {/* The way back says which class it is, unless that's Today. */}
-          {from === "today" && <span className="block">{className}</span>}
-          <RollNote isKept={isKept} isUnasked={isOpen && !canChange && !base.isTaken} />
-        </>
+        <RollNote
+          called={from === "today" ? className : null}
+          isKept={isKept}
+          isUnasked={isOpen && !canChange && !base.isTaken}
+        />
       }
       title={isOpen ? t("Who’s away?") : t("Attendance")}
     >
@@ -256,27 +296,12 @@ export function AttendanceScreen({
         })}
       />
       {isOpen ? (
-        <FaceGrid label={t("Who’s away?")}>
-          {students.map((student) => {
-            const code = codeOf(student.enrollmentId);
-
-            return (
-              <AttendanceFace
-                code={code}
-                disabled={!canChange || cards.seen !== null}
-                key={student.enrollmentId}
-                languages={languages}
-                onPress={() =>
-                  mark(
-                    student.enrollmentId,
-                    code ? null : (findCode(codes, "unexcused") ?? codes[0] ?? null),
-                  )
-                }
-                student={student}
-              />
-            );
-          })}
-        </FaceGrid>
+        <ClassFaces
+          codeOf={codeOf}
+          disabled={!canChange || cards.seen !== null}
+          onMark={mark}
+          roll={roll}
+        />
       ) : (
         <CoverShelf>
           <SchoolCover

@@ -24,7 +24,7 @@ export async function MondayIdea() {
           "Each student opens the next lesson, at their own place. You can move anyone ahead or back.",
       })}
       scene={
-        <Scene height={700} phone={490}>
+        <Scene height={575} phone={385}>
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
@@ -32,7 +32,7 @@ export async function MondayIdea() {
                 "A student’s Spanish: the next lesson, a button to start it and the week’s minutes.",
             })}
             at={[110, 60, 380, -4]}
-            cut={500}
+            cut={450}
             name="languageStudent"
             phone={[50, 20, 290, -4]}
           />
@@ -60,7 +60,7 @@ export async function MinutesIdea() {
           "Set it once for the class, or for a few students. It starts again every week, with nothing to grade, and you can download it all for your records.",
       })}
       scene={
-        <Scene height={800} phone={560}>
+        <Scene height={700} phone={480}>
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
@@ -68,7 +68,7 @@ export async function MinutesIdea() {
                 "A Spanish class’s week: each student’s minutes, with a check on who did them.",
             })}
             at={[110, 60, 380, 4]}
-            cut={600}
+            cut={570}
             name="language"
             phone={[50, 20, 290, 4]}
           />
@@ -97,14 +97,14 @@ export async function WayInIdea() {
           "No accounts to make and no passwords. Students can use an email of their own, but nobody needs one. And nobody sees an ad.",
       })}
       scene={
-        <Scene height={760} phone={530}>
+        <Scene height={690} phone={470}>
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
               message: "The code a class logs in with, and a button to print the students’ cards.",
             })}
             at={[110, 60, 380, -4]}
-            cut={560}
+            cut={556}
             name="keys"
             phone={[50, 20, 290, -4]}
           />
@@ -138,7 +138,7 @@ export async function SamePlaceIdea() {
               message: "Taking attendance by tapping who’s away.",
             })}
             at={[110, 60, 380, 4]}
-            cut={600}
+            cut={640}
             name="attendance"
             phone={[50, 20, 290, 4]}
           />
@@ -183,8 +183,8 @@ export async function PriceIdea() {
           "You pay for each student, by the month, and stop any month. Teachers and families cost nothing.",
       })}
       scene={
-        <Scene height={420} phone={300}>
-          <Cast at={[170, 60, 260, -4]} name="zu-think" phone={[115, 30, 160, -4]} />
+        <Scene height={560} phone={290}>
+          <Cast at={[170, 140, 260, -4]} name="zu-think" phone={[115, 30, 160, -4]} />
         </Scene>
       }
       tone="mint"

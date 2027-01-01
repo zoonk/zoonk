@@ -107,9 +107,13 @@ export function usePageWords(): Partial<Record<string, string>> {
     }),
     "/settings/year": t({
       description:
-        "[search-words] What people in a school's office type to find the school year's dates, terms and holidays. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
-      message:
-        "school year, calendar, holiday, no school, term dates, next year, close year, new year, back to school",
+        "[search-words] What people in a school's office type to find the school year's dates and terms. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
+      message: "school year, term dates, next year, close year, new year, back to school",
+    }),
+    "/settings/year/days": t({
+      description:
+        "[search-words] What school staff type to find holidays and days without class. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
+      message: "calendar, holiday, no school, school closures, make up days, add a day",
     }),
     "/today": t({
       description:

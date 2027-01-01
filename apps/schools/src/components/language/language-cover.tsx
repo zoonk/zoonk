@@ -17,6 +17,9 @@ import { AmountAnswers, DEFAULT_MINUTES } from "./amount-tiles";
 import { MinutesSheet } from "./minutes-sheet";
 import { classProgress } from "./week";
 
+/** A cover has room for three, and its title counts the class. */
+const MOST_FACES = 3;
+
 /** A class that learns a language: who did this week's minutes, or how many to ask for. */
 export function LanguageCover({
   classSubjectId,
@@ -54,7 +57,9 @@ export function LanguageCover({
     />
   );
 
-  const people = week.students.map(({ name, personId }) => ({ id: personId, name: name.full }));
+  const faces = week.students
+    .slice(0, MOST_FACES)
+    .map(({ name, personId }) => ({ id: personId, name: name.full }));
 
   const seeWho = (
     <LearnLink
@@ -99,7 +104,7 @@ export function LanguageCover({
     <>
       <SchoolCover
         actions={seeWho}
-        art={<CoverFaces people={people} />}
+        art={<CoverFaces people={faces} />}
         chip={
           canTeach && (
             <Button
