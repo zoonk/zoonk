@@ -1093,7 +1093,7 @@ const TALKS: readonly { school: SeededSchool; talks: readonly SeededTalk[] }[] =
       {
         about: ["Clara", "Duarte"],
         adult: ["Rui", "Duarte"],
-        answer: "Foi muito bem. Ela ajudou o grupo todo.",
+        answer: "Foi muito bem. Ajudou o grupo todo.",
         language: "pt",
         staff: ["Caetano", "Mello"],
         words: "Como a Clara foi na apresentação?",
