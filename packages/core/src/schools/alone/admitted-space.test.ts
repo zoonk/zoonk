@@ -423,34 +423,38 @@ describe("a space nobody approved", { timeout: 60_000 }, () => {
     const iris = personId("Iris");
 
     const tries = [
-      within((client) =>
-        client
-          .insert(tables.schoolKeys)
-          .values({ classId: classId("8A"), digest: randomUUID(), kind: "classCode" }),
-      ),
-      within((client) =>
-        client
-          .insert(tables.schoolKeys)
-          .values({ digest: randomUUID(), enrollmentId: enrollmentId("Iris"), kind: "card" }),
-      ),
-      within((client) =>
-        client.insert(tables.studentEmails).values({ address: "iris@gmail.com", personId: iris }),
-      ),
-      within((client) =>
-        client
-          .insert(tables.schoolSessions)
-          .values({
-            endsAt: new Date("2099-01-01"),
-            kind: "student",
-            personId: iris,
-            tokenDigest: randomUUID(),
-          }),
-      ),
+      () =>
+        within((client) =>
+          client
+            .insert(tables.schoolKeys)
+            .values({ classId: classId("8A"), digest: randomUUID(), kind: "classCode" }),
+        ),
+      () =>
+        within((client) =>
+          client
+            .insert(tables.schoolKeys)
+            .values({ digest: randomUUID(), enrollmentId: enrollmentId("Iris"), kind: "card" }),
+        ),
+      () =>
+        within((client) =>
+          client.insert(tables.studentEmails).values({ address: "iris@gmail.com", personId: iris }),
+        ),
+      () =>
+        within((client) =>
+          client
+            .insert(tables.schoolSessions)
+            .values({
+              endsAt: new Date("2099-01-01"),
+              kind: "student",
+              personId: iris,
+              tokenDigest: randomUUID(),
+            }),
+        ),
     ];
 
     for (const tried of tries) {
       // oxlint-disable-next-line no-await-in-loop -- One after the other.
-      await expect(tried).rejects.toMatchObject({
+      await expect(tried()).rejects.toMatchObject({
         cause: { message: expect.stringContaining('policy "school_records') },
       });
     }
