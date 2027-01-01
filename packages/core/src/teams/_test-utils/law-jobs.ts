@@ -8,7 +8,7 @@ import { keepOurTrainings } from "../required/keep-our-trainings";
 import { findTeachableCourse } from "../trainings/find-teachable-course";
 import { EDITIONS_IN_ORDER } from "../trainings/in-order";
 import { holdNamedLessons } from "../writing/hold-named-lessons";
-import { settleLaws } from "../writing/settle-laws";
+import { settleWritten } from "../writing/settle-laws";
 import {
   endGivingLaw,
   giveLaw,
@@ -122,7 +122,7 @@ export async function runLaw(
 
   await write(true);
   await write(false);
-  await settleLaws(next.courseId);
+  await settleWritten(next.courseId);
 
   const training = await systemDb(db, job.organizationId).query.teamsTrainings.findFirst({
     where: { id: job.trainingId },

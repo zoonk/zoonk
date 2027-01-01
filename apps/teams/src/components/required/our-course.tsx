@@ -26,6 +26,7 @@ export async function OurCourse({
 
   return (
     <LawBody
+      back={`/courses/${id}`}
       askIds={askIds}
       card={readCardIn(found, rules.place)}
       company={company}
@@ -34,7 +35,6 @@ export async function OurCourse({
       rules={rules}
       taught={taught}
       title={title}
-      trainingId={id}
     />
   );
 }

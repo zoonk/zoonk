@@ -1,5 +1,4 @@
 import { toIsoDay } from "@zoonk/utils/calendar-day";
-import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { getCompanyPath } from "./company-paths";
 
 /** The list of old records whoever adds its people comes back to. */
@@ -78,34 +77,38 @@ export function isPickedLaw(query: Record<string, string[] | string | undefined>
   return query[PICKED_PARAM] !== undefined;
 }
 
-const TRAINING_PARAM = "training";
+const BACK_PARAM = "back";
+
+/** A training's page, as this app writes it after a company's address. */
+const TRAINING_PAGE = /^\/(?:courses|required)\/[\da-f-]{36}$/u;
 
 /** `place` counts from 1, and is the same in every language the course is in. */
 export function getLawLessonPath({
+  back,
   cardId,
   company,
   place,
-  trainingId,
 }: {
+  /** The training's page somebody tries it from. Left out on the law's own. */
+  back?: string;
   cardId: string;
   company: string;
   place: number;
-  trainingId?: string;
 }): string {
   const path = `${getReadyLawPath(company, cardId)}/lessons/${place}`;
-  return trainingId ? `${path}?${TRAINING_PARAM}=${trainingId}` : path;
+  return back ? `${path}?${new URLSearchParams({ [BACK_PARAM]: back })}` : path;
 }
 
-/**
- * Where a lesson somebody tried leads back to: its course on the company's list, whose page is the one they have of it,
- * or its law while it's on none. Whoever leads a team or writes courses has no page for a law.
- */
+/** Whoever leads a team or writes courses has no page for a law, so a lesson they try leads back to where it was. */
 export function getLawLessonExit(
   { cardId, company }: { cardId: string; company: string },
   query: Record<string, string[] | string | undefined>,
 ): string {
-  const { success, data } = uuidSchema().safeParse(query[TRAINING_PARAM]);
-  return success ? getCompanyPath(company, `/courses/${data}`) : getReadyLawPath(company, cardId);
+  const back = query[BACK_PARAM];
+
+  return typeof back === "string" && TRAINING_PAGE.test(back)
+    ? getCompanyPath(company, back)
+    : getReadyLawPath(company, cardId);
 }
 
 /** Where a law's page has the press that writes the company's words in another language. */

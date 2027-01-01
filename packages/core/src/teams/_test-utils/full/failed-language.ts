@@ -1,4 +1,5 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
+import { toBrief } from "../../trainings/brief";
 import { readOurs, setLesson } from "../law-jobs";
 import { type TeamsWorld } from "../teams-world";
 import { type FullRead } from "./full-read";
@@ -18,9 +19,15 @@ async function failSpanish(world: TeamsWorld): Promise<{ trainingId: string }> {
 
   const trainingId = await takeUpLaw(world, CARD);
 
-  const { courses } = await readOurs(CARD);
+  const { courses, id } = await readOurs(CARD);
   const spanish = foundRow(courses.find(({ language }) => language === "es"));
   await setLesson(foundRow(spanish.lessons[0]).id, { contentStatus: "failed" });
+  const asked = [{ at: new Date().toISOString(), courseId: spanish.courseId }];
+
+  await db
+    .update(tables.teamsTrainings)
+    .set({ brief: toBrief({ asked }) })
+    .where(eq(tables.teamsTrainings.id, id));
 
   await db
     .update(tables.teamsEditions)

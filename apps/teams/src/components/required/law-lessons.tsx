@@ -19,6 +19,8 @@ const PHONE_ROW_CLASS =
 const TO_THE_EDGE: CSSPropertiesWithVariables = { "--scroll-inset": "var(--page-gutter, 0px)" };
 
 type Given = {
+  /** The page of the training it's on, after the company's address. Left out on the law's own. */
+  back?: string;
   cardId: string;
   company: string;
   course: OurCourse;
@@ -26,8 +28,6 @@ type Given = {
   isGiven?: boolean;
   /** The law's own, for a lesson whose picture isn't in the library. */
   picture: LessonIcon | null;
-  /** On the company's list, so a lesson somebody tries leads back to it. */
-  trainingId?: string;
 };
 
 /** In a lesson's corner until it's there, over nothing else, so the card stays as it is once it is. */
@@ -50,12 +50,12 @@ function ComingMark({
 }
 
 function Lessons({
+  back,
   cardId,
   company,
   course: { lessons },
   isGiven = false,
   picture: lawPicture,
-  trainingId,
 }: Given) {
   return lessons.map((lesson, index) => (
     <PictureCard
@@ -63,7 +63,7 @@ function Lessons({
       mark={isGiven && !lesson.isWritten && <ComingMark lesson={lesson} />}
       open={
         lesson.id
-          ? { href: getLawLessonPath({ cardId, company, place: index + 1, trainingId }) }
+          ? { href: getLawLessonPath({ back, cardId, company, place: index + 1 }) }
           : undefined
       }
       picture={lesson.picture ?? lawPicture}

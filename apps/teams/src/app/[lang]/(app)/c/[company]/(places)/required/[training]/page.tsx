@@ -67,13 +67,13 @@ function WhatItTeaches({
     ours &&
     cardId && (
       <LawLessons
+        back={`/required/${id}`}
         cardId={cardId}
         company={company}
         course={ours}
         isGiven={isGiven}
         isRow
         picture={picture}
-        trainingId={id}
       />
     )
   );

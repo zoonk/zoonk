@@ -49,6 +49,25 @@ test("a law's course is written once a company gives it, lesson by lesson, and t
     .set({ email, userId: user.id })
     .where(matching.teamsPeople({ name: "Carla Mendes", organizationId }));
 
+  // She leads a team, so the course has a page for her and its law has none.
+  const person = foundRow(
+    await db.query.teamsPeople.findFirst({ where: { organizationId, userId: user.id } }),
+  );
+
+  const group = foundRow(
+    await db.insert(tables.teamsGroups).values({ name: "Support", organizationId }).returning(),
+  );
+
+  await db
+    .insert(tables.teamsGroupPeople)
+    .values({
+      groupId: group.id,
+      joinedOn: new Date("2026-03-02"),
+      leads: true,
+      organizationId,
+      personId: person.id,
+    });
+
   const carla = await phone.newPage();
 
   await page.goto(`/c/${address}/required/law/${CARD}`);
@@ -76,6 +95,14 @@ test("a law's course is written once a company gives it, lesson by lesson, and t
 
   await expect(carla.getByRole("link", { name: "Start" })).toBeHidden();
 
+  // There's nothing of ours to copy yet.
+  await page.getByRole("button", { name: "More" }).click();
+
+  await expect(page.getByRole("menuitem", { name: "Take it off the list" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Change the lessons" })).toBeHidden();
+
+  await page.keyboard.press("Escape");
+
   await writeLaw("one");
 
   // It turns on the page somebody left open.
@@ -89,6 +116,15 @@ test("a law's course is written once a company gives it, lesson by lesson, and t
   // The same cards, which open now.
   await expect(lessons.getByLabel("Getting ready…")).toHaveCount(0);
   await expect(lessons.getByRole("link")).toHaveCount(LESSONS);
+
+  // Whoever leads a team tries one and is back where they were.
+  const { pathname } = new URL(page.url());
+  await carla.goto(pathname);
+  await carla.getByRole("main").locator("[data-slot=picture-cards] a").first().click();
+  await carla.getByRole("link", { name: "Leave" }).click();
+
+  await expect(carla).toHaveURL((url) => url.pathname.endsWith(pathname));
+  await expect(carla.getByRole("heading", { level: 1 })).toBeVisible();
 
   await carla.goto(`/c/${address}`);
   await carla.getByRole("link", { name: "Start" }).click();

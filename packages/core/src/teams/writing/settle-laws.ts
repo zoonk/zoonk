@@ -175,40 +175,48 @@ async function settle(
   return userId;
 }
 
-/**
- * Once a run wrote one language (`ended`), our staff sent lessons, or a day passed: opens each language that's whole,
- * and ends the asks that are over. Either way whoever waited for one gets the course now. It answers how many courses
- * opened.
- */
-export async function settleLaws(ended: string | null = null): Promise<number> {
+/** What `settleLaws` writes and starts, without the pages that kept what was there. For a script outside of Next. */
+export async function settleWritten(
+  ended: string | null,
+): Promise<{ opened: number; organizationId: string } | null> {
   const organizationId = await findOurCompany();
 
   if (!organizationId) {
-    return 0;
+    return null;
   }
 
   const { opened, userIds } = await db.transaction(async (tx) => {
     await lockLawCourses(tx, organizationId);
     const client = systemDb(tx, organizationId);
     const openedIds = new Set(await openWritten(tx, client));
-    const owing = new Set<string>();
+    const owing = new Set<string | null>();
 
     await inTurn(await listOurs(client), async (training) => {
       const over = listOver(training, ended);
 
       if (over.size > 0 || openedIds.has(training.id)) {
-        const userId = await settle(tx, { over, training });
-        owing.add(userId ?? "");
+        owing.add(await settle(tx, { over, training }));
       }
     });
 
-    return { opened: openedIds.size, userIds: [...owing].filter(Boolean) };
+    return { opened: openedIds.size, userIds: [...owing].filter((id) => id !== null) };
   });
 
-  if (opened > 0) {
-    revalidateCourseContent([getTeamsTag(organizationId)]);
+  await Promise.all(userIds.map((userId) => startFollowUps(userId)));
+  return { opened, organizationId };
+}
+
+/**
+ * Once a run wrote one language (`ended`), our staff sent lessons, or a day passed: opens each language that's whole,
+ * and ends the asks that are over. Either way whoever waited for one gets the course now. It answers how many courses
+ * opened.
+ */
+export async function settleLaws(ended: string | null = null): Promise<number> {
+  const settled = await settleWritten(ended);
+
+  if (settled && settled.opened > 0) {
+    revalidateCourseContent([getTeamsTag(settled.organizationId)]);
   }
 
-  await Promise.all(userIds.map((userId) => startFollowUps(userId)));
-  return opened;
+  return settled?.opened ?? 0;
 }
