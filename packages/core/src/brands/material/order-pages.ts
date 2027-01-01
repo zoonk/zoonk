@@ -19,6 +19,9 @@ type Placed = { page: SourcePage; path: string };
 const isBelow = (one: Placed, other: Placed) => one.path.startsWith(`${other.path}/`);
 const isBeside = (one: Placed, folder: string) => one.path.startsWith(`${folder}/`);
 
+/** Pages in the order one list has them, and the page they're all under when it's that page's own list. */
+type Order = { listed: Placed[]; under: Placed | null };
+
 /** The orders each page knows: its own pages', and its folder's where it has the menu of it. */
 function listOrders(placed: readonly Placed[]): Placed[][] {
   const byKey = new Map(placed.map((one) => [toAddressKey(one.page.url ?? ""), one]));
@@ -30,19 +33,33 @@ function listOrders(placed: readonly Placed[]): Placed[][] {
     return size;
   };
 
-  const orders = placed.flatMap((one) => {
+  const orders = placed.flatMap((one): Order[] => {
     const near = [...new Set(one.page.links.flatMap((url) => byKey.get(toAddressKey(url)) ?? []))];
     const folder = one.path.replace(/\/[^/]*$/u, "");
     const own = near.filter((other) => isBelow(other, one));
-    return [own.length > 0 ? [one, ...own] : [], near.length >= sizeOf(folder) * MENU ? near : []];
+
+    return [
+      ...(own.length > 0 ? [{ listed: own, under: one }] : []),
+      ...(near.length >= sizeOf(folder) * MENU ? [{ listed: near, under: null }] : []),
+    ];
   });
 
-  // Most pages of a site repeat one menu.
-  const once = new Map(orders.map((order) => [order.map(({ page }) => page.id).join(","), order]));
-  return [...once.values()].toSorted((one, other) => other.length - one.length);
+  // Most pages of a site repeat its menu, which is surer than a list as long that one page has.
+  const repeated = Map.groupBy(orders, ({ listed }) => listed.map(({ page }) => page.id).join(","));
+
+  return [...repeated.values()]
+    .toSorted(
+      (ones, others) =>
+        (others[0]?.listed.length ?? 0) - (ones[0]?.listed.length ?? 0) ||
+        others.length - ones.length,
+    )
+    .map((same) => {
+      const under = same.find((order) => order.under)?.under;
+      return [...(under ? [under] : []), ...(same[0]?.listed ?? [])];
+    });
 }
 
-/** After what's before it in its list, and everything under that. First, it goes before what's next. */
+/** After what's before it in its list, and everything under that. First, it goes before all that's next. */
 function findPlace(
   merged: readonly Placed[],
   { order, place }: { order: readonly Placed[]; place: number },
@@ -55,8 +72,9 @@ function findPlace(
     return until === -1 ? merged.length : from + until;
   }
 
-  const next = order.slice(place + 1).find((one) => merged.includes(one));
-  return next ? merged.indexOf(next) : merged.length;
+  const after = new Set(order.slice(place + 1));
+  const next = merged.findIndex((one) => after.has(one));
+  return next === -1 ? merged.length : next;
 }
 
 /**

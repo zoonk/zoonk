@@ -84,12 +84,15 @@ async function documentOf(
 const lessonOn = (page: number, title: string) => ({ from: "", page, title, to: "" });
 
 const ANSWER: SuggestedCourse = {
-  chapters: [{ lessons: [lessonOn(2, "Send it"), lessonOn(3, "Print it")], title: "Invoices" }],
+  chapters: [{ lessons: [lessonOn(3, "Send it"), lessonOn(4, "Print it")], title: "Invoices" }],
   icon: "receipt",
-  leftOut: [{ page: 1, why: "Only a list of links" }],
+  leftOut: [
+    { page: 1, why: "It says what's to come" },
+    { page: 2, why: "Only a list of links" },
+  ],
   line: "An invoice, sent and printed",
   needs: "",
-  pictures: [{ page: 2, picture: 2 }],
+  pictures: [{ page: 3, picture: 2 }],
   title: "Invoices",
 };
 
@@ -173,9 +176,10 @@ describe("a course suggested from what a company has", () => {
     const [call] = vi.mocked(suggestCompanyLessons).mock.lastCall ?? [];
 
     expect(call?.pages.match(/^\[page \d+\] .+$/gmu)).toStrictEqual([
-      "[page 1] learn/invoices/links",
-      "[page 2] learn/invoices/send",
-      "[page 3] Print",
+      "[page 1] learn/invoices",
+      "[page 2] learn/invoices/links",
+      "[page 3] learn/invoices/send",
+      "[page 4] Print",
     ]);
 
     expect(call?.index).toContain("an account");
@@ -183,7 +187,10 @@ describe("a course suggested from what a company has", () => {
 
     const course = await readCourse(place);
     const [chapter] = course.chapters;
-    const [page] = course.leftOut;
+    const [page, another] = course.leftOut;
+
+    // The page that introduces it is the course's own page here.
+    expect(another).toBeUndefined();
 
     expect(listLessons(course).map(({ title }) => title)).toStrictEqual(["Send it", "Print it"]);
     expect(page).toMatchObject({ title: "learn/invoices/links", why: "Only a list of links" });

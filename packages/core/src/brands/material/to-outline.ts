@@ -78,9 +78,12 @@ function toChapters(
  * them, or named as left out. One the model forgot is a lesson of its own, by the page's name.
  */
 export function toOutline({
+  intro = null,
   pages,
   suggested,
 }: {
+  /** The page that introduces the course. Nobody misses it when it isn't a lesson. */
+  intro?: string | null;
   /** In the company's own order. */
   pages: readonly SourcePage[];
   suggested: SuggestedCourse;
@@ -117,7 +120,7 @@ export function toOutline({
       title: page.title,
     };
 
-    return leftOut.has(index) ? [] : [forgotten];
+    return leftOut.has(index) || page.id === intro ? [] : [forgotten];
   });
 
   const kept = new Set(lessons.map((lesson) => lesson.page));
@@ -125,9 +128,13 @@ export function toOutline({
   return {
     chapters: toChapters(suggested, lessons),
     icon: suggested.icon,
-    leftOut: [...leftOut].flatMap(([page, why]) =>
-      kept.has(page) || !pages[page] ? [] : [{ id: pages[page].id, title: pages[page].title, why }],
-    ),
+    leftOut: [...leftOut].flatMap(([index, why]) => {
+      const page = pages[index];
+
+      return !page || kept.has(index) || page.id === intro
+        ? []
+        : [{ id: page.id, title: page.title, why }];
+    }),
     line: suggested.line,
     needs: suggested.needs,
     pictures: suggested.pictures.flatMap(({ page, picture }) => {

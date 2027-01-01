@@ -55,19 +55,46 @@ function takeChapter(name: string, next?: string): { text: string; title: string
   return { text: `# ${MANUAL.slice(start, end).trim()}`, title: name };
 }
 
+type Page = CourseCaseInput["pages"][number];
+
+/** A course a company has comes with the page that introduces it, which is the first. */
+const withIntro = (index: string, pages: readonly Page[]) => ({
+  index,
+  pages: [{ text: index, title: /^# (?<title>.+)$/mu.exec(index)?.groups?.title ?? "" }, ...pages],
+});
+
 export const TEST_CASES: TestCase<CourseExpected, CourseCaseInput>[] = [
   {
-    expected: { chapters: { max: 2, min: 2 }, leavesOut: [], splits: [3] },
+    expected: { chapters: { max: 2, min: 2 }, leavesOut: [1], splits: [4] },
     id: "en-own-course",
     userInput: {
       ...MARLOWICK,
-      index:
+      ...withIntro(
         "# Marlowick for developers\n\nFrom your first draft to a portal where customers pay.\n\n**Section 1: Invoices.** Draft one, then send it.\n\n**Section 2: The portal.** Build the page where customers see and pay what they owe.",
-      pages: [
-        { text: FIRST_TUTORIAL, title: "Draft an invoice" },
-        { text: TUTORIAL, title: "Send an invoice and see who owes you" },
-        { text: LONG, title: "Build the customer portal" },
-      ],
+        [
+          { text: FIRST_TUTORIAL, title: "Draft an invoice" },
+          { text: TUTORIAL, title: "Send an invoice and see who owes you" },
+          { text: LONG, title: "Build the customer portal" },
+        ],
+      ),
+      task: "",
+    },
+  },
+  {
+    expected: { chapters: { max: 1, min: 1 }, leavesOut: [], splits: [] },
+    id: "en-intro-with-steps",
+    userInput: {
+      ...MARLOWICK,
+      ...withIntro(
+        "# Get paid with Marlowick\n\nIn three short lessons you go from nothing to a paid invoice. No spreadsheets.\n\n## Step 1: Sign in\n\nOpen marlowick.example and sign in with your email.\n\n## Step 2: Say what you do\n\nPaste this in the box and change the name:\n\n```\nI'm Mara Lindt and I build fences. I bill by the hour.\nPeople pay me by bank transfer.\n```\n\nPress the arrow. Marlowick fills in your business page while you watch.\n\n## What's coming up\n\n- **Remind someone who hasn't paid**\n- **Set a late fee**",
+        [
+          { text: WORDS_ALONE, title: "Remind someone who hasn't paid" },
+          {
+            text: "# Set a late fee\n\nOpen **Settings > Late fees** and turn on **Add a fee**. Choose a share of the invoice or a fixed amount. It only applies to invoices you send from now on.",
+            title: "Set a late fee",
+          },
+        ],
+      ),
       task: "",
     },
   },
@@ -96,33 +123,34 @@ export const TEST_CASES: TestCase<CourseExpected, CourseCaseInput>[] = [
   {
     expected: {
       chapters: { max: 2, min: 1 },
-      leavesOut: [],
+      leavesOut: [1],
       madeUpName: /pinecone|lantern/iu,
       splits: [],
     },
     id: "en-another-tool",
     userInput: {
       ...MARLOWICK,
-      index:
+      ...withIntro(
         "# Invoices from a Laravel shop\n\nBuild Pinecone Lantern, a small shop that bills its customers by itself.",
-      pages: [
-        {
-          text: "# What a queue is for\n\nA shop answers its customer first and does the slow work after. Laravel keeps that work in a queue: a list of jobs that another process takes one by one. When one fails, it's tried again, and the customer never waits for it.",
-          title: "What a queue is for",
-        },
-        {
-          text: "# Start the shop\n\nYou need PHP 8.4 and Composer.\n\n```bash\ncomposer create-project laravel/laravel pinecone-lantern\ncd pinecone-lantern\nphp artisan serve\n```\n\nOpen http://localhost:8000 and you see Laravel's first page.",
-          title: "Start the shop",
-        },
-        {
-          text: "# Add a job\n\n```bash\nphp artisan make:job BillCustomer\n```\n\nOpen `app/Jobs/BillCustomer.php` and give it the order:\n\n```php title=\"app/Jobs/BillCustomer.php\"\npublic function __construct(public Order $order) {}\n\npublic function handle(): void\n{\n    logger('Billing '.$this->order->id);\n}\n```",
-          title: "Add a job",
-        },
-        {
-          text: '# Send the invoice from the job\n\n```bash\ncomposer require marlowick/marlowick-php\n```\n\nReplace the log line:\n\n```php title="app/Jobs/BillCustomer.php"\npublic function handle(Marlowick $marlowick): void\n{\n    $marlowick->invoices->send($this->order->toInvoice());\n}\n```\n\nPlace an order. The invoice is in your Marlowick account a few seconds later.',
-          title: "Send the invoice from the job",
-        },
-      ],
+        [
+          {
+            text: "# What a queue is for\n\nA shop answers its customer first and does the slow work after. Laravel keeps that work in a queue: a list of jobs that another process takes one by one. When one fails, it's tried again, and the customer never waits for it.",
+            title: "What a queue is for",
+          },
+          {
+            text: "# Start the shop\n\nYou need PHP 8.4 and Composer.\n\n```bash\ncomposer create-project laravel/laravel pinecone-lantern\ncd pinecone-lantern\nphp artisan serve\n```\n\nOpen http://localhost:8000 and you see Laravel's first page.",
+            title: "Start the shop",
+          },
+          {
+            text: "# Add a job\n\n```bash\nphp artisan make:job BillCustomer\n```\n\nOpen `app/Jobs/BillCustomer.php` and give it the order:\n\n```php title=\"app/Jobs/BillCustomer.php\"\npublic function __construct(public Order $order) {}\n\npublic function handle(): void\n{\n    logger('Billing '.$this->order->id);\n}\n```",
+            title: "Add a job",
+          },
+          {
+            text: '# Send the invoice from the job\n\n```bash\ncomposer require marlowick/marlowick-php\n```\n\nReplace the log line:\n\n```php title="app/Jobs/BillCustomer.php"\npublic function handle(Marlowick $marlowick): void\n{\n    $marlowick->invoices->send($this->order->toInvoice());\n}\n```\n\nPlace an order. The invoice is in your Marlowick account a few seconds later.',
+            title: "Send the invoice from the job",
+          },
+        ],
+      ),
       task: "",
     },
   },

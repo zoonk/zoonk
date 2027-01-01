@@ -215,9 +215,19 @@ async function findCourseOf({
 
 /**
  * Where a site introduces the course, for its first lesson: what people need before they start, such
- * as an account, is often said only there. The pictures there are of no step.
+ * as an account, is often said only there. The pictures there are of no step. None when that page is
+ * a lesson itself.
  */
-async function readAbout(suggested: AskRow | null, organizationId: string): Promise<Page[]> {
+async function readAbout({
+  organizationId,
+  suggested,
+  taughtIds,
+}: {
+  organizationId: string;
+  suggested: AskRow | null;
+  /** The pages the course's lessons are from. */
+  taughtIds: readonly string[];
+}): Promise<Page[]> {
   if (suggested?.input.kind !== "course") {
     return [];
   }
@@ -226,7 +236,7 @@ async function readAbout(suggested: AskRow | null, organizationId: string): Prom
   const documents = await loadDocumentPages({ documentIds, organizationId });
   const { index } = pickCoursePages(documents, section);
 
-  return index
+  return index && !taughtIds.includes(index.id)
     ? [
         {
           text: withoutPictures(index.text).slice(0, MOST_ABOUT),
@@ -274,7 +284,14 @@ export async function readLessonMaterial(askId: string): Promise<AskedMaterial |
     where: { id: { in: fitting.map(({ id }) => id) }, organizationId },
   });
 
-  const about = index === 0 ? await readAbout(suggested, organizationId) : [];
+  const about =
+    index === 0
+      ? await readAbout({
+          organizationId,
+          suggested,
+          taughtIds: lessons.flatMap(({ pageIds }) => pageIds),
+        })
+      : [];
 
   const opened = await openPages({
     actor: { organizationId, userId },

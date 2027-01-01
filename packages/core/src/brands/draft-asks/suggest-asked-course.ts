@@ -110,7 +110,10 @@ export async function suggestAskedCourse({
     throw error;
   }
 
-  return { outline: toOutline({ pages, suggested: data.data }), status: "suggested" };
+  return {
+    outline: toOutline({ intro: index?.id, pages, suggested: data.data }),
+    status: "suggested",
+  };
 }
 
 /** A line that repeats the title says nothing, so the course has none. */

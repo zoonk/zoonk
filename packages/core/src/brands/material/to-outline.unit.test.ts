@@ -60,6 +60,14 @@ describe("a course suggested from a company's pages", () => {
     ]);
   });
 
+  it("believes the menu every page repeats over a list only one of them has", () => {
+    const menu = ["guide/open", "guide/fill", "guide/print"];
+    const index = page("guide", ["guide/print", "guide/open", "guide/fill"]);
+    const pages = [index, ...menu.toReversed().map((path) => page(path, menu))];
+
+    expect(orderPages(pages).map(({ id }) => id)).toStrictEqual(["guide", ...menu]);
+  });
+
   it("gives a lesson its own part of a page that says a heading twice", () => {
     const text = "## Run\n\nFirst.\n\n## Check\n\nIt ran.\n\n## Run\n\nSecond.";
     const names = splitAtHeadings(text).map(({ name }) => name);
@@ -115,5 +123,40 @@ describe("a course suggested from a company's pages", () => {
 
     expect(outline.leftOut).toStrictEqual([{ id: "news", title: "news", why: "Only news" }]);
     expect(outline.pictures).toStrictEqual([{ pageId: "long", picture: 1 }]);
+  });
+
+  it("makes a lesson of an introduction only when it's given one, and never says it's left out", () => {
+    const pages = [page("guide"), page("guide/open"), page("guide/fill")];
+    const lesson = { from: "", to: "" };
+
+    const suggest = (taught: number[], left: number[] = []) =>
+      toOutline({
+        intro: "guide",
+        pages,
+        suggested: {
+          chapters: [
+            {
+              lessons: taught.map((number) => ({ ...lesson, page: number, title: `Do ${number}` })),
+              title: "Start",
+            },
+          ],
+          icon: "receipt",
+          leftOut: left.map((number) => ({ page: number, why: "It only introduces the course" })),
+          line: "",
+          needs: "",
+          pictures: [],
+          title: "Guide",
+        },
+      });
+
+    const titles = (outline: ReturnType<typeof suggest>) =>
+      outline.chapters.flatMap(({ lessons }) => lessons.map(({ title }) => title));
+
+    expect(titles(suggest([1, 2, 3]))).toStrictEqual(["Do 1", "Do 2", "Do 3"]);
+
+    for (const outline of [suggest([2, 3]), suggest([2, 3], [1])]) {
+      expect(titles(outline)).toStrictEqual(["Do 2", "Do 3"]);
+      expect(outline.leftOut).toStrictEqual([]);
+    }
   });
 });

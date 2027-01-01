@@ -5,8 +5,8 @@ import { type SourcePage, listSections } from "../../material/order-pages";
 type Document = Awaited<ReturnType<typeof loadDocumentPages>>[number];
 
 /**
- * The pages of the course someone picked, the files they gave beside it, and the page where its site
- * introduces it. A site's other courses aren't this one's.
+ * The pages of the course someone picked and the files they gave beside it, after the page where its
+ * site introduces it (`index`), which can be where people start. A site's other courses aren't this one's.
  */
 export function pickCoursePages(
   documents: readonly Document[],
@@ -25,13 +25,18 @@ export function pickCoursePages(
   }
 
   const ids = new Set(section.pageIds);
-  const pages = documents.flatMap((document) => document.pages);
-  const index = pages.find(({ url }) => url && toAddressKey(url) === toAddressKey(section.address));
+
+  const index = documents
+    .flatMap(({ pages }) => pages)
+    .find(({ url }) => url && toAddressKey(url) === toAddressKey(section.address));
 
   return {
     index: index ?? null,
-    pages: documents.flatMap(({ base, pages: own }) =>
-      base ? own.filter(({ id }) => ids.has(id)) : own,
-    ),
+    pages: [
+      ...(index ? [index] : []),
+      ...documents.flatMap(({ base, pages }) =>
+        base ? pages.filter(({ id }) => ids.has(id)) : pages,
+      ),
+    ],
   };
 }
