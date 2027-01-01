@@ -120,4 +120,30 @@ describe("what somebody was given", () => {
 
     await expect(hear(world, LATER)).resolves.toStrictEqual([["Read the handbook"]]);
   });
+
+  it("is never lost when it's given in the instant a message leaves", async () => {
+    const world = await makeTeamsWorld();
+    vi.setSystemTime(OPEN);
+    await giveCarla(world, { what: task("The first") });
+
+    const heard = await Promise.all(
+      ["The second", "The third", "The fourth"].map(async (words) => {
+        const [now] = await Promise.all([
+          hear(world, OPEN),
+          giveCarla(world, { what: task(words) }),
+        ]);
+
+        return now.flat();
+      }),
+    );
+
+    const left = (await hear(world, LATER)).flat();
+
+    expect([...heard.flat(), ...left].toSorted()).toStrictEqual([
+      "The first",
+      "The fourth",
+      "The second",
+      "The third",
+    ]);
+  });
 });
