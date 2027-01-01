@@ -144,20 +144,26 @@ async function writeLife(
       .insert(tables.marks)
       .values({ classId, columnId: column.id, enrollmentId, number: 88 });
 
+    const said = { said: "sick", words: seal(word) };
+    // A family's own phone, and an adult it asked for, are written where the school's proof of the child is.
+    const people = { address: word, asked: "add", name: word };
+
     await database
       .insert(tables.schoolHistories)
       .values(
-        ["attendance", "health", "messages", "work"].map((area) => ({
-          action: "change" as const,
-          actorName: "Paula",
-          actorRole: "principal",
-          after: { said: "sick", words: seal(word) },
-          area,
-          capability: "x",
-          createdAt: DAY,
-          personId,
-          targetId: personId,
-        })),
+        Object.entries({ attendance: said, health: said, messages: said, people, work: said }).map(
+          ([area, after]) => ({
+            action: "change" as const,
+            actorName: "Paula",
+            actorRole: "principal",
+            after,
+            area,
+            capability: "x",
+            createdAt: DAY,
+            personId,
+            targetId: personId,
+          }),
+        ),
       );
 
     return [workFile, answerFile];
@@ -492,6 +498,7 @@ describe("records whose time is over", () => {
         { after: { said: "sick" }, area: "attendance" },
         { after: null, area: "health" },
         { after: null, area: "messages" },
+        { after: { asked: "add" }, area: "people" },
         { after: null, area: "work" },
       ]);
     });
@@ -622,7 +629,7 @@ describe("records whose time is over", () => {
       database
         .insert(tables.schoolHistories)
         .values(
-          [enrollmentId, somebodyElse].map((id) => ({
+          [enrollmentId, personId, somebodyElse].map((id) => ({
             action: "change" as const,
             actorName: "Paula",
             actorRole: "teacher",
@@ -647,10 +654,13 @@ describe("records whose time is over", () => {
       workInSchool(schoolId, ({ db: database }) =>
         database.query.schoolHistories.findMany({
           columns: { after: true },
+          orderBy: { id: "asc" },
           where: { targetId: classId },
         }),
       ),
-    ).resolves.toStrictEqual([{ after: { marks: { [enrollmentId]: "unexcused" } } }]);
+    ).resolves.toStrictEqual(
+      [enrollmentId, personId].map((id) => ({ after: { marks: { [id]: "unexcused" } } })),
+    );
   });
 
   it("are forgotten when a family asks, once the child left, and again on a restored backup", async () => {

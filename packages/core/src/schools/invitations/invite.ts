@@ -283,7 +283,7 @@ export const inviteFamilies = defineSchoolChange({
     });
 
     return {
-      after: { people: invited.map(({ name }) => name) },
+      after: { people: invited.map(({ personId }) => personId) },
       before: null,
       output: {
         invited: invited.flatMap((invitation) => {

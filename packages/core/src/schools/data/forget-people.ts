@@ -4,7 +4,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { workInSchool } from "../access/work-in-school";
 import { CHILD_RECORDS, type Forgotten } from "./child-records";
 import { type Deleting, deleteBatch } from "./delete-batch";
-import { forgetChildHistory, forgetWhatHistorySays } from "./forget-history";
+import { forgetFamilyHistory } from "./forget-history";
 
 /** What the school wrote about someone, beside their grades and attendance. */
 const ABOUT_THEM = ["asks", "care", "contacts", "custody", "health", "learning", "notes"] as const;
@@ -94,11 +94,8 @@ export async function forgetWhoLeft({
     return 0;
   }
 
-  await forgetWhatHistorySays({
-    areas: ABOUT_THEM,
-    personIds: [...found.ids, ...found.adultIds],
-    ...deleting,
-  });
+  const { adultIds, ids } = found;
+  await forgetFamilyHistory({ adultIds, areas: ABOUT_THEM, ids, ...deleting });
 
   const count = await deleteBatch(deleting, async (batch) =>
     forgetTables(batch.db, { isOld: true, who: await find(batch) }),
@@ -109,14 +106,16 @@ export async function forgetWhoLeft({
 
 /** The same for one student whose family asked, with everything else about them that isn't proof. */
 export async function forgetChildAndFamily({
+  now,
   schoolId,
   ...whose
-}: Whose & { schoolId: string }): Promise<void> {
+}: Whose & { now: Date; schoolId: string }): Promise<void> {
   const who = await workInSchool(schoolId, ({ db }) => findWhoGoes(db, whose));
 
   if (who) {
+    const { adultIds, ids } = who;
     // Before the rows that find whose it is.
-    await forgetChildHistory({ ...who, schoolId });
+    await forgetFamilyHistory({ adultIds, ids, isBegun: true, now, schoolId });
     await workInSchool(schoolId, ({ db }) => forgetTables(db, { isOld: false, who }));
   }
 }

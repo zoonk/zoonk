@@ -71,7 +71,7 @@ export async function deleteAboutChild({ personId, schoolId }: Child): Promise<v
 
   await forgetWork({ endedBefore: null, isBegun: true, now, personIds: whose.ids, schoolId });
   await forgetChildMessages({ ...whose, schoolId });
-  await forgetChildAndFamily({ ...whose, schoolId });
+  await forgetChildAndFamily({ ...whose, now, schoolId });
 
   // A printed code still proves the course and the school, and says nothing of whose it was.
   await workInSchool(schoolId, ({ db }) =>

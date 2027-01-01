@@ -296,7 +296,7 @@ export const askForMissing = defineSchoolChange({
     }
 
     return {
-      after: { asked: owing.map(({ name }) => name.full).join(", "), title: column.title },
+      after: { enrollmentIds: ids, title: column.title },
       before: null,
       output: { asked: ids.length },
     };
