@@ -409,6 +409,8 @@ struct ExplanationStepView: View {
     if let product = step.productPicture(pressRing: goOn) {
       product
         .pictureFrame(aspectRatio: product.aspectRatio, maxHeight: pageHeight * 0.68)
+    } else if let place = content.place {
+      ProductPlaceDrawing(place: place)
     } else {
       StepMedia(step: step, visual: nil, hero: true)
     }

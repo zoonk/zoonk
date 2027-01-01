@@ -35,7 +35,7 @@ struct CompanyLessonPage: View {
         .frame(maxWidth: .infinity)
       }
       .paneSplit(true)
-    } else if let beside, split != nil || (picture?.aspectRatio ?? 0) > 1 {
+    } else if let beside, split != nil || place != nil || (picture?.aspectRatio ?? 0) > 1 {
       scroll(maxWidth: .infinity) {
         HStack(alignment: .top, spacing: Self.besideGap) {
           VStack(alignment: .leading, spacing: Self.gap) {
@@ -54,11 +54,15 @@ struct CompanyLessonPage: View {
           keepsWidth: isStacked
         ) {
           picture
-          words
-            .multilineTextAlignment(sizeClass == .regular ? .center : .leading)
-            .frame(maxWidth: .infinity, alignment: sizeClass == .regular ? .center : .leading)
+          wordsUnderPicture
         }
         extras
+        after
+      }
+    } else if place != nil {
+      scroll {
+        shown(room: height)
+        wordsUnderPicture
         after
       }
     } else {
@@ -68,6 +72,12 @@ struct CompanyLessonPage: View {
         after
       }
     }
+  }
+
+  private var wordsUnderPicture: some View {
+    words
+      .multilineTextAlignment(sizeClass == .regular ? .center : .leading)
+      .frame(maxWidth: .infinity, alignment: sizeClass == .regular ? .center : .leading)
   }
 
   private var pictureRoom: CGFloat { height - 2 * Self.margin }
@@ -99,8 +109,13 @@ struct CompanyLessonPage: View {
     return RichTextBlock.splitAtFigures(content.text)
   }
 
+  /// Drawn where a picture of it would stand.
+  private var place: ProductPlace? {
+    if case .explanation(let content) = step?.content { content.place } else { nil }
+  }
+
   /// A picture or code takes the pane with the window's height, and its words stand over the bar.
-  private var leads: Bool { picture != nil || split != nil }
+  private var leads: Bool { picture != nil || split != nil || place != nil }
 
   @ViewBuilder private var words: some View {
     switch step?.content {
@@ -201,6 +216,7 @@ struct CompanyLessonPage: View {
     if let picture {
       picture.pictureFrame(aspectRatio: picture.aspectRatio, maxHeight: room)
     }
+    if let place { ProductPlaceDrawing(place: place) }
     extras
     if let step, case .hook(let hook) = step.content, hook.asksGuess {
       options(hook.options ?? [], of: step)

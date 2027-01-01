@@ -102,6 +102,8 @@
           GallerySection(id: "match", title: "Match cards") { MatchCards() }
           GallerySection(id: "questionBar", title: "Question bar") { QuestionBar() }
           GallerySection(id: "code", title: "Code") { Code() }
+          GallerySection(id: "lessonCode", title: "A lesson's code") { LessonCode() }
+          GallerySection(id: "places", title: "Places in a product") { Places() }
           GallerySection(id: "fields", title: "Fields") { Fields() }
           GoalEntrySections(words: $goal, showsLessons: false) { _ in }
           GallerySection(id: "mindMaps", title: "Mind map rows") { MindMapRows() }
@@ -1203,6 +1205,68 @@
 
         CodeBlock(FencedCode(code: Self.program, language: "javascript"))
           .environment(\.horizontalSizeClass, .regular)
+      }
+      .padding(.vertical, 8)
+    }
+  }
+
+  private struct LessonCode: View {
+    private static let file = """
+      ```ts title="src/remind.ts" {2-3}
+      const invoice = await marlowick.invoices.get("INV-0042");
+      if (invoice.isLate) {
+        await marlowick.reminders.send(invoice.id);
+      }
+      ```
+      """
+
+    private static let run = """
+      ```bash
+      pnpm add @marlowick/sdk
+      curl -X POST https://api.marlowick.example/reminders \\
+        -d '{ "invoice": "INV-0042" }'
+      ```
+      ```text
+      Sent to Rosa
+      ```
+      """
+
+    private static let words = """
+      ```
+      Write a kind reminder for an invoice that is three days late.
+      ```
+      """
+
+    private static let table =
+      "| It says | Do this |\n| --- | --- |\n| `Wrong key` | Copy it again, whole |"
+
+    var body: some View {
+      VStack(alignment: .leading, spacing: 24) {
+        ForEach([Self.file, Self.run, Self.words, Self.table], id: \.self) {
+          LessonTextBlocks($0, canCopy: true)
+        }
+      }
+      .typeStyle(.lessonText)
+      .padding(.vertical, 8)
+    }
+  }
+
+  private struct Places: View {
+    private static let places = [
+      ProductPlace(kind: .press, label: "Send a reminder", path: ["Invoices", "INV-0042"]),
+      ProductPlace(kind: .turnOn, label: "3 days before", path: ["Settings", "Reminders"]),
+      ProductPlace(kind: .choose, label: "Everyone", path: ["Settings", "Who can see it"]),
+      ProductPlace(kind: .type, label: "Name", path: ["Settings", "Keys"], value: "My site"),
+      ProductPlace(kind: .open, label: "Webhooks", path: ["Settings"]),
+      ProductPlace(kind: .open, label: "app.marlowick.example/keys"),
+      ProductPlace(kind: .open, label: "src/remind.ts"),
+      ProductPlace(kind: .keys, label: "Ctrl+Enter"),
+      ProductPlace(kind: .see, label: "Invoice paid"),
+    ]
+
+    var body: some View {
+      VStack(spacing: 16) {
+        ForEach(Self.places, id: \.self) { ProductPlaceDrawing(place: $0) }
       }
       .padding(.vertical, 8)
     }

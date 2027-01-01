@@ -654,6 +654,8 @@ public struct ExplanationContent: Codable, Hashable, Sendable {
   public let ring: PictureArea?
   public let compare: WaysToCompare?
   public let action: ProductAction?
+  /// What to look for, for the screen to draw while nobody has a picture of it.
+  @IfKnown public internal(set) var place: ProductPlace?
   @IfKnown public package(set) var drawn: DrawnExplanation?
 }
 
