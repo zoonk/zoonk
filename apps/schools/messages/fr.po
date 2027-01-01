@@ -2171,7 +2171,7 @@ msgstr "Un cours prévu minute par minute, prêt à imprimer."
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "A8JYwI"
 msgid "Your plan is ready. <em>So is the worksheet.</em>"
-msgstr "Votre cours est prêt. <em>Les exercices aussi.</em>"
+msgstr "Votre cours est prêt. <em>Et ses exercices.</em>"
 
 #. The page on student safety and data in search results.
 #: src/app/[lang]/(site)/safety/page.tsx
@@ -2479,7 +2479,7 @@ msgstr "Toutes les écoles. <em>Une seule page.</em>"
 #: src/app/[lang]/(site)/towns/page.tsx
 msgctxt "fmiBAN"
 msgid "The same good class <em>in every school.</em>"
-msgstr "Le même bon cours <em>dans chaque école.</em>"
+msgstr "Le même bon cours <em>dans toutes les écoles.</em>"
 
 #. Under “The same good class in every school.”
 #: src/app/[lang]/(site)/towns/page.tsx

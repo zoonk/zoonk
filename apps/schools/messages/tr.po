@@ -1914,7 +1914,7 @@ msgstr "Müdürler için devam, sonuçlar ve karneler"
 #: src/app/[lang]/(site)/features/principals/page.tsx
 msgctxt "GskM1p"
 msgid "Ask in your words. <em>Get the number.</em>"
-msgstr "Kendi sözlerinizle sorun. <em>Sayıyı görün.</em>"
+msgstr "Sorunuzu yazın. <em>Sayıyı görün.</em>"
 
 #. Under “Ask in your words. Get the number.”
 #: src/app/[lang]/(site)/features/principals/page.tsx
@@ -1993,7 +1993,7 @@ msgstr "Öğrenciler için dersler ve ödevler"
 #: src/app/[lang]/(site)/features/students/page.tsx
 msgctxt "X567Ov"
 msgid "Easy to get in. <em>At any age.</em>"
-msgstr "Giriş yapmak kolay. <em>Her yaşta.</em>"
+msgstr "Giriş kolay. <em>Her yaşta.</em>"
 
 #. Under “Easy to get in. At any age.”
 #: src/app/[lang]/(site)/features/students/page.tsx
@@ -2141,7 +2141,7 @@ msgstr "Öğrettiklerinizden sınav hazırlayın ya da kodla soru seçin. Telefo
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "LiGRnl"
 msgid "Give work <em>in two taps.</em>"
-msgstr "Ödevi <em>iki dokunuşta verin.</em>"
+msgstr "Ödev vermek <em>iki dokunuş.</em>"
 
 #. Under “Give work in two taps.”
 #: src/app/[lang]/(site)/features/teachers/page.tsx
@@ -2171,7 +2171,7 @@ msgstr "Dakika dakika planlanmış, yazdırmaya hazır bir ders."
 #: src/app/[lang]/(site)/features/teachers/page.tsx
 msgctxt "A8JYwI"
 msgid "Your plan is ready. <em>So is the worksheet.</em>"
-msgstr "Ders planınız hazır. <em>Çalışma kâğıdınız da.</em>"
+msgstr "Planınız hazır. <em>Çalışma kâğıdınız da.</em>"
 
 #. The page on student safety and data in search results.
 #: src/app/[lang]/(site)/safety/page.tsx
@@ -2198,7 +2198,7 @@ msgstr "Öğrenciler ve aileleri hiçbir zaman reklam görmez, onlar hakkında h
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "iW-0B0"
 msgid "Never used to train AI."
-msgstr "Yapay zekâ eğitiminde asla kullanılmaz."
+msgstr "Yapay zekâ eğitiminde asla kullanılmaz."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "g4IhZ2"
@@ -14345,7 +14345,7 @@ msgstr "Her öğrenci bir kâğıda cevap verir. Tek telefon hepsini okur. Böyl
 #: src/components/site/home-ideas.tsx
 msgctxt "RWKyUS"
 msgid "Tap who’s away. <em>Done.</em>"
-msgstr "Gelmeyene dokunun. <em>Tamam.</em>"
+msgstr "Gelmeyeni seçin. <em>Tamam.</em>"
 
 #. Under “Tap who’s away. Done.”
 #: src/components/site/home-ideas.tsx
