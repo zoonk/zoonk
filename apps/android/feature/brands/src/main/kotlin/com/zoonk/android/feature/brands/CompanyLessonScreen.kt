@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,6 +32,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.paneTitle
@@ -80,6 +83,7 @@ import com.zoonk.android.ui.components.VerdictHeader
 import com.zoonk.android.ui.components.VerdictReason
 import com.zoonk.android.ui.components.enterHint
 import com.zoonk.android.ui.components.focusOnShow
+import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.layoutPageMargin
 import com.zoonk.android.ui.components.pickIndex
 import com.zoonk.android.ui.components.screenKeys
@@ -174,6 +178,12 @@ internal fun CompanyLessonPlayer(
     LifecycleStartEffect(model) { onStopOrDispose { model.leave() } }
     Preload(model)
 
+    var showsWhole by rememberSaveable { mutableStateOf(false) }
+    if (showsWhole) {
+        WholeLesson(model.lesson, onClose = { showsWhole = false })
+        return
+    }
+
     SpreadScreen(
         result = model.isOver,
         spreads = step?.image != null || isWordsFirst,
@@ -218,6 +228,15 @@ internal fun CompanyLessonPlayer(
                         }
                     },
             title = { LessonProgress(model) },
+            actions = {
+                IconButton({ showsWhole = true }) {
+                    Icon(
+                        painterResource(R.drawable.ic_article),
+                        stringResource(R.string.brands_lesson_whole),
+                        Modifier.size(24.dp * glyphScale()),
+                    )
+                }
+            },
             bottomBar = {
                 TaskActionBar {
                     if (model.isOver) {
@@ -423,7 +442,13 @@ private fun LessonPages(
         val fold = spreadFold(maxWidth, span)
         val isTall = windowHeight() >= TALL_WINDOW
         val isWide = maxWidth >= CARDS_FROM
-        val view = CompanyStepView(room = maxHeight - PAGE_PADDING * 2, isWide, isLarge = isWide && isTall && !isUnfoldedBook())
+        val view =
+            CompanyStepView(
+                room = maxHeight - PAGE_PADDING * 2,
+                isWide,
+                isLarge = isWide && isTall && !isUnfoldedBook(),
+                title = model.lesson.title.takeIf { model.position == 0 },
+            )
         val content: @Composable (CompanyStepPart) -> Unit = { part ->
             CompanyStep(
                 step,
@@ -546,7 +571,7 @@ private fun Modifier.figuresColumn(): Modifier {
 
 /** The place a screen is about, on the company's own site. */
 @Composable
-private fun ProductLink(
+internal fun ProductLink(
     label: String,
     onClick: () -> Unit,
 ) = OutlinedButton(onClick, trailingIcon = { ButtonIcon(R.drawable.ic_north_east) }) { Text(label) }
