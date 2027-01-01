@@ -10,6 +10,7 @@ import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
 import { Button } from "@zoonk/ui/components/button";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type z } from "zod";
@@ -133,6 +134,7 @@ export function WaitingCard({
       )}
       <EnterButton
         busy={pending}
+        className={cn(people.length > 1 && "max-sm:basis-full")}
         disabled={declining.pending}
         onClick={() => letIn([id], () => setAnswered(first))}
         size="lg"

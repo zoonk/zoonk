@@ -106,7 +106,11 @@ async function hideTheirOwn(hiding: Hiding): Promise<void> {
         createdAt: at,
         endedAt: at,
         ending: "personLeft",
-        page: { isHard: false, language: "en", scene: { ...scene, title: say("own practice") } },
+        page: {
+          isHard: false,
+          language: "en",
+          scene: { ...scene, opening: say("own practice"), title: say("own practice") },
+        },
         userId,
       })
       .returning(),
@@ -158,7 +162,7 @@ async function hideRecords(hiding: Hiding, lead: Persona): Promise<void> {
       personId,
       toId: people[lead].id,
       until: new Date("2099-01-01"),
-      words: { how: "personLeft", lines: [], other: scene.person.name, title: say("shown") },
+      words: { how: "personLeft", lines: [], person: scene.person, title: say("shown") },
     });
 }
 

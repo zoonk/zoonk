@@ -1,3 +1,4 @@
+import { practicePersonSchema } from "@zoonk/ai/tasks/practice/practice-page";
 import "server-only";
 import { type TransactionClient, desc, eq, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -93,9 +94,8 @@ const inviteSchema = z.object({
   by: z.string(),
   /** What the other person wants and hides, for whoever is about to play them. Never for whoever answers. */
   part: z.object({ hides: z.string(), limit: z.string(), wants: z.string() }).nullable(),
-  person: z.string(),
+  person: practicePersonSchema,
   side: z.enum(["answer", "play"]),
-  title: z.string(),
 });
 
 export type ColleagueInvite = z.output<typeof inviteSchema>;
@@ -112,9 +112,9 @@ const openColleagueCode = defineOwnChange({
     }
 
     const { by, page, side } = invite;
-    const { hides, limit, person, title, wants } = page.scene;
+    const { hides, limit, person, wants } = page.scene;
     const part = side === "play" ? { hides, limit, wants } : null;
-    return { invite: { by, part, person: person.name, side, title }, isPaused };
+    return { invite: { by, part, person, side }, isPaused };
   },
 });
 

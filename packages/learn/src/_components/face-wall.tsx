@@ -1,5 +1,6 @@
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
+import { PlusIcon } from "lucide-react";
 import { LearnLink } from "../learn-link";
 import { PersonFace } from "./person-face";
 
@@ -104,6 +105,23 @@ export function FaceWallPerson({
           {shown}
         </button>
       )}
+    </li>
+  );
+}
+
+/** After the last face: brings somebody in. */
+export function FaceWallAdd({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <li className="flex">
+      <button className={cn(ITEM_CLASS, PRESSABLE_CLASS)} onClick={onClick} type="button">
+        <span
+          aria-hidden="true"
+          className="border-input text-muted-foreground grid size-(--wall-face) place-items-center rounded-full border border-dashed"
+        >
+          <PlusIcon className="size-[24%]" />
+        </span>
+        <span className="sr-only">{label}</span>
+      </button>
     </li>
   );
 }

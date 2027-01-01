@@ -1,18 +1,13 @@
 "use client";
 
+import { ActionRow } from "@/components/action-row";
 import { useDayWords } from "@/components/given/day";
+import { toFacePerson } from "@/components/look/to-face-person";
 import { useAway } from "@/components/people/away-sheet";
 import { useChange } from "@/components/use-change";
 import { excusePersonAction, seeRecordAction } from "@/lib/actions/required-actions";
 import { getPersonPath } from "@/lib/lead-paths";
-import {
-  ListGroup,
-  ListRowButton,
-  ListRowContent,
-  ListRowIcon,
-  ListRowIconLink,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
+import { ListGroup, ListRowIconLink } from "@zoonk/learn/_components/list-group";
 import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
@@ -20,14 +15,7 @@ import { showErrorToast } from "@zoonk/ui/components/toast";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { safeAsync } from "@zoonk/utils/error";
 import { getFirstName } from "@zoonk/utils/first-name";
-import {
-  CalendarOffIcon,
-  type LucideIcon,
-  PencilIcon,
-  UndoIcon,
-  UserIcon,
-  UserMinusIcon,
-} from "lucide-react";
+import { CalendarOffIcon, PencilIcon, UndoIcon, UserIcon, UserMinusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { CorrectSheet, type Correctable } from "./correct-record";
@@ -112,29 +100,6 @@ function useFacts({ person, today }: Shown): string[] {
   ].filter((fact) => typeof fact === "string");
 }
 
-function ActionRow({
-  busy,
-  children,
-  icon: Icon,
-  onClick,
-}: {
-  busy?: boolean;
-  children: string;
-  icon: LucideIcon;
-  onClick: () => void;
-}) {
-  return (
-    <ListRowButton aria-busy={busy} chevron={false} disabled={busy} onClick={onClick}>
-      <ListRowIcon>
-        <Icon aria-hidden="true" />
-      </ListRowIcon>
-      <ListRowContent>
-        <ListRowTitle>{children}</ListRowTitle>
-      </ListRowContent>
-    </ListRowButton>
-  );
-}
-
 function useExcuse({
   company,
   onDone,
@@ -194,7 +159,7 @@ function PersonHead({ person, today }: Shown) {
 
   return (
     <div className="flex items-center gap-4">
-      <PersonFace isNamed person={person} size={64} state={getFaceState(person)} />
+      <PersonFace isNamed person={toFacePerson(person)} size={64} state={getFaceState(person)} />
       <p className="text-muted-foreground flex min-w-0 flex-col gap-1 text-sm">
         {facts.map((fact) => (
           <span key={fact}>{fact}</span>

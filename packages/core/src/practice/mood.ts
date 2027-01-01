@@ -46,7 +46,7 @@ const LINES_IN_CIRCLES = 3;
 const MAX_LINES = 14;
 const LINES_THAT_COUNT = 4;
 
-function nameMood(mood: number): PracticeMoodName {
+export function nameMood(mood: number): PracticeMoodName {
   return PRACTICE_MOODS[mood] ?? "gone";
 }
 

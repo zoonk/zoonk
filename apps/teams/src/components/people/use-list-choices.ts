@@ -1,10 +1,8 @@
-import { type getPeopleList } from "@zoonk/core/teams/joining/import-people";
 import { useState } from "react";
-
-type List = Extract<Awaited<ReturnType<typeof getPeopleList>>, { status: "ready" }>["data"];
+import { type PeopleList } from "./list-questions";
 
 /** What somebody said of a list of people before adding it, and who that leaves. */
-export function useListChoices({ added, changed, id: listId, missing, ...list }: List) {
+export function useListChoices({ added, changed, id: listId, missing, ...list }: PeopleList) {
   const [answers, setAnswers] = useState<Record<string, boolean>>({});
   const [left, setLeft] = useState<ReadonlySet<string>>(new Set());
   const [out, setOut] = useState<ReadonlySet<string>>(new Set());
@@ -42,10 +40,7 @@ export function useListChoices({ added, changed, id: listId, missing, ...list }:
     missing,
     newTeams: newTeams.filter(({ people }) => people > 0),
     out,
-    sayLeft: (id: string, isGone: boolean) => {
-      const others = [...left].filter((other) => other !== id);
-      setLeft(new Set(isGone ? [...others, id] : others));
-    },
+    sayLeft: (ids: readonly string[]) => setLeft(new Set(ids)),
     takeOut: (keys: readonly string[], isOut: boolean) => {
       const others = [...out].filter((key) => !keys.includes(key));
       setOut(new Set(isOut ? [...others, ...keys] : others));

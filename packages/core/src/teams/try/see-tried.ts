@@ -9,7 +9,7 @@ import { loadLibraryChapters } from "../trainings/find-library-chapters";
 import { type OurLesson, listOurLessons } from "./our-lessons";
 import { type Tried } from "./tried";
 
-export type TriedLesson = Pick<OurLesson, "id" | "title"> & { picture: LessonIcon | null };
+type TriedLesson = Pick<OurLesson, "id" | "title"> & { picture: LessonIcon | null };
 
 type SeenPage = Pick<ReadySituation["page"], "goals" | "opening" | "person" | "title" | "wants"> & {
   story: string | null;

@@ -12,7 +12,7 @@ import { FaceStack } from "@zoonk/learn/_components/person-face";
 import { getFirstName } from "@zoonk/utils/first-name";
 import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { useExtracted } from "next-intl";
-import { type Obstacle } from "./find-obstacle";
+import { FACES, type Obstacle } from "./find-obstacle";
 import { AskState } from "./law-picks";
 import { ScheduleCard } from "./law-schedule";
 import { OtherPlace } from "./other-place";
@@ -21,13 +21,12 @@ import { useAskParts } from "./use-ask-parts";
 import { useOtherLanguageWords } from "./use-other-language-words";
 import { useWhyAsked } from "./use-why-asked";
 
-type InTraining = { company: string; required: Requirement };
+type InTraining = { company: string; required: Pick<Requirement, "id" | "part"> };
 type Reader = WordsGap["readers"][number];
 
 /** A policy is a page or a few, which costs about a tenth of what a lesson does at the most. */
 const WORDS_IN_LESSONS = 0.1;
 
-const FACES = 3;
 const FACE_ALONE = 56;
 const FACE_BESIDE = 40;
 

@@ -1,26 +1,16 @@
 "use client";
 
-import { SIDE_COLUMN_CLASS } from "@/components/side-column";
 import { type seeSituationPage } from "@zoonk/core/practice/situations";
 import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
-import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
-import { StatusMark } from "@zoonk/learn/_components/status-mark";
-import { Button } from "@zoonk/ui/components/button";
 import { showErrorToast } from "@zoonk/ui/components/toast";
-import { cn } from "@zoonk/ui/lib/utils";
-import { PencilIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type z } from "zod";
-import { OtherPerson } from "./practice-parts";
-import { PracticePrice } from "./practice-price";
-import { openSituationAction, saveSituationAction } from "./situation-actions";
-import { type Field, Fields, Secret, StillHave } from "./situation-fields";
-import { SituationTest } from "./situation-test";
-import { usePracticeAction } from "./use-practice-action";
+import { saveSituationAction } from "./situation-actions";
+import { type Field, Fields, Secret } from "./situation-fields";
 
 type Situation = z.output<typeof seeSituationPage.output>;
 type Page = Situation["page"];
@@ -36,7 +26,6 @@ function toLines(words: string): string[] {
 
 function useFields(page: Page) {
   const t = useExtracted();
-  const { name } = page.person;
 
   const about: Field[] = [
     {
@@ -109,7 +98,7 @@ function useFields(page: Page) {
     words: page.goals.join("\n"),
   };
 
-  return { about, goals, name, secrets };
+  return { about, goals, secrets };
 }
 
 function markChanged(fields: readonly Field[], inUse: readonly Field[]): Field[] {
@@ -122,12 +111,10 @@ function markChanged(fields: readonly Field[], inUse: readonly Field[]): Field[]
 export function SituationEditor({ company, situation }: { company: string; situation: Situation }) {
   const t = useExtracted();
   const [editing, setEditing] = useState<Field | null>(null);
-  const save = usePracticeAction();
   const showFailed = useChangeSaveFailed();
-  const { channels, costs, id, inUse, isOpen, isTested, page } = situation;
+  const { channels, id: situationId, inUse, page } = situation;
   const { about, goals, secrets } = useFields(page);
   const now = useFields(inUse ?? page);
-  const situationId = id;
 
   const threeLines = t({
     description:
@@ -135,116 +122,34 @@ export function SituationEditor({ company, situation }: { company: string; situa
     message: "Three things you could hear them do, one on each line",
   });
 
-  const savePage = async (next: { channels?: Situation["channels"]; page?: Page }) => {
-    const failed = await saveSituationAction({
-      channels: next.channels ?? channels,
-      company,
-      page: next.page ?? page,
-      situationId,
-    });
-
-    return failed === null;
-  };
+  const savePage = async (changed: Page) =>
+    (await saveSituationAction({ channels, company, page: changed, situationId })) === null;
 
   return (
-    <div className={cn(SIDE_COLUMN_CLASS, "items-start")}>
-      <div className="flex min-w-0 flex-col gap-8">
-        <OtherPerson
-          name={page.person.name}
-          relation={[page.person.age, page.person.about].filter(Boolean).join(", ")}
-        />
-        <Fields fields={markChanged(about, now.about)} onEdit={setEditing} />
-        <PageSection>
-          <PageSectionTitle>
-            {t({
-              description:
-                "Title over the secrets of the person somebody practices with. Each practice uses another one.",
-              message: "A different secret each time",
-            })}
-          </PageSectionTitle>
-          <ListGroup>
-            {secrets.map((fields, index) => (
-              <Secret
-                fields={markChanged(fields, now.secrets[index] ?? [])}
-                // oxlint-disable-next-line react/no-array-index-key -- A page's secrets never move.
-                key={index}
-                onEdit={setEditing}
-              />
-            ))}
-          </ListGroup>
-        </PageSection>
-      </div>
-
-      <aside className="bg-muted flex flex-col gap-6 rounded-2xl p-6">
-        <section className="flex flex-col gap-3">
-          <span className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold">{goals.label}</h2>
-            <Button
-              aria-label={t("Change: {what}", { what: goals.label })}
-              edge="end"
-              icon={<PencilIcon aria-hidden="true" />}
-              onClick={() => setEditing(goals)}
-              size="icon-sm"
-              variant="ghost"
+    <div className="flex flex-col gap-8">
+      <Fields
+        fields={markChanged([...about, goals], [...now.about, now.goals])}
+        onEdit={setEditing}
+      />
+      <PageSection>
+        <PageSectionTitle>
+          {t({
+            description:
+              "Title over the secrets of the person somebody practices with. Each practice uses another one.",
+            message: "A different secret each time",
+          })}
+        </PageSectionTitle>
+        <ListGroup>
+          {secrets.map((fields, index) => (
+            <Secret
+              fields={markChanged(fields, now.secrets[index] ?? [])}
+              // oxlint-disable-next-line react/no-array-index-key -- A page's secrets never move.
+              key={index}
+              onEdit={setEditing}
             />
-          </span>
-          {page.goals.map((goal) => (
-            <span className="flex items-center gap-3 text-sm" key={goal}>
-              <StatusMark status="todo" />
-              {goal}
-            </span>
           ))}
-          {now.goals.words !== goals.words && (
-            <dl>
-              <dt className="sr-only">{goals.label}</dt>
-              <StillHave words={now.goals.words} />
-            </dl>
-          )}
-        </section>
-        <SituationTest
-          company={company}
-          isTested={isTested}
-          key={JSON.stringify(page)}
-          onDrop={inUse ? () => savePage({ page: inUse }) : undefined}
-          situationId={situationId}
-          test={situation.test}
-        />
-        <section className="flex flex-col">
-          <SwitchSettingRow
-            checked={!channels.includes("phone")}
-            disabled={save.isBusy}
-            label={t({
-              description: "A switch: this conversation can't be practiced by phone.",
-              message: "Only by chat",
-            })}
-            onCheckedChange={(isChatOnly) =>
-              save.run(async () => {
-                const isSaved = await savePage({
-                  channels: isChatOnly ? ["chat"] : ["phone", "chat"],
-                });
-
-                return isSaved ? null : { isFailed: true };
-              })
-            }
-          />
-          <SwitchSettingRow
-            checked={isOpen}
-            disabled={save.isBusy || !(isTested || inUse || isOpen)}
-            label={t({
-              description:
-                "A switch: anybody at the company may practice this conversation without being given it.",
-              message: "Anybody can practice it",
-            })}
-            onCheckedChange={(next) =>
-              save.run(() => openSituationAction({ company, isOpen: next, situationId }))
-            }
-          />
-          <p className="text-muted-foreground pt-3 text-sm">
-            <PracticePrice {...costs} callsOn={costs.callsOn && channels.includes("phone")} />
-          </p>
-        </section>
-      </aside>
-
+        </ListGroup>
+      </PageSection>
       {editing && (
         <EditTextDialog
           description={editing.label === goals.label ? threeLines : undefined}
@@ -260,7 +165,7 @@ export function SituationEditor({ company, situation }: { company: string; situa
               return false;
             }
 
-            const isSaved = await savePage({ page: changed });
+            const isSaved = await savePage(changed);
 
             if (!isSaved) {
               showFailed();

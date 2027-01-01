@@ -1,7 +1,7 @@
 "use client";
 
-import { PickSide } from "@/components/practice/colleague-choice";
 import { AnswererPart, OtherPersonPart } from "@/components/practice/colleague-parts";
+import { PickSide } from "@/components/practice/side-choice";
 import { getOtherPhonePath, getTriedPath } from "@/lib/try-paths";
 import { type getReadyRoles } from "@zoonk/core/teams/try/practice-with-visitor";
 import { TaskMainLink } from "@zoonk/learn/shell/task-frame";
@@ -51,7 +51,6 @@ export function Together({
       exitHref={exitHref}
       onPick={(picked) => router.push(getOtherPhonePath(readyId, need, picked))}
       person={answers.person}
-      title={answers.title}
     />
   );
 }

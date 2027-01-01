@@ -320,7 +320,7 @@ describe("trying it before an account", () => {
     expect(again).toStrictEqual(brought);
     expect(moved.map(({ id }) => id)).toStrictEqual([run]);
     expect(lines).toBe(1);
-    expect(JSON.stringify(mine)).toContain("Hard feedback to someone you like");
+    expect(JSON.stringify(mine)).toContain("Lina Costa");
 
     await expect(
       client.$count(tables.teamsSituations, matching.teamsSituations({ isOpen: true, readyId })),

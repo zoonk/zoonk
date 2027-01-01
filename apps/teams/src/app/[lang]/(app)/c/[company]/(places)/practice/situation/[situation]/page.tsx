@@ -1,16 +1,17 @@
 import { MarkRead } from "@/components/courses/mark-read";
 import { GiveSituation } from "@/components/practice/give-situation";
-import { SituationEditor } from "@/components/practice/situation-editor";
-import { TryButton } from "@/components/practice/try-button";
+import { HardForTeam } from "@/components/practice/hard-for-team";
+import { PersonCard, PersonColumns, PersonFacts } from "@/components/practice/person-card";
+import { PersonBar, PersonToSettle } from "@/components/practice/person-check";
+import { WrittenFacts } from "@/components/practice/person-facts";
+import { PersonMenu } from "@/components/practice/person-menu";
+import { WhoTried } from "@/components/practice/who-tried";
 import { getCompanyPath } from "@/lib/company-paths";
-import { getMyCompany } from "@/lib/my-company";
-import { getSituationPage } from "@/lib/my-practice";
+import { getSituationPage, getTeamPractice, getWhoPracticed } from "@/lib/my-practice";
 import { getTraining } from "@/lib/my-trainings";
-import { leadsPeople } from "@/lib/places";
 import { missing } from "@/lib/ready-or-missing";
 import { getDraftPath } from "@/lib/training-paths";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
-import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -30,29 +31,47 @@ async function readCourse({ params, searchParams }: Props) {
   return seen?.status === "ready" ? seen.data : null;
 }
 
+/** Whoever writes it finds what's written; whoever only leads people, who had it and giving it. */
 async function Situation({ params, searchParams }: Props) {
-  const [t, { company, situation: situationId }, mine, course] = await Promise.all([
+  const { company, situation: situationId } = await params;
+
+  const [t, course, written, practiced, team] = await Promise.all([
     getExtracted(),
-    params,
-    getMyCompany(params),
     readCourse({ params, searchParams }),
+    getSituationPage({ company, situationId }),
+    getWhoPracticed({ company, situationId }),
+    getTeamPractice(company),
   ]);
 
-  const found = await getSituationPage({ company, situationId });
+  const situation = written.status === "ready" ? written.data : null;
+  const people = practiced.status === "ready" ? practiced.data : null;
 
-  if (found.status !== "ready") {
+  const shown = situation
+    ? { person: situation.page.person, says: situation.page.opening, starts: situation.page.starts }
+    : people;
+
+  if (!shown) {
     return missing();
   }
 
-  const { channels, costs, inUse, isTested, page, today } = found.data;
-  const canCall = costs.callsOn && channels.includes("phone");
-
-  // What people get, which isn't what's on the screen while a change waits for its test.
-  const given = isTested ? page : inUse;
-  const canGive = given && mine && leadsPeople(mine);
+  const hard = team.status === "ready" ? team.data.hard : [];
 
   return (
     <PlaceChildPage
+      actions={
+        <>
+          {people && (
+            <GiveSituation
+              company={company}
+              isMain
+              situation={{ id: situationId, title: people.title }}
+              size="bar"
+              today={people.today}
+            />
+          )}
+          {situation && <PersonMenu company={company} situation={situation} />}
+        </>
+      }
       back={
         course
           ? { href: getDraftPath({ company, trainingId: course.id }), label: course.title }
@@ -66,33 +85,39 @@ async function Situation({ params, searchParams }: Props) {
             }
       }
       bar={
-        (canGive || canCall || costs.chatsOn) && (
-          <BottomBar>
-            <BottomBarActions>
-              {(canCall || costs.chatsOn) && (
-                <TryButton
-                  byPhone={canCall}
-                  company={company}
-                  person={page.person.name}
-                  situationId={situationId}
-                />
-              )}
-              {canGive && (
-                <GiveSituation
-                  company={company}
-                  situation={{ id: situationId, title: given.title }}
-                  isMain
-                  today={today}
-                />
-              )}
-            </BottomBarActions>
-          </BottomBar>
-        )
+        situation && !situation.isTested && <PersonBar company={company} situation={situation} />
       }
-      title={page.title}
+      // Its name is on the card, under the face.
+      header={situation !== null && <PersonToSettle company={company} situation={situation} />}
     >
-      <SituationEditor company={company} situation={found.data} />
-      {course && <MarkRead company={company} lessonId={situationId} trainingId={course.id} />}
+      <PersonColumns>
+        <PersonCard {...shown} />
+        <PersonFacts>
+          {people && <WhoTried company={company} {...people} />}
+          {situation && (
+            <WrittenFacts
+              hard={
+                new Map(
+                  situation.page.goals.map((goal) => [
+                    goal,
+                    <HardForTeam
+                      company={company}
+                      goal={goal}
+                      hard={hard}
+                      key={goal}
+                      title={situation.page.title}
+                    />,
+                  ]),
+                )
+              }
+              page={situation.page}
+            />
+          )}
+        </PersonFacts>
+      </PersonColumns>
+      {course && situation && (
+        <MarkRead company={company} lessonId={situationId} trainingId={course.id} />
+      )}
     </PlaceChildPage>
   );
 }

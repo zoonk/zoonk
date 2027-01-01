@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { db, foundRow } from "@zoonk/db";
 import { describe, expect, it, vi } from "vitest";
+import { getCompanyEditor } from "../../companies/get-company-editor";
 import { drawLessonFixture } from "../../library/drawings/_test-utils/drawn-lesson";
 import { fakeStage } from "../../library/drawings/_test-utils/fake-stage";
 import { drawingOfScreens } from "../../library/drawings/drawing-of-screens";
@@ -9,8 +10,8 @@ import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { startPaying } from "../../teams/_test-utils/paying-team";
 import { type TeamsWorld, makeTeamsWorld } from "../../teams/_test-utils/teams-world";
 import { undoBrandChanges } from "../changes/publish-brand-changes";
-import { type DrawnEditsInput } from "./drawn-edits-contract";
-import { publishDrawnLesson } from "./publish-drawn-lesson";
+import { type DrawnEditsInput, drawnEditsSchema } from "./drawn-edits-contract";
+import { proposeDrawnLesson, publishDrawnLesson } from "./publish-drawn-lesson";
 
 vi.mock("../../library/drawings/page/open-stage", () => ({
   withStage: vi.fn((_load: unknown, work: (stage: typeof fakeStage) => unknown) => work(fakeStage)),
@@ -81,6 +82,43 @@ describe(publishDrawnLesson, () => {
     await world.as("writer", () => undoBrandChanges({ input: { batchId }, organizationId }));
 
     await expect(readNow()).resolves.toStrictEqual(before);
+  });
+
+  it("keeps what their AI suggests for a person, once for one request", async () => {
+    const { lessonId, readNow, world } = await drawnLesson();
+    const { organizationId } = world;
+    const before = await readNow();
+
+    const editor = await world.as("writer", () =>
+      getCompanyEditor({ organizationId, role: "member" }),
+    );
+
+    if (editor.status !== "ready") {
+      throw new Error(editor.status);
+    }
+
+    const requestKey = randomUUID();
+
+    const suggest = (said: Record<string, string>) =>
+      proposeDrawnLesson(
+        { ...editor, clientId: "their-ai" },
+        {
+          ...drawnEditsSchema.parse({ lessonId, requestKey, said, version: 1 }),
+          reason: "Clearer",
+        },
+      );
+
+    const stored = await suggest(SAID);
+
+    expect(stored).toMatchObject({ status: "stored" });
+    await expect(suggest(SAID)).resolves.toStrictEqual(stored);
+    await expect(readNow()).resolves.toStrictEqual(before);
+
+    await expect(
+      db.query.contentFixes.findMany({ where: { organizationId, requestKey } }),
+    ).resolves.toMatchObject([
+      { proposerClientId: "their-ai", reason: "Clearer", status: "proposed" },
+    ]);
   });
 
   it("changes nothing for somebody who only takes lessons, or of another company's", async () => {

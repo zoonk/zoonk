@@ -54,9 +54,7 @@ function useDrawnPublish({
 
           setTooLong(answer.status === "tooLong" ? answer.words : []);
 
-          return answer.status === "tooLong" ||
-            answer.status === "numberLeft" ||
-            answer.status === "waiting"
+          return answer.status === "tooLong" || answer.status === "numberLeft"
             ? { status: "told" }
             : answer;
         },

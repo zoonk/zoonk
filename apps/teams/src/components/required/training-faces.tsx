@@ -1,22 +1,13 @@
 "use client";
 
 import { useDayWords } from "@/components/given/day";
+import { toFacePerson } from "@/components/look/to-face-person";
+import { listShortNames } from "@/components/people/short-names";
 import { FaceWall, FaceWallPerson } from "@zoonk/learn/_components/face-wall";
-import { getFirstName } from "@zoonk/utils/first-name";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { type TrainingPerson } from "./list-people";
 import { TrainingPersonSheet } from "./training-person";
-
-/** Two people called Ivy are told apart by their whole names. */
-function useLabels(people: readonly TrainingPerson[]): (person: TrainingPerson) => string {
-  const count = Map.groupBy(people, ({ name }) => getFirstName(name));
-
-  return ({ name }) => {
-    const first = getFirstName(name);
-    return (count.get(first)?.length ?? 0) > 1 ? name : first;
-  };
-}
 
 /** Under a face only what's theirs alone: the day everybody shares is under the training's name. */
 function useDetail({ day, today }: { day: string | null; today: Date }) {
@@ -71,7 +62,7 @@ export function TrainingFaces({
   trainingId: string;
 }) {
   const [openId, setOpenId] = useState<string | null>(null);
-  const labelOf = useLabels(people);
+  const labels = listShortNames(people);
   const detailOf = useDetail({ day, today });
   const opened = people.find(({ id }) => id === openId);
 
@@ -82,9 +73,9 @@ export function TrainingFaces({
           <FaceWallPerson
             detail={detailOf(person)}
             key={person.id}
-            label={labelOf(person)}
+            label={labels.get(person.id)}
             open={{ onClick: () => setOpenId(person.id) }}
-            person={person}
+            person={toFacePerson(person)}
             state={getState(person)}
           />
         ))}

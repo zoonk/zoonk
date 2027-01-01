@@ -77,6 +77,28 @@ function playOne({
   });
 }
 
+/** Says whatever leaves them looking best, line after line, and never asks them anything. */
+function playByFace(conversation: (typeof MARKED_LINES)[number]): PracticeState {
+  const kinds = ["good", "lazy", "rude"] as const;
+
+  const unasked = kinds.flatMap((kind) =>
+    Object.values(conversation[kind])
+      .flat()
+      .filter(({ asked }) => !asked)
+      .map((marks) => ({ kind, marks })),
+  );
+
+  return play(startMood({ isHard: false, needsAsking: true, starts: "listening" }), (state) => {
+    const [best] = unasked.toSorted(
+      (one, other) =>
+        moveMood({ line: { ...NO_MARKS, ...other.marks }, state }).mood -
+        moveMood({ line: { ...NO_MARKS, ...one.marks }, state }).mood,
+    );
+
+    return best ?? { kind: "good", marks: {} };
+  });
+}
+
 function playReal({ kind, roll }: { kind: RealTrainee; roll: () => number }) {
   return play(startMood({ isHard: false, needsAsking: true, starts: "listening" }), (state) => {
     const lines = HEARD_LINES[kind][state.tally.isHolding ? "held" : findStage(state)];
@@ -124,6 +146,13 @@ describe("over thousands of conversations", () => {
     expect(playMany({ lazy: 1 }).wins).toBeLessThan(0.05);
     expect(playMany({ rude: 1 }).wins).toBe(0);
     expect(playMany({ lazy: 1, rude: 1 }).wins).toBeLessThan(0.05);
+  });
+
+  it("never lets somebody win by watching their face in place of asking", () => {
+    const ends = MARKED_LINES.map((conversation) => playByFace(conversation).leaves);
+
+    expect(ends.length).toBeGreaterThan(0);
+    expect(ends).not.toContain("agreed");
   });
 
   it("says the same of the lines real chats had, and never lets somebody win by reciting the page", () => {

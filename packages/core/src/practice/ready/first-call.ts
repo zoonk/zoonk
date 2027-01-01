@@ -13,6 +13,7 @@ export const firstCall: ReadySituation = {
     person: {
       about: "busy, gives you a minute",
       age: 45,
+      face: "first-call",
       gender: "woman",
       name: "Grace Lin",
       relation: "runs a dental clinic, doesn’t know you",

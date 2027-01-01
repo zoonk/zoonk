@@ -4,11 +4,11 @@ import { useChange } from "@/components/use-change";
 import { answerCertificateAction } from "@/lib/actions/proof-actions";
 import { type listSentCertificates } from "@zoonk/core/teams/proof/sent-certificates";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
-import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { FileIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useCallback, useId, useState } from "react";
@@ -124,7 +124,7 @@ function SentCertificate({
         <SentPhoto isPicture={sent.isPicture} photo={photo} title={sent.title} />
         <div className="flex flex-col gap-5">
           <h2 className="flex items-center gap-3 font-semibold">
-            <PersonAvatar person={sent.person} />
+            <PersonFace isNamed person={sent.person} />
             {sent.person.name}
           </h2>
           <CertificateFields onChange={setSaid} said={said} today={today} />

@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
+import { practicePersonSchema } from "@zoonk/ai/tasks/practice/practice-page";
 import { asc, desc, foundRow, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -7,6 +8,7 @@ import { defineOwnChange, defineOwnRead } from "../teams/access/define-teams-cap
 import { type OwnDb } from "../teams/access/own-db";
 import { notThere, refuse } from "../teams/access/teams-answer";
 import { oweMessage } from "../teams/messages/owe-message";
+import { shownPersonSchema } from "../teams/people/person-look-contract";
 import { lockPeople } from "../teams/work/_utils/lock-people";
 import { readRun } from "./practice-run";
 import { readEnd } from "./see-practice";
@@ -17,11 +19,9 @@ const DAYS_SHOWN = 30;
 export const shownWordsSchema = z.object({
   how: z.enum(["agreed", "fedUp", "outOfTime", "personLeft"]),
   lines: z.array(z.object({ side: z.enum(["person", "other"]), words: z.string() })),
-  other: z.string(),
+  person: practicePersonSchema,
   title: z.string(),
 });
-
-const namedSchema = z.object({ id: uuidSchema(), name: z.string() });
 
 async function readShowable({ db, runId }: { db: OwnDb; runId: string }) {
   const open = await readRun(db, runId);
@@ -43,7 +43,7 @@ async function findAssignment({ db, workId }: { db: OwnDb; workId: string | null
 export const seeWhoToShow = defineOwnRead({
   input: z.strictObject({ runId: uuidSchema() }),
   name: "seeWhoToShow",
-  output: z.object({ people: z.array(namedSchema) }),
+  output: z.object({ people: z.array(shownPersonSchema) }),
   run: async ({ actor, db }, { runId }) => {
     const { run } = await readRun(db, runId);
     const assignment = await findAssignment({ db, workId: run.workId });
@@ -51,12 +51,14 @@ export const seeWhoToShow = defineOwnRead({
     const others = known.filter(({ id }) => id !== actor.personId);
     const isGiver = ({ id }: { id: string }) => id === assignment?.givenById;
 
-    return {
-      people: [
-        ...others.filter((other) => isGiver(other)),
-        ...others.filter((other) => !isGiver(other)),
-      ],
-    };
+    const lookOf = await db.findLooks(others.map(({ id }) => id));
+
+    const sorted = [
+      ...others.filter((other) => isGiver(other)),
+      ...others.filter((other) => !isGiver(other)),
+    ];
+
+    return { people: sorted.map(({ id, name }) => ({ id, look: lookOf(id), name })) };
   },
 });
 
@@ -78,7 +80,7 @@ export const showPractice = defineOwnChange({
     const words = shownWordsSchema.parse({
       how,
       lines: open.lines.filter(({ isDropped }) => !isDropped),
-      other: person.name,
+      person,
       title,
     });
 
@@ -133,7 +135,7 @@ const myShownSchema = z.object({
   answerLine: z.int().nullable(),
   id: uuidSchema(),
   situationId: z.string().nullable(),
-  to: z.string(),
+  to: shownPersonSchema,
   until: z.date(),
   words: shownWordsSchema,
 });
@@ -151,13 +153,19 @@ export const listMyShown = defineOwnRead({
       db.names.findMany(),
     ]);
 
+    const lookOf = await db.findLooks(shown.map(({ toId }) => toId));
+
     return {
       shown: shown.map(({ answer, answerLine, id, situationId, toId, until, words }) => ({
         answer,
         answerLine,
         id,
         situationId,
-        to: names.find((person) => person.id === toId)?.name ?? "",
+        to: {
+          id: toId,
+          look: lookOf(toId),
+          name: names.find((person) => person.id === toId)?.name ?? "",
+        },
         until,
         words: shownWordsSchema.parse(words),
       })),

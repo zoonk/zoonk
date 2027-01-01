@@ -10,6 +10,7 @@ import { anEmail } from "../an-email";
 import { get } from "../ask-teams";
 import { sheetOf } from "../files-of";
 import { type TeamsWorld } from "../teams-world";
+import { pickFaces } from "./fill-looks";
 import { startPast } from "./fill-people";
 import { type FullRead } from "./full-read";
 import { keepByName } from "./law-reads";
@@ -84,8 +85,16 @@ async function leaveMany(world: TeamsWorld): Promise<Record<string, never>> {
 }
 
 /** Nina starts in a week, and has something to do from then. */
-async function startLater({ db, people }: TeamsWorld): Promise<{ personId: string }> {
+async function startLater({
+  db,
+  people,
+  practice: { situationId },
+}: TeamsWorld): Promise<{ personId: string }> {
   const { id: personId } = people.nina;
+
+  await db
+    .insert(tables.teamsAssignments)
+    .values({ forEveryone: true, kind: "situation", situationId, whoeverJoins: true });
 
   await db
     .update(tables.teamsPeople)
@@ -118,6 +127,7 @@ async function teachWithEverything({ db, people, refunds }: TeamsWorld) {
       taughtQualification: "Engineer",
       title: "Refunds",
       trainingId: refunds.trainingId,
+      validUntil: new Date("2099-03-20"),
     });
 
   return { personId, trainingId: refunds.trainingId };
@@ -147,6 +157,13 @@ export const LEFT_READS: Partial<Record<string, readonly FullRead[]>> = {
         to: { groupIds: [], kind: "some", personIds: [personId] },
         what: { kind: "training", trainingId: world.refunds.trainingId },
       };
+    }),
+  ],
+  readRequired: [
+    inOwnWorld(async (world) => {
+      const { trainingId } = await teachWithEverything(world);
+      await pickFaces(world, ["noah"]);
+      return { trainingId };
     }),
   ],
   seePerson: [inOwnWorld(startLater)],

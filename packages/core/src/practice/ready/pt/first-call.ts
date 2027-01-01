@@ -9,6 +9,7 @@ export const firstCallPt: PracticePage = {
   person: {
     about: "ocupada, te dá um minuto",
     age: 45,
+    face: "first-call",
     gender: "woman",
     name: "Graça Lins",
     relation: "dona de uma clínica de dentista, não te conhece",

@@ -6,14 +6,16 @@ import { matching } from "../access/matching";
 import { notThere, refuse } from "../access/teams-answer";
 import { byName } from "./_utils/by-name";
 import { WORKS_THERE } from "./_utils/find-by-name";
-import { personLookSchema } from "./person-look-contract";
+import { LEADS_FIRST } from "./_utils/leads-first";
+import { shownPersonSchema } from "./person-look-contract";
 
 const MAX_NAME = 80;
+
+/** As many as a team shows overlapped. */
 const FACES = 4;
 
 const nameSchema = z.string().trim().min(1).max(MAX_NAME);
 const groupSchema = z.object({ id: uuidSchema(), name: z.string() });
-const faceSchema = groupSchema.extend({ look: personLookSchema });
 
 export const listGroups = defineTeamsRead({
   input: z.strictObject({}),
@@ -22,7 +24,7 @@ export const listGroups = defineTeamsRead({
   output: z.array(
     groupSchema.extend({
       /** The first few, whoever leads it before the others. */
-      faces: z.array(faceSchema),
+      faces: z.array(shownPersonSchema),
       leads: z.array(groupSchema),
       people: z.int().nonnegative(),
     }),
@@ -30,17 +32,7 @@ export const listGroups = defineTeamsRead({
   reach: "people",
   run: async ({ db }) => {
     const [groups, counts, leads] = await Promise.all([
-      db.query.teamsGroups.findMany({
-        with: {
-          people: {
-            limit: FACES,
-            // oxlint-disable-next-line zoonk/ordered-sort -- A related table's column can't be in a list.
-            orderBy: { leads: "desc", person: { name: "asc" }, personId: "asc" },
-            where: { person: WORKS_THERE },
-            with: { person: { columns: { id: true, name: true } } },
-          },
-        },
-      }),
+      db.query.teamsGroups.findMany({ with: { people: { ...LEADS_FIRST, limit: FACES } } }),
       db.$groups(
         tables.teamsGroupPeople,
         { by: ["groupId"] },

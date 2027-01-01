@@ -2,9 +2,10 @@ import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { addDays } from "@zoonk/utils/calendar-day";
-import { READY_SITUATIONS } from "../../../practice/ready/ready-situations";
+import { sofaArrivedTorn } from "../../../practice/ready/sofa-arrived-torn";
 import { payloadSchema } from "../../proposals/proposal-contract";
 import { readBrief, toBrief } from "../../trainings/brief";
+import { DIANE } from "../practice-world";
 import { type TeamsWorld } from "../teams-world";
 
 const FAR_OFF = new Date("2099-01-08");
@@ -124,7 +125,7 @@ async function fillProposal({ db: client, draft, groupId, practice, refunds }: T
           title: "First month",
         },
         reason: "Support keeps asking about big orders",
-        situation: { page: READY_SITUATIONS[0]?.page },
+        situation: { page: { ...sofaArrivedTorn.page, person: DIANE } },
       }),
       why: "Not now",
     })

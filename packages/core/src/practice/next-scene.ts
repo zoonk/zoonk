@@ -41,6 +41,7 @@ export function pickNextScene({
 
   const to = name.includes(" ") || other.split(" ").length === 1 ? other : getFirstName(other);
   const say = (text: string) => rename({ from: name, text, to });
+  const { about, age, gender, relation } = scene.person;
 
   return {
     ...scene,
@@ -50,7 +51,8 @@ export function pickNextScene({
     limit: say(scene.limit),
     offer: say(scene.offer),
     opening: say(scene.opening),
-    person: { ...scene.person, name: to },
+    // Somebody else has a face of their own.
+    person: { about, age, gender, name: to, relation },
     story: say(scene.story),
     title: say(scene.title),
     wants: say(scene.wants),

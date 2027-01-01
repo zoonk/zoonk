@@ -51,7 +51,7 @@ async function addTeam(page: Page, group: string): Promise<void> {
   await expect(page.getByRole("dialog")).toHaveCount(0);
 }
 
-test("a second room starts empty, and only whoever is ticked then gets a record", async ({
+test("a second room starts empty, and only whoever is picked then gets a record", async ({
   baseURL,
   browser,
   context,
@@ -70,16 +70,16 @@ test("a second room starts empty, and only whoever is ticked then gets a record"
   await addColleagues(company, [ana, bo, cy]);
 
   const open = () => page.getByRole("link", { name: "Record a class" }).click();
-  const tick = (name: string) => page.getByRole("checkbox", { name }).click();
+  const press = (name: string) => page.getByRole("button", { name }).click();
 
   await page.goto(`/c/${company}/courses/${trainingId}`);
   await open();
   await page.getByLabel("Taught at").fill("The back room");
   await page.getByLabel("Taught by").fill("Sam Okafor");
   await addTeam(page, group);
-  // They come ticked, and two of them weren’t there.
-  await tick(cy);
-  await tick(worker);
+  // They come picked, and two of them weren’t there.
+  await press(cy);
+  await press(worker);
   await page.getByRole("button", { name: "Record 2 people" }).click();
 
   await expect(page.getByText("2 of 2 people")).toBeVisible();
@@ -103,7 +103,7 @@ test("a second room starts empty, and only whoever is ticked then gets a record"
   await page.getByLabel("Taught by").fill("Ruth Adler");
   await addTeam(page, group);
   await page.getByRole("button", { name: "Nobody" }).click();
-  await tick(cy);
+  await press(cy);
   await page.getByRole("button", { name: "Record 1 person" }).click();
 
   await expect(page.getByText("3 of 3 people")).toBeVisible();

@@ -12,6 +12,19 @@ import { useExtracted } from "next-intl";
 import { type z } from "zod";
 
 export type Requirement = z.output<typeof readRequired.output>;
+/** Without its people, who can be thousands and are never all sent to a browser. */
+export type RequirementFacts = Omit<Requirement, "covered" | "missing" | "remind" | "words">;
+
+export function toFacts({
+  covered: _covered,
+  missing: _missing,
+  remind: _remind,
+  words: _words,
+  ...facts
+}: Requirement): RequirementFacts {
+  return facts;
+}
+
 export type Part = Requirement["part"];
 
 /** Two people come from one need, one row each. */

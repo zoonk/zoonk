@@ -27,16 +27,6 @@ function getName(row: Pictured): string | null {
 
 export type FindPicture = (...rows: Maybe<Pictured>[]) => LessonIcon | null;
 
-/** By the library's own names, for what our code names itself. */
-export async function readNamedPictures<Name extends string>(
-  names: readonly Name[],
-): Promise<(name: Name) => LessonIcon | null> {
-  const byName = await findPictureIds([...names]);
-  const icons = await loadLessonIcons(Object.values(byName));
-  const find = (name: Name) => icons.get(byName[name] ?? "") ?? null;
-  return find;
-}
-
 /** The picture of the first of its rows that has one, all read at once. Null shows our own mark in its place. */
 export async function readPictures(rows: readonly Maybe<Pictured>[]): Promise<FindPicture> {
   const known = rows.filter((row) => row !== null && row !== undefined);
