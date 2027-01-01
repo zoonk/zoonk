@@ -1,11 +1,9 @@
 import "server-only";
-import { randomUUID } from "node:crypto";
 import { type TransactionClient, db, foundRow, tables } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { normalizeString, toSlug } from "@zoonk/utils/string";
-import { startFollowUps } from "../../follow-ups/follow-up-starter";
-import { recordFollowUps } from "../../follow-ups/owe-follow-ups";
+import { inTurn } from "../../_utils/in-turn";
 import { getAvailableCourseSlug } from "../../library/_utils/available-course-slug";
 import { getContentCountryScope } from "../../library/content-country";
 import { withSlugs } from "../../library/instruments/save-rows";
@@ -14,7 +12,6 @@ import { type Requirement } from "../../requirements/requirement-contract";
 import { matching } from "../access/matching";
 import { type SystemDb, systemDb } from "../access/system-db";
 import { findOurCompany } from "../our-company";
-import { lockLawCourses } from "../writing/law-courses";
 import { getMark } from "./_utils/get-mark";
 import {
   type LawLesson,
@@ -23,6 +20,7 @@ import {
   listLawLessons,
   readWords,
 } from "./_utils/law-lessons";
+import { openWritten } from "./open-written-laws";
 
 const LEVEL = "beginner" as const;
 
@@ -210,10 +208,10 @@ async function keepOutline(tx: TransactionClient, outline: Outline): Promise<num
 }
 
 async function listMissing(
-  organizationId: string,
-  cards: readonly Requirement[],
+  tx: TransactionClient,
+  { cards, organizationId }: { cards: readonly Requirement[]; organizationId: string },
 ): Promise<Outline[]> {
-  const kept = await systemDb(db, organizationId).query.teamsTrainings.findMany({
+  const kept = await systemDb(tx, organizationId).query.teamsTrainings.findMany({
     where: { cardId: { in: cards.map(({ id }) => id) } },
     with: { editions: { columns: { language: true } } },
   });
@@ -229,113 +227,16 @@ async function listMissing(
   });
 }
 
-async function findWritten(tx: TransactionClient, client: SystemDb) {
-  const waiting = await client.query.teamsEditions.findMany({
-    where: { readyAt: { isNull: true } },
-  });
+/** For a write that can't wait for the day's round. */
+export async function nameLawCourses(
+  tx: TransactionClient,
+  { cardIds, organizationId }: { cardIds: readonly string[]; organizationId: string },
+): Promise<void> {
+  const cards = lawCourses.filter(({ id }) => cardIds.includes(id));
 
-  const courses = await tx.query.courses.findMany({
-    where: { id: { in: waiting.map(({ courseId }) => courseId) } },
-    with: {
-      courseChapters: {
-        with: {
-          chapter: {
-            columns: {},
-            with: {
-              lessons: { columns: {}, with: { lesson: { columns: { contentStatus: true } } } },
-            },
-          },
-        },
-      },
-    },
-  });
-
-  const written = new Set(
-    courses.flatMap(({ courseChapters, id }) => {
-      const lessons = courseChapters.flatMap(({ chapter }) => chapter.lessons);
-
-      return lessons.length > 0 &&
-        lessons.every(({ lesson }) => lesson.contentStatus === "completed")
-        ? [id]
-        : [];
-    }),
+  await inTurn(await listMissing(tx, { cards, organizationId }), (outline) =>
+    keepOutline(tx, outline),
   );
-
-  return waiting.filter(({ courseId }) => written.has(courseId));
-}
-
-/**
- * Nobody opens a law's course before every lesson of one of its languages is written. It answers the ones it opened,
- * for whoever gives them to the people who wait (`listWhoGivesLaw`).
- */
-async function openWritten(tx: TransactionClient, organizationId: string): Promise<string[]> {
-  await lockLawCourses(tx, organizationId);
-  const client = systemDb(tx, organizationId);
-  const written = await findWritten(tx, client);
-
-  await client
-    .update(tables.teamsEditions)
-    .set({ readyAt: new Date() })
-    .where(
-      matching.teamsEditions({
-        id: { in: written.map(({ id }) => id) },
-        readyAt: { isNull: true },
-      }),
-    );
-
-  await client
-    .update(tables.teamsTrainings)
-    .set({ state: "ready" })
-    .where(
-      matching.teamsTrainings({
-        id: { in: written.map(({ trainingId }) => trainingId) },
-        state: "draft",
-      }),
-    );
-
-  return [...new Set(written.map(({ trainingId }) => trainingId))];
-}
-
-/** Internal workflow bridge. */
-export async function openWrittenLaws(organizationId: string): Promise<void> {
-  await db.transaction((tx) => openWritten(tx, organizationId));
-}
-
-/**
- * Once our staff sent lessons. Two batches at once each look after both are saved, so the last one sees all. With
- * nothing left to write, the job only gives it to whoever waited.
- */
-export async function openSentTrainings(userId: string): Promise<void> {
-  const organizationId = await findOurCompany();
-
-  if (!organizationId) {
-    return;
-  }
-
-  const opened = await db.transaction(async (tx) => {
-    const trainingIds = await openWritten(tx, organizationId);
-
-    await recordFollowUps({
-      db: tx,
-      followUps: trainingIds.map((trainingId) => ({
-        input: {
-          courseIds: [],
-          job: "writeLaw",
-          organizationId,
-          requestId: randomUUID(),
-          trainingId,
-        },
-        kind: "teams",
-      })),
-      userId,
-    });
-
-    return trainingIds;
-  });
-
-  if (opened.length > 0) {
-    await startFollowUps(userId);
-  }
 }
 
 export type KeptTrainings = { opened: number; outlined: number };
@@ -353,7 +254,7 @@ export async function keepOurTrainings({
     return { opened: 0, outlined: 0 };
   }
 
-  const missing = await listMissing(organizationId, cards);
+  const missing = await listMissing(db, { cards, organizationId });
 
   // One write for each language, so a slow one never undoes the others.
   const outlined = await missing.reduce<Promise<number>>(async (earlier, outline) => {

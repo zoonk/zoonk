@@ -6,6 +6,7 @@ import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { MAX_LESSON_DRAFTS } from "../../library/generation/held-back-drafts";
 import { systemDb } from "../access/system-db";
 import { readDayStart } from "../money/_utils/read-day-start";
+import { nameLawCourses } from "../required/keep-our-trainings";
 import { type Brief, changeBrief, isGoing, readBrief } from "../trainings/brief";
 import { mayGive } from "../work/_utils/may-give";
 import { type LawCourse, holdLawCourses, pickEditions } from "./law-courses";
@@ -127,6 +128,31 @@ async function askForCourse(
   return rested.length === toWrite.length ? "owed" : "tooMany";
 }
 
+/** One whose law is newer than our last daily round gets its lessons' names here, which no model writes. */
+async function holdNamedCourses(
+  tx: TransactionClient,
+  asked: { organizationId: string; trainingIds: readonly string[] },
+): ReturnType<typeof holdLawCourses> {
+  const held = await holdLawCourses(tx, asked);
+  const unnamed = [...(held?.courseOf ?? [])].flatMap(([id, course]) => (course ? [] : [id]));
+
+  if (!held || unnamed.length === 0) {
+    return held;
+  }
+
+  const trainings = await systemDb(tx, asked.organizationId).query.teamsTrainings.findMany({
+    columns: { cardId: true },
+    where: { id: { in: unnamed } },
+  });
+
+  await nameLawCourses(tx, {
+    cardIds: trainings.flatMap(({ cardId }) => cardId ?? []),
+    organizationId: held.ourId,
+  });
+
+  return holdLawCourses(tx, asked);
+}
+
 /**
  * In the write that gives them: the courses on a law among these that aren't
  * written in the company's languages are written now, once for everybody and on us. Whoever asks for one that's on its
@@ -137,16 +163,14 @@ export async function askForLaws(
   tx: TransactionClient,
   { now, organizationId, trainingIds, userId }: Asking & { trainingIds: readonly string[] },
 ): Promise<LawAsk> {
-  const held = await holdLawCourses(tx, { organizationId, trainingIds });
+  const held = await holdNamedCourses(tx, { organizationId, trainingIds });
   const asks: LawAsk[] = [];
 
-  if (held) {
-    const { courseOf, languages } = held;
-
-    await inTurn(new Set(courseOf.values()), async (course) => {
-      asks.push(await askForCourse(tx, { course, languages, now, userId }));
-    });
-  }
+  await inTurn(new Set(held?.courseOf.values()), async (course) => {
+    if (held && course) {
+      asks.push(await askForCourse(tx, { course, languages: held.languages, now, userId }));
+    }
+  });
 
   return asks.includes("tooMany") ? "tooMany" : "owed";
 }

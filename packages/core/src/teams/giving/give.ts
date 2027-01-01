@@ -11,6 +11,7 @@ import { getEdition } from "../trainings/get-edition";
 import { findGivingProblem, isCatalogCourse } from "../trainings/whats-left";
 import { lockPeople } from "../work/_utils/lock-people";
 import { askForLaws } from "../writing/ask-for-law";
+import { isOurLaw } from "../writing/law-courses";
 import {
   type GivenThing,
   type GivenTo,
@@ -55,6 +56,7 @@ export async function readThing(
 
     if (
       !isDocument &&
+      !(await isOurLaw(tx, { organizationId, trainingId })) &&
       !(await getEdition({ language: null, organizationId, trainingId }, tx)) &&
       !(await isCatalogCourse(tx, { organizationId, trainingId }))
     ) {

@@ -9,7 +9,7 @@ import {
   revalidateCourseContent,
 } from "../../cache/revalidate-course-content";
 import { brandTeamTag } from "../../cache/tags";
-import { openSentTrainings } from "../../teams/required/keep-our-trainings";
+import { openSentTrainings } from "../../teams/required/open-written-laws";
 import { applyApprovedFix, applyFixesTogether } from "./apply-approved-fix";
 import { getFixCacheTags } from "./apply-content-fix";
 import { logContentFix } from "./content-fix-view";

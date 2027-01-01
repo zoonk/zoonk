@@ -1495,6 +1495,7 @@
     "./teams/required/law-changes": "./src/teams/required/law-changes.ts",
     "./teams/required/list-laws": "./src/teams/required/list-laws.ts",
     "./teams/required/list-required": "./src/teams/required/list-required.ts",
+    "./teams/required/open-written-laws": "./src/teams/required/open-written-laws.ts",
     "./teams/required/questions": "./src/teams/required/questions.ts",
     "./teams/required/read-our-course": "./src/teams/required/read-our-course.ts",
     "./teams/required/read-policy-file": "./src/teams/required/read-policy-file.ts",

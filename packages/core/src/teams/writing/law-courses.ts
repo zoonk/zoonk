@@ -35,6 +35,15 @@ async function listOurs(
   return { cardOf: new Map(laws), languages: company.languages };
 }
 
+/** Whether it's given with a course of ours, written or not. */
+export async function isOurLaw(
+  tx: TransactionClient,
+  { organizationId, trainingId }: { organizationId: string; trainingId: string },
+): Promise<boolean> {
+  const { cardOf } = await listOurs(systemDb(tx, organizationId), [trainingId]);
+  return cardOf.size > 0;
+}
+
 function findByLaw(
   tx: TransactionClient,
   { cardIds, ourId }: { cardIds: string[]; ourId: string },
@@ -72,11 +81,18 @@ export function lockLawCourses(tx: TransactionClient, ourId: string): Promise<vo
   return lockCourseHome({ homeId: ourId, transaction: tx });
 }
 
-/** Under `lockLawCourses` while any of them has a language to write, which is once in the life of each. */
+/**
+ * Under `lockLawCourses` while any of them has a language to write, which is once in the life of each. Null for a law so
+ * new that our daily round hasn't named its lessons (`keepOurTrainings`).
+ */
 export async function holdLawCourses(
   tx: TransactionClient,
   { organizationId, trainingIds }: { organizationId: string; trainingIds: readonly string[] },
-): Promise<{ courseOf: ReadonlyMap<string, LawCourse>; languages: readonly string[] } | null> {
+): Promise<{
+  courseOf: ReadonlyMap<string, LawCourse | null>;
+  languages: readonly string[];
+  ourId: string;
+} | null> {
   const { cardOf, languages } =
     trainingIds.length > 0
       ? await listOurs(systemDb(tx, organizationId), trainingIds)
@@ -88,9 +104,12 @@ export async function holdLawCourses(
     return null;
   }
 
-  const asked = { cardIds: [...new Set(cardOf.values())], ourId };
+  const cardIds = [...new Set(cardOf.values())];
+  const asked = { cardIds, ourId };
   const seen = await findByLaw(tx, asked);
-  const isWritten = seen.every((course) => isWholeIn(course, languages));
+
+  const isWritten =
+    seen.length === cardIds.length && seen.every((course) => isWholeIn(course, languages));
 
   if (!isWritten) {
     await lockLawCourses(tx, ourId);
@@ -101,21 +120,20 @@ export async function holdLawCourses(
 
   return {
     courseOf: new Map(
-      [...cardOf].flatMap(([trainingId, cardId]): [string, LawCourse][] => {
-        const course = byCard.get(cardId);
-        return course ? [[trainingId, course]] : [];
-      }),
+      [...cardOf].map(([trainingId, cardId]) => [trainingId, byCard.get(cardId) ?? null]),
     ),
     languages,
+    ourId,
   };
 }
 
 /** Nobody gets one before it's whole, and whoever reads a language that's being written waits for that one. */
-export function readLawWait({ brief, editions }: LawCourse): {
+export function readLawWait(course: LawCourse | null): {
   isReady: boolean;
   onTheirWay: ReadonlySet<string>;
 } {
-  const going = readBrief(brief);
+  const editions = course?.editions ?? [];
+  const going = readBrief(course?.brief);
 
   return {
     isReady: editions.some(({ readyAt }) => readyAt !== null),
@@ -143,7 +161,10 @@ export async function isLawWhole(
   const cardIds = [...cardOf.values()];
   const ourId = cardIds.length > 0 ? await findOurCompany(tx) : null;
   const courses = ourId ? await findByLaw(tx, { cardIds, ourId }) : [];
-  return courses.every((course) => readLawWait(course).isReady);
+
+  return (
+    courses.length === cardIds.length && courses.every((course) => readLawWait(course).isReady)
+  );
 }
 
 /** Whether somebody's ask for our course on this law is being written now, in any of its languages. */

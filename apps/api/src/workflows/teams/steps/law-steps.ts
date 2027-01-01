@@ -1,4 +1,4 @@
-import { openWrittenLaws } from "@zoonk/core/teams/required/keep-our-trainings";
+import { openWrittenLaws } from "@zoonk/core/teams/required/open-written-laws";
 import {
   closeLaw,
   giveLaw,

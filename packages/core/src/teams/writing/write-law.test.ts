@@ -15,8 +15,8 @@ import { askForLesson } from "../lessons/write-ahead";
 import { givePath } from "../path/give-path";
 import { makePath } from "../path/make-path";
 import { addLaw } from "../required/add-law";
-import { openSentTrainings } from "../required/keep-our-trainings";
 import { readLawList } from "../required/list-laws";
+import { openSentTrainings } from "../required/open-written-laws";
 import { readOurCourse } from "../required/read-our-course";
 import { readRequired } from "../required/read-required";
 import { seeLaw } from "../required/see-law";
@@ -423,6 +423,24 @@ describe("the day of a course that had to be written first", () => {
 
     expect(Number(counted?.dueOn)).toBeGreaterThanOrEqual(Number(addDays(today, 10)));
     expect(Number(picked?.dueOn)).toBeGreaterThanOrEqual(Number(today));
+  });
+});
+
+describe("a law newer than our last daily round", () => {
+  it("is given like any other, and its lessons have their names from then on", async () => {
+    const CARD = "gb-bribery";
+    const company = await companyWith(CARD, { country: "GB", region: "ENG" });
+
+    await expect(readOurCourse({ cardId: CARD, locale: "en" })).resolves.toBeNull();
+
+    await giveIt(company);
+
+    await expect(listWorks(company)).resolves.toStrictEqual([]);
+    await expect(listLawJobs(CARD)).resolves.toHaveLength(1);
+
+    await expect(readOurCourse({ cardId: CARD, locale: "en" })).resolves.toMatchObject({
+      course: "writing",
+    });
   });
 });
 

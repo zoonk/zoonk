@@ -3,6 +3,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { GatewayInvalidRequestError } from "@ai-sdk/gateway";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { SPENT_ON } from "../provenance/ai-generation-event";
+import { collectRunCalls } from "../provenance/billed-calls";
+import { withSpendTag } from "../spend-tags";
 import {
   allowBranchSpend,
   countSpendElsewhere,
@@ -49,6 +52,29 @@ describe("local AI spend", () => {
 
     expect(sent).toHaveLength(1);
     expect(sent[0]?.get("ai-reporting-tags")).toMatch(/^.{1,64}$/u);
+  });
+
+  it("says what Zoonk paid for beside the branch, and nothing where that isn't known", async () => {
+    const sent: (string | null)[] = [];
+
+    const keep = async (_input: unknown, init?: RequestInit) => {
+      sent.push(new Headers(init?.headers).get("ai-reporting-tags"));
+      return new Response("{}");
+    };
+
+    const call = { headers: { authorization: "Bearer key" } };
+    const local = withLocalGateway(keep);
+    const deployed = withSpendTag(keep);
+    const run = { spentOn: SPENT_ON[0], start: async () => {}, steps: [] };
+
+    await collectRunCalls(run, async () => {
+      await local("https://gateway", call);
+      await deployed("https://gateway", call);
+    });
+
+    await deployed("https://gateway", call);
+
+    expect(sent).toStrictEqual([`${localBranch()},teams-law-course`, "teams-law-course", null]);
   });
 
   it("a deployment is never a local run, but `vercel dev` on a machine is", () => {

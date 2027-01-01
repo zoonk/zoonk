@@ -165,9 +165,14 @@ const AROUND =
 
 /** In place of a company's name: nobody's rules stand in for the law's, and no lesson vouches for a company. */
 function describeReaders({ card }: InLanguage): string {
+  const about =
+    card.basis === "law"
+      ? "what the law says"
+      : "what the official texts say, and no law orders every company to teach it";
+
   return [
     `any employer in ${nameAll(card.places)}`,
-    "The lesson is about what the law says, for everybody who works there, so it names no company and never says or hints that a company meets the law",
+    `The lesson is about ${about}. It's for everybody who works there, so it names no company and never says or hints that a company meets the law`,
     "Each company's own rules, and whom to tell there, are on a page of their own after the lessons, so the lesson sends people to them and never makes one up",
   ].join(". ");
 }

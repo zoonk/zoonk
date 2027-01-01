@@ -185,7 +185,7 @@ test("an AI agent asking for Markdown reads the prices of its reader's country a
   expect(american).toContain("BRL: 19 a month for each person");
 });
 
-test("a law's page says what it asks, promises no course before ours is written, and only opens in the languages it has", async ({
+test("a law's page says what it asks and which of our lessons covers it, written or not, and only opens in the languages it has", async ({
   page,
 }) => {
   await page.goto("/pt/required/br-harassment");
@@ -197,14 +197,18 @@ test("a law's page says what it asks, promises no course before ours is written,
     /^https:\/\/www\.planalto\.gov\.br\//u,
   );
 
-  await expect(page.getByRole("listitem").filter({ hasText: "O que é assédio" })).toHaveText(
-    "O que é assédio",
+  await expect(
+    page.getByRole("listitem").filter({ hasText: "O que é assédioAulas 1, 2, 5" }),
+  ).toBeVisible();
+
+  await expect(page.getByRole("link", { name: "Ver o curso" })).toHaveAttribute(
+    "href",
+    /\/start\?/u,
   );
 
   await page.goto("/en/required/br-harassment");
 
-  await expect(page.getByText("Our course on it isn’t ready yet.")).toBeVisible();
-  await expect(page.getByText("a Zoonk course ready to give to your team")).toBeHidden();
+  await expect(page.getByText("a Zoonk course to give to your team")).toBeVisible();
 
   await page.goto("/fr/required/br-harassment");
 
