@@ -9,9 +9,7 @@ import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { LanguagesIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useOtherLanguageWords } from "./use-other-language-words";
-
-/** A policy is a page or a few, which costs about half of what a lesson said again does at the most. */
-const WORDS_IN_LESSONS = 0.5;
+import { WORDS_IN_TRANSLATIONS } from "./words-price";
 
 function WriteWords({
   company,
@@ -30,7 +28,7 @@ function WriteWords({
     <WriteInLanguage
       cost={cost}
       language={language}
-      lessons={WORDS_IN_LESSONS}
+      lessons={WORDS_IN_TRANSLATIONS}
       onAsked={onAsked}
       write={() => addWordsLanguageAction(company, { language, trainingId })}
     />

@@ -122,7 +122,7 @@ test("the example month follows the team's size and the calls it turns off", asy
   await page.goto("/pricing");
 
   await expect(page.getByText("A month, about")).toBeVisible();
-  await expect(page.getByText("$58", { exact: true })).toBeVisible();
+  await expect(page.getByText("$60", { exact: true })).toBeVisible();
 
   await page.getByRole("switch", { name: "Practice calls" }).click();
 

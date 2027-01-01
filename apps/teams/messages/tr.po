@@ -6379,9 +6379,9 @@ msgstr "Kimler kişi sayısına dahil?"
 
 #. Answers “What else do we pay for?” Everything AI does that costs something. Each value in braces is a price, such as $0.60.
 #: src/components/pages/pricing-page.tsx
-msgctxt "Ts-Ftm"
-msgid "What our AI does for you, and nothing else. A new lesson is about {lesson}, and so is writing one again or in another language. Reading your documents for a course is usually under {reading}, and a new picture or recording is about {picture}. A 4-minute practice call is about {call}. A practice chat is about {chat}, and so is writing a new conversation. A question inside a lesson, or reading a certificate’s photo, is less than {help}."
-msgstr "Yalnızca yapay zekâmızın senin için yaptıklarına. Yeni bir ders yaklaşık {lesson} tutar; bir dersi yeniden veya başka bir dilde hazırlamak da öyle. Bir kurs için belgelerini okumak genellikle {reading} tutarının altında kalır, yeni bir görsel veya ses kaydı ise yaklaşık {picture} tutar. 4 dakikalık sesli bir pratik sohbeti yaklaşık {call} tutar. Bir pratik yazışması yaklaşık {chat} tutar; yeni bir konuşma hazırlamak da öyle. Ders içinde sorulan bir soru veya bir sertifika fotoğrafının okunması {help} tutarından azdır."
+msgctxt "_XANO2"
+msgid "What our AI does for you, and nothing else. A new lesson is about {lesson}, and so is writing one again. In another language it’s about {translation}. Reading your documents for a course is usually under {reading}, and a new picture or recording is about {picture}. A 4-minute practice call is about {call}. A practice chat is about {chat}, and so is writing a new conversation. A question inside a lesson, or reading a certificate’s photo, is less than {help}."
+msgstr "Yalnızca yapay zekâmızın senin için yaptıklarına ödersin, başka hiçbir şeye değil. Yeni bir ders yaklaşık {lesson} tutar, bir dersi yeniden hazırlamak da öyle. Dersi başka bir dilde hazırlamak yaklaşık {translation} tutar. Bir kurs için belgelerini okumak genellikle {reading} tutarının altında kalır, yeni bir görsel veya ses kaydı ise yaklaşık {picture} tutar. 4 dakikalık bir sohbet alıştırması yaklaşık {call} tutar. Bir yazışma alıştırması yaklaşık {chat} tutar, yeni bir yazışma hazırlamak da öyle. Ders içinde sorulan bir soru veya bir sertifika fotoğrafının okunması {help} tutarından daha azdır."
 
 #. A company asking what's on its bill besides the price of each person: all of it is work AI does.
 #: src/components/pages/pricing-page.tsx

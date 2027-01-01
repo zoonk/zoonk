@@ -6379,9 +6379,9 @@ msgstr "요금은 누구를 기준으로 계산하나요?"
 
 #. Answers “What else do we pay for?” Everything AI does that costs something. Each value in braces is a price, such as $0.60.
 #: src/components/pages/pricing-page.tsx
-msgctxt "Ts-Ftm"
-msgid "What our AI does for you, and nothing else. A new lesson is about {lesson}, and so is writing one again or in another language. Reading your documents for a course is usually under {reading}, and a new picture or recording is about {picture}. A 4-minute practice call is about {call}. A practice chat is about {chat}, and so is writing a new conversation. A question inside a lesson, or reading a certificate’s photo, is less than {help}."
-msgstr "AI가 해 드리는 작업에만 비용이 들고, 그 밖에는 없어요. 새 레슨은 {lesson} 정도이고, 레슨을 다시 만들거나 다른 언어로 만들 때도 같아요. 코스를 만들기 위해 문서를 읽는 비용은 보통 {reading} 미만이고, 새 이미지나 녹음은 {picture} 정도예요. 4분짜리 대화 연습은 {call} 정도예요. 채팅 연습은 {chat} 정도이고, 새 대화문을 만들 때도 같아요. 레슨 중에 질문하거나 인증서 사진을 읽는 비용은 {help} 미만이에요."
+msgctxt "_XANO2"
+msgid "What our AI does for you, and nothing else. A new lesson is about {lesson}, and so is writing one again. In another language it’s about {translation}. Reading your documents for a course is usually under {reading}, and a new picture or recording is about {picture}. A 4-minute practice call is about {call}. A practice chat is about {chat}, and so is writing a new conversation. A question inside a lesson, or reading a certificate’s photo, is less than {help}."
+msgstr "AI가 해 드리는 작업의 비용만 내면 되고, 그 외에는 없어요. 새 레슨을 만드는 데는 {lesson} 정도 들고, 레슨을 다시 만들 때도 같아요. 다른 언어로 만들 때는 {translation} 정도예요. 코스를 만들기 위해 문서를 읽는 비용은 보통 {reading} 미만이고, 새 이미지나 음성은 {picture} 정도예요. 4분짜리 대화 연습은 {call} 정도예요. 채팅 연습은 {chat} 정도이고, 새 대화문을 만들 때도 같아요. 레슨 중에 질문하거나 인증서 사진을 판독하는 비용은 {help} 미만이에요."
 
 #. A company asking what's on its bill besides the price of each person: all of it is work AI does.
 #: src/components/pages/pricing-page.tsx

@@ -15,6 +15,8 @@ import { type Schedule, ScheduleSheet } from "./law-schedule";
 type Adding = {
   cardId: string;
   company: string;
+  /** The draft they came from. */
+  insteadOf?: string;
   /** Where it's for, when that isn't where the company is. */
   place: string | null;
   /** None where the law has the same dates for everybody. */
@@ -25,6 +27,7 @@ type Adding = {
 function useAddLaw({
   cardId,
   company,
+  insteadOf,
   onAdded,
   place,
   schedules,
@@ -34,7 +37,11 @@ function useAddLaw({
 
   const add = (schedule: string | null) =>
     change(
-      () => addLawAction({ company, input: { cardId, place: place ?? undefined, schedule } }),
+      () =>
+        addLawAction({
+          company,
+          input: { cardId, insteadOf, place: place ?? undefined, schedule },
+        }),
       {
         onReady: (law) => {
           setIsAsking(false);

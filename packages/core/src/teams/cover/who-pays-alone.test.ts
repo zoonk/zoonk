@@ -6,7 +6,6 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
 import { companyLesson, listCharges } from "../../_test-utils/company-learner";
-import { LESSON_HOLD_MICROS } from "../../brands/billing/_utils/bill-amounts";
 import { chargeHold, settleHold } from "../../brands/billing/charges";
 import { holdLessonWriting } from "../../brands/billing/hold-lesson-writing";
 import { claimUsageInTransaction } from "../../entitlements/_utils/claim-usage-in-transaction";
@@ -27,6 +26,7 @@ import { endLiveCall } from "../../live-calls/end-live-call";
 import { requestLessonGenerationFor } from "../../lookahead/request-lesson-generation";
 import { addOwner, coveredLearner, findOwnHolds, ownGoals } from "../_test-utils/covered-learner";
 import { payingTeam, readMonth } from "../_test-utils/paying-team";
+import { USE_HOLDS } from "../money/_utils/teams-plan";
 import { endStay } from "../people/stays";
 
 function ask({
@@ -147,7 +147,7 @@ describe("who pays for what somebody learns alone", () => {
     });
 
     await expect(readMonth(organizationId)).resolves.toMatchObject({
-      reservedMicros: BigInt(LESSON_HOLD_MICROS),
+      reservedMicros: BigInt(USE_HOLDS.newLesson),
     });
 
     await addOwner({ db: client });

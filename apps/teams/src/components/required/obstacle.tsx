@@ -20,12 +20,10 @@ import { type PartRow, type Requirement } from "./part-words";
 import { useAskParts } from "./use-ask-parts";
 import { useOtherLanguageWords } from "./use-other-language-words";
 import { useWhyAsked } from "./use-why-asked";
+import { WORDS_IN_TRANSLATIONS } from "./words-price";
 
 type InTraining = { company: string; required: Pick<Requirement, "id" | "part"> };
 type Reader = WordsGap["readers"][number];
-
-/** A policy is a page or a few, which costs about a tenth of what a lesson does at the most. */
-const WORDS_IN_LESSONS = 0.1;
 
 const FACE_ALONE = 56;
 const FACE_BESIDE = 40;
@@ -100,7 +98,14 @@ function WriteIt({
   const { change, pending } = useChange();
 
   return (
-    <SettleCard amount={cost.kind === "company" ? toPrice(WORDS_IN_LESSONS) : undefined} {...card}>
+    <SettleCard
+      amount={
+        cost.kind === "company"
+          ? toPrice(WORDS_IN_TRANSLATIONS, { isTranslation: true })
+          : undefined
+      }
+      {...card}
+    >
       <EnterButton
         busy={pending}
         onClick={() =>
