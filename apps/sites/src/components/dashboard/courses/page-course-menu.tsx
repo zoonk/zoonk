@@ -21,12 +21,11 @@ import {
   EyeIcon,
   EyeOffIcon,
   LanguagesIcon,
-  QrCodeIcon,
-  SquareArrowOutUpRightIcon,
   Trash2Icon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { OnPageItems } from "../lessons/on-page-items";
 import { LessonLinkDrawer } from "../lessons/published-drawer";
 import { useShowOnPage } from "../show-on-page";
 import { usePublish } from "../use-publish";
@@ -108,26 +107,6 @@ function CourseLanguages({
         </DrawerContent>
       </DrawerPopup>
     </Drawer>
-  );
-}
-
-function OnPageItems({ onLink, path }: { onLink: () => void; path: string }) {
-  const t = useExtracted();
-
-  return (
-    <>
-      <DropdownMenuItem render={<a href={path} rel="noreferrer" target="_blank" />}>
-        <SquareArrowOutUpRightIcon aria-hidden="true" />
-        {t("See it on your page")}
-      </DropdownMenuItem>
-      <DropdownMenuItem aria-haspopup="dialog" onClick={onLink}>
-        <QrCodeIcon aria-hidden="true" />
-        {t({
-          description: "Opens a lesson's link to copy and its QR code, to hand to people.",
-          message: "Link and QR code",
-        })}
-      </DropdownMenuItem>
-    </>
   );
 }
 

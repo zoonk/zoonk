@@ -1,9 +1,8 @@
 import { type Page, type PlaywrightTestArgs } from "@playwright/test";
-import { db, tables } from "@zoonk/db";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import { dropUploads, openBlobs } from "@zoonk/e2e/open-blobs";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
-import { siteAccount } from "./site-account";
+import { openDashboard } from "./open-dashboard";
 import { type VisitSite, expect, test } from "./test";
 
 const TITLE = "Send an invoice";
@@ -31,18 +30,17 @@ async function takePictures(page: Page) {
 type Fixtures = Pick<PlaywrightTestArgs, "context" | "page"> & { visitSite: VisitSite };
 
 async function writeLesson({ context, page, visitSite }: Fixtures): Promise<string> {
-  const [account, { organization }] = await Promise.all([siteAccount(), brandSiteFixture()]);
+  const [{ organization }] = await Promise.all([brandSiteFixture(), openBlobs(context)]);
   const host = `${organization.slug}.zoonk.app`;
 
-  await Promise.all([
-    openBlobs(context),
-    db
-      .insert(tables.members)
-      .values({ organizationId: organization.id, role: "owner", userId: account.userId }),
-  ]);
+  const origin = await openDashboard({
+    host,
+    organizationId: organization.id,
+    page,
+    path: "courses",
+    visitSite,
+  });
 
-  const origin = await visitSite({ cookie: account.cookies, host });
-  await page.goto(`${origin}/dashboard/courses`);
   await page.getByRole("link", { name: "New lesson" }).click();
   await page.getByRole("button", { name: /Do something with it/u }).click();
   await page.getByRole("textbox", { name: "Name of the lesson" }).fill(TITLE);

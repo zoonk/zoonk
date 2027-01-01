@@ -1,8 +1,8 @@
 import { type BrowserContext, type Page } from "@playwright/test";
 import { type LessonVisitInput } from "@zoonk/core/brands/lessons/contract";
-import { db, foundRow, tables } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { PRODUCT_ACTION, RINGED, pageCourseFixture } from "@zoonk/testing/fixtures/page-lessons";
-import { createAccount } from "./site-account";
+import { openDashboard } from "./open-dashboard";
 import { fillRoute, siteRoutes } from "./site-routes";
 import { expect, test } from "./test";
 import { visitedCompany } from "./visited-company";
@@ -42,16 +42,21 @@ test("the code a team copies plays its lesson inside another site, which keeps i
   const company = await visitedCompany({ name: "Halden Lamps" });
   const { organizationId } = company;
 
-  const [{ lessons }, { cookies, userId }] = await Promise.all([
+  const [{ lessons }] = await Promise.all([
     pageCourseFixture({ organizationId, productId: company.product.id }),
-    createAccount(),
     context.grantPermissions(["clipboard-read", "clipboard-write"]),
   ]);
 
   const { id: lessonId } = foundRow(lessons[0]);
-  await db.insert(tables.members).values({ organizationId, role: "owner", userId });
-  const site = await visitSite({ cookie: cookies, host: company.host });
-  await page.goto(`${site}/dashboard/lessons/${lessonId}?published=1`);
+
+  await openDashboard({
+    host: company.host,
+    organizationId,
+    page,
+    path: `lessons/${lessonId}?published=1`,
+    visitSite,
+  });
+
   await page.getByRole("button", { name: "Copy code for your website" }).click();
 
   await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();

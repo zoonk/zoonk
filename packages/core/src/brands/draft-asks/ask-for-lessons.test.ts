@@ -122,16 +122,22 @@ describe(askForLessons, () => {
   });
 });
 
-/** A course of four lessons in two chapters, started in Portuguese and not translated yet. */
-async function courseInPortuguese() {
-  const { organizationId, owner, product } = await payingCompany();
+/** A paying company whose page is in two languages, with its owner signed in. */
+async function companyInPortuguese() {
+  const company = await payingCompany();
 
   await db
     .update(tables.brandSites)
     .set({ languages: ["en", "pt"] })
-    .where(eq(tables.brandSites.organizationId, organizationId));
+    .where(eq(tables.brandSites.organizationId, company.organizationId));
 
-  await signInAs(owner);
+  await signInAs(company.owner);
+  return company;
+}
+
+/** A course of four lessons in two chapters, started in Portuguese and not translated yet. */
+async function courseInPortuguese() {
+  const { organizationId, product } = await companyInPortuguese();
 
   const original = await pageCourseFixture({
     chapters: 2,
@@ -226,14 +232,7 @@ describe("a course in another language", () => {
 describe("a lesson asked for in another language", () => {
   it("never takes another company's course along", async () => {
     const theirs = await courseInPortuguese();
-    const { organizationId, owner, product } = await payingCompany();
-
-    await db
-      .update(tables.brandSites)
-      .set({ languages: ["en", "pt"] })
-      .where(eq(tables.brandSites.organizationId, organizationId));
-
-    await signInAs(owner);
+    const { organizationId, product } = await companyInPortuguese();
     const alone = await pageCourseFixture({ organizationId, productId: product.id });
     const id = randomUUID();
 

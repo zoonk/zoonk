@@ -4,11 +4,12 @@ import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { contentFixChangesSchema } from "../../content-fixes/contract";
-import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
+import { type BrandRefusal } from "../_utils/brand-actor";
 import { type PublishAnswer, toPublishAnswer } from "../changes/publish-answer";
 import { publishBrandChanges } from "../changes/publish-brand-changes";
 import { toCourseLine } from "../lessons/_utils/course-line";
 import { readOutline } from "./_utils/course-gap";
+import { readCoursePress } from "./_utils/read-course-press";
 
 const inputSchema = z.strictObject({
   courseId: uuidSchema(),
@@ -27,20 +28,13 @@ export async function translateCourse({
   input: unknown;
   organizationId?: string;
 }): Promise<BrandRefusal | (PublishAnswer & { courseId?: string })> {
-  const actor = await getBrandActor({ organizationId: asked, role: "member" });
+  const read = await readCoursePress({ asked, input, schema: inputSchema });
 
-  if (actor.status !== "ready") {
-    return actor;
+  if (read.status !== "ready") {
+    return read;
   }
 
-  const parsed = inputSchema.safeParse(input);
-
-  if (!parsed.success) {
-    return { status: "invalid" };
-  }
-
-  const { organizationId } = actor;
-  const { courseId, language, requestKey } = parsed.data;
+  const { courseId, language, organizationId, requestKey } = read.press;
 
   const [original, outline] = await Promise.all([
     db.query.academyCourses.findFirst({

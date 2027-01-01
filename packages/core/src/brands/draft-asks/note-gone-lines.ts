@@ -30,7 +30,11 @@ export function findQuoted(contents: readonly unknown[], gone: readonly string[]
   return gone.filter((line) => said.has(line));
 }
 
-/** The lines of a lesson that a change to its page took away. */
+/**
+ * The lines of a lesson that a change to its page took away.
+ *
+ * @internal
+ */
 export const findGone = ({ change, contents }: { change: string; contents: readonly unknown[] }) =>
   findQuoted(contents, listGone(change));
 
