@@ -1,5 +1,5 @@
 import "server-only";
-import { eq, foundRow, tables } from "@zoonk/db";
+import { tables } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { z } from "zod";
 import { startSchedule } from "../../language/words/word-schedule";
@@ -9,10 +9,10 @@ import {
   getCappedLessonDurationSeconds,
   pauseTiming,
 } from "../../player/contracts/completion-duration";
-import { oweTallies } from "../results/owe-tallies";
 import { type GivenScreens } from "./given-lesson";
 import { holdGivenLesson } from "./hold-work";
 import { type LessonAnswerRow, isScored } from "./lesson-answers";
+import { saveWork } from "./save-work";
 import { readSavedAnswer } from "./saved-answer";
 import { toJson } from "./to-json";
 import { type WorkPlace, readWorkPlace, toSavedPlace } from "./work-place";
@@ -196,20 +196,15 @@ export async function finishGivenLesson({
 
   const stopped = stopSitting({ answers, now, schoolLanguage: screens.schoolLanguage, sitting });
 
-  foundRow(
-    await db
-      .update(tables.works)
-      .set({
-        finishedAt: now,
-        place: toJson(toSavedPlace(stopped.sitting)),
-        seconds: stopped.seconds,
-        state: finished.waiting > 0 ? "handedIn" : "finished",
-      })
-      .where(eq(tables.works.id, workId))
-      .returning({ id: tables.works.id }),
-  );
-
-  await oweTallies(db, { assignmentIds: [work.assignmentId] });
+  await saveWork(db, {
+    id: workId,
+    set: {
+      finishedAt: now,
+      place: toJson(toSavedPlace(stopped.sitting)),
+      seconds: stopped.seconds,
+      state: finished.waiting > 0 ? "handedIn" : "finished",
+    },
+  });
 
   return { finished, status: "finished" };
 }

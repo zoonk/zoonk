@@ -1,16 +1,17 @@
 import "server-only";
-import { foundRow, sql } from "@zoonk/db";
+import { sql } from "@zoonk/db";
 import { parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { inClassNow, inClassOn, listClassmates } from "../attendance/expected-students";
 import { findFollowed } from "../classes/find-followed";
+import { readClassInYear } from "../day/read-class";
 import { type Followed, toFollowed } from "../library/skill-codes";
 import { findCurrentTerm, getTermSpan } from "../marks/term-days";
 import { type Localized } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
-import { type YearRules, yearRulesSchema } from "../places/year-schema";
+import { type YearRules } from "../places/year-schema";
 import { type SkillStanding, readSkillLevels } from "../skills/read-skill-levels";
 import { type Classmates, type Piece, dayOf, listGiven, readPieces } from "./read-pieces";
 
@@ -125,16 +126,11 @@ export async function readClassTerm({
   const {
     gradeKeys,
     name: className,
+    rules,
     subjects: all,
     year,
-  } = await db.query.schoolClasses
-    .findFirst({
-      where: { id: classId },
-      with: { subjects: { orderBy: { id: "asc" } }, year: true },
-    })
-    .then(foundRow);
+  } = await readClassInYear({ classId, db });
 
-  const rules = yearRulesSchema.parse(year.rules);
   const { timeZone } = school;
   const today = toIsoDay(getSchoolDay({ now, timeZone }));
   const terms = rules.terms.filter(({ starts }) => starts <= today);

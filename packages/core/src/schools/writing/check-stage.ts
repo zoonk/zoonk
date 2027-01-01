@@ -8,9 +8,9 @@ import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { deleteSchoolFiles } from "../data/school-files";
 import { readName } from "../places/read-name";
-import { oweTallies } from "../results/owe-tallies";
 import { type AssignmentContent } from "../work/assignment-content";
 import { claimFile, claimedFileSchema, shownFileSchema, toShownFiles } from "../work/hand-in-task";
+import { saveWork } from "../work/save-work";
 import { toJson } from "../work/to-json";
 import { type WorkDecision, readWorkDecision } from "../work/work-decision";
 import { WORK_FILE_ENDINGS } from "../work/work-file-names";
@@ -159,21 +159,16 @@ export const saveStage = defineSchoolChange({
 
     const saved = isSame
       ? work
-      : foundRow(
-          await db
-            .update(tables.works)
-            .set({
-              decision: decision && toJson(decision),
-              finishedAt: decision && now,
-              // Their family saw another one.
-              sentAt: null,
-              state: decision ? "finished" : "started",
-            })
-            .where(eq(tables.works.id, work.id))
-            .returning(),
-        );
-
-    await oweTallies(db, { assignmentIds: isSame ? [] : [work.assignmentId] });
+      : await saveWork(db, {
+          id: work.id,
+          set: {
+            decision: decision && toJson(decision),
+            finishedAt: decision && now,
+            // Their family saw another one.
+            sentAt: null,
+            state: decision ? "finished" : "started",
+          },
+        });
 
     return {
       after: { enrollmentId, stage: readStage(page, saved) },

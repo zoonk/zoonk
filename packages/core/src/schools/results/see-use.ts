@@ -84,6 +84,14 @@ export async function readSchoolUse({
   );
 }
 
+/** A language is called by its course, which is everyone's. */
+async function nameItsSubject(
+  seen: z.output<typeof useSquareSchema> | null,
+): Promise<z.output<typeof useSquareSchema> | null> {
+  const [subject] = seen ? await nameCourses([seen.subject]) : [];
+  return seen && { ...seen, subject: subject ?? seen.subject };
+}
+
 /** How much a school's students do, by grade and subject, a month at a time. */
 export const seeUse = defineSchoolRead({
   area: "results",
@@ -108,10 +116,7 @@ export const seeUse = defineSchoolRead({
 /** One of its squares, class by class. */
 export const seeUseSquare = defineSchoolRead({
   area: "results",
-  complete: async (seen) => {
-    const [subject] = seen ? await nameCourses([seen.subject]) : [];
-    return seen && { ...seen, subject: subject ?? seen.subject };
-  },
+  complete: nameItsSubject,
   input: inSchool.extend({ ...squareShape, month: z.iso.date() }),
   name: "seeUseSquare",
   output: useSquareSchema.nullable(),
@@ -224,10 +229,7 @@ export const seeTownUse = defineSchoolList({
 /** One grade in one subject across a town, school by school. */
 export const seeTownUseSquare = defineSchoolList({
   area: "results",
-  complete: async (seen) => {
-    const [subject] = seen ? await nameCourses([seen.subject]) : [];
-    return seen && { ...seen, subject: subject ?? seen.subject };
-  },
+  complete: nameItsSubject,
   from: ({ schoolId }) => ({ town: schoolId }),
   input: z.strictObject({
     ...squareShape,

@@ -8,7 +8,6 @@ import { isAiToolChosen } from "../ai/ai-tools";
 import { oweWatch } from "../ai/watch-words";
 import { deleteSchoolFiles } from "../data/school-files";
 import { startFirstRead } from "../due/start-due-work";
-import { oweTallies } from "../results/owe-tallies";
 import { oweFirstRead } from "../writing/read-writing";
 import { addPaste } from "../writing/text-place";
 import {
@@ -26,6 +25,7 @@ import {
 import { holdWork } from "./hold-work";
 import { keepBoth, knowsText } from "./keep-both";
 import { sealWords } from "./own-words";
+import { saveWork } from "./save-work";
 import { seeHandIn } from "./see-hand-in";
 import { type SelfInClass, findSelfInClass } from "./student-in-class";
 import { WORK_FILE_ENDINGS } from "./work-file-names";
@@ -238,22 +238,17 @@ export const handIn = defineSchoolChange({
       return refuse("empty");
     }
 
-    foundRow(
-      await db
-        .update(tables.works)
-        .set({
-          ...addPaste({ hasPasted, now, work }),
-          finishedAt: now,
-          // What was suggested about other words says nothing of these.
-          firstRead: null,
-          state: "handedIn",
-          words: written ? sealWords([written]) : null,
-        })
-        .where(eq(tables.works.id, work.id))
-        .returning({ id: tables.works.id }),
-    );
-
-    await oweTallies(db, { assignmentIds: [assignmentId] });
+    await saveWork(db, {
+      id: work.id,
+      set: {
+        ...addPaste({ hasPasted, now, work }),
+        finishedAt: now,
+        // What was suggested about other words says nothing of these.
+        firstRead: null,
+        state: "handedIn",
+        words: written ? sealWords([written]) : null,
+      },
+    });
 
     const isWatched =
       Boolean(written && task.rubric?.length) && isAiToolChosen(school.settings, "writing");
@@ -301,15 +296,10 @@ export const takeBackHandIn = defineSchoolChange({
     }
 
     // What was suggested about these words says nothing of the next ones.
-    foundRow(
-      await db
-        .update(tables.works)
-        .set({ finishedAt: null, firstRead: null, state: "started" })
-        .where(eq(tables.works.id, workId))
-        .returning({ id: tables.works.id }),
-    );
-
-    await oweTallies(db, { assignmentIds: [held.assignment.id] });
+    await saveWork(db, {
+      id: workId,
+      set: { finishedAt: null, firstRead: null, state: "started" },
+    });
 
     return { after: {}, before: null, output: { workId } };
   },

@@ -5,12 +5,12 @@ import { getKindPicture } from "@/components/look/kind-stickers";
 import { ThingHead } from "@/components/look/thing-head";
 import { LevelWalls } from "@/components/results/level-walls";
 import { getClassReportPath } from "@/lib/class-paths";
+import { readClassReport } from "@/lib/read-class-report";
 import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getReportSkill } from "@zoonk/core/schools/results/get-results";
 import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
-import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -34,12 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
 async function Skill({ params, searchParams }: Props) {
   const [t, { classId }, query] = await Promise.all([getExtracted(), params, searchParams]);
 
-  const asked = {
-    classId: isUuid(classId) ? classId : notFound(),
-    subjectId: readId(query.subject) ?? null,
-    termKey: typeof query.term === "string" ? query.term : null,
-  };
-
+  const asked = readClassReport(classId, query);
   const answer = await getReportSkill({ ...asked, skillId: readId(query.skill) ?? notFound() });
 
   if (answer.status === "signedOut") {

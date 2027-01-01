@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type Work, type WorkAnswer, eq, foundRow, tables } from "@zoonk/db";
+import { type Work, type WorkAnswer, asc, eq, foundRow, tables } from "@zoonk/db";
 import { getLatePictureStepIds } from "../../lesson-player/_utils/screen-pictures";
 import { showLessonSteps } from "../../lesson-player/_utils/shown-step-options";
 import { type LibraryLessonRun } from "../../lesson-player/contract";
@@ -95,7 +95,7 @@ export async function readGivenLesson({
 
   const answers = latest
     ? await db.query.workAnswers.findMany({
-        orderBy: { answeredAt: "asc", id: "asc" },
+        orderBy: (row) => [asc(row.answeredAt), asc(row.id)],
         where: { workId: latest.id },
       })
     : [];

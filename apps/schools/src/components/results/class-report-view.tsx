@@ -15,9 +15,9 @@ import { SkillCodes } from "../library/skill-codes";
 import { FirstRows } from "../look/first-ones";
 import { getKindPicture } from "../look/kind-stickers";
 import { PickSelect } from "../look/pick-select";
-import { TermSelect } from "../marks/term-select";
 import { LevelBar, LevelKey } from "./level-bar";
 import { NoResults } from "./no-results";
+import { TermPicker } from "./term-picker";
 
 const MOST_SKILLS = 12;
 
@@ -138,14 +138,14 @@ export function ClassReportView({
   const language = useAppLocale();
   const { languages, pieces, skills, students, subjectId, subjects, termKey, terms, took } = report;
 
-  const { isOpening, pick, picked } = usePickedPath(
-    { subjectId: subjectId ?? ALL, termKey },
-    (next) =>
-      getClassReportPath(classId, {
-        subjectId: next.subjectId === ALL ? null : next.subjectId,
-        termKey: next.termKey,
-      }),
+  const picking = usePickedPath({ subjectId: subjectId ?? ALL, termKey }, (next) =>
+    getClassReportPath(classId, {
+      subjectId: next.subjectId === ALL ? null : next.subjectId,
+      termKey: next.termKey,
+    }),
   );
+
+  const { isOpening, pick, picked } = picking;
 
   const say = (name: ClassReport["terms"][number]["name"]) =>
     readName({ language, languages, name });
@@ -154,15 +154,7 @@ export function ClassReportView({
     <>
       {(terms.length > 1 || subjects.length > 1) && (
         <div className="flex flex-wrap items-center gap-2">
-          {terms.length > 1 && (
-            <TermSelect
-              isOpening={isOpening}
-              label={termLabel}
-              onPick={pick}
-              termKey={picked.termKey}
-              terms={terms.map(({ key, name }) => ({ key, name: say(name) }))}
-            />
-          )}
+          <TermPicker label={termLabel} languages={languages} picking={picking} terms={terms} />
           {subjects.length > 1 && (
             <PickSelect
               isOpening={isOpening}

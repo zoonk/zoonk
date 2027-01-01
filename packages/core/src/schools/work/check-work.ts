@@ -1,5 +1,5 @@
 import "server-only";
-import { type WorkAnswer, eq, foundRow, matching, tables } from "@zoonk/db";
+import { type WorkAnswer, foundRow, matching, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
@@ -8,7 +8,6 @@ import { listClassmates } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
 import { whySchema } from "../marks/change-closed";
 import { holdClosedTest } from "../marks/settle-test";
-import { oweTallies } from "../results/owe-tallies";
 import { endTry } from "../tests/end-try";
 import { mayReadResults } from "../tests/may-read-results";
 import { isTryOver } from "../tests/test-clock";
@@ -21,6 +20,7 @@ import { readHandInTask, readWorkText, shownFileSchema, toShownFiles } from "./h
 import { holdWork } from "./hold-work";
 import { openWords } from "./own-words";
 import { decideAnswer } from "./record-answers";
+import { saveWork } from "./save-work";
 import { readSavedAnswer } from "./saved-answer";
 import { getPoints, isForTeacher, listExpected } from "./teacher-answer";
 import { type WorkDecision, findLatestTry, readWorkDecision } from "./work-decision";
@@ -323,22 +323,17 @@ export const checkWork = defineSchoolChange({
 
     const isReadWhole = task !== null;
 
-    foundRow(
-      await db
-        .update(tables.works)
-        .set({
-          ...toReply({ now, words }),
-          ...(said.length > 0 && { reply: words || null, sentAt: now }),
-          ...(result === "unchecked" && { reply: null, sentAt: null }),
-          decision: decision ?? null,
-          ...(isReadWhole && { state: decision ? "finished" : "handedIn" }),
-        })
-        .where(eq(tables.works.id, workId))
-        .returning({ id: tables.works.id }),
-    );
-
     // Asked for again, it isn't done, and where they stand on each point of a text may have moved.
-    await oweTallies(db, { assignmentIds: [assignment.id] });
+    await saveWork(db, {
+      id: workId,
+      set: {
+        ...toReply({ now, words }),
+        ...(said.length > 0 && { reply: words || null, sentAt: now }),
+        ...(result === "unchecked" && { reply: null, sentAt: null }),
+        decision: decision ?? null,
+        ...(isReadWhole && { state: decision ? "finished" : "handedIn" }),
+      },
+    });
 
     return {
       after: toFields(decision, words || null),

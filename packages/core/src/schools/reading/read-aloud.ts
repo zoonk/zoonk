@@ -9,11 +9,11 @@ import { type SchoolsDb } from "../access/in-schools";
 import { mayUseAi } from "../ai/may-use-ai";
 import { toInstant } from "../day/school-time";
 import { localizedSchema } from "../places/place-schema";
-import { oweTallies } from "../results/owe-tallies";
 import { type AssignmentContent, readAssignmentContent } from "../work/assignment-content";
 import { toSchoolDay } from "../work/given-rows";
 import { holdWork } from "../work/hold-work";
 import { openTry } from "../work/open-try";
+import { saveWork } from "../work/save-work";
 import { findSelfInClass } from "../work/student-in-class";
 import { toJson } from "../work/to-json";
 import { findLatestTry, isWorkDone } from "../work/work-decision";
@@ -253,15 +253,10 @@ export const finishReading = defineSchoolChange({
     }
 
     if (!saved) {
-      foundRow(
-        await db
-          .update(tables.works)
-          .set({ finishedAt: now, firstRead: toJson(reading), place: null, state: "finished" })
-          .where(eq(tables.works.id, workId))
-          .returning({ id: tables.works.id }),
-      );
-
-      await oweTallies(db, { assignmentIds: [held.assignment.id] });
+      await saveWork(db, {
+        id: workId,
+        set: { finishedAt: now, firstRead: toJson(reading), place: null, state: "finished" },
+      });
     }
 
     const { missed } = reading;

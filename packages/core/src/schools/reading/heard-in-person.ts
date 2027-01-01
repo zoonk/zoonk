@@ -1,10 +1,9 @@
-import { eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
-import { oweTallies } from "../results/owe-tallies";
 import { holdWork } from "../work/hold-work";
 import { openTry } from "../work/open-try";
+import { saveWork } from "../work/save-work";
 import { findGivenStudent } from "../work/student-in-class";
 import { toJson } from "../work/to-json";
 import { NO_READING } from "./reading-place";
@@ -31,15 +30,10 @@ export const heardInPerson = defineSchoolChange({
     const id = await openTry({ assignmentId, db, now, student: given.student });
     await holdWork(db, id);
 
-    foundRow(
-      await db
-        .update(tables.works)
-        .set({ finishedAt: now, firstRead: toJson(NO_READING), state: "finished" })
-        .where(eq(tables.works.id, id))
-        .returning({ id: tables.works.id }),
-    );
-
-    await oweTallies(db, { assignmentIds: [assignmentId] });
+    await saveWork(db, {
+      id,
+      set: { finishedAt: now, firstRead: toJson(NO_READING), state: "finished" },
+    });
 
     return { after: { enrollmentId, state: "finished" }, before: null, output: { workId: id } };
   },

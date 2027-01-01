@@ -6,11 +6,11 @@ import { type Results } from "@zoonk/core/schools/results/see-results";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
 import { PickSelect } from "../look/pick-select";
-import { TermSelect } from "../marks/term-select";
 import { NoResults } from "./no-results";
 import { ResultsBar } from "./results-bar";
 import { ResultsGrid } from "./results-grid";
 import { getResultsPath, getSquarePath, getUsePath } from "./results-path";
+import { TermPicker } from "./term-picker";
 import { useComparedText, useShareWords } from "./use-change-text";
 
 /** What the numbers under it are, and what the gray ones beside them were. */
@@ -66,9 +66,8 @@ export function ResultsView({
 
   const { cells, grades, languages, measure, measures, subjects, termKey, terms } = results;
 
-  const { isOpening, pick, picked } = usePickedPath({ measure, termKey }, (next) =>
-    getResultsPath(next),
-  );
+  const picking = usePickedPath({ measure, termKey }, (next) => getResultsPath(next));
+  const { isOpening, pick, picked } = picking;
 
   const say = (name: Results["terms"][number]["name"]) =>
     readName({ language: locale, languages, name });
@@ -105,15 +104,7 @@ export function ResultsView({
             value={picked.measure}
           />
         )}
-        {terms.length > 1 && (
-          <TermSelect
-            isOpening={isOpening}
-            label={termLabel}
-            onPick={pick}
-            termKey={picked.termKey}
-            terms={terms.map(({ key, name }) => ({ key, name: say(name) }))}
-          />
-        )}
+        <TermPicker label={termLabel} languages={languages} picking={picking} terms={terms} />
       </ResultsBar>
       {shown.some(({ said }) => said.now) && <ResultsKey before={before} measure={measure} />}
       {cells.length > 0 ? (

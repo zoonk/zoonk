@@ -1,9 +1,7 @@
 import "server-only";
-import { eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
-import { oweTallies } from "../results/owe-tallies";
 import { EARLY_CHECK } from "../writing/early-writing";
 import {
   claimFile,
@@ -15,6 +13,7 @@ import {
   toShownFiles,
 } from "./hand-in-task";
 import { holdWork } from "./hold-work";
+import { saveWork } from "./save-work";
 import { findGivenStudent } from "./student-in-class";
 import { WORK_FILE_ENDINGS } from "./work-file-names";
 
@@ -59,19 +58,14 @@ export const handInFor = defineSchoolChange({
     const accepts = [...task.accepts, "photo" as const];
     const claimed = ending && claimFile({ accepts, ending, schoolId: school.id, work });
 
-    const { fileUrls } = foundRow(
-      await db
-        .update(tables.works)
-        .set({
-          fileUrls: [...work.fileUrls, ...(claimed ? [claimed.pathname] : [])],
-          finishedAt: now,
-          state: "handedIn",
-        })
-        .where(eq(tables.works.id, work.id))
-        .returning(),
-    );
-
-    await oweTallies(db, { assignmentIds: [assignmentId] });
+    const { fileUrls } = await saveWork(db, {
+      id: work.id,
+      set: {
+        fileUrls: [...work.fileUrls, ...(claimed ? [claimed.pathname] : [])],
+        finishedAt: now,
+        state: "handedIn",
+      },
+    });
 
     return {
       after: { enrollmentId, files: fileUrls.length, state: "handedIn" },

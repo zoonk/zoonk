@@ -1,5 +1,5 @@
 import "server-only";
-import { type WorkAnswer, eq, foundRow, tables } from "@zoonk/db";
+import { type WorkAnswer, foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { studyAnswerInputSchema } from "../../sessions/contract";
@@ -7,7 +7,6 @@ import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-s
 import { type SchoolsDb } from "../access/in-schools";
 import { shaped } from "../access/shaped";
 import { signedQuestionsSchema } from "../places/signing-schema";
-import { oweTallies } from "../results/owe-tallies";
 import { readSignedQuestions } from "../signing/read-signing";
 import { answerQuestions } from "./answer-questions";
 import { FIRST_VERSION, type GivenQuestion, readAssignmentContent } from "./assignment-content";
@@ -15,6 +14,7 @@ import { explainAnswer } from "./explain-answer";
 import { finishedLessonFields } from "./finish-lesson";
 import { holdWork } from "./hold-work";
 import { findOpenTry, openTry } from "./open-try";
+import { saveWork } from "./save-work";
 import { showQuestion } from "./show-question";
 import { findSelfInClass } from "./student-in-class";
 
@@ -263,15 +263,7 @@ export const finishPractice = defineSchoolChange({
     }
 
     if (held.work.state === "started") {
-      foundRow(
-        await db
-          .update(tables.works)
-          .set({ finishedAt: now, state: "finished" })
-          .where(eq(tables.works.id, workId))
-          .returning({ id: tables.works.id }),
-      );
-
-      await oweTallies(db, { assignmentIds: [held.assignment.id] });
+      await saveWork(db, { id: workId, set: { finishedAt: now, state: "finished" } });
     }
 
     const finished = { right: count("right"), waiting: count("waiting"), wrong: count("wrong") };

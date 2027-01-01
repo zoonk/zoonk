@@ -2,12 +2,12 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
 import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
-import { listSkillPictures } from "../../library/skills/list-skill-pictures";
-import { defineSchoolRead } from "../access/define-school-capability";
+import { type SchoolActor, defineSchoolRead } from "../access/define-school-capability";
 import { nameCourses } from "../classes/name-courses";
 import { shownNameSchema } from "../day/see-class";
 import { readTheirAreas } from "../day/their-subjects";
 import { followedSchema, listSkillCodes, skillCodeSchema } from "../library/skill-codes";
+import { pictureSkills } from "../library/skill-pictures";
 import { localizedSchema } from "../places/place-schema";
 import { SKILL_LEVELS } from "../skills/skill-level";
 import { assignmentKindSchema } from "../work/assignment-kind";
@@ -20,6 +20,35 @@ const askedSchema = z.strictObject({
   subjectId: uuidSchema().nullable().describe("One of the class's. Every one of theirs when null"),
   termKey: z.string().nullable().describe("The last one with any work when nobody says"),
 });
+
+type TermGiven = Parameters<typeof readClassTerm>[0];
+
+/** A class's term as this person sees it: the subjects that are theirs, and what students know in the ones they may. */
+async function readTheirTerm(
+  {
+    actor: { personId },
+    db,
+    now,
+    school,
+    teaches,
+  }: Pick<TermGiven, "db" | "now" | "school" | "teaches"> & {
+    actor: Pick<SchoolActor, "personId">;
+  },
+  { area, ...asked }: z.output<typeof askedSchema> & { area: "learning" | "work" },
+): Promise<ClassTerm | null> {
+  const { classId } = asked;
+  const inArea = await readTheirAreas({ classId, db, now, personId, school });
+
+  return readClassTerm({
+    ...asked,
+    db,
+    isTheirs: inArea({ area }),
+    now,
+    school,
+    seesSkillsOf: inArea({ area: "learning" }),
+    teaches,
+  });
+}
 
 const levelCounts = { gettingThere: z.int(), knows: z.int(), needsHand: z.int() };
 
@@ -172,21 +201,8 @@ export const seeClassReport = defineSchoolRead({
   input: askedSchema,
   name: "seeClassReport",
   output: reportSchema.nullable(),
-  run: async ({ actor, db, now, school, teaches }, { classId, subjectId, termKey }) => {
-    const { personId } = actor;
-    const inArea = await readTheirAreas({ classId, db, now, personId, school });
-
-    const term = await readClassTerm({
-      classId,
-      db,
-      isTheirs: inArea({ area: "work" }),
-      now,
-      school,
-      seesSkillsOf: inArea({ area: "learning" }),
-      subjectId,
-      teaches,
-      termKey,
-    });
+  run: async (given, { subjectId, ...asked }) => {
+    const term = await readTheirTerm(given, { ...asked, area: "work", subjectId });
 
     return (
       term && {
@@ -218,7 +234,7 @@ export const seeReportSkill = defineSchoolRead({
 
     const [[named], pictures] = await Promise.all([
       nameSkills([seen.skill]),
-      listSkillPictures([seen.skill.skillId]),
+      pictureSkills([seen.skill.skillId]),
     ]);
 
     return named
@@ -248,22 +264,8 @@ export const seeReportSkill = defineSchoolRead({
       ),
     })
     .nullable(),
-  run: async ({ actor, db, now, school, teaches }, { classId, skillId, subjectId, termKey }) => {
-    const { personId } = actor;
-    const inArea = await readTheirAreas({ classId, db, now, personId, school });
-
-    const term = await readClassTerm({
-      classId,
-      db,
-      isTheirs: inArea({ area: "learning" }),
-      now,
-      school,
-      seesSkillsOf: inArea({ area: "learning" }),
-      subjectId,
-      teaches,
-      termKey,
-    });
-
+  run: async (given, { skillId, ...asked }) => {
+    const term = await readTheirTerm(given, { ...asked, area: "learning" });
     const skill = term && countLevels(term).find((one) => one.skillId === skillId);
 
     if (!term || !skill) {

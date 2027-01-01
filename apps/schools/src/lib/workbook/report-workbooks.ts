@@ -10,18 +10,24 @@ import { type Tab, type Workbook } from "./write-workbook";
 
 type Rows<Row> = AsyncIterable<readonly Row[]> | readonly Row[];
 
+type OfStudent = Pick<StudentRow, "className" | "student" | "subject">;
+
 /** Each student by name, in a class's file and in a school's. */
 function listStudentTabs(
   { activities, studentSkills }: { activities: Rows<ActivityRow>; studentSkills: Rows<StudentRow> },
   { about, learning, levels, place, tabs, use, values }: ReportWords,
 ): Tab[] {
+  const who = [
+    { ...place.className, value: ({ className }: OfStudent) => className },
+    { ...place.student, value: ({ student }: OfStudent) => student },
+    { ...place.subject, value: ({ subject }: OfStudent) => subject },
+  ];
+
   return [
     makeTab({
       about: about.students,
       columns: [
-        { ...place.className, value: ({ className }) => className },
-        { ...place.student, value: ({ student }) => student },
-        { ...place.subject, value: ({ subject }) => subject },
+        ...who,
         { ...place.skill, value: ({ skill }) => skill },
         { ...place.codes, value: ({ codes }) => codes },
         { ...learning.level, value: ({ level }) => level && levels[level] },
@@ -35,9 +41,7 @@ function listStudentTabs(
     makeTab({
       about: about.activities,
       columns: [
-        { ...place.className, value: ({ className }) => className },
-        { ...place.student, value: ({ student }) => student },
-        { ...place.subject, value: ({ subject }) => subject },
+        ...who,
         { ...place.activity, value: ({ kind, title }) => title || values.kinds[kind] },
         { ...place.kind, value: ({ kind }) => values.kinds[kind] },
         { ...place.day, value: ({ day }) => day },
@@ -48,6 +52,28 @@ function listStudentTabs(
       name: tabs.activities,
       rows: activities,
     }),
+  ];
+}
+
+type OfSkill = Pick<ClassFile["skills"][number], "codes" | "skill" | "subject">;
+
+/** What a skill is, wherever one has a row of its own. */
+function listSkillColumns({ place }: ReportWords) {
+  return [
+    { ...place.subject, value: ({ subject }: OfSkill) => subject },
+    { ...place.skill, value: ({ skill }: OfSkill) => skill },
+    { ...place.codes, value: ({ codes }: OfSkill) => codes },
+  ];
+}
+
+type AtLevels = Record<"gettingThere" | "knows" | "needsHand", number | null>;
+
+/** How many students stand where on it. */
+function listLevelColumns({ learning }: ReportWords) {
+  return [
+    { ...learning.knows, value: ({ knows }: AtLevels) => knows },
+    { ...learning.gettingThere, value: ({ gettingThere }: AtLevels) => gettingThere },
+    { ...learning.needsHand, value: ({ needsHand }: AtLevels) => needsHand },
   ];
 }
 
@@ -80,7 +106,7 @@ function makeUseTab(
 const join = (...names: string[]) => names.filter(Boolean).join(", ");
 
 export function makeClassWorkbook(file: ClassFile, words: ReportWords): Workbook {
-  const { about, facts, learning, place, tabs, use, values } = words;
+  const { about, facts, place, tabs, use, values } = words;
 
   return {
     facts: [
@@ -107,14 +133,7 @@ export function makeClassWorkbook(file: ClassFile, words: ReportWords): Workbook
       }),
       makeTab({
         about: about.classLearning,
-        columns: [
-          { ...place.subject, value: ({ subject }) => subject },
-          { ...place.skill, value: ({ skill }) => skill },
-          { ...place.codes, value: ({ codes }) => codes },
-          { ...learning.knows, value: ({ knows }) => knows },
-          { ...learning.gettingThere, value: ({ gettingThere }) => gettingThere },
-          { ...learning.needsHand, value: ({ needsHand }) => needsHand },
-        ],
+        columns: [...listSkillColumns(words), ...listLevelColumns(words)],
         name: tabs.learning,
         rows: file.skills,
       }),
@@ -143,13 +162,9 @@ export function makeSchoolWorkbook(file: SchoolFile, words: ReportWords): Workbo
         about: about.schoolLearning,
         columns: [
           { ...place.grade, value: ({ grade }) => grade },
-          { ...place.subject, value: ({ subject }) => subject },
-          { ...place.skill, value: ({ skill }) => skill },
-          { ...place.codes, value: ({ codes }) => codes },
+          ...listSkillColumns(words),
           { ...learning.students, value: ({ students }) => students },
-          { ...learning.knows, value: ({ knows }) => knows },
-          { ...learning.gettingThere, value: ({ gettingThere }) => gettingThere },
-          { ...learning.needsHand, value: ({ needsHand }) => needsHand },
+          ...listLevelColumns(words),
         ],
         name: tabs.learning,
         rows: skills,

@@ -1,15 +1,14 @@
 import "server-only";
-import { foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { inClassNow, listClassmates } from "../attendance/expected-students";
 import { nameCourses } from "../classes/name-courses";
+import { readClassInYear } from "../day/read-class";
 import { readTheirSubjects } from "../day/their-subjects";
 import { NOT_ON_A_PATH } from "../paths/path-shape";
 import { isRunning, readPaths } from "../paths/read-paths";
 import { orderSubjects } from "../places/subject-order";
-import { yearRulesSchema } from "../places/year-schema";
 import { hasLessons } from "../plans/school-plan";
 import { countHands } from "../room/tally-room";
 import { listRoundTakers } from "../rounds/round-takers";
@@ -38,14 +37,7 @@ export const seeClassWork = defineSchoolRead({
   name: "seeClassWork",
   output: classWorkSchema,
   run: async ({ actor, db, may, now, school }, { classId }) => {
-    const { name, subjects, year } = await db.query.schoolClasses
-      .findFirst({
-        where: { id: classId },
-        with: { subjects: { orderBy: { id: "asc" } }, year: true },
-      })
-      .then(foundRow);
-
-    const rules = yearRulesSchema.parse(year.rules);
+    const { name, rules, subjects, year } = await readClassInYear({ classId, db });
 
     const isTheirs = await readTheirSubjects({
       area: "work",

@@ -1,12 +1,12 @@
 import "server-only";
-import { type Filter, asc, foundRow, sql } from "@zoonk/db";
+import { type Filter, asc, sql } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
+import { readClassInYear } from "../day/read-class";
 import { NOT_ON_A_PATH } from "../paths/path-shape";
 import { type Localized } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
-import { yearRulesSchema } from "../places/year-schema";
 import { HOMEWORK_KINDS, isHomework, toSkillItemId } from "./mark-columns";
 import { type AskedWork, readWorkSays } from "./read-work-says";
 
@@ -156,16 +156,11 @@ async function readColumnsAndWork({
 /** Everything a class's marks are worked out from, read once. */
 export async function readBookRows({ classId, classSubjectIds, db, now, school }: BookAsked) {
   const [found, { others, places, placesOf }] = await Promise.all([
-    db.query.schoolClasses.findFirst({
-      where: { id: classId },
-      with: { subjects: { orderBy: { id: "asc" } }, year: true },
-    }),
+    readClassInYear({ classId, db }),
     readYearPlaces({ classId, db }),
   ]);
 
-  const { subjects: every, year, ...row } = foundRow(found);
-
-  const rules = yearRulesSchema.parse(year.rules);
+  const { rules, subjects: every, year, ...row } = found;
   const names = new Map(rules.subjects.map(({ key, name }) => [key, name]));
 
   const subjects: BookSubject[] = orderSubjects(every, rules)
