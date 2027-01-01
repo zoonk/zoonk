@@ -54,6 +54,7 @@ import kotlin.math.roundToInt
 internal fun SchoolShell(
     navigator: SchoolNavigator,
     places: List<Place>,
+    hidePlaces: Boolean,
     entryProvider: (NavKey) -> NavEntry<NavKey>,
 ) {
     // A role that ended took its place with it.
@@ -69,7 +70,7 @@ internal fun SchoolShell(
         )
     val anchors = remember { SnackbarAnchors() }
     val type =
-        if (navigator.isTaskOpen || places.size < 2) {
+        if (hidePlaces || navigator.isTaskOpen || places.size < 2) {
             NavigationSuiteType.None
         } else {
             NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(windowAdaptiveInfo())

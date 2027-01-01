@@ -9,7 +9,6 @@ android {
 dependencies {
     implementation(project(":schools:core"))
     implementation(project(":schools:resources"))
-    implementation(libs.coil.compose)
 
     testImplementation(testFixtures(project(":schools:core")))
 }

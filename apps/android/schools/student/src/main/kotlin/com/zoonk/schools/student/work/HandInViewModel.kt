@@ -124,10 +124,18 @@ internal class HandInViewModel(
 
     private val written get() = text.text.toString()
     private val isSaved get() = known.all { it == written }
-    val isOpen get() = task?.let { it.state == State.OPEN && it.isYearOpen } == true
+    private var tryingAgain by mutableStateOf(false)
+    private val mayChange get() = task?.let { it.state == State.OPEN && it.isYearOpen } == true
+    val readingReply get() = mayChange && !tryingAgain && task?.reply?.again == true
+    val isOpen get() = mayChange && !readingReply
+
+    fun tryAgain() {
+        tryingAgain = true
+    }
+
     val isEmpty get() = text.text.isBlank() && task?.files.isNullOrEmpty()
     private var isRecording by mutableStateOf(false)
-    val mayHandIn get() = !isEmpty && uploading == 0 && unsent.isEmpty() && reading == 0 && !isRecording
+    val mayHandIn get() = isOpen && !isEmpty && uploading == 0 && unsent.isEmpty() && reading == 0 && !isRecording
 
     init {
         viewModelScope.launch { this@HandInViewModel.recorder?.state?.collect { isRecording = it is VoiceRecorder.Status.Recording } }
@@ -147,6 +155,7 @@ internal class HandInViewModel(
         val before = task
         val left = if (before == null) draft?.value?.first() else null
         if (task !== before || isSending || uploading > 0) return
+        if (read.reply != before?.reply) tryingAgain = false
         task = read
         if (before != null && !isSaved) return
         known = left?.over ?: listOf(read.text)
@@ -334,6 +343,7 @@ internal class HandInViewModel(
         change {
             val back = store.takeBack(workId)
             if (back is MutationResult.Done) {
+                tryingAgain = true
                 task = task?.copy(state = State.OPEN)
                 // Written here before another device handed it in.
                 save()

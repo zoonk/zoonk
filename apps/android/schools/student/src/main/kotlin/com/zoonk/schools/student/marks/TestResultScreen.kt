@@ -54,7 +54,7 @@ internal fun TestResultScreen(
     app: SchoolsContainer,
     navigator: SchoolNavigator,
 ) {
-    ReadPage(page.title, app.students.testResult(page.assignmentId), onBack = { navigator.back() }) { test ->
+    ReadPage(page.title, app.students.testResult(page.assignmentId), navigator = navigator) { test ->
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Readout(pointsOf(test.points, test.outOf))
             test.reply?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }

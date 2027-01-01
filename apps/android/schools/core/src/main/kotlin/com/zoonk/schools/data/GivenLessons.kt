@@ -14,6 +14,7 @@ import com.zoonk.android.feature.player.model.PlayableLesson
 import com.zoonk.android.feature.player.model.toLessonSteps
 import com.zoonk.android.feature.player.model.withIdeas
 import com.zoonk.api.models.LessonClockInput
+import com.zoonk.api.models.LessonIcon
 import com.zoonk.api.models.LessonPlaceInput
 import com.zoonk.api.models.LessonStepCheckInput
 import com.zoonk.api.models.LessonStepCheckResult
@@ -56,6 +57,8 @@ data class GivenLesson(
 /** What comes after a lesson: the subject's next one or, after the last, the certificate. */
 data class LessonAfter(
     val finished: FinishLessonOutputFinished,
+    /** How far the class is this week, from 0 to 1, with this lesson in it. */
+    val goal: Float? = null,
     val next: NextLesson? = null,
     val certificate: TakeCertificateOutput? = null,
 )
@@ -63,6 +66,7 @@ data class LessonAfter(
 data class NextLesson(
     val id: UUID,
     val title: String,
+    val picture: LessonIcon?,
 )
 
 /** What a school's lesson asks of the API. */
@@ -204,8 +208,9 @@ class LiveGivenLessonApi(
                 skippedWritingStepIds = skippedWriting.takeIf { it.isNotEmpty() },
                 unplayableStepIds = unplayable.takeIf { it.isNotEmpty() },
             )
-        val finished = api.ask(session) { learning.finishLesson(sent, UUID.randomUUID()) }.data.finished ?: return null
-        return LessonAfter(finished).after(session, given)
+        val saved = api.ask(session) { learning.finishLesson(sent, UUID.randomUUID()) }.data
+        val finished = saved.finished ?: return null
+        return LessonAfter(finished, saved.goal?.share?.toFloat()).after(session, given)
     }
 
     /** The lesson is saved either way: what comes next can fail and only then goes unsaid. */
@@ -217,7 +222,7 @@ class LiveGivenLessonApi(
         return try {
             val next = api.ask(session) { learning.seeNextLesson(SeeNextLessonInput(given.classSubjectId, course)) }.data.lesson
             if (next != null) {
-                copy(next = NextLesson(next.id, next.title))
+                copy(next = NextLesson(next.id, next.title, next.picture))
             } else {
                 val sent = TakeCertificateInput(given.classSubjectId, course)
                 copy(certificate = api.ask(session) { learning.takeCertificate(sent, UUID.randomUUID()) }.data)

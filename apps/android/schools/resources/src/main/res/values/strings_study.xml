@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="school_grades_term">Term</string>
+    <string name="school_talk_somebody">Talk to somebody</string>
     <!-- Where a student asks for a person at school to talk to, with no reason asked. -->
     <string name="school_talk_title">Need to talk?</string>
+    <string name="school_talk_who">Who do you want to talk to?</string>
+    <string name="school_talk_near">Tell a grown-up near you</string>
+    <string name="school_talk_call">Call now</string>
+    <string name="school_talk_school">Ask somebody at school</string>
     <!-- The same words for a lesson that doesn't exist and one that isn't this student's. -->
     <string name="school_study_lesson_gone">This lesson isn’t here</string>
     <string name="school_study_lesson_not_opened">We couldn’t open this lesson</string>
@@ -32,9 +38,7 @@
     <string name="school_study_start">Start</string>
     <!-- Goes on with work already begun. -->
     <string name="school_study_continue">Continue</string>
-    <string name="school_study_not_there_yet">Your class isn’t there yet</string>
-    <!-- A lesson or a test the student has finished. -->
-    <string name="school_study_finished">Finished</string>
+    <string name="school_study_not_there_yet">Comes later</string>
     <!-- [navigation-action] The lesson a student does next. -->
     <string name="school_study_next">Next</string>
     <string name="school_nothing_yet">Nothing here yet</string>
@@ -48,9 +52,9 @@
     <!-- %1$s is a percentage, such as 45%. -->
     <string name="school_goal_share">%1$s done</string>
     <!-- [button] A student asks an adult at school to come and talk. %1$s is the adult. -->
-    <string name="school_talk_ask">Ask %1$s to find me</string>
+    <string name="school_talk_ask">Ask %1$s to come</string>
     <!-- To a student who asked for a person. %1$s is an adult at school. -->
-    <string name="school_talk_coming">%1$s is coming to find you</string>
+    <string name="school_talk_coming">%1$s is coming</string>
     <!-- To a student who asked for a person. %1$s are the adults at school who know now, one or more. -->
     <plurals name="school_talk_known">
         <item quantity="one">%1$s knows</item>
@@ -102,9 +106,9 @@
     <string name="school_work_check_page">Read it through and fix what the photo got wrong</string>
     <!-- [button] A student wrote on paper and takes a photo of the page. -->
     <string name="school_work_photo_of_page">Photo of my page</string>
-    <string name="school_work_add_photo">Add a photo</string>
-    <string name="school_work_add_file">Add a file</string>
-    <string name="school_work_record">Record your voice</string>
+    <string name="school_work_add_photo">Photo</string>
+    <string name="school_work_add_file">File</string>
+    <string name="school_work_record">Voice</string>
     <string name="school_work_stop">Stop recording</string>
     <string name="school_microphone_off">The microphone is off for this app</string>
     <!-- Something a student handed in or a family sent, by its number. -->
@@ -130,8 +134,6 @@
     <string name="school_marks_tests">Tests</string>
     <!-- What a test came to: %1$s points of %2$s, such as 8 of 10. -->
     <string name="school_marks_points">%1$s of %2$s</string>
-    <!-- Opens a test a student took, with why each answer is right. -->
-    <string name="school_marks_see_why">See why</string>
     <!-- On a young student's page, in place of how their year ended, when they repeat the grade or have more to do. -->
     <string name="school_marks_teacher_will_talk">Your teacher will talk to you</string>
     <!-- How many times one mark counts in the average. %1$s is a number, such as ×2. -->
@@ -179,5 +181,10 @@
     <!-- Where a country's sign language translator would be. -->
     <string name="school_signing_failed">It didn’t open. Check the connection and try again.</string>
     <!-- On a subject's page, over the work its teacher gave outside the course. -->
-    <string name="school_subject_from_teacher">From your teacher</string>
+    <string name="school_subject_your_work">Your work</string>
+    <string name="school_subject_earlier">Earlier</string>
+    <plurals name="school_subject_progress">
+        <item quantity="one">%1$d of %2$d done</item>
+        <item quantity="other">%1$d of %2$d done</item>
+    </plurals>
 </resources>

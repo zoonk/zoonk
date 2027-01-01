@@ -17,15 +17,12 @@ import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -37,7 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.schools.R
-import com.zoonk.schools.audio.DeviceVoice
+import com.zoonk.schools.audio.rememberDeviceVoice
 import com.zoonk.schools.ui.StepPage
 import com.zoonk.android.R as ZoonkR
 
@@ -81,7 +78,7 @@ internal fun PictureStep(
     onTap: (name: String) -> Unit,
 ) {
     var isLoud by rememberSaveable { mutableStateOf(false) }
-    val voice = rememberVoice()
+    val voice = rememberDeviceVoice()
     val locale = currentLocale()
 
     StepPage(title = null, onBack = onBack, width = PICTURES_WIDTH, gap = 0.dp, actions = {
@@ -179,14 +176,6 @@ private fun TappedDots(
             )
         }
     }
-}
-
-@Composable
-private fun rememberVoice(): DeviceVoice {
-    val context = LocalContext.current
-    val voice = remember { DeviceVoice(context.applicationContext) }
-    DisposableEffect(voice) { onDispose { voice.close() } }
-    return voice
 }
 
 private val PICTURES_WIDTH = 600.dp

@@ -1,0 +1,312 @@
+package com.zoonk.schools.app
+
+import android.net.Uri
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.value
+import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.OutlinedTextField
+import com.zoonk.android.ui.components.TitledSheet
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.scaffold.TabRootScaffold
+import com.zoonk.schools.R
+import com.zoonk.schools.api.models.SchoolAreaAction
+import com.zoonk.schools.api.models.WhoAmIOutputSchoolsInner
+import com.zoonk.schools.classes.AllClassesPage
+import com.zoonk.schools.navigation.ClassPage
+import com.zoonk.schools.navigation.Place
+import com.zoonk.schools.navigation.SchoolNavigator
+import com.zoonk.schools.navigation.StudentPage
+import com.zoonk.schools.ui.ClassCircle
+import com.zoonk.schools.ui.CoverButton
+import com.zoonk.schools.ui.Door
+import com.zoonk.schools.ui.Doors
+import com.zoonk.schools.ui.LocalPeopleHere
+import com.zoonk.schools.ui.PageColumn
+import com.zoonk.schools.ui.PersonFace
+import com.zoonk.schools.ui.PictureKind
+import com.zoonk.schools.ui.SchoolCover
+import com.zoonk.schools.ui.SubjectPicture
+import com.zoonk.schools.ui.ThingHead
+import com.zoonk.schools.ui.initialsOf
+import com.zoonk.schools.ui.readName
+import com.zoonk.schools.ui.rememberOpenSchoolPage
+import com.zoonk.android.R as ZoonkR
+
+@Composable
+internal fun StaffMenu(
+    school: WhoAmIOutputSchoolsInner,
+    close: () -> Unit,
+) {
+    val web = rememberOpenSchoolPage()
+    if (school.hasLibrary && school.runsSchool) {
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.school_place_library)) },
+            onClick = {
+                close()
+                web("library")
+            },
+        )
+    }
+    val areas = school.areas
+    if (areas["settings"] == SchoolAreaAction.CHANGE || areas["classes"] == SchoolAreaAction.CHANGE ||
+        ("money" in areas && !school.onlyPays) || listOf("exports", "roles", "history").any { it in areas }
+    ) {
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.school_place_settings)) },
+            onClick = {
+                close()
+                web("settings")
+            },
+        )
+    }
+}
+
+@Composable
+internal fun StaffActions(
+    app: SchoolsContainer,
+    school: WhoAmIOutputSchoolsInner,
+    navigator: SchoolNavigator,
+) {
+    val web = rememberOpenSchoolPage()
+    if (navigator.place == Place.Today && "teaching" in school.areas) {
+        IconButton({ web("week") }) {
+            Icon(painterResource(ZoonkR.drawable.ic_calendar_month), stringResource(R.string.school_today_week))
+        }
+    }
+    var finding by rememberSaveable { mutableStateOf(false) }
+    val title = stringResource(R.string.school_place_search)
+    IconButton({ finding = true }) { Icon(painterResource(ZoonkR.drawable.ic_search), title) }
+    if (finding) FindAtSchool(app, school, navigator) { finding = false }
+}
+
+@Composable
+private fun FindAtSchool(
+    app: SchoolsContainer,
+    school: WhoAmIOutputSchoolsInner,
+    navigator: SchoolNavigator,
+    close: () -> Unit,
+) {
+    val typed = rememberTextFieldState()
+    val text = typed.text.toString().trim()
+    val classes =
+        if ("classes" in school.areas) {
+            app.classes
+                .list(school.id)
+                .collectShown()
+                .value.value
+                ?.classes
+                .orEmpty()
+        } else {
+            emptyList()
+        }
+    val places = placesOf(LocalPeopleHere.current)
+    TitledSheet(stringResource(R.string.school_place_search), onDismiss = close) {
+        OutlinedTextField(typed, Modifier.fillMaxWidth(), placeholder = { Text(stringResource(R.string.school_place_find)) })
+        for (one in classes.filter { it.name.contains(text, ignoreCase = true) }) {
+            ListRow(
+                headline = { Text(one.name) },
+                leading = { ClassCircle(one.name, isNamed = true) },
+                onClick = {
+                    close()
+                    navigator.open(ClassPage(one.id, one.name))
+                },
+            )
+        }
+        if (text.isNotEmpty()) {
+            val talks =
+                if (Place.Messages in places) {
+                    app.talks.talks
+                        .collectShown()
+                        .value.value
+                        .orEmpty()
+                } else {
+                    emptyList()
+                }
+            val children =
+                talks
+                    .filter {
+                        it.schoolId == school.id && it.childIds.size == it.children.size
+                    }.flatMap { it.childIds.zip(it.children) }
+                    .distinctBy { it.first }
+            for ((id, name) in children.filter { it.second.contains(text, ignoreCase = true) && "classes" in school.areas }) {
+                ListRow(
+                    headline = { Text(name) },
+                    leading = { PersonFace(id, initialsOf(name)) },
+                    onClick = {
+                        close()
+                        navigator.open(StudentPage(id, name))
+                    },
+                )
+            }
+        }
+        for (place in places) {
+            val name = stringResource(place.label)
+            if (name.contains(text, ignoreCase = true)) {
+                ListRow(headline = { Text(name) }, onClick = {
+                    close()
+                    navigator.show(place)
+                })
+            }
+        }
+    }
+}
+
+@Composable
+private fun StaffIndex(content: @Composable ColumnScope.() -> Unit) {
+    TabRootScaffold { padding -> Box(Modifier.padding(padding)) { PageColumn(content = content) } }
+}
+
+@Composable
+internal fun SchoolIndex(
+    app: SchoolsContainer,
+    navigator: SchoolNavigator,
+) {
+    val school = LocalPeopleHere.current.school ?: return
+    val web = rememberOpenSchoolPage()
+    val classes =
+        if ("classes" in school.areas) {
+            app.classes
+                .list(school.id)
+                .collectShown()
+                .value.value
+                ?.classes
+                .orEmpty()
+        } else {
+            emptyList()
+        }
+    var finding by rememberSaveable { mutableStateOf(false) }
+    if (finding) FindAtSchool(app, school, navigator) { finding = false }
+    StaffIndex {
+        ThingHead(stringResource(R.string.school_place_school), readout = {
+            if (listOf("people", "contacts", "roles").any { school.areas[it] == SchoolAreaAction.CHANGE }) {
+                OutlinedButton({
+                    web("people/add")
+                }, leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_add) }) { Text(stringResource(R.string.school_place_add)) }
+            }
+        })
+        OutlinedButton({ finding = true }, Modifier.fillMaxWidth(), leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_search) }) {
+            Text(stringResource(R.string.school_place_find))
+        }
+        Doors {
+            if ("classes" in school.areas) {
+                Door(
+                    stringResource(R.string.school_place_classes),
+                    PictureKind.School,
+                    line = classes.size.takeIf { it > 0 }?.toString(),
+                    art =
+                        if (classes.isEmpty()) {
+                            null
+                        } else {
+                            { size ->
+                                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    for (one in classes.take(2)) ClassCircle(one.name, size = size * 0.46f)
+                                }
+                            }
+                        },
+                ) { navigator.open(AllClassesPage) }
+            }
+            Door(stringResource(R.string.school_place_students), PictureKind.LoginCard) { web("people/students") }
+            if (school.keepsRecords) Door(stringResource(R.string.school_place_families), PictureKind.Home) { web("people/families") }
+            Door(stringResource(R.string.school_place_staff), PictureKind.Helpers) { web("people/staff") }
+        }
+    }
+}
+
+@Composable
+internal fun LibraryIndex(app: SchoolsContainer) {
+    val web = rememberOpenSchoolPage()
+    val school = LocalPeopleHere.current.school ?: return
+    val list =
+        if ("classes" in school.areas) {
+            app.classes
+                .list(school.id)
+                .collectShown()
+                .value.value
+        } else {
+            null
+        }
+    val language = currentLocale().language
+    val wanted =
+        list
+            ?.classes
+            .orEmpty()
+            .flatMap { it.subjects }
+            .filter { it.isMine }
+            .map { it.key }
+            .toSet()
+    val typed = rememberTextFieldState()
+    val query = typed.text.toString().trim()
+    val search = { web("library?find=${Uri.encode(query)}") }
+    StaffIndex {
+        ThingHead(stringResource(R.string.school_place_library))
+        OutlinedTextField(
+            typed,
+            Modifier.fillMaxWidth(),
+            placeholder = { Text(stringResource(R.string.school_place_teaching)) },
+            leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_search) },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            onKeyboardAction = { search() },
+        )
+        if (query.isNotEmpty()) CoverButton(stringResource(R.string.school_place_search), onClick = search)
+        Doors {
+            val subjects = list?.subjects.orEmpty().filter { it.key in wanted }
+            if (list != null) {
+                for (subject in subjects) {
+                    Door(subject.name.readName(language, list.languages), art = { SubjectPicture(subject.key, it, list.languages) }) {
+                        web("library/subjects/${Uri.encode(subject.key)}")
+                    }
+                }
+            }
+            if (subjects.isEmpty()) Door(stringResource(R.string.school_place_subjects), PictureKind.Library) { web("library") }
+            Door(stringResource(R.string.school_place_yours), PictureKind.TheirWork) { web("library/yours") }
+            Door(stringResource(R.string.school_place_questions), PictureKind.Test) { web("library/questions") }
+            Door(stringResource(R.string.school_place_training), PictureKind.Training) { web("library/training") }
+        }
+    }
+}
+
+@Composable
+internal fun ResultsIndex() {
+    val web = rememberOpenSchoolPage()
+    StaffIndex {
+        ThingHead(stringResource(R.string.school_place_results))
+        Doors {
+            Door(stringResource(R.string.school_place_right), PictureKind.Grades) { web("results") }
+            Door(stringResource(R.string.school_place_training), PictureKind.Training) { web("results/training") }
+        }
+    }
+}
+
+@Composable
+internal fun Bill() {
+    val web = rememberOpenSchoolPage()
+    StaffIndex {
+        SchoolCover(stringResource(R.string.school_place_bill), PictureKind.Bill) {
+            CoverButton(stringResource(R.string.school_place_plan)) { web("settings/contract") }
+        }
+    }
+}

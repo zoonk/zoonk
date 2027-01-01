@@ -47,8 +47,11 @@ import com.zoonk.schools.R
 import com.zoonk.schools.api.models.OfferMeetingsInput
 import com.zoonk.schools.api.models.OfferMeetingsInputEveningsInner
 import com.zoonk.schools.ui.PickDay
+import com.zoonk.schools.ui.showClockTime
+import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toKotlinLocalDate
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -79,6 +82,7 @@ internal fun OfferTimes(
     classes: List<Pair<String, String>>,
     timeZone: String,
     model: MeetingsViewModel,
+    picked: List<LocalDateTime>,
     onClose: () -> Unit,
     onOffered: () -> Unit,
 ) {
@@ -103,14 +107,19 @@ internal fun OfferTimes(
             model.failed?.let { InlineFailure(stringResource(it)) }
             Button(
                 onClick = {
-                    val evening = OfferMeetingsInputEveningsInner(day.toKotlinLocalDate(), ends.format(HOUR), starts.format(HOUR))
+                    val ranges =
+                        if (picked.isEmpty()) {
+                            listOf(OfferMeetingsInputEveningsInner(day.toKotlinLocalDate(), ends.format(HOUR), starts.format(HOUR)))
+                        } else {
+                            evenings(picked)
+                        }
                     val where =
                         place.text
                             .toString()
                             .trim()
                             .takeIf { way.place != null && it.isNotEmpty() }
                     classId?.let {
-                        model.offer(OfferMeetingsInput(UUID.fromString(it), listOf(evening), way.how, minutes.toLong(), null, "", where))
+                        model.offer(OfferMeetingsInput(UUID.fromString(it), ranges, way.how, minutes.toLong(), null, "", where))
                     }
                 },
                 Modifier.fillMaxWidth(),
@@ -130,10 +139,17 @@ internal fun OfferTimes(
                     onPick = { pickedId = it.first },
                 )
             }
-            DayField(day, tomorrow) { day = it }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TimeField(R.string.school_meetings_starts, starts, Modifier.weight(1f)) { starts = it }
-                TimeField(R.string.school_meetings_ends, ends, Modifier.weight(1f)) { ends = it }
+            if (picked.isEmpty()) {
+                DayField(day, tomorrow) { day = it }
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    TimeField(R.string.school_meetings_starts, starts, Modifier.weight(1f)) { starts = it }
+                    TimeField(R.string.school_meetings_ends, ends, Modifier.weight(1f)) { ends = it }
+                }
+            } else {
+                for (range in evenings(picked)) {
+                    val date = formatDate(range.day.toJavaLocalDate(), currentLocale(), DateStyle.WeekdayDay)
+                    Text("$date, ${showClockTime(range.starts)}–${showClockTime(range.ends)}")
+                }
             }
             Labeled(R.string.school_meetings_each) {
                 SelectionChips {
