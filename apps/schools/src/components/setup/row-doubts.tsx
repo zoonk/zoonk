@@ -16,7 +16,7 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 
 type Doubt = SeenImport["doubts"]["rows"][number];
-type OnAnswer = (id: string, answers: Partial<ListAnswers>) => void;
+type OnAnswer = (answers: Partial<ListAnswers>) => void;
 
 function useProblemLine() {
   const t = useExtracted();
@@ -61,7 +61,7 @@ function RowDoubt({ doubt, onAnswer }: { doubt: Doubt; onAnswer: OnAnswer }) {
         className="flex items-center gap-2"
         onSubmit={(event) => {
           event.preventDefault();
-          onAnswer(id, { rows: { [id]: isBirth ? { birthDate: fixed } : { name: fixed.trim() } } });
+          onAnswer({ rows: { [id]: isBirth ? { birthDate: fixed } : { name: fixed.trim() } } });
         }}
       >
         <Input
@@ -77,7 +77,7 @@ function RowDoubt({ doubt, onAnswer }: { doubt: Doubt; onAnswer: OnAnswer }) {
         </Button>
         <Button
           onClick={() =>
-            onAnswer(id, { rows: { [id]: isBirth ? { birthDate: null } : { skip: true } } })
+            onAnswer({ rows: { [id]: isBirth ? { birthDate: null } : { skip: true } } })
           }
           variant="ghost"
         >

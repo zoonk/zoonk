@@ -52,10 +52,11 @@ export function ListRead() {
               return { id: name, people: [toPerson(name, className), toPerson(again, className)] };
             }),
             sharedName: null,
+            teaches: [],
           },
           duolingo: null,
           grades: place.stages.flatMap(({ grades }) =>
-            grades.map(({ key, name }) => ({ key, mayLearn: true, name })),
+            grades.map(({ key, name, short }) => ({ key, mayLearn: true, name, short })),
           ),
           keepsRecords: true,
           left: 0,

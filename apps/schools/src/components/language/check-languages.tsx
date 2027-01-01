@@ -2,7 +2,7 @@
 
 import { ClassCircle } from "@/components/look/class-circle";
 import { ClassGrade } from "@/components/setup/class-doubts";
-import { firstQuestion } from "@/components/setup/people-found";
+import { getFirstQuestion } from "@/components/setup/first-question";
 import { RowDoubts } from "@/components/setup/row-doubts";
 import { SamePersonDoubts } from "@/components/setup/same-person-doubts";
 import { StepPage, type StepSchool } from "@/components/setup/step-page";
@@ -160,7 +160,7 @@ export function CheckLanguages({
 
   const [picked, setPicked] = useState<Picked>({ reads: {}, to: {} });
 
-  function answer(_id: string, answers: Partial<ListAnswers>) {
+  function answer(answers: Partial<ListAnswers>) {
     begin(async () => {
       const { data } = await safeAsync(() => answerImportAction(about, answers));
 
@@ -176,23 +176,20 @@ export function CheckLanguages({
     return <AddedLanguages seen={seen} about={about} school={school} />;
   }
 
-  const shared = {
+  const asking = {
+    back,
+    busy: answering,
     grades: seen.grades,
     isForLanguage: hasLanguages,
     languages: [userLanguage],
     onAnswer: answer,
+    school,
   };
 
-  const question = firstQuestion({ doubts, shared });
+  const question = getFirstQuestion({ asking, doubts });
 
   if (question) {
-    return (
-      <StepPage back={back} picture="writing" school={school} title={t("Check your list")}>
-        <fieldset disabled={answering} aria-busy={answering} className="min-w-0">
-          {question}
-        </fieldset>
-      </StepPage>
-    );
+    return question;
   }
 
   const learned = classes.map((one) => ({
@@ -246,7 +243,7 @@ export function CheckLanguages({
               <div className={ANSWERS_CLASS}>
                 {!one.isHere && seen.grades.length > 1 && (
                   <ClassGrade
-                    {...shared}
+                    asking={asking}
                     classKey={one.key}
                     // A small class follows the grade of the one it's from.
                     key={one.gradeKeys.join(" ")}

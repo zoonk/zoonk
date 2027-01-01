@@ -1,33 +1,23 @@
 import "server-only";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
-import { type SchoolsDb } from "../access/in-schools";
-import { getSchoolDay } from "../access/school-day";
-import { type SchoolFacts } from "../access/school-facts";
 import { findCurriculum } from "../places/curricula-for";
-import { type YearRules, yearRulesSchema } from "../places/year-schema";
-import { pickCurrentYear } from "../years/current-year";
+import { type YearRules } from "../places/year-schema";
+import { readYearRules } from "../years/current-rules";
 import { findYearFor } from "../years/first-year";
 import { followPlaceCurricula } from "../years/place-curricula";
 
 /** The grades and subjects an office picks from: its school's own year, or its place's for a town, which has none. */
-export async function readOfficeRules({
-  db,
-  now,
-  school,
-}: {
-  db: SchoolsDb;
-  now: Date;
-  school: SchoolFacts;
-}): Promise<YearRules | null> {
-  const { timeZone } = school;
-  const years = await db.query.schoolYears.findMany({ where: { state: "open" } });
-  const current = pickCurrentYear({ day: getSchoolDay({ now, timeZone }), years });
+export async function readOfficeRules(
+  asked: Parameters<typeof readYearRules>[0],
+): Promise<YearRules | null> {
+  const own = await readYearRules(asked);
 
-  if (current) {
-    return yearRulesSchema.parse(current.rules);
+  if (own) {
+    return own;
   }
 
-  const rules = findYearFor({ day: getIsoDay({ now, timeZone }), ...school });
+  const { db, now, school } = asked;
+  const rules = findYearFor({ day: getIsoDay({ now, timeZone: school.timeZone }), ...school });
   return rules && followPlaceCurricula(db, rules);
 }
 

@@ -166,6 +166,39 @@ async function LoginsWaiting({
   );
 }
 
+/** A year of its own before the first class, and the next one once it's over. */
+async function listYearJobs({
+  facts: { hasYear, isSolo, isYearOver },
+  schoolId,
+}: {
+  facts: FirstDayFacts;
+  schoolId: string;
+}): Promise<Job[]> {
+  const t = await getExtracted();
+
+  const action = t({
+    description: "[start-button] Opens the first step of setting a school up.",
+    message: "Start",
+  });
+
+  return [
+    // A teacher alone gets their place's usual year with their first class.
+    !hasYear &&
+      !isSolo && {
+        action,
+        href: getSetupPath(schoolId),
+        kind: "school" as const,
+        label: t("Check the school year"),
+      },
+    isYearOver && {
+      action,
+      href: "/settings/year",
+      kind: "plan" as const,
+      label: t("Get the next school year ready"),
+    },
+  ].filter((job) => job !== false);
+}
+
 /** One thing to do now and the rest for later, until nothing's left and the page is the ordinary Today. */
 export async function FirstDay({
   facts,
@@ -203,24 +236,7 @@ export async function FirstDay({
 
   const jobs: Job[] = [
     facts.studentLogins === "cards" && logins,
-    !facts.hasYear && {
-      action: t({
-        description: "[start-button] Opens the first step of setting a school up.",
-        message: "Start",
-      }),
-      href: getSetupPath(schoolId),
-      kind: "school" as const,
-      label: t("Check the school year"),
-    },
-    facts.isYearOver && {
-      action: t({
-        description: "[start-button] Opens the first step of setting a school up.",
-        message: "Start",
-      }),
-      href: "/settings/year",
-      kind: "plan" as const,
-      label: t("Get the next school year ready"),
-    },
+    ...(await listYearJobs({ facts, schoolId })),
     facts.students === 0 &&
       !facts.isYearOver && {
         action: t({

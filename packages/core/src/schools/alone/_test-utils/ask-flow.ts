@@ -39,7 +39,7 @@ export const teamMails = () => mailsTo("hello@zoonk.com").map(({ subject }) => s
 
 export async function readAdmission(schoolId: string) {
   return db.query.schoolAdmissions
-    .findFirst({ orderBy: { createdAt: "desc" }, where: { schoolId } })
+    .findFirst({ orderBy: { id: "desc" }, where: { schoolId } })
     .then(foundRow);
 }
 

@@ -95,145 +95,147 @@
       "after": "handInTest",
       "body": {
         "data": {
-          "catchUp": null,
           "events": [],
-          "due": [
-            {
+          "goal": { "share": 1 },
+          "languages": ["en"],
+          "today": "2026-12-24",
+          "day": {
+            "catchUp": null,
+            "due": [
+              {
+                "dueOn": null,
+                "hasWords": false,
+                "isAgain": false,
+                "isMissed": false,
+                "isOpen": true,
+                "isStarted": true,
+                "key": "8bc6cb6e-f2b1-70dd-8ba7-828d5fc0145b",
+                "kind": "readAloud",
+                "minutes": null,
+                "opens": { "assignmentId": "8bc6cb6e-f2b1-70dd-8ba7-828d5fc0145b" },
+                "subject": {
+                  "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
+                  "key": "english",
+                  "name": { "en": "English language arts", "es": "Inglés" },
+                  "language": null
+                },
+                "title": "The bridge of roots",
+                "opensOn": null,
+                "picture": null
+              },
+              {
+                "dueOn": null,
+                "hasWords": true,
+                "isAgain": false,
+                "isMissed": false,
+                "isOpen": true,
+                "isStarted": false,
+                "key": "d3ba3b7c-c139-7285-8f88-b9caf1222226",
+                "kind": "writing",
+                "minutes": null,
+                "opens": { "assignmentId": "d3ba3b7c-c139-7285-8f88-b9caf1222226" },
+                "subject": {
+                  "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
+                  "key": "english",
+                  "name": { "en": "English language arts", "es": "Inglés" },
+                  "language": null
+                },
+                "title": "Your street",
+                "opensOn": null,
+                "picture": null
+              },
+              {
+                "dueOn": null,
+                "hasWords": false,
+                "isAgain": false,
+                "isMissed": false,
+                "isOpen": true,
+                "isStarted": false,
+                "key": "afc2ae50-2719-7edc-8f9d-368c7e821761",
+                "kind": "writing",
+                "minutes": null,
+                "opens": { "assignmentId": "afc2ae50-2719-7edc-8f9d-368c7e821761" },
+                "subject": {
+                  "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
+                  "key": "science",
+                  "name": { "en": "Science", "es": "Ciencias" },
+                  "language": null
+                },
+                "title": "Two plants",
+                "opensOn": null,
+                "picture": null
+              },
+              {
+                "dueOn": null,
+                "hasWords": false,
+                "isAgain": false,
+                "isMissed": false,
+                "isOpen": true,
+                "isStarted": true,
+                "key": "01a2ab15-9635-75e8-aa41-2ca8a2859997",
+                "kind": "file",
+                "minutes": null,
+                "opens": { "assignmentId": "01a2ab15-9635-75e8-aa41-2ca8a2859997" },
+                "subject": {
+                  "id": "6a69be74-632b-734f-8767-c1656aa11477",
+                  "key": "math",
+                  "name": { "en": "Mathematics", "es": "Matemáticas" },
+                  "language": null
+                },
+                "title": "Your street to scale",
+                "opensOn": null,
+                "picture": null
+              }
+            ],
+            "isInClass": false,
+            "next": [],
+            "replies": [
+              {
+                "dueOn": "2026-12-31",
+                "hasWords": true,
+                "isAgain": false,
+                "isMissed": false,
+                "isOpen": true,
+                "isStarted": false,
+                "key": "7bbb5c4e-4f0c-7e05-8d0e-78096fe9751e",
+                "kind": "file",
+                "minutes": null,
+                "opens": { "assignmentId": "7bbb5c4e-4f0c-7e05-8d0e-78096fe9751e" },
+                "subject": {
+                  "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
+                  "key": "science",
+                  "name": { "en": "Science", "es": "Ciencias" },
+                  "language": null
+                },
+                "title": "A plant in the dark",
+                "opensOn": null,
+                "picture": null
+              }
+            ],
+            "speaking": [],
+            "tests": [],
+            "top": {
               "dueOn": null,
               "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": true,
-              "key": "8bc6cb6e-f2b1-70dd-8ba7-828d5fc0145b",
-              "kind": "readAloud",
-              "minutes": null,
-              "opens": { "assignmentId": "8bc6cb6e-f2b1-70dd-8ba7-828d5fc0145b" },
-              "subject": {
-                "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
-                "key": "english",
-                "name": { "en": "English language arts", "es": "Inglés" },
-                "language": null
-              },
-              "title": "The bridge of roots",
-              "opensOn": null,
-              "picture": null
-            },
-            {
-              "dueOn": null,
-              "hasWords": true,
               "isAgain": false,
               "isMissed": false,
               "isOpen": true,
               "isStarted": false,
-              "key": "d3ba3b7c-c139-7285-8f88-b9caf1222226",
-              "kind": "writing",
-              "minutes": null,
-              "opens": { "assignmentId": "d3ba3b7c-c139-7285-8f88-b9caf1222226" },
-              "subject": {
-                "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
-                "key": "english",
-                "name": { "en": "English language arts", "es": "Inglés" },
-                "language": null
-              },
-              "title": "Your street",
-              "opensOn": null,
-              "picture": null
-            },
-            {
-              "dueOn": null,
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "afc2ae50-2719-7edc-8f9d-368c7e821761",
-              "kind": "writing",
-              "minutes": null,
-              "opens": { "assignmentId": "afc2ae50-2719-7edc-8f9d-368c7e821761" },
-              "subject": {
-                "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
-                "key": "science",
-                "name": { "en": "Science", "es": "Ciencias" },
-                "language": null
-              },
-              "title": "Two plants",
-              "opensOn": null,
-              "picture": null
-            },
-            {
-              "dueOn": null,
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": true,
-              "key": "01a2ab15-9635-75e8-aa41-2ca8a2859997",
-              "kind": "file",
-              "minutes": null,
-              "opens": { "assignmentId": "01a2ab15-9635-75e8-aa41-2ca8a2859997" },
+              "key": "a0285788-08a7-7d9d-8872-173bc9f42905",
+              "kind": "lesson",
+              "minutes": 5,
+              "opens": { "assignmentId": "a0285788-08a7-7d9d-8872-173bc9f42905" },
               "subject": {
                 "id": "6a69be74-632b-734f-8767-c1656aa11477",
                 "key": "math",
                 "name": { "en": "Mathematics", "es": "Matemáticas" },
                 "language": null
               },
-              "title": "Your street to scale",
+              "title": "Paint that matches",
               "opensOn": null,
               "picture": null
             }
-          ],
-          "isInClass": false,
-          "next": [],
-          "replies": [
-            {
-              "dueOn": "2026-12-31",
-              "hasWords": true,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "7bbb5c4e-4f0c-7e05-8d0e-78096fe9751e",
-              "kind": "file",
-              "minutes": null,
-              "opens": { "assignmentId": "7bbb5c4e-4f0c-7e05-8d0e-78096fe9751e" },
-              "subject": {
-                "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
-                "key": "science",
-                "name": { "en": "Science", "es": "Ciencias" },
-                "language": null
-              },
-              "title": "A plant in the dark",
-              "opensOn": null,
-              "picture": null
-            }
-          ],
-          "tests": [],
-          "top": {
-            "dueOn": null,
-            "hasWords": false,
-            "isAgain": false,
-            "isMissed": false,
-            "isOpen": true,
-            "isStarted": false,
-            "key": "a0285788-08a7-7d9d-8872-173bc9f42905",
-            "kind": "lesson",
-            "minutes": 5,
-            "opens": { "assignmentId": "a0285788-08a7-7d9d-8872-173bc9f42905" },
-            "subject": {
-              "id": "6a69be74-632b-734f-8767-c1656aa11477",
-              "key": "math",
-              "name": { "en": "Mathematics", "es": "Matemáticas" },
-              "language": null
-            },
-            "title": "Paint that matches",
-            "opensOn": null,
-            "picture": null
-          },
-          "goal": { "share": 1 },
-          "languages": ["en"],
-          "today": "2026-12-24",
-          "speaking": []
+          }
         }
       }
     },
@@ -277,8 +279,21 @@
         "data": {
           "finishedCourseId": null,
           "languages": ["en"],
-          "others": [
-            {
+          "subject": {
+            "id": "6a69be74-632b-734f-8767-c1656aa11477",
+            "key": "math",
+            "name": { "en": "Mathematics", "es": "Matemáticas" },
+            "language": null
+          },
+          "day": {
+            "catchUp": null,
+            "due": [],
+            "isInClass": false,
+            "next": [],
+            "replies": [],
+            "speaking": [],
+            "tests": [],
+            "top": {
               "dueOn": null,
               "hasWords": false,
               "isAgain": false,
@@ -296,41 +311,14 @@
                 "language": null
               },
               "title": "Your street to scale",
-              "isDone": false,
-              "opensOn": null,
-              "picture": null
-            },
-            {
-              "dueOn": "2026-12-28",
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "4968e5e5-f3f2-7786-823d-2d685be246d9",
-              "kind": "practice",
-              "minutes": null,
-              "opens": { "assignmentId": "4968e5e5-f3f2-7786-823d-2d685be246d9" },
-              "subject": {
-                "id": "6a69be74-632b-734f-8767-c1656aa11477",
-                "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" },
-                "language": null
-              },
-              "title": "Find equal ratios",
-              "isDone": true,
               "opensOn": null,
               "picture": null
             }
-          ],
-          "subject": {
-            "id": "6a69be74-632b-734f-8767-c1656aa11477",
-            "key": "math",
-            "name": { "en": "Mathematics", "es": "Matemáticas" },
-            "language": null
           },
-          "units": [
+          "today": "2026-12-24",
+          "topics": [
             {
+              "done": 0,
               "id": "8f2e48b1-89ae-8cff-8374-0dc298732acf",
               "lessons": [
                 {
@@ -392,10 +380,34 @@
                   "picture": null
                 }
               ],
+              "picture": null,
+              "place": "now",
               "title": "Mixes and recipes"
             }
           ],
-          "speakingCourseId": null
+          "work": [
+            {
+              "dueOn": "2026-12-28",
+              "hasWords": false,
+              "isAgain": false,
+              "isMissed": false,
+              "isOpen": true,
+              "isStarted": false,
+              "key": "4968e5e5-f3f2-7786-823d-2d685be246d9",
+              "kind": "practice",
+              "minutes": null,
+              "opens": { "assignmentId": "4968e5e5-f3f2-7786-823d-2d685be246d9" },
+              "subject": {
+                "id": "6a69be74-632b-734f-8767-c1656aa11477",
+                "key": "math",
+                "name": { "en": "Mathematics", "es": "Matemáticas" },
+                "language": null
+              },
+              "title": "Find equal ratios",
+              "opensOn": null,
+              "picture": null
+            }
+          ]
         }
       }
     },
@@ -863,145 +875,147 @@
       "after": "handIn",
       "body": {
         "data": {
-          "catchUp": null,
           "events": [],
-          "due": [
-            {
-              "dueOn": null,
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": true,
-              "key": "8bc6cb6e-f2b1-70dd-8ba7-828d5fc0145b",
-              "kind": "readAloud",
-              "minutes": null,
-              "opens": { "assignmentId": "8bc6cb6e-f2b1-70dd-8ba7-828d5fc0145b" },
-              "subject": {
-                "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
-                "key": "english",
-                "name": { "en": "English language arts", "es": "Inglés" },
-                "language": null
+          "goal": { "share": 1 },
+          "languages": ["en"],
+          "today": "2026-12-24",
+          "day": {
+            "catchUp": null,
+            "due": [
+              {
+                "dueOn": null,
+                "hasWords": false,
+                "isAgain": false,
+                "isMissed": false,
+                "isOpen": true,
+                "isStarted": true,
+                "key": "8bc6cb6e-f2b1-70dd-8ba7-828d5fc0145b",
+                "kind": "readAloud",
+                "minutes": null,
+                "opens": { "assignmentId": "8bc6cb6e-f2b1-70dd-8ba7-828d5fc0145b" },
+                "subject": {
+                  "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
+                  "key": "english",
+                  "name": { "en": "English language arts", "es": "Inglés" },
+                  "language": null
+                },
+                "title": "The bridge of roots",
+                "opensOn": null,
+                "picture": null
               },
-              "title": "The bridge of roots",
-              "opensOn": null,
-              "picture": null
-            },
-            {
-              "dueOn": null,
+              {
+                "dueOn": null,
+                "hasWords": false,
+                "isAgain": false,
+                "isMissed": false,
+                "isOpen": true,
+                "isStarted": false,
+                "key": "a0285788-08a7-7d9d-8872-173bc9f42905",
+                "kind": "lesson",
+                "minutes": 5,
+                "opens": { "assignmentId": "a0285788-08a7-7d9d-8872-173bc9f42905" },
+                "subject": {
+                  "id": "6a69be74-632b-734f-8767-c1656aa11477",
+                  "key": "math",
+                  "name": { "en": "Mathematics", "es": "Matemáticas" },
+                  "language": null
+                },
+                "title": "Paint that matches",
+                "opensOn": null,
+                "picture": null
+              },
+              {
+                "dueOn": null,
+                "hasWords": true,
+                "isAgain": false,
+                "isMissed": false,
+                "isOpen": true,
+                "isStarted": false,
+                "key": "d3ba3b7c-c139-7285-8f88-b9caf1222226",
+                "kind": "writing",
+                "minutes": null,
+                "opens": { "assignmentId": "d3ba3b7c-c139-7285-8f88-b9caf1222226" },
+                "subject": {
+                  "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
+                  "key": "english",
+                  "name": { "en": "English language arts", "es": "Inglés" },
+                  "language": null
+                },
+                "title": "Your street",
+                "opensOn": null,
+                "picture": null
+              },
+              {
+                "dueOn": null,
+                "hasWords": false,
+                "isAgain": false,
+                "isMissed": false,
+                "isOpen": true,
+                "isStarted": false,
+                "key": "afc2ae50-2719-7edc-8f9d-368c7e821761",
+                "kind": "writing",
+                "minutes": null,
+                "opens": { "assignmentId": "afc2ae50-2719-7edc-8f9d-368c7e821761" },
+                "subject": {
+                  "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
+                  "key": "science",
+                  "name": { "en": "Science", "es": "Ciencias" },
+                  "language": null
+                },
+                "title": "Two plants",
+                "opensOn": null,
+                "picture": null
+              }
+            ],
+            "isInClass": false,
+            "next": [],
+            "replies": [
+              {
+                "dueOn": "2026-12-31",
+                "hasWords": true,
+                "isAgain": false,
+                "isMissed": false,
+                "isOpen": true,
+                "isStarted": false,
+                "key": "7bbb5c4e-4f0c-7e05-8d0e-78096fe9751e",
+                "kind": "file",
+                "minutes": null,
+                "opens": { "assignmentId": "7bbb5c4e-4f0c-7e05-8d0e-78096fe9751e" },
+                "subject": {
+                  "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
+                  "key": "science",
+                  "name": { "en": "Science", "es": "Ciencias" },
+                  "language": null
+                },
+                "title": "A plant in the dark",
+                "opensOn": null,
+                "picture": null
+              }
+            ],
+            "speaking": [],
+            "tests": [],
+            "top": {
+              "dueOn": "2026-12-27",
               "hasWords": false,
               "isAgain": false,
               "isMissed": false,
               "isOpen": true,
               "isStarted": false,
-              "key": "a0285788-08a7-7d9d-8872-173bc9f42905",
-              "kind": "lesson",
-              "minutes": 5,
-              "opens": { "assignmentId": "a0285788-08a7-7d9d-8872-173bc9f42905" },
+              "key": "01a2ab15-9678-72f1-8d70-be9634cdd7b4",
+              "kind": "test",
+              "minutes": null,
+              "opens": { "assignmentId": "01a2ab15-9678-72f1-8d70-be9634cdd7b4" },
               "subject": {
                 "id": "6a69be74-632b-734f-8767-c1656aa11477",
                 "key": "math",
                 "name": { "en": "Mathematics", "es": "Matemáticas" },
                 "language": null
               },
-              "title": "Paint that matches",
-              "opensOn": null,
-              "picture": null
-            },
-            {
-              "dueOn": null,
-              "hasWords": true,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "d3ba3b7c-c139-7285-8f88-b9caf1222226",
-              "kind": "writing",
-              "minutes": null,
-              "opens": { "assignmentId": "d3ba3b7c-c139-7285-8f88-b9caf1222226" },
-              "subject": {
-                "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
-                "key": "english",
-                "name": { "en": "English language arts", "es": "Inglés" },
-                "language": null
-              },
-              "title": "Your street",
-              "opensOn": null,
-              "picture": null
-            },
-            {
-              "dueOn": null,
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "afc2ae50-2719-7edc-8f9d-368c7e821761",
-              "kind": "writing",
-              "minutes": null,
-              "opens": { "assignmentId": "afc2ae50-2719-7edc-8f9d-368c7e821761" },
-              "subject": {
-                "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
-                "key": "science",
-                "name": { "en": "Science", "es": "Ciencias" },
-                "language": null
-              },
-              "title": "Two plants",
-              "opensOn": null,
+              "title": "Ratios check",
+              "opensOn": "2026-12-23",
               "picture": null
             }
-          ],
-          "isInClass": false,
-          "next": [],
-          "replies": [
-            {
-              "dueOn": "2026-12-31",
-              "hasWords": true,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "7bbb5c4e-4f0c-7e05-8d0e-78096fe9751e",
-              "kind": "file",
-              "minutes": null,
-              "opens": { "assignmentId": "7bbb5c4e-4f0c-7e05-8d0e-78096fe9751e" },
-              "subject": {
-                "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
-                "key": "science",
-                "name": { "en": "Science", "es": "Ciencias" },
-                "language": null
-              },
-              "title": "A plant in the dark",
-              "opensOn": null,
-              "picture": null
-            }
-          ],
-          "tests": [],
-          "top": {
-            "dueOn": "2026-12-27",
-            "hasWords": false,
-            "isAgain": false,
-            "isMissed": false,
-            "isOpen": true,
-            "isStarted": false,
-            "key": "01a2ab15-9678-72f1-8d70-be9634cdd7b4",
-            "kind": "test",
-            "minutes": null,
-            "opens": { "assignmentId": "01a2ab15-9678-72f1-8d70-be9634cdd7b4" },
-            "subject": {
-              "id": "6a69be74-632b-734f-8767-c1656aa11477",
-              "key": "math",
-              "name": { "en": "Mathematics", "es": "Matemáticas" },
-              "language": null
-            },
-            "title": "Ratios check",
-            "opensOn": "2026-12-23",
-            "picture": null
-          },
-          "goal": { "share": 1 },
-          "languages": ["en"],
-          "today": "2026-12-24",
-          "speaking": []
+          }
         }
       }
     },
@@ -1045,8 +1059,21 @@
         "data": {
           "finishedCourseId": null,
           "languages": ["en"],
-          "others": [
-            {
+          "subject": {
+            "id": "6a69be74-632b-734f-8767-c1656aa11477",
+            "key": "math",
+            "name": { "en": "Mathematics", "es": "Matemáticas" },
+            "language": null
+          },
+          "day": {
+            "catchUp": null,
+            "due": [],
+            "isInClass": false,
+            "next": [],
+            "replies": [],
+            "speaking": [],
+            "tests": [],
+            "top": {
               "dueOn": null,
               "hasWords": false,
               "isAgain": false,
@@ -1064,63 +1091,14 @@
                 "language": null
               },
               "title": "Ratios check",
-              "isDone": false,
-              "opensOn": null,
-              "picture": null
-            },
-            {
-              "dueOn": null,
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "01a2ab15-9635-75e8-aa41-2ca8a2859997",
-              "kind": "file",
-              "minutes": null,
-              "opens": { "assignmentId": "01a2ab15-9635-75e8-aa41-2ca8a2859997" },
-              "subject": {
-                "id": "6a69be74-632b-734f-8767-c1656aa11477",
-                "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" },
-                "language": null
-              },
-              "title": "Your street to scale",
-              "isDone": true,
-              "opensOn": null,
-              "picture": null
-            },
-            {
-              "dueOn": "2026-12-28",
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "4968e5e5-f3f2-7786-823d-2d685be246d9",
-              "kind": "practice",
-              "minutes": null,
-              "opens": { "assignmentId": "4968e5e5-f3f2-7786-823d-2d685be246d9" },
-              "subject": {
-                "id": "6a69be74-632b-734f-8767-c1656aa11477",
-                "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" },
-                "language": null
-              },
-              "title": "Find equal ratios",
-              "isDone": true,
               "opensOn": null,
               "picture": null
             }
-          ],
-          "subject": {
-            "id": "6a69be74-632b-734f-8767-c1656aa11477",
-            "key": "math",
-            "name": { "en": "Mathematics", "es": "Matemáticas" },
-            "language": null
           },
-          "units": [
+          "today": "2026-12-24",
+          "topics": [
             {
+              "done": 0,
               "id": "8f2e48b1-89ae-8cff-8374-0dc298732acf",
               "lessons": [
                 {
@@ -1182,10 +1160,55 @@
                   "picture": null
                 }
               ],
+              "picture": null,
+              "place": "now",
               "title": "Mixes and recipes"
             }
           ],
-          "speakingCourseId": null
+          "work": [
+            {
+              "dueOn": null,
+              "hasWords": false,
+              "isAgain": false,
+              "isMissed": false,
+              "isOpen": true,
+              "isStarted": false,
+              "key": "01a2ab15-9635-75e8-aa41-2ca8a2859997",
+              "kind": "file",
+              "minutes": null,
+              "opens": { "assignmentId": "01a2ab15-9635-75e8-aa41-2ca8a2859997" },
+              "subject": {
+                "id": "6a69be74-632b-734f-8767-c1656aa11477",
+                "key": "math",
+                "name": { "en": "Mathematics", "es": "Matemáticas" },
+                "language": null
+              },
+              "title": "Your street to scale",
+              "opensOn": null,
+              "picture": null
+            },
+            {
+              "dueOn": "2026-12-28",
+              "hasWords": false,
+              "isAgain": false,
+              "isMissed": false,
+              "isOpen": true,
+              "isStarted": false,
+              "key": "4968e5e5-f3f2-7786-823d-2d685be246d9",
+              "kind": "practice",
+              "minutes": null,
+              "opens": { "assignmentId": "4968e5e5-f3f2-7786-823d-2d685be246d9" },
+              "subject": {
+                "id": "6a69be74-632b-734f-8767-c1656aa11477",
+                "key": "math",
+                "name": { "en": "Mathematics", "es": "Matemáticas" },
+                "language": null
+              },
+              "title": "Find equal ratios",
+              "opensOn": null,
+              "picture": null
+            }
+          ]
         }
       }
     },
@@ -2252,166 +2275,168 @@
       "after": "finishPractice",
       "body": {
         "data": {
-          "catchUp": null,
           "events": [],
-          "due": [
-            {
-              "dueOn": null,
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": true,
-              "key": "8bc6cb6e-f2b1-70dd-8ba7-828d5fc0145b",
-              "kind": "readAloud",
-              "minutes": null,
-              "opens": { "assignmentId": "8bc6cb6e-f2b1-70dd-8ba7-828d5fc0145b" },
-              "subject": {
-                "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
-                "key": "english",
-                "name": { "en": "English language arts", "es": "Inglés" },
-                "language": null
-              },
-              "title": "The bridge of roots",
-              "opensOn": null,
-              "picture": null
-            },
-            {
-              "dueOn": null,
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "a0285788-08a7-7d9d-8872-173bc9f42905",
-              "kind": "lesson",
-              "minutes": 5,
-              "opens": { "assignmentId": "a0285788-08a7-7d9d-8872-173bc9f42905" },
-              "subject": {
-                "id": "6a69be74-632b-734f-8767-c1656aa11477",
-                "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" },
-                "language": null
-              },
-              "title": "Paint that matches",
-              "opensOn": null,
-              "picture": null
-            },
-            {
-              "dueOn": null,
-              "hasWords": true,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "d3ba3b7c-c139-7285-8f88-b9caf1222226",
-              "kind": "writing",
-              "minutes": null,
-              "opens": { "assignmentId": "d3ba3b7c-c139-7285-8f88-b9caf1222226" },
-              "subject": {
-                "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
-                "key": "english",
-                "name": { "en": "English language arts", "es": "Inglés" },
-                "language": null
-              },
-              "title": "Your street",
-              "opensOn": null,
-              "picture": null
-            },
-            {
-              "dueOn": null,
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "afc2ae50-2719-7edc-8f9d-368c7e821761",
-              "kind": "writing",
-              "minutes": null,
-              "opens": { "assignmentId": "afc2ae50-2719-7edc-8f9d-368c7e821761" },
-              "subject": {
-                "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
-                "key": "science",
-                "name": { "en": "Science", "es": "Ciencias" },
-                "language": null
-              },
-              "title": "Two plants",
-              "opensOn": null,
-              "picture": null
-            },
-            {
-              "dueOn": null,
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "01a2ab15-9635-75e8-aa41-2ca8a2859997",
-              "kind": "file",
-              "minutes": null,
-              "opens": { "assignmentId": "01a2ab15-9635-75e8-aa41-2ca8a2859997" },
-              "subject": {
-                "id": "6a69be74-632b-734f-8767-c1656aa11477",
-                "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" },
-                "language": null
-              },
-              "title": "Your street to scale",
-              "opensOn": null,
-              "picture": null
-            }
-          ],
-          "isInClass": false,
-          "next": [],
-          "replies": [
-            {
-              "dueOn": "2026-12-31",
-              "hasWords": true,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "7bbb5c4e-4f0c-7e05-8d0e-78096fe9751e",
-              "kind": "file",
-              "minutes": null,
-              "opens": { "assignmentId": "7bbb5c4e-4f0c-7e05-8d0e-78096fe9751e" },
-              "subject": {
-                "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
-                "key": "science",
-                "name": { "en": "Science", "es": "Ciencias" },
-                "language": null
-              },
-              "title": "A plant in the dark",
-              "opensOn": null,
-              "picture": null
-            }
-          ],
-          "tests": [],
-          "top": {
-            "dueOn": "2026-12-27",
-            "hasWords": false,
-            "isAgain": false,
-            "isMissed": false,
-            "isOpen": true,
-            "isStarted": false,
-            "key": "01a2ab15-9678-72f1-8d70-be9634cdd7b4",
-            "kind": "test",
-            "minutes": null,
-            "opens": { "assignmentId": "01a2ab15-9678-72f1-8d70-be9634cdd7b4" },
-            "subject": {
-              "id": "6a69be74-632b-734f-8767-c1656aa11477",
-              "key": "math",
-              "name": { "en": "Mathematics", "es": "Matemáticas" },
-              "language": null
-            },
-            "title": "Ratios check",
-            "opensOn": "2026-12-23",
-            "picture": null
-          },
           "goal": { "share": 1 },
           "languages": ["en"],
           "today": "2026-12-24",
-          "speaking": []
+          "day": {
+            "catchUp": null,
+            "due": [
+              {
+                "dueOn": null,
+                "hasWords": false,
+                "isAgain": false,
+                "isMissed": false,
+                "isOpen": true,
+                "isStarted": true,
+                "key": "8bc6cb6e-f2b1-70dd-8ba7-828d5fc0145b",
+                "kind": "readAloud",
+                "minutes": null,
+                "opens": { "assignmentId": "8bc6cb6e-f2b1-70dd-8ba7-828d5fc0145b" },
+                "subject": {
+                  "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
+                  "key": "english",
+                  "name": { "en": "English language arts", "es": "Inglés" },
+                  "language": null
+                },
+                "title": "The bridge of roots",
+                "opensOn": null,
+                "picture": null
+              },
+              {
+                "dueOn": null,
+                "hasWords": false,
+                "isAgain": false,
+                "isMissed": false,
+                "isOpen": true,
+                "isStarted": false,
+                "key": "a0285788-08a7-7d9d-8872-173bc9f42905",
+                "kind": "lesson",
+                "minutes": 5,
+                "opens": { "assignmentId": "a0285788-08a7-7d9d-8872-173bc9f42905" },
+                "subject": {
+                  "id": "6a69be74-632b-734f-8767-c1656aa11477",
+                  "key": "math",
+                  "name": { "en": "Mathematics", "es": "Matemáticas" },
+                  "language": null
+                },
+                "title": "Paint that matches",
+                "opensOn": null,
+                "picture": null
+              },
+              {
+                "dueOn": null,
+                "hasWords": true,
+                "isAgain": false,
+                "isMissed": false,
+                "isOpen": true,
+                "isStarted": false,
+                "key": "d3ba3b7c-c139-7285-8f88-b9caf1222226",
+                "kind": "writing",
+                "minutes": null,
+                "opens": { "assignmentId": "d3ba3b7c-c139-7285-8f88-b9caf1222226" },
+                "subject": {
+                  "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
+                  "key": "english",
+                  "name": { "en": "English language arts", "es": "Inglés" },
+                  "language": null
+                },
+                "title": "Your street",
+                "opensOn": null,
+                "picture": null
+              },
+              {
+                "dueOn": null,
+                "hasWords": false,
+                "isAgain": false,
+                "isMissed": false,
+                "isOpen": true,
+                "isStarted": false,
+                "key": "afc2ae50-2719-7edc-8f9d-368c7e821761",
+                "kind": "writing",
+                "minutes": null,
+                "opens": { "assignmentId": "afc2ae50-2719-7edc-8f9d-368c7e821761" },
+                "subject": {
+                  "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
+                  "key": "science",
+                  "name": { "en": "Science", "es": "Ciencias" },
+                  "language": null
+                },
+                "title": "Two plants",
+                "opensOn": null,
+                "picture": null
+              },
+              {
+                "dueOn": null,
+                "hasWords": false,
+                "isAgain": false,
+                "isMissed": false,
+                "isOpen": true,
+                "isStarted": false,
+                "key": "01a2ab15-9635-75e8-aa41-2ca8a2859997",
+                "kind": "file",
+                "minutes": null,
+                "opens": { "assignmentId": "01a2ab15-9635-75e8-aa41-2ca8a2859997" },
+                "subject": {
+                  "id": "6a69be74-632b-734f-8767-c1656aa11477",
+                  "key": "math",
+                  "name": { "en": "Mathematics", "es": "Matemáticas" },
+                  "language": null
+                },
+                "title": "Your street to scale",
+                "opensOn": null,
+                "picture": null
+              }
+            ],
+            "isInClass": false,
+            "next": [],
+            "replies": [
+              {
+                "dueOn": "2026-12-31",
+                "hasWords": true,
+                "isAgain": false,
+                "isMissed": false,
+                "isOpen": true,
+                "isStarted": false,
+                "key": "7bbb5c4e-4f0c-7e05-8d0e-78096fe9751e",
+                "kind": "file",
+                "minutes": null,
+                "opens": { "assignmentId": "7bbb5c4e-4f0c-7e05-8d0e-78096fe9751e" },
+                "subject": {
+                  "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
+                  "key": "science",
+                  "name": { "en": "Science", "es": "Ciencias" },
+                  "language": null
+                },
+                "title": "A plant in the dark",
+                "opensOn": null,
+                "picture": null
+              }
+            ],
+            "speaking": [],
+            "tests": [],
+            "top": {
+              "dueOn": "2026-12-27",
+              "hasWords": false,
+              "isAgain": false,
+              "isMissed": false,
+              "isOpen": true,
+              "isStarted": false,
+              "key": "01a2ab15-9678-72f1-8d70-be9634cdd7b4",
+              "kind": "test",
+              "minutes": null,
+              "opens": { "assignmentId": "01a2ab15-9678-72f1-8d70-be9634cdd7b4" },
+              "subject": {
+                "id": "6a69be74-632b-734f-8767-c1656aa11477",
+                "key": "math",
+                "name": { "en": "Mathematics", "es": "Matemáticas" },
+                "language": null
+              },
+              "title": "Ratios check",
+              "opensOn": "2026-12-23",
+              "picture": null
+            }
+          }
         }
       }
     },
@@ -2455,8 +2480,43 @@
         "data": {
           "finishedCourseId": null,
           "languages": ["en"],
-          "others": [
-            {
+          "subject": {
+            "id": "6a69be74-632b-734f-8767-c1656aa11477",
+            "key": "math",
+            "name": { "en": "Mathematics", "es": "Matemáticas" },
+            "language": null
+          },
+          "day": {
+            "catchUp": null,
+            "due": [
+              {
+                "dueOn": null,
+                "hasWords": false,
+                "isAgain": false,
+                "isMissed": false,
+                "isOpen": true,
+                "isStarted": false,
+                "key": "01a2ab15-9635-75e8-aa41-2ca8a2859997",
+                "kind": "file",
+                "minutes": null,
+                "opens": { "assignmentId": "01a2ab15-9635-75e8-aa41-2ca8a2859997" },
+                "subject": {
+                  "id": "6a69be74-632b-734f-8767-c1656aa11477",
+                  "key": "math",
+                  "name": { "en": "Mathematics", "es": "Matemáticas" },
+                  "language": null
+                },
+                "title": "Your street to scale",
+                "opensOn": null,
+                "picture": null
+              }
+            ],
+            "isInClass": false,
+            "next": [],
+            "replies": [],
+            "speaking": [],
+            "tests": [],
+            "top": {
               "dueOn": null,
               "hasWords": false,
               "isAgain": false,
@@ -2474,63 +2534,14 @@
                 "language": null
               },
               "title": "Ratios check",
-              "isDone": false,
-              "opensOn": null,
-              "picture": null
-            },
-            {
-              "dueOn": null,
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "01a2ab15-9635-75e8-aa41-2ca8a2859997",
-              "kind": "file",
-              "minutes": null,
-              "opens": { "assignmentId": "01a2ab15-9635-75e8-aa41-2ca8a2859997" },
-              "subject": {
-                "id": "6a69be74-632b-734f-8767-c1656aa11477",
-                "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" },
-                "language": null
-              },
-              "title": "Your street to scale",
-              "isDone": false,
-              "opensOn": null,
-              "picture": null
-            },
-            {
-              "dueOn": "2026-12-28",
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "4968e5e5-f3f2-7786-823d-2d685be246d9",
-              "kind": "practice",
-              "minutes": null,
-              "opens": { "assignmentId": "4968e5e5-f3f2-7786-823d-2d685be246d9" },
-              "subject": {
-                "id": "6a69be74-632b-734f-8767-c1656aa11477",
-                "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" },
-                "language": null
-              },
-              "title": "Find equal ratios",
-              "isDone": true,
               "opensOn": null,
               "picture": null
             }
-          ],
-          "subject": {
-            "id": "6a69be74-632b-734f-8767-c1656aa11477",
-            "key": "math",
-            "name": { "en": "Mathematics", "es": "Matemáticas" },
-            "language": null
           },
-          "units": [
+          "today": "2026-12-24",
+          "topics": [
             {
+              "done": 0,
               "id": "8f2e48b1-89ae-8cff-8374-0dc298732acf",
               "lessons": [
                 {
@@ -2592,10 +2603,34 @@
                   "picture": null
                 }
               ],
+              "picture": null,
+              "place": "now",
               "title": "Mixes and recipes"
             }
           ],
-          "speakingCourseId": null
+          "work": [
+            {
+              "dueOn": "2026-12-28",
+              "hasWords": false,
+              "isAgain": false,
+              "isMissed": false,
+              "isOpen": true,
+              "isStarted": false,
+              "key": "4968e5e5-f3f2-7786-823d-2d685be246d9",
+              "kind": "practice",
+              "minutes": null,
+              "opens": { "assignmentId": "4968e5e5-f3f2-7786-823d-2d685be246d9" },
+              "subject": {
+                "id": "6a69be74-632b-734f-8767-c1656aa11477",
+                "key": "math",
+                "name": { "en": "Mathematics", "es": "Matemáticas" },
+                "language": null
+              },
+              "title": "Find equal ratios",
+              "opensOn": null,
+              "picture": null
+            }
+          ]
         }
       }
     },
@@ -2668,187 +2703,189 @@
       "operation": "openMyDay",
       "body": {
         "data": {
-          "catchUp": null,
           "events": [],
-          "due": [
-            {
-              "dueOn": "2026-12-28",
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "4968e5e5-f3f2-7786-823d-2d685be246d9",
-              "kind": "practice",
-              "minutes": null,
-              "opens": { "assignmentId": "4968e5e5-f3f2-7786-823d-2d685be246d9" },
-              "subject": {
-                "id": "6a69be74-632b-734f-8767-c1656aa11477",
-                "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" },
-                "language": null
-              },
-              "title": "Find equal ratios",
-              "opensOn": null,
-              "picture": null
-            },
-            {
-              "dueOn": null,
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "8bc6cb6e-f2b1-70dd-8ba7-828d5fc0145b",
-              "kind": "readAloud",
-              "minutes": null,
-              "opens": { "assignmentId": "8bc6cb6e-f2b1-70dd-8ba7-828d5fc0145b" },
-              "subject": {
-                "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
-                "key": "english",
-                "name": { "en": "English language arts", "es": "Inglés" },
-                "language": null
-              },
-              "title": "The bridge of roots",
-              "opensOn": null,
-              "picture": null
-            },
-            {
-              "dueOn": null,
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "a0285788-08a7-7d9d-8872-173bc9f42905",
-              "kind": "lesson",
-              "minutes": 5,
-              "opens": { "assignmentId": "a0285788-08a7-7d9d-8872-173bc9f42905" },
-              "subject": {
-                "id": "6a69be74-632b-734f-8767-c1656aa11477",
-                "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" },
-                "language": null
-              },
-              "title": "Paint that matches",
-              "opensOn": null,
-              "picture": null
-            },
-            {
-              "dueOn": null,
-              "hasWords": true,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "d3ba3b7c-c139-7285-8f88-b9caf1222226",
-              "kind": "writing",
-              "minutes": null,
-              "opens": { "assignmentId": "d3ba3b7c-c139-7285-8f88-b9caf1222226" },
-              "subject": {
-                "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
-                "key": "english",
-                "name": { "en": "English language arts", "es": "Inglés" },
-                "language": null
-              },
-              "title": "Your street",
-              "opensOn": null,
-              "picture": null
-            },
-            {
-              "dueOn": null,
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "afc2ae50-2719-7edc-8f9d-368c7e821761",
-              "kind": "writing",
-              "minutes": null,
-              "opens": { "assignmentId": "afc2ae50-2719-7edc-8f9d-368c7e821761" },
-              "subject": {
-                "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
-                "key": "science",
-                "name": { "en": "Science", "es": "Ciencias" },
-                "language": null
-              },
-              "title": "Two plants",
-              "opensOn": null,
-              "picture": null
-            },
-            {
-              "dueOn": null,
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "01a2ab15-9635-75e8-aa41-2ca8a2859997",
-              "kind": "file",
-              "minutes": null,
-              "opens": { "assignmentId": "01a2ab15-9635-75e8-aa41-2ca8a2859997" },
-              "subject": {
-                "id": "6a69be74-632b-734f-8767-c1656aa11477",
-                "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" },
-                "language": null
-              },
-              "title": "Your street to scale",
-              "opensOn": null,
-              "picture": null
-            }
-          ],
-          "isInClass": false,
-          "next": [],
-          "replies": [
-            {
-              "dueOn": "2026-12-31",
-              "hasWords": true,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "7bbb5c4e-4f0c-7e05-8d0e-78096fe9751e",
-              "kind": "file",
-              "minutes": null,
-              "opens": { "assignmentId": "7bbb5c4e-4f0c-7e05-8d0e-78096fe9751e" },
-              "subject": {
-                "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
-                "key": "science",
-                "name": { "en": "Science", "es": "Ciencias" },
-                "language": null
-              },
-              "title": "A plant in the dark",
-              "opensOn": null,
-              "picture": null
-            }
-          ],
-          "tests": [],
-          "top": {
-            "dueOn": "2026-12-27",
-            "hasWords": false,
-            "isAgain": false,
-            "isMissed": false,
-            "isOpen": true,
-            "isStarted": false,
-            "key": "01a2ab15-9678-72f1-8d70-be9634cdd7b4",
-            "kind": "test",
-            "minutes": null,
-            "opens": { "assignmentId": "01a2ab15-9678-72f1-8d70-be9634cdd7b4" },
-            "subject": {
-              "id": "6a69be74-632b-734f-8767-c1656aa11477",
-              "key": "math",
-              "name": { "en": "Mathematics", "es": "Matemáticas" },
-              "language": null
-            },
-            "title": "Ratios check",
-            "opensOn": "2026-12-23",
-            "picture": null
-          },
           "goal": { "share": 1 },
           "languages": ["en"],
           "today": "2026-12-24",
-          "speaking": []
+          "day": {
+            "catchUp": null,
+            "due": [
+              {
+                "dueOn": "2026-12-28",
+                "hasWords": false,
+                "isAgain": false,
+                "isMissed": false,
+                "isOpen": true,
+                "isStarted": false,
+                "key": "4968e5e5-f3f2-7786-823d-2d685be246d9",
+                "kind": "practice",
+                "minutes": null,
+                "opens": { "assignmentId": "4968e5e5-f3f2-7786-823d-2d685be246d9" },
+                "subject": {
+                  "id": "6a69be74-632b-734f-8767-c1656aa11477",
+                  "key": "math",
+                  "name": { "en": "Mathematics", "es": "Matemáticas" },
+                  "language": null
+                },
+                "title": "Find equal ratios",
+                "opensOn": null,
+                "picture": null
+              },
+              {
+                "dueOn": null,
+                "hasWords": false,
+                "isAgain": false,
+                "isMissed": false,
+                "isOpen": true,
+                "isStarted": false,
+                "key": "8bc6cb6e-f2b1-70dd-8ba7-828d5fc0145b",
+                "kind": "readAloud",
+                "minutes": null,
+                "opens": { "assignmentId": "8bc6cb6e-f2b1-70dd-8ba7-828d5fc0145b" },
+                "subject": {
+                  "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
+                  "key": "english",
+                  "name": { "en": "English language arts", "es": "Inglés" },
+                  "language": null
+                },
+                "title": "The bridge of roots",
+                "opensOn": null,
+                "picture": null
+              },
+              {
+                "dueOn": null,
+                "hasWords": false,
+                "isAgain": false,
+                "isMissed": false,
+                "isOpen": true,
+                "isStarted": false,
+                "key": "a0285788-08a7-7d9d-8872-173bc9f42905",
+                "kind": "lesson",
+                "minutes": 5,
+                "opens": { "assignmentId": "a0285788-08a7-7d9d-8872-173bc9f42905" },
+                "subject": {
+                  "id": "6a69be74-632b-734f-8767-c1656aa11477",
+                  "key": "math",
+                  "name": { "en": "Mathematics", "es": "Matemáticas" },
+                  "language": null
+                },
+                "title": "Paint that matches",
+                "opensOn": null,
+                "picture": null
+              },
+              {
+                "dueOn": null,
+                "hasWords": true,
+                "isAgain": false,
+                "isMissed": false,
+                "isOpen": true,
+                "isStarted": false,
+                "key": "d3ba3b7c-c139-7285-8f88-b9caf1222226",
+                "kind": "writing",
+                "minutes": null,
+                "opens": { "assignmentId": "d3ba3b7c-c139-7285-8f88-b9caf1222226" },
+                "subject": {
+                  "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
+                  "key": "english",
+                  "name": { "en": "English language arts", "es": "Inglés" },
+                  "language": null
+                },
+                "title": "Your street",
+                "opensOn": null,
+                "picture": null
+              },
+              {
+                "dueOn": null,
+                "hasWords": false,
+                "isAgain": false,
+                "isMissed": false,
+                "isOpen": true,
+                "isStarted": false,
+                "key": "afc2ae50-2719-7edc-8f9d-368c7e821761",
+                "kind": "writing",
+                "minutes": null,
+                "opens": { "assignmentId": "afc2ae50-2719-7edc-8f9d-368c7e821761" },
+                "subject": {
+                  "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
+                  "key": "science",
+                  "name": { "en": "Science", "es": "Ciencias" },
+                  "language": null
+                },
+                "title": "Two plants",
+                "opensOn": null,
+                "picture": null
+              },
+              {
+                "dueOn": null,
+                "hasWords": false,
+                "isAgain": false,
+                "isMissed": false,
+                "isOpen": true,
+                "isStarted": false,
+                "key": "01a2ab15-9635-75e8-aa41-2ca8a2859997",
+                "kind": "file",
+                "minutes": null,
+                "opens": { "assignmentId": "01a2ab15-9635-75e8-aa41-2ca8a2859997" },
+                "subject": {
+                  "id": "6a69be74-632b-734f-8767-c1656aa11477",
+                  "key": "math",
+                  "name": { "en": "Mathematics", "es": "Matemáticas" },
+                  "language": null
+                },
+                "title": "Your street to scale",
+                "opensOn": null,
+                "picture": null
+              }
+            ],
+            "isInClass": false,
+            "next": [],
+            "replies": [
+              {
+                "dueOn": "2026-12-31",
+                "hasWords": true,
+                "isAgain": false,
+                "isMissed": false,
+                "isOpen": true,
+                "isStarted": false,
+                "key": "7bbb5c4e-4f0c-7e05-8d0e-78096fe9751e",
+                "kind": "file",
+                "minutes": null,
+                "opens": { "assignmentId": "7bbb5c4e-4f0c-7e05-8d0e-78096fe9751e" },
+                "subject": {
+                  "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
+                  "key": "science",
+                  "name": { "en": "Science", "es": "Ciencias" },
+                  "language": null
+                },
+                "title": "A plant in the dark",
+                "opensOn": null,
+                "picture": null
+              }
+            ],
+            "speaking": [],
+            "tests": [],
+            "top": {
+              "dueOn": "2026-12-27",
+              "hasWords": false,
+              "isAgain": false,
+              "isMissed": false,
+              "isOpen": true,
+              "isStarted": false,
+              "key": "01a2ab15-9678-72f1-8d70-be9634cdd7b4",
+              "kind": "test",
+              "minutes": null,
+              "opens": { "assignmentId": "01a2ab15-9678-72f1-8d70-be9634cdd7b4" },
+              "subject": {
+                "id": "6a69be74-632b-734f-8767-c1656aa11477",
+                "key": "math",
+                "name": { "en": "Mathematics", "es": "Matemáticas" },
+                "language": null
+              },
+              "title": "Ratios check",
+              "opensOn": "2026-12-23",
+              "picture": null
+            }
+          }
         }
       }
     },
@@ -2890,8 +2927,64 @@
         "data": {
           "finishedCourseId": null,
           "languages": ["en"],
-          "others": [
-            {
+          "subject": {
+            "id": "6a69be74-632b-734f-8767-c1656aa11477",
+            "key": "math",
+            "name": { "en": "Mathematics", "es": "Matemáticas" },
+            "language": null
+          },
+          "day": {
+            "catchUp": null,
+            "due": [
+              {
+                "dueOn": null,
+                "hasWords": false,
+                "isAgain": false,
+                "isMissed": false,
+                "isOpen": true,
+                "isStarted": false,
+                "key": "01a2ab15-9635-75e8-aa41-2ca8a2859997",
+                "kind": "file",
+                "minutes": null,
+                "opens": { "assignmentId": "01a2ab15-9635-75e8-aa41-2ca8a2859997" },
+                "subject": {
+                  "id": "6a69be74-632b-734f-8767-c1656aa11477",
+                  "key": "math",
+                  "name": { "en": "Mathematics", "es": "Matemáticas" },
+                  "language": null
+                },
+                "title": "Your street to scale",
+                "opensOn": null,
+                "picture": null
+              },
+              {
+                "dueOn": "2026-12-28",
+                "hasWords": false,
+                "isAgain": false,
+                "isMissed": false,
+                "isOpen": true,
+                "isStarted": false,
+                "key": "4968e5e5-f3f2-7786-823d-2d685be246d9",
+                "kind": "practice",
+                "minutes": null,
+                "opens": { "assignmentId": "4968e5e5-f3f2-7786-823d-2d685be246d9" },
+                "subject": {
+                  "id": "6a69be74-632b-734f-8767-c1656aa11477",
+                  "key": "math",
+                  "name": { "en": "Mathematics", "es": "Matemáticas" },
+                  "language": null
+                },
+                "title": "Find equal ratios",
+                "opensOn": null,
+                "picture": null
+              }
+            ],
+            "isInClass": false,
+            "next": [],
+            "replies": [],
+            "speaking": [],
+            "tests": [],
+            "top": {
               "dueOn": null,
               "hasWords": false,
               "isAgain": false,
@@ -2909,63 +3002,14 @@
                 "language": null
               },
               "title": "Ratios check",
-              "isDone": false,
-              "opensOn": null,
-              "picture": null
-            },
-            {
-              "dueOn": null,
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "01a2ab15-9635-75e8-aa41-2ca8a2859997",
-              "kind": "file",
-              "minutes": null,
-              "opens": { "assignmentId": "01a2ab15-9635-75e8-aa41-2ca8a2859997" },
-              "subject": {
-                "id": "6a69be74-632b-734f-8767-c1656aa11477",
-                "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" },
-                "language": null
-              },
-              "title": "Your street to scale",
-              "isDone": false,
-              "opensOn": null,
-              "picture": null
-            },
-            {
-              "dueOn": "2026-12-28",
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "4968e5e5-f3f2-7786-823d-2d685be246d9",
-              "kind": "practice",
-              "minutes": null,
-              "opens": { "assignmentId": "4968e5e5-f3f2-7786-823d-2d685be246d9" },
-              "subject": {
-                "id": "6a69be74-632b-734f-8767-c1656aa11477",
-                "key": "math",
-                "name": { "en": "Mathematics", "es": "Matemáticas" },
-                "language": null
-              },
-              "title": "Find equal ratios",
-              "isDone": false,
               "opensOn": null,
               "picture": null
             }
-          ],
-          "subject": {
-            "id": "6a69be74-632b-734f-8767-c1656aa11477",
-            "key": "math",
-            "name": { "en": "Mathematics", "es": "Matemáticas" },
-            "language": null
           },
-          "units": [
+          "today": "2026-12-24",
+          "topics": [
             {
+              "done": 0,
               "id": "8f2e48b1-89ae-8cff-8374-0dc298732acf",
               "lessons": [
                 {
@@ -3027,10 +3071,12 @@
                   "picture": null
                 }
               ],
+              "picture": null,
+              "place": "now",
               "title": "Mixes and recipes"
             }
           ],
-          "speakingCourseId": null
+          "work": []
         }
       }
     },
@@ -3041,8 +3087,43 @@
         "data": {
           "finishedCourseId": null,
           "languages": ["en"],
-          "others": [
-            {
+          "subject": {
+            "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
+            "key": "english",
+            "name": { "en": "English language arts", "es": "Inglés" },
+            "language": null
+          },
+          "day": {
+            "catchUp": null,
+            "due": [
+              {
+                "dueOn": null,
+                "hasWords": false,
+                "isAgain": false,
+                "isMissed": false,
+                "isOpen": true,
+                "isStarted": false,
+                "key": "8bc6cb6e-f2b1-70dd-8ba7-828d5fc0145b",
+                "kind": "readAloud",
+                "minutes": null,
+                "opens": { "assignmentId": "8bc6cb6e-f2b1-70dd-8ba7-828d5fc0145b" },
+                "subject": {
+                  "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
+                  "key": "english",
+                  "name": { "en": "English language arts", "es": "Inglés" },
+                  "language": null
+                },
+                "title": "The bridge of roots",
+                "opensOn": null,
+                "picture": null
+              }
+            ],
+            "isInClass": false,
+            "next": [],
+            "replies": [],
+            "speaking": [],
+            "tests": [],
+            "top": {
               "dueOn": null,
               "hasWords": true,
               "isAgain": false,
@@ -3060,32 +3141,13 @@
                 "language": null
               },
               "title": "Your street",
-              "isDone": false,
               "opensOn": null,
               "picture": null
-            },
-            {
-              "dueOn": null,
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "8bc6cb6e-f2b1-70dd-8ba7-828d5fc0145b",
-              "kind": "readAloud",
-              "minutes": null,
-              "opens": { "assignmentId": "8bc6cb6e-f2b1-70dd-8ba7-828d5fc0145b" },
-              "subject": {
-                "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
-                "key": "english",
-                "name": { "en": "English language arts", "es": "Inglés" },
-                "language": null
-              },
-              "title": "The bridge of roots",
-              "isDone": false,
-              "opensOn": null,
-              "picture": null
-            },
+            }
+          },
+          "today": "2026-12-24",
+          "topics": [],
+          "work": [
             {
               "dueOn": null,
               "hasWords": false,
@@ -3104,7 +3166,6 @@
                 "language": null
               },
               "title": "The Crow and the Pitcher",
-              "isDone": true,
               "opensOn": null,
               "picture": null
             },
@@ -3126,7 +3187,6 @@
                 "language": null
               },
               "title": "The Lion and the Mouse",
-              "isDone": true,
               "opensOn": null,
               "picture": null
             },
@@ -3148,19 +3208,10 @@
                 "language": null
               },
               "title": "The octopus who escaped",
-              "isDone": true,
               "opensOn": null,
               "picture": null
             }
-          ],
-          "subject": {
-            "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
-            "key": "english",
-            "name": { "en": "English language arts", "es": "Inglés" },
-            "language": null
-          },
-          "units": [],
-          "speakingCourseId": null
+          ]
         }
       }
     },
@@ -3171,8 +3222,21 @@
         "data": {
           "finishedCourseId": null,
           "languages": ["en"],
-          "others": [
-            {
+          "subject": {
+            "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
+            "key": "science",
+            "name": { "en": "Science", "es": "Ciencias" },
+            "language": null
+          },
+          "day": {
+            "catchUp": null,
+            "due": [],
+            "isInClass": false,
+            "next": [],
+            "replies": [],
+            "speaking": [],
+            "tests": [],
+            "top": {
               "dueOn": null,
               "hasWords": false,
               "isAgain": false,
@@ -3190,10 +3254,13 @@
                 "language": null
               },
               "title": "Two plants",
-              "isDone": false,
               "opensOn": null,
               "picture": null
-            },
+            }
+          },
+          "today": "2026-12-24",
+          "topics": [],
+          "work": [
             {
               "dueOn": "2026-12-31",
               "hasWords": true,
@@ -3212,19 +3279,10 @@
                 "language": null
               },
               "title": "A plant in the dark",
-              "isDone": true,
               "opensOn": null,
               "picture": null
             }
-          ],
-          "subject": {
-            "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
-            "key": "science",
-            "name": { "en": "Science", "es": "Ciencias" },
-            "language": null
-          },
-          "units": [],
-          "speakingCourseId": null
+          ]
         }
       }
     },
