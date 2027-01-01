@@ -71,7 +71,6 @@ import com.zoonk.schools.ui.QuestionPage
 import com.zoonk.schools.ui.SchoolCrest
 import com.zoonk.schools.ui.ShownSchool
 import com.zoonk.schools.ui.StepPage
-import com.zoonk.schools.ui.cursorHere
 import com.zoonk.schools.ui.rememberOpenSchoolPage
 import com.zoonk.android.R as ZoonkR
 
@@ -307,7 +306,7 @@ private fun AddressStep(
         OutlinedTextField(
             state = field,
             modifier =
-                Modifier.fillMaxWidth().cursorHere().semantics {
+                Modifier.fillMaxWidth().semantics {
                     contentType = fills
                     if (problem != null) error(problem)
                 },
