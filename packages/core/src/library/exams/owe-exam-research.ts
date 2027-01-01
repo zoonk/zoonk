@@ -35,7 +35,10 @@ function isForLearnersJob({ exam, goal }: { exam: LearnerExamBlueprint; goal: Go
 }
 
 /** The exam the goal is on, with what the answer leaves of it: a shared one that isn't theirs is let go. */
-async function keepLearnersExam(tx: TransactionClient, goal: Goal): Promise<{ isTheirs: boolean }> {
+async function keepLearnersExam(
+  tx: TransactionClient,
+  goal: Goal,
+): Promise<{ goal: Goal; isTheirs: boolean }> {
   const [exam, reading] = await Promise.all([
     goal.examId ? findExam(goal.examId, tx) : null,
     loadLearnerBlueprint(goal, tx),
@@ -45,19 +48,19 @@ async function keepLearnersExam(tx: TransactionClient, goal: Goal): Promise<{ is
   const isOtherJob = reading !== null && !isForLearnersJob({ exam: reading, goal });
 
   if (!isOtherExam && !isOtherJob) {
-    return { isTheirs: reading !== null };
+    return { goal, isTheirs: reading !== null };
   }
 
-  foundRow(
+  const kept = foundRow(
     await tx
       .update(tables.goals)
       .set({ examBlueprintId: null, ...(isOtherExam && { examId: null }) })
       .where(eq(tables.goals.id, goal.id))
-      .returning({ id: tables.goals.id }),
+      .returning(),
   );
 
   await refreshTestSummary({ goalId: goal.id, tx });
-  return { isTheirs: false };
+  return { goal: kept, isTheirs: false };
 }
 
 /**
@@ -83,25 +86,28 @@ export async function oweExamIdentityResearch(
     after.contentCountry !== before.contentCountry ||
     readExamJob(after) !== readExamJob(before);
 
-  if (!(wasOwed || moved) || isIdentityOwed(after) || (await loadAskedExam(after, tx))) {
+  if (!wasOwed && !moved) {
     return;
   }
 
-  const { isTheirs } = await keepLearnersExam(tx, after);
+  // Before anything waits for another answer: its screen would ask about an exam that isn't theirs.
+  const { goal, isTheirs } = await keepLearnersExam(tx, after);
 
-  if (isTheirs && !wasOwed && !movedNotice) {
+  const isSettled = isTheirs && !wasOwed && !movedNotice;
+
+  if (isSettled || isIdentityOwed(goal) || (await loadAskedExam(goal, tx))) {
     return;
   }
 
   await oweFollowUps({
     db: tx,
-    followUps: [{ input: { goalId: after.id }, kind: "researchGoal" }],
-    userId: after.userId,
+    followUps: [{ input: { goalId: goal.id }, kind: "researchGoal" }],
+    userId: goal.userId,
   });
 
   const rebuilds = movedNotice || !isTheirs;
 
   if (rebuilds && parsePlanGraph(before.plan?.graph).skills.length > 0) {
-    await oweGoalCurriculumRebuild({ db: tx, goal: after });
+    await oweGoalCurriculumRebuild({ db: tx, goal });
   }
 }
