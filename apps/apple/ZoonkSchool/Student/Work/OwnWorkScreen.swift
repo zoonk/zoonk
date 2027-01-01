@@ -179,19 +179,21 @@ private struct HandInSections: View {
       && (isWriting || task.isText || work.accepts.count == 1 || !flow.text.isEmpty)
   }
 
-  /// Once it's checked point by point, the reply already shows the text.
-  private var isInReply: Bool { task.state == .checked && work.reply?.points.isEmpty == false }
+  /// Read point by point, the reply already shows the text with the question over it.
+  private var isInReply: Bool {
+    !isOpen && task.state != .handedIn && work.reply?.points.isEmpty == false
+  }
 
   var body: some View {
     if let reply = work.reply, task.state != .handedIn {
       if !reply.words.isEmpty {
         Section { TeacherReplyWords(words: reply.words, from: reply.from?.value1) }
       }
-      if !reply.points.isEmpty { TextReply(reply: reply) }
+      if !reply.points.isEmpty { TextReply(reply: reply, prompt: isInReply ? work.prompt : "") }
     }
 
     // The parts of one page, a page's gap apart, rather than rows of one list.
-    if !work.prompt.isEmpty {
+    if !work.prompt.isEmpty, !isInReply {
       Section {
         HStack(alignment: .top, spacing: 16) {
           Text(verbatim: work.prompt)

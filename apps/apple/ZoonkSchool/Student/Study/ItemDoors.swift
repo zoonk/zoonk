@@ -39,15 +39,13 @@ struct ItemDoor: View {
   let opener: ItemOpener
   /// What it's called here, where a list names it its own way.
   var title: String?
-  /// In place of its own, such as an envelope for words from their teacher.
-  var kind: PictureKind?
   /// One short thing more, such as its day.
   var line: String?
   var isDone = false
 
   var body: some View {
     Door(
-      title ?? item.title, art: kind.map(Art.kind) ?? .item(item, languages: languages),
+      title ?? item.title, art: .item(item, languages: languages),
       line: line, isDone: isDone, isBusy: opener.isOpening(item),
       open: item.isOpen
         ? {

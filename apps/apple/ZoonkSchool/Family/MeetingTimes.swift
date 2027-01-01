@@ -147,38 +147,17 @@ private struct TimePicking: View {
   }
 
   var body: some View {
-    let days = MeetingSlot.byDay(
-      offered.times.map { MeetingSlot(id: $0.id, startsAt: $0.startsAt) },
-      timeZone: offered.timeZone)
-
     VStack(alignment: .leading, spacing: 28) {
-      ForEach(days, id: \.first?.id) { slots in
-        if let first = slots.first {
-          VStack(alignment: .leading, spacing: 12) {
-            Text(verbatim: SchoolDay.day(first.startsAt, in: offered.timeZone, inFull: true))
-              .sectionTitleStyle()
-
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: least), spacing: 12)], spacing: 12) {
-              ForEach(slots) { slot in
-                let isPicked = slot.id == current
-
-                Button {
-                  picked = slot.id
-                } label: {
-                  Text(verbatim: SchoolDay.time(slot.startsAt, in: offered.timeZone))
-                    .typeStyle(.stepHeading.weight(.semibold).monospacedDigit())
-                    .foregroundStyle(Color(isPicked ? .background : .foreground))
-                    .frame(maxWidth: .infinity, minHeight: 52)
-                    .background(
-                      Color(isPicked ? .foreground : .background),
-                      in: .rect(cornerRadius: Radius.lg, style: .continuous))
-                }
-                .buttonStyle(.press)
-                .accessibilityAddTraits(isPicked ? .isSelected : [])
-              }
-            }
-          }
+      ForEach(ways, id: \.self) { way in
+        // Whether there's a trip to make comes before any hour.
+        Label {
+          Text(way.words)
+        } icon: {
+          Image(systemName: way.symbol)
         }
+        .typeStyle(.stepHeading)
+
+        ForEach(days(by: way), id: \.first?.id) { day($0) }
       }
 
       BusyButton(isBusy: isBusy) {
@@ -192,6 +171,55 @@ private struct TimePicking: View {
       .buttonSizing(.flexible)
       .controlSize(.extraLarge)
       .disabled(current == nil && !isBusy)
+    }
+  }
+
+  private var ways: [OfferedTimes.TakenPayload.HowPayload] {
+    offered.times.reduce(into: []) { ways, time in
+      let way = Self.way(of: time)
+      if !ways.contains(way) { ways.append(way) }
+    }
+  }
+
+  private static func way(
+    of time: OfferedTimes.TimesPayloadPayload
+  ) -> OfferedTimes.TakenPayload.HowPayload {
+    .init(rawValue: time.how.rawValue) ?? .inPerson
+  }
+
+  private func days(by way: OfferedTimes.TakenPayload.HowPayload) -> [[MeetingSlot]] {
+    MeetingSlot.byDay(
+      offered.times.filter { Self.way(of: $0) == way }
+        .map { MeetingSlot(id: $0.id, startsAt: $0.startsAt) },
+      timeZone: offered.timeZone)
+  }
+
+  @ViewBuilder private func day(_ slots: [MeetingSlot]) -> some View {
+    if let first = slots.first {
+      VStack(alignment: .leading, spacing: 12) {
+        Text(verbatim: SchoolDay.day(first.startsAt, in: offered.timeZone, inFull: true))
+          .sectionTitleStyle()
+
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: least), spacing: 12)], spacing: 12) {
+          ForEach(slots) { slot in
+            let isPicked = slot.id == current
+
+            Button {
+              picked = slot.id
+            } label: {
+              Text(verbatim: SchoolDay.time(slot.startsAt, in: offered.timeZone))
+                .typeStyle(.stepHeading.weight(.semibold).monospacedDigit())
+                .foregroundStyle(Color(isPicked ? .background : .foreground))
+                .frame(maxWidth: .infinity, minHeight: 52)
+                .background(
+                  Color(isPicked ? .foreground : .background),
+                  in: .rect(cornerRadius: Radius.lg, style: .continuous))
+            }
+            .buttonStyle(.press)
+            .accessibilityAddTraits(isPicked ? .isSelected : [])
+          }
+        }
+      }
     }
   }
 }

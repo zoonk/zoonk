@@ -29,7 +29,7 @@ struct TeacherReplyWords: View {
   }
 
   private static var teacher: String {
-    String(localized: "Your teacher wrote", table: "Today")
+    String(localized: "Your teacher wrote", table: "Study")
   }
 }
 
@@ -160,29 +160,18 @@ extension TypeStyle {
     size: 18, relativeTo: .body, weight: .regular, lineHeight: 2)
 }
 
-/// What a teacher made of a text, for the student who wrote it: what works first, beside their own
-/// words. Blue does what was asked, amber is where to look again, and pressing one opens its point,
-/// so color never says it alone.
+/// What a teacher made of a text, for the student who wrote it: how much of each point is there, and
+/// then their own words, marked. Blue does what was asked, amber is where to look again, and pressing
+/// one opens its point, so color never says it alone.
 struct TextReply: View {
   private static let topLevel = 4
 
   let reply: WorkToHandIn.ReplyPayload
+  /// What was asked, over what they wrote. Empty where the page says it itself.
+  let prompt: String
   @State private var openID: String?
 
   var body: some View {
-    Section {
-      Text(markedText)
-        .typeStyle(.markedPassage)
-        .environment(
-          \.openURL,
-          OpenURLAction { url in
-            press(url.lastPathComponent)
-            return .handled
-          }
-        )
-        .listBlock()
-    }
-
     Section {
       ForEach(reply.points, id: \.id) { point in
         if point.span == nil {
@@ -197,6 +186,26 @@ struct TextReply: View {
           .accessibilityAddTraits(openID == point.id ? .isSelected : [])
         }
       }
+    }
+
+    Section {
+      VStack(alignment: .leading, spacing: 12) {
+        if !prompt.isEmpty {
+          Text(verbatim: prompt)
+            .typeStyle(.note)
+            .foregroundStyle(.mutedForeground)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        Text(markedText)
+          .typeStyle(.markedPassage)
+          .environment(
+            \.openURL,
+            OpenURLAction { url in
+              press(url.lastPathComponent)
+              return .handled
+            })
+      }
+      .listBlock()
     }
   }
 

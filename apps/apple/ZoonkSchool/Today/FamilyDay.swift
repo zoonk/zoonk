@@ -77,13 +77,13 @@ struct FamilyAwayButton: View {
       } label: {
         if coming.count > 1 {
           Text(
-            "Somebody’s away or late", tableName: "Family",
+            "Say who’s away or late", tableName: "Family",
             comment:
               "[button] A parent with several children says that one won't come to school, or comes later."
           )
         } else {
           Text(
-            "\(first.name) is away or late", tableName: "Family",
+            "Say \(first.name) is away or late", tableName: "Family",
             comment:
               "[button] A parent says that their only child at school, %@, won't come, or comes later."
           )

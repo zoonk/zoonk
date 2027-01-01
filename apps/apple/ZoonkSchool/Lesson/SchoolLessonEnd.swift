@@ -24,6 +24,15 @@ struct SchoolLessonEnd: View {
       } else {
         StudyEnd(title: title) {
           if let marks = completion.summary?.marks { StudyEndMarks(marks: marks) }
+          // It moves with what they just did.
+          if let share = dependencies.today.student.value?.goal?.value1.share {
+            ClassGoalRoad(
+              share: share,
+              hasBuddies: dependencies.sessions.current?.who.isTeen != true
+            )
+            .frame(maxWidth: 360)
+            .padding(.top, 16)
+          }
         } foot: {
           if let next = completion.summary?.next {
             HStack(spacing: 12) {
@@ -35,6 +44,7 @@ struct SchoolLessonEnd: View {
         }
       }
     }
+    .loads(dependencies.today.student, refreshable: false)
     .toolbar(removing: .title)
     .bottomBar(note: note) { actions }
     .onVisitEnd { opening.leave() }

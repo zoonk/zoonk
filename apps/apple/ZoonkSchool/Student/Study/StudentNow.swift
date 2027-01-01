@@ -157,7 +157,9 @@ struct StudentNow<First: View, After: View>: View {
 
   private var cards: [Card] {
     var cards: [Card] = []
-    let wrote = String(localized: "Your teacher wrote", table: "Today")
+    let checked = String(
+      localized: "Your teacher checked it", table: "Today",
+      comment: "Under a student's work on their Today: there's something to read about it.")
     let hasLanguage = day.languageNow(in: languages) != nil
 
     if let days = day.daysMissed, day.now != nil || hasLanguage {
@@ -168,9 +170,9 @@ struct StudentNow<First: View, After: View>: View {
             router.open(CatchUpPage())
           }))
     }
-    cards += day.replies.map { card($0, kind: .message, line: wrote) }
+    cards += day.replies.map { card($0, line: checked) }
     cards += day.due.map {
-      card($0, kind: $0.hasWords ? .message : nil, line: $0.hasWords ? wrote : dueDay($0))
+      card($0, line: $0.hasWords ? checked : dueDay($0))
     }
     cards += day.tests.map { card($0, line: testLine($0)) }
     cards += events.map { event in
@@ -192,10 +194,10 @@ struct StudentNow<First: View, After: View>: View {
     return cards
   }
 
-  private func card(_ item: StudentItem, kind: PictureKind? = nil, line: String? = nil) -> Card {
+  private func card(_ item: StudentItem, line: String? = nil) -> Card {
     Card(
       item.key,
-      ItemDoor(item: item, languages: languages, opener: opener, kind: kind, line: line))
+      ItemDoor(item: item, languages: languages, opener: opener, line: line))
   }
 
   private func testLine(_ item: StudentItem) -> String? {

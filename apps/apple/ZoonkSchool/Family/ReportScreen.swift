@@ -79,15 +79,29 @@ private struct ReportRows: View {
         if let home = report.atHome { Section { AtHome(home: home).listBlock() } }
       }
 
-      Section { doors(term).listBlock() }
+      if term == nil {
+        // Before the school shared a grade, what there is stands right here.
+        DaysAtSchool(read: details.days)
+        if let tests = report?.tests, !tests.isEmpty { NewestTests(tests: tests) }
+      }
+
+      if !doors(beside: term).isEmpty || term != nil {
+        Section { doors(term).listBlock() }
+      }
 
       if let writing = details.writing { ShownPage(writing: writing, child: child) }
     }
   }
 
+  private func doors(beside term: SchoolSchemas.SharedTerm?) -> [ReportPart] {
+    ReportPart.allCases.filter { part in
+      part.isThere(in: details) && (term != nil || (part != .days && part != .tests))
+    }
+  }
+
   private func doors(_ term: SchoolSchemas.SharedTerm?) -> some View {
     Doors {
-      ForEach(ReportPart.allCases.filter { $0.isThere(in: details) }, id: \.self) { part in
+      ForEach(doors(beside: term), id: \.self) { part in
         Door(String(localized: part.title), kind: part.picture) {
           router.show(sheet: ReportPartPage(childID: child.id, part: part))
         }
@@ -247,6 +261,36 @@ private struct ReportPartSheet: View {
           Text(verbatim: PlanDate.text(note.day, today: details.today))
         }
       }
+    }
+  }
+}
+
+/// The last few, and then how many more there are.
+private struct NewestTests: View {
+  private static let most = 3
+
+  @State private var showsAll = false
+
+  let tests: [SchoolSchemas.SharedTest]
+
+  var body: some View {
+    let isCut = !showsAll && tests.count > Self.most + 1
+
+    Section {
+      ForEach(isCut ? Array(tests.prefix(Self.most)) : tests, id: \.assignmentId) {
+        SharedTestRow(test: $0)
+      }
+      if isCut {
+        Button {
+          showsAll = true
+        } label: {
+          Text(verbatim: MoreDoor.words(tests.count - Self.most))
+        }
+        .buttonStyle(.ghost.onEdge(.leading))
+        .buttonTone(.quiet)
+      }
+    } header: {
+      SectionTitle(Text("Tests", tableName: "Family"))
     }
   }
 }

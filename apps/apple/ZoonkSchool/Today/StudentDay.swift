@@ -1,8 +1,8 @@
 import SwiftUI
 import ZoonkSchoolsAPI
 
-/// A student's Today. One who doesn't read yet sees pictures, and everybody else what's now, what's
-/// next as cards and how far their class is, with nothing about what they owe.
+/// A student's Today. One who doesn't read yet sees pictures, and everybody else what's now and what's
+/// next as cards, with nothing about what they owe.
 struct StudentDayPage: View {
   /// The page's own, since its rows leave as they're scrolled.
   @State private var opener = ItemOpener()
@@ -64,10 +64,6 @@ private struct StudentDay: View {
       // A buddy is there to do lessons with.
       if sessions.here.school?.hasLessons != false, who?.buddy == nil, !isTeen { pickBuddy }
     }
-
-    if let share = day.goal?.value1.share {
-      ClassGoalLine(share: share, hasBuddies: !isTeen, isQuiet: true)
-    }
   }
 
   private var pickBuddy: some View {
@@ -111,7 +107,7 @@ struct ClassTeam: View {
 
   var body: some View {
     HStack(alignment: .bottom, spacing: -height * 0.08) {
-      ForEach(ClassGoalLine.team, id: \.self) {
+      ForEach(ClassGoalRoad.team, id: \.self) {
         BuddyFigure(look: .atSchool($0), height: height, expression: .cheer)
       }
     }
@@ -154,7 +150,7 @@ private struct YoungDay: View {
     let all =
       items.map {
         Thing(
-          id: $0.key, art: $0.hasWords ? .kind(.message) : .item($0, languages: languages),
+          id: $0.key, art: .item($0, languages: languages),
           title: $0.title, item: $0.isOpen ? $0 : nil)
       }
       + shown.events.map {
