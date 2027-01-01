@@ -1,12 +1,6 @@
 import { useWorkQuestion, useWorkWords } from "@/components/company/work-words";
 import { WORK_STICKERS } from "@/components/required/work-stickers";
-import {
-  FINDER_PLACES,
-  type FinderPlace,
-  type FoundWork,
-  type LawsIn,
-  toPlaceCode,
-} from "@/lib/law-finder";
+import { type AllLaws, FINDER_PLACES, FINDER_REGIONS, type FinderPlace } from "@/lib/law-finder";
 import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
 import { getSticker } from "@zoonk/learn/stickers/stickers";
 import { Flag } from "@zoonk/ui/components/language-flag";
@@ -18,6 +12,9 @@ import { PLACE_NAME } from "./finder-css";
 const FLAGS = { BR: "br", EU: "eu", GB: "gb", US: "us" } as const;
 
 const WORK_PICTURE_SIZE = 56;
+
+/** The small file, which a phone draws a hair larger than it is, so twenty of them stay light. */
+const WORK_PICTURE_FILE = "48px";
 
 function useRegionQuestion(): Record<FinderPlace, string> {
   const t = useExtracted();
@@ -46,18 +43,16 @@ function useRegionQuestion(): Record<FinderPlace, string> {
 function RegionSelect({
   first,
   place,
-  regions,
 }: {
   /** The one picked before anybody does. */
   first: string;
   place: FinderPlace;
-  regions: LawsIn["regions"];
 }) {
   const nameOf = useLawPlaceName();
   const question = useRegionQuestion()[place];
 
-  const options = regions
-    .map((region) => ({ code: toPlaceCode(region), name: nameOf(region) }))
+  const options = FINDER_REGIONS[place]
+    .map((region) => ({ code: region.code, name: nameOf(region) }))
     .toSorted((one, other) => one.name.localeCompare(other.name));
 
   return (
@@ -76,32 +71,35 @@ function RegionSelect({
   );
 }
 
-function WorkTile({ work: { activity, codes } }: { work: FoundWork }) {
+function WorkTile({ work: { activity, codes } }: { work: AllLaws["work"][number] }) {
   const words = useWorkWords();
 
   return (
-    <label className="st-card teams-finder-tile" data-in={codes?.join(" ")}>
+    <label className="st-card teams-finder-tile" data-in={codes.join(" ")}>
       <input className="sr-only" type="checkbox" value={activity} />
       <LessonPicture
         loading="lazy"
         picture={getSticker(WORK_STICKERS[activity])}
         size={WORK_PICTURE_SIZE}
+        sizes={WORK_PICTURE_FILE}
       />
       <span>{words[activity]}</span>
     </label>
   );
 }
 
+const WORK_TITLE_ID = "work-title";
+
 /** Where they are, then what their people do there, each a picture to press. */
 export function FinderPicks({
-  found,
   member,
   place: firstPlace,
+  work,
 }: {
-  found: Readonly<Record<FinderPlace, LawsIn>>;
   /** The country of the union picked before anybody does. */
   member: string;
   place: FinderPlace;
+  work: AllLaws["work"];
 }) {
   const t = useExtracted();
   const names = usePlaceNames();
@@ -109,13 +107,14 @@ export function FinderPicks({
 
   return (
     <>
-      <fieldset className="teams-finder-places">
-        <legend className="sr-only">
-          {t({
-            description: "Read aloud: over the places a law can be seen for.",
-            message: "Where",
-          })}
-        </legend>
+      <div
+        aria-label={t({
+          description: "Read aloud: over the places a law can be seen for.",
+          message: "Where",
+        })}
+        className="teams-finder-places"
+        role="group"
+      >
         {FINDER_PLACES.map((place) => (
           <label className="st-card teams-finder-place" key={place}>
             <input
@@ -130,24 +129,17 @@ export function FinderPicks({
           </label>
         ))}
         {FINDER_PLACES.map((place) => (
-          <RegionSelect
-            first={place === "EU" ? member : ""}
-            key={place}
-            place={place}
-            regions={found[place].regions}
-          />
+          <RegionSelect first={place === "EU" ? member : ""} key={place} place={place} />
         ))}
-      </fieldset>
-      {FINDER_PLACES.map((place) => (
-        <fieldset className="teams-finder-work" data-place={place} key={place}>
-          <legend>{question}</legend>
-          <div>
-            {found[place].work.map((work) => (
-              <WorkTile key={work.activity} work={work} />
-            ))}
-          </div>
-        </fieldset>
-      ))}
+      </div>
+      <div aria-labelledby={WORK_TITLE_ID} className="teams-finder-work" role="group">
+        <p id={WORK_TITLE_ID}>{question}</p>
+        <div>
+          {work.map((one) => (
+            <WorkTile key={one.activity} work={one} />
+          ))}
+        </div>
+      </div>
     </>
   );
 }

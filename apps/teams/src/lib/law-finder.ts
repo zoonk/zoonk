@@ -33,24 +33,34 @@ export type Often = Pick<Clock, "everyMonths" | "monthsAtFirst" | "often">;
 
 export type FoundLaw = {
   card: LawCard;
-  /** Left out where it's the same in the whole place. */
-  codes?: readonly string[];
+  /** Where it holds: a whole place ("US") or some of it ("US-TX"). */
+  codes: readonly string[];
   isInPerson: boolean;
   /** Null where its places differ, so no line tells one state another's number. */
   often: Often | null;
 };
 
-/** Short, and only ever read beside the place it's in. */
-export function toPlaceCode({ country, region }: Place): string {
-  return region ?? country;
-}
+type Region = Place & { code: string };
 
 /** The states, members or nations of a place. */
-export function listFinderRegions(place: FinderPlace): Place[] {
-  return place === "EU"
-    ? [...EUROPEAN_UNION].map((country) => ({ country }))
-    : listRegions(place).map(({ code }) => ({ country: place, region: code }));
+function listRegionsOf(place: FinderPlace): Region[] {
+  const regions: Place[] =
+    place === "EU"
+      ? [...EUROPEAN_UNION].map((country) => ({ country }))
+      : listRegions(place).map(({ code }) => ({ country: place, region: code }));
+
+  return regions.map((region) => ({
+    ...region,
+    code: `${place}-${region.region ?? region.country}`,
+  }));
 }
+
+export const FINDER_REGIONS: Readonly<Record<FinderPlace, readonly Region[]>> = {
+  BR: listRegionsOf("BR"),
+  EU: listRegionsOf("EU"),
+  GB: listRegionsOf("GB"),
+  US: listRegionsOf("US"),
+};
 
 function toOften(card: LawCard, places: readonly Place[]): Often | null {
   const all = places.map((place): Often => {
@@ -63,15 +73,21 @@ function toOften(card: LawCard, places: readonly Place[]): Often | null {
   return first && isOne ? first : null;
 }
 
-function toFoundLaw(card: LawCard, regions: readonly Place[]): FoundLaw {
-  const here = regions.filter((place) => holdsIn(card.places, place) === "yes");
+function toFoundLaw(card: LawCard): FoundLaw {
+  const place = FINDER_PLACE_OF[getLawPlace(card)];
+  const regions = FINDER_REGIONS[place];
+  const here = regions.filter((region) => holdsIn(card.places, region) === "yes");
 
   return {
     card,
-    codes: here.length < regions.length ? here.map((place) => toPlaceCode(place)) : undefined,
-    isInPerson: here.every((place) => getWayTaught(card, { place }) === "inPerson"),
+    codes: here.length < regions.length ? here.map(({ code }) => code) : [place],
+    isInPerson: here.every((region) => getWayTaught(card, { place: region }) === "inPerson"),
     often: toOften(card, here),
   };
+}
+
+function isWhole(code: string): boolean {
+  return FINDER_PLACES.some((place) => place === code);
 }
 
 /** Good advice, or what a law only orders of a few. */
@@ -85,30 +101,26 @@ function rankLaw({ card, codes }: FoundLaw): number {
     return 0;
   }
 
-  return codes ? 2 : 1;
+  return codes.some((code) => isWhole(code)) ? 1 : 2;
 }
 
-export type FoundWork = { activity: Activity; codes?: readonly string[] };
+/** A kind of work, and where some law is about it. */
+function toFoundWork(activity: Activity, laws: readonly FoundLaw[]) {
+  const codes = [
+    ...new Set(
+      laws.filter(({ card }) => card.work?.includes(activity)).flatMap((law) => law.codes),
+    ),
+  ];
 
-/** Where some law is about it. Left out of `codes` where that's everywhere. */
-function toFoundWork(activity: Activity, laws: readonly FoundLaw[]): FoundWork[] {
-  const about = laws.filter(({ card }) => card.work?.includes(activity));
-
-  if (about.length === 0) {
-    return [];
-  }
-
-  return about.some(({ codes }) => !codes)
-    ? [{ activity }]
-    : [{ activity, codes: [...new Set(about.flatMap(({ codes = [] }) => codes))] }];
+  const whole = codes.filter((code) => isWhole(code));
+  const isIn = (code: string) => whole.some((place) => code.startsWith(`${place}-`));
+  return { activity, codes: codes.filter((code) => !isIn(code)) };
 }
 
-export function findLawsIn(place: FinderPlace) {
-  const regions = listFinderRegions(place);
-
+/** Every law we read, for a page that hides what isn't where somebody is or what their people do. */
+export function findAllLaws() {
   const laws = lawCards
-    .filter((card) => FINDER_PLACE_OF[getLawPlace(card)] === place)
-    .map((card) => toFoundLaw(card, regions))
+    .map((card) => toFoundLaw(card))
     .toSorted(
       (one, other) => rankLaw(one) - rankLaw(other) || rankCard(one.card) - rankCard(other.card),
     );
@@ -116,12 +128,11 @@ export function findLawsIn(place: FinderPlace) {
   return {
     advised: laws.filter((law) => isAdvised(law)),
     asked: laws.filter((law) => !isAdvised(law)),
-    regions,
-    work: ACTIVITIES.flatMap((activity) => toFoundWork(activity, laws)),
+    work: ACTIVITIES.map((activity) => toFoundWork(activity, laws)),
   };
 }
 
-export type LawsIn = ReturnType<typeof findLawsIn>;
+export type AllLaws = ReturnType<typeof findAllLaws>;
 
 /** The page is built once for each currency, and each belongs to a place whose laws we read. */
 const PLACE_OF_CURRENCY: Partial<Record<BillCurrency, FinderPlace>> = {
@@ -156,8 +167,10 @@ export function getFirstPlace({
   currency: BillCurrency;
   locale: SupportedLocale;
 }): { member: string; place: FinderPlace } {
+  const member = MEMBER_OF_LOCALE[locale];
+
   return {
-    member: MEMBER_OF_LOCALE[locale] ?? "",
+    member: member ? `EU-${member}` : "",
     place: PLACE_OF_CURRENCY[currency] ?? getPlaceOfReaders(locale),
   };
 }

@@ -1,5 +1,5 @@
 import { useLawOften } from "@/components/required/use-rule-words";
-import { type FoundLaw, type LawsIn } from "@/lib/law-finder";
+import { type AllLaws, type FoundLaw } from "@/lib/law-finder";
 import { getLawLocales, getLawPath, listUnnamedStates } from "@/lib/laws";
 import { getLawPicture } from "@zoonk/core/requirements/law-pictures";
 import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
@@ -61,7 +61,7 @@ function LawCover({ law }: { law: FoundLaw }) {
   const states = listUnnamedStates(card).map((place) => placeOf(place));
 
   return (
-    <li data-in={codes?.join(" ")} data-work={card.work?.join(" ")}>
+    <li data-in={codes.join(" ")} data-work={card.work?.join(" ")}>
       <Link href={getLawPath(card)} locale={shown} prefetch={false}>
         <LessonPicture
           loading="lazy"
@@ -95,7 +95,7 @@ function LawCovers({ laws, title }: { laws: readonly FoundLaw[]; title: ReactNod
   );
 }
 
-export function FoundLaws({ found: { advised, asked } }: { found: LawsIn }) {
+export function FoundLaws({ found: { advised, asked } }: { found: AllLaws }) {
   const t = useExtracted();
   const monthOf = useReadMonth();
 

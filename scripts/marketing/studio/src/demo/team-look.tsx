@@ -8,6 +8,7 @@ import { MonthFlag, MonthRoad, MonthStop } from "@/components/look/month-road";
 import { NeedField } from "@/components/look/need-field";
 import { SettleCard } from "@/components/look/settle-card";
 import { HeadCount, HeadLine, ThingHead } from "@/components/look/thing-head";
+import { FINCH_GROUND } from "@/components/scene/finch-team";
 import { PeopleMeter } from "@zoonk/learn/_components/people-meter";
 import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { getSticker } from "@zoonk/learn/stickers/stickers";
@@ -18,10 +19,8 @@ import { FileTextIcon } from "lucide-react";
 import { LookPeople } from "./team-look-people";
 import { LookPractice } from "./team-look-practice";
 import { LookSection } from "./team-look-section";
-import { FINCH_HOME } from "./team-people";
 
 const OPEN = { href: "#thing" };
-const GROUND = { company: FINCH_HOME.color };
 const FACE = { day: 48, settle: 56 };
 const CARLA = { id: "carla", name: "Carla Nunes" };
 const HUGO = { id: "hugo", name: "Hugo Prado" };
@@ -220,19 +219,23 @@ function Months() {
 function Heads() {
   return (
     <LookSection title="A page’s head">
-      <ThingHead ground={GROUND} picture={getSticker("headphones")} title="How we answer customers">
+      <ThingHead
+        ground={FINCH_GROUND}
+        picture={getSticker("headphones")}
+        title="How we answer customers"
+      >
         <HeadCount by="Monday" done={4} open={OPEN} total={6} />
       </ThingHead>
       <ThingHead picture={getSticker("balance scale")} title="Sexual harassment at work">
         <HeadCount by="January 7" done={5} total={13} />
       </ThingHead>
-      <ThingHead ground={GROUND} isDraft picture={getSticker("box")} title={DE_TITLE}>
+      <ThingHead ground={FINCH_GROUND} isDraft picture={getSticker("box")} title={DE_TITLE}>
         <HeadLine>
           <FileTextIcon aria-hidden="true" />
           From Packing guide.pdf
         </HeadLine>
       </ThingHead>
-      <ThingHead ground={GROUND} picture={null} title="Closing the shop">
+      <ThingHead ground={FINCH_GROUND} picture={null} title="Closing the shop">
         <HeadCount done={0} total={60} />
       </ThingHead>
     </LookSection>

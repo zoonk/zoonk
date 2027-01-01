@@ -3,6 +3,9 @@ import { PICKED_FACES } from "../look/face/picked-faces";
 
 export type SceneFace = { look: FaceLook; name: string };
 
+/** The color the made-up company chose. */
+export const FINCH_GROUND = { company: "#1f6b52" } as const;
+
 /** People of the made-up company in every picture, each with the face they picked there. */
 export const FINCH_TEAM = {
   carla: { look: PICKED_FACES.willow, name: "Carla Mendes" },

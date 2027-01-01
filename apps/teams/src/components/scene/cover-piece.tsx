@@ -8,6 +8,7 @@ import { Lying } from "./lying";
 export function CoverPiece({
   art,
   children,
+  chip,
   ground = "learn",
   isDraft,
   picture,
@@ -16,6 +17,8 @@ export function CoverPiece({
 }: Placed &
   Pick<ComponentProps<typeof CourseArt>, "art" | "ground" | "isDraft"> & {
     children?: ReactNode;
+    /** In its first corner, such as "Draft". */
+    chip?: ReactNode;
     picture?: StickerName;
     title?: string;
   }) {
@@ -27,7 +30,9 @@ export function CoverPiece({
         isDraft={isDraft}
         loading="lazy"
         picture={picture ? getSticker(picture) : null}
-      />
+      >
+        {chip}
+      </CourseArt>
       {title && (
         <div>
           <b>{title}</b>

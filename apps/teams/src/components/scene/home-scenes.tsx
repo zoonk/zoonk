@@ -11,15 +11,13 @@ import { DocumentPage } from "../look/document-page";
 import { MonthFlag, MonthRoad, MonthStop } from "../look/month-road";
 import { CoverPiece } from "./cover-piece";
 import { FacesPiece } from "./face-piece";
-import { FINCH_TEAM } from "./finch-team";
+import { FINCH_GROUND, FINCH_TEAM } from "./finch-team";
 import { LawFourCard } from "./law-four-card";
 import { Lying } from "./lying";
 import { TeamFace } from "./scene-face";
 import { AnswerPiece, BubblePiece, TalkFacePiece } from "./talk-pieces";
 import { DIANE, useTornSofa } from "./torn-sofa";
-
-/** The color the made-up company chose. */
-const FINCH_GROUND = { company: "#1f6b52" } as const;
+import { useRefundsTitle } from "./use-refunds-title";
 
 /** A day of the made-up company's, in no year anybody reads. */
 const LAST_DAY = "2027-01-07";
@@ -33,37 +31,37 @@ export function HeroScene() {
   const { elena, leo, maya, nina } = FINCH_TEAM;
 
   return (
-    <Scene height={960} phone={380} width={1440}>
+    <Scene height={960} phone={410} width={1440}>
       <CoverPiece
-        at={[-34, 130, 290, -8]}
+        at={[14, 128, 234, -7]}
         picture="bar chart"
-        phone={[-34, 34, 172, -8]}
+        phone={[10, 20, 160, -6]}
         title={t("Excel for everyday work")}
       />
       <CoverPiece
-        at={[-14, 480, 270, 6]}
+        at={[20, 452, 222, 5]}
         ground="neutral"
         layer={3}
         picture="balance scale"
-        phone={[72, 196, 160, 5]}
+        phone={[26, 184, 160, 4]}
         title={titleOf(law.id, law.name)}
       >
         <PeopleMeter className="teams-meter" done={5} total={8} underWay={1} />
       </CoverPiece>
-      <BubblePiece at={[1146, 124, 290, 3]} layer={4} phone={[176, 8, 200, 3]}>
+      <BubblePiece at={[1174, 112, 250, 3]} layer={4} phone={[184, 8, 194, 3]}>
         {useTornSofa()}
       </BubblePiece>
       <TalkFacePiece
         {...DIANE}
-        at={[1180, 292, 220, 0]}
+        at={[1206, 274, 190, 0]}
         mood="annoyed"
-        phone={[236, 122, 136, 0]}
+        phone={[224, 124, 130, 0]}
       />
       <FacesPiece
-        at={[1130, 640, 300, -5]}
+        at={[1168, 560, 256, -5]}
         layer={3}
         people={[maya, leo, nina, elena]}
-        phone={[214, 300, 168, -4]}
+        phone={[206, 290, 168, -4]}
       />
     </Scene>
   );
@@ -117,8 +115,6 @@ export function CallScene() {
 
 /** A page somebody has already, and the course that came out of it. */
 export function FileScene() {
-  const t = useExtracted();
-
   return (
     <Scene height={800} phone={560}>
       <Lying at={[30, 70, 320, -6]} className="teams-page" phone={[18, 20, 216, -6]}>
@@ -130,11 +126,7 @@ export function FileScene() {
         layer={3}
         picture="receipt"
         phone={[142, 226, 232, 5]}
-        title={t({
-          description:
-            "A made-up company's course in a picture: what a shop does when somebody wants their money back later than it promises.",
-          message: "Refunds after 30 days",
-        })}
+        title={useRefundsTitle()}
       />
     </Scene>
   );
@@ -207,7 +199,7 @@ export function SeenScene() {
 
   return (
     <Scene height={820} phone={590}>
-      <Lying at={[0, 70, 440, -3]} className="teams-wall" phone={[14, 20, 300, -3]}>
+      <Lying at={[0, 100, 480, -3]} className="teams-wall" phone={[14, 20, 300, -3]}>
         <ul>
           {[maya, leo, nina, elena, ruth, carla, daniel, hugo].map((person) => (
             <li key={person.name}>
@@ -220,7 +212,7 @@ export function SeenScene() {
           ))}
         </ul>
       </Lying>
-      <Lying at={[230, 380, 350, 4]} className="teams-wrong" layer={3} phone={[126, 262, 244, 4]}>
+      <Lying at={[220, 420, 360, 4]} className="teams-wrong" layer={3} phone={[126, 262, 244, 4]}>
         <div>
           <TeamFace person={nina} size="17cqw" />
           <b>

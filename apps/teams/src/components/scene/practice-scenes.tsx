@@ -34,10 +34,10 @@ export function MomentScene() {
         })}
       </BubblePiece>
       <TalkFacePiece {...DIANE} at={[40, 236, 210, 0]} mood="gone" phone={[30, 138, 136, 0]} />
-      <Lying at={[252, 330, 120, -6]} className="teams-again" layer={4} phone={[164, 222, 80, -6]}>
+      <Lying at={[262, 262, 112, -6]} className="teams-again" layer={4} phone={[172, 168, 76, -6]}>
         <RotateCcwIcon aria-hidden="true" />
       </Lying>
-      <BubblePiece at={[290, 410, 300, 3]} layer={3} phone={[180, 300, 196, 3]}>
+      <BubblePiece at={[290, 424, 300, 3]} layer={3} phone={[180, 300, 196, 3]}>
         {t({
           description:
             "In a practice call, what an AI customer says when somebody asks the right question: she needs her sofa by Saturday.",
@@ -46,7 +46,7 @@ export function MomentScene() {
       </BubblePiece>
       <TalkFacePiece
         {...DIANE}
-        at={[320, 590, 230, 0]}
+        at={[324, 566, 220, 0]}
         mood="listening"
         phone={[208, 420, 144, 0]}
       />
@@ -104,17 +104,17 @@ export function TomorrowScene() {
   return (
     <Scene height={760} phone={500}>
       <CoverPiece
-        at={[20, 60, 300, -7]}
+        at={[6, 50, 290, -6]}
         ground="conversation"
         picture="calendar"
-        phone={[14, 16, 190, -7]}
+        phone={[12, 16, 182, -6]}
         title={t({
           description:
             "On a card in a picture: the day somebody asks for a raise, which they practice first.",
           message: "Tomorrow: ask for a raise",
         })}
       />
-      <BubblePiece at={[300, 250, 280, 3]} layer={4} phone={[186, 150, 186, 3]}>
+      <BubblePiece at={[318, 296, 250, 3]} layer={4} phone={[204, 190, 166, 3]}>
         {t({
           description: "What an invented boss says when somebody practices asking for a raise.",
           message: "So, why now?",
@@ -122,10 +122,10 @@ export function TomorrowScene() {
       </BubblePiece>
       <TalkFacePiece
         {...BOSS}
-        at={[290, 390, 280, 0]}
+        at={[300, 420, 270, 0]}
         layer={3}
         mood="listening"
-        phone={[186, 240, 180, 0]}
+        phone={[196, 276, 172, 0]}
       />
     </Scene>
   );

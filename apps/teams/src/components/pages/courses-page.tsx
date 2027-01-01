@@ -1,5 +1,6 @@
 import { CourseShelves } from "@/components/course-shelves";
 import { PickScene, PriceScene, WallScene } from "@/components/scene/course-scenes";
+import { LessonScene } from "@/components/scene/lesson-scene";
 import { SitePage } from "@/components/site-page";
 import { TeamBox } from "@/components/team-box";
 import { getPageMetadata } from "@/lib/page-metadata";
@@ -49,6 +50,28 @@ function PickIdea() {
       })}
       scene={<PickScene />}
       tone="violet"
+    />
+  );
+}
+
+function LessonIdea() {
+  const t = useExtracted();
+
+  return (
+    <IdeaField
+      flip
+      headline={t.rich({
+        description:
+          "On the page about courses: in a lesson people move a drawing and learn from what it does. <em> marks the part on its own line.",
+        message: "Move it. <em>See what happens.</em>",
+        values: { em },
+      })}
+      lead={t({
+        description: "Under “Move it. See what happens.”, beside a picture of a lesson.",
+        message: "Each lesson is a few minutes of trying things, on any phone.",
+      })}
+      scene={<LessonScene />}
+      tone="sky"
     />
   );
 }
@@ -115,6 +138,7 @@ export function CoursesPage({ currency }: { currency: BillCurrency }) {
         />
       </SplitHero>
       <CourseShelves />
+      <LessonIdea />
       <PickIdea />
       <PriceIdea currency={currency} />
     </SitePage>

@@ -1,5 +1,5 @@
-import { Piece } from "@/components/pieces";
 import { Questions } from "@/components/questions";
+import { SeenScene } from "@/components/scene/home-scenes";
 import { SitePage } from "@/components/site-page";
 import { getPageMetadata } from "@/lib/page-metadata";
 import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
@@ -9,7 +9,6 @@ import {
   ONLY_PERSON_SEES,
   type OnlyPersonSees,
 } from "@zoonk/core/teams/what-company-sees";
-import { Scene } from "@zoonk/ui/components/poster";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { SplitHero } from "@zoonk/ui/components/poster-hero";
 import { EyeIcon, EyeOffIcon, type LucideIcon } from "lucide-react";
@@ -235,20 +234,7 @@ export function PrivacyPage({ currency }: { currency: BillCurrency }) {
           message:
             "Zoonk shows this same page to every person before their first course, in their language.",
         })}
-        scene={
-          <Scene height={760} phone={470}>
-            <Piece
-              alt={t({
-                description: "Describes a picture for people who can't see it.",
-                message: "What only the person sees, then what the company sees.",
-              })}
-              at={[150, 50, 380, 4]}
-              eager
-              name="whatTheySee"
-              phone={[70, 20, 250, 4]}
-            />
-          </Scene>
-        }
+        scene={<SeenScene />}
         title={t.rich({
           description:
             "On the teams' site: a company sees who finished a course, and never a person's wrong answers. <em> marks the part on its own line.",

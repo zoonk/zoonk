@@ -7,8 +7,9 @@ import { DRAWN_FACES, type DrawnFace } from "@zoonk/core/teams/people/person-loo
 import { FaceWall, FaceWallPerson } from "@zoonk/learn/_components/face-wall";
 import { type FacePerson, FaceStack, PersonFace } from "@zoonk/learn/_components/person-face";
 import { useState } from "react";
-import { ADDRESS } from "./team-day";
 import { LookSection } from "./team-look-section";
+
+const ADDRESS = "demo";
 
 const NAMES =
   "Carla Nunes, Daniel Cho, Elena Petrova, Ivy Stone, Marcus Lane, Maya Torres, Noah Fischer, Ruth Adler, Leo Martins, Nina Park, Aisha Bello, Grace Okafor, Victor Hale, Maximiliane Schwarzenberger-Hohenstein".split(

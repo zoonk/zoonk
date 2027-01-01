@@ -26,7 +26,7 @@ export function WallScene() {
         title={t("Excel for everyday work")}
       />
       <CoverPiece
-        art={<LanguageFlag className="h-auto w-2/5" language="en" />}
+        art={<LanguageFlag language="en" />}
         at={[312, 318, 320, -3]}
         layer={4}
         phone={[196, 206, 184, -3]}
