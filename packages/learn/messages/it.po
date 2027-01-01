@@ -982,19 +982,19 @@ msgstr "Scorri a destra"
 #: src/_components/people-meter.tsx
 msgctxt "2AloPe"
 msgid "{done, number} of {total, plural, one {# person} other {# people}} done"
-msgstr ""
+msgstr "{done, number} su {total, plural, one {# persona ha finito} other {# persone hanno finito}}"
 
 #. Read aloud right after how many people have finished a course: how many more have started it.
 #: src/_components/people-meter.tsx
 msgctxt "V1zt2d"
 msgid ", {count, number} under way"
-msgstr ""
+msgstr ", {count, number} in corso"
 
 #. Read aloud right after a person's name: they've started a course and haven't finished it.
 #: src/_components/person-face.tsx
 msgctxt "iqrQX3"
 msgid ", under way"
-msgstr ""
+msgstr ", in corso"
 
 #. Read aloud after a few people's names, as the last item of the list: how many more there are.
 #: src/_components/person-face.tsx
@@ -3523,7 +3523,7 @@ msgstr "Nuovo obiettivo"
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "Vxd4E_"
 msgid "“{goal}”"
-msgstr "«{goal}»"
+msgstr "“{goal}”"
 
 #: src/conversation/tutor-feature-offers.tsx
 msgctxt "QTg-WT"
@@ -10256,7 +10256,7 @@ msgstr "Fino a {count, plural, one {# domanda} other {# domande}}"
 #: src/plan-diff/change-names.ts
 msgctxt "eVrt5h"
 msgid "“{topic}”"
-msgstr "«{topic}»"
+msgstr "“{topic}”"
 
 #: src/plan-diff/change-names.ts
 msgctxt "v5V1P2"
@@ -11702,7 +11702,7 @@ msgstr "Hai superato il test"
 #: src/questions/test-out-result.tsx
 msgctxt "Gc9Inh"
 msgid "{correct, number} right"
-msgstr "{correct, number} risposte corrette"
+msgstr "{correct, number} corrette"
 
 #: src/questions/use-true-false-labels.ts
 msgctxt "L-_WP4"
