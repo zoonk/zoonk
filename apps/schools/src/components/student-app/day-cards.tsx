@@ -23,7 +23,7 @@ export function useDueDay() {
   const showDays = useTestDays();
 
   return ({ item: { dueOn, opensOn }, today }: { item: DayItem; today: string }) =>
-    dueOn && dueOn >= today ? showDays({ day: dueOn, opensOn, today }) : null;
+    dueOn && dueOn >= today ? showDays({ day: dueOn, opensOn, today }) : undefined;
 }
 
 /** One short line under each thing, where there's something to say of it. */
@@ -70,7 +70,7 @@ export function DayCards({
   first: React.ReactNode;
   /** The first language is what's now. */
   hasLanguage: boolean;
-  languages: readonly string[];
+  languages: string[];
   /** What they missed, unless it's what's now. */
   missed: { days: string; title: string } | null;
   now: DayItem | null;
