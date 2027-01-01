@@ -178,7 +178,8 @@ export function PersonFace({
   );
 }
 
-const OVERLAP = 0.28;
+/** Any more and a face covers the last letter of the one before it. */
+const OVERLAP = 0.2;
 
 function toLength(size: FaceSize): string {
   return typeof size === "number" ? `${size}px` : size;
