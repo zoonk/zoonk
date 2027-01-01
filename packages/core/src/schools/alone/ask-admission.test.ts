@@ -219,6 +219,17 @@ describe("a teacher alone who asks to let their students in", { timeout: 60_000 
     }
   });
 
+  it("sends nobody to ask where nobody may, whatever the class's age", async () => {
+    const other = await makeTeacherAlone({ place: "PT" });
+
+    for (const name of ["7B", "8A"]) {
+      // oxlint-disable-next-line no-await-in-loop -- One teacher, one page after the other.
+      await expect(
+        askSchool(seeClassKeys, { classId: other.classId(name) }),
+      ).resolves.toMatchObject({ data: { missing: "school" } });
+    }
+  });
+
   it.each(["BR", "PT"])(
     "lets a university's students in with nobody's age asked, in %s",
     async (place) => {

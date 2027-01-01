@@ -55,7 +55,7 @@ async function openCode({
   return key ? deriveCode({ ...key, kind: "classCode" }) : refuse("notFound");
 }
 
-const MISSING = ["age", "ask", "helpers", "records", "year"] as const;
+const MISSING = ["age", "ask", "helpers", "records", "school", "year"] as const;
 
 /**
  * What has to happen before this class's students can sign in, or `year` when theirs is over for good. A teacher alone
@@ -79,10 +79,13 @@ async function findMissing({
   }
 
   if (school.kind === "solo") {
-    // Asking wouldn't open a class that's too young, so nobody is sent to.
+    // Nobody is sent to ask for what asking wouldn't open.
+    if (readAgeAlone(school) === null) {
+      return "school";
+    }
+
     const asked = { ...school, admitsStudents: true };
-    const mayAsk = readAgeAlone(school) !== null;
-    return mayAsk && !isOldEnoughToGetIn({ gradeKeys, school: asked }) ? "age" : "ask";
+    return isOldEnoughToGetIn({ gradeKeys, school: asked }) ? "ask" : "age";
   }
 
   return school.keepsRecords ? "helpers" : "records";
