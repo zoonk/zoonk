@@ -1,6 +1,6 @@
 "use client";
 
-import { ClassCircle } from "@/components/look/class-circle";
+import { ClassCard } from "@/components/look/class-card";
 import { getClassWorkPath, getTestPath } from "@/lib/school-paths";
 import { getTownSchoolPath } from "@/lib/town-paths";
 import { type RoundPage } from "@zoonk/core/schools/rounds/get-round";
@@ -52,22 +52,22 @@ export function RoundClasses({ page }: { page: RoundPage & { progress: Progress 
           const isDone = row.done === row.of;
           const href = isTown ? getTownSchoolPath(row.id) : getHref(row);
 
-          return (
+          const card = {
+            open: href ? { href } : undefined,
+            state: isDone ? ("done" as const) : ("ready" as const),
+          };
+
+          return isTown ? (
             <PictureCard
-              art={
-                isTown ? (
-                  <Crest school={find(row.id)} />
-                ) : (
-                  <ClassCircle isNamed name={row.name} size={ART} />
-                )
-              }
+              art={<Crest school={find(row.id)} />}
               key={row.id}
-              open={href ? { href } : undefined}
-              state={isDone ? "done" : "ready"}
               title={row.name}
+              {...card}
             >
-              {isTown && !isDone && sayTook(row)}
+              {!isDone && sayTook(row)}
             </PictureCard>
+          ) : (
+            <ClassCard key={row.id} name={row.name} {...card} />
           );
         })}
       </PictureCards>

@@ -1,7 +1,9 @@
 import { SchoolOnly } from "@/components/app/school-only";
 import { ReadPage } from "@/components/library/page-skeleton";
+import { getAnotherTopicPath } from "@/lib/library-paths";
 import { readId } from "@/lib/read-query";
 import { getGivePracticePath, getNewPlanPath } from "@/lib/school-paths";
+import { getClassLearning } from "@zoonk/core/schools/day/get-class-learning";
 import { getPlanForSkill } from "@zoonk/core/schools/teaching/plan-for-skill";
 import { listSkillsToGive } from "@zoonk/core/schools/work/get-to-give";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -17,7 +19,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Lesson plan") };
 }
 
-/** Goes to the lesson that teaches a skill, to practice on it when nobody has written one, or to write it. */
+/**
+ * Goes to the lesson that teaches a skill, to practice on it when nobody has written one, or to write it. With neither,
+ * the skill is looked up among the class's topics.
+ */
 async function SkillPlan({ params, searchParams }: Props) {
   const [{ classId: asked }, query, locale] = await Promise.all([
     params,
@@ -30,20 +35,27 @@ async function SkillPlan({ params, searchParams }: Props) {
   const skillId = readId(query.skill) ?? notFound();
   const personIds = typeof query.for === "string" ? query.for.split(",") : [];
 
-  const [plan, [practice]] = await Promise.all([
+  const [plan, [practice], learning] = await Promise.all([
     getPlanForSkill({ classSubjectId, skillId }),
     listSkillsToGive({ classSubjectId, personIds, skillIds: [skillId] }),
+    getClassLearning({ classSubjectId }),
   ]);
 
+  if (plan && (plan.isWritten || !practice)) {
+    const { gradeKey, itemId } = plan;
+
+    return redirect({
+      href: getNewPlanPath({ gradeKey, itemId, subjectId: classSubjectId }),
+      locale,
+    });
+  }
+
+  const find = learning?.skills.find(({ id }) => id === skillId)?.name;
+
   return redirect({
-    href:
-      plan && (plan.isWritten || !practice)
-        ? getNewPlanPath({
-            gradeKey: plan.gradeKey,
-            itemId: plan.itemId,
-            subjectId: classSubjectId,
-          })
-        : getGivePracticePath({ classId, classSubjectId, personIds, skillId }),
+    href: practice
+      ? getGivePracticePath({ classId, classSubjectId, personIds, skillId })
+      : getAnotherTopicPath({ classId, find, subjectId: classSubjectId }),
     locale,
   });
 }

@@ -3,9 +3,9 @@
 import { getRollPath } from "@/lib/school-paths";
 import { type SchoolDay } from "@zoonk/core/schools/today/see-school-day";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
-import { PictureCard, PictureCards } from "@zoonk/learn/_components/picture-card";
+import { PictureCards } from "@zoonk/learn/_components/picture-card";
 import { useExtracted } from "next-intl";
-import { ClassCircle } from "../look/class-circle";
+import { ClassCard } from "../look/class-card";
 import { getKindPicture } from "../look/kind-stickers";
 import { SchoolCover } from "../look/school-cover";
 import { useNow } from "./use-now";
@@ -37,11 +37,11 @@ export function NotTaken({ day: { asOf, classes, day, today } }: { day: SchoolDa
   return (
     <PictureCards>
       {late.map(({ classId, className, slot }) => (
-        <PictureCard
-          art={<ClassCircle isNamed name={className} size="88cqw" state="untaken" />}
+        <ClassCard
+          circle={{ state: "untaken" }}
           key={classId}
+          name={className}
           open={{ href: getRollPath({ classId, day: today, slot }) }}
-          title={className}
         />
       ))}
     </PictureCards>

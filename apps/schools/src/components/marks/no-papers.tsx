@@ -6,7 +6,7 @@ import { getKindPicture } from "../look/kind-stickers";
 import { SchoolCover } from "../look/school-cover";
 
 /** Before a term is closed a card would have a name and nothing else: the way to the marks instead. */
-export function NoPapers({ classId, label }: { classId: string; label: string }) {
+export function NoPapers({ classId }: { classId: string }) {
   const t = useExtracted();
 
   return (
@@ -14,7 +14,7 @@ export function NoPapers({ classId, label }: { classId: string; label: string })
       <SchoolCover
         actions={
           <EnterLink href={getGradesPath({ classId })} size="lg">
-            {label}
+            {t("See what’s missing")}
           </EnterLink>
         }
         picture={getKindPicture("papers")}

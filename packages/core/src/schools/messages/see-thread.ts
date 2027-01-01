@@ -4,42 +4,15 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
-import { getFirstName, getFullName, getInitials, mapFirstNames } from "../day/shown-name";
+import { getFirstName, getFullName, getInitials } from "../day/shown-name";
 import { getClassNameNow, withClassesNow } from "../people/class-now";
 import { answerChoiceSchema } from "./answer-choice";
 import { composeMessage } from "./compose-message";
+import { getSides, listTalkIds } from "./conversation";
+import { answerSchema, deliveryStates, toAnswer } from "./family-answer";
 import { isStillHere, listHeard, mayOpenSickNotes } from "./may-answer";
-import {
-  type MessageAnswer,
-  readAnswer,
-  readAsks,
-  readTranslations,
-  showsMarks,
-} from "./message-asks";
-import { audienceSchema, readAudience } from "./message-audience";
-import { listPapers } from "./message-files";
-import { getPastDay, pickLanguage, readLanguageOf } from "./read-message";
-
-const answerSchema = z
-  .object({
-    choice: z.string().nullable(),
-    /** False for a paper about a child's health, which a teacher only hears of, and for the family that sent it. */
-    mayOpenPapers: z.boolean(),
-    /** The photos and papers they sent, in the order they came, each by the name that opens it. */
-    papers: z.array(z.string()),
-  })
-  .meta({ id: "FamilyAnswer" });
-
-function toAnswer(
-  answer: MessageAnswer | null,
-  mayOpenPapers = true,
-): z.output<typeof answerSchema> | null {
-  return answer && { choice: answer.choice, mayOpenPapers, papers: listPapers(answer) };
-}
-
-const deliveryStates = z
-  .enum(["sending", "sent", "stopped", "unreached", "waiting"])
-  .meta({ id: "DeliveryState" });
+import { readAnswer, readAsks, readTranslations, showsMarks } from "./message-asks";
+import { getPastDay, readLanguageOf } from "./read-message";
 
 const said = z.object({
   answer: answerSchema.nullable(),
@@ -71,26 +44,47 @@ const include = {
   },
 } as const;
 
-async function readTalk(db: SchoolsDb, deliveryId: string) {
-  const first = foundRow(
+/** As far back as somebody scrolls. */
+const MOST_SAID = 200;
+
+/** The message that was opened, and all that the two it's between said about the same children. */
+async function readConversation({
+  db,
+  deliveryId,
+  now,
+  readerId,
+}: {
+  db: SchoolsDb;
+  deliveryId: string;
+  now: Date;
+  readerId: string;
+}) {
+  const opened = foundRow(
     await db.query.messageDeliveries.findFirst({ ...include, where: { id: deliveryId } }),
   );
 
-  const { message, personId, talkId } = first;
-
-  const adultId = message.fromFamily ? (message.senderId ?? "") : personId;
-
   const rows = await db.query.messageDeliveries.findMany({
     ...include,
-    orderBy: { message: { createdAt: "asc" } },
-    where: { talkId },
+    limit: MOST_SAID,
+    orderBy: { message: { createdAt: "desc" } },
+    where: {
+      // What its sender may still take back is nobody else's yet.
+      message: {
+        OR: [{ undoUntil: { isNull: true } }, { undoUntil: { lte: now } }, { senderId: readerId }],
+      },
+      talkId: { in: await listTalkIds({ copy: opened, db, readerId }) },
+    },
   });
 
-  // What went to the whole office is one thing said, whoever of them reads it.
-  return { adultId, first, rows: [...new Map(rows.map((row) => [row.message.id, row])).values()] };
+  return {
+    adultId: getSides(opened).adultId,
+    opened,
+    // What went to the whole office is one thing said, whoever of them reads it.
+    rows: [...new Map(rows.toReversed().map((row) => [row.message.id, row])).values()],
+  };
 }
 
-type Copy = Awaited<ReturnType<typeof readTalk>>["rows"][number];
+type Copy = Awaited<ReturnType<typeof readConversation>>["rows"][number];
 
 /** What an adult may still read of a talk, since one of its messages may be about another child or their marks. */
 async function keepTheirs(db: SchoolsDb, { adultId, rows }: { adultId: string; rows: Copy[] }) {
@@ -107,7 +101,7 @@ async function keepTheirs(db: SchoolsDb, { adultId, rows }: { adultId: string; r
   };
 }
 
-/** One talk between a family and one of the staff, each side in its own language. */
+/** All that a family and one of the staff said about a child, each side in its own language. */
 export const seeThread = defineSchoolRead({
   area: "messages",
   audiences: ["family", "staff"],
@@ -138,11 +132,16 @@ export const seeThread = defineSchoolRead({
     timeZone: z.string(),
   }),
   run: async ({ actor, db, may, now, school }, { deliveryId }) => {
-    const { adultId, first, rows: all } = await readTalk(db, deliveryId);
+    const {
+      adultId,
+      opened,
+      rows: all,
+    } = await readConversation({ db, deliveryId, now, readerId: actor.personId });
+
     const isFamily = actor.personId === adultId;
     const theirs = isFamily ? await keepTheirs(db, { adultId, rows: all }) : null;
     const rows = theirs?.rows ?? all;
-    const childIds = first.childIds.filter((id) => !theirs || theirs.heard.has(id));
+    const childIds = opened.childIds.filter((id) => !theirs || theirs.heard.has(id));
 
     const reader = await readLanguageOf(db, { personId: actor.personId, school });
 
@@ -177,7 +176,7 @@ export const seeThread = defineSchoolRead({
 
     return {
       canWrite:
-        first.message.senderId !== null &&
+        opened.message.senderId !== null &&
         (!isFamily || (await isStillHere({ childIds, db, now, school }))),
       children: children.map((child) => ({ id: child.id, name: getFirstName(child) })),
       className: classNames.size === 1 ? className : null,
@@ -243,105 +242,3 @@ export const seeThread = defineSchoolRead({
 function hasRecording(voice: unknown): boolean {
   return typeof voice === "object" && voice !== null && Object.keys(voice).length > 0;
 }
-
-const reachedSchema = z.object({
-  answer: answerSchema.nullable(),
-  children: z.array(z.string()),
-  deliveryId: z.string(),
-  /** They wrote back, and the talk with them opens from here. */
-  hasWritten: z.boolean(),
-  initials: z.string(),
-  isOpened: z.boolean(),
-  name: z.string(),
-  state: deliveryStates,
-  /** Whose families these are, as the class shows them. */
-  students: z.array(z.object({ id: z.string(), name: z.string() })),
-});
-
-/** A message to many: how many it reached, and what each family said. */
-export const seeSentMessage = defineSchoolRead({
-  area: "messages",
-  input: z.strictObject({ deliveryId: uuidSchema() }),
-  isOnPhone: true,
-  name: "seeSentMessage",
-  output: z.object({
-    at: z.iso.datetime(),
-    audience: audienceSchema.nullable(),
-    choices: z.array(answerChoiceSchema),
-    families: z.array(reachedSchema),
-    kind: z.string(),
-    /** Every language it went out in. */
-    languages: z.array(z.string()),
-    schoolId: z.string(),
-    /** Students with nobody who may hear about them. */
-    withoutAdult: z.array(z.string()),
-    words: z.string(),
-  }),
-  run: async ({ db, school }, { deliveryId }) => {
-    const { message } = foundRow(
-      await db.query.messageDeliveries.findFirst({
-        where: { id: deliveryId },
-        with: {
-          message: {
-            with: {
-              deliveries: {
-                with: { person: { with: { contacts: { columns: { language: true } } } } },
-              },
-              replies: { columns: { senderId: true } },
-            },
-          },
-        },
-      }),
-    );
-
-    const children = await db.query.schoolPeople.findMany({
-      where: { id: { in: message.deliveries.flatMap(({ childIds }) => childIds) } },
-    });
-
-    const names = mapFirstNames(children);
-
-    const wrote = new Set(message.replies.map(({ senderId }) => senderId));
-    const asks = readAsks(message.asks);
-    const audience = readAudience(message.audience);
-
-    const { choices } = composeMessage({
-      asks,
-      children: [],
-      language: message.language,
-      original: message,
-      teacher: "",
-      translations: {},
-    });
-
-    return {
-      at: message.createdAt.toISOString(),
-      audience,
-      choices,
-      families: message.deliveries.map(({ answer, childIds, id, openedAt, person, state }) => ({
-        answer: toAnswer(readAnswer(answer)),
-        children: childIds.flatMap((childId) => names.get(childId) ?? []),
-        deliveryId: id,
-        hasWritten: wrote.has(person.id),
-        initials: getInitials(person),
-        isOpened: openedAt !== null,
-        name: getFullName(person),
-        state,
-        students: children
-          .filter((child) => childIds.includes(child.id))
-          .map((child) => ({ id: child.id, name: getFullName(child) })),
-      })),
-      kind: asks?.kind ?? "tells",
-      languages: [
-        ...new Set(
-          message.deliveries.map(({ person }) =>
-            pickLanguage({ contacts: person.contacts, person, school }),
-          ),
-        ),
-      ],
-      schoolId: school.id,
-      withoutAdult: audience?.withoutAdult ?? [],
-      words: message.words,
-    };
-  },
-  target: ({ deliveryId }) => ({ delivery: deliveryId }),
-});
