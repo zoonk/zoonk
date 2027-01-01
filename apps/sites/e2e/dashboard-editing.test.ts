@@ -334,7 +334,7 @@ test("moves a lesson to the top of the page and hides another, with the keyboard
   const origin = await visitSite({ cookie, host });
   await page.goto(`${origin}/dashboard/courses/arrange`);
 
-  const rows = page.getByRole("list", { name: "Why it’s worth it" }).getByRole("listitem");
+  const rows = page.getByRole("list", { name: product.name }).getByRole("listitem");
 
   await expect(rows).toHaveCount(titles.length);
 

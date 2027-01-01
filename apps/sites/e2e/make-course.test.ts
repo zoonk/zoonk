@@ -77,7 +77,7 @@ test("makes a course, which waits for its last lesson and then is there for a vi
 
   await publish.click();
 
-  await expect(page.locator("[data-slot=toast]")).toContainText("It’s on your page");
+  await expect(page.locator("[data-slot=toast]").first()).toContainText("It’s on your page");
 
   await visitor.reload();
   await visitor.getByRole("link", { name: new RegExp(COURSE, "u") }).click();
