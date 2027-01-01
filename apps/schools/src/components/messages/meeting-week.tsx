@@ -64,7 +64,8 @@ export function MeetingWeek({
   const hours = Array.from({ length: last - first + 1 }, (_, index) => first + index);
 
   const nameHour = (hour: number) =>
-    formatClockTime({ locale, time: `${String(hour).padStart(2, "0")}:00` });
+    // Evenings are always in it, so every hour says which half of the day it is.
+    formatClockTime({ isWhole: true, locale, time: `${String(hour).padStart(2, "0")}:00` });
 
   return (
     <div className="flex max-w-5xl flex-col gap-2">
@@ -82,7 +83,7 @@ export function MeetingWeek({
           <ChevronRightIcon aria-hidden="true" className="rtl:-scale-x-100" />
         </Button>
       </div>
-      <div className="grid grid-cols-[3.25rem_repeat(5,minmax(0,1fr))] gap-1.5">
+      <div className="grid grid-cols-[3.75rem_repeat(5,minmax(0,1fr))] gap-1.5">
         <span />
         {days.map((day) => (
           <span className="pb-1 text-center text-sm font-medium text-balance" key={day}>
@@ -114,7 +115,12 @@ export function MeetingWeek({
                   onClick={() => (here.length > 0 ? onOpen({ day, hour }) : onPress({ day, hour }))}
                   type="button"
                 >
-                  {isPicked && <CheckIcon aria-hidden="true" className="size-4" />}
+                  {(isPicked || (here.length > 0 && taken.length === 0)) && (
+                    <CheckIcon
+                      aria-hidden="true"
+                      className={cn("size-4", !isPicked && "text-success-text")}
+                    />
+                  )}
                   {taken.map(({ child, childId, id }) => (
                     <PersonFace
                       isNamed
@@ -131,11 +137,10 @@ export function MeetingWeek({
       </div>
       {first > EARLIEST_HOUR && (
         <Button
-          className="self-start"
-          edge="start"
+          className="mt-4 self-start"
           onClick={() => setShowsAll(true)}
           size="lg"
-          variant="ghost"
+          variant="outline"
         >
           {t({
             description: "[button] Shows the hours of a day before the ones a teacher can pick.",
