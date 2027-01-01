@@ -108,7 +108,10 @@ type ChangeSpec<
      * and something has to show it there, as `late-attendance.ts` does.
      */
     fromQueue?: boolean;
-    /** Only what may still be put right after the year ended. Every other change to one of its classes is refused. */
+    /**
+     * Only what may still be put right after the year ended, or what takes a copy and changes nothing. Every other
+     * change to one of its classes is refused.
+     */
     inClosedYear?: boolean;
     /**
      * A student doing their own work, whose rows already say who and when. It writes no history, and only

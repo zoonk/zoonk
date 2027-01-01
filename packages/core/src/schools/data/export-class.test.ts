@@ -94,6 +94,13 @@ describe("a class as a spreadsheet", () => {
     expect(students).toHaveLength(2);
     expect(lineOf("Ava")).toStrictEqual(["•", "A", 1]);
     expect(lineOf("Ben")).toStrictEqual(["•", "•", 0]);
+
+    // A school keeps a year's attendance once the year is over.
+    await school.within((db) => db.update(tables.schoolYears).set({ state: "closed" }));
+
+    await expect(
+      ready(changeSchool(exportAttendance, { classId, classSubjectId: null, term: "year" })),
+    ).resolves.toStrictEqual({ students, times });
   });
 
   it("lists who is in the class, and only adults who may still hear about them", async () => {

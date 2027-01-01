@@ -58,6 +58,7 @@ function toGrid({ documents, isByLesson }: { documents: DiaryDocument[]; isByLes
 /** A class's attendance as its record on paper has it, in one table. Taking it is in the history. */
 export const exportAttendance = defineSchoolChange({
   area: "exports",
+  inClosedYear: true,
   input: z.strictObject({
     classId: uuidSchema(),
     /** One subject's, where each lesson has its own. */
