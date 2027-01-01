@@ -52,7 +52,8 @@ export function toFinderEntries({
             ...inside.map((lesson) => ({
               ...shared,
               about: [product.name, title],
-              id: lesson.id,
+              // A lesson can be in two courses, and a search finds it in both.
+              id: `${id}/${lesson.id}`,
               lesson,
               said: words.get(lesson.id) ?? NOTHING_SAID,
               title: lesson.title,

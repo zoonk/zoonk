@@ -6,10 +6,11 @@ public enum BrandLesson: Equatable, Identifiable, Sendable {
   case lesson(CompanyCourse.Lesson, in: CompanyCourse)
   case zoonk(BrandCourse)
 
+  /// A lesson can be in two courses, and a search finds it in both.
   public var id: String {
     switch self {
     case .company(let course): course.id
-    case .lesson(let lesson, _): lesson.id
+    case .lesson(let lesson, let course): "\(course.id)/\(lesson.id)"
     case .zoonk(let course): course.id
     }
   }

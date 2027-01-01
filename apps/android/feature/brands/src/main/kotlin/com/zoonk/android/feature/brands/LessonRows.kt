@@ -80,6 +80,9 @@ private val ICON_ROW_ROOM = 4.dp
 
 private val PageEntry.hasPhoto get() = this !is PageEntry.Company || course.cover.picture != null
 
+/** A lesson can be in two courses, and a search finds it in both. */
+private val PageEntry.key get() = if (this is PageEntry.Company) "${course.id}/$id" else "$id"
+
 internal fun LazyGridScope.entryRows(
     id: String,
     entries: List<PageEntry>,
@@ -87,7 +90,7 @@ internal fun LazyGridScope.entryRows(
     namesProduct: Boolean = false,
 ) {
     val hasPhotos = entries.any { it.hasPhoto }
-    items(entries, key = { "$id/${it.id}" }, contentType = { "entry" }) { entry ->
+    items(entries, key = { "$id/${it.key}" }, contentType = { "entry" }) { entry ->
         when (entry) {
             is PageEntry.Company -> {
                 val lessons = entry.lesson?.let(::listOf) ?: entry.course.lessons

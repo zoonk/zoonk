@@ -186,6 +186,7 @@ private struct AsWideAsItsContent: Layout {
     return CGSize(width: width, height: height ?? 0)
   }
 
+  // copied-on-purpose: SwiftUI asks every layout of one view to place it the same way.
   func placeSubviews(
     in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
   ) {
