@@ -43,7 +43,6 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
@@ -333,7 +332,9 @@ internal fun Keycap(
                     if (glyph != null) {
                         Modifier
                     } else {
-                        if (picked) Modifier.background(ink, keyShape) else Modifier.keyGround(keyShape)
+                        Modifier
+                            .background(if (picked) ink else ink.copy(alpha = 0.04f), keyShape)
+                            .border(1.dp, if (picked) Color.Transparent else ink.copy(alpha = 0.12f), keyShape)
                     },
                 ),
         contentAlignment = Alignment.Center,
@@ -366,20 +367,6 @@ internal fun Keycap(
         }
     }
 }
-
-@Composable
-private fun Modifier.keyGround(shape: Shape): Modifier {
-    val ink = MaterialTheme.colorScheme.onSurface
-    return background(ink.copy(alpha = 0.04f), shape).border(1.dp, ink.copy(alpha = 0.12f), shape)
-}
-
-/** A key someone presses on a keyboard of their own, drawn as large as one. */
-@Composable
-fun LargeKeycap(cap: String) =
-    Box(
-        Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).keyGround(RoundedCornerShape(ZoonkRadius.lg)),
-        contentAlignment = Alignment.Center,
-    ) { Text(cap, Modifier.padding(horizontal = 14.dp), style = MaterialTheme.typography.titleMedium) }
 
 /**
  * An option's parts: its [leading] key, its words, the [tag] that follows them (beside their end while their longest

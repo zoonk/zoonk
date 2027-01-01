@@ -140,7 +140,6 @@ class LessonUnknownValuesTest {
                 when {
                     field.isExpected -> content.explore?.expected != null
                     "isual" in field -> content.content.visual.isDrawn
-                    field.endsWith(".place.kind") -> content.content.place != null
                     else -> content.explore != null
                 }
             }
