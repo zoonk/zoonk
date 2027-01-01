@@ -1002,6 +1002,7 @@ msgstr "Abschließen"
 
 #. [navigation-action] Advance to the next question, screen, map, or suggestion.
 #: src/_components/question-actions.tsx
+#: src/how-it-works/how-it-works.tsx
 msgctxt "9-Ddtu"
 msgid "Next"
 msgstr "Weiter"
@@ -1235,6 +1236,7 @@ msgstr "Quelle öffnen"
 #: src/_components/stage-lessons.tsx
 #: src/explain/explain-ending.tsx
 #: src/focus-test/focus-test-result.tsx
+#: src/how-it-works/how-it-works.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/language/pronunciation/pronunciation-round-end.tsx
 #: src/missions/onboarding-missions-list.tsx
@@ -1278,6 +1280,7 @@ msgstr "Wir konnten diesen Schritt nicht öffnen. Versuch es noch einmal."
 #: src/_components/steps-bar.tsx
 #: src/essay/essay-skip-button.tsx
 #: src/home/home-cover.tsx
+#: src/how-it-works/how-it-works.tsx
 #: src/language/level-test/level-test-offer.tsx
 #: src/language/level-test/level-test-questions.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
@@ -5085,6 +5088,7 @@ msgstr "Wieder aufnehmen"
 
 #. Over the first lesson of a plan still being made.
 #: src/home/home-preparing.tsx
+#: src/how-it-works/papers.tsx
 #: src/onboarding/goal-overview.tsx
 #: src/onboarding/steps/plan-wait.tsx
 #: src/onboarding/steps/setup-strip.tsx
@@ -5104,6 +5108,263 @@ msgstr "Dein Fortschritt"
 msgctxt "b-rA5O"
 msgid "{count, plural, one {# question on what you’ve learned.} other {# questions on what you’ve learned.}}"
 msgstr "{count, plural, one {# Frage zu dem, was du gelernt hast.} other {# Fragen zu dem, was du gelernt hast.}}"
+
+#. What a learner asks a tutor about the question they just got wrong, as short as it can be.
+#: src/how-it-works/ask-card.tsx
+msgctxt "TUKcgS"
+msgid "Why isn’t it this one?"
+msgstr "Warum ist es nicht das hier?"
+
+#. A button under a drawing of a video lesson: shows a drawing of a lesson where the learner moves things. It only shows, so never “Try it”.
+#. A button under a drawing of an app's wall of checked days: shows a drawing of a conversation.
+#: src/how-it-works/beats.ts
+msgctxt "J0lWqf"
+msgid "See how"
+msgstr "So geht’s"
+
+#. Follows “In a video, you watch.” and answers it, in the same rhythm: in Zoonk's lessons the learner does things.
+#: src/how-it-works/beats.ts
+msgctxt "032i_5"
+msgid "Here, you do."
+msgstr "Hier machst du selbst mit."
+
+#. How studying with video lessons goes. “Here, you do.” answers it, in the same rhythm.
+#: src/how-it-works/beats.ts
+msgctxt "yWIu-H"
+msgid "In a video, you watch."
+msgstr "Bei einem Video schaust du zu."
+
+#. A button under a drawing of an exam's long list of subjects: sorts them by how much each is worth. A verb.
+#: src/how-it-works/beats.ts
+msgctxt "S1jsta"
+msgid "Sort it"
+msgstr "Sortieren"
+
+#. Follows “There’s too much to study.” and answers it: a plan starts with what gives the most points on the exam.
+#: src/how-it-works/beats.ts
+msgctxt "JHv15G"
+msgid "Start with what counts most."
+msgstr "Fang mit dem Wichtigsten an."
+
+#. What a candidate feels looking at everything their exam covers. “Start with what counts most.” answers it.
+#: src/how-it-works/beats.ts
+msgctxt "vfXhay"
+msgid "There’s too much to study."
+msgstr "Es gibt zu viel zu lernen."
+
+#. A button under a drawing of a week nobody studied: shows the plan when the learner comes back. A verb.
+#: src/how-it-works/beats.ts
+msgctxt "zTcMOS"
+msgid "Come back"
+msgstr "Zurückkommen"
+
+#. Follows “Away for a week?” and answers it, warmly: no lesson became late, and the learner goes on from the one they were on.
+#: src/how-it-works/beats.ts
+msgctxt "ZDldgy"
+msgid "Nothing piled up."
+msgstr "Nichts hat sich angesammelt."
+
+#. A learner who didn't study for a week. Warm, never a reproach. “Nothing piled up.” answers it.
+#: src/how-it-works/beats.ts
+msgctxt "ktFiYp"
+msgid "Away for a week?"
+msgstr "Eine Woche nicht gelernt?"
+
+#. A button under a drawing of a question answered wrong: moves time on to the day it comes back. No exact number of days.
+#. A button under a drawing of words fading from a list: moves time on to the days each word returns. No exact number of days.
+#: src/how-it-works/beats.ts
+msgctxt "h5fXsD"
+msgid "Days later"
+msgstr "Tage später"
+
+#. Follows “You miss one and move on.” and answers it: in Zoonk a missed question comes back on other days until it's answered right.
+#: src/how-it-works/beats.ts
+msgctxt "AP0ZKw"
+msgid "Here, it comes back."
+msgstr "Hier kommt sie wieder."
+
+#. What usually happens to a question answered wrong: the learner sees the answer and goes to the next one. “Here, it comes back.” answers it.
+#: src/how-it-works/beats.ts
+msgctxt "9rM2k4"
+msgid "You miss one and move on."
+msgstr "Du liegst bei einer Frage daneben und machst weiter."
+
+#. A button under a drawing of the word list a language course can start with: shows what the learner's first lessons are about.
+#: src/how-it-works/beats.ts
+msgctxt "3eR8iC"
+msgid "Show me"
+msgstr "Zeig mir"
+
+#. Follows “Some courses start with a word list.” and answers it: the first lessons teach meeting someone, then ordering a drink.
+#: src/how-it-works/beats.ts
+msgctxt "uEj62W"
+msgid "Yours starts with a conversation."
+msgstr "Bei dir fängt es mit einem Gespräch an."
+
+#. How a language course can begin: a list of words to memorize. “Yours starts with a conversation.” answers it.
+#: src/how-it-works/beats.ts
+msgctxt "r-ftak"
+msgid "Some courses start with a word list."
+msgstr "Manche Kurse fangen mit einer Wortliste an."
+
+#. Follows “Don’t count the days.” and answers it, in the same rhythm: what matters is talking, out loud, with a character.
+#: src/how-it-works/beats.ts
+msgctxt "WxCQan"
+msgid "Count the conversations."
+msgstr "Zähl die Gespräche."
+
+#. Over a drawing of an app's wall of 300 checked days in a row. “Count the conversations.” answers it, in the same rhythm.
+#: src/how-it-works/beats.ts
+msgctxt "sUs3iG"
+msgid "Don’t count the days."
+msgstr "Zähl nicht die Tage."
+
+#. A button under a drawing of many open browser tabs: closes them, which leaves the one lesson to start with. A verb.
+#: src/how-it-works/beats.ts
+msgctxt "h2Cr90"
+msgid "Close them"
+msgstr "Schließen"
+
+#. Follows “Ten tabs open?” and answers it: the first lesson of the learner's plan.
+#: src/how-it-works/beats.ts
+msgctxt "ScjDc_"
+msgid "Start here."
+msgstr "Fang hier an."
+
+#. Somebody starting to learn a subject on their own, with many pages and videos open and no idea which to begin with. “Start here.” answers it.
+#: src/how-it-works/beats.ts
+msgctxt "dpmlGm"
+msgid "Ten tabs open?"
+msgstr "Zehn Tabs offen?"
+
+#. Follows “Ten words today, gone by Friday?” and answers it: in Zoonk each word returns on later days, before the learner forgets it.
+#: src/how-it-works/beats.ts
+msgctxt "lSnVI7"
+msgid "Here, they come back."
+msgstr "Hier kommen sie wieder."
+
+#. How words learned from a list are forgotten within days. “Here, they come back.” answers it.
+#: src/how-it-works/beats.ts
+msgctxt "YWKUvy"
+msgid "Ten words today, gone by Friday?"
+msgstr "Heute zehn Wörter, bis Freitag vergessen?"
+
+#. How long is left of a short wait, such as about 2 min.
+#: src/how-it-works/how-it-works.tsx
+#: src/wait/wait-strip.tsx
+#: src/writing/writing-question.tsx
+msgctxt "1g9mZ7"
+msgid "about {time}"
+msgstr "etwa {time}"
+
+#. [assessment-count] How many questions a part or subject has on the exam.
+#: src/how-it-works/order-picture.tsx
+msgctxt "UIUcbm"
+msgid "{count, plural, one {# question} other {# questions}}"
+msgstr "{count, plural, one {# Frage} other {# Fragen}}"
+
+#. Ends a short list of an exam's heaviest subjects: how many others it has.
+#: src/how-it-works/order-picture.tsx
+#: src/plan/plan-suggestion-context.tsx
+msgctxt "GYQ3G4"
+msgid "{count, plural, one {# more} other {# more}}"
+msgstr "{count, plural, other {# mehr}}"
+
+#. The heading of a drawn exam document: what candidates call the official document that announces an exam and says what's on it (in Brazil, the “edital”).
+#: src/how-it-works/papers.tsx
+msgctxt "-8fX-k"
+msgid "Official guide"
+msgstr "Offizieller Prüfungsleitfaden"
+
+#. One of a language course's first words.
+#: src/how-it-works/papers.tsx
+msgctxt "hE2HeR"
+msgid "apple"
+msgstr "Apfel"
+
+#. One of a language course's first words.
+#: src/how-it-works/papers.tsx
+msgctxt "rV4Pw4"
+msgid "boy"
+msgstr "Junge"
+
+#. One of a language course's first words.
+#: src/how-it-works/papers.tsx
+msgctxt "QkG5hq"
+msgid "cat"
+msgstr "Katze"
+
+#. One of a language course's first words.
+#: src/how-it-works/papers.tsx
+msgctxt "dYaio9"
+msgid "milk"
+msgstr "Milch"
+
+#. One of a language course's first words.
+#: src/how-it-works/papers.tsx
+msgctxt "FRdjUQ"
+msgid "bread"
+msgstr "Brot"
+
+#. One of a language course's first words.
+#: src/how-it-works/papers.tsx
+msgctxt "IirLVD"
+msgid "girl"
+msgstr "Mädchen"
+
+#. A clock late at night, when nobody is around to answer a question. Write the time the way your language does.
+#: src/how-it-works/papers.tsx
+msgctxt "O25APF"
+msgid "11:07 pm"
+msgstr "23:07"
+
+#. On a drawing of a question somebody posted in a course's forum, hours ago, with no answer yet.
+#: src/how-it-works/papers.tsx
+msgctxt "eubTC5"
+msgid "Waiting for a reply…"
+msgstr "Warte auf eine Antwort…"
+
+#. After a big number, on a drawing of an app's wall of checked days: how many days in a row somebody opened it. Without the number.
+#: src/how-it-works/papers.tsx
+msgctxt "8evXnl"
+msgid "days in a row"
+msgstr "Tage hintereinander"
+
+#. On a drawing of a question that comes back: when it returns. No exact number of days.
+#: src/how-it-works/returns-picture.tsx
+msgctxt "NXRgfY"
+msgid "A few days later"
+msgstr "Ein paar Tage später"
+
+#. A language course's chapter, named after what you do in it.
+#: src/how-it-works/situations-picture.tsx
+msgctxt "9lwrw8"
+msgid "Meet someone"
+msgstr "Jemanden kennenlernen"
+
+#. A language course's chapter, named after what you do in it.
+#: src/how-it-works/situations-picture.tsx
+msgctxt "xTCjKp"
+msgid "Order a drink at a café"
+msgstr "Im Café ein Getränk bestellen"
+
+#. A language course's chapter, named after what you do in it.
+#: src/how-it-works/situations-picture.tsx
+msgctxt "T7gn-8"
+msgid "Find a place in a building"
+msgstr "Einen Ort in einem Gebäude finden"
+
+#. A language course's chapter, named after what you do in it.
+#: src/how-it-works/situations-picture.tsx
+msgctxt "3WqvNT"
+msgid "Buy something in a shop"
+msgstr "Etwas im Laden kaufen"
+
+#. The unit under the numbers 1, 3, 7, 14 and 30, on a drawing of how many days later a word returns each time.
+#: src/how-it-works/words-picture.tsx
+msgctxt "Bc20la"
+msgid "days"
+msgstr "Tage"
 
 #: src/language-aim/aim-picker.tsx
 #: src/language-aim/use-aim-words.ts
@@ -9108,7 +9369,7 @@ msgstr "Fragen stellen"
 #: src/onboarding/entry/material-intent.tsx
 msgctxt "uS3qEu"
 msgid "What do you want to do?"
-msgstr "Was möchtest du tun?"
+msgstr "Was möchtest du machen?"
 
 #: src/onboarding/entry/material-intent.tsx
 msgctxt "AkPJMI"
@@ -9749,6 +10010,13 @@ msgstr "Lektion 1 ist bereit"
 msgctxt "Tezxsy"
 msgid "Your plan is ready"
 msgstr "Dein Plan ist fertig"
+
+#. Opens a few drawings that tell how the learner's study plan works.
+#: src/onboarding/steps/plan-wait.tsx
+#: src/onboarding/steps/reveal-body.tsx
+msgctxt "HK3ph8"
+msgid "How it works"
+msgstr "So funktioniert es"
 
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "1AVh7F"
@@ -10562,11 +10830,6 @@ msgstr "Für deinen neuen Plan brauchst du ein kostenloses Konto"
 msgctxt "jvdY5E"
 msgid "Your new plan is ready."
 msgstr "Dein neuer Plan ist fertig."
-
-#: src/plan/plan-suggestion-context.tsx
-msgctxt "GYQ3G4"
-msgid "{count, plural, one {# more} other {# more}}"
-msgstr "{count, plural, other {# mehr}}"
 
 #: src/plan/plan-suggestion.tsx
 msgctxt "O6zpGA"
@@ -13589,13 +13852,6 @@ msgstr "Referenzlinien"
 msgctxt "NNFAc_"
 msgid "{label}: {value}"
 msgstr "{label}: {value}"
-
-#. How long is left of a short wait, such as about 2 min.
-#: src/wait/wait-strip.tsx
-#: src/writing/writing-question.tsx
-msgctxt "1g9mZ7"
-msgid "about {time}"
-msgstr "etwa {time}"
 
 #. Under the title of the first lesson of the learner's plan.
 #: src/wait/wait-strip.tsx

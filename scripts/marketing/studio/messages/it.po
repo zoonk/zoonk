@@ -2245,7 +2245,6 @@ msgstr "Argomentazioni e prove"
 
 #. [writing-criterion] A criterion an example essay is graded on, on a public page: how well the language is used.
 #: src/demo/demo-writing-story.ts
-#: src/demo/demo-writing-target-story.ts
 msgctxt "marketing.exampleEssayCriterionLanguage"
 msgid "Language"
 msgstr "Uso della lingua"
@@ -2333,24 +2332,6 @@ msgstr "Scegli la parola più precisa"
 msgctxt "marketing.Oi8piL"
 msgid "Should cities close their centers to cars?"
 msgstr "Le città dovrebbero chiudere al traffico i loro centri?"
-
-#. A suggestion on a language learner's sentence, on a public page. {from}, {to} and {end} are words in the language they're learning, left as they are.
-#: src/demo/demo-writing-target-story.ts
-msgctxt "marketing.Q4UhQL"
-msgid "Swap “{from}” for “{to}”, and end with “{end}”."
-msgstr "Sostituisci “{from}” con “{to}” e termina con “{end}”."
-
-#. A comment on a language learner's sentence on a public page: it's right, and a softer verb is more polite with a stranger.
-#: src/demo/demo-writing-target-story.ts
-msgctxt "marketing.fAs2Wu"
-msgid "Clear and correct. With someone you don’t know, a softer verb sounds more polite."
-msgstr "Chiaro e corretto. Con una persona che non conosci, una forma verbale più gentile suona più cortese."
-
-#. The title of a comment on a language learner's sentence, on a public page: ask more politely.
-#: src/demo/demo-writing-target-story.ts
-msgctxt "marketing.vZa8Q4"
-msgid "Soften the request"
-msgstr "Rendi la richiesta più gentile"
 
 #. Something a grocery company asks a data analyst to be able to do.
 #: src/demo/person-demo.tsx
