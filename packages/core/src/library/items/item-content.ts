@@ -35,7 +35,7 @@ export type HeardPicture = z.infer<typeof heardPictureSchema>;
  * A question for a child who doesn't read yet, whose text, options and reasons are what a voice says. `picture` is
  * what it's about besides its answers, and `words` the few it shows written, which nobody has to read.
  */
-export const heardQuestionSchema = z.object({
+const heardQuestionSchema = z.object({
   picture: heardPictureSchema.nullable(),
   words: z.string().nullable(),
 });

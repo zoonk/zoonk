@@ -84,7 +84,7 @@ export async function checkSchoolQuestions({
 const LEVELS = ["easy", "medium", "hard"] as const;
 
 /** One of each level before a second of any, so what's left out never leaves only easy ones. */
-export function pickLevels<Question extends { difficulty: (typeof LEVELS)[number] }>(
+function pickLevels<Question extends { difficulty: (typeof LEVELS)[number] }>(
   questions: readonly Question[],
   count: number,
 ): Question[] {

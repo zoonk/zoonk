@@ -50,9 +50,11 @@ export function TestResults() {
         onPrint={() => null}
         test={{
           askedItemIds: [],
+          canBeFor: null,
           classId: CLASS_ID,
           className: CLASS_NAME,
           classSubjectId: toId(1),
+          codesFrom: { exam: null, followed: null },
           day: "2027-03-10",
           exam: null,
           firstDay: TODAY,
@@ -60,6 +62,7 @@ export function TestResults() {
           isFirst: false,
           isForAll: true,
           isGiven: true,
+          isHeard: false,
           isMine: true,
           isOpen: false,
           keepsResults: false,
@@ -81,12 +84,14 @@ export function TestResults() {
               blanks: 0,
               choices: TALLY.map(({ share, ...choice }) => ({
                 ...choice,
+                picture: null,
                 text: format.number(share, { style: "percent" }),
               })),
               fitsCard: true,
               fixedAt: null,
               found: null,
               id: "missed",
+              isHeard: false,
               itemId: null,
               language,
               of: students.length,
@@ -102,6 +107,7 @@ export function TestResults() {
           skillNames: {},
           skills: skills.map((skill, index) => ({
             ...skill,
+            codes: [],
             of: students.length * 3,
             skillId: toId(index),
             students: [],

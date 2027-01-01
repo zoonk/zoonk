@@ -23,7 +23,7 @@ import { pickStage } from "../work/old-enough";
 /** A path asks for what several students need at once. */
 const MOST_ASKED = 12;
 /** As many of a skill as a test ever looks at. */
-export const MOST_QUESTIONS_OF_SKILL = 40;
+const MOST_QUESTIONS_OF_SKILL = 40;
 
 /** The class they're for, or the school, for whoever plans for all of it. */
 const aboutSchema = z.union([
@@ -189,9 +189,9 @@ export const seeAskedQuestions = defineSchoolRead({
  * `failed`: the last ones didn't pass their checks, and asking again may. `needsPlan`: they're written once the
  * school picks a plan. `stopped`: the lesson they'd come from waits for our team.
  */
-export type QuestionsState = "failed" | "needsPlan" | "none" | "stopped" | "writing";
+type QuestionsState = "failed" | "needsPlan" | "none" | "stopped" | "writing";
 
-export type QuestionsWriting = {
+type QuestionsWriting = {
   mayAsk: boolean;
   /** By the id that was asked about. */
   states: Record<string, QuestionsState>;

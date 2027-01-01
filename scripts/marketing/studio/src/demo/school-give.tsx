@@ -79,6 +79,7 @@ export function GiveWork() {
           given={{
             ...menu,
             isForAll: true,
+            making: null,
             students: students.map((full, index) => ({
               age: 11,
               enrollmentId: toId(index + 100),
