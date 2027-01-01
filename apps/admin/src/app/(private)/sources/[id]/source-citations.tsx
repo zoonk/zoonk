@@ -8,6 +8,7 @@ import {
   listSourceCitations,
 } from "@/data/sources/list-source-citations";
 import { countryName } from "@/lib/country-name";
+import { examName } from "@/lib/exam-name";
 import { formatCount } from "@/lib/format";
 import { ITEM_FORMAT_LABELS } from "@/lib/item-label";
 import { languageName } from "@/lib/language-filter";
@@ -69,8 +70,8 @@ function SourceExamsTable({ exams }: { exams: SourceCitationRows["examBlueprints
     >
       {exams.map((exam) => (
         <AdminTableRow key={exam.id}>
-          <AdminNameCell href={`/exams/${exam.id}`} title={exam.name} />
-          <TableCell>{countryName(exam.country)}</TableCell>
+          <AdminNameCell href={`/exams/jobs/${exam.id}`} title={examName(exam)} />
+          <TableCell>{countryName(exam.exam.country)}</TableCell>
           <TableCell>{languageName(exam.language)}</TableCell>
         </AdminTableRow>
       ))}

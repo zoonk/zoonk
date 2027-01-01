@@ -9,6 +9,7 @@ export async function linkGoalToBlueprintStep(input: {
   examBlueprintId: string;
   goalId: string;
   job: string | null;
+  replaces: string | null;
 }): Promise<boolean> {
   "use step";
 

@@ -24,6 +24,7 @@ export type {
   DailyProgress,
   DataTable,
   EvaluationRun,
+  Exam,
   ExamBlueprint,
   Feedback,
   FollowUp,

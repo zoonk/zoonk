@@ -217,10 +217,12 @@ export type OnboardingView = {
   dateProblem: OnboardingDateProblem | null;
   /** Steps ahead whose answer decides which goal or questions follow: the learner stays on them until it's saved. */
   decidesWhatFollows: OnboardingStep[];
-  /** Studies only selected options; empty when the exam offers no choices. `subject` is the saved pick or the option the learner's stated position or answers name, which is taken without asking. */
+  /** Studies only selected options; empty when the exam offers no choices. `subject` is the saved pick or the option the learner's stated position or answers name, which is taken without asking. Which of the exam's jobs, phases or papers is theirs comes first, named after the exam, when several were read and nothing said which. */
   examChoices: ExamChoiceView[];
   /** The next sitting's days, the first the plan's default date, and the first day of each open sitting to pick from when there are several; null unless the exam has a public calendar, and for a booked exam. */
   examDays: { choices: string[]; days: string[]; estimated: boolean } | null;
+  /** The jobs a selection fills that are known here, for the position's question to list; empty for other exams. */
+  examJobs: string[];
   /** knownSubjects must send notice names, not display short names. */
   examSubjects: { name: string; shortName: string | null }[];
   firstLesson: OnboardingFirstLesson | null;

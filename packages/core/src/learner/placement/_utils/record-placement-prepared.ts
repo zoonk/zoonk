@@ -5,6 +5,15 @@ import { COURSE_QUESTION_LIMIT } from "../course-search";
 import { readCourseBank } from "./course-placement-bank";
 import { readPlacementAttempt } from "./placement-attempt-record";
 
+export async function isPlacementPrepared(goalId: string): Promise<boolean> {
+  const plan = await db.query.plans.findFirst({
+    columns: { placementPreparedAt: true },
+    where: { goalId },
+  });
+
+  return Boolean(plan?.placementPreparedAt);
+}
+
 /** A previous curriculum's question writer cannot finish waiting for the rebuilt curriculum. */
 export async function recordPlacementPrepared({
   goalId,

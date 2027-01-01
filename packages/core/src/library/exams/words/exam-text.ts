@@ -282,17 +282,26 @@ function mapStructure({
   });
 }
 
-function mapEdition(edition: ExamEdition, say: SayExamWord): ExamEdition {
+function mapEdition({
+  edition,
+  name,
+  say,
+}: {
+  edition: ExamEdition;
+  name: Namer;
+  say: SayExamWord;
+}): ExamEdition {
   const localize = (day: ExamDate) => ({
     ...day,
     label: isText(day.label) ? (say({ kind: "dateLabel", text: day.label }) ?? "") : day.label,
   });
 
-  const { expectedFrom } = edition;
+  const { expectedFrom, jobs } = edition;
 
   return {
     ...edition,
     dates: edition.dates.map(localize),
+    ...(jobs && { jobs: jobs.map((option) => name("subject")(option)) }),
     ...(expectedFrom && {
       expectedFrom: { ...expectedFrom, dates: expectedFrom.dates.map(localize) },
     }),
@@ -322,7 +331,7 @@ export function mapExamText(exam: ExamText, say: SayExamWord): ExamText {
         return text ? [{ ...word, text }] : [];
       }),
     }),
-    edition: mapEdition(exam.edition, say),
+    edition: mapEdition({ edition: exam.edition, name, say }),
     name: name("examName")(exam.name),
     role: name("role")(exam.role),
     structure: mapStructure({ name, say, structure: exam.structure }),

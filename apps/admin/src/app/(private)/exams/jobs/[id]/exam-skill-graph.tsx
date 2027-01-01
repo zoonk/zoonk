@@ -2,7 +2,7 @@ import { AdminNameCell } from "@/components/admin-name-cell";
 import { AdminSection, AdminSectionEmpty, AdminSectionMore } from "@/components/admin-section";
 import { type AdminTableColumn, AdminTableColumns } from "@/components/admin-table-columns";
 import { AdminTableRow } from "@/components/admin-table-row";
-import { type AdminExam } from "@/data/exams/get-exam";
+import { type AdminExamJob } from "@/data/exams/get-exam-job";
 import { formatCount } from "@/lib/format";
 import { parsePlanGraph } from "@zoonk/core/plans/path/plan-state";
 import { BarList } from "@zoonk/ui/components/bar-list";
@@ -32,7 +32,7 @@ function rankAreas(skills: GraphSkill[]) {
     .toSorted((first, second) => second.lessons - first.lessons);
 }
 
-export function ExamSkillGraph({ exam, showAll }: { exam: AdminExam; showAll: boolean }) {
+export function ExamSkillGraph({ exam, showAll }: { exam: AdminExamJob; showAll: boolean }) {
   if (!exam.skillGraph) {
     return (
       <AdminSection title="Skills">
@@ -77,7 +77,7 @@ export function ExamSkillGraph({ exam, showAll }: { exam: AdminExam; showAll: bo
         </AdminTableColumns>
 
         {skills.length > shown.length ? (
-          <AdminSectionMore href={`/exams/${exam.id}?tab=graph&all=1`}>
+          <AdminSectionMore href={`/exams/jobs/${exam.id}?tab=graph&all=1`}>
             Show all {skills.length.toLocaleString("en")} skills
           </AdminSectionMore>
         ) : null}

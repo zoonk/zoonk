@@ -1,12 +1,19 @@
+import { foundRow } from "@zoonk/db";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
 import { blueprintStructure, subject } from "../../library/exams/_test-utils/exam-structure";
-import { loadLearnerBlueprint } from "../../library/exams/words/learner-exam";
+import { EMPTY_BLUEPRINT_CONTENT } from "../../library/exams/empty-blueprint-content";
+import { loadExamEntries } from "../../library/exams/load-exam-entries";
 import { toExamPage } from "./to-exam-page";
+
+async function readPage(examId: string) {
+  const exam = foundRow((await loadExamEntries({ examId, language: "en" })) ?? undefined);
+  return toExamPage({ exam, now: new Date() });
+}
 
 describe(toExamPage, () => {
   it("lists a choice that sits inside a subject, and no other part of one", async () => {
-    const { id } = await examBlueprintFixture({
+    const { examId } = await examBlueprintFixture({
       language: "en",
       structure: blueprintStructure({
         subjects: [
@@ -18,18 +25,83 @@ describe(toExamPage, () => {
       }),
     });
 
-    const blueprint = await loadLearnerBlueprint({
-      examBlueprintId: id,
-      language: "en",
-      wording: "store",
-    });
-
-    const [part] = blueprint ? toExamPage({ blueprint, now: new Date() }).parts : [];
+    const [part] = (await readPage(examId)).parts;
 
     expect(part?.subjects.map(({ name }) => name)).toStrictEqual(["Languages"]);
 
     expect(part?.choices).toMatchObject([
       { name: "Foreign language", options: [{ name: "English" }, { name: "Spanish" }], take: 1 },
+    ]);
+  });
+
+  it("says once what every job shares, and under each job what only its notice says", async () => {
+    const auditor = await examBlueprintFixture({
+      board: "Cebraspe",
+      language: "en",
+      role: "Auditor",
+      structure: blueprintStructure({ subjects: [subject("Law"), subject("Economics")] }),
+    });
+
+    await examBlueprintFixture({
+      board: "FGV",
+      examId: auditor.examId,
+      language: "en",
+      role: "Clerk",
+      structure: blueprintStructure({ subjects: [subject("Writing")] }),
+    });
+
+    const page = await readPage(auditor.examId);
+
+    expect(page.board).toBeNull();
+
+    expect(page.jobs).toMatchObject([
+      { board: "Cebraspe", name: "Auditor", parts: [{ subjects: [{ name: "Law" }, {}] }] },
+      { board: "FGV", name: "Clerk", parts: [{ name: null, subjects: [{ name: "Writing" }] }] },
+    ]);
+
+    // Installed apps list parts alone.
+    expect(page.parts.map(({ name }) => name)).toStrictEqual(["Auditor", "Clerk"]);
+  });
+
+  it("gives each job of a notice read for all of them its own subjects beside everyone's", async () => {
+    const { examId } = await examBlueprintFixture({
+      edition: { ...EMPTY_BLUEPRINT_CONTENT.edition, jobs: ["Auditor", "Clerk"] },
+      language: "en",
+      structure: blueprintStructure({
+        subjects: [
+          subject("Ethics"),
+          subject("Auditor", { choiceGroup: "Job", topics: ["Audits"] }),
+          subject("Clerk", { choiceGroup: "Job", topics: ["Filing"] }),
+          subject("Essay (Auditor)", { onlyFor: ["Auditor"] }),
+        ],
+      }),
+    });
+
+    const { jobs } = await readPage(examId);
+
+    expect(
+      jobs.map(({ name, parts }) => ({
+        name,
+        subjects: parts.flatMap((part) =>
+          part.subjects.map((item) => ({ name: item.name, onlyFor: item.onlyFor })),
+        ),
+      })),
+    ).toStrictEqual([
+      {
+        name: "Auditor",
+        subjects: [
+          { name: "Ethics", onlyFor: [] },
+          { name: "Auditor", onlyFor: [] },
+          { name: "Essay", onlyFor: [] },
+        ],
+      },
+      {
+        name: "Clerk",
+        subjects: [
+          { name: "Ethics", onlyFor: [] },
+          { name: "Clerk", onlyFor: [] },
+        ],
+      },
     ]);
   });
 });

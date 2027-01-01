@@ -1,5 +1,6 @@
 import "server-only";
 import { matchingAny } from "@/data/_utils/matching-any";
+import { NAMED_EXAM } from "@/data/exams/_utils/named-exam";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { ITEM_PROMPT_KEYS } from "@/lib/item-label";
 import { type Filter, type ItemFormat, db, desc, matching, sql, tables } from "@zoonk/db";
@@ -41,10 +42,7 @@ async function cachedListItems(
       offset,
       orderBy: (row) => [desc(row.createdAt), desc(row.id)],
       where,
-      with: {
-        examBlueprint: { columns: { id: true, name: true } },
-        skill: { columns: { id: true, name: true } },
-      },
+      with: { examBlueprint: NAMED_EXAM, skill: { columns: { id: true, name: true } } },
     }),
     db.$count(tables.items, matchingAny(matching.items, where)),
   ]);

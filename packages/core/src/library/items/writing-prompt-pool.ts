@@ -13,6 +13,7 @@ import {
 } from "../../exams/essays/_utils/writing-scope";
 import { writtenItemSchema } from "../../exams/essays/writing-contract";
 import { type WritingRequest, findWritingPrompts } from "../../exams/essays/writing-supply";
+import { WITH_EXAM, toExamReading } from "../exams/exam-reading";
 import { readLearnerExamContent, toLearnerBlueprint } from "../exams/words/learner-exam";
 import { fitsWrittenSitting } from "../exams/written-grading";
 
@@ -97,7 +98,10 @@ export async function loadWritingSupply(input: WritingSupplyInput, expectedPoolT
   const goal = await db.query.goals.findFirst({
     columns: { language: true },
     where: { id: goalId, kind: "exam", userId },
-    with: { examBlueprint: true, plan: { columns: { graph: true, settings: true } } },
+    with: {
+      examBlueprint: { with: WITH_EXAM },
+      plan: { columns: { graph: true, settings: true } },
+    },
   });
 
   const official = goal?.examBlueprint;
@@ -107,7 +111,7 @@ export async function loadWritingSupply(input: WritingSupplyInput, expectedPoolT
   }
 
   const blueprint = await toLearnerBlueprint({
-    blueprint: official,
+    blueprint: toExamReading(official),
     language: goal.language,
     wording: "store",
   });

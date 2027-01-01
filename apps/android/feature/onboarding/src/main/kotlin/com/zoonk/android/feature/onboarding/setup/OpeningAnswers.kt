@@ -43,6 +43,16 @@ internal fun openingTarget(
     return listOf(details.text(field).orEmpty())
 }
 
+/** The row picked and the words typed for a job the list doesn't have, as [JobStep] keeps them. */
+internal fun openingJob(
+    given: PathOnboardingAnswerInput?,
+    details: Details,
+    jobs: List<String>,
+): List<String> {
+    val job = openingTarget(given, details).single()
+    return if (job.isEmpty() || job in jobs) listOf(job, "") else listOf(ANOTHER_JOB, job)
+}
+
 internal fun openingDate(
     given: PathOnboardingAnswerInput?,
     goal: PathGoal,

@@ -1,10 +1,8 @@
-import { randomUUID } from "node:crypto";
-import { sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { examIdentityFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
 import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { blueprintStructure } from "./_test-utils/exam-structure";
 import { type BlueprintContent, examStructureSchema } from "./blueprint-contract";
-import { type ExamIdentity } from "./exam-identity";
 import { previewExamBlueprintChanges, saveExamBlueprint } from "./save-exam-blueprint";
 
 const PROVENANCE = generatedProvenance({
@@ -13,17 +11,6 @@ const PROVENANCE = generatedProvenance({
 });
 
 const ESSAY_PASSAGE = "zawierające – odpowiednio – test oraz wypracowanie";
-
-function identity(): ExamIdentity {
-  return {
-    board: null,
-    country: "PL",
-    language: "pl",
-    name: `Egzamin ${randomUUID()}`,
-    ownerId: null,
-    role: null,
-  };
-}
 
 function stored({
   annexHashes = {},
@@ -116,7 +103,7 @@ async function saveTwice({
   second: BlueprintContent;
   sourceId: string;
 }) {
-  const examIdentity = identity();
+  const examIdentity = await examIdentityFixture({ country: "PL", language: "pl" });
 
   await saveExamBlueprint({
     content: first,
@@ -225,7 +212,7 @@ describe("a reading saved over a stored one", () => {
         sourceId: notice.id,
       });
 
-    const examIdentity = identity();
+    const examIdentity = await examIdentityFixture({ country: "PL", language: "pl" });
     const changed = reading("changed-annex");
 
     const save = (content: BlueprintContent) =>

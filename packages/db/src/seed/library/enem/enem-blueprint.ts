@@ -1,4 +1,4 @@
-import { type TransactionClient, tables } from "../../../index";
+import { type TransactionClient, foundRow, tables } from "../../../index";
 import { daysFrom } from "../../_utils/dates";
 import { SEED_LANGUAGES, type SeedLanguage, localizeObject, t } from "../../_utils/localize";
 import { SEED_PROVENANCE } from "../../_utils/provenance";
@@ -534,14 +534,36 @@ function buildEdition(
   };
 }
 
+/** A database where ENEM was researched before it was seeded has its own row, which this one joins. */
+async function writeExam(db: TransactionClient): Promise<string> {
+  const data = { country: "BR", identityKey: "BR:enem", language: "pt", name: "ENEM" };
+
+  const { id } = foundRow(
+    await db
+      .insert(tables.exams)
+      .values({ id: libraryIds.exam("enem"), ...data })
+      .onConflictDoUpdate({ set: data, target: tables.exams.identityKey })
+      .returning({ id: tables.exams.id }),
+  );
+
+  return id;
+}
+
 async function writeBlueprint(
   db: TransactionClient,
   {
     edition,
+    examId,
     language,
     noticeHash,
     now,
-  }: { edition: EnemEdition; language: SeedLanguage; noticeHash: string; now: Date },
+  }: {
+    edition: EnemEdition;
+    examId: string;
+    language: SeedLanguage;
+    noticeHash: string;
+    now: Date;
+  },
 ) {
   const id = libraryIds.blueprint("enem", language);
   const notice = getNoticePassages(edition);
@@ -549,12 +571,10 @@ async function writeBlueprint(
 
   const data = {
     board: "Inep",
-    country: "BR",
     edition: localizeObject(buildEdition(edition, notice, noticeHash, now), language),
     examDate,
-    identityKey: "enem",
+    examId,
     language,
-    name: "ENEM",
     nextCheckAt: daysFrom(now, RECHECK_DAYS),
     registrationEndsAt: new Date(`${edition.registration.end}T00:00:00.000Z`),
     sourceId: NOTICE,
@@ -578,10 +598,15 @@ export async function writeEnemBlueprint({
   edition: EnemEdition;
   now: Date;
   db: TransactionClient;
-}): Promise<void> {
+}): Promise<{ examId: string }> {
   const { noticeHash } = await writeEnemSources({ db, edition, now });
+  const examId = await writeExam(db);
 
   await Promise.all(
-    SEED_LANGUAGES.map((language) => writeBlueprint(db, { edition, language, noticeHash, now })),
+    SEED_LANGUAGES.map((language) =>
+      writeBlueprint(db, { edition, examId, language, noticeHash, now }),
+    ),
   );
+
+  return { examId };
 }

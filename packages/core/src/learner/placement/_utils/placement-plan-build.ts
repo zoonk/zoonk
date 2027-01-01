@@ -2,6 +2,7 @@ import { type TransactionClient, db } from "@zoonk/db";
 import "server-only";
 import { toListeningExam } from "../../../exams/listening/listening-exam";
 import { getListeningSkillIds } from "../../../exams/listening/listening-skills";
+import { WITH_EXAM } from "../../../library/exams/exam-reading";
 import { awaitsExamBlueprint } from "../../../library/exams/notice-formats";
 import { toLearnerExamGoal } from "../../../library/exams/words/learner-exam";
 import { loadSkillPrerequisites } from "../../../library/skills/skill-prerequisites";
@@ -63,7 +64,7 @@ export async function loadPlanBuild({
     with: {
       goal: {
         columns: { examBlueprintId: true, kind: true, language: true, targetLanguage: true },
-        with: { examBlueprint: true },
+        with: { examBlueprint: { with: WITH_EXAM } },
       },
     },
   });

@@ -32,6 +32,7 @@ const schema = z.object({ roles: z.array(z.string()), asked: z.array(z.string())
 /**
  * `asked`: what the documents call the role asked for, empty when they don't have it. Some of `roles`
  * (a job asked for alone has each of its specialties), a group of them, or a phase of the exam.
+ * `roles` has only jobs when no role was asked for: none for an exam that fills none.
  */
 export type ExamRoles = z.infer<typeof schema>;
 
@@ -58,11 +59,11 @@ export async function findExamRoles({
   exam: string;
   model?: string;
   reasoning?: Reasoning;
-  role: string;
+  role: string | null;
   serviceTier?: ServiceTier;
   useFallback?: boolean;
 }) {
-  const userPrompt = formatUntrustedInput({ EXAM: exam, ROLE: role });
+  const userPrompt = formatUntrustedInput({ EXAM: exam, ...(role && { ROLE: role }) });
 
   const providerOptions = buildProviderOptions({
     fallbackModels: confirm ? confirmingFallbackModels : fallbackModels,
