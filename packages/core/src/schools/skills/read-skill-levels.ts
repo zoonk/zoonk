@@ -45,6 +45,7 @@ export async function readSkillLevels({
   school,
   skillIds = null,
   teaches,
+  until = null,
 }: {
   db: SchoolsDb;
   now: Date;
@@ -53,6 +54,8 @@ export async function readSkillLevels({
   /** Every skill they were asked about when it's left out. */
   skillIds?: readonly string[] | null;
   teaches: boolean;
+  /** Where they stood at that moment, such as a term's end. Where they stand now when it's left out. */
+  until?: Date | null;
 }): Promise<SkillStanding[]> {
   if (personIds.length === 0 || skillIds?.length === 0) {
     return [];
@@ -82,6 +85,7 @@ export async function readSkillLevels({
         WHERE answer.person_id = ANY (${sql.param([...personIds])}::uuid[])
           AND answer.skill_id IS NOT NULL
           AND (${skillIds === null} OR answer.skill_id = ANY (${sql.param([...(skillIds ?? [])])}::uuid[]))
+          AND (${until}::timestamp IS NULL OR answer.answered_at < ${until}::timestamp)
           AND answer.round = 1 AND answer.verdict IN ('right', 'wrong')
           AND answer.work_id <> ALL (${sql.param(running)}::uuid[])
         ORDER BY answer.person_id, answer.skill_id, COALESCE(answer.item_id::text, answer.question_key),

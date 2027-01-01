@@ -67,7 +67,7 @@ const finished = (finishedAt: Date) => ({ finishedAt, state: "finished" as const
 describe("how much a grade does", () => {
   it("counts who finished or handed in something each month, graded or not, of everybody there", async () => {
     const { enrollments, give, listUse, owe, schoolId } = await useClass(4);
-    const [, , , left] = enrollments;
+    const left = enrollments.at(-1);
 
     await asSchool(schoolId, (db) =>
       db

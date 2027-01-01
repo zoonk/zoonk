@@ -100,20 +100,15 @@ function firstByKey<Named extends { key: string }>(named: readonly Named[]): Nam
 
 /** What the town's place calls its grades and subjects, and for one only a school has, what that school does. */
 export function nameTown({
-  counted,
   inside,
-  points,
+  squares,
   town,
 }: {
-  counted: readonly Counted[];
   inside: readonly SchoolFacts[];
-  /** How they write, which may be all a grade has in a subject. */
-  points: readonly TownSquare[];
-  town: SchoolFacts;
+  squares: readonly TownSquare[];
+  town: SchoolFacts | undefined;
 }) {
-  const [own, ...others] = [town, ...inside].map((school) => findSchoolPlace(school));
-  const places = own ? [own, ...others] : others;
-  const squares = [...counted, ...points];
+  const places = [...(town ? [town] : []), ...inside].map((school) => findSchoolPlace(school));
   const grades = new Set(squares.map(({ gradeKey }) => gradeKey));
   const taught = new Set(squares.map(({ subjectKey }) => subjectKey));
 
@@ -121,7 +116,7 @@ export function nameTown({
     grades: firstByKey(
       places.flatMap(({ stages }) => stages.flatMap((stage) => stage.grades)),
     ).filter(({ key }) => grades.has(key)),
-    languages: own?.languages ?? [],
+    languages: places[0]?.languages ?? [],
     subjects: firstByKey([
       ...places.flatMap(({ subjects }) => subjects),
       // A course that's a subject goes by its title, which is read outside the schools' records.

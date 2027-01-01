@@ -76,6 +76,8 @@ import { joinPeople, splitPeople } from "./people/join-people";
 import { listPeople } from "./people/list-people";
 import { seePerson } from "./people/see-person";
 import { saveStudentEmails } from "./people/student-emails";
+import { exportClassReport } from "./results/export-class-report";
+import { seeClassReport, seeReportSkill } from "./results/see-class-report";
 import { dropRole, saveRole, seeRoles } from "./roles/school-roles";
 import { endRole, giveRole, leaveStaff } from "./roles/staff-roles";
 import { ROOM_CAPABILITIES } from "./room/room-capabilities";
@@ -273,6 +275,9 @@ export const SCHOOL_CAPABILITIES: readonly SchoolCapability[] = [
   seeAiSettings,
   seeAsks,
   seeAssignment,
+  exportClassReport,
+  seeClassReport,
+  seeReportSkill,
   seeClassWork,
   seeHandIn,
   seeHelperSettings,

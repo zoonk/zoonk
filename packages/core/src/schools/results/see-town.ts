@@ -95,7 +95,7 @@ export const seeTownResults = defineSchoolList({
     );
 
     return {
-      ...nameTown(read),
+      ...nameTown({ ...read, squares: [...read.counted, ...read.points] }),
       cells: [...squares, ...writing],
       rounds: read.rounds.map(({ id, title }) => ({ id, title })),
       schools: new Set(read.counted.map(({ schoolId }) => schoolId)).size,

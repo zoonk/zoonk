@@ -143,6 +143,11 @@ export const DAY_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: [...LEADS_TEACHING, "counselor"],
     input: ({ personId }) => ({ personId }),
   },
+  seeReportSkill: {
+    can: [...LEADS_TEACHING, ...TEACHES_MATH, "counselor", "homeroom"],
+    canElsewhere: [...LEADS_TEACHING, "counselor"],
+    input: ({ classId }) => ({ classId, skillId: randomUUID(), subjectId: null, termKey: null }),
+  },
   seeRoll: {
     can: SEES_ATTENDANCE,
     canElsewhere: [...SCHOOL_TEACHERS, "counselor"],

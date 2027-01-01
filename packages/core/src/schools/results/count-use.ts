@@ -1,7 +1,8 @@
 import "server-only";
 import { sql } from "@zoonk/db";
+import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
-import { isTryOver } from "../tests/test-clock";
+import { listRunOut, whereDone } from "../work/done-work";
 import { type TallySlice } from "./count-for-tallies";
 
 type Asked = TallySlice & { now: Date };
@@ -16,34 +17,6 @@ const classesOf = ({ gradeKeys, oldestEnd, subjectKey }: TallySlice) => sql`(
   OFFSET 0
 )`;
 
-/** Tests whose time ran out with nobody there to hand them in, which their row still has as begun. */
-async function listRunOut(db: SchoolsDb, asked: Asked): Promise<string[]> {
-  const { gradeKeys, now, oldestEnd, subjectKey } = asked;
-
-  const begun = await db.query.works.findMany({
-    columns: { endsAt: true, id: true, place: true, startedAt: true, state: true },
-    where: {
-      assignment: {
-        classSubject: {
-          schoolClass: {
-            gradeKeys: { arrayOverlaps: gradeKeys },
-            year: { endsOn: { gte: new Date(oldestEnd) } },
-          },
-          subjectKey,
-        },
-        kind: "test",
-      },
-      endsAt: { lt: now },
-      state: "started",
-    },
-    with: { assignment: { columns: { dueAt: true } } },
-  });
-
-  return begun
-    .filter(({ assignment: { dueAt }, ...work }) => isTryOver({ closesAt: dueAt, now, work }))
-    .map(({ id }) => id);
-}
-
 /**
  * By class, grade and month of a subject: each student who was there, and how many pieces of work they finished or
  * handed in. One counts once in a month however often it was done, and not while its teacher asked for it again.
@@ -51,10 +24,24 @@ async function listRunOut(db: SchoolsDb, asked: Asked): Promise<string[]> {
  *
  * `LATERAL` and `OFFSET 0` for the reason `countForTallies` has.
  */
-export async function useOf(db: SchoolsDb, asked: Asked) {
-  const { from, gradeKeys, now, timeZone } = asked;
+export async function readUseOf(db: SchoolsDb, asked: Asked) {
+  const { from, gradeKeys, now, oldestEnd, subjectKey, timeZone } = asked;
   const grades = sql.param(gradeKeys);
-  const runOut = sql.param(await listRunOut(db, asked));
+
+  const runOut = await listRunOut({
+    db,
+    now,
+    where: {
+      classSubject: {
+        schoolClass: {
+          gradeKeys: { arrayOverlaps: gradeKeys },
+          year: { endsOn: { gte: parseIsoDay(oldestEnd) } },
+        },
+        subjectKey,
+      },
+    },
+  });
+
   const today = sql`(${now}::timestamp AT TIME ZONE 'UTC' AT TIME ZONE ${timeZone})::date`;
 
   return sql`(
@@ -86,8 +73,7 @@ export async function useOf(db: SchoolsDb, asked: Asked) {
             )::date AS month
           FROM works work JOIN enrollments enrollment ON enrollment.id = work.enrollment_id
           WHERE work.assignment_id = given.id
-            AND (work.state <> 'started' OR work.id = ANY (${runOut}::uuid[]))
-            AND NOT COALESCE((work.decision->>'again')::boolean, FALSE)
+            AND ${whereDone(runOut)}
         ) own
       GROUP BY 1, 2, 3, 4
     )
@@ -109,6 +95,6 @@ export async function countUse(db: SchoolsDb, asked: Asked): Promise<void> {
     INSERT INTO result_tallies (grade_key, subject_key, month, about, students, enrolled, done)
     SELECT grade_key, ${subjectKey}, month, 'use', count(DISTINCT person_id) FILTER (WHERE done > 0)::int,
       count(DISTINCT person_id)::int, sum(done)::int
-    FROM ${await useOf(db, asked)} use
+    FROM ${await readUseOf(db, asked)} use
     GROUP BY grade_key, month`);
 }
