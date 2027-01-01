@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -174,11 +175,9 @@ private fun BeatWords(
                 },
                 color = color,
             )
-            WholeWordsText(
-                here,
-                style,
-                Modifier.bringIntoViewRequester(answer).then(if (turned) Modifier else Modifier.alpha(0f).clearAndSetSemantics {}),
-            )
+            val hidden = Modifier.alpha(0f).clearAndSetSemantics {}
+            val place = Modifier.bringIntoViewRequester(answer).padding(bottom = 16.dp)
+            WholeWordsText(here, style, if (turned) place else place.then(hidden))
         }
     }
 }
