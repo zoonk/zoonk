@@ -33,8 +33,9 @@ export function MissedMost({
         <h2 className="text-muted-foreground text-sm font-medium">
           {label ??
             t({
-              description: "Over the question a class got wrong more than any other.",
-              message: "What they missed most",
+              description:
+                "Over the question to teach a class again: more of them got it wrong than any other.",
+              message: "Worth another look",
             })}
         </h2>
         <div className="text-xl leading-snug font-semibold tracking-tight text-pretty wrap-anywhere">
