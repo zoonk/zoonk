@@ -33,7 +33,11 @@ export function toSaid({ blocks, pages }: Material): SaidIn {
   return { exact, loose: exact.toLowerCase() };
 }
 
-export const saysCode = ({ exact }: SaidIn, code: string) => exact.includes(toPlain(code));
+const CALLED = /\(\)$/u;
+
+/** A function is often named as `send()` where the page calls it with something in it. */
+export const saysCode = ({ exact }: SaidIn, code: string) =>
+  exact.includes(toPlain(code).replace(CALLED, ""));
 
 export const saysName = ({ loose }: SaidIn, name: string) =>
   loose.includes(toPlain(name).toLowerCase());
