@@ -81,9 +81,28 @@ function OriginalWords({ message }: { message: SeenMessage }) {
   );
 }
 
+/** When it was sent, where nothing around it says so, and the words as they were written. */
+function AboutIt({ isUnderName, message }: { isUnderName: boolean; message: SeenMessage }) {
+  const { sentAt, timeZone } = message;
+  const { day, time } = showSchoolMoment({ at: sentAt, locale: useAppLocale(), timeZone });
+
+  return (
+    <div className="text-muted-foreground flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm empty:hidden">
+      {!isUnderName && <span>{`${day}, ${time}`}</span>}
+      <OriginalWords message={message} />
+    </div>
+  );
+}
+
 /** What the school does with their answer: it knows, it's looking for their child, or somebody has to read it first. */
 function AfterAnswer({ isAlarm, message }: { isAlarm: boolean; message: SeenMessage }) {
-  const { answer, calledBy, language, ours, state } = message;
+  const { answer, calledBy, kind, language, ours, state } = message;
+
+  // A time they took is what says so for a meeting.
+  if ((answer === null && !isAlarm) || kind === "meeting") {
+    return null;
+  }
+
   // Words alone may say that nobody knows where the child is, so nothing here says the school does.
   const isToRead = state === "toRead";
   const known = isToRead ? ours.sent : ours.thanks;
@@ -113,6 +132,25 @@ function AfterAnswer({ isAlarm, message }: { isAlarm: boolean; message: SeenMess
         )}
       </span>
     </div>
+  );
+}
+
+/** What else the same person asked, once this is answered. On a phone it's further down than anybody looks. */
+function NextQuestion({ href }: { href: string | undefined }) {
+  const t = useExtracted();
+
+  if (!href) {
+    return null;
+  }
+
+  return (
+    <EnterLink className="self-start" href={href} size="lg">
+      {t({
+        description:
+          "[button] Under a question a family just answered: opens the other one they were asked.",
+        message: "Next question",
+      })}
+    </EnterLink>
   );
 }
 
@@ -159,12 +197,14 @@ function WaysToAnswer({
   address,
   busy,
   message,
+  nextHref,
   onChoose,
   onSent,
 }: {
   address: MessageAddress;
   busy: string | null;
   message: SeenMessage;
+  nextHref: string | undefined;
   onChoose: (choice: string) => void;
   onSent: React.ComponentProps<typeof SendPapers>["onSent"];
 }) {
@@ -182,7 +222,11 @@ function WaysToAnswer({
         />
       )}
       <SendPapers address={{ ...address, deliveryId: id }} message={message} onSent={onSent} />
-      {kind === "meeting" && <MeetingTimes address={address} />}
+      {kind === "meeting" && (
+        <MeetingTimes address={address}>
+          <NextQuestion href={nextHref} />
+        </MeetingTimes>
+      )}
     </div>
   );
 }
@@ -195,24 +239,25 @@ export function MessageView({
   address,
   isUnderName = false,
   message,
+  nextHref,
   onAnswered,
   onOpen,
 }: {
   address: MessageAddress;
-  /** The page is already headed by whoever sent it. */
+  /** The page is already headed by whoever sent it, over what the two of them said with its days. */
   isUnderName?: boolean;
   message: SeenMessage;
+  /** What else they asked and nobody answered yet, a press away once this is. */
+  nextHref?: string;
   onAnswered: () => Promise<unknown>;
   /** Goes past the one message, for whoever came by its link. */
   onOpen?: () => void;
 }) {
   const t = useExtracted();
-  const locale = useAppLocale();
   const [busy, setBusy] = useState<string | null>(null);
   const [isAnswering, startAnswer] = useTransition();
   const { choices, kind, language, ours, state, title, words, writtenIn } = message;
-  const isAnswered = message.answer !== null;
-  const sent = showSchoolMoment({ at: message.sentAt, locale, timeZone: message.timeZone });
+  const isAnswered = message.answer !== null && kind !== "meeting";
   const isOver = !message.mayAnswer || (kind === "absence" && state === "closed");
 
   /** Whether the school has it. */
@@ -267,12 +312,14 @@ export function MessageView({
           <ReportLines lines={message.lines.map((line) => ({ ...line, language: writtenIn }))} />
         )}
         {OPENS_THEIR_PAGE.has(kind) && <OpenTheirPage message={message} onOpen={onOpen} />}
-        {(isAnswered || isAlarm) && <AfterAnswer isAlarm={isAlarm} message={message} />}
+        <AfterAnswer isAlarm={isAlarm} message={message} />
+        {isAnswered && <NextQuestion href={nextHref} />}
         {!isOver && (
           <WaysToAnswer
             address={address}
             busy={isAnswering ? busy : null}
             message={message}
+            nextHref={nextHref}
             onChoose={(choice) => send({ choice, voice: null, words: null })}
             onSent={save}
           />
@@ -288,10 +335,7 @@ export function MessageView({
           placeholder={ours.write}
         />
       )}
-      <div className="text-muted-foreground flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm">
-        <span>{`${sent.day}, ${sent.time}`}</span>
-        <OriginalWords message={message} />
-      </div>
+      <AboutIt isUnderName={isUnderName} message={message} />
     </div>
   );
 }

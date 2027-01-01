@@ -142,11 +142,17 @@ export function Talk({
 }
 
 /** A message of the school's that asks something, answered on the family's own page as on its link. */
-export function OwnMessage({ message }: { message: SeenMessage }) {
+export function OwnMessage({ message, nextHref }: { message: SeenMessage; nextHref?: string }) {
   const deliveryId = message.id;
   const { opened, read } = useMessage({ deliveryId }, message);
 
   return opened.status === "ready" ? (
-    <MessageView address={{ deliveryId }} isUnderName message={opened.message} onAnswered={read} />
+    <MessageView
+      address={{ deliveryId }}
+      isUnderName
+      message={opened.message}
+      nextHref={nextHref}
+      onAnswered={read}
+    />
   ) : null;
 }

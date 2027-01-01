@@ -22,10 +22,25 @@ export type AwayReason = "later" | "other" | "sick";
 const MOST_DAYS = 13;
 const MAX_WORDS = 1000;
 
-type Days = { endsOn: string; startsOn: string };
+type Days = {
+  endsOn: string;
+  /** Picked for them, so the first day they press takes its place. */
+  isSuggested?: boolean;
+  startsOn: string;
+};
 
 /** A day pressed after the ones picked goes on to it, one before starts there, and one of them is alone again. */
-function pressDay({ days: { endsOn, startsOn }, day }: { day: string; days: Days }): Days {
+function pressDay({
+  day,
+  days: { endsOn, isSuggested, startsOn },
+}: {
+  day: string;
+  days: Days;
+}): Days {
+  if (isSuggested) {
+    return { endsOn: day, startsOn: day };
+  }
+
   if (day > endsOn) {
     return { endsOn: day, startsOn };
   }
@@ -90,7 +105,7 @@ export function AwayDays({
   const router = useRouter();
   const isOne = reason === "later";
   const first = classDays[0] ?? today;
-  const [days, setDays] = useState<Days>({ endsOn: first, startsOn: first });
+  const [days, setDays] = useState<Days>({ endsOn: first, isSuggested: true, startsOn: first });
   const [isTyping, setIsTyping] = useState(classDays.length === 0);
   const [said, setSaid] = useState("");
   const { endsOn, startsOn } = days;

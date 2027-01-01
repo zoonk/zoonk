@@ -9,6 +9,7 @@ const NOT_LOOKED_FOR = new Set([
   "/asks",
   "/catch-up",
   "/children/away",
+  "/children/write",
   "/library/courses",
   "/library/from-file",
   "/people/add/student",
