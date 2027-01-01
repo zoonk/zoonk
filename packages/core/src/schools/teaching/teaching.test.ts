@@ -79,6 +79,7 @@ async function makeOtherSchool({ curriculum, email }: { curriculum: string; emai
   const school = await makeOneSchool({
     classes: [{ grade: "6", name: "7B", students: [["Ivy", "Sato"]], subjects: ["math"] }],
     name: "Harbor School",
+    timeZone: "America/New_York",
     staff: [{ email, name: ["Grace", "Lin"], place, role: "teacher" }],
   });
 
@@ -87,7 +88,10 @@ async function makeOtherSchool({ curriculum, email }: { curriculum: string; emai
   await school.within((db) =>
     db
       .update(tables.classSubjects)
-      .set({ grades: [{ curriculum, grade: "6" }], meets: [classAt(3)] })
+      .set({
+        grades: [{ curriculum, grade: "6" }],
+        meets: [{ day: 3, ends: "10:20", starts: "09:30" }],
+      })
       .where(eq(tables.classSubjects.id, classSubjectId))
       .returning()
       .then(foundRow),
@@ -160,6 +164,16 @@ describe("a teacher's plans", () => {
       `2026-09-17 ${items.second}`,
       `2026-09-22 ${items.third}`,
     ]);
+  });
+
+  it("puts Wednesday 9:30 in New York before 9 in Chicago on Tuesday off", async () => {
+    const { items, signInTeacher, teacher } = await makeMathTeacher();
+    await makeOtherSchool({ curriculum: items.curriculum, email: teacher.email });
+    await signInTeacher();
+    vi.setSystemTime(new Date("2026-09-15T12:00:00Z"));
+
+    const coming = await listComingLessons();
+    expect(coming.map(({ className }) => className)).toStrictEqual(["7B", "6A"]);
   });
 
   it("offers her own version of a class wherever she plans it next, and to nobody else", async () => {

@@ -2,6 +2,7 @@ import "server-only";
 import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
 import { type SchoolAnswer } from "../access/school-answer";
 import { type ClassBoard } from "../day/board-photos";
+import { toInstant } from "../day/school-time";
 import { type ListedItem } from "../library/library-contract";
 import { listUnitsOf } from "../library/list-units";
 import { listPlanAudiences, pickPlan } from "../library/shared-items";
@@ -343,12 +344,24 @@ export async function listComingLessons({ classId }: { classId?: string } = {}):
       : [{ ...own, lesson: null, time: null }];
   });
 
-  const whenOf = ({ time }: ComingLesson) => (time ? `${time.day} ${time.starts ?? "99"}` : "9999");
+  const zones = new Map(schools.map(({ id, timeZone }) => [id, timeZone]));
+  const whenOf = ({ schoolId, time }: ComingLesson) => {
+    if (!time) {
+      return "9999";
+    }
+
+    const { day, starts } = time;
+    const timeZone = zones.get(schoolId);
+    return starts && timeZone
+      ? toInstant({ day, time: starts, timeZone }).toISOString()
+      : `${day}T99`;
+  };
 
   // Of two at no hour, the one with something to get ready comes first.
   const hasNothing = ({ lesson }: ComingLesson) => Number(lesson === null);
 
-  return lessons.toSorted(
-    (a, b) => whenOf(a).localeCompare(whenOf(b)) || hasNothing(a) - hasNothing(b),
-  );
+  return lessons
+    .map((one) => ({ one, when: whenOf(one) }))
+    .toSorted((a, b) => a.when.localeCompare(b.when) || hasNothing(a.one) - hasNothing(b.one))
+    .map(({ one }) => one);
 }
