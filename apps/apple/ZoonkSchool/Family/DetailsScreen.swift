@@ -197,7 +197,10 @@ private struct HowWeReachYou: View {
       }
 
       SettingPicker(
-        title: Text("The language we write to you in", tableName: "Family"),
+        title: Text(
+          "Language", tableName: "Family",
+          comment:
+            "[language-label] Names the choice of the language a school writes to a family in."),
         systemImage: "translate",
         selection: Binding {
           family.language

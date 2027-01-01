@@ -72,6 +72,7 @@ import com.zoonk.android.R as ZoonkR
 
 private val COLUMN = 640.dp
 private const val MOST_LETTERS = 2000
+private const val MOST_NAMES = 4
 private const val FEWEST_OPTIONS = 2
 
 /** What a message asks a family for, in the order they're offered. */
@@ -285,8 +286,15 @@ private fun Delivery(people: List<SeeRecipientsOutputStudentsInner>) {
             )
         }
         if (silent.isNotEmpty()) {
-            val names = formatList(silent.map { it.name }, locale)
-            Fact(ZoonkR.drawable.ic_warning, MaterialTheme.zoonk.warning, stringResource(R.string.school_writing_no_adult_for, names))
+            Fact(
+                ZoonkR.drawable.ic_warning,
+                MaterialTheme.zoonk.warning,
+                if (silent.size > MOST_NAMES) {
+                    stringResource(R.string.school_writing_no_adult_count, silent.size)
+                } else {
+                    stringResource(R.string.school_writing_no_adult_for, formatList(silent.map { it.name }, locale))
+                },
+            )
         }
     }
 }

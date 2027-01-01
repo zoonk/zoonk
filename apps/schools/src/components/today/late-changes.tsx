@@ -7,6 +7,7 @@ import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { ClassCircle } from "../look/class-circle";
@@ -118,8 +119,6 @@ export function LateChangesList({
   const answer = (isKept: boolean) =>
     change(() => answerLateChangesAction({ ids: group.map(({ id }) => id), isKept, schoolId }));
 
-  const place = [first.className, whatIs(first), formatDay(first.day, "sentence")].join(" · ");
-
   return (
     <CoverShelf>
       <SchoolCover
@@ -155,7 +154,9 @@ export function LateChangesList({
         }
         line={
           <>
-            {place}
+            <FactSegments
+              facts={[first.className, whatIs(first), formatDay(first.day, "sentence")]}
+            />
             {say(group).map((line) => (
               <span className="text-foreground mt-1 block" key={line}>
                 {line}

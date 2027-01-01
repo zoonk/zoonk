@@ -8,6 +8,7 @@ import {
   ListGroup,
   ListRowButton,
   ListRowContent,
+  ListRowDescription,
   ListRowIcon,
   ListRowTitle,
   ListRowTrailing,
@@ -167,11 +168,9 @@ export function PickSchools({ first, townId }: { first: TownChoices; townId: str
           {choices.inTown !== null && free.length > 1 && (
             <TickRow isOn={isAll} onChange={(isOn) => pick(free, isOn)}>
               <ListRowContent>
-                <ListRowTitle className="text-base font-semibold">{choices.inTown}</ListRowTitle>
+                <ListRowTitle>{choices.inTown}</ListRowTitle>
+                <ListRowDescription>{countSchools(choices.schools.length)}</ListRowDescription>
               </ListRowContent>
-              <ListRowTrailing className="font-sans">
-                {countSchools(choices.schools.length)}
-              </ListRowTrailing>
             </TickRow>
           )}
           {choices.schools.map((school) => (

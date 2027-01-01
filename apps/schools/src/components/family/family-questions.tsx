@@ -149,7 +149,7 @@ function Question({
             <span lang={language}>{openIt}</span>
           </LearnLink>
         )}
-        <div className="self-end empty:hidden">{pager}</div>
+        <div className="self-end empty:hidden sm:-ms-1 sm:self-start">{pager}</div>
       </div>
     </QuestionPanel>
   );

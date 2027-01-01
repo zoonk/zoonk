@@ -131,7 +131,7 @@ function PasskeyStep({
         >
           {t("Email me a code")}
         </Button>
-        <EnterButton autoFocus busy={isSigning} onClick={sign} size="lg" type="button">
+        <EnterButton busy={isSigning} onClick={sign} size="lg" type="button">
           {t("Use your passkey")}
         </EnterButton>
       </DrawerFooter>

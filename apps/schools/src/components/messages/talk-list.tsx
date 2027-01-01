@@ -98,13 +98,15 @@ export function TalkList({
                 )}
                 {!audience && !name && school?.name}
               </ListRowTitle>
-              <LastWords
-                isMine={isMine && !audience}
-                isNew={isNew}
-                language={language}
-                words={words}
-              />
-              {isSeveral && <SchoolLine isInRow school={school} />}
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <LastWords
+                  isMine={isMine && !audience}
+                  isNew={isNew}
+                  language={language}
+                  words={words}
+                />
+                {isSeveral && <SchoolLine isInRow school={school} />}
+              </span>
             </ListRowContent>
             <LastWhen at={at} isNew={isNew} timeZone={school?.timeZone ?? "UTC"} />
           </ListRowLink>

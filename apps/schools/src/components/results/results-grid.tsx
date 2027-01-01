@@ -115,7 +115,7 @@ export function ResultsGrid({
               languages={languages}
               subjectKey={subjectKey}
             />
-            <h3 className="long-words text-xs font-medium wrap-anywhere sm:text-base">
+            <h3 className="long-words text-xs font-medium text-balance wrap-anywhere sm:text-base">
               {say(name)}
             </h3>
           </span>

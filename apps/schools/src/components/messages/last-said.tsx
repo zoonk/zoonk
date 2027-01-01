@@ -28,11 +28,7 @@ export function LastWords({
           })}{" "}
         </span>
       )}
-      <span
-        className={isNew ? "text-foreground font-medium" : undefined}
-        dir="auto"
-        lang={language}
-      >
+      <span className={isNew ? "text-foreground" : undefined} dir="auto" lang={language}>
         {words}
       </span>
     </ListRowDescription>

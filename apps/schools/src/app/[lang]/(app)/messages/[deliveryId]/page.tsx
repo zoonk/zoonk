@@ -40,7 +40,7 @@ async function OtherTalks({ openIds }: { openIds: readonly string[] }) {
   ]);
 
   return talks.status === "ready" && talks.data.length > 1 ? (
-    <aside className="hidden w-80 shrink-0 border-e pe-6 xl:block">
+    <aside className="hidden w-80 shrink-0 border-e pe-6 xl:block" data-slot="page-aside">
       <TalkList
         currentId={talks.data.find(({ id }) => openIds.includes(id))?.id}
         schools={mine?.schools ?? []}
@@ -113,7 +113,7 @@ function About({
     <>
       {children.map(({ id, name }) => (
         <LearnLink
-          className="hover:text-foreground underline-offset-4 hover:underline"
+          className="hit-area hover:text-foreground relative underline-offset-4 hover:underline"
           href={isFamily ? getChildPath(id) : getStudentPath(id)}
           key={id}
         >

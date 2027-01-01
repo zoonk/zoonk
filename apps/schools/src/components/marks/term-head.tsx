@@ -1,6 +1,7 @@
 "use client";
 import { type SeenGrades } from "@zoonk/core/schools/marks/see-grades";
 import { Button } from "@zoonk/ui/components/button";
+import { HorizontalScroll } from "@zoonk/ui/components/horizontal-scroll";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -40,7 +41,7 @@ function ColumnHead({
       {onOpen ? (
         <Button
           aria-haspopup="dialog"
-          className="text-muted-foreground h-auto max-w-36 min-w-0 px-2 text-sm"
+          className="text-muted-foreground h-auto max-w-36 min-w-0 px-2 text-sm focus-visible:ring-inset"
           onClick={onOpen}
           variant="ghost"
         >
@@ -66,9 +67,10 @@ function AddColumn({ onOpen }: { onOpen: () => void }) {
         description: "On a button. Adds something a class is graded on, such as a quiz.",
         message: "Add something to grade",
       })}
+      className="focus-visible:ring-inset"
       icon={<PlusIcon aria-hidden="true" />}
       onClick={onOpen}
-      size="icon-sm"
+      size="icon"
       variant="ghost"
     />
   );
@@ -87,39 +89,51 @@ export function ColumnTabs({
   onAdd: (() => void) | null;
   onPick: (id: string | null) => void;
 }) {
+  const t = useExtracted();
   const nameMissing = useMissingName();
 
   return (
     columns.length > 0 && (
-      <div className="scroll-fade-x hidden items-center gap-1 overflow-x-auto *:shrink-0 *:whitespace-nowrap portrait:max-md:flex">
-        {overall && (
-          <Button
-            aria-pressed={active === null}
-            onClick={() => onPick(null)}
-            variant={active === null ? "secondary" : "ghost"}
-          >
-            {overall}
-          </Button>
-        )}
-        {columns.map(({ id, title }) => {
-          const missing = countMissing(id);
-
-          return (
+      <HorizontalScroll
+        className="hidden portrait:max-md:block"
+        labels={{ left: t("Scroll left"), right: t("Scroll right") }}
+      >
+        <div className="flex w-max items-center gap-1 px-(--scroll-inset) *:whitespace-nowrap">
+          {overall && (
             <Button
-              key={id}
-              aria-pressed={active === id}
-              onClick={() => onPick(id)}
-              variant={active === id ? "secondary" : "ghost"}
+              aria-pressed={active === null}
+              onClick={() => onPick(null)}
+              variant={active === null ? "secondary" : "ghost"}
             >
-              {title}
-              {missing > 0 && (
-                <CountMark count={missing} label={nameMissing(missing)} tone="needed" />
-              )}
+              {overall}
             </Button>
-          );
-        })}
-        {onAdd && <AddColumn onOpen={onAdd} />}
-      </div>
+          )}
+          {columns.map(({ id, title }) => {
+            const missing = countMissing(id);
+
+            return (
+              <Button
+                key={id}
+                aria-pressed={active === id}
+                onClick={() => onPick(id)}
+                variant={active === id ? "secondary" : "ghost"}
+              >
+                {title}
+                {missing > 0 && (
+                  <CountMark
+                    // No taller than the words beside it, so every button of the row is one height.
+                    className="-my-1"
+                    count={missing}
+                    label={nameMissing(missing)}
+                    tone="needed"
+                  />
+                )}
+              </Button>
+            );
+          })}
+          {onAdd && <AddColumn onOpen={onAdd} />}
+        </div>
+      </HorizontalScroll>
     )
   );
 }
@@ -179,7 +193,8 @@ export function TermHead({
             active && "portrait:max-md:hidden",
           )}
         >
-          {overall}
+          {/* A phone's chosen tab already says it. */}
+          <span className="portrait:max-md:sr-only">{overall}</span>
         </MarksHead>
       )}
     </>

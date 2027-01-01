@@ -44,7 +44,6 @@ export function ComeBackSheet({
       title={student.name}
     >
       <TextField
-        autoFocus
         label={t({
           description: "What somebody at a school wants to do about a student on a day.",
           message: "What to do",

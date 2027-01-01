@@ -60,7 +60,7 @@ export function StepPicker({
           <button
             aria-pressed={isPicked}
             className={cn(
-              "focus-visible:ring-ring/50 flex min-h-11 w-full items-start gap-3 rounded-xl border px-3 py-2.5 text-start transition-colors outline-none focus-visible:ring-[3px]",
+              "focus-visible:ring-ring/50 flex min-h-11 w-full items-start gap-3 rounded-xl border px-3 py-2.5 text-start transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-inset",
               isPicked
                 ? "bg-foreground text-background border-foreground picked:forced-fill"
                 : "hover:bg-muted/60",

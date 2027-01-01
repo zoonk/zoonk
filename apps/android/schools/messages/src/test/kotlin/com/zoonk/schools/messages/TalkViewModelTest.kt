@@ -180,10 +180,10 @@ class TalkViewModelTest {
         runTest(UnconfinedTestDispatcher()) {
             val model = write()
             api.failure = ApiException(ApiError.Network)
-            model.words.setTextAndPlaceCursorAtEnd("She has a cough")
+            model.words.setTextAndPlaceCursorAtEnd("A cough since Monday")
             model.send()
 
-            assertEquals("She has a cough", model.words.text.toString())
+            assertEquals("A cough since Monday", model.words.text.toString())
             assertEquals(TalkProblem.Failed, model.problem)
 
             api.failure = null
@@ -193,7 +193,7 @@ class TalkViewModelTest {
             assertNull(model.problem)
             assertEquals(api.written[0], api.written[1])
 
-            model.words.setTextAndPlaceCursorAtEnd("She has a cough")
+            model.words.setTextAndPlaceCursorAtEnd("A cough since Monday")
             model.send()
             assertNotEquals(api.written[1].second, api.written[2].second)
         }

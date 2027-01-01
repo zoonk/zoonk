@@ -133,7 +133,6 @@ export function OwnQuestionForm({
           })}
         </FieldLabel>
         <Textarea
-          autoFocus
           className="min-h-24"
           id={textId}
           maxLength={MAX_WORDS}

@@ -13,6 +13,7 @@ import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { FileTextIcon, ListIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { useState } from "react";
@@ -100,24 +101,21 @@ function useAbout() {
   const showDays = useTestDays();
   const locale = useAppLocale();
 
-  return ({ className, exam, isForAll, minutes, questions, round, students, today }: TestPage) =>
-    [
-      round && className,
-      round &&
-        (round.lastDay < today
-          ? t({
-              description:
-                "Under a test the school gave its classes to take on certain days, once they're over.",
-              message: "Its last day was {day}",
-              values: { day: showPastDay({ day: round.lastDay, locale, today }) },
-            })
-          : showDays({ day: round.lastDay, opensOn: round.firstDay, today })),
-      !isForAll && format.list(students.map(({ name }) => name.full)),
-      questions.length > 0 && showLength({ of: exam?.questions, questions: questions.length }),
-      minutes && t("{minutes, number} min", { minutes }),
-    ]
-      .filter(Boolean)
-      .join(" · ");
+  return ({ className, exam, isForAll, minutes, questions, round, students, today }: TestPage) => [
+    round && className,
+    round &&
+      (round.lastDay < today
+        ? t({
+            description:
+              "Under a test the school gave its classes to take on certain days, once they're over.",
+            message: "Its last day was {day}",
+            values: { day: showPastDay({ day: round.lastDay, locale, today }) },
+          })
+        : showDays({ day: round.lastDay, opensOn: round.firstDay, today })),
+    !isForAll && format.list(students.map(({ name }) => name.full)),
+    questions.length > 0 && showLength({ of: exam?.questions, questions: questions.length }),
+    minutes ? t("{minutes, number} min", { minutes }) : null,
+  ];
 }
 
 /**
@@ -137,7 +135,7 @@ export function TestDraft({
 }) {
   const t = useExtracted();
   const { change, pending } = useChange(useTestReasons());
-  const showAbout = useAbout();
+  const about = useAbout()(test);
   const [picked, setPicked] = useState<When | null>(null);
   const [isOnPaper, setIsOnPaper] = useState(false);
   const [isChanging, setIsChanging] = useState(false);
@@ -215,7 +213,7 @@ export function TestDraft({
       header={
         <ThingHead
           art={<KindPicture kind="test" />}
-          line={showAbout(test) || undefined}
+          line={about.some(Boolean) && <FactSegments facts={about} />}
           title={title}
         />
       }

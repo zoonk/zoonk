@@ -46,7 +46,7 @@ function QuestionRow({
           {number}
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="leading-snug wrap-anywhere" lang={language}>
+          <span className="leading-snug text-balance wrap-anywhere" lang={language}>
             <ItemLine locale={language} text={text} />
           </span>
           {fixedAt && (

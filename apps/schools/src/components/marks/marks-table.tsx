@@ -61,7 +61,8 @@ export function MarksTable({
       <table className="w-full border-separate border-spacing-0 text-sm tabular-nums">
         <thead>
           <tr className="*:border-b">
-            <th className={cn(STICKY, "h-11 font-normal")} scope="col">
+            {/* As tall with a column picked as without one, so picking it moves no name. */}
+            <th className={cn(STICKY, "h-11 font-normal portrait:max-md:h-15")} scope="col">
               {picker}
             </th>
             {head}

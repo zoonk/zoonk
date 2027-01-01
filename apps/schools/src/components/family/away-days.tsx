@@ -62,13 +62,6 @@ function DayButton({
 
   return (
     <button
-      aria-label={formatIsoDate({
-        isoDate: day,
-        locale,
-        role: "sentence",
-        today: day,
-        weekday: true,
-      })}
       aria-pressed={isPicked}
       className={cn(
         "press focus-visible:ring-ring/50 flex min-w-0 flex-col items-center gap-0.5 rounded-xl py-3 outline-none focus-visible:ring-[3px]",
@@ -77,10 +70,13 @@ function DayButton({
       onClick={onPress}
       type="button"
     >
-      <span className="text-sm font-medium">
+      <span className="sr-only">
+        {formatIsoDate({ isoDate: day, locale, role: "sentence", today: day, weekday: true })}
+      </span>
+      <span aria-hidden="true" className="text-sm font-medium">
         {formatWeekdayName({ locale, weekday: parseIsoDay(day).getUTCDay(), width: "short" })}
       </span>
-      <span className="text-2xl font-semibold tabular-nums">
+      <span aria-hidden="true" className="text-2xl font-semibold tabular-nums">
         {format(parseIsoDay(day).getUTCDate())}
       </span>
     </button>

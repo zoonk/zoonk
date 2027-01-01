@@ -74,13 +74,11 @@ import com.zoonk.schools.ui.LastWhen
 import com.zoonk.schools.ui.LastWords
 import com.zoonk.schools.ui.PersonFace
 import com.zoonk.schools.ui.PictureKind
-import com.zoonk.schools.ui.SchoolLine
 import com.zoonk.schools.ui.StagePhoto
 import com.zoonk.schools.ui.TodayMark
 import com.zoonk.schools.ui.cursorHere
 import com.zoonk.schools.ui.readName
 import com.zoonk.schools.ui.showDays
-import com.zoonk.schools.ui.shown
 import com.zoonk.schools.ui.shownName
 import kotlinx.coroutines.launch
 import kotlinx.datetime.toJavaLocalDate
@@ -111,7 +109,6 @@ internal fun ChildScreen(
             PersonFace(child.id, child.initials, size = 48.dp * glyphScale())
             Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) {
                 StepTitle(child.name, Modifier.pageTitle())
-                SchoolLine(school?.shown, child.className)
                 TodayMark(child.today, school?.timeZone ?: "UTC")
             }
         }
@@ -152,7 +149,7 @@ internal fun ChildParts(
     SaidAway(child, model)
     Doors {
         if (nextClassDay != null) {
-            Door(stringResource(R.string.school_family_away), PictureKind.Sick) {
+            Door(stringResource(R.string.school_family_name_away, child.name), PictureKind.Sick) {
                 model.forgetProblem()
                 isSayingAway = true
             }

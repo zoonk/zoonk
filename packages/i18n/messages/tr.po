@@ -635,10 +635,6 @@ msgctxt "A32SP0"
 msgid "Go to today’s mock"
 msgstr "Bugünkü deneme sınavına git"
 
-msgctxt "ADLnsR"
-msgid "Answer {arg1}"
-msgstr "Cevap {arg1}"
-
 #. A goal whose target date is today
 msgctxt "AOl4BN"
 msgid "The day is here"
@@ -679,6 +675,11 @@ msgstr "{arg1}, büyükanne · {arg2}"
 msgctxt "BBOxWU"
 msgid "Get help"
 msgstr "Yardım al"
+
+#. Read by a screen reader: a circle a student left clean on a paper test.
+msgctxt "BHHBCx"
+msgid "Not marked"
+msgstr "İşaretsiz"
 
 #. Under the number of About you questions, such as 10
 msgctxt "BQlNN6"
@@ -892,6 +893,11 @@ msgstr "Bu bağlantının süresi doldu. Tekrar giriş yap."
 msgctxt "GglBUU"
 msgid "You’re offline"
 msgstr "İnternet bağlantın yok"
+
+#. How many minutes a student practiced in an earlier week.
+msgctxt "Gh_ouG"
+msgid "{count, plural, one {# minute the week of {arg1}} other {# minutes the week of {arg1}}}"
+msgstr "{count, plural, one {{arg1} haftası: # dakika} other {{arg1} haftası: # dakika}}"
 
 #. Title shown when Zoonk cannot accept a verified App Store purchase
 msgctxt "GqGldX"
@@ -1527,6 +1533,11 @@ msgctxt "T2wAD3"
 msgid "Waiting for your records"
 msgstr "DNS kayıtları bekleniyor"
 
+#. Read by a screen reader: a circle with a faint mark on a paper test, perhaps erased.
+msgctxt "TM4lgN"
+msgid "Lightly marked"
+msgstr "Hafif işaretli"
+
 #. VoiceOver action that moves a placed word one place earlier
 #. Screen reader action that moves a placed word one place earlier in the answer.
 msgctxt "TePZbd"
@@ -1594,10 +1605,6 @@ msgstr "{arg1} ile konuşmak için Ayarlar’dan mikrofon izni ver ya da yazarak
 msgctxt "Uab_0Q"
 msgid "Choose file"
 msgstr "Dosya seç"
-
-msgctxt "UbeduV"
-msgid "The school’s"
-msgstr "Okulunki"
 
 #. A unit's number and its level range
 msgctxt "UdphXu"
@@ -1964,6 +1971,11 @@ msgstr "Diğer aday (yapay zekâ)"
 msgctxt "ajeQJ7"
 msgid "Your exam date has passed, so I need a new one to plan your time."
 msgstr "Sınav tarihin geçti, bu yüzden çalışma süreni planlamak için yeni bir tarihe ihtiyacım var."
+
+#. How many of a class's students have no adult who gets messages, before one is sent.
+msgctxt "alTTAL"
+msgid "{count, plural, one {Nobody gets messages for # student} other {Nobody gets messages for # students}}"
+msgstr "{count, plural, one {# öğrencinin velisine mesaj gitmiyor} other {# öğrencinin velisine mesaj gitmiyor}}"
 
 #. A checked blank in a sentence
 msgctxt "ao-cWv"
@@ -2542,6 +2554,10 @@ msgctxt "n3GSK6"
 msgid "−{arg1}"
 msgstr "−{arg1}"
 
+msgctxt "n4zVWa"
+msgid "The language we write to you in"
+msgstr "Size yazdığımız dil"
+
 #. Under a course page's last call
 msgctxt "nMbkXV"
 msgid "A few quick questions, then your plan and your first lesson."
@@ -2688,10 +2704,6 @@ msgctxt "rEtuWQ"
 msgid "Manage on the website"
 msgstr "Web sitesinden yönet"
 
-msgctxt "rLV3IM"
-msgid "Next question"
-msgstr "Sonraki soru"
-
 #. Under a number, after a quiz duel the learner didn't win: how many answers they got right, such as “4” over “right”.
 msgctxt "rRjC5D"
 msgid "right"
@@ -2776,6 +2788,11 @@ msgctxt "t0iDNo"
 msgid "You: {arg1}"
 msgstr "Sen: {arg1}"
 
+#. Read by a screen reader: a circle a student filled in on a paper test.
+msgctxt "tCwjtZ"
+msgid "Marked"
+msgstr "İşaretli"
+
 #. Headline of the full screen shown when the installed version no longer works, over a button that says Update. It tells the learner to update the app so they can go on studying. The part in <em> takes a second color and a line of its own.
 msgctxt "tH9twC"
 msgid "Update Zoonk, <em>keep learning.</em>"
@@ -2791,6 +2808,10 @@ msgstr "Mevcut"
 msgctxt "tZGaqw"
 msgid "get started with {arg1}"
 msgstr "{arg1} kullanmaya başlamak"
+
+msgctxt "tjPNos"
+msgid "{count, plural, one {# child away with no reason} other {# children away with no reason}}"
+msgstr "{count, plural, one {Nedensiz gelmeyen # çocuk} other {Nedensiz gelmeyen # çocuk}}"
 
 #. For TalkBack, an input line the program read at the step on screen.
 msgctxt "tkAONg"
@@ -2883,6 +2904,11 @@ msgstr "Soru kalmadı"
 msgctxt "vF-_2F"
 msgid "Expanded"
 msgstr "Genişletilmiş"
+
+#. How many minutes a student practiced this week.
+msgctxt "vJe40u"
+msgid "{count, plural, one {# minute this week} other {# minutes this week}}"
+msgstr "{count, plural, one {Bu hafta # dakika} other {Bu hafta # dakika}}"
 
 #. What tapping a map's picture in the reader does
 msgctxt "vKof0J"

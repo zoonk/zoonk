@@ -157,10 +157,6 @@ export function WhoIsItFor({
             {toWholeSchool && (
               <li>
                 <LearnLink
-                  aria-label={t({
-                    description: "A message goes to every family of the school.",
-                    message: "Whole school",
-                  })}
                   className="press focus-visible:ring-ring/50 block rounded-xl outline-none focus-visible:ring-[3px]"
                   href={`/messages/new?school=${school.id}`}
                 >
@@ -170,6 +166,12 @@ export function WhoIsItFor({
                     logo={school.crestUrl}
                     name={school.name}
                   />
+                  <span className="sr-only">
+                    {t({
+                      description: "A message goes to every family of the school.",
+                      message: "Whole school",
+                    })}
+                  </span>
                 </LearnLink>
               </li>
             )}

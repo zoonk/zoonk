@@ -333,8 +333,9 @@ private struct TownSchoolRow: View {
   var body: some View {
     ListRow(
       school.name,
-      description: school.start == .ready ? Text(verbatim: studied) : nil,
-      footnote: need.map { needLine($0.words) }
+      // What it needs its office for takes the place of how many study there.
+      description: need.map { needLine($0.words) }
+        ?? (school.start == .ready ? Text(verbatim: studied) : nil)
     ) {
       SchoolCrest(
         name: school.name, color: school.color, url: school.crestUrl.flatMap(URL.init), size: 32)

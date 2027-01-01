@@ -15,6 +15,7 @@ import {
   PageSectionHeader,
   PageSectionTitle,
 } from "@zoonk/learn/_components/page";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { useExtracted } from "next-intl";
 import { useTookIt } from "../rounds/use-took-it";
 import { useTestDays } from "../tests/use-test-days";
@@ -33,7 +34,9 @@ export function TestsLeft({ tests, today }: Left) {
       <PageSectionHeader>
         <PageSectionTitle>{title}</PageSectionTitle>
         <PageSectionDetail>
-          {[showDays({ day: lastDay, opensOn: today, today }), sayTook({ done, of })].join(" · ")}
+          <FactSegments
+            facts={[showDays({ day: lastDay, opensOn: today, today }), sayTook({ done, of })]}
+          />
         </PageSectionDetail>
       </PageSectionHeader>
       <ListGroup>
@@ -42,16 +45,16 @@ export function TestsLeft({ tests, today }: Left) {
             <ListRowContent>
               <ListRowTitle>{name}</ListRowTitle>
               <ListRowDescription>
-                {[
-                  t({
-                    description:
-                      "Of a class whose teacher still has to give it a test the school gives in many.",
-                    message: "Not given yet",
-                  }),
-                  teacher,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
+                <FactSegments
+                  facts={[
+                    t({
+                      description:
+                        "Of a class whose teacher still has to give it a test the school gives in many.",
+                      message: "Not given yet",
+                    }),
+                    teacher,
+                  ]}
+                />
               </ListRowDescription>
             </ListRowContent>
           </ListRowLink>

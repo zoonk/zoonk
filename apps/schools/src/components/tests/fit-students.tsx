@@ -4,6 +4,7 @@ import { changeTestAction } from "@/lib/tests/test-actions";
 import { useChange } from "@/lib/use-change";
 import { type TestPage } from "@zoonk/core/schools/tests/get-test";
 import { Button } from "@zoonk/ui/components/button";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { Field, FieldContent, FieldDescription, FieldLabel } from "@zoonk/ui/components/field";
 import { Switch } from "@zoonk/ui/components/switch";
 import { PlusIcon } from "lucide-react";
@@ -95,6 +96,21 @@ function FitSheet({
   );
 }
 
+function FitWords({ fit, mayBeShort }: Pick<Student, "fit"> & { mayBeShort: boolean }) {
+  const t = useExtracted();
+
+  return (
+    <span className="text-muted-foreground text-sm">
+      <FactSegments
+        facts={[
+          fit?.isShort && mayBeShort && t("Fewer questions"),
+          fit?.isLarge && t("Larger print"),
+        ]}
+      />
+    </span>
+  );
+}
+
 /** Students whose test is made another way, so it shows what they know. Only their teacher sees who. */
 export function FitStudents({
   assignmentId,
@@ -109,11 +125,6 @@ export function FitStudents({
   const t = useExtracted();
   const [open, setOpen] = useState<{ id: string | null } | null>(null);
   const fitted = students.filter(({ fit }) => fit !== null);
-
-  const toWords = ({ fit }: Student) =>
-    [fit?.isShort && mayBeShort && t("Fewer questions"), fit?.isLarge && t("Larger print")]
-      .filter(Boolean)
-      .join(" · ");
 
   return (
     <section className="flex flex-col gap-2">
@@ -130,7 +141,7 @@ export function FitStudents({
                 <Face initials={student.name.initials} />
                 <span className="flex min-w-0 flex-col">
                   <span className="font-medium">{student.name.short}</span>
-                  <span className="text-muted-foreground text-sm">{toWords(student)}</span>
+                  <FitWords fit={student.fit} mayBeShort={mayBeShort} />
                 </span>
               </button>
             </li>

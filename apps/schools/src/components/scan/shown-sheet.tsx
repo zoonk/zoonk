@@ -3,6 +3,7 @@
 import { type ShownRead } from "@/lib/tests/pile-book";
 import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { useExtracted } from "next-intl";
 import { type Stranger } from "./use-stranger";
 
@@ -34,17 +35,17 @@ export function ShownSheet({
         <span className="truncate text-lg font-semibold">{name.full}</span>
         {(score || note.length > 0) && (
           <span className="text-muted-foreground">
-            {[
-              score &&
-                t({
-                  description: "A student's points in a test, of how many there were.",
-                  message: "{got, number} of {of, number}",
-                  values: { got: score.got, of: score.of },
-                }),
-              ...note,
-            ]
-              .filter(Boolean)
-              .join(" · ")}
+            <FactSegments
+              facts={[
+                score &&
+                  t({
+                    description: "A student's points in a test, of how many there were.",
+                    message: "{got, number} of {of, number}",
+                    values: { got: score.got, of: score.of },
+                  }),
+                ...note,
+              ]}
+            />
           </span>
         )}
       </div>

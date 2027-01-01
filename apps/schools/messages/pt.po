@@ -5644,10 +5644,15 @@ msgctxt "hWKoNd"
 msgid "Add an email or phone"
 msgstr "Adicionar e-mail ou telefone"
 
+#. [language-label] Names the choice of the language a school writes to a family in.
+#. [language-label] Over the box with what a class learns.
+#. [language-label] Label for choosing the app language.
 #: src/components/family/family-details.tsx
-msgctxt "RzlRNL"
-msgid "The language we write to you in"
-msgstr "O idioma em que escrevemos para você"
+#: src/components/language/class-check-sheet.tsx
+#: src/components/site/site-footer.tsx
+msgctxt "y1Z3or"
+msgid "Language"
+msgstr "Idioma"
 
 #. [item-status] What someone just changed was saved.
 #: src/components/family/family-details.tsx
@@ -8131,14 +8136,6 @@ msgctxt "wZbu_T"
 msgid "{count, plural, one {# new student} other {# new students}}"
 msgstr "{count, plural, one {# aluno novo} other {# alunos novos}}"
 
-#. [language-label] Over the box with what a class learns.
-#. [language-label] Label for choosing the app language.
-#: src/components/language/class-check-sheet.tsx
-#: src/components/site/site-footer.tsx
-msgctxt "y1Z3or"
-msgid "Language"
-msgstr "Idioma"
-
 #: src/components/language/class-check-sheet.tsx
 msgctxt "9tr1UO"
 msgid "What they read at home"
@@ -8673,11 +8670,13 @@ msgid "Your classes"
 msgstr "Suas turmas"
 
 #: src/components/look/day-road.tsx
+#: src/components/school/circle-row.tsx
 msgctxt "jzFcrt"
 msgid "Scroll left"
 msgstr "Rolar para a esquerda"
 
 #: src/components/look/day-road.tsx
+#: src/components/school/circle-row.tsx
 msgctxt "-lsh8v"
 msgid "Scroll right"
 msgstr "Rolar para a direita"
@@ -10565,8 +10564,8 @@ msgstr "Ninguém em casa recebe as mensagens"
 
 #. [button] Opens the practice there is for a student on one skill.
 #: src/components/person/person-cover.tsx
-msgctxt "8muM3m"
-msgid "Find {name} practice"
+msgctxt "0hQxEF"
+msgid "Find practice for {name}"
 msgstr "Buscar exercícios para {name}"
 
 #. Records that a student is leaving the school, with their last day.

@@ -107,8 +107,11 @@ export function PlaceBarAccount({ children, onLogout, person }: AccountProps) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="focus-visible:ring-ring/50 hit-area relative rounded-full outline-none focus-visible:ring-[3px]">
-        <AccountFace person={person} size="default" />
+      {/* As tall as a button beside it, with the ring of focus around the face. */}
+      <DropdownMenuTrigger className="group/face hit-area relative grid h-(--control-height) place-items-center outline-none">
+        <span className="group-focus-visible/face:ring-ring/50 rounded-full group-focus-visible/face:ring-[3px]">
+          <AccountFace person={person} size="default" />
+        </span>
         <span className="sr-only">{t("{name}, account", { name: person.name })}</span>
       </DropdownMenuTrigger>
       <AccountMenu align="end" onLogout={onLogout} person={person} side="bottom">

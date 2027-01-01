@@ -2,6 +2,7 @@
 
 import { type TextToRead } from "@zoonk/core/schools/reading/reading-texts";
 import { QuietDisclosure } from "@zoonk/learn/_components/quiet-disclosure";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { useExtracted } from "next-intl";
 
 /** The text itself, for a teacher about to give it, and how its level was measured. */
@@ -29,21 +30,22 @@ export function TextPreview({
         })}
       >
         <p className="text-muted-foreground pt-2 text-sm leading-6">
-          {t("{words, number} words", { words })}
-          {" · "}
-          {`${measure} ${level}`}
-          {author && (
-            <>
-              {" · "}
-              {source ? (
-                <a className="underline" href={source} rel="noreferrer" target="_blank">
-                  {author}
-                </a>
-              ) : (
-                author
-              )}
-            </>
-          )}
+          <FactSegments
+            facts={[
+              t("{words, number} words", { words }),
+              `${measure} ${level}`,
+              author && source
+                ? {
+                    content: (
+                      <a className="underline" href={source} rel="noreferrer" target="_blank">
+                        {author}
+                      </a>
+                    ),
+                    key: "author",
+                  }
+                : author,
+            ]}
+          />
         </p>
       </QuietDisclosure>
     </div>

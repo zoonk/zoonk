@@ -54,15 +54,6 @@ export function KeyStudents({
             <li className="contents" key={enrollmentId}>
               <button
                 aria-haspopup="dialog"
-                aria-label={[
-                  number,
-                  name,
-                  ...alerts,
-                  hasEmail && t("Has their own email"),
-                  ...pictures.map((picture) => names[picture]),
-                ]
-                  .filter(Boolean)
-                  .join(", ")}
                 className={cn(
                   getTileClass(isLockedOut ? "outline" : "plain"),
                   isLockedOut && "ring-warning",
@@ -78,6 +69,13 @@ export function KeyStudents({
                   name={{ full: name, short: name }}
                   number={number}
                   personId={personId}
+                  spoken={[
+                    number,
+                    name,
+                    ...alerts,
+                    hasEmail && t("Has their own email"),
+                    ...pictures.map((picture) => names[picture]),
+                  ]}
                   tone="plain"
                 />
                 {pictures.length > 0 && (

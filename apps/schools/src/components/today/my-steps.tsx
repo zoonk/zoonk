@@ -1,11 +1,18 @@
 "use client";
 
 import { getStudentPath } from "@/lib/school-paths";
-import { ListGroup, ListRow, ListRowContent } from "@zoonk/learn/_components/list-group";
+import {
+  ListGroup,
+  ListRow,
+  ListRowContent,
+  ListRowDescription,
+  ListRowTitle,
+} from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { CircleIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useOptimistic } from "react";
@@ -16,6 +23,20 @@ export type MyStep = { className: string; name: string; personId: string; step: 
 
 /** The team may have left two steps about one student. */
 const toKey = ({ personId, step }: MyStep) => `${personId}:${step}`;
+
+/** What was agreed, over the student it's about. */
+function StepWords({ className, name, personId, step }: MyStep) {
+  return (
+    <ListRowContent>
+      <ListRowTitle className="wrap-anywhere">{step}</ListRowTitle>
+      <LearnLink className="hit-area relative" href={getStudentPath(personId)}>
+        <ListRowDescription className="wrap-anywhere">
+          <FactSegments facts={[name, className]} />
+        </ListRowDescription>
+      </LearnLink>
+    </ListRowContent>
+  );
+}
 
 /** What the school's weekly talk left with this person, each with the circle that says it's done. */
 export function MySteps({ steps }: { steps: readonly MyStep[] }) {
@@ -36,19 +57,11 @@ export function MySteps({ steps }: { steps: readonly MyStep[] }) {
         </PageSectionTitle>
         <ListGroup>
           {left.map((one) => {
-            const { className, name, personId, step } = one;
+            const { name, personId, step } = one;
 
             return (
               <ListRow className="items-center" key={toKey(one)}>
-                <ListRowContent>
-                  <span className="text-base font-medium wrap-anywhere">{step}</span>
-                  <LearnLink
-                    className="text-muted-foreground text-sm wrap-anywhere"
-                    href={getStudentPath(personId)}
-                  >
-                    {`${name} · ${className}`}
-                  </LearnLink>
-                </ListRowContent>
+                <StepWords {...one} />
                 <Button
                   aria-label={t({
                     description: "[button] A step about a student was done. {name} is the student.",

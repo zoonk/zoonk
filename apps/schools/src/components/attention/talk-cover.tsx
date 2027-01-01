@@ -6,6 +6,7 @@ import { CoverFaces } from "@zoonk/learn/_components/cover-faces";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { Button } from "@zoonk/ui/components/button";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { useExtracted } from "next-intl";
 import { ON_COVER_CLASS, SchoolCover } from "../look/school-cover";
 import { sayItHelpedAction } from "./talk-actions";
@@ -111,7 +112,7 @@ export function TalkCover({
       art={<CoverFaces people={[{ id: personId, name }]} />}
       chip={pager}
       ground="needed"
-      line={[className, isBack && nextStep, ...seen].filter(Boolean).join(" · ")}
+      line={<FactSegments facts={[className, isBack && nextStep, ...seen]} />}
       note={
         <LearnLink
           className="hit-area focus-visible:ring-ring/50 relative rounded-md outline-none hover:underline focus-visible:ring-[3px]"

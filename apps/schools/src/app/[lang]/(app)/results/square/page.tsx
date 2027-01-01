@@ -14,6 +14,7 @@ import { readName } from "@zoonk/core/schools/places/read-name";
 import { getResultSkills, getResults } from "@zoonk/core/schools/results/get-results";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
 
@@ -57,14 +58,17 @@ async function Square({ searchParams }: Pick<Props, "searchParams">) {
     <PlaceChildPage
       back={{ href: getResultsPath({ measure, termKey: results.termKey }), label }}
       readout={<ComparedReadout before={terms[at - 1]?.name ?? ""} cell={cell} scale={scale} />}
-      subtitle={[
-        say(grade.name),
-        terms[at]?.name,
-        cell.students &&
-          t("{count, plural, one {# student} other {# students}}", { count: cell.students }),
-      ]
-        .filter(Boolean)
-        .join(" · ")}
+      subtitle={
+        <FactSegments
+          facts={[
+            say(grade.name),
+            terms[at]?.name,
+            cell.students
+              ? t("{count, plural, one {# student} other {# students}}", { count: cell.students })
+              : null,
+          ]}
+        />
+      }
       title={say(subject.name)}
     >
       <SquareView

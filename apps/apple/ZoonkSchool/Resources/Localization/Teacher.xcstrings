@@ -797,7 +797,7 @@
       "comment" : "Under a message to many families, for a teacher used to group chats: no family sees another's answer."
     },
     "Everyone" : {},
-    "Find %@ practice" : {
+    "Find practice for %@" : {
       "comment" : "[button] Opens the practice there is for a student on one skill."
     },
     "Find them practice" : {

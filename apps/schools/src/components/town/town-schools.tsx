@@ -31,7 +31,8 @@ function SchoolRow({ need, school }: { need: string | null; school: TownSchool }
       </ListRowLeading>
       <ListRowContent>
         <ListRowTitle>{name}</ListRowTitle>
-        {start === "ready" && (
+        {need && <Need>{need}</Need>}
+        {!need && start === "ready" && (
           <ListRowDescription>
             {isPartial
               ? t({
@@ -43,7 +44,6 @@ function SchoolRow({ need, school }: { need: string | null; school: TownSchool }
               : count(students)}
           </ListRowDescription>
         )}
-        {need && <Need>{need}</Need>}
       </ListRowContent>
       {here && <CameToday came={here} />}
     </ListRowLink>

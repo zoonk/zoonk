@@ -12,6 +12,7 @@ import {
 import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { useExtracted } from "next-intl";
 import { type WaitingSchool } from "./leader-row";
@@ -37,14 +38,14 @@ export function UnopenedSchool({
             <ListRowContent>
               <ListRowTitle>{person.name}</ListRowTitle>
               <ListRowDescription className="wrap-anywhere">
-                {[
-                  invited?.until && t("Invited until {day}", { day: formatDay(invited.until) }),
-                  invited && !invited.until && invited.email && t("The email didn’t go"),
-                  !invited && t("Says they work here"),
-                  person.email,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
+                <FactSegments
+                  facts={[
+                    invited?.until && t("Invited until {day}", { day: formatDay(invited.until) }),
+                    invited && !invited.until && invited.email && t("The email didn’t go"),
+                    !invited && t("Says they work here"),
+                    person.email,
+                  ]}
+                />
               </ListRowDescription>
             </ListRowContent>
           </ListRow>

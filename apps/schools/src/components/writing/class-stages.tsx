@@ -4,7 +4,7 @@ import { getStageCheckPath } from "@/lib/check-paths";
 import { getClassPath, getStudentPath } from "@/lib/school-paths";
 import { type ClassStages } from "@zoonk/core/schools/writing/see-class-stages";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
-import { ListGroup, ListRow } from "@zoonk/learn/_components/list-group";
+import { ListGroup, ListRow, ListRowTitle } from "@zoonk/learn/_components/list-group";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
@@ -23,7 +23,9 @@ type Student = ClassStages["students"][number];
 function StageRow({ children, students }: React.PropsWithChildren<{ students: Student[] }>) {
   return (
     <ListRow className="flex-col gap-2 py-4 sm:flex-row sm:gap-6">
-      <span className="flex shrink-0 items-center sm:min-h-13 sm:w-40">{children}</span>
+      <ListRowTitle className="flex shrink-0 items-center sm:min-h-13 sm:w-40">
+        {children}
+      </ListRowTitle>
       {students.length > 0 && (
         <WriterFaces>
           {students.map(({ isUp, name, personId }) => (

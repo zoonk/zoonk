@@ -23,7 +23,6 @@
     <string name="school_family_asker">%1$s, about %2$s</string>
     <string name="school_family_about">Who is it about?</string>
     <string name="school_family_teacher">%1$s, %2$s’s teacher</string>
-    <string name="school_family_write_name">Write to %1$s</string>
     <!-- [button] Opens who at school a parent can write to. -->
     <string name="school_family_write_school">Write to school</string>
     <!-- [next-days] Opens what a child has to do and bring in the next days. -->
@@ -98,7 +97,8 @@
     <string name="school_family_reach_last">Add another way to reach you first.</string>
     <string name="school_family_reach_telling">Try again in a minute. We’re telling this one about the new one first.</string>
     <string name="school_family_reach_cannot">We can’t send a code there yet. Ask the school’s office to add it.</string>
-    <string name="school_family_language">The language we write to you in</string>
+    <!-- [language-label] Names the choice of the language a school writes to a family in. -->
+    <string name="school_family_language">Language</string>
     <string name="school_family_pick_up">Who can pick them up</string>
     <!-- Beside the reader's own name. -->
     <string name="school_family_you">This is you</string>
@@ -130,8 +130,6 @@
     <!-- %1$s is the child. -->
     <string name="school_family_ai_translated">The school’s messages about %1$s are no longer translated for you.</string>
     <string name="school_family_ai_other">Off for now, because another adult in the family said no.</string>
-    <!-- [button] Says ahead that a child won't come to school, or comes later. -->
-    <string name="school_family_away">Away or late</string>
     <!-- [from-school] On a button, under a question a family just answered: opens the other one they were asked. -->
     <string name="school_family_next_question">Next question</string>
 </resources>

@@ -635,10 +635,6 @@ msgctxt "A32SP0"
 msgid "Go to today’s mock"
 msgstr "今日の模試に進む"
 
-msgctxt "ADLnsR"
-msgid "Answer {arg1}"
-msgstr "答え{arg1}"
-
 #. A goal whose target date is today
 msgctxt "AOl4BN"
 msgid "The day is here"
@@ -679,6 +675,11 @@ msgstr "{arg1}さん（{arg2}さんの祖母）"
 msgctxt "BBOxWU"
 msgid "Get help"
 msgstr "問い合わせる"
+
+#. Read by a screen reader: a circle a student left clean on a paper test.
+msgctxt "BHHBCx"
+msgid "Not marked"
+msgstr "マークなし"
 
 #. Under the number of About you questions, such as 10
 msgctxt "BQlNN6"
@@ -892,6 +893,11 @@ msgstr "リンクの有効期限が切れました。もう一度ログインし
 msgctxt "GglBUU"
 msgid "You’re offline"
 msgstr "オフラインです"
+
+#. How many minutes a student practiced in an earlier week.
+msgctxt "Gh_ouG"
+msgid "{count, plural, one {# minute the week of {arg1}} other {# minutes the week of {arg1}}}"
+msgstr "{count, plural, other {{arg1}の週は#分}}"
 
 #. Title shown when Zoonk cannot accept a verified App Store purchase
 msgctxt "GqGldX"
@@ -1527,6 +1533,11 @@ msgctxt "T2wAD3"
 msgid "Waiting for your records"
 msgstr "DNSレコードの設定を待っています"
 
+#. Read by a screen reader: a circle with a faint mark on a paper test, perhaps erased.
+msgctxt "TM4lgN"
+msgid "Lightly marked"
+msgstr "薄いマーク"
+
 #. VoiceOver action that moves a placed word one place earlier
 #. Screen reader action that moves a placed word one place earlier in the answer.
 msgctxt "TePZbd"
@@ -1594,10 +1605,6 @@ msgstr "{arg1}さんと声で話すには、「設定」でマイクの使用を
 msgctxt "Uab_0Q"
 msgid "Choose file"
 msgstr "ファイルを選択"
-
-msgctxt "UbeduV"
-msgid "The school’s"
-msgstr "学校と同じ"
 
 #. A unit's number and its level range
 msgctxt "UdphXu"
@@ -1964,6 +1971,11 @@ msgstr "ほかの受験者（AI）"
 msgctxt "ajeQJ7"
 msgid "Your exam date has passed, so I need a new one to plan your time."
 msgstr "試験日が過ぎているため、学習時間を計画するには新しい試験日が必要です。"
+
+#. How many of a class's students have no adult who gets messages, before one is sent.
+msgctxt "alTTAL"
+msgid "{count, plural, one {Nobody gets messages for # student} other {Nobody gets messages for # students}}"
+msgstr "{count, plural, other {生徒#人は、メッセージを受け取る保護者がいません}}"
 
 #. A checked blank in a sentence
 msgctxt "ao-cWv"
@@ -2542,6 +2554,10 @@ msgctxt "n3GSK6"
 msgid "−{arg1}"
 msgstr "−{arg1}"
 
+msgctxt "n4zVWa"
+msgid "The language we write to you in"
+msgstr "メッセージをお送りする言語"
+
 #. Under a course page's last call
 msgctxt "nMbkXV"
 msgid "A few quick questions, then your plan and your first lesson."
@@ -2688,10 +2704,6 @@ msgctxt "rEtuWQ"
 msgid "Manage on the website"
 msgstr "ウェブサイトで管理する"
 
-msgctxt "rLV3IM"
-msgid "Next question"
-msgstr "次の問題"
-
 #. Under a number, after a quiz duel the learner didn't win: how many answers they got right, such as “4” over “right”.
 msgctxt "rRjC5D"
 msgid "right"
@@ -2776,6 +2788,11 @@ msgctxt "t0iDNo"
 msgid "You: {arg1}"
 msgstr "自分：{arg1}"
 
+#. Read by a screen reader: a circle a student filled in on a paper test.
+msgctxt "tCwjtZ"
+msgid "Marked"
+msgstr "マークあり"
+
 #. Headline of the full screen shown when the installed version no longer works, over a button that says Update. It tells the learner to update the app so they can go on studying. The part in <em> takes a second color and a line of its own.
 msgctxt "tH9twC"
 msgid "Update Zoonk, <em>keep learning.</em>"
@@ -2791,6 +2808,10 @@ msgstr "現在の帯"
 msgctxt "tZGaqw"
 msgid "get started with {arg1}"
 msgstr "{arg1}を使い始める"
+
+msgctxt "tjPNos"
+msgid "{count, plural, one {# child away with no reason} other {# children away with no reason}}"
+msgstr "{count, plural, other {理由のわからない欠席#人}}"
 
 #. For TalkBack, an input line the program read at the step on screen.
 msgctxt "tkAONg"
@@ -2883,6 +2904,11 @@ msgstr "残りの問題はありません"
 msgctxt "vF-_2F"
 msgid "Expanded"
 msgstr "展開されています"
+
+#. How many minutes a student practiced this week.
+msgctxt "vJe40u"
+msgid "{count, plural, one {# minute this week} other {# minutes this week}}"
+msgstr "{count, plural, other {今週は#分}}"
 
 #. What tapping a map's picture in the reader does
 msgctxt "vKof0J"

@@ -16,6 +16,7 @@ import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { Button } from "@zoonk/ui/components/button";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { MailIcon, PlusIcon, PrinterIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -47,11 +48,15 @@ export function AdultRow({
     <ListRow className="items-center">
       <PersonFace isNamed person={{ id: personId, name }} />
       <ListRowContent className="py-2.5">
-        <LearnLink className="text-sm font-medium wrap-break-word" href={getStudentPath(personId)}>
-          {isOurs ? <TalkName aboutChildren={names} name={name} relation={relation} /> : name}
-        </LearnLink>
+        <ListRowTitle>
+          <LearnLink className="hit-area relative" href={getStudentPath(personId)}>
+            {isOurs ? <TalkName aboutChildren={names} name={name} relation={relation} /> : name}
+          </LearnLink>
+        </ListRowTitle>
         {!isOurs && (
-          <ListRowDescription>{[relation, names.join(", ")].join(" · ")}</ListRowDescription>
+          <ListRowDescription>
+            <FactSegments facts={[relation, names.join(", ")]} />
+          </ListRowDescription>
         )}
         {isOurs && names.length > 1 && <ListRowDescription>{names.join(", ")}</ListRowDescription>}
       </ListRowContent>

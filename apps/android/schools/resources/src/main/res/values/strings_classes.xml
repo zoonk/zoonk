@@ -91,7 +91,8 @@
     <string name="school_class_papers">Papers</string>
     <string name="school_class_nothing_given">Nothing given yet</string>
     <string name="school_class_teach_again">Teach it again</string>
-    <string name="school_student_ask_email">Ask the office to add an email</string>
+    <!-- On a student's card “Family”: no adult of theirs gets the school's messages. The family is who doesn't get them. -->
+    <string name="school_student_silent">Gets no messages</string>
     <!-- [button] Opens practice that would help a few students. -->
     <string name="school_class_practice">Find them practice</string>
     <plurals name="school_class_need_count">
@@ -105,7 +106,7 @@
     <string name="school_student_report">Report card</string>
     <string name="school_student_learning">Still learning</string>
     <!-- [button] Opens practice that would help one student. -->
-    <string name="school_student_find">Find %1$s practice</string>
+    <string name="school_student_find">Find practice for %1$s</string>
     <!-- [about-student] Nobody wrote a note about a student yet. -->
     <string name="school_student_no_notes">No notes yet</string>
     <string name="school_student_no_days">No attendance yet</string>

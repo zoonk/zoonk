@@ -19,6 +19,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -29,9 +30,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.zoonk.android.data.MutationResult
-import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatList
+import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.SeeAlarmsOutput
 import com.zoonk.schools.api.models.WhoAmIOutput
@@ -76,12 +78,13 @@ internal fun rememberAlarms(
     return open
 }
 
+@Suppress("MainActionInPage") // The alarm's own way to the child, over whatever page is open.
 @Composable
 internal fun AlarmBars(open: Map<String, SeeAlarmsOutput>) {
     if (open.isEmpty()) return
     val web = rememberOpenSchoolPage()
-    val colors = MaterialTheme.colorScheme
-    Surface(color = colors.errorContainer, contentColor = colors.onErrorContainer) {
+    // Ink on amber in both modes, as every count of who needs somebody.
+    Surface(color = MaterialTheme.zoonk.warning, contentColor = Color.Black) {
         Column(
             Modifier
                 .navigationBarsPadding()
@@ -107,7 +110,7 @@ internal fun AlarmBars(open: Map<String, SeeAlarmsOutput>) {
                         Modifier.weight(1f),
                         style = MaterialTheme.typography.titleSmall,
                     )
-                    TextButton(onClick = { web("$path?school=$schoolId") }) { Text(stringResource(R.string.school_alarm_find)) }
+                    Button(onClick = { web("$path?school=$schoolId") }) { Text(stringResource(R.string.school_alarm_find)) }
                 }
             }
         }

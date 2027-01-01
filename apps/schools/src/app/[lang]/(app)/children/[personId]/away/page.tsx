@@ -92,7 +92,6 @@ async function Away({
           })}
         />
       }
-      measure="column"
     >
       <Doors>
         <Door

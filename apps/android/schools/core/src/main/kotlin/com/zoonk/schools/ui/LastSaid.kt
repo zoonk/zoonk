@@ -16,7 +16,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -30,7 +29,7 @@ import kotlin.time.toJavaInstant
 @Composable
 fun LastWords(talk: ListTalksOutputInner) {
     val you = stringResource(R.string.school_messages_you)
-    val unread = SpanStyle(color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium)
+    val unread = SpanStyle(color = MaterialTheme.colorScheme.onSurface)
     Text(
         buildAnnotatedString {
             // What went to many is always the reader's own.

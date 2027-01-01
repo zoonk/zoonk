@@ -210,8 +210,9 @@ internal fun MeetingWeek(
                                     if (booked != null) {
                                         PersonFace(booked.childId ?: booked.id, initialsOf(booked.child.orEmpty()), size = 32.dp)
                                     } else if (checked || here.isNotEmpty()) {
+                                        // A letter: families were asked. A check would read as picked just now.
                                         Icon(
-                                            painterResource(ZoonkR.drawable.ic_check),
+                                            painterResource(if (checked) ZoonkR.drawable.ic_check else ZoonkR.drawable.ic_mail),
                                             null,
                                             tint = if (checked) colors.onPrimary else colors.onSurface,
                                         )

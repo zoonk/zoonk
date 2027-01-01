@@ -109,7 +109,6 @@ export function AddContact({ onClose, personId }: { onClose: () => void; personI
       {!sentTo && (
         <TextField
           autoComplete="email"
-          autoFocus
           label={t("Email or phone")}
           onChange={setAddress}
           value={address}
@@ -147,7 +146,6 @@ export function AddAdult({ onClose, personId }: { onClose: () => void; personId:
     >
       <div className="grid grid-cols-2 gap-3">
         <NameFields
-          autoFocus
           family={{ onChange: setFamilyName, value: familyName }}
           given={{ onChange: setGivenName, value: givenName }}
         />

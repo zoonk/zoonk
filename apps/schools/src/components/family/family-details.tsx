@@ -21,8 +21,10 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { PersonFace } from "@zoonk/learn/_components/person-face";
+import { SelectRow } from "@zoonk/learn/_components/select-row";
 import { Button } from "@zoonk/ui/components/button";
-import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
+import { NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import {
   CircleDashedIcon,
@@ -126,37 +128,34 @@ function HowWeReachYou({
             <ListRowTitle>{t("Add an email or phone")}</ListRowTitle>
           </ListRowContent>
         </ListRowButton>
-        <ListRow className="items-center">
-          <ListRowIcon>
-            <LanguagesIcon aria-hidden="true" />
-          </ListRowIcon>
-          <ListRowContent>
-            <NativeSelect
-              aria-label={t("The language we write to you in")}
-              disabled={pending}
-              onChange={(event) => {
-                const next = event.target.value;
-
-                change(() => chooseLanguageAction({ language: next, personId }), {
-                  onDone: () =>
-                    showSuccessToast(
-                      t({
-                        description: "[item-status] What someone just changed was saved.",
-                        message: "Saved",
-                      }),
-                    ),
-                });
-              }}
-              value={language}
-            >
-              {languages.map(({ key, name }) => (
-                <NativeSelectOption key={key} lang={key} value={key}>
-                  {name}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
-          </ListRowContent>
-        </ListRow>
+        <SelectRow
+          icon={<LanguagesIcon aria-hidden="true" />}
+          label={t({
+            description:
+              "[language-label] Names the choice of the language a school writes to a family in.",
+            message: "Language",
+          })}
+          onChange={(next) =>
+            change(() => chooseLanguageAction({ language: next, personId }), {
+              onDone: () =>
+                showSuccessToast(
+                  t({
+                    description: "[item-status] What someone just changed was saved.",
+                    message: "Saved",
+                  }),
+                ),
+            })
+          }
+          pending={pending}
+          shown={languages.find(({ key }) => key === language)?.name ?? language}
+          value={language}
+        >
+          {languages.map(({ key, name }) => (
+            <NativeSelectOption key={key} lang={key} value={key}>
+              {name}
+            </NativeSelectOption>
+          ))}
+        </SelectRow>
       </ListGroup>
     </PageSection>
   );
@@ -194,19 +193,20 @@ function WhoPicksUp({
             <ListRowContent>
               <ListRowTitle>{name}</ListRowTitle>
               <ListRowDescription>
-                {[
-                  isMe ? t("This is you") : nameRelation(relation),
-                  !mayPickUp &&
-                    (isSaid ? t("Can’t pick them up") : t("The office hasn’t said yet")),
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
+                <FactSegments
+                  facts={[
+                    isMe ? t("This is you") : nameRelation(relation),
+                    !mayPickUp &&
+                      (isSaid ? t("Can’t pick them up") : t("The office hasn’t said yet")),
+                  ]}
+                />
               </ListRowDescription>
             </ListRowContent>
             {!isMe && !asked.some((one) => one.what === "remove" && one.name === name) && (
               <Button
                 aria-label={t("Ask to remove {name}", { name })}
                 disabled={pending}
+                edge="end"
                 onClick={() => change(() => askForAdultAction({ ask: { adultId: id }, personId }))}
                 size="icon-lg"
                 variant="ghost"
@@ -218,7 +218,7 @@ function WhoPicksUp({
         ))}
         {asked.map(({ id, name, relation, what }) => (
           <ListRow className="items-center" key={id}>
-            <ListRowLeading className="w-8">
+            <ListRowLeading className="w-11">
               <ListRowIcon>
                 <CircleDashedIcon aria-hidden="true" />
               </ListRowIcon>
@@ -226,9 +226,9 @@ function WhoPicksUp({
             <ListRowContent>
               <ListRowTitle>{what === "remove" ? t("Remove {name}", { name }) : name}</ListRowTitle>
               <ListRowDescription>
-                {[what === "add" && nameRelation(relation), t("Waiting for the office")]
-                  .filter(Boolean)
-                  .join(" · ")}
+                <FactSegments
+                  facts={[what === "add" && nameRelation(relation), t("Waiting for the office")]}
+                />
               </ListRowDescription>
             </ListRowContent>
             <ListRowTrailing>
@@ -244,7 +244,7 @@ function WhoPicksUp({
           </ListRow>
         ))}
         <ListRowButton onClick={onAdd}>
-          <ListRowLeading className="w-8">
+          <ListRowLeading className="w-11">
             <ListRowIcon>
               <PlusIcon aria-hidden="true" />
             </ListRowIcon>

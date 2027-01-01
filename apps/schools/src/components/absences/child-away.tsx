@@ -114,7 +114,10 @@ export function ChildAway({
             art={<ChildFace absence={absence} size="100%" />}
             line={sayAway(absence)}
             title={
-              <LearnLink className="hover:underline" href={getStudentPath(personId)}>
+              <LearnLink
+                className="hit-area relative hover:underline"
+                href={getStudentPath(personId)}
+              >
                 {name}
               </LearnLink>
             }

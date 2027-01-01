@@ -11,6 +11,7 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { Checkbox } from "@zoonk/ui/components/checkbox";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 
@@ -51,8 +52,8 @@ export function TickRow({
 }) {
   return (
     <label className={cn(LIST_ROW_INTERACTIVE_CLASS, "cursor-pointer")}>
-      <Checkbox checked={isOn} className="self-center" onCheckedChange={onChange} />
       <ListRowBody>{children}</ListRowBody>
+      <Checkbox checked={isOn} className="self-center" onCheckedChange={onChange} />
     </label>
   );
 }
@@ -82,7 +83,11 @@ export function SchoolChoiceRow({
   const words = (
     <ListRowContent>
       <ListRowTitle>{name}</ListRowTitle>
-      {about.length > 0 && <ListRowDescription>{about.join(" · ")}</ListRowDescription>}
+      {about.some(Boolean) && (
+        <ListRowDescription>
+          <FactSegments facts={about} />
+        </ListRowDescription>
+      )}
     </ListRowContent>
   );
 
@@ -92,8 +97,6 @@ export function SchoolChoiceRow({
     </TickRow>
   ) : (
     <ListRow>
-      {/* As wide as the box of the ones that can be ticked. */}
-      <span aria-hidden="true" className="w-4 shrink-0" />
       {words}
       <ListRowTrailing className="font-sans">{taken[state]}</ListRowTrailing>
     </ListRow>

@@ -6,10 +6,6 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
-msgctxt "-2GvQl"
-msgid "Questions"
-msgstr "Questions"
-
 #. VoiceOver: the meter while a mind map is read, written and drawn
 msgctxt "-SL0T2"
 msgid "Making your mind map"
@@ -264,10 +260,6 @@ msgstr "to add them."
 msgctxt "41Nf5t"
 msgid "Use your work email."
 msgstr "Use your work email."
-
-msgctxt "43uXUb"
-msgid "Show everyone the answer"
-msgstr "Show everyone the answer"
 
 #. A practical part of the exam that the Focus test can't ask about
 msgctxt "47qLFz"
@@ -632,10 +624,6 @@ msgctxt "9d50va"
 msgid "Choose a picture"
 msgstr "Choose a picture"
 
-msgctxt "9eHPqg"
-msgid "For you"
-msgstr "For you"
-
 #. IRT coherence: easy questions answered wrong
 msgctxt "9gyYPs"
 msgid "{count, plural, one {You missed # easy question. Review it first.} other {You missed # easy questions. Review those first.}}"
@@ -674,10 +662,6 @@ msgctxt "A32SP0"
 msgid "Go to today’s mock"
 msgstr "Go to today’s mock"
 
-msgctxt "ADLnsR"
-msgid "Answer {arg1}"
-msgstr "Answer {arg1}"
-
 #. A goal whose target date is today
 msgctxt "AOl4BN"
 msgid "The day is here"
@@ -710,11 +694,6 @@ msgctxt "B0dq4V"
 msgid "{count, plural, one {Start free with # lesson, no account needed. With a free account, you get:} other {Start free with # lessons, no account needed. With a free account, you get:}}"
 msgstr "{count, plural, one {Start free with # lesson, no account needed. With a free account, you get:} other {Start free with # lessons, no account needed. With a free account, you get:}}"
 
-#. Picks one or a few students whose families get a message.
-msgctxt "B8I-Y8"
-msgid "Pick students"
-msgstr "Pick students"
-
 msgctxt "B9EYhF"
 msgid "{arg1}, {arg2}’s grandmother"
 msgstr "{arg1}, {arg2}’s grandmother"
@@ -724,14 +703,15 @@ msgctxt "BBOxWU"
 msgid "Get help"
 msgstr "Get help"
 
+#. Read by a screen reader: a circle a student left clean on a paper test.
+msgctxt "BHHBCx"
+msgid "Not marked"
+msgstr "Not marked"
+
 #. Under the number of About you questions, such as 10
 msgctxt "BQlNN6"
 msgid "optional questions"
 msgstr "optional questions"
-
-msgctxt "BS28HM"
-msgid "{count, plural, one {{arg1} of {arg2} minute this week} other {{arg1} of {arg2} minutes this week}}"
-msgstr "{count, plural, one {{arg1} of {arg2} minute this week} other {{arg1} of {arg2} minutes this week}}"
 
 #. On the Plus card, when the App Store didn't answer with the plans' prices
 msgctxt "BX9qtk"
@@ -1122,11 +1102,6 @@ msgctxt "Jj9A1G"
 msgid "{arg1} is back in your plan: you missed a question on it."
 msgstr "{arg1} is back in your plan: you missed a question on it."
 
-#. [button] A class stops having minutes to practice each week.
-msgctxt "JjEqUS"
-msgid "Stop"
-msgstr "Stop"
-
 msgctxt "Jjcds_"
 msgid "Manage in App Store"
 msgstr "Manage in App Store"
@@ -1193,11 +1168,6 @@ msgstr "Then: {arg1}"
 msgctxt "KmaECb"
 msgid "Try the mind map of {arg1} again"
 msgstr "Try the mind map of {arg1} again"
-
-#. To a student who asked for a person. %1$s are the adults at school who know now, one or more.
-msgctxt "KpNm1P"
-msgid "{count, plural, one {{arg1} knows} other {{arg1} know}}"
-msgstr "{count, plural, one {{arg1} knows} other {{arg1} know}}"
 
 #. [town-schools-filter] Every school of a town, beside only those that need its office.
 msgctxt "Kue84P"
@@ -1420,11 +1390,6 @@ msgctxt "Oewufd"
 msgid "Are these your exam dates?"
 msgstr "Are these your exam dates?"
 
-#. Nobody wrote a note about a student yet.
-msgctxt "OoEddc"
-msgid "No notes yet"
-msgstr "No notes yet"
-
 #. Recovery guidance after an App Store purchase fails
 msgctxt "OtwWlh"
 msgid "The App Store couldn’t complete the purchase. Try again."
@@ -1522,11 +1487,6 @@ msgctxt "QkvI_0"
 msgid "Start today, at your level"
 msgstr "Start today, at your level"
 
-#. [button] Moves a student to another part of a language course.
-msgctxt "Qp2SgO"
-msgid "Start {arg1} somewhere else"
-msgstr "Start {arg1} somewhere else"
-
 msgctxt "QrIceh"
 msgid "It takes a minute or two. Your first lessons open here as soon as they’re ready."
 msgstr "It takes a minute or two. Your first lessons open here as soon as they’re ready."
@@ -1589,11 +1549,6 @@ msgctxt "SEwWIj"
 msgid "The trap: {arg1}"
 msgstr "The trap: {arg1}"
 
-#. Read by a screen reader. %1$s is a student and %2$s what they were, such as "Absent".
-msgctxt "SJvM3K"
-msgid "{arg1}: {arg2}, as you said"
-msgstr "{arg1}: {arg2}, as you said"
-
 #. VoiceOver after the check: the step the learner picked
 #. For TalkBack, on the learner's pick once checked, when it wasn't the wrong step.
 msgctxt "SQcM0_"
@@ -1619,10 +1574,6 @@ msgctxt "SccJ1S"
 msgid "For normal study, yes. Lessons, goals and the AI study buddy only have limits that stop bots and automated tools. Speaking practice calls have daily and monthly limits, higher than on Free."
 msgstr "For normal study, yes. Lessons, goals and the AI study buddy only have limits that stop bots and automated tools. Speaking practice calls have daily and monthly limits, higher than on Free."
 
-msgctxt "SrYWkM"
-msgid "Everyone’s here"
-msgstr "Everyone’s here"
-
 msgctxt "SrttGO"
 msgid "{count, plural, one {# right in a row} other {# right in a row}}"
 msgstr "{count, plural, one {# right in a row} other {# right in a row}}"
@@ -1642,13 +1593,10 @@ msgctxt "T2wAD3"
 msgid "Waiting for your records"
 msgstr "Waiting for your records"
 
-msgctxt "THrn8U"
-msgid "{count, plural, one {{arg1} of {arg2} minute the week of {arg3}} other {{arg1} of {arg2} minutes the week of {arg3}}}"
-msgstr "{count, plural, one {{arg1} of {arg2} minute the week of {arg3}} other {{arg1} of {arg2} minutes the week of {arg3}}}"
-
-msgctxt "TVFrpV"
-msgid "{count, plural, one {# earlier} other {# earlier}}"
-msgstr "{count, plural, one {# earlier} other {# earlier}}"
+#. Read by a screen reader: a circle with a faint mark on a paper test, perhaps erased.
+msgctxt "TM4lgN"
+msgid "Lightly marked"
+msgstr "Lightly marked"
 
 #. VoiceOver action that moves a placed word one place earlier
 #. Screen reader action that moves a placed word one place earlier in the answer.
@@ -1722,10 +1670,6 @@ msgctxt "Uab_0Q"
 msgid "Choose file"
 msgstr "Choose file"
 
-msgctxt "UbeduV"
-msgid "The school’s"
-msgstr "The school’s"
-
 #. A unit's number and its level range
 msgctxt "UdphXu"
 msgid "Unit {arg1} · {arg2}"
@@ -1768,10 +1712,6 @@ msgctxt "UwkIrn"
 msgid "{count, plural, one {All # test} other {All # tests}}"
 msgstr "{count, plural, one {All # test} other {All # tests}}"
 
-msgctxt "UxsrZV"
-msgid "Take this time out"
-msgstr "Take this time out"
-
 #. Title of an error saving the goal or the plan
 #. Title of an error saving a lesson setting
 msgctxt "V2D_O-"
@@ -1801,11 +1741,6 @@ msgstr "To fix {arg1}"
 msgctxt "VAexMN"
 msgid "Loading chapter"
 msgstr "Loading chapter"
-
-#. How many families haven't answered a message.
-msgctxt "VCO_8w"
-msgid "Not yet"
-msgstr "Not yet"
 
 #. How many classes finished a test, of all that have it.
 msgctxt "VJYmWZ"
@@ -1837,10 +1772,6 @@ msgctxt "Vi3-Ts"
 msgid "Ask {arg1} about this call"
 msgstr "Ask {arg1} about this call"
 
-msgctxt "VkYFiw"
-msgid "Talk with families"
-msgstr "Talk with families"
-
 #. %1$s is the account's email address.
 msgctxt "VwNhO7"
 msgid "For your security, enter the code we sent to {arg1}."
@@ -1854,11 +1785,6 @@ msgstr "Ask us"
 msgctxt "WaRlo5"
 msgid "To do"
 msgstr "To do"
-
-#. [button] Asks families to pick a time.
-msgctxt "WjZQUq"
-msgid "Ask families"
-msgstr "Ask families"
 
 #. Guidance when a course or chapter cannot be found.
 msgctxt "WxGxua"
@@ -1981,10 +1907,6 @@ msgctxt "ZL2gZJ"
 msgid "Your version of the app can’t show this yet"
 msgstr "Your version of the app can’t show this yet"
 
-msgctxt "ZOAned"
-msgid "Not answered yet"
-msgstr "Not answered yet"
-
 #. Title of the belts on the Level page
 msgctxt "ZPAC5d"
 msgid "Belt progression"
@@ -2058,10 +1980,6 @@ msgstr "Not in the official guide"
 msgctxt "_GT5s4"
 msgid "{arg1}. {arg2}"
 msgstr "{arg1}. {arg2}"
-
-msgctxt "_NU8J0"
-msgid "{count, plural, one {Pick up to # separate block of time.} other {Pick up to # separate blocks of time.}}"
-msgstr "{count, plural, one {Pick up to # separate block of time.} other {Pick up to # separate blocks of time.}}"
 
 #. VoiceOver value of a match card already paired, naming the card it is paired with.
 msgctxt "_NjlIP"
@@ -2141,7 +2059,6 @@ msgctxt "ao-cWv"
 msgid "Blank {arg1}: {arg2}"
 msgstr "Blank {arg1}: {arg2}"
 
-#. %1$s is a day, such as "Thursday, March 5".
 msgctxt "aqUiGu"
 msgid "Meetings on {arg1}"
 msgstr "Meetings on {arg1}"
@@ -2172,11 +2089,6 @@ msgstr "Adding photo…"
 msgctxt "bNTl8P"
 msgid "Who can read it"
 msgstr "Who can read it"
-
-#. How a student does in what they were given.
-msgctxt "bRY4JX"
-msgid "Work"
-msgstr "Work"
 
 msgctxt "bV0q3m"
 msgid "Go to the Trickster"
@@ -2562,11 +2474,6 @@ msgctxt "heGhwu"
 msgid "Still unsure?"
 msgstr "Still unsure?"
 
-#. [start-button] Begins a lesson, a practice or a task.
-msgctxt "hfjx5p"
-msgid "See it"
-msgstr "See it"
-
 #. Starts an unwritten lesson
 msgctxt "hfsjQ3"
 msgid "Start this lesson"
@@ -2592,7 +2499,6 @@ msgctxt "iHdnVj"
 msgid "More options"
 msgstr "More options"
 
-#. A question of a test in a closed term has a wrong answer key, and somebody has to decide. %1$s is the test and %2$s the class.
 msgctxt "iKKCMv"
 msgid "A question in “{arg1}” has a wrong answer key, {arg2}"
 msgstr "A question in “{arg1}” has a wrong answer key, {arg2}"
@@ -2781,15 +2687,14 @@ msgctxt "mw_mAi"
 msgid "Take Photo"
 msgstr "Take Photo"
 
-#. [button] A teacher asks questions to a whole class at once.
-msgctxt "mzk3Ys"
-msgid "Ask the class"
-msgstr "Ask the class"
-
 #. Points taken away, such as "−0.35".
 msgctxt "n3GSK6"
 msgid "−{arg1}"
 msgstr "−{arg1}"
+
+msgctxt "n4zVWa"
+msgid "The language we write to you in"
+msgstr "The language we write to you in"
 
 #. To a student who asked for a person. The name is an adult's at school.
 msgctxt "nJahbu"
@@ -2847,7 +2752,6 @@ msgctxt "oRT11C"
 msgid "Add a file"
 msgstr "Add a file"
 
-#. A question of a test had a wrong answer key, and every student got its point. %1$s is the test and %2$s the class.
 msgctxt "oS6uTc"
 msgid "We corrected a question in “{arg1}”, {arg2}"
 msgstr "We corrected a question in “{arg1}”, {arg2}"
@@ -2865,11 +2769,6 @@ msgstr "Managed on Google Play"
 msgctxt "oiJIep"
 msgid "We had class"
 msgstr "We had class"
-
-#. Read by a screen reader. %1$s is a student and %2$s what they were, such as "Absent".
-msgctxt "oiZWAF"
-msgid "{arg1}: {arg2}, as they said"
-msgstr "{arg1}: {arg2}, as they said"
 
 #. On one exam's plan. %1$s names the learner's other exams that test some of the same topics.
 msgctxt "orBXpL"
@@ -2970,10 +2869,6 @@ msgctxt "rEtuWQ"
 msgid "Manage on the website"
 msgstr "Manage on the website"
 
-msgctxt "rLV3IM"
-msgid "Next question"
-msgstr "Next question"
-
 #. Under a number, after a quiz duel the learner didn't win: how many answers they got right, such as “4” over “right”.
 msgctxt "rRjC5D"
 msgid "right"
@@ -3067,6 +2962,11 @@ msgstr "Purchases restored"
 msgctxt "t0iDNo"
 msgid "You: {arg1}"
 msgstr "You: {arg1}"
+
+#. Read by a screen reader: a circle a student filled in on a paper test.
+msgctxt "tCwjtZ"
+msgid "Marked"
+msgstr "Marked"
 
 #. Headline of the full screen shown when the installed version no longer works, over a button that says Update. It tells the learner to update the app so they can go on studying. The part in <em> takes a second color and a line of its own.
 msgctxt "tH9twC"
@@ -3177,10 +3077,6 @@ msgstr "Mock exams didn’t load"
 msgctxt "v9TG4M"
 msgid "No questions left"
 msgstr "No questions left"
-
-msgctxt "vBB3n9"
-msgid "What do you need back?"
-msgstr "What do you need back?"
 
 #. VoiceOver: a level's chapters are shown
 #. VoiceOver: a fold that is open
@@ -3493,11 +3389,6 @@ msgctxt "zXUL0s"
 msgid "Correct answer: {arg1}"
 msgstr "Correct answer: {arg1}"
 
-#. [button] Goes back to the page before.
-msgctxt "zh31oG"
-msgid "Back"
-msgstr "Back"
-
 #. Follows "3 chapters done, " in one sentence.
 msgctxt "zhiTed"
 msgid "{count, plural, one {# you already know} other {# you already know}}"
@@ -3508,12 +3399,6 @@ msgctxt "zlsvfD"
 msgid "Couldn’t load more courses."
 msgstr "Couldn’t load more courses."
 
-#. [button] A teacher says when they can meet.
-msgctxt "zqlApy"
-msgid "Offer times"
-msgstr "Offer times"
-
-#. In place of a search box's words, over a school's classes of today and who's missing in each.
 msgctxt "zv0LCV"
 msgid "Class or student"
 msgstr "Class or student"

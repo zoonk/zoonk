@@ -1,4 +1,5 @@
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { cn } from "@zoonk/ui/lib/utils";
 
 export type ShownSchool = {
@@ -36,7 +37,7 @@ export function SchoolLine({
         />
       )}
       <span className="min-w-0 wrap-break-word">
-        {[className, school?.name].filter(Boolean).join(" · ")}
+        <FactSegments facts={[className, school?.name]} />
       </span>
     </span>
   );

@@ -181,15 +181,15 @@ class AnswerViewModelTest {
         runTest(UnconfinedTestDispatcher()) {
             val model = model()
             api.failure = ApiException(ApiError.Unavailable)
-            model.words.setTextAndPlaceCursorAtEnd("Her aunt has her")
+            model.words.setTextAndPlaceCursorAtEnd("An aunt picked them up")
             model.say()
-            assertEquals("Her aunt has her", model.words.text.toString())
+            assertEquals("An aunt picked them up", model.words.text.toString())
 
             api.failure = null
             model.say()
             assertEquals("", model.words.text.toString())
             assertEquals(
-                "Her aunt has her",
+                "An aunt picked them up",
                 api.answered
                     .last()
                     .first.words,

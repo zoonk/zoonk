@@ -16,6 +16,7 @@ import {
 } from "@zoonk/learn/_components/page";
 import { PictureCard, PictureCards } from "@zoonk/learn/_components/picture-card";
 import { buttonVariants } from "@zoonk/ui/components/button";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { MailIcon, PhoneIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { SchoolCrest } from "../class/school-crest";
@@ -57,21 +58,22 @@ function Reach({ leader: { email, name, phone } }: { leader: Leader }) {
   );
 }
 
-function useLeaderLine() {
+function LeaderLine({ leader: { isIn, name, phoneShown } }: { leader: Leader }) {
   const t = useExtracted();
 
-  return ({ isIn, name, phoneShown }: Leader) =>
-    [
-      name,
-      phoneShown,
-      !isIn &&
-        t({
-          description: "Of a school's principal who was invited and never came in.",
-          message: "Hasn’t signed in yet",
-        }),
-    ]
-      .filter(Boolean)
-      .join(" · ");
+  return (
+    <FactSegments
+      facts={[
+        name,
+        phoneShown,
+        !isIn &&
+          t({
+            description: "Of a school's principal who was invited and never came in.",
+            message: "Hasn’t signed in yet",
+          }),
+      ]}
+    />
+  );
 }
 
 /** A school's name and who runs it, with the call and the email that reach them. */
@@ -86,7 +88,6 @@ export function SchoolHead({
   name: string;
 }) {
   const t = useExtracted();
-  const sayLeader = useLeaderLine();
   const [first, ...others] = leaders ?? [];
 
   const none =
@@ -100,13 +101,15 @@ export function SchoolHead({
     <div className="flex flex-col gap-4">
       <ThingHead
         art={<SchoolCrest className="size-full text-2xl" school={crest} />}
-        line={first ? sayLeader(first) : none}
+        line={first ? <LeaderLine leader={first} /> : none}
         readout={first && <Reach leader={first} />}
         title={name}
       />
       {others.map((leader) => (
         <div className="flex flex-wrap items-center justify-between gap-3" key={leader.id}>
-          <span className="text-muted-foreground text-sm">{sayLeader(leader)}</span>
+          <span className="text-muted-foreground text-sm">
+            <LeaderLine leader={leader} />
+          </span>
           <Reach leader={leader} />
         </div>
       ))}

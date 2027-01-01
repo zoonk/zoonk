@@ -34,7 +34,6 @@ function RenameTest({
     >
       <TextField
         autoComplete="off"
-        autoFocus
         label={t("Title")}
         maxLength={MAX_TITLE}
         onChange={setTitle}

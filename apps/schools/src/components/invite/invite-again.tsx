@@ -71,7 +71,6 @@ export function InviteAgain({
       >
         <TextField
           autoComplete="off"
-          autoFocus
           label={t({ description: "An empty box for an email address.", message: "Email" })}
           onChange={setEmail}
           required

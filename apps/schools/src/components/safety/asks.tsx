@@ -19,6 +19,7 @@ import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { useFormatMomentDate, useFormatMomentTime } from "@zoonk/learn/_utils/iso-date";
 import { useLearnerClock } from "@zoonk/learn/_utils/learner-clock";
 import { Button } from "@zoonk/ui/components/button";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
@@ -180,19 +181,21 @@ function Ask({
           art={<CoverFaces people={[{ id: personId, name }]} />}
           chip={pager}
           ground="needed"
-          line={[
-            className,
-            when,
-            going &&
-              !isMine &&
-              t({
-                description: "Another adult said they're going to the student who asked.",
-                message: "{name} is going",
-                values: { name: going.name },
-              }),
-          ]
-            .filter(Boolean)
-            .join(" · ")}
+          line={
+            <FactSegments
+              facts={[
+                className,
+                when,
+                going &&
+                  !isMine &&
+                  t({
+                    description: "Another adult said they're going to the student who asked.",
+                    message: "{name} is going",
+                    values: { name: going.name },
+                  }),
+              ]}
+            />
+          }
           note={
             !going && (
               <button

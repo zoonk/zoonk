@@ -33,7 +33,7 @@ export function DaysSoFar({
   }
 
   return (
-    <ListGroup as="ul" className="max-w-column">
+    <ListGroup as="ul">
       {past.map(({ picture, plan, title, track }) => {
         const board = boards.find(({ sessionId }) => sessionId === plan.id);
         const isSkipped = plan.state === "skipped";
