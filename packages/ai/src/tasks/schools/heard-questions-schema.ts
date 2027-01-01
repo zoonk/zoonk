@@ -3,10 +3,13 @@ import { type CountedThings } from "../images/counted-things";
 import { findHeardPickProblems } from "./heard-lesson-checks";
 import { type HeardPick, heardPictureRequestSchema } from "./heard-lesson-schema";
 
-/** A picture its lesson already has, by its number in `PICTURES`, or a new one. */
+/**
+ * A picture its lesson already has, by its number in `PICTURES`, or a new one. `from` comes first in both, as the
+ * prompt shows it: a provider that holds an answer to this order fails one that starts with anything else.
+ */
 const pictureSchema = z.union([
   z.object({ from: z.literal("lesson"), number: z.number().int() }),
-  heardPictureRequestSchema.extend({ from: z.literal("new") }),
+  z.object({ from: z.literal("new"), ...heardPictureRequestSchema.shape }),
 ]);
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: what's heard comes first, then what's seen, then what's touched. */

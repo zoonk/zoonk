@@ -60,12 +60,16 @@ describe("questions on a press", () => {
   const press = (at: School, { age = ELEVEN, id = skillId } = {}) =>
     changeSchool(askQuestions, { about: { schoolId: at.schoolId }, age, ids: [id] });
 
-  const stateOf = async (at: School, { age = ELEVEN, id = skillId } = {}) => {
+  const stateOf = async (
+    at: School,
+    { age = ELEVEN, id = skillId, topicId }: { age?: number; id?: string; topicId?: string } = {},
+  ) => {
     const making = await getQuestionsMaking({
       about: { schoolId: at.schoolId },
       age,
       ask: askSchool,
       id,
+      topicId,
     });
 
     return making?.state;
@@ -134,6 +138,14 @@ describe("questions on a press", () => {
       reason: "notThere",
       status: "refused",
     });
+  });
+
+  it("goes on saying a topic's first ones are on their way once a skill was found for it", async () => {
+    await ready(press(school, { id: itemId }));
+    await sweep(school);
+    await linkSkill();
+
+    await expect(stateOf(school, { topicId: itemId })).resolves.toBe("writing");
   });
 
   it("waits for a plan, and says so, where nobody pays", async () => {

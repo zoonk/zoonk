@@ -71,7 +71,7 @@ export async function readQuestionBank({
 
   const [names, making, candidates] = await Promise.all([
     getSkillNameRows(toIdKey(skillIds)),
-    getQuestionsMaking({ about, age, ask, id: skillId ?? topicId }),
+    getQuestionsMaking({ about, age, ask, id: skillId ?? topicId, topicId }),
     age === null || skillId === null
       ? []
       : listCandidates({ age, examBlueprintId, skillIds: [skillId] }),

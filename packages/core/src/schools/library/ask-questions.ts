@@ -57,9 +57,11 @@ type Writing = Awaited<ReturnType<typeof listQuestionWriting>>;
 async function findEach({
   ids,
   stage,
+  topicId,
 }: {
   ids: readonly string[];
   stage: ContentStage | null;
+  topicId?: string | null;
 }): Promise<(Found | null)[]> {
   return Promise.all(
     [...new Set(ids)].map(async (id) => {
@@ -70,7 +72,7 @@ async function findEach({
           asked,
           id,
           rows: await listQuestionWriting({
-            ids: [...new Set([id, ...(asked.skillId ? [asked.skillId] : [])])],
+            ids: [...new Set([id, asked.skillId ?? id, topicId ?? id])],
             language: asked.language,
             stage,
           }),
@@ -215,17 +217,19 @@ export async function getQuestionsMaking({
   age,
   ask,
   id,
+  topicId,
 }: {
   about: AskedFor | null;
   age: number | null;
   ask: typeof askSchool;
   id: string | null;
+  topicId?: string | null;
 }): Promise<QuestionsMaking | null> {
   if (!about || age === null || !id) {
     return null;
   }
 
-  const { mayAsk, states } = await getQuestionsWriting({ about, age, ask, ids: [id] });
+  const { mayAsk, states } = await getQuestionsWriting({ about, age, ask, ids: [id], topicId });
   const state = states[id];
   return state ? { about, age, id, mayAsk, state } : null;
 }
@@ -259,12 +263,15 @@ export async function getQuestionsWriting({
   age,
   ask,
   ids,
+  topicId,
 }: {
   about: AskedFor;
   age: number | null;
   /** `askSchool` for a page, which keeps it, or `askSchoolNow` for an action, which has nowhere to. */
   ask: typeof askSchool;
   ids: readonly string[];
+  /** Whose page it is. Its first questions are the topic's own until they're there, and its skills come before them. */
+  topicId?: string | null;
 }): Promise<QuestionsWriting> {
   const stage = age === null ? undefined : pickStage(age);
 
@@ -282,7 +289,7 @@ export async function getQuestionsWriting({
   const { askedAt, mayAsk, schoolId } = answer.data;
 
   const [each, needsPlan] = await Promise.all([
-    findEach({ ids: shown, stage }),
+    findEach({ ids: shown, stage, topicId }),
     waitsForPlan({ pieces: ["questions"], schoolId }),
   ]);
 
