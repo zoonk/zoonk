@@ -691,8 +691,8 @@ fun CodeFrame(
 
 /**
  * A program with its lines numbered (main's `CodeListing`), which is off for a part of a file, whose lines have other numbers
- * there. `language` is a fence's name for it, or null. The lines in [marked] are what matters in it, and where someone [canCopy], each
- * part of them has a button of its own and a long file's other lines wait behind a row that opens them where they are. Its lines
+ * there. `language` is a fence's name for it, or null. The lines in [marked] are what matters in it, and those in [copied] have a button of
+ * their own. Where someone [canCopy], a long file's other lines wait behind a row that opens them where they are, and its lines
  * wrap in a wide frame too, since nothing on a screen someone reads runs off the edge.
  */
 @Composable
@@ -709,6 +709,7 @@ fun CodeListing(
     isNumbered: Boolean = true,
     canCopy: Boolean = false,
     top: Dp = PANEL_PADDING_Y,
+    copied: List<CopiedPart> = emptyList(),
     /** What the first line's end leaves free, under a button. */
     firstLineEnd: Dp = 0.dp,
 ) {
@@ -719,8 +720,6 @@ fun CodeListing(
     val deepest = lines.maxOfOrNull(::indentOf) ?: 0
     var opened by rememberSaveable(code, marked.toString()) { mutableStateOf(emptyList<Int>()) }
     val folded = if (canCopy) listFolds(lines.size, marked).filter { it.first !in opened } else emptyList()
-    // With everything marked, the file's own button copies the same.
-    val copied = if (canCopy && marked.none { 1 in it && lines.size in it }) marked else emptyList()
 
     CodeFrame(label, modifier, variant, stopPerLine = stopPerLine, top = top, wraps = canCopy) { wraps ->
         lines.forEachIndexed { index, tokens ->
@@ -730,7 +729,7 @@ fun CodeListing(
                 if (number == fold.first) FoldedLines(fold.count(), onOpen = { opened = opened + number })
                 return@forEachIndexed
             }
-            val part = copied.find { it.first == number }
+            val part = copied.find { it.from == number }
             val lineEnd = if (part == null) 0.dp else PART_COPY_ROOM
             Box {
                 CodeLine(
@@ -750,15 +749,7 @@ fun CodeListing(
                         deepest = deepest,
                     )
                 }
-                part?.let {
-                    CopyPart(
-                        code
-                            .lines()
-                            .drop(number - 1)
-                            .take(it.count())
-                            .joinToString("\n"),
-                    )
-                }
+                part?.let { CopyPart(it.code) }
             }
         }
     }

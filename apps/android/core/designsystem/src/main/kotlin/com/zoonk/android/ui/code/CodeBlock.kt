@@ -3,15 +3,17 @@ package com.zoonk.android.ui.code
 import android.content.ClipData
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -37,10 +39,13 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.ui.components.ButtonSize
+import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.theme.ProvideLayoutDirection
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -62,7 +67,8 @@ private val COPIED_FOR = 2.seconds
 
 /**
  * A fenced block (main's `CodeBlock`): a file under its name ([title]), with the lines that matter [marked]; what someone types
- * in a terminal, with the [output] it prints; what a program prints; or words to paste, such as a prompt.
+ * in a terminal, with the [output] it prints; what a program prints; or words to paste, such as a prompt or what goes in the field
+ * its [title] names.
  */
 @Composable
 fun CodeBlock(
@@ -85,8 +91,9 @@ fun CodeBlock(
         ProgramOutput(code, panel.padding(horizontal = PANEL_PADDING, vertical = 10.dp))
         return
     }
-    if (language == null && title == null) {
-        WordsToPaste(code, line, canCopy, panel)
+    val field = title?.takeIf { isForField(language, it) }
+    if (field != null || (language == null && title == null)) {
+        WordsToPaste(code, field, line, canCopy, panel)
         return
     }
 
@@ -95,20 +102,34 @@ fun CodeBlock(
     val hasGap = commands == null && code.lines().any { it.trim() in GAPS }
     // Half a file would run as if it were all of it.
     val isCopyable = canCopy && !hasGap
+    val copied = if (canCopy && commands == null && marked.isNotEmpty()) rememberCopiedParts(code, language, marked) else emptyList()
+    // Marked lines raise the question of what the button takes.
+    val isCopySaid = isCopyable && commands == null && marked.isNotEmpty()
+    val hasHeader = title != null || isCopySaid
     val label = stringResource(R.string.richtext_code)
     val top =
         when {
-            title != null -> 0.dp
+            hasHeader -> 0.dp
             isCopyable -> PANEL_PADDING
             commands != null -> 8.dp
             else -> PANEL_PADDING_Y
         }
-    val firstLineEnd = if (isCopyable && title == null) COPY_ROOM else 0.dp
+    val firstLineEnd = if (isCopyable && !hasHeader) COPY_ROOM else 0.dp
 
     ProvideLayoutDirection(LayoutDirection.Ltr) {
         Box(panel) {
             Column {
-                title?.let { FileName(it, Modifier.padding(end = if (isCopyable) COPY_BUTTON else PANEL_PADDING)) }
+                if (hasHeader) {
+                    Row(Modifier.heightIn(min = COPY_BUTTON), verticalAlignment = Alignment.CenterVertically) {
+                        val end = if (isCopyable && !isCopySaid) COPY_BUTTON else PANEL_PADDING
+                        NameOver(
+                            title.orEmpty(),
+                            MaterialTheme.zoonkType.code,
+                            Modifier.weight(1f).padding(start = PANEL_PADDING, end = end, top = 6.dp, bottom = 6.dp),
+                        )
+                        if (isCopySaid) CopyWholeCode(code, isFile = title != null)
+                    }
+                }
                 if (commands == null) {
                     CodeListing(
                         code,
@@ -122,6 +143,7 @@ fun CodeBlock(
                         firstLineEnd = firstLineEnd,
                         // What can be copied is there to be used, so what it's about comes first.
                         canCopy = canCopy,
+                        copied = copied,
                     )
                 } else {
                     Terminal(
@@ -133,8 +155,8 @@ fun CodeBlock(
                     )
                 }
             }
-            if (isCopyable) {
-                CopyCode(code, Modifier.align(Alignment.TopEnd).offset(y = if (title == null) buttonTop(top, line) else 0.dp))
+            if (isCopyable && !isCopySaid) {
+                CopyCode(code, Modifier.align(Alignment.TopEnd).offset(y = if (hasHeader) 0.dp else buttonTop(top, line)))
             }
         }
     }
@@ -147,28 +169,47 @@ private fun buttonTop(
 ): Dp = (top + line / 2 - COPY_BUTTON / 2).coerceAtLeast(0.dp)
 
 @Composable
+private fun rememberCopiedParts(
+    code: String,
+    language: String?,
+    marked: List<IntRange>,
+): List<CopiedPart> {
+    val lines = rememberHighlightedCode(code, language)
+    return remember(lines, marked) { listCopiedParts(lines, marked) }
+}
+
+@Composable
 private fun WordsToPaste(
     words: String,
+    /** The one they go in, whose name stands over them. */
+    field: String?,
     line: Dp,
     canCopy: Boolean,
     modifier: Modifier,
 ) = ProvideLayoutDirection(LayoutDirection.Ltr) {
     Box(modifier) {
         val end = if (canCopy) COPY_BUTTON else PANEL_PADDING
-        ProgramOutput(words, Modifier.padding(start = PANEL_PADDING, end = end, top = PANEL_PADDING, bottom = PANEL_PADDING))
+        Column(
+            Modifier.padding(start = PANEL_PADDING, end = end, top = PANEL_PADDING, bottom = PANEL_PADDING),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            field?.let { NameOver(it, MaterialTheme.typography.bodyMedium) }
+            ProgramOutput(words)
+        }
         if (canCopy) CopyCode(words, Modifier.align(Alignment.TopEnd).offset(y = buttonTop(PANEL_PADDING, line)))
     }
 }
 
 @Composable
-private fun FileName(
+private fun NameOver(
     name: String,
-    modifier: Modifier,
+    style: TextStyle,
+    modifier: Modifier = Modifier,
 ) = Text(
     name,
-    modifier.heightIn(min = COPY_BUTTON).wrapContentHeight().padding(start = PANEL_PADDING),
+    modifier,
     color = MaterialTheme.colorScheme.onSurfaceVariant,
-    style = MaterialTheme.zoonkType.code,
+    style = style,
 )
 
 private const val PROMPT = "$ "
@@ -207,17 +248,17 @@ private fun Terminal(
     }
 }
 
+private class Copies(
+    val isCopied: Boolean,
+    val copy: () -> Unit,
+)
+
 @Composable
-fun CopyCode(
-    code: String,
-    modifier: Modifier = Modifier,
-    @StringRes label: Int = R.string.richtext_code_copy,
-) {
+private fun rememberCopies(code: String): Copies {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     val clipName = stringResource(R.string.richtext_code)
     var copies by remember(code) { mutableIntStateOf(0) }
-    val isCopied = copies > 0
 
     LaunchedEffect(copies) {
         if (copies > 0) {
@@ -226,20 +267,48 @@ fun CopyCode(
         }
     }
 
+    return Copies(copies > 0) {
+        scope.launch {
+            clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(clipName, code)))
+            copies++
+        }
+    }
+}
+
+@Composable
+internal fun CopyCode(
+    code: String,
+    modifier: Modifier = Modifier,
+    @StringRes label: Int = R.string.richtext_code_copy,
+) {
+    val copies = rememberCopies(code)
+
     IconButton(
-        onClick = {
-            scope.launch {
-                clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(clipName, code)))
-                copies++
-            }
-        },
+        onClick = copies.copy,
         modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
         colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
     ) {
         Icon(
-            painterResource(if (isCopied) R.drawable.ic_check else R.drawable.ic_content_copy),
-            contentDescription = stringResource(if (isCopied) R.string.richtext_code_copied else label),
+            painterResource(if (copies.isCopied) R.drawable.ic_check else R.drawable.ic_content_copy),
+            contentDescription = stringResource(if (copies.isCopied) R.string.richtext_code_copied else label),
             modifier = Modifier.size(20.dp * glyphScale()),
         )
     }
+}
+
+/** In words on a file with marked lines, so nobody guesses whether it copies those or all of it. */
+@Composable
+private fun CopyWholeCode(
+    code: String,
+    isFile: Boolean,
+) {
+    val copies = rememberCopies(code)
+    val label = if (isFile) R.string.richtext_code_copy_file else R.string.richtext_code_copy_all
+
+    TextButton(
+        onClick = copies.copy,
+        modifier = Modifier.padding(end = 4.dp).semantics { liveRegion = LiveRegionMode.Polite },
+        size = ButtonSize.Small,
+        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
+    ) { Text(stringResource(if (copies.isCopied) R.string.richtext_code_copied else label)) }
 }

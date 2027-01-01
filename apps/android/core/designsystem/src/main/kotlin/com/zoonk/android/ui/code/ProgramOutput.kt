@@ -20,6 +20,14 @@ fun isProgramOutput(
     title: String?,
 ): Boolean = title == null && language in OUTPUTS
 
+private val FILE = Regex("\\S*[./]\\S*")
+
+/** Whether it's what someone types in the field its [title] names. One named as a file is that file. */
+fun isForField(
+    language: String?,
+    title: String?,
+): Boolean = language == "text" && title != null && !FILE.matches(title)
+
 @Composable
 fun ProgramOutput(
     text: String,
