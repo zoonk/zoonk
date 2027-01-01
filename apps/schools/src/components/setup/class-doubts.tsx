@@ -1,5 +1,6 @@
 "use client";
 
+import { keepOnLine } from "@/lib/keep-on-line";
 import { type SeenImport } from "@zoonk/core/schools/imports/see-import";
 import {
   ListGroup,
@@ -99,7 +100,7 @@ export function ClassDoubts({
       send={{ form: id, isReady: classes.every(({ key }) => (picked[key] ?? []).length > 0) }}
       title={
         only && others.length === 0
-          ? t("Which grade is {name}?", { name: only.name })
+          ? t("Which grade is {name}?", { name: keepOnLine(only.name) })
           : t("Which grade is each class?")
       }
     >

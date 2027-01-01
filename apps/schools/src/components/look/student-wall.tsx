@@ -18,7 +18,7 @@ type Student = {
 function Alerts({ alerts }: { alerts: readonly string[] }) {
   return (
     <FaceWords>
-      <span className="text-warning-text line-clamp-2 leading-3.5 font-medium wrap-anywhere">
+      <span className="text-warning-text line-clamp-4 leading-3.5 font-medium wrap-anywhere">
         <TriangleAlertIcon
           aria-hidden="true"
           className="me-0.5 inline-block size-3 align-[-0.125em]"

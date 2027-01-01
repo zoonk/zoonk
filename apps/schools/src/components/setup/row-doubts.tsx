@@ -33,7 +33,16 @@ function useWhere() {
 }
 
 /** A line whose name only somebody who knows them can say. */
-export function NameDoubt({ asking, doubt }: { asking: Asking; doubt: Doubt }) {
+export function NameDoubt({
+  asking,
+  doubt,
+  left,
+}: {
+  asking: Asking;
+  doubt: Doubt;
+  /** How many more like it come after. */
+  left: number;
+}) {
   const t = useExtracted();
   const toWhere = useWhere();
   const formId = useId();
@@ -54,7 +63,17 @@ export function NameDoubt({ asking, doubt }: { asking: Asking; doubt: Doubt }) {
   return (
     <ListQuestion
       asking={asking}
-      line={toWhere(doubt)}
+      line={[
+        toWhere(doubt),
+        left > 0 &&
+          t({
+            description: "How many more questions like this one come after it.",
+            message: "{count, number} more after this",
+            values: { count: left },
+          }),
+      ]
+        .filter(Boolean)
+        .join(" · ")}
       send={{ form: formId, isReady: typed.trim() !== "" }}
       title={title}
     >
@@ -85,10 +104,17 @@ export function NameDoubt({ asking, doubt }: { asking: Asking; doubt: Doubt }) {
           size="lg"
           variant="ghost"
         >
-          {t({
-            description: "[company-content] Leaves a line of a list out of what's brought in.",
-            message: "Leave out",
-          })}
+          {name
+            ? t({
+                description:
+                  "[button] Leaves one student of a list out of what's brought in. {name} is what the list has, such as “Sofia07”.",
+                message: "Don’t add {name}",
+                values: { name },
+              })
+            : t({
+                description: "[button] Leaves one line of a list out of what's brought in.",
+                message: "Don’t add this line",
+              })}
         </Button>
       </form>
     </ListQuestion>

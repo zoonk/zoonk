@@ -1,9 +1,9 @@
 import { AWAY_PATH, getAwayPath } from "@/lib/family-paths";
+import { readTeacherIds } from "@/lib/read-teacher-ids";
 import {
   getChildren,
   getMeetingsTogether,
   getQuestions,
-  getTeachers,
 } from "@zoonk/core/schools/families/get-family";
 import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { LearnLink } from "@zoonk/learn/learn-link";
@@ -15,15 +15,6 @@ import { ChildDoors } from "./child-doors";
 import { ChildHead } from "./child-head";
 import { ChildRow } from "./child-row";
 import { FamilyQuestions } from "./family-questions";
-
-/** Whoever teaches each child, to say so beside a question of theirs. */
-async function readTeacherIds(childIds: readonly string[]): Promise<ReadonlySet<string>> {
-  const answers = await Promise.all(childIds.map((personId) => getTeachers({ personId })));
-
-  return new Set(
-    answers.flatMap((answer) => (answer.status === "ready" ? answer.data.map(({ id }) => id) : [])),
-  );
-}
 
 /** Nothing to say while no child has a day left with classes. */
 async function readFamilyAway() {
@@ -60,18 +51,17 @@ async function readFamilyAway() {
  * one child has that child's own pages right here, and someone who also works at a school finds them under their day.
  */
 export async function FamilyDay({ isOnly }: { isOnly: boolean }) {
-  const [mine, children, questions, meetings] = await Promise.all([
+  const [mine, children, questions, meetings, teacherIds] = await Promise.all([
     getMySchools(),
     getChildren(),
     getQuestions(),
     getMeetingsTogether(),
+    readTeacherIds(),
   ]);
 
   if (children.status !== "ready" || children.data.length === 0) {
     return null;
   }
-
-  const teacherIds = await readTeacherIds(children.data.map(({ id }) => id));
 
   const schools = new Map(mine?.schools.map((school) => [school.id, school]));
   const waiting = questions.status === "ready" ? questions.data : [];

@@ -8,6 +8,7 @@ import { type SaidMessage } from "@zoonk/core/schools/messages/see-thread";
 import { Button } from "@zoonk/ui/components/button";
 import { SendIcon } from "@zoonk/ui/components/send-icon";
 import { Textarea } from "@zoonk/ui/components/textarea";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";
 import { MessageView } from "../family/message-view";
@@ -108,7 +109,7 @@ export function Talk({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-1 flex-col gap-5">
+      <div className={cn("flex flex-1 flex-col gap-5", !canWrite && "pb-5")}>
         {first > 0 && (
           <Button
             className="text-muted-foreground self-start"
@@ -141,11 +142,17 @@ export function Talk({
 }
 
 /** A message of the school's that asks something, answered on the family's own page as on its link. */
-export function OwnMessage({ message }: { message: SeenMessage }) {
+export function OwnMessage({ message, nextHref }: { message: SeenMessage; nextHref?: string }) {
   const deliveryId = message.id;
   const { opened, read } = useMessage({ deliveryId }, message);
 
   return opened.status === "ready" ? (
-    <MessageView address={{ deliveryId }} isUnderName message={opened.message} onAnswered={read} />
+    <MessageView
+      address={{ deliveryId }}
+      isUnderName
+      message={opened.message}
+      nextHref={nextHref}
+      onAnswered={read}
+    />
   ) : null;
 }

@@ -52,6 +52,19 @@ export function isSentBack({ may, review }: SeenPlan): boolean {
   return may.change && !may.read && review?.state === "asked" && !review.changedSince;
 }
 
+/** Its day hasn't come and nothing is asked of its teacher first, so what there is to do is prepare it. */
+export function isToPrepare({ page, seen }: PlanView): boolean {
+  return (
+    seen.day > seen.class.today &&
+    seen.may.change &&
+    !seen.may.read &&
+    page.content !== null &&
+    !isSentBack(seen) &&
+    !(seen.review && isToSend(seen)) &&
+    seen.state !== "taught"
+  );
+}
+
 /** What this room has that changes how a step goes. */
 export function findRoomChange({
   index,

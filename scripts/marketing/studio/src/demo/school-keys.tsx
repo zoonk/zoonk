@@ -1,6 +1,6 @@
 "use client";
 
-import { ClassKeysScreen } from "@/components/keys/class-keys-screen";
+import { ClassWays } from "@/components/keys/class-ways";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { useExtracted } from "next-intl";
 import { SchoolApp } from "./school-app";
@@ -10,7 +10,7 @@ const CODE = "K7M2QP";
 /** Who logs in with an email of their own. */
 const WITH_EMAIL = 9;
 
-/** The code for the board and each student's card, with their own email beside them. */
+/** The code for the board, each student's card and their own email. */
 export function ClassKeys() {
   const t = useExtracted("schoolDemo");
   const { look, students } = useCast();
@@ -18,7 +18,7 @@ export function ClassKeys() {
   return (
     <SchoolApp at="/classes">
       <PlaceChildPage back={{ href: "#", label: CLASS_NAME }} title={t("How students log in")}>
-        <ClassKeysScreen
+        <ClassWays
           classId={CLASS_ID}
           keys={{
             addsEmails: false,

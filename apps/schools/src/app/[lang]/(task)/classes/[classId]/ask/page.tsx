@@ -17,7 +17,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
 
   return {
-    title: t({ description: "A teacher asks the whole class at once.", message: "Ask everyone" }),
+    title: t({
+      description: "On a button. A teacher asks questions to a whole class at once.",
+      message: "Ask the class",
+    }),
   };
 }
 

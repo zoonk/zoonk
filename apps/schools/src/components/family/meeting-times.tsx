@@ -217,7 +217,14 @@ export function OfferedTimes({
 }
 
 /** The times a teacher offered, the school's own clock. One tap picks and one books. */
-export function MeetingTimes({ address }: { address: MessageAddress }) {
+export function MeetingTimes({
+  address,
+  children,
+}: {
+  address: MessageAddress;
+  /** What comes after it, once they have a time. */
+  children?: React.ReactNode;
+}) {
   const t = useExtracted();
   const [seen, setSeen] = useState<Times | "failed" | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
@@ -274,13 +281,16 @@ export function MeetingTimes({ address }: { address: MessageAddress }) {
 
   if (taken && !isPicking) {
     return (
-      <Booked
-        busy={isBooking}
-        onChange={() => setIsPicking(true)}
-        onGiveBack={() => book(null)}
-        taken={taken}
-        timeZone={timeZone}
-      />
+      <>
+        <Booked
+          busy={isBooking}
+          onChange={() => setIsPicking(true)}
+          onGiveBack={() => book(null)}
+          taken={taken}
+          timeZone={timeZone}
+        />
+        {children}
+      </>
     );
   }
 

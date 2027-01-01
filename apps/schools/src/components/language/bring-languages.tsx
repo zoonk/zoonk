@@ -11,22 +11,22 @@ import { useExtracted } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 import { bringLanguagesAction } from "./bring-action";
 
-/** Nobody has the reports in hand yet, so how to get them is the page. */
+/** Nobody has the files in hand yet, so how to get them is the page. */
 function ReportSteps() {
   const t = useExtracted();
 
   const steps = [
     t({
-      description: "First of three steps to get a class's report from Duolingo for Schools.",
+      description: "First of three steps to get a class's file from Duolingo for Schools.",
       message: "Open a class in Duolingo for Schools",
     }),
     t({
       description:
-        "Second of three steps to get a class's report. “Students” and “Export Activity” are what Duolingo for Schools calls them.",
+        "Second of three steps to get a class's file. “Students” and “Export Activity” are what Duolingo for Schools calls them.",
       message: "In Students, press Export Activity",
     }),
     t({
-      description: "Last of three steps to get a class's report from Duolingo for Schools.",
+      description: "Last of three steps to get a class's file from Duolingo for Schools.",
       message: "Do the same for each class",
     }),
   ];
@@ -61,10 +61,10 @@ export function AskToBring({ names, school }: { names: readonly string[]; school
           ? t({
               description:
                 "Under “Bring your classes from Duolingo”, for a teacher who can't add classes. {names} is one to three colleagues who can, such as “Rita Alves or Dana Cole”.",
-              message: "Ask {names} to bring them here. Give them each class’s report.",
+              message: "Ask {names} to bring them here. Give them each class’s file.",
               values: { names: who },
             })
-          : t("Ask whoever runs your school to bring them here. Give them each class’s report.")
+          : t("Ask whoever runs your school to bring them here. Give them each class’s file.")
       }
       picture="worksheet"
       school={school}
@@ -106,7 +106,7 @@ export function BringLanguages({ school }: { school: StepSchool & { id: string }
       setError(
         data?.status === "big"
           ? t("Choose smaller files.")
-          : t("Choose the class reports you downloaded from Duolingo."),
+          : t("Choose the files you downloaded from Duolingo."),
       );
     });
   }
@@ -125,7 +125,7 @@ export function BringLanguages({ school }: { school: StepSchool & { id: string }
           <BottomBar>
             <BottomBarActions>
               <EnterButton busy={pending} onClick={() => picker.current?.click()}>
-                {t("Choose the reports")}
+                {t("Choose the files")}
               </EnterButton>
             </BottomBarActions>
           </BottomBar>
@@ -140,7 +140,7 @@ export function BringLanguages({ school }: { school: StepSchool & { id: string }
           className="hidden"
           type="file"
           accept=".csv,.xls,.xlsx,.tsv"
-          aria-label={t("Class reports")}
+          aria-label={t("Class files")}
           onChange={(event) => {
             send(event.target.files);
             event.target.value = "";

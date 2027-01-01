@@ -4,11 +4,12 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { type SchoolReach } from "../access/reach";
 import { getFirstName, getFullName, getInitials } from "../day/shown-name";
 import { getClassNameNow, withClassesNow } from "../people/class-now";
 import { answerChoiceSchema } from "./answer-choice";
 import { composeMessage } from "./compose-message";
-import { getSides, listTalkIds } from "./conversation";
+import { getSides, listTalkIds, listTheirs } from "./conversation";
 import { answerSchema, deliveryStates, toAnswer } from "./family-answer";
 import { isStillHere, listHeard, mayOpenSickNotes } from "./may-answer";
 import { readAnswer, readAsks, readTranslations, showsMarks } from "./message-asks";
@@ -47,37 +48,58 @@ const include = {
 /** As far back as somebody scrolls. */
 const MOST_SAID = 200;
 
-/** The message that was opened, and all that the two it's between said about the same children. */
+/**
+ * The message that was opened, and all that the two it's between said about the same children. Whoever opened it was
+ * asked about that message alone. So the staff get what's about a child they still have, and a letter to many stays its
+ * sender's after that, with what they picked and nothing they wrote.
+ */
 async function readConversation({
   db,
   deliveryId,
   now,
+  reach,
   readerId,
 }: {
   db: SchoolsDb;
   deliveryId: string;
   now: Date;
+  reach: SchoolReach;
   readerId: string;
 }) {
   const opened = foundRow(
     await db.query.messageDeliveries.findFirst({ ...include, where: { id: deliveryId } }),
   );
 
+  const { adultId } = getSides(opened);
+  // A family is asked about each message, by `keepTheirs`.
+  const theirs = adultId === readerId ? null : await listTheirs({ db, opened, reach });
+
   const rows = await db.query.messageDeliveries.findMany({
     ...include,
     limit: MOST_SAID,
     orderBy: { message: { createdAt: "desc" } },
     where: {
-      // What its sender may still take back is nobody else's yet.
       message: {
-        OR: [{ undoUntil: { isNull: true } }, { undoUntil: { lte: now } }, { senderId: readerId }],
+        AND: [
+          // What its sender may still take back is nobody else's yet.
+          {
+            OR: [
+              { undoUntil: { isNull: true } },
+              { undoUntil: { lte: now } },
+              { senderId: readerId },
+            ],
+          },
+          ...(theirs
+            ? [{ OR: [{ aboutId: { isNull: true as const } }, { aboutId: { in: theirs } }] }]
+            : []),
+        ],
       },
-      talkId: { in: await listTalkIds({ copy: opened, db, readerId }) },
+      talkId: { in: await listTalkIds({ db, opened, readerId }) },
     },
   });
 
   return {
-    adultId: getSides(opened).adultId,
+    adultId,
     opened,
     // What went to the whole office is one thing said, whoever of them reads it.
     rows: [...new Map(rows.toReversed().map((row) => [row.message.id, row])).values()],
@@ -131,12 +153,12 @@ export const seeThread = defineSchoolRead({
     schoolId: z.string(),
     timeZone: z.string(),
   }),
-  run: async ({ actor, db, may, now, school }, { deliveryId }) => {
+  run: async ({ actor, db, may, now, reach, school }, { deliveryId }) => {
     const {
       adultId,
       opened,
       rows: all,
-    } = await readConversation({ db, deliveryId, now, readerId: actor.personId });
+    } = await readConversation({ db, deliveryId, now, reach, readerId: actor.personId });
 
     const isFamily = actor.personId === adultId;
     const theirs = isFamily ? await keepTheirs(db, { adultId, rows: all }) : null;

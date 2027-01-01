@@ -7,7 +7,7 @@ import { Textarea } from "@zoonk/ui/components/textarea";
 import { useExtracted } from "next-intl";
 import { useEffect, useId, useRef } from "react";
 import { StepPicker } from "./step-picker";
-import { SuggestedByAi } from "./suggested-by-ai";
+import { HighlightedByAi, SuggestedByAi } from "./suggested-by-ai";
 
 const MAX_REASON = 300;
 
@@ -53,14 +53,17 @@ function Why({
 
 /** One thing to judge: how much of it is there, in four steps, and once one is picked, why. */
 export function PointStep({
-  isSuggested,
+  isPassageByAi,
+  isReasonByAi,
   onGrade,
   onReason,
   point: { level, reason },
   row,
 }: {
+  /** The passage it's about is still the one AI found. */
+  isPassageByAi: boolean;
   /** The reason is still the one AI wrote. */
-  isSuggested: boolean;
+  isReasonByAi: boolean;
   onGrade: (level: number) => void;
   onReason: (reason: string) => void;
   point: DecidedPoint;
@@ -68,9 +71,12 @@ export function PointStep({
 }) {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-base font-semibold text-pretty">{row.criterion}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <h2 className="text-base font-semibold text-pretty">{row.criterion}</h2>
+        {isPassageByAi && <HighlightedByAi />}
+      </div>
       <StepPicker level={level} onPick={onGrade} row={row} />
-      {level !== null && <Why isSuggested={isSuggested} onReason={onReason} reason={reason} />}
+      {level !== null && <Why isSuggested={isReasonByAi} onReason={onReason} reason={reason} />}
     </section>
   );
 }

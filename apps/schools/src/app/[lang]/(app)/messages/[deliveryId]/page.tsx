@@ -7,6 +7,7 @@ import { TalkMenu } from "@/components/messages/talk-menu";
 import { TalkName } from "@/components/messages/talk-name";
 import { getChildPath, getTalkPath } from "@/lib/family-paths";
 import { mustBeId } from "@/lib/must-be-id";
+import { readTeacherIds } from "@/lib/read-teacher-ids";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getStudentPath } from "@/lib/school-paths";
 import { getComeBacks } from "@zoonk/core/schools/attention/get-talks";
@@ -32,7 +33,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** The other talks, beside this one where there's room for both. */
 async function OtherTalks({ openIds }: { openIds: readonly string[] }) {
-  const [talks, mine] = await Promise.all([getTalks(), getMySchools()]);
+  const [talks, mine, teacherIds] = await Promise.all([
+    getTalks(),
+    getMySchools(),
+    readTeacherIds(),
+  ]);
 
   return talks.status === "ready" && talks.data.length > 1 ? (
     <aside className="hidden w-80 shrink-0 border-e pe-6 xl:block">
@@ -40,6 +45,7 @@ async function OtherTalks({ openIds }: { openIds: readonly string[] }) {
         currentId={talks.data.find(({ id }) => openIds.includes(id))?.id}
         schools={mine?.schools ?? []}
         talks={talks.data}
+        teacherIds={teacherIds}
       />
     </aside>
   ) : null;
@@ -191,6 +197,12 @@ async function OpenTalk({ params }: Pick<Props, "params">) {
 
   const message = question?.status === "ready" ? question.data : null;
   const hasOwnField = asked !== undefined && !ONLY_READ.has(asked.kind);
+  const waiting = questions?.status === "ready" ? questions.data : [];
+
+  const next = waiting.find(
+    (one) =>
+      one.deliveryId !== deliveryId && messages.some((said) => said.deliveryId === one.deliveryId),
+  );
 
   return (
     <PlaceChildPage
@@ -210,7 +222,13 @@ async function OpenTalk({ params }: Pick<Props, "params">) {
           <OtherTalks openIds={messages.map((said) => said.deliveryId)} />
         </Suspense>
         <div className="flex max-w-2xl min-w-0 flex-1 flex-col gap-8">
-          {message && <OwnMessage key={message.id} message={message} />}
+          {message && (
+            <OwnMessage
+              key={message.id}
+              message={message}
+              nextHref={next && getTalkPath(next.deliveryId)}
+            />
+          )}
           <Talk
             // A question has its own place to write, under its answers.
             canWrite={canWrite && !hasOwnField}
@@ -218,7 +236,7 @@ async function OpenTalk({ params }: Pick<Props, "params">) {
             messages={messages.filter(({ id }) => id !== asked?.id)}
             other={other?.name.split(" ")[0] ?? ""}
             timeZone={timeZone}
-            waiting={questions?.status === "ready" ? questions.data : []}
+            waiting={waiting}
           />
         </div>
       </div>

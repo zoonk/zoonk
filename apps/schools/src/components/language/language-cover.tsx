@@ -83,7 +83,7 @@ export function LanguageCover({
             </Button>
           }
           picture={getKindPicture("minutes")}
-          title={t("How many minutes a week?")}
+          title={t("How much practice a week?")}
         />
         {sheet}
       </>

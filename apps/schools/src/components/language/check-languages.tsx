@@ -50,7 +50,7 @@ export function CheckLanguages({
   const { doubts } = seen;
   const { classes, hasLanguages } = duolingo;
   const about = { importId, schoolId: school.id };
-  const back = { href: "/classes/duolingo", label: t("Choose the reports") };
+  const back = { href: "/classes/duolingo", label: t("Choose the files") };
 
   const [said, setSaid] = useState<Partial<Record<string, Said>>>({});
   const [openKey, setOpenKey] = useState<string | null>(null);
