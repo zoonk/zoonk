@@ -21,7 +21,8 @@ export function ResultsBar({
           <PageTab current={!isUse} href={paths.learning}>
             {t({
               description:
-                "[noun] One of two pages of a school's results: what its students know. The other is “Use”.",
+                "[school-learning] One of two pages of a school's results: what its students know. The other is “Use”.",
+              id: "schoolLearning",
               message: "Learning",
             })}
           </PageTab>

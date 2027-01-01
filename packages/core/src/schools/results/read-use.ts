@@ -109,6 +109,13 @@ export function keepUsed<Row extends Pick<UseRow, "done" | "subjectKey">>(rows: 
   return rows.filter(({ subjectKey }) => used.has(subjectKey));
 }
 
+/** The same month by month, first to last, for a file with all of them. */
+export function keepUsedMonths(rows: readonly UseRow[]): UseRow[] {
+  return [...Map.groupBy(rows, (row) => monthOf(row))]
+    .toSorted(([a], [b]) => a.localeCompare(b))
+    .flatMap(([, own]) => keepUsed(own));
+}
+
 /** Every square of a month. */
 export function toUseCells(
   rows: readonly UseRow[],

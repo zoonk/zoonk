@@ -99,7 +99,8 @@ function Skills({
       <PageSectionTitle>
         {t({
           description:
-            "[noun] One of two parts of a class's report: what its students know. The other is “Use”.",
+            "[school-learning] One of two parts of a class's report: what its students know. The other is “Use”.",
+          id: "schoolLearning",
           message: "Learning",
         })}
       </PageSectionTitle>

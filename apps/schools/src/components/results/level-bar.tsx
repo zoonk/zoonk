@@ -8,8 +8,8 @@ const LEVELS = ["knows", "gettingThere", "needsHand"] as const satisfies readonl
 
 const COLORS: Record<SkillLevel, string> = {
   gettingThere: "bg-success/30 text-foreground",
-  knows: "bg-success text-background",
-  needsHand: "bg-kind-review text-background",
+  knows: "bg-success text-foreground dark:text-background contrast-more:text-background",
+  needsHand: "bg-kind-review text-foreground dark:text-background contrast-more:text-background",
 };
 
 /** What each level is called, for one student or for many. */

@@ -12,7 +12,7 @@ import { findPlace } from "../places/find-place";
 import { localizedSchema } from "../places/place-schema";
 import { askedTownSchema, readTown } from "./read-town";
 import { type Counted, type TownSquare } from "./read-town-counts";
-import { type UseRow, keepUsed, toUseOfEach, useSchema } from "./read-use";
+import { type UseRow, keepUsedMonths, toUseOfEach, useSchema } from "./read-use";
 import { toCodes } from "./report-rows";
 import { type UseMonthRow, toNamer, toUseRow } from "./school-rows";
 import { nameSkills } from "./see-class-report";
@@ -128,7 +128,7 @@ export const listTownRows = defineSchoolList({
       !square || (square.gradeKey === gradeKey && square.subjectKey === subjectKey);
 
     const used = await readTownUse(reading, asked.schoolId);
-    const use = keepUsed(used.rows.filter((row) => isAsked(row)));
+    const use = keepUsedMonths(used.rows.filter((row) => isAsked(row)));
     const names = nameTown({ inside, squares: [...read.counted, ...use], town });
 
     const squares = names.grades.flatMap(({ key: gradeKey }) =>

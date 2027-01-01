@@ -17,7 +17,8 @@ async function getTabWords(locale: SupportedLocale) {
     classes: t({ description: "The groups of students a school teaches.", message: "Classes" }),
     learning: t({
       description:
-        "[noun] One of two pages of a school's results: what its students know. The other is “Use”.",
+        "[school-learning] One of two pages of a school's results: what its students know. The other is “Use”.",
+      id: "schoolLearning",
       message: "Learning",
     }),
     readMe: t({
@@ -115,7 +116,11 @@ async function getValueWords(locale: SupportedLocale) {
       description: "[noun] A text a child reads out loud.",
       message: "Reading aloud",
     }),
-    test: t({ description: "Questions a class answers, for a grade or not.", message: "Test" }),
+    test: t({
+      description: "[school-test] Questions a class answers, for a grade or not.",
+      id: "schoolTest",
+      message: "Test",
+    }),
     writing: t({
       description: "Something a teacher may give a class: a text for them to write.",
       message: "Writing",

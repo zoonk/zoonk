@@ -6,7 +6,7 @@ import { nameCourses } from "../classes/name-courses";
 import { type Localized } from "../places/place-schema";
 import { readName } from "../places/read-name";
 import { type ClassTerm, readClassTerm } from "./read-class-term";
-import { keepUsed, toUse } from "./read-use";
+import { keepUsedMonths, toUse } from "./read-use";
 import { type SkillRow, toCodes } from "./report-rows";
 import { nameSkills } from "./see-class-report";
 import { type Results, readResults, readResultsYear } from "./see-results";
@@ -107,15 +107,12 @@ export async function readUseRows(
 
   const grades = rules.stages.flatMap((stage) => stage.grades);
 
-  return [...Map.groupBy(rows, ({ month }) => month?.getTime())]
-    .toSorted(([a = 0], [b = 0]) => a - b)
-    .flatMap(([, own]) => keepUsed(own))
-    .map((row) => ({
-      ...toUseRow(row),
-      grade: nameOf(grades, row.gradeKey),
-      school: "",
-      subject: nameOf(subjects, row.subjectKey),
-    }));
+  return keepUsedMonths(rows).map((row) => ({
+    ...toUseRow(row),
+    grade: nameOf(grades, row.gradeKey),
+    school: "",
+    subject: nameOf(subjects, row.subjectKey),
+  }));
 }
 
 /** What one school's grade did in a month, or nothing of it where that would say who. */

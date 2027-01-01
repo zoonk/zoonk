@@ -25,7 +25,8 @@ export function ExportAnswerButton({
   const toName = usePartName();
 
   const title = t({
-    description: "The name of a spreadsheet with an answer about a school.",
+    description: "[noun] The name of a spreadsheet with an answer about a school.",
+    id: "schoolAnswer",
     message: "Answer",
   });
 

@@ -5,6 +5,7 @@ import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { changeSchool, mayChangeSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
+import { keepRequest } from "../data/keep-request";
 import { readName } from "../places/read-name";
 import {
   type ActivityRow,
@@ -125,15 +126,17 @@ export async function takeSchoolReport({
   return {
     data: {
       activities: hasStudents
-        ? mapEach(readClasses({ ...ofTerm, withScores: true }), (one) =>
-            listActivities(one, language),
+        ? keepRequest(
+            mapEach(readClasses({ ...ofTerm, withScores: true }), (one) =>
+              listActivities(one, language),
+            ),
           )
         : null,
       classes: toClassRows(seen, language),
       name: schoolName,
-      skills: readGradeSkills(ofTerm, language),
+      skills: keepRequest(readGradeSkills(ofTerm, language)),
       studentSkills: hasStudents
-        ? mapEach(readClasses(ofTerm), (one) => listStudentSkills(one, language))
+        ? keepRequest(mapEach(readClasses(ofTerm), (one) => listStudentSkills(one, language)))
         : null,
       takenOn,
       term:

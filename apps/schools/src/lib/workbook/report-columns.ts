@@ -127,7 +127,11 @@ export async function getUseColumns(locale: SupportedLocale) {
       width: WIDTHS.number,
     },
     isDone: {
-      heading: t({ description: "Over a column of “Yes” and “No”.", message: "Done" }),
+      heading: t({
+        description: "[work-done] Over a column of “Yes” and “No”.",
+        id: "workDone",
+        message: "Done",
+      }),
       kind: "text",
       meaning: t("Whether the student finished it or handed it in."),
       width: WIDTHS.number,
@@ -197,7 +201,8 @@ export async function getLearningColumns(locale: SupportedLocale) {
     },
     change: {
       heading: t({
-        description: "Over a column: by how many points a share rose or fell.",
+        description: "[noun] Over a column: by how many points a share rose or fell.",
+        id: "shareChange",
         message: "Change",
       }),
       kind: "number",
