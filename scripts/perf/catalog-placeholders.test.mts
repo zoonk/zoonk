@@ -5,7 +5,7 @@ import { describe, it } from "vitest";
 import { catalogFixture, check, fixture } from "./artifact-test-fixture.mts";
 
 describe("declared catalog placeholders", () => {
-  it.each(["", "/ch/[chapterSlug]/l/[lessonSlug]"])(
+  it.each(["", "/topics/[topic]/jobs/[openingSlug]"])(
     "accepts only the declared 404 placeholder for catalog depth %s",
     async (suffix) => {
       const data = await catalogFixture(suffix);
@@ -62,8 +62,8 @@ describe("declared catalog placeholders", () => {
   });
 
   it.each([
-    { path: "/en/b/-/c/-/ch/real", suffix: "/ch/[chapterSlug]" },
-    { path: "/en/b/-/c/-/ch/-/l/real", suffix: "/ch/[chapterSlug]/l/[lessonSlug]" },
+    { path: "/en/b/-/c/-/topics/real", suffix: "/topics/[topic]" },
+    { path: "/en/b/-/c/-/topics/-/jobs/real", suffix: "/topics/[topic]/jobs/[openingSlug]" },
   ])("checks every catalog segment at $path", async ({ suffix, path }) => {
     const data = await catalogFixture(suffix);
 

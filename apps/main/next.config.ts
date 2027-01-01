@@ -7,6 +7,12 @@ import { mainCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type NextConfig } from "next";
 import { writeSiteSheetSources } from "./site-sheet";
+import {
+  MISSING_FILE_REWRITE,
+  MISSING_PAGE_REWRITE,
+  PAGE_REDIRECTS,
+  PAGE_REWRITES,
+} from "./src/lib/page-routes";
 import exampleMapPictures from "./src/lib/public/examples/mind-maps/pictures.json" with { type: "json" };
 import { MARKDOWN_SITE } from "./src/lib/public/markdown-site";
 
@@ -53,12 +59,14 @@ const movedPageRedirects = localePrefixes.flatMap((prefix) => [
   },
 ]);
 
-/** The proxy rewrites a course page in another app language to its copy route, which has no address of its own. */
-const copyRouteRedirects = localePrefixes.map((prefix) => ({
-  destination: `${prefix}/b/:page*`,
-  permanent: true,
-  source: `${prefix}/copy/b/:page*`,
-}));
+/** A course page's rewrites lead to one of these, which have no address of their own. */
+const courseRouteRedirects = localePrefixes.flatMap((prefix) =>
+  ["copy", "crawler"].map((route) => ({
+    destination: `${prefix}/b/:page*`,
+    permanent: true,
+    source: `${prefix}/${route}/b/:page*`,
+  })),
+);
 
 /** `/@name` is rewritten to one of these, which have no address of their own. */
 const personRouteRedirects = localePrefixes.flatMap((prefix) =>
@@ -140,12 +148,19 @@ const nextConfig: NextConfig = {
     ...oldStartRedirects,
     ...movedPageRedirects,
     ...oldShareCardRedirects,
-    ...copyRouteRedirects,
+    ...courseRouteRedirects,
     ...personRouteRedirects,
+    ...PAGE_REDIRECTS,
   ],
   rewrites: async () => {
     const { beforeFiles, ...rewrites } = await learner.nextConfig.rewrites();
-    return { ...rewrites, beforeFiles: [...beforeFiles, ...getMarkdownRewrites(MARKDOWN_SITE)] };
+
+    return {
+      ...rewrites,
+      afterFiles: [MISSING_FILE_REWRITE],
+      beforeFiles: [...PAGE_REWRITES, ...beforeFiles, ...getMarkdownRewrites(MARKDOWN_SITE)],
+      fallback: [MISSING_PAGE_REWRITE],
+    };
   },
 };
 

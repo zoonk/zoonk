@@ -1,6 +1,6 @@
 import { NotFoundPage } from "@/components/site/not-found-page";
 import { getNotFoundMetadata } from "@zoonk/learner-web/components/errors/not-found-page";
-import { getNotFoundLocale } from "@zoonk/learner-web/i18n/locale";
+import { getProxyLocale } from "@zoonk/learner-web/i18n/locale";
 import { routing } from "@zoonk/learner-web/i18n/routing";
 import { NotFoundDocument } from "@zoonk/ui/components/not-found-document";
 import { NextIntlClientProvider } from "next-intl";
@@ -12,7 +12,7 @@ export function generateMetadata() {
 }
 
 async function LocalizedNotFound() {
-  const locale = await getNotFoundLocale();
+  const locale = await getProxyLocale();
 
   return (
     <NextIntlClientProvider messages={{}}>

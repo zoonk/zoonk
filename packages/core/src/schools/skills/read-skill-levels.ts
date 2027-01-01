@@ -5,6 +5,9 @@ import { type SchoolFacts } from "../access/school-facts";
 import { listRunningTries } from "../tests/list-running-tries";
 import { LAST_ANSWERS, type SkillLevel, findSkillLevel } from "./skill-level";
 
+/** Enough to find four different questions in, however often one of them was asked again. */
+const NEWEST = 16;
+
 /** One student and one skill they answered something about. */
 export type SkillStanding = {
   /** When they last were asked about it. */
@@ -36,7 +39,8 @@ export function listToLearn(standings: readonly SkillStanding[]): SkillStanding[
  * because a lesson's own is in the bank too and a practice after it asks the same thing. What a test this person may
  * not read yet asked isn't here.
  *
- * Nothing of this is stored: a class of 35 with every skill of its year is read in about 20 ms.
+ * Nothing of this is stored. Each student and skill is looked up by itself, since row security hides from the planner
+ * how few rows are a school's: a class of 40 and the twelve skills of a subject take 20 ms, and its whole year 70.
  */
 export async function readSkillLevels({
   db,
@@ -69,31 +73,41 @@ export async function readSkillLevels({
     where: { works: { personId: { in: [...personIds] } } },
   });
 
+  const met =
+    skillIds === null
+      ? sql`LATERAL (
+          SELECT DISTINCT skill_id AS id FROM work_answers
+          WHERE person_id = person.id AND skill_id IS NOT NULL OFFSET 0
+        )`
+      : sql`unnest(${sql.param([...new Set(skillIds)])}::uuid[])`;
+
   const { rows } = await db.execute<
     Omit<SkillStanding, "level" | "right"> & { isRight: boolean[] }
   >(sql`
-    SELECT person_id AS "personId", skill_id AS "skillId", max(answered_at) AS "answeredAt",
-      array_agg(id ORDER BY place) AS "answerIds", array_agg(is_right ORDER BY place) AS "isRight"
-    FROM (
-      SELECT *, row_number() OVER (
-        PARTITION BY person_id, skill_id ORDER BY answered_at DESC, id DESC
-      ) AS place
-      FROM (
-        SELECT DISTINCT ON (answer.person_id, answer.skill_id, COALESCE(answer.item_id::text, answer.question_key))
-          answer.id, answer.person_id, answer.skill_id, answer.answered_at, answer.verdict = 'right' AS is_right
-        FROM work_answers answer
-        WHERE answer.person_id = ANY (${sql.param([...personIds])}::uuid[])
-          AND answer.skill_id IS NOT NULL
-          AND (${skillIds === null} OR answer.skill_id = ANY (${sql.param([...(skillIds ?? [])])}::uuid[]))
-          AND (${until}::timestamp IS NULL OR answer.answered_at < ${until}::timestamp)
-          AND answer.round = 1 AND answer.verdict IN ('right', 'wrong')
-          AND answer.work_id <> ALL (${sql.param(running)}::uuid[])
-        ORDER BY answer.person_id, answer.skill_id, COALESCE(answer.item_id::text, answer.question_key),
-          answer.answered_at DESC, answer.id DESC
-      ) asked
-    ) latest
+    SELECT person.id AS "personId", skill.id AS "skillId", max(answered_at) AS "answeredAt",
+      array_agg(latest.id ORDER BY nth) AS "answerIds", array_agg(is_right ORDER BY nth) AS "isRight"
+    FROM unnest(${sql.param([...new Set(personIds)])}::uuid[]) AS person(id)
+      CROSS JOIN ${met} AS skill(id)
+      CROSS JOIN LATERAL (
+        SELECT *, row_number() OVER (ORDER BY nth) AS place
+        FROM (
+          SELECT *, row_number() OVER (PARTITION BY asked ORDER BY nth) AS again
+          FROM (
+            SELECT id, answered_at, verdict = 'right' AS is_right,
+              COALESCE(item_id::text, question_key) AS asked,
+              row_number() OVER (ORDER BY answered_at DESC, id DESC) AS nth
+            FROM work_answers
+            WHERE person_id = person.id AND skill_id = skill.id
+              AND round = 1 AND verdict IN ('right', 'wrong')
+              AND (${until}::timestamp IS NULL OR answered_at < ${until}::timestamp)
+              AND work_id <> ALL (${sql.param(running)}::uuid[])
+            ORDER BY answered_at DESC, id DESC LIMIT ${NEWEST}
+          ) newest
+        ) said
+        WHERE again = 1
+      ) latest
     WHERE place <= ${LAST_ANSWERS}
-    GROUP BY person_id, skill_id`);
+    GROUP BY person.id, skill.id`);
 
   return rows.map(({ isRight, ...row }) => ({
     ...row,

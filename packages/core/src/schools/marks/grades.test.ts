@@ -374,7 +374,6 @@ describe("a subject's marks", { timeout: 60_000 }, () => {
               given: { selectedIndex: 1 },
               picked: "2 : 3",
               score: null,
-              teaches: false,
               usedHelp: false,
             },
             answeredAt: new Date(),

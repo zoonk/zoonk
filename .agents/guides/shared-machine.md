@@ -19,7 +19,7 @@ Run locally by default. With two jobs ahead in the line, whole suites (`pnpm tes
 
 A hosted Mac minute [costs many times a Linux one](https://docs.github.com/en/billing/reference/actions-runner-pricing). Apple PRs check Swift formatting and ZoonkCore purity and run Core tests when their inputs change. Iterate locally with the queued `make -C apps/apple` targets `test-core`, `test-mac`, `test` or `ui-test`, narrowing with `ONLY_TESTING`. Batch checks that need GitHub on the same revision and simulator, using separate capture paths. Cancel only runs a newer one replaces for the same purpose. Keep the [final Apple checks](../../apps/apple/AGENTS.md#verification).
 
-`measure-pages.yml` times pages on a runner of its own (`gh workflow run measure-pages.yml -f paths="/learn /plan" -f base=main`), `prove-pr.yml` runs `pnpm pr:prove` on a runner and uploads `tmp/pr-media` (`gh workflow run prove-pr.yml --ref <branch> -f paths="/learn /plan"`), and `preview.yml` deploys a pull request's Vercel preview.
+`measure-pages.yml` times pages on a runner of its own (`gh workflow run measure-pages.yml -f paths="/learn /plan" -f base=main`), and `prove-pr.yml` runs `pnpm pr:prove` on a runner and uploads `tmp/pr-media` (`gh workflow run prove-pr.yml --ref <branch> -f paths="/learn /plan"`).
 
 Measure a CI change on a throwaway `ci/<name>` branch whose workflow copy adds a `push` trigger for it, and run the variants side by side as replicas in one run: runner speed varies too much between runs to show a small difference. Only the measured change goes on the task's branch, and the lab branch [goes once its runs start](#worktrees-branches-and-handing-back).
 

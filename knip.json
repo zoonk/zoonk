@@ -75,6 +75,7 @@
         "e2e/prepare-data.ts",
         "src/app/*/privacy/*.mdx",
         "src/app/*/terms/*.mdx",
+        "src/lib/page-routes.ts!",
         "src/lib/public/markdown-site.ts!"
       ],
       "project": ["src/**/*.{ts,tsx,mdx}!", "e2e/**/*.ts", "!**/_test-utils/**!"]

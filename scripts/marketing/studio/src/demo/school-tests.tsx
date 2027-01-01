@@ -50,9 +50,11 @@ export function TestResults() {
         onPrint={() => null}
         test={{
           askedItemIds: [],
+          canBeFor: null,
           classId: CLASS_ID,
           className: CLASS_NAME,
           classSubjectId: toId(1),
+          codesFrom: { exam: null, followed: null },
           day: "2027-03-10",
           exam: null,
           firstDay: TODAY,
@@ -102,6 +104,7 @@ export function TestResults() {
           skillNames: {},
           skills: skills.map((skill, index) => ({
             ...skill,
+            codes: [],
             of: students.length * 3,
             skillId: toId(index),
             students: [],

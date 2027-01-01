@@ -7,6 +7,13 @@ import { withOneFreeConnection } from "./one-free-connection";
 
 const ACQUISITION_DEADLINE_MS = 12_000;
 
+/** When pg hands an idle connection to whoever asked for one. */
+async function nextTick() {
+  const { promise, resolve } = Promise.withResolvers<null>();
+  process.nextTick(() => resolve(null));
+  await promise;
+}
+
 describe(createDatabasePool, () => {
   it("retires idle connections between requests while a transaction survives a long pause", async () => {
     const pool = createDatabasePool(process.env.DATABASE_URL);
@@ -37,6 +44,38 @@ describe(createDatabasePool, () => {
     } finally {
       vi.useRealTimers();
       transaction.release(true);
+      await pool.end();
+    }
+  });
+
+  it("keeps a signed-in learner's connection open, and none past the last release's wait", async () => {
+    const pool = createDatabasePool(process.env.DATABASE_URL);
+    const first = await pool.connect();
+    const last = await pool.connect();
+
+    try {
+      vi.useFakeTimers({ toFake: ["performance", "setTimeout", "clearTimeout"] });
+      // Who is signed in is known only once the session's own read has given its connection back.
+      first.release();
+      pool.keepWarm();
+      await nextTick();
+      vi.advanceTimersByTime(2000);
+      const whileWarm = pool.idleCount;
+
+      const again = await pool.connect();
+      vi.advanceTimersByTime(400);
+      again.release();
+      vi.advanceTimersByTime(200);
+      last.release();
+      // `attachDatabasePool` keeps the function open for what it reads at the last release.
+      vi.advanceTimersByTime(pool.options.idleTimeoutMillis ?? 0);
+
+      expect({ afterward: pool.idleCount, whileWarm }).toStrictEqual({
+        afterward: 0,
+        whileWarm: 1,
+      });
+    } finally {
+      vi.useRealTimers();
       await pool.end();
     }
   });

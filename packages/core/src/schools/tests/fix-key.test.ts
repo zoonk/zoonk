@@ -143,7 +143,6 @@ describe("a question whose key was wrong", () => {
                 given: { selectedIndex: index % 2 === 0 ? right : (right + 1) % 4 },
                 picked: null,
                 score: null,
-                teaches: false,
                 usedHelp: false,
               },
               answeredAt: new Date(),

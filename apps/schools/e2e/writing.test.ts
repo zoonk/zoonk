@@ -25,7 +25,7 @@ test("a text is read point by point, and the student sees what their teacher sen
 }) => {
   const schoolClass = await openGive({ baseURL, context, make: "writing", page });
   await page.getByRole("textbox", { name: "What should they write?" }).fill("Two plants");
-  await page.getByRole("button", { name: "Change it" }).click();
+  await page.getByRole("button", { name: "Any kind" }).click();
   await page.getByRole("button", { exact: true, name: "Explanation" }).click();
 
   await expect(page.getByText("The why", { exact: true })).toBeVisible();
@@ -98,10 +98,11 @@ test("something to write goes from the library to a student, with what to read f
     .getByRole("textbox", { name: "What should they write?" })
     .fill("Write to Ms. Adeyemi.");
 
+  await expect(page.getByRole("button", { name: "Opinion" })).toBeVisible();
+
   await page.getByRole("button", { name: "Change it" }).click();
 
   await expect(page.getByRole("textbox", { name: "Name" })).toHaveValue("One recess or two?");
-  await expect(page.getByRole("button", { name: "Opinion", pressed: true })).toBeVisible();
 
   await page.getByRole("button", { exact: true, name: "Done" }).click();
 

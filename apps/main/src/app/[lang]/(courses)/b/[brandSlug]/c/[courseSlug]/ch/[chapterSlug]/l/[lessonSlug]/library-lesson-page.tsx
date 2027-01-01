@@ -1,14 +1,13 @@
 import { CatalogHero } from "@/components/catalog-site/catalog-hero";
 import { CourseArt } from "@/components/catalog-site/course-art";
-import { CourseArtPiece } from "@/components/catalog-site/course-art-piece";
 import { CourseClosing } from "@/components/catalog-site/course-bar";
 import { getCourseTone } from "@/components/catalog-site/course-tone";
 import { getInstrumentArt } from "@/components/catalog-site/instrument-art";
 import { LessonQuestion, LessonWords } from "@/components/catalog-site/lesson-opening";
 import { LessonRail } from "@/components/catalog-site/lesson-rail";
-import { placeLessons, readShownLessons } from "@/components/catalog-site/library-lessons";
+import { LessonScene } from "@/components/catalog-site/lesson-scene";
+import { placeOtherLessons, readShownLessons } from "@/components/catalog-site/library-lessons";
 import { CourseProgressScope } from "@/components/catalog/course-progress";
-import { Cast } from "@/components/marketing/poster-art";
 import { NoSessionNote } from "@/components/public/no-account-note";
 import { PublicPage } from "@/components/public/public-page";
 import { PublicViewTracker } from "@/components/public/public-view-tracker";
@@ -22,12 +21,10 @@ import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { getCourseHref } from "@zoonk/learner-web/data/courses/course-href";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { getLessonPlayerPath } from "@zoonk/learner-web/lib/lessons/lesson-origin";
-import { Scene } from "@zoonk/ui/components/poster";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
-/* oxlint-disable no-magic-numbers -- Where a poster's pieces lie, in the design's pixels. */
 import { LessonJsonLd } from "./lesson-json-ld";
 import "@/components/public/public-site.css";
 import "@/components/public/public-catalog.css";
@@ -60,24 +57,17 @@ async function LessonIdeas({ ideas }: { ideas: string[] }) {
   );
 }
 
-/** The chapter's other lessons: the ones after this, or at its end the ones before. */
 async function ChapterRail({ params, route }: { params: Params; route: LibraryLessonRoute }) {
   const [t, tMarketing] = await Promise.all([getExtracted(), getExtracted("marketing")]);
-  const placed = placeLessons(route.chapter);
-  const at = placed.findIndex(({ lesson }) => lesson.id === route.lesson.id);
-  const after = placed.slice(at + 1);
-
-  const lessons = await readShownLessons({
-    params,
-    placements: after.length > 0 ? after : placed.slice(0, at),
-  });
+  const { isAfter, placements } = placeOtherLessons(route);
+  const lessons = await readShownLessons({ params, placements });
 
   return (
     <LessonRail
       label={t("Lessons in {chapter}", { chapter: route.chapter.title })}
       lessons={lessons}
       title={
-        after.length > 0
+        isAfter
           ? tMarketing.rich({
               description:
                 "On a lesson's page, over the chapter's next lessons. <em> marks the part on its own line.",
@@ -121,13 +111,7 @@ export async function LibraryLessonPage({
   const [t, levelLabels, urls, duration] = await Promise.all([
     getExtracted(),
     getLevelLabels({ audience: course.audience }),
-    getLessonUrls({
-      ...params,
-      chapterSlug: chapter.slug,
-      language: course.language,
-      lessonId: lesson.id,
-      lessonSlug: lesson.slug,
-    }),
+    getLessonUrls({ params, route }),
     getTotalDurationLabel(route.lesson.estimatedMinutes),
   ]);
 
@@ -163,20 +147,11 @@ export async function LibraryLessonPage({
       <PublicViewTracker contentId={lesson.id} page="lesson" />
 
       <LessonJsonLd
-        breadcrumbs={[
-          { name: course.title, url: urls.course },
-          { name: chapter.title, url: urls.chapter },
-          { name: lesson.title, url: urls.current },
-        ]}
-        lesson={{
-          course: { name: course.title, url: urls.course },
-          description: lesson.description,
-          language: course.language,
-          level: levelLabels[chapter.level],
-          name: lesson.title,
-          teaches: ideas,
-          url: urls.canonical,
-        }}
+        ideas={ideas}
+        lesson={lesson}
+        levelLabels={levelLabels}
+        route={route}
+        urls={urls}
       />
 
       <CatalogHero
@@ -204,15 +179,7 @@ export async function LibraryLessonPage({
               </CourseProgressScope>
             </div>
           ) : (
-            <Scene height={780} phone={400}>
-              <CourseArtPiece
-                at={[90, 60, 500, 6]}
-                course={course}
-                phone={[90, 0, 280, 6]}
-                subject={subject}
-              />
-              <Cast at={[-10, 470, 250, -6]} layer={3} name="zu-wow" phone={[10, 210, 145, -6]} />
-            </Scene>
+            <LessonScene course={course} subject={subject} />
           )
         }
         tone="sky"

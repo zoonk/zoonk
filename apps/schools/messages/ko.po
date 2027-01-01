@@ -2930,6 +2930,7 @@ msgstr "{name} 학생은 어디에 있나요?"
 #: src/components/work/check-work.tsx
 #: src/components/work/own-work-fields.tsx
 #: src/components/writing/stage-check.tsx
+#: src/components/writing/text-kind-field.tsx
 #: src/components/year/next-year-students.tsx
 msgctxt "JXdbo8"
 msgid "Done"
@@ -17354,18 +17355,6 @@ msgctxt "Rcc6cz"
 msgid "Remove point {number, number}"
 msgstr "항목 {number, number} 삭제"
 
-#. [button] A teacher's own points to read a text for.
-#: src/components/writing/rubric-fields.tsx
-msgctxt "5mZR7R"
-msgid "My own"
-msgstr "직접 정하기"
-
-#. [button] Reads a text with no list of points.
-#: src/components/writing/rubric-fields.tsx
-msgctxt "fU9GES"
-msgid "Nothing set"
-msgstr "항목 없음"
-
 #. What a teacher looks at in a text.
 #: src/components/writing/rubric-fields.tsx
 msgctxt "KLe5Vt"
@@ -17438,6 +17427,12 @@ msgctxt "SN1NMD"
 msgid "Read first"
 msgstr "먼저 읽기"
 
+#. Over the kinds of text a class could write, such as a letter or a story.
+#: src/components/writing/text-kind-field.tsx
+msgctxt "htX9SK"
+msgid "Kind of text"
+msgstr "글의 종류"
+
 #. [reading-passage] The words of a text a class reads before writing.
 #: src/components/writing/texts-first-fields.tsx
 msgctxt "aA8bDw"
@@ -17485,6 +17480,18 @@ msgstr "설명하는 글"
 msgctxt "Bfq-7w"
 msgid "Story"
 msgstr "이야기"
+
+#. [text] A text a class writes that may be of any kind, a letter or a story.
+#: src/components/writing/use-kind-names.ts
+msgctxt "Fh2PUK"
+msgid "Any kind"
+msgstr "종류 자유"
+
+#. [button] A teacher's own points to read a text for.
+#: src/components/writing/use-kind-names.ts
+msgctxt "eEl9m5"
+msgid "My own points"
+msgstr "직접 정한 항목"
 
 #. A photo of what one child wrote didn't get through.
 #: src/components/writing/use-stage-check.ts

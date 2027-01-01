@@ -232,7 +232,7 @@ const { mockQuestions: _retiredMockQuestions, ...USAGE_KINDS } = StoredUsageKind
 export { USAGE_KINDS };
 export type UsageKind = (typeof USAGE_KINDS)[keyof typeof USAGE_KINDS];
 
-export { closeDatabase, db } from "./database";
+export { closeDatabase, db, keepDatabaseWarm } from "./database";
 export type { Database as TransactionClient } from "./transaction";
 export * as tables from "./tables";
 export { type Filter, matching } from "./matching";
