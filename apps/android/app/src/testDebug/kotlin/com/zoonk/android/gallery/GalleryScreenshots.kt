@@ -1,7 +1,5 @@
 package com.zoonk.android.gallery
 
-import android.graphics.Bitmap
-import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -13,45 +11,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.zoonk.android.ui.testing.ReviewScreenshots
 import com.zoonk.android.ui.testing.captureRender
-import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
-import org.junit.Assume.assumeTrue
-import org.junit.Before
-import org.junit.Rule
 import org.junit.Test
-import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
-import java.io.File
 import java.util.Locale
 
-/**
- * Review screenshots of the gallery, written only on demand:
- * `./gradlew :app:testDebugUnitTest --tests '*GalleryScreenshots*' --rerun -Pzoonk.shots=<folder>`.
- * No goldens: people and agents look at them.
- */
-@RunWith(AndroidJUnit4::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class GalleryScreenshots {
-    @get:Rule
-    val compose = createAndroidComposeRule<ComponentActivity>()
-
-    private val folder = System.getProperty("zoonk.shots").orEmpty()
-
-    @Before
-    fun onlyOnDemand() = assumeTrue("Pass -Pzoonk.shots=<folder> to write them", folder.isNotEmpty())
-
+/** The gallery, in `:app`. */
+class GalleryScreenshots : ReviewScreenshots() {
     @Test
     @Config(qualifiers = "w1560dp-h4400dp-xhdpi")
     fun everySectionInEveryScheme() = captureSections("scheme", SCHEMES)
@@ -90,7 +65,7 @@ class GalleryScreenshots {
     ) {
         compose.setContent { ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) { ComponentGallery() } }
         compose.waitForIdle()
-        write(name, compose.onRoot().captureRender().asAndroidBitmap())
+        write(name, compose.onRoot().captureRender())
     }
 
     private fun captureSections(
@@ -114,7 +89,7 @@ class GalleryScreenshots {
             val slug = gallerySections[section].title.lowercase().replace(' ', '-')
             write(
                 "$prefix-${"%02d".format(Locale.ROOT, section + 1)}-$slug",
-                compose.onNodeWithTag(SHOT).captureRender(showsFailure = gallerySections[section].title == "Load failed").asAndroidBitmap(),
+                compose.onNodeWithTag(SHOT).captureRender(showsFailure = gallerySections[section].title == "Load failed"),
             )
         }
     }
@@ -129,15 +104,6 @@ class GalleryScreenshots {
                 Box(Modifier.padding(16.dp)) { content() }
             }
         }
-    }
-
-    private fun write(
-        name: String,
-        bitmap: Bitmap,
-    ) {
-        val file = File(folder, "$name.png").apply { parentFile?.mkdirs() }
-        writeRender(file, bitmap)
-        println("Screenshot ${file.path}")
     }
 
     private class Scheme(

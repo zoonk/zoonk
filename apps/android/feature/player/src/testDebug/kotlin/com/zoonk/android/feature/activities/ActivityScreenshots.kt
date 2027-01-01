@@ -1,22 +1,17 @@
 package com.zoonk.android.feature.activities
 
-import android.graphics.Bitmap
-import androidx.activity.ComponentActivity
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onRoot
 import androidx.lifecycle.SavedStateHandle
-import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
 import com.zoonk.android.app.LocalSnackbarHostState
 import com.zoonk.android.data.ANA
@@ -56,9 +51,9 @@ import com.zoonk.android.feature.player.playable
 import com.zoonk.android.feature.player.steps.activityRenderers
 import com.zoonk.android.feature.player.testTutor
 import com.zoonk.android.navigation.rememberAppNavigator
+import com.zoonk.android.ui.testing.ReviewScreenshots
 import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.tapForRender
-import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
 import kotlinx.coroutines.CoroutineScope
@@ -66,16 +61,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonPrimitive
-import org.junit.Assume.assumeTrue
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
-import java.io.File
 import kotlin.time.Instant
 
 /** A checked screen shows [answer] graded [isCorrect] against the fixture's expected end state, with core's right answer and reason when [graded]. */
@@ -126,23 +116,10 @@ private val shots =
                     )?.let { Shot(name, it, false, "$name-missed", entered = true, graded = ActivityFixtures.missedCheck(name)) }
             }
 
-/**
- * Review screenshots of each activity template, answering, checked and explored, written only on demand:
- * `./gradlew :feature:player:testDebugUnitTest --tests '*ActivityScreenshots*' --rerun -Pzoonk.shots=<folder>`.
- */
-@RunWith(AndroidJUnit4::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class ActivityScreenshots {
-    @get:Rule
-    val compose = createAndroidComposeRule<ComponentActivity>()
-
+/** Each activity template, answering, checked and explored, in `:feature:player`. */
+class ActivityScreenshots : ReviewScreenshots() {
     @get:Rule
     val temporary = TemporaryFolder()
-
-    private val folder = System.getProperty("zoonk.shots").orEmpty()
-
-    @Before
-    fun onlyOnDemand() = assumeTrue("Pass -Pzoonk.shots=<folder> to write them", folder.isNotEmpty())
 
     @Test
     @Config(qualifiers = "w411dp-h1400dp-xxhdpi")
@@ -297,7 +274,7 @@ class ActivityScreenshots {
             index = screen
             compose.waitForIdle()
             val scenario = screens[screen].first
-            write("$scenario-$name", compose.onRoot().captureRender(scenario = scenario).asAndroidBitmap())
+            write("$scenario-$name", compose.onRoot().captureRender(scenario = scenario))
             // A miss's Explain holds the words its board no longer adds under itself.
             val explain = compose.onAllNodesWithText(compose.activity.getString(R.string.verdict_explain))
             if (scenario.endsWith("-missed-checked") && explain.fetchSemanticsNodes().isNotEmpty()) {
@@ -305,17 +282,8 @@ class ActivityScreenshots {
                 compose.waitForIdle()
                 // The sheet opens in a window of its own, over the board.
                 val sheet = compose.onAllNodes(isRoot()).onLast()
-                write("$scenario-explain-$name", sheet.captureRender(scenario = "$scenario-explain").asAndroidBitmap())
+                write("$scenario-explain-$name", sheet.captureRender(scenario = "$scenario-explain"))
             }
         }
-    }
-
-    private fun write(
-        name: String,
-        bitmap: Bitmap,
-    ) {
-        val file = File(folder, "$name.png").apply { parentFile?.mkdirs() }
-        writeRender(file, bitmap)
-        println("Screenshot ${file.path}")
     }
 }
