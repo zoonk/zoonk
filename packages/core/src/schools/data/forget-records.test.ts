@@ -126,7 +126,6 @@ async function writeLife(
           given: { text: word },
           picked: word,
           score: null,
-          teaches: true,
           usedHelp: true,
         },
         answeredAt: DAY,

@@ -17,14 +17,7 @@ const answered = ({
 }) => ({
   answers: [
     {
-      answer: {
-        durationMs: null,
-        given: null,
-        picked,
-        score: null,
-        teaches: true,
-        usedHelp: false,
-      },
+      answer: { durationMs: null, given: null, picked, score: null, usedHelp: false },
       questionKey,
       verdict: "wrong" as const,
     },

@@ -15,10 +15,8 @@ import {
   type LessonAnswerVerdict,
   gradeLessonAnswer,
 } from "../../lesson-player/_utils/grade-lesson-answer";
-import { getAnsweredKind } from "../../lesson-player/_utils/lesson-mistake-snapshot";
 import { findGivenStepRow, getAnswerSkillId } from "../../lesson-player/_utils/lesson-rows";
 import { needsPrivateCheck } from "../../lesson-player/_utils/private-check";
-import { EXPECTED_ANSWER_MS } from "../../lesson-player/_utils/record-lesson-check";
 import { toStoredAnswer } from "../../lesson-player/_utils/stored-answer";
 import {
   type LessonStepAnswer,
@@ -208,11 +206,9 @@ function keep(
   const kept = {
     answer: {
       durationMs: input.durationMs,
-      expectedDurationMs: EXPECTED_ANSWER_MS[getAnsweredKind({ answer, kind: row.kind })],
       given,
       picked: words ? null : verdict.answerText,
       score: verdict.score,
-      teaches: true,
       usedHelp: input.usedHelp ?? false,
     },
     answeredAt: receivedAt,
