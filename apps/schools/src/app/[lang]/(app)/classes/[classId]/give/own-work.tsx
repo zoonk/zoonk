@@ -61,6 +61,7 @@ export async function OwnWork({
       key={`${make}:${taskId}`}
       make={make}
       rubrics={rubrics && readyOrMissing(rubrics)}
+      taskId={taskId}
       task={task?.content ?? null}
     />
   );

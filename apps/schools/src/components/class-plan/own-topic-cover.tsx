@@ -2,7 +2,6 @@
 
 import { planOwnTopicAction } from "@/lib/plan-actions";
 import { getPlanPath } from "@/lib/school-paths";
-import { useChange } from "@/lib/use-change";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
@@ -13,7 +12,7 @@ import { useMakeFromWords } from "../library/library-search";
 import { getKindPicture } from "../look/kind-stickers";
 import { ON_COVER_CLASS, SchoolCover } from "../look/school-cover";
 import { useTimeName } from "../plan/pick-time";
-import { usePlanReasons } from "../plan/use-plan-reasons";
+import { usePlanChange } from "../plan/use-plan-reasons";
 
 /** What they typed, on the class's calendar as it is, or as a lesson made for them. */
 export function OwnTopicCover({
@@ -36,7 +35,7 @@ export function OwnTopicCover({
   const router = useRouter();
   const make = useMakeFromWords();
   const nameTime = useTimeName(today);
-  const { change, pending } = useChange(usePlanReasons());
+  const { change, pending } = usePlanChange();
   const { day, slot } = time;
 
   return (

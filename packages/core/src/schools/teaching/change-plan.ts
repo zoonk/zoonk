@@ -38,13 +38,22 @@ export const saidSchema = z.string().trim().min(1).max(MOST_SAID);
 /** Saves the school's own copy. The shared plan stays as it is for everyone else. */
 export const changeClassPlan = defineSchoolChange({
   area: "teaching",
-  input: onPlan.extend({ ...seen, content: ownClassSchema, said: saidSchema.nullable() }),
+  input: onPlan.extend({
+    ...seen,
+    content: ownClassSchema,
+    itemId: uuidSchema().optional(),
+    said: saidSchema.nullable(),
+  }),
   name: "changeClassPlan",
   needsLessons: true,
   output: z.object({ revision: z.int() }),
-  run: async ({ actor, db }, { content, revision, said, sessionId }) => {
+  run: async ({ actor, db }, { content, itemId, revision, said, sessionId }) => {
     const session = await lockPlan(db, sessionId);
     const own = checkSeen({ ownPlan: session.ownPlan, revision });
+    if (itemId && !session.itemIds.includes(itemId)) {
+      return refuse("changedElsewhere");
+    }
+
     const planId = await findPinnedPlan({ db, session });
     const next = stepOwnPlan({ byId: actor.personId, content, own, planId, said });
 

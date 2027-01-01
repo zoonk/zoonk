@@ -1,6 +1,6 @@
 import { LessonNotFound, LessonSignIn } from "@/components/lesson/lesson-stops";
 import { LazyShowLesson } from "@/components/room/lazy-room";
-import { readId } from "@/lib/read-query";
+import { readGiveTo, readId } from "@/lib/read-query";
 import {
   getAskPath,
   getClassPlanPath,
@@ -27,7 +27,7 @@ function getExit({
   classId,
   givenId,
   isAsking,
-  isGiving,
+  to,
   itemId,
   lessonId,
   subjectId,
@@ -35,7 +35,7 @@ function getExit({
   classId: string;
   givenId: ReturnType<typeof readId>;
   isAsking: boolean;
-  isGiving: boolean;
+  to: ReturnType<typeof readGiveTo> | null;
   itemId: ReturnType<typeof readId>;
   lessonId: string;
   subjectId: string;
@@ -44,8 +44,8 @@ function getExit({
     return getGivenPath(givenId);
   }
 
-  if (isGiving) {
-    return getGivePath({ classId, lessonId, subjectId });
+  if (to) {
+    return getGivePath({ ...to, classId, lessonId, subjectId });
   }
 
   if (itemId) {
@@ -56,10 +56,10 @@ function getExit({
 }
 
 async function Lesson({ params, searchParams }: Props) {
-  const [{ classId, lessonId }, { asking, given, giving, item, subject }] = await Promise.all([
-    params,
-    searchParams,
-  ]);
+  const [{ classId, lessonId }, query] = await Promise.all([params, searchParams]);
+
+  const { asking, given, giving, item, subject } = query;
+  const to = giving ? readGiveTo(query) : null;
 
   if (typeof subject !== "string" || !isUuid(subject) || !isUuid(lessonId)) {
     return <LessonNotFound />;
@@ -68,14 +68,24 @@ async function Lesson({ params, searchParams }: Props) {
   const answer = await getBoardLesson({ classSubjectId: subject, lessonId });
 
   if (answer.status === "signedOut") {
-    return <LessonSignIn next={getShowLessonPath({ classId, lessonId, subjectId: subject })} />;
+    return (
+      <LessonSignIn
+        next={getShowLessonPath({
+          classId,
+          lessonId,
+          subjectId: subject,
+          from: giving ? "giving" : undefined,
+          to: to ?? undefined,
+        })}
+      />
+    );
   }
 
   const exit = getExit({
     classId,
     givenId: readId(given),
     isAsking: Boolean(asking),
-    isGiving: Boolean(giving),
+    to,
     itemId: readId(item),
     lessonId,
     subjectId: subject,

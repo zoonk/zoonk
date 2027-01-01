@@ -32,7 +32,7 @@ export async function planItemAction(sent: Unchecked<z.input<typeof itemToPlanSc
 /** Theirs from another class. What's in it is read again on the server, never sent from here. */
 export async function planOwnVersionAction(
   sent: Unchecked<z.input<typeof plannedVersionSchema>>,
-): Promise<ChangeAnswer<z.output<typeof savePlans.output>>> {
+): Promise<ChangeAnswer<{ revision: number }>> {
   const parsed = plannedVersionSchema.safeParse(sent);
 
   return parsed.success
