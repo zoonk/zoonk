@@ -2,7 +2,7 @@ import { SchoolOnly } from "@/components/app/school-only";
 import { HelperSettings } from "@/components/settings/helper-settings";
 import { SettingsPage } from "@/components/settings/settings-page";
 import { ListSkeleton } from "@/components/student-app/list-skeleton";
-import { canChangeRules } from "@/lib/can-open";
+import { canChangeRules, canSetStudentLogins } from "@/lib/can-open";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getHelperSettings } from "@zoonk/core/schools/schools/get-safety-settings";
 import { type Metadata } from "next";
@@ -28,7 +28,10 @@ export default async function HelperSettingsPage() {
       title={t("Who students can ask for")}
     >
       <Suspense fallback={<ListSkeleton />}>
-        <SchoolOnly can={canChangeRules} next="/settings/talk">
+        <SchoolOnly
+          can={(areas) => canChangeRules(areas) && canSetStudentLogins(areas)}
+          next="/settings/talk"
+        >
           {({ school }) => <Helpers schoolId={school.id} />}
         </SchoolOnly>
       </Suspense>

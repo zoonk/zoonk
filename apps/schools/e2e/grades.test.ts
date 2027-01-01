@@ -229,20 +229,27 @@ test("closing grades and looking at the sharing time both keep results private",
   await addColumn(page, "Quiz");
   await page.getByRole("textbox", { name: "Student 1, Quiz" }).fill("83");
   await page.keyboard.press("Enter");
+
   await expect.poll(() => countMarks(schoolId)).toBe(1);
+
   await page.getByRole("link", { name: "Report cards" }).click();
 
   const close = /^Close the (?:semester|term)$/u;
   const dialog = page.getByRole("dialog");
   await page.getByRole("button", { name: close }).click();
+
   await expect(dialog.getByText(/Nothing is shared yet/u)).toBeVisible();
+
   await dialog.getByRole("button", { name: close }).click();
 
   const review = page.getByRole("button", { name: "Review sharing" });
   await review.click();
+
   await expect(dialog.getByText(/Students see it .+, families /u)).toBeVisible();
+
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await page.reload();
+
   await expect(review).toBeVisible();
 
   const result = await asSchool(schoolId, (client) =>

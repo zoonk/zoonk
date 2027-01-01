@@ -260,14 +260,8 @@ export function getWeekPath(day?: string) {
 
 type TermOfSubject = { classId: string; subjectId?: string; termKey?: string };
 
-function toTermQuery({ subjectId, termKey }: Omit<TermOfSubject, "classId">): string {
-  const query = new URLSearchParams(
-    Object.entries({ subject: subjectId, term: termKey }).filter(
-      (entry): entry is [string, string] => entry[1] !== undefined,
-    ),
-  );
-
-  return query.size > 0 ? `?${query.toString()}` : "";
+function toTermQuery({ subjectId, termKey }: Omit<TermOfSubject, "classId">) {
+  return toQuery({ subject: subjectId, term: termKey });
 }
 
 /** A class's marks in one of its subjects. */
