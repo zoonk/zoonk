@@ -1,5 +1,5 @@
 import { type LibraryChapterRoute } from "@/data/catalog/resolve-catalog-route";
-import { getChapterHref, getOpenHref } from "@/lib/public/public-hrefs";
+import { getChapterHref } from "@/lib/public/public-hrefs";
 import { getLevelLabels } from "@/lib/public/public-labels";
 import { getCourseHref } from "@zoonk/learner-web/data/courses/course-href";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
@@ -82,10 +82,7 @@ export async function CoursePlace({
                   ) : (
                     <Link
                       className="st-chapter-name"
-                      href={getOpenHref({
-                        href: getChapterHref({ ...params, chapterSlug: item.slug }),
-                        isWritten: item.isWritten,
-                      })}
+                      href={getChapterHref({ ...params, chapterSlug: item.slug })}
                     >
                       {item.title}
                     </Link>

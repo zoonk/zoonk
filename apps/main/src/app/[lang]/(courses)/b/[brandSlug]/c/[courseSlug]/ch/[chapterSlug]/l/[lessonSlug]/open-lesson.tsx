@@ -23,7 +23,11 @@ function LessonNotFound() {
   );
 }
 
-/** A lesson at one of its two addresses, as `OpenChapter` does for a chapter. */
+/**
+ * A lesson at one of its two addresses. The public one is stored, so until the lesson is written it
+ * sends to the start one: for now, never for good. The start one draws the page either way and never
+ * sends back, since a stored public page can be older and the two would send a reader in circles.
+ */
 export async function OpenLesson({
   at,
   params: { lang, ...params },
@@ -50,6 +54,8 @@ export async function OpenLesson({
 
   const { isWritten } = lesson;
 
+  // One redirect is stored for `/en/…` and for the address without a language, which would send a
+  // reader who asked for English to their saved language.
   if (at === "public" && !isWritten) {
     return redirect({
       forcePrefix: true,

@@ -182,13 +182,7 @@ export async function LibraryLessonPage({
       <CatalogHero
         crumbs={[
           { href: getCourseHref(params), label: course.title },
-          {
-            href: getOpenHref({
-              href: getChapterHref({ ...params, chapterSlug: chapter.slug }),
-              isWritten: chapter.isWritten,
-            }),
-            label: chapter.title,
-          },
+          { href: getChapterHref({ ...params, chapterSlug: chapter.slug }), label: chapter.title },
         ]}
         // A question's own card says the rest, so its page only adds how long the lesson is.
         detail={screen?.kind === "choice" && duration}

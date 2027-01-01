@@ -51,12 +51,7 @@ async function ChapterRow({
         tone={tone}
       />
       <h3 className="st-chapter-name">
-        <Link
-          href={getOpenHref({
-            href: getChapterHref({ ...params, chapterSlug: chapter.slug }),
-            isWritten: chapter.isWritten,
-          })}
-        >
+        <Link href={getChapterHref({ ...params, chapterSlug: chapter.slug })}>
           {chapter.title}
           <OutlineChapterHere chapterId={chapter.id} courseId={courseId} />
         </Link>

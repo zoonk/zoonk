@@ -32,16 +32,6 @@ function countPublicLessons({ id }: Pick<typeof tables.chapters, "id">) {
   );
 }
 
-function countWrittenLessons({ id }: Pick<typeof tables.chapters, "id">) {
-  return db.$count(
-    tables.chapterLessons,
-    and(
-      eq(tables.chapterLessons.chapterId, id),
-      matching.chapterLessons({ lesson: { ...PUBLIC, contentStatus: "completed" } }),
-    ),
-  );
-}
-
 async function getCachedCourse(courseId: string) {
   "use cache";
   cacheLife("catalog");
@@ -141,7 +131,6 @@ async function getCachedPublicChapters({
                 details: (row) =>
                   sql<ChapterDetails | null>`case when ${row.slug} = ${chapterSlug} then json_build_object('description', ${row.description}, 'homeCourseId', ${row.homeCourseId}, 'level', ${row.level}, 'objectives', ${row.objectives}) end`,
                 lessonCount: countPublicLessons,
-                writtenCount: countWrittenLessons,
               },
               with: {
                 lessons: {
@@ -192,12 +181,11 @@ export async function getPublicCourseChapter({
     return { chapter };
   }
 
-  const { lessonCount: _, lessons, number, writtenCount, ...details } = chapter;
+  const { lessonCount: _, lessons, number, ...details } = chapter;
 
   return {
     chapter: {
       ...details,
-      isWritten: writtenCount > 0,
       lessons: lessons.map(
         ({ lesson: { contentStatus, identityKey, targetLanguage, ...lesson } }) => ({
           ...lesson,
@@ -210,13 +198,12 @@ export async function getPublicCourseChapter({
         }),
       ),
     },
-    chapters: course.courseChapters.map(({ chapter: item, level }) => ({
+    chapters: course.courseChapters.map(({ chapter: { id, lessonCount, slug, title }, level }) => ({
       band: level,
-      id: item.id,
-      isWritten: item.writtenCount > 0,
-      lessonCount: item.lessonCount,
-      slug: item.slug,
-      title: item.title,
+      id,
+      lessonCount,
+      slug,
+      title,
     })),
     number,
     total: course.courseChapters.length,

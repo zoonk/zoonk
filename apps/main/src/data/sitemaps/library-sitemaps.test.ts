@@ -40,14 +40,12 @@ async function homeChapter() {
 async function placedLesson({
   chapterId,
   contentStatus,
-  position = 0,
 }: {
   chapterId: string;
   contentStatus: "completed" | "pending";
-  position?: number;
 }) {
   const lesson = await libraryLessonFixture({ contentStatus, homeChapterId: chapterId });
-  await chapterLessonFixture({ chapterId, lessonId: lesson.id, position });
+  await chapterLessonFixture({ chapterId, lessonId: lesson.id, position: 0 });
   return lesson;
 }
 
@@ -137,27 +135,23 @@ describe(sitemap, () => {
 });
 
 describe("lessons nobody has asked for yet", () => {
-  it("stay out of the sitemaps, and so does a chapter with only those", async () => {
+  it("stay out of the sitemaps, and a chapter with only those is listed", async () => {
     const [{ chapter: names }, { chapter: mixed }] = await Promise.all([
       homeChapter(),
       homeChapter(),
     ]);
 
-    const [name, written, next] = await Promise.all([
+    const [name, written] = await Promise.all([
       placedLesson({ chapterId: names.id, contentStatus: "pending" }),
       placedLesson({ chapterId: mixed.id, contentStatus: "completed" }),
-      placedLesson({ chapterId: mixed.id, contentStatus: "pending", position: 1 }),
     ]);
 
     const [chapters, lessons] = await Promise.all([listedChapters(), listedLessons()]);
-    const chapterSlugs = chapters.map(({ chapterSlug }) => chapterSlug);
     const lessonSlugs = lessons.map(({ lessonSlug }) => lessonSlug);
 
-    expect(chapterSlugs).toContain(mixed.slug);
-    expect(chapterSlugs).not.toContain(names.slug);
+    expect(chapters.map(({ chapterSlug }) => chapterSlug)).toContain(names.slug);
     expect(lessonSlugs).toContain(written.slug);
     expect(lessonSlugs).not.toContain(name.slug);
-    expect(lessonSlugs).not.toContain(next.slug);
   });
 });
 

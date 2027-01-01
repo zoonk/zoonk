@@ -114,7 +114,6 @@ async function createLibraryCourse() {
     course,
     coursePath,
     firstChapter,
-    firstChapterPath: `${coursePath}/ch/${firstChapter.slug}`,
     id,
     lessonPath: `${chapterPath}/l/${written.slug}`,
     unwritten,
@@ -346,38 +345,25 @@ test.describe("public Library lesson page", () => {
   });
 });
 
-test.describe("a Library page's two addresses", () => {
+test.describe("a Library lesson's two addresses", () => {
   test("send only from the public one to the start one, for now and never for good", async ({
     page,
     request,
   }) => {
-    const { chapter, chapterPath, firstChapterPath, lessonPath, unwrittenPath, written } =
-      await createLibraryCourse();
+    const { lessonPath, unwrittenPath, written } = await createLibraryCourse();
+    const response = await request.get(unwrittenPath, { maxRedirects: 0 });
 
-    for (const path of [unwrittenPath, firstChapterPath]) {
-      // oxlint-disable-next-line no-await-in-loop -- One request at a time keeps a failure's path clear.
-      const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status()).toBe(307);
 
-      expect(response.status()).toBe(307);
-
-      expect(new URL(response.headers().location ?? "", "http://x").pathname).toBe(
-        `/en/start${path}`,
-      );
-    }
+    expect(new URL(response.headers().location ?? "", "http://x").pathname).toBe(
+      `/en/start${unwrittenPath}`,
+    );
 
     // The stored public page can be older than the start one, so sending back could go on forever.
-    for (const { name, path } of [
-      { name: written.title, path: lessonPath },
-      { name: chapter.title, path: chapterPath },
-    ]) {
-      // oxlint-disable-next-line no-await-in-loop -- As above.
-      await page.goto(`/start${path}`);
+    await page.goto(`/start${lessonPath}`);
 
-      // oxlint-disable-next-line no-await-in-loop -- As above.
-      await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
-      // oxlint-disable-next-line no-await-in-loop -- As above.
-      await expect(page).toHaveURL(`/start${path}`);
-    }
+    await expect(page.getByRole("heading", { level: 1, name: written.title })).toBeVisible();
+    await expect(page).toHaveURL(`/start${lessonPath}`);
   });
 
   test("keep crawlers out of a lesson nobody has asked for yet", async ({ request }) => {
@@ -397,6 +383,25 @@ test.describe("a Library page's two addresses", () => {
 });
 
 test.describe("public Library chapter and course pages", () => {
+  test("lets search engines list a chapter whose lessons nobody has asked for yet", async ({
+    request,
+  }) => {
+    const { chapter, chapterPath, unwritten, written } = await createLibraryCourse();
+
+    await db
+      .update(tables.lessons)
+      .set({ contentStatus: "pending" })
+      .where(eq(tables.lessons.id, written.id));
+
+    const response = await request.get(chapterPath, { maxRedirects: 0 });
+    const html = await response.text();
+
+    expect(response.status()).toBe(200);
+    expect(html).toContain(chapter.title);
+    expect(html).toContain(unwritten.title);
+    expect(html).toMatch(/<meta name="robots" content="index, follow"/u);
+  });
+
   test("keeps a course's description inside its structured data, where it can't add markup", async ({
     request,
   }) => {

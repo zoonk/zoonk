@@ -93,7 +93,12 @@ export function courseJsonLd({
   };
 }
 
-export function itemListJsonLd({ items, name, url }: Named & { items: Named[] }): JsonLdObject {
+/** An item with no page of its own yet is listed by its name alone. */
+export function itemListJsonLd({
+  items,
+  name,
+  url,
+}: Named & { items: (Pick<Named, "name"> & Partial<Named>)[] }): JsonLdObject {
   return {
     "@context": SCHEMA_CONTEXT,
     "@type": "ItemList",

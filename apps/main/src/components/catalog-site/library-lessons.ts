@@ -22,7 +22,7 @@ export type LessonPicture = {
 };
 
 export type ShownLesson = {
-  href: ReturnType<typeof getOpenHref<ReturnType<typeof getLessonHref>>>;
+  href: ReturnType<typeof getOpenHref>;
   id: string;
   minutes: number;
   number: number;

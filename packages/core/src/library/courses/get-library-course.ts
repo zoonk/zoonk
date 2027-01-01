@@ -83,12 +83,7 @@ async function toOutlineChapter(placement: CachedPlacement, visibleRows: Visible
     "lesson",
   );
 
-  return {
-    ...chapter,
-    isWritten: visibleLessons.some((lesson) => lesson.isWritten),
-    lessons: visibleLessons,
-    position: placement.position,
-  };
+  return { ...chapter, lessons: visibleLessons, position: placement.position };
 }
 
 async function toLevelBands(placements: CachedPlacement[], visibleRows: VisibleRows) {

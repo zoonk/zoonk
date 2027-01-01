@@ -9,15 +9,15 @@ export function getLessonHref(params: ChapterHrefParams & { lessonSlug: string }
 }
 
 /**
- * Most of the Library is lessons nobody has asked for yet: a name and a line. Such a lesson, and a
- * chapter with only those, opens under `/start`, which robots.txt keeps crawlers out of and Next
- * never stores. Its public address sends there until it's written.
+ * Most of the Library is lessons nobody has asked for yet: a name and a line. Such a lesson opens
+ * under `/start`, which robots.txt keeps crawlers out of and Next never stores, and its chapter is
+ * what people find in search. Its public address sends there until it's written.
  */
-export function getOpenHref<const Href extends `/b/${string}`>({
+export function getOpenHref({
   href,
   isWritten,
 }: {
-  href: Href;
+  href: ReturnType<typeof getLessonHref>;
   isWritten: boolean;
 }) {
   return isWritten ? href : (`/start${href}` as const);
