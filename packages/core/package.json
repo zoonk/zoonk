@@ -1382,6 +1382,7 @@
     "./teams/giving/stop-giving": "./src/teams/giving/stop-giving.ts",
     "./teams/jobs": "./src/teams/jobs.ts",
     "./teams/joining/answer-people": "./src/teams/joining/answer-people.ts",
+    "./teams/joining/apply-people-list": "./src/teams/joining/apply-people-list.ts",
     "./teams/joining/ask-to-join": "./src/teams/joining/ask-to-join.ts",
     "./teams/joining/enter-listed": "./src/teams/joining/enter-listed.ts",
     "./teams/joining/find-door": "./src/teams/joining/find-door.ts",

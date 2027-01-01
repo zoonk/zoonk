@@ -14,7 +14,7 @@ import { planList } from "./list/plan-list";
 export const applyPeopleList = defineTeamsChange({
   changesPeople: true,
   input: z.strictObject({
-    /** Whether two teams are one. One left out is two. */
+    /** Whether two teams are one, or two people. One left out is two. */
     answers: z.record(z.string(), z.boolean()).default({}),
     left: z.array(uuidSchema()).max(MAX_ROWS).default([]),
     listId: uuidSchema(),
@@ -40,6 +40,7 @@ export const applyPeopleList = defineTeamsChange({
       change: plan.changed,
       leads: plan.leads,
       leave: left.filter((id) => missing.has(id)),
+      there: plan.there.map(({ id }) => id),
     };
 
     await db

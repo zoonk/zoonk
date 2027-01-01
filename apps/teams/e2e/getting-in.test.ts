@@ -3,7 +3,8 @@ import { type Browser, type BrowserContext, type Locator, type Page } from "@pla
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { centerOf, expectHydrated } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
-import { db, eq, matching, tables } from "../../../packages/db/src/index";
+import { db, eq, foundRow, matching, tables } from "../../../packages/db/src/index";
+import { courseFixture } from "../../../packages/testing/src/fixtures/courses";
 import { signInNewPerson } from "./account";
 import { startPaying } from "./paying";
 
@@ -134,6 +135,62 @@ test("somebody types their people one by one, and they're in with nothing else t
 
   await expect(page.getByRole("link", { name: /Ivy Stone/u })).toBeVisible();
   await expect(page.getByRole("link", { name: /Dan Cho/u })).toBeVisible();
+});
+
+/** One of the company's own, with a lesson to take. */
+async function writeCourse(address: string): Promise<{ id: string; organizationId: string }> {
+  const { organizationId } = foundRow(
+    await db.query.teamsCompanies.findFirst({ where: { address } }),
+  );
+
+  const { id: courseId } = await courseFixture({ organizationId, visibility: "private" });
+
+  const { id } = foundRow(
+    await db
+      .insert(tables.teamsTrainings)
+      .values({ organizationId, state: "ready", title: "Safe lifting" })
+      .returning(),
+  );
+
+  await db
+    .insert(tables.teamsEditions)
+    .values({ courseId, language: "en", organizationId, readyAt: new Date(), trainingId: id });
+
+  return { id, organizationId };
+}
+
+test("a course typed to somebody who shares a name with whoever gives it goes to them alone", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const { address } = await openPayingCompany({ baseURL, context, page });
+  const { id: trainingId, organizationId } = await writeCourse(address);
+  const email = "maya.k.torres@finch.example";
+
+  await page.goto(`/c/${address}/courses/${trainingId}`);
+  await page.getByRole("button", { name: "Give it to…" }).click();
+
+  const sheet = page.getByRole("dialog", { name: "Safe lifting" });
+  await sheet.getByRole("textbox", { name: "Name" }).fill("Maya Torres");
+  await sheet.getByRole("textbox", { name: "Work email" }).fill(email);
+  await sheet.getByRole("button", { name: "Give to 1 person" }).click();
+
+  await expect(sheet.getByRole("heading", { name: "Is this the same Maya Torres?" })).toBeVisible();
+
+  const given = { where: { trainingId }, with: { person: { columns: { email: true } } } } as const;
+
+  // Nobody gets it, and nobody new is in, before that has an answer.
+  await expect(db.query.teamsWorks.findMany(given)).resolves.toStrictEqual([]);
+  await expect(db.query.teamsPeople.findMany({ where: { organizationId } })).resolves.toHaveLength(
+    1,
+  );
+
+  await sheet.getByRole("button", { name: "No" }).click();
+  await sheet.getByRole("button", { name: "Give to 1 person" }).click();
+
+  await expect(page.getByText("Given to 1 person")).toBeVisible();
+  await expect(db.query.teamsWorks.findMany(given)).resolves.toMatchObject([{ person: { email } }]);
 });
 
 test("somebody opens a company, and a colleague comes in by a link", async ({

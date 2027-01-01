@@ -17,6 +17,7 @@ export type PeopleList = Extract<
 >["data"];
 
 type Doubt = PeopleList["teamDoubts"][number];
+type Namesake = PeopleList["namesakes"][number];
 type NoEmail = PeopleList["needEmail"][number];
 type Gone = PeopleList["missing"][number];
 
@@ -52,6 +53,42 @@ export function SameTeamCard({
   );
 }
 
+/** Somebody typed by a name the company has already, beside another email. */
+export function SamePersonCard({
+  namesake: { email, person },
+  onAnswer,
+}: {
+  namesake: Namesake;
+  onAnswer: (isSame: boolean) => void;
+}) {
+  const t = useExtracted();
+
+  return (
+    <SettleCard
+      line={t({
+        description:
+          "Under a question on whether two people with the same name are one person. {email} is the email we have and {other} the one somebody just typed.",
+        message: "You have {email}, and typed {other}",
+        values: { email: person.email, other: email },
+      })}
+      picture={<PersonFace isNamed person={person} size={FACE_SIZE} />}
+      title={t({
+        description:
+          "A question with yes or no: somebody typed a person by the name of one who's at the company already, with another email.",
+        message: "Is this the same {name}?",
+        values: { name: person.name },
+      })}
+    >
+      <Button onClick={() => onAnswer(false)} size="lg" variant="outline">
+        {t({ description: "[pass-option] Answers a question with yes or no.", message: "No" })}
+      </Button>
+      <Button onClick={() => onAnswer(true)} size="lg">
+        {t({ description: "[pass-option] Answers a question with yes or no.", message: "Yes" })}
+      </Button>
+    </SettleCard>
+  );
+}
+
 /** Somebody a list leaves out until they have an email of their own. */
 export function EmailCard({
   company,
@@ -59,6 +96,7 @@ export function EmailCard({
   more,
   onLeaveAll,
   onLeaveOut,
+  onSaved,
   person,
 }: {
   company: string;
@@ -67,6 +105,7 @@ export function EmailCard({
   more: number;
   onLeaveAll: () => void;
   onLeaveOut: () => void;
+  onSaved?: () => void;
   person: NoEmail;
 }) {
   const t = useExtracted();
@@ -115,8 +154,9 @@ export function EmailCard({
           event.preventDefault();
 
           if (isFresh) {
-            change(() =>
-              writeListEmailsAction(company, { emails: { [String(row)]: email }, listId }),
+            change(
+              () => writeListEmailsAction(company, { emails: { [String(row)]: email }, listId }),
+              { onReady: onSaved },
             );
           }
         }}
