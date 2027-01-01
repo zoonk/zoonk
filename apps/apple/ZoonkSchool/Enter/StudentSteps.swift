@@ -239,6 +239,7 @@ struct DeviceStep: View {
           line: String(localized: "You’re logged out tonight", table: "Enter")
         ) { flow.say(isShared: true) }
       }
+      .centered()
       .disabled(flow.isBusy)
     }
   }
