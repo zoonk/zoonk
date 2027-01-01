@@ -6,7 +6,7 @@ import { firstQuestion } from "@/components/setup/people-found";
 import { RowDoubts } from "@/components/setup/row-doubts";
 import { SamePersonDoubts } from "@/components/setup/same-person-doubts";
 import { StepBack } from "@/components/setup/step-back";
-import { StepPage } from "@/components/setup/step-page";
+import { StepPage, type StepSchool } from "@/components/setup/step-page";
 import { useImportChange } from "@/components/setup/use-import-change";
 import { answerImportAction, saveImportAction } from "@/lib/setup-actions";
 import { type ListAnswers } from "@zoonk/core/schools/imports/list-contract";
@@ -36,16 +36,19 @@ function ReportPeriod({
   pending,
   onBack,
   save,
+  school,
 }: {
   pending: boolean;
   onBack: () => void;
   save: (period?: Period) => void;
+  school: StepSchool;
 }) {
   const t = useExtracted();
 
   return (
     <StepPage
       wide
+      school={school}
       start={<StepBack onBack={onBack} />}
       title={t("How much time do the reports cover?")}
       picture={null}
@@ -62,11 +65,11 @@ function ReportPeriod({
 
 export function CheckLanguages({
   languages,
-  schoolId,
+  school,
   importId,
   seen,
 }: {
-  schoolId: string;
+  school: StepSchool & { id: string };
   importId: string;
   seen: SeenImport;
   languages: LanguageOptions;
@@ -79,7 +82,7 @@ export function CheckLanguages({
   const [answering, begin] = useTransition();
   const [askPeriod, setAskPeriod] = useState(false);
   const { doubts, duolingo = [] } = seen;
-  const about = { importId, schoolId };
+  const about = { importId, schoolId: school.id };
   const back = { href: "/classes/duolingo", label: t("Choose the reports") };
 
   const [selected, setSelected] = useState(() =>
@@ -112,11 +115,18 @@ export function CheckLanguages({
   }
 
   if (seen.state === "saved") {
-    return <AddedLanguages seen={seen} about={about} />;
+    return <AddedLanguages seen={seen} about={about} school={school} />;
   }
 
   if (askPeriod) {
-    return <ReportPeriod pending={pending} onBack={() => setAskPeriod(false)} save={save} />;
+    return (
+      <ReportPeriod
+        pending={pending}
+        onBack={() => setAskPeriod(false)}
+        save={save}
+        school={school}
+      />
+    );
   }
 
   const shared = { grades: seen.grades, languages: [userLanguage], onAnswer: answer };
@@ -124,7 +134,7 @@ export function CheckLanguages({
 
   if (question) {
     return (
-      <StepPage back={back} picture="writing" title={t("Check your list")}>
+      <StepPage back={back} picture="writing" school={school} title={t("Check your list")}>
         <fieldset disabled={answering} aria-busy={answering} className="min-w-0">
           {question}
         </fieldset>
@@ -147,6 +157,7 @@ export function CheckLanguages({
       title={t("Does this look right?")}
       picture="wall"
       back={back}
+      school={school}
       bar={
         <BottomBar>
           <BottomBarActions>

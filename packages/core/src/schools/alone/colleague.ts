@@ -1,6 +1,7 @@
 import "server-only";
 import { eq, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { after } from "next/server";
 import { z } from "zod";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
@@ -16,6 +17,7 @@ import { findAccountId } from "../invitations/read-accounts-outside";
 import { isForGrownUps } from "../places/grown-ups";
 import { COLLEAGUE_ROLE, closeAdmission, holdSpace } from "./close-admission";
 import { type OwnAdmission, readAdmissionOf, readOpenAdmission } from "./open-admission";
+import { tellTeacher } from "./tell-teacher";
 import { tellTeam } from "./tell-team";
 
 type Named = { admission: OwnAdmission; colleagueId: string; mailbox: string; schoolId: string };
@@ -228,7 +230,9 @@ export async function sayNotMe(
   const { colleagueId, schoolId } = named;
 
   const closed = await answerHeld(named, async ({ admission, db }) => {
-    const by = admission.colleagueSaidYesAt ? "colleagueLeft" : "colleagueSaidNo";
+    const by = admission.colleagueSaidYesAt
+      ? ("colleagueLeft" as const)
+      : ("colleagueSaidNo" as const);
 
     await besideSchools(db, (tx) =>
       closeAdmission(tx, {
@@ -265,6 +269,7 @@ export async function sayNotMe(
         }),
   });
 
+  await tellTeacher({ news: closed.by, schoolId });
   return { status: "stopped" };
 }
 
@@ -295,6 +300,9 @@ export const stopAnswering = defineSchoolChange({
     });
 
     return { after: { answers: false }, before: null, output: {} };
+  },
+  starts: (_, { schoolId }) => {
+    after(() => tellTeacher({ news: "colleagueLeft", schoolId }));
   },
   target: ({ schoolId }) => ({ school: schoolId }),
 });
