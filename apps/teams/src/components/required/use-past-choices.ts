@@ -58,7 +58,6 @@ export function usePastChoices({ asked, id, kinds }: List) {
   return {
     /** Whoever is on it for a law with a question about them, each once. */
     askedOf,
-    canAdd: records > 0,
     input: {
       days: Object.fromEntries(Object.entries(days).filter(([, day]) => day !== "")),
       listId: id,
@@ -75,6 +74,8 @@ export function usePastChoices({ asked, id, kinds }: List) {
     pickPlace: (key: string, place: string) => setPicked({ ...picked, [key]: place }),
     questions,
     readKind,
+    /** How many of them it adds. */
+    records,
     setTicked,
     takeOut: (line: number, isOut: boolean) =>
       setOut(new Set(isOut ? [...out, line] : [...out].filter((other) => other !== line))),

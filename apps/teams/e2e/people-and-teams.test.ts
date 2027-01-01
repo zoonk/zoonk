@@ -3,6 +3,7 @@ import { type BrowserContext, type Page } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { db, foundRow, matching, tables } from "../../../packages/db/src/index";
+import { openOwnCompany } from "./_test-utils/own-company";
 import { HEAVY, giveCourse, openShop } from "./_test-utils/shop";
 
 async function openCompany({
@@ -326,4 +327,48 @@ test("an address about people from before leads each person to a page of theirs"
   await workerPage.goto(`/c/${company}/people/teams`);
 
   await expect(workerPage.getByRole("link", { name: new RegExp(group, "u") })).toBeVisible();
+});
+
+test("whoever asked to join is let in only by a press that shows them", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const address = await openOwnCompany({ baseURL, context });
+
+  const { organizationId } = foundRow(
+    await db.query.teamsCompanies.findFirst({ where: { address } }),
+  );
+
+  const asking = ["Tessa Quinn", "Bruno Vidal", "Ines Duarte"].map((name) => ({
+    email: `${name.split(" ")[0]?.toLowerCase()}-${address}@finch.example`,
+    name,
+    organizationId,
+  }));
+
+  await db.insert(tables.teamsPeople).values(asking);
+  await page.goto(`/c/${address}/people`);
+
+  await expect(page.getByRole("heading", { name: "3 people want to join" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Let/u })).toHaveCount(0);
+
+  await page.getByRole("button", { exact: true, name: "Open" }).click();
+  const sheet = page.getByRole("dialog", { name: "Want to join" });
+
+  await Promise.all(asking.map(({ email }) => expect(sheet.getByText(email)).toBeVisible()));
+
+  await sheet.getByRole("button", { name: "Not ours: Ines Duarte" }).click();
+
+  // Two fit beside one press, with the email of each.
+  await expect(sheet.getByText("Ines Duarte")).toBeHidden();
+
+  await page.keyboard.press("Escape");
+
+  await expect(page.getByRole("heading", { name: "Tessa and Bruno want to join" })).toBeVisible();
+  await expect(page.getByText(`${asking[0]?.email} and ${asking[1]?.email}`)).toBeVisible();
+
+  await page.getByRole("button", { name: "Let both in" }).click();
+
+  await expect(page.getByText("Tessa and Bruno are in")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Tessa Quinn/u })).toBeVisible();
 });

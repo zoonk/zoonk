@@ -627,8 +627,8 @@ msgid "Practice with a colleague"
 msgstr "同僚と練習する"
 
 #. Title of a file with a company's records of training.
-#: src/app/[lang]/(app)/c/[company]/(task)/proof/page.tsx
-#: src/app/[lang]/(app)/inspect/[token]/page.tsx
+#: src/app/[lang]/(app)/c/[company]/(task)/proof/[[...shown]]/page.tsx
+#: src/app/[lang]/(app)/inspect/[token]/layout.tsx
 msgctxt "wdRceg"
 msgid "Training records"
 msgstr "研修記録"
@@ -659,12 +659,12 @@ msgctxt "PwaN2o"
 msgid "Welcome"
 msgstr "ようこそ"
 
-#. Leads to somebody's own company.
+#. Leads to the first page of somebody's own company, Home.
 #: src/app/[lang]/(app)/error.tsx
 #: src/components/app/nothing-here.tsx
-msgctxt "4IVFWL"
-msgid "Go to Today"
-msgstr "「今日」に移動"
+msgctxt "kfoc7z"
+msgid "Back to Home"
+msgstr "ホームに戻る"
 
 #. Title for somebody who opens an invitation while logged in with another email. {email} is the one it was sent to.
 #: src/app/[lang]/(app)/i/[token]/page.tsx
@@ -2373,7 +2373,7 @@ msgstr "確認する"
 #. A button under a few of a company's teams. {count} is how many there are, such as 125.
 #: src/components/courses/draft/settle-next.tsx
 #: src/components/courses/going/remind.tsx
-#: src/components/courses/going/who-has-it.tsx
+#: src/components/look/team-bars.tsx
 msgctxt "p-qIho"
 msgid "See all {count, number}"
 msgstr "全{count, number}件を見る"
@@ -2709,21 +2709,6 @@ msgctxt "mMzDbs"
 msgid "They get this"
 msgstr "届くメッセージ"
 
-#. Beside a bar, like a team's name: whoever at the company is in no team.
-#. In a list of a company's teams, last: the people who are in none of them.
-#: src/components/courses/going/who-has-it.tsx
-#: src/components/required/team-bars.tsx
-#: src/components/required/training-people.tsx
-msgctxt "LdmDkY"
-msgid "In no team"
-msgstr "チーム未所属"
-
-#. Beside a team's bar: how many of its people finished a course.
-#: src/components/courses/going/who-has-it.tsx
-msgctxt "S7_5f1"
-msgid "{done, number} of {people, number}"
-msgstr "{done, number}/{people, number}"
-
 #. Beside a course's other language: it left out some rules the first one teaches.
 #: src/components/courses/language-row.tsx
 msgctxt "RIgjjs"
@@ -2809,6 +2794,7 @@ msgstr "このコースの構成を作成できませんでした。"
 #: src/components/courses/need/what-fits.tsx
 #: src/components/home/use-people-items.tsx
 #: src/components/home/use-required-items.tsx
+#: src/components/people/join-buttons.tsx
 #: src/components/required/law-list.tsx
 msgctxt "JfG49w"
 msgid "Open"
@@ -4225,48 +4211,6 @@ msgctxt "G44frl"
 msgid "What does your team need?"
 msgstr "チームに必要なことは？"
 
-#. After somebody let one or two people into their company. {names} are their first names.
-#: src/components/home/join-buttons.tsx
-msgctxt "Jr9B-6"
-msgid "{count, plural, one {{names} is in} other {{names} are in}}"
-msgstr "{count, plural, other {{names}さんが参加しました}}"
-
-#. After somebody turned down a person who asked to join their company. {name} is that person.
-#: src/components/home/join-buttons.tsx
-msgctxt "UVN5N1"
-msgid "{name} won’t get in"
-msgstr "{name}さんの参加を見送りました"
-
-#. Names the button “Let in”. {name} is somebody who asked to join.
-#: src/components/home/join-buttons.tsx
-msgctxt "UH5hUd"
-msgid "Let in {name}"
-msgstr "{name}さんの参加を承認する"
-
-#. A button. Says yes to somebody who asked to join.
-#: src/components/home/join-buttons.tsx
-#: src/components/people/waiting-card.tsx
-msgctxt "FMi9h_"
-msgid "Let in"
-msgstr "承認する"
-
-#. Title over the people who asked to join a company.
-#: src/components/home/join-buttons.tsx
-msgctxt "4PLgBA"
-msgid "Want to join"
-msgstr "参加希望"
-
-#. A button. Answers each person who asked to join, instead of all at once.
-#: src/components/home/join-buttons.tsx
-msgctxt "WrIwVs"
-msgid "One by one"
-msgstr "1人ずつ"
-
-#: src/components/home/join-buttons.tsx
-msgctxt "8G7eQE"
-msgid "{count, plural, one {Let in} =2 {Let both in} other {Let all # in}}"
-msgstr "{count, plural, =1 {承認する} =2 {2人とも承認する} other {#人全員を承認する}}"
-
 #. On a company's first day. {course} is the course they made.
 #: src/components/home/ready-item.tsx
 msgctxt "Dr7mBZ"
@@ -4386,17 +4330,6 @@ msgstr "オーナーになりました"
 msgctxt "9g-kHG"
 msgid "{count, plural, one {# question} other {# questions}} to see again"
 msgstr "{count, plural, other {もう一度解く問題が#問}}"
-
-#: src/components/home/use-people-items.tsx
-#: src/components/people/waiting-card.tsx
-msgctxt "qnGlhm"
-msgid "{count, plural, one {{names} wants to join} other {{names} want to join}}"
-msgstr "{count, plural, other {{names}さんが参加を希望しています}}"
-
-#: src/components/home/use-people-items.tsx
-msgctxt "DtN10T"
-msgid "{count, plural, one {# person wants to join} other {# people want to join}}"
-msgstr "{count, plural, other {#人が参加を希望しています}}"
 
 #. People at a company read another language than the policy they have to sign. {name} is the first name of the only one.
 #: src/components/home/use-people-items.tsx
@@ -5986,6 +5919,20 @@ msgctxt "xzyLv5"
 msgid "“{words}”"
 msgstr "「{words}」"
 
+#. Beside a bar, like a team's name: whoever at the company is in no team.
+#. In a list of a company's teams, last: the people who are in none of them.
+#: src/components/look/team-bars.tsx
+#: src/components/required/training-people.tsx
+msgctxt "LdmDkY"
+msgid "In no team"
+msgstr "チーム未所属"
+
+#. Beside a team's bar: how many of its people finished a course.
+#: src/components/look/team-bars.tsx
+msgctxt "S7_5f1"
+msgid "{done, number} of {people, number}"
+msgstr "{done, number}/{people, number}"
+
 #. Under a course's name: how many of its people have finished it, and the day it's for. The first number is large. {day} is a day such as “Monday” or “January 7”.
 #: src/components/look/thing-head.tsx
 msgctxt "boNMn9"
@@ -7494,6 +7441,47 @@ msgctxt "fvPWfe"
 msgid "Their invitation leaves {when}"
 msgstr "招待メールは{when}に送信されます"
 
+#. After somebody let one or two people into their company. {names} are their first names.
+#: src/components/people/join-buttons.tsx
+msgctxt "Jr9B-6"
+msgid "{count, plural, one {{names} is in} other {{names} are in}}"
+msgstr "{count, plural, other {{names}さんが参加しました}}"
+
+#. After somebody turned down a person who asked to join their company. {name} is that person.
+#: src/components/people/join-buttons.tsx
+msgctxt "UVN5N1"
+msgid "{name} won’t get in"
+msgstr "{name}さんの参加を見送りました"
+
+#. Names the button “Let in”. {name} is somebody who asked to join.
+#: src/components/people/join-buttons.tsx
+msgctxt "UH5hUd"
+msgid "Let in {name}"
+msgstr "{name}さんの参加を承認する"
+
+#. A button. Says yes to somebody who asked to join.
+#: src/components/people/join-buttons.tsx
+msgctxt "FMi9h_"
+msgid "Let in"
+msgstr "承認する"
+
+#: src/components/people/join-buttons.tsx
+msgctxt "8G7eQE"
+msgid "{count, plural, one {Let in} =2 {Let both in} other {Let all # in}}"
+msgstr "{count, plural, =1 {承認する} =2 {2人とも承認する} other {#人全員を承認する}}"
+
+#. A button. Answers each person who asked to join, instead of all at once.
+#: src/components/people/join-buttons.tsx
+msgctxt "WrIwVs"
+msgid "One by one"
+msgstr "1人ずつ"
+
+#. Title over the people who asked to join a company.
+#: src/components/people/join-buttons.tsx
+msgctxt "4PLgBA"
+msgid "Want to join"
+msgstr "参加希望"
+
 #. Ends a link before its day.
 #: src/components/people/join-links.tsx
 #: src/components/required/inspector-links.tsx
@@ -8234,6 +8222,16 @@ msgctxt "XPC-y9"
 msgid "You invited them today. Ask them to look in their spam."
 msgstr "今日はすでに招待を送っています。迷惑メールフォルダを確認してもらってください。"
 
+#: src/components/people/use-join-words.ts
+msgctxt "qnGlhm"
+msgid "{count, plural, one {{names} wants to join} other {{names} want to join}}"
+msgstr "{count, plural, other {{names}さんが参加を希望しています}}"
+
+#: src/components/people/use-join-words.ts
+msgctxt "DtN10T"
+msgid "{count, plural, one {# person wants to join} other {# people want to join}}"
+msgstr "{count, plural, other {#人が参加を希望しています}}"
+
 #: src/components/people/use-share.ts
 #: src/components/required/inspector-links.tsx
 msgctxt "HJemSB"
@@ -8251,23 +8249,6 @@ msgstr "{day}から在籍"
 msgctxt "RjOLpc"
 msgid "starts {day}"
 msgstr "{day}から参加"
-
-#. Whoever asked to join was just answered. {name} is that person.
-#: src/components/people/waiting-card.tsx
-msgctxt "9T90_S"
-msgid "{name} has your answer"
-msgstr "{name}さんに回答を伝えました"
-
-#. A button. After somebody who asked to join was answered: shows the next one.
-#: src/components/people/waiting-card.tsx
-msgctxt "NIHOGo"
-msgid "Next person"
-msgstr "次の人"
-
-#: src/components/people/waiting-card.tsx
-msgctxt "MZk9K5"
-msgid "{count, plural, =2 {Let both in} other {Let all # in}}"
-msgstr "{count, plural, =2 {2人とも承認する} other {#人全員を承認する}}"
 
 #. Names a list of everybody a message goes to.
 #: src/components/people/who-gets-it.tsx
@@ -9048,9 +9029,9 @@ msgid "Nobody leads your team here yet"
 msgstr "ここにはまだチームのリーダーがいません"
 
 #: src/components/practice/show-screen.tsx
-msgctxt "Y8E4t2"
-msgid "Only {name} reads it, for 30 days. You can take it back"
-msgstr "読めるのは{name}さんだけで、期間は30日間です。いつでも取り消せます"
+msgctxt "6B1G8C"
+msgid "Only {name} reads it, for 30 days. You can take it back."
+msgstr "読めるのは{name}さんだけで、期間は30日間です。共有はいつでも取り消せます。"
 
 #. A practice a colleague showed the reader. {name} is the colleague.
 #: src/components/practice/shown-rows.tsx
@@ -9776,6 +9757,12 @@ msgctxt "nupghw"
 msgid "From {day}"
 msgstr "{day}から"
 
+#. A switch over a list of who took which training, before printing it. On, everything kept of each record comes with it, and the lessons word for word.
+#: src/components/required/everything-switch.tsx
+msgctxt "tQSVyN"
+msgid "Add signatures, tests and every lesson"
+msgstr "署名、テスト、全レッスンを含める"
+
 #. Title of a sheet that says somebody doesn't need one training until a day, such as since they took it elsewhere. {name} is that person.
 #: src/components/required/excuse-sheet.tsx
 msgctxt "8V6f_C"
@@ -9938,6 +9925,13 @@ msgctxt "JFdOKH"
 msgid "Where we work"
 msgstr "働く場所"
 
+#. Shows the records of every training people have to take, by law or by the company's own rule.
+#: src/components/required/inspector-links.tsx
+#: src/components/required/proof-filters.tsx
+msgctxt "VQ94Zz"
+msgid "Everything required"
+msgstr "必須の研修すべて"
+
 #. A button. Makes a link to records of training that ends after some days.
 #: src/components/required/inspector-links.tsx
 msgctxt "XQJnkt"
@@ -9980,6 +9974,12 @@ msgctxt "EowBWY"
 msgid "Nobody opened it yet"
 msgstr "まだ誰も開いていません"
 
+#. Names the button “Stop it”, which ends a link to records of training. {what} is what the link shows, such as “Forklifts”.
+#: src/components/required/inspector-links.tsx
+msgctxt "kl4dwR"
+msgid "Stop it: {what}"
+msgstr "停止する：{what}"
+
 #. Over the links made to a company's records.
 #: src/components/required/inspector-links.tsx
 msgctxt "qCcwo3"
@@ -10006,18 +10006,17 @@ msgctxt "5KbRou"
 msgid "{company} sees that you opened this."
 msgstr "この記録を開いたことは{company}に通知されます。"
 
+#. How many people have no record of a training they have to take, before its records go to an inspector.
+#: src/components/required/inspector-view.tsx
+msgctxt "rk8nvk"
+msgid "{count, number} missing"
+msgstr "{count, number}人が記録なし"
+
 #: src/components/required/inspector-view.tsx
 #: src/components/required/past-lists.tsx
 msgctxt "4tm0fX"
 msgid "{count, plural, one {# record} other {# records}}"
 msgstr "{count, plural, other {記録#件}}"
-
-#. In proof of training, under one nobody took in the years asked for.
-#: src/components/required/inspector-view.tsx
-#: src/components/required/proof-document.tsx
-msgctxt "-UbpQV"
-msgid "No records in this time"
-msgstr "この期間の記録はありません"
 
 #. A button. Opens the whole file of training records, to print it or save it.
 #: src/components/required/inspector-view.tsx
@@ -10438,11 +10437,11 @@ msgctxt "UqNbb4"
 msgid "Where each one goes"
 msgstr "それぞれの対応先"
 
-#. A button. Adds trainings people took before to the company's records.
+#. A button. Adds trainings people took before to the company's records. Beside it, another one adds people.
 #: src/components/required/past-found.tsx
-msgctxt "oNcvYC"
-msgid "Add them"
-msgstr "追加する"
+msgctxt "kjYnje"
+msgid "{count, plural, =0 {Add records} one {Add # record} other {Add # records}}"
+msgstr "{count, plural, =0 {記録を追加} other {#件の記録を追加}}"
 
 #. Beside training people took before: the last day any of it is good.
 #: src/components/required/past-kind.tsx
@@ -10600,6 +10599,12 @@ msgctxt "NzZSdo"
 msgid "Missing, {count, number}:"
 msgstr "未受講、{count, number}人："
 
+#. In proof of training, under one nobody took in the years asked for.
+#: src/components/required/proof-document.tsx
+msgctxt "-UbpQV"
+msgid "No records in this time"
+msgstr "この期間の記録はありません"
+
 #. In proof of training, over what a law asks of the company itself, such as hanging a poster, and who said it's done.
 #: src/components/required/proof-document.tsx
 msgctxt "h0mHrq"
@@ -10632,12 +10637,6 @@ msgstr "作成日：{day}"
 msgctxt "-XbU74"
 msgid "from {from} to {to}"
 msgstr "{from}から{to}まで"
-
-#. Shows the records of every training people have to take, by law or by the company's own rule.
-#: src/components/required/proof-filters.tsx
-msgctxt "VQ94Zz"
-msgid "Everything required"
-msgstr "必須の研修すべて"
 
 #. Shows the records of everybody at the company, whichever team they're in.
 #: src/components/required/proof-filters.tsx
@@ -10860,12 +10859,6 @@ msgstr "、完了"
 msgctxt "Smq-Ze"
 msgid "Mark “{title}” as done"
 msgstr "「{title}」を完了にする"
-
-#. How many people of a team have done something, beside its bar.
-#: src/components/required/team-bars.tsx
-msgctxt "srRUeS"
-msgid "{done, number} of {all, number}"
-msgstr "{done, number}/{all, number}"
 
 #. Somebody pressed a button that another person pressed a moment ago.
 #: src/components/required/tell-change.tsx
@@ -11108,12 +11101,6 @@ msgstr "{what}、{count, number}"
 msgctxt "mH4G94"
 msgid "Who was there"
 msgstr "参加した人"
-
-#. A switch over a list of who took which training, before printing it. On, everything kept of each record comes with it, and the lessons word for word.
-#: src/components/required/with-everything.tsx
-msgctxt "tQSVyN"
-msgid "Add signatures, tests and every lesson"
-msgstr "署名、テスト、全レッスンを含める"
 
 #. Label of a field: where in a workplace people find a paper, such as a safety plan in a binder.
 #: src/components/required/words-sheet.tsx
@@ -11790,12 +11777,6 @@ msgstr "入力した内容、お持ちの資料、公的な情報源をもとに
 msgctxt "euPwGd"
 msgid "Each person starts at their own level, with calls to practice speaking"
 msgstr "一人ひとりが自分のレベルから始められ、会話で話す練習もできます"
-
-#. Over an invented person's first message, which somebody answers to practice. {name} is a first name.
-#: src/components/try/tried-practice.tsx
-msgctxt "2PMDBL"
-msgid "{name} just wrote to you"
-msgstr "{name}さんからメッセージが届きました"
 
 #: src/components/try/tried-practice.tsx
 msgctxt "blSylV"

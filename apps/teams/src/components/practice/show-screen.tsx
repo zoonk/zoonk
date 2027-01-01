@@ -62,7 +62,7 @@ export function ShowScreen({
         </h1>
         {name && (
           <p className="text-muted-foreground text-sm">
-            {t("Only {name} reads it, for 30 days. You can take it back", { name })}
+            {t("Only {name} reads it, for 30 days. You can take it back.", { name })}
           </p>
         )}
       </header>

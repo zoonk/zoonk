@@ -196,11 +196,13 @@ export function PastFound({ company, list }: { company: string; list: List }) {
               {addPeopleWords}
             </EnterButton>
           ) : (
-            <EnterButton busy={pending} disabled={!choices.canAdd} onClick={add}>
+            <EnterButton busy={pending} disabled={choices.records === 0} onClick={add}>
               {t({
                 description:
-                  "A button. Adds trainings people took before to the company's records.",
-                message: "Add them",
+                  "A button. Adds trainings people took before to the company's records. Beside it, another one adds people.",
+                message:
+                  "{count, plural, =0 {Add records} one {Add # record} other {Add # records}}",
+                values: { count: choices.records },
               })}
             </EnterButton>
           )}

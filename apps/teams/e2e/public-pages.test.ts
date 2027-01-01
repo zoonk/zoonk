@@ -129,6 +129,11 @@ test("the example month follows the team's size and the calls it turns off", asy
   await expect(page.getByText("$56", { exact: true })).toBeVisible();
 
   const people = page.getByRole("slider", { name: "People in your team" });
+  await people.press("ArrowRight");
+  await people.press("ArrowRight");
+
+  await expect(page.getByRole("heading", { name: "12 people" })).toBeVisible();
+
   await people.press("End");
 
   await expect(page.getByText("$1,112", { exact: true })).toBeVisible();
@@ -254,7 +259,7 @@ test("pressing one of the people to practice with opens that one", async ({ page
   await page.goto("/practice");
   await page.getByRole("link", { name: "Tom, a customer" }).click();
 
-  await expect(page.getByRole("heading", { name: "Tom just wrote to you" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Answer Tom" })).toBeVisible();
 });
 
 // copied-on-purpose: Playwright runs only the tests written in a file of the app.

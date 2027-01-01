@@ -1,11 +1,5 @@
 "use client";
 
-import {
-  DeclineButton,
-  type LetIn,
-  useDecline,
-  useLetIn,
-} from "@/components/people/answer-joining";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
@@ -19,24 +13,28 @@ import {
 import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { Button } from "@zoonk/ui/components/button";
-import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerFooter,
+  DrawerPopup,
+  DrawerTitle,
+} from "@zoonk/ui/components/drawer";
 import { getFirstName } from "@zoonk/utils/first-name";
 import { useExtracted, useFormatter } from "next-intl";
 import { useState } from "react";
-import { useSettle } from "./queue-context";
+import { DeclineButton, type LetIn, useDecline, useLetIn } from "./answer-joining";
+import { type Joining, MOST_NAMED } from "./use-join-words";
 
-type Joining = { email: string; group: string | null; id: string; name: string };
+/** `plan`: whether its sheet opened, where whoever was let in waits for one. */
+type OnAnswer = (words: string, plan: LetIn["plan"]) => void;
 
-type Props = { company: string; people: readonly Joining[] };
-
-const MOST_NAMED = 2;
-
-/** What was said stays on the cover: one or two people by their names. */
+/** What was said: of one or two people, by their names. */
 function useInWords() {
   const t = useExtracted();
   const format = useFormatter();
 
-  const toWords = (people: readonly Joining[], { count, plan, words }: LetIn): string =>
+  return (people: readonly Joining[], { count, plan, words }: LetIn): string =>
     plan === null && people.length <= MOST_NAMED
       ? t({
           description:
@@ -45,18 +43,16 @@ function useInWords() {
           values: { count, names: format.list(people.map(({ name }) => getFirstName(name))) },
         })
       : words;
-
-  return toWords;
 }
 
 function Decline({
   company,
-  onDone,
+  onAnswer,
   person,
   size,
 }: {
   company: string;
-  onDone?: (words: string) => void;
+  onAnswer?: OnAnswer;
   person: Joining;
   size?: "lg";
 }) {
@@ -65,13 +61,14 @@ function Decline({
 
   const press = () =>
     decline(person, () =>
-      onDone?.(
+      onAnswer?.(
         t({
           description:
             "After somebody turned down a person who asked to join their company. {name} is that person.",
           message: "{name} won’t get in",
           values: { name: getFirstName(person.name) },
         }),
+        null,
       ),
     );
 
@@ -114,27 +111,76 @@ function PersonRow({ company, person }: { company: string; person: Joining }) {
   );
 }
 
-function OneByOne({ company, people }: Props) {
+function LetInButton({
+  company,
+  onAnswer,
+  people,
+}: {
+  company: string;
+  onAnswer: OnAnswer;
+  people: readonly Joining[];
+}) {
+  const t = useExtracted();
+  const toWords = useInWords();
+  const { letIn, pending } = useLetIn(company);
+
+  return (
+    <EnterButton
+      busy={pending}
+      onClick={() => letIn(people, (answer) => onAnswer(toWords(people, answer), answer.plan))}
+      size="lg"
+    >
+      {t("{count, plural, one {Let in} =2 {Let both in} other {Let all # in}}", {
+        count: people.length,
+      })}
+    </EnterButton>
+  );
+}
+
+/** The answers to whoever asked to join. Nobody is let in by a press that doesn't show them. */
+export function JoinButtons({
+  company,
+  onAnswer,
+  people,
+}: {
+  company: string;
+  onAnswer: OnAnswer;
+  people: readonly Joining[];
+}) {
   const t = useExtracted();
   const [isOpen, setIsOpen] = useState(false);
-
-  const title = t({
-    description: "Title over the people who asked to join a company.",
-    message: "Want to join",
-  });
+  const [first, ...others] = people;
+  const isNamed = people.length <= MOST_NAMED;
 
   return (
     <>
-      <Button onClick={() => setIsOpen(true)} size="lg" variant="outline">
-        {t({
-          description: "A button. Answers each person who asked to join, instead of all at once.",
-          message: "One by one",
-        })}
-      </Button>
+      {first && others.length === 0 && (
+        <Decline company={company} onAnswer={onAnswer} person={first} size="lg" />
+      )}
+      {isNamed && others.length > 0 && (
+        <Button onClick={() => setIsOpen(true)} size="lg" variant="outline">
+          {t({
+            description: "A button. Answers each person who asked to join, instead of all at once.",
+            message: "One by one",
+          })}
+        </Button>
+      )}
+      {isNamed ? (
+        <LetInButton company={company} onAnswer={onAnswer} people={people} />
+      ) : (
+        <EnterButton onClick={() => setIsOpen(true)} size="lg">
+          {t({ description: "[open-action] Opens what a page names.", message: "Open" })}
+        </EnterButton>
+      )}
       <Drawer onOpenChange={setIsOpen} open={isOpen}>
         <DrawerPopup>
           <SheetHeader>
-            <DrawerTitle>{title}</DrawerTitle>
+            <DrawerTitle>
+              {t({
+                description: "Title over the people who asked to join a company.",
+                message: "Want to join",
+              })}
+            </DrawerTitle>
           </SheetHeader>
           <DrawerContent>
             <ListGroup>
@@ -143,34 +189,20 @@ function OneByOne({ company, people }: Props) {
               ))}
             </ListGroup>
           </DrawerContent>
+          {others.length > 0 && (
+            <DrawerFooter>
+              <LetInButton
+                company={company}
+                onAnswer={(words, plan) => {
+                  setIsOpen(false);
+                  onAnswer(words, plan);
+                }}
+                people={people}
+              />
+            </DrawerFooter>
+          )}
         </DrawerPopup>
       </Drawer>
-    </>
-  );
-}
-
-export function JoinButtons({ company, people }: Props) {
-  const t = useExtracted();
-  const settle = useSettle();
-  const toWords = useInWords();
-  const { letIn, pending } = useLetIn(company);
-  const [first, ...others] = people;
-
-  return (
-    <>
-      {first && others.length === 0 && (
-        <Decline company={company} onDone={settle} person={first} size="lg" />
-      )}
-      {others.length > 0 && <OneByOne company={company} people={people} />}
-      <EnterButton
-        busy={pending}
-        onClick={() => letIn(people, (answer) => settle(toWords(people, answer)))}
-        size="lg"
-      >
-        {t("{count, plural, one {Let in} =2 {Let both in} other {Let all # in}}", {
-          count: people.length,
-        })}
-      </EnterButton>
     </>
   );
 }

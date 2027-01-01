@@ -14,9 +14,10 @@ import { type SystemDb, systemDb } from "../access/system-db";
 import { type TeamsActor, getTeamsActor, holdsNeed } from "../access/teams-actor";
 import { NOT_FOUND, type TeamsAnswer } from "../access/teams-answer";
 import { type LawCourse, findLawCourses } from "../library/find-law-courses";
+import { type Fit, toLibraryFit } from "../library/fit";
 import { toPlace, toReader } from "../required/law-reader";
 import { findOurTrainings } from "../required/our-trainings";
-import { type LibraryChapter, findLibraryChapters } from "./find-library-chapters";
+import { findLibraryChapters } from "./find-library-chapters";
 
 const MAX_WORDS = 2000;
 /** A fraction of a cent each, on us. Nobody types this many in a day. */
@@ -28,9 +29,10 @@ const inputSchema = z.strictObject({
 });
 
 export type Sorted = {
-  chapters: LibraryChapter[];
   language: SupportedLocale | null;
   law: Pick<LawCourse, "cardId" | "title" | "trainingId"> | null;
+  /** The course of ours it is, or the company's own once it has that one. */
+  library: Fit | null;
   title: string;
   way: SortedNeed["way"];
 };
@@ -128,7 +130,7 @@ export async function sortNeed({
 
   if (said) {
     return {
-      data: { chapters: [], language: null, law: said, title: said.title, way: "law" },
+      data: { language: null, law: said, library: null, title: said.title, way: "law" },
       status: "ready",
     };
   }
@@ -152,17 +154,19 @@ export async function sortNeed({
     need: words,
   });
 
-  const picked = data.chapters.flatMap((index) => chapters[index] ?? []);
-  const [first] = picked;
+  const way = hasDocuments && data.way !== "conversation" ? "own" : data.way;
+  const [chapter] = data.chapters.flatMap((index) => chapters[index] ?? []);
 
   return {
     data: {
-      // One course at a time: a training names one, and its chapters come from it.
-      chapters: picked.filter(({ course }) => course.id === first?.course.id),
       language: data.language,
       law: data.law === null ? null : (laws[data.law] ?? null),
+      library:
+        way === "library" && chapter
+          ? await toLibraryFit(client, { chapter, isWhole: true })
+          : null,
       title: data.title,
-      way: hasDocuments && data.way !== "conversation" ? "own" : data.way,
+      way,
     },
     status: "ready",
   };

@@ -36,13 +36,15 @@ async function Join({ params }: Pick<Props, "params">) {
     getMyCompanies(),
   ]);
 
+  const locale = await getAppLocale();
+
   if (!link) {
-    const locale = await getAppLocale();
     return <LinkEnded loginHref={getLoginPath({ locale, next: MY_COMPANY_PATH })} />;
   }
 
   const { company, emailDomain, isKnown, otherDomain } = link;
   const title = t("Join {company}", { company: company.name });
+  const here = getPathname({ href: `/j/${token}`, locale });
 
   const toLogin = (domain: string | null) =>
     domain
@@ -66,7 +68,7 @@ async function Join({ params }: Pick<Props, "params">) {
     return (
       <OtherAccount
         company={company}
-        nextHref={getPathname({ href: `/j/${token}`, locale: await getAppLocale() })}
+        nextHref={here}
         signedInAs={mine.account.email}
         title={toLogin(otherDomain)}
       />
@@ -79,6 +81,7 @@ async function Join({ params }: Pick<Props, "params">) {
       email={mine.account.email}
       image={mine.account.image}
       isKnown={isKnown}
+      otherHref={here}
       personName={mine.account.name}
       title={title}
       token={token}
