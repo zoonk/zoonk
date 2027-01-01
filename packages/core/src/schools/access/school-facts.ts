@@ -2,6 +2,7 @@ import "server-only";
 import { type School, db, sql, tables } from "@zoonk/db";
 import { findPlans } from "../../contracts/find-plans";
 import { type AiStop, readAiStop } from "../ai/ai-stop";
+import { findAgeAlone } from "../places/age-alone";
 import { findPlace } from "../places/find-place";
 import { type SchoolPlan, limitToPlan, toSchoolPlan } from "../plans/school-plan";
 import { type SchoolSettings, readSchoolSettings } from "../schools/school-settings";
@@ -11,7 +12,7 @@ declare const opened: unique symbol;
 /** What a change needs to know of its school. Only this file makes one, from the school's own row. */
 export type OpenSchool = {
   /**
-   * Our team approved a teacher alone, in a place whose law lets one bring students in. It opens a student's way in and
+   * Our team approved a teacher alone, at a university or where the law lets one bring students in. It opens a student's way in and
    * nothing else a school keeps.
    */
   admitsStudents: boolean;
@@ -40,11 +41,14 @@ export type SchoolFacts = OpenSchool &
 
 type SchoolRow = School & { parent: Pick<School, "confirmedAt" | "name"> | null };
 
-function readAdmitsStudents({ admitsStudentsAt, kind, place }: SchoolRow): boolean {
+function readAdmitsStudents(
+  { admitsStudentsAt, kind, place }: SchoolRow,
+  chosen: SchoolSettings,
+): boolean {
   return (
     kind === "solo" &&
     admitsStudentsAt !== null &&
-    findPlace({ code: place }).privacy?.teacherAlone !== undefined
+    findAgeAlone({ changes: chosen.place, code: place }) !== null
   );
 }
 
@@ -53,7 +57,7 @@ function toFacts({ now, plan, row }: { now: Date; plan: SchoolPlan; row: SchoolR
   const chosen = readSchoolSettings(row.settings);
 
   const facts: Omit<SchoolFacts, typeof opened> = {
-    admitsStudents: readAdmitsStudents(row),
+    admitsStudents: readAdmitsStudents(row, chosen),
     aiStop: readAiStop({ now, plan, stored: row.aiStop, timeZone: row.timeZone }),
     chosen,
     color: row.color,
