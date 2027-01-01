@@ -179,7 +179,6 @@ private fun RecordTile(
         Door(
             words,
             PictureKind.ReadAloud,
-            Modifier.keepScreenOn(),
             art = { MarkIcon(ZoonkR.drawable.ic_stop_filled) },
             mark = { VoiceClock(startedAt) },
             onClick = { recorder.stop() },
@@ -195,7 +194,7 @@ private fun VoiceClock(startedAt: Long) {
             delay(200)
         }
     }
-    Text(formatClock(elapsed), style = MaterialTheme.typography.bodyMedium.withTabularFigures())
+    Text(formatClock(elapsed), Modifier.keepScreenOn(), style = MaterialTheme.typography.bodyMedium.withTabularFigures())
 }
 
 @Composable

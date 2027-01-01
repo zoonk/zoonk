@@ -22,8 +22,8 @@ import com.zoonk.schools.ui.schoolLook
 internal fun PickBuddyCard(app: SchoolsContainer) {
     var isPicking by rememberSaveable { mutableStateOf(false) }
     Door(stringResource(R.string.school_buddy_choose), art = { size ->
-        Row(horizontalArrangement = Arrangement.spacedBy((-2).dp), verticalAlignment = Alignment.Bottom) {
-            BuddyKind.entries.forEach { StandingBuddy(schoolLook(it), size * 0.26f) }
+        Row(horizontalArrangement = Arrangement.spacedBy((-5).dp), verticalAlignment = Alignment.Bottom) {
+            BuddyKind.entries.forEach { StandingBuddy(schoolLook(it), size * 0.4f) }
         }
     }) { isPicking = true }
     if (isPicking) BuddySheet(app, onClose = { isPicking = false })

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -117,8 +118,8 @@ internal fun YoungDay(
                 }
             }
             choice?.item?.takeIf { it.isOpen }?.let { item ->
-                FilledIconButton({ opener.open(item) }, Modifier.size(96.dp), busy = opener.isOpening(item)) {
-                    Icon(painterResource(ZoonkR.drawable.ic_play_arrow), stringResource(R.string.school_study_start), Modifier.size(48.dp))
+                FilledIconButton({ opener.open(item) }, Modifier.size(96.dp).clip(CircleShape), busy = opener.isOpening(item)) {
+                    Icon(painterResource(ZoonkR.drawable.ic_play_arrow_filled), stringResource(R.string.school_study_start), Modifier.size(48.dp))
                 }
             }
         }
