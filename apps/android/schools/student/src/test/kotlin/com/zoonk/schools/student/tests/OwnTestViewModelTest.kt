@@ -70,7 +70,8 @@ private class FakeOwnTest(
     private fun question(
         id: String,
         own: String?,
-    ) = """{"context":null,"image":null,"visual":null,"citation":null,"entry":null,"format":"multipleChoice","key":null,"left":null,
+    ) =
+        """{"context":null,"image":null,"visual":null,"citation":null,"entry":null,"format":"multipleChoice","heard":null,"key":null,"left":null,
         "options":["Earth","Mars"],"points":1,"question":"Which is red?","questionId":"$id","right":null,"select":null,"set":null,
         "skillId":null,"unit":null,"own":$own,"saidAt":${own?.let { "\"2026-03-02T10:00:00Z\"" }}}"""
 
@@ -82,7 +83,7 @@ private class FakeOwnTest(
         val asked = if (isFirst) listOf(FIRST) else listOf(FIRST, SECOND)
         val questions = asked.joinToString { question(it, own = null) }
         return ApiJson.decodeFromString(
-            """{"isAgain":false,"isFirst":$isFirst,"isLarge":false,"minutes":30,"now":"2026-03-02T10:00:00Z",
+            """{"isAgain":false,"isFirst":$isFirst,"isHeard":false,"isLarge":false,"minutes":30,"now":"2026-03-02T10:00:00Z",
                 "open":{"leftMs":1800000,"questions":[$questions],"workId":"$WORK"},"questions":2,"seesResults":false,"signed":null,
                 "state":"open","title":"Planets"}""",
         )

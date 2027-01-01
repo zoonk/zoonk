@@ -730,6 +730,17 @@ public struct CheckContent: Codable, Hashable, Sendable {
     public let text: String
     /// The drawn picture comes in the step's `optionPictures`.
     public let picture: LessonOptionPicture?
+
+    public init(
+      id: String, isCorrect: Bool, reason: String, text: String,
+      picture: LessonOptionPicture? = nil
+    ) {
+      self.id = id
+      self.isCorrect = isCorrect
+      self.reason = reason
+      self.text = text
+      self.picture = picture
+    }
   }
 
   public let question: String
@@ -738,17 +749,36 @@ public struct CheckContent: Codable, Hashable, Sendable {
   public let basis: LessonBasis?
   public let visual: LessonVisual?
   public let heard: HeardWriting?
+
+  public init(
+    question: String, context: String? = nil, options: [Option], basis: LessonBasis? = nil,
+    visual: LessonVisual? = nil, heard: HeardWriting? = nil
+  ) {
+    self.question = question
+    self.context = context
+    self.options = options
+    self.basis = basis
+    self.visual = visual
+    self.heard = heard
+  }
 }
 
 /// A screen for a child who doesn't read yet: the voice says its text, and this is the little it shows.
 public struct HeardWriting: Codable, Hashable, Sendable {
   public let words: String?
+
+  public init(words: String?) { self.words = words }
 }
 
 public struct StepVoice: Codable, Hashable, Sendable {
   public struct Option: Codable, Hashable, Sendable {
     public let audioUrl: URL?
     public let reasonAudioUrl: URL?
+
+    public init(audioUrl: URL?, reasonAudioUrl: URL?) {
+      self.audioUrl = audioUrl
+      self.reasonAudioUrl = reasonAudioUrl
+    }
   }
 
   /// The box one thing has to itself, as shares of the picture, and the number it's said as.
@@ -766,6 +796,12 @@ public struct StepVoice: Codable, Hashable, Sendable {
   public let count: [Counted]?
   /// By option id.
   public let options: [String: Option]?
+
+  public init(audioUrl: URL?, count: [Counted]?, options: [String: Option]?) {
+    self.audioUrl = audioUrl
+    self.count = count
+    self.options = options
+  }
 
   public var urls: [URL] {
     ([audioUrl] + (count ?? []).map(\.audioUrl)

@@ -23,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,6 +49,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.audio.SpeechState
+import com.zoonk.android.feature.audio.SpokenAudio
 import com.zoonk.android.feature.audio.SpokenText
 import com.zoonk.android.feature.audio.rememberSpokenAudio
 import com.zoonk.android.feature.player.engine.LessonPlayerState
@@ -57,6 +59,7 @@ import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepImage
+import com.zoonk.android.feature.player.model.StepVoice
 import com.zoonk.android.ui.components.MissingPicture
 import com.zoonk.android.ui.components.PictureFrame
 import com.zoonk.android.ui.components.PictureShape
@@ -85,11 +88,32 @@ private val SIDEWAYS_HEIGHT = 340.dp
 
 private enum class HeardResult { Right, Wrong }
 
-private data class HeardAnswer(
+/** [reason] is empty and [isCorrect] false until somebody checks an answer that comes without its key. */
+@Immutable
+internal data class HeardAnswer(
     val id: String,
     val name: String,
     val reason: String,
     val isCorrect: Boolean,
+)
+
+/** What a screen shows and says to a child who doesn't read yet, whoever asks it. */
+@Immutable
+internal data class HeardScreen(
+    val id: String,
+    val asked: String,
+    val words: String?,
+    val image: StepImage?,
+    val optionPictures: Map<String, StepImage>,
+    val voice: StepVoice?,
+    val answers: List<HeardAnswer>,
+)
+
+/** [isFixing]: a first miss, whose right answer stays a secret. */
+@Immutable
+internal data class HeardVerdict(
+    val isCorrect: Boolean,
+    val isFixing: Boolean = false,
 )
 
 /**
@@ -105,38 +129,64 @@ internal fun HeardView(
     actions: StepActions,
     language: LessonLanguage,
 ) {
-    val audio = language.speech?.let { rememberSpokenAudio(it, language.languages.learner) }
-    val cantListen = actions.cantListen
     val check = (step.content as? StepContent.Check)?.content
     val explanation = (step.content as? StepContent.Explanation)?.content
-    val answers = check?.options.orEmpty().map { HeardAnswer(it.id, it.text, it.reason, it.isCorrect) }
-    val pickedId = (state.answers[step.id] as? LessonAnswer.Check)?.optionId
-    val fixing = state.missedTry != null && step.id !in state.results
     val verdict = state.results[step.id] ?: state.missedTry
+
+    ListenMenuOption(actions)
+    HeardScreenView(
+        HeardScreen(
+            id = step.id,
+            asked = check?.question ?: explanation?.text.orEmpty(),
+            words = check?.heard?.words ?: explanation?.heard?.words,
+            image = step.image,
+            optionPictures = step.optionPictures,
+            voice = step.voice,
+            answers = check?.options.orEmpty().map { HeardAnswer(it.id, it.text, it.reason, it.isCorrect) },
+        ),
+        audio = language.speech?.let { rememberSpokenAudio(it, language.languages.learner) },
+        cantListen = actions.cantListen,
+        pickedId = (state.answers[step.id] as? LessonAnswer.Check)?.optionId,
+        verdict = verdict?.let { HeardVerdict(it.isCorrect, isFixing = state.missedTry != null && step.id !in state.results) },
+        locked = locked,
+        // One answered before is opened to be heard again, from its question.
+        saysWhy = !state.reviewing,
+        onEngage = actions::engage,
+    ) { actions.select(LessonAnswer.Check(it)) }
+}
+
+/** The screen itself, in a lesson, a practice or a test. */
+@Composable
+internal fun HeardScreenView(
+    screen: HeardScreen,
+    audio: SpokenAudio?,
+    cantListen: Boolean,
+    pickedId: String?,
+    verdict: HeardVerdict?,
+    locked: Boolean,
+    saysWhy: Boolean = true,
+    onEngage: () -> Unit = {},
+    onPick: (id: String) -> Unit,
+) {
+    val answers = screen.answers
+    val voice = screen.voice
     val picked = answers.find { it.id == pickedId }?.takeIf { verdict != null }
-    val reasonUrl =
-        picked?.takeUnless { state.reviewing }?.let {
-            step.voice
-                ?.options
-                ?.get(it.id)
-                ?.reasonAudioUrl
-        }
+    val reasonUrl = picked?.takeIf { saysWhy }?.let { voice?.options?.get(it.id)?.reasonAudioUrl }
     // What was said last, kept through a rotation so nothing is said twice.
-    var said by rememberSaveable(step.id) { mutableStateOf<String?>(null) }
-    var counted by rememberSaveable(step.id) { mutableStateOf(emptyList<Int>()) }
-    var showsHand by rememberSaveable(step.id) { mutableStateOf(true) }
+    var said by rememberSaveable(screen.id) { mutableStateOf<String?>(null) }
+    var counted by rememberSaveable(screen.id) { mutableStateOf(emptyList<Int>()) }
+    var showsHand by rememberSaveable(screen.id) { mutableStateOf(true) }
 
     fun say(url: String?) {
         if (url != null && !cantListen) audio?.speak(listOf(SpokenText(null, recording = url)))
     }
 
-    ListenMenuOption(actions)
-    LaunchedEffect(step.id, cantListen) {
+    LaunchedEffect(screen.id, cantListen) {
         if (cantListen) {
             audio?.cancel()
         } else if (said == null) {
             said = OPENING
-            say(step.voice?.audioUrl)
+            say(voice?.audioUrl)
         }
     }
     LaunchedEffect(reasonUrl) {
@@ -147,19 +197,18 @@ internal fun HeardView(
         }
     }
 
-    val asked = check?.question ?: explanation?.text.orEmpty()
-    val showsWords = cantListen || audio?.state is SpeechState.Failed || step.voice?.audioUrl == null
+    val showsWords = cantListen || audio?.state is SpeechState.Failed || voice?.audioUrl == null
     // Read instead of heard, what a verdict means takes the question's place, as it does in the voice.
-    val says = picked?.reason?.takeIf { showsWords } ?: asked
+    val says = picked?.reason?.takeIf { showsWords } ?: screen.asked
     val height = LocalStepViewHeight.current
     val sideways = height != null && height < SIDEWAYS_HEIGHT
 
     val picture: @Composable (Modifier) -> Unit = { modifier ->
-        step.image?.let {
-            Box(modifier.heightIn(max = if (check == null) ALONE_HEIGHT else ASKED_HEIGHT), Alignment.Center) {
-                HeardPicture(it, if (check == null) PictureFrame.Hero else PictureFrame.Question, PictureShape.Landscape) {
-                    CountedThings(step.voice?.count.orEmpty(), counted, showsHand, Modifier.matchParentSize()) { touched, number ->
-                        actions.engage()
+        screen.image?.let {
+            Box(modifier.heightIn(max = if (answers.isEmpty()) ALONE_HEIGHT else ASKED_HEIGHT), Alignment.Center) {
+                HeardPicture(it, if (answers.isEmpty()) PictureFrame.Hero else PictureFrame.Question, PictureShape.Landscape) {
+                    CountedThings(voice?.count.orEmpty(), counted, showsHand, Modifier.matchParentSize()) { touched, number ->
+                        onEngage()
                         counted = touched
                         showsHand = false
                         say(number.audioUrl)
@@ -169,7 +218,7 @@ internal fun HeardView(
         }
     }
     val rest: @Composable () -> Unit = {
-        (check?.heard?.words ?: explanation?.heard?.words)?.let {
+        screen.words?.let {
             Text(it, style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center)
         }
         SaidWords(says, showsWords)
@@ -179,21 +228,16 @@ internal fun HeardView(
                 playing =
                     audio?.state == SpeechState.Playing || audio?.state == SpeechState.Loading,
             ) {
-                actions.engage()
+                onEngage()
                 counted = emptyList()
-                say(reasonUrl ?: step.voice?.audioUrl)
+                say(reasonUrl ?: voice?.audioUrl)
             }
         }
         if (answers.isNotEmpty()) {
-            HeardAnswers(step, answers, pickedId, verdict != null, fixing, locked, showsWords) { answer ->
+            HeardAnswers(screen, pickedId, verdict, locked, showsWords) { answer ->
                 said = answer.id
-                actions.select(LessonAnswer.Check(answer.id))
-                say(
-                    step.voice
-                        ?.options
-                        ?.get(answer.id)
-                        ?.audioUrl,
-                )
+                onPick(answer.id)
+                say(voice?.options?.get(answer.id)?.audioUrl)
             }
         }
         SpokenVerdict(verdict?.isCorrect, picked?.reason)
@@ -320,11 +364,9 @@ private fun EarButton(
 
 @Composable
 private fun HeardAnswers(
-    step: LessonStep,
-    answers: List<HeardAnswer>,
+    screen: HeardScreen,
     pickedId: String?,
-    checked: Boolean,
-    fixing: Boolean,
+    verdict: HeardVerdict?,
     locked: Boolean,
     showsNames: Boolean,
     onPick: (HeardAnswer) -> Unit,
@@ -333,16 +375,24 @@ private fun HeardAnswers(
         Modifier.fillMaxWidth().padding(top = BADGE_SIZE / 2).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        answers.forEach { answer ->
+        screen.answers.forEach { answer ->
             val picked = answer.id == pickedId
             val result =
                 when {
-                    !checked -> null
-                    answer.isCorrect && !fixing -> HeardResult.Right
+                    verdict == null -> null
+                    answer.isCorrect && !verdict.isFixing -> HeardResult.Right
                     picked && !answer.isCorrect -> HeardResult.Wrong
                     else -> null
                 }
-            HeardAnswerCard(step, answer, picked, result, !locked, showsNames, Modifier.weight(1f)) { onPick(answer) }
+            HeardAnswerCard(
+                screen.optionPictures[answer.id],
+                answer,
+                picked,
+                result,
+                !locked,
+                showsNames,
+                Modifier.weight(1f),
+            ) { onPick(answer) }
         }
     }
 }
@@ -350,7 +400,7 @@ private fun HeardAnswers(
 /** Nothing lies over its picture, whose every part may count: the pick is its edge, and the verdict sits on it. */
 @Composable
 private fun HeardAnswerCard(
-    step: LessonStep,
+    picture: StepImage?,
     answer: HeardAnswer,
     picked: Boolean,
     result: HeardResult?,
@@ -381,7 +431,7 @@ private fun HeardAnswerCard(
                 }.padding(6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            step.optionPictures[answer.id]?.let {
+            picture?.let {
                 HeardPicture(
                     it,
                     PictureFrame.Question,
@@ -391,9 +441,7 @@ private fun HeardAnswerCard(
                     word = answer.name.takeUnless { showsNames },
                 )
             }
-            if (showsNames ||
-                answer.id !in step.optionPictures
-            ) {
+            if (showsNames || picture == null) {
                 Text(answer.name, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
             }
         }
