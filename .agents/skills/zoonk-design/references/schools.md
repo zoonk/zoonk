@@ -30,7 +30,7 @@ How the schools app (`apps/schools`, its iPhone and Android apps) shows a school
 - **Attendance is never closed.** "24 of 26 here" opens it again wherever it shows, since a child who walks in at 7:50 and stays marked away is a family told something untrue. A health alert is read under the child's name without a press.
 - **A piece of work says what its day is** ("By Friday", "Due Sun, Dec 13", "Given Tuesday"): a day alone read as given, as due and as late.
 - **Messages have one row a person,** as every phone does, and one question at a time on top, the next a press after it. An answer somebody pressed has a check, so it never reads as typed.
-- **Once half a class has its grade, the black button asks the rest for theirs,** and not while they're typed.
+- **Once half a class has its grade, the black button asks the rest for theirs,** never sooner.
 - **Before its day a plan prints,** and "Start class" waits in the "…".
 - **Giving work takes two presses,** because the page opens on the best guess, already filled in.
 - **"They don't know where Omar is" is an alarm, never an answer,** and "No answer" stands beside it, or a phone that rang out raises one. It stays on every private page of the people responsible until somebody says where Omar was found.
