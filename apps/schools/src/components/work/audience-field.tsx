@@ -1,6 +1,5 @@
 "use client";
 
-import { FaceWall, FaceWallPerson } from "@zoonk/learn/_components/face-wall";
 import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { Button } from "@zoonk/ui/components/button";
@@ -16,6 +15,7 @@ import { Toggle } from "@zoonk/ui/components/toggle";
 import { ChevronsUpDownIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { PickStudents } from "../look/pick-students";
 import { ON_COVER_CLASS } from "../look/school-cover";
 import { type Audience, type GivenTo, useAudienceWords } from "./use-audience";
 
@@ -23,7 +23,6 @@ type Student = GivenTo["students"][number];
 
 const SHOWN = 3;
 const SMALL = 20;
-const WALL = 44;
 
 /** Their grounds alone: at this size nobody reads initials. */
 function SomeFaces({ students }: { students: readonly Student[] }) {
@@ -58,7 +57,6 @@ function AudienceSheet({
   const all = given.students.map(({ enrollmentId }) => enrollmentId);
   const [picked, setPicked] = useState<Audience>(audience);
   const ids = picked ?? all;
-  const isAll = ids.length === all.length;
   const isThese = these?.length === ids.length && these.every((id) => ids.includes(id));
 
   return (
@@ -67,16 +65,13 @@ function AudienceSheet({
         <SheetHeader>
           <DrawerTitle>{nameField([])}</DrawerTitle>
         </SheetHeader>
-        <DrawerContent className="flex flex-col gap-5 pt-2">
-          <div className="flex flex-wrap gap-2">
-            <Toggle
-              onPressedChange={() => setPicked(isAll ? [] : null)}
-              pressed={isAll}
-              size="lg"
-              variant="outline"
-            >
-              {everybody}
-            </Toggle>
+        <DrawerContent className="pt-2">
+          <PickStudents
+            everybody={everybody}
+            onPick={(now) => setPicked(now.length === all.length ? null : now)}
+            picked={ids}
+            students={given.students}
+          >
             {these && (
               <Toggle
                 onPressedChange={() => setPicked(these)}
@@ -87,30 +82,7 @@ function AudienceSheet({
                 {nameField(these)}
               </Toggle>
             )}
-          </div>
-          <FaceWall className="mx-0! justify-between" size={WALL}>
-            {given.students.map(({ enrollmentId, name, personId }) => {
-              const isPicked = ids.includes(enrollmentId);
-
-              return (
-                <FaceWallPerson
-                  isPicked={isPicked}
-                  key={enrollmentId}
-                  label={name.short}
-                  open={{
-                    onClick: () =>
-                      setPicked(
-                        isPicked ? ids.filter((id) => id !== enrollmentId) : [...ids, enrollmentId],
-                      ),
-                  }}
-                  person={{ id: personId, name: name.full }}
-                >
-                  {/* A class picked whole would be a wall of black: each keeps their ground, and the check says it. */}
-                  <span className="text-[34cqw] leading-none font-medium">{name.initials}</span>
-                </FaceWallPerson>
-              );
-            })}
-          </FaceWall>
+          </PickStudents>
         </DrawerContent>
         <DrawerFooter>
           <span className="me-auto self-center text-sm font-medium tabular-nums" role="status">

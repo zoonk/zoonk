@@ -10,6 +10,7 @@ import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
+import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { ChevronDownIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -38,12 +39,18 @@ export function LanguageCover({
   const asked = rule?.minutes ?? 0;
   const { count, done } = classProgress(week);
   const [isOpen, setIsOpen] = useState(false);
+  const startsThen = t("Starts {date}", { date: format(starts) });
 
   const save = (given: { enrollmentIds: string[]; minutes: number }) =>
     change(() => minutesAction({ classSubjectId, ...given }), {
       onDone: () => {
         setIsOpen(false);
         router.refresh();
+
+        // This week keeps what it had, so the page alone wouldn't say it was saved.
+        if (given.minutes > 0 && starts > week.from) {
+          showSuccessToast(startsThen);
+        }
       },
     });
 
@@ -126,7 +133,7 @@ export function LanguageCover({
           )
         }
         ground="language"
-        line={isAhead ? t("Starts {date}", { date: format(starts) }) : t("This week")}
+        line={isAhead ? startsThen : t("This week")}
         title={
           count > 0
             ? t({
