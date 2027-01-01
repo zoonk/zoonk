@@ -1,4 +1,4 @@
-import { levelTestQuestions } from "@zoonk/testing/fixtures/level-tests";
+import { levelTestConfirmations, levelTestQuestions } from "@zoonk/testing/fixtures/level-tests";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { describe, expect, it } from "vitest";
 import {
@@ -9,19 +9,9 @@ import { type LanguagePath } from "../../library/courses/load-language-path";
 import { readCheck, showCheck, takeCheckAnswer } from "./level-check";
 
 const bank: LevelTestBank = {
-  confirmations: (["reading", "listening"] as const).flatMap((skill) =>
-    CEFR_LEVELS.flatMap((level) =>
-      [0, 1].map((index) => ({
-        answerIndices: [0, 2],
-        id: `confirm-${skill}-${level}-${index}`,
-        level,
-        options: ["right", "b", "right too", "d", "e"],
-        passage: "",
-        question: "",
-        skill,
-      })),
-    ),
-  ),
+  confirmations: levelTestConfirmations(CEFR_LEVELS, {
+    options: ["right", "b", "right too", "d", "e"],
+  }),
   questions: levelTestQuestions(CEFR_LEVELS, { count: 12 }),
   speaking: [],
 };

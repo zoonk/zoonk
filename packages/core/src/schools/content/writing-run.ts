@@ -29,6 +29,11 @@ export type LanguageRun = PieceRun & {
   lessonId: string | null;
 };
 
+export type LevelTestRun = PieceRun & {
+  kind: "levelTest";
+  pair: { language: string; targetLanguage: string };
+};
+
 /** One piece this run writes: its row, and the school that pays for it, which may not be the other piece's. */
 export type PieceRun = { schoolId?: string; writingId: string };
 
@@ -147,13 +152,21 @@ async function readTaskInput({
  */
 export async function beginWriting(
   key: WritingKey,
-): Promise<LanguageRun | OwnLessonRun | WritingRun | null> {
+): Promise<LanguageRun | LevelTestRun | OwnLessonRun | WritingRun | null> {
   const rows = await takeWriting(key);
   const open = (rows ?? []).filter(({ state }) => state === "writing");
   const [first] = open;
 
   if (!rows || !first) {
     return null;
+  }
+
+  if (first.piece === "levelTest") {
+    return {
+      ...toPiece(first),
+      kind: "levelTest",
+      pair: { language: key.language, targetLanguage: first.subjectKey },
+    };
   }
 
   if (first.piece === "languageLesson") {

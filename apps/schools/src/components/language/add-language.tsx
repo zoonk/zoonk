@@ -145,8 +145,8 @@ function StartingPoint({
     }
 
     change(() => giveLanguageAction({ classId, reads, start, targetLanguage }), {
-      onDone: () => {
-        router.push(getClassPath(classId));
+      onDone: ({ classSubjectId }) => {
+        router.push(getClassPath(classId, classSubjectId));
         router.refresh();
       },
     });
