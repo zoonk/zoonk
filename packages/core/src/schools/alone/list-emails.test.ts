@@ -9,20 +9,12 @@ import { ready } from "../_test-utils/test-school";
 import { changeSchool } from "../access/run-school-capability";
 import { unseal } from "../access/seal";
 import { bring } from "../imports/_test-utils/bring";
+import { listStudentEmails } from "../imports/_test-utils/list-student-emails";
 import { answerImport, saveImport } from "../imports/import-capabilities";
 
 vi.mock("@zoonk/auth", () => import("../../../../auth/src/testing"));
 
-const readEmails = ({ within }: TeacherAlone) =>
-  within(async (client) => {
-    const rows = await client.query.studentEmails.findMany({
-      columns: { address: true },
-      orderBy: { address: "asc" },
-      with: { person: { columns: { givenName: true } } },
-    });
-
-    return rows.map(({ address, person }) => `${person.givenName} ${address}`);
-  });
+const readEmails = ({ within }: TeacherAlone) => within(listStudentEmails);
 
 const readContent = async ({ within }: TeacherAlone, id: string) => {
   const row = await within((client) =>

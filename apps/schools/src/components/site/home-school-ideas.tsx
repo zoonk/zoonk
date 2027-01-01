@@ -32,7 +32,7 @@ export async function PrincipalIdea() {
               message: "A principal’s morning: a family to call, then what’s waiting.",
             })}
             at={[100, 60, 380, -4]}
-            cut={625}
+            cut={640}
             name="principal"
             phone={[50, 20, 290, -4]}
           />
@@ -67,7 +67,7 @@ export async function ListIdea({ tone }: Pick<React.ComponentProps<typeof IdeaFi
               message: "A list that was read: 412 students, and two questions.",
             })}
             at={[130, 50, 340, 4]}
-            cut={520}
+            cut={530}
             name="list"
             phone={[90, 10, 250, 4]}
           />

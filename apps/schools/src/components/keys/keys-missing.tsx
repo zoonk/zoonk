@@ -1,3 +1,4 @@
+import { NEW_SCHOOL_PATH } from "@/lib/new-school-path";
 import { getSetupPath } from "@/lib/setup-paths";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
@@ -12,7 +13,7 @@ export function KeysMissing({
   schoolId,
 }: {
   canChange: boolean;
-  missing: "age" | "ask" | "helpers" | "records" | "year";
+  missing: "age" | "ask" | "helpers" | "records" | "school" | "year";
   schoolId: string;
 }) {
   const t = useExtracted();
@@ -69,6 +70,24 @@ export function KeysMissing({
           line={t("Your school has to sign up for students this young.")}
           picture={getKindPicture("school")}
           title={t("This class can’t log in")}
+        />
+      </CoverShelf>
+    );
+  }
+
+  if (missing === "school") {
+    return (
+      <CoverShelf>
+        <SchoolCover
+          actions={
+            <EnterLink href={NEW_SCHOOL_PATH} size="lg">
+              {t("Add my school")}
+            </EnterLink>
+          }
+          ground="calm"
+          line={t("Where you teach, students log in once the school says yes.")}
+          picture={getKindPicture("school")}
+          title={t("Your school signs up first")}
         />
       </CoverShelf>
     );

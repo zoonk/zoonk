@@ -13,9 +13,12 @@ import { ChevronDownIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { minutesAction } from "./actions";
-import { AmountTiles, DEFAULT_MINUTES } from "./amount-tiles";
+import { AmountAnswers, DEFAULT_MINUTES } from "./amount-tiles";
 import { MinutesSheet } from "./minutes-sheet";
 import { classProgress } from "./week";
+
+/** A cover has room for three, and its title counts the class. */
+const MOST_FACES = 3;
 
 /** A class that learns a language: who did this week's minutes, or how many to ask for. */
 export function LanguageCover({
@@ -33,7 +36,6 @@ export function LanguageCover({
   const { change, pending } = useChange();
   const { canTeach, rule, starts, suggest } = report;
   const asked = rule?.minutes ?? 0;
-  const [minutes, setMinutes] = useState(asked || (suggest ?? DEFAULT_MINUTES));
   const [isOpen, setIsOpen] = useState(false);
 
   const save = (given: { enrollmentIds: string[]; minutes: number }) =>
@@ -50,12 +52,14 @@ export function LanguageCover({
       onClose={() => setIsOpen(false)}
       onSave={save}
       report={report}
-      startsWith={minutes}
+      startsWith={asked || (suggest ?? DEFAULT_MINUTES)}
       week={week}
     />
   );
 
-  const people = week.students.map(({ name, personId }) => ({ id: personId, name: name.full }));
+  const faces = week.students
+    .slice(0, MOST_FACES)
+    .map(({ name, personId }) => ({ id: personId, name: name.full }));
 
   const seeWho = (
     <LearnLink
@@ -70,21 +74,12 @@ export function LanguageCover({
     return (
       <>
         <SchoolCover
-          actions={
-            <Button
-              busy={pending && !isOpen}
-              onClick={() => save({ enrollmentIds: [], minutes })}
-              size="lg"
-            >
-              {t({
-                description:
-                  "[button] A teacher asks a class to practice a language this much each week.",
-                message: "Ask for {count, plural, one {# minute} other {# minutes}}",
-                values: { count: minutes },
-              })}
-            </Button>
+          fields={
+            <AmountAnswers
+              disabled={pending}
+              onAnswer={(minutes) => save({ enrollmentIds: [], minutes })}
+            />
           }
-          fields={<AmountTiles className={ON_COVER_CLASS} minutes={minutes} onPick={setMinutes} />}
           ground="language"
           note={
             <Button onClick={() => setIsOpen(true)} size="sm" variant="ghost">
@@ -109,7 +104,7 @@ export function LanguageCover({
     <>
       <SchoolCover
         actions={seeWho}
-        art={<CoverFaces people={people} />}
+        art={<CoverFaces people={faces} />}
         chip={
           canTeach && (
             <Button

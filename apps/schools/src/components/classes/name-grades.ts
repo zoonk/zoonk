@@ -16,7 +16,7 @@ export function nameGrades({
   classes: Listed["classes"];
   data: Listed;
   language: string;
-  /** What a class with no teacher says. */
+  /** What a class with no teacher says. One with no subject yet has nothing for anybody to teach. */
   nobody: string;
 }): GradeOfClasses[] {
   const orderOf = (gradeKeys: readonly string[]) =>
@@ -28,10 +28,10 @@ export function nameGrades({
       const gradeKeys = inGrade[0]?.gradeKeys ?? [];
 
       return {
-        classes: inGrade.map(({ id, name, teachers }) => ({
+        classes: inGrade.map(({ id, name, subjects, teachers }) => ({
           id,
           name,
-          teachers: nameSome(teachers) || nobody,
+          teachers: nameSome(teachers) || (subjects.length > 0 ? nobody : ""),
         })),
         key: gradeKeys.join(" "),
         // A university has one, which tells no class from another.

@@ -50,7 +50,8 @@
               "roles": [{ "name": null, "role": "principal" }],
               "timeZone": "America/Los_Angeles"
             }
-          ]
+          ],
+          "age": null
         }
       }
     },

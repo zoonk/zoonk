@@ -116,7 +116,7 @@ export default async function DuolingoForSchoolsPage() {
           values: { notice },
         })}
         scene={
-          <Scene height={780} phone={550}>
+          <Scene height={860} phone={650}>
             <Piece
               alt={t({
                 description: "Describes a picture for people who can't see it.",

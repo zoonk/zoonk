@@ -23,14 +23,14 @@ export async function CodeIdea() {
           "A lesson, something to do without screens, a worksheet and a quick check, all matched to your official curriculum. Change whatever you like.",
       })}
       scene={
-        <Scene height={860} phone={640}>
+        <Scene height={700} phone={480}>
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
               message: "A curriculum code typed in the library, and what it finds.",
             })}
             at={[10, 60, 330, -4]}
-            cut={410}
+            cut={412}
             name="library"
             phone={[16, 20, 230, -4]}
           />
@@ -40,7 +40,7 @@ export async function CodeIdea() {
               message: "A class for that code, step by step, with its worksheet.",
             })}
             at={[270, 190, 340, 3]}
-            cut={640}
+            cut={455}
             layer={3}
             name="plan"
             phone={[140, 170, 235, 3]}
@@ -117,14 +117,14 @@ export async function AttendanceIdea() {
           "Everyone starts as here. The family of a student who isn’t gets a message and answers with a tap, with no app to install.",
       })}
       scene={
-        <Scene height={880} phone={640}>
+        <Scene height={760} phone={550}>
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
               message: "Taking attendance by tapping who’s away.",
             })}
             at={[0, 70, 340, -5]}
-            cut={645}
+            cut={640}
             name="attendance"
             phone={[14, 20, 220, -5]}
           />
@@ -134,7 +134,7 @@ export async function AttendanceIdea() {
               message: "What the family sees: what happened, with three answers to tap.",
             })}
             at={[290, 250, 320, 4]}
-            cut={485}
+            cut={500}
             layer={3}
             name="absence"
             phone={[158, 230, 215, 4]}

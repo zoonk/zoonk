@@ -244,10 +244,11 @@ export const saveImport = defineSchoolChange({
       year,
     });
 
-    // What a teacher alone kept until somebody said whose it is: a younger student's, or a family's.
-    const { sheets } = isLetInAlone(school)
-      ? keepNeeded({ ...content, keepsEmails: false, keepsRecords: false, place })
-      : content;
+    // What a teacher alone kept until somebody said whose it is: a younger student's, or a family's. Our team may have
+    // stopped them since the list was read, so it asks what the school keeps and not whether its students get in.
+    const { sheets } = school.keepsRecords
+      ? content
+      : keepNeeded({ ...content, keepsEmails: false, keepsRecords: false, place });
 
     foundRow(
       await db
