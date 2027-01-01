@@ -122,7 +122,9 @@ private struct AskedView: View {
         Button {
           store.change { $0.show() }
         } label: {
-          Text("Show everyone the answer", tableName: "Teacher")
+          Text(
+            "Show everyone the answer", tableName: "Teacher",
+            comment: "[button] Puts the right answer on the class's big screen.")
         }
         .buttonStyle(.mainAction)
       }

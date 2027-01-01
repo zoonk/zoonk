@@ -3431,7 +3431,7 @@
                     "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
                     "terms": {
                       "1": {
-                        "comment": "Reads long texts calmly and tells what happened in her own order.",
+                        "comment": "Reads long texts calmly and tells what happened in order.",
                         "gradeKey": "6",
                         "lines": [],
                         "value": 91
@@ -3539,7 +3539,7 @@
                   "value": 58
                 },
                 {
-                  "comment": "Reads long texts calmly and tells what happened in her own order.",
+                  "comment": "Reads long texts calmly and tells what happened in order.",
                   "gradeKey": "6",
                   "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
                   "key": "english",

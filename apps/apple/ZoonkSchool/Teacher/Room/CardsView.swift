@@ -89,7 +89,9 @@ struct CardsView: View {
             comment: "Keeps what a class answered to one question of a test, which nobody sees yet."
           )
         } else {
-          Text("Show everyone the answer", tableName: "Teacher")
+          Text(
+            "Show everyone the answer", tableName: "Teacher",
+            comment: "[button] Puts the right answer on the class's big screen.")
         }
       }
       .buttonStyle(.mainAction)

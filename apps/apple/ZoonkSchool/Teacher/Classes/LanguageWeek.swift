@@ -300,7 +300,7 @@ private struct LanguageStudentScreen: View {
             Label {
               Text(
                 "Start \(student.name.short) somewhere else", tableName: "Teacher",
-                comment: "[button] Moves a student to another part of a language course.")
+                comment: "Moves a student to another part of a language course.")
             } icon: {
               Image(systemName: "mappin")
             }
@@ -476,7 +476,9 @@ private struct LanguageStartSheet: View {
     let read = store.places[place]
 
     DetailsSheet(
-      title: Text("Start \(name) somewhere else", tableName: "Teacher"),
+      title: Text(
+        "Start \(name) somewhere else", tableName: "Teacher",
+        comment: "Moves a student to another part of a language course."),
       note: change.problem.map { _ in BarNote(AmountTiles.notSaved) }
     ) {
       Section {

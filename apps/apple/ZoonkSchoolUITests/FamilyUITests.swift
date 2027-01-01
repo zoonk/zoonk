@@ -54,10 +54,10 @@ struct FamilyUITests {
     let field = app.textViews["Your message"].firstMatch
     try #require(field.waitForExistence(timeout: 10))
     // The cursor is there already.
-    field.type("Ava left her jacket in the classroom.")
+    field.type("Ava left a jacket in the classroom.")
     try press("Send")
     try find("The school keeps these messages.")
-    try find("Ava left her jacket in the classroom.")
+    try find("Ava left a jacket in the classroom.")
   }
 
   @Test func whatTheOfficeHasToAnswerCanBeTakenBack() throws {

@@ -87,7 +87,7 @@ private struct ClassMenu: ViewModifier {
             Label {
               Text(
                 "Ask the class", tableName: "Teacher",
-                comment: "[button] A teacher asks questions to a whole class at once.")
+                comment: "On a button. A teacher asks questions to a whole class at once.")
             } icon: {
               Image(systemName: "megaphone")
             }
@@ -341,7 +341,7 @@ private struct SeenClassPage: View {
         Door(
           String(
             localized: "Ask the class", table: "Teacher",
-            comment: "[button] A teacher asks questions to a whole class at once."),
+            comment: "On a button. A teacher asks questions to a whole class at once."),
           kind: .askClass
         ) {
           router.open(

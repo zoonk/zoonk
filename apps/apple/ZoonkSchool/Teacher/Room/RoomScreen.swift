@@ -71,7 +71,7 @@ private struct RoomBefore: View {
     .taskTitle(
       Text(
         "Ask the class", tableName: "Teacher",
-        comment: "[button] A teacher asks questions to a whole class at once.")
+        comment: "On a button. A teacher asks questions to a whole class at once.")
     )
     .taskClose { CloseButton { dismiss() } }
     .loads(read, refreshable: false)
@@ -121,7 +121,7 @@ private struct RoomStart: View {
         Button {
           isRace = false
         } label: {
-          Text("Back", tableName: "Teacher", comment: "[button] Goes back to the page before.")
+          Text("Back", tableName: "Teacher", comment: "Goes back to the page before.")
         }
         .buttonStyle(.outline)
         startButton(set, teams)
@@ -327,7 +327,11 @@ private struct RoomStart: View {
         }
       }
     case .questions:
-      DetailsSheet(title: Text("Questions", tableName: "Teacher")) {
+      DetailsSheet(
+        title: Text(
+          "Questions", tableName: "Teacher",
+          comment: "[question-label] The questions a class is answering.")
+      ) {
         Section { if let set = room.set { list(questions(of: set)).listBlock() } }
       }
     }

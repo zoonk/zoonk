@@ -28,7 +28,7 @@
               "original": null,
               "state": "sent",
               "title": "About Ava",
-              "words": "Ava left her jacket in the classroom."
+              "words": "Ava left a jacket in the classroom."
             },
             {
               "answer": null,
@@ -244,7 +244,7 @@
               "original": null,
               "state": "sent",
               "title": "About Ava",
-              "words": "Ava left her jacket in the classroom."
+              "words": "Ava left a jacket in the classroom."
             }
           ],
           "other": {
@@ -274,7 +274,7 @@
             "language": "en",
             "name": "Grace Lin",
             "schoolId": "efd263be-8fb0-73f7-8cac-eb3d44ffb1cd",
-            "words": "Ava left her jacket in the classroom.",
+            "words": "Ava left a jacket in the classroom.",
             "childIds": ["c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d"],
             "isMine": false,
             "withId": "4879797e-eb65-7042-8b27-a6b006cd2334",
@@ -1148,7 +1148,7 @@
                     "id": "26eccb9e-1b52-7e5b-8c66-95e61cc4083d",
                     "terms": {
                       "1": {
-                        "comment": "Reads long texts calmly and tells what happened in her own order.",
+                        "comment": "Reads long texts calmly and tells what happened in order.",
                         "gradeKey": "6",
                         "lines": [],
                         "value": 91
@@ -1274,7 +1274,7 @@
                   "value": 58
                 },
                 {
-                  "comment": "Reads long texts calmly and tells what happened in her own order.",
+                  "comment": "Reads long texts calmly and tells what happened in order.",
                   "gradeKey": "6",
                   "id": "26eccb9e-1b52-7e5b-8c66-95e61cc4083d",
                   "key": "english",
@@ -1763,7 +1763,7 @@
       "sent": {
         "personId": "c7b7fb28-5a2b-77f7-8b9f-25c447c2e74d",
         "teacherId": "4879797e-eb65-7042-8b27-a6b006cd2334",
-        "words": "Ava left her jacket in the classroom."
+        "words": "Ava left a jacket in the classroom."
       },
       "body": { "data": { "deliveryId": "01a2a9b7-2384-7cfb-9810-438db79bcfb5" } }
     },

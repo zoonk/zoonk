@@ -128,7 +128,7 @@ private struct LanguageMinutesSheet: View {
         } label: {
           Text(
             "Stop", tableName: "Teacher",
-            comment: "[button] A class stops having minutes to practice each week.")
+            comment: "On a button. A class stops having minutes to practice each week.")
         }
         .quietAction()
       }
