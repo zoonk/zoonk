@@ -40,7 +40,8 @@ describe(getEnergyData, () => {
 
     expect(result?.currentEnergy).toBe(70);
     expect(result?.days).toHaveLength(370);
-    expect(result?.days.every((day) => day.energy === null)).toBe(true);
+    expect(result?.days.slice(0, -1).every((day) => day.energy === null)).toBe(true);
+    expect(result?.days.at(-1)?.energy).toBe(70);
     expect(result?.insights).toBeNull();
   });
 
@@ -79,7 +80,7 @@ describe(getEnergyData, () => {
 
     expect(result?.days.at(-1)).toStrictEqual({
       date: new Date("2025-01-10T00:00:00Z"),
-      energy: null,
+      energy: 0,
     });
   });
 
@@ -114,7 +115,7 @@ describe(getEnergyData, () => {
     expect(result?.currentEnergy).toBe(0);
     expect(result?.days).toHaveLength(371);
     expect(result?.days.at(0)?.energy).toBe(0);
-    expect(result?.days.at(-1)?.energy).toBeNull();
+    expect(result?.days.at(-1)?.energy).toBe(0);
 
     expect(result?.insights).toStrictEqual({
       averageEnergy: 1 / lifetimeDayCount,
@@ -146,6 +147,7 @@ describe(getEnergyData, () => {
     const result = await getEnergyData();
 
     expect(result?.currentEnergy).toBe(49);
+    expect(result?.days.at(-1)?.energy).toBe(49);
     expect(result?.insights?.averageEnergy).toBeCloseTo(589 / 7);
     expect(result?.insights?.fullEnergyDays).toBe(1);
   });
@@ -177,7 +179,7 @@ describe(getEnergyData, () => {
 
     expect(result?.days.at(-1)).toStrictEqual({
       date: new Date("2026-01-11T00:00:00Z"),
-      energy: null,
+      energy: 70,
     });
   });
 });

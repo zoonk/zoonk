@@ -5,17 +5,20 @@ import {
 import { projectEnergyTimeline } from "./_utils/energy-timeline";
 import { type EnergyCursor, type EnergyData, type EnergyDay, MAX_ENERGY } from "./energy";
 
+/** Today hasn't ended, so it has the learner's current Energy, studied yet or not. */
 function buildEnergyDays({
+  currentEnergy,
   endDate,
   projectedDays,
   startDate,
 }: {
+  currentEnergy: number;
   endDate: Date;
   projectedDays: EnergyCursor[];
   startDate: Date;
 }): EnergyDay[] {
   const energyByDate = new Map(
-    projectedDays.map(
+    [...projectedDays, { date: endDate, energyAtEnd: currentEnergy }].map(
       (day) => [getContributionCalendarDateKey(day.date), day.energyAtEnd] as const,
     ),
   );
@@ -50,7 +53,12 @@ export function buildEnergyData({
 
   return {
     currentEnergy,
-    days: buildEnergyDays({ endDate, projectedDays: projection.visibleDays, startDate }),
+    days: buildEnergyDays({
+      currentEnergy,
+      endDate,
+      projectedDays: projection.visibleDays,
+      startDate,
+    }),
     insights:
       projection.averageEnergy === null
         ? null
