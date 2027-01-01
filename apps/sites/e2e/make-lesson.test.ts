@@ -41,7 +41,7 @@ async function writeLesson({ context, page, visitSite }: Fixtures): Promise<stri
     visitSite,
   });
 
-  await page.getByRole("link", { name: "New lesson" }).click();
+  await page.getByRole("link", { exact: true, name: "New" }).click();
   await page.getByRole("button", { name: /Do something with it/u }).click();
   await page.getByRole("textbox", { name: "Name of the lesson" }).fill(TITLE);
   await page.keyboard.press("Enter");
