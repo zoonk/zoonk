@@ -7,6 +7,7 @@ import { TopicUnits } from "@/components/library/topic-units";
 import { getSubjectPicture } from "@/components/look/kind-stickers";
 import { listFileClasses } from "@/lib/file-classes";
 import { getAnotherTopicPath } from "@/lib/library-paths";
+import { readClassAddress } from "@/lib/read-class-address";
 import { readDay, readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { showNearDay } from "@/lib/school-clock";
@@ -16,7 +17,6 @@ import { readName } from "@zoonk/core/schools/places/read-name";
 import { getPlanList } from "@zoonk/core/schools/teaching/get-plan-list";
 import { getEmptyTime } from "@zoonk/core/schools/teaching/plan-item";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
-import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { normalizeString } from "@zoonk/utils/string";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -38,15 +38,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** What a class does on one of its times: a topic of its year, or whatever its teacher types. */
-async function AnotherTopic({ params, searchParams }: Props) {
-  const [t, language, { classId: asked }, query] = await Promise.all([
+async function AnotherTopic(props: Props) {
+  const [t, { classId, language, query }] = await Promise.all([
     getExtracted(),
-    getAppLocale(),
-    params,
-    searchParams,
+    readClassAddress(props),
   ]);
 
-  const classId = readId(asked) ?? notFound();
   const [seen, answer] = await Promise.all([getClass({ classId }), getPlanList({ classId })]);
 
   if (seen.status === "signedOut") {

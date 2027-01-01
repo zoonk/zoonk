@@ -8,6 +8,7 @@ import { PlanSubjects } from "@/components/class-plan/plan-subjects";
 import { PlannedCards } from "@/components/class-plan/planned-cards";
 import { OwnLessons } from "@/components/library/own-lessons";
 import { ReadPage } from "@/components/library/page-skeleton";
+import { readClassAddress } from "@/lib/read-class-address";
 import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getClassPath, getClassPlanPath } from "@/lib/school-paths";
@@ -17,7 +18,6 @@ import { readName } from "@zoonk/core/schools/places/read-name";
 import { getPlanList } from "@zoonk/core/schools/teaching/get-plan-list";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
-import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -82,15 +82,12 @@ function WithNoCurriculum({
   );
 }
 
-async function ClassPlan({ params, searchParams }: Props) {
-  const [t, { classId: asked }, query, language] = await Promise.all([
+async function ClassPlan(props: Props) {
+  const [t, { classId, language, query }] = await Promise.all([
     getExtracted(),
-    params,
-    searchParams,
-    getAppLocale(),
+    readClassAddress(props),
   ]);
 
-  const classId = readId(asked) ?? notFound();
   const [seen, answer] = await Promise.all([getClass({ classId }), getPlanList({ classId })]);
 
   if (seen.status === "signedOut") {
