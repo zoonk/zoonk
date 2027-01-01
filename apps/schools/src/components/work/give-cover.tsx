@@ -96,11 +96,12 @@ export function GiveCover({
   isNamed?: boolean;
   what: What;
 }) {
-  const { give, isGiving, problem } = useGiveWork({ classId, className: given.className });
-  const { nameButton } = useAudienceWords(given);
+  const { give, isGiving, problem } = useGiveWork({ classId });
+  const { nameGiving } = useAudienceWords(given);
   const sayHow = useHow();
   const these = toThese({ forIds, students: given.students });
   const [audience, setAudience] = useState(these);
+  const giving = nameGiving(audience);
   const [dueOn, setDueOn] = useState<string | null>(given.dueDays[0] ?? null);
   const how = sayHow(what);
 
@@ -111,11 +112,14 @@ export function GiveCover({
           <EnterButton
             busy={isGiving}
             onClick={() =>
-              give({ classSubjectId, dueOn, enrollmentIds: audience ?? [], work: toWork(what) })
+              give(
+                { classSubjectId, dueOn, enrollmentIds: audience ?? [], work: toWork(what) },
+                giving.said,
+              )
             }
             size="lg"
           >
-            {nameButton(audience)}
+            {giving.button}
           </EnterButton>
         }
         chip={chip}
