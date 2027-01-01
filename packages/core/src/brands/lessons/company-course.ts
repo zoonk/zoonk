@@ -1,7 +1,10 @@
 import { AcademyCourseKind } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { pictureAreaSchema } from "../../library/steps/contract/product-screen-schemas";
+import {
+  pictureAreaSchema,
+  productVideoSchema,
+} from "../../library/steps/contract/product-screen-schemas";
 
 export const brandCourseProductSchema = z
   .object({ id: uuidSchema(), name: z.string(), slug: z.string() })
@@ -38,6 +41,20 @@ const lessonCoverSchema = z
   });
 
 export type LessonCover = z.infer<typeof lessonCoverSchema>;
+
+const courseOpeningSchema = z
+  .object({
+    picture: coverPictureSchema,
+    video: productVideoSchema
+      .nullable()
+      .meta({ description: "Plays over the picture, which is a moment of it" }),
+  })
+  .meta({
+    description: "What its first lesson opens on, which shows what people make or who teaches it",
+    id: "CourseOpening",
+  });
+
+export type CourseOpening = z.infer<typeof courseOpeningSchema>;
 
 const courseLessonSchema = z
   .object({
@@ -82,6 +99,10 @@ export const companyCourseSchema = z
       .meta({
         description: "What someone has by the end of a course. Null for a lesson by itself",
       }),
+    minutes: z
+      .int()
+      .positive()
+      .meta({ description: "About how long all of it takes, doing each step" }),
     needs: z
       .string()
       .nullable()
@@ -89,6 +110,9 @@ export const companyCourseSchema = z
         description:
           "What people need before they start a course, in a sentence. Null when it needs nothing, or for a lesson by itself",
       }),
+    opening: courseOpeningSchema
+      .nullable()
+      .meta({ description: "Null when its first lesson opens on words or code" }),
     product: brandCourseProductSchema,
     slug: z.string().meta({ description: "Its address under the brand, which never changes" }),
     title: z.string(),

@@ -13,8 +13,8 @@ export const LESSONS_WITH_FINDER = 20;
 type Findable = {
   about: readonly string[];
   id: string;
-  /** The words its screens say, each once, as `toSearchWords` writes them. */
-  said?: readonly string[];
+  /** What its screens say and what only their code has, each word once, as `toSearchWords` writes them. */
+  said?: { code: readonly string[]; lines: readonly string[]; words: readonly string[] };
   title: string;
   topicId: string | null;
 };
@@ -113,7 +113,11 @@ function isSameWord({
 }
 
 type Indexed<Course> = {
+  /** Everything it says of itself, for what someone typed word for word. */
+  all: string;
+  code: readonly string[];
   course: Course;
+  lines: readonly string[];
   said: readonly string[];
   title: string[];
   words: string[];
@@ -129,19 +133,22 @@ export function indexCourses<Course extends Findable>({
 }): Indexed<Course>[] {
   return courses.map((course) => {
     const topic = topics.find(({ id }) => id === course.topicId)?.name ?? "";
-    const about = [course.title, topic, ...course.about];
+    const about = toSearchWords([course.title, topic, ...course.about].join("\n"));
 
     return {
+      all: ` ${about.join(" ")} `,
+      code: course.said?.code ?? [],
       course,
-      said: course.said ?? [],
+      lines: course.said?.lines ?? [],
+      said: course.said?.words ?? [],
       title: toSearchWords(course.title),
-      words: [...new Set(toSearchWords(about.join("\n")))],
+      words: [...new Set(about)],
     };
   });
 }
 
-/** What a course is called says more of what it's about than anything else it holds. */
-const TITLE_WEIGHT = 2;
+/** What a course is called says more of what it's about than anything else it holds, and its code the least. */
+const WEIGHTS = { asTyped: 2, code: 0.25, said: 1, title: 2 };
 
 /**
  * The courses about what someone typed, the closest first. Each word counts by how few courses have
@@ -156,9 +163,13 @@ export function findCourses<Course>({
   /** The one the page is read in. */
   language: SupportedLocale;
   words: string;
-}): Course[] {
+}): {
+  course: Course;
+  /** The first thing it says about that, when its name doesn't. */ line: string | null;
+}[] {
   const fillers = FILLER_WORDS[language];
   const typed = [...new Set(toTellingWords(words, fillers))];
+  const asTyped = toSearchWords(words);
 
   const has = (
     written: readonly string[],
@@ -174,33 +185,64 @@ export function findCourses<Course>({
       }),
     );
 
-  const hasAnywhere = (entry: Indexed<Course>, asked: { place: number; word: string }) =>
+  const isSaidIn = (entry: Indexed<Course>, asked: { place: number; word: string }) =>
     has(entry.words, asked) || has(entry.said, { ...asked, isSaid: true });
 
+  const isInCode = (entry: Indexed<Course>, asked: { place: number; word: string }) =>
+    has(entry.code, { ...asked, isSaid: true });
+
   const weights = typed.map((word, place) => {
-    const count = index.filter((entry) => hasAnywhere(entry, { place, word })).length;
+    const asked = { place, word };
+    const count = index.filter((entry) => isSaidIn(entry, asked) || isInCode(entry, asked)).length;
     return Math.log(1 + index.length / Math.max(count, 1));
   });
 
+  const toShare = (entry: Indexed<Course>, asked: { place: number; word: string }): number => {
+    if (has(entry.title, asked)) {
+      return WEIGHTS.title;
+    }
+
+    if (isSaidIn(entry, asked)) {
+      return WEIGHTS.said;
+    }
+
+    return isInCode(entry, asked) ? WEIGHTS.code : 0;
+  };
+
+  const whole = weights.reduce((sum, weight) => sum + weight, 0);
+
   const scored = index
-    .map((entry) => ({
-      course: entry.course,
-      score: typed.reduce((total, word, place) => {
-        const weight = weights[place] ?? 0;
+    .map((entry) => {
+      const said = typed.reduce(
+        (total, word, place) => total + (weights[place] ?? 0) * toShare(entry, { place, word }),
+        0,
+      );
 
-        if (has(entry.title, { place, word })) {
-          return total + weight * TITLE_WEIGHT;
-        }
-
-        return hasAnywhere(entry, { place, word }) ? total + weight : total;
-      }, 0),
-    }))
+      const isAsTyped = asTyped.length > 1 && entry.all.includes(` ${asTyped.join(" ")} `);
+      return { entry, score: said + (isAsTyped ? whole * WEIGHTS.asTyped : 0) };
+    })
     .filter(({ score }) => score > 0);
 
   const best = Math.max(0, ...scored.map(({ score }) => score));
 
+  const findLine = ({ lines, title }: Indexed<Course>): string | null => {
+    const unnamed = typed.filter((word, place) => !has(title, { place, word }));
+
+    return (
+      (unnamed.length > 0 &&
+        lines.find((line) => {
+          const said = toSearchWords(line);
+
+          return unnamed.some((word) =>
+            has(said, { isSaid: true, place: typed.indexOf(word), word }),
+          );
+        })) ||
+      null
+    );
+  };
+
   return scored
     .filter(({ score }) => score >= best / 2)
     .toSorted((one, other) => other.score - one.score)
-    .map(({ course }) => course);
+    .map(({ entry }) => ({ course: entry.course, line: findLine(entry) }));
 }

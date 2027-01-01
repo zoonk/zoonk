@@ -1,6 +1,8 @@
 import "server-only";
 import { db } from "@zoonk/db";
+import { removeCodeFences } from "@zoonk/utils/code-fence";
 import { toSearchWords } from "@zoonk/utils/search-words";
+import { toPlainLine } from "@zoonk/utils/text-repairs";
 import { cacheLife, cacheTag } from "next/cache";
 import { siteTag } from "../../cache/tags";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
@@ -8,6 +10,18 @@ import { readScreenTexts } from "../changes/_utils/screen-lines";
 import { listCourseLessons } from "./company-course";
 import { listCompanyCourses } from "./company-courses";
 import { type LessonWords } from "./lesson-words-contract";
+
+const TABLE_RULE = /^[\s|:-]+$/u;
+
+/** A text's own lines, without its code. A row of a table is its cells. */
+const toLines = (text: string): string[] =>
+  removeCodeFences(text)
+    .split("\n")
+    .filter((line) => !TABLE_RULE.test(line))
+    .map((line) => toPlainLine(line.replaceAll("|", " ")))
+    .filter(Boolean);
+
+const toWords = (texts: readonly string[]) => new Set(texts.flatMap((text) => toSearchWords(text)));
 
 /**
  * What each lesson of a page says. A page never waits for it: a long one is far more to read than
@@ -32,14 +46,16 @@ export async function listLessonWords(page: {
 
   const said = Map.groupBy(steps, ({ lessonId }) => lessonId);
 
-  return ids.map((id) => ({
-    id,
-    words: [
-      ...new Set(
-        (said.get(id) ?? []).flatMap(({ content }) =>
-          readScreenTexts(content).flatMap((text) => toSearchWords(text)),
-        ),
-      ),
-    ].join(" "),
-  }));
+  return ids.map((id) => {
+    const texts = (said.get(id) ?? []).flatMap(({ content }) => readScreenTexts(content));
+    const lines = [...new Set(texts.flatMap((text) => toLines(text)))];
+    const words = toWords(lines);
+
+    return {
+      code: [...toWords(texts).difference(words)].join(" "),
+      id,
+      lines,
+      words: [...words].join(" "),
+    };
+  });
 }

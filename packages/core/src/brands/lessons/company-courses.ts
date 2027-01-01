@@ -1,27 +1,23 @@
 import "server-only";
-import { type Filter, db } from "@zoonk/db";
+import { type Filter, and, db, eq, matching, tables } from "@zoonk/db";
 import { cacheLife, cacheTag } from "next/cache";
-import { z } from "zod";
 import { siteTag } from "../../cache/tags";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
-import { pictureAreaSchema } from "../../library/steps/contract/product-screen-schemas";
 import { HIDDEN_COURSE, LISTED_COURSE } from "../academy/listed-course";
 import { PRODUCT_ORDER } from "../products/product-order";
 import { toCourseLine } from "./_utils/course-line";
+import { FIRST_PICTURE, toCoverPicture, toOpening } from "./_utils/first-picture";
 import { toLessonAddresses } from "./_utils/lesson-addresses";
+import { toMinutes } from "./_utils/lesson-minutes";
 import { type CompanyCourse, type CoverPicture } from "./company-course";
 import { getIconLine } from "./cover-icon";
 
-const FIRST_PICTURE = {
-  columns: { content: true },
-  limit: 1,
-  orderBy: { position: "asc" },
-  where: { ...CURRENT_STEPS, mediaAsset: { kind: "image" } },
-  with: { mediaAsset: { columns: { height: true, url: true, width: true } } },
-} as const;
-
 const LESSON = {
   columns: { id: true, language: true, slug: true, title: true },
+  extras: {
+    screens: ({ id }: Pick<typeof tables.lessons, "id">) =>
+      db.$count(tables.steps, and(eq(tables.steps.lessonId, id), matching.steps(CURRENT_STEPS))),
+  },
   with: { steps: FIRST_PICTURE },
 } as const;
 
@@ -55,19 +51,6 @@ const WRITTEN_LESSONS = {
 } as const;
 
 const COURSE_WORDS = { description: true, id: true, slug: true, title: true } as const;
-
-const framedSchema = z.object({ frame: pictureAreaSchema.optional() });
-
-type PictureStep = {
-  content: unknown;
-  mediaAsset: Pick<CoverPicture, "height" | "url" | "width"> | null;
-};
-
-function toCoverPicture(step: PictureStep | undefined): CoverPicture | null {
-  return step?.mediaAsset
-    ? { ...step.mediaAsset, frame: framedSchema.safeParse(step.content).data?.frame ?? null }
-    : null;
-}
 
 /** Each course in every language it's published in. Every one follows its original's chapters. */
 async function readVersions({
@@ -177,7 +160,9 @@ async function readVersions({
                   kind,
                   language,
                   line: lessons.length > 1 ? toCourseLine(course) : null,
+                  minutes: toMinutes(lessons.reduce((sum, { screens }) => sum + screens, 0)),
                   needs: lessons.length > 1 ? needs : null,
+                  opening: toOpening(lessons[0]?.steps[0]),
                   product,
                   slug: course.slug,
                   title: course.title,

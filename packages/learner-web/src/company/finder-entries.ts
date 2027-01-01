@@ -5,11 +5,12 @@ import {
   isCourse,
   listCourseLessons,
 } from "@zoonk/core/brands/lessons/company-course";
+import { type LessonWords, type SaidInLesson } from "./read-lesson-words";
 
 export type FinderEntry = {
   about: string[];
   id: string;
-  said: readonly string[];
+  said: SaidInLesson;
   title: string;
   topicId: string | null;
 } & (
@@ -18,7 +19,7 @@ export type FinderEntry = {
   | { course: CompanyCourse; kind: "company"; lesson: CourseLesson | null }
 );
 
-const NOTHING_SAID: readonly string[] = [];
+const NOTHING_SAID: SaidInLesson = { code: [], lines: [], words: [] };
 
 /** What someone looks through: each course, each lesson in one, and each lesson by itself. */
 export function toFinderEntries({
@@ -29,17 +30,17 @@ export function toFinderEntries({
   courses: readonly BrandCourse[];
   lessons: readonly CompanyCourse[];
   /** What each lesson's screens say, by its id. */
-  words: ReadonlyMap<string, readonly string[]>;
+  words: LessonWords;
 }): FinderEntry[] {
   return [
     ...lessons.flatMap((course): FinderEntry[] => {
-      const { id, line, product, title, topicId } = course;
+      const { id, line, needs, product, title, topicId } = course;
       const inside = listCourseLessons(course);
       const shared = { course, kind: "company" as const, topicId };
 
       const whole: FinderEntry = {
         ...shared,
-        about: [product.name, line ?? ""],
+        about: [product.name, line ?? "", needs ?? ""],
         id,
         lesson: null,
         said: (isCourse(course) ? null : words.get(inside[0]?.id ?? "")) ?? NOTHING_SAID,

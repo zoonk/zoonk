@@ -5,7 +5,14 @@ import { safeAsync } from "@zoonk/utils/error";
 import { z } from "zod";
 import { getBrowserApiUrl } from "../lib/browser-api-url";
 
-export type LessonWords = ReadonlyMap<string, readonly string[]>;
+/** `code` finds it too, after every lesson that says the same in words. */
+export type SaidInLesson = {
+  code: readonly string[];
+  lines: readonly string[];
+  words: readonly string[];
+};
+
+export type LessonWords = ReadonlyMap<string, SaidInLesson>;
 
 const answerSchema = z.object({ lessons: z.array(lessonWordsSchema) });
 
@@ -26,5 +33,13 @@ export async function readLessonWords({
   });
 
   const answer = answerSchema.safeParse(data).data;
-  return answer ? new Map(answer.lessons.map(({ id, words }) => [id, words.split(" ")])) : null;
+
+  return answer
+    ? new Map(
+        answer.lessons.map(({ code, id, lines, words }) => [
+          id,
+          { code: code.split(" "), lines, words: words.split(" ") },
+        ]),
+      )
+    : null;
 }

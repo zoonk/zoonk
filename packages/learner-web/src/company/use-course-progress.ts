@@ -33,3 +33,5 @@ export function useCourseProgress({ chapters }: Pick<CompanyCourse, "chapters">)
     parts,
   };
 }
+
+export type CourseProgress = ReturnType<typeof useCourseProgress>;

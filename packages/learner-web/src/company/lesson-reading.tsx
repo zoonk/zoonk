@@ -9,10 +9,8 @@ import {
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
-import { ProductPlace } from "@zoonk/player/lesson/_components/product-place";
 import { StillPicture } from "@zoonk/player/lesson/_components/still-picture";
 import { WaysCompared } from "@zoonk/player/lesson/_components/ways-compared";
-import { writePlace } from "@zoonk/player/lesson/_utils/product-place";
 import { ProductLink } from "@zoonk/player/lesson/controls/product-action";
 import { cn } from "@zoonk/ui/lib/utils";
 import "./lesson-reading.css";
@@ -46,7 +44,7 @@ function Picture({
   );
 }
 
-/** On paper, code is plain and a drawn step is said in words; on a screen both are as in the lesson. */
+/** On paper, code is plain; on a screen it's as in the lesson. */
 type Shown = { isOnPaper: boolean };
 
 const toTextProps = ({ isOnPaper }: Shown) => (isOnPaper ? { isPlain: true } : { canCopy: true });
@@ -73,7 +71,7 @@ function Explanation({
   isOnPaper,
   step: { content, image },
 }: Shown & { step: StepOf<"explanation"> }) {
-  const { action, compare, frame, place, ring, text, title, visual } = content;
+  const { action, compare, frame, ring, text, title, visual } = content;
   const heading = title ?? ((visual ?? compare) ? text : null);
 
   return (
@@ -86,12 +84,6 @@ function Explanation({
       <Picture frame={frame} image={image} ring={ring} />
       <LessonVisual isPlain visual={visual} />
       {heading !== text && <RichTextBlocks {...toTextProps({ isOnPaper })} text={text} />}
-      {place &&
-        (isOnPaper ? (
-          <p translate="no">{writePlace(place)}</p>
-        ) : (
-          <ProductPlace canCopy place={place} />
-        ))}
       {compare && (isOnPaper ? <Ways compare={compare} /> : <WaysCompared compare={compare} />)}
       {action &&
         (isOnPaper ? <a href={action.url}>{action.label}</a> : <ProductLink action={action} />)}

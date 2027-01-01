@@ -1,4 +1,5 @@
 import { type CompanyCourse, isCourse } from "@zoonk/core/brands/lessons/company-course";
+import { useExtracted } from "next-intl";
 import { CompanyCourseRow, LessonRow } from "./lesson-row";
 import { CourseRows, TitleRows } from "./title-rows";
 
@@ -14,9 +15,11 @@ export function ProductPart({
   lessons: readonly CompanyCourse[];
   name: string | null;
 }) {
+  const t = useExtracted();
   const courses = lessons.filter((lesson) => isCourse(lesson));
   const alone = lessons.filter((lesson) => !isCourse(lesson));
   const hasPhotos = alone.some(({ cover }) => cover.picture);
+  const Name = name ? "h3" : "h2";
 
   return (
     <section className="flex flex-col gap-5 lg:gap-6">
@@ -28,9 +31,20 @@ export function ProductPart({
           </CourseRows>
         )}
         {alone.length > 0 && (
-          <TitleRows hasPhotos={hasPhotos} items={alone}>
-            {(course) => <LessonRow course={course} hasPhotos={hasPhotos} home={home} />}
-          </TitleRows>
+          <div className="flex flex-col gap-5">
+            {courses.length > 0 && (
+              <Name className="text-section">
+                {t({
+                  description:
+                    "On a company's page, over its lessons that are in no course, under its courses. Each takes a minute or two.",
+                  message: "Quick lessons",
+                })}
+              </Name>
+            )}
+            <TitleRows hasPhotos={hasPhotos} items={alone}>
+              {(course) => <LessonRow course={course} hasPhotos={hasPhotos} home={home} />}
+            </TitleRows>
+          </div>
         )}
       </div>
     </section>

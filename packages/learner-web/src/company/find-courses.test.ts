@@ -58,8 +58,14 @@ const COURSES = [
 
 const index = indexCourses({ courses: COURSES, topics: TOPICS });
 
+const say = (line: string, code = "") => ({
+  code: toSearchWords(code),
+  lines: [line],
+  words: toSearchWords(line),
+});
+
 const find = (words: string) =>
-  findCourses({ index, language: "en", words }).map(({ title }) => title);
+  findCourses({ index, language: "en", words }).map(({ course: { title } }) => title);
 
 describe(findCourses, () => {
   it("answers a whole sentence with the course about it, not with every course that says “your”", () => {
@@ -79,20 +85,55 @@ describe(findCourses, () => {
   it("finds a course by what its screens say, and never by a word that only starts alike", () => {
     const own = indexCourses({
       courses: [
-        {
-          ...course({ title: "Ligue para alugar" }),
-          said: toSearchWords("Você só precisa **falar**."),
-        },
-        { ...course({ title: "Corrija um erro" }), said: toSearchWords("Ele volta em três dias.") },
+        { ...course({ title: "Ligue para alugar" }), said: say("Você só precisa falar.") },
+        { ...course({ title: "Corrija um erro" }), said: say("Ele volta em três dias.") },
       ],
       topics: [],
     });
 
     const titles = (words: string) =>
-      findCourses({ index: own, language: "pt", words }).map(({ title }) => title);
+      findCourses({ index: own, language: "pt", words }).map(({ course: { title } }) => title);
 
     expect(titles("falar")).toStrictEqual(["Ligue para alugar"]);
     expect(titles("preço")).toStrictEqual([]);
+  });
+
+  it("shows what a lesson says about it, before the ones that only have it in their code", () => {
+    const own = indexCourses({
+      courses: [
+        { ...course({ title: "Send one" }), said: say("This sends it.", "{ timeout: 30 }") },
+        { ...course({ title: "Wait less" }), said: say("A timeout of 30 seconds stops it.") },
+        { ...course({ title: "Pick a timeout" }), said: say("Half a minute is plenty.") },
+      ],
+      topics: [],
+    });
+
+    const lines = (words: string) =>
+      findCourses({ index: own, language: "en", words }).map(({ course: { title }, line }) => [
+        title,
+        line,
+      ]);
+
+    expect(lines("timeout")).toStrictEqual([
+      ["Pick a timeout", null],
+      ["Wait less", "A timeout of 30 seconds stops it."],
+    ]);
+
+    expect(lines("sends")).toStrictEqual([["Send one", null]]);
+  });
+
+  it("finds first what says it word for word", () => {
+    const own = indexCourses({
+      courses: [
+        course({ line: "An agent that reads your code", title: "Code review" }),
+        course({ line: "A shop online. No code needed", title: "Build a site" }),
+      ],
+      topics: [],
+    });
+
+    expect(findCourses({ index: own, language: "en", words: "no code" })[0]).toMatchObject({
+      course: { title: "Build a site" },
+    });
   });
 
   it("finds nothing for what no course is about", () => {
@@ -110,7 +151,7 @@ describe(findCourses, () => {
     });
 
     const titles = (words: string, language: SupportedLocale) =>
-      findCourses({ index: own, language, words }).map(({ title }) => title);
+      findCourses({ index: own, language, words }).map(({ course: { title } }) => title);
 
     expect(titles("値段", "ja")).toStrictEqual(["値段の決め方"]);
     expect(titles("nao preciso", "pt")).toStrictEqual(["Cobre sem vergonha"]);
@@ -128,7 +169,7 @@ describe(findCourses, () => {
       topics: [],
     });
 
-    expect(findCourses({ index: own, language, words })[0]).toMatchObject({ title });
+    expect(findCourses({ index: own, language, words })[0]).toMatchObject({ course: { title } });
   });
 
   it.each<[SupportedLocale, string, string]>([
@@ -144,9 +185,9 @@ describe(findCourses, () => {
       topics: [],
     });
 
-    expect(findCourses({ index: own, language, words }).map((found) => found.title)).toStrictEqual([
-      title,
-    ]);
+    expect(
+      findCourses({ index: own, language, words }).map((found) => found.course.title),
+    ).toStrictEqual([title]);
   });
 
   it("finds a word inside a sentence's small words only where it's whole", () => {
@@ -156,7 +197,9 @@ describe(findCourses, () => {
     });
 
     expect(
-      findCourses({ index: own, language: "en", words: "aftercare" }).map(({ title }) => title),
+      findCourses({ index: own, language: "en", words: "aftercare" }).map(
+        ({ course: { title } }) => title,
+      ),
     ).toStrictEqual(["Aftercare for tattoos"]);
   });
 

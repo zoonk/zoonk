@@ -1,45 +1,19 @@
 "use client";
 
-import { type CompanyCourse, type CourseLesson } from "@zoonk/core/brands/lessons/company-course";
+import { type CompanyCourse, type CourseOpening } from "@zoonk/core/brands/lessons/company-course";
 import { PageTitle } from "@zoonk/learn/_components/page";
+import { StillPicture } from "@zoonk/player/lesson/_components/still-picture";
+import { WatchVideo } from "@zoonk/player/lesson/_components/watch-video";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { Link } from "../i18n/navigation";
 import { COMPANY_BAR_CLASS, CompanyMain } from "./company-main";
+import { CourseLessons } from "./course-lessons";
 import { getLessonHref } from "./lesson-href";
-import { CourseMeter, FinishedMark } from "./lesson-row";
+import { CourseMeter, useCourseFacts } from "./lesson-row";
 import { useCourseProgress } from "./use-course-progress";
-
-function LessonLine({
-  href,
-  isFinished,
-  isNext,
-  number,
-  title,
-}: {
-  href: string;
-  isFinished: boolean;
-  isNext: boolean;
-  number: number;
-  title: string;
-}) {
-  return (
-    <Link
-      aria-current={isNext ? "step" : undefined}
-      className="press hover:bg-muted/60 focus-visible:ring-ring/50 -mx-3 flex min-h-11 items-center gap-4 rounded-lg px-3 py-2.5 text-base leading-6 outline-none [--press-scale:0.99] focus-visible:ring-3"
-      href={href}
-    >
-      <span className="text-muted-foreground flex w-6 shrink-0 justify-end font-mono text-sm tabular-nums">
-        {isFinished ? <FinishedMark /> : number}
-      </span>
-      <span className={cn("min-w-0 flex-1 text-pretty wrap-anywhere", isNext && "font-semibold")}>
-        {title}
-      </span>
-    </Link>
-  );
-}
 
 function useCourseLabel({ isDone, isStarted }: { isDone: boolean; isStarted: boolean }): string {
   const t = useExtracted();
@@ -60,41 +34,29 @@ function useCourseLabel({ isDone, isStarted }: { isDone: boolean; isStarted: boo
     : t("Continue");
 }
 
-function ChapterLessons({
-  chapter: { lessons, title },
-  finished,
-  hrefOf,
-  nextId,
-  numbers,
-  showsTitle,
+/** As wide as the page's first column, so it's never what a phone shows most of. */
+const OPENING_WIDTHS = { computer: 416, phone: "screen" } as const;
+const OPENING = { height: 9, width: 16 };
+
+/** What people make in it, or who teaches it. */
+function Opening({
+  opening: { picture, video },
+  title,
 }: {
-  chapter: CompanyCourse["chapters"][number];
-  finished: ReadonlySet<string>;
-  hrefOf: (lesson: CourseLesson) => string;
-  /** The lesson to go on with, once someone started. */
-  nextId: string | null;
-  numbers: ReadonlyMap<string, number>;
-  showsTitle: boolean;
+  opening: CourseOpening;
+  title: string;
 }) {
   return (
-    <li className="flex flex-col gap-2">
-      {showsTitle && (
-        <h2 className="company-title text-section text-pretty wrap-anywhere">{title}</h2>
-      )}
-      <ol className="flex flex-col">
-        {lessons.map((lesson) => (
-          <li key={lesson.id}>
-            <LessonLine
-              href={hrefOf(lesson)}
-              isFinished={finished.has(lesson.id)}
-              isNext={lesson.id === nextId}
-              number={numbers.get(lesson.id) ?? 0}
-              title={lesson.title}
-            />
-          </li>
-        ))}
-      </ol>
-    </li>
+    <div className="relative w-full">
+      <StillPicture
+        className="w-full"
+        isMain
+        picture={picture}
+        ratio={OPENING.width / OPENING.height}
+        widths={OPENING_WIDTHS}
+      />
+      {video && <WatchVideo isLarge title={title} url={video.url} />}
+    </div>
   );
 }
 
@@ -108,13 +70,10 @@ export function CourseScreen({
   home: string;
   isInApp?: boolean;
 }) {
-  const { finished, isStarted, lessons, next, parts } = useCourseProgress(course);
-  const { chapters, language, line, needs, slug, title } = course;
-  const numbers = new Map(lessons.map(({ id }, index) => [id, index + 1]));
-
-  const hrefOf = (lesson: CourseLesson) =>
-    getLessonHref({ courseSlug: slug, home, lessonSlug: lesson.slug });
-
+  const progress = useCourseProgress(course);
+  const { isStarted, lessons, next, parts } = progress;
+  const { chapters, language, line, needs, opening, slug, title } = course;
+  const facts = useCourseFacts(course);
   const [first] = lessons;
   const opens = (isStarted && next) || first;
 
@@ -122,7 +81,10 @@ export function CourseScreen({
 
   const button = (className: string) =>
     opens && (
-      <Link className={cn(buttonVariants({ size: "xl" }), className)} href={hrefOf(opens)}>
+      <Link
+        className={cn(buttonVariants({ size: "xl" }), className)}
+        href={getLessonHref({ courseSlug: slug, home, lessonSlug: opens.slug })}
+      >
         {label}
       </Link>
     );
@@ -144,21 +106,34 @@ export function CourseScreen({
         <div className="flex flex-col items-start gap-4 lg:sticky lg:top-10 lg:gap-5 lg:self-start">
           <PageTitle className="lg:text-4xl lg:leading-[1.1]">{title}</PageTitle>
           {line && <p className="text-reading text-pretty lg:text-lg lg:leading-7">{line}</p>}
-          {needs && <p className="text-muted-foreground text-base text-pretty">{needs}</p>}
-          <CourseMeter className="w-full lg:w-44" parts={parts} />
+          <div className="text-muted-foreground flex flex-col gap-1.5 text-base">
+            {needs && <p className="text-pretty">{needs}</p>}
+            <p className="font-mono text-xs leading-6 tabular-nums">{facts}</p>
+          </div>
+          {isStarted && <CourseMeter className="w-full lg:w-44" parts={parts} />}
           {button("mt-2 hidden min-w-44 lg:inline-flex")}
+          {opening && (
+            <div className="w-full lg:mt-5">
+              <Opening opening={opening} title={title} />
+            </div>
+          )}
         </div>
         <ol className="flex min-w-0 flex-col gap-7 lg:gap-9">
           {chapters.map((chapter) => (
-            <ChapterLessons
-              chapter={chapter}
-              finished={finished}
-              hrefOf={hrefOf}
-              key={chapter.id}
-              nextId={isStarted ? (next?.id ?? null) : null}
-              numbers={numbers}
-              showsTitle={chapters.length > 1}
-            />
+            <li className="flex flex-col gap-2" key={chapter.id}>
+              {chapters.length > 1 && (
+                <h2 className="company-title text-section text-pretty wrap-anywhere">
+                  {chapter.title}
+                </h2>
+              )}
+              <CourseLessons
+                course={course}
+                home={home}
+                lessons={chapter.lessons}
+                nextId={isStarted ? (next?.id ?? null) : null}
+                progress={progress}
+              />
+            </li>
           ))}
         </ol>
       </div>

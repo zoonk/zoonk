@@ -6,6 +6,7 @@ import {
   isCourse,
 } from "@zoonk/core/brands/lessons/company-course";
 import { type NextCompanyLesson } from "@zoonk/core/brands/lessons/contract";
+import { type LessonPlace } from "@zoonk/core/lesson-player/lesson-place-contract";
 import { type PlayableLibraryLesson } from "@zoonk/core/lesson-player/playable-lesson";
 import { UntrackedLearnProvider } from "@zoonk/learn/learn-provider";
 import { ReturnLink } from "@zoonk/learn/shell/return-link";
@@ -19,11 +20,13 @@ import { LessonPlayerShell } from "@zoonk/player/lesson/lesson-player-shell";
 import { PREVIEW_LEARNER_ID, localAdapters } from "@zoonk/player/preview/preview-lesson";
 import { VisitChoicesProvider } from "@zoonk/player/preview/visit-choices";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
+import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { useRouter } from "next/navigation";
 import { Activity, useEffect, useMemo } from "react";
 import { LearnerProvider } from "../components/learn/learner-provider";
 import { useLearnerSummary } from "../lib/learner/use-learner-summary";
 import { keepFinishedLesson } from "./finished-lessons";
+import { forgetLeftLesson, keepLeftLesson, readLeftLesson } from "./left-lessons";
 import { type LessonAction, LessonEnd, LessonNext } from "./lesson-end";
 import { getCourseHref } from "./lesson-href";
 import { type LessonVisit, createLessonVisit } from "./lesson-visit";
@@ -65,7 +68,7 @@ function FollowVisit({
   nextPicture,
   visit,
 }: Pick<CompanyLessonPlayerProps, "lesson" | "nextPicture"> & { visit: LessonVisit | null }) {
-  const { engaged } = useLessonPlayer().state;
+  const { engaged, localPlace } = useLessonPlayer().state;
   const isSignedIn = useLearnerSummary().status === "ready";
 
   // Before anything the visit says, so all of it goes with who they are.
@@ -80,8 +83,11 @@ function FollowVisit({
   useEffect(() => {
     if (engaged && isLast) {
       keepFinishedLesson(id);
+      forgetLeftLesson(id);
+    } else if (localPlace) {
+      keepLeftLesson(id, localPlace);
     }
-  }, [engaged, id, isLast]);
+  }, [engaged, id, isLast, localPlace]);
 
   return (
     isLast &&
@@ -102,12 +108,20 @@ function toSlots({
   lesson,
   visit,
   ...place
-}: Omit<React.ComponentProps<typeof LessonEnd>, "title"> & {
+}: Omit<React.ComponentProps<typeof LessonEnd>, "lessonId" | "title"> & {
   lesson: PlayableLibraryLesson;
 }): LessonPlayerSlots {
   return {
+    asideEnd: <WholeLesson hasName lesson={lesson} />,
     completion: () => (
-      <LessonEnd {...place} action={action} course={course} title={lesson.title} visit={visit} />
+      <LessonEnd
+        {...place}
+        action={action}
+        course={course}
+        lessonId={lesson.id}
+        title={lesson.title}
+        visit={visit}
+      />
     ),
     completionKeepsHeader: true,
     headerEnd: <WholeLesson lesson={lesson} />,
@@ -124,7 +138,8 @@ function PlayedLesson({
   lesson: written,
   next,
   nextPicture,
-}: CompanyLessonPlayerProps) {
+  place,
+}: CompanyLessonPlayerProps & { place: LessonPlace | null }) {
   const inCourse = isCourse(course);
   const pageHref = inCourse ? getCourseHref({ course, home }) : home || "/";
 
@@ -145,6 +160,7 @@ function PlayedLesson({
       isPageLesson
       lesson={lesson}
       linkComponent={ReturnLink}
+      place={place ?? undefined}
       routes={{
         exit: pageHref,
         exitTo: null,
@@ -162,18 +178,25 @@ function PlayedLesson({
   );
 }
 
+/** Where this device left it, once the page is the device's: the server's HTML opens on the first screen. */
+function useLeftPlace(lessonId: string): LessonPlace | null {
+  const isMounted = useIsMounted();
+  return useMemo(() => (isMounted ? readLeftLesson(lessonId) : null), [isMounted, lessonId]);
+}
+
 /**
  * A lesson on a company's page, for anyone: it plays on their device alone, so there's no account,
- * plan, model or saved answer. Opened again, it starts over; Back and forward keep the screen.
+ * plan, model or saved answer. Left halfway, it opens where they were; finished, it starts over.
  */
 export function CompanyLessonPlayer(props: CompanyLessonPlayerProps) {
   const { bfcacheId } = useRouter();
+  const place = useLeftPlace(props.lesson.id);
 
   return (
     <LearnerProvider>
       <UntrackedLearnProvider>
         <VisitChoicesProvider>
-          <PlayedLesson key={bfcacheId} {...props} />
+          <PlayedLesson key={`${bfcacheId}:${place?.stepId ?? ""}`} {...props} place={place} />
         </VisitChoicesProvider>
       </UntrackedLearnProvider>
     </LearnerProvider>

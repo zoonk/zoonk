@@ -37,7 +37,12 @@ describe(listLessonWords, () => {
     ]);
 
     await expect(listLessonWords(place)).resolves.toStrictEqual([
-      { id: written?.id, words: expect.stringContaining("switch") },
+      {
+        code: "",
+        id: written?.id,
+        lines: ["Press the Wall switch.", "The lamp is on.", "Try the switch"],
+        words: "press the wall switch lamp is on try",
+      },
     ]);
   });
 });

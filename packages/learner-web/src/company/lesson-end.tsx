@@ -18,6 +18,7 @@ import { EnterLink, type EnterLinkHostProps } from "@zoonk/ui/components/enter-b
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { Link } from "../i18n/navigation";
+import { CourseLessons } from "./course-lessons";
 import { getLessonHref } from "./lesson-href";
 import { CourseMeter } from "./lesson-row";
 import { type LessonVisit } from "./lesson-visit";
@@ -89,14 +90,15 @@ function End({
 }: {
   actions: React.ReactNode;
   children?: React.ReactNode;
-  title: string;
+  /** What's done. Null where a list ticks it. */
+  title: string | null;
 }) {
   return (
     <>
       <TaskBody>
         <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
           <DoneMark className="size-12" />
-          <p className="text-title text-balance">{title}</p>
+          {title && <p className="text-title text-balance">{title}</p>}
           {children}
         </div>
       </TaskBody>
@@ -105,21 +107,25 @@ function End({
   );
 }
 
+/** How many lessons before the one just finished, and after it, say where in the course it was. */
+const AROUND = { after: 2, before: 1 };
+
 /** Where a course goes on from, and where it ends: in the product, for whoever has all of it. */
 function CourseLessonEnd({
   action,
   course,
-  title,
+  lessonId,
   visit,
   ...place
 }: Place & {
   action: LessonAction | null;
   course: CompanyCourse;
-  title: string;
+  lessonId: string;
   visit: LessonVisit | null;
 }) {
   const { company, home, next } = place;
-  const { parts } = useCourseProgress(course);
+  const progress = useCourseProgress(course);
+  const at = progress.lessons.findIndex(({ id }) => id === lessonId);
   const words = useNextWords(next?.title ?? "");
   const main = { className: TASK_WRAPPING_ACTION_CLASS, size: "xl" as const };
   const opens = action && { href: action.url, onClick: visit?.goOn };
@@ -150,9 +156,20 @@ function CourseLessonEnd({
           )}
         </TaskActions>
       }
-      title={next ? title : course.title}
+      title={next ? null : course.title}
     >
-      <CourseMeter className="w-44" parts={parts} />
+      <CourseMeter className="w-44" parts={progress.parts} />
+      {next && (
+        <div className="mt-2 w-full max-w-sm text-start" lang={course.language}>
+          <CourseLessons
+            course={course}
+            home={home}
+            lessons={progress.lessons.slice(Math.max(0, at - AROUND.before), at + 1 + AROUND.after)}
+            nextId={progress.lessons[at + 1]?.id ?? null}
+            progress={progress}
+          />
+        </div>
+      )}
     </End>
   );
 }
@@ -161,9 +178,9 @@ export function LessonEnd({
   course,
   title,
   ...props
-}: React.ComponentProps<typeof CourseLessonEnd>) {
+}: React.ComponentProps<typeof CourseLessonEnd> & { title: string }) {
   return isCourse(course) ? (
-    <CourseLessonEnd {...props} course={course} title={title} />
+    <CourseLessonEnd {...props} course={course} />
   ) : (
     <End
       actions={

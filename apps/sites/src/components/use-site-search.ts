@@ -100,7 +100,10 @@ export function useSiteSearch({ query, slug }: { query: string; slug: string }):
   );
 
   return useMemo(() => {
-    const found = isSearching ? findCourses({ index, language, words }) : [];
+    const found = isSearching
+      ? findCourses({ index, language, words }).map(({ course }) => course)
+      : [];
+
     const taught = found.filter((entry) => entry.kind === "company");
     const isWhole = (entry: (typeof taught)[number]) => !entry.lesson && isCourse(entry.course);
 

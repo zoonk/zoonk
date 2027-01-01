@@ -9,6 +9,7 @@ import {
 import { DaySegment } from "@zoonk/learn/_components/day-segments";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { useFormatDuration } from "@zoonk/learn/_utils/time-format";
 import { LessonCoverPicture } from "@zoonk/player/lesson/_components/lesson-cover-picture";
 import { METER_PARTS_CLASS } from "@zoonk/ui/components/meter";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -45,6 +46,7 @@ function TitleRow({
   href,
   isFinished = false,
   language,
+  line: said = null,
   title,
 }: {
   children: React.ReactNode;
@@ -53,6 +55,8 @@ function TitleRow({
   href: React.ComponentProps<typeof Link>["href"];
   isFinished?: boolean;
   language?: string;
+  /** What it says that a search was for. */
+  line?: string | null;
   title: string;
 }) {
   const line = facts.filter(Boolean).join(" · ");
@@ -74,6 +78,11 @@ function TitleRow({
         >
           {title}
         </span>
+        {said && (
+          <span className="text-muted-foreground line-clamp-2 text-base leading-6" lang={language}>
+            {said}
+          </span>
+        )}
         {line && (
           <span className="text-muted-foreground font-mono text-xs tabular-nums">{line}</span>
         )}
@@ -89,6 +98,7 @@ export function LessonRow({
   hasPhotos,
   home,
   lesson = null,
+  line = null,
 }: {
   course: CompanyCourse;
   group?: string;
@@ -96,6 +106,8 @@ export function LessonRow({
   home: string;
   /** One inside the course, which its row names. */
   lesson?: CourseLesson | null;
+  /** What it says that a search was for, when its name doesn't. */
+  line?: string | null;
 }) {
   const { cover, language } = course;
   const lessons = lesson ? [lesson] : listCourseLessons(course);
@@ -120,6 +132,7 @@ export function LessonRow({
       }
       isFinished={lessons.every(({ id }) => finished.has(id))}
       language={language}
+      line={line}
       title={lesson?.title ?? course.title}
     >
       <LessonCoverPicture
@@ -131,6 +144,22 @@ export function LessonRow({
     </TitleRow>
   );
 }
+
+/** How much there is to it. */
+export function useCourseFacts(course: CompanyCourse): string {
+  const t = useExtracted();
+  const formatDuration = useFormatDuration();
+
+  return [
+    t("{count, plural, one {# lesson} other {# lessons}}", {
+      count: listCourseLessons(course).length,
+    }),
+    formatDuration(course.minutes),
+  ].join(" · ");
+}
+
+/** A longer one is for the course's own page. */
+const SHORT_NEED = 32;
 
 /** A course's parts, each filled as far as someone is in it. It hides from assistive tech: the words beside it say the same. */
 export function CourseMeter({
@@ -156,9 +185,11 @@ export function CourseMeter({
 
 /** A course is a bigger thing than a lesson, so its row says what someone has by the end of it. */
 export function CompanyCourseRow({ course, home }: { course: CompanyCourse; home: string }) {
-  const { cover, language, line, title } = course;
-  const t = useExtracted();
-  const { isStarted, lessons, next, parts } = useCourseProgress(course);
+  const { cover, language, line, needs, title } = course;
+  const facts = useCourseFacts(course);
+  const { isStarted, next, parts } = useCourseProgress(course);
+  // Someone tells by it whether the course is for them, such as "No code needed".
+  const need = needs && needs.length <= SHORT_NEED ? needs : null;
 
   return (
     <Link
@@ -175,9 +206,9 @@ export function CompanyCourseRow({ course, home }: { course: CompanyCourse; home
         {line && (
           <span className="text-muted-foreground text-base leading-6 text-pretty">{line}</span>
         )}
-        <span className="flex h-5 items-center gap-3">
+        <span className="flex min-h-5 flex-wrap items-center gap-x-3 gap-y-1">
           <span className="text-muted-foreground font-mono text-xs tabular-nums">
-            {t("{count, plural, one {# lesson} other {# lessons}}", { count: lessons.length })}
+            {[facts, need].filter(Boolean).join(" · ")}
           </span>
           {isStarted && next && <CourseMeter className="w-28" parts={parts} />}
           {!next && <FinishedMark className="flex items-center" />}

@@ -6,10 +6,12 @@ import { useExtracted } from "next-intl";
 
 export function FinderField({
   onFocus,
+  onKeyDown,
   onType,
   value,
 }: {
   onFocus: () => void;
+  onKeyDown: React.KeyboardEventHandler<HTMLElement>;
   onType: (words: string) => void;
   value: string;
 }) {
@@ -26,6 +28,7 @@ export function FinderField({
         autoComplete="off"
         onChange={(event) => onType(event.target.value)}
         onFocus={onFocus}
+        onKeyDown={onKeyDown}
         placeholder={question}
         type="search"
         value={value}

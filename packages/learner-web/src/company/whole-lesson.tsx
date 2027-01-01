@@ -10,31 +10,42 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@zoonk/ui/components/drawer";
+import { cn } from "@zoonk/ui/lib/utils";
 import { ScrollTextIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { LessonScreens } from "./lesson-reading";
 
 /** The lesson on one page over the lesson itself: to skim it first, or to find a command again. */
-export function WholeLesson({ lesson }: { lesson: PlayableLibraryLesson }) {
+export function WholeLesson({
+  hasName = false,
+  lesson,
+}: {
+  /** Says what it does in words, where there's room for them. */
+  hasName?: boolean;
+  lesson: PlayableLibraryLesson;
+}) {
   const t = useExtracted();
+
+  const name = t({
+    description:
+      "A small button at the top of a company's lesson, which opens all its screens on one page.",
+    message: "See the whole lesson",
+  });
 
   return (
     <Drawer>
       <DrawerTrigger
         render={
           <Button
-            aria-label={t({
-              description:
-                "A small button at the top of a company's lesson, which opens all its screens on one page.",
-              message: "See the whole lesson",
-            })}
-            className="text-muted-foreground shrink-0"
-            size="icon-bar"
+            aria-label={hasName ? undefined : name}
+            className={cn("text-muted-foreground shrink-0", hasName && "-ms-2.5 self-start")}
+            size={hasName ? "default" : "icon-bar"}
             variant="ghost"
           />
         }
       >
         <ScrollTextIcon aria-hidden="true" />
+        {hasName && name}
       </DrawerTrigger>
       <DrawerPopup
         className="max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-4rem)] sm:max-w-3xl"

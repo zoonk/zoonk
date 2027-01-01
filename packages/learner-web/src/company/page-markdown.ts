@@ -9,7 +9,6 @@ import {
   type PlayableLibraryLesson,
   type PlayableStepImage,
 } from "@zoonk/core/lesson-player/playable-lesson";
-import { writePlace } from "@zoonk/player/lesson/_utils/product-place";
 import { getCourseHref, getLessonHref } from "./lesson-href";
 import { readSort } from "./lesson-words";
 
@@ -55,13 +54,13 @@ function writeVisual(visual: StepOf<"explanation">["content"]["visual"]): string
 }
 
 function writeExplanation({ content, image }: StepOf<"explanation">, toUrl: ToUrl): string {
-  const { action, compare, place, text, title, visual } = content;
+  const { action, compare, text, title, video, visual } = content;
 
   return toText([
     title && `## ${title}`,
     writePicture(image, toUrl),
+    video && writeLink("▶", video.url),
     text,
-    place && writePlace(place),
     writeVisual(visual),
     ...(compare ? [...compare.others, compare.ours] : []).map(
       ({ goodFor, name, stopsAt }) => `**${name}**\n\n- ✓ ${goodFor}\n- – ${stopsAt}`,

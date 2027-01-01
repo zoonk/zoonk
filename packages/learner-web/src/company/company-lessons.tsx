@@ -29,6 +29,7 @@ import { ProductPictures } from "./product-pictures";
 import { NoLessons } from "./profile-empties";
 import { StartOnZoonk } from "./start-on-zoonk";
 import { TitleColumn, TitleRows } from "./title-rows";
+import { useFoundKeys } from "./use-found-keys";
 import { useLessonWords } from "./use-lesson-words";
 
 type Page = {
@@ -81,20 +82,28 @@ function NothingYet({ home, products, website }: Page) {
   );
 }
 
+type FoundEntry = { entry: FinderEntry; id: string; line: string | null };
+
+const toFound = (entry: FinderEntry, line: string | null = null): FoundEntry => ({
+  entry,
+  id: entry.id,
+  line,
+});
+
 function Found({
   color,
-  entries,
+  found,
   home,
-}: Pick<Page, "color" | "home"> & { entries: readonly FinderEntry[] }) {
-  const productCount = new Set(entries.map(({ course }) => course.product.id)).size;
+}: Pick<Page, "color" | "home"> & { found: readonly FoundEntry[] }) {
+  const productCount = new Set(found.map(({ entry }) => entry.course.product.id)).size;
 
-  const hasPhotos = entries.some(
-    (entry) => entry.kind === "zoonk" || entry.course.cover.picture !== null,
+  const hasPhotos = found.some(
+    ({ entry }) => entry.kind === "zoonk" || entry.course.cover.picture !== null,
   );
 
   return (
-    <TitleRows hasPhotos={hasPhotos} items={entries}>
-      {(entry) =>
+    <TitleRows hasPhotos={hasPhotos} items={found}>
+      {({ entry, line }) =>
         entry.kind === "zoonk" ? (
           <CourseRow color={color} course={entry.course} home={home} />
         ) : (
@@ -104,6 +113,7 @@ function Found({
             hasPhotos={hasPhotos}
             home={home}
             lesson={entry.lesson}
+            line={line}
           />
         )
       }
@@ -155,15 +165,24 @@ export function CompanyLessons(page: Page) {
   const isLong = listed.length >= COURSES_WITH_TOPICS || entries.length >= LESSONS_WITH_FINDER;
 
   const found = words
-    ? findCourses({ index, language, words })
-    : listed.filter((entry) => topicId !== null && entry.topicId === topicId);
+    ? findCourses({ index, language, words }).map(({ course, line }) => toFound(course, line))
+    : listed
+        .filter((entry) => topicId !== null && entry.topicId === topicId)
+        .map((entry) => toFound(entry));
+
+  const { onKeyDown, results } = useFoundKeys();
 
   return (
     <div className="flex min-w-0 flex-col gap-10 lg:gap-12">
       <div className="flex min-w-0 flex-col gap-6">
         {isLong && (
           <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-center lg:gap-4">
-            <FinderField onFocus={() => setIsSearching(true)} onType={setTyped} value={typed} />
+            <FinderField
+              onFocus={() => setIsSearching(true)}
+              onKeyDown={onKeyDown}
+              onType={setTyped}
+              value={typed}
+            />
             {named.length > 0 && (
               <CourseTopics
                 className="max-lg:[--scroll-inset:var(--page-gutter)]"
@@ -175,7 +194,11 @@ export function CompanyLessons(page: Page) {
             )}
           </div>
         )}
-        {found.length > 0 && <Found {...page} entries={found} />}
+        {found.length > 0 && (
+          <div onKeyDown={onKeyDown} ref={results} role="presentation">
+            <Found {...page} found={found} />
+          </div>
+        )}
         {words && found.length === 0 && said.isRead && (
           <NothingFound company={company} isUnclaimed={isUnclaimed} words={words} />
         )}
