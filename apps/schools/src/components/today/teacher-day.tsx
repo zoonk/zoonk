@@ -244,7 +244,8 @@ export function TeacherDay({
   const { coming = NOTHING, today } = own;
   const { cover, now, sheet, things, ...day } = useDayParts({ ...own, isKept });
   const stops = useRoad({ ...day, coming, isKept, now, today });
-  const isCalm = !cover && things.length === 0 && !hasMore;
+  // With no signal nobody knows what came in, so the page only says there's no internet.
+  const isCalm = !cover && things.length === 0 && !hasMore && !isKept;
   const shownUnsent = cover?.is === "class" && day.isUnsent(cover.meeting) ? 1 : 0;
 
   return (

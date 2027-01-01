@@ -11,6 +11,7 @@ import { formatClockTime } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
 import { SavedOnPhone } from "../attendance/saved-on-phone";
 import { SchoolCrest } from "../class/school-crest";
+import { ClassCircle } from "../look/class-circle";
 import { HereChip } from "../look/here-chip";
 import { getSubjectPicture } from "../look/kind-stickers";
 import { SchoolCover } from "../look/school-cover";
@@ -137,6 +138,21 @@ export function FinishCover({
   );
 }
 
+/** A phone with no signal kept none of the pictures, and a class's circle needs no file. */
+function toArt({
+  className,
+  isKept,
+  picture,
+}: {
+  className: string;
+  isKept: boolean;
+  picture: LessonIcon;
+}) {
+  return isKept
+    ? { art: <ClassCircle className="size-24 sm:size-32" isNamed name={className} /> }
+    : { picture };
+}
+
 /** The class that's on, next today or over with its attendance owed. */
 export function ClassCover({
   coming,
@@ -205,6 +221,7 @@ export function ClassCover({
 
   return (
     <SchoolCover
+      {...toArt({ className: meeting.className, isKept, picture })}
       actions={
         step === "attendance" ? (
           <EnterLink href={rollHref} size="lg">
@@ -226,7 +243,6 @@ export function ClassCover({
         </Line>
       }
       note={isUnsent ? <SavedOnPhone /> : isToWrite && t("Takes about 10 minutes")}
-      picture={picture}
       title={title ?? name}
     />
   );
