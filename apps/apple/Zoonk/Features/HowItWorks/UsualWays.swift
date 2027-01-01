@@ -104,6 +104,9 @@ struct VideoPlayer: View {
   private static let box = CGSize(width: 296, height: 185)
   private static let slidePiles: [(x: Double, rows: Int)] = [(62, 6), (112, 4), (162, 5)]
 
+  /// Another picture is over it, where its play button would show as half a white circle.
+  let isCovered: Bool
+
   @Environment(\.drawingEm) private var em
 
   var body: some View {
@@ -137,6 +140,8 @@ struct VideoPlayer: View {
       }
 
       playButton
+        .opacity(isCovered ? 0 : 1)
+        .animation(.easeOut(duration: 0.15), value: isCovered)
       timeline
     }
     .frame(width: 18.5 * em, height: 18.5 * em * Self.box.height / Self.box.width)

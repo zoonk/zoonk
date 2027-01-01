@@ -39,9 +39,6 @@
     "Close them" : {
       "comment" : "A button under a drawing of many open browser tabs: closes them, which leaves the one lesson to start with. A verb."
     },
-    "Come back" : {
-      "comment" : "A button under a drawing of a week nobody studied: shows the plan when the learner comes back. A verb."
-    },
     "Count the conversations." : {
       "comment" : "Follows “Don’t count the days.” and answers it, in the same rhythm: what matters is talking, out loud, with a character."
     },
@@ -49,7 +46,7 @@
       "comment" : "The unit under the numbers 1, 3, 7, 14 and 30, on a drawing of how many days later a word returns each time."
     },
     "Days later" : {
-      "comment" : "A button under a drawing of a question answered wrong: moves time on to the day it comes back. No exact number of days.\nA button under a drawing of words fading from a list: moves time on to the days each word returns. No exact number of days."
+      "comment" : "A button under a drawing of a question answered wrong: moves time on to the day it comes back. No exact number of days. A verb, where a short one says it in your language.\nA button under a drawing of words fading from a list: moves time on to the days each word returns. No exact number of days. A verb, where a short one says it in your language."
     },
     "Don’t count the days." : {
       "comment" : "Over a drawing of an app's wall of 300 checked days in a row. “Count the conversations.” answers it, in the same rhythm."
@@ -69,6 +66,9 @@
     "How it works" : {
       "comment" : "Opens a few drawings that tell how the learner's study plan works."
     },
+    "I’m back" : {
+      "comment" : "A button under a drawing of a week nobody studied, with the learner's buddy asleep: what the learner says as they return, which wakes it. Warm and short, and never the word for going back a screen."
+    },
     "In a video, you watch." : {
       "comment" : "How studying with video lessons goes. “Here, you do.” answers it, in the same rhythm."
     },
@@ -87,8 +87,8 @@
     "See how" : {
       "comment" : "A button under a drawing of a video lesson: shows a drawing of a lesson where the learner moves things. It only shows, so never “Try it”.\nA button under a drawing of an app's wall of checked days: shows a drawing of a conversation."
     },
-    "Show me" : {
-      "comment" : "A button under a drawing of the word list a language course can start with: shows what the learner's first lessons are about."
+    "See yours" : {
+      "comment" : "A button under a drawing of the word list a language course can start with: shows what the learner's own course starts with. “Yours starts with a conversation.” follows it."
     },
     "Skip" : {
       "comment" : "Leaves the story of how a plan works"

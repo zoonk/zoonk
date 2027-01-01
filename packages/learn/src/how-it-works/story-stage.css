@@ -5,7 +5,7 @@
 .story-stage {
   container: story-stage / inline-size;
   height: 22em;
-  font-size: max(0.5rem, min(1rem, 4.5vw, 1.9dvh, calc((100dvh - 24rem) / 22)));
+  font-size: max(0.5rem, min(1rem, 4.5vw, 1.9dvh, calc((100dvh - 25rem) / 22)));
 }
 
 /* In the dark a card is the lighter surface, so what lies on the stage steps up from it. */

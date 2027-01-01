@@ -34,7 +34,11 @@ struct HowItWorks<WaitAction: View>: View {
     ZoonkList {
       Section {
         VStack(alignment: .leading, spacing: 20) {
-          StoryTop(story: story, wait: wait)
+          if let wait {
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+              StoryWaitLine(wait: wait, step: wait.step(context.date))
+            }
+          }
 
           // At accessibility sizes the picture would fill the screen and push the words out of it.
           if wordsLead {
@@ -76,15 +80,20 @@ struct HowItWorks<WaitAction: View>: View {
   }
 
   private var picture: some View {
-    Button(action: press) {
-      BeatPicture(beat: story.beat, facts: facts, isTurned: story.isTurned)
-        .environment(\.drawingEm, em)
-        .environment(\.celebrates, hasPressed)
+    VStack(spacing: 12) {
+      Button(action: press) {
+        BeatPicture(beat: story.beat, facts: facts, isTurned: story.isTurned)
+          .environment(\.drawingEm, em)
+          .environment(\.celebrates, hasPressed)
+      }
+      .buttonStyle(StillButtonStyle())
+      .allowsHitTesting(!story.isTurned)
+      .accessibilityHidden(true)
+      .id(story.beat)
+
+      StepDots(current: story.index, total: story.beats.count, width: 64)
     }
-    .buttonStyle(StillButtonStyle())
-    .allowsHitTesting(!story.isTurned)
-    .accessibilityHidden(true)
-    .id(story.beat)
+    .frame(maxWidth: .infinity)
   }
 
   private var lines: some View {
@@ -97,7 +106,7 @@ struct HowItWorks<WaitAction: View>: View {
   /// take.
   private var em: CGFloat {
     guard windowWidth > 0, windowHeight > 0 else { return 16 }
-    let aroundPicture = 390.0
+    let aroundPicture = 406.0
     return max(9, min(16, windowWidth * 0.045, (windowHeight - aroundPicture) / 22))
   }
 
@@ -188,26 +197,7 @@ private struct BeatLines: View {
   }
 }
 
-/// The one thing being written, or ready, beside the learner's place in the story.
-private struct StoryTop: View {
-  let story: PlanStory
-  let wait: PlanStoryWait?
-
-  var body: some View {
-    AccessibilityStack(spacing: 16, stackedSpacing: 12) {
-      if let wait {
-        TimelineView(.periodic(from: .now, by: 1)) { context in
-          StoryWaitLine(wait: wait, step: wait.step(context.date))
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-      }
-
-      StepDots(
-        current: story.index, total: story.beats.count, width: wait == nil ? nil : 64)
-    }
-  }
-}
-
+/// The one thing being written, or ready.
 private struct StoryWaitLine: View {
   let wait: PlanStoryWait
   let step: GuideStep

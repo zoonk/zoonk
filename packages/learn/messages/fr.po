@@ -5134,11 +5134,11 @@ msgctxt "vfXhay"
 msgid "There’s too much to study."
 msgstr "Il y a trop de choses à réviser."
 
-#. A button under a drawing of a week nobody studied: shows the plan when the learner comes back. A verb.
+#. A button under a drawing of a week nobody studied, with the learner's buddy asleep: what the learner says as they return, which wakes it. Warm and short, and never the word for going back a screen.
 #: src/how-it-works/beats.ts
-msgctxt "zTcMOS"
-msgid "Come back"
-msgstr "Reprendre"
+msgctxt "hJnitx"
+msgid "I’m back"
+msgstr "Me revoilà"
 
 #. Follows “Away for a week?” and answers it, warmly: no lesson became late, and the learner goes on from the one they were on.
 #: src/how-it-works/beats.ts
@@ -5152,8 +5152,8 @@ msgctxt "ktFiYp"
 msgid "Away for a week?"
 msgstr "Une semaine sans étudier ?"
 
-#. A button under a drawing of a question answered wrong: moves time on to the day it comes back. No exact number of days.
-#. A button under a drawing of words fading from a list: moves time on to the days each word returns. No exact number of days.
+#. A button under a drawing of a question answered wrong: moves time on to the day it comes back. No exact number of days. A verb, where a short one says it in your language.
+#. A button under a drawing of words fading from a list: moves time on to the days each word returns. No exact number of days. A verb, where a short one says it in your language.
 #: src/how-it-works/beats.ts
 msgctxt "h5fXsD"
 msgid "Days later"
@@ -5171,11 +5171,11 @@ msgctxt "9rM2k4"
 msgid "You miss one and move on."
 msgstr "Tu en rates une et tu passes à la suite."
 
-#. A button under a drawing of the word list a language course can start with: shows what the learner's first lessons are about.
+#. A button under a drawing of the word list a language course can start with: shows what the learner's own course starts with. “Yours starts with a conversation.” follows it.
 #: src/how-it-works/beats.ts
-msgctxt "3eR8iC"
-msgid "Show me"
-msgstr "Montre-moi"
+msgctxt "gvimfx"
+msgid "See yours"
+msgstr "Voir le tien"
 
 #. Follows “Some courses start with a word list.” and answers it: the first lessons teach meeting someone, then ordering a drink.
 #: src/how-it-works/beats.ts

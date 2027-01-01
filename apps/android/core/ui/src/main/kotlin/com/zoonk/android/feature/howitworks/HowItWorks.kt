@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -101,8 +100,11 @@ fun HowItWorks(
             val openedTurned = remember { story.turned }
             // The bar's button says and does the same for TalkBack and a keyboard.
             val turns = if (story.turned) Modifier else Modifier.pointerInput(Unit) { detectTapGestures { press() } }
-            Box(modifier.then(turns)) {
-                CelebrationScope(play = !openedTurned) { BeatPicture(beat, facts, story.turned) }
+            Column(modifier, Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
+                Box(turns) {
+                    CelebrationScope(play = !openedTurned) { BeatPicture(beat, facts, story.turned) }
+                }
+                StepDots(story.count, story.index, Modifier.width(64.dp))
             }
         }
     }
@@ -111,38 +113,21 @@ fun HowItWorks(
         Box(modifier) { BeatWords(beat, story.turned, small = titled || !tall, answer) }
     }
 
+    val start = Modifier.bringIntoViewRequester(top)
+    val drawing = if (wait == null) start else Modifier
+
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        Box(Modifier.bringIntoViewRequester(top)) { StoryTop(story, wait) }
+        wait?.let { WaitLine(it, start) }
 
         if (tall) {
-            picture(Modifier)
+            picture(drawing)
             words(Modifier)
         } else {
             // A phone on its side has room for one or the other, so the words go beside the drawing.
             Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                picture(Modifier.weight(1f))
+                picture(drawing.weight(1f))
                 words(Modifier.weight(1f))
             }
-        }
-    }
-}
-
-@Composable
-private fun StoryTop(
-    story: Story,
-    wait: StoryWait?,
-) {
-    if (wait == null) {
-        StepDots(story.count, story.index, Modifier.fillMaxWidth())
-    } else if (isLargeText()) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            WaitLine(wait)
-            StepDots(story.count, story.index, Modifier.fillMaxWidth())
-        }
-    } else {
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            WaitLine(wait, Modifier.weight(1f))
-            StepDots(story.count, story.index, Modifier.width(64.dp))
         }
     }
 }

@@ -23,22 +23,22 @@
     <string name="how_it_works_returns_usual">You miss one and move on.</string>
     <!-- Follows “You miss one and move on.” and answers it: in Zoonk a missed question comes back on other days until it's answered right. -->
     <string name="how_it_works_returns_here">Here, it comes back.</string>
-    <!-- A button under a drawing of a question answered wrong: moves time on to the day it comes back. No exact number of days. -->
+    <!-- A button under a drawing of a question answered wrong: moves time on to the day it comes back. No exact number of days. A verb, where a short one says it in your language. -->
     <string name="how_it_works_returns_action">Days later</string>
 
     <!-- A learner who didn't study for a week. Warm, never a reproach. “Nothing piled up.” answers it. -->
     <string name="how_it_works_place_usual">Away for a week?</string>
     <!-- Follows “Away for a week?” and answers it, warmly: no lesson became late, and the learner goes on from the one they were on. -->
     <string name="how_it_works_place_here">Nothing piled up.</string>
-    <!-- A button under a drawing of a week nobody studied: shows the plan when the learner comes back. A verb. -->
-    <string name="how_it_works_place_action">Come back</string>
+    <!-- A button under a drawing of a week nobody studied, with the learner's buddy asleep: what the learner says as they return, which wakes it. Warm and short, and never the word for going back a screen. -->
+    <string name="how_it_works_place_action">I’m back</string>
 
     <!-- How a language course can begin: a list of words to memorize. “Yours starts with a conversation.” answers it. -->
     <string name="how_it_works_situations_usual">Some courses start with a word list.</string>
     <!-- Follows “Some courses start with a word list.” and answers it: the first lessons teach meeting someone, then ordering a drink. -->
     <string name="how_it_works_situations_here">Yours starts with a conversation.</string>
-    <!-- A button under a drawing of the word list a language course can start with: shows what the learner's first lessons are about. -->
-    <string name="how_it_works_situations_action">Show me</string>
+    <!-- A button under a drawing of the word list a language course can start with: shows what the learner's own course starts with. “Yours starts with a conversation.” follows it. -->
+    <string name="how_it_works_situations_action">See yours</string>
 
     <!-- Over a drawing of an app's wall of 300 checked days in a row. “Count the conversations.” answers it, in the same rhythm. -->
     <string name="how_it_works_speak_usual">Don’t count the days.</string>
@@ -51,7 +51,7 @@
     <string name="how_it_works_words_usual">Ten words today, gone by Friday?</string>
     <!-- Follows “Ten words today, gone by Friday?” and answers it: in Zoonk each word returns on later days, before the learner forgets it. -->
     <string name="how_it_works_words_here">Here, they come back.</string>
-    <!-- A button under a drawing of words fading from a list: moves time on to the days each word returns. No exact number of days. -->
+    <!-- A button under a drawing of words fading from a list: moves time on to the days each word returns. No exact number of days. A verb, where a short one says it in your language. -->
     <string name="how_it_works_words_action">Days later</string>
 
     <!-- Somebody starting to learn a subject on their own, with many pages and videos open and no idea which to begin with. “Start here.” answers it. -->

@@ -18,7 +18,7 @@ struct BeatPicture: View {
     switch beat {
     case .doing:
       BeatStage(isTurned: isTurned) {
-        VideoPlayer()
+        VideoPlayer(isCovered: isTurned)
       } card: {
         PilesCard()
       }

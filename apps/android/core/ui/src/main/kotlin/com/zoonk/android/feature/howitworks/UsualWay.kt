@@ -132,8 +132,10 @@ internal fun SubjectPile(
 }
 
 @Composable
-internal fun VideoPlayer() {
+internal fun VideoPlayer(covered: Boolean = false) {
     val shape = RoundedCornerShape(1.1.em)
+    // Under another picture it would show as half a white circle at the edge.
+    val play by animateFloatAsState(if (covered) 0f else 1f, tween(ZoonkMotion.QUICK_MILLIS), label = "play")
     Box(
         Modifier
             .width(18.5.em)
@@ -156,7 +158,9 @@ internal fun VideoPlayer() {
                 drawPath(Shoulders, teacher)
             }
         }
-        Canvas(Modifier.align(Alignment.Center).size(4.0.em)) {
+        Canvas(
+            Modifier.align(Alignment.Center).size(4.0.em).graphicsLayer { alpha = play },
+        ) {
             drawCircle(Color.White)
             // The triangle leans to its point, so it sits past the middle to look centered.
             val glyph = 1.7.em.toPx() / GLYPH

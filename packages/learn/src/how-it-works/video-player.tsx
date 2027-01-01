@@ -1,3 +1,5 @@
+import { cn } from "@zoonk/ui/lib/utils";
+
 const LENGTH = "52:10";
 const INK = "#171717";
 
@@ -10,8 +12,11 @@ const SLIDE_PILES = [
 const FLOOR = 122;
 const ROW = 12;
 
-/** A long lesson on video, paused near its start: dark in both schemes, as players are. */
-export function VideoPlayer() {
+/**
+ * A long lesson on video, paused near its start: dark in both schemes, as players are. Once another
+ * picture is over it, its play button goes, which would show as half a white circle at the edge.
+ */
+export function VideoPlayer({ covered = false }: { covered?: boolean }) {
   return (
     <svg
       className="block rounded-2xl shadow-lg"
@@ -38,14 +43,16 @@ export function VideoPlayer() {
       <rect fillOpacity="0.1" height="56" rx="10" width="56" x="222" y="18" />
       <circle cx="250" cy="39" fillOpacity="0.3" r="9" />
       <path d="M232 74c0-11 8-17 18-17s18 6 18 17z" fillOpacity="0.3" />
-      <circle cx="148" cy="92.5" r="32" />
-      <path
-        d="M144 84v17l13-8.5z"
-        fill={INK}
-        stroke={INK}
-        strokeLinejoin="round"
-        strokeWidth="2.7"
-      />
+      <g className={cn("transition-opacity", covered && "opacity-0")}>
+        <circle cx="148" cy="92.5" r="32" />
+        <path
+          d="M144 84v17l13-8.5z"
+          fill={INK}
+          stroke={INK}
+          strokeLinejoin="round"
+          strokeWidth="2.7"
+        />
+      </g>
       <rect fillOpacity="0.3" height="4" rx="2" width="208" x="19" y="161" />
       <rect height="4" rx="2" width="9" x="19" y="161" />
       <text fontSize="13.6" fontWeight="500" textAnchor="end" x="277" y="167.8">

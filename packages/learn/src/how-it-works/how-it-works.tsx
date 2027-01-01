@@ -43,7 +43,7 @@ function WaitLine({
   const formatDuration = useFormatDuration();
 
   return (
-    <p className="flex min-w-0 flex-1 items-center gap-2.5 text-sm">
+    <p className="flex min-w-0 items-center gap-2.5 text-sm">
       {action ? (
         <span
           aria-hidden="true"
@@ -125,35 +125,32 @@ export function HowItWorks({
       }
       className="gap-5"
     >
-      <div className="flex items-center gap-4">
-        {wait && <WaitLine wait={wait} />}
-        <StepDots
-          className={wait ? "w-16 shrink-0" : "w-full"}
-          current={story.index}
-          total={story.count}
-        />
+      {wait && <WaitLine wait={wait} />}
+
+      <div className="flex flex-col items-center gap-3">
+        <button
+          aria-hidden="true"
+          className="w-full cursor-default"
+          onClick={turned ? undefined : press}
+          ref={turned ? undefined : bringIntoView}
+          style={{ scrollMarginTop: "7rem" }}
+          tabIndex={-1}
+          type="button"
+        >
+          <BeatPicture
+            beat={beat.key}
+            buddy={{
+              asleep: <BuddyArt buddy={buddy} className="h-auto w-full" expression="sleepy" />,
+              awake: <BuddyArt buddy={buddy} className="h-auto w-full" expression="happy" />,
+            }}
+            facts={facts}
+            key={beat.key}
+            turned={turned}
+          />
+        </button>
+        <StepDots className="w-16" current={story.index} total={story.count} />
       </div>
 
-      <button
-        aria-hidden="true"
-        className="w-full cursor-default"
-        onClick={turned ? undefined : press}
-        ref={turned ? undefined : bringIntoView}
-        style={{ scrollMarginTop: "7rem" }}
-        tabIndex={-1}
-        type="button"
-      >
-        <BeatPicture
-          beat={beat.key}
-          buddy={{
-            asleep: <BuddyArt buddy={buddy} className="h-auto w-full" expression="sleepy" />,
-            awake: <BuddyArt buddy={buddy} className="h-auto w-full" expression="happy" />,
-          }}
-          facts={facts}
-          key={beat.key}
-          turned={turned}
-        />
-      </button>
       <OnboardingTitle className="flex flex-col gap-1.5 text-balance">
         <span className={cn("transition-colors", turned && "text-muted-foreground")}>
           {beat.usual}

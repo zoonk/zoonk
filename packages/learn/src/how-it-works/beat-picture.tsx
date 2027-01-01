@@ -41,7 +41,7 @@ export function BeatPicture({
     case "do":
       return (
         <StoryStage card={turned && <PilesDrawing />}>
-          <VideoPlayer />
+          <VideoPlayer covered={turned} />
         </StoryStage>
       );
     case "order":

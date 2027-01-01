@@ -74,7 +74,7 @@ internal fun BeatPicture(
         }
 
         Beat.Do -> {
-            Stage(card(turned) { PilesCard() }) { VideoPlayer() }
+            Stage(card(turned) { PilesCard() }) { VideoPlayer(covered = turned) }
         }
 
         Beat.Returns -> {

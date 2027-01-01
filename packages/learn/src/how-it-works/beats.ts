@@ -62,8 +62,8 @@ export function useBeatWords(): Record<BeatKey, Omit<Beat, "key">> {
     place: {
       action: t({
         description:
-          "A button under a drawing of a week nobody studied: shows the plan when the learner comes back. A verb.",
-        message: "Come back",
+          "A button under a drawing of a week nobody studied, with the learner's buddy asleep: what the learner says as they return, which wakes it. Warm and short, and never the word for going back a screen.",
+        message: "I’m back",
       }),
       here: t({
         description:
@@ -79,7 +79,7 @@ export function useBeatWords(): Record<BeatKey, Omit<Beat, "key">> {
     returns: {
       action: t({
         description:
-          "A button under a drawing of a question answered wrong: moves time on to the day it comes back. No exact number of days.",
+          "A button under a drawing of a question answered wrong: moves time on to the day it comes back. No exact number of days. A verb, where a short one says it in your language.",
         message: "Days later",
       }),
       here: t({
@@ -96,8 +96,8 @@ export function useBeatWords(): Record<BeatKey, Omit<Beat, "key">> {
     situations: {
       action: t({
         description:
-          "A button under a drawing of the word list a language course can start with: shows what the learner's first lessons are about.",
-        message: "Show me",
+          "A button under a drawing of the word list a language course can start with: shows what the learner's own course starts with. “Yours starts with a conversation.” follows it.",
+        message: "See yours",
       }),
       here: t({
         description:
@@ -147,7 +147,7 @@ export function useBeatWords(): Record<BeatKey, Omit<Beat, "key">> {
     words: {
       action: t({
         description:
-          "A button under a drawing of words fading from a list: moves time on to the days each word returns. No exact number of days.",
+          "A button under a drawing of words fading from a list: moves time on to the days each word returns. No exact number of days. A verb, where a short one says it in your language.",
         message: "Days later",
       }),
       here: t({

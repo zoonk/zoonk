@@ -14,7 +14,8 @@ A first goal's wait for lesson 1 opens on a short story of its plan (`HowItWorks
 
 - **In the app's own parts** (`StoryStage`, its drawings in `packages/learn/src/how-it-works`): white cards and pills on a soft gray stage, a dark video player, the app's blue for right and pink for wrong, and the learner's own buddy. No other material and no color that means nothing here.
 - **The press shows what changed.** What was there stays in sight behind our card, or turns into it: each subject of the heap goes to its row of the sorted list, and the buddy who slept through a week away stands awake on the learner's place.
+- **Its dots sit under the picture.** On the line that says how long the lesson still takes, they'd read as the lesson's own progress.
 - **On the learner's own goal.** An exam's story sorts its own subjects by what they count, and any goal's names its own lesson 1. Until that's known the drawing shows lines, never an invented name.
 - **Never in the way.** Skip stays in sight until the last moment and leads to the goal's steps, where "How it works" opens the story again. Lesson 1 ready takes the main button from it. Nothing turns by itself, asks anything or counts as a mission.
-- **A press that only shows says so** ("See how", "Days later"). "Try it" and "Say it" promise a lesson.
+- **A press that only shows says so** ("See how", "Days later"). "Try it" and "Say it" promise a lesson, and "Come back" reads as leaving the screen, so a week away ends on "I’m back".
 - **Later goals aren't told it.** A first goal whose lesson 1 was ready at once finds it behind a row of the plan's first screen, until it's been read to its end.
