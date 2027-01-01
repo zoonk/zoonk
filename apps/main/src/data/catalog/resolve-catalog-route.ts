@@ -19,7 +19,10 @@ type CourseParams = { brandSlug: string; courseSlug: string };
 type ChapterParams = CourseParams & { chapterSlug: string };
 type LessonParams = ChapterParams & { lessonSlug: string };
 
-type Missing = { kind: "notFound" } | { href: ReturnType<typeof getCourseHref>; kind: "redirect" };
+/** A page that is gone, or whose readers belong on another one. */
+export type Missing =
+  | { kind: "notFound" }
+  | { href: ReturnType<typeof getCourseHref>; kind: "redirect" };
 
 export type LibraryCourseRoute = {
   course: CourseWithDetails;

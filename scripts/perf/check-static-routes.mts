@@ -36,6 +36,9 @@ const REDIRECT_MIN = 300;
 const REDIRECT_END = 400;
 const IMPLICIT_TAG_PREFIX = "_N_T_";
 
+/** What an address that leads nowhere opens, so it answers 404 as a catalog placeholder does. */
+const MISSING_PAGE = "/[lang]/missing";
+
 const METADATA_SOURCES = [
   "/robots.txt",
   "/sitemap.xml",
@@ -283,7 +286,10 @@ async function routeArtifacts({
 }
 
 async function checkStatic(): Promise<void> {
-  const isPlaceholder = getCatalogPlaceholderMatcher(values.app);
+  const isCatalogPlaceholder = getCatalogPlaceholderMatcher(values.app);
+
+  const isPlaceholder = (source: string, path: string) =>
+    source === MISSING_PAGE || isCatalogPlaceholder(source, path);
 
   const [manifest, required] = await Promise.all([
     json<PrerenderManifest>(resolve(dist, "prerender-manifest.json")),

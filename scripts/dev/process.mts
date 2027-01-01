@@ -34,18 +34,25 @@ export function getTypedLaunch(script: string): {
   return { currentDirectory: event === script && typedIn ? typedIn : process.cwd(), environment };
 }
 
-/** Every Node process started with this environment stops once any of `launcherPids` exits; see `stop-with-launcher.mts`. */
-export function getStopWithLauncherEnvironment({
+/**
+ * What every local server runs with: it stops once any of `launcherPids` exits
+ * (`stop-with-launcher.mts`) and answers a rewritten page's fetch as Vercel does
+ * (`rewritten-query.mts`).
+ */
+export function getLocalServerEnvironment({
   environment,
   launcherPids,
 }: {
   environment: NodeJS.ProcessEnv;
   launcherPids: number[];
 }): { NODE_OPTIONS: string; ZOONK_DEV_LAUNCHER_PIDS: string } {
-  const preload = `--import=${import.meta.resolve("./stop-with-launcher.mts")}`;
+  const preloads = [
+    `--import=${import.meta.resolve("./stop-with-launcher.mts")}`,
+    `--import=${import.meta.resolve("./rewritten-query.mts")}`,
+  ];
 
   return {
-    NODE_OPTIONS: [environment.NODE_OPTIONS, preload].filter(Boolean).join(" "),
+    NODE_OPTIONS: [environment.NODE_OPTIONS, ...preloads].filter(Boolean).join(" "),
     ZOONK_DEV_LAUNCHER_PIDS: launcherPids.join(","),
   };
 }

@@ -409,6 +409,7 @@
     "./stages/resume-goal-bar": "./src/stages/resume-goal-bar.tsx",
     "./stages/stage-list": "./src/stages/stage-list.tsx",
     "./stages/stage-rows": "./src/stages/stage-rows.ts",
+    "./stages/stage-rows-skeleton": "./src/stages/stage-rows-skeleton.tsx",
     "./stages/stages-bar-skeleton": "./src/stages/stages-bar-skeleton.tsx",
     "./stages/stages-planless": "./src/stages/stages-planless.tsx",
     "./stages/stages-screen": "./src/stages/stages-screen.tsx",

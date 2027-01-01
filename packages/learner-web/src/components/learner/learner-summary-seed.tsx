@@ -42,7 +42,7 @@ export function LearnerSummarySeed() {
 
 const VISITOR_SEED: Promise<LearnerSummarySeedValue> = Promise.resolve({ status: "visitor" });
 
-/** Only for the home page: `proxy.ts` sends anyone holding a session cookie to Learn before it renders. */
+/** Only for the home page: anyone holding a session cookie is sent to Learn before it renders. */
 export function VisitorSummarySeed() {
   return (
     <>

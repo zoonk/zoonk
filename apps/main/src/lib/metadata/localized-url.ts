@@ -14,17 +14,20 @@ export function getLocalizedUrl({ href, language }: { href: string; language: st
   return new URL(pathname, SITE_URL).toString();
 }
 
-/** For a page about the product: its address, the same page in every language and its Markdown for AI agents. */
-export function getLocalizedAlternates({ href, language }: { href: string; language: string }) {
-  const canonical = getLocalizedUrl({ href, language });
-
+/** A page's address, and the same page in every language. */
+export function getLanguageAlternates({ href, language }: { href: string; language: string }) {
   const languages = Object.fromEntries(
     SUPPORTED_LOCALES.map((locale) => [locale, getLocalizedUrl({ href, language: locale })]),
   );
 
   return {
-    canonical,
+    canonical: getLocalizedUrl({ href, language }),
     languages: { ...languages, "x-default": getLocalizedUrl({ href, language: DEFAULT_LOCALE }) },
-    types: getMarkdownAlternate(canonical),
   };
+}
+
+/** For a page about the product: its address, the same page in every language and its Markdown for AI agents. */
+export function getLocalizedAlternates({ href, language }: { href: string; language: string }) {
+  const alternates = getLanguageAlternates({ href, language });
+  return { ...alternates, types: getMarkdownAlternate(alternates.canonical) };
 }

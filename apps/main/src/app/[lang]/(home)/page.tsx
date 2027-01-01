@@ -55,9 +55,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * The home page as a stack of posters: the goal box among the lessons' drawings, the problems we solve with our answer to each, a
- * lesson to play with, what happens after one, what it costs, then what a visitor still asks. Anyone
- * with a session opens Learn instead (`proxy.ts`).
+ * The home page as a stack of posters: the goal box among the lessons' drawings, the problems we
+ * solve with our answer to each, a lesson to play with, what happens after one, what it costs, then
+ * what a visitor still asks. Anyone with a session opens Learn instead (`page-routes.ts`).
  */
 export default async function HomePage() {
   const [t, goals, questions] = await Promise.all([

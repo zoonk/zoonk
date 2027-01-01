@@ -65,6 +65,10 @@ export function countryToCurrency(countryCode: string): string {
   return COUNTRY_CURRENCY[countryCode.toUpperCase()] ?? DEFAULT_CURRENCY;
 }
 
+export function getBilledCountries(currency: string): string[] {
+  return Object.keys(COUNTRY_CURRENCY).filter((country) => countryToCurrency(country) === currency);
+}
+
 /** Every browser we support lists a country's time zones; the compiler's types don't yet. */
 type CountryLocale = Intl.Locale & { getTimeZones?: () => string[] | undefined };
 
