@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,6 +23,7 @@ import com.zoonk.android.data.value
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.schools.R
@@ -35,6 +35,7 @@ import com.zoonk.schools.navigation.NewMessagePage
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.ui.ClassCircle
 import com.zoonk.schools.ui.CoverGround
+import com.zoonk.schools.ui.DayRows
 import com.zoonk.schools.ui.FoundStudent
 import com.zoonk.schools.ui.LocalPeopleHere
 import com.zoonk.schools.ui.MOST_SEARCH_LETTERS
@@ -60,8 +61,8 @@ fun WriteMenu(
         family()
         return
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = { navigator.open(MeetingsPage(school.id)) }) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        OutlinedIconButton(onClick = { navigator.open(MeetingsPage(school.id)) }) {
             Icon(painterResource(ZoonkR.drawable.ic_calendar_month), stringResource(R.string.school_meetings))
         }
         OutlinedButton(onClick = { navigator.open(AddressPage(school.id)) }, leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_edit) }) {
@@ -95,7 +96,7 @@ internal fun ChooseFamily(
             val found = findStudents(app.classes, school.id, query)
             if (found is LoadState.Loaded) {
                 if (found.value.isEmpty()) Text(stringResource(R.string.school_writing_not_found))
-                for (student in found.value) {
+                DayRows(found.value) { student ->
                     FoundStudent(student, family = true) {
                         navigator.open(NewMessagePage(school.id, student.classes.first().id, student.id))
                     }
@@ -124,9 +125,7 @@ internal fun ChooseFamily(
             if (query.isEmpty() && classes.isEmpty() && recent.isEmpty() && (talks is LoadState.Loaded || talks == LoadState.Empty)) {
                 SchoolCover(stringResource(R.string.school_messages_none), PictureKind.Message, ground = CoverGround.Unwritten)
             }
-            for (talk in recent) {
-                TalkRow(talk, school, isSeveral = false) { onTalk(talk.id) }
-            }
+            DayRows(recent) { talk -> TalkRow(talk, school, isSeveral = false) { onTalk(talk.id) } }
         }
     }
 }

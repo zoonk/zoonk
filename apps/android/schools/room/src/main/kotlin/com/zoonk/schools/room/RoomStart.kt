@@ -219,7 +219,7 @@ private fun LessonsToShow(room: RoomToAsk) {
     val openSchoolPage = rememberOpenSchoolPage()
     Doors {
         for (lesson in room.lessons) {
-            Door(lesson.title, PictureKind.Wall, picture = lesson.picture) {
+            Door(lesson.title, PictureKind.Wall, picture = lesson.picture, inBrowser = true) {
                 openSchoolPage("classes/${room.classId}/show/${lesson.id}?asking=1&subject=${room.classSubjectId}")
             }
         }

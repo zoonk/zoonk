@@ -3,6 +3,7 @@ package com.zoonk.schools.ui
 
 import androidx.annotation.DrawableRes
 import com.zoonk.schools.R
+import com.zoonk.schools.api.models.AssignmentKind
 
 enum class PictureKind(
     @param:DrawableRes val sticker: Int,
@@ -54,6 +55,19 @@ enum class PictureKind(
     Worksheet(R.drawable.school_sticker_contract),
     Writing(R.drawable.school_sticker_pencil),
 }
+
+/** What a class was given, by what it is. */
+fun AssignmentKind.pictureKind() =
+    when (this) {
+        AssignmentKind.LESSON -> PictureKind.Lesson
+        AssignmentKind.PRACTICE -> PictureKind.Practice
+        AssignmentKind.TEST -> PictureKind.Test
+        AssignmentKind.WRITING -> PictureKind.Writing
+        AssignmentKind.READ_ALOUD -> PictureKind.ReadAloud
+        AssignmentKind.QUICK_CHECK -> PictureKind.QuickCheck
+        AssignmentKind.FILE -> PictureKind.File
+        AssignmentKind.UNKNOWN_DEFAULT_OPEN_API -> PictureKind.Unknown
+    }
 
 internal val subjectStickers =
     mapOf(

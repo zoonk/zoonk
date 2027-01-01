@@ -330,6 +330,7 @@ private fun ClassHome(
                 Door(
                     stringResource(if (seen.hasLessons) R.string.school_class_give else R.string.school_class_new_test),
                     if (seen.hasLessons) PictureKind.GiveWork else PictureKind.Test,
+                    inBrowser = true,
                 ) { web("$path/give" + query.takeIf { subject?.mayGiveWork == true }.orEmpty()) }
             }
             if (may.seeWork) {
@@ -346,15 +347,19 @@ private fun ClassHome(
                     PictureKind.AskClass,
                 ) { navigator.open(RoomPage(seen.id, seen.name, subject?.id)) }
             }
-            if (seen.learnsToWrite) Door(stringResource(R.string.school_student_writing), PictureKind.Writing) { web("$path/writing") }
-            if (may.plan) Door(stringResource(R.string.school_place_plan), PictureKind.Plan) { web("$path/plan$query") }
+            if (seen.learnsToWrite) {
+                Door(stringResource(R.string.school_student_writing), PictureKind.Writing, inBrowser = true) {
+                    web("$path/writing")
+                }
+            }
+            if (may.plan) Door(stringResource(R.string.school_place_plan), PictureKind.Plan, inBrowser = true) { web("$path/plan$query") }
             if (may.seeMarks) {
-                Door(stringResource(R.string.school_class_grades), PictureKind.Grades) {
+                Door(stringResource(R.string.school_class_grades), PictureKind.Grades, inBrowser = true) {
                     web("$path/grades" + query.takeIf { subject?.maySeeMarks == true }.orEmpty())
                 }
             }
             if (!teaches && may.seePapers && students.isNotEmpty()) {
-                Door(stringResource(R.string.school_class_papers), PictureKind.Papers) { web("$path/papers") }
+                Door(stringResource(R.string.school_class_papers), PictureKind.Papers, inBrowser = true) { web("$path/papers") }
             }
         }
     }

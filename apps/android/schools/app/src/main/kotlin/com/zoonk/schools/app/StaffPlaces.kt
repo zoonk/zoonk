@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,11 +38,13 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.TitledSheet
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.keyboardRing
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.TabRootScaffold
@@ -151,60 +154,66 @@ private fun FindAtSchool(
             placeholder = { Text(stringResource(R.string.school_place_find)) },
             maxLength = MOST_SEARCH_LETTERS,
         )
-        val matches = classes.filter { it.name.contains(text, ignoreCase = true) }
-        val options = places.filter { stringResource(it.label).contains(text, ignoreCase = true) }
-        for (one in matches) {
-            ListRow(
-                headline = { Text(one.name) },
-                leading = { ClassCircle(one.name, isNamed = true) },
-                onClick = {
-                    close()
-                    navigator.open(ClassPage(one.id, one.name))
-                },
-            )
-        }
-        val found = if ("classes" in school.areas) findStudents(app.classes, school.id, text) else LoadState.Idle
-        if (found is LoadState.Loaded) {
-            if (matches.isEmpty() && options.isEmpty() && found.value.isEmpty()) Text(stringResource(R.string.school_today_nobody_found))
-            for (student in found.value) {
-                FoundStudent(student, family = false) {
-                    close()
-                    navigator.open(StudentPage(student.id, student.name))
-                }
-            }
-        } else if (text.isNotEmpty() && "classes" in school.areas) {
-            val talks =
-                if (Place.Messages in places) {
-                    app.talks.talks
-                        .collectShown()
-                        .value.value
-                        .orEmpty()
-                } else {
-                    emptyList()
-                }
-            val children =
-                talks
-                    .filter {
-                        it.schoolId == school.id && it.childIds.size == it.children.size
-                    }.flatMap { it.childIds.zip(it.children) }
-                    .distinctBy { it.first }
-                    .filter { it.second.contains(text, ignoreCase = true) }
-            for ((id, name) in children) {
+        Column(Modifier.bleed(LIST_ITEM_INSET)) {
+            val matches = classes.filter { it.name.contains(text, ignoreCase = true) }
+            val options = places.filter { stringResource(it.label).contains(text, ignoreCase = true) }
+            for (one in matches) {
                 ListRow(
-                    headline = { Text(name) },
-                    leading = { PersonFace(id, initialsOf(name)) },
+                    headline = { Text(one.name) },
+                    leading = { ClassCircle(one.name, isNamed = true) },
                     onClick = {
                         close()
-                        navigator.open(StudentPage(id, name))
+                        navigator.open(ClassPage(one.id, one.name))
                     },
                 )
             }
-        }
-        for (place in options) {
-            ListRow(headline = { Text(stringResource(place.label)) }, onClick = {
-                close()
-                navigator.show(place)
-            })
+            val found = if ("classes" in school.areas) findStudents(app.classes, school.id, text) else LoadState.Idle
+            if (found is LoadState.Loaded) {
+                if (matches.isEmpty() && options.isEmpty() &&
+                    found.value.isEmpty()
+                ) {
+                    Text(stringResource(R.string.school_today_nobody_found), Modifier.padding(horizontal = LIST_ITEM_INSET))
+                }
+                for (student in found.value) {
+                    FoundStudent(student, family = false) {
+                        close()
+                        navigator.open(StudentPage(student.id, student.name))
+                    }
+                }
+            } else if (text.isNotEmpty() && "classes" in school.areas) {
+                val talks =
+                    if (Place.Messages in places) {
+                        app.talks.talks
+                            .collectShown()
+                            .value.value
+                            .orEmpty()
+                    } else {
+                        emptyList()
+                    }
+                val children =
+                    talks
+                        .filter {
+                            it.schoolId == school.id && it.childIds.size == it.children.size
+                        }.flatMap { it.childIds.zip(it.children) }
+                        .distinctBy { it.first }
+                        .filter { it.second.contains(text, ignoreCase = true) }
+                for ((id, name) in children) {
+                    ListRow(
+                        headline = { Text(name) },
+                        leading = { PersonFace(id, initialsOf(name)) },
+                        onClick = {
+                            close()
+                            navigator.open(StudentPage(id, name))
+                        },
+                    )
+                }
+            }
+            for (place in options) {
+                ListRow(headline = { Text(stringResource(place.label)) }, onClick = {
+                    close()
+                    navigator.show(place)
+                })
+            }
         }
     }
 }
@@ -255,7 +264,9 @@ internal fun SchoolIndex(
                         } else {
                             { size ->
                                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    for (one in classes.take(2)) ClassCircle(one.name, size = size * 0.46f)
+                                    for (one in classes.take(2)) {
+                                        ClassCircle(one.name, size = size * 0.46f, plainColor = MaterialTheme.colorScheme.surface)
+                                    }
                                 }
                             }
                         },
@@ -290,7 +301,7 @@ private fun PeopleDoor(
             }
         }
     val faces = everybody?.people.orEmpty().map { SchoolPerson(it.id, it.name) }
-    Door(stringResource(title), line = count?.toString().orEmpty(), art = { FaceStack(faces, it) }, onClick = onOpen)
+    Door(stringResource(title), line = count?.toString().orEmpty(), art = { FaceStack(faces, it) }, inBrowser = true, onClick = onOpen)
 }
 
 /** Looks like the field it opens. */
@@ -358,15 +369,25 @@ internal fun LibraryIndex(app: SchoolsContainer) {
             val subjects = list?.subjects.orEmpty().filter { it.key in wanted }
             if (list != null) {
                 for (subject in subjects) {
-                    Door(subject.name.readName(language, list.languages), art = { SubjectPicture(subject.key, it, list.languages) }) {
+                    Door(
+                        subject.name.readName(language, list.languages),
+                        art = { SubjectPicture(subject.key, it, list.languages) },
+                        inBrowser = true,
+                    ) {
                         web("library/subjects/${Uri.encode(subject.key)}")
                     }
                 }
             }
-            if (subjects.isEmpty()) Door(stringResource(R.string.school_place_subjects), PictureKind.Library) { web("library") }
-            Door(stringResource(R.string.school_place_yours), PictureKind.TheirWork) { web("library/yours") }
-            Door(stringResource(R.string.school_place_questions), PictureKind.Test) { web("library/questions") }
-            Door(stringResource(R.string.school_place_training), PictureKind.Training) { web("library/training") }
+            if (subjects.isEmpty()) {
+                Door(
+                    stringResource(R.string.school_place_subjects),
+                    PictureKind.Library,
+                    inBrowser = true,
+                ) { web("library") }
+            }
+            Door(stringResource(R.string.school_place_yours), PictureKind.TheirWork, inBrowser = true) { web("library/yours") }
+            Door(stringResource(R.string.school_place_questions), PictureKind.Test, inBrowser = true) { web("library/questions") }
+            Door(stringResource(R.string.school_place_training), PictureKind.Training, inBrowser = true) { web("library/training") }
         }
     }
 }
@@ -377,8 +398,8 @@ internal fun ResultsIndex() {
     StaffIndex {
         ThingHead(stringResource(R.string.school_place_results))
         Doors {
-            Door(stringResource(R.string.school_place_right), PictureKind.Grades) { web("results") }
-            Door(stringResource(R.string.school_place_teacher_training), PictureKind.Training) { web("results/training") }
+            Door(stringResource(R.string.school_place_right), PictureKind.Grades, inBrowser = true) { web("results") }
+            Door(stringResource(R.string.school_place_teacher_training), PictureKind.Training, inBrowser = true) { web("results/training") }
         }
     }
 }

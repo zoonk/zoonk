@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.FilledIconButton
+import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.DayItem
@@ -113,7 +113,11 @@ internal fun YoungDay(
                 contentAlignment = Alignment.Center,
             ) {
                 if (choice == null) AtFlag(240.dp) else choice.Art(212.dp, overview.languages)
-                IconButton({ voice.say(title, locale) }, Modifier.align(Alignment.TopEnd).padding(8.dp)) {
+                OutlinedIconButton(
+                    { voice.say(title, locale) },
+                    Modifier.align(Alignment.TopEnd).padding(12.dp).size(56.dp),
+                    shape = CircleShape,
+                ) {
                     Icon(painterResource(ZoonkR.drawable.ic_volume_up), stringResource(R.string.school_read_hear, title))
                 }
             }

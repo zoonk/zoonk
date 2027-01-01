@@ -35,7 +35,7 @@ const personSchema = z.object({
   /** What one of the staff does here. */
   jobs: z.array(jobSchema),
   name: z.string(),
-  number: z.number().nullable(),
+  number: z.int().nullable(),
 });
 
 /** Whose name has every word. No word is asked of anybody when nothing was typed. */
@@ -78,7 +78,7 @@ export const listPeople = defineSchoolList({
   isOnPhone: true,
   name: "listPeople",
   output: z.object({
-    counts: z.object({ families: z.number(), staff: z.number(), students: z.number() }),
+    counts: z.object({ families: z.int(), staff: z.int(), students: z.int() }),
     hasMore: z.boolean(),
     people: z.array(personSchema),
   }),

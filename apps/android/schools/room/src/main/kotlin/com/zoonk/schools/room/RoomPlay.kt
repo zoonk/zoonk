@@ -96,7 +96,7 @@ private fun RoomScaffold(
     TaskScaffold(
         onClose = onClose,
         title = { Text(stringResource(R.string.school_class_ask)) },
-        actions = { Text(stringResource(R.string.school_room_progress, run.asked.size, run.length)) },
+        actions = { Text(stringResource(R.string.school_room_progress, run.asked.size, run.length), Modifier.padding(end = 12.dp)) },
         bottomBar = { TaskActionBar { TaskActions(content = main) } },
         content = content,
     )

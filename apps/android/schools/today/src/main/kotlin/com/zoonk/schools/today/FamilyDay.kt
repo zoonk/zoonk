@@ -70,7 +70,7 @@ internal fun FamilyDay(
     val schoolOf: (ListChildrenOutputInner) -> WhoAmIOutputSchoolsInner? = { child -> schools.firstOrNull { it.id == child.schoolId } }
     val only = day.children.singleOrNull().takeIf { isOnly }
     if (only != null) {
-        ChildSection(only, schoolOf(only), showSchool = true, onOpen = null)
+        ChildSection(only, schoolOf(only), showSchool = false, onOpen = null)
         on.child(only, day.questions.map { it.deliveryId }.toSet())
         return
     }
