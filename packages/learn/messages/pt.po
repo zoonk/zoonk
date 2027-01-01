@@ -982,26 +982,26 @@ msgstr "Rolar para a direita"
 #: src/_components/people-meter.tsx
 msgctxt "2AloPe"
 msgid "{done, number} of {total, plural, one {# person} other {# people}} done"
-msgstr ""
+msgstr "{done, number} de {total, plural, one {# pessoa concluiu} other {# pessoas concluíram}}"
 
 #. Read aloud right after how many people have finished a course: how many more have started it.
 #: src/_components/people-meter.tsx
 msgctxt "V1zt2d"
 msgid ", {count, number} under way"
-msgstr ""
+msgstr ", {count, number} em andamento"
 
 #. Read aloud right after a person's name: they've started a course and haven't finished it.
 #: src/_components/person-face.tsx
 msgctxt "iqrQX3"
 msgid ", under way"
-msgstr ""
+msgstr ", em andamento"
 
 #. Read aloud after a few people's names, as the last item of the list: how many more there are.
 #: src/_components/person-face.tsx
 #: src/plan/plan-suggestion-context.tsx
 msgctxt "GYQ3G4"
 msgid "{count, plural, one {# more} other {# more}}"
-msgstr "{count, plural, other {# a mais}}"
+msgstr "{count, plural, one {mais #} other {mais #}}"
 
 #: src/_components/picture-card.tsx
 #: src/_components/stop-row.tsx
@@ -7252,7 +7252,7 @@ msgstr "Tente outro tópico."
 #: src/mind-maps/own-mind-maps-list.tsx
 msgctxt "20CmSl"
 msgid "Being made"
-msgstr "Sendo criado"
+msgstr "Em criação"
 
 #. Under a mind map in the learner's list that only they can open, made from their own material, whose link they shared: anyone with the link can see it.
 #: src/mind-maps/own-mind-maps-list.tsx
@@ -11702,7 +11702,7 @@ msgstr "Você passou no teste"
 #: src/questions/test-out-result.tsx
 msgctxt "Gc9Inh"
 msgid "{correct, number} right"
-msgstr "{correct, number} acertos"
+msgstr "{correct, number} certas"
 
 #: src/questions/use-true-false-labels.ts
 msgctxt "L-_WP4"

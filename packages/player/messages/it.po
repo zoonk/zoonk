@@ -2329,7 +2329,7 @@ msgstr "Ascolta di nuovo"
 #: src/lesson/feedback/lesson-verdict.tsx
 msgctxt "yiuZKW"
 msgid "“{card}”"
-msgstr "«{card}»"
+msgstr "“{card}”"
 
 #: src/lesson/feedback/lesson-verdict.tsx
 msgctxt "HcADVa"

@@ -4241,7 +4241,7 @@ msgctxt "marketing.IbrSk1"
 msgid "Learn"
 msgstr "Impara"
 
-#. A group of features in the menu: what builds and keeps your study plan. A verb.
+#. [verb] A group of features in the menu: what builds and keeps your study plan.
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.fz0z4c"
 msgid "Plan"
