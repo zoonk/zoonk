@@ -171,10 +171,19 @@ export function LessonPlayerHeader({ saves }: { saves: LessonSaves | null }) {
 
           <TaskHeaderMiddle className="w-[min(58vw,22rem)] flex-col **:data-[slot=task-header-segments]:pb-0">
             <TaskHeaderTitle spoken title={lesson.title} />
-            {state.phase !== "completed" && <LessonProgress />}
+            {state.phase !== "completed" && (
+              // The list beside the lesson says how far it is.
+              <div className="with-aside:group-data-aside/task:hidden w-full">
+                <LessonProgress />
+              </div>
+            )}
           </TaskHeaderMiddle>
 
-          {slots.headerEnd && <TaskHeaderSide align="end">{slots.headerEnd}</TaskHeaderSide>}
+          <TaskHeaderSide align="end">
+            <div className="with-aside:group-data-aside/task:hidden empty:hidden">
+              {slots.headerEnd}
+            </div>
+          </TaskHeaderSide>
         </TaskHeaderBar>
       </TaskHeader>
     );

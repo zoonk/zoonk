@@ -290,6 +290,7 @@ export function useLessonPlayerActions(options: ActionsInput) {
     },
     knowThis: () => dispatch({ type: "knowThis" }),
     missDrawnTry: (stepId) => dispatch({ stepId, type: "drawnPlayed", works: false }),
+    pickScreen: (stepId) => dispatch({ stepId, type: "navigate" }),
     restoreSkipped: () => {
       const choice = state.notice === "speakingSkipped" ? CANT_TALK_TODAY : CANT_WRITE_TODAY;
       setChosenToday(choice, false, kept);

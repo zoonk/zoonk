@@ -184,8 +184,8 @@ describe("a company's lesson on its own product", () => {
     await expect.element(open).toBeVisible();
   });
 
-  it("sets the code and what may go wrong beside what to do and why, at a desk alone", async () => {
-    const text = [
+  it("starts every screen at one place at a desk, with its code under its words", async () => {
+    const whole = [
       "Say who pays. The price is all it needs.",
       '```ts title="src/remind.ts" {2}\nconst invoice = await marlowick.invoices.get("INV-0042", { include: ["customer", "all"] });\nawait marlowick.reminders.send(invoice.id);\n```',
       "| It says | Do this |\n| --- | --- |\n| `Wrong key` | Copy it again, whole |",
@@ -193,22 +193,36 @@ describe("a company's lesson on its own product", () => {
     ].join("\n\n");
 
     const lesson = buildLesson([
-      explanationStep({ action: { label: "Open your keys", url: "https://example.com" }, text }),
+      explanationStep({ text: "Send a note the day it's late." }),
+      explanationStep({ text: whole }),
       explanationStep({ text: "Run it.\n\n```text\nSent\n```" }),
     ]);
 
     renderLessonPlayer({ isPageLesson: true, lesson });
 
-    const [why, says] = ["Nobody who paid gets one.", "It says"];
+    const goOn = page.getByRole("button", { name: /^Continue/u });
 
-    await expect.element(page.getByText(why)).toBeVisible();
+    await goOn.click();
 
-    expect(placeOf(why).right).toBeLessThan(placeOf(says).left);
-    expect(placeOf(why).top).toBeLessThan(placeOf(says).top);
+    const pays = "Say who pays. The price is all it needs.";
 
-    await page.viewport(390, 844);
+    await expect.element(page.getByText(pays)).toBeVisible();
 
-    await expect.poll(() => placeOf(why).top > placeOf(says).bottom).toBe(true);
+    const [long, says, why] = [pays, "It says", "Nobody who paid gets one."].map((words) =>
+      placeOf(words),
+    );
+
+    expect(long?.bottom).toBeLessThan(says?.top ?? 0);
+    expect(says?.bottom).toBeLessThan(why?.top ?? 0);
+    expect(why?.left).toBe(long?.left);
+
+    await goOn.click();
+
+    await expect.element(page.getByText("Run it.")).toBeVisible();
+
+    const short = placeOf("Run it.");
+
+    expect([short.left, short.top]).toStrictEqual([long?.left, long?.top]);
   });
 
   it("sorts cases on the device alone, with nothing of a practice around them, and ends with no product to open", async () => {

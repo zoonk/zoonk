@@ -10,8 +10,6 @@ import { PlayerReadScene } from "../../components/player-read-scene";
 import { LessonOpening } from "../_components/lesson-opening";
 import { LessonStepPicture } from "../_components/lesson-pictures";
 import { MarkedText } from "../_components/marked-text";
-import { getShownSize } from "../_components/product-picture";
-import { ProductPlace } from "../_components/product-place";
 import { WaysCompared } from "../_components/ways-compared";
 import { ProductAction } from "../controls/product-action";
 import { type StepOf } from "./lesson-step-view-props";
@@ -19,36 +17,18 @@ import { type StepOf } from "./lesson-step-view-props";
 type Explanation = StepOf<"explanation">;
 
 /**
- * At a desk someone reads what to do on one side and copies it, or finds it on the product's own
- * screen, on the other. Why it's so and a link stay under the words, which stand at the top of the
- * code they're about and at the middle of a picture.
+ * At a desk every screen starts at one place, with what it's about under its words: eyes that come
+ * back from the product find the next line where the last one was.
  */
-const BESIDE_CLASS =
-  "lg:pointer-fine:grid lg:pointer-fine:max-w-[84rem] lg:pointer-fine:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:pointer-fine:gap-x-14";
+const DESK_CLASS =
+  "lg:pointer-fine:my-0 lg:pointer-fine:max-w-[54rem] lg:pointer-fine:gap-7 lg:pointer-fine:pt-[clamp(1rem,8dvh,5rem)]";
 
-const BESIDE_CODE_CLASS = "lg:pointer-fine:grid-rows-[auto_auto_1fr]";
-const BESIDE_PICTURE_CLASS = "lg:pointer-fine:grid-rows-[1fr_auto_auto_1fr]";
-
-/** A phone's screen leaves a computer's column room to spare; a computer's own needs all of it. */
-function isWidePicture({ content: { frame }, image }: Explanation): boolean {
-  if (!image) {
-    return false;
-  }
-
-  const { height, width } = getShownSize({ frame, image });
-  return width > height;
-}
-
-/** What to do or notice. With nothing to show but a small drawing or a little code, it's said in large type. */
+/** What to do or notice. With nothing to show, or only a little code, a phone says it in large type. */
 function Words({
-  isBeside,
-  isByPicture,
   isSaid,
   step,
   text,
 }: {
-  isBeside: boolean;
-  isByPicture: boolean;
   isSaid: boolean;
   step: Explanation;
   /** What the screen says before its code, or all of it. */
@@ -62,8 +42,7 @@ function Words({
         "flex w-full flex-col",
         isSaid ? "gap-3 sm:gap-4" : "gap-1.5",
         // A picture is often narrower than the column, and centered in it.
-        step.image && "sm:question-spread:text-start sm:text-center",
-        isByPicture && "lg:pointer-fine:row-start-2 lg:pointer-fine:text-start",
+        step.image && "sm:question-spread:text-start sm:text-center lg:pointer-fine:text-start",
       )}
       data-slot="lesson-text"
     >
@@ -76,7 +55,7 @@ function Words({
             "text-foreground text-xl leading-snug",
             isSaid &&
               "text-[1.625rem] leading-tight tracking-tight text-balance sm:text-4xl sm:leading-tight",
-            isBeside && "lg:pointer-fine:text-2xl lg:pointer-fine:leading-snug",
+            "lg:pointer-fine:max-w-2xl lg:pointer-fine:text-3xl lg:pointer-fine:leading-tight lg:pointer-fine:tracking-tight",
           )}
           marks={step.marks}
           text={text}
@@ -89,17 +68,10 @@ function Words({
 function CodeAndWhy({ after, figures }: WordsAndFigures) {
   return (
     <>
-      <RichTextBlocks
-        canCopy
-        className={cn(
-          LESSON_BODY_CLASS,
-          "w-full lg:pointer-fine:row-span-3 lg:pointer-fine:text-[1.1875rem]",
-        )}
-        text={figures}
-      />
+      <RichTextBlocks canCopy className={cn(LESSON_BODY_CLASS, "w-full")} text={figures} />
       {after && (
         <RichTextBlocks
-          className="text-muted-foreground text-base leading-relaxed lg:pointer-fine:text-lg lg:pointer-fine:leading-relaxed [&_code]:text-inherit"
+          className="text-muted-foreground text-base leading-relaxed lg:pointer-fine:max-w-2xl lg:pointer-fine:text-lg lg:pointer-fine:leading-relaxed [&_code]:text-inherit"
           text={after}
         />
       )}
@@ -107,56 +79,33 @@ function CodeAndWhy({ after, figures }: WordsAndFigures) {
   );
 }
 
-/**
- * A screen of a company's lesson: one line, and the one thing it's about. Nothing on it grows once
- * it's there, so at a desk it stands in the middle of the room.
- */
+/** A screen of a company's lesson: one line, and the one thing it's about. */
 export function PageExplanation({ step }: { step: Explanation }) {
-  const { compare, place, text, visual } = step.content;
+  const { compare, text, visual } = step.content;
   const code = splitAtFigures(text);
-  const isByPicture = !code && isWidePicture(step);
-  const isBeside = isByPicture || code?.isBrief === false;
-  const isSaid = ![compare, step.image, visual].some(Boolean) && !isBeside;
+  const isSaid = ![compare, step.image, visual].some(Boolean) && code?.isBrief !== false;
 
   return (
     <PlayerReadScene
-      className={cn(
-        "gap-5 sm:gap-6 lg:pointer-fine:my-auto",
-        isBeside && BESIDE_CLASS,
-        isBeside && (isByPicture ? BESIDE_PICTURE_CLASS : BESIDE_CODE_CLASS),
-        isSaid && "my-auto gap-7 sm:gap-9",
-      )}
-      data-beside={isBeside || undefined}
+      className={cn("my-auto gap-5 sm:gap-6", isSaid && "gap-7 sm:gap-9", DESK_CLASS)}
       data-centers
+      data-page-screen
       data-said={isSaid || undefined}
     >
       <QuestionPages
         fillsPage={!isSaid && !compare}
-        support={
-          <Words
-            isBeside={isBeside}
-            isByPicture={isByPicture}
-            isSaid={isSaid}
-            step={step}
-            text={code?.words ?? text}
-          />
-        }
+        support={<Words isSaid={isSaid} step={step} text={code?.words ?? text} />}
       >
         {code && <CodeAndWhy {...code} />}
         <LessonStepPicture
-          className={cn(
-            "order-first",
-            isByPicture &&
-              "lg:pointer-fine:order-0 lg:pointer-fine:col-start-2 lg:pointer-fine:row-span-full",
-          )}
+          className="order-first lg:pointer-fine:order-0 lg:pointer-fine:justify-start"
           hero
           priority
           step={step}
         />
         <LessonVisual isPlain visual={visual} />
-        {place && <ProductPlace canCopy place={place} />}
         {compare && <WaysCompared compare={compare} />}
-        <ProductAction className={cn(isByPicture && "lg:pointer-fine:row-start-3")} step={step} />
+        <ProductAction step={step} />
       </QuestionPages>
     </PlayerReadScene>
   );

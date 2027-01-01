@@ -41,6 +41,7 @@ export type LessonPlayerActions = {
   hintShown: (stepId: string, shown?: number) => void;
   knowThis: () => void;
   missDrawnTry: (stepId: string) => void;
+  pickScreen: (stepId: string) => void;
   /** Undoes the skip the notice names and turns that kind of question back on for today. */
   restoreSkipped: () => void;
   retryCompletion: () => void;
@@ -80,6 +81,8 @@ export type LessonEndSlotProps = LessonCompletionSlotProps & { soundsEnabled: bo
 type LessonReportTarget = { contentId: string; contentKind: "step" };
 
 export type LessonPlayerSlots = {
+  /** Under the list of a company's lesson's screens, beside the lesson at a desk. */
+  asideEnd?: ReactNode;
   completion?: (props: LessonEndSlotProps) => ReactNode;
   /** The host's own end keeps the lesson's header instead of telling the lesson's story. */
   completionKeepsHeader?: boolean;
@@ -94,7 +97,7 @@ export type LessonPlayerSlots = {
   completionActions?: (props: LessonCompletionSlotProps & { back: ReactNode }) => ReactNode;
   /** More under a saved lesson's end, above its bar. */
   completionDetails?: (props: LessonCompletionSlotProps) => ReactNode;
-  /** Ends the header of a company's lesson, which has no menu. */
+  /** Ends the header of a company's lesson, which has no menu, while nothing is beside it. */
   headerEnd?: ReactNode;
   onProductOpen?: () => void;
   /** Starts the lesson again from its last screen, where the host has nothing after it. */

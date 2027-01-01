@@ -1,5 +1,8 @@
+import { splitAtFigures } from "@zoonk/learn/rich-text/rich-text-parser";
 import { findCodeFenceLines } from "@zoonk/utils/code-fence";
 import { findMarkdownTableLines } from "@zoonk/utils/markdown-table";
+import { getFirstSentence } from "@zoonk/utils/string";
+import { toPlainLine } from "@zoonk/utils/text-repairs";
 import { isHandsOn } from "../../activities/_utils/hands-on-tools";
 import { type LessonPlayerState } from "../lesson-player-state";
 import { type PlayableLibraryStep } from "../lesson-player-types";
@@ -121,6 +124,52 @@ function getReadingTitle(step: PlayableLibraryStep | undefined): string | null {
   }
 
   return step.content.title ?? null;
+}
+
+const SENTENCE_END = /[.。:：]$/u;
+/** What a screen asks is often after what it's about. */
+const QUESTION = /[^.!?。！？]+[?？]$/u;
+
+/** What a screen of a company's lesson says, without the code or the table under it. */
+function getScreenWords(step: PlayableLibraryStep | undefined): string | null {
+  if (step?.kind === "explanation") {
+    return splitAtFigures(step.content.text)?.words ?? step.content.text;
+  }
+
+  if (step?.kind === "hook") {
+    return step.content.variant === "guess" ? step.content.question : step.content.text;
+  }
+
+  return step?.kind === "activity" ? step.content.prompt : null;
+}
+
+/** Every screen of a company's lesson, each called by the first thing it says. */
+export function getScreenRows(
+  {
+    passed,
+    position,
+    queue,
+    steps,
+  }: Pick<LessonPlayerState, "passed" | "position" | "queue" | "steps">,
+  language: string,
+): OutlineRow[] {
+  return queue.flatMap((id, index) => {
+    const words = toPlainLine(getScreenWords(steps[id]) ?? "");
+    const asked = steps[id]?.kind === "explanation" ? null : QUESTION.exec(words)?.[0];
+    const title = (asked ?? getFirstSentence(words, language)).trim().replace(SENTENCE_END, "");
+    const wasRead = index !== position && passed.includes(id);
+
+    return title
+      ? [
+          {
+            id,
+            number: index + 1,
+            state: wasRead ? "read" : getRowState({ index, position }),
+            title,
+          },
+        ]
+      : [];
+  });
 }
 
 export function getLessonOutline(state: Pick<LessonPlayerState, "position" | "queue" | "steps">): {

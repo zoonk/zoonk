@@ -55,6 +55,7 @@ const NOT_HERE = {
   goBack: idle,
   knowThis: idle,
   missDrawnTry: idle,
+  pickScreen: idle,
   restoreSkipped: idle,
   retryCompletion: idle,
   retryStart: idle,

@@ -4,6 +4,7 @@ import {
   ListGroup,
   ListRow,
   ListRowBody,
+  ListRowButton,
   ListRowContent,
   ListRowLeading,
   ListRowTitle,
@@ -16,7 +17,7 @@ import { CheckIcon, CircleHelpIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { TutorConversationLink, TutorDock } from "../questions/tutor-dock";
 import { LessonMap } from "./_components/lesson-map";
-import { getLessonOutline } from "./_utils/lesson-aside";
+import { type OutlineRow, getLessonOutline, getScreenRows } from "./_utils/lesson-aside";
 import { isLanguageStep, isReadStep } from "./_utils/lesson-steps";
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
 import { type PlayableLibraryStep } from "./lesson-player-types";
@@ -73,6 +74,63 @@ function LessonOutline() {
   );
 }
 
+/** The tick takes the number's place, as on a course's page, so no title moves when it comes. */
+function ScreenRow({ row: { id, number, state, title } }: { row: OutlineRow }) {
+  const t = useExtracted();
+  const { actions } = useLessonPlayer();
+  const isRead = state === "read";
+
+  return (
+    <ListRowButton
+      aria-current={state === "current" ? "step" : undefined}
+      chevron={false}
+      onClick={() => actions.pickScreen(id)}
+    >
+      <ListRowLeading>
+        {isRead ? (
+          <CheckIcon aria-hidden="true" className="text-faint size-4" />
+        ) : (
+          <span className="text-faint w-4 font-mono text-xs tabular-nums">{number}</span>
+        )}
+      </ListRowLeading>
+      <ListRowBody>
+        <ListRowContent>
+          <ListRowTitle
+            className={cn("line-clamp-2 font-normal", isRead && "text-muted-foreground")}
+          >
+            {title}
+            {isRead && <span className="sr-only">{t(", read")}</span>}
+          </ListRowTitle>
+        </ListRowContent>
+      </ListRowBody>
+    </ListRowButton>
+  );
+}
+
+/**
+ * At a desk someone goes back and forth between a company's lesson and its product, so every screen
+ * stays in sight beside the open one, and opens with a press.
+ */
+function PageLessonAside() {
+  const { state } = useLessonPlayer();
+  const { lesson, slots } = useLessonPlayerConfig();
+
+  return (
+    <TaskAside label={lesson.title} title={<span lang={lesson.language}>{lesson.title}</span>}>
+      <div className="flex flex-col gap-4">
+        <ListGroup as="ol" lang={lesson.language}>
+          {getScreenRows(state, lesson.language).map((row) => (
+            <li key={row.id}>
+              <ScreenRow row={row} />
+            </li>
+          ))}
+        </ListGroup>
+        {slots.asideEnd}
+      </div>
+    </TaskAside>
+  );
+}
+
 function useShowsOutline(step: PlayableLibraryStep): boolean {
   const { outline } = useLessonPlayerConfig();
   return outline && !isLanguageStep(step) && isReadStep(step);
@@ -118,8 +176,12 @@ export function BuddyAside() {
 
 export function LessonAside() {
   const t = useExtracted();
-  const { lesson } = useLessonPlayerConfig();
+  const { isPageLesson, lesson } = useLessonPlayerConfig();
   const { screen, state } = useLessonPlayer();
+
+  if (isPageLesson) {
+    return <PageLessonAside />;
+  }
 
   if (state.phase === "completed" && lesson.summary) {
     return (
