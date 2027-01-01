@@ -1,11 +1,17 @@
 package com.zoonk.schools.family
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDatePickerState
@@ -14,9 +20,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.ButtonEdge
@@ -29,6 +39,8 @@ import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
+import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.format.weekdayNames
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.AnnounceAbsenceInput
 import com.zoonk.schools.ui.Door
@@ -71,7 +83,7 @@ internal fun SayAwaySheet(
                     endsDay = startsDay
                     selected = AnnounceAbsenceInput.Reason.LATER
                 }
-                Door(stringResource(R.string.school_family_away_other), PictureKind.SomethingElse) {
+                Door(stringResource(R.string.school_family_away_other), PictureKind.Talk) {
                     selected = AnnounceAbsenceInput.Reason.OTHER
                 }
             }
@@ -104,8 +116,9 @@ internal fun SayAwaySheet(
     ) {
         SelectionChips {
             classDays.forEach { day ->
-                SelectionChip(
-                    formatDate(day, currentLocale(), DateStyle.WeekdayDayShort, today),
+                ClassDay(
+                    day,
+                    today,
                     selected = !dates && day in starts..ends,
                     onClick = {
                         val picked = day.toEpochDay()
@@ -128,6 +141,8 @@ internal fun SayAwaySheet(
                     role = if (isLater) Role.RadioButton else Role.Checkbox,
                 )
             }
+        }
+        if (classDays.isNotEmpty()) {
             SelectionChip(
                 stringResource(if (isLater) R.string.school_family_other_day else R.string.school_family_other_days),
                 selected = dates,
@@ -214,3 +229,30 @@ private fun PickDay(
 }
 
 private fun Long.toUtcDay(): LocalDate = Instant.ofEpochMilli(this).atZone(ZoneOffset.UTC).toLocalDate()
+
+@Composable
+private fun ClassDay(
+    day: LocalDate,
+    today: LocalDate,
+    selected: Boolean,
+    role: Role,
+    onClick: () -> Unit,
+) {
+    val locale = currentLocale()
+    val label = formatDate(day, locale, DateStyle.WeekdayDay, today)
+    val colors = MaterialTheme.colorScheme
+    val ink = if (selected) colors.surface else colors.onSurface
+    Column(
+        Modifier
+            .widthIn(min = 52.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(if (selected) colors.onSurface else colors.surfaceContainerHigh)
+            .selectable(selected, role = role, onClick = onClick)
+            .clearAndSetSemantics { contentDescription = label }
+            .padding(horizontal = 6.dp, vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(weekdayNames(locale).short.getValue(day.dayOfWeek), color = ink, style = MaterialTheme.typography.labelLarge)
+        Text(formatNumber(day.dayOfMonth.toDouble(), locale), color = ink, style = MaterialTheme.typography.headlineSmall)
+    }
+}

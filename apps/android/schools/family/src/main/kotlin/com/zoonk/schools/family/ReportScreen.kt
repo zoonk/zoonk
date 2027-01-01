@@ -1,6 +1,7 @@
 package com.zoonk.schools.family
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -16,6 +17,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.feature.audio.AudioOutput
@@ -23,7 +26,6 @@ import com.zoonk.android.ui.components.DetailRow
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.PageTitleRow
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.PageScaffold
@@ -50,6 +52,7 @@ import com.zoonk.schools.ui.DayRows
 import com.zoonk.schools.ui.DaysAtSchool
 import com.zoonk.schools.ui.Door
 import com.zoonk.schools.ui.Doors
+import com.zoonk.schools.ui.KindPicture
 import com.zoonk.schools.ui.PictureKind
 import com.zoonk.schools.ui.SchoolLine
 import com.zoonk.schools.ui.SubjectPicture
@@ -194,10 +197,15 @@ private fun Report(
         }
     }
     report.atHome?.let { home ->
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SectionHeader(stringResource(R.string.school_family_at_home))
-            Text(home.`do`, style = MaterialTheme.typography.bodyLarge.writtenIn(home.language))
-            Text(home.ask, style = MaterialTheme.typography.titleMedium.writtenIn(home.language))
+        QuestionPanel(needed = false) {
+            val label = stringResource(R.string.school_family_at_home)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.semantics { contentDescription = label }) { KindPicture(PictureKind.Home, 56.dp) }
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(home.`do`, style = MaterialTheme.typography.bodyLarge.writtenIn(home.language))
+                    Text(home.ask, style = MaterialTheme.typography.titleMedium.writtenIn(home.language))
+                }
+            }
         }
     }
 }

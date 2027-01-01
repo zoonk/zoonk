@@ -258,7 +258,7 @@ private fun QuestionCard(
                 model.choose(it)
             }
         } else {
-            OutlinedButton({ onOpenTalk(question.deliveryId) }, Modifier.fillMaxWidth()) {
+            OutlinedButton({ onOpenTalk(question.deliveryId) }, Modifier.fillMaxWidth(), colors = answerColors()) {
                 Text(question.answer, style = MaterialTheme.typography.labelLarge.writtenIn(question.language))
             }
         }

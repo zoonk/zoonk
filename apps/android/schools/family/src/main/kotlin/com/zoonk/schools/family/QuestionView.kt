@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -152,7 +153,7 @@ internal fun QuestionPanel(
         when {
             alarm -> MaterialTheme.zoonk.warning.copy(alpha = 0.36f)
             needed -> MaterialTheme.zoonk.warning.copy(alpha = 0.16f)
-            else -> MaterialTheme.colorScheme.surfaceContainerHigh
+            else -> MaterialTheme.colorScheme.tertiary.copy(alpha = 0.14f)
         }
     Column(
         Modifier.fillMaxWidth().background(ground, RoundedCornerShape(24.dp)).padding(20.dp),
@@ -322,6 +323,7 @@ internal fun AnswerButtons(
                 OutlinedButton(
                     onClick = { onChoose(choice.key) },
                     modifier = modifier.semantics { selected = isChosen },
+                    colors = answerColors(),
                     enabled = busy == null || busy == choice.key,
                     busy = busy == choice.key,
                     focusableWhenDisabled = true,
@@ -426,3 +428,10 @@ private fun VoiceButton(
         ) { Icon(painterResource(ZoonkR.drawable.ic_mic), contentDescription = stringResource(R.string.school_family_voice)) }
     }
 }
+
+@Composable
+internal fun answerColors() =
+    ButtonDefaults.outlinedButtonColors(
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    )
