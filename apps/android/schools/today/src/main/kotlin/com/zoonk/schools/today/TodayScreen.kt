@@ -1,8 +1,10 @@
 package com.zoonk.schools.today
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -26,7 +28,6 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.Skeleton
-import com.zoonk.android.ui.components.StatusMessage
 import com.zoonk.android.ui.scaffold.ResourceContent
 import com.zoonk.android.ui.scaffold.TabRootScaffold
 import com.zoonk.schools.R
@@ -42,9 +43,10 @@ import com.zoonk.schools.ui.DidNotLoad
 import com.zoonk.schools.ui.InBrowserIcon
 import com.zoonk.schools.ui.LocalPeopleHere
 import com.zoonk.schools.ui.PageColumn
+import com.zoonk.schools.ui.PictureKind
+import com.zoonk.schools.ui.SchoolCover
 import com.zoonk.schools.ui.rememberOpenSchoolPage
 import kotlinx.coroutines.launch
-import com.zoonk.android.R as ZoonkR
 
 /** Whoever is signed in opens on their own day, and only theirs is asked for. */
 @Composable
@@ -194,12 +196,18 @@ private fun OnlyFamilyDay(
 private fun NoSchool(modifier: Modifier) {
     val openSchoolPage = rememberOpenSchoolPage()
     val outside: @Composable () -> Unit = { InBrowserIcon() }
-    StatusMessage(ZoonkR.drawable.ic_school, stringResource(R.string.school_none), description = null, modifier) {
-        Button({ openSchoolPage("join") }, trailingIcon = outside, size = ButtonSize.Large) {
-            Text(stringResource(R.string.school_none_code))
-        }
-        OutlinedButton({ openSchoolPage("new") }, trailingIcon = outside, size = ButtonSize.Large) {
-            Text(stringResource(R.string.school_none_add))
+    Box(modifier) {
+        PageColumn {
+            SchoolCover(stringResource(R.string.school_none), PictureKind.School) {
+                FlowRow(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
+                    Button({ openSchoolPage("new") }, Modifier.weight(1f), trailingIcon = outside, size = ButtonSize.Large) {
+                        Text(stringResource(R.string.school_none_add))
+                    }
+                    OutlinedButton({ openSchoolPage("join") }, Modifier.weight(1f), trailingIcon = outside, size = ButtonSize.Large) {
+                        Text(stringResource(R.string.school_none_code))
+                    }
+                }
+            }
         }
     }
 }

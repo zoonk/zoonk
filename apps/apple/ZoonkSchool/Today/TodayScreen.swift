@@ -124,27 +124,29 @@ private struct Bill: View {
 /// Joining a school and opening one are the web's.
 private struct NoSchool: View {
   var body: some View {
-    StateMessage {
-      Label {
-        Text("You’re not in a school yet", tableName: "Today")
-      } icon: {
-        Image(systemName: "building.columns")
+    PlacePage(.today) {
+      Section {
+        SchoolShelf {
+          SchoolCover(
+            .kind(.school), title: String(localized: "You’re not in a school yet", table: "Today")
+          ) {
+            WebPageButton(
+              words: Text(
+                "Add a school", tableName: "Today",
+                comment: "Starts setting up the person's own school."),
+              page: WebAddress.school("new")
+            )
+            .buttonStyle(.mainAction)
+            WebPageButton(
+              words: Text("I have a code", tableName: "Today"), page: WebAddress.school("join")
+            )
+            .buttonStyle(.outline)
+            .onCover()
+          }
+        }
+        .listBlock()
       }
     }
-    .bottomBar {
-      WebPageButton(
-        words: Text(
-          "Add a school", tableName: "Today",
-          comment: "Starts setting up the person's own school."), page: WebAddress.school("new")
-      )
-      .quietAction()
-      WebPageButton(
-        words: Text("I have a code", tableName: "Today"), page: WebAddress.school("join")
-      )
-      .buttonStyle(.mainAction)
-    }
-    .barTitleAfterHero(String(localized: SchoolPlace.today.title))
-    .lonePage()
   }
 }
 
