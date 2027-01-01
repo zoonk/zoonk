@@ -119,7 +119,6 @@ export async function seedFamilies({
   teacher,
 }: Place): Promise<void> {
   const now = new Date();
-  const ago = (hours: number) => new Date(now.getTime() - hours * MS_PER_HOUR);
   const personId = (name: SeededName) => seededPersonId(key, name);
   const messageId = (name: string) => seededId(key, "message", name);
 
@@ -132,9 +131,14 @@ export async function seedFamilies({
         .where(eq(tables.contacts.personId, personId(who)));
     }
 
-    const today = getIsoDay({ now, timeZone: school.timeZone });
-    const firstLesson = toInstant({ day: today, time: FIRST_LESSON, timeZone: school.timeZone });
-    const missedAt = firstLesson < now ? firstLesson : ago(1);
+    const { timeZone } = school;
+    const today = getIsoDay({ now, timeZone });
+
+    const before = (days: number, time: string) =>
+      toInstant({ day: addIsoDays({ day: today, days: -days }), time, timeZone });
+
+    const firstLesson = before(0, FIRST_LESSON);
+    const missedAt = firstLesson < now ? firstLesson : new Date(now.getTime() - MS_PER_HOUR);
     const absenceId = seededId(key, "absence", ...away);
 
     await db
@@ -154,14 +158,14 @@ export async function seedFamilies({
         ...byTeacher,
         asks: toJson({ kind: "signature" }),
         audience: { className, count: 2, isAll: false, withoutAdult: [] },
-        createdAt: ago(50),
+        createdAt: before(2, "15:30"),
         id: messageId("trip"),
         translations: toJson({ ar: { options: [], words: TRIP.ar } }),
         words: TRIP.en,
       },
       {
         aboutId: personId(child),
-        createdAt: ago(26),
+        createdAt: before(1, "7:40"),
         fromFamily: true,
         id: messageId("question"),
         language: "en",
@@ -171,7 +175,7 @@ export async function seedFamilies({
       {
         ...byTeacher,
         aboutId: personId(child),
-        createdAt: ago(25),
+        createdAt: before(1, "8:10"),
         id: messageId("reply"),
         threadId: messageId("question"),
         words: "It is, all of it. The book will be on the front desk tomorrow.",
@@ -180,7 +184,7 @@ export async function seedFamilies({
         ...byTeacher,
         aboutId: personId(child),
         asks: toJson({ kind: "yesNo" }),
-        createdAt: ago(3),
+        createdAt: before(1, "15:35"),
         id: messageId("poster"),
         words: `Can ${child[0]} stay until 4:30 on Thursday to finish the science poster?`,
       },
@@ -188,7 +192,7 @@ export async function seedFamilies({
         ...byTeacher,
         aboutId: personId(child),
         asks: toJson({ kind: "meeting", teacherId: personId(teacher) }),
-        createdAt: ago(2),
+        createdAt: before(1, "15:50"),
         id: messageId("meeting"),
         words: "",
       },
@@ -206,13 +210,21 @@ export async function seedFamilies({
 
     await db.insert(tables.schoolMessages).values(messages).onConflictDoNothing();
 
+    const signedAt = before(2, "18:10");
     const grandparent = adults.find(({ who }) => who !== mother)?.who ?? mother;
 
     const copies = [
-      { child, message: "trip", person: mother, ...SIGNED, answeredAt: ago(48), openedAt: ago(48) },
+      {
+        child,
+        message: "trip",
+        person: mother,
+        ...SIGNED,
+        answeredAt: signedAt,
+        openedAt: signedAt,
+      },
       { child: away, message: "trip", person: grandparent },
-      { child, message: "question", openedAt: ago(25), person: teacher },
-      { child, message: "reply", openedAt: ago(24), person: mother },
+      { child, message: "question", openedAt: before(1, "8:05"), person: teacher },
+      { child, message: "reply", openedAt: before(1, "12:20"), person: mother },
       { child, message: "poster", person: mother },
       { child, message: "meeting", person: mother },
       { child: away, message: "absence", person: grandparent },

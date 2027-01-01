@@ -24199,6 +24199,10 @@
             "type": "string",
             "minLength": 1
           },
+          "enterMarks": {
+            "type": "string",
+            "minLength": 1
+          },
           "finalMark": {
             "type": "string",
             "minLength": 1
@@ -24331,6 +24335,7 @@
           "date",
           "decision",
           "diary",
+          "enterMarks",
           "finalMark",
           "grade",
           "guardian",

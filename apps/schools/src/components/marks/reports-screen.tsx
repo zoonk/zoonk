@@ -224,7 +224,7 @@ export function ReportsScreen({
           <PersonFace
             isNamed
             size={44}
-            person={{ id: student.enrollmentId, name: student.name.full }}
+            person={{ id: student.personId, name: student.name.full }}
           />
           <h2 className="min-w-0 truncate text-xl font-semibold tracking-[-0.02em]">
             {student.name.full}

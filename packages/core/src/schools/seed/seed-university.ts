@@ -3,6 +3,7 @@ import { tables } from "@zoonk/db";
 import { workInSchool } from "../access/work-in-school";
 import { findPlace } from "../places/find-place";
 import { startUniversity } from "../places/university";
+import { price, runningYear } from "./seed-customers";
 import { seededId, seededPersonId } from "./seeded-ids";
 import { type SeededSchool } from "./write-school";
 
@@ -56,6 +57,13 @@ export const LARKFIELD: SeededSchool = {
   ],
   color: "#0f766e",
   confirmed: true,
+  contract: runningYear({
+    contactName: "Maud Ellery",
+    contactRole: "Dean",
+    people: 140,
+    plan: "schoolAndLessons",
+    price: price(420_000, { currency: "USD" }),
+  }),
   help: { university: "on" },
   key: "larkfield",
   life: [

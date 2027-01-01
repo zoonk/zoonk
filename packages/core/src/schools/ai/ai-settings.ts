@@ -10,6 +10,7 @@ import { findPlace } from "../places/find-place";
 import { AI_HELP, type Stage, localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
 import { hasLessons } from "../plans/school-plan";
+import { hasFamilies } from "../schools/has-families";
 import { AI_TOOLS } from "../schools/school-settings";
 import { changeSettings } from "../settings/change-settings";
 import { toJson } from "../work/to-json";
@@ -27,6 +28,8 @@ const gradeSchema = z.object({
 });
 
 const settingsSchema = z.object({
+  /** There are families to write to, and to tell. */
+  hasFamilies: z.boolean(),
   /** Without our lessons a model only puts messages in a family's language, so that's all there is to choose. */
   hasLessons: z.boolean(),
   languages: z.array(z.string()),
@@ -91,10 +94,11 @@ export const seeAiSettings = defineSchoolRead({
     const law = limited.flatMap(({ grades }) => grades.flatMap(({ source }) => source ?? []))[0];
 
     return {
+      hasFamilies: hasFamilies(school),
       hasLessons: hasLessons(school.plan),
       languages,
       law: law?.url ?? null,
-      mayTellFamilies: school.keepsRecords && may("change", "messages"),
+      mayTellFamilies: hasFamilies(school) && may("change", "messages"),
       stages: limited.map(({ grades, stage }) => ({
         grades: grades.map(({ grade: { key, name }, help, most }) => ({ help, key, most, name })),
         key: stage.key,

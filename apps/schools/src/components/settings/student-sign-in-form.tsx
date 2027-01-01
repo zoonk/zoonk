@@ -27,6 +27,10 @@ export function StudentSignInForm({
   const [last, show] = useOptimistic(picturesUpTo ?? NO_GRADE);
   const none = t({ description: "No grade signs in with pictures.", message: "No grade" });
 
+  if (grades.length === 0) {
+    return null;
+  }
+
   return (
     <ListGroup>
       <SelectRow

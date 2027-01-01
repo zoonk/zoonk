@@ -154,8 +154,7 @@ class EnterViewModel(
                 EnterStep.ClassCode -> if (known.isEmpty() && classes.isNullOrEmpty()) EnterStep.Email else EnterStep.Number
                 EnterStep.Number -> if (known.isEmpty()) EnterStep.ClassCode else null
                 is EnterStep.Pictures, is EnterStep.CardCode -> EnterStep.Number
-                EnterStep.Camera, is EnterStep.Card -> studentStart
-                EnterStep.StudentAddress -> EnterStep.ClassCode
+                EnterStep.Camera, is EnterStep.Card, EnterStep.StudentAddress -> studentStart
                 is EnterStep.StudentCode, is EnterStep.PickSchool -> EnterStep.StudentAddress
                 EnterStep.Device -> studentStart
                 is EnterStep.AskTeacher -> if (now.schoolLeft) EnterStep.ClassCode else studentStart

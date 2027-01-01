@@ -42,12 +42,15 @@ function useAskLabel() {
 
 export function GradesBar({
   columns,
+  enterLabel,
   grades,
   onAdd,
   students,
   term,
 }: {
   columns: readonly GradeColumn[];
+  /** What the place calls it, such as "Enter marks". */
+  enterLabel: string;
   grades: SeenGrades;
   onAdd: (() => void) | null;
   students: readonly GradeStudent[];
@@ -67,10 +70,7 @@ export function GradesBar({
     return (
       <BottomBar>
         <EnterButton aria-haspopup="dialog" onClick={onAdd}>
-          {t({
-            description: "[button] Starts a class's sheet of grades, which is still blank.",
-            message: "Enter grades",
-          })}
+          {enterLabel}
         </EnterButton>
       </BottomBar>
     );

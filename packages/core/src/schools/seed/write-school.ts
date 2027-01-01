@@ -122,17 +122,15 @@ const toNamed = ([givenName, familyName]: SeededName) => ({
   givenName,
 });
 
-/** A class's numbers follow its names where the place keeps its lists by number, as an import gives them. */
-function sortByNumber(
+/** A class's numbers follow its names in the place's own order, as an import gives them. */
+function sortByRoll(
   students: readonly SeededName[],
   { place, rules }: Pick<SeededSchool, "place" | "rules">,
 ): SeededName[] {
   const { languages, rollOrder } = findPlace({ changes: rules, code: place });
   const compare = getRollComparison({ language: languages[0], rollOrder });
 
-  return rollOrder === "number"
-    ? students.toSorted((a, b) => compare(toNamed(a), toNamed(b)))
-    : [...students];
+  return students.toSorted((a, b) => compare(toNamed(a), toNamed(b)));
 }
 
 const EVERYTHING: SeededContract = {
@@ -304,7 +302,7 @@ export async function writeSchool(seeded: SeededSchool): Promise<string> {
       }
 
       const enrolled = classes.flatMap(({ grade, name, students: inClass }) =>
-        sortByNumber(inClass, seeded).map((student, index) => ({
+        sortByRoll(inClass, seeded).map((student, index) => ({
           classId: seededClassId(key, name),
           gradeKey: grade,
           id: seededEnrollmentId(key, student),

@@ -54,6 +54,7 @@ async function Role({ params, school }: Pick<Props, "params"> & { school: MyScho
       <SettingsSections>
         <RolePeople people={role.people} />
         <RoleAreas
+          hasFamilies={school.hasFamilies}
           isTheirs={isTheirs}
           key={`${school.id}-${role.role}`}
           marks={words?.marks ?? ""}
