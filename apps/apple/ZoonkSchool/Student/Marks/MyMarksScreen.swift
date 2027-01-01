@@ -100,13 +100,16 @@ func schoolNumber(_ number: Double) -> String {
 }
 
 private struct TermGrades: View {
+  @Environment(\.stacksContent) private var isStacked
   @Environment(SchoolRouter.self) private var router
 
   let marks: SharedMarks
   let term: SchoolSchemas.SharedTerm
 
   var body: some View {
-    LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
+    LazyVGrid(
+      columns: [GridItem(.adaptive(minimum: isStacked ? 300 : 150), spacing: 12)], spacing: 12
+    ) {
       ForEach(term.subjects, id: \.id) { subject in
         let name = marks.name(subject.name.additionalProperties)
         let scale = marks.scale(of: subject)

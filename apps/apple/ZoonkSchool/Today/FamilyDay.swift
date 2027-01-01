@@ -108,8 +108,9 @@ private struct ChildCard: View {
   let school: SchoolHere?
 
   var body: some View {
-    HStack(spacing: 16) {
+    MarkedRow(alignment: .center, stackedSpacing: 12) {
       PersonFace(person: child.face, size: 64)
+    } content: {
       VStack(alignment: .leading, spacing: 4) {
         Text(verbatim: child.name)
           .typeStyle(.section)
@@ -119,10 +120,13 @@ private struct ChildCard: View {
       .multilineTextAlignment(.leading)
       .fixedSize(horizontal: false, vertical: true)
       .frame(maxWidth: .infinity, alignment: .leading)
-      if let school { SchoolCrest(school, size: 24, isNamed: true) }
-      Image(systemName: "chevron.forward")
-        .foregroundStyle(.mutedForeground)
-        .accessibilityHidden(true)
+    } end: {
+      HStack(spacing: 16) {
+        if let school { SchoolCrest(school, size: 24, isNamed: true) }
+        Image(systemName: "chevron.forward")
+          .foregroundStyle(.mutedForeground)
+          .accessibilityHidden(true)
+      }
     }
     .padding(16)
     .frame(maxHeight: .infinity)
@@ -136,7 +140,7 @@ struct ChildHead: View {
   let timeZone: String
 
   var body: some View {
-    HStack(spacing: 16) {
+    AccessibilityStack(spacing: 16, stackedSpacing: 12) {
       PersonFace(person: child.face, size: 64)
       VStack(alignment: .leading, spacing: 4) {
         Text(verbatim: child.name)
@@ -210,7 +214,7 @@ struct TodayLine: View {
   {
     HStack(alignment: .firstTextBaseline, spacing: 6) {
       mark().accessibilityHidden(true)
-      Text(words)
+      Text(words).wholeWords(String(localized: words), in: .body)
     }
     .typeStyle(.body)
     .foregroundStyle(.mutedForeground)

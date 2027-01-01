@@ -466,11 +466,11 @@ private struct SubjectReport: View {
       )
     }
 
-    HStack(alignment: .top, spacing: 16) {
+    AccessibilityStack(alignment: .top, spacing: 16, stackedSpacing: 8) {
       ArtView(art: .subject(subject.key, languages: report.paper.languages), side: 56)
 
       VStack(alignment: .leading, spacing: 8) {
-        HStack(alignment: .firstTextBaseline, spacing: 16) {
+        AccessibilityStack(alignment: .firstTextBaseline, spacing: 16, stackedSpacing: 4) {
           Text(
             verbatim: SchoolSubject.name(
               subject.name.additionalProperties, in: report.paper.languages)
