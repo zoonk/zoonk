@@ -53,6 +53,9 @@ const OPEN = [
 
 const LINK_DAYS = 31;
 
+/** The same link with one letter of its signature changed. */
+const forge = (link: string) => `${link.slice(0, -1)}${link.endsWith("A") ? "B" : "A"}`;
+
 describe("a message's link at the phones' door", { timeout: 60_000 }, () => {
   let world: SchoolWorld;
 
@@ -129,7 +132,7 @@ describe("a message's link at the phones' door", { timeout: 60_000 }, () => {
     expect(given).toStrictEqual({ files: [deliveryId], voices: [deliveryId] });
 
     // A link nobody signed gives neither, by the session beside it or not.
-    const madeUp = `${link.slice(0, -1)}${link.endsWith("A") ? "B" : "A"}`;
+    const madeUp = forge(link);
     const refused = [await hear(deliveryId, madeUp), await hear(deliveryId, "")];
     const unsent = await send("sendAnswerFile", { deliveryId }, madeUp);
 
@@ -152,7 +155,7 @@ describe("a message's link at the phones' door", { timeout: 60_000 }, () => {
     const now = new Date(Date.now() - LINK_DAYS * MS_PER_DAY);
     const old = makeDeliveryLink({ deliveryId, now, schoolId: home.schoolId, way: 0 });
     const ended = { body: { error: { details: { reason: "linkEnded" } } }, status: 409 };
-    const madeUp = [`${link.slice(0, -2)}AA`, "made-up", "", "a".repeat(5000)];
+    const madeUp = [forge(link), "made-up", "", "a".repeat(5000)];
 
     await expect(send("seeMessage", { deliveryId }, old)).resolves.toMatchObject(ended);
 
