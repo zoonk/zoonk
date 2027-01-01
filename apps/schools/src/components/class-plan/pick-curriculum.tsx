@@ -46,7 +46,8 @@ export async function PickCurriculum({
                   message: "Pick it",
                 })
               : t({
-                  description: "[button] Opens where a school adds its own curriculum from a file.",
+                  description:
+                    "On a button. Opens where a school adds its own curriculum from a file.",
                   message: "Add it",
                 })}
           </EnterLink>

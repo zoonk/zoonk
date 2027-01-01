@@ -15,7 +15,7 @@ export function AddLink({ href = "/people/add" }: { href?: string }) {
   return (
     <LearnLink className={buttonVariants({ size: "lg", variant: "outline" })} href={href}>
       <PlusIcon aria-hidden="true" data-icon="inline-start" />
-      {t({ description: "[button] Asks who to add to a school.", message: "Add" })}
+      {t({ description: "On a button. Asks who to add to a school.", message: "Add" })}
     </LearnLink>
   );
 }

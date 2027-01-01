@@ -152,7 +152,8 @@ function FactsForm({
             variant="outline"
           >
             {t({
-              description: "[button] Takes out the email a student logged in with.",
+              description: "[company-content] Takes out the email a student logged in with.",
+              id: "removeStudentEmail",
               message: "Remove",
             })}
           </Button>

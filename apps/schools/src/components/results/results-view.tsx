@@ -26,7 +26,7 @@ function ResultsKey({ before, measure }: { before: string | null; measure: Resul
         })
       : t({
           description:
-            "What a school's results are counted by: the questions its students got right.",
+            "[accuracy-rate] What a school's results are counted by: the questions its students got right.",
           message: "Right answers",
         }),
     marks: before
@@ -85,7 +85,8 @@ export function ResultsView({
 
   const names = {
     answers: t({
-      description: "What a school's results are counted by: the questions its students got right.",
+      description:
+        "[accuracy-rate] What a school's results are counted by: the questions its students got right.",
       message: "Right answers",
     }),
     marks,

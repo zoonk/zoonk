@@ -66,7 +66,7 @@ export function WaitingCards({
   const words = (count: number) =>
     t({
       description:
-        "[button] Opens the list of everything that waits for somebody, past the first ones.",
+        "[waiting] Opens the list of everything that waits for somebody, past the first ones.",
       id: "waitingMore",
       message: "{count, number} more",
       values: { count },

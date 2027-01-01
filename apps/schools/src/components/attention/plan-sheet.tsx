@@ -97,7 +97,7 @@ function PickStep({
         <SheetHeader>
           <DrawerTitle>
             {t({
-              description: "Asks a school's team what it does next about one student.",
+              description: "[question] Asks a school's team what it does next about one student.",
               message: "What’s next for {name}?",
               values: { name },
             })}

@@ -162,7 +162,10 @@ export function NewClass({ schoolId, ...asked }: NewClassAsked & { schoolId: str
         >
           <EnterButton busy={pending} disabled={!isAnswered} form={formId} size="lg" type="submit">
             {goOn
-              ? t({ description: "[button] Goes on to the next question.", message: "Next" })
+              ? t({
+                  description: "[navigation-action] Goes on to the next question.",
+                  message: "Next",
+                })
               : t("Make the class")}
           </EnterButton>
         </BottomBarActions>

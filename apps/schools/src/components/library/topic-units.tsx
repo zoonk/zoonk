@@ -37,7 +37,8 @@ function Unit({ language, name, topics }: ShelfUnit & { language?: string }) {
           {shown.length < topics.length && (
             <Button onClick={() => setIsWhole(true)} size="sm" variant="ghost">
               {t({
-                description: "[button] Shows every topic of a unit. {count} is how many there are.",
+                description:
+                  "On a button. Shows every topic of a unit. {count} is how many there are.",
                 message: "All {count, number}",
                 values: { count: topics.length },
               })}

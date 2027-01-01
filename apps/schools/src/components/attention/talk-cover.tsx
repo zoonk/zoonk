@@ -93,7 +93,7 @@ export function TalkCover({
   const next = canChange && (
     <EnterButton aria-haspopup="dialog" onClick={onPlan} size="lg">
       {t({
-        description: "[button] Picks what a team does next about the student on the screen.",
+        description: "On a button. Picks what a team does next about the student on the screen.",
         message: "What’s next?",
       })}
     </EnterButton>

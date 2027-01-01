@@ -132,7 +132,8 @@ export async function SentMessage({ message }: { message: Seen }) {
   });
 
   const notYet = t({
-    description: "How many families haven't answered a message.",
+    description: "[not-answered] How many families haven't answered a message.",
+    id: "notAnsweredYet",
     message: "Not yet",
   });
 

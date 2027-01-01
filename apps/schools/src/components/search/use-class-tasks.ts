@@ -62,7 +62,7 @@ function useWorkNames(hasLessons: boolean): { ask: string; give: string; work: s
   const t = useExtracted();
 
   const ask = t({
-    description: "[button] A teacher asks questions to a whole class at once.",
+    description: "On a button. A teacher asks questions to a whole class at once.",
     message: "Ask the class",
   });
 
