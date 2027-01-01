@@ -34,6 +34,8 @@ test("a teacher checks both class reports without showing accounts or XP", async
   await expect(page.getByText("Yellow", { exact: true })).toBeVisible();
   await expect(page.getByText("Nobody gets a message.")).toBeVisible();
   await expect(page.locator("main")).not.toContainText(/discardme|5352/u);
+
   await page.getByRole("button", { name: "Add everyone" }).click();
+
   await expect(page.getByRole("button", { name: "The whole year" })).toBeVisible();
 });
