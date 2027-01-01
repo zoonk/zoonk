@@ -9,7 +9,7 @@ export async function readParts(company: string, training: SeenTraining) {
   const trainingId = training.id;
 
   const [cost, situations, documents, points] = await Promise.all([
-    getWritingCost(company).then(readyOrMissing),
+    getWritingCost({ company, trainingId }).then(readyOrMissing),
     getSituations(company).then(readyOrMissing),
     getDocuments(company).then(readyOrMissing),
     training.left.openPoints > 0

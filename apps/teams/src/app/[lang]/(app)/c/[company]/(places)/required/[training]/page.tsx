@@ -50,7 +50,7 @@ async function Requirement({ params, searchParams }: Props) {
   const required = await getRequirement(address, training);
   const runs = runsCompany({ role });
   const { cardId, id, isGiven, isOwnCourse, isReady, lawSchedule, title, today, words } = required;
-  const cost = words ? await getWritingCost(address) : null;
+  const cost = words ? await getWritingCost({ company: address }) : null;
   const schedules = (cardId && findLawCard(cardId)?.schedules) || [];
 
   return (
