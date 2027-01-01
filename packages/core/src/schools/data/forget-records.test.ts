@@ -25,6 +25,7 @@ import { CHILD_RECORDS } from "./child-records";
 import { deleteClosedSchool, tendClosedSchool } from "./delete-closed-school";
 import { readDeletions } from "./deletion-log";
 import { deleteAboutChild, forgetChild, forgetChildRecords } from "./forget-child";
+import { forgetOldHistory } from "./forget-history";
 import { forgetOldRecords } from "./forget-old-records";
 import { holdRecords } from "./hold-records";
 import { readTables } from "./read-tables";
@@ -559,6 +560,45 @@ describe("records whose time is over", () => {
     await forgetOldRecords({ now: new Date("2031-07-15"), schoolId });
 
     await expect(readEverything(schoolId)).resolves.not.toContain("HELDWORD");
+  });
+
+  it("stay where a class's own history says how somebody held was", async () => {
+    const { classId, enrollmentId, personId, schoolId } = world.home;
+    const somebodyElse = randomUUID();
+
+    await workInSchool(schoolId, ({ db: database }) =>
+      database
+        .insert(tables.schoolHistories)
+        .values(
+          [enrollmentId, somebodyElse].map((id) => ({
+            action: "change" as const,
+            actorName: "Paula",
+            actorRole: "teacher",
+            after: { marks: { [id]: "unexcused" } },
+            area: "attendance",
+            capability: "x",
+            classId,
+            createdAt: new Date("2025-06-01"),
+            targetId: classId,
+          })),
+        ),
+    );
+
+    await expect(
+      world.as("principal", () => changeSchool(holdRecords, hold(personId))),
+    ).resolves.toMatchObject({ status: "ready" });
+
+    // A school in the US keeps its history for as long as it's one, so the cut is given here.
+    await forgetOldHistory({ before: DAY, now: YEARS_LATER, schoolId });
+
+    await expect(
+      workInSchool(schoolId, ({ db: database }) =>
+        database.query.schoolHistories.findMany({
+          columns: { after: true },
+          where: { targetId: classId },
+        }),
+      ),
+    ).resolves.toStrictEqual([{ after: { marks: { [enrollmentId]: "unexcused" } } }]);
   });
 
   it("are forgotten when a family asks, once the child left, and again on a restored backup", async () => {

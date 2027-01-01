@@ -16,6 +16,19 @@ async function changeHistory(
 }
 
 /**
+ * Nobody held is who it's about or who did it, or is in what it says of a whole class, where an attendance and a list
+ * of grades name each student by their place in the class.
+ */
+const isNobodyHeld = (heldIds: string[]) => sql`
+  NOT COALESCE(person_id = ANY(${sql.param(heldIds)}::uuid[]), false)
+  AND NOT COALESCE(actor_id = ANY(${sql.param(heldIds)}::uuid[]), false)
+  AND NOT EXISTS (
+    SELECT 1 FROM enrollments AS place
+    WHERE place.school_id = school_history.school_id AND place.person_id = ANY(${sql.param(heldIds)}::uuid[])
+      AND (position(place.id::text IN before::text) > 0 OR position(place.id::text IN after::text) > 0)
+  )`;
+
+/**
  * What the history says of records that are gone goes with them. Who saw or changed them and when stays, since
  * that's what a history is for.
  */
@@ -39,7 +52,7 @@ export async function forgetWhatHistorySays({
         AND (before IS NOT NULL OR after IS NOT NULL)
         AND (${before ?? null}::timestamp IS NULL OR created_at < ${before ?? null}::timestamp)
         AND (${personIds === undefined} OR person_id = ANY(${sql.param([...(personIds ?? [])])}::uuid[]))
-        AND NOT (COALESCE(person_id = ANY(${sql.param(heldIds)}::uuid[]), false))`)
+        AND ${isNobodyHeld(heldIds)}`)
       .then(({ rowCount }) => rowCount ?? 0),
   );
 }
@@ -94,8 +107,7 @@ export async function forgetOldHistory({
       .execute<object>(sql`
       DELETE FROM school_history
       WHERE school_id = ${deleting.schoolId}::uuid AND created_at < ${before}::timestamp
-        AND NOT COALESCE(person_id = ANY(${sql.param(heldIds)}::uuid[]), false)
-        AND NOT COALESCE(actor_id = ANY(${sql.param(heldIds)}::uuid[]), false)`)
+        AND ${isNobodyHeld(heldIds)}`)
       .then(({ rowCount }) => rowCount ?? 0),
   );
 }
