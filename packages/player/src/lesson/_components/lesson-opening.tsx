@@ -31,3 +31,17 @@ export function LessonOpening({ stepId }: { stepId: string }) {
     )
   );
 }
+
+/** Under the first screen where there's no list beside it: the way to all of it, said in words once. */
+export function LessonOpeningEnd({ stepId }: { stepId: string }) {
+  const { slots } = useLessonPlayerConfig();
+  const { state } = useLessonPlayer();
+
+  return (
+    state.queue[0] === stepId && (
+      <div className="with-aside:group-data-aside/task:hidden flex empty:hidden">
+        {slots.asideEnd}
+      </div>
+    )
+  );
+}

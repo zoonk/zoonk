@@ -108,7 +108,7 @@ export function MakeCourseBar({
   const [first] = chapters;
   const router = useRouter();
   const lessons = chapters.flatMap((chapter) => chapter.lessons);
-  const lessonIds = lessons.filter((lesson) => isForAI(lesson)).map(({ id }) => id);
+  const unwritten = lessons.filter((lesson) => isForAI(lesson));
 
   usePoll({
     active: lessons.some(({ state }) => state.status === "writing"),
@@ -125,12 +125,8 @@ export function MakeCourseBar({
     return <FirstLessonBar onAdd={() => onAdd(first.id)} />;
   }
 
-  return lessonIds.length > 0 ? (
-    <WriteLessonsBar
-      courseId={courseId}
-      isTranslation={onPage.isTranslation}
-      lessonIds={lessonIds}
-    />
+  return unwritten.length > 0 ? (
+    <WriteLessonsBar courseId={courseId} isTranslation={onPage.isTranslation} lessons={unwritten} />
   ) : (
     <PublishBar {...bar} course={course} />
   );

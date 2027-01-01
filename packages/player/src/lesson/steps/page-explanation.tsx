@@ -7,7 +7,7 @@ import { type WordsAndFigures, splitAtFigures } from "@zoonk/learn/rich-text/ric
 import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PlayerReadScene } from "../../components/player-read-scene";
-import { LessonOpening } from "../_components/lesson-opening";
+import { LessonOpening, LessonOpeningEnd } from "../_components/lesson-opening";
 import { LessonStepPicture } from "../_components/lesson-pictures";
 import { MarkedText } from "../_components/marked-text";
 import { WaysCompared } from "../_components/ways-compared";
@@ -106,6 +106,7 @@ export function PageExplanation({ step }: { step: Explanation }) {
         <LessonVisual isPlain visual={visual} />
         {compare && <WaysCompared compare={compare} />}
         <ProductAction step={step} />
+        <LessonOpeningEnd stepId={step.id} />
       </QuestionPages>
     </PlayerReadScene>
   );

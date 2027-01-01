@@ -10,6 +10,7 @@ import {
   asc,
   db,
   matching,
+  sql,
   tables,
 } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -18,6 +19,7 @@ import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
 import { type LeftOutPage, listLeftOutPages } from "../draft-asks/list-left-out-pages";
 import { toCourseLine } from "../lessons/_utils/course-line";
+import { PICTURED_VIDEO } from "../material/page-video";
 import {
   type LessonNumbers,
   NUMBERS_DAYS,
@@ -32,6 +34,8 @@ export type OutlineLesson = {
   description: string;
   /** Our AI has something to write it from: pages the company gave, or the lesson it says again. */
   hasMaterial: boolean;
+  /** One of its pages has a video our AI looks at too, so writing it costs about twice as much. */
+  hasVideo: boolean;
   /** A change someone proposed to it waits for an admin. */
   hasWaiting: boolean;
   id: string;
@@ -120,7 +124,18 @@ const LESSON = {
         },
       },
     },
-    sources: { columns: { sourceId: true } },
+    sources: {
+      columns: { sourceId: true },
+      with: {
+        source: {
+          columns: {},
+          extras: {
+            hasVideo: ({ extractedText }: typeof tables.sources) =>
+              sql<boolean>`coalesce(position(${PICTURED_VIDEO} in ${extractedText}) > 0, false)`,
+          },
+        },
+      },
+    },
   },
 } as const;
 
@@ -157,6 +172,7 @@ const toLesson = (
 ) => ({
   description,
   hasMaterial: sources.length > 0 || originalId !== null,
+  hasVideo: sources.some(({ source }) => source.hasVideo),
   id,
   isElsewhere: chapters.length > 1,
   isNamed: true,

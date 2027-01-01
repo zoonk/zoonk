@@ -81,7 +81,7 @@ export type LessonEndSlotProps = LessonCompletionSlotProps & { soundsEnabled: bo
 type LessonReportTarget = { contentId: string; contentKind: "step" };
 
 export type LessonPlayerSlots = {
-  /** Under the list of a company's lesson's screens, beside the lesson at a desk. */
+  /** Under the list of a company's lesson's steps at a desk, and under its first screen without one. */
   asideEnd?: ReactNode;
   completion?: (props: LessonEndSlotProps) => ReactNode;
   /** The host's own end keeps the lesson's header instead of telling the lesson's story. */

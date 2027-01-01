@@ -27,6 +27,8 @@ const guessStep = contentStep("hook", {
 const onScreen = (words: string) => page.getByRole("main").getByText(words);
 const placeOf = (words: string) => onScreen(words).element().getBoundingClientRect();
 
+const listFrames = () => [...document.querySelectorAll("iframe")].map((frame) => frame.src);
+
 describe("a company's lesson on its own product", () => {
   it("goes on when the real button is pressed on the picture, and ends in the product", async () => {
     renderLessonPlayer({
@@ -78,6 +80,37 @@ describe("a company's lesson on its own product", () => {
     await expect
       .element(page.getByRole("link", { name: /^Open Speaking/u }))
       .toHaveAttribute("href", "https://example.com/speaking");
+  });
+
+  it("plays the company's own video over the lesson, and asks its host for nothing before", async () => {
+    const url = "https://www.youtube-nocookie.com/embed/ZAZWk07AHKc?autoplay=1&rel=0";
+
+    // The frame is drawn, and a test asks nobody's server for anything.
+    const noFrames = document.createElement("meta");
+    noFrames.httpEquiv = "Content-Security-Policy";
+    noFrames.content = "frame-src 'none'";
+    document.head.append(noFrames);
+
+    renderLessonPlayer({
+      isPageLesson: true,
+      lesson: buildLesson([
+        explanationStep({ image, text: "You have a call.", video: { url } }, shown),
+        explanationStep({ text: "Your turn." }),
+      ]),
+    });
+
+    await expect.element(page.getByRole("img", { name: image.alt })).toBeVisible();
+
+    expect(listFrames()).toStrictEqual([]);
+
+    await page.getByRole("button", { name: /^Watch/u }).click();
+
+    await expect.poll(listFrames).toStrictEqual([url]);
+
+    await userEvent.keyboard("{Escape}");
+
+    await expect.poll(listFrames).toStrictEqual([]);
+    await expect.element(onScreen("You have a call.")).toBeVisible();
   });
 
   it("says what a picture to choose shows when the picture can't be", async () => {
