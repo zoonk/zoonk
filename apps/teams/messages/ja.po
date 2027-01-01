@@ -377,14 +377,6 @@ msgctxt "jpoqht"
 msgid "What changes"
 msgstr "変更点"
 
-#. A button. Opens the proof that people took this training.
-#. A button. Opens the proof that people took what's required.
-#: src/app/[lang]/(app)/c/[company]/(places)/required/[training]/page.tsx
-#: src/components/required/required-bar.tsx
-msgctxt "-K_-HP"
-msgid "Proof"
-msgstr "受講証明"
-
 #. Row that opens certificates people sent from other schools, for somebody to say if they count.
 #: src/app/[lang]/(app)/c/[company]/(places)/required/certificates/page.tsx
 #: src/components/required/required-bar.tsx
@@ -397,13 +389,6 @@ msgstr "確認待ちの証明書"
 msgctxt "TgLxK0"
 msgid "None to check"
 msgstr "確認待ちの証明書はありません"
-
-#. Row that brings in what people were taught before the company used Zoonk.
-#: src/app/[lang]/(app)/c/[company]/(places)/required/past/page.tsx
-#: src/components/required/required-bar.tsx
-msgctxt "y6EkDZ"
-msgid "Training from before Zoonk"
-msgstr "Zoonk導入前の研修"
 
 #. Setting: practice calls and chats and our help in a lesson, each on or off, and what they cost.
 #: src/app/[lang]/(app)/c/[company]/(places)/settings/ai/page.tsx
@@ -2038,6 +2023,7 @@ msgstr "内容の管理担当は誰ですか？"
 #: src/components/courses/draft/lesson-cards.tsx
 #: src/components/courses/language-row.tsx
 #: src/components/required/law-lessons.tsx
+#: src/components/required/required-covers.tsx
 msgctxt "Jx7V81"
 msgid "Couldn’t be written"
 msgstr "作成できませんでした"
@@ -2425,9 +2411,11 @@ msgstr "追加しない"
 
 #. Puts something a document says in a course.
 #. A button. Sends a certificate for the company to check.
+#. A button. Adds something a page just named, such as a policy.
 #. A button. Opens the field for what a company has to say of its own, such as its policy.
 #: src/components/courses/draft/settle-point.tsx
 #: src/components/required/add-certificate.tsx
+#: src/components/required/unfinished-sheets.tsx
 #: src/components/required/use-add-words.ts
 msgctxt "8owE4V"
 msgid "Add it"
@@ -4330,17 +4318,17 @@ msgctxt "9g-kHG"
 msgid "{count, plural, one {# question} other {# questions}} to see again"
 msgstr "{count, plural, other {もう一度解く問題が#問}}"
 
-#. People at a company read another language than the policy they have to sign. {name} is the first name of the only one.
+#. On Home, beside the faces of whoever reads it: the policy a company asks its people to sign isn't in their language. {languages} is one language or more, such as “Spanish or Portuguese”.
 #: src/components/home/use-people-items.tsx
-msgctxt "LZOeQg"
-msgid "{count, plural, one {{name} can’t read your policy} other {# people can’t read your policy}}"
-msgstr "{count, plural, =1 {{name}さんはポリシーの言語を読めません} other {#人がポリシーの言語を読めません}}"
+msgctxt "8lhH9G"
+msgid "Your policy isn’t in {languages}"
+msgstr "ポリシーの{languages}版がありません"
 
-#. People at a company read another language than what it wrote for them. {name} is the first name of the only one.
+#. On Home, beside the faces of whoever reads it: what a company wrote for its people isn't in their language. {languages} is one language or more, such as “Spanish or Portuguese”.
 #: src/components/home/use-people-items.tsx
-msgctxt "LP0ZAs"
-msgid "{count, plural, one {{name} can’t read what you wrote} other {# people can’t read what you wrote}}"
-msgstr "{count, plural, =1 {{name}さんは書かれた文章の言語を読めません} other {#人が書かれた文章の言語を読めません}}"
+msgctxt "faMBk3"
+msgid "What you wrote isn’t in {languages}"
+msgstr "書いた内容の{languages}版がありません"
 
 #. [see-work] A button. Opens a practice somebody wants to show.
 #. [see-work] The button beside “Our team needs …”: it shows the course for what was typed, before any account.
@@ -4671,24 +4659,6 @@ msgctxt "3aXKC7"
 msgid "Renewed {often}"
 msgstr "更新は{often}"
 
-#. In a menu that lists a country's states, before one is picked.
-#: src/components/laws/finder/finder-picks.tsx
-msgctxt "atTRkE"
-msgid "Which state?"
-msgstr "どの州ですか？"
-
-#. In a menu that lists the countries of the European Union, before one is picked.
-#: src/components/laws/finder/finder-picks.tsx
-msgctxt "HpnYsN"
-msgid "Which country?"
-msgstr "どの国ですか？"
-
-#. In a menu that lists England, Scotland, Wales and Northern Ireland, before one is picked.
-#: src/components/laws/finder/finder-picks.tsx
-msgctxt "oLQfpx"
-msgid "Which part?"
-msgstr "どの地域ですか？"
-
 #. A button after a few kinds of work, such as shops: shows the others.
 #: src/components/laws/finder/finder-picks.tsx
 #: src/components/required/law-picks.tsx
@@ -4702,6 +4672,24 @@ msgstr "ほかの業種"
 msgctxt "ujaB7H"
 msgid "Where"
 msgstr "志望校"
+
+#. In a menu that lists a country's states, before one is picked.
+#: src/components/laws/finder/finder-region.tsx
+msgctxt "atTRkE"
+msgid "Which state?"
+msgstr "どの州ですか？"
+
+#. In a menu that lists the countries of the European Union, before one is picked.
+#: src/components/laws/finder/finder-region.tsx
+msgctxt "HpnYsN"
+msgid "Which country?"
+msgstr "どの国ですか？"
+
+#. In a menu that lists England, Scotland, Wales and Northern Ireland, before one is picked.
+#: src/components/laws/finder/finder-region.tsx
+msgctxt "oLQfpx"
+msgid "Which part?"
+msgstr "どの地域ですか？"
 
 #. Under a training in a list of laws, when some of a country's states order it and we don't know all that do.
 #: src/components/laws/finder/found-laws.tsx
@@ -4896,12 +4884,6 @@ msgstr "法律の原文"
 msgctxt "4x7waL"
 msgid "What’s changing?"
 msgstr "何が変わりますか？"
-
-#. Over whom a law on training is for, and whom it leaves out.
-#: src/components/laws/law-questions.tsx
-msgctxt "1HeI4J"
-msgid "Whom is it for?"
-msgstr "誰が対象ですか？"
 
 #. A company asking which of its people take a training.
 #: src/components/laws/law-questions.tsx
@@ -5984,17 +5966,17 @@ msgctxt "teamMonth.1BqUpR"
 msgid "Alone"
 msgstr "1人で利用"
 
-#. On an example bill: the month's new lessons, times about what one costs. {price} is a price, such as $0.60.
+#. On an example bill, beside about what they cost: the month's new lessons.
 #: src/components/month-card.tsx
-msgctxt "teamMonth.hnfcUr"
-msgid "{count, plural, one {# new lesson} other {# new lessons}} × {price}"
-msgstr "{count, plural, other {新しい#レッスン}} × {price}"
+msgctxt "teamMonth.RO3SOh"
+msgid "{count, plural, one {# new lesson} other {# new lessons}}"
+msgstr "{count, plural, other {新しい#レッスン}}"
 
-#. On an example bill, beside a switch that turns them off: phone calls people practice with an AI, times about what one costs. Keep it short, since it shares its line. {price} is a price, such as $0.45.
+#. On an example bill, beside a switch that turns them off: phone calls people practice with an AI. Keep it short, since it shares its line.
 #: src/components/month-card.tsx
-msgctxt "teamMonth.P0bE_g"
-msgid "{count, plural, one {# call} other {# calls}} × {price}"
-msgstr "{count, plural, other {会話#回}} × {price}"
+msgctxt "teamMonth.zMoQXV"
+msgid "{count, plural, one {# call} other {# calls}}"
+msgstr "{count, plural, other {会話#回}}"
 
 #. Names the switch that turns practice calls on or off in an example bill, for screen readers.
 #: src/components/month-card.tsx
@@ -6002,11 +5984,11 @@ msgctxt "teamMonth.B5IWXh"
 msgid "Practice calls"
 msgstr "会話練習"
 
-#. On an example bill: chats people practice with an AI, times about what one costs. {price} is a price, such as $0.03.
+#. On an example bill: chats people practice with an AI.
 #: src/components/month-card.tsx
-msgctxt "teamMonth.NbT2il"
-msgid "{count, plural, one {# chat} other {# chats}} × {price}"
-msgstr "{count, plural, other {チャット#回}} × {price}"
+msgctxt "teamMonth.bthu7R"
+msgid "{count, plural, one {# chat} other {# chats}}"
+msgstr "{count, plural, other {チャット#回}}"
 
 #. On an example bill, beside the month's total, an estimate in large type: “A month, about $58”.
 #: src/components/month-card.tsx
@@ -6383,11 +6365,11 @@ msgctxt "Hxh-pN"
 msgid "Who counts as a person?"
 msgstr "料金の対象になるのは誰ですか？"
 
-#. Answers “What else do we pay for?” Everything AI does that costs something. Each value in braces is a price, such as $0.60.
+#. Answers “What else do we pay for?” Everything AI does that costs something. Each value in braces is a price, such as $0.60. What’s above is the list of prices on the same page.
 #: src/components/pages/pricing-page.tsx
-msgctxt "_XANO2"
-msgid "What our AI does for you, and nothing else. A new lesson is about {lesson}, and so is writing one again. In another language it’s about {translation}. Reading your documents for a course is usually under {reading}, and a new picture or recording is about {picture}. A 4-minute practice call is about {call}. A practice chat is about {chat}, and so is writing a new conversation. A question inside a lesson, or reading a certificate’s photo, is less than {help}."
-msgstr "お支払いの対象になるのは、AIの利用分だけです。新しいレッスンの作成は約{lesson}で、作り直す場合も同じです。別の言語への翻訳は約{translation}です。コース用の資料の読み取りは通常{reading}未満、新しい画像や音声の作成は約{picture}です。4分間の会話練習は約{call}です。チャットでの練習は約{chat}で、新しい会話文の作成も同じです。レッスン中の質問や、証明書の写真の読み取りは{help}未満です。"
+msgctxt "YnPA3D"
+msgid "What our AI does for you, and nothing else. Besides what’s above: a lesson in another language is about {translation}, a new picture or recording about {picture}, and reading your documents for a course usually under {reading}. Writing a lesson again costs what a new one does, a new conversation what a chat does, and reading a certificate’s photo what a question does."
+msgstr "お支払いの対象になるのは、AIの利用分だけです。上記の料金のほかに、別の言語でのレッスンは約{translation}、新しい画像や音声の作成は約{picture}、コース用の資料の読み取りは通常{reading}未満です。レッスンの作り直しは新しいレッスンと、新しい会話文の作成はチャットと、証明書の写真の読み取りは質問と、それぞれ同じ料金です。"
 
 #. A company asking what's on its bill besides the price of each person: all of it is work AI does.
 #: src/components/pages/pricing-page.tsx
@@ -9269,23 +9251,11 @@ msgctxt "G2_Ms7"
 msgid "a month for each person. New lessons and practice cost extra"
 msgstr "（1人あたり月額）。新しいレッスンと練習には別途料金がかかります"
 
-#. On the prices, what a company gets.
+#. On the prices, what a company gets for the price of each person. The courses a law asks for are among them.
 #: src/components/prices.tsx
-msgctxt "2c-Vk3"
-msgid "Every Zoonk course, on any subject"
-msgstr "あらゆる科目のZoonkの全コース"
-
-#. On the prices, what a company gets: the training a law asks for.
-#: src/components/prices.tsx
-msgctxt "NtN2KV"
-msgid "Every mandatory course we’ve written"
-msgstr "作成済みの法定研修コースすべて"
-
-#. On the prices, what a company gets: hard conversations to practice with an AI.
-#: src/components/prices.tsx
-msgctxt "FpexCf"
-msgid "Practice calls and chats"
-msgstr "会話練習とチャット練習"
+msgctxt "vnV4_s"
+msgid "Every Zoonk course, mandatory ones too"
+msgstr "法定研修も含む、Zoonkの全コース"
 
 #. On the prices, what a company gets: an AI it already uses, such as Claude, can write its courses.
 #: src/components/prices.tsx
@@ -9299,17 +9269,11 @@ msgctxt "7z_Nzh"
 msgid "Who finished, with proof"
 msgstr "証明付きの修了記録"
 
-#. On the prices, what a company gets.
+#. Over the prices: one person alone tries it for free, and a team pays for each person. <em> marks the part on its own line.
 #: src/components/prices.tsx
-msgctxt "d9i0BS"
-msgid "A monthly limit on new lessons and practice"
-msgstr "新しいレッスンと練習の月間上限"
-
-#. Over the prices: one person alone tries it for free, and a team pays for each person. {price} is a price, such as $5. <em> marks the part on its own line.
-#: src/components/prices.tsx
-msgctxt "L2Eg6q"
-msgid "Start free. <em>{price} a person when your team joins.</em>"
-msgstr "無料で始められます。<em>チーム利用は1人{price}。</em>"
+msgctxt "QkpMyH"
+msgid "Start free. <em>Pay when your team joins.</em>"
+msgstr "無料で始められます。<em>お支払いはチームで使うときから。</em>"
 
 #. [faq-heading] The heading over a public page's frequently asked questions.
 #: src/components/questions.tsx
@@ -9693,15 +9657,15 @@ msgstr "相当するコース"
 
 #. A button. Turns down a certificate somebody sent from another school. Its photo is deleted.
 #: src/components/required/check-certificates.tsx
-msgctxt "rLmV5V"
-msgid "It doesn’t count"
-msgstr "認めない"
+msgctxt "X2W_ZF"
+msgid "Turn it down"
+msgstr "却下する"
 
 #. A button. Accepts a certificate somebody sent from another school.
 #: src/components/required/check-certificates.tsx
-msgctxt "Un1QQR"
-msgid "It’s good"
-msgstr "認める"
+msgctxt "yqK9N8"
+msgid "Accept it"
+msgstr "承認する"
 
 #. A company changed its policy while somebody was reading it.
 #: src/components/required/company-words.tsx
@@ -9957,30 +9921,6 @@ msgctxt "VQ94Zz"
 msgid "Everything required"
 msgstr "必須の研修すべて"
 
-#. A button. Makes a link to records of training that ends after some days.
-#: src/components/required/inspector-links.tsx
-msgctxt "XQJnkt"
-msgid "Share for {days, plural, one {# day} other {# days}}"
-msgstr "{days, plural, other {#日間}}共有する"
-
-#. Title over a new link that shows a company's records of training.
-#: src/components/required/inspector-links.tsx
-msgctxt "KDDip5"
-msgid "A link for the inspector"
-msgstr "検査官用のリンク"
-
-#. Under a new link to a company's records of training. {day} is the day it stops working.
-#: src/components/required/inspector-links.tsx
-msgctxt "cWM5kl"
-msgid "It shows these records and nothing else, until {day}. Whoever opens it says their name, and you see it here."
-msgstr "{day}まで、この記録だけを表示します。リンクを開いた人は名前を入力し、その名前がここに表示されます。"
-
-#. A button. Copies a link.
-#: src/components/required/inspector-links.tsx
-msgctxt "zXYcAr"
-msgid "Copy the link"
-msgstr "リンクをコピー"
-
 #. A link that works until a day.
 #: src/components/required/inspector-links.tsx
 msgctxt "AoZ6rD"
@@ -10011,11 +9951,41 @@ msgctxt "kl4dwR"
 msgid "Stop it: {what}"
 msgstr "停止する：{what}"
 
+#. Under a new link to a company's records of training. {day} is the day it stops working.
+#: src/components/required/inspector-links.tsx
+msgctxt "cWM5kl"
+msgid "It shows these records and nothing else, until {day}. Whoever opens it says their name, and you see it here."
+msgstr "{day}まで、この記録だけを表示します。リンクを開いた人は名前を入力し、その名前がここに表示されます。"
+
+#. A button. Makes a link to records of training that ends after some days.
+#: src/components/required/inspector-links.tsx
+msgctxt "XQJnkt"
+msgid "Share for {days, plural, one {# day} other {# days}}"
+msgstr "{days, plural, other {#日間}}共有する"
+
+#. A button. Opens the links to a company's training records that are out, and makes a new one.
+#: src/components/required/inspector-links.tsx
+msgctxt "OKhRC6"
+msgid "Share"
+msgstr "共有する"
+
+#. Title over a new link that shows a company's records of training.
+#: src/components/required/inspector-links.tsx
+msgctxt "KDDip5"
+msgid "A link for the inspector"
+msgstr "検査官用のリンク"
+
 #. Over the links made to a company's records.
 #: src/components/required/inspector-links.tsx
 msgctxt "qCcwo3"
 msgid "Links"
 msgstr "リンク"
+
+#. A button. Copies a link.
+#: src/components/required/inspector-links.tsx
+msgctxt "zXYcAr"
+msgid "Copy the link"
+msgstr "リンクをコピー"
 
 #. A button. Opens a company's records of training.
 #: src/components/required/inspector-name.tsx
@@ -10216,11 +10186,11 @@ msgctxt "UyrJbk"
 msgid "{count, plural, one {# lesson couldn’t be written} other {# lessons couldn’t be written}}"
 msgstr "{count, plural, other {#レッスンを作成できませんでした}}"
 
-#. Over a button that writes it again: a course couldn't be written in the language some people at a company read, and they have it in another. {names} is one name or more, {language} a language, such as Spanish.
+#. Beside the faces of whoever reads it, over a button that writes it again: a course couldn't be written in this language, and they have it in another. {language} is a language, such as Spanish.
 #: src/components/required/obstacle.tsx
-msgctxt "cdCJDL"
-msgid "{count, plural, one {{names}’s {language} isn’t ready} other {{language} for {names} isn’t ready}}"
-msgstr "{count, plural, other {{names}さん向けの{language}版はまだ準備できていません}}"
+msgctxt "_mCuzg"
+msgid "The {language} version isn’t ready"
+msgstr "{language}版はまだできていません"
 
 #. On the page of a law of another state or country, over the name of the one for {place}, where the company is, such as Texas.
 #: src/components/required/other-place.tsx
@@ -10721,6 +10691,12 @@ msgctxt "rLjOoA"
 msgid "{day}, typed name"
 msgstr "{day}、名前を入力して署名"
 
+#. In place of who taught a training, on a record from before the company used Zoonk.
+#: src/components/required/records-table.tsx
+msgctxt "rhIGGF"
+msgid "Before Zoonk"
+msgstr "Zoonk利用開始前"
+
 #. Over which of the people a law names somebody took a class as, such as “Whoever answers alarms”.
 #: src/components/required/records-table.tsx
 msgctxt "PteTGh"
@@ -10759,6 +10735,27 @@ msgstr "修正後：{why}"
 msgctxt "UVzEAv"
 msgid "{count, plural, one {Remind # person} other {Remind # people}}"
 msgstr "{count, plural, other {#人にリマインドする}}"
+
+#. A button. Opens the proof that people took what's required.
+#. A button. Opens the proof that people took this training.
+#: src/components/required/required-bar.tsx
+#: src/components/required/requirement-actions.tsx
+msgctxt "-K_-HP"
+msgid "Proof"
+msgstr "受講証明"
+
+#. Row that brings in what people were taught before the company used Zoonk.
+#: src/components/required/required-bar.tsx
+#: src/lib/required-words.ts
+msgctxt "y6EkDZ"
+msgid "Training from before Zoonk"
+msgstr "Zoonk導入前の研修"
+
+#. Under a course that was given and is still being written.
+#: src/components/required/required-covers.tsx
+msgctxt "4essyn"
+msgid "Being written"
+msgstr "作成中"
 
 #. Under a course the company set up and gave to nobody.
 #: src/components/required/required-covers.tsx
@@ -10880,11 +10877,23 @@ msgctxt "RBHSxP"
 msgid "Correct the record"
 msgstr "記録を訂正する"
 
-#. Over the names of people whose certificate can't be printed yet, since its law wants something on it that nobody said. {missing} is such as “Hours of study”. It opens the page that records the class.
+#. Over a button that opens where it's said: certificates can't be printed yet, since the law wants on them the profession of whoever taught the class, and the number they're registered with. {name} is that teacher.
 #: src/components/required/unfinished-sheets.tsx
-msgctxt "5dXPT6"
-msgid "Say this first: {missing}"
-msgstr "先に入力が必要：{missing}"
+msgctxt "IiaaQY"
+msgid "Add {name}’s profession and registration"
+msgstr "{name}さんの職業と登録番号を追加してください"
+
+#. Over a button that opens where it's said: certificates can't be printed yet, since the law wants something on them that nobody said. {missing} is such as “Hours of study”.
+#: src/components/required/unfinished-sheets.tsx
+msgctxt "bY3HZm"
+msgid "Add this first: {missing}"
+msgstr "先に追加してください：{missing}"
+
+#. Under what somebody has to add before certificates can be printed: whose certificates they are.
+#: src/components/required/unfinished-sheets.tsx
+msgctxt "VU7Cwz"
+msgid "On the certificates of {names}"
+msgstr "対象の証明書：{names}"
 
 #. A button. Shows every record of a training, not only the first ones.
 #: src/components/required/use-few-first.tsx

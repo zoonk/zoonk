@@ -377,14 +377,6 @@ msgctxt "jpoqht"
 msgid "What changes"
 msgstr "달라지는 점"
 
-#. A button. Opens the proof that people took this training.
-#. A button. Opens the proof that people took what's required.
-#: src/app/[lang]/(app)/c/[company]/(places)/required/[training]/page.tsx
-#: src/components/required/required-bar.tsx
-msgctxt "-K_-HP"
-msgid "Proof"
-msgstr "증빙"
-
 #. Row that opens certificates people sent from other schools, for somebody to say if they count.
 #: src/app/[lang]/(app)/c/[company]/(places)/required/certificates/page.tsx
 #: src/components/required/required-bar.tsx
@@ -397,13 +389,6 @@ msgstr "확인할 인증서"
 msgctxt "TgLxK0"
 msgid "None to check"
 msgstr "확인할 인증서가 없어요"
-
-#. Row that brings in what people were taught before the company used Zoonk.
-#: src/app/[lang]/(app)/c/[company]/(places)/required/past/page.tsx
-#: src/components/required/required-bar.tsx
-msgctxt "y6EkDZ"
-msgid "Training from before Zoonk"
-msgstr "Zoonk 이용 전에 받은 교육"
 
 #. Setting: practice calls and chats and our help in a lesson, each on or off, and what they cost.
 #: src/app/[lang]/(app)/c/[company]/(places)/settings/ai/page.tsx
@@ -2038,6 +2023,7 @@ msgstr "누가 내용을 관리하나요?"
 #: src/components/courses/draft/lesson-cards.tsx
 #: src/components/courses/language-row.tsx
 #: src/components/required/law-lessons.tsx
+#: src/components/required/required-covers.tsx
 msgctxt "Jx7V81"
 msgid "Couldn’t be written"
 msgstr "만들지 못했어요"
@@ -2425,9 +2411,11 @@ msgstr "제외하기"
 
 #. Puts something a document says in a course.
 #. A button. Sends a certificate for the company to check.
+#. A button. Adds something a page just named, such as a policy.
 #. A button. Opens the field for what a company has to say of its own, such as its policy.
 #: src/components/courses/draft/settle-point.tsx
 #: src/components/required/add-certificate.tsx
+#: src/components/required/unfinished-sheets.tsx
 #: src/components/required/use-add-words.ts
 msgctxt "8owE4V"
 msgid "Add it"
@@ -4330,17 +4318,17 @@ msgctxt "9g-kHG"
 msgid "{count, plural, one {# question} other {# questions}} to see again"
 msgstr "{count, plural, other {다시 볼 문제 #개}}"
 
-#. People at a company read another language than the policy they have to sign. {name} is the first name of the only one.
+#. On Home, beside the faces of whoever reads it: the policy a company asks its people to sign isn't in their language. {languages} is one language or more, such as “Spanish or Portuguese”.
 #: src/components/home/use-people-items.tsx
-msgctxt "LZOeQg"
-msgid "{count, plural, one {{name} can’t read your policy} other {# people can’t read your policy}}"
-msgstr "{count, plural, =1 {{name}님이 규정을 읽을 수 없어요} other {구성원 #명이 규정을 읽을 수 없어요}}"
+msgctxt "8lhH9G"
+msgid "Your policy isn’t in {languages}"
+msgstr "규정이 {languages}로는 아직 없어요"
 
-#. People at a company read another language than what it wrote for them. {name} is the first name of the only one.
+#. On Home, beside the faces of whoever reads it: what a company wrote for its people isn't in their language. {languages} is one language or more, such as “Spanish or Portuguese”.
 #: src/components/home/use-people-items.tsx
-msgctxt "LP0ZAs"
-msgid "{count, plural, one {{name} can’t read what you wrote} other {# people can’t read what you wrote}}"
-msgstr "{count, plural, =1 {{name}님이 작성된 내용을 읽을 수 없어요} other {구성원 #명이 작성된 내용을 읽을 수 없어요}}"
+msgctxt "faMBk3"
+msgid "What you wrote isn’t in {languages}"
+msgstr "작성한 내용이 {languages}로는 아직 없어요"
 
 #. [see-work] A button. Opens a practice somebody wants to show.
 #. [see-work] The button beside “Our team needs …”: it shows the course for what was typed, before any account.
@@ -4671,24 +4659,6 @@ msgctxt "3aXKC7"
 msgid "Renewed {often}"
 msgstr "{often} 갱신"
 
-#. In a menu that lists a country's states, before one is picked.
-#: src/components/laws/finder/finder-picks.tsx
-msgctxt "atTRkE"
-msgid "Which state?"
-msgstr "어느 주인가요?"
-
-#. In a menu that lists the countries of the European Union, before one is picked.
-#: src/components/laws/finder/finder-picks.tsx
-msgctxt "HpnYsN"
-msgid "Which country?"
-msgstr "어느 나라인가요?"
-
-#. In a menu that lists England, Scotland, Wales and Northern Ireland, before one is picked.
-#: src/components/laws/finder/finder-picks.tsx
-msgctxt "oLQfpx"
-msgid "Which part?"
-msgstr "어느 지역인가요?"
-
 #. A button after a few kinds of work, such as shops: shows the others.
 #: src/components/laws/finder/finder-picks.tsx
 #: src/components/required/law-picks.tsx
@@ -4702,6 +4672,24 @@ msgstr "업종 더 보기"
 msgctxt "ujaB7H"
 msgid "Where"
 msgstr "목표 학교"
+
+#. In a menu that lists a country's states, before one is picked.
+#: src/components/laws/finder/finder-region.tsx
+msgctxt "atTRkE"
+msgid "Which state?"
+msgstr "어느 주인가요?"
+
+#. In a menu that lists the countries of the European Union, before one is picked.
+#: src/components/laws/finder/finder-region.tsx
+msgctxt "HpnYsN"
+msgid "Which country?"
+msgstr "어느 나라인가요?"
+
+#. In a menu that lists England, Scotland, Wales and Northern Ireland, before one is picked.
+#: src/components/laws/finder/finder-region.tsx
+msgctxt "oLQfpx"
+msgid "Which part?"
+msgstr "어느 지역인가요?"
 
 #. Under a training in a list of laws, when some of a country's states order it and we don't know all that do.
 #: src/components/laws/finder/found-laws.tsx
@@ -4896,12 +4884,6 @@ msgstr "법 조문 원문"
 msgctxt "4x7waL"
 msgid "What’s changing?"
 msgstr "무엇이 바뀌나요?"
-
-#. Over whom a law on training is for, and whom it leaves out.
-#: src/components/laws/law-questions.tsx
-msgctxt "1HeI4J"
-msgid "Whom is it for?"
-msgstr "누구에게 적용되나요?"
 
 #. A company asking which of its people take a training.
 #: src/components/laws/law-questions.tsx
@@ -5984,17 +5966,17 @@ msgctxt "teamMonth.1BqUpR"
 msgid "Alone"
 msgstr "혼자"
 
-#. On an example bill: the month's new lessons, times about what one costs. {price} is a price, such as $0.60.
+#. On an example bill, beside about what they cost: the month's new lessons.
 #: src/components/month-card.tsx
-msgctxt "teamMonth.hnfcUr"
-msgid "{count, plural, one {# new lesson} other {# new lessons}} × {price}"
-msgstr "{count, plural, other {새 레슨 #개}} × {price}"
+msgctxt "teamMonth.RO3SOh"
+msgid "{count, plural, one {# new lesson} other {# new lessons}}"
+msgstr "{count, plural, other {새 레슨 #개}}"
 
-#. On an example bill, beside a switch that turns them off: phone calls people practice with an AI, times about what one costs. Keep it short, since it shares its line. {price} is a price, such as $0.45.
+#. On an example bill, beside a switch that turns them off: phone calls people practice with an AI. Keep it short, since it shares its line.
 #: src/components/month-card.tsx
-msgctxt "teamMonth.P0bE_g"
-msgid "{count, plural, one {# call} other {# calls}} × {price}"
-msgstr "{count, plural, other {대화 #회}} × {price}"
+msgctxt "teamMonth.zMoQXV"
+msgid "{count, plural, one {# call} other {# calls}}"
+msgstr "{count, plural, other {대화 #회}}"
 
 #. Names the switch that turns practice calls on or off in an example bill, for screen readers.
 #: src/components/month-card.tsx
@@ -6002,11 +5984,11 @@ msgctxt "teamMonth.B5IWXh"
 msgid "Practice calls"
 msgstr "통화 연습"
 
-#. On an example bill: chats people practice with an AI, times about what one costs. {price} is a price, such as $0.03.
+#. On an example bill: chats people practice with an AI.
 #: src/components/month-card.tsx
-msgctxt "teamMonth.NbT2il"
-msgid "{count, plural, one {# chat} other {# chats}} × {price}"
-msgstr "{count, plural, other {채팅 #회}} × {price}"
+msgctxt "teamMonth.bthu7R"
+msgid "{count, plural, one {# chat} other {# chats}}"
+msgstr "{count, plural, other {채팅 #회}}"
 
 #. On an example bill, beside the month's total, an estimate in large type: “A month, about $58”.
 #: src/components/month-card.tsx
@@ -6383,11 +6365,11 @@ msgctxt "Hxh-pN"
 msgid "Who counts as a person?"
 msgstr "요금은 누구를 기준으로 계산하나요?"
 
-#. Answers “What else do we pay for?” Everything AI does that costs something. Each value in braces is a price, such as $0.60.
+#. Answers “What else do we pay for?” Everything AI does that costs something. Each value in braces is a price, such as $0.60. What’s above is the list of prices on the same page.
 #: src/components/pages/pricing-page.tsx
-msgctxt "_XANO2"
-msgid "What our AI does for you, and nothing else. A new lesson is about {lesson}, and so is writing one again. In another language it’s about {translation}. Reading your documents for a course is usually under {reading}, and a new picture or recording is about {picture}. A 4-minute practice call is about {call}. A practice chat is about {chat}, and so is writing a new conversation. A question inside a lesson, or reading a certificate’s photo, is less than {help}."
-msgstr "AI가 해 드리는 작업의 비용만 내면 되고, 그 외에는 없어요. 새 레슨을 만드는 데는 {lesson} 정도 들고, 레슨을 다시 만들 때도 같아요. 다른 언어로 만들 때는 {translation} 정도예요. 코스를 만들기 위해 문서를 읽는 비용은 보통 {reading} 미만이고, 새 이미지나 음성은 {picture} 정도예요. 4분짜리 대화 연습은 {call} 정도예요. 채팅 연습은 {chat} 정도이고, 새 대화문을 만들 때도 같아요. 레슨 중에 질문하거나 인증서 사진을 판독하는 비용은 {help} 미만이에요."
+msgctxt "YnPA3D"
+msgid "What our AI does for you, and nothing else. Besides what’s above: a lesson in another language is about {translation}, a new picture or recording about {picture}, and reading your documents for a course usually under {reading}. Writing a lesson again costs what a new one does, a new conversation what a chat does, and reading a certificate’s photo what a question does."
+msgstr "AI가 해 드리는 작업의 비용만 내면 되고, 그 외에는 없어요. 위의 요금 외에 다른 언어로 만드는 레슨은 {translation} 정도, 새 이미지나 음성은 {picture} 정도이고, 코스를 만들기 위해 문서를 읽는 비용은 보통 {reading} 미만이에요. 레슨을 다시 만드는 비용은 새 레슨과 같고, 새 대화문을 만드는 비용은 채팅과, 인증서 사진을 판독하는 비용은 질문과 같아요."
 
 #. A company asking what's on its bill besides the price of each person: all of it is work AI does.
 #: src/components/pages/pricing-page.tsx
@@ -9269,23 +9251,11 @@ msgctxt "G2_Ms7"
 msgid "a month for each person. New lessons and practice cost extra"
 msgstr "1인당 월 요금. 새 레슨과 연습을 만드는 비용은 별도"
 
-#. On the prices, what a company gets.
+#. On the prices, what a company gets for the price of each person. The courses a law asks for are among them.
 #: src/components/prices.tsx
-msgctxt "2c-Vk3"
-msgid "Every Zoonk course, on any subject"
-msgstr "모든 주제의 Zoonk 코스 전체"
-
-#. On the prices, what a company gets: the training a law asks for.
-#: src/components/prices.tsx
-msgctxt "NtN2KV"
-msgid "Every mandatory course we’ve written"
-msgstr "Zoonk가 만든 법정 의무 교육 코스 전체"
-
-#. On the prices, what a company gets: hard conversations to practice with an AI.
-#: src/components/prices.tsx
-msgctxt "FpexCf"
-msgid "Practice calls and chats"
-msgstr "연습 대화와 채팅"
+msgctxt "vnV4_s"
+msgid "Every Zoonk course, mandatory ones too"
+msgstr "법정 의무 교육을 포함한 모든 Zoonk 코스"
 
 #. On the prices, what a company gets: an AI it already uses, such as Claude, can write its courses.
 #: src/components/prices.tsx
@@ -9299,17 +9269,11 @@ msgctxt "7z_Nzh"
 msgid "Who finished, with proof"
 msgstr "증빙까지 갖춘 수료 기록"
 
-#. On the prices, what a company gets.
+#. Over the prices: one person alone tries it for free, and a team pays for each person. <em> marks the part on its own line.
 #: src/components/prices.tsx
-msgctxt "d9i0BS"
-msgid "A monthly limit on new lessons and practice"
-msgstr "새 레슨과 연습에 대한 월간 한도"
-
-#. Over the prices: one person alone tries it for free, and a team pays for each person. {price} is a price, such as $5. <em> marks the part on its own line.
-#: src/components/prices.tsx
-msgctxt "L2Eg6q"
-msgid "Start free. <em>{price} a person when your team joins.</em>"
-msgstr "무료로 시작하세요. <em>팀이 합류하면 1인당 {price}예요.</em>"
+msgctxt "QkpMyH"
+msgid "Start free. <em>Pay when your team joins.</em>"
+msgstr "무료로 시작하세요. <em>팀이 합류하면 그때 결제하세요.</em>"
 
 #. [faq-heading] The heading over a public page's frequently asked questions.
 #: src/components/questions.tsx
@@ -9693,15 +9657,15 @@ msgstr "인정할 코스"
 
 #. A button. Turns down a certificate somebody sent from another school. Its photo is deleted.
 #: src/components/required/check-certificates.tsx
-msgctxt "rLmV5V"
-msgid "It doesn’t count"
-msgstr "인정하지 않기"
+msgctxt "X2W_ZF"
+msgid "Turn it down"
+msgstr "거절하기"
 
 #. A button. Accepts a certificate somebody sent from another school.
 #: src/components/required/check-certificates.tsx
-msgctxt "Un1QQR"
-msgid "It’s good"
-msgstr "인정하기"
+msgctxt "yqK9N8"
+msgid "Accept it"
+msgstr "승인하기"
 
 #. A company changed its policy while somebody was reading it.
 #: src/components/required/company-words.tsx
@@ -9957,30 +9921,6 @@ msgctxt "VQ94Zz"
 msgid "Everything required"
 msgstr "필수 교육 전체"
 
-#. A button. Makes a link to records of training that ends after some days.
-#: src/components/required/inspector-links.tsx
-msgctxt "XQJnkt"
-msgid "Share for {days, plural, one {# day} other {# days}}"
-msgstr "{days, plural, other {#일}} 동안 공유"
-
-#. Title over a new link that shows a company's records of training.
-#: src/components/required/inspector-links.tsx
-msgctxt "KDDip5"
-msgid "A link for the inspector"
-msgstr "점검관용 링크"
-
-#. Under a new link to a company's records of training. {day} is the day it stops working.
-#: src/components/required/inspector-links.tsx
-msgctxt "cWM5kl"
-msgid "It shows these records and nothing else, until {day}. Whoever opens it says their name, and you see it here."
-msgstr "{day}까지 이 기록만 보여 줘요. 링크를 여는 사람이 이름을 입력하면 여기에 표시돼요."
-
-#. A button. Copies a link.
-#: src/components/required/inspector-links.tsx
-msgctxt "zXYcAr"
-msgid "Copy the link"
-msgstr "링크 복사"
-
 #. A link that works until a day.
 #: src/components/required/inspector-links.tsx
 msgctxt "AoZ6rD"
@@ -10011,11 +9951,41 @@ msgctxt "kl4dwR"
 msgid "Stop it: {what}"
 msgstr "중지하기: {what}"
 
+#. Under a new link to a company's records of training. {day} is the day it stops working.
+#: src/components/required/inspector-links.tsx
+msgctxt "cWM5kl"
+msgid "It shows these records and nothing else, until {day}. Whoever opens it says their name, and you see it here."
+msgstr "{day}까지 이 기록만 보여 줘요. 링크를 여는 사람이 이름을 입력하면 여기에 표시돼요."
+
+#. A button. Makes a link to records of training that ends after some days.
+#: src/components/required/inspector-links.tsx
+msgctxt "XQJnkt"
+msgid "Share for {days, plural, one {# day} other {# days}}"
+msgstr "{days, plural, other {#일}} 동안 공유"
+
+#. A button. Opens the links to a company's training records that are out, and makes a new one.
+#: src/components/required/inspector-links.tsx
+msgctxt "OKhRC6"
+msgid "Share"
+msgstr "공유"
+
+#. Title over a new link that shows a company's records of training.
+#: src/components/required/inspector-links.tsx
+msgctxt "KDDip5"
+msgid "A link for the inspector"
+msgstr "점검관용 링크"
+
 #. Over the links made to a company's records.
 #: src/components/required/inspector-links.tsx
 msgctxt "qCcwo3"
 msgid "Links"
 msgstr "링크"
+
+#. A button. Copies a link.
+#: src/components/required/inspector-links.tsx
+msgctxt "zXYcAr"
+msgid "Copy the link"
+msgstr "링크 복사"
 
 #. A button. Opens a company's records of training.
 #: src/components/required/inspector-name.tsx
@@ -10216,11 +10186,11 @@ msgctxt "UyrJbk"
 msgid "{count, plural, one {# lesson couldn’t be written} other {# lessons couldn’t be written}}"
 msgstr "{count, plural, other {레슨 #개를 만들지 못했어요}}"
 
-#. Over a button that writes it again: a course couldn't be written in the language some people at a company read, and they have it in another. {names} is one name or more, {language} a language, such as Spanish.
+#. Beside the faces of whoever reads it, over a button that writes it again: a course couldn't be written in this language, and they have it in another. {language} is a language, such as Spanish.
 #: src/components/required/obstacle.tsx
-msgctxt "cdCJDL"
-msgid "{count, plural, one {{names}’s {language} isn’t ready} other {{language} for {names} isn’t ready}}"
-msgstr "{count, plural, other {{names}님을 위한 {language} 버전이 준비되지 않았어요}}"
+msgctxt "_mCuzg"
+msgid "The {language} version isn’t ready"
+msgstr "{language} 버전이 아직 준비되지 않았어요"
 
 #. On the page of a law of another state or country, over the name of the one for {place}, where the company is, such as Texas.
 #: src/components/required/other-place.tsx
@@ -10721,6 +10691,12 @@ msgctxt "rLjOoA"
 msgid "{day}, typed name"
 msgstr "{day}, 이름 입력으로 서명"
 
+#. In place of who taught a training, on a record from before the company used Zoonk.
+#: src/components/required/records-table.tsx
+msgctxt "rhIGGF"
+msgid "Before Zoonk"
+msgstr "Zoonk 사용 이전"
+
 #. Over which of the people a law names somebody took a class as, such as “Whoever answers alarms”.
 #: src/components/required/records-table.tsx
 msgctxt "PteTGh"
@@ -10759,6 +10735,27 @@ msgstr "수정: {why}"
 msgctxt "UVzEAv"
 msgid "{count, plural, one {Remind # person} other {Remind # people}}"
 msgstr "{count, plural, other {#명에게 알림 보내기}}"
+
+#. A button. Opens the proof that people took what's required.
+#. A button. Opens the proof that people took this training.
+#: src/components/required/required-bar.tsx
+#: src/components/required/requirement-actions.tsx
+msgctxt "-K_-HP"
+msgid "Proof"
+msgstr "증빙"
+
+#. Row that brings in what people were taught before the company used Zoonk.
+#: src/components/required/required-bar.tsx
+#: src/lib/required-words.ts
+msgctxt "y6EkDZ"
+msgid "Training from before Zoonk"
+msgstr "Zoonk 이용 전에 받은 교육"
+
+#. Under a course that was given and is still being written.
+#: src/components/required/required-covers.tsx
+msgctxt "4essyn"
+msgid "Being written"
+msgstr "작성 중"
 
 #. Under a course the company set up and gave to nobody.
 #: src/components/required/required-covers.tsx
@@ -10880,11 +10877,23 @@ msgctxt "RBHSxP"
 msgid "Correct the record"
 msgstr "기록 정정하기"
 
-#. Over the names of people whose certificate can't be printed yet, since its law wants something on it that nobody said. {missing} is such as “Hours of study”. It opens the page that records the class.
+#. Over a button that opens where it's said: certificates can't be printed yet, since the law wants on them the profession of whoever taught the class, and the number they're registered with. {name} is that teacher.
 #: src/components/required/unfinished-sheets.tsx
-msgctxt "5dXPT6"
-msgid "Say this first: {missing}"
-msgstr "먼저 입력해 주세요: {missing}"
+msgctxt "IiaaQY"
+msgid "Add {name}’s profession and registration"
+msgstr "{name}님의 직업 및 등록 번호를 추가하세요"
+
+#. Over a button that opens where it's said: certificates can't be printed yet, since the law wants something on them that nobody said. {missing} is such as “Hours of study”.
+#: src/components/required/unfinished-sheets.tsx
+msgctxt "bY3HZm"
+msgid "Add this first: {missing}"
+msgstr "먼저 추가하세요: {missing}"
+
+#. Under what somebody has to add before certificates can be printed: whose certificates they are.
+#: src/components/required/unfinished-sheets.tsx
+msgctxt "VU7Cwz"
+msgid "On the certificates of {names}"
+msgstr "인증서 대상: {names}"
 
 #. A button. Shows every record of a training, not only the first ones.
 #: src/components/required/use-few-first.tsx
