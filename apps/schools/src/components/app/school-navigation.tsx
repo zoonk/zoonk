@@ -70,7 +70,7 @@ export function useSchoolPlaces({
   hasMessages = false,
   hasResults = false,
   isStudent = false,
-  isYoung = false,
+  isYoung,
   kind = "school",
   myMarks,
   onlyClassId,

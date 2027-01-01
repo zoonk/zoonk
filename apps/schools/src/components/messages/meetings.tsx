@@ -25,8 +25,14 @@ type Meeting = Seen[number];
 type Way = Meeting["how"];
 
 const WEEK = 7;
+/** In minutes. */
+// oxlint-disable-next-line no-magic-numbers -- Each is the length a teacher picks by its own number.
 const LENGTHS = [10, 15, 20, 30] as const;
 const WAYS = ["inPerson", "phone", "video"] as const satisfies Way[];
+
+function isIn(one: WeekHour, other: WeekHour): boolean {
+  return one.day === other.day && one.hour === other.hour;
+}
 
 /** One time somebody took or could: who comes, and what takes it out. */
 function MeetingSheet({
@@ -123,7 +129,6 @@ export function Meetings({
     hour: Number(getTimeOfDay(startsAt, timeZone).slice(0, 2)),
   });
 
-  const isIn = (one: WeekHour, other: WeekHour) => one.day === other.day && one.hour === other.hour;
   const from = addIsoDays({ day: tomorrow, days: weeksAhead * WEEK });
   const className = classes.find(({ id }) => id === classId)?.name ?? "";
 

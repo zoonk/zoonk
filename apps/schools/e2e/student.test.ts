@@ -26,8 +26,9 @@ test("what a student hands in reaches the teacher, whose words come back", async
 
   const { student, tablet } = await openTablet({ baseURL, browser, schoolClass });
 
-  const answer = await startWork(student);
-  await answer.fill("It went pale and fell over.");
+  await startWork(student);
+  await student.getByRole("button", { exact: true, name: "Write" }).click();
+  await student.getByRole("textbox", { name: "Your answer" }).fill("It went pale and fell over.");
 
   const uploads: boolean[] = [];
 
@@ -36,7 +37,10 @@ test("what a student hands in reaches the teacher, whose words come back", async
     await route.fulfill({ status: 500 });
   });
 
-  await student.getByLabel("Add a photo").setInputFiles("src/app/apple-icon.png");
+  const choosing = student.waitForEvent("filechooser");
+  await student.getByRole("button", { exact: true, name: "Photo" }).click();
+  const chooser = await choosing;
+  await chooser.setFiles("src/app/apple-icon.png");
   const retry = student.getByRole("button", { name: "Try again" });
 
   await expect(student.getByRole("img", { name: "apple-icon.png" })).toBeVisible();
@@ -65,9 +69,13 @@ test("what a student hands in reaches the teacher, whose words come back", async
   await page.getByRole("button", { name: "Another try" }).click();
   await page.getByRole("link", { name: "Done" }).click();
 
-  await startWork(student);
+  await student.goto("/today");
+  await student.getByRole("link", { name: "Start" }).click();
 
   await expect(student.getByText("Why do you think so?")).toBeVisible();
+
+  // The words come first, and another go is a press of its own.
+  await student.getByRole("button", { exact: true, name: "Try again" }).click();
 
   await expect(student.getByRole("textbox", { name: "Your answer" })).toHaveValue(
     "It went pale and fell over.",
@@ -203,17 +211,21 @@ test("a student who asks for someone sees they know, and that person sees who as
 }) => {
   const schoolClass = await signInTeacher({ baseURL, context, students: 1 });
   const { student, tablet } = await openTablet({ baseURL, browser, schoolClass });
-  await student.goto("/talk");
-  await student.getByRole("button", { name: /find me/u }).click();
+  await student.goto("/today");
+  await student.getByRole("link", { name: "Ask an adult to come" }).click();
 
-  await expect(student.getByRole("status")).toContainText("Grace");
+  // Whom they want is one press, and asking is another.
+  await student.getByRole("button", { name: /Grace/u }).click();
+  await student.getByRole("button", { name: "Ask Grace to come" }).click();
+
+  await expect(student.getByText("Grace knows")).toBeVisible();
 
   await page.goto("/today");
   await page.getByRole("link", { name: "See who" }).click();
   await page.getByRole("button", { name: "I’m going" }).click();
   await student.reload();
 
-  await expect(student.getByText("Grace is coming to find you")).toBeVisible();
+  await expect(student.getByText("Grace is coming")).toBeVisible();
 
   await page.getByRole("button", { name: "We talked" }).click();
 

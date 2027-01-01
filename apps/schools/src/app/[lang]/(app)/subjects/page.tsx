@@ -22,10 +22,16 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** What their school calls their grades, once a teacher shared something. */
-async function readMarksName(me: { personId: string; schoolId: string }): Promise<string | null> {
+async function readMarksName({
+  language,
+  me: { personId, schoolId },
+}: {
+  language: string;
+  me: { personId: string; schoolId: string };
+}): Promise<string | null> {
   const [marks, words] = await Promise.all([
-    getSharedMarks({ personId: me.personId }),
-    getSchoolWords({ language: await getAppLocale(), schoolId: me.schoolId }),
+    getSharedMarks({ personId }),
+    getSchoolWords({ language, schoolId }),
   ]);
 
   return marks.status === "ready" && marks.data && words ? words.myMarks : null;
@@ -47,7 +53,7 @@ async function Subjects() {
   const { languages, subjects } = readyOrMissing(answer);
 
   const [marksName, finished] = await Promise.all([
-    readMarksName(me),
+    readMarksName({ language, me }),
     getCertificates({ personId: me.personId }),
   ]);
 

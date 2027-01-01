@@ -35,6 +35,7 @@ async function NextDays({ child }: Pick<OwnChild, "child">) {
     getAppLocale(),
     nameNextDay(child),
   ]);
+
   const { coming, id, languages, name, today } = child;
 
   const things = coming.map(({ name: called, title: own, ...thing }) => ({

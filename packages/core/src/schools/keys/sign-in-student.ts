@@ -23,6 +23,8 @@ const CLASS_TRIES_A_DAY = 60;
 
 export type SignInClass = {
   code: string;
+  /** Somebody in it gets in with an email of their own, and nobody hears who. */
+  hasEmails: boolean;
   /** Each number in the class and how that child goes on. Never a name: a code gets out. */
   numbers: { number: number; way: SignInWay }[];
   name: string;
@@ -91,8 +93,14 @@ export async function findSignInClass(code: string): Promise<SignInClass | "scho
       return null;
     }
 
+    const emails = await db.query.studentEmails.findFirst({
+      columns: { id: true },
+      where: { personId: { in: students.map(({ personId }) => personId) } },
+    });
+
     return {
       code: readTypedCode(code),
+      hasEmails: emails !== undefined,
       name,
       numbers: students.flatMap(({ gradeKey, number }) =>
         number === null ? [] : [{ number, way: getSignInWay({ gradeKey, school }) }],

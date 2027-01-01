@@ -4,12 +4,12 @@ import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
 import { getSchoolDay, isOpenOnDay, keepYearNow, openOn } from "../access/school-day";
 import { AWAY_MEANINGS } from "../attendance/away";
-import { subjectGradesSchema } from "../classes/class-shape";
 import { nameCourses } from "../classes/name-courses";
 import { findCourseIds } from "../courses/find-course";
 import {
   type FollowedCourse,
   findFollowedCourse,
+  findOwnLanguage,
   followedCourseSchema,
 } from "../courses/followed-course";
 import { type CalendarDay, buildCalendar } from "../places/calendar";
@@ -120,18 +120,6 @@ function listEvents({
   return calendar
     .filter(({ date }) => date >= from && date <= next && date <= last)
     .flatMap(({ date, events }) => events.map((title) => ({ day: date, title })));
-}
-
-/** What a grade learns to speak in a subject, when its course is a language. */
-function findOwnLanguage({
-  gradeKey,
-  subject,
-}: {
-  gradeKey: string;
-  subject: { grades: unknown };
-}): string | null {
-  const own = subjectGradesSchema.parse(subject.grades).find(({ grade }) => grade === gradeKey);
-  return own?.course && own.language ? own.language.to : null;
 }
 
 const NO_COURSE: FollowedCourse = { courseId: null, official: null };

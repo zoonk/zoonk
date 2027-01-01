@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -108,9 +109,30 @@ describe("how a student gets in", () => {
     });
 
     expect(JSON.stringify(found)).not.toMatch(/Ava|Moss|Ben|Ito/u);
+    expect(found).toMatchObject({ hasEmails: false });
 
     await expect(findSignInClass("BBBBBB")).resolves.toBeNull();
     await expect(findSignInClass("")).resolves.toBeNull();
+  });
+
+  it("with a class code that says somebody there uses an email, and not whose it is", async () => {
+    const { classId, personId, schoolId } = world.home;
+    const code = await openCode(classId);
+    const address = `${randomUUID()}@student.test`;
+
+    await workInSchool(schoolId, ({ db: client }) =>
+      client.insert(tables.studentEmails).values({ address, personId }),
+    );
+
+    signOutOfSchool();
+    const found = await findSignInClass(code);
+
+    expect(found).toMatchObject({ hasEmails: true });
+    expect(JSON.stringify(found)).not.toContain(address);
+
+    await workInSchool(schoolId, ({ db: client }) =>
+      client.delete(tables.studentEmails).where(eq(tables.studentEmails.address, address)),
+    );
   });
 
   it("with their number and pictures, the same each time they're opened", async () => {

@@ -24,6 +24,7 @@ import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/messages/[deliveryId]">;
+type Thread = Extract<Awaited<ReturnType<typeof getThread>>, { status: "ready" }>["data"];
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
@@ -125,6 +126,49 @@ function About({
   );
 }
 
+/** Who it's with, as a family or a teacher would say it, over the child it's about. */
+function TalkHead({
+  isOneOfMany,
+  school,
+  talk: { children, className, isFamily, other },
+}: {
+  /** They're in several schools, so which one is said too. */
+  isOneOfMany: boolean;
+  school: MySchool | undefined;
+  talk: Pick<Thread, "children" | "className" | "isFamily" | "other">;
+}) {
+  const line = (
+    <About school={isOneOfMany ? school : undefined} talk={{ children, className, isFamily }} />
+  );
+
+  return other ? (
+    <ThingHead
+      art={<PersonFace isNamed person={other} size="100cqw" />}
+      line={line}
+      title={
+        <TalkName
+          aboutChildren={children.map(({ name }) => name)}
+          name={other.name}
+          relation={other.relation}
+        />
+      }
+    />
+  ) : (
+    <ThingHead
+      art={
+        <CompanyMark
+          className="size-full"
+          color={school?.color}
+          logo={school?.crestUrl}
+          name={school?.name ?? ""}
+        />
+      }
+      line={line}
+      title={school?.name ?? ""}
+    />
+  );
+}
+
 async function OpenTalk({ params }: Pick<Props, "params">) {
   const [t, { deliveryId }] = await Promise.all([getExtracted(), params]);
 
@@ -151,36 +195,10 @@ async function OpenTalk({ params }: Pick<Props, "params">) {
       back={{ href: "/messages", label: t("Messages") }}
       className="flex-1 gap-8"
       header={
-        <ThingHead
-          art={
-            other ? (
-              <PersonFace isNamed person={other} size="100cqw" />
-            ) : (
-              <CompanyMark
-                className="size-full"
-                color={school?.color}
-                logo={school?.crestUrl}
-                name={school?.name ?? ""}
-              />
-            )
-          }
-          line={
-            <About
-              school={mine && mine.schools.length > 1 ? school : undefined}
-              talk={{ children, className, isFamily }}
-            />
-          }
-          title={
-            other ? (
-              <TalkName
-                aboutChildren={children.map(({ name }) => name)}
-                name={other.name}
-                relation={other.relation}
-              />
-            ) : (
-              (school?.name ?? "")
-            )
-          }
+        <TalkHead
+          isOneOfMany={mine !== null && mine.schools.length > 1}
+          school={school}
+          talk={{ children, className, isFamily, other }}
         />
       }
     >

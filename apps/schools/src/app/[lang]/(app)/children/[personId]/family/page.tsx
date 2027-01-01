@@ -19,6 +19,7 @@ type Props = PageProps<"/[lang]/children/[personId]/family">;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
+
   return {
     title: t({
       description:
