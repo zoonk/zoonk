@@ -39,9 +39,11 @@ import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
@@ -111,6 +113,7 @@ internal fun TalkScreen(
     VisitOf(model.visit)
     val talk = app.students.talk
     val state by talk.collectShown()
+    val fresh by talk.freshState.collectAsStateWithLifecycle()
     val isWaiting = state.value?.asked != null
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     // While someone is on their way, the page says who, without the student doing anything.
@@ -128,7 +131,12 @@ internal fun TalkScreen(
     var atSchool by rememberSaveable { mutableStateOf(false) }
     val shown = state.value
     val asked = shown?.asked?.takeIf { it.comingId != null || it.knownIds.isNotEmpty() }
-    val helpers = shown?.helpers.orEmpty()
+    val helpers =
+        shown
+            ?.helpers
+            .orEmpty()
+            .takeUnless { fresh is LoadState.Failed }
+            .orEmpty()
     val line = shown?.lines?.firstOrNull()?.takeIf { helpers.isEmpty() || (!shown.isAnybodyThere && !atSchool) }
     val helper = helpers.singleOrNull() ?: helpers.find { it.personId == picked }
     val back: () -> Unit = {
@@ -216,8 +224,10 @@ private fun AskBar(
             onClick = { model.ask(helper.personId) },
             modifier = if (young) main.heightIn(min = 88.dp) else main,
             busy = model.isAsking,
-            leadingIcon = if (young) ({ KindPicture(PictureKind.AskAdult, 44.dp) }) else null,
-        ) { Text(stringResource(R.string.school_talk_ask, helper.shortName)) }
+        ) {
+            if (young) KindPicture(PictureKind.AskAdult, 44.dp)
+            Text(stringResource(R.string.school_talk_ask, helper.shortName), Modifier.padding(horizontal = 8.dp))
+        }
     }
 }
 
