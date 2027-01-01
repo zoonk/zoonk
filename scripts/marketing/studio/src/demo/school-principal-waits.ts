@@ -28,7 +28,7 @@ export function getPrincipalWaits({
       absences: [
         {
           absenceId: toId(AWAY),
-          calling: null,
+          calls: [],
           classId: toId(3),
           className: "7A",
           day: TODAY,
@@ -42,6 +42,7 @@ export function getPrincipalWaits({
           personId: toId(AWAY),
           phones: [],
           state: "unreached",
+          steps: 1,
           story: [
             { adult: null, at: AT, by: null, byId: null, choice: null, step: "away", words: null },
           ],

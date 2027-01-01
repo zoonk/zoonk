@@ -33,15 +33,16 @@ export function AwayCover({
 }) {
   const t = useExtracted();
   const sayAway = useAwayWords({ timeZone, today });
-  const { absenceId, calling, firstName, name, personId, state } = absence;
+  const { absenceId, calls, firstName, name, personId, state } = absence;
   const next = findNextPhone(absence);
-  const isCalled = calling !== null && !calling.isYou;
+  const caller = calls.find(({ isYou }) => !isYou);
+  const isOwn = isFirst && !caller;
 
   const open = (
     <LearnLink
       className={cn(
-        buttonVariants({ size: "lg", variant: isFirst && !isCalled ? "default" : "outline" }),
-        (!isFirst || isCalled) && ON_COVER_CLASS,
+        buttonVariants({ size: "lg", variant: isOwn ? "default" : "outline" }),
+        !isOwn && ON_COVER_CLASS,
       )}
       href={getAbsencePath({ absenceId, schoolId })}
     >
@@ -56,7 +57,7 @@ export function AwayCover({
   return (
     <SchoolCover
       actions={
-        next && isFirst && !isCalled && !calling && state !== "toRead" ? (
+        next && isFirst && calls.length === 0 && state !== "toRead" ? (
           <CallLink absence={absence} phone={next} schoolId={schoolId} />
         ) : (
           open
@@ -65,11 +66,11 @@ export function AwayCover({
       art={<CoverFaces people={[{ id: personId, name }]} />}
       ground={state === "alarm" ? "alarm" : "needed"}
       line={
-        isCalled
+        caller
           ? t({
               description: "Somebody at school said they're calling a child's family.",
               message: "{name} is calling",
-              values: { name: calling.name },
+              values: { name: caller.name },
             })
           : sayAway(absence)
       }

@@ -31,13 +31,14 @@ import { useState } from "react";
 import { type z } from "zod";
 import { SchoolCover } from "../look/school-cover";
 import { ThingHead } from "../look/thing-head";
-import { Answers, useCaseReasons } from "./answers";
+import { Answers } from "./answers";
 import { Calls } from "./calls";
 import { ChildFace } from "./child-face";
 import { FamilySaid } from "./family-said";
 import { MarkedHere } from "./marked-here";
-import { WhereFound } from "./say-where";
+import { WhereFound, useFoundWords } from "./say-where";
 import { useAwayWords } from "./use-away-words";
+import { useCaseReasons } from "./use-case-reasons";
 
 type Seen = Omit<z.output<typeof seeAbsences.output>, "absences">;
 
@@ -83,8 +84,8 @@ function NoPhone({ childId }: { childId: string }) {
 /** One child nobody has heard from: whom to call, what they said, and where the child is. */
 export function ChildAway({
   absence,
-  seen: { help, mayAnswer, mayCall, mayOpenFiles, timeZone, today },
   schoolId,
+  seen,
 }: {
   absence: WaitingAbsence;
   schoolId: string;
@@ -92,12 +93,20 @@ export function ChildAway({
 }) {
   const t = useExtracted();
   const router = useRouter();
-  const sayAway = useAwayWords({ timeZone, today });
-  const { change, pending } = useChange(useCaseReasons());
-  const [isFound, setIsFound] = useState(false);
+  const { help, mayAnswer, mayCall, mayOpenFiles, timeZone, today } = seen;
 
-  const { absenceId, classId, day, firstName, heard, here, name, personId, phones, state } =
+  const { absenceId, classId, day, firstName, heard, here, name, personId, phones, state, steps } =
     absence;
+
+  const sayAway = useAwayWords({ timeZone, today });
+  const found = useFoundWords(firstName);
+
+  const { change, pending } = useChange(useCaseReasons(), {
+    onRefused: { isAlarm: () => router.refresh() },
+  });
+
+  const [isFound, setIsFound] = useState(false);
+  const [missedFrom, setMissedFrom] = useState<number | null>(null);
 
   const isAlarm = state === "alarm";
   const isPast = day < today;
@@ -110,6 +119,7 @@ export function ChildAway({
         sayWhereTheyAreAction({
           absenceId,
           personId,
+          seen: steps,
           words: t({
             description: "Kept as where a child was who a class had marked as away.",
             message: "At school",
@@ -148,11 +158,7 @@ export function ChildAway({
           variant="outline"
         >
           {isAlarm
-            ? t({
-                description: "[button] A missing child was found. It asks where next.",
-                message: "{name}’s been found",
-                values: { name: firstName },
-              })
+            ? found.action
             : t({
                 description: "[button] A child marked as away is at school after all.",
                 message: "{name}’s here",
@@ -162,12 +168,6 @@ export function ChildAway({
       </BottomBarActions>
     </BottomBar>
   );
-
-  const alarmTitle = t({
-    description: "A child isn't at school and nobody knows where they are. Somebody must call.",
-    message: "Nobody knows where {name} is",
-    values: { name: firstName },
-  });
 
   return (
     <PlaceChildPage
@@ -197,17 +197,31 @@ export function ChildAway({
             art={<CoverFaces people={[{ id: personId, name }]} />}
             ground="alarm"
             line={sayAway(absence)}
-            title={alarmTitle}
+            title={found.alarm}
           />
         </CoverShelf>
       )}
       {here && <MarkedHere here={here} name={firstName} today={today} />}
       {heard.length > 0 && (
-        <FamilySaid heard={heard} mayOpenFiles={mayOpenFiles} timeZone={timeZone} today={today} />
+        <FamilySaid
+          heard={heard}
+          mayOpenFiles={mayOpenFiles}
+          missedFrom={missedFrom}
+          timeZone={timeZone}
+          today={today}
+        />
       )}
       {phones.length > 0 && <Calls absence={absence} mayAnswer={mayAnswer} timeZone={timeZone} />}
       {phones.length === 0 && mayCall && mayAnswer && <NoPhone childId={personId} />}
-      {mayAnswer && <Answers absence={absence} isPast={isPast} onClosed={leave} />}
+      {mayAnswer && (
+        <Answers
+          absence={absence}
+          isPast={isPast}
+          onClosed={leave}
+          onMissed={setMissedFrom}
+          seen={seen}
+        />
+      )}
       <ListGroup>
         <ListRowIconLink
           href={getAbsenceStoryPath({ absenceId, schoolId })}
@@ -225,7 +239,9 @@ export function ChildAway({
           firstName={firstName}
           onClose={() => setIsFound(false)}
           onSay={(words) =>
-            change(() => sayWhereTheyAreAction({ absenceId, personId, words }), { onDone: leave })
+            change(() => sayWhereTheyAreAction({ absenceId, personId, seen: steps, words }), {
+              onDone: leave,
+            })
           }
         />
       )}

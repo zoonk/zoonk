@@ -138,12 +138,18 @@ export const FAMILY_CASES: Partial<Record<string, CapabilityCase>> = {
       adultId: null,
       personId,
       said: "unknown",
+      seen: 0,
     }),
   },
   sayWhereTheyAre: {
     can: ["coordinator", "homeroom", "mathTeacher", "office", "principal", "substitute"],
     canElsewhere: ["coordinator", "office", "principal"],
-    input: ({ personId }) => ({ absenceId: randomUUID(), personId, words: "With her aunt" }),
+    input: ({ personId }) => ({
+      absenceId: randomUUID(),
+      personId,
+      seen: 0,
+      words: "With their aunt",
+    }),
   },
   seeAbsences: {
     can: SCHOOL_WIDE,
