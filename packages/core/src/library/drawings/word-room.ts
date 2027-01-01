@@ -1,6 +1,7 @@
 import { type DrawingArea, type DrawingBook, type DrawingShape } from "./drawing-contract";
 
 type TextShape = Extract<DrawingShape, { kind: "text" }>;
+type BoxShape = Extract<DrawingShape, { kind: "box" }>;
 
 /** How far capitals rise over their baseline, as a part of the letters' size. */
 const RISE = 0.85;
@@ -31,6 +32,11 @@ function sharesRow(one: DrawingArea, other: DrawingArea): boolean {
   return one.y < bottom(other) && bottom(one) > other.y;
 }
 
+/** A bar or a tile with a color of its own, which hides a word that reaches it. */
+function isFilled(shape: DrawingShape): shape is BoxShape {
+  return shape.kind === "box" && shape.fill !== undefined;
+}
+
 /** How wide a word can get where it stands: up to its box, its neighbors or the panel's edge. */
 function widthFor(
   shape: TextShape,
@@ -48,6 +54,7 @@ function widthFor(
     const box =
       (other.kind === "text" && other !== shape && boxOf(other)) ||
       (other.kind === "image" && other) ||
+      (isFilled(other) && !holds(other, own) && other) ||
       null;
 
     return box && sharesRow(own, box) ? [box] : [];
@@ -74,6 +81,47 @@ function widthFor(
   }
 
   return own.width + (shape.anchor === "end" ? (before ?? 0) : (after ?? 0));
+}
+
+/** What a word may cross of a shape and still read: a point or two of its side, and the tips of its letters. */
+const GRAZES = 2;
+const TIPS = 0.25;
+
+/** Where on a picture a word is partly over a filled shape and partly out of it, by the line and the shape. */
+function listCrossings({ pictures, shapes }: DrawingBook): { at: string; text: string }[] {
+  return pictures.flatMap((picture) => {
+    const drawn = picture.shapes.flatMap((index) => shapes[index] ?? []);
+
+    return drawn.flatMap((shape) => {
+      if (shape.kind !== "text") {
+        return [];
+      }
+
+      const own = boxOf(shape);
+
+      return drawn.flatMap((other) => {
+        if (!isFilled(other)) {
+          return [];
+        }
+
+        const tall = Math.min(bottom(own), bottom(other)) - Math.max(own.y, other.y);
+        const wide = Math.min(right(own), right(other)) - Math.max(own.x, other.x);
+        const isOut = own.x < other.x - GRAZES || right(own) > right(other) + GRAZES;
+        const at = [shape.y, other.x, other.y].map((place) => Math.round(place)).join(" ");
+
+        return isOut && wide > GRAZES && tall > own.height * TIPS
+          ? [{ at, text: shape.text.trim() }]
+          : [];
+      });
+    });
+  });
+}
+
+/** The words that run into a shape now, where no word did before they were changed. */
+export function findCrossed({ before, now }: { before: DrawingBook; now: DrawingBook }): string[] {
+  const crossed = new Set(listCrossings(before).map(({ at }) => at));
+  const words = listCrossings(now).flatMap(({ at, text }) => (crossed.has(at) ? [] : [text]));
+  return [...new Set(words)].map((text) => `“${text}” runs into the shape beside it`);
 }
 
 /** The most letters each word on the drawing has room for, in the tightest of the pictures it's in. */
