@@ -1,7 +1,6 @@
 "use server";
 
 import { assertAdmin } from "@/lib/admin-guard";
-import { type AdminActionState } from "@/lib/use-admin-action-state";
 import { settleLawChange } from "@zoonk/core/requirements/pages/law-pages";
 import { parseFormField } from "@zoonk/utils/form";
 import { revalidatePath } from "next/cache";
@@ -13,10 +12,7 @@ const ERRORS = {
   unauthorized: "Sign in again.",
 } as const;
 
-export async function settleLawChangeAction(
-  _previousState: AdminActionState,
-  formData: FormData,
-): Promise<AdminActionState> {
+export async function settleLawChangeAction(formData: FormData): Promise<{ error: string | null }> {
   await assertAdmin();
 
   const { status } = await settleLawChange({
@@ -26,5 +22,5 @@ export async function settleLawChangeAction(
   });
 
   revalidatePath("/law-changes");
-  return { error: ERRORS[status], submissionId: Date.now() };
+  return { error: ERRORS[status] };
 }

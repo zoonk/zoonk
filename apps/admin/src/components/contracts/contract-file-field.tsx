@@ -7,42 +7,43 @@ import { takeFiles } from "@zoonk/ui/lib/take-files";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
 import { PaperclipIcon, XIcon } from "lucide-react";
-import { useTransition } from "react";
 import { storeContractFileAction } from "./_actions/store-contract-file";
 
 export type AttachedFile = { fileName: string; fileUrl: string };
 
 const ACCEPTED = "application/pdf,image/jpeg,image/png";
 
-/** Sent as soon as it's picked, so giving the plan doesn't wait for it. */
+/** Sent as soon as it's picked. Its form waits while it's on its way, or it would go without it. */
 export function ContractFileField({
   file,
   id,
+  isSending,
   onChange,
   onError,
+  onSending,
 }: {
   file: AttachedFile | null;
   id: string;
+  isSending: boolean;
   onChange: (file: AttachedFile | null) => void;
   onError: (error: string | null) => void;
+  onSending: (isSending: boolean) => void;
 }) {
-  const [sending, startSending] = useTransition();
-
-  function send(picked: File | undefined) {
+  async function send(picked: File | undefined) {
     if (!picked) {
       return;
     }
 
-    startSending(async () => {
-      const form = new FormData();
-      form.set("file", picked);
-      const { data } = await safeAsync(() => storeContractFileAction(form));
-      onError(data ? data.error : "The file didn't arrive. Try again.");
+    onSending(true);
+    const form = new FormData();
+    form.set("file", picked);
+    const { data } = await safeAsync(() => storeContractFileAction(form));
+    onSending(false);
+    onError(data ? data.error : "The file didn't arrive. Try again.");
 
-      if (data?.file) {
-        onChange(data.file);
-      }
-    });
+    if (data?.file) {
+      onChange(data.file);
+    }
   }
 
   if (file) {
@@ -72,12 +73,12 @@ export function ContractFileField({
     <FileButton
       accept={ACCEPTED}
       className="text-muted-foreground w-full justify-start border-dashed font-normal"
-      disabled={sending}
+      disabled={isSending}
       id={id}
-      onChange={(event) => send(takeFiles(event.target)[0])}
+      onChange={(event) => void send(takeFiles(event.target)[0])}
       size="lg"
     >
-      {sending ? <Spinner aria-hidden="true" /> : <PaperclipIcon aria-hidden="true" />}
+      {isSending ? <Spinner aria-hidden="true" /> : <PaperclipIcon aria-hidden="true" />}
       PDF or photo
     </FileButton>
   );

@@ -1,6 +1,5 @@
 import "server-only";
 import { type ContractDraft, getYearEnd } from "@/components/contracts/contract-draft";
-import { getBillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import { type Contract, pickContract } from "@zoonk/core/contracts/contract";
 import { getDayAfter } from "@zoonk/core/contracts/contract-needs";
@@ -79,7 +78,7 @@ export function toDraft({
   const running = current?.state === "agreed" ? current : null;
   const request = contracts.find(({ state }) => state === "asked");
   const startsOn = getStart(running, { firstStart, today });
-  const currency = getBillCurrency(company.country);
+  const { currency } = company;
 
   return {
     ai: { inside: running?.aiInside ?? false, upTo: running?.aiInsideUpTo ?? null },

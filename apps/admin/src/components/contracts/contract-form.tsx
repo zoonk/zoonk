@@ -48,6 +48,7 @@ export function ContractForm({
 }) {
   const [typed, setTyped] = useState<TypedContract>(() => toTyped(draft));
   const [fileError, setFileError] = useState<string | null>(null);
+  const [isSending, setIsSending] = useState(false);
   const type = (next: Partial<TypedContract>) => setTyped((before) => ({ ...before, ...next }));
   const clash = findClash({ asked: typed, holder, plans: running });
 
@@ -106,8 +107,10 @@ export function ContractForm({
             <ContractFileField
               file={typed.file}
               id={id}
+              isSending={isSending}
               onChange={(file) => type({ file })}
               onError={setFileError}
+              onSending={setIsSending}
             />
           )}
         </LabeledField>
@@ -132,7 +135,7 @@ export function ContractForm({
             </Button>
           }
         />
-        <EnterButton busy={isGiving} disabled={clash.blocks} type="submit">
+        <EnterButton busy={isGiving} disabled={clash.blocks || isSending} type="submit">
           Give the plan
         </EnterButton>
       </DrawerFooter>

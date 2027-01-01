@@ -32,7 +32,7 @@ function Change({ change, timeZone }: { change: LawChange; timeZone: string }) {
 
   return (
     <AdminSection
-      action={<SettleLawChange hash={hash} url={url} />}
+      action={<SettleLawChange hash={hash} name={name} url={url} />}
       description={
         <FactSegments
           facts={[
