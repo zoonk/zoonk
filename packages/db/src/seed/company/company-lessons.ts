@@ -71,6 +71,30 @@ const ALL_PAID = t("Five invoices, all paid", "Cinco faturas, todas pagas");
 
 const buttonAt = (y: number) => ({ height: 56 / 720, width: 342 / 390, x: 24 / 390, y: y / 720 });
 
+const CODE_OUTPUT = "Sent inv_204 to ana@example.com";
+
+const CODE_FILE = `\`\`\`ts title="src/send.ts" {6-8}
+import { Marlowick } from "marlowick";
+
+const client = new Marlowick({ maxRetries: 0 });
+
+const invoice = await client.invoices.send({
+  to: "ana@example.com",
+  lines: [{ name: "Oak table", price: 480 }],
+  dueInDays: 14,
+});
+
+console.log(\`Sent \${invoice.id} to \${invoice.to}\`);
+\`\`\``;
+
+const CODE_RUN = `\`\`\`bash
+npx tsx --env-file=.env src/send.ts
+\`\`\`
+
+\`\`\`text
+${CODE_OUTPUT}
+\`\`\``;
+
 export const COMPANY_COURSES: PageCourse[] = [
   alone({
     icon: "banknote",
@@ -265,6 +289,63 @@ export const COMPANY_COURSES: PageCourse[] = [
     ],
     title: t("Send an invoice from your phone", "Envie uma fatura pelo celular"),
   }),
+  alone({
+    icon: "laptop",
+    key: "send-from-code",
+    kind: "howTo",
+    screens: [
+      {
+        content: {
+          text: t(
+            `In five minutes your own code sends this.\n\n\`\`\`text\n${CODE_OUTPUT}\n\`\`\``,
+            `Em cinco minutos, seu próprio código envia isto.\n\n\`\`\`text\n${CODE_OUTPUT}\n\`\`\``,
+          ),
+        },
+      },
+      {
+        content: {
+          action: {
+            label: t("Open API keys", "Abrir as chaves"),
+            url: "https://marlowick.example/keys",
+          },
+          place: { kind: "type", label: "MARLOWICK_KEY", path: [".env"], value: "sk_test_…" },
+          text: t(
+            "Copy a **test key** and put it in `.env`. It never bills anyone.",
+            "Copie uma **chave de teste** e coloque em `.env`. Ela nunca cobra ninguém.",
+          ),
+        },
+      },
+      {
+        content: {
+          text: t(
+            `Say who pays and for what.\n\n${CODE_FILE}\n\nRetries are off, so nobody gets the same invoice twice.`,
+            `Diga quem paga e pelo quê.\n\n${CODE_FILE}\n\nSem novas tentativas, ninguém recebe a mesma fatura duas vezes.`,
+          ),
+        },
+      },
+      {
+        content: {
+          text: t(
+            "An email that bounces isn’t an error, so check the `status`.\n\n| status | What happened |\n| --- | --- |\n| `sent` | It’s on its way |\n| `held` | It can’t go out, and `reason` says why |",
+            "Um e-mail que volta não é um erro. Por isso, confira o `status`.\n\n| status | O que aconteceu |\n| --- | --- |\n| `sent` | Está a caminho |\n| `held` | Não pode sair, e `reason` diz por quê |",
+          ),
+        },
+      },
+      {
+        content: {
+          action: {
+            label: t("Read the docs", "Ler a documentação"),
+            url: "https://marlowick.example/docs",
+          },
+          text: t(
+            `Run it. You get the number of the invoice.\n\n${CODE_RUN}\n\n| It says | Do this |\n| --- | --- |\n| \`401\` | Copy the key again, without a space at the end |`,
+            `Rode. Você recebe o número da fatura.\n\n${CODE_RUN}\n\n| Se aparecer | Faça isto |\n| --- | --- |\n| \`401\` | Copie a chave de novo, sem espaço no fim |`,
+          ),
+        },
+      },
+    ],
+    title: t("Send an invoice from your code", "Envie uma fatura pelo seu código"),
+  }),
   {
     chapters: [
       {
@@ -282,6 +363,20 @@ export const COMPANY_COURSES: PageCourse[] = [
                   ),
                 },
                 picture: dueChoices,
+              },
+              {
+                content: {
+                  place: {
+                    kind: "choose",
+                    label: t("Due after", "Vence em"),
+                    path: [t("Settings", "Ajustes"), t("Invoices", "Faturas")],
+                    value: t("14 days", "14 dias"),
+                  },
+                  text: t(
+                    "Do it once in Settings, and every new invoice starts with **14 days**.",
+                    "Faça isso uma vez nos Ajustes, e toda fatura nova já começa com **14 dias**.",
+                  ),
+                },
               },
               {
                 alt: t(
