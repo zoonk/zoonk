@@ -21,6 +21,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,8 +49,14 @@ import com.zoonk.android.feature.player.LessonStepActions
 import com.zoonk.android.feature.player.PreloadPictures
 import com.zoonk.android.feature.player.RingedContinueButton
 import com.zoonk.android.feature.player.Verdict
+import com.zoonk.android.feature.player.model.LessonAnswer
+import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
+import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.pictureUrls
+import com.zoonk.android.feature.player.steps.ActivityExplainParts
+import com.zoonk.android.feature.player.steps.SortBoard
+import com.zoonk.android.feature.player.steps.boardExplains
 import com.zoonk.android.feature.player.turnsScreens
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -65,6 +72,8 @@ import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.TaskSegments
 import com.zoonk.android.ui.components.VerdictBar
+import com.zoonk.android.ui.components.VerdictExplainRow
+import com.zoonk.android.ui.components.VerdictExplainSheet
 import com.zoonk.android.ui.components.VerdictHeader
 import com.zoonk.android.ui.components.VerdictReason
 import com.zoonk.android.ui.components.enterHint
@@ -154,16 +163,18 @@ internal fun CompanyLessonPlayer(
     val goNext = {
         onOpen(model.lesson.next?.let { AppRoute.CompanyLesson(company, it.courseSlug, it.lessonSlug) } ?: AppRoute.Brand(company))
     }
-    val figures = remember(step) { step?.figures }
+    val isWordsFirst = remember(step) { step?.isWordsFirst == true }
+    var numberKeys by remember { mutableStateOf<((Int) -> Boolean)?>(null) }
+    val takeNumberKeys = remember { { press: ((Int) -> Boolean)? -> numberKeys = press } }
 
     LifecycleStartEffect(model) { onStopOrDispose { model.leave() } }
     Preload(model)
 
     SpreadScreen(
         result = model.isOver,
-        spreads = step?.image != null || figures != null,
-        fillsPage = figures != null,
-        leadingShare = if (figures == null) 0.5f else WORDS_SHARE,
+        spreads = step?.image != null || isWordsFirst,
+        fillsPage = isWordsFirst,
+        leadingShare = if (isWordsFirst) WORDS_SHARE else 0.5f,
     ) {
         TaskScaffold(
             onClose = onClose,
@@ -197,7 +208,8 @@ internal fun CompanyLessonPlayer(
                             }
 
                             else -> {
-                                model.pickAt(event.key.pickIndex())
+                                val index = event.key.pickIndex()
+                                numberKeys?.let { press -> index != null && press(index) } ?: model.pickAt(index)
                             }
                         }
                     },
@@ -217,7 +229,7 @@ internal fun CompanyLessonPlayer(
             barTone = guessVerdict(model)?.tone,
             barArrives = true,
         ) { padding ->
-            LessonPages(model, finished, goToProduct, Modifier.padding(padding))
+            LessonPages(model, finished, goToProduct, takeNumberKeys, Modifier.padding(padding))
         }
     }
 }
@@ -261,6 +273,12 @@ private fun LessonActions(
         LessonMove.SeeAnswer -> {
             Button(onClick = model::goOn, modifier = modifier, trailingIcon = enterHint()) {
                 Text(stringResource(R.string.player_action_see_answer))
+            }
+        }
+
+        LessonMove.Check -> {
+            Button(onClick = model::goOn, modifier = modifier, enabled = model.sorting != null, trailingIcon = enterHint()) {
+                Text(stringResource(R.string.player_action_check))
             }
         }
 
@@ -321,27 +339,64 @@ private fun LessonProgress(model: CompanyLessonViewModel) {
 
 private val PROGRESS_WIDTH = 352.dp
 
+/** Every answer here is a guess, so a miss is never called wrong. */
 private fun guessVerdict(model: CompanyLessonViewModel): Verdict? {
+    model.sortResult?.let { return if (it.isCorrect) Verdict.Correct else Verdict.Guess }
     val guess = (model.step?.content as? StepContent.Guess)?.content?.takeIf { model.showsAnswer } ?: return null
     return if (guess.options.find { it.id == model.pick }?.isCorrect == true) Verdict.GuessRight else Verdict.Guess
 }
 
 private fun guessBand(model: CompanyLessonViewModel): (@Composable () -> Unit)? {
     val verdict = guessVerdict(model) ?: return null
-    val reveal = (model.step?.content as? StepContent.Guess)?.content?.reveal ?: return null
+    val step = model.step ?: return null
+    val sort = model.sortResult
+    val reveal = if (sort == null) (step.content as? StepContent.Guess)?.content?.reveal else sort.feedback
+    val answer = model.sorting?.let(LessonAnswer::Activity)
     return {
+        var explaining by rememberSaveable(step.id) { mutableStateOf(false) }
         VerdictBar(verdict.tone) {
             VerdictHeader(stringResource(verdict.label))
-            VerdictReason(reveal)
+            reveal?.let { VerdictReason(it) }
+            if (sort != null && step.boardExplains(answer, sort)) VerdictExplainRow(onClick = { explaining = true })
+        }
+        if (explaining && sort != null) {
+            SortExplain(
+                step,
+                answer,
+                sort,
+                onBack = { explaining = false },
+                onContinue = {
+                    explaining = false
+                    model.goOn()
+                },
+            )
         }
     }
 }
+
+/** Why each case someone missed goes where it does. */
+@Composable
+private fun SortExplain(
+    step: LessonStep,
+    answer: LessonAnswer?,
+    result: StepResult,
+    onBack: () -> Unit,
+    onContinue: () -> Unit,
+) = VerdictExplainSheet(
+    onDismiss = onBack,
+    actions = {
+        LessonStepActions(onBack, backEnabled = true) { main ->
+            Button(onContinue, main) { Text(stringResource(R.string.player_action_continue)) }
+        }
+    },
+) { ActivityExplainParts(step, answer, result) }
 
 @Composable
 private fun LessonPages(
     model: CompanyLessonViewModel,
     finished: Set<UUID>,
     goToProduct: () -> Unit,
+    takeNumberKeys: (((Int) -> Boolean)?) -> Unit,
     modifier: Modifier,
 ) {
     var span by remember { mutableStateOf<PageSpan?>(null) }
@@ -362,13 +417,21 @@ private fun LessonPages(
         val fold = spreadFold(maxWidth, span)
         val view = CompanyStepView(room = maxHeight - PAGE_PADDING * 2, isWide = maxWidth >= CARDS_FROM)
         val content: @Composable (CompanyStepPart) -> Unit = { part ->
-            CompanyStep(step, part, view, model.pick, model.showsAnswer, model::pick, model::goOn) {
-                model.link?.let { ProductLink(it.label, goToProduct) }
-            }
+            CompanyStep(
+                step,
+                part,
+                view,
+                model.pick,
+                model.showsAnswer,
+                model::pick,
+                model::goOn,
+                sort = { SortBoard(step, model.sorting, model.sortResult, model::sort, takeNumberKeys) },
+                link = { model.link?.let { ProductLink(it.label, goToProduct) } },
+            )
         }
 
         key(step.id) {
-            val hasFigures = remember(step) { step.figures != null }
+            val isWordsFirst = remember(step) { step.isWordsFirst }
             val scroll = rememberScrollState()
             val turnScroll = rememberScrollState()
             TrackBarEdge(column = scroll, turn = turnScroll)
@@ -390,7 +453,7 @@ private fun LessonPages(
                         .taskColumn()
                         .padding(vertical = PAGE_PADDING),
                 ) {
-                    content(CompanyStepPart.Shown)
+                    content(CompanyStepPart.First)
                 }
                 Box(
                     Modifier
@@ -399,10 +462,10 @@ private fun LessonPages(
                         .semantics { isTraversalGroup = true }
                         .verticalScroll(turnScroll)
                         .wrapContentWidth(Alignment.Start)
-                        .then(if (hasFigures) Modifier.figuresColumn() else Modifier.taskColumn())
+                        .then(if (isWordsFirst) Modifier.figuresColumn() else Modifier.taskColumn())
                         .padding(vertical = PAGE_PADDING),
                 ) {
-                    content(CompanyStepPart.Said)
+                    content(CompanyStepPart.Second)
                 }
             }
         }

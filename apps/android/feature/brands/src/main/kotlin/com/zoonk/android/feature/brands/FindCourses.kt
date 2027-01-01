@@ -73,13 +73,16 @@ internal data class CourseTopic(
 )
 
 /** Fewer than this are all on screen at once, so topics and a field would only be more to read. */
-internal const val ENTRIES_WITH_FINDER = 8
+internal const val COURSES_WITH_TOPICS = 8
+
+/** Lessons inside a course aren't on the page to be read through, so it takes more of them before someone looks for one. */
+internal const val LESSONS_WITH_FINDER = 20
 
 internal fun courseTopics(
     entries: List<PageEntry>,
     topics: List<BrandTopic>,
 ): List<CourseTopic> {
-    if (entries.size < ENTRIES_WITH_FINDER) return emptyList()
+    if (entries.size < COURSES_WITH_TOPICS) return emptyList()
     val taken = mutableSetOf<String>()
     return topics.filter { topic -> entries.any { it.topicId == topic.id } }.map { topic ->
         val base = slugOf(topic.name).ifEmpty { topic.id.toString() }

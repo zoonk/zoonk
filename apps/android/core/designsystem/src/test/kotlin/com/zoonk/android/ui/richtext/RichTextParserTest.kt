@@ -273,12 +273,16 @@ class RichTextParserTest {
     }
 
     @Test
-    fun setsWordsBesideTheCodeAndTablesTheyEndIn() {
+    fun setsWordsBesideOneRunOfCodeAndTables() {
         val figures = "```bash\nls\n```\n\n| It says | Do this |\n| --- | --- |\n| No | Wait |"
 
-        assertEquals(WordsAndFigures("Run it.", figures), splitAtFigures("Run it.\n\n$figures"))
+        assertEquals(WordsAndFigures("Run it.", figures, after = ""), splitAtFigures("Run it.\n\n$figures"))
+        assertEquals(
+            WordsAndFigures("Run it.", figures, after = "Once is enough."),
+            splitAtFigures("Run it.\n\n$figures\n\nOnce is enough."),
+        )
         assertNull(splitAtFigures(figures))
-        assertNull(splitAtFigures("Run it.\n\n$figures\n\nThen go on."))
+        assertNull(splitAtFigures("Run it.\n\n$figures\n\nThen this.\n\n$figures"))
         assertNull(splitAtFigures("Only words."))
     }
 

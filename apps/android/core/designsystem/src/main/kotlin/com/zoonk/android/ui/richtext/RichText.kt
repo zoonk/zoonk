@@ -43,7 +43,7 @@ import com.zoonk.android.feature.activities.code.CodeLanguages
 import com.zoonk.android.ui.code.CodeBlock
 import com.zoonk.android.ui.code.CodeSnippet
 import com.zoonk.android.ui.code.currentCodeLanguages
-import com.zoonk.android.ui.code.isProgramOutputLanguage
+import com.zoonk.android.ui.code.isProgramOutput
 import com.zoonk.android.ui.code.readCommands
 import com.zoonk.android.ui.code.withBreakPoints
 import com.zoonk.android.ui.components.ReadingText
@@ -127,7 +127,7 @@ private fun joinOutputs(
         blocks.mapIndexed { index, block ->
             val above = blocks.getOrNull(index - 1) as? RichBlock.Code
             (block as? RichBlock.Code)?.code?.takeIf {
-                isProgramOutputLanguage(block.language) && above != null &&
+                isProgramOutput(block.language, block.title) && above != null &&
                     readCommands(above.code, above.language, above.title, languages) != null
             }
         }

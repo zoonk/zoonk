@@ -21,7 +21,7 @@ data class CodeFence(
 private val OPENING_FENCE = Regex("( {0,3})(`{3,}(?=[^`]*$)|~{3,})(.*)")
 private val CLOSING_FENCE = Regex(" {0,3}(`{3,}|~{3,}) *")
 private val LANGUAGE = Regex("^[^\\s\\{=]+(?=[\\s\\{]|$)")
-private val TITLE = Regex("\\btitle=(?:\"([^\"]*)\"|'([^']*)')")
+private val TITLE = Regex("\\b(?:filename|title)=(?:\"([^\"]*)\"|'([^']*)')")
 private val MARKED_LINES = Regex("\\{([0-9\\s,-]+)\\}")
 private val LINE_RANGE = Regex("([0-9]{1,5})(?:-([0-9]{1,5}))?")
 

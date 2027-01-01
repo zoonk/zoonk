@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.ui.components.FilterChips
@@ -45,8 +46,10 @@ internal class CourseFinder(
     private val onPick: (String?) -> Unit,
     /** Someone went to the field, which wants what every lesson says. */
     val onSearch: () -> Unit,
+    /** Nothing more is coming to look in, so what isn't found isn't here. */
+    val isRead: Boolean,
 ) {
-    val isLong get() = entries.size >= ENTRIES_WITH_FINDER
+    val isLong get() = listed.size >= COURSES_WITH_TOPICS || entries.size >= LESSONS_WITH_FINDER
 
     val words by derivedStateOf { typed.text.trim().toString() }
 
@@ -80,12 +83,14 @@ internal fun rememberCourseFinder(
     val typed = rememberTextFieldState()
     var isSearching by rememberSaveable { mutableStateOf(false) }
     // Titles find what they can until these are here.
-    val words = if (isSearching && brand.isClaimed) rememberLessonWords(brand.slug, app) else emptyMap()
+    val read = if (isSearching && brand.isClaimed) lessonWords(brand.slug, app) else null
+    val words = read?.value.orEmpty()
+    val isRead = !brand.isClaimed || (read != null && read != LoadState.Idle && read != LoadState.Loading)
     val entries = remember(brand, words) { companyEntries(brand.companyCourses, words) + brand.allCourses.map(PageEntry::Course) }
     val listed = remember(entries) { entries.filter { it !is PageEntry.Company || it.lesson == null } }
     val named = remember(listed, brand) { courseTopics(listed, brand.topics) }
     var picked by rememberSaveable(opensOn) { mutableStateOf(named.find { it.slug == opensOn }?.id?.toString()) }
-    return remember(entries, named, locale) {
+    return remember(entries, named, locale, isRead) {
         CourseFinder(
             entries,
             listed,
@@ -95,17 +100,18 @@ internal fun rememberCourseFinder(
             { picked },
             onPick = { picked = it },
             onSearch = { isSearching = true },
+            isRead,
         )
     }
 }
 
 @Composable
-private fun rememberLessonWords(
+private fun lessonWords(
     brandSlug: String,
     app: AppContainer,
-): Map<UUID, String> {
+): LoadState<Map<UUID, String>> {
     val words by app.brands.lessonWords[BrandInLanguage(brandSlug, currentLocale().language)].collectShown()
-    return words.value.orEmpty()
+    return words
 }
 
 @Composable

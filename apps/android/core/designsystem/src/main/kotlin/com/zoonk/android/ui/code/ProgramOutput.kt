@@ -12,7 +12,13 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextDirection
 import com.zoonk.android.ui.theme.zoonkType
 
-fun isProgramOutputLanguage(language: String?): Boolean = language == "text" || language == "plaintext" || language == "txt"
+private val OUTPUTS = setOf("plaintext", "text", "txt")
+
+/** What a program prints. Under a name it's a file someone keeps, such as a `robots.txt`. */
+fun isProgramOutput(
+    language: String?,
+    title: String?,
+): Boolean = title == null && language in OUTPUTS
 
 @Composable
 fun ProgramOutput(

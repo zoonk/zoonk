@@ -26,20 +26,23 @@ import com.zoonk.android.feature.player.steps.ProductPicture
 import com.zoonk.android.feature.player.steps.QuestionText
 import com.zoonk.android.feature.player.steps.UnsupportedStepView
 import com.zoonk.android.feature.player.steps.WaysCompared
+import com.zoonk.android.feature.player.steps.isSort
+import com.zoonk.android.feature.player.steps.shownRatio
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.richtext.WordsAndFigures
 import com.zoonk.android.ui.richtext.splitAtFigures
 import com.zoonk.android.ui.theme.zoonkType
 
+/** What of a screen a page has: all of it, or one side of where two pages meet. */
 internal enum class CompanyStepPart(
-    val shows: Boolean,
-    val says: Boolean,
+    val hasFirst: Boolean,
+    val hasSecond: Boolean,
 ) {
-    Whole(shows = true, says = true),
+    Whole(hasFirst = true, hasSecond = true),
 
-    Shown(shows = true, says = false),
+    First(hasFirst = true, hasSecond = false),
 
-    Said(shows = false, says = true),
+    Second(hasFirst = false, hasSecond = true),
 }
 
 /** The code and tables a screen's words are about, which a wide screen sets beside them. */
@@ -50,6 +53,16 @@ internal val LessonStep.figures: WordsAndFigures?
             ?.takeIf {
                 image == null && it.visual == null && it.compare == null
             }?.let { splitAtFigures(it.text) }
+
+/**
+ * What to do stands before what it's done with: code, a table or a computer's own screen, which needs the wider side. A phone's
+ * screen stands before its words.
+ */
+internal val LessonStep.isWordsFirst: Boolean
+    get() {
+        val said = (content as? StepContent.Explanation)?.content ?: return false
+        return image?.let { it.shownRatio(said) > 1f } ?: (figures != null)
+    }
 
 internal class CompanyStepView(
     val room: Dp,
@@ -65,6 +78,7 @@ internal fun CompanyStep(
     showsAnswer: Boolean,
     onPick: (String?) -> Unit,
     onPress: () -> Unit,
+    sort: @Composable () -> Unit,
     link: @Composable () -> Unit,
 ) {
     when (val content = step.content) {
@@ -75,8 +89,8 @@ internal fun CompanyStep(
         is StepContent.Fact -> {
             val image = step.image
             when {
-                image != null -> PicturedLine(image, null, content.content.text, part, view, onPress, link)
-                part.shows -> Lined(content.content.text) { LessonStepVisual(content.content.visual, isPlain = true) }
+                image != null -> PicturedLine(image, null, content.content.text, part, view, isWordsFirst = false, onPress, link)
+                part.hasFirst -> Lined(content.content.text) { LessonStepVisual(content.content.visual, isPlain = true) }
             }
         }
 
@@ -84,8 +98,15 @@ internal fun CompanyStep(
             Guessed(step, content.content, part, pick, showsAnswer, onPick)
         }
 
+        is StepContent.Activity if step.isSort -> {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                if (part.hasFirst) QuestionText(content.frame.prompt)
+                if (part.hasSecond) sort()
+            }
+        }
+
         else -> {
-            if (part.shows) UnsupportedStepView()
+            if (part.hasFirst) UnsupportedStepView()
         }
     }
 }
@@ -104,14 +125,21 @@ private fun Explained(
     val compare = content.compare
     when {
         image != null -> {
-            PicturedLine(image, content, content.text, part, view, onPress, link)
+            PicturedLine(image, content, content.text, part, view, step.isWordsFirst, onPress, link)
         }
 
         figures != null && part != CompanyStepPart.Whole -> {
-            if (part.shows) Line(figures.words) else Linked(link) { Line(figures.figures) }
+            if (part.hasFirst) {
+                Linked(link) {
+                    Line(figures.words)
+                    if (figures.after.isNotEmpty()) Line(figures.after)
+                }
+            } else {
+                Line(figures.figures)
+            }
         }
 
-        part.shows && (content.visual != null || compare != null) -> {
+        part.hasFirst && (content.visual != null || compare != null) -> {
             Lined(content.text) {
                 LessonStepVisual(content.visual, isPlain = true)
                 compare?.let { WaysCompared(it) }
@@ -119,7 +147,7 @@ private fun Explained(
             }
         }
 
-        part.shows -> {
+        part.hasFirst -> {
             Linked(link) { Line(content.text) }
         }
     }
@@ -158,20 +186,21 @@ private fun PicturedLine(
     line: String,
     part: CompanyStepPart,
     view: CompanyStepView,
+    isWordsFirst: Boolean,
     onPress: () -> Unit,
     link: @Composable () -> Unit,
 ) {
     val picture = @Composable { ProductPicture(image, content, onPress) }
-    when (part) {
-        CompanyStepPart.Shown -> {
-            Box(Modifier.fillMaxWidth().wrapContentWidth().heightIn(max = view.room.coerceAtLeast(SMALLEST_PICTURE))) { picture() }
-        }
-
-        CompanyStepPart.Said -> {
+    when {
+        part != CompanyStepPart.Whole && part.hasFirst == isWordsFirst -> {
             Linked(link) { Line(line) }
         }
 
-        CompanyStepPart.Whole -> {
+        part != CompanyStepPart.Whole -> {
+            Box(Modifier.fillMaxWidth().wrapContentWidth().heightIn(max = view.room.coerceAtLeast(SMALLEST_PICTURE))) { picture() }
+        }
+
+        else -> {
             // A phone's screenshot is narrower than a tablet's column, so its line stands under it.
             val align = if (view.isWide) TextAlign.Center else TextAlign.Start
             Layout(
@@ -203,14 +232,14 @@ private fun Guessed(
     showsAnswer: Boolean,
     onPick: (String?) -> Unit,
 ) = Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-    if (part.shows) {
+    if (part.hasFirst) {
         step.image?.let { image ->
             Box(Modifier.align(Alignment.CenterHorizontally).heightIn(max = GUESS_PICTURE)) { ProductPicture(image, null, onPress = {}) }
         }
         LessonStepVisual(guess.visual, isPlain = true)
         QuestionText(guess.question)
     }
-    if (part.says) GuessOptions(step, guess, pick, isChecked = showsAnswer, locked = showsAnswer, onPick)
+    if (part.hasSecond) GuessOptions(step, guess, pick, isChecked = showsAnswer, locked = showsAnswer, onPick)
 }
 
 private val GUESS_PICTURE = 280.dp

@@ -73,7 +73,7 @@ fun CodeBlock(
 ) {
     val panel =
         modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(ZoonkRadius.xl))
-    if (isProgramOutputLanguage(language)) {
+    if (isProgramOutput(language, title)) {
         ProgramOutput(code, panel.padding(horizontal = PANEL_PADDING, vertical = 10.dp))
         return
     }

@@ -10,14 +10,21 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
 import com.zoonk.android.data.Resource
+import com.zoonk.android.feature.activities.assignmentAnswer
+import com.zoonk.android.feature.activities.assignmentPairs
+import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
+import com.zoonk.android.feature.player.model.StepResult
+import com.zoonk.android.feature.player.steps.gradeSort
+import com.zoonk.android.feature.player.steps.isSort
 import com.zoonk.api.models.PlayableLibraryStepExplanationContentAction
 import kotlinx.coroutines.launch
 
 internal enum class LessonMove {
     Continue,
     SeeAnswer,
+    Check,
 
     PassRing,
     OpenProduct,
@@ -41,6 +48,8 @@ internal class CompanyLessonViewModel(
 
     private var picks by handle.saveable(key = "picks") { mutableStateOf(emptyMap<String, String>()) }
 
+    private var sorted by handle.saveable(key = "sorted") { mutableStateOf(emptyMap<String, Map<String, String>>()) }
+
     private var answered by handle.saveable(key = "answered") { mutableStateOf(emptyList<String>()) }
 
     val step: LessonStep? get() = lesson.steps.getOrNull(position)
@@ -58,6 +67,11 @@ internal class CompanyLessonViewModel(
 
     val pick: String? get() = step?.let { picks[it.id] }
 
+    /** Where someone put each case, once every one has a group. */
+    val sorting: ActivityAnswer? get() = step?.let { sorted[it.id] }?.let(::assignmentAnswer)
+
+    val sortResult: StepResult? get() = sorting?.takeIf { showsAnswer }?.let { step?.gradeSort(it) }
+
     val showsAnswer: Boolean get() = step?.let { it.id in answered } == true
 
     val move: LessonMove
@@ -66,6 +80,7 @@ internal class CompanyLessonViewModel(
             return when {
                 content == null -> if (action != null && lesson.next == null) LessonMove.OpenProduct else LessonMove.Leave
                 content is StepContent.Guess && !showsAnswer -> LessonMove.SeeAnswer
+                step?.isSort == true && !showsAnswer -> LessonMove.Check
                 action != null -> LessonMove.OpenProduct
                 (content as? StepContent.Explanation)?.content?.ring != null -> LessonMove.PassRing
                 else -> LessonMove.Continue
@@ -85,12 +100,23 @@ internal class CompanyLessonViewModel(
         picks = if (optionId == null) picks - id else picks + (id to optionId)
     }
 
+    fun sort(answer: ActivityAnswer?) {
+        val id = step?.id?.takeUnless { showsAnswer } ?: return
+        visit.open()
+        val groups = answer.assignmentPairs
+        sorted = if (groups == null) sorted - id else sorted + (id to groups)
+    }
+
     fun goOn() {
         val shown = step ?: return
         visit.open()
         when (move) {
             LessonMove.SeeAnswer -> {
                 answered = answered + shown.id
+            }
+
+            LessonMove.Check -> {
+                if (sorting != null) answered = answered + shown.id
             }
 
             LessonMove.Continue, LessonMove.PassRing -> {

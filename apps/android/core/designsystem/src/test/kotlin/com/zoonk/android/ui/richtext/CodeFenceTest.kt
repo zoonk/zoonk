@@ -39,7 +39,7 @@ class CodeFenceTest {
 
         assertEquals(Triple("ts", "src/app.ts", listOf(4..4, 7..9)), marks("ts title=\"src/app.ts\" {4,7-9}"))
         assertEquals(Triple("js", null, listOf(2..3)), marks("js{2-3}"))
-        assertEquals(Triple(null, ".env", emptyList<IntRange>()), marks("title='.env' {a}"))
+        assertEquals(Triple(null, ".env", emptyList<IntRange>()), marks("filename='.env' {a}"))
         assertEquals(Triple("bash", null, emptyList<IntRange>()), marks("bash title=\"\""))
     }
 

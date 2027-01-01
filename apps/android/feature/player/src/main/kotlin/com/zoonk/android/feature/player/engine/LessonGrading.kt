@@ -1,13 +1,11 @@
 package com.zoonk.android.feature.player.engine
 
-import com.zoonk.android.feature.activities.assignmentPairs
 import com.zoonk.android.feature.player.language.gradeListedReply
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepResult
-import com.zoonk.api.models.ActivityCheck.ActivityCheckInteractionValue as InteractionCheckValue
-import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentCategorizeValue as CategorizeContent
+import com.zoonk.android.feature.player.steps.gradeSort
 
 /** A hook's guess reveals the answer whatever the pick, or with none ("I don't know yet"), with the reveal as the why. It never counts. */
 fun revealGuess(
@@ -43,13 +41,6 @@ fun gradeOnDevice(
     )
 }
 
-/** Core's grade of a board whose groups the lesson drew: right when each item's first tap was. */
-private fun LessonStep.gradeDrawnBoard(answer: LessonAnswer.Activity): StepResult? {
-    val board = (content as? StepContent.Activity)?.takeIf { it.drawn != null } ?: return null
-    val items = (board.content as? CategorizeContent)?.value?.fields?.items ?: return null
-    val placed = answer.answer.assignmentPairs ?: return null
-    return StepResult(
-        isCorrect = items.all { placed[it.id] == it.groupId },
-        feedback = (board.frame.check as? InteractionCheckValue)?.value?.explanation,
-    )
-}
+/** A board whose groups the lesson drew is right when each item's first tap was, and it shows by itself where the others go. */
+private fun LessonStep.gradeDrawnBoard(answer: LessonAnswer.Activity): StepResult? =
+    if ((content as? StepContent.Activity)?.drawn == null) null else gradeSort(answer.answer)?.copy(expected = null)

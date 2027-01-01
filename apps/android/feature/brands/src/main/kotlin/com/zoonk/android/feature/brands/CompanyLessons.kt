@@ -44,7 +44,7 @@ internal fun LazyGridScope.companyLessons(
         }
 
         found.isNullOrEmpty() -> {
-            if (found != null) wide(key = "none") { NothingFound(notFound) }
+            if (found != null && finder.isRead) wide(key = "none") { NothingFound(notFound) }
             everything(finder.listed, pageName, look)
         }
 
