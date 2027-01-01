@@ -33,7 +33,10 @@ export function StartCatchUp() {
 
   return (
     <EnterLink href="/catch-up" size="lg">
-      {t({ description: "[open-action] Opens what waits for someone.", message: "Open" })}
+      {t({
+        description: "On a button. Opens what a class did while this student was away.",
+        message: "See what they did",
+      })}
     </EnterLink>
   );
 }

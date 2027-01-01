@@ -123,8 +123,8 @@ export function OwnQuestionForm({
       <Field>
         <FieldLabel htmlFor={textId}>
           {t({
-            description: "A question a teacher writes for a test.",
-            message: "Your own question",
+            description: "Over the field for a test's question, whose answers go under it.",
+            message: "What do you ask?",
           })}
         </FieldLabel>
         <Textarea
