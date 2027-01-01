@@ -488,7 +488,7 @@ private fun energyDays(days: List<CurrentUserEnergyResponseEnergyDaysInner>): Li
             date = date,
             band = energyBand(day.energy),
             label = formatDate(date, locale, DateStyle.Day),
-            value = day.energy?.let { stringResource(R.string.stats_energy_amount, metricPercent(it, locale)) } ?: none,
+            value = day.energy?.let { stringResource(R.string.stats_energy_amount, percent(it, locale)) } ?: none,
         )
     }
 }

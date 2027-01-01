@@ -31,7 +31,8 @@ enum CalendarSteps {
       return 0
     }
 
-    return 1 + min(10, Int(energy / 10))
+    // Whole, as the headline and Learn read, so a day that says 100% is a solid one.
+    return 1 + min(10, Int(energy.rounded() / 10))
   }
 
   static func defaultIndex(_ days: [CalendarDay]) -> Int {
@@ -85,6 +86,8 @@ struct StatsCalendar: View {
   var legendShades: [Color]?
   let days: [CalendarDay]
   let chartTitle: String
+  /// The Audio Graph's top, or the learner's own highest day where the scale has none.
+  var maximum: Double?
   /// How the Audio Graph speaks a day's value.
   let valueText: (Double) -> String
   let chartSummary: ([CalendarDay], Int) -> String
@@ -276,7 +279,7 @@ struct StatsCalendar: View {
     .accessibilityChartDescriptor(
       CalendarChartDescriptor(
         title: chartTitle, summary: chartSummary(visibleDays, window.months), days: visibleDays,
-        valueText: valueText))
+        maximum: maximum, valueText: valueText))
   }
 
   private var gridStart: Double { typeSize.isAccessibilitySize ? 0 : weekdaysWidth + weekdaysGap }
@@ -319,6 +322,7 @@ private struct CalendarChartDescriptor: AXChartDescriptorRepresentable {
   let title: String
   let summary: String
   let days: [CalendarDay]
+  let maximum: Double?
   let valueText: (Double) -> String
 
   func makeChartDescriptor() -> AXChartDescriptor {
@@ -336,7 +340,7 @@ private struct CalendarChartDescriptor: AXChartDescriptorRepresentable {
 
     let yAxis = AXNumericDataAxisDescriptor(
       title: title,
-      range: 0...max(values.max() ?? 1, 1),
+      range: 0...(maximum ?? max(values.max() ?? 1, 1)),
       gridlinePositions: []
     ) { value in
       valueText(value)

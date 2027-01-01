@@ -30,7 +30,13 @@ export async function EnergyCalendar({ days }: { days: EnergyDay[] }) {
   const [t, format, locale] = await Promise.all([getExtracted(), getFormatter(), getAppLocale()]);
   const formatDay = getProgressDayFormatter({ locale, newest: days.at(-1)?.date });
 
-  const shaded = days.map((day): StatsCalendarDay => ({
+  /* Whole, as the headline and Learn read, so a day that says 100% is a solid one. */
+  const wholeDays = days.map(({ date, energy }) => ({
+    date,
+    energy: energy === null ? null : Math.round(energy),
+  }));
+
+  const shaded = wholeDays.map((day): StatsCalendarDay => ({
     date: day.date,
     detail: [
       formatDay(day.date),

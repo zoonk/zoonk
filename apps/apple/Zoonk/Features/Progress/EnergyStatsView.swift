@@ -76,7 +76,8 @@ private struct EnergyCalendar: View {
       legendShades: Self.legendShades,
       days: days.map { $0.calendarDay(today: today) },
       chartTitle: String(localized: "Energy by day", table: "Progress"),
-      valueText: metricPercent,
+      maximum: 100,
+      valueText: wholePercent,
       chartSummary: { visibleDays, _ in visibleDays.last?.detail.spoken ?? "" })
   }
 }
@@ -100,7 +101,7 @@ extension EnergyProgressDay {
     }
 
     return String(
-      localized: "\(metricPercent(energy)) Energy", table: "Progress",
+      localized: "\(wholePercent(energy)) Energy", table: "Progress",
       comment:
         "A calendar day's value, shown in a small tooltip under the day's date: the buddy's Energy that day, such as “72% Energy”."
     )

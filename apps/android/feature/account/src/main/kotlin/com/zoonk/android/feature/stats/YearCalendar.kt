@@ -55,6 +55,7 @@ import com.zoonk.android.ui.format.weekdayNames
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import java.time.LocalDate
+import kotlin.math.roundToInt
 
 /** A day's band from 0 (nothing) to its calendar's last shade, and what its tooltip says: its date over its value. */
 internal data class CalendarDay(
@@ -383,7 +384,8 @@ internal fun energyLook(): CalendarLook {
 internal fun energyBand(energy: Double?): Int {
     if (energy == null) return 0
 
-    return 1 + (energy / FULL_ENERGY * ENERGY_TENTHS).toInt().coerceIn(0, ENERGY_TENTHS)
+    // Whole, as the headline and Learn read, so a day that says 100% is a solid one.
+    return 1 + (energy.roundToInt() / FULL_ENERGY * ENERGY_TENTHS).toInt()
 }
 
 /**
@@ -401,7 +403,6 @@ internal fun activityBand(
         else -> maxOf(1, Math.ceil(seconds.toDouble() / maximumSeconds * ACTIVITY_SHADES.size).toInt())
     }
 
-/** Main's `bg-success/25` to `bg-success`, blended over the empty day so each band is brighter than the last in both themes. */
 private val ACTIVITY_SHADES = listOf(0.25f, 0.45f, 0.7f, 1f)
 
 private const val FULL_ENERGY = 100.0
