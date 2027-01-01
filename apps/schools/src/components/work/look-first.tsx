@@ -7,6 +7,7 @@ import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/compo
 import { useState } from "react";
 import { OpenLineButton, OpenLineLink } from "../look/open-line";
 import { TextPreview } from "../reading/text-preview";
+import { PracticeQuestions } from "./practice-questions";
 
 type What = NonNullable<ToGive["what"]>;
 
@@ -14,19 +15,7 @@ function WhatItAsks({ what }: { what: Exclude<What, { kind: "lesson" }> }) {
   return what.kind === "readAloud" ? (
     <TextPreview text={what} />
   ) : (
-    <ol className="divide-border/60 flex flex-col divide-y">
-      {what.questions.map(({ itemId, text }, index) => (
-        <li className="flex gap-3 py-3 leading-6" key={itemId}>
-          <span
-            aria-hidden="true"
-            className="text-muted-foreground w-5 shrink-0 font-mono text-sm leading-6 tabular-nums"
-          >
-            {index + 1}
-          </span>
-          <span className="min-w-0 wrap-anywhere">{text}</span>
-        </li>
-      ))}
-    </ol>
+    <PracticeQuestions questions={what.questions} />
   );
 }
 

@@ -11,7 +11,8 @@ import { safeAsync } from "@zoonk/utils/error";
 import { ChevronRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
-import { type StopQuestions, readStopQuestionsAction } from "./path-actions";
+import { PracticeQuestions } from "../work/practice-questions";
+import { readStopQuestionsAction } from "./path-actions";
 import { StopPicture, useStopKinds } from "./stop-picture";
 
 /** With large letters on a phone the words get the whole width, under the picture, and the button stays over its end. */
@@ -56,37 +57,13 @@ function useStopLine() {
   };
 }
 
-function Questions({ questions }: { questions: StopQuestions }) {
-  return (
-    <ol className="divide-border/60 flex flex-col divide-y pb-3">
-      {questions.map(({ id, options, text }, index) => (
-        <li className="flex gap-3 py-3 leading-6" key={id}>
-          <span
-            aria-hidden="true"
-            className="text-muted-foreground w-5 shrink-0 font-mono text-sm leading-6 tabular-nums"
-          >
-            {index + 1}
-          </span>
-          <div className="flex min-w-0 flex-col gap-1.5 wrap-anywhere">
-            <span>{text}</span>
-            {options.length > 0 && (
-              <ul className="text-muted-foreground flex flex-col gap-1 text-sm">
-                {options.map((option) => (
-                  <li key={option}>{option}</li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
 /** What a practice asks, read only once somebody wants to see it. */
 function useQuestions({ classSubjectId, stop }: { classSubjectId: string; stop: FoundStop }) {
   const [isOpen, setIsOpen] = useState(false);
-  const [questions, setQuestions] = useState<StopQuestions | null>(null);
+
+  const [questions, setQuestions] =
+    useState<Awaited<ReturnType<typeof readStopQuestionsAction>>>(null);
+
   const [hasFailed, setHasFailed] = useState(false);
   const [isReading, startReading] = useTransition();
 
@@ -184,7 +161,7 @@ export function StopRow({
         )}
       </div>
       {isOpen && isReading && <Skeleton className="mb-3 h-24 rounded-lg" />}
-      {isOpen && !isReading && questions && <Questions questions={questions} />}
+      {isOpen && !isReading && questions && <PracticeQuestions questions={questions} />}
       {isOpen && !isReading && hasFailed && <ListLoadError onRetry={read} />}
     </li>
   );

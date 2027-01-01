@@ -8,32 +8,21 @@ import { listSkillsBehind } from "../library/exam-lists";
 import { type FoundItem, findInLibrary } from "../library/find-in-library";
 import { type QuestionsMaking, getQuestionsMaking } from "../library/questions-making";
 import { readLibraryItem } from "../library/teaching-tracks";
-import { readAnswerPair } from "../work/grade-question";
 import { copyBankQuestions } from "../work/practice-questions";
 import { seeToGive } from "../work/see-to-give";
 import { listCandidates } from "./list-candidates";
 import { seeTest } from "./see-test";
-import { showAsked } from "./show-asked";
+import { showWithAnswer } from "./show-asked";
 import { QUESTIONS_AT_ONCE } from "./test-rules";
-import { type SeenTest } from "./test-schema";
 
 export const MOST_TOPICS = 8;
-
-type BankQuestion = Pick<
-  SeenTest["questions"][number],
-  "isHeard" | "language" | "support" | "text"
-> & {
-  /** What it can be answered with, or the one right answer of a question with nothing to pick. */
-  choices: Omit<SeenTest["questions"][number]["choices"][number], "count">[];
-  itemId: string;
-};
 
 export type QuestionBank = {
   hasMore: boolean;
   /** More on the skill that was picked, or the first on a topic that has none. Null where nobody writes any. */
   making: QuestionsMaking | null;
   /** On the skill that was picked, with those the class wasn't asked first. */
-  questions: BankQuestion[];
+  questions: ReturnType<typeof showWithAnswer>[];
   skillId: string | null;
   skills: { id: string; name: string }[];
 };
@@ -96,18 +85,7 @@ export async function readQuestionBank({
   return {
     hasMore: inOrder.length > most,
     making,
-    questions: copied.map(({ question }) => {
-      const { choices, ...shown } = showAsked(question);
-
-      const { right } = readAnswerPair({ answer: null, question });
-
-      return {
-        choices: choices.length > 0 ? choices : [{ isRight: true, picture: null, text: right }],
-        itemId: question.itemId ?? "",
-        language: question.language,
-        ...shown,
-      };
-    }),
+    questions: copied.map(({ question }) => showWithAnswer(question)),
     skillId,
     skills: skillIds.flatMap((id) => {
       const name = names.find((row) => row.id === id)?.name;
