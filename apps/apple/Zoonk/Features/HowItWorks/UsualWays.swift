@@ -3,17 +3,23 @@ import SwiftUI
 /// Everything an exam covers, in a heap: its subjects where they're known, among ones nobody can read.
 /// `sorted` sends each subject to its row of the `WorthList` the heap turns into, in that order.
 struct SubjectPile: View {
+  private nonisolated static let width = 19.0
+
   /// Where each one lies, in `em` from the pile's corner, and its tilt; the last ones lie on top.
   private static let unreadSpots: [(x: Double, y: Double, tilt: Double, width: Double)] = [
     (8, 0, -3, 6), (13.6, 1.9, 7, 5.4), (0, 4.7, 4, 5), (13.8, 6.9, -5, 5.2), (0, 9, -6, 5),
     (13.4, 12.1, 4, 5.6), (0.2, 13.8, 5, 5), (8.4, 17.3, -2, 7),
   ]
-  private static let spots: [(x: Double, y: Double, tilt: Double)] = [
-    (0.8, 1.1, -7), (7.4, 3.6, 4), (2.6, 6.2, 3), (8.2, 8.7, -5), (1.8, 11.1, -3), (7.6, 13.2, 6),
-    (3, 15.7, 4),
+  private enum Side: Sendable { case left, right }
+
+  /// A subject's spot is from the side it lies on, so a long name runs across the pile instead of out
+  /// of it.
+  private static let spots: [(side: Side, inset: Double, y: Double, tilt: Double)] = [
+    (.left, 0.8, 0.6, -6), (.right, 2.2, 3.5, 4), (.left, 2.2, 6.2, 2), (.right, 1.6, 8.8, -5),
+    (.left, 1.6, 11.3, -3), (.right, 0.6, 13.6, 5), (.left, 2.8, 16.1, 3),
   ]
   /// A row of the list, in the pile's `em`.
-  private static let row = (x: 0.7, y: 1.35, height: 2.68)
+  private nonisolated static let row = (x: 0.7, y: 1.35, height: 2.68)
 
   /// Their names in the notice's order; empty before it's read.
   let subjects: [String]
@@ -40,16 +46,23 @@ struct SubjectPile: View {
 
         pill(subject)
           .rotationEffect(.degrees(row == nil ? spot.tilt : 0))
-          .offset(
-            x: (row == nil ? spot.x : Self.row.x) * em,
-            y: (row.map { Self.row.y + Double($0) * Self.row.height } ?? spot.y) * em)
+          .visualEffect { [em, pile = Self.width] content, pill in
+            let x =
+              row != nil
+              ? Self.row.x * em
+              : spot.side == .left
+                ? spot.inset * em : (pile - spot.inset) * em - pill.size.width
+
+            return content.offset(x: x)
+          }
+          .offset(y: (row.map { Self.row.y + Double($0) * Self.row.height } ?? spot.y) * em)
       }
     }
-    .frame(width: 19 * em, height: 19.5 * em, alignment: .topLeading)
+    .frame(width: Self.width * em, height: 19.5 * em, alignment: .topLeading)
   }
 
   private func pill(_ subject: String?) -> some View {
-    HuggingWidth(range: (7 * em)...(11.5 * em)) {
+    HuggingWidth(range: (7 * em)...(15.5 * em)) {
       Group {
         if let subject {
           DrawnText(Text(withSigns: subject), weight: .semibold)
@@ -59,7 +72,7 @@ struct SubjectPile: View {
         }
       }
       .padding(.horizontal, 1.1 * em)
-      .frame(maxWidth: .infinity, alignment: .leading)
+      .frame(maxWidth: .infinity)
     }
     .frame(height: 2.7 * em)
     .looseCard(Capsule(), em: em)

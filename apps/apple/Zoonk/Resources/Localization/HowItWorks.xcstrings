@@ -57,9 +57,6 @@
     "Done" : {
       "comment" : "[button] Leaves the story of how a plan works after its last moment"
     },
-    "Find a place in a building" : {
-      "comment" : "A language course's chapter, named after what you do in it."
-    },
     "Here, it comes back." : {
       "comment" : "Follows “You miss one and move on.” and answers it: in Zoonk a missed question comes back on other days until it's answered right."
     },
@@ -143,6 +140,9 @@
     },
     "milk" : {
       "comment" : "One of a language course's first words."
+    },
+    "Ask for directions" : {
+      "comment" : "A language course's chapter, named after what you do in it."
     }
   },
   "version" : "1.0"

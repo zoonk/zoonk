@@ -58,9 +58,9 @@ struct BeatStage<Usual: View, Card: View>: View {
 
       ZStack {
         usual
-          .visualEffect { [em, isTurned, becomes] content, usual in
+          .visualEffect { [em, isTurned, becomes, width = room.size.width] content, usual in
             let isBehind = isTurned && !becomes
-            let x = isWide ? usual.size.width / 2 - room.size.width / 2 + 1.5 * em : 0
+            let x = isWide ? usual.size.width / 2 - width / 2 + 1.5 * em : 0
             let y = isWide ? 0 : usual.size.height / 2 - 9.9 * em
 
             return

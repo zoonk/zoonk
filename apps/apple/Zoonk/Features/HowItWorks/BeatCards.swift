@@ -227,7 +227,7 @@ struct SituationsCard: View {
       "Order a drink at a café", table: "HowItWorks",
       comment: "A language course's chapter, named after what you do in it."),
     .init(
-      "Find a place in a building", table: "HowItWorks",
+      "Ask for directions", table: "HowItWorks",
       comment: "A language course's chapter, named after what you do in it."),
     .init(
       "Buy something in a shop", table: "HowItWorks",

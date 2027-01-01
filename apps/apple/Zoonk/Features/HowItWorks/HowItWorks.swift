@@ -92,11 +92,13 @@ struct HowItWorks<WaitAction: View>: View {
       .id(story.beat)
   }
 
-  /// Main's `min(1rem, 4.5vw, 1.9dvh)`, with a little more of the height, which here leaves out the
-  /// status bar.
+  /// As large as on main, and smaller on a short screen, so both lines show over the bar at the
+  /// default text size. `aroundPicture` is what the bars, the wait's line and two lines of two rows
+  /// take.
   private var em: CGFloat {
     guard windowWidth > 0, windowHeight > 0 else { return 16 }
-    return min(16, windowWidth * 0.045, windowHeight * 0.0205)
+    let aroundPicture = 390.0
+    return max(9, min(16, windowWidth * 0.045, (windowHeight - aroundPicture) / 22))
   }
 
   private var onward: LocalizedStringResource {
