@@ -12,6 +12,20 @@ import { listSharedEmails } from "./student-emails";
 const alsoChanges = ["attendance", "classes", "contacts", "custody", "learning", "marks"] as const;
 
 /**
+ * Whether an adult may do something for one of two records and not for the other. Joined, what either allows would hold
+ * for both, so a right a judge took away could come back.
+ */
+async function areRightsApart(db: SchoolsDb, childIds: readonly string[]): Promise<boolean> {
+  const links = await db.query.guardians.findMany({ where: { childId: { in: [...childIds] } } });
+
+  return [...Map.groupBy(links, ({ adultId }) => adultId).values()].some((own) =>
+    (["getsMessages", "mayPickUp", "maySee"] as const).some(
+      (right) => new Set(own.map((link) => link[right])).size > 1,
+    ),
+  );
+}
+
+/**
  * Two records turn out to be one person. Each keeps its own history, and this one's page shows both. The
  * other's classes end today, so no roll expects them twice.
  */
@@ -42,6 +56,10 @@ export const joinPeople = defineSchoolChange({
     // Someone who signs in is the record to keep, and a chain of records nobody could take apart.
     if (other.logins.length > 0 || other.merged.length > 0) {
       return refuse("otherWay");
+    }
+
+    if (await areRightsApart(db, [personId, otherId])) {
+      return refuse("rightsApart");
     }
 
     const today = getSchoolDay({ now, timeZone: school.timeZone });

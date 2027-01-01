@@ -87,7 +87,18 @@ const rightsSchema = z.object({
   maySee: z.boolean(),
 });
 
+type Rights = z.output<typeof rightsSchema>;
+
 const custodySchema = rightsSchema.extend({ relation: z.string() });
+
+/** An adult has a link for each record of a child that was joined, and what any of them allows holds. */
+function joinRights(links: readonly Rights[]): Rights {
+  return {
+    getsMessages: links.some(({ getsMessages }) => getsMessages),
+    mayPickUp: links.some(({ mayPickUp }) => mayPickUp),
+    maySee: links.some(({ maySee }) => maySee),
+  };
+}
 
 /** What each adult may do for this child. Few may open it, and each opening is in the history. */
 export const seeCustody = defineSchoolRead({
@@ -102,14 +113,16 @@ export const seeCustody = defineSchoolRead({
       with: { adult: NAMES },
     });
 
-    return guardians.map(({ adult, getsMessages, mayPickUp, maySee, relation: said }) => ({
-      getsMessages,
-      id: adult.id,
-      mayPickUp,
-      maySee,
-      name: toShownName(adult),
-      relation: said,
-    }));
+    return [...Map.groupBy(guardians, ({ adultId }) => adultId).values()].flatMap((links) =>
+      links
+        .slice(0, 1)
+        .map(({ adult, relation: said }) => ({
+          ...joinRights(links),
+          id: adult.id,
+          name: toShownName(adult),
+          relation: said,
+        })),
+    );
   },
   target,
 });
@@ -122,7 +135,10 @@ export const seeCustody = defineSchoolRead({
 export const changeCustody = defineSchoolChange({
   alsoChanges: ["contacts", "messages", "people"],
   area: "custody",
-  input: onChild.extend({ adultId: uuidSchema(), change: rightsSchema.partial() }),
+  input: onChild.extend({
+    adultId: uuidSchema(),
+    change: rightsSchema.partial().refine((change) => Object.keys(change).length > 0),
+  }),
   name: "changeCustody",
   output: rightsSchema,
   run: async ({ db }, { adultId, change, personId }) => {
@@ -135,21 +151,21 @@ export const changeCustody = defineSchoolChange({
       .orderBy(asc(tables.guardians.createdAt), asc(tables.guardians.id))
       .for("update");
 
-    const [held] = links;
-
-    if (!held) {
+    if (links.length === 0) {
       return refuse("notFound");
     }
 
-    const before = rightsSchema.parse(held);
-    const asked = { ...before, ...change };
-    // Nobody hears about a child they can't see.
-    const after = { ...asked, getsMessages: asked.getsMessages && asked.maySee };
+    const toChange = { id: { in: links.map(({ id }) => id) } };
+    await db.update(tables.guardians).set(change).where(matching.guardians(toChange));
 
+    // Nobody hears about a child they can't see.
     await db
       .update(tables.guardians)
-      .set(after)
-      .where(matching.guardians({ id: { in: links.map(({ id }) => id) } }));
+      .set({ getsMessages: false })
+      .where(matching.guardians({ ...toChange, maySee: false }));
+
+    const before = joinRights(links);
+    const after = joinRights(await db.query.guardians.findMany({ where: toChange }));
 
     return { after: { adultId, ...after }, before: { adultId, ...before }, output: after };
   },

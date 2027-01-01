@@ -425,6 +425,50 @@ describe("the people of a school", () => {
     await expect(showEnrollments(world, personId)).resolves.toHaveLength(1);
   });
 
+  it("joins two records only once an adult may do the same for both, and a change then holds for both", async () => {
+    const { personId, schoolId } = world.home;
+    const otherId = await addTwin(world);
+    const asOffice = <T>(run: () => Promise<T>) => world.as("office", run);
+    const rights = { getsMessages: false, mayPickUp: false, maySee: false };
+
+    const readLinks = () =>
+      inSchools({ read: [schoolId] }, (db) =>
+        db.query.guardians.findMany({
+          orderBy: { createdAt: "asc" },
+          where: { childId: { in: [personId, otherId] }, maySee: true },
+        }),
+      );
+
+    const [mother] = await readLinks();
+    const adultId = mother?.adultId ?? "";
+
+    await asOffice(() =>
+      changeSchool(addGuardian, {
+        ...rights,
+        adult: { id: adultId },
+        personId: otherId,
+        relation: "mother",
+      }),
+    );
+
+    const join = () => asOffice(() => changeSchool(joinPeople, { otherId, personId }));
+
+    const set = (change: Partial<typeof rights>, id: string) =>
+      asOffice(() => changeSchool(changeCustody, { adultId, change, personId: id }));
+
+    await expect(join()).resolves.toStrictEqual({ reason: "rightsApart", status: "refused" });
+
+    await set({ getsMessages: true, mayPickUp: true, maySee: true }, otherId);
+    await set({ getsMessages: true, mayPickUp: true, maySee: true }, personId);
+
+    await expect(join()).resolves.toStrictEqual(READY);
+    await expect(readLinks()).resolves.toHaveLength(2);
+
+    await set({ maySee: false }, personId);
+
+    await expect(readLinks()).resolves.toStrictEqual([]);
+  });
+
   it("lends the class of a second record, and gives it back with its number", async () => {
     const { personId, schoolId } = world.home;
     const otherId = await addTwin(world);
