@@ -3,51 +3,52 @@ package com.zoonk.schools.today
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.zoonk.android.ui.components.SectionHeader
-import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDate
 import com.zoonk.android.ui.format.labelCased
 import com.zoonk.schools.R
+import com.zoonk.schools.api.models.ListTodayOutputMeetingsInnerRollTaken
 import com.zoonk.schools.api.models.SeeSchoolDayOutput
 import com.zoonk.schools.api.models.StudentsHere
 import com.zoonk.schools.navigation.AttendancePage
 import com.zoonk.schools.navigation.ClassPage
 import com.zoonk.schools.navigation.SchoolNavigator
-import com.zoonk.schools.navigation.StudentPage
 import com.zoonk.schools.ui.CircleState
 import com.zoonk.schools.ui.ClassCircle
 import com.zoonk.schools.ui.CoverButton
-import com.zoonk.schools.ui.HereChip
+import com.zoonk.schools.ui.CoverGround
+import com.zoonk.schools.ui.FacesPicture
 import com.zoonk.schools.ui.LocalHasAlarm
 import com.zoonk.schools.ui.PictureKind
 import com.zoonk.schools.ui.SchoolCover
 import com.zoonk.schools.ui.SchoolPerson
-import com.zoonk.schools.ui.StudentFaces
-import com.zoonk.schools.ui.Taken
 import com.zoonk.schools.ui.circleAt
+import com.zoonk.schools.ui.nameSome
 import com.zoonk.schools.ui.rememberNow
+import com.zoonk.schools.ui.rememberOpenSchoolPage
 import kotlinx.datetime.toJavaLocalDate
-import kotlin.time.toJavaInstant
+import com.zoonk.schools.api.models.SeeSchoolDayOutputClassesInner as ClassDay
+
+/** Past so many, they're smaller, so a school of sixty is still one look. */
+private const val MANY = 24
 
 /**
- * A school's day by class, as the web's: who's away and who hasn't said. On a day without classes it's the last one there was, so
- * whoever leads a school never opens a blank page.
+ * A school's day for whoever runs it: the children nobody explained, else the classes that owe their attendance, then every class as its
+ * circle. On a day without classes it's the last one there was, so whoever leads a school never opens a blank page.
  */
 @Composable
 internal fun ClassesToday(
     read: SeeSchoolDayOutput,
+    schoolId: String,
     /** Whether they may also take a class's attendance, or put it right. */
     mayTake: Boolean,
     showCover: Boolean,
@@ -56,113 +57,116 @@ internal fun ClassesToday(
     val day = read.day ?: return
     val now by rememberNow()
     val locale = currentLocale()
-    val date = formatDate(day.toJavaLocalDate(), locale, DateStyle.WeekdayDay, read.today.toJavaLocalDate()).labelCased(locale)
     val isToday = day == read.today
     val came = read.came?.takeIf { isToday }
-    var picked by rememberSaveable(day.toString()) { mutableStateOf<String?>(null) }
-    val late = read.classes.filter { one -> one.untaken.any { it.lateAt.toJavaInstant() <= now } }
-    val away = read.classes.filter { it.missing.isNotEmpty() }
-    val attention = if (isToday) late.firstOrNull() ?: away.firstOrNull() else null
-    if (showCover && (attention != null || !LocalHasAlarm.current)) {
-        if (attention == null) {
-            val title =
-                when {
-                    !isToday -> R.string.school_child_no_classes
-                    came == null -> R.string.school_today_nothing_waiting
-                    read.classes.all { it.came != null } -> R.string.school_today_accounted
-                    else -> R.string.school_today_accounted_so_far
-                }
-            SchoolCover(
-                stringResource(title),
-                PictureKind.Nothing,
-                line =
-                    came?.let {
-                        stringResource(
-                            R.string.school_today_roll,
-                            it.here,
-                            it.of - it.here,
-                        )
-                    },
-            )
-        } else {
-            val untaken = late.isNotEmpty()
-            SchoolCover(
-                if (untaken) stringResource(R.string.school_town_attendance_missing) else stringResource(R.string.school_attendance_title),
-                PictureKind.ClassRecord,
-                line = attention.name,
-                art = { ClassCircle(attention.name, size = it, state = if (untaken) CircleState.Untaken else CircleState.Plain) },
-            ) {
-                if (untaken && mayTake) {
-                    CoverButton(stringResource(R.string.school_today_take_attendance)) {
-                        val slot = attention.untaken.first { it.lateAt.toJavaInstant() <= now }.slot
-                        navigator.open(AttendancePage(attention.id, day.toString(), slot))
-                    }
-                } else {
-                    CoverButton(stringResource(R.string.school_class_week)) { picked = attention.id }
-                }
-            }
+    val stateOf = { one: ClassDay -> if (isToday) one.circleAt(now) else CircleState.Plain }
+    val open = { one: ClassDay ->
+        navigator.open(
+            if (mayTake && stateOf(one) == CircleState.Untaken) {
+                AttendancePage(one.id, day.toString(), one.untaken.firstOrNull()?.slot)
+            } else {
+                ClassPage(one.id, one.name)
+            },
+        )
+    }
+    if (showCover) {
+        val away = read.classes.filter { isToday && it.unexplained > 0 }
+        val untaken = read.classes.filter { stateOf(it) == CircleState.Untaken }
+        when {
+            away.isNotEmpty() -> AwayCover(away, schoolId)
+
+            // With a child missing since another day nobody is told that all is well: the bar over the page is what there is to say.
+            LocalHasAlarm.current -> Unit
+
+            untaken.isNotEmpty() -> UntakenCover(untaken, schoolId, open)
+
+            else -> CalmCover(read, came)
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         HereHeading(
             stringResource(R.string.school_place_classes),
             came?.let { StudentsHere(it.here, it.of) },
-            date.takeUnless { isToday },
-            partial =
-                read.classes.any {
-                    it.came ==
-                        null
-                },
+            formatDate(day.toJavaLocalDate(), locale, DateStyle.WeekdayDay, read.today.toJavaLocalDate())
+                .labelCased(locale)
+                .takeUnless { isToday },
+            partial = read.classes.any { it.came == null },
         )
-        DayList(
-            read.classes,
-            nameOf = { one -> (listOf(one.name) + one.missing.map { it.name }).joinToString(" ") },
-            hasNeed = { one -> one.untaken.any { it.lateAt.toJavaInstant() <= now } },
-            words =
-                DayListWords(
-                    find = stringResource(R.string.school_place_find),
-                    needs = { stringResource(R.string.school_town_attendance_missing) },
-                    nothing = stringResource(R.string.school_today_nobody_found),
-                ),
-        ) { one ->
-            ClassCircle(
-                one.name,
-                Modifier.clickable(role = Role.Button) { picked = one.id },
-                state = if (isToday) one.circleAt(now) else CircleState.Plain,
-                needed = if (isToday) one.unexplained.toInt() else 0,
-                size = if (read.classes.size > 24) 48.dp else 60.dp,
-            )
-        }
-    }
-    read.classes.firstOrNull { it.id == picked }?.let { one ->
-        val lateTimes = one.untaken.filter { it.lateAt.toJavaInstant() <= now }
-        val teachers = lateTimes.mapNotNull { it.teacher }.distinct()
-        TitledSheet(one.name, onDismiss = { picked = null }, line = date) {
-            if (lateTimes.isNotEmpty()) {
-                NeedLine(
-                    factsLine(stringResource(R.string.school_town_attendance_missing), *teachers.toTypedArray()),
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            for (one in read.classes) {
+                ClassCircle(
+                    one.name,
+                    Modifier.clickable(role = Role.Button) { open(one) },
+                    state = stateOf(one),
+                    needed = if (isToday) one.unexplained.toInt() else 0,
+                    size = if (read.classes.size > MANY) 48.dp else 60.dp,
                 )
             }
-            val count = one.came
-            if (mayTake) {
-                HereChip(count?.let { Taken(it.here, it.of) }) {
-                    picked = null
-                    navigator.open(AttendancePage(one.id, day.toString(), (lateTimes.firstOrNull() ?: one.untaken.firstOrNull())?.slot))
-                }
-            } else if (count != null) {
-                CameToday(StudentsHere(count.here, count.of))
-            }
-            if (one.missing.isNotEmpty()) {
-                SectionHeader(stringResource(R.string.school_today_not_here))
-                StudentFaces(one.missing.map { SchoolPerson(it.id, it.name) }) { student ->
-                    picked = null
-                    navigator.open(StudentPage(student.id, student.name))
-                }
-            }
-            CoverButton(stringResource(R.string.school_today_open_class)) {
-                picked = null
-                navigator.open(ClassPage(one.id, one.name))
-            }
         }
     }
+}
+
+@Composable
+private fun AwayCover(
+    classes: List<ClassDay>,
+    schoolId: String,
+) {
+    val openSchoolPage = rememberOpenSchoolPage()
+    val count = classes.sumOf { it.unexplained }.toInt()
+    val missing = classes.flatMap { it.missing }.map { SchoolPerson(it.id, it.name) }
+    val faces: @Composable (Dp) -> Unit = { FacesPicture(missing, it, onCover = true) }
+    SchoolCover(
+        stringResource(R.string.school_today_unexplained, count),
+        PictureKind.Call,
+        line = nameSome(classes.map { it.name }),
+        ground = CoverGround.Needed,
+        // Their faces, where everybody away in those classes is one of them.
+        art = faces.takeIf { missing.size == count },
+    ) {
+        CoverButton(stringResource(R.string.school_today_see_who), inBrowser = true) { openSchoolPage("absences?school=$schoolId") }
+    }
+}
+
+@Composable
+private fun UntakenCover(
+    classes: List<ClassDay>,
+    schoolId: String,
+    open: (ClassDay) -> Unit,
+) {
+    val openSchoolPage = rememberOpenSchoolPage()
+    val only = classes.singleOrNull()
+    SchoolCover(
+        stringResource(R.string.school_student_no_days),
+        PictureKind.ClassRecord,
+        line = nameSome(classes.map { it.name }),
+    ) {
+        if (only == null) {
+            CoverButton(
+                stringResource(R.string.school_today_see_which),
+                inBrowser = true,
+            ) { openSchoolPage("today/not-taken?school=$schoolId") }
+        } else {
+            CoverButton(stringResource(R.string.school_today_open_one, only.name)) { open(only) }
+        }
+    }
+}
+
+/** A good day says so and asks for nothing. */
+@Composable
+private fun CalmCover(
+    read: SeeSchoolDayOutput,
+    came: ListTodayOutputMeetingsInnerRollTaken?,
+) {
+    val title =
+        when {
+            read.day != read.today -> R.string.school_child_no_classes
+            came == null -> R.string.school_today_nothing_waiting
+            read.classes.all { it.came != null } -> R.string.school_today_accounted
+            else -> R.string.school_today_accounted_so_far
+        }
+    SchoolCover(
+        stringResource(title),
+        PictureKind.Nothing,
+        line = came?.let { stringResource(R.string.school_today_roll, it.here, it.of - it.here) },
+    )
 }

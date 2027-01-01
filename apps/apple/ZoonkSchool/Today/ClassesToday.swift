@@ -22,6 +22,11 @@ extension SchoolToday {
   fileprivate var unexplainedToday: Int {
     isToday ? classes.reduce(0) { $0 + $1.unexplained } : 0
   }
+
+  /// The classes that owe their attendance by now.
+  fileprivate func untaken(at now: Date) -> [ClassDay] {
+    isToday ? classes.filter { $0.circle(at: now) == .untaken } : []
+  }
 }
 
 extension ClassDay {
@@ -30,6 +35,19 @@ extension ClassDay {
   func circle(at now: Date) -> ClassCircle.State {
     if untaken.contains(where: { $0.lateAt <= now }) { return .untaken }
     return came != nil && unexplained == 0 ? .accounted : .plain
+  }
+}
+
+extension SchoolRouter {
+  /// A class that owes its attendance opens where it's taken, for whoever may take it.
+  fileprivate func open(_ one: ClassDay, on day: String, isUntaken: Bool, mayTake: Bool) {
+    if isUntaken, mayTake {
+      open(
+        AttendancePage(
+          place: RollPlace(classID: one.id, day: day, slot: one.untaken.first?.slot)))
+    } else {
+      open(ClassPage(classID: one.id, name: one.name))
+    }
   }
 }
 
@@ -48,6 +66,8 @@ struct LeaderDay: View {
 
   @Environment(\.openURL) private var openURL
 
+  private var mayTake: Bool { school.areas["attendance"] == .change }
+
   var body: some View {
     switch read.state {
     case .loaded(let day):
@@ -56,15 +76,17 @@ struct LeaderDay: View {
         let waiting = things.things(.init(things, router, questions, openURL))
         let openAll = { router.open(WaitingPage()) }
         if !alarms.hasAny(at: school.id) || day.unexplainedToday > 0 {
-          SchoolShelf(things: waiting, openAll: openAll) { LeaderCover(day: day, school: school) }
-            .listBlock()
+          SchoolShelf(things: waiting, openAll: openAll) {
+            LeaderCover(day: day, school: school, mayTake: mayTake)
+          }
+          .listBlock()
         } else if !waiting.isEmpty {
           // With a child missing since another day nobody is told that all is well: the bar over the
           // page is what there is to say.
           SchoolShelf(things: waiting, openAll: openAll) { EmptyView() }.listBlock()
         }
       }
-      ClassCircles(day: day, mayTake: school.areas["attendance"] == .change)
+      ClassCircles(day: day, mayTake: mayTake)
     case .failed(.notFound), .empty: EmptyView()
     case .failed: Section { PartNotRead(read: read).listBlock() }
     case .idle, .loading:
@@ -73,15 +95,22 @@ struct LeaderDay: View {
   }
 }
 
-/// The children nobody explained first. With none, a good day says so and asks for nothing.
+/// The children nobody explained first, then the classes that owe their attendance. With neither, a good
+/// day says so and asks for nothing.
 private struct LeaderCover: View {
+  @Environment(SchoolDependencies.self) private var dependencies
+  @Environment(SchoolRouter.self) private var router
+
   let day: SchoolToday
   let school: SchoolHere
+  let mayTake: Bool
 
+  private let mostNamed = 3
   private var isToday: Bool { day.isToday }
 
   var body: some View {
     let count = day.unexplainedToday
+    let untaken = day.untaken(at: dependencies.clock.now)
 
     if count > 0 {
       let away = day.classes.filter { $0.unexplained > 0 }
@@ -90,7 +119,7 @@ private struct LeaderCover: View {
         title: String(
           localized: "\(count) away, and nobody knows why", table: "Today",
           comment: "Children who aren't at school, whom nobody explained yet."),
-        line: away.map(\.name).formatted(.list(type: .and).locale(.appLanguage)), ground: .needed
+        line: nameSome(away.map(\.name), most: mostNamed), ground: .needed
       ) {
         WebPageButton(
           words: Text(
@@ -98,6 +127,32 @@ private struct LeaderCover: View {
           page: WebAddress.school("absences", query: ["school": school.id])
         )
         .buttonStyle(.mainAction)
+      }
+    } else if !untaken.isEmpty {
+      SchoolCover(
+        .kind(.classRecord),
+        title: String(
+          localized: "No attendance yet", table: "Today",
+          comment: "Classes whose attendance nobody took yet."),
+        line: nameSome(untaken.map(\.name), most: mostNamed), ground: .next
+      ) {
+        if let date = day.day, let only = untaken.first, untaken.count == 1 {
+          Button {
+            router.open(only, on: date, isUntaken: true, mayTake: mayTake)
+          } label: {
+            Text(
+              "Open \(only.name)", tableName: "Today",
+              comment: "On a button. Opens one class, such as 6A, whose attendance nobody took.")
+          }
+          .buttonStyle(.mainAction)
+        } else {
+          WebPageButton(
+            words: Text(
+              "See which", tableName: "Today", comment: "[button] Opens the classes it is about."),
+            page: WebAddress.school("today/not-taken", query: ["school": school.id])
+          )
+          .buttonStyle(.mainAction)
+        }
       }
     } else {
       SchoolCover(.kind(.nothing), title: calm, line: hereAndAway, ground: .next)
@@ -161,7 +216,7 @@ struct ClassCircles: View {
             let state = isToday ? one.circle(at: now) : .plain
 
             Button {
-              open(one, on: date, isUntaken: state == .untaken)
+              router.open(one, on: date, isUntaken: state == .untaken, mayTake: mayTake)
             } label: {
               ClassCircle(
                 name: one.name, state: state, needed: isToday ? one.unexplained : 0, size: size)
@@ -187,16 +242,6 @@ struct ClassCircles: View {
       Text(
         verbatim: hereWords(
           came.here, of: came.of, isSoFar: day.classes.contains { $0.came == nil }))
-    }
-  }
-
-  private func open(_ one: ClassDay, on date: String, isUntaken: Bool) {
-    if isUntaken, mayTake {
-      router.open(
-        AttendancePage(
-          place: RollPlace(classID: one.id, day: date, slot: one.untaken.first?.slot)))
-    } else {
-      router.open(ClassPage(classID: one.id, name: one.name))
     }
   }
 }

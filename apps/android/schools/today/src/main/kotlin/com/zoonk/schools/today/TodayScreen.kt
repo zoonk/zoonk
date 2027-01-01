@@ -134,8 +134,9 @@ private fun AdultDay(
                 if (!hasNoClasses) {
                     ClassesToday(
                         classesRead.value,
-                        school.areas[ATTENDANCE] == SchoolAreaAction.CHANGE,
-                        !it.hasClasses && town == null,
+                        schoolId = school.id,
+                        mayTake = school.areas[ATTENDANCE] == SchoolAreaAction.CHANGE,
+                        showCover = !it.hasClasses && town == null,
                         navigator,
                     )
                 }

@@ -2,7 +2,6 @@ package com.zoonk.schools.today
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Text
@@ -37,7 +36,7 @@ internal class DayListWords(
     val nothing: String,
 )
 
-/** A day by school or by class, one row for each: a long one is searched, or cut to the ones that need something. */
+/** A day by school, one card for each: a long one is searched, or cut to the ones that need something. */
 @Composable
 internal fun <T> ColumnScope.DayList(
     items: List<T>,
@@ -45,8 +44,7 @@ internal fun <T> ColumnScope.DayList(
     nameOf: (T) -> String,
     hasNeed: (T) -> Boolean,
     words: DayListWords,
-    cards: Boolean = false,
-    row: @Composable (T) -> Unit,
+    card: @Composable (T) -> Unit,
 ) {
     val typed = rememberTextFieldState()
     var onlyNeeds by rememberSaveable { mutableStateOf(false) }
@@ -78,12 +76,8 @@ internal fun <T> ColumnScope.DayList(
     }
     if (shown.isEmpty()) {
         SchoolCover(words.nothing, PictureKind.Unknown, ground = CoverGround.Calm)
-    } else if (cards) {
-        Doors { for (item in shown) row(item) }
     } else {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            for (item in shown) row(item)
-        }
+        Doors { for (item in shown) card(item) }
     }
 }
 

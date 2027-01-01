@@ -3,6 +3,7 @@ package com.zoonk.schools.classes
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.schools.api.models.ListClassesOutput
 import com.zoonk.schools.api.models.ListClassesOutputClassesInnerNext
+import com.zoonk.schools.ui.nameSome
 import com.zoonk.schools.ui.readName
 
 /** One class of the list. */
@@ -20,8 +21,6 @@ internal data class ClassGroup(
     /** Somebody's own classes, not a grade of the school's. */
     val isMine: Boolean = false,
 )
-
-private const val MOST_TEACHERS = 3
 
 /** A teacher sees their classes with what they teach there. Everyone else sees every class, under its grade. As the web's `toClassGroups`. */
 internal fun ListClassesOutput.toGroups(
@@ -46,9 +45,4 @@ internal fun ListClassesOutput.toGroups(
                 ClassGroup(names.factsLine().ifEmpty { null }, rows)
             }
     return listOfNotNull(ClassGroup(yours.takeIf { byGrade.isNotEmpty() }, mine, isMine = true).takeIf { mine.isNotEmpty() }) + byGrade
-}
-
-private fun nameSome(names: List<String>): String {
-    val more = names.size - MOST_TEACHERS
-    return names.take(MOST_TEACHERS).joinToString() + if (more > 0) " +$more" else ""
 }

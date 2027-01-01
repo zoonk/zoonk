@@ -4,7 +4,6 @@ import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
@@ -25,7 +24,6 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ListRowChevron
-import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TextButton
@@ -57,7 +55,6 @@ import com.zoonk.schools.ui.rememberNow
 import com.zoonk.schools.ui.rememberOpenSchoolPage
 import java.time.Instant
 import kotlin.time.toJavaInstant
-import com.zoonk.android.R as ZoonkR
 
 @Composable
 internal fun TownDay(
@@ -185,7 +182,6 @@ private fun TownSchools(
         )
         DayList(
             schools,
-            cards = true,
             nameOf = { it.name },
             hasNeed = { it.findNeed(now) != null },
             words =
@@ -205,15 +201,6 @@ internal fun CameToday(came: StudentsHere) {
         stringResource(R.string.school_today_attendance_taken, came.here.toInt(), came.of.toInt()),
         style = MaterialTheme.zoonkType.data,
     )
-}
-
-/** Something only the town's office can move, with the mark every such thing has. */
-@Composable
-internal fun NeedLine(words: String) {
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-        MarkIcon(ZoonkR.drawable.ic_error, size = 14.dp, tint = MaterialTheme.zoonk.warning)
-        Text(words, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodySmall)
-    }
 }
 
 @Composable

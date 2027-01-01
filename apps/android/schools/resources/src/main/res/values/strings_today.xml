@@ -22,8 +22,6 @@
     <string name="school_today_joins">%1$s joins %2$s</string>
     <string name="school_today_no_classes">No classes coming up</string>
     <string name="school_today_nobody_found">Nothing found. Try other words.</string>
-    <!-- Students who aren't at school today. -->
-    <string name="school_today_not_here">Not here</string>
     <!-- Opens the day of a whole school, for whoever runs it. -->
     <string name="school_today_whole_school">The whole school</string>
     <string name="school_today_away">What you missed</string>
@@ -69,6 +67,14 @@
     <string name="school_town_see">See the school</string>
     <string name="school_town_fine">Every school is fine</string>
     <string name="school_town_today">No classes today</string>
+    <!-- Children who aren't at school, whom nobody explained yet. -->
+    <string name="school_today_unexplained" tools:ignore="PluralsCandidate">%1$d away, and nobody knows why</string>
+    <!-- [button] Opens who isn't at school. -->
+    <string name="school_today_see_who">See who</string>
+    <!-- On a button. Opens one class, such as 6A, whose attendance nobody took. -->
+    <string name="school_today_open_one">Open %1$s</string>
+    <!-- [button] Opens the classes it is about. -->
+    <string name="school_today_see_which">See which</string>
     <string name="school_today_accounted">Everybody’s accounted for</string>
     <string name="school_today_accounted_so_far">Everybody’s accounted for so far</string>
     <string name="school_today_roll" tools:ignore="PluralsCandidate">%1$d here, %2$d away</string>

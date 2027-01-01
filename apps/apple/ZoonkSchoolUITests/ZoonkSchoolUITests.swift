@@ -74,7 +74,7 @@ struct ZoonkSchoolUITests {
   @Test func whoeverLeadsASchoolReachesTheClassThatHasntSaid() throws {
     try start(as: "principal")
     defer { app.terminate() }
-    #expect(app.staticTexts["Everybody’s accounted for so far"].waitForExistence(timeout: 30))
+    #expect(app.staticTexts["No attendance yet"].waitForExistence(timeout: 30))
     look("principal")
     try press("1A, attendance not taken")
     #expect(app.staticTexts["Who’s away?"].waitForExistence(timeout: 10))
