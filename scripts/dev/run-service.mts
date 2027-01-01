@@ -3,8 +3,8 @@ import { join } from "node:path";
 import { getPortlessEnvironment, getProjectName, getServiceName } from "./config.mts";
 import {
   applyCommandExit,
+  getLocalServerEnvironment,
   getPnpmCommand,
-  getStopWithLauncherEnvironment,
   runForegroundCommand,
 } from "./process.mts";
 import { claimServicePort } from "./service-port.mts";
@@ -29,7 +29,7 @@ const launcherPids = stackLauncherPid ? [Number(stackLauncherPid), process.pid] 
 const environment = {
   ...process.env,
   ...getPortlessEnvironment(),
-  ...getStopWithLauncherEnvironment({ environment: process.env, launcherPids }),
+  ...getLocalServerEnvironment({ environment: process.env, launcherPids }),
 };
 
 const pnpmCommand = getPnpmCommand(environment);

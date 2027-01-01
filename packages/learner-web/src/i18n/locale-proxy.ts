@@ -8,8 +8,9 @@ const DEFAULT_PREFIX = `/${routing.defaultLocale}`;
  * Opens each address in its own language, or, when it names none, in the one the reader picked and then their
  * browser's. `/en/…` stays as it's written, so a reader who picked English isn't sent to their browser's.
  */
-export function createLocaleProxy({ alternateLinks = false }: { alternateLinks?: boolean } = {}) {
-  const inReadersLanguage = createMiddleware({ ...routing, alternateLinks });
+export function createLocaleProxy() {
+  // Each page names its own address in every language.
+  const inReadersLanguage = createMiddleware({ ...routing, alternateLinks: false });
 
   const asWritten = createMiddleware({
     ...routing,
