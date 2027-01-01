@@ -16,10 +16,13 @@ public struct ExamPage: Codable, Equatable, Sendable {
   public let parts: [Part]
   /// What the job pays someone who starts in it; nil when the notice doesn't say.
   public let pay: Pay?
+  /// What the subjects count, the most first, which is where a plan starts; empty when the notice
+  /// doesn't say it of every one, or when they all count the same.
+  public let worth: [SubjectWorth]
 
   public init(
     board: String?, examDate: String?, examDateExpected: Bool, jobs: [Job] = [], noticeURL: URL?,
-    parts: [Part], pay: Pay? = nil
+    parts: [Part], pay: Pay? = nil, worth: [SubjectWorth] = []
   ) {
     self.board = board
     self.examDate = examDate
@@ -28,6 +31,12 @@ public struct ExamPage: Codable, Equatable, Sendable {
     self.noticeURL = noticeURL
     self.parts = parts
     self.pay = pay
+    self.worth = worth
+  }
+
+  /// What its subjects count, or those of the first of its jobs, phases or papers that says it.
+  public var shownWorth: [SubjectWorth] {
+    ([worth] + jobs.map(\.worth)).first { !$0.isEmpty } ?? []
   }
 
   /// Main's `MAX_JOB_STARTS`: more of them would push the page's own words off the first screen.
@@ -52,10 +61,12 @@ public struct ExamPage: Codable, Equatable, Sendable {
     public let pay: Pay?
     /// How many questions its notice says it has in all.
     public let questions: Int?
+    public let worth: [SubjectWorth]
 
     public init(
       board: String?, examDate: String?, examDateExpected: Bool, id: String, name: String,
-      noticeURL: URL?, parts: [Part], pay: Pay? = nil, questions: Int?
+      noticeURL: URL?, parts: [Part], pay: Pay? = nil, questions: Int?,
+      worth: [SubjectWorth] = []
     ) {
       self.board = board
       self.id = id
@@ -66,6 +77,21 @@ public struct ExamPage: Codable, Equatable, Sendable {
       self.parts = parts
       self.pay = pay
       self.questions = questions
+      self.worth = worth
+    }
+  }
+
+  public struct SubjectWorth: Codable, Equatable, Sendable {
+    public let name: String
+    /// Nil when the notice doesn't say how many it has.
+    public let questions: Int?
+    /// What it counts beside the others, such as 0.4 beside 0.1.
+    public let share: Double
+
+    public init(name: String, questions: Int?, share: Double) {
+      self.name = name
+      self.questions = questions
+      self.share = share
     }
   }
 

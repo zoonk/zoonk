@@ -1,0 +1,149 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%lld more" : {
+      "comment" : "Ends a short list of an exam's heaviest subjects: how many others it has.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld more"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld more"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "A few days later" : {
+      "comment" : "On a drawing of a question that comes back: when it returns. No exact number of days."
+    },
+    "about %@" : {
+      "comment" : "How long is left of a short wait, such as about 2 min."
+    },
+    "Away for a week?" : {
+      "comment" : "A learner who didn't study for a week. Warm, never a reproach. “Nothing piled up.” answers it."
+    },
+    "Buy something in a shop" : {
+      "comment" : "A language course's chapter, named after what you do in it."
+    },
+    "Close them" : {
+      "comment" : "A button under a drawing of many open browser tabs: closes them, which leaves the one lesson to start with. A verb."
+    },
+    "Come back" : {
+      "comment" : "A button under a drawing of a week nobody studied: shows the plan when the learner comes back. A verb."
+    },
+    "Count the conversations." : {
+      "comment" : "Follows “Don’t count the days.” and answers it, in the same rhythm: what matters is talking, out loud, with a character."
+    },
+    "days" : {
+      "comment" : "The unit under the numbers 1, 3, 7, 14 and 30, on a drawing of how many days later a word returns each time."
+    },
+    "Days later" : {
+      "comment" : "A button under a drawing of a question answered wrong: moves time on to the day it comes back. No exact number of days.\nA button under a drawing of words fading from a list: moves time on to the days each word returns. No exact number of days."
+    },
+    "Don’t count the days." : {
+      "comment" : "Over a drawing of an app's wall of 300 checked days in a row. “Count the conversations.” answers it, in the same rhythm."
+    },
+    "Done" : {
+      "comment" : "[button] Leaves the story of how a plan works after its last moment"
+    },
+    "Find a place in a building" : {
+      "comment" : "A language course's chapter, named after what you do in it."
+    },
+    "Here, it comes back." : {
+      "comment" : "Follows “You miss one and move on.” and answers it: in Zoonk a missed question comes back on other days until it's answered right."
+    },
+    "Here, they come back." : {
+      "comment" : "Follows “Ten words today, gone by Friday?” and answers it: in Zoonk each word returns on later days, before the learner forgets it."
+    },
+    "Here, you do." : {
+      "comment" : "Follows “In a video, you watch.” and answers it, in the same rhythm: in Zoonk's lessons the learner does things."
+    },
+    "How it works" : {
+      "comment" : "Opens a few drawings that tell how the learner's study plan works."
+    },
+    "In a video, you watch." : {
+      "comment" : "How studying with video lessons goes. “Here, you do.” answers it, in the same rhythm."
+    },
+    "Meet someone" : {
+      "comment" : "A language course's chapter, named after what you do in it."
+    },
+    "Next" : {
+      "comment" : "[navigation-action] Goes to the next moment of how a plan works"
+    },
+    "Nothing piled up." : {
+      "comment" : "Follows “Away for a week?” and answers it, warmly: no lesson became late, and the learner goes on from the one they were on."
+    },
+    "Order a drink at a café" : {
+      "comment" : "A language course's chapter, named after what you do in it."
+    },
+    "See how" : {
+      "comment" : "A button under a drawing of a video lesson: shows a drawing of a lesson where the learner moves things. It only shows, so never “Try it”.\nA button under a drawing of an app's wall of checked days: shows a drawing of a conversation."
+    },
+    "Show me" : {
+      "comment" : "A button under a drawing of the word list a language course can start with: shows what the learner's first lessons are about."
+    },
+    "Skip" : {
+      "comment" : "Leaves the story of how a plan works"
+    },
+    "Some courses start with a word list." : {
+      "comment" : "How a language course can begin: a list of words to memorize. “Yours starts with a conversation.” answers it."
+    },
+    "Sort it" : {
+      "comment" : "A button under a drawing of an exam's long list of subjects: sorts them by how much each is worth. A verb."
+    },
+    "Start here." : {
+      "comment" : "Follows “Ten tabs open?” and answers it: the first lesson of the learner's plan."
+    },
+    "Start with what counts most." : {
+      "comment" : "Follows “There’s too much to study.” and answers it: a plan starts with what gives the most points on the exam."
+    },
+    "Ten tabs open?" : {
+      "comment" : "Somebody starting to learn a subject on their own, with many pages and videos open and no idea which to begin with. “Start here.” answers it."
+    },
+    "Ten words today, gone by Friday?" : {
+      "comment" : "How words learned from a list are forgotten within days. “Here, they come back.” answers it."
+    },
+    "There’s too much to study." : {
+      "comment" : "What a candidate feels looking at everything their exam covers. “Start with what counts most.” answers it."
+    },
+    "You miss one and move on." : {
+      "comment" : "What usually happens to a question answered wrong: the learner sees the answer and goes to the next one. “Here, it comes back.” answers it."
+    },
+    "Yours starts with a conversation." : {
+      "comment" : "Follows “Some courses start with a word list.” and answers it: the first lessons teach meeting someone, then ordering a drink."
+    },
+    "apple" : {
+      "comment" : "One of a language course's first words."
+    },
+    "boy" : {
+      "comment" : "One of a language course's first words."
+    },
+    "bread" : {
+      "comment" : "One of a language course's first words."
+    },
+    "cat" : {
+      "comment" : "One of a language course's first words."
+    },
+    "days in a row" : {
+      "comment" : "After a big number, on a drawing of an app's wall of checked days: how many days in a row somebody opened it. Without the number."
+    },
+    "girl" : {
+      "comment" : "One of a language course's first words."
+    },
+    "milk" : {
+      "comment" : "One of a language course's first words."
+    }
+  },
+  "version" : "1.0"
+}

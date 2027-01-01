@@ -358,7 +358,7 @@ private struct SubjectFold<Label: View>: View {
   }
 }
 
-private func questionCount(_ count: Int) -> Text {
+func questionCount(_ count: Int) -> Text {
   Text(
     "\(count) questions", tableName: "Exam",
     comment: "[assessment-count] The number of questions in an exam or a mock exam.")
