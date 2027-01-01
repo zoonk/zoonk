@@ -1,3 +1,4 @@
+import { startLevelTestBank } from "@/lib/level-test-bank";
 import { type WritingKey } from "@zoonk/core/library/official-units/claim-writing";
 import {
   type PlannedUnit,
@@ -9,6 +10,7 @@ import { toTaughtParts } from "@zoonk/core/library/official-units/unit-parts";
 import { type KeptAt } from "@zoonk/core/library/official-units/writing-rows";
 import {
   type LanguageRun,
+  type LevelTestRun,
   type OwnLessonRun,
   type PieceRun,
   type WritingRun,
@@ -17,7 +19,7 @@ import { sleep } from "workflow";
 import { start } from "workflow/api";
 import { resolveIdentities } from "../_shared/library-identity";
 import { repeatUntil } from "../_shared/repeat-until";
-import { joinRun } from "../_shared/run-token";
+import { joinRun, waitForRun } from "../_shared/run-token";
 import { reportFromWorkflow } from "../_shared/workflow-report";
 import { lessonImagesWorkflow } from "../images/lesson-images-workflow";
 import { type LessonContentInput, lessonContentWorkflow } from "../lessons/lesson-content-workflow";
@@ -324,6 +326,21 @@ async function writeLanguage({
   await endWritingStep({ ids, state: "written" });
 }
 
+/** The app's own writer, one run for each pair whoever asks. One that fails is started again with this run. */
+async function writeLevelTest({ pair, schoolId, writingId }: LevelTestRun) {
+  const { generationId } = await startLevelTestBank({
+    analytics: { schoolId, writingId },
+    pair,
+    wait: "soon",
+  });
+
+  if (!(await waitForRun(generationId))) {
+    throw new Error("The questions of a level check weren't written");
+  }
+
+  await endWritingStep({ ids: [writingId], state: "written" });
+}
+
 const TOUCH_EVERY = "10m";
 /** Nine days, longer than every batch of a class one after the other. */
 const MAX_TOUCHES = 1296;
@@ -360,6 +377,11 @@ export async function writeContentWorkflow(key: WritingKey): Promise<void> {
 
   if (begun.kind === "language") {
     await touchUntil({ ids: [begun.writingId], work: writeLanguage(begun) });
+    return;
+  }
+
+  if (begun.kind === "levelTest") {
+    await touchUntil({ ids: [begun.writingId], work: writeLevelTest(begun) });
     return;
   }
 
