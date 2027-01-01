@@ -62,6 +62,7 @@ function Line({ children, school }: { children: React.ReactNode; school: School 
 
 function getTopic({ coming, meeting }: { coming: ComingLesson | null; meeting: TodayMeeting }) {
   const planned = meeting.plans.flatMap(({ title }) => title ?? []).join(", ");
+  const title = planned || (meeting.plans.length === 0 ? coming?.lesson?.title : undefined);
 
   return {
     picture:
@@ -71,7 +72,9 @@ function getTopic({ coming, meeting }: { coming: ComingLesson | null; meeting: T
         languages: meeting.languages,
         subjectKey: meeting.subjectKey ?? coming?.subjectKey ?? null,
       }),
-    title: planned || (meeting.plans.length === 0 ? coming?.lesson?.title : undefined),
+    // One that stands for all of a class's subjects goes by the one it's about.
+    subjectName: meeting.subjectName ?? (title ? coming?.subjectName : null) ?? null,
+    title,
   };
 }
 
@@ -167,9 +170,7 @@ export function ClassCover({
   const t = useExtracted();
   const sayUnder = useUnder();
   const { classId, day, roll } = meeting;
-  const { picture, title } = getTopic({ coming, meeting });
-  // One that stands for all of a class's subjects goes by the one it's about.
-  const subjectName = meeting.subjectName ?? (title ? coming?.subjectName : null) ?? null;
+  const { picture, subjectName, title } = getTopic({ coming, meeting });
   const name = nameClass({ ...meeting, subjectName });
   const rollHref = getRollPath({ classId, day, slot: roll?.slot });
 

@@ -27,26 +27,33 @@ export function WeeklyAmount({
   const { pending, change } = useChange();
   const [edit, setEdit] = useState(false);
   const [other, setOther] = useState(false);
-  const [picked, setPicked] = useState<string[]>([]);
+  const [selection, setSelection] = useState<string[]>();
+  const picked = selection ?? report.rule?.enrollmentIds ?? [];
   const [week] = report.weeks;
 
   if (!week) {
     return null;
   }
 
-  const minutes = report.next?.minutes ?? week.minutes;
+  const minutes = report.rule?.minutes ?? 0;
+  const scheduled = report.rule && report.rule.from > week.from;
 
   const date = format(report.starts);
 
   const next = report.starts > week.from ? t("From {date}", { date }) : null;
+
+  function close() {
+    setEdit(false);
+    setOther(false);
+    setSelection(undefined);
+  }
 
   function save(value: number) {
     change(
       () => minutesAction({ classSubjectId, enrollmentIds: value ? picked : [], minutes: value }),
       {
         onDone: () => {
-          setEdit(false);
-          setOther(false);
+          close();
           router.refresh();
         },
       },
@@ -60,14 +67,14 @@ export function WeeklyAmount({
     return <span>{label}</span>;
   }
 
-  if (!edit && (minutes > 0 || report.next)) {
+  if (!edit && (minutes > 0 || scheduled)) {
     return (
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="outline" className={ON_COVER_CLASS} onClick={() => setEdit(true)}>
           {label}
           <ChevronDownIcon aria-hidden="true" />
         </Button>
-        {report.next && <span>{next}</span>}
+        {scheduled && <span>{next}</span>}
       </div>
     );
   }
@@ -90,6 +97,9 @@ export function WeeklyAmount({
           {t("Other")}
         </Button>
       </div>
+      {!other && picked.length > 0 && (
+        <span>{t("{count} students", { count: String(picked.length) })}</span>
+      )}
       {next && <span className="text-sm">{next}</span>}
       {other && (
         <form className="flex flex-col gap-3" action={(data) => save(Number(data.get("minutes")))}>
@@ -114,7 +124,7 @@ export function WeeklyAmount({
                   type="checkbox"
                   checked={picked.includes(enrollmentId)}
                   onChange={(event) =>
-                    setPicked(
+                    setSelection(
                       event.target.checked
                         ? [...picked, enrollmentId]
                         : picked.filter((id) => id !== enrollmentId),
@@ -135,7 +145,7 @@ export function WeeklyAmount({
           <Button variant="ghost" onClick={() => save(0)}>
             {t("Stop")}
           </Button>
-          <Button variant="ghost" onClick={() => setEdit(false)}>
+          <Button variant="ghost" onClick={close}>
             {t("Cancel")}
           </Button>
         </div>

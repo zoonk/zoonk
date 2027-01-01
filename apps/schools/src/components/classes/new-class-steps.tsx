@@ -1,12 +1,13 @@
 "use client";
 
 import { Input } from "@zoonk/ui/components/input";
-import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
+import { NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { ClassCircle } from "../look/class-circle";
 import { Door, Doors } from "../look/doors";
 import { getSubjectPicture } from "../look/kind-stickers";
+import { GradePick } from "./grade-pick";
 import { PickChips } from "./pick-chips";
 import { type NewClassGrade, type NewClassSubject } from "./use-new-class";
 
@@ -36,33 +37,21 @@ function GradeField({
       picked={picked}
     />
   ) : (
-    <NativeSelect
-      aria-label={t("Grade")}
-      className="ms-auto"
-      onChange={({ target }) => {
-        if (target.value === SEVERAL) {
-          setIsSeveral(true);
-        } else {
-          onChange([target.value]);
-        }
-      }}
-      value={picked[0] ?? ""}
-    >
-      <NativeSelectOption disabled value="">
-        {t({ description: "An empty box where a school year is picked.", message: "Grade" })}
-      </NativeSelectOption>
-      {grades.map(({ key, name }) => (
-        <NativeSelectOption key={key} value={key}>
-          {name}
+    <div className="ms-auto">
+      <GradePick
+        grades={grades}
+        label={t("Grade")}
+        onPick={(key) => (key === SEVERAL ? setIsSeveral(true) : onChange([key]))}
+        value={picked[0] ?? ""}
+      >
+        <NativeSelectOption value={SEVERAL}>
+          {t({
+            description: "The last of a list of grades: a class has more than one.",
+            message: "Several grades",
+          })}
         </NativeSelectOption>
-      ))}
-      <NativeSelectOption value={SEVERAL}>
-        {t({
-          description: "The last of a list of grades: a class has more than one.",
-          message: "Several grades",
-        })}
-      </NativeSelectOption>
-    </NativeSelect>
+      </GradePick>
+    </div>
   );
 }
 

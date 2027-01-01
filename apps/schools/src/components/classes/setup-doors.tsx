@@ -6,14 +6,11 @@ import {
   getTimetablePath,
 } from "@/lib/class-paths";
 import { type SeenClass } from "@zoonk/core/schools/day/see-class";
-import { FaceStack } from "@zoonk/learn/_components/person-face";
 import { useExtracted } from "next-intl";
 import { Door, Doors } from "../look/doors";
+import { StudentStack } from "../look/student-stack";
 import { type ClassView } from "./class-setup-view";
 import { nameTaught } from "./name-taught";
-
-const MOST_FACES = 3;
-const FACE_SIZE = "44cqw";
 
 /** Everything a class is set up with, one door each. */
 export function SetupDoors({
@@ -33,18 +30,7 @@ export function SetupDoors({
     <Doors>
       <Door
         {...(students.length > 0
-          ? {
-              art: (
-                <FaceStack
-                  isNamed
-                  most={MOST_FACES}
-                  people={students
-                    .slice(0, MOST_FACES)
-                    .map(({ name, personId }) => ({ id: personId, name: name.full }))}
-                  size={FACE_SIZE}
-                />
-              ),
-            }
+          ? { art: <StudentStack students={students} /> }
           : { kind: "loginCard" as const })}
         open={{ href: getClassStudentsPath(id) }}
         title={t("Students")}

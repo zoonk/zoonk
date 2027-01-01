@@ -1,9 +1,8 @@
-import { SchoolOnly } from "@/components/app/school-only";
 import { getKindPicture } from "@/components/look/kind-stickers";
 import { SchoolCover } from "@/components/look/school-cover";
-import { AddLink } from "@/components/school/add-link";
+import { PeoplePage } from "@/components/school/people-page";
 import { StaffTiles } from "@/components/school/staff-tiles";
-import { type CurrentSchool, getCurrentSchool } from "@/lib/current-school";
+import { type CurrentSchool } from "@/lib/current-school";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getJoinAsks } from "@zoonk/core/schools/invitations/get-join-asks";
 import { getPeople } from "@zoonk/core/schools/people/get-people";
@@ -11,8 +10,6 @@ import { getStaffToInvite } from "@zoonk/core/schools/roles/get-access";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { CoverFaces } from "@zoonk/learn/_components/cover-faces";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
-import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -104,35 +101,17 @@ async function Staff({ areas, school: { id: schoolId } }: CurrentSchool) {
   );
 }
 
-async function Add() {
-  const current = await getCurrentSchool();
-  return current?.areas.roles === "change" ? <AddLink href="/people/add?who=staff" /> : null;
-}
-
 export default async function StaffPage() {
   const t = await getExtracted();
 
   return (
-    <PlaceChildPage
-      action={
-        <Suspense fallback={null}>
-          <Add />
-        </Suspense>
-      }
-      back={{
-        href: "/people",
-        label: t({
-          description: "[school] Everybody at a school: its classes, students, families and staff.",
-          message: "School",
-        }),
-      }}
+    <PeoplePage
+      add={{ can: (areas) => areas.roles === "change", href: "/people/add?who=staff" }}
+      can={({ people }) => people !== undefined}
+      next="/people/staff"
       title={t("Staff")}
     >
-      <Suspense fallback={<Skeleton className="h-64 rounded-xl" />}>
-        <SchoolOnly can={({ people }) => people !== undefined} next="/people/staff">
-          {(current) => <Staff {...current} />}
-        </SchoolOnly>
-      </Suspense>
-    </PlaceChildPage>
+      {(current) => <Staff {...current} />}
+    </PeoplePage>
   );
 }

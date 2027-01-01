@@ -52,7 +52,11 @@ export function RoundClasses({ page }: { page: RoundPage & { progress: Progress 
           return (
             <PictureCard
               art={
-                isTown ? <Crest name={row.name} /> : <ClassCircle isNamed name={row.name} size={ART} />
+                isTown ? (
+                  <Crest name={row.name} />
+                ) : (
+                  <ClassCircle isNamed name={row.name} size={ART} />
+                )
               }
               key={row.id}
               open={href ? { href } : undefined}

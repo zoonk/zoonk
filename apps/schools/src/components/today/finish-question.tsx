@@ -57,7 +57,7 @@ export function FinishAnswers({ finish: { say, saying }, isPlanned }: Asked) {
         size="lg"
         variant="outline"
       >
-        {t("Yes")}
+        {t({ description: "[pass-option] An answer to a question on the screen.", message: "Yes" })}
       </Button>
       {isPlanned ? (
         <Button
@@ -82,7 +82,10 @@ export function FinishAnswers({ finish: { say, saying }, isPlanned }: Asked) {
           size="lg"
           variant="outline"
         >
-          {t("No")}
+          {t({
+            description: "[pass-option] An answer to a question on the screen.",
+            message: "No",
+          })}
         </Button>
       )}
     </>

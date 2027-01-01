@@ -1,9 +1,9 @@
 "use client";
 
+import { getKindPicture } from "@/components/look/kind-stickers";
 import { KindPicture } from "@/components/look/picture";
 import { SchoolCover } from "@/components/look/school-cover";
 import { WaitingCards } from "@/components/look/waiting-cards";
-import { getKindPicture } from "@/components/look/kind-stickers";
 import { getRoundPath } from "@/lib/rounds/round-paths";
 import { type getTownTests } from "@zoonk/core/schools/rounds/town-tests";
 import { CoverShelf } from "@zoonk/learn/_components/cover";

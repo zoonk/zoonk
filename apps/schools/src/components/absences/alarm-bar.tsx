@@ -70,7 +70,7 @@ export function AlarmBar({ first, schoolId }: { first: Alarms; schoolId: string 
   return (
     shown.length > 0 && (
       <section
-        className="bg-warning text-foreground [body:has([data-slot=missing-covers])_&]:hidden sticky top-0 z-40 -mx-(--page-gutter) flex items-center gap-3 px-(--page-gutter) py-3 dark:text-black"
+        className="bg-warning text-foreground sticky top-0 z-40 -mx-(--page-gutter) flex items-center gap-3 px-(--page-gutter) py-3 dark:text-black [body:has([data-slot=missing-covers])_&]:hidden"
         data-slot="alarm-bar"
         role="alert"
       >

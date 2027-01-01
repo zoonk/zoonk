@@ -4,6 +4,7 @@ import { DiaryChoices } from "@/components/diary/diary-choices";
 import { DiaryPapers } from "@/components/diary/diary-papers";
 import { DiaryPrint } from "@/components/diary/diary-print";
 import { ExportAttendance } from "@/components/diary/export-attendance";
+import { readClassAddress } from "@/lib/read-class-address";
 import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getDiaryPath, getPapersPath, getRollPath } from "@/lib/school-paths";
@@ -21,7 +22,6 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
-import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { PrintArea } from "@zoonk/print/print-area";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -50,15 +50,11 @@ function listDaysToFinish(documents: readonly DiaryDocument[]): string[] {
   return [...new Set(days)].toSorted();
 }
 
-async function Diary({ params, searchParams }: Props) {
-  const [t, language, { classId: asked }, query] = await Promise.all([
+async function Diary(props: Props) {
+  const [t, { classId, language, query }] = await Promise.all([
     getExtracted(),
-    getAppLocale(),
-    params,
-    searchParams,
+    readClassAddress(props),
   ]);
-
-  const classId = readId(asked) ?? notFound();
 
   const answer = await getDiary({
     classId,

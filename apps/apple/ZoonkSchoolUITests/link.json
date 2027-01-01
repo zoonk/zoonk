@@ -41,7 +41,8 @@
           "timeZone": "America/Los_Angeles",
           "title": "About Ava",
           "words": "Can Ava stay until 4:30 on Thursday to finish the science poster?",
-          "writtenIn": "en"
+          "writtenIn": "en",
+          "senderId": null
         }
       }
     },
@@ -83,7 +84,8 @@
           "timeZone": "America/Los_Angeles",
           "title": "About Ava",
           "words": "Can Ava stay until 4:30 on Thursday to finish the science poster?",
-          "writtenIn": "en"
+          "writtenIn": "en",
+          "senderId": null
         }
       }
     },

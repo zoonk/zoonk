@@ -5,7 +5,7 @@ import { expect, test } from "@zoonk/e2e/fixtures";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
-import { signInAgain } from "./account";
+import { pressLogOut, signInAgain } from "./account";
 import { holdUpCards } from "./hold-up-cards";
 import { signInTeacher } from "./teacher";
 
@@ -59,6 +59,17 @@ async function markOffline({
   await page.reload();
   await page.getByRole("link", { name: "Take attendance" }).click();
   await page.getByRole("checkbox", { name: "Student 2" }).click();
+}
+
+/** Marks one student as away while nothing gets to the school, so it's on this device and nowhere else. */
+async function leaveUnsent({ classId, page }: { classId: string; page: Page }) {
+  await page.route("**/api/attendance", (route) => route.abort());
+  await page.goto(`/classes/${classId}/attendance`);
+  await page.getByRole("checkbox", { name: "Student 2" }).click();
+  await page.getByRole("button", { name: "Done" }).click();
+
+  // The page they left keeps the same words, out of sight.
+  await expect(page.getByRole("status").filter({ hasText: "Saved on this device" })).toBeVisible();
 }
 
 test("attendance taken with no signal stays on the phone and reaches the school by itself", async ({
@@ -127,17 +138,9 @@ test("attendance that isn't sent outlives its teacher logging out, and goes once
 }) => {
   const { classId, email, listMarks } = await signInToTakeAttendance({ baseURL, context });
 
-  await page.route("**/api/attendance", (route) => route.abort());
-  await page.goto(`/classes/${classId}/attendance`);
-  await page.getByRole("checkbox", { name: "Student 2" }).click();
-  await page.getByRole("button", { name: "Done" }).click();
-
-  // The page they left keeps the same words, out of sight.
-  await expect(page.getByRole("status").filter({ hasText: "Saved on this device" })).toBeVisible();
-
+  await leaveUnsent({ classId, page });
   await page.goto("/today");
-  await page.getByRole("button", { name: "Grace Lin" }).click();
-  await page.getByRole("menuitem", { name: "Log out" }).click();
+  await pressLogOut(page, "Grace Lin");
   await page.getByRole("alertdialog").getByRole("button", { name: "Log out" }).click();
 
   await expect(page).not.toHaveURL(/\/today$/u);
@@ -157,13 +160,7 @@ test("another teacher logging out of a shared device neither sees nor sends what
 }) => {
   const { classId, listMarks } = await signInToTakeAttendance({ baseURL, context });
   const sent: string[] = [];
-
-  await page.route("**/api/attendance", (route) => route.abort());
-  await page.goto(`/classes/${classId}/attendance`);
-  await page.getByRole("checkbox", { name: "Student 2" }).click();
-  await page.getByRole("button", { name: "Done" }).click();
-
-  await expect(page.getByRole("status").filter({ hasText: "Saved on this device" })).toBeVisible();
+  await leaveUnsent({ classId, page });
 
   // The device has the first teacher's day until the app says somebody else is signed in.
   await signInTeacher({ baseURL, context });
@@ -176,8 +173,7 @@ test("another teacher logging out of a shared device neither sees nor sends what
   });
 
   await page.goto("/today");
-  await page.getByRole("button", { name: "Grace Lin" }).click();
-  await page.getByRole("menuitem", { name: "Log out" }).click();
+  await pressLogOut(page, "Grace Lin");
 
   await expect(page).not.toHaveURL(/\/today$/u);
 

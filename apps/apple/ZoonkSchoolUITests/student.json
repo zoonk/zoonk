@@ -52,7 +52,8 @@
               "subject": {
                 "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
                 "key": "science",
-                "name": { "en": "Science", "es": "Ciencias" }
+                "name": { "en": "Science", "es": "Ciencias" },
+                "language": null
               },
               "title": "A plant in the dark",
               "opensOn": null,
@@ -72,7 +73,8 @@
               "subject": {
                 "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
                 "key": "english",
-                "name": { "en": "English language arts", "es": "Inglés" }
+                "name": { "en": "English language arts", "es": "Inglés" },
+                "language": null
               },
               "title": "The octopus who escaped",
               "opensOn": null,
@@ -92,7 +94,8 @@
               "subject": {
                 "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
                 "key": "english",
-                "name": { "en": "English language arts", "es": "Inglés" }
+                "name": { "en": "English language arts", "es": "Inglés" },
+                "language": null
               },
               "title": "The Lion and the Mouse",
               "opensOn": null,
@@ -112,7 +115,8 @@
               "subject": {
                 "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
                 "key": "english",
-                "name": { "en": "English language arts", "es": "Inglés" }
+                "name": { "en": "English language arts", "es": "Inglés" },
+                "language": null
               },
               "title": "The Crow and the Pitcher",
               "opensOn": null,
@@ -132,7 +136,8 @@
               "subject": {
                 "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
                 "key": "english",
-                "name": { "en": "English language arts", "es": "Inglés" }
+                "name": { "en": "English language arts", "es": "Inglés" },
+                "language": null
               },
               "title": "The bridge of roots",
               "opensOn": null,
@@ -152,7 +157,8 @@
               "subject": {
                 "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
                 "key": "english",
-                "name": { "en": "English language arts", "es": "Inglés" }
+                "name": { "en": "English language arts", "es": "Inglés" },
+                "language": null
               },
               "title": "Your street",
               "opensOn": null,
@@ -172,7 +178,8 @@
               "subject": {
                 "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
                 "key": "science",
-                "name": { "en": "Science", "es": "Ciencias" }
+                "name": { "en": "Science", "es": "Ciencias" },
+                "language": null
               },
               "title": "Two plants",
               "opensOn": null,
@@ -197,7 +204,8 @@
             "subject": {
               "id": "6a69be74-632b-734f-8767-c1656aa11477",
               "key": "math",
-              "name": { "en": "Mathematics", "es": "Matemáticas" }
+              "name": { "en": "Mathematics", "es": "Matemáticas" },
+              "language": null
             },
             "title": "Paint that matches",
             "opensOn": null,
@@ -205,7 +213,8 @@
           },
           "goal": { "share": 1 },
           "languages": ["en"],
-          "today": "2026-12-24"
+          "today": "2026-12-24",
+          "speaking": []
         }
       }
     }

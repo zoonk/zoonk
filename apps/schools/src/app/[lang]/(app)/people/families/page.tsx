@@ -1,10 +1,9 @@
-import { SchoolOnly } from "@/components/app/school-only";
 import { getKindPicture } from "@/components/look/kind-stickers";
 import { SchoolCover } from "@/components/look/school-cover";
-import { AddLink } from "@/components/school/add-link";
 import { AdultTiles } from "@/components/school/adult-tiles";
 import { ClassRow, pickClass } from "@/components/school/class-row";
-import { type CurrentSchool, getCurrentSchool } from "@/lib/current-school";
+import { PeoplePage } from "@/components/school/people-page";
+import { type CurrentSchool } from "@/lib/current-school";
 import { readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getClasses } from "@zoonk/core/schools/classes/get-classes";
@@ -12,11 +11,8 @@ import { getPeople } from "@zoonk/core/schools/people/get-people";
 import { getFamiliesLeft } from "@zoonk/core/schools/roles/get-access";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
-import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/people/families">;
 
@@ -102,40 +98,19 @@ async function Families({
   );
 }
 
-async function Add() {
-  const current = await getCurrentSchool();
-  return current?.areas.contacts === "change" ? <AddLink /> : null;
-}
-
 export default async function FamiliesPage({ searchParams }: Props) {
   const t = await getExtracted();
 
   return (
-    <PlaceChildPage
-      action={
-        <Suspense fallback={null}>
-          <Add />
-        </Suspense>
+    <PeoplePage
+      add={{ can: (areas) => areas.contacts === "change" }}
+      can={({ people }, { hasFamilies, keepsRecords }) =>
+        people !== undefined && hasFamilies && keepsRecords
       }
-      back={{
-        href: "/people",
-        label: t({
-          description: "[school] Everybody at a school: its classes, students, families and staff.",
-          message: "School",
-        }),
-      }}
+      next="/people/families"
       title={t("Families")}
     >
-      <Suspense fallback={<Skeleton className="h-64 rounded-xl" />}>
-        <SchoolOnly
-          can={({ people }, { hasFamilies, keepsRecords }) =>
-            people !== undefined && hasFamilies && keepsRecords
-          }
-          next="/people/families"
-        >
-          {(current) => <Families {...current} searchParams={searchParams} />}
-        </SchoolOnly>
-      </Suspense>
-    </PlaceChildPage>
+      {(current) => <Families {...current} searchParams={searchParams} />}
+    </PeoplePage>
   );
 }

@@ -77,7 +77,11 @@ async function Days({ params }: Props) {
       }
       back={{
         href: getClassPlanPath(classId),
-        label: t({ description: "[noun] What a class is going to be taught.", message: "Plan" }),
+        label: t({
+          description: "[noun] What a class is going to be taught.",
+          id: "classPlan",
+          message: "Plan",
+        }),
       }}
       title={await getTitle()}
     >

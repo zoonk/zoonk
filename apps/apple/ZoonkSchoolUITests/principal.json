@@ -476,7 +476,8 @@
             "name": "Jill Moss",
             "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
             "withId": "cca04820-ee78-72b6-8d77-11aa12362e11",
-            "words": "Yes, both of them can come. The library is open until 5."
+            "words": "Yes, both of them can come. The library is open until 5.",
+            "relation": null
           }
         ]
       }

@@ -60,6 +60,44 @@ function useStudentPlaces({
   ];
 }
 
+/** Everybody in the school for who runs it, and for a teacher the classes they teach. */
+function useClassesPlace({
+  areas = NOWHERE,
+  isLeader,
+  kind,
+  onlyClassId,
+}: Pick<SchoolMenu, "areas" | "kind" | "onlyClassId"> & { isLeader: boolean }):
+  | FramePlace
+  | undefined {
+  const t = useExtracted();
+
+  if (isLeader) {
+    return {
+      covers: ["/classes"],
+      href: "/people",
+      icon: UsersIcon,
+      label: t({
+        description: "[menu] Everybody in the school: its classes, students, families and staff.",
+        id: "wholeSchool",
+        message: "School",
+      }),
+      tab: true,
+    };
+  }
+
+  if (!areas.classes || kind === "network") {
+    return undefined;
+  }
+
+  return {
+    covers: ["/classes"],
+    href: onlyClassId ? `/classes/${onlyClassId}` : "/classes",
+    icon: PresentationIcon,
+    label: t({ description: "The groups of students a school teaches.", message: "Classes" }),
+    tab: true,
+  };
+}
+
 /**
  * Four at most, the same on a computer and a phone. What isn't a tab is under the face on a phone. Whoever only pays has
  * the bill and nothing around it, and a child who doesn't read yet has their Today.
@@ -76,13 +114,13 @@ export function useSchoolPlaces({
   onlyClassId,
 }: SchoolMenu): FramePlace[] {
   const t = useExtracted();
+  const isLeader = runsSchool(areas, { kind });
   const studentPlaces = useStudentPlaces({ hasLessons, isStudent, myMarks });
+  const classesPlace = useClassesPlace({ areas, isLeader, kind, onlyClassId });
 
   if (isYoung || onlySeesMoney(areas)) {
     return [];
   }
-
-  const isLeader = runsSchool(areas, { kind });
 
   const library = canUseLibrary(areas, { hasLessons })
     ? {
@@ -96,29 +134,7 @@ export function useSchoolPlaces({
   const places: (FramePlace | undefined)[] = [
     { covers: ["/schools"], href: "/today", icon: SunIcon, label: t("Today"), tab: true },
     ...studentPlaces,
-    isLeader
-      ? {
-          covers: ["/classes"],
-          href: "/people",
-          icon: UsersIcon,
-          label: t({
-            description:
-              "[menu] Everybody in the school: its classes, students, families and staff.",
-            id: "wholeSchool",
-            message: "School",
-          }),
-          tab: true,
-        }
-      : undefined,
-    areas.classes && !isLeader && kind !== "network"
-      ? {
-          covers: ["/classes"],
-          href: onlyClassId ? `/classes/${onlyClassId}` : "/classes",
-          icon: PresentationIcon,
-          label: t({ description: "The groups of students a school teaches.", message: "Classes" }),
-          tab: true,
-        }
-      : undefined,
+    classesPlace,
     isLeader ? undefined : library,
     hasMessages
       ? { href: "/messages", icon: MessageCircleIcon, label: t("Messages"), tab: true }
