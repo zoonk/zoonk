@@ -1,7 +1,8 @@
 "use client";
 
-import { type CompanyCourse, isCourse } from "@zoonk/core/brands/lessons/company-course";
+import { type CompanyCourse } from "@zoonk/core/brands/lessons/company-course";
 import { type NextCompanyLesson } from "@zoonk/core/brands/lessons/contract";
+import { isCourse } from "@zoonk/core/brands/lessons/course-lessons";
 import { type StepContentByKind } from "@zoonk/core/library/steps/contract/step-contract";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import {

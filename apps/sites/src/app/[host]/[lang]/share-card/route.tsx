@@ -1,6 +1,6 @@
 import { getSiteLook, toCompany } from "@/lib/site";
-import { listCourseLessons } from "@zoonk/core/brands/lessons/company-course";
 import { findCompanyCourse } from "@zoonk/core/brands/lessons/company-courses";
+import { listCourseLessons } from "@zoonk/core/brands/lessons/course-lessons";
 import { getRequestSite, getSitePage } from "@zoonk/core/brands/sites/get-site";
 import { fetchImage, getPngDataUrl } from "@zoonk/core/images/drawable-image";
 import { satoriFonts } from "@zoonk/core/images/satori-fonts";

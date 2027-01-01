@@ -3,15 +3,10 @@ import { cacheLife, cacheTag } from "next/cache";
 import { siteTag } from "../../cache/tags";
 import { getLoadedPlayableLesson } from "../../lesson-player/get-playable-library-lesson";
 import { hadAddress } from "./_utils/lesson-addresses";
-import {
-  type CompanyCourse,
-  type CourseLesson,
-  type CoverPicture,
-  isCourse,
-  listCourseLessons,
-} from "./company-course";
+import { type CompanyCourse, type CourseLesson, type CoverPicture } from "./company-course";
 import { type PlacedCourse, findCompanyCourse, listPlacedCourses } from "./company-courses";
 import { type CompanyLesson, type NextCompanyLesson } from "./contract";
+import { isCourse, listCourseLessons } from "./course-lessons";
 
 type Found = NonNullable<Awaited<ReturnType<typeof findCompanyCourse>>>;
 type LessonAddress = Pick<NextCompanyLesson, "courseSlug" | "lessonSlug">;

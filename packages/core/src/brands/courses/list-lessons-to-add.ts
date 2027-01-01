@@ -3,8 +3,8 @@ import { db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { openTeamPage } from "../_utils/team-page";
-import { isCourse, listCourseLessons } from "../lessons/company-course";
 import { listPlacedCourses } from "../lessons/company-courses";
+import { isCourse, listCourseLessons } from "../lessons/course-lessons";
 import { listOutlineLessons } from "./_utils/outline-lessons";
 
 export type LessonToAdd = { id: string; product: string; title: string };

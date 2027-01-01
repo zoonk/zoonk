@@ -1,7 +1,7 @@
 import "server-only";
 import { db } from "@zoonk/db";
-import { getPageLessonTitle, listCourseLessons } from "../company-course";
 import { listCompanyCourses } from "../company-courses";
+import { getPageLessonTitle, listCourseLessons } from "../course-lessons";
 import { LIVE_PAGE } from "../page-lesson-where";
 
 /** The lesson while anyone can open it: listed on a live page, in a language the page is offered in. */

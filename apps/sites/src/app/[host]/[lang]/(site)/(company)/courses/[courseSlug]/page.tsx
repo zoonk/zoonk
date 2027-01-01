@@ -1,6 +1,6 @@
 import { getPublicPageMetadata } from "@/lib/public-page-metadata";
 import { readVisitedCourse } from "@/lib/visited-lesson";
-import { isCourse } from "@zoonk/core/brands/lessons/company-course";
+import { isCourse } from "@zoonk/core/brands/lessons/course-lessons";
 import { CourseScreen } from "@zoonk/learner-web/company/course-screen";
 import { getCourseHref } from "@zoonk/learner-web/company/lesson-href";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";

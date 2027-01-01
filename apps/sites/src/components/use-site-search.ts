@@ -1,7 +1,7 @@
 "use client";
 
 import { readSearchedAction } from "@/lib/page-actions";
-import { isCourse } from "@zoonk/core/brands/lessons/company-course";
+import { isCourse } from "@zoonk/core/brands/lessons/course-lessons";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { findCourses, indexCourses } from "@zoonk/learner-web/company/find-courses";
 import { type FinderEntry, toFinderEntries } from "@zoonk/learner-web/company/finder-entries";

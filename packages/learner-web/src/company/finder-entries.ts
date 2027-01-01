@@ -1,10 +1,6 @@
 import { type BrandCourse } from "@zoonk/core/brands/directory/contract";
-import {
-  type CompanyCourse,
-  type CourseLesson,
-  isCourse,
-  listCourseLessons,
-} from "@zoonk/core/brands/lessons/company-course";
+import { type CompanyCourse, type CourseLesson } from "@zoonk/core/brands/lessons/company-course";
+import { isCourse, listCourseLessons } from "@zoonk/core/brands/lessons/course-lessons";
 import { type LessonWords, type SaidInLesson } from "./read-lesson-words";
 
 export type FinderEntry = {

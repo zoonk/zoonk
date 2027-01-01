@@ -1,6 +1,6 @@
 "use client";
 
-import { isCourse } from "@zoonk/core/brands/lessons/company-course";
+import { isCourse } from "@zoonk/core/brands/lessons/course-lessons";
 import {
   type PageOrder,
   type PlacedCourse,

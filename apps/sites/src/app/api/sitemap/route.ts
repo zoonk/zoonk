@@ -1,6 +1,6 @@
 import { getSiteLanguages } from "@/lib/site";
-import { isCourse, listCourseLessons } from "@zoonk/core/brands/lessons/company-course";
 import { listCompanyCourses } from "@zoonk/core/brands/lessons/company-courses";
+import { isCourse, listCourseLessons } from "@zoonk/core/brands/lessons/course-lessons";
 import { listBrandOpenings } from "@zoonk/core/brands/openings/get-openings";
 import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
 import { listSiteProducts } from "@zoonk/core/brands/sites/site-content";

@@ -161,6 +161,7 @@
     "./brands/lessons/company-courses": "./src/brands/lessons/company-courses.ts",
     "./brands/lessons/contract": "./src/brands/lessons/contract.ts",
     "./brands/lessons/count-lesson-visit": "./src/brands/lessons/count-lesson-visit.ts",
+    "./brands/lessons/course-lessons": "./src/brands/lessons/course-lessons.ts",
     "./brands/lessons/cover-icon": "./src/brands/lessons/cover-icon.ts",
     "./brands/lessons/cover-icon-lines": "./src/brands/lessons/cover-icon-lines.ts",
     "./brands/lessons/cover-icons": "./src/brands/lessons/cover-icons.ts",

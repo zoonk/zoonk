@@ -1,4 +1,5 @@
-import { type CompanyCourse, isCourse } from "@zoonk/core/brands/lessons/company-course";
+import { type CompanyCourse } from "@zoonk/core/brands/lessons/company-course";
+import { isCourse } from "@zoonk/core/brands/lessons/course-lessons";
 
 /** `home` is where the app keeps the company's pages: `/b/acme`, or nothing on its own site. */
 export function getLessonHref({

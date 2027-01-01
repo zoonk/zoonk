@@ -1,11 +1,8 @@
 "use client";
 
 import { type BrandCourse } from "@zoonk/core/brands/directory/contract";
-import {
-  type CompanyCourse,
-  type CourseLesson,
-  listCourseLessons,
-} from "@zoonk/core/brands/lessons/company-course";
+import { type CompanyCourse, type CourseLesson } from "@zoonk/core/brands/lessons/company-course";
+import { listCourseLessons } from "@zoonk/core/brands/lessons/course-lessons";
 import { DaySegment } from "@zoonk/learn/_components/day-segments";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";

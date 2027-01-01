@@ -1,6 +1,7 @@
 "use client";
 
-import { type CompanyCourse, listCourseLessons } from "@zoonk/core/brands/lessons/company-course";
+import { type CompanyCourse } from "@zoonk/core/brands/lessons/company-course";
+import { listCourseLessons } from "@zoonk/core/brands/lessons/course-lessons";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { CourseScreen } from "@zoonk/learner-web/company/course-screen";
 import { keepFinishedLesson } from "@zoonk/learner-web/company/finished-lessons";

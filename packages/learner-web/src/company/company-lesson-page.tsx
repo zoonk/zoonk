@@ -1,4 +1,4 @@
-import { getPageLessonTitle } from "@zoonk/core/brands/lessons/company-course";
+import { getPageLessonTitle } from "@zoonk/core/brands/lessons/course-lessons";
 import { type PageLesson } from "@zoonk/core/brands/lessons/get-company-lesson";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { CompanyLessonPlayer } from "./company-lesson-player";

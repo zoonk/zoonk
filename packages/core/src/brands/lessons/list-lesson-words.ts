@@ -7,8 +7,8 @@ import { cacheLife, cacheTag } from "next/cache";
 import { siteTag } from "../../cache/tags";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { readScreenTexts } from "../changes/_utils/screen-lines";
-import { listCourseLessons } from "./company-course";
 import { listCompanyCourses } from "./company-courses";
+import { listCourseLessons } from "./course-lessons";
 import { type LessonWords } from "./lesson-words-contract";
 
 const TABLE_RULE = /^[\s|:-]+$/u;

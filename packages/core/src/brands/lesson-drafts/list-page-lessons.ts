@@ -4,8 +4,9 @@ import { OWN_FILES_WEB_PATH, toOwnFileUrl } from "@zoonk/utils/user-blobs";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { type TeamPage, openTeamPage } from "../_utils/team-page";
-import { type LessonCover, isCourse, listCourseLessons } from "../lessons/company-course";
+import { type LessonCover } from "../lessons/company-course";
 import { listCompanyCourses } from "../lessons/company-courses";
+import { isCourse, listCourseLessons } from "../lessons/course-lessons";
 import { getIconLine } from "../lessons/cover-icon";
 import { OWN_PICTURE } from "../lessons/cover-icons";
 import {

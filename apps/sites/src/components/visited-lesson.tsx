@@ -1,6 +1,6 @@
 import { getPublicPageMetadata } from "@/lib/public-page-metadata";
 import { readVisitedLesson } from "@/lib/visited-lesson";
-import { getPageLessonTitle } from "@zoonk/core/brands/lessons/company-course";
+import { getPageLessonTitle } from "@zoonk/core/brands/lessons/course-lessons";
 import { isPrivateSite } from "@zoonk/core/brands/sites/private-site";
 import { CompanyLessonPage } from "@zoonk/learner-web/company/company-lesson-page";
 import { CompanyLessonSkeleton } from "@zoonk/learner-web/company/company-lesson-skeleton";

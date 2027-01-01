@@ -3,7 +3,7 @@ import { db, foundRow } from "@zoonk/db";
 import { AcademyCourseKind } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { isCourse, listCourseLessons } from "../../lessons/company-course";
+import { isCourse, listCourseLessons } from "../../lessons/course-lessons";
 import { OWN_PICTURE } from "../../lessons/cover-icons";
 import { type PlacedCourse, readPageOrder } from "../../lessons/page-order";
 import { siteUrl } from "../../sites/site-url";

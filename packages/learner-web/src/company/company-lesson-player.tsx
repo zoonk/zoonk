@@ -1,11 +1,8 @@
 "use client";
 
-import {
-  type CompanyCourse,
-  type CoverPicture,
-  isCourse,
-} from "@zoonk/core/brands/lessons/company-course";
+import { type CompanyCourse, type CoverPicture } from "@zoonk/core/brands/lessons/company-course";
 import { type NextCompanyLesson } from "@zoonk/core/brands/lessons/contract";
+import { isCourse } from "@zoonk/core/brands/lessons/course-lessons";
 import { type LessonPlace } from "@zoonk/core/lesson-player/lesson-place-contract";
 import { type PlayableLibraryLesson } from "@zoonk/core/lesson-player/playable-lesson";
 import { UntrackedLearnProvider } from "@zoonk/learn/learn-provider";

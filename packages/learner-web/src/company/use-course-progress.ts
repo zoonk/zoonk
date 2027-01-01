@@ -1,10 +1,7 @@
 "use client";
 
-import {
-  type CompanyCourse,
-  type CourseLesson,
-  listCourseLessons,
-} from "@zoonk/core/brands/lessons/company-course";
+import { type CompanyCourse, type CourseLesson } from "@zoonk/core/brands/lessons/company-course";
+import { listCourseLessons } from "@zoonk/core/brands/lessons/course-lessons";
 import { useFinishedLessons } from "./finished-lessons";
 
 export type CoursePart = { id: string; share: number };

@@ -1,9 +1,9 @@
+import { type CompanyCourse } from "@zoonk/core/brands/lessons/company-course";
 import {
-  type CompanyCourse,
   getPageLessonTitle,
   isCourse,
   listCourseLessons,
-} from "@zoonk/core/brands/lessons/company-course";
+} from "@zoonk/core/brands/lessons/course-lessons";
 import { type PageLesson } from "@zoonk/core/brands/lessons/get-company-lesson";
 import {
   type PlayableLibraryLesson,

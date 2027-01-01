@@ -1,4 +1,5 @@
-import { type CompanyCourse, isCourse } from "@zoonk/core/brands/lessons/company-course";
+import { type CompanyCourse } from "@zoonk/core/brands/lessons/company-course";
+import { isCourse } from "@zoonk/core/brands/lessons/course-lessons";
 import { useExtracted } from "next-intl";
 import { CompanyCourseRow, LessonRow } from "./lesson-row";
 import { CourseRows, TitleRows } from "./title-rows";

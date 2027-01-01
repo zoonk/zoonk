@@ -1,8 +1,8 @@
 import { ProfileNotFound } from "@/components/brands/profile-page";
 import { getCourseShareCardStaticParams } from "@/data/catalog/catalog-static-params";
 import { readBrand } from "@/lib/brands/read-brand";
-import { isCourse } from "@zoonk/core/brands/lessons/company-course";
 import { findCompanyCourse } from "@zoonk/core/brands/lessons/company-courses";
+import { isCourse } from "@zoonk/core/brands/lessons/course-lessons";
 import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
 import { CourseScreen } from "@zoonk/learner-web/company/course-screen";
 import { getCourseHref } from "@zoonk/learner-web/company/lesson-href";
