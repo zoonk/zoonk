@@ -1,26 +1,38 @@
 "use client";
+import { Pager } from "@/components/look/pager";
+import { StudentWall } from "@/components/look/student-wall";
+import { ThingHead } from "@/components/look/thing-head";
+import { getClassPath } from "@/lib/school-paths";
 import { toCsv } from "@/lib/to-csv";
 import { type LanguageWeeks } from "@zoonk/core/schools/language/language-weeks";
-import { PersonFace } from "@zoonk/learn/_components/person-face";
+import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header";
 import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
-import { LearnLink } from "@zoonk/learn/learn-link";
-import { Button } from "@zoonk/ui/components/button";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { downloadFile } from "@zoonk/utils/download";
-import { ChevronLeftIcon, ChevronRightIcon, DownloadIcon } from "lucide-react";
+import { DownloadIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
-import { classProgress, weekRows, weeklyShare } from "./week";
+import { type WeekStudent, classProgress, weekRows, weeklyShare } from "./week";
+
+function group({ minutes, target }: WeekStudent) {
+  if (!target) {
+    return 2;
+  }
+
+  return minutes < target ? 0 : 1;
+}
 
 export function Roster({
   classSubjectId,
   report,
+  index,
 }: {
   classSubjectId: string;
   report: LanguageWeeks;
+  index: number;
 }) {
   const t = useExtracted();
   const format = useFormatIsoDate();
-  const [index, setIndex] = useState(0);
   const { weeks } = report;
   const week = weeks[index];
 
@@ -29,8 +41,9 @@ export function Roster({
   }
 
   const { done, count } = classProgress(week);
-
-  const date = (day: string) => format(day);
+  const path = `/classes/language/${classSubjectId}`;
+  const earlier = weeks[index + 1];
+  const date = format(week.from);
 
   function download() {
     const rows = weekRows(weeks, t("Student"), ({ from, minutes }) =>
@@ -40,56 +53,54 @@ export function Roster({
     downloadFile(toCsv(rows), "minutes.csv", "text/csv;charset=utf-8");
   }
 
+  const readout = count
+    ? t("{done} of {count} did it", { count: String(count), done: String(done) })
+    : t("No weekly goal");
+
+  const title = index === 0 ? t("Minutes this week") : t("Week of {date}", { date });
+
+  const back = index
+    ? { href: path, label: t("This week") }
+    : { href: getClassPath(report.classId), label: t("Class") };
+
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-2">
-        <Button
-          variant="ghost"
-          disabled={index === weeks.length - 1}
-          aria-label={t("Earlier week")}
-          onClick={() => setIndex(index + 1)}
-        >
-          <ChevronLeftIcon aria-hidden="true" />
-        </Button>
-        <span className="grow">{t("Week of {date}", { date: date(week.from) })}</span>
-        <Button
-          variant="ghost"
-          disabled={!index}
-          aria-label={t("Next week")}
-          onClick={() => setIndex(index - 1)}
-        >
-          <ChevronRightIcon aria-hidden="true" />
-        </Button>
-        {report.canExport && (
-          <Button variant="outline" onClick={download} aria-label={t("Download all weeks")}>
-            <DownloadIcon aria-hidden="true" />
-          </Button>
-        )}
-      </div>
-      <h2 aria-live="polite" className="text-xl font-semibold">
-        {count
-          ? t("{done} of {count} did it", { count: String(count), done: String(done) })
-          : t("No weekly goal")}
-      </h2>
-      <div className="divide-y">
-        {week.students.map((student) => (
-          <LearnLink
-            key={student.enrollmentId}
-            href={`/classes/language/${classSubjectId}/${student.personId}?week=${week.from}`}
-            className="hover:bg-muted flex items-center gap-4 py-3"
-          >
-            <PersonFace
-              person={{ id: student.personId, name: student.name.full }}
-              share={weeklyShare(student)}
+    <PlaceChildPage
+      back={back}
+      actions={
+        report.canExport && (
+          <TaskHeaderMenu>
+            <DropdownMenuItem onClick={download}>
+              <DownloadIcon aria-hidden="true" />
+              {t("Download all weeks")}
+            </DropdownMenuItem>
+          </TaskHeaderMenu>
+        )
+      }
+      header={
+        <ThingHead
+          title={title}
+          readout={readout}
+          line={
+            <Pager
+              current={index + 1}
+              of={weeks.length}
+              open={{ href: earlier ? `${path}?week=${earlier.from}` : path }}
             />
-            <span className="grow font-medium">{student.name.full}</span>
-            <span className="text-muted-foreground tabular-nums">
-              {t("{minutes} min", { minutes: String(student.minutes) })}
-            </span>
-            <ChevronRightIcon aria-hidden="true" className="size-4" />
-          </LearnLink>
-        ))}
-      </div>
-    </div>
+          }
+        />
+      }
+    >
+      <StudentWall
+        students={week.students
+          .toSorted((a, b) => group(a) - group(b))
+          .map((student) => ({
+            detail: t("{minutes} min", { minutes: String(student.minutes) }),
+            href: `${path}/${student.personId}?week=${week.from}`,
+            name: student.name,
+            personId: student.personId,
+            share: weeklyShare(student),
+          }))}
+      />
+    </PlaceChildPage>
   );
 }

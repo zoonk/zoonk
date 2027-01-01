@@ -1,10 +1,10 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
-import { BringLanguages, CheckLanguages } from "@/components/language/bring-languages";
+import { BringLanguages } from "@/components/language/bring-languages";
+import { CheckLanguages } from "@/components/language/check-languages";
 import { languageOptions } from "@/components/language/language-options";
 import { getCurrentSchool } from "@/lib/current-school";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getImport } from "@zoonk/core/schools/imports/get-import";
-import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getExtracted } from "next-intl/server";
@@ -17,11 +17,7 @@ export async function generateMetadata() {
   return { title: t("Classes from Duolingo") };
 }
 async function MoveClasses({ searchParams }: Props) {
-  const [current, { list }, t] = await Promise.all([
-    getCurrentSchool(),
-    searchParams,
-    getExtracted(),
-  ]);
+  const [current, { list }] = await Promise.all([getCurrentSchool(), searchParams]);
 
   if (!current) {
     return <SignInGate next="/classes/duolingo" />;
@@ -34,23 +30,16 @@ async function MoveClasses({ searchParams }: Props) {
     notFound();
   }
 
-  return (
-    <PlaceChildPage
-      title={t("Classes from Duolingo")}
-      measure="column"
-      back={{ href: "/classes", label: t("Classes") }}
-    >
-      {list && seen ? (
-        <CheckLanguages
-          languages={await languageOptions()}
-          schoolId={schoolId}
-          importId={list}
-          seen={seen}
-        />
-      ) : (
-        <BringLanguages schoolId={schoolId} />
-      )}
-    </PlaceChildPage>
+  return list && seen ? (
+    <CheckLanguages
+      key={list}
+      languages={await languageOptions()}
+      schoolId={schoolId}
+      importId={list}
+      seen={seen}
+    />
+  ) : (
+    <BringLanguages schoolId={schoolId} />
   );
 }
 export default function DuolingoPage({ searchParams }: Props) {
