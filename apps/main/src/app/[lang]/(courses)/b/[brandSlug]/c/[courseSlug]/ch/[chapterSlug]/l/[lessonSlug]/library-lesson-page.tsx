@@ -196,7 +196,7 @@ export async function LibraryLessonPage({
                 phone={[90, 0, 280, 6]}
                 subject={subject}
               />
-              <Cast at={[-10, 470, 250, -6]} layer={3} name="zu-wow" phone={[10, 210, 145, -6]} />
+              <Cast at={[-10, 470, 250, -6]} eager layer={3} name="zu-wow" phone={[10, 210, 145, -6]} />
             </Scene>
           )
         }

@@ -49,7 +49,7 @@ export function CourseScene({
     <Scene height={860} phone={510}>
       <CourseArtPiece course={course} layer={1} subject={subject} {...places.art} />
       <LessonCardLink layer={3} lesson={lesson} {...places.card} />
-      <Cast at={[-10, 570, 230, -6]} layer={4} name={cast} phone={[-2, 342, 120, -6]} />
+      <Cast at={[-10, 570, 230, -6]} eager layer={4} name={cast} phone={[-2, 342, 120, -6]} />
     </Scene>
   );
 }
