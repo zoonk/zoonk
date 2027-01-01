@@ -25,7 +25,6 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import java.util.Locale
 
-/** The gallery, in `:app`. */
 class GalleryScreenshots : ReviewScreenshots() {
     @Test
     @Config(qualifiers = "w1560dp-h4400dp-xhdpi")

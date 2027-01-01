@@ -116,7 +116,6 @@ private val shots =
                     )?.let { Shot(name, it, false, "$name-missed", entered = true, graded = ActivityFixtures.missedCheck(name)) }
             }
 
-/** Each activity template, answering, checked and explored, in `:feature:player`. */
 class ActivityScreenshots : ReviewScreenshots() {
     @get:Rule
     val temporary = TemporaryFolder()

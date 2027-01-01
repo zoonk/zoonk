@@ -38,7 +38,6 @@ import org.robolectric.annotation.Config
 import java.lang.reflect.Proxy
 import java.util.UUID
 
-/** A company's course and each kind of screen its lessons have, in `:feature:brands`. */
 class CompanyLessonScreenshots : ReviewScreenshots() {
     @Test
     @Config(qualifiers = "w411dp-h891dp-xhdpi")

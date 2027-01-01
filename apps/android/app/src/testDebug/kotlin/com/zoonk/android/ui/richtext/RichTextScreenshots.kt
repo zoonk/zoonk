@@ -8,7 +8,6 @@ import org.junit.Test
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
-/** The rich text gallery, in `:app`. */
 class RichTextScreenshots : ReviewScreenshots() {
     @Test
     @Config(qualifiers = "w411dp-h4200dp-xxhdpi")
