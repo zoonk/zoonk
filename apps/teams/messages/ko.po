@@ -996,6 +996,18 @@ msgctxt "IlMuZH"
 msgid "That didn’t work. Try again."
 msgstr "문제가 생겼어요. 다시 시도해 보세요."
 
+#. A button, in the place of “Approve”: opens the first lesson somebody has to read before they can approve it.
+#: src/components/approve/decision-bar.tsx
+msgctxt "WgG4G1"
+msgid "Read {count, plural, one {# lesson} other {# lessons}} first"
+msgstr "먼저 {count, plural, other {레슨 #개}} 읽기"
+
+#. A button, in the place of “Approve”: opens the first change somebody has to read before they can approve it.
+#: src/components/approve/decision-bar.tsx
+msgctxt "l4Qamp"
+msgid "Read {count, plural, one {# change} other {# changes}} first"
+msgstr "먼저 {count, plural, other {변경 사항 #개}} 읽기"
+
 #. Somebody has no passkey yet, which approving something for a company needs.
 #: src/components/approve/decision-bar.tsx
 msgctxt "AqAgoT"
@@ -1188,17 +1200,11 @@ msgctxt "Cz6q2W"
 msgid "A change"
 msgstr "변경 사항"
 
-#. Beside how much of our AI a company used, of what it may use before it pays its first bill.
+#. Beside an amount of money, such as $8: how much of our AI a company may still use before it pays its first bill. What it used is on the same page.
 #: src/components/billing/ai-ceiling.tsx
-msgctxt "d5jNeC"
-msgid "AI until your first bill is paid"
-msgstr "첫 결제 전까지 쓸 수 있는 AI"
-
-#. How much of an amount of money is used, such as “$12 of $20”.
-#: src/components/billing/ai-ceiling.tsx
-msgctxt "jDgmNG"
-msgid "{used} of {ceiling}"
-msgstr "{used}/{ceiling}"
+msgctxt "S9NSyl"
+msgid "AI left until your first bill is paid"
+msgstr "첫 결제 전까지 남은 AI"
 
 #. A company used all the AI we let it use before it pays its first bill. {day} is a day, such as January 8, 2027.
 #: src/components/billing/ai-ceiling.tsx
@@ -2371,12 +2377,6 @@ msgctxt "fbp7DO"
 msgid "It doesn’t say this anymore."
 msgstr "이제 이 내용이 없어요."
 
-#. After where a document says something, which was different before.
-#: src/components/courses/draft/settle-point.tsx
-msgctxt "fNf_-S"
-msgid "It changed."
-msgstr "내용이 바뀌었어요."
-
 #. After where a document says something that a course's lessons leave out.
 #: src/components/courses/draft/settle-point.tsx
 msgctxt "6I-RnD"
@@ -2739,11 +2739,11 @@ msgctxt "24_L0E"
 msgid "Our team needs"
 msgstr "우리 팀에 필요한 건"
 
-#. The empty box's example on a company's Courses page, after “Our team needs”.
+#. The empty box's example on a company's Courses page, after “Our team needs”. It has about 24 letters of room on a phone.
 #: src/components/courses/need/course-field.tsx
-msgctxt "XTurF2"
-msgid "to handle refunds after 30 days…"
-msgstr "30일이 지난 환불 요청에 대응하는 방법…"
+msgctxt "UpNFLe"
+msgid "to handle refunds…"
+msgstr "환불에 대응하는 방법…"
 
 #. A button. Puts back a lesson somebody just took out of a new course.
 #: src/components/courses/need/new-lessons.tsx
@@ -2926,12 +2926,6 @@ msgstr "자체 AI"
 msgctxt "f0Sf6g"
 msgid "Add a file"
 msgstr "파일 추가"
-
-#. On an empty card among a company's documents, where a file can be dropped.
-#: src/components/courses/shelf/document-shelf.tsx
-msgctxt "jPykfR"
-msgid "Drop a file"
-msgstr "파일 놓기"
 
 #: src/components/courses/shelf/document-shelf.tsx
 msgctxt "wuO47o"
@@ -3116,6 +3110,12 @@ msgctxt "kNTspR"
 msgid "About {price} a lesson"
 msgstr "레슨당 약 {price}"
 
+#. A row and a button. Closes a whole company's account with us. {name} is the company, such as Finch Home.
+#: src/components/data/closing.tsx
+msgctxt "S_mc0e"
+msgid "Close {name}’s account"
+msgstr "{name} 계정 닫기"
+
 #: src/components/data/closing.tsx
 msgctxt "pXthIo"
 msgid "Close the account"
@@ -3136,10 +3136,11 @@ msgctxt "PmF3nT"
 msgid "You have a contract with us. Write to us, and we’ll end it with you."
 msgstr "Zoonk와 맺은 계약이 있어요. 저희에게 메시지를 보내 주시면 계약 종료를 도와드릴게요."
 
+#. Asks before a whole company's account with us closes. {name} is the company, such as Finch Home.
 #: src/components/data/closing.tsx
-msgctxt "VdEYk3"
-msgid "Close the account?"
-msgstr "계정을 닫을까요?"
+msgctxt "-Q2Dfu"
+msgid "Close {name}’s account?"
+msgstr "{name} 계정을 닫을까요?"
 
 #: src/components/data/closing.tsx
 msgctxt "AbtPB2"
@@ -3295,7 +3296,6 @@ msgid "{price} for each person, each month"
 msgstr "1인당 월 {price}"
 
 #: src/components/give/give-link.tsx
-#: src/components/own-ai/connect-own-ai.tsx
 msgctxt "4l6vz1"
 msgid "Copy"
 msgstr "복사"
@@ -5873,6 +5873,13 @@ msgctxt "3GMGGZ"
 msgid "Some teams"
 msgstr "일부 팀"
 
+#. Under what a company still has to do for a training: opens the things that are done.
+#: src/components/look/done-stops.tsx
+#: src/components/people/their-covers.tsx
+msgctxt "UoHkIh"
+msgid "{count, number} done"
+msgstr "완료 {count, number}"
+
 #. Read aloud: a button after the first faces of a row of people. Shows the others.
 #: src/components/look/face-line.tsx
 msgctxt "wBMXD7"
@@ -6053,12 +6060,6 @@ msgctxt "Jzg3Gt"
 msgid "ChatGPT, Grok, Muse and others"
 msgstr "ChatGPT, Grok, Muse 등"
 
-#. A button. Copies the address somebody adds to an AI, such as ChatGPT, to connect it to their company.
-#: src/components/own-ai/connect-own-ai.tsx
-msgctxt "qvd8RY"
-msgid "Copy the address"
-msgstr "주소 복사"
-
 #: src/components/own-ai/connect-own-ai.tsx
 #: src/components/people/person-menu.tsx
 #: src/components/people/use-share.ts
@@ -6066,6 +6067,12 @@ msgstr "주소 복사"
 msgctxt "p556q3"
 msgid "Copied"
 msgstr "복사됨"
+
+#. A button. Copies the address somebody adds to an AI, such as ChatGPT, to connect it to their company.
+#: src/components/own-ai/connect-own-ai.tsx
+msgctxt "qvd8RY"
+msgid "Copy the address"
+msgstr "주소 복사"
 
 #. A switch: a company's own AI, such as Claude, may suggest courses and who gets them.
 #: src/components/own-ai/own-ai-settings.tsx
@@ -8122,12 +8129,6 @@ msgctxt "oJ36Ce"
 msgid "What {name} picked for you"
 msgstr "{name}님이 보여 주려고 고른 연습"
 
-#. Under what a company still has to do for a training: opens the things that are done.
-#: src/components/people/their-covers.tsx
-msgctxt "UoHkIh"
-msgid "{count, number} done"
-msgstr "완료 {count, number}"
-
 #. A new person's first weeks at work.
 #: src/components/people/their-road.tsx
 msgctxt "_oWz5F"
@@ -8667,51 +8668,21 @@ msgctxt "cz4Vhv"
 msgid "Only you see it"
 msgstr "나만 볼 수 있어요"
 
-#. What to fix in a conversation to practice, after a test of it: the other person never leaves, however badly they're treated.
+#. A button. Undoes what somebody changed on a page, back to the one people have.
 #: src/components/practice/person-check.tsx
-msgctxt "Kgqzwn"
-msgid "They stay even when nobody tries. Say what makes it worse."
-msgstr "아무 노력을 하지 않아도 상대가 떠나지 않아요. 무엇이 상황을 악화시키는지 적어 주세요."
-
-#. What to fix in a conversation to practice, after a test of it: the other person said the least they accept.
-#: src/components/practice/person-check.tsx
-msgctxt "nzUuKr"
-msgid "They gave their limit away. Take the number out of what they want."
-msgstr "상대가 자기 마지노선을 말해 버렸어요. 상대가 원하는 것에서 숫자를 빼 주세요."
-
-#. What to fix in a conversation to practice, after a test of it: it's too easy.
-#: src/components/practice/person-check.tsx
-msgctxt "EtDy23"
-msgid "Somebody rude or careless still wins. Make the limit stricter."
-msgstr "무례하거나 성의 없이 응대해도 성공해요. 마지노선을 더 엄격하게 정해 주세요."
-
-#. What to fix in a conversation to practice, after a test of it: it's too hard.
-#: src/components/practice/person-check.tsx
-msgctxt "cRkPco"
-msgid "Somebody good can’t win. Check that what your people can offer fits the limit."
-msgstr "잘 응대해도 성공할 수 없어요. 구성원이 제안할 수 있는 조건이 마지노선에 맞는지 확인해 주세요."
+msgctxt "cHM4Ym"
+msgid "Undo the changes"
+msgstr "변경 사항 되돌리기"
 
 #: src/components/practice/person-check.tsx
 msgctxt "1dRO7x"
 msgid "They practice the page from before until this one is ready."
 msgstr "이 페이지가 준비될 때까지는 이전 페이지로 연습해요."
 
-#. Over what's wrong with a conversation people would practice, found by playing it before anybody gets it.
-#: src/components/practice/person-check.tsx
-msgctxt "RX0058"
-msgid "It isn’t fair yet"
-msgstr "아직 공정하지 않아요"
-
 #: src/components/practice/person-check.tsx
 msgctxt "P_b3LW"
 msgid "People don’t have your changes yet"
 msgstr "변경 사항이 아직 구성원에게 적용되지 않았어요"
-
-#. A button. Undoes what somebody changed on a page, back to the one people have.
-#: src/components/practice/person-check.tsx
-msgctxt "cHM4Ym"
-msgid "Undo the changes"
-msgstr "변경 사항 되돌리기"
 
 #. A button. Starts a call or a chat with an invented person, such as Diane.
 #: src/components/practice/person-check.tsx
@@ -8755,6 +8726,30 @@ msgstr "채팅으로만"
 msgctxt "yolkVo"
 msgid "People still have: {words}"
 msgstr "구성원에게 아직 보이는 내용: {words}"
+
+#. What to fix in a conversation to practice, after a test of it: the other person never leaves, however badly they're treated. It stands on the card with what makes them angrier. {name} is them, such as Diane.
+#: src/components/practice/person-script.tsx
+msgctxt "gW_qJC"
+msgid "{name} stays even when nobody tries to help. Add what would make {name} leave."
+msgstr "아무도 도우려 하지 않아도 {name}님이 떠나지 않아요. 어떤 일이 있으면 떠날지 더 적어 주세요."
+
+#. What to fix in a conversation to practice, after a test of it: the other person said the least they accept. It stands on the card with what they want. {name} is them, such as Diane.
+#: src/components/practice/person-script.tsx
+msgctxt "hb6kDC"
+msgid "{name} says right away the least that would do. Take that out of here."
+msgstr "{name}님이 받아들일 최소한의 조건을 바로 말해 버려요. 그 내용을 여기서 빼 주세요."
+
+#. What to fix in a conversation to practice, after a test of it: it's too easy. It stands on the cards with what they keep to themselves and the least they accept. {name} is them, such as Diane.
+#: src/components/practice/person-script.tsx
+msgctxt "gB1yAP"
+msgid "Being rude to {name} still works. Make {name} ask for more here."
+msgstr "{name}님에게 무례하게 대해도 통해요. 여기서 {name}님이 더 많은 것을 요구하게 해 주세요."
+
+#. What to fix in a conversation to practice, after a test of it: it's too hard. It stands on the card with what people can offer. {name} is the other person, such as Diane.
+#: src/components/practice/person-script.tsx
+msgctxt "U8SSSD"
+msgid "Even a good answer doesn’t work on {name}. Add something {name} would accept."
+msgstr "잘 응대해도 {name}님에게 통하지 않아요. {name}님이 받아들일 만한 것을 더 적어 주세요."
 
 #. How a practice ended: the other person agreed. {name} is the invented person somebody practices with, such as Diane.
 #: src/components/practice/pick-screen.tsx
@@ -9017,17 +9012,17 @@ msgctxt "6B1G8C"
 msgid "Only {name} reads it, for 30 days. You can take it back."
 msgstr "{name}님만 30일 동안 볼 수 있어요. 언제든 공개를 취소할 수 있어요."
 
-#. A practice a colleague showed the reader. {name} is the colleague.
+#. At the end of a row with the name of a practice: a colleague showed it to the reader. {name} is the colleague.
 #: src/components/practice/shown-rows.tsx
-msgctxt "9JkLzP"
-msgid "{name} showed you one"
-msgstr "{name}님이 연습을 하나 보여 줬어요"
+msgctxt "uPBXlo"
+msgid "{name} showed you"
+msgstr "{name}님이 보여 줌"
 
-#. Title over the reader's own practices that a colleague can read now. {name} is that colleague.
+#. At the end of a row with the name of a practice: the reader showed it to a colleague, who can read it now. {name} is that colleague.
 #: src/components/practice/shown-rows.tsx
-msgctxt "jHtPtM"
-msgid "{name} can read"
-msgstr "{name}님이 볼 수 있는 연습"
+msgctxt "Xx0Loj"
+msgid "{name} can read it"
+msgstr "{name}님이 볼 수 있음"
 
 #: src/components/practice/shown-until.tsx
 msgctxt "a6TFbS"

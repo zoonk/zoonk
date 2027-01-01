@@ -1,6 +1,7 @@
 "use client";
 
 import { PracticeFace } from "@/components/look/practice-face";
+import { PricedAction } from "@/components/look/priced-action";
 import { SettleCard } from "@/components/look/settle-card";
 import { type seeSituationPage } from "@zoonk/core/practice/situations";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
@@ -17,7 +18,6 @@ import { usePracticeAction } from "./use-practice-action";
 import { useTry } from "./use-try";
 
 type Situation = z.output<typeof seeSituationPage.output>;
-type Problem = NonNullable<Situation["test"]>["problems"][number];
 
 const CHECK_EVERY_MS = 5000;
 const FACE = 56;
@@ -56,87 +56,59 @@ function useCheck({ company, situation: { id, isTested, test } }: Props) {
   };
 }
 
-function useProblemWords() {
-  const t = useExtracted();
-
-  return (problem: Problem): string =>
-    ({
-      neverLeaves: t({
-        description:
-          "What to fix in a conversation to practice, after a test of it: the other person never leaves, however badly they're treated.",
-        message: "They stay even when nobody tries. Say what makes it worse.",
-      }),
-      saysLimit: t({
-        description:
-          "What to fix in a conversation to practice, after a test of it: the other person said the least they accept.",
-        message: "They gave their limit away. Take the number out of what they want.",
-      }),
-      tooEasy: t({
-        description:
-          "What to fix in a conversation to practice, after a test of it: it's too easy.",
-        message: "Somebody rude or careless still wins. Make the limit stricter.",
-      }),
-      tooHard: t({
-        description:
-          "What to fix in a conversation to practice, after a test of it: it's too hard.",
-        message: "Somebody good can’t win. Check that what your people can offer fits the limit.",
-      }),
-    })[problem];
-}
-
 type Props = { company: string; situation: Situation };
 
-/** What the check found, or a change nobody has yet: the one thing to settle on the page. */
+const hasProblems = ({ test }: Situation) => (test?.problems.length ?? 0) > 0;
+
+/** Back to the page people have. */
+function UndoChanges({ company, situation: { channels, id, inUse } }: Props) {
+  const t = useExtracted();
+  const undo = usePracticeAction();
+
+  return (
+    inUse && (
+      <Button
+        busy={undo.isBusy}
+        onClick={() =>
+          undo.run(() => saveSituationAction({ channels, company, page: inUse, situationId: id }))
+        }
+        size="lg"
+        variant="outline"
+      >
+        {t({
+          description:
+            "A button. Undoes what somebody changed on a page, back to the one people have.",
+          message: "Undo the changes",
+        })}
+      </Button>
+    )
+  );
+}
+
+/** A change nobody has yet. What the check found wrong is on the part of the script it's about. */
 export function PersonToSettle({ company, situation }: Props) {
   const t = useExtracted();
-  const describe = useProblemWords();
-  const undo = usePracticeAction();
-  const { channels, id, inUse, isTested, page, test } = situation;
-  const problems = test?.problems ?? [];
+  const { inUse, isTested, page } = situation;
 
-  if (isTested || (problems.length === 0 && !inUse)) {
+  if (isTested || !inUse || hasProblems(situation)) {
     return null;
   }
 
   return (
     <SettleCard
-      line={
-        problems.length > 0
-          ? problems.map((problem) => describe(problem)).join(" ")
-          : t("They practice the page from before until this one is ready.")
-      }
+      line={t("They practice the page from before until this one is ready.")}
       picture={<PracticeFace person={page.person} size={FACE} />}
-      title={
-        problems.length > 0
-          ? t({
-              description:
-                "Over what's wrong with a conversation people would practice, found by playing it before anybody gets it.",
-              message: "It isn’t fair yet",
-            })
-          : t("People don’t have your changes yet")
-      }
+      title={t("People don’t have your changes yet")}
     >
-      {inUse && (
-        <Button
-          busy={undo.isBusy}
-          onClick={() =>
-            undo.run(() => saveSituationAction({ channels, company, page: inUse, situationId: id }))
-          }
-          size="lg"
-          variant="outline"
-        >
-          {t({
-            description:
-              "A button. Undoes what somebody changed on a page, back to the one people have.",
-            message: "Undo the changes",
-          })}
-        </Button>
-      )}
+      <UndoChanges company={company} situation={situation} />
     </SettleCard>
   );
 }
 
-/** For one nobody has yet: a try of one's own, then the yes, which has it played before anybody gets it. */
+/**
+ * For one nobody has yet: a try of one's own, then the yes, which has it played before anybody gets it. What was found
+ * wrong leaves the yes out until its part is changed.
+ */
 export function PersonBar({ company, situation }: Props) {
   const t = useExtracted();
   const { channels, costs, id, page, test } = situation;
@@ -148,6 +120,7 @@ export function PersonBar({ company, situation }: Props) {
   return (
     <BottomBar>
       <BottomBarActions>
+        {hasProblems(situation) && <UndoChanges company={company} situation={situation} />}
         {(byPhone || costs.chatsOn) && (
           <Button
             busy={tries.isBusy}
@@ -163,24 +136,25 @@ export function PersonBar({ company, situation }: Props) {
           </Button>
         )}
         {test === null && (
-          <div className="flex items-center gap-3 lg:ms-4">
-            <span className="text-muted-foreground min-w-0 text-sm" role="status">
-              {isWaiting
+          <PricedAction
+            price={
+              isWaiting
                 ? t({
                     description:
                       "Beside “It’s ready”, for about a minute: an AI plays the conversation, to see that it's fair, before anybody gets it.",
                     message: "Playing it first, to see that it’s fair…",
                   })
-                : cost}
-            </span>
-            <EnterButton busy={isBusy} className="max-lg:grow" onClick={check}>
+                : cost
+            }
+          >
+            <EnterButton busy={isBusy} onClick={check}>
               {t({
                 description:
                   "A button. Whoever wrote it says a course or a conversation is ready for people.",
                 message: "It’s ready",
               })}
             </EnterButton>
-          </div>
+          </PricedAction>
         )}
       </BottomBarActions>
     </BottomBar>

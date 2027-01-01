@@ -59,17 +59,18 @@ async function Situation({ params, searchParams }: Props) {
     return missing();
   }
 
+  // While something in it waits for a yes, that yes is the one thing to do.
+  const isWaiting = situation !== null && !situation.isTested;
   const hard = team.status === "ready" ? team.data.hard : [];
 
   return (
     <PlaceChildPage
       actions={
         <>
-          {people && (
+          {people && !isWaiting && (
             <GiveSituation
               company={company}
-              // While a change waits for its yes, that yes is the one thing to do.
-              isMain={!situation || situation.isTested}
+              isMain
               situation={{ id: situationId, title: people.title }}
               size="bar"
               today={people.today}
@@ -90,13 +91,11 @@ async function Situation({ params, searchParams }: Props) {
               }),
             }
       }
-      bar={
-        situation && !situation.isTested && <PersonBar company={company} situation={situation} />
-      }
+      bar={isWaiting && <PersonBar company={company} situation={situation} />}
       // Its name is on the card, under the face.
       header={situation !== null && <PersonToSettle company={company} situation={situation} />}
     >
-      {situation && !situation.isTested ? (
+      {isWaiting ? (
         <PersonScript company={company} isShort situation={situation} />
       ) : (
         <PersonColumns>

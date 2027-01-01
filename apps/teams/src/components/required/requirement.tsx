@@ -6,6 +6,7 @@ import { HeadCount, HeadLine, ThingHead } from "@/components/look/thing-head";
 import { SIDE_COLUMN_CLASS } from "@/components/side-column";
 import { getRequirementPath } from "@/lib/required-paths";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
+import { findEverybodysDay } from "@zoonk/core/teams/results/_utils/whose-day";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
@@ -79,14 +80,21 @@ function RequirementHead({
   required,
 }: Omit<Shown, "runs"> & { color: string | null }) {
   const toDue = useDueValues(required.today);
-  const { all, cardId, covered, done, id, missing, picture, remind, title } = required;
+  const { all, cardId, covered, done, id, missing, picture, title, today } = required;
   const people = covered.length + missing.length;
+
+  const day = findEverybodysDay(
+    missing.flatMap(({ dueOn, excused }) =>
+      excused ? [] : [{ dueOn: dueOn ? new Date(dueOn) : null }],
+    ),
+    today,
+  );
 
   return (
     <ThingHead ground={cardId ? "neutral" : { company: color }} picture={picture} title={title}>
       {all > 0 ? (
         <HeadCount
-          by={remind.dueOn ? toDue(new Date(remind.dueOn)) : undefined}
+          by={day ? toDue(day) : undefined}
           done={done}
           open={
             people > MOST_FACES

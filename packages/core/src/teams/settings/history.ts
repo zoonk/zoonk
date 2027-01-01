@@ -2,6 +2,7 @@ import { db, desc } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
+import { personLookSchema } from "../people/person-look-contract";
 import { HISTORY_KINDS } from "./history-kinds";
 
 const PAGE_SIZE = 50;
@@ -16,6 +17,9 @@ const entrySchema = z.object({
   by: z.enum(["person", "tool", "zoonk"]),
   id: uuidSchema(),
   kind: z.enum(HISTORY_KINDS),
+  /** Whoever made it, or whose AI did. Null for Zoonk. */
+  look: personLookSchema.nullable(),
+  personId: uuidSchema().nullable(),
   personName: z.string().nullable(),
   toolName: z.string().nullable(),
 });
@@ -61,7 +65,7 @@ export const readHistory = defineTeamsRead({
 
     const where = { id: { in: ids } };
 
-    const [people, groups, trainings, situations, documents] = await Promise.all([
+    const [people, groups, trainings, situations, documents, lookOf] = await Promise.all([
       client.query.teamsPeople.findMany({ columns: { id: true, name: true }, where }),
       client.query.teamsGroups.findMany({ columns: { id: true, name: true }, where }),
       client.query.teamsTrainings.findMany({ columns: { id: true, title: true }, where }),
@@ -70,6 +74,7 @@ export const readHistory = defineTeamsRead({
         columns: { id: true, title: true },
         where: { id: { in: [...ids] }, organizationId },
       }),
+      client.findLooks(entries.flatMap(({ personId }) => personId ?? [])),
     ]);
 
     const nameOf = new Map([
@@ -86,6 +91,8 @@ export const readHistory = defineTeamsRead({
         by: entry.by,
         id: entry.id,
         kind: z.enum(HISTORY_KINDS).parse(entry.what),
+        look: entry.personId ? lookOf(entry.personId) : null,
+        personId: entry.personId,
         personName: entry.personName,
         toolName: entry.toolName,
       })),

@@ -115,6 +115,15 @@ async function giveNothing({ db: client }: TeamsWorld): Promise<Record<string, n
   return {};
 }
 
+/** One who drew their face. Everything else in it was done by somebody with a photo. */
+async function doneByLeo({ db: client, people: { leo } }: TeamsWorld) {
+  await client
+    .insert(tables.teamsHistories)
+    .values({ by: "person", personId: leo.id, personName: "Leo Martins", what: "openCompany" });
+
+  return {};
+}
+
 async function retireCourses({ db: client }: TeamsWorld): Promise<void> {
   await client
     .update(tables.teamsTrainings)
@@ -123,6 +132,7 @@ async function retireCourses({ db: client }: TeamsWorld): Promise<void> {
 }
 
 const OTHER_READS: Partial<Record<string, readonly FullRead[]>> = {
+  readHistory: [{ input: doneByLeo, isOwnWorld: true }],
   readPastTraining: [{ input: async (world) => ({ listId: await startPast(world) }) }],
   readPracticeForModel: RUNS,
   searchLibrary: [

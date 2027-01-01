@@ -2,7 +2,7 @@ import { LearnLink } from "@zoonk/learn/learn-link";
 import { cn } from "@zoonk/ui/lib/utils";
 
 /** What a press does. Left out, the piece can't be pressed. */
-export type Opens = { href: string } | { onClick: () => void };
+export type Opens = { href: string } | { isExpanded?: boolean; onClick: () => void };
 
 const FOCUS_CLASS = "focus-visible:ring-ring/50 outline-none focus-visible:ring-[3px]";
 
@@ -21,7 +21,12 @@ export function OpensBox({
       {children}
     </LearnLink>
   ) : (
-    <button className={cn(FOCUS_CLASS, className)} onClick={open.onClick} type="button">
+    <button
+      aria-expanded={open.isExpanded}
+      className={cn(FOCUS_CLASS, className)}
+      onClick={open.onClick}
+      type="button"
+    >
       {children}
     </button>
   );

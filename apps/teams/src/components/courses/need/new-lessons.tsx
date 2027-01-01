@@ -1,6 +1,7 @@
 "use client";
 
 import { PlanButton } from "@/components/billing/plan-button";
+import { PricedAction } from "@/components/look/priced-action";
 import { useChange } from "@/components/use-change";
 import { writeAgainAction, writeCourseAction } from "@/lib/actions/training-actions";
 import { type Fit } from "@zoonk/core/teams/library/fit";
@@ -94,25 +95,24 @@ function WriteBar({ company, cost, kept, trainingId }: OfCourse & { kept: readon
   return (
     <BottomBar>
       <BottomBarActions>
-        <span className="text-muted-foreground me-2 text-sm">
-          {isBlocked ? refusals.noPlan : toPrice(kept.length)}
-        </span>
-        {isBlocked ? (
-          <PlanButton>{label}</PlanButton>
-        ) : (
-          <EnterButton
-            busy={pending}
-            onClick={() =>
-              change(
-                () =>
-                  writeCourseAction(company, { lessonIds: kept.map(({ id }) => id), trainingId }),
-                { refusals },
-              )
-            }
-          >
-            {label}
-          </EnterButton>
-        )}
+        <PricedAction price={isBlocked ? refusals.noPlan : toPrice(kept.length)}>
+          {isBlocked ? (
+            <PlanButton>{label}</PlanButton>
+          ) : (
+            <EnterButton
+              busy={pending}
+              onClick={() =>
+                change(
+                  () =>
+                    writeCourseAction(company, { lessonIds: kept.map(({ id }) => id), trainingId }),
+                  { refusals },
+                )
+              }
+            >
+              {label}
+            </EnterButton>
+          )}
+        </PricedAction>
       </BottomBarActions>
     </BottomBar>
   );
