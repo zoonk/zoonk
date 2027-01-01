@@ -3,14 +3,17 @@ import { type Filter, type MessageDelivery, type SchoolMessage } from "@zoonk/db
 import { type SchoolsDb } from "../access/in-schools";
 
 type Copy = Pick<MessageDelivery, "childIds" | "personId" | "schoolId"> & {
-  message: Pick<SchoolMessage, "fromFamily" | "senderId">;
+  message: Pick<SchoolMessage, "aboutId" | "fromFamily" | "senderId">;
 };
 
-/** Whose talk it is: the family's adult, and one of the staff or, with null, the school's own rules. */
-export function getSides({ message: { fromFamily, senderId }, personId }: Copy): {
+type Sides = {
+  /** Of the child's family. */
   adultId: string;
+  /** Whoever at the school, and null for what its own rules say. */
   staffId: string | null;
-} {
+};
+
+export function getSides({ message: { fromFamily, senderId }, personId }: Copy): Sides {
   return fromFamily
     ? { adultId: senderId ?? "", staffId: personId }
     : { adultId: personId, staffId: senderId };
@@ -28,53 +31,86 @@ export function toConversationKey({
   own: ReadonlySet<string>;
 }): string {
   const { adultId, staffId } = getSides(first);
-
-  return [first.schoolId, own.has(adultId) ? staffId : adultId, ...first.childIds.toSorted()].join(
-    ",",
-  );
+  const otherId = own.has(adultId) ? staffId : adultId;
+  return [first.schoolId, otherId, ...first.childIds.toSorted()].join(",");
 }
 
-/** The talks of the conversation one message is in, by the same rule as `toConversationKey`. */
-export async function listTalkIds({
-  copy,
+function saidBetween({ adultId, staffId }: Sides): Filter<"messageDeliveries"> {
+  return {
+    OR: [
+      { message: { fromFamily: false, senderId: staffId ?? { isNull: true } }, personId: adultId },
+      ...(staffId ? [{ message: { fromFamily: true, senderId: adultId }, personId: staffId }] : []),
+    ],
+  };
+}
+
+type Opened = Copy & Pick<MessageDelivery, "talkId">;
+
+/** What the school's own rules began stays with the school, whoever of the office went on with it. */
+async function ofFamily({
   db,
-  readerId,
+  opened,
 }: {
-  copy: Copy & Pick<MessageDelivery, "talkId">;
   db: SchoolsDb;
-  readerId: string;
-}): Promise<string[]> {
-  const { childIds, talkId } = copy;
-  const { adultId } = getSides(copy);
-  const isFamily = adultId === readerId;
+  opened: Opened;
+}): Promise<Filter<"messageDeliveries">> {
+  const began = { message: { threadId: { isNull: true as const } } };
 
-  const began = { threadId: { isNull: true as const } };
-
-  const first = isFamily
-    ? await db.query.messageDeliveries.findFirst({
-        where: { message: began, talkId },
-        with: { message: true },
-      })
-    : null;
-
-  const staffId = isFamily ? getSides(first ?? copy).staffId : readerId;
-
-  const sent: Filter<"messageDeliveries">[] = [
-    { message: { fromFamily: false, senderId: staffId ?? { isNull: true } }, personId: adultId },
-    ...(staffId ? [{ message: { fromFamily: true, senderId: adultId }, personId: staffId }] : []),
-  ];
-
-  const copies = await db.query.messageDeliveries.findMany({
-    columns: { talkId: true },
-    where: {
-      AND: [
-        { OR: sent },
-        // What the school's own rules began stays with the school, whoever of the office went on with it.
-        ...(isFamily ? [{ message: began }] : []),
-      ],
-      childIds: { arrayContained: [...childIds], arrayContains: [...childIds] },
-    },
+  const first = await db.query.messageDeliveries.findFirst({
+    where: { ...began, talkId: opened.talkId },
+    with: { message: true },
   });
 
-  return [...new Set([talkId, ...copies.map((one) => one.talkId)])];
+  return { AND: [began, saidBetween(getSides(first ?? opened))] };
+}
+
+/**
+ * Whoever opened it was asked only about that message: one about a child brings what's about that child. A letter to many
+ * is its sender's for good, after a child isn't, so it brings nothing.
+ */
+function ofStaff({
+  opened,
+  readerId,
+}: {
+  opened: Opened;
+  readerId: string;
+}): Filter<"messageDeliveries"> | null {
+  const { adultId } = getSides(opened);
+  const { aboutId } = opened.message;
+
+  return aboutId === null
+    ? null
+    : {
+        AND: [
+          { message: { OR: [{ aboutId }, { aboutId: { isNull: true } }] } },
+          saidBetween({ adultId, staffId: readerId }),
+        ],
+      };
+}
+
+/** The talks of the conversation a message is in, by the same rule as `toConversationKey`. */
+export async function listTalkIds({
+  db,
+  opened,
+  readerId,
+}: {
+  db: SchoolsDb;
+  opened: Opened;
+  readerId: string;
+}): Promise<string[]> {
+  const { childIds, talkId } = opened;
+  const isFamily = getSides(opened).adultId === readerId;
+  const theirs = isFamily ? await ofFamily({ db, opened }) : ofStaff({ opened, readerId });
+
+  const copies =
+    theirs &&
+    (await db.query.messageDeliveries.findMany({
+      columns: { talkId: true },
+      where: {
+        AND: [theirs],
+        childIds: { arrayContained: [...childIds], arrayContains: [...childIds] },
+      },
+    }));
+
+  return [...new Set([talkId, ...(copies ?? []).map((one) => one.talkId)])];
 }

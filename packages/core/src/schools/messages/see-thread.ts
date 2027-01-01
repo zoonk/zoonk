@@ -72,7 +72,7 @@ async function readConversation({
       message: {
         OR: [{ undoUntil: { isNull: true } }, { undoUntil: { lte: now } }, { senderId: readerId }],
       },
-      talkId: { in: await listTalkIds({ copy: opened, db, readerId }) },
+      talkId: { in: await listTalkIds({ db, opened, readerId }) },
     },
   });
 
