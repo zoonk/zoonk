@@ -82,7 +82,10 @@ export function TestResults({ assignmentId, classes, isPrinting, onPrint, test }
       }
       back={{
         href: getClassWorkPath(classId),
-        label: t({ description: "Everything a class was given to do.", message: "Their work" }),
+        label: t({
+          description: "[class-work] Everything a class was given to do.",
+          message: "Their work",
+        }),
       }}
       bar={<TestSteps assignmentId={assignmentId} test={test} />}
       className="gap-7"

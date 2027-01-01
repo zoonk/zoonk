@@ -120,7 +120,9 @@ function toCourses({
         items: new Set(own.map(({ itemId }) => itemId)).size,
         key,
         lessonsUsd: sumOf(
-          (["lessons", "ownLesson", "topicLesson"] as const).map((piece) => sumPiece(own, piece)),
+          (["languageLesson", "lessons", "levelTest", "ownLesson", "topicLesson"] as const).map(
+            (piece) => sumPiece(own, piece),
+          ),
         ),
         name: `${subject}, ${grade}${SINGLE_LESSONS[first.piece] ?? ""}`,
       },

@@ -1,0 +1,1 @@
+ALTER TYPE "ContentPiece" ADD VALUE 'levelTest' BEFORE 'ownLesson';

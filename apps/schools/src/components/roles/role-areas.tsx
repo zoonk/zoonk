@@ -70,7 +70,11 @@ export function RoleAreas({
         }
       : {
           areas: ["people", "classes", "contacts", "keys"],
-          title: t({ id: "schoolPeople", message: "People" }),
+          title: t({
+            description: "[school-people] Everyone at a school.",
+            id: "schoolPeople",
+            message: "People",
+          }),
         },
     {
       areas: ["settings", "roles", "history", "exports", "money", "rounds"],

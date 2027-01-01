@@ -13,7 +13,14 @@ type Params = Pick<PageProps<"/[lang]/classes/[classId]/timetable">, "params">;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t({ description: "When a class has its lessons.", message: "Hours" }) };
+
+  return {
+    title: t({
+      description: "[class-times] When a class has its lessons.",
+      id: "classHours",
+      message: "Hours",
+    }),
+  };
 }
 
 async function ClassTimetable({ params }: Params) {
@@ -34,7 +41,11 @@ async function ClassTimetable({ params }: Params) {
           message: "Change the class",
         }),
       }}
-      title={t({ description: "When a class has its lessons.", message: "Hours" })}
+      title={t({
+        description: "[class-times] When a class has its lessons.",
+        id: "classHours",
+        message: "Hours",
+      })}
     >
       <Timetable schoolClass={schoolClass} />
     </PlaceChildPage>

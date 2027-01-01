@@ -174,7 +174,7 @@ export default async function InvitePage({ searchParams }: Props) {
       back={{
         href: "/people",
         label: t({
-          description: "[school] Everybody at a school: its classes, students, families and staff.",
+          description: "Everybody at a school: its classes, students, families and staff.",
           message: "School",
         }),
       }}

@@ -62,7 +62,7 @@ function OpenClass({ classId }: { classId: string }) {
 
   return (
     <EnterLink href={getClassPath(classId)} size="lg">
-      {t({ description: "[button] Opens the class's own page.", message: "Open the class" })}
+      {t({ description: "On a button. Opens the class's own page.", message: "Open the class" })}
     </EnterLink>
   );
 }
