@@ -58,7 +58,13 @@ export const addLesson = defineTeamsChange({
 
     await insertLessons(tx, {
       chapterId: chapter.id,
-      context: { fixId: lessonId, media: new Map(), now, writer: COMPANY_WRITER },
+      context: {
+        copies: new Map(),
+        fixId: lessonId,
+        media: new Map(),
+        now,
+        writer: COMPANY_WRITER,
+      },
       home: { ...chapter, organizationId },
       lessons: [{ description: title, id: lessonId, skillId: uuidSchema().parse(skillId), title }],
     });

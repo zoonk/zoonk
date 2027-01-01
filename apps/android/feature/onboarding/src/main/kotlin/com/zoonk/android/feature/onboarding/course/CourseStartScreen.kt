@@ -123,11 +123,11 @@ fun CourseStartScreen(
         signedIn = session is SessionState.SignedIn,
         existingGoalId =
             summary.value
-                ?.goalOnCourse(route.courseId)
+                ?.goalOnCourse(route.courseId, route.job)
                 ?.id
                 ?.toString(),
         navigator = navigator,
-        existingGoalActive = summary.value?.goalOnCourse(route.courseId)?.isActive != false,
+        existingGoalActive = summary.value?.goalOnCourse(route.courseId, route.job)?.isActive != false,
         heldGoals = summary.value?.goals?.held(),
     )
 }
@@ -199,7 +199,10 @@ internal fun CourseStartScreen(
                             Box(beforeFold.fillMaxSize()) {
                                 CourseStartForm(
                                     shown.value,
+                                    route,
                                     route.takeIf { opened === linked && startLanguage == CourseStartLanguage.Same }?.chapterId,
+                                    // A version in another language names its jobs in it.
+                                    route.job.takeIf { startLanguage !is CourseStartLanguage.Edition },
                                     (startLanguage as? CourseStartLanguage.LearnerLanguage)?.let {
                                         languageNote(shown.value.course.language, it.language)
                                     },
@@ -239,7 +242,9 @@ internal fun CourseStartScreen(
 @Composable
 private fun CourseStartForm(
     detail: CourseDetail,
+    opened: AppRoute.CourseStart,
     chapterId: String?,
+    job: String?,
     languageNote: String?,
     vm: CourseStartViewModel,
     upFront: GoalLimitReason?,
@@ -248,6 +253,8 @@ private fun CourseStartForm(
     heldGoals: List<LearnerSummaryGoal>?,
 ) {
     val course = detail.course
+    // By the name its goal gets: an exam's job is part of it.
+    val title = listOfNotNull(course.title, job).joinToString(", ")
     val chapter = detail.chapters.find { it.id.toString() == chapterId && it.lessonCount > 0 }
     val planned = chapter?.let { detail.chapters.drop(detail.chapters.indexOf(it)) } ?: detail.chapters
     // A cap whose day came while the page is open gives the choices and Continue back; the server decides again.
@@ -256,11 +263,13 @@ private fun CourseStartForm(
             ?.takeUnless { GoalError.Limit(it).lifted() }
     val blocked = limit != null && (limit.needsAccount || limit.isPlusLimit)
     val language = currentLocale().language
-    val start = { vm.start(course.id.toString(), chapter?.id?.toString(), language) }
+    // A job goes by its name on the page opened, which the API finds in the other version.
+    val startId = if (opened.job == null) course.id.toString() else opened.courseId
+    val start = { vm.start(startId, chapter?.id?.toString(), language, opened.job) }
     val remedy = { to: AppRoute -> navigator.open(to) }
 
     SetupColumn {
-        CourseStartHeading(course.title, chapter?.title, languageNote, gate = limit?.takeIf { blocked }, course.instrument)
+        CourseStartHeading(title, chapter?.title, languageNote, gate = limit?.takeIf { blocked }, course.instrument)
 
         if (!blocked) {
             if (chapter != null) {
@@ -280,7 +289,7 @@ private fun CourseStartForm(
         // The heading says why; the bar holds only the way on (main's `CourseStartBlockedAction`).
         if (blocked) {
             if (limit == GoalLimitReason.ActiveGoals) {
-                HeldGoalSlots(heldGoals, stringResource(R.string.onboarding_new_goal_slot), waitingName = course.title)
+                HeldGoalSlots(heldGoals, stringResource(R.string.onboarding_new_goal_slot), waitingName = title)
             }
             OnboardingActions {
                 if (limit.needsAccount) {

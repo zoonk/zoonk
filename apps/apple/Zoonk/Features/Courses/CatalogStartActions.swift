@@ -12,9 +12,25 @@ struct CatalogStartActions: View {
   let courseID: String
   /// The chapter a chapter page starts the plan from; nil for the whole course.
   var chapterID: String?
-  /// The learner's goal that follows this course, which they continue instead of starting again.
-  private var goal: LearnerGoal? {
-    learner.summary.value?.goals.first { $0.opens(for: courseID) }
+  /// The exam this course is the page of, whose jobs each start from a button of their own.
+  var exam: ExamPage?
+
+  /// The learner's goals that follow this course: one, or one for each of an exam's jobs they take.
+  private var goals: [LearnerGoal] {
+    learner.summary.value?.goals.filter { $0.opens(for: courseID) } ?? []
+  }
+
+  /// The one they continue instead of starting again.
+  private var goal: LearnerGoal? { goals.first }
+
+  /// The exam's jobs to start or continue. A plan for none of these names stands for them all.
+  private var jobs: [ExamPage.Job] {
+    let jobs = exam?.jobStarts ?? []
+    return goals.isEmpty || jobs.contains { goal(for: $0) != nil } ? jobs : []
+  }
+
+  private func goal(for job: ExamPage.Job) -> LearnerGoal? {
+    goals.first { $0.examJobID == job.id }
   }
 
   let tryLessonID: String?
@@ -24,19 +40,51 @@ struct CatalogStartActions: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
-      ViewThatFits(in: .horizontal) {
-        if !dynamicTypeSize.isAccessibilitySize {
-          HStack(spacing: 8) {
-            startButtons
+      if let exam, !exam.jobStarts.isEmpty {
+        VStack(spacing: 8) {
+          if let goal, jobs.isEmpty {
+            continueButton(goal)
+              .buttonSizing(.flexible)
+              .controlSize(.large)
+          }
+
+          ForEach(jobs) { job in
+            if let goal = goal(for: job) {
+              Button {
+                continuePlan(goal)
+              } label: {
+                ListRow(
+                  job.name,
+                  description: Text(
+                    "Continue your plan", tableName: "Courses",
+                    comment: "Takes a learner whose goal follows this course back to Learn")
+                )
+                .disclosureChevron()
+              }
+              .buttonStyle(CardRowStyle(isPicked: true))
+              .disabled(goalSwitch.switchingTo != nil)
+              .layoutTarget("goal:\(goal.id)")
+            } else {
+              StartJobRow(courseID: courseID, exam: exam, job: job)
+            }
           }
         }
+        .pageStart()
+      } else {
+        ViewThatFits(in: .horizontal) {
+          if !dynamicTypeSize.isAccessibilitySize {
+            HStack(spacing: 8) {
+              startButtons
+            }
+          }
 
-        VStack(alignment: .leading, spacing: 8) {
-          startButtons
+          VStack(alignment: .leading, spacing: 8) {
+            startButtons
+          }
+          .buttonSizing(.flexible)
         }
-        .buttonSizing(.flexible)
+        .controlSize(.large)
       }
-      .controlSize(.large)
 
       if let note {
         note
@@ -59,15 +107,7 @@ struct CatalogStartActions: View {
   @ViewBuilder
   private var startButtons: some View {
     if let goal {
-      BusyButton(isBusy: goalSwitch.switchingTo != nil, icon: .forward) {
-        continuePlan(goal)
-      } label: {
-        Text(
-          "Continue your plan", tableName: "Courses",
-          comment: "Takes a learner whose goal follows this course back to Learn")
-      }
-      .layoutTarget("goal:\(goal.id)")
-      .buttonStyle(planStyle)
+      continueButton(goal)
     } else {
       StartCourseButton(courseID: courseID, chapterID: chapterID)
         .buttonStyle(planStyle)
@@ -85,6 +125,18 @@ struct CatalogStartActions: View {
     }
   }
 
+  private func continueButton(_ goal: LearnerGoal) -> some View {
+    BusyButton(isBusy: goalSwitch.switchingTo != nil, icon: .forward) {
+      continuePlan(goal)
+    } label: {
+      Text(
+        "Continue your plan", tableName: "Courses",
+        comment: "Takes a learner whose goal follows this course back to Learn")
+    }
+    .layoutTarget("goal:\(goal.id)")
+    .buttonStyle(planStyle)
+  }
+
   /// Goes where the plan is: its setup while questions are left, or Learn, after making the goal the
   /// one the tabs show.
   private func continuePlan(_ goal: LearnerGoal) {
@@ -98,15 +150,46 @@ struct CatalogStartActions: View {
   }
 }
 
+/// One of an exam's jobs, phases or papers, started by its name, with its own day under it when
+/// they differ.
+private struct StartJobRow: View {
+  @Environment(AppRouter.self) private var router
+
+  let courseID: String
+  let exam: ExamPage
+  let job: ExamPage.Job
+
+  private var day: Text? {
+    guard exam.examDate == nil else {
+      return nil
+    }
+
+    return examDayWords(job.examDate, expected: job.examDateExpected).map { Text(verbatim: $0) }
+  }
+
+  var body: some View {
+    Button {
+      router.open(.courseStart(courseId: courseID, job: job.name))
+    } label: {
+      ListRow(job.name, description: day)
+        .disclosureChevron()
+    }
+    .buttonStyle(CardRowStyle())
+    .layoutTarget("course-start:\(courseID):\(job.name)")
+  }
+}
+
 struct StartCourseButton: View {
   @Environment(AppRouter.self) private var router
 
   let courseID: String
   let chapterID: String?
+  /// The exam's only job, phase or paper; nil when it has several, so the start asks which.
+  var job: String?
 
   var body: some View {
     BusyButton(isBusy: false, icon: .forward) {
-      router.open(.courseStart(courseId: courseID, chapterId: chapterID))
+      router.open(.courseStart(courseId: courseID, chapterId: chapterID, job: job))
     } label: {
       Text("Start course", tableName: "Courses", comment: "Opens the course start screen")
     }

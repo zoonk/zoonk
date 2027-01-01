@@ -7,9 +7,9 @@ import { settleEach } from "../_shared/workflow-report";
 import { startSpeechClipChecks } from "../audio/start-speech-clip-checks";
 import { checkOwedDocuments, readDueDocuments } from "../brands/documents/start-document-reading";
 import { startDueOpenings } from "../brands/openings/start-openings";
+import { findOwedLinks } from "../brands/pages/link-sweep";
 import { findOwedLogos } from "../brands/pages/logo-sweep";
 import { startOwedBrandPages } from "../brands/pages/page-sweep";
-import { writeOwedBrandWords } from "../brands/words/start-brand-words";
 import { writeOwedSearchTexts } from "../courses/course-details-workflow";
 import { writeOwedCourseLevels } from "../courses/course-outline-workflow";
 import { checkOwnDomains } from "../domains/domain-sweep";
@@ -49,6 +49,7 @@ import {
   getExamNoticePlansToken,
 } from "../research/exam-notice-plans-workflow";
 import { flaggedContentWorkflow } from "../review-flags/flagged-content-workflow";
+import { checkGooglePlayRenewals } from "../subscriptions/check-google-play-renewals";
 import { keepLaws } from "../teams/keep-laws";
 import { countAbandonedSpokenTakes, deleteExpiredSpokenTakes, deleteGuests } from "./batch-sweeps";
 import { startOwedExamWords } from "./exam-wording-sweep-workflow";
@@ -56,6 +57,7 @@ import {
   checkLevelTestAnswersStep,
   closeLeftPracticeStep,
   countOpenReviewFlagsStep,
+  deleteExpiredAttachmentsStep,
   deleteRetiredStepsStep,
   failAbandonedCallsStep,
   forgetOldListsStep,
@@ -72,6 +74,7 @@ import {
   purgeMemoryFactsStep,
   recalibrateItemDifficultiesStep,
   sweepHandoversStep,
+  tidyDraftAsksStep,
   updateInstrumentCoursesStep,
   writeTeamTopicsStep,
 } from "./steps/sweep-steps";
@@ -253,13 +256,15 @@ function sweep() {
   return settleEach({
     abandonedAiCalls: failAbandonedCallsStep(),
     access: purgeExpiredAuthRecordsStep(),
+    brandAttachments: deleteExpiredAttachmentsStep(),
     brandDocumentChecks: checkOwedDocuments(),
     brandDocuments: readDueDocuments(),
+    brandDraftAsks: tidyDraftAsksStep(),
     brandHandovers: sweepHandoversStep(),
+    brandLinks: findOwedLinks(),
     brandLogos: findOwedLogos(),
     brandOpenings: startDueOpenings(),
     brandPages: startOwedBrandPages(),
-    brandWords: writeOwedBrandWords(),
     checks: checkFreshness(),
     courseLevels: writeOwedCourseLevels(),
     courseReleases: updateCoursesBehind(),
@@ -271,6 +276,7 @@ function sweep() {
     flagged: rewriteFlaggedContent(),
     followUps: startOldFollowUps(),
     goalConnections: writeOwedGoalConnections(),
+    googlePlayRenewals: checkGooglePlayRenewals(),
     guests: deleteGuests(),
     instrumentCourses: updateInstrumentCoursesStep(),
     items: recalibrateItemDifficultiesStep(),

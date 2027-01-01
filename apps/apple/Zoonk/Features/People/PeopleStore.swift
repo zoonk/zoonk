@@ -213,6 +213,7 @@ final class PeopleStore {
         switch outcome {
         case .success(let page):
           own.update { _ in page }
+          cache.session.showPhoto(page.photoUrl)
           suggestions.invalidate()
           return nil
         case .failure(let issue):

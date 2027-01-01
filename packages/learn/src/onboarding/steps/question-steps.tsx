@@ -2,6 +2,7 @@
 
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { ChoiceList } from "../choice-list";
 import { type OnboardingAnswer } from "../onboarding-actions";
 import {
   type LevelChoice,
@@ -89,6 +90,60 @@ function useExamTargetCopy(question: ExamTarget) {
   };
 
   return copy[question];
+}
+
+/** No job is named so, since a name is never empty. */
+const ANOTHER_JOB = "";
+
+/** The jobs of the learner's selection that are known here, and a field for any other. */
+export function JobStep({
+  initialValue,
+  jobs,
+  onAnswer,
+  pending,
+}: StepProps & { initialValue: string; jobs: readonly string[] }) {
+  const t = useExtracted();
+  const { reason, title } = useExamTargetCopy("position");
+  const isListed = jobs.includes(initialValue);
+
+  const [picked, setPicked] = useState<string | null>(
+    isListed || !initialValue ? initialValue || null : ANOTHER_JOB,
+  );
+
+  const [typed, setTyped] = useState(isListed ? "" : initialValue);
+  const isOther = picked === ANOTHER_JOB;
+  const job = isOther ? typed.trim() : picked;
+
+  return (
+    <StepForm
+      canContinue={Boolean(job)}
+      onContinue={() => onAnswer(toTextAnswer(job))}
+      pending={pending}
+      reason={reason}
+      title={title}
+    >
+      <ChoiceList
+        choices={[
+          ...jobs.map((name) => ({ label: name, value: name })),
+          {
+            after: isOther && (
+              <TextField hideLabel label={title} onChange={setTyped} value={typed} />
+            ),
+            label: t({
+              description:
+                "The last choice under “Which position are you applying for?”, after the positions of a public-service exam that are listed. It opens a field to type another one.",
+              message: "Another position",
+            }),
+            value: ANOTHER_JOB,
+          },
+        ]}
+        label={title}
+        onChange={setPicked}
+        readOnly={pending}
+        value={picked}
+      />
+    </StepForm>
+  );
 }
 
 export function TextStep({

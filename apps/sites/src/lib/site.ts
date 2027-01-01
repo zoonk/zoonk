@@ -1,6 +1,6 @@
 import "server-only";
 import { hasSessionCookie } from "@zoonk/auth/cookies";
-import { getAcademy } from "@zoonk/core/brands/academy/get-academy";
+import { getDrawnLook } from "@zoonk/core/brands/look/get-company-look";
 import { listBrandOpenings } from "@zoonk/core/brands/openings/get-openings";
 import { SETUP_PATH } from "@zoonk/core/brands/sites/dashboard-paths";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
@@ -12,6 +12,7 @@ import { listSiteProducts } from "@zoonk/core/brands/sites/site-content";
 import { siteUrl } from "@zoonk/core/brands/sites/site-url";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
+import { type DrawnLook } from "@zoonk/ui/lib/company-look";
 import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { PUBLIC_IMAGE_HOSTS } from "@zoonk/utils/public-image-hosts";
 import { type Route } from "next";
@@ -28,40 +29,25 @@ export function getSiteLanguages(site: Pick<LiveSite, "languages">): SupportedLo
   return offered.length > 0 ? offered : ["en"];
 }
 
-/** What the company's own words, and its courses first, are written in. */
 export function getMainLanguage(site: Pick<LiveSite, "languages">): SupportedLocale {
   return getSiteLanguages(site)[0] ?? "en";
 }
 
-/** Whether there's an academy to open: everyone's, or, before it goes live, its own team's. */
+/** Whether there's a page to open: everyone's, or, before it goes live, its own team's. */
 export function hasAcademy({ state }: Pick<LiveSite, "state">): boolean {
   return state === "draft" || state === "ready";
 }
 
-/** Whether its first courses are still to come, so there's nothing to look over yet. */
-async function isEmptyAcademy(site: LiveSite): Promise<boolean> {
-  if (!hasAcademy(site)) {
-    return true;
-  }
-
-  const { courses } = await getAcademy({
-    language: getMainLanguage(site),
-    organizationId: site.organizationId,
-  });
-
-  return courses.length === 0;
-}
-
 /**
  * The company whose site this is; an address no company has isn't found. Before one goes live, its
- * team opens its academy here as customers will. While it's empty they go on to where it's being set
- * up, where anyone else gets a way to log in.
+ * team opens its pages here as customers will. While it's still being read they go on to where it's
+ * being set up, where anyone else gets a way to log in.
  */
 export async function getCompanySite(): Promise<LiveSite> {
   const site = await getVisitedSite();
 
   const isWaiting = site
-    ? isPrivateSite(site) && (await isEmptyAcademy(site))
+    ? isPrivateSite(site) && !hasAcademy(site)
     : (await getRequestTeamSite()) !== null;
 
   if (isWaiting) {
@@ -154,6 +140,15 @@ function isOwnPicture(url: string): boolean {
     new URL(url).protocol === "https:" &&
     PUBLIC_IMAGE_HOSTS.some((host) => host === new URL(url).hostname)
   );
+}
+
+/** What the company's page wears. Its typefaces show once someone proves it's theirs, as its logo does. */
+export async function getSiteLook(site: LiveSite): Promise<DrawnLook | null> {
+  const look = await getDrawnLook(site.organizationId);
+
+  return look && !site.claimed
+    ? { ...look, text: { ...look.text, font: null }, title: { ...look.title, font: null } }
+    : look;
 }
 
 /** The company as its site draws it: nobody else's logo shows on a page its owner hasn't claimed. */

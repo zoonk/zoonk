@@ -309,6 +309,8 @@
     <string name="onboarding_admission_title">Which course and score are you aiming for?</string>
     <string name="onboarding_admission_placeholder">E.g., medicine, 750 points</string>
     <string name="onboarding_position_title">Which position are you applying for?</string>
+    <!-- The last choice under “Which position are you applying for?”, after the positions of a public-service exam that are listed. It opens a field to type another one. -->
+    <string name="onboarding_position_another">Another position</string>
     <string name="onboarding_reason_title">Why are you learning it?</string>
     <string name="onboarding_score_title">What score do you need?</string>
     <string name="onboarding_score_placeholder">E.g., band 7, 100 points</string>

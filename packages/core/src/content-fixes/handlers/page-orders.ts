@@ -40,22 +40,26 @@ export const pageCourseOrder = orderHandler({
       .update(tables.academyCourses)
       .set({ position })
       .where(eq(tables.academyCourses.courseId, id)),
-  problem:
-    "Name each course once, all from one list: the page's ideas, or one product's how-to courses.",
+  problem: "Name each lesson and course once, all of one product.",
   read: async (db, { organizationId }) => {
     const courses = await db.query.academyCourses.findMany({
-      columns: { courseId: true, kind: true, position: true, productId: true },
+      columns: { courseId: true, position: true, productId: true },
       orderBy: (row) => [asc(row.position), asc(row.courseId)],
-      where: { course: { organizationId }, originalId: { isNull: true } },
+      // A course still being made has no place, and giving it one would put it on the page.
+      where: {
+        course: { organizationId },
+        originalId: { isNull: true },
+        position: { isNotNull: true },
+      },
     });
 
-    return courses.map(({ courseId, kind, position, productId }) => ({
+    return courses.map(({ courseId, position, productId }) => ({
       id: courseId,
-      list: kind === "howTo" ? `howTo:${productId}` : "ideas",
+      list: String(productId),
       position,
     }));
   },
-  rules: `Course placeIds from get_academy, in their new order, all ideas or all one product's how-to courses. ${TRADE} The first idea leads the page. ${EVERY_LANGUAGE}`,
+  rules: `placeIds from get_page_lessons, in their new order: the lessons and courses of one product. ${TRADE} The first lesson of the first product leads the page. ${EVERY_LANGUAGE}`,
 });
 
 export const pageTopicOrder = orderHandler({
@@ -73,7 +77,7 @@ export const pageTopicOrder = orderHandler({
 
     return topics.map(({ id, position }) => ({ id, list: "topics", position }));
   },
-  rules: `Topic ids from get_academy, in their new order. ${TRADE} ${EVERY_LANGUAGE}`,
+  rules: `Topic ids from get_page_lessons, in their new order. ${TRADE} ${EVERY_LANGUAGE}`,
 });
 
 export const pageProductOrder = orderHandler({
@@ -92,30 +96,4 @@ export const pageProductOrder = orderHandler({
     return products.map(({ id, position }) => ({ id, list: "products", position }));
   },
   rules: `Product ids, in their new order. ${TRADE} ${EVERY_LANGUAGE}`,
-});
-
-export const productUseOrder = orderHandler({
-  model: "Product",
-  op: "setUses",
-  owner: async (db, id) => {
-    const product = await db.query.products.findFirst({
-      columns: { organizationId: true },
-      where: { id },
-    });
-
-    return product && { ...product, unit: { id, kind: "product" } };
-  },
-  place: (tx, { id, position }) =>
-    tx.update(tables.productUses).set({ position }).where(eq(tables.productUses.id, id)),
-  problem: "Name each of this product's uses once.",
-  read: async (db, { id: productId }) => {
-    const uses = await db.query.productUses.findMany({
-      orderBy: (row) => [asc(row.position), asc(row.id)],
-      where: { productId },
-    });
-
-    return uses.map(({ id, position }) => ({ id, list: "uses", position }));
-  },
-  rules: `ProductUse ids from list_products, in their new order. ${TRADE}`,
-  table: "products",
 });

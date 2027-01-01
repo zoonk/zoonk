@@ -44,7 +44,11 @@ import {
   productReleaseFixture,
 } from "@zoonk/testing/fixtures/products";
 import { examSkillGraphFixture, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
-import { examBlueprintFixture, learnerSourceFixture } from "@zoonk/testing/fixtures/sources";
+import {
+  examBlueprintFixture,
+  examIdentityFixture,
+  learnerSourceFixture,
+} from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -201,14 +205,11 @@ async function examWithLearner({ erratum }: { erratum?: string } = {}) {
 
   const saved = await saveExamBlueprint({
     content: { ...read, edition: { ...read.edition, check } },
-    identity: {
+    identity: await examIdentityFixture({
       board: "Cebraspe",
-      country: "BR",
-      language: "pt",
       name: `Concurso TCDF ${randomUUID()}`,
-      ownerId: null,
       role: "Analista Administrativo de Controle Externo",
-    },
+    }),
     provenance: PROVENANCE,
     sourceId: source.id,
   });

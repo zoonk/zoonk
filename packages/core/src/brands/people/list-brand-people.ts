@@ -1,20 +1,13 @@
 import "server-only";
-import { db, sql } from "@zoonk/db";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
 import { countPages, toListPage } from "../_utils/list-page";
 import { countRecentLearners } from "../numbers/_utils/weekly-learners";
-import { type AskedProblem, askedProblems } from "../problems/_utils/asked-problems";
 import { type PeopleView } from "./_utils/named-people";
 import { type ListedPerson, countUnnamed, countViews, listPeople } from "./_utils/people-page";
 
 export { PEOPLE_VIEWS, type PeopleView } from "./_utils/named-people";
-
-/** What a company that doesn't subscribe reads about one need. */
-export type NeededHelp = Pick<AskedProblem, "id" | "people" | "title">;
-
-const COUNTED_PROBLEMS = 5;
 
 export type { ListedPerson } from "./_utils/people-page";
 
@@ -30,7 +23,7 @@ export type PeopleList = {
 
 /**
  * Who learns with the company and follows it, the newest first. A company that doesn't subscribe
- * gets how many there are and what they need help with, never who they are.
+ * gets how many there are, never who they are.
  */
 export async function listBrandPeople({
   organizationId,
@@ -42,7 +35,6 @@ export async function listBrandPeople({
   | {
       /** In the last seven days. */
       recentLearners: number;
-      problems: NeededHelp[];
       status: "counted";
     }
 > {
@@ -57,21 +49,12 @@ export async function listBrandPeople({
   const company = { organizationId: reader.organizationId };
 
   if (!reader.subscribed) {
-    const now = await getRequestInstant();
+    const recentLearners = await countRecentLearners({
+      ...company,
+      now: await getRequestInstant(),
+    });
 
-    const [recentLearners, problems] = await Promise.all([
-      countRecentLearners({ ...company, now }),
-      db
-        .execute<NeededHelp>(sql`
-        SELECT id, people, title FROM (${askedProblems(company.organizationId)}) asked
-        WHERE people > 0
-        ORDER BY people DESC, id
-        LIMIT ${COUNTED_PROBLEMS}
-      `)
-        .then(({ rows }) => rows),
-    ]);
-
-    return { problems, recentLearners, status: "counted" };
+    return { recentLearners, status: "counted" };
   }
 
   const page = toListPage(askedPage);

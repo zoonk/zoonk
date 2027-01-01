@@ -89,7 +89,7 @@ function ProgramInput({ lines }: { lines: readonly string[] }) {
     <div className={`${ACTIVITY_BOX_CLASS} flex flex-col gap-1 px-3 py-2.5`}>
       <p className="text-muted-foreground text-xs font-medium">{t("Input")}</p>
       <pre
-        className="font-mono text-sm leading-6 tracking-normal wrap-anywhere whitespace-pre-wrap"
+        className="font-code text-sm leading-6 tracking-normal wrap-anywhere whitespace-pre-wrap"
         dir="ltr"
         translate="no"
       >

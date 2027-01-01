@@ -4,26 +4,29 @@ import { ANY_COUNTRY } from "@zoonk/utils/countries";
 import { claimRunToken, waitForRun } from "../_shared/run-token";
 import { readExamBlueprint } from "./read-exam-blueprint";
 import { findSharedExamSources, getSharedExamToken } from "./shared-exam";
-import { findExamBlueprintStep, findNamedExamStep } from "./steps/find-exam-blueprint-step";
+import {
+  type ExamLookup,
+  findExamOfNoticeStep,
+  findExamStep,
+  findKeptExamIdStep,
+} from "./steps/find-exam-step";
 import { planRequestedExamStep } from "./steps/plan-research-step";
 
 /** What staff say about an exam nobody studies for yet. */
 type RequestedExam = { country: string; language: string; name: string; noticeUrl: string | null };
 
 function findExam({ plan, request }: { plan: ExamResearchPlan; request: RequestedExam }) {
-  return findExamBlueprintStep({
+  return findExamStep({
     contentCountry: request.country === ANY_COUNTRY ? null : request.country,
-    identity: {
-      board: plan.board,
-      country: plan.country,
-      language: plan.language,
-      name: plan.name,
-      ownerId: null,
-      role: plan.role,
-    },
-    linkedBlueprintId: null,
-    searchTerms: plan.searchTerms,
+    ownerId: null,
+    plan,
   });
+}
+
+type RequestedReading = { examBlueprintId: string; examId: string };
+
+function toRequestedReading({ blueprintId, identity }: ExamLookup): RequestedReading | null {
+  return blueprintId ? { examBlueprintId: blueprintId, examId: identity.examId } : null;
 }
 
 /** The exam's official notice, read now unless it's stored; null when none was found or readable. */
@@ -33,13 +36,7 @@ export async function readRequestedExam({
 }: {
   analytics: ResearchAnalytics;
   request: RequestedExam;
-}): Promise<string | null> {
-  const named = request.noticeUrl ? null : await findNamedExamStep(request);
-
-  if (named) {
-    return named;
-  }
-
+}): Promise<RequestedReading | null> {
   const plan = await planRequestedExamStep({
     analytics,
     country: request.country,
@@ -50,10 +47,10 @@ export async function readRequestedExam({
   const lookup = await findExam({ plan, request });
 
   if (lookup.isCurrent && !request.noticeUrl) {
-    return lookup.blueprintId;
+    return toRequestedReading(lookup);
   }
 
-  using claim = await claimRunToken(getSharedExamToken(lookup));
+  using claim = await claimRunToken(getSharedExamToken(lookup.identity));
 
   // A learner's research, or another request, is reading this exam: its reading is this one's too.
   const latest = claim.conflict
@@ -61,7 +58,7 @@ export async function readRequestedExam({
     : lookup;
 
   if (latest.isCurrent && !request.noticeUrl) {
-    return latest.blueprintId;
+    return toRequestedReading(latest);
   }
 
   const { board, notDownloaded, sourceIds } = await findSharedExamSources({
@@ -71,16 +68,23 @@ export async function readRequestedExam({
     plan,
   });
 
-  const saved = await readExamBlueprint({
+  const noticed = await findExamOfNoticeStep({ lookup: latest, sourceId: sourceIds[0] });
+  const { blueprintId, identity } = noticed;
+
+  const read = await readExamBlueprint({
     analytics,
     background: true,
     board,
-    identity: latest.identity,
-    isNew: !latest.blueprintId,
+    identity,
+    isNew: !blueprintId,
     notDownloaded,
     sourceIds,
   });
 
   // An exam's content rarely changes between editions, so the last one still says what to study.
-  return saved?.examBlueprintId ?? latest.blueprintId;
+  const examBlueprintId = read?.examBlueprintId ?? blueprintId;
+
+  return examBlueprintId
+    ? { examBlueprintId, examId: await findKeptExamIdStep(identity.examId) }
+    : null;
 }

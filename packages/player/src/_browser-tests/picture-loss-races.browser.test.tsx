@@ -9,6 +9,7 @@ import {
   runAnswer,
   startedRun,
 } from "../_test-utils/render-lesson-player";
+import { shownText } from "../_test-utils/shown-text";
 import { useLessonPlayer } from "../lesson/lesson-player-context";
 import { LessonPlayerShell } from "../lesson/lesson-player-shell";
 import { type LessonPlayerState } from "../lesson/lesson-player-state";
@@ -93,7 +94,7 @@ async function finishLesson({
 }: Pick<ReturnType<typeof openPictures>, "current" | "last">) {
   await answerCurrent({ current });
 
-  await expect.element(page.getByText(last.content.text)).toBeVisible();
+  await expect.element(shownText(last.content.text)).toBeVisible();
 
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
 }
@@ -173,7 +174,7 @@ describe("picture loss during a lesson", () => {
 
       await (resyncFirst ? answerCurrent({ current }) : finishLesson({ current, last }));
 
-      await expect.element(page.getByText(picture.content.question)).toBeVisible();
+      await expect.element(shownText(picture.content.question)).toBeVisible();
       await expect.element(page.getByText(PICTURE_READY)).toBeVisible();
       await expect.element(page.getByText(NOT_SAVED)).not.toBeInTheDocument();
       await expect.element(page.getByRole("radio").first()).toBeEnabled();
@@ -196,11 +197,11 @@ describe("picture loss during a lesson", () => {
       lesson,
     });
 
-    await expect.element(page.getByText(picture.content.question)).toBeVisible();
+    await expect.element(shownText(picture.content.question)).toBeVisible();
 
     await act(() => vi.advanceTimersByTimeAsync(POLL_MS * 2));
 
-    await expect.element(page.getByText(last.content.text)).toBeVisible();
+    await expect.element(shownText(last.content.text)).toBeVisible();
   });
 
   it("keeps the current draft and timer when only a future picture is lost", async () => {
@@ -261,7 +262,7 @@ describe("picture loss during a lesson", () => {
 
       await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
-      await expect.element(page.getByText(last.content.text)).toBeVisible();
+      await expect.element(shownText(last.content.text)).toBeVisible();
     },
   );
 
@@ -368,7 +369,7 @@ describe("picture loss during a lesson", () => {
 
     await finishLesson({ current, last });
 
-    await expect.element(page.getByText(picture.content.question)).toBeVisible();
+    await expect.element(shownText(picture.content.question)).toBeVisible();
     await expect.element(page.getByText(PICTURE_READY)).toBeVisible();
     expect(startLesson.mock.lastCall?.[0]).toStrictEqual({ runId: run.runId });
   });

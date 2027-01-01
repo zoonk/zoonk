@@ -1,13 +1,10 @@
 import { DashboardProvider } from "@/components/dashboard/dashboard-context";
 import { DescribePage } from "@/components/describe-page";
-import { AcademyWriting } from "@/components/setup/academy-writing";
-import { MaterialStep } from "@/components/setup/material-step";
+import { FirstLesson } from "@/components/setup/first-lesson";
 import { SetupGate } from "@/components/setup/setup-gate";
 import { SetupScreen } from "@/components/setup/setup-screen";
 import { WebsiteArriving } from "@/components/setup/website-arriving";
-import { readyOrMissing } from "@/lib/dashboard-answer";
-import { getPageProgress } from "@/lib/page-progress";
-import { getAcademyMaterial } from "@zoonk/core/brands/pages/get-academy-material";
+import { getMainLanguage } from "@/lib/site";
 import { type BrandDashboard, getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { type LiveSite, getRequestTeamSite } from "@zoonk/core/brands/sites/get-site";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -17,34 +14,28 @@ import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-/** Where a team is with its academy, worked out from what's there, so it's the same on any device. */
-async function Step({ company, site }: Pick<BrandDashboard, "company"> & { site: LiveSite }) {
+async function Step({ person, site }: Pick<BrandDashboard, "person"> & { site: LiveSite }) {
   const [t, locale] = await Promise.all([getExtracted(), getAppLocale()]);
   const website = site.website ?? site.name;
 
   switch (site.state) {
+    case "draft":
     case "found":
       return (
-        <MaterialStep
-          company={company}
-          material={await getAcademyMaterial().then(readyOrMissing)}
+        <FirstLesson
+          canEditCompany={person.role !== "member"}
+          language={getMainLanguage(site)}
+          site={site}
         />
       );
-    case "draft":
-      return <AcademyWriting site={site} />;
     // A claimed page needs no more proof.
     case "needsProof":
     case "reading":
-      return (
-        <WebsiteArriving
-          progress={await getPageProgress({ language: locale, site })}
-          website={website}
-        />
-      );
+      return <WebsiteArriving progress={site.state} website={website} />;
     case "unreadable":
       return (
         <SetupScreen
-          step="sources"
+          step="company"
           title={t({
             description:
               "Title over the box where a company says what it does, because we couldn't read its website.",
@@ -58,11 +49,11 @@ async function Step({ company, site }: Pick<BrandDashboard, "company"> & { site:
     case "refused":
       return (
         <SetupScreen
-          step="sources"
+          step="company"
           title={t({
             description:
-              "Title when we don't build academies for this kind of website. {website} is like “acme.com”.",
-            message: "We can’t build an academy for {website}",
+              "Title when we don't make pages for this kind of website. {website} is like “acme.com”.",
+            message: "We can’t make a page for {website}",
             values: { website },
           })}
         />
@@ -95,7 +86,7 @@ async function Setup() {
 
   return (
     <DashboardProvider dashboard={{ companiesUrl, company, person, subscribed }}>
-      <Step company={company} site={site} />
+      <Step person={person} site={site} />
     </DashboardProvider>
   );
 }

@@ -30,6 +30,7 @@ msgstr "Garder leur version"
 #: src/changes/undo-change.tsx
 #: src/changes/use-publish.ts
 #: src/lesson/use-lesson-parts.ts
+#: src/page-lesson/use-lesson-place.ts
 msgctxt "JkS37H"
 msgid "Undo"
 msgstr "Annuler"
@@ -63,6 +64,11 @@ msgstr "Encadrer ou souligner"
 msgctxt "lNx5yt"
 msgid "Social links"
 msgstr "Liens vers les réseaux sociaux"
+
+#: src/changes/use-change-kind-words.ts
+msgctxt "9_ZxYr"
+msgid "Your colors and typeface"
+msgstr "Tes couleurs et ta police"
 
 #. Two problems count as one now.
 #: src/changes/use-change-kind-words.ts
@@ -152,6 +158,7 @@ msgid "This needs new pictures or audio. It goes live when they’re ready."
 msgstr "Il faut de nouvelles images ou un nouvel audio. Ce contenu sera publié dès qu’ils seront prêts."
 
 #: src/changes/use-publish.ts
+#: src/page-lesson/picture-problem.tsx
 msgctxt "FjMYyL"
 msgid "This change takes a subscription."
 msgstr "Cette modification nécessite une formule."
@@ -170,6 +177,7 @@ msgstr "Annulée"
 
 #: src/drawn-lesson/drawn-lesson-editor.tsx
 #: src/lesson/lesson-editor.tsx
+#: src/page-lesson/use-draft-publish.ts
 msgctxt "XPKvU_"
 msgid "The lesson is updated"
 msgstr "La leçon a été mise à jour"
@@ -194,6 +202,9 @@ msgstr "Remettre"
 
 #. Takes a screen out of a lesson.
 #: src/drawn-lesson/drawn-lesson-editor.tsx
+#: src/page-lesson/screen-drawer.tsx
+#: src/page-lesson/screen-menu.tsx
+#: src/page-lesson/sort-screen.tsx
 msgctxt "xw6vdR"
 msgid "Take it out"
 msgstr "Retirer"
@@ -236,12 +247,14 @@ msgstr "Abandonner"
 #. Puts an edit live on a company's page.
 #: src/drawn-lesson/drawn-lesson-editor.tsx
 #: src/lesson/lesson-editor.tsx
+#: src/page-lesson/maker-bar.tsx
 msgctxt "syEQFE"
 msgid "Publish"
 msgstr "Publier"
 
 #. [navigation-action] Goes to a list's next page.
 #: src/drawn-lesson/drawn-lesson-editor.tsx
+#: src/page-lesson/maker-bar.tsx
 msgctxt "9-Ddtu"
 msgid "Next"
 msgstr "Suivant"
@@ -292,22 +305,26 @@ msgid "What comes out"
 msgstr "Le résultat"
 
 #: src/drawn-lesson/drawn-strip.tsx
+#: src/page-lesson/lesson-strip.tsx
 msgctxt "SzGUe4"
 msgid "{name}, not finished"
-msgstr "{name}, à terminer"
+msgstr "{name}, pas terminé"
 
 #: src/drawn-lesson/drawn-strip.tsx
 #: src/lesson/lesson-editor.tsx
+#: src/page-lesson/lesson-strip.tsx
 msgctxt "iwp2S0"
 msgid "Screens"
 msgstr "Écrans"
 
 #: src/drawn-lesson/drawn-strip.tsx
+#: src/page-lesson/lesson-strip.tsx
 msgctxt "jzFcrt"
 msgid "Scroll left"
 msgstr "Faire défiler vers la gauche"
 
 #: src/drawn-lesson/drawn-strip.tsx
+#: src/page-lesson/lesson-strip.tsx
 msgctxt "-lsh8v"
 msgid "Scroll right"
 msgstr "Faire défiler vers la droite"
@@ -376,6 +393,7 @@ msgstr "Ajouter un écran"
 
 #. Closes what's open.
 #: src/lesson/add-screen.tsx
+#: src/page-lesson/length-note.tsx
 msgctxt "rbrahO"
 msgid "Close"
 msgstr "Fermer"
@@ -421,6 +439,12 @@ msgctxt "6GFiAs"
 msgid "Writing this lesson…"
 msgstr "Préparation de cette leçon…"
 
+#. Makes the selected words bold.
+#: src/lesson/bold-button.tsx
+msgctxt "Dkkmwm"
+msgid "Bold"
+msgstr "Gras"
+
 #: src/lesson/content-blocks.tsx
 #: src/lesson/row-mark.tsx
 msgctxt "KJ6_eq"
@@ -463,12 +487,6 @@ msgctxt "K3r6DQ"
 msgid "Delete"
 msgstr "Supprimer"
 
-#. Makes the selected words bold.
-#: src/lesson/editable-line.tsx
-msgctxt "Dkkmwm"
-msgid "Bold"
-msgstr "Gras"
-
 #: src/lesson/editable-line.tsx
 msgctxt "q2mtTy"
 msgid "Change this line"
@@ -481,6 +499,7 @@ msgstr "C’est trop long à lire sur un téléphone. Déplace une partie sur un
 
 #: src/lesson/editable-line.tsx
 #: src/lesson/screen-picture.tsx
+#: src/page-lesson/use-screen-words.ts
 msgctxt "jbl2uP"
 msgid "Fill this in."
 msgstr "À remplir."
@@ -672,6 +691,7 @@ msgid "Change the picture"
 msgstr "Modifier l’image"
 
 #: src/lesson/screen-menu.tsx
+#: src/page-lesson/which-screen.tsx
 msgctxt "x7-IxE"
 msgid "Add a picture"
 msgstr "Ajouter une image"
@@ -710,11 +730,14 @@ msgid "That picture is over 20 MB. Choose a smaller one."
 msgstr "Cette image dépasse 20 Mo. Choisis-en une plus petite."
 
 #: src/lesson/screen-picture.tsx
+#: src/page-lesson/picture-problem.tsx
+#: src/page-lesson/picture-screen.tsx
 msgctxt "iWjB4g"
 msgid "That picture is too small to look sharp. Choose a larger one."
 msgstr "Cette image est trop petite pour être nette. Choisis-en une plus grande."
 
 #: src/lesson/screen-picture.tsx
+#: src/page-lesson/picture-problem.tsx
 msgctxt "G2pojt"
 msgid "We couldn’t open that picture. Try a PNG or JPEG."
 msgstr "Impossible d’ouvrir cette image. Essaie un fichier PNG ou JPEG."
@@ -730,6 +753,8 @@ msgid "Change this picture"
 msgstr "Modifier cette image"
 
 #: src/lesson/screen-picture.tsx
+#: src/page-lesson/screen-menu.tsx
+#: src/page-lesson/which-screen.tsx
 msgctxt "aGApp_"
 msgid "Use another picture"
 msgstr "Utiliser une autre image"
@@ -751,6 +776,7 @@ msgid "Take it off"
 msgstr "La retirer"
 
 #: src/lesson/screen-picture.tsx
+#: src/page-lesson/picture-screen.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
 msgstr "Annuler"
@@ -957,6 +983,7 @@ msgid "Add another right wording"
 msgstr "Ajouter une autre formulation acceptée"
 
 #: src/lesson/use-hint-words.ts
+#: src/page-lesson/try-screen.tsx
 msgctxt "zemhXT"
 msgid "Add an answer"
 msgstr "Ajouter une réponse"
@@ -966,7 +993,9 @@ msgctxt "oLpiKz"
 msgid "Add a card"
 msgstr "Ajouter une carte"
 
+#. Adds a group that cases can be sorted into, in a lesson.
 #: src/lesson/use-hint-words.ts
+#: src/page-lesson/sort-screen.tsx
 msgctxt "cako1Z"
 msgid "Add a group"
 msgstr "Ajouter un groupe"
@@ -1001,6 +1030,1696 @@ msgctxt "Xx-jCt"
 msgid "Screen deleted"
 msgstr "Écran supprimé"
 
+#. Adds a small bar chart to a lesson.
+#: src/page-lesson/add-menu.tsx
+msgctxt "Xmln5S"
+msgid "Bars"
+msgstr "Barres"
+
+#. Adds a screen of program code to a lesson.
+#. A block of program code in a lesson.
+#: src/page-lesson/add-menu.tsx
+#: src/page-lesson/code-block-field.tsx
+msgctxt "h2vipu"
+msgid "Code"
+msgstr "Code"
+
+#. Adds a screen that compares ways of doing something.
+#: src/page-lesson/add-menu.tsx
+msgctxt "VfE3xN"
+msgid "Ways compared"
+msgstr "Comparer des façons de faire"
+
+#. Adds a screen to a lesson where people put cases into groups.
+#: src/page-lesson/add-menu.tsx
+msgctxt "ljgKi7"
+msgid "Cases to sort"
+msgstr "Cas à trier"
+
+#. Adds a table to a lesson, for something people look up or compare.
+#. A table in a lesson.
+#: src/page-lesson/add-menu.tsx
+#: src/page-lesson/code-screen.tsx
+#: src/page-lesson/table-field.tsx
+msgctxt "IeBejt"
+msgid "Table"
+msgstr "Tableau"
+
+#. Adds a screen to a lesson with what someone types in a command line and what it prints.
+#: src/page-lesson/add-menu.tsx
+#: src/page-lesson/code-screen.tsx
+msgctxt "GAHVEi"
+msgid "Terminal"
+msgstr "Terminal"
+
+#. Adds a question to a lesson, which people guess before the next screen shows the answer.
+#: src/page-lesson/add-menu.tsx
+msgctxt "lrhtzg"
+msgid "A guess"
+msgstr "Une devinette"
+
+#. Adds a question whose answers are two pictures, one of them right.
+#: src/page-lesson/add-menu.tsx
+msgctxt "KllSbw"
+msgid "Which is right?"
+msgstr "Laquelle est correcte ?"
+
+#. Adds a screen to a lesson that says one step in words, with no picture.
+#: src/page-lesson/add-menu.tsx
+msgctxt "v1D6Hk"
+msgid "Only words"
+msgstr "Texte seul"
+
+#. Adds a screen to a lesson.
+#: src/page-lesson/add-menu.tsx
+msgctxt "2_2yg-"
+msgid "Add"
+msgstr "Ajouter"
+
+#: src/page-lesson/add-menu.tsx
+msgctxt "K9MiL_"
+msgid "Pictures or clips"
+msgstr "Images ou vidéos"
+
+#: src/page-lesson/area-box.tsx
+msgctxt "A1v-71"
+msgid "Arrows move it. Shift and arrows change its size. Delete takes it off."
+msgstr "Les flèches la déplacent. Maj et les flèches modifient sa taille. Suppr la retire."
+
+#: src/page-lesson/area-box.tsx
+msgctxt "B8__ZL"
+msgid "Arrows move it. Shift and arrows change its size."
+msgstr "Les flèches la déplacent. Maj et les flèches modifient sa taille."
+
+#: src/page-lesson/bars-screen.tsx
+msgctxt "8WiA-A"
+msgid "Name of bar {place}"
+msgstr "Nom de la barre {place}"
+
+#. Example of a bar's name in a chart, before a number.
+#: src/page-lesson/bars-screen.tsx
+msgctxt "NQ13zL"
+msgid "With reminders"
+msgstr "Avec rappels"
+
+#. Example of another bar's name in a chart, before a number.
+#: src/page-lesson/bars-screen.tsx
+msgctxt "xRkUEP"
+msgid "Without"
+msgstr "Sans"
+
+#: src/page-lesson/bars-screen.tsx
+msgctxt "2CUPru"
+msgid "Number of bar {place}"
+msgstr "Valeur de la barre {place}"
+
+#: src/page-lesson/bars-screen.tsx
+msgctxt "UAivpl"
+msgid "Take out bar {place}"
+msgstr "Retirer la barre {place}"
+
+#: src/page-lesson/bars-screen.tsx
+msgctxt "EDXw8r"
+msgid "Add a bar"
+msgstr "Ajouter une barre"
+
+#. Asks where the numbers in a small bar chart come from.
+#: src/page-lesson/bars-screen.tsx
+msgctxt "Nd2Jcu"
+msgid "Who counted, and when?"
+msgstr "Qui a compté, et quand ?"
+
+#. Example of where a company's numbers in a chart come from.
+#: src/page-lesson/bars-screen.tsx
+msgctxt "8yLapl"
+msgid "Our customers, 2026"
+msgstr "Nos clients, 2026"
+
+#. Where a video clip starts.
+#: src/page-lesson/clip-drawer.tsx
+msgctxt "csRQaa"
+msgid "Start of the clip"
+msgstr "Début de l’extrait"
+
+#. Where a video clip ends.
+#: src/page-lesson/clip-drawer.tsx
+msgctxt "HFwlqS"
+msgid "End of the clip"
+msgstr "Fin de l’extrait"
+
+#: src/page-lesson/clip-drawer.tsx
+#: src/page-lesson/picture-screen.tsx
+msgctxt "u4CfXk"
+msgid "This browser can’t cut that video. Try another one, or a screenshot."
+msgstr "Ce navigateur ne peut pas découper cette vidéo. Essaie avec une autre vidéo ou une capture d’écran."
+
+#: src/page-lesson/clip-drawer.tsx
+msgctxt "4pExlZ"
+msgid "Pick the moment"
+msgstr "Choisir le moment"
+
+#. How long a clip is, in seconds, such as “6.5 s”.
+#: src/page-lesson/clip-drawer.tsx
+msgctxt "pfgPZ5"
+msgid "{seconds, number} s"
+msgstr "{seconds, number} s"
+
+#: src/page-lesson/clip-drawer.tsx
+msgctxt "v7dGTf"
+msgid "Use this part"
+msgstr "Utiliser cette partie"
+
+#. The name of a file of program code.
+#. Adds a file of program code to a screen.
+#: src/page-lesson/code-block-field.tsx
+#: src/page-lesson/code-screen.tsx
+msgctxt "gyrIEl"
+msgid "File"
+msgstr "Fichier"
+
+#. In an empty block of program code. They copy it from their own project.
+#: src/page-lesson/code-block-field.tsx
+msgctxt "mKzGRu"
+msgid "Paste your code"
+msgstr "Colle ton code"
+
+#. What someone types in a command line, in a lesson.
+#: src/page-lesson/code-block-field.tsx
+msgctxt "rxjOVY"
+msgid "What they type"
+msgstr "Ce qui est saisi"
+
+#. What a command line shows after a command, in a lesson.
+#: src/page-lesson/code-block-field.tsx
+msgctxt "r_rOX9"
+msgid "What it prints"
+msgstr "Ce qui s’affiche"
+
+#. In the empty place for what a command line shows after a command.
+#: src/page-lesson/code-block-field.tsx
+msgctxt "0GJkco"
+msgid "Paste what it prints"
+msgstr "Colle le résultat affiché"
+
+#: src/page-lesson/code-block-field.tsx
+#: src/page-lesson/code-screen.tsx
+#: src/page-lesson/compare-screen.tsx
+#: src/page-lesson/sort-screen.tsx
+#: src/page-lesson/table-field.tsx
+msgctxt "fYKkB5"
+msgid "Take this one out"
+msgstr "Retirer celle-ci"
+
+#. Over what people may see when a step goes wrong, such as an error. Beside it is what to do then.
+#: src/page-lesson/code-screen.tsx
+msgctxt "CUmVD8"
+msgid "You see"
+msgstr "Ce que tu vois"
+
+#. Over what to do when a command line shows something that went wrong.
+#: src/page-lesson/code-screen.tsx
+msgctxt "e2PGVo"
+msgid "Do this"
+msgstr "À faire"
+
+#. Example of what a command line shows when an invoicing product refuses a key.
+#: src/page-lesson/code-screen.tsx
+msgctxt "9Oh2P0"
+msgid "Wrong key"
+msgstr "Clé incorrecte"
+
+#. Example of what to do when an invoicing product says the key is wrong.
+#: src/page-lesson/code-screen.tsx
+msgctxt "C_cD2v"
+msgid "Copy it again, whole"
+msgstr "Recopie-la en entier"
+
+#. Adds a row under a command: what it may say when something goes wrong, and what to do then.
+#: src/page-lesson/code-screen.tsx
+msgctxt "RG51tj"
+msgid "If it goes wrong"
+msgstr "En cas de problème"
+
+#. Example of the line over what a program prints, first in a lesson on sending invoices with code.
+#: src/page-lesson/code-screen.tsx
+msgctxt "9lne7z"
+msgid "In five minutes your own code sends this."
+msgstr "Dans cinq minutes, ton code enverra ceci."
+
+#. Example of the line over a piece of code that sends an invoice.
+#: src/page-lesson/code-screen.tsx
+msgctxt "g9Cynx"
+msgid "Say who pays. The rest is filled in for you."
+msgstr "Indique qui paie. Le reste se remplit tout seul."
+
+#. Asks what the first picture of a how-to lesson shows: the finished thing people will have.
+#: src/page-lesson/code-screen.tsx
+#: src/page-lesson/use-screen-words.ts
+msgctxt "6S7tqc"
+msgid "What will they have at the end?"
+msgstr "Qu’auront-ils à la fin ?"
+
+#. Asks for the one line over a piece of program code in a lesson.
+#: src/page-lesson/code-screen.tsx
+msgctxt "KMbBZ-"
+msgid "What should they notice?"
+msgstr "Que faut-il remarquer ?"
+
+#. Example of why a piece of code that sends an invoice is the way it is.
+#: src/page-lesson/code-screen.tsx
+msgctxt "nXG92Y"
+msgid "Sent twice, it’s still one invoice."
+msgstr "Même envoyée deux fois, la facture reste unique."
+
+#. Asks for one line under a piece of program code. It can stay empty.
+#: src/page-lesson/code-screen.tsx
+msgctxt "_fgL4z"
+msgid "Why is it so?"
+msgstr "Pourquoi ?"
+
+#: src/page-lesson/compare-screen.tsx
+msgctxt "nLUOxl"
+msgid "A way to do it"
+msgstr "Une façon de faire"
+
+#: src/page-lesson/compare-screen.tsx
+msgctxt "jO3OWd"
+msgid "What it’s good for"
+msgstr "À quoi ça sert"
+
+#: src/page-lesson/compare-screen.tsx
+msgctxt "vXByo6"
+msgid "Where it stops"
+msgstr "Où sont ses limites"
+
+#. In a comparison of ways to get invoices paid, the example of what a spreadsheet is good for.
+#: src/page-lesson/compare-screen.tsx
+msgctxt "UMDwFm"
+msgid "Free, and you know it already"
+msgstr "Gratuit, et tu le connais déjà"
+
+#. In a comparison of ways to get invoices paid, the example of another way to do it.
+#: src/page-lesson/compare-screen.tsx
+msgctxt "AU9gyx"
+msgid "A spreadsheet"
+msgstr "Un tableur"
+
+#. In a comparison of ways to get invoices paid, the example of where a spreadsheet stops helping.
+#: src/page-lesson/compare-screen.tsx
+msgctxt "qvtNur"
+msgid "It never reminds anyone"
+msgstr "Il ne rappelle jamais personne"
+
+#. In a comparison of ways to get invoices paid, the example of what the company's product is good for.
+#: src/page-lesson/compare-screen.tsx
+msgctxt "vLJjCu"
+msgid "Reminds them for you"
+msgstr "Leur envoie des rappels à ta place"
+
+#. In a comparison of ways to get invoices paid, the example of the company's own product.
+#: src/page-lesson/compare-screen.tsx
+msgctxt "hZk6lJ"
+msgid "Your product"
+msgstr "Ton produit"
+
+#. In a comparison of ways to get invoices paid, the example of an honest limit of the company's own product.
+#: src/page-lesson/compare-screen.tsx
+msgctxt "cgPeKm"
+msgid "It can’t make them pay"
+msgstr "Il ne peut pas les obliger à payer"
+
+#: src/page-lesson/compare-screen.tsx
+msgctxt "WkVf8_"
+msgid "Add another way"
+msgstr "Ajouter une autre façon"
+
+#: src/page-lesson/cover-field.tsx
+msgctxt "OLJND7"
+msgid "Change the cover"
+msgstr "Changer la couverture"
+
+#: src/page-lesson/cover-field.tsx
+#: src/page-lesson/cover-picker.tsx
+msgctxt "V2QzLd"
+msgid "Pick a cover"
+msgstr "Choisir une couverture"
+
+#: src/page-lesson/cover-picker.tsx
+msgctxt "gxv26g"
+msgid "The lesson’s first picture"
+msgstr "Première image de la leçon"
+
+#. Over the words of the button a lesson ends with.
+#: src/page-lesson/end-picture.tsx
+#: src/page-lesson/end-screen.tsx
+#: src/page-lesson/link-drawer.tsx
+msgctxt "lessonButton"
+msgid "Button"
+msgstr "Bouton"
+
+#. Over the address a button opens.
+#: src/page-lesson/end-screen.tsx
+msgctxt "mBXwAK"
+msgid "Opens"
+msgstr "Ouvre"
+
+#. Example of the page of a company's product that a lesson leads to.
+#: src/page-lesson/end-screen.tsx
+msgctxt "-BcrRo"
+msgid "yourproduct.com/invoices"
+msgstr "yourproduct.com/invoices"
+
+#: src/page-lesson/end-screen.tsx
+msgctxt "WAbq5n"
+msgid "This opens"
+msgstr "S’ouvre"
+
+#. Example of the button a lesson on sending an invoice ends with.
+#: src/page-lesson/end-screen.tsx
+msgctxt "OLJUt-"
+msgid "Send my first invoice"
+msgstr "Envoyer ma première facture"
+
+#: src/page-lesson/first-pictures.tsx
+msgctxt "J2x_rs"
+msgid "Add photos, screenshots or clips"
+msgstr "Ajouter des photos, des captures d’écran ou des extraits vidéo"
+
+#: src/page-lesson/first-pictures.tsx
+msgctxt "DX84Hy"
+msgid "First the result, then what isn’t obvious"
+msgstr "D’abord le résultat, puis ce qui n’est pas évident"
+
+#: src/page-lesson/first-pictures.tsx
+msgctxt "J1nOLj"
+msgid "In the order you’d tell it"
+msgstr "Dans l’ordre où tu le raconterais"
+
+#. Starts a lesson about a product that is code with what it prints, instead of a picture.
+#: src/page-lesson/first-pictures.tsx
+msgctxt "Jub151"
+msgid "Start with what it prints"
+msgstr "Commencer par ce qui s’affiche"
+
+#. Over what people read once they answered a question in a lesson.
+#: src/page-lesson/guess-parts.tsx
+msgctxt "BLxzoj"
+msgid "What they read after"
+msgstr "À lire après"
+
+#: src/page-lesson/length-note.tsx
+msgctxt "Tk4UTJ"
+msgid "Most people stop after {count} screens. Is there one they’d know without?"
+msgstr "La plupart des gens s’arrêtent après {count} écrans. Y en a-t-il un qu’ils connaissent déjà ?"
+
+#: src/page-lesson/lesson-end.tsx
+msgctxt "fSjW7w"
+msgid "Where does it lead?"
+msgstr "Où mène-t-elle ?"
+
+#. A screen of a lesson, by its {name}, and how many times people got that far in it.
+#: src/page-lesson/lesson-strip.tsx
+msgctxt "4TJgHL"
+msgid "{name} ({count} got here)"
+msgstr "{name} ({count} personnes sont arrivées jusque-là)"
+
+#. A screen of a lesson, by its {name}, that has no picture yet.
+#: src/page-lesson/lesson-strip.tsx
+msgctxt "aj0Phm"
+msgid "{name}, needs a picture"
+msgstr "{name} : image manquante"
+
+#: src/page-lesson/lesson-strip.tsx
+msgctxt "sI6Dzc"
+msgid "Where it leads"
+msgstr "Où ça mène"
+
+#. A button on a lesson's screen that opens a page elsewhere.
+#: src/page-lesson/link-drawer.tsx
+#: src/page-lesson/screen-menu.tsx
+msgctxt "JBWS0c"
+msgid "Link"
+msgstr "Lien"
+
+#. Example of a button in a lesson that opens the keys of an account.
+#: src/page-lesson/link-drawer.tsx
+msgctxt "wIe6-7"
+msgid "Open your keys"
+msgstr "Accède à tes clés"
+
+#. Opens a lesson its writer is making, as a visitor plays it.
+#. Opens a lesson its writer is editing, to take it as a learner does.
+#: src/page-lesson/maker-bar.tsx
+#: src/preview/try-lesson.tsx
+msgctxt "YrB0ys"
+msgid "Try it"
+msgstr "Essayer"
+
+#: src/page-lesson/maker-bar.tsx
+msgctxt "q4TuIv"
+msgid "Not saved yet. We’ll keep trying, and this device has it meanwhile."
+msgstr "Pas encore enregistré. On continue d’essayer, et l’appareil l’a en attendant."
+
+#. [button] Keeps the part of the picture someone picked.
+#: src/page-lesson/maker-bar.tsx
+#: src/page-lesson/picture-screen.tsx
+msgctxt "JXdbo8"
+msgid "Done"
+msgstr "Terminé"
+
+#: src/page-lesson/pick-picture.tsx
+msgctxt "ppoJwV"
+msgid "That isn’t a picture or a clip. Try a screenshot, a photo or a video."
+msgstr "Ce n’est ni une image ni un extrait vidéo. Essaie avec une capture d’écran, une photo ou une vidéo."
+
+#: src/page-lesson/picture-canvas.tsx
+msgctxt "1fY6uF"
+msgid "Ring what they press"
+msgstr "Entoure ce qu’ils doivent appuyer"
+
+#: src/page-lesson/picture-canvas.tsx
+msgctxt "aayioD"
+msgid "The part people see"
+msgstr "La partie visible"
+
+#. The ring someone draws on a screenshot around the button to press.
+#: src/page-lesson/picture-canvas.tsx
+#: src/page-lesson/picture-screen.tsx
+msgctxt "IHE6Tr"
+msgid "Ring"
+msgstr "Entourer"
+
+#: src/page-lesson/picture-canvas.tsx
+msgctxt "iIi4o9"
+msgid "Press what they press"
+msgstr "Appuie là où ils doivent appuyer"
+
+#: src/page-lesson/picture-problem.tsx
+msgctxt "nLzgjh"
+msgid "This picture didn’t get through."
+msgstr "Cette image n’a pas pu être ajoutée."
+
+#: src/page-lesson/picture-problem.tsx
+msgctxt "VCxSbc"
+msgid "That’s enough pictures for today. Add this one tomorrow."
+msgstr "Tu as ajouté assez d’images pour aujourd’hui. Ajoute celle-ci demain."
+
+#: src/page-lesson/picture-problem.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "Réessayer"
+
+#. Shows only a part of a picture.
+#: src/page-lesson/picture-screen.tsx
+msgctxt "RNRpjD"
+msgid "Crop"
+msgstr "Recadrer"
+
+#: src/page-lesson/picture-screen.tsx
+msgctxt "78q8bF"
+msgid "Add a photo, screenshot or clip"
+msgstr "Ajouter une photo, une capture d’écran ou un extrait vidéo"
+
+#. Under the place for a screenshot in a lesson. Keeps the step with its words alone.
+#: src/page-lesson/picture-screen.tsx
+msgctxt "7dNJs2"
+msgid "No picture? Say it in words"
+msgstr "Pas d’image ? Dis-le avec des mots"
+
+#: src/page-lesson/screen-drawer.tsx
+msgctxt "jvo0vs"
+msgid "Save"
+msgstr "Enregistrer"
+
+#. Example of the line over a chart in a lesson that sells an invoicing product.
+#: src/page-lesson/screen-editor.tsx
+msgctxt "NqjkXK"
+msgid "A reminder more than doubles who pays on time."
+msgstr "Un rappel fait plus que doubler le nombre de paiements à temps."
+
+#. Asks for the one line over a small bar chart.
+#: src/page-lesson/screen-editor.tsx
+msgctxt "vJUDf3"
+msgid "What do the bars say?"
+msgstr "Que montrent les barres ?"
+
+#. Example of the line over a comparison of ways to get invoices paid.
+#: src/page-lesson/screen-editor.tsx
+msgctxt "z3WcCX"
+msgid "Two ways to get paid"
+msgstr "Deux façons de se faire payer"
+
+#. Asks for the one line over a comparison of ways to do something.
+#: src/page-lesson/screen-editor.tsx
+msgctxt "n0NnTt"
+msgid "What are you comparing?"
+msgstr "Que compares-tu ?"
+
+#. Example of a question whose answer is putting late invoices into groups.
+#: src/page-lesson/screen-editor.tsx
+msgctxt "w5528j"
+msgid "What does each late invoice need?"
+msgstr "Que faut-il faire pour chaque facture en retard ?"
+
+#. Asks for a question people answer by putting cases into groups.
+#: src/page-lesson/screen-editor.tsx
+msgctxt "fPZ8qb"
+msgid "What do they decide?"
+msgstr "Que décident-ils ?"
+
+#. Example of a surprising question that opens a lesson on why an invoicing product is worth it.
+#: src/page-lesson/screen-editor.tsx
+msgctxt "kkmGQV"
+msgid "How many invoices get paid late?"
+msgstr "Combien de factures sont payées en retard ?"
+
+#. Asks for a question that opens a lesson, with an answer people don't expect.
+#: src/page-lesson/screen-editor.tsx
+msgctxt "FCVT-u"
+msgid "What would surprise them?"
+msgstr "Qu’est-ce qui les surprendrait ?"
+
+#. Example of a question whose answers are two pictures of an invoice.
+#: src/page-lesson/screen-editor.tsx
+msgctxt "ASIoq0"
+msgid "Which one gets paid sooner?"
+msgstr "Laquelle est réglée le plus tôt ?"
+
+#. Asks for a question whose answers are two pictures, one of them right.
+#: src/page-lesson/screen-editor.tsx
+msgctxt "CLKboW"
+msgid "What do people get wrong?"
+msgstr "Qu’est-ce que les gens comprennent mal ?"
+
+#: src/page-lesson/screen-menu.tsx
+msgctxt "nnvuYo"
+msgid "More for this screen"
+msgstr "Autres options pour cet écran"
+
+#: src/page-lesson/screen-menu.tsx
+msgctxt "_v3JMp"
+msgid "For people who can’t see it"
+msgstr "Pour les personnes qui ne peuvent pas la voir"
+
+#. A video that plays over the picture of a lesson's screen.
+#: src/page-lesson/screen-menu.tsx
+#: src/page-lesson/video-drawer.tsx
+msgctxt "kBJUtE"
+msgid "Video"
+msgstr "Vidéo"
+
+#: src/page-lesson/screen-menu.tsx
+msgctxt "iXNbPf"
+msgid "Rename"
+msgstr "Renommer"
+
+#: src/page-lesson/screen-menu.tsx
+msgctxt "BnlJxu"
+msgid "Move earlier"
+msgstr "Déplacer avant"
+
+#: src/page-lesson/screen-menu.tsx
+msgctxt "-NNBIC"
+msgid "Move later"
+msgstr "Déplacer après"
+
+#: src/page-lesson/screen-menu.tsx
+msgctxt "71YBl-"
+msgid "What the picture shows"
+msgstr "Ce que montre l’image"
+
+#. Over the short name of one screen of a lesson, such as “Make the key”.
+#: src/page-lesson/screen-menu.tsx
+msgctxt "kfZOMo"
+msgid "Name in the list of steps"
+msgstr "Nom dans la liste des étapes"
+
+#. One of the cases people sort into groups, in a lesson.
+#: src/page-lesson/sort-screen.tsx
+msgctxt "YtpCv3"
+msgid "A case"
+msgstr "Un cas"
+
+#. Example of a case to sort, in a lesson on which invoices to follow up on.
+#: src/page-lesson/sort-screen.tsx
+msgctxt "Frfm8C"
+msgid "Two days late, first time"
+msgstr "En retard de deux jours, première fois"
+
+#. Asks why a case belongs in its group, in a lesson.
+#: src/page-lesson/sort-screen.tsx
+msgctxt "Y2vFzg"
+msgid "Why it goes here"
+msgstr "Pourquoi le classer ici"
+
+#. Opens what can be done with one case in a lesson.
+#: src/page-lesson/sort-screen.tsx
+msgctxt "47jFnI"
+msgid "More for this case"
+msgstr "Plus d’options pour ce cas"
+
+#. Moves a case to another of the groups it can be sorted into.
+#: src/page-lesson/sort-screen.tsx
+msgctxt "JAWV6c"
+msgid "Move to {group}"
+msgstr "Déplacer vers {group}"
+
+#. Example of a group, in a lesson on which late invoices to follow up on.
+#: src/page-lesson/sort-screen.tsx
+msgctxt "Mmft-L"
+msgid "Wait"
+msgstr "Attendre"
+
+#. Example of a second group, in a lesson on which late invoices to follow up on.
+#: src/page-lesson/sort-screen.tsx
+msgctxt "sclSP2"
+msgid "Remind them"
+msgstr "Leur rappeler"
+
+#. Example of a third group, in a lesson on which late invoices to follow up on.
+#: src/page-lesson/sort-screen.tsx
+msgctxt "0qil6C"
+msgid "Call them"
+msgstr "Appelle-les"
+
+#. A group in a lesson that has no name yet, by its place.
+#: src/page-lesson/sort-screen.tsx
+msgctxt "O4GfIX"
+msgid "group {place}"
+msgstr "groupe {place}"
+
+#. The name of a group that cases are sorted into, in a lesson.
+#: src/page-lesson/sort-screen.tsx
+msgctxt "hYSl0D"
+msgid "Where they go"
+msgstr "Destination"
+
+#. Adds a case that people sort into this group, in a lesson.
+#: src/page-lesson/sort-screen.tsx
+msgctxt "ecsNpf"
+msgid "Add a case"
+msgstr "Ajouter un cas"
+
+#. Example of what people read once they sorted late invoices by what to do about them.
+#: src/page-lesson/sort-screen.tsx
+msgctxt "h08Uwk"
+msgid "The first late one is a slip. The third is a habit."
+msgstr "Le premier retard est un oubli. Le troisième devient une habitude."
+
+#. A column of a table in a lesson, by its {number}, while it has no name.
+#: src/page-lesson/table-field.tsx
+msgctxt "WptHSS"
+msgid "Column {number}"
+msgstr "Colonne {number}"
+
+#. Example of a column's name in a table of a product's plans.
+#: src/page-lesson/table-field.tsx
+msgctxt "fz0z4c"
+msgid "Plan"
+msgstr "Plan"
+
+#. Example of a column's name in a table of a product's plans.
+#: src/page-lesson/table-field.tsx
+msgctxt "HeWPtN"
+msgid "Invoices a month"
+msgstr "Factures par mois"
+
+#. A cell of a table in a lesson: its {column} and its {row}.
+#: src/page-lesson/table-field.tsx
+msgctxt "ldSyiN"
+msgid "{column}, row {row}"
+msgstr "{column}, ligne {row}"
+
+#. Adds a row to a table.
+#: src/page-lesson/table-field.tsx
+msgctxt "0VkWFp"
+msgid "Row"
+msgstr "Ligne"
+
+#. Adds a column to a table.
+#: src/page-lesson/table-field.tsx
+msgctxt "4I730h"
+msgid "Column"
+msgstr "Colonne"
+
+#. The name of a lesson.
+#: src/page-lesson/title-field.tsx
+msgctxt "DQkwgQ"
+msgid "Name of the lesson"
+msgstr "Nom de la leçon"
+
+#. Example of a right answer to “How many invoices get paid late?”.
+#: src/page-lesson/try-screen.tsx
+msgctxt "K_KZOT"
+msgid "About half"
+msgstr "Environ la moitié"
+
+#. Example of a wrong answer to “How many invoices get paid late?”.
+#: src/page-lesson/try-screen.tsx
+msgctxt "ye3VVI"
+msgid "1 in 10"
+msgstr "1 sur 10"
+
+#. Example of another wrong answer to “How many invoices get paid late?”.
+#: src/page-lesson/try-screen.tsx
+msgctxt "0ZrDpd"
+msgid "Almost none"
+msgstr "Presque aucune"
+
+#: src/page-lesson/try-screen.tsx
+#: src/page-lesson/which-screen.tsx
+msgctxt "Dvs93-"
+msgid "The right answer"
+msgstr "La bonne réponse"
+
+#: src/page-lesson/try-screen.tsx
+msgctxt "_Sabix"
+msgid "Answer {place} is right"
+msgstr "La réponse {place} est correcte"
+
+#: src/page-lesson/try-screen.tsx
+msgctxt "xczFb2"
+msgid "Answer {place}"
+msgstr "Réponse {place}"
+
+#: src/page-lesson/try-screen.tsx
+msgctxt "dA4nvY"
+msgid "Take out answer {place}"
+msgstr "Retirer la réponse {place}"
+
+#. Example of what people read once they guessed how many invoices get paid late.
+#: src/page-lesson/try-screen.tsx
+msgctxt "xtWa-T"
+msgid "About half. Most of them only needed a nudge."
+msgstr "Environ la moitié. La plupart avaient juste besoin d’un petit coup de pouce."
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "Y2rP6c"
+msgid "A plane"
+msgstr "Un avion"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "EWyIFv"
+msgid "An apple"
+msgstr "Une pomme"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "lcRrje"
+msgid "A backpack"
+msgstr "Un sac à dos"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "Jge1j0"
+msgid "A ball"
+msgstr "Un ballon"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "DKgdk5"
+msgid "A banknote"
+msgstr "Un billet de banque"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "aT1qiz"
+msgid "A battery"
+msgstr "Une pile"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "_PNGf6"
+msgid "A mug of beer"
+msgstr "Une chope de bière"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "EAD6i1"
+msgid "A bell"
+msgstr "Une cloche"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "Uph24n"
+msgid "A book"
+msgstr "Un livre"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "Smmaud"
+msgid "A box"
+msgstr "Une boîte"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "SpWUb8"
+msgid "A boxing glove"
+msgstr "Un gant de boxe"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "br57ka"
+msgid "A brain"
+msgstr "Un cerveau"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "3YGz9N"
+msgid "A briefcase"
+msgstr "Une mallette"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "f6t-Be"
+msgid "A broom"
+msgstr "Un balai"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "hQ3zha"
+msgid "A target"
+msgstr "Une cible"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "1pDFGN"
+msgid "A calculator"
+msgstr "Une calculatrice"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "0kL0VK"
+msgid "A calendar"
+msgstr "Un calendrier"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "1GC0sT"
+msgid "A camera"
+msgstr "Un appareil photo"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "9xCqAC"
+msgid "A tent"
+msgstr "Une tente"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "a9GCqt"
+msgid "A car"
+msgstr "Une voiture"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "dWxfsG"
+msgid "A carrot"
+msgstr "Une carotte"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "BZ-NhT"
+msgid "A cat"
+msgstr "Un chat"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "fii7Gg"
+msgid "A clock"
+msgstr "Une horloge"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "AZDi_s"
+msgid "A cup of coffee"
+msgstr "Une tasse de café"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "Na8mGY"
+msgid "Confetti"
+msgstr "Des confettis"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "piPA7S"
+msgid "A page of text"
+msgstr "Une page de texte"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "UoCMY7"
+msgid "A cookie"
+msgstr "Un cookie"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "YFxXJk"
+msgid "A cooking pot"
+msgstr "Une marmite"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "R9EvQR"
+msgid "A bank card"
+msgstr "Une carte bancaire"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "vBz1Tp"
+msgid "The moon"
+msgstr "La lune"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "j5z3RG"
+msgid "A delivery truck"
+msgstr "Un camion de livraison"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "U3RIxL"
+msgid "A dog"
+msgstr "Un chien"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "eKiYP_"
+msgid "A door"
+msgstr "Une porte"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "k1x1_R"
+msgid "An envelope"
+msgstr "Une enveloppe"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "HrwrgI"
+msgid "An eraser"
+msgstr "Une gomme"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "MA_Nfk"
+msgid "A test paper"
+msgstr "Une feuille d’examen"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "YH2AWc"
+msgid "A pair of glasses"
+msgstr "Des lunettes"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "acKeWb"
+msgid "A factory"
+msgstr "Une usine"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "cmY17L"
+msgid "A faucet"
+msgstr "Un robinet"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "2uCba_"
+msgid "A checkered flag"
+msgstr "Un drapeau à damier"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "8kBs6L"
+msgid "A flame"
+msgstr "Une flamme"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "1ttnbg"
+msgid "A game controller"
+msgstr "Une manette de jeu"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "WeMP-a"
+msgid "A gear"
+msgstr "Un engrenage"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "Z5hWDB"
+msgid "A gift"
+msgstr "Un cadeau"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "nMCUNt"
+msgid "A globe"
+msgstr "Un globe"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "XjIw5v"
+msgid "A graduation cap"
+msgstr "Une toque de diplômé"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "kjNC1K"
+msgid "A guitar"
+msgstr "Une guitare"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "S7YcAM"
+msgid "A handshake"
+msgstr "Une poignée de main"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "mgfQVA"
+msgid "A hard hat"
+msgstr "Un casque de chantier"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "vuPNLT"
+msgid "Headphones"
+msgstr "Un casque audio"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "6r2a-h"
+msgid "A heart"
+msgstr "Un cœur"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "Sm4zWa"
+msgid "A hospital"
+msgstr "Un hôpital"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "fYENvq"
+msgid "A bed"
+msgstr "Un lit"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "9XA2dj"
+msgid "A house"
+msgstr "Une maison"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "-_hQOR"
+msgid "A name badge"
+msgstr "Un badge nominatif"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "yplYaR"
+msgid "A jacket"
+msgstr "Une veste"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "9kpEf6"
+msgid "A key"
+msgstr "Une clé"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "B0v8Df"
+msgid "A laptop"
+msgstr "Un ordinateur portable"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "z2DQyt"
+msgid "A cake"
+msgstr "Un gâteau"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "hb-IqY"
+msgid "A leaf"
+msgstr "Une feuille"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "mc9G6g"
+msgid "A life ring"
+msgstr "Une bouée de sauvetage"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "qevyPU"
+msgid "A light bulb"
+msgstr "Une ampoule"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "OfM-mo"
+msgid "A list"
+msgstr "Une liste"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "rNPp7N"
+msgid "A magnifying glass"
+msgstr "Une loupe"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "RYE9ZS"
+msgid "A map"
+msgstr "Une carte"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "tG64DB"
+msgid "A piece of meat"
+msgstr "Un morceau de viande"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "FDcoht"
+msgid "A medal"
+msgstr "Une médaille"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "BQzDdJ"
+msgid "A megaphone"
+msgstr "Un mégaphone"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "XxiXg1"
+msgid "A microphone"
+msgstr "Un microphone"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "Byo651"
+msgid "A microscope"
+msgstr "Un microscope"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "-3kExF"
+msgid "A motorcycle"
+msgstr "Une moto"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "IaRf6J"
+msgid "A mountain"
+msgstr "Une montagne"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "4QM4FZ"
+msgid "A music note"
+msgstr "Une note de musique"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "KAyxpo"
+msgid "An office building"
+msgstr "Un immeuble de bureaux"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "TZWVm9"
+msgid "An open book"
+msgstr "Un livre ouvert"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "9P-cnm"
+msgid "A padlock"
+msgstr "Un cadenas"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "DZdOT8"
+msgid "A paint palette"
+msgstr "Une palette de peinture"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "gbcvhe"
+msgid "A paint roller"
+msgstr "Un rouleau à peinture"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "lv0_sC"
+msgid "A paintbrush"
+msgstr "Un pinceau"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "iA4jIY"
+msgid "A pencil"
+msgstr "Un crayon"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "kS2eeQ"
+msgid "A framed picture"
+msgstr "Un tableau encadré"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "eqaO5O"
+msgid "A piggy bank"
+msgstr "Une tirelire"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "pXu8n7"
+msgid "A pill bottle"
+msgstr "Un flacon de pilules"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "IRED76"
+msgid "A pizza"
+msgstr "Une pizza"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "wFTxWs"
+msgid "A power plug"
+msgstr "Une prise électrique"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "BBwp6X"
+msgid "A drill"
+msgstr "Une perceuse"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "goPoUP"
+msgid "A price tag"
+msgstr "Une étiquette de prix"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "gtFkKi"
+msgid "A printer"
+msgstr "Une imprimante"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "CvXAnh"
+msgid "A pushpin"
+msgstr "Une punaise"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "ai_D18"
+msgid "A puzzle piece"
+msgstr "Une pièce de puzzle"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "BfUpjE"
+msgid "A receipt"
+msgstr "Un reçu"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "8B8I76"
+msgid "A recycling bin"
+msgstr "Une poubelle de recyclage"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "Gcb4WP"
+msgid "A fridge"
+msgstr "Un réfrigérateur"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "CKTjRn"
+msgid "A robot"
+msgstr "Un robot"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "mAq-6p"
+msgid "A rocket"
+msgstr "Une fusée"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "E8hpvw"
+msgid "A sandwich"
+msgstr "Un sandwich"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "trTuwd"
+msgid "A pair of scissors"
+msgstr "Des ciseaux"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "dtX8Q-"
+msgid "A wave"
+msgstr "Une vague"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "8gnJyX"
+msgid "A shield"
+msgstr "Un bouclier"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "_CyDee"
+msgid "A shopping bag"
+msgstr "Un sac de courses"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "W7UcvK"
+msgid "A shopping cart"
+msgstr "Un caddie"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "94P7zl"
+msgid "A signpost"
+msgstr "Un panneau indicateur"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "_Xx_Bg"
+msgid "A phone"
+msgstr "Un téléphone"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "FjMGPr"
+msgid "A snowflake"
+msgstr "Un flocon de neige"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "Yx9S4b"
+msgid "A sofa"
+msgstr "Un canapé"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "VFJja9"
+msgid "A speech bubble"
+msgstr "Une bulle de dialogue"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "Y8heQR"
+msgid "Coins"
+msgstr "Des pièces"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "9WMGj9"
+msgid "A star"
+msgstr "Une étoile"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "gDtHdQ"
+msgid "A stethoscope"
+msgstr "Un stéthoscope"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "SM62by"
+msgid "A chart going up"
+msgstr "Un graphique en hausse"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "L5DYsl"
+msgid "A stopwatch"
+msgstr "Un chronomètre"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "npxhWT"
+msgid "A store"
+msgstr "Un magasin"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "NRBUed"
+msgid "A suitcase"
+msgstr "Une valise"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "j8f65Y"
+msgid "The sun"
+msgstr "Le soleil"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "-AK-BH"
+msgid "A swimming pool"
+msgstr "Une piscine"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "ncxI77"
+msgid "A T-shirt"
+msgstr "Un tee-shirt"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "jvawbo"
+msgid "A lamp"
+msgstr "Une lampe"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "_fWx6k"
+msgid "A desk phone"
+msgstr "Un téléphone fixe"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "vsbQUc"
+msgid "A telescope"
+msgstr "Un télescope"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "enIgX-"
+msgid "A TV"
+msgstr "Une télé"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "EoADFz"
+msgid "A thermometer"
+msgstr "Un thermomètre"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "-dUPaQ"
+msgid "A ticket"
+msgstr "Un billet"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "VUF_kg"
+msgid "A light switch"
+msgstr "Un interrupteur"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "tbBj0C"
+msgid "A toolbox"
+msgstr "Une boîte à outils"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "jFOdY4"
+msgid "A train"
+msgstr "Un train"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "7j6dQ_"
+msgid "A tree"
+msgstr "Un arbre"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "3RbPEo"
+msgid "A trophy"
+msgstr "Un trophée"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "rxpKUc"
+msgid "An umbrella"
+msgstr "Un parapluie"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "YDbJ1O"
+msgid "A wallet"
+msgstr "Un portefeuille"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "YUe6PT"
+msgid "A wristwatch"
+msgstr "Une montre-bracelet"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "hLSkCY"
+msgid "A drop of water"
+msgstr "Une goutte d’eau"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "95Dybt"
+msgid "A wheelchair"
+msgstr "Un fauteuil roulant"
+
+#: src/page-lesson/use-icon-names.ts
+msgctxt "O67hDf"
+msgid "A wrench"
+msgstr "Une clé à molette"
+
+#: src/page-lesson/use-lesson-place.ts
+msgctxt "-EzTFR"
+msgid "Taken out"
+msgstr "Retiré"
+
+#. Puts a picture where a step of a lesson has only words.
+#: src/page-lesson/use-picture.tsx
+msgctxt "WXbhHB"
+msgid "Use a picture"
+msgstr "Utiliser une image"
+
+#. [numbered-label] A screen of a lesson. {place} is its number and {words} the line on it.
+#: src/page-lesson/use-screen-words.ts
+msgctxt "ZwuEL8"
+msgid "{place}. {words}"
+msgstr "{place}. {words}"
+
+#: src/page-lesson/use-screen-words.ts
+msgctxt "myJHMK"
+msgid "Screen {place}"
+msgstr "Écran {place}"
+
+#. Example of the first line of a lesson on sending an invoice, under a picture of the finished thing.
+#: src/page-lesson/use-screen-words.ts
+msgctxt "-SoX2M"
+msgid "In two minutes you’ll have this: an invoice your client can pay."
+msgstr "En deux minutes, tu auras ça : une facture que ton client pourra payer."
+
+#. Example of the last line of a lesson on sending an invoice, under a picture of it sent.
+#: src/page-lesson/use-screen-words.ts
+msgctxt "u22IR-"
+msgid "Sent. You’ll get an email when it’s paid."
+msgstr "Envoyée. Tu recevras un e-mail quand elle sera payée."
+
+#. Asks what the last picture of a how-to lesson shows: the task done.
+#: src/page-lesson/use-screen-words.ts
+msgctxt "FCJdQx"
+msgid "What do they have now?"
+msgstr "Qu’ont-ils maintenant ?"
+
+#. Example of a step's line in a lesson on sending an invoice, under a screenshot with a button ringed.
+#: src/page-lesson/use-screen-words.ts
+msgctxt "iBUpCS"
+msgid "Pick who pays, then press Send."
+msgstr "Choisis qui paie, puis appuie sur Envoyer."
+
+#: src/page-lesson/use-screen-words.ts
+msgctxt "ZWeCgQ"
+msgid "What do they do here?"
+msgstr "Que font-ils ici ?"
+
+#. Example of the first line of a lesson that sells an invoicing product: a problem people know.
+#: src/page-lesson/use-screen-words.ts
+msgctxt "RiQt1G"
+msgid "Friday again, and three clients still haven’t paid."
+msgstr "Encore vendredi, et trois clients n’ont toujours pas payé."
+
+#. Asks for the first line of a lesson on why a product is worth it: the problem people have without it.
+#: src/page-lesson/use-screen-words.ts
+msgctxt "_sB9ON"
+msgid "What goes wrong today?"
+msgstr "Qu’est-ce qui ne va pas aujourd’hui ?"
+
+#. Example of the last line of a lesson that sells an invoicing product: life with it.
+#: src/page-lesson/use-screen-words.ts
+msgctxt "J8eQBn"
+msgid "Fridays are yours again."
+msgstr "Tu peux à nouveau profiter de tes vendredis."
+
+#. Asks for the last line of a lesson on why a product is worth it: what life is like with it.
+#: src/page-lesson/use-screen-words.ts
+msgctxt "1WBkjx"
+msgid "What is it like now?"
+msgstr "Comment ça se passe maintenant ?"
+
+#. Example of a middle line of a lesson that sells an invoicing product: what the product does.
+#: src/page-lesson/use-screen-words.ts
+msgctxt "8HbP2r"
+msgid "Reminders go out on their own, so you never have to ask."
+msgstr "Les rappels partent automatiquement, tu n’as donc jamais besoin de réclamer."
+
+#. Asks for a middle line of a lesson on why a product is worth it: what the product does here.
+#: src/page-lesson/use-screen-words.ts
+msgctxt "-8OW-c"
+msgid "What does it do for them?"
+msgstr "Qu’est-ce que ça leur apporte ?"
+
+#: src/page-lesson/use-screen-words.ts
+msgctxt "-MAkvh"
+msgid "Add one more screen. A lesson has at least two."
+msgstr "Ajoute un écran de plus. Une leçon en compte au moins deux."
+
+#: src/page-lesson/use-screen-words.ts
+msgctxt "bQLpmB"
+msgid "Put the screen with the answer right after this one."
+msgstr "Place l’écran avec la réponse juste après celui-ci."
+
+#: src/page-lesson/use-screen-words.ts
+msgctxt "a-wlP2"
+msgid "Use {min} to {max} cases."
+msgstr "Utilise de {min} à {max} cas."
+
+#: src/page-lesson/use-screen-words.ts
+msgctxt "iJ7Z77"
+msgid "Start with only what it prints. The command comes later."
+msgstr "Commence uniquement par ce qui s’affiche. La commande vient ensuite."
+
+#: src/page-lesson/use-screen-words.ts
+msgctxt "97t5U6"
+msgid "Put a case here."
+msgstr "Ajoute un cas ici."
+
+#: src/page-lesson/use-screen-words.ts
+msgctxt "x88zN4"
+msgid "End on a picture or code. Move this one earlier."
+msgstr "Termine par une image ou du code. Déplace cet écran plus tôt."
+
+#: src/page-lesson/use-screen-words.ts
+msgctxt "cTNYYV"
+msgid "Type a web address, an email or a phone number."
+msgstr "Saisis une adresse web, une adresse e-mail ou un numéro de téléphone."
+
+#: src/page-lesson/use-screen-words.ts
+msgctxt "LVPDRZ"
+msgid "Type a number, like 35%."
+msgstr "Saisis un nombre, par exemple 35 %."
+
+#: src/page-lesson/use-screen-words.ts
+msgctxt "ORxgk1"
+msgid "Mark the right one."
+msgstr "Indique la bonne réponse."
+
+#: src/page-lesson/use-screen-words.ts
+msgctxt "H9gXDV"
+msgid "Use the same unit in every bar."
+msgstr "Utilise la même unité dans chaque barre."
+
+#: src/page-lesson/use-screen-words.ts
+msgctxt "LHiLBU"
+msgid "Start with the result: a picture, or what it prints. Move this one later."
+msgstr "Commence par le résultat : une image ou ce qui s’affiche. Déplace cet écran plus tard."
+
+#: src/page-lesson/use-screen-words.ts
+msgctxt "mcI1gY"
+msgid "Pick a cover."
+msgstr "Choisis une couverture."
+
+#: src/page-lesson/use-screen-words.ts
+msgctxt "GV8yf6"
+msgid "Add a picture."
+msgstr "Ajoute une image."
+
+#: src/page-lesson/use-screen-words.ts
+msgctxt "0wNP8X"
+msgid "Too long to read at a glance. Cut it down."
+msgstr "Trop long à lire d’un coup d’œil. Raccourcis."
+
+#: src/page-lesson/use-screen-words.ts
+msgctxt "iPD-iD"
+msgid "Take one out. A lesson has {count} guesses at most, or one sort."
+msgstr "Retire-en un. Une leçon comporte au maximum {count} questions, ou un tri."
+
+#: src/page-lesson/use-screen-words.ts
+msgctxt "EJt_Q7"
+msgid "Take some out: a lesson has {count} screens at most."
+msgstr "Retire-en quelques-uns : une leçon peut compter au maximum {count} écrans."
+
+#: src/page-lesson/use-screen-words.ts
+msgctxt "R1sWgJ"
+msgid "The lesson’s own button is here already. Take this link out."
+msgstr "Le bouton de la leçon est déjà là. Retire ce lien."
+
+#. Over the field for a video's address.
+#: src/page-lesson/video-drawer.tsx
+msgctxt "e6Ph5-"
+msgid "Address"
+msgstr "Adresse"
+
+#: src/page-lesson/video-drawer.tsx
+msgctxt "ev0bTC"
+msgid "Paste the address of a video on YouTube, Vimeo, Wistia, Loom or Mux."
+msgstr "Colle le lien d’une vidéo sur YouTube, Vimeo, Wistia, Loom ou Mux."
+
+#. The moment of a video where the part a lesson plays starts.
+#: src/page-lesson/video-drawer.tsx
+msgctxt "9tuudg"
+msgid "Starts at"
+msgstr "Commence à"
+
+#. The moment of a video where the part a lesson plays ends.
+#: src/page-lesson/video-drawer.tsx
+msgctxt "5Vrzee"
+msgid "Ends at"
+msgstr "Se termine à"
+
+#. In the field for where a video stops: all the way to its end.
+#: src/page-lesson/video-drawer.tsx
+msgctxt "Ft48Nc"
+msgid "The end"
+msgstr "La fin"
+
+#. On a lesson's screen that plays a video from its start to its end.
+#: src/page-lesson/video-drawer.tsx
+msgctxt "sdH93S"
+msgid "The whole video"
+msgstr "Toute la vidéo"
+
+#. Marks one of two pictures as the right one.
+#: src/page-lesson/which-screen.tsx
+msgctxt "2PcjPH"
+msgid "The right one"
+msgstr "La bonne réponse"
+
+#: src/page-lesson/which-screen.tsx
+msgctxt "aZgPb6"
+msgid "What this one is"
+msgstr "Ce que c’est"
+
+#. Example of a name for the right one of two pictures of an invoice.
+#: src/page-lesson/which-screen.tsx
+msgctxt "4ziD1v"
+msgid "Has a due date"
+msgstr "Avec une date d’échéance"
+
+#. Example of a name for the wrong one of two pictures of an invoice.
+#: src/page-lesson/which-screen.tsx
+msgctxt "065UXh"
+msgid "No date"
+msgstr "Sans date"
+
+#. Example of what people read once they picked between two pictures of an invoice.
+#: src/page-lesson/which-screen.tsx
+msgctxt "gM_2HF"
+msgid "Without a date, it waits at the bottom of the pile."
+msgstr "Sans date, elle attend au bas de la pile."
+
+#. Ends trying a lesson, and goes back to where its writer is making it.
+#: src/preview/draft-player.tsx
+msgctxt "Y-XZ7R"
+msgid "Back to editing"
+msgstr "Retour à la modification"
+
 #. A pencil over a lesson somebody reads as people get it, for whoever may change it. Opens this screen where it's changed.
 #: src/preview/edit-screen.tsx
 msgctxt "wEQDC6"
@@ -1028,12 +2747,6 @@ msgstr "Compare-la avec celle-ci"
 msgctxt "EEhDRF"
 msgid "People’s answers get checked. This preview can’t check what someone writes or says."
 msgstr "Les réponses de chacun sont vérifiées. Cet aperçu ne peut pas vérifier ce qu’une personne écrit ou dit."
-
-#. Opens a lesson its writer is editing, to take it as a learner does.
-#: src/preview/try-lesson.tsx
-msgctxt "YrB0ys"
-msgid "Try it"
-msgstr "Essayer"
 
 #: src/preview/try-lesson.tsx
 msgctxt "9mR7Kq"

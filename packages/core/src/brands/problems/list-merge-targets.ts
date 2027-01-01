@@ -3,13 +3,12 @@ import { db, sql } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
-import { type AskedProblem, askedProblems } from "./_utils/asked-problems";
+import { type AskedProblem, MOST_ASKED, askedProblems } from "./_utils/asked-problems";
 
 const TARGETS = 100;
 
-export type MergeTarget = Pick<AskedProblem, "id" | "people" | "tickets" | "title">;
+export type MergeTarget = Pick<AskedProblem, "asks" | "id" | "tickets" | "title">;
 
-/** The problems this one could be the same as: the others people have, in its language. */
 export async function listMergeTargets({
   organizationId,
   problemId,
@@ -38,9 +37,9 @@ export async function listMergeTargets({
 
   const targets = (
     await db.execute<MergeTarget>(sql`
-    SELECT id, people, tickets, title FROM (${askedProblems(reader.organizationId)}) asked
+    SELECT asks, id, tickets, title FROM (${askedProblems(reader.organizationId)}) asked
     WHERE language = ${problem.language} AND id <> ${problemId}::uuid
-    ORDER BY people + tickets DESC, id
+    ORDER BY ${MOST_ASKED}
     LIMIT ${TARGETS}
   `)
   ).rows;

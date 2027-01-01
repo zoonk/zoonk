@@ -1,8 +1,8 @@
 import { getPublicPageMetadata } from "@/lib/public-page-metadata";
-import { readVisitedCourse } from "@/lib/visited-course";
-import { getTeamFirstLesson } from "@zoonk/core/brands/academy/first-lesson";
-import { isPrivateSite } from "@zoonk/core/brands/sites/private-site";
+import { readVisitedCourse } from "@/lib/visited-lesson";
+import { isCourse } from "@zoonk/core/brands/lessons/course-lessons";
 import { CourseScreen } from "@zoonk/learner-web/company/course-screen";
+import { getCourseHref } from "@zoonk/learner-web/company/lesson-href";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { type Metadata } from "next";
@@ -11,56 +11,44 @@ import { Suspense } from "react";
 type Props = PageProps<"/[host]/[lang]/courses/[courseSlug]">;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { course, site } = await readVisitedCourse(params);
+  const { found, site } = await readVisitedCourse(params);
 
-  if (!course) {
+  if (!found) {
     return { robots: { index: false } };
   }
 
+  const { course, versions } = found;
+
   return getPublicPageMetadata({
-    course: course.slug,
-    description: course.line,
+    description: course.line ?? undefined,
+    hasText: true,
     path: `/courses/${course.slug}`,
-    paths: Object.fromEntries(
-      Object.entries(course.slugs).map(([language, slug]) => [language, `/courses/${slug}`]),
-    ),
+    paths: Object.fromEntries(versions.map(({ language, slug }) => [language, `/courses/${slug}`])),
+    shared: { course: course.slug },
     site,
     title: course.title,
   });
 }
 
 async function Course({ params }: Pick<Props, "params">) {
-  const [{ course, isHere, site }, locale] = await Promise.all([
+  const [{ found, isHere }, locale] = await Promise.all([
     readVisitedCourse(params),
     getAppLocale(),
   ]);
 
   // Its address may be on a printed poster, so a course that left opens what the company has instead.
-  if (!course) {
+  if (!found) {
     return redirect({ href: "/", locale });
   }
 
-  if (!isHere) {
-    return redirect({
-      forcePrefix: true,
-      href: `/courses/${course.slug}`,
-      locale: course.language,
-    });
+  const { course } = found;
+
+  // One lesson has nothing to list: it plays.
+  if (!isHere || !isCourse(course)) {
+    return redirect({ href: getCourseHref({ course, home: "" }), locale });
   }
 
-  const { id, imageUrl, lessons, line, slug, title } = course;
-  const isTrying = isPrivateSite(site);
-  const lesson = isTrying ? await getTeamFirstLesson({ courseId: id }) : null;
-  const canTry = lesson?.status === "ready" || lesson?.status === "writing";
-
-  return (
-    <CourseScreen
-      color={site.color}
-      companySlug={site.slug}
-      course={{ id, imageUrl, lessons, line, title }}
-      {...(isTrying && { tryHref: canTry ? `/courses/${slug}/try` : null })}
-    />
-  );
+  return <CourseScreen course={course} home="" />;
 }
 
 export default function CoursePage({ params }: Props) {

@@ -23,6 +23,11 @@ class CodeLinesTest {
     }
 
     @Test
+    fun `never splits a wrapped line between the dollar sign and the brace of a value in a string`() {
+        assertEquals("`\$\u2060{name}`", shown("`\${name}`", "javascript"))
+    }
+
+    @Test
     fun `keeps a field's text as typed, so its cursor maps one to one`() {
         assertEquals("a.b(c)\tx", shown("a.b(c)\tx", "javascript", field = true))
     }

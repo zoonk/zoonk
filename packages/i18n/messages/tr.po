@@ -205,6 +205,11 @@ msgctxt "2xPnu0"
 msgid "A new badge!"
 msgstr "Yeni bir rozet!"
 
+#. The goal field for VoiceOver
+msgctxt "2y6XA1"
+msgid "Your goal"
+msgstr "Hedefin"
+
 #. What personalizing asks: the plan's questions and a language's level test
 #. A language goal's optional questions and its level test, as one fact in a line such as "2 questions and a short test · Optional".
 msgctxt "38MWCs"
@@ -454,11 +459,6 @@ msgstr "Konuşma: bu testte yok"
 msgctxt "7DgnDE"
 msgid "The objective tests together need {arg1} points, and this mock exam doesn’t have them all."
 msgstr "Testlerden toplam en az {arg1} puan alman gerekiyor; bu deneme sınavında testlerin hepsi yok."
-
-#. Header of who a course is for
-msgctxt "7FU4i_"
-msgid "Who it’s for"
-msgstr "Kimler için"
 
 #. Title when a chapter cannot be loaded.
 msgctxt "7GcEYF"
@@ -1477,12 +1477,6 @@ msgctxt "T2wAD3"
 msgid "Waiting for your records"
 msgstr "DNS kayıtları bekleniyor"
 
-#. VoiceOver action that moves a placed word one place earlier
-#. Screen reader action that moves a placed word one place earlier in the answer.
-msgctxt "TePZbd"
-msgid "Move earlier"
-msgstr "Bir sıra öne taşı"
-
 msgctxt "TjmD-4"
 msgid "Not answered"
 msgstr "Cevaplanmadı"
@@ -1520,11 +1514,6 @@ msgstr "Kaldırılıyor…"
 msgctxt "UHZdWg"
 msgid "Zoonk couldn’t connect. Check your connection and try again."
 msgstr "Zoonk bağlantı kuramadı. Bağlantını kontrol edip tekrar dene."
-
-#. On the page of a company that has no courses yet.
-msgctxt "URJYNi"
-msgid "No courses yet."
-msgstr "Henüz kurs yok."
 
 #. Dismisses a subscription status message
 msgctxt "URtgic"
@@ -1835,14 +1824,6 @@ msgstr "Bu branş hakkında {arg1} ile konuş"
 msgctxt "_DgRkY"
 msgid "Not in the official guide"
 msgstr "Resmi ilanda yok"
-
-#. [numbered-label] A map place's number, then its name
-#. [numbered-label] VoiceOver: a numbered place on a map
-#. [numbered-label] VoiceOver: a step's place in the learner's order, then the step
-#. [numbered-label] A numbered place on the map, like "1. Broad Street pump".
-msgctxt "_GT5s4"
-msgid "{arg1}. {arg2}"
-msgstr "{arg1}. {arg2}"
 
 #. VoiceOver value of a match card already paired, naming the card it is paired with.
 msgctxt "_NjlIP"
@@ -2602,12 +2583,6 @@ msgctxt "rRjC5D"
 msgid "right"
 msgstr "doğru"
 
-#. VoiceOver action that moves a placed word one place later
-#. Screen reader action that moves a placed word one place later in the answer.
-msgctxt "rhcVj4"
-msgid "Move later"
-msgstr "Bir sıra arkaya taşı"
-
 #. A belt's color and the level reached on it, beside the belt itself.
 msgctxt "rjAtf7"
 msgid "Black {arg1}"
@@ -2684,12 +2659,6 @@ msgstr "Zoonk’ı güncelle, <em>öğrenmeye devam et.</em>"
 msgctxt "tQRtf8"
 msgid "Current"
 msgstr "Mevcut"
-
-#. The gray example after “I want to” in the box on a brand's page. The value is something it makes, like “Lumen One”.
-#. The gray example after “I want to” in the box on a brand's page. %1$s is something it makes, like “Lumen One”.
-msgctxt "tZGaqw"
-msgid "get started with {arg1}"
-msgstr "{arg1} kullanmaya başlamak"
 
 #. For TalkBack, an input line the program read at the step on screen.
 msgctxt "tkAONg"

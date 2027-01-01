@@ -8,6 +8,7 @@ import {
   buildAdapters,
   renderLessonPlayer,
 } from "../_test-utils/render-lesson-player";
+import { shownText } from "../_test-utils/shown-text";
 import { wavClip } from "../_test-utils/speech-clips";
 import { type PlayableLanguageStep } from "../lesson/lesson-player-types";
 import { buildLesson } from "../preview/preview-lesson";
@@ -179,12 +180,12 @@ describe("language lesson screens", () => {
     await answer.getByRole("button", { name: "Position 6: many. Remove." }).click();
     await checkRightAndContinue();
 
-    await expect.element(page.getByText(SENTENCE, { exact: true })).toBeVisible();
+    await expect.element(shownText(SENTENCE, { exact: true })).toBeVisible();
 
     await pickWords(["quanto", "é", "o", "aluguel"]);
     await checkRightAndContinue();
 
-    await expect.element(page.getByText("The electron is drawn as a")).toBeVisible();
+    await expect.element(shownText("The electron is drawn as a")).toBeVisible();
 
     await pickWords(["orbit"]);
     await page.getByRole("button", { name: /^Check/u }).click();

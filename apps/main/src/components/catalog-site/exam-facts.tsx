@@ -1,36 +1,27 @@
 import { type ExamPage } from "@zoonk/core/exams/page/exam-page-contract";
-import { formatIsoDate } from "@zoonk/utils/date-format";
 import { CalendarIcon, LandmarkIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
-import { lang } from "next/root-params";
+import { readExamDay } from "./exam-day";
 
 /** When the exam is and who runs it, each only when the official notice says so. */
-export async function ExamFacts({ exam }: { exam: ExamPage }) {
-  const [t, locale] = await Promise.all([getExtracted("marketing"), lang()]);
+export async function ExamFacts({
+  exam,
+}: {
+  exam: Pick<ExamPage, "board" | "examDate" | "examDateExpected">;
+}) {
+  const [t, day] = await Promise.all([getExtracted("marketing"), readExamDay(exam)]);
 
-  const date =
-    exam.examDate &&
-    formatIsoDate({ isoDate: exam.examDate, locale, today: exam.examDate, year: "always" });
-
-  if (!date && !exam.board) {
+  if (!day && !exam.board) {
     return null;
   }
 
   return (
     <dl className="st-efacts">
-      {date && (
+      {day && (
         <div>
           <CalendarIcon aria-hidden="true" />
           <dt className="sr-only">{t("Exam date")}</dt>
-          <dd>
-            {exam.examDateExpected
-              ? t({
-                  description: "An exam's probable date, which its organizer can still move.",
-                  message: "Expected {date}",
-                  values: { date },
-                })
-              : date}
-          </dd>
+          <dd>{day}</dd>
         </div>
       )}
       {exam.board && (

@@ -39,9 +39,7 @@ async function addAsWorkplace(organizationId: string) {
     db
       .insert(tables.brandLookups)
       .values({ key: organizationId, organizationId, runId: organizationId }),
-    db
-      .insert(tables.brandPages)
-      .values({ example: "", language: "pt", line: "Faz barcos.", organizationId }),
+    db.insert(tables.brandPages).values({ language: "pt", line: "Faz barcos.", organizationId }),
   ]);
 }
 

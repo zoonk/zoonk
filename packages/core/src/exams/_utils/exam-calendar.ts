@@ -1,4 +1,5 @@
 import { type ExamBlueprint, type Goal } from "@zoonk/db";
+import { daysBetween } from "@zoonk/utils/calendar-day";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
@@ -12,14 +13,18 @@ import { isBookedExam } from "../../view-models/onboarding/onboarding-steps";
 import { type ExamDay } from "../view/exam-view-contract";
 import {
   getExamEditionDays,
-  getNamedMonthStart,
   projectBasis,
-  readExamMonth,
-  readExamYear,
+  readBasisGrouping,
   toExamDays,
 } from "./exam-edition-days";
 import { countSittingDays } from "./exam-sitting-days";
-import { findLearnerSitting, findNearestSitting, moveSittingToDate } from "./exam-sittings";
+import {
+  findLearnerSitting,
+  findNearestSitting,
+  hasSeveralSittings,
+  moveSittingToDate,
+} from "./exam-sittings";
+import { getNamedMonthStart, readExamMonth, readExamYear } from "./named-exam-time";
 
 type ExamCalendar = {
   days: ExamDay[];
@@ -32,21 +37,37 @@ type ExamCalendar = {
 
 const YEAR_LENGTH = "YYYY".length;
 
+function groupByYear(days: readonly ExamDate[]): ExamDate[][] {
+  return [...Map.groupBy(days, (day) => day.date.slice(0, YEAR_LENGTH)).values()];
+}
+
 function toExamDay(day: ExamDay): ExamDay {
   return { date: day.date, label: day.label, startTime: day.startTime };
 }
 
-/** Each basis a plan may have taken its date from: the current one, then each it replaced. */
-function listBases(edition: ExamEdition | null): ExamDate[][] {
+/**
+ * Each basis a plan may have taken its date from: the current one, each it replaced, and the
+ * notice's own days of an earlier year, which estimate the next edition until a basis is found.
+ */
+function listBases({ edition, examYear }: { edition: ExamEdition | null; examYear: number }): {
+  current: ExamDate[];
+  replaced: ExamDate[][];
+} {
   const expectedFrom = edition?.expectedFrom;
 
   if (!expectedFrom) {
-    return [];
+    return { current: [], replaced: [] };
   }
 
-  const earlier = Map.groupBy(expectedFrom.earlier ?? [], (day) => day.date.slice(0, YEAR_LENGTH));
+  // A notice's own days were never an estimate: only the later years worked out from them were.
+  const noticeDays = [...(expectedFrom.notices ?? []), ...edition.dates].filter(
+    (day) => day.kind === "exam" && Number(day.date.slice(0, YEAR_LENGTH)) < examYear,
+  );
 
-  return [expectedFrom.dates, ...earlier.values()];
+  return {
+    current: expectedFrom.dates,
+    replaced: [...groupByYear(expectedFrom.earlier ?? []), ...groupByYear(noticeDays)],
+  };
 }
 
 /**
@@ -64,21 +85,61 @@ function isExpectedDate({
   goalDate: string;
   sittingDays: number;
 }) {
+  const { current, replaced } = projectBases({ details, edition, goalDate, sittingDays });
+  return [current, ...replaced].some((days) => days.some((day) => day.date === goalDate));
+}
+
+function projectBases({
+  details,
+  edition,
+  goalDate,
+  sittingDays,
+}: {
+  details: unknown;
+  edition: ExamEdition | null;
+  goalDate: string;
+  sittingDays: number;
+}) {
   const examMonth = readExamYear(details) === null ? null : readExamMonth(details);
   const examYear = Number(goalDate.slice(0, YEAR_LENGTH));
+  const { current, replaced } = listBases({ edition, examYear });
+  const oneDatePerCandidate = readBasisGrouping(edition);
 
-  return listBases(edition).some((basis) =>
-    projectBasis({
-      basis,
-      examMonth,
-      examYear,
-      from: goalDate,
-      oneDatePerCandidate: edition?.oneDatePerCandidate ?? false,
-      sittingDays,
-    }).some((day) => day.date === goalDate),
+  const project = (basis: ExamDate[]) =>
+    projectBasis({ basis, examMonth, examYear, from: goalDate, oneDatePerCandidate, sittingDays });
+
+  return { current: project(current), replaced: replaced.map((basis) => project(basis)) };
+}
+
+/**
+ * The plan took the date from a timetable with one sitting, since replaced: the learner never chose
+ * that time of year over another, so the next sitting is theirs, not the one nearest the old date.
+ */
+export function isUnchosenEstimate({
+  details,
+  edition,
+  goalDate,
+  sittingDays,
+}: {
+  details: unknown;
+  edition: ExamEdition | null;
+  goalDate: string;
+  sittingDays: number;
+}): boolean {
+  const { current, replaced } = projectBases({ details, edition, goalDate, sittingDays });
+  const isOn = (days: readonly { date: string }[]) => days.some((day) => day.date === goalDate);
+
+  return (
+    readExamMonth(details) === null &&
+    !isOn(current) &&
+    replaced.some((days) => isOn(days) && !hasSeveralSittings(days))
   );
 }
 
+/** An organizer moves a sitting by weeks. One further from the estimate is another sitting. */
+const MAX_MOVED_DAYS = 60;
+
+/** The confirmed days of the sitting an estimate was for; none when only another sitting is out. */
 function findOfficialSitting({
   edition,
   goalDate,
@@ -93,9 +154,13 @@ function findOfficialSitting({
   const oneDatePerCandidate = edition?.oneDatePerCandidate ?? false;
   const official = toExamDays({ dates, oneDatePerCandidate, sittingDays });
 
-  return (findNearestSitting({ date: goalDate, days: official }) ?? []).map((day) =>
-    toExamDay(day),
+  const sitting = findNearestSitting({ date: goalDate, days: official }) ?? [];
+
+  const isMoved = sitting.some(
+    (day) => Math.abs(daysBetween(fromIsoDate(goalDate), fromIsoDate(day.date))) <= MAX_MOVED_DAYS,
   );
+
+  return isMoved ? sitting.map((day) => toExamDay(day)) : [];
 }
 
 /**
@@ -157,6 +222,7 @@ export function getExamCalendar({
     examMonth: readExamMonth(goal.details),
     examYear: readExamYear(goal.details),
     from: startedOn,
+    goalDate,
     sittingDays,
   });
 

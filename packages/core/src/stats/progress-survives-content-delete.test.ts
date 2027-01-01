@@ -18,7 +18,7 @@ import { completeLibraryLesson } from "../lesson-player/complete-library-lesson"
 import { getWeeklyRecap } from "../milestones/get-weekly-recap";
 import { getCurrentUserLevel } from "../progress/get-belt-level";
 import { getCurrentUserProgress } from "../progress/get-current-user-progress";
-import { getCurrentUserEnergy } from "../progress/get-energy-data";
+import { getEnergyData } from "../progress/get-energy-data";
 import { getLearningActivity } from "../progress/get-learning-activity";
 import { getCurrentUserScore } from "../progress/get-score-history";
 import { getCurrentUserScorePatterns } from "../progress/get-score-patterns";
@@ -30,7 +30,7 @@ function readProgress(timeZone: string) {
     getCurrentUserProgress(),
     getCurrentUserScore(),
     getCurrentUserScorePatterns(),
-    getCurrentUserEnergy(),
+    getEnergyData(),
     getCurrentUserLevel(),
     getStudiedToday(),
     getWeeklyRecap({ timeZone }),

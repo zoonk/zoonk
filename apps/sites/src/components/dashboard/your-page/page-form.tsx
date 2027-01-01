@@ -2,6 +2,7 @@
 
 import { publishPageAction } from "@/lib/dashboard/change-actions";
 import { changeLogoAction } from "@/lib/dashboard/page-actions";
+import { type CompanyLook } from "@zoonk/core/brands/look/look-contract";
 import { type EditableBrandPage } from "@zoonk/core/brands/pages/get-brand-page";
 import { PAGE_LIMITS } from "@zoonk/core/brands/pages/page-limits";
 import { TextField } from "@zoonk/editor/changes/text-field";
@@ -11,46 +12,63 @@ import { LogoField } from "@zoonk/learner-web/company/logo-field";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
-import { PagePreview } from "../page-preview";
+import { type PreviewedPage } from "../page-preview";
 import { useDraft } from "../use-draft";
 import { usePublish } from "../use-publish";
 import { ColorField } from "./color-field";
+import { FormPreview } from "./form-preview";
 import { LinksField } from "./links-field";
+import { LookField } from "./look-field";
 import { PageLanguages } from "./page-languages";
 import { useLinks } from "./use-links";
+import { useShownLook } from "./use-shown-look";
 
-type Words = { color: string | null; line: string | null; links: string[] | null; name: string };
+export type PageWords = {
+  color: string | null;
+  line: string | null;
+  links: string[] | null;
+  look: CompanyLook | null;
+  name: string;
+};
+
+/** What a page can be without. */
+const CAN_BE_NONE: ReadonlySet<string> = new Set(["color", "look"]);
 
 const trim = (value: string | null) => value?.trim() ?? null;
 
-function clean({ color, line, links, name }: Words) {
-  return { color, line: trim(line), links, name: trim(name) };
+function clean({ color, line, links, look, name }: PageWords) {
+  return { color, line: trim(line), links, look, name: trim(name) };
 }
 
 /** The company's page in small beside what makes it, which changes it as the person types. */
 export function PageForm({
   canManage,
   company,
-  courses,
+  fonts: savedFonts,
   languages,
   links: savedLinks,
   page,
-  title,
-  topics,
-}: Pick<EditableBrandPage, "company" | "courses" | "languages" | "links" | "topics"> & {
-  /** Its name, logo, color and links are an admin's. */
+  preview,
+  website,
+}: Pick<EditableBrandPage, "company" | "fonts" | "languages" | "links" | "website"> & {
+  /** All of it but its line is an admin's. */
   canManage: boolean;
   page: NonNullable<EditableBrandPage["page"]>;
-  /** What the page is called, which its company's name makes. */
-  title: string;
+  preview: PreviewedPage;
 }) {
   const t = useExtracted();
   const formId = useId();
   const { publish, publishing } = usePublish();
 
-  const { edit, isTheirs, keep, set, takeTheirs, was, words } = useDraft<Words>({
+  const { edit, isTheirs, keep, set, takeTheirs, was, words } = useDraft<PageWords>({
     clean,
-    saved: { color: company.color, line: page.line, links: savedLinks, name: company.name },
+    saved: {
+      color: company.color,
+      line: page.line,
+      links: savedLinks,
+      look: company.look,
+      name: company.name,
+    },
   });
 
   const links = useLinks({
@@ -58,9 +76,11 @@ export function PageForm({
     onChange: (changed) => edit({ links: changed }),
   });
 
+  const shown = useShownLook({ fonts: savedFonts, look: words.look });
+
   const isChanged = Object.keys(set).length > 0 || links.isTyping;
   // One the page never had stays empty until it's written; nothing with words can lose them.
-  const isComplete = Object.keys(set).every((field) => field === "color" || set[field]);
+  const isComplete = Object.keys(set).every((field) => CAN_BE_NONE.has(field) || set[field]);
 
   const toTheirs = (field: "line" | "name", saved: string | null) =>
     isTheirs(field) && { onTake: () => takeTheirs(field), words: saved };
@@ -146,20 +166,26 @@ export function PageForm({
                 {isTheirs("links") && <TheirChange onTake={() => takeTheirs("links")} />}
               </LinksField>
             )}
+            {canManage && (
+              <LookField
+                lesson={preview.companyCourses[0]}
+                look={words.look}
+                onChange={(look) => edit({ look })}
+                onTake={isTheirs("look") ? () => takeTheirs("look") : undefined}
+                shown={shown}
+                title={words.line?.trim() ? words.line : words.name}
+                website={website}
+              />
+            )}
           </fieldset>
         </form>
-        <div className="bg-muted hidden rounded-2xl p-8 lg:block">
-          <PagePreview
-            color={words.color}
-            courses={courses}
-            line={words.line}
-            links={words.links ?? []}
-            logo={company.logo}
-            name={words.name}
-            title={title.replace(company.name, words.name)}
-            topics={topics}
-          />
-        </div>
+        <FormPreview
+          canManage={canManage}
+          logo={company.logo}
+          page={preview}
+          shown={shown}
+          words={words}
+        />
       </div>
       <BottomBar>
         <BottomBarActions>

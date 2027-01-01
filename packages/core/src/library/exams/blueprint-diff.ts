@@ -124,21 +124,47 @@ function mergeBasis({ current, next }: { current: ExamEdition; next: ExamEdition
     return basis;
   }
 
-  return { ...basis, dates: incoming.dates, earlier: [...(basis.earlier ?? []), ...basis.dates] };
+  return {
+    ...basis,
+    dates: incoming.dates,
+    earlier: [...(basis.earlier ?? []), ...basis.dates],
+    oneDatePerCandidate: incoming.oneDatePerCandidate ?? next.oneDatePerCandidate,
+  };
+}
+
+/** A later notice's days replace the ones plans may have estimated theirs from, so those stay known. */
+function keepNoticeDays({
+  basis,
+  current,
+  dates,
+}: {
+  basis: ExamEdition["expectedFrom"];
+  current: ExamEdition;
+  dates: ExamEdition["dates"];
+}): ExamEdition["expectedFrom"] {
+  const examDays = dates.filter((day) => day.kind === "exam");
+
+  const replaced = current.dates.filter(
+    (day) => day.kind === "exam" && examDays.every((next) => day.date < next.date),
+  );
+
+  return examDays.length > 0 && replaced.length > 0
+    ? { ...basis, dates: basis?.dates ?? [], notices: [...(basis?.notices ?? []), ...replaced] }
+    : basis;
 }
 
 export function mergeSchedule(input: EditionMergeInput) {
   const { current, next } = input;
   const dates = mergeDates(input);
-  const expectedFrom = mergeBasis(input);
+  const basis = mergeBasis(input);
 
   const usesReading = dates.some((day) => day.kind === "exam")
     ? next.dates.some((day) => day.kind === "exam")
-    : expectedFrom?.dates.length && expectedFrom.dates === next.expectedFrom?.dates;
+    : basis?.dates.length && basis.dates === next.expectedFrom?.dates;
 
   return {
     dates,
-    expectedFrom,
+    expectedFrom: keepNoticeDays({ basis, current, dates }),
     oneDatePerCandidate: usesReading ? next.oneDatePerCandidate : current.oneDatePerCandidate,
   };
 }
@@ -153,6 +179,7 @@ function mergeEdition(input: EditionMergeInput): ExamEdition {
     annexHashes: next.annexHashes,
     check: next.check,
     citations: hasNewCount ? next.citations : current.citations,
+    jobs: next.jobs ?? current.jobs,
     ...mergeSchedule(input),
     noticeUrl: changedFields.has("edition.noticeUrl") ? next.noticeUrl : current.noticeUrl,
     questionCount: changedFields.has("edition.questionCount")

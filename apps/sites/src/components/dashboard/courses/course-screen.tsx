@@ -1,139 +1,92 @@
 "use client";
 
-import { type BrandCourseDetail } from "@zoonk/core/brands/courses/get-brand-course";
 import {
-  ListGroup,
-  ListRowContent,
-  ListRowLinkWithAction,
-  ListRowTitle,
-  ListRowTrailing,
-} from "@zoonk/learn/_components/list-group";
+  type BrandCourseDetail,
+  type OutlineChapter,
+} from "@zoonk/core/brands/courses/get-brand-course";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { Button } from "@zoonk/ui/components/button";
+import { cn } from "@zoonk/ui/lib/utils";
 import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { ShowOnPageBar } from "../show-on-page";
-import { AddPart, type PartPlace } from "./add-part";
-import { ChapterMapDrawer } from "./chapter-map";
+import { LessonLegend } from "../lessons/lesson-row";
 import { CourseActions } from "./course-actions";
 import { CourseFrame, PageCourseFrame } from "./course-frame";
-import { type CoursePart, EditPart } from "./edit-part";
-import { OrderDrawer } from "./order-drawer";
+import { LeftOutPages } from "./left-out-pages";
+import { LessonLines } from "./lesson-lines";
+import { type Editing, OpenEditing } from "./open-editing";
 import { OutlineState } from "./outline-state";
+import { PageCourseMenu } from "./page-course-menu";
 import { PartMenu } from "./part-menu";
+import { MakeCourseBar } from "./publish-course-bar";
 import { StudyCourseBar } from "./study-course-bar";
-import { useCourseEdits } from "./use-course-edits";
-import { type SheetState, useSheets } from "./use-sheets";
-import { WaitingDot } from "./waiting-dot";
-
-type Chapter = BrandCourseDetail["chapters"][number];
-
-type Editing =
-  | { chapterId: string; kind: "map" }
-  | { chapterId: string | null; kind: "order" }
-  | { kind: "add"; place: PartPlace }
-  | { kind: "edit"; part: Pick<CoursePart, "id" | "model"> };
-
-function findPart(course: BrandCourseDetail, { id, model }: Pick<CoursePart, "id" | "model">) {
-  const rows = {
-    Chapter: course.chapters,
-    Course: [course],
-    Lesson: course.chapters.flatMap((chapter) => chapter.lessons),
-  }[model];
-
-  const row = rows.find((part) => part.id === id);
-  return row && { description: row.description, id, model, title: row.title };
-}
-
-function LessonRows({
-  canEdit,
-  chapter,
-  courseId,
-  onDelete,
-  onEdit,
-}: {
-  canEdit: boolean;
-  chapter: Chapter;
-  courseId: string;
-  onDelete: (id: string) => void;
-  onEdit: (id: string) => void;
-}) {
-  const t = useExtracted();
-
-  return (
-    <ListGroup>
-      {chapter.lessons.map(({ hasWaiting, id, isWritten, title }) => (
-        <ListRowLinkWithAction
-          action={
-            canEdit && (
-              <PartMenu
-                label={t("Change “{title}”", { title })}
-                onDelete={() => onDelete(id)}
-                onEdit={() => onEdit(id)}
-              />
-            )
-          }
-          href={`/dashboard/courses/${courseId}/${id}`}
-          key={id}
-        >
-          <ListRowContent>
-            <ListRowTitle>
-              {title}
-              {hasWaiting && <WaitingDot />}
-            </ListRowTitle>
-          </ListRowContent>
-          {!isWritten && (
-            <ListRowTrailing className="font-sans">{t("Not written yet")}</ListRowTrailing>
-          )}
-        </ListRowLinkWithAction>
-      ))}
-    </ListGroup>
-  );
-}
+import { type CourseEdits, useCourseEdits } from "./use-course-edits";
+import { useOpenLesson } from "./use-open-lesson";
+import { useSheets } from "./use-sheets";
 
 function ChapterSection({
   canEdit,
   chapter,
-  courseId,
-  edits: { removeChapter, removeLesson },
+  edits,
+  onMissing,
   onOpen,
 }: {
   canEdit: boolean;
-  chapter: Chapter;
-  courseId: string;
-  edits: Pick<ReturnType<typeof useCourseEdits>, "removeChapter" | "removeLesson">;
+  chapter: OutlineChapter;
+  edits: CourseEdits;
+  onMissing: React.ComponentProps<typeof LessonLines>["onMissing"];
   onOpen: (editing: Editing) => void;
 }) {
   const t = useExtracted();
-  const { id, lessons, map, title } = chapter;
+  const { course, removeChapter } = edits;
+  const { id, isNamed, lessons, map, title } = chapter;
+  const follows = course.onPage?.isTranslation ?? false;
+  // People read a chapter's name only where it tells two apart.
+  const showsTitle = course.chapters.length > 1;
 
   return (
-    <PageSection>
-      <div className="flex items-center justify-between gap-3">
-        <PageSectionTitle>{title}</PageSectionTitle>
-        {canEdit && (
-          <PartMenu
-            label={t("Change “{title}”", { title })}
-            onDelete={() => removeChapter(id)}
-            onEdit={() => onOpen({ kind: "edit", part: { id, model: "Chapter" } })}
-            onMap={map ? () => onOpen({ chapterId: id, kind: "map" }) : undefined}
-            onOrder={
-              lessons.length > 1 ? () => onOpen({ chapterId: id, kind: "order" }) : undefined
-            }
-          />
-        )}
-      </div>
-      <LessonRows
-        canEdit={canEdit}
-        chapter={chapter}
-        courseId={courseId}
-        onDelete={(lessonId) => removeLesson({ chapterId: id, id: lessonId })}
-        onEdit={(lessonId) => onOpen({ kind: "edit", part: { id: lessonId, model: "Lesson" } })}
-      />
-      {canEdit && (
+    <PageSection aria-label={showsTitle ? undefined : t("Lessons")}>
+      {showsTitle && (
+        <div className="flex items-center justify-between gap-3">
+          <PageSectionTitle className={cn(!isNamed && "text-muted-foreground")}>
+            {title}
+          </PageSectionTitle>
+          {canEdit && (
+            <PartMenu
+              isPage={!course.teamOnly}
+              label={t("Change “{title}”", { title })}
+              onDelete={follows ? undefined : () => removeChapter(id)}
+              onEdit={() =>
+                onOpen(
+                  isNamed
+                    ? { kind: "edit", part: { id, model: "Chapter" } }
+                    : { chapterId: id, kind: "say" },
+                )
+              }
+              onMap={map ? () => onOpen({ chapterId: id, kind: "map" }) : undefined}
+              onOrder={
+                lessons.length > 1 && !follows
+                  ? () => onOpen({ chapterId: id, kind: "order" })
+                  : undefined
+              }
+            />
+          )}
+        </div>
+      )}
+      {lessons.length > 0 && (
+        <LessonLines
+          canEdit={canEdit}
+          chapter={chapter}
+          course={course}
+          edits={edits}
+          onMissing={onMissing}
+          onRename={(lessonId) => onOpen({ kind: "edit", part: { id: lessonId, model: "Lesson" } })}
+        />
+      )}
+      {canEdit && !follows && (
         <Button
           aria-haspopup="dialog"
-          className="text-muted-foreground self-start"
+          className="text-muted-foreground gap-3 self-start"
           edge="start"
           icon={<PlusIcon aria-hidden="true" />}
           onClick={() => onOpen({ kind: "add", place: { chapterId: id, kind: "lesson" } })}
@@ -146,95 +99,70 @@ function ChapterSection({
   );
 }
 
-function OpenEditing({
-  editing,
-  edits: { course, orderChapters, orderLessons },
-  sheet,
-}: {
-  editing: Editing;
-  edits: Pick<ReturnType<typeof useCourseEdits>, "course" | "orderChapters" | "orderLessons">;
-  sheet: SheetState;
-}) {
-  const t = useExtracted();
-  const { chapters, id } = course;
-
-  if (editing.kind === "add") {
-    return <AddPart courseId={id} place={editing.place} sheet={sheet} />;
-  }
-
-  if (editing.kind === "edit") {
-    const part = findPart(course, editing.part);
-    return part && <EditPart part={part} sheet={sheet} />;
-  }
-
-  const chapter = chapters.find((row) => row.id === editing.chapterId);
-
-  if (editing.kind === "map") {
-    return chapter?.map && <ChapterMapDrawer map={chapter.map} sheet={sheet} />;
-  }
+/** What the bars under its lessons mean, once someone opened one. */
+function CourseLegend({ chapters }: Pick<BrandCourseDetail, "chapters">) {
+  const counts = chapters.flatMap(({ lessons }) =>
+    lessons.flatMap((lesson) => lesson.counts ?? []),
+  );
 
   return (
-    <OrderDrawer
-      items={(chapter?.lessons ?? chapters).map((item) => ({ id: item.id, label: item.title }))}
-      onClose={sheet.onDone}
-      onSave={chapter ? (ids) => orderLessons(chapter.id, ids) : orderChapters}
-      title={chapter ? t("Order of the lessons") : t("Order of the chapters")}
-    />
+    counts.some(({ opened }) => opened > 0) && (
+      <LessonLegend showsEmbedded={counts.some(({ embedded }) => embedded.opened > 0)} />
+    )
   );
 }
 
 type ScreenProps = {
+  /** The company's site, for a course's link. */
+  address: string;
   canEdit: boolean;
   /** What a company that doesn't pay reads instead of its menus. */
   children: React.ReactNode;
-  color: string | null;
   saved: BrandCourseDetail;
 };
 
-export function CourseScreen({ canEdit, children, color, saved }: ScreenProps) {
+/** A course as its team makes it, whether its page or only the team has it. */
+export function CourseScreen({ address, canEdit, children, saved }: ScreenProps) {
   const t = useExtracted();
   const edits = useCourseEdits(saved);
   const { course, remove } = edits;
   const { open, sheets } = useSheets<Editing>();
+  const { open: openLesson, opening } = useOpenLesson(course);
   const { chapters, id, onPage, outline, teamOnly, title } = course;
   const isReady = outline === "ready";
 
-  const actions = (
-    <CourseActions
-      canEdit={canEdit}
-      course={course}
-      onDelete={() => remove({ id, model: "Course" })}
-      onEdit={() => open({ kind: "edit", part: { id, model: "Course" } })}
-      onOrder={() => open({ chapterId: null, kind: "order" })}
-    />
-  );
+  const onOrder = () => open({ chapterId: null, kind: "order" });
+  const isEmpty = onPage !== null && chapters.every(({ lessons }) => lessons.length === 0);
 
   const content = (
     <>
-      <OutlineState id={id} outline={outline} problemId={course.problemId} teamOnly={teamOnly} />
+      <OutlineState id={id} outline={outline} teamOnly={teamOnly} />
+      {onPage?.isLive && <CourseLegend chapters={chapters} />}
       {isReady &&
+        (!isEmpty || chapters.length > 1) &&
         chapters.map((chapter) => (
           <ChapterSection
             canEdit={canEdit}
             chapter={chapter}
-            courseId={id}
             edits={edits}
             key={chapter.id}
+            onMissing={openLesson}
             onOpen={open}
           />
         ))}
-      {canEdit && isReady && (
+      {canEdit && isReady && !isEmpty && !onPage?.isTranslation && (
         <Button
           aria-haspopup="dialog"
-          className="self-start"
+          className="gap-3 self-start"
+          edge="start"
           icon={<PlusIcon aria-hidden="true" />}
           onClick={() => open({ kind: "add", place: { kind: "chapter" } })}
-          size="lg"
-          variant="outline"
+          variant="ghost"
         >
           {t("Add a chapter")}
         </Button>
       )}
+      <LeftOutPages canEdit={canEdit} course={course} />
       {sheets.map(({ key, state, subject }) => (
         <OpenEditing editing={subject} edits={edits} key={key} sheet={state} />
       ))}
@@ -244,18 +172,47 @@ export function CourseScreen({ canEdit, children, color, saved }: ScreenProps) {
 
   if (onPage) {
     return (
-      <PageCourseFrame actions={actions} color={color} course={{ ...course, onPage }}>
+      <PageCourseFrame
+        actions={
+          <PageCourseMenu
+            address={address}
+            canEdit={canEdit}
+            course={course}
+            edits={edits}
+            onOrder={chapters.length > 1 && !onPage.isTranslation ? onOrder : undefined}
+            onPage={onPage}
+          />
+        }
+        bar={
+          canEdit && (
+            <MakeCourseBar
+              course={course}
+              onAdd={(chapterId) => open({ kind: "add", place: { chapterId, kind: "lesson" } })}
+              onUnready={openLesson}
+              opening={opening}
+            />
+          )
+        }
+        canEdit={canEdit}
+        course={{ ...course, onPage }}
+      >
         {content}
       </PageCourseFrame>
     );
   }
 
-  const teamBar = canEdit && <StudyCourseBar courseId={id} />;
-
   return (
     <CourseFrame
-      actions={actions}
-      bar={isReady && (teamOnly ? teamBar : <ShowOnPageBar courseId={id} />)}
+      actions={
+        <CourseActions
+          canEdit={canEdit}
+          course={course}
+          onDelete={() => remove({ id, model: "Course" })}
+          onEdit={() => open({ kind: "edit", part: { id, model: "Course" } })}
+          onOrder={onOrder}
+        />
+      }
+      bar={isReady && teamOnly && canEdit && <StudyCourseBar courseId={id} />}
       title={title}
     >
       {teamOnly && <p className="text-muted-foreground -mt-6 text-sm">{t("Your team only")}</p>}

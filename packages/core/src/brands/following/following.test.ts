@@ -18,6 +18,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
 import { daysAgo } from "../../_test-utils/days-ago";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
+import { pageLesson } from "../../_test-utils/page-lesson";
 import { whatsNewKey } from "../../library/products/whats-new-key";
 import { getLearnerSession } from "../../users/get-session";
 import { stopSharingWithCompany } from "./company-sharing";
@@ -307,6 +308,34 @@ describe(listFollowedBrands, () => {
     await markNewsSeen(brandOf(brand.id));
 
     await expect(readFollowed(brand.id)).resolves.toMatchObject({ isNew: false });
+  });
+
+  it("tells of a company's new lesson by its own address, once it's on the page", async () => {
+    const [user, { organization, product }] = await Promise.all([signIn(), brandSiteFixture()]);
+    const brandId = organization.id;
+
+    const [{ course }] = await Promise.all([
+      pageLesson({ organizationId: brandId, title: "Send your first invoice" }),
+      followedSince({ brandId, days: 5, userId: user.id }),
+      followFixture({ followedAt: daysAgo(5), productId: product.id, userId: user.id }),
+    ]);
+
+    const news = {
+      courseId: null,
+      courseSlug: null,
+      lessonSlug: course.slug,
+      title: "Send your first invoice",
+    };
+
+    await expect(readFollowed(brandId)).resolves.toMatchObject({ isNew: true, news });
+    await expect(readProducts()).resolves.toMatchObject([{ isNew: true, news }]);
+
+    await db
+      .update(tables.academyCourses)
+      .set({ hiddenAt: new Date() })
+      .where(eq(tables.academyCourses.courseId, course.id));
+
+    await expect(readFollowed(brandId)).resolves.toMatchObject({ news: null });
   });
 
   it("shows a release already out over an older course, and never an announced one", async () => {

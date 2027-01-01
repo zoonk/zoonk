@@ -512,7 +512,7 @@ private struct LessonCards: View {
   }
 }
 
-private struct LessonPlaceholder: View {
+struct LessonPlaceholder: View {
   let side: CGFloat
   var tint: Color = .mutedForeground
 

@@ -8,7 +8,9 @@ import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { Button } from "@zoonk/ui/components/button";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
+import { type DrawnLook } from "@zoonk/ui/lib/company-look";
 import { CompanyCard } from "@zoonk/ui/patterns/company-page/company-card";
+import { LookScope } from "@zoonk/ui/patterns/company-page/look-scope";
 import { BRANDS_URL } from "@zoonk/utils/url";
 import { PencilIcon, PlusIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -37,7 +39,15 @@ function Product({ name, onRemove }: { name: string; onRemove: () => void }) {
 }
 
 /** Who we think the company is, from its website alone, before anyone says it's theirs. */
-export function IsThisYou({ color, found }: { color: string | null; found: FoundCompany }) {
+export function IsThisYou({
+  color,
+  found,
+  look,
+}: {
+  color: string | null;
+  found: FoundCompany;
+  look: DrawnLook | null;
+}) {
   const t = useExtracted();
   const company = useCorrectedCompany(found);
   const [editing, setEditing] = useState<"company" | "product" | null>(null);
@@ -70,16 +80,19 @@ export function IsThisYou({ color, found }: { color: string | null; found: Found
       })}
     >
       <Arrives className="flex flex-col gap-8">
-        <CompanyCard
-          line={company.line}
-          mark={<CompanyMark className="size-16" color={color} name={company.name} />}
-          name={company.name}
-        >
-          <Button onClick={() => setEditing("company")} size="sm" variant="outline">
-            <PencilIcon aria-hidden="true" data-icon="inline-start" />
-            {t("Edit")}
-          </Button>
-        </CompanyCard>
+        <LookScope className="bg-transparent" look={look}>
+          <CompanyCard
+            hasLook={look !== null}
+            line={company.line}
+            mark={<CompanyMark className="size-16" color={color} name={company.name} />}
+            name={company.name}
+          >
+            <Button onClick={() => setEditing("company")} size="sm" variant="outline">
+              <PencilIcon aria-hidden="true" data-icon="inline-start" />
+              {t("Edit")}
+            </Button>
+          </CompanyCard>
+        </LookScope>
 
         <PageSection>
           <PageSectionTitle>

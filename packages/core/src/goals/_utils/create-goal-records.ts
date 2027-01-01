@@ -5,7 +5,7 @@ import { claimBundleInWrite, openUsageLedgerInWrite } from "../../entitlements/b
 import { type UsageDecision } from "../../entitlements/contract";
 import { saveDraftReadingScript } from "../../language/reading-script/set-reading-script";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
-import { findCountryExamId } from "../../library/exams/exam-country";
+import { type ExamEntry } from "../../library/exams/exam-entries";
 import { type InstrumentId } from "../../library/instruments/play-contract";
 import { deferFinishedMissions } from "../../onboarding-missions/settle-onboarding-missions";
 import { fromIsoDate } from "../../plans/path/plan-date";
@@ -22,6 +22,7 @@ import { getCountryDetails, resolveNewGoalCountry } from "./goal-content-country
 import { defaultDisplayName } from "./goal-display-name";
 import { findActiveGoalId } from "./goal-view";
 import { linkMaterial } from "./link-material";
+import { resolveNewGoalExam } from "./new-goal-exam";
 import { newPathSettings } from "./new-plan-settings";
 import { pauseGoal } from "./pause-goal";
 import { findPayingCompany } from "./paying-company";
@@ -39,39 +40,35 @@ export type CourseGoalOrigin = {
   sourceCourseId?: string;
 };
 
-/** What the goal started from: a card, what someone asked a company, or the goal it replaces. */
+/** The exam whose page the goal starts from, and the job, phase or paper whose button was tapped. */
+export type ExamPageOrigin = { entry: ExamEntry | null; examId: string };
+
 function toOriginColumns({
   card,
-  companyRequest,
+  openingId,
   replacesGoal,
 }: {
   card?: CardPlace;
-  companyRequest?: CompanyRequest;
+  openingId?: string;
   replacesGoal?: Pick<Goal, "onboardingDraftId">;
 }) {
   return {
-    brandOpeningId: companyRequest?.openingId ?? null,
-    brandProblemId: companyRequest?.problemId ?? null,
-    onboardingDraftId:
-      card?.draftId ?? companyRequest?.draftId ?? replacesGoal?.onboardingDraftId ?? null,
+    brandOpeningId: openingId ?? null,
+    onboardingDraftId: card?.draftId ?? replacesGoal?.onboardingDraftId ?? null,
     onboardingPlace: card?.place ?? null,
   };
 }
 
-/** A goal started from what a person asked on a company's page, or from one of its jobs. */
-type CompanyRequest = { draftId?: string; openingId?: string; problemId?: string | null };
-
 type GoalRecord = {
   card?: CardPlace;
-  companyRequest?: CompanyRequest;
   courseStart?: CourseGoalOrigin;
   draft: GoalDraft;
   examName?: string;
-  /** The exam's page the goal starts from. */
-  examPageId?: string;
+  examPage?: ExamPageOrigin;
   id: string;
   input: Pick<GoalCreateInput, "timeZone">;
   keptReading?: GoalReading;
+  openingId?: string;
   /** The company the goal starts with, from the site the request reached; null for the learner's own. */
   organizationId?: string | null;
   /** The shared plan the goal copies. */
@@ -114,14 +111,15 @@ export async function insertGoalRecords(
   tx: TransactionClient,
   {
     card,
-    companyRequest,
     courseStart,
     draft,
     examName,
+    examPage,
     hasMaterial = false,
     id,
     input,
     keptReading,
+    openingId,
     organizationId,
     planShown = false,
     replacesGoal,
@@ -148,10 +146,10 @@ export async function insertGoalRecords(
     keptReading,
   });
 
-  const examBlueprintId = await findCountryExamId(tx, {
+  const { examBlueprintId, examId } = await resolveNewGoalExam(tx, {
+    ...reading,
     contentCountry: country.contentCountry,
-    examBlueprintId: draft.examBlueprintId,
-    kind: draft.kind,
+    examPage,
   });
 
   const start = {
@@ -186,9 +184,10 @@ export async function insertGoalRecords(
       audienceChoice,
       displayName: draft.displayName ?? defaultDisplayName({ ...draft, details: start.details }),
       examBlueprintId,
+      examId,
       id,
       organizationId,
-      ...toOriginColumns({ card, companyRequest, replacesGoal }),
+      ...toOriginColumns({ card, openingId, replacesGoal }),
       planRevealedAt: planShown ? new Date() : null,
       prompt: draft.prompt,
       replacesGoalId,
@@ -205,7 +204,10 @@ export async function insertGoalRecords(
 
   await tx
     .insert(tables.plans)
-    .values({ goalId: id, settings: newPathSettings({ examSubjects, kind: draft.kind }) });
+    .values({
+      goalId: id,
+      settings: newPathSettings({ examPage, examSubjects, kind: draft.kind }),
+    });
 }
 
 type CreateGoalResult =

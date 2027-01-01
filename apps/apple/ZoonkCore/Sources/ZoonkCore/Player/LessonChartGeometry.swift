@@ -113,6 +113,11 @@ public struct LessonChartUnit: Equatable {
 }
 
 public enum LessonVisualValue {
+  /// A number a person typed keeps every digit: "99.999%" rounded would claim "100%".
+  public static func typed(_ value: Double, unit: String? = nil, locale: Locale) -> String {
+    ActivityNumberFormat.format(value, unit: unit, digits: 20, locale: locale)
+  }
+
   public static func format(
     _ value: Double, unit: String? = nil, grouping: Bool = true, locale: Locale
   ) -> String {

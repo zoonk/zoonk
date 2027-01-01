@@ -464,13 +464,13 @@ final class OnboardingStore {
   }
 
   func startCourse(
-    courseID: String, chapterID: String?, level: String?, language: String
+    courseID: String, chapterID: String?, job: String? = nil, level: String?, language: String
   ) async throws -> String {
     try await ensureSession()
     return try await cache.onboardingWrite(invalidating: [.goals, .learningProfile]) {
       [api] identity in
       try await api.startCourse(
-        courseID: courseID, chapterID: chapterID, level: level, language: language,
+        courseID: courseID, chapterID: chapterID, job: job, level: level, language: language,
         token: identity.bearerToken)
     }
   }

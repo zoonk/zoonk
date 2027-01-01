@@ -58,6 +58,11 @@ export function tellReview(items: readonly ReviewItem[]): unknown[] {
       return [{ ...item, lessons: item.lessons.map(({ items: _items, ...lesson }) => lesson) }];
     }
 
+    if (item.kind === "look") {
+      const { after, before, kind } = item;
+      return [{ after, before, kind }];
+    }
+
     return isNew && (item.kind === "screen" || item.kind === "lesson") ? [] : [item];
   });
 }

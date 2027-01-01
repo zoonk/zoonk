@@ -8,8 +8,8 @@ import { findProposal } from "../../teams/proposals/find-proposal";
 import { reachesPeople } from "../../teams/proposals/proposal-contract";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { holdsRole } from "../team/roles";
+import { companyScope } from "./_utils/change-scope";
 import { logBrandChange } from "./_utils/log-change";
-import { companyScope } from "./_utils/submit-changes";
 
 /** In Teams it depends on what the lessons are asked with: giving them to people takes more than writing them. */
 async function mayDecide(

@@ -31,39 +31,9 @@ export const COMPANY_PAGE_CHANGES: Record<string, (world: CompanyWorld) => objec
     model: "BrandTopic",
     set: { en: "Getting paid", pt: "Receber em dia" },
   }),
-  "Product setUses": ({ academy: { uses }, product }) => ({
-    id: product.id,
-    model: "Product",
-    setUses: [uses.second.id, uses.first.id],
-  }),
-  "ProductUse create": ({ academy, product }) => ({
-    create: {
-      productId: product.id,
-      topicId: academy.topics.second.id,
-      words: { en: { line: null, title: "Close the month" } },
-    },
-    model: "ProductUse",
-  }),
-  "ProductUse remove": ({ academy: { uses } }) => ({
-    id: uses.first.id,
-    model: "ProductUse",
-    remove: true,
-  }),
-  "ProductUse set": ({ academy: { topics, uses } }) => ({
-    id: uses.first.id,
-    model: "ProductUse",
-    set: {
-      en: { title: "Get paid without asking" },
-      pt: { line: "Ele cobra por você.", title: "Receber sem cobrar" },
-      topicId: topics.second.id,
-    },
-  }),
   "ProductWord set": ({ product }) => ({
     id: product.id,
     model: "ProductWord",
-    set: {
-      en: { about: "It chases late payers, so you don't.", line: "Chases late payers for you." },
-      pt: { line: "Cobra quem atrasa." },
-    },
+    set: { en: { line: "Chases late payers for you." }, pt: { line: "Cobra quem atrasa." } },
   }),
 };

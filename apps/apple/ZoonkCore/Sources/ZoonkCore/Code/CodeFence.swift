@@ -4,9 +4,7 @@ import Foundation
 /// by a line of the same character at least as long. A backtick fence's info string can't hold a
 /// backtick, so "```x```" stays inline code.
 public struct CodeFence: Equatable, Sendable {
-  /// The lines between the fences as written, less the opening fence's own indentation.
-  public let code: String
-  public let language: String?
+  public let block: FencedCode
   public let isClosed: Bool
   public let start: Int
   /// The line after the closing fence; a fence that never closes runs to the text's end.
@@ -27,10 +25,11 @@ public struct CodeFence: Equatable, Sendable {
     }
 
     return CodeFence(
-      code: lines[(index + 1)..<(close ?? lines.count)]
-        .map { line in String(line.dropFirst(min(indent, line.prefix { $0 == " " }.count))) }
-        .joined(separator: "\n"),
-      language: opening.output.info.split(whereSeparator: \.isWhitespace).first?.lowercased(),
+      block: FencedCode(
+        lines[(index + 1)..<(close ?? lines.count)]
+          .map { line in String(line.dropFirst(min(indent, line.prefix { $0 == " " }.count))) }
+          .joined(separator: "\n"),
+        info: opening.output.info),
       isClosed: close != nil, start: index, end: close.map { $0 + 1 } ?? lines.count)
   }
 
@@ -91,7 +90,7 @@ public struct CodeFence: Equatable, Sendable {
   }
 
   public var inlineCode: AttributedString {
-    var run = AttributedString(CodeBreaks.insertedInLongWords(into: Self.oneLine(code)))
+    var run = AttributedString(CodeBreaks.insertedInLongWords(into: Self.oneLine(block.code)))
     run.inlinePresentationIntent = .code
     return run
   }
@@ -110,8 +109,80 @@ public struct CodeFence: Equatable, Sendable {
   nonisolated(unsafe) private static let closingFence = /[ ]{0,3}(?<fence>`{3,}|~{3,})[ ]*/
 }
 
+/// What a fence holds, and what docs write after its marks: the language, then the file it's in
+/// (`title="src/app.ts"` or `filename="src/app.ts"`) and the lines that matter (`{4,7-9}`).
+public struct FencedCode: Hashable, Sendable {
+  /// The lines between the fences as written, less the opening fence's own indentation.
+  public let code: String
+  public let language: String?
+  public let title: String?
+  /// From 1.
+  public let marked: [ClosedRange<Int>]
+
+  public init(
+    code: String, language: String?, title: String? = nil, marked: [ClosedRange<Int>] = []
+  ) {
+    self.code = code
+    self.language = language
+    self.title = title
+    self.marked = marked
+  }
+
+  fileprivate init(_ code: String, info: some StringProtocol) {
+    let written = info.trimmingCharacters(in: .whitespacesAndNewlines)
+    let title = written.firstMatch(of: Self.titlePattern).flatMap { $0.output.1 ?? $0.output.2 }?
+      .trimmingCharacters(in: .whitespaces)
+    let lines = written.firstMatch(of: Self.markedPattern)?.output.1.split(separator: ",") ?? []
+
+    self.init(
+      code: code,
+      language: written.prefixMatch(of: Self.languagePattern)?.output.lowercased(),
+      title: title?.isEmpty == false ? title : nil,
+      marked: lines.compactMap { range in
+        guard
+          let read = range.trimmingCharacters(in: .whitespaces)
+            .wholeMatch(of: Self.rangePattern)?.output,
+          let from = Int(read.1), let to = Int(read.2 ?? read.1), from <= to
+        else { return nil }
+        return from...to
+      })
+  }
+
+  /// What a program prints. Under a name it's a file someone keeps, such as a `robots.txt`.
+  public var isOutput: Bool {
+    title == nil && language.map { ["text", "plaintext", "txt"].contains($0) } ?? false
+  }
+
+  /// What someone types in the field of that name, which is its title. One named as a file is that
+  /// file.
+  public var field: String? {
+    language == "text" && title?.wholeMatch(of: Self.filePattern) == nil ? title : nil
+  }
+
+  /// Words someone takes somewhere else, such as a prompt: neither code nor a file.
+  public var isToPaste: Bool { field != nil || (language == nil && title == nil) }
+
+  public func isMarked(line: Int) -> Bool { marked.contains { $0.contains(line) } }
+
+  /// Lines left out of a file: half of one would run as if it were all of it.
+  public var hasGap: Bool { code.contains(Self.gapPattern) }
+
+  /// A part of a file, whose lines have other numbers there.
+  public var isPart: Bool { hasGap || (title != nil && code.first?.isWhitespace == true) }
+
+  // Regex isn't Sendable, but these are built once and never mutated: matching only reads them.
+  nonisolated(unsafe) private static let languagePattern = /[^\s{=]+(?=[\s{]|$)/
+  nonisolated(unsafe) private static let titlePattern =
+    /\b(?:filename|title)=(?:"([^"]*)"|'([^']*)')/
+  nonisolated(unsafe) private static let filePattern = /\S*[.\/]\S*/
+  nonisolated(unsafe) private static let markedPattern = /\{([\d\s,\-]+)\}/
+  nonisolated(unsafe) private static let rangePattern = /(\d{1,5})(?:-(\d{1,5}))?/
+  nonisolated(unsafe) private static let gapPattern =
+    /^[ \t]*(?:⋯|…|\.{3})[ \t]*$/.anchorsMatchLineEndings()
+}
+
 /// Main's `code-breaks`: where a wrapped line of code reads best when it splits, before a `.` and
-/// after an opening bracket or a comma, never inside an empty pair (`()`). Text breaks at a zero
+/// after an opening bracket or a comma, never inside an empty pair (`()`) or `...`. Text breaks at a zero
 /// width space, which draws nothing and isn't spoken.
 public enum CodeBreaks {
   public static let mark: Character = "\u{200B}"
@@ -130,6 +201,11 @@ public enum CodeBreaks {
     }
 
     return result
+  }
+
+  /// The system breaks a line between the two characters that open a value in a text, `${`.
+  public static func glued(_ text: String) -> String {
+    text.replacing("${", with: "$\u{2060}{")
   }
 
   /// Main's `withWordBreakPoints`, for inline code in a sentence: a word this short fits on a line
@@ -160,6 +236,6 @@ public enum CodeBreaks {
   private static let wholeWordLength = 20
 
   public static func breaks(between before: Character, and after: Character) -> Bool {
-    after == "." || ("([{,".contains(before) && !")]}".contains(after))
+    (after == "." && before != ".") || ("([{,".contains(before) && !")]}".contains(after))
   }
 }

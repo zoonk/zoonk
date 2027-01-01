@@ -20,7 +20,7 @@ import {
   readChangedWords,
 } from "./_utils/changed-words";
 import { createdTitle } from "./_utils/created-title";
-import { readLacksPlan } from "./_utils/lacks-plan";
+import { lacksPlan, toFixes } from "./_utils/plan-needed";
 import { loadReviewNames } from "./_utils/review-names";
 import { getReviewUrl } from "./review-url";
 
@@ -35,7 +35,7 @@ export type BrandChangeRow = {
   /** Everything it changed, by name; null for the page or the company's own details. */
   changed: { title: string | null; unit: ContentFixUnit }[];
   decider: string | null;
-  /** The first text it changed; null for one that changes no words, such as an order. */
+  /** The first text it changed; null for something new, or one that changes no words, such as an order. */
   firstWords: ChangedWords | null;
   id: string;
   isYours: boolean;
@@ -165,7 +165,13 @@ export async function listBrandChanges({
     changes: contentFixChangesSchema.parse(fix.changes),
   }));
 
-  const [names, clients, lacksPlan, authors] = await Promise.all([
+  const batches = firsts.map(({ batchId, id }) => ({
+    batch: read.filter((fix) => fix.batchId === batchId),
+    batchId,
+    id,
+  }));
+
+  const [names, clients, paidOnly, authors] = await Promise.all([
     loadReviewNames({
       changes: read.flatMap((fix) => fix.changes),
       organizationId: company,
@@ -173,15 +179,14 @@ export async function listBrandChanges({
       viewer: actor,
     }),
     readVia(fixes.map((fix) => fix.proposerClientId)),
-    readLacksPlan(actor),
+    Promise.all(batches.map(({ batch }) => lacksPlan(actor, toFixes(batch)))),
     nameAuthors(
       actor,
       fixes.flatMap(({ decider, proposer }) => [decider, proposer]),
     ),
   ]);
 
-  const changes = firsts.flatMap(({ batchId, id }) => {
-    const batch = read.filter((fix) => fix.batchId === batchId);
+  const changes = batches.flatMap(({ batch, batchId, id }, index) => {
     const [first] = batch;
 
     if (!first) {
@@ -190,6 +195,7 @@ export async function listBrandChanges({
 
     const isStaff = first.organizationId === null;
     const stored = batch.flatMap((fix) => fix.changes);
+    const kind = readChangeKind(stored, names);
 
     return [
       {
@@ -198,17 +204,17 @@ export async function listBrandChanges({
         canUndo:
           !isStaff &&
           canGoBack(stored) &&
-          !lacksPlan(stored) &&
+          paidOnly[index] === false &&
           batch.some((fix) => fix.status === "applied" && fix.revertedBy.length === 0),
         changed: batch.map((fix) => ({
           title: names.titles.get(fix.unitId) ?? createdTitle(fix.changes),
           unit: fix.unit,
         })),
         decider: isStaff ? null : (authors.get(first.deciderId)?.name ?? null),
-        firstWords: readChangedWords(stored, names)[0] ?? null,
+        firstWords: kind === "created" ? null : (readChangedWords(stored, names)[0] ?? null),
         id,
         isYours: first.proposerId === actor.userId,
-        kind: readChangeKind(stored, names),
+        kind,
         proposer: isStaff ? null : (authors.get(first.proposerId) ?? null),
         reason: isStaff ? "" : first.reason,
         reviewUrl: isStaff ? null : getReviewUrl({ ...actor, batchId }),

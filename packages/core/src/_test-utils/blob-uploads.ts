@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import {
   type GetBlobResult,
   type PutBlobResult,
+  del,
   get,
   head,
   issueSignedToken,
@@ -125,4 +126,14 @@ export function keepPrivateBlobsInMemory(
     const blob = blobs.get(pathname);
     return blob ? toGetResult({ ...blob, pathname }) : null;
   });
+
+  if (vi.isMockFunction(del)) {
+    vi.mocked(del).mockImplementation(async (pathnames) => {
+      for (const pathname of [pathnames].flat()) {
+        blobs.delete(pathname);
+      }
+    });
+  }
+
+  return blobs;
 }

@@ -20,12 +20,12 @@ import {
   isUnsafeGoal,
   lacksOwnMaterial,
   loadUnderstandingDraft,
-  readMatchedExam,
-  readWordedExam,
+  readStoredExam,
   recordUnderstandingRun,
   saveGoalReading,
   searchExamDates,
   searchStoredExam,
+  searchStoredJob,
   understandGoalWords,
 } from "@zoonk/core/view-models/onboarding/goal-understanding-run";
 import { type OnboardingExamDate } from "@zoonk/core/view-models/onboarding/onboarding-contract";
@@ -85,13 +85,19 @@ export async function saveGoalReadingStep(input: {
   return saveGoalReading(input);
 }
 
-export async function searchStoredExamStep(input: {
-  language: string;
+export async function searchStoredExamStep(lookup: ExamLookup): Promise<StoredExamSearch> {
+  "use step";
+
+  return searchStoredExam(lookup);
+}
+
+export async function searchStoredJobStep(input: {
+  examId: string;
   lookup: ExamLookup;
 }): Promise<StoredExamSearch> {
   "use step";
 
-  return searchStoredExam(input);
+  return searchStoredJob(input);
 }
 
 export async function decideStoredExamStep(input: {
@@ -103,22 +109,13 @@ export async function decideStoredExamStep(input: {
   return decideStoredExam(input);
 }
 
-export async function readMatchedExamStep(input: {
-  lookup: ExamLookup;
-  matches: (ExamMatch | null)[];
-}): Promise<StoredExam | null> {
-  "use step";
-
-  return readMatchedExam(input);
-}
-
-export async function readWordedExamStep(input: {
+export async function readStoredExamStep(input: {
   blueprintId: string;
   lookup: ExamLookup;
 }): Promise<StoredExam | null> {
   "use step";
 
-  return readWordedExam(input);
+  return readStoredExam(input);
 }
 
 export async function searchExamDatesStep(input: {

@@ -8,6 +8,13 @@ export const ENERGY_PER_STATIC = 0.1;
 export const MAX_ENERGY = 100;
 export const MIN_ENERGY = 0;
 
+/** What one of each adds, or takes when negative. */
+export const ENERGY_CHANGES = {
+  correctAnswer: ENERGY_PER_CORRECT,
+  dayWithoutStudy: -DAILY_DECAY,
+  incorrectAnswer: ENERGY_PER_INCORRECT,
+} as const;
+
 export type EnergyCursor = { date: Date; energyAtEnd: number };
 
 export type EnergyDay = { date: Date; energy: number | null };

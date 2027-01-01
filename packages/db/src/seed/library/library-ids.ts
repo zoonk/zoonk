@@ -7,6 +7,7 @@ export const libraryIds = {
     seedId(`chapter:${course}:${chapter}:${language}`),
   course: (course: string, language: SeedLanguage) => seedId(`course:${course}:${language}`),
   dataTable: (key: string) => seedId(`dataTable:${key}`),
+  exam: (exam: string) => seedId(`exam:${exam}`),
   item: (course: string, item: string, language: SeedLanguage) =>
     seedId(`item:${course}:${item}:${language}`),
   lesson: (course: string, lesson: string, language: SeedLanguage) =>

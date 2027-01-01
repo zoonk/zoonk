@@ -18,10 +18,9 @@ export type ExamPageLesson = {
   title: string;
 };
 
-/** The subject courses everyone sits come first, in the order the exam's plans open them. */
-export async function listSubjectCourseIds(key: { examBlueprintId: string; language: string }) {
-  const stored = await findExamSkillGraph(key);
-  const graph = parsePlanGraph(stored?.graph);
+/** What everyone sits comes before an option's, in the order the plans open them. */
+function listGraphCourseIds(stored: unknown): string[] {
+  const graph = parsePlanGraph(stored);
 
   const skills = [
     ...graph.skills.toSorted((first, second) => first.round - second.round),
@@ -29,6 +28,26 @@ export async function listSubjectCourseIds(key: { examBlueprintId: string; langu
   ];
 
   return [...new Set(skills.flatMap((skill) => skill.courseIds ?? []))];
+}
+
+/** The subject courses of the exam's plans. The ones most of its jobs, phases or papers share come first. */
+export async function listSubjectCourseIds({
+  language,
+  readingIds,
+}: {
+  language: string;
+  readingIds: readonly string[];
+}): Promise<string[]> {
+  const graphs = await Promise.all(
+    readingIds.map((examBlueprintId) => findExamSkillGraph({ examBlueprintId, language })),
+  );
+
+  const plans = graphs.map((stored) => listGraphCourseIds(stored?.graph));
+  const countPlans = (id: string) => plans.filter((courseIds) => courseIds.includes(id)).length;
+
+  return [...new Set(plans.flat())].toSorted(
+    (first, second) => countPlans(second) - countPlans(first),
+  );
 }
 
 /** Internal: a lesson from each of these subject courses, read fresh. */

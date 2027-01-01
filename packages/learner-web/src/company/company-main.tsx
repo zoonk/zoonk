@@ -1,4 +1,9 @@
-import { Page } from "@zoonk/learn/_components/page";
+import {
+  MEASURED_CLASS,
+  Page,
+  type PageMeasure,
+  pageMeasureClass,
+} from "@zoonk/learn/_components/page";
 import { cn } from "@zoonk/ui/lib/utils";
 
 /** Ends a bottom bar's buttons where the column of a company's own site ends. */
@@ -13,15 +18,17 @@ export function CompanyMain({
   children,
   className,
   isInApp = false,
+  measure,
 }: {
   bar?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
   isInApp?: boolean;
+  measure?: PageMeasure;
 }) {
   if (isInApp) {
     return (
-      <Page>
+      <Page measure={measure}>
         <div className={cn("w-full", className)}>{children}</div>
         {bar}
       </Page>
@@ -31,7 +38,15 @@ export function CompanyMain({
   return (
     <main className="flex w-full flex-1 flex-col px-(--page-gutter) lg:[--page-gutter:--spacing(8)]">
       <div className="mx-auto w-full max-w-272 flex-1">
-        <div className={cn("w-full pb-10", className)}>{children}</div>
+        <div
+          className={cn(
+            "w-full pb-10",
+            measure && [pageMeasureClass(measure), MEASURED_CLASS],
+            className,
+          )}
+        >
+          {children}
+        </div>
       </div>
       {bar}
     </main>

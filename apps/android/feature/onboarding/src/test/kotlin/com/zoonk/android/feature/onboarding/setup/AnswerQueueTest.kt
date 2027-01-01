@@ -14,6 +14,9 @@ import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.GOAL_ID
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.setupView
+import com.zoonk.android.ui.components.Limit
+import com.zoonk.android.ui.components.LimitPeriod
+import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.PathOnboardingAnswerInput
 import com.zoonk.api.models.PathOnboardingStep
@@ -139,6 +142,23 @@ class AnswerQueueTest {
                 vm.flow.queue.refusedAnswer
                     ?.step,
             )
+        }
+
+    @Test
+    fun anAnswerALimitRefusedKeepsTheLimitForItsNotice() =
+        check(listOf("buddy", "plan")) { vm, api ->
+            val details = """{"limit":{"period":"day","resource":"aiSpend","tier":"free"}}"""
+            api.refusal =
+                ApiException(
+                    ApiError.Unavailable,
+                    code = "USAGE_LIMIT_REACHED",
+                    status = 402,
+                    details = ApiJson.parseToJsonElement(details),
+                )
+            vm.answer(BUDDY)
+            runCurrent()
+
+            assertEquals(Limit.Reached(LimitTier.Free, LimitPeriod.Day), vm.flow.queue.refusedLimit)
         }
 
     @Test

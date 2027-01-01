@@ -2,20 +2,16 @@ import "server-only";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
-import { type ProblemSummary, findTopProblem } from "../problems/_utils/asked-problems";
+import { type AskedProblem, findTopProblem } from "../problems/_utils/asked-problems";
 import { listHomeCards } from "./_utils/list-home-cards";
-import {
-  type LearningWeek,
-  countWeeklyFinishers,
-  hasOtherFinishers,
-} from "./_utils/weekly-learners";
+import { type LearningWeek, countWeeklyFinishes, hasOtherLearners } from "./_utils/weekly-learners";
 import { type HomeCard } from "./home-cards";
 
 export type { LearningWeek } from "./_utils/weekly-learners";
 
 /**
- * What the company's team reads first: what to answer next, how many people are learning, and what
- * else it could do.
+ * What the company's team reads first: what to answer next, how many lessons people finish, and
+ * what else it could do.
  */
 export async function getBrandHome({
   organizationId,
@@ -24,11 +20,11 @@ export async function getBrandHome({
   | BrandRefusal
   | {
       cards: HomeCard[];
-      /** Nobody but the person reading has learned with the company lately, or asked it anything. */
+      /** Nobody but the person reading has opened its lessons lately, and no visitor asked it anything. */
       isNew: boolean;
       status: "ready";
       subscribed: boolean;
-      topProblem: ProblemSummary | null;
+      topProblem: AskedProblem | null;
       weeks: LearningWeek[];
     }
 > {
@@ -51,12 +47,12 @@ export async function getBrandHome({
   const [cards, topProblem, weeks, hasOthers] = await Promise.all([
     listHomeCards(reader),
     findTopProblem(reader.organizationId),
-    countWeeklyFinishers(counting),
-    hasOtherFinishers({ ...counting, userId }),
+    countWeeklyFinishes(counting),
+    hasOtherLearners({ ...counting, userId }),
   ]);
 
-  // What a company told us its customers ask, while it set its academy up, isn't anyone coming yet.
-  const isNew = !hasOthers && !topProblem?.people;
+  // What a company told us its customers ask, while it set its page up, isn't anyone coming yet.
+  const isNew = !hasOthers && !topProblem?.asks;
 
   return { cards, isNew, status: "ready", subscribed, topProblem, weeks };
 }

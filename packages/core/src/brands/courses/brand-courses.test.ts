@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db, eq, tables } from "@zoonk/db";
+import { db, eq, matching, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { describe, expect, it } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
@@ -7,7 +7,7 @@ import { companyWorld } from "../../_test-utils/company-world";
 import { exportCourse } from "./export-course";
 import { getBrandCourse } from "./get-brand-course";
 import { getBrandLesson } from "./get-brand-lesson";
-import { listBrandCourses } from "./list-brand-courses";
+import { listTeamCourses } from "./list-team-courses";
 
 describe("a company's courses as its team edits them", () => {
   it("exports a course with its questions and right answers, to its own team alone", async () => {
@@ -63,10 +63,14 @@ describe("a company's courses as its team edits them", () => {
     const inMine = { organizationId: mine.organization.id };
     const inTheirs = { organizationId: world.organizationId };
 
-    const lists = JSON.stringify(await listBrandCourses(inMine));
+    await db
+      .update(tables.courses)
+      .set({ visibility: "private" })
+      .where(matching.courses({ id: { in: [mine.answer.course.id, world.courseId] } }));
 
-    expect(lists).toContain(mine.answer.course.id);
-    expect(lists).not.toContain(world.courseId);
+    await expect(listTeamCourses(inMine)).resolves.toMatchObject({
+      courses: [{ id: mine.answer.course.id }],
+    });
 
     const answers = await Promise.all([
       getBrandCourse({ ...inMine, courseId: world.courseId }),
@@ -74,7 +78,7 @@ describe("a company's courses as its team edits them", () => {
       getBrandLesson({ ...inMine, lessonId: world.lessonId }),
       getBrandLesson({ ...inTheirs, lessonId: world.lessonId }),
       getBrandCourse({ ...inTheirs, courseId: world.courseId }),
-      listBrandCourses(inTheirs),
+      listTeamCourses(inTheirs),
     ]);
 
     expect(new Set(answers.map((answer) => answer.status))).toStrictEqual(new Set(["notFound"]));

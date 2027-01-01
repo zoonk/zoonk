@@ -1,5 +1,4 @@
 import { type Subscription } from "@zoonk/db";
-import { MS_PER_DAY, MS_PER_HOUR } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { acknowledgeGooglePlaySubscription, getGooglePlaySubscription } from "./google-play-api";
 import { GooglePlayError } from "./google-play-error";
@@ -29,9 +28,6 @@ type ReconcileGooglePlaySubscriptionInput = {
   seen: Subscription | null;
 };
 
-/** Starts the saved row's renewal workflow; a save outside it schedules one. */
-export type ScheduleRenewalCheck = (subscriptionId: string) => Promise<unknown>;
-
 type SaveGooglePlayPurchaseInput = {
   eventId: string | null;
   findOwner: (
@@ -39,7 +35,6 @@ type SaveGooglePlayPurchaseInput = {
     seen: Subscription | null,
   ) => Promise<string | null>;
   purchaseToken: string;
-  scheduleRenewalCheck?: ScheduleRenewalCheck;
 };
 
 function getGooglePlaySubscriptionSnapshot({
@@ -104,13 +99,10 @@ async function acknowledge({ purchase, referenceId }: ReconcileGooglePlaySubscri
 
 /**
  * Google blocks replacing a purchase until it's acknowledged, so acknowledging only once it's saved
- * means a replacement always finds its predecessor stored with its owner. The row's renewal check
- * is scheduled first: it retries a failed acknowledgement within Google's three days.
+ * means a replacement always finds its predecessor stored with its owner. When acknowledging fails,
+ * the app asks again when it opens and the daily sweep does too (`listDueGooglePlayRenewals`).
  */
-async function save(
-  input: ReconcileGooglePlaySubscriptionInput,
-  scheduleRenewalCheck: SaveGooglePlayPurchaseInput["scheduleRenewalCheck"],
-) {
+async function save(input: ReconcileGooglePlaySubscriptionInput) {
   const { purchase, seen } = input;
 
   const subscription = await reconcileStoreSubscription(getGooglePlaySubscriptionSnapshot(input), {
@@ -124,10 +116,6 @@ async function save(
 
     throw error;
   });
-
-  if (scheduleRenewalCheck && getGooglePlayRenewalCheckAt(subscription)) {
-    await scheduleRenewalCheck(subscription.id);
-  }
 
   if (purchase.isActive && !purchase.isAcknowledged) {
     await acknowledge(input);
@@ -194,10 +182,7 @@ async function readAndSave(input: SaveGooglePlayPurchaseInput, seen: Subscriptio
     return null;
   }
 
-  return save(
-    { eventId: input.eventId, product, purchase, referenceId, seen },
-    input.scheduleRenewalCheck,
-  );
+  return save({ eventId: input.eventId, product, purchase, referenceId, seen });
 }
 
 /**
@@ -229,29 +214,4 @@ export async function saveGooglePlayPurchase(
   }
 
   return saveGooglePlayPurchase(input, read + 1);
-}
-
-/**
- * The renewal workflow's one checkpoint rule, after a check or a failed one alike: within the hour
- * while Google waits for an acknowledgement, at the period end, then a day at a time while Google
- * still calls a lapsed period active (the silent grace while it retries a payment). Null once
- * Google has ended it.
- */
-export function getGooglePlayRenewalCheckAt(subscription: Subscription | null, now = new Date()) {
-  if (subscription?.status !== "active" || subscription.endedAt || !subscription.periodEnd) {
-    return null;
-  }
-
-  const { periodEnd } = subscription;
-
-  if (!subscription.providerAcknowledged) {
-    return new Date(now.getTime() + MS_PER_HOUR);
-  }
-
-  if (periodEnd > now) {
-    return periodEnd;
-  }
-
-  const days = Math.floor((now.getTime() - periodEnd.getTime()) / MS_PER_DAY) + 1;
-  return new Date(periodEnd.getTime() + days * MS_PER_DAY);
 }

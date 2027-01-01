@@ -146,15 +146,17 @@ async function callTool(capability: BrandCapability, input: unknown, ctx: Server
 
 function registerTools(server: McpServer, capabilities: readonly BrandCapability[]) {
   for (const capability of capabilities) {
-    const { description, destructive, effect, input, name, output, title } = capability;
+    const { description, destructive, effect, fileInputs, input, name, output, title } = capability;
 
     server.registerTool(
       name,
       {
+        // ChatGPT fills these with a file of the chat: https://developers.openai.com/plugins/reference
+        ...(fileInputs.length > 0 && { _meta: { "openai/fileParams": fileInputs } }),
         annotations: {
           destructiveHint: destructive,
           idempotentHint: effect === "read",
-          openWorldHint: false,
+          openWorldHint: capability.reachesOut,
           readOnlyHint: effect === "read",
           title,
         },

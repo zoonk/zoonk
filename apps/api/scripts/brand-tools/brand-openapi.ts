@@ -1,6 +1,6 @@
 import { type BrandCapability } from "@zoonk/core/brands/capabilities/define-capability";
 import { toolCompaniesSchema } from "@zoonk/core/brands/capabilities/list-companies";
-import { listCapabilities } from "@zoonk/core/brands/capabilities/registry";
+import { UPLOAD_CAPABILITIES, listCapabilities } from "@zoonk/core/brands/capabilities/registry";
 import { type CompanyProduct } from "@zoonk/core/companies/get-company-editor";
 import { z } from "zod";
 import { type ZodOpenApiOperationObject, createDocument } from "zod-openapi";
@@ -90,7 +90,13 @@ function toOperation(
 /** The companies' own API, one document for each product. It isn't in the learners', which the native apps generate code from. */
 export function createCompanyOpenAPIDocument(product: CompanyProduct) {
   const { companies, description, reads, title } = DOCUMENTS[product];
-  const paths = Object.groupBy(listCapabilities(product), ({ path }) => path);
+
+  const capabilities = [
+    ...listCapabilities(product),
+    ...(product === "brands" ? UPLOAD_CAPABILITIES : []),
+  ];
+
+  const paths = Object.groupBy(capabilities, ({ path }) => path);
 
   return createDocument({
     components: {
@@ -141,10 +147,10 @@ export function createCompanyOpenAPIDocument(product: CompanyProduct) {
         },
       },
       ...Object.fromEntries(
-        Object.entries(paths).map(([path, capabilities = []]) => [
+        Object.entries(paths).map(([path, atPath = []]) => [
           `/companies/{company}${path}`,
           Object.fromEntries(
-            capabilities.map((capability) => [
+            atPath.map((capability) => [
               capability.method === "GET" ? "get" : "post",
               toOperation(capability, product),
             ]),

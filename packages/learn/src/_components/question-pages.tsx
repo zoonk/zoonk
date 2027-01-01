@@ -6,6 +6,11 @@ import "./question-pages.css";
 /** Where the screen's content comes from. It ends the page the learner reads; in one column the screen draws it last. */
 export const QuestionSourceContext = createContext<ReactNode>(null);
 
+/** For a host that places the two pages itself, such as a lesson inside someone else's page. */
+export const QuestionPagesContext = createContext<
+  ((pages: { reading: ReactNode; turn: ReactNode }) => ReactNode) | null
+>(null);
+
 /**
  * What the learner reads or looks at (`support`) faces their turn. A `question` about it goes with the turn, right over
  * its answers, so a tall text or chart never pushes it off the screen; with nothing to face, it leads.
@@ -29,9 +34,27 @@ export function QuestionPages({
 }) {
   const lead = support || question;
   const source = use(QuestionSourceContext);
+  const placePages = use(QuestionPagesContext);
 
   if (!lead) {
     return children;
+  }
+
+  if (placePages) {
+    return placePages({
+      reading: (
+        <>
+          {lead}
+          {recap}
+        </>
+      ),
+      turn: (
+        <>
+          {support && question}
+          {children}
+        </>
+      ),
+    });
   }
 
   return (

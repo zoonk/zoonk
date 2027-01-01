@@ -1,7 +1,7 @@
 import "server-only";
 import { pickCompanyPages } from "@zoonk/ai/tasks/brands/pick-company-pages";
 import { asc, db, foundRow, matching, tables } from "@zoonk/db";
-import { MAX_PICKED_PAGES } from "../../brands/problems/_utils/company-sources";
+import { MAX_PICKED_PAGES } from "../../brands/written-courses/_utils/company-sources";
 import {
   type ContentAnalytics,
   toContentAnalytics,

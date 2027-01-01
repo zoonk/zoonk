@@ -3,7 +3,6 @@ import SwiftUI
 @MainActor
 struct AppDependencies {
   let baseMapStore: BaseMapStore
-  let brandRequestsStore: BrandRequestsStore
   let skillTests: SkillTestStore
   let peopleStore: PeopleStore
   let brandsStore: BrandsStore
@@ -18,6 +17,7 @@ struct AppDependencies {
   let explainStore: ExplainStore
   let goalContentStore: GoalContentStore
   let imageLoader: ImageLoader
+  let jobPlansStore: JobPlansStore
   let learnerSummaryStore: LearnerSummaryStore
   let lessonPlayer: LessonPlayerDependencies
   let mindMapsStore: MindMapsStore
@@ -76,12 +76,13 @@ struct AppDependencies {
     let baseMapStore = BaseMapStore(cache: cache, api: BaseMapAPI(clients: clients))
     self.baseMapStore = baseMapStore
     clients.baseMaps.connect { await baseMapStore.load($0) }
-    brandRequestsStore = BrandRequestsStore(
-      api: BrandRequestsAPI(clients: clients), cache: cache)
+    jobPlansStore = JobPlansStore(api: JobPlansAPI(clients: clients), cache: cache)
     skillTests = SkillTestStore(clients: clients, cache: cache)
     peopleStore = PeopleStore(api: PeopleAPI(clients: clients), cache: cache)
     brandsStore = BrandsStore(
-      api: BrandsAPI(clients: clients), language: currentCourseCatalogLanguage(), cache: cache)
+      api: BrandsAPI(clients: clients), language: currentCourseCatalogLanguage(), cache: cache,
+      finishedLessons: FinishedCompanyLessons(defaults: .standard),
+      leftLessons: LeftCompanyLessons(defaults: .standard))
     buddyStore = BuddyStore(api: buddyAPI ?? BuddyAPI(clients: clients), cache: cache)
     certificatesStore = CertificatesStore(api: CertificatesAPI(clients: clients), cache: cache)
     codeRuns = .live(api: CodeRunAPI(clients: clients), cache: cache)
@@ -157,7 +158,6 @@ extension View {
     return
       self
       .environment(dependencies.baseMapStore)
-      .environment(dependencies.brandRequestsStore)
       .environment(dependencies.skillTests)
       .environment(dependencies.peopleStore)
       .environment(dependencies.brandsStore)
@@ -169,6 +169,7 @@ extension View {
       .environment(dependencies.examStore)
       .environment(dependencies.explainStore)
       .environment(dependencies.goalContentStore)
+      .environment(dependencies.jobPlansStore)
       .environment(dependencies.learnerSummaryStore)
       .environment(dependencies.mindMapsStore)
       .environment(dependencies.ownMindMapsStore)

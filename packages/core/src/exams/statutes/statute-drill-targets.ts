@@ -7,6 +7,7 @@ import {
 } from "@zoonk/ai/tasks/items/statute-drills";
 import { db } from "@zoonk/db";
 import { type LibraryProvenance } from "../../library/_utils/library-rows";
+import { WITH_EXAM, toExamReading } from "../../library/exams/exam-reading";
 import { asksShortAnswers } from "../../library/exams/short-answers";
 import {
   readLearnerExamStructure,
@@ -85,10 +86,10 @@ function findLawSkill({
 export async function loadStatuteDrillTargets(goalId: string): Promise<StatuteDrillTarget[]> {
   const goal = await db.query.goals.findFirst({
     where: { id: goalId },
-    with: { examBlueprint: true, plan: { columns: { graph: true } } },
+    with: { examBlueprint: { with: WITH_EXAM }, plan: { columns: { graph: true } } },
   });
 
-  const blueprint = goal?.examBlueprint;
+  const blueprint = goal?.examBlueprint && toExamReading(goal.examBlueprint);
 
   if (!goal || goal.kind !== "exam" || !blueprint || blueprint.ownerId) {
     return [];

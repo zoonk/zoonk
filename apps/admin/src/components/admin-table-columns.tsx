@@ -48,7 +48,7 @@ const SIZES = {
 // A cell that holds a control keeps its focus ring: it isn't cut. Narrower than its set columns
 // and a first column worth reading, the table scrolls sideways.
 const FIXED_TABLE_CLASS =
-  "table-fixed md:min-w-[calc(var(--facts-width)+6rem)] [&_:is(td,th)]:overflow-hidden [&_:is(td,th)]:text-ellipsis [&_td:has(button,input,select)]:overflow-visible";
+  "table-fixed md:min-w-[calc(var(--facts-width)+6rem)] [&_:is(td,th)]:overflow-hidden [&_:is(td,th)]:text-ellipsis [&_td:has(button,input,select)]:overflow-visible [&_td:last-child:has(button)]:pe-1";
 
 /**
  * On a phone a row is a card: its name, then each other value on a line of its own beside its

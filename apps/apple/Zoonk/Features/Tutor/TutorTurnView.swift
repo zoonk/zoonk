@@ -298,7 +298,7 @@ struct TutorAnswerText: View {
         .typeStyle(.body.weight(.semibold))
         .accessibilityAddTraits(.isHeader)
     case .code(let language):
-      CodeBlock(code: String(block.text.text.characters), language: language)
+      CodeBlock(FencedCode(code: String(block.text.text.characters), language: language))
     case .listItem(let marker):
       HStack(alignment: .firstTextBaseline, spacing: 8) {
         Text(verbatim: marker)

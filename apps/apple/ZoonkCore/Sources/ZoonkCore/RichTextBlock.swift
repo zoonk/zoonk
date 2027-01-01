@@ -7,9 +7,9 @@ public struct RichInline {
   public var spoken: String?
   /// A text that is one code block, such as an option that is a program: a view with room draws it
   /// as a `CodeSnippet`, and `text` reads it on one line.
-  public var snippet: CodeFence?
+  public var snippet: FencedCode?
 
-  public init(text: AttributedString, spoken: String? = nil, snippet: CodeFence? = nil) {
+  public init(text: AttributedString, spoken: String? = nil, snippet: FencedCode? = nil) {
     self.text = text
     self.spoken = spoken
     self.snippet = snippet
@@ -43,7 +43,7 @@ public enum RichTextBlock: Equatable {
   /// block or an example's frame number on; `start` is nil for bullets.
   case list(items: [String], start: Int?)
   case table(header: [String], alignments: [ColumnAlignment], rows: [[String]])
-  case code(code: String, language: String?)
+  case code(FencedCode)
 
   public var scrollsSideways: Bool {
     switch self {
@@ -62,7 +62,7 @@ public enum RichTextBlock: Equatable {
 
     while index < lines.count {
       if let fence = CodeFence.read(lines, at: index) {
-        blocks.append(.code(code: fence.code, language: fence.language))
+        blocks.append(.code(fence.block))
         previous = nil
         index = fence.end
         continue
@@ -83,6 +83,58 @@ public enum RichTextBlock: Equatable {
     }
 
     return blocks
+  }
+
+  /// A text with one run of code and tables, as what they are and the words before and after them.
+  public struct Split: Equatable {
+    public let words: String
+    public let figures: String
+    public let after: String
+
+    /// As many lines of code as stand under large words on a phone, and how much of one fits there.
+    private static let briefLines = 6
+    private static let briefCharacters = 40
+
+    /// A prompt or a command, which stands under its words, and never a table or a file someone reads
+    /// through.
+    public var isBrief: Bool {
+      var shown = 0
+      for block in RichTextBlock.parse(figures) {
+        guard case .code(let fence) = block else { return false }
+        for line in fence.code.components(separatedBy: "\n") {
+          shown += max(1, (line.utf16.count + Self.briefCharacters - 1) / Self.briefCharacters)
+        }
+      }
+      return shown <= Self.briefLines
+    }
+  }
+
+  /// Main's `splitAtFigures`. Nil for any other text.
+  public static func splitAtFigures(_ text: String) -> Split? {
+    let lines = Self.lines(text)
+    let figureEnd = { (index: Int) in
+      CodeFence.read(lines, at: index)?.end ?? Table(lines: lines, at: index)?.end
+    }
+    let isBlank = { (index: Int) in lines[index].allSatisfy(\.isWhitespace) }
+
+    guard let start = lines.indices.first(where: { figureEnd($0) != nil }) else { return nil }
+
+    var end = start
+    while let next = lines.indices[end...].first(where: { !isBlank($0) }),
+      let after = figureEnd(next)
+    {
+      end = after
+    }
+
+    let join = { (part: ArraySlice<String>) in
+      part.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+    let split = Split(
+      words: join(lines[..<start]), figures: lines[start..<end].joined(separator: "\n"),
+      after: join(lines[end...]))
+
+    return split.words.isEmpty || parse(split.after).contains(where: \.scrollsSideways)
+      ? nil : split
   }
 
   public static var orderedItem: Regex<(Substring, Substring, Substring)> {

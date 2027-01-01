@@ -12,16 +12,18 @@ import {
   prepareBatch,
   storeBatch,
 } from "../../../content-fixes/_utils/fix-batch";
-import { type FixScope } from "../../../content-fixes/_utils/fix-scope";
 import { proposedChange } from "../../../content-fixes/_utils/prepare-content-fix";
 import { type Json, toJson } from "../../../content-fixes/_utils/resolved-change";
+import { findFramedPicture, listAttached } from "../../../content-fixes/_utils/written-screens";
 import { type StoredChange } from "../../../content-fixes/contract";
+import { findMixedPicture } from "../../attachments/_utils/attached-copies";
+import { cutFramed } from "../../attachments/_utils/cut-framed";
+import { holdAttachments } from "../../attachments/_utils/hold-attachments";
 import { readIdeas } from "../../courses/_utils/lesson-ideas";
 import { readBeside } from "../../courses/_utils/screen-beside";
 import { toAnswerKey } from "../../courses/saved-answer";
-import { isWebsite } from "../../documents/contract";
-import { holdsRole } from "../../team/roles";
 import { brandChangesSchema, brandUndoSchema, ownChangesSchema } from "../contract";
+import { authorScope, companyScope } from "./change-scope";
 
 /** An agent that keeps proposing would bury the changes a person still has to read. */
 const MAX_WAITING_BATCHES = 50;
@@ -37,6 +39,8 @@ export type EditedField = { field: string; id: string };
 export type SeenField = EditedField & { value: Json };
 
 export type Submission = {
+  /** The same with only what each cropped picture shows, or null when none is cropped. */
+  cut?: () => Promise<ProposedFix[] | null>;
   /** What of the request someone else had changed first, which stays out. */
   kept?: readonly string[];
   proposals: ProposedFix[];
@@ -44,20 +48,6 @@ export type Submission = {
 };
 
 type Stored = { batchId: string; status: "stored" };
-
-export function companyScope({
-  organizationId,
-  product,
-  role = "member",
-  seesTeam,
-}: CompanyAuthor): Extract<FixScope, { kind: "company" }> {
-  return { kind: "company", organizationId, product, runs: holdsRole(role, "admin"), seesTeam };
-}
-
-/** The scope of whoever makes a change; approving someone else's takes `companyScope`. */
-export function authorScope(actor: CompanyAuthor): FixScope {
-  return { ...companyScope(actor), byHand: actor.clientId === DASHBOARD_CLIENT };
-}
 
 function describeIssues(error: z.ZodError): string {
   return error.issues
@@ -76,11 +66,20 @@ export function readChanges(actor: CompanyAuthor, input: unknown): SubmitRefusal
   const { fixes, reason, requestKey } = parsed.data;
   const scope = authorScope(actor);
 
-  return {
-    proposals: fixes.map((fix) => ({
-      changes: fix.changes.map((change) => proposedChange(change, scope)),
+  const toProposals = (changes: readonly (readonly unknown[])[]) =>
+    fixes.map((fix, index) => ({
+      changes: (changes[index] ?? []).map((change) => proposedChange(change, scope)),
       reason: fix.reason ?? reason,
-    })),
+    }));
+
+  const asked = fixes.map((fix) => fix.changes);
+
+  return {
+    cut: async () => {
+      const cut = await cutFramed(actor, asked);
+      return cut && toProposals(cut);
+    },
+    proposals: toProposals(asked),
     requestKey,
   };
 }
@@ -147,53 +146,6 @@ const ADMIN_MODELS: ReadonlySet<string> = new Set(["BrandSite", "Organization"])
 
 export function needsAdmin(changes: readonly { model: string }[]): boolean {
   return changes.some((change) => ADMIN_MODELS.has(change.model));
-}
-
-const FREE_WEBSITE_CHANGES: ReadonlySet<string> = new Set([
-  "archive",
-  "leaveFindings",
-  "restore",
-  "takeFindings",
-]);
-
-/** What a company's page says, shows and is made of. A lesson's content isn't among them. */
-const FREE_MODELS: ReadonlySet<StoredChange["model"]> = new Set<StoredChange["model"]>([
-  "AcademyCourse",
-  "BrandPage",
-  "BrandSite",
-  "BrandTopic",
-  "Organization",
-  "Product",
-  "ProductUse",
-  "ProductWord",
-]);
-
-/**
- * A company puts its page right before any plan, and connects the websites it's made from. While it
- * sets up its academy, so is everything else it wants read.
- */
-function isFree(change: StoredChange, inSetup: boolean): boolean {
-  if (FREE_MODELS.has(change.model)) {
-    return true;
-  }
-
-  if (change.model !== "BrandDocument") {
-    return false;
-  }
-
-  if (change.op === "create") {
-    return inSetup || isWebsite(change.row);
-  }
-
-  return inSetup || FREE_WEBSITE_CHANGES.has(change.op);
-}
-
-/** One change that takes a plan, and all it was sent with does. */
-export function needsPlan(
-  changes: readonly StoredChange[],
-  { inSetup }: { inSetup: boolean },
-): boolean {
-  return changes.some((change) => !isFree(change, inSetup));
 }
 
 export async function prepareChanges(actor: CompanyAuthor, { proposals }: Submission) {
@@ -335,8 +287,40 @@ export async function submitChanges<Refused = never>(
 
   const byHand = actor.clientId === DASHBOARD_CLIENT;
 
-  const stored = await storeBatch<{ batchId: string } | { status: "tooManyWaiting" }>({
-    admit: async (tx) => {
+  if (!byHand && (await hasTooManyWaiting(db, actor))) {
+    return { status: "tooManyWaiting" };
+  }
+
+  // Once nothing else stops them, so a refused change leaves no pictures behind.
+  const proposals = await submission.cut?.();
+  const ready = proposals ? await prepareChanges(actor, { proposals }) : prepared;
+
+  if (ready.status !== "ready") {
+    return ready;
+  }
+
+  const changes = ready.fixes.flatMap(({ fix }) => fix.changes);
+  const framed = findFramedPicture(changes);
+
+  if (framed) {
+    return {
+      message: `attachment ${framed}: name it in attachment: { id, alt }, so what its frame leaves out is cut off.`,
+      status: "invalid",
+    };
+  }
+
+  const attached = listAttached(changes);
+  const mixed = findMixedPicture(attached);
+
+  if (mixed) {
+    return {
+      message: `attachment ${mixed}: a lesson everyone sees and one only your team sees can't share a picture. Attach it twice.`,
+      status: "invalid",
+    };
+  }
+
+  const stored = await storeBatch<{ batchId: string } | SubmitRefusal>({
+    admit: async (tx, newBatchId) => {
       await tx.execute(
         sql`SELECT id FROM organizations WHERE id = ${actor.organizationId}::uuid FOR NO KEY UPDATE`,
       );
@@ -347,9 +331,24 @@ export async function submitChanges<Refused = never>(
         return { batchId };
       }
 
-      return !byHand && (await hasTooManyWaiting(tx, actor)) ? { status: "tooManyWaiting" } : null;
+      if (!byHand && (await hasTooManyWaiting(tx, actor))) {
+        return { status: "tooManyWaiting" };
+      }
+
+      const isHeld = await holdAttachments(tx, {
+        batchId: newBatchId,
+        ids: [...new Set(attached.map(({ id }) => id))],
+        organizationId: actor.organizationId,
+      });
+
+      return isHeld
+        ? null
+        : {
+            message: "Another change took one of its pictures first. Attach it again.",
+            status: "invalid",
+          };
     },
-    batch: prepared.fixes,
+    batch: ready.fixes,
     needsYes: !byHand,
     proposer: actor,
     requestKept: kept,

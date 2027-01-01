@@ -33,7 +33,7 @@ import { holdReading } from "../../../../../packages/core/src/teams/writing/hold
 import { requestWriting } from "../../../../../packages/core/src/teams/writing/request-writing";
 import { getStartMock } from "../_test-utils/start-mock";
 import { type LessonPayer } from "../brands/pay-lesson";
-import { answerProblemWorkflow } from "../brands/problems/answer-problem-workflow";
+import { writeCourseWorkflow } from "../brands/written-courses/write-course-workflow";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { chapterCoversWorkflow } from "../lessons/lesson-covers-workflow";
 import { startTeamsJob } from "./start-teams-job";
@@ -55,7 +55,7 @@ function listWritings(): Writing[] {
 }
 
 function findNaming() {
-  return getStartMock().mock.calls.find(([workflow]) => workflow === answerProblemWorkflow);
+  return getStartMock().mock.calls.find(([workflow]) => workflow === writeCourseWorkflow);
 }
 
 function everyRunEnds(

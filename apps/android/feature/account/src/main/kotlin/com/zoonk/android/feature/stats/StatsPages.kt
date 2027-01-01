@@ -1,23 +1,19 @@
 package com.zoonk.android.feature.stats
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -26,24 +22,21 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Resource
@@ -53,11 +46,10 @@ import com.zoonk.android.navigation.StatsPage
 import com.zoonk.android.ui.components.BatterySize
 import com.zoonk.android.ui.components.Belt
 import com.zoonk.android.ui.components.BeltMark
-import com.zoonk.android.ui.components.ChartInspector
-import com.zoonk.android.ui.components.ChartTooltip
-import com.zoonk.android.ui.components.ChartTooltipArea
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.EnergyBattery
+import com.zoonk.android.ui.components.GoalRing
+import com.zoonk.android.ui.components.GoalRingTrack
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LevelBelt
 import com.zoonk.android.ui.components.ListDivider
@@ -65,12 +57,12 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailureRetry
 import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.PageSection
+import com.zoonk.android.ui.components.PlaceMark
 import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.Readout
-import com.zoonk.android.ui.components.SECTION_TITLE_GAP
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.rowMarkSize
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
@@ -81,13 +73,13 @@ import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatPercent
 import com.zoonk.android.ui.format.weekdayNames
-import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.wrappedAs
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.CurrentUserActivityResponseActivity
 import com.zoonk.api.models.CurrentUserActivityResponseActivityDaysInner
+import com.zoonk.api.models.CurrentUserEnergyResponseEnergyChanges
 import com.zoonk.api.models.CurrentUserEnergyResponseEnergyDaysInner
 import com.zoonk.api.models.CurrentUserProgressResponse
 import com.zoonk.api.models.CurrentUserProgressResponseLevel
@@ -341,7 +333,7 @@ private fun LevelProgression(
                     stringResource(R.string.stats_bp, whole(level.totalBrainPower, locale)),
                     modifier = Modifier.alignByBaseline(),
                     color = MaterialTheme.zoonk.brainText,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontFamily = GeistMono),
+                    style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
                     fontWeight = FontWeight.Medium,
                 )
             }
@@ -411,16 +403,44 @@ internal fun EnergyPage(context: StatsContext) {
             .collectShown()
             .value.value ?: return StatsEmpty()
     val share = (energy.currentEnergy / PERCENT).toFloat()
+    val fullDays = energy.insights?.fullEnergyDays ?: 0
 
     Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
             EnergyBattery(share, Modifier.width(ENERGY_HERO), size = BatterySize.Object)
-            Readout(
-                stringResource(R.string.stats_energy_today, percent(energy.currentEnergy, locale)),
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Readout(percent(energy.currentEnergy, locale))
+                ReadingText(
+                    stringResource(R.string.stats_energy_meaning),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
         }
 
-        EnergyChart(energy.days, context.inspector)
+        YearCalendar(energyDays(energy.days), energyLook(), context.inspector)
+
+        if (fullDays > 0) EnergyFullDays(fullDays)
+
+        EnergyHowItWorks(energy.changes)
+    }
+}
+
+/** Where Activity has its totals. Nothing until the first full day, so 0 never reads as a failure. */
+@Composable
+private fun EnergyFullDays(days: Long) {
+    val batteryWidth = with(LocalDensity.current) { FULL_BATTERY.toDp() }
+
+    Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+        HorizontalDivider()
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            EnergyBattery(1f, Modifier.width(batteryWidth).alignBy { it.measuredHeight })
+            Readout(
+                pluralStringResource(R.plurals.stats_full_days, days.toInt(), whole(days, currentLocale())),
+                modifier = Modifier.alignByBaseline(),
+                style = MaterialTheme.typography.headlineLarge,
+            )
+        }
     }
 }
 
@@ -437,7 +457,7 @@ internal fun ActivityPage(context: StatsContext) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             val days = activity.learningDays
             Readout(pluralStringResource(R.plurals.stats_days_studied_count, days.toInt(), whole(days, locale)))
-            YearCalendar(activityDays(activity.days), context.inspector)
+            YearCalendar(activityDays(activity.days), activityLook(), context.inspector)
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
@@ -480,129 +500,58 @@ private fun activityDays(days: List<CurrentUserActivityResponseActivityDaysInner
     }
 }
 
-/**
- * Main's `EnergyChart`: the past 30 days as bars, today's solid, under a dashed line at 100%; beside
- * the title, how many of them were full. A tapped day shows its date and Energy.
- */
 @Composable
-private fun EnergyChart(
-    days: List<CurrentUserEnergyResponseEnergyDaysInner>,
-    inspector: ChartInspector,
-) {
+private fun energyDays(days: List<CurrentUserEnergyResponseEnergyDaysInner>): List<CalendarDay> {
     val locale = currentLocale()
-    val shown = days.takeLast(ENERGY_DAYS)
-    if (shown.isEmpty()) return
-    val fullDays = shown.count { (it.energy ?: 0.0) >= PERCENT }
-    val chart = remember { Any() }
-    val active = inspector.indexIn(chart)?.takeIf { it in shown.indices }
-    val energy = MaterialTheme.zoonk.energy
-    val track = MaterialTheme.colorScheme.surfaceContainerHighest
-    val faint = MaterialTheme.zoonk.faint
-    val labels =
-        shown.map { day ->
-            val date = day.date.toJavaLocalDate()
-            formatDate(date, locale, DateStyle.Day) to
-                (
-                    day.energy?.let { stringResource(R.string.stats_energy_amount, metricPercent(it, locale)) }
-                        ?: stringResource(R.string.stats_no_energy)
-                )
-        }
-    val summary = stringResource(R.string.stats_energy_by_day)
+    val none = stringResource(R.string.stats_no_energy)
 
-    Column(verticalArrangement = Arrangement.spacedBy(SECTION_TITLE_GAP)) {
-        FlowRow(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-            itemVerticalAlignment = Alignment.CenterVertically,
-        ) {
-            SectionHeader(stringResource(R.string.stats_past_30_days))
-            if (fullDays > 0) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    EnergyBattery(1f, Modifier.width(20.dp))
-                    Text(
-                        pluralStringResource(R.plurals.stats_full_on_days, fullDays, whole(fullDays.toLong(), locale)),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.labelMedium.withTabularFigures(),
-                    )
-                }
+    return days.map { day ->
+        val date = day.date.toJavaLocalDate()
+        CalendarDay(
+            date = date,
+            band = energyBand(day.energy),
+            label = formatDate(date, locale, DateStyle.Day),
+            value = day.energy?.let { stringResource(R.string.stats_energy_amount, percent(it, locale)) } ?: none,
+        )
+    }
+}
+
+@Composable
+private fun EnergyHowItWorks(changes: CurrentUserEnergyResponseEnergyChanges) {
+    PageSection(stringResource(R.string.stats_how_it_works)) {
+        Column(Modifier.bleed(LIST_ITEM_INSET)) {
+            EnergyChange(R.string.stats_right_answer, changes.correctAnswer) {
+                PlaceMark(R.drawable.ic_check, tint = MaterialTheme.colorScheme.tertiary)
             }
-        }
-
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Canvas(Modifier.fillMaxWidth().height(1.dp)) {
-                drawLine(
-                    faint,
-                    Offset(0f, size.height / 2),
-                    Offset(size.width, size.height / 2),
-                    1.dp.toPx(),
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx())),
-                )
+            ListDivider()
+            EnergyChange(R.string.stats_wrong_answer, changes.incorrectAnswer) {
+                PlaceMark(R.drawable.ic_close, tint = MaterialTheme.zoonk.destructive)
             }
-
-            ChartTooltipArea(
-                tooltip = active?.let { { ChartTooltip(labels[it].first, labels[it].second) } },
-                anchor = { area ->
-                    active?.let {
-                        val step = area.width.toFloat() / shown.size
-                        IntRect((it * step).toInt(), 0, ((it + 1) * step).toInt(), area.height)
-                    }
-                },
-                inspector = inspector,
-            ) {
-                Row(
-                    Modifier.fillMaxWidth().height(ENERGY_BAR).semantics { contentDescription = summary },
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
-                    verticalAlignment = Alignment.Bottom,
-                ) {
-                    shown.forEachIndexed { index, day ->
-                        val today = index == shown.lastIndex
-                        Box(
-                            Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
-                                .background(
-                                    if (index ==
-                                        active
-                                    ) {
-                                        MaterialTheme.colorScheme.surfaceContainerHigh
-                                    } else {
-                                        Color.Transparent
-                                    },
-                                    RoundedCornerShape(2.dp),
-                                ).selectable(selected = index == active) { inspector.inspect(chart, index) }
-                                .semantics { contentDescription = "${labels[index].first}, ${labels[index].second}" },
-                            contentAlignment = Alignment.BottomCenter,
-                        ) {
-                            val value = day.energy
-                            if (value == null) {
-                                Box(Modifier.fillMaxWidth().height(4.dp).background(track, RoundedCornerShape(2.dp)))
-                            } else {
-                                Box(
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .fillMaxHeight((value / PERCENT).toFloat().coerceIn(BAR_MIN_SHARE, 1f))
-                                        .background(
-                                            if (today) energy else energy.copy(alpha = ENERGY_PAST),
-                                            RoundedCornerShape(topStart = 2.dp, topEnd = 2.dp),
-                                        ),
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            Row(Modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(labels.first().first, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.data)
-                Text(
-                    stringResource(R.string.stats_today),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.zoonkType.data,
-                )
+            ListDivider()
+            EnergyChange(R.string.stats_day_without_study, changes.dayWithoutStudy) {
+                GoalRing(0f, track = GoalRingTrack.Week, size = rowMarkSize())
             }
         }
     }
+}
+
+@Composable
+private fun EnergyChange(
+    @StringRes label: Int,
+    points: Double,
+    mark: @Composable () -> Unit,
+) {
+    ListRow(
+        headline = { Text(stringResource(label)) },
+        leading = mark,
+        trailing = {
+            Text(
+                formatPercent(points / PERCENT, currentLocale(), maximumFractionDigits = 1, signed = true),
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.zoonkType.data,
+            )
+        },
+    )
 }
 
 @Composable
@@ -851,11 +800,10 @@ private const val PERCENT = 100.0
 private const val DASH = "–"
 private const val LEVELS_PER_BELT = 10L
 private const val SCORE_WINDOW_DAYS = 90
-private const val ENERGY_DAYS = 30
-private const val ENERGY_PAST = 0.4f
-private const val BAR_MIN_SHARE = 0.02f
-private val ENERGY_BAR = 112.dp
 private val ENERGY_HERO = 96.dp
+
+/** As tall as the digits beside it, at every text size. */
+private val FULL_BATTERY = 40.sp
 private val LEVEL_BELT_WIDTH = 320.dp
 private val STAT_MARK = 24.dp
 private val STAT_ICON = 14.dp

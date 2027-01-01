@@ -17,9 +17,8 @@ describe(addCoursePart, () => {
 
     const input = {
       part: {
-        audience: "team",
         description: "Pack a bike.",
-        kind: "course",
+        kind: "teamCourse",
         language: "en",
         lesson: "Pick a bag",
         title: "Bags",
@@ -36,7 +35,10 @@ describe(addCoursePart, () => {
     const { courseId = "", lessonId = "" } = added;
 
     await expect(getBrandCourse({ courseId, organizationId })).resolves.toMatchObject({
-      course: { chapters: [{ lessons: [{ id: lessonId, isWritten: false }] }], teamOnly: true },
+      course: {
+        chapters: [{ lessons: [{ id: lessonId, state: { status: "unwritten" } }] }],
+        teamOnly: true,
+      },
     });
 
     await expect(getBrandLesson({ lessonId, organizationId })).resolves.toMatchObject({
@@ -62,7 +64,7 @@ describe(addCoursePart, () => {
     };
 
     const before = await readTitles();
-    const added = await add({ courseId, kind: "chapter", lesson, title: "Bags" });
+    const added = await add({ courseId, kind: "teamChapter", lesson, title: "Bags" });
 
     await expect(readTitles()).resolves.toStrictEqual([...before, "Bags"]);
 
@@ -74,8 +76,8 @@ describe(addCoursePart, () => {
     await expect(readTitles()).resolves.toStrictEqual(before);
 
     const forged = await Promise.all([
-      add({ courseId: theirs.courseId, kind: "chapter", lesson, title: "Bags" }),
-      add({ ...lesson, chapterId: theirs.chapterId, kind: "lesson" }),
+      add({ courseId: theirs.courseId, kind: "teamChapter", lesson, title: "Bags" }),
+      add({ ...lesson, chapterId: theirs.chapterId, kind: "teamLesson" }),
     ]);
 
     expect(forged.map(({ status }) => status)).toStrictEqual(["invalid", "invalid"]);

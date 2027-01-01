@@ -121,6 +121,15 @@ sealed interface Refusal {
     ) : Refusal
 }
 
+/** The limit that refused it, for the notice every limit shares; null when no limit did. */
+val Refusal.helpLimit: Limit?
+    get() =
+        when (this) {
+            is Refusal.Limit -> limit.reached
+            Refusal.SignUpRequired -> Limit.SignUpRequired
+            else -> null
+        }
+
 sealed interface WriteOutcome<out T> {
     data class Done<T>(
         val value: T,
@@ -404,9 +413,10 @@ class OnboardingStore(
         chapterId: String?,
         level: LevelChoice?,
         language: String,
+        job: String? = null,
     ): WriteOutcome<CourseStarted> {
         startAsGuest()?.let { return it }
-        val body = courseStartBody(chapterId, level, language, TimeZone.getDefault().id)
+        val body = courseStartBody(chapterId, level, language, TimeZone.getDefault().id, job)
         val started =
             request(setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.Allowance)) {
                 api.startCourse(it, courseId, body)
@@ -436,7 +446,7 @@ class OnboardingStore(
     }
 
     /** A visitor's write starts a guest first; what it returns instead when none started. */
-    internal suspend fun startAsGuest(): WriteOutcome<Nothing>? {
+    private suspend fun startAsGuest(): WriteOutcome<Nothing>? {
         if (sessions.current != null) return null
         return when (startGuest()) {
             SignInResult.SignedIn -> {
@@ -958,8 +968,10 @@ internal fun courseStartBody(
     level: LevelChoice?,
     language: String,
     timeZone: String,
+    job: String? = null,
 ) = buildJsonObject {
     chapterId?.let { put("chapterId", it) }
+    job?.let { put("job", it) }
     put("language", language)
     when (level) {
         is LevelChoice.Own -> {

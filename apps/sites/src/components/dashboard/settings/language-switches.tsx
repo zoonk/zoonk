@@ -1,6 +1,8 @@
 "use client";
 
 import { setLanguageAction } from "@/lib/dashboard/settings-actions";
+import { BRAND_PRICES } from "@zoonk/company-prices/brand-amounts";
+import { useEstimatedPrice } from "@zoonk/company-prices/estimated-price";
 import {
   ListGroup,
   ListRow,
@@ -18,14 +20,18 @@ import { getLanguageName } from "@zoonk/utils/languages";
 import { SUPPORTED_LOCALES, type SupportedLocale } from "@zoonk/utils/locale";
 import { useExtracted } from "next-intl";
 import { useOptimistic, useTransition } from "react";
+import { useDashboard } from "../dashboard-context";
 
-/** The languages a company's page is offered in. The one it was made in always stays. */
+/**
+ * The languages a company's page is offered in. The one it was made in always stays. Switching on one
+ * it never had translates the page's own few words, at the price beside it, never a lesson.
+ */
 export function LanguageSwitches({
   asked,
   enabled,
   written,
 }: {
-  asked: { language: string; people: number }[];
+  asked: { language: string; times: number }[];
   /** The first is the main one. */
   enabled: string[];
   /** The languages the page's words are ready in. */
@@ -33,6 +39,8 @@ export function LanguageSwitches({
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
+  const price = useEstimatedPrice(locale);
+  const pays = useDashboard()?.subscribed;
   const onFailed = useChangeSaveFailed();
   const [shown, setShown] = useOptimistic(enabled);
   const [, startTransition] = useTransition();
@@ -52,7 +60,7 @@ export function LanguageSwitches({
   }
 
   const count = (language: string) =>
-    asked.find((entry) => entry.language === language)?.people ?? 0;
+    asked.find((entry) => entry.language === language)?.times ?? 0;
 
   // Never by what's on, so a row stays under the finger that switches it.
   const listed = SUPPORTED_LOCALES.toSorted(
@@ -68,17 +76,21 @@ export function LanguageSwitches({
       return t("Being written");
     }
 
-    const people = count(language);
+    const times = count(language);
 
-    return people > 0
-      ? t({
-          description:
-            "Beside a language in a company's settings: how many people asked for help on its page in that language.",
-          message:
-            "{people, plural, one {# person wrote in this language} other {# people wrote in this language}}",
-          values: { people },
-        })
-      : null;
+    const asks =
+      times > 0 &&
+      t({
+        description:
+          "Beside a language in a company's settings: how many questions its page's visitors sent in that language.",
+        message:
+          "{times, plural, one {# question in this language} other {# questions in this language}}",
+        values: { times },
+      });
+
+    const costs = pays && !written.includes(language) && price(BRAND_PRICES.newPageLanguageAi);
+
+    return [asks, costs].filter(Boolean).join(" · ") || null;
   }
 
   return (

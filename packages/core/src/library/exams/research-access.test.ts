@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, tables } from "@zoonk/db";
+import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import {
   examBlueprintFixture,
@@ -54,6 +55,26 @@ describe(getResearchAccess, () => {
       sourceIds: [upload.id, other.id],
       status: "ready",
     });
+  });
+
+  it("starts no first run for a goal whose preparation never researches it", async () => {
+    const [user, course] = await Promise.all([userFixture(), courseFixture()]);
+
+    const goals = await Promise.all([
+      goalFixture({ kind: "explain", userId: user.id }),
+      goalFixture({
+        details: { courseStart: { chapterId: null } },
+        kind: "learn",
+        primaryCourseId: course.id,
+        userId: user.id,
+      }),
+    ]);
+
+    mockSession(user.id);
+
+    await expect(
+      Promise.all(goals.map((goal) => getResearchAccess({ goalId: goal.id }))),
+    ).resolves.toStrictEqual([{ status: "notFound" }, { status: "notFound" }]);
   });
 
   it("refuses another learner's goal or upload, and Library sources nobody uploaded", async () => {

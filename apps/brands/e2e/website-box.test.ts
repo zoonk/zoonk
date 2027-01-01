@@ -125,7 +125,7 @@ test("a picked language stays on the next page, whatever the browser speaks", as
   await languages.click();
   await page.getByRole("link", { name: "English (US)" }).click();
 
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Type your website.");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Show your product");
 
   await page
     .getByRole("navigation", { name: "Menu" })

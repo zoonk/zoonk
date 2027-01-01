@@ -5,7 +5,6 @@ import {
   beginPage,
   closePage,
   findPageProducts,
-  publishPage,
   searchPage,
 } from "@zoonk/core/brands/pages/generation";
 import {
@@ -63,10 +62,6 @@ export async function findPageProductsStep({
 }: Held<Parameters<typeof findPageProducts>[0]>) {
   "use step";
   return runUnderHold(holdId, () => findPageProducts(input));
-}
-export async function publishPageStep(input: Parameters<typeof publishPage>[0]) {
-  "use step";
-  return collectCourseContentTags(() => publishPage(input));
 }
 export async function publishTranslatedPageStep(
   input: Parameters<typeof publishTranslatedPage>[0],

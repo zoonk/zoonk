@@ -1,4 +1,4 @@
-import { type EnergyData } from "@zoonk/core/progress/energy";
+import { ENERGY_CHANGES, type EnergyData } from "@zoonk/core/progress/energy";
 import { type BeltLevelDetails } from "@zoonk/core/progress/get-belt-level";
 import { type CurrentUserProgress } from "@zoonk/core/progress/get-current-user-progress";
 import { type LearningActivityData } from "@zoonk/core/progress/get-learning-activity";
@@ -100,6 +100,7 @@ export function serializeLearningActivity(activity: LearningActivityData) {
 export function serializeEnergy(energy: EnergyData) {
   return {
     ...energy,
+    changes: ENERGY_CHANGES,
     days: energy.days.map((day) => ({ date: toIsoDay(day.date), energy: day.energy })),
   };
 }
