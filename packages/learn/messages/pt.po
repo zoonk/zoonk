@@ -5144,7 +5144,7 @@ msgstr "Ordenar"
 #: src/how-it-works/beats.ts
 msgctxt "JHv15G"
 msgid "Start with what counts most."
-msgstr "Comece pelo que vale mais pontos."
+msgstr "Comece pelo que mais conta."
 
 #. What a candidate feels looking at everything their exam covers. “Start with what counts most.” answers it.
 #: src/how-it-works/beats.ts
@@ -5162,7 +5162,7 @@ msgstr "Voltar"
 #: src/how-it-works/beats.ts
 msgctxt "ZDldgy"
 msgid "Nothing piled up."
-msgstr "Nada se acumulou."
+msgstr "Nada acumulou."
 
 #. A learner who didn't study for a week. Warm, never a reproach. “Nothing piled up.” answers it.
 #: src/how-it-works/beats.ts

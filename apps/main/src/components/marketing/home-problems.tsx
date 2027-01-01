@@ -6,6 +6,7 @@ import { PaperSheet, PosterWall, Scene } from "@zoonk/ui/components/poster";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { getExtracted } from "next-intl/server";
 import { Cast, Piece, Poster } from "./poster-art";
+import { pair } from "./usual-words";
 
 const PROBLEMS_TITLE_ID = "problems-title";
 
@@ -47,11 +48,17 @@ export async function ProblemsSection() {
             room={[250, 210]}
             size="small"
             span={6}
-            title={t.rich({
-              description:
-                "A card on the home page: what a visitor wants, in their own words, then how Zoonk answers. A study plan starts with what gives the most points on the exam. <em> marks the answer, on its own line.",
-              message: "I want to pass an exam. <em>Start with what counts most.</em>",
-              values: { em },
+            title={pair({
+              here: t({
+                description:
+                  "Follows “There’s too much to study.” and answers it: a plan starts with what gives the most points on the exam.",
+                message: "Start with what counts most.",
+              }),
+              usual: t({
+                description:
+                  "A card on the home page: what a visitor wants, in their own words. “Start with what counts most.” answers it.",
+                message: "I want to pass an exam.",
+              }),
             })}
             tone="blue"
             width={590}
@@ -67,11 +74,17 @@ export async function ProblemsSection() {
             room={[250, 210]}
             size="small"
             span={6}
-            title={t.rich({
-              description:
-                "A card on the home page: what a visitor wants, in their own words, then how Zoonk answers: with conversations out loud from the first lessons. <em> marks the answer, on its own line.",
-              message: "I want to speak a language. <em>Start by speaking.</em>",
-              values: { em },
+            title={pair({
+              here: t({
+                description:
+                  "Follows “I want to speak a language.” and answers it: conversations out loud from the first lessons.",
+                message: "Start by speaking.",
+              }),
+              usual: t({
+                description:
+                  "A card on the home page: what a visitor wants, in their own words. “Start by speaking.” answers it.",
+                message: "I want to speak a language.",
+              }),
             })}
             tone="mint"
             width={590}
@@ -87,11 +100,17 @@ export async function ProblemsSection() {
             room={[250, 210]}
             size="small"
             span={6}
-            title={t.rich({
-              description:
-                "A card on the home page: what a visitor wants, in their own words, then how Zoonk answers: the plan teaches what the job asks for. <em> marks the answer, on its own line.",
-              message: "I want a new job. <em>Learn what it asks for.</em>",
-              values: { em },
+            title={pair({
+              here: t({
+                description:
+                  "Follows “I want a new job.” and answers it: the plan teaches what the job asks for. “It” is the job.",
+                message: "Learn what it asks for.",
+              }),
+              usual: t({
+                description:
+                  "A card on the home page: what a visitor wants, in their own words. “Learn what it asks for.” answers it.",
+                message: "I want a new job.",
+              }),
             })}
             tone="violet"
             width={590}
@@ -107,11 +126,17 @@ export async function ProblemsSection() {
             room={[250, 210]}
             size="small"
             span={6}
-            title={t.rich({
-              description:
-                "A card on the home page: what a visitor wants, in their own words, then how Zoonk answers: lessons where they press and move things. <em> marks the answer, on its own line.",
-              message: "I want to learn something new. <em>Start by doing.</em>",
-              values: { em },
+            title={pair({
+              here: t({
+                description:
+                  "Follows “I want to learn something new.” and answers it: lessons where they press and move things.",
+                message: "Start by doing.",
+              }),
+              usual: t({
+                description:
+                  "A card on the home page: what a visitor wants, in their own words. “Start by doing.” answers it.",
+                message: "I want to learn something new.",
+              }),
             })}
             tone="peach"
             width={590}

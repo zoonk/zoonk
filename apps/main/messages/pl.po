@@ -1577,7 +1577,7 @@ msgstr "Zoonk: powiedz nam, jaki masz cel, a dostaniesz plan nauki"
 #: src/app/[lang]/(home)/page.tsx
 msgctxt "marketing.OjBvxp"
 msgid "To pass an exam, speak a language, change jobs or learn something new."
-msgstr "Zdać egzamin, mówić w obcym języku, zmienić pracę albo nauczyć się czegoś nowego."
+msgstr "Zdać egzamin, mówić w obcym języku, zmienić pracę albo nauczyć się czegoś nowego."
 
 #. The home page's headline: what a visitor brings, then what Zoonk does for them, in the same rhythm. <em> marks the part on its own line, which has to stay short. Portuguese says “objetivo” for goal.
 #: src/app/[lang]/(home)/page.tsx
@@ -3468,7 +3468,7 @@ msgstr "Algebra liniowa"
 #: src/components/marketing/after-section.tsx
 msgctxt "marketing.Z5V1uv"
 msgid "And after <em>the lesson?</em>"
-msgstr "A co po <em>lekcji?</em>"
+msgstr "A co po <em>lekcji?</em>"
 
 #. The button of a phone's banner that opens Zoonk's page in the phone's store.
 #: src/components/marketing/app-download/app-banner-bar.tsx
@@ -3589,11 +3589,11 @@ msgctxt "marketing.RJbZ3k"
 msgid "Planner"
 msgstr "Planer"
 
-#. Under an app's icon in a drawn phone folder: the kind of app it is, one that brings back what was studied so it isn't forgotten, such as with flashcards. One short word if you can.
+#. [noun] Under an app's icon in a drawn phone folder: the kind of app it is, one that brings back what was studied so it isn't forgotten, such as with flashcards. One short word if you can.
 #: src/components/marketing/cost-section.tsx
 msgctxt "marketing.R-J5ox"
 msgid "Review"
-msgstr "Powtórki"
+msgstr "Powtórka"
 
 #. Under an app's icon in a drawn phone folder: the kind of app it is, one with questions to practice. One short word if you can.
 #: src/components/marketing/cost-section.tsx
@@ -3607,7 +3607,7 @@ msgctxt "marketing.7RUgr5"
 msgid "AI chat"
 msgstr "Czat AI"
 
-#. Under an app's icon in a drawn phone folder: the kind of app it is, one for learning languages. One short word if you can.
+#. [language-subject] Under an app's icon in a drawn phone folder: the kind of app it is, one for learning languages. One short word if you can.
 #: src/components/marketing/cost-section.tsx
 msgctxt "marketing.GsBRWL"
 msgid "Languages"
@@ -3649,7 +3649,7 @@ msgstr "Folder aplikacji. <em>Albo tylko jedna.</em>"
 #: src/components/marketing/cost-section.tsx
 msgctxt "marketing.ch_PNz"
 msgid "One subscription covers every goal you have: the exam, the language, the next job."
-msgstr "Jedna subskrypcja obejmuje wszystkie twoje cele: egzamin, język i nową pracę."
+msgstr "Jedna subskrypcja obejmuje wszystkie twoje cele: egzamin, język i nową pracę."
 
 #: src/components/marketing/cost-section.tsx
 #: src/components/marketing/marketing-questions.tsx
@@ -3833,7 +3833,7 @@ msgstr "Zobacz, jak działa. <em>Potem porusz tym.</em>"
 #: src/components/marketing/home-play.tsx
 msgctxt "marketing.iIJc_s"
 msgid "In your lessons, you change one thing and see what happens. Try this one."
-msgstr "Na lekcjach zmieniasz jedną rzecz i sprawdzasz, co się stanie. Wypróbuj tę."
+msgstr "Na lekcjach zmieniasz jedną rzecz i sprawdzasz, co się stanie. Wypróbuj tę."
 
 #. The home page, over the four problems Zoonk solves: an exam, a language, a new job, a new skill. <em> marks the part on its own line.
 #: src/components/marketing/home-problems.tsx
@@ -3846,29 +3846,54 @@ msgctxt "marketing.qDcwXb"
 msgid "A study plan ready to start: its first three lessons."
 msgstr "Plan nauki gotowy do rozpoczęcia: pierwsze trzy lekcje."
 
-#. A card on the home page: what a visitor wants, in their own words, then how Zoonk answers. A study plan starts with what gives the most points on the exam. <em> marks the answer, on its own line.
+#. Follows “There’s too much to study.” and answers it: a plan starts with what gives the most points on the exam.
 #: src/components/marketing/home-problems.tsx
-msgctxt "marketing.Vf_0nI"
-msgid "I want to pass an exam. <em>Start with what counts most.</em>"
-msgstr "Chcę zdać egzamin. <em>Zacznij od najważniejszego.</em>"
+#: src/components/marketing/usual-words.tsx
+msgctxt "marketing.JHv15G"
+msgid "Start with what counts most."
+msgstr "Zacznij od tego, co daje najwięcej punktów."
 
-#. A card on the home page: what a visitor wants, in their own words, then how Zoonk answers: with conversations out loud from the first lessons. <em> marks the answer, on its own line.
+#. A card on the home page: what a visitor wants, in their own words. “Start with what counts most.” answers it.
 #: src/components/marketing/home-problems.tsx
-msgctxt "marketing.VOtqfL"
-msgid "I want to speak a language. <em>Start by speaking.</em>"
-msgstr "Chcę mówić w obcym języku. <em>Zacznij od mówienia.</em>"
+msgctxt "marketing.SVtVql"
+msgid "I want to pass an exam."
+msgstr "Chcę zdać egzamin."
 
-#. A card on the home page: what a visitor wants, in their own words, then how Zoonk answers: the plan teaches what the job asks for. <em> marks the answer, on its own line.
+#. Follows “I want to speak a language.” and answers it: conversations out loud from the first lessons.
 #: src/components/marketing/home-problems.tsx
-msgctxt "marketing.poxleO"
-msgid "I want a new job. <em>Learn what it asks for.</em>"
-msgstr "Chcę nową pracę. <em>Dowiedz się, czego wymaga.</em>"
+msgctxt "marketing.q2LlZh"
+msgid "Start by speaking."
+msgstr "Zacznij od mówienia."
 
-#. A card on the home page: what a visitor wants, in their own words, then how Zoonk answers: lessons where they press and move things. <em> marks the answer, on its own line.
+#. A card on the home page: what a visitor wants, in their own words. “Start by speaking.” answers it.
 #: src/components/marketing/home-problems.tsx
-msgctxt "marketing.SuqS6i"
-msgid "I want to learn something new. <em>Start by doing.</em>"
-msgstr "Chcę nauczyć się czegoś nowego. <em>Zacznij od działania.</em>"
+msgctxt "marketing.q0NzQ6"
+msgid "I want to speak a language."
+msgstr "Chcę mówić w obcym języku."
+
+#. Follows “I want a new job.” and answers it: the plan teaches what the job asks for. “It” is the job.
+#: src/components/marketing/home-problems.tsx
+msgctxt "marketing.fk4cxE"
+msgid "Learn what it asks for."
+msgstr "Dowiedz się, czego wymaga."
+
+#. A card on the home page: what a visitor wants, in their own words. “Learn what it asks for.” answers it.
+#: src/components/marketing/home-problems.tsx
+msgctxt "marketing.SOo-k3"
+msgid "I want a new job."
+msgstr "Chcę znaleźć nową pracę."
+
+#. Follows “I want to learn something new.” and answers it: lessons where they press and move things.
+#: src/components/marketing/home-problems.tsx
+msgctxt "marketing.28bduw"
+msgid "Start by doing."
+msgstr "Zacznij od działania."
+
+#. A card on the home page: what a visitor wants, in their own words. “Start by doing.” answers it.
+#: src/components/marketing/home-problems.tsx
+msgctxt "marketing.dYR5TO"
+msgid "I want to learn something new."
+msgstr "Chcę nauczyć się czegoś nowego."
 
 #. The Career change page's headline, as a visitor changing careers would ask it.
 #: src/components/marketing/marketing-heroes.ts
@@ -5448,7 +5473,7 @@ msgstr "Czy to jest bezpłatne?"
 #: src/components/marketing/pages/shared-questions.ts
 msgctxt "marketing.crB5Ny"
 msgid "No. A video course or a question bank can stay. Zoonk tells you what to do next, has you practice it and brings back what you got wrong."
-msgstr "Nie. Kurs wideo albo baza pytań może zostać. Zoonk podpowiada, co zrobić dalej, daje ci to przećwiczyć i wraca do tego, co poszło ci źle."
+msgstr "Nie. Kurs wideo albo baza pytań może zostać. Zoonk podpowiada, co zrobić dalej, daje ci to przećwiczyć i wraca do tego, co poszło ci źle."
 
 #: src/components/marketing/pages/shared-questions.ts
 msgctxt "marketing.8HTpQh"
@@ -6992,71 +7017,131 @@ msgctxt "marketing.fWSnJE"
 msgid "A question explained step by step, as a short lesson."
 msgstr "Pytanie wyjaśnione krok po kroku w formie krótkiej lekcji."
 
-#. A question somebody doesn't understand at night, with nobody to ask, then what they do in Zoonk. <em> marks the answer, on its own line.
+#. Follows “Stuck late at night?” and answers it: in Zoonk they ask the tutor about the question they're on, without leaving it.
 #: src/components/marketing/usual-words.tsx
-msgctxt "marketing.jUzUwW"
-msgid "Stuck late at night? <em>Ask right there.</em>"
-msgstr "Nie możesz zasnąć w nocy? <em>Zapytaj od razu.</em>"
+msgctxt "marketing.lpo_3p"
+msgid "Ask right there."
+msgstr "Zapytaj od razu."
 
-#. A visitor who isn't a beginner, then how a plan in Zoonk answers: a short test finds what they know, and the plan leaves it out. <em> marks the answer, on its own line.
+#. A moment a visitor knows: a question they don't understand at night, with nobody to ask. “Ask right there.” answers it.
 #: src/components/marketing/usual-words.tsx
-msgctxt "marketing.0lxCea"
-msgid "Already know the basics? <em>Skip them.</em>"
-msgstr "Znasz już podstawy? <em>Pomiń je.</em>"
+msgctxt "marketing.xA022T"
+msgid "Stuck late at night?"
+msgstr "Późno w nocy i nie wiesz, co robić?"
 
-#. How other language courses open, then how this one does, with what people say to each other when they meet. <em> marks the answer, on its own line.
+#. Follows “Already know the basics?” and answers it: a short test finds what they know, and the plan leaves it out. “Them” is the basics.
 #: src/components/marketing/usual-words.tsx
-msgctxt "marketing.sQPZBE"
-msgid "Some courses start with a word list. <em>Yours starts with a conversation.</em>"
-msgstr "Niektóre kursy zaczynają od listy słówek. <em>Twój zaczyna się od rozmowy.</em>"
+msgctxt "marketing.a_2b3m"
+msgid "Skip them."
+msgstr "Pomiń je."
 
-#. What usually happens to a question somebody got wrong, then what happens in Zoonk. <em> marks the answer, on its own line.
+#. A visitor who isn't a beginner. “Skip them.” answers it.
 #: src/components/marketing/usual-words.tsx
-msgctxt "marketing.JkSkiJ"
-msgid "You miss one and move on. <em>Here, it comes back.</em>"
-msgstr "Źle odpowiadasz i idziesz dalej. <em>Tutaj pytanie wraca.</em>"
+msgctxt "marketing.OIfHvA"
+msgid "Already know the basics?"
+msgstr "Znasz już podstawy?"
 
-#. What makes studying for an exam hard, then how Zoonk answers: plans start with the subjects that count most on the exam. <em> marks the answer, on its own line.
+#. Follows “Some courses start with a word list.” and answers it: the first lessons teach meeting someone, then ordering a drink.
 #: src/components/marketing/usual-words.tsx
-msgctxt "marketing.cD4Ozs"
-msgid "There’s too much to study. <em>Start with what counts most.</em>"
-msgstr "Za dużo materiału do nauki. <em>Zacznij od najważniejszego.</em>"
+msgctxt "marketing.uEj62W"
+msgid "Yours starts with a conversation."
+msgstr "Twój zaczyna się od rozmowy."
 
-#. A learner who didn't study for a week, then what they find in Zoonk: no lesson became late, and they go on from the one they were on. Warm, never a reproach. <em> marks the answer, on its own line.
+#. How a language course can begin: a list of words to memorize. “Yours starts with a conversation.” answers it.
 #: src/components/marketing/usual-words.tsx
-msgctxt "marketing.R4jD-b"
-msgid "Away for a week? <em>Nothing piled up.</em>"
-msgstr "Tydzień przerwy? <em>Nic nie czeka.</em>"
+msgctxt "marketing.r-ftak"
+msgid "Some courses start with a word list."
+msgstr "Niektóre kursy zaczynają się od listy słówek."
 
-#. Somebody curious about a subject, lost in browser tabs, then how they start in Zoonk: a box that explains one question. <em> marks the answer, on its own line.
+#. Follows “You miss one and move on.” and answers it: in Zoonk a missed question comes back on other days until it's answered right.
 #: src/components/marketing/usual-words.tsx
-msgctxt "marketing.m5nhsY"
-msgid "Ten tabs open? <em>Start with one question.</em>"
-msgstr "Dziesięć kart otwartych? <em>Zacznij od jednego pytania.</em>"
+msgctxt "marketing.AP0ZKw"
+msgid "Here, it comes back."
+msgstr "Tutaj wraca."
 
-#. Over a drawing of an app's wall of 300 checked days in a row, then what matters in Zoonk: talking, out loud, with a character. Both halves in the same rhythm. <em> marks the answer, on its own line.
+#. What usually happens to a question answered wrong: the learner sees the answer and goes to the next one. “Here, it comes back.” answers it.
 #: src/components/marketing/usual-words.tsx
-msgctxt "marketing.Z_-qDB"
-msgid "Don’t count the days. <em>Count the conversations.</em>"
-msgstr "Nie licz dni. <em>Licz rozmowy.</em>"
+msgctxt "marketing.9rM2k4"
+msgid "You miss one and move on."
+msgstr "Pomyłka i idziesz dalej."
 
-#. How a course teaches the tools of a job, such as a database, then how Zoonk's lessons do: the learner works with the tool inside the lesson. <em> marks the answer, on its own line.
+#. What a candidate feels looking at everything their exam covers. “Start with what counts most.” answers it.
 #: src/components/marketing/usual-words.tsx
-msgctxt "marketing.Tu6kCC"
-msgid "A course shows you the tool. <em>Here, you use it.</em>"
-msgstr "Kurs pokazuje narzędzie. <em>Tutaj go używasz.</em>"
+msgctxt "marketing.vfXhay"
+msgid "There’s too much to study."
+msgstr "Za dużo tego do nauki."
 
-#. How studying with video lessons goes, then how Zoonk's lessons go, in the same rhythm. <em> marks the answer, on its own line.
+#. Follows “Away for a week?” and answers it, warmly: no lesson became late, and the learner goes on from the one they were on.
 #: src/components/marketing/usual-words.tsx
-msgctxt "marketing.BrskUU"
-msgid "In a video, you watch. <em>Here, you do.</em>"
-msgstr "Wideo oglądasz. <em>Tutaj działasz.</em>"
+msgctxt "marketing.ZDldgy"
+msgid "Nothing piled up."
+msgstr "Nic się nie spiętrzyło."
 
-#. How words learned from a list are forgotten within days, then how each returns in Zoonk. <em> marks the answer, on its own line.
+#. A learner who didn't study for a week. Warm, never a reproach. “Nothing piled up.” answers it.
 #: src/components/marketing/usual-words.tsx
-msgctxt "marketing.NJVa92"
-msgid "Ten words today, gone by Friday? <em>Here, they come back.</em>"
-msgstr "Dziesięć słów dziś, zapomnianych do piątku? <em>Tutaj wracają.</em>"
+msgctxt "marketing.ktFiYp"
+msgid "Away for a week?"
+msgstr "Tydzień przerwy?"
+
+#. Follows “Ten tabs open?” and answers it: a box where the visitor types one question and gets it explained.
+#: src/components/marketing/usual-words.tsx
+msgctxt "marketing.cXmXFl"
+msgid "Start with one question."
+msgstr "Zacznij od jednego pytania."
+
+#. Somebody starting to learn a subject on their own, with many pages and videos open and no idea which to begin with. “Start here.” answers it.
+#: src/components/marketing/usual-words.tsx
+msgctxt "marketing.dpmlGm"
+msgid "Ten tabs open?"
+msgstr "Dziesięć otwartych kart?"
+
+#. Follows “Don’t count the days.” and answers it, in the same rhythm: what matters is talking, out loud, with a character.
+#: src/components/marketing/usual-words.tsx
+msgctxt "marketing.WxCQan"
+msgid "Count the conversations."
+msgstr "Licz rozmowy."
+
+#. Over a drawing of an app's wall of 300 checked days in a row. “Count the conversations.” answers it, in the same rhythm.
+#: src/components/marketing/usual-words.tsx
+msgctxt "marketing.sUs3iG"
+msgid "Don’t count the days."
+msgstr "Nie licz dni."
+
+#. Follows “A course shows you the tool.” and answers it: in Zoonk the learner works with the tool inside the lesson. “It” is the tool.
+#: src/components/marketing/usual-words.tsx
+msgctxt "marketing.YAKHo6"
+msgid "Here, you use it."
+msgstr "Tutaj z niego korzystasz."
+
+#. How a course teaches the tools of a job, such as a database. “Here, you use it.” answers it.
+#: src/components/marketing/usual-words.tsx
+msgctxt "marketing.2j4Irm"
+msgid "A course shows you the tool."
+msgstr "Kurs pokazuje ci narzędzie."
+
+#. Follows “In a video, you watch.” and answers it, in the same rhythm: in Zoonk's lessons the learner does things.
+#: src/components/marketing/usual-words.tsx
+msgctxt "marketing.032i_5"
+msgid "Here, you do."
+msgstr "Tutaj działasz."
+
+#. How studying with video lessons goes. “Here, you do.” answers it, in the same rhythm.
+#: src/components/marketing/usual-words.tsx
+msgctxt "marketing.yWIu-H"
+msgid "In a video, you watch."
+msgstr "W filmie oglądasz."
+
+#. Follows “Ten words today, gone by Friday?” and answers it: in Zoonk each word returns on later days, before the learner forgets it.
+#: src/components/marketing/usual-words.tsx
+msgctxt "marketing.lSnVI7"
+msgid "Here, they come back."
+msgstr "Tutaj wracają."
+
+#. How words learned from a list are forgotten within days. “Here, they come back.” answers it.
+#: src/components/marketing/usual-words.tsx
+msgctxt "marketing.YWKUvy"
+msgid "Ten words today, gone by Friday?"
+msgstr "Dziesięć słów dziś, a w piątek już ich nie ma?"
 
 #: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.cKqq4z"

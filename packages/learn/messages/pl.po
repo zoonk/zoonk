@@ -5132,7 +5132,7 @@ msgstr "Tutaj działasz."
 #: src/how-it-works/beats.ts
 msgctxt "yWIu-H"
 msgid "In a video, you watch."
-msgstr "W filmie oglądasz."
+msgstr "W filmie oglądasz."
 
 #. A button under a drawing of an exam's long list of subjects: sorts them by how much each is worth. A verb.
 #: src/how-it-works/beats.ts
@@ -5187,7 +5187,7 @@ msgstr "Tutaj wraca."
 #: src/how-it-works/beats.ts
 msgctxt "9rM2k4"
 msgid "You miss one and move on."
-msgstr "Pomyłka i idziesz dalej."
+msgstr "Pomyłka i idziesz dalej."
 
 #. A button under a drawing of the word list a language course can start with: shows what the learner's first lessons are about.
 #: src/how-it-works/beats.ts
@@ -5247,7 +5247,7 @@ msgstr "Tutaj wracają."
 #: src/how-it-works/beats.ts
 msgctxt "YWKUvy"
 msgid "Ten words today, gone by Friday?"
-msgstr "Dziesięć słów dziś, a w piątek już ich nie ma?"
+msgstr "Dziesięć słów dziś, a w piątek już ich nie ma?"
 
 #. How long is left of a short wait, such as about 2 min.
 #: src/how-it-works/how-it-works.tsx
@@ -5328,7 +5328,7 @@ msgstr "Czekam na odpowiedź…"
 #: src/how-it-works/papers.tsx
 msgctxt "8evXnl"
 msgid "days in a row"
-msgstr "dni z rzędu"
+msgstr "dni z rzędu"
 
 #. On a drawing of a question that comes back: when it returns. No exact number of days.
 #: src/how-it-works/returns-picture.tsx
@@ -5346,19 +5346,19 @@ msgstr "Poznaj kogoś"
 #: src/how-it-works/situations-picture.tsx
 msgctxt "xTCjKp"
 msgid "Order a drink at a café"
-msgstr "Zamów coś do picia w kawiarni"
+msgstr "Zamów coś do picia w kawiarni"
 
 #. A language course's chapter, named after what you do in it.
 #: src/how-it-works/situations-picture.tsx
 msgctxt "T7gn-8"
 msgid "Find a place in a building"
-msgstr "Znajdź miejsce w budynku"
+msgstr "Znajdź miejsce w budynku"
 
 #. A language course's chapter, named after what you do in it.
 #: src/how-it-works/situations-picture.tsx
 msgctxt "3WqvNT"
 msgid "Buy something in a shop"
-msgstr "Kup coś w sklepie"
+msgstr "Kup coś w sklepie"
 
 #. The unit under the numbers 1, 3, 7, 14 and 30, on a drawing of how many days later a word returns each time.
 #: src/how-it-works/words-picture.tsx

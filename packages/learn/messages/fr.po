@@ -9369,7 +9369,7 @@ msgstr "Poser des questions"
 #: src/onboarding/entry/material-intent.tsx
 msgctxt "uS3qEu"
 msgid "What do you want to do?"
-msgstr "Qu’est-ce que tu veux faire ?"
+msgstr "Qu’est-ce que tu veux faire ?"
 
 #: src/onboarding/entry/material-intent.tsx
 msgctxt "AkPJMI"

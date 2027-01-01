@@ -40,7 +40,7 @@ async function getStudyApps(): Promise<StudyApp[]> {
       icon: LayersIcon,
       name: t({
         description:
-          "Under an app's icon in a drawn phone folder: the kind of app it is, one that brings back what was studied so it isn't forgotten, such as with flashcards. One short word if you can.",
+          "[noun] Under an app's icon in a drawn phone folder: the kind of app it is, one that brings back what was studied so it isn't forgotten, such as with flashcards. One short word if you can.",
         message: "Review",
       }),
     },
@@ -64,7 +64,7 @@ async function getStudyApps(): Promise<StudyApp[]> {
       icon: LanguagesIcon,
       name: t({
         description:
-          "Under an app's icon in a drawn phone folder: the kind of app it is, one for learning languages. One short word if you can.",
+          "[language-subject] Under an app's icon in a drawn phone folder: the kind of app it is, one for learning languages. One short word if you can.",
         message: "Languages",
       }),
     },
