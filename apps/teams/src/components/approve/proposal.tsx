@@ -16,6 +16,7 @@ import {
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { getReviewWords } from "@zoonk/learner-web/brands/review-words";
 import { ChangeItem, NewLesson } from "@zoonk/review/change-item";
+import { ChangedText } from "@zoonk/review/changed-text";
 import { type ReviewWords } from "@zoonk/review/review-words";
 import { MailIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -45,9 +46,30 @@ function TakenOff() {
   return <p>{useTakenOffWords()}</p>;
 }
 
+function OnPicture({ words }: { words: Part["onPicture"] }) {
+  const t = useExtracted();
+
+  return (
+    <section className="flex flex-col gap-2">
+      <h3 className="text-section">
+        {t({
+          description:
+            "Title over the words written on a lesson's picture, where some of them change.",
+          message: "On the picture",
+        })}
+      </h3>
+      {words.map(({ after, before }) => (
+        <p className="leading-7" key={before}>
+          <ChangedText after={after} before={before} isWhole />
+        </p>
+      ))}
+    </section>
+  );
+}
+
 function PartContent({
   change,
-  part: { place },
+  part: { onPicture, place },
   words,
 }: {
   change: Change | undefined;
@@ -67,6 +89,7 @@ function PartContent({
 
   return (
     <div className="flex flex-col gap-6">
+      {onPicture.length > 0 && <OnPicture words={onPicture} />}
       {change?.items.map((item, index) => (
         // oxlint-disable-next-line react/no-array-index-key -- a change's parts never reorder
         <ChangeItem item={item} key={index} words={words} />
