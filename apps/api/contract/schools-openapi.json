@@ -7812,6 +7812,75 @@
         }
       }
     },
+    "/schools/seePracticeQuestions": {
+      "post": {
+        "operationId": "seePracticeQuestions",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "See practice questions",
+        "tags": [
+          "work"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeePracticeQuestionsInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SeePracticeQuestionsOutput"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/SignedOut"
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanEnded"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotThere"
+          },
+          "409": {
+            "$ref": "#/components/responses/Refused"
+          },
+          "428": {
+            "$ref": "#/components/responses/SecondStepNeeded"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyTries"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        }
+      }
+    },
     "/schools/seeReadAloud": {
       "post": {
         "operationId": "seeReadAloud",
@@ -39460,6 +39529,32 @@
         ],
         "additionalProperties": false
       },
+      "PracticeChoice": {
+        "type": "object",
+        "properties": {
+          "isRight": {
+            "type": "boolean"
+          },
+          "picture": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QuestionImage"
+              }
+            ]
+          },
+          "text": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "isRight",
+          "picture",
+          "text"
+        ],
+        "additionalProperties": false
+      },
       "PracticeDraft": {
         "type": "object",
         "properties": {
@@ -39682,6 +39777,42 @@
         ],
         "additionalProperties": false
       },
+      "PracticeQuestionWithAnswer": {
+        "type": "object",
+        "properties": {
+          "audioUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PracticeChoice"
+            }
+          },
+          "itemId": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "support": {
+            "$ref": "#/components/schemas/QuestionSupport"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "audioUrl",
+          "choices",
+          "itemId",
+          "language",
+          "support",
+          "text"
+        ],
+        "additionalProperties": false
+      },
       "ProveNewContactInput": {
         "type": "object",
         "properties": {
@@ -39815,6 +39946,37 @@
           }
         ],
         "description": "How many options to pick: 1 (answer with `selectedIndex`), an exact number (\"choose two\") or \"all\" (\"select all that apply\"), answered with `selectedIndexes`"
+      },
+      "QuestionSupport": {
+        "type": "object",
+        "properties": {
+          "context": {
+            "nullable": true,
+            "type": "string"
+          },
+          "image": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QuestionImage"
+              }
+            ]
+          },
+          "visual": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LessonVisual"
+              }
+            ]
+          }
+        },
+        "required": [
+          "context",
+          "image",
+          "visual"
+        ],
+        "additionalProperties": false
       },
       "ReadPhotoTextInput": {
         "type": "object",
@@ -43831,6 +43993,37 @@
           "workId"
         ],
         "additionalProperties": false
+      },
+      "SeePracticeQuestionsInput": {
+        "type": "object",
+        "properties": {
+          "classSubjectId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "itemIds": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        },
+        "required": [
+          "classSubjectId",
+          "itemIds"
+        ],
+        "additionalProperties": false
+      },
+      "SeePracticeQuestionsOutput": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/PracticeQuestionWithAnswer"
+        }
       },
       "SeeReadAloudInput": {
         "type": "object",
