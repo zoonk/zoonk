@@ -262,7 +262,7 @@ export function PlanScreen({
           {hasLessons && wait && <WaitLine wait={wait} />}
           {!isMaking && (
             <OwnWords
-              key={seen.revision}
+              key={`${seen.id}:${item.id}`}
               mayWrite={seen.may.change}
               revision={seen.revision}
               sessionId={seen.id}

@@ -109,5 +109,5 @@ export async function storeSchoolLanguageBand({
       .where(eq(tables.courses.id, courseId));
   }
 
-  return data.chapters.map((chapter) => chapter.title);
+  return { chapters: data.chapters.map((chapter) => chapter.title), courseId };
 }

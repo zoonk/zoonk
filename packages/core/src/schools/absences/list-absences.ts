@@ -13,9 +13,9 @@ import { mayOpenSickNotes } from "../messages/may-answer";
 import { readAsks } from "../messages/message-asks";
 import { nameAnswerFile } from "../messages/message-files";
 import { findPlace } from "../places/find-place";
-import { type StoryStep, readStory } from "./absence-story";
+import { type StoryStep, isSaid, readStory } from "./absence-story";
 import { WITH_PLACES, findPlaceOn } from "./find-place-on";
-import { findCall } from "./plan-alarm";
+import { findCalls } from "./plan-alarm";
 import { listWaiting } from "./waiting-absences";
 import { happenedSchema, listHappened } from "./what-happened";
 import { WITH_MESSAGES } from "./who-heard";
@@ -24,16 +24,10 @@ const PHONES = new Set(["call", "text", "whatsapp"]);
 
 const waitingSchema = z.object({
   absenceId: z.string(),
-  /** Whoever is on the phone about them now, and with whom. After the time a call takes, it's the next person's. */
-  calling: z
-    .object({
-      adultId: z.string().nullable(),
-      at: z.iso.datetime(),
-      isYou: z.boolean(),
-      name: z.string(),
-      personId: z.string(),
-    })
-    .nullable(),
+  /** Whoever is on the phone about them now, and with whom. No adult is in two. */
+  calls: z.array(
+    z.object({ adultId: z.string(), isYou: z.boolean(), name: z.string(), personId: z.string() }),
+  ),
   /** The class they were in that day, wherever they've gone since or go next. */
   classId: z.string().nullable(),
   className: z.string().nullable(),
@@ -103,6 +97,8 @@ const waitingSchema = z.object({
     "unreached",
     "waiting",
   ]),
+  /** How many steps its whole story has. An answer sends it back as what whoever gives it had seen. */
+  steps: z.int(),
   story: z.array(happenedSchema),
 });
 export type WaitingAbsence = z.output<typeof waitingSchema>;
@@ -192,7 +188,7 @@ function listHeard({
       { at, choice, deliveryId, endsOn, file, isUnsure = false, personId, step, voice, words },
       index,
     ) =>
-      step === "answered" || step === "announced"
+      isSaid({ step })
         ? [
             {
               at: at.toISOString(),
@@ -300,20 +296,18 @@ export const seeAbsences = defineSchoolRead({
 
     const waiting = absences.map(({ messages, person, ...absence }): WaitingAbsence => {
       const story = stories.get(absence.id) ?? [];
-      const call = findCall({ now, story });
       const away = story.findLast(({ step }) => step === "away");
       const place = findPlaceOn(person, absence.day);
       const isToday = absence.day.getTime() === today.getTime();
 
       return {
         absenceId: absence.id,
-        calling: call && {
-          adultId: call.adultId ?? null,
-          at: call.at.toISOString(),
-          isYou: call.personId === actor.personId,
-          name: nameOf.get(call.personId ?? "") ?? "",
-          personId: call.personId ?? "",
-        },
+        calls: findCalls({ now, story }).map(({ adultId, personId }) => ({
+          adultId,
+          isYou: personId === actor.personId,
+          name: nameOf.get(personId) ?? "",
+          personId,
+        })),
         classId: place?.classId ?? null,
         className: place?.schoolClass.name ?? null,
         day: toIsoDay(absence.day),
@@ -340,6 +334,7 @@ export const seeAbsences = defineSchoolRead({
             }));
           }),
         state: readState({ absence, copies: listCopies(messages), isToday }),
+        steps: story.length,
         story: listHappened({ nameOf, story }),
       };
     });
@@ -349,7 +344,7 @@ export const seeAbsences = defineSchoolRead({
       absences: waiting.toSorted(
         (a, b) =>
           ORDER.indexOf(a.state) - ORDER.indexOf(b.state) ||
-          Number(a.calling !== null) - Number(b.calling !== null),
+          Number(a.calls.length > 0) - Number(b.calls.length > 0),
       ),
       help: findPlace({ code: school.place }).childMissing ?? [],
       mayAnswer: may("change", "attendance"),

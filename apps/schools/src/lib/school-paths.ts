@@ -83,20 +83,32 @@ export function getAskPath({
   return `/classes/${classId}/ask${toQuery({ skill: skillId, subject: subjectId })}` as const;
 }
 
+export type GiveTo = { dueOn?: string | null; personIds?: readonly string[] };
+
+function toGiveQuery({ dueOn, personIds }: GiveTo) {
+  return {
+    day: dueOn === null ? "any" : dueOn,
+    for: personIds?.length ? personIds.join(",") : undefined,
+  };
+}
+
 /** Going through a lesson with the class, on its board. */
 export function getShowLessonPath({
   classId,
   from,
   lessonId,
+  to,
   subjectId,
 }: {
   classId: string;
   /** Where it was picked, which its end goes back to: asking the class, giving it, what it was given, or its topic. Planning otherwise. */
+  to?: GiveTo;
   from?: "asking" | "giving" | { givenId: string } | { itemId: string };
   lessonId: string;
   subjectId: string;
 }) {
   return `/classes/${classId}/show/${lessonId}${toQuery({
+    ...toGiveQuery(to ?? {}),
     asking: from === "asking" ? 1 : null,
     given: typeof from === "object" && "givenId" in from ? from.givenId : null,
     giving: from === "giving" ? 1 : null,
@@ -163,20 +175,19 @@ export function getGivePath({
   guess,
   lessonId,
   make,
-  personIds = [],
+  dueOn,
+  personIds,
   skillId,
   subjectId,
   taskId,
   textId,
-}: {
+}: GiveTo & {
   classId: string;
   /** Which of the groups that are stuck, from 1. */
   guess?: number;
   lessonId?: string;
   /** One kind of work: a shelf to pick from, or something of the teacher's own. */
   make?: GivenKind;
-  /** Whom the teacher has in mind. */
-  personIds?: readonly string[];
   skillId?: string;
   subjectId?: string;
   /** Something of the library's to write. */
@@ -186,7 +197,7 @@ export function getGivePath({
 }) {
   const query = new URLSearchParams(
     Object.entries({
-      for: personIds.length > 0 ? personIds.join(",") : undefined,
+      ...toGiveQuery({ dueOn, personIds }),
       guess: guess?.toString(),
       lesson: lessonId,
       make,

@@ -1,11 +1,12 @@
 "use client";
 
 import { getAbsencePath } from "@/lib/absence-paths";
-import { callFamilyAction } from "@/lib/message-actions";
 import { type WaitingAbsence } from "@zoonk/core/schools/absences/list-absences";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { useExtracted } from "next-intl";
 import { type Phone } from "./next-phone";
+import { useCall } from "./use-call";
 
 /** Whether what's in their hand can call. A computer opens the page, where the number is large. */
 const canCall = () => globalThis.matchMedia("(hover: none) and (pointer: coarse)").matches;
@@ -17,7 +18,7 @@ const canCall = () => globalThis.matchMedia("(hover: none) and (pointer: coarse)
 export function CallLink({
   absence: { absenceId, personId },
   className,
-  phone: { adultId, name, number },
+  phone,
   schoolId,
 }: {
   absence: Pick<WaitingAbsence, "absenceId" | "personId">;
@@ -26,15 +27,19 @@ export function CallLink({
   schoolId: string;
 }) {
   const t = useExtracted();
+  const router = useRouter();
+  const { call, pending } = useCall({ absenceId, personId });
+  const href = getAbsencePath({ absenceId, schoolId });
 
   return (
     <EnterLink
+      busy={pending}
       className={className}
-      href={getAbsencePath({ absenceId, schoolId })}
-      onClick={() => {
+      href={href}
+      onClick={(event) => {
         if (canCall()) {
-          void callFamilyAction({ absenceId, adultId, personId });
-          globalThis.location.assign(`tel:${number}`);
+          event.preventDefault();
+          call(phone, () => router.push(href));
         }
       }}
       size="lg"
@@ -42,7 +47,7 @@ export function CallLink({
       {t({
         description: "[button] Calls one of the adults of a child nobody has heard from.",
         message: "Call {name}",
-        values: { name },
+        values: { name: phone.name },
       })}
     </EnterLink>
   );

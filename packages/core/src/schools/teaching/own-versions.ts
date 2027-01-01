@@ -7,8 +7,7 @@ import { askSchool, askSchoolNow, changeSchool } from "../access/run-school-capa
 import { type SchoolAnswer } from "../access/school-answer";
 import { changeClassPlan } from "./change-plan";
 import { ownClassSchema, readOwnPlan } from "./own-plan";
-import { gradeKeySchema, placeSchema } from "./plan-place";
-import { savePlans } from "./save-plan";
+import { onPlan } from "./plan-place";
 
 const MOST_VERSIONS = 10;
 
@@ -64,56 +63,35 @@ export async function readOwnVersions(itemId: string): Promise<OwnVersion[]> {
   return answer.status === "ready" ? answer.data.versions : [];
 }
 
-export const plannedVersionSchema = placeSchema.extend({
-  classSubjectId: uuidSchema(),
-  gradeKey: gradeKeySchema,
+export const plannedVersionSchema = onPlan.extend({
   itemId: uuidSchema(),
-  /** The class it was made for. */
+  revision: z.int().min(0),
   versionId: uuidSchema(),
 });
 
-/**
- * Plans a class with a version of their own from another, in any of their schools. It's saved as the shared one
- * and then changed, so "Undo" goes back to that, and both ends are checked as whoever is asking.
- */
 export async function planOwnVersion({
-  classSubjectId,
-  day,
-  gradeKey,
   itemId,
-  slot,
+  revision,
+  sessionId,
   versionId,
-}: z.output<typeof plannedVersionSchema>): Promise<
-  SchoolAnswer<z.output<typeof savePlans.output>>
-> {
+}: z.output<typeof plannedVersionSchema>): Promise<SchoolAnswer<{ revision: number }>> {
   const found = await askSchoolNow(listOwnVersions, { itemId });
 
   if (found.status !== "ready") {
     return found;
   }
 
-  const version = found.data.versions.find(({ sessionId }) => sessionId === versionId);
+  const version = found.data.versions.find((one) => one.sessionId === versionId);
 
   if (!version) {
     return { status: "notFound" };
   }
 
-  const { content, planId } = version;
-  const plans = [{ day, itemId, planId, slot }];
-  const saved = await changeSchool(savePlans, { classSubjectId, gradeKey, plans });
-
-  if (saved.status !== "ready") {
-    return saved;
-  }
-
-  const {
-    revisions: [revision = 0],
-    sessionIds: [sessionId = ""],
-  } = saved.data;
-
-  const changed = await changeSchool(changeClassPlan, { content, revision, said: null, sessionId });
-
-  return changed.status === "ready"
-    ? { data: { revisions: [changed.data.revision], sessionIds: [sessionId] }, status: "ready" }
-    : changed;
+  return changeSchool(changeClassPlan, {
+    content: version.content,
+    itemId,
+    revision,
+    said: null,
+    sessionId,
+  });
 }

@@ -2,32 +2,34 @@ import { type StoryStep } from "./absence-story";
 
 /** How long the office has before everyone who answers for the school hears it too. */
 const NEXT_PERSON_MS = 300_000;
-/** Someone said they're calling, and nobody has written where the child is. */
-const STILL_OPEN_MS = 900_000;
+/** The time a call takes. */
+const CALL_MS = 900_000;
 /** What starts a call or ends one. */
 const CALL_STEPS = new Set<StoryStep["step"]>(["calling", "noAnswer", "reached"]);
 
+type LiveCall = { adultId: string; at: Date; personId: string };
+
 /**
- * The call somebody is on: the last one, until they say how it went. A person who never says is taken to be done
- * after the time a call takes, or a child would have nobody.
+ * Who is on the phone about a child right now, and with whom. The page, the ringing and the next alert all ask here.
+ * A call is one person's with one adult: the last they began, until they say how it went. Whoever never says is taken
+ * to be done after the time a call takes, or a child would have nobody.
  */
-export function findCall({
-  now,
-  story,
-}: {
-  now: Date;
-  story: readonly StoryStep[];
-}): StoryStep | null {
-  const call = story.findLast(({ step }) => CALL_STEPS.has(step));
-  const isOn = call?.step === "calling" && now.getTime() - call.at.getTime() < STILL_OPEN_MS;
-  return isOn ? call : null;
+export function findCalls({ now, story }: { now: Date; story: readonly StoryStep[] }): LiveCall[] {
+  const steps = story.filter(({ step }) => CALL_STEPS.has(step));
+  const last = new Map(steps.map((one) => [one.personId, one]));
+
+  return [...last.values()].flatMap(({ adultId, at, personId, step }) =>
+    step === "calling" && adultId && personId && now.getTime() - at.getTime() < CALL_MS
+      ? [{ adultId, at, personId }]
+      : [],
+  );
 }
 
 const after = (at: Date, ms: number) => new Date(at.getTime() + ms);
 
 /**
  * Whom to tell now about a child nobody can place, and when to look again. The office hears at once. While
- * nobody takes it, everyone hears it every five minutes. It never goes quiet by itself: it ends when someone
+ * nobody is calling, everyone hears it every five minutes. It never goes quiet by itself: it ends when someone
  * writes where the child is.
  */
 export function planAlarm({
@@ -45,9 +47,6 @@ export function planAlarm({
 }): { nextAt: Date; tell: string[] } {
   const since = story.slice(story.findLastIndex(({ step }) => step === "alarm") + 1);
   const lastTold = since.findLast(({ step }) => step === "told")?.at;
-  const last = since.findLast(({ step }) => CALL_STEPS.has(step));
-  // A phone that rang out leaves the child with nobody again. One somebody answered doesn't: they're still on it.
-  const taken = last?.step === "noAnswer" ? undefined : last?.at;
   const everyone = [...first, ...others];
 
   if (!lastTold) {
@@ -55,10 +54,17 @@ export function planAlarm({
     return { nextAt: after(now, NEXT_PERSON_MS), tell };
   }
 
-  const latest = taken && taken > lastTold ? taken : lastTold;
-  const again = after(latest, taken ? STILL_OPEN_MS : NEXT_PERSON_MS);
+  const calls = findCalls({ now, story });
+
+  // Whoever says how a call went brings this forward, so it waits only for those who never say.
+  if (calls.length > 0) {
+    const last = Math.max(...calls.map(({ at }) => at.getTime()));
+    return { nextAt: new Date(last + CALL_MS), tell: [] };
+  }
+
+  const again = after(lastTold, NEXT_PERSON_MS);
 
   return again > now
     ? { nextAt: again, tell: [] }
-    : { nextAt: after(now, taken ? STILL_OPEN_MS : NEXT_PERSON_MS), tell: everyone };
+    : { nextAt: after(now, NEXT_PERSON_MS), tell: everyone };
 }

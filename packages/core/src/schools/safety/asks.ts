@@ -13,8 +13,8 @@ import { toJson } from "../work/to-json";
 import { isAnybodyThere } from "./anybody-there";
 import { ASKED, WHY } from "./ask-reasons";
 import { listHelpers } from "./helpers";
-import { findGoing, holdAsks, openAsk, whoKnows } from "./open-asks";
-import { readTold } from "./plan-telling";
+import { holdAsks, openAsk, whoKnows } from "./open-asks";
+import { findGoing, readTold } from "./plan-telling";
 
 const aboutPerson = z.strictObject({ personId: uuidSchema() });
 
@@ -71,7 +71,8 @@ export const seeTalk = defineSchoolRead({
     });
 
     const { settings } = school;
-    const going = concern && findGoing(readTold(concern.told));
+    const helperIds = helpers.map(({ personId }) => personId);
+    const going = concern && findGoing({ helperIds, told: readTold(concern.told) });
     const coming = helpers.find(({ personId }) => personId === going);
     const known = concern ? whoKnows({ concern, helpers, now, settings }) : [];
     const place = await readPlaceNow(db, { now, personId: own, school });

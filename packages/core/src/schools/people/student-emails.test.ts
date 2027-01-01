@@ -114,6 +114,15 @@ describe("a student's own email", { timeout: 60_000 }, () => {
       { emails: [], hasEmail: true },
       without,
     ]);
+
+    // Only whoever can write one on a student's page is sent there.
+    const addsEmails = async (persona: "mathTeacher" | "office") => {
+      const seen = await world.as(persona, () => askSchool(seeClassKeys, { classId }));
+      return seen.status === "ready" ? seen.data.addsEmails : null;
+    };
+
+    await expect(addsEmails("mathTeacher")).resolves.toBe(false);
+    await expect(addsEmails("office")).resolves.toBe(true);
   });
 
   it("gets one letter with the way in however often it's asked for, and none once it's taken off", async () => {

@@ -241,6 +241,21 @@ export async function listGradeItems(grade: GradeItems): Promise<ListedItem[]> {
   return pictureTopics(items);
 }
 
+export async function listPlanAudiences(itemIds: string[]) {
+  "use cache";
+  cacheLife("catalog");
+  cacheTag(SCHOOL_LIBRARY_CACHE_TAG);
+
+  return itemIds.length === 0
+    ? []
+    : readSharedLibrary((db) =>
+        db.query.teachingPlans.findMany({
+          columns: { itemIds: true, language: true, stage: true },
+          where: { ...IS_READY, itemIds: { arrayOverlaps: itemIds }, schoolId: SHARED_LIBRARY },
+        }),
+      );
+}
+
 /** Which of these somebody can already teach from. Pass them in order, so one list asks once. */
 export async function listWrittenItems(itemIds: string[]): Promise<string[]> {
   "use cache";

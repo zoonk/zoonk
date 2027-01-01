@@ -13,22 +13,18 @@ import {
 } from "@/lib/plan-actions";
 import { getPlanPath } from "@/lib/school-paths";
 import { undo } from "@/lib/undo";
-import { useChange } from "@/lib/use-change";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
 import { type PlanTime, type PlanView } from "./plan-parts";
-import { usePlanReasons } from "./use-plan-reasons";
+import { usePlanChange } from "./use-plan-reasons";
 
 /** Everything the plan's page does. Each change names the plan that was drawn, never the one that's there now. */
 export function usePlanActions({ back, next, page: { item, newer, own }, seen }: PlanView) {
   const t = useExtracted();
   const router = useRouter();
 
-  const { change, pending } = useChange(usePlanReasons(), {
-    // Another tab was first: the page then shows what's there now.
-    onRefused: { changedElsewhere: () => router.refresh() },
-  });
+  const { change, pending } = usePlanChange();
 
   const { day, gradeKey, id: sessionId, planId, revision, slot } = seen;
   const { classSubjectId } = seen.class;
@@ -75,16 +71,7 @@ export function usePlanActions({ back, next, page: { item, newer, own }, seen }:
     /** The class as they changed it for another one of theirs. */
     useOwn: () =>
       own &&
-      change(() =>
-        planOwnVersionAction({
-          classSubjectId,
-          day,
-          gradeKey,
-          itemId,
-          slot,
-          versionId: own.versionId,
-        }),
-      ),
+      change(() => planOwnVersionAction({ itemId, revision, sessionId, versionId: own.versionId })),
     /** What whoever reads the plans says, or the teacher writes back with no state. */
     write: ({
       onDone,

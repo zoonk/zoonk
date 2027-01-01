@@ -21,9 +21,12 @@ export function pickEmptyTime({
   asked: { day?: string; slot?: number };
   times: readonly PlanTime[];
 }): PlanTime | null {
-  const empty = times.filter(({ itemId }) => itemId === null);
-  const [next = null] = empty;
-  return empty.find(({ day, slot }) => day === asked.day && slot === (asked.slot ?? 1)) ?? next;
+  return (
+    times.find(
+      ({ day, itemId, slot }) =>
+        itemId === null && (!asked.day || (day === asked.day && slot === (asked.slot ?? 1))),
+    ) ?? null
+  );
 }
 
 /** A class about to have a topic, for whoever has nothing of ours to look at first. */
@@ -86,7 +89,7 @@ export async function planItem({
   itemId,
   slot,
 }: z.output<typeof itemToPlanSchema>): Promise<
-  SchoolAnswer<{ sessionId: string }> | { reason: "noTime"; status: "refused" }
+  SchoolAnswer<{ sessionId: string }> | { reason: "noTime" | "taken"; status: "refused" }
 > {
   const found = await askSchoolNow(seeClassToPlan, { classSubjectId, gradeKey });
 
@@ -96,11 +99,13 @@ export async function planItem({
 
   const { age, hasLessons, languages, times } = found.data;
   // Pressed twice, it's the plan the first press made.
-  const there = times.find((time) => time.itemId === itemId);
+  const there = times.find(
+    (time) => time.itemId === itemId && (!day || (time.day === day && time.slot === (slot ?? 1))),
+  );
   const time = there ?? pickEmptyTime({ asked: { day, slot }, times });
 
   if (!time) {
-    return { reason: "noTime", status: "refused" };
+    return { reason: day ? "taken" : "noTime", status: "refused" };
   }
 
   const shared = hasLessons

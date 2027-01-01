@@ -113,4 +113,12 @@ test("practice nobody has questions for opens what else a teacher can give those
 
   await expect(page.getByRole("button", { name: "Student 1 and Student 2" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Give it to 2 students" })).toBeVisible();
+
+  query.delete("skill");
+  query.set("make", "file");
+  query.set("for", `${enrollments[0]?.personId},${randomUUID()}`);
+  await page.goto(`/classes/${classId}/give?${query.toString()}`);
+  await page.getByRole("textbox", { name: "What should they do?" }).fill("Draw a map");
+  await expect(page.getByRole("button", { name: "Who is it for?" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Give work", exact: true })).toBeDisabled();
 });
