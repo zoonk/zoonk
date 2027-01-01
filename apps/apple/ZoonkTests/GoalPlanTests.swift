@@ -111,7 +111,7 @@ func goalPlanFixture(
   stages: [String] = [], examDate: String? = nil, state: String? = nil,
   keepsStudying: Bool = false, examChoices: [String] = [], known: Int = 0, studied: Int = 0,
   total: Int = 10, languageFocus: String? = nil, mockCadence: String? = nil,
-  planId: String = "plan"
+  planId: String = "plan", ready: Bool = true
 ) throws -> GoalPlan {
   let json = """
     {
@@ -123,7 +123,7 @@ func goalPlanFixture(
       "next": null, "notice": null,
       "numbers": { "known": \(known), "studied": \(studied), "total": \(total) },
       "pendingRedos": [], "skipped": { "lessons": 0, "rows": [] }, "stages": [\(stages.joined(separator: ","))], "planId": "\(planId)",
-      "ready": true, "state": \(state.map { "\"\($0)\"" } ?? "null"),
+      "ready": \(ready), "state": \(state.map { "\"\($0)\"" } ?? "null"),
       "steering": {
         "difficultyBias": "standard", "lessonsStudied": \(studied),
         "mocks": \(mockCadence.map { #"{ "cadence": "\#($0)", "turns": [] }"# } ?? "null"),

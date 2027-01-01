@@ -29,13 +29,15 @@ export type FirstLessonRead = {
 export function useFirstLesson({
   generation,
   onRead,
+  paused = false,
   read,
   readFirstLesson,
   rereads = false,
 }: {
   generation: GenerationRun | null;
-  /** `asking` is the setup when a question the goal can't be planned without came up meanwhile. */
   onRead: (read: FirstLessonRead, asking: OnboardingView | null) => void;
+  /** An answer is on its way: its reply brings the setup, and either could overwrite the newer one. */
+  paused?: boolean;
   read: FirstLessonRead;
   readFirstLesson: (goalId: string) => Promise<FirstLessonReply>;
   /** `read` is from before a lesson the learner has just started, which may have been their last. */
@@ -76,7 +78,7 @@ export function useFirstLesson({
   const { here } = usePageVisit();
 
   const poll = usePoll({
-    active: visible && (stale || (unread !== null && unread !== readFor) || waits),
+    active: !paused && visible && (stale || (unread !== null && unread !== readFor) || waits),
     here,
     intervalMs: 3000,
     key: `${goalId}:${followed}:${unread}`,

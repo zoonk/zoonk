@@ -492,6 +492,24 @@ class GoalSetupFlowTest {
     }
 
     @Test
+    fun aQuestionTheExamsDocumentsBringAfterLessonOneComesBeforeThePlan() {
+        planApi.shownPlan = planOf(ready = false)
+        val lesson = """{"id":"7a0c5e1f-4b2d-4e8a-9c3f-1d2e3f4a5b6c","minutes":3,"status":"done","title":"The empire divides"}"""
+        api.setup = { setupView(listOf("plan"), kind = "exam", planReady = false, firstLesson = lesson) }
+        show()
+        rule.waitUntil(5_000) {
+            rule.onAllNodesWithText(appString(R.string.onboarding_reveal_building_title)).fetchSemanticsNodes().isNotEmpty()
+        }
+
+        val required = listOf("contentCountry")
+        api.setup = { setupView(required + "plan", kind = "exam", firstLesson = lesson, required = required) }
+        planApi.shownPlan = planOf()
+
+        val question = appString(R.string.onboarding_country_title_exam)
+        rule.waitUntil(10_000) { rule.onAllNodesWithText(question).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
     fun aLessonTheRunNamesBeforeTheReadHasItIsOfferedOnceTheGoalIsReadAgain() {
         planApi.shownPlan = planOf(ready = false)
         val lesson = "7a0c5e1f-4b2d-4e8a-9c3f-1d2e3f4a5b6c"

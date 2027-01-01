@@ -168,26 +168,20 @@ export function StepsFlow({
   } = useFirstLesson({
     generation,
     onRead: ({ firstLesson: read, generationId, hold }, asking) =>
-      setState((current) => {
-        // An answer saved since this read was sent already brought a newer setup.
-        if (current.view !== view) {
-          return current;
-        }
-
-        if (asking) {
-          return askRequired({ state: current, view: asking });
-        }
-
-        return {
-          ...current,
-          view: {
-            ...view,
-            firstLesson: read,
-            generationId,
-            guide: { ...view.guide, lesson: { ...view.guide.lesson, hold } },
-          },
-        };
-      }),
+      setState((current) =>
+        asking
+          ? askRequired({ state: current, view: asking })
+          : {
+              ...current,
+              view: {
+                ...current.view,
+                firstLesson: read,
+                generationId,
+                guide: { ...current.view.guide, lesson: { ...current.view.guide.lesson, hold } },
+              },
+            },
+      ),
+    paused: state.queue.answers.length > 0,
     read: {
       firstLesson: view.firstLesson,
       generationId: view.generationId,
@@ -285,6 +279,9 @@ export function StepsFlow({
                 buddy,
                 // Current only while the plan is as the page read it; after an answer the reveal reads it fresh.
                 initialPlan: state.view === onboarding ? initialPlan : null,
+                onAsking: (asking) =>
+                  setState((current) => askRequired({ state: current, view: asking })),
+                tailor,
               }}
               profile={profile}
               routes={routes}

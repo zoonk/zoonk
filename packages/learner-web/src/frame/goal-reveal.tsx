@@ -66,6 +66,7 @@ export function GoalReveal({
           openStop={openStop}
           run={null}
           subject={goal.displayName}
+          tailor={false}
           toLearn={toLearn}
         />
       </OnboardingFrame>

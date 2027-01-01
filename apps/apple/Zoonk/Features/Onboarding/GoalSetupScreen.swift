@@ -408,7 +408,7 @@ private struct GoalSteps: View {
           isDisabled: flow.answers.isWaiting, onPress: pressOverview)
       } else {
         StepScreen(
-          step: step, view: view, run: run, firstLesson: firstLesson,
+          step: step, view: view, tailor: tailor, run: run, firstLesson: firstLesson,
           offersTailor: view.canTailor && !tailor, isRequired: isRequired(step), note: note,
           given: flow.answers.givenHere, isWaiting: flow.answers.isWaiting, profile: profile,
           onAnswer: { answer($0, for: shown) },
@@ -711,6 +711,7 @@ private struct ProfileStepModel {
 private struct StepScreen: View {
   let step: Components.Schemas.PathOnboardingStep
   let view: GoalOnboarding
+  let tailor: Bool
   let run: FollowedRun
   let firstLesson: GenerationWait.FirstLesson?
   let offersTailor: Bool
@@ -764,7 +765,8 @@ private struct StepScreen: View {
       }
       .questionShown(step, of: view)
     case .plan:
-      PlanStep(view: view, run: run, firstLesson: firstLesson, offersTailor: offersTailor)
+      PlanStep(
+        view: view, tailor: tailor, run: run, firstLesson: firstLesson, offersTailor: offersTailor)
     default:
       QuestionStep(
         given: given, step: step, view: view, subject: subject, isRequired: isRequired,

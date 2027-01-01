@@ -215,7 +215,13 @@ export type RevealedPlan = {
   plan: Pick<PlanPathView, "examDate" | "examDocument" | "notice" | "ready" | "stages">;
 };
 
-export type PlanOutcome = (RevealedPlan & { status: "ready" }) | { status: "failed" };
+export type PlanOutcome =
+  | (RevealedPlan & {
+      /** As in `FirstLessonReply`, once the plan is ready. */
+      asking: OnboardingView | null;
+      status: "ready";
+    })
+  | { status: "failed" };
 
 export type FirstLessonReply = Pick<OnboardingView, "firstLesson"> & {
   /** The whole setup, when a question the goal can't be planned without comes before lesson 1. */
@@ -224,7 +230,6 @@ export type FirstLessonReply = Pick<OnboardingView, "firstLesson"> & {
 };
 
 export type OnboardingActions = {
-  /** `tailor` as in `answer`. */
   readFirstLesson: (goalId: string, tailor: boolean) => Promise<FirstLessonReply>;
   /** `tailor` goes on with every question left, also once lesson 1 was started. */
   answer: (input: {
@@ -237,7 +242,7 @@ export type OnboardingActions = {
   /** `fromScratch`: the learner starts with a first lesson instead of a test. */
   finishPlacement: (input: { fromScratch: boolean; goalId: string }) => Promise<boolean>;
   focusTest: (goalId: string) => FocusTestActions;
-  getPlan: (goalId: string) => Promise<PlanOutcome>;
+  getPlan: (goalId: string, tailor: boolean) => Promise<PlanOutcome>;
   languagePlanTest: (goalId: string) => LanguagePlanTestActions;
   placementTest: (goalId: string) => PlacementTestActions;
   askMaterial: (input: {

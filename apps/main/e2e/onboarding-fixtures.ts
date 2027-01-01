@@ -179,7 +179,6 @@ export async function createMappedGoal(userId: string, { exam = false, written =
   return goal;
 }
 
-/** As research does when the goal's exam makes each candidate choose which one they sit. */
 export async function findExamWithChoice(goalId: string) {
   const blueprint = await examBlueprintFixture({ name: "FE", structure: FE_STRUCTURE });
 
