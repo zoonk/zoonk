@@ -4,7 +4,7 @@ import { wheelQuestion } from "../../../packages/core/src/schools/_test-utils/wh
 import { FIRST_VERSION } from "../../../packages/core/src/schools/work/assignment-content";
 import { toJson } from "../../../packages/core/src/schools/work/to-json";
 import { openTablet, startWork } from "./student";
-import { giveForAnyDay, giveWork, signInTeacher } from "./teacher";
+import { checkHandedIn, giveForAnyDay, giveWork, openGive, signInTeacher } from "./teacher";
 
 test("what a student hands in reaches the teacher, whose words come back", async ({
   baseURL,
@@ -12,9 +12,7 @@ test("what a student hands in reaches the teacher, whose words come back", async
   context,
   page,
 }) => {
-  const schoolClass = await signInTeacher({ baseURL, context, students: 1 });
-
-  await page.goto(`/classes/${schoolClass.classId}/give`);
+  const schoolClass = await openGive({ baseURL, context, page });
   await page.getByRole("link", { name: "Something to hand in" }).click();
 
   // Only what to do is asked, and its name comes from how that starts.
@@ -55,13 +53,7 @@ test("what a student hands in reaches the teacher, whose words come back", async
   expect(uploads).toEqual([true, true]);
 
   await student.getByRole("button", { name: "Remove apple-icon.png" }).click();
-  await handIn.click();
-
-  await expect(student.getByText("Your teacher has it")).toBeVisible();
-
-  await page.reload();
-  await page.getByRole("link", { name: "Put a plant in the dark" }).click();
-  await page.getByRole("link", { exact: true, name: "Check 1" }).click();
+  await checkHandedIn(page, { student, title: "Put a plant in the dark" });
 
   await expect(page.getByText("It went pale and fell over.")).toBeVisible();
 
