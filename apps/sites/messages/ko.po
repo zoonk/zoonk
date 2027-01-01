@@ -1479,9 +1479,9 @@ msgctxt "wnrcyP"
 msgid "Not written yet"
 msgstr "아직 만들지 않음"
 
-#. Read by screen readers: a lesson of a course that still lacks something, such as a picture.
+#. [draft-status] Read by screen readers: a lesson of a course that still lacks something, such as a picture.
 #: src/components/dashboard/courses/lesson-mark.tsx
-msgctxt "5CkyMG"
+msgctxt "draftNotReady"
 msgid "Not ready yet"
 msgstr "아직 준비되지 않음"
 
@@ -1525,19 +1525,6 @@ msgstr "레슨을 계획하지 못했어요."
 msgctxt "Tf2yMT"
 msgid "Another language"
 msgstr "다른 언어"
-
-#: src/components/dashboard/courses/page-course-menu.tsx
-#: src/components/dashboard/lessons/lesson-menu.tsx
-msgctxt "CnDIiX"
-msgid "See it on your page"
-msgstr "내 페이지에서 보기"
-
-#. Opens a lesson's link to copy and its QR code, to hand to people.
-#: src/components/dashboard/courses/page-course-menu.tsx
-#: src/components/dashboard/lessons/lesson-menu.tsx
-msgctxt "xam7iw"
-msgid "Link and QR code"
-msgstr "링크 및 QR 코드"
 
 #: src/components/dashboard/courses/page-course-menu.tsx
 #: src/components/dashboard/show-on-page.tsx
@@ -2696,6 +2683,17 @@ msgstr "고객에게 어떤 점이 좋아지나요?"
 msgctxt "Tz8HU1"
 msgid "Show your product doing something. Five screenshots make a lesson."
 msgstr "제품이 실제로 작동하는 모습을 보여 주세요. 스크린샷 5장으로 레슨을 만들 수 있어요."
+
+#: src/components/dashboard/lessons/on-page-items.tsx
+msgctxt "CnDIiX"
+msgid "See it on your page"
+msgstr "내 페이지에서 보기"
+
+#. Opens a lesson's link to copy and its QR code, to hand to people.
+#: src/components/dashboard/lessons/on-page-items.tsx
+msgctxt "xam7iw"
+msgid "Link and QR code"
+msgstr "링크 및 QR 코드"
 
 #: src/components/dashboard/lessons/page-menu.tsx
 msgctxt "tljL2L"

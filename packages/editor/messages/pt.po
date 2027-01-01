@@ -2576,7 +2576,7 @@ msgstr "Remova algumas telas: uma aula pode ter no máximo {count}."
 #: src/page-lesson/use-screen-words.ts
 msgctxt "do0llK"
 msgid "Show something on one of these. At most {count} screens are words alone."
-msgstr ""
+msgstr "Mostre algo em uma dessas telas. No máximo {count} telas podem conter só texto."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "R1sWgJ"

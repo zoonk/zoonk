@@ -2576,7 +2576,7 @@ msgstr "Retire-en quelques-uns : une leçon peut compter au maximum {count} éc
 #: src/page-lesson/use-screen-words.ts
 msgctxt "do0llK"
 msgid "Show something on one of these. At most {count} screens are words alone."
-msgstr ""
+msgstr "Affiche quelque chose sur l’un de ces écrans. Au maximum {count} écrans peuvent se limiter à du texte."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "R1sWgJ"

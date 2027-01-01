@@ -2576,7 +2576,7 @@ msgstr "일부를 삭제하세요. 레슨 화면은 최대 {count}개까지예�
 #: src/page-lesson/use-screen-words.ts
 msgctxt "do0llK"
 msgid "Show something on one of these. At most {count} screens are words alone."
-msgstr ""
+msgstr "이 중 하나에 내용을 표시해 주세요. 글자만 있는 화면은 최대 {count}개까지예요."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "R1sWgJ"

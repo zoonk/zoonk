@@ -2576,7 +2576,7 @@ msgstr "Bazı ekranları kaldır: bir derste en fazla {count} ekran olabilir."
 #: src/page-lesson/use-screen-words.ts
 msgctxt "do0llK"
 msgid "Show something on one of these. At most {count} screens are words alone."
-msgstr ""
+msgstr "Bunlardan birinde bir şey göster. En fazla {count} ekran yalnızca kelimelerden oluşabilir."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "R1sWgJ"

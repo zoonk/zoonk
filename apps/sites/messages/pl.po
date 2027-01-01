@@ -1479,9 +1479,9 @@ msgctxt "wnrcyP"
 msgid "Not written yet"
 msgstr "Jeszcze nieprzygotowana"
 
-#. Read by screen readers: a lesson of a course that still lacks something, such as a picture.
+#. [draft-status] Read by screen readers: a lesson of a course that still lacks something, such as a picture.
 #: src/components/dashboard/courses/lesson-mark.tsx
-msgctxt "5CkyMG"
+msgctxt "draftNotReady"
 msgid "Not ready yet"
 msgstr "Jeszcze niegotowa"
 
@@ -1525,19 +1525,6 @@ msgstr "Nie udało się zaplanować tych lekcji."
 msgctxt "Tf2yMT"
 msgid "Another language"
 msgstr "Inny język"
-
-#: src/components/dashboard/courses/page-course-menu.tsx
-#: src/components/dashboard/lessons/lesson-menu.tsx
-msgctxt "CnDIiX"
-msgid "See it on your page"
-msgstr "Zobacz na swojej stronie"
-
-#. Opens a lesson's link to copy and its QR code, to hand to people.
-#: src/components/dashboard/courses/page-course-menu.tsx
-#: src/components/dashboard/lessons/lesson-menu.tsx
-msgctxt "xam7iw"
-msgid "Link and QR code"
-msgstr "Link i kod QR"
 
 #: src/components/dashboard/courses/page-course-menu.tsx
 #: src/components/dashboard/show-on-page.tsx
@@ -2696,6 +2683,17 @@ msgstr "Co się u nich poprawi?"
 msgctxt "Tz8HU1"
 msgid "Show your product doing something. Five screenshots make a lesson."
 msgstr "Pokaż, jak działa twój produkt. Pięć zrzutów ekranu wystarczy na lekcję."
+
+#: src/components/dashboard/lessons/on-page-items.tsx
+msgctxt "CnDIiX"
+msgid "See it on your page"
+msgstr "Zobacz na swojej stronie"
+
+#. Opens a lesson's link to copy and its QR code, to hand to people.
+#: src/components/dashboard/lessons/on-page-items.tsx
+msgctxt "xam7iw"
+msgid "Link and QR code"
+msgstr "Link i kod QR"
 
 #: src/components/dashboard/lessons/page-menu.tsx
 msgctxt "tljL2L"

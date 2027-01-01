@@ -2576,7 +2576,7 @@ msgstr "Nimm ein paar heraus: Eine Lektion darf höchstens {count} Seiten haben.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "do0llK"
 msgid "Show something on one of these. At most {count} screens are words alone."
-msgstr ""
+msgstr "Zeig auf einer dieser Seiten etwas. Höchstens {count} Seiten dürfen nur Text enthalten."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "R1sWgJ"
