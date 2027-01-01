@@ -159,36 +159,38 @@ async function writeCourse(address: string): Promise<{ id: string; organizationI
   return { id, organizationId };
 }
 
-test("a course typed to somebody who's there, by another email, asks who they are and goes to them", async ({
+test("a course typed to somebody who shares a name with whoever gives it goes to them alone", async ({
   baseURL,
   context,
   page,
 }) => {
   const { address } = await openPayingCompany({ baseURL, context, page });
   const { id: trainingId, organizationId } = await writeCourse(address);
+  const email = "maya.k.torres@finch.example";
 
   await page.goto(`/c/${address}/courses/${trainingId}`);
   await page.getByRole("button", { name: "Give it to…" }).click();
 
   const sheet = page.getByRole("dialog", { name: "Safe lifting" });
   await sheet.getByRole("textbox", { name: "Name" }).fill("Maya Torres");
-  await sheet.getByRole("textbox", { name: "Work email" }).fill("maya@home.example");
+  await sheet.getByRole("textbox", { name: "Work email" }).fill(email);
   await sheet.getByRole("button", { name: "Give to 1 person" }).click();
 
   await expect(sheet.getByRole("heading", { name: "Is this the same Maya Torres?" })).toBeVisible();
 
-  await sheet.getByRole("button", { name: "Yes" }).click();
+  const given = { where: { trainingId }, with: { person: { columns: { email: true } } } } as const;
+
+  // Nobody gets it, and nobody new is in, before that has an answer.
+  await expect(db.query.teamsWorks.findMany(given)).resolves.toStrictEqual([]);
+  await expect(db.query.teamsPeople.findMany({ where: { organizationId } })).resolves.toHaveLength(
+    1,
+  );
+
+  await sheet.getByRole("button", { name: "No" }).click();
   await sheet.getByRole("button", { name: "Give to 1 person" }).click();
 
   await expect(page.getByText("Given to 1 person")).toBeVisible();
-
-  const people = await db.query.teamsPeople.findMany({ where: { organizationId } });
-
-  expect(people.map(({ name }) => name)).toStrictEqual(["Maya Torres"]);
-
-  await expect(
-    db.$count(tables.teamsWorks, matching.teamsWorks({ personId: people[0]?.id, trainingId })),
-  ).resolves.toBe(1);
+  await expect(db.query.teamsWorks.findMany(given)).resolves.toMatchObject([{ person: { email } }]);
 });
 
 test("somebody opens a company, and a colleague comes in by a link", async ({
