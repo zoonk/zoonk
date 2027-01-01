@@ -114,6 +114,15 @@ function writeStep(step: Step, toUrl: ToUrl): string | null {
   return step.kind === "activity" ? writeSort(step) : null;
 }
 
+const writeSteps = ({ steps }: Pick<PlayableLibraryLesson, "steps">, toUrl: ToUrl) =>
+  steps.map((step) => writeStep(step, toUrl));
+
+/** A lesson by itself, for someone's notes or their own AI. */
+export const copyLessonMarkdown = (
+  lesson: Pick<PlayableLibraryLesson, "steps" | "title">,
+  toUrl: ToUrl,
+): string => `${toText([`# ${lesson.title}`, ...writeSteps(lesson, toUrl)])}\n`;
+
 /** A lesson for an AI agent to read: its screens in order, their code as it's written. */
 export function writeLessonMarkdown(
   { address, course, lesson, next }: Pick<PageLesson, "address" | "course" | "lesson" | "next">,
@@ -126,7 +135,7 @@ export function writeLessonMarkdown(
     `# ${getPageLessonTitle({ course, lesson })}`,
     isCourse(course) &&
       `${writeLink(course.title, toMarkdownUrl(toUrl, getCourseHref({ course, home: "" })))} ${place}/${lessons.length}`,
-    ...lesson.steps.map((step) => writeStep(step, toUrl)),
+    ...writeSteps(lesson, toUrl),
     next &&
       `→ ${writeLink(next.title, toMarkdownUrl(toUrl, getLessonHref({ ...next, home: "" })))}`,
   ])}\n`;

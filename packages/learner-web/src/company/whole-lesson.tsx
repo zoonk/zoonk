@@ -2,6 +2,7 @@
 
 import { type PlayableLibraryLesson } from "@zoonk/core/lesson-player/playable-lesson";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
+import { useCopy } from "@zoonk/learn/_utils/use-copy";
 import { Button } from "@zoonk/ui/components/button";
 import {
   Drawer,
@@ -11,9 +12,36 @@ import {
   DrawerTrigger,
 } from "@zoonk/ui/components/drawer";
 import { cn } from "@zoonk/ui/lib/utils";
-import { ScrollTextIcon } from "lucide-react";
+import { CheckIcon, CopyIcon, ScrollTextIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { LessonScreens } from "./lesson-reading";
+import { copyLessonMarkdown } from "./page-markdown";
+
+const toUrl = (href: string) => new URL(href, globalThis.location.href).href;
+
+/** As text, to keep beside an editor or to hand to an AI. */
+function CopyLesson({ lesson }: { lesson: PlayableLibraryLesson }) {
+  const t = useExtracted();
+  const { copy, isCopied } = useCopy();
+
+  return (
+    <Button
+      className="text-muted-foreground -ms-2.5 self-start"
+      onClick={() => void copy(copyLessonMarkdown(lesson, toUrl))}
+      size="sm"
+      variant="ghost"
+    >
+      {isCopied ? <CheckIcon aria-hidden="true" /> : <CopyIcon aria-hidden="true" />}
+      {isCopied
+        ? t("Copied")
+        : t({
+            description:
+              "A button over a company's whole lesson, which copies its words and its code as text.",
+            message: "Copy lesson",
+          })}
+    </Button>
+  );
+}
 
 /** The lesson on one page over the lesson itself: to skim it first, or to find a command again. */
 export function WholeLesson({
@@ -53,6 +81,7 @@ export function WholeLesson({
       >
         <SheetHeader>
           <DrawerTitle>{lesson.title}</DrawerTitle>
+          <CopyLesson lesson={lesson} />
         </SheetHeader>
         <DrawerContent className="pt-3 text-base" lang={lesson.language}>
           <LessonScreens lesson={lesson} />

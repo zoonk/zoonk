@@ -35,7 +35,7 @@ function useCourseLabel({ isDone, isStarted }: { isDone: boolean; isStarted: boo
 }
 
 /** As wide as the page's first column. */
-const OPENING_WIDTHS = { computer: 416, phone: "screen" } as const;
+const OPENING_WIDTHS = { computer: 496, phone: "screen" } as const;
 /** How a picture of no known size is drawn. */
 const ANY_SIZE = { height: 9, width: 16 };
 
@@ -106,15 +106,17 @@ export function CourseScreen({
       isInApp={isInApp}
     >
       <div
-        className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-20"
+        className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-20 xl:grid-cols-[minmax(0,31rem)_minmax(0,1fr)]"
         lang={language}
       >
         <div className="flex flex-col items-start gap-4 lg:sticky lg:top-10 lg:gap-5 lg:self-start">
           <PageTitle className="lg:text-4xl lg:leading-[1.1]">{title}</PageTitle>
           {line && <p className="text-reading text-pretty lg:text-lg lg:leading-7">{line}</p>}
-          <div className="text-muted-foreground flex flex-col gap-1.5 text-base">
+          <div className="flex flex-col gap-1.5 text-base">
             {needs && <p className="text-pretty">{needs}</p>}
-            <p className="font-mono text-xs leading-6 tabular-nums">{facts}</p>
+            <p className="text-muted-foreground font-mono text-xs leading-6 tabular-nums">
+              {facts}
+            </p>
           </div>
           {isStarted && <CourseMeter className="w-full lg:w-44" parts={parts} />}
           {button("mt-2 hidden min-w-44 lg:inline-flex")}
