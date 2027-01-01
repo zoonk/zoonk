@@ -92,8 +92,8 @@ export function UseIt({
       >
         {isNew
           ? t({
-              description: "[button] Has a topic's plan and lessons written.",
-              message: "Make it for me",
+              description: "[button] Has a class's plan written, with its lessons.",
+              message: "Make the plan",
             })
           : useWords}
       </EnterButton>
