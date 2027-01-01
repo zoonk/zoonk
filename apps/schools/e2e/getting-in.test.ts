@@ -35,6 +35,7 @@ async function openKeys(page: Page, device: Omit<Parameters<typeof signInNewPers
   await page.goto(`/classes/${seededClassId(key, "6A")}/keys`);
   await page.getByRole("button", { name: "Make the code" }).click();
   const onBoard = await page.getByText(/^\w{3}-\w{3}$/u).innerText();
+  await page.getByRole("link", { name: "Their numbers and pictures" }).click();
   await page.getByRole("button", { exact: true, name: "Show their pictures" }).click();
 
   const pictures = async (name: string) => {
