@@ -1,6 +1,6 @@
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
-import { CodeBrazil } from "./school-library";
+import { CodeBrazil } from "./school-code";
 
 /** A school in Brazil works in Portuguese whatever language the page is read in. */
 export async function CodeBr() {
