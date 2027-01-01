@@ -11,7 +11,7 @@ const outlineSchema = z
   .array(z.strictObject({ chapterId: idSchema, lessonIds: collectionIds }))
   .min(1);
 
-export type CourseOutline = z.infer<typeof outlineSchema>;
+type CourseOutline = z.infer<typeof outlineSchema>;
 
 async function readOutline(db: TransactionClient, courseId: string) {
   const rows = await db.query.courseChapters.findMany({

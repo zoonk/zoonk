@@ -7,6 +7,7 @@ import { type Resolution, refuse } from "../_utils/resolved-change";
 import { outlineText, outlineTitle } from "./company-outline-fields";
 import { defineFixHandler, idSchema } from "./fix-handler";
 import { renameOnlyLesson, toIcon } from "./page-course";
+import { pressProposal } from "./press-proposal";
 import { changesField, sharedRowHandler } from "./shared-row";
 
 const MODEL = "AcademyCourse";
@@ -188,12 +189,7 @@ function shownHandler<Operation extends Op>(op: Operation, rules: string) {
     audience: "company",
     model: MODEL,
     op,
-    proposal: {
-      rules: `{ model: "${MODEL}", id, ${op}: true }. ${rules}`,
-      schema: z
-        .strictObject({ id: idSchema, model: z.literal(MODEL), [op]: z.literal(true) })
-        .transform(({ id }) => ({ id: idSchema.parse(id) })),
-    },
+    proposal: pressProposal({ model: MODEL, op, rules }),
     resolve: (db, { id }) => resolveShown(db, { id, op }),
     revert: (db, { id }) => resolveShown(db, { id, op: op === "hide" ? "show" : "hide" }),
     stored: z.object({ id: idSchema, model: z.literal(MODEL), op: z.literal(op) }),

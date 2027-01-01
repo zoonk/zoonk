@@ -7,6 +7,7 @@ import { nameAddresses } from "../../brands/courses/_utils/name-addresses";
 import { type Resolution, refuse } from "../_utils/resolved-change";
 import { NOT_ON_PAGE } from "./academy-course";
 import { defineFixHandler, idSchema } from "./fix-handler";
+import { pressProposal } from "./press-proposal";
 
 const MODEL = "AcademyCourse";
 
@@ -85,14 +86,7 @@ function publishHandler<Operation extends Op>(op: Operation, rules?: string) {
     audience: "company",
     model: MODEL,
     op,
-    proposal: rules
-      ? {
-          rules: `{ model: "${MODEL}", id, ${op}: true }. ${rules}`,
-          schema: z
-            .strictObject({ id: idSchema, model: z.literal(MODEL), [op]: z.literal(true) })
-            .transform(({ id }) => ({ id: idSchema.parse(id) })),
-        }
-      : undefined,
+    proposal: rules ? pressProposal({ model: MODEL, op, rules }) : undefined,
     resolve: (db, proposed) => resolve(db, { ...proposed, op }),
     revert: (db, { id, position }) =>
       resolve(db, { id, op: op === "publish" ? "unpublish" : "publish", position }),
