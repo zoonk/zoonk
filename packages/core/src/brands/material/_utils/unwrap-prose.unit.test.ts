@@ -5,10 +5,10 @@ describe(unwrapProse, () => {
   it("joins a prompt that a page broke to fit its width", () => {
     expect(
       unwrapProse(
-        "Create a website for a plant store called\nGreen Thumb Goods. It should have a heading,\nand a contact form.\n\nUse green.",
+        "Create a website for a paint store called\nAmber Hall Paints. It should have a heading,\nand a contact form.\n\nUse amber.",
       ),
     ).toBe(
-      "Create a website for a plant store called Green Thumb Goods. It should have a heading, and a contact form.\n\nUse green.",
+      "Create a website for a paint store called Amber Hall Paints. It should have a heading, and a contact form.\n\nUse amber.",
     );
   });
 
