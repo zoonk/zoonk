@@ -175,7 +175,7 @@ struct StatsCalendar: View {
         RoundedRectangle(cornerRadius: 2, style: .continuous)
           .fill(shade)
           .aspectRatio(1, contentMode: .fit)
-          .frame(maxWidth: swatchSize)
+          .frame(idealWidth: swatchSize, maxWidth: swatchSize)
       }
 
       high.fixedSize()
