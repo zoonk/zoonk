@@ -56,8 +56,7 @@ test("a law's course is written once a company gives it, lesson by lesson, and t
 
   const sheet = page.getByRole("dialog");
 
-  await sheet.getByText("Everyone").click();
-
+  // Everybody is picked already, since it's for everybody.
   await expect(
     sheet.getByText("It isn’t written yet. People get it as soon as it is."),
   ).toBeVisible();

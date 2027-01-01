@@ -52,7 +52,7 @@ export function canGive(required: Requirement): boolean {
   return required.isReady && isTaughtHere(required);
 }
 
-function HeadState({ required }: { required: Requirement }) {
+function HeadState({ isOnItsWay, required }: { isOnItsWay: boolean; required: Requirement }) {
   const t = useExtracted();
   const noCourse = useNoCourseLabel();
   const { isInPerson, isOwnCourse, taught } = required;
@@ -62,6 +62,17 @@ function HeadState({ required }: { required: Requirement }) {
       <HeadLine>
         <PresentationIcon aria-hidden="true" />
         {noCourse("inPerson")}
+      </HeadLine>
+    );
+  }
+
+  if (isOnItsWay) {
+    return (
+      <HeadLine>
+        {t({
+          description: "Under a course the company gave to people before all of it was written.",
+          message: "People get it once it’s ready",
+        })}
       </HeadLine>
     );
   }
@@ -82,8 +93,13 @@ function HeadState({ required }: { required: Requirement }) {
 function RequirementHead({
   color,
   company,
+  isOnItsWay,
   required,
-}: Omit<Shown, "runs"> & { color: string | null }) {
+}: Omit<Shown, "runs"> & {
+  color: string | null;
+  /** It was given, and nobody has it before all of it is written. */
+  isOnItsWay: boolean;
+}) {
   const toDue = useDueValues(required.today);
   const { all, cardId, covered, done, id, missing, picture, remind, title } = required;
   const people = covered.length + missing.length;
@@ -102,7 +118,7 @@ function RequirementHead({
           total={all}
         />
       ) : (
-        <HeadState required={required} />
+        <HeadState isOnItsWay={isOnItsWay} required={required} />
       )}
     </ThingHead>
   );
@@ -212,11 +228,17 @@ export function RequirementView({
   const rows = usePartRows(card, required);
   const obstacle = runs ? findObstacle({ card, locale, required, rows }) : null;
   const recordsHere = !isRecorded(required);
+  const unwritten = ours?.course === "written" ? null : ours;
   const isWaiting = obstacle?.kind === "language" && obstacle.reader.state === "onItsWay";
 
   const main = (
     <div className="flex min-w-0 flex-col gap-7">
-      <RequirementHead color={color} company={company} required={required} />
+      <RequirementHead
+        color={color}
+        company={company}
+        isOnItsWay={unwritten !== null}
+        required={required}
+      />
       {obstacle && (
         <ObstacleCard
           company={company}
@@ -225,8 +247,13 @@ export function RequirementView({
           required={{ id: required.id, part: required.part }}
         />
       )}
-      {ours && ours.course !== "written" && (
-        <LawCourse company={company} course={ours} mayTryAgain={runs} trainingId={required.id} />
+      {unwritten && (
+        <LawCourse
+          company={company}
+          course={unwritten}
+          mayTryAgain={runs}
+          trainingId={required.id}
+        />
       )}
       <TrainingPeople shown={shown} {...given} />
       {hasPart(required, { recordsHere, rows, runs }) && (
