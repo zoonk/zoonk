@@ -76,10 +76,7 @@ function ByChat({ company, practice }: Pick<Props, "company" | "practice">) {
         style={ON_STAGE}
         variant="outline"
       >
-        {t({
-          description: "A button. Practices a conversation by writing, as in a chat.",
-          message: "Write",
-        })}
+        {t("By chat")}
       </Button>
     )
   );
