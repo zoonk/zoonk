@@ -4,6 +4,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-school-capability";
 import { getFullName } from "../day/shown-name";
+import { startTellingHelpers } from "../due/start-due-work";
 import { liveRole } from "../roles/role-rules";
 import {
   MAX_HELPER_MINUTES,
@@ -11,6 +12,7 @@ import {
   type SchoolSettings,
 } from "../schools/school-settings";
 import { changeSettings } from "../settings/change-settings";
+import { moveAsks } from "./open-asks";
 
 /** No student account opens before the school has named them. */
 const FEWEST = 2;
@@ -111,7 +113,10 @@ export const changeHelpers = defineSchoolChange({
       }),
     });
 
+    await moveAsks({ db, now });
+
     return { after: toFields(after), before: toFields(before), output: { saved: true as const } };
   },
+  starts: () => startTellingHelpers(),
   target: ({ schoolId }) => ({ school: schoolId }),
 });

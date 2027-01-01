@@ -5,11 +5,11 @@ import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { seal } from "../access/seal";
-import { finishSchoolWork, oweSchoolWork } from "../due/school-due";
+import { finishSchoolWork, hurrySchoolWorks, oweSchoolWork } from "../due/school-due";
 import { toJson } from "../work/to-json";
 import { HURT, WHY, WROTE } from "./ask-reasons";
 import { type Helper } from "./helpers";
-import { type ToldStep, listWhoKnows, readTold } from "./plan-telling";
+import { listWhoKnows, readTold } from "./plan-telling";
 
 /** `Concern.seen` of something serious: the notes that say it. */
 export const seenNotesSchema = z.array(z.object({ noteId: z.string() }));
@@ -43,8 +43,11 @@ export function whoKnows({
   return known.flatMap((id) => helpers.find(({ personId }) => personId === id) ?? []);
 }
 
-export function findGoing(told: readonly ToldStep[]): string | null {
-  return told.findLast(({ step }) => step === "goes")?.personId ?? null;
+/** Who answers changed, so whoever is next for each open ask hears now and not when the last one's time runs out. */
+export async function moveAsks({ db, now }: { db: SchoolsDb; now: Date }): Promise<void> {
+  const open = await openAsks(db);
+  const rowIds = open.map(({ id }) => id);
+  await hurrySchoolWorks(db, { dueAt: now, kind: "tellHelpers", rowIds });
 }
 
 export async function holdAsks(db: SchoolsDb, personId: string) {
