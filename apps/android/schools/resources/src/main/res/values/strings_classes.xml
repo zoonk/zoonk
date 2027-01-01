@@ -8,7 +8,7 @@
         <item quantity="other">%d students</item>
     </plurals>
     <!-- A subject that has no teacher. -->
-    <string name="school_classes_nobody">Nobody yet</string>
+    <string name="school_classes_nobody">No teacher yet</string>
     <!-- [date-and-time] A day and the time a class starts, such as Thursday at 9:00. -->
     <string name="school_classes_next">%1$s at %2$s</string>
     <string name="school_class_subjects">Subjects</string>

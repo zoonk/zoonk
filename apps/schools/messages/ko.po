@@ -747,9 +747,9 @@ msgstr "새 반"
 #: src/app/[lang]/(app)/classes/page.tsx
 #: src/components/classes/subject-cards.tsx
 #: src/components/classes/subject-sheet.tsx
-msgctxt "u3HDMR"
-msgid "Nobody yet"
-msgstr "미정"
+msgctxt "tWYiDO"
+msgid "No teacher yet"
+msgstr "선생님 미정"
 
 #. Over a school's classes that somebody doesn't teach, under their own.
 #: src/app/[lang]/(app)/classes/page.tsx

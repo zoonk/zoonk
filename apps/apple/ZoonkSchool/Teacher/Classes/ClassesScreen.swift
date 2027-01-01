@@ -42,7 +42,7 @@ private struct ClassList: View {
     let mine = own?.classes ?? []
     let others = list.grades(
       nobody: String(
-        localized: "Nobody yet", table: "Teacher", comment: "A subject that has no teacher."))
+        localized: "No teacher yet", table: "Teacher", comment: "A subject that has no teacher."))
     let canAdd = school.areas["classes"] == .change
 
     return PlacePage(

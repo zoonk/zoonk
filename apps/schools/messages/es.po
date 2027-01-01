@@ -747,9 +747,9 @@ msgstr "Grupo nuevo"
 #: src/app/[lang]/(app)/classes/page.tsx
 #: src/components/classes/subject-cards.tsx
 #: src/components/classes/subject-sheet.tsx
-msgctxt "u3HDMR"
-msgid "Nobody yet"
-msgstr "Aún nadie"
+msgctxt "tWYiDO"
+msgid "No teacher yet"
+msgstr "Aún sin docente"
 
 #. Over a school's classes that somebody doesn't teach, under their own.
 #: src/app/[lang]/(app)/classes/page.tsx

@@ -172,7 +172,7 @@ export function SubjectSheet({
             <NativeSelectOption value={NOBODY}>
               {classTeacher
                 ? t("{name}, the class teacher", { name: classTeacher.name })
-                : t({ description: "A subject that has no teacher.", message: "Nobody yet" })}
+                : t({ description: "A subject that has no teacher.", message: "No teacher yet" })}
             </NativeSelectOption>
             {teachers.map(({ id, name }) => (
               <NativeSelectOption key={id} value={id}>

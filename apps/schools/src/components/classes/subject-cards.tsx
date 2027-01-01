@@ -88,7 +88,7 @@ function SubjectLine({
 
   return (
     <span className="text-warning-text font-medium">
-      {t({ description: "A subject that has no teacher.", message: "Nobody yet" })}
+      {t({ description: "A subject that has no teacher.", message: "No teacher yet" })}
     </span>
   );
 }
