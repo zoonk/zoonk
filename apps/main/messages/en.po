@@ -1466,6 +1466,11 @@ msgctxt "e4TQpo"
 msgid "{minutes, plural, one {# minute. No account needed.} other {# minutes. No account needed.}}"
 msgstr "{minutes, plural, one {# minute. No account needed.} other {# minutes. No account needed.}}"
 
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-metadata.ts
+msgctxt "DcXGUl"
+msgid "{chapter}: {course} course"
+msgstr "{chapter}: {course} course"
+
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 msgctxt "marketing.F07KQT"
 msgid "{minutes, plural, one {After this minute} other {After these # minutes}}"
@@ -1496,11 +1501,6 @@ msgstr "This chapter’s lessons are prepared when you start."
 msgctxt "marketing.Ws0AiC"
 msgid "Lessons in <em>this chapter.</em>"
 msgstr "Lessons in <em>this chapter.</em>"
-
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/page.tsx
-msgctxt "DcXGUl"
-msgid "{chapter}: {course} course"
-msgstr "{chapter}: {course} course"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/edition-notice.tsx
 msgctxt "mHs85k"
