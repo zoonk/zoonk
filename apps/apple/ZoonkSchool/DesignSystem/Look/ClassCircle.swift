@@ -103,7 +103,8 @@ struct ClassCircle: View {
   }
 
   /// What its marks say, which no one reads in them.
-  private var words: String {
+  /// Its name and its marks, for VoiceOver.
+  var words: String {
     let mark: String? =
       switch state {
       case .accounted:

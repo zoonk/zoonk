@@ -329,7 +329,8 @@ struct PictureCard<Picture: View, Corner: View, Foot: View>: View {
     VStack(spacing: isSmall ? 24 : 18) {
       picture(isSmall ? 70 : 96)
       VStack(spacing: 6) {
-        words
+        // What its picture already says isn't written again.
+        if !name.isEmpty { words }
         foot
       }
     }
