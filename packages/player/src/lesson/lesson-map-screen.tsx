@@ -5,6 +5,7 @@ import { NetworkIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { PlayerReadScene } from "../components/player-read-scene";
 import { LessonMap } from "./_components/lesson-map";
+import { LessonMapSaid } from "./_components/screen-said";
 import { LessonActionBar } from "./lesson-action-bar";
 import { useLessonPlayerConfig } from "./lesson-player-context";
 import { LessonScreenFrame } from "./lesson-stage";
@@ -19,6 +20,7 @@ export function LessonMapScreen() {
 
   return (
     <>
+      <LessonMapSaid />
       <div className="flex flex-1 flex-col" data-slot="lesson-map-screen">
         <LessonScreenFrame turn={null}>
           <PlayerReadScene className="gap-5">

@@ -334,7 +334,7 @@ test.describe("Presses made before the page hydrates", () => {
     await expect(page.getByText("Reading the cloud", { exact: true })).toBeVisible();
 
     await expect(
-      page.getByText('What does the electron "cloud" show?', { exact: true }),
+      page.getByText('What does the electron "cloud" show?', { exact: true }).last(),
     ).toBeHidden();
 
     await expect

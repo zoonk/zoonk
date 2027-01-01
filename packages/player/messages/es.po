@@ -1989,11 +1989,13 @@ msgstr "Espacio {position}: {item}. Quitar."
 
 #. The numbered gap in a fill-in-the-blank sentence, read by screen readers.
 #: src/components/fill-blank-step.tsx
+#: src/lesson/_components/screen-said.tsx
 msgctxt "FmmJ_j"
 msgid "Blank {position}"
 msgstr "Espacio {position}"
 
 #: src/components/listening-step.tsx
+#: src/lesson/_components/screen-said.tsx
 msgctxt "aAmWaS"
 msgid "What do you hear?"
 msgstr "¿Qué escuchas?"
@@ -2007,11 +2009,13 @@ msgstr "Reproducir otra vez"
 #: src/components/listening-step.tsx
 #: src/components/reading-step.tsx
 #: src/components/translation-step.tsx
+#: src/lesson/_components/screen-said.tsx
 msgctxt "wCy_Tc"
 msgid "Translate"
 msgstr "Traduce"
 
 #: src/components/match-columns-step.tsx
+#: src/lesson/_components/screen-said.tsx
 msgctxt "fV1MzK"
 msgid "Match the pairs."
 msgstr "Une los pares."
@@ -2038,6 +2042,7 @@ msgstr "Reproducir despacio"
 
 #. [spoken-lead-in] Read by a screen reader before the other person's line in a lesson's conversation.
 #: src/components/reply-step.tsx
+#: src/lesson/_components/screen-said.tsx
 #: src/lesson/feedback/reply-conversation.tsx
 msgctxt "9-BMAt"
 msgid "They say:"
@@ -2050,6 +2055,7 @@ msgid "The conversation so far"
 msgstr "La conversación hasta ahora"
 
 #: src/components/translation-step.tsx
+#: src/lesson/_components/screen-said.tsx
 msgctxt "anLbqe"
 msgid "Which one means this?"
 msgstr "¿Cuál significa esto?"
@@ -2107,6 +2113,22 @@ msgstr "Idea {current} de {total}"
 msgctxt "NU9JUx"
 msgid "What you’ll learn in this lesson"
 msgstr "Lo que aprenderás en esta lección"
+
+#: src/lesson/_components/screen-said.tsx
+#: src/lesson/steps/summary-step.tsx
+msgctxt "RrCui3"
+msgid "Summary"
+msgstr "Resumen"
+
+#. A small diagram of this lesson's main ideas, drawn by the app. Not the chapter's mind map.
+#: src/lesson/_components/screen-said.tsx
+#: src/lesson/controls/lesson-map-sheet.tsx
+#: src/lesson/lesson-aside.tsx
+#: src/lesson/lesson-map-screen.tsx
+#: src/lesson/lesson-screen-menu.tsx
+msgctxt "Oku1XG"
+msgid "Lesson map"
+msgstr "Mapa de la lección"
 
 #. Opens practice on the mistakes that are ready to fix.
 #: src/lesson/access/lesson-access-screen.tsx
@@ -2249,15 +2271,6 @@ msgstr "Finalizar"
 msgctxt "cd_q95"
 msgid "Explain first"
 msgstr "Ver primero la explicación"
-
-#. A small diagram of this lesson's main ideas, drawn by the app. Not the chapter's mind map.
-#: src/lesson/controls/lesson-map-sheet.tsx
-#: src/lesson/lesson-aside.tsx
-#: src/lesson/lesson-map-screen.tsx
-#: src/lesson/lesson-screen-menu.tsx
-msgctxt "Oku1XG"
-msgid "Lesson map"
-msgstr "Mapa de la lección"
 
 #: src/lesson/controls/lesson-map-sheet.tsx
 msgctxt "NYTGIb"
@@ -2587,11 +2600,6 @@ msgstr "Este dispositivo no puede grabar tu voz."
 msgctxt "kPYFKc"
 msgid "Show the sentence"
 msgstr "Mostrar la frase"
-
-#: src/lesson/steps/summary-step.tsx
-msgctxt "RrCui3"
-msgid "Summary"
-msgstr "Resumen"
 
 #: src/lesson/steps/summary-step.tsx
 msgctxt "-LUe1w"

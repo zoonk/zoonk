@@ -4,6 +4,7 @@ import { QuestionOptionProvider } from "@zoonk/learn/_components/question-option
 import { getTaskAsideRootProps } from "@zoonk/learn/_components/task-layout";
 import { type SaveLesson, useLessonSaves } from "@zoonk/learn/saved-lessons/use-lesson-saves";
 import { PendingMoment } from "@zoonk/learn/session/pending-moment";
+import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { Activity, Suspense, lazy, useEffect, useRef, useState } from "react";
@@ -12,11 +13,12 @@ import { playScreen } from "../activities/play/load-play-screen";
 import { type PlayStep, getPlayStep } from "../activities/play/play-progress";
 import { SpeakScreen } from "../activities/speak/speak-activity";
 import { type ScreenTurn } from "../components/screen-turn";
+import { ScreenSaid } from "./_components/screen-said";
 import { isDrawnTry } from "./_utils/drawn-steps";
 import { LESSON_CONTENT_ID } from "./_utils/lesson-focus";
 import { isReadStep } from "./_utils/lesson-steps";
 import { LessonAccessScreen } from "./access/lesson-access-screen";
-import { LessonCompletionReady } from "./completion/lesson-completion-ready";
+import { LessonCompletion } from "./completion/lesson-completion";
 import { useCompletionProps } from "./completion/use-completion-props";
 import { LessonActionBar } from "./lesson-action-bar";
 import { BuddyAside, LessonAside } from "./lesson-aside";
@@ -41,35 +43,6 @@ import { useSwipeNavigation } from "./use-swipe-navigation";
 const ReopenSketch = lazy(() =>
   import("../activities/sketch/reopen-sketch").then((module) => ({ default: module.ReopenSketch })),
 );
-
-const LessonCompletionMoment = lazy(() =>
-  import("./completion/lesson-completion-moment").then((mod) => ({
-    default: mod.LessonCompletionMoment,
-  })),
-);
-
-function LessonCompletion() {
-  const { slots, soundsEnabled } = useLessonPlayerConfig();
-  const { actions, state } = useLessonPlayer();
-  const props = useCompletionProps();
-
-  if (state.completion?.status === "ready") {
-    return <LessonCompletionReady onFinish={actions.retryCompletion} />;
-  }
-
-  if (!props) {
-    return null;
-  }
-
-  const end = { ...props, soundsEnabled };
-
-  if (slots.completion) {
-    return slots.completion(end);
-  }
-
-  const story = <LessonCompletionMoment {...end} />;
-  return slots.completionProviders ? slots.completionProviders(story, soundsEnabled) : story;
-}
 
 const cannotSave: SaveLesson = async () => null;
 
@@ -111,6 +84,7 @@ function LessonContent() {
   if (screen.step?.kind === "activity" && screen.step.content.template === "speak") {
     return (
       <ScreenBarSlots key={screen.step.id}>
+        {turn && <ScreenSaid step={screen.step} />}
         <SpeakScreen stepId={screen.step.id} content={screen.step.content} />
       </ScreenBarSlots>
     );
@@ -119,6 +93,9 @@ function LessonContent() {
   if (playing) {
     return (
       <Suspense fallback={<ActivityCanvasSkeleton />}>
+        {turn && screen.step && screen.practice?.view === "bridge" && (
+          <ScreenSaid key={`said:${screen.step.id}`} step={screen.step} />
+        )}
         <PlayedLessonScreen key={shown?.key} {...playing} />
       </Suspense>
     );
@@ -167,6 +144,9 @@ function LessonScreen({
   const runtime = useLessonPlayer();
   const [left, setLeft] = useState(runtime);
   const [boardMisses, setBoardMisses] = useState<React.ReactNode>(null);
+  const isBridge = isShown && runtime.screen.practice?.view === "bridge";
+  const openedOnBridge = useFirstValue(isBridge);
+  const isNew = isShown && (turn !== null || isBridge !== openedOnBridge);
 
   if (isShown && left !== runtime) {
     setLeft(runtime);
@@ -176,6 +156,7 @@ function LessonScreen({
     <Activity mode={isShown ? "visible" : "hidden"}>
       <LessonPlayerRuntimeContext value={isShown ? runtime : left}>
         <LessonPrompt step={step}>
+          {isNew && <ScreenSaid key={String(isBridge)} step={step} />}
           <ScreenBarSlots>
             <div
               className="flex flex-1 flex-col"
