@@ -21,7 +21,7 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { AskForChangeSheet, useAskLabel } from "./ask-for-change";
 import { canChange } from "./can-change";
-import { PartsSheet, useAddPartLabel } from "./draft/add-part";
+import { PartsSheet } from "./draft/add-part";
 import { LeftOutSheet, useLeftOutLabel } from "./left-out-sheet";
 import { PickPicture } from "./pick-picture";
 import { type SeenTraining } from "./seen-training";
@@ -52,7 +52,6 @@ export function CourseMenu({
   const close = () => setOpened(null);
 
   const askLabel = useAskLabel();
-  const partLabel = useAddPartLabel();
   const leftOutLabel = useLeftOutLabel();
 
   const takeOff = useTakeOff({
@@ -73,7 +72,11 @@ export function CourseMenu({
         {parts && !isRequired && (
           <DropdownMenuItem onClick={() => setOpened("parts")}>
             <PlusIcon aria-hidden="true" />
-            {partLabel}
+            {t({
+              description:
+                "In a course's menu: adds a lesson, a practice, a test or something to sign.",
+              message: "Add to it",
+            })}
           </DropdownMenuItem>
         )}
         <DropdownMenuItem onClick={() => setOpened("name")}>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useCompany } from "@/components/app/company-context";
 import { useDayWords } from "@/components/given/day";
 import { useLanguageName } from "@/components/given/given-title";
 import { toFacePerson } from "@/components/look/to-face-person";
@@ -216,6 +217,7 @@ export function AboutIt({
   const format = useFormatter();
   const { canTeach, hard, helped, keeper, news, said, today, trainingId } = seen;
   const toDay = useDayWords(today);
+  const isClosed = useCompany()?.current.isClosed === true;
   const [opened, setOpened] = useState<"hard" | "news" | "said" | null>(null);
   const close = () => setOpened(null);
   const count = said.length + notes.length;
@@ -290,7 +292,7 @@ export function AboutIt({
             })}
           </AboutRow>
         )}
-        {canTeach && (
+        {canTeach && !isClosed && (
           <AboutRow
             name={t({
               description: "Beside a link that records a course somebody taught in a room.",

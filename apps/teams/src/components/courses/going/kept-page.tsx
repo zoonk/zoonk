@@ -1,11 +1,9 @@
-import { LESSONS_ACROSS } from "@/components/courses/draft/lesson-cards";
 import { SettleStillRight } from "@/components/courses/draft/settle-still-right";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getKeptCourse } from "@/lib/keep-right";
-import { getStillRightLessonPath } from "@/lib/training-paths";
-import { PictureCard, PictureCards } from "@zoonk/learn/_components/picture-card";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getExtracted } from "next-intl/server";
+import { KeptLessons } from "./kept-lessons";
 
 /** For whoever keeps it right and does nothing else with it: its lessons, and the one question. */
 export async function KeptPage({ company, trainingId }: { company: string; trainingId: string }) {
@@ -31,16 +29,7 @@ export async function KeptPage({ company, trainingId }: { company: string; train
           trainingId={trainingId}
         />
       )}
-      <PictureCards most={LESSONS_ACROSS}>
-        {lessons.map(({ id, picture, title: name }) => (
-          <PictureCard
-            key={id}
-            open={{ href: getStillRightLessonPath({ company, lessonId: id, trainingId }) }}
-            picture={picture}
-            title={name}
-          />
-        ))}
-      </PictureCards>
+      <KeptLessons company={company} lessons={lessons} trainingId={trainingId} />
     </PlaceChildPage>
   );
 }

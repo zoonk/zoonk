@@ -10,6 +10,7 @@ import { type SeenTraining } from "@/components/courses/seen-training";
 import { Give } from "@/components/give/give";
 import { ThingHead } from "@/components/look/thing-head";
 import { getCompanyPath } from "@/lib/company-paths";
+import { getKeptCourse } from "@/lib/keep-right";
 import { getSituations } from "@/lib/my-practice";
 import {
   getCourseChanges,
@@ -30,6 +31,7 @@ import { getExtracted } from "next-intl/server";
 import { listToAdd } from "../list-to-add";
 import { AboutIt } from "./about-it";
 import { GoingHead } from "./going-head";
+import { KeptLessons } from "./kept-lessons";
 import { Remind } from "./remind";
 import { type SeenProgress } from "./seen-progress";
 import { PeopleFaces, TeamBars } from "./who-has-it";
@@ -70,8 +72,20 @@ async function readNotes(company: string, trainingId: string) {
     .map(({ from, id, lesson, words }) => ({ from, id, lesson: lesson?.title ?? null, words }));
 }
 
-function Lessons({ company, training }: { company: string; training: SeenTraining }) {
+function LessonsSection({ children }: { children: React.ReactNode }) {
   const t = useExtracted();
+
+  return (
+    <PageSection>
+      <PageSectionTitle>
+        {t({ description: "Title of a page with the lessons of a course.", message: "Lessons" })}
+      </PageSectionTitle>
+      {children}
+    </PageSection>
+  );
+}
+
+function Lessons({ company, training }: { company: string; training: SeenTraining }) {
   const { editions, id, policy } = training;
 
   if (editions.length === 0) {
@@ -79,12 +93,9 @@ function Lessons({ company, training }: { company: string; training: SeenTrainin
   }
 
   return (
-    <PageSection>
-      <PageSectionTitle>
-        {t({ description: "Title of a page with the lessons of a course.", message: "Lessons" })}
-      </PageSectionTitle>
+    <LessonsSection>
       <LessonCards company={company} training={training} />
-    </PageSection>
+    </LessonsSection>
   );
 }
 
@@ -195,7 +206,11 @@ export async function LedPage({
 }: OfCourse & { seen: SeenProgress }) {
   const { keeper, trainingId } = seen;
 
-  const [back, notes] = await Promise.all([getBack(company), readNotes(company, trainingId)]);
+  const [back, notes, kept] = await Promise.all([
+    getBack(company),
+    readNotes(company, trainingId),
+    keeper?.canSay ? getKeptCourse({ company, trainingId }) : null,
+  ]);
 
   return (
     <PlaceChildPage
@@ -204,12 +219,25 @@ export async function LedPage({
       bar={!keeper?.canSay && <GoingBar company={company} isClosed={isClosed} seen={seen} />}
       header={<GoingHead color={color} company={company} seen={seen} />}
     >
-      {keeper?.canSay && <SettleStillRight company={company} cost={null} trainingId={trainingId} />}
+      {kept && (
+        <SettleStillRight
+          company={company}
+          cost={null}
+          fixer={kept.fixer}
+          trainingId={trainingId}
+        />
+      )}
       <Going
         about={<AboutIt company={company} making={null} notes={notes} seen={seen} />}
         company={company}
         seen={seen}
-      />
+      >
+        {kept && (
+          <LessonsSection>
+            <KeptLessons company={company} lessons={kept.lessons} trainingId={trainingId} />
+          </LessonsSection>
+        )}
+      </Going>
     </PlaceChildPage>
   );
 }
