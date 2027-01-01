@@ -9,6 +9,13 @@ export async function holdPerson(db: SchoolsDb, personId: string): Promise<void>
   await db.execute(sql`SELECT 1 FROM school_people WHERE id = ${personId}::uuid FOR NO KEY UPDATE`);
 }
 
+/** Several at once, always in one order, so two changes to the same ones wait instead of stopping each other. */
+export async function holdPeople(db: SchoolsDb, personIds: readonly string[]): Promise<void> {
+  await db.execute(sql`
+    SELECT 1 FROM school_people WHERE id = ANY(${sql.param([...personIds])}::uuid[])
+    ORDER BY id FOR NO KEY UPDATE`);
+}
+
 /** One that ended before its first day never began. */
 export const BEGAN = {
   RAW: (row) => gte(row.endsOn, row.startsOn),

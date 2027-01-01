@@ -8,6 +8,7 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { type SchoolsDb } from "../access/in-schools";
 import { seal } from "../access/seal";
 import { ROWS_A_WRITE } from "../due/rows-a-write";
+import { holdPeople } from "../people/enroll";
 import { toNameFields, toNumberFields } from "../people/person-fields";
 import { findLanguage } from "../people/read-language";
 import { type Filled } from "./import-content";
@@ -210,6 +211,26 @@ export async function saveContacts({
   return pickMade(rows, saved);
 }
 
+const OWNER = {
+  columns: { familyName: true, givenName: true, id: true, mergedIntoId: true },
+} as const;
+
+/** The record they sign in with, when the school once had two of them. */
+function toKeptId({ id, mergedIntoId }: Pick<SchoolPerson, "id" | "mergedIntoId">): string {
+  return mergedIntoId ?? id;
+}
+
+/** The adults of these children, by every record each child was joined with. */
+function findParents(db: SchoolsDb, childIds: readonly string[]) {
+  const ids = { in: [...childIds] };
+
+  return db.query.guardians.findMany({
+    columns: {},
+    where: { child: { OR: [{ id: ids }, { mergedIntoId: ids }] } },
+    with: { adult: OWNER, child: OWNER },
+  });
+}
+
 /**
  * A parent the list names hears from the school and sees their child. Who may pick a child up is never read
  * from a list: someone who knows says so.
@@ -225,7 +246,7 @@ export async function saveGuardians({
     return [];
   }
 
-  const rows = list.students.flatMap(({ adults, id }) =>
+  const named = list.students.flatMap(({ adults, id }) =>
     adults.map(({ adultId, relation }) => ({
       adultId: ids.get(adultId) ?? adultId,
       childId: ids.get(id) ?? id,
@@ -235,6 +256,25 @@ export async function saveGuardians({
       relation,
     })),
   );
+
+  const childIds = [...new Set(named.map(({ childId }) => childId))];
+  await holdPeople(db, childIds);
+
+  // Somebody may have joined two of them since the list was read.
+  const children = await db.query.schoolPeople.findMany({
+    ...OWNER,
+    where: { id: { in: childIds } },
+  });
+
+  const keptOf = new Map(children.map((child) => [child.id, toKeptId(child)]));
+  const links = await findParents(db, [...keptOf.values()]);
+
+  // Somebody already said what this adult may do, on one of the child's records. A list never says it again.
+  const known = new Set(links.map(({ adult, child }) => `${toKeptId(child)} ${toKeptId(adult)}`));
+
+  const rows = named
+    .map((row) => ({ ...row, childId: keptOf.get(row.childId) ?? row.childId }))
+    .filter(({ adultId, childId }) => !known.has(`${childId} ${adultId}`));
 
   for (const some of chunk(rows, ROWS_A_WRITE)) {
     // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
@@ -251,15 +291,6 @@ export async function saveGuardians({
 
 function toFullName({ familyName, givenName }: { familyName: string | null; givenName: string }) {
   return normalizeString([givenName, familyName].filter(Boolean).join(" "));
-}
-
-const OWNER = {
-  columns: { familyName: true, givenName: true, id: true, mergedIntoId: true },
-} as const;
-
-/** The record they sign in with, when the school once had two of them. */
-function toKeptId({ id, mergedIntoId }: Pick<SchoolPerson, "id" | "mergedIntoId">): string {
-  return mergedIntoId ?? id;
 }
 
 /** An adult whose name and phone the school has is the one it has, be they a parent, a teacher or both. */
@@ -289,14 +320,13 @@ export async function findAdults({
   );
 
   // With no phone in the list, the same name beside the same child is the same parent.
-  const parents = await db.query.guardians.findMany({
-    columns: { childId: true },
-    where: { childId: { in: students.map(({ id }) => id).filter((id) => isUuid(id)) } },
-    with: { adult: OWNER },
-  });
+  const parents = await findParents(
+    db,
+    students.map(({ id }) => id).filter((id) => isUuid(id)),
+  );
 
-  for (const { adult, childId } of parents) {
-    owners.set(`${toFullName(adult)} ${childId}`, toKeptId(adult));
+  for (const { adult, child } of parents) {
+    owners.set(`${toFullName(adult)} ${toKeptId(child)}`, toKeptId(adult));
   }
 
   const childrenOf = Map.groupBy(

@@ -1450,6 +1450,7 @@
     "./schools/people/change-grade": "./src/schools/people/change-grade.ts",
     "./schools/people/change-person": "./src/schools/people/change-person.ts",
     "./schools/people/class-choices": "./src/schools/people/class-choices.ts",
+    "./schools/people/custody": "./src/schools/people/custody.ts",
     "./schools/people/enrollments": "./src/schools/people/enrollments.ts",
     "./schools/people/family": "./src/schools/people/family.ts",
     "./schools/people/get-people": "./src/schools/people/get-people.ts",

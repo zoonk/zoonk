@@ -8,7 +8,7 @@ import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { signInToSchool, signOutOfSchool } from "../_test-utils/sign-in";
 import { ready } from "../_test-utils/test-school";
 import { changeSchool } from "../access/run-school-capability";
-import { addGuardian } from "../people/family";
+import { addGuardian } from "../people/custody";
 import { giveRole } from "../roles/staff-roles";
 import { emailFamilies, emailInvitations } from "./email-invitations";
 import { inviteStaff } from "./invite";

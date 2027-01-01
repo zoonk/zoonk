@@ -15,6 +15,7 @@ export function usePersonReasons(): Partial<Record<string, string>> {
     otherScale: t("They have open grades on another scale. Close those first, or take them out."),
     otherWay: t("Open the other person’s page and join them from there."),
     practiceSpace: t("Only first names until your school is confirmed."),
+    rightsApart: t("An adult may do more for one than for the other. Make them the same first."),
     sameClass: t("They’re in that class already."),
     sameNumber: t("Someone here already has that number."),
     sharedEmail: t("The student logs in with that adult’s email. Change one of the two first."),

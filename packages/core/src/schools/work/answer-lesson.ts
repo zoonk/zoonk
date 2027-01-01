@@ -350,7 +350,7 @@ export async function answerLessonTry({
   const verdict = await gradeLessonAnswer({
     answer,
     lesson: row.lesson,
-    listDecides: !row.lesson.targetLanguage,
+    listDecides: true,
     savedIsCorrect: saved && isScored(saved) ? saved.verdict === "right" : undefined,
     step,
     useModel: false,

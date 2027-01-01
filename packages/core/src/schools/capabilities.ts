@@ -61,16 +61,9 @@ import { removeNote, saveNote, seeNotes } from "./notes/person-notes";
 import { changeStudentGrade } from "./people/change-grade";
 import { addStudent, changePerson } from "./people/change-person";
 import { seeClassChoices } from "./people/class-choices";
+import { addGuardian, changeCustody, removeGuardian, seeCustody } from "./people/custody";
 import { leaveSchool, moveStudent, undoEnrollmentChange } from "./people/enrollments";
-import {
-  addContact,
-  addGuardian,
-  changeCustody,
-  removeGuardian,
-  seeContacts,
-  seeCustody,
-  stopContact,
-} from "./people/family";
+import { addContact, seeContacts, stopContact } from "./people/family";
 import {
   askToCorrectAlert,
   removeHealthNote,
