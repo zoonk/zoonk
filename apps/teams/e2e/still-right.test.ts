@@ -29,11 +29,7 @@ test("whoever keeps a course right is asked on their Home, reads it again and sa
 
   await page.goto(`/c/${company}`);
 
-  const asked = page.getByRole("button", { name: "Is “Safe lifting” still right?" });
   const cover = page.getByRole("heading", { name: "Is “Safe lifting” still right?" });
-
-  // It waits as a card behind what they were given, and a press brings it to the cover.
-  await asked.click();
 
   await expect(cover).toBeVisible();
 
@@ -51,7 +47,6 @@ test("whoever keeps a course right is asked on their Home, reads it again and sa
   await expect(page.getByText(HEAVY.reason)).toBeVisible();
 
   await page.goto(`/c/${company}`);
-  await asked.click();
   await page.getByRole("button", { name: "Still right" }).click();
 
   await expect(page.getByRole("heading", { name: "“Safe lifting” stays as it is" })).toBeVisible();
@@ -59,7 +54,7 @@ test("whoever keeps a course right is asked on their Home, reads it again and sa
   await page.reload();
 
   await expect(page.getByRole("heading", { level: 1, name: "Home" })).toBeAttached();
-  await expect(asked).toHaveCount(0);
+  await expect(cover).toHaveCount(0);
 
   expect(errors).toStrictEqual([]);
 });

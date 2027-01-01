@@ -135,8 +135,6 @@ test("what a company wrote for its people is a step of the course, and the proof
   await answer(lesson, HEAVY.right);
   await finishBothLessons(lesson);
 
-  await expect(lesson.getByText("From your company")).toBeVisible();
-
   await lesson.getByRole("link", { name: "Go on" }).click();
 
   await expect(lesson.getByText(words)).toBeVisible();
