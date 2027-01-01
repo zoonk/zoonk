@@ -42,8 +42,9 @@ class LessonVisit(
             }
     }
 
+    /** Opening a lesson at its end, as a phone that gave up the app's memory does, isn't finishing it. */
     fun finish() {
-        if (isFinished) return
+        if (isFinished || !isOpened) return
         isFinished = true
         tell(LessonVisitInput(finished = true))
     }

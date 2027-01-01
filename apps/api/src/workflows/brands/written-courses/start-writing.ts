@@ -27,7 +27,8 @@ export async function waitForGoalCourse({
 
   const runId = await startWriting({ analytics, target: written.target });
 
-  if (!(await waitForRun(runId, "1s"))) {
+  // Longer than that course waits for the one it opens on (`nameCulture`).
+  if (!(await waitForRun(runId, "5s"))) {
     throw new Error("The lessons of this course couldn't be named.");
   }
 }

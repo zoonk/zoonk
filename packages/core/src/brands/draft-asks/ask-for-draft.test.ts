@@ -78,6 +78,18 @@ describe(askForDraft, () => {
     await expect(press(organizationId)).resolves.toStrictEqual({ status: "asked" });
   });
 
+  it("gives a company without a plan one lesson when two people start it both ways at once", async () => {
+    const organizationId = await freeCompany();
+    const input = { draft: DRAFT, id: crypto.randomUUID() };
+
+    const answers = await Promise.all([
+      press(organizationId),
+      startLessonDraft({ input, organizationId }),
+    ]);
+
+    expect(answers.filter(({ status }) => status === "subscriptionNeeded")).toHaveLength(1);
+  });
+
   it("sets the money aside once, and refuses the next start when the limit is full", async () => {
     const { organization, organizationId, owner } = await payingCompany();
     await signInAs(owner);

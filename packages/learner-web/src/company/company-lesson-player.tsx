@@ -73,18 +73,22 @@ function FollowVisit({
   const { screen, state } = useLessonPlayer();
   const { engaged, localPlace } = state;
   const { status } = useLearnerSummary();
-  const isBack = isResumed && status !== "not-loaded";
   const stepId = screen.step?.id;
   const isDone = useRef(false);
 
   // Before anything the visit says, so all of it goes with who they are.
   useEffect(() => {
-    if ((engaged || isBack) && status === "ready") {
+    if ((engaged || isResumed) && status === "ready") {
       visit?.knowPerson();
     }
-  }, [engaged, isBack, status, visit]);
+  }, [engaged, isResumed, status, visit]);
 
-  const { isLast } = useLessonVisit({ isBack, steps, visit });
+  const { isLast } = useLessonVisit({
+    isBack: isResumed,
+    isKnown: status !== "not-loaded",
+    steps,
+    visit,
+  });
 
   useEffect(() => {
     if (engaged && isLast) {

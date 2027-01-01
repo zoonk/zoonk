@@ -50,8 +50,8 @@ internal fun ProductClip(
     val pictures = LocalPrivatePictures.current
     val isStill = animationsOff()
     var plays by rememberSaveable(url) { mutableStateOf(!isStill) }
-    var failed by remember(url) { mutableStateOf(false) }
     val player = remember(url, pictures?.session) { ExoPlayer.Builder(context).silentLoop(url, pictures) }
+    var failed by remember(player) { mutableStateOf(false) }
 
     DisposableEffect(player) {
         val listener =

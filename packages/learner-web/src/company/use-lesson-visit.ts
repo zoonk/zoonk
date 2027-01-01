@@ -7,14 +7,17 @@ import { type LessonVisit } from "./lesson-visit";
 
 export function useLessonVisit({
   isBack = false,
+  isKnown = true,
   steps,
   visit,
 }: Pick<PlayableLibraryLesson, "steps"> & {
   /**
-   * They opened it before, and it's known who they are. Said at once: a finish counts only some
-   * seconds after the opening, and the end may be a press away.
+   * They opened it before. Said at once: a finish counts only some seconds after the opening, and
+   * the end may be a press away.
    */
   isBack?: boolean;
+  /** Who they are, or that nobody is signed in. A finish counts only for whoever was seen to open the lesson. */
+  isKnown?: boolean;
   visit: LessonVisit | null;
 }): { isLast: boolean } {
   const { screen, state } = useLessonPlayer();
@@ -27,14 +30,14 @@ export function useLessonVisit({
       visit?.reach(stepId);
     }
 
-    if (engaged || isBack) {
+    if (isKnown && (engaged || isBack)) {
       visit?.open();
     }
 
-    if (engaged && isLast) {
+    if (isKnown && engaged && isLast) {
       visit?.finish();
     }
-  }, [engaged, isBack, isLast, stepId, visit]);
+  }, [engaged, isBack, isKnown, isLast, stepId, visit]);
 
   const leave = useEffectEvent(() => visit?.leave());
 
