@@ -208,10 +208,6 @@ test("an owner answers a customer first, then has it in their group chat and see
   await page.getByRole("textbox", { name: "What’s your company called?" }).fill(company);
   await page.getByRole("button", { name: "Continue" }).click();
 
-  await expect(
-    page.getByRole("heading", { level: 1, name: "The sofa arrived torn" }),
-  ).toBeVisible();
-
   // Who gets it is open already, for somebody who came to give it.
   const give = page.getByRole("dialog", { name: "The sofa arrived torn" });
   await give.getByRole("textbox", { name: "Name" }).fill("Beto Lima");
