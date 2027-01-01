@@ -134,8 +134,8 @@ public struct Room: Codable, Hashable, Sendable {
   public let subjects: [Choice]
   public let skills: [Choice]
   public let lessons: [Titled]
-  /// What the class is at, for when nothing can be asked about it yet.
-  public let topics: [Titled]
+  /// The one official topic the class is at, when there's nothing to ask and no lesson to show.
+  public let topic: Titled?
   /// The tables of the class's last race, by enrollment.
   public let teams: [[String]]
   /// Nil when nothing of this class's can be asked yet.
@@ -144,7 +144,7 @@ public struct Room: Codable, Hashable, Sendable {
   public init(
     classID: String, className: String, classSubjectID: String, day: String, seenBy: String,
     languages: [String], offersCards: Bool, students: [Student], subjects: [Choice] = [],
-    skills: [Choice] = [], lessons: [Titled] = [], topics: [Titled] = [],
+    skills: [Choice] = [], lessons: [Titled] = [], topic: Titled? = nil,
     teams: [[String]] = [], set: Questions?
   ) {
     self.classID = classID
@@ -158,7 +158,7 @@ public struct Room: Codable, Hashable, Sendable {
     self.subjects = subjects
     self.skills = skills
     self.lessons = lessons
-    self.topics = topics
+    self.topic = topic
     self.teams = teams
     self.set = set
   }

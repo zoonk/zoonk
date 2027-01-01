@@ -60,7 +60,7 @@ struct FaceWall: View {
         // The student's own page has all of it.
         if !person.notes.alerts.isEmpty {
           AlertWords(words: person.notes.alerts.joined(separator: ", "))
-            .lineLimit(2)
+            .lineLimit(4)
         }
       }
       .multilineTextAlignment(.center)

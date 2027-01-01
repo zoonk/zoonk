@@ -68,7 +68,11 @@ private struct RoomBefore: View {
       case .idle, .loading: PageLoading()
       }
     }
-    .taskTitle(Text(verbatim: read.value?.className ?? ""))
+    .taskTitle(
+      Text(
+        "Ask the class", tableName: "Teacher",
+        comment: "[button] A teacher asks questions to a whole class at once.")
+    )
     .taskClose { CloseButton { dismiss() } }
     .loads(read, refreshable: false)
   }
@@ -237,35 +241,43 @@ private struct RoomStart: View {
   /// A class whose lessons ask with pictures has no questions of this kind, and its lessons go on the
   /// wall whole.
   @ViewBuilder private var nothingToAsk: some View {
-    if room.lessons.isEmpty {
-      Section {
-        SchoolShelf {
-          SchoolCover(
-            .kind(.plan), title: String(localized: "Plan a lesson first", table: "Teacher"),
-            line: String(localized: "Its questions show up here", table: "Teacher")
-          ) {
-            WebPageButton(
-              words: Text(
-                "Open the plan", tableName: "Teacher",
-                comment: "[button] Opens what a class is going to be taught."),
-              page: WebAddress.school(
-                "classes/\(room.classID)/plan", query: ["subject": room.classSubjectID])
-            )
-            .buttonStyle(.mainAction)
-          }
-        }
-        .listBlock()
+    Section {
+      if room.lessons.isEmpty {
+        SchoolShelf { planFirst }.listBlock()
+      } else {
+        lessons.listBlock()
       }
-    } else {
-      Section { lessons.listBlock() }
     }
+  }
 
-    if !room.topics.isEmpty {
-      Section {
-        titled(room.topics) {
-          WebAddress.school("library/\($0.id)/plan", query: ["class": room.classSubjectID])
-        }
-        .listBlock()
+  /// Nothing was planned yet, so its next topic is, and its questions are here after that.
+  private var planFirst: some View {
+    SchoolCover(
+      room.topic.map { .picture($0.picture, fallback: PictureKind.lesson.sticker) } ?? .kind(.plan),
+      title: room.topic?.title ?? String(localized: "Plan a lesson first", table: "Teacher"),
+      line: room.topic == nil
+        ? String(localized: "Its questions show up here", table: "Teacher")
+        : String(localized: "Its questions show up here once it’s planned", table: "Teacher"),
+      ground: room.topic == nil ? .next : .unwritten
+    ) {
+      if let topic = room.topic {
+        WebPageButton(
+          words: Text(
+            "Make the plan", tableName: "Teacher",
+            comment: "[button] Has a class's plan written, with its lessons."),
+          page: WebAddress.school(
+            "library/\(topic.id)/plan", query: ["class": room.classSubjectID])
+        )
+        .buttonStyle(.mainAction)
+      } else {
+        WebPageButton(
+          words: Text(
+            "Open the plan", tableName: "Teacher",
+            comment: "[button] Opens what a class is going to be taught."),
+          page: WebAddress.school(
+            "classes/\(room.classID)/plan", query: ["subject": room.classSubjectID])
+        )
+        .buttonStyle(.mainAction)
       }
     }
   }
