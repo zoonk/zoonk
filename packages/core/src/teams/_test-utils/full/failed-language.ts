@@ -2,6 +2,7 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { readOurs, setLesson } from "../law-jobs";
 import { type TeamsWorld } from "../teams-world";
 import { type FullRead } from "./full-read";
+import { giveOne } from "./give-one";
 import { takeUpLaw } from "./law-reads";
 
 /** No other test has this one, since what fails here fails for every company there is. */
@@ -31,17 +32,7 @@ async function failSpanish(world: TeamsWorld): Promise<{ trainingId: string }> {
     .set({ language: "es" })
     .where(eq(tables.teamsPeople.id, people.carla.id));
 
-  const { id: assignmentId } = foundRow(
-    await client
-      .insert(tables.teamsAssignments)
-      .values({ kind: "training", trainingId })
-      .returning(),
-  );
-
-  await client
-    .insert(tables.teamsWorks)
-    .values({ assignmentId, kind: "training", personId: people.carla.id, trainingId });
-
+  await giveOne(world, { personId: people.carla.id, trainingId });
   return { trainingId };
 }
 
