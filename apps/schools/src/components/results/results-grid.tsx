@@ -44,7 +44,6 @@ function Square({ cell, name }: { cell: GridCell | undefined; name: string }) {
 
   return (
     <LearnLink
-      aria-label={`${name}, ${label}`}
       className={cn(
         SQUARE_CLASS,
         "focus-visible:ring-ring/50 press outline-none focus-visible:ring-[3px]",
@@ -53,14 +52,22 @@ function Square({ cell, name }: { cell: GridCell | undefined; name: string }) {
       data-low={isLow(share) || undefined}
       href={href}
     >
+      <span className="sr-only">{`${name}, ${label}`}</span>
       {isWriting ? (
         <KindPicture className="size-8 sm:size-10" kind="writing" />
       ) : (
-        <span className="text-lg font-semibold tracking-tight tabular-nums sm:text-2xl">
+        <span
+          aria-hidden="true"
+          className="text-lg font-semibold tracking-tight tabular-nums sm:text-2xl"
+        >
           {value}
         </span>
       )}
-      {was && <span className="text-muted-foreground text-xs tabular-nums">{was}</span>}
+      {was && (
+        <span aria-hidden="true" className="text-muted-foreground text-xs tabular-nums">
+          {was}
+        </span>
+      )}
     </LearnLink>
   );
 }

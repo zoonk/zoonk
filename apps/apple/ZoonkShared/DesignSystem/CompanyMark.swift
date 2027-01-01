@@ -8,6 +8,8 @@ struct CompanyMark: View {
   private let place: String?
   /// One larger letter, where two are too small to read.
   private let isTiny: Bool
+  /// Its letters have to be read by everybody, and not only look right on its color.
+  private var isReadable = false
 
   @Environment(\.imageLoader) private var images
   @Environment(\.displayScale) private var displayScale
@@ -47,6 +49,12 @@ struct CompanyMark: View {
   }
 
   private static let mostGrowth = 1.6
+
+  func readable() -> CompanyMark {
+    var mark = self
+    mark.isReadable = true
+    return mark
+  }
 
   private var initials: String {
     guard let brand else { return String((place ?? product?.name ?? "").prefix(1)).uppercased() }
@@ -110,6 +118,7 @@ struct CompanyMark: View {
 
   private var ink: Color {
     guard let brand else { return place == nil ? Color(.foreground) : .mutedForeground }
-    return brand.color.map { $0.takesBlackInk ? .black : .white } ?? Color(.background)
+    return brand.color.map { (isReadable ? $0.readsInBlack : $0.takesBlackInk) ? .black : .white }
+      ?? Color(.background)
   }
 }

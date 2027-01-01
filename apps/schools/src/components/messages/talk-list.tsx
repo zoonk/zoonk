@@ -11,7 +11,7 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PersonFace } from "@zoonk/learn/_components/person-face";
-import { CompanyMark } from "@zoonk/ui/components/company-mark";
+import { SchoolCrest } from "../class/school-crest";
 import { ClassCircle } from "../look/class-circle";
 import { AudienceName } from "./audience-name";
 import { LastWhen, LastWords } from "./last-said";
@@ -32,12 +32,7 @@ function Who({
   return audience?.className ? (
     <ClassCircle isNamed name={audience.className} size={48} />
   ) : (
-    <CompanyMark
-      className="size-12"
-      color={school?.color}
-      logo={school?.crestUrl}
-      name={school?.name ?? ""}
-    />
+    <SchoolCrest className="size-12" school={school} />
   );
 }
 

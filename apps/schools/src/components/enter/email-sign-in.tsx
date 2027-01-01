@@ -11,9 +11,9 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { SchoolCrest } from "../class/school-crest";
 import { type CodeProblem } from "../family/family-code";
 import { StepPage } from "../setup/step-page";
 import { AddressDoor, type AskedCode, TypedCodeStep } from "./address-door";
@@ -39,7 +39,7 @@ function SchoolStep({
         {schools.map(({ color, crestUrl, id, name }) => (
           <ListRowButton disabled={isEntering} key={id} onClick={() => onPicked(id)}>
             <ListRowLeading>
-              <CompanyMark className="size-7" color={color} logo={crestUrl} name={name} />
+              <SchoolCrest className="size-7" school={{ color, crestUrl, name }} />
             </ListRowLeading>
             <ListRowContent>
               <ListRowTitle>{name}</ListRowTitle>

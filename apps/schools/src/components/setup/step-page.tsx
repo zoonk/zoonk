@@ -1,6 +1,6 @@
 import { PlaceBack } from "@zoonk/learn/shell/place-back";
-import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { StepFrame } from "@zoonk/ui/components/step-frame";
+import { SchoolCrest } from "../class/school-crest";
 import { type PictureKind, getKindPicture } from "../look/kind-stickers";
 import { QuestionPage } from "../look/question-page";
 
@@ -33,12 +33,7 @@ export function StepPage({
       {back ? <PlaceBack {...back} /> : start}
       {school && (
         <>
-          <CompanyMark
-            className="size-7"
-            color={school.color}
-            logo={school.crestUrl}
-            name={school.name}
-          />
+          <SchoolCrest className="size-7" school={school} />
           <span className="truncate text-sm font-semibold">{school.name}</span>
         </>
       )}

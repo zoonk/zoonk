@@ -29,6 +29,7 @@ export function toInitials(name: string, count: number): string {
 export function CompanyMark({
   className,
   color,
+  ink = color ? getCompanyInk(color) : undefined,
   isTiny = false,
   logo,
   name,
@@ -36,6 +37,8 @@ export function CompanyMark({
   className?: string;
   /** `#rrggbb`. */
   color?: string | null;
+  /** Its letters' color, where they have to be read by everybody and not only look right on `color`. */
+  ink?: string;
   /** One larger letter, where two are too small to read. */
   isTiny?: boolean;
   logo?: string | null;
@@ -66,7 +69,7 @@ export function CompanyMark({
         className,
       )}
       data-slot="company-mark"
-      style={color ? { backgroundColor: color, color: getCompanyInk(color) } : undefined}
+      style={color ? { backgroundColor: color, color: ink } : undefined}
     >
       <span className={isTiny ? "text-[66cqw] leading-none" : LETTERS_CLASS}>
         {toInitials(name, isTiny ? 1 : 2)}

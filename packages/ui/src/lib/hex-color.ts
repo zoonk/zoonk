@@ -40,6 +40,11 @@ export function getContrast(one: string, other: string): number {
   return (Math.max(first, second) + GLARE) / (Math.min(first, second) + GLARE);
 }
 
+/** Black or white letters, whichever is further from a `#rrggbb`: 4.5 at least, on any color. */
+export function getReadableInk(color: string): "#000000" | "#ffffff" {
+  return getContrast(color, "#000000") > getContrast(color, "#ffffff") ? "#000000" : "#ffffff";
+}
+
 /** `share` of one `#rrggbb` over another. */
 export function mixColors(over: string, under: string, share: number): string {
   const top = toChannels(over);

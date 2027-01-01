@@ -32,7 +32,10 @@ data class ShownSchool(
     val crestUrl: String?,
 )
 
-/** A school's own mark, or its initials on its color. [isNamed] says whose it is where no name is beside it. */
+/**
+ * A school's own mark, or its initials on its color, in letters everybody can read whatever color it picked. [isNamed]
+ * says whose it is where no name is beside it.
+ */
 @Composable
 fun SchoolCrest(
     school: ShownSchool,
@@ -41,7 +44,7 @@ fun SchoolCrest(
     isNamed: Boolean = false,
 ) {
     val named = if (isNamed) Modifier.semantics { contentDescription = school.name } else Modifier
-    Box(named) { CompanyMark(BrandMark(school.name, school.crestUrl, school.color), modifier, companyMarkSize(size)) }
+    Box(named) { CompanyMark(BrandMark(school.name, school.crestUrl, school.color), modifier, companyMarkSize(size), isReadable = true) }
 }
 
 @Composable

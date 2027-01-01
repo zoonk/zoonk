@@ -7,7 +7,6 @@ import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { WithPathname } from "@zoonk/learner-web/frame/with-pathname";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,6 +20,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { ChevronDownIcon, KeyRoundIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";
+import { SchoolCrest } from "../class/school-crest";
 
 type MenuSchool = {
   color: string | null;
@@ -52,12 +52,7 @@ function SchoolOption({ school }: { school: MenuSchool }) {
 
   return (
     <DropdownMenuRadioItem className="gap-3 py-2" closeOnClick value={school.id}>
-      <CompanyMark
-        className="size-8"
-        color={school.color}
-        logo={school.crestUrl}
-        name={school.name}
-      />
+      <SchoolCrest className="size-8" school={school} />
       <span className="flex min-w-0 flex-col">
         <span className="font-medium wrap-anywhere">{school.name}</span>
         {what && <span className="text-muted-foreground text-xs">{what}</span>}
@@ -105,12 +100,7 @@ function Menu({
         className="hover:bg-muted/60 aria-expanded:bg-muted focus-visible:ring-ring/50 hit-area relative flex h-8 min-w-0 items-center gap-2.5 rounded-md px-1 outline-none focus-visible:ring-[3px] aria-busy:opacity-60 max-[20rem]:gap-1.5 lg:flex-1"
         title={current.name}
       >
-        <CompanyMark
-          className="size-7"
-          color={current.color}
-          logo={current.crestUrl}
-          name={current.name}
-        />
+        <SchoolCrest className="size-7" school={current} />
         <span className="lg:text-compact line-clamp-2 min-w-0 text-left text-sm leading-4 font-semibold tracking-tight lg:flex-1">
           {current.name}
         </span>

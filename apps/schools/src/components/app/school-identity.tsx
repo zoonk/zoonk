@@ -4,10 +4,10 @@ import { getWords } from "@zoonk/core/schools/places/place-words";
 import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { PlaceIdentity, PlaceIdentitySkeleton } from "@zoonk/learn/shell/place-identity";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { SiteLogo } from "@zoonk/ui/components/site-logo";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
+import { SchoolCrest } from "../class/school-crest";
 import { SchoolMenu } from "./school-menu";
 
 /** Who this place belongs to: ours, until the person is in a school. */
@@ -40,14 +40,7 @@ async function CurrentSchool() {
     return (
       <PlaceIdentity
         href="/today"
-        mark={
-          <CompanyMark
-            className="size-7"
-            color={school.color}
-            logo={school.crestUrl}
-            name={school.name}
-          />
-        }
+        mark={<SchoolCrest className="size-7" school={school} />}
         name={school.name}
       />
     );

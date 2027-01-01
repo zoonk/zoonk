@@ -40,15 +40,13 @@ function RowName({ row: { code, itemId, name } }: { row: Row }) {
     </>
   );
 
-  // An exam's own words can take four lines. The rest is a press away.
-  const shape = "line-clamp-2 leading-snug";
-
   return itemId ? (
     <SchoolLink
-      className={`${shape} focus-visible:ring-ring/50 rounded-sm outline-none hover:underline focus-visible:ring-[3px]`}
+      className="focus-visible:ring-ring/50 flex min-h-11 items-center rounded-sm outline-none hover:underline focus-visible:ring-[3px] sm:min-h-9"
       href={getItemPath({ itemId })}
     >
-      {words}
+      {/* An exam's own words can take four lines. The rest is a press away. */}
+      <span className="line-clamp-2 leading-snug">{words}</span>
     </SchoolLink>
   ) : (
     <span className="leading-snug">{words}</span>
@@ -69,7 +67,7 @@ function SkillRows({ rows }: { rows: readonly Row[] }) {
 
   return (
     <div className="flex flex-col items-start gap-5">
-      <ul className="flex w-full flex-col gap-4">
+      <ul className="flex w-full flex-col gap-4 has-[a]:gap-2">
         {shown.map((row) => (
           <li
             className="grid grid-cols-[minmax(0,1fr)_2.75rem] items-center gap-x-4 gap-y-2 text-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2.75rem]"

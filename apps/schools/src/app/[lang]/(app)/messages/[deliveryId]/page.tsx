@@ -1,4 +1,5 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { SchoolCrest } from "@/components/class/school-crest";
 import { SchoolLine } from "@/components/family/school-line";
 import { ThingHead } from "@/components/look/thing-head";
 import { OwnMessage, Talk } from "@/components/messages/talk";
@@ -17,7 +18,6 @@ import { type MySchool, getMyAreas, getMySchools } from "@zoonk/core/schools/sch
 import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
-import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -155,14 +155,7 @@ function TalkHead({
     />
   ) : (
     <ThingHead
-      art={
-        <CompanyMark
-          className="size-full"
-          color={school?.color}
-          logo={school?.crestUrl}
-          name={school?.name ?? ""}
-        />
-      }
+      art={<SchoolCrest className="size-full" school={school} />}
       line={line}
       title={school?.name ?? ""}
     />

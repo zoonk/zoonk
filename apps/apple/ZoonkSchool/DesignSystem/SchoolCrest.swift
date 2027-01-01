@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// A school's own mark, or its initials on its color. `isNamed` says whose it is where no name is
-/// beside it.
+/// A school's own mark, or its initials on its color, in letters everybody can read whatever color it
+/// picked. `isNamed` says whose it is where no name is beside it.
 struct SchoolCrest: View {
   let name: String
   let color: String?
@@ -16,6 +16,7 @@ struct SchoolCrest: View {
         color: color.flatMap(BrandColor.init)),
       size: size
     )
+    .readable()
     // As a face does, it stays its size beside larger words, which need the room.
     .dynamicTypeSize(.large)
 

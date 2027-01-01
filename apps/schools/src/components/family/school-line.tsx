@@ -1,6 +1,6 @@
-import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { cn } from "@zoonk/ui/lib/utils";
+import { SchoolCrest } from "../class/school-crest";
 
 export type ShownSchool = {
   color: string | null;
@@ -28,14 +28,7 @@ export function SchoolLine({
         isInRow ? "text-xs" : "text-sm",
       )}
     >
-      {school && (
-        <CompanyMark
-          className={isInRow ? "size-5" : "size-6"}
-          color={school.color}
-          logo={school.crestUrl}
-          name={school.name}
-        />
-      )}
+      {school && <SchoolCrest className={isInRow ? "size-5" : "size-6"} school={school} />}
       <span className="min-w-0 wrap-break-word">
         <FactSegments facts={[className, school?.name]} />
       </span>

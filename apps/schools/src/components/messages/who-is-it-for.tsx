@@ -7,11 +7,11 @@ import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { PictureRow } from "@zoonk/learn/_components/picture-row";
 import { LearnLink } from "@zoonk/learn/learn-link";
-import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { Input } from "@zoonk/ui/components/input";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useState } from "react";
+import { SchoolCrest } from "../class/school-crest";
 import { ClassCircle } from "../look/class-circle";
 import { useTalkName } from "./talk-name";
 
@@ -160,12 +160,7 @@ export function WhoIsItFor({
                   className="press focus-visible:ring-ring/50 block rounded-xl outline-none focus-visible:ring-[3px]"
                   href={`/messages/new?school=${school.id}`}
                 >
-                  <CompanyMark
-                    className="size-18"
-                    color={school.color}
-                    logo={school.crestUrl}
-                    name={school.name}
-                  />
+                  <SchoolCrest className="size-18" school={school} />
                   <span className="sr-only">
                     {t({
                       description: "A message goes to every family of the school.",

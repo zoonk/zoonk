@@ -1,10 +1,10 @@
 import { getGround } from "@zoonk/learn/_components/ground";
 import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { LearnLink } from "@zoonk/learn/learn-link";
-import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getTextDirection } from "@zoonk/utils/text-direction";
 import { ChevronRightIcon } from "lucide-react";
+import { SchoolCrest } from "../class/school-crest";
 import { ReadAloudButton } from "./read-aloud-button";
 import { type ShownSchool } from "./school-line";
 
@@ -90,12 +90,7 @@ export function QuestionPanel({
       {from ? (
         <PersonFace isNamed person={from} size={40} />
       ) : (
-        <CompanyMark
-          className="size-10"
-          color={school?.color}
-          logo={school?.crestUrl}
-          name={school?.name ?? ""}
-        />
+        <SchoolCrest className="size-10" school={school} />
       )}
       <span className="min-w-0 text-base leading-snug font-medium wrap-anywhere">{asker}</span>
     </>

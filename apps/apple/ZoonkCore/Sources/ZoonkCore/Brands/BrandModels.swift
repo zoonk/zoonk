@@ -86,6 +86,12 @@ public struct BrandColor: Equatable, Hashable, Sendable {
     return 0.2104542553 * long + 0.7936177850 * medium - 0.0040720468 * short > 0.71
   }
 
+  /// Black letters where WCAG counts them further from it than white ones, so they read on any color: 4.5 at least.
+  public var readsInBlack: Bool {
+    let light = 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue)
+    return (light + 0.05) / 0.05 > 1.05 / (light + 0.05)
+  }
+
   private func linear(_ channel: Double) -> Double {
     channel <= 0.04045 ? channel / 12.92 : pow((channel + 0.055) / 1.055, 2.4)
   }

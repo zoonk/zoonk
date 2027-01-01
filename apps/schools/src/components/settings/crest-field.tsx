@@ -4,11 +4,11 @@ import { saveCrestAction } from "@/lib/school-look-actions";
 import { useSayItSaved } from "@/lib/use-setting-change";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { PictureField } from "@zoonk/learner-web/components/picture-field";
-import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";
+import { SchoolCrest } from "../class/school-crest";
 
 /** The school's crest, or its initials on its color until it has one. */
 export function CrestField({
@@ -66,7 +66,7 @@ export function CrestField({
         tooBig: t("That picture is over 4 MB. Choose a smaller one."),
       }}
     >
-      <CompanyMark className="size-14" color={color} logo={crestUrl} name={name} />
+      <SchoolCrest className="size-14" school={{ color, crestUrl, name }} />
     </PictureField>
   );
 }
