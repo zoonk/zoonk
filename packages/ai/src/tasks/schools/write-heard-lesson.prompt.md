@@ -52,7 +52,7 @@ The lesson opens with a `see` and ends with a `pick`. It has at least two of eac
 
 For each one, in `options`:
 
-- `says`: the name of what's drawn, as the voice says it when the child touches it: "a duck", "three apples". Two to four words, never more. It never tells whether it's right.
+- `says`: the name of what's drawn, as the voice says it when the child touches it: "a duck", "three apples". Two to four words, never more, and in a lesson on sounds the name alone: "duck", since "a duck" starts with another sound. It never tells whether it's right.
 - `picture`, with its `prompt` and `alt`. `isRight`.
 - `feedback`: what the voice says after they check. For the right one, why it's right: "Duck starts like door." For a wrong one, what it is or does, then what to try: "Milk starts like moon. Listen for the start of cat." It never names the right one, since they get another try.
 

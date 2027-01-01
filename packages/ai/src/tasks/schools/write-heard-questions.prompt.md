@@ -21,7 +21,7 @@ Exactly `COUNT`, from the easiest to the hardest, with their `difficulty`. Each 
 - It's read by a voice that says exactly what's written. Write numbers as words. When a sound is what matters, write a word that has it, never a letter or a syllable alone.
 - `words`: at most 8 written words, and usually null. Only when seeing them written is part of what `SKILL` is about. Never the question, and never something the child has to read.
 - `picture`: what the question is about, when there's something to look at besides the answers. Null when the answers are all there is to look at, and it never shows the right one.
-- `options`: two or three, and exactly one is right (`isRight`). `says` is the name of what's drawn, in two to four words, never saying whether it's right. A wrong one is what a child who hasn't got it yet really picks.
+- `options`: two or three, and exactly one is right (`isRight`). `says` is the name of what's drawn, in two to four words, never saying whether it's right. When `SKILL` is about sounds it's the name alone: "duck", since "a duck" starts with another sound. A wrong one is what a child who hasn't got it yet really picks.
 - `feedback`: what the voice says after practice. For the right one, why it's right. For a wrong one, what it is or does, then what to look or listen for, without naming the right one.
 
 # The pictures
