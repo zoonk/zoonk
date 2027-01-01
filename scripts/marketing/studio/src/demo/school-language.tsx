@@ -102,9 +102,10 @@ export function DuolingoClasses() {
             rows: [],
             samePerson: [],
             sharedName: null,
+            teaches: [],
           },
           duolingo: null,
-          grades: grades.map(({ key, name }) => ({ key, mayLearn: true, name })),
+          grades: grades.map(({ key, name, short }) => ({ key, mayLearn: true, name, short })),
           keepsRecords: true,
           left: 0,
           leftOut: [],
@@ -120,7 +121,7 @@ export function DuolingoClasses() {
 /** A class's week in a language: who did their minutes, and how far everybody else is. */
 export function LanguageWeek() {
   const { students } = useCast();
-  const { code } = useMainLanguage();
+  const { code, name } = useMainLanguage();
 
   const weeks = Array.from({ length: WEEKS }, (_, back): Week => ({
     from: addIsoDays({ day: MONDAY, days: -back * DAYS_PER_WEEK }),
@@ -138,6 +139,7 @@ export function LanguageWeek() {
   return (
     <SchoolApp at="/classes">
       <Roster
+        className={name}
         classSubjectId={toId(1)}
         index={0}
         report={{
@@ -197,6 +199,7 @@ export function LanguageDay() {
                 message: "At lunch",
               }),
             },
+            lessonOn: toId(3),
             targetLanguage: code,
             week: { minutes: SO_FAR, target: TARGET },
           }}

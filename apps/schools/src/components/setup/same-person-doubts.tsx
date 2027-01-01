@@ -46,7 +46,7 @@ export function SamePersonDoubts({
   onAnswer,
 }: {
   doubts: Doubt[];
-  onAnswer: (id: string, answers: Partial<ListAnswers>) => void;
+  onAnswer: (answers: Partial<ListAnswers>) => void;
 }) {
   const t = useExtracted();
   const toLine = usePersonLine();
@@ -56,7 +56,7 @@ export function SamePersonDoubts({
     return null;
   }
 
-  const say = (id: string, isSame: boolean) => onAnswer(id, { samePerson: { [id]: isSame } });
+  const say = (id: string, isSame: boolean) => onAnswer({ samePerson: { [id]: isSame } });
 
   return (
     <PageSection>

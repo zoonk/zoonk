@@ -85,6 +85,8 @@ export type ListAnswers = {
     { birthDate?: string | null; gradeKey?: string; name?: string; skip?: boolean }
   >;
   samePerson: Record<string, boolean>;
+  /** What a teacher alone teaches the classes of their list. A school's have every subject of their grades. */
+  teaches?: string[];
 };
 
 export const NO_ANSWERS: ListAnswers = { classes: {}, rows: {}, samePerson: {} };

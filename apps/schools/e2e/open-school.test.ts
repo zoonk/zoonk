@@ -35,11 +35,16 @@ test("a principal opens a school no list has, brings its people, and takes them 
 
   const add = page.getByRole("button", { name: "Add everyone" });
 
-  await expect(page.getByRole("heading", { name: "Check your list" })).toBeVisible();
+  // Each thing the list doesn't say is a page of its own.
+  await expect(
+    page.getByRole("heading", { name: "What does “Language” mean here?" }),
+  ).toBeVisible();
+
   await expect(add).toHaveCount(0);
 
   await page.getByRole("button", { name: "They’re learning it" }).click();
 
+  await expect(page.getByRole("heading", { name: "Which grade is Sunflowers?" })).toBeVisible();
   await expect(add).toHaveCount(0);
 
   await page

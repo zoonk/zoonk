@@ -1,26 +1,17 @@
 "use client";
 
 import { nameGradeRange } from "@/lib/name-grades";
-import { type ListAnswers } from "@zoonk/core/schools/imports/list-contract";
 import { type SeenImport } from "@zoonk/core/schools/imports/see-import";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { GradeRows, type PickedGrades } from "../classes/grade-rows";
+import { type Asking, ListChoices, ListQuestion } from "./list-question";
 import { useLocalName } from "./use-local-name";
 
-type Shared = {
-  grades: SeenImport["grades"];
-  languages: readonly string[];
-  onAnswer: (id: string, answers: Partial<ListAnswers>) => void;
-};
+type Doubts = SeenImport["doubts"];
 
-type GradeDoubt = SeenImport["doubts"]["grades"][number];
-type Pair = NonNullable<SeenImport["doubts"]["pair"]>;
-
-function useGradeNames({ grades, languages }: Pick<Shared, "grades" | "languages">) {
+function useGradeNames({ grades, languages }: Pick<Asking, "grades" | "languages">) {
   const toName = useLocalName(languages);
 
   return (keys: readonly string[]) =>
@@ -31,14 +22,15 @@ function useGradeNames({ grades, languages }: Pick<Shared, "grades" | "languages
 
 /** "6/7" with nothing beside it: only the school knows how it names its classes, and it's asked once. */
 export function PairDoubt({
+  asking,
   doubt: { gradeKeys, name },
-  onAnswer,
-  ...shared
-}: Shared & { doubt: Pair }) {
+}: {
+  asking: Asking;
+  doubt: NonNullable<Doubts["pair"]>;
+}) {
   const t = useExtracted();
   const locale = useAppLocale();
-  const toNames = useGradeNames(shared);
-  const names = toNames(gradeKeys).map((grade) => grade.name);
+  const names = useGradeNames(asking)(gradeKeys).map((grade) => grade.name);
   const [first = ""] = names;
   const own = name.split(/[-–/]/u).at(-1)?.trim() ?? "";
 
@@ -48,112 +40,117 @@ export function PairDoubt({
       : new Intl.ListFormat(locale).format(names);
 
   return (
-    <PageSection>
-      <PageSectionTitle>{t("What is {name}?", { name })}</PageSectionTitle>
-      <div className="flex flex-wrap gap-2">
-        <Button onClick={() => onAnswer("pair", { pairs: "grades" })} variant="outline">
-          {together}
-        </Button>
-        <Button onClick={() => onAnswer("pair", { pairs: "section" })} variant="outline">
-          {t("{grade}, class {number}", { grade: first, number: own })}
-        </Button>
-      </div>
-    </PageSection>
+    <ListQuestion asking={asking} title={t("What is {name}?", { name })}>
+      <ListChoices
+        asking={asking}
+        choices={[
+          { answers: { pairs: "grades" }, label: together },
+          {
+            answers: { pairs: "section" },
+            label: t("{grade}, class {number}", { grade: first, number: own }),
+          },
+        ]}
+      />
+    </ListQuestion>
   );
 }
 
 /** "Red" beside grades 1 to 5 can be five classes, and it's asked once for every name like it. */
-export function SharedNameDoubt({ name, onAnswer }: Pick<Shared, "onAnswer"> & { name: string }) {
+export function SharedNameDoubt({ asking, name }: { asking: Asking; name: string }) {
   const t = useExtracted();
 
   return (
-    <PageSection>
-      <PageSectionTitle>
-        {t("Is {name} one class, or one in each grade?", { name })}
-      </PageSectionTitle>
-      <div className="flex flex-wrap gap-2">
-        <Button onClick={() => onAnswer("name", { names: "together" })} variant="outline">
-          {t("One class")}
-        </Button>
-        <Button onClick={() => onAnswer("name", { names: "byGrade" })} variant="outline">
-          {t("One in each grade")}
-        </Button>
-      </div>
-    </PageSection>
+    <ListQuestion asking={asking} title={t("Is {name} one class, or one in each grade?", { name })}>
+      <ListChoices
+        asking={asking}
+        choices={[
+          { answers: { names: "together" }, label: t("One class") },
+          { answers: { names: "byGrade" }, label: t("One in each grade") },
+        ]}
+      />
+    </ListQuestion>
   );
 }
 
 /** "Email" beside older students may be theirs or their parents', and it's asked once for the whole list. */
-export function EmailDoubt({ email, onAnswer }: Pick<Shared, "onAnswer"> & { email: string }) {
+export function EmailDoubt({ asking, email }: { asking: Asking; email: string }) {
   const t = useExtracted();
 
   return (
-    <PageSection>
-      <PageSectionTitle className="wrap-anywhere">
-        {t("Whose emails are these, like {email}?", { email })}
-      </PageSectionTitle>
-      <div className="flex flex-wrap gap-2">
-        <Button onClick={() => onAnswer("emails", { emails: "students" })} variant="outline">
-          {t("The students’ own")}
-        </Button>
-        <Button onClick={() => onAnswer("emails", { emails: "family" })} variant="outline">
-          {t("Their families’")}
-        </Button>
-      </div>
-    </PageSection>
+    <ListQuestion asking={asking} title={t("Whose emails are these, like {email}?", { email })}>
+      <ListChoices
+        asking={asking}
+        choices={[
+          { answers: { emails: "students" }, label: t("The students’ own") },
+          { answers: { emails: "family" }, label: t("Their families’") },
+        ]}
+      />
+    </ListQuestion>
   );
 }
 
-function ClassGrades({ doubt, onAnswer, ...shared }: Shared & { doubt: GradeDoubt }) {
+/** A heading that only says "Language" may be about a class or about a home. */
+export function LanguageDoubt({ asking }: { asking: Asking }) {
   const t = useExtracted();
-  const toNames = useGradeNames(shared);
-  const [picked, setPicked] = useState<PickedGrades>({});
-  const { gradeKeys, key, name } = doubt;
-  const students = doubt.students.map((one) => ({ id: one.row, name: one.name }));
-  const isReady = students.every(({ id }) => picked[id]);
 
   return (
-    <form
-      className="flex flex-col gap-3"
-      onSubmit={(event) => {
-        event.preventDefault();
-
-        const rows = students.flatMap(({ id }) => {
-          const gradeKey = picked[id];
-          return gradeKey ? [[id, { gradeKey }] as const] : [];
-        });
-
-        onAnswer(`grades ${key}`, { rows: Object.fromEntries(rows) });
-      }}
-    >
-      <h3 className="text-sm font-medium">{name}</h3>
-      <GradeRows
-        grades={toNames(gradeKeys)}
-        onChange={setPicked}
-        picked={picked}
-        students={students}
+    <ListQuestion asking={asking} title={t("What does “Language” mean here?")}>
+      <ListChoices
+        asking={asking}
+        choices={[
+          { answers: { language: "learning" }, label: t("They’re learning it") },
+          { answers: { language: "home" }, label: t("They speak it at home") },
+        ]}
       />
-      <Button className="self-start" disabled={!isReady} type="submit">
-        {t("Continue")}
-      </Button>
-    </form>
+    </ListQuestion>
   );
 }
 
 /** Marks, courses and rules start from a child's grade, so nobody gets the first of a class's by themselves. */
-export function GradeDoubts({ doubts, ...shared }: Shared & { doubts: GradeDoubt[] }) {
+export function GradeDoubt({
+  asking,
+  doubt: { gradeKeys, name, students },
+}: {
+  asking: Asking;
+  doubt: Doubts["grades"][number];
+}) {
   const t = useExtracted();
+  const id = useId();
+  const toNames = useGradeNames(asking);
+  const [picked, setPicked] = useState<PickedGrades>({});
+  const people = students.map((one) => ({ id: one.row, name: one.name }));
 
   return (
-    doubts.length > 0 && (
-      <PageSection>
-        <PageSectionTitle>{t("Which grade is each in?")}</PageSectionTitle>
-        <div className="flex flex-col gap-8">
-          {doubts.map((doubt) => (
-            <ClassGrades doubt={doubt} key={doubt.key} {...shared} />
-          ))}
-        </div>
-      </PageSection>
-    )
+    <ListQuestion
+      asking={asking}
+      picture={null}
+      send={{ form: id, isReady: people.every((one) => picked[one.id]) }}
+      title={t({
+        description: "Asks for the grade of each student of one class. {name} is the class.",
+        message: "Which grade is each one in {name}?",
+        values: { name },
+      })}
+    >
+      <form
+        id={id}
+        onSubmit={(event) => {
+          event.preventDefault();
+
+          const rows = people.flatMap((one) => {
+            const gradeKey = picked[one.id];
+            return gradeKey ? [[one.id, { gradeKey }] as const] : [];
+          });
+
+          asking.onAnswer({ rows: Object.fromEntries(rows) });
+        }}
+      >
+        <GradeRows
+          grades={toNames(gradeKeys)}
+          onChange={setPicked}
+          picked={picked}
+          students={people}
+        />
+      </form>
+    </ListQuestion>
   );
 }
