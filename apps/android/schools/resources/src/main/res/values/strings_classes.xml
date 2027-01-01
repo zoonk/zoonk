@@ -18,16 +18,15 @@
     <string name="school_class_new_test">New test</string>
     <!-- [button] Asks the whole class questions on a skill some students are missing. -->
     <string name="school_class_practice_together">Practice with the class</string>
-    <string name="school_class_needs_hand">Needs a hand</string>
     <plurals name="school_class_more_students">
         <item quantity="one">%d more</item>
         <item quantity="other">%d more</item>
     </plurals>
     <!-- [school-need] A class nobody was put in yet. -->
     <string name="school_class_no_students">No students yet</string>
-    <!-- What some students answered: %1$s is what they were asked and %2$s the wrong answer they all gave. -->
-    <string name="school_class_they_said">%1$s They said %2$s</string>
-    <string name="school_class_two_wrong">Two wrong answers in a row</string>
+    <!-- %1$s is a skill a group of students needs help with. -->
+    <string name="school_class_stuck">Stuck on: %1$s</string>
+    <string name="school_class_they_said">They said</string>
     <!-- How many of the skills a student met in one subject they know now. -->
     <string name="school_student_knows" tools:ignore="PluralsCandidate">Knows %1$d of %2$d skills</string>
     <!-- Before the name of a skill a student doesn't know yet. -->

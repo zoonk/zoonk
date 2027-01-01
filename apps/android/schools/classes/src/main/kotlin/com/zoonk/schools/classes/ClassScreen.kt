@@ -43,7 +43,6 @@ import com.zoonk.schools.today.hasBegun
 import com.zoonk.schools.today.pickNow
 import com.zoonk.schools.today.stepOf
 import com.zoonk.schools.today.withOwn
-import com.zoonk.schools.ui.ClassCircle
 import com.zoonk.schools.ui.CoverButton
 import com.zoonk.schools.ui.Door
 import com.zoonk.schools.ui.Doors
@@ -55,7 +54,6 @@ import com.zoonk.schools.ui.PictureKind
 import com.zoonk.schools.ui.ResourcePage
 import com.zoonk.schools.ui.RoadStop
 import com.zoonk.schools.ui.SchoolCover
-import com.zoonk.schools.ui.SchoolPerson
 import com.zoonk.schools.ui.SubjectPicture
 import com.zoonk.schools.ui.SubjectRow
 import com.zoonk.schools.ui.Taken
@@ -178,7 +176,7 @@ private fun ClassHome(
     val language = currentLocale().language
     val may = seen.may
     val teaches = seen.taught.any { it.isMine }
-    val students = seen.students.map { SchoolPerson(it.personId, it.name.full, it.name.short, it.alerts) }
+    val students = seen.people()
     var chosen by rememberSaveable(page) { mutableStateOf(page.subjectId) }
     val now by rememberNow()
     val onPhone by app.attendance.onPhone.collectAsStateWithLifecycle(emptyList())
@@ -237,13 +235,7 @@ private fun ClassHome(
             )
         }
         if (may.changeClass && students.isEmpty() && LocalPeopleHere.current.school?.keepsRecords == true) {
-            SchoolCover(
-                stringResource(R.string.school_class_who, seen.name),
-                PictureKind.LoginCard,
-                art = { ClassCircle(seen.name, size = it) },
-            ) {
-                CoverButton(stringResource(R.string.school_class_add_students)) { web("$path/students") }
-            }
+            EmptyClass(seen)
         } else if (may.changeClass && seen.subjects.isEmpty()) {
             SchoolCover(stringResource(R.string.school_class_what, seen.name), PictureKind.Library) {
                 CoverButton(stringResource(R.string.school_class_add_subject)) { web("$path/subjects/add") }
