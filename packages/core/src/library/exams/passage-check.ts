@@ -295,6 +295,15 @@ function widenToNumbers({ page, span }: { page: string; span: Span }): Span {
   };
 }
 
+/** What the page writes where it holds the passage, normalized, with the numbers at its ends whole. */
+export function findQuotedText({ passage, text }: { passage: string; text: string }): string[] {
+  const page = joinHyphenatedWords(text);
+
+  return findPassageSpans({ page, passage })
+    .map((span) => widenToNumbers({ page, span }))
+    .map(({ end, start }) => page.slice(start, end));
+}
+
 export type QuotedStretch = { before: PageName[]; entries: QuotedEntry[] };
 
 /**

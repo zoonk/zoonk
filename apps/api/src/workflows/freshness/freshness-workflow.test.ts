@@ -16,6 +16,7 @@ import {
   extractExamBlueprint,
 } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
 import { extractQuestionFormats } from "@zoonk/ai/tasks/research/extract-question-formats";
+import { findExamPay } from "@zoonk/ai/tasks/research/find-exam-pay";
 import { findOfficialSources } from "@zoonk/ai/tasks/research/find-official-sources";
 import { readProductPages } from "@zoonk/ai/tasks/research/read-product-pages";
 import {
@@ -497,6 +498,82 @@ describe(freshnessWorkflow, () => {
 
     expect(changes).toBe(0);
     expect(kept.targetDate).toStrictEqual(new Date("2026-11-29T00:00:00.000Z"));
+  });
+
+  it("looks up once what a job pays for an exam only its page needs, keeping what its notice states", async () => {
+    const line = "REMUNERAÇÃO INICIAL: R$ 14.990,41, nos termos da lei.";
+    servePage(`Concurso para Auditor e Analista.\n${line}`);
+
+    const source = await storeWebSource({
+      kind: "official",
+      language: "pt",
+      publisher: null,
+      title: "Edital",
+      topic: "exam",
+      url: `https://cdn.cebraspe.org.br/concursos/${randomUUID()}.txt`,
+    });
+
+    const citation = { passage: "", sourceId: source.id };
+
+    const blueprint = await examBlueprintFixture({
+      edition: {
+        annexHashes: {},
+        check: null,
+        citations: [],
+        dates: [{ citation, date: "2026-11-22", kind: "exam", label: "Prova", startTime: null }],
+        jobs: ["Auditor", "Analista"],
+        noticeUrl: source.url,
+        questionCount: null,
+        sourceHash: source.contentHash,
+        timeZone: null,
+        year: 2026,
+      },
+      examDate: new Date("2026-11-22T00:00:00.000Z"),
+      language: "pt",
+      sourceId: source.id,
+      structure: blueprintStructure({
+        subjects: ["Auditor", "Analista"].map((name) => ({
+          choiceGroup: "Cargo",
+          citation,
+          name,
+          questions: null,
+          topics: [],
+          weight: null,
+        })),
+      }),
+    });
+
+    await courseFixture({ examId: blueprint.examId, format: "exam", isPublished: true });
+
+    const pay = { amount: 14_990.41, currency: "BRL", per: "month" as const };
+
+    vi.mocked(findExamPay).mockResolvedValueOnce({
+      ...TASK,
+      data: [
+        { ...pay, job: 1, passage: line },
+        { ...pay, amount: 9000, job: 2, passage: "REMUNERAÇÃO INICIAL: R$ 9.000,00" },
+      ],
+    });
+
+    await freshnessWorkflow({ examBlueprintId: blueprint.id, kind: "exam" });
+    await freshnessWorkflow({ examBlueprintId: blueprint.id, kind: "exam" });
+
+    expect(findExamPay).toHaveBeenCalledOnce();
+
+    expect(vi.mocked(findExamPay).mock.calls[0]?.[0]).toMatchObject({
+      documents: [{ url: source.url }],
+      jobs: ["Auditor", "Analista"],
+      serviceTier: "flex",
+    });
+
+    const stored = foundRow(
+      await db.query.examBlueprints.findFirst({ where: { id: blueprint.id } }),
+    );
+
+    expect(examEditionSchema.parse(stored.edition).pay?.jobs).toStrictEqual([
+      { job: "Auditor", stated: { ...pay, citation: { passage: line, sourceId: source.id } } },
+      { job: "Analista", stated: null },
+    ]);
   });
 
   it("counts again the Focus test summary of a learner following a notice that a reading changed", async () => {

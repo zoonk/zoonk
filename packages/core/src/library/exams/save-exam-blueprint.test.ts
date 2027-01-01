@@ -811,6 +811,41 @@ describe(saveExamBlueprint, () => {
     ).resolves.toBeNull();
   });
 
+  it("keeps what the job pays when the same notice is read again, and forgets it once the notice changes", async () => {
+    const source = await sourceFixture();
+    const sourceId = source.id;
+    const exam = await identity();
+    const read = content({ questions: 120, sourceHash: "first", sourceId });
+
+    const pay = {
+      checkedAt: "2026-09-26T12:00:00.000Z",
+      jobs: [
+        {
+          job: null,
+          stated: {
+            amount: 14_990.41,
+            citation: { passage: "REMUNERAÇÃO: R$ 14.990,41", sourceId },
+            currency: "BRL",
+            per: "month" as const,
+          },
+        },
+      ],
+    };
+
+    const save = (next: BlueprintContent) =>
+      saveExamBlueprint({ content: next, identity: exam, provenance: PROVENANCE, sourceId });
+
+    await save({ ...read, edition: { ...read.edition, pay } });
+
+    const same = await save(content({ questions: 110, sourceHash: "first", sourceId }));
+
+    expect(examEditionSchema.parse(same.blueprint.edition).pay).toStrictEqual(pay);
+
+    const changed = await save(content({ questions: 110, sourceHash: "second", sourceId }));
+
+    expect(examEditionSchema.parse(changed.blueprint.edition).pay).toBeUndefined();
+  });
+
   it("keeps a blueprint read from private material private, in its owner's key space", async () => {
     const [source, owner] = await Promise.all([sourceFixture({ language: "pt" }), userFixture()]);
 
