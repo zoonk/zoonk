@@ -39,7 +39,7 @@ export function WallScene() {
         title={t("Your first month as a lead")}
       />
       <CoverPiece
-        at={[150, 612, 320, -5]}
+        at={[252, 644, 320, -5]}
         layer={5}
         picture="megaphone"
         phone={null}

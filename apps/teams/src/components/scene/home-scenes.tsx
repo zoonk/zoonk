@@ -1,5 +1,6 @@
 import { useLawTitle } from "@/components/laws/law-titles";
 import { getShownLaw } from "@/lib/laws";
+import { getLawPicture } from "@zoonk/core/requirements/law-pictures";
 import { PeopleMeter } from "@zoonk/learn/_components/people-meter";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { getSticker } from "@zoonk/learn/stickers/stickers";
@@ -43,7 +44,7 @@ export function HeroScene() {
         at={[20, 452, 222, 5]}
         ground="neutral"
         layer={3}
-        picture="balance scale"
+        picture={getLawPicture(law)}
         phone={[26, 184, 160, 4]}
         title={titleOf(law.id, law.name)}
       >
@@ -54,7 +55,7 @@ export function HeroScene() {
       </BubblePiece>
       <TalkFacePiece
         person={ANGRY_CUSTOMER}
-        at={[1206, 274, 190, 0]}
+        at={[1196, 240, 206, 0]}
         mood="annoyed"
         phone={[224, 124, 130, 0]}
       />

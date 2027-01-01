@@ -67,12 +67,12 @@ export function ApprovedScene() {
         title={title}
       />
       <FacePiece
-        at={[130, 500, 170, 0]}
+        at={[56, 392, 190, 0]}
         layer={5}
         person={FINCH_TEAM.maya}
-        phone={[70, 330, 112, 0]}
+        phone={[36, 236, 118, 0]}
       />
-      <Lying at={[256, 610, 64, 0]} className="teams-again" layer={6} phone={[152, 402, 42, 0]}>
+      <Lying at={[194, 516, 64, 0]} className="teams-again" layer={6} phone={[122, 314, 40, 0]}>
         <CheckIcon aria-hidden="true" />
       </Lying>
     </Scene>

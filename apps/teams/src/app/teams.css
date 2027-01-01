@@ -265,6 +265,12 @@
   }
 }
 
+/* On a poster of the same blue it turns to paper. */
+.st-field[data-tone="blue"] .teams-answer {
+  background: var(--st-surface);
+  color: var(--st-ink);
+}
+
 /* A page of somebody's document, as large as a cover. */
 .teams-page > [aria-hidden],
 .teams-page > :has(> [aria-hidden]) {
@@ -376,7 +382,7 @@
   }
 
   @media (width < 64rem) {
-    padding: 24px var(--st-margin) calc(var(--st-shoulder) + 84px);
+    padding: 24px var(--st-margin) calc(var(--st-shoulder) + 112px);
 
     & > .st-card:last-child {
       right: 24px;
@@ -395,7 +401,7 @@
   padding-top: calc(110 * var(--u));
 
   @media (width < 64rem) {
-    padding-top: calc(72 * var(--u));
+    padding-block: calc(72 * var(--u)) calc(var(--st-shoulder) + 40px);
   }
 }
 
@@ -417,7 +423,7 @@
   }
 
   @media (width < 64rem) {
-    margin-block: 32px calc(var(--st-shoulder) + 40px);
+    margin-block: 32px 0;
     padding: 24px;
     border-radius: 28px;
     text-align: start;
