@@ -136,7 +136,7 @@ private fun Reach(
 }
 
 /** In the phone's own dialer or mail, which they still press. */
-private fun Context.reach(
+internal fun Context.reach(
     action: String,
     address: String,
 ) {

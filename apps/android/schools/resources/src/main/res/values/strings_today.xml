@@ -75,4 +75,7 @@
     <string name="school_today_nothing_waiting">Nothing waiting for you</string>
     <string name="school_today_now">Now</string>
     <string name="school_class_week">See who</string>
+    <string name="school_town_see">See the school</string>
+    <string name="school_town_fine">Every school is fine</string>
+    <string name="school_town_today">No classes today</string>
 </resources>

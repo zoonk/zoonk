@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="school_look_here">%1$d of %2$d here</string>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="school_look_here" tools:ignore="PluralsCandidate">%1$d of %2$d here</string>
     <string name="school_look_accounted">everyone accounted for</string>
     <string name="school_look_taken">attendance taken</string>
     <string name="school_look_untaken">attendance not taken</string>
     <string name="school_look_now">now</string>
-    <string name="school_look_more">%1$d more</string>
+    <string name="school_look_more" tools:ignore="PluralsCandidate">%1$d more</string>
     <string name="school_look_locked">Locked</string>
     <string name="school_look_picked">Picked</string>
     <plurals name="school_look_unexplained">
