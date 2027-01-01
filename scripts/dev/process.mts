@@ -46,9 +46,10 @@ export function getLocalServerEnvironment({
   environment: NodeJS.ProcessEnv;
   launcherPids: number[];
 }): { NODE_OPTIONS: string; ZOONK_DEV_LAUNCHER_PIDS: string } {
-  const preloads = ["./stop-with-launcher.mts", "./rewritten-query.mts"].map(
-    (file) => `--import=${import.meta.resolve(file)}`,
-  );
+  const preloads = [
+    `--import=${import.meta.resolve("./stop-with-launcher.mts")}`,
+    `--import=${import.meta.resolve("./rewritten-query.mts")}`,
+  ];
 
   return {
     NODE_OPTIONS: [environment.NODE_OPTIONS, ...preloads].filter(Boolean).join(" "),
