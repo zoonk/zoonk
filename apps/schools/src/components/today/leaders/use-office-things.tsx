@@ -46,7 +46,8 @@ export function useOfficeThings() {
       draw({
         action: isOne
           ? t({
-              description: "[button] Opens who says they work at a school, to let them in or not.",
+              description:
+                "On a button. Opens who says they work at a school, to let them in or not.",
               message: "Answer {name}",
               values: { name: first.name },
             })
@@ -130,7 +131,7 @@ export function useOfficeThings() {
               found.names.length === 1
                 ? t({
                     description:
-                      "[button] Opens one class, such as 6A, whose attendance nobody took.",
+                      "On a button. Opens one class, such as 6A, whose attendance nobody took.",
                     message: "Open {className}",
                     values: { className: found.names[0] ?? "" },
                   })
@@ -177,7 +178,7 @@ export function useFamilyThings() {
         .map((request) =>
           draw({
             action: t({
-              description: "[button] Opens what a family asked the school to change.",
+              description: "On a button. Opens what a family asked the school to change.",
               message: "Answer {name}",
               values: { name: request.by },
             }),
@@ -192,7 +193,10 @@ export function useFamilyThings() {
         ? [
             draw({
               action: only
-                ? t({ description: "[button] Opens what a family wrote.", message: "Read it" })
+                ? t({
+                    description: "[button] Opens what a family wrote.",
+                    message: "Read the message",
+                  })
                 : t({ description: "[button] Opens who it is about.", message: "See who" }),
               href: only?.isMine ? `/messages/${only.id}` : href,
               picture: "message",

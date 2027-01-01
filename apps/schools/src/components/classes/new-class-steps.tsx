@@ -1,25 +1,25 @@
 "use client";
 
 import { Input } from "@zoonk/ui/components/input";
-import { NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { ClassCircle } from "../look/class-circle";
 import { Door, Doors } from "../look/doors";
 import { getSubjectPicture } from "../look/kind-stickers";
-import { GradePick } from "./grade-pick";
+import { type GradeChoice, GradeSelect, SEVERAL } from "./grade-select";
 import { PickChips } from "./pick-chips";
-import { type NewClassGrade, type NewClassSubject } from "./use-new-class";
+import { type NewClassSubject } from "./use-new-class";
 
 const MAX_NAME = 40;
-const SEVERAL = "several";
 
 function GradeField({
   grades,
+  isForLanguage,
   onChange,
   picked,
 }: {
-  grades: readonly NewClassGrade[];
+  grades: readonly GradeChoice[];
+  isForLanguage?: boolean;
   onChange: (picked: string[]) => void;
   picked: readonly string[];
 }) {
@@ -38,19 +38,13 @@ function GradeField({
     />
   ) : (
     <div className="ms-auto">
-      <GradePick
+      <GradeSelect
         grades={grades}
+        isForLanguage={isForLanguage}
         label={t("Grade")}
         onPick={(key) => (key === SEVERAL ? setIsSeveral(true) : onChange([key]))}
         value={picked[0] ?? ""}
-      >
-        <NativeSelectOption value={SEVERAL}>
-          {t({
-            description: "The last of a list of grades: a class has more than one.",
-            message: "Several grades",
-          })}
-        </NativeSelectOption>
-      </GradePick>
+      />
     </div>
   );
 }
@@ -91,6 +85,7 @@ export function TeachesDoors({
 export function NameStep({
   gradeKeys,
   grades,
+  isForLanguage,
   label,
   name,
   onGrades,
@@ -98,7 +93,8 @@ export function NameStep({
 }: {
   gradeKeys: readonly string[];
   /** Empty where there's only one, so there's nothing to pick. */
-  grades: readonly NewClassGrade[];
+  grades: readonly GradeChoice[];
+  isForLanguage?: boolean;
   label: string;
   name: string;
   onGrades: (picked: string[]) => void;
@@ -128,7 +124,12 @@ export function NameStep({
         />
       </div>
       {grades.length > 0 && called !== "" && (
-        <GradeField grades={grades} onChange={onGrades} picked={gradeKeys} />
+        <GradeField
+          grades={grades}
+          isForLanguage={isForLanguage}
+          onChange={onGrades}
+          picked={gradeKeys}
+        />
       )}
     </div>
   );

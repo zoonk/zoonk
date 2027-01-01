@@ -1,7 +1,7 @@
 "use client";
 
+import { getSubjectPath } from "@/lib/own-subject-paths";
 import { showComingDay } from "@/lib/school-clock";
-import { getSubjectPath } from "@/lib/school-paths";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { type StudentDay as Day, type DayItem } from "@zoonk/core/schools/student/day-contract";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -53,8 +53,9 @@ function useLines(today: string) {
   };
 }
 
-/** What's after the one thing on a student's Today, as pictures: a few, and the rest a press away. */
+/** What's after the one thing to do now, as pictures: a few, and the rest a press away. */
 export function DayCards({
+  after,
   day: { due, next, replies, speaking, tests },
   events,
   first,
@@ -64,6 +65,8 @@ export function DayCards({
   now,
   today,
 }: {
+  /** The page's own doors, after what there is to do. */
+  after: React.ReactNode;
   day: Day;
   events: readonly SchoolEvent[];
   /** Before all of them. */
@@ -130,7 +133,7 @@ export function DayCards({
       .map((item) => <ItemDoor item={item} key={item.key} languages={languages} />),
   ];
 
-  if (cards.length === 0) {
+  if (cards.length === 0 && !after) {
     return null;
   }
 
@@ -150,12 +153,14 @@ export function DayCards({
           open={{ onClick: () => setShowsAll(true) }}
           title={t({
             description:
-              "[button] Opens the list of everything that waits for somebody, past the first ones.",
+              "[waiting] Opens the list of everything that waits for somebody, past the first ones.",
+            id: "waitingMore",
             message: "{count, number} more",
             values: { count: cards.length - MOST },
           })}
         />
       )}
+      {after}
     </Doors>
   );
 }

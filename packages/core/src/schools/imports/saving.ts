@@ -30,6 +30,8 @@ export type Saving = {
   place: Place;
   school: SchoolFacts;
   schoolId: string;
+  /** All a teacher alone said they teach. Null for a school, whose classes have every subject of their grades. */
+  teaches: readonly string[] | null;
   today: Date;
   /** Held until the list is saved, and never a closed one. */
   year: { endsOn: Date; id: string; startsOn: Date; state: SchoolYearState };

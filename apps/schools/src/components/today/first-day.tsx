@@ -66,7 +66,11 @@ async function listTeamJobs({
     return [];
   }
 
-  const open = t({ description: "[open-action] Opens what waits for someone.", message: "Open" });
+  const start = t({
+    description: "[start-button] Opens the first step of setting a school up.",
+    message: "Start",
+  });
+
   const canPick = needsCurriculum && (await hasCurriculumToPick(schoolId));
   // Somebody else's class also needs to know who teaches it, which its own page asks.
   const getHoursPath = isSolo ? getTimetablePath : getClassPath;
@@ -82,7 +86,7 @@ async function listTeamJobs({
       label: t("Invite your teachers"),
     },
     needsHours && {
-      action: open,
+      action: start,
       href: onlyClassId ? getHoursPath(onlyClassId) : "/classes",
       kind: "hours" as const,
       label: isSolo ? t("Set class times") : t("Set teachers and class times"),
@@ -94,7 +98,7 @@ async function listTeamJobs({
       label: t("Choose two people students can ask for help"),
     },
     needsCurriculum && {
-      action: open,
+      action: start,
       href: canPick ? "/settings/grading/curriculum" : "/settings/grading/bring",
       kind: "lesson" as const,
       label: canPick ? t("Choose a curriculum") : t("Bring your own curriculum"),
@@ -111,7 +115,6 @@ async function getLoginJob({
   schoolId: string;
 }): Promise<Job | false> {
   const t = await getExtracted();
-  const action = t({ description: "[open-action] Opens what waits for someone.", message: "Open" });
 
   if (students === 0) {
     return false;
@@ -119,13 +122,19 @@ async function getLoginJob({
 
   return studentLogins === "cards"
     ? {
-        action,
+        action: t({
+          description: "Opens the cards a class's students log in with, to print them.",
+          message: "See the cards",
+        }),
         href: loginClassId ? getClassKeysPath(loginClassId) : "/classes",
         kind: "loginCard",
         label: t("Print their login cards"),
       }
     : {
-        action,
+        action: t({
+          description: "[start-button] Opens the first step of setting a school up.",
+          message: "Start",
+        }),
         href: getSetupPath(schoolId, "students"),
         kind: "loginCode",
         label: t("Let your students log in"),
@@ -155,6 +164,39 @@ async function LoginsWaiting({
       </LearnLink>
     )
   );
+}
+
+/** A year of its own before the first class, and the next one once it's over. */
+async function listYearJobs({
+  facts: { hasYear, isSolo, isYearOver },
+  schoolId,
+}: {
+  facts: FirstDayFacts;
+  schoolId: string;
+}): Promise<Job[]> {
+  const t = await getExtracted();
+
+  const action = t({
+    description: "[start-button] Opens the first step of setting a school up.",
+    message: "Start",
+  });
+
+  return [
+    // A teacher alone gets their place's usual year with their first class.
+    !hasYear &&
+      !isSolo && {
+        action,
+        href: getSetupPath(schoolId),
+        kind: "school" as const,
+        label: t("Check the school year"),
+      },
+    isYearOver && {
+      action,
+      href: "/settings/year",
+      kind: "plan" as const,
+      label: t("Get the next school year ready"),
+    },
+  ].filter((job) => job !== false);
 }
 
 /** One thing to do now and the rest for later, until nothing's left and the page is the ordinary Today. */
@@ -194,21 +236,7 @@ export async function FirstDay({
 
   const jobs: Job[] = [
     facts.studentLogins === "cards" && logins,
-    !facts.hasYear && {
-      action: t({
-        description: "[start-button] Opens the first step of setting a school up.",
-        message: "Start",
-      }),
-      href: getSetupPath(schoolId),
-      kind: "school" as const,
-      label: t("Check the school year"),
-    },
-    facts.isYearOver && {
-      action: t({ description: "[open-action] Opens what waits for someone.", message: "Open" }),
-      href: "/settings/year",
-      kind: "plan" as const,
-      label: t("Get the next school year ready"),
-    },
+    ...(await listYearJobs({ facts, schoolId })),
     facts.students === 0 &&
       !facts.isYearOver && {
         action: t({
@@ -231,7 +259,10 @@ export async function FirstDay({
     ...(await listTeamJobs({ facts, schoolId })),
     facts.studentLogins === "ask" && logins,
     facts.needsAgreement && {
-      action: t({ description: "[open-action] Opens what waits for someone.", message: "Open" }),
+      action: t({
+        description: "[start-button] Opens the first step of setting a school up.",
+        message: "Start",
+      }),
       href: getSetupPath(schoolId, "agreement"),
       kind: "records" as const,
       label: t("Confirm your school"),

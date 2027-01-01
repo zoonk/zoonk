@@ -22761,89 +22761,8 @@
       "OpenMyDayOutput": {
         "type": "object",
         "properties": {
-          "catchUp": {
-            "nullable": true,
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "classes": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/MissedClass"
-                  }
-                },
-                "day": {
-                  "type": "string"
-                },
-                "items": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/DayItem"
-                  }
-                }
-              },
-              "required": [
-                "classes",
-                "day",
-                "items"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "due": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DayItem"
-            }
-          },
-          "isInClass": {
-            "type": "boolean"
-          },
-          "next": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DayItem"
-            }
-          },
-          "replies": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DayItem"
-            }
-          },
-          "speaking": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "courseId": {
-                  "type": "string"
-                },
-                "subject": {
-                  "$ref": "#/components/schemas/OwnSubject"
-                }
-              },
-              "required": [
-                "courseId",
-                "subject"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "tests": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DayItem"
-            }
-          },
-          "top": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/DayItem"
-              }
-            ]
+          "day": {
+            "$ref": "#/components/schemas/StudentDay"
           },
           "events": {
             "type": "array",
@@ -22887,14 +22806,7 @@
           }
         },
         "required": [
-          "catchUp",
-          "due",
-          "isInClass",
-          "next",
-          "replies",
-          "speaking",
-          "tests",
-          "top",
+          "day",
           "events",
           "goal",
           "languages",
@@ -22919,6 +22831,9 @@
       "OpenMySubjectOutput": {
         "type": "object",
         "properties": {
+          "day": {
+            "$ref": "#/components/schemas/StudentDay"
+          },
           "finishedCourseId": {
             "nullable": true,
             "type": "string",
@@ -22931,204 +22846,35 @@
               "type": "string"
             }
           },
-          "others": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "dueOn": {
-                  "nullable": true,
-                  "type": "string"
-                },
-                "hasWords": {
-                  "type": "boolean"
-                },
-                "isAgain": {
-                  "type": "boolean"
-                },
-                "isMissed": {
-                  "type": "boolean"
-                },
-                "isOpen": {
-                  "type": "boolean"
-                },
-                "isStarted": {
-                  "type": "boolean"
-                },
-                "key": {
-                  "type": "string"
-                },
-                "kind": {
-                  "$ref": "#/components/schemas/AssignmentKind"
-                },
-                "minutes": {
-                  "nullable": true,
-                  "type": "number"
-                },
-                "opens": {
-                  "anyOf": [
-                    {
-                      "type": "object",
-                      "properties": {
-                        "assignmentId": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "assignmentId"
-                      ],
-                      "additionalProperties": false
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "resultsOf": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "resultsOf"
-                      ],
-                      "additionalProperties": false
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "classSubjectId": {
-                          "type": "string"
-                        },
-                        "courseId": {
-                          "type": "string"
-                        },
-                        "lessonId": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "classSubjectId",
-                        "courseId",
-                        "lessonId"
-                      ],
-                      "additionalProperties": false
-                    }
-                  ]
-                },
-                "opensOn": {
-                  "nullable": true,
-                  "type": "string"
-                },
-                "picture": {
-                  "$ref": "#/components/schemas/LessonIcon"
-                },
-                "subject": {
-                  "$ref": "#/components/schemas/OwnSubject"
-                },
-                "title": {
-                  "type": "string"
-                },
-                "isDone": {
-                  "type": "boolean"
-                }
-              },
-              "required": [
-                "dueOn",
-                "hasWords",
-                "isAgain",
-                "isMissed",
-                "isOpen",
-                "isStarted",
-                "key",
-                "kind",
-                "minutes",
-                "opens",
-                "opensOn",
-                "picture",
-                "subject",
-                "title",
-                "isDone"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "speakingCourseId": {
-            "nullable": true,
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
           "subject": {
             "$ref": "#/components/schemas/OwnSubject"
           },
-          "units": {
+          "today": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "topics": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "lessons": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "item": {
-                        "nullable": true,
-                        "allOf": [
-                          {
-                            "$ref": "#/components/schemas/DayItem"
-                          }
-                        ]
-                      },
-                      "key": {
-                        "type": "string"
-                      },
-                      "picture": {
-                        "$ref": "#/components/schemas/LessonIcon"
-                      },
-                      "state": {
-                        "type": "string",
-                        "enum": [
-                          "ahead",
-                          "done",
-                          "next",
-                          "open"
-                        ]
-                      },
-                      "title": {
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "item",
-                      "key",
-                      "picture",
-                      "state",
-                      "title"
-                    ],
-                    "additionalProperties": false
-                  }
-                },
-                "title": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "id",
-                "lessons",
-                "title"
-              ],
-              "additionalProperties": false
+              "$ref": "#/components/schemas/SubjectTopic"
+            }
+          },
+          "work": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayItem"
             }
           }
         },
         "required": [
+          "day",
           "finishedCourseId",
           "languages",
-          "others",
-          "speakingCourseId",
           "subject",
-          "units"
+          "today",
+          "topics",
+          "work"
         ],
         "additionalProperties": false
       },
@@ -40467,6 +40213,12 @@
             ],
             "additionalProperties": false
           },
+          "lessonOn": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "targetLanguage": {
             "type": "string"
           },
@@ -40495,6 +40247,7 @@
           "check",
           "due",
           "lesson",
+          "lessonOn",
           "targetLanguage",
           "week"
         ],
@@ -44901,6 +44654,106 @@
         ],
         "additionalProperties": false
       },
+      "StudentDay": {
+        "type": "object",
+        "properties": {
+          "catchUp": {
+            "nullable": true,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "classes": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MissedClass"
+                  }
+                },
+                "day": {
+                  "type": "string"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DayItem"
+                  }
+                }
+              },
+              "required": [
+                "classes",
+                "day",
+                "items"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "due": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayItem"
+            }
+          },
+          "isInClass": {
+            "type": "boolean"
+          },
+          "next": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayItem"
+            }
+          },
+          "replies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayItem"
+            }
+          },
+          "speaking": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "courseId": {
+                  "type": "string"
+                },
+                "subject": {
+                  "$ref": "#/components/schemas/OwnSubject"
+                }
+              },
+              "required": [
+                "courseId",
+                "subject"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "tests": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayItem"
+            }
+          },
+          "top": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DayItem"
+              }
+            ]
+          }
+        },
+        "required": [
+          "catchUp",
+          "due",
+          "isInClass",
+          "next",
+          "replies",
+          "speaking",
+          "tests",
+          "top"
+        ],
+        "additionalProperties": false
+      },
       "StudentsHere": {
         "type": "object",
         "properties": {
@@ -45175,6 +45028,87 @@
             "additionalProperties": false
           }
         ]
+      },
+      "SubjectLesson": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DayItem"
+              }
+            ]
+          },
+          "key": {
+            "type": "string"
+          },
+          "picture": {
+            "$ref": "#/components/schemas/LessonIcon"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "ahead",
+              "done",
+              "next",
+              "open"
+            ]
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "item",
+          "key",
+          "picture",
+          "state",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "SubjectTopic": {
+        "type": "object",
+        "properties": {
+          "done": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "id": {
+            "type": "string"
+          },
+          "lessons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubjectLesson"
+            }
+          },
+          "picture": {
+            "$ref": "#/components/schemas/LessonIcon"
+          },
+          "place": {
+            "type": "string",
+            "enum": [
+              "ahead",
+              "earlier",
+              "now"
+            ]
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "done",
+          "id",
+          "lessons",
+          "picture",
+          "place",
+          "title"
+        ],
+        "additionalProperties": false
       },
       "SwitchSigningInput": {
         "type": "object",

@@ -27,7 +27,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
 
   return {
-    title: t({ description: "Everything a class was given to do.", message: "Their work" }),
+    title: t({
+      description: "[class-work] Everything a class was given to do.",
+      message: "Their work",
+    }),
   };
 }
 
@@ -98,7 +101,10 @@ async function Work({ params, searchParams }: Props) {
       back={{ href: getClassPath(classId, subjectId, gradeKey), label: className }}
       title={
         hasLessons
-          ? t({ description: "Everything a class was given to do.", message: "Their work" })
+          ? t({
+              description: "[class-work] Everything a class was given to do.",
+              message: "Their work",
+            })
           : t("Tests")
       }
     >

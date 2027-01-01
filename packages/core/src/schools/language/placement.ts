@@ -3,7 +3,7 @@ import { eq, foundRow, sql, tables } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { hasBank } from "../../language/level-test/_utils/level-test-bank";
+import { canTakeBank } from "../../language/level-test/_utils/level-test-bank";
 import { levelTestAnswerInputSchema } from "../../language/level-test/level-test-contract";
 import { type LanguagePath, loadLanguagePath } from "../../library/courses/load-language-path";
 import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
@@ -248,7 +248,7 @@ export const seeMyLanguage = defineSchoolRead({
   isOnPhone: true,
   load: async ({ courseId }) => {
     const path = await loadLanguagePath(courseId);
-    return { hasCheck: path ? await hasBank(path) : false, path };
+    return { hasCheck: path ? await canTakeBank(path) : false, path };
   },
   name: "seeMyLanguage",
   needsLessons: true,
@@ -263,6 +263,8 @@ export const seeMyLanguage = defineSchoolRead({
         title: z.string(),
       })
       .nullable(),
+    /** The lesson they're on, which may not be written yet. Null past the last one. */
+    lessonOn: uuidSchema().nullable(),
     targetLanguage: z.string(),
     week: z.object({ minutes: z.int(), target: z.int() }),
   }),
@@ -291,11 +293,11 @@ export const seeMyLanguage = defineSchoolRead({
     const week = await readMyWeek(given, classSubjectId);
 
     if (!loaded) {
-      return { check: "none" as const, due: 0, lesson: null, targetLanguage, week };
+      return { check: "none" as const, due: 0, lesson: null, lessonOn: null, targetLanguage, week };
     }
 
     const path = await ownPath(given, loaded, classSubjectId);
-    const { next, place, review } = await readLanguagePlace({ db, path, personId });
+    const { next, place, review, waiting } = await readLanguagePlace({ db, path, personId });
     const current = next ?? review.at(-1);
 
     const due = await db.query.studentWords.findMany({
@@ -308,9 +310,14 @@ export const seeMyLanguage = defineSchoolRead({
       },
     });
 
-    const entry = place?.check || grade.language.check ? ("start" as const) : ("offer" as const);
-    const isPlaced = place?.level || place?.movedById || review.length > 0;
-    const check = isPlaced || !hasCheck ? ("none" as const) : entry;
+    const isPlaced = Boolean(place?.level || place?.movedById);
+    const { check: comesFirst } = grade.language;
+
+    const entry =
+      (place?.check || comesFirst) && review.length === 0 ? ("start" as const) : ("offer" as const);
+    // Whoever began at lesson 1 before the questions were written may still take it. In a class new to it, nobody does.
+    const isLate = review.length > 0 && !comesFirst;
+    const check = isPlaced || isLate || !hasCheck ? ("none" as const) : entry;
 
     return {
       check,
@@ -318,6 +325,7 @@ export const seeMyLanguage = defineSchoolRead({
       lesson: current
         ? { id: current.id, picture: current.picture, review: !next, title: current.title }
         : null,
+      lessonOn: waiting?.id ?? null,
       targetLanguage,
       week,
     };

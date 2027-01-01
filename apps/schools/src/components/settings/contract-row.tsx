@@ -31,7 +31,7 @@ export async function ContractRow({
       <KindPicture kind="bill" className="size-8 self-center" />
       <ListRowContent>
         <ListRowTitle>
-          {t({ description: "The plan a school pays for.", message: "Plan" })}
+          {t({ description: "[billing] The plan a school pays for.", message: "Plan" })}
         </ListRowTitle>
         {ends && <ListRowDescription>{t("Your plan ended")}</ListRowDescription>}
         {isLate && (

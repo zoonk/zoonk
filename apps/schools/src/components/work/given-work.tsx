@@ -52,7 +52,10 @@ export function GivenWork({
       actions={<GivenMenu given={given} readAloud={reading?.text ?? null} />}
       back={{
         href: getClassWorkPath(classId),
-        label: t({ description: "Everything a class was given to do.", message: "Their work" }),
+        label: t({
+          description: "[class-work] Everything a class was given to do.",
+          message: "Their work",
+        }),
       }}
       bar={
         mayCheck &&

@@ -28,12 +28,13 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { type SchoolMenu } from "../app/school-navigation";
 import { ListCredits } from "../library/official-text";
-import { type SearchGroup, type SearchRow, buildGroups, listTaskClasses } from "./build-groups";
+import { type SearchRow, buildGroups, listTaskClasses } from "./build-groups";
 import { buildOwnGroups } from "./build-own-groups";
 import { type SearchSchool } from "./school-search";
 import { lookForPeople } from "./search-requests";
 import { SearchOption } from "./search-row";
 import { type ClassTask, useClassTasks } from "./use-class-tasks";
+import { type GroupName, useGroupNames } from "./use-group-names";
 import { type LibrarySaid, useLibrarySaid } from "./use-library-said";
 import { useOwnPages } from "./use-own-pages";
 import { usePageTasks } from "./use-page-tasks";
@@ -47,34 +48,13 @@ const SENTENCE_WORDS = 3;
 const MAX_TYPED = 200;
 
 type Row = SearchRow | WordsRow;
-type Group = { id: SearchGroup["id"] | WordsRow["kind"]; rows: Row[] };
+type Group = { id: GroupName; rows: Row[] };
 type Results = { failed: boolean; people: readonly FoundPerson[]; typed: string };
 
 const NOBODY: readonly FoundPerson[] = [];
 const EMPTY: Results = { failed: false, people: NOBODY, typed: "" };
 
 type Props = { known: Known; menu: SchoolMenu; onOpen: () => void; school: SearchSchool };
-
-function useGroupNames(): Record<Group["id"], string> {
-  const t = useExtracted();
-
-  return {
-    ask: t({
-      description: "The field for a question about a school's own numbers, such as attendance.",
-      message: "Ask about your school",
-    }),
-    classes: t({ description: "The groups of students a school teaches.", message: "Classes" }),
-    help: t({
-      description: "Over what somebody typed, to send it to the people who make the app.",
-      message: "Ask the Zoonk team",
-    }),
-    items: t({ description: "A school's official topics.", message: "Library" }),
-    pages: t("Pages"),
-    people: t({ id: "schoolPeople", message: "People" }),
-    subjects: t("Subjects"),
-    work: t({ id: "classWork", message: "Work" }),
-  };
-}
 
 const isWordsRow = (row: Row): row is WordsRow => row.kind === "ask" || row.kind === "help";
 

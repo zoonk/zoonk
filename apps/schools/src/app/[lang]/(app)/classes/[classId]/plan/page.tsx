@@ -175,7 +175,10 @@ async function ClassPlan(props: Props) {
       )}
       {!track && (
         <NothingPlanned href={getClassPath(classId, at.subjectId, at.gradeKey)}>
-          {t({ description: "[button] Opens the class's own page.", message: "Open the class" })}
+          {t({
+            description: "On a button. Opens the class's own page.",
+            message: "Open the class",
+          })}
         </NothingPlanned>
       )}
     </PlaceChildPage>

@@ -102,7 +102,7 @@ function TeachItems({
       {may.askRoom && (
         <MenuLink href={getAskPath({ classId: id })} icon={MegaphoneIcon}>
           {t({
-            description: "[button] A teacher asks questions to a whole class at once.",
+            description: "On a button. A teacher asks questions to a whole class at once.",
             message: "Ask the class",
           })}
         </MenuLink>

@@ -72,7 +72,11 @@ export function AddRoundTests({
           onDone: onClose,
         })
       }
-      title={t("Add a test")}
+      title={t({
+        description:
+          "On a button and over what it opens. A test many classes take gets one more subject.",
+        message: "Add a subject to it",
+      })}
     >
       <Choices label={t("Subject")}>
         {subjects.map(({ key }) => (

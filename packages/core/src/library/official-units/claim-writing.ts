@@ -16,7 +16,10 @@ import {
 import { sumOf } from "@zoonk/utils/number";
 
 /** What's written of an official item, which is everyone's. */
-export type ItemPiece = Exclude<ContentPiece, "languageLesson" | "ownLesson" | "topicLesson">;
+export type ItemPiece = Exclude<
+  ContentPiece,
+  "languageLesson" | "levelTest" | "ownLesson" | "topicLesson"
+>;
 
 /**
  * Set aside for a piece until we know what it cost: what whole runs came to on average, in dollars. Nobody has
@@ -26,6 +29,7 @@ const FORECAST_USD: Record<ContentPiece, number> = {
   classPlan: 1,
   languageLesson: 0.2,
   lessons: 1.65,
+  levelTest: 1.1,
   ownLesson: 1,
   topicLesson: 1,
   writingTask: 0.35,

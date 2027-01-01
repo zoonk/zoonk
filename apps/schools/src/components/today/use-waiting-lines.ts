@@ -76,7 +76,12 @@ export type DrawnLine = Omit<WaitingLine, "key" | "kind" | "school">;
 function useDrawLines() {
   const t = useExtracted();
 
-  const open = t({ description: "[open-action] Opens what waits for someone.", message: "Open" });
+  const one = t({ description: "[button] Opens one thing that waits.", message: "See it" });
+
+  const several = t({
+    description: "On a button. Opens several that wait, such as families or students.",
+    message: "See them",
+  });
 
   const countClasses = (count: number) =>
     t("{count, plural, one {# class} other {# classes}}", { count });
@@ -110,7 +115,10 @@ function useDrawLines() {
       : [
           {
             action: only
-              ? open
+              ? t({
+                  description: "On a button. Opens a child who isn't at school.",
+                  message: "Find out why",
+                })
               : t({ description: "[button] Opens who isn't at school.", message: "See who" }),
             end: only ? only.className : String(count),
             href: `/absences?school=${id}`,
@@ -135,7 +143,7 @@ function useDrawLines() {
       ? []
       : [
           {
-            action: open,
+            action: several,
             end: String(talks),
             href: `/people/talks?school=${schoolId}`,
             quantity: countStudents(talks),
@@ -166,7 +174,7 @@ function useDrawLines() {
 
   const guessedAt = ({ guessedAt: classes }: WaitingSchool): DrawnLine[] =>
     classes.map(({ classId, className }) => ({
-      action: open,
+      action: one,
       end: className,
       href: getClassKeysPath(classId),
       quantity: null,
@@ -175,7 +183,7 @@ function useDrawLines() {
 
   const lockedOut = ({ lockedOut: students }: WaitingSchool): DrawnLine[] =>
     [...Map.groupBy(students, ({ classId }) => classId)].map(([classId, own]) => ({
-      action: open,
+      action: own.length === 1 ? one : several,
       end: own[0]?.className ?? null,
       href: getClassKeysPath(classId),
       quantity: null,
@@ -193,7 +201,7 @@ function useDrawLines() {
     return found
       ? [
           {
-            action: open,
+            action: found.names.length === 1 ? one : several,
             end: nameSome(found.names),
             href: found.href,
             quantity: countClasses(found.names.length),

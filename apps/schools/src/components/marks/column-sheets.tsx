@@ -180,7 +180,11 @@ export function AddColumnSheet({
       }
       onClose={onClose}
       onSubmit={add}
-      title={t({ description: "Adds a column to a class's marks.", message: "Add a column" })}
+      title={t({
+        description:
+          "Over what a teacher is about to grade a class on, such as a quiz or a project, and how much it counts.",
+        message: "What’s this grade for?",
+      })}
     >
       {choices.length > 1 && (
         <ChoiceRows

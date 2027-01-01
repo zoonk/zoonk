@@ -26,7 +26,7 @@ test("a school gives one test to every class, and each teacher picks how without
   await page.getByLabel("Starts").fill(toDay(-1));
   await page.getByLabel("Ends").fill(toDay(DAYS_OPEN));
   await page.getByRole("button", { exact: true, name: "Save" }).click();
-  await page.getByRole("button", { exact: true, name: "Add a test" }).click();
+  await page.getByRole("button", { exact: true, name: "Add a subject to it" }).click();
   await page.getByRole("button", { exact: true, name: "Add" }).click();
 
   // Nobody can be given a test that asks nothing.
@@ -35,7 +35,7 @@ test("a school gives one test to every class, and each teacher picks how without
   await page.getByRole("link", { name: /0 questions/u }).click();
   await page.getByRole("button", { exact: true, name: "Add a question" }).click();
   await page.getByRole("button", { name: "Write your own" }).click();
-  await page.getByRole("textbox", { exact: true, name: "Your own question" }).fill(QUESTION);
+  await page.getByRole("textbox", { exact: true, name: "What do you ask?" }).fill(QUESTION);
   await page.getByRole("textbox", { name: "Answer A" }).fill("15 meters");
   await page.getByRole("textbox", { name: "Answer B" }).fill("9 meters");
   await page.getByRole("button", { name: "Add to the test" }).click();

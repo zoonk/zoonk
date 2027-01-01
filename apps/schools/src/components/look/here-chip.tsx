@@ -37,7 +37,7 @@ export function HereChip({
       {taken
         ? t({
             description:
-              "[button] How many students are here, of how many in the class. Opens attendance.",
+              "On a button. How many students are here, of how many in the class. Opens attendance.",
             message: "{here, number} of {of, number} here",
             values: taken,
           })

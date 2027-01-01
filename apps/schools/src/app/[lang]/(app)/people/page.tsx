@@ -21,7 +21,7 @@ async function getTitle(): Promise<string> {
   const t = await getExtracted();
 
   return t({
-    description: "[school] Everybody at a school: its classes, students, families and staff.",
+    description: "Everybody at a school: its classes, students, families and staff.",
     message: "School",
   });
 }
@@ -51,7 +51,7 @@ async function Everybody({ areas, school }: CurrentSchool) {
           actions={
             <EnterLink href={getSetupPath(schoolId, "people")} size="lg">
               {t({
-                description: "[button] Starts bringing a school's students.",
+                description: "[start-button] Starts bringing a school's students.",
                 message: "Start",
               })}
             </EnterLink>

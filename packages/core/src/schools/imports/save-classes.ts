@@ -75,6 +75,7 @@ export async function saveClasses({
   list,
   now,
   place,
+  teaches,
   year,
 }: Saving): Promise<SavedClasses> {
   const grades = listGradeNames(place.stages);
@@ -148,11 +149,9 @@ export async function saveClasses({
 
   const subjects = [...made.filter(({ key }) => !isForLanguage(key)), ...grown].flatMap(
     ({ gradeKeys, id: classId }) =>
-      listFirstSubjects({ gradeKeys, rules }).map((subjectKey) => ({
-        classId,
-        id: randomUUIDv7(),
-        subjectKey,
-      })),
+      listFirstSubjects({ gradeKeys, rules })
+        .filter((subjectKey) => !teaches || teaches.includes(subjectKey))
+        .map((subjectKey) => ({ classId, id: randomUUIDv7(), subjectKey })),
   );
 
   if (subjects.length > 0) {

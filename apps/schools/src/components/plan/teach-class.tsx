@@ -103,7 +103,7 @@ export function TeachClass({
               {step?.kind === "activity"
                 ? t({
                     description:
-                      "[button] Opens how a class does the activity of its plan, one thing after another.",
+                      "On a button. Opens how a class does the activity of its plan, one thing after another.",
                     message: "How it works",
                   })
                 : t({

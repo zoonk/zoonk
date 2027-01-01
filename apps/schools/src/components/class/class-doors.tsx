@@ -110,7 +110,7 @@ export function ClassDoors({
           kind="askClass"
           open={{ href: getAskPath({ classId, subjectId }) }}
           title={t({
-            description: "[button] A teacher asks questions to a whole class at once.",
+            description: "On a button. A teacher asks questions to a whole class at once.",
             message: "Ask the class",
           })}
         />

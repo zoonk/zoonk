@@ -14,6 +14,7 @@ import { getTeachingLanguage } from "../teaching/teaching-days";
 import { type Comparable } from "./compare-people";
 import { type DuolingoClass } from "./duolingo";
 import { openContent } from "./import-content";
+import { listSubjectsToPick } from "./subjects-to-pick";
 import { understandImport } from "./understand-import";
 
 export const UNDO_DAYS = 30;
@@ -70,6 +71,8 @@ const doubtsSchema = z.object({
   samePerson: z.array(pairSchema),
   /** Whether a name beside several grades is one class, for every name like it. */
   sharedName: nameDoubtSchema.nullable(),
+  /** What a teacher alone may teach the classes it makes, until they say. */
+  teaches: z.array(z.object({ key: z.string(), name: localizedSchema })),
 });
 
 /** Enough names of each class for whoever sent the list to know it was read right. */
@@ -120,6 +123,7 @@ const importSchema = z.object({
       /** Old enough for a language's lessons. */
       mayLearn: z.boolean(),
       name: localizedSchema,
+      short: z.string(),
     }),
   ),
   keepsRecords: z.boolean(),
@@ -278,13 +282,22 @@ export const seeImport = defineSchoolRead({
           }),
         })),
         sharedName: list.doubts.sharedName,
+        teaches: await listSubjectsToPick({
+          classes: list.classes,
+          content,
+          db,
+          now,
+          place,
+          school,
+        }),
       },
       duolingo: groups && (await seeDuolingo({ ...read, db, groups, school })),
       grades: place.stages.flatMap(({ grades }) =>
-        grades.map(({ key, name }) => ({
+        grades.map(({ key, name, short }) => ({
           key,
           mayLearn: mayLearnLanguage({ gradeKeys: [key], stages: place.stages }),
           name,
+          short,
         })),
       ),
       keepsRecords: school.keepsRecords,

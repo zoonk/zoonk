@@ -1,5 +1,5 @@
 import { LEVEL_TEST_LEVELS } from "@zoonk/ai/tasks/language/level-test-levels";
-import { db, eq, foundRow, tables } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { levelTestBankFixture } from "@zoonk/testing/fixtures/level-tests";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { describe, expect, it, vi } from "vitest";
@@ -29,7 +29,7 @@ const students = Array.from({ length: 30 }, (_, index) => ["Ari", `Student ${ind
 
 const SPANISH = { language: "en", targetLanguage: "es" };
 
-async function languageClass(pair = SPANISH) {
+async function languageClass(pair = SPANISH, { check = false } = {}) {
   const [school, { course, first, second }, organization] = await Promise.all([
     makeOneSchool({
       classes: [{ grade: "6", name: "6A", students, subjects: ["math"] }],
@@ -43,12 +43,7 @@ async function languageClass(pair = SPANISH) {
   const courseId = course.id;
   const classSubjectId = school.subjectId("6A", "math");
 
-  const language = {
-    check: false,
-    from: pair.language,
-    stage: "youngTeens",
-    to: pair.targetLanguage,
-  };
+  const language = { check, from: pair.language, stage: "youngTeens", to: pair.targetLanguage };
 
   await db
     .update(tables.courses)
@@ -269,5 +264,49 @@ describe("a class starting a language together", () => {
     });
 
     expect(runs.map(({ itemId }) => itemId)).toStrictEqual([next]);
+  });
+
+  it("starts at lesson 1 before the check has questions, and offers it once it does", async () => {
+    const pair = { language: "en", targetLanguage: "awa" };
+    const { school, lessonId, ...place } = await languageClass(pair, { check: true });
+    const { classSubjectId, courseId } = place;
+    const personId = school.personId(foundRow(students));
+    await signInWithSchoolSession({ personId, schoolId: school.schoolId });
+    const see = () => ready(askSchool(seeMyLanguage, { classSubjectId, courseId }));
+
+    // Somebody is still writing them.
+    await db
+      .insert(tables.languageLevelTests)
+      .values({ ...pair, content: {}, model: "", promptVersion: "", runId: "school" });
+
+    await expect(see()).resolves.toMatchObject({ check: "none", lesson: { id: lessonId } });
+
+    await db
+      .update(tables.languageLevelTests)
+      .set({ content: { questions: [{}], speaking: [] } })
+      .where(matching.languageLevelTests(pair));
+
+    await expect(see()).resolves.toMatchObject({ check: "start" });
+
+    const { assignmentId } = await ready(
+      changeSchool(openNextLesson, { classSubjectId, courseId, lessonId }),
+    );
+
+    await school.within((client) =>
+      client
+        .insert(tables.works)
+        .values({
+          assignmentId,
+          classId: school.classId("6A"),
+          enrollmentId: school.enrollmentId(foundRow(students)),
+          finishedAt: new Date(),
+          personId,
+          startedAt: new Date(),
+          state: "finished",
+        }),
+    );
+
+    // Whoever did lesson 1 meanwhile goes on, and may still take it.
+    await expect(see()).resolves.toMatchObject({ check: "offer" });
   });
 });
