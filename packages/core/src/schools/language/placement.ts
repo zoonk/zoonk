@@ -263,6 +263,8 @@ export const seeMyLanguage = defineSchoolRead({
         title: z.string(),
       })
       .nullable(),
+    /** The lesson they're on, which may not be written yet. Null past the last one. */
+    lessonOn: uuidSchema().nullable(),
     targetLanguage: z.string(),
     week: z.object({ minutes: z.int(), target: z.int() }),
   }),
@@ -291,11 +293,11 @@ export const seeMyLanguage = defineSchoolRead({
     const week = await readMyWeek(given, classSubjectId);
 
     if (!loaded) {
-      return { check: "none" as const, due: 0, lesson: null, targetLanguage, week };
+      return { check: "none" as const, due: 0, lesson: null, lessonOn: null, targetLanguage, week };
     }
 
     const path = await ownPath(given, loaded, classSubjectId);
-    const { next, place, review } = await readLanguagePlace({ db, path, personId });
+    const { next, place, review, waiting } = await readLanguagePlace({ db, path, personId });
     const current = next ?? review.at(-1);
 
     const due = await db.query.studentWords.findMany({
@@ -323,6 +325,7 @@ export const seeMyLanguage = defineSchoolRead({
       lesson: current
         ? { id: current.id, picture: current.picture, review: !next, title: current.title }
         : null,
+      lessonOn: waiting?.id ?? null,
       targetLanguage,
       week,
     };

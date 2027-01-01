@@ -1,4 +1,4 @@
-import { getSubjectPath } from "@/lib/school-paths";
+import { getSubjectPath } from "@/lib/own-subject-paths";
 import { findTasks } from "@zoonk/core/schools/ask/find-tasks";
 import { type OwnSearch } from "@zoonk/core/schools/ask/open-own-search";
 import { readTyped } from "@zoonk/core/schools/ask/read-typed";

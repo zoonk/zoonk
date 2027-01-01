@@ -1,14 +1,12 @@
 import { ListPage } from "@/components/app/list-page";
 import { StudentChildPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
-import { LanguageStudent } from "@/components/language/language-student";
 import { OwnCertificateDoor } from "@/components/student-app/own-certificate-door";
-import { SubjectUnits } from "@/components/student-app/subject-units";
+import { OwnSubject } from "@/components/student-app/own-subject";
+import { getSubjectPath } from "@/lib/own-subject-paths";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getSubjectPath } from "@/lib/school-paths";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { getMySubject } from "@zoonk/core/schools/student/get-my-subjects";
-import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -29,8 +27,8 @@ async function Subject({ back, params }: Props & { back: { href: string; label: 
     return <SignInGate isStudents next={getSubjectPath(subjectId)} />;
   }
 
-  const { finishedCourseId, languages, others, speakingCourseId, subject, units } =
-    readyOrMissing(answer);
+  const { finishedCourseId, ...page } = readyOrMissing(answer);
+  const { languages, subject } = page;
 
   return (
     <StudentChildPage
@@ -41,12 +39,7 @@ async function Subject({ back, params }: Props & { back: { href: string; label: 
       {finishedCourseId && (
         <OwnCertificateDoor classSubjectId={subjectId} courseId={finishedCourseId} />
       )}
-      {speakingCourseId && (
-        <CoverShelf>
-          <LanguageStudent classSubjectId={subjectId} courseId={speakingCourseId} />
-        </CoverShelf>
-      )}
-      <SubjectUnits languages={languages} others={others} subject={subject} units={units} />
+      <OwnSubject {...page} />
     </StudentChildPage>
   );
 }

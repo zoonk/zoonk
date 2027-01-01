@@ -40,7 +40,7 @@ async function readMyDay() {
     throw new Error(`Expected a day, not ${answer.status}`);
   }
 
-  return answer.data;
+  return answer.data.day;
 }
 
 describe("a student who was away", () => {

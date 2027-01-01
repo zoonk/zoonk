@@ -14,14 +14,12 @@ import {
   type WritingRun,
 } from "@zoonk/core/schools/content/writing-run";
 import { sleep } from "workflow";
-import { start } from "workflow/api";
 import { resolveIdentities } from "../_shared/library-identity";
 import { repeatUntil } from "../_shared/repeat-until";
-import { joinRun } from "../_shared/run-token";
 import { reportFromWorkflow } from "../_shared/workflow-report";
-import { lessonImagesWorkflow } from "../images/lesson-images-workflow";
-import { type LessonContentInput, lessonContentWorkflow } from "../lessons/lesson-content-workflow";
+import { startChapterCovers } from "../lessons/lesson-covers-workflow";
 import { readLessonStatusStep } from "../lessons/steps/read-lesson-status-step";
+import { isLessonWritten } from "./is-lesson-written";
 import { type KeepAnswer } from "./keep-answer";
 import { linkUnitSources } from "./link-unit-sources";
 import {
@@ -30,13 +28,12 @@ import {
   saveWritingStep,
   storeWrittenStep,
 } from "./steps/content-steps";
+import { listChaptersNearStep } from "./steps/language-steps";
 import {
-  hasUnpicturedQuestionStep,
   loadClassInputStep,
   loadLessonProofsStep,
   planUnitSkillsStep,
   planUnitStep,
-  reopenLessonPicturesStep,
   saveUnitSkillsStep,
   saveUnitStep,
 } from "./steps/school-unit-steps";
@@ -76,37 +73,6 @@ async function planItem(run: Run): Promise<Planned> {
   });
 
   return { skills, unit };
-}
-
-/** The lesson draws its pictures on its own, so this waits for them, and tries once more for a lost one. */
-async function hasItsPictures({
-  analytics,
-  lessonId,
-}: {
-  analytics: WritingRun["input"]["analytics"];
-  lessonId: string;
-}): Promise<boolean> {
-  const draw = async () => joinRun(await start(lessonImagesWorkflow, [{ analytics, lessonId }]));
-  await draw();
-
-  if ((await reopenLessonPicturesStep(lessonId)) > 0) {
-    await draw();
-  }
-
-  return !(await hasUnpicturedQuestionStep(lessonId));
-}
-
-/** Whether it can be opened, with its pictures. */
-async function isLessonWritten(input: LessonContentInput): Promise<boolean> {
-  const { analytics, lessonId } = input;
-
-  if ((await readLessonStatusStep(lessonId)) !== "ready") {
-    await joinRun(await start(lessonContentWorkflow, [{ ...input, wait: "later" }]));
-  }
-
-  return (
-    (await readLessonStatusStep(lessonId)) === "ready" && hasItsPictures({ analytics, lessonId })
-  );
 }
 
 async function writeLesson({
@@ -302,7 +268,16 @@ async function writeLanguage({ lessonId, schoolId, writingId, ...course }: Langu
   const ids = [writingId];
 
   if (lessonId) {
-    const written = await isLessonWritten({ analytics: { schoolId, writingId }, lessonId });
+    const analytics = { schoolId, writingId };
+
+    // Every topic on a student's page has its picture, whether or not anybody wrote it yet.
+    await startChapterCovers({
+      analytics,
+      chapterIds: await listChaptersNearStep(lessonId),
+      guestId: null,
+    });
+
+    const written = await isLessonWritten({ analytics, lessonId });
     await endWritingStep({ ids, state: written ? "written" : "stopped" });
 
     if (!written) {

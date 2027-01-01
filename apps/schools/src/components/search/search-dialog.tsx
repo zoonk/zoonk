@@ -28,7 +28,7 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { type SchoolMenu } from "../app/school-navigation";
 import { ListCredits } from "../library/official-text";
-import { type SearchGroup, type SearchRow, buildGroups, listTaskClasses } from "./build-groups";
+import { type SearchRow, buildGroups, listTaskClasses } from "./build-groups";
 import { buildOwnGroups } from "./build-own-groups";
 import { type SearchSchool } from "./school-search";
 import { lookForPeople } from "./search-requests";
