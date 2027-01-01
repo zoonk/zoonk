@@ -13,7 +13,7 @@ import { readCoverage } from "../required/_utils/coverage";
 import { signatureSchema } from "../work/work-facts";
 import { pickShown, readProvenOn } from "./_utils/describe-people";
 import { findNews, findTraining } from "./_utils/find-training";
-import { type WorkState, toState, workStateSchema } from "./_utils/work-state";
+import { type WorkState, getCourseStates, toState, workStateSchema } from "./_utils/work-state";
 
 const PAGE_SIZE = 50;
 const MAX_SEARCH = 100;
@@ -36,14 +36,7 @@ async function readStates(
   { today, trainingId }: { today: Date; trainingId: string },
 ): Promise<ReadonlyMap<string, WorkState>> {
   const coverage = await readCoverage(client, { today, trainingIds: [trainingId] });
-  const { covered, missing } = coverage(trainingId);
-
-  return new Map<string, WorkState>([
-    ...covered.map(({ id }) => [id, "done"] as const),
-    ...missing
-      .filter(({ excused }) => !excused)
-      .map(({ hasStarted, id }) => [id, hasStarted ? "started" : "notYet"] as const),
-  ]);
+  return getCourseStates(coverage(trainingId));
 }
 
 /** Null is whoever is in no team, and left out is everybody. */

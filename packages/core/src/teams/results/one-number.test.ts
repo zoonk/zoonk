@@ -88,9 +88,27 @@ describe("a course", () => {
     expect(row?.nextOn).toBe("2026-04-10");
   });
 
-  it("has the same people on a lead's Home as on its own page, the lead among them", async () => {
+  it("has the same people on a lead's Home as on its own page, the lead and whoever did it long ago among them", async () => {
     const world = await makeTeamsWorld();
     const { trainingId } = world.refunds;
+    const { nina } = world.people;
+
+    await world.db
+      .update(tables.teamsWorks)
+      .set({ doneOn: LONG_AGO })
+      .where(eq(tables.teamsWorks.personId, nina.id));
+
+    await world.db
+      .insert(tables.teamsProofs)
+      .values({
+        code: crypto.randomUUID(),
+        doneOn: LONG_AGO,
+        personId: nina.id,
+        personName: "Nina Park",
+        source: "beforeZoonk",
+        title: "Refunds",
+        trainingId,
+      });
 
     const [team, course] = await Promise.all([
       get(world, { as: "leo", capability: seeMyTeam }),
@@ -105,6 +123,7 @@ describe("a course", () => {
     );
 
     expect(given).toHaveLength(course.people);
+    expect(given.find(({ id }) => id === nina.id)?.states[column]).toBe("done");
     expect(team.people[0]?.id).toBe(world.people.leo.id);
   });
 });

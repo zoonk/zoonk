@@ -25,7 +25,7 @@ import { courseWorkSchema, describePeople } from "./_utils/describe-people";
 import { findNews, findTraining } from "./_utils/find-training";
 import { readTopics } from "./_utils/read-topics";
 import { findWhoseDay } from "./_utils/whose-day";
-import { type WorkState, countStates } from "./_utils/work-state";
+import { countStates, getCourseStates } from "./_utils/work-state";
 import { maySayStillRight } from "./say-still-right";
 
 const HERE = { person: { leftOn: { isNull: true } } } satisfies Filter<"teamsWorks">;
@@ -177,10 +177,7 @@ export const seeProgress = defineTeamsRead({
     const { all, covered, done, missing } = coverage(trainingId);
     const waiting = missing.filter(({ excused }) => !excused);
 
-    const stateOf = new Map<string, WorkState>([
-      ...covered.flatMap(({ id, isCounted }) => (isCounted ? [[id, "done"] as const] : [])),
-      ...waiting.map(({ hasStarted, id }) => [id, hasStarted ? "started" : "notYet"] as const),
-    ]);
+    const stateOf = getCourseStates({ covered, missing });
 
     const [pictureOf, who, teams, lookOf] = await Promise.all([
       readPictures([training]),
