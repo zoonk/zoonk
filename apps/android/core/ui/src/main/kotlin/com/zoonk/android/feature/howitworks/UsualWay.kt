@@ -358,21 +358,21 @@ internal fun BrowserTabs() {
             listOf(
                 vizAccent,
                 vizSecondary,
-                vizHighlight,
+                destructive,
                 blue,
                 vizSeries5,
-                vizHighlight,
+                vizSecondary,
                 vizAccent,
                 blue,
-                vizSecondary,
-                vizHighlight,
+                destructive,
+                vizAccent,
             )
         }
     Column(Modifier.width(19.0.em).looseCard().clip(RoundedCornerShape(1.1.em))) {
         Row(
             Modifier
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f))
                 .padding(start = 0.7.em, top = 0.6.em, end = 0.7.em),
             horizontalArrangement = Arrangement.spacedBy(0.15.em),
         ) {
@@ -409,10 +409,10 @@ internal fun BrowserTabs() {
             ) { TextLine(0.46f, height = 0.4.em) }
             Row(horizontalArrangement = Arrangement.spacedBy(1.0.em)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(0.65.em)) {
-                    TextLine(0.82f, alpha = 0.4f, height = 0.75.em)
+                    TextLine(0.82f, alpha = 0.6f, height = 0.75.em)
                     listOf(1f, 0.94f, 0.98f, 0.6f).forEach { TextLine(it) }
                 }
-                Box(Modifier.size(5.6.em).background(colors.vizAccentSoft, RoundedCornerShape(0.7.em)))
+                Box(Modifier.size(5.6.em).background(blue.copy(alpha = 0.15f), RoundedCornerShape(0.7.em)))
             }
         }
     }

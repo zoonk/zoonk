@@ -432,8 +432,8 @@ struct DayWall: View {
 struct BrowserTabs: View {
   /// The sites' own little marks.
   private static let marks: [Color] = [
-    .vizAccent, .vizSecondary, .vizHighlight, .success, .vizSeries5, .vizHighlight, .vizAccent,
-    .success, .vizSecondary, .vizHighlight,
+    .vizAccent, .vizSecondary, .destructive, .success, .vizSeries5, .vizSecondary, .vizAccent,
+    .success, .destructive, .vizAccent,
   ]
 
   @Environment(\.drawingEm) private var em
@@ -451,7 +451,7 @@ struct BrowserTabs: View {
       .frame(height: 2.1 * em)
       .padding(.horizontal, 0.7 * em)
       .padding(.top, 0.6 * em)
-      .background(Color(.foreground).opacity(0.08))
+      .background(Color(.foreground).opacity(0.15))
 
       page
         .padding(em)
@@ -489,7 +489,7 @@ struct BrowserTabs: View {
 
       HStack(alignment: .top, spacing: em) {
         VStack(spacing: 0.65 * em) {
-          TextLine(share: 0.82, color: Color(.foreground).opacity(0.4), height: 0.75)
+          TextLine(share: 0.82, color: Color(.foreground).opacity(0.6), height: 0.75)
           TextLine(share: 1)
           TextLine(share: 0.94)
           TextLine(share: 0.98)
@@ -497,7 +497,7 @@ struct BrowserTabs: View {
         }
 
         RoundedRectangle(cornerRadius: 0.7 * em, style: .continuous)
-          .fill(Color.vizAccentSoft)
+          .fill(Color.success.opacity(0.15))
           .frame(width: 5.6 * em, height: 5.6 * em)
       }
     }
