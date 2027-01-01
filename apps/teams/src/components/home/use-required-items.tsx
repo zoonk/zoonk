@@ -51,7 +51,7 @@ export function useRequiredItems({ company, today }: OnHome) {
         ...drawPicture(getSticker("contract")),
         actions: (
           <MainLink href={href}>
-            {t({ description: "A button. Opens what a page names.", message: "Open" })}
+            {t({ description: "[open-action] Opens what a page names.", message: "Open" })}
           </MainLink>
         ),
         href,

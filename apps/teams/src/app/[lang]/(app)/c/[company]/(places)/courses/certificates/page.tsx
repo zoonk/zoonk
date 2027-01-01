@@ -68,10 +68,7 @@ export default async function MyCertificatesPage({ params }: Props) {
   return (
     <CompanyChildPage
       actions={<AddOne params={params} />}
-      back={{
-        label: t({ description: "[app-home] The first page of a company's app.", message: "Home" }),
-        path: "",
-      }}
+      back={{ label: t("Home"), path: "" }}
       params={params}
       title={await getTitle()}
     >

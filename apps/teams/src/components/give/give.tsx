@@ -2,22 +2,24 @@
 
 import { useCompany } from "@/components/app/company-context";
 import { useSheetHost } from "@/components/app/sheet-host";
+import { ConfirmingPayment } from "@/components/billing/confirming-payment";
 import { GiveMonthSheet } from "@/components/path/give-month";
+import { useSheetReading } from "@/components/use-sheet-reading";
 import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract";
 import { CourseArt } from "@zoonk/learn/_components/course-cover";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { type Ground } from "@zoonk/learn/_components/ground";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { Button } from "@zoonk/ui/components/button";
-import { Drawer, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
-import { showErrorToast } from "@zoonk/ui/components/toast";
+import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
-import { useEffect, useEffectEvent, useState } from "react";
+import { useState } from "react";
 import { type GiveChoices, openGiveAction } from "./give-actions";
 import { GiveForm } from "./give-form";
 import { GiveWhat } from "./give-what";
 import { type GiveFrom, type NamedThing } from "./giving";
+import { useOpenByAddress } from "./use-open-by-address";
 
 type Given = { company: string; from: GiveFrom; onGiven?: () => void; today: Date };
 
@@ -25,16 +27,20 @@ export function Give({
   busy = false,
   disabled = false,
   isMain = false,
+  opensByAddress = false,
   size,
   ...given
 }: Given & {
   busy?: boolean;
   disabled?: boolean;
   isMain?: boolean;
+  /** For the one its page is about, which an address can lead straight to. */
+  opensByAddress?: boolean;
   size?: React.ComponentProps<typeof Button>["size"];
 }) {
   const t = useExtracted();
-  const { press } = useGive(given);
+  const { openOn, press } = useGive(given);
+  useOpenByAddress(({ hasPaid }) => openOn({ hasPaid }), opensByAddress);
 
   const { group, people } = given.from;
 
@@ -77,49 +83,52 @@ async function readChoices(company: string): Promise<GiveChoices | null> {
   return answer?.status === "ready" ? answer.data : null;
 }
 
-export function useGive({ from, ...given }: Given): { press: () => void } {
+export function useGive({ from, ...given }: Given) {
   const show = useSheetHost();
 
-  const open = (made: NamedThing | null) =>
-    show(<GiveSheet {...given} from={from} made={made} reading={readChoices(given.company)} />);
+  const openOn = ({
+    hasPaid = false,
+    made = null,
+  }: {
+    hasPaid?: boolean;
+    made?: NamedThing | null;
+  }) =>
+    show(
+      <GiveSheet
+        {...given}
+        from={from}
+        hasPaid={hasPaid}
+        made={made}
+        reading={readChoices(given.company)}
+      />,
+    );
 
-  return { press: () => (from.take ? from.take(open) : open(null)) };
+  return { openOn, press: () => (from.take ? from.take((made) => openOn({ made })) : openOn({})) };
 }
 
 function GiveSheet({
   company,
   from,
+  hasPaid,
   made,
   onGiven,
   reading,
   today,
 }: Given & {
+  /** They come back from paying, which may not be saved yet. */
+  hasPaid: boolean;
   /** What `from.take` made. */
   made: NamedThing | null;
   reading: Reading;
 }) {
   const t = useExtracted();
-  const [isOpen, setIsOpen] = useState(true);
-  const [choices, setChoices] = useState<GiveChoices | null>(null);
+  const { isOpen, read: choices, setIsOpen, setRead: setChoices } = useSheetReading(reading);
   const [picked, setPicked] = useState<NamedThing | null>(made);
   const [month, setMonth] = useState<{ id: string; title: string } | null>(null);
   const [person] = from.people?.length === 1 ? from.people : [];
   const what = from.what ?? picked;
   const title = useSheetTitle({ from, what });
   const color = useCompany()?.current.color;
-
-  const settle = useEffectEvent((read: GiveChoices | null) => {
-    setChoices(read);
-
-    if (!read) {
-      setIsOpen(false);
-      showErrorToast(t("Something went wrong. Try again."));
-    }
-  });
-
-  useEffect(() => {
-    void reading.then(settle);
-  }, [reading]);
 
   return (
     <>
@@ -137,6 +146,7 @@ function GiveSheet({
               <DrawerTitle>{title}</DrawerTitle>
             </div>
           </SheetHeader>
+          {hasPaid && <AfterPaying choices={choices} company={company} onRead={setChoices} />}
           {what ? (
             <GiveForm
               choices={choices}
@@ -178,6 +188,28 @@ function GiveSheet({
         />
       )}
     </>
+  );
+}
+
+/** Until their payment is saved, which the form below waits for to give anything. */
+function AfterPaying({
+  choices,
+  company,
+  onRead,
+}: {
+  choices: GiveChoices | null;
+  company: string;
+  onRead: (choices: GiveChoices | null) => void;
+}) {
+  return (
+    choices?.offer?.isPaying === false && (
+      <DrawerContent className="pt-2 pb-6">
+        <ConfirmingPayment
+          company={company}
+          onSaved={() => void readChoices(company).then(onRead)}
+        />
+      </DrawerContent>
+    )
   );
 }
 

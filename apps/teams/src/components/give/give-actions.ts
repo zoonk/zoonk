@@ -6,6 +6,7 @@ import { type TeamsAnswer } from "@zoonk/core/teams/access/teams-answer";
 import { give } from "@zoonk/core/teams/giving/give";
 import { listGiveable } from "@zoonk/core/teams/giving/list-giveable";
 import { listTargets, previewGiving } from "@zoonk/core/teams/giving/preview-giving";
+import { sendToChat } from "@zoonk/core/teams/giving/send-to-chat";
 import { addPeopleFromList, readPeopleFrom } from "@zoonk/core/teams/joining/import-people";
 import { makeJoinLink } from "@zoonk/core/teams/joining/join-links";
 import { seeOffer } from "@zoonk/core/teams/money/see-offer";
@@ -13,9 +14,7 @@ import { listPeople } from "@zoonk/core/teams/people/list-people";
 import { seeWritingCost } from "@zoonk/core/teams/trainings/see-writing-cost";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { z } from "zod";
-
-/** How many people one link for a group chat lets in. Whoever runs the company still says yes to each. */
-const LINK_PEOPLE = 200;
+import { LINK_PEOPLE } from "./giving";
 
 const companySchema = z.object({ company: z.string() });
 const givingSchema = sentTo(give);
@@ -95,6 +94,10 @@ export async function giveByLinkAction(
 
   const [groupId] = input.to.kind === "some" ? input.to.groupIds : [];
   return changeTeams(makeJoinLink, { company, input: { groupId, maxPeople: LINK_PEOPLE } });
+}
+
+export async function sendToChatAction(sent: Unchecked<Sent<typeof sendToChat>>) {
+  return changeSent(sendToChat, sent);
 }
 
 const newNamesSchema = z.object({

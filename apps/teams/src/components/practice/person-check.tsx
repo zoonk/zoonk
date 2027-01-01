@@ -139,12 +139,7 @@ export function PersonToSettle({ company, situation }: Props) {
           className={buttonVariants({ size: "lg" })}
           href={`${getSituationPagePath({ company, situationId: id })}/edit`}
         >
-          {t({
-            description:
-              "A button. Opens everything written about a made-up person people practice with, to change it. {name} is them, such as Diane.",
-            message: "Change {name}",
-            values: { name: getFirstName(page.person.name) },
-          })}
+          {t("Edit")}
         </LearnLink>
       )}
     </SettleCard>

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { eq, foundRow, tables } from "@zoonk/db";
+import { eq, foundRow, matching, tables } from "@zoonk/db";
 import { startedListOutput } from "../../joining/_utils/dropped-list";
 import { makeJoinLink } from "../../joining/join-links";
 import { makePath } from "../../path/make-path";
@@ -165,6 +165,17 @@ export const PEOPLE_TRIES: Partial<Record<string, Try>> = {
   seeHeldInvitations: { input: holdInvitation },
   seePeopleBill: { input: payForPeople, isPaid: false },
   sendInvitations: { input: holdInvitation },
+  sendToChat: {
+    input: async ({ db, refunds }) => {
+      await db.delete(tables.teamsGroups).where(matching.teamsGroups({ name: "Warehouse" }));
+
+      return {
+        maxPeople: 5,
+        teamName: "Support",
+        what: { kind: "training", trainingId: refunds.trainingId },
+      };
+    },
+  },
   startStrangers: { input: startStranger },
   stopInspectorLink: {
     input: async (world) => {

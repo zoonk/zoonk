@@ -2,9 +2,9 @@
 
 import { type PracticeAnswer } from "@/components/practice/use-practice-action";
 import { getCompanyPath } from "@/lib/company-paths";
+import { getGivePath } from "@/lib/give-paths";
 import { getLanguagePath } from "@/lib/library-paths";
 import { getPickedLawPath } from "@/lib/required-paths";
-import { getThingPath } from "@/lib/send-paths";
 import { NEW_COURSE_PATH } from "@/lib/training-paths";
 import { getTryRunPath } from "@/lib/try-paths";
 import { findVisit } from "@/lib/visit";
@@ -90,11 +90,9 @@ export async function checkTriedAnswerAction(input: Unchecked<PreviewAnswer>) {
 function toPath(brought: Brought): string {
   switch (brought.kind) {
     case "course":
-      return getThingPath({ kind: "training", trainingId: brought.trainingId });
+      return getGivePath({ kind: "training", trainingId: brought.trainingId });
     case "law":
-      return brought.isReady
-        ? getThingPath({ kind: "training", trainingId: brought.trainingId })
-        : `/required/${brought.trainingId}`;
+      return `/required/${brought.trainingId}`;
     case "language":
       return getLanguagePath(brought.language);
     case "lawPage":
@@ -102,7 +100,7 @@ function toPath(brought: Brought): string {
     case "need":
       return NEW_COURSE_PATH;
     case "practice":
-      return getThingPath({ kind: "situation", situationId: brought.situationId });
+      return getGivePath({ kind: "situation", situationId: brought.situationId });
     default:
       return brought satisfies never;
   }

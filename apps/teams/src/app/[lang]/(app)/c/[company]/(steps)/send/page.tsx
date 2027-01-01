@@ -1,35 +1,35 @@
 import { getCompanyPath } from "@/lib/company-paths";
-import { getThingPath } from "@/lib/send-paths";
+import { getGivePath } from "@/lib/give-paths";
+import { PAID_PARAM } from "@zoonk/core/teams/money/billing-paths";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { permanentRedirect } from "@zoonk/learner-web/i18n/navigation";
-import { isUuid } from "@zoonk/utils/uuid";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/send">;
 
-async function ToThing({ params, searchParams }: Props) {
-  const [{ company }, { situation, training }, locale] = await Promise.all([
-    params,
-    searchParams,
-    getAppLocale(),
-  ]);
+function toPath({ paid, situation, training }: Awaited<Props["searchParams"]>): string {
+  const situationId = uuidSchema().safeParse(situation).data;
+  const trainingId = uuidSchema().safeParse(training).data;
 
-  const getPath = () => {
-    if (isUuid(training)) {
-      return getThingPath({ kind: "training", trainingId: training });
-    }
+  const path =
+    (trainingId && getGivePath({ kind: "training", trainingId })) ||
+    (situationId && getGivePath({ kind: "situation", situationId }));
 
-    return isUuid(situation) ? getThingPath({ kind: "situation", situationId: situation }) : "";
-  };
-
-  return permanentRedirect({ href: getCompanyPath(company, getPath()), locale });
+  // Somebody may be paying on the address they left from.
+  return path ? `${path}${paid ? `&${PAID_PARAM}=1` : ""}` : "";
 }
 
-/** What was sent to a group chat is given on its own page, with names and emails or a link. */
+async function Go({ params, searchParams }: Props): Promise<React.ReactNode> {
+  const [{ company }, query, locale] = await Promise.all([params, searchParams, getAppLocale()]);
+  return permanentRedirect({ href: getCompanyPath(company, toPath(query)), locale });
+}
+
+/** Who gets something is asked on its own page, so an address from before leads there. */
 export default function SendPage(props: Props) {
   return (
     <Suspense>
-      <ToThing {...props} />
+      <Go {...props} />
     </Suspense>
   );
 }

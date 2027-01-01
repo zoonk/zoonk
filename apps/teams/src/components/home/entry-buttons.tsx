@@ -6,11 +6,36 @@ import { startLanguageAction, tickWorkAction } from "@/components/today/today-ac
 import { useChange } from "@/components/use-change";
 import { sayStillRightAction } from "@/lib/actions/keep-right-actions";
 import { answerForNewPersonAction } from "@/lib/actions/path-actions";
+import { type TeamsAnswer } from "@zoonk/core/teams/access/teams-answer";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { useSettle } from "./queue-context";
+
+/** Does it, then the cover says so until somebody presses Next. */
+function SettleButton<Data>({
+  act,
+  children,
+  settled,
+}: {
+  act: () => Promise<TeamsAnswer<Data>>;
+  children: React.ReactNode;
+  settled: string;
+}) {
+  const settle = useSettle();
+  const { change, pending } = useChange();
+
+  return (
+    <EnterButton
+      busy={pending}
+      onClick={() => change(act, { onReady: () => settle(settled) })}
+      size="lg"
+    >
+      {children}
+    </EnterButton>
+  );
+}
 
 /** `isNews`: they read what changed, so nothing was done. */
 export function TickButton({
@@ -25,24 +50,16 @@ export function TickButton({
   workId: string;
 }) {
   const t = useExtracted();
-  const settle = useSettle();
-  const { change, pending } = useChange();
 
   return (
-    <EnterButton
-      busy={pending}
-      onClick={() =>
-        change(() => tickWorkAction({ company, workId }), { onReady: () => settle(settled) })
-      }
-      size="lg"
-    >
+    <SettleButton act={() => tickWorkAction({ company, workId })} settled={settled}>
       {isNews
         ? t({ description: "A button. They read what changed in a course.", message: "Got it" })
         : t({
             description: "A button. Says they did something on their list.",
             message: "I did it",
           })}
-    </EnterButton>
+    </SettleButton>
   );
 }
 
@@ -124,21 +141,14 @@ export function StillRightButton({
   trainingId: string;
 }) {
   const t = useExtracted();
-  const settle = useSettle();
-  const { change, pending } = useChange();
 
   return (
-    <EnterButton
-      busy={pending}
-      onClick={() =>
-        change(() => sayStillRightAction({ company, input: { trainingId } }), {
-          onReady: () => settle(settled),
-        })
-      }
-      size="lg"
+    <SettleButton
+      act={() => sayStillRightAction({ company, input: { trainingId } })}
+      settled={settled}
     >
       {t({ description: "A button. What a course teaches is still true.", message: "Still right" })}
-    </EnterButton>
+    </SettleButton>
   );
 }
 

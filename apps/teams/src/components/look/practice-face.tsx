@@ -1,17 +1,16 @@
+import { type DrawnPerson } from "@zoonk/core/teams/pictures/drawn-person";
 import { type FaceState, PersonFace } from "@zoonk/learn/_components/person-face";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { FaceDrawing } from "./face/face-drawing";
-import { type FaceLook } from "./face/face-look";
 import { type FaceMood } from "./face/face-mood";
-import { type DrawnPerson, pickLook } from "./face/pick-look";
+import { pickLook } from "./face/pick-look";
 
-/** Who a practice is with. Their look comes from what the practice says of them, unless one is given. */
+/** Who a practice is with, the same face wherever they show. */
 export function PracticeFace({
   className,
   isNamed = true,
   isTalking,
-  look,
   mood,
   person,
   size,
@@ -22,7 +21,6 @@ export function PracticeFace({
   isNamed?: boolean;
   /** Their mouth is open while they speak. */
   isTalking?: boolean;
-  look?: FaceLook;
   mood?: FaceMood;
   person: DrawnPerson;
   size?: number | string;
@@ -36,7 +34,7 @@ export function PracticeFace({
       size={size}
       state={state}
     >
-      <FaceDrawing isTalking={isTalking} look={look ?? pickLook(person)} mood={mood} />
+      <FaceDrawing isTalking={isTalking} look={pickLook(person)} mood={mood} />
     </PersonFace>
   );
 }

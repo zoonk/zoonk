@@ -9,8 +9,8 @@ import { defineOwnRead } from "../access/define-teams-capability";
 import { type OwnDb } from "../access/own-db";
 import { notThere } from "../access/teams-answer";
 import { shownPersonSchema } from "../people/person-look-contract";
+import { drawnPersonSchema, readDrawnPerson } from "../pictures/drawn-person";
 import { readPictures } from "../pictures/read-pictures";
-import { practicePersonSchema, readPracticePerson } from "../pictures/read-practice-person";
 import { readCompanyWords } from "../required/company-part";
 import { excuseSchema, readExcuse } from "../required/read-excuse";
 import { WORK_NEEDS, type WorkNeed } from "../work/work-facts";
@@ -51,7 +51,7 @@ async function readPractice(
 
   const { id, title } = situation;
   const picture = (await readPictures([situation]))(situation);
-  const who = readPracticePerson(situation);
+  const who = readDrawnPerson(situation);
 
   if (work) {
     const isDone = work.practicedOn !== null;
@@ -133,7 +133,7 @@ export const seeCourse = defineOwnRead({
         picture: lessonIconSchema.nullable(),
         situationId: uuidSchema(),
         title: z.string(),
-        who: practicePersonSchema.nullable(),
+        who: drawnPersonSchema.nullable(),
         workId: uuidSchema().nullable(),
       })
       .nullable(),

@@ -1,6 +1,6 @@
 import { getCompanyPath } from "@/lib/company-paths";
+import { getGivePath } from "@/lib/give-paths";
 import { type getDayOne } from "@/lib/home-reads";
-import { getThingPath } from "@/lib/send-paths";
 import { type Ground } from "@zoonk/learn/_components/ground";
 import { getExtracted } from "next-intl/server";
 import { MainLink, drawPicture, drawPractice } from "./item-parts";
@@ -8,12 +8,12 @@ import { type QueueItem } from "./queue-item";
 
 type Ready = NonNullable<NonNullable<Awaited<ReturnType<typeof getDayOne>>>["ready"]>;
 
-function getGivePath(ready: Ready): string {
+function getReadyPath(ready: Ready): string {
   if (ready.kind === "law") {
     return ready.trainingId ? `/required/${ready.trainingId}` : `/required/law/${ready.cardId}`;
   }
 
-  return getThingPath(
+  return getGivePath(
     ready.kind === "training"
       ? { kind: "training", trainingId: ready.id }
       : { kind: "situation", situationId: ready.id },
@@ -31,7 +31,7 @@ export async function readReadyItem({
   ready: Ready;
 }): Promise<QueueItem> {
   const t = await getExtracted();
-  const href = getCompanyPath(company, getGivePath(ready));
+  const href = getCompanyPath(company, getReadyPath(ready));
 
   return {
     ...(ready.kind === "situation" && ready.who

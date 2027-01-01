@@ -1,4 +1,5 @@
-import { type PracticeLook, type PracticePerson } from "@zoonk/core/practice/practice-person";
+import { type PracticeLook } from "@zoonk/core/practice/practice-person";
+import { type DrawnPerson } from "@zoonk/core/teams/pictures/drawn-person";
 import {
   type ClothesColor,
   type FaceLook,
@@ -7,9 +8,6 @@ import {
   type SkinTone,
 } from "./face-look";
 import { READY_LOOKS } from "./ready-looks";
-
-/** What a practice says of the person in it. */
-export type DrawnPerson = Pick<PracticePerson, "age" | "face" | "gender" | "look" | "name">;
 
 type Some<Option> = readonly [Option, ...Option[]];
 

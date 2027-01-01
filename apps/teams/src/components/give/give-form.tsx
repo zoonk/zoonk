@@ -8,7 +8,7 @@ import { GiveToThem } from "./give-to-them";
 /** Whoever runs it is there alone, so there's nobody to pick. */
 function isAlone(choices: GiveChoices | null): boolean {
   const { everyone = null, groups = [] } = choices?.targets ?? {};
-  return everyone !== null && everyone <= 1 && groups.length === 0;
+  return everyone !== null && everyone <= 1 && groups.length < 2;
 }
 
 export function GiveForm(props: FormProps) {

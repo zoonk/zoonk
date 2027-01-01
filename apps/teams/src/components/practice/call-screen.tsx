@@ -3,10 +3,8 @@
 import { CallRing } from "@/components/look/call-ring";
 import { type PracticeMood, type PracticePerson } from "@zoonk/core/practice/practice-person";
 import { formatClock } from "@zoonk/learn/_utils/clock";
-import { CallAnnouncer } from "@zoonk/learn/live-call/call-control";
-import { CallEndedStatus } from "@zoonk/learn/live-call/call-problem";
+import { type CallEnding, CallFoot } from "@zoonk/learn/live-call/call-foot";
 import { TypedReply } from "@zoonk/learn/live-call/call-reply";
-import { type CallEnding } from "@zoonk/learn/live-call/live-call-screen";
 import { type LiveCall } from "@zoonk/learn/live-call/use-live-call";
 import { TaskFrame } from "@zoonk/learn/shell/task-frame";
 import { Button } from "@zoonk/ui/components/button";
@@ -235,21 +233,11 @@ export function CallScreen({
             </WhoCalls>
           </StageMiddle>
           <div className="mx-auto flex w-full max-w-md flex-col gap-5" style={STAGE_END}>
-            <CallAnnouncer
-              call={call}
-              ended={ending?.state === "saving"}
-              name={name}
-              saving={saving}
-            />
-            {ending ? (
-              <CallEndedStatus onRetry={ending.onRetry} saving={saving} state={ending.state} />
-            ) : (
-              <>
-                {hint && <HintLine hint={hint} />}
-                {call.micBlocked && <TypedReply call={call} />}
-                <Controls call={call} onEnd={onEnd} onHint={onHint} />
-              </>
-            )}
+            <CallFoot call={call} ending={ending} name={name} saving={saving}>
+              {hint && <HintLine hint={hint} />}
+              {call.micBlocked && <TypedReply call={call} />}
+              <Controls call={call} onEnd={onEnd} onHint={onHint} />
+            </CallFoot>
           </div>
         </TaskFrame>
       </PracticeStage>

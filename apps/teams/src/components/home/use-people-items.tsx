@@ -70,7 +70,7 @@ export function useLanguageItem({ company, ground }: OnHome) {
                 message: "Write it in {language}",
                 values: { language: nameOf(reader.language) },
               })
-            : t({ description: "A button. Opens what a page names.", message: "Open" })}
+            : t({ description: "[open-action] Opens what a page names.", message: "Open" })}
         </MainLink>
       ),
       href,

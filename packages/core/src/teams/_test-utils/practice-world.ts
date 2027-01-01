@@ -103,7 +103,7 @@ export async function makePractices({
         channels: ["phone", "chat"],
         isOpen: true,
         language: "en",
-        page: sofaArrivedTorn.page,
+        page: { ...sofaArrivedTorn.page, person: DIANE },
         readyId: sofaArrivedTorn.id,
         state: "ready",
         title: sofaArrivedTorn.page.title,

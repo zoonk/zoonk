@@ -119,6 +119,15 @@ async function openTheirs({
   return openTwoTeams([{ email, name: "Paula Nunes", role: "owns" }]);
 }
 
+async function openTheirCourses({
+  page,
+  ...paula
+}: Parameters<typeof openTheirs>[0] & { page: Page }) {
+  const theirs = await openTheirs(paula);
+  await page.goto(`/c/${theirs.address}/courses`);
+  return theirs;
+}
+
 test("a bot that opens every address and presses nothing spends nothing", async ({ request }) => {
   const sitemap = await request.get("/sitemap.xml");
   const map = await sitemap.text();
@@ -199,15 +208,18 @@ test("an owner answers a customer first, then has it in their group chat and see
   await page.getByRole("textbox", { name: "What’s your company called?" }).fill(company);
   await page.getByRole("button", { name: "Continue" }).click();
 
-  await expect(page).toHaveURL(/\/practice\/situation\//u);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "The sofa arrived torn" }),
+  ).toBeVisible();
 
-  const giveByLink = async () => {
-    await page.getByRole("button", { name: "Give it" }).click();
-    await page.getByRole("button", { name: "Give it with a link for a group chat" }).click();
-  };
+  // Who gets it is open already, for somebody who came to give it.
+  const give = page.getByRole("dialog", { name: "The sofa arrived torn" });
+  await give.getByRole("textbox", { name: "Name" }).fill("Beto Lima");
+  await give.getByRole("textbox", { name: "Work email" }).fill("beto@ipe.example");
 
-  // Nobody is there yet and there's no plan, so the link asks for one first.
-  await giveByLink();
+  await expect(give.getByText("2 people, counting you: $10 a month")).toBeVisible();
+
+  await give.getByRole("button", { name: "Get a link for your group chat" }).click();
   const price = page.getByRole("dialog", { name: "Bring your team in" });
 
   await expect(price.getByText("$10 a month")).toBeVisible();
@@ -216,20 +228,21 @@ test("an owner answers a customer first, then has it in their group chat and see
 
   await startPaying(company);
   await page.reload();
-  await giveByLink();
-  const field = page.getByRole("textbox", { name: "Link" });
+  await page.getByRole("button", { name: "Give it" }).click();
+  await give.getByRole("button", { name: "Get a link for your group chat" }).click();
 
-  await expect(field).toHaveValue(/\/j\//u);
+  await expect(give.getByText("$5 for each person, each month")).toBeVisible();
 
-  const link = await field.inputValue();
+  const message = await give.getByText(/\/j\//u).innerText();
+  const link = /https?:\/\/\S+/u.exec(message)?.[0] ?? "";
 
   const phones = await Promise.all([
     browser.newContext({ viewport: PHONE }),
     browser.newContext({ viewport: PHONE }),
   ]);
 
-  const made = new URL(page.url()).pathname.split("/")[2] ?? "";
-  await page.goto(`/c/${made}/people?link=1`);
+  const here = new URL(page.url()).pathname.split("/")[2] ?? "";
+  await page.goto(`/c/${here}/people?link=1`);
 
   await expect(page.getByText("Whoever opens your link shows up here")).toBeVisible();
 
@@ -402,11 +415,12 @@ test("a company with two teams chooses who gets what was tried, and a writer fin
     db.$count(tables.teamsAssignments, eq(tables.teamsAssignments.organizationId, organizationId)),
   ).resolves.toBe(0);
 
-  // What once sent it to a group chat leads there too, from an old tab or an address somebody kept.
+  // An address from before leads there too, with who gets it open.
   const situationId = new URL(page.url()).pathname.split("/").at(-1);
   await page.goto(`/c/${address}/send?situation=${situationId}`);
 
   await expect(page).toHaveURL(new RegExp(`/practice/situation/${situationId}`, "u"));
+  await expect(page.getByRole("dialog", { name: "The sofa arrived torn" })).toBeVisible();
 
   const writer = await writing.newPage();
   await writer.goto(tried);
@@ -424,9 +438,7 @@ test("a subject nobody wrote is named first, and says what writing it costs", as
   context,
   page,
 }) => {
-  const { address } = await openTheirs({ baseURL, context });
-
-  await page.goto(`/c/${address}/courses`);
+  const { address } = await openTheirCourses({ baseURL, context, page });
   await page.getByRole("link", { name: "From Zoonk" }).click();
   await page.getByRole("button", { name: "Excel for everyday work" }).click();
 
@@ -450,9 +462,7 @@ test("somebody with their own words writes a course by hand, and gives it", asyn
   context,
   page,
 }) => {
-  const { address } = await openTheirs({ baseURL, context });
-
-  await page.goto(`/c/${address}/courses`);
+  const { address } = await openTheirCourses({ baseURL, context, page });
   await page.getByRole("button", { exact: true, name: "More" }).click();
   await page.getByRole("menuitem", { name: "Write one yourself" }).click();
   await page.getByRole("textbox", { name: "Name" }).fill("Close the shop");
