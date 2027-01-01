@@ -201,7 +201,10 @@ export function PersonHealth({
           onClick={open}
           variant="outline"
         >
-          {t({ description: "[open-action] Opens what waits for someone.", message: "Open" })}
+          {t({
+            description: "[button] Asks for a code, and then shows what is private.",
+            message: "Unlock",
+          })}
         </Button>
       )}
       {draft && (
