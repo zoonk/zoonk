@@ -13,7 +13,7 @@ import { mapPages } from "@zoonk/core/brands/material/map-pages";
 import { type CourseCaseInput, type CourseExpected, TEST_CASES } from "./test-cases";
 
 const MAX_TITLE_WORDS = 10;
-const MAX_LINE = 110;
+const MAX_LINE = 130;
 
 async function generate({
   pages,
@@ -80,6 +80,10 @@ const checkCourse: TaskCodeChecks<CourseExpected> = ({ output, testCase }) => {
       problem: `Not a line: ${course.line}`,
     },
     {
+      passed: !lessons.some(({ title }) => expected.bareTitle?.test(title)),
+      problem: `Called by a tool alone: ${lessons.map(({ title }) => title).join(" | ")}`,
+    },
+    {
       passed: !expected.madeUpName?.test(course.line),
       problem: `Names the example: ${course.line}`,
     },
@@ -98,6 +102,12 @@ export const suggestCompanyLessonsTask: Task<CourseCaseInput, SuggestedCourse, C
         "Read only the titles, as someone choosing what to learn. Notice a title that names a subject instead of what they'd get, chapters that don't add up to the course, and a page left out that they'd want.",
       id: "adds-up",
       label: "Lessons that add up to one thing",
+    },
+    {
+      expectations:
+        "Read the course's title and `line` as someone who has never heard of this product or of the tools it's used with. Notice when they can't tell what people do in the course, or what the product does for them.",
+      id: "newcomer",
+      label: "Said for someone new to the product",
     },
   ],
   description: "Sort a company's pages into the lessons of a course",

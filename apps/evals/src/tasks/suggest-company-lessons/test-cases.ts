@@ -11,6 +11,8 @@ export type CourseCaseInput = Omit<SuggestCompanyLessonsParams, "icons" | "pages
 };
 
 export type CourseExpected = {
+  /** A lesson called by another company's tool, which nobody new to it knows. */
+  bareTitle?: RegExp;
   chapters: { max: number; min: number };
   /** Pages with nothing to do in them, from 1. */
   leavesOut: readonly number[];
@@ -81,17 +83,26 @@ export const TEST_CASES: TestCase<CourseExpected, CourseCaseInput>[] = [
     },
   },
   {
-    expected: { chapters: { max: 1, min: 1 }, leavesOut: [], splits: [] },
+    expected: {
+      bareTitle: /^\w+(?: up| to)?(?: an?| the| your)? airtable\b/iu,
+      chapters: { max: 1, min: 1 },
+      leavesOut: [],
+      splits: [],
+    },
     id: "en-intro-with-steps",
     userInput: {
       ...MARLOWICK,
       ...withIntro(
-        "# Get paid with Marlowick\n\nIn three short lessons you go from nothing to a paid invoice. No spreadsheets.\n\n## Step 1: Sign in\n\nOpen marlowick.example and sign in with your email.\n\n## Step 2: Say what you do\n\nPaste this in the box and change the name:\n\n```\nI'm Mara Lindt and I build fences. I bill by the hour.\nPeople pay me by bank transfer.\n```\n\nPress the arrow. Marlowick fills in your business page while you watch.\n\n## What's coming up\n\n- **Remind someone who hasn't paid**\n- **Set a late fee**",
+        "# Get paid with Marlowick\n\nIn four short lessons you go from nothing to a paid invoice. No spreadsheets.\n\n## Step 1: Sign in\n\nOpen marlowick.example and sign in with your email.\n\n## Step 2: Say what you do\n\nPaste this in the box and change the name:\n\n```\nI'm Mara Lindt and I build fences. I bill by the hour.\nPeople pay me by bank transfer.\n```\n\nPress the arrow. Marlowick fills in your business page while you watch.\n\n## What's coming up\n\n- **Remind someone who hasn't paid**\n- **Set a late fee**\n- **Add an Airtable base**",
         [
           { text: WORDS_ALONE, title: "Remind someone who hasn't paid" },
           {
             text: "# Set a late fee\n\nOpen **Settings > Late fees** and turn on **Add a fee**. Choose a share of the invoice or a fixed amount. It only applies to invoices you send from now on.",
             title: "Set a late fee",
+          },
+          {
+            text: "# Add an Airtable base\n\nIn **Settings > Connections**, choose **Airtable**, sign in and pick a base. From now on each new customer shows up there as a row, with what they owe beside their name.",
+            title: "Add an Airtable base",
           },
         ],
       ),
