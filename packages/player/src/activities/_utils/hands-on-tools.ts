@@ -105,6 +105,13 @@ export function asksItsQuestion(content: ActivityStepContent): boolean {
   );
 }
 
+/** The one line of a tool's screen that asks for something: its question's, or the tool's own. */
+export function getAskedLine(content: ActivityStepContent): string {
+  return asksItsQuestion(content) && "question" in content.check
+    ? content.check.question
+    : content.prompt;
+}
+
 /** What the learner has to know to do the work, over the line that asks for it. */
 export function getProblem(content: ActivityStepContent, steps: LessonSteps): string | undefined {
   if (content.template === "findError") {

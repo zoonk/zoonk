@@ -124,3 +124,15 @@ export async function setAsideReadingStep({
     details: { exam: formatExamName(identity), examBlueprintId, problem, sourceHash },
   });
 }
+
+/** A notice without the exam's role is set aside as such a reading is, with no problems to fix. */
+export async function setAsideNoticeStep({
+  identity,
+  sourceHash,
+}: {
+  identity: ExamIdentity;
+  sourceHash: string;
+}): Promise<void> {
+  "use step";
+  await setAsideNoticeReading({ identity, problems: [], sourceHash });
+}

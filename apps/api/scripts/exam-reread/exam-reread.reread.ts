@@ -1,19 +1,17 @@
 /* oxlint-disable no-console -- This tool reports what each re-read would save. */
-import { spawnSync } from "node:child_process";
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { type get as getBlob } from "@vercel/blob";
 import { type toBlueprintContent } from "@zoonk/core/library/exams/blueprint-content";
 import { readBlueprintContent } from "@zoonk/core/library/exams/save-exam-blueprint";
-import { type ExamBlueprint, type Source, db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { expect, test, vi } from "vitest";
 import { start } from "workflow/api";
 import { z } from "zod";
 import { readNoticeAgainWorkflow } from "../../src/workflows/freshness/read-notice-again-workflow";
 import { spend } from "../_utils/model-spend";
-import { compareGraphs, copyGraphs, readProductionGraphs } from "./graph-copy";
+import { compareGraphs, copyGraphs } from "./graph-copy";
+import { type Production } from "./read-production";
 import { compareReading } from "./reading-changes";
-
-type BlueprintWords = typeof tables.examBlueprintWords.$inferSelect;
 
 vi.mock("@zoonk/ai/provenance/ai-generation-sink", () => import("../_utils/model-spend"));
 
@@ -88,82 +86,10 @@ vi.mock("@vercel/blob", async (importOriginal) => {
   };
 });
 
-const REPO_ROOT = new URL("../../../../", import.meta.url).pathname;
-const STAFF_OUTPUT_MIB = 256;
-const STAFF_OUTPUT_BYTES = STAFF_OUTPUT_MIB * 1024 * 1024;
 const RUN_TIMEOUT_MS = 60 * 60 * 1000;
-const WORDS_ROWS = 100;
-const examBlueprintId = process.env.EXAM_REREAD_ID ?? "";
 const runs = Number(process.env.EXAM_REREAD_RUNS ?? "1");
 const out = process.env.EXAM_REREAD_OUT;
-
-/** Reads production through this machine's staff login, as `pnpm zoonk staff …` does. */
-function staff<Result>({ args, schema }: { args: string[]; schema: z.ZodType<Result> }): Result {
-  const { status, stdout } = spawnSync(process.execPath, ["apps/cli/src/main.ts", ...args], {
-    cwd: REPO_ROOT,
-    encoding: "utf8",
-    maxBuffer: STAFF_OUTPUT_BYTES,
-    stdio: ["ignore", "pipe", "inherit"],
-  });
-
-  if (status !== 0) {
-    throw new Error(`The staff CLI failed (exit ${status}). Run \`pnpm zoonk whoami\`.`);
-  }
-
-  return schema.parse(JSON.parse(stdout));
-}
-
-function readProduction() {
-  const { record: blueprint } = staff({
-    args: ["staff", "get", "ExamBlueprint", examBlueprintId],
-    schema: z.object({ record: z.custom<ExamBlueprint | null>() }),
-  });
-
-  if (blueprint?.visibility !== "public" || blueprint.ownerId) {
-    throw new Error("Only a shared exam's notice is read again.");
-  }
-
-  const content = readBlueprintContent(blueprint);
-
-  const ids = [...new Set([blueprint.sourceId, ...(content.edition.sourceIds ?? [])])].filter(
-    (id): id is string => Boolean(id),
-  );
-
-  const sources = ids.map(
-    (id) =>
-      staff({
-        args: ["staff", "get", "Source", id],
-        schema: z.object({ record: z.custom<Source>() }),
-      }).record,
-  );
-
-  if (sources.some((source) => source.visibility !== "public")) {
-    throw new Error("The exam's notice cites a private source.");
-  }
-
-  const { records: words } = staff({
-    args: [
-      "staff",
-      "list",
-      "ExamBlueprintWords",
-      "--where",
-      `examBlueprintId eq ${examBlueprintId}`,
-      "--limit",
-      String(WORDS_ROWS),
-    ],
-    schema: z.object({ records: z.array(z.custom<BlueprintWords>()) }),
-  });
-
-  return {
-    blueprint,
-    content,
-    graphs: readProductionGraphs({ examBlueprintId, staff }),
-    sources,
-    words,
-  };
-}
-
-type Production = ReturnType<typeof readProduction>;
+const productionFile = process.env.EXAM_REREAD_PRODUCTION ?? "";
 
 /** A re-read can refresh its sources, so each one starts from production's copies too. */
 async function copySources(production: Production) {
@@ -218,6 +144,7 @@ async function resetBlueprint(production: Production) {
 
 async function readAgain(production: Production) {
   await resetBlueprint(production);
+  const { id: examBlueprintId } = production.blueprint;
   dropped.length = 0;
   const before = spend.usd;
   const run = await start(readNoticeAgainWorkflow, [{ examBlueprintId }]);
@@ -258,7 +185,10 @@ function describeResult({
 test(
   "reads the exam's notice again with this checkout and lists what it would change",
   async () => {
-    const production = readProduction();
+    const production = z
+      .custom<Production>()
+      .parse(JSON.parse(await readFile(productionFile, "utf8")));
+
     console.log(`Reading ${production.blueprint.name} again ${runs} times.`);
 
     const results: Awaited<ReturnType<typeof readAgain>>[] = [];

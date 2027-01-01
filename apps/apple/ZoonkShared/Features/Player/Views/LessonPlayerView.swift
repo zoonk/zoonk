@@ -135,6 +135,7 @@ struct LessonPlayerView: View {
     .environment(\.lessonIcons, store.drawing?.book.icons ?? store.lesson?.icons ?? [:])
     .task(id: store.drawing?.book.id) { await store.drawing?.load(from: images) }
     .onChange(of: store.state?.currentStep?.id) { sounds.stop() }
+    .saysScreens(of: store)
     // From here rather than the stage, which is made anew as a lesson comes back from its end.
     .announcesStatus(store.state?.noticeLine)
     .announcesStatus(

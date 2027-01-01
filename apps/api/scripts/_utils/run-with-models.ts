@@ -1,11 +1,12 @@
-import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
-import { resolve } from "node:path";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import {
   describeLocalSpend,
   localBranch,
   refuseLocalSpend,
 } from "../../../../packages/ai/src/local-spend/local-budget.ts";
+import { runForegroundCommand } from "../../../../scripts/dev/process.mts";
 
 const API_FOLDER = resolve(import.meta.dirname, "../..");
 
@@ -13,21 +14,16 @@ const API_FOLDER = resolve(import.meta.dirname, "../..");
  * Runs a folder's `.reread.ts` with real models and answers its exit code. One stopped halfway has
  * paid for nothing it can show, so what's left to spend is checked first.
  */
-export function runWithModels({
+export async function runWithModels({
   env,
   folder,
   forecastUsd,
 }: {
-  env: Record<string, string>;
+  /** Asked once there's money for the run. What it writes in `scratch` goes when the run ends. */
+  env: (scratch: string) => Record<string, string>;
   folder: string;
   forecastUsd: number;
-}): number {
-  const envFile = resolve(API_FOLDER, ".env");
-
-  if (existsSync(envFile)) {
-    process.loadEnvFile(envFile);
-  }
-
+}): Promise<number> {
   const branch = localBranch();
   const refusal = refuseLocalSpend({ branch, needUsd: forecastUsd });
 
@@ -38,11 +34,18 @@ export function runWithModels({
 
   process.stdout.write(`${describeLocalSpend({ branch })}\n`);
 
-  const { status } = spawnSync(
-    "pnpm",
-    ["exec", "vitest", "run", "--config", "vitest.reread.config.mts", folder],
-    { cwd: API_FOLDER, env: { ...process.env, ...env }, stdio: "inherit" },
-  );
+  const scratch = mkdtempSync(join(tmpdir(), "with-models-"));
 
-  return status ?? 1;
+  try {
+    const { code } = await runForegroundCommand({
+      args: ["exec", "vitest", "run", "--config", "vitest.reread.config.mts", folder],
+      command: "pnpm",
+      currentDirectory: API_FOLDER,
+      environment: { ...process.env, ...env(scratch) },
+    });
+
+    return code ?? 1;
+  } finally {
+    rmSync(scratch, { force: true, recursive: true });
+  }
 }

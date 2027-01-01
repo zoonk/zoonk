@@ -37,3 +37,8 @@ export function holdPlayback(): () => void {
 export function holdMicrophone(): () => void {
   return hold("microphone");
 }
+
+/** True from a press on Record until the microphone closes, so nothing speaks into it. */
+export function isMicrophoneHeld(): boolean {
+  return holds.microphone > 0;
+}

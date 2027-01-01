@@ -289,7 +289,7 @@ test.describe("public Library lesson page", () => {
 
     await page.getByRole("button", { name: "Continue" }).click();
 
-    await expect(page.getByText(playableStepContent.check.question)).toBeVisible();
+    await expect(page.getByText(playableStepContent.check.question).last()).toBeVisible();
   });
 
   test("opens the player from an answer tapped before the page hydrates, with that answer only", async ({

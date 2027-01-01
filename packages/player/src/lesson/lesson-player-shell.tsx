@@ -12,10 +12,10 @@ import { playScreen } from "../activities/play/load-play-screen";
 import { type PlayStep, getPlayStep } from "../activities/play/play-progress";
 import { SpeakScreen } from "../activities/speak/speak-activity";
 import { type ScreenTurn } from "../components/screen-turn";
+import { type ScreenArrival, ScreenSaid, useScreenArrival } from "./_components/screen-said";
 import { LESSON_CONTENT_ID } from "./_utils/lesson-focus";
 import { LessonAccessScreen } from "./access/lesson-access-screen";
-import { LessonCompletionReady } from "./completion/lesson-completion-ready";
-import { useCompletionProps } from "./completion/use-completion-props";
+import { LessonCompletion } from "./completion/lesson-completion";
 import { HeardClipsProvider } from "./heard/heard-clips-provider";
 import { isHeardStep } from "./heard/heard-step";
 import { LessonActionBar } from "./lesson-action-bar";
@@ -43,35 +43,6 @@ const ReopenSketch = lazy(() =>
   import("../activities/sketch/reopen-sketch").then((module) => ({ default: module.ReopenSketch })),
 );
 
-const LessonCompletionMoment = lazy(() =>
-  import("./completion/lesson-completion-moment").then((mod) => ({
-    default: mod.LessonCompletionMoment,
-  })),
-);
-
-function LessonCompletion() {
-  const { slots, soundsEnabled } = useLessonPlayerConfig();
-  const { actions, state } = useLessonPlayer();
-  const props = useCompletionProps();
-
-  if (state.completion?.status === "ready") {
-    return <LessonCompletionReady onFinish={actions.retryCompletion} />;
-  }
-
-  if (!props) {
-    return null;
-  }
-
-  const end = { ...props, soundsEnabled };
-
-  if (slots.completion) {
-    return slots.completion(end);
-  }
-
-  const story = <LessonCompletionMoment {...end} />;
-  return slots.completionProviders ? slots.completionProviders(story, soundsEnabled) : story;
-}
-
 const cannotSave: SaveLesson = async () => null;
 
 function PlayedLessonScreen(props: PlayStep) {
@@ -86,6 +57,9 @@ function LessonContent() {
   const shown = screen.step && getScreenRef(state, screen.step.id);
   const kept = useKeptScreens(played, shown);
   const playing = getPlayStep(screen);
+  const isBridge = screen.practice?.view === "bridge";
+  const place = state.phase === "map" ? "map" : `${state.position}:${screen.step?.id}`;
+  const arrival = useScreenArrival(`${place}:${isBridge}`);
 
   if (state.run.status === "refused") {
     return <LessonAccessScreen refusal={state.run.refusal} />;
@@ -102,6 +76,7 @@ function LessonContent() {
   if (screen.step?.kind === "activity" && screen.step.content.template === "speak") {
     return (
       <ScreenBarSlots key={screen.step.id}>
+        <ScreenSaid arrival={arrival} step={screen.step} />
         <SpeakScreen stepId={screen.step.id} content={screen.step.content} />
       </ScreenBarSlots>
     );
@@ -110,6 +85,7 @@ function LessonContent() {
   if (playing) {
     return (
       <Suspense fallback={<ActivityCanvasSkeleton />}>
+        {isBridge && screen.step && <ScreenSaid arrival={arrival} step={screen.step} />}
         <PlayedLessonScreen key={shown?.key} {...playing} />
       </Suspense>
     );
@@ -122,6 +98,7 @@ function LessonContent() {
     return (
       step && (
         <LessonScreen
+          arrival={isShown ? arrival : null}
           isShown={isShown}
           key={key}
           screenKey={key}
@@ -134,7 +111,7 @@ function LessonContent() {
 
   return (
     <>
-      {state.phase === "map" && <LessonMapScreen />}
+      {state.phase === "map" && <LessonMapScreen arrival={arrival} />}
       {screens}
     </>
   );
@@ -145,11 +122,13 @@ function LessonContent() {
  * change while they work on another screen.
  */
 function LessonScreen({
+  arrival,
   isShown,
   screenKey,
   step,
   turn,
 }: {
+  arrival: ScreenArrival | null;
   isShown: boolean;
   screenKey: string;
   step: PlayableLibraryStep;
@@ -167,6 +146,8 @@ function LessonScreen({
     <Activity mode={isShown ? "visible" : "hidden"}>
       <LessonPlayerRuntimeContext value={isShown ? runtime : left}>
         <LessonPrompt step={step}>
+          {/* A screen that's heard says its own words. */}
+          {arrival && !isHeardStep(step) && <ScreenSaid arrival={arrival} step={step} />}
           <ScreenBarSlots>
             <div
               className="flex flex-1 flex-col"

@@ -1,6 +1,8 @@
-import { resolve } from "node:path";
+import { writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { runWithModels } from "../_utils/run-with-models.ts";
+import { readProduction } from "./read-production.ts";
 
 const USAGE = `Usage: pnpm --filter api exam:reread <examBlueprintId> [--runs <n>] [--out <file>]
 
@@ -40,11 +42,17 @@ function readArguments() {
 const input = readArguments();
 
 if (input) {
-  process.exitCode = runWithModels({
-    env: {
-      EXAM_REREAD_ID: input.examBlueprintId,
-      EXAM_REREAD_OUT: input.out ? resolve(input.out) : "",
-      EXAM_REREAD_RUNS: String(input.runs),
+  process.exitCode = await runWithModels({
+    env: (scratch) => {
+      const productionFile = join(scratch, "production.json");
+      // Vitest keeps its own process, and every one it starts, off the live product.
+      writeFileSync(productionFile, JSON.stringify(readProduction(input.examBlueprintId)));
+
+      return {
+        EXAM_REREAD_OUT: input.out ? resolve(input.out) : "",
+        EXAM_REREAD_PRODUCTION: productionFile,
+        EXAM_REREAD_RUNS: String(input.runs),
+      };
     },
     folder: "scripts/exam-reread",
     forecastUsd: RUN_FORECAST_USD * input.runs,

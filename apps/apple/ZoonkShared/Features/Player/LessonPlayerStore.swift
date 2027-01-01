@@ -161,6 +161,7 @@ final class LessonPlayerStore {
   private var saving: [String: Task<Void, Never>] = [:]
   private var sendAgain: Set<String> = []
   @ObservationIgnored let promptAudio = LessonPromptAudio()
+  @ObservationIgnored var isRecordingAnswer = false
   @ObservationIgnored private(set) var enteredReply: String?
   /// By screen and round: a retry's work stays while the learner looks back at its first attempt.
   @ObservationIgnored private var works: [WorkKey: ActivityWork] = [:]

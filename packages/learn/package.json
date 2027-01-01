@@ -231,6 +231,7 @@
     "./language/exam-speaking/speaking-practice-screen": "./src/language/exam-speaking/speaking-practice-screen.tsx",
     "./language/exam-speaking/your-calls": "./src/language/exam-speaking/your-calls.tsx",
     "./language/grammar-tip/grammar-tip-steps": "./src/language/grammar-tip/grammar-tip-steps.tsx",
+    "./language/grammar-tip/use-tip-leads": "./src/language/grammar-tip/use-tip-leads.ts",
     "./language/level-test/level-test-flow": "./src/language/level-test/level-test-flow.tsx",
     "./language/level-test/level-test-parts": "./src/language/level-test/level-test-parts.tsx",
     "./language/level-test/level-test-results": "./src/language/level-test/level-test-results.tsx",

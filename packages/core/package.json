@@ -703,6 +703,7 @@
     "./library/exams/passage-check": "./src/library/exams/passage-check.ts",
     "./library/exams/read-blueprint-sections": "./src/library/exams/read-blueprint-sections.ts",
     "./library/exams/read-domain-shares": "./src/library/exams/read-domain-shares.ts",
+    "./library/exams/read-notice-roles": "./src/library/exams/read-notice-roles.ts",
     "./library/exams/read-part-numbers": "./src/library/exams/read-part-numbers.ts",
     "./library/exams/read-question-formats": "./src/library/exams/read-question-formats.ts",
     "./library/exams/read-subject-topics": "./src/library/exams/read-subject-topics.ts",

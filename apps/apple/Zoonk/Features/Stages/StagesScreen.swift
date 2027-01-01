@@ -225,6 +225,7 @@ private struct PlanSetupLeft: View {
 private struct PlanContent: View {
   @Environment(\.tabBarPlacement) private var tabBarPlacement
   @Environment(\.topTabsWidth) private var topTabsWidth
+  @Environment(\.windowControlsWidth) private var windowControlsWidth
   @State private var barWidth: CGFloat = 0
   @Environment(LearnStore.self) private var home
   @State private var selected: String?
@@ -290,11 +291,13 @@ private struct PlanContent: View {
       .toolbar(removing: tabBarPlacement == .topBar ? .title : nil)
       .toolbar {
         if tabBarPlacement == .topBar {
-          ToolbarItem(placement: .topBarLeading) {
-            goalName
-              .frame(width: max(84, (barWidth - topTabsWidth) / 2 - 94), alignment: .leading)
+          // Narrower, it would push Adjust plan into the overflow menu.
+          if goalNameWidth >= 72 {
+            ToolbarItem(placement: .topBarLeading) {
+              goalName.frame(width: goalNameWidth, alignment: .leading)
+            }
+            .sharedBackgroundVisibility(.hidden)
           }
-          .sharedBackgroundVisibility(.hidden)
         } else {
           ToolbarItem(placement: .principal) {
             goalName
@@ -337,6 +340,11 @@ private struct PlanContent: View {
         testedOutUndo.leave()
         slotChecks.leave()
       }
+  }
+
+  /// What the tabs and a window's controls leave it beside the way back.
+  private var goalNameWidth: CGFloat {
+    (barWidth - topTabsWidth) / 2 - 94 - windowControlsWidth
   }
 
   private func path(context: PlanContext, structure: GoalSyllabus?) -> some View {

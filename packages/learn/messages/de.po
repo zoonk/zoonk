@@ -6294,17 +6294,17 @@ msgctxt "3wsc3Q"
 msgid "{min}–{max} min"
 msgstr "{min}–{max} Min."
 
-#. [spoken-lead-in] A screen reader introduction to the wrong sentence a grammar tip crosses out, before its fix.
-#: src/language/grammar-tip/grammar-tip-steps.tsx
-msgctxt "y2fpaL"
-msgid "Wrong"
-msgstr "Falsch"
-
 #. [spoken-lead-in] A screen reader introduction to the fixed sentence under the wrong one.
-#: src/language/grammar-tip/grammar-tip-steps.tsx
+#: src/language/grammar-tip/use-tip-leads.ts
 msgctxt "3kIIo-"
 msgid "Correct version"
 msgstr "Korrekte Version"
+
+#. [spoken-lead-in] A screen reader introduction to the wrong sentence a grammar tip crosses out, before its fix.
+#: src/language/grammar-tip/use-tip-leads.ts
+msgctxt "y2fpaL"
+msgid "Wrong"
+msgstr "Falsch"
 
 #: src/language/level-test/level-test-offer.tsx
 msgctxt "mAeEfP"

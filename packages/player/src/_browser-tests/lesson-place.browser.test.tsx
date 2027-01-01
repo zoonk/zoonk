@@ -7,6 +7,7 @@ import {
   runAnswer,
   startedRun,
 } from "../_test-utils/render-lesson-player";
+import { shownText } from "../_test-utils/shown-text";
 import { buildLesson } from "../preview/preview-lesson";
 import { teachingStep } from "../preview/preview-steps";
 
@@ -63,7 +64,7 @@ describe("remembering a lesson's place", () => {
     other.unmount();
     renderLessonPlayer({ adapters, lesson });
 
-    await expect.element(page.getByText("A cloud, not a little ball")).toBeVisible();
+    await expect.element(shownText("A cloud, not a little ball")).toBeVisible();
 
     expect(updateLessonPlace).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ runId: run.runId }),

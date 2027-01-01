@@ -115,7 +115,11 @@ struct SpeakPractice: View {
       if status == "noSpeech" { isStuck = true }
     }
     .task(id: state.practicingAgain) { if result == nil { await send(.prepare) } }
+    .onChange(of: recorder.status == .acquiring || recorder.isRecording) {
+      store.isRecordingAnswer = $1
+    }
     .onDisappear {
+      store.isRecordingAnswer = false
       recorder.cancel()
       audio.stop()
     }

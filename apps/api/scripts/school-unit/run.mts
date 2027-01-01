@@ -57,8 +57,8 @@ function readArguments() {
 const values = readArguments();
 
 if (values) {
-  process.exitCode = runWithModels({
-    env: {
+  process.exitCode = await runWithModels({
+    env: () => ({
       MODEL_CALLS_FILE: join(values.out, "calls.jsonl"),
       SCHOOL_UNIT_BY_HAND: values.byHand,
       SCHOOL_UNIT_FROM: values.from,
@@ -66,7 +66,7 @@ if (values) {
       SCHOOL_UNIT_INPUT: values.input,
       SCHOOL_UNIT_LESSON: values.lesson,
       SCHOOL_UNIT_OUT: values.out,
-    },
+    }),
     folder: "scripts/school-unit",
     forecastUsd: values.forecast,
   });
