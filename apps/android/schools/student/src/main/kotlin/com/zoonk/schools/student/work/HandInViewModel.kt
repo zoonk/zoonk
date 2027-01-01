@@ -124,9 +124,11 @@ internal class HandInViewModel(
 
     private val written get() = text.text.toString()
     private val isSaved get() = known.all { it == written }
+
     /** They just pressed "Try again", or took it back. */
     var isAgain by mutableStateOf(false)
         private set
+
     private val mayChange get() = task?.let { it.state == State.OPEN && it.isYearOpen } == true
     val readingReply get() = mayChange && !isAgain && task?.reply?.again == true
     val isOpen get() = mayChange && !readingReply
