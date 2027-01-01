@@ -35,18 +35,17 @@ fun subjectSticker(
 fun KindPicture(
     kind: PictureKind,
     size: Dp = 72.dp,
-    modifier: Modifier = Modifier,
     picture: LessonIcon? = null,
     unwritten: Boolean = false,
     @DrawableRes sticker: Int = kind.sticker,
 ) {
     if (picture != null) {
-        LessonIconImage(picture, size, modifier, ink = MaterialTheme.colorScheme.onSurface.takeIf { unwritten })
+        LessonIconImage(picture, size, ink = MaterialTheme.colorScheme.onSurface.takeIf { unwritten })
     } else {
         Image(
             painterResource(sticker),
             contentDescription = null,
-            modifier = modifier.size(size),
+            modifier = Modifier.size(size),
             colorFilter = if (unwritten) ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }) else null,
         )
     }

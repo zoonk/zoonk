@@ -104,7 +104,10 @@ internal fun MeetingsScreen(
                         if (picked.isEmpty()) {
                             OfferButton(isFirst = times.isEmpty(), onOffer = { isOffering = true })
                         } else if (evenings(picked).size > MOST_EVENINGS) {
-                            Text(stringResource(R.string.school_meetings_limit, MOST_EVENINGS), color = MaterialTheme.colorScheme.error)
+                            Text(
+                                pluralStringResource(R.plurals.school_meetings_limit, MOST_EVENINGS, MOST_EVENINGS),
+                                color = MaterialTheme.colorScheme.error,
+                            )
                         } else {
                             CoverButton(
                                 pluralStringResource(R.plurals.school_meetings_hours, picked.size, picked.size),

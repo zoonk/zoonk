@@ -80,7 +80,7 @@ fun SchoolCover(
                 Box(place.background(ground.tint()), contentAlignment = Alignment.CenterEnd) {
                     Box(if (width == null) Modifier.fillMaxWidth() else Modifier.width(width), contentAlignment = Alignment.Center) {
                         if (art == null) {
-                            KindPicture(kind, size, Modifier.rotate(6f), picture, ground == CoverGround.Unwritten)
+                            Box(Modifier.rotate(6f)) { KindPicture(kind, size, picture, ground == CoverGround.Unwritten) }
                         } else {
                             art(size)
                         }

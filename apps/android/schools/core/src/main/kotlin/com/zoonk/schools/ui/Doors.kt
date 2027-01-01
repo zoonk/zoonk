@@ -107,7 +107,6 @@ fun Doors(
 fun Door(
     title: String,
     kind: PictureKind = PictureKind.Lesson,
-    modifier: Modifier = Modifier,
     line: String? = null,
     picture: LessonIcon? = null,
     art: (@Composable (Dp) -> Unit)? = null,
@@ -131,7 +130,7 @@ fun Door(
             else -> null
         }
     Box(
-        modifier
+        Modifier
             .then(if (onClick == null) Modifier else Modifier.keyboardRing(shape))
             .clip(shape)
             .background(if (picked) colors.tertiary.copy(alpha = 0.14f) else colors.surfaceContainerHigh.copy(alpha = 0.7f))

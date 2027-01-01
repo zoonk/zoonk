@@ -105,7 +105,7 @@ private fun AdultDay(
     val ownDay: @Composable (ListTodayOutput) -> Unit = {
         TeacherDay(it, onPhone, isOffline, howItWent, navigator, hasMore)
         when (town) {
-            is LoadState.Loaded -> TownDay(town.value, navigator)
+            is LoadState.Loaded -> TownDay(town.value, store, navigator)
             is LoadState.Failed -> DidNotLoad(onRetry = { scope.launch { store.town.refresh() } })
             else -> Unit
         }
