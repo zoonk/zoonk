@@ -59,7 +59,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * The home page as a stack of posters: the goal box among the lessons' tools, the plan a goal becomes,
  * the goals people bring, lesson tools that work, then the tutor, practice and the mind map maker.
- * Anyone with a session opens Learn instead (`proxy.ts`).
+ * Anyone with a session opens Learn instead (`page-routes.ts`).
  */
 export default async function HomePage() {
   const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);

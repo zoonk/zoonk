@@ -65,6 +65,10 @@ export function countryToCurrency(countryCode: string): string {
   return COUNTRY_CURRENCY[countryCode.toUpperCase()] ?? DEFAULT_CURRENCY;
 }
 
+export function getBilledCountries(currency: string): string[] {
+  return Object.keys(COUNTRY_CURRENCY).filter((country) => countryToCurrency(country) === currency);
+}
+
 const ZERO_DECIMAL_CURRENCIES = new Set([
   "bif",
   "clp",

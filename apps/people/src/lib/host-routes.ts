@@ -1,6 +1,7 @@
 import { MAIN_URL, SITE_URL } from "@zoonk/utils/url";
+import { getVisitorLanguagePattern } from "@zoonk/utils/visitor-language";
 import { type NextConfig } from "next";
-import { OWN_LANGUAGE, VISITOR_LANGUAGE } from "./language";
+import { OWN_LANGUAGE } from "./language";
 
 type Rule<Key extends "headers" | "redirects"> = Awaited<
   ReturnType<NonNullable<NextConfig[Key]>>
@@ -41,7 +42,11 @@ const PAGES = String.raw`/:path((?!_next/|_vercel/|robots\.txt$|share-card$|site
 
 type Match = Required<Pick<NonNullable<Rewrite>[number], "has" | "missing">>;
 
-const ASKED_LANGUAGE = { key: "accept-language", type: "header", value: VISITOR_LANGUAGE } as const;
+const ASKED_LANGUAGE = {
+  key: "accept-language",
+  type: "header",
+  value: getVisitorLanguagePattern(),
+} as const;
 
 /** The words around someone's page are in the visitor's language, at the one address it has. */
 function inEachLanguage({ has, missing }: Match): { language: string; match: Match }[] {

@@ -1,5 +1,9 @@
 import "server-only";
-import { type LibraryOutline } from "@/data/catalog/resolve-catalog-route";
+import {
+  type LibraryChapterRoute,
+  type LibraryLessonRoute,
+  type LibraryOutline,
+} from "@/data/catalog/resolve-catalog-route";
 import { getLessonHref } from "@/lib/public/public-hrefs";
 import { listExamPageLessons } from "@zoonk/core/exams/page/get-exam-page";
 import { findLessonPlay } from "@zoonk/core/library/instruments/lesson-play";
@@ -51,6 +55,34 @@ export function placeLessons(chapter: {
   slug: string;
 }): Placement[] {
   return chapter.lessons.map((lesson, index) => ({ chapter, lesson, number: index + 1 }));
+}
+
+/** The chapter's other lessons: the ones after this, or at its end the ones before. */
+export function placeOtherLessons({
+  chapter,
+  lesson,
+}: Pick<LibraryLessonRoute, "chapter" | "lesson">) {
+  const placed = placeLessons(chapter);
+  const at = placed.findIndex((place) => place.lesson.id === lesson.id);
+  const after = placed.slice(at + 1);
+  const isAfter = after.length > 0;
+
+  return { isAfter, placements: isAfter ? after : placed.slice(0, at) };
+}
+
+const SHOWN_CHAPTERS = 4;
+
+/** This chapter and the ones after it, numbered in their course; at its end, the last ones. */
+export function placeChapters({
+  chapters,
+  number,
+  total,
+}: Pick<LibraryChapterRoute, "chapters" | "number" | "total">) {
+  const start = Math.max(0, Math.min(number - 1, total - SHOWN_CHAPTERS));
+
+  return chapters
+    .slice(start, start + SHOWN_CHAPTERS)
+    .map((chapter, index) => ({ ...chapter, number: start + index + 1 }));
 }
 
 async function withPictures(

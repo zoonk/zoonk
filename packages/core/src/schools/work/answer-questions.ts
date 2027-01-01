@@ -61,7 +61,7 @@ export async function answerQuestions({
   /** Taken back for these: they said something else since. */
   replaced?: readonly WorkAnswer[];
 }): Promise<RecordedAnswer[]> {
-  const { kind, questions, versions } = await holdQuestions(db, assignmentId);
+  const { questions, versions } = await holdQuestions(db, assignmentId);
   const byId = new Map(questions.map((question) => [question.id, question]));
 
   const graded = answers.map(({ answer, questionId, work, ...shown }) => {
@@ -84,7 +84,6 @@ export async function answerQuestions({
         picked,
         ...(shown.picture && { picture: shown.picture }),
         score: null,
-        teaches: kind !== "test",
         usedHelp: shown.usedHelp ?? false,
       },
       answeredAt: shown.answeredAt,

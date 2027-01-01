@@ -1,7 +1,7 @@
 import { CatalogIndexPage } from "@/components/catalog-site/catalog-index";
 import { PublicNotFound } from "@/components/public/public-not-found";
 import { getCategoryMeta, getCategoryTitles } from "@/lib/categories/category";
-import { getLocalizedUrl } from "@/lib/metadata/localized-url";
+import { getLanguageAlternates } from "@/lib/metadata/localized-url";
 import { getPageShareCardImage } from "@/lib/metadata/share-card-image";
 import {
   NotFoundPage,
@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     ...meta,
-    alternates: { canonical: getLocalizedUrl({ href, language: lang }) },
+    alternates: getLanguageAlternates({ href, language: lang }),
     openGraph: getPageShareCardImage({ alt: titles[category] ?? "", href, locale: lang }),
     robots: { follow: true, index: true },
   };

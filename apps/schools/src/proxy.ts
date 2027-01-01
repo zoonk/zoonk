@@ -1,7 +1,6 @@
 import { hasSessionCookie } from "@zoonk/auth/cookies";
 import { SCHOOL_SESSION_COOKIE } from "@zoonk/core/schools/sessions/school-session-token";
 import { createLocaleProxy } from "@zoonk/learner-web/i18n/locale-proxy";
-import { rewriteTo } from "@zoonk/learner-web/i18n/rewrite-to";
 import { routing } from "@zoonk/learner-web/i18n/routing";
 import { proxyApiRequest } from "@zoonk/learner-web/lib/api/api-proxy";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
@@ -9,6 +8,7 @@ import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type NextRequest, NextResponse } from "next/server";
 import { DEVICE_CLASSES_COOKIE } from "./lib/device-classes-cookie";
 import { getVisitorCurrency } from "./lib/price-currency";
+import { rewriteTo } from "./lib/rewrite-to";
 
 /** Each public page names its own alternates. */
 const localize = createLocaleProxy();

@@ -7,7 +7,7 @@ import {
   QuestionDontKnow,
   QuestionMainAction,
 } from "../../_components/question-actions";
-import { QuestionLead } from "../../_components/question-title";
+import { QuestionLead } from "../../_components/question-lead";
 import { AnswersSaveError } from "../../_components/save-error";
 import { useQuestionClock } from "../../_utils/use-activity-clock";
 import { useScreenAtTop } from "../../_utils/use-screen-at-top";

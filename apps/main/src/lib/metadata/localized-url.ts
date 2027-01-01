@@ -18,3 +18,9 @@ export function getLocalizedAlternates({ href, language }: { href: string; langu
     locales: SUPPORTED_LOCALES,
   });
 }
+
+/** A page's address, and the same page in every language. */
+export function getLanguageAlternates(page: { href: string; language: string }) {
+  const { canonical, languages } = getLocalizedAlternates(page);
+  return { canonical, languages };
+}
