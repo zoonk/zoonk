@@ -2,13 +2,13 @@ import { type WorkAnswer } from "@zoonk/db";
 import { toStableId } from "../../_utils/stable-id";
 import { type LessonStepAnswer } from "../../lesson-player/contract";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
-import { type AnswerToKeep, type LessonTry } from "./answer-lesson";
+import { type AnswerToKeep } from "./answer-lesson";
 import { type AskedQuestion } from "./asked-question";
 import { readSavedAnswer } from "./saved-answer";
 import { listSituationQuestions } from "./situation-questions";
 import { toJson } from "./to-json";
 
-export type SituationAnswer = {
+type SituationAnswer = {
   picked: string | null;
   question: AskedQuestion;
   submissionId: string;
@@ -47,30 +47,25 @@ export function splitSituations({
   }));
 }
 
-/** False when somebody's other answer to the screen got there first. */
-export async function keepSituations({
+/** Each thing's answer as it's kept, with the whole one beside it. */
+export function toSituationAnswers({
   answers,
-  held,
   kept,
   step,
 }: {
   answers: readonly SituationAnswer[];
-  held: Pick<LessonTry, "keepAnswer">;
-  /** The whole answer, which each thing's own goes with. */
   kept: AnswerToKeep;
   step: PlayableLibraryStep;
-}): Promise<boolean> {
+}): AnswerToKeep[] {
   const { durationMs } = kept.answer;
   const each = durationMs === null ? null : Math.round(durationMs / answers.length);
-  let isKept = true;
 
-  for (const { picked, ...situation } of answers) {
-    const answer = { ...kept.answer, durationMs: each, picked, score: null, screen: step.id };
-    // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-    isKept = (await held.keepAnswer({ ...kept, ...situation, answer, itemId: null })) && isKept;
-  }
-
-  return isKept;
+  return answers.map(({ picked, ...situation }) => ({
+    ...kept,
+    ...situation,
+    answer: { ...kept.answer, durationMs: each, picked, score: null, screen: step.id },
+    itemId: null,
+  }));
 }
 
 /**

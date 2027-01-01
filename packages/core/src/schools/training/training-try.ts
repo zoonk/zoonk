@@ -98,21 +98,21 @@ export async function holdTraining({
       );
     },
     isOpen: row.place !== null,
-    keepAnswer: async ({ answer, question, words, ...kept }) => {
-      const { answeredAt, round, submissionId, verdict } = kept;
+    keepAnswers: async (parts) => {
+      const added = parts.map(
+        ({ answer, answeredAt, question, round, submissionId, verdict, words }) => ({
+          answer: toJson(answer),
+          answeredAt,
+          id: randomUUIDv7(),
+          questionKey: question.id,
+          round,
+          submissionId,
+          verdict,
+          words: words && sealWords(words),
+        }),
+      );
 
-      const added = {
-        answer: toJson(answer),
-        answeredAt,
-        id: randomUUIDv7(),
-        questionKey: question.id,
-        round,
-        submissionId,
-        verdict,
-        words: words && sealWords(words),
-      };
-
-      await save({ ...open, answers: [...open.answers, added] });
+      await save({ ...open, answers: [...open.answers, ...added] });
       return true;
     },
     keepSitting: (sitting) => save({ ...open, sitting }),

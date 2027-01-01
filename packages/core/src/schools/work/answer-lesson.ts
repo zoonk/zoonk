@@ -38,7 +38,7 @@ import {
 import { playsInSchool } from "./plays-in-school";
 import { type AnswerToRecord } from "./record-answers";
 import { readSavedAnswer } from "./saved-answer";
-import { keepSituations, splitSituations } from "./situation-answers";
+import { splitSituations, toSituationAnswers } from "./situation-answers";
 import { toJson } from "./to-json";
 import { type WorkPlace } from "./work-place";
 
@@ -53,8 +53,8 @@ export type LessonTry = {
   /** Oldest first. */
   answers: readonly LessonAnswerRow[];
   isOpen: boolean;
-  /** False when it isn't the one that stands. */
-  keepAnswer: (answer: AnswerToKeep) => Promise<boolean>;
+  /** One answer, in all its parts and their order. False when it isn't the one that stands. */
+  keepAnswers: (parts: readonly AnswerToKeep[]) => Promise<boolean>;
   keepSitting: (sitting: WorkPlace) => Promise<void>;
   lesson: { id: string; version: number };
   readsNext: ReadsNext;
@@ -228,7 +228,7 @@ function keep(
   };
 
   const answers = splitSituations({ answer, step, submissionId: input.attemptId });
-  return answers ? keepSituations({ answers, held, kept, step }) : held.keepAnswer(kept);
+  return held.keepAnswers(answers ? toSituationAnswers({ answers, kept, step }) : [kept]);
 }
 
 /** A practice's unsent work goes once it's sent, and the screen opens on what came of it. */

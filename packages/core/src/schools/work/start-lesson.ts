@@ -95,7 +95,7 @@ export async function readGivenLesson({
 
   const answers = latest
     ? await db.query.workAnswers.findMany({
-        orderBy: { answeredAt: "asc" },
+        orderBy: { answeredAt: "asc", id: "asc" },
         where: { workId: latest.id },
       })
     : [];
