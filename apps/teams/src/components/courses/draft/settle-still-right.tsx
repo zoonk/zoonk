@@ -49,7 +49,10 @@ function TellFixer({
           throw new Error("What's wrong in a course didn't reach anybody.");
         }
 
-        showSuccessToast(t({ description: "A message to people was just sent.", message: "Sent" }));
+        showSuccessToast(
+          t({ description: "[sent-message] A message to people was just sent.", message: "Sent" }),
+        );
+
         return true;
       }}
       title={title}

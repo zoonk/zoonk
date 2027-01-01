@@ -245,7 +245,7 @@
       "comment" : "Sends a company what a visitor of its page wants to know or do, in the words they typed. The value is its name."
     },
     "Sent to %@" : {
-      "comment" : "Once a visitor's words went to a company. Nobody answers them here, so it promises nothing. The value is its name."
+      "comment" : "[sent-to-company] Once a visitor's words went to a company. Nobody answers them here, so it promises nothing. The value is its name."
     },
     "That didn’t go through. Try again." : {},
     "Visit %@" : {

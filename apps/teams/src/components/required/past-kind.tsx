@@ -30,7 +30,7 @@ export function useTakenWords(): (taken: {
       doneOn
         ? toDay(doneOn)
         : t({
-            description: "Beside somebody a list says took a training, without the day.",
+            description: "[no-day] Beside somebody a list says took a training, without the day.",
             message: "No date",
           }),
       validUntil &&

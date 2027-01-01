@@ -207,7 +207,7 @@ msgstr "되돌리기"
 #: src/page-lesson/sort-screen.tsx
 msgctxt "xw6vdR"
 msgid "Take it out"
-msgstr "레슨에서 빼기"
+msgstr "빼기"
 
 #: src/drawn-lesson/drawn-lesson-editor.tsx
 msgctxt "xinieF"
@@ -1797,6 +1797,7 @@ msgctxt "_Sabix"
 msgid "Answer {place} is right"
 msgstr "답변 {place}이(가) 정답"
 
+#. [answer-number] One of the answers to a question, by its number.
 #: src/page-lesson/try-screen.tsx
 msgctxt "xczFb2"
 msgid "Answer {place}"
@@ -2661,15 +2662,15 @@ msgctxt "ev0bTC"
 msgid "Paste the address of a video on YouTube, Vimeo, Wistia, Loom or Mux."
 msgstr "YouTube, Vimeo, Wistia, Loom 또는 Mux 동영상 주소를 붙여넣으세요."
 
-#. The moment of a video where the part a lesson plays starts.
+#. [video-moment] The moment of a video where the part a lesson plays starts.
 #: src/page-lesson/video-drawer.tsx
-msgctxt "9tuudg"
+msgctxt "videoStartsAt"
 msgid "Starts at"
 msgstr "시작 시간"
 
-#. The moment of a video where the part a lesson plays ends.
+#. [video-moment] The moment of a video where the part a lesson plays ends.
 #: src/page-lesson/video-drawer.tsx
-msgctxt "5Vrzee"
+msgctxt "videoEndsAt"
 msgid "Ends at"
 msgstr "종료 시간"
 
@@ -2702,9 +2703,9 @@ msgctxt "4ziD1v"
 msgid "Has a due date"
 msgstr "결제 기한 있음"
 
-#. Example of a name for the wrong one of two pictures of an invoice.
+#. [undated-picture] Example of a name for the wrong one of two pictures of an invoice.
 #: src/page-lesson/which-screen.tsx
-msgctxt "065UXh"
+msgctxt "undatedPicture"
 msgid "No date"
 msgstr "날짜 없음"
 

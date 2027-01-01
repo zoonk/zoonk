@@ -61,6 +61,7 @@ msgstr "All brands"
 #. Read by screen readers for the dot beside a brand with something the person hasn't opened yet.
 #. Over how a company's page will look, above how it looks now.
 #: src/brands/brand-newness.tsx
+#: src/brands/look-words.ts
 #: src/brands/review-words.ts
 msgctxt "bW7B87"
 msgid "New"
@@ -120,6 +121,71 @@ msgstr "Follow {brand}"
 msgctxt "cPIKU2"
 msgid "Following"
 msgstr "Following"
+
+#: src/brands/look-words.ts
+#: src/company/course-screen.tsx
+#: src/home/home-page.tsx
+#: src/home/home-setup.tsx
+#: src/lesson/wait-lesson-player.tsx
+#: src/onboarding/course-start-screen.tsx
+#: src/people/own/username-step.tsx
+msgctxt "acrOoz"
+msgid "Continue"
+msgstr "Continue"
+
+#. Over how a company's page looked.
+#: src/brands/look-words.ts
+msgctxt "VWGEKN"
+msgid "Before"
+msgstr "Before"
+
+#. Turns to the colors a company's page has on devices in dark mode, to see and change them.
+#: src/brands/look-words.ts
+msgctxt "HVJIRk"
+msgid "Dark mode colors"
+msgstr "Dark mode colors"
+
+#. [typeface] Letters that are all as wide, like a typewriter's.
+#: src/brands/look-words.ts
+msgctxt "oRZOiO"
+msgid "Typewriter"
+msgstr "Typewriter"
+
+#. [typeface] Simple letters, like most screens.
+#: src/brands/look-words.ts
+msgctxt "pl2Ee4"
+msgid "Plain"
+msgstr "Plain"
+
+#. [typeface] Letters like a printed book's.
+#: src/brands/look-words.ts
+msgctxt "gdNE8Q"
+msgid "Bookish"
+msgstr "Bookish"
+
+#. Over how a company's page looks today.
+#. In the place of a job's end, while somebody still has it.
+#: src/brands/look-words.ts
+#: src/people/own/role-sheet.tsx
+msgctxt "tgvES0"
+msgid "Now"
+msgstr "Now"
+
+#: src/brands/look-words.ts
+msgctxt "rLG78F"
+msgid "The look every new page starts with"
+msgstr "The look every new page starts with"
+
+#. Read aloud to someone who can't see a sample of a company's page. The colors are like “#1f6b57” and the typefaces like “Georgia”.
+#: src/brands/look-words.ts
+msgctxt "gRUaP6"
+msgid "Page {page}, text {text}, button {button}. Titles in {titleFace}, the rest in {wordFace}."
+msgstr "Page {page}, text {text}, button {button}. Titles in {titleFace}, the rest in {wordFace}."
+
+#: src/brands/look-words.ts
+msgctxt "9_ZxYr"
+msgid "Your colors and typeface"
+msgstr "Your colors and typeface"
 
 #. Over what a screen reader says about a lesson's picture, for people who can't see it.
 #: src/brands/review-words.ts
@@ -370,71 +436,6 @@ msgstr "Website"
 msgctxt "CRsjEl"
 msgid "On site or remote"
 msgstr "On site or remote"
-
-#: src/brands/review-words.ts
-#: src/company/course-screen.tsx
-#: src/home/home-page.tsx
-#: src/home/home-setup.tsx
-#: src/lesson/wait-lesson-player.tsx
-#: src/onboarding/course-start-screen.tsx
-#: src/people/own/username-step.tsx
-msgctxt "acrOoz"
-msgid "Continue"
-msgstr "Continue"
-
-#. Over how a company's page looked.
-#: src/brands/review-words.ts
-msgctxt "VWGEKN"
-msgid "Before"
-msgstr "Before"
-
-#. Turns to the colors a company's page has on devices in dark mode, to see and change them.
-#: src/brands/review-words.ts
-msgctxt "HVJIRk"
-msgid "Dark mode colors"
-msgstr "Dark mode colors"
-
-#. [typeface] Letters that are all as wide, like a typewriter's.
-#: src/brands/review-words.ts
-msgctxt "oRZOiO"
-msgid "Typewriter"
-msgstr "Typewriter"
-
-#. [typeface] Simple letters, like most screens.
-#: src/brands/review-words.ts
-msgctxt "pl2Ee4"
-msgid "Plain"
-msgstr "Plain"
-
-#. [typeface] Letters like a printed book's.
-#: src/brands/review-words.ts
-msgctxt "gdNE8Q"
-msgid "Bookish"
-msgstr "Bookish"
-
-#. Over how a company's page looks today.
-#. In the place of a job's end, while somebody still has it.
-#: src/brands/review-words.ts
-#: src/people/own/role-sheet.tsx
-msgctxt "tgvES0"
-msgid "Now"
-msgstr "Now"
-
-#: src/brands/review-words.ts
-msgctxt "rLG78F"
-msgid "The look every new page starts with"
-msgstr "The look every new page starts with"
-
-#. Read aloud to someone who can't see a sample of a company's page. The colors are like “#1f6b57” and the typefaces like “Georgia”.
-#: src/brands/review-words.ts
-msgctxt "gRUaP6"
-msgid "Page {page}, text {text}, button {button}. Titles in {titleFace}, the rest in {wordFace}."
-msgstr "Page {page}, text {text}, button {button}. Titles in {titleFace}, the rest in {wordFace}."
-
-#: src/brands/review-words.ts
-msgctxt "9_ZxYr"
-msgid "Your colors and typeface"
-msgstr "Your colors and typeface"
 
 #: src/brands/review-words.ts
 msgctxt "fa5n3n"
@@ -1017,7 +1018,7 @@ msgctxt "SI5uCM"
 msgid "Send this to {company}"
 msgstr "Send this to {company}"
 
-#. Once a visitor's words went to a company. Nobody answers them here, so it promises nothing. {company} is its name.
+#. [sent-to-company] Once a visitor's words went to a company. Nobody answers them here, so it promises nothing. {company} is its name.
 #: src/company/ask-company.tsx
 msgctxt "Ae2Nl1"
 msgid "Sent to {company}"

@@ -98,7 +98,7 @@ function HoursRow({
       <span className="flex w-full items-center gap-2 sm:w-auto">
         <Input
           aria-label={t({
-            description: "When work starts, in a field with a time.",
+            description: "[clock-time] When work starts, in a field with a time.",
             message: "Starts at",
           })}
           className={TIME_CLASS}
@@ -108,7 +108,7 @@ function HoursRow({
         />
         <Input
           aria-label={t({
-            description: "When work ends, in a field with a time.",
+            description: "[clock-time] When work ends, in a field with a time.",
             message: "Ends at",
           })}
           className={TIME_CLASS}

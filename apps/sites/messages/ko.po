@@ -2695,9 +2695,9 @@ msgctxt "DoAgAN"
 msgid "Scan to open the lesson"
 msgstr "스캔해서 레슨 열기"
 
-#. Opens the lesson as visitors see it.
+#. [see-lesson] Opens the lesson as visitors see it.
 #: src/components/dashboard/lessons/published-drawer.tsx
-msgctxt "Tj-WUd"
+msgctxt "seeLesson"
 msgid "See it"
 msgstr "미리 보기"
 
@@ -2962,9 +2962,9 @@ msgctxt "w8njG9"
 msgid "{done} of {total} lessons"
 msgstr "레슨 {total}개 중 {done}개"
 
-#. Beside a picture their AI already has.
+#. [sent-picture] Beside a picture their AI already has.
 #: src/components/dashboard/pictures/asked-pictures.tsx
-msgctxt "gcuDcH"
+msgctxt "sentPicture"
 msgid "Sent"
 msgstr "전송됨"
 

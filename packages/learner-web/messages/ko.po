@@ -61,6 +61,7 @@ msgstr "모든 브랜드"
 #. Read by screen readers for the dot beside a brand with something the person hasn't opened yet.
 #. Over how a company's page will look, above how it looks now.
 #: src/brands/brand-newness.tsx
+#: src/brands/look-words.ts
 #: src/brands/review-words.ts
 msgctxt "bW7B87"
 msgid "New"
@@ -120,6 +121,71 @@ msgstr "{brand} 팔로우"
 msgctxt "cPIKU2"
 msgid "Following"
 msgstr "팔로우 중"
+
+#: src/brands/look-words.ts
+#: src/company/course-screen.tsx
+#: src/home/home-page.tsx
+#: src/home/home-setup.tsx
+#: src/lesson/wait-lesson-player.tsx
+#: src/onboarding/course-start-screen.tsx
+#: src/people/own/username-step.tsx
+msgctxt "acrOoz"
+msgid "Continue"
+msgstr "계속하기"
+
+#. Over how a company's page looked.
+#: src/brands/look-words.ts
+msgctxt "VWGEKN"
+msgid "Before"
+msgstr "변경 전"
+
+#. Turns to the colors a company's page has on devices in dark mode, to see and change them.
+#: src/brands/look-words.ts
+msgctxt "HVJIRk"
+msgid "Dark mode colors"
+msgstr "다크 모드 색상"
+
+#. [typeface] Letters that are all as wide, like a typewriter's.
+#: src/brands/look-words.ts
+msgctxt "oRZOiO"
+msgid "Typewriter"
+msgstr "고정폭"
+
+#. [typeface] Simple letters, like most screens.
+#: src/brands/look-words.ts
+msgctxt "pl2Ee4"
+msgid "Plain"
+msgstr "기본"
+
+#. [typeface] Letters like a printed book's.
+#: src/brands/look-words.ts
+msgctxt "gdNE8Q"
+msgid "Bookish"
+msgstr "책 느낌"
+
+#. Over how a company's page looks today.
+#. In the place of a job's end, while somebody still has it.
+#: src/brands/look-words.ts
+#: src/people/own/role-sheet.tsx
+msgctxt "tgvES0"
+msgid "Now"
+msgstr "현재"
+
+#: src/brands/look-words.ts
+msgctxt "rLG78F"
+msgid "The look every new page starts with"
+msgstr "새 페이지의 기본 모습"
+
+#. Read aloud to someone who can't see a sample of a company's page. The colors are like “#1f6b57” and the typefaces like “Georgia”.
+#: src/brands/look-words.ts
+msgctxt "gRUaP6"
+msgid "Page {page}, text {text}, button {button}. Titles in {titleFace}, the rest in {wordFace}."
+msgstr "페이지 배경은 {page}, 글자색은 {text}, 버튼색은 {button}이에요. 제목 글꼴은 {titleFace}, 나머지 글꼴은 {wordFace}예요."
+
+#: src/brands/look-words.ts
+msgctxt "9_ZxYr"
+msgid "Your colors and typeface"
+msgstr "내 색상과 서체"
 
 #. Over what a screen reader says about a lesson's picture, for people who can't see it.
 #: src/brands/review-words.ts
@@ -370,71 +436,6 @@ msgstr "웹사이트"
 msgctxt "CRsjEl"
 msgid "On site or remote"
 msgstr "근무 방식"
-
-#: src/brands/review-words.ts
-#: src/company/course-screen.tsx
-#: src/home/home-page.tsx
-#: src/home/home-setup.tsx
-#: src/lesson/wait-lesson-player.tsx
-#: src/onboarding/course-start-screen.tsx
-#: src/people/own/username-step.tsx
-msgctxt "acrOoz"
-msgid "Continue"
-msgstr "계속하기"
-
-#. Over how a company's page looked.
-#: src/brands/review-words.ts
-msgctxt "VWGEKN"
-msgid "Before"
-msgstr "변경 전"
-
-#. Turns to the colors a company's page has on devices in dark mode, to see and change them.
-#: src/brands/review-words.ts
-msgctxt "HVJIRk"
-msgid "Dark mode colors"
-msgstr "다크 모드 색상"
-
-#. [typeface] Letters that are all as wide, like a typewriter's.
-#: src/brands/review-words.ts
-msgctxt "oRZOiO"
-msgid "Typewriter"
-msgstr "고정폭"
-
-#. [typeface] Simple letters, like most screens.
-#: src/brands/review-words.ts
-msgctxt "pl2Ee4"
-msgid "Plain"
-msgstr "기본"
-
-#. [typeface] Letters like a printed book's.
-#: src/brands/review-words.ts
-msgctxt "gdNE8Q"
-msgid "Bookish"
-msgstr "책 느낌"
-
-#. Over how a company's page looks today.
-#. In the place of a job's end, while somebody still has it.
-#: src/brands/review-words.ts
-#: src/people/own/role-sheet.tsx
-msgctxt "tgvES0"
-msgid "Now"
-msgstr "현재"
-
-#: src/brands/review-words.ts
-msgctxt "rLG78F"
-msgid "The look every new page starts with"
-msgstr "새 페이지의 기본 모습"
-
-#. Read aloud to someone who can't see a sample of a company's page. The colors are like “#1f6b57” and the typefaces like “Georgia”.
-#: src/brands/review-words.ts
-msgctxt "gRUaP6"
-msgid "Page {page}, text {text}, button {button}. Titles in {titleFace}, the rest in {wordFace}."
-msgstr "페이지 배경은 {page}, 글자색은 {text}, 버튼색은 {button}이에요. 제목 글꼴은 {titleFace}, 나머지 글꼴은 {wordFace}예요."
-
-#: src/brands/review-words.ts
-msgctxt "9_ZxYr"
-msgid "Your colors and typeface"
-msgstr "내 색상과 서체"
 
 #: src/brands/review-words.ts
 msgctxt "fa5n3n"
@@ -1017,7 +1018,7 @@ msgctxt "SI5uCM"
 msgid "Send this to {company}"
 msgstr "이 내용을 {company}에 보내기"
 
-#. Once a visitor's words went to a company. Nobody answers them here, so it promises nothing. {company} is its name.
+#. [sent-to-company] Once a visitor's words went to a company. Nobody answers them here, so it promises nothing. {company} is its name.
 #: src/company/ask-company.tsx
 msgctxt "Ae2Nl1"
 msgid "Sent to {company}"

@@ -67,7 +67,11 @@ export function TryScreen({
                 <RadioGroupItem aria-label={t("Answer {place} is right", { place })} value={id} />
                 <Input
                   aria-invalid={wrong ? true : undefined}
-                  aria-label={t("Answer {place}", { place })}
+                  aria-label={t({
+                    description: "[answer-number] One of the answers to a question, by its number.",
+                    message: "Answer {place}",
+                    values: { place },
+                  })}
                   autoComplete="off"
                   className="border-0 bg-transparent px-0"
                   lang={language}

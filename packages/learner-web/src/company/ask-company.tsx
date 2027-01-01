@@ -65,7 +65,7 @@ export function useSentToCompanyLabel(company: string): string {
 
   return t({
     description:
-      "Once a visitor's words went to a company. Nobody answers them here, so it promises nothing. {company} is its name.",
+      "[sent-to-company] Once a visitor's words went to a company. Nobody answers them here, so it promises nothing. {company} is its name.",
     message: "Sent to {company}",
     values: { company },
   });

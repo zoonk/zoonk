@@ -1797,6 +1797,7 @@ msgctxt "_Sabix"
 msgid "Answer {place} is right"
 msgstr "La réponse {place} est correcte"
 
+#. [answer-number] One of the answers to a question, by its number.
 #: src/page-lesson/try-screen.tsx
 msgctxt "xczFb2"
 msgid "Answer {place}"
@@ -2661,15 +2662,15 @@ msgctxt "ev0bTC"
 msgid "Paste the address of a video on YouTube, Vimeo, Wistia, Loom or Mux."
 msgstr "Colle le lien d’une vidéo sur YouTube, Vimeo, Wistia, Loom ou Mux."
 
-#. The moment of a video where the part a lesson plays starts.
+#. [video-moment] The moment of a video where the part a lesson plays starts.
 #: src/page-lesson/video-drawer.tsx
-msgctxt "9tuudg"
+msgctxt "videoStartsAt"
 msgid "Starts at"
 msgstr "Commence à"
 
-#. The moment of a video where the part a lesson plays ends.
+#. [video-moment] The moment of a video where the part a lesson plays ends.
 #: src/page-lesson/video-drawer.tsx
-msgctxt "5Vrzee"
+msgctxt "videoEndsAt"
 msgid "Ends at"
 msgstr "Se termine à"
 
@@ -2702,9 +2703,9 @@ msgctxt "4ziD1v"
 msgid "Has a due date"
 msgstr "Avec une date d’échéance"
 
-#. Example of a name for the wrong one of two pictures of an invoice.
+#. [undated-picture] Example of a name for the wrong one of two pictures of an invoice.
 #: src/page-lesson/which-screen.tsx
-msgctxt "065UXh"
+msgctxt "undatedPicture"
 msgid "No date"
 msgstr "Sans date"
 

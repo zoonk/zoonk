@@ -2695,9 +2695,9 @@ msgctxt "DoAgAN"
 msgid "Scan to open the lesson"
 msgstr "Zeskanuj kod, aby otworzyć lekcję"
 
-#. Opens the lesson as visitors see it.
+#. [see-lesson] Opens the lesson as visitors see it.
 #: src/components/dashboard/lessons/published-drawer.tsx
-msgctxt "Tj-WUd"
+msgctxt "seeLesson"
 msgid "See it"
 msgstr "Zobacz"
 
@@ -2962,9 +2962,9 @@ msgctxt "w8njG9"
 msgid "{done} of {total} lessons"
 msgstr "{done} z {total} lekcji"
 
-#. Beside a picture their AI already has.
+#. [sent-picture] Beside a picture their AI already has.
 #: src/components/dashboard/pictures/asked-pictures.tsx
-msgctxt "gcuDcH"
+msgctxt "sentPicture"
 msgid "Sent"
 msgstr "Wysłano"
 

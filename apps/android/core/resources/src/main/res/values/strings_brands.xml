@@ -79,7 +79,7 @@
     <string name="brands_ask_title">Looking for something else?</string>
     <!-- Sends a company what a visitor of its page wants to know or do, in the words they typed. %1$s is its name. -->
     <string name="brands_ask_send">Send this to %1$s</string>
-    <!-- Once a visitor's words went to a company. Nobody answers them here, so it promises nothing. %1$s is its name. -->
+    <!-- [sent-to-company] Once a visitor's words went to a company. Nobody answers them here, so it promises nothing. %1$s is its name. -->
     <string name="brands_ask_sent">Sent to %1$s</string>
     <string name="brands_ask_failed">That didn’t go through. Try again.</string>
     <!-- Names the row of topics a company's lessons can be narrowed to. -->

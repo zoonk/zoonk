@@ -43,7 +43,8 @@ export function GivenCover({
       >
         <EnterLink href={getPracticePath({ company, situationId, workId })} size="lg">
           {t({
-            description: "A button. Starts a chat with an invented person, such as Diane.",
+            description:
+              "[reply-to] A button. Starts a chat with an invented person, such as Diane.",
             message: "Answer {name}",
             values: { name: getFirstName(person.name) },
           })}

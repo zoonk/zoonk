@@ -68,7 +68,10 @@ function useWhenOptions(today: Date) {
   }): { label: React.ReactNode; value: Chip }[] {
     return [
       {
-        label: t({ description: "Something with no day to be done by.", message: "No date" }),
+        label: t({
+          description: "[no-day] Something with no day to be done by.",
+          message: "No date",
+        }),
         value: "none" as const,
       },
       ...(withWeek
