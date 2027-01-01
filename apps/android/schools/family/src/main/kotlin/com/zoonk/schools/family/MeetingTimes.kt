@@ -42,9 +42,9 @@ import com.zoonk.android.ui.components.Skeleton
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.schools.R
+import com.zoonk.schools.api.models.MeetingWay
 import com.zoonk.schools.api.models.SeeMeetingTimesOutput
 import com.zoonk.schools.api.models.SeeMeetingTimesOutputTaken
-import com.zoonk.schools.api.models.SeeMeetingTimesOutputTimesInner
 import com.zoonk.schools.data.FamilyMessages
 import com.zoonk.schools.ui.DidNotLoad
 import com.zoonk.schools.ui.showSchoolDay
@@ -99,18 +99,18 @@ internal fun MeetingTimes(
 }
 
 @DrawableRes
-private fun SeeMeetingTimesOutputTaken.How.icon(): Int =
+private fun MeetingWay.icon(): Int =
     when (this) {
-        SeeMeetingTimesOutputTaken.How.PHONE -> ZoonkR.drawable.ic_call
-        SeeMeetingTimesOutputTaken.How.VIDEO -> R.drawable.ic_videocam
+        MeetingWay.PHONE -> ZoonkR.drawable.ic_call
+        MeetingWay.VIDEO -> R.drawable.ic_videocam
         else -> ZoonkR.drawable.ic_location_on
     }
 
 @StringRes
-private fun SeeMeetingTimesOutputTaken.How.words(): Int =
+private fun MeetingWay.words(): Int =
     when (this) {
-        SeeMeetingTimesOutputTaken.How.PHONE -> R.string.school_meetings_phone
-        SeeMeetingTimesOutputTaken.How.VIDEO -> R.string.school_meetings_video
+        MeetingWay.PHONE -> R.string.school_meetings_phone
+        MeetingWay.VIDEO -> R.string.school_meetings_video
         else -> R.string.school_meetings_in_person
     }
 
@@ -135,7 +135,7 @@ private fun Booked(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         val quiet = MaterialTheme.colorScheme.onSurfaceVariant
                         Icon(painterResource(taken.how.icon()), contentDescription = null, Modifier.size(18.dp), tint = quiet)
-                        if (taken.how == SeeMeetingTimesOutputTaken.How.VIDEO && place != null) {
+                        if (taken.how == MeetingWay.VIDEO && place != null) {
                             TextButton(onClick = { openWebPage(context, place) }) { Text(stringResource(taken.how.words())) }
                         } else {
                             Text(place ?: stringResource(taken.how.words()), color = quiet, style = MaterialTheme.typography.bodyLarge)
@@ -170,13 +170,7 @@ private fun OfferedTimes(
 
     Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
         offered.times.groupBy { it.how }.forEach { (how, slots) ->
-            val where =
-                when (how) {
-                    SeeMeetingTimesOutputTimesInner.How.PHONE -> R.string.school_meetings_phone
-                    SeeMeetingTimesOutputTimesInner.How.VIDEO -> R.string.school_meetings_video
-                    else -> R.string.school_meetings_in_person
-                }
-            Text(stringResource(where), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(how.words()), style = MaterialTheme.typography.titleMedium)
             slots
                 .groupBy {
                     it.startsAt

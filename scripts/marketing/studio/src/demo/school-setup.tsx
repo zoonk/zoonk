@@ -9,7 +9,7 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { useExtracted } from "next-intl";
 import { SchoolApp } from "./school-app";
-import { toId, toShownName, useCast, useSchoolPlace } from "./school-data";
+import { NO_DOUBTS, toId, toShownName, useCast, useSchoolPlace } from "./school-data";
 
 const NORTHERN_YEAR = ["2026-08-17", "2027-06-11"] as const;
 const SOUTHERN_YEAR = ["2027-02-08", "2027-12-17"] as const;
@@ -43,18 +43,7 @@ export function ListRead() {
             students: count,
           })),
           counts: COUNTS,
-          doubts: {
-            classes: [],
-            emails: null,
-            grades: [],
-            language: false,
-            noClass: 0,
-            pair: null,
-            rows: [],
-            samePerson: [],
-            sharedName: null,
-            teaches: [],
-          },
+          doubts: NO_DOUBTS,
           duolingo: null,
           grades: place.stages.flatMap(({ grades }) =>
             grades.map(({ key, name, short }) => ({ key, mayLearn: true, name, short })),
