@@ -1001,6 +1001,7 @@ async function addReports({
   const importId = await bringReports(schoolId, reports);
   await changeSchool(answerImport, { answers: { classes: grades }, importId, schoolId });
   const seen = await look(schoolId, importId);
+
   return {
     importId,
     saved: await changeSchool(saveImport, { importId, languages, schoolId }),
@@ -1163,6 +1164,7 @@ describe("moving language classes from Duolingo", () => {
     ]);
 
     expect(saved).toMatchObject({ data: { classes: 0, people: 1 }, status: "ready" });
+
     const spanish = { languages: ["en es"], name: "Spanish 1" };
 
     await expect(readLanguageClasses(schoolId)).resolves.toMatchObject([
@@ -1180,6 +1182,7 @@ describe("moving language classes from Duolingo", () => {
 
   it("lets the office finish what it brought", async () => {
     const { schoolId } = await open("US");
+
     await workInSchool(schoolId, ({ db: client }) =>
       client
         .update(tables.schoolRoles)
