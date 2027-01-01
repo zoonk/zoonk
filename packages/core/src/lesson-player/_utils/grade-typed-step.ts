@@ -96,8 +96,16 @@ async function findCodeVerdict({
   );
 }
 
-/** Unrecognized paraphrases remain unchecked rather than wrong when no model grades them. */
-function gradeTypedByCode({ answer, content, lesson }: TypedAnswer): LessonAnswerVerdict {
+/**
+ * Unrecognized paraphrases remain unchecked rather than wrong when no model grades them. A short line of the language
+ * they practice has few, so where its list decides, another one is wrong.
+ */
+function gradeTypedByCode({
+  answer,
+  content,
+  lesson,
+  listDecides = false,
+}: TypedAnswer & Pick<OpenAnswerGrade, "listDecides">): LessonAnswerVerdict {
   const match = matchTypedAnswer({
     acceptedAnswers: content.acceptedAnswers ?? [],
     answer,
@@ -108,9 +116,12 @@ function gradeTypedByCode({ answer, content, lesson }: TypedAnswer): LessonAnswe
   const isClose = isTypo || match.kind === "rounded";
   const isCorrect = match.kind === "exact" || (isClose && !lesson.targetLanguage);
 
+  const isListed =
+    listDecides && lesson.targetLanguage !== null && isLineToWrite(content.sampleAnswer);
+
   return {
     answerText: answer,
-    checked: isCorrect,
+    checked: isCorrect || isListed,
     correctAnswer: isCorrect ? null : content.sampleAnswer,
     corrections: [],
     expected: null,
@@ -187,7 +198,7 @@ export async function gradeTypedStep(input: OpenAnswerGrade): Promise<LessonAnsw
   const matched = await findCodeVerdict({ stepId: input.step.id, typed });
 
   if (matched || !input.useModel) {
-    return matched ?? gradeTypedByCode(typed);
+    return matched ?? gradeTypedByCode({ ...typed, listDecides: input.listDecides });
   }
 
   const asked = {
