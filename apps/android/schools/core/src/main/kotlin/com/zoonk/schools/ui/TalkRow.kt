@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.WHOLE_HEADLINE
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.ListTalksOutputInner
@@ -65,8 +66,8 @@ fun TalkRow(
                 if (isSeveral && school != null) SchoolLine(school.shown, className = null, isInRow = true)
             }
         },
-        trailing = { LastWhen(talk, school?.timeZone ?: "UTC") },
-        chevron = true,
+        meta = { LastWhen(talk, school?.timeZone ?: "UTC") },
+        headlineBasis = WHOLE_HEADLINE,
     )
 }
 
