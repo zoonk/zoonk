@@ -5,11 +5,6 @@ export function toPlaceKey({ time, track }: Pick<WeekClass, "time" | "track">): 
   return `${track}:${time.day}:${time.slot}`;
 }
 
-/** Something that can be kept, moved or opened: a plan, or what's suggested. */
-export function hasTopic({ itemIds }: Pick<WeekClass, "itemIds">): boolean {
-  return itemIds.length > 0;
-}
-
 /** Whether it can still move: planned or suggested, and nobody said it's over. */
 export function canMove({ itemIds, planned, time }: WeekClass): boolean {
   return itemIds.length > 0 && !time.isOver && (planned?.state ?? "planned") === "planned";
