@@ -9,10 +9,12 @@ import { SchoolCover } from "@/components/look/school-cover";
 import { StudentTiles } from "@/components/look/student-tiles";
 import { getClassStudentsPath } from "@/lib/class-paths";
 import { isByNumber } from "@/lib/is-by-number";
-import { getClassPath, getStudentPath } from "@/lib/school-paths";
+import { getAddStudentPath, getClassPath, getStudentPath } from "@/lib/school-paths";
 import { getClassSetup } from "@zoonk/core/schools/classes/get-classes";
 import { getClass } from "@zoonk/core/schools/day/get-day";
+import { getMyAreas } from "@zoonk/core/schools/schools/my-schools";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -52,11 +54,15 @@ async function Students({ params }: Params) {
   const { data: seen } = answer;
   const { may, name, schoolId, students } = seen;
 
-  const [groups, isNumbered, setup] = await Promise.all([
+  const [groups, isNumbered, setup, areas] = await Promise.all([
     readStuckGroups(seen),
     isByNumber(schoolId),
     may.changeClass ? readNamesSetup(classId) : null,
+    getMyAreas({ schoolId }),
   ]);
+
+  // A school that keeps its own list adds a student to the school, and says the class there.
+  const addsOne = !setup && may.changeClass && areas.people === "change";
 
   return (
     <PlaceChildPage
@@ -81,11 +87,18 @@ async function Students({ params }: Params) {
       ) : (
         <CoverShelf>
           <SchoolCover
-            actions={setup && <AddStudents isMain schoolClass={setup} />}
+            actions={
+              (setup && <AddStudents isMain schoolClass={setup} />) ??
+              (addsOne && (
+                <EnterLink href={getAddStudentPath(classId)} size="lg">
+                  {t("Add a student")}
+                </EnterLink>
+              ))
+            }
             art={<ClassCircle className="size-24 sm:size-32" name={name} />}
-            ground={setup ? "next" : "calm"}
+            ground={setup || addsOne ? "next" : "calm"}
             title={
-              setup
+              setup || addsOne
                 ? t({
                     description:
                       "Asks a teacher who the students of a class are. {name} is the class.",
