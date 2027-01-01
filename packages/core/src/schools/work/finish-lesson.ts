@@ -9,6 +9,7 @@ import {
   getCappedLessonDurationSeconds,
   pauseTiming,
 } from "../../player/contracts/completion-duration";
+import { oweTallies } from "../results/owe-tallies";
 import { type GivenScreens } from "./given-lesson";
 import { holdGivenLesson } from "./hold-work";
 import { type LessonAnswerRow, isScored } from "./lesson-answers";
@@ -207,6 +208,8 @@ export async function finishGivenLesson({
       .where(eq(tables.works.id, workId))
       .returning({ id: tables.works.id }),
   );
+
+  await oweTallies(db, { assignmentIds: [work.assignmentId] });
 
   return { finished, status: "finished" };
 }

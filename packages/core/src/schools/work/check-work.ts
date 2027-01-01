@@ -337,7 +337,8 @@ export const checkWork = defineSchoolChange({
         .returning({ id: tables.works.id }),
     );
 
-    await oweTallies(db, { assignmentIds: rubric.length > 0 ? [assignment.id] : [] });
+    // Asked for again, it isn't done, and where they stand on each point of a text may have moved.
+    await oweTallies(db, { assignmentIds: [assignment.id] });
 
     return {
       after: toFields(decision, words || null),

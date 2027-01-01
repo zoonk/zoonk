@@ -2,6 +2,7 @@ import { eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
+import { oweTallies } from "../results/owe-tallies";
 import { holdWork } from "../work/hold-work";
 import { openTry } from "../work/open-try";
 import { findGivenStudent } from "../work/student-in-class";
@@ -37,6 +38,8 @@ export const heardInPerson = defineSchoolChange({
         .where(eq(tables.works.id, id))
         .returning({ id: tables.works.id }),
     );
+
+    await oweTallies(db, { assignmentIds: [assignmentId] });
 
     return { after: { enrollmentId, state: "finished" }, before: null, output: { workId: id } };
   },

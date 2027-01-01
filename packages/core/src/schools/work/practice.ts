@@ -7,6 +7,7 @@ import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-s
 import { type SchoolsDb } from "../access/in-schools";
 import { shaped } from "../access/shaped";
 import { signedQuestionsSchema } from "../places/signing-schema";
+import { oweTallies } from "../results/owe-tallies";
 import { readSignedQuestions } from "../signing/read-signing";
 import { answerQuestions } from "./answer-questions";
 import { FIRST_VERSION, type GivenQuestion, readAssignmentContent } from "./assignment-content";
@@ -269,6 +270,8 @@ export const finishPractice = defineSchoolChange({
           .where(eq(tables.works.id, workId))
           .returning({ id: tables.works.id }),
       );
+
+      await oweTallies(db, { assignmentIds: [held.assignment.id] });
     }
 
     const finished = { right: count("right"), waiting: count("waiting"), wrong: count("wrong") };

@@ -75,6 +75,7 @@ async function giveClass() {
     const rows = await asSchool(schoolId, (db) =>
       db.query.resultTallies.findMany({
         orderBy: (row) => [asc(row.about), asc(row.aboutKey), asc(row.month)],
+        where: { about: { ne: "use" } },
       }),
     );
 

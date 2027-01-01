@@ -8,6 +8,7 @@ import { workInSchool } from "../access/work-in-school";
 import { hasDueSchoolWork, takeDueSchoolWork } from "../due/school-due";
 import { countForTallies } from "./count-for-tallies";
 import { countPoints } from "./count-points";
+import { countUse } from "./count-use";
 
 const KIND = "tallyResults";
 
@@ -70,9 +71,10 @@ async function tallyInSchool({
 
   // Another of its grade's classes had its turn since this one was taken.
   if (found && owed.some((one) => one.rowId === rowId)) {
-    const slice = { ...found.slice, timeZone: school.timeZone };
-    await countForTallies(db, { ...slice, now: new Date() });
+    const slice = { ...found.slice, now: new Date(), timeZone: school.timeZone };
+    await countForTallies(db, slice);
     await countPoints(db, slice);
+    await countUse(db, slice);
   }
 }
 

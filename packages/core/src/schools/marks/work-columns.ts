@@ -1,6 +1,7 @@
 import "server-only";
 import { eq, foundRow, jsonAt, matching, tables } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
+import { oweTallies } from "../results/owe-tallies";
 import { isByHand } from "./mark-columns";
 import { type TypedMark } from "./typed-mark";
 
@@ -107,6 +108,9 @@ export async function endAskedWork({
             state: "started",
           }),
         );
+
+      // oxlint-disable-next-line no-await-in-loop -- The same.
+      await oweTallies(db, { assignmentIds: [assignment.id] });
 
       if (left.length > 0) {
         // oxlint-disable-next-line no-await-in-loop -- The same.

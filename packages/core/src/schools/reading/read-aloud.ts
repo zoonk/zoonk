@@ -9,6 +9,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { mayUseAi } from "../ai/may-use-ai";
 import { toInstant } from "../day/school-time";
 import { localizedSchema } from "../places/place-schema";
+import { oweTallies } from "../results/owe-tallies";
 import { type AssignmentContent, readAssignmentContent } from "../work/assignment-content";
 import { toSchoolDay } from "../work/given-rows";
 import { holdWork } from "../work/hold-work";
@@ -259,6 +260,8 @@ export const finishReading = defineSchoolChange({
           .where(eq(tables.works.id, workId))
           .returning({ id: tables.works.id }),
       );
+
+      await oweTallies(db, { assignmentIds: [held.assignment.id] });
     }
 
     const { missed } = reading;

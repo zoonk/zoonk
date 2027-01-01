@@ -8,6 +8,7 @@ import { isAiToolChosen } from "../ai/ai-tools";
 import { oweWatch } from "../ai/watch-words";
 import { deleteSchoolFiles } from "../data/school-files";
 import { startFirstRead } from "../due/start-due-work";
+import { oweTallies } from "../results/owe-tallies";
 import { oweFirstRead } from "../writing/read-writing";
 import { addPaste } from "../writing/text-place";
 import {
@@ -252,6 +253,8 @@ export const handIn = defineSchoolChange({
         .returning({ id: tables.works.id }),
     );
 
+    await oweTallies(db, { assignmentIds: [assignmentId] });
+
     const isWatched =
       Boolean(written && task.rubric?.length) && isAiToolChosen(school.settings, "writing");
 
@@ -305,6 +308,8 @@ export const takeBackHandIn = defineSchoolChange({
         .where(eq(tables.works.id, workId))
         .returning({ id: tables.works.id }),
     );
+
+    await oweTallies(db, { assignmentIds: [held.assignment.id] });
 
     return { after: {}, before: null, output: { workId } };
   },
