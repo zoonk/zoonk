@@ -234,6 +234,12 @@
     },
     "Copied" : {
       "comment" : "The button on a block of program code, right after it copied the code."
+    },
+    "Copy all" : {
+      "comment" : "The button over program code that is in no file. Some of its lines are marked, and it copies all of them."
+    },
+    "Copy file" : {
+      "comment" : "The button over a file of program code, which copies all of it, its folded lines included."
     }
   },
   "version" : "1.0"

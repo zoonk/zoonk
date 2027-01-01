@@ -153,26 +153,16 @@ public struct FencedCode: Hashable, Sendable {
     title == nil && language.map { ["text", "plaintext", "txt"].contains($0) } ?? false
   }
 
+  /// What someone types in the field of that name, which is its title. One named as a file is that
+  /// file.
+  public var field: String? {
+    language == "text" && title?.wholeMatch(of: Self.filePattern) == nil ? title : nil
+  }
+
   /// Words someone takes somewhere else, such as a prompt: neither code nor a file.
-  public var isToPaste: Bool { language == nil && title == nil }
+  public var isToPaste: Bool { field != nil || (language == nil && title == nil) }
 
   public func isMarked(line: Int) -> Bool { marked.contains { $0.contains(line) } }
-
-  /// Each run of marked lines as written, by the line it starts at. With everything marked, that's
-  /// the file.
-  public var markedCode: [Int: String] {
-    let lines = code.split(separator: "\n", omittingEmptySubsequences: false)
-    guard !marked.contains(where: { $0 == 1...lines.count }) else { return [:] }
-
-    return Dictionary(
-      marked.filter { lines.indices.contains($0.lowerBound - 1) }.map { range in
-        (
-          range.lowerBound,
-          lines[(range.lowerBound - 1)..<min(range.upperBound, lines.count)]
-            .joined(separator: "\n")
-        )
-      }, uniquingKeysWith: { first, _ in first })
-  }
 
   /// Lines left out of a file: half of one would run as if it were all of it.
   public var hasGap: Bool { code.contains(Self.gapPattern) }
@@ -184,6 +174,7 @@ public struct FencedCode: Hashable, Sendable {
   nonisolated(unsafe) private static let languagePattern = /[^\s{=]+(?=[\s{]|$)/
   nonisolated(unsafe) private static let titlePattern =
     /\b(?:filename|title)=(?:"([^"]*)"|'([^']*)')/
+  nonisolated(unsafe) private static let filePattern = /\S*[.\/]\S*/
   nonisolated(unsafe) private static let markedPattern = /\{([\d\s,\-]+)\}/
   nonisolated(unsafe) private static let rangePattern = /(\d{1,5})(?:-(\d{1,5}))?/
   nonisolated(unsafe) private static let gapPattern =
