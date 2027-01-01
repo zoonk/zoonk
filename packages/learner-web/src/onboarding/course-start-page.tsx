@@ -36,7 +36,6 @@ import { Suspense } from "react";
 import { isStartBlocked } from "../components/course-start/course-start-remedy";
 import { type CourseStartFailure } from "../components/course-start/use-course-start";
 import { LoginBarLink } from "../components/login-bar-link";
-import { getCourseHref } from "../data/courses/course-href";
 import { redirect } from "../i18n/navigation";
 import { type RouteProps } from "../i18n/route-props";
 import { getGoalLimit } from "../lib/goals/goal-limit-reason";
@@ -49,6 +48,12 @@ import { CourseStartScreen } from "./course-start-screen";
 import { OnboardingNotFound } from "./onboarding-not-found";
 
 type Props = RouteProps<"courseId">;
+
+/** Where ✕ leads when no page of ours is behind: each app has its courses at addresses of its own. */
+type LeaveHrefs = {
+  coursesHref: string;
+  getCoursePageHref: (address: { brandSlug: string; courseSlug: string }) => string;
+};
 
 const PREVIEW_CHAPTERS = 4;
 
@@ -161,21 +166,6 @@ async function loadCourseStart(courseId: string, language: string) {
   return { course, existing, hasSession: Boolean(session), limit, start };
 }
 
-/** Where ✕ leads when no page of ours is behind. Only a published, public course has its own page. */
-function getLeaveHref({
-  isPublished,
-  organization,
-  slug,
-  visibility,
-}: Pick<
-  NonNullable<Awaited<ReturnType<typeof getLibraryCourseSummary>>>,
-  "isPublished" | "organization" | "slug" | "visibility"
->) {
-  return organization && isPublished && visibility === "public"
-    ? getCourseHref({ brandSlug: organization.slug, courseSlug: slug })
-    : "/courses";
-}
-
 type CourseStartViewProps = {
   backHref: string;
   hasSession: boolean;
@@ -214,7 +204,12 @@ async function FreshCourseStart({ locale, ...view }: CourseStartViewProps & { lo
   );
 }
 
-async function CourseStartContent({ params, searchParams }: Props) {
+async function CourseStartContent({
+  coursesHref,
+  getCoursePageHref,
+  params,
+  searchParams,
+}: LeaveHrefs & Props) {
   const t = await getExtracted();
   const [{ courseId, lang }, query] = await Promise.all([params, searchParams]);
 
@@ -276,7 +271,15 @@ async function CourseStartContent({ params, searchParams }: Props) {
     ),
   };
 
-  const view = { backHref: getLeaveHref(course), hasSession, screen };
+  const { isPublished, organization, slug, visibility } = course;
+
+  // Only a published, public course has a page of its own.
+  const backHref =
+    organization && isPublished && visibility === "public"
+      ? getCoursePageHref({ brandSlug: organization.slug, courseSlug: slug })
+      : coursesHref;
+
+  const view = { backHref, hasSession, screen };
   const cached = <CourseStartView {...view} />;
 
   return isStartBlocked(screen.initialFailure) ? (
@@ -288,9 +291,9 @@ async function CourseStartContent({ params, searchParams }: Props) {
   );
 }
 
-function CourseStartSkeleton() {
+function CourseStartSkeleton({ coursesHref }: Pick<LeaveHrefs, "coursesHref">) {
   return (
-    <OnboardingPage backHref="/courses">
+    <OnboardingPage backHref={coursesHref}>
       <OnboardingFrame>
         <OnboardingColumn aria-busy="true">
           <OnboardingHeading>
@@ -313,9 +316,9 @@ function CourseStartSkeleton() {
 }
 
 /** The page only asks and shows its start button: crawlers follow links too. */
-export function CourseStartPage(props: Props) {
+export function CourseStartPage(props: LeaveHrefs & Props) {
   return (
-    <Suspense fallback={<CourseStartSkeleton />}>
+    <Suspense fallback={<CourseStartSkeleton coursesHref={props.coursesHref} />}>
       <CourseStartContent {...props} />
     </Suspense>
   );
