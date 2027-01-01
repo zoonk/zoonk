@@ -8212,14 +8212,14 @@ msgid "None of these"
 msgstr "この中にない"
 
 #: src/components/language/learning-now.tsx
-msgctxt "Jrhx2u"
-msgid "{weekday}, {minutes} min"
-msgstr "{weekday}、{minutes}分"
-
-#: src/components/language/learning-now.tsx
 msgctxt "Dnd3zT"
 msgid "<1"
 msgstr "1未満"
+
+#: src/components/language/learning-now.tsx
+msgctxt "Jrhx2u"
+msgid "{weekday}, {minutes} min"
+msgstr "{weekday}、{minutes}分"
 
 #: src/components/language/learning-now.tsx
 msgctxt "HVJMDG"
