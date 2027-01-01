@@ -7,6 +7,7 @@ import { isOurs } from "@/components/required/no-course";
 import { OtherPlace } from "@/components/required/other-place";
 import { readDraft } from "@/lib/draft-param";
 import { readLawCourse } from "@/lib/law-course";
+import { type LawCourse } from "@/lib/law-course-contract";
 import { getMyPlace } from "@/lib/my-company";
 import { readWords } from "@/lib/read-words";
 import { missing } from "@/lib/ready-or-missing";
@@ -35,7 +36,7 @@ async function getCard(params: Props["params"]): Promise<LawCard> {
   return findLawCard(card) ?? (await missing());
 }
 
-/** One read for the page and the tab's name: whichever came first would hold back the other. */
+/** The law's own read is the one the tab's name waits for too: whichever came first would hold back the other. */
 async function readLaw({ params, searchParams }: Props) {
   const [locale, { address }, card, query] = await Promise.all([
     getAppLocale(),
@@ -45,21 +46,7 @@ async function readLaw({ params, searchParams }: Props) {
   ]);
 
   const place = readPlaceParam(query);
-
-  const [law, course] = await Promise.all([
-    getLaw(address, card.id, place),
-    readLawCourse(card, locale),
-  ]);
-
-  return {
-    address,
-    card: readCardIn(card, law.rules.place),
-    course: isOurs(law.taught) ? course : null,
-    law,
-    locale,
-    place: place ?? null,
-    query,
-  };
+  return { address, card, law: await getLaw(address, card.id, place), locale, place, query };
 }
 
 /** Named for the company's place alone, whichever others the law is for. */
@@ -68,10 +55,11 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   return { title: readWords(law.name, locale) };
 }
 
-type ShownLaw = Awaited<ReturnType<typeof readLaw>>;
+type ShownLaw = Awaited<ReturnType<typeof readLaw>> & { course: LawCourse | null };
 
-function ReadyLaw({ address, card, course, law, locale, place, query }: ShownLaw) {
+function ReadyLaw({ address, card: whole, course, law, locale, place, query }: ShownLaw) {
   const titleOf = useLawTitle();
+  const card = readCardIn(whole, law.rules.place);
   const { askIds, asksRegionOf, name, notForHere, picture, rules, taught } = law;
   const title = titleOf(card.id, name);
 
@@ -80,7 +68,7 @@ function ReadyLaw({ address, card, course, law, locale, place, query }: ShownLaw
     return (
       <>
         <LawHead card={card} picture={picture} rules={rules} taught={taught} title={title} />
-        <AskState company={address} country={asksRegionOf} isElsewhere={place !== null} />
+        <AskState company={address} country={asksRegionOf} isElsewhere={place !== undefined} />
       </>
     );
   }
@@ -104,7 +92,7 @@ function ReadyLaw({ address, card, course, law, locale, place, query }: ShownLaw
         company={address}
         insteadOf={readDraft(query)}
         isMain={!notForHere}
-        place={place}
+        place={place ?? null}
         schedules={card.schedules?.map(({ id, words }) => ({
           id,
           words: readWords(words, locale),
@@ -117,7 +105,7 @@ function ReadyLaw({ address, card, course, law, locale, place, query }: ShownLaw
 
 async function ReadyLawFrame(props: Props) {
   const shown = await readLaw(props);
-  const { address, law, locale, query } = shown;
+  const { address, card, law, locale, query } = shown;
   const { notForHere, trainingId } = law;
 
   if (isPickedLaw(query) && notForHere?.right) {
@@ -129,13 +117,15 @@ async function ReadyLawFrame(props: Props) {
     redirect({ href: getRequirementPath(address, trainingId), locale });
   }
 
+  const course = isOurs(law.taught) ? await readLawCourse(card, locale) : null;
+
   return (
     // Its name is drawn beside the law, which starts level with it.
     <PlaceChildPage
       back={await getRequiredBack({ company: address, query, usual: "laws" })}
       header={false}
     >
-      <ReadyLaw {...shown} />
+      <ReadyLaw course={course} {...shown} />
     </PlaceChildPage>
   );
 }
