@@ -1,9 +1,10 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { type BrandHold, type TransactionClient, type UsageKind } from "@zoonk/db";
-import { LESSON_HOLD_MICROS, toWorkKey } from "../../brands/billing/_utils/bill-amounts";
+import { toWorkKey } from "../../brands/billing/_utils/bill-amounts";
 import { type HoldAsk } from "../../brands/billing/holds";
 import { holdOwnLearning } from "../../teams/cover/hold-own-learning";
+import { USE_HOLDS } from "../../teams/money/_utils/teams-plan";
 import { type UsageDecision } from "../contract";
 import { type AdmittedSponsor, toUsageHold } from "./admit-sponsor";
 import { type EntitlementViewer } from "./entitlement-viewer";
@@ -47,7 +48,7 @@ export function listOwnAsks({
   return [
     {
       ...toOwnHold({ generated, kind, targetId }),
-      ...(kind === "lessonStart" ? { micros: LESSON_HOLD_MICROS } : { costMicros }),
+      ...(kind === "lessonStart" ? { micros: USE_HOLDS.newLesson } : { costMicros }),
     },
   ];
 }
