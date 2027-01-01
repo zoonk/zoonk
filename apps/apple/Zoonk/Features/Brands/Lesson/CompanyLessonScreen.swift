@@ -43,6 +43,7 @@ struct CompanyLessonScreen: View {
 
 private struct CompanyLessonPlayer: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.activityRenderers) private var renderers
   @Environment(\.imageLoader) private var images
   @Environment(\.scenePhase) private var scenePhase
   @Environment(\.stacksContent) private var isStacked
@@ -54,6 +55,7 @@ private struct CompanyLessonPlayer: View {
   @State private var visibleAnswer: String?
   @State private var presses = 0
   @State private var barHeight: CGFloat = 0
+  @State private var isExplaining = false
 
   let openNext: (CompanyLessonPlace) -> Void
 
@@ -108,6 +110,7 @@ private struct CompanyLessonPlayer: View {
     .sensoryFeedback(.selection, trigger: play.step.flatMap(play.pick(on:))) { _, pick in
       pick != nil
     }
+    .presentsSheet(isPresented: $isExplaining) { explanation }
     .onChange(of: play.index) { AccessibilityNotification.ScreenChanged().post() }
     .onChange(of: shown) { _, shown in
       if let shown { announce(shown) }
@@ -165,8 +168,7 @@ private struct CompanyLessonPlayer: View {
 
   private var shown: ShownVerdict? {
     guard let step = play.step, let result = play.result(of: step) else { return nil }
-    return ShownVerdict(
-      step: step, answer: play.pick(on: step).map { .hookGuess(optionId: $0) }, result: result)
+    return ShownVerdict(step: step, answer: play.answer(on: step), result: result)
   }
 
   private var band: BarBand? {
@@ -174,7 +176,39 @@ private struct CompanyLessonPlayer: View {
       BarBand(tone: shown.tone, arrives: true) {
         LessonBarVerdict(
           shown: shown, language: lesson.course.language,
-          visibleAnswer: visibleAnswer ?? pictureAnswer(shown))
+          visibleAnswer: visibleAnswer ?? pictureAnswer(shown),
+          explain: explains(shown) ? { isExplaining = true } : nil)
+      }
+    }
+  }
+
+  private func explains(_ shown: ShownVerdict) -> Bool {
+    shown.explains(
+      language: lesson.course.language, answersOnCanvas: false,
+      boardMisses: LessonExplainView.boardSays(
+        shown, renderers: renderers, work: play.work(on: shown.step)),
+      hasRecap: false, canExplainAnswer: false)
+  }
+
+  private func closeExplanation() { isExplaining = false }
+
+  @ViewBuilder private var explanation: some View {
+    if let shown {
+      VerdictExplainSheet(close: closeExplanation) {
+        LessonExplainView(shown: shown, store: nil, recap: nil)
+          .environment(play.work(on: shown.step))
+      } bar: {
+        StepBackButton(
+          label: Text("Previous screen", tableName: "Player"), action: closeExplanation)
+        Button {
+          closeExplanation()
+          play.goOn()
+        } label: {
+          TaskActionLabel(title: LocalizedStringResource("Continue", table: "Player"))
+        }
+        .buttonStyle(.mainAction)
+        .keyboardShortcut(.defaultAction)
+        .barMainAction()
       }
     }
   }
@@ -216,12 +250,16 @@ private struct CompanyLessonPlayer: View {
   }
 
   @ViewBuilder private var goOn: some View {
-    if play.asksGuess {
+    if play.asks {
       Button {
-        play.seeAnswer()
+        play.check()
       } label: {
-        TaskActionLabel(title: LocalizedStringResource("See answer", table: "Player"))
+        TaskActionLabel(
+          title: play.step.map(play.sorts(on:)) == true
+            ? LocalizedStringResource("Check", table: "Player")
+            : LocalizedStringResource("See answer", table: "Player"))
       }
+      .disabled(!play.canCheck)
       .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)
       .barMainAction()

@@ -68,6 +68,9 @@ public enum BrandLesson: Equatable, Identifiable, Sendable {
 public struct BrandFinder: Equatable, Sendable {
   /// This many are all on screen at once, so topics and a field would only be more to read.
   private static let mostWithoutTopics = 7
+  /// From here someone looks for one lesson instead of reading what each course has. The ones inside a
+  /// course aren't on the page to be read through, so it takes more of them.
+  private static let mostWithoutFinder = 19
 
   public let lessons: [CompanyCourse]
   public let courses: [BrandCourse]
@@ -91,10 +94,11 @@ public struct BrandFinder: Equatable, Sendable {
           + (course.isCourse ? course.lessons.map { BrandLesson.lesson($0, in: course) } : [])
       } + courses.map(BrandLesson.zoonk)
     self.all = all
-    isLong = all.count > Self.mostWithoutTopics
     let listed = all.filter { !$0.isInCourse }
+    let hasTopics = listed.count > Self.mostWithoutTopics
+    isLong = hasTopics || all.count > Self.mostWithoutFinder
     self.topics =
-      listed.count > Self.mostWithoutTopics
+      hasTopics
       ? topics.filter { topic in listed.contains { $0.topicID == topic.id } } : []
     let names = Dictionary(topics.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
     index = all.map { lesson in

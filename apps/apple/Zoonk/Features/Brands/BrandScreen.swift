@@ -156,14 +156,15 @@ private struct BrandPage: View {
   }
 
   @ViewBuilder private var lessons: some View {
+    let said = store.lessonWords(brandSlug: brand.slug)
     let found =
       typed.isEmpty
       ? []
       : finder.matches(
-        words: typed, saying: store.lessonWords(brandSlug: brand.slug).value ?? .init(),
-        language: OnboardingAPI.language)
+        words: typed, saying: said.value ?? .init(), language: OnboardingAPI.language)
+    let isRead = brand.kind != .company || said.value != nil || said.lastReadFailed
 
-    if !typed.isEmpty, found.isEmpty { nothingFound }
+    if !typed.isEmpty, found.isEmpty, isRead { nothingFound }
 
     if !found.isEmpty {
       FoundLessons(lessons: found, brand: brand)

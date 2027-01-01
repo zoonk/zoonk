@@ -6,11 +6,18 @@ import Observation
 @MainActor
 @Observable
 public final class CompanyLessonPlay {
+  /// What a screen asks before it says: which one, or where each case goes.
+  private enum Question {
+    case guess(HookContent)
+    case sort(ActivityStepContent, CategorizeFields)
+  }
+
   public let lesson: CompanyLesson
   public private(set) var index = 0
-  private var picks: [String: String] = [:]
+  private var answers: [String: LessonAnswer] = [:]
   private var results: [String: LessonStepResult] = [:]
 
+  @ObservationIgnored private var works: [String: ActivityWork] = [:]
   @ObservationIgnored private let visit: CompanyLessonVisit
   @ObservationIgnored private let finished: FinishedCompanyLessons
 
@@ -38,22 +45,63 @@ public final class CompanyLessonPlay {
     lesson.steps.indices.contains(index) ? lesson.steps[index] : nil
   }
 
-  public func pick(on step: LessonStep) -> String? { picks[step.id] }
+  public func answer(on step: LessonStep) -> LessonAnswer? { answers[step.id] }
   public func result(of step: LessonStep) -> LessonStepResult? { results[step.id] }
 
-  public var asksGuess: Bool { step.flatMap(guess(on:)) != nil }
-
-  public func pick(_ optionID: String, on step: LessonStep) {
-    guard results[step.id] == nil else { return }
-    visit.open()
-    picks[step.id] = optionID
+  public func pick(on step: LessonStep) -> String? {
+    if case .hookGuess(let optionID) = answers[step.id] { optionID } else { nil }
   }
 
-  public func seeAnswer() {
-    guard let step, let hook = guess(on: step) else { return }
+  /// The cards someone sorts, kept while they look at another screen.
+  public func work(on step: LessonStep) -> ActivityWork {
+    if let work = works[step.id] { return work }
+    let work = ActivityWork()
+    works[step.id] = work
+    return work
+  }
+
+  public func sorts(on step: LessonStep) -> Bool {
+    if case .sort = question(on: step) { true } else { false }
+  }
+
+  /// The screen waits for an answer it hasn't checked.
+  public var asks: Bool {
+    step.map { question(on: $0) != nil && results[$0.id] == nil } ?? false
+  }
+
+  /// A guess can be left out, and every case has to be somewhere.
+  public var canCheck: Bool {
+    step.map { !sorts(on: $0) || answers[$0.id] != nil } ?? false
+  }
+
+  public func answer(_ answer: LessonAnswer?, on step: LessonStep) {
+    guard results[step.id] == nil, answers[step.id] != answer else { return }
     visit.open()
-    let grade = picks[step.id].flatMap { LessonGrading.gradeHook(hook, optionId: $0) }
-    results[step.id] = (grade ?? LessonGrading.revealHook(hook)).map { LessonStepResult($0) }
+    answers[step.id] = answer
+  }
+
+  /// Here, on the device: nothing counts it, keeps it or asks it again.
+  public func check() {
+    guard let step, results[step.id] == nil, canCheck, let question = question(on: step) else {
+      return
+    }
+    visit.open()
+
+    switch question {
+    case .guess(let hook):
+      let grade = pick(on: step).flatMap { LessonGrading.gradeHook(hook, optionId: $0) }
+      results[step.id] = (grade ?? LessonGrading.revealHook(hook)).map { LessonStepResult($0) }
+    case .sort(let content, let fields):
+      guard case .activity(let answer) = answers[step.id] else { return }
+      let expected = Dictionary(
+        fields.items.map { ($0.id, $0.groupId) }, uniquingKeysWith: { first, _ in first })
+      var result = LessonStepResult(
+        isCorrect: answer.pairs == expected, answerText: nil, correctAnswer: nil,
+        feedback: content.check.explanation)
+      result.expectedPairs = expected
+      result.isGuess = true
+      results[step.id] = result
+    }
   }
 
   public func goOn() { show(index + 1) }
@@ -86,11 +134,13 @@ public final class CompanyLessonPlay {
 
   public func leave() { visit.leave() }
 
-  private func guess(on step: LessonStep) -> HookContent? {
-    guard case .hook(let hook) = step.content, hook.asksGuess, results[step.id] == nil else {
-      return nil
+  private func question(on step: LessonStep) -> Question? {
+    switch step.content {
+    case .hook(let hook) where hook.asksGuess: .guess(hook)
+    case .activity(let content) where content.template == "categorize":
+      (try? content.fields(as: CategorizeFields.self)).map { .sort(content, $0) }
+    default: nil
     }
-    return hook
   }
 
   private func reach() {

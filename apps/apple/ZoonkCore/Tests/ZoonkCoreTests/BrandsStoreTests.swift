@@ -230,6 +230,35 @@ final class BrandsStoreTests: XCTestCase {
     XCTAssertTrue(store.finishedLessons.contains("lesson"))
   }
 
+  func testCasesAreSortedAsAGuessOnTheDeviceAlone() throws {
+    let sort = """
+      {"template": "categorize", "prompt": "What does each one need?",
+       "check": {"kind": "interaction", "explanation": "The third late one is a habit."},
+       "fields": {
+         "groups": [{"id": "wait", "label": "Wait", "rule": ""}, {"id": "call", "label": "Call", "rule": ""}],
+         "items": [
+           {"groupId": "wait", "id": "a", "text": "One day late", "why": "Banks rest."},
+           {"groupId": "call", "id": "b", "text": "Late three times", "why": "A note failed."}]}}
+      """
+    let step = LessonStep(
+      id: "sort", position: 0,
+      content: .activity(try JSONDecoder().decode(ActivityStepContent.self, from: Data(sort.utf8))))
+    let play = makeStore(api: BrandsAPIStub()).play(companyLesson(steps: [step]))
+
+    XCTAssertTrue(play.asks)
+    XCTAssertFalse(play.canCheck)
+
+    play.answer(.activity(.assignment(["a": "wait", "b": "wait"])), on: step)
+    play.check()
+
+    let result = try XCTUnwrap(play.result(of: step))
+    XCTAssertFalse(result.isCorrect)
+    XCTAssertTrue(result.isGuess)
+    XCTAssertEqual(result.feedback, "The third late one is a habit.")
+    XCTAssertEqual(result.expectedPairs, ["a": "wait", "b": "call"])
+    XCTAssertFalse(play.asks)
+  }
+
   func testWholeQuestionsFindTheCourseDespiteWordEndingsAndCommonWords() {
     for (language, query, match, other) in [
       ("it", "pulire il paralume", "Pulisci i paralumi di stoffa", "Appendi il lampadario"),
@@ -262,9 +291,13 @@ final class BrandsStoreTests: XCTestCase {
   }
 
   private func companyLesson(screens: Int) -> CompanyLesson {
+    companyLesson(
+      steps: (0..<screens).map { LessonStep(id: String($0), position: $0, content: .unsupported) })
+  }
+
+  private func companyLesson(steps: [LessonStep]) -> CompanyLesson {
     CompanyLesson(
-      id: "lesson", title: "Fit a chain",
-      steps: (0..<screens).map { LessonStep(id: String($0), position: $0, content: .unsupported) },
+      id: "lesson", title: "Fit a chain", steps: steps,
       brand: Brand(id: "bikes", slug: "bikes", name: "bikes", kind: .company),
       course: lesson("chain"), next: nil)
   }

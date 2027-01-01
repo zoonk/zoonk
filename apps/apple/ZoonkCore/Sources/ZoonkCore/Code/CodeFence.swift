@@ -110,7 +110,7 @@ public struct CodeFence: Equatable, Sendable {
 }
 
 /// What a fence holds, and what docs write after its marks: the language, then the file it's in
-/// (`title="src/app.ts"`) and the lines that matter (`{4,7-9}`).
+/// (`title="src/app.ts"` or `filename="src/app.ts"`) and the lines that matter (`{4,7-9}`).
 public struct FencedCode: Equatable, Sendable {
   /// The lines between the fences as written, less the opening fence's own indentation.
   public let code: String
@@ -148,9 +148,9 @@ public struct FencedCode: Equatable, Sendable {
       })
   }
 
-  /// What a program prints rather than a program.
+  /// What a program prints. Under a name it's a file someone keeps, such as a `robots.txt`.
   public var isOutput: Bool {
-    language.map { ["text", "plaintext", "txt"].contains($0) } ?? false
+    title == nil && language.map { ["text", "plaintext", "txt"].contains($0) } ?? false
   }
 
   public func isMarked(line: Int) -> Bool { marked.contains { $0.contains(line) } }
@@ -163,7 +163,8 @@ public struct FencedCode: Equatable, Sendable {
 
   // Regex isn't Sendable, but these are built once and never mutated: matching only reads them.
   nonisolated(unsafe) private static let languagePattern = /[^\s{=]+(?=[\s{]|$)/
-  nonisolated(unsafe) private static let titlePattern = /\btitle=(?:"([^"]*)"|'([^']*)')/
+  nonisolated(unsafe) private static let titlePattern =
+    /\b(?:filename|title)=(?:"([^"]*)"|'([^']*)')/
   nonisolated(unsafe) private static let markedPattern = /\{([\d\s,\-]+)\}/
   nonisolated(unsafe) private static let rangePattern = /(\d{1,5})(?:-(\d{1,5}))?/
   nonisolated(unsafe) private static let gapPattern =

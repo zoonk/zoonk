@@ -24,18 +24,33 @@ struct CompanyLessonPage: View {
   var body: some View {
     if let panes {
       HStack(spacing: 0) {
-        scroll { if leads { shown(room: height - 2 * Self.margin) } else { words } }
+        scroll { if leads { shown(room: pictureRoom) } else { words } }
           .frame(width: panes.primary)
-        scroll { if leads { words } else { shown(room: height) } }
-          .safeAreaPadding(.leading, panes.gap)
-          .safeAreaPadding(.bottom, barHeight)
-          .frame(maxWidth: .infinity)
+        scroll {
+          if leads { words } else { shown(room: height) }
+          after
+        }
+        .safeAreaPadding(.leading, panes.gap)
+        .safeAreaPadding(.bottom, barHeight)
+        .frame(maxWidth: .infinity)
       }
       .paneSplit(true)
+    } else if let beside, split != nil || (picture?.aspectRatio ?? 0) > 1 {
+      scroll(maxWidth: .infinity) {
+        HStack(alignment: .top, spacing: Self.besideGap) {
+          VStack(alignment: .leading, spacing: Self.gap) {
+            words
+            after
+          }
+          .frame(width: beside.primary - Self.besideGap, alignment: .leading)
+          VStack(alignment: .leading, spacing: Self.gap) { shown(room: pictureRoom) }
+            .frame(maxWidth: Self.codeWidth, alignment: .leading)
+        }
+      }
     } else if let picture {
       scroll {
         PictureOverLine(
-          ratio: picture.aspectRatio, room: height - 2 * Self.margin, gap: Self.gap,
+          ratio: picture.aspectRatio, room: pictureRoom, gap: Self.gap,
           keepsWidth: isStacked
         ) {
           picture
@@ -44,23 +59,18 @@ struct CompanyLessonPage: View {
             .frame(maxWidth: .infinity, alignment: sizeClass == .regular ? .center : .leading)
         }
         extras
-      }
-    } else if let beside, split != nil {
-      scroll(maxWidth: .infinity) {
-        HStack(alignment: .top, spacing: Self.besideGap) {
-          VStack(alignment: .leading, spacing: Self.gap) { words }
-            .frame(width: beside.primary - Self.besideGap, alignment: .leading)
-          VStack(alignment: .leading, spacing: Self.gap) { shown(room: height) }
-            .frame(maxWidth: Self.codeWidth, alignment: .leading)
-        }
+        after
       }
     } else {
       scroll {
         words
         shown(room: height)
+        after
       }
     }
   }
+
+  private var pictureRoom: CGFloat { height - 2 * Self.margin }
 
   private func scroll(
     maxWidth: CGFloat = 680, @ViewBuilder _ content: () -> some View
@@ -80,10 +90,11 @@ struct CompanyLessonPage: View {
   private var picture: ProductPicture? {
     guard let step else { return nil }
     if case .hook(let hook) = step.content, hook.asksGuess { return nil }
+    if play.sorts(on: step) { return nil }
     return step.productPicture(always: true, isInView: isInView, pressRing: press)
   }
 
-  private var split: (words: String, figures: String)? {
+  private var split: RichTextBlock.Split? {
     guard case .explanation(let content) = step?.content else { return nil }
     return RichTextBlock.splitAtFigures(content.text)
   }
@@ -100,15 +111,50 @@ struct CompanyLessonPage: View {
         isHeading: picture == nil && content.title == nil && content.hasFigure)
     case .hook(let hook) where hook.asksGuess:
       LessonQuestionText(text: hook.question ?? "")
+    case .activity(let content):
+      if let step, play.sorts(on: step) {
+        sort(content, on: step, part: .screen)
+      } else {
+        unsupported
+      }
     case .hook(let hook):
       line(hook.text ?? "", isHeading: picture == nil && hook.visual != nil)
     case nil:
       done
     default:
-      UnsupportedStepMessage()
-      UpdateOffer()
-        .buttonStyle(.outline)
-        .controlSize(.large)
+      unsupported
+    }
+  }
+
+  @ViewBuilder private var unsupported: some View {
+    UnsupportedStepMessage()
+    UpdateOffer()
+      .buttonStyle(.outline)
+      .controlSize(.large)
+  }
+
+  /// The app's own sort, which this lesson asks as a guess.
+  private func sort(
+    _ content: ActivityStepContent, on step: LessonStep, part: LessonStepPart
+  ) -> some View {
+    ActivityStepView(
+      step: step, content: content,
+      context: LessonStepContext(
+        lessonId: play.lesson.id, answer: play.answer(on: step), result: play.result(of: step),
+        isLocked: play.result(of: step) != nil, waitsForPicture: false,
+        select: { play.answer($0, on: step) }, resolveSpoken: { _ in }, check: nil,
+        complete: { play.answer($0, on: step) }),
+      part: part
+    )
+    .environment(play.work(on: step))
+    .environment(\.takesPickKeys, isInView)
+  }
+
+  /// Why it's so, and the place the screen is about: under the words where those stand beside it.
+  @ViewBuilder private var after: some View {
+    if let split, !split.after.isEmpty { line(split.after, isHeading: false) }
+    if let step, let action = play.action(on: step) {
+      ProductPlaceLink(action: action, pressed: play.openedProduct)
     }
   }
 
@@ -171,9 +217,8 @@ struct CompanyLessonPage: View {
       }
       visual(content.visual)
       if let compare = content.compare { WaysCompared(compare: compare) }
-      if let step, let action = play.action(on: step) {
-        ProductPlaceLink(action: action, pressed: play.openedProduct)
-      }
+    case .activity(let content):
+      if let step, play.sorts(on: step) { sort(content, on: step, part: .turn) }
     case .hook(let hook):
       visual(hook.visual)
     default:
@@ -196,7 +241,7 @@ struct CompanyLessonPage: View {
       options: step.listed(options),
       selectedId: play.pick(on: step), isChecked: result != nil, pickedCorrect: result?.isCorrect,
       isLocked: result != nil, takesNumberKeys: isInView, isGuess: true
-    ) { play.pick($0, on: step) }
+    ) { play.answer(.hookGuess(optionId: $0), on: step) }
   }
 }
 

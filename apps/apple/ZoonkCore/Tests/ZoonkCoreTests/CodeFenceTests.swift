@@ -51,6 +51,14 @@ final class CodeFenceTests: XCTestCase {
     XCTAssertEqual(read("title=\"\" {9-2,x}"), FencedCode(code: "x", language: nil))
   }
 
+  func testATextFileUnderANameIsAFile() {
+    XCTAssertTrue(FencedCode(code: "Sent", language: "text").isOutput)
+    XCTAssertFalse(FencedCode(code: "User-agent: *", language: "txt", title: "robots.txt").isOutput)
+    XCTAssertEqual(
+      CodeFence.read(["```txt filename=\"robots.txt\"", "x", "```"], at: 0)?.block.title,
+      "robots.txt")
+  }
+
   func testAPartOfAFileIsNeverTakenForAllOfIt() {
     XCTAssertTrue(FencedCode(code: "a\n  ...\nb", language: "ts").hasGap)
     XCTAssertFalse(FencedCode(code: "f(...args)", language: "ts").hasGap)
@@ -80,13 +88,14 @@ final class CodeFenceTests: XCTestCase {
     XCTAssertNil(CommandLine.read("ls\nfor file in *; do echo $file; done"))
   }
 
-  func testOnlyATextThatEndsInItsCodeStandsBesideIt() {
+  func testATextWithOneRunOfCodeStandsBesideIt() {
     let file = "```ts\na\n```\n\n| a | b |\n|---|---|\n| 1 | 2 |"
-    let split = RichTextBlock.splitAtFigures("Stop here.\n\n\(file)")
 
-    XCTAssertEqual(split?.words, "Stop here.")
-    XCTAssertEqual(split?.figures, file)
-    XCTAssertNil(RichTextBlock.splitAtFigures("Stop here.\n\n\(file)\n\nThat's why."))
+    XCTAssertEqual(
+      RichTextBlock.splitAtFigures("Stop here.\n\n\(file)\n\nThat's why."),
+      .init(words: "Stop here.", figures: file, after: "That's why."))
+    XCTAssertEqual(RichTextBlock.splitAtFigures("Stop here.\n\n\(file)")?.after, "")
+    XCTAssertNil(RichTextBlock.splitAtFigures("Stop here.\n\n\(file)\n\nThen:\n\n\(file)"))
     XCTAssertNil(RichTextBlock.splitAtFigures(file))
     XCTAssertNil(RichTextBlock.splitAtFigures("Words alone."))
   }

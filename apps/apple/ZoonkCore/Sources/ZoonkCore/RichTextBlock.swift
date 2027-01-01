@@ -85,21 +85,39 @@ public enum RichTextBlock: Equatable {
     return blocks
   }
 
-  /// Main's `splitAtFigures`: a text that ends in code or tables, as its words and what they're
-  /// about, for a wide screen to set side by side. Nil for any other text.
-  public static func splitAtFigures(_ text: String) -> (words: String, figures: String)? {
+  /// A text with one run of code and tables, as what they are and the words before and after them.
+  public struct Split: Equatable {
+    public let words: String
+    public let figures: String
+    public let after: String
+  }
+
+  /// Main's `splitAtFigures`, for a wide screen to set side by side. Nil for any other text.
+  public static func splitAtFigures(_ text: String) -> Split? {
     let lines = Self.lines(text)
-    guard
-      let start = lines.indices.first(where: {
-        CodeFence.read(lines, at: $0) != nil || Table(lines: lines, at: $0) != nil
-      })
-    else { return nil }
+    let figureEnd = { (index: Int) in
+      CodeFence.read(lines, at: index)?.end ?? Table(lines: lines, at: index)?.end
+    }
+    let isBlank = { (index: Int) in lines[index].allSatisfy(\.isWhitespace) }
 
-    let words = lines[..<start].joined(separator: "\n")
-      .trimmingCharacters(in: .whitespacesAndNewlines)
-    let figures = lines[start...].joined(separator: "\n")
+    guard let start = lines.indices.first(where: { figureEnd($0) != nil }) else { return nil }
 
-    return !words.isEmpty && parse(figures).allSatisfy(\.scrollsSideways) ? (words, figures) : nil
+    var end = start
+    while let next = lines.indices[end...].first(where: { !isBlank($0) }),
+      let after = figureEnd(next)
+    {
+      end = after
+    }
+
+    let join = { (part: ArraySlice<String>) in
+      part.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+    let split = Split(
+      words: join(lines[..<start]), figures: lines[start..<end].joined(separator: "\n"),
+      after: join(lines[end...]))
+
+    return split.words.isEmpty || parse(split.after).contains(where: \.scrollsSideways)
+      ? nil : split
   }
 
   public static var orderedItem: Regex<(Substring, Substring, Substring)> {
