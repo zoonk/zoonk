@@ -19,7 +19,7 @@ import { type GiveChoices, openGiveAction } from "./give-actions";
 import { GiveForm } from "./give-form";
 import { GiveWhat } from "./give-what";
 import { type GiveFrom, type NamedThing } from "./giving";
-import { useOpenByAddress } from "./use-open-by-address";
+import { type AskedByAddress, useOpenByAddress } from "./use-open-by-address";
 
 type Given = { company: string; from: GiveFrom; onGiven?: () => void; today: Date };
 
@@ -40,7 +40,7 @@ export function Give({
 }) {
   const t = useExtracted();
   const { openOn, press } = useGive(given);
-  useOpenByAddress(({ hasPaid }) => openOn({ hasPaid }), opensByAddress);
+  useOpenByAddress(openOn, opensByAddress);
 
   const { group, people } = given.from;
 
@@ -78,8 +78,14 @@ export function Give({
 
 type Reading = ReturnType<typeof readChoices>;
 
-async function readChoices(company: string): Promise<GiveChoices | null> {
-  const { data: answer } = await safeAsync(() => openGiveAction({ company }));
+async function readChoices(
+  company: string,
+  personIds: readonly string[],
+): Promise<GiveChoices | null> {
+  const { data: answer } = await safeAsync(() =>
+    openGiveAction({ company, personIds: [...personIds] }),
+  );
+
   return answer?.status === "ready" ? answer.data : null;
 }
 
@@ -89,17 +95,16 @@ export function useGive({ from, ...given }: Given) {
   const openOn = ({
     hasPaid = false,
     made = null,
-  }: {
-    hasPaid?: boolean;
-    made?: NamedThing | null;
-  }) =>
+    personIds = [],
+  }: Partial<AskedByAddress> & { made?: NamedThing | null }) =>
     show(
       <GiveSheet
         {...given}
         from={from}
         hasPaid={hasPaid}
         made={made}
-        reading={readChoices(given.company)}
+        personIds={personIds}
+        reading={readChoices(given.company, personIds)}
       />,
     );
 
@@ -112,6 +117,7 @@ function GiveSheet({
   hasPaid,
   made,
   onGiven,
+  personIds,
   reading,
   today,
 }: Given & {
@@ -119,6 +125,8 @@ function GiveSheet({
   hasPaid: boolean;
   /** What `from.take` made. */
   made: NamedThing | null;
+  /** Whom they picked before they left to pay. */
+  personIds: readonly string[];
   reading: Reading;
 }) {
   const { isOpen, read: choices, setIsOpen, setRead: setChoices } = useSheetReading(reading);
@@ -145,7 +153,13 @@ function GiveSheet({
               <DrawerTitle>{title}</DrawerTitle>
             </div>
           </SheetHeader>
-          {hasPaid && <AfterPaying choices={choices} company={company} onRead={setChoices} />}
+          {hasPaid && (
+            <AfterPaying
+              choices={choices}
+              onRead={() => void readChoices(company, personIds).then(setChoices)}
+              company={company}
+            />
+          )}
           {what ? (
             <GiveForm
               choices={choices}
@@ -198,15 +212,12 @@ function AfterPaying({
 }: {
   choices: GiveChoices | null;
   company: string;
-  onRead: (choices: GiveChoices | null) => void;
+  onRead: () => void;
 }) {
   return (
     choices?.offer?.isPaying === false && (
       <DrawerContent className="pt-2 pb-6">
-        <ConfirmingPayment
-          company={company}
-          onSaved={() => void readChoices(company).then(onRead)}
-        />
+        <ConfirmingPayment company={company} onSaved={onRead} />
       </DrawerContent>
     )
   );

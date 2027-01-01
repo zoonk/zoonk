@@ -42,8 +42,10 @@ function usePrice(offer: Offer | null, people: number): string | null {
 }
 
 /** Where they come back to from paying. A language has no page of its own here, so its bill opens. */
-function toPage(thing: Thing): string | undefined {
-  return thing.kind === "training" || thing.kind === "situation" ? getGivePath(thing) : undefined;
+function toPage(thing: Thing, personIds: readonly string[]): string | undefined {
+  return thing.kind === "training" || thing.kind === "situation"
+    ? getGivePath(thing, personIds)
+    : undefined;
 }
 
 /** For a company with nobody else in it: whoever it's for comes in with it. */
@@ -56,6 +58,7 @@ export function GiveToNew({ choices, company, from, onBack, onDone, today, what 
   const offer = choices?.offer ?? null;
   const needsPlan = offer?.isPaying === false;
   const [isPaying, setIsPaying] = useState(false);
+  const [brought, setBrought] = useState<readonly string[]>([]);
 
   const { giveIt, link, pending, sendToChat } = useGiveIt({
     arriving: 0,
@@ -84,14 +87,18 @@ export function GiveToNew({ choices, company, from, onBack, onDone, today, what 
         bringPeopleAction({ company, people: written.map(({ email, name }) => ({ email, name })) }),
       {
         // With no plan they wait, and come in the moment it starts.
-        onReady: ({ personIds }) =>
-          needsPlan
-            ? setIsPaying(true)
-            : giveIt({
-                ...giving,
-                to: { groupIds: [], kind: "some", personIds },
-                whoeverJoins: false,
-              }),
+        onReady: ({ personIds }) => {
+          if (needsPlan) {
+            setBrought(personIds);
+            setIsPaying(true);
+          } else {
+            giveIt({
+              ...giving,
+              to: { groupIds: [], kind: "some", personIds },
+              whoeverJoins: false,
+            });
+          }
+        },
       },
     );
 
@@ -148,7 +155,7 @@ export function GiveToNew({ choices, company, from, onBack, onDone, today, what 
           offer={offer}
           onOpenChange={setIsPaying}
           open={isPaying}
-          page={toPage(thing)}
+          page={toPage(thing, brought)}
           people={countOnPlan(offer, written.length)}
         />
       )}

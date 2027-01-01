@@ -2,7 +2,14 @@ import { useCompany } from "@/components/app/company-context";
 import { runsCompany } from "@/lib/places";
 import { type DueIn } from "@zoonk/core/requirements/clocks";
 import { useState } from "react";
-import { type Draft, type GiveFrom, type What, type When, toDueWhen } from "./giving";
+import {
+  type Draft,
+  type GiveFrom,
+  type PickedPerson,
+  type What,
+  type When,
+  toDueWhen,
+} from "./giving";
 import { type LawGroup } from "./pick-law-group";
 
 /** Nobody finishes more than this in a week beside their work. */
@@ -24,9 +31,11 @@ export function getFirstWhen({
 /** Only whoever runs training gives to everybody. Somebody picked by name has no days counted from their first one. */
 export function useDraft({
   from: { group, people },
+  picked = [],
   what: { law, minutes, thing },
 }: {
   from: GiveFrom;
+  picked?: readonly PickedPerson[];
   what: What;
 }) {
   const mine = useCompany()?.current;
@@ -35,10 +44,15 @@ export function useDraft({
   return useState<Draft>(() => ({
     everyMonths: lawGroup?.everyMonths ?? null,
     everyone:
-      !group && !people && lawGroup?.isEveryone === true && mine !== undefined && runsCompany(mine),
+      !group &&
+      !people &&
+      picked.length === 0 &&
+      lawGroup?.isEveryone === true &&
+      mine !== undefined &&
+      runsCompany(mine),
     groupIds: [],
     lawGroup: lawGroup?.id,
-    people: [],
+    people: picked,
     showOne: false,
     ticked: {},
     when: getFirstWhen({ dueIn: people ? null : lawGroup?.dueIn, minutes, thing }),

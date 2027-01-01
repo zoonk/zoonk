@@ -14,5 +14,12 @@ function isAlone(choices: GiveChoices | null): boolean {
 export function GiveForm(props: FormProps) {
   const { choices, from } = props;
   const isNew = !from.people && !from.group && isAlone(choices);
-  return isNew ? <GiveToNew {...props} /> : <GiveToThem {...props} />;
+  const picked = choices?.targets.picked ?? [];
+
+  // Whoever they picked before they left to pay is known once the sheet has read who's there.
+  return isNew ? (
+    <GiveToNew {...props} />
+  ) : (
+    <GiveToThem {...props} key={picked.map(({ id }) => id).join(",")} picked={picked} />
+  );
 }
