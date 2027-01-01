@@ -54,7 +54,7 @@ import com.zoonk.schools.ui.KindPicture
 import com.zoonk.schools.ui.PictureKind
 import com.zoonk.schools.ui.SubjectPicture
 import com.zoonk.schools.ui.ThingHead
-import com.zoonk.schools.ui.showNearDay
+import com.zoonk.schools.ui.showTestDays
 import kotlinx.datetime.toJavaLocalDate
 import com.zoonk.android.R as ZoonkR
 
@@ -83,12 +83,27 @@ internal fun OwnWorkScreen(
         work,
         navigator = navigator,
         heading = { shown ->
-            ThingHead(page.title, art = { size ->
-                when (shown) {
-                    is OwnWork.ToHandIn -> SubjectPicture(shown.task.subjectKey, size, shown.task.languages)
-                    is OwnWork.Replied -> KindPicture(PictureKind.Message, size, picture = shown.reply.picture)
-                }
-            })
+            val task = (shown as? OwnWork.ToHandIn)?.task
+            ThingHead(
+                page.title,
+                line = task?.dueOn?.let { showTestDays(it.toJavaLocalDate(), null, task.today.toJavaLocalDate()) },
+                art = { size ->
+                    when (shown) {
+                        is OwnWork.ToHandIn -> {
+                            if (shown.task.readFor != null) {
+                                KindPicture(PictureKind.Writing, size)
+                            } else {
+                                SubjectPicture(shown.task.subjectKey, size, shown.task.languages)
+                            }
+                        }
+
+                        is OwnWork.Replied -> {
+                            val lesson = shown.reply.kind == SeeOwnReplyOutput.Kind.LESSON
+                            KindPicture(if (lesson) PictureKind.Lesson else PictureKind.Practice, size, picture = shown.reply.picture)
+                        }
+                    }
+                },
+            )
         },
         bottomBar = { shown ->
             when (shown) {
@@ -172,11 +187,6 @@ private fun HandIn(
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
         if (reply != null && task.state != State.HANDED_IN) {
             if (reply.words.isNotEmpty()) TeacherWords(reply.words, reply.from)
-        }
-        if (isOpen) {
-            task.dueOn?.let {
-                Text(showNearDay(it.toJavaLocalDate(), task.today.toJavaLocalDate()), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
         }
         if (marked != null) {
             TextReply(marked, task.prompt, task.text, showText = !isOpen)
