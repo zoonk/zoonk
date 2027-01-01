@@ -21,8 +21,7 @@ import { type z } from "zod";
 import { LanguageField } from "./language-field";
 import { usePersonReasons } from "./use-person-reasons";
 
-export type SeenContacts = z.output<typeof seeContacts.output>;
-type Contact = SeenContacts["own"][number];
+type Contact = z.output<typeof seeContacts.output>["own"][number];
 
 const ICONS = { call: PhoneIcon, email: MailIcon, text: SmartphoneIcon, whatsapp: SmartphoneIcon };
 
