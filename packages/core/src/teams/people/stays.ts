@@ -151,16 +151,15 @@ export async function openStays(
   const hasRoom = hasPlace || free.length === 0;
   const room = hasRoom ? free.length : await countRoom(tx, { now, organizationId });
   const entering = free.slice(0, room);
+  const ids = entering.map(({ id }) => id);
 
   if (entering.length > 0) {
     await startStays(db, { people: entering, today });
 
-    await giveMissing(tx, { now, organizationId, personIds: entering.map(({ id }) => id) });
+    await giveMissing(tx, { isComingIn: true, now, organizationId, personIds: ids });
   }
 
-  const inside = new Set(
-    [...entering, ...people.filter((person) => isThere(person))].map(({ id }) => id),
-  );
+  const inside = new Set([...ids, ...people.flatMap((one) => (isThere(one) ? [one.id] : []))]);
 
   const ready = new Set(mayCome.map(({ id }) => id));
 

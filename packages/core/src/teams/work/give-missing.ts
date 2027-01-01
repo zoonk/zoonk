@@ -172,16 +172,16 @@ type Planned = Awaited<ReturnType<typeof planPeople>>;
  */
 function listFound(
   { assignmentsFor, people }: Planned,
-  { missing, now }: { missing: readonly NewWork[]; now: Date },
+  { isComingIn, missing }: { isComingIn: boolean; missing: readonly NewWork[] },
 ): ReadonlySet<NewWork> {
   const pathOf = new Map(
     assignmentsFor([]).flatMap(({ id, month }) => (month ? [[id, month.pathId]] : [])),
   );
 
   const isIn = new Set(
-    people
-      .filter(({ stays }) => stays.some(({ createdAt, toDay }) => !toDay && createdAt < now))
-      .map(({ id }) => id),
+    isComingIn
+      ? []
+      : people.filter(({ stays }) => stays.some(({ toDay }) => !toDay)).map(({ id }) => id),
   );
 
   const months = new Set(
@@ -208,6 +208,7 @@ function listFound(
 export async function giveMissing(
   tx: TransactionClient,
   {
+    isComingIn = false,
     now,
     organizationId,
     personIds,
@@ -215,6 +216,8 @@ export async function giveMissing(
     rescheduledId = null,
     returned,
   }: {
+    /** This write lets them in. */
+    isComingIn?: boolean;
     now: Date;
     organizationId: string;
     personIds: readonly string[];
@@ -279,7 +282,7 @@ export async function giveMissing(
     return;
   }
 
-  const found = listFound(planned, { missing, now });
+  const found = listFound(planned, { isComingIn, missing });
 
   const works = await db
     .insert(tables.teamsWorks)

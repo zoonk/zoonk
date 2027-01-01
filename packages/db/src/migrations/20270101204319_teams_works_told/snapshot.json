@@ -3,27 +3,17 @@
   "version": "10",
   "dialect": "postgres",
   "id": "5bca3f8c-823b-4085-a2b4-26cf8a7c5081",
-  "prevIds": [
-    "8139305a-7ac7-4fd5-a986-66a03897b25f"
-  ],
+  "prevIds": ["8139305a-7ac7-4fd5-a986-66a03897b25f"],
   "footprints": [
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "teams_works",
-        "told_at"
-      ],
+      "statementTarget": ["column", "public", "teams_works", "told_at"],
       "writes": [
         "s|col|public.teams_works.told_at",
         "n|col|public.teams_works.told_at",
         "e|col|public.teams_works.told_at"
       ],
-      "reads": [
-        "n|tbl|public.teams_works",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.teams_works", "n|sch|public"]
     }
   ],
   "deltas": [

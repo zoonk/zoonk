@@ -3,6 +3,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it } from "vitest";
 import { get } from "../_test-utils/ask-teams";
 import { sheetOf } from "../_test-utils/files-of";
+import { giveEveryoneFor } from "../_test-utils/give-everyone";
 import { openDevice } from "../_test-utils/sign-in";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { playLesson } from "../_test-utils/two-ninas";
@@ -11,7 +12,6 @@ import { signPolicy } from "../required/finish-mine";
 import { recordTaught } from "../required/record-taught";
 import { finishWaiting } from "./finish-waiting";
 import { finishWork } from "./finish-work";
-import { giveMissing } from "./give-missing";
 
 type Device = Awaited<ReturnType<typeof openDevice>>;
 
@@ -92,26 +92,12 @@ describe("how somebody was logged in, on the record of a training", () => {
         .returning(),
     );
 
-    await world.db
-      .insert(tables.teamsAssignments)
-      .values({ forEveryone: true, kind: "training", trainingId });
-
-    await db.transaction((tx) =>
-      giveMissing(tx, {
-        now: new Date(),
-        organizationId: world.organizationId,
-        personIds: [nina.id],
-      }),
-    );
-
-    const work = await world.db.query.teamsWorks.findFirst({
-      where: { personId: nina.id, trainingId },
-    });
+    const work = await giveEveryoneFor(world, { personId: nina.id, trainingId });
 
     await get(on(computer), {
       as: "nina",
       capability: signPolicy,
-      sent: { how: "tap", name: "Nina Park", textHash, workId: work?.id },
+      sent: { how: "tap", name: "Nina Park", textHash, workId: work.id },
     });
 
     await expect(readRecords(trainingId)).resolves.toStrictEqual([

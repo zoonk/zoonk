@@ -589,8 +589,6 @@ describe("somebody's first month", () => {
       todo("Day two", { day: 2 }),
     ]);
 
-    setDay("2026-06-02");
-
     await get(world, {
       as: "leo",
       capability: givePath,

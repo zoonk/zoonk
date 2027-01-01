@@ -49,6 +49,13 @@ function makeMonth(world: TeamsWorld, things: readonly Record<string, unknown>[]
   });
 }
 
+/** Nina's, with the law's course on its first day. */
+async function startMonthToday({ trainingId, world }: Awaited<ReturnType<typeof companyWith>>) {
+  const { pathId } = await makeMonth(world, [{ at: null, day: 1, kind: "learn", trainingId }]);
+  const to = { day: toIsoDay(today()), kind: "person", personId: world.people.nina.id };
+  await get(world, { capability: givePath, sent: { pathId, to } });
+}
+
 function listNotices(world: TeamsWorld, personId: string) {
   return world.db.query.teamsMessages.findMany({
     orderBy: { id: "asc" },
@@ -163,11 +170,9 @@ describe("whoever waited for a law's course", () => {
     const CARD = "gb-safety-basics";
     await outlineLaw(CARD);
     const company = await companyWith(CARD, BRITAIN);
-    const { trainingId, world } = company;
+    const { world } = company;
     const { nina } = world.people;
-    const { pathId } = await makeMonth(world, [{ at: null, day: 1, kind: "learn", trainingId }]);
-    const to = { day: toIsoDay(today()), kind: "person", personId: nina.id };
-    await get(world, { capability: givePath, sent: { pathId, to } });
+    await startMonthToday(company);
 
     goOn(COME_LATER_DAYS);
     await runLaw(foundRow((await listLawJobs(CARD))[0]));
@@ -258,11 +263,9 @@ describe("whoever waited for a law's course", () => {
     vi.useFakeTimers({ now: FRIDAY_MORNING, toFake: ["Date"] });
     await outlineLaw(CARD);
     const company = await companyWith(CARD, BRITAIN);
-    const { trainingId, world } = company;
+    const { world } = company;
     const { nina } = world.people;
-    const { pathId } = await makeMonth(world, [{ at: null, day: 1, kind: "learn", trainingId }]);
-    const to = { day: "2027-01-08", kind: "person", personId: nina.id };
-    await get(world, { capability: givePath, sent: { pathId, to } });
+    await startMonthToday(company);
 
     vi.setSystemTime(FRIDAY_NIGHT);
     await runLaw(foundRow((await listLawJobs(CARD))[0]));

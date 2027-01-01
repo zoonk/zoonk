@@ -1126,6 +1126,19 @@ msgctxt "hJfIjT"
 msgid "{company} is close to the AI it can use for now"
 msgstr "{company}에서 지금 쓸 수 있는 AI 한도가 거의 찼어요"
 
+#. Email. {name} is whoever gave somebody a course or something to do.
+#: src/lib/teams/given-words.ts
+#: src/lib/teams/month-words.ts
+msgctxt "7ifMIW"
+msgid "From {name}."
+msgstr "{name}님이 보냈어요."
+
+#. Email. {day} is a date, such as Friday, January 15.
+#: src/lib/teams/given-words.ts
+msgctxt "8Oq6oF"
+msgid "It’s for {day}."
+msgstr "{day}까지예요."
+
 #. Button in an email: opens the company's page.
 #: src/lib/teams/invite-words.ts
 #: src/lib/teams/message-parts.ts
@@ -1259,19 +1272,6 @@ msgstr "팀 초대하기"
 msgctxt "_RcEsy"
 msgid "For {day}"
 msgstr "{day}님이 할 일"
-
-#. Email. {name} is whoever gave somebody a course or something to do.
-#: src/lib/teams/message-words.ts
-#: src/lib/teams/month-words.ts
-msgctxt "7ifMIW"
-msgid "From {name}."
-msgstr "{name}님이 보냈어요."
-
-#. Email. {day} is a date, such as Friday, January 15.
-#: src/lib/teams/message-words.ts
-msgctxt "8Oq6oF"
-msgid "It’s for {day}."
-msgstr "{day}까지예요."
 
 #. Button in an email: opens the page of the team somebody leads.
 #: src/lib/teams/message-words.ts

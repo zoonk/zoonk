@@ -1,13 +1,18 @@
 import "server-only";
-import { asc } from "@zoonk/db";
+import { asc, foundRow } from "@zoonk/db";
 import { type SystemDb } from "../access/system-db";
 import { IN_A_MONTH, isInAMonth } from "../path/_utils/in-a-month";
-import { type FirstMonthFacts, readFirstMonth } from "../path/month-messages";
+import { addWorkingDays } from "../path/_utils/month-days";
+import { readGivenRows } from "../path/_utils/month-rows";
+import { BEFORE_DAY_ONE } from "../path/path-parts";
 import { readToday } from "../people/_utils/read-today";
 import { isTheirTurn } from "../work/_utils/list-needs";
 import { listWorkNeeds, readOpenWorks } from "../work/_utils/open-works";
 import { type MessageGiven } from "./message-facts";
+import { CLOCK, readClock } from "./owe-message";
 import { type Read, getCoursePath } from "./read-work-messages";
+
+type FirstMonthFacts = { by: string | null; startsOn: Date };
 
 type GivenThing = {
   by: string | null;
@@ -33,36 +38,51 @@ function listUntold({ db, person }: Pick<MessageGiven<SystemDb>, "db" | "person"
 
 type Untold = Awaited<ReturnType<typeof listUntold>>[number];
 
-/** A month they have none of yet and that isn't on already. One more thing in theirs is a thing like any other. */
+/**
+ * A month that isn't on already, and that they had nothing of. One more thing in theirs is a thing like any other.
+ * `by` is whoever gave it to them by name, since a team's comes with the team.
+ */
 async function readNewMonth(
-  given: MessageGiven<SystemDb>,
+  { db, now, person }: MessageGiven<SystemDb>,
   works: readonly Untold[],
 ): Promise<FirstMonthFacts | null> {
-  const pathIds = [
-    ...new Set(works.flatMap((work) => (isInAMonth(work) ? (work.assignment.pathId ?? []) : []))),
-  ];
+  const pathId = works.find((work) => isInAMonth(work))?.assignment.pathId;
+  const its = works.filter(({ assignment }) => assignment.pathId === pathId);
 
-  const { db, now, person } = given;
-
-  if (pathIds.length === 0) {
+  if (!pathId) {
     return null;
   }
 
-  const [known, month, { today }] = await Promise.all([
+  const [known, rows, clocked, { today }] = await Promise.all([
     db.query.teamsWorks.findFirst({
       columns: { id: true },
       where: {
         ...IN_A_MONTH,
-        assignment: { pathId: { in: pathIds } },
+        assignment: { pathId },
         personId: person.id,
         toldAt: { isNotNull: true },
       },
     }),
-    readFirstMonth(given),
+    readGivenRows(
+      db,
+      its.map(({ assignment }) => assignment),
+    ),
+    db.query.teamsPeople.findFirst({ ...CLOCK, where: { id: person.id } }).then(foundRow),
     readToday(db, now),
   ]);
 
-  return !known && month && month.startsOn >= today ? month : null;
+  const [first] = its
+    .flatMap(({ assignment: { givenBy, id }, dueOn }) => {
+      const row = rows.get(id);
+      const day = row?.row.thing.day ?? BEFORE_DAY_ONE;
+      return dueOn && day > BEFORE_DAY_ONE ? [{ by: row?.from ? givenBy : null, day, dueOn }] : [];
+    })
+    .toSorted((a, b) => a.day - b.day);
+
+  const startsOn =
+    first && addWorkingDays(first.dueOn, 1 - first.day, readClock(clocked).hours.days);
+
+  return !known && startsOn && startsOn >= today ? { by: first.by?.name ?? null, startsOn } : null;
 }
 
 /** What they gave themselves is no news, and of what only a person can teach whoever teaches it hears (`readToTeach`). */

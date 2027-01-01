@@ -1126,6 +1126,19 @@ msgctxt "hJfIjT"
 msgid "{company} is close to the AI it can use for now"
 msgstr "{company} a presque utilisé toute l’IA disponible pour l’instant"
 
+#. Email. {name} is whoever gave somebody a course or something to do.
+#: src/lib/teams/given-words.ts
+#: src/lib/teams/month-words.ts
+msgctxt "7ifMIW"
+msgid "From {name}."
+msgstr "Envoyé par {name}."
+
+#. Email. {day} is a date, such as Friday, January 15.
+#: src/lib/teams/given-words.ts
+msgctxt "8Oq6oF"
+msgid "It’s for {day}."
+msgstr "C’est pour le {day}."
+
 #. Button in an email: opens the company's page.
 #: src/lib/teams/invite-words.ts
 #: src/lib/teams/message-parts.ts
@@ -1259,19 +1272,6 @@ msgstr "Inviter ton équipe"
 msgctxt "_RcEsy"
 msgid "For {day}"
 msgstr "Pour {day}"
-
-#. Email. {name} is whoever gave somebody a course or something to do.
-#: src/lib/teams/message-words.ts
-#: src/lib/teams/month-words.ts
-msgctxt "7ifMIW"
-msgid "From {name}."
-msgstr "Envoyé par {name}."
-
-#. Email. {day} is a date, such as Friday, January 15.
-#: src/lib/teams/message-words.ts
-msgctxt "8Oq6oF"
-msgid "It’s for {day}."
-msgstr "C’est pour le {day}."
 
 #. Button in an email: opens the page of the team somebody leads.
 #: src/lib/teams/message-words.ts
