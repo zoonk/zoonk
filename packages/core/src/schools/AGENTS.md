@@ -130,6 +130,8 @@ One question judges every change here: can one school's child ever show up anywh
 
 **A practice space** (nobody confirmed who answers for it, or nobody read its place's privacy law) holds first names or numbers. The database refuses a birth date, a family, a health note or a child's key there, and `school.keepsRecords` says which it is.
 
+**A teacher alone whom our team let in** (`school.admitsStudents`, [lets-in.ts](access/lets-in.ts)) has a practice space whose students may log in, with a card or an email of their own, and the database still refuses the rest. It opens once a colleague at the school's own address said yes too, and closes when either of the two stops answering. Of school students it asks the age the place's file gives (`privacy.teacherAlone`), and of a grown-ups' space nobody's. No AI reads what a student under 18 writes or says there.
+
 **A new table** goes in its migration between `SET ROLE zoonk_schools_owner;` and `RESET ROLE;`, with `SELECT protect_school_table('its_name');`. Changing one needs the same two lines. Our local server lets you forget them and production doesn't, so a test reads the migrations. Under row security an enum in an index is never used: make it a partial index.
 
 ## What schools get, written when it's needed
@@ -146,7 +148,7 @@ The library, its classes and its lessons are everyone's, so a unit is written on
 - **A class is for any number of students.** A plan says what one student, pair or group needs (`bring`) and how many work together (`groupSize`), never a total. [class-sets.ts](teaching/class-sets.ts) counts them for the class on screen, and a number of students or groups in its words stops it.
 - **What nobody needs this week** (`canWait`) has its class written in batches, for about half (`askModel`). Lessons never are: a learner anywhere may open one that's being written, and waits for it.
 - **`getItemWait` is the one answer to "where is it?"**, for every screen: being written, with its lessons as they're done, or why it isn't.
-- **It's put right by a content fix,** never by hand: a short title, a lesson that doesn't teach its item, words in a class, which become a new version every class hears about, or words in something to write, which only whoever gives it next sees. A teacher's report reaches our team without any name (`reportContent`), and `pnpm zoonk staff school-content <itemId>` lists the ids a fix needs.
+- **It's put right by a content fix,** never by hand: a short title, a lesson that doesn't teach its item, words in a class, which become a new version every class hears about, or words in something to write, which only whoever gives it next sees. An official topic's name is also changed in its names file, or the next load brings the old one back. A teacher's report reaches our team without any name (`reportContent`), and `pnpm zoonk staff school-content <itemId>` lists the ids a fix needs.
 - **What anyone may read of a code** is [public-codes.ts](library/public-codes.ts): a class that passed its readers, in its curriculum's own language. It only reads, so opening a page never makes one be written.
 - **`library/` knows no school.** What writes official content takes a payer's id and a row to charge, and never reads a school's table.
 
