@@ -186,6 +186,7 @@ export function ItemView({
             }
             chip={<CodeTag item={item} />}
             ground={isWritten ? "next" : "unwritten"}
+            isPageTitle
             line={line.words && <span lang={line.language}>{line.words}</span>}
             picture={
               item.picture ??

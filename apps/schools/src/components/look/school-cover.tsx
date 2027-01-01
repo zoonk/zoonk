@@ -58,6 +58,7 @@ export function SchoolCover({
   chip,
   fields,
   ground = "next",
+  isPageTitle = false,
   line,
   note,
   tag,
@@ -71,6 +72,8 @@ export function SchoolCover({
   /** Already filled in, between the line and the button: whom it's for and by when. */
   fields?: React.ReactNode;
   ground?: CoverGround;
+  /** Nothing over it says what the page is, as on a topic's own page. */
+  isPageTitle?: boolean;
   line?: React.ReactNode;
   /** Small, under the buttons. */
   note?: React.ReactNode;
@@ -87,7 +90,12 @@ export function SchoolCover({
       />
       {tag && <CoverTag>{tag}</CoverTag>}
       <CoverBody>
-        <CoverTitle className={cn(isAlarm && ALARM_INK_CLASS)}>{title}</CoverTitle>
+        <CoverTitle
+          aria-level={isPageTitle ? 1 : undefined}
+          className={cn(isAlarm && ALARM_INK_CLASS)}
+        >
+          {title}
+        </CoverTitle>
         {/* The chip ends the line's row on a phone and the buttons' where there's room, so what's here is laid out once. */}
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 @min-[32rem]/cover:flex @min-[32rem]/cover:flex-wrap">
           {line && (
