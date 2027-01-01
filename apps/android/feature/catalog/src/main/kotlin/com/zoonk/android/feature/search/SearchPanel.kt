@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
@@ -28,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -200,7 +202,7 @@ internal fun SearchPanel(
 
     val results =
         @Composable { shown: List<SearchGroup>, modifier: Modifier ->
-            SearchResults(shown, highlighted = first, onOpen = { act(it.action) }, modifier)
+            SearchResults(shown, words = text.text.toString().trim(), highlighted = first, onOpen = { act(it.action) }, modifier)
         }
 
     if (search.anchored) {
@@ -404,18 +406,25 @@ internal fun searchedMocks(
         ?.mocks
         .orEmpty()
 
-/** [highlighted] is what Enter opens, shown on its tint as main's palette highlights it. */
+/**
+ * [highlighted] is what Enter opens, shown on its tint as main's palette highlights it. New [words] start at their first
+ * match. A lazy list follows its first row when others land above it, as the server's do, so one still at its top is held there.
+ */
 @Composable
 private fun SearchResults(
     groups: List<SearchGroup>,
+    words: String,
     highlighted: SearchItem?,
     onOpen: (SearchItem) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val locale = currentLocale()
     val label = MaterialTheme.typography.labelMedium
+    val list = key(words) { rememberLazyListState() }
 
-    LazyColumn(modifier.fillMaxSize()) {
+    SideEffect { if (!list.canScrollBackward) list.requestScrollToItem(0) }
+
+    LazyColumn(modifier.fillMaxSize(), state = list) {
         groups.forEach { group ->
             item(key = "group-${group.id}", contentType = "header") {
                 Text(
