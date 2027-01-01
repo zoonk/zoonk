@@ -1259,9 +1259,10 @@
       ProductPlace(kind: .type, label: "Name", path: ["Settings", "Keys"], value: "My site"),
       ProductPlace(kind: .open, label: "Webhooks", path: ["Settings"]),
       ProductPlace(kind: .open, label: "app.marlowick.example/keys"),
-      ProductPlace(kind: .open, label: "src/remind.ts"),
       ProductPlace(kind: .keys, label: "Ctrl+Enter"),
-      ProductPlace(kind: .see, label: "Invoice paid"),
+      ProductPlace(kind: .open, label: "src/remind.ts"),
+      ProductPlace(kind: .see, label: "Invoice paid", path: ["Invoices", "INV-0042"]),
+      ProductPlace(kind: .see, label: "app.marlowick.example/keys"),
     ]
 
     var body: some View {

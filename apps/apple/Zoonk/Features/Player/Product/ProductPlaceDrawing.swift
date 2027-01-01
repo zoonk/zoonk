@@ -20,14 +20,21 @@ struct ProductPlaceDrawing: View {
   }
 
   var body: some View {
-    VStack(spacing: 16) {
-      if !place.path.isEmpty { path }
-      control
+    Group {
+      if place.kind == .see {
+        window
+      } else {
+        VStack(spacing: 16) {
+          if !place.path.isEmpty { path(.center) }
+          control
+        }
+        .frame(maxWidth: 352)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 36)
+      }
     }
-    .frame(maxWidth: 352)
-    .padding(.horizontal, 20)
-    .padding(.vertical, 36)
     .frame(maxWidth: .infinity, minHeight: minimumHeight)
+    .clipShape(.rect(cornerRadius: Radius.xl, style: .continuous))
     .panel(fill: .muted.opacity(0.4))
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(
@@ -46,20 +53,60 @@ struct ProductPlaceDrawing: View {
     }
   }
 
-  private var path: some View {
-    FlowLayout(spacing: 4, rowAlignment: .center, rowSpacing: 2) {
+  /// Words come up on a page of the product: a window that runs off the ground it stands on.
+  private var window: some View {
+    let top: CGFloat = 28
+    let bar: CGFloat = 40
+    let shape = UnevenRoundedRectangle(
+      topLeadingRadius: Radius.xl, topTrailingRadius: Radius.xl, style: .continuous)
+
+    return VStack(spacing: 0) {
+      HStack(spacing: 12) {
+        HStack(spacing: 6) {
+          ForEach(0..<3, id: \.self) { _ in
+            Circle().fill(Color.mutedForeground.opacity(0.3)).frame(width: 8, height: 8)
+          }
+        }
+        path(.leading)
+      }
+      .padding(.horizontal, 14)
+      .padding(.vertical, 8)
+      .frame(maxWidth: .infinity, minHeight: bar, alignment: .leading)
+      RowDivider()
+      Text(verbatim: place.label)
+        .typeStyle(place.opens == .page ? .section : .reading.monospaced())
+        .foregroundStyle(Color(.foreground))
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 32)
+        .frame(maxWidth: .infinity, minHeight: minimumHeight - top - bar)
+    }
+    .background {
+      // Its bottom edge is past the ground's, which cuts it off.
+      shape.fill(Color(.background))
+        .overlay { shape.strokeBorder(.border, lineWidth: 2) }
+        .padding(.bottom, -4)
+    }
+    .frame(maxWidth: 576)
+    .padding(.top, top)
+    .padding(.horizontal, 20)
+  }
+
+  private func path(_ alignment: HorizontalAlignment) -> some View {
+    FlowLayout(spacing: 4, rowAlignment: alignment, rowSpacing: 2) {
       ForEach(Array(place.path.enumerated()), id: \.offset) { index, name in
         HStack(spacing: 4) {
-          if index > 0 {
+          Text(verbatim: name)
+          if index < place.path.count - 1 {
             Image(systemName: "chevron.forward").imageScale(.small)
           }
-          Text(verbatim: name)
         }
       }
     }
     .typeStyle(.body)
     .foregroundStyle(.mutedForeground)
-    .multilineTextAlignment(.center)
+    .multilineTextAlignment(alignment == .center ? .center : .leading)
   }
 
   @ViewBuilder private var control: some View {
@@ -98,12 +145,7 @@ struct ProductPlaceDrawing: View {
           }
       }
     case .type: field
-    case .see:
-      Text(verbatim: place.label)
-        .typeStyle(.section)
-        .foregroundStyle(Color(.foreground))
-        .multilineTextAlignment(.center)
-        .fixedSize(horizontal: false, vertical: true)
+    case .see: EmptyView()
     }
   }
 
@@ -144,7 +186,7 @@ struct ProductPlaceDrawing: View {
           .padding(.trailing, copied == nil ? 0 : CopyCode.side(dynamicTypeSize))
           .frame(maxWidth: .infinity, alignment: .leading)
       }
-      .overlay(alignment: .topTrailing) {
+      .overlay(alignment: .trailing) {
         if let copied { CopyCode(code: copied, surface: Color(.background)).padding(8) }
       }
     }
