@@ -45,7 +45,9 @@ export async function publishPagePartAction(
   }
 
   const answer = await publishEdits({ asOne: parsed.data.asOne, edits: parsed.data.edits });
-  return refreshWhenNew(answer.status === "invalid" ? { status: "changed" } : answer);
+  return refreshWhenNew<PublishAnswer>(
+    answer.status === "invalid" ? { status: "changed" } : answer,
+  );
 }
 
 /** The same for several rows someone changed on one screen, live together. */
