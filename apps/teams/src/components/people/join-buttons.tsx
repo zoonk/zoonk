@@ -24,38 +24,10 @@ import { getFirstName } from "@zoonk/utils/first-name";
 import { useExtracted, useFormatter } from "next-intl";
 import { useState } from "react";
 import { DeclineButton, type LetIn, useDecline, useLetIn } from "./answer-joining";
-
-type Joining = { email: string; id: string; name: string };
+import { type Joining, MOST_NAMED } from "./use-join-words";
 
 /** `plan`: whether its sheet opened, where whoever was let in waits for one. */
 type OnAnswer = (words: string, plan: LetIn["plan"]) => void;
-
-/** More than these don't fit beside one press, so their names open first. */
-const MOST_NAMED = 2;
-
-/** Who they are, with the email each logged in with, since they typed the name. */
-export function useJoinWords() {
-  const t = useExtracted();
-  const format = useFormatter();
-
-  return (people: readonly Joining[]): { line?: string; title: string } => {
-    const count = people.length;
-
-    return count <= MOST_NAMED
-      ? {
-          line: format.list(people.map(({ email }) => email)),
-          title: t("{count, plural, one {{names} wants to join} other {{names} want to join}}", {
-            count,
-            names: format.list(people.map(({ name }) => getFirstName(name))),
-          }),
-        }
-      : {
-          title: t("{count, plural, one {# person wants to join} other {# people want to join}}", {
-            count,
-          }),
-        };
-  };
-}
 
 /** What was said: of one or two people, by their names. */
 function useInWords() {

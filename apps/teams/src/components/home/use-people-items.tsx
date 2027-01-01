@@ -1,7 +1,7 @@
 import { useDayWords } from "@/components/given/day";
 import { useLanguageInSentence } from "@/components/given/given-title";
 import { toFacePerson } from "@/components/look/to-face-person";
-import { JoinButtons, useJoinWords } from "@/components/people/join-buttons";
+import { useJoinWords } from "@/components/people/use-join-words";
 import { useOtherLanguageWords } from "@/components/required/use-other-language-words";
 import { getShownPath } from "@/lib/lead-paths";
 import { OTHER_LANGUAGES_ID, getRequirementPath } from "@/lib/required-paths";
@@ -11,15 +11,11 @@ import { getSticker } from "@zoonk/learn/stickers/stickers";
 import { getFirstName } from "@zoonk/utils/first-name";
 import { useExtracted } from "next-intl";
 import { NewPersonButtons, PlanButton } from "./entry-buttons";
+import { HomeJoinButtons } from "./home-join-buttons";
 import { MainLink, drawPeople, drawPicture } from "./item-parts";
 import { type OnHome } from "./on-home";
-import { useSettle } from "./queue-context";
 import { type QueueItem } from "./queue-item";
 import { useDoneWords } from "./use-done-words";
-
-function HomeJoinButtons(props: Omit<React.ComponentProps<typeof JoinButtons>, "onAnswer">) {
-  return <JoinButtons {...props} onAnswer={useSettle()} />;
-}
 
 export function useJoinItem({ company, ground }: OnHome) {
   const toWords = useJoinWords();

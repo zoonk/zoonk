@@ -3,7 +3,8 @@
 import { SettleCard } from "@/components/look/settle-card";
 import { FaceStack } from "@zoonk/learn/_components/person-face";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
-import { JoinButtons, useJoinWords } from "./join-buttons";
+import { JoinButtons } from "./join-buttons";
+import { useJoinWords } from "./use-join-words";
 
 const FACE_SIZE = 56;
 const MOST_FACES = 3;
