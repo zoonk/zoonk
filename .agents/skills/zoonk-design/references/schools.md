@@ -12,7 +12,7 @@ How the schools app (`apps/schools`, its iPhone and Android apps) shows a school
 
 - **The cover is what's now:** one picture, a name, one line, one black button. What can be read first opens from the line, which ends with a chevron ("Practice, 3 questions ›"). The button opens or starts something, never somebody else's job: that's an amber line on its card. It never sends or answers: two answers weigh the same and are both plain, and what goes out says to whom ("Give it to 7B").
 - **Doors are everything else:** cards with a picture over a name, each its own page. A teacher's class has six, always in this order: Students, Give work, Their work, Ask the class, Plan, Grades. What's rare is in "…", such as its papers to print, and is a door only for whoever does it every day, as the office does.
-- **Bare faces open somebody, cards with a face are to mark.** When both looked the same, a teacher was afraid that opening one would mark them away.
+- **Bare faces open somebody, cards with a face are to mark.** When both looked alike, a teacher feared opening one marked them away.
 - **An empty page is a cover:** its picture without color, what isn't there yet, and the button that makes the first one when the reader can. Never a lone sentence.
 - **What a form doesn't know is asked before it, one thing to a page:** the question is the title, the first answer fills the others where they're alike, and what we picked ahead gives way to the first press. So the check that comes last is a list to read, whose rows open to change something, with nothing empty and a button that always works.
 - **A list that grows all year shows the first ones and "N more",** with what waits for the reader before the rest.
@@ -30,7 +30,7 @@ How the schools app (`apps/schools`, its iPhone and Android apps) shows a school
 - **Attendance is never closed.** "24 of 26 here" opens it again wherever it shows, since a child who walks in at 7:50 and stays marked away is a family told something untrue. A health alert is read under the child's name without a press.
 - **A piece of work says what its day is** ("By Friday", "Due Sun, Dec 13", "Given Tuesday"): a day alone read as given, as due and as late.
 - **Messages have one row a person,** as every phone does, and one question at a time on top, the next a press after it. An answer somebody pressed has a check, so it never reads as typed.
-- **On a class's wall a ring is how far a student's path is,** and an amber dot somebody who did all of it and still needs a hand. What a student knows is a mark: an amber ring, one half full, a blue check.
+- **On a class's wall a ring is how far a student's path is,** and an amber dot somebody who did it all and still needs a hand. What a student knows is a mark: an amber ring, one half full, a blue check.
 - **Until most of a class has its grade, no black button leaves the grades.** Then it asks the rest for theirs, before report cards.
 - **Before its day a plan prints,** and "Start class" waits in the "…".
 - **Giving work takes two presses,** because the page opens on the best guess, already filled in.
