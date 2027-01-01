@@ -30,7 +30,6 @@ import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.engine.ScreenWords
 import com.zoonk.android.feature.player.engine.bridge
-import com.zoonk.android.feature.player.engine.round
 import com.zoonk.android.feature.player.engine.screenWords
 import com.zoonk.android.feature.player.engine.shownStep
 import com.zoonk.android.feature.player.language.ExerciseContent
@@ -79,11 +78,12 @@ fun rememberScreenSaid(
     language: LessonLanguage,
 ): ScreenSaid {
     val playing = state?.takeIf { it.run !is LessonRun.Refused && it.phase != LessonPhase.Completed }
-    val screen = step?.takeIf { playing != null }?.let { "${it.id}:${playing?.round(it.id)}:${playing?.bridge}" }
+    val screen = step?.takeIf { playing != null }?.let { "${playing?.position}:${it.id}:${playing?.bridge}" }
     val latestWords by rememberUpdatedState(
         if (playing == null || step == null) NOTHING else saidWords(step, playing, actions, language),
     )
     val isRecording by rememberUpdatedState(step != null && isRecordingAnswer(step, actions))
+    val phase by rememberUpdatedState(playing?.phase)
     // Kept, so a screen drawn again by a fold or a rotation isn't said again.
     var heard by rememberSaveable { mutableStateOf<String?>(null) }
     var hasMoved by rememberSaveable { mutableStateOf(false) }
@@ -95,11 +95,12 @@ fun rememberScreenSaid(
         hasMoved = heard != null
         heard = screen
         if (!hasMoved) return@LaunchedEffect
+        val enteredIn = phase
         delay(TAP_READ_MILLIS)
         // The screen's own sound is heard first.
         language.speech?.playback?.first { it?.state != SpeechState.Loading && it?.state != SpeechState.Playing }
-        // The microphone would hear it.
-        if (isRecording) return@LaunchedEffect
+        // The microphone would hear it, and a verdict that came meanwhile matters more.
+        if (isRecording || phase != enteredIn) return@LaunchedEffect
         said = latestWords
         delay(TAKEN_MILLIS)
         said = NOTHING
@@ -124,6 +125,7 @@ private fun saidWords(
     val parts =
         when (shown) {
             is StepContent.Language -> languageWords(shown, actions, language)
+            is StepContent.Explanation -> explanationWords(shown) ?: state.screenWords(shown)
             is StepContent.Map -> listOf(app(R.string.player_lesson_map)) + state.screenWords(shown)
             is StepContent.Summary -> listOf(app(R.string.player_summary)) + state.screenWords(shown)
             else -> state.screenWords(shown)
@@ -146,6 +148,22 @@ private fun app(
     words: Int,
     vararg arguments: Any,
 ) = ScreenWords(stringResource(words, *arguments), isApp = true)
+
+/** A tip's example is a line of its own in the language it teaches, as [GrammarTipSteps] draws it. */
+@Composable
+private fun explanationWords(explanation: StepContent.Explanation): List<ScreenWords>? {
+    val tip = explanation.content.tip ?: return null
+    val wrong = app(R.string.player_language_tip_wrong)
+    val correct = app(R.string.player_language_tip_correct)
+    val lines =
+        tip.steps.flatMap { step ->
+            val sentence = ScreenWords(step.parts.joinToString("") { it.text }, tip.language)
+            val example = step.mistake?.let { listOf(wrong, ScreenWords(it, tip.language), correct, sentence) } ?: listOf(sentence)
+            listOf(ScreenWords(step.text)) + example + listOfNotNull(step.translation?.let { ScreenWords(it) })
+        }
+
+    return listOfNotNull(explanation.content.title?.let { ScreenWords(it) }) + lines
+}
 
 @Composable
 private fun languageWords(

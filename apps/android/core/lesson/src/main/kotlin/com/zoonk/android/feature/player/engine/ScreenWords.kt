@@ -69,7 +69,8 @@ private fun LessonPlayerState.parts(content: StepContent): List<ScreenWords> =
 
         is StepContent.WorkedExample -> {
             val example = content.content
-            words(example.title, example.problem, example.steps.firstOrNull()?.text)
+            val first = example.steps.firstOrNull()
+            words(example.title, example.problem, first?.text, first?.math?.let { "$$$it$$" })
         }
 
         is StepContent.Language, is StepContent.Unsupported -> {
