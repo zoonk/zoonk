@@ -1001,6 +1001,12 @@ msgctxt "Xx-jCt"
 msgid "Screen deleted"
 msgstr "Schermata eliminata"
 
+#. A pencil over a lesson somebody reads as people get it, for whoever may change it. Opens this screen where it's changed.
+#: src/preview/edit-screen.tsx
+msgctxt "wEQDC6"
+msgid "Edit"
+msgstr ""
+
 #. In the chat beside a lesson somebody tries before they have an account, when they ask something that has no answer written yet.
 #: src/preview/preview-player.tsx
 msgctxt "13HSP5"

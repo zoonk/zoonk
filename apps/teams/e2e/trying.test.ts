@@ -491,6 +491,19 @@ test("somebody with their own words writes a course by hand, and gives it", asyn
   await expect(page.getByText("The lesson is updated")).toBeVisible();
 
   await page.getByRole("link", { name: "Back to Close the shop" }).click();
+
+  // Somebody who reads it as people get it and sees a mistake changes it there, on the screen it's on.
+  await page.getByRole("link", { name: "Lock up" }).click();
+  await page.getByRole("button", { name: /^(?:Continue|Got it)$/u }).click();
+
+  await expect(page.getByRole("radio", { name: "The back one" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Edit" }).click();
+
+  await expect(page).toHaveURL(/\/draft\/[0-9a-f-]{36}\?screen=[0-9a-f-]{36}$/u);
+  await expect(question.getByRole("textbox", { name: "Question" })).toBeInViewport();
+
+  await page.getByRole("link", { name: "Back to Close the shop" }).click();
   await page.getByRole("button", { name: "It’s ready" }).click();
 
   const give = page.getByRole("dialog", { name: "Close the shop" });
