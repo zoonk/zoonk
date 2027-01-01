@@ -3,6 +3,7 @@ import { type Filter, asc, foundRow, sql } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
+import { NOT_ON_A_PATH } from "../paths/path-shape";
 import { type Localized } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
 import { yearRulesSchema } from "../places/year-schema";
@@ -89,6 +90,7 @@ function readHomework(db: SchoolsDb, classSubjectIds: string[]): Promise<AskedWo
     columns: { content: false },
     orderBy: { createdAt: "asc" },
     where: {
+      ...NOT_ON_A_PATH,
       classSubjectId: { in: [...classSubjectIds] },
       columns: false,
       givenById: { isNotNull: true },

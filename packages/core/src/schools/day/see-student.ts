@@ -1,28 +1,54 @@
-import { sql } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
+import { listSkillPictures } from "../../library/skills/list-skill-pictures";
 import { defineSchoolRead } from "../access/define-school-capability";
+import { findFollowed } from "../classes/find-followed";
 import { nameCourses } from "../classes/name-courses";
+import {
+  followedSchema,
+  listSkillCodes,
+  skillCodeSchema,
+  toFollowed,
+} from "../library/skill-codes";
 import { readPlaceNow } from "../people/place-now";
 import { localizedSchema } from "../places/place-schema";
 import { yearRulesSchema } from "../places/year-schema";
 import { listToLearn, readSkillLevels } from "../skills/read-skill-levels";
+import { placeInSubjects } from "../skills/read-skill-subjects";
+import { SKILL_LEVELS } from "../skills/skill-level";
 import { shownNameSchema } from "./see-class";
 import { nameClassmates } from "./shown-name";
 
 const ofPerson = z.strictObject({ personId: uuidSchema() });
 
-const skillSchema = z.object({ id: z.string(), name: z.string() });
+const skillSchema = z
+  .object({
+    /** What the class's official curriculum calls it. */
+    codes: z.array(skillCodeSchema),
+    id: z.string(),
+    level: z.enum(SKILL_LEVELS),
+    name: z.string(),
+    /** A lesson's that teaches it. */
+    picture: lessonIconSchema,
+  })
+  .meta({ id: "StudentSkill" });
 
-/** What a student doesn't know yet of what they met in each subject, in the class they're in, and how much they do. */
+/** What a student stands on in each subject, of what they were asked about this year. */
 export const seeStudentLearning = defineSchoolRead({
   area: "learning",
   complete: async (seen) => {
-    const [subjects, names] = await Promise.all([
+    const skillIds = toIdKey(seen.subjects.flatMap(({ skills }) => skills.map(({ id }) => id)));
+
+    const [subjects, names, pictures, codes] = await Promise.all([
       nameCourses(seen.subjects),
-      getSkillNameRows(
-        toIdKey(seen.subjects.flatMap(({ toLearn }) => toLearn.map(({ id }) => id))),
+      getSkillNameRows(skillIds),
+      listSkillPictures(skillIds),
+      Promise.all(
+        seen.subjects.map(({ followed, skills }) =>
+          listSkillCodes({ followed, skillIds: skills.map(({ id }) => id) }),
+        ),
       ),
     ]);
 
@@ -30,11 +56,22 @@ export const seeStudentLearning = defineSchoolRead({
 
     return {
       ...seen,
-      subjects: subjects.map((subject) => ({
+      subjects: subjects.map((subject, place) => ({
         ...subject,
-        toLearn: subject.toLearn.flatMap(({ id }) => {
+        skills: subject.skills.flatMap(({ id, ...skill }) => {
           const name = nameOf.get(id);
-          return name ? [{ id, name }] : [];
+
+          return name
+            ? [
+                {
+                  ...skill,
+                  codes: codes[place]?.get(id) ?? [],
+                  id,
+                  name,
+                  picture: pictures.get(id) ?? null,
+                },
+              ]
+            : [];
         }),
       })),
     };
@@ -47,12 +84,11 @@ export const seeStudentLearning = defineSchoolRead({
     languages: z.array(z.string()),
     subjects: z.array(
       z.object({
+        followed: followedSchema,
         key: z.string(),
-        known: z.int(),
-        met: z.int(),
         name: localizedSchema,
-        /** The skills they don't know yet, the ones that need a hand first. */
-        toLearn: z.array(skillSchema),
+        /** What needs a hand first, then what's getting there, then what they know. */
+        skills: z.array(skillSchema),
       }),
     ),
   }),
@@ -63,42 +99,47 @@ export const seeStudentLearning = defineSchoolRead({
       return { languages: [], subjects: [] };
     }
 
-    const { languages, subjects } = yearRulesSchema.parse(enrollment.schoolClass.year.rules);
-
-    const { rows: asked } = await db.execute<{ key: string; skillId: string }>(sql`
-      SELECT DISTINCT subject.subject_key AS key, answer.skill_id AS "skillId"
-      FROM work_answers answer
-        JOIN assignments given ON given.id = answer.assignment_id
-        JOIN class_subjects subject ON subject.id = given.class_subject_id
-      WHERE answer.person_id = ${personId}::uuid AND given.class_id = ${enrollment.classId}::uuid
-        AND answer.skill_id IS NOT NULL`);
-
+    const { classId, gradeKey, schoolClass } = enrollment;
+    const rules = yearRulesSchema.parse(schoolClass.year.rules);
+    const { languages, subjects } = rules;
     const levels = await readSkillLevels({ db, now, personIds: [personId], school, teaches });
 
+    const placed = await placeInSubjects({
+      db,
+      standings: levels.filter(({ level }) => level !== null),
+      yearId: schoolClass.yearId,
+    });
+
+    const inClass = await db.query.classSubjects.findMany({ where: { classId } });
     const order = new Map(subjects.map(({ key }, index) => [key, index]));
     const names = new Map(subjects.map(({ key, name }) => [key, name]));
 
     return {
       languages,
-      subjects: [...Map.groupBy(asked, ({ key }) => key)]
+      subjects: [...Map.groupBy(placed, ({ subjectKey }) => subjectKey)]
         .toSorted(([a], [b]) => (order.get(a) ?? 0) - (order.get(b) ?? 0))
-        .flatMap(([key, met]) => {
-          const ids = new Set(met.map(({ skillId }) => skillId));
-          const own = levels.filter(({ level, skillId }) => level && ids.has(skillId));
-          const toLearn = listToLearn(own);
+        .map(([key, own]) => {
+          const subject = inClass.find(({ subjectKey }) => subjectKey === key);
 
-          return own.length === 0
-            ? []
-            : [
-                {
-                  key,
-                  known: own.length - toLearn.length,
-                  met: own.length,
-                  name: names.get(key) ?? { en: key },
-                  // Its name comes after, since a skill is everyone's.
-                  toLearn: toLearn.map(({ skillId }) => ({ id: skillId, name: "" })),
-                },
-              ];
+          const known = own
+            .filter(({ level }) => level === "knows")
+            .toSorted((a, b) => b.answeredAt.getTime() - a.answeredAt.getTime());
+
+          return {
+            followed: subject
+              ? toFollowed({
+                  curriculum: findFollowed({ gradeKey, rules, subject }),
+                  gradeKey,
+                  rules,
+                })
+              : null,
+            key,
+            name: names.get(key) ?? { en: key },
+            // Names, codes and pictures come after, since a skill is everyone's.
+            skills: [...listToLearn(own), ...known].flatMap(({ level, skillId }) =>
+              level ? [{ codes: [], id: skillId, level, name: "", picture: null }] : [],
+            ),
+          };
         }),
     };
   },

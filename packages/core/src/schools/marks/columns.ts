@@ -5,6 +5,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
+import { NOT_ON_A_PATH } from "../paths/path-shape";
 import { assignmentContentSchemas } from "../work/assignment-content";
 import { FILE_ANSWERS } from "../work/file-answers";
 import { toJson } from "../work/to-json";
@@ -56,7 +57,7 @@ async function toKey({
   const { assignmentId } = source;
 
   const given = await db.query.assignments.findFirst({
-    where: { classSubjectId, givenById: { isNotNull: true }, id: assignmentId },
+    where: { ...NOT_ON_A_PATH, classSubjectId, givenById: { isNotNull: true }, id: assignmentId },
   });
 
   return given && canBeColumn(given) ? { assignmentId, key: assignmentId } : refuse("notFound");

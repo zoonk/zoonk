@@ -27,6 +27,7 @@ const library: Library = {
   ]),
   lessons: new Map(["1", "2", "3", "4"].map((id) => [id, lesson(id)])),
   lessonsOfItem: new Map([["item-2", ["2"]]]),
+  skills: new Map([["percent", { name: "Percentages", picture: null }]]),
   topics: new Map([["item-9", { picture: PICTURE, title: "Angles" }]]),
 };
 
@@ -59,6 +60,7 @@ function given(id: string, over: Partial<Given> = {}): Given {
     kind: "practice",
     lessonId: null,
     opensOn: null,
+    path: null,
     repliedAt: null,
     title: id,
     ...over,

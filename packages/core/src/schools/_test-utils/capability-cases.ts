@@ -7,6 +7,7 @@ import { GETTING_IN_CASES } from "./getting-in-cases";
 import { LEADER_CASES } from "./leader-cases";
 import { LESSON_CASES } from "./lesson-cases";
 import { MARKS_CASES } from "./marks-cases";
+import { PATH_CASES } from "./path-cases";
 import { ROOM_CASES } from "./room-cases";
 import { ROUND_CASES } from "./round-cases";
 import { type Persona, type SchoolWorld, type WorldPlace } from "./school-world";
@@ -92,6 +93,7 @@ export const CAPABILITY_CASES: Partial<Record<string, CapabilityCase>> = {
   ...GETTING_IN_CASES,
   ...LEADER_CASES,
   ...MARKS_CASES,
+  ...PATH_CASES,
   ...ROOM_CASES,
   ...ROUND_CASES,
   ...TEACHING_CASES,

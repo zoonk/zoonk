@@ -13,6 +13,7 @@ import {
   findOwnLanguage,
   followedCourseSchema,
 } from "../courses/followed-course";
+import { readPathPlace } from "../paths/path-shape";
 import { type CalendarDay, buildCalendar } from "../places/calendar";
 import { hasClasses } from "../places/cycle";
 import { localizedSchema } from "../places/place-schema";
@@ -97,6 +98,8 @@ export const myWorkSchema = z.object({
       lessonId: z.string().nullable(),
       /** The day it opens, for a test that stays open until `dueOn`. Null for anything else. */
       opensOn: z.iso.date().nullable(),
+      /** Where it comes in a path of theirs, and what that one is for. Null for any other work. */
+      path: z.object({ goalSkillId: z.string(), id: z.string(), position: z.int() }).nullable(),
       /** When the teacher last wrote back about it. */
       repliedAt: z.iso.datetime().nullable(),
       title: z.string().nullable(),
@@ -351,6 +354,7 @@ export const listMyWork = defineSchoolList({
           kind: row.kind,
           lessonId: row.lessonId,
           opensOn: findOpensOn(row, timeZone),
+          path: readPathPlace(row),
           repliedAt: (seesReply && findLatestTry(replied)?.sentAt?.toISOString()) || null,
           title: row.title,
         };

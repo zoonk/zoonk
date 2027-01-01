@@ -21,6 +21,8 @@ import {
 } from "../keys/sign-in-tasks";
 import { sendSpokenLine } from "../language/say-line";
 import { hearMyAnswer, sendAnswerFile } from "../messages/message-tasks";
+import { askForStops } from "../paths/ask-for-missing";
+import { openPaths } from "../paths/get-paths-to-give";
 import { sendPieceOfVoice } from "../reading/hear-piece";
 import { openRoom, openTestRoom } from "../room/get-room";
 import { writeToZoonk } from "../schools/ask-zoonk";
@@ -41,6 +43,7 @@ export const SCHOOL_TASKS: readonly SchoolTask[] = [
   askForCodeByAddress,
   askForFamilyCode,
   askForNewContact,
+  askForStops,
   askForStudentCode,
   askWhyWrong,
   checkLessonAnswer,
@@ -51,6 +54,7 @@ export const SCHOOL_TASKS: readonly SchoolTask[] = [
   openMyDay,
   openMySubject,
   openMySubjects,
+  openPaths,
   openReport,
   openRoom,
   openTestRoom,

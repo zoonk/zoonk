@@ -79,6 +79,41 @@ export async function readPracticeSkill(
   return { candidates, name: skill.name };
 }
 
+/** Each of these skills open to anyone, with every question on it alone. One with none is here too. */
+export async function readSkillQuestions(
+  skillIds: string[],
+): Promise<{ candidates: PracticeCandidate[]; id: string; name: string }[]> {
+  const skills =
+    skillIds.length === 0
+      ? []
+      : await db.query.skills.findMany({
+          columns: { id: true, language: true, name: true },
+          where: { id: { in: [...skillIds] }, visibility: "public" },
+        });
+
+  const items =
+    skills.length === 0
+      ? []
+      : await db.query.items.findMany({
+          columns: {
+            difficulty: true,
+            format: true,
+            id: true,
+            language: true,
+            skillId: true,
+            stage: true,
+          },
+          orderBy: { id: "asc" },
+          where: { ...askableWhere(), setId: { isNull: true }, skillId: { in: skillIds } },
+        });
+
+  return skills.map(({ id, language, name }) => ({
+    candidates: items.filter((item) => item.skillId === id && item.language === language),
+    id,
+    name,
+  }));
+}
+
 /** A skill open to anyone, as its test questions are written from. */
 export function readTestSkill(skillId: string) {
   return db.query.skills
