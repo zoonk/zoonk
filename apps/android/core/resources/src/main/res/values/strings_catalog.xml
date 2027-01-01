@@ -108,6 +108,14 @@
         <item quantity="other">Show %1$d more chapters</item>
     </plurals>
     <string name="catalog_show_fewer_chapters">Show fewer chapters</string>
+    <!-- Beside an exam's name: what the job it leads to pays somebody who starts in it. It has to read as the job's pay, never as our price. %1$s is money. -->
+    <string name="catalog_exam_pay_hour">Starting pay: %1$s an hour</string>
+    <!-- Beside an exam's name: what the job it leads to pays somebody who starts in it. It has to read as the job's pay, never as our price. %1$s is money. -->
+    <string name="catalog_exam_pay_week">Starting pay: %1$s a week</string>
+    <!-- Beside an exam's name: what the job it leads to pays somebody who starts in it. It has to read as the job's pay, never as our price. %1$s is money. -->
+    <string name="catalog_exam_pay_month">Starting pay: %1$s a month</string>
+    <!-- Beside an exam's name: what the job it leads to pays somebody who starts in it. It has to read as the job's pay, never as our price. %1$s is money. -->
+    <string name="catalog_exam_pay_year">Starting pay: %1$s a year</string>
     <!-- Read aloud before an exam's date. -->
     <string name="catalog_exam_date">Exam date</string>
     <!-- An exam's probable date, which its organizer can still move. -->

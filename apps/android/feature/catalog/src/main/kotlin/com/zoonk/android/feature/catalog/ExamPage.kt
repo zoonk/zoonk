@@ -19,11 +19,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.app.openWebPage
+import com.zoonk.android.feature.howitworks.WorthList
 import com.zoonk.android.ui.components.ButtonSize
+import com.zoonk.android.ui.components.CelebrationScope
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LinkLabel
 import com.zoonk.android.ui.components.ListDivider
@@ -36,6 +40,8 @@ import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDate
+import com.zoonk.android.ui.format.formatMoney
+import com.zoonk.android.ui.format.formattingLocale
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.ExamPage
@@ -43,6 +49,8 @@ import com.zoonk.api.models.ExamPageChoice
 import com.zoonk.api.models.ExamPageJob
 import com.zoonk.api.models.ExamPagePart
 import com.zoonk.api.models.ExamPageSubject
+import com.zoonk.api.models.ExamPay
+import com.zoonk.api.models.ExamSubjectWorth
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toJavaLocalDate
 
@@ -62,13 +70,34 @@ internal fun examDay(
     return if (expected) stringResource(R.string.catalog_exam_date_expected, date) else date
 }
 
-/** Main's `ExamFacts`: when the exam is and who runs it, each only when the official notice says so. */
+/** What an exam's job pays, in words, as its notice says it; null when it doesn't, or for a period this build doesn't know. */
+@Composable
+internal fun examPay(pay: ExamPay?): String? {
+    val words =
+        when (pay?.per) {
+            ExamPay.Per.HOUR -> R.string.catalog_exam_pay_hour
+            ExamPay.Per.WEEK -> R.string.catalog_exam_pay_week
+            ExamPay.Per.MONTH -> R.string.catalog_exam_pay_month
+            ExamPay.Per.YEAR -> R.string.catalog_exam_pay_year
+            ExamPay.Per.UNKNOWN_DEFAULT_OPEN_API, null -> return null
+        }
+    val cents = if (pay.amount % 1 == 0.0) 0 else 2
+    val locale = formattingLocale(currentLocale().language)
+    return stringResource(
+        words,
+        formatMoney(pay.amount, pay.currency, locale, maximumFractionDigits = cents, minimumFractionDigits = cents),
+    )
+}
+
+/** Main's `ExamFacts`: what its job pays, when the exam is and who runs it, each only when the official notice says so. */
 @Composable
 internal fun ExamFacts(
+    pay: String?,
     day: String?,
     board: String?,
 ) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        pay?.let { ExamFact(R.drawable.ic_payments, label = null, it) }
         day?.let { ExamFact(R.drawable.ic_calendar_month, stringResource(R.string.catalog_exam_date), it) }
         board?.let { ExamFact(R.drawable.ic_account_balance, stringResource(R.string.catalog_exam_board), it) }
     }
@@ -77,16 +106,38 @@ internal fun ExamFacts(
 @Composable
 private fun ExamFact(
     @DrawableRes icon: Int,
-    label: String,
+    /** Read aloud before a value that doesn't say what it is. */
+    label: String?,
     value: String,
 ) {
     LineWithIcon(
         icon,
         value,
-        Modifier.clearAndSetSemantics { contentDescription = "$label $value" },
+        Modifier.clearAndSetSemantics { contentDescription = listOfNotNull(label, value).joinToString(" ") },
         color = MaterialTheme.colorScheme.onSurface,
         style = MaterialTheme.typography.titleSmall,
     )
+}
+
+/** The exam, or the first of its jobs, phases or papers, whose notice says what every subject counts. */
+internal val ExamPage.subjectWorth: List<ExamSubjectWorth>
+    get() = worth.ifEmpty { jobs.firstOrNull { it.worth.isNotEmpty() }?.worth.orEmpty() }
+
+/** Main's `ExamOrder`: where a plan for this exam starts, by what its notice says each subject counts. */
+@Composable
+internal fun ExamOrder(worth: List<ExamSubjectWorth>) {
+    Column(Modifier.widthIn(max = COLUMN_WIDTH), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.semantics(mergeDescendants = true) { heading() }) {
+            Text(
+                stringResource(R.string.how_it_works_order_usual),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.titleLarge,
+            )
+            Text(stringResource(R.string.how_it_works_order_here), style = MaterialTheme.typography.titleLarge)
+        }
+        // The page is for reading: nothing on it plays.
+        OutlinedCard(Modifier.fillMaxWidth()) { CelebrationScope(play = false) { WorthList(worth) } }
+    }
 }
 
 /** Main's `ExamSyllabus`: what's on the exam, as its official notice splits it. */
@@ -163,7 +214,9 @@ private fun SyllabusJob(
             val board = job.board.takeIf { exam.board == null }
             val noticeUrl = job.noticeUrl.takeIf { exam.noticeUrl == null }
 
-            if (day != null || board != null) ExamFacts(day, board)
+            val pay = examPay(job.pay.takeIf { exam.pay == null })
+
+            if (pay != null || day != null || board != null) ExamFacts(pay, day, board)
             job.parts.forEachIndexed { index, part -> SyllabusPart(part, "$key:$index", disclosures) }
             noticeUrl?.let { OfficialGuide(it) }
         }

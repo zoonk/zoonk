@@ -137,11 +137,15 @@ private fun courseBlocks(
             },
         )
 
+        val worth = course.exam?.subjectWorth.orEmpty()
+        if (worth.isNotEmpty()) add(CatalogBlock("order") { ExamOrder(worth) })
+
         if (tryLesson != null && !beside) {
             add(CatalogBlock("try") { TryLessonCard(app, navigator, tryLesson, started, showTitle = false) })
         }
 
-        if (audience.isNotEmpty() || outcomes.isNotEmpty()) {
+        // Whoever wants an exam knows who it's for and what it's good for.
+        if (course.format != CourseResource.Format.EXAM && (audience.isNotEmpty() || outcomes.isNotEmpty())) {
             add(CatalogBlock("fit", trailing = true) { CourseFit(audience, outcomes, beside) })
         }
 
@@ -258,9 +262,10 @@ private fun CourseHero(
         val exam = course.exam
         if (exam != null) {
             val day = examDay(exam.examDate, exam.examDateExpected)
-            if (day != null || exam.board != null) {
+            val pay = examPay(exam.pay)
+            if (pay != null || day != null || exam.board != null) {
                 Spacer(Modifier.size(16.dp))
-                ExamFacts(day, exam.board)
+                ExamFacts(pay, day, exam.board)
             }
         } else if (professionals || country != null) {
             Spacer(Modifier.size(8.dp))
