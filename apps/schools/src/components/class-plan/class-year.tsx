@@ -19,8 +19,8 @@ export function YearCount({ year: { units } }: { year: Pick<Year, "units"> }) {
   const all = units.flatMap(({ items }) => items);
 
   return t({
-    description: "How much of a year's topics a class was taught, such as “4 of 31”.",
-    message: "{taught, number} of {of, number}",
+    description: "How much of a year's topics a class was taught, such as “4 of 31 taught”.",
+    message: "{taught, number} of {of, number} taught",
     values: { of: all.length, taught: all.filter(({ isTaught }) => isTaught).length },
   });
 }
@@ -75,7 +75,8 @@ export function ClassYear({
         href: sessionId ? getPlanPath(sessionId) : topic,
         id,
         isTaught,
-        isWritten: isWritten || !hasLessons,
+        // One with a plan is as ready here as among what's planned.
+        isWritten: isWritten || sessionId !== null || !hasLessons,
         picture: picture ?? getSubjectPicture({ languages, subjectKey }),
         title,
       };
