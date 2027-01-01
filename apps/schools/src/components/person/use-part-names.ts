@@ -27,6 +27,10 @@ export function usePartNames(): Record<PersonPart, string> {
       description: "Somebody was added to a school twice. Opens where the two are made one.",
       message: "Added twice",
     }),
-    work: t({ description: "How a student does in what they were given.", message: "Work" }),
+    work: t({
+      description: "[class-work] How a student does in what they were given.",
+      id: "classWork",
+      message: "Work",
+    }),
   };
 }

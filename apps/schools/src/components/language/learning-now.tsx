@@ -160,7 +160,13 @@ export function LearningNow({
           <CoverShelf>
             <SchoolCover
               ground="language"
-              title={current?.title ?? t("Practice")}
+              title={
+                current?.title ??
+                t({
+                  description: "[noun] What a student goes over when there's no next lesson.",
+                  message: "Practice",
+                })
+              }
               line={<WeekLine student={student} from={from} />}
               art={
                 <PersonFace

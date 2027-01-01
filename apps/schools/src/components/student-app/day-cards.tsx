@@ -150,7 +150,8 @@ export function DayCards({
           open={{ onClick: () => setShowsAll(true) }}
           title={t({
             description:
-              "[button] Opens the list of everything that waits for somebody, past the first ones.",
+              "[waiting] Opens the list of everything that waits for somebody, past the first ones.",
+            id: "waitingMore",
             message: "{count, number} more",
             values: { count: cards.length - MOST },
           })}

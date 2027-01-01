@@ -91,7 +91,7 @@ export function CourseCard({
             <div className="flex w-full flex-col gap-2">
               <Button onClick={() => give(false)} size="xl" variant="outline">
                 {t({
-                  description: "[button] Gives a course to one class. {name} is the class.",
+                  description: "On a button. Gives a course to one class. {name} is the class.",
                   message: "Only {name}",
                   values: { name: className },
                 })}

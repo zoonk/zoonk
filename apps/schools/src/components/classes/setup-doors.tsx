@@ -45,7 +45,11 @@ export function SetupDoors({
         <Door
           kind="hours"
           open={{ href: getTimetablePath(id) }}
-          title={t({ description: "When a class has its lessons.", message: "Hours" })}
+          title={t({
+            description: "[class-times] When a class has its lessons.",
+            id: "classHours",
+            message: "Hours",
+          })}
         >
           {subjects.every(({ meets }) => meets.length === 0) &&
             t({ description: "A setting nobody filled in yet.", message: "Not set" })}
