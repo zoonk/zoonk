@@ -34,7 +34,7 @@ struct PersonBar: ToolbarContent {
     }
     if hasWeek || findsAt != nil { ToolbarSpacer(.fixed, placement: .topBarTrailing) }
     // A circle already, which the bar's glass would widen.
-    ToolbarItem(placement: .topBarTrailing) { AccountMenu(person: person) }
+    ToolbarItem(placement: .topBarTrailing) { AccountMenu(person: person, edge: .trailing) }
       .sharedBackgroundVisibility(.hidden)
   }
 }
@@ -152,6 +152,8 @@ struct AccountMenu: View {
   @Environment(SchoolRouter.self) private var router
 
   let person: PersonHere
+  /// The end of the bar it's at. The face stands on that edge, like the page under it.
+  let edge: HorizontalEdge
 
   @State private var asksToLeave = false
 
@@ -192,12 +194,19 @@ struct AccountMenu: View {
         }
       }
     } label: {
-      if let buddy = person.who.buddy {
-        BuddyFigure(look: buddy.look, height: 32)
-      } else {
-        Face(initials: Face.initials(of: name))
+      Group {
+        if let buddy = person.who.buddy {
+          BuddyFigure(look: buddy.look, height: 32)
+        } else {
+          Face(initials: Face.initials(of: name))
+        }
       }
+      .frame(minWidth: 44, minHeight: 44, alignment: edge == .leading ? .leading : .trailing)
+      .contentShape(.rect)
     }
+    // The bar's own style would move the face in from the page's edge.
+    .menuStyle(.button)
+    .buttonStyle(.plain)
     .accessibilityLabel(
       Text("Your account, \(name)", tableName: "Places", comment: "The menu with who is signed in")
     )

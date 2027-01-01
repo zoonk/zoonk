@@ -46,8 +46,7 @@ import com.zoonk.schools.R
 import com.zoonk.schools.api.models.WhoAmIOutputSchoolsInner
 import com.zoonk.schools.data.PeopleHere
 import com.zoonk.schools.data.PersonHere
-import com.zoonk.schools.ui.LocalPeopleHere
-import com.zoonk.schools.ui.PersonFace
+import com.zoonk.schools.ui.Face
 import com.zoonk.schools.ui.SchoolCrest
 import com.zoonk.schools.ui.ShownSchool
 import com.zoonk.schools.ui.initialsOf
@@ -211,8 +210,7 @@ private fun AccountFace(
 ) {
     val buddy = person.who.buddy
     if (buddy == null) {
-        val personId = LocalPeopleHere.current.school?.personId ?: person.who.accountId.toString()
-        PersonFace(personId, initialsOf(person.who.name.orEmpty()), size = size)
+        Face(initialsOf(person.who.name.orEmpty()), size = size)
     } else {
         Buddy(buddy.look, Modifier.size(size), crop = BuddyCrop.Face)
     }
