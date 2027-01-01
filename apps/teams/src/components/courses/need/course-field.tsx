@@ -61,8 +61,9 @@ export function CourseField({
         message: "Our team needs",
       })}
       placeholder={t({
-        description: "The empty box's example on a company's Courses page, after “Our team needs”.",
-        message: "to handle refunds after 30 days…",
+        description:
+          "The empty box's example on a company's Courses page, after “Our team needs”. It has about 24 letters of room on a phone.",
+        message: "to handle refunds…",
       })}
       size={size}
     />

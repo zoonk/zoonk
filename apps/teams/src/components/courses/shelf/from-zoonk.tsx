@@ -12,7 +12,6 @@ export async function FromZoonk({
   isClosed,
   opensOn,
   params,
-  tabs,
 }: Shelved & { opensOn: SupportedLocale | null; params: Promise<{ company: string }> }) {
   const [{ leads, role }, trainings, { today }, going] = await Promise.all([
     getMyPlace({ params, place: "courses" }),
@@ -29,21 +28,18 @@ export async function FromZoonk({
   const goingOf = new Map(going.map((course) => [course.id, course]));
 
   return (
-    <>
-      {tabs}
-      <ZoonkShelves
-        canStart={!isClosed}
-        company={company}
-        has={Object.fromEntries(
-          readyLast.map((training) => [
-            training.title,
-            { going: goingOf.get(training.id), training },
-          ]),
-        )}
-        mayGive={leadsPeople({ leads, role }) && !isClosed}
-        opensOn={opensOn}
-        today={today}
-      />
-    </>
+    <ZoonkShelves
+      canStart={!isClosed}
+      company={company}
+      has={Object.fromEntries(
+        readyLast.map((training) => [
+          training.title,
+          { going: goingOf.get(training.id), training },
+        ]),
+      )}
+      mayGive={leadsPeople({ leads, role }) && !isClosed}
+      opensOn={opensOn}
+      today={today}
+    />
   );
 }

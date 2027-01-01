@@ -21,10 +21,25 @@ import { DoorClosedIcon, RotateCcwIcon, Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 
-export function CloseCompany({ company, paysByCard }: { company: string; paysByCard: boolean }) {
+export function CloseCompany({
+  company,
+  name,
+  paysByCard,
+}: {
+  company: string;
+  name: string;
+  paysByCard: boolean;
+}) {
   const t = useExtracted();
   const [open, setOpen] = useState(false);
   const { change, pending } = useChange();
+
+  const close = t({
+    description:
+      "A row and a button. Closes a whole company's account with us. {name} is the company, such as Finch Home.",
+    message: "Close {name}’s account",
+    values: { name },
+  });
 
   return (
     <ListGroup>
@@ -33,7 +48,7 @@ export function CloseCompany({ company, paysByCard }: { company: string; paysByC
           <DoorClosedIcon aria-hidden="true" />
         </ListRowIcon>
         <ListRowContent>
-          <ListRowTitle>{t("Close the account")}</ListRowTitle>
+          <ListRowTitle className="wrap-anywhere">{close}</ListRowTitle>
         </ListRowContent>
       </ListRowButton>
       {open && (
@@ -56,7 +71,12 @@ export function CloseCompany({ company, paysByCard }: { company: string; paysByC
               },
             })
           }
-          title={t("Close the account?")}
+          title={t({
+            description:
+              "Asks before a whole company's account with us closes. {name} is the company, such as Finch Home.",
+            message: "Close {name}’s account?",
+            values: { name },
+          })}
         />
       )}
     </ListGroup>

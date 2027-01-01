@@ -37,6 +37,7 @@ const workSchema = z.object({
   passed: z.enum(["notYet", "passed"]).nullable(),
   person: drawnPersonSchema.nullable(),
   picture: lessonIconSchema.nullable(),
+  situationId: uuidSchema().nullable(),
   state: workStateSchema,
   title: z.string().nullable(),
 });
@@ -166,6 +167,7 @@ export const seePerson = defineTeamsRead({
       z.object({
         id: uuidSchema(),
         person: drawnPersonSchema.nullable(),
+        situationId: uuidSchema().nullable(),
         title: z.string().nullable(),
       }),
     ),
@@ -276,9 +278,10 @@ export const seePerson = defineTeamsRead({
       isAway: isAwayOn(today, person),
       look: lookOf(personId),
       name: person.name,
-      shown: shown.map(({ id, situation }) => ({
+      shown: shown.map(({ id, situation, situationId }) => ({
         id,
         person: readDrawnPerson(situation),
+        situationId,
         title: situation?.title ?? null,
       })),
       today,
@@ -299,6 +302,7 @@ export const seePerson = defineTeamsRead({
           passed: result,
           person: readDrawnPerson(situation),
           picture: pictureOf(training, situation),
+          situationId: work.situationId,
           state: toState([work]),
           title: training?.title ?? situation?.title ?? assignment.words,
         })),

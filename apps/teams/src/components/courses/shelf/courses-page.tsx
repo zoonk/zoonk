@@ -15,7 +15,7 @@ import { type ShelfTab, ShelfTabs } from "./shelf-tabs";
 
 type Params = Promise<{ company: string }>;
 
-export type Shelved = { company: string; isClosed: boolean; tabs: React.ReactNode };
+export type Shelved = { company: string; isClosed: boolean };
 
 const COVERS = [0, 1, 2, 3, 4];
 
@@ -70,14 +70,14 @@ async function Content({
 
   return (
     <>
-      {writes && !isClosed && <CourseField company={address} />}
-      <Suspense fallback={<ShelfSkeleton />}>
-        {children({
-          company: address,
-          isClosed,
-          tabs: writes && <Tabs company={address} params={params} tab={tab} />,
-        })}
-      </Suspense>
+      {/* First, so they stay where they are from one shelf to the next: only the courses' have the field. */}
+      {writes && (
+        <Suspense fallback={<div className="h-7.5" />}>
+          <Tabs company={address} params={params} tab={tab} />
+        </Suspense>
+      )}
+      {writes && !isClosed && tab !== "documents" && <CourseField company={address} />}
+      <Suspense fallback={<ShelfSkeleton />}>{children({ company: address, isClosed })}</Suspense>
     </>
   );
 }

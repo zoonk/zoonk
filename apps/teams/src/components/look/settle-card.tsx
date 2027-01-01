@@ -53,6 +53,8 @@ export function SettleCard({
           <div
             className={cn(
               "[&>.bg-transparent]:bg-background flex flex-wrap items-center gap-2",
+              // The price stands under the one button it's for, so on a phone each has a line of its own.
+              amount && !asks && "@max-2xl/settle:flex-col @max-2xl/settle:items-stretch",
               !asks &&
                 "*:data-[slot=button]:min-w-fit *:data-[slot=button]:flex-1 @2xl/settle:shrink-0 @2xl/settle:*:data-[slot=button]:flex-none @2xl/settle:[&>[data-slot=button]:last-of-type]:order-2",
             )}
