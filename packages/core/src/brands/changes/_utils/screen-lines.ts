@@ -1,6 +1,9 @@
 import { isDeepStrictEqual } from "node:util";
 import { isJsonObject } from "@zoonk/utils/json";
-import { drawnExplanationSchema } from "../../../library/drawings/drawn-contract";
+import {
+  type DrawnExplanation,
+  drawnExplanationSchema,
+} from "../../../library/drawings/drawn-contract";
 import { wordsOfDrawn } from "../../../library/drawings/words-of-drawn";
 import {
   type Place,
@@ -197,6 +200,27 @@ function dropPlaces(value: unknown): unknown {
     : value;
 }
 
+type DrawnAnswer = { line: string; word: string };
+
+function toOption({ line, word, ...others }: DrawnAnswer, isCorrect: boolean) {
+  return { ...others, isCorrect, reason: line, text: word };
+}
+
+/** What a try can end in is told as the options of a question are, with the right one marked. */
+function withOptions(drawn: DrawnExplanation): object {
+  if (drawn.kind !== "try") {
+    return drawn;
+  }
+
+  const { misses, other, works, ...others } = drawn;
+  const wrong = [...misses, ...(other ? [other] : [])];
+
+  return {
+    ...others,
+    options: [toOption(works, true), ...wrong.map((answer) => toOption(answer, false))],
+  };
+}
+
 /**
  * What a screen or a lesson's map says, where it's told on a drawing. `text` says the same words again for whatever reads
  * that alone, and goes only when it does. All the rest stays, so what no line can tell is still said to change.
@@ -212,7 +236,12 @@ export function toRead(content: unknown): unknown {
   if (explanation.success) {
     const { text, ...others } = rest;
     const isSaid = text === wordsOfDrawn(explanation.data);
-    return { ...others, ...(isSaid ? {} : { text }), drawn: dropPlaces(drawn) };
+
+    return {
+      ...others,
+      ...(isSaid ? {} : { text }),
+      drawn: dropPlaces(withOptions(explanation.data)),
+    };
   }
 
   if (isJsonObject(fields) && "drawn" in fields) {
