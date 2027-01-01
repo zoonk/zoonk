@@ -67,6 +67,21 @@ struct CompanyLessonVisual: View {
   }
 }
 
+extension LessonStep {
+  /// What a screen of a company's lesson says, without the code or the table under it.
+  var saidFirst: String {
+    let text: String? =
+      switch content {
+      case .explanation(let content):
+        RichTextBlock.splitAtFigures(content.text)?.words ?? content.text
+      case .hook(let hook): hook.question ?? hook.text
+      case .activity(let activity): activity.prompt
+      default: nil
+      }
+    return LessonRichText.typeset(text ?? "").said
+  }
+}
+
 extension ExplanationContent {
   /// Its line is the title of a chart or of the ways compared.
   var headsFigure: Bool { visual != nil || compare != nil }

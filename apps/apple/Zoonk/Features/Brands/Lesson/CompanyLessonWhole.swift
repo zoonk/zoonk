@@ -9,13 +9,15 @@ struct CompanyLessonWhole: View {
   var body: some View {
     NavigationStack {
       ScrollView {
-        VStack(alignment: .leading, spacing: 48) {
+        VStack(alignment: .leading, spacing: 36) {
           Text(verbatim: lesson.title)
             .typeStyle(.pageTitle)
             .foregroundStyle(Color(.foreground))
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
-          ForEach(lesson.steps) { CompanyLessonWholeStep(step: $0) }
+          ForEach(Array(lesson.steps.enumerated()), id: \.element.id) { index, step in
+            CompanyLessonWholeStep(step: step, number: index + 1)
+          }
         }
         .padding(.vertical, 16)
         .frame(maxWidth: 680, alignment: .leading)
@@ -28,6 +30,7 @@ struct CompanyLessonWhole: View {
       .toolbar(removing: .title)
       .sheetClose(close)
     }
+    .playsVideos(about: lesson.title, from: lesson.brand.videoSite)
     .environment(\.contentLocale, formattingLocale(lesson.course.language))
     .presentationSizing(.page)
     .zoonkSheet()
@@ -35,12 +38,32 @@ struct CompanyLessonWhole: View {
 }
 
 private struct CompanyLessonWholeStep: View {
+  @Environment(\.horizontalSizeClass) private var sizeClass
+  @Environment(\.stacksContent) private var isStacked
   @Environment(\.windowHeight) private var windowHeight
   @State private var isInView = false
 
   let step: LessonStep
+  let number: Int
 
   var body: some View {
+    let isBeside = sizeClass == .regular && !isStacked
+    let layout =
+      isBeside
+      ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+      : AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+
+    layout {
+      Text(number, format: .number)
+        .typeStyle(.data)
+        .foregroundStyle(.faint)
+        .frame(minWidth: isBeside ? 20 : nil, alignment: .leading)
+        .accessibilityHidden(true)
+      screen
+    }
+  }
+
+  private var screen: some View {
     VStack(alignment: .leading, spacing: 16) {
       switch step.content {
       case .explanation(let content): explanation(content)
@@ -59,14 +82,13 @@ private struct CompanyLessonWholeStep: View {
 
   @ViewBuilder private func explanation(_ content: ExplanationContent) -> some View {
     let split = RichTextBlock.splitAtFigures(content.text)
+    let heading = content.title ?? (content.headsFigure ? content.text : nil)
 
-    if content.headsFigure {
-      QuestionTitle(text: content.text)
-    } else {
+    if let heading { QuestionTitle(text: heading) }
+    picture
+    if heading != content.text {
       CompanyLessonText(text: split?.words ?? content.text, style: .lessonLine)
     }
-    picture
-    if let place = content.place { ProductPlaceDrawing(place: place) }
     CompanyLessonFigures(content: content)
     if let split, !split.after.isEmpty { why(split.after) }
     if let action = content.action { ProductPlaceLink(action: action) }
@@ -113,7 +135,9 @@ private struct CompanyLessonWholeStep: View {
   }
 
   @ViewBuilder private var picture: some View {
-    if let picture = step.productPicture(always: true, isInView: isInView, pressRing: nil) {
+    if let picture = step.productPicture(
+      always: true, isInView: isInView, isOpening: number == 1, pressRing: nil)
+    {
       picture.pictureFrame(
         aspectRatio: picture.aspectRatio, maxHeight: windowHeight * 0.55, alignment: .leading)
     }

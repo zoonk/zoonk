@@ -1,8 +1,8 @@
 import Foundation
 import Observation
 
-/// One visit to a company's lesson. It plays on the device alone: no run, no saved answer and
-/// nothing to come back to.
+/// One visit to a company's lesson. It plays on the device alone, with no run and no saved answer. Left
+/// halfway, it opens where someone was; finished, it starts over.
 @MainActor
 @Observable
 public final class CompanyLessonPlay {
@@ -20,14 +20,43 @@ public final class CompanyLessonPlay {
   @ObservationIgnored private var works: [String: ActivityWork] = [:]
   @ObservationIgnored private let visit: CompanyLessonVisit
   @ObservationIgnored private let finished: FinishedCompanyLessons
+  @ObservationIgnored private let left: LeftCompanyLessons
+  @ObservationIgnored private var isFinished = false
 
   public init(
-    lesson: CompanyLesson, finished: FinishedCompanyLessons, visit: CompanyLessonVisit
+    lesson: CompanyLesson, finished: FinishedCompanyLessons, left: LeftCompanyLessons,
+    visit: CompanyLessonVisit
   ) {
     self.lesson = lesson
     self.finished = finished
+    self.left = left
     self.visit = visit
+    if let place = left.place(in: lesson.id) { open(at: place) }
     reach()
+  }
+
+  private func open(at place: LeftCompanyLessons.Place) {
+    guard let index = lesson.steps.firstIndex(where: { $0.id == place.stepID }) else { return }
+    self.index = index
+
+    for step in lesson.steps {
+      guard let pick = place.guesses[step.id], case .guess(let hook) = question(on: step) else {
+        continue
+      }
+      if !pick.isEmpty { answers[step.id] = .hookGuess(optionId: pick) }
+      results[step.id] = result(of: hook, pick: pick)
+    }
+  }
+
+  private func keepPlace() {
+    guard visit.isOpened, !isFinished, let step else { return }
+    let guesses = lesson.steps.compactMap { step -> (String, String)? in
+      guard results[step.id] != nil, case .guess = question(on: step) else { return nil }
+      return (step.id, pick(on: step) ?? "")
+    }
+    left.keep(
+      .init(stepID: step.id, guesses: Dictionary(guesses, uniquingKeysWith: { $1 })),
+      in: lesson.id)
   }
 
   /// Its screens, then a last one that says it's done. A lesson by itself can end on the way into the
@@ -89,8 +118,8 @@ public final class CompanyLessonPlay {
 
     switch question {
     case .guess(let hook):
-      let grade = pick(on: step).flatMap { LessonGrading.gradeHook(hook, optionId: $0) }
-      results[step.id] = (grade ?? LessonGrading.revealHook(hook)).map { LessonStepResult($0) }
+      results[step.id] = result(of: hook, pick: pick(on: step))
+      keepPlace()
     case .sort(let content, let fields):
       guard case .activity(let answer) = answers[step.id] else { return }
       let expected = Dictionary(
@@ -102,6 +131,11 @@ public final class CompanyLessonPlay {
       result.isGuess = true
       results[step.id] = result
     }
+  }
+
+  private func result(of hook: HookContent, pick: String?) -> LessonStepResult? {
+    let grade = pick.flatMap { LessonGrading.gradeHook(hook, optionId: $0) }
+    return (grade ?? LessonGrading.revealHook(hook)).map { LessonStepResult($0) }
   }
 
   public func goOn() { show(index + 1) }
@@ -146,12 +180,15 @@ public final class CompanyLessonPlay {
   private func reach() {
     if let step { visit.reach(step.id) }
     finishAtLast()
+    keepPlace()
   }
 
   /// Opening a lesson of one screen isn't finishing it: something in it was pressed first.
   private func finishAtLast() {
     guard visit.isOpened, index >= lesson.steps.count - 1 else { return }
+    isFinished = true
     finished.keep(lesson.id)
+    left.forget(lesson.id)
     visit.finish()
   }
 }

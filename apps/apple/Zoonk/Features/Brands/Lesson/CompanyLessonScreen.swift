@@ -130,7 +130,8 @@ private struct CompanyLessonPlayer: View {
     .presentsSheet(isPresented: $readsWhole) {
       CompanyLessonWhole(lesson: lesson) { readsWhole = false }
     }
-    .onChange(of: play.index) { AccessibilityNotification.ScreenChanged().post() }
+    .playsVideos(about: lesson.title, from: lesson.brand.videoSite)
+    .onChange(of: play.index) { sayScreen() }
     .onChange(of: shown) { _, shown in
       if let shown { announce(shown) }
     }
@@ -154,11 +155,12 @@ private struct CompanyLessonPlayer: View {
         ForEach(0..<play.screenCount, id: \.self) { index in
           CompanyLessonPage(
             play: play, step: play.step(at: index), isInView: index == play.index, panes: panes,
-            beside: beside, height: height, barHeight: panes == nil ? 0 : barHeight
-          ) {
-            presses += 1
-            play.goOn()
-          }
+            beside: beside, height: height, barHeight: panes == nil ? 0 : barHeight,
+            press: {
+              presses += 1
+              play.goOn()
+            }, openLesson: open
+          )
           .padding(.trailing, lonePageInset)
           .frame(width: window.size.width, height: height)
           .padding(.leading, sides.leading)
@@ -168,6 +170,11 @@ private struct CompanyLessonPlayer: View {
       }
       .scrollTargetLayout()
     }
+    // A lesson someone left opens further on, before its pages are laid out for the position to find.
+    .defaultScrollAnchor(
+      UnitPoint(x: Double(play.index) / Double(max(play.screenCount - 1, 1)), y: 0),
+      for: .initialOffset
+    )
     .scrollTargetBehavior(.paging)
     .scrollIndicators(.hidden)
     // Nothing goes under the bars, and the one at the bottom draws its own line when there's more.
@@ -284,22 +291,16 @@ private struct CompanyLessonPlayer: View {
       .keyboardShortcut(.defaultAction)
       .barMainAction()
     } else {
-      let isRinged = self.isRinged
-      // On a ringed screen the picture is what's pressed, so the bar's own way on is quiet.
       Button {
         play.goOn()
       } label: {
         TaskActionLabel(title: LocalizedStringResource("Continue", table: "Player"))
       }
-      .buttonStyle(isRinged ? .outline : .mainAction)
+      .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)
       .shortcut(.next) { play.goOn() }
       .barMainAction()
     }
-  }
-
-  private var isRinged: Bool {
-    if case .explanation(let content) = play.step?.content { content.ring != nil } else { false }
   }
 
   private func next(isMain: Bool) -> some View {
@@ -329,6 +330,33 @@ private struct CompanyLessonPlayer: View {
           "The second button at the end of a company's last lesson, which goes back to its page. The value is its name."
       )
     }
+  }
+
+  private func open(_ other: CompanyCourse.Lesson) {
+    if other.id == lesson.id {
+      play.show(0)
+    } else {
+      play.leave()
+      openNext(
+        CompanyLessonPlace(
+          brandSlug: lesson.brand.slug, courseSlug: lesson.course.slug, lessonSlug: other.slug))
+    }
+  }
+
+  /// Continue keeps the focus, so VoiceOver hears what each new screen says from here.
+  private func sayScreen() {
+    var words: AttributedString
+    if let step = play.step {
+      words = AttributedString(step.saidFirst)
+      words.languageIdentifier = lesson.course.language
+    } else {
+      words = AttributedString(
+        String(
+          localized: "Finished", table: "Brands",
+          comment: "Read by screen readers for the check on a lesson finished on this device."))
+    }
+    words.accessibilitySpeechAnnouncementPriority = .high
+    AccessibilityNotification.Announcement(words).post()
   }
 
   private func announce(_ shown: ShownVerdict) {

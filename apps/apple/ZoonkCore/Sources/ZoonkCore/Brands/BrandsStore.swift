@@ -24,6 +24,7 @@ public final class BrandsStore {
   @ObservationIgnored public let sharing: Resource<[Brand]>
 
   @ObservationIgnored public let finishedLessons: FinishedCompanyLessons
+  @ObservationIgnored private let leftLessons: LeftCompanyLessons
 
   @ObservationIgnored private let api: any BrandsAPIClient
   @ObservationIgnored private let cache: AppCache
@@ -48,9 +49,10 @@ public final class BrandsStore {
 
   public init(
     api: any BrandsAPIClient, language: String, cache: AppCache,
-    finishedLessons: FinishedCompanyLessons
+    finishedLessons: FinishedCompanyLessons, leftLessons: LeftCompanyLessons
   ) {
     self.finishedLessons = finishedLessons
+    self.leftLessons = leftLessons
     self.api = api
     self.cache = cache
     self.language = language
@@ -191,7 +193,8 @@ public final class BrandsStore {
           moment, lessonID: lesson.id, brandSlug: lesson.brand.slug, token: token)
       }
     }
-    return CompanyLessonPlay(lesson: lesson, finished: finishedLessons, visit: visit)
+    return CompanyLessonPlay(
+      lesson: lesson, finished: finishedLessons, left: leftLessons, visit: visit)
   }
 
   /// False when it didn't go through. Once sent it goes on, whatever happens to the page.
