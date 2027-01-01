@@ -3,7 +3,6 @@ import { type LawCard, type LawCondition, type RequirementPlace } from "./requir
 /** Where a company is: a country and its state. A city is only ever named beside its law, since nobody asks for it. */
 export type Place = Pick<RequirementPlace, "country" | "region">;
 
-/** @internal */
 export const EUROPEAN_UNION: ReadonlySet<string> = new Set([
   "AT",
   "BE",

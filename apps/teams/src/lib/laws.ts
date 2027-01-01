@@ -73,25 +73,6 @@ export function getLawLocales({ languages }: LawCard): SupportedLocale[] {
   );
 }
 
-/** Where most readers of a language are, so their own laws open the list. */
-const READERS_PLACES: Partial<Record<SupportedLocale, readonly LawPlace[]>> = {
-  de: ["EU", "DE"],
-  es: ["EU", "ES"],
-  fr: ["EU", "FR"],
-  it: ["EU"],
-  pl: ["EU"],
-  pt: ["BR"],
-};
-
-export function listLawsByPlace(locale: SupportedLocale): { laws: LawCard[]; place: LawPlace }[] {
-  const places = new Set([...(READERS_PLACES[locale] ?? []), ...LAW_PLACES]);
-
-  return [...places].map((place) => ({
-    laws: lawCards.filter((card) => getLawPlace(card) === place),
-    place,
-  }));
-}
-
 /** Up to so many, a card's own name says its states. */
 const NAMED_STATES = 3;
 /** More of a country's states than this, and the card is for the ones we read no law of their own for. */

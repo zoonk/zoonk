@@ -1,41 +1,31 @@
-import { LawQuestions } from "@/components/laws/law-by-place";
-import { Piece } from "@/components/pieces";
+import { LawQuestions, useFirstView } from "@/components/laws/law-by-place";
+import { useLawFacts } from "@/components/laws/law-facts";
 import { SitePage } from "@/components/site-page";
 import {
-  type LawPlace,
   findCommonText,
   getLawCurrency,
   getLawLocales,
   getLawPath,
-  getLawPlace,
   readLawTitle,
 } from "@/lib/laws";
 import { getPageMetadata } from "@/lib/page-metadata";
-import { type PieceName } from "@/lib/pieces";
 import { readWords } from "@/lib/read-words";
 import { getStartHref } from "@/lib/start-path";
 import { findLawCourse, getWayTaught } from "@zoonk/core/requirements/course-hours";
+import { getLawPicture } from "@zoonk/core/requirements/law-pictures";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { hasLessons } from "@zoonk/core/requirements/requirements";
+import { type LawRules } from "@zoonk/core/requirements/rules";
+import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { getSticker } from "@zoonk/learn/stickers/stickers";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { Scene } from "@zoonk/ui/components/poster";
 import { em } from "@zoonk/ui/components/poster-field";
 import { SplitHero } from "@zoonk/ui/components/poster-hero";
+import { cn } from "@zoonk/ui/lib/utils";
 import { type Metadata } from "next";
 import { useExtracted } from "next-intl";
 import { getExtracted } from "next-intl/server";
-
-const PLACE_PIECES: Record<LawPlace, PieceName> = {
-  BR: "requiredBrazil",
-  DE: "requiredEurope",
-  ES: "requiredEurope",
-  EU: "requiredEurope",
-  FR: "requiredEurope",
-  GB: "requiredKingdom",
-  PT: "requiredEurope",
-  US: "requiredStates",
-};
 
 const YEAR = 12;
 
@@ -202,6 +192,48 @@ function LawTitle({ card }: { card: LawCard }) {
       });
 }
 
+const PICTURE_SIZE = 256;
+
+/** Its picture, large, over what it says in four short lines, as the product shows it. */
+function LawFour({ card }: { card: LawCard }) {
+  const { name: place, rules } = useFirstView(card);
+  return rules && <FourFacts card={card} place={place} rules={rules} />;
+}
+
+function FourFacts({
+  card,
+  place,
+  rules,
+}: {
+  card: LawCard;
+  /** Said where another place has facts of its own. */
+  place?: string;
+  rules: LawRules;
+}) {
+  const facts = useLawFacts({ card, rules });
+
+  return (
+    <aside className="st-card teams-law-four">
+      <LessonPicture picture={getSticker(getLawPicture(card))} size={PICTURE_SIZE} />
+      {place && <p>{place}</p>}
+      <dl>
+        {facts.map(
+          ({ icon: Icon, name, text }) =>
+            text && (
+              <div key={name}>
+                <dt>
+                  <Icon aria-hidden="true" />
+                  <span className="sr-only">{name}</span>
+                </dt>
+                <dd>{text}</dd>
+              </div>
+            ),
+        )}
+      </dl>
+    </aside>
+  );
+}
+
 export function LawPage({ card, isReady }: { card: LawCard; isReady: boolean }) {
   const t = useExtracted();
   const locale = useAppLocale();
@@ -215,22 +247,8 @@ export function LawPage({ card, isReady }: { card: LawCard; isReady: boolean }) 
       tone="mint"
     >
       <SplitHero
-        clip
         lead={useLead(card, isReady)}
-        scene={
-          <Scene height={760} phone={470}>
-            <Piece
-              alt={t({
-                description: "Describes a picture for people who can't see it.",
-                message: "The training a company requires, and how many people took each.",
-              })}
-              at={[150, 50, 380, 4]}
-              eager
-              name={PLACE_PIECES[getLawPlace(card)]}
-              phone={[70, 20, 250, 4]}
-            />
-          </Scene>
-        }
+        scene={<LawFour card={card} />}
         title={<LawTitle card={card} />}
         tone="mint"
       >
@@ -247,7 +265,7 @@ export function LawPage({ card, isReady }: { card: LawCard; isReady: boolean }) 
             </a>
           )}
           {text && (
-            <a className="st-button teams-outline" href={text.url}>
+            <a className={cn("st-button", isReady && "teams-outline")} href={text.url}>
               {card.basis === "law"
                 ? t({
                     description: "Opens a law's official text, on the government's site.",

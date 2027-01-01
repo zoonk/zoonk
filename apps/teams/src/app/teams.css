@@ -382,77 +382,377 @@
   }
 }
 
-.teams-laws {
-  display: flex;
-  flex-direction: column;
-  gap: calc(88 * var(--u));
+/* Where somebody is and what their people do, each a card to press, then the laws on it. */
+.teams-finder-places {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: calc(40 * var(--u));
 
-  & .teams-laws-reach {
-    max-width: 44ch;
-    font-size: 19px;
-    line-height: 28px;
-    text-wrap: pretty;
+  @media (width < 64rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 24px;
+  }
+}
+
+.teams-finder-place,
+.teams-finder-region,
+.teams-finder-tile {
+  position: relative;
+  background: var(--st-surface);
+  color: var(--st-ink);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+
+  &:has(:focus-visible) {
+    box-shadow:
+      0 0 0 2px var(--st-paper),
+      0 0 0 5px var(--st-accent);
   }
 
-  & section {
-    display: grid;
-    grid-template-columns: 5fr 7fr;
-    align-items: start;
-    column-gap: 24px;
-  }
-
-  & ul {
-    border-top: 2px solid var(--st-line);
-  }
-
-  & li {
-    border-bottom: 2px solid var(--st-line);
-  }
-
-  & a {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 24px;
-    padding-block: 18px;
-    color: var(--st-ink);
-    font-size: 19px;
-    line-height: 26px;
-    font-weight: 600;
-    letter-spacing: -0.025em;
-    text-wrap: pretty;
-    outline: none;
-
-    &:hover > span,
-    &:focus-visible > span {
-      text-decoration: underline;
-      text-underline-offset: 4px;
+  @media (hover: hover) {
+    &:hover {
+      background: var(--st-fill);
     }
   }
+}
 
-  & small {
-    flex-shrink: 0;
-    color: var(--st-muted);
+.teams-finder-place,
+.teams-finder-region {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 16px;
+  border-radius: 18px;
+  text-align: start;
+
+  @media (width < 64rem) {
+    min-height: 56px;
+    padding-inline: 12px;
+    gap: 10px;
     font-size: 15px;
-    font-weight: 500;
-    letter-spacing: -0.01em;
+  }
+}
+
+.teams-finder-place {
+  & [data-slot="language-flag"] {
+    width: 36px;
+    height: auto;
+  }
+
+  & span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+}
+
+.teams-finder-region {
+  & svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    color: var(--st-accent);
+    pointer-events: none;
+  }
+
+  & svg:last-child {
+    width: 16px;
+    height: 16px;
+    color: var(--st-muted);
+  }
+
+  /* The whole card opens it. */
+  & select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    padding-inline: 48px 36px;
+    border-radius: inherit;
+    background: transparent;
+    font: inherit;
+    font-size: max(16px, 1em);
+    letter-spacing: inherit;
+    text-overflow: ellipsis;
+    appearance: none;
+    outline: none;
+    cursor: pointer;
+  }
+
+  & svg:last-child {
+    margin-inline-start: auto;
   }
 
   @media (width < 64rem) {
-    gap: 56px;
+    grid-column: 1 / -1;
+  }
+}
 
-    & section {
-      display: block;
+.teams-finder-place:has(:checked),
+.teams-finder-tile:has(:checked) {
+  box-shadow: inset 0 0 0 3px var(--st-ink);
+
+  &:has(:focus-visible) {
+    box-shadow:
+      inset 0 0 0 3px var(--st-ink),
+      0 0 0 2px var(--st-paper),
+      0 0 0 5px var(--st-accent);
+  }
+
+  @media (forced-colors: active) {
+    outline: 3px solid Highlight;
+  }
+}
+
+.teams-finder-work {
+  margin-top: calc(28 * var(--u));
+  padding-bottom: calc(var(--st-shoulder) + 32px);
+
+  & legend {
+    width: 100%;
+    font-size: 17px;
+    line-height: 24px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  & > div {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  @media (width < 64rem) {
+    margin-top: 22px;
+
+    /* Two rows that scroll sideways, past the column's margins. */
+    & > div {
+      grid-template-columns: none;
+      grid-template-rows: repeat(2, auto);
+      grid-auto-flow: column;
+      grid-auto-columns: 106px;
+      gap: 8px;
+      margin-inline: calc(50% - 50vw);
+      padding: 4px calc(50vw - 50%);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+  }
+}
+
+.teams-finder-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 118px;
+  padding: 14px 6px 10px;
+  border-radius: 18px;
+  font-size: 14px;
+  line-height: 17px;
+
+  & span {
+    margin-block: auto;
+    max-width: 100%;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  @media (width < 64rem) {
+    font-size: 13px;
+    line-height: 16px;
+
+    & img {
+      width: 56px;
+      height: 56px;
+    }
+  }
+}
+
+.teams-laws {
+  & section + section {
+    margin-top: calc(72 * var(--u));
+  }
+
+  & > .st-note {
+    margin-top: 32px;
+  }
+}
+
+.teams-found {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 28px;
+
+  & a {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: 100%;
+    min-height: 112px;
+    padding: 16px 20px 16px 18px;
+    border-radius: 24px;
+    background: var(--st-fill);
+    color: var(--st-ink);
+    outline: none;
+
+    &:focus-visible {
+      box-shadow:
+        0 0 0 2px var(--st-paper),
+        0 0 0 4px var(--st-accent);
     }
 
-    & ul {
-      margin-top: 24px;
+    @media (hover: hover) {
+      &:hover {
+        background: var(--st-fill2);
+      }
     }
+  }
+
+  & a > span {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  & b {
+    font-size: 18px;
+    line-height: 23px;
+    font-weight: 640;
+    letter-spacing: -0.03em;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  & small {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--st-muted);
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+
+    &:empty {
+      display: none;
+    }
+
+    & > span::first-letter {
+      text-transform: uppercase;
+    }
+  }
+
+  & small svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+  }
+
+  @media (width < 80rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (width < 48rem) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    margin-top: 20px;
 
     & a {
-      padding-block: 14px;
+      min-height: 92px;
+      padding: 12px 16px 12px 14px;
+      border-radius: 20px;
+    }
+
+    & a > img {
+      width: 60px;
+      height: 60px;
+    }
+
+    & b {
       font-size: 17px;
-      line-height: 24px;
+      line-height: 21px;
+    }
+  }
+}
+
+/* A law's picture over its four facts. The picture hangs over the card's top edge. */
+.teams-law-four {
+  justify-self: center;
+  width: min(calc(440 * var(--u)), 100%);
+  margin-top: calc(90 * var(--u));
+  padding: calc(36 * var(--u));
+  border-radius: calc(36 * var(--u));
+  background: var(--st-surface);
+  color: var(--st-ink);
+  box-shadow: var(--st-lift);
+
+  & > img {
+    width: calc(230 * var(--u));
+    height: calc(230 * var(--u));
+    margin: calc(-130 * var(--u)) auto calc(28 * var(--u));
+    rotate: 4deg;
+  }
+
+  & > p {
+    margin-bottom: 16px;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 600;
+    color: var(--st-muted);
+  }
+
+  & dl {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  & dl > div {
+    display: flex;
+    gap: 14px;
+  }
+
+  & svg {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    color: var(--st-accent);
+  }
+
+  & dd {
+    min-width: 0;
+    font-size: 18px;
+    line-height: 25px;
+    font-weight: 560;
+    letter-spacing: -0.02em;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+
+    &::first-letter {
+      text-transform: uppercase;
+    }
+  }
+
+  @media (width < 64rem) {
+    margin: 84px auto calc(var(--st-shoulder) + 40px);
+    padding: 24px;
+    border-radius: 28px;
+
+    & > img {
+      width: 168px;
+      height: 168px;
+      margin: -84px auto 20px;
     }
   }
 }
