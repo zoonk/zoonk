@@ -14,7 +14,7 @@ import { hasLessons } from "../plans/school-plan";
 import { findSchoolPlace } from "../schools/school-place";
 import { findOrOpenYear } from "../years/first-year";
 import { holdUnclosedYear, holdYears } from "../years/saved-year";
-import { duolingoRow } from "./duolingo";
+import { duolingoRow, isName } from "./duolingo";
 import { oweForgetting } from "./forget-list";
 import { answersSchema, chosenSchema, openContent, sealContent } from "./import-content";
 import { keepAnswers, keepLines, keepNeeded } from "./keep-needed";
@@ -202,6 +202,10 @@ export const saveImport = defineSchoolChange({
   output: z.object({ classes: count, people: count }),
   run: async ({ db, loaded, may, mayUntil, now, school }, { importId: id, languages }) => {
     const content = await holdAsking(db, id);
+    // Before who's there is read, so of two lists saved at once the second finds the first one's students.
+    const year = await findOrOpenYear({ db, now, school });
+    await holdUnclosedYear(db, year.id);
+
     const { list, place } = await understandImport({ content, db, now, school });
 
     if (list.doubts.classes.length > 0) {
@@ -218,9 +222,6 @@ export const saveImport = defineSchoolChange({
     if (content.duolingo && isLanguageMissing) {
       return refuse("whichLanguage");
     }
-
-    const year = await findOrOpenYear({ db, now, school });
-    await holdUnclosedYear(db, year.id);
 
     const { filled, made } = await saveList({
       can: {
@@ -251,11 +252,16 @@ export const saveImport = defineSchoolChange({
       ? content
       : keepNeeded({ ...content, keepsEmails: false, keepsRecords: false, place });
 
+    // By now somebody said whose each line is, so what an account called itself has nothing left to answer.
+    const duolingo = school.keepsRecords
+      ? content.duolingo
+      : content.duolingo?.map((line) => (isName(line) ? line : { ...line, name: "" }));
+
     foundRow(
       await db
         .update(tables.schoolImports)
         .set({
-          content: sealContent({ ...content, filled, sheets }),
+          content: sealContent({ ...content, duolingo, filled, sheets }),
           made,
           savedAt: new Date(),
           state: "saved",

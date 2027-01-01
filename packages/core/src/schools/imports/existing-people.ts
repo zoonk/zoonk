@@ -2,6 +2,7 @@ import "server-only";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
 import { unseal } from "../access/seal";
+import { listClassLanguages } from "../language/class-language";
 import { inClassFrom } from "../people/enroll";
 import { type GradeName } from "../places/read-grades";
 import { liveRole } from "../roles/role-rules";
@@ -97,7 +98,12 @@ export async function readExistingPeople({
   const years = await db.query.schoolYears.findMany({
     columns: { state: true },
     where: { state: { ne: "closed" } },
-    with: { classes: { columns: { gradeKeys: true, name: true } } },
+    with: {
+      classes: {
+        columns: { gradeKeys: true, name: true },
+        with: { subjects: { columns: { grades: true } } },
+      },
+    },
   });
 
   // A list goes into the year that's open, so its classes are read last and win over a draft's.
@@ -106,7 +112,11 @@ export async function readExistingPeople({
   return {
     classes: inOrder
       .flatMap(({ classes }) => classes)
-      .map((one) => ({ gradeKeys: one.gradeKeys, key: toKey(one) })),
+      .map((one) => ({
+        gradeKeys: one.gradeKeys,
+        key: toKey(one),
+        languages: listClassLanguages(one.subjects),
+      })),
     staff: staff.map((person) => ({ ...toComparable(person), classKeys: [] })),
     students: students.map(({ adults, contacts, enrollments, studentEmails, ...person }) => ({
       ...toComparable({ ...person, contacts: [...contacts, ...studentEmails] }),

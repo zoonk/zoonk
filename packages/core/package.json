@@ -1361,6 +1361,7 @@
     "./schools/keys/sign-in-tasks": "./src/schools/keys/sign-in-tasks.ts",
     "./schools/keys/student-door": "./src/schools/keys/student-door.ts",
     "./schools/language/chapters-near": "./src/schools/language/chapters-near.ts",
+    "./schools/language/get-my-language": "./src/schools/language/get-my-language.ts",
     "./schools/language/language-choice": "./src/schools/language/language-choice.ts",
     "./schools/language/language-weeks": "./src/schools/language/language-weeks.ts",
     "./schools/language/placement": "./src/schools/language/placement.ts",

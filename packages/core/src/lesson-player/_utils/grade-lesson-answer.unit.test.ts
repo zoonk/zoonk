@@ -42,9 +42,13 @@ const TILES = ["Soy", "Ana", "Cómo", "estás", "gracias", "Bien"];
 /** A line a school's student built, with nobody to judge it. */
 async function gradeBuilt({
   kind,
+  line = LINE,
+  tiles = TILES,
   words,
 }: {
   kind: "listening" | "reading" | "reply";
+  line?: string;
+  tiles?: readonly string[];
   words: readonly string[];
 }) {
   const step = {
@@ -58,11 +62,11 @@ async function gradeBuilt({
         id: "sentence",
         otherSentenceOrders: [],
         otherTranslationOrders: [],
-        sentence: LINE,
-        translation: LINE,
+        sentence: line,
+        translation: line,
       },
       word: null,
-      wordBankOptions: TILES.map((word) => ({ word })),
+      wordBankOptions: tiles.map((word) => ({ word })),
     },
     id: "line",
     kind,
@@ -119,6 +123,18 @@ describe("a line built at a school, where nobody judges what the list doesn't ha
     await expect(gradeBuilt({ kind: "reading", words })).resolves.toStrictEqual(WRONG);
 
     await expect(gradeBuilt({ kind: "reply", words: ["Cómo", "estás"] })).resolves.toStrictEqual(
+      WRONG,
+    );
+  });
+
+  it("is right when two of its sentences begin alike", async () => {
+    const asked = { kind: "reply", line: "No. No quiero.", tiles: ["No", "No", "quiero"] } as const;
+
+    await expect(gradeBuilt({ ...asked, words: ["No", "quiero", "No"] })).resolves.toStrictEqual(
+      RIGHT,
+    );
+
+    await expect(gradeBuilt({ ...asked, words: ["quiero", "No", "No"] })).resolves.toStrictEqual(
       WRONG,
     );
   });

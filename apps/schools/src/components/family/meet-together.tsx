@@ -13,7 +13,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { ON_COVER_CLASS } from "../look/school-cover";
-import { MeetingPlace } from "./meeting-times";
+import { MeetingPlace } from "./meeting-place";
 import { QuestionPanel } from "./question-panel";
 import { type ShownSchool } from "./school-line";
 

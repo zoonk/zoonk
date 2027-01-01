@@ -188,7 +188,6 @@ async function BestGuess({
   const what = given?.what;
 
   const { canListen, lessons, skills, topics } = menu;
-  const targets = guess && what ? guess.personIds : forIds;
 
   const kinds = (
     <GiveKinds
@@ -202,8 +201,9 @@ async function BestGuess({
   return (
     <GiveDraft
       dueOn={to.dueOn}
-      forIds={targets}
-      key={JSON.stringify([classSubjectId, at, targets, to.dueOn])}
+      // Whom the suggestion is for is its own, and no other subject or kind of work is given to them by itself.
+      forIds={forIds.length > 0 ? forIds : undefined}
+      key={JSON.stringify([classSubjectId, at, forIds, to.dueOn])}
     >
       <PlaceChildPage
         actions={
@@ -244,6 +244,7 @@ async function BestGuess({
                       classId,
                       dueOn: to.dueOn,
                       guess: (at % guesses.length) + 1,
+                      personIds: forIds,
                       subjectId: classSubjectId,
                     }),
                   }}
