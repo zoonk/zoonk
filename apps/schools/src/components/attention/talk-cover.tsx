@@ -111,7 +111,7 @@ export function TalkCover({
       art={<CoverFaces people={[{ id: personId, name }]} />}
       chip={pager}
       ground="needed"
-      line={[className, ...(isBack ? [nextStep] : seen)].filter(Boolean).join(" · ")}
+      line={[className, isBack && nextStep, ...seen].filter(Boolean).join(" · ")}
       note={
         <LearnLink
           className="hit-area focus-visible:ring-ring/50 relative rounded-md outline-none hover:underline focus-visible:ring-[3px]"
