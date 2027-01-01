@@ -22,5 +22,5 @@ Read this before changing what a company's page looks like, how a website is rea
 
 - **One plain frame, no script of ours:** `/<language>/embed/<lesson id>` at the company's zoonk.app address, since its own domain stops answering when a plan ends.
 - **Anyone may frame that one path, and no other.** Every other page of every app keeps `X-Frame-Options: DENY`. So that page knows nobody: the proxy drops cookies and logins on the way in, and it shows no account, name or setting.
-- **It reads as part of the article:** no box, no side margin, no mark of ours, no ✕, and it never takes focus or scrolls the page around it.
+- **It reads as part of the article:** no box around it, no mark of ours, no ✕, and it never takes focus or scrolls the page around it. Its own small margin stays, since the company's color is often not the article's.
 - **Its plays count apart** (the `embedded_` columns) and are never billed, whoever watches.

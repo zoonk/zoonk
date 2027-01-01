@@ -27,8 +27,8 @@ function EmbedPages({ reading, turn }: Pages) {
 const placePages = (pages: Pages) => <EmbedPages {...pages} />;
 
 /**
- * A lesson as part of someone else's page: how far it is, its screen and its buttons, with no edge
- * of its own, so it lines up with the words around it.
+ * A lesson as part of someone else's page: how far it is, its screen and its buttons, and nothing
+ * around them.
  */
 export function LessonEmbedShell() {
   const { lesson } = useLessonPlayerConfig();

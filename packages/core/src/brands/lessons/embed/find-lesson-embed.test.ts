@@ -30,7 +30,7 @@ describe(findLessonEmbed, () => {
     expect(embed?.src).toBe(src);
 
     expect(embed?.html).toBe(
-      `<iframe src="${src}" title="Turn on &quot;a&quot; &lt;lamp&gt;" loading="lazy" width="100%" height="480" style="display:block;width:100%;height:clamp(400px,65svh,500px);border:0"></iframe>`,
+      `<iframe src="${src}" title="Turn on &quot;a&quot; &lt;lamp&gt;" loading="lazy" width="100%" height="500" style="display:block;width:100%;height:clamp(420px,65svh,520px);border:0;border-radius:16px"></iframe>`,
     );
   });
 

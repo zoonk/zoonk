@@ -1,6 +1,6 @@
 # Put a lesson on your website
 
-Paste a little code, and a lesson plays inside your own page, such as a help article. It lines up with your text and wears your page's look. The button at its end opens your product in a new tab, so nobody loses the article.
+Paste a little code, and a lesson plays inside your own page, such as a help article. It wears your page's look. The button at its end opens your product in a new tab, so nobody loses the article.
 
 ## Copy the code
 
@@ -12,8 +12,8 @@ In your dashboard, open the lesson, press ••• and then **Link and QR code*
   title="Send an invoice from your phone"
   loading="lazy"
   width="100%"
-  height="480"
-  style="display:block;width:100%;height:clamp(400px,65svh,500px);border:0"
+  height="500"
+  style="display:block;width:100%;height:clamp(420px,65svh,520px);border:0;border-radius:16px"
 ></iframe>
 ```
 
@@ -49,7 +49,7 @@ frame.style.colorScheme = "dark"; // or "light"
 
 ## Its height
 
-Change `height:clamp(400px,65svh,500px)` to any height from 400 to 560 pixels, such as `height:520px`. What doesn't fit scrolls inside the lesson, and its button always shows.
+Change `height:clamp(420px,65svh,520px)` to any height from 420 to 580 pixels, such as `height:540px`. What doesn't fit scrolls inside the lesson, and its button always shows.
 
 ## For AI agents
 

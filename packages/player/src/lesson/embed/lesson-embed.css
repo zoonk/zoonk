@@ -4,12 +4,15 @@
  */
 .lesson-embed {
   --gap: 0.75rem;
+  /* A company's color is often not its article's, where words at the very edge look cut. */
+  --inset: clamp(0.75rem, 4vw, 1.25rem);
   /* What's under the segments. */
-  --room: calc(100dvh - 0.25rem - var(--gap));
+  --room: calc(100dvh - 2 * var(--inset) - 0.25rem - var(--gap));
 
   display: flex;
   flex-direction: column;
   height: 100dvh;
+  padding: var(--inset);
   background: var(--background);
 
   & > [data-slot="task-header-segments"] {

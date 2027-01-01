@@ -4,7 +4,7 @@ import { siteUrl } from "../../sites/site-url";
 import { getEmbedPath } from "./embed-path";
 import { findPublicLesson } from "./find-public-lesson";
 
-const STYLE = "display:block;width:100%;height:clamp(400px,65svh,500px);border:0";
+const STYLE = "display:block;width:100%;height:clamp(420px,65svh,520px);border:0;border-radius:16px";
 
 export type LessonEmbed = {
   html: string;
@@ -30,7 +30,7 @@ export async function findLessonEmbed(place: {
   const src = siteUrl({ path: getEmbedPath({ language, lessonId: place.lessonId }), slug });
 
   return {
-    html: `<iframe src="${escapeHtml(src)}" title="${escapeHtml(title)}" loading="lazy" width="100%" height="480" style="${STYLE}"></iframe>`,
+    html: `<iframe src="${escapeHtml(src)}" title="${escapeHtml(title)}" loading="lazy" width="100%" height="500" style="${STYLE}"></iframe>`,
     src,
   };
 }
