@@ -24,7 +24,7 @@ export function PickBuddyDoor({ personId }: { personId: string }) {
             {BUDDY_KINDS.slice(0, MOST_SHOWN).map((kind) => (
               <Buddy
                 {...SCHOOL_LOOK}
-                className="[--buddy-height:3rem]"
+                className="[--buddy-height:2.25rem]"
                 fit="ink"
                 key={kind}
                 kind={kind}
