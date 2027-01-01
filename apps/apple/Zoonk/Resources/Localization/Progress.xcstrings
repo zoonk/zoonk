@@ -60,9 +60,6 @@
     "%@ of %@ right in the last %lld days" : {
 
     },
-    "%@ today" : {
-      "comment" : "[energy-level] The buddy's Energy now, as a big number, such as “72% today”."
-    },
     "%@, Level %@" : {
       "comment" : "Accessible label of the chip that opens Statistics. The first placeholder is the translated belt name; the second is the learner’s level number. Each locale controls their order and punctuation.",
       "localizations" : {
@@ -293,7 +290,7 @@
       "comment" : "Title over what raises and lowers Energy, on the Energy page"
     },
     "How strong your study habit is" : {
-      "comment" : "Under the big number on the Energy page, such as “72% today”: what the number measures. A label, never a question: it grows as the learner studies often and shrinks slowly when they stop."
+      "comment" : "Under the big number on the Energy page, such as “72%”: what the number measures. A label, never a question: it grows as the learner studies often and shrinks slowly when they stop."
     },
     "Less" : {
       "comment" : "[activity-legend] The light end of a heatmap's legend: less activity."

@@ -25,6 +25,18 @@ function mockEnergyRequest({
 }
 
 describe(getEnergyData, () => {
+  it("reads 0% over an empty year before the learner's first activity", async () => {
+    const user = await userFixture();
+    const currentDate = getContributionCalendarDateRange({ now: NOW }).endDate;
+    mockEnergyRequest({ currentDate, userId: user.id });
+
+    const result = await getEnergyData();
+
+    expect(result?.currentEnergy).toBe(0);
+    expect(result?.days.slice(0, -1).every((day) => day.energy === null)).toBe(true);
+    expect(result?.days.at(-1)?.energy).toBe(0);
+  });
+
   it("returns current Energy when historical daily rows are unavailable", async () => {
     const user = await userFixture();
     const dateRange = getContributionCalendarDateRange({ now: NOW });

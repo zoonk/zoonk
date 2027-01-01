@@ -23,7 +23,7 @@ struct ProgressAPI {
     }
   }
 
-  func getEnergy(token: String) async throws -> EnergyProgress? {
+  func getEnergy(token: String) async throws -> EnergyProgress {
     try await clients.perform(token: token) { client in
       let output = try await client.getCurrentUserEnergy(.init())
 
@@ -108,10 +108,8 @@ private func makeActivityProgressDay(
 
 private func makeEnergyProgress(
   _ response: Components.Schemas.CurrentUserEnergyResponse
-) throws -> EnergyProgress? {
-  guard let energy = response.energy else {
-    return nil
-  }
+) throws -> EnergyProgress {
+  let energy = response.energy
 
   return EnergyProgress(
     changes: EnergyChanges(

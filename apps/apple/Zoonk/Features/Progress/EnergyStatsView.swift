@@ -31,16 +31,12 @@ private struct EnergyToday: View {
         .frame(width: batteryWidth)
 
       VStack(alignment: .leading, spacing: 2) {
-        BigQuantity(
-          String(
-            localized: "\(wholePercent(currentEnergy)) today", table: "Progress",
-            comment: "[energy-level] The buddy's Energy now, as a big number, such as “72% today”.")
-        )
+        BigQuantity(wholePercent(currentEnergy))
 
         Text(
           "How strong your study habit is", tableName: "Progress",
           comment:
-            "Under the big number on the Energy page, such as “72% today”: what the number measures. A label, never a question: it grows as the learner studies often and shrinks slowly when they stop."
+            "Under the big number on the Energy page, such as “72%”: what the number measures. A label, never a question: it grows as the learner studies often and shrinks slowly when they stop."
         )
         .typeStyle(.body)
         .foregroundStyle(.mutedForeground)

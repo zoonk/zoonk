@@ -88301,7 +88301,6 @@
         "type": "object",
         "properties": {
           "energy": {
-            "nullable": true,
             "type": "object",
             "properties": {
               "changes": {

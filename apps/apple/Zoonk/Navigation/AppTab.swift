@@ -119,7 +119,7 @@ enum AppTab: Hashable {
     case .mockExam: "timer"
     case .statistics: "chart.bar"
     case .stats(.level): "brain"
-    case .stats(.energy): "bolt"
+    case .stats(.energy): "battery.75percent"
     case .stats(.patterns): "chart.xyaxis.line"
     case .stats(.score): "target"
     case .stats(.activity): "calendar.badge.checkmark"

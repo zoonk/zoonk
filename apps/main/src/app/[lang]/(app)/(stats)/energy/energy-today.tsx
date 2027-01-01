@@ -19,19 +19,12 @@ export async function EnergyToday({ currentEnergy }: { currentEnergy: number }) 
       <EnergyBattery className="w-24 sm:w-28" share={share} size="object" />
       <div className={READOUT_CLASS}>
         <BigQuantity>
-          {t({
-            description:
-              "[energy-level] The buddy's Energy now, as a big number, such as “72% today”.",
-            message: "{percentage} today",
-            values: {
-              percentage: format.number(share, { maximumFractionDigits: 0, style: "percent" }),
-            },
-          })}
+          {format.number(share, { maximumFractionDigits: 0, style: "percent" })}
         </BigQuantity>
         <p className="text-muted-foreground text-sm">
           {t({
             description:
-              "Under the big number on the Energy page, such as “72% today”: what the number measures. A label, never a question: it grows as the learner studies often and shrinks slowly when they stop.",
+              "Under the big number on the Energy page, such as “72%”: what the number measures. A label, never a question: it grows as the learner studies often and shrinks slowly when they stop.",
             message: "How strong your study habit is",
           })}
         </p>

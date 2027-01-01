@@ -1209,13 +1209,7 @@ msgctxt "LTvLZy"
 msgid "Day without study"
 msgstr "Çalışma yapılmayan gün"
 
-#. [energy-level] The buddy's Energy now, as a big number, such as “72% today”.
-#: src/app/[lang]/(app)/(stats)/energy/energy-today.tsx
-msgctxt "FTi3b8"
-msgid "{percentage} today"
-msgstr "Bugün {percentage}"
-
-#. Under the big number on the Energy page, such as “72% today”: what the number measures. A label, never a question: it grows as the learner studies often and shrinks slowly when they stop.
+#. Under the big number on the Energy page, such as “72%”: what the number measures. A label, never a question: it grows as the learner studies often and shrinks slowly when they stop.
 #: src/app/[lang]/(app)/(stats)/energy/energy-today.tsx
 msgctxt "yk1CKo"
 msgid "How strong your study habit is"

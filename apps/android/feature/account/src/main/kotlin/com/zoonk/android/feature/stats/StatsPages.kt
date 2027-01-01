@@ -406,7 +406,7 @@ internal fun EnergyPage(context: StatsContext) {
         Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
             EnergyBattery(share, Modifier.width(ENERGY_HERO), size = BatterySize.Object)
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Readout(stringResource(R.string.stats_energy_today, percent(energy.currentEnergy, locale)))
+                Readout(percent(energy.currentEnergy, locale))
                 ReadingText(
                     stringResource(R.string.stats_energy_meaning),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

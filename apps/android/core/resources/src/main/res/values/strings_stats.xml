@@ -127,9 +127,7 @@
     <string name="stats_belts">Belts</string>
     <!-- Where the next belt starts, with the belt's short name and the unit's short form, such as “Orange at 7,500 BP”. -->
     <string name="stats_belt_at">%1$s at %2$s BP</string>
-    <!-- [energy-level] The buddy's Energy now, as a big number, such as “72% today”. -->
-    <string name="stats_energy_today">%1$s today</string>
-    <!-- Under the big number on the Energy page, such as “72% today”: what the number measures. A label, never a question: it grows as the learner studies often and shrinks slowly when they stop. -->
+    <!-- Under the big number on the Energy page, such as “72%”: what the number measures. A label, never a question: it grows as the learner studies often and shrinks slowly when they stop. -->
     <string name="stats_energy_meaning">How strong your study habit is</string>
     <!-- Title over what raises and lowers Energy, on the Energy page. -->
     <string name="stats_how_it_works">How it works</string>
