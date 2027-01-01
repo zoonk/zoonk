@@ -41,19 +41,32 @@ async function moveCourses(
   `)
   ).rows;
 
+  // One that people find in another course of the page stays, and is that course's from now on.
+  await tx.execute(sql`
+    UPDATE library_lessons lesson SET home_chapter_id = place.chapter_id, slug = CASE
+      WHEN EXISTS (
+        SELECT 1 FROM library_lessons other
+        WHERE other.home_chapter_id = place.chapter_id AND other.slug = lesson.slug
+      ) THEN lesson.slug || '-' || lesson.id ELSE lesson.slug END
+    FROM library_chapters home JOIN courses gone ON gone.id = home.home_course_id, (
+      SELECT DISTINCT ON (placed.lesson_id) placed.lesson_id, placed.chapter_id
+      FROM chapter_lessons placed
+      JOIN course_chapters taught ON taught.chapter_id = placed.chapter_id
+      JOIN academy_courses listed ON listed.course_id = taught.course_id
+      JOIN courses course ON course.id = taught.course_id
+      WHERE course.organization_id = ${from}::uuid
+      ORDER BY placed.lesson_id, placed.chapter_id
+    ) place
+    WHERE place.lesson_id = lesson.id AND home.id = lesson.home_chapter_id
+      AND gone.organization_id = ${to}::uuid AND lesson.organization_id = ${from}::uuid
+  `);
+
   // Whoever runs the page next would read, list and ask them.
   const ofCourse = {
     homeCourse: { academyCourse: true, organizationId: to },
   } satisfies Filter<"chapters">;
 
-  const lessonsOf = {
-    // One that people find in another course of the page stays there.
-    NOT: {
-      chapters: { chapter: { courses: { course: { academyCourse: true, organizationId: from } } } },
-    },
-    homeChapter: ofCourse,
-    organizationId: from,
-  } satisfies Filter<"lessons">;
+  const lessonsOf = { homeChapter: ofCourse, organizationId: from } satisfies Filter<"lessons">;
 
   await tx
     .update(tables.items)
@@ -193,7 +206,9 @@ export async function deleteSetup(
     }),
   ]);
 
-  await tx.delete(tables.lessons).where(matching.lessons({ homeChapter: { homeCourse: courses } }));
+  await tx
+    .delete(tables.lessons)
+    .where(matching.lessons({ homeChapter: { homeCourse: courses }, organizationId }));
   await tx.delete(tables.chapters).where(matching.chapters({ homeCourse: courses }));
   await tx.delete(tables.courses).where(matching.courses(courses));
   await tx.delete(tables.items).where(eq(tables.items.organizationId, organizationId));

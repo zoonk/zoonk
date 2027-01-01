@@ -127,6 +127,7 @@ export async function pageCourseFixture({
   const written = await Promise.all(
     Array.from({ length: chapters }, async (_chapter, at) => {
       const chapter = await libraryChapterFixture({
+        homeCourseId: course.id,
         language,
         organizationId,
         originalId: original[at]?.id ?? null,
