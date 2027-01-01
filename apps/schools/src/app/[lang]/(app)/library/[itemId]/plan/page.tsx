@@ -71,6 +71,7 @@ async function TopicForClass({ params, searchParams }: Props) {
                 timeZone={null}
               />
             }
+            isPageTitle
             line={item.code}
             picture={getSubjectPicture({ languages, subjectKey })}
             title={item.title}
