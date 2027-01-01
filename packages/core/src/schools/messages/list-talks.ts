@@ -6,6 +6,7 @@ import { type SchoolReach } from "../access/reach";
 import { type SchoolFacts } from "../access/school-facts";
 import { getFullName, getInitials, mapFirstNames } from "../day/shown-name";
 import { composeMessage } from "./compose-message";
+import { toConversationKey } from "./conversation";
 import { readAnswer, readAsks, readTranslations } from "./message-asks";
 import { audienceSchema, readAudience } from "./message-audience";
 import { getPastDay, pickLanguage } from "./read-message";
@@ -37,7 +38,7 @@ const talkSchema = z.object({
   childIds: z.array(z.string()),
   /** What each child it's about is called. */
   children: z.array(z.string()),
-  /** One copy of its first message, which is its address. */
+  /** The copy that opens it: what they last talked about began with it. */
   id: z.string(),
   initials: z.string().nullable(),
   /** Whoever is asking said the last thing. */
@@ -58,9 +59,11 @@ const talkSchema = z.object({
 });
 export type ListedTalk = z.output<typeof talkSchema>;
 
-type Conversation = {
+type Talk = {
   id: string;
   isNew: boolean;
+  /** One for all the talks of the same two people about the same children. */
+  key: string;
   /** The last thing said. */
   row: Row;
 };
@@ -78,7 +81,7 @@ function toListed({
   now: Date;
   own: ReadonlySet<string>;
   school: SchoolFacts;
-  talk: Conversation;
+  talk: Talk;
 }): ListedTalk {
   const { message, person } = talk.row;
   const { sender } = message;
@@ -130,6 +133,10 @@ function toListed({
   };
 }
 
+function newestFirst(a: ListedTalk, b: ListedTalk): number {
+  return b.at.localeCompare(a.at);
+}
+
 type Mine = { personIds: readonly string[]; reach: SchoolReach };
 
 /** What this person sent to many at once: one row each, whatever its size, by any one of its copies. */
@@ -166,7 +173,7 @@ async function listLetters({ personIds, reach }: Mine): Promise<ListedTalk[]> {
 }
 
 /** Each talk with one family or one of the staff, by the last thing said in it. */
-async function listConversations({ personIds, reach }: Mine): Promise<Conversation[]> {
+async function readTalks({ personIds, reach }: Mine): Promise<Talk[]> {
   const mine = { in: [...personIds] };
   const got = { personId: mine, state: { ne: "stopped" as const } };
 
@@ -206,30 +213,31 @@ async function listConversations({ personIds, reach }: Mine): Promise<Conversati
 
   const [last, firsts] = await Promise.all([
     readSaid(reach, { AND: [{ OR: lastAt }, { OR: [got, wrote] }] }),
-    // The copy that began it, so the address stays the same as the talk grows.
+    // The copies they began with, which say who each is between.
     reach.messageDeliveries.findMany({
-      columns: { id: true, talkId: true },
       where: {
         message: { threadId: { isNull: true } },
         talkId: { in: newest.map(({ talkId }) => talkId) },
       },
+      with: { message: true },
     }),
   ]);
 
   const lastOf = new Map(last.map((row) => [row.talkId, row]));
-  const firstOf = new Map(firsts.map(({ id, talkId }) => [talkId, id]));
+  const firstOf = new Map(firsts.map((first) => [first.talkId, first]));
   const isNew = new Set(unread.map(({ talkId }) => talkId));
+  const own = new Set(personIds);
 
-  return [...lastOf].map(([talkId, row]) => ({
-    id: firstOf.get(talkId) ?? row.id,
-    isNew: isNew.has(talkId),
-    row,
-  }));
+  return [...lastOf].map(([talkId, row]) => {
+    const first = firstOf.get(talkId) ?? row;
+    const key = toConversationKey({ first, own });
+    return { id: first.id, isNew: isNew.has(talkId), key, row };
+  });
 }
 
 /**
- * Everyone this person is talking with, in every school they're in, the last to write first. A message to many
- * is one row for whoever sent it, and each family that wrote back is a talk of its own.
+ * Everyone this person is talking with, in every school they're in, the last to write first and each once for the same
+ * children. A message to many is one row for whoever sent it, and what a family wrote back is with that family.
  */
 export const listTalks = defineSchoolList({
   area: "messages",
@@ -241,7 +249,7 @@ export const listTalks = defineSchoolList({
   output: z.array(talkSchema),
   run: async ({ now, personIds, reach, schools }) => {
     const [talks, letters] = await Promise.all([
-      listConversations({ personIds, reach }),
+      readTalks({ personIds, reach }),
       listLetters({ personIds, reach }),
     ]);
 
@@ -260,9 +268,15 @@ export const listTalks = defineSchoolList({
 
     const listed = talks.flatMap((talk) => {
       const school = schools.find(({ id }) => id === talk.row.schoolId);
-      return school ? [toListed({ guardians, names, now, own, school, talk })] : [];
+      const { key } = talk;
+      return school ? [{ key, talk: toListed({ guardians, names, now, own, school, talk }) }] : [];
     });
 
-    return [...letters, ...listed].toSorted((a, b) => b.at.localeCompare(a.at));
+    const conversations = [...Map.groupBy(listed, ({ key }) => key).values()].flatMap((same) => {
+      const [last] = same.map(({ talk }) => talk).toSorted(newestFirst);
+      return last ? [{ ...last, isNew: same.some(({ talk }) => talk.isNew) }] : [];
+    });
+
+    return [...letters, ...conversations].toSorted(newestFirst);
   },
 });
