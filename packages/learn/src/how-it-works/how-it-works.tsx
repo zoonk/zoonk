@@ -70,6 +70,11 @@ function WaitLine({
   );
 }
 
+/** A screen too short for both lines starts on the drawing, and shows the answer once it's pressed for. */
+function bringIntoView(part: HTMLElement | null) {
+  part?.scrollIntoView({ block: "nearest" });
+}
+
 /**
  * How a plan works: one moment of studying a screen, as it usually goes and then, on the learner's
  * press, as it goes here. Nothing asks them anything or moves on by itself. Told over a wait, what
@@ -131,8 +136,9 @@ export function HowItWorks({
 
       <button
         aria-hidden="true"
-        className="w-full cursor-default text-[min(1rem,4.5vw,1.9dvh)]"
+        className="w-full cursor-default scroll-mt-28 text-[max(0.5rem,min(1rem,4.5vw,1.9dvh,calc((100dvh-24rem)/22)))]"
         onClick={turned ? undefined : press}
+        ref={turned ? undefined : bringIntoView}
         tabIndex={-1}
         type="button"
       >
@@ -151,7 +157,11 @@ export function HowItWorks({
         <span className={cn("transition-colors", turned && "text-muted-foreground")}>
           {beat.usual}
         </span>{" "}
-        <span aria-hidden={turned ? undefined : true} className={turned ? undefined : "invisible"}>
+        <span
+          aria-hidden={turned ? undefined : true}
+          className={cn("scroll-mb-40", !turned && "invisible")}
+          ref={turned ? bringIntoView : undefined}
+        >
           {beat.here}
         </span>
       </OnboardingTitle>
