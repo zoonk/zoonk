@@ -2,6 +2,7 @@
 
 import {
   ListRow,
+  ListRowBody,
   ListRowChevronSpace,
   ListRowContent,
   ListRowDescription,
@@ -33,23 +34,25 @@ export function ShareBar({
   const toShare = useFormatShare();
 
   return (
-    <>
+    <ListRowBody>
       <ListRowContent>
         <ListRowTitle>{name}</ListRowTitle>
         {under && <ListRowDescription className="tabular-nums">{under}</ListRowDescription>}
       </ListRowContent>
-      {aside !== undefined && (
-        <span className="text-muted-foreground w-8 shrink-0 self-center text-end font-mono text-xs tabular-nums">
-          {aside}
-        </span>
-      )}
-      <Meter as="span" className="w-20 shrink-0 self-center sm:w-48">
-        <MeterFill as="span" share={share} />
-      </Meter>
-      <ListRowTrailing className="w-14 justify-end font-mono tabular-nums">
-        {value ?? toShare(share)}
-      </ListRowTrailing>
-    </>
+      <span className="flex min-w-0 items-center gap-3">
+        {aside !== undefined && (
+          <span className="text-muted-foreground w-8 shrink-0 text-end font-mono text-xs tabular-nums">
+            {aside}
+          </span>
+        )}
+        <Meter as="span" className="w-20 shrink-0 sm:w-48">
+          <MeterFill as="span" share={share} />
+        </Meter>
+        <ListRowTrailing className="w-14 justify-end font-mono tabular-nums">
+          {value ?? toShare(share)}
+        </ListRowTrailing>
+      </span>
+    </ListRowBody>
   );
 }
 

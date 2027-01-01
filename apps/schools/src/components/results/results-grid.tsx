@@ -123,6 +123,12 @@ function Square({ cell, name }: { cell: GridCell | undefined; name: string }) {
 /** This many whole grade names fit on a phone. More are numbers. */
 const FEW_GRADES = 3;
 
+/** The least a subject's name takes. */
+const NAMES = "4.5rem";
+
+/** Subjects stay at the start while the grades go by under them. */
+const STICKY_CLASS = "bg-background -ms-bleed ps-bleed sticky inset-s-0 z-10";
+
 /** Every grade in every subject, in the school's or the town's own order. */
 export function ResultsGrid({
   cells,
@@ -140,18 +146,22 @@ export function ResultsGrid({
   // A ring's column has room for a whole name, however many there are.
   const hasNames = hasRings || grades.length <= FEW_GRADES;
 
+  const cell = hasRings ? "4.75rem" : "3.25rem";
+
   const columns = {
-    gridTemplateColumns: `minmax(4.5rem, 13rem) repeat(${grades.length}, minmax(${hasRings ? "4.75rem" : "3.25rem"}, 1fr))`,
+    gridTemplateColumns: `minmax(${NAMES}, 13rem) repeat(${grades.length}, minmax(${cell}, 1fr))`,
+    // As wide as what's in it, so the names stay over everything that goes by.
+    minWidth: `calc(${NAMES} + ${grades.length} * (${cell} + var(--gap)))`,
   };
 
   return (
-    <div className="scroll-fade-x -mx-bleed px-bleed relative flex flex-col gap-1.5 overflow-x-auto pb-1 sm:gap-2">
+    <div className="scroll-fade-x -mx-bleed px-bleed relative flex flex-col gap-(--gap) overflow-x-auto pb-1 [--gap:--spacing(1.5)] [--scroll-fade-s-size:0px] sm:[--gap:--spacing(2)]">
       <div
         aria-hidden="true"
-        className="text-muted-foreground grid gap-1.5 text-center text-sm sm:gap-2"
+        className="text-muted-foreground grid gap-(--gap) text-center text-sm"
         style={columns}
       >
-        <span />
+        <span className={STICKY_CLASS} />
         {grades.map(({ key, name, short }) => (
           <span className="truncate" key={key}>
             {hasNames ? (
@@ -166,8 +176,13 @@ export function ResultsGrid({
         ))}
       </div>
       {subjects.map(({ key: subjectKey, name }) => (
-        <section className="grid items-center gap-1.5 sm:gap-2" key={subjectKey} style={columns}>
-          <span className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
+        <section className="grid items-center gap-(--gap)" key={subjectKey} style={columns}>
+          <span
+            className={cn(
+              STICKY_CLASS,
+              "flex min-w-0 flex-col justify-center gap-1 self-stretch sm:flex-row sm:items-center sm:justify-start sm:gap-3",
+            )}
+          >
             <SubjectPicture
               className="size-8 shrink-0 sm:size-11"
               languages={languages}
