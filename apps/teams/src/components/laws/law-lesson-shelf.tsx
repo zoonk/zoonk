@@ -17,7 +17,7 @@ function LessonCover({
   const inside = (
     <>
       <CourseArt
-        isDraft={id === null}
+        isDraft={picture === null}
         loading="lazy"
         picture={picture ?? lawPicture}
         style={{ background: "var(--st-surface)" }}

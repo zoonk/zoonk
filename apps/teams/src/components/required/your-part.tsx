@@ -18,26 +18,17 @@ import {
 } from "@zoonk/ui/components/drawer";
 import { useExtracted } from "next-intl";
 import { DutyRows } from "./duties";
-import { isInTheWay } from "./find-obstacle";
-import { type Duty, listOwn } from "./list-own";
-import { type listWaiting } from "./list-waiting";
+import { type Duty } from "./list-own";
+import { type LawChange, type Task, type listTasks } from "./list-tasks";
 import { LooseRow } from "./loose-row";
 import { PhotosRow, PrintRow } from "./paper-rows";
 import { PartSaid, PartToWrite } from "./part-rows";
-import { type PartRow, type RequirementFacts } from "./part-words";
+import { type RequirementFacts } from "./part-words";
 import { NextTask, TaskRow } from "./task-row";
 
 type OfTraining = { company: string; required: RequirementFacts };
 
-type Change = NonNullable<LawCard["changes"]>[number];
-
-/** A change of its law that isn't about one of the company's own lines. */
-function findChange(card: LawCard, changesOn: string | null): Change | undefined {
-  const isOfDuty = card.asks.some((ask) => ask.by === "company" && ask.since === changesOn);
-  return isOfDuty ? undefined : card.changes?.find(({ since }) => since === changesOn);
-}
-
-function ChangeRow({ change, company, required: { id } }: OfTraining & { change: Change }) {
+function ChangeRow({ change, company, required: { id } }: OfTraining & { change: LawChange }) {
   const t = useExtracted();
   const locale = useAppLocale();
 
@@ -109,80 +100,87 @@ function ClassRow({ company, required }: OfTraining) {
   );
 }
 
-type Part = OfTraining & {
-  card: LawCard | null;
-  /** Recording a class is a row here, and not the page's button. */
-  recordsHere: boolean;
-  rows: readonly PartRow[];
-  runs: boolean;
-  /** Whose certificate waits to be signed on paper. */
-  waiting: ReturnType<typeof listWaiting>;
-};
+type Part = OfTraining & { card: LawCard | null };
 
-/** What's left, in the order to do it, and what's done. Only whoever runs training has more than the papers. */
-function listTasks({ card, company, recordsHere, required, rows, runs, waiting }: Part) {
-  const { changesOn, duties, id: trainingId, isOwnCourse, loose, part, rules } = required;
-  const ofPart = { company, part, trainingId };
-  const own = runs && card ? listOwn(card, duties) : [];
-  const said = runs ? rows.filter(({ isMissing }) => !isMissing) : [];
-  const change = runs && card ? findChange(card, changesOn) : undefined;
-  const untaught = new Set(runs && isOwnCourse ? required.untaughtIds : []);
+function DutyTask({ card, company, duty, required }: Part & { card: LawCard; duty: Duty }) {
+  const { changesOn, id: trainingId, rules } = required;
 
-  const toRow = (duty: Duty) =>
-    card && (
-      <DutyRows
-        card={card}
-        change={
-          changesOn
-            ? { href: getRequirementPath(company, trainingId, "/change"), since: changesOn }
-            : undefined
-        }
-        company={company}
-        duties={[duty]}
-        key={duty.ask.id}
-        place={rules?.place}
-        textIds={rules?.texts ?? []}
-        trainingId={trainingId}
-      />
-    );
+  return (
+    <DutyRows
+      card={card}
+      change={
+        changesOn
+          ? { href: getRequirementPath(company, trainingId, "/change"), since: changesOn }
+          : undefined
+      }
+      company={company}
+      duties={[duty]}
+      place={rules?.place}
+      textIds={rules?.texts ?? []}
+      trainingId={trainingId}
+    />
+  );
+}
 
-  return {
-    done: [
-      ...own.filter(({ done }) => done !== null).map((duty) => toRow(duty)),
-      said.length > 0 && <PartSaid key="said" rows={said} {...ofPart} />,
-    ].filter(Boolean),
-    open: [
-      ...(waiting.length > 0
-        ? [
-            <PrintRow company={company} key="print" people={waiting} trainingId={trainingId} />,
-            <PhotosRow company={company} key="photos" people={waiting} />,
-          ]
-        : []),
-      required.takesClass && recordsHere && (
-        <ClassRow company={company} key="class" required={required} />
-      ),
-      ...(runs ? rows.filter((row) => row.isMissing && !isInTheWay(row)) : []).map((row) => (
-        <PartToWrite key={row.id} row={row} {...ofPart} />
-      )),
-      ...(card?.asks ?? [])
-        .filter(({ id }) => untaught.has(id))
-        .map((ask) => <UntaughtRow ask={ask} company={company} key={ask.id} required={required} />),
-      change && <ChangeRow change={change} company={company} key="change" required={required} />,
-      ...(runs ? loose : []).map((one) => (
-        <LooseRow company={company} key={one.title} loose={one} required={required} />
-      )),
-      ...own.filter(({ done }) => done === null).map((duty) => toRow(duty)),
-    ].filter(Boolean),
-  };
+function OneTask({ task, ...ofPart }: Part & { task: Task }) {
+  const { card, company, required } = ofPart;
+  const { id: trainingId, part } = required;
+
+  switch (task.kind) {
+    case "change":
+      return <ChangeRow change={task.change} company={company} required={required} />;
+    case "class":
+      return <ClassRow company={company} required={required} />;
+    case "duty":
+      return card && <DutyTask {...ofPart} card={card} duty={task.duty} />;
+    case "loose":
+      return <LooseRow company={company} loose={task.loose} required={required} />;
+    case "part":
+      return <PartToWrite company={company} part={part} row={task.row} trainingId={trainingId} />;
+    case "photos":
+      return <PhotosRow company={company} people={task.people} />;
+    case "print":
+      return <PrintRow company={company} people={task.people} trainingId={trainingId} />;
+    case "said":
+      return <PartSaid company={company} part={part} rows={task.rows} trainingId={trainingId} />;
+    case "untaught":
+      return <UntaughtRow ask={task.ask} company={company} required={required} />;
+    default:
+      return task satisfies never;
+  }
+}
+
+function getKey(task: Task): string {
+  switch (task.kind) {
+    case "duty":
+      return task.duty.ask.id;
+    case "loose":
+      return task.loose.title;
+    case "part":
+      return task.row.id;
+    case "untaught":
+      return task.ask.id;
+    case "change":
+    case "class":
+    case "photos":
+    case "print":
+    case "said":
+      return task.kind;
+    default:
+      return task satisfies never;
+  }
 }
 
 /**
  * What only the company itself can do: the next thing as one card, and the rest behind how many they are. While
  * something else stands first (`waits`), all of it is behind that count.
  */
-export function YourPart({ waits, ...part }: Part & { waits: boolean }) {
+export function YourPart({
+  tasks: { done, open },
+  waits,
+  ...part
+}: Part & { tasks: ReturnType<typeof listTasks>; waits: boolean }) {
   const t = useExtracted();
-  const { done, open } = listTasks(part);
   const next = waits ? null : open[0];
   const rest = next ? open.slice(1) : open;
 
@@ -198,7 +196,11 @@ export function YourPart({ waits, ...part }: Part & { waits: boolean }) {
 
   return (
     <div className="flex flex-col gap-4">
-      {next && <NextTask>{next}</NextTask>}
+      {next && (
+        <NextTask>
+          <OneTask key={getKey(next)} task={next} {...part} />
+        </NextTask>
+      )}
       {rest.length + done.length > 0 && (
         <Drawer>
           <DrawerTrigger render={<Button className="self-start" variant="outline" />}>
@@ -222,8 +224,9 @@ export function YourPart({ waits, ...part }: Part & { waits: boolean }) {
             </SheetHeader>
             <DrawerContent className="pt-2 pb-6">
               <ListGroup>
-                {rest}
-                {done}
+                {[...rest, ...done].map((task) => (
+                  <OneTask key={getKey(task)} task={task} {...part} />
+                ))}
               </ListGroup>
             </DrawerContent>
           </DrawerPopup>

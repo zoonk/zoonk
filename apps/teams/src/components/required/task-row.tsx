@@ -3,6 +3,7 @@
 import { SettleCard } from "@/components/look/settle-card";
 import { TickCircle } from "@/components/tick-circle";
 import { CourseChip } from "@zoonk/learn/_components/course-cover";
+import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
 import {
   ListRowButton,
@@ -12,9 +13,8 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
-import { LearnLink } from "@zoonk/learn/learn-link";
 import { type StickerName, getSticker } from "@zoonk/learn/stickers/stickers";
-import { Button, buttonVariants } from "@zoonk/ui/components/button";
+import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { createContext, use } from "react";
@@ -49,18 +49,16 @@ export function TaskPicture({ name }: { name: StickerName }) {
 }
 
 function TaskCard({ action, chip, open, picture, title, trailing }: Task & Next & { open: Open }) {
-  const look = { size: "lg", variant: "outline" } as const;
-
   return (
     <SettleCard line={chip ?? trailing} picture={<TaskPicture name={picture} />} title={title}>
       {"href" in open ? (
-        <LearnLink className={buttonVariants(look)} data-slot="button" href={open.href}>
+        <EnterLink data-slot="button" href={open.href} size="lg">
           {action}
-        </LearnLink>
+        </EnterLink>
       ) : (
-        <Button onClick={open.onClick} {...look}>
+        <EnterButton onClick={open.onClick} size="lg">
           {action}
-        </Button>
+        </EnterButton>
       )}
     </SettleCard>
   );

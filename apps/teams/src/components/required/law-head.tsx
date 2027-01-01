@@ -13,7 +13,7 @@ import { useEvery } from "./use-rule-words";
 type OfLaw = { card: LawCard; rules: LawRules; taught: WayTaught; title: string };
 
 /** Where it holds and how often, or that no law orders it there of everybody. */
-function useLawLine({ card, rules: { place }, taught, title }: OfLaw): string {
+export function useLawLine({ card, rules: { place }, taught, title }: OfLaw): string {
   const t = useExtracted();
   const locale = useAppLocale();
   const nameOf = useLawPlaceName();

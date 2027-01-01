@@ -1,6 +1,7 @@
 import { useLawTitle } from "@/components/laws/law-titles";
-import { AddLawBar } from "@/components/required/add-law";
+import { AddLaw } from "@/components/required/add-law";
 import { LawBody } from "@/components/required/law-body";
+import { LawCover } from "@/components/required/law-cover";
 import { LawHead } from "@/components/required/law-head";
 import { AskState } from "@/components/required/law-picks";
 import { isOurs } from "@/components/required/no-course";
@@ -26,6 +27,7 @@ import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
+import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { type Metadata } from "next";
 import { Suspense } from "react";
 
@@ -73,32 +75,38 @@ function ReadyLaw({ address, card: whole, course, law, locale, place, query }: S
     );
   }
 
+  const shown = { askIds, card, picture, rules, taught, title };
+
+  const adding = {
+    cardId: card.id,
+    company: address,
+    insteadOf: readDraft(query),
+    isMain: !notForHere,
+    place: place ?? null,
+    schedules: card.schedules?.map(({ id, words }) => ({ id, words: readWords(words, locale) })),
+    taught,
+  };
+
+  const elsewhere = notForHere && <OtherPlace company={address} notForHere={notForHere} />;
+
+  if (!course) {
+    return (
+      <LawCover action={<AddLaw size="lg" {...adding} />} {...shown}>
+        {elsewhere}
+      </LawCover>
+    );
+  }
+
   return (
     <>
-      <LawBody
-        askIds={askIds}
-        card={card}
-        company={address}
-        course={course}
-        picture={picture}
-        rules={rules}
-        taught={taught}
-        title={title}
-      >
-        {notForHere && <OtherPlace company={address} notForHere={notForHere} />}
+      <LawBody company={address} course={course} {...shown}>
+        {elsewhere}
       </LawBody>
-      <AddLawBar
-        cardId={card.id}
-        company={address}
-        insteadOf={readDraft(query)}
-        isMain={!notForHere}
-        place={place ?? null}
-        schedules={card.schedules?.map(({ id, words }) => ({
-          id,
-          words: readWords(words, locale),
-        }))}
-        taught={taught}
-      />
+      <BottomBar>
+        <BottomBarActions>
+          <AddLaw {...adding} />
+        </BottomBarActions>
+      </BottomBar>
     </>
   );
 }

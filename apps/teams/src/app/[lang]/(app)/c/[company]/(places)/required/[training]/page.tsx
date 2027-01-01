@@ -73,7 +73,9 @@ function WhatItTeaches({
 
   return (
     course &&
-    cardId && <LawLessons cardId={cardId} company={company} course={course} picture={picture} />
+    cardId && (
+      <LawLessons cardId={cardId} company={company} course={course} isRow picture={picture} />
+    )
   );
 }
 

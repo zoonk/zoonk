@@ -18,7 +18,9 @@ import { PresentationIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { findObstacle } from "./find-obstacle";
 import { GiveLaw } from "./give-law";
+import { LawCover } from "./law-cover";
 import { LawFour } from "./law-four";
+import { listTasks } from "./list-tasks";
 import { listWaiting } from "./list-waiting";
 import { isOurs, useNoCourseLabel } from "./no-course";
 import { ObstacleCard } from "./obstacle";
@@ -100,16 +102,27 @@ function RequirementHead({
   );
 }
 
-function RecordLink({ company, isMain, required }: Shown & { isMain: boolean }) {
+function RecordLink({
+  company,
+  isMain,
+  required,
+  size,
+}: Omit<Shown, "runs"> & {
+  isMain: boolean;
+  /** Left out in a bottom bar, which decides it. */
+  size?: "lg";
+}) {
   const recordWords = useRecordWords();
   const href = getRequirementPath(company, required.id, "/taught");
 
   const words = recordWords({ isInPerson: required.taught === "inPerson" || required.isInPerson });
 
   return isMain ? (
-    <EnterLink href={href}>{words}</EnterLink>
+    <EnterLink href={href} size={size}>
+      {words}
+    </EnterLink>
   ) : (
-    <LearnLink className={buttonVariants({ size: "xl", variant: "outline" })} href={href}>
+    <LearnLink className={buttonVariants({ size: size ?? "xl", variant: "outline" })} href={href}>
       {words}
     </LearnLink>
   );
@@ -197,30 +210,61 @@ export function RequirementView({
   const obstacle = runs ? findObstacle({ card, locale, required, rows }) : null;
   const recordsHere = !isRecorded(required);
   const isWaiting = obstacle?.kind === "language" && obstacle.reader.state === "onItsWay";
+  const facts = toFacts(required);
+
+  const tasks = listTasks({
+    card,
+    recordsHere,
+    required: facts,
+    rows,
+    runs,
+    waiting: listWaiting(required),
+  });
+
+  // The amber card over it has the filled button, while there's one.
+  const isMain = obstacle ? isWaiting : tasks.open.length === 0;
+
+  const toSettle = (
+    <div className="flex flex-col gap-4 empty:hidden">
+      {obstacle && (
+        <ObstacleCard
+          company={company}
+          cost={cost}
+          obstacle={obstacle}
+          required={{ id: required.id, part: required.part }}
+        />
+      )}
+      <YourPart
+        card={card}
+        company={company}
+        required={facts}
+        tasks={tasks}
+        waits={obstacle !== null}
+      />
+    </div>
+  );
+
+  // Nobody has a record of it yet, so there's only the law and the press that keeps the first.
+  if (card && rules && required.all === 0 && required.isReady && !recordsHere) {
+    return (
+      <LawCover
+        action={<RecordLink company={company} isMain={isMain} required={required} size="lg" />}
+        askIds={required.askIds}
+        card={card}
+        picture={required.picture}
+        rules={rules}
+        taught={required.taught}
+        title={required.title}
+      >
+        {toSettle}
+      </LawCover>
+    );
+  }
 
   const main = (
-    <div className="flex min-w-0 flex-col gap-9">
+    <div className="flex min-w-0 flex-col gap-7">
       <RequirementHead color={color} company={company} required={required} />
-      <div className="flex flex-col gap-4 empty:hidden">
-        {obstacle && (
-          <ObstacleCard
-            company={company}
-            cost={cost}
-            obstacle={obstacle}
-            required={{ id: required.id, part: required.part }}
-          />
-        )}
-        <YourPart
-          card={card}
-          company={company}
-          recordsHere={recordsHere}
-          required={toFacts(required)}
-          rows={rows}
-          runs={runs}
-          waiting={listWaiting(required)}
-          waits={obstacle !== null}
-        />
-      </div>
+      {toSettle}
       <TrainingPeople shown={shown} {...given} />
       {children}
     </div>
@@ -238,7 +282,7 @@ export function RequirementView({
       )}
       <BottomBar>
         <BottomBarActions>
-          <MainAction card={card} isMain={!obstacle || isWaiting} rows={rows} {...given} />
+          <MainAction card={card} isMain={isMain} rows={rows} {...given} />
         </BottomBarActions>
       </BottomBar>
     </>

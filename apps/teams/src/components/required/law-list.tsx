@@ -8,7 +8,6 @@ import { type readLawList } from "@zoonk/core/teams/required/list-laws";
 import { CourseCover, CourseShelf } from "@zoonk/learn/_components/course-cover";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { Disclosure } from "@zoonk/ui/components/disclosure";
-import { CheckIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { type z } from "zod";
 import { AskState, LawsPlace, WorkKinds } from "./law-picks";
@@ -62,7 +61,6 @@ function useLawLabel(): (law: Law) => React.ReactNode {
 
 /** A law as a course on a shelf. One on the company's list looks as it does there, and opens there. */
 function LawCover({ company, going, law, place, today }: Where & { law: Law }) {
-  const t = useExtracted();
   const titleOf = useLawTitle();
   const labelOf = useLawLabel();
   const { cardId, name, picture, trainingId } = law;
@@ -70,19 +68,6 @@ function LawCover({ company, going, law, place, today }: Where & { law: Law }) {
 
   return (
     <CourseCover
-      mark={
-        trainingId &&
-        !training?.all && (
-          <CheckIcon
-            aria-label={t({
-              description:
-                "Read aloud: a check on a training a law asks for, which is on the company's list already.",
-              message: "On your list",
-            })}
-            className="size-4"
-          />
-        )
-      }
       open={{
         href: withFrom(
           trainingId

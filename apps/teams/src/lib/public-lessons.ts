@@ -9,7 +9,7 @@ import { readWords } from "./read-words";
 
 export type PublicLesson = Extract<SeenTry, { kind: "course" }>["lessons"][number];
 
-async function readWritten(cardId: string, locale: SupportedLocale): Promise<PublicLesson[]> {
+async function readLessons(cardId: string, locale: SupportedLocale): Promise<PublicLesson[]> {
   "use cache";
   cacheLife("days");
 
@@ -18,8 +18,8 @@ async function readWritten(cardId: string, locale: SupportedLocale): Promise<Pub
 }
 
 /**
- * A law's course on its public page: to open while it's whole in the page's language, and by the names of its lessons
- * before that. Null for a law none of ours can teach.
+ * A law's course on its public page: to open while it's whole in the page's language, and by its lessons' names
+ * and pictures before that. Null for a law none of ours can teach.
  */
 export async function readPublicLessons(
   card: LawCard,
@@ -31,13 +31,13 @@ export async function readPublicLessons(
     return null;
   }
 
-  const ready = await listReadyLaws();
+  const [ready, lessons] = await Promise.all([listReadyLaws(), readLessons(card.id, locale)]);
 
   return ready[card.id]?.includes(locale)
-    ? readWritten(card.id, locale)
-    : course.lessons.map(({ title }) => ({
+    ? lessons
+    : course.lessons.map(({ title }, place) => ({
         id: null,
-        picture: null,
+        picture: lessons[place]?.picture ?? null,
         title: readWords(title, locale),
       }));
 }
