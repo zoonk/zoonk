@@ -119,7 +119,12 @@ internal fun SchoolShell(
                                 )
                             }
                         }
-                        AlarmBars(alarms)
+                        // A message that comes up stands over an alarm, never on it.
+                        Box(
+                            Modifier.onGloballyPositioned {
+                                if (alarms.isEmpty()) anchors.remove(ALARMS) else anchors.set(ALARMS, it.boundsInRoot().top)
+                            },
+                        ) { AlarmBars(alarms) }
                     }
                     if (!navigator.isTaskOpen) {
                         ShellSnackbarHost(anchors, { contentBottom }, Modifier.align(Alignment.BottomCenter))
@@ -153,5 +158,8 @@ private fun NavEntry<NavKey>.onTop(
         }
     }
 }
+
+/** What the alarms' bar is called among the bars a message stands over. */
+private const val ALARMS = "alarms"
 
 private val STILL = ContentTransform(EnterTransition.None, ExitTransition.None)

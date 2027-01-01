@@ -24,6 +24,7 @@ fun <T> ResourceContent(
 ) {
     when {
         state is LoadState.Loaded -> content(state.value)
+        state == LoadState.Empty && onGoHome != null -> NotFoundMessage(onGoHome)
         state !is LoadState.Failed -> waiting()
         onGoHome != null && state.error == ApiError.NotFound -> NotFoundMessage(onGoHome)
         else -> LoadFailedMessage(onRetry)
