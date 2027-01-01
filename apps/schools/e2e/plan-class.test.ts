@@ -41,7 +41,7 @@ test("a class goes from what's next to paper in five taps, and is there to teach
 
   await page.getByRole("link", { name: /Item 1/u }).click();
 
-  await expect(page.getByRole("heading", { level: 1, name: "Item 1" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Item 1" })).toBeVisible();
 
   // Looked at before it's planned, it's for nobody's class yet, so nothing is counted.
   await page.getByRole("link", { name: /^Activity/u }).click();

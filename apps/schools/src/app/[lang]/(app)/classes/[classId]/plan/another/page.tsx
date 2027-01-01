@@ -7,14 +7,12 @@ import { TopicUnits } from "@/components/library/topic-units";
 import { getSubjectPicture } from "@/components/look/kind-stickers";
 import { listFileClasses } from "@/lib/file-classes";
 import { getAnotherTopicPath } from "@/lib/library-paths";
-import { readClassAddress } from "@/lib/read-class-address";
+import { readClassPlan } from "@/lib/read-class-plan";
 import { readDay, readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { showNearDay } from "@/lib/school-clock";
 import { getClassPlanPath, getNewPlanPath } from "@/lib/school-paths";
-import { getClass } from "@zoonk/core/schools/day/get-day";
 import { readName } from "@zoonk/core/schools/places/read-name";
-import { getPlanList } from "@zoonk/core/schools/teaching/get-plan-list";
 import { getEmptyTime } from "@zoonk/core/schools/teaching/plan-item";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { normalizeString } from "@zoonk/utils/string";
@@ -39,19 +37,17 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** What a class does on one of its times: a topic of its year, or whatever its teacher types. */
 async function AnotherTopic(props: Props) {
-  const [t, { classId, language, query }] = await Promise.all([
+  const [t, { classId, language, planned, query, seen }] = await Promise.all([
     getExtracted(),
-    readClassAddress(props),
+    readClassPlan(props),
   ]);
-
-  const [seen, answer] = await Promise.all([getClass({ classId }), getPlanList({ classId })]);
 
   if (seen.status === "signedOut") {
     return <SignInGate next={getAnotherTopicPath({ classId })} />;
   }
 
   const { languages, may, name, schoolId } = readyOrMissing(seen);
-  const plans = readyOrMissing(answer);
+  const plans = readyOrMissing(planned);
   const askedGrade = typeof query.grade === "string" ? query.grade : null;
   const track = pickTrack({ gradeKey: askedGrade, plans, subjectId: readId(query.class) });
 
