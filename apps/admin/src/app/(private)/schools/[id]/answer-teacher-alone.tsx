@@ -1,11 +1,9 @@
 "use client";
 
 import { AdminConfirmDialog } from "@/components/admin-confirm-dialog";
-import { LabeledField } from "@/components/contracts/labeled-field";
 import { Button } from "@zoonk/ui/components/button";
-import { Textarea } from "@zoonk/ui/components/textarea";
-import { useState } from "react";
 import { settleTeacherAloneAction, stopTeacherAloneAction } from "./_actions/settle-teacher-alone";
+import { NoteField } from "./note-field";
 
 function Fields({
   admissionId,
@@ -16,23 +14,11 @@ function Fields({
   isApproved?: "no" | "yes";
   label: string;
 }) {
-  const [note, setNote] = useState("");
-
   return (
     <>
       <input name="admissionId" type="hidden" value={admissionId} />
       {isApproved && <input name="isApproved" type="hidden" value={isApproved} />}
-      <LabeledField label={label}>
-        {(id) => (
-          <Textarea
-            id={id}
-            name="note"
-            onChange={(event) => setNote(event.target.value)}
-            required
-            value={note}
-          />
-        )}
-      </LabeledField>
+      <NoteField label={label} />
     </>
   );
 }

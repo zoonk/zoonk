@@ -4,7 +4,7 @@ import { getSchoolSubject } from "@/lib/school-subject";
 import { SubjectGlyph } from "@zoonk/learn/_components/subject-label";
 import { getTextDirection } from "@zoonk/utils/text-direction";
 
-export function SubjectName({ name, subjectKey }: { name: string; subjectKey: string }) {
+function SubjectName({ name, subjectKey }: { name: string; subjectKey: string }) {
   return (
     <span className="text-muted-foreground flex items-center gap-2 text-sm">
       <SubjectGlyph subject={getSchoolSubject(subjectKey)} />

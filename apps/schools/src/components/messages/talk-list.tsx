@@ -70,6 +70,7 @@ export function TalkList({
           schoolId,
           words,
         } = talk;
+
         const school = schools.find((one) => one.id === schoolId);
 
         return (

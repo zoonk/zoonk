@@ -54,41 +54,25 @@ function useEndWords(ended: Admission["lastEnded"]): string | null {
   );
 }
 
-/** Four questions and one sentence, each on its own. What was answered is kept, so whoever leaves goes on from there. */
-export function LetStudentsIn({
-  admission,
-  country,
-  name,
-  schoolId,
-}: {
-  admission: Admission;
-  country: string;
-  /** The teacher's own, as their account says it. */
-  name: string;
-  schoolId: string;
-}) {
+/** Why an answer was turned down, for what a teacher can do something about. */
+function useAdmissionReasons(): Partial<Record<string, string>> {
   const t = useExtracted();
-  const [step, setStep] = useState<Step>(() => findStep(admission));
-  const [emailProblem, setEmailProblem] = useState<EmailProblem | null>(null);
-  const [codeProblem, setCodeProblem] = useState<CodeProblem | null>(null);
-  const [isSent, setIsSent] = useState(true);
-  const [isAsking, startAsking] = useTransition();
-  const { colleague, email, from, place, state, tooYoung } = admission;
-  const endWords = useEndWords(admission.lastEnded);
 
-  const { change, pending } = useChange({
+  return {
     alreadyAsked: t("You already asked. Open it from Today."),
     changed: t("Something changed. Check it and try again."),
     otherDomain: t("Their email has to be at the same school as yours."),
     ownAddress: t("That’s your own email. Write a colleague’s."),
     studentEmail: t("That’s a student’s email. Write a colleague’s."),
     tooManyEmails: t("That’s all for today. Try again tomorrow."),
-  });
+  };
+}
 
-  const sayWhere = (said: TeachingPlace) =>
-    change(() => sayWhereYouTeachAction({ place: said, schoolId }), {
-      onDone: () => setStep({ at: "email" }),
-    });
+/** Sends a code to the address and takes it back, with what was wrong said on the page it's about. */
+function useSchoolEmail({ onStep, schoolId }: { onStep: (step: Step) => void; schoolId: string }) {
+  const [emailProblem, setEmailProblem] = useState<EmailProblem | null>(null);
+  const [codeProblem, setCodeProblem] = useState<CodeProblem | null>(null);
+  const [isAsking, startAsking] = useTransition();
 
   const sendCode = (typed: string) =>
     startAsking(async () => {
@@ -97,7 +81,7 @@ export function LetStudentsIn({
       if (data?.status === "ready") {
         setEmailProblem(null);
         setCodeProblem(null);
-        setStep({ at: "code", email: typed });
+        onStep({ at: "code", email: typed });
         return;
       }
 
@@ -109,7 +93,7 @@ export function LetStudentsIn({
           : "failed",
       );
 
-      setStep({ at: "email" });
+      onStep({ at: "email" });
     });
 
   const { change: prove, pending: isProving } = useChange();
@@ -128,44 +112,50 @@ export function LetStudentsIn({
 
         return answer;
       },
-      { onDone: () => setStep({ at: "colleague" }) },
+      { onDone: () => onStep({ at: "colleague" }) },
     );
 
-  if (state === "notHere") {
-    return <NotHere />;
-  }
+  return { codeProblem, emailProblem, isAsking, isProving, proveCode, sendCode };
+}
 
-  if (state === "approved") {
-    return <LetIn />;
-  }
+/** Four questions and one sentence, each on its own. What was answered is kept, so whoever leaves goes on from there. */
+function Questions({
+  admission,
+  country,
+  name,
+  onSent,
+  schoolId,
+}: {
+  admission: Admission;
+  country: string;
+  /** The teacher's own, as their account says it. */
+  name: string;
+  /** Whether the letter to the colleague left. */
+  onSent: (isSent: boolean) => void;
+  schoolId: string;
+}) {
+  const t = useExtracted();
+  const [step, setStep] = useState<Step>(() => findStep(admission));
+  const { colleague, email, from, place } = admission;
+  const endWords = useEndWords(admission.lastEnded);
 
-  if (state === "checking") {
-    return <Checking />;
-  }
+  const { change, pending } = useChange(useAdmissionReasons());
 
-  if (state === "colleague" && colleague) {
-    return (
-      <WaitingForColleague
-        busy={pending}
-        colleague={colleague}
-        isSent={isSent}
-        onAgain={() =>
-          change(() => askColleagueAgainAction(schoolId), {
-            onDone: (sent) => setIsSent(sent.isSent),
-          })
-        }
-        onAnother={() =>
-          change(() => askAnotherColleagueAction(schoolId), {
-            onDone: () => setStep({ at: "colleague" }),
-          })
-        }
-      />
-    );
-  }
+  // Asked about on the next page, before what was saved is read again.
+  const [school, setSchool] = useState(place?.name ?? "");
 
-  if (tooYoung && from !== null) {
-    return <TooYoung from={from} />;
-  }
+  const sayWhere = (said: TeachingPlace, called: string) =>
+    change(() => sayWhereYouTeachAction({ place: said, schoolId }), {
+      onDone: () => {
+        setSchool(called);
+        setStep({ at: "email" });
+      },
+    });
+
+  const { codeProblem, emailProblem, isAsking, isProving, proveCode, sendCode } = useSchoolEmail({
+    onStep: setStep,
+    schoolId,
+  });
 
   // oxlint-disable-next-line typescript/switch-exhaustiveness-check -- Where they teach is what everyone starts with.
   switch (step.at) {
@@ -184,7 +174,7 @@ export function LetStudentsIn({
                   schoolId,
                   version: getAdmissionVersion({ isForGrownUps: from === null }),
                 }),
-              { onDone: (sent) => setIsSent(sent.isSent) },
+              { onDone: (sent) => onSent(sent.isSent) },
             )
           }
         />
@@ -220,7 +210,7 @@ export function LetStudentsIn({
           onBack={() => setStep({ at: "where" })}
           onSend={sendCode}
           problem={emailProblem}
-          school={place?.name ?? ""}
+          school={school}
           start={email ?? ""}
         />
       );
@@ -230,7 +220,7 @@ export function LetStudentsIn({
           autoComplete="address-level2"
           busy={pending}
           onBack={() => setStep({ at: "where" })}
-          onNext={(town) => sayWhere({ from: "typed", name: step.name, town })}
+          onNext={(town) => sayWhere({ from: "typed", name: step.name, town }, step.name)}
           start={place?.town ?? ""}
           title={t("Which town is it in?")}
         />
@@ -242,9 +232,68 @@ export function LetStudentsIn({
           country={country}
           line={endWords}
           name={place?.name ?? ""}
-          onListed={(officialSchoolId) => sayWhere({ from: "list", officialSchoolId })}
+          onListed={({ id, name: listed }) =>
+            sayWhere({ from: "list", officialSchoolId: id }, listed)
+          }
           onTyped={(typed) => setStep({ at: "town", name: typed })}
         />
       );
   }
+}
+
+/** Where a teacher alone stands with letting their students in: still answering, or waiting for somebody's yes. */
+export function LetStudentsIn({
+  admission,
+  country,
+  name,
+  schoolId,
+}: Omit<React.ComponentProps<typeof Questions>, "onSent">) {
+  const t = useExtracted();
+  const [isSent, setIsSent] = useState(true);
+  const { colleague, from, state, tooYoung } = admission;
+
+  const { change, pending } = useChange({
+    changed: t("Something changed. Check it and try again."),
+    tooManyEmails: t("That’s all for today. Try again tomorrow."),
+  });
+
+  if (state === "notHere") {
+    return <NotHere />;
+  }
+
+  if (state === "approved") {
+    return <LetIn />;
+  }
+
+  if (state === "checking") {
+    return <Checking />;
+  }
+
+  if (state === "colleague" && colleague) {
+    return (
+      <WaitingForColleague
+        busy={pending}
+        colleague={colleague}
+        isSent={isSent}
+        onAgain={() =>
+          change(() => askColleagueAgainAction(schoolId), {
+            onDone: (sent) => setIsSent(sent.isSent),
+          })
+        }
+        onAnother={() => change(() => askAnotherColleagueAction(schoolId))}
+      />
+    );
+  }
+
+  return tooYoung && from !== null ? (
+    <TooYoung from={from} />
+  ) : (
+    <Questions
+      admission={admission}
+      country={country}
+      name={name}
+      onSent={setIsSent}
+      schoolId={schoolId}
+    />
+  );
 }

@@ -65,28 +65,30 @@ function AskFacts({
           ))}
         </PageSection>
       )}
-      <ListGroup>
-        {notes.map(({ id: noteId, kind, words: written, writtenBy }) => (
-          <ListRow key={noteId}>
-            <ListRowContent>
-              <ListRowTitle>{nameOf(kind)}</ListRowTitle>
-              {written && <span className="text-base wrap-anywhere">{written}</span>}
-              {writtenBy && <ListRowDescription>{writtenBy}</ListRowDescription>}
-            </ListRowContent>
-          </ListRow>
-        ))}
-        {opens && (
-          <PictureRow
-            art={<PersonFace isNamed person={{ id: personId, name }} size="100cqw" />}
-            open={{ href: getStudentPath(personId) }}
-            title={t({
-              description: "Opens a student's own page. {name} is the student.",
-              message: "{name}’s page",
-              values: { name },
-            })}
-          />
-        )}
-      </ListGroup>
+      {(opens || notes.length > 0) && (
+        <ListGroup>
+          {notes.map(({ id: noteId, kind, words: written, writtenBy }) => (
+            <ListRow key={noteId}>
+              <ListRowContent>
+                <ListRowTitle>{nameOf(kind)}</ListRowTitle>
+                {written && <span className="text-base wrap-anywhere">{written}</span>}
+                {writtenBy && <ListRowDescription>{writtenBy}</ListRowDescription>}
+              </ListRowContent>
+            </ListRow>
+          ))}
+          {opens && (
+            <PictureRow
+              art={<PersonFace isNamed person={{ id: personId, name }} size="100cqw" />}
+              open={{ href: getStudentPath(personId) }}
+              title={t({
+                description: "Opens a student's own page. {name} is the student.",
+                message: "{name}’s page",
+                values: { name },
+              })}
+            />
+          )}
+        </ListGroup>
+      )}
     </>
   );
 }

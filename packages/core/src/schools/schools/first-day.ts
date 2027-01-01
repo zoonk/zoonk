@@ -35,6 +35,8 @@ const firstDaySchema = z.object({
   isSolo: z.boolean(),
   /** The last day of its newest year is past, and the next one isn't open. */
   isYearOver: z.boolean(),
+  /** The one class whose cards a teacher alone may print, when it's just one. A class that's too young has none. */
+  loginClassId: z.string().nullable(),
   needsAgreement: z.boolean(),
   /** No subject follows a curriculum, so there are no topics to plan a lesson on. */
   needsCurriculum: z.boolean(),
@@ -48,8 +50,6 @@ const firstDaySchema = z.object({
   needsPlan: z.enum(["plan", "tried", "trial"]).nullable(),
   /** The last list came in with first names only, and now the school may keep the rest of it. */
   needsRest: z.boolean(),
-  /** The one class whose cards a teacher alone may print, when it's just one. A class that's too young has none. */
-  loginClassId: z.string().nullable(),
   /** Nobody but the person who opened the school works here yet, and nobody was invited. */
   needsTeam: z.boolean(),
   /** Its class, when it has just one, whose own page says when it meets. */
@@ -285,8 +285,8 @@ export const seeFirstDay = defineSchoolRead({
       ...readRecords({ agreements, school }),
       hasYear: newest !== undefined,
       isSolo,
-      loginClassId,
       isYearOver: newest !== undefined && newest.endsOn < today,
+      loginClassId,
       needsCurriculum: (isNew || isSolo) && hasNoTopics,
       needsHelperFor,
       needsHelpers:

@@ -3,39 +3,25 @@
 import { getStudentPath } from "@/lib/school-paths";
 import { type TalkRow } from "@zoonk/core/schools/attention/see-to-talk";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
-import { ListGroup } from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
-import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
+import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
-import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useState } from "react";
 import { getKindPicture } from "../look/kind-stickers";
 import { Pager } from "../look/pager";
 import { SchoolCover } from "../look/school-cover";
 import { ListSkeleton } from "../student-app/list-skeleton";
-import { AddSheet } from "./add-sheet";
-import { NoticeSheet } from "./notice-sheet";
+import { AddTalk } from "./add-sheet";
+import { AgreedTalks } from "./agreed-talks";
 import { PlanSheet } from "./plan-sheet";
-import { PrintNotice } from "./print-notice";
-import {
-  type AbsenceNotice,
-  type Talks,
-  bringTalkBackAction,
-  endTalkAction,
-  openNoticeAction,
-  openTalksAction,
-} from "./talk-actions";
+import { type Talks, bringTalkBackAction, endTalkAction, openTalksAction } from "./talk-actions";
 import { TalkCover } from "./talk-cover";
-import { TalkItem } from "./talk-row";
+import { toKey } from "./talk-key";
+import { useNotice } from "./use-notice";
 import { useTalkChange } from "./use-talk-change";
-
-/** A student has a row for each step, and one for what nobody decided about yet. */
-const toKey = ({ lookAgainOn, nextStep, personId }: TalkRow) =>
-  [personId, nextStep ?? "", lookAgainOn ?? ""].join(":");
 
 /** Null while it opens. */
 function useTalks(schoolId: string) {
@@ -63,9 +49,7 @@ export function TalkList({ schoolId }: { schoolId: string }) {
   const { open, seen, setSeen } = useTalks(schoolId);
   const [plannedKey, setPlannedKey] = useState<string | null>(null);
   const [at, setAt] = useState(0);
-  const [isAdding, setIsAdding] = useState(false);
-  const [notice, setNotice] = useState<AbsenceNotice | null>(null);
-  const [toPick, setToPick] = useState<AbsenceNotice | null>(null);
+  const { notice, openNotice } = useNotice();
 
   const readAgain = () => {
     setPlannedKey(null);
@@ -139,39 +123,8 @@ export function TalkList({ schoolId }: { schoolId: string }) {
     });
   };
 
-  const print = async (personId: string) => {
-    const { data } = await safeAsync(() => openNoticeAction(personId));
-
-    if (data) {
-      setPlannedKey(null);
-
-      if (data.done.steps.length > 0) {
-        setToPick(data);
-      } else {
-        setNotice(data);
-      }
-    } else {
-      showErrorToast(t("The notice didn’t open. Try again."));
-    }
-  };
-
   return (
-    <PlaceChildPage
-      {...page}
-      action={
-        canChange && (
-          <Button
-            aria-haspopup="dialog"
-            onClick={() => setIsAdding(true)}
-            size="lg"
-            variant="outline"
-          >
-            <PlusIcon aria-hidden="true" data-icon="inline-start" />
-            {t({ description: "Puts a student on the week's list.", message: "Student" })}
-          </Button>
-        )
-      }
-    >
+    <PlaceChildPage {...page} action={canChange && <AddTalk onAdded={open} schoolId={schoolId} />}>
       {talks.length === 0 && (
         <CoverShelf>
           <SchoolCover
@@ -201,39 +154,25 @@ export function TalkList({ schoolId }: { schoolId: string }) {
             />
           </CoverShelf>
         )}
-        {agreed.length > 0 && (
-          <PageSection>
-            <PageSectionTitle>
-              {t({
-                description:
-                  "Over the students of a school's weekly talk whom an adult is already helping.",
-                message: "Somebody’s on it",
-              })}
-            </PageSectionTitle>
-            <ListGroup>
-              {agreed.map((talk) => (
-                <TalkItem
-                  canChange={canChange}
-                  key={toKey(talk)}
-                  onChange={(changed) => update(talk, changed)}
-                  onOpen={() =>
-                    canChange
-                      ? setPlannedKey(toKey(talk))
-                      : router.push(getStudentPath(talk.personId))
-                  }
-                  onStale={readAgain}
-                  talk={talk}
-                />
-              ))}
-            </ListGroup>
-          </PageSection>
-        )}
+        <AgreedTalks
+          canChange={canChange}
+          onChange={update}
+          onOpen={(talk) =>
+            canChange ? setPlannedKey(toKey(talk)) : router.push(getStudentPath(talk.personId))
+          }
+          onStale={readAgain}
+          talks={agreed}
+        />
       </div>
       {planned && (
         <PlanSheet
           onClose={() => setPlannedKey(null)}
           onEnd={() => end(planned)}
-          onNotice={planned.canRefer ? () => void print(planned.personId) : null}
+          onNotice={
+            planned.canRefer
+              ? () => void openNotice(planned.personId, () => setPlannedKey(null))
+              : null
+          }
           onPlanned={(plan) => {
             update(planned, { ...plan, lookAgainOn: null, state: "planned" });
             setPlannedKey(null);
@@ -243,27 +182,7 @@ export function TalkList({ schoolId }: { schoolId: string }) {
           talk={planned}
         />
       )}
-      {isAdding && (
-        <AddSheet
-          onAdded={() => {
-            setIsAdding(false);
-            open();
-          }}
-          onClose={() => setIsAdding(false)}
-          schoolId={schoolId}
-        />
-      )}
-      {toPick && (
-        <NoticeSheet
-          notice={toPick}
-          onClose={() => setToPick(null)}
-          onPrint={(steps) => {
-            setToPick(null);
-            setNotice({ ...toPick, done: { ...toPick.done, steps } });
-          }}
-        />
-      )}
-      {notice && <PrintNotice notice={notice} onDone={() => setNotice(null)} />}
+      {notice}
     </PlaceChildPage>
   );
 }

@@ -216,6 +216,45 @@ function SheetOf({
   );
 }
 
+/** How the year goes, then each subject of the term that's on. */
+function LatestTerm({ report, words }: { report: Report; words: Words }) {
+  const locale = useAppLocale();
+  const { paper, scale, terms } = report;
+  const [term] = terms;
+  const say = useSaid(report, term);
+
+  const nameOf = (name: Subject["name"]) =>
+    readName({ language: locale, languages: paper.languages, name });
+
+  return (
+    <>
+      <MyYear
+        nameOf={nameOf}
+        scale={scale}
+        student={paper.students[0]}
+        subjects={paper.subjects}
+        words={words}
+      />
+      {term && (
+        <PageSection>
+          <TermHeading shared={report} term={term} words={words} />
+          <ul className="flex flex-col gap-7 pt-2">
+            {term.subjects.map((subject) => (
+              <SubjectReport
+                key={subject.id}
+                name={nameOf(subject.name)}
+                paper={paper}
+                said={say(subject)}
+                subject={subject}
+              />
+            ))}
+          </ul>
+        </PageSection>
+      )}
+    </>
+  );
+}
+
 /** How a child is doing, for a tired parent to read or hear: each subject, what to do at home, and the rest by its picture. */
 export function ChildReport({
   days,
@@ -237,12 +276,8 @@ export function ChildReport({
   wordsHere: Words | null;
 }) {
   const t = useExtracted();
-  const locale = useAppLocale();
   const [opened, setOpened] = useState<Sheet | null>(null);
   const [term, ...earlier] = report?.terms ?? [];
-  const say = useSaid(report, term);
-  const languages = report?.paper.languages ?? [];
-  const nameOf = (own: Subject["name"]) => readName({ language: locale, languages, name: own });
   const tests = report?.tests ?? [];
 
   const sheets: Record<Sheet, { content: React.ReactNode; title: string }> = {
@@ -273,31 +308,7 @@ export function ChildReport({
 
   return (
     <>
-      {report && (
-        <MyYear
-          nameOf={nameOf}
-          scale={report.scale}
-          student={report.paper.students[0]}
-          subjects={report.paper.subjects}
-          words={wordsHere ?? report.paper.words}
-        />
-      )}
-      {report && term && (
-        <PageSection>
-          <TermHeading shared={report} term={term} words={wordsHere ?? report.paper.words} />
-          <ul className="flex flex-col gap-7 pt-2">
-            {term.subjects.map((subject) => (
-              <SubjectReport
-                key={subject.id}
-                name={nameOf(subject.name)}
-                paper={report.paper}
-                said={say(subject)}
-                subject={subject}
-              />
-            ))}
-          </ul>
-        </PageSection>
-      )}
+      {report && <LatestTerm report={report} words={wordsHere ?? report.paper.words} />}
       {report?.atHome && <AtHome atHome={report.atHome} />}
       <Doors>
         {tests.length > 0 && <Door kind="test" open={open("tests")} title={sheets.tests.title} />}

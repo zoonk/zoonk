@@ -14265,6 +14265,9 @@
           "code": {
             "type": "string"
           },
+          "hasEmails": {
+            "type": "boolean"
+          },
           "name": {
             "type": "string"
           },
@@ -14318,6 +14321,7 @@
         },
         "required": [
           "code",
+          "hasEmails",
           "name",
           "numbers",
           "school"
@@ -20512,6 +20516,14 @@
         "items": {
           "type": "object",
           "properties": {
+            "classDays": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              }
+            },
             "className": {
               "nullable": true,
               "type": "string"
@@ -20572,6 +20584,9 @@
                 ],
                 "additionalProperties": false
               }
+            },
+            "fullName": {
+              "type": "string"
             },
             "id": {
               "type": "string"
@@ -20642,6 +20657,9 @@
                   "format": "date",
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
                 },
+                "isOver": {
+                  "type": "boolean"
+                },
                 "state": {
                   "type": "string",
                   "enum": [
@@ -20656,14 +20674,17 @@
               "required": [
                 "at",
                 "day",
+                "isOver",
                 "state"
               ],
               "additionalProperties": false
             }
           },
           "required": [
+            "classDays",
             "className",
             "coming",
+            "fullName",
             "id",
             "initials",
             "languages",
@@ -21005,6 +21026,29 @@
             "answer": {
               "type": "string"
             },
+            "children": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "initials": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "initials",
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            },
             "choices": {
               "type": "array",
               "items": {
@@ -21013,6 +21057,27 @@
             },
             "deliveryId": {
               "type": "string"
+            },
+            "from": {
+              "nullable": true,
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "initials": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "initials",
+                "name"
+              ],
+              "additionalProperties": false
             },
             "kind": {
               "type": "string"
@@ -21032,8 +21097,10 @@
           },
           "required": [
             "answer",
+            "children",
             "choices",
             "deliveryId",
+            "from",
             "kind",
             "language",
             "schoolId",
@@ -21098,6 +21165,10 @@
               "nullable": true,
               "type": "string"
             },
+            "relation": {
+              "nullable": true,
+              "type": "string"
+            },
             "schoolId": {
               "type": "string"
             },
@@ -21120,6 +21191,7 @@
             "isNew",
             "language",
             "name",
+            "relation",
             "schoolId",
             "withId",
             "words"
@@ -22490,7 +22562,7 @@
           },
           "evenings": {
             "minItems": 1,
-            "maxItems": 5,
+            "maxItems": 15,
             "type": "array",
             "items": {
               "type": "object",
@@ -22724,6 +22796,25 @@
               "$ref": "#/components/schemas/DayItem"
             }
           },
+          "speaking": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "courseId": {
+                  "type": "string"
+                },
+                "subject": {
+                  "$ref": "#/components/schemas/OwnSubject"
+                }
+              },
+              "required": [
+                "courseId",
+                "subject"
+              ],
+              "additionalProperties": false
+            }
+          },
           "tests": {
             "type": "array",
             "items": {
@@ -22785,6 +22876,7 @@
           "isInClass",
           "next",
           "replies",
+          "speaking",
           "tests",
           "top",
           "events",
@@ -22942,6 +23034,12 @@
               "additionalProperties": false
             }
           },
+          "speakingCourseId": {
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "subject": {
             "$ref": "#/components/schemas/OwnSubject"
           },
@@ -23012,6 +23110,7 @@
           "finishedCourseId",
           "languages",
           "others",
+          "speakingCourseId",
           "subject",
           "units"
         ],
@@ -23042,6 +23141,10 @@
                 "key": {
                   "type": "string"
                 },
+                "language": {
+                  "nullable": true,
+                  "type": "string"
+                },
                 "name": {
                   "type": "object",
                   "additionalProperties": {
@@ -23057,6 +23160,7 @@
               "required": [
                 "id",
                 "key",
+                "language",
                 "name",
                 "share"
               ],
@@ -23551,6 +23655,10 @@
           "key": {
             "type": "string"
           },
+          "language": {
+            "nullable": true,
+            "type": "string"
+          },
           "name": {
             "type": "object",
             "additionalProperties": {
@@ -23562,6 +23670,7 @@
         "required": [
           "id",
           "key",
+          "language",
           "name"
         ],
         "additionalProperties": false
@@ -37632,6 +37741,22 @@
         ],
         "additionalProperties": false
       },
+      "ReplyTeacher": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
+      },
       "ReviewLanguageWordsInput": {
         "type": "object",
         "properties": {
@@ -39456,6 +39581,12 @@
               ]
             }
           },
+          "dueOn": {
+            "nullable": true,
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
           "files": {
             "type": "array",
             "items": {
@@ -39505,6 +39636,14 @@
               "again": {
                 "type": "boolean"
               },
+              "from": {
+                "nullable": true,
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ReplyTeacher"
+                  }
+                ]
+              },
               "points": {
                 "type": "array",
                 "items": {
@@ -39553,6 +39692,7 @@
             },
             "required": [
               "again",
+              "from",
               "points",
               "text",
               "words"
@@ -39589,6 +39729,11 @@
           "title": {
             "type": "string"
           },
+          "today": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
           "workId": {
             "nullable": true,
             "type": "string",
@@ -39598,6 +39743,7 @@
         },
         "required": [
           "accepts",
+          "dueOn",
           "files",
           "isYearOpen",
           "languages",
@@ -39610,6 +39756,7 @@
           "text",
           "texts",
           "title",
+          "today",
           "workId"
         ],
         "additionalProperties": false
@@ -39717,10 +39864,18 @@
           "language": {
             "type": "string"
           },
-          "next": {
+          "rule": {
             "nullable": true,
             "type": "object",
             "properties": {
+              "enrollmentIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                }
+              },
               "from": {
                 "type": "string",
                 "format": "date",
@@ -39728,11 +39883,12 @@
               },
               "minutes": {
                 "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
+                "minimum": 0,
+                "maximum": 300
               }
             },
             "required": [
+              "enrollmentIds",
               "from",
               "minutes"
             ],
@@ -39842,7 +39998,7 @@
           "classId",
           "courseId",
           "language",
-          "next",
+          "rule",
           "starts",
           "weeks"
         ],
@@ -40147,6 +40303,10 @@
             "nullable": true,
             "type": "string"
           },
+          "senderId": {
+            "nullable": true,
+            "type": "string"
+          },
           "sentAt": {
             "type": "string",
             "format": "date-time",
@@ -40191,6 +40351,7 @@
           "school",
           "schoolId",
           "sender",
+          "senderId",
           "sentAt",
           "state",
           "timeZone",
@@ -40328,12 +40489,16 @@
                 "format": "uuid",
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
               },
+              "picture": {
+                "$ref": "#/components/schemas/LessonIcon"
+              },
               "title": {
                 "type": "string"
               }
             },
             "required": [
               "id",
+              "picture",
               "title"
             ],
             "additionalProperties": false
@@ -40507,6 +40672,14 @@
               "additionalProperties": false
             }
           },
+          "from": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReplyTeacher"
+              }
+            ]
+          },
           "isDone": {
             "type": "boolean"
           },
@@ -40533,6 +40706,7 @@
         },
         "required": [
           "answers",
+          "from",
           "isDone",
           "kind",
           "lessonId",
@@ -41074,11 +41248,15 @@
                 },
                 "name": {
                   "$ref": "#/components/schemas/ShownName"
+                },
+                "personId": {
+                  "type": "string"
                 }
               },
               "required": [
                 "enrollmentId",
-                "name"
+                "name",
+                "personId"
               ],
               "additionalProperties": false
             }
@@ -41896,6 +42074,25 @@
                 },
                 "state": {
                   "$ref": "#/components/schemas/DeliveryState"
+                },
+                "students": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name"
+                    ],
+                    "additionalProperties": false
+                  }
                 }
               },
               "required": [
@@ -41906,7 +42103,8 @@
                 "initials",
                 "isOpened",
                 "name",
-                "state"
+                "state",
+                "students"
               ],
               "additionalProperties": false
             }
@@ -42698,12 +42896,17 @@
               },
               "name": {
                 "type": "string"
+              },
+              "relation": {
+                "nullable": true,
+                "type": "string"
               }
             },
             "required": [
               "id",
               "initials",
-              "name"
+              "name",
+              "relation"
             ],
             "additionalProperties": false
           },
@@ -43092,6 +43295,10 @@
                   "type": "string",
                   "format": "uuid",
                   "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "isBoth": {
+                  "default": false,
+                  "type": "boolean"
                 },
                 "picture": {
                   "default": false,

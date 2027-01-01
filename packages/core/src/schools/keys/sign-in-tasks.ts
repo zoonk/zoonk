@@ -30,6 +30,8 @@ export const findClass = defineSchoolTask({
   name: "findClass",
   output: z.object({
     code: z.string(),
+    /** Somebody in it gets in with an email of their own. */
+    hasEmails: z.boolean(),
     name: z.string(),
     /** Each number in the class, and how that child goes on. */
     numbers: z.array(z.object({ number: z.int(), way: z.enum(SIGN_IN_WAYS) })),

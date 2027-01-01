@@ -144,6 +144,36 @@ export async function giveForAnyDay(
   await expect(page.getByRole("link", { name: title })).toBeVisible();
 }
 
+/** A teacher on the page where they give their only student something, by the way in its address. */
+export async function openGive({
+  make,
+  page,
+  ...device
+}: {
+  baseURL: string | undefined;
+  context: BrowserContext;
+  make?: "writing";
+  page: Page;
+}) {
+  const schoolClass = await signInTeacher({ ...device, students: 1 });
+  await page.goto(`/classes/${schoolClass.classId}/give${make ? `?make=${make}` : ""}`);
+  return schoolClass;
+}
+
+/** The student on `student` hands it in, and their teacher opens it to check. */
+export async function checkHandedIn(
+  page: Page,
+  { student, title }: { student: Page; title: string },
+) {
+  await student.getByRole("button", { name: "Hand it in" }).click();
+
+  await expect(student.getByText("Your teacher has it")).toBeVisible();
+
+  await page.reload();
+  await page.getByRole("link", { name: title }).click();
+  await page.getByRole("link", { exact: true, name: "Check 1" }).click();
+}
+
 /** A teacher whose class has math every day at 7:30, from a curriculum with a class ready for its first topic. */
 export async function signInMathTeacher({
   isWriting = false,

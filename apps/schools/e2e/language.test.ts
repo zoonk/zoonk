@@ -1,25 +1,14 @@
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { uniqueTag } from "@zoonk/e2e/unique-tag";
-import { seededClassId } from "../../../packages/core/src/schools/seed/seeded-ids";
-import { signInNewPerson } from "./account";
-import { SIXTH_GRADE, makeSchool } from "./school";
+import { signInTeacher } from "./teacher";
 
 test("a teacher checks both class reports without showing accounts or XP", async ({
   baseURL,
   context,
   page,
 }) => {
-  const { email } = await signInNewPerson({ baseURL, context, name: "Dana Cole" });
-  const key = uniqueTag();
+  const { classId } = await signInTeacher({ baseURL, context, isPrincipal: true });
 
-  await makeSchool({
-    classes: [SIXTH_GRADE],
-    key,
-    name: "Riverbend School",
-    staff: [{ email, name: ["Dana", "Cole"], role: "principal" }],
-  });
-
-  await page.goto(`/classes/${seededClassId(key, "6A")}/language`);
+  await page.goto(`/classes/${classId}/language`);
   await page.getByRole("button", { exact: true, name: "Spanish" }).click();
 
   await expect(

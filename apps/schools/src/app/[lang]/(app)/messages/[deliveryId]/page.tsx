@@ -1,9 +1,9 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
-import { ComeBackButton } from "@/components/attention/come-back";
 import { SchoolLine } from "@/components/family/school-line";
 import { ThingHead } from "@/components/look/thing-head";
 import { OwnMessage, Talk } from "@/components/messages/talk";
 import { TalkList } from "@/components/messages/talk-list";
+import { TalkMenu } from "@/components/messages/talk-menu";
 import { TalkName } from "@/components/messages/talk-name";
 import { getChildPath, getTalkPath } from "@/lib/family-paths";
 import { mustBeId } from "@/lib/must-be-id";
@@ -15,15 +15,14 @@ import { type MySchool, getMyAreas, getMySchools } from "@zoonk/core/schools/sch
 import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
-import { buttonVariants } from "@zoonk/ui/components/button";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { ContactRoundIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/messages/[deliveryId]">;
+type Thread = Extract<Awaited<ReturnType<typeof getThread>>, { status: "ready" }>["data"];
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
@@ -56,7 +55,7 @@ const ASKS = new Set([
 /** Shown the same way, with nothing to write back under it. */
 const ONLY_READ = new Set(["meeting", "report", "year"]);
 
-/** From a family's words to what they change: how to reach whoever wrote, and a day to come back to the child. */
+/** What somebody at the school may do from a family's words. Nothing for the family itself. */
 async function StaffActions({
   schoolId,
   talk: { children, isFamily, other },
@@ -74,31 +73,21 @@ async function StaffActions({
     return null;
   }
 
-  const [t, areas, days] = await Promise.all([
-    getExtracted(),
+  const [areas, days] = await Promise.all([
     getMyAreas({ schoolId }),
     child ? getComeBacks({ personId: child.id }) : null,
   ]);
 
-  return (
-    <>
-      {child && days?.status === "ready" && days.data.canChange && (
-        <ComeBackButton isInBar student={child} today={days.data.today} />
-      )}
-      {areas.contacts === "change" && (
-        <LearnLink
-          className={buttonVariants({ size: "bar", variant: "outline" })}
-          href={getStudentPath(other.id)}
-        >
-          <ContactRoundIcon aria-hidden="true" data-icon="inline-start" />
-          {t({
-            description: "[button] Opens a parent's phones and emails, to read or change them.",
-            message: "Contacts",
-          })}
-        </LearnLink>
-      )}
-    </>
-  );
+  const reminders = days?.status === "ready" && days.data.canChange ? days.data : null;
+  const mayReach = areas.contacts === "change";
+
+  return reminders || mayReach ? (
+    <TalkMenu
+      contactsOf={mayReach ? other.id : null}
+      student={(reminders && child) ?? null}
+      today={reminders?.today ?? ""}
+    />
+  ) : null;
 }
 
 /** Which child it's about, a press from their page, and which school for somebody who's in several. */
@@ -122,6 +111,49 @@ function About({
       ))}
       {school && <SchoolLine school={school} />}
     </>
+  );
+}
+
+/** Who it's with, as a family or a teacher would say it, over the child it's about. */
+function TalkHead({
+  isOneOfMany,
+  school,
+  talk: { children, className, isFamily, other },
+}: {
+  /** They're in several schools, so which one is said too. */
+  isOneOfMany: boolean;
+  school: MySchool | undefined;
+  talk: Pick<Thread, "children" | "className" | "isFamily" | "other">;
+}) {
+  const line = (
+    <About school={isOneOfMany ? school : undefined} talk={{ children, className, isFamily }} />
+  );
+
+  return other ? (
+    <ThingHead
+      art={<PersonFace isNamed person={other} size="100cqw" />}
+      line={line}
+      title={
+        <TalkName
+          aboutChildren={children.map(({ name }) => name)}
+          name={other.name}
+          relation={other.relation}
+        />
+      }
+    />
+  ) : (
+    <ThingHead
+      art={
+        <CompanyMark
+          className="size-full"
+          color={school?.color}
+          logo={school?.crestUrl}
+          name={school?.name ?? ""}
+        />
+      }
+      line={line}
+      title={school?.name ?? ""}
+    />
   );
 }
 
@@ -151,36 +183,10 @@ async function OpenTalk({ params }: Pick<Props, "params">) {
       back={{ href: "/messages", label: t("Messages") }}
       className="flex-1 gap-8"
       header={
-        <ThingHead
-          art={
-            other ? (
-              <PersonFace isNamed person={other} size="100cqw" />
-            ) : (
-              <CompanyMark
-                className="size-full"
-                color={school?.color}
-                logo={school?.crestUrl}
-                name={school?.name ?? ""}
-              />
-            )
-          }
-          line={
-            <About
-              school={mine && mine.schools.length > 1 ? school : undefined}
-              talk={{ children, className, isFamily }}
-            />
-          }
-          title={
-            other ? (
-              <TalkName
-                aboutChildren={children.map(({ name }) => name)}
-                name={other.name}
-                relation={other.relation}
-              />
-            ) : (
-              (school?.name ?? "")
-            )
-          }
+        <TalkHead
+          isOneOfMany={mine !== null && mine.schools.length > 1}
+          school={school}
+          talk={{ children, className, isFamily, other }}
         />
       }
     >

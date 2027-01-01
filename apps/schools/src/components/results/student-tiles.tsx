@@ -1,4 +1,4 @@
-import { StudentTiles } from "@/components/look/face-wall";
+import { StudentTiles } from "@/components/look/student-tiles";
 import { getStudentPath } from "@/lib/school-paths";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";

@@ -1,12 +1,10 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { WaitingPage } from "@/components/app/waiting-page";
 import { ClassSetup } from "@/components/classes/class-setup";
-import { readClassSetup } from "@/components/classes/read-class-setup";
-import { toClassView } from "@/components/classes/to-class-view";
+import { readClassView } from "@/components/classes/read-class-view";
 import { getClassAboutPath, getClassSetupPath } from "@/lib/class-paths";
 import { getSignedInPerson } from "@/lib/signed-in-person";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
-import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -27,26 +25,21 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function About({ params }: Params) {
-  const [title, language, person, { classId }] = await Promise.all([
-    getTitle(),
-    getAppLocale(),
-    getSignedInPerson(),
-    params,
-  ]);
+  const [title, person, { classId }] = await Promise.all([getTitle(), getSignedInPerson(), params]);
 
   if (!person) {
     return <SignInGate next={getClassAboutPath(classId)} />;
   }
 
-  const setup = await readClassSetup(classId);
+  const schoolClass = await readClassView(classId);
 
   return (
     <PlaceChildPage
-      back={{ href: getClassSetupPath(classId), label: setup.name }}
+      back={{ href: getClassSetupPath(classId), label: schoolClass.name }}
       measure="column"
       title={title}
     >
-      <ClassSetup schoolClass={toClassView({ language, setup })} />
+      <ClassSetup schoolClass={schoolClass} />
     </PlaceChildPage>
   );
 }

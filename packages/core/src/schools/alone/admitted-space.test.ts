@@ -133,7 +133,6 @@ describe("a space our team approved", { timeout: 60_000 }, () => {
       Object.entries(tries).map(async ([name, tried]) => {
         const said = await tried.then(
           () => "saved",
-          // oxlint-disable-next-line zoonk/no-silent-catch -- What it says is the answer.
           (error: unknown) => (error instanceof Error ? String(error.cause) : ""),
         );
 

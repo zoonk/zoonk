@@ -50,6 +50,23 @@ export function languageCourseId(
     schoolLanguageId(language, targetLanguage, null)
   );
 }
+
+export async function readSchoolLanguageLesson(lessonId: string) {
+  const course = await db.query.courses.findFirst({
+    columns: { id: true },
+    orderBy: { createdAt: "asc" },
+    where: {
+      courseChapters: { chapter: { lessons: { lessonId } } },
+      format: "language",
+      organization: { slug: AI_ORG_SLUG },
+      userId: { isNull: true },
+      visibility: "public",
+    },
+  });
+
+  return course ? { courseId: course.id } : null;
+}
+
 /** Keep gaps in the outline. A later lesson can be ready because another class started there. */
 export async function loadLanguagePath(courseId: string): Promise<LanguagePath | null> {
   const course = await db.query.courses.findFirst({
