@@ -6,11 +6,14 @@ import { PictureCard, PictureCards } from "@zoonk/learn/_components/picture-card
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { SkillCodes } from "./skill-codes";
 
 /** Two rows on a computer. A unit with more says how many, and opens them all. */
 const MOST = 8;
 
 type ShelfTopic = {
+  /** What the official curriculum calls it, which is how a teacher looks it up. */
+  code: string | null;
   href: string;
   id: string;
   isTaught: boolean;
@@ -47,7 +50,7 @@ function Unit({ language, name, topics }: ShelfUnit & { language?: string }) {
         </PageSectionHeader>
       )}
       <PictureCards>
-        {shown.map(({ href, id, isTaught, isWritten, picture, title }) => {
+        {shown.map(({ code, href, id, isTaught, isWritten, picture, title }) => {
           const rest = isWritten ? "ready" : "waiting";
 
           return (
@@ -57,7 +60,9 @@ function Unit({ language, name, topics }: ShelfUnit & { language?: string }) {
               picture={picture}
               state={isTaught ? "done" : rest}
               title={<span lang={language}>{title}</span>}
-            />
+            >
+              {code && <SkillCodes className="justify-center" codes={[{ code }]} />}
+            </PictureCard>
           );
         })}
       </PictureCards>

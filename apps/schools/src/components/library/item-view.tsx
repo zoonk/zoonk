@@ -46,7 +46,7 @@ function useTopicLine({
   return { words: whyNot };
 }
 
-/** What's in a topic, each a page of its own. One with nothing in it isn't there. */
+/** What's in a topic, each a page of its own. One with nothing in it isn't there, but for questions, a press away. */
 function TopicDoors({
   asked,
   page: { item, lessons, moreLessons, moreWriting, plan, questions, task },
@@ -199,7 +199,7 @@ export function ItemView({
         </CoverShelf>
       }
     >
-      {isWritten && <TopicDoors asked={asked} page={page} />}
+      {(isWritten || page.questions !== null) && <TopicDoors asked={asked} page={page} />}
     </PlaceChildPage>
   );
 }

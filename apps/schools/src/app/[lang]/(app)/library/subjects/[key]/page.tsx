@@ -65,7 +65,8 @@ async function Subject({
       <TopicUnits
         units={units.map(({ items, name }) => ({
           name,
-          topics: items.map(({ id, isTaught, isWritten, picture, title }) => ({
+          topics: items.map(({ code, id, isTaught, isWritten, picture, title }) => ({
+            code,
             href: getItemPath({ itemId: id }),
             id,
             isTaught,

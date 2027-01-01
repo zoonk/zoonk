@@ -11,7 +11,13 @@ function useStopWords() {
   return ({ isDone = false, kind, state = "ready", title }: ShownStop) =>
     [
       `${kinds[kind]}: ${title}`,
-      isDone && t("Done"),
+      isDone &&
+        t({
+          description:
+            "[completion-status] Indicates that a learning item, task, or preparation step is finished.",
+          id: "studyItemDone",
+          message: "Done",
+        }),
       state === "missing" &&
         t({
           description: "Said by a screen reader after an activity nobody has written.",

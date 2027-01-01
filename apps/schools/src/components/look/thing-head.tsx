@@ -29,7 +29,7 @@ export function ThingHead({
             {art}
           </span>
         )}
-        <PageHeaderContent className={cn("min-w-0", art && !line && "py-0")}>
+        <PageHeaderContent className={cn("min-w-0 grow", art && !line && "py-0")}>
           <PageTitle className={WHOLE_TITLE_CLASS}>
             <span className="long-words">{title}</span>
           </PageTitle>

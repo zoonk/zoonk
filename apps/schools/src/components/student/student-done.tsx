@@ -31,7 +31,14 @@ function HowItWent({ marks }: Pick<Done, "marks">) {
     return (
       <>
         <DoneMark />
-        <span className="sr-only">{t("Done")}</span>
+        <span className="sr-only">
+          {t({
+            description:
+              "[completion-status] Indicates that a learning item, task, or preparation step is finished.",
+            id: "studyItemDone",
+            message: "Done",
+          })}
+        </span>
       </>
     );
   }

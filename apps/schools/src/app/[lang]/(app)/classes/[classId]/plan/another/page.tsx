@@ -191,7 +191,8 @@ async function AnotherTopic(props: Props) {
                         }),
                       },
                     }),
-                topics: shown.map(({ id, isWritten, picture, title }) => ({
+                topics: shown.map(({ code, id, isWritten, picture, title }) => ({
+                  code,
                   href: getNewPlanPath({ ...at, itemId: id }),
                   id,
                   isTaught: false,

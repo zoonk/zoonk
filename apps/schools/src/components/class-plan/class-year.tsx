@@ -67,11 +67,12 @@ export function ClassYear({
 
   const shelves = units.map(({ items, name }): ShelfUnit => ({
     name,
-    topics: items.map(({ id, isTaught, isWritten, picture, sessionId, title }) => {
+    topics: items.map(({ code, id, isTaught, isWritten, picture, sessionId, title }) => {
       const at = { gradeKey: isOneOfSeveral ? track.gradeKey : null, itemId: id, subjectId };
       const topic = hasLessons ? getItemPath(at) : getNewPlanPath(at);
 
       return {
+        code,
         href: sessionId ? getPlanPath(sessionId) : topic,
         id,
         isTaught,

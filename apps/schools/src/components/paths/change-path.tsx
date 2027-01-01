@@ -61,7 +61,14 @@ function GivenStop({ onTaken, stop }: { onTaken: () => void; stop: Stop }) {
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="leading-5 font-medium wrap-anywhere">{title}</span>
           <span className="text-muted-foreground text-sm">
-            {isDone ? t("Done") : kinds[stop.kind]}
+            {isDone
+              ? t({
+                  description:
+                    "[completion-status] Indicates that a learning item, task, or preparation step is finished.",
+                  id: "studyItemDone",
+                  message: "Done",
+                })
+              : kinds[stop.kind]}
           </span>
         </span>
       </div>

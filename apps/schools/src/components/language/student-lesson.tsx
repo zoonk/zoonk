@@ -256,7 +256,15 @@ function PracticeRing({ minutes, target }: { minutes: number; target: number }) 
 
   const amount =
     minutes >= target ? (
-      <CheckIcon aria-label={t("Done")} className="text-success size-6" />
+      <CheckIcon
+        aria-label={t({
+          description:
+            "[completion-status] Indicates that a learning item, task, or preparation step is finished.",
+          id: "studyItemDone",
+          message: "Done",
+        })}
+        className="text-success size-6"
+      />
     ) : (
       <span>
         {t({

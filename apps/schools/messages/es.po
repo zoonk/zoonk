@@ -2978,15 +2978,12 @@ msgstr "¿Dónde está {name}?"
 #. [button] Closes a sheet, keeping what was picked.
 #: src/components/absences/say-where.tsx
 #: src/components/attendance/attendance-bar.tsx
-#: src/components/language/student-lesson.tsx
 #: src/components/lesson/course-end.tsx
 #: src/components/lesson/lesson-end.tsx
 #: src/components/marks/column-sheets.tsx
 #: src/components/marks/council-present.tsx
 #: src/components/marks/reports-screen.tsx
 #: src/components/messages/who-for.tsx
-#: src/components/paths/change-path.tsx
-#: src/components/paths/stop-chain.tsx
 #: src/components/people/person-health.tsx
 #: src/components/practice/practice.tsx
 #: src/components/reading/reading-result.tsx
@@ -2994,7 +2991,6 @@ msgstr "¿Dónde está {name}?"
 #: src/components/room/room-end.tsx
 #: src/components/rounds/round-test.tsx
 #: src/components/setup/alone/standing.tsx
-#: src/components/student/student-done.tsx
 #: src/components/tests/day-field.tsx
 #: src/components/tests/fit-students.tsx
 #: src/components/today/finish-question.tsx
@@ -7781,6 +7777,12 @@ msgid "Test for many classes being made"
 msgstr "Examen para varios grupos en preparación"
 
 #: src/components/history/use-round-history-words.ts
+#: src/components/history/use-teaching-history-words.ts
+msgctxt "4h8ta6"
+msgid "Questions made"
+msgstr "Preguntas preparadas"
+
+#: src/components/history/use-round-history-words.ts
 msgctxt "TxwBMI"
 msgid "Test for many classes deleted"
 msgstr "Examen para varios grupos eliminado"
@@ -7830,11 +7832,6 @@ msgstr "Lecciones pedidas"
 msgctxt "6e-zy9"
 msgid "Lessons from a file"
 msgstr "Lecciones de un archivo"
-
-#: src/components/history/use-teaching-history-words.ts
-msgctxt "4h8ta6"
-msgid "Questions made"
-msgstr "Preguntas preparadas"
 
 #: src/components/history/use-teaching-history-words.ts
 msgctxt "WHL_RX"
@@ -8725,6 +8722,15 @@ msgstr "Repasar palabras"
 msgctxt "gAnLDP"
 msgid "Right"
 msgstr "Correcta"
+
+#. [completion-status] Indicates that a learning item, task, or preparation step is finished.
+#: src/components/language/student-lesson.tsx
+#: src/components/paths/change-path.tsx
+#: src/components/paths/stop-chain.tsx
+#: src/components/student/student-done.tsx
+msgctxt "studyItemDone"
+msgid "Done"
+msgstr "Completado"
 
 #. Beside a ring: how many minutes a student practiced this week, of how many their teacher asked for.
 #: src/components/language/student-lesson.tsx
@@ -12476,6 +12482,7 @@ msgstr "{count, plural, one {# escuela} other {# escuelas}}"
 #. [button] Opens the questions of a test classes are taking.
 #. [button] Opens a new test with its questions already picked.
 #: src/components/rounds/given-round.tsx
+#: src/components/rounds/round-test.tsx
 #: src/components/tests/give-test.tsx
 #: src/components/tests/test-draft.tsx
 msgctxt "LvaB_y"
