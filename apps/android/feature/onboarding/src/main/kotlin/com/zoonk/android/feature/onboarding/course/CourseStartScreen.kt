@@ -199,6 +199,7 @@ internal fun CourseStartScreen(
                             Box(beforeFold.fillMaxSize()) {
                                 CourseStartForm(
                                     shown.value,
+                                    route,
                                     route.takeIf { opened === linked && startLanguage == CourseStartLanguage.Same }?.chapterId,
                                     // A version in another language names its jobs in it.
                                     route.job.takeIf { startLanguage !is CourseStartLanguage.Edition },
@@ -241,6 +242,7 @@ internal fun CourseStartScreen(
 @Composable
 private fun CourseStartForm(
     detail: CourseDetail,
+    opened: AppRoute.CourseStart,
     chapterId: String?,
     job: String?,
     languageNote: String?,
@@ -261,7 +263,9 @@ private fun CourseStartForm(
             ?.takeUnless { GoalError.Limit(it).lifted() }
     val blocked = limit != null && (limit.needsAccount || limit.isPlusLimit)
     val language = currentLocale().language
-    val start = { vm.start(course.id.toString(), chapter?.id?.toString(), language, job) }
+    // A job goes by its name on the page opened, which the API finds in the other version.
+    val startId = if (opened.job == null) course.id.toString() else opened.courseId
+    val start = { vm.start(startId, chapter?.id?.toString(), language, opened.job) }
     val remedy = { to: AppRoute -> navigator.open(to) }
 
     SetupColumn {

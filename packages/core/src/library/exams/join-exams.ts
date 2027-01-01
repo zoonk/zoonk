@@ -85,12 +85,25 @@ async function movePages(
       // oxlint-disable-next-line no-await-in-loop -- One transaction's connection runs one query at a time.
       await tx
         .update(tables.courses)
-        .set({ examId: null, listedAsId: kept.id })
+        .set({ examId: null, familyId: null, listedAsId: kept.id })
         .where(matching.courses({ OR: [{ id: retired.id }, { listedAsId: retired.id }] }));
     }
 
     // oxlint-disable-next-line no-await-in-loop -- One transaction's connection runs one query at a time.
     await tx.update(tables.courses).set({ examId: intoId }).where(eq(tables.courses.id, kept.id));
+  }
+
+  // The pages that stay are each other's translations now.
+  const family = await tx.query.courses.findFirst({
+    columns: { familyId: true },
+    where: { examId: intoId, familyId: { isNotNull: true } },
+  });
+
+  if (family) {
+    await tx
+      .update(tables.courses)
+      .set({ familyId: family.familyId })
+      .where(eq(tables.courses.examId, intoId));
   }
 }
 

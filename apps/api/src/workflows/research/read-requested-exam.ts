@@ -4,7 +4,12 @@ import { ANY_COUNTRY } from "@zoonk/utils/countries";
 import { claimRunToken, waitForRun } from "../_shared/run-token";
 import { readExamBlueprint } from "./read-exam-blueprint";
 import { findSharedExamSources, getSharedExamToken } from "./shared-exam";
-import { type ExamLookup, findExamOfNoticeStep, findExamStep } from "./steps/find-exam-step";
+import {
+  type ExamLookup,
+  findExamOfNoticeStep,
+  findExamStep,
+  findKeptExamIdStep,
+} from "./steps/find-exam-step";
 import { planRequestedExamStep } from "./steps/plan-research-step";
 
 /** What staff say about an exam nobody studies for yet. */
@@ -78,6 +83,6 @@ export async function readRequestedExam({
 
   // An exam's content rarely changes between editions, so the last one still says what to study.
   return read
-    ? { examBlueprintId: read.examBlueprintId, examId: identity.examId }
+    ? { examBlueprintId: read.examBlueprintId, examId: await findKeptExamIdStep(identity.examId) }
     : toRequestedReading(noticed);
 }

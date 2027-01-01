@@ -255,8 +255,22 @@ export async function readExamBlueprint({
     return null;
   }
 
+  // This can be a newer notice than the one the job was read from.
   if ("known" in noticed) {
-    return { examBlueprintId: noticed.known, saved: null };
+    const { id, identity } = noticed.known;
+
+    const reread = await readExamBlueprint({
+      analytics,
+      background,
+      board,
+      exceptGoalId,
+      identity,
+      isNew: false,
+      notDownloaded,
+      sourceIds,
+    });
+
+    return reread ?? { examBlueprintId: id, saved: null };
   }
 
   const { identity, reading } = noticed;

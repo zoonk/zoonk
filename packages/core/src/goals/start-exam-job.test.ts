@@ -178,6 +178,42 @@ describe("starting one of an exam's jobs from its page", () => {
     });
   });
 
+  it("starts the second job tapped on a page whose learner studies in another language", async () => {
+    const { page, readings } = await selectionPage({ role: "Clerk" }, { role: "Engineer" });
+    const family = foundRow(await db.insert(tables.courseFamilies).values({}).returning());
+
+    await db
+      .update(tables.courses)
+      .set({ familyId: family.id })
+      .where(eq(tables.courses.id, page.id));
+
+    await Promise.all([
+      courseFixture({
+        examId: page.examId,
+        familyId: family.id,
+        format: "exam",
+        isPublished: true,
+        language: "pt",
+        visibility: "public",
+      }),
+      ...readings.map(({ id }) =>
+        db
+          .insert(tables.examBlueprintWords)
+          .values({
+            examBlueprintId: id,
+            language: "pt",
+            words: { Clerk: "Escriturário", Engineer: "Engenheiro" },
+          }),
+      ),
+    ]);
+
+    await start(page.id, "Clerk");
+
+    await expect(
+      startCoursePath({ courseId: page.id, input: { job: "Engineer", language: "pt" } }),
+    ).resolves.toMatchObject({ goal: { examBlueprintId: readings[1]?.id }, status: "created" });
+  });
+
   it("takes the option that is the whole job in a notice read for all of them", async () => {
     const jobs = blueprintStructure({
       subjects: ["Clerk", "Psychologist"].map((job) => subject(job, { choiceGroup: "Job" })),

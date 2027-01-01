@@ -1875,12 +1875,26 @@ describe(researchWorkflow, () => {
       taskResult({ asked: [official], roles: [official] }),
     );
 
+    // The notice found is newer than the one it was read from, so the job's own reading is updated.
     await expect(researchWorkflow({ goalId: goal.id })).resolves.toMatchObject({
       examBlueprintId: stored.id,
       status: "ready",
     });
 
-    expect(extractExamBlueprint).not.toHaveBeenCalled();
+    expect(extractExamBlueprint).toHaveBeenCalledOnce();
+
+    const again = await examGoal();
+    vi.mocked(findExamRoles).mockClear();
+
+    await expect(researchWorkflow({ goalId: again.goal.id })).resolves.toMatchObject({
+      examBlueprintId: stored.id,
+    });
+
+    expect(extractExamBlueprint).toHaveBeenCalledOnce();
+
+    await expect(
+      db.$count(tables.examBlueprints, matching.examBlueprints({ examId: stored.examId })),
+    ).resolves.toBe(1);
   });
 
   it("reads the material a learner gave at onboarding instead of asking for it again", async () => {

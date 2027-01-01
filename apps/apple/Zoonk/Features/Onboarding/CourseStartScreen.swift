@@ -223,7 +223,8 @@ struct CourseStartScreen: View {
 
       do {
         goalID = try await onboarding.startCourse(
-          courseID: startCourseID, chapterID: startChapterID, job: startJob,
+          // A job goes by its name on the page opened, which the API finds in the other version.
+          courseID: job == nil ? startCourseID : courseId, chapterID: startChapterID, job: job,
           level: level.flatMap(LevelChoices.answer), language: catalog.language)
       } catch is CancellationError {
       } catch {

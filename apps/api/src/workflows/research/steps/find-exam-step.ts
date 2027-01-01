@@ -18,6 +18,9 @@ export type ExamLookup = {
   isCurrent: boolean;
 };
 
+/** A stored reading, as a check of its notice names it. */
+export type KnownReading = { id: string; identity: ExamIdentity };
+
 type ExamPlan = Pick<ExamResearchPlan, "country" | "language" | "name" | "role" | "searchTerms">;
 
 function toLookup({
@@ -83,12 +86,19 @@ export async function findNamedReadingStep({
   examId,
   language,
   role,
-}: Pick<ExamIdentity, "examId" | "language" | "role">): Promise<string | null> {
+}: Pick<ExamIdentity, "examId" | "language" | "role">): Promise<KnownReading | null> {
   "use step";
 
   const exam = await findExam(examId);
   const reading = exam && (await findExamJob({ exam, languages: [language], role }));
-  return reading?.id ?? null;
+  return reading && { id: reading.id, identity: toReadingIdentity(reading) };
+}
+
+/** The exam this one's name leads to, when another run or staff merged it meanwhile. */
+export async function findKeptExamIdStep(examId: string): Promise<string> {
+  "use step";
+
+  return (await findExam(examId))?.id ?? examId;
 }
 
 /**

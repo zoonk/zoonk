@@ -121,16 +121,23 @@ async function toExistingResult(goalId: string): Promise<CoursePathStartResult> 
   return { goal, inOnboarding: !planRevealed, status: "existing" };
 }
 
-/** The exam page's job, phase or paper by that name; null when it has none, so the app asks which. */
+/**
+ * The exam page's job, phase or paper by that name, or by its name in `language`; null when it has
+ * none, so the app asks which.
+ */
 export async function findStartJob({
   courseId,
   job,
+  language,
 }: {
   courseId: string;
   job: string | null;
+  language?: string;
 }): Promise<string | null> {
   const exam = job && isUuid(courseId) ? await loadCourseExam(courseId) : null;
-  return exam ? (findNamedEntry({ exam, job })?.name ?? null) : null;
+  const entry = exam && findNamedEntry({ exam, job });
+  const named = entry && language ? await translateEntry({ entry, exam, language }) : entry;
+  return named?.name ?? null;
 }
 
 /** The goal a start from the course's page opens: on an exam's, the one for the `job` its button names. */
@@ -195,7 +202,7 @@ async function startCourse(asked: {
   const exam = await loadCourseExam(course.id);
 
   if (exam) {
-    return startExam({ ...start, exam, input, userId });
+    return startExam({ ...start, courseId, exam, input, userId });
   }
 
   if (input.targetDate !== undefined) {
@@ -258,21 +265,26 @@ async function createStartedGoal({
 }
 
 async function startExam({
+  courseId,
   exam,
   input,
   userId,
   ...start
 }: ResolvedStart & {
+  /** The page the job was tapped on, which names it in its own language. */
+  courseId: string;
   exam: ExamWithEntries;
   input: CoursePathStartInput;
   userId: string;
 }): Promise<CoursePathStartResult> {
-  const found = findNamedEntry({ exam, job: input.job });
-  const { decision } = start;
+  const { course, decision } = start;
+  const source = (decision.kind === "edition" && (await loadCourseExam(courseId))) || exam;
+  const found = findNamedEntry({ exam: source, job: input.job });
+  const language = decision.kind === "learnerLanguage" ? decision.language : course.language;
 
   const named =
-    found && decision.kind === "learnerLanguage"
-      ? await translateEntry({ entry: found, exam, language: decision.language })
+    found && decision.kind !== "same"
+      ? await translateEntry({ entry: found, exam: source, language })
       : found;
 
   const entry = named ?? findOnlyEntry(exam);

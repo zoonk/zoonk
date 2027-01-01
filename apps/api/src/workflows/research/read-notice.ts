@@ -3,7 +3,7 @@ import { type ExamIdentity } from "@zoonk/core/library/exams/exam-identity";
 import { isContradiction } from "@zoonk/core/library/exams/reading-check";
 import { reportFromWorkflow } from "../_shared/workflow-report";
 import { extractBlueprint } from "./steps/extract-blueprint-step";
-import { findNamedReadingStep } from "./steps/find-exam-step";
+import { type KnownReading, findNamedReadingStep } from "./steps/find-exam-step";
 import { readNoticeRolesStep } from "./steps/notice-roles-step";
 import { setAsideNoticeStep } from "./steps/save-blueprint-step";
 
@@ -115,5 +115,5 @@ export async function readNotice(notice: NoticeInput & { notDownloaded: readonly
 /** What a notice says that isn't stored yet. */
 export type NewReading = Exclude<
   NonNullable<Awaited<ReturnType<typeof readNotice>>>,
-  { known: string }
+  { known: KnownReading }
 >;

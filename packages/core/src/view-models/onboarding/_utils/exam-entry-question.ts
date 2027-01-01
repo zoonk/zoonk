@@ -43,10 +43,9 @@ export async function loadEntryQuestion({
     return { exam: asked, taken: null };
   }
 
-  const { examBlueprintId, examId, kind, language, planRevealedAt } = goal;
+  const { examBlueprintId, examId, language, planRevealedAt } = goal;
   const details = readDetails(goal);
-
-  const wasAsked = details.entryAsked === true && !isJobExam({ details, kind });
+  const wasAsked = details.entryAsked === true && readExamJob(goal) === null;
 
   if (!wasAsked || !examId || !examBlueprintId || planRevealedAt) {
     return null;

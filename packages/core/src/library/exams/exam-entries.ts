@@ -58,7 +58,10 @@ export function listExamEntries({
       return [{ name: reading.role, pick: null, reading }];
     }
 
-    const picked = listPickedEntries(reading).filter((entry) => !isReadAlone(entry));
-    return picked.length > 0 ? picked : [{ name, pick: null, reading }];
+    const offered = listPickedEntries(reading);
+
+    return offered.length > 0
+      ? offered.filter((entry) => !isReadAlone(entry))
+      : [{ name, pick: null, reading }];
   });
 }

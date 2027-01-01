@@ -231,7 +231,9 @@ async function CourseStartContent({ params, searchParams }: Props) {
   }
 
   if (start.kind === "edition") {
-    redirect({ href: getCourseStartHref({ courseId: start.edition.id }), locale: lang });
+    const { id, language } = start.edition;
+    const named = await findStartJob({ courseId, job: asked, language });
+    redirect({ href: getCourseStartHref({ courseId: id, job: named }), locale: lang });
   }
 
   const chapterId = start.kind === "same" ? readParam(query[CHAPTER_PARAM]) : null;
